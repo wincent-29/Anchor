@@ -1,0 +1,48 @@
+# Architecture: Rojo Multi-Place & Roblox Studio MCP Workflow
+
+> [!NOTE]
+> **Status:** Planned (Blueprint — Saat ini `code/default.project.json` masih template single-place `"RojoTutorial"` dan `code/src/` belum berisi skrip)  
+> Terkait: [[00_Start_Here]] | [[01_LLM_Rules]] | [[Config_Design]] | [[Asset_Pipeline]]
+
+## 1. Rencana Struktur Multi-Place Rojo (`code/`)
+Karena game memakai arsitektur **2-Place** (Lobby & Main Game), repo `code/` akan dimigrasikan menjadi **3 folder sumber** dengan 2 file proyek Rojo:
+
+```text
+code/
+├── lobby.project.json       # Build/Sync untuk Place 1 (Lobby) -> mount shared + lobby
+├── game.project.json        # Build/Sync untuk Place 2 (Main Game) -> mount shared + game
+├── rokit.toml               # Toolchain (saat ini: rojo@7.7.0; target tambah selene & stylua)
+├── selene.toml              # Linter std = "roblox"
+├── stylua.toml              # Formatter standar tim (Planned)
+└── src/
+    ├── shared/              # Dipakai kedua Place -> ReplicatedStorage/Shared
+    │   ├── Config/          # Semua ModuleScript balancing (lihat [[Config_Design]])
+    │   ├── Types/           # Definisi tipe Luau (PlayerProfile, ShipLoadout, dll.)
+    │   ├── Net/             # Definisi kontrak RemoteEvent / RemoteFunction
+    │   └── Utils/           # Helper murni (HexMath, MathUtils, FilterText, dll.)
+    ├── lobby/               # Khusus Place 1 (Lobby)
+    │   ├── Server/          # ServerScriptService/LobbyServer (DataStore, Dock, Matchmaking, Shop, Gacha)
+    │   ├── Client/          # StarterPlayerScripts/LobbyClient (Play UI, Plot Showcase, Shop UI)
+    │   └── Replicated/      # ReplicatedStorage/LobbyShared
+    └── game/                # Khusus Place 2 (Main Game)
+        ├── Server/          # ServerScriptService/GameServer (MapGen, Ship, Cannon, Fort, AI, Siege, Scoring)
+        ├── Client/          # StarterPlayerScripts/GameClient (Drone Cam, Cannon Minigame, Hex Map, HUD, Tutorial)
+        └── Replicated/      # ReplicatedStorage/GameShared
+```
+
+## 2. Pola `CollectionService` Tags (Anti-Script Tersebar)
+- **Aturan Wajib:** Jangan menaruh `Script`/`LocalScript` langsung di dalam objek `Workspace`, `Tool`, atau `ScreenGui` (susah dilacak di Git, boros memori jika di-clone, rawan duplikasi).
+- **Solusi:**
+  1. Beri **Tag** (`CollectionService`) dan **Attributes** pada prefab di Studio (misal: `ShipHullSection`, `CannonSeat`, `PushShipPrompt`, `ResourceContainer`, `IslandBeacon`, `FortMerchant`, `ShipBarrel`).
+  2. Satu Controller terpusat di `Server/` atau `Client/` mendengarkan `GetTagged`, `GetInstanceAddedSignal`, dan `GetInstanceRemovedSignal` untuk memasang perilaku secara otomatis dan membersihkannya saat objek dihapus (*cleanup/Maid/Trove*).
+
+## 3. Pembagian Peran: Rojo + Git vs Roblox Studio MCP
+| Alat | Tanggung Jawab Utama | Dilarang Dipakai Untuk |
+| :--- | :--- | :--- |
+| **Rojo + Git (`code/`)** | 100% kode `.luau`, `Config` ModuleScripts, definisi `Net`/Remote, formatting **StyLua**, linting **Selene**, version control & worktree | Menyimpan file binary besar (`.rbxm`/mesh/audio) |
+| **Roblox Studio MCP** | Inspeksi hierarki `Workspace`/`ReplicatedStorage` (prefab pulau, kapal, Fort), pengecekan properti/Tag/Attribute, penataan posisi & layout UI/3D di Studio, verifikasi hasil sync | Menulis atau mengedit skrip logika langsung di dalam Studio tanpa masuk `code/src/` |
+
+## 4. Checklist Migrasi Tahap Awal (MVP Langsung Kedua Place)
+1. Tambah `stylua` dan `selene` ke `code/rokit.toml` + buat `code/stylua.toml`.
+2. Buat `lobby.project.json` & `game.project.json` serta folder `src/shared`, `src/lobby`, `src/game` (**target MVP mencakup Place 1 Lobby & Place 2 Main Game sekaligus**).
+3. Validasi `rojo sourcemap` dan `selene src/` berjalan bersih tanpa error.

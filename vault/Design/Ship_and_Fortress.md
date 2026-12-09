@@ -1,0 +1,57 @@
+# Ship & Fortress
+
+> [!NOTE]
+> **Status:** Planned (Blueprint — Belum Ada Implementasi di `code/src/`)  
+> Terkait: [[00_Start_Here]] | [[Core_Loop_and_Progression]] | [[Entities_and_AI]] | [[Systems_and_UX]] | [[Ship_Components_and_Tools]]
+
+## 1. Komponen Kapal, Transmog & Nameplate
+| Komponen | Fokus Fungsi |
+| :--- | :--- |
+| **Helm** | Passive buff untuk **pemain** |
+| **Hull** | Inti & bentuk fisik kapal: HP/Defense, jumlah bagian hull (dinamis makin besar), kapasitas pemain/slot kru, kapasitas meriam & barrel, bonus slot [[Entities_and_AI\|Ship Crew AI]] |
+| **Sail** | Kecepatan & mobilitas kapal |
+| **Cannon** | Daya hancur / damage serangan kapal |
+| **Figurehead** | Passive buff untuk **kapal** |
+
+- **Transmog System:** Pemain bisa memakai stat dari Komponen A tetapi menampilkan visual dari skin Komponen B/C yang sudah dimiliki (mencegah tampilan kapal "berantakan" akibat build meta).
+- **Ship Nameplate:** Pemain bisa menamai kapalnya sendiri untuk imersi/RP. **WAJIB** difilter menggunakan `TextService:FilterStringAsync` di server sebelum disimpan atau ditampilkan ke pemain lain ([[01_LLM_Rules]]).
+
+## 2. Sistem Repair Kapal (Bagian Hull Dinamis & 5 Tingkat Lubang Air)
+- **Representasi HP & Bagian Hull Dinamis:** Karena **Hull** adalah inti & bentuk fisik kapal, **jumlah bagian hull bersifat dinamis** — semakin besar Hull, semakin banyak bagian hull-nya (contoh Hull standar: `900 HP` dibagi menjadi `6 bagian` × `150 HP`). Total HP semua bagian tidak harus lebih besar dari total HP kapal.
+- **Distribusi Kerusakan:** Serangan meriam merusak **bagian hull secara acak** (tidak harus sesuai titik benturan fisik) dan memunculkan lubang air.
+- **Spillover:** Jika HP satu bagian sudah `0`, serangan berikutnya tidak lagi memperbesar lubang bagian tersebut melainkan berpindah ke bagian lain.
+- **5 Tingkat Lubang Air:**
+  - Semakin besar tingkat lubang (`Tingkat 1–5`), semakin banyak **Kayu** yang dibutuhkan untuk memperbaikinya (contoh: Tingkat 2 membutuhkan 2 Kayu).
+  - **Water Leak DOT:** Lubang yang dibiarkan bocor menghasilkan *Damage Over Time* yang besarnya mengikuti **jumlah + tingkat** lubang aktif.
+- Dapat diperbaiki manual oleh pemain (interaksi langsung dengan lubang menggunakan Kayu di Bag) atau oleh **Repair AI** ([[Entities_and_AI]]).
+
+## 3. Pergerakan Kapal, Grounding & Kehancuran
+- **Kontrol di Helm:** Kamera berubah menjadi **Drone View** di atas kapal agar jarak pandang luas.
+- **Aturan Fisika Kapal:**
+  - Kapal **tidak bisa mundur**.
+  - **Dynamic Turning:** Semakin cepat kapal melaju, semakin lambat radius beloknya.
+  - **UI Speedometer:** Seluruh pemain di atas kapal mendapat indikator kecepatan & meteran kapal.
+- **Grounding (Gaya *Sea of Thieves*) & Dorong Kapal:**
+  - Masuk perairan dangkal atau menabrak daratan membuat kapal melambat lalu berhenti (*stranded*), bukan langsung hancur/despawn.
+  - Memaksakan kapal terus melaju saat kandas menimbulkan damage ke hull.
+  - **Bebaskan Kapal (`ProximityPrompt` "Dorong Kapal"):** Ditempatkan di sisi lambung untuk memberi gaya dorong terukur menjauhi daratan. **Dilarang** mengandalkan fisika tabrakan badan karakter Roblox (rawan bug & melontarkan pemain).
+- **Kapal Tenggelam/Hancur:** Kapal respawn kembali ke dermaga Fort, tetapi **seluruh Resource dan Treasure yang sedang dibawa di kapal hilang**.
+
+## 4. Sistem Meriam (Manual Minigame vs Cannoneer AI)
+- **Alur Manual:**
+  1. **Klaim Meriam:** Pemain mengambil alih & mengunci meriam (mencegah dipakai 2 pemain bersamaan; validasi server).
+  2. **Kamera Bird's-Eye:** Kamera naik seperti drone; pemain memilih target dengan *cone angle*.
+  3. **Timing Bar Minigame:** Indikator bergerak di bar layar; pemain menekan tombol tembak di zona target:
+     - **Zona Miss:** Gagal/meleset.
+     - **Zona Normal:** `0.5x – 1.0x` damage.
+     - **Zona Sempurna:** `1.1x – 1.3x` damage.
+  4. **Feedback & Jeda:** Damage dihitung di server sesuai zona akurasi + efek hit memuaskan dan SFX *crunchy* (dengan variasi pitch/PlaybackSpeed).
+- **Otomatisasi:** Dapat didelegasikan ke **Cannoneer AI** ([[Entities_and_AI]]) untuk pertahanan otomatis.
+
+## 5. Fortress (Layer 1) & Merchant
+- **Jantung Sesi:** Markas tetap di pusat map (Layer 1). Bisa diperbaiki menggunakan **Kayu** dan di-upgrade menggunakan **Gold**. Jika HP Fort mencapai `0`, sesi berakhir (**Kalah**).
+- **Pertahanan:** Diisi oleh [[Entities_and_AI|Fortress Garrison NPC]]. Tidak ada serangan berkala ke Fort saat eksplorasi — serangan besar ke Fort hanya terjadi pada **Final Siege** ([[Entities_and_AI]]).
+- **Merchant Fort:**
+  - Tempat jual Treasure menjadi Gold, beli item/Garrison NPC, dan tukar Resource.
+  - **Stok terbatas**, di-reset otomatis setiap **5 menit**.
+- **Fort Barrels:** Penyimpanan raw material berkapasitas besar (stack jauh lebih banyak dari Bag pemain, bisa memakai slot kosong tambahan).

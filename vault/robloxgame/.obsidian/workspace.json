@@ -20,151 +20,22 @@
               "icon": "lucide-file",
               "title": "Welcome"
             }
+          },
+          {
+            "id": "c3c1e599d27e786a",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Untitled.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Untitled"
+            }
           }
         ]
-      },
-      {
-        "id": "a4437fdf3b7c1e1f",
-        "type": "tabs",
-        "children": [
-          {
-            "id": "116840edbb4609d4",
-            "type": "leaf",
-            "state": {
-              "type": "graph",
-              "state": {},
-              "icon": "lucide-git-fork",
-              "title": "Graph view"
-            }
-          },
-          {
-            "id": "9375d972d27dcd37",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "file:C:/Users/wince/Documents/RobloxGame/agents.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "agents"
-            }
-          },
-          {
-            "id": "a786986c5963d4c8",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "file:C:/Users/wince/Documents/Binus/New folder/MLOps_AOL_Project/README.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "README"
-            }
-          },
-          {
-            "id": "343e04adf8e2a5cf",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "file:C:/Users/wince/Documents/Binus/New folder/MLOps_AOL_Project/README.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "README"
-            }
-          },
-          {
-            "id": "40aeb1549fcf4de0",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "file:C:/Users/wince/Documents/Binus/New folder/DeepLearning_AOL_Project/README.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "README"
-            }
-          },
-          {
-            "id": "8e73e319e121131a",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "file:C:/Users/wince/Documents/Binus/New folder/DeepLearning_AOL_Project/README.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "README"
-            }
-          },
-          {
-            "id": "c3f011e26035d429",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "file:C:/Users/wince/Documents/Binus/New folder/MLOps_AOL_Project/README.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "README"
-            }
-          },
-          {
-            "id": "d964630cca21999a",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "file:C:/Users/wince/Documents/RobloxGame/code/README.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "README"
-            }
-          },
-          {
-            "id": "1ff7c2aa6f850eb4",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "file:C:/Users/wince/Documents/RobloxGame/code/README.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "README"
-            }
-          },
-          {
-            "id": "0526f8f2d1d1a576",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "file:C:/Users/wince/Documents/RobloxGame/code/README.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "README"
-            }
-          }
-        ],
-        "currentTab": 9
       }
     ],
     "direction": "vertical"
@@ -184,7 +55,7 @@
               "type": "file-explorer",
               "state": {
                 "sortOrder": "alphabetical",
-                "autoReveal": false,
+                "autoReveal": true,
                 "showSearch": false,
                 "searchQuery": ""
               },
@@ -331,9 +202,14 @@
       "bases:Create new base": false
     }
   },
-  "active": "0526f8f2d1d1a576",
+  "active": "716c971ee7392434",
   "lastOpenFiles": [
+    "Untitled.md",
     "Welcome.md",
+    "Untitled",
+    "file:C:/Users/wince/Documents/RobloxGame/agents.md",
+    "file:C:/Users/wince/Documents/Binus/New folder/MLOps_AOL_Project/README.md",
+    "file:C:/Users/wince/Documents/Binus/New folder/DeepLearning_AOL_Project/README.md",
     "file:C:/Users/wince/Documents/RobloxGame/code/README.md"
   ]
 }

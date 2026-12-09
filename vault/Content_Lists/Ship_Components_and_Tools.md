@@ -1,0 +1,42 @@
+# Content List: Ship Components & Tools
+
+> [!NOTE]
+> **Status:** Planned (Template Kosong — Isi Bertahap)  
+> Terkait: [[00_Start_Here]] | [[Ship_and_Fortress]] | [[Systems_and_UX]] | [[Core_Loop_and_Progression]] | [[Config_Design]]  
+> **Aturan:** Semua komponen kapal mendukung **Transmog** dan **Gacha Reroll Stats** (setelah `UnlockedLateGame`).
+
+## 1. Hull (Inti & Bentuk Kapal — HP, Jumlah Bagian Dinamis, Kapasitas Kru/Cannon/Barrel, Bonus AI Slot)
+| ID | Nama Hull | Fase Tema | Total HP (Jumlah Bagian) | Max Player Slot | Slot Cannon | Slot Barrel | Bonus AI Slot | Harga / Sumber | Status |
+| :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- | :--- |
+| `TBD` | *(Contoh GDD: Starter Hull)* | Pirate | `900 (6×150)` | TBD | TBD | TBD | TBD | Starter | `[ ] Draft` |
+| `TBD` | *(Contoh GDD: Orc Hull)* | Fantasy | TBD *(bagian lebih banyak)* | TBD | TBD | TBD | TBD | `UnlockedLateGame` | `[ ] Draft` |
+
+## 2. Helm (Passive Buff untuk Pemain)
+| ID | Nama Helm | Fase Tema | Passive Buff Pemain (Base Stat) | Harga / Sumber | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `TBD` | — | — | — | — | `[ ] Draft` |
+
+## 3. Sail (Kecepatan & Mobilitas Kapal)
+| ID | Nama Sail | Fase Tema | Speed Bonus | Turn Modifier | Harga / Sumber | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `TBD` | — | — | — | — | — | `[ ] Draft` |
+
+## 4. Cannon (Daya Hancur Kapal)
+| ID | Nama Cannon | Fase Tema | Base Damage | Reload / Cooldown | Efek Khusus | Harga / Sumber | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `TBD` | — | — | — | — | — | — | `[ ] Draft` |
+
+## 5. Figurehead (Passive Buff untuk Kapal)
+| ID | Nama Figurehead | Fase Tema | Passive Buff Kapal (Base Stat) | Harga / Sumber | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `TBD` | — | — | — | — | `[ ] Draft` |
+
+## 6. Tools (Hotbar In-Game — Tidak Bisa Disimpan di Barrel Kapal)
+> Level tool mengikuti layer/area penemuan. Tool dari Starter Bundle diperlakukan sama dengan tool lain (hanya langsung didapat di spawn). *(Paid Courier ditunda pasca-MVP.)*
+
+| ID | Nama Tool | Kategori | Tier / Layer Muncul | Damage / Fungsi | Starter Bundle? | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `TBD` | *(Contoh GDD: Cutlass)* | Melee | Tier 1 | TBD | Opsional | `[ ] Draft` |
+| `TBD` | *(Contoh GDD: Flintlock)* | Ranged | Tier 1 | Pakai Ammo | Opsional | `[ ] Draft` |
+| `TBD` | *(Contoh GDD: Shotgun)* | Ranged | Mid | Pakai Ammo | Tidak | `[ ] Draft` |
+| `TBD` | *(Contoh GDD: Compass / Map)* | Utility | Utility | Navigasi | Tidak | `[ ] Draft` |

@@ -53,12 +53,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Design/Systems_and_UX.md",
+                "file": "References/Ref_UI_Animation_System.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Systems_and_UX"
+              "title": "Ref_UI_Animation_System"
             }
           }
         ],
@@ -140,7 +140,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "Design/Systems_and_UX.md",
+                "file": "References/Ref_UI_Animation_System.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -230,13 +230,31 @@
   },
   "active": "6fc10816325cd5ff",
   "lastOpenFiles": [
+    "01_LLM_Rules.md",
+    "References/Ref_UI_Pirate_Sailing_HUD.md",
+    "References/Ref_UI_Animation_System.md",
+    "References/Ref_UI_Thematic_Layout_and_Lobby.md",
+    "References/Images/Ref_UI_Thematic_Layout_Quests_2026-12-11.jpg",
+    "References/Images/Ref_UI_Thematic_Layout_ClassShop_2026-12-11.jpg",
+    "References/Images/Ref_UI_Thematic_Layout_Lobby_2026-12-11.jpg",
+    "References/Images/Ref_UI_Thematic_Layout_Daily_2026-12-11.jpg",
+    "References/Images/Ref_UI_Thematic_Layout_Loading_2026-12-11.jpg",
+    "References/Ref_Ship_Beginner_Hull.md",
+    "References/Images/Ref_Ship_Beginner_Hull_2026-12-11.jpg",
+    "References/Images/Ref_UI_Pirate_Sailing_HUD_2026-12-10.png",
+    "Logs/Design_Backlog.md",
+    "Logs/seddzcbhS",
+    "Design/sedRXt69n",
+    "Design/sedPx949Z",
+    "sedAfaWIl",
+    "Content_Lists/Classes_and_Buffs.md",
+    "Logs/Session_Brief.md",
     "Tasks_Handoff/_Task_Template.md",
     "Architecture/Config_Design.md",
     "file:C:/Users/wince/Downloads/AoL 15 Forms-20261202111713 (1).pdf",
     "robloxgame/Welcome.md",
     "robloxgame/Untitled.md",
     "References/_Reference_Template.md",
-    "01_LLM_Rules.md",
     "00_Start_Here.md",
     "Content_Lists/World_and_Enemies.md",
     "Content_Lists/Ship_Components_and_Tools.md",
@@ -249,7 +267,6 @@
     "Logs/Bugs.md",
     "Design/Systems_and_UX.md",
     "Design/Ship_and_Fortress.md",
-    "Design/Entities_and_AI.md",
-    "Design/Core_Loop_and_Progression.md"
+    "Design/Entities_and_AI.md"
   ]
 }

@@ -99,6 +99,9 @@ Legenda: `[ ]` Planned | `[/]` In Progress | `[x]` Implemented
 - **Workspace Pendukung:**
   - Referensi Visual/Mekanik: [[_Reference_Template]] (`References/`)
     - [[Ref_UI_Pirate_Sailing_HUD]] — Gaya tematik ikon & tombol UI bajak laut
+    - [[Ref_UI_Thematic_Layout_and_Lobby]] — Desain UI tematik, layout minimal & 3D Lobby atraktif
+    - [[Ref_UI_Animation_System]] — Sistem, koreografi & parameter teknis animasi UI (`TweenService`)
+    - [[Ref_Ship_Beginner_Hull]] — Referensi Beginner Ship Hull (Tier 1 Flat-Deck Modular Body)
   - Catatan Task: [[_Task_Template]] (`Tasks/`)
   - Log & Pelacakan: [[Changelog]] | [[Bugs]] | [[Inbox]] | [[Design_Backlog]] (aset yang perlu dimodelkan/didesain)
 

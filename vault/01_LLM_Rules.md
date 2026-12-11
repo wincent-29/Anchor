@@ -13,7 +13,11 @@ Aturan permanen untuk semua agen AI di workspace **Roblox Pirate Survival**. Kem
 - **Adiktif & Memuaskan (Dopamine):** Prioritaskan *game feel* yang terasa padat dan *rewarding* — contoh: variasikan sedikit `PlaybackSpeed`/pitch audio agar SFX tidak repetitif, efek hit meriam *crunchy* sesuai akurasi.
 - **Intuitif & Ramah Mobile:** Hindari mekanik rumit yang bikin pusing/overwhelm (UI/animasi boleh kaya rasa, tapi mekanik harus langsung paham). Wajib ringan secara performa dan nyaman secara kontrol di perangkat mobile.
 - **5 Menit Pertama Krusial:** Prioritaskan *onboarding* cepat agar pemain baru langsung merasakan keseruan dan tidak langsung *leave*.
-- **Gaya Visual & UI:** UI bertema bajak laut yang konsisten di seluruh game; tematik tetapi tidak berlebihan (hindari gaya terlalu minimal/korporat). Estetika 3D belum ditentukan.
+- **Gaya Visual, UI & UX (Preferensi User):**
+  - **Tematik Penuh Karakter:** UI bertema bajak laut yang konsisten (kayu, perkamen, kain layar/pita, kuningan/emas, besi tua, tipografi serif bersih) — hindari gaya flat/minimalis korporat (acuan: [[Ref_UI_Thematic_Layout_and_Lobby]] & [[Ref_UI_Pirate_Sailing_HUD]]).
+  - **Layout Minimal & Tidak Overwhelm:** Tengah layar harus selalu terbuka lega; batasi tombol HUD di tepi kiri/kanan secara simetris & rapi; satu CTA utama (`PLAY`) di bawah tengah; hindari pop-up bertumpuk atau layar penuh teks.
+  - **3D Lobby Atraktif:** Lobby bukan sekadar ruang tunggu kosong — harus menarik secara visual dengan *landmark* pusat, pencahayaan atmosferik, jalur pandu yang jelas, serta papan/bangunan diegetik (Dock, Shipyard/Shop, Classes, Showcase/Leaderboard).
+  - **Estetika 3D:** *Stylized low-poly* kartun kayu hangat (acuan: [[Ref_Ship_Beginner_Hull]]).
 - **Kunci Tema Bertahap:**
   - **Early–Mid Game:** Kunci ketat pada tema **Pirate Murni** (kapal, musuh, class makin besar/kokoh/kuat secara intuitif).
   - **Late–Endgame:** Buka tema **Ekspansi Fantasi** (Kapal Orc, Class Vampire, dll.) **HANYA** setelah `UnlockedLateGame = true` (menang Mode Hard minimal 1x). Polanya seperti *Clash of Clans*: tema baru muncul setelah ruang improvisasi tema awal habis. Setiap tier fantasi punya identitas & gaya main unik, bukan sekadar kenaikan stat linear.

@@ -6,9 +6,11 @@
 > **Aturan:** Semua komponen kapal mendukung **Transmog** dan **Gacha Reroll Stats** (setelah `UnlockedLateGame`).
 
 ## 1. Hull (Inti & Bentuk Kapal — HP, Jumlah Bagian Dinamis, Kapasitas Kru/Cannon/Barrel, Bonus AI Slot)
+> **Catatan Barrel:** Setiap `Slot Barrel` menampung **Universal Barrel** (satu barrel dapat menyimpan semua jenis raw resource: Kayu, Makanan, dan Amunisi sekaligus — lihat [[Systems_and_UX]]).
+
 | ID | Nama Hull | Fase Tema | Total HP (Jumlah Bagian) | Max Player Slot | Slot Cannon | Slot Barrel | Bonus AI Slot | Harga / Sumber | Status |
 | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- | :--- |
-| `TBD` | *(Contoh GDD: Starter Hull)* | Pirate | `900 (6×150)` | TBD | TBD | TBD | TBD | Starter | `[ ] Draft` |
+| `StarterHull` | Starter Hull *(Tier 1 Flat-Deck — [[Ref_Ship_Beginner_Hull]])* | Pirate | `900 (6×150)` | `4` *(sementara)* | `2` | `2` | TBD | Starter | `[ ] Draft` |
 | `TBD` | *(Contoh GDD: Orc Hull)* | Fantasy | TBD *(bagian lebih banyak)* | TBD | TBD | TBD | TBD | `UnlockedLateGame` | `[ ] Draft` |
 
 ## 2. Helm (Passive Buff untuk Pemain)

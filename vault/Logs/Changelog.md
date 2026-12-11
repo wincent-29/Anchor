@@ -4,6 +4,29 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **implementasi `co
 
 ---
 
+## 2026-12-11 — Spesifikasi Sistem & Animasi UI
+- **Tipe:** `Reference` + `Design Decision` (Belum ada perubahan pada `code/src/`)
+- **Ringkasan:**
+  - Membuat [[Ref_UI_Animation_System]]: spesifikasi lengkap sistem animasi UI (4-Way HUD Retraction, Dimming & Blur + Two-Step Reveal, transisi kamera 3D Stage & Directional Edge Slide-In, Carousel Elevation, Panel Cross-Fade, Staggered List, Micro-Interactions, konsistensi World-to-UI, koreografi timing, tabel parameter Luau `TweenService`, serta disiplin `CanvasGroup` & pembatalan tween untuk mobile).
+  - Di-merge ringkasannya ke [[Systems_and_UX]] (bagian 0), [[Asset_Pipeline]] (bagian 2B), [[Design_Backlog]] (`LB-04`, `SH-01`), dan peta navigasi [[00_Start_Here]].
+
+## 2026-12-11 — Referensi UI Tematik, Layout Minimal & Preferensi UX Lobby
+- **Tipe:** `Reference` + `Design Decision` (Belum ada perubahan pada `code/src/`)
+- **Referensi Visual:**
+  - Menyimpan 5 screenshot referensi *100 Crimson Nights* (Loading Screen, Lobby HUD & 3D World, Daily Rewards, Class Shop 3D Stage, Quests Master-Detail) ke `References/Images/Ref_UI_Thematic_Layout_*_2026-12-11.jpg`.
+  - Membuat catatan [[Ref_UI_Thematic_Layout_and_Lobby]] dengan bedah per layar, adaptasi ke tema Pirate Murni, dan kebutuhan aset Figma/Blender/Roblox.
+- **Preferensi Desain UI/UX User (Di-merge ke Single Source of Truth):**
+  - [[01_LLM_Rules]] (bagian 1), [[Systems_and_UX]] (bagian 0 baru), dan [[Asset_Pipeline]]: standar UI tematik penuh karakter (bukan flat korporat), layout minimal & tidak overwhelm (tengah layar terbuka, ±3 tombol tepi per sisi, 1 CTA `PLAY`, modal blur + Master-Detail/Grid/3D Stage Preview), Loading Screen atmosferik, dan 3D Lobby atraktif dengan signage diegetik.
+  - Ditautkan ke [[Design_Backlog]] (`LB-01`, `LB-04`, `LB-05`, `LB-07`, `LB-08`, `SH-01`) dan peta navigasi [[00_Start_Here]].
+
+## 2026-12-11 — Referensi Beginner Ship Hull & Keputusan Universal Ship Barrel
+- **Tipe:** `Reference` + `Design Decision` (Belum ada perubahan pada `code/src/`)
+- **Referensi Visual & Merge:**
+  - Menyimpan lembar referensi orthographic & perspektif kapal awal ke `References/Images/Ref_Ship_Beginner_Hull_2026-12-11.jpg` dan membuat catatan [[Ref_Ship_Beginner_Hull]].
+  - Seluruh *takeaways* di-merge ke [[Ship_and_Fortress]] (arsitektur modular *flat-deck*, slot komponen termasuk `FigureheadSlot`, lokasi Ship Nameplate di buritan, tangga tali), [[Ship_Components_and_Tools]] (`StarterHull`: 2 Cannon, 2 Universal Barrel), [[Asset_Pipeline]] (gaya visual 3D kartun kayu hangat), [[Design_Backlog]] (ekstensi kontrak modular `SH-02`), dan peta navigasi [[00_Start_Here]].
+- **Keputusan Desain (Universal Ship Barrel):**
+  - Barrel di kapal kini bersifat **universal** (satu barrel dapat menampung semua jenis raw resource: Makanan, Kayu, dan Amunisi sekaligus). Di-merge ke [[Systems_and_UX]], [[Ship_and_Fortress]], dan [[Ship_Components_and_Tools]].
+
 ## 2026-12-11 — Place 2 (Main Game): Bootstrap & Sesi Kru Tepercaya
 - **Tipe:** `Feature` (Main Game) + `Security` + `Cleanup`
 - **Keputusan ([[Inbox]] no. 5 lama, diselesaikan *(AI)*):** data sesi Main Game diambil dari **MemoryStore**, bukan TeleportData. Di-merge ke [[Core_Loop_and_Progression]] (Place 2 — Keamanan Sesi).

@@ -4,6 +4,32 @@
 > **Status:** Planned (Blueprint — Belum Ada Implementasi di `code/src/`)  
 > Terkait: [[00_Start_Here]] | [[Core_Loop_and_Progression]] | [[Ship_and_Fortress]] | [[Entities_and_AI]] | [[Config_Design]]
 
+## 0. Preferensi Desain UI & UX (Arahan User)
+> Acuan visual resmi: [[Ref_UI_Thematic_Layout_and_Lobby]] (struktur layout, modal & atmosfer Lobby) dan [[Ref_UI_Pirate_Sailing_HUD]] (gaya ikon & material bajak laut).
+
+- **Prinsip Utama:** **Tematik, minimal, dan tidak overwhelm.** UI harus kaya nuansa bajak laut (bingkai berornamen, pita/spanduk, tekstur kayu/perkamen/kuningan, font serif jelas), tetapi tata letaknya tenang, lega, dan langsung terbaca dalam sekilas pandang.
+- **Komposisi HUD Lobby:**
+  - **Tengah layar 100% bebas** agar pemain menikmati 3D Lobby dan kapal di Dock.
+  - **Sisi kiri & kanan:** maksimal ±3 tombol ikon utama per sisi (misal kiri: Classes, Shop, Ship/Pass; kanan: Daily, Quests, Awards) dengan *notification dot* bersih.
+  - **Pojok kanan atas:** tombol utilitas sekunder ringkas (Profile, Settings, Codes, dll.).
+  - **Pojok kiri bawah:** HUD mata uang (Pearl & Black Pearl).
+  - **Bawah tengah:** 1 tombol CTA **`PLAY`** yang tegas dan mudah dijangkau jempol di mobile.
+  - **Pojok kanan bawah:** tombol sosial cepat (`Invite Friends`).
+- **Pola Layar & Modal:**
+  - **Modal Umum (Daily Rewards, Quests, Play Menu):** Latar belakang 3D di-*blur* (`BlurEffect`), 1 bingkai terpusat, perbedaan status sangat kontras (`Claimed` redup, `Ready/Active` glow emas + CTA kontras, `Locked` ikon gembok).
+  - **Quests / Daftar Tugas:** Gunakan pola **Master-Detail** (tab kategori di luar sisi kiri, daftar ringkas + progress bar di kolom kiri, detail & reward di kolom kanan).
+  - **Shop, Class & Ship Customization:** Gunakan pola **3D Stage Preview** — objek 3D (karakter/kapal/komponen) tampil lega di tengah panggung, sedangkan tab atas, panel detail kanan, daftar skin/syarat kiri, dan carousel bawah mengapung rapi di tepi layar.
+  - **Loading Screen:** Ilustrasi atmosferik layar penuh, logo di pojok atas, serta 1 tip singkat + progress bar tipis di pojok bawah (tanpa dinding teks).
+- **3D Lobby yang Menarik (Diegetik):**
+  - Lobby didesain atraktif dengan titik fokus visual (*focal point*), pencahayaan atmosferik, jalur lantai menuju area penting, papan nama 3D fisik (*Shop, Classes, Docks, Leaderboard*), dan [[Core_Loop_and_Progression|Plot Showcase]] kapal + mannequin pemain.
+  - Fitur inti bisa diakses lewat tombol HUD **atau** berjalan langsung ke lokasi fisiknya di Lobby.
+- **Standar Animasi & Motion UI (Detail Teknis: [[Ref_UI_Animation_System]]):**
+  - **Snappy & Konsisten:** Durasi pendek (`0.15–0.30s`), arah gerak mengikuti tepi asal elemen, menggunakan `TweenService` (`Quint`/`Quad`/`Back.Out` halus untuk nuansa bajak laut yang hidup).
+  - **4-Way HUD Retraction:** Membuka modal besar menggeser 4 container HUD (Kiri, Kanan, Kanan Atas, Bawah Tengah) keluar layar secara serentak, lalu meluncur masuk kembali saat modal ditutup.
+  - **Fokus Berlapis:** Modal memakai *dim overlay* + `Lighting.BlurEffect` + *Two-Step Reveal* (bingkai dulu, lalu konten/*staggered list*).
+  - **3D Stage Camera Transition:** Layar penuh seperti `Classes` & `Shipyard/Transmog` memakai *full-screen transition overlay* (`IgnoreGuiInset = true`) untuk menyembunyikan perpindahan `Camera.CFrame`, diikuti *Directional Edge Slide-In*, *Carousel Elevation*, dan *Panel Cross-Fade*.
+  - **Konsistensi World-to-UI & Optimasi Mobile:** Interaksi zona fisik Lobby memicu animasi 100% sama dengan tombol HUD; wajib batalkan tween aktif (`tween:Cancel()`) saat klik cepat, dan hindari *nested* `CanvasGroup` demi memori mobile.
+
 ## 1. Resource, Inventory (Bag), Hotbar & Storage
 - **3 Resource Utama (Terbatas & Respawn):**
   - **Makanan:** Memulihkan HP pemain (atau force-feed teman).
@@ -13,7 +39,9 @@
   - Diambil dari container (*barrel*, *box*, *bag*). Tidak di-equip langsung — digunakan lewat interaksi kontekstual (repair lubang, isi meriam, makan).
   - **Max Stack Cap per Item:** Contoh `Wood: 5`, `Food: 10`, `Ammo: 12`. Jika penuh, pemain tidak bisa mengambil lagi meski masih ada slot kosong di Bag.
   - **Kapasitas Dinamis per Class:** Dipengaruhi Class pemain (contoh: *Repairman* membawa lebih banyak Wood). Disiapkan lewat `BagCapacityMultiplier` per class di `ClassesConfig` *(AI)*.
-- **Ship & Fort Barrels:** Kapasitas stack jauh lebih besar dari Bag; jika satu stack penuh, otomatis memakai slot barrel kosong berikutnya.
+- **Ship Barrels (Universal) & Fort Barrels:**
+  - **Universal Ship Barrel:** Setiap barrel di kapal bersifat **universal** — satu barrel dapat menampung **semua jenis raw resource** (Makanan, Kayu, dan Amunisi) sekaligus di dalamnya, tidak dipisah per jenis resource. Jumlah barrel di kapal mengikuti slot pada komponen **Hull** ([[Ship_and_Fortress]]).
+  - **Kapasitas Stack:** Kapasitas stack di Ship & Fort Barrels jauh lebih besar daripada Bag pemain; jika satu stack penuh, otomatis memakai slot kosong berikutnya.
 - **Hotbar (Tools):**
   - Khusus senjata, compass, map, key item quest. **Tidak bisa** disimpan di storage kapal.
   - Jika Hotbar penuh: harus drop salah satu tool atau tinggalkan tool baru *(opsional Paid Courier ditunda dulu untuk pasca-MVP)*.

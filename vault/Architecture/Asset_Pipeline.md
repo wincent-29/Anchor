@@ -24,16 +24,19 @@
 - Wajib punya tautan `[[wikilinks]]` ke file `Design/` terkait agar keputusan visual langsung menyatu dengan desain.
 
 ### B. UI & 2D Art (`Figma`)
-- **Tema:** Bajak laut yang konsisten (kayu, tali, perkamen, kompas, besi tua) — **hindari** tampilan flat/minimalis korporat.
-- **Ramah Mobile:** Tombol ukuran nyaman disentuh jari, tata letak responsif (`UIAspectRatioConstraint`, `UIScale`, `UIListLayout`), hindari teks kecil menumpuk.
-- Gunakan **9-Slice** (`SliceCenter`) untuk panel/tombol agar tajam di semua resolusi tanpa boros tekstur.
+- **Tema & Layout (Preferensi User — [[Ref_UI_Thematic_Layout_and_Lobby]], [[Ref_UI_Pirate_Sailing_HUD]]):**
+  - Tema bajak laut konsisten (kayu, tali, perkamen, kain layar/pita, kompas, kuningan/emas, besi tua) — **hindari** tampilan flat/minimalis korporat.
+  - **Layout minimal & tidak overwhelm:** tengah layar terbuka, tombol tepi rapi (±3 per sisi), modal fokus satu tugas dengan latar `BlurEffect`, serta pola **3D Stage Preview** untuk Shop/Class/Ship dan **Master-Detail** untuk Quests.
+- **Ramah Mobile:** Tombol ukuran nyaman disentuh jari (≥44px), tata letak responsif (`UIAspectRatioConstraint`, `UIScale`, `UIListLayout`), hindari teks kecil menumpuk.
+- Gunakan **9-Slice** (`SliceCenter`) untuk panel/bingkai berornamen & tombol pita agar tajam di semua resolusi tanpa boros tekstur.
+- **Animasi UI (`TweenService`):** Ikuti spesifikasi [[Ref_UI_Animation_System]] — durasi *snappy* (`0.15–0.30s`), 4 container *HUD Retraction*, `BlurEffect` modal, *camera overlay* untuk 3D Stage, pembatalan tween saat klik cepat, dan hindari *nested* `CanvasGroup` di mobile.
 
 ### C. Audio & SFX (`ElevenLabs`)
 - Fokus pada SFX *crunchy* & memuaskan (*cannon fire*, *perfect hit ding*, *wood repair hammer*, *water leak splash*, *beacon light*, *UI wooden click*).
 - **Anti-Repetitif (Wajib di Kode):** Variasikan `PlaybackSpeed` (misal `0.92 – 1.08`) setiap kali memutar SFX berulang (tembakan, perbaikan, langkah, hit).
 
 ### D. 3D Models (`Blender`)
-- **Gaya Visual:** *Stylized low-poly* ala *Sea of Thieves* (siluet kuat, warna kontras, mudah dibaca dari jarak jauh / Drone View).
+- **Gaya Visual:** *Stylized low-poly* kartun kayu hangat ala *Sea of Thieves* (siluet kuat, warna kontras, mudah dibaca dari jarak jauh / Drone View; selaras dengan [[Ref_Ship_Beginner_Hull]] dan gaya UI [[Ref_UI_Pirate_Sailing_HUD]]).
 - **Tahap Produksi:** Mulai dari **blockout** untuk uji skala gameplay (lebar dek kapal, jarak meriam, ukuran pulau hex) sebelum *polishing* detail.
 - **Ramah Mobile:** Jaga *triangle count* rendah, minimalkan jumlah material/draw calls (gunakan *color palette atlas* bila memungkinkan), atur `CollisionFidelity` efisien (`Box`/`Hull` alih-alih `PreciseConvexDecomposition` kecuali perlu).
 - **Tagging:** Setelah diimpor ke Roblox Studio sebagai prefab, pasang `CollectionService` Tags & Attributes sesuai [[Rojo_and_MCP_Workflow]].

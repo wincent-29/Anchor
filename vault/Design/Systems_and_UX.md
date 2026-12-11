@@ -12,7 +12,7 @@
 - **Bag (Raw Materials):**
   - Diambil dari container (*barrel*, *box*, *bag*). Tidak di-equip langsung — digunakan lewat interaksi kontekstual (repair lubang, isi meriam, makan).
   - **Max Stack Cap per Item:** Contoh `Wood: 5`, `Food: 10`, `Ammo: 12`. Jika penuh, pemain tidak bisa mengambil lagi meski masih ada slot kosong di Bag.
-  - **Kapasitas Dinamis per Role:** Dipengaruhi Role pemain (contoh: *Repairman* membawa lebih banyak Wood).
+  - **Kapasitas Dinamis per Class:** Dipengaruhi Class pemain (contoh: *Repairman* membawa lebih banyak Wood). Disiapkan lewat `BagCapacityMultiplier` per class di `ClassesConfig` *(AI)*.
 - **Ship & Fort Barrels:** Kapasitas stack jauh lebih besar dari Bag; jika satu stack penuh, otomatis memakai slot barrel kosong berikutnya.
 - **Hotbar (Tools):**
   - Khusus senjata, compass, map, key item quest. **Tidak bisa** disimpan di storage kapal.
@@ -58,10 +58,12 @@
   - Cannon Damage | Jumlah Mati | Jumlah Musuh Dibunuh | Perbaikan | Nilai Treasure | Revives Done | Healing ke Tim | Skor Rating.
 - **Statistik Lobby:**
   - **Tampil di Plot Kapal:** Jumlah menang/mode, total match/mode, current winstreak/mode, total damage ke musuh, total damage ke kapal musuh, total musuh dibunuh, total perbaikan, total playtime (jam).
+    - *Implementasi (2026-12-11):* profil skema v2 `Stats.Modes[Mode] = { Played, Won, WinStreak, BestWinStreak, LoseStreak }` dan `Stats.Totals = { EnemyDamage, ShipDamage, EnemiesKilled, Repairs, PlaytimeSeconds }`. Main Game kelak memanggil `PlayerDataService:RecordMatchResult(player, mode, won)` dan `IncrementStat(player, name, amount)`.
+    - *(AI)* Playtime dihitung otomatis dari total waktu online di **semua Place** (Lobby + Main Game), dicatat setiap autosave & saat keluar.
   - **Tampil di Nametag / Leaderboard:** Longest winstreak per mode.
   - **Disembunyikan (Internal):** Current losestreak per mode.
 - **Developer Analytics (Roblox `AnalyticsService` / Funnel Events):**
-  - Layer Progression Rate (deteksi *difficulty spike*), Session End Reason (kalibrasi durasi sesi), Item Lobby Upgrade Terpopuler, Death Cause, Win Rate per Role, Win Rate per Komponen Kapal, Item Robux Terlaris.
+  - Layer Progression Rate (deteksi *difficulty spike*), Session End Reason (kalibrasi durasi sesi), Item Lobby Upgrade Terpopuler, Death Cause, Win Rate per Class, Win Rate per Komponen Kapal, Item Robux Terlaris.
 
 ## 6. Algoritma Balancing Inti
 | Algoritma | Aturan Utama |

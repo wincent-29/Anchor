@@ -2,7 +2,7 @@
 
 > [!NOTE]
 > **Status:** Planned (Blueprint — Belum Ada Implementasi di `code/src/`)  
-> Terkait: [[00_Start_Here]] | [[Core_Loop_and_Progression]] | [[Ship_and_Fortress]] | [[Map_and_Exploration]] | [[Roles_and_Buffs]] | [[World_and_Enemies]]
+> Terkait: [[00_Start_Here]] | [[Core_Loop_and_Progression]] | [[Ship_and_Fortress]] | [[Map_and_Exploration]] | [[Classes_and_Buffs]] | [[World_and_Enemies]]
 
 ## 1. Perbedaan Mutlak: Ship Crew AI vs Fortress Garrison NPC
 Kedua sistem ini **terpisah sepenuhnya** (beda ModuleScript, beda perilaku AI, beda penyimpanan DataStore vs Session State):

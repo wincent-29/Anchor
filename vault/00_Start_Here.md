@@ -19,7 +19,7 @@
 ## Perjalanan Pemain (Player Journey)
 1. **Lobby:** Cek Daily Quest, belanja (kapal & komponen, buff permanen, Ship Crew AI, item premium), pamer kapal di **plot Dock**.
 2. **Bentuk Kru:** Host lewat Dock/Map atau tombol **Play** (Public / Friends / Invite Only, jumlah pemain, mode, syarat level) → teman Join, Invite, atau Ask to Join.
-3. **Pre-Departure Staging:** Saat slot penuh atau host memaksa mulai, kru masuk ke kapal untuk kustomisasi terakhir (role, mode, komponen) → teleport ke Main Game.
+3. **Pre-Departure Staging:** Saat slot penuh atau host memaksa mulai, kru masuk ke kapal untuk kustomisasi terakhir (class, mode, komponen) → teleport ke Main Game.
 4. **Main Game:** Siapkan Fort & nyalakan Beacon (Layer 1) → jelajahi pulau & nyalakan Beacon tiap pulau untuk membuka layer berikutnya → kumpulkan resource/treasure, repair, upgrade Fort, rekrut NPC → Final Island → **Final Siege** (Boss + Ultimate Attack) saat Global Timer habis atau kru voting Skip Time.
 5. **Akhir Sesi:** Menang (kalahkan Boss) atau kalah (Fort hancur) → scoreboard + hadiah **Pearl & EXP** → kembali ke Lobby untuk upgrade permanen.
 
@@ -35,10 +35,11 @@ Legenda: `[ ]` Planned | `[/]` In Progress | `[x]` Implemented
 - [ ] Planned — Asset Pipeline & Template VFX/UI/SFX ([[Asset_Pipeline]])
 
 ### Place 1: Lobby & Metagame
-- [/] In Progress — Dock Multi-Lokasi, Plot Showcase & Mannequin Stats: greybox 3 Dock (15 boat slip) + kapal per pemain (`PlotService`) selesai; Plot Showcase & Mannequin belum ([[Core_Loop_and_Progression]])
-- [/] In Progress — Hosting, Play Menu, Invite/Ask-to-Join, Pre-Departure Staging: `CrewService` + greybox Play Menu + meja peta + Staging di kapal host selesai; **Set Sail/teleport menunggu Place 2** (`CrewConfig.MainGamePlaceId`) ([[Core_Loop_and_Progression]])
+- [x] Implemented — Dock Multi-Lokasi, Plot Showcase & Mannequin Stats: greybox 3 Dock (15 boat slip) + kapal per pemain (`PlotService`) + papan statistik & mannequin avatar per slip (`PlotShowcaseService`, statistik profil v2); pencapaian menunggu desain ([[Core_Loop_and_Progression]], [[Systems_and_UX]])
+- [/] In Progress — Hosting, Play Menu, Invite/Ask-to-Join, Pre-Departure Staging: `CrewService` + greybox Play Menu + meja peta + Staging di kapal host selesai; Place 2 terdaftar (`MainGamePlaceId = 119005176932345`); **teleport Set Sail belum diuji di server live** ([[Core_Loop_and_Progression]])
+- [/] In Progress — Player Class (bukan Role; Role khusus Ship Crew AI): kepemilikan di profil (`Classes.Owned/Equipped`), pilih class di Staging, 1 class gratis pemula **Deckhand**; class lain & pembelian belum ([[Classes_and_Buffs]])
 - [ ] Planned — Lobby Shops: Ship Components + Transmog + Nameplate Filter, Buffs, Ship Crew AI, Daily Quest ([[Core_Loop_and_Progression]], [[Ship_and_Fortress]])
-- [ ] Planned — Gacha Reroll Stats & Role Proficiency Gate ([[Core_Loop_and_Progression]])
+- [ ] Planned — Gacha Reroll Stats & Class Proficiency Gate ([[Core_Loop_and_Progression]])
 
 ### Place 2: Dunia, Peta & Eksplorasi
 - [ ] Planned — Hexagonal Pointy-Top Map Generator & Smart Island Prefab Placement ([[Map_and_Exploration]])
@@ -59,10 +60,10 @@ Legenda: `[ ]` Planned | `[/]` In Progress | `[x]` Implemented
 - [ ] Planned — Global Timer, Skip Time & Final Siege (Bossfight + Ultimate Attack ke Fort) ([[Entities_and_AI]], [[Systems_and_UX]])
 
 ### Sistem Pendukung, UX & Monetisasi
-- [ ] Planned — Inventory Bag (Stack Cap & Role Capacity), Hotbar & Barrels *(Paid Courier: Deferred)* ([[Systems_and_UX]])
+- [ ] Planned — Inventory Bag (Stack Cap & Class Capacity), Hotbar & Barrels *(Paid Courier: Deferred)* ([[Systems_and_UX]])
 - [ ] Planned — Incapacitate/Revive (10 Robux), Death Respawn & Action Menu Kru (Give/Heal) ([[Systems_and_UX]])
 - [ ] Planned — Tutorial On-the-Go Interaktif & Quickjoin / SOS Beacon / Anti-Exploit Leave ([[Systems_and_UX]])
-- [ ] Planned — Scoring End-Game, Lobby Stats, Developer Analytics & Algoritma Scaling/DDA ([[Systems_and_UX]])
+- [/] In Progress — Scoring End-Game, Lobby Stats, Developer Analytics & Algoritma Scaling/DDA: penyimpanan & tampilan **Lobby Stats** selesai (profil v2 + papan Plot Showcase); scoreboard, nametag longest winstreak, analytics, DDA belum ([[Systems_and_UX]])
 - [ ] Planned — Monetisasi (Starter Bundle, Premium Paywall Items, Premium Buffs) ([[Core_Loop_and_Progression]])
 
 ---
@@ -72,7 +73,7 @@ Legenda: `[ ]` Planned | `[/]` In Progress | `[x]` Implemented
 1. ~~Fondasi Rojo Multi-Place~~ — selesai 2026-12-11.
 2. ~~Kerangka `shared` (Config, Net, Types, Utils)~~ — selesai & terverifikasi di Studio 2026-12-11.
 3. ~~Player Data Lobby~~ — selesai & terverifikasi 2026-12-11.
-4. **Greybox Lobby:** ~~Hosting/Crew + Play Menu~~ selesai 2026-12-11. ~~Dock + kapal greybox & Pre-Departure Staging~~ selesai 2026-12-11. Sisa: buat **Place 2 (Main Game)** di universe yang sama → isi `CrewConfig.MainGamePlaceId` → uji Set Sail di server live; uji multi-pemain; Plot Showcase.
+4. **Greybox Lobby:** ~~Hosting/Crew + Play Menu~~ selesai 2026-12-11. ~~Dock + kapal greybox & Pre-Departure Staging~~ selesai 2026-12-11. ~~Buat Place 2 & isi `MainGamePlaceId`~~ selesai 2026-12-11. Sisa: uji Set Sail di server live; uji multi-pemain. ~~Plot Showcase~~ selesai 2026-12-11.
 5. Isi batch awal konten MVP di `Content_Lists/` & finalisasi [[Inbox]] saat menyusun `Config`.
 
 ---
@@ -87,7 +88,7 @@ Legenda: `[ ]` Planned | `[/]` In Progress | `[x]` Implemented
   - [[Entities_and_AI]]
   - [[Systems_and_UX]]
 - **Content Lists (Template Daftar Konten):**
-  - [[Roles_and_Buffs]]
+  - [[Classes_and_Buffs]]
   - [[Ship_Components_and_Tools]]
   - [[World_and_Enemies]]
 - **Architecture:**

@@ -3,9 +3,26 @@
 
 export type CurrencyName = "Pearl" | "BlackPearl"
 
+-- Statistik per mode (tampil di Plot Showcase). LoseStreak internal, tidak ditampilkan ke pemain.
+export type ModeStats = {
+	Played: number,
+	Won: number,
+	WinStreak: number,
+	BestWinStreak: number,
+	LoseStreak: number,
+}
+
+export type TotalStatName = "EnemyDamage" | "ShipDamage" | "EnemiesKilled" | "Repairs" | "PlaytimeSeconds"
+
 export type PlayerStats = {
-	GamesPlayed: number,
-	GamesWon: number,
+	Modes: { [ModeName]: ModeStats },
+	Totals: { [TotalStatName]: number },
+}
+
+-- Class pemain (bukan Role; Role hanya untuk Ship Crew AI).
+export type PlayerClasses = {
+	Owned: { [string]: boolean }, -- ClassId -> dimiliki
+	Equipped: string, -- class yang dipakai saat berlayar
 }
 
 export type PlayerProfile = {
@@ -13,6 +30,7 @@ export type PlayerProfile = {
 	Currencies: { [CurrencyName]: number },
 	UnlockedLateGame: boolean,
 	Stats: PlayerStats,
+	Classes: PlayerClasses,
 }
 
 export type ModeName = "Easy" | "Medium" | "Hard" | "Extreme"
@@ -25,7 +43,7 @@ export type CrewStatus = "Open" | "Staging" | "Departing"
 export type CrewMemberInfo = {
 	UserId: number,
 	Name: string,
-	Role: string?, -- hanya diisi untuk anggota kru
+	Class: string?, -- class yang dipakai anggota kru (hanya diisi untuk anggota kru)
 }
 
 export type CrewInfo = {

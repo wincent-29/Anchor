@@ -15,11 +15,11 @@ Aturan permanen untuk semua agen AI di workspace **Roblox Pirate Survival**. Kem
 - **5 Menit Pertama Krusial:** Prioritaskan *onboarding* cepat agar pemain baru langsung merasakan keseruan dan tidak langsung *leave*.
 - **Gaya Visual & UI:** UI bertema bajak laut yang konsisten di seluruh game; tematik tetapi tidak berlebihan (hindari gaya terlalu minimal/korporat). Estetika 3D belum ditentukan.
 - **Kunci Tema Bertahap:**
-  - **Early–Mid Game:** Kunci ketat pada tema **Pirate Murni** (kapal, musuh, role makin besar/kokoh/kuat secara intuitif).
+  - **Early–Mid Game:** Kunci ketat pada tema **Pirate Murni** (kapal, musuh, class makin besar/kokoh/kuat secara intuitif).
   - **Late–Endgame:** Buka tema **Ekspansi Fantasi** (Kapal Orc, Class Vampire, dll.) **HANYA** setelah `UnlockedLateGame = true` (menang Mode Hard minimal 1x). Polanya seperti *Clash of Clans*: tema baru muncul setelah ruang improvisasi tema awal habis. Setiap tier fantasi punya identitas & gaya main unik, bukan sekadar kenaikan stat linear.
 
 ## 1.0 Bahasa In-Game: Bahasa Inggris
-- **Semua teks yang dilihat pemain wajib berbahasa Inggris:** label & tombol UI, notifikasi/toast, pesan error dari server, pesan kick, nama item/role/musuh/mode, deskripsi, tutorial, dan papan informasi di dunia game.
+- **Semua teks yang dilihat pemain wajib berbahasa Inggris:** label & tombol UI, notifikasi/toast, pesan error dari server, pesan kick, nama item/class/musuh/mode, deskripsi, tutorial, dan papan informasi di dunia game.
 - **Yang Tetap Bahasa Indonesia:** isi `vault/`, komentar kode, nama catatan desain, dan komunikasi dengan user.
 - **Nama Internal Tetap Konsisten:** Nama instance, Tag, Attribute, key Config, dan nama aksi Remote ditulis dalam bahasa Inggris (sudah menjadi standar kode).
 - **Persiapan Lokalisasi:** Kumpulkan teks pemain di satu tempat per modul agar nanti mudah dipindah ke `LocalizationService` jika game diterjemahkan ke bahasa lain.

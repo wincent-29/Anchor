@@ -3,7 +3,7 @@
 
 return {
 	-- PlaceId Place 2 (Main Game) di universe yang sama. 0 = belum dibuat; Start akan ditolak dengan pesan jelas.
-	MainGamePlaceId = 0,
+	MainGamePlaceId = 119005176932345, -- Place 2 "Game" di universe 9933626870
 
 	-- Kapasitas kru sementara sampai sistem Hull ada (desain: kapasitas mengikuti komponen Hull).
 	DefaultMaxPlayers = 4,
@@ -20,9 +20,7 @@ return {
 	AskToJoinCooldown = 10, -- detik jeda Ask to Join ke kru yang sama (anti-spam)
 
 	-- Pre-Departure Staging (kru di kapal host sebelum Set Sail).
-	-- Role sementara (placeholder) sampai Content List Roles final; ganti nama/isi di sini saja.
-	Roles = { "Deckhand", "Gunner", "Repairman", "Navigator" },
-	DefaultRole = "Deckhand",
+	-- Class yang bisa dipilih di Staging = class yang dimiliki pemain (Config.Classes + profil).
 	StagingRequestKinds = { "Mode", "ShipCustomization", "Component" },
 	StagingRequestCooldown = 5, -- detik jeda request ke host (anti-spam)
 	StagingRequestExpiry = 60,

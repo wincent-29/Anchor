@@ -1,7 +1,7 @@
 # Architecture: Centralized Config Design
 
 > [!NOTE]
-> **Status:** In Progress (2026-12-11) — sudah ada `Config/init.luau` (agregator + freeze rekursif), `BalancingConfig`, `EconomyAndBuffsConfig`, `ModesConfig`, dan `LobbyConfig` *(AI)*. Domain lain (Ship, Roles, AICrew, Garrison, Enemies, ToolsAndItems) dibuat saat sistemnya dikerjakan.  
+> **Status:** In Progress (2026-12-11) — sudah ada `Config/init.luau` (agregator + freeze rekursif), `BalancingConfig`, `EconomyAndBuffsConfig`, `ModesConfig`, dan `LobbyConfig` *(AI)*. `ClassesConfig` (class pemain) sudah ada sejak 2026-12-11. Domain lain (Ship, AICrew, Garrison, Enemies, ToolsAndItems) dibuat saat sistemnya dikerjakan.  
 > Terkait: [[00_Start_Here]] | [[01_LLM_Rules]] | [[Rojo_and_MCP_Workflow]]
 
 ## 1. Tujuan Utama
@@ -14,7 +14,7 @@ Setiap domain memiliki ModuleScript sendiri yang bisa dibaca Server (sumber otor
 | :--- | :--- |
 | `ModesConfig.luau` | Jumlah layer, kuota `[I]`/`[~]`, Global Timer, multiplier reward, syarat `UnlockedLateGame` |
 | `ShipComponentsConfig.luau` | Data Hull, Helm, Sail, Cannon, Figurehead (base stat, rentang reroll, harga, tag tema) |
-| `RolesConfig.luau` | Player Roles (kapasitas Bag dinamis, passive, active skill, proficiency gate, rentang reroll) |
+| `ClassesConfig.luau` | Player Classes (kepemilikan, class gratis, kapasitas Bag dinamis, passive, active skill, proficiency gate, rentang reroll). **Role** hanya untuk Ship Crew AI (masuk `AICrewConfig`). |
 | `AICrewConfig.luau` | Ship Crew AI permanen (gimmick, base stat, harga) — **terpisah dari Garrison** |
 | `GarrisonConfig.luau` | Fortress Garrison NPC per-sesi (stat versi Gold vs Rescue, harga Merchant) |
 | `EnemiesConfig.luau` | Musuh Roaming, Aggressive Wave, Boss Final Siege (HP, damage, tabel drop, fase tema) |

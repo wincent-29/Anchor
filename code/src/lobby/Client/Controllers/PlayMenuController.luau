@@ -5,7 +5,7 @@
 --     TextButton "PlayButton"
 --     Frame "PlayPanel" > Frame "LeftColumn" (HostSection / CrewSection) & Frame "RightColumn" > ScrollingFrame "CrewList"
 --     Frame "Toast" (notifikasi; undangan & permintaan join punya tombol Accept/Decline)
---   Saat Staging (kru di kapal host), LeftColumn berisi RoleButton, ModeButton, CustomizeShipButton (host),
+--   Saat Staging (kru di kapal host), LeftColumn berisi ClassButton, ModeButton, CustomizeShipButton (host),
 --   RequestModeRow / RequestShipButton / OfferComponentsButton (anggota), CancelStagingButton & SetSailButton (host).
 -- Membuka menu juga bisa lewat ProximityPrompt di meja peta (Part bertag "HostMapTable").
 
@@ -39,6 +39,8 @@ local draft = {
 	RequestMode = nil :: string?, -- mode yang ingin diminta anggota saat Staging
 }
 local lastStatus: string? = nil
+-- Class yang dimiliki pemain (dari snapshot profil ProfileChanged), urut sesuai Config.Classes.Order.
+local ownedClasses: { string } = { Config.Classes.DefaultClass }
 
 local render: () -> ()
 
@@ -120,8 +122,8 @@ local function renderMembers(crew: Types.CrewInfo, isHost: boolean, layoutOrder:
 	for _, member in crew.Members do
 		local row = Greybox.row(`Member_{member.UserId}`, 40, members)
 		local tag = if member.UserId == crew.HostUserId then " (Host)" else ""
-		local role = if crew.Status == "Staging" and member.Role then ` - {member.Role}` else ""
-		Greybox.label("Name", member.Name .. tag .. role, { Size = UDim2.new(0.65, 0, 1, -8) }, row)
+		local class = if crew.Status == "Staging" and member.Class then ` - {member.Class}` else ""
+		Greybox.label("Name", member.Name .. tag .. class, { Size = UDim2.new(0.65, 0, 1, -8) }, row)
 		if isHost and member.UserId ~= localPlayer.UserId then
 			Greybox.button("KickButton", "Kick", function()
 				send("Kick", { UserId = member.UserId })
@@ -130,13 +132,13 @@ local function renderMembers(crew: Types.CrewInfo, isHost: boolean, layoutOrder:
 	end
 end
 
-local function myRole(crew: Types.CrewInfo): string
+local function myClass(crew: Types.CrewInfo): string
 	for _, member in crew.Members do
 		if member.UserId == localPlayer.UserId then
-			return member.Role or CrewConfig.DefaultRole
+			return member.Class or Config.Classes.DefaultClass
 		end
 	end
-	return CrewConfig.DefaultRole
+	return Config.Classes.DefaultClass
 end
 
 -- Pre-Departure Staging: kru sudah di kapal host di Dock, kustomisasi terakhir sebelum Set Sail.
@@ -151,8 +153,12 @@ local function renderStagingSection(crew: Types.CrewInfo)
 	Greybox.label("Title", `Aboard - Final Preparations ({#crew.Members}/{crew.MaxPlayers})`, {
 		LayoutOrder = nextOrder(),
 	}, leftColumn)
-	Greybox.button("RoleButton", `Role: {myRole(crew)}`, function()
-		send("SetRole", { Role = cycle(CrewConfig.Roles, myRole(crew)) })
+	-- Hanya class yang dimiliki yang muncul di cycle; server tetap memvalidasi kepemilikan.
+	Greybox.button("ClassButton", `Class: {myClass(crew)}`, function()
+		local nextClass = cycle(ownedClasses, myClass(crew))
+		if nextClass ~= myClass(crew) then
+			send("SetClass", { Class = nextClass })
+		end
 	end, { LayoutOrder = nextOrder() }, leftColumn)
 
 	if isHost then
@@ -503,6 +509,17 @@ function PlayMenuController:Start()
 		render()
 	end)
 	Net.event("CrewNotify").OnClientEvent:Connect(onNotify)
+	Net.event("ProfileChanged").OnClientEvent:Connect(function(profile: Types.PlayerProfile)
+		local owned = {}
+		for _, classId in Config.Classes.Order do
+			if profile.Classes.Owned[classId] then
+				table.insert(owned, classId)
+			end
+		end
+		if #owned > 0 then
+			ownedClasses = owned
+		end
+	end)
 	Players.PlayerAdded:Connect(render)
 	Players.PlayerRemoving:Connect(function()
 		task.defer(render)

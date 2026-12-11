@@ -25,7 +25,7 @@ local Definitions: { [string]: Definition } = {
 	ProfileChanged = { Kind = "Event", Direction = "ServerToClient", Places = { "Lobby", "Game" } },
 
 	-- Crew Lobby: semua aksi pemain (Host, Join, AskToJoin, Invite, Respond*, Leave, Kick, UpdateSettings,
-	-- Start -> Staging, CancelStaging, SetRole, RequestChange, RespondStagingRequest, SetSail).
+	-- Start -> Staging, CancelStaging, SetClass, RequestChange, RespondStagingRequest, SetSail).
 	-- Argumen: (action: string, payload: table?) -> { Ok: boolean, Error: string? }. Server memvalidasi semuanya.
 	CrewAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Lobby" } },
 	-- Daftar semua kru aktif di server Lobby ini (dikirim ulang setiap ada perubahan).

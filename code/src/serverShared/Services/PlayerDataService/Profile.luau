@@ -9,7 +9,35 @@ local Types = require(ReplicatedStorage.Shared.Types)
 
 local Profile = {}
 
-local STAT_NAMES = { "GamesPlayed", "GamesWon" }
+-- Nama field statistik (skema). Dipakai sanitasi & validasi API PlayerDataService.
+Profile.ModeStatFields = { "Played", "Won", "WinStreak", "BestWinStreak", "LoseStreak" }
+Profile.TotalStatNames = { "EnemyDamage", "ShipDamage", "EnemiesKilled", "Repairs", "PlaytimeSeconds" }
+
+local function newModeStats(): Types.ModeStats
+	return { Played = 0, Won = 0, WinStreak = 0, BestWinStreak = 0, LoseStreak = 0 }
+end
+
+local function newStats(): Types.PlayerStats
+	local modes = {}
+	for _, mode in Config.Modes.Order do
+		modes[mode] = newModeStats()
+	end
+	local totals = {}
+	for _, name in Profile.TotalStatNames do
+		totals[name] = 0
+	end
+	return { Modes = modes :: any, Totals = totals :: any }
+end
+
+local function newClasses(): Types.PlayerClasses
+	local owned = {}
+	for id, info in Config.Classes.Classes do
+		if info.Free then
+			owned[id] = true
+		end
+	end
+	return { Owned = owned, Equipped = Config.Classes.DefaultClass }
+end
 
 function Profile.new(): Types.PlayerProfile
 	local currencies = {}
@@ -21,10 +49,8 @@ function Profile.new(): Types.PlayerProfile
 		SchemaVersion = Config.Data.SchemaVersion,
 		Currencies = currencies :: any,
 		UnlockedLateGame = false,
-		Stats = {
-			GamesPlayed = 0,
-			GamesWon = 0,
-		},
+		Stats = newStats(),
+		Classes = newClasses(),
 	}
 end
 
@@ -43,7 +69,10 @@ function Profile.sanitize(raw: unknown): Types.PlayerProfile
 	end
 	local data = raw :: any
 
-	-- Migrasi per SchemaVersion ditambahkan di sini saat skema berubah (if data.SchemaVersion < 2 then ...).
+	-- Migrasi per SchemaVersion:
+	-- v1 -> v2: Stats lama (GamesPlayed/GamesWon tanpa mode) diganti Stats.Modes/Stats.Totals.
+	-- Data v1 hanya berasal dari uji Studio (game belum rilis), jadi angka lama tidak dipindahkan.
+	-- v2 -> v3: Classes baru; profil lama otomatis mendapat class gratis (default dari Profile.new).
 
 	if type(data.Currencies) == "table" then
 		for name in profile.Currencies do
@@ -53,9 +82,38 @@ function Profile.sanitize(raw: unknown): Types.PlayerProfile
 
 	profile.UnlockedLateGame = data.UnlockedLateGame == true
 
-	if type(data.Stats) == "table" then
-		for _, name in STAT_NAMES do
-			(profile.Stats :: any)[name] = sanitizeCount(data.Stats[name], Config.Economy.MaxCurrencyBalance)
+	local maxStat = Config.Data.MaxStatValue
+	local stats = data.Stats
+	if type(stats) == "table" then
+		if type(stats.Modes) == "table" then
+			for mode, modeStats in profile.Stats.Modes do
+				local rawMode = stats.Modes[mode]
+				if type(rawMode) == "table" then
+					for _, field in Profile.ModeStatFields do
+						(modeStats :: any)[field] = sanitizeCount(rawMode[field], maxStat)
+					end
+				end
+			end
+		end
+		if type(stats.Totals) == "table" then
+			for _, name in Profile.TotalStatNames do
+				(profile.Stats.Totals :: any)[name] = sanitizeCount(stats.Totals[name], maxStat)
+			end
+		end
+	end
+
+	-- Hanya class yang dikenal Config yang dipertahankan; class gratis selalu dimiliki.
+	local classes = data.Classes
+	if type(classes) == "table" then
+		if type(classes.Owned) == "table" then
+			for id in Config.Classes.Classes do
+				if classes.Owned[id] == true then
+					profile.Classes.Owned[id] = true
+				end
+			end
+		end
+		if type(classes.Equipped) == "string" and profile.Classes.Owned[classes.Equipped] then
+			profile.Classes.Equipped = classes.Equipped
 		end
 	end
 

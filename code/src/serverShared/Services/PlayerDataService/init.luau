@@ -23,6 +23,7 @@ type Session = {
 	profile: Types.PlayerProfile,
 	userId: number,
 	released: boolean,
+	playtimeSince: number, -- os.time() terakhir playtime dicatat ke profil
 }
 
 local PlayerDataService = {}
@@ -30,11 +31,14 @@ local PlayerDataService = {}
 local store: DataStore
 local sessions: { [Player]: Session } = {}
 local loadedEvent = Instance.new("BindableEvent")
+local updatedEvent = Instance.new("BindableEvent")
 local mockMode = false
 local profileChanged: RemoteEvent
 
 -- Dipanggil (player) setelah profil siap dipakai.
 PlayerDataService.ProfileLoaded = loadedEvent.Event
+-- Dipanggil (player) setiap profil berubah (mata uang, unlock, statistik). Untuk sistem server lain (misal Plot Showcase).
+PlayerDataService.ProfileUpdated = updatedEvent.Event
 
 local function keyFor(userId: number): string
 	return DataConfig.KeyPrefix .. tostring(userId)
@@ -46,11 +50,30 @@ local function isStudioApiDenied(err: unknown): boolean
 		and (string.find(message, "API", 1, true) ~= nil or string.find(message, "403", 1, true) ~= nil)
 end
 
+local function newSession(player: Player, profile: Types.PlayerProfile): Session
+	return { profile = profile, userId = player.UserId, released = false, playtimeSince = os.time() }
+end
+
+-- Kirim snapshot ke klien pemilik + beri tahu sistem server lain.
 local function pushToClient(player: Player)
 	local session = sessions[player]
 	if session and player.Parent then
 		profileChanged:FireClient(player, Profile.deepCopy(session.profile))
+		updatedEvent:Fire(player)
 	end
+end
+
+-- Pindahkan waktu bermain sejak pencatatan terakhir ke Stats.Totals.PlaytimeSeconds.
+local function accruePlaytime(session: Session): boolean
+	local now = os.time()
+	local elapsed = now - session.playtimeSince
+	if elapsed <= 0 then
+		return false
+	end
+	session.playtimeSince = now
+	local totals = session.profile.Stats.Totals
+	totals.PlaytimeSeconds = math.min(totals.PlaytimeSeconds + elapsed, DataConfig.MaxStatValue)
+	return true
 end
 
 -- Load dengan session lock. Mengembalikan profil, atau nil jika gagal total.
@@ -108,7 +131,11 @@ end
 -- Simpan profil. release = true melepas session lock (saat pemain keluar / server tutup).
 local function saveAsync(player: Player, release: boolean): boolean
 	local session = sessions[player]
-	if not session or session.released or mockMode then
+	if not session or session.released then
+		return true
+	end
+	accruePlaytime(session)
+	if mockMode then
 		return true
 	end
 	if release then
@@ -151,7 +178,7 @@ local function onPlayerAdded(player: Player)
 	if not player.Parent then
 		-- Pemain keluar saat loading: lepas lock yang mungkin sudah diambil.
 		if profile then
-			sessions[player] = { profile = profile, userId = player.UserId, released = false }
+			sessions[player] = newSession(player, profile)
 			saveAsync(player, true)
 			sessions[player] = nil
 		end
@@ -163,7 +190,7 @@ local function onPlayerAdded(player: Player)
 		return
 	end
 
-	sessions[player] = { profile = profile, userId = player.UserId, released = false }
+	sessions[player] = newSession(player, profile)
 	loadedEvent:Fire(player)
 	pushToClient(player)
 end
@@ -223,6 +250,7 @@ function PlayerDataService:Start()
 		for player, session in sessions do
 			if not session.released then
 				task.spawn(saveAsync, player, false)
+				pushToClient(player) -- playtime baru tercatat saat autosave
 			end
 		end
 	end
@@ -272,13 +300,80 @@ function PlayerDataService:SetUnlockedLateGame(player: Player)
 	end
 end
 
-function PlayerDataService:IncrementStat(player: Player, statName: string, amount: number): boolean
+-- Menambah statistik total (EnemyDamage, ShipDamage, EnemiesKilled, Repairs). PlaytimeSeconds dicatat otomatis.
+function PlayerDataService:IncrementStat(player: Player, statName: Types.TotalStatName, amount: number): boolean
 	local session = sessions[player]
-	local stats = if session then session.profile.Stats :: any else nil
-	if not stats or type(stats[statName]) ~= "number" or not Guard.isIntegerInRange(amount, 1, 1e6) then
+	if
+		not session
+		or statName == "PlaytimeSeconds"
+		or not table.find(Profile.TotalStatNames, statName)
+		or not Guard.isIntegerInRange(amount, 1, 1e9)
+	then
 		return false
 	end
-	stats[statName] = math.min(stats[statName] + amount, Config.Economy.MaxCurrencyBalance)
+	local totals = session.profile.Stats.Totals
+	totals[statName] = math.min(totals[statName] + amount, DataConfig.MaxStatValue)
+	pushToClient(player)
+	return true
+end
+
+-- ===== Class pemain =====
+
+function PlayerDataService:OwnsClass(player: Player, classId: string): boolean
+	local session = sessions[player]
+	return session ~= nil and session.profile.Classes.Owned[classId] == true
+end
+
+-- Class yang sedang dipakai (nil jika profil belum dimuat).
+function PlayerDataService:GetEquippedClass(player: Player): string?
+	local session = sessions[player]
+	return if session then session.profile.Classes.Equipped else nil
+end
+
+-- Memberi class (pembelian/hadiah). Gagal jika class tidak dikenal Config.
+function PlayerDataService:GrantClass(player: Player, classId: string): boolean
+	local session = sessions[player]
+	if not session or type(classId) ~= "string" or not Config.Classes.Classes[classId] then
+		return false
+	end
+	if not session.profile.Classes.Owned[classId] then
+		session.profile.Classes.Owned[classId] = true
+		pushToClient(player)
+	end
+	return true
+end
+
+-- Memakai class yang SUDAH dimiliki.
+function PlayerDataService:SetEquippedClass(player: Player, classId: string): boolean
+	local session = sessions[player]
+	if not session or type(classId) ~= "string" or session.profile.Classes.Owned[classId] ~= true then
+		return false
+	end
+	if session.profile.Classes.Equipped ~= classId then
+		session.profile.Classes.Equipped = classId
+		pushToClient(player)
+	end
+	return true
+end
+
+-- Mencatat hasil 1 match (dipanggil Main Game saat sesi berakhir): Played, Won, streak menang/kalah per mode.
+function PlayerDataService:RecordMatchResult(player: Player, mode: Types.ModeName, won: boolean): boolean
+	local session = sessions[player]
+	local modeStats = if session then session.profile.Stats.Modes[mode] else nil
+	if not modeStats or type(won) ~= "boolean" then
+		return false
+	end
+	local max = DataConfig.MaxStatValue
+	modeStats.Played = math.min(modeStats.Played + 1, max)
+	if won then
+		modeStats.Won = math.min(modeStats.Won + 1, max)
+		modeStats.WinStreak = math.min(modeStats.WinStreak + 1, max)
+		modeStats.BestWinStreak = math.max(modeStats.BestWinStreak, modeStats.WinStreak)
+		modeStats.LoseStreak = 0
+	else
+		modeStats.WinStreak = 0
+		modeStats.LoseStreak = math.min(modeStats.LoseStreak + 1, max)
+	end
 	pushToClient(player)
 	return true
 end

@@ -14,6 +14,13 @@ local SHIP_OFFSET = CFrame.new(0, 1.5, 0) * CFrame.Angles(0, math.pi, 0)
 
 local PlotService = {}
 
+local assignedEvent = Instance.new("BindableEvent")
+local releasedEvent = Instance.new("BindableEvent")
+-- (player, slip) setelah pemain mendapat slip + kapal.
+PlotService.PlotAssigned = assignedEvent.Event
+-- (player, slip) saat pemain keluar dan slip dikosongkan.
+PlotService.PlotReleased = releasedEvent.Event
+
 local slipOf: { [Player]: BasePart } = {}
 local shipOf: { [Player]: Model } = {}
 local shipsFolder: Folder
@@ -61,12 +68,14 @@ local function onPlayerAdded(player: Player)
 	slipOf[player] = slip
 	slip:SetAttribute("OwnerUserId", player.UserId)
 	spawnShip(player, slip)
+	assignedEvent:Fire(player, slip)
 end
 
 local function onPlayerRemoving(player: Player)
 	local slip = slipOf[player]
 	if slip then
 		slip:SetAttribute("OwnerUserId", nil)
+		releasedEvent:Fire(player, slip)
 	end
 	local ship = shipOf[player]
 	if ship then
@@ -88,6 +97,11 @@ function PlotService:Start()
 	for _, player in Players:GetPlayers() do
 		task.spawn(onPlayerAdded, player)
 	end
+end
+
+-- Slip (plot) milik pemain (nil jika belum dapat).
+function PlotService:GetSlip(player: Player): BasePart?
+	return slipOf[player]
 end
 
 -- Kapal pemain di Dock (nil jika belum ada).

@@ -4,6 +4,39 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **implementasi `co
 
 ---
 
+## 2026-12-11 — Klarifikasi Istilah: Role → Class (Pemain) + Class Gratis Pemula
+- **Tipe:** `Design Decision` + `Code` + `Data Schema`
+- **Keputusan user:** yang dimiliki pemain adalah **Class**; istilah **Role** hanya untuk **Ship Crew AI**.
+- **Vault:** `Content_Lists/Roles_and_Buffs.md` di-rename menjadi [[Classes_and_Buffs]] (semua wikilink diperbarui); "Player Roles" → "Player Classes"; kolom Ship Crew AI menjadi "Role (Peran di Kapal)"; istilah role pemain diganti class di [[00_Start_Here]], [[01_LLM_Rules]], [[Core_Loop_and_Progression]], [[Systems_and_UX]], [[Config_Design]] (`RolesConfig` → `ClassesConfig`), [[Inbox]], [[Design_Backlog]]. Pertanyaan baru di [[Inbox]] no. 6: istilah untuk NPC Fort.
+- **Class gratis pemula *(AI)*:** **Deckhand** — generalis Pirate tier Starter, kapasitas Bag standar, otomatis dimiliki semua pemain.
+- **Kode:**
+  - `Shared.Config.Classes` (`ClassesConfig.luau`, baru): `Order`, `DefaultClass`, `Classes.Deckhand` (`Free`, `BagCapacityMultiplier`).
+  - `CrewConfig.Roles`/`DefaultRole` dihapus.
+  - Profil **skema v3**: `Classes = { Owned, Equipped }`; class gratis selalu dimiliki, class tak dikenal dibuang saat sanitasi; statistik v2 tetap utuh.
+  - `PlayerDataService`: `OwnsClass`, `GetEquippedClass`, `GrantClass`, `SetEquippedClass` (hanya class yang dimiliki).
+  - `CrewService`: aksi `SetRole` → **`SetClass`** (`{ Class }`, cek kepemilikan di server, class tersimpan di profil); `CrewMemberInfo.Role` → `Class`. Kontrak `Net/Definitions` diperbarui.
+  - `PlayMenuController`: `RoleButton` → **`ClassButton`** (cycle hanya class yang dimiliki, dari `ProfileChanged`).
+- **Verifikasi (Studio, 1 pemain):** profil termigrasi ke v3 (owned `Deckhand`, statistik lama tetap); `SetClass` ditolak di luar kru/di luar Staging, class palsu/angka ditolak, `SetRole` lama → "Unknown action."; `SetClass Deckhand` di Staging berhasil, tombol `Class: Deckhand` & label anggota `- Deckhand` tampil; `GrantClass`/`SetEquippedClass` class palsu ditolak. Selene 0 error.
+
+## 2026-12-11 — Fix Invite "Player not found" & Place 2 Terdaftar
+- **Tipe:** `Bugfix` + `Config`
+- **Bugfix ([[Bugs]] BUG-001):** `CrewService.playerFromUserId` kini menerima UserId negatif (pemain uji Studio Server & Clients). Memperbaiki Invite, Kick, RespondJoinRequest, RespondStagingRequest saat uji multi-pemain di Studio.
+- **Config:** `CrewConfig.MainGamePlaceId = 119005176932345` (Place 2 "Game" di universe `9933626870`, dibuat user). Set Sail kini bisa teleport di server live (di Studio tetap ditolak karena TeleportService tidak jalan di Studio).
+- **Verifikasi:** Selene 0 error, perubahan tersinkron ke Studio. **Belum diuji:** alur Invite 2 pemain (butuh Test → Server & Clients) dan teleport live.
+
+## 2026-12-11 — Plot Showcase (Papan Statistik + Mannequin) & Statistik Profil v2
+- **Tipe:** `Feature` (Lobby) + `Data Schema`
+- **Data (`ServerShared/Services/PlayerDataService`):**
+  - Skema profil **v2** (`DataConfig.SchemaVersion = 2`, `MaxStatValue = 1e12` baru): `Stats.Modes[Mode] = { Played, Won, WinStreak, BestWinStreak, LoseStreak }`, `Stats.Totals = { EnemyDamage, ShipDamage, EnemiesKilled, Repairs, PlaytimeSeconds }`. Stats v1 (`GamesPlayed`/`GamesWon`) dibuang saat migrasi (hanya data uji).
+  - API baru `RecordMatchResult(player, mode, won)` (streak menang/kalah, best streak). `IncrementStat` kini hanya untuk `Stats.Totals` (1..1e9, PlaytimeSeconds ditolak). Playtime dicatat otomatis setiap autosave & saat keluar *(AI)*.
+  - Sinyal server baru `PlayerDataService.ProfileUpdated` (dipicu bersama `ProfileChanged` ke klien). `Types`: `ModeStats`, `TotalStatName`, `PlayerStats` baru.
+- **Lobby:**
+  - `PlotService`: sinyal `PlotAssigned`/`PlotReleased` + `GetSlip(player)`.
+  - `PlotShowcaseService` (baru): papan statistik `SurfaceGui` (Extreme tampil "Locked" jika belum `UnlockedLateGame`) + mannequin avatar (`Players:CreateHumanoidModelFromUserIdAsync`, di-anchor, retry) di showcase slip pemilik; refresh papan digabung (`LobbyConfig.Showcase.BoardRefreshDelay`); dibersihkan saat pemain keluar.
+  - Greybox Studio baru: `Workspace.Lobby.Showcases` (15 Model `Showcase<i>`) — [[Design_Backlog]] LB-03. **Tersimpan hanya jika file place disimpan.**
+- **Verifikasi (Studio, 1 pemain, DataStore asli):** profil v2 termuat, papan & mannequin muncul di Showcase1; input ilegal `RecordMatchResult`/`IncrementStat` ditolak (mode palsu, `won` bukan boolean, PlaytimeSeconds manual, stat asing, NaN, negatif, pecahan); 2 menang + 1 kalah Easy → Played 3 / Won 2 / WinStreak 0 / Best 2 / Lose 1 dan papan ikut ter-refresh (1 SurfaceGui). Selene 0 error/warning.
+- **Catatan:** profil uji `BoiledSwan` kini berisi statistik uji (Easy 2/3, EnemyDamage 12345, EnemiesKilled 3). Screenshot visual tidak bisa diambil saat Play (viewport tidak merender lewat MCP) — cek visual manual disarankan.
+
 ## 2026-12-11 — Pre-Departure Staging di Kapal Host + Greybox Dock
 - **Tipe:** `Feature` (Lobby)
 - **Koreksi alur dari user:** Start sebelumnya langsung teleport ke Place 2. Sekarang mengikuti GDD: kumpul kru → slot penuh / host Start → **semua anggota dipindah ke kapal host di Dock** → kustomisasi terakhir → **Set Sail** → teleport.
@@ -112,7 +145,7 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **implementasi `co
   - **Aggressive Wave Proximity:** Radius dibuat modular di `BalancingConfig.luau` (default sementara `80 studs` `*(AI)*`); pemain mati/incapacitate tetap dihitung dari lokasi badannya, pemain DC diabaikan ([[Entities_and_AI]], [[Config_Design]]).
   - **Paid Courier & Starter Bundle:** Fitur Paid Courier ditunda (*deferred*) pasca-MVP; tool Starter Bundle diperlakukan sama dengan tool lain (tetap drop saat mati, hanya langsung didapat di spawn) ([[Core_Loop_and_Progression]], [[Systems_and_UX]], [[Ship_Components_and_Tools]]).
   - **Reroll, Proficiency & Black Pearl:** Item Early–Mid ikut bisa di-reroll setelah `UnlockedLateGame` (kecuali Buff); Role Proficiency naik dari aktivitas in-game (mengalahkan musuh, dll.); Black Pearl dapat dibeli pakai Robux selain Quest/Event ([[Core_Loop_and_Progression]]).
-  - **NPC Fort & Scope MVP:** `daftar npc` digabung ke tabel Fortress Garrison NPC di [[Roles_and_Buffs]]; target MVP langsung mencakup **Place 1 (Lobby) dan Place 2 (Main Game)** sekaligus ([[00_Start_Here]], [[Rojo_and_MCP_Workflow]]).
+  - **NPC Fort & Scope MVP:** `daftar npc` digabung ke tabel Fortress Garrison NPC di [[Classes_and_Buffs]]; target MVP langsung mencakup **Place 1 (Lobby) dan Place 2 (Main Game)** sekaligus ([[00_Start_Here]], [[Rojo_and_MCP_Workflow]]).
 
 ## 2026-12-09 — Inisialisasi Vault & Protokol T3 Code
 - **Tipe:** `Docs / Setup` (Belum ada perubahan pada `code/src/`)

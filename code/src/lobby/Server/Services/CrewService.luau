@@ -32,7 +32,7 @@ type Crew = {
 	Members: { Player }, -- urutan masuk; Members[1] tidak selalu host
 	JoinRequests: { [Player]: number }, -- pemain -> waktu kedaluwarsa
 	Invites: { [Player]: number }, -- pemain diundang -> waktu kedaluwarsa
-	Roles: { [Player]: string }, -- role yang dipilih di Staging
+	-- (Class pemain disimpan di profil lewat PlayerDataService, bukan di kru.)
 	StagingRequests: { [Player]: { Kind: string, Mode: string?, Expiry: number } },
 }
 
@@ -66,7 +66,7 @@ local function memberInfo(player: Player, crew: Crew?): Types.CrewMemberInfo
 	return {
 		UserId = player.UserId,
 		Name = player.DisplayName,
-		Role = if crew then crew.Roles[player] or CrewConfig.DefaultRole else nil,
+		Class = if crew then PlayerDataService:GetEquippedClass(player) or Config.Classes.DefaultClass else nil,
 	}
 end
 
@@ -100,8 +100,10 @@ local function checkCooldown(kind: string, player: Player, target: string, durat
 	return true
 end
 
+-- Catatan: pemain uji Studio (Test > Server & Clients) memakai UserId NEGATIF (-1, -2, ...), jadi rentang
+-- tidak boleh dimulai dari 1. Aman: GetPlayerByUserId hanya mengembalikan pemain yang benar-benar ada di server.
 local function playerFromUserId(userId: unknown): Player?
-	if not Guard.isIntegerInRange(userId, 1, 2 ^ 53) then
+	if not Guard.isIntegerInRange(userId, -2 ^ 53, 2 ^ 53) or userId == 0 then
 		return nil
 	end
 	return Players:GetPlayerByUserId(userId :: number)
@@ -234,7 +236,6 @@ local function removeMember(crew: Crew, player: Player, reason: ("Leave" | "Kick
 		table.remove(crew.Members, index)
 	end
 	crewOf[player] = nil
-	crew.Roles[player] = nil
 	crew.StagingRequests[player] = nil
 	local wasStaging = crew.Status == "Staging"
 	if wasStaging and reason then
@@ -332,7 +333,6 @@ function Actions.Host(player, payload)
 		Members = {},
 		JoinRequests = {},
 		Invites = {},
-		Roles = {},
 		StagingRequests = {},
 	}
 	crews[crew.Id] = crew
@@ -552,19 +552,22 @@ function Actions.CancelStaging(player, _payload)
 	return ok()
 end
 
-function Actions.SetRole(player, payload)
+-- Ganti class sendiri saat Staging. Hanya class yang dimiliki (dicek di profil server).
+function Actions.SetClass(player, payload)
 	local crew = crewOf[player]
 	if not crew then
 		return fail("You are not in a crew.")
 	end
 	if crew.Status ~= "Staging" then
-		return fail("Roles are chosen aboard the ship.")
+		return fail("Classes are chosen aboard the ship.")
 	end
-	local role = type(payload) == "table" and payload.Role
-	if not Guard.isOneOf(role, CrewConfig.Roles) then
-		return fail("Unknown role.")
+	local classId = type(payload) == "table" and payload.Class
+	if not Guard.isOneOf(classId, Config.Classes.Order) then
+		return fail("Unknown class.")
 	end
-	crew.Roles[player] = role :: string
+	if not PlayerDataService:SetEquippedClass(player, classId :: string) then
+		return fail("You don't own this class yet.")
+	end
 	return ok()
 end
 

@@ -17,4 +17,10 @@ Catat bug implementasi, edge-case exploit, atau masalah performa mobile di sini.
 -->
 
 ## Fixed Bugs
-*(Kosong)*
+### [BUG-001] Invite ke pemain lain gagal "Player not found." saat uji Studio
+- **Severity:** `Medium`
+- **Area:** `Lobby`
+- **Reproduksi:** Studio Test → Server & Clients (2 pemain) → Host kru → tekan Invite pada pemain lain.
+- **Dampak / Root Cause:** Pemain uji Studio memakai **UserId negatif** (-1, -2, ...), sedangkan `CrewService.playerFromUserId` hanya menerima rentang `1..2^53`. Ikut memengaruhi `Kick`, `RespondJoinRequest`, dan `RespondStagingRequest`. Di server live UserId selalu positif, jadi bug hanya muncul saat uji multi-pemain di Studio.
+- **Fix:** rentang diubah ke `-2^53..2^53` (kecuali 0); tetap aman karena `Players:GetPlayerByUserId` hanya mengembalikan pemain yang benar-benar ada di server.
+- **Status:** `[x] Fixed` (2026-12-11, `code/src/lobby/Server/Services/CrewService.luau`) — perlu dikonfirmasi ulang lewat uji 2 pemain.

@@ -6,6 +6,7 @@ local Freeze = require(script.Parent.Utils.Freeze)
 
 return Freeze.deep({
 	Balancing = require(script.BalancingConfig),
+	Classes = require(script.ClassesConfig),
 	Crew = require(script.CrewConfig),
 	Data = require(script.DataConfig),
 	Economy = require(script.EconomyAndBuffsConfig),

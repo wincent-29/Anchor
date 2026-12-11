@@ -2,7 +2,6 @@
 -- GREYBOX Play Menu (Design Backlog LB-04). Hanya tampilan + kirim aksi; semua aturan ada di CrewService (server).
 -- Kontrak untuk UI final (Figma):
 --   ScreenGui "PlayMenu"
---     TextButton "PlayButton"
 --     Frame "PlayPanel" > Frame "LeftColumn" (HostSection / CrewSection) & Frame "RightColumn" > ScrollingFrame "CrewList"
 --     Frame "Toast" (notifikasi; undangan & permintaan join punya tombol Accept/Decline)
 --   Saat Staging (kru di kapal host), LeftColumn berisi ClassButton, ModeButton, CustomizeShipButton (host),
@@ -15,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
+local HudMotion = require(ReplicatedStorage.Shared.Ui.HudMotion)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Types = require(ReplicatedStorage.Shared.Types)
 
@@ -338,7 +338,7 @@ function render()
 	-- Buka panel otomatis saat kru naik ke kapal (Staging).
 	local status = if mine then mine.Status else nil
 	if status == "Staging" and lastStatus ~= "Staging" then
-		panel.Visible = true
+		HudMotion.openModal(panel)
 	end
 	lastStatus = status
 	Greybox.clear(leftColumn)
@@ -354,17 +354,25 @@ end
 
 local function buildGui()
 	gui = Instance.new("ScreenGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Name = "PlayMenu"
 	gui.ResetOnSpawn = false
+	-- Di atas overlay dim agar panel tampil di depan latar blur (PlayButton sendiri menyingkir saat modal buka).
+	gui.DisplayOrder = Config.Ui.Layers.Modal
 
-	Greybox.button("PlayButton", "Play", function()
-		panel.Visible = not panel.Visible
-	end, {
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -16),
-		Size = UDim2.fromOffset(180, 56),
-		BackgroundColor3 = Greybox.Colors.Primary,
-	}, gui)
+	-- PLAY (bawah tengah) adalah objek di StarterGui: LobbyHud > BottomBar > PlayButton (diatur di Studio).
+	-- Di sini hanya disambung: buka/tutup panel + ikut 4-Way HUD Retraction ke bawah.
+	task.spawn(function()
+		local hud = Players.LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("LobbyHud")
+		local bottomBar = hud:WaitForChild("BottomBar") :: GuiObject
+		local playButton = bottomBar:WaitForChild("PlayButton") :: GuiButton
+		playButton.Activated:Connect(function()
+			HudMotion.toggleModal(panel)
+		end)
+		HudMotion.bindButton(playButton)
+		HudMotion.autoScale(bottomBar)
+		HudMotion.register(bottomBar, "Bottom")
+	end)
 
 	panel = Greybox.frame("PlayPanel", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -377,7 +385,7 @@ local function buildGui()
 	constraint.Parent = panel
 
 	Greybox.button("CloseButton", "X", function()
-		panel.Visible = false
+		HudMotion.closeModal(panel)
 	end, {
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, -6, 0, 6),
@@ -489,7 +497,8 @@ local function attachMapTablePrompt(part: Instance)
 	prompt.MaxActivationDistance = 12
 	prompt.RequiresLineOfSight = false
 	prompt.Triggered:Connect(function()
-		panel.Visible = true
+		-- Pemicu dunia 3D memakai animasi yang sama persis dengan tombol HUD (World-to-UI).
+		HudMotion.openModal(panel)
 	end)
 	prompt.Parent = part
 end

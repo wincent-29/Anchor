@@ -4,6 +4,73 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **implementasi `co
 
 ---
 
+## 2026-12-11 — HUD Lobby Dipindah ke StarterGui (Diatur Langsung di Studio)
+- **Tipe:** `Design Decision` + `Refactor` (arahan user)
+- **Keputusan user:** tampilan HUD harus bisa diotak-atik langsung di Roblox Studio tanpa Play. UI hasil Figma kini objek nyata di `StarterGui` (`LobbyHud`, `CurrencyHud`, `LobbyModals`; tersimpan di file place). Dicatat di [[01_LLM_Rules]] bagian 1.1 dan alurnya di [[Asset_Pipeline]] bagian B (+ tabel asset ID).
+- **Kode:** `LobbyHudController`, `CurrencyHudController`, dan bagian PLAY di `PlayMenuController` menjadi **penyambung** (cari elemen lewat nama → klik, animasi `HudMotion`, data). `Shared/Ui/Skin.luau` dan `Config.Ui.Images` dihapus (tidak dipakai lagi). Panel Play Menu tetap dibangun kode (greybox, belum didesain di Figma).
+- **Studio:** `UIPreview_StyleB/C` sudah tidak ada di StarterGui. **Place Lobby harus disimpan** agar HUD tidak hilang.
+
+## 2026-12-11 — Preferensi User Dicatat di Aturan Permanen
+- **Tipe:** `Design Decision` (disetujui user)
+- **Isi:** [[01_LLM_Rules]] bagian 1 (gaya visual: Style C, autentik/tidak terlalu rapi, referensi hanya untuk gaya, isi HUD dari kebutuhan vault, menu sekunder di Logbook, nama sesuai fungsi, animasi dari [[Ref_UI_Animation_System]]), bagian 1.1 (Figma dulu; elemen yang sudah ada di Figma tidak di-greybox), dan bagian 8 baru "Preferensi Cara Kerja dengan User". [[Ref_UI_Concept_Pirate_Styles]]: keputusan murni Style C.
+
+## 2026-12-11 — Aset Style C dari Figma terpasang di HUD Lobby
+- **Tipe:** `Feature` (ada perubahan pada `code/src/`)
+- **Ekspor:** section `RobloxExport` di Figma `Lobby HUD v2` berisi potongan tanpa teks (Medallion, WaxSeal, Panel, HeaderPlaque, Ribbon, PlayScroll, CurrencyFrame, WoodButton, Row) + ikon Classes, Inventory, Invite. Diekspor PNG 2x ke `code/assets/ui/`; ekspor Figma MCP datang di atas latar putih, latar dibuang lokal (asli di `code/assets/ui/raw/`), lalu di-upload ke Roblox. ID aset di `Config.Ui.Images` (+ SliceCenter 9-slice).
+- **Kode:** `shared/Ui/Skin.luau` (baru) adalah pembangun UI Style C: `Skin.art` (latar gambar di anak `Art`, 9-slice), `Skin.button`, `Skin.text`, `Skin.icon`, palet `Skin.Colors`. HUD Lobby, HUD mata uang, dan tombol PLAY **dibangun langsung dari aset Figma** (arahan user: elemen yang sudah ada di Figma tidak di-greybox lagi); `Greybox.Theme` dihapus. Panel Play Menu tetap greybox karena belum didesain di Figma. Semua ScreenGui HUD memakai `ZIndexBehavior.Sibling`. `CurrencyHud` > `Container` > `Items` (baru) agar latar tidak ikut UIListLayout. Plakat judul (`Title`) kini Frame > TextLabel `Label`.
+- **Aset lama:** 12 upload pertama (latar putih) tidak bisa dihapus/di-archive lewat API (tipe Image tidak bisa di-archive); tidak dipakai.
+- **Belum:** ikon Logbook, Shop, dan Quest belum diekspor (batas panggilan Figma MCP paket Starter tercapai) — masih glyph cadangan; slot ID kosong di `Config.Ui.Images.Icons`.
+
+## 2026-12-11 — HUD Lobby v2 Style C + Sistem Animasi UI (HudMotion)
+- **Tipe:** `Feature` + `Design Decision` (ada perubahan pada `code/src/`)
+- **Revisi desain (arahan user):** tema diganti ke **Style C** (Style B terlalu gothic); tombol Ship → **Inventory** (cek komponen kapal + Ship Crew AI yang dimiliki); tombol Profile dihapus; kartu Daily → **Quest Tracker**; Invite diperkecil & dipindah ke bawah Quest Tracker; tombol **Logbook** (buku) baru berisi Profile & Stats, Redeem Codes, Settings, Updates, How to Play. Mockup Figma `Lobby HUD v2` diperbarui (https://www.figma.com/design/pJp7FXk2DIMR8mJ1wzcjwR?node-id=9-109), termasuk frame `Logbook open`. Detail di [[Systems_and_UX]] bagian 0.
+- **Kode:**
+  - `shared/Config/UiConfig.luau` (baru, `Config.Ui`): lapisan `DisplayOrder` dan semua angka animasi dari [[Ref_UI_Animation_System]] bagian 8.
+  - `shared/Ui/HudMotion.luau` (baru): 4-Way HUD Retraction (container per tepi), modal dengan blur kamera + overlay dim (tap dim = tutup), scale-in bingkai + staggered content, popover, hover/press, tooltip (hanya `PreferredInput` keyboard & mouse), skala HUD otomatis untuk layar HP, pembatalan tween per slot.
+  - `lobby/Client/Controllers/LobbyHudController.luau` (baru): greybox HUD v2 dengan nama final ([[Design_Backlog]] `LB-10`–`LB-14`); Invite memanggil `SocialService:PromptGameInvite`; fitur yang belum ada membuka modal info.
+  - `CurrencyHudController`: pindah ke kanan atas + `BuyButton`, ikut animasi (tepi atas). `PlayMenuController`: `PlayButton` di `BottomBar` (tepi bawah); panel Play Menu kini modal beranimasi (termasuk dari meja peta dan saat Staging).
+  - `shared/Ui/Greybox.luau`: palet `Greybox.Theme` bernuansa Style C.
+- **Catatan:** kredit Figma AI habis di tengah sesi (reset 2026-12-12 00:00 UTC); ikon Logbook digambar manual, Quest Tracker memakai ikon gulungan.
+
+## 2026-12-11 — Mockup Figma HUD Lobby v2 (layout dari kebutuhan + material aus) *(AI)*
+- **Tipe:** `Design` + `Design Decision` (Belum ada perubahan pada `code/src/`)
+- **Ringkasan:**
+  - Halaman Figma baru **Lobby HUD v2** (https://www.figma.com/design/pJp7FXk2DIMR8mJ1wzcjwR?node-id=9-109): layar 1280x720 + section `Components v2` + `Assets (textures & icons)`.
+  - **Layout baru** (arahan user: tidak meniru *Crimson Nights*), disusun dari fitur yang ada/direncanakan di vault + zona aman mobile (thumbstick kiri bawah, tombol lompat kanan bawah, top bar Roblox kiri atas — ditandai di layer `_MobileSafeZones`). Detail di [[Systems_and_UX]] bagian 0.
+  - **Material:** bingkai bertepi tidak rata/aus berisi tekstur lukisan tangan (kain merah, kayu gelap, kuningan) hasil Figma AI; 6 ikon baru bergaya ilustrasi tangan (`Icon2/Shop|Classes|Ship|DailyQuest|Settings|Invite`).
+  - Komponen: `MenuButton`, `RibbonButton`, `PlayButton`, `CurrencyHud`, `DailyQuestCard`, `ProfileButton`, `SettingsButton`, `InviteButton`. Item backlog baru `LB-11`–`LB-13`; `LB-10` diperbarui.
+  - Belum diimpor ke Studio; menunggu persetujuan user.
+
+## 2026-12-11 — Mockup Figma HUD Lobby: Style B vs Style C *(AI)*
+- **Tipe:** `Design` (Belum ada perubahan pada `code/src/`)
+- **Ringkasan:**
+  - Halaman Figma baru **Lobby HUD - Style B vs C** (https://www.figma.com/design/pJp7FXk2DIMR8mJ1wzcjwR?node-id=4-109) berisi dua frame 1280x720 berdampingan, dibangun dari [[Ref_UI_Concept_Pirate_Styles]], agar user bisa membandingkan gaya sebelum diimpor ke Studio.
+  - Potongan yang dibuat: `LeftMenu` (`ClassesButton`/`ShopButton`/`ShipButton`), `TopRightUtils` 2x2 (`ProfileButton`, `BuffsButton`, `CodesButton`, `SettingsButton`), `CurrencyHud` (`PearlLabel`, `BlackPearlLabel`, `BuyButton`), `PlayButton`, `InviteButton` — nama layer = kontrak [[Design_Backlog]] (`LB-04`, `LB-05`, `LB-10`, `SH-01`).
+  - Komponen lokal per gaya: `SideButton/B|C` (properti `Label`, `Badge`, `Icon`), `UtilButton/B|C`, `PlayButton/B|C`, `CurrencyHud/B|C`. Bingkai berupa vektor (siap diekspor jadi gambar 9-slice); semua teks tetap layer teks (jadi `TextLabel` + `UIStroke` di Roblox). Font Merriweather (ada di Roblox). Ikon memakai ulang `Icon/Classes|Shop|Ship`.
+  - Belum diimpor ke Studio; menunggu keputusan user: Style B, Style C, atau hibrida.
+
+## 2026-12-11 — Preview UI Style B & Style C di Studio Lobby
+- **Tipe:** `Prototype Visual` (Belum ada perubahan pada `code/src/`)
+- **Ringkasan:**
+  - Membangun potongan kecil HUD Lobby dari [[Ref_UI_Concept_Pirate_Styles]] langsung di Studio (place Lobby) sebagai ScreenGui `StarterGui.UIPreview_StyleB` dan `UIPreview_StyleC`: `LeftMenu` (`ClassesButton`/`ShopButton`/`ShipButton` sesuai kontrak LB-10), `TopRightUtils` 2x2, `PlayButton`, dan `CurrencyHud` (Pearl / Black Pearl).
+  - 100% native (Frame + `UIGradient` + `UIStroke` + `UICorner`, font Merriweather), tanpa gambar; ikon sementara emoji. Hanya preview visual: tidak tersambung ke kode, belum diputuskan gaya final (B, C, atau hibrida) — keputusan menunggu user.
+  - Preview tersimpan hanya jika place Lobby disimpan; **hapus atau nonaktifkan sebelum publish** (ikut tampil saat Play).
+
+## 2026-12-11 — Referensi Konsep Gaya UI Bajak Laut (Style B & Style C)
+- **Tipe:** `Reference` (Belum ada perubahan pada `code/src/`)
+- **Ringkasan:**
+  - Menyimpan hasil generate konsep UI terpilih ke `References/Images/Ref_UI_Concept_Pirate_StyleB_2026-12-11.jpg` (*Ornate Antique Brass, Dark Timber & Crimson Sail*) dan `Ref_UI_Concept_Pirate_StyleC_2026-12-11.jpg` (*Nautical Parchment & Antique Cartography*).
+  - Membuat catatan [[Ref_UI_Concept_Pirate_Styles]] dan menautkannya ke [[Design_Backlog]] (`SH-01`, `LB-04`, `LB-05`, `LB-10`) serta peta navigasi [[00_Start_Here]].
+
+## 2026-12-11 — Mockup Figma Pertama: HUD Lobby *(AI)*
+- **Tipe:** `Design` (Belum ada perubahan pada `code/src/`)
+- **Ringkasan:**
+  - Membuat file Figma **Pirate Survival - UI** (https://www.figma.com/design/pJp7FXk2DIMR8mJ1wzcjwR), halaman `Lobby HUD`, sebagai uji coba alur Figma → Roblox.
+  - Isi: frame `LobbyHud (1280x720)` dengan `LeftMenu` (Classes/Shop/Ship), `PlayButton` (pita merah marun + emas), dan `CurrencyHud` (Pearl & Black Pearl), mengikuti [[Ref_UI_Thematic_Layout_and_Lobby]] dan [[Ref_UI_Pirate_Sailing_HUD]].
+  - Komponen lokal: `HudSideButton` (properti `Icon`, `Label`, `Badge`), `PlayBanner`, dan 3 ikon (`Icon/Classes`, `Icon/Shop`, `Icon/Ship`) hasil generate Figma AI.
+  - Font: **Merriweather** (tersedia juga sebagai font bawaan Roblox, jadi bisa dipakai 1:1). Palet: kayu cokelat, perkamen, kuningan/emas, merah marun.
+  - Item baru [[Design_Backlog]] `LB-10` (tombol menu tepi); `LB-04`, `LB-05`, `SH-01` diberi tautan ke mockup. Belum diimpor ke Studio.
+
 ## 2026-12-11 — Aturan Agen Disatukan ke AGENTS.md
 - **Tipe:** `Workflow` (Belum ada perubahan pada `code/src/`)
 - **Ringkasan:**

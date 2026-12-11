@@ -42,6 +42,7 @@ Legenda: `[ ]` Planned | `[/]` In Progress | `[x]` Implemented
 - [ ] Planned — Gacha Reroll Stats & Class Proficiency Gate ([[Core_Loop_and_Progression]])
 
 ### Place 2: Dunia, Peta & Eksplorasi
+- [/] In Progress — HUD Lobby v2 Style C & Sistem Animasi UI: `LobbyHudController` (Logbook, Shop/Classes/Inventory, Quest Tracker, Invite), HUD mata uang & PLAY berupa objek aset Figma di `StarterGui` (diatur di Studio; kode hanya menyambung lewat nama) + `Shared/Ui/HudMotion` (retraction 4 arah, blur & dim, modal, popover, stagger, hover/tooltip); terverifikasi di Studio. Sisa: ikon Logbook/Shop/Quest belum diekspor (glyph), panel Play Menu masih greybox, fitur Shop/Classes/Inventory/Quests/Logbook masih modal placeholder ([[Systems_and_UX]], [[Ref_UI_Animation_System]])
 - [/] In Progress — Bootstrap Main Game & Sesi Kru Tepercaya: `GameSessionService` (sesi dari MemoryStore, hanya anggota kru boleh masuk, sesi uji di Studio) + greybox HUD sesi; prototipe lama Place 2 diarsipkan ke `code/legacy/` & dihapus dari place. Teleport live Lobby → Place 2 belum diuji ([[Core_Loop_and_Progression]])
 - [ ] Planned — Hexagonal Pointy-Top Map Generator & Smart Island Prefab Placement ([[Map_and_Exploration]])
 - [ ] Planned — Sistem 2 Kabut (Exploration Fog & Boundary Fog) + Progresi Layer ([[Map_and_Exploration]])
@@ -100,6 +101,7 @@ Legenda: `[ ]` Planned | `[/]` In Progress | `[x]` Implemented
   - Referensi Visual/Mekanik: [[_Reference_Template]] (`References/`)
     - [[Ref_UI_Pirate_Sailing_HUD]] — Gaya tematik ikon & tombol UI bajak laut
     - [[Ref_UI_Thematic_Layout_and_Lobby]] — Desain UI tematik, layout minimal & 3D Lobby atraktif
+    - [[Ref_UI_Concept_Pirate_Styles]] — Konsep gaya UI bajak laut terpilih (Style B: Dark Timber/Brass & Style C: Nautical Parchment)
     - [[Ref_UI_Animation_System]] — Sistem, koreografi & parameter teknis animasi UI (`TweenService`)
     - [[Ref_Ship_Beginner_Hull]] — Referensi Beginner Ship Hull (Tier 1 Flat-Deck Modular Body)
   - Catatan Task: [[_Task_Template]] (`Tasks/`)

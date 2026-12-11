@@ -8,13 +8,17 @@
 > Acuan visual resmi: [[Ref_UI_Thematic_Layout_and_Lobby]] (struktur layout, modal & atmosfer Lobby) dan [[Ref_UI_Pirate_Sailing_HUD]] (gaya ikon & material bajak laut).
 
 - **Prinsip Utama:** **Tematik, minimal, dan tidak overwhelm.** UI harus kaya nuansa bajak laut (bingkai berornamen, pita/spanduk, tekstur kayu/perkamen/kuningan, font serif jelas), tetapi tata letaknya tenang, lega, dan langsung terbaca dalam sekilas pandang.
-- **Komposisi HUD Lobby:**
-  - **Tengah layar 100% bebas** agar pemain menikmati 3D Lobby dan kapal di Dock.
-  - **Sisi kiri & kanan:** maksimal ±3 tombol ikon utama per sisi (misal kiri: Classes, Shop, Ship/Pass; kanan: Daily, Quests, Awards) dengan *notification dot* bersih.
-  - **Pojok kanan atas:** tombol utilitas sekunder ringkas (Profile, Settings, Codes, dll.).
-  - **Pojok kiri bawah:** HUD mata uang (Pearl & Black Pearl).
-  - **Bawah tengah:** 1 tombol CTA **`PLAY`** yang tegas dan mudah dijangkau jempol di mobile.
-  - **Pojok kanan bawah:** tombol sosial cepat (`Invite Friends`).
+- **Komposisi HUD Lobby (v2 — disusun dari kebutuhan game, bukan meniru *Crimson Nights*)** *(AI — revisi user 2026-12-11; mockup: [Figma `Lobby HUD v2`](https://www.figma.com/design/pJp7FXk2DIMR8mJ1wzcjwR?node-id=9-109))*:
+  - **Arahan user:** layout tidak meniru *100 Crimson Nights* atau mockup generate; isi HUD hanya fitur yang memang ada/direncanakan di vault.
+  - **Zona aman mobile:** pemain berjalan di Lobby, jadi **kiri bawah = thumbstick** dan **kanan bawah = tombol lompat**; pojok kiri atas dipakai top bar Roblox. Tidak ada tombol HUD di zona itu.
+  - **Tengah layar 100% bebas.** Banyak fitur juga bisa dicapai dengan berjalan ke lokasinya (Dock, meja peta, papan Shop/Classes), jadi HUD dibuat ramping.
+  - **Kiri atas (di bawah top bar Roblox):** `LogbookButton` (ikon buku) → popover **Captain's Log** berisi `Profile & Stats`, `Redeem Codes`, `Settings`, `Updates` *(AI)*, `How to Play` *(AI)*. Isi menu bisa ditambah nanti (arahan user: "menu lain yang cocok"). Tidak ada tombol Profile terpisah.
+  - **Kiri tengah (`LeftMenu`):** `Shop`, `Classes`, `Inventory`. **Inventory** = tempat mengecek semua **komponen kapal** dan **Ship Crew AI** yang dimiliki (menggantikan tombol Ship).
+  - **Kanan tengah (`RightMenu`):** `QuestTracker` — kartu quest yang sedang dilacak (judul, progress bar, hadiah); ketuk = modal Quests. Di bawahnya `InviteButton` versi ringkas.
+  - **Kanan atas:** `CurrencyHud` (Pearl & Black Pearl) + `BuyButton` (beli Black Pearl via Robux).
+  - **Bawah tengah:** CTA **`PLAY`** besar (gulungan perkamen).
+  - **Belum ditampilkan** (sistemnya belum didesain): Awards/Achievements, Pass.
+- **Gaya Material UI** *(AI — dari arahan user)*: tema **Style C** (perkamen krem, kuningan, kayu madu, segel lilin merah, teks merah marun) karena Style B dinilai terlalu gothic. Bentuk bingkai tetap jelas (medallion porthole, plakat, gulungan), tetapi **tidak terlalu rapi** — tepi tidak lurus sempurna, aus, bertekstur lukisan tangan agar terasa autentik. Ikon bergaya ilustrasi tangan dengan outline tebal. Teks tetap `TextLabel` + `UIStroke`, tidak dibakar ke gambar.
 - **Pola Layar & Modal:**
   - **Modal Umum (Daily Rewards, Quests, Play Menu):** Latar belakang 3D di-*blur* (`BlurEffect`), 1 bingkai terpusat, perbedaan status sangat kontras (`Claimed` redup, `Ready/Active` glow emas + CTA kontras, `Locked` ikon gembok).
   - **Quests / Daftar Tugas:** Gunakan pola **Master-Detail** (tab kategori di luar sisi kiri, daftar ringkas + progress bar di kolom kiri, detail & reward di kolom kanan).
@@ -23,7 +27,7 @@
 - **3D Lobby yang Menarik (Diegetik):**
   - Lobby didesain atraktif dengan titik fokus visual (*focal point*), pencahayaan atmosferik, jalur lantai menuju area penting, papan nama 3D fisik (*Shop, Classes, Docks, Leaderboard*), dan [[Core_Loop_and_Progression|Plot Showcase]] kapal + mannequin pemain.
   - Fitur inti bisa diakses lewat tombol HUD **atau** berjalan langsung ke lokasi fisiknya di Lobby.
-- **Standar Animasi & Motion UI (Detail Teknis: [[Ref_UI_Animation_System]]):**
+- **Standar Animasi & Motion UI (Detail Teknis: [[Ref_UI_Animation_System]]):** *(diimplementasi 2026-12-11 di `Shared/Ui/HudMotion` + `Config.Ui`: retraction 4 arah, blur & dim, modal scale-in, popover, staggered list, hover/press, tooltip; transisi kamera 3D Stage belum)*
   - **Snappy & Konsisten:** Durasi pendek (`0.15–0.30s`), arah gerak mengikuti tepi asal elemen, menggunakan `TweenService` (`Quint`/`Quad`/`Back.Out` halus untuk nuansa bajak laut yang hidup).
   - **4-Way HUD Retraction:** Membuka modal besar menggeser 4 container HUD (Kiri, Kanan, Kanan Atas, Bawah Tengah) keluar layar secara serentak, lalu meluncur masuk kembali saat modal ditutup.
   - **Fokus Berlapis:** Modal memakai *dim overlay* + `Lighting.BlurEffect` + *Two-Step Reveal* (bingkai dulu, lalu konten/*staggered list*).

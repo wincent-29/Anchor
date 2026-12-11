@@ -53,12 +53,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "References/Ref_UI_Animation_System.md",
+                "file": "References/Ref_UI_Concept_Pirate_Styles.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Ref_UI_Animation_System"
+              "title": "Ref_UI_Concept_Pirate_Styles"
             }
           }
         ],
@@ -140,7 +140,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "References/Ref_UI_Animation_System.md",
+                "file": "References/Ref_UI_Concept_Pirate_Styles.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -230,6 +230,7 @@
   },
   "active": "6fc10816325cd5ff",
   "lastOpenFiles": [
+    "Logs/Session_Brief.md.tmp.29212.614f514b5b7b",
     "01_LLM_Rules.md",
     "References/Ref_UI_Pirate_Sailing_HUD.md",
     "References/Ref_UI_Animation_System.md",
@@ -266,7 +267,6 @@
     "Logs/Inbox.md",
     "Logs/Bugs.md",
     "Design/Systems_and_UX.md",
-    "Design/Ship_and_Fortress.md",
-    "Design/Entities_and_AI.md"
+    "Design/Ship_and_Fortress.md"
   ]
 }

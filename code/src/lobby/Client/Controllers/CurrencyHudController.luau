@@ -1,81 +1,53 @@
 --!strict
--- GREYBOX HUD mata uang (Design Backlog LB-05). Hanya tampilan; nilai datang dari server via ProfileChanged.
--- Kontrak untuk aset final (Figma): ScreenGui "CurrencyHud" > Frame "Container" > TextLabel "PearlLabel" & "BlackPearlLabel".
+-- Penyambung HUD mata uang (Design Backlog LB-05). Tampilan adalah objek di StarterGui (diatur di Studio);
+-- kode hanya mengisi angka dari server (ProfileChanged) dan memasang animasi.
+-- Kontrak nama: ScreenGui "CurrencyHud" > Frame "Container" > Frame "Items" > TextLabel "PearlLabel" &
+-- "BlackPearlLabel", ImageButton "BuyButton".
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local HudMotion = require(ReplicatedStorage.Shared.Ui.HudMotion)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Types = require(ReplicatedStorage.Shared.Types)
+
+local LobbyHudController = require(script.Parent.LobbyHudController)
 
 local CurrencyHudController = {}
 
 local labels: { [Types.CurrencyName]: TextLabel } = {}
-
-local DISPLAY_NAMES: { [Types.CurrencyName]: string } = {
-	Pearl = "Pearl",
-	BlackPearl = "Black Pearl",
-}
-
-local function makeLabel(name: string, order: number, parent: Instance): TextLabel
-	local label = Instance.new("TextLabel")
-	label.Name = name
-	label.LayoutOrder = order
-	label.Size = UDim2.fromOffset(180, 36)
-	label.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
-	label.BackgroundTransparency = 0.2
-	label.TextColor3 = Color3.new(1, 1, 1)
-	label.TextScaled = true
-	label.Font = Enum.Font.GothamBold
-	label.TextXAlignment = Enum.TextXAlignment.Left
-	label.Text = "..."
-
-	local padding = Instance.new("UIPadding")
-	padding.PaddingLeft = UDim.new(0, 10)
-	padding.PaddingTop = UDim.new(0, 4)
-	padding.PaddingBottom = UDim.new(0, 4)
-	padding.Parent = label
-
-	label.Parent = parent
-	return label
-end
-
-local function buildGui(): ScreenGui
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "CurrencyHud"
-	gui.ResetOnSpawn = false
-	gui.IgnoreGuiInset = false
-
-	local container = Instance.new("Frame")
-	container.Name = "Container"
-	container.AnchorPoint = Vector2.new(0, 0)
-	container.Position = UDim2.fromOffset(12, 12)
-	container.Size = UDim2.fromOffset(180, 80)
-	container.BackgroundTransparency = 1
-	container.Parent = gui
-
-	local layout = Instance.new("UIListLayout")
-	layout.Padding = UDim.new(0, 6)
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Parent = container
-
-	labels.Pearl = makeLabel("PearlLabel", 1, container)
-	labels.BlackPearl = makeLabel("BlackPearlLabel", 2, container)
-	return gui
-end
+local lastProfile: Types.PlayerProfile? = nil
 
 local function render(profile: Types.PlayerProfile)
+	lastProfile = profile
 	for currency, label in labels do
 		local amount = profile.Currencies[currency] or 0
-		label.Text = `{DISPLAY_NAMES[currency]}: {amount}`
+		label.Text = if currency == "Pearl" then `⚪ {amount}` else `⚫ {amount}`
 	end
 end
 
 function CurrencyHudController:Start()
-	local gui = buildGui()
-	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-
+	-- Sambung event dulu agar profil yang datang sebelum GUI siap tidak hilang.
 	Net.event("ProfileChanged").OnClientEvent:Connect(render)
+
+	local gui = Players.LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("CurrencyHud")
+	local container = gui:WaitForChild("Container") :: GuiObject
+	local items = container:WaitForChild("Items")
+	labels.Pearl = items:WaitForChild("PearlLabel") :: TextLabel
+	labels.BlackPearl = items:WaitForChild("BlackPearlLabel") :: TextLabel
+
+	-- Beli Black Pearl (Robux) — toko belum ada, tampilkan info.
+	local buy = items:WaitForChild("BuyButton") :: GuiButton
+	buy.Activated:Connect(function()
+		LobbyHudController.showInfo("Black Pearls", "The Black Pearl shop opens soon.")
+	end)
+	HudMotion.bindButton(buy, "Get Black Pearls")
+
+	HudMotion.autoScale(container)
+	HudMotion.register(container, "Top")
+	if lastProfile then
+		render(lastProfile)
+	end
 end
 
 return CurrencyHudController

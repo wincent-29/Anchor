@@ -18,6 +18,12 @@ Aturan permanen untuk semua agen AI di workspace **Roblox Pirate Survival**. Kem
   - **Layout Minimal & Tidak Overwhelm:** Tengah layar harus selalu terbuka lega; batasi tombol HUD di tepi kiri/kanan secara simetris & rapi; satu CTA utama (`PLAY`) di bawah tengah; hindari pop-up bertumpuk atau layar penuh teks.
   - **3D Lobby Atraktif:** Lobby bukan sekadar ruang tunggu kosong — harus menarik secara visual dengan *landmark* pusat, pencahayaan atmosferik, jalur pandu yang jelas, serta papan/bangunan diegetik (Dock, Shipyard/Shop, Classes, Showcase/Leaderboard).
   - **Estetika 3D:** *Stylized low-poly* kartun kayu hangat (acuan: [[Ref_Ship_Beginner_Hull]]).
+  - **Tema UI Terpilih = Style C (2026-12-11):** perkamen tropis cerah — krem, kuningan, kayu madu, segel lilin merah, teks merah marun ([[Ref_UI_Concept_Pirate_Styles]]). Style B (gelap/merah) **ditolak karena terlalu gothic**.
+  - **Autentik, Tidak Terlalu Rapi:** bentuk bingkai tetap jelas (kotak, lingkaran, plakat), tetapi tepinya kasar, aus, sedikit tidak simetris, bertekstur lukisan tangan. Hindari garis lurus sempurna/vektor terlalu halus.
+  - **Referensi = Gaya, Bukan Layout:** game referensi (mis. *Crimson Nights*) hanya dipakai untuk gaya; layout **tidak boleh meniru apa adanya**.
+  - **Isi HUD dari Kebutuhan Vault:** HUD hanya memuat fitur yang memang ada/direncanakan; buat ringkas. Menu sekunder (Profile/Stats, Redeem Codes, Settings, dll.) dikumpulkan dalam satu tombol **Logbook** (buku), bukan tombol terpisah. Tombol sekunder (mis. Invite) kecil dan diletakkan dekat panel yang relevan.
+  - **Nama Sesuai Fungsi:** pilih nama yang menjelaskan isinya (contoh: "Ship" → **Inventory** untuk komponen kapal + Ship Crew AI; "Daily Quest" → **Tracked Quest**).
+  - **Animasi UI:** wajib mengikuti [[Ref_UI_Animation_System]] (sudah diimplementasi di `Shared/Ui/HudMotion`).
 - **Kunci Tema Bertahap:**
   - **Early–Mid Game:** Kunci ketat pada tema **Pirate Murni** (kapal, musuh, class makin besar/kokoh/kuat secara intuitif).
   - **Late–Endgame:** Buka tema **Ekspansi Fantasi** (Kapal Orc, Class Vampire, dll.) **HANYA** setelah `UnlockedLateGame = true` (menang Mode Hard minimal 1x). Polanya seperti *Clash of Clans*: tema baru muncul setelah ruang improvisasi tema awal habis. Setiap tier fantasi punya identitas & gaya main unik, bukan sekadar kenaikan stat linear.
@@ -35,6 +41,13 @@ Aturan permanen untuk semua agen AI di workspace **Roblox Pirate Survival**. Kem
   - **UI:** `Frame`/`TextLabel`/`TextButton` polos dengan layout, ukuran sentuh mobile, dan alur navigasi yang sudah benar.
   - **VFX/SFX:** Placeholder sederhana (atau `print`/highlight) yang menandai *kapan* efek terjadi.
 - **Kontrak Greybox = Kontrak Final:** Greybox wajib sudah memakai **nama, `CollectionService` Tag, dan Attribute final**, sehingga kode tidak bergantung pada bentuk visual.
+- **Figma Dulu untuk UI (Preferensi User):** Desain UI dibuat di Figma terlebih dahulu, baru dibawa ke Roblox (alur: [[Asset_Pipeline]]).
+- **Sudah Ada di Figma = Jangan Greybox:** Elemen yang asetnya sudah ada di Figma tidak dibuat greybox lagi; greybox hanya untuk elemen yang belum didesain.
+- **UI Diatur Langsung di Studio (Preferensi User, 2026-12-11):** User ingin bisa melihat dan mengotak-atik tampilan HUD langsung di Roblox Studio tanpa menekan Play. Karena itu UI hasil Figma **diimpor sebagai objek nyata di `StarterGui`** (ScreenGui/ImageLabel/TextLabel dengan aset Figma, tersimpan di file place), **bukan dibangun oleh kode**:
+  - **Tampilan = Studio, Perilaku = Kode:** controller hanya mencari elemen lewat **nama** lalu memasang klik, animasi ([[Ref_UI_Animation_System]] via `Shared/Ui/HudMotion`), dan data. Posisi, ukuran, warna, font, dan gambar bebas diubah di Studio.
+  - **Nama = Kontrak:** nama elemen di kolom Kontrak [[Design_Backlog]] tidak boleh diganti tanpa mengubah kode.
+  - **Simpan Place:** karena UI hidup di file place, user wajib menyimpan/publish place setelah perubahan (sama seperti greybox 3D Lobby). Rojo tidak menyentuh `StarterGui`.
+  - Alur impor: [[Asset_Pipeline]] bagian B.
 - **Polish Visual Belakangan:** Aset final (Blender, Figma, ikon, VFX) dibuat setelah mekanik terbukti jalan, lalu **menggantikan greybox tanpa mengubah kode** (lihat [[Asset_Pipeline]]).
 - **Catat di Design Backlog:** Setiap greybox yang dibuat, atau kebutuhan model/UI/ikon/VFX/SFX/animasi yang ditemukan di desain maupun kode, **wajib langsung dicatat** di [[Design_Backlog]] beserta kontraknya (nama, Tag, Attribute). Item backlog yang siap dikerjakan versi final dijadikan catatan task di `Tasks/` ([[_Task_Template]]).
 
@@ -80,3 +93,11 @@ Aturan permanen untuk semua agen AI di workspace **Roblox Pirate Survival**. Kem
 ## 7. Protokol Update Vault (Per-Milestone)
 - **Update Langsung Per-Milestone:** Setiap kali menyelesaikan 1 fitur, memperbaiki bug, atau menetapkan keputusan desain baru (di workspace utama), **langsung** perbarui checklist status di [[00_Start_Here]], [[Changelog]], [[Bugs]], dan [[Design_Backlog]] (jika ada greybox/kebutuhan aset baru). Untuk pekerjaan besar, lanjutkan dengan menulis ulang [[Session_Brief]] (bagian 6). Jangan menunggu akhir sesi agar aman jika sewaktu-waktu terkena limit kuota.
 - **Perintah `"Sync vault"`:** Jika user mengetik `"Sync vault"`, segera rangkum semua perubahan sesi ini ke dalam file vault terkait dan tulis ulang [[Session_Brief]] agar siap dilanjutkan oleh agen/model mana pun.
+
+## 8. Preferensi Cara Kerja dengan User
+- **Bahasa:** komunikasi bahasa Indonesia yang santai, singkat, dan langsung ke inti.
+- **Pendapat Dulu:** jika user bertanya ("apakah ini good practice?"), beri penilaian/rekomendasi dulu sebelum mengeksekusi.
+- **Perkuat Prompt Dulu:** untuk tugas desain besar, susun ulang (enhance) prompt/rencana lalu minta konfirmasi sebelum mulai.
+- **User Memeriksa Sebelum Masuk Vault:** preferensi, keputusan, atau ringkasan penting ditunjukkan dulu ke user; baru dimasukkan ke vault setelah disetujui.
+- **Bersihkan yang Tidak Terpakai:** aset lama, kode cadangan, dan sisa percobaan dihapus, jangan dibiarkan menumpuk.
+- **Satu Sumber Aturan:** aturan agen hanya di `AGENTS.md` + catatan vault; jangan dipecah ke banyak file.

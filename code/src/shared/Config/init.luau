@@ -13,4 +13,5 @@ return Freeze.deep({
 	Lobby = require(script.LobbyConfig),
 	Modes = require(script.ModesConfig),
 	Session = require(script.SessionConfig),
+	Ui = require(script.UiConfig),
 })

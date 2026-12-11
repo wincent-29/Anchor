@@ -31,6 +31,28 @@
 - Gunakan **9-Slice** (`SliceCenter`) untuk panel/bingkai berornamen & tombol pita agar tajam di semua resolusi tanpa boros tekstur.
 - **Animasi UI (`TweenService`):** Ikuti spesifikasi [[Ref_UI_Animation_System]] — durasi *snappy* (`0.15–0.30s`), 4 container *HUD Retraction*, `BlurEffect` modal, *camera overlay* untuk 3D Stage, pembatalan tween saat klik cepat, dan hindari *nested* `CanvasGroup` di mobile.
 
+- **Alur Figma → Roblox Studio (UI)** *(dipakai sejak 2026-12-11)*:
+  1. Di Figma, buat potongan **tanpa teks** dari tiap bingkai/tombol (section `RobloxExport` di halaman `Lobby HUD v2`); teks tetap `TextLabel` di Studio.
+  2. Ekspor PNG 2x. Ekspor lewat Figma MCP datang di atas **latar putih** → buang latar (color-to-alpha terhadap warna sudut, hanya area yang tersambung ke tepi). File di `code/assets/ui/` (asli di `raw/`).
+  3. Upload sebagai Image (Studio MCP `upload_image` dari `http://localhost`, karena URL Figma ditolak) → dapat `rbxassetid`.
+  4. Bangun objeknya di `StarterGui` (ImageLabel/ImageButton; panel memakai 9-slice: `ScaleType = Slice`, `SliceScale = 0.5` karena 2x). Kode hanya menyambung lewat nama.
+  - **Jebakan:** ScreenGui wajib `ZIndexBehavior = Sibling`; gambar latar jangan dipasang di dalam TextLabel (anak menimpa teks induk); isi kontainer ber-`UIListLayout` dipisah ke frame dalam agar latar tidak ikut diatur layout. Aset Image tidak bisa dihapus dari Roblox — upload hanya yang sudah final.
+- **Aset UI Style C yang sudah di-upload** (sumber: `code/assets/ui/`):
+
+  | Potongan | Asset ID | SliceCenter (px) |
+  |---|---|---|
+  | Medallion | `rbxassetid://100721974108823` | — |
+  | WaxSeal | `rbxassetid://135761698781382` | — |
+  | Panel | `rbxassetid://101124266439118` | `52, 52, 526, 580` |
+  | HeaderPlaque | `rbxassetid://114119666748192` | — |
+  | Ribbon | `rbxassetid://124218359670713` | `44, 34, 402, 142` |
+  | PlayScroll | `rbxassetid://103513137610368` | — |
+  | CurrencyFrame | `rbxassetid://136106546767598` | `52, 44, 502, 132` |
+  | WoodButton | `rbxassetid://93173260250362` | — |
+  | Row | `rbxassetid://88634101039668` | `60, 30, 398, 84` |
+  | Icon Classes / Inventory / Invite | `rbxassetid://122919063624617` / `124475215780844` / `88097319354594` | — |
+  | Icon Logbook / Shop / Quest | *belum diekspor* (masih glyph emoji) | — |
+
 ### C. Audio & SFX (`ElevenLabs`)
 - Fokus pada SFX *crunchy* & memuaskan (*cannon fire*, *perfect hit ding*, *wood repair hammer*, *water leak splash*, *beacon light*, *UI wooden click*).
 - **Anti-Repetitif (Wajib di Kode):** Variasikan `PlaybackSpeed` (misal `0.92 – 1.08`) setiap kali memutar SFX berulang (tembakan, perbaikan, langkah, hit).

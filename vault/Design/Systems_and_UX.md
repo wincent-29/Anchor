@@ -27,7 +27,7 @@
 - **3D Lobby yang Menarik (Diegetik):**
   - Lobby didesain atraktif dengan titik fokus visual (*focal point*), pencahayaan atmosferik, jalur lantai menuju area penting, papan nama 3D fisik (*Shop, Classes, Docks, Leaderboard*), dan [[Core_Loop_and_Progression|Plot Showcase]] kapal + mannequin pemain.
   - Fitur inti bisa diakses lewat tombol HUD **atau** berjalan langsung ke lokasi fisiknya di Lobby.
-- **Standar Animasi & Motion UI (Detail Teknis: [[Ref_UI_Animation_System]]):** *(diimplementasi 2026-12-11 di `Shared/Ui/HudMotion` + `Config.Ui`: retraction 4 arah, blur & dim, modal scale-in, popover, staggered list, hover/press, tooltip; transisi kamera 3D Stage belum)*
+- **Standar Animasi & Motion UI (Detail Teknis: [[Ref_UI_Animation_System]]):** *(diimplementasi 2026-12-11 di `Shared/Ui/HudMotion` + `Config.Ui`: retraction 4 arah, blur & dim, modal scale-in, popover, staggered list, hover/press, tooltip; transisi kamera 3D Stage belum)* *(AI, v2 2026-12-11: modal tilt-settle, modal swap (tidak bertumpuk), sub-panel `MotionEdge`, `scrollTo`, `crossFade`, `pop`/`countTo` mata uang, `screenTransition` siap pakai untuk 3D Stage)*
   - **Snappy & Konsisten:** Durasi pendek (`0.15–0.30s`), arah gerak mengikuti tepi asal elemen, menggunakan `TweenService` (`Quint`/`Quad`/`Back.Out` halus untuk nuansa bajak laut yang hidup).
   - **4-Way HUD Retraction:** Membuka modal besar menggeser 4 container HUD (Kiri, Kanan, Kanan Atas, Bawah Tengah) keluar layar secara serentak, lalu meluncur masuk kembali saat modal ditutup.
   - **Fokus Berlapis:** Modal memakai *dim overlay* + `Lighting.BlurEffect` + *Two-Step Reveal* (bingkai dulu, lalu konten/*staggered list*).

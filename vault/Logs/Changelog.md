@@ -4,6 +4,16 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **implementasi `co
 
 ---
 
+## 2026-12-11 — Animasi UI v2 dari Analisis Frame Video Referensi
+- **Tipe:** `Feature` + `Design Decision` (ada perubahan pada `code/src/`; arahan user: atur sesuai filosofi game)
+- **Analisis:** video `showcase animasi.mp4` dibedah frame demi frame; hasil, koreksi, dan frame kunci digabung ke [[Ref_UI_Animation_System]] (bagian 10–11, 5 gambar `Ref_UI_Animation_Frames_*`). Koreksi: timing asli lebih cepat; Profile/Settings memakai modal swap; HUD samping justru menyingkir saat party.
+- **Kode:**
+  - `shared/Config/UiConfig.luau`: timing lebih snappy (HUD 0.18 dtk, modal 0.2/0.1 dtk, tanpa `ModalDelay`) + angka baru (`ModalTilt`, `Swap*`, `EdgePanel*`, `ScrollTo`, `CrossFade*`, `Pop*`, `CountUp`, `Screen*`), layer `Transition = 30`.
+  - `shared/Ui/HudMotion.luau`: modal **tilt-settle**; **modal swap** otomatis (modal tidak bertumpuk; `openModal(modal, true)` untuk dialog di atas modal); sub-panel Attribute **`MotionEdge`** meluncur dari tepinya; API baru `scrollTo`, `crossFade`, `pop`, `countTo`, `screenTransition(onCovered)` (layar kayu gelap hangat + slot glow).
+  - `CurrencyHudController`: Pearl/Black Pearl yang bertambah dihitung naik + pop.
+- **Uji Studio (Play):** buka modal dari tombol HUD (mulai miring -2.5°, skala 0.9 → settle dengan overshoot tipis; HUD keluar serentak), tutup (HUD & blur kembali), swap, `scrollTo`, `crossFade`, `countTo` + `pop`, dan `screenTransition` (menolak transisi ganda) — semua lolos, tanpa error.
+- **Belum:** pola party/Staging menunggu desain panel Play Menu di Figma (kontrak di [[Design_Backlog]] `LB-04`); tekstur glow transisi `SH-03`.
+
 ## 2026-12-11 — HUD Lobby Dipindah ke StarterGui (Diatur Langsung di Studio)
 - **Tipe:** `Design Decision` + `Refactor` (arahan user)
 - **Keputusan user:** tampilan HUD harus bisa diotak-atik langsung di Roblox Studio tanpa Play. UI hasil Figma kini objek nyata di `StarterGui` (`LobbyHud`, `CurrencyHud`, `LobbyModals`; tersimpan di file place). Dicatat di [[01_LLM_Rules]] bagian 1.1 dan alurnya di [[Asset_Pipeline]] bagian B (+ tabel asset ID).

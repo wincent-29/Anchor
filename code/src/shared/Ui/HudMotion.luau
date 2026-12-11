@@ -1,8 +1,12 @@
 --!strict
 -- Sistem animasi HUD & modal (KLIEN SAJA). Mengikuti vault References/Ref_UI_Animation_System:
 --   * 4-Way HUD Retraction: container HUD yang didaftarkan keluar ke tepi asalnya saat modal terbuka.
---   * Modal: blur kamera + overlay gelap, bingkai scale-in, konten menyusul (stagger).
+--   * Modal: blur kamera + overlay gelap, bingkai "tilt-settle", sub-panel bertanda Attribute "MotionEdge"
+--     meluncur dari tepinya, lalu konten "StaggerList" menyusul. Modal tidak bertumpuk: membuka modal baru
+--     saat modal lain terbuka = swap (lama fade, baru turun dari atas).
 --   * Popover kecil (tanpa menyingkirkan HUD), hover/press, tooltip (hanya keyboard & mouse).
+--   * Utilitas: scrollTo (tab -> section), crossFade, pop & countTo (umpan balik angka),
+--     screenTransition (tutup layar -> pindah kamera -> buka).
 -- Semua tween per objek disimpan per "slot" dan dibatalkan saat tween baru di slot yang sama dimulai,
 -- sehingga klik/hover cepat tidak membuat UI macet di posisi tanggung.
 
@@ -34,8 +38,13 @@ local hudHidden = false
 local modalStack: { GuiObject } = {}
 local tweens: { [Instance]: { [string]: Tween } } = setmetatable({} :: any, { __mode = "k" })
 local closeTokens: { [GuiObject]: number } = setmetatable({} :: any, { __mode = "k" })
+-- Posisi asli (dari Studio) objek yang dianimasikan posisinya; diambil saat pertama kali disentuh.
+local homes: { [GuiObject]: UDim2 } = setmetatable({} :: any, { __mode = "k" })
+local counters: { [TextLabel]: NumberValue } = setmetatable({} :: any, { __mode = "k" })
 
 local overlayGui: ScreenGui? = nil
+local transitionCover: Frame? = nil
+local transitionBusy = false
 local dimButton: TextButton? = nil
 local tooltipLabel: TextLabel? = nil
 local blur: BlurEffect? = nil
@@ -61,6 +70,24 @@ local function play(object: Instance, slot: string, motion: MotionInfo, goals: {
 	slots[slot] = tween
 	tween:Play()
 	return tween
+end
+
+local function cancel(object: Instance, slot: string)
+	local slots = tweens[object]
+	local tween = slots and slots[slot]
+	if tween then
+		tween:Cancel()
+		slots[slot] = nil
+	end
+end
+
+local function homeOf(object: GuiObject): UDim2
+	local home = homes[object]
+	if not home then
+		home = object.Position
+		homes[object] = home
+	end
+	return home
 end
 
 -- UIScale khusus animasi (terpisah dari UIScale lain milik layout).
@@ -265,31 +292,98 @@ function HudMotion.isOpen(modal: GuiObject): boolean
 	return table.find(modalStack, modal) ~= nil
 end
 
--- Buka modal: HUD menyingkir + blur/dim, bingkai scale-in, konten bertanda "StaggerList" menyusul.
-function HudMotion.openModal(modal: GuiObject)
-	if HudMotion.isOpen(modal) then
-		return
+-- Sub-panel bertanda Attribute "MotionEdge" ("Top"/"Left"/"Right"/"Bottom") meluncur masuk dari tepinya
+-- sejauh ukurannya sendiri (pola Shop/Classes: tab bar dari atas, preview dari kanan, dst.).
+local function slideEdgePanels(modal: GuiObject)
+	for _, object in modal:GetDescendants() do
+		local edge = object:GetAttribute("MotionEdge")
+		if object:IsA("GuiObject") and type(edge) == "string" then
+			local home = homeOf(object)
+			local size, margin = object.AbsoluteSize, Motion.EdgeMargin
+			local offset = if edge == "Left"
+				then UDim2.fromOffset(-(size.X + margin), 0)
+				elseif edge == "Right" then UDim2.fromOffset(size.X + margin, 0)
+				elseif edge == "Top" then UDim2.fromOffset(0, -(size.Y + margin))
+				else UDim2.fromOffset(0, size.Y + margin)
+			object.Position = home + offset
+			play(object, "Edge", Motion.EdgePanel, { Position = home }, Motion.EdgePanelDelay)
+		end
 	end
-	table.insert(modalStack, modal)
-	closeTokens[modal] = (closeTokens[modal] or 0) + 1
-	if #modalStack == 1 then
-		HudMotion.setHudHidden(true)
-		setBackdrop(true)
-	end
+end
 
+local function animateIn(modal: GuiObject, swapping: boolean)
 	local scale = motionScale(modal, "MotionScale")
-	scale.Scale = Motion.ModalStartScale
+	local home = homeOf(modal)
 	modal.Visible = true
-	play(scale, "Scale", Motion.ModalIn, { Scale = 1 }, Motion.ModalDelay)
+	if swapping then
+		-- Swap: modal baru turun sedikit dari atas tanpa miring.
+		cancel(scale, "Scale")
+		cancel(modal, "Tilt")
+		scale.Scale = 1
+		modal.Rotation = 0
+		modal.Position = home - UDim2.fromOffset(0, Motion.SwapDrop)
+		play(modal, "Move", Motion.SwapIn, { Position = home })
+	else
+		-- Tilt-settle: skala kecil + miring tipis -> tegak dengan overshoot halus.
+		cancel(modal, "Move")
+		modal.Position = home
+		scale.Scale = Motion.ModalStartScale
+		modal.Rotation = Motion.ModalTilt
+		play(scale, "Scale", Motion.ModalIn, { Scale = 1 })
+		play(modal, "Tilt", Motion.ModalIn, { Rotation = 0 })
+	end
 	if modal:IsA("CanvasGroup") then
 		modal.GroupTransparency = 1
-		play(modal, "Fade", Motion.ModalIn, { GroupTransparency = 0 }, Motion.ModalDelay)
+		play(modal, "Fade", Motion.ModalFade, { GroupTransparency = 0 })
 	end
 
+	slideEdgePanels(modal)
 	local list = modal:FindFirstChild("StaggerList", true)
 	if list and list:IsA("GuiObject") then
 		HudMotion.staggerIn(list, Motion.ContentDelay)
 	end
+end
+
+local function animateOut(modal: GuiObject, motion: MotionInfo)
+	local token = (closeTokens[modal] or 0) + 1
+	closeTokens[modal] = token
+	cancel(modal, "Move")
+	local tween = play(motionScale(modal, "MotionScale"), "Scale", motion, { Scale = Motion.ModalStartScale })
+	if modal:IsA("CanvasGroup") then
+		play(modal, "Fade", motion, { GroupTransparency = 1 })
+	end
+	tween.Completed:Connect(function(state)
+		-- Jangan sembunyikan jika modal sudah dibuka lagi selama animasi tutup.
+		if state == Enum.PlaybackState.Completed and closeTokens[modal] == token then
+			modal.Visible = false
+			modal.Rotation = 0
+			modal.Position = homeOf(modal)
+		end
+	end)
+end
+
+-- Buka modal: HUD menyingkir + blur/dim, bingkai tilt-settle, sub-panel tepi & StaggerList menyusul.
+-- Jika modal lain sedang terbuka, modal itu di-swap keluar (tidak bertumpuk). `stack = true` hanya untuk
+-- dialog kecil yang memang harus di atas modal lain (mis. konfirmasi).
+function HudMotion.openModal(modal: GuiObject, stack: boolean?)
+	if HudMotion.isOpen(modal) then
+		return
+	end
+	local swapping = false
+	if not stack and #modalStack > 0 then
+		swapping = true
+		for index = #modalStack, 1, -1 do
+			local other = table.remove(modalStack, index) :: GuiObject
+			animateOut(other, Motion.SwapOut)
+		end
+	end
+	table.insert(modalStack, modal)
+	closeTokens[modal] = (closeTokens[modal] or 0) + 1
+	if #modalStack == 1 and not swapping then
+		HudMotion.setHudHidden(true)
+		setBackdrop(true)
+	end
+	animateIn(modal, swapping)
 end
 
 function HudMotion.closeModal(modal: GuiObject)
@@ -298,21 +392,7 @@ function HudMotion.closeModal(modal: GuiObject)
 		return
 	end
 	table.remove(modalStack, index)
-	local token = (closeTokens[modal] or 0) + 1
-	closeTokens[modal] = token
-
-	local scale = motionScale(modal, "MotionScale")
-	local tween = play(scale, "Scale", Motion.ModalOut, { Scale = Motion.ModalStartScale })
-	if modal:IsA("CanvasGroup") then
-		play(modal, "Fade", Motion.ModalOut, { GroupTransparency = 1 })
-	end
-	tween.Completed:Connect(function(state)
-		-- Jangan sembunyikan jika modal sudah dibuka lagi selama animasi tutup.
-		if state == Enum.PlaybackState.Completed and closeTokens[modal] == token then
-			modal.Visible = false
-		end
-	end)
-
+	animateOut(modal, Motion.ModalOut)
 	if #modalStack == 0 then
 		setBackdrop(false)
 		HudMotion.setHudHidden(false)
@@ -403,6 +483,134 @@ function HudMotion.staggerIn(list: GuiObject, startDelay: number)
 			play(content, "Stagger", Motion.Stagger, { Position = home }, delay)
 		end
 	end
+end
+
+-- ===== Navigasi & ganti isi =====
+
+-- Gulir halus ScrollingFrame sampai `target` (anak di dalamnya) berada di awal area tampak.
+-- Dipakai tab kategori (pola Shop) dan jalur hadiah horizontal.
+function HudMotion.scrollTo(scroller: ScrollingFrame, target: GuiObject)
+	local offset = target.AbsolutePosition - scroller.AbsolutePosition
+	local maxPosition = scroller.AbsoluteCanvasSize - scroller.AbsoluteWindowSize
+	local goal = scroller.CanvasPosition + offset
+	goal = Vector2.new(
+		math.clamp(goal.X, 0, math.max(maxPosition.X, 0)),
+		math.clamp(goal.Y, 0, math.max(maxPosition.Y, 0))
+	)
+	play(scroller, "Scroll", Motion.ScrollTo, { CanvasPosition = goal })
+end
+
+-- Ganti isi panel dengan cross-fade singkat (pudar -> `update()` -> muncul). Tanpa CanvasGroup, isi
+-- langsung diganti lalu diberi pop kecil agar perubahan tetap terasa.
+function HudMotion.crossFade(panel: GuiObject, update: () -> ())
+	if not panel:IsA("CanvasGroup") then
+		update()
+		HudMotion.pop(panel, 1.04)
+		return
+	end
+	local tween = play(panel, "Cross", Motion.CrossFadeOut, { GroupTransparency = 1 })
+	tween.Completed:Connect(function(state)
+		if state == Enum.PlaybackState.Completed then
+			update()
+			play(panel, "Cross", Motion.CrossFadeIn, { GroupTransparency = 0 })
+		end
+	end)
+end
+
+-- ===== Umpan balik angka =====
+
+-- "Pop": skala melonjak lalu kembali (angka hitung mundur, mata uang bertambah, hadiah).
+function HudMotion.pop(object: GuiObject, peak: number?)
+	local scale = motionScale(object, "PopScale")
+	scale.Scale = peak or Motion.PopScale
+	play(scale, "Pop", Motion.Pop, { Scale = 1 })
+end
+
+-- Hitung naik/turun teks angka dari `from` ke `to`; `format` mengubah angka bulat jadi teks.
+function HudMotion.countTo(label: TextLabel, from: number, to: number, format: (number) -> string)
+	local value = counters[label]
+	if not value then
+		local created = Instance.new("NumberValue")
+		created.Changed:Connect(function(current)
+			label.Text = format(math.round(current))
+		end)
+		counters[label] = created
+		value = created
+	end
+	local counter = value :: NumberValue
+	cancel(counter, "Count")
+	counter.Value = from
+	label.Text = format(from)
+	play(counter, "Count", Motion.CountUp, { Value = to })
+end
+
+-- ===== Transisi layar penuh =====
+
+local function ensureTransition(): Frame
+	if transitionCover and transitionCover.Parent then
+		return transitionCover
+	end
+	local gui = Instance.new("ScreenGui")
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	gui.Name = "UiTransition"
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	gui.DisplayOrder = UiConfig.Layers.Transition
+
+	local cover = Instance.new("Frame")
+	cover.Name = "Cover"
+	cover.BackgroundColor3 = Motion.ScreenColor
+	cover.BackgroundTransparency = 1
+	cover.BorderSizePixel = 0
+	cover.Size = UDim2.fromScale(1, 1)
+	cover.Visible = false
+	cover.Parent = gui
+
+	-- Glow hangat di tengah (seperti cahaya lentera); aktif hanya jika teksturnya sudah ada.
+	local glow = Instance.new("ImageLabel")
+	glow.Name = "Glow"
+	glow.AnchorPoint = Vector2.new(0.5, 0.5)
+	glow.Position = UDim2.fromScale(0.5, 0.5)
+	glow.Size = UDim2.fromScale(0.8, 0.8)
+	glow.SizeConstraint = Enum.SizeConstraint.RelativeYY
+	glow.BackgroundTransparency = 1
+	glow.Image = Motion.ScreenGlowImage
+	glow.ImageColor3 = Motion.ScreenGlowColor
+	glow.ImageTransparency = 1
+	glow.Visible = Motion.ScreenGlowImage ~= ""
+	glow.Parent = cover
+
+	gui.Parent = playerGui()
+	transitionCover = cover
+	return cover
+end
+
+-- Tutup layar -> jalankan `onCovered` (pindah kamera, ganti scene) -> buka lagi. Tidak menahan pemanggil.
+-- Mengembalikan false jika transisi lain masih berjalan.
+function HudMotion.screenTransition(onCovered: () -> ()): boolean
+	if transitionBusy then
+		return false
+	end
+	transitionBusy = true
+	local cover = ensureTransition()
+	local glow = cover:FindFirstChild("Glow") :: ImageLabel
+	task.spawn(function()
+		cover.Visible = true
+		play(glow, "Fade", Motion.ScreenFadeIn, { ImageTransparency = 0.4 })
+		local fadeIn = play(cover, "Fade", Motion.ScreenFadeIn, { BackgroundTransparency = 0 })
+		fadeIn.Completed:Wait()
+		local ok, err = pcall(onCovered)
+		if not ok then
+			warn(`[HudMotion] screenTransition: {err}`)
+		end
+		task.wait(Motion.ScreenHold)
+		play(glow, "Fade", Motion.ScreenFadeOut, { ImageTransparency = 1 })
+		local fadeOut = play(cover, "Fade", Motion.ScreenFadeOut, { BackgroundTransparency = 1 })
+		fadeOut.Completed:Wait()
+		cover.Visible = false
+		transitionBusy = false
+	end)
+	return true
 end
 
 -- ===== Micro-interactions =====

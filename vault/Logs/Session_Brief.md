@@ -1,6 +1,6 @@
 # Session Brief — Tour Guide untuk Agen Berikutnya
 
-> **Terakhir ditulis ulang:** 2026-12-11 (akhir sesi: HUD Lobby v2 Style C dipindah ke StarterGui agar diatur langsung di Studio + sistem animasi UI; preferensi user dicatat di [[01_LLM_Rules]]). File ini selalu mencerminkan kondisi **terkini** (aturan: [[01_LLM_Rules]] bagian 6). Riwayat lengkap ada di [[Changelog]].
+> **Terakhir ditulis ulang:** 2026-12-11 (akhir sesi: animasi UI v2 dari analisis frame video referensi — tilt-settle, modal swap, `MotionEdge`, scrollTo/crossFade, pop/count-up, transisi layar). File ini selalu mencerminkan kondisi **terkini** (aturan: [[01_LLM_Rules]] bagian 6). Riwayat lengkap ada di [[Changelog]].
 
 ## 1. Game Ini Apa
 Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar dengan satu kapal untuk menaklukkan lautan hexagonal berlapis sambil mempertahankan Fortress sampai **Final Siege**. Arsitektur **2-Place**: Lobby (15 pemain, persiapan & membentuk kru) → Main Game (private server per kru). Visi, pilar desain, dan player journey ada di [[00_Start_Here]].
@@ -10,7 +10,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
   - Fondasi Rojo Multi-Place (`code/lobby.project.json`, `code/game.project.json`; `src/shared`, `src/serverShared`, `src/lobby`, `src/game`). `Shared`: `Config` (beku; termasuk `Config.Ui`), `Net`, `Types`, `Utils`, `Ui/Greybox`, `Ui/HudMotion`.
   - `PlayerDataService` (profil skema v3, session lock, autosave, statistik per mode). `CrewService` + Play Menu + **Pre-Departure Staging** di kapal host + `PlotService` + **Plot Showcase**.
   - **HUD Lobby v2 Style C:** objek nyata di **`StarterGui`** (`LobbyHud`, `CurrencyHud`, `LobbyModals`) memakai aset Figma — **user mengatur tampilannya langsung di Studio**; tersimpan di file place. `LobbyHudController`, `CurrencyHudController`, dan PLAY di `PlayMenuController` hanya **menyambung lewat nama** (klik, animasi, data). Asset ID & alur impor: [[Asset_Pipeline]] bagian B; PNG di `code/assets/ui/`.
-  - **Sistem animasi UI** `Shared/Ui/HudMotion` sesuai [[Ref_UI_Animation_System]]: 4-way HUD retraction, blur + dim (tap dim = tutup), modal scale-in + stagger, popover, hover/press, tooltip (hanya mouse), skala HUD otomatis untuk HP.
+  - **Sistem animasi UI v2** `Shared/Ui/HudMotion` sesuai [[Ref_UI_Animation_System]] (bagian 10–11 = analisis frame): 4-way HUD retraction, blur + dim (tap dim = tutup), modal **tilt-settle**, **modal swap** (modal tidak pernah bertumpuk; `openModal(m, true)` untuk dialog di atas modal), sub-panel ber-Attribute **`MotionEdge`** meluncur dari tepi, stagger, popover, hover/press, tooltip (hanya mouse), `scrollTo` (tab → section), `crossFade`, `pop` + `countTo` (aktif di HUD mata uang), `screenTransition(onCovered)` untuk 3D Stage, skala HUD otomatis untuk HP.
   - **Place 2:** `GameSessionService` mengikat sesi kru dari MemoryStore; greybox HUD sesi.
 - **Setengah jadi:**
   - Ikon **Logbook, Shop, Quest** belum diekspor dari Figma (batas panggilan Figma MCP paket Starter) → masih glyph emoji (TextLabel `Glyph` di dalam `Icon`); setelah diupload, isi `Icon.Image` di Studio lalu hapus `Glyph`. Komponen sumbernya: `Icon2/Logbook` (12:502), `Icon2/Shop` (10:109), `Icon2/DailyQuest` (10:112).
@@ -22,7 +22,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 ## 3. Kerjakan Berikutnya (Urut)
 0. **Pastikan place Lobby sudah disimpan** — `StarterGui` harus berisi `LobbyHud`, `CurrencyHud`, `LobbyModals`. Jika hilang, bangun ulang dari aset di [[Asset_Pipeline]] bagian B dengan nama sesuai kontrak [[Design_Backlog]].
 1. **Lengkapi 3 ikon** (Logbook, Shop, Quest): ekspor PNG dari Figma (atau minta user mengekspor), buang latar putih, upload, pasang di Studio. Lihat jebakan ekspor di bagian 5.
-2. **Desain panel Play Menu & Staging di Figma** (Style C, aturan [[01_LLM_Rules]] bagian 1), lalu impor sebagai objek `StarterGui` dan ubah `PlayMenuController` jadi penyambung (isi daftar dinamis seperti member/crew list boleh tetap dibuat kode dari template di Studio).
+2. **Desain panel Play Menu & Staging di Figma** (Style C, aturan [[01_LLM_Rules]] bagian 1; Staging ikuti pola party pad di [[Ref_UI_Animation_System]] bagian 10–11 + kontrak [[Design_Backlog]] `LB-04`), lalu impor sebagai objek `StarterGui` dan ubah `PlayMenuController` jadi penyambung (isi daftar dinamis seperti member/crew list boleh tetap dibuat kode dari template di Studio).
 3. **Uji teleport live + multi-pemain** (Host → Start → Set Sail; Join/Invite/Kick; showcase per pemain).
 4. **Gameplay inti Main Game:** spawn kru di kapal sesi → pergerakan kapal (Helm, Dynamic Turn, Grounding; arsip `code/legacy/place2-prototype/`) → Map Generator hex ([[Ship_and_Fortress]], [[Map_and_Exploration]]).
 
@@ -47,4 +47,5 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 - Line ending LF→CRLF (belum ada `.gitattributes`); jika `stylua --check` gagal, jalankan `stylua src`.
 - Pesan `rbxassetid://203785492 ... Asset type does not match` di console berasal dari file place, bukan kode.
 - **Keputusan terbuka di [[Inbox]]:** Level Requirement host, kuota pulau & Global Timer per mode, repair lubang vs HP hull, istilah NPC Fort.
-- **Belum di-commit:** seluruh pekerjaan HUD v2/animasi/aset + update vault sesi ini (jangan ikutkan `vault/.obsidian/workspace.json`).
+- **Animasi:** semua angka di `Config.Ui.Motion`; desainer cukup memberi Attribute `MotionEdge` / nama `StaggerList` di Studio. `require(HudMotion)` dari `execute_luau` = instance modul terpisah (tidak berbagi state dengan controller) — uji alur nyata lewat `user_mouse_input`.
+- **Belum di-commit:** seluruh pekerjaan HUD v2/animasi v2/aset + update vault sesi ini (jangan ikutkan `vault/.obsidian/workspace.json`).

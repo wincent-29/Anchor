@@ -18,11 +18,28 @@ local CurrencyHudController = {}
 local labels: { [Types.CurrencyName]: TextLabel } = {}
 local lastProfile: Types.PlayerProfile? = nil
 
+local FORMATS: { [Types.CurrencyName]: (number) -> string } = {
+	Pearl = function(amount)
+		return `⚪ {amount}`
+	end,
+	BlackPearl = function(amount)
+		return `⚫ {amount}`
+	end,
+}
+
 local function render(profile: Types.PlayerProfile)
+	local previous = lastProfile
 	lastProfile = profile
 	for currency, label in labels do
 		local amount = profile.Currencies[currency] or 0
-		label.Text = if currency == "Pearl" then `⚪ {amount}` else `⚫ {amount}`
+		local before = if previous then previous.Currencies[currency] or 0 else amount
+		-- Bertambah: hitung naik + pop (umpan balik hadiah). Berkurang/sama: langsung (countTo juga
+		-- membatalkan hitungan yang masih berjalan).
+		local increased = amount > before
+		HudMotion.countTo(label, if increased then before else amount, amount, FORMATS[currency])
+		if increased then
+			HudMotion.pop(label)
+		end
 	end
 end
 

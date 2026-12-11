@@ -1,11 +1,11 @@
 # Reference: Sistem & Animasi UI (Analisis Video *100 Crimson Nights*)
 
-> **Sumber:** Analisis video referensi UI *100 Crimson Nights* (dilampirkan user)  
+> **Sumber:** Analisis video referensi UI *100 Crimson Nights* (dilampirkan user); **analisis frame demi frame** rekaman `showcase animasi.mp4` (48 dtk, ±25 fps) — lihat bagian 10 *(AI)*  
 > **Tanggal:** `2026-12-11`  
 > **Terkait Design:** [[Systems_and_UX]] / [[Asset_Pipeline]] / [[01_LLM_Rules]] / [[Ref_UI_Thematic_Layout_and_Lobby]] / [[Design_Backlog]] (`SH-01`, `LB-04`, `LB-07`, `LB-08`)
 
 Sistem UI pada referensi terasa responsif dan rapi karena bertumpu pada empat prinsip utama:
-1. **Durasi singkat (*snappy*):** rata-rata `0.15–0.30` detik.
+1. **Durasi singkat (*snappy*):** rata-rata `0.15–0.30` detik. *(AI) Hasil analisis frame: aslinya lebih cepat lagi — HUD keluar ±0.10 dtk, modal settle ±0.12–0.15 dtk, tutup ±0.08 dtk (bagian 10).*
 2. **Arah gerak konsisten:** setiap elemen masuk/keluar sesuai tepi asalnya di layar.
 3. **Manajemen fokus:** HUD utama menyingkir saat modal terbuka (*4-Way HUD Retraction*).
 4. **Sinkronisasi 2D ↔ 3D:** animasi UI 2D terhubung mulus dengan objek fisik, zona lobby, dan transisi kamera 3D.
@@ -30,7 +30,8 @@ Ketika modal ditutup (`CLOSE`), seluruh kelompok HUD meluncur kembali masuk ke p
 Setiap jendela modal standar menggunakan pola transisi berlapis untuk menciptakan kedalaman (*depth*):
 
 1. **Background Dimming & Blur:** Begitu modal dipicu, latar belakang 3D digelapkan dengan overlay hitam semi-transparan dan diburamkan (`Lighting.BlurEffect`).
-2. **Container Entrance:** Bingkai utama modal muncul di tengah layar dengan kombinasi *fade-in* cepat dan gerakan masuk yang tegas (tanpa efek pantulan berlebihan).
+2. **Container Entrance:** Bingkai utama modal muncul di tengah layar dengan kombinasi *fade-in* cepat dan gerakan masuk yang tegas (tanpa efek pantulan berlebihan). *(AI) Frame menunjukkan bingkai masuk dari skala kecil sambil **sedikit miring** lalu tegak ("tilt-settle"), bersamaan dengan HUD keluar — tanpa jeda.*
+   - *(AI)* **Modal Swap:** pindah dari satu modal ke modal lain (Profile → Settings) tidak mengembalikan HUD; modal lama pudar ±0.05 dtk, modal baru turun sedikit dari atas lalu settle ±0.08 dtk.
 3. **Konten Menyusul (*Two-Step Reveal*):** Pada modal berisi banyak data (seperti `Shop`, `Quests`, atau `Battle Pass`), bingkai struktur utama muncul lebih dulu, diikuti isi katalog/daftar item sepersekian detik kemudian agar layar tidak terasa berat atau *stutter*.
 
 ---
@@ -67,6 +68,7 @@ Menu ini tidak berupa kotak modal di atas lobby, melainkan mengambil alih kamera
 ### D. Menu `Settings` & `Profile` (Navigasi Tab Instan)
 - Terbagi menjadi sidebar kiri (`Video`, `Performance`, `Audio`, `Controls`, `Accessibility`, `Vanity`) dan sub-tab atas.
 - Perpindahan tab ditandai perubahan *fill* warna dan *border* tab aktif; konten langsung diperbarui secara responsif tanpa jeda animasi yang menghambat.
+- *(AI) Koreksi:* Profile dan Settings adalah **modal terpisah**; perpindahan di antaranya memakai pola **Modal Swap** (bagian 2), bukan tab instan.
 
 ---
 
@@ -85,7 +87,7 @@ Saat pemain menekan `PLAY` (atau berinteraksi di dunia 3D seperti `HostMapTable`
 1. **Perubahan Objek 3D:** Indikator visual di dunia (cincin/lampu/efek di area host/dock) berubah warna instan menandakan state aktif.
 2. **Morphing Area Bawah:** Tombol `PLAY` besar bertransisi menjadi tombol aksi keluar/batal yang lebih ramping, disertai bar status anggota & slot `INVITE` yang muncul dengan *slide-up* + *fade-in*.
 3. **Header Status:** Bagian atas tengah menampilkan status jumlah kru/hitung mundur secara halus.
-4. **HUD Tetap Aktif:** Selama menunggu kru, tombol HUD pinggir tetap bisa diakses sehingga pemain tetap bisa membuka menu lain tanpa keluar dari kru.
+4. ~~**HUD Tetap Aktif:** Selama menunggu kru, tombol HUD pinggir tetap bisa diakses.~~ *(AI) Koreksi dari analisis frame (35.6–36.2 dtk):* begitu pemain masuk pad party, **HUD samping menyingkir** (retraction), bar bawah berganti jadi slot anggota + tombol `LEAVE PARTY` (slide-up ±0.15 dtk), dan teks status + angka hitung mundur muncul di atas tengah. Cincin pad 3D berganti warna (merah → emas) bersamaan.
 5. **Integrasi Native Modal:** Tombol `INVITE FRIENDS` memicu modal bawaan Roblox (`SocialService:PromptGameInvite`) dengan latar gelap lalu kembali normal saat ditutup.
 
 ---
@@ -98,11 +100,12 @@ Zona fisik di Lobby (misal `HostMapTable`, bangunan `SHOP`, portal/stand `CLASSE
 
 ## 7. Koreografi Urutan Animasi (*Step-by-Step Flow*)
 
-### Alur Buka & Tutup Modal Standar
-1. **`T = 0.00s`:** Klik tombol HUD / masuk zona fisik → jalankan tween *HUD Retraction* (4 arah keluar layar) + mulai `BlurEffect` & *dim overlay*.
-2. **`T = 0.05s`:** Bingkai utama modal mulai *fade-in* / *scale-in* ke posisi tengah.
-3. **`T = 0.15s`:** Konten di dalam modal (daftar item / kartu) mulai *fade-in* atau *staggered slide-in* (jeda `~0.03–0.05s` per item).
-4. **Saat klik `CLOSE`:** Modal *fade-out* (`~0.15s`) bersamaan dengan `BlurEffect` kembali ke `0`, lalu HUD 4 arah meluncur masuk kembali ke posisi semula (`~0.25s`).
+### Alur Buka & Tutup Modal Standar *(AI: timing direvisi dari analisis frame)*
+1. **`T = 0.00s`:** Klik tombol HUD / masuk zona fisik → jalankan tween *HUD Retraction* (4 arah keluar layar) + mulai `BlurEffect` & *dim overlay* + bingkai modal mulai *tilt-settle* (skala `0.9` & miring → `1.0` & tegak), semuanya serentak.
+2. **`T = 0.04s`:** Sub-panel bertanda `MotionEdge` meluncur dari tepinya.
+3. **`T = 0.12s`:** Konten di dalam modal (daftar item / kartu) mulai *staggered* (jeda `~0.04s` per item).
+4. **Saat klik `CLOSE`:** Modal pudar + mengecil (`~0.10s`) bersamaan dengan `BlurEffect` kembali ke `0`, HUD 4 arah meluncur masuk kembali (`~0.18s`).
+5. **Modal → modal:** pakai *Modal Swap* (bagian 2); HUD & blur tetap.
 
 ### Alur Masuk & Keluar Layar `Classes` / 3D Stage (Kamera 3D)
 1. **`T = 0.00s`:** Overlay transisi layar penuh naik ke solid (*fade-in* `~0.20s`), bersamaan dengan HUD utama disembunyikan.
@@ -116,8 +119,11 @@ Zona fisik di Lobby (misal `HostMapTable`, bangunan `SHOP`, portal/stand `CLASSE
 
 | Pola Animasi | Properti & Objek Roblox | Rekomendasi `EasingStyle` & `Direction` | Durasi Ideal | Catatan Implementasi |
 | :--- | :--- | :--- | :--- | :--- |
-| **HUD Retraction (4 Arah)** | `Position` pada 4 `Frame` container (Kiri, Kanan, Atas, Bawah) | `Quint` / `Quad` (`Out`) | `0.22s – 0.28s` | Kelompokkan tombol HUD ke dalam 4 container terpisah agar cukup men-tween 4 `Frame`, bukan tiap tombol satu per satu. |
-| **Modal Container Masuk** | `Position` / `UIScale` + `CanvasGroup.GroupTransparency` | `Quint` (`Out`) | `0.20s – 0.25s` | Gunakan `UIScale` (`0.94` → `1.0`) agar posisi `AnchorPoint (0.5, 0.5)` tetap presisi di tengah. |
+| **HUD Retraction (4 Arah)** | `Position` pada 4 `Frame` container (Kiri, Kanan, Atas, Bawah) | `Quint` / `Quad` (`Out`) | ~~`0.22s – 0.28s`~~ `0.15s – 0.18s` *(AI)* | Kelompokkan tombol HUD ke dalam 4 container terpisah agar cukup men-tween 4 `Frame`, bukan tiap tombol satu per satu. |
+| **Modal Container Masuk** | `Position` / `UIScale` + `CanvasGroup.GroupTransparency` | `Quint` (`Out`) | `0.20s – 0.25s` | Gunakan `UIScale` (`0.94` → `1.0`) agar posisi `AnchorPoint (0.5, 0.5)` tetap presisi di tengah. *(AI) Tambah `Rotation` (`-2.5°` → `0`) untuk tilt-settle; `UIScale` mulai `0.9`.* |
+| **Modal Swap** *(AI)* | `Position` (`Y` `-20px` → `0`) + `GroupTransparency`; modal lama pudar | `Back` (`Out`) masuk, `Quad` (`In`) keluar | `0.20s` / `0.08s` | HUD & blur tidak disentuh. |
+| **Tab → Scroll ke Section** *(AI)* | `ScrollingFrame.CanvasPosition` | `Quint` (`Out`) | `0.35s` | Hitung posisi target dari `AbsolutePosition` lalu clamp ke batas kanvas. |
+| **Angka Pop & Count-Up** *(AI)* | `UIScale` (`1.25` → `1`) + `NumberValue` → `Text` | `Back` (`Out`) / `Quad` (`Out`) | `0.30s` / `0.50s` | Untuk mata uang bertambah, hitung mundur, hadiah. |
 | **Background Blur & Dim** | `Lighting.BlurEffect.Size` + `Frame.BackgroundTransparency` | `Quad` (`Out`) | `0.20s` | `Blur.Size`: `0` → `12–16`; `BackgroundTransparency`: `1` → `0.45`. |
 | **Staggered List** | Loop kartu + `task.delay(index * 0.04, ...)` pada `Position` & transparansi | `Quint` (`Out`) | `0.22s – 0.25s` / kartu | Batasi *stagger* hanya pada 6–8 item pertama yang terlihat di layar agar item akhir tidak menunggu terlalu lama. |
 | **Panel Cross-Fade** | `CanvasGroup.GroupTransparency` | `Quad` (`InOut`) | `0.10s` out + `0.15s` in | Efisien untuk me-fade seluruh isi panel serentak tanpa iterasi `Descendants`. |
@@ -133,3 +139,40 @@ Zona fisik di Lobby (misal `HostMapTable`, bangunan `SHOP`, portal/stand `CLASSE
 - **Disiplin `CanvasGroup` (Ramah Mobile):** `CanvasGroup` sangat praktis untuk *fade* satu panel penuh, tetapi memakan memori tekstur tambahan pada perangkat *mobile*/spek rendah. Gunakan hanya pada panel yang benar-benar butuh animasi transparansi serentak, dan **jangan** menaruh `CanvasGroup` di dalam `CanvasGroup` lain (*nested*).
 - **Debounce & Pembatalan Tween:** Simpan referensi `Tween` aktif per elemen (atau pakai modul helper UI Tween terpusat di `Shared.Ui`) agar klik cepat / *hover spam* langsung memanggil `tween:Cancel()` tanpa membuat UI macet di posisi tanggung.
 - **Adaptasi Tema Pirate Murni (Early–Mid):** Referensi video memakai gaya *dark gothic* (`Quint.Out` berat dengan warna gelap/merah). Untuk **Roblox Pirate Survival** yang lebih hangat & petualangan, seluruh struktur, koreografi, dan timing di atas diterapkan sama persis — cukup gunakan `Back.Out` halus pada pop-up/kartu agar terasa lebih hidup dan ubah warna overlay/glow ke palet kayu hangat, perkamen, dan emas/kuningan (selaras [[Ref_UI_Thematic_Layout_and_Lobby]] & [[Ref_UI_Pirate_Sailing_HUD]]).
+
+---
+
+## 10. Analisis Frame Demi Frame *(AI)*
+
+Rekaman `showcase animasi.mp4` (1920x1080, 48 dtk, ±25 fps) diekstrak per frame (`0.04 dtk`) di titik-titik transisi. Hasilnya mengoreksi timing di bagian 7–8 dan menambah pola yang sebelumnya terlewat.
+
+| Transisi (detik di video) | Yang terlihat per frame | Durasi |
+| :--- | :--- | :--- |
+| **Buka modal** Profile (18.12–18.28) | HUD samping & bar bawah keluar ke tepi; latar blur + gelap; bingkai muncul pudar, kecil & **miring tipis**, lalu tegak & settle. Daftar di dalam (hasil pencarian) muncul satu per satu (18.48–18.60). | ±0.15 dtk; isi menyusul ±0.3 dtk |
+| **Modal swap** Profile → Settings (20.40–20.52) | Profile pudar; Settings turun dari atas ±20 px lalu settle. HUD tetap tersembunyi. | ±0.12 dtk |
+| **Tutup modal** (23.45–23.65) | Modal pudar sangat cepat; HUD meluncur kembali dari tepi; blur hilang. | ±0.08 + 0.15 dtk |
+| **Shop layar penuh** (10.71–11.21) | Dunia tertutup panel penuh; tab bar turun dari atas, panel preview masuk dari kanan (dengan kilau), lalu grid kartu katalog fade-in berurutan. | ±0.5 dtk total |
+| **Tab Shop** (12.63–12.99) | Klik tab menggulir katalog ke section-nya (*ease out*), indikator tab ikut pindah. | ±0.35 dtk |
+| **Classes / 3D stage** (6.45–7.33) | HUD pudar → layar gelap dengan **glow di tengah** (ditahan ±0.15 dtk, kamera pindah) → layar baru terbuka; panel detail kanan mengisi diri (konten "tumbuh"). | ±0.9 dtk total |
+| **Battle Pass** (30.5–32.0) | Jalur hadiah digulir horizontal dengan halus. | – |
+| **Party pad** (35.60–36.08) | Masuk pad → HUD samping menyingkir, bar bawah jadi slot anggota + `LEAVE PARTY` (slide-up), status + angka hitung mundur di atas tengah; cincin pad 3D merah → emas. | ±0.15 dtk |
+
+Frame kunci:
+- ![[Ref_UI_Animation_Frames_ModalOpen_2026-12-11.jpg]]
+- ![[Ref_UI_Animation_Frames_ModalSwap_2026-12-11.jpg]]
+- ![[Ref_UI_Animation_Frames_ShopOpen_2026-12-11.jpg]]
+- ![[Ref_UI_Animation_Frames_ScreenTransition_2026-12-11.jpg]]
+- ![[Ref_UI_Animation_Frames_PartyPad_2026-12-11.jpg]]
+
+## 11. Adaptasi ke Roblox Pirate Survival *(AI)*
+
+Diimplementasi di `Shared/Ui/HudMotion` + `Config.Ui.Motion` (2026-12-11). Prinsip: koreografi dan kecepatan ikut referensi, rasa disesuaikan pilar game ([[00_Start_Here]]) dan Style C ([[01_LLM_Rules]] bagian 1).
+
+- [x] **Timing snappy, overshoot tipis:** angka mendekati video, tetapi pop-up memakai `Back.Out` halus agar terasa hidup (pirate petualangan, bukan gothic berat).
+- [x] **Tilt-settle (`ModalTilt = -2.5°`):** kesan perkamen/peta dilempar ke meja. Tetap ringan di HP (hanya `Rotation` + `UIScale`).
+- [x] **Modal tidak bertumpuk:** `openModal` otomatis men-swap modal yang sedang terbuka (sesuai aturan "hindari pop-up bertumpuk"). `openModal(modal, true)` hanya untuk dialog kecil yang memang harus di atas modal lain.
+- [x] **Sub-panel `MotionEdge`:** Attribute `MotionEdge` (`Top`/`Left`/`Right`/`Bottom`) pada Frame di dalam modal membuatnya meluncur dari tepinya — desainer cukup memberi Attribute di Studio, tanpa ubah kode (pola Shop/Classes).
+- [x] **`scrollTo` & `crossFade`:** siap dipakai tab Shop, jalur hadiah horizontal, dan ganti item Classes/Shipyard.
+- [x] **`pop` & `countTo` (dopamine):** dipasang di HUD mata uang — Pearl/Black Pearl yang bertambah dihitung naik + pop.
+- [x] **`screenTransition(onCovered)`:** tutup layar warna **kayu gelap hangat** (bukan hitam-merah gothic) dengan slot glow lentera di tengah (tekstur menunggu [[Design_Backlog]]), lalu buka. Untuk Classes/Shipyard 3D Stage nanti.
+- [ ] **Party/Staging state:** pola party pad (HUD samping menyingkir, bar bawah jadi slot kru + tombol keluar, status/hitung mundur dengan `pop` per detik) diterapkan saat panel Play Menu & Staging didesain di Figma — kontraknya di [[Design_Backlog]] `LB-04`.

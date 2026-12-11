@@ -4,6 +4,52 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **implementasi `co
 
 ---
 
+## 2026-12-11 — Lautan Semi-Stylized Skinned Mesh + Ombak Gerstner & Apung 4-Titik Kapal
+- **Tipe:** `Feature` + `Asset Pipeline` (keputusan user: Opsi 1 + Gaya A semi-stylized ala *Sea of Thieves*; ada perubahan pada `code/src/` dan Place 2)
+- **Aset Blender lokal (`code/assets/models/OceanPatch.blend` & `.glb`):**
+  - Grid 15×15 (392 tris, 225 bone rata di bawah batas 256) dengan 3 peta PBR seamless 512×512 (`Ocean_Color.png`, `Ocean_Normal.png`, `Ocean_Roughness.png`).
+  - Di-upload via Open Cloud: Model `104191155213467` (**Approved**), peta PBR otomatis (`ColorMap 88191008461045`, `NormalMap 137112689860852`, `RoughnessMap 75366556833955`, `MetalnessMap 122115137675760`). Diperbaiki skala (`280 × 280` stud, jarak bone `20` stud), orientasi identitas, `DoubleSided = true`, non-collidable, lalu disimpan sebagai template di Place 2 `ReplicatedStorage.Assets.OceanPatch`. **Place 2 perlu disimpan.**
+- **Kode:**
+  - `shared/Config/WaveConfig.luau` (`Config.Waves`, baru): 3 komponen ombak Gerstner berlapis, parameter `Ocean` (ubin 2×2 = 560×560 stud, horizon 4200 stud, `SwimWaterOffset = -3.8`), `Buoyancy` 4-titik (batas pitch `6.5°`, roll `5.5°`, redaman saat kandas), dan `DefaultIntensity` (siap dinaikkan lewat Attribute Workspace `WaveIntensity` saat Random Event Badai).
+  - `game/Replicated/WaveMath.luau` (baru): rumus Gerstner deterministik memakai `time()` (sinkron Server Authority, nol alokasi Vector3 di hot loop) dengan koreksi horizontal 1-langkah untuk `getHeight`.
+  - `game/Replicated/ShipSimulation.luau`: kapal mengapung & mengangguk/bergoyang halus mengikuti 4 titik sampel ombak (haluan, buritan, kiri, kanan) lewat `ShipFloat` & `ShipOrientation`. `ShipsConfig.Physics.FloatOffset` dinaikkan sedikit ke `1.8`.
+  - `game/Server/Services/WorldService.luau`: menginisialisasi `Workspace.WaveIntensity`; Terrain Water diisi di `SeaLevel - 3.8` (`WaterTransparency = 1`, `WaterReflectance = 0`) sebagai lapisan fisika renang native tanpa menembus palung ombak.
+  - `game/Client/Controllers/OceanController.luau` (baru): meng-clone `2 × 2` ubin `OceanPatch` (snap per 20 stud mengikuti pemain) dengan peredaman tepi persegi halus menuju 4 bidang horizon tanpa tumpang tindih; VFX busa haluan & jejak buritan (`ParticleEmitter` native ringan); tint bawah air otomatis saat kamera menyelam.
+- **Verifikasi (Studio Place 2, Play):** 4 ubin + 4 horizon aktif (`773` bone bergerak, `BoneDeltaY = [-2.84 .. +2.92]` stud), kapal mengapung & bergoyang halus (`MaxPitch = 0.92°`, `MaxRoll = 3.45°`), lompat di dek saat 25 kn di atas ombak tetap stabil (`driftXZ = 0.183` stud), visual deck & Drone View terverifikasi lewat `screen_capture` (nol artefak Terrain Water di palung ombak, busa buritan aktif, nol error console). `stylua` & `selene` 0 error/warning.
+
+## 2026-12-11 — Lighting Tropis Place 2 & Uji Pipeline Blender Lokal (`PirateBarrel`)
+- **Tipe:** `Environment / Visual` + `Asset Pipeline` (perubahan di file place **Place 2**, bukan `code/src/`)
+- **Pipeline Blender lokal → Studio:** Model 3D *stylized low-poly* `PirateBarrel` (1.696 tris, 4 mesh) dibuat di Blender 5.3 lokal (`code/assets/models/PirateBarrel.blend` & `.glb`), di-upload via Open Cloud (Asset ID `139578843051711`), di-insert ke `Workspace.PirateBarrel`, lalu diverifikasi & diperbaiki warna sRGB, skala (3.50 studs), anchoring, dan penempatan.
+- **Lighting Place 2 (Warm Tropical Pirate Daylight, selaras Style C & mobile-first):**
+  - `Lighting`: `ClockTime = 15.6`, `GeographicLatitude = 24`, `Brightness = 2.6`, `Ambient = (58,68,84)`, `OutdoorAmbient = (108,124,146)`, `ColorShift_Top = (255,232,196)`, `ColorShift_Bottom = (48,86,112)`, `ShadowSoftness = 0.28`, `ExposureCompensation = 0.08`.
+  - Efek ringan: `Atmosphere` (haze horizon tropis), `ColorCorrection` (hangat & vibrant), `Bloom` tipis, `SunRays` tipis, `Terrain.Clouds`, dan `DepthOfField` dimatikan agar ramah mobile & Drone View tetap tajam.
+  - `Terrain`: air laut diubah ke biru toska tropis `(22, 138, 168)` dengan transparansi `0.35` agar beting dangkal sedikit terlihat. **Place 2 perlu disimpan.**
+
+## 2026-12-11 — Sistem Gerak Kapal 2 Mode (Anchored / Sailing) & Throttle W/S Bertahap
+- **Tipe:** `Design Decision` + `Feature` (keputusan user; ada perubahan pada `code/src/game/` dan `code/src/shared/Config/`)
+- **Keputusan user:** Menghapus 3 tingkat layar (`Anchored`/`Half Sail`/`Full Sail`). Kapal kini hanya memiliki **2 mode**: `Anchored` (kecepatan target `0`) dan `Sailing` (kecepatan target `> 0`). Kecepatan diatur dengan `W` (+1 speed) dan `S` (-1 speed), bertahan tetap saat tombol dilepas, dan kembali ke mode `Anchored` ketika diturunkan sampai `0`.
+- **Kode:**
+  - `shared/Config/ShipsConfig.luau`: mengganti `SailLevels`/`SailNames` dengan `ModeNames` (`Anchored`/`Sailing`) dan `Throttle` (`Step = 1`, `RepeatDelay = 0.22`, `RepeatInterval = 0.08` agar tekan sekali = ±1 dan tahan = naik/turun mulus) *(AI)*.
+  - `game/Replicated/ShipSimulation.luau`: mengganti Attribute `Sail`/`PrevSail*` dengan `TargetSpeed` (`0..MaxSpeed`), `Anchored` (`boolean`), `ThrottleHoldDir`, dan `ThrottleTimer` (semua predicted Attribute, aman dari rollback). Saat `Push` atau `Respawn`, `TargetSpeed` kembali ke `0` (`Anchored`).
+  - `game/Server/Services/ShipService.luau`: inisialisasi awal `TargetSpeed = 0`, `Anchored = true`.
+  - `game/Client/Controllers/ShipController.luau`: menampilkan mode `Anchored`/`Sailing`, kecepatan aktual → target (`Speed: 8 -> 12 kn` saat akselerasi/deselerasi), label tombol sentuh `Speed +`/`Speed -`, hint desktop, dan peringatan kandas terbaru.
+- **Verifikasi (Studio Place 2, Play):** awal `0 kn` / `Anchored`; tekan `Speed +` menaikkan `TargetSpeed` dan berubah ke `Sailing` lalu bertahan setelah tombol dilepas; tahan `Speed -` sampai `0` kembali ke `Anchored` (`0 kn`); 0 error console; `stylua` & `selene` 0 error/warning.
+
+## 2026-12-11 — Momentum Lompat di Kapal (Deck Carry), Keluar Kemudi Mulus & Orbit Kamera Drone View
+- **Tipe:** `Feature` + `Bugfix` (ada perubahan pada `code/src/game/` dan `code/src/shared/Config/`)
+- **Masalah:** (1) Saat melompat di kapal yang melaju/berbelok, hambatan udara `Humanoid` (`Freefall`) mengerem kecepatan horizontal ke 0 sehingga pemain terpental ke belakang (drift >13 stud di 30 kn). (2) Keluar dari `HelmSeat` hanya lewat tombol Jump sehingga karakter ikut melompat & kamera langsung patah kembali ke `Custom`, plus `HelmSeat` bisa auto-sit saat tersentuh. (3) Kamera Drone View terkunci mati di belakang kapal sehingga juru mudi tidak bisa menoleh ke samping/belakang.
+- **Kode:**
+  - `shared/Config/ShipsConfig.luau`: menambah `DeckCarry` (`AirControlAcceleration`, `MaxForce`, `EdgeMargin`, `MinLocalY`, `MaxLocalY`, `MaxRelativeSpeed`) serta parameter orbit & transisi kamera (`EnterDuration`, `ExitDuration`/`ExitDistance`/`ExitHeight`, `MinPitchDegrees`/`MaxPitchDegrees`, `OrbitSensitivity`, `TouchOrbitSensitivity`, `GamepadOrbitSpeed`, `GamepadDeadzone`) *(AI)*.
+  - `game/Replicated/ShipSimulation.luau`: menambah aksi `LeaveHelm` (debounce `PrevHelmUserId` agar tekan `E` saat mengambil kemudi tidak langsung keluar, mencatat niat keluar di Attribute `LeaveCount`) dan `stepCharacterDeckCarry` di `BindToSimulation` — saat melompat di kapal yang bergerak/berbelok, `LinearVelocity` bidang XZ (`DeckCarry`) mempertahankan kecepatan linear + tangensial kapal + kendali udara relatif terhadap dek (state disimpan di Attribute `HumanoidRootPart`: `DeckShip`, `DeckAir`, `DeckRelX`, `DeckRelZ`, `DeckPrevYaw`, `DeckRespawn`), dan otomatis lepas saat mendarat, berenang, atau keluar dari margin kapal.
+  - `game/Server/Services/ShipService.luau`: memasang `DeckCarry` (`LinearVelocity` bidang XZ) di `HumanoidRootPart` tiap anggota; binding `LeaveHelm` (`Space`, `E`, `ButtonB`) di `ShipControls` (`Sink = true` agar `Space` tidak memicu `JumpAction`); mematikan `HelmSeat.CanTouch` & `CanCollide`; menonaktifkan state `Jumping` selama memegang kemudi (aktif lagi setelah jeda 0.15 dtk); `dismountHelm` di `PostSimulation` melepas `SeatWeld`, `Sit = false`, dan menyamakan kecepatan XZ karakter dengan kapal (`Y = 0`).
+  - `game/Client/Controllers/ShipController.luau`: menambah tombol sentuh `LeaveHelmButton` (`"Leave Helm"`, terikat `InputBinding.UIButton` ke `LeaveHelm`) + memperbarui hint desktop (`Right-drag: look`, `E / Space: leave helm`); menonaktifkan `Jumping` lokal selama di kemudi; orbit kamera Drone View 360° & pitch `18°..72°` dalam koordinat bola beradius tetap (jarak zoom tetap terkunci, tidak berubah saat diputar/scroll) lewat klik kanan mouse (`GetMouseDelta`), seret layar sentuh (multi-touch aman dari tombol UI), dan stik kanan gamepad; transisi masuk & keluar Drone View *ease-out* kubik.
+- **Verifikasi (Studio Place 2, Play):**
+  - Lompat lurus 30 kn: drift horizontal maks **0.015 stud** (sebelumnya 13.42 stud), puncak lompat tetap normal; `DeckCarry` mati otomatis saat mendarat.
+  - Lompat di haluan (`Z = -10`) saat kapal berbelok keras: drift akhir **0.01 stud**.
+  - Lompat keluar sisi kapal: `DeckCarry` & `DeckShip` langsung lepas bersih.
+  - Keluar kemudi di 30 kn lewat `LeaveHelmButton`: `sawJumpOrAir = false` (tetap `Running` di `WoodPlanks`, nol lompatan), kamera meluncur mulus dari Y=56.5 → Y=13.5 lalu mulus ke `Custom` tanpa patah, `Jumping` aktif kembali setelah keluar.
+  - Orbit Drone View: klik kanan mengunci `MouseBehavior.LockCurrentPosition` & melepas ke `Default` saat dilepas; scroll wheel tetap menjaga jarak zoom `89.02` stud. `stylua` & `selene` 0 error/warning.
+
 ## 2026-12-11 — Main Game Tahap 1: Kapal Bisa Dilayarkan (Server Authority)
 - **Tipe:** `Feature` + `Design Decision` (ada perubahan pada `code/src/`; rencana 3 tahap disetujui user: 1 kapal berlayar → 2 Map Generator hex → 3 meriam)
 - **Keputusan:** Place 2 memakai **Server Authority** Roblox (`Workspace.AuthorityMode = Server`, diset user di Studio): server sumber kebenaran, juru mudi merasakan kemudi instan lewat prediksi klien. Input memakai **Input Action System** (`InputContext`/`InputAction`).

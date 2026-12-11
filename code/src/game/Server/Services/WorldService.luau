@@ -49,17 +49,21 @@ local function landmass(name: string, center: Vector3, size: Vector3, color: Col
 end
 
 local function fillOcean()
-	-- Dunia dibangun kode: buang sisa terrain lama di file place (mis. air prototipe yang lebih tinggi).
-	Workspace.Terrain:Clear()
+	-- Dunia dibangun kode: buang sisa terrain lama di file place.
+	-- Terrain Water dipakai sebagai lapisan fisika berenang tak terlihat di bawah Skinned Mesh ombak klien
+	-- (OceanController) agar permukaan Terrain tidak menembus palung ombak Gerstner.
+	local terrain = Workspace.Terrain
+	terrain:Clear()
+	terrain.WaterTransparency = 1
+	terrain.WaterReflectance = 0
 	local size, depth = WorldConfig.OceanSize, WorldConfig.OceanDepth
-	Workspace.Terrain:FillBlock(
-		CFrame.new(0, WorldConfig.SeaLevel - depth / 2, 0),
-		Vector3.new(size, depth, size),
-		Enum.Material.Water
-	)
+	local swimSurface = WorldConfig.SeaLevel + Config.Waves.Ocean.SwimWaterOffset
+	terrain:FillBlock(CFrame.new(0, swimSurface - depth / 2, 0), Vector3.new(size, depth, size), Enum.Material.Water)
 end
 
 function WorldService:Init()
+	Workspace:SetAttribute("WaveIntensity", Config.Waves.DefaultIntensity)
+
 	local world = Instance.new("Folder")
 	world.Name = "World"
 	landmasses = Instance.new("Folder")

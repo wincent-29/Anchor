@@ -30,9 +30,9 @@ Legenda: `[ ]` Planned | `[/]` In Progress | `[x]` Implemented
 
 ### Fondasi & Infrastruktur
 - [x] Implemented — Migrasi Multi-Place Rojo (`lobby.project.json`, `game.project.json`, `code/src/shared|lobby|game`) + StyLua/Selene via Rokit ([[Rojo_and_MCP_Workflow]])
-- [/] In Progress — Config Framework (`Shared.Config`: Balancing, Economy, Lobby, Modes — domain lain menyusul) & kontrak `Shared.Net` ([[Config_Design]])
-- [x] Implemented — DataStore Profile, Currency (Pearl/Black Pearl), `UnlockedLateGame` & Stats: `ServerShared/Services/PlayerDataService` (session lock, autosave, RTBF key) + greybox HUD mata uang; terverifikasi di Studio ([[Core_Loop_and_Progression]], [[Systems_and_UX]])
-- [ ] Planned — Asset Pipeline & Template VFX/UI/SFX ([[Asset_Pipeline]])
+- [/] In Progress — Config Framework (`Shared.Config`: Balancing, Classes, Crew, Data, Economy, Lobby, Modes, Session, Ships, Ui, Waves, World — domain lain menyusul) & kontrak `Shared.Net` ([[Config_Design]])
+- [x] Implemented — DataStore Profile, Currency (Pearl/Black Pearl), `UnlockedLateGame` & Stats: `ServerShared/Services/PlayerDataService` (session lock, autosave, RTBF key) + HUD mata uang; terverifikasi di Studio ([[Core_Loop_and_Progression]], [[Systems_and_UX]])
+- [/] In Progress — Asset Pipeline & Template VFX/UI/SFX: alur UI Figma → `StarterGui` & 3D Blender 5.3 lokal → `.glb` → Open Cloud → Studio sudah berjalan & terverifikasi (`PirateBarrel`, `OceanPatch`); SFX/VFX tempur belum ([[Asset_Pipeline]])
 
 ### Place 1: Lobby & Metagame
 - [x] Implemented — Dock Multi-Lokasi, Plot Showcase & Mannequin Stats: greybox 3 Dock (15 boat slip) + kapal per pemain (`PlotService`) + papan statistik & mannequin avatar per slip (`PlotShowcaseService`, statistik profil v2); pencapaian menunggu desain ([[Core_Loop_and_Progression]], [[Systems_and_UX]])
@@ -50,7 +50,7 @@ Legenda: `[ ]` Planned | `[/]` In Progress | `[x]` Implemented
 - [ ] Planned — Hex Map UI & Random Events Laut (Badai, Kabut Tebal, Monster Laut) ([[Map_and_Exploration]])
 
 ### Place 2: Kapal, Fortress & Pertempuran
-- [/] In Progress — Pergerakan Kapal (Helm Drone View, Dynamic Turn, Grounding, `ProximityPrompt` Dorong Kapal): Tahap 1 selesai & terverifikasi 1 pemain di Studio — Server Authority + simulasi bersama `GameShared/ShipSimulation`, `ShipService` (kemudi, Push, kru di dek, respawn dermaga), `WorldService` (laut & pulau greybox), HUD kapal + tombol sentuh greybox. Sisa: uji multi-pemain & HP sungguhan ([[Ship_and_Fortress]])
+- [/] In Progress — Pergerakan Kapal, Lautan Ombak & Lighting Place 2: Tahap 1 selesai & terverifikasi 1 pemain di Studio — Server Authority + `GameShared/ShipSimulation` + `GameShared/WaveMath` (2 mode `Anchored`/`Sailing` throttle W/S ±1, Dynamic Turn, kandas, Push, apung 4-titik mengikuti ombak Gerstner, `DeckCarry` momentum lompat di dek), `ShipService` (kemudi + `LeaveHelm` mulus tanpa lompat, respawn dermaga), `OceanController` (2×2 ubin Skinned Mesh `OceanPatch` semi-stylized ala *Sea of Thieves* + horizon + busa haluan/buritan), `ShipController` (Drone View orbit 360° dengan zoom tetap + transisi masuk/keluar mulus, HUD & tombol sentuh greybox), `WorldService` (Terrain renang tersembunyi + Fort & pulau uji greybox), serta Lighting Warm Tropical Daylight. Sisa: uji multi-pemain & HP sungguhan ([[Ship_and_Fortress]])
 - [ ] Planned — Sistem Repair Kapal (Bagian Hull Dinamis, 5 Tingkat Lubang Air + DOT) ([[Ship_and_Fortress]])
 - [ ] Planned — Meriam Bird's-Eye Minigame (Timing Bar, Crunchy Feedback) & Senjata Darat ([[Ship_and_Fortress]], [[Entities_and_AI]])
 - [ ] Planned — Fortress Layer 1 (HP/Repair, Upgrade Gold, Merchant Reset 5 Menit, Fort Barrels) ([[Ship_and_Fortress]])

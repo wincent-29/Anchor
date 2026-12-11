@@ -16,9 +16,18 @@ export type ShipStats = {
 return {
 	DefaultShipId = "StarterShip",
 
-	-- Tingkat layar (tanpa mundur): 1 = Stop, 2 = Half, 3 = Full. Nilai = fraksi MaxSpeed.
-	SailLevels = { 0, 0.5, 1 },
-	SailNames = { "Anchored", "Half Sail", "Full Sail" },
+	-- Hanya 2 mode gerak: Anchored (TargetSpeed == 0) dan Sailing (TargetSpeed > 0).
+	ModeNames = {
+		Anchored = "Anchored",
+		Sailing = "Sailing",
+	},
+
+	-- Kontrol kecepatan via W / S: tekan = ±Step (+1 / -1) dan tetap bertahan saat dilepas; tahan = auto-repeat.
+	Throttle = {
+		Step = 1, -- perubahan kecepatan per tekan W/S (kn)
+		RepeatDelay = 0.22, -- jeda sebelum auto-repeat saat tombol ditahan (dtk)
+		RepeatInterval = 0.08, -- selang tiap ±Step saat tombol terus ditahan (dtk)
+	},
 
 	Stats = {
 		StarterShip = {
@@ -50,17 +59,37 @@ return {
 
 	-- Fisika penahan: kapal mengapung di SeaLevel dan selalu tegak; gerak datar lewat LinearVelocity.
 	Physics = {
-		FloatOffset = 1.5, -- titik pusat Hull di atas permukaan laut
+		FloatOffset = 1.8, -- titik pusat Hull di atas permukaan ombak rata-rata
 		FloatResponsiveness = 12,
 		UprightResponsiveness = 25,
 		MaxForce = 1e8,
 	},
 
-	-- Kamera Drone View juru mudi.
+	-- Menjaga momentum pemain saat melompat di atas kapal yang sedang bergerak/berbelok.
+	DeckCarry = {
+		AirControlAcceleration = 120, -- studs/dtk² (kendali udara di atas dek, setara Humanoid bawaan)
+		MaxForce = 12000, -- cukup mengalahkan hambatan udara Humanoid tanpa menggoyangkan kapal
+		EdgeMargin = 3.5, -- margin luar footprint kapal sebelum momentum dilepas saat lompat ke laut/pulau
+		MinLocalY = 1.5, -- di bawah tinggi lokal ini dianggap sudah jatuh ke air
+		MaxLocalY = 36, -- batas atas di atas dek
+		MaxRelativeSpeed = 24, -- batas kecepatan relatif awal saat lepas landas (cegah lonjakan fisika)
+	},
+
+	-- Kamera Drone View juru mudi (bisa diputar keliling kapal sambil menjaga jarak zoom) & transisi keluar.
 	Camera = {
 		Height = 55,
 		Distance = 70,
 		LookAhead = 25,
-		Smoothness = 6, -- makin besar makin cepat mengikuti
+		Smoothness = 12, -- kecepatan mengikuti posisi kapal
+		EnterDuration = 0.4, -- durasi transisi mulus naik ke Drone View saat mengambil kemudi
+		ExitDuration = 0.4, -- durasi transisi mulus kembali ke kamera pemain saat lepas kemudi
+		ExitDistance = 12, -- jarak kamera ketiga saat selesai keluar kemudi
+		ExitHeight = 4, -- tinggi relatif kamera di atas karakter saat keluar kemudi
+		MinPitchDegrees = 18, -- sudut terendah agar tidak menembus air
+		MaxPitchDegrees = 72, -- sudut tertinggi (top-down)
+		OrbitSensitivity = 0.005, -- rad/piksel saat seret klik kanan mouse
+		TouchOrbitSensitivity = 0.006, -- rad/piksel saat seret layar sentuh
+		GamepadOrbitSpeed = 2.2, -- rad/dtk untuk stik kanan gamepad
+		GamepadDeadzone = 0.15,
 	},
 }

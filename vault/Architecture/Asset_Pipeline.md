@@ -1,7 +1,7 @@
 # Architecture: Asset Pipeline
 
 > [!NOTE]
-> **Status:** Planned (Standar Produksi Aset)  
+> **Status:** In Progress — alur UI Figma → `StarterGui` & alur 3D Blender 5.3 lokal → `.glb` → Open Cloud sudah jalan & terverifikasi (2026-12-11)  
 > Terkait: [[00_Start_Here]] | [[01_LLM_Rules]] | [[Rojo_and_MCP_Workflow]] | [[_Reference_Template]]
 
 ## 1. Alur Kerja Aset End-to-End
@@ -57,10 +57,23 @@
 - Fokus pada SFX *crunchy* & memuaskan (*cannon fire*, *perfect hit ding*, *wood repair hammer*, *water leak splash*, *beacon light*, *UI wooden click*).
 - **Anti-Repetitif (Wajib di Kode):** Variasikan `PlaybackSpeed` (misal `0.92 – 1.08`) setiap kali memutar SFX berulang (tembakan, perbaikan, langkah, hit).
 
-### D. 3D Models (`Blender`)
-- **Gaya Visual:** *Stylized low-poly* kartun kayu hangat ala *Sea of Thieves* (siluet kuat, warna kontras, mudah dibaca dari jarak jauh / Drone View; selaras dengan [[Ref_Ship_Beginner_Hull]] dan gaya UI [[Ref_UI_Pirate_Sailing_HUD]]).
+### D. 3D Models (`Blender` 5.3 Lokal → Open Cloud → Studio)
+- **Gaya Visual:** *Stylized low-poly* kartun kayu hangat (selaras [[Ref_Ship_Beginner_Hull]] & [[Ref_UI_Pirate_Sailing_HUD]]), dan lautan **semi-stylized ala *Sea of Thieves*** (keputusan user 2026-12-11).
+- **Preferensi Tool User (2026-12-11):** Bangun model di **Blender 5.3 lokal** (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`), ekspor `.glb` (beserta file `.blend` sumber) ke `code/assets/models/`, lalu kirim ke Studio via Open Cloud (`rbx-import-asset`). **Jangan pakai Ropilot dan jangan generate mesh langsung di Studio MCP.**
 - **Tahap Produksi:** Mulai dari **blockout** untuk uji skala gameplay (lebar dek kapal, jarak meriam, ukuran pulau hex) sebelum *polishing* detail.
-- **Ramah Mobile:** Jaga *triangle count* rendah, minimalkan jumlah material/draw calls (gunakan *color palette atlas* bila memungkinkan), atur `CollisionFidelity` efisien (`Box`/`Hull` alih-alih `PreciseConvexDecomposition` kecuali perlu).
+- **Alur Impor & Perbaikan Wajib (`rbx-import-asset`):**
+  1. Cek batas segitiga (maks 20.000 tris/mesh; maks 256 bone/Skinned Mesh). Simpan `.blend` & ekspor `.glb` (Y-up, PBR embedded) ke `code/assets/models/` (folder sudah di-approve di MCP Permissions Place 2).
+  2. Upload lewat `open_cloud_invoke` (`POST /assets/v1/assets`, `assetType: "Model"`) → poll operasi → `insert_asset` di mode Edit.
+  3. **Verifikasi & perbaiki selalu:** glTF/GLB datang pada skala `1 m = 1 stud` (kalikan `1 / 0.28` ≈ `3.5714×`), rotasi Y acak, `Anchored = false`, dan warna polos tanpa tekstur sering di-reset ke abu-abu `(163, 162, 165)` (pulihkan dari nilai sRGB). Tutup edit dengan `ChangeHistoryService:SetWaypoint`.
+  4. **Jebakan runtime:** `SurfaceAppearance.ColorMap` tidak bisa dibaca `LocalScript` (lacking capability Plugin) — catat ID tekstur di `Config` bila perlu dipakai ulang di skrip klien.
+- **Aset 3D Blender yang sudah di-upload** (sumber: `code/assets/models/`):
+
+  | Aset | Asset ID Model | Lokasi di Place 2 | Catatan |
+  |---|---|---|---|
+  | `PirateBarrel` | `139578843051711` | `Workspace.PirateBarrel` (uji impor) | 1.696 tris, 4 mesh, tinggi 3.50 studs |
+  | `OceanPatch` | `104191155213467` | `ReplicatedStorage.Assets.OceanPatch` | 392 tris, 225 bone, `280×280` studs (`ColorMap 88191008461045`, `NormalMap 137112689860852`, `RoughnessMap 75366556833955`) |
+
+- **Ramah Mobile:** Jaga *triangle count* rendah, minimalkan jumlah material/draw calls, atur `CollisionFidelity` efisien (`Box`/`Hull`).
 - **Tagging:** Setelah diimpor ke Roblox Studio sebagai prefab, pasang `CollectionService` Tags & Attributes sesuai [[Rojo_and_MCP_Workflow]].
 
 ### E. VFX (`Native Roblox` — Wajib)

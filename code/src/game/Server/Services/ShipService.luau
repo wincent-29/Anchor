@@ -24,12 +24,13 @@ local WorldService = require(script.Parent.WorldService)
 
 local ShipsConfig = Config.Ships
 
--- Tombol per aksi (keyboard + gamepad). Tombol layar sentuh dipasang klien (ShipHudController).
+-- Tombol per aksi (keyboard + gamepad). Tombol layar sentuh dipasang klien (ShipController).
 local BINDINGS: { [string]: { Enum.KeyCode } } = {
 	SailUp = { Enum.KeyCode.W, Enum.KeyCode.Up, Enum.KeyCode.ButtonR1 },
 	SailDown = { Enum.KeyCode.S, Enum.KeyCode.Down, Enum.KeyCode.ButtonL1 },
 	SteerLeft = { Enum.KeyCode.A, Enum.KeyCode.Left, Enum.KeyCode.DPadLeft },
 	SteerRight = { Enum.KeyCode.D, Enum.KeyCode.Right, Enum.KeyCode.DPadRight },
+	LeaveHelm = { Enum.KeyCode.Space, Enum.KeyCode.E, Enum.KeyCode.ButtonB },
 }
 
 local ShipService = {}
@@ -40,6 +41,7 @@ local sessionShip: Model? = nil
 local shipCount = 0
 local handledMembers: { [Player]: boolean } = {}
 local lastPush: { [Model]: number } = {}
+local handledLeave: { [Model]: number } = {}
 
 -- ===== Input =====
 
@@ -72,6 +74,15 @@ local function setHelmContext(userId: number, enabled: boolean)
 	local context = player and player:FindFirstChild(ShipSimulation.InputContextName)
 	if context and context:IsA("InputContext") then
 		context.Enabled = enabled
+	end
+end
+
+local function setJumpEnabled(userId: number, enabled: boolean)
+	local player = Players:GetPlayerByUserId(userId)
+	local character = player and player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid:SetStateEnabled(Enum.HumanoidStateType.Jumping, enabled)
 	end
 end
 
@@ -145,20 +156,56 @@ local function onHelmChanged(model: Model, seat: Seat, control: Configuration, p
 	end
 	if previous ~= 0 then
 		setHelmContext(previous, false)
+		-- Tunda sejenak sebelum mengaktifkan kembali Jump agar tombol Space yang baru dilepas tidak memicu lompatan.
+		task.delay(0.15, function()
+			if control.Parent and control:GetAttribute("HelmUserId") ~= previous then
+				setJumpEnabled(previous, true)
+			end
+		end)
 	end
 	control:SetAttribute("HelmUserId", userId)
 	if userId ~= 0 then
+		setJumpEnabled(userId, false)
 		setHelmContext(userId, true)
 	end
 	prompt.Enabled = occupant == nil
 	print(`[Ship] {model.Name} juru mudi: {if player then player.Name else "-"}`)
 end
 
+local function dismountHelm(model: Model)
+	local seat = model:FindFirstChild("HelmSeat")
+	local hull = model.PrimaryPart
+	if not seat or not seat:IsA("Seat") then
+		return
+	end
+	local occupant = seat.Occupant
+	if not occupant then
+		return
+	end
+	local character = occupant.Parent
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local weld = seat:FindFirstChild("SeatWeld")
+	if weld then
+		weld:Destroy()
+	end
+	occupant.Sit = false
+	if root and root:IsA("BasePart") and hull then
+		-- Samakan kecepatan karakter dengan kapal (Y = 0) agar berdiri mulus di dek tanpa terpental/lompat.
+		local r = root.Position - hull.Position
+		local vel = hull.AssemblyLinearVelocity + hull.AssemblyAngularVelocity:Cross(r)
+		root.AssemblyLinearVelocity = Vector3.new(vel.X, 0, vel.Z)
+	end
+end
+
 local function wireShip(model: Model, control: Configuration)
 	local hull = model.PrimaryPart :: BasePart
 	local seat = model:FindFirstChild("HelmSeat") :: Seat
 
-	-- Kemudi.
+	-- Kemudi: matikan auto-sit sentuhan & tabrakan kursi agar berdiri di tempat mulus tanpa tersangkut/lompat.
+	seat.CanTouch = false
+	seat.CanCollide = false
+	handledLeave[model] = 0
+
 	local helmPrompt = addPrompt(seat, "HelmPrompt", "Take the Helm", "Helm", 0)
 	helmPrompt.Triggered:Connect(function(player)
 		local character = player.Character
@@ -230,7 +277,8 @@ local function spawnShip(shipId: string): Model?
 	local hull = model.PrimaryPart :: BasePart
 	addPhysics(hull, dock)
 	local _, yaw = dock:ToOrientation()
-	hull:SetAttribute("Sail", 1)
+	hull:SetAttribute("TargetSpeed", 0)
+	hull:SetAttribute("Anchored", true)
 	hull:SetAttribute("Yaw", yaw)
 	hull:SetAttribute("PushHandled", 0)
 	hull:SetAttribute("RespawnHandled", 0)
@@ -259,6 +307,30 @@ local function deckSpawns(model: Model): { Attachment }
 	return spawns
 end
 
+local function ensureDeckCarry(root: BasePart)
+	if root:FindFirstChild(ShipSimulation.DeckCarryName) then
+		return
+	end
+	local attachment = root:FindFirstChild("RootAttachment")
+	if not attachment or not attachment:IsA("Attachment") then
+		local created = Instance.new("Attachment")
+		created.Name = "RootAttachment"
+		created.Parent = root
+		attachment = created
+	end
+	local carry = Instance.new("LinearVelocity")
+	carry.Name = ShipSimulation.DeckCarryName
+	carry.Attachment0 = attachment :: Attachment
+	carry.RelativeTo = Enum.ActuatorRelativeTo.World
+	carry.VelocityConstraintMode = Enum.VelocityConstraintMode.Plane
+	carry.PrimaryTangentAxis = Vector3.xAxis
+	carry.SecondaryTangentAxis = Vector3.zAxis
+	carry.PlaneVelocity = Vector2.zero
+	carry.MaxForce = ShipsConfig.DeckCarry.MaxForce
+	carry.Enabled = false
+	carry.Parent = root
+end
+
 local function placeOnDeck(player: Player, character: Model)
 	local model = sessionShip
 	if not model then
@@ -268,6 +340,7 @@ local function placeOnDeck(player: Player, character: Model)
 	if not root or not character.Parent then
 		return
 	end
+	ensureDeckCarry(root)
 	local spawns = deckSpawns(model)
 	if #spawns == 0 then
 		return
@@ -321,7 +394,7 @@ function ShipService:Start()
 		handledMembers[player] = nil
 	end)
 
-	-- Kapal tenggelam (HP 0): respawn di dermaga Fort. Muatan hilang (nanti saat sistem barrel ada).
+	-- Aksi non-prediksi pasca-simulasi: lepas kemudi mulus & respawn dermaga saat HP 0.
 	RunService.PostSimulation:Connect(function()
 		local model = sessionShip
 		local hull = model and model.PrimaryPart
@@ -332,6 +405,13 @@ function ShipService:Start()
 		if not control then
 			return
 		end
+
+		local leaveCount = (hull:GetAttribute("LeaveCount") or 0) :: number
+		if leaveCount > (handledLeave[model] or 0) then
+			handledLeave[model] = leaveCount
+			dismountHelm(model)
+		end
+
 		local health = hull:GetAttribute("Health")
 		local respawnCount = (control:GetAttribute("RespawnCount") or 0) :: number
 		if type(health) == "number" and health <= 0 and hull:GetAttribute("RespawnHandled") == respawnCount then

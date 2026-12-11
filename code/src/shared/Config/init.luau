@@ -15,5 +15,6 @@ return Freeze.deep({
 	Session = require(script.SessionConfig),
 	Ships = require(script.ShipsConfig),
 	Ui = require(script.UiConfig),
+	Waves = require(script.WaveConfig),
 	World = require(script.WorldConfig),
 })

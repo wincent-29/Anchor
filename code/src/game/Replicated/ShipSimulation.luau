@@ -3,13 +3,16 @@
 -- sehingga juru mudi merasakan kemudi instan dan server tetap sumber kebenaran (vault Ship_and_Fortress bagian 3).
 --
 -- State per kapal:
---   * Predicted (Attribute di Part "Hull", hanya ditulis DI DALAM simulasi): Sail, Steer, Speed, Yaw, Turn,
---     Grounded, Health, PushTime, PushHandled, RespawnHandled, PrevSailUp, PrevSailDown.
+--   * Predicted (Attribute di Part "Hull", hanya ditulis DI DALAM simulasi): TargetSpeed, Anchored, Steer,
+--     Speed, Yaw, Turn, Grounded, Health, PushTime, PushHandled, RespawnHandled, ThrottleHoldDir,
+--     ThrottleTimer, PrevHelmUserId, PrevLeaveHelm, LeaveCount.
 --   * Kontrol server (Attribute di Configuration ReplicatedStorage.ShipControls.<NamaKapal>, ditulis server di
 --     luar simulasi): HelmUserId, PushCount, RespawnCount, DockCFrame.
+-- State per karakter (Attribute di HumanoidRootPart, hanya ditulis DI DALAM simulasi):
+--   * DeckShip, DeckAir, DeckRelX, DeckRelZ, DeckPrevYaw, DeckRespawn.
 -- Input juru mudi: InputContext "ShipControls" di bawah Player (dibuat server) berisi InputAction Bool
--- SailUp, SailDown, SteerLeft, SteerRight. Server membaca input juru mudi lalu menulis Sail/Steer ke Attribute
--- agar klien lain ikut memprediksi kapal yang sama.
+-- SailUp (speed +), SailDown (speed -), SteerLeft, SteerRight, LeaveHelm. Server membaca input juru mudi lalu
+-- menulis TargetSpeed/Steer ke Attribute agar klien lain ikut memprediksi kapal yang sama.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -18,28 +21,38 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local WaveMath = require(script.Parent.WaveMath)
 
 local ShipsConfig = Config.Ships
+local WaveConfig = Config.Waves
 local SeaLevel = Config.World.SeaLevel
+local MaxPitchRad = math.rad(WaveConfig.Buoyancy.MaxPitchDegrees)
+local MaxRollRad = math.rad(WaveConfig.Buoyancy.MaxRollDegrees)
 
 local ShipSimulation = {}
 
 ShipSimulation.Tag = "Ship"
 ShipSimulation.ControlsFolder = "ShipControls"
 ShipSimulation.InputContextName = "ShipControls"
-ShipSimulation.Actions = { "SailUp", "SailDown", "SteerLeft", "SteerRight" }
+ShipSimulation.DeckCarryName = "DeckCarry"
+ShipSimulation.Actions = { "SailUp", "SailDown", "SteerLeft", "SteerRight", "LeaveHelm" }
 
 type ShipEntry = {
 	Model: Model,
 	Hull: BasePart,
 	Velocity: LinearVelocity,
 	Orientation: AlignOrientation,
+	Float: AlignPosition,
 	Control: Configuration?,
 	Stats: any,
 	BowProbe: Attachment,
+	HalfX: number,
+	HalfZ: number,
+	DeckParams: RaycastParams,
 }
 
 local ships: { [Model]: ShipEntry } = {}
+local shipsByName: { [string]: ShipEntry } = {}
 -- UserId -> InputContext (server: semua pemain; klien: hanya pemain lokal).
 local contexts: { [number]: InputContext } = {}
 local rayParams = RaycastParams.new()
@@ -66,21 +79,34 @@ local function register(model: Instance)
 	end
 	local velocity = hull:WaitForChild("ShipVelocity", 10)
 	local orientation = hull:WaitForChild("ShipOrientation", 10)
+	local float = hull:WaitForChild("ShipFloat", 10)
 	local probe = hull:WaitForChild("BowProbe", 10)
-	if not (velocity and orientation and probe) then
+	if not (velocity and orientation and float and probe) then
 		warn(`[ShipSimulation] Kapal {model.Name} tidak lengkap (constraint/attachment hilang)`)
 		return
 	end
 	local stats = ShipsConfig.Stats[model:GetAttribute("ShipId") :: string] or ShipsConfig.Stats.StarterShip
-	ships[model] = {
+	local extents = model:GetExtentsSize()
+	local deckParams = RaycastParams.new()
+	deckParams.FilterType = Enum.RaycastFilterType.Include
+	deckParams.IgnoreWater = true
+	deckParams.FilterDescendantsInstances = { model }
+
+	local entry: ShipEntry = {
 		Model = model,
 		Hull = hull,
 		Velocity = velocity :: LinearVelocity,
 		Orientation = orientation :: AlignOrientation,
+		Float = float :: AlignPosition,
 		Control = controlFor(model),
 		Stats = stats,
 		BowProbe = probe :: Attachment,
+		HalfX = math.max(extents.X * 0.5, hull.Size.X * 0.5),
+		HalfZ = math.max(extents.Z * 0.5, hull.Size.Z * 0.5),
+		DeckParams = deckParams,
 	}
+	ships[model] = entry
+	shipsByName[model.Name] = entry
 end
 
 local function trackContext(player: Player)
@@ -144,15 +170,17 @@ end
 local function stepShip(entry: ShipEntry, dt: number)
 	local hull, stats = entry.Hull, entry.Stats
 	local control = entry.Control
-	local levels = ShipsConfig.SailLevels
+	local throttle = ShipsConfig.Throttle
 
 	local helmUserId = if control then (control:GetAttribute("HelmUserId") or 0) :: number else 0
-	local sail = (hull:GetAttribute("Sail") or 1) :: number
+	local targetSpeed = math.clamp((hull:GetAttribute("TargetSpeed") or 0) :: number, 0, stats.MaxSpeed)
 	local steer = (hull:GetAttribute("Steer") or 0) :: number
 	local speed = (hull:GetAttribute("Speed") or 0) :: number
 	local turn = (hull:GetAttribute("Turn") or 0) :: number
 	local health = (hull:GetAttribute("Health") or stats.MaxHealth) :: number
 	local pushTime = (hull:GetAttribute("PushTime") or 0) :: number
+	local holdDir = (hull:GetAttribute("ThrottleHoldDir") or 0) :: number
+	local throttleTimer = (hull:GetAttribute("ThrottleTimer") or 0) :: number
 	local yaw = hull:GetAttribute("Yaw") :: number?
 	if yaw == nil then
 		local _, currentYaw = hull.CFrame:ToOrientation()
@@ -172,34 +200,61 @@ local function stepShip(entry: ShipEntry, dt: number)
 				local _, dockYaw = dock:ToOrientation()
 				currentYaw = dockYaw
 			end
-			sail, speed, turn, pushTime, health = 1, 0, 0, 0, stats.MaxHealth
+			targetSpeed, speed, turn, pushTime, health = 0, 0, 0, 0, stats.MaxHealth
+			holdDir, throttleTimer = 0, 0
 		end
 	end
 
-	-- Input juru mudi -> Sail (naik/turun satu tingkat per tekan) & Steer (-1..1).
+	-- Input juru mudi -> TargetSpeed (W +1 / S -1, bertahan saat dilepas; 0 = Anchored), Steer, & LeaveHelm.
+	local prevHelm = (hull:GetAttribute("PrevHelmUserId") or 0) :: number
+	local prevLeave = hull:GetAttribute("PrevLeaveHelm") == true
+	local leaveCount = (hull:GetAttribute("LeaveCount") or 0) :: number
+	-- Debounce saat baru mengambil kemudi agar tombol E dari ProximityPrompt tidak langsung melepas kemudi.
+	if helmUserId ~= prevHelm then
+		prevLeave = true
+		holdDir = 0
+		throttleTimer = 0
+	end
+
 	local context = readableContext(helmUserId)
 	if context then
-		local up, down = pressed(context, "SailUp"), pressed(context, "SailDown")
-		if up and not hull:GetAttribute("PrevSailUp") then
-			sail = math.min(sail + 1, #levels)
+		local dir = (if pressed(context, "SailUp") then 1 else 0) - (if pressed(context, "SailDown") then 1 else 0)
+		if dir ~= 0 then
+			if dir ~= holdDir then
+				targetSpeed = math.clamp(targetSpeed + dir * throttle.Step, 0, stats.MaxSpeed)
+				throttleTimer = throttle.RepeatDelay
+			else
+				throttleTimer -= dt
+				while throttleTimer <= 0 do
+					targetSpeed = math.clamp(targetSpeed + dir * throttle.Step, 0, stats.MaxSpeed)
+					throttleTimer += throttle.RepeatInterval
+				end
+			end
+		else
+			throttleTimer = 0
 		end
-		if down and not hull:GetAttribute("PrevSailDown") then
-			sail = math.max(sail - 1, 1)
-		end
-		hull:SetAttribute("PrevSailUp", up)
-		hull:SetAttribute("PrevSailDown", down)
+		holdDir = dir
 		steer = (if pressed(context, "SteerRight") then 1 else 0) - (if pressed(context, "SteerLeft") then 1 else 0)
+
+		local leave = pressed(context, "LeaveHelm")
+		if leave and not prevLeave then
+			leaveCount += 1
+		end
+		prevLeave = leave
 	elseif helmUserId == 0 then
 		steer = 0
+		holdDir = 0
+		throttleTimer = 0
+		prevLeave = false
 	end
 
-	-- Push Ship: dorong mundur menjauhi daratan selama Push.Duration.
+	-- Push Ship: dorong mundur menjauhi daratan selama Push.Duration, lalu kembali ke Anchored (0).
 	if control then
 		local pushCount = (control:GetAttribute("PushCount") or 0) :: number
 		if pushCount > ((hull:GetAttribute("PushHandled") or 0) :: number) then
 			hull:SetAttribute("PushHandled", pushCount)
 			pushTime = ShipsConfig.Push.Duration
-			speed, turn = 0, 0
+			targetSpeed, speed, turn = 0, 0, 0
 		end
 	end
 
@@ -210,12 +265,11 @@ local function stepShip(entry: ShipEntry, dt: number)
 		velocity = -forward * ShipsConfig.Push.Speed
 	else
 		local grounding = ShipsConfig.Grounding
-		local targetSpeed = stats.MaxSpeed * levels[sail]
 		local probeDistance = math.max(grounding.MinProbeDistance, speed * grounding.ProbeAheadTime)
 		grounded = isShallow(entry.BowProbe.WorldPosition + forward * probeDistance, stats.Draft)
 		if grounded then
 			speed = math.max(speed - grounding.Deceleration * dt, 0)
-			-- Memaksa layar tetap terbuka saat kandas merusak lambung.
+			-- Memaksa target kecepatan > 0 saat kandas merusak lambung.
 			if speed == 0 and targetSpeed > 0 then
 				health = math.max(health - grounding.DamagePerSecond * dt, 0)
 			end
@@ -234,10 +288,34 @@ local function stepShip(entry: ShipEntry, dt: number)
 		velocity = forward * speed
 	end
 
-	entry.Orientation.CFrame = CFrame.Angles(0, currentYaw, 0)
+	-- Apung 4-titik mengikuti ombak Gerstner (Y + pitch/roll halus, deterministik memakai time()).
+	local buoyancy = WaveConfig.Buoyancy
+	local now = time()
+	local intensity = WaveMath.getIntensity()
+	local hullPos = hull.Position
+	local right = Vector3.new(-forward.Z, 0, forward.X)
+	local sampleLen = hull.Size.Z * buoyancy.SampleLengthRatio
+	local sampleWid = hull.Size.X * buoyancy.SampleWidthRatio
+	local hBow =
+		WaveMath.getHeight(hullPos.X + forward.X * sampleLen, hullPos.Z + forward.Z * sampleLen, now, intensity)
+	local hStern =
+		WaveMath.getHeight(hullPos.X - forward.X * sampleLen, hullPos.Z - forward.Z * sampleLen, now, intensity)
+	local hRight = WaveMath.getHeight(hullPos.X + right.X * sampleWid, hullPos.Z + right.Z * sampleWid, now, intensity)
+	local hLeft = WaveMath.getHeight(hullPos.X - right.X * sampleWid, hullPos.Z - right.Z * sampleWid, now, intensity)
+
+	local avgWaveY = (hBow + hStern + hRight + hLeft) * 0.25
+	local rockDamp = if grounded then buoyancy.GroundedDamping else 1
+	local pitch =
+		math.clamp(math.atan2(hBow - hStern, sampleLen * 2) * buoyancy.PitchScale * rockDamp, -MaxPitchRad, MaxPitchRad)
+	local roll =
+		math.clamp(math.atan2(hRight - hLeft, sampleWid * 2) * buoyancy.RollScale * rockDamp, -MaxRollRad, MaxRollRad)
+
+	entry.Float.Position = Vector3.new(0, avgWaveY + ShipsConfig.Physics.FloatOffset, 0)
+	entry.Orientation.CFrame = CFrame.Angles(0, currentYaw, 0) * CFrame.Angles(pitch, 0, roll)
 	entry.Velocity.PlaneVelocity = Vector2.new(velocity.X, velocity.Z)
 
-	hull:SetAttribute("Sail", sail)
+	hull:SetAttribute("TargetSpeed", targetSpeed)
+	hull:SetAttribute("Anchored", targetSpeed <= 0)
 	hull:SetAttribute("Steer", steer)
 	hull:SetAttribute("Speed", speed)
 	hull:SetAttribute("Turn", turn)
@@ -245,6 +323,181 @@ local function stepShip(entry: ShipEntry, dt: number)
 	hull:SetAttribute("Grounded", grounded)
 	hull:SetAttribute("Health", health)
 	hull:SetAttribute("PushTime", pushTime)
+	hull:SetAttribute("ThrottleHoldDir", holdDir)
+	hull:SetAttribute("ThrottleTimer", throttleTimer)
+	hull:SetAttribute("PrevHelmUserId", helmUserId)
+	hull:SetAttribute("PrevLeaveHelm", prevLeave)
+	hull:SetAttribute("LeaveCount", leaveCount)
+end
+
+-- ===== Momentum Dek (pemain melompat di kapal tetap mengikuti gerak & belokan kapal) =====
+
+local function clearDeckCarry(root: BasePart, carry: LinearVelocity)
+	carry.Enabled = false
+	if root:GetAttribute("DeckShip") ~= "" then
+		root:SetAttribute("DeckShip", "")
+	end
+	if root:GetAttribute("DeckAir") == true then
+		root:SetAttribute("DeckAir", false)
+	end
+end
+
+local function findStandingShip(root: BasePart, humanoid: Humanoid): ShipEntry?
+	local cfg = ShipsConfig.DeckCarry
+	local rayLength = humanoid.HipHeight + root.Size.Y * 0.5 + 3
+	for model, entry in ships do
+		if model.Parent and entry.Hull.Parent then
+			local localPos = entry.Hull.CFrame:PointToObjectSpace(root.Position)
+			if
+				math.abs(localPos.X) <= entry.HalfX + 1.5
+				and math.abs(localPos.Z) <= entry.HalfZ + 1.5
+				and localPos.Y >= 0
+				and localPos.Y <= cfg.MaxLocalY
+			then
+				local hit = Workspace:Raycast(root.Position, Vector3.new(0, -rayLength, 0), entry.DeckParams)
+				if hit then
+					return entry
+				end
+			end
+		end
+	end
+	return nil
+end
+
+local function stepCharacterDeckCarry(character: Model, dt: number)
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if not humanoid or not root or not root:IsA("BasePart") then
+		return
+	end
+	local carry = root:FindFirstChild(ShipSimulation.DeckCarryName)
+	if not carry or not carry:IsA("LinearVelocity") then
+		return
+	end
+
+	local state = humanoid:GetState()
+	if
+		state == Enum.HumanoidStateType.Dead
+		or state == Enum.HumanoidStateType.Swimming
+		or state == Enum.HumanoidStateType.Seated
+		or state == Enum.HumanoidStateType.Climbing
+		or state == Enum.HumanoidStateType.Physics
+	then
+		clearDeckCarry(root, carry)
+		return
+	end
+
+	-- Sedang melompat / melayang: pertahankan kecepatan kapal + kendali udara relatif terhadap dek.
+	if state == Enum.HumanoidStateType.Jumping or state == Enum.HumanoidStateType.Freefall then
+		local shipName = (root:GetAttribute("DeckShip") or "") :: string
+		local entry = if shipName ~= "" then shipsByName[shipName] else nil
+		if not entry or not entry.Model.Parent or not entry.Hull.Parent then
+			clearDeckCarry(root, carry)
+			return
+		end
+
+		local hull = entry.Hull
+		local respawnHandled = (hull:GetAttribute("RespawnHandled") or 0) :: number
+		if respawnHandled ~= ((root:GetAttribute("DeckRespawn") or 0) :: number) then
+			clearDeckCarry(root, carry)
+			return
+		end
+
+		local cfg = ShipsConfig.DeckCarry
+		local localPos = hull.CFrame:PointToObjectSpace(root.Position)
+		if
+			math.abs(localPos.X) > entry.HalfX + cfg.EdgeMargin
+			or math.abs(localPos.Z) > entry.HalfZ + cfg.EdgeMargin
+			or localPos.Y < cfg.MinLocalY
+			or localPos.Y > cfg.MaxLocalY
+		then
+			clearDeckCarry(root, carry)
+			return
+		end
+
+		local speed = (hull:GetAttribute("Speed") or 0) :: number
+		local turn = (hull:GetAttribute("Turn") or 0) :: number
+		local pushTime = (hull:GetAttribute("PushTime") or 0) :: number
+		if speed < 0.05 and math.abs(turn) < 0.005 and pushTime <= 0 then
+			carry.Enabled = false
+			if root:GetAttribute("DeckAir") == true then
+				root:SetAttribute("DeckAir", false)
+			end
+			return
+		end
+
+		local yaw = (hull:GetAttribute("Yaw") or 0) :: number
+		local forward = forwardOf(yaw)
+		local baseVel = if pushTime > 0 then -forward * ShipsConfig.Push.Speed else forward * speed
+		local r = root.Position - hull.Position
+		-- Kecepatan linear + tangensial (0, turn, 0) x r pada titik karakter berada.
+		local shipVelX = baseVel.X + turn * r.Z
+		local shipVelZ = baseVel.Z - turn * r.X
+
+		local inAir = root:GetAttribute("DeckAir") == true
+		local relX = (root:GetAttribute("DeckRelX") or 0) :: number
+		local relZ = (root:GetAttribute("DeckRelZ") or 0) :: number
+		local prevYaw = (root:GetAttribute("DeckPrevYaw") or yaw) :: number
+
+		if not inAir then
+			local v = root.AssemblyLinearVelocity
+			relX = v.X - shipVelX
+			relZ = v.Z - shipVelZ
+			local relMag = math.sqrt(relX * relX + relZ * relZ)
+			if relMag > cfg.MaxRelativeSpeed then
+				local scale = cfg.MaxRelativeSpeed / relMag
+				relX *= scale
+				relZ *= scale
+			end
+		else
+			-- Putar vektor kecepatan relatif mengikuti belokan kapal agar arah lompatan konsisten dengan dek.
+			local dYaw = yaw - prevYaw
+			if dYaw ~= 0 then
+				local c, s = math.cos(dYaw), math.sin(dYaw)
+				local nx = relX * c + relZ * s
+				local nz = -relX * s + relZ * c
+				relX, relZ = nx, nz
+			end
+			local move = humanoid.MoveDirection * humanoid.WalkSpeed
+			local dx, dz = move.X - relX, move.Z - relZ
+			local dist = math.sqrt(dx * dx + dz * dz)
+			local maxDelta = cfg.AirControlAcceleration * dt
+			if dist > maxDelta and dist > 1e-4 then
+				relX += dx / dist * maxDelta
+				relZ += dz / dist * maxDelta
+			else
+				relX, relZ = move.X, move.Z
+			end
+		end
+
+		carry.PlaneVelocity = Vector2.new(shipVelX + relX, shipVelZ + relZ)
+		carry.Enabled = true
+		root:SetAttribute("DeckAir", true)
+		root:SetAttribute("DeckRelX", relX)
+		root:SetAttribute("DeckRelZ", relZ)
+		root:SetAttribute("DeckPrevYaw", yaw)
+		return
+	end
+
+	-- Berpijak di permukaan: catat kapal tempat berdiri, nonaktifkan constraint udara.
+	carry.Enabled = false
+	if root:GetAttribute("DeckAir") == true then
+		root:SetAttribute("DeckAir", false)
+	end
+	if humanoid.FloorMaterial ~= Enum.Material.Air then
+		local standing = findStandingShip(root, humanoid)
+		if standing then
+			if root:GetAttribute("DeckShip") ~= standing.Model.Name then
+				root:SetAttribute("DeckShip", standing.Model.Name)
+			end
+			local respawnHandled = (standing.Hull:GetAttribute("RespawnHandled") or 0) :: number
+			if root:GetAttribute("DeckRespawn") ~= respawnHandled then
+				root:SetAttribute("DeckRespawn", respawnHandled)
+			end
+		elseif root:GetAttribute("DeckShip") ~= "" then
+			root:SetAttribute("DeckShip", "")
+		end
+	end
 end
 
 -- ===== API =====
@@ -300,7 +553,12 @@ function ShipSimulation.initialize()
 		task.spawn(register, model)
 	end)
 	CollectionService:GetInstanceRemovedSignal(ShipSimulation.Tag):Connect(function(model)
-		ships[model :: Model] = nil
+		local shipModel = model :: Model
+		local existing = ships[shipModel]
+		if existing and shipsByName[shipModel.Name] == existing then
+			shipsByName[shipModel.Name] = nil
+		end
+		ships[shipModel] = nil
 	end)
 	for _, model in CollectionService:GetTagged(ShipSimulation.Tag) do
 		task.spawn(register, model)
@@ -310,6 +568,19 @@ function ShipSimulation.initialize()
 		for model, entry in ships do
 			if model.Parent and entry.Hull.Parent then
 				stepShip(entry, dt)
+			end
+		end
+		if RunService:IsServer() then
+			for _, player in Players:GetPlayers() do
+				local character = player.Character
+				if character and character.Parent then
+					stepCharacterDeckCarry(character, dt)
+				end
+			end
+		else
+			local character = Players.LocalPlayer.Character
+			if character and character.Parent then
+				stepCharacterDeckCarry(character, dt)
 			end
 		end
 	end)

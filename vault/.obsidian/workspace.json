@@ -11,17 +11,58 @@
             "id": "7573f8387ef34289",
             "type": "leaf",
             "state": {
+              "type": "pdf",
+              "state": {
+                "file": "file:C:/Users/wince/Downloads/AoL 15 Forms-20261202111713 (1).pdf"
+              },
+              "icon": "lucide-file-text",
+              "title": "AoL 15 Forms-20261202111713 (1)"
+            }
+          },
+          {
+            "id": "bcefacbf6003a2c6",
+            "type": "leaf",
+            "state": {
               "type": "markdown",
               "state": {
-                "file": "00_Start_Here.md",
+                "file": "file:C:/Users/wince/Documents/Binus/aol semester 3/DeepLearning_AOL_Project/README.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "00_Start_Here"
+              "title": "README"
+            }
+          },
+          {
+            "id": "18185b9a1d48ac74",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "file:C:/Users/wince/Documents/RobloxGame/AGENTS.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "AGENTS"
+            }
+          },
+          {
+            "id": "6fc10816325cd5ff",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "References/_Reference_Template.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "_Reference_Template"
             }
           }
-        ]
+        ],
+        "currentTab": 3
       }
     ],
     "direction": "vertical"
@@ -99,7 +140,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "00_Start_Here.md",
+                "file": "References/_Reference_Template.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -187,8 +228,14 @@
       "bases:Create new base": false
     }
   },
-  "active": "7573f8387ef34289",
+  "active": "6fc10816325cd5ff",
   "lastOpenFiles": [
+    "file:C:/Users/wince/Downloads/AoL 15 Forms-20261202111713 (1).pdf",
+    "robloxgame/Welcome.md",
+    "robloxgame/Untitled.md",
+    "References/_Reference_Template.md",
+    "01_LLM_Rules.md",
+    "00_Start_Here.md",
     "Content_Lists/World_and_Enemies.md",
     "Content_Lists/Ship_Components_and_Tools.md",
     "Content_Lists/Roles_and_Buffs.md",
@@ -196,9 +243,6 @@
     "Architecture/Config_Design.md",
     "Architecture/Asset_Pipeline.md",
     "Design/Map_and_Exploration.md",
-    "00_Start_Here.md",
-    "robloxgame/Untitled.md",
-    "robloxgame/Welcome.md",
     "Logs/Changelog.md",
     "Logs/Inbox.md",
     "Logs/Bugs.md",

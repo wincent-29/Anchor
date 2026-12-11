@@ -1,7 +1,7 @@
 # Architecture: Centralized Config Design
 
 > [!NOTE]
-> **Status:** Planned (Blueprint — Belum Ada Implementasi di `code/src/`)  
+> **Status:** In Progress (2026-12-11) — sudah ada `Config/init.luau` (agregator + freeze rekursif), `BalancingConfig`, `EconomyAndBuffsConfig`, `ModesConfig`, dan `LobbyConfig` *(AI)*. Domain lain (Ship, Roles, AICrew, Garrison, Enemies, ToolsAndItems) dibuat saat sistemnya dikerjakan.  
 > Terkait: [[00_Start_Here]] | [[01_LLM_Rules]] | [[Rojo_and_MCP_Workflow]]
 
 ## 1. Tujuan Utama
@@ -20,6 +20,8 @@ Setiap domain memiliki ModuleScript sendiri yang bisa dibaca Server (sumber otor
 | `EnemiesConfig.luau` | Musuh Roaming, Aggressive Wave, Boss Final Siege (HP, damage, tabel drop, fase tema) |
 | `ToolsAndItemsConfig.luau` | Tools Hotbar (damage, tier, tarif Paid Courier) & Resource stack cap default |
 | `EconomyAndBuffsConfig.luau` | Formula Pearl/EXP (`30/40/30`), Merchant reset (`300s`), Buffs, Monetisasi & Instant Revive (`10 Robux`) |
+| `DataConfig.luau` *(AI)* | DataStore: `StoreName`, `KeyPrefix` (`User_`), `SchemaVersion`, autosave, session lock & retry |
+| `LobbyConfig.luau` *(AI)* | Pengaturan Place Lobby (`MaxPlayers = 15`) |
 | `BalancingConfig.luau` | DDA cap (maks `10%`), Multiplayer scaling, Friendship Buff diminishing return, Cannon timing zones (`0.5–1.0x`, `1.1–1.3x`), Leak DOT & 5 tingkat lubang, `AggressiveWaveProximityRadius` |
 
 ## 3. Standar Penulisan Config Luau

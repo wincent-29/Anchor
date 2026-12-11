@@ -1,7 +1,7 @@
 # Architecture: Rojo Multi-Place & Roblox Studio MCP Workflow
 
 > [!NOTE]
-> **Status:** Planned (Blueprint — Saat ini `code/default.project.json` masih template single-place `"RojoTutorial"` dan `code/src/` belum berisi skrip)  
+> **Status:** Implemented (2026-12-11) — struktur di bawah sudah aktif. `default.project.json` lama dihapus. Sync Lobby: `rojo serve lobby.project.json`; Main Game: `rojo serve game.project.json`.  
 > Terkait: [[00_Start_Here]] | [[01_LLM_Rules]] | [[Config_Design]] | [[Asset_Pipeline]]
 
 ## 1. Rencana Struktur Multi-Place Rojo (`code/`)
@@ -11,9 +11,9 @@ Karena game memakai arsitektur **2-Place** (Lobby & Main Game), repo `code/` aka
 code/
 ├── lobby.project.json       # Build/Sync untuk Place 1 (Lobby) -> mount shared + lobby
 ├── game.project.json        # Build/Sync untuk Place 2 (Main Game) -> mount shared + game
-├── rokit.toml               # Toolchain (saat ini: rojo@7.7.0; target tambah selene & stylua)
+├── rokit.toml               # Toolchain: rojo@7.7.0, StyLua@2.6.0, selene@0.33.0
 ├── selene.toml              # Linter std = "roblox"
-├── stylua.toml              # Formatter standar tim (Planned)
+├── stylua.toml              # Formatter standar tim (tabs, 120 kolom)
 └── src/
     ├── shared/              # Dipakai kedua Place -> ReplicatedStorage/Shared
     │   ├── Config/          # Semua ModuleScript balancing (lihat [[Config_Design]])
@@ -30,6 +30,13 @@ code/
         └── Replicated/      # ReplicatedStorage/GameShared
 ```
 
+## 1.1 Pola Bootstrap & Kontrak yang Sudah Diimplementasi *(AI)*
+- **Satu Script per sisi:** `LobbyServer/Main.server.luau` & `LobbyClient/Main.client.luau` (sama untuk Game). Semua logika ada di ModuleScript `Server/Services/` dan `Client/Controllers/`, dimuat `Shared.Utils.Loader` dengan siklus `Init()` (sinkron) → `Start()` (boleh yield).
+- **Kontrak Remote (`Shared.Net`):** Semua Remote didaftarkan HANYA di `shared/Net/Definitions.luau` (Kind, Direction, Places). Server memanggil `Net.initServer("Lobby"|"Game")` sekali → folder `ReplicatedStorage.Remotes`. Akses via `Net.event(name)` / `Net.unreliableEvent(name)` / `Net.func(name)`; nama tak terdaftar = error. `RemoteFunction` hanya arah klien → server.
+- **Server bersama (`src/serverShared` → `ServerScriptService.ServerShared`):** Modul server yang dipakai kedua Place (tidak terlihat klien), misal `Services/PlayerDataService`. Bootstrap memuat `ServerShared/Services` + `Services/` Place lewat `Loader.loadFolders`.
+- **Config (`Shared.Config`):** `init.luau` menggabungkan semua modul domain & membekukannya rekursif (`Utils.Freeze.deep`).
+- **Utils server authority:** `Utils.Guard` (validasi number finite/rentang/integer, string UTF-8, enum, jarak) & `Utils.RateLimiter` (token bucket per pemain).
+
 ## 2. Pola `CollectionService` Tags (Anti-Script Tersebar)
 - **Aturan Wajib:** Jangan menaruh `Script`/`LocalScript` langsung di dalam objek `Workspace`, `Tool`, atau `ScreenGui` (susah dilacak di Git, boros memori jika di-clone, rawan duplikasi).
 - **Solusi:**
@@ -41,6 +48,15 @@ code/
 | :--- | :--- | :--- |
 | **Rojo + Git (`code/`)** | 100% kode `.luau`, `Config` ModuleScripts, definisi `Net`/Remote, formatting **StyLua**, linting **Selene**, version control & worktree | Menyimpan file binary besar (`.rbxm`/mesh/audio) |
 | **Roblox Studio MCP** | Inspeksi hierarki `Workspace`/`ReplicatedStorage` (prefab pulau, kapal, Fort), pengecekan properti/Tag/Attribute, penataan posisi & layout UI/3D di Studio, verifikasi hasil sync | Menulis atau mengedit skrip logika langsung di dalam Studio tanpa masuk `code/src/` |
+
+## 3.1 Koneksi Tool MCP Aktif *(AI)*
+| Tool | Status (2026-12-11) | Peran dalam Proyek |
+| :--- | :--- | :--- |
+| **Roblox Studio MCP** | Terhubung — Place `Lobby` (placeId `98497258283953`, universeId `9933626870`) | Inspeksi hierarki, greybox 3D/UI, playtest & baca console |
+| **Blender MCP** | Terhubung (scene kosong, file belum disimpan) | Model final pasca-greybox (lihat [[Asset_Pipeline]]) |
+| **Figma MCP** | Terhubung (seat `View` pada plan Starter — kemungkinan butuh seat Editor untuk menulis desain) | Mockup UI/ikon final pasca-greybox |
+
+> Sesuai [[01_LLM_Rules]] bagian 1.1, Blender & Figma baru dipakai setelah mekanik versi greybox berjalan.
 
 ## 4. Checklist Migrasi Tahap Awal (MVP Langsung Kedua Place)
 1. Tambah `stylua` dan `selene` ke `code/rokit.toml` + buat `code/stylua.toml`.

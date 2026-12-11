@@ -4,6 +4,60 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **implementasi `co
 
 ---
 
+## 2026-12-11 — Player Data (Profile DataStore) & Greybox HUD Mata Uang
+- **Tipe:** `Code (Tier A)`
+- **Ringkasan:**
+  - Folder baru `src/serverShared` → `ServerScriptService.ServerShared` (dipasang di `lobby.project.json` & `game.project.json`) untuk modul server yang dipakai kedua Place.
+  - `ServerShared/Services/PlayerDataService`: DataStore `PlayerData_v1`, key `User_<UserId>` (siap RTBF; `userIds` dikirim di setiap `UpdateAsync`), **session lock** per `JobId` (retry saat profil dikunci server lain, ambil alih di percobaan terakhir atau jika lock basi > `LockStaleAfter`), save batal jika lock sudah diambil server lain, autosave berkala, simpan + lepas lock saat leave & `BindToClose`, kick jika load gagal total, **mode mock** otomatis di Studio jika akses API ditolak.
+  - `Profile.luau`: template default + sanitasi data DataStore (angka finite, integer, 0..batas) + titik migrasi `SchemaVersion`.
+  - API server: `GetProfile` (salinan), `IsLoaded`, `AddCurrency` (validasi integer & saldo 0..`MaxCurrencyBalance`), `SetUnlockedLateGame`, `IncrementStat`, sinyal `ProfileLoaded`. Setiap mutasi mengirim snapshot via `ProfileChanged`.
+  - `Shared.Config.Data` (`DataConfig.luau`) baru: nama store, prefix key, interval autosave, parameter lock & retry *(AI)*.
+  - `Utils.Loader.loadFolders` (multi-folder, cek nama modul ganda).
+  - Greybox HUD mata uang `LobbyClient/Controllers/CurrencyHudController` ([[Design_Backlog]] LB-05 → `Greybox`).
+  - Hook uji khusus Studio: `ServerStorage.DevPlayerData` (BindableFunction, hanya dibuat jika `RunService:IsStudio()`) untuk memanggil API PlayerDataService dari command bar/MCP.
+  - **Verifikasi Studio:** profil dimuat dari DataStore asli (bukan mock), lock terpasang lalu dilepas saat stop; HUD menampilkan nilai server; `AddCurrency` menolak NaN, inf, pecahan, saldo negatif, dan mata uang tak dikenal; Pearl 250 & `GamesPlayed` 1 tetap ada setelah rejoin (Pearl dikembalikan ke 0 setelah uji).
+
+## 2026-12-11 — Design Backlog & Aturan Merapikan Tulisan User
+- **Tipe:** `Docs / Workflow` (Tidak ada perubahan `code/src/`)
+- **Ringkasan:**
+  - Membuat [[Design_Backlog]]: daftar semua model 3D, UI, ikon, VFX, SFX, dan animasi yang perlu dibuat versi final, lengkap dengan kontrak (nama/Tag/Attribute), status (`Planned` → `Greybox` → `Ready for Final` → `In Production` → `Final`), dan kolom `Task` untuk handoff. Diisi awal dengan 8 item Lobby + 1 item gaya UI bersama.
+  - [[01_LLM_Rules]] bagian 1.1: setiap greybox/kebutuhan aset wajib dicatat di [[Design_Backlog]]. Bagian 5.1 baru: tulisan user wajib dirapikan sebelum masuk vault tanpa mengubah makna; bagian ambigu masuk [[Inbox]]. Bagian 7: [[Design_Backlog]] masuk daftar update per-milestone.
+  - Ringkasan kedua aturan disalin ke `CLAUDE.md`/`AGENTS.md` dan `code/CLAUDE.md`/`code/AGENTS.md` (tetap identik).
+  - Verifikasi fondasi di Studio Lobby: sync Rojo berhasil, playtest mencetak `[Lobby] Server siap` & `[Lobby] Klien siap`, `ReplicatedStorage.Remotes.ProfileChanged` terbuat, `Shared.Config` terbukti read-only.
+
+## 2026-12-11 — Fondasi Rojo Multi-Place & Kerangka `shared`
+- **Tipe:** `Code / Architecture (Tier A)` — perubahan pertama pada `code/src/`
+- **Ringkasan:**
+  - Toolchain: menambah `StyLua@2.6.0` & `selene@0.33.0` ke `rokit.toml`, membuat `stylua.toml`.
+  - Rojo: menghapus `default.project.json` template, membuat `lobby.project.json` (Lobby) & `game.project.json` (MainGame). Mount: `src/shared` → `ReplicatedStorage.Shared`, `src/<place>/Server` → `ServerScriptService.<Lobby|Game>Server`, `Client` → `StarterPlayerScripts.<Lobby|Game>Client`, `Replicated` → `ReplicatedStorage.<Lobby|Game>Shared`.
+  - `shared/Config`: agregator beku + `BalancingConfig`, `EconomyAndBuffsConfig` (Pearl/BlackPearl, `MaxCurrencyBalance = 1e12` *(AI)*, Instant Revive 10 Robux), `ModesConfig` (layer per mode), `LobbyConfig` *(AI)*.
+  - `shared/Net`: **kontrak Remote** di `Definitions.luau` (remote pertama: `ProfileChanged`, Event, Server→Client, Lobby+Game) + `Net.initServer/event/unreliableEvent/func`.
+  - `shared/Types` (`PlayerProfile`, `CurrencyName`, `ModeName`), `shared/Utils` (`Freeze`, `Guard`, `RateLimiter`, `Loader`).
+  - Bootstrap `Main.server.luau`/`Main.client.luau` untuk Lobby & Game (Loader Services/Controllers).
+  - Studio Lobby: menghapus folder kosong lama `ReplicatedStorage.Events` (digantikan `ReplicatedStorage.Remotes` dari `Shared.Net`).
+  - Validasi: `stylua --check`, `selene src` (0 error/warning), `rojo build` kedua project berhasil.
+
+## 2026-12-11 — Aturan "Kode Dulu, Visual Greybox" & Koneksi Tool MCP
+- **Tipe:** `Docs / Workflow` (Belum ada perubahan pada `code/src/`)
+- **Ringkasan:**
+  - Menambah [[01_LLM_Rules]] bagian **1.1 Prioritas Pengerjaan**: kode/logika diutamakan; model 3D, UI, peta, dan VFX yang belum final cukup di-greybox dengan nama/Tag/Attribute final; polish visual menyusul tanpa mengubah kode. Ringkasannya disalin ke `CLAUDE.md`/`AGENTS.md` dan `code/CLAUDE.md`/`code/AGENTS.md` (tetap identik).
+  - Memverifikasi koneksi MCP: Roblox Studio (Place `Lobby`, placeId `98497258283953`), Blender, Figma (seat `View`) — dicatat di [[Rojo_and_MCP_Workflow]] bagian 3.1.
+  - Audit Studio Lobby: hanya `Baseplate`, `SpawnLocation`, dan folder kosong `ReplicatedStorage.Events`; DataModel masih bernama `RojoTutorial`.
+  - Menetapkan urutan prioritas MVP di [[00_Start_Here]] (Rojo Multi-Place → kerangka `shared` → Player Data → greybox Lobby).
+
+## 2026-12-10 — Protokol Pembagian Kerja AI & Mode Fallback
+- **Tipe:** `Docs / Workflow` (Belum ada perubahan pada `code/src/`)
+- **Ringkasan:**
+  - Menulis ulang [[01_LLM_Rules]] bagian 6: peran **Claude Code = Lead** (Tier A kritis/cornerstone) dan **Antigravity (Gemini) = Executor** (Tier B), kriteria Tier A/B, aturan eskalasi, alur handoff, **Mode Fallback** saat limit Claude habis, dan alur Claude kembali (review perubahan `*(Fallback)*`).
+  - Membuat papan status bersama [[Active_Work]] (Lead, Mode, checkpoint, file dikunci, antrian review Fallback) yang wajib diperbarui di setiap checkpoint kecil.
+  - Memperbarui `CLAUDE.md`/`AGENTS.md` (tetap identik), `code/CLAUDE.md`/`code/AGENTS.md`, [[00_Start_Here]], dan [[_Task_Template]] (field `Tier`).
+
+## 2026-12-10 — Referensi UI: Gaya Ikon & Tombol
+- **Tipe:** `Reference` (Belum ada perubahan pada `code/src/` maupun `Design/`)
+- **Ringkasan:**
+  - Menyimpan screenshot referensi ke `References/Images/` dan membuat catatan [[Ref_UI_Pirate_Sailing_HUD]] yang **hanya** membedah gaya tematik ikon & tombol (sesuai arahan user): ikon objek ilustratif kartun 3D, outline gelap, warna hangat, label serif ber-outline, material kayu/perkamen/besi/emas.
+  - Takeaways bertanda `*(AI)*` menunggu persetujuan user sebelum di-merge ke [[Systems_and_UX]] / [[Asset_Pipeline]].
+
 ## 2026-12-09 — Keputusan Desain Pra-Produksi (Batch 1)
 - **Tipe:** `Design Decision` (Belum ada perubahan pada `code/src/`)
 - **Ringkasan (Merge ke Single Source of Truth):**

@@ -12,8 +12,9 @@
 Legenda: `[ ]` Planned | `[/]` In Progress | `[x]` Implemented
 
 ### Fondasi & Infrastruktur
-- [ ] Planned — Migrasi Multi-Place Rojo (`code/src/shared`, `lobby`, `game`) & Config Framework ([[Rojo_and_MCP_Workflow]], [[Config_Design]])
-- [ ] Planned — DataStore Profile, Currency (Pearl/Black Pearl), `UnlockedLateGame` & Stats ([[Core_Loop_and_Progression]], [[Systems_and_UX]])
+- [x] Implemented — Migrasi Multi-Place Rojo (`lobby.project.json`, `game.project.json`, `code/src/shared|lobby|game`) + StyLua/Selene via Rokit ([[Rojo_and_MCP_Workflow]])
+- [/] In Progress — Config Framework (`Shared.Config`: Balancing, Economy, Lobby, Modes — domain lain menyusul) & kontrak `Shared.Net` ([[Config_Design]])
+- [x] Implemented — DataStore Profile, Currency (Pearl/Black Pearl), `UnlockedLateGame` & Stats: `ServerShared/Services/PlayerDataService` (session lock, autosave, RTBF key) + greybox HUD mata uang; terverifikasi di Studio ([[Core_Loop_and_Progression]], [[Systems_and_UX]])
 - [ ] Planned — Asset Pipeline & Template VFX/UI/SFX ([[Asset_Pipeline]])
 
 ### Place 1: Lobby & Metagame
@@ -50,14 +51,18 @@ Legenda: `[ ]` Planned | `[/]` In Progress | `[x]` Implemented
 ---
 
 ## Fokus Tugas Berikutnya (Target MVP: Place 1 Lobby + Place 2 Main Game)
-1. Setup struktur Multi-Place Rojo (`shared`, `lobby`, `game`) + `stylua.toml` di `code/` sesuai [[Rojo_and_MCP_Workflow]].
-2. Isi batch awal konten MVP (Mode Easy 3 Layer, Starter Hull/Tools, musuh Pirate awal, Fort Garrison dasar) di `Content_Lists/`.
-3. Finalisasi detail minor tersisa di [[Inbox]] saat menyusun `Config` ModuleScripts.
+> Prinsip: **Kode dulu, visual greybox** ([[01_LLM_Rules]] bagian 1.1). Urutan prioritas ditetapkan 2026-12-11 *(AI)*:
+1. ~~Fondasi Rojo Multi-Place~~ — selesai 2026-12-11.
+2. ~~Kerangka `shared` (Config, Net, Types, Utils)~~ — selesai & terverifikasi di Studio 2026-12-11.
+3. ~~Player Data Lobby~~ — selesai & terverifikasi 2026-12-11.
+4. **Greybox Lobby (Tier A+B):** Dock & Play Menu polos → Hosting/Staging → Teleport ke Place 2 (perlu Place 2 dibuat di universe yang sama).
+5. Isi batch awal konten MVP di `Content_Lists/` & finalisasi [[Inbox]] saat menyusun `Config`.
 
 ---
 
 ## Peta Navigasi Vault
 - **Aturan Wajib AI:** [[01_LLM_Rules]]
+- **Papan Status Agen (Lead/Mode/Checkpoint):** [[Active_Work]]
 - **Design (Blueprint GDD):**
   - [[Core_Loop_and_Progression]]
   - [[Map_and_Exploration]]
@@ -74,12 +79,13 @@ Legenda: `[ ]` Planned | `[/]` In Progress | `[x]` Implemented
   - [[Asset_Pipeline]]
 - **Workspace Pendukung:**
   - Referensi Visual/Mekanik: [[_Reference_Template]] (`References/`)
+    - [[Ref_UI_Pirate_Sailing_HUD]] — Gaya tematik ikon & tombol UI bajak laut
   - Koordinasi Thread Paralel: [[_Task_Template]] (`Tasks_Handoff/`)
-  - Log & Pelacakan: [[Changelog]] | [[Bugs]] | [[Inbox]]
+  - Log & Pelacakan: [[Active_Work]] | [[Changelog]] | [[Bugs]] | [[Inbox]] | [[Design_Backlog]] (aset yang perlu dimodelkan/didesain)
 
 ---
 
 ## Ringkasan Protokol Sesi (T3 Code)
-1. **Mulai Sesi:** Baca file ini, [[01_LLM_Rules]], dan [[Changelog]]. Cek isi aktual `code/src/` sebelum menyentuh kode.
-2. **Saat Bekerja:** Ikuti aturan `Single Source of Truth` (merge tambahan desain langsung ke file terkait + tag `*(AI)*`), patuhi scope jika thread paralel ([[_Task_Template]]), dan jangan edit vault dari Git Worktree.
-3. **Selesai 1 Milestone:** Langsung update checklist di file ini, [[Changelog]], dan [[Bugs]] (jangan tunda sampai akhir sesi). Jika user ketik `"Sync vault"`, segera sinkronkan semua progres sesi.
+1. **Mulai Sesi:** Baca file ini, [[Active_Work]], [[01_LLM_Rules]], dan [[Changelog]]. Cek isi aktual `code/src/` sebelum menyentuh kode.
+2. **Saat Bekerja:** Claude = Lead (Tier A/kritis), Antigravity/Gemini = Executor (Tier B); saat limit Claude habis, Gemini masuk Mode Fallback ([[01_LLM_Rules]] bagian 6). Perbarui [[Active_Work]] di setiap checkpoint kecil. Ikuti aturan `Single Source of Truth` (merge tambahan desain langsung ke file terkait + tag `*(AI)*`), patuhi scope jika thread paralel ([[_Task_Template]]), dan jangan edit vault dari Git Worktree.
+3. **Selesai 1 Milestone:** Langsung update checklist di file ini, [[Changelog]], [[Bugs]], dan [[Active_Work]] (jangan tunda sampai akhir sesi). Jika user ketik `"Sync vault"`, segera sinkronkan semua progres sesi.

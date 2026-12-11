@@ -1,0 +1,29 @@
+{
+  "name": "MainGame",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": {
+        "$path": "src/shared"
+      },
+      "GameShared": {
+        "$path": "src/game/Replicated"
+      }
+    },
+    "ServerScriptService": {
+      "ServerShared": {
+        "$path": "src/serverShared"
+      },
+      "GameServer": {
+        "$path": "src/game/Server"
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "GameClient": {
+          "$path": "src/game/Client"
+        }
+      }
+    }
+  }
+}

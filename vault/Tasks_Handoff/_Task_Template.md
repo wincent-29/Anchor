@@ -1,6 +1,7 @@
 # Task Handoff: <Nama Tugas / Fitur>
 
 > **Status:** `Open` | `In Progress` | `Ready for Review` | `Done`  
+> **Tier:** `A (Kritis — Claude)` | `B (Standar — Antigravity)` — lihat [[01_LLM_Rules]] bagian 6  
 > **Agent / Thread:** `<Claude Code / Antigravity — Nama Thread / Worktree>`  
 > **Terkait Design:** [[00_Start_Here]] | `[[File_Design_Terkait]]`
 

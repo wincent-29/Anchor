@@ -57,6 +57,16 @@ export type CrewInfo = {
 	PendingRequests: { CrewMemberInfo }, -- hanya diisi untuk host kru tsb
 }
 
+-- Sesi kru Lobby -> Main Game (MemoryStore, server-only). Members = UserId yang boleh masuk server ini.
+export type CrewSession = {
+	SessionId: string,
+	CrewId: string,
+	Mode: ModeName,
+	HostUserId: number,
+	Members: { number },
+	CreatedAt: number,
+}
+
 -- Notifikasi CrewNotify.
 export type CrewNotification = {
 	Type: "Invite" | "JoinRequest" | "StagingRequest" | "Kicked" | "Disbanded" | "Info" | "Error",

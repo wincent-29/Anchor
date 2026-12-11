@@ -17,6 +17,7 @@ local Guard = require(ReplicatedStorage.Shared.Utils.Guard)
 local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimiter = require(ReplicatedStorage.Shared.Utils.RateLimiter)
 local Types = require(ReplicatedStorage.Shared.Types)
+local CrewSession = require(ServerScriptService.ServerShared.CrewSession)
 local PlayerDataService = require(ServerScriptService.ServerShared.Services.PlayerDataService)
 local PlotService = require(script.Parent.PlotService)
 
@@ -663,15 +664,31 @@ function Actions.SetSail(player, _payload)
 	end
 
 	crew.Status = "Departing"
-	local options = Instance.new("TeleportOptions")
-	options.ReservedServerId = HttpService:GenerateGUID(false)
-	-- PERINGATAN: TeleportData melewati klien -> Main Game TIDAK boleh mempercayainya untuk hal sensitif.
-	options:SetTeleportData({ CrewId = crew.Id, Mode = crew.Mode, HostUserId = crew.Host.UserId })
-
+	local sessionId = HttpService:GenerateGUID(false)
 	local members = table.clone(crew.Members)
+	local memberIds = {}
+	for _, member in members do
+		table.insert(memberIds, member.UserId)
+	end
+	local options = Instance.new("TeleportOptions")
+	options.ReservedServerId = sessionId
+	-- TeleportData melewati klien: hanya petunjuk SessionId. Data sesi asli dibaca Main Game dari MemoryStore.
+	options:SetTeleportData({ SessionId = sessionId })
+
 	task.spawn(function()
-		local success, err =
-			pcall(TeleportService.TeleportAsync, TeleportService, CrewConfig.MainGamePlaceId, members, options)
+		local stored = CrewSession.write({
+			SessionId = sessionId,
+			CrewId = crew.Id,
+			Mode = crew.Mode,
+			HostUserId = crew.Host.UserId,
+			Members = memberIds,
+			CreatedAt = os.time(),
+		})
+		local success, err = false, "Failed to store crew session"
+		if stored then
+			success, err =
+				pcall(TeleportService.TeleportAsync, TeleportService, CrewConfig.MainGamePlaceId, members, options)
+		end
 		if not success then
 			warn("[Crew] Teleport gagal:", err)
 			if crews[crew.Id] then

@@ -13,6 +13,7 @@
   - Aktivitas: Daily Quest, Premium Shop, beli/kustomisasi kapal, upgrade buff permanen, rekrut [[Entities_and_AI|Ship Crew AI]], pamer plot di Dock, dan form up crew.
 - **Place 2 — Main Game Server (Private):**
   - Kru diteleport dari Lobby ke private server khusus sesi mereka.
+  - **Keamanan Sesi** *(AI — sudah diimplementasi 2026-12-11)*: saat Set Sail, Lobby menulis data sesi (mode, host, daftar UserId anggota) ke **MemoryStore** dengan key = `SessionId` (GUID yang sama dengan `TeleportOptions.ReservedServerId`). Main Game membaca sesi dari MemoryStore dan **hanya menerima pemain yang tercantum sebagai anggota**; TeleportData hanya membawa `SessionId` sebagai petunjuk sehingga manipulasi klien tidak berguna. Pemain tanpa sesi valid (atau yang masuk server publik Place 2) dikembalikan ke Lobby. Di Studio, Main Game memakai sesi uji otomatis (mode `Easy`).
 
 ## 2. Dock, Plot Showcase & Matchmaking Lobby
 - **Layout Dock:** Beberapa dock tersebar di pulau Lobby (tidak menumpuk 15–30 kapal di satu dermaga sempit). Bentuk dock bajak laut klasik dengan *finger pier* tegak lurus dari jalur utama membentuk *boat slips* individual (plot pemain).

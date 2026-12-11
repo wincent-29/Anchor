@@ -36,7 +36,7 @@ Daftar semua hal yang **perlu dibuat versi final** oleh desainer atau tool desai
 ## Place 2: Main Game
 | ID | Item | Kategori | Kontrak (Nama / Tag / Attribute) | Tool Final | Status | Referensi | Task |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| *(diisi saat sistem Main Game mulai di-greybox)* | | | | | | | |
+| GM-01 | HUD sesi (mode & jumlah kru di kapal) | UI | ScreenGui `SessionHud` > Frame `Container` > TextLabel `ModeLabel`, `CrewLabel`; data dari Attribute Workspace `SessionMode`, `SessionCrewSize`, `SessionIsTest` (dibuat `GameClient/Controllers/SessionHudController`) | Figma | Greybox | [[Systems_and_UX]] | - |
 
 ## Shared / Lintas Place
 | ID | Item | Kategori | Kontrak (Nama / Tag / Attribute) | Tool Final | Status | Referensi | Task |

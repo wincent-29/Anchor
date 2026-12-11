@@ -4,6 +4,19 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **implementasi `co
 
 ---
 
+## 2026-12-11 — Place 2 (Main Game): Bootstrap & Sesi Kru Tepercaya
+- **Tipe:** `Feature` (Main Game) + `Security` + `Cleanup`
+- **Keputusan ([[Inbox]] no. 5 lama, diselesaikan *(AI)*):** data sesi Main Game diambil dari **MemoryStore**, bukan TeleportData. Di-merge ke [[Core_Loop_and_Progression]] (Place 2 — Keamanan Sesi).
+- **Kode:**
+  - `Shared.Config.Session` (`SessionConfig.luau`, baru): `LobbyPlaceId`, nama HashMap `CrewSessions_v1`, TTL 6 jam, retry, `RejectDelay`, `StudioTestSession.Mode`.
+  - `ServerShared/CrewSession` (modul baru, bukan service): `write`/`read`/`sanitize`/`isMember` (MemoryStore HashMap, data diperlakukan tidak terpercaya). `Types.CrewSession` baru.
+  - Lobby `CrewService.SetSail`: membuat `SessionId` (= `ReservedServerId`), menulis sesi ke MemoryStore **sebelum** teleport (gagal tulis → batal teleport), TeleportData kini hanya `{ SessionId }`.
+  - `GameServer/Services/GameSessionService` (baru): ikat sesi dari `game.PrivateServerId`/TeleportData → MemoryStore; hanya anggota yang diterima, lainnya dikembalikan ke Lobby (fallback kick); server publik Place 2 selalu menolak; sesi uji otomatis di Studio. API `GetSession`, `GetMode`, `IsMember`, `IsTestSession`, sinyal `SessionReady`, `MemberJoined`. Attribute Workspace `SessionMode`, `SessionCrewSize`, `SessionIsTest`.
+  - `GameClient/Controllers/SessionHudController` (baru): greybox HUD sesi ([[Design_Backlog]] GM-01).
+- **Studio Place 2 (`119005176932345`):** prototipe lama (BoatControl, Cannon, InventoryService, ContainerService, ServerInit, itemconfig, Events, RayPos, InventoryController, GUI StarterGui, Script di Boat & WaterBlock) **diarsipkan** ke `code/legacy/place2-prototype/` (referensi untuk sistem Kapal, Inventory, Container; tidak di-sync) lalu dihapus dari place. Terrain laut diisi permanen dari `WaterBlock` (Part dihapus). Objek 3D lama (Island, Boat, Barrel, Model, PlanePart) dibiarkan. Sisa `LobbyServer`/`LobbyShared`/`LobbyClient` yang sempat ter-sync (salah port Rojo) dihapus.
+- **Verifikasi (Studio):** Place 2 Play → sesi uji Easy terikat, HUD `Voyage: Easy (Test)` / `Crew aboard: 1/1`; profil pemain v3 termuat di Place 2 (class `Deckhand`); MemoryStore asli: tulis-baca sesi berhasil, `isMember` benar/salah sesuai daftar, sesi tidak ada / tipe salah / mode palsu / tanpa anggota / NaN → ditolak. StyLua & Selene bersih.
+- **Belum diuji:** teleport live Lobby → Place 2 (perlu publish kedua place) dan penolakan pemain non-anggota di server live.
+
 ## 2026-12-11 — Klarifikasi Istilah: Role → Class (Pemain) + Class Gratis Pemula
 - **Tipe:** `Design Decision` + `Code` + `Data Schema`
 - **Keputusan user:** yang dimiliki pemain adalah **Class**; istilah **Role** hanya untuk **Ship Crew AI**.

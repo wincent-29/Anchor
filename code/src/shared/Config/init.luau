@@ -12,4 +12,5 @@ return Freeze.deep({
 	Economy = require(script.EconomyAndBuffsConfig),
 	Lobby = require(script.LobbyConfig),
 	Modes = require(script.ModesConfig),
+	Session = require(script.SessionConfig),
 })

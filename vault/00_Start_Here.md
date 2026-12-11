@@ -42,6 +42,7 @@ Legenda: `[ ]` Planned | `[/]` In Progress | `[x]` Implemented
 - [ ] Planned — Gacha Reroll Stats & Class Proficiency Gate ([[Core_Loop_and_Progression]])
 
 ### Place 2: Dunia, Peta & Eksplorasi
+- [/] In Progress — Bootstrap Main Game & Sesi Kru Tepercaya: `GameSessionService` (sesi dari MemoryStore, hanya anggota kru boleh masuk, sesi uji di Studio) + greybox HUD sesi; prototipe lama Place 2 diarsipkan ke `code/legacy/` & dihapus dari place. Teleport live Lobby → Place 2 belum diuji ([[Core_Loop_and_Progression]])
 - [ ] Planned — Hexagonal Pointy-Top Map Generator & Smart Island Prefab Placement ([[Map_and_Exploration]])
 - [ ] Planned — Sistem 2 Kabut (Exploration Fog & Boundary Fog) + Progresi Layer ([[Map_and_Exploration]])
 - [ ] Planned — Klasifikasi Pulau (Tipe 1–3, Chained Island, Final Island), Beacon & Mission Panel ([[Map_and_Exploration]])

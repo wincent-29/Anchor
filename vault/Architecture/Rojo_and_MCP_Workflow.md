@@ -1,7 +1,7 @@
 # Architecture: Rojo Multi-Place & Roblox Studio MCP Workflow
 
 > [!NOTE]
-> **Status:** Implemented (2026-12-11) — struktur di bawah sudah aktif. `default.project.json` lama dihapus. Sync Lobby: `rojo serve lobby.project.json`; Main Game: `rojo serve game.project.json`.  
+> **Status:** Implemented (2026-12-11) — struktur di bawah sudah aktif. `default.project.json` lama dihapus. Sync Lobby: `rojo serve lobby.project.json` (port `34872`); Main Game: `rojo serve game.project.json --port 34873` — **tiap Studio harus Connect ke port place-nya sendiri** (Place 2 pernah tersambung ke port Lobby sehingga `LobbyServer` ikut masuk).  
 > Terkait: [[00_Start_Here]] | [[01_LLM_Rules]] | [[Config_Design]] | [[Asset_Pipeline]]
 
 ## 1. Rencana Struktur Multi-Place Rojo (`code/`)
@@ -52,7 +52,7 @@ code/
 ## 3.1 Koneksi Tool MCP Aktif *(AI)*
 | Tool | Status (2026-12-11) | Peran dalam Proyek |
 | :--- | :--- | :--- |
-| **Roblox Studio MCP** | Terhubung — Place `Lobby` (placeId `98497258283953`, universeId `9933626870`) | Inspeksi hierarki, greybox 3D/UI, playtest & baca console |
+| **Roblox Studio MCP** | Terhubung — Place `Lobby` (placeId `98497258283953`) & Place `game` / Main Game (placeId `119005176932345`), universeId `9933626870` | Inspeksi hierarki, greybox 3D/UI, playtest & baca console |
 | **Blender MCP** | Terhubung (scene kosong, file belum disimpan) | Model final pasca-greybox (lihat [[Asset_Pipeline]]) |
 | **Figma MCP** | Terhubung (seat `View` pada plan Starter — kemungkinan butuh seat Editor untuk menulis desain) | Mockup UI/ikon final pasca-greybox |
 

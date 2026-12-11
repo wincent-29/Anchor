@@ -1,6 +1,6 @@
 # Workspace Rules — Roblox Pirate Survival (T3 Code)
 
-Aturan workspace untuk agen AI mana pun. `CLAUDE.md` dan `AGENTS.md` berisi aturan yang sama dan dijaga **identik**.
+Aturan workspace untuk agen AI mana pun. **`AGENTS.md` adalah satu-satunya sumber aturan**; `CLAUDE.md` hanya mengimpor file ini (`@AGENTS.md`) plus Session Brief. Ubah aturan di sini saja.
 
 ## 1. Wajib Baca di Awal Sesi
 Sebelum merancang, mengedit, atau menjawab teknis proyek, **wajib baca**:

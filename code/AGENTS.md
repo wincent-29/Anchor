@@ -2,6 +2,8 @@
 
 File ini berlaku jika thread T3 Code dibuka langsung di dalam `code/` atau dalam mode **Git Worktree**.
 
+`AGENTS.md` adalah sumber aturan tunggal untuk folder ini; `code/CLAUDE.md` hanya mengimpornya.
+
 ## 1. Lokasi Vault Utama (Sumber Desain & Aturan)
 Otak eksternal proyek berada di folder induk workspace utama:
 - `../vault/` (lokasi absolut utama: `C:\Users\wince\Documents\RobloxGame\vault\`)

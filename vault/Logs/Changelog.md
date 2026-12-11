@@ -4,6 +4,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **implementasi `co
 
 ---
 
+## 2026-12-11 — Aturan Agen Disatukan ke AGENTS.md
+- **Tipe:** `Workflow` (Belum ada perubahan pada `code/src/`)
+- **Ringkasan:**
+  - `AGENTS.md` (root dan `code/`) kini menjadi **satu-satunya sumber aturan** agen. `CLAUDE.md` tidak lagi berupa salinan identik, melainkan hanya mengimpor `@AGENTS.md` (Claude Code membaca `CLAUDE.md`, agen lain membaca `AGENTS.md`).
+  - `CLAUDE.md` juga mengimpor [[Session_Brief]] agar Claude memuatnya otomatis di awal sesi. Session Brief tetap tinggal di vault (bukan dipindah ke `AGENTS.md`) karena isinya berubah tiap sesi, sedangkan `AGENTS.md` berisi aturan permanen.
+
 ## 2026-12-11 — Spesifikasi Sistem & Animasi UI
 - **Tipe:** `Reference` + `Design Decision` (Belum ada perubahan pada `code/src/`)
 - **Ringkasan:**

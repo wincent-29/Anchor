@@ -4,6 +4,30 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **implementasi `co
 
 ---
 
+## 2026-12-11 — Pre-Departure Staging di Kapal Host + Greybox Dock
+- **Tipe:** `Feature` (Lobby)
+- **Koreksi alur dari user:** Start sebelumnya langsung teleport ke Place 2. Sekarang mengikuti GDD: kumpul kru → slot penuh / host Start → **semua anggota dipindah ke kapal host di Dock** → kustomisasi terakhir → **Set Sail** → teleport.
+- **Greybox Studio (disimpan di file place, bukan Rojo):** `Workspace.Lobby.Docks` (3 Dock, 15 `BoatSlip`), `Workspace.Lobby.HostMapTable`, `ServerStorage.Assets.Ships.StarterShip` ([[Design_Backlog]] LB-02, LB-09, SH-02).
+- **Kode:**
+  - `LobbyServer/Services/PlotService` (baru): setiap pemain mendapat 1 boat slip + kapal sendiri; `GetShip`, `GetDeckSpawns`.
+  - `CrewService`: status baru `Staging`; aksi `Start` (naik kapal), `CancelStaging`, `SetRole`, `RequestChange` (Mode / ShipCustomization / Component), `RespondStagingRequest`, `SetSail` (teleport). Otomatis Staging saat slot penuh; host keluar saat Staging → kembali ke Lobby.
+  - `CrewConfig`: `Roles` (placeholder *(AI)*), `DefaultRole`, `StagingRequestKinds`, `StagingRequestCooldown`, `StagingRequestExpiry`. `Types`: `CrewStatus` + `Staging`, `CrewMemberInfo.Role`, notifikasi `StagingRequest`.
+  - `PlayMenuController`: panel Staging (role, mode, request, Back to Lobby, Set Sail), panel terbuka otomatis saat naik kapal, ProximityPrompt di meja peta.
+- **Verifikasi (Studio, 1 pemain):** Host → Start memindahkan karakter ke dek kapal; SetRole (ditolak di luar Staging, role asing ditolak); host tidak bisa RequestChange; ganti mode saat Staging; Set Sail ditolak dengan pesan Place 2 belum ada; Back to Lobby mengembalikan karakter ke spawn; Selene 0 error.
+- **Belum diuji:** alur multi-pemain (otomatis Staging saat penuh, request anggota → host) dan teleport live.
+
+## 2026-12-11 — Hapus Protokol Antigravity, Session Brief & Penyelarasan Vault dengan GDD
+- **Tipe:** `Docs / Workflow` (Tidak ada perubahan `code/src/`)
+- **Ringkasan:**
+  - **Protokol multi-agent dihapus:** aturan Lead/Executor, Tier A/B, handoff ke Antigravity, Mode Fallback, dan kunci file dihapus dari [[01_LLM_Rules]] (bagian 6 lama), `CLAUDE.md`/`AGENTS.md`, dan `code/CLAUDE.md`/`code/AGENTS.md` (pasangan file tetap identik).
+  - **Session Brief:** `Logs/Active_Work.md` diganti menjadi [[Session_Brief]] — tour guide singkat untuk agen di chat baru (game apa, posisi sekarang, kerjakan berikutnya, cara kerja, jebakan). Aturan baru [[01_LLM_Rules]] bagian 6: setiap selesai pekerjaan besar, update vault seperti biasa lalu **tulis ulang** Session Brief. `CLAUDE.md` kini menyuruh agen membaca Session Brief lebih dulu.
+  - Folder `Tasks_Handoff/` diganti menjadi `Tasks/` dengan [[_Task_Template]] umum (tanpa Tier/agen).
+  - **Penyelarasan dengan GDD user** (`Roblox Pirate Survival (6).docx`):
+    - [[01_LLM_Rules]] bagian 1: **Wewenang Improvisasi** (desain bukan aturan kaku; lengkapi & perbaiki selama adiktif, intuitif, ramah mobile), pola tema Fantasi ala *Clash of Clans*, dan UI tematik yang konsisten.
+    - [[00_Start_Here]]: ringkasan game diperjelas + bagian baru **Pilar Desain** dan **Perjalanan Pemain (Player Journey)**.
+    - [[Core_Loop_and_Progression]]: klarifikasi urutan alur Start (kumpul kru → staging di kapal host → Set Sail → teleport) dan aturan Join per visibilitas yang sudah diimplementasi.
+    - Audit: isi Design/Content Lists lainnya sudah sesuai dokumen; tidak ada poin GDD yang hilang.
+
 ## 2026-12-11 — Aturan Bahasa In-Game: Bahasa Inggris
 - **Tipe:** `Docs / Workflow` + `Code (Tier B: teks)`
 - **Ringkasan:**

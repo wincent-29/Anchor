@@ -1,5 +1,7 @@
 --!strict
--- CrewService (Tier A): hosting kru di Lobby -> teleport bersama ke private server Main Game.
+-- CrewService: hosting kru di Lobby -> Pre-Departure Staging di kapal host -> teleport bersama ke Main Game.
+-- Alur status: Open (kumpul kru) -> Staging (slot penuh / host menekan Start; semua anggota dipindah ke dek
+-- kapal host di Dock untuk kustomisasi terakhir) -> Departing (host menekan Set Sail -> TeleportAsync).
 -- Semua aksi klien masuk lewat RemoteFunction CrewAction dan divalidasi penuh di server:
 -- rate limit, tipe & rentang argumen, kepemilikan (host), state kru, visibilitas, cooldown, unlock mode.
 
@@ -16,6 +18,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimiter = require(ReplicatedStorage.Shared.Utils.RateLimiter)
 local Types = require(ReplicatedStorage.Shared.Types)
 local PlayerDataService = require(ServerScriptService.ServerShared.Services.PlayerDataService)
+local PlotService = require(script.Parent.PlotService)
 
 local CrewConfig = Config.Crew
 
@@ -29,6 +32,8 @@ type Crew = {
 	Members: { Player }, -- urutan masuk; Members[1] tidak selalu host
 	JoinRequests: { [Player]: number }, -- pemain -> waktu kedaluwarsa
 	Invites: { [Player]: number }, -- pemain diundang -> waktu kedaluwarsa
+	Roles: { [Player]: string }, -- role yang dipilih di Staging
+	StagingRequests: { [Player]: { Kind: string, Mode: string?, Expiry: number } },
 }
 
 type Result = { Ok: boolean, Error: string? }
@@ -57,8 +62,12 @@ local function now(): number
 	return os.clock()
 end
 
-local function memberInfo(player: Player): Types.CrewMemberInfo
-	return { UserId = player.UserId, Name = player.DisplayName }
+local function memberInfo(player: Player, crew: Crew?): Types.CrewMemberInfo
+	return {
+		UserId = player.UserId,
+		Name = player.DisplayName,
+		Role = if crew then crew.Roles[player] or CrewConfig.DefaultRole else nil,
+	}
 end
 
 local function isFriend(a: Player, b: Player): boolean
@@ -117,6 +126,11 @@ local function pruneExpired(crew: Crew)
 			crew.Invites[player] = nil
 		end
 	end
+	for player, request in crew.StagingRequests do
+		if request.Expiry < t or crewOf[player] ~= crew then
+			crew.StagingRequests[player] = nil
+		end
+	end
 end
 
 local function snapshotFor(viewer: Player): { Types.CrewInfo }
@@ -125,7 +139,7 @@ local function snapshotFor(viewer: Player): { Types.CrewInfo }
 		pruneExpired(crew)
 		local members = {}
 		for _, member in crew.Members do
-			table.insert(members, memberInfo(member))
+			table.insert(members, memberInfo(member, crew))
 		end
 		local requests = {}
 		if crew.Host == viewer then
@@ -159,6 +173,46 @@ local function sendNotification(player: Player, notification: Types.CrewNotifica
 	end
 end
 
+-- ===== Staging (kapal host di Dock) =====
+
+local function returnToLobby(player: Player)
+	if player.Parent then
+		task.spawn(player.LoadCharacter, player)
+	end
+end
+
+local function boardHostShip(crew: Crew): boolean
+	local spawns = PlotService:GetDeckSpawns(crew.Host)
+	if #spawns == 0 then
+		return false
+	end
+	for index, member in crew.Members do
+		local character = member.Character
+		if character then
+			local spot = spawns[(index - 1) % #spawns + 1]
+			character:PivotTo(spot * CFrame.new(0, 3, 0))
+		end
+	end
+	return true
+end
+
+local function enterStaging(crew: Crew): Result
+	if not boardHostShip(crew) then
+		return fail("The host's ship is not ready at the dock.")
+	end
+	crew.Status = "Staging"
+	crew.JoinRequests = {}
+	crew.Invites = {}
+	for _, member in crew.Members do
+		sendNotification(member, {
+			Type = "Info",
+			CrewId = crew.Id,
+			Message = "All aboard! Final preparations before setting sail.",
+		})
+	end
+	return ok()
+end
+
 local function addMember(crew: Crew, player: Player)
 	table.insert(crew.Members, player)
 	crewOf[player] = crew
@@ -168,6 +222,10 @@ local function addMember(crew: Crew, player: Player)
 	for _, other in crews do
 		other.JoinRequests[player] = nil
 	end
+	-- Slot penuh -> otomatis masuk Staging (GDD: "begitu semua slot terisi, atau host memaksa mulai").
+	if crew.Status == "Open" and player ~= crew.Host and #crew.Members >= crew.MaxPlayers then
+		enterStaging(crew)
+	end
 end
 
 local function removeMember(crew: Crew, player: Player, reason: ("Leave" | "Kicked")?)
@@ -176,6 +234,12 @@ local function removeMember(crew: Crew, player: Player, reason: ("Leave" | "Kick
 		table.remove(crew.Members, index)
 	end
 	crewOf[player] = nil
+	crew.Roles[player] = nil
+	crew.StagingRequests[player] = nil
+	local wasStaging = crew.Status == "Staging"
+	if wasStaging and reason then
+		returnToLobby(player)
+	end
 
 	if #crew.Members == 0 then
 		crews[crew.Id] = nil
@@ -185,7 +249,20 @@ local function removeMember(crew: Crew, player: Player, reason: ("Leave" | "Kick
 	if crew.Host == player then
 		crew.Host = crew.Members[1]
 		crew.JoinRequests = {}
+		crew.StagingRequests = {}
 		sendNotification(crew.Host, { Type = "Info", CrewId = crew.Id, Message = "You are now the crew host." })
+		-- Kapal milik host lama -> Staging batal, kru kembali ke Lobby dan berkumpul lagi.
+		if wasStaging then
+			crew.Status = "Open"
+			for _, member in crew.Members do
+				returnToLobby(member)
+				sendNotification(member, {
+					Type = "Info",
+					CrewId = crew.Id,
+					Message = "The host left the ship. Back to the lobby.",
+				})
+			end
+		end
 	end
 
 	if reason == "Kicked" then
@@ -255,6 +332,8 @@ function Actions.Host(player, payload)
 		Members = {},
 		JoinRequests = {},
 		Invites = {},
+		Roles = {},
+		StagingRequests = {},
 	}
 	crews[crew.Id] = crew
 	addMember(crew, player)
@@ -266,7 +345,7 @@ function Actions.UpdateSettings(player, payload)
 	if not crew or crew.Host ~= player then
 		return fail("Only the host can change settings.")
 	end
-	if crew.Status ~= "Open" then
+	if crew.Status == "Departing" then
 		return fail("The crew is departing.")
 	end
 	local err, settings = validateSettings(player, payload, crew)
@@ -422,7 +501,7 @@ function Actions.Leave(player, _payload)
 	if not crew then
 		return fail("You are not in a crew.")
 	end
-	if crew.Status ~= "Open" then
+	if crew.Status == "Departing" then
 		return fail("The crew is departing.")
 	end
 	removeMember(crew, player, "Leave")
@@ -434,7 +513,7 @@ function Actions.Kick(player, payload)
 	if not crew or crew.Host ~= player then
 		return fail("Only the host can kick members.")
 	end
-	if crew.Status ~= "Open" then
+	if crew.Status == "Departing" then
 		return fail("The crew is departing.")
 	end
 	local target = playerFromUserId(type(payload) == "table" and payload.UserId)
@@ -445,13 +524,128 @@ function Actions.Kick(player, payload)
 	return ok()
 end
 
+-- Host memaksa mulai (atau otomatis saat slot penuh): semua anggota naik ke kapal host di Dock.
 function Actions.Start(player, _payload)
 	local crew = crewOf[player]
 	if not crew or crew.Host ~= player then
 		return fail("Only the host can start.")
 	end
 	if crew.Status ~= "Open" then
-		return fail("The crew has already departed.")
+		return fail("The crew is already aboard.")
+	end
+	return enterStaging(crew)
+end
+
+-- Host membatalkan Staging: kru kembali ke Lobby dan bisa menerima anggota lagi.
+function Actions.CancelStaging(player, _payload)
+	local crew = crewOf[player]
+	if not crew or crew.Host ~= player then
+		return fail("Only the host can do that.")
+	end
+	if crew.Status ~= "Staging" then
+		return fail("The crew is not aboard.")
+	end
+	crew.Status = "Open"
+	for _, member in crew.Members do
+		returnToLobby(member)
+	end
+	return ok()
+end
+
+function Actions.SetRole(player, payload)
+	local crew = crewOf[player]
+	if not crew then
+		return fail("You are not in a crew.")
+	end
+	if crew.Status ~= "Staging" then
+		return fail("Roles are chosen aboard the ship.")
+	end
+	local role = type(payload) == "table" and payload.Role
+	if not Guard.isOneOf(role, CrewConfig.Roles) then
+		return fail("Unknown role.")
+	end
+	crew.Roles[player] = role :: string
+	return ok()
+end
+
+-- Anggota (bukan host) meminta host mengganti mode / kustomisasi kapal / memakai komponen miliknya.
+function Actions.RequestChange(player, payload)
+	local crew = crewOf[player]
+	if not crew or crew.Host == player then
+		return fail("Only crew members can send requests.")
+	end
+	if crew.Status ~= "Staging" then
+		return fail("Requests are sent aboard the ship.")
+	end
+	if type(payload) ~= "table" or not Guard.isOneOf(payload.Kind, CrewConfig.StagingRequestKinds) then
+		return fail("Invalid request.")
+	end
+	local mode: string? = nil
+	if payload.Kind == "Mode" then
+		if not Guard.isOneOf(payload.Mode, Config.Modes.Order) or payload.Mode == crew.Mode then
+			return fail("Invalid mode.")
+		end
+		mode = payload.Mode
+	end
+	if not checkCooldown("Staging", player, crew.Id, CrewConfig.StagingRequestCooldown) then
+		return fail("Please wait before sending another request.")
+	end
+	crew.StagingRequests[player] =
+		{ Kind = payload.Kind, Mode = mode, Expiry = now() + CrewConfig.StagingRequestExpiry }
+	sendNotification(crew.Host, {
+		Type = "StagingRequest",
+		CrewId = crew.Id,
+		FromUserId = player.UserId,
+		FromName = player.DisplayName,
+		RequestKind = payload.Kind,
+		Mode = mode,
+	})
+	sendNotification(player, { Type = "Info", Message = "Request sent to the host." })
+	return ok()
+end
+
+function Actions.RespondStagingRequest(player, payload)
+	local crew = crewOf[player]
+	if not crew or crew.Host ~= player then
+		return fail("Only the host can answer requests.")
+	end
+	if type(payload) ~= "table" or type(payload.Accept) ~= "boolean" then
+		return fail("Invalid response.")
+	end
+	local requester = playerFromUserId(payload.UserId)
+	local request = requester and crew.StagingRequests[requester]
+	if not requester or not request or request.Expiry < now() or crewOf[requester] ~= crew then
+		return fail("This request has expired.")
+	end
+	crew.StagingRequests[requester] = nil
+	if not payload.Accept then
+		sendNotification(requester, { Type = "Info", Message = "The host declined your request." })
+		return ok()
+	end
+	if request.Kind == "Mode" then
+		local err, settings = validateSettings(player, { Mode = request.Mode }, crew)
+		if err then
+			return err
+		end
+		crew.Mode = settings.Mode
+		sendNotification(requester, { Type = "Info", Message = `The host switched to {crew.Mode} mode.` })
+	else
+		-- Sistem komponen/kustomisasi kapal belum ada: setujui saja dan beri tahu.
+		sendNotification(requester, {
+			Type = "Info",
+			Message = "The host accepted. Ship customization is coming soon.",
+		})
+	end
+	return ok()
+end
+
+function Actions.SetSail(player, _payload)
+	local crew = crewOf[player]
+	if not crew or crew.Host ~= player then
+		return fail("Only the host can set sail.")
+	end
+	if crew.Status ~= "Staging" then
+		return fail("Board the ship first (Start).")
 	end
 	if CrewConfig.MainGamePlaceId == 0 then
 		return fail("Main Game place is not configured yet (CrewConfig.MainGamePlaceId).")
@@ -478,7 +672,7 @@ function Actions.Start(player, _payload)
 		if not success then
 			warn("[Crew] Teleport gagal:", err)
 			if crews[crew.Id] then
-				crew.Status = "Open"
+				crew.Status = "Staging"
 			end
 			for _, member in members do
 				sendNotification(member, { Type = "Error", Message = "Failed to depart. Please try again." })
@@ -530,7 +724,7 @@ function CrewService:Start()
 	Players.PlayerRemoving:Connect(function(player)
 		local crew = crewOf[player]
 		if crew then
-			removeMember(crew, player, "Leave")
+			removeMember(crew, player, nil) -- nil: pemain keluar game, jangan respawn
 		end
 		for _, other in crews do
 			other.JoinRequests[player] = nil
@@ -547,7 +741,7 @@ function CrewService:Start()
 	TeleportService.TeleportInitFailed:Connect(function(player, _result, message)
 		local crew = crewOf[player]
 		if crew and crew.Status == "Departing" then
-			crew.Status = "Open"
+			crew.Status = "Staging"
 			broadcast()
 		end
 		sendNotification(player, { Type = "Error", Message = `Teleport failed: {message}` })

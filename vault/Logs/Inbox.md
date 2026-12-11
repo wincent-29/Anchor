@@ -13,6 +13,3 @@ Tempat menampung ide cepat dan detail yang masih perlu diputuskan sebelum implem
 6. **Post-MVP (Deferred):** Fitur **Paid Courier** ([[Systems_and_UX]]) ditunda sampai pasca-MVP (nama tematik & lokasi penyimpanan di Fort akan ditentukan saat fitur ini diaktifkan).
 
 ---
-
-## Catatan Infrastruktur Workspace
-- Di dalam `vault/` terdapat folder bawaan Obsidian `vault/robloxgame/` (berisi `.obsidian/` dan `Welcome.md`). Jika user membuka `Documents/RobloxGame/vault/` langsung sebagai Obsidian Vault root, folder `vault/robloxgame/` bisa dihapus setelah `.obsidian` dipindahkan/disesuaikan.

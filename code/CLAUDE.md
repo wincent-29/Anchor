@@ -5,13 +5,12 @@ File ini berlaku jika thread T3 Code dibuka langsung di dalam `code/` atau dalam
 ## 1. Lokasi Vault Utama (Sumber Desain & Aturan)
 Otak eksternal proyek berada di folder induk workspace utama:
 - `../vault/` (lokasi absolut utama: `C:\Users\wince\Documents\RobloxGame\vault\`)
-- **Wajib baca** `vault/00_Start_Here.md`, `vault/Logs/Active_Work.md`, `vault/01_LLM_Rules.md`, dan `vault/Logs/Changelog.md` sebelum mulai bekerja (jika bisa diakses).
-- **Pembagian Kerja:** Claude Code = Lead (tugas Tier A/kritis), Antigravity (Gemini) = Executor (Tier B) — detail & Mode Fallback di `vault/01_LLM_Rules.md` bagian 6.
+- **Wajib baca** `vault/Logs/Session_Brief.md` (mulai di sini), `vault/00_Start_Here.md`, `vault/01_LLM_Rules.md`, dan `vault/Logs/Changelog.md` sebelum mulai bekerja (jika bisa diakses).
 - **Aturan Git Worktree:** Jika sedang bekerja di worktree terpisah, **jangan edit `vault/`** dari worktree. Fokus hanya pada `code/src/` sesuai scope tugas, lalu tulis ringkasan perubahan (file, kontrak Remote/Config, status) di akhir respons agar update `vault/` dilakukan dari workspace utama tanpa konflik.
 
 ## 2. Aturan Inti Coding & Arsitektur Luau
 - **Anti-Asumsi:** Jangan berasumsi modul, `RemoteEvent`, atau sistem sudah ada sebelum mengecek isi aktual `code/src/`.
-- **Struktur Multi-Place Rojo:** Kode dipisah ke `code/src/shared`, `code/src/lobby`, dan `code/src/game` (lihat `vault/Architecture/Rojo_and_MCP_Workflow.md`).
+- **Struktur Multi-Place Rojo:** Kode dipisah ke `code/src/shared`, `code/src/serverShared`, `code/src/lobby`, dan `code/src/game` (lihat `vault/Architecture/Rojo_and_MCP_Workflow.md`).
 - **Terpusat & Modular:** Jangan taruh skrip langsung di Workspace/Tool/GUI; gunakan `CollectionService` Tags. Semua angka balancing wajib di `Config` ModuleScript di `ReplicatedStorage`.
 - **Bahasa In-Game = Inggris:** Semua teks yang dilihat pemain (UI, notifikasi, pesan error/kick) wajib bahasa Inggris; komentar kode boleh bahasa Indonesia (`vault/01_LLM_Rules.md` bagian 1.0).
 - **Kode Dulu, Visual Greybox:** Utamakan logika. Aset yang belum final (model, UI, VFX) cukup greybox dengan nama/Tag/Attribute final agar kode tidak bergantung pada visual (`vault/01_LLM_Rules.md` bagian 1.1).

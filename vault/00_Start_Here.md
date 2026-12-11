@@ -1,10 +1,27 @@
 # 00 — Start Here: Roblox Pirate Survival
 
 > [!IMPORTANT]
-> **Anti-Asumsi (Desain ≠ Implementasi):** Seluruh isi `Design/` dan `Content_Lists/` berstatus **Planned (Blueprint)**. Dilarang berasumsi fitur/skrip sudah ada hanya karena tertulis di vault. Sumber kebenaran implementasi HANYA isi aktual `code/src/` dan [[Changelog]].
+> **Anti-Asumsi (Desain ≠ Implementasi):** Isi `Design/` dan `Content_Lists/` adalah **blueprint**. Dilarang berasumsi fitur/skrip sudah ada hanya karena tertulis di vault. Sumber kebenaran implementasi HANYA isi aktual `code/src/` dan [[Changelog]].
 
 ## Ringkasan Inti Game
-**Roblox Pirate Survival** adalah game multiplayer *survival-adventure* bajak laut (terinspirasi *99 Nights in the Forest* & *Dead Rails*) dengan arsitektur **2-Place** (Lobby 15 pemain + Main Game private crew). Pemain berlayar menaklukkan peta *hexagonal* berlapis dari pusat **Fortress** sambil mengumpulkan resource, menyelamatkan/menyewa AI, dan bersiap menghadapi **Final Siege**. Early–Mid game dikunci pada tema **Pirate Murni**, lalu membuka **Ekspansi Fantasi** (Orc, Vampire, dll.) setelah memenangkan Mode Hard (`UnlockedLateGame = true`).
+**Roblox Pirate Survival** adalah game multiplayer *survival-adventure* bajak laut (terinspirasi *99 Nights in the Forest* & *Dead Rails*). Satu kru berlayar bersama dengan satu kapal untuk **menaklukkan lautan berlapis secara bertahap** sambil **mempertahankan markas tetap (Fortress)** sampai serangan terakhir (**Final Siege**). Game memakai arsitektur **2-Place**: **Lobby** (15 pemain, tempat persiapan & membentuk kru) lalu **Main Game** (private server khusus satu kru).
+
+## Pilar Desain (Arah Game — dari GDD User)
+1. **Adiktif & Memuaskan:** Setiap aksi harus terasa *rewarding* (hit meriam yang *crunchy*, progres yang terlihat, hadiah tiap akhir sesi).
+2. **Intuitif, Bukan Rumit:** Mekanik langsung dipahami. Boleh kaya efek/animasi/UI, tapi aturan main harus sederhana dan tidak membuat pusing.
+3. **Mobile-First:** Ringan dan nyaman dikontrol di layar sentuh.
+4. **5 Menit Pertama Menentukan:** Pemain baru harus cepat merasakan keseruan agar tidak langsung *leave* (tutorial on-the-go, tidak mengunci main bareng teman).
+5. **Mudah Di-*Balance*:** Semua angka di `Config` agar buff/nerf cepat tanpa menyentuh logika.
+6. **Progres Permanen:** Kalah pun tetap dapat hadiah (Pearl & EXP) agar pemain selalu kembali.
+7. **Tema Bertahap:** Early–Mid **Pirate Murni** (makin tinggi tier makin besar/kokoh/kuat secara visual). Late-Game membuka **Ekspansi Fantasi** (Kapal Orc, Class Vampire, dll.) setelah menang Mode Hard (`UnlockedLateGame = true`), seperti pola *Clash of Clans*.
+8. **Improvisasi Diizinkan:** Desain di vault adalah arahan, bukan aturan kaku — lengkapi & perbaiki selama memenuhi pilar di atas ([[01_LLM_Rules]] bagian 1).
+
+## Perjalanan Pemain (Player Journey)
+1. **Lobby:** Cek Daily Quest, belanja (kapal & komponen, buff permanen, Ship Crew AI, item premium), pamer kapal di **plot Dock**.
+2. **Bentuk Kru:** Host lewat Dock/Map atau tombol **Play** (Public / Friends / Invite Only, jumlah pemain, mode, syarat level) → teman Join, Invite, atau Ask to Join.
+3. **Pre-Departure Staging:** Saat slot penuh atau host memaksa mulai, kru masuk ke kapal untuk kustomisasi terakhir (role, mode, komponen) → teleport ke Main Game.
+4. **Main Game:** Siapkan Fort & nyalakan Beacon (Layer 1) → jelajahi pulau & nyalakan Beacon tiap pulau untuk membuka layer berikutnya → kumpulkan resource/treasure, repair, upgrade Fort, rekrut NPC → Final Island → **Final Siege** (Boss + Ultimate Attack) saat Global Timer habis atau kru voting Skip Time.
+5. **Akhir Sesi:** Menang (kalahkan Boss) atau kalah (Fort hancur) → scoreboard + hadiah **Pearl & EXP** → kembali ke Lobby untuk upgrade permanen.
 
 ---
 
@@ -18,8 +35,8 @@ Legenda: `[ ]` Planned | `[/]` In Progress | `[x]` Implemented
 - [ ] Planned — Asset Pipeline & Template VFX/UI/SFX ([[Asset_Pipeline]])
 
 ### Place 1: Lobby & Metagame
-- [ ] Planned — Dock Multi-Lokasi, Plot Showcase & Mannequin Stats ([[Core_Loop_and_Progression]])
-- [/] In Progress — Hosting, Play Menu, Invite/Ask-to-Join: `LobbyServer/Services/CrewService` + greybox Play Menu selesai; **Start/teleport menunggu Place 2** (`CrewConfig.MainGamePlaceId`); Pre-Departure Staging belum ([[Core_Loop_and_Progression]])
+- [/] In Progress — Dock Multi-Lokasi, Plot Showcase & Mannequin Stats: greybox 3 Dock (15 boat slip) + kapal per pemain (`PlotService`) selesai; Plot Showcase & Mannequin belum ([[Core_Loop_and_Progression]])
+- [/] In Progress — Hosting, Play Menu, Invite/Ask-to-Join, Pre-Departure Staging: `CrewService` + greybox Play Menu + meja peta + Staging di kapal host selesai; **Set Sail/teleport menunggu Place 2** (`CrewConfig.MainGamePlaceId`) ([[Core_Loop_and_Progression]])
 - [ ] Planned — Lobby Shops: Ship Components + Transmog + Nameplate Filter, Buffs, Ship Crew AI, Daily Quest ([[Core_Loop_and_Progression]], [[Ship_and_Fortress]])
 - [ ] Planned — Gacha Reroll Stats & Role Proficiency Gate ([[Core_Loop_and_Progression]])
 
@@ -55,14 +72,14 @@ Legenda: `[ ]` Planned | `[/]` In Progress | `[x]` Implemented
 1. ~~Fondasi Rojo Multi-Place~~ — selesai 2026-12-11.
 2. ~~Kerangka `shared` (Config, Net, Types, Utils)~~ — selesai & terverifikasi di Studio 2026-12-11.
 3. ~~Player Data Lobby~~ — selesai & terverifikasi 2026-12-11.
-4. **Greybox Lobby (Tier A+B):** ~~Hosting/Crew + Play Menu~~ selesai 2026-12-11. Sisa: buat **Place 2 (Main Game)** di universe yang sama → isi `CrewConfig.MainGamePlaceId` → uji Start di server live; greybox Dock & Plot Showcase; Pre-Departure Staging.
+4. **Greybox Lobby:** ~~Hosting/Crew + Play Menu~~ selesai 2026-12-11. ~~Dock + kapal greybox & Pre-Departure Staging~~ selesai 2026-12-11. Sisa: buat **Place 2 (Main Game)** di universe yang sama → isi `CrewConfig.MainGamePlaceId` → uji Set Sail di server live; uji multi-pemain; Plot Showcase.
 5. Isi batch awal konten MVP di `Content_Lists/` & finalisasi [[Inbox]] saat menyusun `Config`.
 
 ---
 
 ## Peta Navigasi Vault
+- **Mulai di Sini (Agen Baru):** [[Session_Brief]] — kondisi terkini & langkah berikutnya
 - **Aturan Wajib AI:** [[01_LLM_Rules]]
-- **Papan Status Agen (Lead/Mode/Checkpoint):** [[Active_Work]]
 - **Design (Blueprint GDD):**
   - [[Core_Loop_and_Progression]]
   - [[Map_and_Exploration]]
@@ -80,12 +97,13 @@ Legenda: `[ ]` Planned | `[/]` In Progress | `[x]` Implemented
 - **Workspace Pendukung:**
   - Referensi Visual/Mekanik: [[_Reference_Template]] (`References/`)
     - [[Ref_UI_Pirate_Sailing_HUD]] — Gaya tematik ikon & tombol UI bajak laut
-  - Koordinasi Thread Paralel: [[_Task_Template]] (`Tasks_Handoff/`)
-  - Log & Pelacakan: [[Active_Work]] | [[Changelog]] | [[Bugs]] | [[Inbox]] | [[Design_Backlog]] (aset yang perlu dimodelkan/didesain)
+  - Catatan Task: [[_Task_Template]] (`Tasks/`)
+  - Log & Pelacakan: [[Changelog]] | [[Bugs]] | [[Inbox]] | [[Design_Backlog]] (aset yang perlu dimodelkan/didesain)
 
 ---
 
-## Ringkasan Protokol Sesi (T3 Code)
-1. **Mulai Sesi:** Baca file ini, [[Active_Work]], [[01_LLM_Rules]], dan [[Changelog]]. Cek isi aktual `code/src/` sebelum menyentuh kode.
-2. **Saat Bekerja:** Claude = Lead (Tier A/kritis), Antigravity/Gemini = Executor (Tier B); saat limit Claude habis, Gemini masuk Mode Fallback ([[01_LLM_Rules]] bagian 6). Perbarui [[Active_Work]] di setiap checkpoint kecil. Ikuti aturan `Single Source of Truth` (merge tambahan desain langsung ke file terkait + tag `*(AI)*`), patuhi scope jika thread paralel ([[_Task_Template]]), dan jangan edit vault dari Git Worktree.
-3. **Selesai 1 Milestone:** Langsung update checklist di file ini, [[Changelog]], [[Bugs]], dan [[Active_Work]] (jangan tunda sampai akhir sesi). Jika user ketik `"Sync vault"`, segera sinkronkan semua progres sesi.
+## Ringkasan Protokol Sesi
+1. **Mulai Sesi:** Baca [[Session_Brief]], file ini, [[01_LLM_Rules]], dan [[Changelog]]. Cek isi aktual `code/src/` sebelum menyentuh kode.
+2. **Saat Bekerja:** Ikuti `Single Source of Truth` (merge tambahan desain langsung ke file terkait + tag `*(AI)*`), kode dulu dengan visual greybox, catat greybox di [[Design_Backlog]], dan jangan edit vault dari Git Worktree.
+3. **Selesai 1 Milestone:** Langsung update checklist di file ini, [[Changelog]], [[Bugs]], dan [[Design_Backlog]].
+4. **Selesai Pekerjaan Besar:** Tulis ulang [[Session_Brief]] sebagai tour guide untuk agen di chat berikutnya ([[01_LLM_Rules]] bagian 6). Jika user ketik `"Sync vault"`, lakukan semua langkah di atas.

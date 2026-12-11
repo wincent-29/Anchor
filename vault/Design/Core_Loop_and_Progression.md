@@ -1,7 +1,7 @@
 # Core Loop & Progression
 
 > [!NOTE]
-> **Status:** Planned (Blueprint — Belum Ada Implementasi di `code/src/`)  
+> **Status:** In Progress — Hosting/Crew Lobby + Pre-Departure Staging (`CrewService`, `PlotService`) & Player Data sudah ada di `code/src/`; bagian lain masih blueprint (cek [[Changelog]]).  
 > Terkait: [[00_Start_Here]] | [[Map_and_Exploration]] | [[Ship_and_Fortress]] | [[Entities_and_AI]] | [[Systems_and_UX]] | [[Roles_and_Buffs]] | [[World_and_Enemies]]
 
 ## 1. Arsitektur 2-Place & Inspirasi
@@ -19,11 +19,15 @@
 - **Plot Showcase (Motivasi Pemula):** Menampilkan kapal paling keren milik pemain, papan statistik ([[Systems_and_UX]]), avatar (*mannequin*), dan pencapaian sebagai patokan *goals* pemain baru.
 - **Hosting (via Map/Dock atau Tombol `"Play"`):**
   - Setting Host: Visibilitas (`Public` / `Private — Friends Only` / `Invite Only`), Jumlah Player (**dinamis mengikuti kapasitas komponen Hull kapal yang dipakai**), Game Mode, Level Requirement.
+  - **Aturan Join per Visibilitas** *(AI — sudah diimplementasi)*: `Public` = siapa saja langsung Join; `Friends` = teman host langsung Join, pemain lain lewat Ask to Join; `Invite Only` = hanya lewat undangan atau Ask to Join yang disetujui host. Mode Extreme hanya bisa dipilih/diikuti jika **semua** anggota sudah `UnlockedLateGame`.
   - Menu `"Play"`: Host instan tanpa jalan ke kapal, daftar host aktif (termasuk yang `Private`), kirim invite (penerima dapat popup), `Join Crew` (Public) / `Ask to Join` (Private, pakai cooldown anti-spam).
 - **Pre-Departure Staging (Di Kapal Sebelum Teleport):**
+  - **Urutan Alur Start** *(sudah diimplementasi 2026-12-11)*: `Host & kumpulkan kru` → `slot penuh (otomatis) / host menekan Start` → **semua anggota dipindah ke dek kapal host di Dock Lobby (Staging)** → host menekan **Set Sail** → teleport ke Main Game.
+  - **Tambahan AI** *(AI)*: Host punya tombol **Back to Lobby** untuk membatalkan Staging (kru kembali ke Lobby dan bisa menerima anggota lagi). Jika host keluar saat Staging, Staging batal karena kapalnya milik host lama. Selama Staging, kru tertutup untuk Join/Invite baru. Request anggota ke host berlaku 60 detik dengan cooldown 5 detik.
   - Terpicu saat semua slot terisi atau host memaksa mulai (opsional kustomisasi akhir):
   - **Host:** Kustom kapal, ganti mode, ganti role sendiri, kick pemain.
   - **Player Lain:** Ganti role sendiri, request ganti mode/kustom kapal, request pasang komponen kapal milik mereka sendiri.
+  - *Status implementasi:* ganti role, ganti mode, kick, dan semua request (mode diterapkan saat host menerima) sudah jalan. **Kustom kapal & komponen** masih tombol greybox ("coming soon") sampai sistem komponen kapal ada. Daftar role masih placeholder di `CrewConfig.Roles` (`Deckhand`, `Gunner`, `Repairman`, `Navigator`) *(AI)* sampai [[Roles_and_Buffs]] final.
 
 ## 3. Core Gameplay Loop (In-Game)
 1. **Prepare Fort (Layer 1):** Rapikan Fortress, cek persediaan awal, nyalakan Beacon Fort untuk membuka Layer 2.

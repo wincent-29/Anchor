@@ -53,12 +53,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Content_Lists/Roles_and_Buffs.md",
+                "file": "Design/Systems_and_UX.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Roles_and_Buffs"
+              "title": "Systems_and_UX"
             }
           }
         ],
@@ -140,7 +140,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "Content_Lists/Roles_and_Buffs.md",
+                "file": "Design/Systems_and_UX.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",

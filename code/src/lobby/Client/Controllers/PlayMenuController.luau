@@ -5,7 +5,11 @@
 --     TextButton "PlayButton"
 --     Frame "PlayPanel" > Frame "LeftColumn" (HostSection / CrewSection) & Frame "RightColumn" > ScrollingFrame "CrewList"
 --     Frame "Toast" (notifikasi; undangan & permintaan join punya tombol Accept/Decline)
+--   Saat Staging (kru di kapal host), LeftColumn berisi RoleButton, ModeButton, CustomizeShipButton (host),
+--   RequestModeRow / RequestShipButton / OfferComponentsButton (anggota), CancelStagingButton & SetSailButton (host).
+-- Membuka menu juga bisa lewat ProximityPrompt di meja peta (Part bertag "HostMapTable").
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -32,7 +36,9 @@ local draft = {
 	Mode = CrewConfig.DefaultMode :: string,
 	Visibility = CrewConfig.DefaultVisibility :: string,
 	MaxPlayers = CrewConfig.DefaultMaxPlayers,
+	RequestMode = nil :: string?, -- mode yang ingin diminta anggota saat Staging
 }
+local lastStatus: string? = nil
 
 local render: () -> ()
 
@@ -109,7 +115,32 @@ local function renderHostSection()
 	end, { LayoutOrder = 5, BackgroundColor3 = Greybox.Colors.Primary }, leftColumn)
 end
 
-local function renderCrewSection(crew: Types.CrewInfo)
+local function renderMembers(crew: Types.CrewInfo, isHost: boolean, layoutOrder: number)
+	local members = Greybox.list("Members", { Size = UDim2.new(1, 0, 0, 120), LayoutOrder = layoutOrder }, leftColumn)
+	for _, member in crew.Members do
+		local row = Greybox.row(`Member_{member.UserId}`, 40, members)
+		local tag = if member.UserId == crew.HostUserId then " (Host)" else ""
+		local role = if crew.Status == "Staging" and member.Role then ` - {member.Role}` else ""
+		Greybox.label("Name", member.Name .. tag .. role, { Size = UDim2.new(0.65, 0, 1, -8) }, row)
+		if isHost and member.UserId ~= localPlayer.UserId then
+			Greybox.button("KickButton", "Kick", function()
+				send("Kick", { UserId = member.UserId })
+			end, { Size = UDim2.new(0.3, 0, 1, -4), BackgroundColor3 = Greybox.Colors.Danger }, row)
+		end
+	end
+end
+
+local function myRole(crew: Types.CrewInfo): string
+	for _, member in crew.Members do
+		if member.UserId == localPlayer.UserId then
+			return member.Role or CrewConfig.DefaultRole
+		end
+	end
+	return CrewConfig.DefaultRole
+end
+
+-- Pre-Departure Staging: kru sudah di kapal host di Dock, kustomisasi terakhir sebelum Set Sail.
+local function renderStagingSection(crew: Types.CrewInfo)
 	local isHost = crew.HostUserId == localPlayer.UserId
 	local order = 0
 	local function nextOrder(): number
@@ -117,12 +148,76 @@ local function renderCrewSection(crew: Types.CrewInfo)
 		return order
 	end
 
-	Greybox.label(
-		"Title",
-		`Your Crew ({#crew.Members}/{crew.MaxPlayers}){if crew.Status == "Departing" then " - Departing..." else ""}`,
-		{ LayoutOrder = nextOrder() },
-		leftColumn
-	)
+	Greybox.label("Title", `Aboard - Final Preparations ({#crew.Members}/{crew.MaxPlayers})`, {
+		LayoutOrder = nextOrder(),
+	}, leftColumn)
+	Greybox.button("RoleButton", `Role: {myRole(crew)}`, function()
+		send("SetRole", { Role = cycle(CrewConfig.Roles, myRole(crew)) })
+	end, { LayoutOrder = nextOrder() }, leftColumn)
+
+	if isHost then
+		Greybox.button("ModeButton", `Mode: {crew.Mode}`, function()
+			send("UpdateSettings", { Mode = cycle(Config.Modes.Order, crew.Mode) })
+		end, { LayoutOrder = nextOrder() }, leftColumn)
+		Greybox.button("CustomizeShipButton", "Customize Ship", function()
+			showToast("Ship customization is coming soon.")
+		end, { LayoutOrder = nextOrder() }, leftColumn)
+	else
+		Greybox.label("ModeLabel", `Mode: {crew.Mode}`, { LayoutOrder = nextOrder() }, leftColumn)
+		if draft.RequestMode == nil or draft.RequestMode == crew.Mode then
+			draft.RequestMode = cycle(Config.Modes.Order, crew.Mode)
+		end
+		local row = Greybox.row("RequestModeRow", 48, leftColumn)
+		row.LayoutOrder = nextOrder()
+		row.BackgroundTransparency = 1
+		Greybox.button("PickModeButton", `Ask: {draft.RequestMode}`, function()
+			local nextMode = cycle(Config.Modes.Order, draft.RequestMode)
+			if nextMode == crew.Mode then
+				nextMode = cycle(Config.Modes.Order, nextMode)
+			end
+			draft.RequestMode = nextMode
+			render()
+		end, { Size = UDim2.new(0.5, -4, 1, -4) }, row)
+		Greybox.button("RequestModeButton", "Request Mode", function()
+			send("RequestChange", { Kind = "Mode", Mode = draft.RequestMode })
+		end, { Size = UDim2.new(0.5, -4, 1, -4), BackgroundColor3 = Greybox.Colors.Primary }, row)
+		Greybox.button("RequestShipButton", "Request Ship Change", function()
+			send("RequestChange", { Kind = "ShipCustomization" })
+		end, { LayoutOrder = nextOrder() }, leftColumn)
+		Greybox.button("OfferComponentsButton", "Offer My Components", function()
+			send("RequestChange", { Kind = "Component" })
+		end, { LayoutOrder = nextOrder() }, leftColumn)
+	end
+
+	renderMembers(crew, isHost, nextOrder())
+
+	if isHost then
+		Greybox.button("CancelStagingButton", "Back to Lobby", function()
+			send("CancelStaging")
+		end, { LayoutOrder = nextOrder(), BackgroundColor3 = Greybox.Colors.Danger }, leftColumn)
+		Greybox.button("SetSailButton", "Set Sail!", function()
+			send("SetSail")
+		end, { LayoutOrder = nextOrder(), BackgroundColor3 = Greybox.Colors.Primary }, leftColumn)
+	else
+		Greybox.button("LeaveButton", "Leave Crew", function()
+			send("Leave")
+		end, { LayoutOrder = nextOrder(), BackgroundColor3 = Greybox.Colors.Danger }, leftColumn)
+	end
+end
+
+local function renderCrewSection(crew: Types.CrewInfo)
+	if crew.Status ~= "Open" then
+		renderStagingSection(crew)
+		return
+	end
+	local isHost = crew.HostUserId == localPlayer.UserId
+	local order = 0
+	local function nextOrder(): number
+		order += 1
+		return order
+	end
+
+	Greybox.label("Title", `Your Crew ({#crew.Members}/{crew.MaxPlayers})`, { LayoutOrder = nextOrder() }, leftColumn)
 
 	if isHost then
 		Greybox.button("ModeButton", `Mode: {crew.Mode}`, function()
@@ -135,17 +230,7 @@ local function renderCrewSection(crew: Types.CrewInfo)
 		Greybox.label("Settings", `Mode: {crew.Mode} | {crew.Visibility}`, { LayoutOrder = nextOrder() }, leftColumn)
 	end
 
-	local members = Greybox.list("Members", { Size = UDim2.new(1, 0, 0, 120), LayoutOrder = nextOrder() }, leftColumn)
-	for _, member in crew.Members do
-		local row = Greybox.row(`Member_{member.UserId}`, 40, members)
-		local tag = if member.UserId == crew.HostUserId then " (Host)" else ""
-		Greybox.label("Name", member.Name .. tag, { Size = UDim2.new(0.65, 0, 1, -8) }, row)
-		if isHost and member.UserId ~= localPlayer.UserId then
-			Greybox.button("KickButton", "Kick", function()
-				send("Kick", { UserId = member.UserId })
-			end, { Size = UDim2.new(0.3, 0, 1, -4), BackgroundColor3 = Greybox.Colors.Danger }, row)
-		end
-	end
+	renderMembers(crew, isHost, nextOrder())
 
 	if isHost and #crew.PendingRequests > 0 then
 		Greybox.label("RequestsTitle", "Join Requests", { LayoutOrder = nextOrder() }, leftColumn)
@@ -192,7 +277,8 @@ local function renderCrewSection(crew: Types.CrewInfo)
 		send("Leave")
 	end, { LayoutOrder = nextOrder(), BackgroundColor3 = Greybox.Colors.Danger }, leftColumn)
 	if isHost then
-		Greybox.button("StartButton", "Set Sail!", function()
+		-- Start = semua anggota naik ke kapal host di Dock (Staging); Set Sail dilakukan dari sana.
+		Greybox.button("StartButton", "Start (Board Ship)", function()
 			send("Start")
 		end, { LayoutOrder = nextOrder(), BackgroundColor3 = Greybox.Colors.Primary }, leftColumn)
 	end
@@ -243,6 +329,12 @@ end
 
 function render()
 	local mine = myCrew()
+	-- Buka panel otomatis saat kru naik ke kapal (Staging).
+	local status = if mine then mine.Status else nil
+	if status == "Staging" and lastStatus ~= "Staging" then
+		panel.Visible = true
+	end
+	lastStatus = status
 	Greybox.clear(leftColumn)
 	if mine then
 		renderCrewSection(mine)
@@ -338,6 +430,26 @@ local function onNotify(notification: Types.CrewNotification)
 				end,
 			},
 		})
+	elseif notification.Type == "StagingRequest" then
+		local fromUserId = notification.FromUserId
+		local what = if notification.RequestKind == "Mode"
+			then `switch to {notification.Mode} mode`
+			elseif notification.RequestKind == "Component" then "use their ship components"
+			else "customize the ship"
+		showToast(`{notification.FromName} asks to {what}.`, {
+			{
+				Text = "Accept",
+				OnClick = function()
+					send("RespondStagingRequest", { UserId = fromUserId, Accept = true })
+				end,
+			},
+			{
+				Text = "Decline",
+				OnClick = function()
+					send("RespondStagingRequest", { UserId = fromUserId, Accept = false })
+				end,
+			},
+		})
 	elseif notification.Type == "JoinRequest" then
 		local fromUserId = notification.FromUserId
 		showToast(`{notification.FromName} wants to join.`, {
@@ -359,10 +471,32 @@ local function onNotify(notification: Types.CrewNotification)
 	end
 end
 
+-- Meja peta di Lobby: cara "manual" membuka menu hosting (tombol Play = jalan pintas instan).
+local function attachMapTablePrompt(part: Instance)
+	if not part:IsA("BasePart") then
+		return
+	end
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "HostPrompt"
+	prompt.ActionText = "Plan Voyage"
+	prompt.ObjectText = "Map Table"
+	prompt.MaxActivationDistance = 12
+	prompt.RequiresLineOfSight = false
+	prompt.Triggered:Connect(function()
+		panel.Visible = true
+	end)
+	prompt.Parent = part
+end
+
 function PlayMenuController:Start()
 	crewAction = Net.func("CrewAction")
 	buildGui()
 	render()
+
+	CollectionService:GetInstanceAddedSignal("HostMapTable"):Connect(attachMapTablePrompt)
+	for _, part in CollectionService:GetTagged("HostMapTable") do
+		attachMapTablePrompt(part)
+	end
 
 	Net.event("CrewListChanged").OnClientEvent:Connect(function(list: { Types.CrewInfo })
 		latestList = list

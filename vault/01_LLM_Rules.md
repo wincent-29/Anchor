@@ -1,17 +1,22 @@
 # 01 — Permanent LLM Rules
 
-Aturan permanen untuk semua agen AI (**Claude Code** & **Google Antigravity**) di workspace **Roblox Pirate Survival**. Kembali ke [[00_Start_Here]].
+Aturan permanen untuk semua agen AI di workspace **Roblox Pirate Survival**. Kembali ke [[00_Start_Here]].
 
 ---
 
 ## 1. Filosofi Game, Visual & Game Feel
+- **Wewenang Improvisasi (Arahan User):** Desain di vault **bukan aturan kaku** — contoh angka, nama, dan alur hanyalah gambaran. Agen **wajib melengkapi** bagian yang kurang dijelaskan dan **boleh mengganti** usulan desain jika ada solusi yang lebih baik, selama memenuhi tiga syarat:
+  1. **Adiktif (Dopamine):** Memperkuat rasa puas, progres, dan keinginan untuk main lagi.
+  2. **Intuitif:** Mekanik langsung bisa dipahami tanpa penjelasan panjang. Kompleksitas boleh ada di UI/animasi/efek, **bukan** di aturan main.
+  3. **Ramah Mobile:** Ringan secara performa dan nyaman dikontrol di layar sentuh.
+  - Setiap improvisasi di-*merge* ke file `Design/`/`Content_Lists/` terkait dengan tanda `*(AI)*` (bagian 5).
 - **Adiktif & Memuaskan (Dopamine):** Prioritaskan *game feel* yang terasa padat dan *rewarding* — contoh: variasikan sedikit `PlaybackSpeed`/pitch audio agar SFX tidak repetitif, efek hit meriam *crunchy* sesuai akurasi.
 - **Intuitif & Ramah Mobile:** Hindari mekanik rumit yang bikin pusing/overwhelm (UI/animasi boleh kaya rasa, tapi mekanik harus langsung paham). Wajib ringan secara performa dan nyaman secara kontrol di perangkat mobile.
 - **5 Menit Pertama Krusial:** Prioritaskan *onboarding* cepat agar pemain baru langsung merasakan keseruan dan tidak langsung *leave*.
-- **Gaya Visual & UI:** UI bertema bajak laut yang konsisten (hindari gaya terlalu minimal/korporat). Estetika 3D belum ditentukan
+- **Gaya Visual & UI:** UI bertema bajak laut yang konsisten di seluruh game; tematik tetapi tidak berlebihan (hindari gaya terlalu minimal/korporat). Estetika 3D belum ditentukan.
 - **Kunci Tema Bertahap:**
   - **Early–Mid Game:** Kunci ketat pada tema **Pirate Murni** (kapal, musuh, role makin besar/kokoh/kuat secara intuitif).
-  - **Late–Endgame:** Buka tema **Ekspansi Fantasi** (Kapal Orc, Class Vampire, dll.) **HANYA** setelah `UnlockedLateGame = true` (menang Mode Hard minimal 1x).
+  - **Late–Endgame:** Buka tema **Ekspansi Fantasi** (Kapal Orc, Class Vampire, dll.) **HANYA** setelah `UnlockedLateGame = true` (menang Mode Hard minimal 1x). Polanya seperti *Clash of Clans*: tema baru muncul setelah ruang improvisasi tema awal habis. Setiap tier fantasi punya identitas & gaya main unik, bukan sekadar kenaikan stat linear.
 
 ## 1.0 Bahasa In-Game: Bahasa Inggris
 - **Semua teks yang dilihat pemain wajib berbahasa Inggris:** label & tombol UI, notifikasi/toast, pesan error dari server, pesan kick, nama item/role/musuh/mode, deskripsi, tutorial, dan papan informasi di dunia game.
@@ -27,7 +32,7 @@ Aturan permanen untuk semua agen AI (**Claude Code** & **Google Antigravity**) d
   - **VFX/SFX:** Placeholder sederhana (atau `print`/highlight) yang menandai *kapan* efek terjadi.
 - **Kontrak Greybox = Kontrak Final:** Greybox wajib sudah memakai **nama, `CollectionService` Tag, dan Attribute final**, sehingga kode tidak bergantung pada bentuk visual.
 - **Polish Visual Belakangan:** Aset final (Blender, Figma, ikon, VFX) dibuat setelah mekanik terbukti jalan, lalu **menggantikan greybox tanpa mengubah kode** (lihat [[Asset_Pipeline]]).
-- **Catat di Design Backlog:** Setiap greybox yang dibuat, atau kebutuhan model/UI/ikon/VFX/SFX/animasi yang ditemukan di desain maupun kode, **wajib langsung dicatat** di [[Design_Backlog]] beserta kontraknya (nama, Tag, Attribute). Item backlog yang siap dikerjakan versi final dijadikan task di `Tasks_Handoff/`.
+- **Catat di Design Backlog:** Setiap greybox yang dibuat, atau kebutuhan model/UI/ikon/VFX/SFX/animasi yang ditemukan di desain maupun kode, **wajib langsung dicatat** di [[Design_Backlog]] beserta kontraknya (nama, Tag, Attribute). Item backlog yang siap dikerjakan versi final dijadikan catatan task di `Tasks/` ([[_Task_Template]]).
 
 ## 2. Standar Coding Luau & Arsitektur
 - **Modular & Bersih:** Kode wajib modular, terbaca jelas, mengikuti format **StyLua**, dan lulus linting **Selene** (`code/selene.toml`).
@@ -56,50 +61,18 @@ Aturan permanen untuk semua agen AI (**Claude Code** & **Google Antigravity**) d
 - **Jangan Ubah Makna:** Merapikan berarti memperjelas, **bukan** menambah atau mengurangi maksud. Jika ada bagian yang ambigu, catat apa adanya di [[Inbox]] sebagai pertanyaan terbuka, jangan ditebak.
 - **Tambahan dari AI Tetap Ditandai:** Detail yang ditambahkan agen (bukan dari user) tetap diberi penanda `*(AI)*` sesuai bagian 5.
 
-## 6. Protokol Multi-Agent: Pembagian Kerja & Fallback (`Claude Code <-> Antigravity/Gemini`)
-- **Memori Bersama:** Kedua agen bekerja di T3 Code dan berbagi `vault/` sebagai memori bersama. Status kerja *real-time* ada di [[Active_Work]].
-
-### 6.1 Peran
-- **Lead = Claude Code:** Mengerjakan semua tugas **Tier A**, memecah pekerjaan, menulis catatan handoff, dan mereview hasil.
-- **Executor = Antigravity (Gemini):** Mengerjakan tugas **Tier B** sesuai catatan handoff di `vault/Tasks_Handoff/` ([[_Task_Template]]).
-
-### 6.2 Klasifikasi Tugas (Jika Ragu → Anggap Tier A)
-- **Tier A — Kritis / Cornerstone (Claude):**
-  - Fondasi arsitektur: struktur Rojo Multi-Place, kontrak `shared/Net` (Remote), skema `Config` & `Types` ([[Rojo_and_MCP_Workflow]], [[Config_Design]]).
-  - Server Authority & anti-exploit, DataStore/Profile/Currency (Pearl/Black Pearl), monetisasi Robux (`MarketplaceService.ProcessReceipt`).
-  - Sistem inti: Map Generator hex, fisika/pergerakan kapal, Global Timer & Final Siege, sesi/teleport antar-Place.
-  - Refactor lintas modul, bug fatal (data hilang, crash server, celah exploit), dan keputusan desain besar.
-- **Tier B — Standar (Antigravity):**
-  - Fitur yang memakai kontrak yang **sudah ada**, layout UI/HUD, VFX/SFX, animasi/tween.
-  - Isi `Content_Lists/` & angka di `Config` (tanpa mengubah skema), catatan `References/`, bugfix lokal, dokumentasi.
-- **Eskalasi:** Jika tugas Tier B ternyata perlu mengubah kontrak/file Tier A, Executor **berhenti**, menulis alasannya di bagian "Catatan Handoff" tugas tersebut, dan menyerahkannya ke Lead.
-
-### 6.3 Handoff Claude → Antigravity
-- Lead membuat catatan di `vault/Tasks_Handoff/` memakai [[_Task_Template]] (Tujuan, Scope file, Kontrak Config/Remote, Definition of Done) dan mencatatnya di [[Active_Work]].
-- Executor hanya mengerjakan file dalam scope, lalu mengisi "Catatan Handoff" dan ubah status ke `Ready for Review`. Lead mereview sebelum status `Done`.
-
-### 6.4 Papan Status Bersama ([[Active_Work]])
-- Berisi: Lead saat ini, Mode (`Normal`/`Fallback`), tugas aktif, langkah terakhir yang selesai, langkah berikutnya, dan **file yang sedang dikunci**.
-- **Wajib diperbarui di setiap checkpoint kecil** (bukan hanya per-milestone), karena limit kuota bisa habis mendadak tanpa sempat menulis ringkasan.
-
-### 6.5 Mode Fallback (Limit Claude Habis)
-- **Pemicu:** User menyatakan Claude kena limit / Claude berhenti merespons.
-- Gemini membaca [[Active_Work]], [[00_Start_Here]], dan [[Changelog]], mengubah Mode menjadi `Fallback`, lalu menjadi **Lead sementara** dengan **wewenang penuh** termasuk tugas Tier A.
-- **Pengaman Fallback:**
-  - Setiap perubahan Tier A dicatat di [[Changelog]] dengan tag `*(Fallback)*` dan didaftar di bagian "Antrian Review Fallback" pada [[Active_Work]].
-  - Langkah yang tidak bisa dibatalkan (migrasi skema DataStore, publish Place, hapus data/aset) **ditunda atau wajib dikonfirmasi user** terlebih dahulu.
-  - Kerjakan dalam langkah kecil dan perbarui [[Active_Work]] di setiap checkpoint.
-
-### 6.6 Claude Kembali (Akhir Fallback)
-1. Gemini menyelesaikan langkah kecil yang sedang berjalan, lalu memperbarui [[Active_Work]].
-2. Claude membaca [[Active_Work]] dan **mereview semua perubahan bertag `*(Fallback)*`** (setujui → hapus tag, atau perbaiki).
-3. Claude mengembalikan Mode ke `Normal` dan menjadi Lead lagi; Gemini kembali ke tugas Tier B.
-
-### 6.7 Anti-Bentrok & Batas Scope
-- **Satu file = satu agen** dalam satu waktu, sesuai daftar kunci di [[Active_Work]]. Lepas kunci setelah selesai.
-- **Thread Paralel:** Patuhi scope di catatan `Tasks_Handoff/`. **Dilarang keras** mengedit atau me-refactor file di luar scope tugas.
+## 6. Kesinambungan Antar Sesi: Session Brief
+- **Tujuan:** Agen di chat baru (model apa pun) harus bisa langsung melanjutkan pekerjaan tanpa membaca seluruh riwayat. [[Session_Brief]] adalah **tour guide** untuk agen tersebut.
+- **Kapan Ditulis Ulang:** Setiap selesai pekerjaan **besar** — sistem/fitur selesai, keputusan desain besar, perubahan arsitektur, atau sebelum sesi berakhir. Lakukan **setelah** update vault biasa (bagian 7).
+- **Isi Wajib (Singkat, Maksimal ±1 Halaman):**
+  1. **Game Ini Apa:** 2–3 kalimat + link ke [[00_Start_Here]].
+  2. **Posisi Sekarang:** Sistem yang sudah jalan & terverifikasi, yang setengah jadi, dan yang belum dimulai.
+  3. **Kerjakan Berikutnya:** Daftar berurutan dengan alasan singkat dan file/dokumen yang perlu dibaca untuk tiap langkah.
+  4. **Cara Kerja Praktis:** Perintah penting (Rojo, StyLua, Selene), ID Place/Universe, cara menguji di Studio.
+  5. **Jebakan & Keputusan Terbuka:** Hal yang mudah salah, serta pertanyaan yang menunggu jawaban user (tautkan [[Inbox]]).
+- **Tulis Ulang, Bukan Menambah:** Session Brief selalu mencerminkan kondisi **terkini**. Riwayat tetap di [[Changelog]].
 - **Aturan Git Worktree:** Jika berjalan di Git Worktree terpisah, fokus **hanya** pada `code/src/` dan laporkan ringkasan perubahan di akhir respons agar pembaruan `vault/` dilakukan dari workspace utama tanpa konflik merge.
 
 ## 7. Protokol Update Vault (Per-Milestone)
-- **Update Langsung Per-Milestone:** Setiap kali menyelesaikan 1 fitur, memperbaiki bug, atau menetapkan keputusan desain baru (di workspace utama), **langsung** perbarui checklist status di [[00_Start_Here]], [[Changelog]], [[Bugs]], [[Active_Work]], dan [[Design_Backlog]] (jika ada greybox/kebutuhan aset baru). Jangan menunggu akhir sesi agar aman jika sewaktu-waktu terkena limit kuota.
-- **Perintah `"Sync vault"`:** Jika user mengetik `"Sync vault"`, segera rangkum semua perubahan sesi ini ke dalam file vault terkait agar siap dilanjutkan oleh agen/model mana pun.
+- **Update Langsung Per-Milestone:** Setiap kali menyelesaikan 1 fitur, memperbaiki bug, atau menetapkan keputusan desain baru (di workspace utama), **langsung** perbarui checklist status di [[00_Start_Here]], [[Changelog]], [[Bugs]], dan [[Design_Backlog]] (jika ada greybox/kebutuhan aset baru). Untuk pekerjaan besar, lanjutkan dengan menulis ulang [[Session_Brief]] (bagian 6). Jangan menunggu akhir sesi agar aman jika sewaktu-waktu terkena limit kuota.
+- **Perintah `"Sync vault"`:** Jika user mengetik `"Sync vault"`, segera rangkum semua perubahan sesi ini ke dalam file vault terkait dan tulis ulang [[Session_Brief]] agar siap dilanjutkan oleh agen/model mana pun.

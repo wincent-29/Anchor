@@ -4,6 +4,20 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **implementasi `co
 
 ---
 
+## 2026-12-11 — Main Game Tahap 1: Kapal Bisa Dilayarkan (Server Authority)
+- **Tipe:** `Feature` + `Design Decision` (ada perubahan pada `code/src/`; rencana 3 tahap disetujui user: 1 kapal berlayar → 2 Map Generator hex → 3 meriam)
+- **Keputusan:** Place 2 memakai **Server Authority** Roblox (`Workspace.AuthorityMode = Server`, diset user di Studio): server sumber kebenaran, juru mudi merasakan kemudi instan lewat prediksi klien. Input memakai **Input Action System** (`InputContext`/`InputAction`).
+- **Kode:**
+  - `shared/Config/ShipsConfig.luau` (`Config.Ships`, baru): 3 tingkat layar (`Anchored`/`Half Sail`/`Full Sail`), statistik `StarterShip` (kecepatan, akselerasi, belok, `MinTurnMultiplier`, HP 900, `Draft`), Grounding, Push, fisika apung, kamera Drone View. Angka awal *(AI)*.
+  - `shared/Config/WorldConfig.luau` (`Config.World`, baru): permukaan laut, ukuran laut, Fort, pulau uji, lebar/kedalaman beting.
+  - `game/Replicated/ShipSimulation.luau` (→ `ReplicatedStorage.GameShared`, baru): simulasi bersama via `RunService:BindToSimulation` — layar naik/turun per tekan, Dynamic Turning, kandas (raycast di depan haluan ke `Landmasses`/terrain lebih dangkal dari `Draft`), damage saat memaksa layar terbuka ketika kandas, Push mundur terukur, respawn di dermaga. Kapal digerakkan `LinearVelocity` (bidang XZ) + `AlignOrientation` + `AlignPosition` sumbu Y (mengapung).
+  - `game/Server/Services/WorldService.luau` (baru): greybox laut terrain (sisa terrain lama di place dibersihkan), pulau Fortress + pulau uji dengan cincin beting, `SpawnLocation` dipindah ke Fort.
+  - `game/Server/Services/ShipService.luau` (baru): clone kapal sesi di dermaga Fort, `InputContext` "ShipControls" per pemain (aktif hanya untuk juru mudi), prompt **Take the Helm** (hanya anggota kru), lepas kemudi = Jump, prompt **Push Ship** (hanya saat kandas, cooldown), kru diletakkan di `DeckSpawn`, kapal HP 0 → respawn di dermaga.
+  - `game/Client/Controllers/ShipController.luau` (baru): kamera Drone View saat memegang kemudi, HUD kapal greybox (kecepatan, layar, HP, peringatan kandas) untuk pemain di atas kapal, tombol sentuh diikat ke `InputAction` lewat `InputBinding.UIButton`.
+- **Studio Place 2:** objek prototipe lama di Workspace dipindah ke `ServerStorage.LegacyPrototype` (tidak dihapus); template greybox baru `ServerStorage.Assets.Ships.StarterShip` (haluan −Z, part unanchored + WeldConstraint ke `Hull`). **Place 2 harus disimpan.**
+- **Uji Studio (Play, 1 pemain):** spawn di dek, ambil kemudi, W/S tingkat layar, belok D (haluan berputar ±60°, kapal tetap tegak), kandas di beting pulau uji (berhenti + damage 15/dtk saat layar terbuka, 0 saat layar turun, prompt Push muncul), Push melepaskan kapal, tombol sentuh `Sail +` sampai ke server, lepas kemudi (kamera & kontrol kembali), kru tetap berdiri di dek saat kapal melaju, respawn dermaga — semua lolos tanpa error.
+- **Belum:** uji multi-pemain (prediksi kapal di klien non-juru-mudi), uji di HP sungguhan, kapal tenggelam karena lubang (sistem repair), muatan hilang saat tenggelam (sistem barrel).
+
 ## 2026-12-11 — Animasi UI v2 dari Analisis Frame Video Referensi
 - **Tipe:** `Feature` + `Design Decision` (ada perubahan pada `code/src/`; arahan user: atur sesuai filosofi game)
 - **Analisis:** video `showcase animasi.mp4` dibedah frame demi frame; hasil, koreksi, dan frame kunci digabung ke [[Ref_UI_Animation_System]] (bagian 10–11, 5 gambar `Ref_UI_Animation_Frames_*`). Koreksi: timing asli lebih cepat; Profile/Settings memakai modal swap; HUD samping justru menyingkir saat party.

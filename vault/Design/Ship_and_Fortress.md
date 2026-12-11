@@ -1,7 +1,7 @@
 # Ship & Fortress
 
 > [!NOTE]
-> **Status:** Planned (Blueprint — Belum Ada Implementasi di `code/src/`)  
+> **Status:** Sebagian Implemented — bagian 3 (pergerakan kapal, kandas, Push, respawn dermaga) ada di `code/src/game/` sejak 2026-12-11; bagian lain masih Planned (Blueprint)  
 > Terkait: [[00_Start_Here]] | [[Core_Loop_and_Progression]] | [[Entities_and_AI]] | [[Systems_and_UX]] | [[Ship_Components_and_Tools]]
 
 ## 1. Komponen Kapal, Transmog & Nameplate
@@ -40,6 +40,12 @@
   - Memaksakan kapal terus melaju saat kandas menimbulkan damage ke hull.
   - **Bebaskan Kapal (`ProximityPrompt` "Dorong Kapal"):** Ditempatkan di sisi lambung untuk memberi gaya dorong terukur menjauhi daratan. **Dilarang** mengandalkan fisika tabrakan badan karakter Roblox (rawan bug & melontarkan pemain).
 - **Kapal Tenggelam/Hancur:** Kapal respawn kembali ke dermaga Fort, tetapi **seluruh Resource dan Treasure yang sedang dibawa di kapal hilang**.
+- **Detail Implementasi Tahap 1** *(AI)* (Implemented 2026-12-11; angka di `Config.Ships`):
+  - **Kemudi:** prompt "Take the Helm" di `HelmSeat` (hanya anggota kru); lepas dengan tombol Jump. Hanya satu juru mudi; pemain lain bebas bergerak di dek dan ikut terbawa kapal.
+  - **3 tingkat layar** sebagai pengganti gas: `Anchored` → `Half Sail` → `Full Sail` (W/S atau tombol `Sail +/-`), belok A/D atau tombol `<`/`>`. Kapal tetap tidak bisa mundur.
+  - **Kandas:** dicek dari titik di depan haluan; dasar laut lebih dangkal dari `Draft` kapal = kandas. Setiap pulau dikelilingi **cincin beting** agar kapal kandas sebelum menabrak daratan. Damage hanya bila layar tetap terbuka saat kapal sudah berhenti.
+  - **Push Ship:** prompt di kedua sisi lambung, muncul hanya saat kandas; mendorong kapal mundur pelan beberapa detik (cooldown).
+  - **Server Authority:** simulasi kapal dijalankan bersama di server & klien (prediksi), jadi kemudi terasa instan tanpa memberi klien kuasa atas posisi kapal.
 
 ## 4. Sistem Meriam (Manual Minigame vs Cannoneer AI)
 - **Alur Manual:**

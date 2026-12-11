@@ -50,7 +50,7 @@ Legenda: `[ ]` Planned | `[/]` In Progress | `[x]` Implemented
 - [ ] Planned — Hex Map UI & Random Events Laut (Badai, Kabut Tebal, Monster Laut) ([[Map_and_Exploration]])
 
 ### Place 2: Kapal, Fortress & Pertempuran
-- [ ] Planned — Pergerakan Kapal (Helm Drone View, Dynamic Turn, Grounding, `ProximityPrompt` Dorong Kapal) ([[Ship_and_Fortress]])
+- [/] In Progress — Pergerakan Kapal (Helm Drone View, Dynamic Turn, Grounding, `ProximityPrompt` Dorong Kapal): Tahap 1 selesai & terverifikasi 1 pemain di Studio — Server Authority + simulasi bersama `GameShared/ShipSimulation`, `ShipService` (kemudi, Push, kru di dek, respawn dermaga), `WorldService` (laut & pulau greybox), HUD kapal + tombol sentuh greybox. Sisa: uji multi-pemain & HP sungguhan ([[Ship_and_Fortress]])
 - [ ] Planned — Sistem Repair Kapal (Bagian Hull Dinamis, 5 Tingkat Lubang Air + DOT) ([[Ship_and_Fortress]])
 - [ ] Planned — Meriam Bird's-Eye Minigame (Timing Bar, Crunchy Feedback) & Senjata Darat ([[Ship_and_Fortress]], [[Entities_and_AI]])
 - [ ] Planned — Fortress Layer 1 (HP/Repair, Upgrade Gold, Merchant Reset 5 Menit, Fort Barrels) ([[Ship_and_Fortress]])
@@ -77,6 +77,7 @@ Legenda: `[ ]` Planned | `[/]` In Progress | `[x]` Implemented
 3. ~~Player Data Lobby~~ — selesai & terverifikasi 2026-12-11.
 4. **Greybox Lobby:** ~~Hosting/Crew + Play Menu~~ selesai 2026-12-11. ~~Dock + kapal greybox & Pre-Departure Staging~~ selesai 2026-12-11. ~~Buat Place 2 & isi `MainGamePlaceId`~~ selesai 2026-12-11. Sisa: uji Set Sail di server live; uji multi-pemain. ~~Plot Showcase~~ selesai 2026-12-11.
 5. Isi batch awal konten MVP di `Content_Lists/` & finalisasi [[Inbox]] saat menyusun `Config`.
+6. **Gameplay inti Main Game (3 tahap, disetujui user 2026-12-11):** ~~Tahap 1 kapal bisa dilayarkan~~ selesai 2026-12-11 (sisa uji multi-pemain) → Tahap 2 Map Generator hex → Tahap 3 meriam bird's-eye.
 
 ---
 

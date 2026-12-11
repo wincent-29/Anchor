@@ -13,5 +13,7 @@ return Freeze.deep({
 	Lobby = require(script.LobbyConfig),
 	Modes = require(script.ModesConfig),
 	Session = require(script.SessionConfig),
+	Ships = require(script.ShipsConfig),
 	Ui = require(script.UiConfig),
+	World = require(script.WorldConfig),
 })

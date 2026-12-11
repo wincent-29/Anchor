@@ -7,6 +7,6 @@ return {
 		Easy = { LayerCount = 3 },
 		Medium = { LayerCount = 3 },
 		Hard = { LayerCount = 4, UnlocksLateGameOnWin = true },
-		Extreme = { LayerCount = 4 },
+		Extreme = { LayerCount = 4, RequiresLateGame = true },
 	},
 }

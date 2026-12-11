@@ -53,12 +53,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "References/_Reference_Template.md",
+                "file": "Content_Lists/Roles_and_Buffs.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "_Reference_Template"
+              "title": "Roles_and_Buffs"
             }
           }
         ],
@@ -140,7 +140,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "References/_Reference_Template.md",
+                "file": "Content_Lists/Roles_and_Buffs.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -230,6 +230,8 @@
   },
   "active": "6fc10816325cd5ff",
   "lastOpenFiles": [
+    "Tasks_Handoff/_Task_Template.md",
+    "Architecture/Config_Design.md",
     "file:C:/Users/wince/Downloads/AoL 15 Forms-20261202111713 (1).pdf",
     "robloxgame/Welcome.md",
     "robloxgame/Untitled.md",
@@ -240,7 +242,6 @@
     "Content_Lists/Ship_Components_and_Tools.md",
     "Content_Lists/Roles_and_Buffs.md",
     "Architecture/Rojo_and_MCP_Workflow.md",
-    "Architecture/Config_Design.md",
     "Architecture/Asset_Pipeline.md",
     "Design/Map_and_Exploration.md",
     "Logs/Changelog.md",

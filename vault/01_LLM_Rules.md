@@ -13,6 +13,12 @@ Aturan permanen untuk semua agen AI (**Claude Code** & **Google Antigravity**) d
   - **Early–Mid Game:** Kunci ketat pada tema **Pirate Murni** (kapal, musuh, role makin besar/kokoh/kuat secara intuitif).
   - **Late–Endgame:** Buka tema **Ekspansi Fantasi** (Kapal Orc, Class Vampire, dll.) **HANYA** setelah `UnlockedLateGame = true` (menang Mode Hard minimal 1x).
 
+## 1.0 Bahasa In-Game: Bahasa Inggris
+- **Semua teks yang dilihat pemain wajib berbahasa Inggris:** label & tombol UI, notifikasi/toast, pesan error dari server, pesan kick, nama item/role/musuh/mode, deskripsi, tutorial, dan papan informasi di dunia game.
+- **Yang Tetap Bahasa Indonesia:** isi `vault/`, komentar kode, nama catatan desain, dan komunikasi dengan user.
+- **Nama Internal Tetap Konsisten:** Nama instance, Tag, Attribute, key Config, dan nama aksi Remote ditulis dalam bahasa Inggris (sudah menjadi standar kode).
+- **Persiapan Lokalisasi:** Kumpulkan teks pemain di satu tempat per modul agar nanti mudah dipindah ke `LocalizationService` jika game diterjemahkan ke bahasa lain.
+
 ## 1.1 Prioritas Pengerjaan: Kode Dulu, Visual Greybox
 - **Kode Adalah Prioritas Utama:** Kerjakan logika game lebih dulu — arsitektur, kontrak Remote/`Config`, server authority, data, dan mekanik inti — sebelum menyentuh aset visual final.
 - **Greyboxing untuk Semua yang Butuh Desain:** Model 3D, peta/pulau, prefab kapal/Fort, UI/HUD, dan VFX yang belum punya aset final **cukup dibuat versi greybox**:

@@ -159,7 +159,7 @@ local function onPlayerAdded(player: Player)
 	end
 
 	if not profile then
-		player:Kick("Data kamu gagal dimuat. Silakan masuk lagi sebentar lagi.")
+		player:Kick("Your data failed to load. Please rejoin in a moment.")
 		return
 	end
 

@@ -19,7 +19,7 @@ Legenda: `[ ]` Planned | `[/]` In Progress | `[x]` Implemented
 
 ### Place 1: Lobby & Metagame
 - [ ] Planned — Dock Multi-Lokasi, Plot Showcase & Mannequin Stats ([[Core_Loop_and_Progression]])
-- [ ] Planned — Hosting, Play Menu, Invite/Ask-to-Join & Pre-Departure Staging ([[Core_Loop_and_Progression]])
+- [/] In Progress — Hosting, Play Menu, Invite/Ask-to-Join: `LobbyServer/Services/CrewService` + greybox Play Menu selesai; **Start/teleport menunggu Place 2** (`CrewConfig.MainGamePlaceId`); Pre-Departure Staging belum ([[Core_Loop_and_Progression]])
 - [ ] Planned — Lobby Shops: Ship Components + Transmog + Nameplate Filter, Buffs, Ship Crew AI, Daily Quest ([[Core_Loop_and_Progression]], [[Ship_and_Fortress]])
 - [ ] Planned — Gacha Reroll Stats & Role Proficiency Gate ([[Core_Loop_and_Progression]])
 
@@ -55,7 +55,7 @@ Legenda: `[ ]` Planned | `[/]` In Progress | `[x]` Implemented
 1. ~~Fondasi Rojo Multi-Place~~ — selesai 2026-12-11.
 2. ~~Kerangka `shared` (Config, Net, Types, Utils)~~ — selesai & terverifikasi di Studio 2026-12-11.
 3. ~~Player Data Lobby~~ — selesai & terverifikasi 2026-12-11.
-4. **Greybox Lobby (Tier A+B):** Dock & Play Menu polos → Hosting/Staging → Teleport ke Place 2 (perlu Place 2 dibuat di universe yang sama).
+4. **Greybox Lobby (Tier A+B):** ~~Hosting/Crew + Play Menu~~ selesai 2026-12-11. Sisa: buat **Place 2 (Main Game)** di universe yang sama → isi `CrewConfig.MainGamePlaceId` → uji Start di server live; greybox Dock & Plot Showcase; Pre-Departure Staging.
 5. Isi batch awal konten MVP di `Content_Lists/` & finalisasi [[Inbox]] saat menyusun `Config`.
 
 ---

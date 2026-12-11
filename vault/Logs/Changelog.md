@@ -4,6 +4,27 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **implementasi `co
 
 ---
 
+## 2026-12-11 — Aturan Bahasa In-Game: Bahasa Inggris
+- **Tipe:** `Docs / Workflow` + `Code (Tier B: teks)`
+- **Ringkasan:**
+  - [[01_LLM_Rules]] bagian **1.0** baru: semua teks yang dilihat pemain (UI, notifikasi, pesan error/kick, nama konten) wajib bahasa Inggris; vault, komentar kode, dan komunikasi dengan user tetap bahasa Indonesia. Ringkasan disalin ke `CLAUDE.md`/`AGENTS.md` dan `code/CLAUDE.md`/`code/AGENTS.md` (tetap identik).
+  - Menerjemahkan semua teks pemain yang sudah ada ke bahasa Inggris: pesan `CrewService`, label/tombol/toast `PlayMenuController` (misal `Create Crew`, `Your Crew`, `Active Crews`, `Leave Crew`, `Set Sail!`), dan pesan kick `PlayerDataService`. Nama instance/kontrak UI tidak berubah.
+  - Terverifikasi di Studio (screenshot Play Menu & pesan error server berbahasa Inggris).
+
+## 2026-12-11 — Hosting / Crew Lobby & Greybox Play Menu
+- **Tipe:** `Code (Tier A)` + greybox UI
+- **Ringkasan:**
+  - **Kontrak Remote baru** (`Net/Definitions`): `CrewAction` (RemoteFunction, klien→server, `(action, payload) -> { Ok, Error }`), `CrewListChanged` (Event, server→klien, daftar kru per pemain), `CrewNotify` (Event, server→klien, undangan/permintaan/kick/error). Hanya dibuat di Place `Lobby`.
+  - `Shared.Config.Crew` (`CrewConfig.luau`) *(AI)*: `MainGamePlaceId = 0` (belum ada Place 2), kapasitas default 4 (sementara sampai Hull ada), visibilitas `Public`/`Friends`/`InviteOnly`, masa berlaku & cooldown undangan/Ask to Join, rate limit aksi. `ModesConfig`: `Extreme.RequiresLateGame = true`.
+  - `Shared.Types`: `CrewInfo`, `CrewMemberInfo`, `CrewNotification`, `CrewVisibility`, `CrewStatus`.
+  - `LobbyServer/Services/CrewService`: aksi `Host`, `UpdateSettings`, `Join`, `AskToJoin`, `RespondJoinRequest`, `Invite`, `RespondInvite`, `Leave`, `Kick`, `Start`. Validasi server: rate limit, tipe/rentang argumen, hak host, status kru, kapasitas, unlock mode Extreme untuk **semua** anggota *(AI)*, cooldown anti-spam, cek ulang state setelah yield. Host keluar → host pindah ke anggota berikutnya; kru kosong dihapus.
+  - Aturan visibilitas *(AI)*: `Public` = Join langsung; `Friends` = teman host Join langsung, lainnya Ask to Join; `InviteOnly` = lewat undangan atau Ask to Join yang disetujui host.
+  - `Start`: `TeleportAsync` semua anggota sekaligus ke `MainGamePlaceId` dengan `TeleportOptions.ReservedServerId = GenerateGUID` (pengganti `ReserveServer` yang deprecated); gagal teleport → status kru kembali `Open` + notifikasi. Ditolak di Studio dan saat `MainGamePlaceId = 0`.
+  - `Shared.Ui.Greybox`: helper UI greybox (frame, label, tombol ≥44px untuk mobile, list, row).
+  - Greybox Play Menu `LobbyClient/Controllers/PlayMenuController` ([[Design_Backlog]] LB-04 → `Greybox`).
+  - **Verifikasi Studio (1 pemain):** semua input ilegal ditolak (aksi tak dikenal, mode palsu, Extreme terkunci, NaN/99 pemain, payload string, kick diri sendiri, undang pemain palsu); Host → UpdateSettings → Leave berjalan dan UI ikut berubah; Start ditolak dengan pesan jelas; spam 12× → 5 kena rate limit. **Belum diuji:** alur multi-pemain (Join/Invite/Ask/Kick antar 2 klien) dan teleport live.
+  - Catatan: di Windows, Rojo kadang mengirim file **baru** dua kali ke Studio (modul ganda); `Loader` mendeteksinya. Solusi: hapus salinan ganda di Studio atau Connect ulang plugin.
+
 ## 2026-12-11 — Player Data (Profile DataStore) & Greybox HUD Mata Uang
 - **Tipe:** `Code (Tier A)`
 - **Ringkasan:**

@@ -23,6 +23,14 @@ export type Definition = {
 local Definitions: { [string]: Definition } = {
 	-- Server mengirim snapshot profil (mata uang, unlock, stats) untuk tampilan UI.
 	ProfileChanged = { Kind = "Event", Direction = "ServerToClient", Places = { "Lobby", "Game" } },
+
+	-- Crew Lobby: semua aksi pemain (Host, Join, AskToJoin, Invite, Respond*, Leave, Kick, UpdateSettings, Start).
+	-- Argumen: (action: string, payload: table?) -> { Ok: boolean, Error: string? }. Server memvalidasi semuanya.
+	CrewAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Lobby" } },
+	-- Daftar semua kru aktif di server Lobby ini (dikirim ulang setiap ada perubahan).
+	CrewListChanged = { Kind = "Event", Direction = "ServerToClient", Places = { "Lobby" } },
+	-- Notifikasi personal: undangan masuk, permintaan join, di-kick, gagal teleport, dll.
+	CrewNotify = { Kind = "Event", Direction = "ServerToClient", Places = { "Lobby" } },
 }
 
 return Definitions

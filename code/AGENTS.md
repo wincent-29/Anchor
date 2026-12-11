@@ -13,6 +13,7 @@ Otak eksternal proyek berada di folder induk workspace utama:
 - **Anti-Asumsi:** Jangan berasumsi modul, `RemoteEvent`, atau sistem sudah ada sebelum mengecek isi aktual `code/src/`.
 - **Struktur Multi-Place Rojo:** Kode dipisah ke `code/src/shared`, `code/src/lobby`, dan `code/src/game` (lihat `vault/Architecture/Rojo_and_MCP_Workflow.md`).
 - **Terpusat & Modular:** Jangan taruh skrip langsung di Workspace/Tool/GUI; gunakan `CollectionService` Tags. Semua angka balancing wajib di `Config` ModuleScript di `ReplicatedStorage`.
+- **Bahasa In-Game = Inggris:** Semua teks yang dilihat pemain (UI, notifikasi, pesan error/kick) wajib bahasa Inggris; komentar kode boleh bahasa Indonesia (`vault/01_LLM_Rules.md` bagian 1.0).
 - **Kode Dulu, Visual Greybox:** Utamakan logika. Aset yang belum final (model, UI, VFX) cukup greybox dengan nama/Tag/Attribute final agar kode tidak bergantung pada visual (`vault/01_LLM_Rules.md` bagian 1.1).
 - **Design Backlog:** Greybox baru atau kebutuhan aset dicatat di `vault/Logs/Design_Backlog.md` (dari worktree: laporkan di ringkasan akhir respons agar dicatat dari workspace utama).
 - **Kualitas Kode:** Rapi, modular, sesuai format **StyLua**, dan lulus linting **Selene** (`selene.toml`).

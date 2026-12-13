@@ -50,6 +50,16 @@ return {
 		DividerWidth = 3,
 	},
 
+	-- Peringatan Aggressive Wave & bar HP Fortress (di bawah bar atas).
+	Wave = {
+		Top = 58, -- piksel dari tepi atas
+		Width = 340,
+		AlertHeight = 28,
+		FortressHeight = 18,
+		FortressLinger = 5, -- dtk bar HP Fortress tetap tampil setelah HP-nya berubah
+		UpdateInterval = 0.1,
+	},
+
 	Feed = { MaxEntries = 3, Lifetime = 2.6 },
 
 	-- Mode aktivitas kapal: selama aktif, HUD di SecondaryHud disembunyikan kecuali yang disebut `Hud`, panel ditutup,

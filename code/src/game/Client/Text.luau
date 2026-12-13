@@ -1,5 +1,5 @@
 --!strict
--- Semua teks pemain untuk Bag, Hotbar, stok kapal, map, peta harta, dan Merchant (bahasa Inggris).
+-- Semua teks pemain untuk Bag, Hotbar, stok kapal, map, peta harta, Merchant, dan Aggressive Wave (bahasa Inggris).
 
 return {
 	Panel = {
@@ -65,6 +65,17 @@ return {
 	},
 	Enemy = {
 		Gold = "%s defeated! +%d Gold each",
+	},
+	Wave = {
+		Incoming = "RAIDERS INCOMING!",
+		Active = "RAIDERS!  Ships left: %d",
+		HitsFortress = "RAIDERS AT YOUR FORTRESS!  Ships left: %d",
+		Fortress = "Fortress  %d / %d",
+		Events = {
+			Omen = "Dark sails on the horizon... someone smells your loot.",
+			Defeated = "Raid defeated! The sea is calm for now.",
+			Retreated = "The raiders sail away.",
+		} :: { [string]: string },
 	},
 	Dig = "Dig %d/%d",
 	Place = "Place",

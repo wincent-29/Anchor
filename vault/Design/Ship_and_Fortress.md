@@ -79,7 +79,8 @@
 ## 5. Fortress (Layer 1) & Merchant
 - **Jantung Sesi:** Markas tetap di pusat map (Layer 1). Bisa diperbaiki menggunakan **Kayu** dan di-upgrade menggunakan **Gold**. Jika HP Fort mencapai `0`, sesi berakhir (**Kalah**).
 - **Gaya Arsitektur Fortress & Dermaga:** ikuti [[World_Art_Rules]] bagian 5–6 (ukuran, kit modular, interior, kolisi, dermaga kayu). Dengan *footprint* yang sama, visual naik mengikuti level upgrade Fort: palisade kayu → benteng batu potong → citadel bertingkat *(AI)*.
-- **Pertahanan:** Diisi oleh [[Entities_and_AI|Fortress Garrison NPC]]. Tidak ada serangan berkala ke Fort saat eksplorasi — serangan besar ke Fort hanya terjadi pada **Final Siege** ([[Entities_and_AI]]).
+- **Pertahanan:** Diisi oleh [[Entities_and_AI|Fortress Garrison NPC]]. Musuh Roaming tidak menyerang Fort; yang menyerang hanya **Aggressive Wave** (bila kru kabur ke Fortress) dan **Final Siege** ([[Entities_and_AI]] bagian 2).
+- **HP & perbaikan (greybox 2026-12-13)** *(AI)*: 3000 HP. Titik perbaikan di dekat Merchant: tahan `R`, maksimal 5 Wood per sekali tahan, 1 Wood = 40 HP. Bar HP Fortress hanya muncul saat diserang atau HP-nya baru berubah. Angka di `Config.Fortress`.
 - **Merchant Fort:**
   - Tempat jual Treasure menjadi Gold, beli item/Garrison NPC, dan tukar Resource.
   - **Jual Treasure (keputusan user 2026-12-13, greybox):** peti **tidak perlu dibawa** ke depan Merchant. Mendekati Merchant langsung membuka panel berisi daftar peti milik kru, dengan pilihan **jual satu** atau **jual semua**. Sumber data: `ReplicatedStorage.CrewTreasures` (terisi otomatis begitu peti dipegang atau masuk kapal).

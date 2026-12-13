@@ -5,6 +5,15 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-13 — Aggressive Wave & HP Fortress (Main Game, `GM-19` greybox)
+- **Tipe:** `Feature` greybox (baru: server `ReturnIntentService`, `AggressiveWaveService`, `FortressService`, folder `Server/Waves`; klien `WaveController`; `Config.AggressiveWave`, `Config.Fortress`; musuh `RaiderSloop`)
+- **Keputusan user:** wave dipicu oleh peluang kru pulang ke Fortress, bukan acak atau waktu; kekuatannya mempertimbangkan persediaan kru, tetapi hampir tidak di Hard & Extreme; ada cooldown setelah wave selesai yang berakhir setelah beberapa menit atau saat berhenti di Fortress; **wave boleh menyerang kapal dan Fortress** sebagai hukuman kabur. Detail: [[Entities_and_AI]] 2.1.
+- **Cara mengatur:** semua di `AggressiveWaveConfig` (bobot & ambang skor, tabel per mode, jarak muncul, cooldown); HP & perbaikan di `FortressConfig`. Panel DEV: skor pulang beserta rinciannya, `Force Wave`, `Reset Wave`, `Fort HP`.
+- **Kontrak baru:** Attribute Workspace `WavePhase`, `WaveShips`, `WaveHitsFortress`, `FortressHealth`, `FortressMaxHealth`; `GameNotify` tipe `Wave`; ScreenGui `WaveHud`; Part `RepairPost`. Peluru hanya merusak sasaran tim lawan (peluru kru tidak merusak Fortress sendiri).
+- **Keputusan *(AI)*, menunggu user:** semua angka; HP Fortress tidak turun di bawah 20% karena wave (layar kalah belum ada); wave mundur bila kapal pemain tenggelam atau setelah 5 menit; separuh wave menyerang Fortress; perbaikan Fortress memakai Wood.
+- **Jebakan:** Attribute teks Roblox maksimal 50 huruf; lebih dari itu error dan loop service-nya mati.
+- **Teruji (Play, 1 pemain, PC, mode Easy):** harta 700 Gold sambil diam = skor 31 tanpa wave; berlayar pulang = 65 setelah ±5 detik → peringatan → kapal muncul di depan → masuk Layer 1 → Fortress ditembak; wave kalah → cooldown → siap lagi setelah berlabuh; kapal tenggelam → wave mundur & hilang; 3 kapal sekaligus tidak menumpuk; batas 20% HP; perbaikan 5 Wood = +200 HP. Tabel kekuatan 4 mode dihitung langsung dan sesuai rancangan. **Belum:** cooldown habis karena waktu (5 menit), 2+ pemain, wave sungguhan di mode selain Easy, HP & gamepad, keseimbangan angka. Suara peringatan belum ada.
+
 ## 2026-12-13 — Mode Aktivitas, 4 Tipe Kabut, & Musuh per Layer (Main Game)
 - **Tipe:** `Feature` + revisi greybox (baru, semua di klien: `Activity`, `ActivityController`, `Fog/FogPart`, `Fog/BoundaryFog`, `Fog/IslandFog`; `FogController` ditulis ulang)
 - **Keputusan user:** meriam tidak bisa diduduki tanpa Cannonball; UI lain mati saat mengemudi, menembak, atau menambal; musuh baru dibuat saat layernya terbuka; 4 tipe kabut; kapal musuh tidak menumpuk. **Sinematik layer terbuka disetujui tetapi ditunda**, desainnya di [[Map_and_Exploration]] 3.1.
@@ -40,16 +49,10 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Keputusan *(AI)*, menunggu user:** merchant pulau hanya menjual barang dan tidak membeli Treasure; pulau besar = Tipe 3 (peluang 60%, 1–2 per peta); kapal harus ≤ 140 stud untuk menjual; pembagian dibulatkan ke atas per peti; hanya pemain yang sedang online mendapat bagian; semua harga & stok.
 - **Teruji (Play, 1 pemain, PC & simulasi iPhone 17 Pro):** jual, beli, stok habis, restock lewat panel dev, kapal jauh/tenggelam, 6 permintaan jual serentak dibayar sekali, peti dipegang / ditaruh di darat / di dek, jual sambil memegang saat kapal jauh, kapal tenggelam atau pembawa mati saat memegang peti, permintaan tidak sah ditolak. **Belum:** pembagian & kirim Gold dengan 2+ pemain, restock otomatis setelah 5 menit, gamepad, HP asli.
 
-## 2026-12-13 — Panel Developer (Main Game, hanya Studio)
-- **Tipe:** `Feature` alat uji (baru: server `DevService`, `World/SeaFinder`; klien `DevPanelController`; `GameShared/FlySimulation`; `Config.Dev`)
-- **Isi (tombol `F2` atau `DEV`):** terbang + kecepatan, kecepatan jalan, kebal, pulihkan HP; lompat ke Layer 1..n / Final (maju & mundur, bisa ikut membawa kapal); teleport Fortress, kapal, pulau berikutnya, X terdekat; isi/kosongkan Backpack & stok kapal, Treasure langsung di tangan; panggil kapal ke laut terdekat, ke dermaga, atur HP, tenggelamkan; munculkan semua X, isi ulang container.
-- **Kontrak baru:** Remote `DevAction` (tanpa penerima di luar Studio); Attribute `ShipControls.<Kapal>.MoveCount`/`MoveCFrame` (pindah kapal tanpa efek tenggelam); Player `DevFlySpeed`, `DevGodMode`.
-- **Keputusan user:** greybox berikutnya cukup bentuk dasar + warna / tulisan, tanpa animasi (aturan di `AGENTS.md` 3). Greybox yang sudah ada tidak diubah.
-- **Teruji (Play, 1 pemain, mode Easy):** semua perintah, permintaan tidak sah ditolak, terbang di udara & bawah air, posisi klien = server, pindah saat duduk di kemudi. **Belum:** 2+ pemain, mode 4 layer, layar HP.
-
 ---
 
 # Daftar Judul di Arsip ([[Changelog_Archive]])
+- 2026-12-13 — Panel Developer (Main Game, hanya Studio)
 - 2026-12-13 — Revisi Prototipe: Panel Slot, Treasure Fisik, & HUD Kapal (Main Game)
 - 2026-12-13 — Prototipe Resource, Hotbar, & Peta Harta (Main Game, `GM-08`–`GM-11`)
 - 2026-12-13 — Post Plaza, Shipwright di Panggung, & Papan Hall of Fame (`LB-16`, `LB-17` model)

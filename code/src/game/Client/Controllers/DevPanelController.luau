@@ -42,11 +42,12 @@ local TEXT = {
 		AlreadyOwned = "You already hold that tool or a better one. Press Reset Tools.",
 		HotbarFull = "Hotbar is full. Press Reset Tools.",
 		HandsFull = "Stand up with empty hands first.",
+		WaveRunning = "A wave is already running. Press Reset Wave first.",
 		Invalid = "Invalid value.",
 		Failed = "Command failed. Check the Output window.",
 	} :: { [string]: string },
 	Ready = "Ready",
-	Info = "Seed %s\nLayer %d / unlocked %d of %d\nPos %d, %d, %d\nShip HP %d",
+	Info = "Seed %s\nLayer %d / unlocked %d of %d\nPos %d, %d, %d\nShip HP %d\nWave: %s\nReturn score %s\n%s",
 }
 
 type Limits = { Default: number, Min: number, Max: number }
@@ -363,6 +364,8 @@ local function buildCombat()
 		setOn(freeze, Workspace:GetAttribute("DevEnemiesFrozen") == true)
 	end)
 	row({ freeze, command("Kill All Enemies", "KillEnemies") })
+	row({ command("Force Wave", "ForceWave"), command("Reset Wave", "ResetWave") })
+	row({ command("Fort HP 100%", "FortressHealth", 1), command("Fort HP 50%", "FortressHealth", 0.5) })
 end
 
 local function buildShip()
@@ -452,7 +455,10 @@ local function watchInfo(info: TextLabel, panel: GuiObject)
 				math.round(position.X),
 				math.round(position.Y),
 				math.round(position.Z),
-				math.round(shipHealth())
+				math.round(shipHealth()),
+				tostring(Workspace:GetAttribute("WavePhase") or "-"),
+				tostring(Workspace:GetAttribute("DevReturnScore") or "-"),
+				tostring(Workspace:GetAttribute("DevReturnParts") or "")
 			)
 		end
 		task.wait(DevConfig.InfoInterval)
@@ -513,7 +519,7 @@ function DevPanelController:Start()
 	GameInput.onPressed("ToggleDevPanel", toggle)
 
 	status = label(TEXT.Ready, 36, COLORS.Text)
-	local info = label("", 72, COLORS.Text)
+	local info = label("", 140, COLORS.Text)
 	buildMovement()
 	local progressOrder = order
 	order += 10 -- tempat untuk bagian Game Progress

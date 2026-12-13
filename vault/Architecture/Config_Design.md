@@ -17,7 +17,9 @@ Setiap domain memiliki ModuleScript sendiri yang bisa dibaca Server (sumber otor
 | `ClassesConfig.luau` | Player Classes (kepemilikan, class gratis, kapasitas Bag dinamis, passive, active skill, proficiency gate, rentang reroll). **Role** hanya untuk Ship Crew AI (masuk `AICrewConfig`). |
 | `AICrewConfig.luau` | Ship Crew AI permanen (gimmick, base stat, harga) — **terpisah dari Garrison** |
 | `GarrisonConfig.luau` | Fortress Garrison NPC per-sesi (stat versi Gold vs Rescue, harga Merchant) |
-| `EnemiesConfig.luau` *(ada)* | Musuh Roaming darat & kapal (HP, damage, AI, Gold, waktu muncul lagi). Musuh baru = 1 entri. Aggressive Wave & Boss menyusul |
+| `EnemiesConfig.luau` *(ada)* | Musuh Roaming darat & kapal (HP, damage, AI, Gold, waktu muncul lagi). Musuh baru = 1 entri. Kapal wave: `RaiderSloop`. Boss menyusul |
+| `AggressiveWaveConfig.luau` *(ada)* | Bobot skor pulang, kekuatan per mode, kemunculan, dan cooldown Aggressive Wave |
+| `FortressConfig.luau` *(ada)* | HP Fortress, batas kerusakan dari wave, dan biaya perbaikan |
 | `CombatConfig.luau` *(ada)* | Meriam (damage, jarak, timing bar, kamera), aturan senjata genggam & pukulan, tampilan damage |
 | `HullConfig.luau` *(ada)* | Lubang, kebocoran, tambal, dan pemulihan HP kapal. HP & jumlah bagian per kapal ada di `ShipsConfig.Stats` |
 | `ToolsConfig.luau` *(ada)* | Tools Hotbar (tier, cooldown, daya gali, jumlah slot); damage melee & senjata genggam; tarif Paid Courier menyusul |

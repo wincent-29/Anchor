@@ -101,7 +101,8 @@ local function step(dt: number)
 		if result then
 			local model = CombatService:FindModel(result.Instance)
 			local surface = "Ground"
-			if model then
+			-- Peluru kru yang jatuh di Fortress sendiri tidak merusaknya.
+			if model and CombatService:IsTarget(model, if shot.Team == "Crew" then "Enemy" else "Crew") then
 				CombatService:Damage(model, shot.Damage, { Position = result.Position, Attacker = shot.Shooter })
 				surface = if shot.Team == "Crew" then "Enemy" else "Ship"
 			end

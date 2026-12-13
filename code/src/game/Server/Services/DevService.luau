@@ -16,11 +16,13 @@ local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local IslandSpots = require(script.Parent.Parent.World.IslandSpots)
 local SeaFinder = require(script.Parent.Parent.World.SeaFinder)
 local SpotEditor = require(script.Parent.Parent.World.SpotEditor)
+local AggressiveWaveService = require(script.Parent.AggressiveWaveService)
 local BeaconService = require(script.Parent.BeaconService)
 local CombatService = require(script.Parent.CombatService)
 local ContainerService = require(script.Parent.ContainerService)
 local EnemyService = require(script.Parent.EnemyService)
 local EnemyShipService = require(script.Parent.EnemyShipService)
+local FortressService = require(script.Parent.FortressService)
 local GoldService = require(script.Parent.GoldService)
 local HotbarService = require(script.Parent.HotbarService)
 local HullService = require(script.Parent.HullService)
@@ -433,6 +435,20 @@ local HANDLERS: { [string]: Handler } = {
 		for _, model in CombatService:GetModels("Enemy") do
 			CombatService:Damage(model, math.huge, { Position = model:GetPivot().Position })
 		end
+		return true, nil
+	end,
+	ForceWave = function()
+		return AggressiveWaveService:Force(), "WaveRunning"
+	end,
+	ResetWave = function()
+		AggressiveWaveService:Reset()
+		return true, nil
+	end,
+	FortressHealth = function(_, ratio)
+		if not Guard.isNumberInRange(ratio, 0, 1) then
+			return false, "Invalid"
+		end
+		FortressService:SetHealthRatio(ratio)
 		return true, nil
 	end,
 	-- value = true: musuh diam (tidak mengejar & menyerang).

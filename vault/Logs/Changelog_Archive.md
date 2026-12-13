@@ -4,6 +4,13 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-13 — Panel Developer (Main Game, hanya Studio)
+- **Tipe:** `Feature` alat uji (baru: server `DevService`, `World/SeaFinder`; klien `DevPanelController`; `GameShared/FlySimulation`; `Config.Dev`)
+- **Isi (tombol `F2` atau `DEV`):** terbang + kecepatan, kecepatan jalan, kebal, pulihkan HP; lompat ke Layer 1..n / Final (maju & mundur, bisa ikut membawa kapal); teleport Fortress, kapal, pulau berikutnya, X terdekat; isi/kosongkan Backpack & stok kapal, Treasure langsung di tangan; panggil kapal ke laut terdekat, ke dermaga, atur HP, tenggelamkan; munculkan semua X, isi ulang container.
+- **Kontrak baru:** Remote `DevAction` (tanpa penerima di luar Studio); Attribute `ShipControls.<Kapal>.MoveCount`/`MoveCFrame` (pindah kapal tanpa efek tenggelam); Player `DevFlySpeed`, `DevGodMode`.
+- **Keputusan user:** greybox berikutnya cukup bentuk dasar + warna / tulisan, tanpa animasi (aturan di `AGENTS.md` 3). Greybox yang sudah ada tidak diubah.
+- **Teruji (Play, 1 pemain, mode Easy):** semua perintah, permintaan tidak sah ditolak, terbang di udara & bawah air, posisi klien = server, pindah saat duduk di kemudi. **Belum:** 2+ pemain, mode 4 layer, layar HP.
+
 ## 2026-12-13 — Revisi Prototipe: Panel Slot, Treasure Fisik, & HUD Kapal (Main Game)
 - **Tipe:** `Feature` greybox (baru: server `TransferService`, `TreasureItemService`; klien `InventoryPanelController`, `ShipHealthController`, `Ui/SlotGrid`, `Ui/Icons`, `Ui/TopBar`; `shared/Utils/Stacks`. Dihapus: `StorageController`)
 - **Keputusan user:** satu bentuk panel slot untuk Backpack, container, barrel kapal, dan teman; jenis resource tidak dibocorkan; stack meluber ke slot kosong di barrel; Hotbar di tengah bawah; kru + kecepatan di bar kecil atas; `Voyage: Easy` dihapus; HP kapal jadi cincin per 300 HP; Treasure = benda fisik tanpa kolisi bernilai Gold tetap yang otomatis masuk daftar kru saat di kapal. Panel jual Merchant dicatat di [[Ship_and_Fortress]] (Planned).

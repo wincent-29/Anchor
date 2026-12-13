@@ -54,6 +54,7 @@ Daftar aset 3D, UI, ikon, VFX, dan SFX beserta **kontrak kode** (`Nama Instance`
 | GM-16 | Flintlock + ikon, asap, & HUD bidik | Model 3D + UI + VFX | Tool `FlintlockT1` di `World/ToolFactory` & `Ui/Icons`; ScreenGui `WeaponHud`; efek `CombatEffects` > `Tracer` (`WeaponController`, `CombatFeedbackController`) | Blender / Figma | Greybox |
 | GM-17 | Skeleton + animasi jalan & pukul | Model 3D + Animasi | Model bertag `Enemy` (Attribute `EnemyId`, `DisplayName`, `Health`, `MaxHealth`, `Attacking`, `Layer`; bentuk di `Server/Enemies/EnemyFactory`); bar HP `EnemyBar`, angka `DamageNumber` | Blender | Greybox |
 | GM-18 | Pirate Sloop, puing, & jatuhan musuh | Model 3D + VFX | Model bertag `EnemyShip` (Attribute sama dengan `Enemy` kecuali `Attacking`); container `Wreckage` & `EnemyDrop` di `World/PropFactory` | Blender | Greybox |
+| GM-19 | Aggressive Wave: Raider Sloop, peringatan, sirine/terompet, bar HP & titik perbaikan Fortress | Model 3D + UI + SFX | Model bertag `EnemyShip` dengan `EnemyId = RaiderSloop`; ScreenGui `WaveHud` (`Alert`, `Fortress` > `Fill`, `Amount`); Part `RepairPost` di `Workspace.World.Props`; Attribute Workspace `WavePhase`, `WaveShips`, `WaveHitsFortress`, `FortressHealth`, `FortressMaxHealth`. Suara belum ada | Blender / Figma / Audio | Greybox |
 
 ## Shared / Lintas Place
 

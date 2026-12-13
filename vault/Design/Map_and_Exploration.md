@@ -118,9 +118,9 @@ Struktur Layer (3 Layer):        Contoh Hasil Generate:
   - Peluang munculnya bisa dijamin lewat **Server Boost** ([[Core_Loop_and_Progression]] bagian 7).
 - **Minimap *(AI)*:** lingkaran kecil di kiri atas, utara selalu di atas. Map penuh dibuka lewat minimap atau tombol `M`. Pulau di layer terkunci dan Final Island yang belum terbuka tidak ditampilkan.
 
-## 6. Random Events di Lautan
+## 6. Event di Lautan
 - Terjadi dinamis selama pelayaran antar pulau agar lautan tidak pernah sepenuhnya aman:
   - **Cuaca & Lingkungan:** Kabut Tebal, Badai.
   - **Ancaman Laut:** Monster Laut (contoh: Kraken).
-  - **Aggressive Wave:** Gelombang kapal musuh yang langsung menyerang kapal pemain (wajib terpicu **hanya saat semua pemain berada di dekat kapal** — detail di [[Entities_and_AI]]).
+  - **Aggressive Wave (bukan event acak, keputusan user 2026-12-13):** kapal musuh mencegat kru yang kemungkinan besar sedang pulang ke Fortress. Pemicu, kekuatan, dan cooldown: [[Entities_and_AI]] bagian 2.1.
 - Daftar lengkap event direncanakan di [[World_and_Enemies]].

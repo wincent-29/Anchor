@@ -40,10 +40,10 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `TBD` | — | Banyak Vessel | Tools Tier Tinggi + Final Buff | Semua / Per Mode | `[ ] Draft` |
 
-## 3. Daftar Random Events (Lautan)
+## 3. Daftar Event Lautan
 | ID | Nama Event | Jenis | Kondisi Trigger | Efek / Ancaman | Reward / Drop | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TBD` | **Aggressive Wave** | Combat Kapal | Acak + **Semua player dekat kapal** | Kapal musuh serang kapal pemain | Resource & Treasure | `[ ] Draft` |
+| `AggressiveWave` | **Aggressive Wave** | Combat Kapal | Skor peluang pulang ≥ 65 + **semua player dekat kapal** ([[Entities_and_AI]] 2.1) | 1–6 Raider Sloop menyerang kapal pemain & Fortress | Gold + puing per kapal; Treasure belum | `[/] Greybox` |
 | `TBD` | *(Contoh GDD: Badai)* | Cuaca | Acak saat berlayar | TBD | — | `[ ] Draft` |
 | `TBD` | *(Contoh GDD: Kabut Tebal)* | Cuaca | Acak saat berlayar | TBD | — | `[ ] Draft` |
 | `TBD` | *(Contoh GDD: Kraken)* | Monster Laut | Acak saat berlayar | TBD | TBD | `[ ] Draft` |
@@ -53,5 +53,6 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `Skeleton` | Skeleton | Roaming | Darat | Pirate | 60 HP / 12 damage *(AI)* | 10 Gold untuk kru; 50% menjatuhkan Bullet/Food *(AI)* | `[/] Greybox` |
 | `TBD` | *(Contoh GDD: Zombie / Pirate)* | Roaming | Darat | Pirate | TBD | Resource/Treasure | `[ ] Draft` |
-| `PirateSloop` | Pirate Sloop | Roaming (Wave belum) | Vessel | Pirate | 300 HP / 35 damage per peluru *(AI)* | 60 Gold untuk kru + puing berisi Wood, Cannonball, Bullet *(AI)* | `[/] Greybox` |
+| `PirateSloop` | Pirate Sloop | Roaming | Vessel | Pirate | 300 HP / 35 damage per peluru *(AI)* | 60 Gold untuk kru + puing berisi Wood, Cannonball, Bullet *(AI)* | `[/] Greybox` |
+| `RaiderSloop` | Raider Sloop | Wave | Vessel | Pirate | 300 HP (×0,6–1,4) / 35 damage per peluru *(AI)* | 90 Gold untuk kru + puing seperti Pirate Sloop *(AI)* | `[/] Greybox` |
 | `TBD` | *(Contoh GDD: Final Boss)* | Final Siege | Boss | Pirate / Fantasy | TBD | Win Condition | `[ ] Draft` |

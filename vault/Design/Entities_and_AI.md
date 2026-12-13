@@ -1,7 +1,7 @@
 # Entities & AI
 
 > [!NOTE]
-> **Status:** Sebagian greybox — musuh Roaming (`Skeleton`, `PirateSloop`) dan combat dasar ada di `code/src/game/` (2026-12-13); Crew AI, Garrison, Aggressive Wave, dan Final Siege masih Planned  
+> **Status:** Sebagian greybox — musuh Roaming (`Skeleton`, `PirateSloop`), combat dasar, dan Aggressive Wave (`RaiderSloop`) ada di `code/src/game/` (2026-12-13); Crew AI, Garrison, dan Final Siege masih Planned  
 > Terkait: [[00_Start_Here]] | [[Core_Loop_and_Progression]] | [[Ship_and_Fortress]] | [[Map_and_Exploration]] | [[Classes_and_Buffs]] | [[World_and_Enemies]]
 
 ## 1. Perbedaan Mutlak: Ship Crew AI vs Fortress Garrison NPC
@@ -27,13 +27,13 @@ Kedua sistem ini **terpisah sepenuhnya** (beda ModuleScript, beda perilaku AI, b
 
 ## 2. Kategori Musuh & Aturan Serangan (Sinkronisasi Final)
 > [!IMPORTANT]
-> **Aturan Mutlak Serangan Musuh:** **TIDAK ADA** serangan berkala ke Fort selama fase eksplorasi. Serangan ke Fort hanya terjadi pada **Final Siege**.
+> **Aturan Serangan ke Fort (revisi user 2026-12-13):** musuh **Roaming tidak pernah** menyerang Fort. Yang boleh menyerang Fort hanya **Aggressive Wave**, sebagai hukuman bagi kru yang langsung kabur ke Fortress, dan **Final Siege**.
 
 | Kategori Musuh | Target & Waktu Aktif | Bentuk & Perilaku |
 | :--- | :--- | :--- |
 | **Roaming** | Aktif sepanjang waktu di lautan & sekitar pulau. **Tidak pernah menyerang Fort.** | Penghambat perjalanan antar pulau. Terdiri dari **kapal musuh (vessel)** yang harus ditenggelamkan & **musuh darat** (skeleton, zombie, bajak laut lain, dll.). Drop resource & treasure. |
-| **Aggressive Wave** *(Random Event)* | Terpicu acak saat eksplorasi dengan satu target: **menyerang kapal pemain**. **WAJIB hanya terpicu ketika SEMUA pemain aktif berada di dekat kapal.** | Gelombang kapal musuh yang harus dihancurkan. Sistem menampilkan alert jelas (UI + sirine) sebelum gelombang datang. Drop resource & treasure. |
-| **Final Siege** *(Bossfight + Ultimate Attack)* | **Satu-satunya** serangan besar ke **Fortress**. Dimulai saat **Global Timer = 0** atau melalui **voting kru untuk Skip Time**. | Serangan akhir berskala besar + Boss melawan Fort & seluruh kru. Dilengkapi indikator jumlah musuh tersisa + highlight target ([[Systems_and_UX]]). |
+| **Aggressive Wave** | Terpicu saat kru **kemungkinan besar sedang pulang ke Fortress** (bagian 2.1), bukan acak dan bukan berdasarkan waktu. **WAJIB hanya terpicu ketika SEMUA pemain aktif berada di dekat kapal.** Menyerang **kapal pemain dan Fortress**. | Gelombang kapal cepat yang mencegat dari arah Fortress, dengan peringatan jelas sebelum datang. Drop resource; Treasure menyusul. |
+| **Final Siege** *(Bossfight + Ultimate Attack)* | Serangan terbesar ke **Fortress** dan satu-satunya yang bisa menghancurkannya *(AI)*. Dimulai saat **Global Timer = 0** atau melalui **voting kru untuk Skip Time**. | Serangan akhir berskala besar + Boss melawan Fort & seluruh kru. Dilengkapi indikator jumlah musuh tersisa + highlight target ([[Systems_and_UX]]). |
 
 - **Detail Pengecekan Proximity `Aggressive Wave`:**
   - Radius *"dekat kapal"* dibuat modular di `BalancingConfig.luau` agar mudah diubah (default awal: `80 studs` dari pusat kapal `*(AI)*`).
@@ -47,6 +47,32 @@ Kedua sistem ini **terpisah sepenuhnya** (beda ModuleScript, beda perilaku AI, b
   - **Jalur kapal musuh:** dua kapal yang mengejar memakai jarak berbeda, mengitari ke arah yang sama, saling menjauh bila kurang dari 90 stud, dan melambat bila ada kapal di depannya. Jadi mereka tidak menumpuk di satu jalur.
   - **Jumlah per layer:** musuh hanya dibuat di layer yang sudah terbuka (keputusan user 2026-12-13). Batas kapal musuh: 3 / 5 / 6 di Layer 2 / 3 / 4.
   - HP musuh dikali `1 / 1.3 / 1.6` di Layer 2 / 3 / 4. Gold hasil membunuh dibagi rata ke kru seperti hasil jual Treasure.
+
+### 2.1 Aggressive Wave: Skor Pulang, Kekuatan, & Cooldown (user 2026-12-13, greybox)
+Konsep dari user; angka dan rumusnya *(AI)*, semua di `Config.AggressiveWave`.
+
+1. **Skor pulang (0–100):** seberapa besar kemungkinan kru sedang pulang. Wave datang di skor **65**; di skor 45 muncul pertanda samar.
+   - **Alasan pulang (maks. 60):** nilai Treasure yang dibawa `30` (penuh di 500 Gold), kapal rusak `12`, persediaan menipis `10`, stok kapal penuh `8`.
+   - **Gerak kapal (maks. 40):** haluan ke Fortress `25`, jarak terus mengecil `15`.
+   - Ambangnya di atas 60, jadi wave tidak pernah datang hanya karena kru kaya atau hanya karena kapalnya searah Fortress.
+2. **Kekuatan:** diputuskan sekali saat terpicu. Satuannya jumlah Raider Sloop.
+   - Kemampuan kru = nilai terkecil dari `Cannonball ÷ 9` dan `(HP kapal + Wood × 30) ÷ 300`, dikali faktor jumlah pemain (solo 0,6; 3 orang 1,0).
+   - Kekuatan = campuran kekuatan dasar mode dan 70% kemampuan kru. **Di Hard dan Extreme persediaan hampir tidak berpengaruh (keputusan user).**
+
+   | Mode | Dasar di Layer 2 / 3 / 4 | Pengaruh persediaan | Batas kapal |
+   | :--- | :---: | :---: | :---: |
+   | Easy | 1 / 2 | 80% | 1–3 |
+   | Medium | 1,5 / 2,5 | 60% | 1–4 |
+   | Hard | 2 / 3 / 4 | 20% | 2–5 |
+   | Extreme | 2,5 / 3,5 / 5 | 10% | 2–6 |
+
+   - Sisa pembulatan mengubah HP kapal (0,6–1,4×). Kapal Roaming yang sudah mengejar kru mengurangi ukuran wave.
+3. **Serangan:** peringatan 4 detik, lalu kapal muncul ±240 stud di depan, di jalur pulang. Kecepatan kejar 27 (StarterShip 30), jadi kabur tetap mungkin.
+   - **Kabur ke Fortress tidak aman (keputusan user):** begitu kapal pemain masuk Layer 1, separuh wave (dibulatkan ke atas) menembaki Fortress dan sisanya tetap mengejar kapal.
+   - *(AI)* Wave tidak bisa menurunkan HP Fortress di bawah 20%. Perbaikannya: [[Ship_and_Fortress]] bagian 5.
+4. **Selesai:** semua kapal wave kalah. *(AI)* Wave juga mundur sendiri bila kapal pemain tenggelam atau setelah 5 menit.
+5. **Cooldown (keputusan user):** dimulai setelah wave selesai dan berakhir setelah **beberapa menit** (*(AI)* 5 menit) **atau** saat kapal pemain **berhenti di Fortress**.
+- *(AI)* Penyesuaian kekuatan ini terpisah dari Dynamic Difficulty; batas 10% di sana tidak berlaku di sini.
 
 ## 3. Gambaran Sistem Combat
 - **Combat Jarak Dekat / Darat (Tools):** Senjata genggam di Hotbar pemain (Cutlass, Flintlock, Shotgun, dll.) untuk melawan musuh individual di darat atau boarding. **Di pulau pertama, Shovel bawaan sekaligus menjadi senjata jarak dekat; Flintlock ditemukan sebagai tool di pulau** (keputusan user 2026-12-13).

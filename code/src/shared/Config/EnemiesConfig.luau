@@ -1,5 +1,6 @@
 --!strict
--- Musuh Roaming (vault Design/Entities_and_AI bagian 2). Musuh TIDAK PERNAH menyerang Fort saat eksplorasi.
+-- Musuh Roaming & kapal Aggressive Wave (vault Design/Entities_and_AI bagian 2). Roaming TIDAK PERNAH menyerang Fort;
+-- kapal wave boleh. Kapan & seberapa kuat wave datang: AggressiveWaveConfig.
 -- Jumlah musuh darat per pulau: IslandContentConfig. Letaknya: IslandLayoutsConfig ("Enemy").
 -- Musuh baru = 1 entri di sini. Angka awal *(AI)*.
 
@@ -78,6 +79,24 @@ return {
 			Spread = 16,
 			Gold = 60,
 			Color = Color3.fromRGB(120, 52, 48),
+		},
+		-- Khusus Aggressive Wave: lebih cepat dari Sloop biasa, sedikit di bawah StarterShip (MaxSpeed 30).
+		RaiderSloop = {
+			DisplayName = "Raider Sloop",
+			Health = 300,
+			PatrolSpeed = 12,
+			ChaseSpeed = 27,
+			TurnSpeed = 0.5,
+			DetectRange = 1000,
+			LoseRange = 2000,
+			PreferredRange = 110,
+			FireRange = 190,
+			FireArcDegrees = 42,
+			ReloadTime = 6,
+			Damage = 35,
+			Spread = 16,
+			Gold = 90,
+			Color = Color3.fromRGB(48, 40, 52),
 		},
 	} :: { [string]: ShipEnemy },
 

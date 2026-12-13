@@ -5,6 +5,8 @@
 -- (Part "Shoal"/"Ground" pulau) dan kapal lain lewat pemilih arah bebas rintangan (AvoidAnglesDegrees).
 -- Antar kapal musuh: pengejar memutar searah di jalur berbeda (ChaseLanes) dan saling menjauh (separation), karena
 -- part mereka tidak bertabrakan dan tanpa ini semua berakhir di titik yang sama.
+-- Kapal Aggressive Wave (Wave = true): langsung mengejar sejauh apa pun, boleh masuk Layer 1, bisa diarahkan ke
+-- Fortress (TargetFortress), dan mundur menjauhi pusat peta (Retreating).
 -- Haluan -Z; yaw 0 = menghadap -Z (sama dengan ShipSimulation).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -38,6 +40,9 @@ export type Ship = {
 	Health: number,
 	Dead: boolean,
 	Test: boolean, -- kapal alat uji: boleh di layer mana pun, tidak muncul lagi
+	Wave: boolean, -- kapal Aggressive Wave (dikelola AggressiveWaveService)
+	TargetFortress: boolean,
+	Retreating: boolean,
 	Home: Vector3,
 	Yaw: number,
 	Speed: number,
@@ -59,6 +64,7 @@ export type Context = {
 	MaxLayer: number,
 	PlayerHull: BasePart?,
 	PlayerLayer: number,
+	Fortress: BasePart?,
 	Ships: { Ship },
 	Fire: (origin: Vector3, velocity: Vector3, damage: number) -> (),
 }
@@ -87,7 +93,7 @@ local function moveToward(current: number, target: number, maxDelta: number): nu
 end
 
 local function minLayerOf(ship: Ship): number
-	return if ship.Test then 1 else ShipSpawn.MinLayer
+	return if ship.Test or ship.Wave then 1 else ShipSpawn.MinLayer
 end
 
 -- Persegi daratan (beting bila ada) untuk pemeriksaan titik murah tanpa query fisika.
@@ -284,9 +290,11 @@ function ShipBrain.think(ship: Ship, context: Context, now: number)
 	local definition = ship.Definition
 	local hull = ship.Hull
 	local position = flat(hull.Position)
-	local target = context.PlayerHull
+	local target = if ship.TargetFortress then context.Fortress else context.PlayerHull
 	local distance = if target then flat(target.Position - position).Magnitude else math.huge
-	local targetAllowed = target ~= nil and (ship.Test or context.PlayerLayer >= ShipSpawn.MinLayer)
+	local targetAllowed = target ~= nil
+		and not ship.Retreating
+		and (ship.TargetFortress or context.PlayerLayer >= minLayerOf(ship))
 
 	if ship.Chasing then
 		if not targetAllowed or distance > definition.LoseRange then
@@ -309,7 +317,10 @@ function ShipBrain.think(ship: Ship, context: Context, now: number)
 
 	local desired: Vector3
 	local speed: number
-	if outside then
+	if ship.Retreating then
+		desired = position
+		speed = definition.ChaseSpeed
+	elseif outside then
 		desired = flat(ship.Home - position)
 		speed = definition.PatrolSpeed
 	elseif ship.Chasing and target then

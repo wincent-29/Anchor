@@ -5,6 +5,7 @@
 local Freeze = require(script.Parent.Utils.Freeze)
 
 return Freeze.deep({
+	AggressiveWave = require(script.AggressiveWaveConfig),
 	Balancing = require(script.BalancingConfig),
 	Classes = require(script.ClassesConfig),
 	Combat = require(script.CombatConfig),
@@ -13,6 +14,7 @@ return Freeze.deep({
 	Dev = require(script.DevConfig),
 	Economy = require(script.EconomyAndBuffsConfig),
 	Enemies = require(script.EnemiesConfig),
+	Fortress = require(script.FortressConfig),
 	GameHud = require(script.GameHudConfig),
 	Gold = require(script.GoldConfig),
 	Hull = require(script.HullConfig),

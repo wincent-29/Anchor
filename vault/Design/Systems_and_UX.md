@@ -132,3 +132,8 @@
 | **Island Tool Spawns**       | Setiap pulau punya beberapa *fixed spawn spots*; jumlah tool diundi berbobot lalu dibagi acak ke titik, sisanya **zonk**. Treasure Map memakai titik yang sama. Detail: [[Map_and_Exploration]] bagian 4.1. |
 | **Dynamic Difficulty (DDA)** | Penyesuaian halus saat kapal/Fort hampir hancur atau tim terlalu OP. Tidak boleh terasa kentara & wajib punya **batas maksimal ketat** (misal nerf maks `10%`).                                             |
 | **Multiplayer Scaling**      | Skala perubahan **minimal** (karena tim kecil dibantu Ship Crew AI). **Hanya** memodifikasi: peluang drop tools tier tinggi (bukan frekuensi munculnya titik tools), frekuensi spawn musuh, dan HP musuh.   |
+| **Pengatur Tempo** | Setelah pertempuran berat, musuh Roaming mereda sebentar supaya kru sempat menambal dan looting. |
+| **Anti-sial Tool** | Makin lama kru tidak menemukan tool bagus, makin besar peluangnya di pulau berikutnya. |
+| **Bantuan Sesi Pertama** | Kru pemula mendapat pulau awal yang lebih ramah dan pasti berisi satu tool. |
+| **Pemilih Daily Quest** | Quest harian mengikuti mode yang sudah terbuka dan kebiasaan main. |
+| **Deteksi AFK** | Pemain yang diam lama tidak mendapat hadiah progres dan tidak dihitung saat menentukan kekuatan musuh. |

@@ -47,6 +47,11 @@ Catatan semua algoritma yang membuat permainan menyesuaikan diri: AI musuh, pemb
 | C15 | Tutorial kontekstual | **Rencana** | [[Systems_and_UX]] 3 |
 | C16 | Misi Beacon menurut tipe pulau | **Rencana** | [[Map_and_Exploration]] 5 |
 | C17 | Tarif Paid Courier | **Ditunda** (pasca-MVP) | [[Systems_and_UX]] 1 |
+| C18 | Pengatur tempo pertempuran | **Rencana** | Bagian 4.18 |
+| C19 | Anti-sial tool | **Rencana** | Bagian 4.19 |
+| C20 | Bantuan sesi pertama | **Rencana** | Bagian 4.20 |
+| C21 | Pemilih Daily Quest | **Rencana** | Bagian 4.21 |
+| C22 | Deteksi AFK | **Rencana** | Bagian 4.22 |
 
 ---
 
@@ -401,6 +406,54 @@ MVP            = rating tertinggi
 - **Desain:** jasa mengirim tool ke Fortress; tarifnya dihitung dari nilai tool. Ditunda sampai pasca-MVP.
 - **Saran *(AI)*:** `tarif = nilai tool × persentase`, jadi tiap tool perlu nilai Gold di `ToolsConfig`.
 
+### 4.18 Pengatur Tempo Pertempuran (C18)
+- **Desain (usulan AI, disetujui user 2026-12-13):** setelah pertempuran berat, musuh Roaming mereda sebentar supaya kru sempat menambal kapal dan looting.
+- **Saran *(AI)*:**
+```text
+ketegangan += damage yang diterima kapal & pemain, musuh yang sedang mengejar
+ketegangan turun perlahan saat tidak ada pertempuran
+
+Tegang  → ketegangan melewati batas atas
+Reda    → pertempuran selesai; berlangsung ±60 detik
+Normal  → kembali seperti biasa
+```
+  - Selama **Reda**, kapal Roaming baru tidak muncul dan jarak deteksinya mengecil. Kapal yang sudah mengejar tetap mengejar, supaya tidak terlihat aneh.
+  - Event laut (C10) memakai ketegangan yang sama: tidak muncul saat Tegang atau Reda.
+  - Aggressive Wave tidak ikut ditahan, karena itu hukuman bagi yang pulang membawa harta dan punya cooldown sendiri.
+  - Masa Reda lebih singkat di Hard & Extreme.
+
+### 4.19 Anti-sial Tool (C19)
+- **Desain (usulan AI, disetujui user 2026-12-13):** makin lama kru tidak menemukan tool bagus, makin besar peluangnya di pulau berikutnya.
+- **Bedanya dengan A7:** A7 menyeimbangkan **jumlah** isi pulau. Algoritma ini mengatur **tier** tool-nya.
+- **Saran *(AI)*:** `bobot tier tinggi = bobot dasar × (1 + pulau tanpa tool bagus × 0,5)`, kembali ke awal setelah tool bagus ditemukan. "Tool bagus" = tier lebih tinggi dari yang dimiliki kru.
+- **Yang perlu diubah:** sekarang isi semua pulau diundi sekaligus saat peta dibuat. Jenis tool harus diundi belakangan, saat kru pertama kali mendekati pulau, supaya riwayat kru bisa dihitung.
+
+### 4.20 Bantuan Sesi Pertama (C20)
+- **Desain (usulan AI, disetujui user 2026-12-13):** pemain baru mendapat pulau pertama yang lebih ramah dan pasti berisi satu tool. Mendukung pilar "5 Menit Pertama Krusial" ([[00_Start_Here]]).
+- **Saran *(AI)*:**
+  - Berlaku bila mode Easy dan semua anggota kru belum pernah menyelesaikan satu match pun.
+  - Pemain bebas memilih pulau, jadi aturannya berlaku untuk semua pulau Layer 2: minimal 1 tool, jumlah musuh memakai angka terkecil, dan tanpa kapal Roaming di dekat dermaga Fort.
+  - Aggressive Wave pertama selalu 1 kapal.
+- **Bergantung pada B3:** jumlah match baru terisi setelah hasil match dicatat.
+
+### 4.21 Pemilih Daily Quest (C21)
+- **Desain (usulan AI, disetujui user 2026-12-13):** quest harian disesuaikan dengan mode yang sudah terbuka dan kebiasaan main.
+- **Saran *(AI)*:** 3 quest per hari dengan peran berbeda:
+  1. **Mudah:** pasti bisa selesai dalam satu sesi.
+  2. **Sesuai kebiasaan:** dari kegiatan yang paling sering dilakukan pemain, dengan target sedikit di atas rata-ratanya.
+  3. **Mencoba hal baru:** dari kegiatan yang jarang dilakukan.
+  - Quest yang butuh konten terkunci tidak pernah muncul, dan quest kemarin tidak diulang.
+  - Diundi dengan `seed = UserId + tanggal`, jadi masuk ulang tidak mengganti quest.
+
+### 4.22 Deteksi AFK (C22)
+- **Desain (usulan AI, disetujui user 2026-12-13):** pemain yang diam lama tidak mendapat hadiah progres dan tidak dihitung saat menentukan kekuatan musuh.
+- **Saran *(AI)*:**
+  - AFK = tidak ada gerakan, aksi, atau putaran kamera selama ±3 menit. Muncul peringatan dulu 30 detik sebelumnya, dan status hilang begitu pemain bergerak.
+  - Pemain yang duduk di kemudi atau meriam dan pemain yang sedang tumbang punya batas lebih lama.
+  - Selama AFK, progres tidak dihitung (memakai catatan masuk/keluar di 4.5). Hadiah yang sudah didapat tidak hilang.
+  - Jumlah pemain untuk A4 dan B2 memakai pemain aktif saja.
+  - **Celah yang ikut tertutup:** Aggressive Wave hanya datang bila semua pemain dekat kapal. Tanpa aturan ini, satu pemain yang diam di pulau membuat wave tidak pernah datang.
+
 ---
 
 ## 5. Hubungan Antar Algoritma
@@ -420,6 +473,7 @@ Statistik (B3) ──► Rating & MVP (C2) ──► Hadiah akhir (C3) ◄──
 1. Satu hal hanya diatur satu algoritma. Contoh: kekuatan wave milik A4, jadi DDA tidak boleh ikut mengubahnya.
 2. Penyesuaian dihitung saat sesuatu **muncul**, bukan di tengah pertarungan.
 3. Bantuan untuk kru yang lemah lebih kecil di Hard & Extreme.
+4. Pembagian tugas antara tiga penolong kru: C18 mengatur **kapan** musuh datang, C1 mengatur **seberapa sakit** serangannya, dan B1 mengatur **isi drop**.
 
 ## 6. Yang Perlu Diputuskan User
 1. Bobot rating dan cara memilih MVP (4.2).
@@ -427,7 +481,7 @@ Statistik (B3) ──► Rating & MVP (C2) ──► Hadiah akhir (C3) ◄──
 3. Seberapa besar stok kru memengaruhi isi drop di tiap mode (3.1).
 4. Jenis bonus Friendship Buff (4.4).
 
-**Urutan pengerjaan yang disarankan *(AI)*:** Final Siege (C9) → statistik per sesi (B3) → rating & MVP (C2) → hadiah akhir (C3). DDA (C1) paling akhir, karena perlu data dari permainan yang angkanya sudah seimbang.
+**Urutan pengerjaan yang disarankan *(AI)*:** Final Siege (C9) → statistik per sesi (B3) → rating & MVP (C2) → hadiah akhir (C3). Bantuan sesi pertama (C20) dan pengatur tempo (C18) bisa dikerjakan setelah itu, karena paling terasa di awal permainan. DDA (C1) paling akhir, karena perlu data dari permainan yang angkanya sudah seimbang.
 
 ## 7. GDD vs Keputusan Terbaru
 Bagian GDD yang sudah diganti keputusan user yang lebih baru. Kode dan vault mengikuti kolom kanan.

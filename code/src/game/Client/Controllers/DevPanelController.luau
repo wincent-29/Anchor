@@ -1,0 +1,427 @@
+--!strict
+-- Panel developer untuk mempercepat pengujian. HANYA muncul di Roblox Studio; pelaksananya DevService.
+-- Buka/tutup: F2 atau tombol "DEV" di tepi kanan layar. Sengaja polos tanpa animasi.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
+local FlySimulation = require(ReplicatedStorage.GameShared.FlySimulation)
+local Net = require(ReplicatedStorage.Shared.Net)
+local GameInput = require(script.Parent.Parent.GameInput)
+
+local DevConfig = Config.Dev
+
+local WIDTH = 270
+local ROW_HEIGHT = 26
+local GAP = 4
+local COLORS = {
+	Panel = Color3.fromRGB(30, 30, 34),
+	Button = Color3.fromRGB(70, 72, 80),
+	On = Color3.fromRGB(50, 130, 70),
+	Input = Color3.fromRGB(15, 15, 18),
+	Text = Color3.new(1, 1, 1),
+	Header = Color3.fromRGB(255, 205, 100),
+	Error = Color3.fromRGB(255, 120, 110),
+}
+
+local TEXT = {
+	Errors = {
+		NoCharacter = "No living character.",
+		NoShip = "Ship is not available.",
+		NoSea = "No open sea near that spot in an unlocked layer.",
+		NoIsland = "No island found.",
+		NoMark = "No X yet. Press Reveal All X first.",
+		Full = "No room left for that item.",
+		HandsFull = "Stand up with empty hands first.",
+		Invalid = "Invalid value.",
+		Failed = "Command failed. Check the Output window.",
+	} :: { [string]: string },
+	Ready = "Ready",
+	Info = "Seed %s\nLayer %d / unlocked %d of %d\nPos %d, %d, %d\nShip HP %d",
+}
+
+type Limits = { Default: number, Min: number, Max: number }
+
+local DevPanelController = {}
+
+local player = Players.LocalPlayer
+local content: ScrollingFrame
+local status: TextLabel
+local order = 0
+
+-- ===== Elemen dasar =====
+
+local function style(object: any, text: string, color: Color3)
+	object.Text = text
+	object.TextColor3 = COLORS.Text
+	object.BackgroundColor3 = color
+	object.BorderSizePixel = 0
+	object.Font = Enum.Font.SourceSansSemibold
+	object.TextSize = 16
+end
+
+local function label(text: string, height: number, color: Color3): TextLabel
+	order += 1
+	local object = Instance.new("TextLabel")
+	style(object, text, COLORS.Panel)
+	object.TextColor3 = color
+	object.BackgroundTransparency = 1
+	object.TextXAlignment = Enum.TextXAlignment.Left
+	object.TextWrapped = true
+	object.LayoutOrder = order
+	object.Size = UDim2.new(1, 0, 0, height)
+	object.Parent = content
+	return object
+end
+
+local function header(text: string)
+	label(text, 22, COLORS.Header)
+end
+
+-- Satu baris berisi beberapa elemen selebar sama.
+local function row(items: { GuiObject })
+	order += 1
+	local frame = Instance.new("Frame")
+	frame.BackgroundTransparency = 1
+	frame.LayoutOrder = order
+	frame.Size = UDim2.new(1, 0, 0, ROW_HEIGHT)
+	local list = Instance.new("UIListLayout")
+	list.FillDirection = Enum.FillDirection.Horizontal
+	list.SortOrder = Enum.SortOrder.LayoutOrder
+	list.Padding = UDim.new(0, GAP)
+	list.Parent = frame
+	for index, item in items do
+		item.LayoutOrder = index
+		item.Size = UDim2.new(1 / #items, -GAP * (#items - 1) / #items, 1, 0)
+		item.Parent = frame
+	end
+	frame.Parent = content
+end
+
+local function button(text: string, onClick: () -> ()): TextButton
+	local object = Instance.new("TextButton")
+	style(object, text, COLORS.Button)
+	object.Name = text
+	object.Activated:Connect(onClick)
+	return object
+end
+
+-- Kotak angka; `read()` selalu mengembalikan nilai di dalam batas.
+local function numberBox(name: string, limits: Limits, onChanged: (() -> ())?): (TextBox, () -> number)
+	local box = Instance.new("TextBox")
+	style(box, tostring(limits.Default), COLORS.Input)
+	box.Name = name
+	box.ClearTextOnFocus = false
+	local function read(): number
+		return math.clamp(math.round(tonumber(box.Text) or limits.Default), limits.Min, limits.Max)
+	end
+	box.Focused:Connect(function()
+		-- Pilih semua isi agar angka baru langsung menggantikan yang lama.
+		task.defer(function()
+			box.CursorPosition = #box.Text + 1
+			box.SelectionStart = 1
+		end)
+	end)
+	box.FocusLost:Connect(function()
+		box.Text = tostring(read())
+		if onChanged then
+			onChanged()
+		end
+	end)
+	return box, read
+end
+
+local function setOn(object: TextButton, on: boolean)
+	object.BackgroundColor3 = if on then COLORS.On else COLORS.Button
+end
+
+-- ===== Perintah =====
+
+local function run(action: string, value: any?): boolean
+	local ok, result = pcall(function()
+		return Net.func("DevAction"):InvokeServer(action, value)
+	end)
+	local success = ok and type(result) == "table" and result.Ok == true
+	if success then
+		status.Text = `{TEXT.Ready}: {action}`
+		status.TextColor3 = COLORS.Text
+	else
+		local code = if ok and type(result) == "table" then result.Error else nil
+		status.Text = TEXT.Errors[code or "Failed"] or TEXT.Errors.Failed
+		status.TextColor3 = COLORS.Error
+	end
+	return success
+end
+
+local function command(text: string, action: string, value: any?): TextButton
+	return button(text, function()
+		run(action, value)
+	end)
+end
+
+-- ===== Bagian panel =====
+
+local function buildMovement()
+	header("MOVEMENT (fly: Space up, Ctrl down)")
+	local function flying(): boolean
+		return ((player:GetAttribute(FlySimulation.SpeedAttribute) or 0) :: number) > 0
+	end
+	local readFly: () -> number
+	local flyBox
+	flyBox, readFly = numberBox("FlySpeed", DevConfig.FlySpeed, function()
+		if flying() then
+			run("Fly", readFly())
+		end
+	end)
+	local flyButton = button("Fly", function()
+		run("Fly", if flying() then 0 else readFly())
+	end)
+	player:GetAttributeChangedSignal(FlySimulation.SpeedAttribute):Connect(function()
+		setOn(flyButton, flying())
+	end)
+	row({ flyButton, flyBox })
+
+	local walkBox, readWalk = numberBox("WalkSpeed", DevConfig.WalkSpeed)
+	row({
+		button("Set Walk Speed", function()
+			run("WalkSpeed", readWalk())
+		end),
+		walkBox,
+	})
+
+	local god = button("God Mode", function()
+		run("GodMode", player:GetAttribute("DevGodMode") ~= true)
+	end)
+	player:GetAttributeChangedSignal("DevGodMode"):Connect(function()
+		setOn(god, player:GetAttribute("DevGodMode") == true)
+	end)
+	row({ god, command("Heal", "Heal") })
+end
+
+local function buildProgress()
+	header("GAME PROGRESS")
+	local travel = true
+	local travelButton: TextButton
+	travelButton = button("Travel there with ship", function()
+		travel = not travel
+		setOn(travelButton, travel)
+	end)
+	setOn(travelButton, travel)
+	row({ travelButton })
+
+	-- Jumlah layer bergantung mode, jadi tombolnya dibuat setelah peta siap.
+	while not Workspace:GetAttribute("MapLayerCount") do
+		Workspace:GetAttributeChangedSignal("MapLayerCount"):Wait()
+	end
+	local layerCount = Workspace:GetAttribute("MapLayerCount") :: number
+	local buttons: { GuiObject } = {}
+	for layer = 1, layerCount + 1 do
+		local final = layer > layerCount
+		local object = button(if final then "Final" else `Layer {layer}`, function()
+			run("Progress", { Layer = math.min(layer, layerCount), Final = final, Travel = travel })
+		end)
+		local function refresh()
+			local finalUnlocked = Workspace:GetAttribute("FinalUnlocked") == true
+			setOn(object, finalUnlocked == final and (final or Workspace:GetAttribute("UnlockedLayer") == layer))
+		end
+		Workspace:GetAttributeChangedSignal("UnlockedLayer"):Connect(refresh)
+		Workspace:GetAttributeChangedSignal("FinalUnlocked"):Connect(refresh)
+		refresh()
+		table.insert(buttons, object)
+	end
+	row(buttons)
+end
+
+local function buildTeleport()
+	header("TELEPORT")
+	row({ command("Fortress", "Teleport", "Fortress"), command("Ship Deck", "Teleport", "Ship") })
+	row({ command("Next Island", "Teleport", "NextIsland"), command("Nearest X", "Teleport", "NearestMark") })
+end
+
+local function buildItems()
+	header("ITEMS")
+	local target = "Bag"
+	local bagButton: TextButton, shipButton: TextButton
+	local function setTarget(choice: string)
+		target = choice
+		setOn(bagButton, choice == "Bag")
+		setOn(shipButton, choice == "Ship")
+	end
+	bagButton = button("To Backpack", function()
+		setTarget("Bag")
+	end)
+	shipButton = button("To Ship", function()
+		setTarget("Ship")
+	end)
+	setTarget("Bag")
+	local amountBox, readAmount = numberBox("ItemAmount", DevConfig.ItemAmount)
+	row({ bagButton, shipButton, amountBox })
+
+	local give: { GuiObject } = {}
+	for _, resource in Config.Resources.Order do
+		table.insert(
+			give,
+			button(`+ {Config.Resources.Items[resource].DisplayName}`, function()
+				run("GiveItem", { Target = target, Resource = resource, Amount = readAmount() })
+			end)
+		)
+		if #give == 2 then
+			row(give)
+			give = {}
+		end
+	end
+	if #give > 0 then
+		row(give)
+	end
+	row({
+		button("Max of Each", function()
+			for _, resource in Config.Resources.Order do
+				-- Stok kapal berbagi slot: satu tumpukan penuh per jenis supaya semua kebagian.
+				local amount = if target == "Ship"
+					then Config.Resources.Items[resource].BarrelStack
+					else DevConfig.ItemAmount.Max
+				run("GiveItem", { Target = target, Resource = resource, Amount = amount })
+			end
+		end),
+		button("Clear", function()
+			run("ClearItems", target)
+		end),
+	})
+
+	local ids: { string } = {}
+	for id in Config.Treasure.Treasures do
+		table.insert(ids, id)
+	end
+	table.sort(ids, function(a, b)
+		return Config.Treasure.Treasures[a].Gold < Config.Treasure.Treasures[b].Gold
+	end)
+	local chests: { GuiObject } = {}
+	for _, id in ids do
+		table.insert(chests, command(Config.Treasure.Treasures[id].DisplayName, "GiveTreasure", id))
+		if #chests == 2 then
+			row(chests)
+			chests = {}
+		end
+	end
+	if #chests > 0 then
+		row(chests)
+	end
+end
+
+local function buildShip()
+	header("SHIP")
+	row({ command("Call Ship Here", "CallShip"), command("Return to Dock", "DockShip") })
+	row({
+		command("HP 100%", "ShipHealth", 1),
+		command("50%", "ShipHealth", 0.5),
+		command("10%", "ShipHealth", 0.1),
+		command("Sink", "ShipHealth", 0),
+	})
+end
+
+local function buildWorld()
+	header("WORLD")
+	row({ command("Reveal All X", "RevealMaps"), command("Refill Containers", "RefillContainers") })
+end
+
+local function shipHealth(): number
+	local ships = Workspace:FindFirstChild("Ships")
+	local ship = ships and ships:FindFirstChildOfClass("Model")
+	local hull = ship and ship:FindFirstChild("Hull")
+	return if hull then (hull:GetAttribute("Health") or 0) :: number else 0
+end
+
+local function watchInfo(info: TextLabel, panel: GuiObject)
+	while true do
+		local character = player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		if panel.Visible and root and root:IsA("BasePart") then
+			local position = root.Position
+			info.Text = TEXT.Info:format(
+				tostring(Workspace:GetAttribute("MapSeed") or "-"),
+				HexGrid.layerAt(position.X, position.Z, Config.World.Map.HexRadius),
+				(Workspace:GetAttribute("UnlockedLayer") or 1) :: number,
+				(Workspace:GetAttribute("MapLayerCount") or 0) :: number,
+				math.round(position.X),
+				math.round(position.Y),
+				math.round(position.Z),
+				math.round(shipHealth())
+			)
+		end
+		task.wait(DevConfig.InfoInterval)
+	end
+end
+
+function DevPanelController:Start()
+	if not RunService:IsStudio() then
+		return
+	end
+	FlySimulation.initialize()
+
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "DevPanel"
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 100
+
+	local panel = Instance.new("Frame")
+	panel.Name = "Panel"
+	panel.AnchorPoint = Vector2.new(1, 0.5)
+	panel.Position = UDim2.new(1, -44, 0.5, 0)
+	panel.Size = UDim2.new(0, WIDTH, 0.86, 0)
+	panel.BackgroundColor3 = COLORS.Panel
+	panel.BackgroundTransparency = 0.1
+	panel.BorderSizePixel = 0
+	panel.Active = true
+	panel.Visible = false
+	panel.Parent = gui
+
+	content = Instance.new("ScrollingFrame")
+	content.Name = "Content"
+	content.BackgroundTransparency = 1
+	content.BorderSizePixel = 0
+	content.Size = UDim2.fromScale(1, 1)
+	content.CanvasSize = UDim2.new()
+	content.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	content.ScrollBarThickness = 5
+	content.Parent = panel
+	local list = Instance.new("UIListLayout")
+	list.SortOrder = Enum.SortOrder.LayoutOrder
+	list.Padding = UDim.new(0, GAP)
+	list.Parent = content
+	local padding = Instance.new("UIPadding")
+	padding.PaddingLeft = UDim.new(0, 8)
+	padding.PaddingRight = UDim.new(0, 12)
+	padding.PaddingTop = UDim.new(0, 6)
+	padding.PaddingBottom = UDim.new(0, 6)
+	padding.Parent = content
+
+	local function toggle()
+		panel.Visible = not panel.Visible
+	end
+	local open = button("DEV", toggle)
+	open.AnchorPoint = Vector2.new(1, 0.5)
+	open.Position = UDim2.new(1, -2, 0.5, 0)
+	open.Size = UDim2.fromOffset(38, 30)
+	open.Parent = gui
+	GameInput.onPressed("ToggleDevPanel", toggle)
+
+	status = label(TEXT.Ready, 36, COLORS.Text)
+	local info = label("", 72, COLORS.Text)
+	buildMovement()
+	local progressOrder = order
+	order += 10 -- tempat untuk bagian Game Progress
+	buildTeleport()
+	buildItems()
+	buildShip()
+	buildWorld()
+	gui.Parent = player:WaitForChild("PlayerGui")
+	task.spawn(watchInfo, info, panel)
+	order = progressOrder
+	buildProgress() -- menunggu peta siap, jadi dijalankan paling akhir
+end
+
+return DevPanelController

@@ -1,6 +1,6 @@
 # Session Brief — Tour Guide untuk Agen Berikutnya
 
-> **Terakhir ditulis ulang:** 2026-12-13 (**3 post Plaza, Shipwright di panggung, & 2 papan Hall of Fame** terpasang di Lobby; menunggu penilaian user). Aturan kerja tunggal ada di `AGENTS.md`. Riwayat: [[Changelog]] & [[Changelog_Archive]].
+> **Terakhir ditulis ulang:** 2026-12-13 (**panel developer** untuk menguji Main Game selesai; greybox resource, panel slot, & Treasure dinilai user "sangat bagus". Lobby dianggap selesai oleh user). Aturan kerja tunggal ada di `AGENTS.md`. Riwayat: [[Changelog]] & [[Changelog_Archive]].
 
 ## 1. Game Ini Apa
 Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar dengan satu kapal menaklukkan lautan hexagonal berlapis sambil mempertahankan Fortress sampai **Final Siege**. Arsitektur **2-Place**: **Lobby** (16 pemain: Crew Hall, Outpost Plaza, Fishbone Dock) → **Main Game** (private server per kru). Indeks GDD: [[00_Start_Here]].
@@ -14,12 +14,17 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
   - **Crew Hall (`LB-15`, `LB-09`):** `Lobby.CrewHall` > `Meshes`, `Colliders`, `Lights`, `Stations`, `HostMapTable`. Aula 64×40 + sayap 2 lantai dengan balkon (X −32..48, Z 91..140, lantai Y 20, loteng Y 34). Titik NPC: `RecruiterSpot`, `CrewSeats` (`FixedCrew1..6` tetap, `StockCrew1..3` high-tier bergilir, Tag `CrewSeat`). Part `LobbyStation` sudah ada; NPC dan kodenya belum. `SpawnLocation` di Z 78.
   - **Vegetasi & Batu PBR (`AO_*`):** 5 master prefab di `ReplicatedStorage.Assets.Nature` (`AO_CanopyTree` `87959916042294`, `AO_PalmTall` `107444829385642`, `AO_PalmTwin` `104812967692905`, `AO_TropicalBush` `74420958144966`, `AO_CoastalRock` `108321397360859` — ID tekstur & aturan variasi ukuran normal anti-repetisi `ScaleTo` di [[Asset_Pipeline]] D & [[World_Art_Rules]] 4) + **65 instance** tertata di `Workspace.Lobby.Nature` dengan ukuran bervariasi.
 - **Place 2 (Main Game):** Tahap 1 (kapal Server Authority + ombak Gerstner + renang permukaan) & Tahap 2 (Map Generator hex + Beacon + 2 Kabut) jalan greybox.
+  - **Resource, panel slot, Treasure, & HUD (greybox):** 4 resource (Attribute `Bag_<Res>`), stok kru di `ReplicatedStorage.ShipStorage`, container di `World.Props`. Semua pemindahan item lewat satu aksi `Transfer` (Remote `InventoryAction`) dan satu panel (`InventoryPanelController` + `Ui/SlotGrid`); jenis resource tidak boleh bocor ke pemain. Shovel Tier 1 bawaan, 1 peta per pulau → X → galian → **Treasure fisik** (`TreasureItemService`) → letakkan di dek → `ReplicatedStorage.CrewTreasures`. HUD: `Ui/TopBar`, `ShipHealthController`. Angka: `ResourcesConfig`, `ToolsConfig`, `TreasureConfig`, `GameHudConfig`, `ShipsConfig.StorageSlots`. Teks: `game/Client/Text`.
+  - **Panel developer (hanya Studio, `F2` / tombol `DEV`):** terbang, lompat layer maju/mundur, teleport, item, Treasure, panggil kapal, HP kapal. Pakai ini untuk menguji, jangan menulis skrip sementara. Tambah alat = 1 entri `HANDLERS` di `DevService` + 1 tombol di `DevPanelController`; batas angka di `DevConfig`. Layer 4: ganti `SessionConfig.StudioTestSession.Mode` ke `Hard` sebelum Play.
+  - **Belum dibuat:** perbaikan kapal dengan Wood, meriam & senjata genggam (Cannonball dan Bullet belum terpakai), panel Merchant untuk menjual Treasure (desain sudah ada di [[Ship_and_Fortress]] 5), puing di laut, animasi & suara gali, mengganti tool saat Hotbar penuh.
 - **Laut (kedua place):** `Shared/Ocean/OceanRenderer` + `WaveMath`, template `ReplicatedStorage.Assets.OceanPatch` v2. Warna, kejernihan, arus, dan ombak Lobby di `WaveConfig` (`Ocean`, `LobbyIntensity`).
 - **Suara UI:** `Shared/Ui/UiSound`, dipanggil otomatis oleh `HudMotion` (hover, klik, buka/tutup). ID & volume di `UiConfig.Sound`. Suara cadangan + Asset ID: `code/assets/audio/README.md` (cek dulu sebelum membuat suara baru). Selera user: klik kering pendek, hover sangat pelan, tanpa kuningan nyaring.
 - **Belum dibuat di Lobby:** NPC (Crew Hall & 3 post), UI + data leaderboard dan patung avatar (`LB-17`), Training Dummy (`LB-18`), teleport `My Ship`/`Main Hub` (`LB-19`) dan Sprint (`LB-20`).
 
 ## 3. Kerjakan Berikutnya (Wajib Lapor Pendekatan Dulu!)
 > Sesuai `AGENTS.md` bagian 2, tunjukkan dulu prompt yang diperjelas + pendekatan singkat (modul Blender `.glb`, kontrak Tag/Attribute, file terdampak, risiko) dan **tunggu persetujuan user** sebelum eksekusi.
+
+- **Utama (Main Game):** konfirmasi keputusan *(AI)* yang masih terbuka di [[Changelog]], tes memberi item dengan 2 pemain, lalu usulan berikutnya: panel Merchant + Gold (menutup alur Treasure), kerusakan & perbaikan kapal dengan Wood, atau meriam dengan Cannonball.
 
 0. **Penilaian user atas laut baru** (warna: `WaveConfig.Ocean.SurfaceColor` untuk Main Game, `LobbySurfaceColor` untuk Lobby), lalu cek performa HP.
    **Penilaian user atas post Plaza, Hall of Fame, Crew Hall, pulau, & 2 dermaga** (warna, ukuran, letak). Skrip Blender: `code/assets/models/source/` (`common.py`, `parts.py`, `dock.py`, `island.py`, `crew_hall.py`, `plaza_posts.py`).
@@ -35,6 +40,11 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 - **Blender 5.3 Lokal:** `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe --background --python ...` (`scale_length = 1.0` → `1 unit = 1 stud`). Untuk *alpha cutout*: `TexImage.Alpha → Math(GREATER_THAN, 0.5) → PrincipledBSDF.Alpha`; di Studio set `SurfaceAppearance.AlphaMode = Transparency`, `DoubleSided = true`, dan lepas `PackageLink` prefab.
 
 ## 5. Jebakan & Keputusan Terbuka
+- **Main Game (Server Authority):** objek `Tool` bawaan tidak dipakai (model dilas ke tangan). `InputContext` khusus klien ditaruh di `ReplicatedStorage.Inputs`, bukan di bawah `Player` (server mencetak `Unknown action nil`). Saat tes, teleport jauh butuh beberapa detik streaming sebelum prompt muncul.
+- **Memindahkan kapal:** lewat `ShipService:MoveShip` (diterapkan di dalam `ShipSimulation`), bukan `PivotTo`. Memindahkan karakter yang sedang duduk ikut menyeret kapal; lepas `SeatWeld` dulu.
+- **Klik lewat alat tes Studio:** koordinat `user_mouse_input` = posisi di screenshot dikurangi 58 px (topbar).
+- **Las objek yang baru dipindah:** pakai `Weld` + `C0`, bukan `WeldConstraint` sesudah `PivotTo` (mengunci letak lama).
+- **Rojo Main Game:** perlu plugin Rojo **7.7.0** (bukan 7.7.1) di port `34873`, lalu Accept di jendela konfirmasi.
 - **Laut:** Main Game wajib solid (`SurfaceTransparency = 0`); air tembus pandang memotong dinding kabut. `TextureRepeat` harus kelipatan ukuran sel ubin (24), kalau tidak tekstur melompat lagi. Modul terakhir ditulis langsung ke Studio dengan isi sama seperti repo (Rojo belum tersambung).
 - **Audio:** 3 SFX UI masih `Reviewing` di moderasi Roblox saat dipasang (2026-12-13). Dibuat dengan ElevenLabs paket Free; cek lisensi komersial sebelum monetisasi.
 - **Batas server Place 1 masih 60 di Studio** (dicek 2026-12-13); user perlu mengubahnya ke 16 di Creator Dashboard, `LobbyConfig.MaxPlayers` tidak mengatur ini.

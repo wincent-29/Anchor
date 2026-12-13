@@ -57,7 +57,7 @@ Struktur Layer (3 Layer):        Contoh Hasil Generate:
 
 ## 4. Klasifikasi Pulau & Aturan Kumulatif
 - **Isi Dasar Pulau:**
-  - **Wajib ada:** Container resource (kayu, makanan, amunisi) & musuh darat.
+  - **Wajib ada:** Container resource (Wood, Food, Cannonball, Bullet), **1 Treasure Map tersembunyi**, & musuh darat.
   - **Opsional/Acak:** Tools (di *fixed spawn spots* yang bisa zonk atau berisi tool acak sesuai tier area), Treasure, musuh laut (vessel), dan [[Entities_and_AI|Fortress Garrison NPC]] untuk diselamatkan.
 - **Aturan Kumulatif (Wajib):** Pulau dengan tipe/angka lebih tinggi **harus** memiliki area, resource, treasure, musuh, dan peluang spawn lebih besar **serta** mewarisi mekanik/gimmick dari tipe pulau di bawahnya.
 
@@ -74,6 +74,18 @@ Struktur Layer (3 Layer):        Contoh Hasil Generate:
 - **Beacon Pulau:** Penanda progres; menyala setelah requirement pulau selesai (bervariasi dari membersihkan musuh hingga mengalahkan armada). *(AI)* Sementara requirement = tahan `ProximityPrompt` 3 detik (divalidasi server: layer terbuka, jarak, status) sampai misi pulau dibuat.
 - **Mission Panel Kontekstual:** UI panel kecil hanya menampilkan misi pulau yang **sedang dipijak** pemain. Otomatis tertutup saat pemain meninggalkan pulau (anti-overwhelm).
 - **Hex Map UI:** Menampilkan peta dalam format grid segi-6 lengkap dengan status kabut, pulau yang sudah/belum menyala Beacon-nya, serta posisi kapal/pemain saat ini.
+
+- **Treasure Map & tanda X (ide user 2026-12-13):**
+  - **Setiap pulau** menyembunyikan **satu item Treasure Map** (Fortress tidak). Mengambilnya menambah **tanda X** di map dan minimap; titik X digali dengan **Shovel**.
+  - *(AI)* X berada di pulau yang sama dan berlaku untuk **seluruh kru**, sehingga peta tidak hilang kalau pengambilnya keluar. X tidak bisa digali sebelum petanya ditemukan.
+  - *(AI)* Item peta diselipkan di balik salah satu dari beberapa batu, dengan kilau tipis sebagai petunjuk. Di minimap, X di luar jangkauan menempel di tepi sebagai penunjuk arah.
+  - *(AI)* Galian Shovel T1 butuh 5 kali, lalu muncul satu **Treasure**.
+- **Treasure = benda fisik ala *Sea of Thieves* (keputusan user 2026-12-13):**
+  - Bukan sumber resource. Peti diangkat, dibawa, lalu diletakkan (dilas agar tidak bergerak). **Tanpa kolisi**, jadi banyak peti boleh ditumpuk di satu titik.
+  - Begitu diletakkan di kapal, peti **otomatis masuk daftar harta kru**. Penjualan lewat panel Merchant: [[Ship_and_Fortress]] bagian 5.
+  - Nilai **Gold tetap** per jenis. Angka awal *(AI)*: Old Chest 100, Sailor's Chest 200, Captain's Chest 350, Royal Chest 700 (`Config.Treasure`).
+  - *(AI)* Membawa peti memperlambat jalan 30% dan tool tidak bisa dipakai. Duduk di kemudi menaruh peti otomatis. Pembawa mati atau keluar saat di laut: peti kembali ke letak aman terakhirnya. Kapal tenggelam: peti di dek hilang.
+- **Minimap *(AI)*:** lingkaran kecil di kiri atas, utara selalu di atas. Map penuh dibuka lewat minimap atau tombol `M`. Pulau di layer terkunci dan Final Island yang belum terbuka tidak ditampilkan.
 
 ## 6. Random Events di Lautan
 - Terjadi dinamis selama pelayaran antar pulau agar lautan tidak pernah sepenuhnya aman:

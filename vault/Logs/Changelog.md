@@ -5,6 +5,29 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-13 — Panel Developer (Main Game, hanya Studio)
+- **Tipe:** `Feature` alat uji (baru: server `DevService`, `World/SeaFinder`; klien `DevPanelController`; `GameShared/FlySimulation`; `Config.Dev`)
+- **Isi (tombol `F2` atau `DEV`):** terbang + kecepatan, kecepatan jalan, kebal, pulihkan HP; lompat ke Layer 1..n / Final (maju & mundur, bisa ikut membawa kapal); teleport Fortress, kapal, pulau berikutnya, X terdekat; isi/kosongkan Backpack & stok kapal, Treasure langsung di tangan; panggil kapal ke laut terdekat, ke dermaga, atur HP, tenggelamkan; munculkan semua X, isi ulang container.
+- **Kontrak baru:** Remote `DevAction` (tanpa penerima di luar Studio); Attribute `ShipControls.<Kapal>.MoveCount`/`MoveCFrame` (pindah kapal tanpa efek tenggelam); Player `DevFlySpeed`, `DevGodMode`.
+- **Keputusan user:** greybox berikutnya cukup bentuk dasar + warna / tulisan, tanpa animasi (aturan di `AGENTS.md` 3). Greybox yang sudah ada tidak diubah.
+- **Teruji (Play, 1 pemain, mode Easy):** semua perintah, permintaan tidak sah ditolak, terbang di udara & bawah air, posisi klien = server, pindah saat duduk di kemudi. **Belum:** 2+ pemain, mode 4 layer, layar HP.
+
+## 2026-12-13 — Revisi Prototipe: Panel Slot, Treasure Fisik, & HUD Kapal (Main Game)
+- **Tipe:** `Feature` greybox (baru: server `TransferService`, `TreasureItemService`; klien `InventoryPanelController`, `ShipHealthController`, `Ui/SlotGrid`, `Ui/Icons`, `Ui/TopBar`; `shared/Utils/Stacks`. Dihapus: `StorageController`)
+- **Keputusan user:** satu bentuk panel slot untuk Backpack, container, barrel kapal, dan teman; jenis resource tidak dibocorkan; stack meluber ke slot kosong di barrel; Hotbar di tengah bawah; kru + kecepatan di bar kecil atas; `Voyage: Easy` dihapus; HP kapal jadi cincin per 300 HP; Treasure = benda fisik tanpa kolisi bernilai Gold tetap yang otomatis masuk daftar kru saat di kapal. Panel jual Merchant dicatat di [[Ship_and_Fortress]] (Planned).
+- **Kontrak:** aksi `Transfer` (`Target`, `Take`, `Resource`) & `PlaceTreasure` menggantikan `Store`/`Take`; `Config.Resources` memakai `BagStack`/`BarrelStack`; `StorageSlots` menggantikan `StorageCapacity`.
+- **Keputusan *(AI)*, menunggu user:** Backpack maks 1 stack per jenis; stok awal kapal Wood 10 + Food 5; nilai Gold tiap peti; jalan 30% lebih pelan saat membawa; duduk di kemudi menaruh peti; peti yang lepas di laut kembali ke letak aman terakhir.
+- **Jebakan:** `WeldConstraint` yang dibuat sesaat setelah `PivotTo` mengunci letak **lama** (peti melayang atau terlas 60 stud dari kapal). Pakai `Weld` dengan `C0` sendiri.
+- **Teruji (Play, 1 pemain, PC & simulasi iPhone 17 Pro):** ambil dari crate, Take All/Store All di kapal, peta → gali → angkat → letakkan di dek, peti menempel saat berlayar 30 kn, mati di laut, kapal tenggelam, permintaan tidak sah ditolak. **Belum:** memberi item ke pemain lain (butuh 2 pemain), tumpukan 10 peti, barrel sampai meluber (baru hitungannya), gamepad, HP asli.
+
+## 2026-12-13 — Prototipe Resource, Hotbar, & Peta Harta (Main Game, `GM-08`–`GM-11`)
+- **Tipe:** `Feature` greybox (`game/Server/Services/`: `Inventory`, `Storage`, `Container`, `Food`, `Hotbar`, `MapMarker`, `Treasure`, `InventoryAction`; `game/Server/World/`; `game/Client/`; Config `Resources`, `Tools`, `Treasure`, `GameHud`)
+- **Keputusan user:** 4 resource (Wood, Food, Cannonball, Bullet); Bag & kapal tanpa slot, hanya batas jumlah; Bullet terpisah dan terbatas; semua pemain punya Shovel Tier 1; setiap pulau menyembunyikan 1 peta yang memunculkan X di map & minimap.
+- **Alur:** ambil isi barrel/crate/pohon buah → Bag → simpan ke barrel kapal (stok bersama). Peta di balik batu → X → 5 galian → peti. Mati: isi Bag kembali ke kapal. Kapal tenggelam: stok 0.
+- **Keputusan *(AI)*, menunggu user:** X dibagi ke seluruh kru; regen HP alami mati (makan = heal); Shovel tidak hilang saat mati; peti sementara berisi resource; Bag & Hotbar disembunyikan di HP selama memegang kemudi; semua angka awal.
+- **Jebakan:** `InputContext` khusus klien jangan di bawah `Player`; server mencetak `Unknown action nil` terus-menerus. Taruh di `ReplicatedStorage.Inputs` (`GameInput`).
+- **Teruji (Play, 1 pemain):** seluruh alur di atas, 11 permintaan tidak sah/salah ke Remote, spam dibatasi, tata letak di simulasi iPhone 17 Pro. **Belum:** 2+ pemain, sentuhan & performa di HP asli, gamepad, isi ulang container (180 detik), keseimbangan angka.
+
 ## 2026-12-13 — Post Plaza, Shipwright di Panggung, & Papan Hall of Fame (`LB-16`, `LB-17` model)
 - **Tipe:** `Environment Art` (Place 1 Studio, `code/assets/models/LobbyPlaza.*`, `source/plaza_posts.py`, `plaza_tex.py`, `parts.py`, `textures_plaza/`; `code/src/` tidak berubah)
 - **Keputusan user:** cukup **3 post** (bukan 4), berupa **post permanen sisi terbuka** yang agak besar, bukan tenda kain dan bukan bangunan. Shipwright di `HarbourPlatform`; dua post lain di petak dekat dermaga; dua petak dekat Crew Hall untuk papan leaderboard.
@@ -20,31 +43,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Cara kerja:** `HudMotion` memanggil `UiSound` saat hover, klik, serta buka/tutup modal & popover, jadi semua tombol HUD dan Play Menu ikut. Satu klik = satu bunyi (prioritas `Open` > `Close` > `Click`). Memakai Audio API (`AudioPlayer`), nada acak ±4%. Hover hanya untuk mouse.
 - **Teruji (Play, 1 pemain):** Logbook dan modal info (hover, buka, tutup) memicu suara yang benar. **Belum:** tombol di dalam Play Menu, HP, hasil moderasi audio Roblox.
 
-## 2026-12-13 — Laut Baru & Fix Tekstur Bergeser (kedua place, menutup BUG-002 & BUG-005)
-- **Tipe:** `Feature / Fix` (`shared/Ocean/OceanRenderer`, `shared/Ocean/WaveMath` (pindah dari `GameShared`), `OceanController`, `LobbyOceanController` baru, `WaveConfig`, `WorldService`; aset `OceanPatch` v2)
-- **Keluhan user:** air terlihat kental & jelek di kedua place; tekstur tiba-tiba bergeser saat berpindah di Main Game.
-- **Tampilan:** tekstur baru warna hampir rata + riak tajam, tanpa `MetalnessMap`, riak mengalir (`CurrentVelocity`). Lobby kini beranimasi dengan ombak tenang (`LobbyIntensity` 0.15 = ±0,45 stud) dan jernih (`LobbySurfaceTransparency` 0.12 + bidang `Deep`). Main Game solid, karena air tembus pandang memotong dinding kabut.
-- **Fix geser:** ubin melompat kelipatan `TextureRepeat` (72 stud = 3 sel), peredaman tepi ombak mengikuti posisi pemain. Horizon 8 bidang rapat selebar 4096 stud.
-- **Teruji (Play, 1 pemain):** Main Game: 6 lompatan ubin, selisih pola maks 0,08 stud; dinding kabut utuh; renang normal. Lobby: ombak ±0,45 stud, renang normal; kapal berlayar 104 stud, pola tetap menyambung. Warna Lobby (`LobbySurfaceColor`) dicek di mode Edit. **Belum:** gerak air dilihat langsung saat Play (jendela Studio diminimalkan), performa HP.
-
-## 2026-12-13 — Tavern Dirombak Jadi Crew Hall (`LB-15`, `LB-09`)
-- **Tipe:** `Environment Art` (Place 1 Studio, `code/assets/models/LobbyCrewHall.*`, `source/crew_hall.py`, `source/crew_hall_tex.py`, `textures_crew_hall/`; teks di `PlayMenu/Text.luau`)
-- **Keputusan user:** semua unsur alkohol dihapus agar game ramah anak (aturan baru di `AGENTS.md`); nama jadi **Crew Hall**; aula diperbesar 48×32 → **64×40**; bar diganti **meja rekrutmen**; NPC berupa titik dulu, dibagi kru tetap dan kru stok bergilir.
-- **Bangunan:** 26,5 ribu tris, 21 mesh (versi lama 30,6 ribu). Meja rekrutmen dengan dinding roda kemudi + poster kru, meja peta di tengah, papan quest dekat pintu, 3 meja kru tetap, 1 meja kru stok, perapian, sayap 2 lantai + balkon.
-- **Kontrak:** `Workspace.Lobby.CrewHall` menggantikan `Lobby.Tavern`; `AmbientCrew1..8` diganti `Stations.CrewSeats` (Tag `CrewSeat`). `SpawnLocation` & `HubSpawn` ke Z 78.
-- **Desain:** stok Crew AI high-tier bergilir dicatat di [[Entities_and_AI]] (Planned).
-- **Teruji (Play, 1 pemain):** semua rute termasuk belakang meja, tangga, loteng, balkon; prompt meja peta terpasang; tampilan di simulasi iPhone 17 Pro. **Belum:** performa di HP asli, 2+ pemain, NPC, interaksi `LobbyStation`.
-
-## 2026-12-13 — Bangunan Tavern Lobby Terpasang (`LB-15` bangunan, `LB-09` meja peta)
-- **Tipe:** `Environment Art` (Place 1 Studio, `code/assets/models/LobbyTavern.*`, `source/tavern.py`, `source/tavern_tex.py`, `textures_tavern/`; `code/src/` tidak berubah)
-- **Bangunan:** `Workspace.Lobby.Tavern`, ±30,6 ribu tris, 17 mesh: aula 48×32 (atap merah bata, pilihan user), sayap timur 2 lantai dengan loteng + balkon laut, teras berkanopi, papan nama `TAVERN`, bar + rak, 4 meja kru, perapian, gudang, meja kapten.
-- **Kontrak:** Part `CrewRecruiter` & `DailyQuest` bertag `LobbyStation` (Attribute `StationId`), `RecruiterSpot`, `AmbientCrew1..8`, `ExclamationMarker`. Meja peta greybox diganti (`Tavern.HostMapTable.TableTop`, Tag sama). `SpawnLocation` digeser ke Z 82, tetap menghadap laut.
-- **Kolisi & cahaya:** inti Part tipis `Collider_Wall/Roof/Floor/Gable` tersembunyi di dalam mesh (terlihat, supaya kamera tertahan) dan hanya inti ini yang membuat bayangan; `Collider_RoofGuard` mencegah lompat dari balkon ke atap.
-- **Teruji (Play, 1 pemain):** spawn → teras → aula → belakang bar → sayap → tangga → loteng → balkon, kamera di tiap ruang, prompt meja peta membuka Play Menu. **Belum:** layar/performa HP, 2+ pemain, NPC, interaksi `LobbyStation`.
-
 ---
 
 # Daftar Judul di Arsip ([[Changelog_Archive]])
+- 2026-12-13 — Laut Baru & Fix Tekstur Bergeser (kedua place, menutup BUG-002 & BUG-005)
+- 2026-12-13 — Tavern Dirombak Jadi Crew Hall (`LB-15`, `LB-09`)
+- 2026-12-13 — Bangunan Tavern Lobby Terpasang (`LB-15` bangunan, `LB-09` meja peta)
 - 2026-12-13 — Pulau Lobby & 2 Fishbone Dock Dibangun Ulang (`LB-01`, `LB-02`, `LB-03`)
 - 2026-12-13 — Arah Gaya Baru: Tekstur Lembut, Pulau Teras Balok, 2 Dermaga
 - 2026-12-13 — Fishbone Dock 16 Plot & Plot Showcase (`LB-02`, `LB-03`, menutup BUG-004)

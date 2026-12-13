@@ -1,0 +1,21 @@
+--!strict
+-- Pengecekan karakter di server untuk aksi pemain (hidup & cukup dekat). Posisi diambil dari server.
+
+local CharacterCheck = {}
+
+function CharacterCheck.aliveRoot(player: Player): (BasePart?, Humanoid?)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if root and root:IsA("BasePart") and humanoid and humanoid.Health > 0 then
+		return root, humanoid
+	end
+	return nil, nil
+end
+
+function CharacterCheck.isNear(player: Player, position: Vector3, distance: number): boolean
+	local root = CharacterCheck.aliveRoot(player)
+	return root ~= nil and (root.Position - position).Magnitude <= distance
+end
+
+return CharacterCheck

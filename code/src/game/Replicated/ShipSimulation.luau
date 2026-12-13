@@ -7,7 +7,7 @@
 --     Speed, Yaw, Turn, Grounded, Health, PushTime, PushHandled, RespawnHandled, ThrottleHoldDir,
 --     ThrottleTimer, PrevHelmUserId, PrevLeaveHelm, LeaveCount, AtBoundary.
 --   * Kontrol server (Attribute di Configuration ReplicatedStorage.ShipControls.<NamaKapal>, ditulis server di
---     luar simulasi): HelmUserId, PushCount, RespawnCount, DockCFrame.
+--     luar simulasi): HelmUserId, PushCount, RespawnCount, DockCFrame, MoveCount, MoveCFrame.
 --   * Batas dunia (Attribute Workspace, ditulis BeaconService di luar simulasi): UnlockedLayer.
 -- State per karakter (Attribute di HumanoidRootPart, hanya ditulis DI DALAM simulasi):
 --   * DeckShip, DeckAir, DeckRelX, DeckRelZ, DeckPrevYaw, DeckRespawn.
@@ -22,6 +22,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local FlySimulation = require(script.Parent.FlySimulation)
 local HexGrid = require(script.Parent.HexGrid)
 local WaveMath = require(ReplicatedStorage.Shared.Ocean.WaveMath)
 
@@ -212,6 +213,20 @@ local function stepShip(entry: ShipEntry, dt: number)
 				currentYaw = dockYaw
 			end
 			targetSpeed, speed, turn, pushTime, health = 0, 0, 0, 0, stats.MaxHealth
+			holdDir, throttleTimer = 0, 0
+		end
+	end
+
+	-- Dipindah panel developer (ShipService:MoveShip): hanya letak & kecepatan yang berubah.
+	if control then
+		local moveCount = (control:GetAttribute("MoveCount") or 0) :: number
+		local moveTo = control:GetAttribute("MoveCFrame") :: CFrame?
+		if moveTo and moveCount > ((hull:GetAttribute("MoveHandled") or 0) :: number) then
+			hull:SetAttribute("MoveHandled", moveCount)
+			hull.CFrame = moveTo
+			local _, moveYaw = moveTo:ToOrientation()
+			currentYaw = moveYaw
+			targetSpeed, speed, turn, pushTime = 0, 0, 0, 0
 			holdDir, throttleTimer = 0, 0
 		end
 	end
@@ -421,6 +436,7 @@ local function stepCharacterDeckCarry(character: Model, dt: number)
 		or state == Enum.HumanoidStateType.Seated
 		or state == Enum.HumanoidStateType.Climbing
 		or state == Enum.HumanoidStateType.Physics
+		or FlySimulation.isFlying(character)
 	then
 		clearDeckCarry(root, carry)
 		return

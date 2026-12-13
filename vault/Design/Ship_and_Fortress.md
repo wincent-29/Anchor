@@ -13,7 +13,7 @@
 | **Cannon** | Daya hancur / damage serangan kapal |
 | **Figurehead** | Passive buff untuk **kapal** |
 
-- **Universal Ship Barrels:** Setiap barrel di kapal bersifat **universal** — satu barrel dapat menampung semua jenis raw resource (Makanan, Kayu, Amunisi) sekaligus ([[Systems_and_UX]]). Jumlah slot barrel di kapal ditentukan oleh komponen **Hull**.
+- **Universal Ship Barrels:** Setiap barrel di kapal bersifat **universal** — semua barrel kapal berbagi **satu stok kru** untuk semua resource (Wood, Food, Cannonball, Bullet) ([[Systems_and_UX]]). Jumlah slot stok dan jumlah barrel ditentukan oleh komponen **Hull**.
 - **Arsitektur Modular Hull (Acuan Tier 1):**
   - **Bentuk `StarterShip`:** lambung kayu gemuk membulat, panjang ±3× lebar; haluan lancip lebih tinggi dari tengah, buritan rata berbentuk U. Pagar tebal yang merendah di tengah, dek satu lantai tanpa kabin, satu tiang bulat di tengah. Dua bukaan meriam (satu per sisi, **tidak sejajar**), 2 slot barrel dekat haluan, kemudi dekat buritan, tangga tali di starboard, daun kemudi berengsel besi, papan nama & lentera di buritan. Kayu hangat berserat PBR, besi aus, tali.
   - **Dek Datar (*Flat-Deck*):** Diutamakan untuk Hull awal agar pergerakan karakter di kapal bergerak tetap lancar dan intuitif di mobile.
@@ -35,7 +35,7 @@
 - **Aturan Fisika Kapal:**
   - Kapal **tidak bisa mundur**.
   - **Dynamic Turning:** Semakin cepat kapal melaju, semakin lambat radius beloknya.
-  - **UI Speedometer:** Seluruh pemain di atas kapal mendapat indikator kecepatan & meteran kapal.
+  - **UI Speedometer:** Seluruh pemain di atas kapal mendapat kecepatan kapal di bar kecil tengah atas, dan cincin HP di ikon kapal ([[Systems_and_UX]] bagian 1).
 - **Grounding (Gaya *Sea of Thieves*) & Dorong Kapal:**
   - Masuk perairan dangkal atau menabrak daratan membuat kapal melambat lalu berhenti (*stranded*), bukan langsung hancur/despawn.
   - Memaksakan kapal terus melaju saat kandas menimbulkan damage ke hull.
@@ -73,5 +73,6 @@
 - **Pertahanan:** Diisi oleh [[Entities_and_AI|Fortress Garrison NPC]]. Tidak ada serangan berkala ke Fort saat eksplorasi — serangan besar ke Fort hanya terjadi pada **Final Siege** ([[Entities_and_AI]]).
 - **Merchant Fort:**
   - Tempat jual Treasure menjadi Gold, beli item/Garrison NPC, dan tukar Resource.
+  - **Jual Treasure (keputusan user 2026-12-13, Planned):** peti **tidak perlu dibawa** ke depan Merchant. Mendekati Merchant langsung membuka panel berisi daftar peti milik kru, dengan pilihan **jual satu** atau **jual semua**. Sumber data: `ReplicatedStorage.CrewTreasures` (terisi otomatis begitu peti masuk kapal).
   - **Stok terbatas**, di-reset otomatis setiap **5 menit**.
-- **Fort Barrels:** Penyimpanan raw material berkapasitas besar (stack jauh lebih banyak dari Bag pemain, bisa memakai slot kosong tambahan).
+- **Fort Barrels:** Penyimpanan raw material berkapasitas besar (satu stok bersama, slot jauh lebih banyak daripada kapal).

@@ -1,8 +1,8 @@
 --!strict
 -- Klien kapal: menjalankan simulasi bersama (prediksi), kamera Drone View juru mudi, HUD kapal GREYBOX
 -- (Design Backlog GM-03), dan tombol kemudi layar sentuh.
+-- Kecepatan & peringatan tampil di Ui/TopBar; HP kapal di ShipHealthController.
 -- Kontrak UI final: ScreenGui "ShipHud"
---   > Frame "Status" (TextLabel "SpeedLabel", "SailLabel", Frame "HealthBar" > Frame "Fill", TextLabel "Warning")
 --   > Frame "HelmControls" (TextButton "SailUpButton", "SailDownButton", "SteerLeftButton", "SteerRightButton",
 --     "LeaveHelmButton"; TextLabel "Hint"). Tombol diikat ke InputAction lewat InputBinding.UIButton (bukan klik manual).
 
@@ -15,17 +15,14 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
+local Text = require(script.Parent.Parent.Text)
+local TopBar = require(script.Parent.Parent.Ui.TopBar)
 
 local ShipsConfig = Config.Ships
 local localPlayer = Players.LocalPlayer
 
 local ShipController = {}
 
-local status: Frame
-local speedLabel: TextLabel
-local sailLabel: TextLabel
-local healthFill: Frame
-local warning: TextLabel
 local helmControls: Frame
 local hint: TextLabel
 local helmButtons: { [string]: TextButton } = {}
@@ -114,38 +111,6 @@ local function buildHud()
 	gui.ResetOnSpawn = false
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
-	status = Greybox.frame("Status", {
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -12),
-		Size = UDim2.fromOffset(300, 92),
-		BackgroundTransparency = 0.15,
-		Visible = false,
-	}, gui)
-	speedLabel = Greybox.label("SpeedLabel", "", {
-		Position = UDim2.fromOffset(10, 4),
-		Size = UDim2.new(0.5, -10, 0, 28),
-		TextXAlignment = Enum.TextXAlignment.Left,
-	}, status)
-	sailLabel = Greybox.label("SailLabel", "", {
-		Position = UDim2.new(0.5, 0, 0, 4),
-		Size = UDim2.new(0.5, -10, 0, 28),
-		TextXAlignment = Enum.TextXAlignment.Right,
-	}, status)
-	local bar = Greybox.frame("HealthBar", {
-		Position = UDim2.fromOffset(10, 38),
-		Size = UDim2.new(1, -20, 0, 14),
-		BackgroundColor3 = Color3.fromRGB(40, 30, 24),
-	}, status)
-	healthFill = Greybox.frame("Fill", {
-		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Color3.fromRGB(196, 72, 56),
-	}, bar)
-	warning = Greybox.label("Warning", "", {
-		Position = UDim2.fromOffset(10, 58),
-		Size = UDim2.new(1, -20, 0, 28),
-		TextColor3 = Color3.fromRGB(255, 196, 110),
-	}, status)
-
 	helmControls = Greybox.frame("HelmControls", {
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -112),
@@ -194,30 +159,31 @@ local function updateHelmControlsVisibility()
 end
 
 local function renderHud(hull: BasePart?, model: Model?)
-	status.Visible = hull ~= nil
 	if not hull or not model then
+		TopBar.set("Ship", "")
+		TopBar.setWarning("")
 		return
 	end
-	local stats = ShipsConfig.Stats[model:GetAttribute("ShipId") :: string] or ShipsConfig.Stats.StarterShip
 	local speed = (hull:GetAttribute("Speed") or 0) :: number
 	local targetSpeed = (hull:GetAttribute("TargetSpeed") or 0) :: number
 	local anchored = targetSpeed <= 0
-	local health = (hull:GetAttribute("Health") or stats.MaxHealth) :: number
 	local shownSpeed = math.round(speed)
 	local shownTarget = math.round(targetSpeed)
-	speedLabel.Text = if shownSpeed == shownTarget
-		then `Speed: {shownTarget} kn`
-		else `Speed: {shownSpeed} -> {shownTarget} kn`
-	sailLabel.Text = if anchored then ShipsConfig.ModeNames.Anchored else ShipsConfig.ModeNames.Sailing
-	healthFill.Size = UDim2.fromScale(math.clamp(health / stats.MaxHealth, 0, 1), 1)
+	local speedText = if shownSpeed == shownTarget
+		then Text.TopBar.Speed:format(shownTarget)
+		else Text.TopBar.SpeedChanging:format(shownSpeed, shownTarget)
+	TopBar.set(
+		"Ship",
+		`{speedText}  {if anchored then ShipsConfig.ModeNames.Anchored else ShipsConfig.ModeNames.Sailing}`
+	)
 	if hull:GetAttribute("Grounded") == true then
-		warning.Text = if not anchored
-			then "Run aground! Slow to 0 (Anchor) or push free"
-			else "Run aground! Push the ship free"
+		TopBar.setWarning(
+			if not anchored then "Run aground! Slow to 0 (Anchor) or push free" else "Run aground! Push the ship free"
+		)
 	elseif (hull:GetAttribute("PushTime") or 0) :: number > 0 then
-		warning.Text = "Pushing free..."
+		TopBar.setWarning("Pushing free...")
 	else
-		warning.Text = ""
+		TopBar.setWarning("")
 	end
 end
 

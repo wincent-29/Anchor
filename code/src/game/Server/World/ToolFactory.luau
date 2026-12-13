@@ -1,0 +1,90 @@
+--!strict
+-- Pembuat model tool yang dipegang pemain, GREYBOX (Design Backlog GM-10). Model final diletakkan di
+-- ServerStorage.Assets.Tools.<ToolId> (Model, PrimaryPart "Handle" = titik genggam); kode tidak perlu berubah.
+-- Bukan objek Tool bawaan Roblox: Tool belum didukung penuh oleh Server Authority, jadi model dilas ke tangan.
+
+local ServerStorage = game:GetService("ServerStorage")
+
+local ToolFactory = {}
+
+local HOLD_OFFSET = CFrame.new(0, -0.2, 0) * CFrame.Angles(math.rad(-15), 0, 0)
+
+local function part(name: string, size: Vector3, position: Vector3, color: Color3, material: Enum.Material): Part
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Size = size
+	p.CFrame = CFrame.new(position)
+	p.Color = color
+	p.Material = material
+	return p
+end
+
+local BUILDERS: { [string]: () -> { Part } } = {
+	-- Part pertama wajib "Handle" (titik genggam di pusatnya).
+	Shovel = function()
+		local wood = Color3.fromRGB(134, 94, 58)
+		local iron = Color3.fromRGB(110, 112, 118)
+		return {
+			part("Handle", Vector3.new(0.3, 4, 0.3), Vector3.zero, wood, Enum.Material.Wood),
+			part("Grip", Vector3.new(1, 0.3, 0.3), Vector3.new(0, 2.1, 0), wood, Enum.Material.Wood),
+			part("Blade", Vector3.new(1.1, 1.4, 0.2), Vector3.new(0, -2.4, 0), iron, Enum.Material.Metal),
+		}
+	end,
+}
+
+local function build(toolId: string, kind: string): Model
+	local assets = ServerStorage:FindFirstChild("Assets")
+	local tools = assets and assets:FindFirstChild("Tools")
+	local template = tools and tools:FindFirstChild(toolId)
+	if template and template:IsA("Model") and template.PrimaryPart then
+		return template:Clone()
+	end
+
+	local builder = BUILDERS[kind]
+	assert(builder, `[ToolFactory] Jenis tool tidak dikenal: {kind}`)
+	local model = Instance.new("Model")
+	local parts = builder()
+	local handle = parts[1]
+	for _, p in parts do
+		p.Parent = model
+		if p ~= handle then
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0 = handle
+			weld.Part1 = p
+			weld.Parent = p
+		end
+	end
+	model.PrimaryPart = handle
+	return model
+end
+
+-- Pasang tool ke tangan kanan karakter. nil bila karakter belum lengkap.
+function ToolFactory.attach(character: Model, toolId: string, kind: string): Model?
+	local hand = character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm")
+	if not hand or not hand:IsA("BasePart") then
+		return nil
+	end
+	local model = build(toolId, kind)
+	model.Name = "EquippedTool"
+	for _, child in model:GetDescendants() do
+		if child:IsA("BasePart") then
+			child.Anchored = false
+			child.CanCollide = false
+			child.CanTouch = false
+			child.CanQuery = false
+			child.Massless = true
+		end
+	end
+	local handle = model.PrimaryPart :: BasePart
+	model:PivotTo(hand.CFrame * HOLD_OFFSET)
+	local weld = Instance.new("Weld")
+	weld.Name = "HandWeld"
+	weld.Part0 = hand
+	weld.Part1 = handle
+	weld.C0 = HOLD_OFFSET
+	weld.Parent = handle
+	model.Parent = character
+	return model
+end
+
+return ToolFactory

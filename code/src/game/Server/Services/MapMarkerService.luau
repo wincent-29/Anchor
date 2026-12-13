@@ -1,0 +1,83 @@
+--!strict
+-- MapMarkerService: data penanda untuk map & minimap klien. Dipisah dari dunia karena StreamingEnabled membuat
+-- pulau jauh tidak ada di klien. Hanya berisi hal yang BOLEH diketahui pemain:
+--   pulau di layer terbuka, Final Island setelah terbuka, dan tanda X yang petanya sudah ditemukan.
+-- Kontrak: ReplicatedStorage > Folder "MapMarkers" > Configuration "<Kind>_<nama>" dengan Attribute:
+--   Kind ("Fortress" | "Island" | "Treasure"), Position (Vector3).
+--   Fortress/Island: Size (Vector3), Yaw (radian), Color, Lit. Treasure: Dug.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local WorldService = require(script.Parent.WorldService)
+
+local MapMarkerService = {}
+
+local folder: Folder
+local published: { [Model]: Configuration } = {}
+
+local function publishLand(land: Model, kind: string)
+	if published[land] then
+		return
+	end
+	local ground = land.PrimaryPart :: BasePart
+	local _, yaw = ground.CFrame:ToOrientation()
+	local marker = Instance.new("Configuration")
+	marker.Name = `{kind}_{land.Name}`
+	marker:SetAttribute("Kind", kind)
+	marker:SetAttribute("Position", ground.Position)
+	marker:SetAttribute("Size", ground.Size)
+	marker:SetAttribute("Yaw", yaw)
+	marker:SetAttribute("Color", ground.Color)
+	local beacon = land:FindFirstChild("Beacon")
+	if beacon then
+		marker:SetAttribute("Lit", beacon:GetAttribute("Lit") == true)
+		beacon:GetAttributeChangedSignal("Lit"):Connect(function()
+			marker:SetAttribute("Lit", beacon:GetAttribute("Lit") == true)
+		end)
+	end
+	marker.Parent = folder
+	published[land] = marker
+end
+
+local function refresh()
+	local unlocked = (Workspace:GetAttribute("UnlockedLayer") or 1) :: number
+	local finalUnlocked = Workspace:GetAttribute("FinalUnlocked") == true
+	publishLand(WorldService:GetFortress(), "Fortress")
+	for _, island in WorldService:GetIslands() do
+		local isFinal = island:GetAttribute("IslandType") == "Final"
+		if (island:GetAttribute("Layer") :: number) <= unlocked and (not isFinal or finalUnlocked) then
+			publishLand(island, "Island")
+		elseif published[island] then
+			-- Progres dimundurkan lewat panel developer.
+			published[island]:Destroy()
+			published[island] = nil
+		end
+	end
+end
+
+function MapMarkerService:Init()
+	folder = Instance.new("Folder")
+	folder.Name = "MapMarkers"
+	folder.Parent = ReplicatedStorage
+	WorldService.MapReady:Connect(refresh)
+end
+
+function MapMarkerService:Start()
+	Workspace:GetAttributeChangedSignal("UnlockedLayer"):Connect(refresh)
+	Workspace:GetAttributeChangedSignal("FinalUnlocked"):Connect(refresh)
+	refresh()
+end
+
+-- Tanda X untuk seluruh kru. Ubah Attribute "Dug" pada hasilnya setelah selesai digali.
+function MapMarkerService:AddTreasure(islandName: string, position: Vector3): Configuration
+	local marker = Instance.new("Configuration")
+	marker.Name = `Treasure_{islandName}`
+	marker:SetAttribute("Kind", "Treasure")
+	marker:SetAttribute("Position", position)
+	marker:SetAttribute("Dug", false)
+	marker.Parent = folder
+	return marker
+end
+
+return MapMarkerService

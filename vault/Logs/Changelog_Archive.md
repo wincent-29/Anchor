@@ -4,6 +4,28 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-13 — Laut Baru & Fix Tekstur Bergeser (kedua place, menutup BUG-002 & BUG-005)
+- **Tipe:** `Feature / Fix` (`shared/Ocean/OceanRenderer`, `shared/Ocean/WaveMath` (pindah dari `GameShared`), `OceanController`, `LobbyOceanController` baru, `WaveConfig`, `WorldService`; aset `OceanPatch` v2)
+- **Keluhan user:** air terlihat kental & jelek di kedua place; tekstur tiba-tiba bergeser saat berpindah di Main Game.
+- **Tampilan:** tekstur baru warna hampir rata + riak tajam, tanpa `MetalnessMap`, riak mengalir (`CurrentVelocity`). Lobby kini beranimasi dengan ombak tenang (`LobbyIntensity` 0.15 = ±0,45 stud) dan jernih (`LobbySurfaceTransparency` 0.12 + bidang `Deep`). Main Game solid, karena air tembus pandang memotong dinding kabut.
+- **Fix geser:** ubin melompat kelipatan `TextureRepeat` (72 stud = 3 sel), peredaman tepi ombak mengikuti posisi pemain. Horizon 8 bidang rapat selebar 4096 stud.
+- **Teruji (Play, 1 pemain):** Main Game: 6 lompatan ubin, selisih pola maks 0,08 stud; dinding kabut utuh; renang normal. Lobby: ombak ±0,45 stud, renang normal; kapal berlayar 104 stud, pola tetap menyambung. Warna Lobby (`LobbySurfaceColor`) dicek di mode Edit. **Belum:** gerak air dilihat langsung saat Play (jendela Studio diminimalkan), performa HP.
+
+## 2026-12-13 — Tavern Dirombak Jadi Crew Hall (`LB-15`, `LB-09`)
+- **Tipe:** `Environment Art` (Place 1 Studio, `code/assets/models/LobbyCrewHall.*`, `source/crew_hall.py`, `source/crew_hall_tex.py`, `textures_crew_hall/`; teks di `PlayMenu/Text.luau`)
+- **Keputusan user:** semua unsur alkohol dihapus agar game ramah anak (aturan baru di `AGENTS.md`); nama jadi **Crew Hall**; aula diperbesar 48×32 → **64×40**; bar diganti **meja rekrutmen**; NPC berupa titik dulu, dibagi kru tetap dan kru stok bergilir.
+- **Bangunan:** 26,5 ribu tris, 21 mesh (versi lama 30,6 ribu). Meja rekrutmen dengan dinding roda kemudi + poster kru, meja peta di tengah, papan quest dekat pintu, 3 meja kru tetap, 1 meja kru stok, perapian, sayap 2 lantai + balkon.
+- **Kontrak:** `Workspace.Lobby.CrewHall` menggantikan `Lobby.Tavern`; `AmbientCrew1..8` diganti `Stations.CrewSeats` (Tag `CrewSeat`). `SpawnLocation` & `HubSpawn` ke Z 78.
+- **Desain:** stok Crew AI high-tier bergilir dicatat di [[Entities_and_AI]] (Planned).
+- **Teruji (Play, 1 pemain):** semua rute termasuk belakang meja, tangga, loteng, balkon; prompt meja peta terpasang; tampilan di simulasi iPhone 17 Pro. **Belum:** performa di HP asli, 2+ pemain, NPC, interaksi `LobbyStation`.
+
+## 2026-12-13 — Bangunan Tavern Lobby Terpasang (`LB-15` bangunan, `LB-09` meja peta)
+- **Tipe:** `Environment Art` (Place 1 Studio, `code/assets/models/LobbyTavern.*`, `source/tavern.py`, `source/tavern_tex.py`, `textures_tavern/`; `code/src/` tidak berubah)
+- **Bangunan:** `Workspace.Lobby.Tavern`, ±30,6 ribu tris, 17 mesh: aula 48×32 (atap merah bata, pilihan user), sayap timur 2 lantai dengan loteng + balkon laut, teras berkanopi, papan nama `TAVERN`, bar + rak, 4 meja kru, perapian, gudang, meja kapten.
+- **Kontrak:** Part `CrewRecruiter` & `DailyQuest` bertag `LobbyStation` (Attribute `StationId`), `RecruiterSpot`, `AmbientCrew1..8`, `ExclamationMarker`. Meja peta greybox diganti (`Tavern.HostMapTable.TableTop`, Tag sama). `SpawnLocation` digeser ke Z 82, tetap menghadap laut.
+- **Kolisi & cahaya:** inti Part tipis `Collider_Wall/Roof/Floor/Gable` tersembunyi di dalam mesh (terlihat, supaya kamera tertahan) dan hanya inti ini yang membuat bayangan; `Collider_RoofGuard` mencegah lompat dari balkon ke atap.
+- **Teruji (Play, 1 pemain):** spawn → teras → aula → belakang bar → sayap → tangga → loteng → balkon, kamera di tiap ruang, prompt meja peta membuka Play Menu. **Belum:** layar/performa HP, 2+ pemain, NPC, interaksi `LobbyStation`.
+
 ## 2026-12-13 — Pulau Lobby & 2 Fishbone Dock Dibangun Ulang (`LB-01`, `LB-02`, `LB-03`)
 - **Tipe:** `Environment Art` (Place 1 Studio, `code/assets/models/LobbyIsland.*`, `FishboneDockKit.*`, `code/assets/generators/FishboneDock.luau`)
 - **Pulau:** teras balok batu + slab rumput + kantong pasir, 13 mesh, kolisi Part tak terlihat; letak & tinggi 3 tingkat tetap, quay melebar jadi 212 stud, undakan rendah di tepi air. 65 `AO_*` ditata ulang dengan variasi ukuran.

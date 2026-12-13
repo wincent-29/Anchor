@@ -6,7 +6,7 @@
 > **Aturan:** Semua komponen kapal mendukung **Transmog** dan **Gacha Reroll Stats** (setelah `UnlockedLateGame`).
 
 ## 1. Hull (Inti & Bentuk Kapal — HP, Jumlah Bagian Dinamis, Kapasitas Kru/Cannon/Barrel, Bonus AI Slot)
-> **Catatan Barrel:** Setiap `Slot Barrel` menampung **Universal Barrel** (satu barrel dapat menyimpan semua jenis raw resource: Kayu, Makanan, dan Amunisi sekaligus — lihat [[Systems_and_UX]]).
+> **Catatan Barrel:** Semua barrel membuka **satu stok kru bersama** (Wood, Food, Cannonball, Bullet); jumlah slot mengikuti Hull, isi per stack di `Config.Resources` (lihat [[Systems_and_UX]]). `StarterHull` *(AI)*: 24 slot.
 
 | ID | Nama Hull | Fase Tema | Total HP (Jumlah Bagian) | Max Player Slot | Slot Cannon | Slot Barrel | Bonus AI Slot | Harga / Sumber | Status |
 | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- | :--- |
@@ -38,7 +38,8 @@
 
 | ID | Nama Tool | Kategori | Tier / Layer Muncul | Damage / Fungsi | Starter Bundle? | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `ShovelT1` | Shovel | Utility | Tier 1 | Menggali tanda X (5 galian *(AI)*) | **Bawaan semua pemain** | `[/] Greybox` |
 | `TBD` | *(Contoh GDD: Cutlass)* | Melee | Tier 1 | TBD | Opsional | `[ ] Draft` |
-| `TBD` | *(Contoh GDD: Flintlock)* | Ranged | Tier 1 | Pakai Ammo | Opsional | `[ ] Draft` |
-| `TBD` | *(Contoh GDD: Shotgun)* | Ranged | Mid | Pakai Ammo | Tidak | `[ ] Draft` |
+| `TBD` | *(Contoh GDD: Flintlock)* | Ranged | Tier 1 | Pakai `Bullet` | Opsional | `[ ] Draft` |
+| `TBD` | *(Contoh GDD: Shotgun)* | Ranged | Mid | Pakai `Bullet` | Tidak | `[ ] Draft` |
 | `TBD` | *(Contoh GDD: Compass / Map)* | Utility | Utility | Navigasi | Tidak | `[ ] Draft` |

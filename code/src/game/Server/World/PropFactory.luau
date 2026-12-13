@@ -1,0 +1,185 @@
+--!strict
+-- Pembuat benda pulau GREYBOX (Design Backlog GM-08 & GM-09). Model final diletakkan di
+-- ServerStorage.Assets.Props.<Kind> (Model dengan PrimaryPart "Root" di dasar benda); kode tidak perlu berubah.
+-- Part bernama "Loot" disembunyikan saat isinya habis.
+
+local ServerStorage = game:GetService("ServerStorage")
+
+local PropFactory = {}
+
+local WOOD = Color3.fromRGB(134, 94, 58)
+local DARK_WOOD = Color3.fromRGB(96, 66, 42)
+local IRON = Color3.fromRGB(70, 72, 78)
+local GOLD = Color3.fromRGB(230, 186, 80)
+local PAPER = Color3.fromRGB(232, 210, 160)
+local LEAF = Color3.fromRGB(92, 150, 78)
+local FRUIT = Color3.fromRGB(240, 170, 50)
+local DIRT = Color3.fromRGB(140, 108, 72)
+local RED = Color3.fromRGB(190, 40, 40)
+local STONE = Color3.fromRGB(128, 126, 120)
+local UPRIGHT = CFrame.Angles(0, 0, math.rad(90)) -- silinder Part memanjang di sumbu X
+
+local Material = Enum.Material
+
+local function part(name: string, size: Vector3, offset: CFrame, color: Color3, material: Enum.Material): Part
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Anchored = true
+	p.Size = size
+	p.CFrame = offset
+	p.Color = color
+	p.Material = material
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	return p
+end
+
+local function cylinder(name: string, height: number, width: number, y: number, color: Color3): Part
+	local size = Vector3.new(height, width, width)
+	local p = part(name, size, CFrame.new(0, y, 0) * UPRIGHT, color, Material.WoodPlanks)
+	p.Shape = Enum.PartType.Cylinder
+	return p
+end
+
+local function fruitTree(): { Part }
+	local parts = {
+		part("Trunk", Vector3.new(1.4, 9, 1.4), CFrame.new(0, 4.5, 0), DARK_WOOD, Material.Wood),
+		part("Leaves", Vector3.new(8, 4, 8), CFrame.new(0, 10, 0), LEAF, Material.Grass),
+	}
+	for _, offset in { Vector3.new(2.6, 7.6, 1), Vector3.new(-2, 7.6, 2.4), Vector3.new(-1, 7.6, -2.8) } do
+		local fruit = part("Loot", Vector3.one * 1.2, CFrame.new(offset), FRUIT, Material.SmoothPlastic)
+		fruit.Shape = Enum.PartType.Ball
+		table.insert(parts, fruit)
+	end
+	return parts
+end
+
+local function mapItem(): { Part }
+	local paper = part("Paper", Vector3.new(0.6, 0.6, 2.2), CFrame.new(0, 0.5, 0), PAPER, Material.Fabric)
+	-- Kilau tipis sebagai petunjuk dari dekat.
+	local glint = Instance.new("ParticleEmitter")
+	glint.Name = "Glint"
+	glint.Color = ColorSequence.new(Color3.fromRGB(255, 226, 140))
+	glint.LightEmission = 0.8
+	glint.Size = NumberSequence.new(0.35, 0)
+	glint.Lifetime = NumberRange.new(0.8, 1.4)
+	glint.Rate = 3
+	glint.Speed = NumberRange.new(1, 2)
+	glint.SpreadAngle = Vector2.new(40, 40)
+	glint.Parent = paper
+	return { paper }
+end
+
+local function treasureMark(): { Part }
+	local base = CFrame.new(0, 0.2, 0)
+	local parts = {
+		part("Dirt", Vector3.new(7, 0.2, 7), CFrame.new(0, 0.05, 0), DIRT, Material.Ground),
+		part("Stroke", Vector3.new(6, 0.2, 1), base * CFrame.Angles(0, math.rad(45), 0), RED, Material.SmoothPlastic),
+		part("Stroke", Vector3.new(6, 0.21, 1), base * CFrame.Angles(0, math.rad(-45), 0), RED, Material.SmoothPlastic),
+	}
+	for _, p in parts do
+		p.CanCollide = false
+	end
+	return parts
+end
+
+local BUILDERS: { [string]: () -> { Part } } = {
+	Barrel = function()
+		return {
+			cylinder("Body", 3.4, 2.6, 1.7, WOOD),
+			cylinder("Band", 0.4, 2.75, 2.6, IRON),
+			cylinder("Band", 0.4, 2.75, 0.8, IRON),
+		}
+	end,
+	Crate = function()
+		return {
+			part("Body", Vector3.new(3, 2.6, 3), CFrame.new(0, 1.3, 0), WOOD, Material.WoodPlanks),
+			part("Lid", Vector3.new(3.3, 0.4, 3.3), CFrame.new(0, 2.7, 0), DARK_WOOD, Material.WoodPlanks),
+		}
+	end,
+	TreasureChest = function()
+		return {
+			part("Body", Vector3.new(4, 2, 2.6), CFrame.new(0, 1, 0), DARK_WOOD, Material.WoodPlanks),
+			part("Lid", Vector3.new(4.2, 0.9, 2.8), CFrame.new(0, 2.4, 0), WOOD, Material.WoodPlanks),
+			part("Lock", Vector3.new(0.8, 1, 0.3), CFrame.new(0, 1.9, -1.45), GOLD, Material.Metal),
+		}
+	end,
+	FruitTree = fruitTree,
+	TreasureMapItem = mapItem,
+	TreasureMark = treasureMark,
+}
+
+-- Model siap pakai di `cframe` (dasar benda menempel di titik itu), belum diberi Parent.
+function PropFactory.build(kind: string, cframe: CFrame): Model
+	local assets = ServerStorage:FindFirstChild("Assets")
+	local props = assets and assets:FindFirstChild("Props")
+	local template = props and props:FindFirstChild(kind)
+	if template and template:IsA("Model") and template.PrimaryPart then
+		local clone = template:Clone()
+		clone:PivotTo(cframe)
+		return clone
+	end
+
+	local builder = BUILDERS[kind]
+	assert(builder, `[PropFactory] Jenis tidak dikenal: {kind}`)
+	local model = Instance.new("Model")
+	model.Name = kind
+	local root = part("Root", Vector3.new(1, 0.2, 1), CFrame.identity, WOOD, Material.SmoothPlastic)
+	root.Transparency = 1
+	root.CanCollide = false
+	root.CanQuery = false
+	root.Parent = model
+	for _, piece in builder() do
+		piece.Parent = model
+	end
+	model.PrimaryPart = root
+	model:PivotTo(cframe)
+	return model
+end
+
+-- Batu tempat menyelipkan peta (dasar sedikit terbenam).
+function PropFactory.rock(size: number, cframe: CFrame): Part
+	local shape = Vector3.new(size, size * 0.8, size * 0.7)
+	return part("Rock", shape, cframe * CFrame.new(0, size * 0.3, 0), STONE, Material.Slate)
+end
+
+-- Barrel stok kapal (unanchored; StorageService yang mengelas ke lambung).
+function PropFactory.shipBarrel(): Part
+	local barrel = cylinder("StorageBarrel", 3.4, 2.8, 0, WOOD)
+	barrel.Anchored = false
+	barrel.Massless = true
+	return barrel
+end
+
+-- Gabungkan semua part ke "Root" tanpa kolisi & tanpa massa, agar bisa dibawa atau menempel di kapal.
+function PropFactory.makeCarriable(model: Model)
+	local root = model.PrimaryPart :: BasePart
+	for _, child in model:GetDescendants() do
+		if child:IsA("BasePart") then
+			child.CanCollide = false
+			child.CanTouch = false
+			child.CanQuery = false
+			child.Massless = true
+			if child ~= root then
+				local weld = Instance.new("WeldConstraint")
+				weld.Part0 = root
+				weld.Part1 = child
+				weld.Parent = child
+				child.Anchored = false
+			end
+		end
+	end
+end
+
+-- Tampilkan / sembunyikan Part "Loot" (mis. buah di pohon). Benda lain tetap terlihat walau kosong.
+function PropFactory.setFilled(model: Model, filled: boolean)
+	for _, child in model:GetDescendants() do
+		if child:IsA("BasePart") and child.Name == "Loot" then
+			child.Transparency = if filled then 0 else 1
+			child.CanCollide = filled
+			child.CanQuery = filled
+		end
+	end
+end
+
+return PropFactory

@@ -18,6 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local FlySimulation = require(script.Parent.FlySimulation)
 local WaveMath = require(ReplicatedStorage.Shared.Ocean.WaveMath)
 
 local SwimConfig = Config.Waves.Swim
@@ -69,7 +70,13 @@ local function stepCharacter(character: Model)
 
 	local state = humanoid:GetState()
 	local swimming = root:GetAttribute("SurfaceSwim") == true
-	if state == State.Dead or state == State.Seated or state == State.Climbing or humanoid.Sit then
+	if
+		state == State.Dead
+		or state == State.Seated
+		or state == State.Climbing
+		or humanoid.Sit
+		or FlySimulation.isFlying(character)
+	then
 		if swimming then
 			exitSwim(humanoid, root, float)
 		end

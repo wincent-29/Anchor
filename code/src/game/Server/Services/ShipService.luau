@@ -7,7 +7,7 @@
 --     AlignPosition "ShipFloat", Attachment "BowProbe", "PushPort", "PushStarboard"), Seat "HelmSeat",
 --     Part "Deck" > Attachment "DeckSpawn1..n".
 --   ReplicatedStorage > Folder "ShipControls" > Configuration "Ship_<n>" (HelmUserId, PushCount, RespawnCount,
---     DockCFrame).
+--     DockCFrame, MoveCount, MoveCFrame).
 --   Player > InputContext "ShipControls" (aktif hanya untuk juru mudi).
 
 local CollectionService = game:GetService("CollectionService")
@@ -32,6 +32,8 @@ local BINDINGS: { [string]: { Enum.KeyCode } } = {
 	SteerRight = { Enum.KeyCode.D, Enum.KeyCode.Right, Enum.KeyCode.DPadRight },
 	LeaveHelm = { Enum.KeyCode.Space, Enum.KeyCode.E, Enum.KeyCode.ButtonB },
 }
+
+local MOVE_TIMEOUT = 2 -- detik menunggu simulasi memindahkan kapal
 
 local ShipService = {}
 
@@ -267,6 +269,7 @@ local function spawnShip(shipId: string): Model?
 	control:SetAttribute("HelmUserId", 0)
 	control:SetAttribute("PushCount", 0)
 	control:SetAttribute("RespawnCount", 0)
+	control:SetAttribute("MoveCount", 0)
 	control:SetAttribute("DockCFrame", dock)
 	control.Parent = controlsFolder
 
@@ -282,6 +285,7 @@ local function spawnShip(shipId: string): Model?
 	hull:SetAttribute("Yaw", yaw)
 	hull:SetAttribute("PushHandled", 0)
 	hull:SetAttribute("RespawnHandled", 0)
+	hull:SetAttribute("MoveHandled", 0)
 	hull:SetAttribute("Health", (ShipsConfig.Stats[shipId] or ShipsConfig.Stats.StarterShip).MaxHealth)
 	CollectionService:AddTag(model, ShipSimulation.Tag)
 	wireShip(model, control)
@@ -424,6 +428,46 @@ end
 -- Kapal sesi saat ini (dipakai sistem lain: barrel, meriam, dsb.).
 function ShipService:GetSessionShip(): Model?
 	return sessionShip
+end
+
+-- ===== Alat uji (DevService) =====
+
+-- Pindahkan kapal sesi ke `cframe` dan berhenti. Beda dari respawn: HP, stok, dan Treasure tidak berubah.
+-- Menunggu sampai simulasi menerapkannya; false bila gagal.
+function ShipService:MoveShip(cframe: CFrame): boolean
+	local model = sessionShip
+	local hull = model and model.PrimaryPart
+	local control = model and controlsFolder:FindFirstChild(model.Name)
+	if not hull or not control then
+		return false
+	end
+	local count = ((control:GetAttribute("MoveCount") or 0) :: number) + 1
+	control:SetAttribute("MoveCFrame", cframe)
+	control:SetAttribute("MoveCount", count)
+	local deadline = os.clock() + MOVE_TIMEOUT
+	while hull:GetAttribute("MoveHandled") ~= count do
+		if os.clock() > deadline then
+			return false
+		end
+		task.wait()
+	end
+	return true
+end
+
+-- `ratio` 0..1 dari HP maksimum; 0 = tenggelam.
+function ShipService:SetHealthRatio(ratio: number)
+	local model = sessionShip
+	local hull = model and model.PrimaryPart
+	if model and hull then
+		local stats = ShipsConfig.Stats[model:GetAttribute("ShipId") :: string] or ShipsConfig.Stats.StarterShip
+		hull:SetAttribute("Health", stats.MaxHealth * ratio)
+	end
+end
+
+function ShipService:PlaceOnDeck(player: Player)
+	if player.Character then
+		placeOnDeck(player, player.Character)
+	end
 end
 
 return ShipService

@@ -1,0 +1,127 @@
+--!strict
+-- HotbarService: slot tool pemain (terbatas) & tool yang sedang dipegang.
+-- Kontrak: Attribute Player "Slot1".."SlotN" = ToolId ("" bila kosong), "EquippedSlot" = nomor slot (0 = tangan
+--   kosong). Karakter > Model "EquippedTool" (dibuat ToolFactory).
+-- Semua pemain selalu punya Config.Tools.StarterTools; tool bawaan tidak hilang saat mati.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local ToolsTypes = require(ReplicatedStorage.Shared.Config.ToolsConfig)
+local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
+local ToolFactory = require(script.Parent.Parent.World.ToolFactory)
+local GameSessionService = require(script.Parent.GameSessionService)
+
+local ToolsConfig = Config.Tools
+
+type Hotbar = { Slots: { string }, Equipped: number, Model: Model? }
+
+local HotbarService = {}
+
+local hotbars: { [Player]: Hotbar } = {}
+
+local function publish(player: Player, hotbar: Hotbar)
+	for index, toolId in hotbar.Slots do
+		player:SetAttribute(`Slot{index}`, toolId)
+	end
+	player:SetAttribute("EquippedSlot", hotbar.Equipped)
+end
+
+local function unequip(hotbar: Hotbar)
+	hotbar.Equipped = 0
+	if hotbar.Model then
+		hotbar.Model:Destroy()
+		hotbar.Model = nil
+	end
+end
+
+local function onMember(player: Player)
+	if hotbars[player] then
+		return
+	end
+	local hotbar: Hotbar = { Slots = table.create(ToolsConfig.HotbarSlots, ""), Equipped = 0, Model = nil }
+	hotbars[player] = hotbar
+	for _, toolId in ToolsConfig.StarterTools do
+		HotbarService:GiveTool(player, toolId)
+	end
+	publish(player, hotbar)
+	player.CharacterAdded:Connect(function()
+		unequip(hotbar)
+		publish(player, hotbar)
+	end)
+end
+
+function HotbarService:Init()
+	GameSessionService.MemberJoined:Connect(onMember)
+	Players.PlayerRemoving:Connect(function(player)
+		hotbars[player] = nil
+	end)
+end
+
+function HotbarService:Start()
+	for _, player in Players:GetPlayers() do
+		if GameSessionService:IsMember(player) then
+			onMember(player)
+		end
+	end
+end
+
+-- ===== API Publik (server) =====
+
+-- false bila tool tidak dikenal atau Hotbar penuh.
+function HotbarService:GiveTool(player: Player, toolId: string): boolean
+	local hotbar = hotbars[player]
+	if not hotbar or not ToolsConfig.Tools[toolId] then
+		return false
+	end
+	local free = table.find(hotbar.Slots, "")
+	if not free then
+		return false
+	end
+	hotbar.Slots[free] = toolId
+	publish(player, hotbar)
+	return true
+end
+
+-- Pegang tool di `slot`; slot yang sama atau 0 = simpan tool.
+function HotbarService:Equip(player: Player, slot: number): (boolean, string?)
+	local hotbar = hotbars[player]
+	local character = player.Character
+	if not hotbar or not character or not CharacterCheck.aliveRoot(player) then
+		return false, "Unavailable"
+	end
+	if player:GetAttribute("CarryingTreasure") then
+		return false, "HandsFull"
+	end
+	local previous = hotbar.Equipped
+	unequip(hotbar)
+	local toolId = hotbar.Slots[slot]
+	if slot ~= previous and toolId and toolId ~= "" then
+		local model = ToolFactory.attach(character, toolId, ToolsConfig.Tools[toolId].Kind)
+		if model then
+			hotbar.Equipped = slot
+			hotbar.Model = model
+		end
+	end
+	publish(player, hotbar)
+	return true, nil
+end
+
+function HotbarService:Unequip(player: Player)
+	local hotbar = hotbars[player]
+	if hotbar then
+		unequip(hotbar)
+		publish(player, hotbar)
+	end
+end
+
+function HotbarService:GetEquipped(player: Player): ToolsTypes.ToolInfo?
+	local hotbar = hotbars[player]
+	if not hotbar or hotbar.Equipped == 0 then
+		return nil
+	end
+	return ToolsConfig.Tools[hotbar.Slots[hotbar.Equipped]]
+end
+
+return HotbarService

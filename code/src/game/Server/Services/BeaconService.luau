@@ -115,6 +115,18 @@ local function light(beacon: BasePart)
 	fire.Parent = beacon
 end
 
+local function unlight(beacon: BasePart)
+	beacon:SetAttribute("Lit", false)
+	beacon.Color = BeaconConfig.UnlitColor
+	beacon.Material = Enum.Material.Wood
+	for _, name in { "BeaconLight", "BeaconFire" } do
+		local effect = beacon:FindFirstChild(name)
+		if effect then
+			effect:Destroy()
+		end
+	end
+end
+
 local function onTriggered(beacon: BasePart, player: Player)
 	if not canLight(beacon) then
 		return
@@ -154,6 +166,25 @@ local function setup(instance: Instance)
 	prompt.Triggered:Connect(function(player)
 		onTriggered(beacon, player)
 	end)
+end
+
+-- Alat uji (DevService): paksa progres ke `layer` (maju atau mundur). Beacon di layer sebelumnya menyala, sisanya
+-- padam. `final` = semua Beacon biasa menyala dan Final Island terbuka.
+function BeaconService:SetProgress(layer: number, final: boolean)
+	for _, beacon in beacons() do
+		local isFinal = beacon:GetAttribute("IsFinal") == true
+		local lit = not isFinal and (final or (beacon:GetAttribute("Layer") :: number) < layer)
+		if lit ~= (beacon:GetAttribute("Lit") == true) then
+			if lit then
+				light(beacon)
+			else
+				unlight(beacon)
+			end
+		end
+	end
+	Workspace:SetAttribute("FinalUnlocked", final)
+	Workspace:SetAttribute("UnlockedLayer", layer)
+	refreshPrompts()
 end
 
 function BeaconService:Init()

@@ -17,8 +17,8 @@ return {
 			Theme = "Pirate",
 			Tier = "Starter",
 			Free = true, -- otomatis dimiliki semua pemain
-			-- Pengali kapasitas Bag per resource (dipakai saat sistem Bag ada). 1 = standar.
-			BagCapacityMultiplier = { Wood = 1, Food = 1, Ammo = 1 },
+			-- Pengali kapasitas Bag per resource (InventoryService). 1 = standar.
+			BagCapacityMultiplier = { Wood = 1, Food = 1, Cannonball = 1, Bullet = 1 },
 		},
 	},
 }

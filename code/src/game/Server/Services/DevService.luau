@@ -1,0 +1,380 @@
+--!strict
+-- DevService: pelaksana panel developer (DevPanelController). HANYA aktif di Roblox Studio.
+-- Menambah alat baru = tambah 1 entri di HANDLERS + 1 tombol di DevPanelController. Angka: DevConfig.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Net = require(ReplicatedStorage.Shared.Net)
+local Guard = require(ReplicatedStorage.Shared.Utils.Guard)
+local Stacks = require(ReplicatedStorage.Shared.Utils.Stacks)
+local FlySimulation = require(ReplicatedStorage.GameShared.FlySimulation)
+local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
+local SeaFinder = require(script.Parent.Parent.World.SeaFinder)
+local BeaconService = require(script.Parent.BeaconService)
+local ContainerService = require(script.Parent.ContainerService)
+local InventoryService = require(script.Parent.InventoryService)
+local ShipService = require(script.Parent.ShipService)
+local StorageService = require(script.Parent.StorageService)
+local TreasureItemService = require(script.Parent.TreasureItemService)
+local TreasureService = require(script.Parent.TreasureService)
+local WorldService = require(script.Parent.WorldService)
+
+local DevConfig = Config.Dev
+local ResourcesConfig = Config.Resources
+
+local FLY_PRIORITY = 1500 -- di atas kontrol karakter, di bawah kemudi kapal
+local FLY_KEYS = { Up = Enum.KeyCode.Space, Down = Enum.KeyCode.LeftControl }
+local RAY_HEIGHT = 200 -- awal raycast pencari pijakan (studs)
+
+type Handler = (player: Player, value: any) -> (boolean, string?)
+
+local DevService = {}
+
+local walkSpeeds: { [Player]: number } = {}
+local godMode: { [Player]: boolean } = {}
+local islandIndex: { [Player]: number } = {}
+
+-- ===== Persiapan pemain =====
+
+local function buildFlyInput(player: Player)
+	local context = Instance.new("InputContext")
+	context.Name = FlySimulation.Name
+	context.Priority = FLY_PRIORITY
+	context.Sink = true -- Space tidak ikut melompat
+	context.Enabled = false
+	for name, keyCode in FLY_KEYS do
+		local action = Instance.new("InputAction")
+		action.Name = name
+		action.Type = Enum.InputActionType.Bool
+		local binding = Instance.new("InputBinding")
+		binding.KeyCode = keyCode
+		binding.Parent = action
+		action.Parent = context
+	end
+	context.Parent = player
+end
+
+local function onCharacter(player: Player, character: Model)
+	local root = character:WaitForChild("HumanoidRootPart", 10)
+	local humanoid = character:WaitForChild("Humanoid", 10)
+	local attachment = root and root:WaitForChild("RootAttachment", 10)
+	if not root or not humanoid or not humanoid:IsA("Humanoid") or not attachment then
+		return
+	end
+	local force = Instance.new("LinearVelocity")
+	force.Name = FlySimulation.Name
+	force.Attachment0 = attachment :: Attachment
+	force.RelativeTo = Enum.ActuatorRelativeTo.World
+	force.VelocityConstraintMode = Enum.VelocityConstraintMode.Vector
+	force.MaxForce = DevConfig.FlyMaxForce
+	force.Enabled = false
+	force.Parent = root
+
+	if walkSpeeds[player] then
+		humanoid.WalkSpeed = walkSpeeds[player]
+	end
+	humanoid.HealthChanged:Connect(function(health)
+		if godMode[player] and health > 0 and health < humanoid.MaxHealth then
+			humanoid.Health = humanoid.MaxHealth
+		end
+	end)
+end
+
+local function onPlayer(player: Player)
+	buildFlyInput(player)
+	player.CharacterAdded:Connect(function(character)
+		onCharacter(player, character)
+	end)
+	if player.Character then
+		task.spawn(onCharacter, player, player.Character)
+	end
+end
+
+-- ===== Pindah posisi =====
+
+-- Lepas dari kursi dulu: memindahkan karakter yang duduk akan menyeret kapal.
+local function standUp(player: Player): BasePart?
+	local root, humanoid = CharacterCheck.aliveRoot(player)
+	if not root or not humanoid then
+		return nil
+	end
+	local seat = humanoid.SeatPart
+	if seat then
+		local weld = seat:FindFirstChild("SeatWeld")
+		if weld then
+			weld:Destroy()
+		end
+		humanoid.Sit = false
+		task.wait()
+	end
+	return root
+end
+
+-- Berdiri di pijakan teratas di sekitar `position`.
+local function teleport(player: Player, position: Vector3): (boolean, string?)
+	local root = standUp(player)
+	if not root then
+		return false, "NoCharacter"
+	end
+	local params = RaycastParams.new()
+	params.IgnoreWater = true
+	params.RespectCanCollide = true
+	params.FilterDescendantsInstances = { player.Character :: Instance }
+	local hit = Workspace:Raycast(position + Vector3.new(0, RAY_HEIGHT, 0), Vector3.new(0, -RAY_HEIGHT * 2, 0), params)
+	local ground = if hit then hit.Position else position
+	local target = ground + Vector3.new(0, DevConfig.TeleportHeight, 0)
+	pcall(player.RequestStreamAroundAsync, player, target)
+	if not root.Parent then
+		return false, "NoCharacter"
+	end
+	root.AssemblyLinearVelocity = Vector3.zero;
+	(player.Character :: Model):PivotTo(CFrame.new(target) * root.CFrame.Rotation)
+	return true, nil
+end
+
+local function boardShip(player: Player): (boolean, string?)
+	local ship = ShipService:GetSessionShip()
+	if not ship or not standUp(player) then
+		return false, "NoShip"
+	end
+	pcall(player.RequestStreamAroundAsync, player, ship:GetPivot().Position)
+	ShipService:PlaceOnDeck(player)
+	return true, nil
+end
+
+local function moveShipNear(position: Vector3): (boolean, string?)
+	local ship = ShipService:GetSessionShip()
+	if not ship then
+		return false, "NoShip"
+	end
+	local spot = SeaFinder.find(position, ship:GetExtentsSize())
+	if not spot then
+		return false, "NoSea"
+	end
+	return ShipService:MoveShip(spot), "NoShip"
+end
+
+-- Pulau urut dari layer terdalam; Final Island selalu terakhir.
+local function sortedIslands(): { Model }
+	local islands = WorldService:GetIslands()
+	local function rank(island: Model): number
+		local layer = island:GetAttribute("Layer") :: number
+		return if island:GetAttribute("IslandType") == "Final" then math.huge else layer
+	end
+	table.sort(islands, function(a, b)
+		if rank(a) ~= rank(b) then
+			return rank(a) < rank(b)
+		end
+		return a.Name < b.Name
+	end)
+	return islands
+end
+
+local function centerOf(land: Model): Vector3
+	return (land.PrimaryPart :: BasePart).Position
+end
+
+local TELEPORTS: { [string]: (player: Player) -> (boolean, string?) } = {
+	Fortress = function(player)
+		return teleport(player, centerOf(WorldService:GetFortress()))
+	end,
+	Ship = boardShip,
+	NextIsland = function(player)
+		local islands = sortedIslands()
+		if #islands == 0 then
+			return false, "NoIsland"
+		end
+		local index = (islandIndex[player] or 0) % #islands + 1
+		islandIndex[player] = index
+		return teleport(player, centerOf(islands[index]))
+	end,
+	NearestMark = function(player)
+		local root = CharacterCheck.aliveRoot(player)
+		local mark = root and TreasureService:GetNearestMark(root.Position)
+		if not mark then
+			return false, "NoMark"
+		end
+		return teleport(player, mark.Position)
+	end,
+}
+
+-- ===== Item =====
+
+local function endpointOf(player: Player, target: string): Stacks.Endpoint
+	return if target == "Ship" then StorageService:GetEndpoint() else InventoryService:GetEndpoint(player)
+end
+
+local function isTarget(value: any): boolean
+	return value == "Bag" or value == "Ship"
+end
+
+-- ===== Daftar perintah =====
+
+local HANDLERS: { [string]: Handler } = {
+	-- value = kecepatan; 0 = berhenti terbang.
+	Fly = function(player, speed)
+		local limits = DevConfig.FlySpeed
+		if speed ~= 0 and not Guard.isNumberInRange(speed, limits.Min, limits.Max) then
+			return false, "Invalid"
+		end
+		player:SetAttribute(FlySimulation.SpeedAttribute, speed)
+		local context = player:FindFirstChild(FlySimulation.Name)
+		if context and context:IsA("InputContext") then
+			context.Enabled = speed > 0
+		end
+		return true, nil
+	end,
+	WalkSpeed = function(player, speed)
+		local limits = DevConfig.WalkSpeed
+		local _, humanoid = CharacterCheck.aliveRoot(player)
+		if not humanoid or not Guard.isNumberInRange(speed, limits.Min, limits.Max) then
+			return false, "Invalid"
+		end
+		walkSpeeds[player] = speed
+		humanoid.WalkSpeed = speed
+		return true, nil
+	end,
+	GodMode = function(player, enabled)
+		godMode[player] = enabled == true
+		player:SetAttribute("DevGodMode", enabled == true)
+		return true, nil
+	end,
+	Heal = function(player)
+		local _, humanoid = CharacterCheck.aliveRoot(player)
+		if not humanoid then
+			return false, "NoCharacter"
+		end
+		humanoid.Health = humanoid.MaxHealth
+		return true, nil
+	end,
+
+	-- value = { Layer: number, Final: boolean, Travel: boolean }.
+	Progress = function(player, request)
+		local layerCount = Workspace:GetAttribute("MapLayerCount") :: number?
+		if type(request) ~= "table" or not layerCount or not Guard.isIntegerInRange(request.Layer, 1, layerCount) then
+			return false, "Invalid"
+		end
+		local final = request.Final == true
+		local layer = if final then layerCount else request.Layer
+		BeaconService:SetProgress(layer, final)
+		if not request.Travel then
+			return true, nil
+		end
+		if layer == 1 then
+			if not ShipService:MoveShip(WorldService:GetDockCFrame()) then
+				return false, "NoShip"
+			end
+			return boardShip(player)
+		end
+		for _, island in sortedIslands() do
+			local isFinal = island:GetAttribute("IslandType") == "Final"
+			if isFinal == final and island:GetAttribute("Layer") == layer then
+				local moved, err = moveShipNear(centerOf(island))
+				if not moved then
+					return false, err
+				end
+				return boardShip(player)
+			end
+		end
+		return false, "NoIsland"
+	end,
+	Teleport = function(player, place)
+		local action = if type(place) == "string" then TELEPORTS[place] else nil
+		if not action then
+			return false, "Invalid"
+		end
+		return action(player)
+	end,
+
+	-- value = { Target: "Bag" | "Ship", Resource: string, Amount: number }.
+	GiveItem = function(player, request)
+		local limits = DevConfig.ItemAmount
+		if
+			type(request) ~= "table"
+			or not isTarget(request.Target)
+			or not Guard.isOneOf(request.Resource, ResourcesConfig.Order)
+			or not Guard.isIntegerInRange(request.Amount, limits.Min, limits.Max)
+		then
+			return false, "Invalid"
+		end
+		local endpoint = endpointOf(player, request.Target)
+		local amount = math.min(request.Amount, endpoint.room(request.Resource))
+		if amount <= 0 then
+			return false, "Full"
+		end
+		endpoint.change(request.Resource, amount)
+		return true, nil
+	end,
+	ClearItems = function(player, target)
+		if not isTarget(target) then
+			return false, "Invalid"
+		end
+		local endpoint = endpointOf(player, target)
+		for _, resource in ResourcesConfig.Order do
+			endpoint.change(resource, -endpoint.get(resource))
+		end
+		return true, nil
+	end,
+	GiveTreasure = function(player, treasureId)
+		if type(treasureId) ~= "string" or not Config.Treasure.Treasures[treasureId] then
+			return false, "Invalid"
+		end
+		return TreasureItemService:GiveTo(player, treasureId), "HandsFull"
+	end,
+
+	CallShip = function(player)
+		local root = CharacterCheck.aliveRoot(player)
+		if not root then
+			return false, "NoCharacter"
+		end
+		return moveShipNear(root.Position)
+	end,
+	DockShip = function()
+		return ShipService:MoveShip(WorldService:GetDockCFrame()), "NoShip"
+	end,
+	ShipHealth = function(_, ratio)
+		if not Guard.isNumberInRange(ratio, 0, 1) then
+			return false, "Invalid"
+		end
+		ShipService:SetHealthRatio(ratio)
+		return true, nil
+	end,
+
+	RevealMaps = function(player)
+		TreasureService:RevealAll(player)
+		return true, nil
+	end,
+	RefillContainers = function()
+		ContainerService:RefillAll()
+		return true, nil
+	end,
+}
+
+function DevService:Start()
+	if not RunService:IsStudio() then
+		return
+	end
+	FlySimulation.initialize()
+	Players.PlayerAdded:Connect(onPlayer)
+	Players.PlayerRemoving:Connect(function(player)
+		walkSpeeds[player], godMode[player], islandIndex[player] = nil, nil, nil
+	end)
+	for _, player in Players:GetPlayers() do
+		onPlayer(player)
+	end
+
+	Net.func("DevAction").OnServerInvoke = function(player: Player, action: unknown, value: unknown)
+		local handler = if type(action) == "string" then HANDLERS[action] else nil
+		if not handler then
+			return { Ok = false, Error = "Invalid" }
+		end
+		local ok, err = handler(player, value)
+		return { Ok = ok, Error = if ok then nil else err }
+	end
+end
+
+return DevService

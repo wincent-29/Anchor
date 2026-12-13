@@ -1,7 +1,7 @@
 # Systems, UX, Scoring & Balancing Algorithms
 
 > [!NOTE]
-> **Status:** Planned (Blueprint — Belum Ada Implementasi di `code/src/`)  
+> **Status:** In Progress — prototipe greybox Bag, stok kapal, Hotbar, Shovel, dan peta harta ada di `code/src/game/` (2026-12-13); bagian lain masih Planned  
 > Terkait: [[00_Start_Here]] | [[Core_Loop_and_Progression]] | [[Ship_and_Fortress]] | [[Entities_and_AI]] | [[Config_Design]]
 
 ## 0. Preferensi Desain UI & UX (Arahan User)
@@ -40,23 +40,36 @@
   - **Konsistensi World-to-UI & Optimasi Mobile:** Interaksi zona fisik Lobby memicu animasi 100% sama dengan tombol HUD; wajib batalkan tween aktif (`tween:Cancel()`) saat klik cepat, dan hindari *nested* `CanvasGroup` demi memori mobile.
 
 ## 1. Resource, Inventory (Bag), Hotbar & Storage
-- **3 Resource Utama (Terbatas & Respawn):**
-  - **Makanan:** Memulihkan HP pemain (atau force-feed teman).
-  - **Kayu:** Memperbaiki lubang kapal, Fort, & struktur (juga dipakai Repair AI).
-  - **Amunisi:** Peluru flintlock (senjata genggam) & cannonball (meriam kapal/Fort).
-- **Bag (Raw Materials):**
-  - Diambil dari container (*barrel*, *box*, *bag*). Tidak di-equip langsung — digunakan lewat interaksi kontekstual (repair lubang, isi meriam, makan).
-  - **Max Stack Cap per Item:** Contoh `Wood: 5`, `Food: 10`, `Ammo: 12`. Jika penuh, pemain tidak bisa mengambil lagi meski masih ada slot kosong di Bag.
-  - **Kapasitas Dinamis per Class:** Dipengaruhi Class pemain (contoh: *Repairman* membawa lebih banyak Wood). Disiapkan lewat `BagCapacityMultiplier` per class di `ClassesConfig` *(AI)*.
-- **Ship Barrels (Universal) & Fort Barrels:**
-  - **Universal Ship Barrel:** Setiap barrel di kapal bersifat **universal** — satu barrel dapat menampung **semua jenis raw resource** (Makanan, Kayu, dan Amunisi) sekaligus di dalamnya, tidak dipisah per jenis resource. Jumlah barrel di kapal mengikuti slot pada komponen **Hull** ([[Ship_and_Fortress]]).
-  - **Kapasitas Stack:** Kapasitas stack di Ship & Fort Barrels jauh lebih besar daripada Bag pemain; jika satu stack penuh, otomatis memakai slot kosong berikutnya.
+- **4 Resource Utama (Terbatas & Respawn) — keputusan user 2026-12-13:**
+  - **Food:** Memulihkan HP pemain (atau force-feed teman). Cukup satu angka `Food`; bentuknya di dunia boleh beragam (pisang, mangga, kelapa). Tanpa sistem lapar. HP tidak pulih sendiri, supaya Food berguna *(AI)*.
+  - **Wood:** Memperbaiki lubang kapal, Fort, & struktur (juga dipakai Repair AI).
+  - **Cannonball:** Amunisi meriam kapal & Fort.
+  - **Bullet:** Amunisi senjata genggam. **Terpisah** dari Cannonball dan **tidak boleh unlimited**; diperlakukan sama seperti resource lain.
+- **Panel item ala *Sea of Thieves* (keputusan user 2026-12-13):**
+  - Backpack, container, barrel kapal, dan memberi item ke teman memakai **bentuk panel yang sama**: kiri = sumber, kanan = Backpack. Banyak slot kosong yang bisa **digulir**.
+  - Slot baru terisi (ikon + `jumlah/max`) setelah itemnya didapat. **Jenis resource tidak pernah dibocorkan** ke pemain lewat slot kosong, teks error, atau daftar; jumlah slot tidak mengikuti jumlah jenis resource.
+  - Ketuk slot = pindahkan sebanyak yang muat; tombol **Take All** / **Store All** untuk cepat.
+  - *(AI)* Backpack dibuka lewat tombol di ujung Hotbar (`Q`). Saat dibuka di dekat teman kru, sisi kiri menampilkan Backpack teman itu untuk **memberi** (tidak bisa mengambil). Tanpa sumber, mengetuk Food = makan.
+- **Backpack (Raw Materials):**
+  - Diambil dari container (*barrel*, *crate*, pohon buah *(AI)*). Tidak di-equip langsung — digunakan lewat interaksi kontekstual (repair lubang, isi meriam, makan).
+  - *(AI)* 20 slot, maksimal **1 stack per jenis resource** (`Config.Resources.Bag`). Isi 1 stack: Wood 10, Food 5, Cannonball 10, Bullet 24.
+  - **Kapasitas Dinamis per Class:** pengali isi stack lewat `BagCapacityMultiplier` di `ClassesConfig` (contoh: *Repairman* membawa lebih banyak Wood).
+- **Penyimpanan Kapal & Fort — satu stok bersama (keputusan user 2026-12-13):**
+  - Semua barrel di kapal membuka **stok kru yang sama**; isi tiap barrel tidak diatur satu per satu.
+  - Isi per stack lebih besar daripada Backpack (*(AI)* Wood 50, Food 30, Cannonball 50, Bullet 100). **1 stack penuh → lanjut ke slot kosong berikutnya.** Jumlah slot mengikuti **Hull** (`StorageSlots` di `ShipsConfig`, [[Ship_and_Fortress]]).
+  - Fort Barrels memakai aturan yang sama dengan slot jauh lebih banyak.
 - **Hotbar (Tools):**
-  - Khusus senjata, compass, map, key item quest. **Tidak bisa** disimpan di storage kapal.
+  - Letaknya klasik di **tengah bawah layar** (keputusan user 2026-12-13).
+  - **Slot tetap terbatas** (keputusan user 2026-12-13; jumlah awal 4 *(AI)*, `Config.Tools.HotbarSlots`). Khusus senjata, shovel, compass, key item quest. **Tidak bisa** disimpan di storage kapal.
+  - **Tool bawaan:** setiap pemain selalu punya **Shovel Tier 1**. Tool bawaan tidak jatuh saat mati *(AI)*.
   - Jika Hotbar penuh: harus drop salah satu tool atau tinggalkan tool baru *(opsional Paid Courier ditunda dulu untuk pasca-MVP)*.
   - **Tool dari Starter Bundle (Robux):** Diperlakukan **sama persis** dengan tool lainnya (tetap jatuh saat mati); bedanya hanya langsung dimiliki saat spawn.
   - **Level Tools:** Mengikuti area penemuan (layer akhir lebih sering drop tools level tinggi).
 - **Paid Courier** *(Deferred / Diabaikan dulu untuk MVP — nama final TBD)*: Jasa mengirim tool dari Hotbar langsung kembali ke Fortress tanpa membuangnya; tarif **Gold** dihitung berdasarkan value tool tersebut.
+
+- **HUD pelayaran (keputusan user 2026-12-13):**
+  - Satu bar kecil di tengah atas: jumlah kru di kapal + kecepatan kapal. Nama mode (`Voyage: Easy`) tidak ditampilkan.
+  - HP kapal dipisah: **ikon kapal bulat dengan cincin HP** di samping minimap. Cincin dibagi garis pembatas tiap **300 HP** (`Config.GameHud.ShipHealth`), jadi kapal yang lebih tebal terlihat punya lebih banyak sektor.
 
 ## 2. Incapacitate, Mati & Action Menu Kru
 - **Alur Tumbang:**

@@ -217,6 +217,21 @@ function WorldService:GetMapData(): MapGenerator.MapData?
 	return mapData
 end
 
+-- Semua Model pulau (tanpa Fortress). Kosong sebelum MapReady.
+function WorldService:GetIslands(): { Model }
+	local islands: { Model } = {}
+	for _, child in landmasses:GetChildren() do
+		if child:IsA("Model") and child:GetAttribute("Kind") == "Island" then
+			table.insert(islands, child)
+		end
+	end
+	return islands
+end
+
+function WorldService:GetFortress(): Model
+	return landmasses:FindFirstChild("Fortress") :: Model
+end
+
 -- Titik spawn kapal di dermaga Fort (menghadap keluar dari Fort).
 function WorldService:GetDockCFrame(): CFrame
 	local offset = WorldConfig.Fortress.DockOffset

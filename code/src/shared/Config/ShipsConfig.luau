@@ -10,6 +10,7 @@ export type ShipStats = {
 	MinTurnMultiplier: number, -- pengali belok saat kecepatan penuh (Dynamic Turning)
 	TurnAcceleration: number, -- rad/dtk² (kemudi tidak langsung patah)
 	MaxHealth: number,
+	StorageSlots: number, -- jumlah slot stok kru (mengikuti Hull); isi per slot di ResourcesConfig BarrelStack
 	Draft: number, -- kedalaman lambung di bawah permukaan; dasar lebih dangkal = kandas
 }
 
@@ -38,6 +39,7 @@ return {
 			MinTurnMultiplier = 0.45,
 			TurnAcceleration = 0.6,
 			MaxHealth = 900, -- Starter Hull 6 x 150
+			StorageSlots = 24,
 			Draft = 4,
 		},
 	} :: { [string]: ShipStats },

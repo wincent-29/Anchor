@@ -49,10 +49,10 @@ local Definitions: { [string]: Definition } = {
 	CombatEvent = { Kind = "Event", Direction = "ServerToClient", Places = { "Game" } },
 	-- Main Game: pilihan pemain yang tumbang ("GiveUp") -> { Ok: boolean, Error: string? }.
 	LifeAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Game" } },
-	-- Panel developer. Hanya ditangani server di Studio (DevService); di game rilis tidak ada penerimanya.
+	-- Panel developer. Ditolak server kecuali pemain lolos DevAccess (DevService).
 	-- Argumen: (action: string, value: any?) -> { Ok: boolean, Error: string? }.
 	DevAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Game" } },
-	-- Panel simulasi balancing. Hanya ditangani server di Studio (SimService) dan tidak mengubah game.
+	-- Panel simulasi balancing. Ditolak server kecuali pemain lolos DevAccess (SimService); tidak mengubah game.
 	-- Argumen: ("Describe") -> { Ok, Tabs }, ("Run", { Tab, Inputs, Changes }) -> { Ok, Rows?, Error? }.
 	SimAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Game" } },
 }

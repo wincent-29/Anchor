@@ -5,6 +5,15 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-13 — Teleport Lobby → Main Game Aman Gagal & Bisa Dites di Studio
+- **Tipe:** `Feature` + perbaikan (baru: `lobby/Server/Crew/Departure`; diubah: `CrewService`, `GameSessionService`, `SessionConfig.Departure`)
+- **Keputusan user:** sambungkan Lobby langsung ke Place 2, lalu publish kedua place.
+- **Isi:** teleport yang gagal dicoba lagi otomatis ke `SessionId` yang sama, jadi kru tidak terpecah. Yang tetap tertinggal kembali ke Staging dan bisa menekan Set Sail untuk menyusul; mode terkunci selama sebagian kru sudah di laut. `Cancel` atau keluarnya host di Staging menghapus sesi lama.
+- **Cara mengatur:** jumlah percobaan, jeda, dan batas waktu di `SessionConfig.Departure`.
+- **Studio:** Set Sail kini jalan di mode Play 1 pemain (tujuan = versi Main Game yang tersimpan). Place 2 yang dibuka langsung tetap memakai sesi uji; sesinya kini terikat saat pemain pertama masuk, sama seperti live.
+- **Teruji:** Play 1 pemain: Set Sail mode Medium → sesi asli, peta Medium, kapal, pemain di dek; Main Game dibuka langsung tetap jalan. Teleport tiruan: gagal sekali, gagal terus, error, dan macet. 2 klien lokal: teleport ditolak Studio → kembali ke Staging; satu anggota keluar saat berangkat → pesan menyusul & mode terkunci. **Team Test:** user & 1 teman sampai di Main Game yang sama dengan sesi asli. **Published:** Main Game v397, Lobby v167. **Belum:** server live (aplikasi Roblox), menyusul kru sungguhan, penolakan non-anggota, HP.
+- **Panel DEV & SIM di luar Studio (keputusan user):** server Team Test tidak dianggap Studio, jadi panelnya dulu mati. Sekarang akun di `DevConfig.AllowedUserIds` boleh memakainya di Team Test & live (Studio biasa: semua pemain). Izin dicek server di `Server/DevAccess`; klien menunggu Attribute Player `DevAccess` lewat `Client/DevGate`. Teruji di Play biasa + cek daftar akun; user menyatakan semuanya aman (2026-12-13).
+
 ## 2026-12-13 — Tumbang, Revive, & Respawn (Main Game, `GM-20` greybox)
 - **Tipe:** `Feature` greybox (baru: server `LifeService`; klien `LifeController`; `Config.Life`)
 - **Keputusan user:** kerjakan revive sebelum Final Siege; pemain yang tumbang lepas dari kemudi/meriam dan Treasure-nya jatuh di tempat; Instant Revive 10 Robux menyusul bersama monetisasi.
@@ -40,18 +49,10 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Jebakan:** bahan `Neon` tampil jauh lebih terang daripada `Color`-nya (warna terang jadi putih silau), jadi warna kabut sengaja gelap. `ProximityPrompt` hanya muncul bila objeknya terlihat kamera.
 - **Teruji (Play, 1 pemain, PC, mode Easy):** duduk tanpa peluru ditolak + pesan, peluru habis saat duduk, UI/tombol/prompt lain mati di meriam & saat menahan tambal lalu kembali, tampilan mode kemudi, `Busy` dari server; 0 musuh di Layer 1, musuh muncul di Layer 2 lalu 3, hilang saat mundur; pergantian kabut Layer 1 → 2 → 3; 6 kapal musuh berjarak 48–148 stud, dua kapal yang ditumpuk paksa berpisah sampai 109 stud. **Belum:** menyalakan Beacon langsung dari pulau (kubah hilang baru diuji lewat panel DEV), performa kabut di HP, gamepad, 2+ pemain, mode 4 layer; gumpalan kabut nyaris tidak terlihat.
 
-## 2026-12-13 — Meriam, Senjata Genggam, Lubang & Tambal Kapal, Musuh Dasar (Main Game, `GM-14`–`GM-18` greybox)
-- **Tipe:** `Feature` greybox (baru: server `CombatService`, `CombatActionService`, `HullService`, `CannonService`, `CannonballService`, `WeaponService`, `EnemyService`, `EnemyShipService`, `EnemyRewardService`, folder `Server/Enemies`; klien `CannonController`, `CannonballController`, `HullController`, `WeaponController`, `EnemyController`, `CombatFeedbackController`; `Config.Combat`, `Config.Hull`, `Config.Enemies`)
-- **Keputusan user:** HP kapal pulih perlahan hanya setelah semua lubang tertutup; HP kapal harus lebih besar daripada jumlah HP bagiannya; menambal sebagian boleh dan harus jelas di UI; Flintlock ditemukan di pulau; Shovel = alat gali + senjata jarak dekat; panel DEV bisa memunculkan tool.
-- **Cara mengatur:** meriam & senjata di `CombatConfig`, lubang & pemulihan di `HullConfig`, musuh di `EnemiesConfig`, HP & letak bagian hull di `ShipsConfig`, damage tool di `ToolsConfig`, jumlah musuh & peluang Flintlock di `IslandContentConfig`.
-- **Kontrak baru:** Remote `CombatAction` & `CombatEvent`; Tag `ShipCannon`, `HullHole`, `Enemy`, `EnemyShip`; `ReplicatedStorage.ShipHull`. HP kapal pindah ke Attribute `Health`/`MaxHealth` di `ShipControls.<Kapal>`. Panel DEV: bagian `TOOLS` & `COMBAT`, tombol lubang, titik spawn `Enemy`.
-- **Keputusan *(AI)*, menunggu user:** semua angka; tombol tambal `R`; peluru meriam diambil dari Backpack penembak (bukan stok kapal); Gold hasil membunuh dibagi rata; kandas tidak membuat lubang.
-- **Jebakan:** raycast ikut aturan collision group, jadi peluru menembus kapal musuh selama grupnya tidak bertabrakan dengan `Default`. Roblox hanya menampilkan satu `ProximityPrompt` per tombol.
-- **Teruji (Play, 1 pemain, PC, mode Easy):** lubang → bocor → tambal sebagian & penuh → HP pulih; kapal tenggelam lalu kembali utuh; meriam kena kapal musuh & 5/5 tembakan Miss jatuh ke air; kapal musuh mengejar, menembak, dan tenggelam jadi puing; Skeleton mengejar, memukul, dan mati oleh Shovel & Flintlock; permintaan tidak sah ditolak. **Belum:** 2+ pemain, HP & gamepad, menembak sambil berlayar, mengambil Flintlock langsung di pulau, jatuhan & kemunculan ulang Skeleton, mode 4 layer, keseimbangan angka, sudut tembak musuh yang baru (42°).
-
 ---
 
 # Daftar Judul di Arsip ([[Changelog_Archive]])
+- 2026-12-13 — Meriam, Senjata Genggam, Lubang & Tambal Kapal, Musuh Dasar (Main Game, `GM-14`–`GM-18` greybox)
 - 2026-12-13 — Merchant & Gold per Pemain (Main Game, `GM-12` greybox)
 - 2026-12-13 — Panel Developer (Main Game, hanya Studio)
 - 2026-12-13 — Revisi Prototipe: Panel Slot, Treasure Fisik, & HUD Kapal (Main Game)

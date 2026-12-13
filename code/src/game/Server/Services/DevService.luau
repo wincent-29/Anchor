@@ -1,10 +1,9 @@
 --!strict
--- DevService: pelaksana panel developer (DevPanelController). HANYA aktif di Roblox Studio.
+-- DevService: pelaksana panel developer (DevPanelController). Hanya untuk pemain yang lolos DevAccess.
 -- Menambah alat baru = tambah 1 entri di HANDLERS + 1 tombol di DevPanelController. Angka: DevConfig.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -12,6 +11,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Guard = require(ReplicatedStorage.Shared.Utils.Guard)
 local Stacks = require(ReplicatedStorage.Shared.Utils.Stacks)
 local FlySimulation = require(ReplicatedStorage.GameShared.FlySimulation)
+local DevAccess = require(script.Parent.Parent.DevAccess)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local IslandSpots = require(script.Parent.Parent.World.IslandSpots)
 local SeaFinder = require(script.Parent.Parent.World.SeaFinder)
@@ -102,6 +102,12 @@ local function onCharacter(player: Player, character: Model)
 end
 
 local function onPlayer(player: Player)
+	local allowed = DevAccess.isAllowed(player)
+	player:SetAttribute("DevAccess", allowed)
+	if not allowed then
+		return
+	end
+	FlySimulation.initialize()
 	buildFlyInput(player)
 	player.CharacterAdded:Connect(function(character)
 		onCharacter(player, character)
@@ -529,10 +535,6 @@ local HANDLERS: { [string]: Handler } = {
 }
 
 function DevService:Start()
-	if not RunService:IsStudio() then
-		return
-	end
-	FlySimulation.initialize()
 	Players.PlayerAdded:Connect(onPlayer)
 	Players.PlayerRemoving:Connect(function(player)
 		walkSpeeds[player], godMode[player], islandIndex[player] = nil, nil, nil
@@ -543,6 +545,9 @@ function DevService:Start()
 	end
 
 	Net.func("DevAction").OnServerInvoke = function(player: Player, action: unknown, value: unknown)
+		if not DevAccess.isAllowed(player) then
+			return { Ok = false, Error = "NoAccess" }
+		end
 		local handler = if type(action) == "string" then HANDLERS[action] else nil
 		if not handler then
 			return { Ok = false, Error = "Invalid" }

@@ -1,16 +1,16 @@
 --!strict
--- Panel developer untuk mempercepat pengujian. HANYA muncul di Roblox Studio; pelaksananya DevService.
+-- Panel developer untuk mempercepat pengujian. Hanya muncul untuk pemain yang diizinkan server (DevGate); pelaksananya DevService.
 -- Buka/tutup: F2 atau tombol "DEV" di tepi kanan layar. Sengaja polos tanpa animasi.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
 local FlySimulation = require(ReplicatedStorage.GameShared.FlySimulation)
 local Net = require(ReplicatedStorage.Shared.Net)
+local DevGate = require(script.Parent.Parent.DevGate)
 local StudioKit = require(script.Parent.Parent.Ui.StudioKit)
 
 local DevConfig = Config.Dev
@@ -38,6 +38,7 @@ local TEXT = {
 		HandsFull = "Stand up with empty hands first.",
 		WaveRunning = "A wave is already running. Press Reset Wave first.",
 		Invalid = "Invalid value.",
+		NoAccess = "This account is not allowed to use developer tools.",
 		Failed = "Command failed. Check the Output window.",
 	} :: { [string]: string },
 	Ready = "Ready",
@@ -413,7 +414,7 @@ local function watchInfo(info: TextLabel, panel: GuiObject)
 end
 
 function DevPanelController:Start()
-	if not RunService:IsStudio() then
+	if not DevGate.waitForAccess() then
 		return
 	end
 	FlySimulation.initialize()

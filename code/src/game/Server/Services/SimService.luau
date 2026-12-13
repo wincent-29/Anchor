@@ -1,13 +1,13 @@
 --!strict
--- SimService: pelaksana panel simulasi balancing (SimPanelController). HANYA aktif di Roblox Studio.
+-- SimService: pelaksana panel simulasi balancing (SimPanelController). Hanya untuk pemain yang lolos DevAccess.
 -- Murni hitungan: angka percobaan hanya hidup di salinan Config (Simulations/Sandbox), game tidak terpengaruh.
 -- Simulasi baru = 1 modul di Simulations/ + 1 baris di TABS.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 
 local Net = require(ReplicatedStorage.Shared.Net)
 local Guard = require(ReplicatedStorage.Shared.Utils.Guard)
+local DevAccess = require(script.Parent.Parent.DevAccess)
 local Simulations = script.Parent.Parent.Simulations
 local EnemiesSim = require(Simulations.EnemiesSim)
 local LootSim = require(Simulations.LootSim)
@@ -102,11 +102,11 @@ local function run(request: any): { Ok: boolean, Rows: { Compared }?, Error: str
 end
 
 function SimService:Start()
-	if not RunService:IsStudio() then
-		return
-	end
 	local tabs = describe()
-	Net.func("SimAction").OnServerInvoke = function(_player: Player, action: unknown, request: unknown)
+	Net.func("SimAction").OnServerInvoke = function(player: Player, action: unknown, request: unknown)
+		if not DevAccess.isAllowed(player) then
+			return { Ok = false, Error = "NoAccess" }
+		end
 		if action == "Describe" then
 			return { Ok = true, Tabs = tabs }
 		elseif action == "Run" then

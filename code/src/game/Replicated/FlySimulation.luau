@@ -1,6 +1,6 @@
 --!strict
 -- Mode terbang developer, BERSAMA (Server Authority): server & klien menjalankan gerak yang sama lewat
--- RunService:BindToSimulation, jadi posisi tidak ditarik balik server. Hanya dijalankan di Studio.
+-- RunService:BindToSimulation, jadi posisi tidak ditarik balik server. Hanya dijalankan untuk pemain yang lolos DevAccess.
 -- WASD = datar, Space = naik, Left Ctrl = turun.
 -- Kontrak (semua dibuat server, DevService): Player Attribute "DevFlySpeed" (0/nil = tidak terbang),
 --   Player > InputContext "DevFly" (InputAction "Up", "Down"), HumanoidRootPart > LinearVelocity "DevFly".
@@ -53,7 +53,7 @@ end
 
 -- Panggil sekali di server dan sekali di klien.
 function FlySimulation.initialize()
-	if initialized or not RunService:IsStudio() then
+	if initialized then
 		return
 	end
 	initialized = true

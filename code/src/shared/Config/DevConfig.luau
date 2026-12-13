@@ -1,7 +1,13 @@
 --!strict
--- Panel developer (hanya hidup di Roblox Studio). Batas & nilai awal alat uji.
+-- Panel developer: siapa yang boleh memakainya, serta batas & nilai awal alat uji.
 
 return {
+	-- Akun yang boleh memakai panel DEV & SIM di Team Test dan server live. Di Studio biasa semua pemain boleh.
+	AllowedUserIds = {
+		4997513896, -- BoiledSwan
+		1043733567, -- ratdeathzx
+	},
+
 	FlySpeed = { Default = 80, Min = 5, Max = 600 }, -- studs/dtk
 	WalkSpeed = { Default = 16, Min = 5, Max = 200 }, -- studs/dtk
 	ItemAmount = { Default = 10, Min = 1, Max = 5000 }, -- dipotong sesuai ruang Bag / stok kapal

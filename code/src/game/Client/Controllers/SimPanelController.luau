@@ -1,15 +1,15 @@
 --!strict
--- Panel simulasi balancing. HANYA muncul di Roblox Studio; hitungannya di SimService. Buka/tutup: F3 atau tombol "SIM".
+-- Panel simulasi balancing. Hanya muncul untuk pemain yang diizinkan server (DevGate); hitungannya di SimService. Buka/tutup: F3 atau tombol "SIM".
 -- Kiri = keadaan (Situation) + angka Config yang dicoba (Numbers); kanan = hasil Config sekarang vs percobaan.
 -- Angka percobaan berlaku di semua tab, tidak mengubah game, dan hilang saat Play dihentikan.
 -- Isi tab datang dari server ("Describe"), jadi simulasi baru tidak perlu mengubah file ini.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
+local DevGate = require(script.Parent.Parent.DevGate)
 local StudioKit = require(script.Parent.Parent.Ui.StudioKit)
 
 local Colors = StudioKit.Colors
@@ -463,7 +463,7 @@ local function buildPanel(gui: ScreenGui)
 end
 
 function SimPanelController:Start()
-	if not RunService:IsStudio() then
+	if not DevGate.waitForAccess() then
 		return
 	end
 	local result = Net.func("SimAction"):InvokeServer("Describe")

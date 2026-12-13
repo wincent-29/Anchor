@@ -6,10 +6,10 @@
 -- jadi nama bagiannya disingkat).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local DevAccess = require(script.Parent.Parent.DevAccess)
 local CrewSupplies = require(script.Parent.Parent.Waves.CrewSupplies)
 local ReturnScore = require(script.Parent.Parent.Waves.ReturnScore)
 local ShipService = require(script.Parent.ShipService)
@@ -78,7 +78,7 @@ local function update(dt: number)
 		Heading = heading,
 		Approach = approach,
 	}, ScoreConfig :: any)
-	if RunService:IsStudio() then
+	if DevAccess.isAnyoneAllowed() then
 		local details: { string } = {}
 		for _, name in ReturnScore.Order do
 			table.insert(details, `{SHORT_NAMES[name]}{math.round(points[name])}`)

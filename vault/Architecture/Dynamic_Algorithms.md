@@ -1,0 +1,444 @@
+# Architecture: Daftar Algoritma Dinamis
+
+> [!NOTE]
+> **Status:** Dicek langsung ke `code/src/` pada 2026-12-13.
+> Terkait: [[Systems_and_UX]] | [[Entities_and_AI]] | [[Map_and_Exploration]] | [[Ship_and_Fortress]] | [[Core_Loop_and_Progression]] | [[Config_Design]]
+
+Catatan semua algoritma yang membuat permainan menyesuaikan diri: AI musuh, pembagian isi pulau, kekuatan wave, penyeimbang kesulitan, skor, dan hadiah.
+
+**Cara membaca:**
+- **Sumber desain:** GDD user (`Roblox Pirate Survival (6).docx`, dicocokkan 2026-12-13). Bila GDD berbeda dengan keputusan user yang lebih baru, yang dipakai keputusan terbaru (daftarnya di bagian 7).
+- **Aturan desain** tetap dimiliki file `Design/`. File ini menjelaskan cara hitungnya.
+- **Angka yang berlaku** ada di `Shared/Config`. Angka di sini adalah salinan per 2026-12-13.
+- **`Saran *(AI)*`** = usulan cara hitung yang belum disetujui user dan belum ada di kode.
+
+## 1. Ringkasan Status
+
+| # | Algoritma | Status | Letak kode / desain |
+| :--- | :--- | :--- | :--- |
+| A1 | AI musuh darat | **Sudah jalan** (greybox) | `Server/Enemies/LandBrain` |
+| A2 | AI kapal musuh | **Sudah jalan** (greybox) | `Server/Enemies/ShipBrain` |
+| A3 | Skor peluang pulang | **Sudah jalan** (greybox) | `ReturnIntentService` |
+| A4 | Kekuatan Aggressive Wave | **Sudah jalan** (greybox) | `Server/Waves/WaveStrength` |
+| A5 | Alur & cooldown Aggressive Wave | **Sudah jalan** (greybox) | `AggressiveWaveService` |
+| A6 | Pembuatan peta hex | **Sudah jalan** | `Server/Map/MapGenerator` |
+| A7 | Jumlah isi pulau menurut mode, layer, & keberuntungan | **Sudah jalan** (greybox) | `Server/World/IslandPlanner` |
+| A8 | Kemunculan musuh per layer | **Sudah jalan** (greybox) | `EnemyService`, `EnemyShipService` |
+| A9 | Kerusakan, kebocoran, & pemulihan kapal | **Sudah jalan** (greybox) | `HullService` |
+| A10 | Algoritma pendukung (meriam, bidikan, Gold, merchant, ombak) | **Sudah jalan** | Bagian 2.10 |
+| B1 | Isi drop menurut kesulitan, mode, & stok pemain | **Sebagian** | Stok pemain belum dihitung |
+| B2 | Multiplayer Scaling | **Sebagian** | Baru di Aggressive Wave |
+| B3 | Statistik & streak pemain | **Sebagian** | Hasil match belum pernah dicatat |
+| B4 | Tier tool menurut area | **Sebagian** | Baru menurut tipe pulau, belum menurut layer |
+| C1 | Dynamic Difficulty (DDA) | **Rencana** | Baru ada batas 10% di Config |
+| C2 | Skor rating & MVP pemain | **Rencana** | [[Systems_and_UX]] 5 |
+| C3 | Hadiah akhir sesi (Pearl & EXP) | **Rencana** | [[Core_Loop_and_Progression]] 4 |
+| C4 | Friendship Buff | **Rencana** | [[Systems_and_UX]] 6 |
+| C5 | Pro-rata Quickjoin & penalti leaver | **Rencana** | [[Systems_and_UX]] 4 |
+| C6 | Quickjoin & SOS Beacon | **Rencana** | [[Systems_and_UX]] 4 |
+| C7 | Ship Crew AI (Cannoneer, Repair) | **Rencana** | [[Entities_and_AI]] 1 |
+| C8 | Fortress Garrison NPC | **Rencana** | [[Entities_and_AI]] 1 |
+| C9 | Final Siege & boss | **Rencana** | [[Entities_and_AI]] 2 |
+| C10 | Event laut (badai, kabut tebal, Kraken) | **Rencana** | [[Map_and_Exploration]] 6 |
+| C11 | Gacha Reroll Stats & Proficiency | **Rencana** | [[Core_Loop_and_Progression]] 6 |
+| C12 | Stok Crew AI bergilir | **Rencana** | [[Entities_and_AI]] 1 |
+| C13 | Black Pearl Chest & Server Boost | **Rencana** | [[Map_and_Exploration]] 5 |
+| C14 | Hall of Fame | **Rencana** | [[Systems_and_UX]] 5 |
+| C15 | Tutorial kontekstual | **Rencana** | [[Systems_and_UX]] 3 |
+| C16 | Misi Beacon menurut tipe pulau | **Rencana** | [[Map_and_Exploration]] 5 |
+| C17 | Tarif Paid Courier | **Ditunda** (pasca-MVP) | [[Systems_and_UX]] 1 |
+
+---
+
+## 2. Sudah Dibuat
+
+### 2.1 AI Musuh Darat (A1)
+**Tujuan:** Skeleton terasa waspada, tetapi pemain selalu bisa menghindar atau kabur.
+**Config:** `EnemiesConfig.Land` (per musuh) dan `LandSpawn` (perilaku umum).
+
+Musuh mengambil keputusan tiap `0,15` detik dengan urutan:
+1. **Tidur** bila tidak ada pemain dalam 220 stud, supaya server ringan.
+2. **Pulang** bila sudah 70 stud dari titik asal.
+3. **Pilih target:** pemain terdekat dalam 38 stud yang berdiri di pulau yang sama (bukan berenang atau duduk).
+   - Target lama dipertahankan sampai jarak `38 × 1,3`, jadi musuh tidak bolak-balik berganti sasaran.
+   - Setelah diserang, musuh mengabaikan batas 38 stud selama 8 detik. Batas 70 stud dari titik asal tetap berlaku.
+4. **Serang** dalam jarak 5 stud: ancang-ancang 0,45 detik, lalu damage hanya masuk bila target masih terjangkau. Pemain yang mundur tepat waktu selamat.
+5. **Kejar** bila target masih jauh, atau **berkeliaran** di radius 8 stud bila tidak ada target.
+
+**Pengaman:** tujuan jalan selalu dijepit di dalam pulau; musuh yang macet 1 detik melompat dan bergeser ke samping; yang jatuh ke laut kembali ke titik asal.
+
+### 2.2 AI Kapal Musuh (A2)
+**Tujuan:** kapal musuh berlayar sejajar lalu menembak dari sisi lambung, tanpa menabrak atau menumpuk.
+**Config:** `EnemiesConfig.Ships` dan `ShipSpawn`.
+
+**Perilaku** (keputusan tiap 0,2 detik):
+
+| Keadaan | Pirate Sloop (Roaming) | Raider Sloop (wave) |
+| :--- | :--- | :--- |
+| Mulai mengejar | 260 stud | 1000 stud |
+| Berhenti mengejar | 420 stud | 2000 stud |
+| Kecepatan kejar | 20 | 27 (`StarterShip` 30) |
+| Masuk Layer 1 | Tidak pernah | Boleh |
+| Sasaran | Kapal pemain | Kapal pemain atau Fortress |
+
+**Menjaga jarak tembak.** Arah berlayar = arah memutari target, ditambah tarikan mendekat atau menjauh:
+```text
+tarikan = clamp((jarak − jarakIdeal) / (jarakIdeal × 0,5), −1, 1,5)
+arah    = garisSinggung − arahRadial × tarikan
+```
+Jarak ideal 110 stud. Di luar `1,4 × jarakIdeal` kapal memakai kecepatan penuh; lebih dekat dari itu kecepatannya mengikuti target.
+
+**Menembak** bila jarak ≤ 190 stud dan target berada dalam ±42° dari sisi lambung. Bidikan memperkirakan posisi target saat peluru sampai, lalu diacak sejauh maksimal 16 stud supaya tidak selalu kena.
+
+**Menghindari rintangan.** Kapal memeriksa titik 35, 70, dan 105 stud di depan. Bila terhalang daratan, layer terlarang, atau kapal lain, ia mencoba arah ±25°, ±50°, ±80°, ±120°. Bila semuanya buntu, ia berbalik pelan.
+
+**Anti-menumpuk:**
+- Pengejar dibagi ke 2 jalur (110 dan 150 stud), masuk ke jalur yang paling sepi, dan memutar searah.
+- Kapal yang berjarak < 90 stud saling menjauh; yang di belakang melambat sampai 35%.
+
+### 2.3 Skor Peluang Pulang (A3)
+**Tujuan:** menebak apakah kru sedang pulang ke Fortress (0–100), sebagai pemicu Aggressive Wave.
+**Config:** `AggressiveWaveConfig.Score`. Dihitung tiap 0,5 detik.
+
+`skor = Σ (nilai 0..1 × bobot)`
+
+| Bagian | Bobot | Nilai penuh saat |
+| :--- | :---: | :--- |
+| Harta dibawa | 30 | 500 Gold |
+| Kapal rusak | 12 | 60% HP hilang |
+| Persediaan menipis | 10 | Salah satu dari Wood (cukup = 10), Food (5), Cannonball (10) habis. Yang paling kurang yang dihitung |
+| Stok kapal penuh | 8 | Semua slot terpakai |
+| Haluan ke Fortress | 25 | Arah ±18°; mulai dihitung dari ±60° |
+| Jarak mengecil | 15 | Laju mendekat ≥ 50% kecepatan maksimum |
+
+- **Skor 45:** pertanda samar. **Skor 65:** wave datang.
+- Alasan pulang paling banyak 60, jadi kru kaya yang diam tidak pernah memicu wave.
+- Haluan dan jarak diratakan ±1,5 detik supaya kapal yang berputar tidak salah dibaca: `nilai += (baru − nilai) × (1 − e^(−dt/1,5))`.
+
+### 2.4 Kekuatan Aggressive Wave (A4)
+**Tujuan:** wave seimbang dengan persediaan kru di mode mudah, dan hampir tidak peduli persediaan di Hard & Extreme (keputusan user).
+**Config:** `AggressiveWaveConfig.Strength`. Satuan 1 = satu Raider Sloop. Dihitung sekali saat terpicu.
+
+```text
+serang    = Cannonball kru ÷ 9
+bertahan  = (HP kapal + Wood × 30) ÷ 300
+kemampuan = min(serang, bertahan) × faktorKru      faktorKru: 1 orang 0,6 | 2: 0,8 | 3: 1 | 4+: 1,2
+adil      = kemampuan × 0,7
+kekuatan  = dasar + (adil − dasar) × pengaruhPersediaan − kapalRoamingYangMengejar
+kekuatan  = clamp(kekuatan, Min, Max)
+kapal     = bulatkan(kekuatan)
+HP kapal  = 300 × clamp(kekuatan ÷ kapal, 0,6, 1,4)
+```
+Cannonball dan Wood dihitung dari stok kapal + semua Backpack.
+
+| Mode | Dasar Layer 2 / 3 / 4 | Pengaruh persediaan | Min–Max |
+| :--- | :---: | :---: | :---: |
+| Easy | 1 / 2 | 80% | 1–3 |
+| Medium | 1,5 / 2,5 | 60% | 1–4 |
+| Hard | 2 / 3 / 4 | 20% | 2–5 |
+| Extreme | 2,5 / 3,5 / 5 | 10% | 2–6 |
+
+**Contoh** (Layer 2, 4 pemain, HP kapal 1200, 10 Wood, tanpa Roaming yang mengejar):
+
+| Cannonball | Easy | Hard |
+| :---: | :--- | :--- |
+| 60 | kekuatan 3 → 3 kapal | kekuatan 2,44 → 2 kapal, HP ×1,22 |
+| 0 | kekuatan 1 → 1 kapal | kekuatan 2 → 2 kapal |
+
+Persediaan mengubah Easy dari 1 ke 3 kapal, sedangkan Hard tetap 2 kapal.
+
+### 2.5 Alur & Cooldown Aggressive Wave (A5)
+**Config:** `AggressiveWaveConfig` (`Spawn`, `FortressShare`, `MaxSeconds`, `CooldownSeconds`, `Dock`).
+
+`Ready → Incoming (4 dtk peringatan) → Active → Cooldown → Ready`
+
+- **Syarat terpicu:** skor ≥ 65, kapal di Layer 2 atau lebih luar, dan semua pemain dalam 80 stud dari kapal.
+- **Titik muncul:** mulai dari arah Fortress pada jarak 240 stud, lalu melebar ke samping sampai ke belakang bila tempatnya terhalang. Jarak antar kapal minimal 50 stud.
+- **Hukuman kabur:** begitu kapal pemain masuk Layer 1, separuh wave (dibulatkan ke atas) menyerang Fortress.
+- **Selesai** bila semua kapal wave kalah, kapal pemain tenggelam, atau sudah 5 menit.
+- **Cooldown berakhir** setelah 5 menit atau saat kapal berhenti di Fortress.
+
+### 2.6 Pembuatan Peta Hex (A6)
+**Tujuan:** peta berbeda tiap sesi, pulau menyebar rata, dan makin luar makin berbahaya. Seed yang sama selalu menghasilkan peta yang sama.
+**Config:** `WorldConfig.Map` dan `ModesConfig`. Penjelasan lengkap: [[Map_and_Exploration]] 2.1.
+
+1. Final Island dipilih acak di layer terluar; 2 sel di sebelahnya dikosongkan.
+2. Pulau lain dipilih satu per satu dengan bobot `1 ÷ (1 + tetanggaPulau × 1,6)`. Tetangga di layer dalam dihitung setengah.
+3. Tipe pulau diundi menurut layer:
+
+| Layer | Tipe 1 | Tipe 2 | Tipe 3 |
+| :---: | :---: | :---: | :---: |
+| 2 | 75% | 25% | 0% |
+| 3 | 35% | 40% | 25% |
+| 4 | 10% | 45% | 45% |
+
+4. Satu rantai 2–3 pulau dibuat dan dijamin memuat Tipe 3. Baru berupa tanda; ceritanya belum ada.
+5. Prefab yang sama dengan tetangga dihindari, lalu dipilih yang paling jarang dipakai.
+
+Jumlah pulau per layer mengikuti mode: Easy 3/6, Medium 4/7, Hard 4/7/10, Extreme 4/8/11.
+
+### 2.7 Jumlah Isi Pulau (A7)
+**Tujuan:** container, tool, tanda X, dan musuh darat terasa adil tetapi tidak bisa ditebak. Ini algoritma resource berdasarkan mode yang sudah ada sekarang.
+**Config:** `IslandContentConfig`. Letak titiknya di `IslandLayoutsConfig`.
+
+Setiap jumlah punya bobot dasar per tipe pulau, lalu digeser oleh `bias`:
+```text
+posisi      = (jumlah − terkecil) ÷ (terbesar − terkecil)      → 0..1
+bobot akhir = bobot dasar × e^(bias × posisi)
+```
+Bias positif condong ke jumlah banyak, negatif ke jumlah sedikit.
+
+| Yang diundi | Bias |
+| :--- | :--- |
+| Container | `mode + (layer − 2) × 0,4 − keberuntunganSesi × 1` |
+| Tool & tanda X | bias container `− keberuntunganContainerPulauIni × 0,8` |
+| Musuh darat | `(layer − 2) × 0,4 − mode` |
+
+- **Nilai mode:** Easy `+0,4`, Medium `0`, Hard `−0,4`, Extreme `−0,8`. Jadi mode sulit = loot lebih sedikit dan musuh lebih banyak.
+- **Penyeimbang keberuntungan:** pulau yang pelit membuat pulau berikutnya condong murah hati, dan sebaliknya (−1 sampai 1). Urutan pulau diacak dulu supaya pulau yang sama tidak selalu diuntungkan.
+- **Isi container** diundi terpisah, lalu dikali tipe pulau: Tipe 1 ×1, Tipe 2 ×1,25, Tipe 3 ×1,5, Final ×2. Isi awalnya tidak pernah kosong.
+- **Pembagian ke titik:** acak. Treasure Map selalu mengambil satu titik tool; titik sisanya zonk.
+
+### 2.8 Kemunculan Musuh per Layer (A8)
+**Tujuan:** layer terkunci benar-benar kosong, dan server tidak tersendat saat layer terbuka.
+**Config:** `EnemiesConfig` (`LayerHealth`, `LayerRelease`, `LandSpawn`, `ShipSpawn`).
+
+- Musuh baru dibuat saat layernya terbuka, satu per satu tiap 0,05 detik.
+- **HP musuh menurut layer:** Layer 2 ×1, Layer 3 ×1,3, Layer 4 ×1,6. Kapal wave tidak memakai pengali ini karena HP-nya sudah diatur A4.
+- **Kapal Roaming** diundi per sel laut kosong:
+
+| Layer | Peluang per sel | Maksimal kapal |
+| :---: | :---: | :---: |
+| 2 | 50% | 3 |
+| 3 | 60% | 5 |
+| 4 | 75% | 6 |
+
+- **Muncul lagi hanya bila pemain jauh:** musuh darat setelah 240 detik dan 90 stud; kapal setelah 300 detik dan 350 stud. Kapal wave tidak muncul lagi.
+
+### 2.9 Kerusakan, Kebocoran, & Pemulihan Kapal (A9)
+**Config:** `HullConfig` dan `ShipsConfig.Stats`. Aturan user: [[Ship_and_Fortress]] 2.
+
+- **Merembet:** damage masuk ke bagian hull terdekat dari titik kena. Bila bagian itu sudah penuh, sisanya pindah ke bagian terdekat berikutnya.
+- **Bocor:** `damage per detik = total tingkat semua lubang × 0,4`.
+- **Tambal:** 1 Wood menurunkan lubang 1 tingkat; boleh sebagian.
+- **Pulih:** 6 HP per detik, mulai 4 detik setelah kerusakan terakhir dan hanya bila semua lubang tertutup.
+
+### 2.10 Algoritma Pendukung (A10)
+
+| Algoritma | Cara kerja singkat | Letak |
+| :--- | :--- | :--- |
+| **Timing bar meriam** | Penanda bolak-balik 1,8 detik. Makin dekat ke tengah, makin besar damage: Normal 0,5–1,0×, Sempurna 1,1–1,3×. Meleset = peluru jatuh 22–36 stud di samping | `CannonTiming`, `CannonService` |
+| **Lintasan peluru** | Kecepatan awal dihitung supaya peluru jatuh tepat di sasaran; rumus server dan klien sama | `Ballistics` |
+| **Bantuan bidik Flintlock** | Membidik musuh di sekitar tengah layar: 22° di layar sentuh & gamepad, 2° di mouse | `WeaponController`, `CombatConfig.Ranged` |
+| **Belokan kapal** | Makin cepat kapal, makin lambat beloknya | `ShipSimulation` |
+| **Batas layer terkunci** | Kecepatan ke arah luar dibuang, jadi kapal meluncur menyusuri batas. Bila sudah masuk, kapal didorong pelan ke pusat | `ShipSimulation` |
+| **Kabut 4 tipe** | Tipe kabut mengikuti status layer, pulau, dan Beacon | `FogController`, `Client/Fog` |
+| **Ombak & daya apung** | Tinggi ombak dihitung dari waktu, sama di server dan klien; kapal mengikuti 4 titik di lambungnya | `WaveMath`, `ShipBrain`, `ShipSimulation` |
+| **Merchant pulau** | Pulau Tipe 3 punya peluang 60%, dipaksa minimal 1 dan maksimal 2 per peta | `MerchantService` |
+| **Stok merchant** | Terisi penuh lagi tiap 5 menit, stok milik bersama | `MerchantService` |
+| **Kapasitas Bag per Class** | Isi maksimal per resource = angka dasar × pengali Class. Sistemnya siap; baru ada Deckhand dengan pengali 1 | `InventoryService`, `ClassesConfig` |
+| **Pembagian Gold** | `bagian = bulatkan ke atas (Gold ÷ jumlah pemain)`, untuk jual Treasure dan musuh kalah | `TradeMath` |
+| **Isi ulang container** | 180 detik setelah kosong, isinya diundi ulang | `ContainerService` |
+| **Pembuka layer** | Layer berikutnya terbuka bila semua Beacon di layer itu menyala; Final Island paling akhir | `BeaconService` |
+| **Pembatas spam** | Tiap pemain punya jatah aksi yang terisi ulang per detik | `RateLimiter` |
+
+---
+
+## 3. Baru Sebagian
+
+### 3.1 Isi Drop Dinamis (B1)
+**Desain:** isi container dan drop musuh dihitung dari tingkat kesulitan, stok resource pemain saat ini, dan mode.
+
+| Bagian | Kondisi sekarang |
+| :--- | :--- |
+| Mode & layer | Sudah memengaruhi **jumlah** container, tool, dan X (2.7) |
+| Tipe pulau | Sudah mengalikan **isi** container |
+| Stok pemain saat ini | **Belum** |
+| Drop musuh & puing | Tabel tetap, **belum** dipengaruhi apa pun |
+| Treasure dari musuh | **Belum**. GDD meminta musuh juga menjatuhkan Treasure |
+
+**Saran *(AI)*:** pakai ulang `CrewSupplies` dari Aggressive Wave.
+```text
+kurang = 1 − clamp(stok kru ÷ stok yang dianggap cukup, 0, 1)     per jenis resource
+peluang akhir = peluang dasar × (1 + kurang × pengaruhMode)
+```
+Pengaruh mode kecil di Hard & Extreme, sejalan dengan keputusan user untuk wave. Hanya peluang naik saat kekurangan; stok banyak tidak dihukum, supaya pemain tidak merasa rugi menabung.
+
+### 3.2 Multiplayer Scaling (B2)
+**Desain:** perubahan **minimal**, dan **hanya** untuk peluang tool tier tinggi, frekuensi musuh, dan HP musuh. Frekuensi titik tool tidak ikut berubah.
+**Sekarang:** jumlah pemain baru memengaruhi Aggressive Wave (`CrewFactor`). Musuh biasa dan tool belum.
+**Saran *(AI)*:** satu pengali per jumlah pemain untuk tiap hal, misalnya HP musuh 1 / 1,08 / 1,15 / 1,2. Dihitung saat musuh dibuat, jadi HP musuh yang sedang dilawan tidak berubah ketika pemain masuk atau keluar.
+
+### 3.3 Statistik & Streak (B3)
+- **Sudah tercatat:** damage ke musuh, damage ke kapal, musuh dikalahkan, perbaikan, dan waktu main (`PlayerDataService:IncrementStat`).
+- **Fungsinya ada, belum dipanggil:** `RecordMatchResult` (main, menang, winstreak, losestreak per mode). Menunggu Final Siege dan akhir sesi.
+- **Belum dihitung:** jumlah mati, revive, healing ke tim, dan nilai Treasure per pemain. Statistik yang ada bersifat seumur hidup, bukan per sesi. Keduanya dibutuhkan C2.
+
+### 3.4 Tier Tool Menurut Area (B4)
+- **Desain:** area akhir lebih sering memberi tool level tinggi. Titik tool tetap, boleh zonk, dan jenis tool-nya acak.
+- **Sekarang:** titik, zonk, dan undian jenis sudah jalan. Peluang Iron Shovel (T2) baru 25% di pulau Tipe 1 dan 33% di tipe lain, dan layer belum berpengaruh langsung.
+- **Saran *(AI)*:** `bobot akhir = bobot dasar × e^(tier × (layer − 2) × penggeser)`, cara yang sama dengan bias di 2.7. Multiplayer Scaling (B2) cukup mengubah penggeser itu, jadi jumlah tool tidak ikut berubah. Baru terasa setelah tool-nya lebih banyak.
+
+---
+
+## 4. Masih Rencana
+Aturan di baris **Desain** berasal dari vault. Cara hitung di baris **Saran *(AI)*** belum disetujui.
+
+### 4.1 Dynamic Difficulty / DDA (C1)
+- **Desain:** tiga pemicu: kapal hampir hancur, Fort hampir hancur, atau pemain sangat kuat. Perubahannya tidak boleh terasa dan punya batas (contoh GDD: **10%**), sekuat apa pun pemainnya.
+- **Sekarang:** hanya angka batas `Balancing.MaxDDAAdjustment = 0.10`. Belum ada kode yang membacanya.
+- **Saran *(AI)*:**
+```text
+tekanan     = −1 (kru kewalahan) .. +1 (kru terlalu kuat)
+              turun bila HP kapal atau Fort kritis
+              naik bila musuh kalah jauh lebih cepat dari biasanya
+penyesuaian = tekanan × 10%, diratakan perlahan
+```
+  - Berlaku untuk damage dan jeda tembak musuh, hanya pada musuh yang baru muncul.
+  - Jangan mengubah HP musuh yang sedang dilawan atau damage pemain, karena langsung terasa.
+  - Aggressive Wave dikecualikan: kekuatannya sudah mengikuti kemampuan kru ([[Entities_and_AI]] 2.1).
+
+### 4.2 Skor Rating & MVP Pemain (C2)
+- **Desain:** mencatat kontribusi pemain, menunjukkan MVP tim, dan memotivasi pemain. Papan akhir sesi menampilkan Cannon Damage, Jumlah Mati, Musuh Dibunuh, Perbaikan, Nilai Treasure, Revive, Healing ke Tim, dan Skor Rating. **GDD tidak memberi rumus rating maupun cara memilih MVP.**
+- **Saran *(AI)*:** nilai tiap pemain dibandingkan dengan yang terbaik di kru, jadi angka damage yang besar tidak mengalahkan peran pendukung.
+```text
+nilai kategori = angka pemain ÷ angka tertinggi di kru     (0..1)
+rating         = Σ (nilai kategori × bobot) − potongan mati
+MVP            = rating tertinggi
+```
+
+| Kategori | Bobot contoh |
+| :--- | :---: |
+| Cannon Damage | 25 |
+| Musuh dibunuh | 15 |
+| Perbaikan | 20 |
+| Nilai Treasure | 20 |
+| Revive | 10 |
+| Healing ke tim | 10 |
+| Mati | −3 per kali, maksimal −15 |
+
+  - Selain MVP, beri satu gelar untuk tiap pemain (misalnya `Best Gunner`, `Master Repairer`) supaya semua merasa berjasa.
+  - Solo tidak perlu MVP; cukup tampilkan rekor pribadi.
+  - Cegah kecurangan: perbaikan hanya dihitung untuk lubang akibat musuh, dan healing hanya untuk HP yang benar-benar pulih.
+
+### 4.3 Hadiah Akhir Sesi (C3)
+- **Desain:** Pearl & EXP = `30%` performa pemain + `40%` progres layer/pulau + `30%` nilai musuh yang dikalahkan. Menang maupun kalah tetap dapat hadiah. Pengali per mode masih TBD.
+- **Sekarang:** belum ada di kode, termasuk angka 30/40/30.
+- **Saran *(AI)*:** `hadiah = hadiah dasar × pengali mode × (0,3 × performa + 0,4 × progres + 0,3 × musuh) × pengali menang × (1 − penalti leaver)`. Ketiga nilai berada di 0..1. Progres dan musuh hanya dihitung selama pemain itu ikut (4.5). Untuk performa, pakai target tetap per mode, bukan perbandingan antar teman, supaya pemain solo dan kru yang semuanya hebat tidak dirugikan.
+
+### 4.4 Friendship Buff (C4)
+- **Desain:** bonus untuk setiap teman Roblox di sesi; makin banyak makin besar, tetapi tambahannya makin kecil.
+- **Saran *(AI)*:** `bonus = maksimum × (1 − 0,5^jumlahTeman)`. Dengan maksimum 20%: 1 teman 10%, 2 teman 15%, 3 teman 17,5%. Jenis bonusnya (Pearl, HP, atau lainnya) perlu diputuskan user.
+
+### 4.5 Pro-rata Quickjoin & Penalti Leaver (C5)
+- **Desain, masuk di tengah sesi:** tidak mendapat hadiah dari kontribusi yang tidak ia kerjakan. Potongannya tidak diberitahukan.
+- **Desain, keluar atau terputus:**
+  1. Pemain ditawari masuk lagi ke sesi yang sama.
+  2. Bila menolak atau sesinya penuh, ia tetap mendapat hadiah sesuai progres sebelum keluar.
+  3. Hadiah baru diberikan saat sesi resmi berakhir, supaya keluar-masuk tidak menggandakan hadiah.
+  4. Bila tidak kembali sampai sesi berakhir, hadiahnya dipotong. Potongan ini ditampilkan.
+  5. Ia tetap melihat ringkasan akhir sesi, termasuk yang ia lewatkan.
+- **Saran *(AI)*:**
+  - Catat progres sesi setiap pemain masuk dan keluar. `progres pemain = Σ (progres saat keluar − progres saat masuk) ÷ progres penuh peta`.
+  - Pro-rata hanya mengenai bagian progres (40%) dan musuh (30%). Performa (30%) sudah milik pemain itu sendiri, jadi jangan dipotong dua kali.
+  - Hadiah dicatat per `SessionId` dan hanya bisa diambil sekali.
+
+### 4.6 Quickjoin & SOS Beacon (C6)
+- **Desain:** mencari host Public, atau sesi berjalan yang host-nya menembakkan SOS Beacon setelah ada kru keluar. Masuk juga bisa lewat kode unik sesi.
+- **Sekarang:** Lobby sudah bisa Join, Ask to Join, dan Invite dalam server yang sama (`CrewService`). Pencarian otomatis dan masuk ke sesi berjalan belum ada.
+- **Saran *(AI)*:** beri skor tiap sesi: ada teman, SOS aktif, mode yang cocok, ping rendah, dan sesi yang belum terlalu jauh. Sesi SOS yang hampir Final Siege diberi skor rendah supaya pemain tidak masuk hanya untuk kalah.
+
+### 4.7 Ship Crew AI (C7)
+- **Desain:** NPC permanen yang hanya bekerja di kapal, mengisi slot pemain yang kosong atau slot khusus AI. Cannoneer menembak meriam, Repair menambal lubang dengan Wood. Bisa tumbang dan di-revive, tidak mati permanen.
+- **Saran *(AI)*:**
+  - **Cannoneer:** pilih musuh dengan ancaman tertinggi (dekat, HP rendah, sedang membidik kapal), lalu menembak memakai `Ballistics` dan `Spread` seperti kapal musuh. Zonanya selalu Normal, jadi pemain yang jago tetap lebih kuat.
+  - **Repair:** tambal lubang dengan tingkat tertinggi dulu. Sisakan sedikit Wood untuk pemain.
+  - Meriam yang dipakai pemain tidak direbut AI.
+
+### 4.8 Fortress Garrison NPC (C8)
+- **Desain:** penjaga Fort per sesi dengan logika sederhana tanpa gimmick, dibagi menjadi beberapa role sendiri (bukan role pemain). Tujuannya supaya pemain tidak kewalahan di tier tinggi. Versi *rescue* sedikit lebih kuat daripada versi beli Gold.
+- **Saran *(AI)*:** jaga pos masing-masing, tembak musuh terdekat dalam jangkauan, dan jangan mengejar keluar Fort.
+
+### 4.9 Final Siege & Boss (C9)
+- **Desain:** dimulai saat Global Timer habis atau lewat voting Skip Time. Satu-satunya serangan yang bisa menghancurkan Fortress *(AI)*. Menang = boss kalah; kalah = HP Fort 0.
+  - Bila timer habis sebelum Final Island terbuka, kru tetap harus bertahan tanpa buff akhir.
+  - HUD menampilkan sisa musuh dan menyorot posisinya.
+- **Saran *(AI)*:**
+  - Pakai model "anggaran": tiap gelombang punya poin menurut mode dan jumlah pemain, lalu dibelanjakan untuk jenis musuh. Cara ini memakai satuan yang sama dengan `WaveStrength`.
+  - Persediaan kru **tidak** menurunkan kekuatan Final Siege, supaya persiapan selama sesi terasa berarti.
+  - Boss berganti pola pada batas HP tertentu dan selalu memberi tanda sebelum serangan besar.
+
+### 4.10 Event Laut (C10)
+- **Desain:** Badai, Kabut Tebal, dan monster laut (contoh Kraken) muncul acak saat berlayar antar pulau sebagai pengganggu. Aggressive Wave tidak termasuk; pemicunya A3.
+- **Saran *(AI)*:** peluang event naik pelan selama pelayaran sepi dan kembali kecil setelah ada event atau pertempuran. Event tidak boleh bersamaan dengan Aggressive Wave.
+
+### 4.11 Gacha Reroll Stats & Proficiency (C11)
+- **Desain:** bayar Black Pearl untuk mengundi ulang stat, dengan pilihan simpan stat lama atau pakai yang baru. Khusus Class, pemain harus mencapai level Proficiency dulu.
+- **Saran *(AI)*:** rentang stat dengan peluang makin kecil untuk angka tinggi, ditambah jaminan (*pity*) setelah beberapa kali gagal. Black Pearl bisa dibeli dengan Robux, jadi wajib menampilkan peluang dalam persen dan memeriksa `PolicyService`.
+
+### 4.12 Stok Crew AI Bergilir (C12)
+- **Desain:** Crew AI high-tier di Shop berganti berkala dan tampil sebagai NPC di Crew Hall. *(AI)* Stok dihitung dari waktu server: `seed = lantai(waktu ÷ durasi stok)`, jadi semua server menampilkan stok yang sama.
+- **Belum diputuskan:** durasi dan jumlah slot ([[Inbox]] #9).
+
+### 4.13 Black Pearl Chest & Server Boost (C13)
+- **Desain:** maksimal 1 chest per sesi berisi 5–50 Black Pearl; setiap pemain mendapat jumlah penuh. Server Boost menjamin chest itu muncul.
+- **Belum diputuskan:** peluang tanpa boost dan aturan jaminannya ([[Inbox]] #11–12).
+
+### 4.14 Hall of Fame (C14)
+- **Desain:** papan winstreak terpanjang per mode (`OrderedDataStore`) dan patung 3 pemain teratas, diperbarui berkala.
+- **Sekarang:** papan 3D dan datanya (`BestWinStreak`) siap, tetapi angkanya baru terisi setelah B3 selesai.
+
+### 4.15 Tutorial Kontekstual (C15)
+- **Desain:** petunjuk muncul hanya saat relevan (misalnya tutorial meriam saat ada musuh) dan sembunyi sendiri bila momennya lewat. Memakai penunjuk langsung di dunia (panah), tidak mengunci pemain, dan punya daftar tutorial selesai/belum.
+- **Saran *(AI)*:** tiap petunjuk punya syarat muncul, syarat selesai, dan batas waktu. Hanya satu yang tampil pada satu waktu.
+
+### 4.16 Misi Beacon Menurut Tipe Pulau (C16)
+- **Desain:** Beacon menyala setelah misi pulau selesai. Misinya mengikuti jenis pulau, dari mengalahkan beberapa musuh sampai mengalahkan armada. Panel misi hanya tampil untuk pulau yang sedang dipijak.
+- **Sekarang:** cukup menahan tombol 3 detik.
+- **Saran *(AI)*:** daftar misi per tipe pulau dengan bobot, dan misi yang sama tidak muncul di pulau bersebelahan (cara yang sama dengan pemilihan prefab di A6).
+
+### 4.17 Tarif Paid Courier (C17)
+- **Desain:** jasa mengirim tool ke Fortress; tarifnya dihitung dari nilai tool. Ditunda sampai pasca-MVP.
+- **Saran *(AI)*:** `tarif = nilai tool × persentase`, jadi tiap tool perlu nilai Gold di `ToolsConfig`.
+
+---
+
+## 5. Hubungan Antar Algoritma
+```text
+Mode ──► Peta (A6) ──► Isi pulau (A7) ──► Persediaan kru
+  │                                           │
+  │                            ┌──────────────┴─────────────┐
+  │                            ▼                            ▼
+  │                  Skor pulang (A3) ──► Wave (A5) ◄── Kekuatan (A4)
+  │                                                         ▲
+  └─────────────────────────────────────────────────────────┘
+
+Statistik (B3) ──► Rating & MVP (C2) ──► Hadiah akhir (C3) ◄── Pro-rata (C5)
+```
+
+**Aturan supaya tidak saling tabrak *(AI)*:**
+1. Satu hal hanya diatur satu algoritma. Contoh: kekuatan wave milik A4, jadi DDA tidak boleh ikut mengubahnya.
+2. Penyesuaian dihitung saat sesuatu **muncul**, bukan di tengah pertarungan.
+3. Bantuan untuk kru yang lemah lebih kecil di Hard & Extreme.
+
+## 6. Yang Perlu Diputuskan User
+1. Bobot rating dan cara memilih MVP (4.2).
+2. Apa saja yang boleh diubah DDA (4.1).
+3. Seberapa besar stok kru memengaruhi isi drop di tiap mode (3.1).
+4. Jenis bonus Friendship Buff (4.4).
+
+**Urutan pengerjaan yang disarankan *(AI)*:** Final Siege (C9) → statistik per sesi (B3) → rating & MVP (C2) → hadiah akhir (C3). DDA (C1) paling akhir, karena perlu data dari permainan yang angkanya sudah seimbang.
+
+## 7. GDD vs Keputusan Terbaru
+Bagian GDD yang sudah diganti keputusan user yang lebih baru. Kode dan vault mengikuti kolom kanan.
+
+| Hal | GDD (docx) | Yang berlaku |
+| :--- | :--- | :--- |
+| Pemicu Aggressive Wave | Random event | Skor peluang pulang (A3) |
+| Sasaran Aggressive Wave | Hanya kapal pemain | Kapal pemain dan Fortress |
+| Bagian hull yang rusak | Acak | Bagian yang terkena tembakan, lalu merembet |
+| HP kapal | Tidak harus lebih besar dari jumlah HP bagian (contoh 900 dan 6 × 150) | Wajib lebih besar (1200 dan 900) |
+| Kabut | 2 jenis | 4 tipe |
+| Resource | 3 jenis, amunisi digabung | 4 jenis; Bullet dan Cannonball terpisah |
+
+Stok Crew AI bergilir (C12), Black Pearl Chest, dan Server Boost (C13) tidak ada di GDD; ketiganya ide user yang lebih baru.

@@ -123,6 +123,8 @@
   - Layer Progression Rate (deteksi *difficulty spike*), Session End Reason (kalibrasi durasi sesi), Item Lobby Upgrade Terpopuler, Death Cause, Win Rate per Class, Win Rate per Komponen Kapal, Item Robux Terlaris.
 
 ## 6. Algoritma Balancing Inti
+> Status, rumus, dan saran tiap algoritma: [[Dynamic_Algorithms]].
+
 | Algoritma                    | Aturan Utama                                                                                                                                                                                                |
 | :--------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Resource Drop**            | Isi drop (container / musuh) dihitung dari tingkat kesulitan, stok resource pemain saat ini, dan Game Mode.                                                                                                 |

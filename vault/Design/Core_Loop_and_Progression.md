@@ -9,17 +9,38 @@
   - *99 Nights in the Forest*: `https://www.roblox.com/share?code=c4b6321115240f4b8d90f2bcdcf7c715&type=ExperienceDetails&stamp=1796542069222`
   - *Dead Rails*: `https://www.roblox.com/share?code=5b0932d94db3e545b9bbdd25b28d0eab&type=ExperienceDetails&stamp=1796542104946`
 - **Place 1 — Lobby Server:**
-  - Kapasitas: **15 pemain (15 kapal/plot)** per server.
-  - Aktivitas: Daily Quest, Premium Shop, beli/kustomisasi kapal, upgrade buff permanen, rekrut [[Entities_and_AI|Ship Crew AI]], pamer plot di Dock, dan form up crew.
+  - Kapasitas: **16 pemain (16 kapal/plot)** per server (`LobbyConfig.MaxPlayers`).
+  - Aktivitas: Spawn di **Crew Hall** (rekrut [[Entities_and_AI|Ship Crew AI]], cek Daily Quest, form up crew/Quickjoin di Map Table), belanja & eksperimen di **Outpost Plaza** (Shipwright, Mystic Buff & Gacha Reroll, Black Market Premium Shop, Hall of Fame Global Leaderboard, Training Dummy), serta pamer plot kapal di **Fishbone Dock** ([[Ref_Lobby_Hub_and_Fishbone_Dock]]).
 - **Place 2 — Main Game Server (Private):**
   - Kru diteleport dari Lobby ke private server khusus sesi mereka.
   - **Keamanan Sesi** *(AI — sudah diimplementasi 2026-12-11)*: saat Set Sail, Lobby menulis data sesi (mode, host, daftar UserId anggota) ke **MemoryStore** dengan key = `SessionId` (GUID yang sama dengan `TeleportOptions.ReservedServerId`). Main Game membaca sesi dari MemoryStore dan **hanya menerima pemain yang tercantum sebagai anggota**; TeleportData hanya membawa `SessionId` sebagai petunjuk sehingga manipulasi klien tidak berguna. Pemain tanpa sesi valid (atau yang masuk server publik Place 2) dikembalikan ke Lobby. Di Studio, Main Game memakai sesi uji otomatis (mode `Easy`).
 
-## 2. Dock, Plot Showcase & Matchmaking Lobby
-- **Layout Dock:** Beberapa dock tersebar di pulau Lobby (tidak menumpuk 15–30 kapal di satu dermaga sempit). Bentuk dock bajak laut klasik dengan *finger pier* tegak lurus dari jalur utama membentuk *boat slips* individual (plot pemain).
+## 2. Tata Ruang Pulau Lobby, Crew Hall Hub, Outpost Plaza, Fishbone Dock & Matchmaking
+- **Sightline (Garis Pandang) 3-Tingkat yang Disengaja:**
+  - Ketinggian pulau disusun menurun bertahap dari **Crew Hall (atas)** → **Outpost Plaza & Tenda (tengah)** → **Fishbone Dock & Lautan (bawah)**.
+  - Tujuannya agar dalam **5 detik pertama** sejak spawn, pemain baru langsung melihat tenda-tenda upgrade yang kontras di Plaza, monumen Hall of Fame, serta deretan kapal megah milik pemain veteran di dermaga bawah (acuan: [[Ref_Lobby_Hub_and_Fishbone_Dock]]).
+- **Zona 1 — Crew Hall (Spawn Point & Hub Karakter/Kru/Misi, ala *Sea of Thieves*):**
+  - Pemain pertama kali bangun/spawn di dalam Crew Hall (atau tepat di pintu depannya menghadap Plaza & Lautan). Semua aktivitas terkait karakter, kru, dan misi disatukan di sini:
+    1. **Meja Rekrutmen (Recruiter NPC) → Recruit & Manage [[Entities_and_AI|Ship Crew AI]]:** `ui: shop`. Meja besar dengan buku daftar kru, pena bulu, dan stempel; dinding belakang berisi roda kemudi, panji, dan poster kru. **Tidak ada bar atau unsur alkohol** (keputusan user, agar game tetap boleh dimainkan anak-anak).
+       - **Kru yang duduk di meja** (keputusan user) ada dua jenis: **tetap** (`FixedCrew1..6`, model dan tempatnya tidak pernah berubah) dan **bergilir** (`StockCrew1..3`, di meja berkarpet merah) yang menampilkan Crew AI high-tier yang sedang dijual. Aturan stoknya di [[Entities_and_AI]].
+    2. **Papan Pengumuman (Notice Board dekat pintu keluar) → Daily Quest:** Diletakkan tepat di jalur keluar Crew Hall dengan tanda seru kuning menyala (`ui: logbook`) agar pemain tidak lupa klaim Pearl atau Black Pearl setiap login (membuka modal `Quests` yang sama dengan klik HUD `QuestTracker`).
+    3. **Meja Peta (`Map Table` di tengah ruangan) → Form Up Crew / Quickjoin:** Pemain berinteraksi di meja peta (`HostMapTable`, `ui: play`) untuk melihat room yang sedang hosting, memasukkan kode sesi, atau melakukan Quickjoin.
+- **Zona 2 — Outpost Plaza (Halaman Tengah Antara Crew Hall & Dock):**
+  - **3 Tenda Kecil Tematik:** Masing-masing memiliki warna kanopi dan properti khas agar fungsinya langsung terbaca dari jauh:
+    1. **Tenda Shipwright (di pangkal/area Dock langsung)** `(ui: shop)`: Tempat membeli kapal baru, upgrade komponen (`Helm`, `Hull`, `Sail`, `Cannon`, `Figurehead`), sistem **Transmog** (mengganti tampilan visual komponen), dan mengganti nama kapal (**Ship Nameplate**). *Visual:* tumpukan kayu, meriam pajangan, dan miniatur kapal di atas meja.
+    2. **Tenda Mystic / Fortune Teller (Tenda Dukun Laut):** Khusus untuk **Permanent Buff Upgrade** pemain dan **Gacha Reroll Stats** menggunakan Black Pearl. *Visual:* tenda ungu/biru tua dengan lentera bercahaya dan bola kristal — memisahkan area reroll ke tenda mistis membuat momen gacha terasa lebih spesial dan memicu dopamin.
+    3. **Tenda Black Market / Emporium (Tenda Emas):** Khusus untuk **Premium Shop** (bundling Robux / Starter Bundle, kapal & meriam premium, Black Pearl, Buff Premium, serta kosmetik eksklusif). *Visual:* tenda paling mencolok beraksen emas, peti harta karun terbuka, dan bendera mewah.
+  - **Hall of Fame (Papan Leaderboard Global):** Monumen atau papan kayu besar di tengah Plaza untuk memajang **Top Longest Winstreak per Mode** beserta **3 patung avatar pemain peringkat teratas**.
+  - **Area Uji Coba Mini (Training Dummy):** `1–2` boneka target di pinggir pantai dekat tenda Plaza agar pemain bisa langsung mengetes senjata atau **Active Skill** dari **Class High-Tier** baru mereka, atau sekadar memukul target sambil menunggu teman selesai kustomisasi kapal.
+- **Zona 3 — Dermaga Tulang Ikan (*Fishbone Marina / Double-Sided Pier* — 16 Pemain):**
+  - **Layout 2 Dock × 4 Plot × 2 Sisi (keputusan user 2026-12-13):** dua jalur kayu sejajar menjorok ke laut, masing-masing 4 cabang kiri + 4 cabang kanan = **16 plot**. Panjangnya sekitar separuh versi 1 dermaga yang dinilai terlalu panjang. Di antara keduanya ada **panggung pelabuhan tinggi** (crane + Shipwright) sebagai landmark dan titik pandang ke semua kapal.
+  - **Ukuran awal *(AI)*:** jalur utama lebar `14`, lantai `Y = 4`; cabang `8 × 40`; jarak bersih antar-cabang `42`; sumbu dermaga di `X = ±75`; panjang ±`215`. **Semua bisa diubah user** lewat Attribute `ProceduralModel` ([[World_Art_Rules]] 6.3).
+  - **Urutan Slip *(AI)*:** `SlipIndex 1..16` diisi per baris dari pangkal, sisi dalam (dekat panggung) lebih dulu: `1` = dermaga barat sisi dalam, `2` = timur sisi dalam, `3` = barat sisi luar, `4` = timur sisi luar, lalu baris berikutnya. Server sepi tetap terlihat ramai di dekat Plaza.
+  - *Status: terpasang di Studio (2026-12-13).* Tombol **Sprint** tetap direncanakan (`LB-20`).
+  - **Shortcut Teleport UI:** Tersedia tombol UI cepat untuk **Teleport ke Kapal Sendiri (`My Ship`)** dan **Teleport ke Main Hub (`Main Hub` — Crew Hall & Outpost Plaza)** agar pemain tidak lelah berjalan bolak-balik di sepanjang dermaga ([[Systems_and_UX]]).
 - **Plot Showcase (Motivasi Pemula):** Menampilkan kapal paling keren milik pemain, papan statistik ([[Systems_and_UX]]), avatar (*mannequin*), dan pencapaian sebagai patokan *goals* pemain baru.
   - *Status implementasi (2026-12-11):* papan statistik + mannequin avatar sudah jalan di setiap boat slip (greybox, `PlotShowcaseService`). Pencapaian (*achievements*) belum ada karena sistemnya belum didesain.
-  - **Tambahan AI** *(AI)*: Showcase berdiri di sisi darat jalur utama Dock (tepat di depan kapal pemilik) agar terlihat saat pemain berjalan menyusuri Dock. Mode Extreme tampil **"Locked"** di papan bagi pemain yang belum `UnlockedLateGame` sebagai pemancing *goal* jangka panjang.
+  - **Tambahan AI** *(AI)*: Showcase berdiri di pangkal tiap *finger pier* di tepi `MainPier` (tepat di depan kapal pemilik) agar langsung terlihat saat pemain berjalan menyusuri dermaga utama. Mode Extreme tampil **"Locked"** di papan bagi pemain yang belum `UnlockedLateGame` sebagai pemancing *goal* jangka panjang.
 - **Hosting (via Map/Dock atau Tombol `"Play"`):**
   - Setting Host: Visibilitas (`Public` / `Private — Friends Only` / `Invite Only`), Jumlah Player (**dinamis mengikuti kapasitas komponen Hull kapal yang dipakai**), Game Mode, Level Requirement.
   - **Aturan Join per Visibilitas** *(AI — sudah diimplementasi)*: `Public` = siapa saja langsung Join; `Friends` = teman host langsung Join, pemain lain lewat Ask to Join; `Invite Only` = hanya lewat undangan atau Ask to Join yang disetujui host. Mode Extreme hanya bisa dipilih/diikuti jika **semua** anggota sudah `UnlockedLateGame`.

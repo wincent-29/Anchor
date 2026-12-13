@@ -5,29 +5,34 @@
 > Terkait: [[00_Start_Here]] | [[Core_Loop_and_Progression]] | [[Ship_and_Fortress]] | [[Entities_and_AI]] | [[Config_Design]]
 
 ## 0. Preferensi Desain UI & UX (Arahan User)
-> Acuan visual resmi: [[Ref_UI_Thematic_Layout_and_Lobby]] (struktur layout, modal & atmosfer Lobby) dan [[Ref_UI_Pirate_Sailing_HUD]] (gaya ikon & material bajak laut).
+> Standar aset & animasi UI: [[Asset_Pipeline]] bagian B & `Shared/Ui/HudMotion`.
 
-- **Prinsip Utama:** **Tematik, minimal, dan tidak overwhelm.** UI harus kaya nuansa bajak laut (bingkai berornamen, pita/spanduk, tekstur kayu/perkamen/kuningan, font serif jelas), tetapi tata letaknya tenang, lega, dan langsung terbaca dalam sekilas pandang.
-- **Komposisi HUD Lobby (v2 — disusun dari kebutuhan game, bukan meniru *Crimson Nights*)** *(AI — revisi user 2026-12-11; mockup: [Figma `Lobby HUD v2`](https://www.figma.com/design/pJp7FXk2DIMR8mJ1wzcjwR?node-id=9-109))*:
-  - **Arahan user:** layout tidak meniru *100 Crimson Nights* atau mockup generate; isi HUD hanya fitur yang memang ada/direncanakan di vault.
+- **Prinsip Utama:** **Tematik, minimal, dan tidak overwhelm.** UI kaya nuansa bajak laut (bingkai berornamen, pita/spanduk, tekstur kayu/perkamen/kuningan, font serif jelas), tetapi tata letaknya lega dan langsung terbaca.
+- **Komposisi HUD Lobby (v2 — [Figma `Lobby HUD v2`](https://www.figma.com/design/pJp7FXk2DIMR8mJ1wzcjwR?node-id=9-109)):**
+  - Isi HUD hanya memuat fitur yang memang ada/direncanakan di vault.
   - **Zona aman mobile:** pemain berjalan di Lobby, jadi **kiri bawah = thumbstick** dan **kanan bawah = tombol lompat**; pojok kiri atas dipakai top bar Roblox. Tidak ada tombol HUD di zona itu.
+  - **Layout ringkas HP *(AI)*:** di layar dengan sisi terpendek < 500 px, `LeftMenu` naik ke pojok kiri atas dan `LogbookButton` pindah ke kanan `Shop`, karena empat tombol vertikal menabrak thumbstick. Posisinya diatur lewat Attribute `CompactPosition` / `CompactAnchorPoint` di Studio.
   - **Tengah layar 100% bebas.** Banyak fitur juga bisa dicapai dengan berjalan ke lokasinya (Dock, meja peta, papan Shop/Classes), jadi HUD dibuat ramping.
   - **Kiri atas (di bawah top bar Roblox):** `LogbookButton` (ikon buku) → popover **Captain's Log** berisi `Profile & Stats`, `Redeem Codes`, `Settings`, `Updates` *(AI)*, `How to Play` *(AI)*. Isi menu bisa ditambah nanti (arahan user: "menu lain yang cocok"). Tidak ada tombol Profile terpisah.
   - **Kiri tengah (`LeftMenu`):** `Shop`, `Classes`, `Inventory`. **Inventory** = tempat mengecek semua **komponen kapal** dan **Ship Crew AI** yang dimiliki (menggantikan tombol Ship).
   - **Kanan tengah (`RightMenu`):** `QuestTracker` — kartu quest yang sedang dilacak (judul, progress bar, hadiah); ketuk = modal Quests. Di bawahnya `InviteButton` versi ringkas.
   - **Kanan atas:** `CurrencyHud` (Pearl & Black Pearl) + `BuyButton` (beli Black Pearl via Robux).
   - **Bawah tengah:** CTA **`PLAY`** besar (gulungan perkamen).
+  - **Shortcut Navigasi Cepat (`Teleport to Ship` & `Teleport to Hub`):** Tombol UI ringkas untuk berpindah instan ke plot kapal sendiri di Fishbone Dock (**`My Ship`**) atau kembali ke area utama Crew Hall & Outpost Plaza (**`Main Hub`**), ramah jempol mobile dan tetap menjaga tengah layar bebas *(AI: diletakkan mengapit atau di dekat `BottomBar` / di bawah `RightMenu`, otomatis disembunyikan saat pemain sedang dalam status `Staging` di kapal host)*.
   - **Belum ditampilkan** (sistemnya belum didesain): Awards/Achievements, Pass.
-- **Gaya Material UI** *(AI — dari arahan user)*: tema **Style C** (perkamen krem, kuningan, kayu madu, segel lilin merah, teks merah marun) karena Style B dinilai terlalu gothic. Bentuk bingkai tetap jelas (medallion porthole, plakat, gulungan), tetapi **tidak terlalu rapi** — tepi tidak lurus sempurna, aus, bertekstur lukisan tangan agar terasa autentik. Ikon bergaya ilustrasi tangan dengan outline tebal. Teks tetap `TextLabel` + `UIStroke`, tidak dibakar ke gambar.
+- **Gaya Material UI (Style C):** Perkamen krem bertepi aus/lukisan tangan, kuningan, kayu madu, segel lilin merah, teks merah marun. Bentuk bingkai jelas (medallion porthole, plakat, gulungan) namun autentik tidak terlalu rapi. Ikon ilustrasi 3D ber-outline tebal; teks tetap `TextLabel` + `UIStroke`.
 - **Pola Layar & Modal:**
   - **Modal Umum (Daily Rewards, Quests, Play Menu):** Latar belakang 3D di-*blur* (`BlurEffect`), 1 bingkai terpusat, perbedaan status sangat kontras (`Claimed` redup, `Ready/Active` glow emas + CTA kontras, `Locked` ikon gembok).
   - **Quests / Daftar Tugas:** Gunakan pola **Master-Detail** (tab kategori di luar sisi kiri, daftar ringkas + progress bar di kolom kiri, detail & reward di kolom kanan).
   - **Shop, Class & Ship Customization:** Gunakan pola **3D Stage Preview** — objek 3D (karakter/kapal/komponen) tampil lega di tengah panggung, sedangkan tab atas, panel detail kanan, daftar skin/syarat kiri, dan carousel bawah mengapung rapi di tepi layar.
   - **Loading Screen:** Ilustrasi atmosferik layar penuh, logo di pojok atas, serta 1 tip singkat + progress bar tipis di pojok bawah (tanpa dinding teks).
-- **3D Lobby yang Menarik (Diegetik):**
-  - Lobby didesain atraktif dengan titik fokus visual (*focal point*), pencahayaan atmosferik, jalur lantai menuju area penting, papan nama 3D fisik (*Shop, Classes, Docks, Leaderboard*), dan [[Core_Loop_and_Progression|Plot Showcase]] kapal + mannequin pemain.
-  - Fitur inti bisa diakses lewat tombol HUD **atau** berjalan langsung ke lokasi fisiknya di Lobby.
-- **Standar Animasi & Motion UI (Detail Teknis: [[Ref_UI_Animation_System]]):** *(diimplementasi 2026-12-11 di `Shared/Ui/HudMotion` + `Config.Ui`: retraction 4 arah, blur & dim, modal scale-in, popover, staggered list, hover/press, tooltip; transisi kamera 3D Stage belum)* *(AI, v2 2026-12-11: modal tilt-settle, modal swap (tidak bertumpuk), sub-panel `MotionEdge`, `scrollTo`, `crossFade`, `pop`/`countTo` mata uang, `screenTransition` siap pakai untuk 3D Stage)*
+- **3D Lobby yang Menarik (Diegetik — Crew Hall, Outpost Plaza & Fishbone Dock):**
+  - Lobby disusun dalam **3 tingkat ketinggian (*Intentional Sightline*)**: **Crew Hall (atas, Spawn Hub)** → **Outpost Plaza (tengah: Tenda Tematik, Hall of Fame, Training Dummy)** → **Fishbone Dock 16 Plot (bawah: 2 dermaga × 4 plot × 2 sisi)** ([[Core_Loop_and_Progression]], [[Ref_Lobby_Hub_and_Fishbone_Dock]]).
+  - **Pemetaan Stasiun Fisik ↔ UI (World-to-UI):** Fitur inti bisa diakses lewat tombol HUD **atau** berinteraksi langsung (`ProximityPrompt`) di stasiun fisiknya dengan animasi `HudMotion` yang 100% sama:
+    - **Crew Hall:** Meja Rekrutmen (Recruiter NPC) → Recruit & Manage Ship Crew AI (`Shop`, stok high-tier bergilir: [[Entities_and_AI]]); Papan Pengumuman di pintu keluar (dengan indikator tanda seru kuning mencolok saat ada klaim) → Daily Quest (membuka modal `Quests` yang sama dengan klik HUD `QuestTracker`); Meja Peta tengah (`HostMapTable`) → Form Up Crew / Room Code / Quickjoin (`PlayMenu`).
+    - **Outpost Plaza & Pangkal Dock (3 Tenda Tematik):** Tenda Shipwright → Beli Kapal, Upgrade Komponen, Transmog & Ship Nameplate (`Shop`); Tenda Mystic (ungu/biru + bola kristal) → Permanent Buff & Gacha Reroll Stats; Tenda Black Market (emas) → Premium Shop (Robux).
+  - **Ikon Navigasi Diegetik & World Markers:** Papan penunjuk arah 3D + indikator ikon kontekstual yang ringan (`BillboardGui` dengan jarak tampil terukur untuk penanda lokasi kapal sendiri `My Ship`, nama tenda saat didekati, dan tanda seru kuning `!` pada Papan Daily Quest).
+- **Standar Animasi & Motion UI (`Shared/Ui/HudMotion` + `Config.Ui`):** *(Sudah diimplementasi: retraction 4 arah, blur & dim, modal tilt-settle & swap tanpa tumpuk, sub-panel `MotionEdge`, popover, stagger, hover/tooltip, `scrollTo`, `crossFade`, `pop`/`countTo` mata uang, `screenTransition` untuk 3D Stage)*
   - **Snappy & Konsisten:** Durasi pendek (`0.15–0.30s`), arah gerak mengikuti tepi asal elemen, menggunakan `TweenService` (`Quint`/`Quad`/`Back.Out` halus untuk nuansa bajak laut yang hidup).
   - **4-Way HUD Retraction:** Membuka modal besar menggeser 4 container HUD (Kiri, Kanan, Kanan Atas, Bawah Tengah) keluar layar secara serentak, lalu meluncur masuk kembali saat modal ditutup.
   - **Fokus Berlapis:** Modal memakai *dim overlay* + `Lighting.BlurEffect` + *Two-Step Reveal* (bingkai dulu, lalu konten/*staggered list*).
@@ -92,7 +97,7 @@
   - **Tampil di Plot Kapal:** Jumlah menang/mode, total match/mode, current winstreak/mode, total damage ke musuh, total damage ke kapal musuh, total musuh dibunuh, total perbaikan, total playtime (jam).
     - *Implementasi (2026-12-11):* profil skema v2 `Stats.Modes[Mode] = { Played, Won, WinStreak, BestWinStreak, LoseStreak }` dan `Stats.Totals = { EnemyDamage, ShipDamage, EnemiesKilled, Repairs, PlaytimeSeconds }`. Main Game kelak memanggil `PlayerDataService:RecordMatchResult(player, mode, won)` dan `IncrementStat(player, name, amount)`.
     - *(AI)* Playtime dihitung otomatis dari total waktu online di **semua Place** (Lobby + Main Game), dicatat setiap autosave & saat keluar.
-  - **Tampil di Nametag / Leaderboard:** Longest winstreak per mode.
+  - **Tampil di Nametag & Hall of Fame (Global Leaderboard Plaza):** Longest winstreak per mode (`BestWinStreak`). Di tengah Outpost Plaza berdiri monumen/papan besar **Hall of Fame** yang menampilkan daftar global Top Longest Winstreak per mode (`OrderedDataStore`) beserta **3 patung avatar pemain peringkat teratas** (`CreateHumanoidModelFromUserIdAsync` dengan cache periodik hemat kuota *(AI)*).
   - **Disembunyikan (Internal):** Current losestreak per mode.
 - **Developer Analytics (Roblox `AnalyticsService` / Funnel Events):**
   - Layer Progression Rate (deteksi *difficulty spike*), Session End Reason (kalibrasi durasi sesi), Item Lobby Upgrade Terpopuler, Death Cause, Win Rate per Class, Win Rate per Komponen Kapal, Item Robux Terlaris.

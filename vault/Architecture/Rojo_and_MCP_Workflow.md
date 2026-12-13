@@ -2,7 +2,7 @@
 
 > [!NOTE]
 > **Status:** Implemented (2026-12-11) — struktur di bawah sudah aktif. `default.project.json` lama dihapus. Sync Lobby: `rojo serve lobby.project.json` (port `34872`); Main Game: `rojo serve game.project.json --port 34873` — **tiap Studio harus Connect ke port place-nya sendiri** (Place 2 pernah tersambung ke port Lobby sehingga `LobbyServer` ikut masuk).  
-> Terkait: [[00_Start_Here]] | [[01_LLM_Rules]] | [[Config_Design]] | [[Asset_Pipeline]]
+> Terkait: [[00_Start_Here]] | [[Config_Design]] | [[Asset_Pipeline]]
 
 ## 1. Rencana Struktur Multi-Place Rojo (`code/`)
 Karena game memakai arsitektur **2-Place** (Lobby & Main Game), repo `code/` akan dimigrasikan menjadi **3 folder sumber** dengan 2 file proyek Rojo:
@@ -53,10 +53,8 @@ code/
 | Tool | Status (2026-12-11) | Peran dalam Proyek |
 | :--- | :--- | :--- |
 | **Roblox Studio MCP** | Terhubung — Place `Lobby` (placeId `98497258283953`) & Place `game` / Main Game (placeId `119005176932345`), universeId `9933626870` | Inspeksi hierarki, greybox 3D/UI, playtest & baca console |
-| **Blender MCP** | Terhubung (scene kosong, file belum disimpan) | Model final pasca-greybox (lihat [[Asset_Pipeline]]) |
-| **Figma MCP** | Terhubung (seat `View` pada plan Starter — kemungkinan butuh seat Editor untuk menulis desain) | Mockup UI/ikon final pasca-greybox |
-
-> Sesuai [[01_LLM_Rules]] bagian 1.1, Blender & Figma baru dipakai setelah mekanik versi greybox berjalan.
+| **Blender 5.3 Lokal** | `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe` | Pembuatan semua model 3D + tekstur PBR → `.glb` ([[Asset_Pipeline]]) |
+| **Figma MCP** | Terhubung (`Lobby HUD v2`) | Desain potongan UI Style C & ikon → `StarterGui` |
 
 ## 4. Checklist Migrasi Tahap Awal (MVP Langsung Kedua Place)
 1. Tambah `stylua` dan `selene` ke `code/rokit.toml` + buat `code/stylua.toml`.

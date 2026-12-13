@@ -1,0 +1,144 @@
+# World Art Rules — Aturan Baku 3D Dunia & Terrain
+
+> **Status: BAKU** (keputusan user 2026-12-13). Wajib dibaca sebelum memodelkan pulau, tebing, vegetasi, batu, bangunan, benteng, dermaga, atau prop dunia. **File ini sudah cukup:** jangan membuka `vault/References/` kecuali user melampirkan atau menyebut referensinya.
+> Cara ekspor/impor, anggaran tris & tekstur, dan ID aset → [[Asset_Pipeline]] bagian D. Hanya user yang boleh mengubah aturan di sini; usulan baru diberi tanda *(AI)*.
+
+## 1. Rumus Utama
+**Balok besar bersiluet tegas + tekstur lembut satu warna + cahaya cerah.** *(Keputusan user 2026-12-13: tekstur yang terlalu realistis ditolak karena tidak cocok dengan lingkungan & cahaya Roblox.)*
+1. **Bentuk yang bercerita, tekstur yang mendukung.** Susun dari balok dan papan besar, bevel tipis. Jangan menambah detail kecil untuk mengisi bidang kosong.
+2. **Tekstur lembut (semi-realistis).** Serat kayu, retak batu, dan helai rumput tetap terlihat dari dekat, tetapi dari jauh tiap bahan terbaca sebagai **satu warna**. Tetap PBR (Base Color + Normal + Roughness), matte `0.85–1.0`.
+3. **Kontras rendah di dalam satu bahan, tinggi antar-bahan.** Batu krem, rumput hijau segar, kayu cokelat, dan air biru harus langsung terbedakan.
+
+**Ukuran "lembut" *(AI — dari contoh yang dibuat 2026-12-13)*:**
+- Terang-gelap dalam satu tekstur sekitar `±8%`; antar-papan atau antar-balok `±4%`. Satu rona per bahan.
+- Garis gelap hanya di celah papan dan sedikit retak batu, tidak pernah hitam. Tanpa mata kayu mencolok, karat tebal, atau noda besar.
+- Normal map halus: bila relief masih terlihat dari 100 stud, terlalu kuat.
+- **Tes di cahaya Lobby di Studio**, bukan hanya di render Blender. Cahaya hangat dan `Saturation` menambah oranye pada kayu.
+
+| Pakai | Jangan |
+|---|---|
+| Balok dan papan besar, tepi lurus, bevel tipis | Foto-realistis: serat tajam, retak hitam, banyak noda |
+| Satu warna per bahan, detail halus | Polos tanpa tekstur sama sekali, atau gradasi kartun |
+| Papan lurus, rapat, lebarnya seragam | Papan miring acak dan ujung bergerigi |
+| Batas rumput–batu tegas | Voxel Smooth Terrain & perbatasan yang melebur |
+
+**Warna dasar Lobby *(AI — user belum memilih; ambil dari referensi)*:** batu krem `RGB(190,171,140)`; kayu papan `RGB(139,106,80)`; kayu tiang & rangka `RGB(116,87,65)`; rumput `RGB(52,105,38)`.
+
+## 2. Pulau = Teras Balok Batu (modul mesh Blender)
+1. **Teras balok (`CliffTerrain`):** balok batu besar bertumpuk, sisi tegak dan tepi lurus, tinggi undakan `3–8` stud. Tiap balok diputar sedikit (`±5–20°`) supaya garis pantai patah-patah, bukan melengkung. Beberapa balok kecil diletakkan di sudut dan di atas teras.
+2. **Garis air (`Shoreline`):** tepi pulau berupa balok batu yang langsung turun ke air sampai `Y = -10`, dengan **undakan batu rendah** sebagai tempat naik dari air. Pasir hanya kantong kecil di atas batu, bukan lereng landai yang mengelilingi pulau.
+3. **Pelat rumput (`TopSurface`):** slab tebal `1–1.5` stud dengan tepi lurus, menjorok `±0.5` stud dari batu. Batu tanpa rumput tetap terlihat di jalur, undakan, dan tepi air.
+4. **Puncak:** satu kelompok balok/pilar batu tinggi di belakang sebagai siluet (landmark), makin ke atas makin kecil.
+
+- **Komposisi:** ±70% teras datar untuk aktivitas, ±20% ketinggian dramatis di **satu sisi**, ±10% jalur naik yang jelas (ramp, tangga batu, jalan papan).
+- **Tepat 1 landmark per pulau:** pohon raksasa, puncak balok, atau bangunan/menara. Jalan berkelok menuntun mata ke sana.
+- Kontrak Part `Ground` & `Shoal` tetap ada ([[Design_Backlog]] `GM-05`).
+
+## 3. Suasana per Pulau (tidak semuanya tropis)
+Aturan bentuk balok & tekstur lembut selalu sama; yang berganti adalah **bahan, vegetasi, kabut, dan cahaya**. Tentukan tema **sebelum** modelling, lalu samakan semua isinya. Lobby = Tropis Cerah. Keenam tema di bawah sudah disetujui user; tema lain boleh diusulkan asal tetap Pirate Murni (fantasi hanya setelah `UnlockedLateGame`).
+
+| Tema | Batu & tanah | Vegetasi | Kabut & cahaya | Bangunan: dinding · rangka · atap *(AI)* |
+|---|---|---|---|---|
+| **Tropis Cerah** | Krem/abu hangat, pasir krem, rumput hijau segar | Palem, kanopi rindang, semak berbunga | Tipis, **siang cerah: langit biru, awan putih** | Plester putih/krem/kuning pucat · kayu cokelat · atap biru, merah bata, atau hijau |
+| **Hutan Berkabut** | Batu tulis gelap berlumut, tanah lembap | Pohon raksasa berkulit kayu tebal, tajuk masif gelap, pakis | Tebal berlapis, hijau-abu kebiruan, teduh | Batu tulis gelap · kayu hampir hitam berlumut · sirap kayu |
+| **Karang Kapur** | Pelat kapur krem bertingkat sampai ke air, rumput hanya di bibir | Palem jarang, pohon gelap berbatang tebal | Bening, silau matahari | Batu kapur krem · kayu pucat lapuk · jerami |
+| **Ngarai Kering** | Terakota/merah bata, rumput zaitun-kuning | Pohon tajuk payung, jarang | Debu hangat tipis | Bata terakota · kayu tua kering · genteng tanah liat pudar |
+| **Tebing Dingin** | Abu-biru pucat, pilar vertikal tinggi, langkan | Cemara gelap bertingkat | Dingin, berkabut sedang | Balok batu abu-biru · kayu gelap · sirap batu tulis |
+| **Vulkanik** | Basal hitam, abu, retakan menyala | Pohon mati, semak kering | Asap, cahaya oranye rendah | Basal kasar · kayu hangus & besi · pelat batu gelap |
+
+- Kepadatan pohon mengikuti tema, tetapi teras pertarungan & garis pandang ke landmark harus tetap terbuka.
+- Kabut memakai `Atmosphere` per pulau dan harus selaras dengan Exploration Fog ([[Map_and_Exploration]] bagian 3). Musuh, jalur, dan Beacon wajib tetap terbaca di HP.
+
+## 4. Vegetasi & Batu
+- **Daun (semua tema):** lembar *alpha cutout* di atas inti daun, seperti kit `AO_*` (sudah disetujui user, tetap dipakai). Siluet tajuk bulat-lebar dan padat. Jangan daun kartun atau bola mulus.
+- **Batang & bentuk tajuk mengikuti tema:** palem melengkung, kanopi lebar, tajuk payung, cemara bertingkat, atau **massa besar agak kotak untuk Hutan Berkabut** (tetap dibungkus lembar daun). Jangan memakai palem di pulau non-tropis.
+- **Pohon raksasa (landmark):** pangkal melebar, akar merambat ke batu, kulit kayu beralur besar dan dalam.
+- **Batu:** balok batu kecil bertekstur sama dengan teras di pulau itu, tertanam sebagian di tanah.
+- **Anti-repetisi (arahan user):** tiap instance wajib beda rotasi Y dan ukuran (`Model:ScaleTo()`), tetap proporsional. Acuan *(AI)*: pohon/palem `0.85–1.18×`, semak `0.75–1.25×`, batu `0.70–1.35×`; tetangga sejenis beda `≥ 0.10×`; pivot dasar tetap tertanam.
+- **Kelompokkan** semak–batu–pohon di tepi jalan/tebing; jangan ditebar merata.
+
+## 5. Bangunan & Benteng
+**Prinsip (keputusan user):** satu kit bentuk untuk semua pulau, bahan mengikuti tema (tabel bagian 3). Semua bangunan bisa dimasuki. Naik ke atas hanya lewat jalur yang dibuat.
+
+### 5.1 Tampilan
+- **Massa:** gabungan 2–3 kotak sederhana beda tinggi, bukan satu kotak. Bentuknya harus terbaca sebagai siluet dari laut. Lantai atas boleh menjorok `1–2` stud dengan penyangga siku.
+- **Dinding bersih:** plester satu warna dengan tekstur sangat halus. Kedalaman datang dari **sedikit** elemen: jendela kotak kecil berkusen yang berjajar teratur, satu lis antar-lantai, dan tiang sudut. Rangka silang kayu hanya untuk bangunan penting (Crew Hall, gudang dermaga).
+- **Kaki dinding** dari batu, melebar/miring `1–2` stud agar tertanam.
+- **Warna pembeda = atap.** Rumah bertetangga memakai warna atap berbeda; dinding tetap terang. Aksen kecil: spanduk, kanopi, lentera, asap cerobong.
+- **Atap:** pelana atau limas, *overhang* `1.5–2` stud, balok ujung terlihat, bidang atap lurus dan sederhana.
+- **Menyatu dengan medan:** bangunan berdiri di atas teras batu atau seawall tinggi yang berpagar kayu, tersambung tangga/ramp lebar; tidak terlihat ditaruh di atas rumput.
+- **Wajah bangunan:** satu fokus per fasad (pintu berlampu, papan nama, atau spanduk) yang menghadap jalan atau laut.
+
+### 5.2 Ukuran *(AI — angka awal, tes dengan karakter di Studio)*
+| Bagian | Ukuran (stud) |
+|---|---|
+| Grid modul | Lebar kelipatan `8` (setengah modul `4`); pivot di sudut bawah, modul saling mengunci |
+| Tebal dinding | Rumah `1`; benteng `4` |
+| Tinggi lantai | `14` (aula Crew Hall/Fort `18–20`) agar kamera tidak mentok plafon |
+| Bukaan pintu | Biasa `6×9`; utama `10×12`; gerbang benteng `16×16` |
+| Jendela | `4×5`, ambang `3.5` dari lantai |
+| Tangga & lorong | Lebar `≥ 6` (jalur ramai/benteng `≥ 10`); kemiringan `≤ 35°` |
+| Jalan di atas tembok | Lebar `≥ 8`; gerigi tinggi `3`, celah `3`; tempat meriam `≥ 10×10` |
+| Pilar tembok panjang | Tiap `12–20`, ikut grid (`16` default) |
+
+### 5.3 Kit Modular
+- **Potongan:** dinding polos, dinding jendela, dinding pintu, sudut luar/dalam, lantai, atap (lereng, ujung, sudut), tangga, balkon/pagar, trim. Buat kit lebih dulu, baru rakit bangunan.
+- **Bahan ganti per tema:** UV semua potongan mengikuti satu susunan trim sheet, jadi ganti tema cukup ganti tekstur, bukan mesh.
+- **Variasi:** rumah berdekatan wajib beda minimal 2 hal: susunan massa, tinggi, atap, tone dinding, atau prop.
+
+### 5.4 Jenis Bangunan
+| Jenis | Ciri | Interior |
+|---|---|---|
+| **Crew Hall** (Lobby) | Aula terbesar, jendela hangat, papan nama, cerobong, teras menghadap laut | Lengkap: meja rekrutmen, meja peta, papan quest, meja kru (tanpa bar/alkohol) |
+| **Toko / tenda** | Satu sisi terbuka, kanopi kain berwarna, barang dagangan sebagai penanda | Lengkap tapi ringkas; NPC langsung terlihat dari luar |
+| **Rumah kota** | `2×2`–`3×3` modul, 1–2 lantai, rangka kayu | Kecil |
+| **Gubuk pantai** | Bundar atau `2×2` modul, dinding papan tegak, atap jerami kerucut tebal, jemuran ikan, tungku | Kecil |
+| **Gudang dermaga** | Panjang, pintu lebar, crane, peti menumpuk | Kecil, ruang terbuka untuk loot |
+| **Menara jaga** | Persegi ramping, melebar di puncak, obor | Tangga saja + pos atas |
+| **Benteng** | Massa bertingkat meninggi ke tengah, gerigi + bukaan meriam, ramp lebar, gerbang berlambang. *Footprint* tetap, visual naik kelas: palisade kayu → batu potong → citadel | Lengkap di ruang fungsi (Merchant, gudang barrel); sisanya kecil |
+| **Reruntuhan / kuil** | Fasad simetris, lengkungan, relung, patung penjaga balok, sebagian runtuh | Satu ruang dengan fokus di ujung |
+
+### 5.5 Interior
+- **Lengkap** hanya untuk bangunan berfungsi. Tiap stasiun interaksi terlihat dari pintu masuk.
+- **Kecil** untuk bangunan lain di pulau: 1 ruang (maksimal 2), `3–6` prop besar yang menempel dinding, 1 sumber cahaya, dan minimal 1 alasan masuk (loot, petunjuk, atau tempat berlindung) *(AI)*.
+- Masuk langsung tanpa teleport. Pintu berupa bukaan atau daun pintu yang sudah terbuka, supaya AI dan pemain HP tidak tersangkut *(AI)*. Bagian tengah ruang wajib lega, minimal `8×8`.
+- Isi ruang harus cocok dengan bentuk luarnya: jumlah lantai, letak jendela, dan tebal dinding sama.
+
+### 5.6 Jalur & Kolisi
+- Tembok benteng, balkon, dan menara dinaiki lewat tangga/ramp yang jelas. **Atap tetap solid, tetapi tidak punya akses:** jangan taruh peti, tebing, atau prop yang bisa jadi pijakan di dekatnya (tepi atap `≥ 10` stud dari pijakan terdekat).
+- Kolisi memakai Part tak terlihat: dinding kotak sederhana, tangga memakai ramp halus. Trim, kusen, dan prop kecil `CanCollide = false`.
+- **Inti pejal untuk bangunan yang dimasuki** *(AI — terbukti di Crew Hall)*: dinding, atap, lantai, dan segitiga gable memakai Part **terlihat** setebal `0.4–0.8` yang tersembunyi di dalam mesh. Kamera Roblox menembus kolisi tak terlihat. Hanya inti ini yang `CastShadow`; mesh besar `CastShadow = false`, karena `CollisionFidelity = Box` membuat ruangan dianggap padat dan lampunya mati.
+- Benteng wajib punya minimal 2 jalur naik agar pemain dan AI tidak macet di satu tangga.
+
+### 5.7 Urutan Kerja
+Blok kasar sesuai grid → **cek skala & kamera dengan karakter di Studio** → bingkai & bevel → trim sheet → interior → prop & lampu → kolisi → cek di ukuran HP. Jangan masuk ke detail sebelum cek skala lolos.
+
+## 6. Dermaga & Jalan Kayu
+### 6.1 Bentuk
+- **Papan** melintang arah jalan, lurus, rapat, lebar seragam `±1.5` stud, celah tipis.
+- **Tiang balok besar** (`±2` stud persegi, puncak datar) menembus lantai setinggi lutut–pinggang, berjarak teratur di kedua tepi. Di ujung dan sudut boleh berpasangan. Ini ciri utama dermaga, pengganti pagar tali dan tudung runcing.
+- **Dua rel mendatar** menghubungkan tiang di **bawah** lantai. Pagar di atas lantai hanya untuk lantai tinggi.
+- **Prop besar dan sedikit** di tepi: tong rebah bertumpuk, peti, crane rangka. Jalur tengah tetap kosong.
+- Urutan visual: dermaga rendah → seawall batu → panggung/teras → kota.
+
+### 6.2 Panggung Pelabuhan Tinggi
+Lantai kayu `8–12` stud di atas quay, ditopang tiang besar dan **penguat silang X** di tiap bidang, berpagar dua rel. Isinya crane, gudang/toko kecil, dan lentera lengan ganda. Harus punya tangga atau ramp lebar. Di Lobby: satu panggung di antara dua dermaga, untuk Shipwright.
+
+### 6.3 Ukuran yang Bisa Diatur User (wajib)
+*(Permintaan user: ukuran plot bisa diubah tanpa merusak model.)*
+- Dermaga dirakit oleh **`ProceduralModel`** dari modul mesh pendek (papan, tiang, rel). Mengubah angka di Properties **menambah atau mengurangi modul**; mesh tidak pernah ditarik.
+- Attribute *(AI)*: `PlotWidth` (air bersih per kapal), `FingerLength`, `PierWidth`, `PlotsPerSide`. Nilai dibulatkan ke kelipatan modul.
+- **Cara ubah:** pilih `Workspace.Lobby.Docks.FishboneDock` → Properties → Attributes. `PierWidth` memilih 10/14/18/22; `DockOffset` digeser otomatis bila dermaga akan menabrak panggung tengah.
+- `BoatSlip`, showcase, kolisi, dan lampu ikut dihitung ulang dari angka yang sama. Jangan mengedit hasil generator dengan tangan karena akan hilang; ubah generator atau modulnya.
+
+## 7. Cahaya Hangat
+Lentera, obor, dan jendela menyala menandai jalur & tempat aman: `PointLight` `RGB(255, 175, 95)`, `Range 14–22`. Di tema gelap, cahaya ini yang menuntun pemain.
+
+## 8. Cek Sebelum Selesai
+- [ ] Tema pulau disebut, dan batu, vegetasi, kabut, & cahayanya selaras.
+- [ ] Siluet + 1 landmark terbaca dari laut dan Drone View.
+- [ ] Dari jauh tiap bahan terbaca satu warna; dari dekat seratnya masih ada. Tidak ada retak hitam, tekstur tertarik, atau ubin berulang yang mencolok.
+- [ ] Dicek di Studio dengan cahaya sebenarnya, bersebelahan dengan batu, rumput, dan pohon `AO_*`.
+- [ ] Tris & tekstur sesuai anggaran [[Asset_Pipeline]] D; trim sheet dipakai ulang; `CastShadow` mati pada prop kecil; kolisi sederhana.
+- [ ] Bangunan: ikut grid, bisa dimasuki, kamera tidak mentok, tangga mulus, atap tidak bisa dicapai, rumah tetangga tidak kembar.
+- [ ] Jalur jalan, teras tarung, dan kontrak nama/Tag/Attribute tetap utuh.

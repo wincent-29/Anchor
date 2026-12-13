@@ -42,12 +42,15 @@ return {
 		},
 	} :: { [string]: ShipStats },
 
-	-- Grounding (gaya Sea of Thieves): masuk air dangkal -> melambat cepat lalu kandas.
+	-- Grounding: kapal HANYA kandas saat ujung haluan benar-benar menyentuh daratan (Part "Ground").
+	-- Mendekat ke pulau, berhenti (Anchored) di tepi pantai, lalu turun ke pulau tetap aman.
 	Grounding = {
-		ProbeAheadTime = 0.3, -- jarak cek di depan haluan = kecepatan x waktu ini (minimal MinProbeDistance)
-		MinProbeDistance = 6,
-		Deceleration = 25, -- studs/dtk² saat menabrak dangkal
-		DamagePerSecond = 15, -- damage hull saat layar tetap dibuka padahal kandas
+		ContactDistance = 2, -- jarak cek di depan ujung haluan (studs); kecil = kapal bisa merapat ke pantai
+		ProbeAheadTime = 0.06, -- + kecepatan x waktu ini agar kapal cepat tidak menembus daratan dalam 1 frame
+		ShoalGrounds = false, -- true = beting dangkal (Part "Shoal") ikut membuat kandas
+		Deceleration = 80, -- studs/dtk² saat haluan menabrak daratan (berhenti cepat, terasa "nabrak")
+		GroundedTurnMultiplier = 0.6, -- kemudi tetap bisa dibelokkan saat kandas agar bisa lepas sendiri
+		DamagePerSecond = 15, -- damage hull bila tetap Sailing (TargetSpeed > 0) padahal kandas
 	},
 
 	-- "Push Ship": dorongan terukur menjauhi daratan (mundur dari arah datang), bukan fisika badan karakter.

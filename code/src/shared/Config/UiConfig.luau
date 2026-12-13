@@ -11,9 +11,12 @@ local Quint, Quad, Back, Sine =
 local Out, In, InOut = Enum.EasingDirection.Out, Enum.EasingDirection.In, Enum.EasingDirection.InOut
 
 return {
-	-- Skala HUD mengikuti tinggi layar agar muat di HP (layout acuan Figma 1280x720).
+	-- Skala HUD mengikuti sisi layar yang paling sempit agar muat di HP (layout acuan Figma 1280x720).
+	ReferenceWidth = 1280,
 	ReferenceHeight = 720,
-	MinHudScale = 0.6,
+	MinHudScale = 0.5, -- HP terpendek (tinggi ~340–360): area tekan medallion tetap >= 44 px
+	-- Sisi layar terpendek di bawah ini = HP: HUD memakai Attribute CompactPosition / CompactAnchorPoint.
+	CompactMaxSide = 500,
 
 	-- DisplayOrder ScreenGui: HUD < overlay (dim) < modal < tooltip < transisi layar.
 	Layers = {
@@ -22,6 +25,25 @@ return {
 		Modal = 10,
 		Tooltip = 20,
 		Transition = 30,
+	},
+
+	-- Panel Play & bar Staging (StarterGui.PlayMenu, dirakit di Studio).
+	PlayMenu = {
+		CompactWidth = 812, -- acuan layout HP (Attribute Compact* pada objek)
+		CompactHeight = 375,
+		MaxScale = 1.25, -- layar besar: panel boleh membesar sampai ini
+		ToastTime = 4, -- detik pesan tanpa tombol
+		ToastSize = Vector2.new(440, 72),
+		ToastButtonsHeight = 138, -- tinggi toast yang punya Accept/Decline
+		ChoiceRowHeight = 44, -- menu pilihan Class/Mode di bar Staging
+		ChoiceGap = 6,
+		ChoiceMargin = 44,
+		SelectPop = 1.05, -- denyut kartu/slot saat dipilih
+		HintGap = 16, -- jarak petunjuk dari tombol Leave
+		MapTableDistance = 12, -- studs; jarak ProximityPrompt meja peta
+		SegmentSelected = Color3.fromRGB(255, 243, 214), -- teks segmen/tab terpilih
+		SegmentIdle = Color3.fromRGB(90, 58, 26),
+		DisabledTint = Color3.fromRGB(150, 140, 130),
 	},
 
 	Motion = {
@@ -45,6 +67,7 @@ return {
 
 		-- Sub-panel bertanda Attribute "MotionEdge" (Top/Left/Right/Bottom) meluncur dari tepinya.
 		EdgePanel = info(0.25, Quint, Out),
+		EdgePanelOut = info(0.14, Quad, In),
 		EdgePanelDelay = 0.04,
 		EdgeMargin = 24,
 
@@ -66,6 +89,7 @@ return {
 		ContentDelay = 0.12,
 
 		-- Tab -> gulir halus ke section; ganti isi panel dengan cross-fade.
+		Segment = info(0.18, Quint, Out), -- penanda pilihan segmen bergeser
 		ScrollTo = info(0.35, Quint, Out),
 		CrossFadeOut = info(0.08, Quad, In),
 		CrossFadeIn = info(0.15, Quad, Out),
@@ -78,10 +102,17 @@ return {
 		-- Micro-interactions.
 		Hover = info(0.12, Quad, Out),
 		HoverScale = 1.06,
+		CardHoverScale = 1.03,
 		Press = info(0.08, Quad, Out),
 		PressScale = 0.94,
 		Tooltip = info(0.1, Quad, Out),
 		TooltipOffset = 6,
+		TooltipTransparency = 0.02,
+		TooltipTitleColor = "#FFD98A", -- kuningan terang; judul tooltip bertajuk
+		TooltipLineHeight = 1.12,
+		TooltipMaxWidth = 360, -- px; teks lebih panjang turun baris
+		TooltipPaddingY = 5,
+		TooltipTopMaxY = 80, -- elemen di area bar atas menampilkan tooltip di bawahnya
 
 		-- Transisi layar penuh (Classes/Shipyard 3D Stage): tutup -> pindah kamera -> buka.
 		-- Warna kayu gelap hangat (Style C), bukan hitam-merah gothic.

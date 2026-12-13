@@ -19,6 +19,10 @@ Kedua sistem ini **terpisah sepenuhnya** (beda ModuleScript, beda perilaku AI, b
 ### Aturan Slot & UX Ship Crew AI
 - **Slot Player Asli:** Boleh diisi oleh Ship Crew AI (penting untuk solo/tim kecil). UI tanda `+` pada slot kru wajib dibuat intuitif agar pemain langsung paham slot bisa diisi *Invite Teman* **atau** *Hire AI yang dimiliki*.
 - **Bonus AI Slot (dari Hull besar):** Eksklusif untuk Ship Crew AI — **tidak bisa** diisi pemain asli.
+- **Stok Bergilir di Shop (ide user 2026-12-13, Planned):** Shop **tidak** menampilkan semua Crew AI high-tier sekaligus. Stok berganti berkala: misalnya A tersedia, lalu pada pergantian berikutnya B yang tersedia. High-tier yang sedang *in stock* ikut tampil sebagai NPC duduk di **Crew Hall**; saat stok berganti, NPC-nya ikut berganti. Kru tetap di meja lain tidak terpengaruh.
+  - *(AI)* Kontrak titik duduk: Part bertag `CrewSeat` dengan Attribute `SeatType` (`Fixed` / `Stock`) dan `SeatIndex`. Arah duduk = `LookVector`.
+  - *(AI)* Stok dihitung dari waktu server (jendela waktu + seed), sehingga semua server menampilkan stok yang sama tanpa DataStore. Durasi dan jumlah slot di Config; Shop dan NPC membaca sumber yang sama, plus hitung mundur `Restocks in` supaya pemain kembali lagi.
+  - *(AI)* Jika stok atau reroll **diundi berbayar** memakai Robux atau Black Pearl (bisa dibeli Robux): wajib cek `PolicyService` (`ArePaidRandomItemsRestricted`) di server, tampilkan peluang dalam persen sebelum beli, dan sediakan jalur beli langsung.
 - **Interaksi Kru:** Pemain bisa memberi item/heal ke Ship Crew AI melalui [[Systems_and_UX|Action Menu]].
 
 ## 2. Kategori Musuh & Aturan Serangan (Sinkronisasi Final)

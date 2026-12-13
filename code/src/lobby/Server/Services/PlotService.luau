@@ -1,6 +1,6 @@
 --!strict
 -- PlotService: setiap pemain di Lobby mendapat 1 boat slip (plot) di Dock + kapalnya sendiri.
--- Slip = Part bertag "BoatSlip" (Attribute SlipIndex, DockName) di Workspace.Lobby.Docks (greybox di Studio).
+-- Slip = Part bertag "BoatSlip" (Attribute SlipIndex, Side) di Workspace.Lobby.Docks.FishboneDock.
 -- Kapal = clone dari ServerStorage.Assets.Ships.<ShipId> (greybox "StarterShip" sampai sistem kapal ada).
 
 local CollectionService = game:GetService("CollectionService")

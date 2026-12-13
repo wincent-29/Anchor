@@ -1,23 +1,97 @@
 --!strict
--- Dunia Main Game: laut, Fortress pusat, dermaga (vault Design/Map_and_Exploration, Ship_and_Fortress bagian 5).
--- GREYBOX sampai Map Generator hex (Tahap 2) dan aset final ada. Angka sementara *(AI)*.
+-- Dunia Main Game: laut, Fortress pusat, dermaga, grid hex pointy-top berlapis, Beacon & 2 kabut
+-- (vault Design/Map_and_Exploration, Ship_and_Fortress bagian 5).
+-- Pulau masih GREYBOX (prefab = ukuran + warna) sampai aset final ada. Angka awal *(AI)*.
 
 return {
 	SeaLevel = 0, -- tinggi permukaan air (Y)
-	OceanSize = 1600, -- sisi kotak laut (studs); nanti diganti ukuran grid hex per mode
 	OceanDepth = 40,
+	OceanMargin = 600, -- laut tambahan di luar sel terluar (studs) untuk Terrain Water renang
 
 	Fortress = {
 		Size = Vector3.new(80, 14, 80), -- pulau Fort greybox (puncak = SeaLevel + 4)
 		DockOffset = Vector3.new(0, 0, -95), -- posisi spawn kapal relatif pusat Fort (di luar beting)
 	},
 
-	-- Pulau uji grounding sampai Map Generator ada (dihapus saat Tahap 2).
-	TestIslands = {
-		{ Position = Vector3.new(0, 0, -260), Size = Vector3.new(90, 12, 90) },
-	},
-
 	-- Lebar pantai dangkal (beting) di sekeliling pulau greybox.
 	ShoalWidth = 18,
 	ShoalDepth = 3, -- kedalaman beting di bawah SeaLevel (lebih dangkal dari Draft kapal)
+
+	-- ===== Map Generator hex (Tahap 2) =====
+	Map = {
+		-- ===== UKURAN GRID (ubah angka ini saja) =====
+		-- HexRadius = jari-jari 1 sel hex (pusat -> sudut), studs. Generator, batas kabut kapal, dinding kabut,
+		-- dan ukuran laut renang semuanya membaca angka ini.
+		--   Lebar sel sisi-ke-sisi = sqrt(3) x R (320 -> ~554 stud); ujung-ke-ujung = 2 x R (640 stud).
+		--   Lebar peta ~ 2 x ((Layer - 1) x sqrt(3) x R + R): 3 layer ~2860 stud, 4 layer ~3960 stud (R = 320).
+		--   Pulau terbesar (+ beting + IslandMargin) harus muat di sel; generator memberi warning bila tidak.
+		HexRadius = 320,
+		DebugSeed = nil :: number?, -- isi angka untuk mengulang peta tertentu (Studio)
+		NeighborPenalty = 1.6, -- makin besar, pulau makin menyebar (bobot = 1 / (1 + tetanggaPulau * penalti))
+		InnerNeighborWeight = 0.5, -- tetangga pulau di layer dalam dihitung setengah
+		IslandMargin = 30, -- jarak aman tepi beting ke tepi sel saat digeser acak (studs)
+		MaxJitterRatio = 0.25, -- geser acak pusat pulau maks. (fraksi HexRadius), tetap dibatasi ukuran sel
+
+		-- Bobot tipe pulau per layer (makin luar makin bagus & berbahaya). Layer tanpa entri memakai entri terakhir.
+		TypeWeights = {
+			[2] = { Type1 = 75, Type2 = 25, Type3 = 0 },
+			[3] = { Type1 = 35, Type2 = 40, Type3 = 25 },
+			[4] = { Type1 = 10, Type2 = 45, Type3 = 45 },
+		},
+
+		-- Chained Island: maksimal 1 rantai per sesi, wajib berisi minimal 1 pulau Tipe 3.
+		Chain = {
+			Enabled = true,
+			MinLength = 2,
+			MaxLength = 3,
+		},
+
+		-- Pool prefab GREYBOX per tipe (Smart Prefab Placement). Id = kontrak nama prefab final
+		-- di ServerStorage.Assets.Islands.<Id> nanti (Design Backlog GM-05).
+		Prefabs = {
+			Type1 = {
+				{ Id = "T1_Cove", Size = Vector3.new(70, 12, 60), Color = Color3.fromRGB(226, 205, 150) },
+				{ Id = "T1_Reef", Size = Vector3.new(60, 10, 80), Color = Color3.fromRGB(216, 200, 140) },
+				{ Id = "T1_Palms", Size = Vector3.new(80, 12, 70), Color = Color3.fromRGB(206, 196, 130) },
+			},
+			Type2 = {
+				{ Id = "T2_Outpost", Size = Vector3.new(110, 14, 95), Color = Color3.fromRGB(170, 190, 120) },
+				{ Id = "T2_Ruins", Size = Vector3.new(95, 14, 115), Color = Color3.fromRGB(160, 170, 130) },
+				{ Id = "T2_Harbor", Size = Vector3.new(120, 14, 100), Color = Color3.fromRGB(150, 185, 110) },
+			},
+			Type3 = {
+				{ Id = "T3_Village", Size = Vector3.new(150, 16, 130), Color = Color3.fromRGB(120, 160, 90) },
+				{ Id = "T3_Temple", Size = Vector3.new(135, 16, 150), Color = Color3.fromRGB(110, 140, 100) },
+				{ Id = "T3_Volcano", Size = Vector3.new(160, 18, 140), Color = Color3.fromRGB(130, 110, 100) },
+			},
+			Final = {
+				{ Id = "Final_Citadel", Size = Vector3.new(180, 20, 180), Color = Color3.fromRGB(90, 80, 95) },
+			},
+		},
+	},
+
+	-- ===== Beacon (penanda progres pulau & pembuka layer) =====
+	Beacon = {
+		HoldDuration = 3, -- placeholder requirement sampai misi pulau ada
+		ActivationDistance = 12,
+		Size = Vector3.new(3, 12, 3),
+		UnlitColor = Color3.fromRGB(105, 85, 65),
+		LitColor = Color3.fromRGB(255, 170, 60),
+		LightRange = 40,
+	},
+
+	-- ===== 2 Jenis Kabut =====
+	Fog = {
+		-- Boundary Fog: batas keras di tepi layer terbuka. Kapal yang haluannya masuk sel terkunci didorong balik.
+		BoundaryPushSpeed = 10, -- studs/detik ke arah pusat
+		BoundaryProbeAhead = 25, -- cek sel di depan haluan (studs) agar kapal berhenti sebelum menembus kabut
+		WallHeight = 140,
+		WallColor = Color3.fromRGB(214, 222, 230),
+		WallTransparency = 0.3,
+		-- Exploration Fog: jarak pandang dibatasi di laut gelap; bening di dekat Beacon yang menyala.
+		ClearRadiusRatio = 1.1, -- radius bening di sekitar Beacon menyala (fraksi HexRadius)
+		FogDensity = 0.55, -- Atmosphere.Density saat di dalam kabut
+		FogHaze = 2.6,
+		BlendSpeed = 1.5, -- kecepatan transisi per detik
+	},
 }

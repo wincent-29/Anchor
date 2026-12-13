@@ -1,7 +1,7 @@
 # Map & Exploration
 
 > [!NOTE]
-> **Status:** Planned (Blueprint — Belum Ada Implementasi di `code/src/`)  
+> **Status:** In Progress — Map Generator hex, Beacon placeholder, & 2 kabut sudah ada di `code/src/` (Tahap 2, 2026-12-11). Isi misi pulau, prefab final, Hex Map UI, Mission Panel, & Random Events masih Planned.  
 > Terkait: [[00_Start_Here]] | [[Core_Loop_and_Progression]] | [[Ship_and_Fortress]] | [[Entities_and_AI]] | [[World_and_Enemies]]
 
 ## 1. Struktur Grid Hexagonal (Pointy-Top)
@@ -27,6 +27,20 @@ Struktur Layer (3 Layer):        Contoh Hasil Generate:
 2. Tentukan kuota `[I]` (pulau) dan `[~]` (lautan kosong) per layer sesuai Game Mode, lalu acak posisinya dalam cincin masing-masing.
 3. **Smart Prefab Placement:** Isi setiap grid `[I]` dari daftar prefab pulau secara terkontrol — hindari menempatkan prefab pulau yang identik bersebelahan dan sesuaikan tingkat kesulitan/kualitas dengan nomor layer (makin luar makin bagus & berbahaya).
 
+### 2.1 Detail Algoritma Implementasi *(AI)*
+- **Koordinat:** axial `(q, r)` pointy-top (`GameShared/HexGrid`). Layer `N` = cincin berjarak `N - 1`. Dunia: `x = R·√3·(q + r/2)`, `z = R·1.5·r`, dengan `R = Config.World.Map.HexRadius = 320` stud (peta 4 layer ≈ 4000 stud).
+- **Seed deterministik:** server membuat 1 seed per sesi (`Workspace.MapSeed`; `Map.DebugSeed` untuk mengulang peta). Generator (`GameServer/Map/MapGenerator`) hanya menghasilkan **data** lalu `WorldService` membangun Instance-nya.
+- **Final Island dulu:** dipilih acak di layer terluar; 2 tetangga cincinnya dipaksa `[~]` (ruang vessel penjaga). Final ikut dihitung di kuota layer terluar.
+- **Penempatan pulau menyebar:** sel dipilih satu per satu dengan bobot `1 / (1 + tetanggaPulau × 1.6)` (tetangga dari layer dalam dihitung setengah) agar pulau tidak bergerombol di satu sisi.
+- **Tipe per layer (bobot):** Layer 2 → T1 75% / T2 25%; Layer 3 → T1 35% / T2 40% / T3 25%; Layer 4 → T1 10% / T2 45% / T3 45%.
+- **Chained Island:** 1 rantai berisi 2–3 pulau (urutan acak), dijamin memuat Tipe 3 (bila tidak ada, satu pulau di layer terluar dinaikkan ke Tipe 3). Ditandai Attribute `ChainIndex`.
+- **Smart Prefab:** prefab yang sama dengan tetangga dicoret, lalu dipilih yang paling jarang dipakai. Pusat pulau digeser acak di dalam sel (tetap aman dari tepi sel) + rotasi acak agar tidak kaku.
+
+### 2.2 Standar Visual Pulau, Terrain & Vegetasi
+- Bentuk 3 lapis (`Shoreline`, `CliffTerrain`, `TopSurface`), komposisi 70/20/10, landmark, vegetasi, dan bangunan: ikuti **[[World_Art_Rules]]**.
+- **Suasana berbeda per pulau (keputusan user 2026-12-13):** tiap pulau punya satu tema (contoh: Tropis Cerah, Hutan Berkabut) yang menentukan bahan, vegetasi, kabut, dan cahayanya; tidak semuanya tropis. Daftar tema di [[World_Art_Rules]] bagian 3. *(Belum ada di kode.)*
+- **Bangunan pulau (keputusan user 2026-12-13):** semua bisa dimasuki; interior lengkap hanya untuk bangunan berfungsi, sisanya kecil dan sederhana. Atap tidak bisa dinaiki kecuali lewat jalur yang dibuat. Detail: [[World_Art_Rules]] bagian 5.
+
 ## 3. Sistem 2 Jenis Kabut & Progresi Layer
 | Jenis Kabut | Lokasi | Fungsi & Kondisi Hilang |
 | :--- | :--- | :--- |
@@ -36,6 +50,10 @@ Struktur Layer (3 Layer):        Contoh Hasil Generate:
 - **Alur Progresi:**
   1. Mulai di Layer 1 -> siapkan Fort & nyalakan **Fort Beacon** -> membuka Layer 2.
   2. Jelajahi semua pulau di Layer `N` & nyalakan seluruh Beacon -> membuka Boundary Fog ke Layer `N + 1`.
+- **Implementasi *(AI)*:**
+  - **Boundary Fog** adalah batas keras di simulasi kapal (Server Authority): bila haluan menuju sel layer terkunci, komponen kecepatan keluar dibuang (kapal berhenti / meluncur menyusuri batas); bila lambung sudah di dalamnya, kapal didorong pelan ke pusat. Visual: dinding kabut di setiap sisi sel terbuka yang berbatasan dengan sel terkunci (dibangun ulang saat layer terbuka) + toast peringatan untuk juru mudi.
+  - **Exploration Fog** di klien: `Lighting.Atmosphere` menebal di laut yang belum terang; bening di Fort (Layer 1) dan dalam radius `1.1 × R` dari Beacon yang menyala.
+  - Final Island: Beacon-nya baru bisa dinyalakan setelah **semua** Beacon lain menyala (`Workspace.FinalUnlocked`).
 
 ## 4. Klasifikasi Pulau & Aturan Kumulatif
 - **Isi Dasar Pulau:**
@@ -53,7 +71,7 @@ Struktur Layer (3 Layer):        Contoh Hasil Generate:
 | **Final Island** | Di layer terluar; **terkunci** sampai seluruh pulau lain dijelajahi. Dijaga banyak musuh vessel. Tujuan tunggal: mengambil tools tier tertinggi & buff akhir sebelum **Final Siege**. |
 
 ## 5. Beacon, Panel Misi Pulau & Hex Map UI
-- **Beacon Pulau:** Penanda progres; menyala setelah requirement pulau selesai (bervariasi dari membersihkan musuh hingga mengalahkan armada).
+- **Beacon Pulau:** Penanda progres; menyala setelah requirement pulau selesai (bervariasi dari membersihkan musuh hingga mengalahkan armada). *(AI)* Sementara requirement = tahan `ProximityPrompt` 3 detik (divalidasi server: layer terbuka, jarak, status) sampai misi pulau dibuat.
 - **Mission Panel Kontekstual:** UI panel kecil hanya menampilkan misi pulau yang **sedang dipijak** pemain. Otomatis tertutup saat pemain meninggalkan pulau (anti-overwhelm).
 - **Hex Map UI:** Menampilkan peta dalam format grid segi-6 lengkap dengan status kabut, pulau yang sudah/belum menyala Beacon-nya, serta posisi kapal/pemain saat ini.
 

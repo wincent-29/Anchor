@@ -7,7 +7,7 @@ File ini berlaku jika thread T3 Code dibuka langsung di dalam `code/` atau dalam
 ## 1. Lokasi Vault Utama (Sumber Desain & Aturan)
 Otak eksternal proyek berada di folder induk workspace utama:
 - `../vault/` (lokasi absolut utama: `C:\Users\wince\Documents\RobloxGame\vault\`)
-- **Wajib baca** `vault/Logs/Session_Brief.md` (mulai di sini), `vault/00_Start_Here.md`, `vault/01_LLM_Rules.md`, dan `vault/Logs/Changelog.md` sebelum mulai bekerja (jika bisa diakses).
+- **Wajib baca** `vault/Logs/Session_Brief.md` (mulai di sini) dan `vault/01_LLM_Rules.md` sebelum mulai bekerja (jika bisa diakses). File vault lain dibuka sesuai tugas: ikuti tabel dan aturan hemat konteks di `../AGENTS.md` bagian 1.
 - **Aturan Git Worktree:** Jika sedang bekerja di worktree terpisah, **jangan edit `vault/`** dari worktree. Fokus hanya pada `code/src/` sesuai scope tugas, lalu tulis ringkasan perubahan (file, kontrak Remote/Config, status) di akhir respons agar update `vault/` dilakukan dari workspace utama tanpa konflik.
 
 ## 2. Aturan Inti Coding & Arsitektur Luau

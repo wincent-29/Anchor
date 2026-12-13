@@ -2,10 +2,10 @@
 
 > [!NOTE]
 > **Status:** In Progress (2026-12-11) — sudah ada `Config/init.luau` (agregator + freeze rekursif), `BalancingConfig`, `EconomyAndBuffsConfig`, `ModesConfig`, dan `LobbyConfig` *(AI)*. `ClassesConfig` (class pemain) sudah ada sejak 2026-12-11. Domain lain (Ship, AICrew, Garrison, Enemies, ToolsAndItems) dibuat saat sistemnya dikerjakan.  
-> Terkait: [[00_Start_Here]] | [[01_LLM_Rules]] | [[Rojo_and_MCP_Workflow]]
+> Terkait: [[00_Start_Here]] | [[Rojo_and_MCP_Workflow]]
 
 ## 1. Tujuan Utama
-Memisahkan **seluruh angka balancing & data konten** dari skrip logika agar buff/nerf, tuning drop rate, harga, dan scaling bisa dilakukan di satu tempat tanpa menyentuh kode sistem ([[01_LLM_Rules]]).
+Memisahkan **seluruh angka balancing & data konten** dari skrip logika agar buff/nerf, tuning drop rate, harga, dan scaling bisa dilakukan di satu tempat tanpa menyentuh kode sistem (`AGENTS.md`).
 
 ## 2. Lokasi & Modularisasi (`code/src/shared/Config/`)
 Setiap domain memiliki ModuleScript sendiri yang bisa dibaca Server (sumber otoritas) maupun Client (hanya untuk tampilan UI — **bukan** sumber validasi):

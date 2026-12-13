@@ -1,22 +1,39 @@
 --!strict
--- GREYBOX dunia Main Game (Design Backlog GM-02): laut terrain, pulau Fortress di pusat, pulau uji grounding.
--- Map Generator hex (Tahap 2) akan menggantikan pulau uji & ukuran laut tetap.
--- Kontrak: Workspace > Folder "World" > Folder "Landmasses" (semua daratan + beting; dipakai deteksi kandas)
---   > Model "Fortress" (Part "Ground", Part "Shoal"), Model "Island_<n>" (Part "Ground", Part "Shoal").
+-- Dunia Main Game: Fortress di pusat (dibangun saat Init) + peta hex hasil MapGenerator (dibangun saat sesi
+-- terikat karena jumlah layer bergantung Game Mode). Pulau masih GREYBOX (Design Backlog GM-02 / GM-05).
+-- Kontrak:
+--   Workspace > Folder "World" > Folder "Landmasses" (semua daratan + beting; dipakai deteksi kandas)
+--     > Model "Fortress" | "Island_<q>_<r>" (Part "Ground", Part "Shoal", Part "Beacon")
+--       Attribute Model: Q, R, Layer, Kind ("Fortress"/"Island"), IslandType, PrefabId, ChainIndex.
+--   Attribute Workspace: MapSeed, MapLayerCount, HexRadius, UnlockedLayer (dikelola BeaconService).
 -- SpawnLocation dipindah ke atas Fort agar pemain tidak jatuh ke laut sebelum naik kapal.
 
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
+local MapGenerator = require(script.Parent.Parent.Map.MapGenerator)
+local SwimSimulation = require(ReplicatedStorage.GameShared.SwimSimulation)
+local GameSessionService = require(script.Parent.GameSessionService)
 
 local WorldConfig = Config.World
+local BeaconConfig = WorldConfig.Beacon
 
 local WorldService = {}
 
-local landmasses: Folder
+WorldService.BeaconTag = "Beacon"
 
-local function landmass(name: string, center: Vector3, size: Vector3, color: Color3): Model
+local landmasses: Folder
+local mapData: MapGenerator.MapData? = nil
+local mapBuilt = false
+local mapReadyEvent = Instance.new("BindableEvent")
+
+-- (mapData) sekali setelah semua pulau dibangun.
+WorldService.MapReady = mapReadyEvent.Event
+
+local function landmass(name: string, pivot: CFrame, size: Vector3, color: Color3): Model
 	local model = Instance.new("Model")
 	model.Name = name
 
@@ -25,7 +42,7 @@ local function landmass(name: string, center: Vector3, size: Vector3, color: Col
 	ground.Name = "Ground"
 	ground.Anchored = true
 	ground.Size = size
-	ground.Position = Vector3.new(center.X, WorldConfig.SeaLevel + 4 - size.Y / 2, center.Z)
+	ground.CFrame = pivot * CFrame.new(0, WorldConfig.SeaLevel + 4 - size.Y / 2, 0)
 	ground.Color = color
 	ground.Material = Enum.Material.Sand
 	ground.TopSurface = Enum.SurfaceType.Smooth
@@ -38,17 +55,35 @@ local function landmass(name: string, center: Vector3, size: Vector3, color: Col
 	shoal.Anchored = true
 	shoal.CanCollide = false
 	shoal.Size = Vector3.new(size.X + WorldConfig.ShoalWidth * 2, 2, size.Z + WorldConfig.ShoalWidth * 2)
-	shoal.Position = Vector3.new(center.X, WorldConfig.SeaLevel - WorldConfig.ShoalDepth - 1, center.Z)
+	shoal.CFrame = pivot * CFrame.new(0, WorldConfig.SeaLevel - WorldConfig.ShoalDepth - 1, 0)
 	shoal.Color = Color3.fromRGB(214, 196, 140)
 	shoal.Material = Enum.Material.Sand
 	shoal.Parent = model
 
 	model.PrimaryPart = ground
-	model.Parent = landmasses
 	return model
 end
 
-local function fillOcean()
+-- GREYBOX Beacon (Design Backlog GM-06): tiang kayu + api Neon. Logika di BeaconService (Tag "Beacon").
+local function addBeacon(model: Model, layer: number, isFinal: boolean)
+	local ground = model.PrimaryPart :: BasePart
+	local beacon = Instance.new("Part")
+	beacon.Name = "Beacon"
+	beacon.Anchored = true
+	beacon.Size = BeaconConfig.Size
+	beacon.Color = BeaconConfig.UnlitColor
+	beacon.Material = Enum.Material.Wood
+	-- Agak ke pinggir agar tidak menutupi tengah pulau (spawn / bangunan Fort nanti).
+	local inset = math.min(ground.Size.X, ground.Size.Z) * 0.25
+	beacon.CFrame = ground.CFrame * CFrame.new(inset, ground.Size.Y / 2 + BeaconConfig.Size.Y / 2, inset)
+	beacon:SetAttribute("Layer", layer)
+	beacon:SetAttribute("IsFinal", isFinal)
+	beacon:SetAttribute("Lit", false)
+	CollectionService:AddTag(beacon, WorldService.BeaconTag)
+	beacon.Parent = model
+end
+
+local function fillOcean(layerCount: number)
 	-- Dunia dibangun kode: buang sisa terrain lama di file place.
 	-- Terrain Water dipakai sebagai lapisan fisika berenang tak terlihat di bawah Skinned Mesh ombak klien
 	-- (OceanController) agar permukaan Terrain tidak menembus palung ombak Gerstner.
@@ -56,13 +91,85 @@ local function fillOcean()
 	terrain:Clear()
 	terrain.WaterTransparency = 1
 	terrain.WaterReflectance = 0
-	local size, depth = WorldConfig.OceanSize, WorldConfig.OceanDepth
+	terrain.WaterColor = Config.Waves.Ocean.SurfaceColor
+	local half = HexGrid.mapExtent(layerCount, WorldConfig.Map.HexRadius) + WorldConfig.OceanMargin
+	local depth = WorldConfig.OceanDepth
 	local swimSurface = WorldConfig.SeaLevel + Config.Waves.Ocean.SwimWaterOffset
-	terrain:FillBlock(CFrame.new(0, swimSurface - depth / 2, 0), Vector3.new(size, depth, size), Enum.Material.Water)
+	-- Isi per blok agar tidak satu panggilan raksasa.
+	local chunk = 1024
+	local x = -half
+	while x < half do
+		local sizeX = math.min(chunk, half - x)
+		local z = -half
+		while z < half do
+			local sizeZ = math.min(chunk, half - z)
+			terrain:FillBlock(
+				CFrame.new(x + sizeX / 2, swimSurface - depth / 2, z + sizeZ / 2),
+				Vector3.new(sizeX, depth, sizeZ),
+				Enum.Material.Water
+			)
+			z += sizeZ
+		end
+		x += sizeX
+	end
+end
+
+local function newSeed(): number
+	local debugSeed = WorldConfig.Map.DebugSeed
+	if debugSeed then
+		return debugSeed
+	end
+	return Random.new():NextInteger(1, 2 ^ 31 - 1)
+end
+
+local function buildMap(mode: string)
+	if mapBuilt then
+		return
+	end
+	mapBuilt = true
+
+	local seed = newSeed()
+	local data = MapGenerator.generate(mode, seed)
+	mapData = data
+
+	for _, cell in data.Cells do
+		if cell.Kind == "Island" then
+			local prefab = MapGenerator.prefabFor(cell)
+			if prefab then
+				local center = HexGrid.toWorld(cell.Q, cell.R, data.HexRadius) + cell.Offset
+				local pivot = CFrame.new(center.X, 0, center.Z) * CFrame.Angles(0, cell.Yaw, 0)
+				local model = landmass(`Island_{cell.Q}_{cell.R}`, pivot, prefab.Size, prefab.Color)
+				model:SetAttribute("Q", cell.Q)
+				model:SetAttribute("R", cell.R)
+				model:SetAttribute("Layer", cell.Layer)
+				model:SetAttribute("Kind", cell.Kind)
+				model:SetAttribute("IslandType", cell.IslandType)
+				model:SetAttribute("PrefabId", cell.PrefabId)
+				if cell.ChainIndex then
+					model:SetAttribute("ChainIndex", cell.ChainIndex)
+				end
+				addBeacon(model, cell.Layer, cell.IslandType == "Final")
+				model.Parent = landmasses
+			end
+		end
+	end
+
+	Workspace:SetAttribute("MapSeed", seed)
+	Workspace:SetAttribute("MapLayerCount", data.LayerCount)
+
+	local islandCount = 0
+	for _, cell in data.Cells do
+		if cell.Kind == "Island" then
+			islandCount += 1
+		end
+	end
+	print(`[World] Peta {mode} seed {seed}: {data.LayerCount} layer, {islandCount} pulau, rantai {#data.Chain} pulau`)
+	mapReadyEvent:Fire(data)
 end
 
 function WorldService:Init()
 	Workspace:SetAttribute("WaveIntensity", Config.Waves.DefaultIntensity)
+	Workspace:SetAttribute("HexRadius", WorldConfig.Map.HexRadius)
 
 	local world = Instance.new("Folder")
 	world.Name = "World"
@@ -70,10 +177,13 @@ function WorldService:Init()
 	landmasses.Name = "Landmasses"
 	landmasses.Parent = world
 
-	local fortress = landmass("Fortress", Vector3.zero, WorldConfig.Fortress.Size, Color3.fromRGB(150, 150, 140))
-	for index, island in WorldConfig.TestIslands do
-		landmass(`Island_{index}`, island.Position, island.Size, Color3.fromRGB(226, 205, 150))
-	end
+	local fortress = landmass("Fortress", CFrame.identity, WorldConfig.Fortress.Size, Color3.fromRGB(150, 150, 140))
+	fortress:SetAttribute("Q", 0)
+	fortress:SetAttribute("R", 0)
+	fortress:SetAttribute("Layer", 1)
+	fortress:SetAttribute("Kind", "Fortress")
+	addBeacon(fortress, 1, false)
+	fortress.Parent = landmasses
 	world.Parent = Workspace
 
 	local spawn = Workspace:FindFirstChildOfClass("SpawnLocation")
@@ -82,10 +192,29 @@ function WorldService:Init()
 		spawn.Anchored = true
 		spawn.Position = ground.Position + Vector3.new(0, ground.Size.Y / 2 + spawn.Size.Y / 2, 0)
 	end
+
+	GameSessionService.SessionReady:Connect(function(session)
+		buildMap(session.Mode)
+	end)
 end
 
 function WorldService:Start()
-	fillOcean()
+	SwimSimulation.initialize()
+	-- Laut diisi sekali seluas peta mode terbesar (sesi baru terikat saat pemain pertama masuk;
+	-- laut di luar peta mode kecil tertutup Boundary Fog).
+	local maxLayers = 1
+	for _, mode in Config.Modes.Modes do
+		maxLayers = math.max(maxLayers, mode.LayerCount)
+	end
+	fillOcean(maxLayers)
+	local mode = GameSessionService:GetMode()
+	if mode then
+		buildMap(mode)
+	end
+end
+
+function WorldService:GetMapData(): MapGenerator.MapData?
+	return mapData
 end
 
 -- Titik spawn kapal di dermaga Fort (menghadap keluar dari Fort).

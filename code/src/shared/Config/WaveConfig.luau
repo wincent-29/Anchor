@@ -1,6 +1,6 @@
 --!strict
--- Konfigurasi ombak Gerstner & tampilan lautan semi-stylized (Place 2).
--- Dipakai bersama oleh GameShared/WaveMath (Server Authority) dan GameClient/OceanController.
+-- Konfigurasi ombak Gerstner & tampilan lautan (Place 1 & 2).
+-- Dipakai bersama oleh Shared/Ocean/WaveMath (Server Authority) dan Shared/Ocean/OceanRenderer (klien).
 -- Semua angka awal *(AI)* agar mudah di-tune (termasuk untuk Random Event Badai lewat Attribute WaveIntensity).
 
 export type WaveComponent = {
@@ -13,6 +13,7 @@ export type WaveComponent = {
 
 return {
 	DefaultIntensity = 1.0, -- pengali tinggi ombak (Workspace Attribute "WaveIntensity" bisa mengubah ini saat Badai)
+	LobbyIntensity = 0.15, -- ombak tenang di Lobby (puncak +-0.45 stud) agar dermaga & quay tidak terendam
 	MaxIntensity = 3.0,
 
 	-- 3 gelombang Gerstner berlapis (alunan besar + gelombang silang + detail riak sedang).
@@ -40,19 +41,43 @@ return {
 		},
 	} :: { WaveComponent },
 
-	-- Pengaturan Skinned Mesh lautan di klien (kontrak template: ReplicatedStorage.Assets.OceanPatch).
+	-- Tampilan laut di klien (kontrak template: ReplicatedStorage.Assets.OceanPatch, kedua place).
 	Ocean = {
-		PatchSize = 280, -- ukuran 1 ubin OceanPatch (studs)
-		CellSize = 20, -- jarak antar bone (grid 15x15 = 14 sel x 20 stud)
-		TilesPerSide = 2, -- 2x2 ubin = 560x560 stud ombak 3D aktif di sekitar kamera/kapal
-		FadeStartRatio = 0.68, -- mulai meredam ombak ke 0 mendekati tepi luar agar menyatu mulus dengan horizon
-		HorizonSize = 4200, -- bidang laut luar sampai horizon
-		HorizonColor = Color3.fromRGB(9, 98, 144),
-		HorizonTextureId = "rbxassetid://88191008461045", -- ColorMap dari OceanPatch (SurfaceAppearance.ColorMap tak bisa dibaca runtime)
-		HorizonTextureTile = 160, -- skala lebih besar & lembut di horizon agar tidak tampak kotak-kotak dari Drone View
-		HorizonTextureTransparency = 0.55,
-		SwimWaterOffset = -3.8, -- di bawah palung ombak terdalam agar Terrain Water tidak menembus visual ombak
+		-- Warna & kejernihan (ubah di sini untuk ganti suasana laut).
+		SurfaceColor = Color3.fromRGB(24, 122, 146), -- pengali warna tekstur air (Main Game)
+		LobbySurfaceColor = Color3.fromRGB(12, 84, 108), -- lebih tua karena cahaya Lobby lebih terang
+		SurfaceTransparency = 0, -- Main Game wajib solid: air tembus pandang merusak urutan gambar dinding kabut
+		LobbySurfaceTransparency = 0.12, -- Lobby jernih (0 = solid, paling ringan di HP; 0.1-0.3 = jernih)
+		SurfaceReflectance = 0.1, -- pantulan langit
+		DeepColor = Color3.fromRGB(5, 52, 86), -- warna laut dalam (hanya dipakai bila permukaan tembus pandang)
+		DeepOffset = -24, -- kedalaman bidang laut dalam relatif SeaLevel (di bawah kaki pulau & lambung kapal)
 		UnderwaterTint = Color3.fromRGB(155, 224, 240),
+		CurrentVelocity = Vector2.new(1.6, 1.1), -- arah & laju aliran riak (studs/detik)
+
+		-- Geometri: harus cocok dengan OceanPatch.glb (code/assets/models/source/ocean_patch.py).
+		PatchSize = 288, -- ukuran 1 ubin OceanPatch (studs)
+		TextureRepeat = 72, -- tekstur berulang tiap 72 stud = 3 sel; ubin hanya boleh bergeser kelipatan angka ini
+		AverageTint = Color3.fromRGB(221, 238, 245), -- warna rata-rata Water_Color.png untuk horizon tanpa pola
+		TilesPerSide = 2, -- 2x2 ubin = 576x576 stud ombak 3D aktif di sekitar pemain
+		StaticRings = 1, -- cincin ubin datar bertekstur di luar ubin ombak
+		HorizonSize = 4096, -- lebar laut sampai horizon (maks 4096: batas Part Roblox 2048 stud x 2)
+		FadeStartRatio = 0.62, -- mulai meredam ombak ke 0 mendekati tepi ubin ombak
+		SwimWaterOffset = -3.8, -- di bawah palung ombak terdalam agar Terrain Water tidak menembus visual ombak
+	},
+
+	-- Renang di permukaan ombak (GameShared/SwimSimulation): karakter dipaksa state Swimming & ditahan
+	-- AlignPosition Y ke tinggi ombak Gerstner, bukan ke permukaan Terrain Water yang tersembunyi.
+	Swim = {
+		FloatDepth = 1.1, -- pusat HumanoidRootPart di bawah permukaan ombak (kepala & bahu di atas air)
+		EnterDepth = 0.4, -- masuk mode renang saat root lebih rendah dari permukaan - angka ini
+		ExitHeight = 2.5, -- keluar mode renang bila root terangkat > angka ini di atas permukaan
+		CaptureDepth = 6, -- lebih dalam dari ini = sedang menyelam, tidak ditarik ke permukaan
+		DiveThreshold = 0.45, -- MoveDirection.Y < -angka ini = pemain sengaja menyelam
+		JumpOutDepth = 1.5, -- lompat keluar air hanya bila dekat permukaan
+		JumpOutSpeed = 42, -- kecepatan naik saat lompat keluar air (cukup untuk naik ke tepi pulau)
+		ExitGrace = 0.5, -- detik tanpa masuk renang lagi setelah lompat keluar
+		FloatResponsiveness = 18,
+		FloatMaxForce = 40000,
 	},
 
 	-- Apung 4-titik kapal (Haluan, Buritan, Kiri, Kanan) agar kapal mengangguk halus tanpa bikin pusing di dek.

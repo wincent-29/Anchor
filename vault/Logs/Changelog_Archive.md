@@ -1,0 +1,486 @@
+# Changelog Archive
+
+Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca seluruhnya**: cari kata kunci atau judul, lalu baca entri terkait saja.
+
+---
+
+## 2026-12-13 — Fishbone Dock 16 Plot & Plot Showcase (`LB-02`, `LB-03`, menutup BUG-004)
+- **Tipe:** `Feature / Environment Art` (Place 1 Studio, `code/assets/models/FishboneDockKit.*`, `LobbyConfig.MaxPlayers` 15 → 16)
+- **Aset:** satu kit Blender PBR `FishboneDockKit` (`108896352170907`, 13 modul / 22 mesh, 2 tekstur bersama `DockWood` & `DockTrim`); master di `ServerStorage.Assets.DockKit`.
+- **Dunia:** `Workspace.Lobby.Docks.FishboneDock` (`MainPier` 26 × 400 stud + `Terrace` ujung dengan menara cahaya & crane, `FingerPier1..16` dengan papan naik, tangga air, bollard, lentera) dan `Lobby.Showcases.Showcase1..16`. Lantai Y 4, jarak antar-cabang 50 (bersih 42). Kolisi = Part `Collider_*` tak terlihat.
+- **Teruji (Play, 1 pemain):** slip 1 + kapal, papan statistik, mannequin, jalan quay → cabang → dek, naik dari air (maju + lompat), `Host` → `Start` → Staging di dek kapal. **Belum:** 2+ pemain dan performa di HP.
+- **Keputusan user:** jarak dermaga yang jauh diatasi dengan **tombol Sprint** (`LB-20`).
+
+## 2026-12-13 — Aturan Baku 3D Dunia & Terrain (`World_Art_Rules`)
+- **Tipe:** `Docs / Art Direction` (keputusan user; hanya `AGENTS.md` & `vault/`)
+- **Perubahan:**
+  - Semua preferensi dunia dari referensi *Arcane Odyssey*, *Deepwoken*, *World // Zero*, dan hutan berkabut disatukan di [[World_Art_Rules]]; [[Asset_Pipeline]] D.1 dan standar visual di `Design/` kini hanya menunjuk ke sana.
+  - Keputusan user: bentuk faset sederhana + PBR kasar yang padat; suasana berbeda per pulau (tidak semuanya tropis); daun memakai cara kit `AO_*`, bentuk pohon mengikuti tema pulau.
+  - Bagian 5 memuat cara membangun bangunan: grid & ukuran *(AI)*, kit modular dengan bahan per tema, jenis bangunan, interior, kolisi, dan urutan kerja. Keputusan user: kit bentuk sama dengan bahan beda per tema; semua bangunan bisa dimasuki (lengkap hanya yang berfungsi); naik ke atas hanya lewat jalur yang dibuat.
+  - AI dilarang membuka `vault/References/` kecuali filenya diberikan user. Ukuran Fishbone Dock dipindah ke [[Core_Loop_and_Progression]], bentuk `StarterShip` ke [[Ship_and_Fortress]].
+
+## 2026-12-13 — Play Menu & Bar Staging Final (`LB-04`): `StarterGui.PlayMenu`, Quick Stats, Tooltip Kaya
+- **Tipe:** `Feature / UI` (`StarterGui` Place 1, `code/src/lobby/Client/PlayMenu/`, `PlayMenuController`, `CrewService`, `HudMotion`, `UiConfig`, `CrewConfig`, `Types`)
+- **UI:** greybox diganti `PlayMenu` (objek nyata, 29 potongan baru terunggah — ID di [[Asset_Pipeline]] B): 4 kartu mode, segmen Public/Friends/Invite Only, Crew Size, Current Crew, AI Berths, Active Crews + Join Requests, Quick Stats, Fill This Berth, bar `ALL ABOARD`, `Toast`. Layout HP lewat Attribute `CompactPosition`/`CompactSize`/`CompactTab`/`CompactHidden`/`CompactOnly` dengan tab Voyage/Crew/Crews.
+- **Animasi & hover:** stagger kartu/slot/baris, cross-fade sisi kanan, penanda segmen bergeser, pop pilihan, hitung naik statistik, bar Staging meluncur dari bawah (HUD ditahan tersembunyi). Hover menampilkan rekor per mode, isi kru, alasan terkunci, dan fungsi tombol.
+- **`HudMotion`:** tooltip bertajuk multi-baris (teks atau fungsi, Attribute `TooltipSide`), `tip`, `hideTooltip`, `slideIn`/`slideOut`, `slideTo`, `holdHud`, `setLayoutScale`. Semua skala per objek kini dikalikan dalam satu `UIScale` (Roblox hanya memakai satu, jadi hover + AutoScale + popover sebelumnya saling menimpa). `offscreenDelta` dihitung dari posisi rumah (HUD dulu gagal tersingkir bila disembunyikan saat masih di luar layar).
+- **Kontrak:** `CrewMemberInfo.Stats: MemberStats?` (ringkasan `Utils/StatsSummary`), hanya dikirim ke sesama kru dan ke host untuk pemohon join. Tidak ada Remote baru. `CrewConfig.BonusAiSlots = 1` *(AI)* sementara.
+- **Belum:** Ship Crew AI belum ada di kode (`State.AiCrew` kosong; tampilannya sudah diuji dengan data contoh). Staging baru diuji dengan data tiruan (BUG-004). Uji 2 pemain sungguhan belum.
+
+## 2026-12-13 — Revisi CurrencyHud 2 Kapsul Style C (`LB-05`, `LB-06`), Caption Invite (`LB-13`) & Animasi `HudMotion`
+- **Tipe:** `UI / Polish` (`StarterGui` Place 1, `code/assets/ui/`, `UiConfig`, `HudMotion`, `CurrencyHudController`, `LobbyHudController`, Figma `dAdEUOtngKXnFN67doLH2E`)
+- **Perubahan:**
+  - `CurrencyHud` dipecah menjadi 2 kapsul Style C terpisah: `PearlCard` (perkamen terang + `Medallion` + `IconPearl` `86573359882748`) dan `BlackPearlCard` (perkamen walnut gelap `BlackPearlFrame` `83214087647471` + `Medallion` + `IconBlackPearl` `128581324134393` + `BuyButton` `+`), dengan pemisah ribuan (`1,250`).
+  - `LobbyHud.RightMenu` membungkus `InviteButton` (`"INVITE FRIENDS"`) dan badge kecil `InviteBenefit` (`"Sail with friends for +Crew Buffs!"`) di dalam `InviteGroup`.
+  - Animasi diselaraskan penuh dengan `HudMotion` & langsung di-sync ke Studio: `HudMotion.bindHover` (`CardHoverScale = 1.03`) + tooltip adaptif anti-terpotong (muncul di bawah bar atas / flip ke kiri di tepi kanan), `pop` simultan pada angka & `Badge` saat saldo naik, `AnchorPoint = (0.5, 0.5)` untuk `Badge`/`BuyButton`, serta `bindButton` & 4-Way HUD Retraction aktif tanpa warning.
+
+## 2026-12-12 — Optimisasi Vault & Konsolidasi Aturan AI
+- **Tipe:** `Docs / Workflow` (disetujui user; hanya `AGENTS.md` & `vault/`)
+- **Perubahan:**
+  - Aturan proyek disatukan ke `AGENTS.md` (~5 KB) tanpa aturan duplikat/default; `vault/01_LLM_Rules.md` dihapus sehingga bacaan awal sesi cukup [[Session_Brief]].
+  - 6 referensi yang sudah di-merge/diimplementasi dipindah utuh ke `vault/References/Archive/` (tetap bisa dilihat user di Obsidian, tidak dibaca AI); opsi *Style B* yang ditolak dibersihkan.
+  - [[00_Start_Here]] dijadikan indeks GDD statis; protokol update per-milestone dipangkas ke maks 2 file rutin (`Changelog` maks 5 entri + `Session_Brief`); [[Design_Backlog]], [[Asset_Pipeline]], dan file `Design/` dibersihkan dari sejarah keputusan lama yang sudah batal (*zombie history*).
+
+## 2026-12-12 — Kit Vegetasi & Batu Pesisir PBR Pulau Lobby (Gaya *Arcane Odyssey*)
+- **Tipe:** `Feature` / `Environment Art` (Place 1 Studio & `code/assets/models/`; tidak ada perubahan `code/src/`)
+- **Aset Blender 5.3 (`1 unit = 1 stud`, PBR `1024×1024`):** `AO_PalmTall` (`107444829385642`, 2.758 tris), `AO_PalmTwin` (`104812967692905`, 4.403 tris, berbagi tekstur palem), `AO_TropicalBush` (`74420958144966`, 1.520 tris, berbagi `FoliageCore`), `AO_CoastalRock` (`108321397360859`, 1.178 tris), ditambah promosi `AO_CanopyTree` (`87959916042294`).
+- **Place 1 (`Lobby`):** 5 master prefab dipasang di `ReplicatedStorage.Assets.Nature` (tanpa `PackageLink`, daun/pelepah `AlphaMode = Transparency` + `DoubleSided = true`); 54 instance & file `Lobby*` lama dihapus; **65 instance** ditata via *raycast* di 3 tingkat `Workspace.Lobby.Island` dengan menjaga sightline tengah, Tavern, pad Plaza, pantai Training Dummy, dan pangkal Dock tetap bersih.
+
+## 2026-12-12 — Uji Coba Pohon Standar Baru (PBR Realistis + Alpha Cutout Gaya *Arcane Odyssey*)
+- **Tipe:** `Asset Pipeline` + `Prototype Visual` (Place 1 Studio)
+- **Hasil:** Pohon kanopi `AO_CoastalTree_Test` (`87959916042294`, 4.921 tris, 3 mesh, `28.2×26.5×25.6` studs, full PBR + daun `AlphaMode = Transparency` dua sisi) dibuat di Blender 5.3, diimpor via Open Cloud, dan di-ACC user sebagai standar kit vegetasi baru.
+
+## 2026-12-12 — HUD Lobby Ringkas di HP
+- **Tipe:** `Bugfix` (`HudMotion.autoScale` + `StarterGui` Place 1)
+- **Perubahan:** Skala mengikuti sisi terpendek layar (min `0.5`); pada sisi < `UiConfig.CompactMaxSide` (`500`) container memakai Attribute `CompactPosition` / `CompactAnchorPoint` (`LeftMenu` naik, `Logbook` pindah ke kanan `Shop`). Preview Edit memakai `StyleSheet` `ReplicatedStorage.HudPreviewStyle` + `StyleQuery` `HudPhone`.
+
+## 2026-12-12 — Referensi: Deskripsi Teks untuk AI, Gambar Hanya untuk User
+- **Tipe:** `Docs / Workflow`
+- **Perubahan:** Blok **Deskripsi gambar** ditambahkan pada 29 gambar referensi; pembacaan `vault/References/Images/` diblokir untuk AI; aturan **Pendekatan Dulu** ditambahkan ke `AGENTS.md`.
+
+## 2026-12-12 — Hemat Token: Arsip Changelog & Aturan Baca Sesuai Kebutuhan
+- **Tipe:** `Docs / Workflow` (disetujui user; hanya vault & `AGENTS.md`)
+- **Perubahan:**
+  - Entri Changelog lama dipindah **utuh** ke [[Changelog_Archive]]; `Changelog.md` hanya memuat entri terbaru + daftar judul arsip.
+  - Bacaan wajib awal sesi kini hanya [[Session_Brief]] dan `AGENTS.md`; file lain dibuka sesuai tugas.
+  - Aturan hemat konteks ditambahkan di `AGENTS.md` bagian 1.
+
+## 2026-12-12 — Standar Modelling Baru: Blender → `.glb`, Realistis & Bertekstur, Gaya *Arcane Odyssey*
+- **Tipe:** `Design Decision` (arahan user; hanya vault, tidak ada perubahan `code/src/` atau Studio)
+- **Keputusan:**
+  - Semua model dibuat di Blender dulu, lalu diekspor `.glb`, baru masuk Studio — termasuk bangunan, benteng, dermaga, dan tebing.
+  - Model tidak boleh terlalu low-poly dengan tekstur simpel/minimalis; wajib realistis dan bertekstur.
+  - Gaya bangunan mengikuti *Arcane Odyssey*: *trim framing*, bahan 70/20/10, dermaga kayu rustik, integrasi tebing & upgrade visual.
+- **Dibatalkan:** "stylized low-poly", palet gradasi `256×256`, "hindari PBR", dan bangunan/pulau dari rakitan `Part`/`WedgePart`.
+- **Di-merge ke:** [[Asset_Pipeline]] bagian D & D.1 (spesifikasi utama), `AGENTS.md`, [[Map_and_Exploration]], [[Ship_and_Fortress]], [[Design_Backlog]], dan semua referensi 3D terkait. Angka ukuran tekstur & jumlah segitiga adalah usulan *(AI)*.
+- **Terbuka:** kapan pulau & vegetasi Lobby yang sudah ada dibuat ulang ([[Inbox]]).
+
+## 2026-12-12 — Langkah Desain 1 Lobby: Pulau 3-Tingkat, Laut Tropis & Kit Vegetasi Blender di Place 1
+- **Tipe:** `Feature` (world build Studio; tidak ada perubahan `code/src/`). Dibuat Antigravity (model, upload, rakit, tata vegetasi), lalu dilanjutkan Claude dari tahap QA karena usage Antigravity habis.
+- **Aset Blender 5.3** (`code/assets/models/Lobby*.glb`, palet bersama `LobbyNature_Palette.png`): `LobbyPalmTall`, `LobbyPalmTwin`, `LobbyCanopyTree`, `LobbyFluffyBush`, `LobbyCoastalRock` — kelimanya ter-upload & `Approved` (ID di [[Asset_Pipeline]]); template di `ReplicatedStorage.Assets.Nature`, 54 instance di `Workspace.Lobby.Nature`.
+- **Studio Place 1:** pulau `Workspace.Lobby.Island` (Tavern Y 18 → Plaza Y 9 → quay Y 4 + pantai timur/barat), Lighting Warm Tropical Daylight, 16 ubin laut statis + horizon, anchor `HubSpawn`, `SpawnLocation` di teras Tavern menghadap laut.
+- **Perbaikan QA:**
+  - Lereng pantai & pipi tangga/seawall (`WedgePart`) terbalik → pantai dibangun ulang sebagai lereng menyambung + sudut `CornerWedgePart`, wedge batu diputar 180°.
+  - Tebing belakang & teras tengah melayang, parit kosong antara Plaza dan Tavern → alas tebing diturunkan, `PlazaCenter` diperpanjang.
+  - Celah 96 stud antara ubin laut dan horizon (batas Part 2048 stud) → 8 Part horizon rapat.
+  - Pemain tembus laut ke void → Terrain Water tak terlihat (bisa berenang & naik ke pantai).
+  - `HostMapTable` tertanam di lantai; rumput/jalan sejajar berkedip (z-fighting); sisa rig importer ubin laut dibuang (14.632 → 64 instance, template `OceanPatch` utuh).
+- **Verifikasi (Play):** spawn di teras Tavern, turun ke quay & naik lagi lewat tangga, ramp pantai timur, berenang lalu naik ke pantai — semua lolos. Belum diuji di HP.
+- **Konsekuensi:** greybox 3 Dock + 15 slip + showcase lama sudah dihapus sesuai rencana Langkah 1, jadi **kapal pemain & Pre-Departure Staging di Lobby belum berfungsi** sampai Fishbone Dock dibuat ([[Bugs]] BUG-004).
+
+## 2026-12-12 — Desain Tata Ruang Baru Lobby: Tavern Hub, Outpost Plaza, Fishbone Dock 16 Pemain & Fitur Retensi
+- **Tipe:** `Reference` + `Design Decision` (arahan user; fokus pengerjaan bergeser ke implementasi Lobby; belum ada perubahan pada `code/src/`)
+- **Referensi Visual Baru:**
+  - Menyimpan foto referensi dermaga tulang ikan kiriman user ke `References/Images/Ref_Lobby_Fishbone_Dock_Pier_2026-12-12.jpg` dan membuat catatan [[Ref_Lobby_Hub_and_Fishbone_Dock]] (ditautkan ke peta navigasi [[00_Start_Here]]).
+- **Keputusan Desain Lobby (Di-merge ke [[Core_Loop_and_Progression]], [[Systems_and_UX]], [[Design_Backlog]]):**
+  - **Kapasitas & Dermaga Tulang Ikan (16 Pemain):** Naik dari 15 pemain (3 dock terpisah) menjadi **16 pemain** dalam **1 Dermaga Tulang Ikan (*Double-Sided Pier*)** — 1 jalur kayu utama lebar menjorok ke laut dengan cabang *finger pier* **8 plot kiri** dan **8 plot kanan** (`BoatSlip1..16`, `Showcase1..16`). *(AI)* `SlipIndex` diurutkan berpasangan dari pangkal Plaza ke ujung laut agar server kecil tetap terlihat ramai di dekat Plaza.
+  - **Sightline 3-Tingkat (5 Detik Pertama):** Elevasi menurun dari **Tavern (atas)** → **Outpost Plaza (tengah)** → **Fishbone Dock & Lautan (bawah)**.
+  - **Tavern (Spawn Point & Hub Karakter/Kru/Misi):** Spawn di dalam/depan Tavern; berisi **Bar Utama** (Bartender/Recruiter NPC → Recruit & Manage Ship Crew AI + NPC Crew AI duduk meramaikan meja, `ui: shop`), **Papan Pengumuman** di jalur pintu keluar (Daily Quest + tanda seru kuning mencolok, membuka modal `Quests` yang sama dengan `QuestTracker`), dan **Meja Peta** di tengah (`HostMapTable` → Form Up Crew / Room Code / Quickjoin, `ui: play`).
+  - **Outpost Plaza (3 Tenda Tematik, Hall of Fame & Training Dummy):** 3 tenda berkanopi kontras — **Tenda Shipwright** di pangkal Dock (beli kapal, upgrade komponen, Transmog, ganti nama kapal, `ui: shop`), **Tenda Mystic / Fortune Teller** (kanopi ungu/biru + bola kristal → Permanent Buff & Gacha Reroll Stats pakai Black Pearl), dan **Tenda Black Market / Emporium** (aksen emas → Premium Shop Robux); ditambah monumen **Hall of Fame** (Top Longest Winstreak per mode + 3 patung avatar) dan **Training Dummy** (1–2 boneka target di pantai untuk tes Active Skill Class High-Tier).
+  - **Navigasi & Shortcut UI:** Tombol UI cepat **`Teleport to Ship`** & **`Teleport to Hub`** (Tavern/Plaza) + ikon navigasi diegetik (`LB-15`..`LB-19`).
+
+## 2026-12-12 — Penyempurnaan Gaya World Build: Resep Campuran *Arcane Odyssey* + *Deepwoken* + *World // Zero*
+- **Tipe:** `Reference` + `Design Decision` (disetujui user; poin ke-3 terkait layout vertikal Lobby & bioma Late-Game Fantasy *Vesteria*/*Fantastic Frontier* ditunda dulu)
+- **Referensi Visual Baru:**
+  - Menyimpan 4 screenshot asli in-game ke `References/Images/`: 2 *Deepwoken* (`Ref_World_DW_IsleOfVigils_2026-12-12.webp`, `Ref_World_DW_LowerErisia_2026-12-12.webp`) dan 2 *World // Zero* (`Ref_World_WZ_CrescentCove_2026-12-12.webp`, `Ref_World_WZ_TownProps_2026-12-12.webp`).
+  - Membuat catatan [[Ref_World_Deepwoken_and_WorldZero_Polish]] serta menautkannya ke [[Ref_World_Arcane_Odyssey_Terrain_and_Buildings]] dan peta navigasi [[00_Start_Here]].
+- **Keputusan Desain (Di-merge ke Single Source of Truth):**
+  - **Struktur Pulau & Benteng = *Arcane Odyssey* + *Deepwoken*:** tetap memakai pulau `Part`/`WedgePart` 3-lapis + *Grass-Cap* tipis (*overhang* tipis) ala *Arcane Odyssey*, ditambah **2–3 variasi warna tipis pada balok batu tebing** serta **kedalaman fisik dinding (*greebling*)** ala *Deepwoken* (bingkai kayu gelap/pilaster batu timbul `+0.25–0.5` stud, jendela/relung menjorok `−0.5` stud) agar benteng/bangunan tidak terlihat rata seperti kardus.
+  - **Pohon, Prop & Dekorasi = *World // Zero* (via Blender 5.3 Lokal):** mengganti pohon kotak polos dengan kit mesh Blender 5.3 bertekstur palet gradasi bersih (`256×256`, *non-hardcore*) — pohon palem/kanopi *fluffy* (*spherical vertex-normal transfer*), modul jalan papan kayu, dan lentera hangat. Di-merge ke `AGENTS.md`, [[Asset_Pipeline]], [[Map_and_Exploration]], [[Ship_and_Fortress]], dan [[Design_Backlog]].
+
+## 2026-12-12 — Keputusan Gaya World Build, Terrain Pulau & Bangunan (*Arcane Odyssey* Part/Wedge Modular)
+- **Tipe:** `Reference` + `Design Decision` (disetujui user; belum ada perubahan pada `code/src/`)
+- **Referensi Visual:**
+  - Menyimpan 10 screenshot asli in-game *Arcane Odyssey* (5 terrain pulau: *Shining Plains*, *Limestone Key*, *Elm Island*, *Ravenna Cliffs*, *Wind-Row Ravine*; 5 arsitektur benteng/dermaga/kota: *Fort Castrum*, *Fort Talos*, *Silverhold*, *Palo Town*, *Sailor's Lodge*) ke `References/Images/Ref_World_AO_*_2026-12-12.webp`.
+  - Membuat catatan [[Ref_World_Arcane_Odyssey_Terrain_and_Buildings]] dan menautkannya ke peta navigasi [[00_Start_Here]].
+- **Keputusan Desain (Di-merge ke Single Source of Truth):**
+  - **Tanpa Voxel Smooth Terrain & tanpa tekstur PBR hiper-realistis/hardcore:** seluruh terrain pulau (`GM-05`, `LB-01`) menggunakan rakitan geometris `Part` + `WedgePart` bertingkat dengan 3 lapis material bawaan yang bersih (`Shoreline` `Sand` turun ke bawah palung ombak + `CliffTerrain` `Slate`/`Limestone` + `TopSurface` pelat `Grass`/`LeafyGrass` terpisah agar garis batas rumput-batu tajam dari Drone View) dan 1 landmark siluet utama per pulau.
+  - **Arsitektur Modular Berbingkai (*Trim-Framed*):** Fortress, dermaga, dan bangunan Lobby (`GM-02`, `LB-01`, `LB-02`) dirakit dari `Part`/`WedgePart` bermaterial bawaan bersih (`Brick`, `Cobblestone`, `Concrete`, `WoodPlanks`, `Wood`) dengan fondasi miring (*wedge batter*), pilaster sudut, gerigi benteng (*crenellations*), serta tiang pancang & *cross-bracing* dermaga.
+  - **Pembagian Peran Blender 5.3 Lokal:** difokuskan untuk aset hero & properti detail (kapal, meriam, Beacon, pohon/vegetasi, barrel, peti, crane, lentera). Di-merge ke [[01_LLM_Rules]], [[Asset_Pipeline]], [[Map_and_Exploration]], [[Ship_and_Fortress]], dan [[Design_Backlog]].
+
+## 2026-12-11 — Renang di Permukaan Ombak (Skinned Mesh)
+- **Tipe:** `Feature` (permintaan user: renang harus mengikuti mesh ombak, bukan Part/Terrain di bawahnya)
+- **Masalah:** Terrain Water renang ada di `SeaLevel - 3.8` (sengaja di bawah palung agar tidak menembus visual), jadi karakter berenang ±4 stud di bawah permukaan ombak yang terlihat.
+- **Kenapa tidak menaikkan Terrain Water:** permukaan Terrain akan menembus palung ombak, dan saat kapal turun di palung dek ikut terendam (karakter di dek bisa masuk state Swimming).
+- **Kode:**
+  - `game/Replicated/SwimSimulation.luau` (baru, `BindToSimulation` server + klien): root di bawah permukaan `WaveMath.getHeight` → `SurfaceSwim = true`, state darat (`Running`, `Freefall`, `GettingUp`, dll.) dimatikan, state dipaksa `Swimming`, AlignPosition Y `SwimFloat` menahan root di `ombak - FloatDepth`. Menyelam melepas tarikan; Jump dekat permukaan → keluar air dengan dorongan naik + grace 0.5 dtk. Constraint `SwimFloat` dibuat server saat `CharacterAdded`.
+  - `shared/Config/WaveConfig.luau`: blok `Swim` (`FloatDepth 1.1`, `EnterDepth`, `ExitHeight`, `CaptureDepth 6`, `DiveThreshold`, `JumpOutSpeed 42`, dll.) *(AI)*.
+  - `WorldService:Start` & `OceanController:Start` memanggil `SwimSimulation.initialize()`.
+- **Verifikasi (Studio Place 2, Play):** uji awal: paksa `Swimming` tanpa mematikan state darat → berkedip ke `GettingUp` tiap frame; dengan state darat dimatikan → stabil & bisa digerakkan input (~17 stud/dtk). Hasil akhir: karakter dijatuhkan dari Y 12 → masuk `Swimming`, stabil `1.0–1.1` stud di bawah permukaan ombak dan ikut naik-turun; tahan W 2 dtk berenang 35 stud ke Fort, Space → naik ke daratan Fort (`Running`, floor `Sand`). Console bersih, `stylua` & `selene` 0 error/warning. Visual (animasi renang di permukaan) belum dicek mata.
+
+## 2026-12-11 — Fix Kapal "Kandas" Saat Mendekati Pulau & Config Ukuran Grid
+- **Tipe:** `Bugfix` + `Config` (permintaan user)
+- **Masalah:** kapal dianggap kandas hanya karena mendekati pulau — cincin beting (`Shoal`) dihitung dangkal dan probe melihat 6–9 stud di depan haluan. Setelah berhenti flag `Grounded` tidak pernah lepas dan kemudi dikunci, jadi kapal tidak bisa berhenti di pulau tanpa terjebak (BUG-003).
+- **Fix (`game/Replicated/ShipSimulation.luau`, `shared/Config/ShipsConfig.luau`):**
+  - `isShallow` → `isLand`: hanya Part `Ground` yang membuat kandas; `Shoal` diabaikan kecuali `Grounding.ShoalGrounds = true`.
+  - Probe = ujung haluan + `ContactDistance` (2 stud) + `speed × ProbeAheadTime` (0.06 dtk).
+  - `Grounded` hanya `true` bila menempel daratan **dan** masih didorong maju (`TargetSpeed > 0` atau masih bergerak); merapat lalu `Anchored` = tidak kandas.
+  - Kemudi tetap aktif saat kandas (`GroundedTurnMultiplier = 0.6`), `Deceleration` saat menabrak 80.
+- **Config ukuran grid:** `Config.World.Map.HexRadius` diberi blok penjelasan "UKURAN GRID" (lebar sel & lebar peta per layer); `MapGenerator` memberi warning bila prefab pulau terbesar tidak muat di sel beserta nilai minimum yang disarankan. Semua sistem (generator, Boundary Fog, dinding kabut, laut renang) membaca angka yang sama.
+- **Verifikasi (Studio Place 2, Play):** kapal 12 kn menuju Fort melewati beting tanpa melambat dan berhenti dengan haluan 1.7 stud dari daratan; `Anchored` → `Grounded = false`; `Sailing` lagi sambil menempel → `Grounded = true` + damage; dibelokkan sejajar pantai → langsung bisa melaju lagi. `stylua` & `selene` 0 error/warning.
+
+## 2026-12-11 — Main Game Tahap 2: Map Generator Hex, Beacon & 2 Kabut
+- **Tipe:** `Feature` + `Design Decision` (pendekatan algoritma disetujui user; angka kuota & bobot masih *(AI)*)
+- **Kode baru:**
+  - `game/Replicated/HexGrid.luau`: matematika hex pointy-top axial bersama server/klien (`ring`, `neighbors`, `toWorld`, `fromWorld`, `layerAt`, `mapExtent`).
+  - `game/Server/Map/MapGenerator.luau`: generator **data murni** deterministik per `(mode, seed)` — Fortress di pusat, Final Island di layer terluar (+2 tetangga cincin dikosongkan), penempatan pulau berbobot penalti tetangga, tipe pulau berbobot per layer, 1 Chained Island (2–3 pulau, dijamin ada Tipe 3), Smart Prefab (tidak sama dengan tetangga, paling jarang dipakai), geser & rotasi acak di dalam sel.
+  - `game/Server/Services/BeaconService.luau`: Beacon (Tag `Beacon`) dengan `ProximityPrompt` placeholder 3 detik (validasi server: status, layer terbuka, jarak). Fort Beacon membuka Layer 2; semua Beacon Layer N membuka Layer N + 1 (`Workspace.UnlockedLayer`); Final Beacon terkunci sampai semua Beacon lain menyala (`Workspace.FinalUnlocked`).
+  - `game/Client/Controllers/FogController.luau`: dinding Boundary Fog greybox di sisi sel terbuka yang berbatasan sel terkunci, Exploration Fog lewat `Lighting.Atmosphere` (bening di Fort & sekitar Beacon menyala), toast progres & peringatan batas.
+- **Kode diubah:**
+  - `shared/Config/WorldConfig.luau`: hapus `TestIslands`/`OceanSize`; tambah `Map` (HexRadius 320, bobot tipe, Chain, pool prefab greybox), `Beacon`, `Fog`, `OceanMargin`.
+  - `shared/Config/ModesConfig.luau`: `IslandQuota` per layer per mode *(AI)*.
+  - `game/Server/Services/WorldService.luau`: Fortress + Beacon dibangun saat Init; peta hex dibangun saat `SessionReady` (Attribute `MapSeed`, `MapLayerCount`, `HexRadius`); Terrain Water renang diisi sekali seluas peta mode terbesar (per blok 1024).
+  - `game/Replicated/ShipSimulation.luau`: Boundary Fog di simulasi (buang komponen kecepatan keluar saat haluan menuju sel terkunci, dorong ke pusat bila lambung di dalamnya; `Speed` ikut gerak maju nyata) + Attribute `AtBoundary`.
+- **Verifikasi:** generator 4 mode × 200 seed → kuota per layer tepat, Final selalu di layer terluar, rantai selalu memuat Tipe 3, deterministik, offset selalu di dalam sel. Play Studio (Easy): 10 daratan + 10 Beacon, hanya Fort Beacon aktif; tahan E → `UnlockedLayer = 2`, dinding kabut pindah 6 → 18 sisi; kapal 30 kn tertahan di batas (Layer 1 di 274 stud, Layer 2 di 791 stud) dengan `Speed = 0`. `stylua` & `selene` 0 error/warning. Visual belum diverifikasi lewat screenshot (tangkapan layar Play beku) — cek manual di Studio.
+- **Bug ditemukan:** [[Bugs]] BUG-002 (horizon laut terpotong 2048 stud).
+
+## 2026-12-11 — Lautan Semi-Stylized Skinned Mesh + Ombak Gerstner & Apung 4-Titik Kapal
+- **Tipe:** `Feature` + `Asset Pipeline` (keputusan user: Opsi 1 + Gaya A semi-stylized ala *Sea of Thieves*; ada perubahan pada `code/src/` dan Place 2)
+- **Aset Blender lokal (`code/assets/models/OceanPatch.blend` & `.glb`):**
+  - Grid 15×15 (392 tris, 225 bone rata di bawah batas 256) dengan 3 peta PBR seamless 512×512 (`Ocean_Color.png`, `Ocean_Normal.png`, `Ocean_Roughness.png`).
+  - Di-upload via Open Cloud: Model `104191155213467` (**Approved**), peta PBR otomatis (`ColorMap 88191008461045`, `NormalMap 137112689860852`, `RoughnessMap 75366556833955`, `MetalnessMap 122115137675760`). Diperbaiki skala (`280 × 280` stud, jarak bone `20` stud), orientasi identitas, `DoubleSided = true`, non-collidable, lalu disimpan sebagai template di Place 2 `ReplicatedStorage.Assets.OceanPatch`. **Place 2 perlu disimpan.**
+- **Kode:**
+  - `shared/Config/WaveConfig.luau` (`Config.Waves`, baru): 3 komponen ombak Gerstner berlapis, parameter `Ocean` (ubin 2×2 = 560×560 stud, horizon 4200 stud, `SwimWaterOffset = -3.8`), `Buoyancy` 4-titik (batas pitch `6.5°`, roll `5.5°`, redaman saat kandas), dan `DefaultIntensity` (siap dinaikkan lewat Attribute Workspace `WaveIntensity` saat Random Event Badai).
+  - `game/Replicated/WaveMath.luau` (baru): rumus Gerstner deterministik memakai `time()` (sinkron Server Authority, nol alokasi Vector3 di hot loop) dengan koreksi horizontal 1-langkah untuk `getHeight`.
+  - `game/Replicated/ShipSimulation.luau`: kapal mengapung & mengangguk/bergoyang halus mengikuti 4 titik sampel ombak (haluan, buritan, kiri, kanan) lewat `ShipFloat` & `ShipOrientation`. `ShipsConfig.Physics.FloatOffset` dinaikkan sedikit ke `1.8`.
+  - `game/Server/Services/WorldService.luau`: menginisialisasi `Workspace.WaveIntensity`; Terrain Water diisi di `SeaLevel - 3.8` (`WaterTransparency = 1`, `WaterReflectance = 0`) sebagai lapisan fisika renang native tanpa menembus palung ombak.
+  - `game/Client/Controllers/OceanController.luau` (baru): meng-clone `2 × 2` ubin `OceanPatch` (snap per 20 stud mengikuti pemain) dengan peredaman tepi persegi halus menuju 4 bidang horizon tanpa tumpang tindih; VFX busa haluan & jejak buritan (`ParticleEmitter` native ringan); tint bawah air otomatis saat kamera menyelam.
+- **Verifikasi (Studio Place 2, Play):** 4 ubin + 4 horizon aktif (`773` bone bergerak, `BoneDeltaY = [-2.84 .. +2.92]` stud), kapal mengapung & bergoyang halus (`MaxPitch = 0.92°`, `MaxRoll = 3.45°`), lompat di dek saat 25 kn di atas ombak tetap stabil (`driftXZ = 0.183` stud), visual deck & Drone View terverifikasi lewat `screen_capture` (nol artefak Terrain Water di palung ombak, busa buritan aktif, nol error console). `stylua` & `selene` 0 error/warning.
+
+## 2026-12-11 — Lighting Tropis Place 2 & Uji Pipeline Blender Lokal (`PirateBarrel`)
+- **Tipe:** `Environment / Visual` + `Asset Pipeline` (perubahan di file place **Place 2**, bukan `code/src/`)
+- **Pipeline Blender lokal → Studio:** Model 3D *stylized low-poly* `PirateBarrel` (1.696 tris, 4 mesh) dibuat di Blender 5.3 lokal (`code/assets/models/PirateBarrel.blend` & `.glb`), di-upload via Open Cloud (Asset ID `139578843051711`), di-insert ke `Workspace.PirateBarrel`, lalu diverifikasi & diperbaiki warna sRGB, skala (3.50 studs), anchoring, dan penempatan.
+- **Lighting Place 2 (Warm Tropical Pirate Daylight, selaras Style C & mobile-first):**
+  - `Lighting`: `ClockTime = 15.6`, `GeographicLatitude = 24`, `Brightness = 2.6`, `Ambient = (58,68,84)`, `OutdoorAmbient = (108,124,146)`, `ColorShift_Top = (255,232,196)`, `ColorShift_Bottom = (48,86,112)`, `ShadowSoftness = 0.28`, `ExposureCompensation = 0.08`.
+  - Efek ringan: `Atmosphere` (haze horizon tropis), `ColorCorrection` (hangat & vibrant), `Bloom` tipis, `SunRays` tipis, `Terrain.Clouds`, dan `DepthOfField` dimatikan agar ramah mobile & Drone View tetap tajam.
+  - `Terrain`: air laut diubah ke biru toska tropis `(22, 138, 168)` dengan transparansi `0.35` agar beting dangkal sedikit terlihat. **Place 2 perlu disimpan.**
+
+## 2026-12-11 — Sistem Gerak Kapal 2 Mode (Anchored / Sailing) & Throttle W/S Bertahap
+- **Tipe:** `Design Decision` + `Feature` (keputusan user; ada perubahan pada `code/src/game/` dan `code/src/shared/Config/`)
+- **Keputusan user:** Menghapus 3 tingkat layar (`Anchored`/`Half Sail`/`Full Sail`). Kapal kini hanya memiliki **2 mode**: `Anchored` (kecepatan target `0`) dan `Sailing` (kecepatan target `> 0`). Kecepatan diatur dengan `W` (+1 speed) dan `S` (-1 speed), bertahan tetap saat tombol dilepas, dan kembali ke mode `Anchored` ketika diturunkan sampai `0`.
+- **Kode:**
+  - `shared/Config/ShipsConfig.luau`: mengganti `SailLevels`/`SailNames` dengan `ModeNames` (`Anchored`/`Sailing`) dan `Throttle` (`Step = 1`, `RepeatDelay = 0.22`, `RepeatInterval = 0.08` agar tekan sekali = ±1 dan tahan = naik/turun mulus) *(AI)*.
+  - `game/Replicated/ShipSimulation.luau`: mengganti Attribute `Sail`/`PrevSail*` dengan `TargetSpeed` (`0..MaxSpeed`), `Anchored` (`boolean`), `ThrottleHoldDir`, dan `ThrottleTimer` (semua predicted Attribute, aman dari rollback). Saat `Push` atau `Respawn`, `TargetSpeed` kembali ke `0` (`Anchored`).
+  - `game/Server/Services/ShipService.luau`: inisialisasi awal `TargetSpeed = 0`, `Anchored = true`.
+  - `game/Client/Controllers/ShipController.luau`: menampilkan mode `Anchored`/`Sailing`, kecepatan aktual → target (`Speed: 8 -> 12 kn` saat akselerasi/deselerasi), label tombol sentuh `Speed +`/`Speed -`, hint desktop, dan peringatan kandas terbaru.
+- **Verifikasi (Studio Place 2, Play):** awal `0 kn` / `Anchored`; tekan `Speed +` menaikkan `TargetSpeed` dan berubah ke `Sailing` lalu bertahan setelah tombol dilepas; tahan `Speed -` sampai `0` kembali ke `Anchored` (`0 kn`); 0 error console; `stylua` & `selene` 0 error/warning.
+
+## 2026-12-11 — Momentum Lompat di Kapal (Deck Carry), Keluar Kemudi Mulus & Orbit Kamera Drone View
+- **Tipe:** `Feature` + `Bugfix` (ada perubahan pada `code/src/game/` dan `code/src/shared/Config/`)
+- **Masalah:** (1) Saat melompat di kapal yang melaju/berbelok, hambatan udara `Humanoid` (`Freefall`) mengerem kecepatan horizontal ke 0 sehingga pemain terpental ke belakang (drift >13 stud di 30 kn). (2) Keluar dari `HelmSeat` hanya lewat tombol Jump sehingga karakter ikut melompat & kamera langsung patah kembali ke `Custom`, plus `HelmSeat` bisa auto-sit saat tersentuh. (3) Kamera Drone View terkunci mati di belakang kapal sehingga juru mudi tidak bisa menoleh ke samping/belakang.
+- **Kode:**
+  - `shared/Config/ShipsConfig.luau`: menambah `DeckCarry` (`AirControlAcceleration`, `MaxForce`, `EdgeMargin`, `MinLocalY`, `MaxLocalY`, `MaxRelativeSpeed`) serta parameter orbit & transisi kamera (`EnterDuration`, `ExitDuration`/`ExitDistance`/`ExitHeight`, `MinPitchDegrees`/`MaxPitchDegrees`, `OrbitSensitivity`, `TouchOrbitSensitivity`, `GamepadOrbitSpeed`, `GamepadDeadzone`) *(AI)*.
+  - `game/Replicated/ShipSimulation.luau`: menambah aksi `LeaveHelm` (debounce `PrevHelmUserId` agar tekan `E` saat mengambil kemudi tidak langsung keluar, mencatat niat keluar di Attribute `LeaveCount`) dan `stepCharacterDeckCarry` di `BindToSimulation` — saat melompat di kapal yang bergerak/berbelok, `LinearVelocity` bidang XZ (`DeckCarry`) mempertahankan kecepatan linear + tangensial kapal + kendali udara relatif terhadap dek (state disimpan di Attribute `HumanoidRootPart`: `DeckShip`, `DeckAir`, `DeckRelX`, `DeckRelZ`, `DeckPrevYaw`, `DeckRespawn`), dan otomatis lepas saat mendarat, berenang, atau keluar dari margin kapal.
+  - `game/Server/Services/ShipService.luau`: memasang `DeckCarry` (`LinearVelocity` bidang XZ) di `HumanoidRootPart` tiap anggota; binding `LeaveHelm` (`Space`, `E`, `ButtonB`) di `ShipControls` (`Sink = true` agar `Space` tidak memicu `JumpAction`); mematikan `HelmSeat.CanTouch` & `CanCollide`; menonaktifkan state `Jumping` selama memegang kemudi (aktif lagi setelah jeda 0.15 dtk); `dismountHelm` di `PostSimulation` melepas `SeatWeld`, `Sit = false`, dan menyamakan kecepatan XZ karakter dengan kapal (`Y = 0`).
+  - `game/Client/Controllers/ShipController.luau`: menambah tombol sentuh `LeaveHelmButton` (`"Leave Helm"`, terikat `InputBinding.UIButton` ke `LeaveHelm`) + memperbarui hint desktop (`Right-drag: look`, `E / Space: leave helm`); menonaktifkan `Jumping` lokal selama di kemudi; orbit kamera Drone View 360° & pitch `18°..72°` dalam koordinat bola beradius tetap (jarak zoom tetap terkunci, tidak berubah saat diputar/scroll) lewat klik kanan mouse (`GetMouseDelta`), seret layar sentuh (multi-touch aman dari tombol UI), dan stik kanan gamepad; transisi masuk & keluar Drone View *ease-out* kubik.
+- **Verifikasi (Studio Place 2, Play):**
+  - Lompat lurus 30 kn: drift horizontal maks **0.015 stud** (sebelumnya 13.42 stud), puncak lompat tetap normal; `DeckCarry` mati otomatis saat mendarat.
+  - Lompat di haluan (`Z = -10`) saat kapal berbelok keras: drift akhir **0.01 stud**.
+  - Lompat keluar sisi kapal: `DeckCarry` & `DeckShip` langsung lepas bersih.
+  - Keluar kemudi di 30 kn lewat `LeaveHelmButton`: `sawJumpOrAir = false` (tetap `Running` di `WoodPlanks`, nol lompatan), kamera meluncur mulus dari Y=56.5 → Y=13.5 lalu mulus ke `Custom` tanpa patah, `Jumping` aktif kembali setelah keluar.
+  - Orbit Drone View: klik kanan mengunci `MouseBehavior.LockCurrentPosition` & melepas ke `Default` saat dilepas; scroll wheel tetap menjaga jarak zoom `89.02` stud. `stylua` & `selene` 0 error/warning.
+
+## 2026-12-11 — Main Game Tahap 1: Kapal Bisa Dilayarkan (Server Authority)
+- **Tipe:** `Feature` + `Design Decision` (ada perubahan pada `code/src/`; rencana 3 tahap disetujui user: 1 kapal berlayar → 2 Map Generator hex → 3 meriam)
+- **Keputusan:** Place 2 memakai **Server Authority** Roblox (`Workspace.AuthorityMode = Server`, diset user di Studio): server sumber kebenaran, juru mudi merasakan kemudi instan lewat prediksi klien. Input memakai **Input Action System** (`InputContext`/`InputAction`).
+- **Kode:**
+  - `shared/Config/ShipsConfig.luau` (`Config.Ships`, baru): 3 tingkat layar (`Anchored`/`Half Sail`/`Full Sail`), statistik `StarterShip` (kecepatan, akselerasi, belok, `MinTurnMultiplier`, HP 900, `Draft`), Grounding, Push, fisika apung, kamera Drone View. Angka awal *(AI)*.
+  - `shared/Config/WorldConfig.luau` (`Config.World`, baru): permukaan laut, ukuran laut, Fort, pulau uji, lebar/kedalaman beting.
+  - `game/Replicated/ShipSimulation.luau` (→ `ReplicatedStorage.GameShared`, baru): simulasi bersama via `RunService:BindToSimulation` — layar naik/turun per tekan, Dynamic Turning, kandas (raycast di depan haluan ke `Landmasses`/terrain lebih dangkal dari `Draft`), damage saat memaksa layar terbuka ketika kandas, Push mundur terukur, respawn di dermaga. Kapal digerakkan `LinearVelocity` (bidang XZ) + `AlignOrientation` + `AlignPosition` sumbu Y (mengapung).
+  - `game/Server/Services/WorldService.luau` (baru): greybox laut terrain (sisa terrain lama di place dibersihkan), pulau Fortress + pulau uji dengan cincin beting, `SpawnLocation` dipindah ke Fort.
+  - `game/Server/Services/ShipService.luau` (baru): clone kapal sesi di dermaga Fort, `InputContext` "ShipControls" per pemain (aktif hanya untuk juru mudi), prompt **Take the Helm** (hanya anggota kru), lepas kemudi = Jump, prompt **Push Ship** (hanya saat kandas, cooldown), kru diletakkan di `DeckSpawn`, kapal HP 0 → respawn di dermaga.
+  - `game/Client/Controllers/ShipController.luau` (baru): kamera Drone View saat memegang kemudi, HUD kapal greybox (kecepatan, layar, HP, peringatan kandas) untuk pemain di atas kapal, tombol sentuh diikat ke `InputAction` lewat `InputBinding.UIButton`.
+- **Studio Place 2:** objek prototipe lama di Workspace dipindah ke `ServerStorage.LegacyPrototype` (tidak dihapus); template greybox baru `ServerStorage.Assets.Ships.StarterShip` (haluan −Z, part unanchored + WeldConstraint ke `Hull`). **Place 2 harus disimpan.**
+- **Uji Studio (Play, 1 pemain):** spawn di dek, ambil kemudi, W/S tingkat layar, belok D (haluan berputar ±60°, kapal tetap tegak), kandas di beting pulau uji (berhenti + damage 15/dtk saat layar terbuka, 0 saat layar turun, prompt Push muncul), Push melepaskan kapal, tombol sentuh `Sail +` sampai ke server, lepas kemudi (kamera & kontrol kembali), kru tetap berdiri di dek saat kapal melaju, respawn dermaga — semua lolos tanpa error.
+- **Belum:** uji multi-pemain (prediksi kapal di klien non-juru-mudi), uji di HP sungguhan, kapal tenggelam karena lubang (sistem repair), muatan hilang saat tenggelam (sistem barrel).
+
+## 2026-12-11 — Animasi UI v2 dari Analisis Frame Video Referensi
+- **Tipe:** `Feature` + `Design Decision` (ada perubahan pada `code/src/`; arahan user: atur sesuai filosofi game)
+- **Analisis:** video `showcase animasi.mp4` dibedah frame demi frame; hasil, koreksi, dan frame kunci digabung ke [[Ref_UI_Animation_System]] (bagian 10–11, 5 gambar `Ref_UI_Animation_Frames_*`). Koreksi: timing asli lebih cepat; Profile/Settings memakai modal swap; HUD samping justru menyingkir saat party.
+- **Kode:**
+  - `shared/Config/UiConfig.luau`: timing lebih snappy (HUD 0.18 dtk, modal 0.2/0.1 dtk, tanpa `ModalDelay`) + angka baru (`ModalTilt`, `Swap*`, `EdgePanel*`, `ScrollTo`, `CrossFade*`, `Pop*`, `CountUp`, `Screen*`), layer `Transition = 30`.
+  - `shared/Ui/HudMotion.luau`: modal **tilt-settle**; **modal swap** otomatis (modal tidak bertumpuk; `openModal(modal, true)` untuk dialog di atas modal); sub-panel Attribute **`MotionEdge`** meluncur dari tepinya; API baru `scrollTo`, `crossFade`, `pop`, `countTo`, `screenTransition(onCovered)` (layar kayu gelap hangat + slot glow).
+  - `CurrencyHudController`: Pearl/Black Pearl yang bertambah dihitung naik + pop.
+- **Uji Studio (Play):** buka modal dari tombol HUD (mulai miring -2.5°, skala 0.9 → settle dengan overshoot tipis; HUD keluar serentak), tutup (HUD & blur kembali), swap, `scrollTo`, `crossFade`, `countTo` + `pop`, dan `screenTransition` (menolak transisi ganda) — semua lolos, tanpa error.
+- **Belum:** pola party/Staging menunggu desain panel Play Menu di Figma (kontrak di [[Design_Backlog]] `LB-04`); tekstur glow transisi `SH-03`.
+
+## 2026-12-11 — HUD Lobby Dipindah ke StarterGui (Diatur Langsung di Studio)
+- **Tipe:** `Design Decision` + `Refactor` (arahan user)
+- **Keputusan user:** tampilan HUD harus bisa diotak-atik langsung di Roblox Studio tanpa Play. UI hasil Figma kini objek nyata di `StarterGui` (`LobbyHud`, `CurrencyHud`, `LobbyModals`; tersimpan di file place). Dicatat di [[01_LLM_Rules]] bagian 1.1 dan alurnya di [[Asset_Pipeline]] bagian B (+ tabel asset ID).
+- **Kode:** `LobbyHudController`, `CurrencyHudController`, dan bagian PLAY di `PlayMenuController` menjadi **penyambung** (cari elemen lewat nama → klik, animasi `HudMotion`, data). `Shared/Ui/Skin.luau` dan `Config.Ui.Images` dihapus (tidak dipakai lagi). Panel Play Menu tetap dibangun kode (greybox, belum didesain di Figma).
+- **Studio:** `UIPreview_StyleB/C` sudah tidak ada di StarterGui. **Place Lobby harus disimpan** agar HUD tidak hilang.
+
+## 2026-12-11 — Preferensi User Dicatat di Aturan Permanen
+- **Tipe:** `Design Decision` (disetujui user)
+- **Isi:** [[01_LLM_Rules]] bagian 1 (gaya visual: Style C, autentik/tidak terlalu rapi, referensi hanya untuk gaya, isi HUD dari kebutuhan vault, menu sekunder di Logbook, nama sesuai fungsi, animasi dari [[Ref_UI_Animation_System]]), bagian 1.1 (Figma dulu; elemen yang sudah ada di Figma tidak di-greybox), dan bagian 8 baru "Preferensi Cara Kerja dengan User". [[Ref_UI_Concept_Pirate_Styles]]: keputusan murni Style C.
+
+## 2026-12-11 — Aset Style C dari Figma terpasang di HUD Lobby
+- **Tipe:** `Feature` (ada perubahan pada `code/src/`)
+- **Ekspor:** section `RobloxExport` di Figma `Lobby HUD v2` berisi potongan tanpa teks (Medallion, WaxSeal, Panel, HeaderPlaque, Ribbon, PlayScroll, CurrencyFrame, WoodButton, Row) + ikon Classes, Inventory, Invite. Diekspor PNG 2x ke `code/assets/ui/`; ekspor Figma MCP datang di atas latar putih, latar dibuang lokal (asli di `code/assets/ui/raw/`), lalu di-upload ke Roblox. ID aset di `Config.Ui.Images` (+ SliceCenter 9-slice).
+- **Kode:** `shared/Ui/Skin.luau` (baru) adalah pembangun UI Style C: `Skin.art` (latar gambar di anak `Art`, 9-slice), `Skin.button`, `Skin.text`, `Skin.icon`, palet `Skin.Colors`. HUD Lobby, HUD mata uang, dan tombol PLAY **dibangun langsung dari aset Figma** (arahan user: elemen yang sudah ada di Figma tidak di-greybox lagi); `Greybox.Theme` dihapus. Panel Play Menu tetap greybox karena belum didesain di Figma. Semua ScreenGui HUD memakai `ZIndexBehavior.Sibling`. `CurrencyHud` > `Container` > `Items` (baru) agar latar tidak ikut UIListLayout. Plakat judul (`Title`) kini Frame > TextLabel `Label`.
+- **Aset lama:** 12 upload pertama (latar putih) tidak bisa dihapus/di-archive lewat API (tipe Image tidak bisa di-archive); tidak dipakai.
+- **Belum:** ikon Logbook, Shop, dan Quest belum diekspor (batas panggilan Figma MCP paket Starter tercapai) — masih glyph cadangan; slot ID kosong di `Config.Ui.Images.Icons`.
+
+## 2026-12-11 — HUD Lobby v2 Style C + Sistem Animasi UI (HudMotion)
+- **Tipe:** `Feature` + `Design Decision` (ada perubahan pada `code/src/`)
+- **Revisi desain (arahan user):** tema diganti ke **Style C** (Style B terlalu gothic); tombol Ship → **Inventory** (cek komponen kapal + Ship Crew AI yang dimiliki); tombol Profile dihapus; kartu Daily → **Quest Tracker**; Invite diperkecil & dipindah ke bawah Quest Tracker; tombol **Logbook** (buku) baru berisi Profile & Stats, Redeem Codes, Settings, Updates, How to Play. Mockup Figma `Lobby HUD v2` diperbarui (https://www.figma.com/design/pJp7FXk2DIMR8mJ1wzcjwR?node-id=9-109), termasuk frame `Logbook open`. Detail di [[Systems_and_UX]] bagian 0.
+- **Kode:**
+  - `shared/Config/UiConfig.luau` (baru, `Config.Ui`): lapisan `DisplayOrder` dan semua angka animasi dari [[Ref_UI_Animation_System]] bagian 8.
+  - `shared/Ui/HudMotion.luau` (baru): 4-Way HUD Retraction (container per tepi), modal dengan blur kamera + overlay dim (tap dim = tutup), scale-in bingkai + staggered content, popover, hover/press, tooltip (hanya `PreferredInput` keyboard & mouse), skala HUD otomatis untuk layar HP, pembatalan tween per slot.
+  - `lobby/Client/Controllers/LobbyHudController.luau` (baru): greybox HUD v2 dengan nama final ([[Design_Backlog]] `LB-10`–`LB-14`); Invite memanggil `SocialService:PromptGameInvite`; fitur yang belum ada membuka modal info.
+  - `CurrencyHudController`: pindah ke kanan atas + `BuyButton`, ikut animasi (tepi atas). `PlayMenuController`: `PlayButton` di `BottomBar` (tepi bawah); panel Play Menu kini modal beranimasi (termasuk dari meja peta dan saat Staging).
+  - `shared/Ui/Greybox.luau`: palet `Greybox.Theme` bernuansa Style C.
+- **Catatan:** kredit Figma AI habis di tengah sesi (reset 2026-12-12 00:00 UTC); ikon Logbook digambar manual, Quest Tracker memakai ikon gulungan.
+
+## 2026-12-11 — Mockup Figma HUD Lobby v2 (layout dari kebutuhan + material aus) *(AI)*
+- **Tipe:** `Design` + `Design Decision` (Belum ada perubahan pada `code/src/`)
+- **Ringkasan:**
+  - Halaman Figma baru **Lobby HUD v2** (https://www.figma.com/design/pJp7FXk2DIMR8mJ1wzcjwR?node-id=9-109): layar 1280x720 + section `Components v2` + `Assets (textures & icons)`.
+  - **Layout baru** (arahan user: tidak meniru *Crimson Nights*), disusun dari fitur yang ada/direncanakan di vault + zona aman mobile (thumbstick kiri bawah, tombol lompat kanan bawah, top bar Roblox kiri atas — ditandai di layer `_MobileSafeZones`). Detail di [[Systems_and_UX]] bagian 0.
+  - **Material:** bingkai bertepi tidak rata/aus berisi tekstur lukisan tangan (kain merah, kayu gelap, kuningan) hasil Figma AI; 6 ikon baru bergaya ilustrasi tangan (`Icon2/Shop|Classes|Ship|DailyQuest|Settings|Invite`).
+  - Komponen: `MenuButton`, `RibbonButton`, `PlayButton`, `CurrencyHud`, `DailyQuestCard`, `ProfileButton`, `SettingsButton`, `InviteButton`. Item backlog baru `LB-11`–`LB-13`; `LB-10` diperbarui.
+  - Belum diimpor ke Studio; menunggu persetujuan user.
+
+## 2026-12-11 — Mockup Figma HUD Lobby: Style B vs Style C *(AI)*
+- **Tipe:** `Design` (Belum ada perubahan pada `code/src/`)
+- **Ringkasan:**
+  - Halaman Figma baru **Lobby HUD - Style B vs C** (https://www.figma.com/design/pJp7FXk2DIMR8mJ1wzcjwR?node-id=4-109) berisi dua frame 1280x720 berdampingan, dibangun dari [[Ref_UI_Concept_Pirate_Styles]], agar user bisa membandingkan gaya sebelum diimpor ke Studio.
+  - Potongan yang dibuat: `LeftMenu` (`ClassesButton`/`ShopButton`/`ShipButton`), `TopRightUtils` 2x2 (`ProfileButton`, `BuffsButton`, `CodesButton`, `SettingsButton`), `CurrencyHud` (`PearlLabel`, `BlackPearlLabel`, `BuyButton`), `PlayButton`, `InviteButton` — nama layer = kontrak [[Design_Backlog]] (`LB-04`, `LB-05`, `LB-10`, `SH-01`).
+  - Komponen lokal per gaya: `SideButton/B|C` (properti `Label`, `Badge`, `Icon`), `UtilButton/B|C`, `PlayButton/B|C`, `CurrencyHud/B|C`. Bingkai berupa vektor (siap diekspor jadi gambar 9-slice); semua teks tetap layer teks (jadi `TextLabel` + `UIStroke` di Roblox). Font Merriweather (ada di Roblox). Ikon memakai ulang `Icon/Classes|Shop|Ship`.
+  - Belum diimpor ke Studio; menunggu keputusan user: Style B, Style C, atau hibrida.
+
+## 2026-12-11 — Preview UI Style B & Style C di Studio Lobby
+- **Tipe:** `Prototype Visual` (Belum ada perubahan pada `code/src/`)
+- **Ringkasan:**
+  - Membangun potongan kecil HUD Lobby dari [[Ref_UI_Concept_Pirate_Styles]] langsung di Studio (place Lobby) sebagai ScreenGui `StarterGui.UIPreview_StyleB` dan `UIPreview_StyleC`: `LeftMenu` (`ClassesButton`/`ShopButton`/`ShipButton` sesuai kontrak LB-10), `TopRightUtils` 2x2, `PlayButton`, dan `CurrencyHud` (Pearl / Black Pearl).
+  - 100% native (Frame + `UIGradient` + `UIStroke` + `UICorner`, font Merriweather), tanpa gambar; ikon sementara emoji. Hanya preview visual: tidak tersambung ke kode, belum diputuskan gaya final (B, C, atau hibrida) — keputusan menunggu user.
+  - Preview tersimpan hanya jika place Lobby disimpan; **hapus atau nonaktifkan sebelum publish** (ikut tampil saat Play).
+
+## 2026-12-11 — Referensi Konsep Gaya UI Bajak Laut (Style B & Style C)
+- **Tipe:** `Reference` (Belum ada perubahan pada `code/src/`)
+- **Ringkasan:**
+  - Menyimpan hasil generate konsep UI terpilih ke `References/Images/Ref_UI_Concept_Pirate_StyleB_2026-12-11.jpg` (*Ornate Antique Brass, Dark Timber & Crimson Sail*) dan `Ref_UI_Concept_Pirate_StyleC_2026-12-11.jpg` (*Nautical Parchment & Antique Cartography*).
+  - Membuat catatan [[Ref_UI_Concept_Pirate_Styles]] dan menautkannya ke [[Design_Backlog]] (`SH-01`, `LB-04`, `LB-05`, `LB-10`) serta peta navigasi [[00_Start_Here]].
+
+## 2026-12-11 — Mockup Figma Pertama: HUD Lobby *(AI)*
+- **Tipe:** `Design` (Belum ada perubahan pada `code/src/`)
+- **Ringkasan:**
+  - Membuat file Figma **Pirate Survival - UI** (https://www.figma.com/design/pJp7FXk2DIMR8mJ1wzcjwR), halaman `Lobby HUD`, sebagai uji coba alur Figma → Roblox.
+  - Isi: frame `LobbyHud (1280x720)` dengan `LeftMenu` (Classes/Shop/Ship), `PlayButton` (pita merah marun + emas), dan `CurrencyHud` (Pearl & Black Pearl), mengikuti [[Ref_UI_Thematic_Layout_and_Lobby]] dan [[Ref_UI_Pirate_Sailing_HUD]].
+  - Komponen lokal: `HudSideButton` (properti `Icon`, `Label`, `Badge`), `PlayBanner`, dan 3 ikon (`Icon/Classes`, `Icon/Shop`, `Icon/Ship`) hasil generate Figma AI.
+  - Font: **Merriweather** (tersedia juga sebagai font bawaan Roblox, jadi bisa dipakai 1:1). Palet: kayu cokelat, perkamen, kuningan/emas, merah marun.
+  - Item baru [[Design_Backlog]] `LB-10` (tombol menu tepi); `LB-04`, `LB-05`, `SH-01` diberi tautan ke mockup. Belum diimpor ke Studio.
+
+## 2026-12-11 — Aturan Agen Disatukan ke AGENTS.md
+- **Tipe:** `Workflow` (Belum ada perubahan pada `code/src/`)
+- **Ringkasan:**
+  - `AGENTS.md` (root dan `code/`) kini menjadi **satu-satunya sumber aturan** agen. `CLAUDE.md` tidak lagi berupa salinan identik, melainkan hanya mengimpor `@AGENTS.md` (Claude Code membaca `CLAUDE.md`, agen lain membaca `AGENTS.md`).
+  - `CLAUDE.md` juga mengimpor [[Session_Brief]] agar Claude memuatnya otomatis di awal sesi. Session Brief tetap tinggal di vault (bukan dipindah ke `AGENTS.md`) karena isinya berubah tiap sesi, sedangkan `AGENTS.md` berisi aturan permanen.
+
+## 2026-12-11 — Spesifikasi Sistem & Animasi UI
+- **Tipe:** `Reference` + `Design Decision` (Belum ada perubahan pada `code/src/`)
+- **Ringkasan:**
+  - Membuat [[Ref_UI_Animation_System]]: spesifikasi lengkap sistem animasi UI (4-Way HUD Retraction, Dimming & Blur + Two-Step Reveal, transisi kamera 3D Stage & Directional Edge Slide-In, Carousel Elevation, Panel Cross-Fade, Staggered List, Micro-Interactions, konsistensi World-to-UI, koreografi timing, tabel parameter Luau `TweenService`, serta disiplin `CanvasGroup` & pembatalan tween untuk mobile).
+  - Di-merge ringkasannya ke [[Systems_and_UX]] (bagian 0), [[Asset_Pipeline]] (bagian 2B), [[Design_Backlog]] (`LB-04`, `SH-01`), dan peta navigasi [[00_Start_Here]].
+
+## 2026-12-11 — Referensi UI Tematik, Layout Minimal & Preferensi UX Lobby
+- **Tipe:** `Reference` + `Design Decision` (Belum ada perubahan pada `code/src/`)
+- **Referensi Visual:**
+  - Menyimpan 5 screenshot referensi *100 Crimson Nights* (Loading Screen, Lobby HUD & 3D World, Daily Rewards, Class Shop 3D Stage, Quests Master-Detail) ke `References/Images/Ref_UI_Thematic_Layout_*_2026-12-11.jpg`.
+  - Membuat catatan [[Ref_UI_Thematic_Layout_and_Lobby]] dengan bedah per layar, adaptasi ke tema Pirate Murni, dan kebutuhan aset Figma/Blender/Roblox.
+- **Preferensi Desain UI/UX User (Di-merge ke Single Source of Truth):**
+  - [[01_LLM_Rules]] (bagian 1), [[Systems_and_UX]] (bagian 0 baru), dan [[Asset_Pipeline]]: standar UI tematik penuh karakter (bukan flat korporat), layout minimal & tidak overwhelm (tengah layar terbuka, ±3 tombol tepi per sisi, 1 CTA `PLAY`, modal blur + Master-Detail/Grid/3D Stage Preview), Loading Screen atmosferik, dan 3D Lobby atraktif dengan signage diegetik.
+  - Ditautkan ke [[Design_Backlog]] (`LB-01`, `LB-04`, `LB-05`, `LB-07`, `LB-08`, `SH-01`) dan peta navigasi [[00_Start_Here]].
+
+## 2026-12-11 — Referensi Beginner Ship Hull & Keputusan Universal Ship Barrel
+- **Tipe:** `Reference` + `Design Decision` (Belum ada perubahan pada `code/src/`)
+- **Referensi Visual & Merge:**
+  - Menyimpan lembar referensi orthographic & perspektif kapal awal ke `References/Images/Ref_Ship_Beginner_Hull_2026-12-11.jpg` dan membuat catatan [[Ref_Ship_Beginner_Hull]].
+  - Seluruh *takeaways* di-merge ke [[Ship_and_Fortress]] (arsitektur modular *flat-deck*, slot komponen termasuk `FigureheadSlot`, lokasi Ship Nameplate di buritan, tangga tali), [[Ship_Components_and_Tools]] (`StarterHull`: 2 Cannon, 2 Universal Barrel), [[Asset_Pipeline]] (gaya visual 3D kartun kayu hangat), [[Design_Backlog]] (ekstensi kontrak modular `SH-02`), dan peta navigasi [[00_Start_Here]].
+- **Keputusan Desain (Universal Ship Barrel):**
+  - Barrel di kapal kini bersifat **universal** (satu barrel dapat menampung semua jenis raw resource: Makanan, Kayu, dan Amunisi sekaligus). Di-merge ke [[Systems_and_UX]], [[Ship_and_Fortress]], dan [[Ship_Components_and_Tools]].
+
+## 2026-12-11 — Place 2 (Main Game): Bootstrap & Sesi Kru Tepercaya
+- **Tipe:** `Feature` (Main Game) + `Security` + `Cleanup`
+- **Keputusan ([[Inbox]] no. 5 lama, diselesaikan *(AI)*):** data sesi Main Game diambil dari **MemoryStore**, bukan TeleportData. Di-merge ke [[Core_Loop_and_Progression]] (Place 2 — Keamanan Sesi).
+- **Kode:**
+  - `Shared.Config.Session` (`SessionConfig.luau`, baru): `LobbyPlaceId`, nama HashMap `CrewSessions_v1`, TTL 6 jam, retry, `RejectDelay`, `StudioTestSession.Mode`.
+  - `ServerShared/CrewSession` (modul baru, bukan service): `write`/`read`/`sanitize`/`isMember` (MemoryStore HashMap, data diperlakukan tidak terpercaya). `Types.CrewSession` baru.
+  - Lobby `CrewService.SetSail`: membuat `SessionId` (= `ReservedServerId`), menulis sesi ke MemoryStore **sebelum** teleport (gagal tulis → batal teleport), TeleportData kini hanya `{ SessionId }`.
+  - `GameServer/Services/GameSessionService` (baru): ikat sesi dari `game.PrivateServerId`/TeleportData → MemoryStore; hanya anggota yang diterima, lainnya dikembalikan ke Lobby (fallback kick); server publik Place 2 selalu menolak; sesi uji otomatis di Studio. API `GetSession`, `GetMode`, `IsMember`, `IsTestSession`, sinyal `SessionReady`, `MemberJoined`. Attribute Workspace `SessionMode`, `SessionCrewSize`, `SessionIsTest`.
+  - `GameClient/Controllers/SessionHudController` (baru): greybox HUD sesi ([[Design_Backlog]] GM-01).
+- **Studio Place 2 (`119005176932345`):** prototipe lama (BoatControl, Cannon, InventoryService, ContainerService, ServerInit, itemconfig, Events, RayPos, InventoryController, GUI StarterGui, Script di Boat & WaterBlock) **diarsipkan** ke `code/legacy/place2-prototype/` (referensi untuk sistem Kapal, Inventory, Container; tidak di-sync) lalu dihapus dari place. Terrain laut diisi permanen dari `WaterBlock` (Part dihapus). Objek 3D lama (Island, Boat, Barrel, Model, PlanePart) dibiarkan. Sisa `LobbyServer`/`LobbyShared`/`LobbyClient` yang sempat ter-sync (salah port Rojo) dihapus.
+- **Verifikasi (Studio):** Place 2 Play → sesi uji Easy terikat, HUD `Voyage: Easy (Test)` / `Crew aboard: 1/1`; profil pemain v3 termuat di Place 2 (class `Deckhand`); MemoryStore asli: tulis-baca sesi berhasil, `isMember` benar/salah sesuai daftar, sesi tidak ada / tipe salah / mode palsu / tanpa anggota / NaN → ditolak. StyLua & Selene bersih.
+- **Belum diuji:** teleport live Lobby → Place 2 (perlu publish kedua place) dan penolakan pemain non-anggota di server live.
+
+## 2026-12-11 — Klarifikasi Istilah: Role → Class (Pemain) + Class Gratis Pemula
+- **Tipe:** `Design Decision` + `Code` + `Data Schema`
+- **Keputusan user:** yang dimiliki pemain adalah **Class**; istilah **Role** hanya untuk **Ship Crew AI**.
+- **Vault:** `Content_Lists/Roles_and_Buffs.md` di-rename menjadi [[Classes_and_Buffs]] (semua wikilink diperbarui); "Player Roles" → "Player Classes"; kolom Ship Crew AI menjadi "Role (Peran di Kapal)"; istilah role pemain diganti class di [[00_Start_Here]], [[01_LLM_Rules]], [[Core_Loop_and_Progression]], [[Systems_and_UX]], [[Config_Design]] (`RolesConfig` → `ClassesConfig`), [[Inbox]], [[Design_Backlog]]. Pertanyaan baru di [[Inbox]] no. 6: istilah untuk NPC Fort.
+- **Class gratis pemula *(AI)*:** **Deckhand** — generalis Pirate tier Starter, kapasitas Bag standar, otomatis dimiliki semua pemain.
+- **Kode:**
+  - `Shared.Config.Classes` (`ClassesConfig.luau`, baru): `Order`, `DefaultClass`, `Classes.Deckhand` (`Free`, `BagCapacityMultiplier`).
+  - `CrewConfig.Roles`/`DefaultRole` dihapus.
+  - Profil **skema v3**: `Classes = { Owned, Equipped }`; class gratis selalu dimiliki, class tak dikenal dibuang saat sanitasi; statistik v2 tetap utuh.
+  - `PlayerDataService`: `OwnsClass`, `GetEquippedClass`, `GrantClass`, `SetEquippedClass` (hanya class yang dimiliki).
+  - `CrewService`: aksi `SetRole` → **`SetClass`** (`{ Class }`, cek kepemilikan di server, class tersimpan di profil); `CrewMemberInfo.Role` → `Class`. Kontrak `Net/Definitions` diperbarui.
+  - `PlayMenuController`: `RoleButton` → **`ClassButton`** (cycle hanya class yang dimiliki, dari `ProfileChanged`).
+- **Verifikasi (Studio, 1 pemain):** profil termigrasi ke v3 (owned `Deckhand`, statistik lama tetap); `SetClass` ditolak di luar kru/di luar Staging, class palsu/angka ditolak, `SetRole` lama → "Unknown action."; `SetClass Deckhand` di Staging berhasil, tombol `Class: Deckhand` & label anggota `- Deckhand` tampil; `GrantClass`/`SetEquippedClass` class palsu ditolak. Selene 0 error.
+
+## 2026-12-11 — Fix Invite "Player not found" & Place 2 Terdaftar
+- **Tipe:** `Bugfix` + `Config`
+- **Bugfix ([[Bugs]] BUG-001):** `CrewService.playerFromUserId` kini menerima UserId negatif (pemain uji Studio Server & Clients). Memperbaiki Invite, Kick, RespondJoinRequest, RespondStagingRequest saat uji multi-pemain di Studio.
+- **Config:** `CrewConfig.MainGamePlaceId = 119005176932345` (Place 2 "Game" di universe `9933626870`, dibuat user). Set Sail kini bisa teleport di server live (di Studio tetap ditolak karena TeleportService tidak jalan di Studio).
+- **Verifikasi:** Selene 0 error, perubahan tersinkron ke Studio. **Belum diuji:** alur Invite 2 pemain (butuh Test → Server & Clients) dan teleport live.
+
+## 2026-12-11 — Plot Showcase (Papan Statistik + Mannequin) & Statistik Profil v2
+- **Tipe:** `Feature` (Lobby) + `Data Schema`
+- **Data (`ServerShared/Services/PlayerDataService`):**
+  - Skema profil **v2** (`DataConfig.SchemaVersion = 2`, `MaxStatValue = 1e12` baru): `Stats.Modes[Mode] = { Played, Won, WinStreak, BestWinStreak, LoseStreak }`, `Stats.Totals = { EnemyDamage, ShipDamage, EnemiesKilled, Repairs, PlaytimeSeconds }`. Stats v1 (`GamesPlayed`/`GamesWon`) dibuang saat migrasi (hanya data uji).
+  - API baru `RecordMatchResult(player, mode, won)` (streak menang/kalah, best streak). `IncrementStat` kini hanya untuk `Stats.Totals` (1..1e9, PlaytimeSeconds ditolak). Playtime dicatat otomatis setiap autosave & saat keluar *(AI)*.
+  - Sinyal server baru `PlayerDataService.ProfileUpdated` (dipicu bersama `ProfileChanged` ke klien). `Types`: `ModeStats`, `TotalStatName`, `PlayerStats` baru.
+- **Lobby:**
+  - `PlotService`: sinyal `PlotAssigned`/`PlotReleased` + `GetSlip(player)`.
+  - `PlotShowcaseService` (baru): papan statistik `SurfaceGui` (Extreme tampil "Locked" jika belum `UnlockedLateGame`) + mannequin avatar (`Players:CreateHumanoidModelFromUserIdAsync`, di-anchor, retry) di showcase slip pemilik; refresh papan digabung (`LobbyConfig.Showcase.BoardRefreshDelay`); dibersihkan saat pemain keluar.
+  - Greybox Studio baru: `Workspace.Lobby.Showcases` (15 Model `Showcase<i>`) — [[Design_Backlog]] LB-03. **Tersimpan hanya jika file place disimpan.**
+- **Verifikasi (Studio, 1 pemain, DataStore asli):** profil v2 termuat, papan & mannequin muncul di Showcase1; input ilegal `RecordMatchResult`/`IncrementStat` ditolak (mode palsu, `won` bukan boolean, PlaytimeSeconds manual, stat asing, NaN, negatif, pecahan); 2 menang + 1 kalah Easy → Played 3 / Won 2 / WinStreak 0 / Best 2 / Lose 1 dan papan ikut ter-refresh (1 SurfaceGui). Selene 0 error/warning.
+- **Catatan:** profil uji `BoiledSwan` kini berisi statistik uji (Easy 2/3, EnemyDamage 12345, EnemiesKilled 3). Screenshot visual tidak bisa diambil saat Play (viewport tidak merender lewat MCP) — cek visual manual disarankan.
+
+## 2026-12-11 — Pre-Departure Staging di Kapal Host + Greybox Dock
+- **Tipe:** `Feature` (Lobby)
+- **Koreksi alur dari user:** Start sebelumnya langsung teleport ke Place 2. Sekarang mengikuti GDD: kumpul kru → slot penuh / host Start → **semua anggota dipindah ke kapal host di Dock** → kustomisasi terakhir → **Set Sail** → teleport.
+- **Greybox Studio (disimpan di file place, bukan Rojo):** `Workspace.Lobby.Docks` (3 Dock, 15 `BoatSlip`), `Workspace.Lobby.HostMapTable`, `ServerStorage.Assets.Ships.StarterShip` ([[Design_Backlog]] LB-02, LB-09, SH-02).
+- **Kode:**
+  - `LobbyServer/Services/PlotService` (baru): setiap pemain mendapat 1 boat slip + kapal sendiri; `GetShip`, `GetDeckSpawns`.
+  - `CrewService`: status baru `Staging`; aksi `Start` (naik kapal), `CancelStaging`, `SetRole`, `RequestChange` (Mode / ShipCustomization / Component), `RespondStagingRequest`, `SetSail` (teleport). Otomatis Staging saat slot penuh; host keluar saat Staging → kembali ke Lobby.
+  - `CrewConfig`: `Roles` (placeholder *(AI)*), `DefaultRole`, `StagingRequestKinds`, `StagingRequestCooldown`, `StagingRequestExpiry`. `Types`: `CrewStatus` + `Staging`, `CrewMemberInfo.Role`, notifikasi `StagingRequest`.
+  - `PlayMenuController`: panel Staging (role, mode, request, Back to Lobby, Set Sail), panel terbuka otomatis saat naik kapal, ProximityPrompt di meja peta.
+- **Verifikasi (Studio, 1 pemain):** Host → Start memindahkan karakter ke dek kapal; SetRole (ditolak di luar Staging, role asing ditolak); host tidak bisa RequestChange; ganti mode saat Staging; Set Sail ditolak dengan pesan Place 2 belum ada; Back to Lobby mengembalikan karakter ke spawn; Selene 0 error.
+- **Belum diuji:** alur multi-pemain (otomatis Staging saat penuh, request anggota → host) dan teleport live.
+
+## 2026-12-11 — Hapus Protokol Antigravity, Session Brief & Penyelarasan Vault dengan GDD
+- **Tipe:** `Docs / Workflow` (Tidak ada perubahan `code/src/`)
+- **Ringkasan:**
+  - **Protokol multi-agent dihapus:** aturan Lead/Executor, Tier A/B, handoff ke Antigravity, Mode Fallback, dan kunci file dihapus dari [[01_LLM_Rules]] (bagian 6 lama), `CLAUDE.md`/`AGENTS.md`, dan `code/CLAUDE.md`/`code/AGENTS.md` (pasangan file tetap identik).
+  - **Session Brief:** `Logs/Active_Work.md` diganti menjadi [[Session_Brief]] — tour guide singkat untuk agen di chat baru (game apa, posisi sekarang, kerjakan berikutnya, cara kerja, jebakan). Aturan baru [[01_LLM_Rules]] bagian 6: setiap selesai pekerjaan besar, update vault seperti biasa lalu **tulis ulang** Session Brief. `CLAUDE.md` kini menyuruh agen membaca Session Brief lebih dulu.
+  - Folder `Tasks_Handoff/` diganti menjadi `Tasks/` dengan [[_Task_Template]] umum (tanpa Tier/agen).
+  - **Penyelarasan dengan GDD user** (`Roblox Pirate Survival (6).docx`):
+    - [[01_LLM_Rules]] bagian 1: **Wewenang Improvisasi** (desain bukan aturan kaku; lengkapi & perbaiki selama adiktif, intuitif, ramah mobile), pola tema Fantasi ala *Clash of Clans*, dan UI tematik yang konsisten.
+    - [[00_Start_Here]]: ringkasan game diperjelas + bagian baru **Pilar Desain** dan **Perjalanan Pemain (Player Journey)**.
+    - [[Core_Loop_and_Progression]]: klarifikasi urutan alur Start (kumpul kru → staging di kapal host → Set Sail → teleport) dan aturan Join per visibilitas yang sudah diimplementasi.
+    - Audit: isi Design/Content Lists lainnya sudah sesuai dokumen; tidak ada poin GDD yang hilang.
+
+## 2026-12-11 — Aturan Bahasa In-Game: Bahasa Inggris
+- **Tipe:** `Docs / Workflow` + `Code (Tier B: teks)`
+- **Ringkasan:**
+  - [[01_LLM_Rules]] bagian **1.0** baru: semua teks yang dilihat pemain (UI, notifikasi, pesan error/kick, nama konten) wajib bahasa Inggris; vault, komentar kode, dan komunikasi dengan user tetap bahasa Indonesia. Ringkasan disalin ke `CLAUDE.md`/`AGENTS.md` dan `code/CLAUDE.md`/`code/AGENTS.md` (tetap identik).
+  - Menerjemahkan semua teks pemain yang sudah ada ke bahasa Inggris: pesan `CrewService`, label/tombol/toast `PlayMenuController` (misal `Create Crew`, `Your Crew`, `Active Crews`, `Leave Crew`, `Set Sail!`), dan pesan kick `PlayerDataService`. Nama instance/kontrak UI tidak berubah.
+  - Terverifikasi di Studio (screenshot Play Menu & pesan error server berbahasa Inggris).
+
+## 2026-12-11 — Hosting / Crew Lobby & Greybox Play Menu
+- **Tipe:** `Code (Tier A)` + greybox UI
+- **Ringkasan:**
+  - **Kontrak Remote baru** (`Net/Definitions`): `CrewAction` (RemoteFunction, klien→server, `(action, payload) -> { Ok, Error }`), `CrewListChanged` (Event, server→klien, daftar kru per pemain), `CrewNotify` (Event, server→klien, undangan/permintaan/kick/error). Hanya dibuat di Place `Lobby`.
+  - `Shared.Config.Crew` (`CrewConfig.luau`) *(AI)*: `MainGamePlaceId = 0` (belum ada Place 2), kapasitas default 4 (sementara sampai Hull ada), visibilitas `Public`/`Friends`/`InviteOnly`, masa berlaku & cooldown undangan/Ask to Join, rate limit aksi. `ModesConfig`: `Extreme.RequiresLateGame = true`.
+  - `Shared.Types`: `CrewInfo`, `CrewMemberInfo`, `CrewNotification`, `CrewVisibility`, `CrewStatus`.
+  - `LobbyServer/Services/CrewService`: aksi `Host`, `UpdateSettings`, `Join`, `AskToJoin`, `RespondJoinRequest`, `Invite`, `RespondInvite`, `Leave`, `Kick`, `Start`. Validasi server: rate limit, tipe/rentang argumen, hak host, status kru, kapasitas, unlock mode Extreme untuk **semua** anggota *(AI)*, cooldown anti-spam, cek ulang state setelah yield. Host keluar → host pindah ke anggota berikutnya; kru kosong dihapus.
+  - Aturan visibilitas *(AI)*: `Public` = Join langsung; `Friends` = teman host Join langsung, lainnya Ask to Join; `InviteOnly` = lewat undangan atau Ask to Join yang disetujui host.
+  - `Start`: `TeleportAsync` semua anggota sekaligus ke `MainGamePlaceId` dengan `TeleportOptions.ReservedServerId = GenerateGUID` (pengganti `ReserveServer` yang deprecated); gagal teleport → status kru kembali `Open` + notifikasi. Ditolak di Studio dan saat `MainGamePlaceId = 0`.
+  - `Shared.Ui.Greybox`: helper UI greybox (frame, label, tombol ≥44px untuk mobile, list, row).
+  - Greybox Play Menu `LobbyClient/Controllers/PlayMenuController` ([[Design_Backlog]] LB-04 → `Greybox`).
+  - **Verifikasi Studio (1 pemain):** semua input ilegal ditolak (aksi tak dikenal, mode palsu, Extreme terkunci, NaN/99 pemain, payload string, kick diri sendiri, undang pemain palsu); Host → UpdateSettings → Leave berjalan dan UI ikut berubah; Start ditolak dengan pesan jelas; spam 12× → 5 kena rate limit. **Belum diuji:** alur multi-pemain (Join/Invite/Ask/Kick antar 2 klien) dan teleport live.
+  - Catatan: di Windows, Rojo kadang mengirim file **baru** dua kali ke Studio (modul ganda); `Loader` mendeteksinya. Solusi: hapus salinan ganda di Studio atau Connect ulang plugin.
+
+## 2026-12-11 — Player Data (Profile DataStore) & Greybox HUD Mata Uang
+- **Tipe:** `Code (Tier A)`
+- **Ringkasan:**
+  - Folder baru `src/serverShared` → `ServerScriptService.ServerShared` (dipasang di `lobby.project.json` & `game.project.json`) untuk modul server yang dipakai kedua Place.
+  - `ServerShared/Services/PlayerDataService`: DataStore `PlayerData_v1`, key `User_<UserId>` (siap RTBF; `userIds` dikirim di setiap `UpdateAsync`), **session lock** per `JobId` (retry saat profil dikunci server lain, ambil alih di percobaan terakhir atau jika lock basi > `LockStaleAfter`), save batal jika lock sudah diambil server lain, autosave berkala, simpan + lepas lock saat leave & `BindToClose`, kick jika load gagal total, **mode mock** otomatis di Studio jika akses API ditolak.
+  - `Profile.luau`: template default + sanitasi data DataStore (angka finite, integer, 0..batas) + titik migrasi `SchemaVersion`.
+  - API server: `GetProfile` (salinan), `IsLoaded`, `AddCurrency` (validasi integer & saldo 0..`MaxCurrencyBalance`), `SetUnlockedLateGame`, `IncrementStat`, sinyal `ProfileLoaded`. Setiap mutasi mengirim snapshot via `ProfileChanged`.
+  - `Shared.Config.Data` (`DataConfig.luau`) baru: nama store, prefix key, interval autosave, parameter lock & retry *(AI)*.
+  - `Utils.Loader.loadFolders` (multi-folder, cek nama modul ganda).
+  - Greybox HUD mata uang `LobbyClient/Controllers/CurrencyHudController` ([[Design_Backlog]] LB-05 → `Greybox`).
+  - Hook uji khusus Studio: `ServerStorage.DevPlayerData` (BindableFunction, hanya dibuat jika `RunService:IsStudio()`) untuk memanggil API PlayerDataService dari command bar/MCP.
+  - **Verifikasi Studio:** profil dimuat dari DataStore asli (bukan mock), lock terpasang lalu dilepas saat stop; HUD menampilkan nilai server; `AddCurrency` menolak NaN, inf, pecahan, saldo negatif, dan mata uang tak dikenal; Pearl 250 & `GamesPlayed` 1 tetap ada setelah rejoin (Pearl dikembalikan ke 0 setelah uji).
+
+## 2026-12-11 — Design Backlog & Aturan Merapikan Tulisan User
+- **Tipe:** `Docs / Workflow` (Tidak ada perubahan `code/src/`)
+- **Ringkasan:**
+  - Membuat [[Design_Backlog]]: daftar semua model 3D, UI, ikon, VFX, SFX, dan animasi yang perlu dibuat versi final, lengkap dengan kontrak (nama/Tag/Attribute), status (`Planned` → `Greybox` → `Ready for Final` → `In Production` → `Final`), dan kolom `Task` untuk handoff. Diisi awal dengan 8 item Lobby + 1 item gaya UI bersama.
+  - [[01_LLM_Rules]] bagian 1.1: setiap greybox/kebutuhan aset wajib dicatat di [[Design_Backlog]]. Bagian 5.1 baru: tulisan user wajib dirapikan sebelum masuk vault tanpa mengubah makna; bagian ambigu masuk [[Inbox]]. Bagian 7: [[Design_Backlog]] masuk daftar update per-milestone.
+  - Ringkasan kedua aturan disalin ke `CLAUDE.md`/`AGENTS.md` dan `code/CLAUDE.md`/`code/AGENTS.md` (tetap identik).
+  - Verifikasi fondasi di Studio Lobby: sync Rojo berhasil, playtest mencetak `[Lobby] Server siap` & `[Lobby] Klien siap`, `ReplicatedStorage.Remotes.ProfileChanged` terbuat, `Shared.Config` terbukti read-only.
+
+## 2026-12-11 — Fondasi Rojo Multi-Place & Kerangka `shared`
+- **Tipe:** `Code / Architecture (Tier A)` — perubahan pertama pada `code/src/`
+- **Ringkasan:**
+  - Toolchain: menambah `StyLua@2.6.0` & `selene@0.33.0` ke `rokit.toml`, membuat `stylua.toml`.
+  - Rojo: menghapus `default.project.json` template, membuat `lobby.project.json` (Lobby) & `game.project.json` (MainGame). Mount: `src/shared` → `ReplicatedStorage.Shared`, `src/<place>/Server` → `ServerScriptService.<Lobby|Game>Server`, `Client` → `StarterPlayerScripts.<Lobby|Game>Client`, `Replicated` → `ReplicatedStorage.<Lobby|Game>Shared`.
+  - `shared/Config`: agregator beku + `BalancingConfig`, `EconomyAndBuffsConfig` (Pearl/BlackPearl, `MaxCurrencyBalance = 1e12` *(AI)*, Instant Revive 10 Robux), `ModesConfig` (layer per mode), `LobbyConfig` *(AI)*.
+  - `shared/Net`: **kontrak Remote** di `Definitions.luau` (remote pertama: `ProfileChanged`, Event, Server→Client, Lobby+Game) + `Net.initServer/event/unreliableEvent/func`.
+  - `shared/Types` (`PlayerProfile`, `CurrencyName`, `ModeName`), `shared/Utils` (`Freeze`, `Guard`, `RateLimiter`, `Loader`).
+  - Bootstrap `Main.server.luau`/`Main.client.luau` untuk Lobby & Game (Loader Services/Controllers).
+  - Studio Lobby: menghapus folder kosong lama `ReplicatedStorage.Events` (digantikan `ReplicatedStorage.Remotes` dari `Shared.Net`).
+  - Validasi: `stylua --check`, `selene src` (0 error/warning), `rojo build` kedua project berhasil.
+
+## 2026-12-11 — Aturan "Kode Dulu, Visual Greybox" & Koneksi Tool MCP
+- **Tipe:** `Docs / Workflow` (Belum ada perubahan pada `code/src/`)
+- **Ringkasan:**
+  - Menambah [[01_LLM_Rules]] bagian **1.1 Prioritas Pengerjaan**: kode/logika diutamakan; model 3D, UI, peta, dan VFX yang belum final cukup di-greybox dengan nama/Tag/Attribute final; polish visual menyusul tanpa mengubah kode. Ringkasannya disalin ke `CLAUDE.md`/`AGENTS.md` dan `code/CLAUDE.md`/`code/AGENTS.md` (tetap identik).
+  - Memverifikasi koneksi MCP: Roblox Studio (Place `Lobby`, placeId `98497258283953`), Blender, Figma (seat `View`) — dicatat di [[Rojo_and_MCP_Workflow]] bagian 3.1.
+  - Audit Studio Lobby: hanya `Baseplate`, `SpawnLocation`, dan folder kosong `ReplicatedStorage.Events`; DataModel masih bernama `RojoTutorial`.
+  - Menetapkan urutan prioritas MVP di [[00_Start_Here]] (Rojo Multi-Place → kerangka `shared` → Player Data → greybox Lobby).
+
+## 2026-12-10 — Protokol Pembagian Kerja AI & Mode Fallback
+- **Tipe:** `Docs / Workflow` (Belum ada perubahan pada `code/src/`)
+- **Ringkasan:**
+  - Menulis ulang [[01_LLM_Rules]] bagian 6: peran **Claude Code = Lead** (Tier A kritis/cornerstone) dan **Antigravity (Gemini) = Executor** (Tier B), kriteria Tier A/B, aturan eskalasi, alur handoff, **Mode Fallback** saat limit Claude habis, dan alur Claude kembali (review perubahan `*(Fallback)*`).
+  - Membuat papan status bersama [[Active_Work]] (Lead, Mode, checkpoint, file dikunci, antrian review Fallback) yang wajib diperbarui di setiap checkpoint kecil.
+  - Memperbarui `CLAUDE.md`/`AGENTS.md` (tetap identik), `code/CLAUDE.md`/`code/AGENTS.md`, [[00_Start_Here]], dan [[_Task_Template]] (field `Tier`).
+
+## 2026-12-10 — Referensi UI: Gaya Ikon & Tombol
+- **Tipe:** `Reference` (Belum ada perubahan pada `code/src/` maupun `Design/`)
+- **Ringkasan:**
+  - Menyimpan screenshot referensi ke `References/Images/` dan membuat catatan [[Ref_UI_Pirate_Sailing_HUD]] yang **hanya** membedah gaya tematik ikon & tombol (sesuai arahan user): ikon objek ilustratif kartun 3D, outline gelap, warna hangat, label serif ber-outline, material kayu/perkamen/besi/emas.
+  - Takeaways bertanda `*(AI)*` menunggu persetujuan user sebelum di-merge ke [[Systems_and_UX]] / [[Asset_Pipeline]].
+
+## 2026-12-09 — Keputusan Desain Pra-Produksi (Batch 1)
+- **Tipe:** `Design Decision` (Belum ada perubahan pada `code/src/`)
+- **Ringkasan (Merge ke Single Source of Truth):**
+  - **Skip Time:** Dipicu lewat **voting kru** ([[Core_Loop_and_Progression]], [[Systems_and_UX]]).
+  - **Hull & Kapasitas Kru:** Max pemain per sesi dan jumlah bagian hull kapal bersifat **dinamis mengikuti komponen Hull** (makin besar Hull, makin banyak bagian & slot) ([[Core_Loop_and_Progression]], [[Ship_and_Fortress]], [[Ship_Components_and_Tools]]).
+  - **Jumlah Layer per Mode:** Easy `3 Layer`, Medium `3 Layer`, Hard `4 Layer`, Extreme `4 Layer` ([[Core_Loop_and_Progression]], [[Map_and_Exploration]], [[World_and_Enemies]]).
+  - **Aggressive Wave Proximity:** Radius dibuat modular di `BalancingConfig.luau` (default sementara `80 studs` `*(AI)*`); pemain mati/incapacitate tetap dihitung dari lokasi badannya, pemain DC diabaikan ([[Entities_and_AI]], [[Config_Design]]).
+  - **Paid Courier & Starter Bundle:** Fitur Paid Courier ditunda (*deferred*) pasca-MVP; tool Starter Bundle diperlakukan sama dengan tool lain (tetap drop saat mati, hanya langsung didapat di spawn) ([[Core_Loop_and_Progression]], [[Systems_and_UX]], [[Ship_Components_and_Tools]]).
+  - **Reroll, Proficiency & Black Pearl:** Item Early–Mid ikut bisa di-reroll setelah `UnlockedLateGame` (kecuali Buff); Role Proficiency naik dari aktivitas in-game (mengalahkan musuh, dll.); Black Pearl dapat dibeli pakai Robux selain Quest/Event ([[Core_Loop_and_Progression]]).
+  - **NPC Fort & Scope MVP:** `daftar npc` digabung ke tabel Fortress Garrison NPC di [[Classes_and_Buffs]]; target MVP langsung mencakup **Place 1 (Lobby) dan Place 2 (Main Game)** sekaligus ([[00_Start_Here]], [[Rojo_and_MCP_Workflow]]).
+
+## 2026-12-09 — Inisialisasi Vault & Protokol T3 Code
+- **Tipe:** `Docs / Setup` (Belum ada perubahan pada `code/src/`)
+- **Ringkasan:**
+  - Membuat file instruksi sinkron `CLAUDE.md` & `AGENTS.md` di root workspace dan `code/CLAUDE.md` & `code/AGENTS.md` untuk mode subfolder/Git Worktree.
+  - Menginisialisasi struktur Obsidian Vault: [[00_Start_Here]], [[01_LLM_Rules]], 5 dokumen desain modular di `Design/`, 3 template daftar kosong di `Content_Lists/`, 3 panduan arsitektur di `Architecture/`, template `References/` & `Tasks_Handoff/`, serta `Logs/` (`Changelog`, `Bugs`, `Inbox`).
+  - Menyinkronkan aturan musuh final: tidak ada serangan berkala ke Fort saat eksplorasi; `Aggressive Wave` adalah random event penyerang kapal (khusus saat semua pemain dekat kapal); serangan besar ke Fort hanya saat **Final Siege**.
+  - Menandai seluruh sistem di [[00_Start_Here]] sebagai `[ ] Planned` (audit `code/src/` saat ini kosong; `code/default.project.json` masih template `"RojoTutorial"`).
+  - Mencatat poin desain yang masih ambigu ke [[Inbox]] untuk keputusan sebelum produksi.

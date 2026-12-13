@@ -7,10 +7,10 @@
 ## 1. Daftar Mode Permainan
 | Mode | Fase Tema | Total Layer (Total Hex) | Kuota `[I]` / `[~]` per Layer | Global Timer | Syarat Unlock | Multiplier Reward | Status |
 | :--- | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
-| **Easy** | Pirate Murni | **3** (19 hex) | TBD | TBD | Default | TBD | `[ ] Draft` |
-| **Medium** | Pirate Murni | **3** (19 hex) | TBD | TBD | TBD | TBD | `[ ] Draft` |
-| **Hard** | Pirate Murni (Gate) | **4** (37 hex) | TBD | TBD | TBD | Menang 1x -> `UnlockedLateGame` | `[ ] Draft` |
-| **Extreme** | Ekspansi Fantasi | **4** (37 hex) | TBD | TBD | `UnlockedLateGame = true` | TBD | `[ ] Draft` |
+| **Easy** | Pirate Murni | **3** (19 hex) | L2 `3/3`, L3 `6/6` *(AI)* | TBD | Default | TBD | `[ ] Draft` |
+| **Medium** | Pirate Murni | **3** (19 hex) | L2 `4/2`, L3 `7/5` *(AI)* | TBD | TBD | TBD | `[ ] Draft` |
+| **Hard** | Pirate Murni (Gate) | **4** (37 hex) | L2 `4/2`, L3 `7/5`, L4 `10/8` *(AI)* | TBD | TBD | Menang 1x -> `UnlockedLateGame` | `[ ] Draft` |
+| **Extreme** | Ekspansi Fantasi | **4** (37 hex) | L2 `4/2`, L3 `8/4`, L4 `11/7` *(AI)* | TBD | `UnlockedLateGame = true` | TBD | `[ ] Draft` |
 
 ## 2. Daftar Pulau per Klasifikasi
 > Aturan Kumulatif: Tipe lebih tinggi memiliki area/resource/treasure/musuh lebih besar & mewarisi gimmick tipe sebelumnya.

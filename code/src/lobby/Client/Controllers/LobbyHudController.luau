@@ -7,7 +7,8 @@
 --     Frame "TopLeftMenu" > ImageButton "LogbookButton"
 --     Frame "LeftMenu" > ImageButton "ShopButton", "ClassesButton", "InventoryButton"
 --       (tiap tombol punya ImageLabel "NotificationDot")
---     Frame "RightMenu" > ImageButton "QuestTracker", "InviteButton"
+--     Frame "RightMenu" > ImageButton "QuestTracker"; Frame "InviteGroup" > ImageButton "InviteButton",
+--       Frame "InviteBenefit" > TextLabel "InviteBenefitLabel"
 --     Frame "LogbookMenu" > ImageButton "CloseButton"; Frame "StaggerList" > ImageButton per baris
 --       (ProfileRow, CodesRow, SettingsRow, UpdatesRow, HelpRow; teks di TextLabel "Content")
 --     Frame "BottomBar" > ImageButton "PlayButton" (disambung oleh PlayMenuController)
@@ -141,9 +142,10 @@ local function wireHud(playerGui: Instance)
 	local tracker = find(right, "QuestTracker")
 	tracker.Activated:Connect(comingSoon("Quests"))
 	HudMotion.bindButton(tracker, "Open quests")
-	local invite = find(right, "InviteButton")
+	local inviteParent = right:FindFirstChild("InviteGroup") or right
+	local invite = find(inviteParent, "InviteButton")
 	invite.Activated:Connect(promptInvite)
-	HudMotion.bindButton(invite, "Friends in your crew give a buff")
+	HudMotion.bindButton(invite)
 end
 
 function LobbyHudController:Start()

@@ -22,6 +22,9 @@ local UiConfig = Config.Ui
 local Motion = UiConfig.Motion
 
 export type Edge = "Left" | "Right" | "Top" | "Bottom"
+-- Isi tooltip: teks tetap, atau fungsi yang dibaca saat kursor masuk (nil = tanpa tooltip).
+-- Mendukung RichText & beberapa baris; sisi tampil bisa dipaksa lewat Attribute "TooltipSide" pada objek.
+export type Tooltip = string | () -> string?
 
 type MotionInfo = { Time: number, Style: Enum.EasingStyle, Direction: Enum.EasingDirection }
 
@@ -41,12 +44,17 @@ local closeTokens: { [GuiObject]: number } = setmetatable({} :: any, { __mode = 
 -- Posisi asli (dari Studio) objek yang dianimasikan posisinya; diambil saat pertama kali disentuh.
 local homes: { [GuiObject]: UDim2 } = setmetatable({} :: any, { __mode = "k" })
 local counters: { [TextLabel]: NumberValue } = setmetatable({} :: any, { __mode = "k" })
+local counterFormats: { [TextLabel]: (number) -> string } = setmetatable({} :: any, { __mode = "k" })
+-- Alasan HUD ditahan tersembunyi selain modal (mis. bar Staging di atas kapal).
+local hudHolds: { [string]: boolean } = {}
 
 local overlayGui: ScreenGui? = nil
 local transitionCover: Frame? = nil
 local transitionBusy = false
 local dimButton: TextButton? = nil
 local tooltipLabel: TextLabel? = nil
+local tooltipOwner: GuiObject? = nil
+local tooltipOwnerGone: RBXScriptConnection? = nil
 local blur: BlurEffect? = nil
 
 -- ===== Helper =====
@@ -90,16 +98,36 @@ local function homeOf(object: GuiObject): UDim2
 	return home
 end
 
--- UIScale khusus animasi (terpisah dari UIScale lain milik layout).
-local function motionScale(object: GuiObject, name: string): UIScale
-	local existing = object:FindFirstChild(name)
-	if existing and existing:IsA("UIScale") then
-		return existing
+-- Roblox hanya memakai SATU UIScale per objek. Karena itu semua skala (AutoScale, Motion, Stagger, Hover, Pop)
+-- adalah faktor terpisah (NumberValue) di bawah satu UIScale, dan hasilnya dikalikan. UIScale bawaan Studio
+-- (mis. "AutoScale" di LobbyHud) dipakai ulang; nilainya diambil alih oleh kode.
+local function motionScale(object: GuiObject, name: string): NumberValue
+	local scale = object:FindFirstChildWhichIsA("UIScale")
+	if not scale then
+		local created = Instance.new("UIScale")
+		created.Name = "MotionScale"
+		created.Parent = object
+		scale = created
 	end
-	local scale = Instance.new("UIScale")
-	scale.Name = name
-	scale.Parent = object
-	return scale
+	local target = scale :: UIScale
+	local existing = target:FindFirstChild(name)
+	if existing then
+		return existing :: NumberValue
+	end
+	local factor = Instance.new("NumberValue")
+	factor.Name = name
+	factor.Value = 1
+	factor.Parent = target
+	factor.Changed:Connect(function()
+		local product = 1
+		for _, child in target:GetChildren() do
+			if child:IsA("NumberValue") then
+				product *= child.Value
+			end
+		end
+		target.Scale = product
+	end)
+	return factor
 end
 
 local function playerGui(): PlayerGui
@@ -149,8 +177,12 @@ local function ensureOverlay()
 
 	local tip = Instance.new("TextLabel")
 	tip.Name = "Tooltip"
-	tip.AutomaticSize = Enum.AutomaticSize.X
-	tip.Size = UDim2.fromOffset(0, 28)
+	tip.AutomaticSize = Enum.AutomaticSize.XY
+	tip.Size = UDim2.new()
+	tip.RichText = true
+	tip.LineHeight = Motion.TooltipLineHeight
+	tip.TextWrapped = true
+	tip.TextXAlignment = Enum.TextXAlignment.Left
 	tip.BackgroundColor3 = Color3.fromRGB(58, 36, 16)
 	tip.BackgroundTransparency = 1
 	tip.TextTransparency = 1
@@ -161,7 +193,12 @@ local function ensureOverlay()
 	local padding = Instance.new("UIPadding")
 	padding.PaddingLeft = UDim.new(0, 10)
 	padding.PaddingRight = UDim.new(0, 10)
+	padding.PaddingTop = UDim.new(0, Motion.TooltipPaddingY)
+	padding.PaddingBottom = UDim.new(0, Motion.TooltipPaddingY)
 	padding.Parent = tip
+	local limit = Instance.new("UISizeConstraint")
+	limit.MaxSize = Vector2.new(Motion.TooltipMaxWidth, math.huge)
+	limit.Parent = tip
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 6)
 	corner.Parent = tip
@@ -192,7 +229,10 @@ end
 local function offscreenDelta(container: Container): UDim2
 	local object = container.Object
 	local viewport = (Workspace.CurrentCamera :: Camera).ViewportSize
-	local position, size = object.AbsolutePosition, object.AbsoluteSize
+	-- Dihitung dari posisi rumah, bukan posisi saat ini (container bisa sedang di luar layar / di tengah tween).
+	local moved = object.Position - container.Home
+	local position = object.AbsolutePosition - Vector2.new(moved.X.Offset, moved.Y.Offset)
+	local size = object.AbsoluteSize
 	local margin = Motion.HudMargin
 	if container.Edge == "Left" then
 		return UDim2.fromOffset(-(position.X + size.X + margin), 0)
@@ -242,17 +282,26 @@ end
 
 -- Ubah posisi rumah container (misal saat layout berubah) tanpa merusak animasi.
 function HudMotion.setHome(object: GuiObject, home: UDim2)
+	homes[object] = home
 	for _, container in containers do
 		if container.Object == object then
 			container.Home = home
 			if not hudHidden then
 				object.Position = home
 			end
+			return
 		end
 	end
+	object.Position = home
+end
+
+-- Skala layout (bukan animasi) yang dihitung pemanggil sendiri; digabung dengan skala animasi.
+function HudMotion.setLayoutScale(object: GuiObject, value: number)
+	motionScale(object, "AutoScale").Value = value
 end
 
 function HudMotion.setHudHidden(hidden: boolean)
+	hidden = hidden or next(hudHolds) ~= nil
 	if hidden == hudHidden then
 		return
 	end
@@ -266,17 +315,50 @@ function HudMotion.setHudHidden(hidden: boolean)
 	end
 end
 
+-- Tahan HUD tetap tersembunyi tanpa modal (mis. selama Staging); dilepas dengan held = false.
+function HudMotion.holdHud(reason: string, held: boolean)
+	hudHolds[reason] = if held then true else nil
+	HudMotion.setHudHidden(#modalStack > 0)
+end
+
 function HudMotion.isHudHidden(): boolean
 	return hudHidden
 end
 
--- Skala otomatis container HUD mengikuti tinggi layar (acuan 1280x720).
+-- Skala otomatis container HUD mengikuti ukuran layar (acuan 1280x720). Di HP, container yang punya
+-- Attribute "CompactPosition" (UDim2) dan/atau "CompactAnchorPoint" (Vector2) pindah ke posisi ringkas itu
+-- agar tidak menabrak joystick; nilainya diatur langsung di Studio.
 function HudMotion.autoScale(object: GuiObject)
 	local scale = motionScale(object, "AutoScale")
+	local normalPosition, normalAnchor = object.Position, object.AnchorPoint
+	local compactPosition = object:GetAttribute("CompactPosition")
+	local compactAnchor = object:GetAttribute("CompactAnchorPoint")
+	local wasCompact = false
+
 	local function update()
 		local camera = Workspace.CurrentCamera
-		if camera then
-			scale.Scale = math.clamp(camera.ViewportSize.Y / UiConfig.ReferenceHeight, UiConfig.MinHudScale, 1)
+		if not camera then
+			return
+		end
+		local viewport = camera.ViewportSize
+		local fit = math.min(viewport.X / UiConfig.ReferenceWidth, viewport.Y / UiConfig.ReferenceHeight)
+		scale.Value = math.clamp(fit, UiConfig.MinHudScale, 1)
+
+		local compact = math.min(viewport.X, viewport.Y) < UiConfig.CompactMaxSide
+		if compact == wasCompact then
+			return
+		end
+		wasCompact = compact
+		if typeof(compactAnchor) == "Vector2" then
+			object.AnchorPoint = if compact then compactAnchor else normalAnchor
+		end
+		if typeof(compactPosition) == "UDim2" then
+			local position = if compact then compactPosition else normalPosition
+			homes[object] = position
+			if not hudHidden then
+				object.Position = position
+			end
+			HudMotion.setHome(object, position)
 		end
 	end
 	update()
@@ -292,6 +374,18 @@ function HudMotion.isOpen(modal: GuiObject): boolean
 	return table.find(modalStack, modal) ~= nil
 end
 
+local function edgeOffset(object: GuiObject, edge: Edge): UDim2
+	local size, margin = object.AbsoluteSize, Motion.EdgeMargin
+	if edge == "Left" then
+		return UDim2.fromOffset(-(size.X + margin), 0)
+	elseif edge == "Right" then
+		return UDim2.fromOffset(size.X + margin, 0)
+	elseif edge == "Top" then
+		return UDim2.fromOffset(0, -(size.Y + margin))
+	end
+	return UDim2.fromOffset(0, size.Y + margin)
+end
+
 -- Sub-panel bertanda Attribute "MotionEdge" ("Top"/"Left"/"Right"/"Bottom") meluncur masuk dari tepinya
 -- sejauh ukurannya sendiri (pola Shop/Classes: tab bar dari atas, preview dari kanan, dst.).
 local function slideEdgePanels(modal: GuiObject)
@@ -299,27 +393,21 @@ local function slideEdgePanels(modal: GuiObject)
 		local edge = object:GetAttribute("MotionEdge")
 		if object:IsA("GuiObject") and type(edge) == "string" then
 			local home = homeOf(object)
-			local size, margin = object.AbsoluteSize, Motion.EdgeMargin
-			local offset = if edge == "Left"
-				then UDim2.fromOffset(-(size.X + margin), 0)
-				elseif edge == "Right" then UDim2.fromOffset(size.X + margin, 0)
-				elseif edge == "Top" then UDim2.fromOffset(0, -(size.Y + margin))
-				else UDim2.fromOffset(0, size.Y + margin)
-			object.Position = home + offset
+			object.Position = home + edgeOffset(object, edge :: Edge)
 			play(object, "Edge", Motion.EdgePanel, { Position = home }, Motion.EdgePanelDelay)
 		end
 	end
 end
 
 local function animateIn(modal: GuiObject, swapping: boolean)
-	local scale = motionScale(modal, "MotionScale")
+	local scale = motionScale(modal, "ModalScale")
 	local home = homeOf(modal)
 	modal.Visible = true
 	if swapping then
 		-- Swap: modal baru turun sedikit dari atas tanpa miring.
 		cancel(scale, "Scale")
 		cancel(modal, "Tilt")
-		scale.Scale = 1
+		scale.Value = 1
 		modal.Rotation = 0
 		modal.Position = home - UDim2.fromOffset(0, Motion.SwapDrop)
 		play(modal, "Move", Motion.SwapIn, { Position = home })
@@ -327,9 +415,9 @@ local function animateIn(modal: GuiObject, swapping: boolean)
 		-- Tilt-settle: skala kecil + miring tipis -> tegak dengan overshoot halus.
 		cancel(modal, "Move")
 		modal.Position = home
-		scale.Scale = Motion.ModalStartScale
+		scale.Value = Motion.ModalStartScale
 		modal.Rotation = Motion.ModalTilt
-		play(scale, "Scale", Motion.ModalIn, { Scale = 1 })
+		play(scale, "Scale", Motion.ModalIn, { Value = 1 })
 		play(modal, "Tilt", Motion.ModalIn, { Rotation = 0 })
 	end
 	if modal:IsA("CanvasGroup") then
@@ -345,10 +433,11 @@ local function animateIn(modal: GuiObject, swapping: boolean)
 end
 
 local function animateOut(modal: GuiObject, motion: MotionInfo)
+	HudMotion.hideTooltip()
 	local token = (closeTokens[modal] or 0) + 1
 	closeTokens[modal] = token
 	cancel(modal, "Move")
-	local tween = play(motionScale(modal, "MotionScale"), "Scale", motion, { Scale = Motion.ModalStartScale })
+	local tween = play(motionScale(modal, "ModalScale"), "Scale", motion, { Value = Motion.ModalStartScale })
 	if modal:IsA("CanvasGroup") then
 		play(modal, "Fade", motion, { GroupTransparency = 1 })
 	end
@@ -418,10 +507,10 @@ end
 function HudMotion.showPopover(popover: GuiObject)
 	openPopovers[popover] = true
 	closeTokens[popover] = (closeTokens[popover] or 0) + 1
-	local scale = motionScale(popover, "MotionScale")
-	scale.Scale = Motion.PopoverStartScale
+	local scale = motionScale(popover, "ModalScale")
+	scale.Value = Motion.PopoverStartScale
 	popover.Visible = true
-	play(scale, "Scale", Motion.PopoverIn, { Scale = 1 })
+	play(scale, "Scale", Motion.PopoverIn, { Value = 1 })
 	local list = popover:FindFirstChild("StaggerList", true)
 	if list and list:IsA("GuiObject") then
 		HudMotion.staggerIn(list, 0)
@@ -435,8 +524,8 @@ function HudMotion.hidePopover(popover: GuiObject)
 	openPopovers[popover] = nil
 	local token = (closeTokens[popover] or 0) + 1
 	closeTokens[popover] = token
-	local tween = play(motionScale(popover, "MotionScale"), "Scale", Motion.PopoverOut, {
-		Scale = Motion.PopoverStartScale,
+	local tween = play(motionScale(popover, "ModalScale"), "Scale", Motion.PopoverOut, {
+		Value = Motion.PopoverStartScale,
 	})
 	tween.Completed:Connect(function(state)
 		if state == Enum.PlaybackState.Completed and closeTokens[popover] == token then
@@ -474,15 +563,49 @@ function HudMotion.staggerIn(list: GuiObject, startDelay: number)
 		end
 		local delay = startDelay + (index - 1) * Motion.StaggerDelay
 		local scale = motionScale(item, "StaggerScale")
-		scale.Scale = 0.85
-		play(scale, "Stagger", Motion.Stagger, { Scale = 1 }, delay)
+		scale.Value = 0.85
+		play(scale, "Stagger", Motion.Stagger, { Value = 1 }, delay)
 		local content = item:FindFirstChild("Content")
 		if content and content:IsA("GuiObject") then
-			local home = content.Position
+			local home = homeOf(content)
 			content.Position = home - UDim2.fromOffset(Motion.StaggerOffset, 0)
 			play(content, "Stagger", Motion.Stagger, { Position = home }, delay)
 		end
 	end
+end
+
+-- ===== Panel tepi tanpa modal =====
+
+-- Panel meluncur masuk/keluar dari tepinya tanpa blur/dim (bar Staging, toast).
+function HudMotion.slideIn(object: GuiObject, edge: Edge)
+	closeTokens[object] = (closeTokens[object] or 0) + 1
+	local home = homeOf(object)
+	if not object.Visible then
+		object.Position = home + edgeOffset(object, edge)
+		object.Visible = true
+	end
+	play(object, "Edge", Motion.EdgePanel, { Position = home })
+end
+
+function HudMotion.slideOut(object: GuiObject, edge: Edge)
+	if not object.Visible then
+		return
+	end
+	local token = (closeTokens[object] or 0) + 1
+	closeTokens[object] = token
+	HudMotion.hideTooltip()
+	local tween = play(object, "Edge", Motion.EdgePanelOut, { Position = homeOf(object) + edgeOffset(object, edge) })
+	tween.Completed:Connect(function(state)
+		if state == Enum.PlaybackState.Completed and closeTokens[object] == token then
+			object.Visible = false
+			object.Position = homeOf(object)
+		end
+	end)
+end
+
+-- Geser penanda pilihan (segmen/tab) ke posisi baru.
+function HudMotion.slideTo(object: GuiObject, position: UDim2)
+	play(object, "Segment", Motion.Segment, { Position = position })
 end
 
 -- ===== Navigasi & ganti isi =====
@@ -503,6 +626,7 @@ end
 -- Ganti isi panel dengan cross-fade singkat (pudar -> `update()` -> muncul). Tanpa CanvasGroup, isi
 -- langsung diganti lalu diberi pop kecil agar perubahan tetap terasa.
 function HudMotion.crossFade(panel: GuiObject, update: () -> ())
+	HudMotion.hideTooltip()
 	if not panel:IsA("CanvasGroup") then
 		update()
 		HudMotion.pop(panel, 1.04)
@@ -522,17 +646,18 @@ end
 -- "Pop": skala melonjak lalu kembali (angka hitung mundur, mata uang bertambah, hadiah).
 function HudMotion.pop(object: GuiObject, peak: number?)
 	local scale = motionScale(object, "PopScale")
-	scale.Scale = peak or Motion.PopScale
-	play(scale, "Pop", Motion.Pop, { Scale = 1 })
+	scale.Value = peak or Motion.PopScale
+	play(scale, "Pop", Motion.Pop, { Value = 1 })
 end
 
 -- Hitung naik/turun teks angka dari `from` ke `to`; `format` mengubah angka bulat jadi teks.
 function HudMotion.countTo(label: TextLabel, from: number, to: number, format: (number) -> string)
+	counterFormats[label] = format
 	local value = counters[label]
 	if not value then
 		local created = Instance.new("NumberValue")
 		created.Changed:Connect(function(current)
-			label.Text = format(math.round(current))
+			label.Text = counterFormats[label](math.round(current))
 		end)
 		counters[label] = created
 		value = created
@@ -615,54 +740,138 @@ end
 
 -- ===== Micro-interactions =====
 
+local function showTooltip(owner: GuiObject, content: Tooltip)
+	local text = if type(content) == "function" then content() else content
+	if not text or text == "" then
+		return
+	end
+	ensureOverlay()
+	local tip = tooltipLabel :: TextLabel
+	tip.Text = text
+	tooltipOwner = owner
+	if tooltipOwnerGone then
+		tooltipOwnerGone:Disconnect()
+	end
+	-- Baris daftar bisa dihancurkan saat data berubah; tooltip tidak boleh tertinggal.
+	tooltipOwnerGone = owner.Destroying:Connect(function()
+		HudMotion.hideTooltip(owner)
+	end)
+
+	local camera = Workspace.CurrentCamera
+	local viewport = if camera
+		then camera.ViewportSize
+		else Vector2.new(UiConfig.ReferenceWidth, UiConfig.ReferenceHeight)
+	local position = owner.AbsolutePosition + Vector2.new(0, GuiService:GetGuiInset().Y)
+	local size = owner.AbsoluteSize
+	local center = position + size * 0.5
+	local offset = Motion.TooltipOffset
+
+	local side = owner:GetAttribute("TooltipSide")
+	if type(side) ~= "string" then
+		side = if owner.AbsolutePosition.Y < Motion.TooltipTopMaxY
+			then "Bottom"
+			elseif center.X > viewport.X * 0.5 then "Left"
+			else "Right"
+	end
+
+	local goal, slide
+	if side == "Top" or side == "Bottom" then
+		-- Anchor mengikuti letak di layar supaya tooltip tidak keluar dari tepi kiri/kanan.
+		local ratio = math.clamp(center.X / math.max(viewport.X, 1), 0, 1)
+		local down = side == "Bottom"
+		tip.AnchorPoint = Vector2.new(ratio, if down then 0 else 1)
+		goal =
+			Vector2.new(position.X + size.X * ratio, if down then position.Y + size.Y + offset else position.Y - offset)
+		slide = Vector2.new(0, if down then -offset else offset)
+	else
+		local toLeft = side == "Left"
+		tip.AnchorPoint = Vector2.new(if toLeft then 1 else 0, 0.5)
+		goal = Vector2.new(if toLeft then position.X - offset else position.X + size.X + offset, center.Y)
+		slide = Vector2.new(if toLeft then offset else -offset, 0)
+	end
+
+	tip.Position = UDim2.fromOffset(goal.X + slide.X, goal.Y + slide.Y)
+	tip.Visible = true
+	play(tip, "Tip", Motion.Tooltip, {
+		Position = UDim2.fromOffset(goal.X, goal.Y),
+		BackgroundTransparency = Motion.TooltipTransparency,
+		TextTransparency = 0,
+	})
+end
+
+-- Sembunyikan tooltip; bila `owner` diisi, hanya jika tooltip itu miliknya.
+function HudMotion.hideTooltip(owner: GuiObject?)
+	if not tooltipOwner or (owner and owner ~= tooltipOwner) then
+		return
+	end
+	tooltipOwner = nil
+	if tooltipOwnerGone then
+		tooltipOwnerGone:Disconnect()
+		tooltipOwnerGone = nil
+	end
+	play(tooltipLabel :: TextLabel, "Tip", Motion.Tooltip, { BackgroundTransparency = 1, TextTransparency = 1 })
+end
+
+-- Teks aman untuk RichText (nama pemain boleh mengandung "<" atau "&").
+function HudMotion.escape(text: string): string
+	return (text:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"))
+end
+
+-- Tooltip bertajuk: judul tebal + baris penjelasan di bawahnya.
+function HudMotion.tip(title: string, ...: string): string
+	local lines = { `<font color="{Motion.TooltipTitleColor}"><b>{HudMotion.escape(title)}</b></font>` }
+	for _, line in { ... } do
+		table.insert(lines, HudMotion.escape(line))
+	end
+	return table.concat(lines, "\n")
+end
+
+-- Hover halus + tooltip opsional untuk panel/kartu non-tombol (keyboard & mouse saja).
+function HudMotion.bindHover(object: GuiObject, tooltip: Tooltip?, hoverScale: number?)
+	local scale = motionScale(object, "HoverScale")
+	local targetScale = hoverScale or Motion.CardHoverScale
+
+	object.MouseEnter:Connect(function()
+		if not usesPointer() then
+			return
+		end
+		play(scale, "Hover", Motion.Hover, { Value = targetScale })
+		if tooltip then
+			showTooltip(object, tooltip)
+		end
+	end)
+	object.MouseLeave:Connect(function()
+		play(scale, "Hover", Motion.Hover, { Value = 1 })
+		HudMotion.hideTooltip(object)
+	end)
+end
+
 -- Hover (keyboard & mouse saja) + umpan balik tekan + tooltip opsional.
-function HudMotion.bindButton(button: GuiButton, tooltip: string?)
+function HudMotion.bindButton(button: GuiButton, tooltip: Tooltip?)
 	local scale = motionScale(button, "HoverScale")
 	local hovering = false
-
-	local function hideTip()
-		local tip = tooltipLabel
-		if tip and tip:GetAttribute("Owner") == button:GetFullName() then
-			play(tip, "Tip", Motion.Tooltip, { BackgroundTransparency = 1, TextTransparency = 1 })
-		end
-	end
 
 	button.MouseEnter:Connect(function()
 		if not usesPointer() then
 			return
 		end
 		hovering = true
-		play(scale, "Hover", Motion.Hover, { Scale = Motion.HoverScale })
+		play(scale, "Hover", Motion.Hover, { Value = Motion.HoverScale })
 		if tooltip then
-			ensureOverlay()
-			local tip = tooltipLabel :: TextLabel
-			tip.Text = tooltip
-			tip:SetAttribute("Owner", button:GetFullName())
-			local position = button.AbsolutePosition
-			local size = button.AbsoluteSize
-			local inset = GuiService:GetGuiInset()
-			local x = position.X + size.X + Motion.TooltipOffset
-			local y = position.Y + inset.Y + size.Y / 2 - 14
-			tip.Position = UDim2.fromOffset(x - Motion.TooltipOffset, y)
-			tip.Visible = true
-			play(tip, "Tip", Motion.Tooltip, {
-				Position = UDim2.fromOffset(x, y),
-				BackgroundTransparency = 0.1,
-				TextTransparency = 0,
-			})
+			showTooltip(button, tooltip)
 		end
 	end)
 	button.MouseLeave:Connect(function()
 		hovering = false
-		play(scale, "Hover", Motion.Hover, { Scale = 1 })
-		hideTip()
+		play(scale, "Hover", Motion.Hover, { Value = 1 })
+		HudMotion.hideTooltip(button)
 	end)
 	button.MouseButton1Down:Connect(function()
-		play(scale, "Hover", Motion.Press, { Scale = Motion.PressScale })
+		play(scale, "Hover", Motion.Press, { Value = Motion.PressScale })
 	end)
 	button.Activated:Connect(function()
-		hideTip()
-		play(scale, "Hover", Motion.Hover, { Scale = if hovering then Motion.HoverScale else 1 })
+		HudMotion.hideTooltip(button)
+		play(scale, "Hover", Motion.Hover, { Value = if hovering then Motion.HoverScale else 1 })
 	end)
 end
 

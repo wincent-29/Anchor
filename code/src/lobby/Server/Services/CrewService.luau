@@ -16,6 +16,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Guard = require(ReplicatedStorage.Shared.Utils.Guard)
 local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimiter = require(ReplicatedStorage.Shared.Utils.RateLimiter)
+local StatsSummary = require(ReplicatedStorage.Shared.Utils.StatsSummary)
 local Types = require(ReplicatedStorage.Shared.Types)
 local CrewSession = require(ServerScriptService.ServerShared.CrewSession)
 local PlayerDataService = require(ServerScriptService.ServerShared.Services.PlayerDataService)
@@ -63,8 +64,11 @@ local function now(): number
 	return os.clock()
 end
 
-local function memberInfo(player: Player, crew: Crew?): Types.CrewMemberInfo
+-- `withStats`: hanya untuk penerima yang berhak melihat Quick Stats (sesama kru / host yang dimintai join).
+local function memberInfo(player: Player, crew: Crew?, withStats: boolean): Types.CrewMemberInfo
+	local profile = if withStats then PlayerDataService:GetProfile(player) else nil
 	return {
+		Stats = if profile then StatsSummary.of(profile.Stats) else nil,
 		UserId = player.UserId,
 		Name = player.DisplayName,
 		Class = if crew then PlayerDataService:GetEquippedClass(player) or Config.Classes.DefaultClass else nil,
@@ -142,12 +146,12 @@ local function snapshotFor(viewer: Player): { Types.CrewInfo }
 		pruneExpired(crew)
 		local members = {}
 		for _, member in crew.Members do
-			table.insert(members, memberInfo(member, crew))
+			table.insert(members, memberInfo(member, crew, crewOf[viewer] == crew))
 		end
 		local requests = {}
 		if crew.Host == viewer then
 			for player in crew.JoinRequests do
-				table.insert(requests, memberInfo(player))
+				table.insert(requests, memberInfo(player, nil, true))
 			end
 		end
 		table.insert(list, {

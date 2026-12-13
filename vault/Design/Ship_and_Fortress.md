@@ -14,11 +14,12 @@
 | **Figurehead** | Passive buff untuk **kapal** |
 
 - **Universal Ship Barrels:** Setiap barrel di kapal bersifat **universal** — satu barrel dapat menampung semua jenis raw resource (Makanan, Kayu, Amunisi) sekaligus ([[Systems_and_UX]]). Jumlah slot barrel di kapal ditentukan oleh komponen **Hull**.
-- **Arsitektur Modular Hull (Acuan Tier 1 — [[Ref_Ship_Beginner_Hull]]):**
+- **Arsitektur Modular Hull (Acuan Tier 1):**
+  - **Bentuk `StarterShip`:** lambung kayu gemuk membulat, panjang ±3× lebar; haluan lancip lebih tinggi dari tengah, buritan rata berbentuk U. Pagar tebal yang merendah di tengah, dek satu lantai tanpa kabin, satu tiang bulat di tengah. Dua bukaan meriam (satu per sisi, **tidak sejajar**), 2 slot barrel dekat haluan, kemudi dekat buritan, tangga tali di starboard, daun kemudi berengsel besi, papan nama & lentera di buritan. Kayu hangat berserat PBR, besi aus, tali.
   - **Dek Datar (*Flat-Deck*):** Diutamakan untuk Hull awal agar pergerakan karakter di kapal bergerak tetap lancar dan intuitif di mobile.
   - **Titik Pasang Modular:** Setiap Hull menyediakan slot `Attachment` untuk **Helm** (buritan), **Sail** (tiang utama), **Figurehead** (ujung haluan / *bow*), **Cannon** (bukaan pagar lambung port/starboard), dan **Universal Barrel** (di dek), ditambah tangga tali (*rope ladder*) di sisi lambung untuk naik dari air.
 - **Transmog System:** Pemain bisa memakai stat dari Komponen A tetapi menampilkan visual dari skin Komponen B/C yang sudah dimiliki (mencegah tampilan kapal "berantakan" akibat build meta).
-- **Ship Nameplate:** Ditempatkan di papan buritan (*stern*) kapal agar pemain bisa menamai kapalnya sendiri untuk imersi/RP. **WAJIB** difilter menggunakan `TextService:FilterStringAsync` di server sebelum disimpan atau ditampilkan ke pemain lain ([[01_LLM_Rules]]).
+- **Ship Nameplate:** Ditempatkan di papan buritan (*stern*) kapal agar pemain bisa menamai kapalnya sendiri untuk imersi/RP. **WAJIB** difilter menggunakan `TextService:FilterStringAsync` di server sebelum disimpan atau ditampilkan ke pemain lain (`AGENTS.md`).
 
 ## 2. Sistem Repair Kapal (Bagian Hull Dinamis & 5 Tingkat Lubang Air)
 - **Representasi HP & Bagian Hull Dinamis:** Karena **Hull** adalah inti & bentuk fisik kapal, **jumlah bagian hull bersifat dinamis** — semakin besar Hull, semakin banyak bagian hull-nya (contoh Hull standar: `900 HP` dibagi menjadi `6 bagian` × `150 HP`). Total HP semua bagian tidak harus lebih besar dari total HP kapal.
@@ -44,9 +45,16 @@
   - **Kemudi:** prompt "Take the Helm" di `HelmSeat` (hanya anggota kru; `CanTouch`/`CanCollide` mati agar tidak auto-sit/tersangkut); lepas lewat aksi `LeaveHelm` (`E`, `Space`, `ButtonB`, atau tombol sentuh `Leave Helm`) — karakter berdiri mulus di tempat mengikuti kecepatan kapal **tanpa melompat**, dan kamera meluncur halus masuk/keluar Drone View. Saat di kemudi, kamera Drone View bisa diputar 360° & diatur sudut vertikal (`18°..72°`) sambil tetap menjaga jarak zoom konstan (klik kanan mouse / seret layar sentuh / stik kanan gamepad). Hanya satu juru mudi; pemain lain bebas bergerak di dek.
   - **Momentum Dek (`DeckCarry`):** saat pemain melompat di atas kapal yang sedang melaju/berbelok, simulasi bersama mempertahankan kecepatan linear + tangensial kapal dan kendali udara relatif terhadap dek selama berada di atas kapal; otomatis dilepas saat mendarat atau melompat keluar sisi kapal.
   - **2 Mode Gerak & Throttle W/S:** Kapal hanya memiliki 2 mode — **`Anchored`** (`TargetSpeed = 0`) dan **`Sailing`** (`TargetSpeed > 0`). Menekan `W` / `Speed +` menambah kecepatan target `+1` (tahan untuk auto-repeat sampai `MaxSpeed`), menekan `S` / `Speed -` mengurangi `-1` hingga `0` (`Anchored`); saat tombol dilepas, kecepatan tetap bertahan. Belok dengan `A`/`D` atau `<`/`>`; kapal tetap tidak bisa mundur.
-  - **Kandas:** dicek dari titik di depan haluan; dasar laut lebih dangkal dari `Draft` kapal = kandas. Setiap pulau dikelilingi **cincin beting** agar kapal kandas sebelum menabrak daratan. Damage hanya bila kapal masih di mode `Sailing` (`TargetSpeed > 0`) saat sudah berhenti.
+  - **Kandas (revisi user 2026-12-11):** kapal **hanya kandas saat ujung haluan benar-benar menyentuh daratan** (Part `Ground`, cek `ContactDistance` 2 stud + kecepatan × 0.06 dtk di depan haluan). Cincin beting (`Shoal`) kini hanya visual (`Grounding.ShoalGrounds = false`), sehingga kapal bisa **merapat ke pantai lalu berhenti (`Anchored`) tanpa dianggap kandas** — pemain bisa turun ke pulau. Saat menabrak daratan kapal berhenti cepat (`Deceleration 80`); kemudi tetap bisa dibelokkan (`× 0.6`) agar bisa lepas sendiri tanpa Push. Damage hanya bila kapal masih `Sailing` (`TargetSpeed > 0`) sambil menempel daratan.
   - **Push Ship:** prompt di kedua sisi lambung, muncul hanya saat kandas; mendorong kapal mundur pelan beberapa detik (cooldown).
   - **Server Authority:** simulasi kapal dijalankan bersama di server & klien (prediksi), jadi kemudi terasa instan tanpa memberi klien kuasa atas posisi kapal.
+
+### 3.1 Renang di Permukaan Ombak *(AI)* (permintaan user 2026-12-11)
+- Pemain yang jatuh/terjun ke laut berenang **di permukaan ombak yang terlihat** (bukan di Terrain Water tersembunyi di `SeaLevel - 3.8`), ikut naik-turun ombak Gerstner (`GameShared/SwimSimulation`, Server Authority + `time()`).
+- Cara kerja: root di bawah permukaan ombak → state `Swimming` dipaksa (state darat dimatikan sementara) + AlignPosition Y `SwimFloat` menahan root `1.1` stud di bawah permukaan; gerak horizontal tetap kontrol renang bawaan.
+- **Menyelam:** arahkan kamera/stik ke bawah (atau sudah > 6 stud di bawah) → tarikan permukaan dilepas.
+- **Keluar air:** tekan Jump di dekat permukaan → dorongan naik `42` stud/dtk, cukup untuk naik ke tepi pulau/Fort. Angka di `Config.Waves.Swim`.
+- Terrain Water sengaja tetap di bawah palung ombak agar visualnya tidak menembus ombak dan dek kapal tidak "kebanjiran" saat kapal turun di palung.
 
 ## 4. Sistem Meriam (Manual Minigame vs Cannoneer AI)
 - **Alur Manual:**
@@ -61,6 +69,7 @@
 
 ## 5. Fortress (Layer 1) & Merchant
 - **Jantung Sesi:** Markas tetap di pusat map (Layer 1). Bisa diperbaiki menggunakan **Kayu** dan di-upgrade menggunakan **Gold**. Jika HP Fort mencapai `0`, sesi berakhir (**Kalah**).
+- **Gaya Arsitektur Fortress & Dermaga:** ikuti [[World_Art_Rules]] bagian 5–6 (ukuran, kit modular, interior, kolisi, dermaga kayu). Dengan *footprint* yang sama, visual naik mengikuti level upgrade Fort: palisade kayu → benteng batu potong → citadel bertingkat *(AI)*.
 - **Pertahanan:** Diisi oleh [[Entities_and_AI|Fortress Garrison NPC]]. Tidak ada serangan berkala ke Fort saat eksplorasi — serangan besar ke Fort hanya terjadi pada **Final Siege** ([[Entities_and_AI]]).
 - **Merchant Fort:**
   - Tempat jual Treasure menjadi Gold, beli item/Garrison NPC, dan tukar Resource.

@@ -5,9 +5,10 @@
 -- State per kapal:
 --   * Predicted (Attribute di Part "Hull", hanya ditulis DI DALAM simulasi): TargetSpeed, Anchored, Steer,
 --     Speed, Yaw, Turn, Grounded, Health, PushTime, PushHandled, RespawnHandled, ThrottleHoldDir,
---     ThrottleTimer, PrevHelmUserId, PrevLeaveHelm, LeaveCount.
+--     ThrottleTimer, PrevHelmUserId, PrevLeaveHelm, LeaveCount, AtBoundary.
 --   * Kontrol server (Attribute di Configuration ReplicatedStorage.ShipControls.<NamaKapal>, ditulis server di
 --     luar simulasi): HelmUserId, PushCount, RespawnCount, DockCFrame.
+--   * Batas dunia (Attribute Workspace, ditulis BeaconService di luar simulasi): UnlockedLayer.
 -- State per karakter (Attribute di HumanoidRootPart, hanya ditulis DI DALAM simulasi):
 --   * DeckShip, DeckAir, DeckRelX, DeckRelZ, DeckPrevYaw, DeckRespawn.
 -- Input juru mudi: InputContext "ShipControls" di bawah Player (dibuat server) berisi InputAction Bool
@@ -21,11 +22,14 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local WaveMath = require(script.Parent.WaveMath)
+local HexGrid = require(script.Parent.HexGrid)
+local WaveMath = require(ReplicatedStorage.Shared.Ocean.WaveMath)
 
 local ShipsConfig = Config.Ships
 local WaveConfig = Config.Waves
 local SeaLevel = Config.World.SeaLevel
+local FogConfig = Config.World.Fog
+local HexRadius = Config.World.Map.HexRadius
 local MaxPitchRad = math.rad(WaveConfig.Buoyancy.MaxPitchDegrees)
 local MaxRollRad = math.rad(WaveConfig.Buoyancy.MaxRollDegrees)
 
@@ -160,11 +164,18 @@ local function readableContext(helmUserId: number): InputContext?
 	return contexts[helmUserId]
 end
 
--- Dasar laut di titik ini lebih dangkal dari Draft kapal?
-local function isShallow(point: Vector3, draft: number): boolean
-	local origin = Vector3.new(point.X, SeaLevel + 20, point.Z)
-	local result = Workspace:Raycast(origin, Vector3.new(0, -(20 + draft), 0), rayParams)
-	return result ~= nil and result.Position.Y > SeaLevel - draft
+-- Titik ini daratan (Part "Ground") yang lebih tinggi dari dasar lambung? Beting ("Shoal") hanya dihitung
+-- bila Grounding.ShoalGrounds = true; Terrain Water diabaikan.
+local function isLand(point: Vector3, draft: number): boolean
+	local origin = Vector3.new(point.X, SeaLevel + 30, point.Z)
+	local result = Workspace:Raycast(origin, Vector3.new(0, -(30 + draft), 0), rayParams)
+	if result == nil or result.Position.Y <= SeaLevel - draft then
+		return false
+	end
+	if result.Instance.Name == "Shoal" then
+		return ShipsConfig.Grounding.ShoalGrounds
+	end
+	return true
 end
 
 local function stepShip(entry: ShipEntry, dt: number)
@@ -265,9 +276,11 @@ local function stepShip(entry: ShipEntry, dt: number)
 		velocity = -forward * ShipsConfig.Push.Speed
 	else
 		local grounding = ShipsConfig.Grounding
-		local probeDistance = math.max(grounding.MinProbeDistance, speed * grounding.ProbeAheadTime)
-		grounded = isShallow(entry.BowProbe.WorldPosition + forward * probeDistance, stats.Draft)
-		if grounded then
+		local probeDistance = grounding.ContactDistance + speed * grounding.ProbeAheadTime
+		local touching = isLand(entry.BowProbe.WorldPosition + forward * probeDistance, stats.Draft)
+		-- Merapat & berhenti (Anchored) di pantai bukan kandas; kandas hanya bila masih didorong maju.
+		grounded = touching and (targetSpeed > 0 or speed > 0.05)
+		if touching then
 			speed = math.max(speed - grounding.Deceleration * dt, 0)
 			-- Memaksa target kecepatan > 0 saat kandas merusak lambung.
 			if speed == 0 and targetSpeed > 0 then
@@ -281,11 +294,36 @@ local function stepShip(entry: ShipEntry, dt: number)
 		-- Dynamic Turning: makin cepat, makin lambat beloknya. Kanan = yaw berkurang.
 		local ratio = speed / math.max(stats.MaxSpeed, 0.01)
 		local turnRate = stats.TurnSpeed * (1 - ratio * (1 - stats.MinTurnMultiplier))
-		local targetTurn = if grounded then 0 else -steer * turnRate
+		local targetTurn = -steer * turnRate * (if grounded then grounding.GroundedTurnMultiplier else 1)
 		turn = moveToward(turn, targetTurn, stats.TurnAcceleration * dt)
 		currentYaw += turn * dt
 		forward = forwardOf(currentYaw)
 		velocity = forward * speed
+	end
+
+	-- Boundary Fog: haluan menuju sel layer terkunci -> buang komponen kecepatan keluar (kapal meluncur
+	-- menyusuri batas); bila lambung sudah di dalam sel terkunci, dorong pelan ke arah pusat.
+	local unlocked = (Workspace:GetAttribute("UnlockedLayer") or 1) :: number
+	local bow = entry.BowProbe.WorldPosition + forward * FogConfig.BoundaryProbeAhead
+	local center = hull.Position
+	local hullLocked = HexGrid.layerAt(center.X, center.Z, HexRadius) > unlocked
+	local atBoundary = hullLocked or HexGrid.layerAt(bow.X, bow.Z, HexRadius) > unlocked
+	if atBoundary then
+		local inward = Vector3.new(-center.X, 0, -center.Z)
+		if inward.Magnitude > 1e-3 then
+			inward = inward.Unit
+			local outwardSpeed = -velocity:Dot(inward)
+			if outwardSpeed > 0 then
+				velocity += inward * outwardSpeed
+			end
+			if hullLocked then
+				velocity += inward * FogConfig.BoundaryPushSpeed
+			end
+			-- Speed mengikuti gerak maju nyata agar HUD & DeckCarry tidak mengira kapal masih melaju.
+			if pushTime <= 0 then
+				speed = math.min(speed, math.max(velocity:Dot(forward), 0))
+			end
+		end
 	end
 
 	-- Apung 4-titik mengikuti ombak Gerstner (Y + pitch/roll halus, deterministik memakai time()).
@@ -321,6 +359,7 @@ local function stepShip(entry: ShipEntry, dt: number)
 	hull:SetAttribute("Turn", turn)
 	hull:SetAttribute("Yaw", currentYaw)
 	hull:SetAttribute("Grounded", grounded)
+	hull:SetAttribute("AtBoundary", atBoundary)
 	hull:SetAttribute("Health", health)
 	hull:SetAttribute("PushTime", pushTime)
 	hull:SetAttribute("ThrottleHoldDir", holdDir)

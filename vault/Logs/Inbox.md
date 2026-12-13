@@ -1,15 +1,19 @@
 # Inbox — Ide, Ambiguitas Desain & Keputusan Terbuka
 
-Tempat menampung ide cepat dan detail yang masih perlu diputuskan sebelum implementasi. Setelah diputuskan, **merge langsung** ke file `Design/` atau `Content_Lists/` terkait ([[01_LLM_Rules]]) lalu hapus dari sini. Kembali ke [[00_Start_Here]].
+Tempat menampung ide cepat dan detail yang masih perlu diputuskan sebelum implementasi. Setelah diputuskan, **merge langsung** ke file `Design/` atau `Content_Lists/` terkait (`AGENTS.md`) lalu hapus dari sini. Kembali ke [[00_Start_Here]].
 
 ---
 
 ## Detail Kecil Tersisa (Untuk Diputuskan Saat Isi Config / Pra-Coding)
 1. **Repair Lubang Air vs HP Bagian Hull ([[Ship_and_Fortress]]):** Apakah menambal lubang dengan Kayu hanya menutup lubang + menghentikan DOT, atau juga memulihkan HP bagian hull?
-2. **Angka Balancing Mode ([[World_and_Enemies]]):** Kuota pulau `[I]` vs kosong `[~]` per layer dan durasi **Global Timer** untuk tiap mode (`Easy`/`Medium` 3 layer; `Hard`/`Extreme` 4 layer).
+2. **Angka Balancing Mode ([[World_and_Enemies]]):** Kuota pulau `[I]` vs kosong `[~]` per layer dan durasi **Global Timer** untuk tiap mode (`Easy`/`Medium` 3 layer; `Hard`/`Extreme` 4 layer). *(AI)* Kuota pulau sementara sudah dipakai Map Generator (`Config.Modes.IslandQuota`, lihat [[World_and_Enemies]]); tinggal dikonfirmasi user. Global Timer masih TBD.
 3. **Konfirmasi Poin Reroll Early–Mid ([[Core_Loop_and_Progression]]):** Saat ini dicatat bahwa setelah `UnlockedLateGame = true`, item/class Early–Mid **bisa ikut di-reroll juga** (semua upgradable kecuali Buff). Verifikasi ulang jika maksudnya berbeda.
 4. **Level Requirement Host ([[Core_Loop_and_Progression]]):** Setting host menyebut *Level Requirement*, tapi sistem level/EXP pemain belum didefinisikan di profil. Perlu diputuskan: level dihitung dari apa (EXP akhir sesi?) dan disimpan di mana. Sampai itu, CrewService belum punya filter level. *(AI)*
 5. **Istilah NPC Fort *(AI)*:** GDD menyebut `daftar role (untuk npc fortress)`. Setelah klarifikasi "Role hanya untuk AI Crew", apakah Fortress Garrison NPC juga memakai istilah Role, atau cukup "jenis NPC"? Sementara ditulis sebagai *Nama NPC Fort* di [[Classes_and_Buffs]].
-6. **Post-MVP (Deferred):** Fitur **Paid Courier** ([[Systems_and_UX]]) ditunda sampai pasca-MVP (nama tematik & lokasi penyimpanan di Fort akan ditentukan saat fitur ini diaktifkan).
+6. **Badan Pulau Lobby — SELESAI (user 2026-12-13):** seluruh pulau sudah dibangun ulang jadi teras balok batu ([[World_Art_Rules]] bagian 2) bersama dua dermaga baru; letak dan ketinggian 3 tingkat dipertahankan.
+7. **Layout HUD Survival *(AI)*:** gaya dunia dari referensi hutan berkabut sudah masuk [[World_Art_Rules]]. Tersisa: apakah susunan HUD-nya (HP kiri bawah, hotbar tengah bawah + kapasitas Bag, tombol buka Bag kanan bawah) mau dipakai untuk HUD Main Game dengan tema Style C?
+8. **Tenda ke-4 Outpost Plaza ([[Core_Loop_and_Progression]]):** user menyebut **4 tenda** (2026-12-13), tetapi baru 3 yang dirinci (Shipwright, Mystic, Black Market). Apa fungsi tenda ke-4?
+9. **Stok Crew AI bergilir ([[Entities_and_AI]]):** berapa lama satu stok bertahan dan berapa high-tier yang tampil? Titik yang tersedia 3. Stoknya sama untuk semua pemain, atau berbeda per pemain? *(AI: saran sama untuk semua, karena NPC-nya terlihat bersama.)*
+10. **Post-MVP (Deferred):** Fitur **Paid Courier** ([[Systems_and_UX]]) ditunda sampai pasca-MVP (nama tematik & lokasi penyimpanan di Fort akan ditentukan saat fitur ini diaktifkan).
 
 ---

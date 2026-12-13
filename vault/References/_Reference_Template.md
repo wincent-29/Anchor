@@ -7,17 +7,23 @@
 ## 1. Ringkasan Visual & Konteks
 - Deskripsi singkat apa yang ditampilkan referensi (2–3 poin padat).
 - Lampiran gambar lokal (jika ada): `![[nama_file.png]]`
+  - **Deskripsi gambar:** *(wajib di bawah tiap gambar; AI tidak boleh membuka file gambarnya, jadi tulis cukup lengkap)*
+    - **Komposisi:** sudut pandang, letak objek, pembagian layar.
+    - **Bentuk:** siluet, proporsi, susunan bagian.
+    - **Warna:** warna utama, sekunder, aksen, cahaya.
+    - **Detail:** bahan, sambungan, ornamen, teks yang terbaca.
+    - **Yang dipakai:** hal yang ditiru dan yang tidak berlaku untuk game kita.
 
 ## 2. Bedah Teknis di Roblox
 - **Mekanik & Alur Interaksi:** Cara fitur/efek ini bekerja dari sisi pemain (termasuk kontrol mobile).
 - **UI & Layout:** Komposisi, hierarki visual, tipografi, warna, animasi tween.
-- **Gaya Visual 3D / VFX / Audio:** Material, siluet low-poly, VFX native (`ParticleEmitter`/`Beam`/`Trail`/`TweenService`), karakter SFX.
+- **Gaya Visual 3D / VFX / Audio:** Tekstur/bahan, siluet, VFX native (`ParticleEmitter`/`Beam`/`Trail`/`TweenService`), karakter SFX.
 - **Ide Implementasi Scripting:** Service Roblox yang relevan (`CollectionService`, `TweenService`, `UserInputService`, `RemoteEvent`, Server Authority).
 - **Riset Konsep Asing** *(opsional, isi jika ada teknik baru)*.
 
 ## 3. Kebutuhan Aset Produksi
 - **Figma (UI/2D):** ...
-- **Blender (Low-Poly 3D):** ...
+- **Blender (Tekstur Lembut, World_Art_Rules → `.glb`):** ...
 - **ElevenLabs (SFX):** ...
 - **Native Roblox (VFX/Lighting):** ...
 

@@ -5,8 +5,6 @@ Catat bug implementasi, edge-case exploit, atau masalah performa mobile di sini.
 ---
 
 ## Open Bugs
-*(Belum ada bug — tahap implementasi `code/src/` belum dimulai.)*
-
 <!-- Template Entri Bug:
 ### [BUG-001] Judul Singkat Bug
 - **Severity:** `Critical` | `High` | `Medium` | `Low`
@@ -17,6 +15,37 @@ Catat bug implementasi, edge-case exploit, atau masalah performa mobile di sini.
 -->
 
 ## Fixed Bugs
+### [BUG-005] Tekstur laut melompat saat pemain berpindah
+- **Severity:** `Medium`
+- **Area:** `Game` (visual)
+- **Reproduksi:** Place 2 Play → berlayar/berenang > 20 stud: pola air tiba-tiba bergeser.
+- **Dampak / Root Cause:** ubin melompat per 20 stud, pola tekstur berulang per 70 stud (horizon 160). Peredaman tepi ombak juga ikut melompat.
+- **Status:** `[x] Fixed` (2026-12-13, `shared/Ocean/OceanRenderer`: lompatan = `TextureRepeat`)
+
+### [BUG-002] Bidang horizon laut terpotong 2048 stud, Terrain Water cyan terlihat di sudut
+- **Severity:** `Low`
+- **Area:** `Game` / `UI` (visual)
+- **Reproduksi:** Place 2 Play → lihat laut jauh dari ketinggian (Drone View tinggi / kamera debug): muncul pola tangga biru cyan di luar ubin ombak.
+- **Dampak / Root Cause:** `OceanController` membuat 4 Part horizon dengan lebar `HorizonSize = 4200`, tetapi ukuran Part Roblox dibatasi **2048 stud** per sumbu (`HorizonNorth` terbaca `2048 × 0.2 × 1820`). Sudut di luar horizon kosong sehingga Terrain Water (diisi seluas peta oleh `WorldService`) terlihat. Makin terasa sejak peta hex membesar (s.d. ±2000 stud dari pusat).
+- **Usulan Fix:** pecah tiap sisi horizon jadi beberapa Part ≤ 2048, atau pakai 1 MeshPart datar yang di-scale.
+- **Status:** `[x] Fixed` (2026-12-13, `shared/Ocean/OceanRenderer`: 8 bidang ≤ 2048 stud, `Terrain.WaterColor` disamakan dengan warna laut)
+
+### [BUG-004] Lobby tidak punya boat slip: kapal pemain & Staging tidak jalan
+- **Severity:** `High`
+- **Area:** `Lobby`
+- **Reproduksi:** Place 1 Play → Output: `[Plot] Tidak ada slip kosong untuk <pemain>`; tidak ada kapal di `Workspace.LobbyShips`.
+- **Dampak / Root Cause:** greybox dock lama dihapus saat Langkah Desain 1, sedangkan Fishbone Dock (LB-02) belum ada. Tanpa kapal, `CrewService.boardHostShip` mengembalikan `false` sehingga kru tidak bisa naik ke kapal host.
+- **Usulan Fix:** buat Fishbone Dock dengan 16 Part bertag `BoatSlip` (`SlipIndex 1..16`) + 16 Model bertag `PlotShowcase`, lalu `LobbyConfig.MaxPlayers = 16`.
+- **Status:** `[x] Fixed` (2026-12-13; Fishbone Dock 16 slip + 16 showcase dibangun, kapal & Staging teruji dengan 1 pemain)
+
+### [BUG-003] Kapal "stuck" kandas saat mendekati pulau, tidak bisa berhenti di pantai
+- **Severity:** `High`
+- **Area:** `Game` / `Physics`
+- **Reproduksi:** Place 2 → layarkan kapal ke pulau mana pun → kapal kandas di beting jauh sebelum daratan, flag `Grounded` tidak lepas, kemudi terkunci.
+- **Dampak / Root Cause:** probe kandas melihat 6–9 stud di depan haluan dan menghitung `Shoal` (puncak `-3`, lebih dangkal dari `Draft 4`) sebagai dangkal; saat kandas `targetTurn = 0` sehingga kapal tidak bisa belok keluar.
+- **Fix:** kandas hanya bila ujung haluan menyentuh Part `Ground`, beting diabaikan (opsional lewat `Grounding.ShoalGrounds`), `Anchored` di pantai bukan kandas, kemudi tetap aktif × 0.6.
+- **Status:** `[x] Fixed` (2026-12-11, `ShipSimulation.luau`, `ShipsConfig.luau`)
+
 ### [BUG-001] Invite ke pemain lain gagal "Player not found." saat uji Studio
 - **Severity:** `Medium`
 - **Area:** `Lobby`

@@ -1,82 +1,70 @@
 # Architecture: Asset Pipeline
 
-> [!NOTE]
-> **Status:** In Progress — alur UI Figma → `StarterGui` & alur 3D Blender 5.3 lokal → `.glb` → Open Cloud sudah jalan & terverifikasi (2026-12-11)  
-> Terkait: [[00_Start_Here]] | [[01_LLM_Rules]] | [[Rojo_and_MCP_Workflow]] | [[_Reference_Template]]
+> **Status:** Aktif — alur UI Figma Style C → `StarterGui` & alur 3D Blender 5.3 lokal → `.glb` PBR → Open Cloud → Studio sudah terverifikasi.
 
-## 1. Alur Kerja Aset End-to-End
-```text
-[Gemini / Video / Game Ref]
-        │
-        ▼
-[vault/References/]  ──► Bedah mekanik, layout, gaya & "Takeaways"
-        │
-        ├──► UI & 2D Icons  ──► [Figma] ──► Export PNG/9-Slice ──► Roblox Studio UI
-        ├──► Audio & SFX    ──► [ElevenLabs] ──► Trim/Normalize ──► Upload Audio + Pitch Variance
-        ├──► 3D Low-Poly    ──► [Blender] ──► Blockout -> Stylized Low-Poly -> FBX/GLTF ──► Studio Prefab (+ Tags)
-        └──► VFX & Animasi  ──► [Native Roblox] (ParticleEmitter, Beam, Trail, TweenService)
-```
+## A. Referensi Baru (`vault/References/`)
+- Gambar kiriman user disimpan di `References/Images/` (**tidak boleh dibuka AI**) dan dibedah di `References/Ref_*` memakai [[_Reference_Template]] lengkap dengan blok **Deskripsi gambar** + tautan `[[wikilinks]]` ke file `Design/` terkait. Agen tidak membuka catatan `Ref_*` tanpa diberi user, jadi keputusan yang disetujui **wajib** di-merge (gaya dunia → [[World_Art_Rules]]; mekanik & ukuran → `Design/`). Referensi yang sudah selesai di-merge dipindahkan ke `References/Archive/`.
 
-## 2. Standar per Jenis Aset
-
-### A. Referensi (`Gemini` -> `vault/References/`)
-- Setiap gambar referensi (termasuk hasil generate Gemini), video, atau link game disimpan & dibedah memakai [[_Reference_Template]].
-- Wajib punya tautan `[[wikilinks]]` ke file `Design/` terkait agar keputusan visual langsung menyatu dengan desain.
-
-### B. UI & 2D Art (`Figma`)
-- **Tema & Layout (Preferensi User — [[Ref_UI_Thematic_Layout_and_Lobby]], [[Ref_UI_Pirate_Sailing_HUD]]):**
-  - Tema bajak laut konsisten (kayu, tali, perkamen, kain layar/pita, kompas, kuningan/emas, besi tua) — **hindari** tampilan flat/minimalis korporat.
-  - **Layout minimal & tidak overwhelm:** tengah layar terbuka, tombol tepi rapi (±3 per sisi), modal fokus satu tugas dengan latar `BlurEffect`, serta pola **3D Stage Preview** untuk Shop/Class/Ship dan **Master-Detail** untuk Quests.
-- **Ramah Mobile:** Tombol ukuran nyaman disentuh jari (≥44px), tata letak responsif (`UIAspectRatioConstraint`, `UIScale`, `UIListLayout`), hindari teks kecil menumpuk.
-- Gunakan **9-Slice** (`SliceCenter`) untuk panel/bingkai berornamen & tombol pita agar tajam di semua resolusi tanpa boros tekstur.
-- **Animasi UI (`TweenService`):** Ikuti spesifikasi [[Ref_UI_Animation_System]] — durasi *snappy* (`0.15–0.30s`), 4 container *HUD Retraction*, `BlurEffect` modal, *camera overlay* untuk 3D Stage, pembatalan tween saat klik cepat, dan hindari *nested* `CanvasGroup` di mobile.
-
-- **Alur Figma → Roblox Studio (UI)** *(dipakai sejak 2026-12-11)*:
-  1. Di Figma, buat potongan **tanpa teks** dari tiap bingkai/tombol (section `RobloxExport` di halaman `Lobby HUD v2`); teks tetap `TextLabel` di Studio.
-  2. Ekspor PNG 2x. Ekspor lewat Figma MCP datang di atas **latar putih** → buang latar (color-to-alpha terhadap warna sudut, hanya area yang tersambung ke tepi). File di `code/assets/ui/` (asli di `raw/`).
-  3. Upload sebagai Image (Studio MCP `upload_image` dari `http://localhost`, karena URL Figma ditolak) → dapat `rbxassetid`.
-  4. Bangun objeknya di `StarterGui` (ImageLabel/ImageButton; panel memakai 9-slice: `ScaleType = Slice`, `SliceScale = 0.5` karena 2x). Kode hanya menyambung lewat nama.
-  - **Jebakan:** ScreenGui wajib `ZIndexBehavior = Sibling`; gambar latar jangan dipasang di dalam TextLabel (anak menimpa teks induk); isi kontainer ber-`UIListLayout` dipisah ke frame dalam agar latar tidak ikut diatur layout. Aset Image tidak bisa dihapus dari Roblox — upload hanya yang sudah final.
-- **Aset UI Style C yang sudah di-upload** (sumber: `code/assets/ui/`):
+## B. UI & 2D Art (`Figma` → `StarterGui` Studio)
+- **Gaya Resmi = Style C:** Perkamen tropis cerah bertepi aus/lukisan tangan, kuningan, kayu madu, segel lilin merah, teks serif merah marun. Tengah layar selalu terbuka; tombol mobile ≥ 44 px; panel & pita memakai **9-Slice**; teks tetap `TextLabel` + `UIStroke` (bahasa Inggris).
+- **Gaya Ikon:** Objek bajak laut ilustratif 3D agak "gemuk" agar siluetnya jelas di HP, *soft/cel shading* satu arah cahaya, outline gelap tegas, warna hangat (kayu/emas/merah/perkamen — **hindari biru/toska dominan** agar kontras di atas laut), cukup 1 detail khas per ikon.
+- **Animasi UI (`Shared/Ui/HudMotion`):** Durasi *snappy* (`0.15–0.30s`), *4-way HUD retraction*, `BlurEffect` + dim modal, *tilt-settle* & *modal swap* (tanpa tumpuk), pembatalan tween saat klik cepat, hindari *nested* `CanvasGroup` di mobile.
+- **Alur Impor Figma → Studio:**
+  1. Ekspor potongan **tanpa teks** PNG `2x` (`code/assets/ui/`, buang latar putih dari sudut bila lewat Figma MCP).
+  2. Upload sebagai **Image** (`upload_image` via `http://localhost` atau Open Cloud `assetType: "Image"`, jangan `"Decal"`).
+  3. Rakit sebagai objek nyata di `StarterGui` (`ScaleType = Slice`, `SliceScale = 0.5` karena `2x`).
+  - **Jebakan:** `ScreenGui.ZIndexBehavior = Sibling`; jangan taruh gambar latar sebagai anak `TextLabel`; pisahkan frame isi ber-`UIListLayout` dari gambar latar. Upload hanya gambar final.
+- **Aset UI Style C Terupload (`code/assets/ui/`):**
 
   | Potongan | Asset ID | SliceCenter (px) |
   |---|---|---|
-  | Medallion | `rbxassetid://100721974108823` | — |
-  | WaxSeal | `rbxassetid://135761698781382` | — |
+  | Medallion / WaxSeal | `rbxassetid://100721974108823` / `135761698781382` | — |
   | Panel | `rbxassetid://101124266439118` | `52, 52, 526, 580` |
-  | HeaderPlaque | `rbxassetid://114119666748192` | — |
+  | HeaderPlaque / PlayScroll / WoodButton | `rbxassetid://114119666748192` / `103513137610368` / `93173260250362` | — |
   | Ribbon | `rbxassetid://124218359670713` | `44, 34, 402, 142` |
-  | PlayScroll | `rbxassetid://103513137610368` | — |
-  | CurrencyFrame | `rbxassetid://136106546767598` | `52, 44, 502, 132` |
-  | WoodButton | `rbxassetid://93173260250362` | — |
+  | CurrencyFrame / BlackPearlFrame | `rbxassetid://136106546767598` / `83214087647471` | `52, 44, 502, 132` |
   | Row | `rbxassetid://88634101039668` | `60, 30, 398, 84` |
+  | Icon Pearl / BlackPearl | `rbxassetid://86573359882748` / `128581324134393` | — |
   | Icon Classes / Inventory / Invite | `rbxassetid://122919063624617` / `124475215780844` / `88097319354594` | — |
-  | Icon Logbook / Shop / Quest | *belum diekspor* (masih glyph emoji) | — |
+  | Play: PlayPanelWide / StagingBar | `rbxassetid://99318444331239` / `79434940226904` | — (Stretch) |
+  | Play: CardDefault / CardSelected / CardLocked | `rbxassetid://82079903472045` / `122565389811749` / `133099756172819` | — (Stretch) |
+  | Play: SlotFilled / SlotEmpty / SlotLocked / SlotAi | `rbxassetid://73886029062901` / `117990936179376` / `72963056054838` / `133831031450703` | — (Stretch) |
+  | Play: ButtonRed / ButtonRedSmall / ButtonWood / ButtonWoodSmall / SquareWood | `rbxassetid://121896916241581` / `70606885133340` / `98585668345700` / `95165066650918` / `73813227227315` | — (Stretch) |
+  | Play: RowPlain / StatTile / SegmentTray | `rbxassetid://137926001787916` / `136804539184083` / `135014701250436` | — (Stretch) |
+  | Play: CompassMark / RopeH / RopeV / RopeHang | `rbxassetid://102204157888528` / `96337311110127` / `129900202458810` / `78908279014695` | — (Stretch) |
+  | Play: ModeEasy / Medium / Hard / Extreme | `rbxassetid://98854099821110` / `77029703452365` / `140231731886880` / `115204722572684` | — (Stretch) |
+  | Play: IconLock / Cannon / Hammer / Star | `rbxassetid://82599751830475` / `129269340468515` / `130239775872696` / `80364574061999` | — (Stretch) |
+  | Icon Logbook / Shop / Quest | *belum diekspor* (sementara glyph) | — |
 
-### C. Audio & SFX (`ElevenLabs`)
-- Fokus pada SFX *crunchy* & memuaskan (*cannon fire*, *perfect hit ding*, *wood repair hammer*, *water leak splash*, *beacon light*, *UI wooden click*).
-- **Anti-Repetitif (Wajib di Kode):** Variasikan `PlaybackSpeed` (misal `0.92 – 1.08`) setiap kali memutar SFX berulang (tembakan, perbaikan, langkah, hit).
+## C. Audio (`ElevenLabs`) & VFX (`Native Roblox`)
+- **Audio:** Fokus SFX *crunchy* (tembakan meriam, *perfect hit ding*, palu kayu, cipratan bocor, klik kayu UI). Wajib variasikan `PlaybackSpeed` (`0.92–1.08`) di kode agar tidak repetitif.
+- **VFX:** Dilarang bake simulasi berat dari Blender. Wajib native Roblox (`ParticleEmitter`, `Beam`, `Trail`, `Highlight`, `TweenService`) dengan batas partikel ramah mobile.
 
-### D. 3D Models (`Blender` 5.3 Lokal → Open Cloud → Studio)
-- **Gaya Visual:** *Stylized low-poly* kartun kayu hangat (selaras [[Ref_Ship_Beginner_Hull]] & [[Ref_UI_Pirate_Sailing_HUD]]), dan lautan **semi-stylized ala *Sea of Thieves*** (keputusan user 2026-12-11).
-- **Preferensi Tool User (2026-12-11):** Bangun model di **Blender 5.3 lokal** (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`), ekspor `.glb` (beserta file `.blend` sumber) ke `code/assets/models/`, lalu kirim ke Studio via Open Cloud (`rbx-import-asset`). **Jangan pakai Ropilot dan jangan generate mesh langsung di Studio MCP.**
-- **Tahap Produksi:** Mulai dari **blockout** untuk uji skala gameplay (lebar dek kapal, jarak meriam, ukuran pulau hex) sebelum *polishing* detail.
-- **Alur Impor & Perbaikan Wajib (`rbx-import-asset`):**
-  1. Cek batas segitiga (maks 20.000 tris/mesh; maks 256 bone/Skinned Mesh). Simpan `.blend` & ekspor `.glb` (Y-up, PBR embedded) ke `code/assets/models/` (folder sudah di-approve di MCP Permissions Place 2).
-  2. Upload lewat `open_cloud_invoke` (`POST /assets/v1/assets`, `assetType: "Model"`) → poll operasi → `insert_asset` di mode Edit.
-  3. **Verifikasi & perbaiki selalu:** glTF/GLB datang pada skala `1 m = 1 stud` (kalikan `1 / 0.28` ≈ `3.5714×`), rotasi Y acak, `Anchored = false`, dan warna polos tanpa tekstur sering di-reset ke abu-abu `(163, 162, 165)` (pulihkan dari nilai sRGB). Tutup edit dengan `ChangeHistoryService:SetWaypoint`.
-  4. **Jebakan runtime:** `SurfaceAppearance.ColorMap` tidak bisa dibaca `LocalScript` (lacking capability Plugin) — catat ID tekstur di `Config` bila perlu dipakai ulang di skrip klien.
-- **Aset 3D Blender yang sudah di-upload** (sumber: `code/assets/models/`):
+## D. 3D Models (`Blender 5.3 Lokal` → `.glb` PBR → Open Cloud → Studio)
+- **Aturan Utama:** Semua model (bangunan, benteng, dermaga, tebing, pohon, prop, kapal) dibuat di `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe` dengan tekstur PBR lembut sesuai [[World_Art_Rules]] bagian 1 (**Base Color + Normal + Roughness**, + Metallic untuk logam) pada skala `scale_length = 1.0` (`1 unit = 1 stud`), disimpan `.blend` + `.glb` di `code/assets/models/`. Jangan pakai Ropilot / mesh generator Studio. Laut tetap semi-stylized Skinned Mesh.
+- **Anggaran Tekstur & Geometri *(AI)*:**
+  - Tekstur `1024×1024` untuk trim sheet bersama / aset hero; `512×512` untuk prop kecil. Gunakan ulang trim sheet antar-model agar hemat memori HP. Bake shader prosedural ke gambar PNG sebelum ekspor.
+  - Bentuk utama & bingkai memakai geometri nyata + **bevel**; detail mikro di Normal map. Target: modul tebing/pantai `500–3.000` tris, prop kecil `500–2.000` tris, pohon/prop besar `2.000–6.000`, potongan kit bangunan `100–1.000`, satu bangunan rakitan utuh termasuk interior `3.000–10.000` (Crew Hall/Fort boleh sampai ±`30.000` total) (batas keras `20.000` tris/mesh, `256` bone/Skinned Mesh).
+- **Alur Impor & Perbaikan Wajib:**
+  1. Upload via `open_cloud_invoke` (`POST /assets/v1/assets`, `assetType: "Model"`) → poll operasi → `insert_asset` di mode Edit.
+  2. Reset rotasi Y acak dari `insert_asset`, set `Anchored = true`, atur `CollisionFidelity` efisien (`Box`/`Hull` atau Part kolisi tak terlihat untuk bangunan).
+  3. Untuk daun/pelepah *alpha cutout*: di Blender sambung `TexImage.Alpha → Math(GREATER_THAN, 0.5) → PrincipledBSDF.Alpha` (+ *edge color bleed* pada piksel transparan); di Studio set `SurfaceAppearance.AlphaMode = Enum.AlphaMode.Transparency`, `DoubleSided = true`, `CanCollide = false`, dan **hapus `PackageLink`** pada master prefab. Akhiri dengan `ChangeHistoryService:SetWaypoint`.
+  4. **Jebakan runtime:** `SurfaceAppearance.ColorMap` tidak bisa dibaca `LocalScript` — simpan ID tekstur di `Config` jika dibutuhkan klien.
+- **Aset 3D Terupload (`code/assets/models/`):**
 
-  | Aset | Asset ID Model | Lokasi di Place 2 | Catatan |
+  | Aset | Asset ID Model | Lokasi | Catatan & ID Tekstur PBR |
   |---|---|---|---|
-  | `PirateBarrel` | `139578843051711` | `Workspace.PirateBarrel` (uji impor) | 1.696 tris, 4 mesh, tinggi 3.50 studs |
-  | `OceanPatch` | `104191155213467` | `ReplicatedStorage.Assets.OceanPatch` | 392 tris, 225 bone, `280×280` studs (`ColorMap 88191008461045`, `NormalMap 137112689860852`, `RoughnessMap 75366556833955`) |
+  | `PirateBarrel` | `139578843051711` | Place 2 `Workspace.PirateBarrel` | 1.696 tris, 4 mesh, tinggi 3.50 studs |
+  | `OceanPatch` (v2) | `131114822466717` | Place 1 & 2 `ReplicatedStorage.Assets` | 288 tris, 169 bone, `288×288` studs, tekstur berulang tiap 72 stud (Col `75189364254085`, Nrm `111904985487310` (diunggah terpisah, dipasang manual), Rgh `80966154659108`). Setelah impor: `ScaleTo` ×3,5714, kosongkan `MetalnessMap`. Skrip: `source/ocean_tex.py`, `source/ocean_patch.py` |
+  | `AO_CanopyTree` | `87959916042294` | Place 1 `ReplicatedStorage.Assets.Nature` | 4.921 tris, 3 mesh, `28.2×26.5×25.6` studs (`Bark`: `99688564306332` / `77187807015695` / `85844579319027`; `LeafBranches` Alpha: `95168439267921` / `137307677548415` / `99191726569124`; `FoliageCore`: `129310341479316` / `80421567792651` / `109305040430448`) |
+  | `AO_PalmTall` | `107444829385642` | Place 1 `ReplicatedStorage.Assets.Nature` | 2.758 tris, 2 mesh, `18.7×26.8×18.5` studs (`PalmBark`: `108308676190901` / `75960553778234` / `119303606450232`; `PalmFronds` Alpha: `84604243429934` / `117159273647315` / `123081844929184`) |
+  | `AO_PalmTwin` | `104812967692905` | Place 1 `ReplicatedStorage.Assets.Nature` | 4.403 tris, 2 mesh, `24.2×23.1×20.0` studs (berbagi tekstur PBR `AO_PalmTall`) |
+  | `AO_TropicalBush` | `74420958144966` | Place 1 `ReplicatedStorage.Assets.Nature` | 1.520 tris, 2 mesh, `8.0×4.8×7.3` studs (`LeavesAndFlowers` Alpha: `95685566980173` / `115924911177213` / `131460696272785`; berbagi `FoliageCore`) |
+  | `AO_CoastalRock` | `108321397360859` | Place 1 `ReplicatedStorage.Assets.Nature` | 1.178 tris, 1 mesh, `10.6×8.1×9.5` studs (`CoastalRock`: `102550915598241` / `90407382297239` / `122510131586578`) |
+  | `FishboneDockKit` (v2) | `73137479799691` | Place 1 `ServerStorage.Assets.FishboneDockGenerator.Kit` + `Lobby.Docks.HarbourPlatform` | 24 modul, 56–3.892 tris per mesh; pivot = permukaan lantai. `DockWood` `1024`: `91833775971644` / `129307630817672` / `93618611629057`. Generator: `code/assets/generators/FishboneDock.luau` (salin manual ke Studio) |
+  | `LobbyIsland` | `118115836240026` | Place 1 `Lobby.Island.Meshes` | 13 mesh, ±10 ribu tris total. `Rock`: `100250709840703` / `94969937811970` / `114637141570340`; `Grass`: `96724590523996` / `108198770368489` / `102565049097012`; `Sand`: `87541085824770` / `100047097317076` / `126387264551243`. Skrip Blender & tekstur kedua kit: `code/assets/models/source/` |
+  | `LobbyCrewHall` (revisi 3) | `115173797922465` | Place 1 `Lobby.CrewHall` | 21 mesh, 26.492 tris, koordinat mesh = koordinat dunia Lobby. `Plaster` `512`: `132706073220568` / `118442746912471` / `86030120682443`; `RoofTile` `1024×512`: `91113853084457` / `77205758275555` / `80437318584270`; `Paper` (peta, quest, poster kru): `110314881647852` / `128793549334069` / `118440970589429`; `Cloth` `512`: `138852876533107` / `89139362194766` / `70922601298277` ; kayu, logam, & batu berbagi `DockWood`, `DockTrim`, `Rock` |
+  - **MetalnessMap setelah impor:** importir Roblox membuat `MetalnessMap` putih (logam penuh) walau `metallicFactor = 0` di `.glb`. Kain dan kertas jadi abu-abu. Kosongkan `SurfaceAppearance.MetalnessMap` untuk semua bahan selain logam.
 
-- **Ramah Mobile:** Jaga *triangle count* rendah, minimalkan jumlah material/draw calls, atur `CollisionFidelity` efisien (`Box`/`Hull`).
-- **Tagging:** Setelah diimpor ke Roblox Studio sebagai prefab, pasang `CollectionService` Tags & Attributes sesuai [[Rojo_and_MCP_Workflow]].
-
-### E. VFX (`Native Roblox` — Wajib)
-- **DILARANG** memakai simulasi berat dari Blender (fluid/smoke bake/flipbook raksasa).
-- Wajib pakai sistem native Roblox: `ParticleEmitter`, `Beam`, `Trail`, `Highlight`, dan `TweenService` (ringan di mobile, mudah di-pool & dikontrol via skrip).
-- Batasi `Rate` & jumlah partikel aktif secara adaptif jika kualitas grafis mobile rendah.
+### D.1 Gaya Dunia & Terrain
+Bentuk, tekstur, suasana pulau, vegetasi, bangunan, dan dermaga: lihat **[[World_Art_Rules]]** (satu-satunya sumber). Bagian D ini hanya mengatur cara produksi, anggaran, dan impor.

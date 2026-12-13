@@ -40,10 +40,20 @@ export type CrewVisibility = "Public" | "Friends" | "InviteOnly"
 export type CrewStatus = "Open" | "Staging" | "Departing"
 
 -- Snapshot kru yang dikirim ke klien lewat CrewListChanged.
+-- Ringkasan statistik untuk Quick Stats (lihat Utils/StatsSummary).
+export type MemberStats = {
+	Played: number,
+	Won: number,
+	BestWinStreak: number,
+	EnemiesKilled: number,
+	Repairs: number,
+}
+
 export type CrewMemberInfo = {
 	UserId: number,
 	Name: string,
 	Class: string?, -- class yang dipakai anggota kru (hanya diisi untuk anggota kru)
+	Stats: MemberStats?, -- hanya untuk sesama kru, dan untuk host pada PendingRequests
 }
 
 export type CrewInfo = {

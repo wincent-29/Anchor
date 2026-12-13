@@ -10,6 +10,9 @@ return {
 	MinMaxPlayers = 1,
 	AbsoluteMaxPlayers = 8, -- batas atas keras untuk validasi (Hull terbesar tidak boleh melebihi ini)
 
+	-- Berth khusus AI dari Hull *(AI)*: sementara sampai sistem Hull & Ship Crew AI ada.
+	BonusAiSlots = 1,
+
 	Visibilities = { "Public", "Friends", "InviteOnly" },
 	DefaultVisibility = "Public",
 	DefaultMode = "Easy",

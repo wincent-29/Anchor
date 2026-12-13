@@ -1,0 +1,191 @@
+--!strict
+-- Renang di permukaan ombak BERSAMA (Server Authority): dijalankan di server (semua karakter) DAN klien
+-- (karakter lokal) lewat RunService:BindToSimulation.
+--
+-- Masalah: Terrain Water renang sengaja disembunyikan di SeaLevel - 3.8 (di bawah palung ombak terdalam) agar
+-- permukaannya tidak menembus visual Skinned Mesh, dan supaya dek kapal tidak "kebanjiran". Akibatnya renang
+-- native terjadi jauh di bawah permukaan ombak yang terlihat.
+-- Solusi: begitu root karakter turun di bawah permukaan ombak (WaveMath, time() tersinkron), karakter dipaksa ke
+-- state Swimming (state darat dinonaktifkan agar tidak berkedip), lalu AlignPosition Y "SwimFloat" menahan root
+-- di tinggi ombak - FloatDepth. Gerak horizontal tetap dari kontrol renang bawaan Humanoid.
+--   * Menyelam (kamera/stik ke bawah) atau sudah dalam -> SwimFloat dilepas, renang bebas.
+--   * Lompat di dekat permukaan -> keluar air dengan dorongan naik (bisa naik ke tepi pulau / kapal).
+-- State (Attribute di HumanoidRootPart, hanya ditulis DI DALAM simulasi): SurfaceSwim, SwimExitUntil.
+-- Constraint "SwimFloat" dibuat server di luar simulasi (CharacterAdded).
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local WaveMath = require(ReplicatedStorage.Shared.Ocean.WaveMath)
+
+local SwimConfig = Config.Waves.Swim
+local State = Enum.HumanoidStateType
+
+local SwimSimulation = {}
+
+SwimSimulation.FloatName = "SwimFloat"
+
+-- State darat yang dimatikan selama renang permukaan (tanpa ini Humanoid langsung keluar dari Swimming).
+local LAND_STATES = {
+	State.GettingUp,
+	State.FallingDown,
+	State.Freefall,
+	State.Running,
+	State.RunningNoPhysics,
+	State.Landed,
+	State.Ragdoll,
+}
+
+local initialized = false
+
+local function setLandStates(humanoid: Humanoid, enabled: boolean)
+	for _, state in LAND_STATES do
+		if humanoid:GetStateEnabled(state) ~= enabled then
+			humanoid:SetStateEnabled(state, enabled)
+		end
+	end
+end
+
+local function exitSwim(humanoid: Humanoid, root: BasePart, float: AlignPosition)
+	float.Enabled = false
+	setLandStates(humanoid, true)
+	if root:GetAttribute("SurfaceSwim") == true then
+		root:SetAttribute("SurfaceSwim", false)
+	end
+end
+
+local function stepCharacter(character: Model)
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if not humanoid or not root or not root:IsA("BasePart") then
+		return
+	end
+	local float = root:FindFirstChild(SwimSimulation.FloatName)
+	if not float or not float:IsA("AlignPosition") then
+		return
+	end
+
+	local state = humanoid:GetState()
+	local swimming = root:GetAttribute("SurfaceSwim") == true
+	if state == State.Dead or state == State.Seated or state == State.Climbing or humanoid.Sit then
+		if swimming then
+			exitSwim(humanoid, root, float)
+		end
+		return
+	end
+
+	local now = time()
+	local pos = root.Position
+	local waveY = WaveMath.getHeight(pos.X, pos.Z, now)
+	local targetY = waveY - SwimConfig.FloatDepth
+
+	if not swimming then
+		local exitUntil = (root:GetAttribute("SwimExitUntil") or 0) :: number
+		if now < exitUntil or pos.Y > waveY - SwimConfig.EnterDepth then
+			return
+		end
+		-- Masuk air dari atas (jatuh dari kapal / pulau) atau naik dari renang dalam.
+		swimming = true
+		root:SetAttribute("SurfaceSwim", true)
+		setLandStates(humanoid, false)
+	end
+
+	-- Keluar: terangkat jauh di atas air (mis. naik ke sesuatu).
+	if pos.Y > waveY + SwimConfig.ExitHeight then
+		exitSwim(humanoid, root, float)
+		return
+	end
+
+	-- Lompat keluar air di dekat permukaan.
+	if humanoid.Jump and pos.Y > targetY - SwimConfig.JumpOutDepth then
+		exitSwim(humanoid, root, float)
+		root:SetAttribute("SwimExitUntil", now + SwimConfig.ExitGrace)
+		humanoid:ChangeState(State.Jumping)
+		local v = root.AssemblyLinearVelocity
+		root.AssemblyLinearVelocity = Vector3.new(v.X, SwimConfig.JumpOutSpeed, v.Z)
+		return
+	end
+
+	if state ~= State.Swimming then
+		humanoid:ChangeState(State.Swimming)
+	end
+
+	local diving = humanoid.MoveDirection.Y < -SwimConfig.DiveThreshold or pos.Y < targetY - SwimConfig.CaptureDepth
+	if diving then
+		float.Enabled = false
+	else
+		float.Position = Vector3.new(pos.X, targetY, pos.Z)
+		float.Enabled = true
+	end
+end
+
+-- ===== Setup constraint (server, di luar simulasi) =====
+
+local function ensureFloat(character: Model)
+	local root = character:WaitForChild("HumanoidRootPart", 10)
+	if not root or not root:IsA("BasePart") or root:FindFirstChild(SwimSimulation.FloatName) then
+		return
+	end
+	local attachment = root:FindFirstChild("RootAttachment")
+	if not attachment or not attachment:IsA("Attachment") then
+		local created = Instance.new("Attachment")
+		created.Name = "RootAttachment"
+		created.Parent = root
+		attachment = created
+	end
+	local float = Instance.new("AlignPosition")
+	float.Name = SwimSimulation.FloatName
+	float.Mode = Enum.PositionAlignmentMode.OneAttachment
+	float.Attachment0 = attachment :: Attachment
+	float.ForceLimitMode = Enum.ForceLimitMode.PerAxis
+	float.MaxAxesForce = Vector3.new(0, SwimConfig.FloatMaxForce, 0)
+	float.Responsiveness = SwimConfig.FloatResponsiveness
+	float.Enabled = false
+	float.Parent = root
+	root:SetAttribute("SurfaceSwim", false)
+	root:SetAttribute("SwimExitUntil", 0)
+end
+
+local function trackPlayer(player: Player)
+	player.CharacterAdded:Connect(function(character)
+		task.spawn(ensureFloat, character)
+	end)
+	if player.Character then
+		task.spawn(ensureFloat, player.Character)
+	end
+end
+
+-- Panggil sekali di server dan sekali di klien.
+function SwimSimulation.initialize()
+	if initialized then
+		return
+	end
+	initialized = true
+
+	if RunService:IsServer() then
+		for _, player in Players:GetPlayers() do
+			trackPlayer(player)
+		end
+		Players.PlayerAdded:Connect(trackPlayer)
+	end
+
+	RunService:BindToSimulation(function()
+		if RunService:IsServer() then
+			for _, player in Players:GetPlayers() do
+				local character = player.Character
+				if character and character.Parent then
+					stepCharacter(character)
+				end
+			end
+		else
+			local character = Players.LocalPlayer.Character
+			if character and character.Parent then
+				stepCharacter(character)
+			end
+		end
+	end)
+end
+
+return SwimSimulation

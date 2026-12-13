@@ -45,7 +45,7 @@ for x,y in((-1.35,1.35),(1.35,1.35),(0,3.65)):barrel(k,(x,y,0),True)
 k.done()
 k=K('Barrel',22);barrel(k,(0,1.8,0),False);k.done()
 k=K('Crate',23);crate(k,0,0,0,3.8);k.done()
-# panggung tinggi: lantai y=+9 dari quay (y0=0). x -20..20, z 0..-28; tangga z 0..15
+# (versi lama; yang terpasang di Studio dibuat plaza_posts.py) panggung tinggi: lantai y=+9 dari quay (y0=0). x -20..20, z 0..-28; tangga z 0..15
 k=K('HarbourPlatform',31); Y=9; X=20; D=28
 n=len(k.f['Wood']);planks(k,-X,X,-D,0,'x',1.6)
 for _ in(0,):k.f['Wood'][n:]=[([p+V((0,Y,0)) for p in pts],uv,s) for pts,uv,s in k.f['Wood'][n:]]

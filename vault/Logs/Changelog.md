@@ -5,6 +5,15 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-13 — Post Plaza, Shipwright di Panggung, & Papan Hall of Fame (`LB-16`, `LB-17` model)
+- **Tipe:** `Environment Art` (Place 1 Studio, `code/assets/models/LobbyPlaza.*`, `source/plaza_posts.py`, `plaza_tex.py`, `parts.py`, `textures_plaza/`; `code/src/` tidak berubah)
+- **Keputusan user:** cukup **3 post** (bukan 4), berupa **post permanen sisi terbuka** yang agak besar, bukan tenda kain dan bukan bangunan. Shipwright di `HarbourPlatform`; dua post lain di petak dekat dermaga; dua petak dekat Crew Hall untuk papan leaderboard.
+- **Dermaga:** `HarbourPlatform` kembali ke tengah (crane pindah ke sudut), `DockOffset` 75 → **90**. Haluan `StarterShip` berjarak ±20 stud dari tepi panggung.
+- **Post:** Shipwright (atap biru, miniatur kapal, meriam), Mystic (segi delapan ungu, bola kristal, bulan sabit), Black Market (atap emas 2 tingkat, peti harta, meriam emas). Total kit 24,7 ribu tris, 25 mesh.
+- **Hall of Fame:** 2 papan. Timur = `Easy` + `Medium`, barat = `Hard` + `Extreme`; tiap papan punya podium 1–3. Isi papan masih greybox (`No records yet`).
+- **Skrip:** helper bersama dipindah dari `crew_hall.py` ke `parts.py` (hasil Crew Hall tetap 26.492 tris). 2 palem & 2 semak digeser.
+- **Teruji (Play, 1 pemain):** tangga & lantai panggung, masuk ke tiga post, naik ke alas kedua papan, 16 slip tetap. **Belum:** performa HP, 2+ pemain, NPC, kode `LobbyStation`, data leaderboard, patung avatar.
+
 ## 2026-12-13 — Suara Tombol HUD (Lobby)
 - **Tipe:** `Feature` (`shared/Ui/UiSound` baru, `shared/Ui/HudMotion`, `UiConfig.Sound`; sumber `code/assets/audio/ui/`)
 - **Keputusan user:** klik mekanis kering & pendek; hover sangat pelan; tanpa bunyi kuningan nyaring. Pilihan: `Hover1`, `Open1` (dibuat di ElevenLabs); tutup memakai `Open2` dengan `Pitch` 1,15 karena `Close1` terlalu nge-bass.
@@ -33,17 +42,10 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Kolisi & cahaya:** inti Part tipis `Collider_Wall/Roof/Floor/Gable` tersembunyi di dalam mesh (terlihat, supaya kamera tertahan) dan hanya inti ini yang membuat bayangan; `Collider_RoofGuard` mencegah lompat dari balkon ke atap.
 - **Teruji (Play, 1 pemain):** spawn → teras → aula → belakang bar → sayap → tangga → loteng → balkon, kamera di tiap ruang, prompt meja peta membuka Play Menu. **Belum:** layar/performa HP, 2+ pemain, NPC, interaksi `LobbyStation`.
 
-## 2026-12-13 — Pulau Lobby & 2 Fishbone Dock Dibangun Ulang (`LB-01`, `LB-02`, `LB-03`)
-- **Tipe:** `Environment Art` (Place 1 Studio, `code/assets/models/LobbyIsland.*`, `FishboneDockKit.*`, `code/assets/generators/FishboneDock.luau`)
-- **Pulau:** teras balok batu + slab rumput + kantong pasir, 13 mesh, kolisi Part tak terlihat; letak & tinggi 3 tingkat tetap, quay melebar jadi 212 stud, undakan rendah di tepi air. 65 `AO_*` ditata ulang dengan variasi ukuran.
-- **Dermaga:** `ProceduralModel` `FishboneDock` (2 dermaga, panjang 215, 16 slip) dengan Attribute ukuran; `HarbourPlatform` setinggi 9 stud di tengah (crane, tangga 12 stud).
-- **Cahaya:** siang cerah (`ClockTime` 13.6, langit biru, `Clouds`); `ColorShift` oranye dihapus.
-- **Dihapus:** pulau `Part`/`WedgePart`, dermaga v1, `DockKit` lama, langit senja.
-- **Teruji (Play, 1 pemain):** spawn → Plaza → quay → panggung → cabang → dek kapal, papan & mannequin, Staging, naik dari air di undakan dan tangga cabang (maju + lompat), ganti ukuran plot. **Belum:** 2+ pemain, performa HP.
-
 ---
 
 # Daftar Judul di Arsip ([[Changelog_Archive]])
+- 2026-12-13 — Pulau Lobby & 2 Fishbone Dock Dibangun Ulang (`LB-01`, `LB-02`, `LB-03`)
 - 2026-12-13 — Arah Gaya Baru: Tekstur Lembut, Pulau Teras Balok, 2 Dermaga
 - 2026-12-13 — Fishbone Dock 16 Plot & Plot Showcase (`LB-02`, `LB-03`, menutup BUG-004)
 - 2026-12-13 — Aturan Baku 3D Dunia & Terrain (`World_Art_Rules`)

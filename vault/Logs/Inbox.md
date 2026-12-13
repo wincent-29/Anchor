@@ -12,7 +12,7 @@ Tempat menampung ide cepat dan detail yang masih perlu diputuskan sebelum implem
 5. **Istilah NPC Fort *(AI)*:** GDD menyebut `daftar role (untuk npc fortress)`. Setelah klarifikasi "Role hanya untuk AI Crew", apakah Fortress Garrison NPC juga memakai istilah Role, atau cukup "jenis NPC"? Sementara ditulis sebagai *Nama NPC Fort* di [[Classes_and_Buffs]].
 6. **Badan Pulau Lobby — SELESAI (user 2026-12-13):** seluruh pulau sudah dibangun ulang jadi teras balok batu ([[World_Art_Rules]] bagian 2) bersama dua dermaga baru; letak dan ketinggian 3 tingkat dipertahankan.
 7. **Layout HUD Survival *(AI)*:** gaya dunia dari referensi hutan berkabut sudah masuk [[World_Art_Rules]]. Tersisa: apakah susunan HUD-nya (HP kiri bawah, hotbar tengah bawah + kapasitas Bag, tombol buka Bag kanan bawah) mau dipakai untuk HUD Main Game dengan tema Style C?
-8. **Tenda ke-4 Outpost Plaza ([[Core_Loop_and_Progression]]):** user menyebut **4 tenda** (2026-12-13), tetapi baru 3 yang dirinci (Shipwright, Mystic, Black Market). Apa fungsi tenda ke-4?
+8. **Tenda ke-4 Outpost Plaza — SELESAI (user 2026-12-13):** cukup 3 post ([[Core_Loop_and_Progression]]).
 9. **Stok Crew AI bergilir ([[Entities_and_AI]]):** berapa lama satu stok bertahan dan berapa high-tier yang tampil? Titik yang tersedia 3. Stoknya sama untuk semua pemain, atau berbeda per pemain? *(AI: saran sama untuk semua, karena NPC-nya terlihat bersama.)*
 10. **Post-MVP (Deferred):** Fitur **Paid Courier** ([[Systems_and_UX]]) ditunda sampai pasca-MVP (nama tematik & lokasi penyimpanan di Fort akan ditentukan saat fitur ini diaktifkan).
 

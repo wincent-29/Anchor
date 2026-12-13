@@ -1,6 +1,6 @@
 # Session Brief — Tour Guide untuk Agen Berikutnya
 
-> **Terakhir ditulis ulang:** 2026-12-13 (**suara tombol HUD** terpasang di Lobby; laut baru menunggu penilaian user). Aturan kerja tunggal ada di `AGENTS.md`. Riwayat: [[Changelog]] & [[Changelog_Archive]].
+> **Terakhir ditulis ulang:** 2026-12-13 (**3 post Plaza, Shipwright di panggung, & 2 papan Hall of Fame** terpasang di Lobby; menunggu penilaian user). Aturan kerja tunggal ada di `AGENTS.md`. Riwayat: [[Changelog]] & [[Changelog_Archive]].
 
 ## 1. Game Ini Apa
 Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar dengan satu kapal menaklukkan lautan hexagonal berlapis sambil mempertahankan Fortress sampai **Final Siege**. Arsitektur **2-Place**: **Lobby** (16 pemain: Crew Hall, Outpost Plaza, Fishbone Dock) → **Main Game** (private server per kru). Indeks GDD: [[00_Start_Here]].
@@ -9,20 +9,21 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 - **Place 1 (Lobby):**
   - **Kode & UI:** `PlayerDataService` (profil v3), `CrewService` + Play Menu & bar Staging final (`StarterGui.PlayMenu`, kode `lobby/Client/PlayMenu/`: `State`, `Layout`, `*View`, `Text`), `PlotService` + `PlotShowcaseService` (jalan di 16 slip; papan `StatsGui` masih greybox), HUD Style C di `StarterGui` (`CurrencyHud` 2 kapsul + ikon 3D `Pearl`/`BlackPearl`, `InviteGroup` dengan caption benefit kru, `HudMotion` ringkas HP + hover kartu & tooltip adaptif, skrip Studio sudah ter-sync dengan `code/src/`).
   - **Dunia 3D:** `Workspace.Lobby.Island` (`Meshes` 13 mesh teras balok + `Colliders`; Crew Hall Y 18 → Plaza Y 9 → Quay Y 4, lebar quay 212, pantai timur/barat Y ±3), `Lobby.Ocean` (hanya pratinjau mode Edit, diganti `LobbyOceanController` saat Play) + Terrain Water renang, Lighting siang cerah (`ClockTime` 13.6), `HubSpawn`, `SpawnLocation` (−Z). Kolisi hanya di Part `Collider_*`.
-  - **Fishbone Dock:** `Lobby.Docks.FishboneDock` = `ProceduralModel` (2 dermaga di X ±75, Z −76 s.d. −292, lantai Y 4). Ukuran diubah lewat Attribute `PlotWidth`, `FingerLength`, `PierWidth`, `PlotsPerSide`, `DockOffset`. Generator + modul: `ServerStorage.Assets.FishboneDockGenerator` (salinan repo `code/assets/generators/FishboneDock.luau`). Panggung tengah: `Lobby.Docks.HarbourPlatform`.
+  - **Fishbone Dock:** `Lobby.Docks.FishboneDock` = `ProceduralModel` (2 dermaga di X ±90, Z −76 s.d. −292, lantai Y 4). Ukuran diubah lewat Attribute `PlotWidth`, `FingerLength`, `PierWidth`, `PlotsPerSide`, `DockOffset`. Generator + modul: `ServerStorage.Assets.FishboneDockGenerator` (salinan repo `code/assets/generators/FishboneDock.luau`). Panggung tengah: `Lobby.Docks.HarbourPlatform` (lantai Y 13) berisi `ShipwrightPost`.
+  - **Outpost Plaza (`LB-16`, `LB-17`):** `Lobby.Plaza` > `MysticPost` (X −46), `BlackMarketPost` (X 46), `HallOfFameEast`/`HallOfFameWest` (X ±54, Z 33). Tiap post punya Part `LobbyStation` + `NpcSpot`; papan punya `LeaderboardBoard1..2` (isi greybox) + `PodiumSpot1..3`. Skrip: `source/plaza_posts.py` + `parts.py`.
   - **Crew Hall (`LB-15`, `LB-09`):** `Lobby.CrewHall` > `Meshes`, `Colliders`, `Lights`, `Stations`, `HostMapTable`. Aula 64×40 + sayap 2 lantai dengan balkon (X −32..48, Z 91..140, lantai Y 20, loteng Y 34). Titik NPC: `RecruiterSpot`, `CrewSeats` (`FixedCrew1..6` tetap, `StockCrew1..3` high-tier bergilir, Tag `CrewSeat`). Part `LobbyStation` sudah ada; NPC dan kodenya belum. `SpawnLocation` di Z 78.
   - **Vegetasi & Batu PBR (`AO_*`):** 5 master prefab di `ReplicatedStorage.Assets.Nature` (`AO_CanopyTree` `87959916042294`, `AO_PalmTall` `107444829385642`, `AO_PalmTwin` `104812967692905`, `AO_TropicalBush` `74420958144966`, `AO_CoastalRock` `108321397360859` — ID tekstur & aturan variasi ukuran normal anti-repetisi `ScaleTo` di [[Asset_Pipeline]] D & [[World_Art_Rules]] 4) + **65 instance** tertata di `Workspace.Lobby.Nature` dengan ukuran bervariasi.
 - **Place 2 (Main Game):** Tahap 1 (kapal Server Authority + ombak Gerstner + renang permukaan) & Tahap 2 (Map Generator hex + Beacon + 2 Kabut) jalan greybox.
 - **Laut (kedua place):** `Shared/Ocean/OceanRenderer` + `WaveMath`, template `ReplicatedStorage.Assets.OceanPatch` v2. Warna, kejernihan, arus, dan ombak Lobby di `WaveConfig` (`Ocean`, `LobbyIntensity`).
-- **Suara UI:** `Shared/Ui/UiSound`, dipanggil otomatis oleh `HudMotion` (hover, klik, buka/tutup). ID & volume di `UiConfig.Sound`. Selera user: klik kering pendek, hover sangat pelan, tanpa kuningan nyaring.
-- **Belum dibuat di Lobby:** NPC Crew Hall, 3 tenda Plaza (`LB-16`), Hall of Fame (`LB-17`), Training Dummy (`LB-18`), dan teleport `My Ship`/`Main Hub` (`LB-19`) dan Sprint (`LB-20`).
+- **Suara UI:** `Shared/Ui/UiSound`, dipanggil otomatis oleh `HudMotion` (hover, klik, buka/tutup). ID & volume di `UiConfig.Sound`. Suara cadangan + Asset ID: `code/assets/audio/README.md` (cek dulu sebelum membuat suara baru). Selera user: klik kering pendek, hover sangat pelan, tanpa kuningan nyaring.
+- **Belum dibuat di Lobby:** NPC (Crew Hall & 3 post), UI + data leaderboard dan patung avatar (`LB-17`), Training Dummy (`LB-18`), teleport `My Ship`/`Main Hub` (`LB-19`) dan Sprint (`LB-20`).
 
 ## 3. Kerjakan Berikutnya (Wajib Lapor Pendekatan Dulu!)
 > Sesuai `AGENTS.md` bagian 2, tunjukkan dulu prompt yang diperjelas + pendekatan singkat (modul Blender `.glb`, kontrak Tag/Attribute, file terdampak, risiko) dan **tunggu persetujuan user** sebelum eksekusi.
 
 0. **Penilaian user atas laut baru** (warna: `WaveConfig.Ocean.SurfaceColor` untuk Main Game, `LobbySurfaceColor` untuk Lobby), lalu cek performa HP.
-   **Penilaian user atas Crew Hall, pulau, & 2 dermaga** (warna, ukuran, letak). Skrip Blender: `code/assets/models/source/` (`common.py`, `dock.py`, `island.py`, `crew_hall.py`).
-1. **Langkah Desain 3 Lobby:** tenda Outpost Plaza (`LB-16`; user menyebut 4 tenda, baru 3 dirinci → [[Inbox]] #8), `LB-17`, `LB-18`, lalu NPC Crew Hall (Recruiter + kru tetap; kru stok menunggu sistem shop, lihat [[Entities_and_AI]]).
+   **Penilaian user atas post Plaza, Hall of Fame, Crew Hall, pulau, & 2 dermaga** (warna, ukuran, letak). Skrip Blender: `code/assets/models/source/` (`common.py`, `parts.py`, `dock.py`, `island.py`, `crew_hall.py`, `plaza_posts.py`).
+1. **Langkah Desain 3 Lobby:** Training Dummy `LB-18`, UI papan Hall of Fame (Figma, Style C), lalu NPC post & Crew Hall (Recruiter + kru tetap; kru stok menunggu sistem shop, lihat [[Entities_and_AI]]).
 2. **Kode Lobby:** tombol **Sprint** `LB-20` (keputusan user untuk jarak dermaga), stasiun interaksi `LobbyStation`, & shortcut teleport `LB-19`.
 
 3. **Sisa Play Menu & dermaga:** uji dengan 2+ pemain dan di HP (Staging 1 pemain di kapal sudah lolos). Slot AI & Quick Stats AI sudah siap tampil; tinggal isi `State.AiCrew` saat sistem Ship Crew AI dibuat.

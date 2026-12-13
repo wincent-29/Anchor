@@ -4,6 +4,14 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-13 — Pulau Lobby & 2 Fishbone Dock Dibangun Ulang (`LB-01`, `LB-02`, `LB-03`)
+- **Tipe:** `Environment Art` (Place 1 Studio, `code/assets/models/LobbyIsland.*`, `FishboneDockKit.*`, `code/assets/generators/FishboneDock.luau`)
+- **Pulau:** teras balok batu + slab rumput + kantong pasir, 13 mesh, kolisi Part tak terlihat; letak & tinggi 3 tingkat tetap, quay melebar jadi 212 stud, undakan rendah di tepi air. 65 `AO_*` ditata ulang dengan variasi ukuran.
+- **Dermaga:** `ProceduralModel` `FishboneDock` (2 dermaga, panjang 215, 16 slip) dengan Attribute ukuran; `HarbourPlatform` setinggi 9 stud di tengah (crane, tangga 12 stud).
+- **Cahaya:** siang cerah (`ClockTime` 13.6, langit biru, `Clouds`); `ColorShift` oranye dihapus.
+- **Dihapus:** pulau `Part`/`WedgePart`, dermaga v1, `DockKit` lama, langit senja.
+- **Teruji (Play, 1 pemain):** spawn → Plaza → quay → panggung → cabang → dek kapal, papan & mannequin, Staging, naik dari air di undakan dan tangga cabang (maju + lompat), ganti ukuran plot. **Belum:** 2+ pemain, performa HP.
+
 ## 2026-12-13 — Arah Gaya Baru: Tekstur Lembut, Pulau Teras Balok, 2 Dermaga
 - **Tipe:** `Docs / Art Direction` (keputusan user; hanya `AGENTS.md` & `vault/`, Studio belum diubah)
 - **Keputusan user:** tekstur dermaga pertama terlalu realistis; dermaga jadi **2 × 4 plot × 2 sisi**; seluruh pulau dibangun ulang jadi teras balok batu; cahaya **siang cerah**; satu panggung tinggi di antara dermaga; ukuran plot bisa diatur user tanpa merusak model.

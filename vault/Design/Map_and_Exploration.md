@@ -1,7 +1,7 @@
 # Map & Exploration
 
 > [!NOTE]
-> **Status:** In Progress — Map Generator hex, Beacon placeholder, & 2 kabut sudah ada di `code/src/` (Tahap 2, 2026-12-11); isi pulau dari titik spawn, Treasure, dan map penuh sudah greybox (2026-12-13). Misi pulau, prefab final, UI map final, Mission Panel, & Random Events masih Planned.  
+> **Status:** In Progress — Map Generator hex, Beacon placeholder, & 4 tipe kabut sudah ada di `code/src/`; isi pulau dari titik spawn, Treasure, dan map penuh sudah greybox (2026-12-13). Sinematik layer terbuka (3.1), misi pulau, prefab final, UI map final, Mission Panel, & Random Events masih Planned.  
 > Terkait: [[00_Start_Here]] | [[Core_Loop_and_Progression]] | [[Ship_and_Fortress]] | [[Entities_and_AI]] | [[World_and_Enemies]]
 
 ## 1. Struktur Grid Hexagonal (Pointy-Top)
@@ -41,19 +41,36 @@ Struktur Layer (3 Layer):        Contoh Hasil Generate:
 - **Suasana berbeda per pulau (keputusan user 2026-12-13):** tiap pulau punya satu tema (contoh: Tropis Cerah, Hutan Berkabut) yang menentukan bahan, vegetasi, kabut, dan cahayanya; tidak semuanya tropis. Daftar tema di [[World_Art_Rules]] bagian 3. *(Belum ada di kode.)*
 - **Bangunan pulau (keputusan user 2026-12-13):** semua bisa dimasuki; interior lengkap hanya untuk bangunan berfungsi, sisanya kecil dan sederhana. Atap tidak bisa dinaiki kecuali lewat jalur yang dibuat. Detail: [[World_Art_Rules]] bagian 5.
 
-## 3. Sistem 2 Jenis Kabut & Progresi Layer
-| Jenis Kabut | Lokasi | Fungsi & Kondisi Hilang |
+## 3. Sistem 4 Tipe Kabut & Progresi Layer
+**Keputusan user 2026-12-13 (greybox).** Contoh: kru sedang membersihkan Layer 2.
+
+| Tipe | Lokasi | Tampilan & kondisi hilang |
 | :--- | :--- | :--- |
-| **Exploration Fog** (Kabut Jarak Pandang) | Di dalam layer yang sudah terbuka (misal Layer 2 setelah Fort Beacon nyala) | Membatasi jarak pandang agar lautan terasa luas. **Hilang di sekitar pulau** setelah Beacon pulau tersebut dinyalakan. |
-| **Boundary Fog** (Kabut Tebal / Border) | Menutupi layer luar yang masih terkunci (misal Layer 3 saat membersihkan Layer 2) | Berfungsi sebagai batas keras (*world border* ala *99 Nights in the Forest*). **Terbuka** setelah seluruh Beacon di layer sebelumnya selesai dinyalakan. |
+| **3 — Border** | Layer yang masih terkunci (Layer 3 ke atas) | Dinding tebal = batas keras (*world border* ala *99 Nights in the Forest*). Dari jauh tertutup penuh; dari dekat pulaunya hanya siluet sangat samar. Terbuka setelah semua Beacon di layer sebelumnya menyala. |
+| **2 — Pulau** | Sekeliling pulau yang Beacon-nya belum menyala, di layer terbuka | Dari luar tebal, di dalam lebih tipis supaya musuh dan loot terlihat. Menyusut lalu hilang setelah Beacon menyala. |
+| **1 — Laut** | Seluruh layer yang sedang dijelajahi | Tipis, supaya laut terasa luas. Bening di sekitar Beacon yang menyala. |
+| **0 — Bening** | Layer 1 dan layer yang sudah selesai | Tanpa kabut. |
 
 - **Alur Progresi:**
   1. Mulai di Layer 1 -> siapkan Fort & nyalakan **Fort Beacon** -> membuka Layer 2.
-  2. Jelajahi semua pulau di Layer `N` & nyalakan seluruh Beacon -> membuka Boundary Fog ke Layer `N + 1`.
-- **Implementasi *(AI)*:**
-  - **Boundary Fog** adalah batas keras di simulasi kapal (Server Authority): bila haluan menuju sel layer terkunci, komponen kecepatan keluar dibuang (kapal berhenti / meluncur menyusuri batas); bila lambung sudah di dalamnya, kapal didorong pelan ke pusat. Visual: dinding kabut di setiap sisi sel terbuka yang berbatasan dengan sel terkunci (dibangun ulang saat layer terbuka) + toast peringatan untuk juru mudi.
-  - **Exploration Fog** di klien: `Lighting.Atmosphere` menebal di laut yang belum terang; bening di Fort (Layer 1) dan dalam radius `1.1 × R` dari Beacon yang menyala.
+  2. Jelajahi semua pulau di Layer `N` & nyalakan seluruh Beacon -> Layer `N` jadi tipe 0, Layer `N + 1` berubah dari tipe 3 ke tipe 1, dan pulau-pulaunya tipe 2.
+- **Musuh per layer (keputusan user 2026-12-13, greybox):** musuh darat & kapal musuh di layer terkunci belum ada sama sekali di dunia. Mereka baru dibuat bertahap saat layernya terbuka ([[Entities_and_AI]] bagian 2).
+- **Implementasi *(AI)*** (semua angka di `Config.World.Fog`):
+  - **Batas keras** ada di simulasi kapal (Server Authority): bila haluan menuju sel layer terkunci, komponen kecepatan keluar dibuang (kapal berhenti / meluncur menyusuri batas); bila lambung sudah di dalamnya, kapal didorong pelan ke pusat + toast peringatan untuk juru mudi.
+  - **Visual di klien:** tipe 3 & 2 = dinding dan kubah berlapis (`game/Client/Fog/`) + gumpalan `ParticleEmitter`; tipe 1, 0, dan bagian dalam pulau = `Lighting.Atmosphere` (`FogController`). Kubah larut saat pemain mendekat supaya kapal yang bersandar tidak terpotong tepinya.
   - Final Island: Beacon-nya baru bisa dinyalakan setelah **semua** Beacon lain menyala (`Workspace.FinalUnlocked`).
+
+### 3.1 Sinematik Layer Terbuka (Planned, belum dibuat)
+**Keputusan user 2026-12-13:** konsep disetujui, pengerjaannya ditunda. Sekarang kabut berganti sendiri ±5 detik tanpa mengambil alih kamera.
+- **Pemicu:** Beacon terakhir di layer `N` menyala.
+- **Aturan:** kamera **semua** pemain diambil alih ±6 detik. Selama itu musuh dibekukan, pemain dan kapal kebal, dan UI disembunyikan.
+- **Urutan (contoh Layer 2 → 3):**
+  1. *(AI)* Kamera naik dari Beacon yang baru menyala sampai seluruh layer terlihat (±1,5 detik).
+  2. Kabut Layer 2 menyusut sampai tipe 0, termasuk kubah pulau terakhir (±2 detik).
+  3. Kamera menghadap border: kabut Layer 3 menipis dari tipe 3 ke tipe 1; pulaunya tetap tipe 2 (±2 detik).
+  4. *(AI)* Tulisan `New Waters Discovered`, lalu kamera kembali mulus ke pemain (±0,5 detik).
+- Musuh Layer 3 dibuat bertahap selama sinematik, jadi tidak terasa *lag* saat pemain mulai berlayar.
+- *(AI)* **Yang perlu disiapkan:** server mengirim satu event dengan waktu mulai bersama supaya semua pemain melihat hal yang sama; kebal dan bekunya musuh diatur server dan selalu dilepas lewat batas waktu, walaupun klien bermasalah; kapal direm selama sinematik; area yang disorot diminta dulu lewat `RequestStreamAroundAsync`; pemain yang baru masuk atau sedang mati langsung melihat hasil akhirnya. Lama transisi kabut sudah tersedia di `TransitionSeconds`.
 
 ## 4. Klasifikasi Pulau & Aturan Kumulatif
 - **Isi Dasar Pulau:**

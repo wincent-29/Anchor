@@ -6,6 +6,7 @@
 -- Lompat dinonaktifkan selama duduk (server juga); kamera hanya diatur selama aktif/keluar, tidak bentrok dengan
 -- ShipController (kemudi memakai HelmSeat).
 
+local CollectionService = game:GetService("CollectionService")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,6 +16,7 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Net = require(ReplicatedStorage.Shared.Net)
 local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
 local Ballistics = require(ReplicatedStorage.GameShared.Ballistics)
 local CannonAim = require(ReplicatedStorage.GameShared.CannonAim)
@@ -273,13 +275,16 @@ end
 local function renderHud(reloading: boolean)
 	local ammo = (localPlayer:GetAttribute(AMMO_ATTRIBUTE) or 0) :: number
 	ammoLabel.Text = Text.Cannon.Ammo:format(ammo)
-	local dim = if reloading then 0.55 else 0
+	local empty = ammo < CannonConfig.AmmoPerShot
+	local resting = reloading or empty
+	local dim = if resting then 0.55 else 0
 	track.BackgroundTransparency = dim
 	normalZone.BackgroundTransparency = dim
 	perfectZone.BackgroundTransparency = dim
-	statusLabel.Visible = reloading
-	marker.Visible = not reloading
-	if not reloading then
+	statusLabel.Visible = resting
+	statusLabel.Text = if empty then Text.Cannon.Empty else Text.Cannon.Reloading
+	marker.Visible = not resting
+	if not resting then
 		marker.Position = UDim2.fromScale(CannonTiming.position(time() - readyAt()), 0.5)
 	end
 end
@@ -473,7 +478,7 @@ local function tryFire()
 	if now < ready then
 		return
 	end
-	if ((localPlayer:GetAttribute(AMMO_ATTRIBUTE) or 0) :: number) <= 0 then
+	if ((localPlayer:GetAttribute(AMMO_ATTRIBUTE) or 0) :: number) < CannonConfig.AmmoPerShot then
 		Feed.push(Text.Errors.NoCannonball)
 		return
 	end
@@ -535,9 +540,46 @@ local function bindInput()
 	GameInput.bindButton("LeaveCannon", leaveButton)
 end
 
+-- ===== Prompt meriam =====
+
+-- Teks prompt mengikuti isi tas sendiri (diubah lokal), jadi pemain tahu pelurunya habis sebelum duduk.
+local function renderPrompt(cannonModel: Instance)
+	local prompt = cannonModel:FindFirstChild("CannonPrompt", true)
+	if prompt and prompt:IsA("ProximityPrompt") then
+		local ammo = (localPlayer:GetAttribute(AMMO_ATTRIBUTE) or 0) :: number
+		prompt.ActionText = if ammo >= CannonConfig.AmmoPerShot then Text.Cannon.Use else Text.Cannon.NeedsAmmo
+	end
+end
+
+local function bindPrompts()
+	local function watch(cannonModel: Instance)
+		cannonModel.DescendantAdded:Connect(function(descendant)
+			if descendant.Name == "CannonPrompt" then
+				renderPrompt(cannonModel)
+			end
+		end)
+		renderPrompt(cannonModel)
+	end
+	CollectionService:GetInstanceAddedSignal("ShipCannon"):Connect(watch)
+	for _, cannonModel in CollectionService:GetTagged("ShipCannon") do
+		watch(cannonModel)
+	end
+	localPlayer:GetAttributeChangedSignal(AMMO_ATTRIBUTE):Connect(function()
+		for _, cannonModel in CollectionService:GetTagged("ShipCannon") do
+			renderPrompt(cannonModel)
+		end
+	end)
+	Net.event("GameNotify").OnClientEvent:Connect(function(data)
+		if data.Type == "CannonDenied" then
+			Feed.push(Text.Errors[data.Error])
+		end
+	end)
+end
+
 -- ===== Siklus =====
 
 function CannonController:Start()
+	bindPrompts()
 	buildHud()
 	buildAimMarkers()
 	bindInput()

@@ -9,6 +9,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Activity = require(script.Parent.Parent.Activity)
 local InventoryClient = require(script.Parent.Parent.InventoryClient)
 local MerchantPanel = require(script.Parent.Parent.Ui.MerchantPanel)
 local Panels = require(script.Parent.Parent.Ui.Panels)
@@ -115,7 +116,7 @@ local function update()
 		end
 		return
 	end
-	if not Panels.isFree() then
+	if not Panels.isFree() or Activity.current() then
 		return
 	end
 	for _, model in CollectionService:GetTagged("Merchant") do

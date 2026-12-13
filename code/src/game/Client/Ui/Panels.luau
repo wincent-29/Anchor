@@ -4,19 +4,25 @@
 local Panels = {}
 
 local current: string? = nil
-local closeCurrent: (() -> ())? = nil
+local closeActive: (() -> ())? = nil
 
 -- Panggil saat panel dibuka; panel lain yang sedang terbuka ditutup lewat `close` miliknya.
 function Panels.opened(name: string, close: () -> ())
-	if current and current ~= name and closeCurrent then
-		closeCurrent()
+	if current ~= name then
+		Panels.closeCurrent()
 	end
-	current, closeCurrent = name, close
+	current, closeActive = name, close
 end
 
 function Panels.closed(name: string)
 	if current == name then
-		current, closeCurrent = nil, nil
+		current, closeActive = nil, nil
+	end
+end
+
+function Panels.closeCurrent()
+	if closeActive then
+		closeActive()
 	end
 end
 

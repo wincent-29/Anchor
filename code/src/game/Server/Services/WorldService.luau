@@ -148,6 +148,9 @@ local function buildMap(mode: string)
 				if cell.ChainIndex then
 					model:SetAttribute("ChainIndex", cell.ChainIndex)
 				end
+				-- Untuk kabut klien: pulau jauh belum ter-streaming, tetapi Attribute model selalu ada.
+				model:SetAttribute("Center", Vector3.new(center.X, WorldConfig.SeaLevel, center.Z))
+				model:SetAttribute("Size", prefab.Size)
 				addBeacon(model, cell.Layer, cell.IslandType == "Final")
 				model.Parent = landmasses
 			end

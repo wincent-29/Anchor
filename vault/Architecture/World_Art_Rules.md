@@ -47,7 +47,7 @@ Aturan bentuk balok & tekstur lembut selalu sama; yang berganti adalah **bahan, 
 | **Vulkanik** | Basal hitam, abu, retakan menyala | Pohon mati, semak kering | Asap, cahaya oranye rendah | Basal kasar · kayu hangus & besi · pelat batu gelap |
 
 - Kepadatan pohon mengikuti tema, tetapi teras pertarungan & garis pandang ke landmark harus tetap terbuka.
-- Kabut memakai `Atmosphere` per pulau dan harus selaras dengan Exploration Fog ([[Map_and_Exploration]] bagian 3). Musuh, jalur, dan Beacon wajib tetap terbaca di HP.
+- Kabut memakai `Atmosphere` per pulau dan harus selaras dengan kabut tipe 1 & 2 ([[Map_and_Exploration]] bagian 3). Musuh, jalur, dan Beacon wajib tetap terbaca di HP.
 
 ## 4. Vegetasi & Batu
 - **Daun (semua tema):** lembar *alpha cutout* di atas inti daun, seperti kit `AO_*` (sudah disetujui user, tetap dipakai). Siluet tajuk bulat-lebar dan padat. Jangan daun kartun atau bola mulus.

@@ -20,6 +20,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local ShipsTypes = require(ReplicatedStorage.Shared.Config.ShipsConfig)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
+local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local SeatExit = require(script.Parent.Parent.World.SeatExit)
 local ShipPhysics = require(script.Parent.Parent.World.ShipPhysics)
 local GameSessionService = require(script.Parent.GameSessionService)
@@ -164,7 +165,13 @@ local function wireShip(model: Model, control: Configuration)
 	helmPrompt.Triggered:Connect(function(player)
 		local character = player.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-		if seat.Occupant or not humanoid or humanoid.Health <= 0 or not GameSessionService:IsMember(player) then
+		if
+			seat.Occupant
+			or not humanoid
+			or humanoid.Health <= 0
+			or humanoid.SeatPart
+			or not GameSessionService:IsMember(player)
+		then
 			return
 		end
 		seat:Sit(humanoid)
@@ -184,6 +191,7 @@ local function wireShip(model: Model, control: Configuration)
 				local now = os.clock()
 				if
 					not GameSessionService:IsMember(player)
+					or CharacterCheck.isSeated(player)
 					or hull:GetAttribute("Grounded") ~= true
 					or now - (lastPush[model] or 0) < ShipsConfig.Push.Cooldown
 				then

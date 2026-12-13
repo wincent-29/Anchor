@@ -3,8 +3,10 @@
 -- 1. Titik spawn tiap prefab sudah ditentukan lebih dulu (IslandLayoutsConfig).
 -- 2. Jumlah container, tool, X, dan musuh darat diundi berbobot (IslandPlanner, angka di IslandContentConfig).
 -- 3. Isinya dibagi acak ke titik. Treasure Map memakai titik yang sama dengan tool; titik sisa = zonk.
+-- 4. Musuh hanya dicatat dulu; modelnya baru dibuat saat layernya terbuka (Attribute Workspace UnlockedLayer).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local IslandPlanner = require(script.Parent.Parent.World.IslandPlanner)
@@ -22,6 +24,51 @@ local IslandContentService = {}
 
 local random = Random.new()
 local populated = false
+
+type Guard = { Island: Model, Layer: number, EnemyId: string, Spot: CFrame, Spawned: boolean }
+local guards: { Guard } = {}
+local releasing = false
+
+local function unlockedLayer(): number
+	return (Workspace:GetAttribute("UnlockedLayer") or 1) :: number
+end
+
+local function nextGuard(): Guard?
+	for _, guard in guards do
+		if not guard.Spawned and guard.Layer <= unlockedLayer() then
+			return guard
+		end
+	end
+	return nil
+end
+
+-- Buat musuh semua layer terbuka yang belum muncul, dicicil. Aman dipanggil berkali-kali.
+local function releaseGuards()
+	if releasing then
+		return
+	end
+	releasing = true
+	local guard = nextGuard()
+	while guard do
+		guard.Spawned = true
+		EnemyService:Spawn(guard.EnemyId, guard.Spot, guard.Island)
+		task.wait(Config.Enemies.LayerRelease.Interval)
+		guard = nextGuard()
+	end
+	releasing = false
+end
+
+local function onLayerChanged()
+	-- Progres dimundurkan lewat panel developer: musuh layer yang terkunci lagi ditarik.
+	local unlocked = unlockedLayer()
+	EnemyService:ClearAbove(unlocked)
+	for _, guard in guards do
+		if guard.Layer > unlocked then
+			guard.Spawned = false
+		end
+	end
+	releaseGuards()
+end
 
 -- Potong jumlah sesuai titik yang tersedia.
 local function fit(island: Model, kind: string, wanted: number, available: number): number
@@ -59,7 +106,13 @@ local function fill(island: Model, plan: IslandPlanner.Plan): IslandPlanner.Plan
 	local enemySpots = IslandSpots.shuffled(island, "Enemy")
 	local enemies = fit(island, "Enemy", plan.Enemies, #enemySpots)
 	for index = 1, enemies do
-		EnemyService:Spawn(IslandPlanner.pick(random, content.EnemyKinds), enemySpots[index], island)
+		table.insert(guards, {
+			Island = island,
+			Layer = island:GetAttribute("Layer") :: number,
+			EnemyId = IslandPlanner.pick(random, content.EnemyKinds),
+			Spot = enemySpots[index],
+			Spawned = false,
+		})
 	end
 	return { Containers = containers, Tools = tools, Marks = marks, Enemies = enemies }
 end
@@ -71,6 +124,7 @@ function IslandContentService:Populate()
 	ToolPickupService:Clear()
 	TreasureService:Clear()
 	EnemyService:Clear()
+	table.clear(guards)
 
 	local islands = WorldService:GetIslands()
 	random:Shuffle(islands) -- penyeimbang antar pulau tidak selalu menguntungkan pulau yang sama
@@ -90,6 +144,7 @@ function IslandContentService:Populate()
 	print(
 		`[IslandContent] Total: {total.Containers} container, {total.Tools} tool, {total.Marks} X, {total.Enemies} musuh`
 	)
+	task.spawn(releaseGuards)
 end
 
 local function populateOnce()
@@ -103,6 +158,7 @@ function IslandContentService:Init()
 end
 
 function IslandContentService:Start()
+	Workspace:GetAttributeChangedSignal("UnlockedLayer"):Connect(onLayerChanged)
 	if WorldService:GetMapData() then
 		populateOnce()
 	end

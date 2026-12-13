@@ -81,6 +81,9 @@ return {
 		},
 	} :: { [string]: ShipEnemy },
 
+	-- Musuh baru dibuat saat layernya terbuka, dicicil satu per satu supaya server tidak tersendat.
+	LayerRelease = { Interval = 0.05 }, -- dtk antar musuh
+
 	LandSpawn = {
 		RespawnSeconds = 240, -- setelah mati
 		RespawnClearDistance = 90, -- hanya muncul lagi bila tidak ada pemain sedekat ini (studs)
@@ -108,7 +111,7 @@ return {
 	-- Kapal musuh berpatroli di sel laut kosong. Peluang per sel kosong di tiap layer.
 	ShipSpawn = {
 		ChancePerCell = { [2] = 0.5, [3] = 0.6, [4] = 0.75 } :: { [number]: number },
-		MaxPerMap = 8,
+		MaxPerLayer = { [2] = 3, [3] = 5, [4] = 6 } :: { [number]: number },
 		ShipId = "PirateSloop",
 		RespawnSeconds = 300,
 		RespawnClearDistance = 350,
@@ -122,6 +125,12 @@ return {
 		PlacementCellRatio = 0.4, -- sebaran titik muncul dari pusat sel (fraksi jari-jari dalam sel)
 		LandClearance = 30, -- jarak aman dari tepi beting (studs)
 		AvoidShipRadius = 45, -- tidak mendekati kapal lain (pemain / musuh) lebih dekat dari ini
+		-- Kapal musuh tidak menumpuk: pengejar dibagi ke beberapa jalur dan saling menjauh bila terlalu dekat.
+		ChaseLanes = { 0, 40 } :: { number }, -- tambahan jarak dari PreferredRange per jalur (studs)
+		SeparationRadius = 90, -- mulai saling menjauh sedekat ini (studs)
+		SeparationWeight = 1.6, -- kuatnya menjauh dibanding arah tujuan
+		SeparationSidestep = 0.6, -- menghindar ke kanan bila kapal lain tepat di depan
+		SeparationMinSpeed = 0.35, -- perlambatan paling kuat di belakang kapal lain (fraksi kecepatan)
 		ProbeDistances = { 35, 70, 105 } :: { number }, -- titik periksa di depan haluan (studs)
 		AvoidAnglesDegrees = { 0, 25, -25, 50, -50, 80, -80, 120, -120 } :: { number },
 		WaypointReach = 40, -- titik patroli dianggap tercapai bila sedekat ini

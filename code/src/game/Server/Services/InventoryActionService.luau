@@ -8,6 +8,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Guard = require(ReplicatedStorage.Shared.Utils.Guard)
 local RateLimiter = require(ReplicatedStorage.Shared.Utils.RateLimiter)
+local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local FoodService = require(script.Parent.FoodService)
 local GameSessionService = require(script.Parent.GameSessionService)
 local GoldService = require(script.Parent.GoldService)
@@ -106,6 +107,9 @@ function InventoryActionService:Start()
 		local handler = if type(action) == "string" then HANDLERS[action] else nil
 		if not handler or not GameSessionService:IsMember(player) then
 			return { Ok = false, Error = "Invalid" }
+		end
+		if CharacterCheck.isSeated(player) then
+			return { Ok = false, Error = "Busy" }
 		end
 		local ok, err = handler(player, value)
 		return { Ok = ok, Error = err }

@@ -44,6 +44,8 @@ Kedua sistem ini **terpisah sepenuhnya** (beda ModuleScript, beda perilaku AI, b
 - **Prototipe musuh Roaming** *(AI)* (greybox 2026-12-13; angka di `Config.Enemies`):
   - **Skeleton:** berkeliaran di titik musuh pulau, mengejar pemain dalam 38 stud, dan memberi ancang-ancang 0,45 detik sebelum memukul supaya bisa dihindari. Bila ditembak dari jauh, ia mengejar selama 8 detik. Muncul lagi setelah 240 detik bila tidak ada pemain di dekatnya.
   - **Pirate Sloop:** berpatroli di hex laut kosong Layer 2 ke atas, menghindari daratan, menjaga jarak ±110 stud, lalu menembak dari sisi kapal. Tidak pernah masuk Layer 1. Tembakannya melubangi bagian hull yang benar-benar terkena.
+  - **Jalur kapal musuh:** dua kapal yang mengejar memakai jarak berbeda, mengitari ke arah yang sama, saling menjauh bila kurang dari 90 stud, dan melambat bila ada kapal di depannya. Jadi mereka tidak menumpuk di satu jalur.
+  - **Jumlah per layer:** musuh hanya dibuat di layer yang sudah terbuka (keputusan user 2026-12-13). Batas kapal musuh: 3 / 5 / 6 di Layer 2 / 3 / 4.
   - HP musuh dikali `1 / 1.3 / 1.6` di Layer 2 / 3 / 4. Gold hasil membunuh dibagi rata ke kru seperti hasil jual Treasure.
 
 ## 3. Gambaran Sistem Combat

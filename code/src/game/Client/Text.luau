@@ -47,6 +47,9 @@ return {
 		Recovering = "Recovering",
 	},
 	Cannon = {
+		Use = "Use Cannon",
+		NeedsAmmo = "Needs a Cannonball",
+		Empty = "Out of cannonballs",
 		Fire = "Fire",
 		Leave = "Leave",
 		Reloading = "Reloading...",
@@ -99,6 +102,7 @@ return {
 		HotbarFull = "Your hotbar is full.",
 		NoGround = "You can't place it here.",
 		NoCannonball = "You need a Cannonball in your backpack.",
+		Busy = "Finish what you're doing first.",
 		NoAmmo = "You're out of bullets.",
 		NoWood = "You need Wood to repair that.",
 	} :: { [string]: string },

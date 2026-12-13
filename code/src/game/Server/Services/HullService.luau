@@ -137,7 +137,7 @@ end
 local refreshSection: (index: number) -> ()
 
 local function onRepairTriggered(player: Player, index: number)
-	if not GameSessionService:IsMember(player) then
+	if not GameSessionService:IsMember(player) or CharacterCheck.isSeated(player) then
 		return
 	end
 	local disc = holeParts[index]

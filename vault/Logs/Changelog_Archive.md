@@ -4,6 +4,14 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-13 — Revisi Prototipe: Panel Slot, Treasure Fisik, & HUD Kapal (Main Game)
+- **Tipe:** `Feature` greybox (baru: server `TransferService`, `TreasureItemService`; klien `InventoryPanelController`, `ShipHealthController`, `Ui/SlotGrid`, `Ui/Icons`, `Ui/TopBar`; `shared/Utils/Stacks`. Dihapus: `StorageController`)
+- **Keputusan user:** satu bentuk panel slot untuk Backpack, container, barrel kapal, dan teman; jenis resource tidak dibocorkan; stack meluber ke slot kosong di barrel; Hotbar di tengah bawah; kru + kecepatan di bar kecil atas; `Voyage: Easy` dihapus; HP kapal jadi cincin per 300 HP; Treasure = benda fisik tanpa kolisi bernilai Gold tetap yang otomatis masuk daftar kru saat di kapal. Panel jual Merchant dicatat di [[Ship_and_Fortress]] (Planned).
+- **Kontrak:** aksi `Transfer` (`Target`, `Take`, `Resource`) & `PlaceTreasure` menggantikan `Store`/`Take`; `Config.Resources` memakai `BagStack`/`BarrelStack`; `StorageSlots` menggantikan `StorageCapacity`.
+- **Keputusan *(AI)*, menunggu user:** Backpack maks 1 stack per jenis; stok awal kapal Wood 10 + Food 5; nilai Gold tiap peti; jalan 30% lebih pelan saat membawa; duduk di kemudi menaruh peti; peti yang lepas di laut kembali ke letak aman terakhir.
+- **Jebakan:** `WeldConstraint` yang dibuat sesaat setelah `PivotTo` mengunci letak **lama** (peti melayang atau terlas 60 stud dari kapal). Pakai `Weld` dengan `C0` sendiri.
+- **Teruji (Play, 1 pemain, PC & simulasi iPhone 17 Pro):** ambil dari crate, Take All/Store All di kapal, peta → gali → angkat → letakkan di dek, peti menempel saat berlayar 30 kn, mati di laut, kapal tenggelam, permintaan tidak sah ditolak. **Belum:** memberi item ke pemain lain (butuh 2 pemain), tumpukan 10 peti, barrel sampai meluber (baru hitungannya), gamepad, HP asli.
+
 ## 2026-12-13 — Prototipe Resource, Hotbar, & Peta Harta (Main Game, `GM-08`–`GM-11`)
 - **Tipe:** `Feature` greybox (`game/Server/Services/`: `Inventory`, `Storage`, `Container`, `Food`, `Hotbar`, `MapMarker`, `Treasure`, `InventoryAction`; `game/Server/World/`; `game/Client/`; Config `Resources`, `Tools`, `Treasure`, `GameHud`)
 - **Keputusan user:** 4 resource (Wood, Food, Cannonball, Bullet); Bag & kapal tanpa slot, hanya batas jumlah; Bullet terpisah dan terbatas; semua pemain punya Shovel Tier 1; setiap pulau menyembunyikan 1 peta yang memunculkan X di map & minimap.

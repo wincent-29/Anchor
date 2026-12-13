@@ -18,4 +18,10 @@ function CharacterCheck.isNear(player: Player, position: Vector3, distance: numb
 	return root ~= nil and (root.Position - position).Magnitude <= distance
 end
 
+-- Duduk di kemudi / meriam: kedua tangan terpakai, aksi lain ditolak.
+function CharacterCheck.isSeated(player: Player): boolean
+	local _, humanoid = CharacterCheck.aliveRoot(player)
+	return humanoid ~= nil and humanoid.SeatPart ~= nil
+end
+
 return CharacterCheck

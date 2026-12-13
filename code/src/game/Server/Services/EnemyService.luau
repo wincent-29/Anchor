@@ -1,6 +1,7 @@
 --!strict
 -- EnemyService: musuh darat (Skeleton). Satu loop untuk semua musuh; keputusan AI ada di Enemies/LandBrain.
--- API: Spawn(enemyId, cframe, island) (cframe = titik di permukaan tanah pulau), Clear().
+-- API: Spawn(enemyId, cframe, island) (cframe = titik di permukaan tanah pulau), Clear(),
+--   ClearAbove(layer) (hapus musuh di layer yang lebih jauh dari itu).
 -- Kontrak: Model di Workspace.World.Enemies, Tag "Enemy", Attribute EnemyId/DisplayName/Health/MaxHealth/Attacking.
 -- Terdaftar di CombatService (Team "Enemy", DamageStat "EnemyDamage"). Mati -> Gold (EnemyRewardService),
 -- jatuhan "EnemyDrop", lalu muncul lagi di titik asal setelah RespawnSeconds bila tidak ada pemain di dekatnya.
@@ -149,6 +150,24 @@ function EnemyService:Clear()
 	end
 	table.clear(enemies)
 	table.clear(pending)
+end
+
+function EnemyService:ClearAbove(layer: number)
+	local function isAbove(island: Instance?): boolean
+		return island ~= nil and ((island:GetAttribute("Layer") or 1) :: number) > layer
+	end
+	for model, enemy in enemies do
+		if isAbove(enemy.Ground.Parent) then
+			CombatService:Unregister(model)
+			enemies[model] = nil
+			model:Destroy()
+		end
+	end
+	for index = #pending, 1, -1 do
+		if isAbove(pending[index].Island) then
+			table.remove(pending, index)
+		end
+	end
 end
 
 local function candidates(): { LandBrain.Candidate }

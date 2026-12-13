@@ -55,6 +55,7 @@ function ToolPickupService:Spawn(toolId: string, cframe: CFrame)
 		if
 			not pickups[model]
 			or not GameSessionService:IsMember(player)
+			or CharacterCheck.isSeated(player)
 			or not CharacterCheck.isNear(player, cframe.Position, reach)
 		then
 			return

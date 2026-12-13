@@ -1,5 +1,5 @@
 --!strict
--- Dunia Main Game: laut, Fortress pusat, dermaga, grid hex pointy-top berlapis, Beacon & 2 kabut
+-- Dunia Main Game: laut, Fortress pusat, dermaga, grid hex pointy-top berlapis, Beacon & kabut
 -- (vault Design/Map_and_Exploration, Ship_and_Fortress bagian 5).
 -- Pulau masih GREYBOX (prefab = ukuran + warna) sampai aset final ada. Angka awal *(AI)*.
 
@@ -80,18 +80,63 @@ return {
 		LightRange = 40,
 	},
 
-	-- ===== 2 Jenis Kabut =====
+	-- ===== Kabut (vault Design/Map_and_Exploration bagian 3) =====
+	-- Tipe 0 = bening (layer selesai & sekitar Beacon menyala), 1 = laut layer yang sedang dijelajahi,
+	-- 2 = pulau yang Beacon-nya belum menyala, 3 = semua layer terkunci.
 	Fog = {
-		-- Boundary Fog: batas keras di tepi layer terbuka. Kapal yang haluannya masuk sel terkunci didorong balik.
+		Color = Color3.fromRGB(108, 122, 135), -- dinding & kubah (Neon: tampil jauh lebih terang dari angkanya)
+		PuffColor = Color3.fromRGB(214, 222, 230), -- gumpalan
+		TransitionSeconds = 5, -- lama kabut layer menyusut / berganti saat layer terbuka
+		ClearRadiusRatio = 1.1, -- radius bening di sekitar Beacon menyala (fraksi HexRadius)
+
+		-- Tipe 3: batas keras di tepi layer terbuka. Kapal yang haluannya masuk sel terkunci didorong balik.
 		BoundaryPushSpeed = 10, -- studs/detik ke arah pusat
 		BoundaryProbeAhead = 25, -- cek sel di depan haluan (studs) agar kapal berhenti sebelum menembus kabut
-		WallHeight = 140,
-		WallColor = Color3.fromRGB(214, 222, 230),
-		WallTransparency = 0.3,
-		-- Exploration Fog: jarak pandang dibatasi di laut gelap; bening di dekat Beacon yang menyala.
-		ClearRadiusRatio = 1.1, -- radius bening di sekitar Beacon menyala (fraksi HexRadius)
-		FogDensity = 0.55, -- Atmosphere.Density saat di dalam kabut
-		FogHaze = 2.6,
-		BlendSpeed = 1.5, -- kecepatan transisi per detik
+		Boundary = {
+			-- Lapis dinding dari dalam ke luar; tinggi bertingkat supaya tepi atasnya memudar.
+			Layers = {
+				{ Offset = 0, Height = 80 },
+				{ Offset = 14, Height = 115 },
+				{ Offset = 28, Height = 150 },
+			},
+			FarTransparency = 0.15, -- tiap lapis, dilihat dari jauh: tidak tembus pandang
+			NearTransparency = 0.42, -- tiap lapis, dilihat dari dekat: siluet samar
+			NearDistance = 90, -- studs
+			FarDistance = 320,
+			PassDistance = 15, -- dinding larut bila kamera kemudi hampir menembusnya (studs)
+			RecedeDistance = 90, -- dinding lama mundur sejauh ini sambil memudar
+			PuffRate = 3, -- gumpalan per detik tiap sisi sel
+			PuffHeight = 50,
+			PuffDepth = 20,
+			PuffDistance = 420, -- gumpalan hanya dibuat sedekat ini dari kamera (hemat HP)
+		},
+
+		-- Tipe 2: kubah di sekeliling pulau.
+		Island = {
+			Margin = 6, -- jarak kubah terdalam dari tepi beting (studs)
+			ShellScales = { 1, 1.12, 1.24 } :: { number },
+			HeightRatio = 0.55, -- tinggi dibanding jari-jari
+			Transparency = 0.34, -- tiap lapis
+			ApproachDistance = 80, -- kubah mulai larut sejauh ini dari tepinya saat pemain mendekat (studs)
+			AppearSeconds = 1,
+			ClearSeconds = 4, -- kubah menyusut setelah Beacon menyala
+			ShrunkScale = 0.6, -- ukuran terakhir saat menghilang
+			PuffRate = 4,
+			PuffHeight = 24,
+			PuffDistance = 420,
+		},
+
+		-- Gumpalan ParticleEmitter untuk tipe 2 & 3.
+		Puff = {
+			Texture = "rbxasset://textures/particles/smoke_main.dds",
+			Size = 60,
+			Transparency = 0.8,
+			Lifetime = NumberRange.new(7, 11),
+		},
+
+		-- Tipe 1 & bagian dalam pulau berkabut: Lighting.Atmosphere, berlaku untuk seluruh pandangan pemain.
+		Sea = { Density = 0.45, Haze = 2.2 },
+		InsideIsland = { Density = 0.5, Haze = 2.4 },
+		AirBlendSeconds = 2.5, -- transisi dari bening ke penuh
 	},
 }

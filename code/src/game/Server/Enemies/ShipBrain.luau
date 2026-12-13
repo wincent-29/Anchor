@@ -3,6 +3,8 @@
 -- Patroli keliling titik asal -> kapal pemain dalam DetectRange (dan di layer >= MinLayer) -> kejar & berlayar sejajar
 -- di sekitar PreferredRange -> tembak dari sisi lambung. Tidak pernah masuk layer < MinLayer, menghindari daratan
 -- (Part "Shoal"/"Ground" pulau) dan kapal lain lewat pemilih arah bebas rintangan (AvoidAnglesDegrees).
+-- Antar kapal musuh: pengejar memutar searah di jalur berbeda (ChaseLanes) dan saling menjauh (separation), karena
+-- part mereka tidak bertabrakan dan tanpa ini semua berakhir di titik yang sama.
 -- Haluan -Z; yaw 0 = menghadap -Z (sama dengan ShipSimulation).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -43,6 +45,8 @@ export type Ship = {
 	TargetSpeed: number,
 	Chasing: boolean,
 	Orbit: number, -- arah memutari target (+1 / -1)
+	Lane: number, -- indeks ChaseLanes selama mengejar
+	Serial: number, -- pembeda bila dua kapal tepat bertumpuk
 	Waypoint: Vector3?,
 	WaypointTime: number,
 	NextThink: number,
@@ -162,6 +166,60 @@ local function chooseDirection(context: Context, ship: Ship, desired: Vector3): 
 	return -desired, false
 end
 
+-- Dorongan menjauhi kapal musuh lain + pengali kecepatan (melambat bila ada kapal dekat di depan).
+local function separation(context: Context, ship: Ship): (Vector3, number)
+	local push = Vector3.zero
+	local slow = 1
+	local position = flat(ship.Hull.Position)
+	local forward = forwardOf(ship.Yaw)
+	local right = Vector3.new(-forward.Z, 0, forward.X)
+	for _, other in context.Ships do
+		if other == ship or other.Dead then
+			continue
+		end
+		local away = position - flat(other.Hull.Position)
+		local distance = away.Magnitude
+		if distance >= ShipSpawn.SeparationRadius then
+			continue
+		end
+		local closeness = 1 - distance / ShipSpawn.SeparationRadius
+		local behind: boolean
+		if distance > 1 then
+			away = away.Unit
+			behind = away:Dot(forward) < -0.5
+			if behind then
+				away += right * ShipSpawn.SeparationSidestep
+			end
+		else
+			behind = ship.Serial > other.Serial
+			away = right * (if behind then 1 else -1)
+		end
+		push += away * closeness
+		if behind then
+			slow = math.min(slow, math.max(1 - closeness, ShipSpawn.SeparationMinSpeed))
+		end
+	end
+	return push * ShipSpawn.SeparationWeight, slow
+end
+
+-- Arah memutar sama dengan pengejar lain supaya tidak berpapasan, di jalur yang paling sepi.
+local function joinChase(context: Context, ship: Ship, orbit: number)
+	local load = table.create(#ShipSpawn.ChaseLanes, 0)
+	ship.Orbit = orbit
+	for _, other in context.Ships do
+		if other ~= ship and other.Chasing and not other.Dead then
+			ship.Orbit = other.Orbit
+			load[other.Lane] += 1
+		end
+	end
+	ship.Lane = 1
+	for lane, count in load do
+		if count < load[ship.Lane] then
+			ship.Lane = lane
+		end
+	end
+end
+
 local function pickWaypoint(context: Context, ship: Ship, now: number)
 	local radius = Config.World.Map.HexRadius * ShipSpawn.PatrolRadiusRatio
 	for _ = 1, 5 do
@@ -236,11 +294,11 @@ function ShipBrain.think(ship: Ship, context: Context, now: number)
 			ship.Waypoint = nil
 		end
 	elseif targetAllowed and distance <= definition.DetectRange then
-		ship.Chasing = true
 		local forward = forwardOf(ship.Yaw)
 		local radial = if distance > 0.1 and target then flat(position - target.Position).Unit else forward
 		local tangent = Vector3.new(-radial.Z, 0, radial.X)
-		ship.Orbit = if tangent:Dot(forward) >= 0 then 1 else -1
+		joinChase(context, ship, if tangent:Dot(forward) >= 0 then 1 else -1)
+		ship.Chasing = true
 		ship.ReloadAt =
 			math.max(ship.ReloadAt, now + random:NextNumber(ShipSpawn.FirstShotDelay.Min, ShipSpawn.FirstShotDelay.Max))
 	end
@@ -258,10 +316,11 @@ function ShipBrain.think(ship: Ship, context: Context, now: number)
 		local radial = flat(position - target.Position)
 		radial = if radial.Magnitude > 0.1 then radial.Unit else -forwardOf(ship.Yaw)
 		local tangent = Vector3.new(-radial.Z, 0, radial.X) * ship.Orbit
-		local pull = math.clamp((distance - definition.PreferredRange) / (definition.PreferredRange * 0.5), -1, 1.5)
+		local range = definition.PreferredRange + ShipSpawn.ChaseLanes[ship.Lane]
+		local pull = math.clamp((distance - range) / (range * 0.5), -1, 1.5)
 		desired = tangent - radial * pull
 		local targetSpeed = flat(target.AssemblyLinearVelocity).Magnitude
-		speed = if distance > definition.PreferredRange * 1.4
+		speed = if distance > range * 1.4
 			then definition.ChaseSpeed
 			else math.clamp(targetSpeed + 3, definition.PatrolSpeed, definition.ChaseSpeed)
 		aimAndFire(context, ship, target, now)
@@ -282,9 +341,14 @@ function ShipBrain.think(ship: Ship, context: Context, now: number)
 	if desired.Magnitude < 0.01 then
 		desired = forwardOf(ship.Yaw)
 	end
+	local push, slow = separation(context, ship)
+	desired = desired.Unit + push
+	if desired.Magnitude < 0.01 then
+		desired = forwardOf(ship.Yaw)
+	end
 	local direction, found = chooseDirection(context, ship, desired.Unit)
 	ship.TargetYaw = yawOf(direction)
-	ship.TargetSpeed = if found then speed else speed * 0.4
+	ship.TargetSpeed = (if found then speed else speed * 0.4) * slow
 end
 
 -- Gerak tiap frame: yaw & kecepatan mendekati target, apung mengikuti ombak.

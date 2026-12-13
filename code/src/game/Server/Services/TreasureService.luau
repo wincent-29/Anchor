@@ -78,7 +78,7 @@ function TreasureService:HideMap(island: Model, frame: CFrame, digSpots: { CFram
 		if not item.Parent or not GameSessionService:IsMember(player) then
 			return
 		end
-		if not CharacterCheck.isNear(player, frame.Position, reach) then
+		if CharacterCheck.isSeated(player) or not CharacterCheck.isNear(player, frame.Position, reach) then
 			return
 		end
 		take(player)

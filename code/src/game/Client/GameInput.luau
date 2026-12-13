@@ -8,6 +8,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Activity = require(script.Parent.Activity)
 
 local CONTEXT_NAME = "GameControls"
 local SLOT_KEYS = {
@@ -59,7 +60,12 @@ context.Parent = folder
 folder.Parent = ReplicatedStorage
 
 function GameInput.onPressed(name: string, callback: () -> ())
-	(context:FindFirstChild(name) :: InputAction).Pressed:Connect(callback)
+	(context:FindFirstChild(name) :: InputAction).Pressed:Connect(function()
+		-- Saat memegang kemudi, meriam, dst. hanya input aktivitas itu yang diteruskan.
+		if Activity.allowsInput(name) then
+			callback()
+		end
+	end)
 end
 
 function GameInput.bindButton(name: string, button: GuiButton)

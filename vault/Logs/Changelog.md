@@ -5,6 +5,14 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-13 — Mode Aktivitas, 4 Tipe Kabut, & Musuh per Layer (Main Game)
+- **Tipe:** `Feature` + revisi greybox (baru, semua di klien: `Activity`, `ActivityController`, `Fog/FogPart`, `Fog/BoundaryFog`, `Fog/IslandFog`; `FogController` ditulis ulang)
+- **Keputusan user:** meriam tidak bisa diduduki tanpa Cannonball; UI lain mati saat mengemudi, menembak, atau menambal; musuh baru dibuat saat layernya terbuka; 4 tipe kabut; kapal musuh tidak menumpuk. **Sinematik layer terbuka disetujui tetapi ditunda**, desainnya di [[Map_and_Exploration]] 3.1.
+- **Cara mengatur:** kabut di `WorldConfig.Fog`; UI per kegiatan di `GameHudConfig.Activity` (kegiatan baru = 1 entri); jumlah & jarak kapal musuh di `EnemiesConfig` (`MaxPerLayer`, `ChaseLanes`, `Separation*`); jeda pemunculan di `LayerRelease`.
+- **Kontrak baru:** Attribute model pulau `Center`, `Size`, `Lit`; `GameNotify` tipe `CannonDenied`; balasan `Busy` dari `InventoryAction`. `MaxPerMap` diganti `MaxPerLayer`; `Workspace.ClientBoundaryFog` diganti `ClientFog`.
+- **Jebakan:** bahan `Neon` tampil jauh lebih terang daripada `Color`-nya (warna terang jadi putih silau), jadi warna kabut sengaja gelap. `ProximityPrompt` hanya muncul bila objeknya terlihat kamera.
+- **Teruji (Play, 1 pemain, PC, mode Easy):** duduk tanpa peluru ditolak + pesan, peluru habis saat duduk, UI/tombol/prompt lain mati di meriam & saat menahan tambal lalu kembali, tampilan mode kemudi, `Busy` dari server; 0 musuh di Layer 1, musuh muncul di Layer 2 lalu 3, hilang saat mundur; pergantian kabut Layer 1 → 2 → 3; 6 kapal musuh berjarak 48–148 stud, dua kapal yang ditumpuk paksa berpisah sampai 109 stud. **Belum:** menyalakan Beacon langsung dari pulau (kubah hilang baru diuji lewat panel DEV), performa kabut di HP, gamepad, 2+ pemain, mode 4 layer; gumpalan kabut nyaris tidak terlihat.
+
 ## 2026-12-13 — Meriam, Senjata Genggam, Lubang & Tambal Kapal, Musuh Dasar (Main Game, `GM-14`–`GM-18` greybox)
 - **Tipe:** `Feature` greybox (baru: server `CombatService`, `CombatActionService`, `HullService`, `CannonService`, `CannonballService`, `WeaponService`, `EnemyService`, `EnemyShipService`, `EnemyRewardService`, folder `Server/Enemies`; klien `CannonController`, `CannonballController`, `HullController`, `WeaponController`, `EnemyController`, `CombatFeedbackController`; `Config.Combat`, `Config.Hull`, `Config.Enemies`)
 - **Keputusan user:** HP kapal pulih perlahan hanya setelah semua lubang tertutup; HP kapal harus lebih besar daripada jumlah HP bagiannya; menambal sebagian boleh dan harus jelas di UI; Flintlock ditemukan di pulau; Shovel = alat gali + senjata jarak dekat; panel DEV bisa memunculkan tool.
@@ -39,17 +47,10 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Keputusan user:** greybox berikutnya cukup bentuk dasar + warna / tulisan, tanpa animasi (aturan di `AGENTS.md` 3). Greybox yang sudah ada tidak diubah.
 - **Teruji (Play, 1 pemain, mode Easy):** semua perintah, permintaan tidak sah ditolak, terbang di udara & bawah air, posisi klien = server, pindah saat duduk di kemudi. **Belum:** 2+ pemain, mode 4 layer, layar HP.
 
-## 2026-12-13 — Revisi Prototipe: Panel Slot, Treasure Fisik, & HUD Kapal (Main Game)
-- **Tipe:** `Feature` greybox (baru: server `TransferService`, `TreasureItemService`; klien `InventoryPanelController`, `ShipHealthController`, `Ui/SlotGrid`, `Ui/Icons`, `Ui/TopBar`; `shared/Utils/Stacks`. Dihapus: `StorageController`)
-- **Keputusan user:** satu bentuk panel slot untuk Backpack, container, barrel kapal, dan teman; jenis resource tidak dibocorkan; stack meluber ke slot kosong di barrel; Hotbar di tengah bawah; kru + kecepatan di bar kecil atas; `Voyage: Easy` dihapus; HP kapal jadi cincin per 300 HP; Treasure = benda fisik tanpa kolisi bernilai Gold tetap yang otomatis masuk daftar kru saat di kapal. Panel jual Merchant dicatat di [[Ship_and_Fortress]] (Planned).
-- **Kontrak:** aksi `Transfer` (`Target`, `Take`, `Resource`) & `PlaceTreasure` menggantikan `Store`/`Take`; `Config.Resources` memakai `BagStack`/`BarrelStack`; `StorageSlots` menggantikan `StorageCapacity`.
-- **Keputusan *(AI)*, menunggu user:** Backpack maks 1 stack per jenis; stok awal kapal Wood 10 + Food 5; nilai Gold tiap peti; jalan 30% lebih pelan saat membawa; duduk di kemudi menaruh peti; peti yang lepas di laut kembali ke letak aman terakhir.
-- **Jebakan:** `WeldConstraint` yang dibuat sesaat setelah `PivotTo` mengunci letak **lama** (peti melayang atau terlas 60 stud dari kapal). Pakai `Weld` dengan `C0` sendiri.
-- **Teruji (Play, 1 pemain, PC & simulasi iPhone 17 Pro):** ambil dari crate, Take All/Store All di kapal, peta → gali → angkat → letakkan di dek, peti menempel saat berlayar 30 kn, mati di laut, kapal tenggelam, permintaan tidak sah ditolak. **Belum:** memberi item ke pemain lain (butuh 2 pemain), tumpukan 10 peti, barrel sampai meluber (baru hitungannya), gamepad, HP asli.
-
 ---
 
 # Daftar Judul di Arsip ([[Changelog_Archive]])
+- 2026-12-13 — Revisi Prototipe: Panel Slot, Treasure Fisik, & HUD Kapal (Main Game)
 - 2026-12-13 — Prototipe Resource, Hotbar, & Peta Harta (Main Game, `GM-08`–`GM-11`)
 - 2026-12-13 — Post Plaza, Shipwright di Panggung, & Papan Hall of Fame (`LB-16`, `LB-17` model)
 - 2026-12-13 — Suara Tombol HUD (Lobby)

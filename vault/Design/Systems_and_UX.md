@@ -72,6 +72,11 @@
   - Satu bar kecil di tengah atas: jumlah kru di kapal + kecepatan kapal. Nama mode (`Voyage: Easy`) tidak ditampilkan.
   - HP kapal dipisah: **ikon kapal bulat dengan cincin HP** di samping minimap. Cincin dibagi garis pembatas tiap **300 HP** (`Config.GameHud.ShipHealth`), jadi kapal yang lebih tebal terlihat punya lebih banyak sektor. Tulisan kecil di bawahnya hanya muncul saat perlu: `Leaks: N` atau `Recovering` *(AI)*.
 
+- **Mode Aktivitas (keputusan user 2026-12-13, greybox):** saat melakukan satu kegiatan kapal, semua UI, tombol, dan prompt lain dimatikan supaya tidak ada yang terpencet. Server juga menolak aksi tas/tool dari pemain yang sedang duduk.
+  - **Selalu terlihat:** HP pemain, HP kapal, dan notifikasi penting.
+  - **Kemudi:** ditambah bar kecepatan, minimap, dan map. **Meriam:** hanya HUD meriam. **Tambal & dorong kapal:** berlaku hanya selama tombolnya ditahan.
+  - Kegiatan baru cukup 1 entri di `Config.GameHud.Activity.List`.
+
 ## 2. Incapacitate, Mati & Action Menu Kru
 - **Alur Tumbang:**
   1. **Incapacitate (30 detik):** Bisa di-revive pemain lain, langsung bangkit Full HP dengan **10 Robux**, atau pilih **Give Up & Die**.

@@ -1,6 +1,8 @@
 --!strict
 -- Ukuran & jangkauan HUD Main Game (Bag, Hotbar, minimap, map penuh). Angka awal *(AI)*.
 
+export type Activity = { Seat: string?, Prompt: string?, Hud: { string }, Inputs: { string } }
+
 return {
 	CompactShortestSide = 500, -- layar dengan sisi terpendek di bawah ini memakai ukuran ringkas (HP)
 
@@ -49,4 +51,26 @@ return {
 	},
 
 	Feed = { MaxEntries = 3, Lifetime = 2.6 },
+
+	-- Mode aktivitas kapal: selama aktif, HUD di SecondaryHud disembunyikan kecuali yang disebut `Hud`, panel ditutup,
+	-- prompt lain mati, dan hanya input di `Inputs` yang jalan. HP pemain, HP kapal, dan pesan selalu tampil.
+	Activity = {
+		SecondaryHud = {
+			"TopBar",
+			"MapHud",
+			"InventoryHud",
+			"InventoryPanel",
+			"MerchantPanel",
+			"WeaponHud",
+			"DigHud",
+		} :: { string },
+		AlwaysInputs = { "ToggleDevPanel" } :: { string },
+		-- Aktivitas baru = 1 entri. `Seat` = nama Seat yang diduduki; `Prompt` = nama ProximityPrompt yang ditahan.
+		List = {
+			Helm = { Seat = "HelmSeat", Hud = { "TopBar", "MapHud" }, Inputs = { "ToggleMap" } },
+			Cannon = { Seat = "CannonSeat", Hud = {}, Inputs = { "UseTool", "LeaveCannon" } },
+			Repair = { Prompt = "RepairPrompt", Hud = {}, Inputs = {} },
+			Push = { Prompt = "PushPrompt", Hud = { "TopBar" }, Inputs = {} },
+		} :: { [string]: Activity },
+	},
 }

@@ -11,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
 local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
+local Activity = require(script.Parent.Parent.Activity)
 local GameInput = require(script.Parent.Parent.GameInput)
 local Text = require(script.Parent.Parent.Text)
 local MapView = require(script.Parent.Parent.Ui.MapView)
@@ -220,6 +221,11 @@ function MapController:Start()
 	end
 	GameInput.onPressed("ToggleMap", function()
 		setOpen(not fullMap.Visible)
+	end)
+	Activity.Changed:Connect(function()
+		if not Activity.allowsInput("ToggleMap") then
+			setOpen(false)
+		end
 	end)
 	RunService.RenderStepped:Connect(onRender)
 end

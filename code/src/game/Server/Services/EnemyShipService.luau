@@ -1,7 +1,7 @@
 --!strict
 -- EnemyShipService: kapal musuh (Pirate Sloop) di laut. Satu loop Heartbeat untuk semua kapal; keputusan & gerak ada
--- di Enemies/ShipBrain. Muncul otomatis saat peta siap di sel laut kosong layer >= MinLayer (peluang & batas di
--- Config.Enemies.ShipSpawn). API: SpawnNear(position): boolean (alat uji, aktif di layer mana pun), Clear().
+-- di Enemies/ShipBrain. Muncul di sel laut kosong begitu layernya terbuka (layer >= MinLayer; peluang & batas per
+-- layer di Config.Enemies.ShipSpawn) dan tidak pernah masuk layer terkunci. API: SpawnNear(position): boolean (alat uji, aktif di layer mana pun), Clear().
 -- Kontrak: Model di Workspace.World.Enemies, Tag "EnemyShip", PrimaryPart "Hull", Attribute EnemyId/DisplayName/
 -- Health/MaxHealth. Terdaftar di CombatService (Team "Enemy", DamageStat "ShipDamage"). Mati -> Gold, tenggelam
 -- ±SinkSeconds, puing "Wreckage", lalu muncul lagi di titik asal bila kapal pemain jauh.
@@ -39,7 +39,8 @@ local sinking: { [Model]: boolean } = {}
 local pending: { Pending } = {}
 local rects: { ShipBrain.Rect }? = nil
 local generation = 0
-local populated = false
+local populated: { [number]: boolean } = {} -- layer yang kapalnya sudah dibagi
+local serial = 0
 local respawnClock = 0
 
 local function flat(vector: Vector3): Vector3
@@ -66,9 +67,9 @@ local function getRects(): { ShipBrain.Rect }
 	return list
 end
 
+-- Layer terluar yang boleh dilayari: yang sudah terbuka.
 local function maxLayer(): number
-	local data = WorldService:GetMapData()
-	return if data then data.LayerCount else (Workspace:GetAttribute("MapLayerCount") or 99) :: number
+	return (Workspace:GetAttribute("UnlockedLayer") or 1) :: number
 end
 
 local function playerHull(): BasePart?
@@ -148,6 +149,7 @@ local function spawnShip(position: Vector3, yaw: number, test: boolean)
 	local model, hull = EnemyFactory.ship(ShipSpawn.ShipId, definition, cframe, maxHealth, layer)
 	local constraints = ShipPhysics.attach(hull, cframe)
 
+	serial += 1
 	local ship: ShipBrain.Ship = {
 		Id = ShipSpawn.ShipId,
 		Definition = definition,
@@ -165,6 +167,8 @@ local function spawnShip(position: Vector3, yaw: number, test: boolean)
 		TargetSpeed = 0,
 		Chasing = false,
 		Orbit = 1,
+		Lane = 1,
+		Serial = serial,
 		Waypoint = nil,
 		WaypointTime = 0,
 		NextThink = 0,
@@ -197,23 +201,24 @@ local function spawnShip(position: Vector3, yaw: number, test: boolean)
 end
 
 -- Titik muncul di sekitar pusat sel (bebas daratan & layer valid). nil bila tidak ketemu.
-local function pointInCell(cell: any): Vector3?
+local function pointInCell(cell: any, layer: number): Vector3?
 	local center = HexGrid.toWorld(cell.Q, cell.R, HexRadius)
 	local radius = HexGrid.innerRadius(HexRadius) * ShipSpawn.PlacementCellRatio
 	for _ = 1, ShipSpawn.PlacementTries do
 		local angle = random:NextNumber(0, 2 * math.pi)
 		local point = center
 			+ Vector3.new(math.cos(angle), 0, math.sin(angle)) * radius * math.sqrt(random:NextNumber())
-		if seaPointFree(point, ShipSpawn.MinLayer) then
+		if seaPointFree(point, layer) then
 			return point
 		end
 	end
 	return nil
 end
 
-local function chance(layer: number): number
+-- Nilai untuk `layer`; layer tanpa angka memakai layer di bawahnya.
+local function forLayer(values: { [number]: number }, layer: number): number
 	for current = layer, 1, -1 do
-		local value = ShipSpawn.ChancePerCell[current]
+		local value = values[current]
 		if value then
 			return value
 		end
@@ -221,33 +226,65 @@ local function chance(layer: number): number
 	return 0
 end
 
-local function populate()
-	populated = true
+local function populate(layer: number)
 	local data = WorldService:GetMapData()
 	if not data then
 		return
 	end
+	populated[layer] = true
 	local cells: { any } = {}
 	for _, cell in data.Cells do
-		if cell.Kind == "Empty" and cell.Layer >= ShipSpawn.MinLayer then
+		if cell.Kind == "Empty" and cell.Layer == layer then
 			table.insert(cells, cell)
 		end
 	end
 	random:Shuffle(cells)
 	local count = 0
 	for _, cell in cells do
-		if count >= ShipSpawn.MaxPerMap then
+		if count >= forLayer(ShipSpawn.MaxPerLayer, layer) or not populated[layer] then
 			break
 		end
-		if random:NextNumber() < chance(cell.Layer) then
-			local point = pointInCell(cell)
+		if random:NextNumber() < forLayer(ShipSpawn.ChancePerCell, layer) then
+			local point = pointInCell(cell, layer)
 			if point then
 				spawnShip(point, random:NextNumber(0, 2 * math.pi), false)
 				count += 1
+				task.wait(EnemiesConfig.LayerRelease.Interval)
 			end
 		end
 	end
-	print(`[EnemyShip] {count} kapal musuh dimunculkan`)
+	print(`[EnemyShip] Layer {layer}: {count} kapal musuh dimunculkan`)
+end
+
+local function layerOf(point: Vector3): number
+	return HexGrid.layerAt(point.X, point.Z, HexRadius)
+end
+
+-- Samakan kapal musuh dengan layer yang terbuka. Progres bisa mundur lewat panel developer.
+local function syncLayers()
+	local unlocked = maxLayer()
+	for model, ship in ships do
+		if layerOf(ship.Home) > unlocked then
+			ships[model] = nil
+			CombatService:Unregister(model)
+			model:Destroy()
+		end
+	end
+	for index = #pending, 1, -1 do
+		if layerOf(pending[index].Home) > unlocked then
+			table.remove(pending, index)
+		end
+	end
+	for layer in populated do
+		if layer > unlocked then
+			populated[layer] = nil
+		end
+	end
+	for layer = ShipSpawn.MinLayer, unlocked do
+		if not populated[layer] then
+			task.spawn(populate, layer)
+		end
+	end
 end
 
 -- Alat uji: kapal musuh di laut kosong ±100-140 stud dari `position`. false bila tidak ada tempat.
@@ -338,17 +375,14 @@ local function step(dt: number)
 end
 
 function EnemyShipService:Init()
-	WorldService.MapReady:Connect(function()
-		if not populated then
-			populate()
-		end
-	end)
+	WorldService.MapReady:Connect(syncLayers)
 end
 
 function EnemyShipService:Start()
 	RunService.Heartbeat:Connect(step)
-	if WorldService:GetMapData() and not populated then
-		populate()
+	Workspace:GetAttributeChangedSignal("UnlockedLayer"):Connect(syncLayers)
+	if WorldService:GetMapData() then
+		syncLayers()
 	end
 end
 

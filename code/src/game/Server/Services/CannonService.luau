@@ -11,6 +11,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Net = require(ReplicatedStorage.Shared.Net)
 local Ballistics = require(ReplicatedStorage.GameShared.Ballistics)
 local CannonAim = require(ReplicatedStorage.GameShared.CannonAim)
 local CannonTiming = require(ReplicatedStorage.GameShared.CannonTiming)
@@ -156,6 +157,10 @@ local function buildCannon(model: Model, hull: BasePart, index: number, relative
 			or player:GetAttribute("CarryingTreasure") ~= nil
 			or not GameSessionService:IsMember(player)
 		then
+			return
+		end
+		if InventoryService:GetAmount(player, AMMO) < CannonConfig.AmmoPerShot then
+			Net.event("GameNotify"):FireClient(player, { Type = "CannonDenied", Error = "NoCannonball" })
 			return
 		end
 		seat:Sit(humanoid)

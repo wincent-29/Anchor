@@ -1,10 +1,9 @@
 --!strict
--- FogController (klien): 2 jenis kabut + notifikasi progres (vault Design/Map_and_Exploration bagian 3).
--- * Boundary Fog: dinding kabut GREYBOX di setiap sisi sel layer terbuka yang berbatasan dengan sel terkunci
---   (Design Backlog GM-07). Dorongan fisiknya ada di ShipSimulation (Server Authority), ini hanya visual.
--- * Exploration Fog: Lighting.Atmosphere menebal di laut yang belum "terang"; bening di Fort (Layer 1) dan
---   dalam radius Beacon yang sudah menyala.
--- * Toast singkat: Beacon menyala, layer terbuka, Final Island terbuka, kapal menabrak Boundary Fog.
+-- FogController (klien): 4 tipe kabut + notifikasi progres (vault Design/Map_and_Exploration bagian 3).
+-- * Tipe 0: bening. Layer yang sudah selesai (termasuk Fort) dan radius sekitar Beacon yang menyala.
+-- * Tipe 1: kabut tipis di seluruh laut layer yang sedang dijelajahi (Lighting.Atmosphere).
+-- * Tipe 2: Fog/IslandFog. Tipe 3: Fog/BoundaryFog.
+-- * Toast singkat: Beacon menyala, layer terbuka, Final Island terbuka, kapal menabrak kabut tipe 3.
 -- Kontrak UI final: ScreenGui "FogHud" > TextLabel "Toast".
 
 local CollectionService = game:GetService("CollectionService")
@@ -19,6 +18,8 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
 local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
+local BoundaryFog = require(script.Parent.Parent.Fog.BoundaryFog)
+local IslandFog = require(script.Parent.Parent.Fog.IslandFog)
 
 local WorldConfig = Config.World
 local FogConfig = WorldConfig.Fog
@@ -27,11 +28,11 @@ local localPlayer = Players.LocalPlayer
 
 local FogController = {}
 
-local wallFolder: Folder
 local atmosphere: Atmosphere
 local baseDensity = 0.3
 local baseHaze = 1
-local fogAlpha = 0
+local density = 0.3
+local haze = 1
 local toastLabel: TextLabel
 local toastToken = 0
 local boundaryWarned = false
@@ -60,67 +61,61 @@ local function toast(text: string)
 	end)
 end
 
--- ===== Boundary Fog (dinding visual) =====
+-- ===== Keadaan dunia =====
 
 local function hexRadius(): number
 	return (Workspace:GetAttribute("HexRadius") or WorldConfig.Map.HexRadius) :: number
 end
 
-local function rebuildWalls()
-	wallFolder:ClearAllChildren()
-	local layerCount = Workspace:GetAttribute("MapLayerCount") :: number?
-	if not layerCount then
-		return
-	end
-	local unlocked = math.clamp((Workspace:GetAttribute("UnlockedLayer") or 1) :: number, 1, layerCount)
-	local radius = hexRadius()
-	local wallHeight = FogConfig.WallHeight
-	local outerRing = unlocked - 1
+local function unlockedLayer(): number
+	return (Workspace:GetAttribute("UnlockedLayer") or 1) :: number
+end
 
-	-- Hanya cincin terluar yang terbuka yang bisa berbatasan dengan sel terkunci.
-	for _, cell in HexGrid.ring(outerRing) do
-		local center = HexGrid.toWorld(cell.Q, cell.R, radius)
-		for _, n in HexGrid.neighbors(cell.Q, cell.R) do
-			if HexGrid.layerOf(n.Q, n.R) > unlocked then
-				local neighborCenter = HexGrid.toWorld(n.Q, n.R, radius)
-				local mid = (center + neighborCenter) / 2
-				local position = Vector3.new(mid.X, WorldConfig.SeaLevel + wallHeight / 2 - 12, mid.Z)
-				local wall = Instance.new("Part")
-				wall.Name = "BoundaryFogWall"
-				wall.Anchored = true
-				wall.CanCollide = false
-				wall.CanQuery = false
-				wall.CanTouch = false
-				wall.CastShadow = false
-				wall.Material = Enum.Material.SmoothPlastic
-				wall.Color = FogConfig.WallColor
-				wall.Transparency = FogConfig.WallTransparency
-				-- Sisi hex pointy-top sepanjang R; sedikit lebih panjang agar sudut tertutup.
-				wall.Size = Vector3.new(radius + 4, wallHeight, 6)
-				wall.CFrame = CFrame.lookAt(position, position + (neighborCenter - center) * Vector3.new(1, 0, 1))
-				wall.Parent = wallFolder
-			end
-		end
+local function resetBoundary()
+	local layerCount = Workspace:GetAttribute("MapLayerCount") :: number?
+	if layerCount then
+		BoundaryFog.setLayer(unlockedLayer(), layerCount, hexRadius())
 	end
 end
 
--- ===== Exploration Fog =====
+-- Posisi pemain, bukan kamera: kamera kemudi & meriam terbang jauh dari kapal.
+local function viewerPosition(camera: Camera): Vector3
+	local character = localPlayer.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	return if root and root:IsA("BasePart") then root.Position else camera.CFrame.Position
+end
 
-local function isClearAt(position: Vector3): boolean
-	local radius = hexRadius()
-	if HexGrid.layerAt(position.X, position.Z, radius) == 1 then
-		return true
-	end
-	local clearRadius = radius * FogConfig.ClearRadiusRatio
-	for _, beacon in CollectionService:GetTagged("Beacon") do
-		if beacon:IsA("BasePart") and beacon:GetAttribute("Lit") == true then
-			local delta = (beacon.Position - position) * Vector3.new(1, 0, 1)
+-- ===== Udara (tipe 0, 1, dan bagian dalam tipe 2) =====
+
+local function nearLitBeacon(position: Vector3): boolean
+	local clearRadius = hexRadius() * FogConfig.ClearRadiusRatio
+	for _, island in IslandFog.islands() do
+		if island:GetAttribute("Lit") == true then
+			local delta = ((island:GetAttribute("Center") :: Vector3) - position) * Vector3.new(1, 0, 1)
 			if delta.Magnitude <= clearRadius then
 				return true
 			end
 		end
 	end
 	return false
+end
+
+local function airAt(position: Vector3): (number, number)
+	if IslandFog.covers(position) then
+		return FogConfig.InsideIsland.Density, FogConfig.InsideIsland.Haze
+	end
+	local layer = HexGrid.layerAt(position.X, position.Z, hexRadius())
+	local unlocked = unlockedLayer()
+	-- FinalUnlocked = semua Beacon biasa menyala, jadi layer terakhir pun sudah selesai.
+	local finished = layer == 1 or layer < unlocked or (layer == unlocked and Workspace:GetAttribute("FinalUnlocked"))
+	if finished or nearLitBeacon(position) then
+		return baseDensity, baseHaze
+	end
+	return FogConfig.Sea.Density, FogConfig.Sea.Haze
+end
+
+local function approach(current: number, target: number, step: number): number
+	return if current < target then math.min(current + step, target) else math.max(current - step, target)
 end
 
 local function localHelmShip(): BasePart?
@@ -140,11 +135,16 @@ local function onRender(dt: number)
 	if not camera then
 		return
 	end
-	local target = if isClearAt(camera.Focus.Position) then 0 else 1
-	local step = FogConfig.BlendSpeed * dt
-	fogAlpha = if fogAlpha < target then math.min(fogAlpha + step, target) else math.max(fogAlpha - step, target)
-	atmosphere.Density = baseDensity + (FogConfig.FogDensity - baseDensity) * fogAlpha
-	atmosphere.Haze = baseHaze + (FogConfig.FogHaze - baseHaze) * fogAlpha
+	local viewer = viewerPosition(camera)
+	IslandFog.step(dt, unlockedLayer(), viewer)
+	BoundaryFog.step(dt, hexRadius())
+
+	local targetDensity, targetHaze = airAt(viewer)
+	local step = dt / FogConfig.AirBlendSeconds
+	density = approach(density, targetDensity, step * math.abs(FogConfig.Sea.Density - baseDensity))
+	haze = approach(haze, targetHaze, step * math.abs(FogConfig.Sea.Haze - baseHaze))
+	atmosphere.Density = density
+	atmosphere.Haze = haze
 
 	local hull = localHelmShip()
 	local atBoundary = hull ~= nil and hull:GetAttribute("AtBoundary") == true
@@ -174,10 +174,13 @@ function FogController:Start()
 	end
 	baseDensity = atmosphere.Density
 	baseHaze = atmosphere.Haze
+	density, haze = baseDensity, baseHaze
 
-	wallFolder = Instance.new("Folder")
-	wallFolder.Name = "ClientBoundaryFog"
-	wallFolder.Parent = Workspace
+	local fogFolder = Instance.new("Folder")
+	fogFolder.Name = "ClientFog"
+	fogFolder.Parent = Workspace
+	BoundaryFog.start(fogFolder)
+	IslandFog.start(fogFolder)
 
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "FogHud"
@@ -200,9 +203,9 @@ function FogController:Start()
 			toast(`Layer {layer} unlocked! The fog lifts...`)
 		end
 		lastLayer = layer
-		rebuildWalls()
+		resetBoundary()
 	end)
-	Workspace:GetAttributeChangedSignal("MapLayerCount"):Connect(rebuildWalls)
+	Workspace:GetAttributeChangedSignal("MapLayerCount"):Connect(resetBoundary)
 	Workspace:GetAttributeChangedSignal("FinalUnlocked"):Connect(function()
 		if Workspace:GetAttribute("FinalUnlocked") == true then
 			toast("The Final Island has been revealed!")
@@ -214,7 +217,7 @@ function FogController:Start()
 		watchBeacon(beacon)
 	end
 
-	rebuildWalls()
+	resetBoundary()
 	RunService.RenderStepped:Connect(onRender)
 end
 

@@ -4,7 +4,8 @@
 -- * Final Island terkunci: Beacon-nya baru bisa dinyalakan setelah SEMUA Beacon lain menyala.
 -- * Requirement sementara = tahan ProximityPrompt (placeholder sampai misi pulau ada). Server memvalidasi
 --   status, layer terbuka, dan jarak karakter (jangan percaya klien).
--- Kontrak: Part Tag "Beacon" (Attribute Layer, IsFinal, Lit). Attribute Workspace: UnlockedLayer, FinalUnlocked.
+-- Kontrak: Part Tag "Beacon" (Attribute Layer, IsFinal, Lit); Model pulaunya juga mendapat Attribute Lit.
+--   Attribute Workspace: UnlockedLayer, FinalUnlocked.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -97,9 +98,17 @@ local function updateProgress()
 	refreshPrompts()
 end
 
+local function setLit(beacon: BasePart, lit: boolean)
+	beacon:SetAttribute("Lit", lit)
+	local land = beacon.Parent
+	if land then
+		land:SetAttribute("Lit", lit)
+	end
+end
+
 -- GREYBOX visual menyala (Design Backlog GM-06): Neon + PointLight + Fire native.
 local function light(beacon: BasePart)
-	beacon:SetAttribute("Lit", true)
+	setLit(beacon, true)
 	beacon.Color = BeaconConfig.LitColor
 	beacon.Material = Enum.Material.Neon
 	local glow = Instance.new("PointLight")
@@ -116,7 +125,7 @@ local function light(beacon: BasePart)
 end
 
 local function unlight(beacon: BasePart)
-	beacon:SetAttribute("Lit", false)
+	setLit(beacon, false)
 	beacon.Color = BeaconConfig.UnlitColor
 	beacon.Material = Enum.Material.Wood
 	for _, name in { "BeaconLight", "BeaconFire" } do
@@ -134,7 +143,7 @@ local function onTriggered(beacon: BasePart, player: Player)
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if not root or not root:IsA("BasePart") or not humanoid or humanoid.Health <= 0 then
+	if not root or not root:IsA("BasePart") or not humanoid or humanoid.Health <= 0 or humanoid.SeatPart then
 		return
 	end
 	-- Toleransi kecil di atas jarak prompt untuk latensi.

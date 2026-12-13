@@ -5,6 +5,14 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-13 — Panel Simulasi Balancing `SIM` (Main Game, hanya Studio)
+- **Tipe:** `Feature` alat uji (baru: server `SimService`, folder `Server/Simulations`; klien `SimPanelController`, `Ui/StudioKit`; `Config.Sim`) + refactor rumus bersama
+- **Keputusan user:** simulasi terpisah dari tombol `DEV` dan tidak memengaruhi game; angka & bobot bisa diubah langsung di panel; ada tombol reset; perilaku AI tidak disimulasikan; **setiap algoritma dinamis dibuat atau diubah, simulasinya ikut diperbarui** (`AGENTS.md` 3).
+- **Isi (`F3` / `SIM`):** tab `Loot`, `Enemies`, `Return Score`, `Wave`; hasil Config sekarang berdampingan dengan hasil percobaan; `Show Changes` (daftar untuk disalin ke Config) dan `Reset to Default`. Cara pakai & menambah tab: [[Dynamic_Algorithms]] 8.
+- **Refactor (perilaku game tetap):** rumus dipisah menjadi `Waves/ReturnScore`, `World/LootRoller`, `World/ShipPlanner`, `World/LayerValue`; `MapGenerator`, `IslandPlanner`, dan `WaveStrength` menerima angka percobaan opsional. Elemen panel `DEV` pindah ke `Ui/StudioKit`.
+- **Kontrak baru:** Remote `SimAction` (tanpa penerima di luar Studio); input `ToggleSimPanel`.
+- **Teruji (Play, 1 pemain, PC, mode Easy):** 4 tab dihitung (200 peta ±0,4 detik); isi peta asli (98 container, 11 tool, 15 X, 31 musuh) masuk rentang simulasi; ubah angka, daftar perubahan, reset, pindah ke `DEV`; angka mustahil ditolak dengan pesan; kapal & musuh muncul dengan HP per layer yang benar; skor pulang tetap jalan. **Belum:** mengetik angka dengan keyboard sungguhan (alat tes tidak bisa mengetik, nilainya diisi lewat skrip), tampilan layar kecil, Aggressive Wave dari awal sampai akhir setelah refactor.
+
 ## 2026-12-13 — Aggressive Wave & HP Fortress (Main Game, `GM-19` greybox)
 - **Tipe:** `Feature` greybox (baru: server `ReturnIntentService`, `AggressiveWaveService`, `FortressService`, folder `Server/Waves`; klien `WaveController`; `Config.AggressiveWave`, `Config.Fortress`; musuh `RaiderSloop`)
 - **Keputusan user:** wave dipicu oleh peluang kru pulang ke Fortress, bukan acak atau waktu; kekuatannya mempertimbangkan persediaan kru, tetapi hampir tidak di Hard & Extreme; ada cooldown setelah wave selesai yang berakhir setelah beberapa menit atau saat berhenti di Fortress; **wave boleh menyerang kapal dan Fortress** sebagai hukuman kabur. Detail: [[Entities_and_AI]] 2.1.
@@ -39,19 +47,10 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Keputusan *(AI)*, menunggu user:** semua angka & letak awal; tetap 1 peta per pulau yang membuka 1–3 X; Iron Shovel (T2) sebagai isi sementara; tool baru menggantikan tool sejenis yang lebih rendah; 4 penggeser bobot (`Bias`).
 - **Teruji:** Play 1 pemain, mode Easy: semua benda tepat di titiknya tanpa dobel, 10x acak ulang (96–107 container, 12–17 tool, 11–16 X), ambil tool & peta, tool setara ditolak, gali X dengan Iron Shovel (3 galian), tambah/hapus/cetak titik, permintaan tidak sah ditolak. Sekalian diperbaiki: X yang sudah dihapus tertinggal di minimap. **Belum:** mode 4 layer, 2+ pemain, HP, tampilan 3D (jendela Studio sedang diminimalkan).
 
-## 2026-12-13 — Merchant & Gold per Pemain (Main Game, `GM-12` greybox)
-- **Tipe:** `Feature` greybox (baru: server `MerchantService`, `GoldService`; klien `MerchantController`, `GoldController`, `Ui/MerchantPanel`, `Ui/Panels`; `GameShared/TradeMath`; `Config.Merchant`, `Config.Gold`)
-- **Keputusan user:** Gold terpisah per pemain, hasil jual dibagi rata ke semua pemain, Gold bisa dikirim ke teman. Merchant juga muncul di beberapa pulau besar dengan stok lebih terbatas; sistemnya modular.
-- **Isi:** panel terbuka otomatis saat mendekat; jual satu / semua peti (peti di dek ikut hilang); beli 4 resource dengan stok bersama yang terisi lagi tiap 5 menit; kirim 10/50/100 Gold lewat panel Backpack di dekat teman; Gold di bar atas. Panel dev: `+ Gold`, `Next Merchant`, `Restock Merchants`.
-- **Kepemilikan peti (keputusan user):** peti milik kru bila ada di kapal **atau sedang dipegang**. Entri `CrewTreasures` mendapat Attribute `HolderId` (nil = di dek). Peti yang dipegang bisa dijual bila pembawanya dekat merchant, tanpa perlu kapal.
-- **Cara mengatur:** semua di `MerchantConfig`. Barang baru = 1 entri `Goods`; merchant baru = 1 entri `Merchants`; jenis barang selain resource = 1 entri `GRANTERS` di `MerchantService`.
-- **Kontrak baru:** aksi `SellTreasure`, `BuyGood`, `GiveGold` di Remote `InventoryAction`; `GameNotify` tipe `TreasureSold`, `GoodBought`, `GoldReceived`; Attribute Player `Gold`; Tag `Merchant`.
-- **Keputusan *(AI)*, menunggu user:** merchant pulau hanya menjual barang dan tidak membeli Treasure; pulau besar = Tipe 3 (peluang 60%, 1–2 per peta); kapal harus ≤ 140 stud untuk menjual; pembagian dibulatkan ke atas per peti; hanya pemain yang sedang online mendapat bagian; semua harga & stok.
-- **Teruji (Play, 1 pemain, PC & simulasi iPhone 17 Pro):** jual, beli, stok habis, restock lewat panel dev, kapal jauh/tenggelam, 6 permintaan jual serentak dibayar sekali, peti dipegang / ditaruh di darat / di dek, jual sambil memegang saat kapal jauh, kapal tenggelam atau pembawa mati saat memegang peti, permintaan tidak sah ditolak. **Belum:** pembagian & kirim Gold dengan 2+ pemain, restock otomatis setelah 5 menit, gamepad, HP asli.
-
 ---
 
 # Daftar Judul di Arsip ([[Changelog_Archive]])
+- 2026-12-13 — Merchant & Gold per Pemain (Main Game, `GM-12` greybox)
 - 2026-12-13 — Panel Developer (Main Game, hanya Studio)
 - 2026-12-13 — Revisi Prototipe: Panel Slot, Treasure Fisik, & HUD Kapal (Main Game)
 - 2026-12-13 — Prototipe Resource, Hotbar, & Peta Harta (Main Game, `GM-08`–`GM-11`)

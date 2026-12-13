@@ -13,6 +13,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local EnemiesTypes = require(ReplicatedStorage.Shared.Config.EnemiesConfig)
+local LayerValue = require(script.Parent.Parent.World.LayerValue)
 
 local EnemiesConfig = Config.Enemies
 local LandSpawn = EnemiesConfig.LandSpawn
@@ -55,16 +56,8 @@ function EnemyFactory.folder(): Folder
 end
 
 -- HP x pengali layer (layer tanpa angka memakai layer di bawahnya).
-function EnemyFactory.scaledHealth(base: number, layer: number): number
-	local multiplier = 1
-	for current = layer, 1, -1 do
-		local value = EnemiesConfig.LayerHealth[current]
-		if value then
-			multiplier = value
-			break
-		end
-	end
-	return math.ceil(base * multiplier)
+function EnemyFactory.scaledHealth(base: number, layer: number, layerHealth: { [number]: number }?): number
+	return math.ceil(base * LayerValue.get(layerHealth or EnemiesConfig.LayerHealth, layer, 1))
 end
 
 local function part(name: string, size: Vector3, color: Color3, group: string): Part

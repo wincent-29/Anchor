@@ -28,6 +28,7 @@ local BINDINGS: { [string]: { Enum.KeyCode } } = {
 	ToggleMap = { Enum.KeyCode.M, Enum.KeyCode.ButtonY },
 	LeaveCannon = { Enum.KeyCode.E, Enum.KeyCode.Space, Enum.KeyCode.ButtonB },
 	ToggleDevPanel = { Enum.KeyCode.F2 }, -- hanya berfungsi di Studio (DevPanelController)
+	ToggleSimPanel = { Enum.KeyCode.F3 }, -- hanya berfungsi di Studio (SimPanelController)
 }
 
 local GameInput = {}

@@ -277,12 +277,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Design/Map_and_Exploration.md",
+                "file": "Architecture/Dynamic_Algorithms.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Map_and_Exploration"
+              "title": "Dynamic_Algorithms"
             }
           }
         ],
@@ -426,7 +426,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "Design/Map_and_Exploration.md",
+                "file": "Architecture/Dynamic_Algorithms.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -455,8 +455,13 @@
   },
   "active": "efade870a050bc7b",
   "lastOpenFiles": [
-    "Design/Systems_and_UX.md",
+    "Architecture/sedZElBAa",
     "Design/Map_and_Exploration.md",
+    "Architecture/Dynamic_Algorithms.md",
+    "Architecture/Dynamic_Algorithms.md.tmp.32200.f8a3ac2d91bd",
+    "Architecture/sedDBubu3",
+    "Logs/sed5b69Uy",
+    "Design/Systems_and_UX.md",
     "Design/Entities_and_AI.md",
     "Design/Core_Loop_and_Progression.md",
     "Logs/Session_Brief.md",
@@ -490,16 +495,11 @@
     "Logs/Session_Brief.md.tmp.25780.d53e7fdc7dd1",
     "00_Start_Here.md.tmp.25780.8e753215ef22",
     "Design/Ship_and_Fortress.md.tmp.25780.6b244432b5f7",
-    "00_Start_Here.md.tmp.25780.9a34577c5660",
-    "Design/Ship_and_Fortress.md.tmp.25780.112cd63cc1f6",
-    "Logs/Design_Backlog.md.tmp.25780.3dcaffa874ac",
     "01_LLM_Rules.md",
     "References/Ref_UI_Pirate_Sailing_HUD.md",
     "References/Ref_UI_Animation_System.md",
     "References/Ref_UI_Thematic_Layout_and_Lobby.md",
     "References/Ref_Ship_Beginner_Hull.md",
-    "Logs/Design_Backlog.md",
-    "Tasks_Handoff/_Task_Template.md",
-    "Architecture/Config_Design.md"
+    "Logs/Design_Backlog.md"
   ]
 }

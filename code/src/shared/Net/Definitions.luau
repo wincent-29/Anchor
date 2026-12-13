@@ -50,6 +50,9 @@ local Definitions: { [string]: Definition } = {
 	-- Panel developer. Hanya ditangani server di Studio (DevService); di game rilis tidak ada penerimanya.
 	-- Argumen: (action: string, value: any?) -> { Ok: boolean, Error: string? }.
 	DevAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Game" } },
+	-- Panel simulasi balancing. Hanya ditangani server di Studio (SimService) dan tidak mengubah game.
+	-- Argumen: ("Describe") -> { Ok, Tabs }, ("Run", { Tab, Inputs, Changes }) -> { Ok, Rows?, Error? }.
+	SimAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Game" } },
 }
 
 return Definitions

@@ -13,6 +13,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local ResourcesTypes = require(ReplicatedStorage.Shared.Config.ResourcesConfig)
 local Stacks = require(ReplicatedStorage.Shared.Utils.Stacks)
+local LootRoller = require(script.Parent.Parent.World.LootRoller)
 local PropFactory = require(script.Parent.Parent.World.PropFactory)
 local GameSessionService = require(script.Parent.GameSessionService)
 
@@ -38,20 +39,6 @@ local propsFolder: Folder
 local refills: { [Model]: () -> () } = {}
 local endpoints: { [Model]: Stacks.Endpoint } = {}
 local drops: { [Model]: boolean } = {} -- sekali pakai (jatuhan musuh), tidak terisi lagi
-
-local function roll(loot: LootTable, multiplier: number): Amounts
-	local contents: Amounts = {}
-	for _, entry in loot do
-		if random:NextNumber() <= entry.Chance then
-			contents[entry.Resource] = math.round(random:NextInteger(entry.Min, entry.Max) * multiplier)
-		end
-	end
-	-- Isi awal jangan pernah kosong.
-	if next(contents) == nil then
-		contents[loot[1].Resource] = loot[1].Min
-	end
-	return contents
-end
 
 local function stackSize(resource: string): number
 	return (ResourcesConfig.Items :: any)[resource].BarrelStack
@@ -92,7 +79,7 @@ function ContainerService:Spawn(kind: string, cframe: CFrame, multiplier: number
 	local loot: LootTable = ResourcesConfig.Loot[kind]
 	local model = PropFactory.build(kind, cframe)
 	local info = KINDS[kind]
-	local contents = roll(loot, multiplier)
+	local contents: Amounts = LootRoller.roll(random, loot, multiplier)
 	local opened = false
 
 	-- Isi baru dikirim ke klien setelah dibuka, supaya tidak bisa diintip dari jauh.
@@ -103,7 +90,7 @@ function ContainerService:Spawn(kind: string, cframe: CFrame, multiplier: number
 	end
 
 	local function refill()
-		contents = roll(loot, multiplier)
+		contents = LootRoller.roll(random, loot, multiplier)
 		opened = false
 		publish()
 		PropFactory.setFilled(model, true)

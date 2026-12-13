@@ -1,6 +1,6 @@
 # Session Brief — Tour Guide untuk Agen Berikutnya
 
-> **Terakhir ditulis ulang:** 2026-12-13 (**Aggressive Wave dan HP Fortress** selesai greybox di Main Game, menyusul Mode Aktivitas, kabut, dan combat dasar; menunggu penilaian user. Lobby dianggap selesai oleh user). Aturan kerja tunggal ada di `AGENTS.md`. Riwayat: [[Changelog]] & [[Changelog_Archive]].
+> **Terakhir ditulis ulang:** 2026-12-13 (**Panel simulasi balancing `SIM`** selesai di Main Game, menyusul Aggressive Wave & HP Fortress; menunggu penilaian user. Lobby dianggap selesai oleh user). Aturan kerja tunggal ada di `AGENTS.md`. Riwayat: [[Changelog]] & [[Changelog_Archive]].
 
 ## 1. Game Ini Apa
 Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar dengan satu kapal menaklukkan lautan hexagonal berlapis sambil mempertahankan Fortress sampai **Final Siege**. Arsitektur **2-Place**: **Lobby** (16 pemain: Crew Hall, Outpost Plaza, Fishbone Dock) → **Main Game** (private server per kru). Indeks GDD: [[00_Start_Here]].
@@ -27,6 +27,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
   - **Mode Aktivitas (greybox):** `Client/Activity` + `ActivityController` mematikan UI, tombol, dan prompt lain saat mengemudi, menembak, menambal, atau mendorong kapal. Kegiatan baru = 1 entri `GameHudConfig.Activity.List`. ScreenGui sekunder baru wajib didaftarkan di `SecondaryHud`.
   - **Kabut & layer (greybox):** `FogController` + `Client/Fog/` (tipe 3 border, 2 pulau, 1 laut, 0 bening), angka di `WorldConfig.Fog`, desain di [[Map_and_Exploration]] 3. Musuh hanya dibuat di layer terbuka (`EnemiesConfig.MaxPerLayer`, `LayerRelease`).
   - **Panel developer (hanya Studio, `F2` / tombol `DEV`):** terbang, lompat layer maju/mundur, teleport, item, tool, Treasure, panggil kapal, HP & lubang kapal, munculkan/bekukan/bunuh musuh, skor pulang + `Force Wave`/`Reset Wave`, HP Fortress. Pakai ini untuk menguji, jangan menulis skrip sementara. Tambah alat = 1 entri `HANDLERS` di `DevService` + 1 tombol di `DevPanelController`; batas angka di `DevConfig`. Layer 4: ganti `SessionConfig.StudioTestSession.Mode` ke `Hard` sebelum Play.
+  - **Panel simulasi balancing (hanya Studio, `F3` / tombol `SIM`):** mencoba angka & bobot Config tanpa mengubah game; tab `Loot`, `Enemies`, `Return Score`, `Wave`. **Wajib diperbarui setiap algoritma dinamis dibuat atau diubah.** Cara pakai & menambah tab: [[Dynamic_Algorithms]] 8. Bila user mengirim daftar dari `Show Changes`, terapkan ke file Config yang disebut.
   - **Belum dibuat:** sinematik layer terbuka (desain siap di [[Map_and_Exploration]] 3.1, ditunda user), suara peringatan & Treasure dari Aggressive Wave, Final Siege & boss, Cannoneer/Repair AI, incapacitate & revive, Garrison NPC & upgrade Fort dengan Gold, Black Pearl Chest & Server Boost (desain baru, lihat [[Inbox]] 11–12), puing di laut, animasi & suara gali, menukar tool saat Hotbar penuh, tool jatuh saat mati (sekarang semua tool tetap ada).
 - **Laut (kedua place):** `Shared/Ocean/OceanRenderer` + `WaveMath`, template `ReplicatedStorage.Assets.OceanPatch` v2. Warna, kejernihan, arus, dan ombak Lobby di `WaveConfig` (`Ocean`, `LobbyIntensity`).
 - **Suara UI:** `Shared/Ui/UiSound`, dipanggil otomatis oleh `HudMotion` (hover, klik, buka/tutup). ID & volume di `UiConfig.Sound`. Suara cadangan + Asset ID: `code/assets/audio/README.md` (cek dulu sebelum membuat suara baru). Selera user: klik kering pendek, hover sangat pelan, tanpa kuningan nyaring.
@@ -36,6 +37,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 > Sesuai `AGENTS.md` bagian 2, tunjukkan dulu prompt yang diperjelas + pendekatan singkat (modul Blender `.glb`, kontrak Tag/Attribute, file terdampak, risiko) dan **tunggu persetujuan user** sebelum eksekusi.
 
 - **Utama (Main Game):** user sedang mencoba-coba letak & jumlah isi pulau (`SPAWN POINTS`); titik hasil cetakannya ditempel ke `IslandLayoutsConfig`. Lalu: konfirmasi keputusan *(AI)* yang masih terbuka di [[Changelog]], tes 2 pemain (memberi item, pembagian & kirim Gold, menjual peti yang dipegang teman, dua orang berebut meriam), tes combat di HP & gamepad, dan mode 4 layer.
+- **Balancing lewat panel `SIM`:** user mencoba angka di sana, lalu mengirim daftar `Show Changes`.
 - **Penilaian user atas kabut:** ketebalan, warna, & siluet Layer 3 (`WorldConfig.Fog`); cek performanya di HP.
 - **Penilaian user atas combat:** rasa meriam & timing bar, kekuatan musuh, kecepatan bocor, dan peluang Flintlock (angkanya ada di Config).
 - **Penilaian user atas Aggressive Wave:** ambang & bobot skor, kekuatan tiap mode, kerusakan Fortress, lama cooldown (lihat skornya di panel DEV). Belum dites: 2+ pemain, mode selain Easy, cooldown yang habis karena waktu.

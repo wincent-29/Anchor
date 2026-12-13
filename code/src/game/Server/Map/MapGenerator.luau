@@ -46,6 +46,9 @@ export type MapData = {
 	Chain: { string }, -- key sel rantai berurutan
 }
 
+type MapSettings = typeof(MapConfig)
+export type Settings = { Map: MapSettings, Modes: typeof(Config.Modes) }
+
 local ISLAND_TYPES: { IslandType } = { "Type1", "Type2", "Type3" }
 
 local MapGenerator = {}
@@ -67,16 +70,16 @@ local function isIsland(cell: HexCell?): boolean
 end
 
 -- Bobot pilih sel: makin banyak tetangga pulau, makin kecil peluangnya.
-local function placementWeight(cell: HexCell, byKey: { [string]: HexCell }): number
+local function placementWeight(cell: HexCell, byKey: { [string]: HexCell }, map: MapSettings): number
 	local crowd = 0
 	for _, n in HexGrid.neighbors(cell.Q, cell.R) do
 		local neighbor = byKey[HexGrid.key(n.Q, n.R)]
 		if isIsland(neighbor) then
 			local neighborCell = neighbor :: HexCell
-			crowd += if neighborCell.Layer < cell.Layer then MapConfig.InnerNeighborWeight else 1
+			crowd += if neighborCell.Layer < cell.Layer then map.InnerNeighborWeight else 1
 		end
 	end
-	return 1 / (1 + crowd * MapConfig.NeighborPenalty)
+	return 1 / (1 + crowd * map.NeighborPenalty)
 end
 
 local function weightedIndex(rng: Random, weights: { number }): number
@@ -97,10 +100,10 @@ local function weightedIndex(rng: Random, weights: { number }): number
 	return #weights
 end
 
-local function typeWeightsFor(layer: number): { [string]: number }
+local function typeWeightsFor(layer: number, map: MapSettings): { [string]: number }
 	local best: { [string]: number }? = nil
 	local bestLayer = -math.huge
-	for weightLayer, weights in MapConfig.TypeWeights do
+	for weightLayer, weights in map.TypeWeights do
 		if weightLayer <= layer and weightLayer > bestLayer then
 			best, bestLayer = weights, weightLayer
 		end
@@ -108,8 +111,8 @@ local function typeWeightsFor(layer: number): { [string]: number }
 	return best or { Type1 = 1 }
 end
 
-local function pickIslandType(rng: Random, layer: number): IslandType
-	local weights = typeWeightsFor(layer)
+local function pickIslandType(rng: Random, layer: number, map: MapSettings): IslandType
+	local weights = typeWeightsFor(layer, map)
 	local list: { number } = {}
 	for _, islandType in ISLAND_TYPES do
 		table.insert(list, weights[islandType] or 0)
@@ -269,8 +272,10 @@ local function validateCellSize(hexRadius: number)
 	end
 end
 
-function MapGenerator.generate(mode: string, seed: number): MapData
-	local modeCfg = Config.Modes.Modes[mode]
+-- `settings` hanya diisi simulasi balancing (angka percobaan).
+function MapGenerator.generate(mode: string, seed: number, settings: Settings?): MapData
+	local map = if settings then settings.Map else MapConfig
+	local modeCfg = (if settings then settings.Modes else Config.Modes).Modes[mode]
 	assert(modeCfg, `[MapGenerator] Mode tidak dikenal: {mode}`)
 	local layerCount: number = modeCfg.LayerCount
 	local hexRadius: number = MapConfig.HexRadius
@@ -324,11 +329,11 @@ function MapGenerator.generate(mode: string, seed: number): MapData
 		for _ = 1, math.min(quota, #candidates) do
 			local weights: { number } = {}
 			for _, cell in candidates do
-				table.insert(weights, placementWeight(cell, byKey))
+				table.insert(weights, placementWeight(cell, byKey, map))
 			end
 			local picked = table.remove(candidates, weightedIndex(rng, weights)) :: HexCell
 			picked.Kind = "Island"
-			picked.IslandType = pickIslandType(rng, layer)
+			picked.IslandType = pickIslandType(rng, layer, map)
 			table.insert(islands, picked)
 		end
 	end

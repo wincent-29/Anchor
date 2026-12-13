@@ -11,22 +11,15 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
 local FlySimulation = require(ReplicatedStorage.GameShared.FlySimulation)
 local Net = require(ReplicatedStorage.Shared.Net)
-local GameInput = require(script.Parent.Parent.GameInput)
+local StudioKit = require(script.Parent.Parent.Ui.StudioKit)
 
 local DevConfig = Config.Dev
 
 local WIDTH = 270
 local ROW_HEIGHT = 26
 local GAP = 4
-local COLORS = {
-	Panel = Color3.fromRGB(30, 30, 34),
-	Button = Color3.fromRGB(70, 72, 80),
-	On = Color3.fromRGB(50, 130, 70),
-	Input = Color3.fromRGB(15, 15, 18),
-	Text = Color3.new(1, 1, 1),
-	Header = Color3.fromRGB(255, 205, 100),
-	Error = Color3.fromRGB(255, 120, 110),
-}
+local COLORS = StudioKit.Colors
+local style, button, numberBox, setOn = StudioKit.style, StudioKit.button, StudioKit.numberBox, StudioKit.setOn
 
 local TEXT = {
 	Errors = {
@@ -50,8 +43,6 @@ local TEXT = {
 	Info = "Seed %s\nLayer %d / unlocked %d of %d\nPos %d, %d, %d\nShip HP %d\nWave: %s\nReturn score %s\n%s",
 }
 
-type Limits = { Default: number, Min: number, Max: number }
-
 local DevPanelController = {}
 
 local player = Players.LocalPlayer
@@ -60,15 +51,6 @@ local status: TextLabel
 local order = 0
 
 -- ===== Elemen dasar =====
-
-local function style(object: any, text: string, color: Color3)
-	object.Text = text
-	object.TextColor3 = COLORS.Text
-	object.BackgroundColor3 = color
-	object.BorderSizePixel = 0
-	object.Font = Enum.Font.SourceSansSemibold
-	object.TextSize = 16
-end
 
 local function label(text: string, height: number, color: Color3): TextLabel
 	order += 1
@@ -106,43 +88,6 @@ local function row(items: { GuiObject })
 		item.Parent = frame
 	end
 	frame.Parent = content
-end
-
-local function button(text: string, onClick: () -> ()): TextButton
-	local object = Instance.new("TextButton")
-	style(object, text, COLORS.Button)
-	object.Name = text
-	object.Activated:Connect(onClick)
-	return object
-end
-
--- Kotak angka; `read()` selalu mengembalikan nilai di dalam batas.
-local function numberBox(name: string, limits: Limits, onChanged: (() -> ())?): (TextBox, () -> number)
-	local box = Instance.new("TextBox")
-	style(box, tostring(limits.Default), COLORS.Input)
-	box.Name = name
-	box.ClearTextOnFocus = false
-	local function read(): number
-		return math.clamp(math.round(tonumber(box.Text) or limits.Default), limits.Min, limits.Max)
-	end
-	box.Focused:Connect(function()
-		-- Pilih semua isi agar angka baru langsung menggantikan yang lama.
-		task.defer(function()
-			box.CursorPosition = #box.Text + 1
-			box.SelectionStart = 1
-		end)
-	end)
-	box.FocusLost:Connect(function()
-		box.Text = tostring(read())
-		if onChanged then
-			onChanged()
-		end
-	end)
-	return box, read
-end
-
-local function setOn(object: TextButton, on: boolean)
-	object.BackgroundColor3 = if on then COLORS.On else COLORS.Button
 end
 
 -- ===== Perintah =====
@@ -508,15 +453,7 @@ function DevPanelController:Start()
 	padding.PaddingBottom = UDim.new(0, 6)
 	padding.Parent = content
 
-	local function toggle()
-		panel.Visible = not panel.Visible
-	end
-	local open = button("DEV", toggle)
-	open.AnchorPoint = Vector2.new(1, 0.5)
-	open.Position = UDim2.new(1, -2, 0.5, 0)
-	open.Size = UDim2.fromOffset(38, 30)
-	open.Parent = gui
-	GameInput.onPressed("ToggleDevPanel", toggle)
+	StudioKit.opener(gui, panel, "DEV", 0, "ToggleDevPanel")
 
 	status = label(TEXT.Ready, 36, COLORS.Text)
 	local info = label("", 140, COLORS.Text)

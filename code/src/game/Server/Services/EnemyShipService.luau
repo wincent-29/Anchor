@@ -18,6 +18,7 @@ local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
 local EnemyFactory = require(script.Parent.Parent.Enemies.EnemyFactory)
 local ShipBrain = require(script.Parent.Parent.Enemies.ShipBrain)
 local ShipPhysics = require(script.Parent.Parent.World.ShipPhysics)
+local ShipPlanner = require(script.Parent.Parent.World.ShipPlanner)
 local CannonballService = require(script.Parent.CannonballService)
 local CombatService = require(script.Parent.CombatService)
 local ContainerService = require(script.Parent.ContainerService)
@@ -223,17 +224,6 @@ local function pointInCell(cell: any, layer: number): Vector3?
 	return nil
 end
 
--- Nilai untuk `layer`; layer tanpa angka memakai layer di bawahnya.
-local function forLayer(values: { [number]: number }, layer: number): number
-	for current = layer, 1, -1 do
-		local value = values[current]
-		if value then
-			return value
-		end
-	end
-	return 0
-end
-
 local function populate(layer: number)
 	local data = WorldService:GetMapData()
 	if not data then
@@ -246,21 +236,16 @@ local function populate(layer: number)
 			table.insert(cells, cell)
 		end
 	end
-	random:Shuffle(cells)
-	local count = 0
-	for _, cell in cells do
-		if count >= forLayer(ShipSpawn.MaxPerLayer, layer) or not populated[layer] then
-			break
+	local count = ShipPlanner.populate(random, cells, layer, ShipSpawn, function(cell)
+		-- Layer terkunci lagi selagi kapal dicicil (panel developer): sisanya batal.
+		local point = if populated[layer] then pointInCell(cell, layer) else nil
+		if not point then
+			return false
 		end
-		if random:NextNumber() < forLayer(ShipSpawn.ChancePerCell, layer) then
-			local point = pointInCell(cell, layer)
-			if point then
-				spawnShip(point, random:NextNumber(0, 2 * math.pi), {})
-				count += 1
-				task.wait(EnemiesConfig.LayerRelease.Interval)
-			end
-		end
-	end
+		spawnShip(point, random:NextNumber(0, 2 * math.pi), {})
+		task.wait(EnemiesConfig.LayerRelease.Interval)
+		return true
+	end)
 	print(`[EnemyShip] Layer {layer}: {count} kapal musuh dimunculkan`)
 end
 

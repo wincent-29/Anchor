@@ -11,26 +11,31 @@ local WaveTypes = require(ReplicatedStorage.Shared.Config.AggressiveWaveConfig)
 local StrengthConfig = Config.AggressiveWave.Strength
 
 export type Crew = { Cannonballs: number, Wood: number, ShipHealth: number, Players: number }
+export type Settings = typeof(StrengthConfig)
 export type Plan = { Strength: number, Ships: number, HealthScale: number }
 
 local WaveStrength = {}
 
-function WaveStrength.capacity(crew: Crew): number
-	local factors = StrengthConfig.CrewFactor
-	local attack = crew.Cannonballs / StrengthConfig.CannonballsPerShip
-	local defense = (crew.ShipHealth + crew.Wood * StrengthConfig.HealthPerWood) / StrengthConfig.HealthPerShip
-	return math.min(attack, defense) * factors[math.clamp(crew.Players, 1, #factors)]
+-- Hasil: kemampuan kru, lalu bagian serang dan bertahan (belum dikali faktor jumlah pemain).
+function WaveStrength.capacity(crew: Crew, settings: Settings?): (number, number, number)
+	local rules = settings or StrengthConfig
+	local factors = rules.CrewFactor
+	local attack = crew.Cannonballs / rules.CannonballsPerShip
+	local defense = (crew.ShipHealth + crew.Wood * rules.HealthPerWood) / rules.HealthPerShip
+	return math.min(attack, defense) * factors[math.clamp(crew.Players, 1, #factors)], attack, defense
 end
 
+-- `settings` hanya diisi simulasi balancing (angka percobaan).
 -- `chasing` = kapal Roaming yang sudah mengejar kru; mengurangi wave supaya musuh tidak menumpuk.
-function WaveStrength.plan(mode: string, layer: number, crew: Crew, chasing: number): Plan
-	local rules: WaveTypes.ModeStrength = StrengthConfig.Modes[mode] or StrengthConfig.Modes.Easy
+function WaveStrength.plan(mode: string, layer: number, crew: Crew, chasing: number, settings: Settings?): Plan
+	local all = settings or StrengthConfig
+	local rules: WaveTypes.ModeStrength = all.Modes[mode] or all.Modes.Easy
 	local baseline = rules.Baseline[math.clamp(layer, 1, #rules.Baseline)]
-	local fair = WaveStrength.capacity(crew) * StrengthConfig.FairRatio
+	local fair = WaveStrength.capacity(crew, all) * all.FairRatio
 	local blended = baseline + (fair - baseline) * rules.SupplyInfluence
 	local strength = math.clamp(blended - chasing, rules.Min, rules.Max)
 	local ships = math.max(math.round(strength), 1)
-	local scale = StrengthConfig.HealthScale
+	local scale = all.HealthScale
 	return { Strength = strength, Ships = ships, HealthScale = math.clamp(strength / ships, scale.Min, scale.Max) }
 end
 

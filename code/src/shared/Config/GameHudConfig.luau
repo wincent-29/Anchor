@@ -74,7 +74,7 @@ return {
 			"WeaponHud",
 			"DigHud",
 		} :: { string },
-		AlwaysInputs = { "ToggleDevPanel" } :: { string },
+		AlwaysInputs = { "ToggleDevPanel", "ToggleSimPanel" } :: { string },
 		-- Aktivitas baru = 1 entri. `Seat` = nama Seat yang diduduki; `Prompt` = nama ProximityPrompt yang ditahan.
 		List = {
 			Helm = { Seat = "HelmSeat", Hud = { "TopBar", "MapHud" }, Inputs = { "ToggleMap" } },

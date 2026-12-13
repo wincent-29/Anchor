@@ -1,7 +1,7 @@
 --!strict
 -- ReturnIntentService: skor 0..100 seberapa besar kemungkinan kru sedang pulang ke Fortress.
 -- Alasan pulang (harta, kapal rusak, persediaan menipis, stok penuh) + gerak kapal (haluan & laju mendekat).
--- Bobot & ambang: Config.AggressiveWave.Score. Dipakai AggressiveWaveService.
+-- Rumus: Waves/ReturnScore. Bobot & ambang: Config.AggressiveWave.Score. Dipakai AggressiveWaveService.
 -- Studio: Attribute Workspace "DevReturnScore" & "DevReturnParts" untuk panel developer (Attribute teks maks. 50 huruf,
 -- jadi nama bagiannya disingkat).
 
@@ -11,18 +11,19 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local CrewSupplies = require(script.Parent.Parent.Waves.CrewSupplies)
+local ReturnScore = require(script.Parent.Parent.Waves.ReturnScore)
 local ShipService = require(script.Parent.ShipService)
 local WorldService = require(script.Parent.WorldService)
 
 local WaveConfig = Config.AggressiveWave
 local ScoreConfig = WaveConfig.Score
-local PARTS = {
-	{ Name = "Treasure", Short = "Loot" },
-	{ Name = "Damage", Short = "Dmg" },
-	{ Name = "Shortage", Short = "Low" },
-	{ Name = "Storage", Short = "Full" },
-	{ Name = "Heading", Short = "Head" },
-	{ Name = "Approach", Short = "Near" },
+local SHORT_NAMES = {
+	Treasure = "Loot",
+	Damage = "Dmg",
+	Shortage = "Low",
+	Storage = "Full",
+	Heading = "Head",
+	Approach = "Near",
 }
 
 local ReturnIntentService = {}
@@ -35,26 +36,23 @@ local function flat(vector: Vector3): Vector3
 	return Vector3.new(vector.X, 0, vector.Z)
 end
 
-local function shortage(): number
-	local worst = 0
-	for resource, enough in ScoreConfig.EnoughSupplies do
-		worst = math.max(worst, 1 - math.clamp(CrewSupplies.total(resource) / enough, 0, 1))
+local function supplies(): { [string]: number }
+	local amounts: { [string]: number } = {}
+	for resource in ScoreConfig.EnoughSupplies do
+		amounts[resource] = CrewSupplies.total(resource)
 	end
-	return worst
+	return amounts
 end
 
 -- Haluan & laju mendekat saat ini (0..1), sebelum diratakan.
 local function movement(hull: BasePart): (number, number)
 	local toFortress = flat((WorldService:GetFortress().PrimaryPart :: BasePart).Position - hull.Position)
 	local velocity = flat(hull.AssemblyLinearVelocity)
-	if toFortress.Magnitude < 1 or velocity.Magnitude < ScoreConfig.HeadingMinSpeed then
+	if toFortress.Magnitude < 1 or velocity.Magnitude == 0 then
 		return 0, 0
 	end
-	local direction = toFortress.Unit
-	local dot = velocity.Unit:Dot(direction)
-	local span = ScoreConfig.HeadingFullDot - ScoreConfig.HeadingMinDot
-	local closing = velocity:Dot(direction) / (ShipService:GetStats().MaxSpeed * ScoreConfig.ApproachFullRatio)
-	return math.clamp((dot - ScoreConfig.HeadingMinDot) / span, 0, 1), math.clamp(closing, 0, 1)
+	local dot = velocity.Unit:Dot(toFortress.Unit)
+	return ReturnScore.movement(velocity.Magnitude, dot, ShipService:GetStats().MaxSpeed, ScoreConfig :: any)
 end
 
 local function update(dt: number)
@@ -71,22 +69,20 @@ local function update(dt: number)
 
 	local health, maxHealth = ShipService:GetHealth()
 	local lost = if maxHealth > 0 then 1 - health / maxHealth else 0
-	local values: { [string]: number } = {
-		Treasure = math.clamp(CrewSupplies.treasureGold() / ScoreConfig.TreasureFull, 0, 1),
-		Damage = math.clamp(lost / ScoreConfig.DamageFull, 0, 1),
-		Shortage = shortage(),
-		Storage = CrewSupplies.storageRatio(),
+	local points: { [string]: number }
+	score, points = ReturnScore.calculate({
+		TreasureGold = CrewSupplies.treasureGold(),
+		HealthLost = lost,
+		Supplies = supplies(),
+		StorageRatio = CrewSupplies.storageRatio(),
 		Heading = heading,
 		Approach = approach,
-	}
-	score = 0
-	local details: { string } = {}
-	for _, part in PARTS do
-		local points = values[part.Name] * (ScoreConfig.Weights :: any)[part.Name]
-		score += points
-		table.insert(details, `{part.Short}{math.round(points)}`)
-	end
+	}, ScoreConfig :: any)
 	if RunService:IsStudio() then
+		local details: { string } = {}
+		for _, name in ReturnScore.Order do
+			table.insert(details, `{SHORT_NAMES[name]}{math.round(points[name])}`)
+		end
 		Workspace:SetAttribute("DevReturnScore", `{math.round(score)} / {ScoreConfig.Trigger}`)
 		Workspace:SetAttribute("DevReturnParts", table.concat(details, " "))
 	end

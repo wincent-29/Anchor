@@ -8,10 +8,10 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local ContentTypes = require(ReplicatedStorage.Shared.Config.IslandContentConfig)
 
 local ContentConfig = Config.IslandContent
-local BiasConfig = ContentConfig.Bias
 
 local FIRST_ISLAND_LAYER = 2
 
+export type Settings = typeof(ContentConfig)
 export type Plan = { Containers: number, Tools: number, Marks: number, Enemies: number }
 export type Planner = { next: (islandType: string, layer: number) -> Plan }
 
@@ -59,22 +59,25 @@ local function rollCount(random: Random, counts: ContentTypes.Counts, bias: numb
 end
 
 -- Satu planner untuk satu kali pembagian seluruh peta; ia mengingat seberapa murah hati pulau sebelumnya.
-function IslandPlanner.new(random: Random, mode: string?): Planner
+-- `settings` hanya diisi simulasi balancing (angka percobaan).
+function IslandPlanner.new(random: Random, mode: string?, settings: Settings?): Planner
+	local contentConfig = settings or ContentConfig
+	local biasConfig = contentConfig.Bias
 	local sessionLuck = 0
-	local modeBias = if mode then BiasConfig.Mode[mode] or 0 else 0
+	local modeBias = if mode then biasConfig.Mode[mode] or 0 else 0
 
 	local planner = {}
 	function planner.next(islandType: string, layer: number): Plan
-		local content = ContentConfig.Types[islandType]
-		local base = modeBias + (layer - FIRST_ISLAND_LAYER) * BiasConfig.PerLayer - sessionLuck * BiasConfig.Session
+		local content = contentConfig.Types[islandType]
+		local base = modeBias + (layer - FIRST_ISLAND_LAYER) * biasConfig.PerLayer - sessionLuck * biasConfig.Session
 		local containers, containerLuck = rollCount(random, content.Containers, base)
-		local rewardBias = base - containerLuck * BiasConfig.Island
+		local rewardBias = base - containerLuck * biasConfig.Island
 		local tools, toolLuck = rollCount(random, content.Tools, rewardBias)
 		local marks, markLuck = rollCount(random, content.Marks, rewardBias)
 		sessionLuck = math.clamp(sessionLuck + (containerLuck + toolLuck + markLuck) / 3, -1, 1)
 		-- Musuh: mode sulit & layer luar condong banyak; tidak dipengaruhi keberuntungan sesi.
 		local enemies =
-			rollCount(random, content.Enemies, (layer - FIRST_ISLAND_LAYER) * BiasConfig.PerLayer - modeBias)
+			rollCount(random, content.Enemies, (layer - FIRST_ISLAND_LAYER) * biasConfig.PerLayer - modeBias)
 		return { Containers = containers, Tools = tools, Marks = marks, Enemies = enemies }
 	end
 	return planner

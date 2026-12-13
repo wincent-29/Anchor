@@ -14,44 +14,44 @@ Catatan semua algoritma yang membuat permainan menyesuaikan diri: AI musuh, pemb
 
 ## 1. Ringkasan Status
 
-| # | Algoritma | Status | Letak kode / desain |
-| :--- | :--- | :--- | :--- |
-| A1 | AI musuh darat | **Sudah jalan** (greybox) | `Server/Enemies/LandBrain` |
-| A2 | AI kapal musuh | **Sudah jalan** (greybox) | `Server/Enemies/ShipBrain` |
-| A3 | Skor peluang pulang | **Sudah jalan** (greybox) | `ReturnIntentService` |
-| A4 | Kekuatan Aggressive Wave | **Sudah jalan** (greybox) | `Server/Waves/WaveStrength` |
-| A5 | Alur & cooldown Aggressive Wave | **Sudah jalan** (greybox) | `AggressiveWaveService` |
-| A6 | Pembuatan peta hex | **Sudah jalan** | `Server/Map/MapGenerator` |
-| A7 | Jumlah isi pulau menurut mode, layer, & keberuntungan | **Sudah jalan** (greybox) | `Server/World/IslandPlanner` |
-| A8 | Kemunculan musuh per layer | **Sudah jalan** (greybox) | `EnemyService`, `EnemyShipService` |
-| A9 | Kerusakan, kebocoran, & pemulihan kapal | **Sudah jalan** (greybox) | `HullService` |
-| A10 | Algoritma pendukung (meriam, bidikan, Gold, merchant, ombak) | **Sudah jalan** | Bagian 2.10 |
-| B1 | Isi drop menurut kesulitan, mode, & stok pemain | **Sebagian** | Stok pemain belum dihitung |
-| B2 | Multiplayer Scaling | **Sebagian** | Baru di Aggressive Wave |
-| B3 | Statistik & streak pemain | **Sebagian** | Hasil match belum pernah dicatat |
-| B4 | Tier tool menurut area | **Sebagian** | Baru menurut tipe pulau, belum menurut layer |
-| C1 | Dynamic Difficulty (DDA) | **Rencana** | Baru ada batas 10% di Config |
-| C2 | Skor rating & MVP pemain | **Rencana** | [[Systems_and_UX]] 5 |
-| C3 | Hadiah akhir sesi (Pearl & EXP) | **Rencana** | [[Core_Loop_and_Progression]] 4 |
-| C4 | Friendship Buff | **Rencana** | [[Systems_and_UX]] 6 |
-| C5 | Pro-rata Quickjoin & penalti leaver | **Rencana** | [[Systems_and_UX]] 4 |
-| C6 | Quickjoin & SOS Beacon | **Rencana** | [[Systems_and_UX]] 4 |
-| C7 | Ship Crew AI (Cannoneer, Repair) | **Rencana** | [[Entities_and_AI]] 1 |
-| C8 | Fortress Garrison NPC | **Rencana** | [[Entities_and_AI]] 1 |
-| C9 | Final Siege & boss | **Rencana** | [[Entities_and_AI]] 2 |
-| C10 | Event laut (badai, kabut tebal, Kraken) | **Rencana** | [[Map_and_Exploration]] 6 |
-| C11 | Gacha Reroll Stats & Proficiency | **Rencana** | [[Core_Loop_and_Progression]] 6 |
-| C12 | Stok Crew AI bergilir | **Rencana** | [[Entities_and_AI]] 1 |
-| C13 | Black Pearl Chest & Server Boost | **Rencana** | [[Map_and_Exploration]] 5 |
-| C14 | Hall of Fame | **Rencana** | [[Systems_and_UX]] 5 |
-| C15 | Tutorial kontekstual | **Rencana** | [[Systems_and_UX]] 3 |
-| C16 | Misi Beacon menurut tipe pulau | **Rencana** | [[Map_and_Exploration]] 5 |
-| C17 | Tarif Paid Courier | **Ditunda** (pasca-MVP) | [[Systems_and_UX]] 1 |
-| C18 | Pengatur tempo pertempuran | **Rencana** | Bagian 4.18 |
-| C19 | Anti-sial tool | **Rencana** | Bagian 4.19 |
-| C20 | Bantuan sesi pertama | **Rencana** | Bagian 4.20 |
-| C21 | Pemilih Daily Quest | **Rencana** | Bagian 4.21 |
-| C22 | Deteksi AFK | **Rencana** | Bagian 4.22 |
+| # | Algoritma | Status | Letak kode / desain | Simulasi (bagian 8) |
+| :--- | :--- | :--- | :--- | :--- |
+| A1 | AI musuh darat | **Sudah jalan** (greybox) | `Server/Enemies/LandBrain` | Tidak perlu (perilaku AI) |
+| A2 | AI kapal musuh | **Sudah jalan** (greybox) | `Server/Enemies/ShipBrain` | Tidak perlu (perilaku AI) |
+| A3 | Skor peluang pulang | **Sudah jalan** (greybox) | `ReturnIntentService` | Tab `Return Score` |
+| A4 | Kekuatan Aggressive Wave | **Sudah jalan** (greybox) | `Server/Waves/WaveStrength` | Tab `Wave` |
+| A5 | Alur & cooldown Aggressive Wave | **Sudah jalan** (greybox) | `AggressiveWaveService` | Tidak perlu (alur) |
+| A6 | Pembuatan peta hex | **Sudah jalan** | `Server/Map/MapGenerator` | Tab `Loot` & `Enemies` |
+| A7 | Jumlah isi pulau menurut mode, layer, & keberuntungan | **Sudah jalan** (greybox) | `Server/World/IslandPlanner` | Tab `Loot` & `Enemies` |
+| A8 | Kemunculan musuh per layer | **Sudah jalan** (greybox) | `EnemyService`, `EnemyShipService` | Tab `Enemies` |
+| A9 | Kerusakan, kebocoran, & pemulihan kapal | **Sudah jalan** (greybox) | `HullService` | Belum ada |
+| A10 | Algoritma pendukung (meriam, bidikan, Gold, merchant, ombak) | **Sudah jalan** | Bagian 2.10 | Belum ada |
+| B1 | Isi drop menurut kesulitan, mode, & stok pemain | **Sebagian** | Stok pemain belum dihitung | Sebagian: tab `Loot` & `Enemies` |
+| B2 | Multiplayer Scaling | **Sebagian** | Baru di Aggressive Wave | - |
+| B3 | Statistik & streak pemain | **Sebagian** | Hasil match belum pernah dicatat | - |
+| B4 | Tier tool menurut area | **Sebagian** | Baru menurut tipe pulau, belum menurut layer | Sebagian: tab `Loot` |
+| C1 | Dynamic Difficulty (DDA) | **Rencana** | Baru ada batas 10% di Config | - |
+| C2 | Skor rating & MVP pemain | **Rencana** | [[Systems_and_UX]] 5 | - |
+| C3 | Hadiah akhir sesi (Pearl & EXP) | **Rencana** | [[Core_Loop_and_Progression]] 4 | - |
+| C4 | Friendship Buff | **Rencana** | [[Systems_and_UX]] 6 | - |
+| C5 | Pro-rata Quickjoin & penalti leaver | **Rencana** | [[Systems_and_UX]] 4 | - |
+| C6 | Quickjoin & SOS Beacon | **Rencana** | [[Systems_and_UX]] 4 | - |
+| C7 | Ship Crew AI (Cannoneer, Repair) | **Rencana** | [[Entities_and_AI]] 1 | - |
+| C8 | Fortress Garrison NPC | **Rencana** | [[Entities_and_AI]] 1 | - |
+| C9 | Final Siege & boss | **Rencana** | [[Entities_and_AI]] 2 | - |
+| C10 | Event laut (badai, kabut tebal, Kraken) | **Rencana** | [[Map_and_Exploration]] 6 | - |
+| C11 | Gacha Reroll Stats & Proficiency | **Rencana** | [[Core_Loop_and_Progression]] 6 | - |
+| C12 | Stok Crew AI bergilir | **Rencana** | [[Entities_and_AI]] 1 | - |
+| C13 | Black Pearl Chest & Server Boost | **Rencana** | [[Map_and_Exploration]] 5 | - |
+| C14 | Hall of Fame | **Rencana** | [[Systems_and_UX]] 5 | - |
+| C15 | Tutorial kontekstual | **Rencana** | [[Systems_and_UX]] 3 | - |
+| C16 | Misi Beacon menurut tipe pulau | **Rencana** | [[Map_and_Exploration]] 5 | - |
+| C17 | Tarif Paid Courier | **Ditunda** (pasca-MVP) | [[Systems_and_UX]] 1 | - |
+| C18 | Pengatur tempo pertempuran | **Rencana** | Bagian 4.18 | - |
+| C19 | Anti-sial tool | **Rencana** | Bagian 4.19 | - |
+| C20 | Bantuan sesi pertama | **Rencana** | Bagian 4.20 | - |
+| C21 | Pemilih Daily Quest | **Rencana** | Bagian 4.21 | - |
+| C22 | Deteksi AFK | **Rencana** | Bagian 4.22 | - |
 
 ---
 
@@ -496,3 +496,26 @@ Bagian GDD yang sudah diganti keputusan user yang lebih baru. Kode dan vault men
 | Resource | 3 jenis, amunisi digabung | 4 jenis; Bullet dan Cannonball terpisah |
 
 Stok Crew AI bergilir (C12), Black Pearl Chest, dan Server Boost (C13) tidak ada di GDD; ketiganya ide user yang lebih baru.
+
+## 8. Simulasi Balancing (Panel `SIM`)
+Alat Studio untuk mencoba angka tanpa mengubah game. Buka dengan `F3` atau tombol `SIM` (terpisah dari `DEV`).
+
+**Aturan (keputusan user 2026-12-13):**
+1. Setiap algoritma di file ini dibuat atau diubah, simulasinya diperbarui pada pekerjaan yang sama, termasuk kolom **Simulasi** di bagian 1.
+2. Simulasi memakai fungsi hitung yang sama dengan game. Rumusnya tidak disalin, supaya hasilnya tidak bisa berbeda.
+3. Perilaku AI (gerak, kejar, hindari) tidak disimulasikan.
+
+**Cara pakai:**
+- **Situation** = keadaan yang diandaikan (mode, jumlah pemain, HP kapal, persediaan). **Numbers to Try** = angka dan bobot dari Config.
+- Kolom **Now** = hasil Config sekarang, **Trial** = hasil angka percobaan, **Usual Range** = 80% peta berada di rentang ini.
+- Angka percobaan berlaku di semua tab, tidak mengubah game, dan hilang saat Play dihentikan. `Reset to Default` mengembalikan semuanya.
+- **Menyimpan permanen:** `Show Changes` menampilkan daftar perubahan untuk disalin ke file Config (panel tidak bisa menulis file).
+
+**Pengandaian:** semua isi pulau diambil dan semua musuh dikalahkan satu kali, tanpa isi ulang atau kemunculan ulang. Kapal Roaming selalu mendapat tempat di laut.
+
+**Menambah simulasi:**
+1. Pastikan hitungannya berupa fungsi murni yang menerima angka Config sebagai parameter (contoh: `WaveStrength`, `ReturnScore`, `IslandPlanner`, `ShipPlanner`, `LootRoller`).
+2. Buat satu modul di `Server/Simulations/` berisi `Inputs`, `Sections` (bagian Config yang boleh dicoba), dan `Run`. Bentuknya ada di `SimTypes`.
+3. Daftarkan di `TABS` pada `SimService`. Tampilan panel dibuat otomatis.
+
+Angka baru di bagian Config yang sudah terdaftar muncul sendiri di panel.

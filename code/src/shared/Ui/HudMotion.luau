@@ -17,6 +17,7 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(script.Parent.Parent.Config)
+local UiSound = require(script.Parent.UiSound)
 
 local UiConfig = Config.Ui
 local Motion = UiConfig.Motion
@@ -466,6 +467,7 @@ function HudMotion.openModal(modal: GuiObject, stack: boolean?)
 			animateOut(other, Motion.SwapOut)
 		end
 	end
+	UiSound.play("Open")
 	table.insert(modalStack, modal)
 	closeTokens[modal] = (closeTokens[modal] or 0) + 1
 	if #modalStack == 1 and not swapping then
@@ -480,6 +482,7 @@ function HudMotion.closeModal(modal: GuiObject)
 	if not index then
 		return
 	end
+	UiSound.play("Close")
 	table.remove(modalStack, index)
 	animateOut(modal, Motion.ModalOut)
 	if #modalStack == 0 then
@@ -505,6 +508,7 @@ function HudMotion.isPopoverOpen(popover: GuiObject): boolean
 end
 
 function HudMotion.showPopover(popover: GuiObject)
+	UiSound.play("Open")
 	openPopovers[popover] = true
 	closeTokens[popover] = (closeTokens[popover] or 0) + 1
 	local scale = motionScale(popover, "ModalScale")
@@ -521,6 +525,7 @@ function HudMotion.hidePopover(popover: GuiObject)
 	if not openPopovers[popover] then
 		return
 	end
+	UiSound.play("Close")
 	openPopovers[popover] = nil
 	local token = (closeTokens[popover] or 0) + 1
 	closeTokens[popover] = token
@@ -846,16 +851,18 @@ function HudMotion.bindHover(object: GuiObject, tooltip: Tooltip?, hoverScale: n
 	end)
 end
 
--- Hover (keyboard & mouse saja) + umpan balik tekan + tooltip opsional.
+-- Hover (keyboard & mouse saja) + umpan balik tekan + suara + tooltip opsional.
 function HudMotion.bindButton(button: GuiButton, tooltip: Tooltip?)
 	local scale = motionScale(button, "HoverScale")
 	local hovering = false
+	UiSound.prepare()
 
 	button.MouseEnter:Connect(function()
 		if not usesPointer() then
 			return
 		end
 		hovering = true
+		UiSound.play("Hover")
 		play(scale, "Hover", Motion.Hover, { Value = Motion.HoverScale })
 		if tooltip then
 			showTooltip(button, tooltip)
@@ -870,6 +877,7 @@ function HudMotion.bindButton(button: GuiButton, tooltip: Tooltip?)
 		play(scale, "Hover", Motion.Press, { Value = Motion.PressScale })
 	end)
 	button.Activated:Connect(function()
+		UiSound.play("Click")
 		HudMotion.hideTooltip(button)
 		play(scale, "Hover", Motion.Hover, { Value = if hovering then Motion.HoverScale else 1 })
 	end)

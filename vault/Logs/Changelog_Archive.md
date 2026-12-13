@@ -4,6 +4,12 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-13 — Arah Gaya Baru: Tekstur Lembut, Pulau Teras Balok, 2 Dermaga
+- **Tipe:** `Docs / Art Direction` (keputusan user; hanya `AGENTS.md` & `vault/`, Studio belum diubah)
+- **Keputusan user:** tekstur dermaga pertama terlalu realistis; dermaga jadi **2 × 4 plot × 2 sisi**; seluruh pulau dibangun ulang jadi teras balok batu; cahaya **siang cerah**; satu panggung tinggi di antara dermaga; ukuran plot bisa diatur user tanpa merusak model.
+- **Aturan:** [[World_Art_Rules]] bagian 1, 2, 5.1, dan 6 ditulis ulang; layout di [[Core_Loop_and_Progression]]; referensi [[Ref_Lobby_Dock_and_BlockIsland]].
+- **Contoh gaya** (render Blender) dibuat untuk disetujui sebelum pembangunan.
+
 ## 2026-12-13 — Fishbone Dock 16 Plot & Plot Showcase (`LB-02`, `LB-03`, menutup BUG-004)
 - **Tipe:** `Feature / Environment Art` (Place 1 Studio, `code/assets/models/FishboneDockKit.*`, `LobbyConfig.MaxPlayers` 15 → 16)
 - **Aset:** satu kit Blender PBR `FishboneDockKit` (`108896352170907`, 13 modul / 22 mesh, 2 tekstur bersama `DockWood` & `DockTrim`); master di `ServerStorage.Assets.DockKit`.

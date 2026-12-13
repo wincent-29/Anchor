@@ -1,6 +1,6 @@
 # Session Brief — Tour Guide untuk Agen Berikutnya
 
-> **Terakhir ditulis ulang:** 2026-12-13 (**laut baru di kedua place** + fix tekstur bergeser; menunggu penilaian user). Aturan kerja tunggal ada di `AGENTS.md`. Riwayat: [[Changelog]] & [[Changelog_Archive]].
+> **Terakhir ditulis ulang:** 2026-12-13 (**suara tombol HUD** terpasang di Lobby; laut baru menunggu penilaian user). Aturan kerja tunggal ada di `AGENTS.md`. Riwayat: [[Changelog]] & [[Changelog_Archive]].
 
 ## 1. Game Ini Apa
 Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar dengan satu kapal menaklukkan lautan hexagonal berlapis sambil mempertahankan Fortress sampai **Final Siege**. Arsitektur **2-Place**: **Lobby** (16 pemain: Crew Hall, Outpost Plaza, Fishbone Dock) → **Main Game** (private server per kru). Indeks GDD: [[00_Start_Here]].
@@ -14,6 +14,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
   - **Vegetasi & Batu PBR (`AO_*`):** 5 master prefab di `ReplicatedStorage.Assets.Nature` (`AO_CanopyTree` `87959916042294`, `AO_PalmTall` `107444829385642`, `AO_PalmTwin` `104812967692905`, `AO_TropicalBush` `74420958144966`, `AO_CoastalRock` `108321397360859` — ID tekstur & aturan variasi ukuran normal anti-repetisi `ScaleTo` di [[Asset_Pipeline]] D & [[World_Art_Rules]] 4) + **65 instance** tertata di `Workspace.Lobby.Nature` dengan ukuran bervariasi.
 - **Place 2 (Main Game):** Tahap 1 (kapal Server Authority + ombak Gerstner + renang permukaan) & Tahap 2 (Map Generator hex + Beacon + 2 Kabut) jalan greybox.
 - **Laut (kedua place):** `Shared/Ocean/OceanRenderer` + `WaveMath`, template `ReplicatedStorage.Assets.OceanPatch` v2. Warna, kejernihan, arus, dan ombak Lobby di `WaveConfig` (`Ocean`, `LobbyIntensity`).
+- **Suara UI:** `Shared/Ui/UiSound`, dipanggil otomatis oleh `HudMotion` (hover, klik, buka/tutup). ID & volume di `UiConfig.Sound`. Selera user: klik kering pendek, hover sangat pelan, tanpa kuningan nyaring.
 - **Belum dibuat di Lobby:** NPC Crew Hall, 3 tenda Plaza (`LB-16`), Hall of Fame (`LB-17`), Training Dummy (`LB-18`), dan teleport `My Ship`/`Main Hub` (`LB-19`) dan Sprint (`LB-20`).
 
 ## 3. Kerjakan Berikutnya (Wajib Lapor Pendekatan Dulu!)
@@ -34,6 +35,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 
 ## 5. Jebakan & Keputusan Terbuka
 - **Laut:** Main Game wajib solid (`SurfaceTransparency = 0`); air tembus pandang memotong dinding kabut. `TextureRepeat` harus kelipatan ukuran sel ubin (24), kalau tidak tekstur melompat lagi. Modul terakhir ditulis langsung ke Studio dengan isi sama seperti repo (Rojo belum tersambung).
+- **Audio:** 3 SFX UI masih `Reviewing` di moderasi Roblox saat dipasang (2026-12-13). Dibuat dengan ElevenLabs paket Free; cek lisensi komersial sebelum monetisasi.
 - **Batas server Place 1 masih 60 di Studio** (dicek 2026-12-13); user perlu mengubahnya ke 16 di Creator Dashboard, `LobbyConfig.MaxPlayers` tidak mengatur ini.
 - **Screenshot Studio hitam (hanya UI):** jendela Studio sedang diminimalkan; 3D baru dirender setelah ditampilkan.
 - **Impor `.glb`:** importir memberi `MetalnessMap` putih; kosongkan untuk bahan bukan logam ([[Asset_Pipeline]] D). Pulau, dermaga, dan tanaman masih memakainya.

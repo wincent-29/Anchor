@@ -46,6 +46,18 @@ return {
 		DisabledTint = Color3.fromRGB(150, 140, 130),
 	},
 
+	-- Suara UI (dibuat di ElevenLabs; file sumber: code/assets/audio/ui). Volume 0 = senyap.
+	Sound = {
+		-- Pitch opsional per bunyi (1 = asli; lebih besar = lebih tinggi & pendek).
+		PitchSpread = 0.04, -- variasi nada acak per bunyi (0.04 = +-4%) agar tidak monoton
+		Cues = {
+			Hover = { Asset = "rbxassetid://116096269169959", Volume = 0.06 }, -- hanya pemain mouse
+			Click = { Asset = "rbxassetid://81373784711742", Volume = 0.5 }, -- tombol biasa
+			Open = { Asset = "rbxassetid://81373784711742", Volume = 0.5 }, -- modal/popover terbuka
+			Close = { Asset = "rbxassetid://88470785640381", Volume = 0.4, Pitch = 1.15 }, -- modal/popover tertutup
+		},
+	},
+
 	Motion = {
 		-- 4-Way HUD Retraction: container keluar ke tepi asalnya saat modal terbuka (video: ~0.10 dtk).
 		HudSlide = info(0.18, Quint, Out),

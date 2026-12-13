@@ -5,6 +5,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-13 — Suara Tombol HUD (Lobby)
+- **Tipe:** `Feature` (`shared/Ui/UiSound` baru, `shared/Ui/HudMotion`, `UiConfig.Sound`; sumber `code/assets/audio/ui/`)
+- **Keputusan user:** klik mekanis kering & pendek; hover sangat pelan; tanpa bunyi kuningan nyaring. Pilihan: `Hover1`, `Open1` (dibuat di ElevenLabs); tutup memakai `Open2` dengan `Pitch` 1,15 karena `Close1` terlalu nge-bass.
+- **Cara kerja:** `HudMotion` memanggil `UiSound` saat hover, klik, serta buka/tutup modal & popover, jadi semua tombol HUD dan Play Menu ikut. Satu klik = satu bunyi (prioritas `Open` > `Close` > `Click`). Memakai Audio API (`AudioPlayer`), nada acak ±4%. Hover hanya untuk mouse.
+- **Teruji (Play, 1 pemain):** Logbook dan modal info (hover, buka, tutup) memicu suara yang benar. **Belum:** tombol di dalam Play Menu, HP, hasil moderasi audio Roblox.
+
 ## 2026-12-13 — Laut Baru & Fix Tekstur Bergeser (kedua place, menutup BUG-002 & BUG-005)
 - **Tipe:** `Feature / Fix` (`shared/Ocean/OceanRenderer`, `shared/Ocean/WaveMath` (pindah dari `GameShared`), `OceanController`, `LobbyOceanController` baru, `WaveConfig`, `WorldService`; aset `OceanPatch` v2)
 - **Keluhan user:** air terlihat kental & jelek di kedua place; tekstur tiba-tiba bergeser saat berpindah di Main Game.
@@ -35,15 +41,10 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Dihapus:** pulau `Part`/`WedgePart`, dermaga v1, `DockKit` lama, langit senja.
 - **Teruji (Play, 1 pemain):** spawn → Plaza → quay → panggung → cabang → dek kapal, papan & mannequin, Staging, naik dari air di undakan dan tangga cabang (maju + lompat), ganti ukuran plot. **Belum:** 2+ pemain, performa HP.
 
-## 2026-12-13 — Arah Gaya Baru: Tekstur Lembut, Pulau Teras Balok, 2 Dermaga
-- **Tipe:** `Docs / Art Direction` (keputusan user; hanya `AGENTS.md` & `vault/`, Studio belum diubah)
-- **Keputusan user:** tekstur dermaga pertama terlalu realistis; dermaga jadi **2 × 4 plot × 2 sisi**; seluruh pulau dibangun ulang jadi teras balok batu; cahaya **siang cerah**; satu panggung tinggi di antara dermaga; ukuran plot bisa diatur user tanpa merusak model.
-- **Aturan:** [[World_Art_Rules]] bagian 1, 2, 5.1, dan 6 ditulis ulang; layout di [[Core_Loop_and_Progression]]; referensi [[Ref_Lobby_Dock_and_BlockIsland]].
-- **Contoh gaya** (render Blender) dibuat untuk disetujui sebelum pembangunan.
-
 ---
 
 # Daftar Judul di Arsip ([[Changelog_Archive]])
+- 2026-12-13 — Arah Gaya Baru: Tekstur Lembut, Pulau Teras Balok, 2 Dermaga
 - 2026-12-13 — Fishbone Dock 16 Plot & Plot Showcase (`LB-02`, `LB-03`, menutup BUG-004)
 - 2026-12-13 — Aturan Baku 3D Dunia & Terrain (`World_Art_Rules`)
 - 2026-12-13 — Play Menu & Bar Staging Final (`LB-04`): `StarterGui.PlayMenu`, Quick Stats, Tooltip Kaya

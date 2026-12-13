@@ -1,0 +1,219 @@
+--!strict
+-- EnemyService: musuh darat (Skeleton). Satu loop untuk semua musuh; keputusan AI ada di Enemies/LandBrain.
+-- API: Spawn(enemyId, cframe, island) (cframe = titik di permukaan tanah pulau), Clear().
+-- Kontrak: Model di Workspace.World.Enemies, Tag "Enemy", Attribute EnemyId/DisplayName/Health/MaxHealth/Attacking.
+-- Terdaftar di CombatService (Team "Enemy", DamageStat "EnemyDamage"). Mati -> Gold (EnemyRewardService),
+-- jatuhan "EnemyDrop", lalu muncul lagi di titik asal setelah RespawnSeconds bila tidak ada pemain di dekatnya.
+-- Attribute Workspace "DevEnemiesFrozen" = true membuat semua musuh diam.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
+local EnemyFactory = require(script.Parent.Parent.Enemies.EnemyFactory)
+local LandBrain = require(script.Parent.Parent.Enemies.LandBrain)
+local CombatService = require(script.Parent.CombatService)
+local ContainerService = require(script.Parent.ContainerService)
+local EnemyRewardService = require(script.Parent.EnemyRewardService)
+
+local EnemiesConfig = Config.Enemies
+local LandSpawn = EnemiesConfig.LandSpawn
+
+type Pending = { At: number, EnemyId: string, Point: Vector3, Island: Model }
+
+local EnemyService = {}
+
+local random = Random.new()
+local enemies: { [Model]: LandBrain.Enemy } = {}
+local pending: { Pending } = {}
+local accumulator = 0
+
+local function groundOf(island: Model): BasePart?
+	local ground = island.PrimaryPart or island:FindFirstChild("Ground")
+	return if ground and ground:IsA("BasePart") then ground else nil
+end
+
+local function die(enemy: LandBrain.Enemy, attacker: Player?)
+	if enemy.Dead then
+		return
+	end
+	enemy.Dead = true
+	local model = enemy.Model
+	local definition = enemy.Definition
+	CombatService:Unregister(model)
+	enemies[model] = nil
+	local point = enemy.Root.Position
+	local ground = Vector3.new(point.X, enemy.Top, point.Z)
+
+	EnemyRewardService:Defeated(definition.DisplayName, definition.Gold, attacker)
+	if random:NextNumber() < definition.LootChance then
+		ContainerService:Spawn("EnemyDrop", CFrame.new(ground), 1, true)
+	end
+
+	model:SetAttribute("Attacking", false)
+	model:SetAttribute("Health", 0)
+	enemy.Root.Anchored = true
+	for _, descendant in model:GetDescendants() do
+		if descendant:IsA("BasePart") and descendant.Name ~= "HumanoidRootPart" then
+			descendant.Transparency = 0.6
+		end
+	end
+	-- Tag dicabut agar bar HP hilang; model dihapus sesudah jeda singkat.
+	model:RemoveTag(EnemyFactory.LandTag)
+	task.delay(LandSpawn.DeathLinger, function()
+		model:Destroy()
+	end)
+
+	table.insert(pending, {
+		At = os.clock() + LandSpawn.RespawnSeconds,
+		EnemyId = enemy.Id,
+		Point = enemy.Home,
+		Island = enemy.Ground.Parent :: Model,
+	})
+end
+
+function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model)
+	local definition = EnemiesConfig.Land[enemyId]
+	local ground = groundOf(island)
+	if not definition or not ground then
+		warn(`[Enemy] Spawn gagal: {enemyId} di {island.Name}`)
+		return
+	end
+	EnemyFactory.ensureCollisionGroups()
+
+	local layer = (island:GetAttribute("Layer") or 1) :: number
+	local maxHealth = EnemyFactory.scaledHealth(definition.Health, layer)
+	local point = cframe.Position
+	local model = EnemyFactory.land(enemyId, definition, point, random:NextNumber(0, 2 * math.pi), maxHealth, layer)
+	local root = model.PrimaryPart :: BasePart
+	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
+
+	local enemy: LandBrain.Enemy = {
+		Id = enemyId,
+		Definition = definition,
+		Model = model,
+		Root = root,
+		Humanoid = humanoid,
+		Ground = ground,
+		Top = point.Y,
+		Home = point,
+		Health = maxHealth,
+		MaxHealth = maxHealth,
+		Dead = false,
+		Target = nil,
+		Returning = false,
+		AttackStart = nil,
+		NextAttack = 0,
+		WanderUntil = 0,
+		WanderPoint = nil,
+		MoveGoal = nil,
+		MoveTime = 0,
+		StuckPos = root.Position,
+		StuckTime = os.clock(),
+		Asleep = true,
+		AlertUntil = 0,
+	}
+	enemies[model] = enemy
+
+	CombatService:Register(model, {
+		Team = "Enemy",
+		DamageStat = "EnemyDamage",
+		Damage = function(amount, hit)
+			if enemy.Dead then
+				return false
+			end
+			enemy.Health = math.max(enemy.Health - amount, 0)
+			model:SetAttribute("Health", enemy.Health)
+			enemy.AlertUntil = os.clock() + LandSpawn.AlertSeconds
+			if enemy.Health <= 0 then
+				die(enemy, hit.Attacker)
+				return true
+			end
+			return false
+		end,
+	})
+
+	model.Parent = EnemyFactory.folder()
+	pcall(function()
+		root:SetNetworkOwner(nil)
+	end)
+end
+
+function EnemyService:Clear()
+	for model in enemies do
+		CombatService:Unregister(model)
+		model:Destroy()
+	end
+	table.clear(enemies)
+	table.clear(pending)
+end
+
+local function candidates(): { LandBrain.Candidate }
+	local list: { LandBrain.Candidate } = {}
+	for _, player in Players:GetPlayers() do
+		local root, humanoid = CharacterCheck.aliveRoot(player)
+		if root and humanoid then
+			table.insert(list, { Player = player, Root = root, Humanoid = humanoid })
+		end
+	end
+	return list
+end
+
+local function nearestDistance(list: { LandBrain.Candidate }, position: Vector3): number
+	local best = math.huge
+	for _, candidate in list do
+		best = math.min(best, (candidate.Root.Position - position).Magnitude)
+	end
+	return best
+end
+
+local function processRespawns(list: { LandBrain.Candidate }, now: number)
+	for index = #pending, 1, -1 do
+		local entry = pending[index]
+		if now >= entry.At then
+			if not entry.Island.Parent then
+				table.remove(pending, index)
+			elseif nearestDistance(list, entry.Point) >= LandSpawn.RespawnClearDistance then
+				table.remove(pending, index)
+				EnemyService:Spawn(entry.EnemyId, CFrame.new(entry.Point), entry.Island)
+			end
+		end
+	end
+end
+
+local function think()
+	local now = os.clock()
+	local list = candidates()
+	local frozen = Workspace:GetAttribute("DevEnemiesFrozen") == true
+	for model, enemy in enemies do
+		if not model.Parent or not enemy.Root.Parent then
+			enemies[model] = nil
+			CombatService:Unregister(model)
+		elseif frozen or nearestDistance(list, enemy.Root.Position) > LandSpawn.ActiveDistance then
+			LandBrain.sleep(enemy)
+		else
+			LandBrain.think(enemy, list, now)
+		end
+	end
+	processRespawns(list, now)
+end
+
+function EnemyService:Init()
+	EnemyFactory.ensureCollisionGroups()
+end
+
+function EnemyService:Start()
+	RunService.Heartbeat:Connect(function(dt)
+		accumulator += dt
+		if accumulator < LandSpawn.ThinkInterval then
+			return
+		end
+		accumulator = 0
+		think()
+	end)
+end
+
+return EnemyService

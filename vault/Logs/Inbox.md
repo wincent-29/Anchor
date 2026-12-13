@@ -5,7 +5,7 @@ Tempat menampung ide cepat dan detail yang masih perlu diputuskan sebelum implem
 ---
 
 ## Detail Kecil Tersisa (Untuk Diputuskan Saat Isi Config / Pra-Coding)
-1. **Repair Lubang Air vs HP Bagian Hull ([[Ship_and_Fortress]]):** Apakah menambal lubang dengan Kayu hanya menutup lubang + menghentikan DOT, atau juga memulihkan HP bagian hull?
+1. **Repair Lubang Air vs HP Kapal — SELESAI (user 2026-12-13):** HP pulih perlahan setelah semua lubang tertutup, dan menambal sebagian diperbolehkan ([[Ship_and_Fortress]] bagian 2).
 2. **Angka Balancing Mode ([[World_and_Enemies]]):** Kuota pulau `[I]` vs kosong `[~]` per layer dan durasi **Global Timer** untuk tiap mode (`Easy`/`Medium` 3 layer; `Hard`/`Extreme` 4 layer). *(AI)* Kuota pulau sementara sudah dipakai Map Generator (`Config.Modes.IslandQuota`, lihat [[World_and_Enemies]]); tinggal dikonfirmasi user. Global Timer masih TBD.
 3. **Konfirmasi Poin Reroll Early–Mid ([[Core_Loop_and_Progression]]):** Saat ini dicatat bahwa setelah `UnlockedLateGame = true`, item/class Early–Mid **bisa ikut di-reroll juga** (semua upgradable kecuali Buff). Verifikasi ulang jika maksudnya berbeda.
 4. **Level Requirement Host ([[Core_Loop_and_Progression]]):** Setting host menyebut *Level Requirement*, tapi sistem level/EXP pemain belum didefinisikan di profil. Perlu diputuskan: level dihitung dari apa (EXP akhir sesi?) dan disimpan di mana. Sampai itu, CrewService belum punya filter level. *(AI)*

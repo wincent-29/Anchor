@@ -112,6 +112,19 @@ function HotbarService:PickUp(player: Player, toolId: string): (boolean, string?
 	return true, nil
 end
 
+-- Alat uji (DevService): kembali ke tool bawaan saja.
+function HotbarService:Reset(player: Player)
+	local hotbar = hotbars[player]
+	if not hotbar then
+		return
+	end
+	unequip(hotbar)
+	for index in hotbar.Slots do
+		hotbar.Slots[index] = ToolsConfig.StarterTools[index] or ""
+	end
+	publish(player, hotbar)
+end
+
 -- Pegang tool di `slot`; slot yang sama atau 0 = simpan tool.
 function HotbarService:Equip(player: Player, slot: number): (boolean, string?)
 	local hotbar = hotbars[player]

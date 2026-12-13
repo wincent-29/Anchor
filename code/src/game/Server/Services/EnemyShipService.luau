@@ -1,0 +1,355 @@
+--!strict
+-- EnemyShipService: kapal musuh (Pirate Sloop) di laut. Satu loop Heartbeat untuk semua kapal; keputusan & gerak ada
+-- di Enemies/ShipBrain. Muncul otomatis saat peta siap di sel laut kosong layer >= MinLayer (peluang & batas di
+-- Config.Enemies.ShipSpawn). API: SpawnNear(position): boolean (alat uji, aktif di layer mana pun), Clear().
+-- Kontrak: Model di Workspace.World.Enemies, Tag "EnemyShip", PrimaryPart "Hull", Attribute EnemyId/DisplayName/
+-- Health/MaxHealth. Terdaftar di CombatService (Team "Enemy", DamageStat "ShipDamage"). Mati -> Gold, tenggelam
+-- ±SinkSeconds, puing "Wreckage", lalu muncul lagi di titik asal bila kapal pemain jauh.
+-- Peluru lewat CannonballService:Fire({ Origin, Velocity, Damage, Team = "Enemy" }).
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
+local EnemyFactory = require(script.Parent.Parent.Enemies.EnemyFactory)
+local ShipBrain = require(script.Parent.Parent.Enemies.ShipBrain)
+local ShipPhysics = require(script.Parent.Parent.World.ShipPhysics)
+local CannonballService = require(script.Parent.CannonballService)
+local CombatService = require(script.Parent.CombatService)
+local ContainerService = require(script.Parent.ContainerService)
+local EnemyRewardService = require(script.Parent.EnemyRewardService)
+local ShipService = require(script.Parent.ShipService)
+local WorldService = require(script.Parent.WorldService)
+
+local EnemiesConfig = Config.Enemies
+local ShipSpawn = EnemiesConfig.ShipSpawn
+local WorldConfig = Config.World
+local HexRadius = WorldConfig.Map.HexRadius
+
+type Pending = { At: number, Home: Vector3 }
+
+local EnemyShipService = {}
+
+local random = Random.new()
+local ships: { [Model]: ShipBrain.Ship } = {}
+local sinking: { [Model]: boolean } = {}
+local pending: { Pending } = {}
+local rects: { ShipBrain.Rect }? = nil
+local generation = 0
+local populated = false
+local respawnClock = 0
+
+local function flat(vector: Vector3): Vector3
+	return Vector3.new(vector.X, 0, vector.Z)
+end
+
+local function getRects(): { ShipBrain.Rect }
+	if rects then
+		return rects
+	end
+	local list: { ShipBrain.Rect } = {}
+	local fortress = WorldService:GetFortress()
+	local models: { Model } = WorldService:GetIslands()
+	table.insert(models, fortress)
+	for _, model in models do
+		local rect = ShipBrain.rectOf(model)
+		if rect then
+			table.insert(list, rect)
+		end
+	end
+	if WorldService:GetMapData() then
+		rects = list -- peta statis: simpan setelah pulau selesai dibangun
+	end
+	return list
+end
+
+local function maxLayer(): number
+	local data = WorldService:GetMapData()
+	return if data then data.LayerCount else (Workspace:GetAttribute("MapLayerCount") or 99) :: number
+end
+
+local function playerHull(): BasePart?
+	local model = ShipService:GetSessionShip()
+	local hull = model and model.PrimaryPart
+	return if hull and hull.Parent then hull else nil
+end
+
+local function seaPointFree(point: Vector3, minLayer: number): boolean
+	local layer = HexGrid.layerAt(point.X, point.Z, HexRadius)
+	if layer < minLayer or layer > maxLayer() then
+		return false
+	end
+	return not ShipBrain.onLand(getRects(), point, ShipSpawn.LandClearance)
+end
+
+local function fire(origin: Vector3, velocity: Vector3, damage: number)
+	CannonballService:Fire({ Origin = origin, Velocity = velocity, Damage = damage, Team = "Enemy" })
+end
+
+local function sink(ship: ShipBrain.Ship, gen: number)
+	local hull = ship.Hull
+	local model = ship.Model
+	sinking[model] = true
+	for _, constraint in { ship.Constraints.Velocity, ship.Constraints.Orientation, ship.Constraints.Float } do
+		constraint:Destroy()
+	end
+	hull.Anchored = true
+	hull.AssemblyLinearVelocity = Vector3.zero
+	model:RemoveTag(EnemyFactory.ShipTag)
+	local position = hull.Position
+	local tilt = math.rad(ShipSpawn.SinkTiltDegrees) * (if random:NextInteger(0, 1) == 0 then 1 else -1)
+	local goal = CFrame.new(position - Vector3.new(0, ShipSpawn.SinkDepth, 0))
+		* hull.CFrame.Rotation
+		* CFrame.Angles(0, 0, tilt)
+	local tween = TweenService:Create(
+		hull,
+		TweenInfo.new(ShipSpawn.SinkSeconds, Enum.EasingStyle.Sine, Enum.EasingDirection.In),
+		{
+			CFrame = goal,
+		}
+	)
+	tween.Completed:Once(function()
+		sinking[model] = nil
+		model:Destroy()
+		if gen == generation then
+			if ShipSpawn.WreckageLinger > 0 then
+				task.wait(ShipSpawn.WreckageLinger)
+			end
+			ContainerService:Spawn("Wreckage", CFrame.new(position.X, WorldConfig.SeaLevel, position.Z), 1, true)
+		end
+	end)
+	tween:Play()
+end
+
+local function die(ship: ShipBrain.Ship, attacker: Player?)
+	if ship.Dead then
+		return
+	end
+	ship.Dead = true
+	CombatService:Unregister(ship.Model)
+	ships[ship.Model] = nil
+	ship.Model:SetAttribute("Health", 0)
+	EnemyRewardService:Defeated(ship.Definition.DisplayName, ship.Definition.Gold, attacker)
+	if not ship.Test then
+		table.insert(pending, { At = os.clock() + ShipSpawn.RespawnSeconds, Home = ship.Home })
+	end
+	sink(ship, generation)
+end
+
+local function spawnShip(position: Vector3, yaw: number, test: boolean)
+	local definition = EnemiesConfig.Ships[ShipSpawn.ShipId]
+	local layer = HexGrid.layerAt(position.X, position.Z, HexRadius)
+	local maxHealth = EnemyFactory.scaledHealth(definition.Health, layer)
+	local cframe = CFrame.new(position.X, WorldConfig.SeaLevel + Config.Ships.Physics.FloatOffset, position.Z)
+		* CFrame.Angles(0, yaw, 0)
+	local model, hull = EnemyFactory.ship(ShipSpawn.ShipId, definition, cframe, maxHealth, layer)
+	local constraints = ShipPhysics.attach(hull, cframe)
+
+	local ship: ShipBrain.Ship = {
+		Id = ShipSpawn.ShipId,
+		Definition = definition,
+		Model = model,
+		Hull = hull,
+		Constraints = constraints,
+		MaxHealth = maxHealth,
+		Health = maxHealth,
+		Dead = false,
+		Test = test,
+		Home = Vector3.new(position.X, 0, position.Z),
+		Yaw = yaw,
+		Speed = 0,
+		TargetYaw = yaw,
+		TargetSpeed = 0,
+		Chasing = false,
+		Orbit = 1,
+		Waypoint = nil,
+		WaypointTime = 0,
+		NextThink = 0,
+		ReloadAt = 0,
+		Asleep = true,
+	}
+	ships[model] = ship
+
+	CombatService:Register(model, {
+		Team = "Enemy",
+		DamageStat = "ShipDamage",
+		Damage = function(amount, hit)
+			if ship.Dead then
+				return false
+			end
+			ship.Health = math.max(ship.Health - amount, 0)
+			model:SetAttribute("Health", ship.Health)
+			if ship.Health <= 0 then
+				die(ship, hit.Attacker)
+				return true
+			end
+			return false
+		end,
+	})
+
+	model.Parent = EnemyFactory.folder()
+	pcall(function()
+		hull:SetNetworkOwner(nil)
+	end)
+end
+
+-- Titik muncul di sekitar pusat sel (bebas daratan & layer valid). nil bila tidak ketemu.
+local function pointInCell(cell: any): Vector3?
+	local center = HexGrid.toWorld(cell.Q, cell.R, HexRadius)
+	local radius = HexGrid.innerRadius(HexRadius) * ShipSpawn.PlacementCellRatio
+	for _ = 1, ShipSpawn.PlacementTries do
+		local angle = random:NextNumber(0, 2 * math.pi)
+		local point = center
+			+ Vector3.new(math.cos(angle), 0, math.sin(angle)) * radius * math.sqrt(random:NextNumber())
+		if seaPointFree(point, ShipSpawn.MinLayer) then
+			return point
+		end
+	end
+	return nil
+end
+
+local function chance(layer: number): number
+	for current = layer, 1, -1 do
+		local value = ShipSpawn.ChancePerCell[current]
+		if value then
+			return value
+		end
+	end
+	return 0
+end
+
+local function populate()
+	populated = true
+	local data = WorldService:GetMapData()
+	if not data then
+		return
+	end
+	local cells: { any } = {}
+	for _, cell in data.Cells do
+		if cell.Kind == "Empty" and cell.Layer >= ShipSpawn.MinLayer then
+			table.insert(cells, cell)
+		end
+	end
+	random:Shuffle(cells)
+	local count = 0
+	for _, cell in cells do
+		if count >= ShipSpawn.MaxPerMap then
+			break
+		end
+		if random:NextNumber() < chance(cell.Layer) then
+			local point = pointInCell(cell)
+			if point then
+				spawnShip(point, random:NextNumber(0, 2 * math.pi), false)
+				count += 1
+			end
+		end
+	end
+	print(`[EnemyShip] {count} kapal musuh dimunculkan`)
+end
+
+-- Alat uji: kapal musuh di laut kosong ±100-140 stud dari `position`. false bila tidak ada tempat.
+function EnemyShipService:SpawnNear(position: Vector3): boolean
+	local start = random:NextNumber(0, 2 * math.pi)
+	local count = 12
+	for index = 0, count - 1 do
+		local angle = start + 2 * math.pi * index / count
+		local distance = random:NextNumber(100, 140)
+		local offset = Vector3.new(math.cos(angle), 0, math.sin(angle))
+		local point = Vector3.new(position.X, 0, position.Z) + offset * distance
+		if seaPointFree(point, 1) then
+			spawnShip(point, math.atan2(offset.X, offset.Z), true) -- haluan menghadap pemain
+			return true
+		end
+	end
+	return false
+end
+
+function EnemyShipService:Clear()
+	generation += 1
+	for model in ships do
+		CombatService:Unregister(model)
+		model:Destroy()
+	end
+	for model in sinking do
+		model:Destroy()
+	end
+	table.clear(ships)
+	table.clear(sinking)
+	table.clear(pending)
+end
+
+local function processRespawns(hull: BasePart?, now: number)
+	for index = #pending, 1, -1 do
+		local entry = pending[index]
+		if now >= entry.At then
+			local far = hull == nil or flat(hull.Position - entry.Home).Magnitude >= ShipSpawn.RespawnClearDistance
+			if far then
+				table.remove(pending, index)
+				spawnShip(entry.Home, random:NextNumber(0, 2 * math.pi), false)
+			end
+		end
+	end
+end
+
+local function step(dt: number)
+	local now = os.clock()
+	local hull = playerHull()
+	local frozen = Workspace:GetAttribute("DevEnemiesFrozen") == true
+
+	local list: { ShipBrain.Ship } = {}
+	for model, ship in ships do
+		if model.Parent and ship.Hull.Parent then
+			table.insert(list, ship)
+		else
+			ships[model] = nil
+			CombatService:Unregister(model)
+		end
+	end
+
+	local context: ShipBrain.Context = {
+		Rects = getRects(),
+		MaxLayer = maxLayer(),
+		PlayerHull = hull,
+		PlayerLayer = if hull then HexGrid.layerAt(hull.Position.X, hull.Position.Z, HexRadius) else 0,
+		Ships = list,
+		Fire = fire,
+	}
+	for _, ship in list do
+		if now >= ship.NextThink then
+			ship.NextThink = now + ShipSpawn.ThinkInterval
+			local far = hull == nil or flat(hull.Position - ship.Hull.Position).Magnitude > ShipSpawn.ActiveDistance
+			if frozen or far then
+				ShipBrain.sleep(ship)
+			else
+				ShipBrain.think(ship, context, now)
+			end
+		end
+		ShipBrain.move(ship, dt)
+	end
+
+	respawnClock += dt
+	if respawnClock >= 1 then
+		respawnClock = 0
+		processRespawns(hull, now)
+	end
+end
+
+function EnemyShipService:Init()
+	WorldService.MapReady:Connect(function()
+		if not populated then
+			populate()
+		end
+	end)
+end
+
+function EnemyShipService:Start()
+	RunService.Heartbeat:Connect(step)
+	if WorldService:GetMapData() and not populated then
+		populate()
+	end
+end
+
+return EnemyShipService

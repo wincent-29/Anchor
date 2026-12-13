@@ -1,6 +1,6 @@
 # Session Brief — Tour Guide untuk Agen Berikutnya
 
-> **Terakhir ditulis ulang:** 2026-12-13 (**Isi pulau dari titik spawn + jumlah berbobot** dan **Merchant + Gold** selesai greybox di Main Game; menunggu penilaian user. Lobby dianggap selesai oleh user). Aturan kerja tunggal ada di `AGENTS.md`. Riwayat: [[Changelog]] & [[Changelog_Archive]].
+> **Terakhir ditulis ulang:** 2026-12-13 (**Meriam, Flintlock, lubang & tambal kapal, dan musuh dasar** selesai greybox di Main Game; menunggu penilaian user. Lobby dianggap selesai oleh user). Aturan kerja tunggal ada di `AGENTS.md`. Riwayat: [[Changelog]] & [[Changelog_Archive]].
 
 ## 1. Game Ini Apa
 Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar dengan satu kapal menaklukkan lautan hexagonal berlapis sambil mempertahankan Fortress sampai **Final Siege**. Arsitektur **2-Place**: **Lobby** (16 pemain: Crew Hall, Outpost Plaza, Fishbone Dock) → **Main Game** (private server per kru). Indeks GDD: [[00_Start_Here]].
@@ -15,10 +15,15 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
   - **Vegetasi & Batu PBR (`AO_*`):** 5 master prefab di `ReplicatedStorage.Assets.Nature` (`AO_CanopyTree` `87959916042294`, `AO_PalmTall` `107444829385642`, `AO_PalmTwin` `104812967692905`, `AO_TropicalBush` `74420958144966`, `AO_CoastalRock` `108321397360859` — ID tekstur & aturan variasi ukuran normal anti-repetisi `ScaleTo` di [[Asset_Pipeline]] D & [[World_Art_Rules]] 4) + **65 instance** tertata di `Workspace.Lobby.Nature` dengan ukuran bervariasi.
 - **Place 2 (Main Game):** Tahap 1 (kapal Server Authority + ombak Gerstner + renang permukaan) & Tahap 2 (Map Generator hex + Beacon + 2 Kabut) jalan greybox.
   - **Resource, panel slot, Treasure, & HUD (greybox):** 4 resource (Attribute `Bag_<Res>`), stok kru di `ReplicatedStorage.ShipStorage`, container di `World.Props`. Semua pemindahan item lewat satu aksi `Transfer` (Remote `InventoryAction`) dan satu panel (`InventoryPanelController` + `Ui/SlotGrid`); jenis resource tidak boleh bocor ke pemain. Shovel Tier 1 bawaan, 1 peta per pulau → 1–3 X → galian → **Treasure fisik** (`TreasureItemService`) → milik kru selama dipegang atau ada di dek → `ReplicatedStorage.CrewTreasures` (Attribute `HolderId` = pembawa). HUD: `Ui/TopBar`, `ShipHealthController`. Angka: `ResourcesConfig`, `ToolsConfig`, `TreasureConfig`, `GameHudConfig`, `ShipsConfig.StorageSlots`. Teks: `game/Client/Text`.
-  - **Isi pulau (greybox):** `IslandContentService` mengundi jumlah (`IslandContentConfig`) lalu membaginya ke titik spawn prefab (`IslandLayoutsConfig`); peta memakai titik tool. Tata letak & acak ulang lewat panel DEV bagian `SPAWN POINTS` ([[Map_and_Exploration]] 4.1). Tool di pulau baru `ShovelT2`.
+  - **Isi pulau (greybox):** `IslandContentService` mengundi jumlah (`IslandContentConfig`) lalu membaginya ke titik spawn prefab (`IslandLayoutsConfig`); peta memakai titik tool. Tata letak & acak ulang lewat panel DEV bagian `SPAWN POINTS` ([[Map_and_Exploration]] 4.1). Tool di pulau: `FlintlockT1`, `ShovelT2`.
   - **Merchant & Gold (greybox):** `MerchantService` (satu sistem untuk merchant Fortress & pulau besar, semua aturan di `MerchantConfig`), `GoldService` (Gold per pemain selama sesi), panel `Ui/MerchantPanel`. Hanya satu panel item yang boleh terbuka: daftarkan panel baru ke `Ui/Panels`.
-  - **Panel developer (hanya Studio, `F2` / tombol `DEV`):** terbang, lompat layer maju/mundur, teleport, item, Treasure, panggil kapal, HP kapal. Pakai ini untuk menguji, jangan menulis skrip sementara. Tambah alat = 1 entri `HANDLERS` di `DevService` + 1 tombol di `DevPanelController`; batas angka di `DevConfig`. Layer 4: ganti `SessionConfig.StudioTestSession.Mode` ke `Hard` sebelum Play.
-  - **Belum dibuat:** perbaikan kapal dengan Wood, meriam & senjata genggam (Cannonball dan Bullet belum terpakai), Garrison NPC & upgrade Fort dengan Gold, Black Pearl Chest & Server Boost (desain baru, lihat [[Inbox]] 11–12), puing di laut, animasi & suara gali, mengganti tool saat Hotbar penuh.
+  - **Combat (greybox):** semua damage lewat `CombatService` (musuh mendaftar sebagai target) dan satu Remote `CombatAction`.
+    - Meriam: `CannonService` (kursi, timing bar) → `CannonballService` (lintasan di server, dipakai juga kapal musuh). Angka `CombatConfig`.
+    - Kapal: `HullService` (6 bagian, lubang 5 tingkat, bocor, tambal `R`, pulih setelah semua tertutup). Angka `HullConfig` + `ShipsConfig`. HP kapal = Attribute `Health` di `ShipControls.<Kapal>`, diubah lewat `ShipService:ChangeHealth`.
+    - Senjata genggam & Shovel: `WeaponService`, angka di `ToolsConfig`. Tool baru = 1 entri di sana + bentuk di `ToolFactory`.
+    - Musuh: `EnemyService` (darat), `EnemyShipService` (kapal), otak di `Server/Enemies/`. Musuh baru = 1 entri `EnemiesConfig`.
+  - **Panel developer (hanya Studio, `F2` / tombol `DEV`):** terbang, lompat layer maju/mundur, teleport, item, tool, Treasure, panggil kapal, HP & lubang kapal, munculkan/bekukan/bunuh musuh. Pakai ini untuk menguji, jangan menulis skrip sementara. Tambah alat = 1 entri `HANDLERS` di `DevService` + 1 tombol di `DevPanelController`; batas angka di `DevConfig`. Layer 4: ganti `SessionConfig.StudioTestSession.Mode` ke `Hard` sebelum Play.
+  - **Belum dibuat:** Aggressive Wave, Final Siege & boss, Cannoneer/Repair AI, incapacitate & revive, Garrison NPC & upgrade Fort dengan Gold, Black Pearl Chest & Server Boost (desain baru, lihat [[Inbox]] 11–12), puing di laut, animasi & suara gali, menukar tool saat Hotbar penuh, tool jatuh saat mati (sekarang semua tool tetap ada).
 - **Laut (kedua place):** `Shared/Ocean/OceanRenderer` + `WaveMath`, template `ReplicatedStorage.Assets.OceanPatch` v2. Warna, kejernihan, arus, dan ombak Lobby di `WaveConfig` (`Ocean`, `LobbyIntensity`).
 - **Suara UI:** `Shared/Ui/UiSound`, dipanggil otomatis oleh `HudMotion` (hover, klik, buka/tutup). ID & volume di `UiConfig.Sound`. Suara cadangan + Asset ID: `code/assets/audio/README.md` (cek dulu sebelum membuat suara baru). Selera user: klik kering pendek, hover sangat pelan, tanpa kuningan nyaring.
 - **Belum dibuat di Lobby:** NPC (Crew Hall & 3 post), UI + data leaderboard dan patung avatar (`LB-17`), Training Dummy (`LB-18`), teleport `My Ship`/`Main Hub` (`LB-19`) dan Sprint (`LB-20`).
@@ -26,7 +31,9 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 ## 3. Kerjakan Berikutnya (Wajib Lapor Pendekatan Dulu!)
 > Sesuai `AGENTS.md` bagian 2, tunjukkan dulu prompt yang diperjelas + pendekatan singkat (modul Blender `.glb`, kontrak Tag/Attribute, file terdampak, risiko) dan **tunggu persetujuan user** sebelum eksekusi.
 
-- **Utama (Main Game):** konfirmasi keputusan *(AI)* yang masih terbuka di [[Changelog]], tes 2 pemain (memberi item, pembagian & kirim Gold), lalu usulan berikutnya: kerusakan & perbaikan kapal dengan Wood, kemudian meriam dengan Cannonball.
+- **Utama (Main Game):** user sedang mencoba-coba letak & jumlah isi pulau (`SPAWN POINTS`); titik hasil cetakannya ditempel ke `IslandLayoutsConfig`. Lalu: konfirmasi keputusan *(AI)* yang masih terbuka di [[Changelog]], tes 2 pemain (memberi item, pembagian & kirim Gold, menjual peti yang dipegang teman, dua orang berebut meriam), tes combat di HP & gamepad, dan mode 4 layer.
+- **Penilaian user atas combat:** rasa meriam & timing bar, kekuatan musuh, kecepatan bocor, dan peluang Flintlock (angkanya ada di Config).
+- **Usulan fitur berikutnya *(AI)*:** incapacitate & revive (sekarang musuh bisa membunuh pemain), lalu Aggressive Wave.
 
 0. **Penilaian user atas laut baru** (warna: `WaveConfig.Ocean.SurfaceColor` untuk Main Game, `LobbySurfaceColor` untuk Lobby), lalu cek performa HP.
    **Penilaian user atas post Plaza, Hall of Fame, Crew Hall, pulau, & 2 dermaga** (warna, ukuran, letak). Skrip Blender: `code/assets/models/source/` (`common.py`, `parts.py`, `dock.py`, `island.py`, `crew_hall.py`, `plaza_posts.py`).
@@ -42,8 +49,12 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 - **Blender 5.3 Lokal:** `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe --background --python ...` (`scale_length = 1.0` → `1 unit = 1 stud`). Untuk *alpha cutout*: `TexImage.Alpha → Math(GREATER_THAN, 0.5) → PrincipledBSDF.Alpha`; di Studio set `SurfaceAppearance.AlphaMode = Transparency`, `DoubleSided = true`, dan lepas `PackageLink` prefab.
 
 ## 5. Jebakan & Keputusan Terbuka
+- **Raycast & collision group:** raycast mengabaikan grup yang tidak bertabrakan dengan `Default`. Jangan memberi musuh atau kapal grup seperti itu; cukup `CanCollide = false`.
+- **`ProximityPrompt`:** Roblox hanya menampilkan satu prompt per tombol. Prompt baru yang bisa berdekatan dengan yang lain perlu tombol sendiri.
+- **Kapal terseret saat tes di layer terkunci:** itu dorongan kabut batas, bukan bug. Set Attribute `UnlockedLayer` di Workspace dulu.
 - **Main Game (Server Authority):** objek `Tool` bawaan tidak dipakai (model dilas ke tangan). `InputContext` khusus klien ditaruh di `ReplicatedStorage.Inputs`, bukan di bawah `Player` (server mencetak `Unknown action nil`). Saat tes, teleport jauh butuh beberapa detik streaming sebelum prompt muncul.
 - **Memindahkan kapal:** lewat `ShipService:MoveShip` (diterapkan di dalam `ShipSimulation`), bukan `PivotTo`. Memindahkan karakter yang sedang duduk ikut menyeret kapal; lepas `SeatWeld` dulu.
+- **Studio sedang Play:** user sering bermain sendiri di sana. Cek dulu dan minta izin sebelum menghentikannya (progres hilang). Rojo hanya menyinkronkan kode saat mode Edit.
 - **Klik lewat alat tes Studio:** koordinat `user_mouse_input` = posisi di screenshot dikurangi 58 px (topbar).
 - **Las objek yang baru dipindah:** pakai `Weld` + `C0`, bukan `WeldConstraint` sesudah `PivotTo` (mengunci letak lama).
 - **Rojo Main Game:** perlu plugin Rojo **7.7.0** (bukan 7.7.1) di port `34873`, lalu Accept di jendela konfirmasi.
@@ -58,4 +69,4 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 - **Hemat Konteks (`AGENTS.md` 1 & 4):** Jangan buka `vault/References/` sama sekali kecuali user memberi filenya; gaya dunia 3D sudah lengkap di [[World_Art_Rules]]. Update rutin per-milestone cukup [[Changelog]] (maks 5 entri) + [[Session_Brief]].
 - **`UIScale`:** Roblox hanya memakai satu per objek; jangan tambah `UIScale` sendiri pada objek yang dianimasikan `HudMotion` (pakai `setLayoutScale`).
 - **UI Place 1:** Jangan sentuh `StarterGui` & `ReplicatedStorage.HudPreviewStyle`; ingatkan user **Save Place** setelah edit 3D Studio.
-- **Terbuka ([[Inbox]]):** Detail balancing pra-coding (#1–#5).
+- **Terbuka ([[Inbox]]):** Detail balancing pra-coding (#2–#5).

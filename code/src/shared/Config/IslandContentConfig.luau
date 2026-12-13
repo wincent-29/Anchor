@@ -1,5 +1,5 @@
 --!strict
--- BERAPA BANYAK isi tiap pulau (letak titiknya: IslandLayoutsConfig). Semua angka awal *(AI)*.
+-- BERAPA BANYAK isi tiap pulau, termasuk musuh darat (letak titiknya: IslandLayoutsConfig). Semua angka awal *(AI)*.
 -- Alur: jumlah container, tool, dan X diundi berbobot -> dibagi acak ke titik spawn milik prefab pulau itu.
 --
 -- Cara baca tabel jumlah: { [jumlah] = bobot }. Bobot 3 muncul 3x lebih sering daripada bobot 1.
@@ -13,6 +13,8 @@ export type IslandContent = {
 	Tools: Counts, -- di luar Treasure Map, yang selalu 1 dan memakai titik tool juga
 	ToolLoot: { [string]: number }, -- { [ToolId] = bobot }
 	Marks: Counts, -- jumlah X yang dibuka satu Treasure Map
+	Enemies: Counts, -- musuh darat
+	EnemyKinds: { [string]: number }, -- { [EnemyId] = bobot }, lihat EnemiesConfig.Land
 }
 
 return {
@@ -22,29 +24,37 @@ return {
 			Containers = { [5] = 1, [6] = 2, [7] = 3, [8] = 2, [9] = 1 },
 			LootMultiplier = 1,
 			Tools = { [0] = 6, [1] = 3, [2] = 1 },
-			ToolLoot = { ShovelT2 = 1 },
+			ToolLoot = { FlintlockT1 = 3, ShovelT2 = 1 },
 			Marks = { [1] = 5, [2] = 1 },
+			Enemies = { [1] = 2, [2] = 3, [3] = 1 },
+			EnemyKinds = { Skeleton = 1 },
 		},
 		Type2 = {
 			Containers = { [9] = 1, [10] = 2, [11] = 3, [12] = 2, [13] = 1 },
 			LootMultiplier = 1.25,
 			Tools = { [0] = 2, [1] = 5, [2] = 3, [3] = 1 },
-			ToolLoot = { ShovelT2 = 1 },
+			ToolLoot = { FlintlockT1 = 2, ShovelT2 = 1 },
 			Marks = { [1] = 3, [2] = 2 },
+			Enemies = { [2] = 1, [3] = 3, [4] = 2 },
+			EnemyKinds = { Skeleton = 1 },
 		},
 		Type3 = {
 			Containers = { [13] = 1, [15] = 2, [16] = 3, [17] = 2, [19] = 1 },
 			LootMultiplier = 1.5,
 			Tools = { [1] = 3, [2] = 4, [3] = 2, [4] = 1 },
-			ToolLoot = { ShovelT2 = 1 },
+			ToolLoot = { FlintlockT1 = 2, ShovelT2 = 1 },
 			Marks = { [1] = 2, [2] = 4, [3] = 1 },
+			Enemies = { [4] = 2, [5] = 3, [6] = 2 },
+			EnemyKinds = { Skeleton = 1 },
 		},
 		Final = {
 			Containers = { [18] = 1, [20] = 3, [22] = 1 },
 			LootMultiplier = 2,
 			Tools = { [3] = 2, [4] = 3, [5] = 2 },
-			ToolLoot = { ShovelT2 = 1 },
+			ToolLoot = { FlintlockT1 = 2, ShovelT2 = 1 },
 			Marks = { [2] = 3, [3] = 2 },
+			Enemies = { [7] = 2, [8] = 3, [9] = 2 },
+			EnemyKinds = { Skeleton = 1 },
 		},
 	} :: { [string]: IslandContent },
 
@@ -57,6 +67,7 @@ return {
 		PerLayer = 0.4, -- tiap layer setelah Layer 2
 		Mode = { Easy = 0.4, Medium = 0, Hard = -0.4, Extreme = -0.8 } :: { [string]: number },
 		Session = 1, -- pulau-pulau sebelumnya pelit -> pulau berikutnya condong banyak (dan sebaliknya)
+		-- Musuh memakai arah sebaliknya dari Mode: mode sulit = lebih banyak musuh.
 		Island = 0.8, -- container di pulau ini sedikit -> tool & X condong banyak (dan sebaliknya)
 	},
 }

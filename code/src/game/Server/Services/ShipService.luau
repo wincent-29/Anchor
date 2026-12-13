@@ -7,7 +7,7 @@
 --     AlignPosition "ShipFloat", Attachment "BowProbe", "PushPort", "PushStarboard"), Seat "HelmSeat",
 --     Part "Deck" > Attachment "DeckSpawn1..n".
 --   ReplicatedStorage > Folder "ShipControls" > Configuration "Ship_<n>" (HelmUserId, PushCount, RespawnCount,
---     DockCFrame, MoveCount, MoveCFrame).
+--     DockCFrame, MoveCount, MoveCFrame, Health, MaxHealth).
 --   Player > InputContext "ShipControls" (aktif hanya untuk juru mudi).
 
 local CollectionService = game:GetService("CollectionService")
@@ -18,7 +18,10 @@ local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local ShipsTypes = require(ReplicatedStorage.Shared.Config.ShipsConfig)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
+local SeatExit = require(script.Parent.Parent.World.SeatExit)
+local ShipPhysics = require(script.Parent.Parent.World.ShipPhysics)
 local GameSessionService = require(script.Parent.GameSessionService)
 local WorldService = require(script.Parent.WorldService)
 
@@ -44,6 +47,11 @@ local shipCount = 0
 local handledMembers: { [Player]: boolean } = {}
 local lastPush: { [Model]: number } = {}
 local handledLeave: { [Model]: number } = {}
+
+local function sessionControl(): Configuration?
+	local control = sessionShip and controlsFolder:FindFirstChild(sessionShip.Name)
+	return if control and control:IsA("Configuration") then control else nil
+end
 
 -- ===== Input =====
 
@@ -102,44 +110,6 @@ local function addPrompt(parent: Instance, name: string, action: string, object:
 	return prompt
 end
 
-local function addPhysics(hull: BasePart, dock: CFrame)
-	local physics = ShipsConfig.Physics
-	local center = Instance.new("Attachment")
-	center.Name = "ShipCenter"
-	center.Parent = hull
-
-	local velocity = Instance.new("LinearVelocity")
-	velocity.Name = "ShipVelocity"
-	velocity.Attachment0 = center
-	velocity.RelativeTo = Enum.ActuatorRelativeTo.World
-	velocity.VelocityConstraintMode = Enum.VelocityConstraintMode.Plane
-	velocity.PrimaryTangentAxis = Vector3.xAxis
-	velocity.SecondaryTangentAxis = Vector3.zAxis
-	velocity.PlaneVelocity = Vector2.zero
-	velocity.MaxForce = physics.MaxForce
-	velocity.Parent = hull
-
-	local orientation = Instance.new("AlignOrientation")
-	orientation.Name = "ShipOrientation"
-	orientation.Mode = Enum.OrientationAlignmentMode.OneAttachment
-	orientation.Attachment0 = center
-	orientation.CFrame = dock.Rotation
-	orientation.MaxTorque = physics.MaxForce
-	orientation.Responsiveness = physics.UprightResponsiveness
-	orientation.Parent = hull
-
-	-- Mengapung: hanya sumbu Y yang ditahan ke permukaan laut.
-	local float = Instance.new("AlignPosition")
-	float.Name = "ShipFloat"
-	float.Mode = Enum.PositionAlignmentMode.OneAttachment
-	float.Attachment0 = center
-	float.ForceLimitMode = Enum.ForceLimitMode.PerAxis
-	float.MaxAxesForce = Vector3.new(0, physics.MaxForce, 0)
-	float.Position = Vector3.new(0, Config.World.SeaLevel + physics.FloatOffset, 0)
-	float.Responsiveness = physics.FloatResponsiveness
-	float.Parent = hull
-end
-
 local function onHelmChanged(model: Model, seat: Seat, control: Configuration, prompt: ProximityPrompt)
 	local previous = (control:GetAttribute("HelmUserId") or 0) :: number
 	local occupant = seat.Occupant
@@ -176,26 +146,8 @@ end
 
 local function dismountHelm(model: Model)
 	local seat = model:FindFirstChild("HelmSeat")
-	local hull = model.PrimaryPart
-	if not seat or not seat:IsA("Seat") then
-		return
-	end
-	local occupant = seat.Occupant
-	if not occupant then
-		return
-	end
-	local character = occupant.Parent
-	local root = character and character:FindFirstChild("HumanoidRootPart")
-	local weld = seat:FindFirstChild("SeatWeld")
-	if weld then
-		weld:Destroy()
-	end
-	occupant.Sit = false
-	if root and root:IsA("BasePart") and hull then
-		-- Samakan kecepatan karakter dengan kapal (Y = 0) agar berdiri mulus di dek tanpa terpental/lompat.
-		local r = root.Position - hull.Position
-		local vel = hull.AssemblyLinearVelocity + hull.AssemblyAngularVelocity:Cross(r)
-		root.AssemblyLinearVelocity = Vector3.new(vel.X, 0, vel.Z)
+	if seat and seat:IsA("Seat") and model.PrimaryPart then
+		SeatExit.leave(seat, model.PrimaryPart)
 	end
 end
 
@@ -271,6 +223,9 @@ local function spawnShip(shipId: string): Model?
 	control:SetAttribute("RespawnCount", 0)
 	control:SetAttribute("MoveCount", 0)
 	control:SetAttribute("DockCFrame", dock)
+	local maxHealth = (ShipsConfig.Stats[shipId] or ShipsConfig.Stats.StarterShip).MaxHealth
+	control:SetAttribute("Health", maxHealth)
+	control:SetAttribute("MaxHealth", maxHealth)
 	control.Parent = controlsFolder
 
 	local model = template:Clone()
@@ -278,7 +233,7 @@ local function spawnShip(shipId: string): Model?
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	model:PivotTo(dock)
 	local hull = model.PrimaryPart :: BasePart
-	addPhysics(hull, dock)
+	ShipPhysics.attach(hull, dock)
 	local _, yaw = dock:ToOrientation()
 	hull:SetAttribute("TargetSpeed", 0)
 	hull:SetAttribute("Anchored", true)
@@ -286,7 +241,6 @@ local function spawnShip(shipId: string): Model?
 	hull:SetAttribute("PushHandled", 0)
 	hull:SetAttribute("RespawnHandled", 0)
 	hull:SetAttribute("MoveHandled", 0)
-	hull:SetAttribute("Health", (ShipsConfig.Stats[shipId] or ShipsConfig.Stats.StarterShip).MaxHealth)
 	CollectionService:AddTag(model, ShipSimulation.Tag)
 	wireShip(model, control)
 	model.Parent = shipsFolder
@@ -398,15 +352,11 @@ function ShipService:Start()
 		handledMembers[player] = nil
 	end)
 
-	-- Aksi non-prediksi pasca-simulasi: lepas kemudi mulus & respawn dermaga saat HP 0.
-	RunService.PostSimulation:Connect(function()
+	-- Aksi non-prediksi pasca-simulasi: lepas kemudi mulus & kerusakan karena memaksa berlayar saat kandas.
+	RunService.PostSimulation:Connect(function(dt: number)
 		local model = sessionShip
 		local hull = model and model.PrimaryPart
 		if not model or not hull then
-			return
-		end
-		local control = controlsFolder:FindFirstChild(model.Name)
-		if not control then
 			return
 		end
 
@@ -416,11 +366,12 @@ function ShipService:Start()
 			dismountHelm(model)
 		end
 
-		local health = hull:GetAttribute("Health")
-		local respawnCount = (control:GetAttribute("RespawnCount") or 0) :: number
-		if type(health) == "number" and health <= 0 and hull:GetAttribute("RespawnHandled") == respawnCount then
-			control:SetAttribute("RespawnCount", respawnCount + 1)
-			print(`[Ship] {model.Name} tenggelam -> respawn di dermaga`)
+		if
+			hull:GetAttribute("Grounded") == true
+			and hull:GetAttribute("Speed") == 0
+			and ((hull:GetAttribute("TargetSpeed") or 0) :: number) > 0
+		then
+			ShipService:ChangeHealth(-ShipsConfig.Grounding.DamagePerSecond * dt)
 		end
 	end)
 end
@@ -428,6 +379,38 @@ end
 -- Kapal sesi saat ini (dipakai sistem lain: barrel, meriam, dsb.).
 function ShipService:GetSessionShip(): Model?
 	return sessionShip
+end
+
+-- Stat kapal sesi (Config.Ships.Stats).
+function ShipService:GetStats(): ShipsTypes.ShipStats
+	local shipId = sessionShip and sessionShip:GetAttribute("ShipId")
+	return ShipsConfig.Stats[if type(shipId) == "string" then shipId else ShipsConfig.DefaultShipId]
+		or ShipsConfig.Stats[ShipsConfig.DefaultShipId]
+end
+
+function ShipService:GetHealth(): (number, number)
+	local control = sessionControl()
+	if not control then
+		return 0, 0
+	end
+	return control:GetAttribute("Health") :: number, control:GetAttribute("MaxHealth") :: number
+end
+
+-- Satu-satunya pintu mengubah HP kapal (negatif = rusak). HP habis = tenggelam: kapal kembali ke dermaga dengan
+-- HP penuh, dan RespawnCount naik (dipantau sistem lain untuk mengosongkan stok, lubang, dan Treasure).
+function ShipService:ChangeHealth(delta: number)
+	local control = sessionControl()
+	if not control then
+		return
+	end
+	local maxHealth = control:GetAttribute("MaxHealth") :: number
+	local health = math.clamp((control:GetAttribute("Health") :: number) + delta, 0, maxHealth)
+	if health <= 0 then
+		control:SetAttribute("RespawnCount", ((control:GetAttribute("RespawnCount") or 0) :: number) + 1)
+		health = maxHealth
+		print(`[Ship] {control.Name} tenggelam -> respawn di dermaga`)
+	end
+	control:SetAttribute("Health", health)
 end
 
 -- ===== Alat uji (DevService) =====
@@ -456,11 +439,10 @@ end
 
 -- `ratio` 0..1 dari HP maksimum; 0 = tenggelam.
 function ShipService:SetHealthRatio(ratio: number)
-	local model = sessionShip
-	local hull = model and model.PrimaryPart
-	if model and hull then
-		local stats = ShipsConfig.Stats[model:GetAttribute("ShipId") :: string] or ShipsConfig.Stats.StarterShip
-		hull:SetAttribute("Health", stats.MaxHealth * ratio)
+	local control = sessionControl()
+	if control then
+		local health = control:GetAttribute("Health") :: number
+		ShipService:ChangeHealth((control:GetAttribute("MaxHealth") :: number) * ratio - health)
 	end
 end
 

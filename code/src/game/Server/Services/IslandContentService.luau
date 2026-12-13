@@ -1,7 +1,7 @@
 --!strict
 -- IslandContentService: mengisi setiap pulau saat peta siap (vault Design/Map_and_Exploration bagian 4.1).
 -- 1. Titik spawn tiap prefab sudah ditentukan lebih dulu (IslandLayoutsConfig).
--- 2. Jumlah container, tool, dan X diundi berbobot (IslandPlanner, angka di IslandContentConfig).
+-- 2. Jumlah container, tool, X, dan musuh darat diundi berbobot (IslandPlanner, angka di IslandContentConfig).
 -- 3. Isinya dibagi acak ke titik. Treasure Map memakai titik yang sama dengan tool; titik sisa = zonk.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,6 +10,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local IslandPlanner = require(script.Parent.Parent.World.IslandPlanner)
 local IslandSpots = require(script.Parent.Parent.World.IslandSpots)
 local ContainerService = require(script.Parent.ContainerService)
+local EnemyService = require(script.Parent.EnemyService)
 local GameSessionService = require(script.Parent.GameSessionService)
 local ToolPickupService = require(script.Parent.ToolPickupService)
 local TreasureService = require(script.Parent.TreasureService)
@@ -55,7 +56,12 @@ local function fill(island: Model, plan: IslandPlanner.Plan): IslandPlanner.Plan
 	for index = 1, tools do
 		ToolPickupService:Spawn(IslandPlanner.pick(random, content.ToolLoot), toolSpots[index])
 	end
-	return { Containers = containers, Tools = tools, Marks = marks }
+	local enemySpots = IslandSpots.shuffled(island, "Enemy")
+	local enemies = fit(island, "Enemy", plan.Enemies, #enemySpots)
+	for index = 1, enemies do
+		EnemyService:Spawn(IslandPlanner.pick(random, content.EnemyKinds), enemySpots[index], island)
+	end
+	return { Containers = containers, Tools = tools, Marks = marks, Enemies = enemies }
 end
 
 -- Bagi isi seluruh pulau dari awal. Dipanggil ulang oleh panel developer untuk mencoba angka & titik baru.
@@ -64,11 +70,12 @@ function IslandContentService:Populate()
 	ContainerService:Clear()
 	ToolPickupService:Clear()
 	TreasureService:Clear()
+	EnemyService:Clear()
 
 	local islands = WorldService:GetIslands()
 	random:Shuffle(islands) -- penyeimbang antar pulau tidak selalu menguntungkan pulau yang sama
 	local planner = IslandPlanner.new(random, GameSessionService:GetMode())
-	local total: IslandPlanner.Plan = { Containers = 0, Tools = 0, Marks = 0 }
+	local total: IslandPlanner.Plan = { Containers = 0, Tools = 0, Marks = 0, Enemies = 0 }
 	for _, island in islands do
 		local layer = island:GetAttribute("Layer") :: number
 		local result = fill(island, planner.next(island:GetAttribute("IslandType") :: string, layer))
@@ -77,10 +84,12 @@ function IslandContentService:Populate()
 		end
 		print(
 			`[IslandContent] L{layer} {island:GetAttribute("PrefabId")}: {result.Containers} container, `
-				.. `{result.Tools} tool, {result.Marks} X`
+				.. `{result.Tools} tool, {result.Marks} X, {result.Enemies} musuh`
 		)
 	end
-	print(`[IslandContent] Total: {total.Containers} container, {total.Tools} tool, {total.Marks} X`)
+	print(
+		`[IslandContent] Total: {total.Containers} container, {total.Tools} tool, {total.Marks} X, {total.Enemies} musuh`
+	)
 end
 
 local function populateOnce()

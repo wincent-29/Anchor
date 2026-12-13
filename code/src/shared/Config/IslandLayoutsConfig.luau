@@ -5,11 +5,13 @@
 --   Container = tempat barrel, crate, dan pohon buah.
 --   Mark      = tempat tanda X.
 --   Merchant  = tempat merchant pulau (hanya prefab yang bisa didatangi merchant).
+--   Enemy     = tempat musuh darat muncul.
 --
 -- Cara termudah mengubahnya (Studio): Play -> panel DEV (F2) -> bagian SPAWN POINTS. Tampilkan titik, tambah /
 -- hapus di tempat kamu berdiri, acak ulang isinya, lalu "Print Layout" dan tempel hasilnya dari Output ke sini.
 --
--- Prefab final: bila model pulau punya Attachment "ToolSpot", "ContainerSpot", "MarkSpot", atau "MerchantSpot",
+-- Prefab final: bila model pulau punya Attachment "ToolSpot", "ContainerSpot", "MarkSpot", "MerchantSpot", atau
+-- "EnemySpot",
 -- Attachment itu yang dipakai untuk jenis tersebut dan daftar di sini diabaikan.
 
 export type Spot = { number }
@@ -41,6 +43,12 @@ return {
 			{ 26, 22 },
 			{ -15, 22 },
 		},
+		Enemy = {
+			{ 4, -15 },
+			{ 6, 20 },
+			{ -24, 9 },
+			{ 26, -12 },
+		},
 	},
 	T1_Reef = {
 		Tool = {
@@ -67,6 +75,12 @@ return {
 			{ 20, -28 },
 			{ -21, -15 },
 		},
+		Enemy = {
+			{ -14, -23 },
+			{ -13, 21 },
+			{ 10, -29 },
+			{ -21, 0 },
+		},
 	},
 	T1_Palms = {
 		Tool = {
@@ -92,6 +106,12 @@ return {
 			{ 30, -3 },
 			{ -31, 27 },
 			{ -28, -25 },
+		},
+		Enemy = {
+			{ 1, -10 },
+			{ 16, 7 },
+			{ -9, 14 },
+			{ -17, -25 },
 		},
 	},
 	T2_Outpost = {
@@ -127,6 +147,14 @@ return {
 			{ -45, 39 },
 			{ 36, -39 },
 		},
+		Enemy = {
+			{ 0, -1 },
+			{ 11, 25 },
+			{ -32, 7 },
+			{ -16, -30 },
+			{ 25, -31 },
+			{ 26, -6 },
+		},
 	},
 	T2_Ruins = {
 		Tool = {
@@ -161,6 +189,14 @@ return {
 			{ -39, -44 },
 			{ 38, 34 },
 		},
+		Enemy = {
+			{ 4, -5 },
+			{ -23, 48 },
+			{ 24, -48 },
+			{ -24, 7 },
+			{ -28, -34 },
+			{ 38, 22 },
+		},
 	},
 	T2_Harbor = {
 		Tool = {
@@ -194,6 +230,14 @@ return {
 			{ 52, 34 },
 			{ 44, -41 },
 			{ -23, -41 },
+		},
+		Enemy = {
+			{ -22, -10 },
+			{ -51, 27 },
+			{ 17, 39 },
+			{ 31, -37 },
+			{ 25, -7 },
+			{ -21, 19 },
 		},
 	},
 	T3_Village = {
@@ -242,6 +286,17 @@ return {
 			{ -66, 41 },
 			{ 45, -57 },
 		},
+		Enemy = {
+			{ 24, -1 },
+			{ 65, -23 },
+			{ -13, -52 },
+			{ -3, 44 },
+			{ -37, 4 },
+			{ -66, -42 },
+			{ 61, -56 },
+			{ 56, 8 },
+			{ 28, 45 },
+		},
 	},
 	T3_Temple = {
 		Tool = {
@@ -289,6 +344,17 @@ return {
 			{ 57, 19 },
 			{ -56, -63 },
 		},
+		Enemy = {
+			{ -12, -47 },
+			{ 6, 62 },
+			{ -8, 9 },
+			{ -40, 18 },
+			{ 36, -50 },
+			{ 56, 4 },
+			{ -46, 58 },
+			{ -42, -30 },
+			{ 24, -4 },
+		},
 	},
 	T3_Volcano = {
 		Tool = {
@@ -335,6 +401,17 @@ return {
 		Merchant = {
 			{ 27, -28 },
 			{ -62, 33 },
+		},
+		Enemy = {
+			{ -70, -17 },
+			{ 51, 17 },
+			{ -25, 19 },
+			{ -17, -61 },
+			{ -51, 49 },
+			{ 0, 47 },
+			{ -38, -34 },
+			{ 37, -14 },
+			{ 22, -43 },
 		},
 	},
 	Final_Citadel = {
@@ -386,6 +463,21 @@ return {
 			{ -77, -61 },
 			{ 50, 70 },
 			{ -30, 6 },
+		},
+		Enemy = {
+			{ -8, 12 },
+			{ -35, -54 },
+			{ 21, 48 },
+			{ -75, -23 },
+			{ 34, -13 },
+			{ -34, 79 },
+			{ -59, 37 },
+			{ 79, -56 },
+			{ 24, -80 },
+			{ -74, 81 },
+			{ 3, 81 },
+			{ 64, 38 },
+			{ -46, 2 },
 		},
 	},
 } :: { [string]: Layout }

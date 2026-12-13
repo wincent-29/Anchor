@@ -1,5 +1,5 @@
 --!strict
--- Menentukan JUMLAH isi tiap pulau (container, tool, tanda X) secara berbobot. Angka: IslandContentConfig.
+-- Menentukan JUMLAH isi tiap pulau (container, tool, tanda X, musuh darat) secara berbobot. Angka: IslandContentConfig.
 -- Hanya menghitung; yang menaruh benda di titik spawn adalah IslandContentService.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,7 +12,7 @@ local BiasConfig = ContentConfig.Bias
 
 local FIRST_ISLAND_LAYER = 2
 
-export type Plan = { Containers: number, Tools: number, Marks: number }
+export type Plan = { Containers: number, Tools: number, Marks: number, Enemies: number }
 export type Planner = { next: (islandType: string, layer: number) -> Plan }
 
 local IslandPlanner = {}
@@ -72,7 +72,10 @@ function IslandPlanner.new(random: Random, mode: string?): Planner
 		local tools, toolLuck = rollCount(random, content.Tools, rewardBias)
 		local marks, markLuck = rollCount(random, content.Marks, rewardBias)
 		sessionLuck = math.clamp(sessionLuck + (containerLuck + toolLuck + markLuck) / 3, -1, 1)
-		return { Containers = containers, Tools = tools, Marks = marks }
+		-- Musuh: mode sulit & layer luar condong banyak; tidak dipengaruhi keberuntungan sesi.
+		local enemies =
+			rollCount(random, content.Enemies, (layer - FIRST_ISLAND_LAYER) * BiasConfig.PerLayer - modeBias)
+		return { Containers = containers, Tools = tools, Marks = marks, Enemies = enemies }
 	end
 	return planner
 end

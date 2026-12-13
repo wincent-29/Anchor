@@ -1,7 +1,7 @@
 # Map & Exploration
 
 > [!NOTE]
-> **Status:** In Progress — Map Generator hex, Beacon placeholder, & 2 kabut sudah ada di `code/src/` (Tahap 2, 2026-12-11). Isi misi pulau, prefab final, Hex Map UI, Mission Panel, & Random Events masih Planned.  
+> **Status:** In Progress — Map Generator hex, Beacon placeholder, & 2 kabut sudah ada di `code/src/` (Tahap 2, 2026-12-11); isi pulau dari titik spawn, Treasure, dan map penuh sudah greybox (2026-12-13). Misi pulau, prefab final, UI map final, Mission Panel, & Random Events masih Planned.  
 > Terkait: [[00_Start_Here]] | [[Core_Loop_and_Progression]] | [[Ship_and_Fortress]] | [[Entities_and_AI]] | [[World_and_Enemies]]
 
 ## 1. Struktur Grid Hexagonal (Pointy-Top)
@@ -71,13 +71,13 @@ Struktur Layer (3 Layer):        Contoh Hasil Generate:
 | **Final Island** | Di layer terluar; **terkunci** sampai seluruh pulau lain dijelajahi. Dijaga banyak musuh vessel. Tujuan tunggal: mengambil tools tier tertinggi & buff akhir sebelum **Final Siege**. |
 
 ### 4.1 Pembagian Isi Pulau (keputusan user 2026-12-13)
-1. **Titik spawn ditentukan lebih dulu** saat membuat prefab pulau: titik tool, titik container, dan titik tanda X. *(AI)* Prefab Tipe 3 juga punya titik merchant.
-2. **Jumlahnya diundi berbobot** per pulau: berapa container, berapa tool, berapa X. Bobotnya bergeser supaya tingkat kesulitan terasa dinamis.
+1. **Titik spawn ditentukan lebih dulu** saat membuat prefab pulau: titik tool, titik container, titik tanda X, dan titik musuh darat *(AI)*. *(AI)* Prefab Tipe 3 juga punya titik merchant.
+2. **Jumlahnya diundi berbobot** per pulau: berapa container, berapa tool, berapa X, berapa musuh. Bobotnya bergeser supaya tingkat kesulitan terasa dinamis.
 3. **Isinya dibagi acak** ke titik-titik itu. **Treasure Map diperlakukan seperti tool** dan memakai titik yang sama; titik yang tidak terisi = zonk.
 - *(AI)* Penggeser bobot: layer luar dan mode mudah condong ke jumlah banyak; pulau sebelumnya pelit membuat pulau berikutnya lebih murah hati; container sedikit membuat tool & X di pulau itu condong banyak.
 - *(AI)* Setiap pulau tetap punya tepat 1 Treasure Map, yang membuka semua X di pulau itu (1–3).
-- *(AI)* Tool yang ditemukan menggantikan tool sejenis yang tier-nya lebih rendah di Hotbar. Untuk sementara satu-satunya isi adalah Iron Shovel (T2), sampai senjata dibuat.
-- **Mengatur jumlah & peluang:** `IslandContentConfig`. **Mengatur letak:** `IslandLayoutsConfig`, paling mudah lewat panel DEV bagian `SPAWN POINTS`. Prefab 3D final bisa memakai Attachment `ToolSpot`, `ContainerSpot`, `MarkSpot`, `MerchantSpot`.
+- *(AI)* Tool yang ditemukan menggantikan tool sejenis yang tier-nya lebih rendah di Hotbar. Isi saat ini: **Flintlock** (keputusan user) dan Iron Shovel (T2), dengan bobot di `ToolLoot`.
+- **Mengatur jumlah & peluang:** `IslandContentConfig`. **Mengatur letak:** `IslandLayoutsConfig`, paling mudah lewat panel DEV bagian `SPAWN POINTS`. Prefab 3D final bisa memakai Attachment `ToolSpot`, `ContainerSpot`, `MarkSpot`, `MerchantSpot`, `EnemySpot`.
 
 ## 5. Beacon, Panel Misi Pulau & Hex Map UI
 - **Beacon Pulau:** Penanda progres; menyala setelah requirement pulau selesai (bervariasi dari membersihkan musuh hingga mengalahkan armada). *(AI)* Sementara requirement = tahan `ProximityPrompt` 3 detik (divalidasi server: layer terbuka, jarak, status) sampai misi pulau dibuat.

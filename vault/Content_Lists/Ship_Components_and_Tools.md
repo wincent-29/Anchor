@@ -10,7 +10,7 @@
 
 | ID | Nama Hull | Fase Tema | Total HP (Jumlah Bagian) | Max Player Slot | Slot Cannon | Slot Barrel | Bonus AI Slot | Harga / Sumber | Status |
 | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- | :--- |
-| `StarterHull` | Starter Hull *(Tier 1 Flat-Deck — [[Ref_Ship_Beginner_Hull]])* | Pirate | `900 (6×150)` | `4` *(sementara)* | `2` | `2` | TBD | Starter | `[ ] Draft` |
+| `StarterHull` | Starter Hull *(Tier 1 Flat-Deck — [[Ref_Ship_Beginner_Hull]])* | Pirate | `1200` *(AI)* (bagian `6×150`) | `4` *(sementara)* | `2` | `2` | TBD | Starter | `[ ] Draft` |
 | `TBD` | *(Contoh GDD: Orc Hull)* | Fantasy | TBD *(bagian lebih banyak)* | TBD | TBD | TBD | TBD | `UnlockedLateGame` | `[ ] Draft` |
 
 ## 2. Helm (Passive Buff untuk Pemain)
@@ -26,7 +26,7 @@
 ## 4. Cannon (Daya Hancur Kapal)
 | ID | Nama Cannon | Fase Tema | Base Damage | Reload / Cooldown | Efek Khusus | Harga / Sumber | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TBD` | — | — | — | — | — | — | `[ ] Draft` |
+| `StarterCannon` *(AI)* | Starter Cannon | Pirate | 60 *(AI)* | 3 dtk *(AI)* | — | Starter | `[/] Greybox` |
 
 ## 5. Figurehead (Passive Buff untuk Kapal)
 | ID | Nama Figurehead | Fase Tema | Passive Buff Kapal (Base Stat) | Harga / Sumber | Status |
@@ -38,9 +38,9 @@
 
 | ID | Nama Tool | Kategori | Tier / Layer Muncul | Damage / Fungsi | Starter Bundle? | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `ShovelT1` | Shovel | Utility | Tier 1 | Menggali tanda X (5 galian *(AI)*) | **Bawaan semua pemain** | `[/] Greybox` |
-| `ShovelT2` | Iron Shovel *(AI)* | Utility | Tier 2 / titik tool di pulau | 2x lebih cepat menggali | Tidak | `[/] Greybox` |
+| `ShovelT1` | Shovel | Utility | Tier 1 | Menggali tanda X (5 galian *(AI)*) + senjata jarak dekat 15 damage *(AI)* | **Bawaan semua pemain** | `[/] Greybox` |
+| `ShovelT2` | Iron Shovel *(AI)* | Utility | Tier 2 / titik tool di pulau | 2x lebih cepat menggali + 22 damage *(AI)* | Tidak | `[/] Greybox` |
 | `TBD` | *(Contoh GDD: Cutlass)* | Melee | Tier 1 | TBD | Opsional | `[ ] Draft` |
-| `TBD` | *(Contoh GDD: Flintlock)* | Ranged | Tier 1 | Pakai `Bullet` | Opsional | `[ ] Draft` |
+| `FlintlockT1` | Flintlock | Ranged | Tier 1 / titik tool di pulau | 35 damage, jarak 150 stud, 1 `Bullet` per tembakan; bonus 8 Bullet saat diambil *(AI)* | Tidak | `[/] Greybox` |
 | `TBD` | *(Contoh GDD: Shotgun)* | Ranged | Mid | Pakai `Bullet` | Tidak | `[ ] Draft` |
 | `TBD` | *(Contoh GDD: Compass / Map)* | Utility | Utility | Navigasi | Tidak | `[ ] Draft` |

@@ -8,6 +8,8 @@ return {
 
 	GoldAmount = { Default = 500, Min = 1, Max = 100000 },
 
+	HullDamageMax = 1000,
+
 	FlyMaxForce = 1e6, -- cukup mengalahkan gravitasi & kontrol jalan Humanoid
 
 	-- Pencarian laut kosong untuk memanggil kapal.

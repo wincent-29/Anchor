@@ -277,12 +277,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "file:C:/Users/wince/Documents/Binus/docs/DEEP_LEARNING.md",
+                "file": "Design/Map_and_Exploration.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "DEEP_LEARNING"
+              "title": "Map_and_Exploration"
             }
           }
         ],
@@ -426,7 +426,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "file:C:/Users/wince/Documents/Binus/docs/DEEP_LEARNING.md",
+                "file": "Design/Map_and_Exploration.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -455,24 +455,25 @@
   },
   "active": "efade870a050bc7b",
   "lastOpenFiles": [
+    "Design/Systems_and_UX.md",
+    "Design/Map_and_Exploration.md",
+    "Design/Entities_and_AI.md",
+    "Design/Core_Loop_and_Progression.md",
+    "Logs/Session_Brief.md",
     "file:C:/Users/wince/Documents/Binus/aol semester 3/DeepLearning_AOL_Project/README.md",
     "Logs/sedhVn5Kv",
     "Logs/Changelog.md",
     "Content_Lists/World_and_Enemies.md",
     "Content_Lists/Ship_Components_and_Tools.md",
     "Content_Lists/Classes_and_Buffs.md",
-    "Logs/Session_Brief.md",
     "00_Start_Here.md",
     "References/Archive/Ref_World_Deepwoken_and_WorldZero_Polish.md",
     "References/Archive/Ref_World_Arcane_Odyssey_Terrain_and_Buildings.md",
-    "Design/Entities_and_AI.md",
-    "Design/Systems_and_UX.md",
     "References/Archive/Ref_UI_Thematic_Layout_and_Lobby.md",
     "file:C:/Users/wince/Documents/RobloxGame/AGENTS.md",
     "References/Ref_World_Arcane_Odyssey_Terrain_and_Buildings.md",
     "Logs/Changelog_Archive.md",
     "Logs/sedBPXS35",
-    "Design/Core_Loop_and_Progression.md",
     "References/Ref_UI_Concept_Pirate_Styles.md",
     "References/Images/Ref_World_AO_Build_FortTalos_2026-12-12.webp",
     "References/Images/Ref_World_AO_Build_SailorsLodge_2026-12-12.webp",
@@ -499,7 +500,6 @@
     "References/Ref_Ship_Beginner_Hull.md",
     "Logs/Design_Backlog.md",
     "Tasks_Handoff/_Task_Template.md",
-    "Architecture/Config_Design.md",
-    "robloxgame/Welcome.md"
+    "Architecture/Config_Design.md"
   ]
 }

@@ -40,6 +40,13 @@ local Definitions: { [string]: Definition } = {
 	-- Umpan balik Main Game: { Type: string, ... } (Received, MapFound, Dig, ChestFound, TreasureSecured,
 	-- TreasureSold, GoodBought, GoldReceived).
 	GameNotify = { Kind = "Event", Direction = "ServerToClient", Places = { "Game" } },
+	-- Main Game: aksi tempur (FireCannon, LeaveCannon, FireWeapon, Swing). Bentuk sama dengan InventoryAction.
+	CombatAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Game" } },
+	-- Kejadian tempur untuk digambar klien: { Type: string, ... }
+	--   Hit { Position, Amount, Killed } (hanya ke penyerang)
+	--   Cannonball { Id, Origin, Velocity, Team }, CannonballHit { Id, Position, Surface }
+	--   Shot { Shooter, Origin, Position }
+	CombatEvent = { Kind = "Event", Direction = "ServerToClient", Places = { "Game" } },
 	-- Panel developer. Hanya ditangani server di Studio (DevService); di game rilis tidak ada penerimanya.
 	-- Argumen: (action: string, value: any?) -> { Ok: boolean, Error: string? }.
 	DevAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Game" } },

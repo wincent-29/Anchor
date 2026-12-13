@@ -135,6 +135,12 @@ local BUILDERS: { [string]: () -> { Part } } = {
 		}
 	end,
 	FruitTree = fruitTree,
+	EnemyDrop = function()
+		return { part("Body", Vector3.new(1.6, 1.4, 1.6), CFrame.new(0, 0.7, 0), PAPER, Material.Fabric) }
+	end,
+	Wreckage = function()
+		return { part("Body", Vector3.new(4, 2, 4), CFrame.new(0, 0, 0), DARK_WOOD, Material.WoodPlanks) }
+	end,
 	TreasureMapItem = mapItem,
 	TreasureMark = treasureMark,
 	Merchant = merchant,

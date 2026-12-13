@@ -27,6 +27,8 @@ local KINDS: { [string]: KindInfo } = {
 	Barrel = { ActionText = "Open", ObjectText = "Barrel", AcceptsItems = true },
 	Crate = { ActionText = "Open", ObjectText = "Crate", AcceptsItems = true },
 	FruitTree = { ActionText = "Search", ObjectText = "Tree", AcceptsItems = false },
+	EnemyDrop = { ActionText = "Open", ObjectText = "Dropped Loot", AcceptsItems = false },
+	Wreckage = { ActionText = "Search", ObjectText = "Wreckage", AcceptsItems = false },
 }
 
 local ContainerService = {}
@@ -35,6 +37,7 @@ local random = Random.new()
 local propsFolder: Folder
 local refills: { [Model]: () -> () } = {}
 local endpoints: { [Model]: Stacks.Endpoint } = {}
+local drops: { [Model]: boolean } = {} -- sekali pakai (jatuhan musuh), tidak terisi lagi
 
 local function roll(loot: LootTable, multiplier: number): Amounts
 	local contents: Amounts = {}
@@ -75,12 +78,17 @@ function ContainerService:Clear()
 	for model in refills do
 		model:Destroy()
 	end
+	for model in drops do
+		model:Destroy()
+	end
+	table.clear(drops)
 	table.clear(refills)
 	table.clear(endpoints)
 end
 
 -- `multiplier` = pengali isi (LootMultiplier tipe pulau).
-function ContainerService:Spawn(kind: string, cframe: CFrame, multiplier: number)
+-- `isDrop` = jatuhan musuh: hilang saat kosong atau setelah Container.DropLifetime.
+function ContainerService:Spawn(kind: string, cframe: CFrame, multiplier: number, isDrop: boolean?)
 	local loot: LootTable = ResourcesConfig.Loot[kind]
 	local model = PropFactory.build(kind, cframe)
 	local info = KINDS[kind]
@@ -100,9 +108,23 @@ function ContainerService:Spawn(kind: string, cframe: CFrame, multiplier: number
 		publish()
 		PropFactory.setFilled(model, true)
 	end
-	refills[model] = refill
+	local function remove()
+		drops[model] = nil
+		endpoints[model] = nil
+		model:Destroy()
+	end
+	if isDrop then
+		drops[model] = true
+		task.delay(ContainerConfig.DropLifetime, remove)
+	else
+		refills[model] = refill
+	end
 
 	local function onEmptied()
+		if isDrop then
+			remove()
+			return
+		end
 		PropFactory.setFilled(model, false)
 		task.delay(ContainerConfig.RespawnSeconds, function()
 			-- Bila sudah diisi pemain, biarkan; jeda dimulai lagi saat kosong berikutnya.

@@ -1,7 +1,7 @@
 # Ship & Fortress
 
 > [!NOTE]
-> **Status:** Sebagian Implemented — bagian 3 (pergerakan kapal, kandas, Push, respawn dermaga) ada di `code/src/game/` sejak 2026-12-11; bagian lain masih Planned (Blueprint)  
+> **Status:** Sebagian Implemented — bagian 3 (pergerakan kapal, kandas, Push, respawn dermaga) ada di `code/src/game/` sejak 2026-12-11; bagian 2 (lubang & tambal), meriam manual bagian 4, dan Merchant bagian 5 sudah greybox (2026-12-13); sisanya masih Planned (Blueprint)  
 > Terkait: [[00_Start_Here]] | [[Core_Loop_and_Progression]] | [[Entities_and_AI]] | [[Systems_and_UX]] | [[Ship_Components_and_Tools]]
 
 ## 1. Komponen Kapal, Transmog & Nameplate
@@ -22,12 +22,16 @@
 - **Ship Nameplate:** Ditempatkan di papan buritan (*stern*) kapal agar pemain bisa menamai kapalnya sendiri untuk imersi/RP. **WAJIB** difilter menggunakan `TextService:FilterStringAsync` di server sebelum disimpan atau ditampilkan ke pemain lain (`AGENTS.md`).
 
 ## 2. Sistem Repair Kapal (Bagian Hull Dinamis & 5 Tingkat Lubang Air)
-- **Representasi HP & Bagian Hull Dinamis:** Karena **Hull** adalah inti & bentuk fisik kapal, **jumlah bagian hull bersifat dinamis** — semakin besar Hull, semakin banyak bagian hull-nya (contoh Hull standar: `900 HP` dibagi menjadi `6 bagian` × `150 HP`). Total HP semua bagian tidak harus lebih besar dari total HP kapal.
-- **Distribusi Kerusakan:** Serangan meriam merusak **bagian hull secara acak** (tidak harus sesuai titik benturan fisik) dan memunculkan lubang air.
-- **Spillover:** Jika HP satu bagian sudah `0`, serangan berikutnya tidak lagi memperbesar lubang bagian tersebut melainkan berpindah ke bagian lain.
+- **Representasi HP & Bagian Hull Dinamis:** Karena **Hull** adalah inti & bentuk fisik kapal, **jumlah bagian hull bersifat dinamis** — semakin besar Hull, semakin banyak bagian hull-nya (contoh `StarterShip`: `6 bagian` × `150 HP`). **HP kapal wajib lebih besar daripada jumlah HP semua bagian** (keputusan user 2026-12-13), supaya ada cadangan untuk menampung damage air dari lubang. Angka awal `StarterShip`: HP kapal `1200`, jumlah bagian `900` *(AI)*.
+- **Distribusi Kerusakan (keputusan user 2026-12-13):** Tembakan meriam merusak **bagian hull yang benar-benar terkena tembakan** (bukan acak) dan memunculkan lubang air di bagian itu.
+- **Merembet (keputusan user 2026-12-13):** Jika lubang di satu bagian sudah terlalu besar (tingkat 5 *(AI)*), kerusakan berikutnya di bagian itu merembet ke bagian lain, dimulai dari yang bersebelahan *(AI)*, sampai akhirnya semua bagian bisa ikut berlubang.
 - **5 Tingkat Lubang Air:**
-  - Semakin besar tingkat lubang (`Tingkat 1–5`), semakin banyak **Kayu** yang dibutuhkan untuk memperbaikinya (contoh: Tingkat 2 membutuhkan 2 Kayu).
-  - **Water Leak DOT:** Lubang yang dibiarkan bocor menghasilkan *Damage Over Time* yang besarnya mengikuti **jumlah + tingkat** lubang aktif.
+  - **Biaya tambal = tingkat lubang** (keputusan user 2026-12-13): tingkat 1 butuh 1 **Kayu**, tingkat 3 butuh 3 Kayu, tingkat 5 butuh 5 Kayu.
+  - **Water Leak DOT:** Lubang yang dibiarkan bocor menghasilkan *Damage Over Time* yang besarnya mengikuti **jumlah + tingkat** lubang aktif. *(AI)* Angka awal `0.4` HP/dtk per tingkat.
+  - **Boleh menambal sebagian (keputusan user 2026-12-13):** kayu kurang tetap bisa dipakai; tiap 1 Kayu menurunkan lubang 1 tingkat. Satu prompt saja yang menjelaskannya: `Repair (2 Wood)` bila cukup, `Patch (3 of 5 Wood)` bila sebagian, `Needs 5 Wood` bila tidak punya Kayu.
+  - **HP kapal pulih perlahan setelah semua lubang tertutup (keputusan user 2026-12-13).** Selama masih ada satu lubang, HP tidak pulih. *(AI)* Mulai 4 detik sejak kerusakan terakhir, 6 HP/dtk.
+  - *(AI)* Tombol tambal `R`, bukan `E`, supaya tidak tertutup prompt meriam, kemudi, atau barrel di dekatnya. Di bawah angka HP kapal hanya muncul satu tulisan kecil: `Leaks: 4` atau `Recovering`.
+  - *(AI)* Kandas mengurangi HP kapal tanpa membuat lubang. Angka di `Config.Hull` dan `Config.Ships`.
 - Dapat diperbaiki manual oleh pemain (interaksi langsung dengan lubang menggunakan Kayu di Bag) atau oleh **Repair AI** ([[Entities_and_AI]]).
 
 ## 3. Pergerakan Kapal, Grounding & Kehancuran
@@ -65,7 +69,11 @@
      - **Zona Normal:** `0.5x – 1.0x` damage.
      - **Zona Sempurna:** `1.1x – 1.3x` damage.
   4. **Feedback & Jeda:** Damage dihitung di server sesuai zona akurasi + efek hit memuaskan dan SFX *crunchy* (dengan variasi pitch/PlaybackSpeed).
-- **Otomatisasi:** Dapat didelegasikan ke **Cannoneer AI** ([[Entities_and_AI]]) untuk pertahanan otomatis.
+- **Detail prototipe greybox** *(AI)* (2026-12-13; angka di `Config.Combat.Cannon`):
+  - `StarterShip` punya 2 meriam, satu per sisi. `E` untuk duduk, `E`/`Space` untuk turun. Satu meriam hanya untuk satu pemain.
+  - Satu tembakan memakai 1 **Cannonball dari Backpack** penembak; isi ulang 3 detik; jarak 40–240 stud; bidikan ±40° dari arah laras. Damage dasar 60 sebelum dikali zona.
+  - Penanda di laut menunjukkan tempat jatuh peluru. Zona Miss menjatuhkan peluru 22–36 stud di **samping** bidikan, jadi tulisan `Missed!` selalu sesuai dengan yang terlihat.
+- **Otomatisasi:** Dapat didelegasikan ke **Cannoneer AI** ([[Entities_and_AI]]) untuk pertahanan otomatis (belum dibuat).
 
 ## 5. Fortress (Layer 1) & Merchant
 - **Jantung Sesi:** Markas tetap di pusat map (Layer 1). Bisa diperbaiki menggunakan **Kayu** dan di-upgrade menggunakan **Gold**. Jika HP Fort mencapai `0`, sesi berakhir (**Kalah**).

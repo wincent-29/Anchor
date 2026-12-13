@@ -1,0 +1,229 @@
+--!strict
+-- Klien senjata: Shovel (pukul) dan Flintlock (tembak) lewat aksi UseTool. Menghitung bidikan; server yang menentukan
+-- kena atau tidak. Aksi gali (TreasureController) memakai input yang sama dan jalan bersamaan.
+-- Kontrak UI final: ScreenGui "WeaponHud" > TextButton "AttackButton" (hanya layar sentuh), Frame "Crosshair".
+
+local CollectionService = game:GetService("CollectionService")
+local GuiService = game:GetService("GuiService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
+local ModelReach = require(ReplicatedStorage.GameShared.ModelReach)
+local CombatClient = require(script.Parent.Parent.CombatClient)
+local GameInput = require(script.Parent.Parent.GameInput)
+local Text = require(script.Parent.Parent.Text)
+local Panels = require(script.Parent.Parent.Ui.Panels)
+
+local ToolsConfig = Config.Tools
+local RangedConfig = Config.Combat.Ranged
+local MeleeConfig = Config.Combat.Melee
+
+local ENEMY_TAGS = { "Enemy", "EnemyShip" }
+local CROSSHAIR_SIZE = 6
+
+local player = Players.LocalPlayer
+
+local WeaponController = {}
+
+local attackButton: TextButton
+local crosshair: Frame
+local lastUse = 0
+
+local function equippedTool(): any?
+	local slot = player:GetAttribute("EquippedSlot")
+	local toolId = slot and player:GetAttribute(`Slot{slot}`)
+	return if type(toolId) == "string" then ToolsConfig.Tools[toolId] else nil
+end
+
+local function characterState(): (BasePart?, Humanoid?)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if root and root:IsA("BasePart") and humanoid and humanoid.Health > 0 then
+		return root, humanoid
+	end
+	return nil, nil
+end
+
+-- Boleh menyerang: hidup, tidak duduk, tangan kosong dari Treasure.
+local function canAct(): BasePart?
+	local root, humanoid = characterState()
+	if not root or not humanoid or humanoid.SeatPart ~= nil or player:GetAttribute("CarryingTreasure") ~= nil then
+		return nil
+	end
+	return root
+end
+
+local function keyboardMouse(): boolean
+	return UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
+end
+
+-- Pointer mouse di atas tombol / panel yang menangkap input (mis. DEV, Hotbar).
+local function pointerOverGui(): boolean
+	local location = UserInputService:GetMouseLocation() - GuiService:GetGuiInset()
+	for _, object in player:WaitForChild("PlayerGui"):GetGuiObjectsAtPosition(location.X, location.Y) do
+		if object.Active or object:IsA("GuiButton") then
+			return true
+		end
+	end
+	return false
+end
+
+local function enemyModels(): { Model }
+	local models: { Model } = {}
+	for _, tag in ENEMY_TAGS do
+		for _, instance in CollectionService:GetTagged(tag) do
+			if instance:IsA("Model") and instance:IsDescendantOf(Workspace) then
+				table.insert(models, instance)
+			end
+		end
+	end
+	return models
+end
+
+local function anyEnemyWithin(position: Vector3, distance: number): boolean
+	for _, model in enemyModels() do
+		local _, gap = ModelReach.closest(model, position)
+		if gap <= distance then
+			return true
+		end
+	end
+	return false
+end
+
+-- Sinar bidik dari kamera: dari pointer mouse, atau tengah layar untuk sentuh & gamepad.
+local function aimRay(camera: Camera): Ray
+	if keyboardMouse() then
+		local location = UserInputService:GetMouseLocation()
+		return camera:ViewportPointToRay(location.X, location.Y)
+	end
+	local size = camera.ViewportSize
+	return camera:ViewportPointToRay(size.X / 2, size.Y / 2)
+end
+
+-- Musuh dalam jangkauan yang paling mendekati garis bidik (sudut <= assistDegrees): (titik, model).
+local function assistTarget(ray: Ray, root: BasePart, range: number, assistDegrees: number): (Vector3?, Model?)
+	local limit = math.rad(assistDegrees)
+	local far = ray.Origin + ray.Direction * (range + RangedConfig.AimSense)
+	local bestPoint: Vector3? = nil
+	local bestModel: Model? = nil
+	local bestAngle = limit
+	for _, model in enemyModels() do
+		local nearest, reach = ModelReach.closest(model, root.Position)
+		if nearest and reach <= range then
+			local point, gap = ModelReach.closestToSegment(model, ray.Origin, far)
+			if point then
+				local along = math.max((point - ray.Origin):Dot(ray.Direction), 1)
+				local angle = math.atan2(gap, along)
+				if angle <= bestAngle then
+					bestAngle, bestPoint, bestModel = angle, point, model
+				end
+			end
+		end
+	end
+	return bestPoint, bestModel
+end
+
+local function aimPoint(ranged: any, root: BasePart): (Vector3, Model?)
+	local camera = Workspace.CurrentCamera
+	if not camera then
+		return root.Position + root.CFrame.LookVector * ranged.Range, nil
+	end
+	local ray = aimRay(camera)
+	local assist = if keyboardMouse() then RangedConfig.MouseAssistDegrees else RangedConfig.TouchAssistDegrees
+	local point, model = assistTarget(ray, root, ranged.Range, assist)
+	if point then
+		return point, model
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = if player.Character then { player.Character } else {}
+	params.IgnoreWater = true
+	local result = Workspace:Raycast(ray.Origin, ray.Direction * RangedConfig.AimSense, params)
+	return if result then result.Position else ray.Origin + ray.Direction * RangedConfig.AimSense, nil
+end
+
+local function onUse()
+	local tool = equippedTool()
+	local root = canAct()
+	if not tool or not root or not Panels.isFree() or (keyboardMouse() and pointerOverGui()) then
+		return
+	end
+	if not (tool.Melee or tool.Ranged) then
+		return
+	end
+	local now = os.clock()
+	if now - lastUse < tool.UseCooldown then
+		return
+	end
+
+	if tool.Ranged then
+		lastUse = now
+		local target, enemy = aimPoint(tool.Ranged, root)
+		task.spawn(CombatClient.request, "FireWeapon", { Target = target, Enemy = enemy })
+	elseif anyEnemyWithin(root.Position, tool.Melee.Range + MeleeConfig.ClientSenseExtra) then
+		lastUse = now
+		task.spawn(CombatClient.request, "Swing")
+	end
+end
+
+local function update()
+	local tool = equippedTool()
+	local armed = tool ~= nil and (tool.Melee ~= nil or tool.Ranged ~= nil)
+	local _, humanoid = characterState()
+	local seated = humanoid == nil or humanoid.SeatPart ~= nil
+	local touch = not keyboardMouse()
+	attackButton.Visible = armed and not seated and UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	if tool then
+		attackButton.Text = if tool.Ranged then Text.Weapon.Shoot else Text.Weapon.Attack
+	end
+
+	local showCrosshair = tool ~= nil and tool.Ranged ~= nil and not seated
+	crosshair.Visible = showCrosshair
+	if showCrosshair then
+		if touch then
+			crosshair.Position = UDim2.fromScale(0.5, 0.5)
+		else
+			local location = UserInputService:GetMouseLocation()
+			crosshair.Position = UDim2.fromOffset(location.X, location.Y)
+		end
+	end
+end
+
+function WeaponController:Start()
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "WeaponHud"
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true -- koordinat sama dengan posisi pointer
+	-- Tepat di atas tombol Dig/Place, di kiri tombol lompat HP.
+	attackButton = Greybox.button("AttackButton", Text.Weapon.Attack, function() end, {
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -110, 1, -154),
+		Size = UDim2.fromOffset(110, 60),
+		BackgroundColor3 = Greybox.Colors.Danger,
+		Visible = false,
+	}, gui)
+	crosshair = Greybox.frame("Crosshair", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Size = UDim2.fromOffset(CROSSHAIR_SIZE, CROSSHAIR_SIZE),
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		Visible = false,
+	}, gui)
+	crosshair.Active = false
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Color3.new(0, 0, 0)
+	stroke.Thickness = 1
+	stroke.Parent = crosshair
+	gui.Parent = player:WaitForChild("PlayerGui")
+
+	GameInput.bindButton("UseTool", attackButton)
+	GameInput.onPressed("UseTool", onUse)
+	RunService.RenderStepped:Connect(update)
+end
+
+return WeaponController

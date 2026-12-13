@@ -46,6 +46,7 @@ return {
 		PanelDistance = 14, -- panel tertutup & transfer ditolak di luar jarak ini (studs)
 		Slots = 12,
 		RespawnSeconds = 180, -- container kosong terisi lagi setelah ini
+		DropLifetime = 150, -- isi yang dijatuhkan musuh menghilang setelah ini
 	},
 
 	-- Isi tiap jenis container (dikali LootMultiplier tipe pulau). Jumlah & letak container: IslandContentConfig, IslandLayoutsConfig.
@@ -61,6 +62,17 @@ return {
 		},
 		FruitTree = {
 			{ Resource = "Food", Min = 2, Max = 3, Chance = 1 },
+		},
+		-- Dijatuhkan musuh darat.
+		EnemyDrop = {
+			{ Resource = "Bullet", Min = 3, Max = 6, Chance = 0.6 },
+			{ Resource = "Food", Min = 1, Max = 1, Chance = 0.4 },
+		},
+		-- Puing kapal musuh yang tenggelam.
+		Wreckage = {
+			{ Resource = "Wood", Min = 4, Max = 8, Chance = 1 },
+			{ Resource = "Cannonball", Min = 3, Max = 6, Chance = 0.8 },
+			{ Resource = "Bullet", Min = 4, Max = 8, Chance = 0.4 },
 		},
 	} :: { [string]: { LootEntry } },
 }

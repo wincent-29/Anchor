@@ -17,13 +17,19 @@ local IslandSpots = require(script.Parent.Parent.World.IslandSpots)
 local SeaFinder = require(script.Parent.Parent.World.SeaFinder)
 local SpotEditor = require(script.Parent.Parent.World.SpotEditor)
 local BeaconService = require(script.Parent.BeaconService)
+local CombatService = require(script.Parent.CombatService)
 local ContainerService = require(script.Parent.ContainerService)
+local EnemyService = require(script.Parent.EnemyService)
+local EnemyShipService = require(script.Parent.EnemyShipService)
 local GoldService = require(script.Parent.GoldService)
+local HotbarService = require(script.Parent.HotbarService)
+local HullService = require(script.Parent.HullService)
 local InventoryService = require(script.Parent.InventoryService)
 local IslandContentService = require(script.Parent.IslandContentService)
 local MerchantService = require(script.Parent.MerchantService)
 local ShipService = require(script.Parent.ShipService)
 local StorageService = require(script.Parent.StorageService)
+local ToolPickupService = require(script.Parent.ToolPickupService)
 local TreasureItemService = require(script.Parent.TreasureItemService)
 local TreasureService = require(script.Parent.TreasureService)
 local WorldService = require(script.Parent.WorldService)
@@ -34,6 +40,7 @@ local ResourcesConfig = Config.Resources
 local FLY_PRIORITY = 1500 -- di atas kontrol karakter, di bawah kemudi kapal
 local FLY_KEYS = { Up = Enum.KeyCode.Space, Down = Enum.KeyCode.LeftControl }
 local MERCHANT_OFFSET = CFrame.new(0, 0, -6) -- berdiri di samping merchant, bukan di atasnya
+local ENEMY_OFFSET = CFrame.new(0, 0, -20) -- musuh uji muncul di depan pemain
 local RAY_HEIGHT = 200 -- awal raycast pencari pijakan (studs)
 
 type Handler = (player: Player, value: any) -> (boolean, string?)
@@ -376,6 +383,73 @@ local HANDLERS: { [string]: Handler } = {
 			return false, "Invalid"
 		end
 		ShipService:SetHealthRatio(ratio)
+		return true, nil
+	end,
+
+	-- Tool langsung masuk Hotbar dan dipegang.
+	GiveTool = function(player, toolId)
+		if type(toolId) ~= "string" or not Config.Tools.Tools[toolId] then
+			return false, "Invalid"
+		end
+		local ok, err = ToolPickupService:Give(player, toolId)
+		if not ok then
+			return false, err
+		end
+		for slot = 1, Config.Tools.HotbarSlots do
+			if player:GetAttribute(`Slot{slot}`) == toolId and player:GetAttribute("EquippedSlot") ~= slot then
+				HotbarService:Equip(player, slot)
+			end
+		end
+		return true, nil
+	end,
+	ResetTools = function(player)
+		HotbarService:Reset(player)
+		return true, nil
+	end,
+
+	SpawnEnemy = function(player, enemyId)
+		local root = CharacterCheck.aliveRoot(player)
+		local island = root and islandUnder(root.Position)
+		if not root or not island then
+			return false, "NotOnIsland"
+		end
+		if type(enemyId) ~= "string" or not Config.Enemies.Land[enemyId] then
+			return false, "Invalid"
+		end
+		local ground = island.PrimaryPart :: BasePart
+		local point = (root.CFrame * ENEMY_OFFSET).Position
+		local top = ground.Position.Y + ground.Size.Y / 2
+		EnemyService:Spawn(enemyId, CFrame.new(point.X, top, point.Z), island)
+		return true, nil
+	end,
+	SpawnEnemyShip = function()
+		local ship = ShipService:GetSessionShip()
+		if not ship then
+			return false, "NoShip"
+		end
+		return EnemyShipService:SpawnNear(ship:GetPivot().Position), "NoSea"
+	end,
+	KillEnemies = function()
+		for _, model in CombatService:GetModels("Enemy") do
+			CombatService:Damage(model, math.huge, { Position = model:GetPivot().Position })
+		end
+		return true, nil
+	end,
+	-- value = true: musuh diam (tidak mengejar & menyerang).
+	FreezeEnemies = function(_, frozen)
+		Workspace:SetAttribute("DevEnemiesFrozen", frozen == true)
+		return true, nil
+	end,
+	-- value = jumlah damage ke satu bagian hull acak; 0 = tutup semua lubang.
+	HullDamage = function(_, amount)
+		if not Guard.isNumberInRange(amount, 0, DevConfig.HullDamageMax) then
+			return false, "Invalid"
+		end
+		if amount == 0 then
+			HullService:RepairAll()
+		else
+			HullService:DamageRandom(amount)
+		end
 		return true, nil
 	end,
 

@@ -17,12 +17,19 @@ Setiap domain memiliki ModuleScript sendiri yang bisa dibaca Server (sumber otor
 | `ClassesConfig.luau` | Player Classes (kepemilikan, class gratis, kapasitas Bag dinamis, passive, active skill, proficiency gate, rentang reroll). **Role** hanya untuk Ship Crew AI (masuk `AICrewConfig`). |
 | `AICrewConfig.luau` | Ship Crew AI permanen (gimmick, base stat, harga) — **terpisah dari Garrison** |
 | `GarrisonConfig.luau` | Fortress Garrison NPC per-sesi (stat versi Gold vs Rescue, harga Merchant) |
-| `EnemiesConfig.luau` | Musuh Roaming, Aggressive Wave, Boss Final Siege (HP, damage, tabel drop, fase tema) |
-| `ToolsAndItemsConfig.luau` | Tools Hotbar (damage, tier, tarif Paid Courier) & Resource stack cap default |
+| `EnemiesConfig.luau` *(ada)* | Musuh Roaming darat & kapal (HP, damage, AI, Gold, waktu muncul lagi). Musuh baru = 1 entri. Aggressive Wave & Boss menyusul |
+| `CombatConfig.luau` *(ada)* | Meriam (damage, jarak, timing bar, kamera), aturan senjata genggam & pukulan, tampilan damage |
+| `HullConfig.luau` *(ada)* | Lubang, kebocoran, tambal, dan pemulihan HP kapal. HP & jumlah bagian per kapal ada di `ShipsConfig.Stats` |
+| `ToolsConfig.luau` *(ada)* | Tools Hotbar (tier, cooldown, daya gali, jumlah slot); damage melee & senjata genggam; tarif Paid Courier menyusul |
+| `ResourcesConfig.luau` *(ada)* | Resource: ukuran tumpukan, isi tiap jenis container, waktu isi ulang |
+| `IslandContentConfig.luau` *(ada)* | **Berapa banyak** isi tiap tipe pulau: bobot jumlah container, tool, X, musuh, dan penggeser kesulitan |
+| `IslandLayoutsConfig.luau` *(ada)* | **Di mana** titik spawn tiap prefab pulau (atur lewat panel DEV) |
+| `TreasureConfig.luau` *(ada)* | Nilai Gold peti, galian, dan cara membawa peti |
+| `MerchantConfig.luau`, `GoldConfig.luau` *(ada)* | Barang, harga, stok, letak merchant; aturan kirim Gold |
 | `EconomyAndBuffsConfig.luau` | Formula Pearl/EXP (`30/40/30`), Merchant reset (`300s`), Buffs, Monetisasi & Instant Revive (`10 Robux`) |
 | `DataConfig.luau` *(AI)* | DataStore: `StoreName`, `KeyPrefix` (`User_`), `SchemaVersion`, autosave, session lock & retry |
 | `LobbyConfig.luau` *(AI)* | Pengaturan Place Lobby (`MaxPlayers = 15`) |
-| `BalancingConfig.luau` | DDA cap (maks `10%`), Multiplayer scaling, Friendship Buff diminishing return, Cannon timing zones (`0.5–1.0x`, `1.1–1.3x`), Leak DOT & 5 tingkat lubang, `AggressiveWaveProximityRadius` |
+| `BalancingConfig.luau` | DDA cap (maks `10%`), Multiplayer scaling, Friendship Buff diminishing return, Cannon timing zones (`0.5–1.0x`, `1.1–1.3x`), `AggressiveWaveProximityRadius` |
 
 ## 3. Standar Penulisan Config Luau
 - **Immutable (`table.freeze`):** Bekukan tabel config secara rekursif saat load agar tidak bisa termutasi tidak sengaja saat runtime.

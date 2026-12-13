@@ -38,6 +38,31 @@ return {
 		Legend = "X  Treasure     Gold ring  Beacon lit     Arrow  You",
 		Fort = "Fort",
 	},
+	Hull = {
+		Hole = "Hole  Level %d",
+		Repair = "Repair (%d Wood)", -- Wood cukup untuk menutup lubang sepenuhnya
+		Partial = "Patch (%d of %d Wood)", -- punya sebagian: lubang mengecil
+		NoWood = "Needs %d Wood",
+		Leaking = "Leaks: %d",
+		Recovering = "Recovering",
+	},
+	Cannon = {
+		Fire = "Fire",
+		Leave = "Leave",
+		Reloading = "Reloading...",
+		Hint = "Aim with the mouse   Click: fire   E / Space: leave",
+		TouchHint = "Tap the sea to aim",
+		Ammo = "Cannonballs: %d",
+		Zones = { Miss = "Missed!", Normal = "Fired!", Perfect = "Perfect!" } :: { [string]: string },
+	},
+	Weapon = {
+		Attack = "Attack",
+		Shoot = "Shoot",
+		Ammo = "%d",
+	},
+	Enemy = {
+		Gold = "%s defeated! +%d Gold each",
+	},
 	Dig = "Dig %d/%d",
 	Place = "Place",
 	ToolTier = "T%d",
@@ -73,5 +98,8 @@ return {
 		AlreadyOwned = "You already have one that's just as good.",
 		HotbarFull = "Your hotbar is full.",
 		NoGround = "You can't place it here.",
+		NoCannonball = "You need a Cannonball in your backpack.",
+		NoAmmo = "You're out of bullets.",
+		NoWood = "You need Wood to repair that.",
 	} :: { [string]: string },
 }

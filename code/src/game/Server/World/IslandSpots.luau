@@ -1,5 +1,5 @@
 --!strict
--- Titik spawn tetap per pulau (Tool, Container, Mark, Merchant). Data: IslandLayoutsConfig, atau Attachment
+-- Titik spawn tetap per pulau (Tool, Container, Mark, Merchant, Enemy). Data: IslandLayoutsConfig, atau Attachment
 -- "<Kind>Spot" di model pulau bila ada. Titik diubah sementara oleh SpotEditor (panel developer).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -9,7 +9,7 @@ local LayoutTypes = require(ReplicatedStorage.Shared.Config.IslandLayoutsConfig)
 
 local IslandSpots = {}
 
-IslandSpots.Kinds = { "Tool", "Container", "Mark", "Merchant" }
+IslandSpots.Kinds = { "Tool", "Container", "Mark", "Merchant", "Enemy" }
 
 local random = Random.new()
 local layouts: { [string]: LayoutTypes.Layout } = {} -- salinan yang boleh diubah, per PrefabId

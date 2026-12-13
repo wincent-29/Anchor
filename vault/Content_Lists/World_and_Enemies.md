@@ -51,6 +51,7 @@
 ## 4. Daftar Musuh & Vessel
 | ID | Nama | Kategori (`Roaming` / `Wave` / `Final Siege` / `Boss`) | Tipe (`Darat` / `Vessel`) | Fase Tema | Base HP / Damage | Drop | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TBD` | *(Contoh GDD: Skeleton / Zombie / Pirate)* | Roaming | Darat | Pirate | TBD | Resource/Treasure | `[ ] Draft` |
-| `TBD` | *(Contoh GDD: Pirate Sloop)* | Roaming / Wave | Vessel | Pirate | TBD | Resource/Treasure | `[ ] Draft` |
+| `Skeleton` | Skeleton | Roaming | Darat | Pirate | 60 HP / 12 damage *(AI)* | 10 Gold untuk kru; 50% menjatuhkan Bullet/Food *(AI)* | `[/] Greybox` |
+| `TBD` | *(Contoh GDD: Zombie / Pirate)* | Roaming | Darat | Pirate | TBD | Resource/Treasure | `[ ] Draft` |
+| `PirateSloop` | Pirate Sloop | Roaming (Wave belum) | Vessel | Pirate | 300 HP / 35 damage per peluru *(AI)* | 60 Gold untuk kru + puing berisi Wood, Cannonball, Bullet *(AI)* | `[/] Greybox` |
 | `TBD` | *(Contoh GDD: Final Boss)* | Final Siege | Boss | Pirate / Fantasy | TBD | Win Condition | `[ ] Draft` |

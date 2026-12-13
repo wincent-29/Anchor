@@ -30,6 +30,16 @@ local BUILDERS: { [string]: () -> { Part } } = {
 			part("Blade", Vector3.new(1.1, 1.4, 0.2), Vector3.new(0, -2.4, 0), iron, Enum.Material.Metal),
 		}
 	end,
+	-- Laras mengarah ke depan (-Z tangan): gagang & badan kayu + laras besi.
+	Flintlock = function()
+		local wood = Color3.fromRGB(134, 94, 58)
+		local iron = Color3.fromRGB(70, 74, 82)
+		return {
+			part("Handle", Vector3.new(0.35, 0.9, 0.35), Vector3.zero, wood, Enum.Material.Wood),
+			part("Body", Vector3.new(0.35, 0.45, 1.2), Vector3.new(0, 0.55, -0.2), wood, Enum.Material.Wood),
+			part("Barrel", Vector3.new(0.25, 0.25, 2), Vector3.new(0, 0.6, -1.7), iron, Enum.Material.Metal),
+		}
+	end,
 }
 
 local function build(toolId: string, kind: string): Model

@@ -1,0 +1,142 @@
+--!strict
+-- Musuh Roaming (vault Design/Entities_and_AI bagian 2). Musuh TIDAK PERNAH menyerang Fort saat eksplorasi.
+-- Jumlah musuh darat per pulau: IslandContentConfig. Letaknya: IslandLayoutsConfig ("Enemy").
+-- Musuh baru = 1 entri di sini. Angka awal *(AI)*.
+
+export type LandEnemy = {
+	DisplayName: string,
+	Health: number,
+	WalkSpeed: number,
+	Damage: number,
+	AttackRange: number,
+	AttackWindup: number, -- dtk ancang-ancang; pemain bisa mundur untuk menghindar
+	AttackCooldown: number,
+	DetectRange: number,
+	LeashRange: number, -- berhenti mengejar bila sejauh ini dari tempat asalnya
+	Gold: number, -- untuk seluruh kru, dibagi rata
+	LootChance: number,
+	Color: Color3,
+	HeadColor: Color3,
+	BodySize: Vector3,
+}
+
+export type ShipEnemy = {
+	DisplayName: string,
+	Health: number,
+	PatrolSpeed: number,
+	ChaseSpeed: number,
+	TurnSpeed: number, -- rad/dtk
+	DetectRange: number,
+	LoseRange: number,
+	PreferredRange: number, -- jarak yang dijaga saat menembak dari samping
+	FireRange: number,
+	FireArcDegrees: number, -- menembak bila target sedekat ini dari arah samping kapal
+	ReloadTime: number,
+	Damage: number, -- per peluru
+	Spread: number, -- peluru jatuh paling jauh sekian stud dari sasaran
+	Gold: number,
+	Color: Color3,
+}
+
+return {
+	-- Pengali HP musuh per layer. Layer tanpa angka memakai layer di bawahnya.
+	LayerHealth = { [2] = 1, [3] = 1.3, [4] = 1.6 } :: { [number]: number },
+
+	Land = {
+		Skeleton = {
+			DisplayName = "Skeleton",
+			Health = 60,
+			WalkSpeed = 12,
+			Damage = 12,
+			AttackRange = 5,
+			AttackWindup = 0.45,
+			AttackCooldown = 1.4,
+			DetectRange = 38,
+			LeashRange = 70,
+			Gold = 10,
+			LootChance = 0.5,
+			Color = Color3.fromRGB(232, 228, 212),
+			BodySize = Vector3.new(2, 3, 1),
+			HeadColor = Color3.fromRGB(246, 242, 226),
+		},
+	} :: { [string]: LandEnemy },
+
+	Ships = {
+		PirateSloop = {
+			DisplayName = "Pirate Sloop",
+			Health = 300,
+			PatrolSpeed = 9,
+			ChaseSpeed = 20,
+			TurnSpeed = 0.4,
+			DetectRange = 260,
+			LoseRange = 420,
+			PreferredRange = 110,
+			FireRange = 190,
+			FireArcDegrees = 42,
+			ReloadTime = 6,
+			Damage = 35,
+			Spread = 16,
+			Gold = 60,
+			Color = Color3.fromRGB(120, 52, 48),
+		},
+	} :: { [string]: ShipEnemy },
+
+	LandSpawn = {
+		RespawnSeconds = 240, -- setelah mati
+		RespawnClearDistance = 90, -- hanya muncul lagi bila tidak ada pemain sedekat ini (studs)
+		ThinkInterval = 0.15, -- dtk antar keputusan AI
+		ActiveDistance = 220, -- musuh diam bila tidak ada pemain sedekat ini (hemat server)
+		EdgeMargin = 4, -- tidak berjalan lebih dekat dari ini ke tepi pulau (studs)
+		WanderRadius = 8, -- berkeliaran sejauh ini dari titik asal (studs)
+		WanderSpeedRatio = 0.4, -- kecepatan berkeliaran (fraksi WalkSpeed)
+		WanderPause = { Min = 2, Max = 5 }, -- jeda antar titik keliaran (dtk)
+		StuckSeconds = 1, -- dianggap macet bila tidak maju sejauh StuckDistance selama ini
+		StuckDistance = 1,
+		FallBelow = 8, -- lebih rendah dari permukaan pulau sejauh ini = jatuh ke laut, kembali ke titik asal
+		AttackReachBonus = 1.5, -- toleransi jarak saat pukulan mendarat (studs)
+		AlertSeconds = 8, -- setelah diserang dari jauh, mengejar penyerang selama ini
+		LeashKeepRatio = 1.3, -- target lama tetap dikejar sampai DetectRange x ini
+		DeathLinger = 0.4, -- dtk model memudar sebelum dihapus
+		HeadSize = 1.2,
+		RootSize = Vector3.new(2, 2, 1),
+		SpawnLift = 0.3, -- angkat sedikit saat muncul (studs)
+		StopReissueDistance = 1.5, -- MoveTo diulang bila tujuan bergeser lebih dari ini
+		MoveReissueSeconds = 3,
+		HumanoidHealth = 1e9, -- Humanoid.Health tidak dipakai; isi besar agar tidak mati sendiri
+	},
+
+	-- Kapal musuh berpatroli di sel laut kosong. Peluang per sel kosong di tiap layer.
+	ShipSpawn = {
+		ChancePerCell = { [2] = 0.5, [3] = 0.6, [4] = 0.75 } :: { [number]: number },
+		MaxPerMap = 8,
+		ShipId = "PirateSloop",
+		RespawnSeconds = 300,
+		RespawnClearDistance = 350,
+		PatrolRadiusRatio = 0.5, -- jari-jari patroli (fraksi HexRadius)
+		ActiveDistance = 650, -- kapal musuh diam bila kapal pemain lebih jauh dari ini
+		MinLayer = 2, -- tidak pernah masuk layer di bawah ini (Fort aman)
+		HullSize = Vector3.new(10, 5, 28),
+		Acceleration = 5, -- studs/dtk²
+		ThinkInterval = 0.2,
+		PlacementTries = 8,
+		PlacementCellRatio = 0.4, -- sebaran titik muncul dari pusat sel (fraksi jari-jari dalam sel)
+		LandClearance = 30, -- jarak aman dari tepi beting (studs)
+		AvoidShipRadius = 45, -- tidak mendekati kapal lain (pemain / musuh) lebih dekat dari ini
+		ProbeDistances = { 35, 70, 105 } :: { number }, -- titik periksa di depan haluan (studs)
+		AvoidAnglesDegrees = { 0, 25, -25, 50, -50, 80, -80, 120, -120 } :: { number },
+		WaypointReach = 40, -- titik patroli dianggap tercapai bila sedekat ini
+		WaypointTimeout = 40, -- ganti titik patroli bila belum tercapai selama ini (dtk)
+		FirstShotDelay = { Min = 1.5, Max = 3.5 }, -- jeda sebelum tembakan pertama setelah menemukan target (dtk)
+		MuzzleHeight = 3, -- tinggi moncong di atas pusat Hull (studs)
+		MuzzleOutset = 1, -- moncong keluar dari sisi lambung (studs)
+		SinkSeconds = 2.5,
+		SinkDepth = 9,
+		SinkTiltDegrees = 25,
+		WreckageLinger = 0, -- tambahan jeda sebelum puing muncul (dtk)
+		PitchRollScale = 0.6, -- goyangan ombak dibanding kapal pemain
+		MastColor = Color3.fromRGB(86, 62, 40),
+		SailColor = Color3.fromRGB(110, 28, 30),
+		DeckColor = Color3.fromRGB(176, 140, 90),
+		CannonColor = Color3.fromRGB(40, 40, 44),
+	},
+}

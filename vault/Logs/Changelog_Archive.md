@@ -4,6 +4,14 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-13 — Prototipe Resource, Hotbar, & Peta Harta (Main Game, `GM-08`–`GM-11`)
+- **Tipe:** `Feature` greybox (`game/Server/Services/`: `Inventory`, `Storage`, `Container`, `Food`, `Hotbar`, `MapMarker`, `Treasure`, `InventoryAction`; `game/Server/World/`; `game/Client/`; Config `Resources`, `Tools`, `Treasure`, `GameHud`)
+- **Keputusan user:** 4 resource (Wood, Food, Cannonball, Bullet); Bag & kapal tanpa slot, hanya batas jumlah; Bullet terpisah dan terbatas; semua pemain punya Shovel Tier 1; setiap pulau menyembunyikan 1 peta yang memunculkan X di map & minimap.
+- **Alur:** ambil isi barrel/crate/pohon buah → Bag → simpan ke barrel kapal (stok bersama). Peta di balik batu → X → 5 galian → peti. Mati: isi Bag kembali ke kapal. Kapal tenggelam: stok 0.
+- **Keputusan *(AI)*, menunggu user:** X dibagi ke seluruh kru; regen HP alami mati (makan = heal); Shovel tidak hilang saat mati; peti sementara berisi resource; Bag & Hotbar disembunyikan di HP selama memegang kemudi; semua angka awal.
+- **Jebakan:** `InputContext` khusus klien jangan di bawah `Player`; server mencetak `Unknown action nil` terus-menerus. Taruh di `ReplicatedStorage.Inputs` (`GameInput`).
+- **Teruji (Play, 1 pemain):** seluruh alur di atas, 11 permintaan tidak sah/salah ke Remote, spam dibatasi, tata letak di simulasi iPhone 17 Pro. **Belum:** 2+ pemain, sentuhan & performa di HP asli, gamepad, isi ulang container (180 detik), keseimbangan angka.
+
 ## 2026-12-13 — Post Plaza, Shipwright di Panggung, & Papan Hall of Fame (`LB-16`, `LB-17` model)
 - **Tipe:** `Environment Art` (Place 1 Studio, `code/assets/models/LobbyPlaza.*`, `source/plaza_posts.py`, `plaza_tex.py`, `parts.py`, `textures_plaza/`; `code/src/` tidak berubah)
 - **Keputusan user:** cukup **3 post** (bukan 4), berupa **post permanen sisi terbuka** yang agak besar, bukan tenda kain dan bukan bangunan. Shipwright di `HarbourPlatform`; dua post lain di petak dekat dermaga; dua petak dekat Crew Hall untuk papan leaderboard.

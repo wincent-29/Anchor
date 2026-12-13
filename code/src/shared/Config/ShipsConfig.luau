@@ -12,6 +12,15 @@ export type ShipStats = {
 	MaxHealth: number,
 	StorageSlots: number, -- jumlah slot stok kru (mengikuti Hull); isi per slot di ResourcesConfig BarrelStack
 	Draft: number, -- kedalaman lambung di bawah permukaan; dasar lebih dangkal = kandas
+	SectionHealth: number, -- HP tiap bagian hull
+	Sections: { HullSection },
+	Cannons: { CFrame }, -- letak meriam relatif Part "Hull"; LookVector = arah laras
+}
+
+-- Letak relatif Part "Hull". Haluan = -Z, kiri (port) = -X.
+export type HullSection = {
+	Center: Vector3, -- pusat bagian di sisi lambung; tembakan merusak bagian yang pusatnya paling dekat
+	Hole: Vector3, -- tempat lubang terlihat & ditambal di atas dek
 }
 
 return {
@@ -38,9 +47,25 @@ return {
 			TurnSpeed = 0.45,
 			MinTurnMultiplier = 0.45,
 			TurnAcceleration = 0.6,
-			MaxHealth = 900, -- Starter Hull 6 x 150
+			-- Sengaja lebih besar dari total HP bagian hull (6 x 150 = 900). Sisanya menampung kerusakan dari air
+			-- yang masuk lewat lubang (keputusan user 2026-12-13).
+			MaxHealth = 1200,
 			StorageSlots = 24,
 			Draft = 4,
+			SectionHealth = 150,
+			Sections = {
+				{ Center = Vector3.new(-6, 0, -11), Hole = Vector3.new(-4.2, 3.5, -14) },
+				{ Center = Vector3.new(-6, 0, 0), Hole = Vector3.new(-4.2, 3.5, 1) },
+				{ Center = Vector3.new(-6, 0, 11), Hole = Vector3.new(-4.2, 3.5, 11) },
+				{ Center = Vector3.new(6, 0, -11), Hole = Vector3.new(4.2, 3.5, -14) },
+				{ Center = Vector3.new(6, 0, 0), Hole = Vector3.new(4.2, 3.5, -1) },
+				{ Center = Vector3.new(6, 0, 11), Hole = Vector3.new(4.2, 3.5, 11) },
+			},
+			-- Satu per sisi, tidak sejajar.
+			Cannons = {
+				CFrame.new(-4, 3.5, -6) * CFrame.Angles(0, math.rad(90), 0),
+				CFrame.new(4, 3.5, 6) * CFrame.Angles(0, math.rad(-90), 0),
+			},
 		},
 	} :: { [string]: ShipStats },
 

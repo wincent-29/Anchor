@@ -5,6 +5,15 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-13 — Meriam, Senjata Genggam, Lubang & Tambal Kapal, Musuh Dasar (Main Game, `GM-14`–`GM-18` greybox)
+- **Tipe:** `Feature` greybox (baru: server `CombatService`, `CombatActionService`, `HullService`, `CannonService`, `CannonballService`, `WeaponService`, `EnemyService`, `EnemyShipService`, `EnemyRewardService`, folder `Server/Enemies`; klien `CannonController`, `CannonballController`, `HullController`, `WeaponController`, `EnemyController`, `CombatFeedbackController`; `Config.Combat`, `Config.Hull`, `Config.Enemies`)
+- **Keputusan user:** HP kapal pulih perlahan hanya setelah semua lubang tertutup; HP kapal harus lebih besar daripada jumlah HP bagiannya; menambal sebagian boleh dan harus jelas di UI; Flintlock ditemukan di pulau; Shovel = alat gali + senjata jarak dekat; panel DEV bisa memunculkan tool.
+- **Cara mengatur:** meriam & senjata di `CombatConfig`, lubang & pemulihan di `HullConfig`, musuh di `EnemiesConfig`, HP & letak bagian hull di `ShipsConfig`, damage tool di `ToolsConfig`, jumlah musuh & peluang Flintlock di `IslandContentConfig`.
+- **Kontrak baru:** Remote `CombatAction` & `CombatEvent`; Tag `ShipCannon`, `HullHole`, `Enemy`, `EnemyShip`; `ReplicatedStorage.ShipHull`. HP kapal pindah ke Attribute `Health`/`MaxHealth` di `ShipControls.<Kapal>`. Panel DEV: bagian `TOOLS` & `COMBAT`, tombol lubang, titik spawn `Enemy`.
+- **Keputusan *(AI)*, menunggu user:** semua angka; tombol tambal `R`; peluru meriam diambil dari Backpack penembak (bukan stok kapal); Gold hasil membunuh dibagi rata; kandas tidak membuat lubang.
+- **Jebakan:** raycast ikut aturan collision group, jadi peluru menembus kapal musuh selama grupnya tidak bertabrakan dengan `Default`. Roblox hanya menampilkan satu `ProximityPrompt` per tombol.
+- **Teruji (Play, 1 pemain, PC, mode Easy):** lubang → bocor → tambal sebagian & penuh → HP pulih; kapal tenggelam lalu kembali utuh; meriam kena kapal musuh & 5/5 tembakan Miss jatuh ke air; kapal musuh mengejar, menembak, dan tenggelam jadi puing; Skeleton mengejar, memukul, dan mati oleh Shovel & Flintlock; permintaan tidak sah ditolak. **Belum:** 2+ pemain, HP & gamepad, menembak sambil berlayar, mengambil Flintlock langsung di pulau, jatuhan & kemunculan ulang Skeleton, mode 4 layer, keseimbangan angka, sudut tembak musuh yang baru (42°).
+
 ## 2026-12-13 — Isi Pulau dari Titik Spawn & Jumlah Berbobot (Main Game, `GM-13` greybox)
 - **Tipe:** `Feature` greybox (baru: server `IslandContentService`, `ToolPickupService`, `World/IslandPlanner`, `World/SpotEditor`; `Config.IslandContent`, `Config.IslandLayouts`. `World/IslandSpots` ditulis ulang)
 - **Keputusan user:** titik spawn ditentukan lebih dulu per prefab → jumlah container, tool, dan X diundi berbobot → dibagi acak ke titik. Treasure Map memakai titik yang sama dengan tool. Frekuensi & letak harus gampang diatur. Detail: [[Map_and_Exploration]] 4.1.
@@ -38,17 +47,10 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Jebakan:** `WeldConstraint` yang dibuat sesaat setelah `PivotTo` mengunci letak **lama** (peti melayang atau terlas 60 stud dari kapal). Pakai `Weld` dengan `C0` sendiri.
 - **Teruji (Play, 1 pemain, PC & simulasi iPhone 17 Pro):** ambil dari crate, Take All/Store All di kapal, peta → gali → angkat → letakkan di dek, peti menempel saat berlayar 30 kn, mati di laut, kapal tenggelam, permintaan tidak sah ditolak. **Belum:** memberi item ke pemain lain (butuh 2 pemain), tumpukan 10 peti, barrel sampai meluber (baru hitungannya), gamepad, HP asli.
 
-## 2026-12-13 — Prototipe Resource, Hotbar, & Peta Harta (Main Game, `GM-08`–`GM-11`)
-- **Tipe:** `Feature` greybox (`game/Server/Services/`: `Inventory`, `Storage`, `Container`, `Food`, `Hotbar`, `MapMarker`, `Treasure`, `InventoryAction`; `game/Server/World/`; `game/Client/`; Config `Resources`, `Tools`, `Treasure`, `GameHud`)
-- **Keputusan user:** 4 resource (Wood, Food, Cannonball, Bullet); Bag & kapal tanpa slot, hanya batas jumlah; Bullet terpisah dan terbatas; semua pemain punya Shovel Tier 1; setiap pulau menyembunyikan 1 peta yang memunculkan X di map & minimap.
-- **Alur:** ambil isi barrel/crate/pohon buah → Bag → simpan ke barrel kapal (stok bersama). Peta di balik batu → X → 5 galian → peti. Mati: isi Bag kembali ke kapal. Kapal tenggelam: stok 0.
-- **Keputusan *(AI)*, menunggu user:** X dibagi ke seluruh kru; regen HP alami mati (makan = heal); Shovel tidak hilang saat mati; peti sementara berisi resource; Bag & Hotbar disembunyikan di HP selama memegang kemudi; semua angka awal.
-- **Jebakan:** `InputContext` khusus klien jangan di bawah `Player`; server mencetak `Unknown action nil` terus-menerus. Taruh di `ReplicatedStorage.Inputs` (`GameInput`).
-- **Teruji (Play, 1 pemain):** seluruh alur di atas, 11 permintaan tidak sah/salah ke Remote, spam dibatasi, tata letak di simulasi iPhone 17 Pro. **Belum:** 2+ pemain, sentuhan & performa di HP asli, gamepad, isi ulang container (180 detik), keseimbangan angka.
-
 ---
 
 # Daftar Judul di Arsip ([[Changelog_Archive]])
+- 2026-12-13 — Prototipe Resource, Hotbar, & Peta Harta (Main Game, `GM-08`–`GM-11`)
 - 2026-12-13 — Post Plaza, Shipwright di Panggung, & Papan Hall of Fame (`LB-16`, `LB-17` model)
 - 2026-12-13 — Suara Tombol HUD (Lobby)
 - 2026-12-13 — Laut Baru & Fix Tekstur Bergeser (kedua place, menutup BUG-002 & BUG-005)

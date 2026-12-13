@@ -1,0 +1,28 @@
+--!strict
+-- EnemyRewardService: hadiah musuh mati. Gold dibagi rata ke seluruh kru (TradeMath.share) hanya bila ada
+-- penyerang pemain; semua klien menerima GameNotify { Type = "EnemyDefeated", Name, Gold = bagian }.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Net = require(ReplicatedStorage.Shared.Net)
+local TradeMath = require(ReplicatedStorage.GameShared.TradeMath)
+local GoldService = require(script.Parent.GoldService)
+
+local EnemyRewardService = {}
+
+function EnemyRewardService:Defeated(displayName: string, gold: number, attacker: Player?)
+	if not attacker or gold <= 0 then
+		return
+	end
+	local receivers = GoldService:GetReceivers()
+	if #receivers == 0 then
+		return
+	end
+	local share = TradeMath.share(gold, #receivers)
+	for _, player in receivers do
+		GoldService:Add(player, share)
+	end
+	Net.event("GameNotify"):FireAllClients({ Type = "EnemyDefeated", Name = displayName, Gold = share })
+end
+
+return EnemyRewardService

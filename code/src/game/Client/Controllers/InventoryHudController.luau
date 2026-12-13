@@ -23,6 +23,8 @@ local HudConfig = Config.GameHud
 local ResourcesConfig = Config.Resources
 local ToolsConfig = Config.Tools
 
+local AMMO_EMPTY_COLOR = Color3.fromRGB(255, 90, 80)
+
 local player = Players.LocalPlayer
 
 local InventoryHudController = {}
@@ -79,7 +81,13 @@ local function renderHotbar()
 		local tool = if type(toolId) == "string" then ToolsConfig.Tools[toolId] else nil
 		setIcon(button, if tool then tool.Kind else nil)
 		local tier = button:FindFirstChild("Tier") :: TextLabel
-		tier.Text = if tool and tool.Tier > 1 then Text.ToolTier:format(tool.Tier) else ""
+		local ammo = button:FindFirstChild("Ammo") :: TextLabel
+		local ranged = if tool then tool.Ranged else nil
+		-- Senjata api menampilkan sisa amunisi di pojok tier; merah bila habis.
+		tier.Text = if tool and tool.Tier > 1 and not ranged then Text.ToolTier:format(tool.Tier) else ""
+		local count = if ranged then (player:GetAttribute(`Bag_{ranged.Ammo}`) or 0) :: number else 0
+		ammo.Text = if ranged then Text.Weapon.Ammo:format(count) else ""
+		ammo.TextColor3 = if count > 0 then Greybox.Colors.Text else AMMO_EMPTY_COLOR
 		button.BackgroundColor3 = if equipped == index then Greybox.Colors.Primary else Greybox.Colors.Panel
 		button.BackgroundTransparency = if tool and not carrying then 0.1 else 0.5
 	end
@@ -136,6 +144,13 @@ local function buildHotbar(gui: ScreenGui)
 			Size = UDim2.fromOffset(20, 14),
 			ZIndex = 3,
 		}, button)
+		Greybox.label("Ammo", "", {
+			AnchorPoint = Vector2.new(1, 1),
+			Position = UDim2.new(1, -4, 1, -2),
+			Size = UDim2.fromOffset(30, 14),
+			TextXAlignment = Enum.TextXAlignment.Right,
+			ZIndex = 3,
+		}, button)
 		GameInput.bindButton(`Slot{slot}`, button)
 		GameInput.onPressed(`Slot{slot}`, function()
 			equip(slot)
@@ -143,6 +158,11 @@ local function buildHotbar(gui: ScreenGui)
 		player:GetAttributeChangedSignal(`Slot{slot}`):Connect(renderHotbar)
 	end
 	player:GetAttributeChangedSignal("CarryingTreasure"):Connect(renderHotbar)
+	for _, tool in ToolsConfig.Tools do
+		if tool.Ranged then
+			player:GetAttributeChangedSignal(`Bag_{tool.Ranged.Ammo}`):Connect(renderHotbar)
+		end
+	end
 	watch("EquippedSlot", renderHotbar)
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(renderHotbar)
 end

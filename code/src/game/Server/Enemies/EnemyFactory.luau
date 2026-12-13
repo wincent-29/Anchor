@@ -1,0 +1,206 @@
+--!strict
+-- EnemyFactory: membangun model greybox musuh (darat & kapal) dan menyiapkan folder + CollisionGroup.
+-- Kontrak (dibaca subagent C & EnemyController):
+--   Workspace > World > Folder "Enemies" > Model musuh. Tag "Enemy" (darat) / "EnemyShip" (kapal).
+--   Attribute Model: EnemyId, DisplayName, Health, MaxHealth, Attacking (hanya darat), Layer.
+--   Darat: Part "HumanoidRootPart" (tak terlihat), "Body" (warna Config; memerah saat Attacking), "Head", Humanoid.
+--   Kapal: PrimaryPart "Hull" + Mast, Sail, Deck, Cannon (dilas, Massless).
+
+local CollectionService = game:GetService("CollectionService")
+local PhysicsService = game:GetService("PhysicsService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local EnemiesTypes = require(ReplicatedStorage.Shared.Config.EnemiesConfig)
+
+local EnemiesConfig = Config.Enemies
+local LandSpawn = EnemiesConfig.LandSpawn
+local ShipSpawn = EnemiesConfig.ShipSpawn
+
+local EnemyFactory = {}
+
+EnemyFactory.LandTag = "Enemy"
+EnemyFactory.ShipTag = "EnemyShip"
+EnemyFactory.LandGroup = "Enemy"
+
+local groupsReady = false
+
+-- Musuh darat tidak saling dorong. Kapal musuh tidak butuh grup: semua partnya CanCollide = false (kapal pemain aman
+-- dari lontaran) tetapi tetap di grup Default, karena grup yang mengabaikan Default juga mengabaikan raycast peluru.
+function EnemyFactory.ensureCollisionGroups()
+	if groupsReady then
+		return
+	end
+	groupsReady = true
+	PhysicsService:RegisterCollisionGroup(EnemyFactory.LandGroup)
+	PhysicsService:CollisionGroupSetCollidable(EnemyFactory.LandGroup, EnemyFactory.LandGroup, false)
+end
+
+-- Folder tempat semua musuh (di luar Landmasses agar kapal tidak menganggapnya daratan).
+function EnemyFactory.folder(): Folder
+	local world = Workspace:FindFirstChild("World")
+	if not world then
+		world = Instance.new("Folder")
+		world.Name = "World"
+		world.Parent = Workspace
+	end
+	local folder = world:FindFirstChild("Enemies")
+	if not folder then
+		folder = Instance.new("Folder")
+		folder.Name = "Enemies"
+		folder.Parent = world
+	end
+	return folder :: Folder
+end
+
+-- HP x pengali layer (layer tanpa angka memakai layer di bawahnya).
+function EnemyFactory.scaledHealth(base: number, layer: number): number
+	local multiplier = 1
+	for current = layer, 1, -1 do
+		local value = EnemiesConfig.LayerHealth[current]
+		if value then
+			multiplier = value
+			break
+		end
+	end
+	return math.ceil(base * multiplier)
+end
+
+local function part(name: string, size: Vector3, color: Color3, group: string): Part
+	local result = Instance.new("Part")
+	result.Name = name
+	result.Size = size
+	result.Color = color
+	result.Material = Enum.Material.SmoothPlastic
+	result.TopSurface = Enum.SurfaceType.Smooth
+	result.BottomSurface = Enum.SurfaceType.Smooth
+	result.CanCollide = false
+	result.CanTouch = false
+	result.Massless = true
+	result.CollisionGroup = group
+	return result
+end
+
+local function weld(root: BasePart, other: BasePart, offset: CFrame)
+	local joint = Instance.new("Weld")
+	joint.Part0 = root
+	joint.Part1 = other
+	joint.C0 = offset
+	joint.Parent = other
+end
+
+-- Musuh darat. `position` = titik tanah; hasil belum diberi Parent.
+function EnemyFactory.land(
+	enemyId: string,
+	definition: EnemiesTypes.LandEnemy,
+	position: Vector3,
+	yaw: number,
+	maxHealth: number,
+	layer: number
+): Model
+	local model = Instance.new("Model")
+	model.Name = enemyId
+	local group = EnemyFactory.LandGroup
+	local bodySize = definition.BodySize
+	local rootSize = Vector3.new(LandSpawn.RootSize.X, math.min(LandSpawn.RootSize.Y, bodySize.Y), LandSpawn.RootSize.Z)
+
+	local root = part("HumanoidRootPart", rootSize, definition.Color, group)
+	root.Transparency = 1
+	root.CanCollide = true
+	root.Massless = false
+
+	local body = part("Body", bodySize, definition.Color, group)
+	local headSize = LandSpawn.HeadSize
+	local head = part("Head", Vector3.one * headSize, definition.HeadColor, group)
+
+	local center = position + Vector3.new(0, bodySize.Y / 2 + LandSpawn.SpawnLift, 0)
+	local rootCFrame = CFrame.new(center) * CFrame.Angles(0, yaw, 0)
+	root.CFrame = rootCFrame
+	body.CFrame = rootCFrame
+	head.CFrame = rootCFrame * CFrame.new(0, bodySize.Y / 2 + headSize / 2, 0)
+	weld(root, body, CFrame.identity)
+	weld(root, head, CFrame.new(0, bodySize.Y / 2 + headSize / 2, 0))
+	root.Parent = model
+	body.Parent = model
+	head.Parent = model
+	model.PrimaryPart = root
+
+	local humanoid = Instance.new("Humanoid")
+	humanoid.RigType = Enum.HumanoidRigType.R15
+	humanoid.RequiresNeck = false
+	humanoid.BreakJointsOnDeath = false
+	humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	humanoid.NameDisplayDistance = 0
+	humanoid.HealthDisplayDistance = 0
+	humanoid.MaxHealth = LandSpawn.HumanoidHealth
+	humanoid.Health = LandSpawn.HumanoidHealth
+	humanoid.WalkSpeed = definition.WalkSpeed
+	humanoid.HipHeight = bodySize.Y / 2 - rootSize.Y / 2
+	humanoid.Parent = model
+
+	model:SetAttribute("EnemyId", enemyId)
+	model:SetAttribute("DisplayName", definition.DisplayName)
+	model:SetAttribute("Health", maxHealth)
+	model:SetAttribute("MaxHealth", maxHealth)
+	model:SetAttribute("Attacking", false)
+	model:SetAttribute("Layer", layer)
+	CollectionService:AddTag(model, EnemyFactory.LandTag)
+	return model
+end
+
+-- Kapal musuh; haluan -Z. `cframe` = pose Hull awal. Fisika dipasang pemanggil (ShipPhysics.attach).
+function EnemyFactory.ship(
+	shipId: string,
+	definition: EnemiesTypes.ShipEnemy,
+	cframe: CFrame,
+	maxHealth: number,
+	layer: number
+): (Model, Part)
+	local model = Instance.new("Model")
+	model.Name = shipId
+	local group = "Default"
+	local size = ShipSpawn.HullSize
+
+	local hull = part("Hull", size, definition.Color, group)
+	hull.Material = Enum.Material.Wood
+	hull.Massless = false
+	hull.CFrame = cframe
+	hull.Parent = model
+	model.PrimaryPart = hull
+
+	local function attach(name: string, partSize: Vector3, color: Color3, offset: CFrame)
+		local extra = part(name, partSize, color, group)
+		extra.Material = Enum.Material.Wood
+		extra.CFrame = cframe * offset
+		extra.Parent = model
+		weld(hull, extra, offset)
+	end
+
+	local deckY = size.Y / 2 + 0.2
+	attach("Deck", Vector3.new(size.X - 1, 0.4, size.Z - 2), ShipSpawn.DeckColor, CFrame.new(0, deckY, 0))
+	attach("Mast", Vector3.new(1, 18, 1), ShipSpawn.MastColor, CFrame.new(0, deckY + 9, -2))
+	attach("Sail", Vector3.new(8, 10, 0.3), ShipSpawn.SailColor, CFrame.new(0, deckY + 11, -2.6))
+	local halfX = size.X / 2
+	for _, side in { -1, 1 } do
+		for _, z in { -5, 5 } do
+			attach(
+				"Cannon",
+				Vector3.new(1.4, 1.4, 3),
+				ShipSpawn.CannonColor,
+				CFrame.new(side * (halfX - 0.4), deckY + 1, z)
+			)
+		end
+	end
+
+	model:SetAttribute("EnemyId", shipId)
+	model:SetAttribute("DisplayName", definition.DisplayName)
+	model:SetAttribute("Health", maxHealth)
+	model:SetAttribute("MaxHealth", maxHealth)
+	model:SetAttribute("Layer", layer)
+	CollectionService:AddTag(model, EnemyFactory.ShipTag)
+	return model, hull
+end
+
+return EnemyFactory

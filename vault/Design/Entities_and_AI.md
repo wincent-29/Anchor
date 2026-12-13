@@ -1,7 +1,7 @@
 # Entities & AI
 
 > [!NOTE]
-> **Status:** Planned (Blueprint — Belum Ada Implementasi di `code/src/`)  
+> **Status:** Sebagian greybox — musuh Roaming (`Skeleton`, `PirateSloop`) dan combat dasar ada di `code/src/game/` (2026-12-13); Crew AI, Garrison, Aggressive Wave, dan Final Siege masih Planned  
 > Terkait: [[00_Start_Here]] | [[Core_Loop_and_Progression]] | [[Ship_and_Fortress]] | [[Map_and_Exploration]] | [[Classes_and_Buffs]] | [[World_and_Enemies]]
 
 ## 1. Perbedaan Mutlak: Ship Crew AI vs Fortress Garrison NPC
@@ -41,8 +41,13 @@ Kedua sistem ini **terpisah sepenuhnya** (beda ModuleScript, beda perilaku AI, b
   - **Pemain Disconnect (DC):** **Diabaikan** dari pengecekan.
 - **Tema Musuh:** Mode Easy/Medium/Hard mengunci seluruh musuh pada tema **Pirate Murni**. Mode Extreme (`UnlockedLateGame = true`) membuka musuh & boss **Ekspansi Fantasi** ([[Core_Loop_and_Progression]]).
 
+- **Prototipe musuh Roaming** *(AI)* (greybox 2026-12-13; angka di `Config.Enemies`):
+  - **Skeleton:** berkeliaran di titik musuh pulau, mengejar pemain dalam 38 stud, dan memberi ancang-ancang 0,45 detik sebelum memukul supaya bisa dihindari. Bila ditembak dari jauh, ia mengejar selama 8 detik. Muncul lagi setelah 240 detik bila tidak ada pemain di dekatnya.
+  - **Pirate Sloop:** berpatroli di hex laut kosong Layer 2 ke atas, menghindari daratan, menjaga jarak ±110 stud, lalu menembak dari sisi kapal. Tidak pernah masuk Layer 1. Tembakannya melubangi bagian hull yang benar-benar terkena.
+  - HP musuh dikali `1 / 1.3 / 1.6` di Layer 2 / 3 / 4. Gold hasil membunuh dibagi rata ke kru seperti hasil jual Treasure.
+
 ## 3. Gambaran Sistem Combat
-- **Combat Jarak Dekat / Darat (Tools):** Senjata genggam di Hotbar pemain (Cutlass, Flintlock, Shotgun, dll.) untuk melawan musuh individual di darat atau boarding.
+- **Combat Jarak Dekat / Darat (Tools):** Senjata genggam di Hotbar pemain (Cutlass, Flintlock, Shotgun, dll.) untuk melawan musuh individual di darat atau boarding. **Di pulau pertama, Shovel bawaan sekaligus menjadi senjata jarak dekat; Flintlock ditemukan sebagai tool di pulau** (keputusan user 2026-12-13).
 - **Combat Kapal & Siege (Meriam):**
   - **Manual:** Minigame akurasi bird's-eye di [[Ship_and_Fortress]].
   - **Otomatis:** Didelegasikan ke Cannoneer AI (kapal) atau Garrison NPC (Fort).

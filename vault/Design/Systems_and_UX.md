@@ -61,7 +61,8 @@
 - **Hotbar (Tools):**
   - Letaknya klasik di **tengah bawah layar** (keputusan user 2026-12-13).
   - **Slot tetap terbatas** (keputusan user 2026-12-13; jumlah awal 4 *(AI)*, `Config.Tools.HotbarSlots`). Khusus senjata, shovel, compass, key item quest. **Tidak bisa** disimpan di storage kapal.
-  - **Tool bawaan:** setiap pemain selalu punya **Shovel Tier 1**. Tool bawaan tidak jatuh saat mati *(AI)*.
+  - **Tool bawaan:** setiap pemain selalu punya **Shovel Tier 1**, yang sekaligus menjadi **senjata jarak dekat** (keputusan user 2026-12-13): mengayun ke musuh memakai tombol yang sama dengan menggali. Tool bawaan tidak jatuh saat mati *(AI)*.
+  - *(AI)* Tool yang ditemukan menggantikan tool sejenis yang tier-nya lebih rendah di slot yang sama; tool setara atau lebih rendah ditolak.
   - Jika Hotbar penuh: harus drop salah satu tool atau tinggalkan tool baru *(opsional Paid Courier ditunda dulu untuk pasca-MVP)*.
   - **Tool dari Starter Bundle (Robux):** Diperlakukan **sama persis** dengan tool lainnya (tetap jatuh saat mati); bedanya hanya langsung dimiliki saat spawn.
   - **Level Tools:** Mengikuti area penemuan (layer akhir lebih sering drop tools level tinggi).
@@ -69,7 +70,7 @@
 
 - **HUD pelayaran (keputusan user 2026-12-13):**
   - Satu bar kecil di tengah atas: jumlah kru di kapal + kecepatan kapal. Nama mode (`Voyage: Easy`) tidak ditampilkan.
-  - HP kapal dipisah: **ikon kapal bulat dengan cincin HP** di samping minimap. Cincin dibagi garis pembatas tiap **300 HP** (`Config.GameHud.ShipHealth`), jadi kapal yang lebih tebal terlihat punya lebih banyak sektor.
+  - HP kapal dipisah: **ikon kapal bulat dengan cincin HP** di samping minimap. Cincin dibagi garis pembatas tiap **300 HP** (`Config.GameHud.ShipHealth`), jadi kapal yang lebih tebal terlihat punya lebih banyak sektor. Tulisan kecil di bawahnya hanya muncul saat perlu: `Leaks: N` atau `Recovering` *(AI)*.
 
 ## 2. Incapacitate, Mati & Action Menu Kru
 - **Alur Tumbang:**
@@ -117,10 +118,10 @@
   - Layer Progression Rate (deteksi *difficulty spike*), Session End Reason (kalibrasi durasi sesi), Item Lobby Upgrade Terpopuler, Death Cause, Win Rate per Class, Win Rate per Komponen Kapal, Item Robux Terlaris.
 
 ## 6. Algoritma Balancing Inti
-| Algoritma | Aturan Utama |
-| :--- | :--- |
-| **Resource Drop** | Isi drop (container / musuh) dihitung dari tingkat kesulitan, stok resource pemain saat ini, dan Game Mode. |
-| **Friendship Buff** | Bonus buff in-game untuk setiap teman Roblox dalam sesi; makin banyak makin besar dengan *diminishing return*. |
-| **Island Tool Spawns** | Setiap pulau punya beberapa *fixed spawn spots*; jumlah tool diundi berbobot lalu dibagi acak ke titik, sisanya **zonk**. Treasure Map memakai titik yang sama. Detail: [[Map_and_Exploration]] bagian 4.1. |
-| **Dynamic Difficulty (DDA)** | Penyesuaian halus saat kapal/Fort hampir hancur atau tim terlalu OP. Tidak boleh terasa kentara & wajib punya **batas maksimal ketat** (misal nerf maks `10%`). |
-| **Multiplayer Scaling** | Skala perubahan **minimal** (karena tim kecil dibantu Ship Crew AI). **Hanya** memodifikasi: peluang drop tools tier tinggi (bukan frekuensi munculnya titik tools), frekuensi spawn musuh, dan HP musuh. |
+| Algoritma                    | Aturan Utama                                                                                                                                                                                                |
+| :--------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Resource Drop**            | Isi drop (container / musuh) dihitung dari tingkat kesulitan, stok resource pemain saat ini, dan Game Mode.                                                                                                 |
+| **Friendship Buff**          | Bonus buff in-game untuk setiap teman Roblox dalam sesi; makin banyak makin besar dengan *diminishing return*.                                                                                              |
+| **Island Tool Spawns**       | Setiap pulau punya beberapa *fixed spawn spots*; jumlah tool diundi berbobot lalu dibagi acak ke titik, sisanya **zonk**. Treasure Map memakai titik yang sama. Detail: [[Map_and_Exploration]] bagian 4.1. |
+| **Dynamic Difficulty (DDA)** | Penyesuaian halus saat kapal/Fort hampir hancur atau tim terlalu OP. Tidak boleh terasa kentara & wajib punya **batas maksimal ketat** (misal nerf maks `10%`).                                             |
+| **Multiplayer Scaling**      | Skala perubahan **minimal** (karena tim kecil dibantu Ship Crew AI). **Hanya** memodifikasi: peluang drop tools tier tinggi (bukan frekuensi munculnya titik tools), frekuensi spawn musuh, dan HP musuh.   |

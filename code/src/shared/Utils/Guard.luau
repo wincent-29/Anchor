@@ -8,6 +8,11 @@ function Guard.isFiniteNumber(value: unknown): boolean
 	return type(value) == "number" and value == value and value ~= math.huge and value ~= -math.huge
 end
 
+-- Vector3 tanpa NaN / inf (NaN dan inf membuat Magnitude ikut tidak valid).
+function Guard.isFiniteVector3(value: unknown): boolean
+	return typeof(value) == "Vector3" and Guard.isFiniteNumber((value :: Vector3).Magnitude)
+end
+
 -- Integer dalam rentang [min, max] (inklusif).
 function Guard.isIntegerInRange(value: unknown, min: number, max: number): boolean
 	if not Guard.isFiniteNumber(value) then

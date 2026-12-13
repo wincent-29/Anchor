@@ -4,10 +4,11 @@
 --
 -- State per kapal:
 --   * Predicted (Attribute di Part "Hull", hanya ditulis DI DALAM simulasi): TargetSpeed, Anchored, Steer,
---     Speed, Yaw, Turn, Grounded, Health, PushTime, PushHandled, RespawnHandled, ThrottleHoldDir,
+--     Speed, Yaw, Turn, Grounded, PushTime, PushHandled, RespawnHandled, ThrottleHoldDir,
 --     ThrottleTimer, PrevHelmUserId, PrevLeaveHelm, LeaveCount, AtBoundary.
 --   * Kontrol server (Attribute di Configuration ReplicatedStorage.ShipControls.<NamaKapal>, ditulis server di
---     luar simulasi): HelmUserId, PushCount, RespawnCount, DockCFrame, MoveCount, MoveCFrame.
+--     luar simulasi): HelmUserId, PushCount, RespawnCount, DockCFrame, MoveCount, MoveCFrame, Health (tidak
+--     diprediksi klien, supaya bocor & tembakan tidak memicu rollback; diubah lewat ShipService:ChangeHealth).
 --   * Batas dunia (Attribute Workspace, ditulis BeaconService di luar simulasi): UnlockedLayer.
 -- State per karakter (Attribute di HumanoidRootPart, hanya ditulis DI DALAM simulasi):
 --   * DeckShip, DeckAir, DeckRelX, DeckRelZ, DeckPrevYaw, DeckRespawn.
@@ -189,7 +190,6 @@ local function stepShip(entry: ShipEntry, dt: number)
 	local steer = (hull:GetAttribute("Steer") or 0) :: number
 	local speed = (hull:GetAttribute("Speed") or 0) :: number
 	local turn = (hull:GetAttribute("Turn") or 0) :: number
-	local health = (hull:GetAttribute("Health") or stats.MaxHealth) :: number
 	local pushTime = (hull:GetAttribute("PushTime") or 0) :: number
 	local holdDir = (hull:GetAttribute("ThrottleHoldDir") or 0) :: number
 	local throttleTimer = (hull:GetAttribute("ThrottleTimer") or 0) :: number
@@ -212,7 +212,7 @@ local function stepShip(entry: ShipEntry, dt: number)
 				local _, dockYaw = dock:ToOrientation()
 				currentYaw = dockYaw
 			end
-			targetSpeed, speed, turn, pushTime, health = 0, 0, 0, 0, stats.MaxHealth
+			targetSpeed, speed, turn, pushTime = 0, 0, 0, 0
 			holdDir, throttleTimer = 0, 0
 		end
 	end
@@ -297,10 +297,6 @@ local function stepShip(entry: ShipEntry, dt: number)
 		grounded = touching and (targetSpeed > 0 or speed > 0.05)
 		if touching then
 			speed = math.max(speed - grounding.Deceleration * dt, 0)
-			-- Memaksa target kecepatan > 0 saat kandas merusak lambung.
-			if speed == 0 and targetSpeed > 0 then
-				health = math.max(health - grounding.DamagePerSecond * dt, 0)
-			end
 		else
 			local rate = if targetSpeed > speed then stats.Acceleration else stats.Deceleration
 			speed = moveToward(speed, targetSpeed, rate * dt)
@@ -375,7 +371,6 @@ local function stepShip(entry: ShipEntry, dt: number)
 	hull:SetAttribute("Yaw", currentYaw)
 	hull:SetAttribute("Grounded", grounded)
 	hull:SetAttribute("AtBoundary", atBoundary)
-	hull:SetAttribute("Health", health)
 	hull:SetAttribute("PushTime", pushTime)
 	hull:SetAttribute("ThrottleHoldDir", holdDir)
 	hull:SetAttribute("ThrottleTimer", throttleTimer)

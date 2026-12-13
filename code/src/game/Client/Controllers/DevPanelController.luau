@@ -39,6 +39,8 @@ local TEXT = {
 		NotOnIsland = "Stand on an island first.",
 		NoSpot = "No spawn point of that kind here.",
 		SpotsInModel = "These points come from the island model. Move them there.",
+		AlreadyOwned = "You already hold that tool or a better one. Press Reset Tools.",
+		HotbarFull = "Hotbar is full. Press Reset Tools.",
 		HandsFull = "Stand up with empty hands first.",
 		Invalid = "Invalid value.",
 		Failed = "Command failed. Check the Output window.",
@@ -324,6 +326,45 @@ local function buildItems()
 	end
 end
 
+-- Tombol dua kolom dari daftar { teks, aksi, nilai }.
+local function grid(entries: { { any } })
+	local items: { GuiObject } = {}
+	for index, entry in entries do
+		table.insert(items, command(entry[1], entry[2], entry[3]))
+		if #items == 2 or index == #entries then
+			row(items)
+			items = {}
+		end
+	end
+end
+
+local function buildTools()
+	header("TOOLS")
+	local entries: { { any } } = {}
+	for _, toolId in Config.Tools.Order do
+		table.insert(entries, { Config.Tools.Tools[toolId].DisplayName, "GiveTool", toolId })
+	end
+	table.insert(entries, { "Reset Tools", "ResetTools" })
+	grid(entries)
+end
+
+local function buildCombat()
+	header("COMBAT")
+	local entries: { { any } } = {}
+	for enemyId, info in Config.Enemies.Land do
+		table.insert(entries, { `+ {info.DisplayName}`, "SpawnEnemy", enemyId })
+	end
+	table.insert(entries, { "+ Enemy Ship", "SpawnEnemyShip" })
+	grid(entries)
+	local freeze = button("Freeze Enemies", function()
+		run("FreezeEnemies", Workspace:GetAttribute("DevEnemiesFrozen") ~= true)
+	end)
+	Workspace:GetAttributeChangedSignal("DevEnemiesFrozen"):Connect(function()
+		setOn(freeze, Workspace:GetAttribute("DevEnemiesFrozen") == true)
+	end)
+	row({ freeze, command("Kill All Enemies", "KillEnemies") })
+end
+
 local function buildShip()
 	header("SHIP")
 	row({ command("Call Ship Here", "CallShip"), command("Return to Dock", "DockShip") })
@@ -332,6 +373,11 @@ local function buildShip()
 		command("50%", "ShipHealth", 0.5),
 		command("10%", "ShipHealth", 0.1),
 		command("Sink", "ShipHealth", 0),
+	})
+	row({
+		command("Hole (small)", "HullDamage", 30),
+		command("Hole (big)", "HullDamage", 150),
+		command("Close Holes", "HullDamage", 0),
 	})
 end
 
@@ -342,7 +388,7 @@ local function buildWorld()
 end
 
 -- Menata titik spawn pulau yang dipijak. Hasilnya dicetak ke Output untuk ditempel ke IslandLayoutsConfig.
-local SPOT_KINDS = { "Tool", "Container", "Mark", "Merchant" }
+local SPOT_KINDS = { "Tool", "Container", "Mark", "Merchant", "Enemy" }
 
 local function buildSpawnPoints()
 	header("SPAWN POINTS (of this island)")
@@ -369,8 +415,11 @@ local function buildSpawnPoints()
 		end)
 		choices[kind] = object
 		table.insert(items, object)
+		if #items == 3 or kind == SPOT_KINDS[#SPOT_KINDS] then
+			row(items)
+			items = {}
+		end
 	end
-	row(items)
 	choose(selected)
 	row({
 		button("+ Add Here", function()
@@ -384,10 +433,9 @@ local function buildSpawnPoints()
 end
 
 local function shipHealth(): number
-	local ships = Workspace:FindFirstChild("Ships")
-	local ship = ships and ships:FindFirstChildOfClass("Model")
-	local hull = ship and ship:FindFirstChild("Hull")
-	return if hull then (hull:GetAttribute("Health") or 0) :: number else 0
+	local controls = ReplicatedStorage:FindFirstChild("ShipControls")
+	local control = controls and controls:FindFirstChildOfClass("Configuration")
+	return if control then (control:GetAttribute("Health") or 0) :: number else 0
 end
 
 local function watchInfo(info: TextLabel, panel: GuiObject)
@@ -471,6 +519,8 @@ function DevPanelController:Start()
 	order += 10 -- tempat untuk bagian Game Progress
 	buildTeleport()
 	buildItems()
+	buildTools()
+	buildCombat()
 	buildShip()
 	buildWorld()
 	buildSpawnPoints()

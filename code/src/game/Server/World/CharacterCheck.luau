@@ -3,7 +3,15 @@
 
 local CharacterCheck = {}
 
+-- Tumbang atau mati (Attribute dari LifeService): semua aksi ditolak.
+function CharacterCheck.isDown(player: Player): boolean
+	return player:GetAttribute("LifeState") ~= nil
+end
+
 function CharacterCheck.aliveRoot(player: Player): (BasePart?, Humanoid?)
+	if CharacterCheck.isDown(player) then
+		return nil, nil
+	end
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")

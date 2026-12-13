@@ -5,6 +5,16 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-13 — Tumbang, Revive, & Respawn (Main Game, `GM-20` greybox)
+- **Tipe:** `Feature` greybox (baru: server `LifeService`; klien `LifeController`; `Config.Life`)
+- **Keputusan user:** kerjakan revive sebelum Final Siege; pemain yang tumbang lepas dari kemudi/meriam dan Treasure-nya jatuh di tempat; Instant Revive 10 Robux menyusul bersama monetisasi.
+- **Isi:** HP habis → tumbang 30 detik → di-revive teman (tahan `H`) atau mati (`Give Up` / timer habis) → respawn di kapal setelah 40 detik. Detail: [[Systems_and_UX]] 2.
+- **Cara mengatur:** semua di `LifeConfig` (durasi tumbang & respawn pindah dari `BalancingConfig`). Panel DEV: `Down Me`, `Revive Me`, `Respawn`.
+- **Aturan kode:** damage ke pemain wajib lewat `LifeService:Damage`. `CharacterCheck.aliveRoot` mengembalikan `nil` untuk pemain tumbang, jadi semua aksi yang memakainya otomatis ditolak dan musuh mengabaikannya.
+- **Kontrak baru:** Attribute Player `LifeState`, `LifeEndsAt`, `LifeHelper`; Remote `LifeAction`; `GameNotify` tipe `PlayerDowned`, `PlayerRevived`; prompt `RevivePrompt`; ScreenGui `LifeHud`; aktivitas `Revive` & `Downed`.
+- **Keputusan *(AI)*, menunggu user:** merayap pelan saat tumbang; tahan 4 detik; bangkit dengan 50% HP; kebal 2 detik sesudahnya; timer habis saat teman masih menahan tombol tidak membunuh; `Give Up` ditekan dua kali.
+- **Teruji (Play, PC, mode Easy):** 1 pemain: tumbang oleh Skeleton, musuh berhenti menyerang, peti jatuh, lepas dari kemudi, aksi ditolak, `Give Up`, timer habis, isi Backpack kembali ke kapal, respawn 40 detik di dek. 2 pemain lokal: pesan, penanda, revive dengan `H`, revive yang selesai setelah timernya habis. **Belum:** HP & gamepad, tumbang di laut atau di meriam, penolong keluar saat menahan tombol, semua kru tumbang bersamaan (belum ada aturan kalah), tool jatuh saat mati.
+
 ## 2026-12-13 — Panel Simulasi Balancing `SIM` (Main Game, hanya Studio)
 - **Tipe:** `Feature` alat uji (baru: server `SimService`, folder `Server/Simulations`; klien `SimPanelController`, `Ui/StudioKit`; `Config.Sim`) + refactor rumus bersama
 - **Keputusan user:** simulasi terpisah dari tombol `DEV` dan tidak memengaruhi game; angka & bobot bisa diubah langsung di panel; ada tombol reset; perilaku AI tidak disimulasikan; **setiap algoritma dinamis dibuat atau diubah, simulasinya ikut diperbarui** (`AGENTS.md` 3).
@@ -38,14 +48,6 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Keputusan *(AI)*, menunggu user:** semua angka; tombol tambal `R`; peluru meriam diambil dari Backpack penembak (bukan stok kapal); Gold hasil membunuh dibagi rata; kandas tidak membuat lubang.
 - **Jebakan:** raycast ikut aturan collision group, jadi peluru menembus kapal musuh selama grupnya tidak bertabrakan dengan `Default`. Roblox hanya menampilkan satu `ProximityPrompt` per tombol.
 - **Teruji (Play, 1 pemain, PC, mode Easy):** lubang → bocor → tambal sebagian & penuh → HP pulih; kapal tenggelam lalu kembali utuh; meriam kena kapal musuh & 5/5 tembakan Miss jatuh ke air; kapal musuh mengejar, menembak, dan tenggelam jadi puing; Skeleton mengejar, memukul, dan mati oleh Shovel & Flintlock; permintaan tidak sah ditolak. **Belum:** 2+ pemain, HP & gamepad, menembak sambil berlayar, mengambil Flintlock langsung di pulau, jatuhan & kemunculan ulang Skeleton, mode 4 layer, keseimbangan angka, sudut tembak musuh yang baru (42°).
-
-## 2026-12-13 — Isi Pulau dari Titik Spawn & Jumlah Berbobot (Main Game, `GM-13` greybox)
-- **Tipe:** `Feature` greybox (baru: server `IslandContentService`, `ToolPickupService`, `World/IslandPlanner`, `World/SpotEditor`; `Config.IslandContent`, `Config.IslandLayouts`. `World/IslandSpots` ditulis ulang)
-- **Keputusan user:** titik spawn ditentukan lebih dulu per prefab → jumlah container, tool, dan X diundi berbobot → dibagi acak ke titik. Treasure Map memakai titik yang sama dengan tool. Frekuensi & letak harus gampang diatur. Detail: [[Map_and_Exploration]] 4.1.
-- **Cara mengatur:** jumlah & peluang di `IslandContentConfig`; letak di `IslandLayoutsConfig`. Panel DEV bagian `SPAWN POINTS`: tampilkan titik, tambah/hapus di tempat berdiri, `Reroll Islands`, `Print Layout to Output` untuk ditempel ke config. Ringkasan isi tiap pulau dicetak ke Output.
-- **Kontrak baru:** Model `ToolPickup`, `GameNotify` tipe `ToolPickup`, `MapFound.Count`; aksi `DevAction` `SpawnPoint`, `ShowSpawnPoints`, `RerollIslands`. Batu penyembunyi peta dihapus.
-- **Keputusan *(AI)*, menunggu user:** semua angka & letak awal; tetap 1 peta per pulau yang membuka 1–3 X; Iron Shovel (T2) sebagai isi sementara; tool baru menggantikan tool sejenis yang lebih rendah; 4 penggeser bobot (`Bias`).
-- **Teruji:** Play 1 pemain, mode Easy: semua benda tepat di titiknya tanpa dobel, 10x acak ulang (96–107 container, 12–17 tool, 11–16 X), ambil tool & peta, tool setara ditolak, gali X dengan Iron Shovel (3 galian), tambah/hapus/cetak titik, permintaan tidak sah ditolak. Sekalian diperbaiki: X yang sudah dihapus tertinggal di minimap. **Belum:** mode 4 layer, 2+ pemain, HP, tampilan 3D (jendela Studio sedang diminimalkan).
 
 ---
 

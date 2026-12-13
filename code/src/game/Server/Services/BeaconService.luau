@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local WorldService = require(script.Parent.WorldService)
 
 local BeaconConfig = Config.World.Beacon
@@ -140,10 +141,8 @@ local function onTriggered(beacon: BasePart, player: Player)
 	if not canLight(beacon) then
 		return
 	end
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart")
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if not root or not root:IsA("BasePart") or not humanoid or humanoid.Health <= 0 or humanoid.SeatPart then
+	local root, humanoid = CharacterCheck.aliveRoot(player)
+	if not root or not humanoid or humanoid.SeatPart then
 		return
 	end
 	-- Toleransi kecil di atas jarak prompt untuk latensi.

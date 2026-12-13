@@ -310,6 +310,11 @@ function TreasureItemService:Place(player: Player): (boolean, string?)
 	return true, nil
 end
 
+-- Jatuhkan peti yang dibawa (pemain tumbang). Di laut peti kembali ke letak aman terakhir.
+function TreasureItemService:Drop(player: Player)
+	release(player, true)
+end
+
 -- ===== Siklus hidup =====
 
 local function onShipSunk()

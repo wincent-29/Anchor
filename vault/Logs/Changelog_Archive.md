@@ -4,6 +4,14 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-13 — Isi Pulau dari Titik Spawn & Jumlah Berbobot (Main Game, `GM-13` greybox)
+- **Tipe:** `Feature` greybox (baru: server `IslandContentService`, `ToolPickupService`, `World/IslandPlanner`, `World/SpotEditor`; `Config.IslandContent`, `Config.IslandLayouts`. `World/IslandSpots` ditulis ulang)
+- **Keputusan user:** titik spawn ditentukan lebih dulu per prefab → jumlah container, tool, dan X diundi berbobot → dibagi acak ke titik. Treasure Map memakai titik yang sama dengan tool. Frekuensi & letak harus gampang diatur. Detail: [[Map_and_Exploration]] 4.1.
+- **Cara mengatur:** jumlah & peluang di `IslandContentConfig`; letak di `IslandLayoutsConfig`. Panel DEV bagian `SPAWN POINTS`: tampilkan titik, tambah/hapus di tempat berdiri, `Reroll Islands`, `Print Layout to Output` untuk ditempel ke config. Ringkasan isi tiap pulau dicetak ke Output.
+- **Kontrak baru:** Model `ToolPickup`, `GameNotify` tipe `ToolPickup`, `MapFound.Count`; aksi `DevAction` `SpawnPoint`, `ShowSpawnPoints`, `RerollIslands`. Batu penyembunyi peta dihapus.
+- **Keputusan *(AI)*, menunggu user:** semua angka & letak awal; tetap 1 peta per pulau yang membuka 1–3 X; Iron Shovel (T2) sebagai isi sementara; tool baru menggantikan tool sejenis yang lebih rendah; 4 penggeser bobot (`Bias`).
+- **Teruji:** Play 1 pemain, mode Easy: semua benda tepat di titiknya tanpa dobel, 10x acak ulang (96–107 container, 12–17 tool, 11–16 X), ambil tool & peta, tool setara ditolak, gali X dengan Iron Shovel (3 galian), tambah/hapus/cetak titik, permintaan tidak sah ditolak. Sekalian diperbaiki: X yang sudah dihapus tertinggal di minimap. **Belum:** mode 4 layer, 2+ pemain, HP, tampilan 3D (jendela Studio sedang diminimalkan).
+
 ## 2026-12-13 — Merchant & Gold per Pemain (Main Game, `GM-12` greybox)
 - **Tipe:** `Feature` greybox (baru: server `MerchantService`, `GoldService`; klien `MerchantController`, `GoldController`, `Ui/MerchantPanel`, `Ui/Panels`; `GameShared/TradeMath`; `Config.Merchant`, `Config.Gold`)
 - **Keputusan user:** Gold terpisah per pemain, hasil jual dibagi rata ke semua pemain, Gold bisa dikirim ke teman. Merchant juga muncul di beberapa pulau besar dengan stok lebih terbatas; sistemnya modular.

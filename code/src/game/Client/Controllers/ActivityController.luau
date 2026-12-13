@@ -1,7 +1,8 @@
 --!strict
 -- Mode aktivitas: saat pemain memegang kemudi, meriam, atau menahan tombol tambal / dorong kapal, semua panel, HUD
 -- sekunder, dan prompt lain dimatikan supaya tidak ada aksi yang terpicu tanpa sengaja.
--- Aktivitas dikenali dari nama Seat yang diduduki atau nama ProximityPrompt yang sedang ditahan.
+-- Aktivitas dikenali dari nama Seat yang diduduki atau nama ProximityPrompt yang sedang ditahan,
+-- atau dari Attribute Player "LifeState" (tumbang / mati).
 -- Aktivitas baru = 1 entri di Config.GameHud.Activity.List. Server ikut menolak aksi lain selama pemain duduk
 -- (CharacterCheck.isSeated).
 
@@ -23,6 +24,7 @@ local ActivityController = {}
 
 local bySeat: { [string]: string } = {}
 local byPrompt: { [string]: string } = {}
+local lifeActivity: string? = nil
 local heldPrompt: ProximityPrompt? = nil
 local shownPrompts: { [ProximityPrompt]: boolean } = {}
 local mutedPrompts: { [ProximityPrompt]: number } = {} -- prompt -> jarak aslinya
@@ -78,6 +80,11 @@ local function refresh()
 	if heldPrompt and not (heldPrompt:IsDescendantOf(game) and heldPrompt.Enabled) then
 		heldPrompt = nil
 	end
+	if lifeActivity and player:GetAttribute("LifeState") ~= nil then
+		heldPrompt = nil
+		Activity.set(lifeActivity)
+		return
+	end
 	Activity.set(seatActivity() or (if heldPrompt then byPrompt[heldPrompt.Name] else nil))
 end
 
@@ -95,6 +102,9 @@ function ActivityController:Start()
 		end
 		if info.Prompt then
 			byPrompt[info.Prompt] = name
+		end
+		if info.Life then
+			lifeActivity = name
 		end
 	end
 

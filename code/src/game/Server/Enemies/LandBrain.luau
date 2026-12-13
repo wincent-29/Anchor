@@ -9,6 +9,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local EnemiesTypes = require(ReplicatedStorage.Shared.Config.EnemiesConfig)
 
+local LifeService = require(script.Parent.Parent.Services.LifeService)
+
 local LandSpawn = Config.Enemies.LandSpawn
 
 local random = Random.new()
@@ -236,7 +238,7 @@ function LandBrain.think(enemy: Enemy, candidates: { Candidate }, now: number)
 			setAttacking(enemy, false)
 		elseif now - attackStart >= definition.AttackWindup then
 			if flatDistance(target.Root.Position, position) <= definition.AttackRange + LandSpawn.AttackReachBonus then
-				target.Humanoid:TakeDamage(definition.Damage)
+				LifeService:Damage(target.Player, definition.Damage)
 			end
 			setAttacking(enemy, false)
 			enemy.NextAttack = now + definition.AttackCooldown

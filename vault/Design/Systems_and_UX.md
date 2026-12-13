@@ -1,7 +1,7 @@
 # Systems, UX, Scoring & Balancing Algorithms
 
 > [!NOTE]
-> **Status:** In Progress — prototipe greybox Bag, stok kapal, Hotbar, Shovel, dan peta harta ada di `code/src/game/` (2026-12-13); bagian lain masih Planned  
+> **Status:** In Progress — prototipe greybox Bag, stok kapal, Hotbar, Shovel, peta harta, dan tumbang & revive ada di `code/src/game/` (2026-12-13); bagian lain masih Planned  
 > Terkait: [[00_Start_Here]] | [[Core_Loop_and_Progression]] | [[Ship_and_Fortress]] | [[Entities_and_AI]] | [[Config_Design]]
 
 ## 0. Preferensi Desain UI & UX (Arahan User)
@@ -79,8 +79,10 @@
 
 ## 2. Incapacitate, Mati & Action Menu Kru
 - **Alur Tumbang:**
-  1. **Incapacitate (30 detik):** Bisa di-revive pemain lain, langsung bangkit Full HP dengan **10 Robux**, atau pilih **Give Up & Die**.
+  1. **Incapacitate (30 detik):** Bisa di-revive pemain lain, langsung bangkit Full HP dengan **10 Robux** (belum dibuat), atau pilih **Give Up & Die**.
   2. **Mati (40 detik respawn):** Setelah timer habis, respawn di atas kapal.
+  - **Greybox (2026-12-13):** saat tumbang, pemain lepas dari kemudi/meriam, Treasure yang dibawa jatuh di tempat, dan musuh mengabaikannya. Teman menahan `H` di dekatnya; penanda nama + sisa waktu terlihat dari jauh. Angka di `LifeConfig`.
+  - *(AI)* Pemain tumbang bisa merayap pelan ke arah teman. Revive butuh 4 detik, bangkit dengan 50% HP, lalu kebal 2 detik. Bila timer habis saat teman sedang menolong, pemain tidak mati sampai pertolongan itu selesai. `Give Up` harus ditekan dua kali supaya tidak salah pencet.
 - **Aturan Drop saat Mati / Leave:**
   - **Tools di Hotbar:** Dijatuhkan ke tanah.
   - **Raw Resource di Bag:** Otomatis dikembalikan ke **Barrel Kapal** (berlaku juga jika pemain keluar sesi).

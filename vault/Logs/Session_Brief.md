@@ -1,6 +1,6 @@
 # Session Brief — Tour Guide untuk Agen Berikutnya
 
-> **Terakhir ditulis ulang:** 2026-12-13 (**Panel simulasi balancing `SIM`** selesai di Main Game, menyusul Aggressive Wave & HP Fortress; menunggu penilaian user. Lobby dianggap selesai oleh user). Aturan kerja tunggal ada di `AGENTS.md`. Riwayat: [[Changelog]] & [[Changelog_Archive]].
+> **Terakhir ditulis ulang:** 2026-12-13 (**Tumbang & revive** selesai di Main Game, menyusul panel simulasi `SIM`, Aggressive Wave, & HP Fortress; menunggu penilaian user. Lobby dianggap selesai oleh user). Aturan kerja tunggal ada di `AGENTS.md`. Riwayat: [[Changelog]] & [[Changelog_Archive]].
 
 ## 1. Game Ini Apa
 Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar dengan satu kapal menaklukkan lautan hexagonal berlapis sambil mempertahankan Fortress sampai **Final Siege**. Arsitektur **2-Place**: **Lobby** (16 pemain: Crew Hall, Outpost Plaza, Fishbone Dock) → **Main Game** (private server per kru). Indeks GDD: [[00_Start_Here]].
@@ -24,11 +24,12 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
     - Musuh: `EnemyService` (darat), `EnemyShipService` (kapal), otak di `Server/Enemies/`. Musuh baru = 1 entri `EnemiesConfig`.
   - **Aggressive Wave (greybox):** `ReturnIntentService` (skor peluang pulang) → `AggressiveWaveService` (fase `Ready`/`Incoming`/`Active`/`Cooldown`) → `Waves/WaveStrength` (kekuatan dari persediaan kru + mode) → kapal `RaiderSloop`. Menyerang kapal pemain, dan juga Fortress bila kapal pemain masuk Layer 1. Cooldown berakhir setelah 5 menit atau saat berhenti di Fortress. Semua angka di `AggressiveWaveConfig`, desain di [[Entities_and_AI]] 2.1.
   - **HP Fortress (greybox):** `FortressService`, 3000 HP, diperbaiki dengan Wood di `RepairPost` (`R`). Wave tidak bisa menurunkannya di bawah 20%; kondisi kalah baru dibuat bersama Final Siege. Angka di `FortressConfig`.
+  - **Tumbang & revive (greybox):** `LifeService` + `LifeController`, angka di `LifeConfig`, desain di [[Systems_and_UX]] 2. Damage ke pemain wajib lewat `LifeService:Damage`; cek pemain bisa beraksi lewat `CharacterCheck.aliveRoot` (jangan cek `Humanoid.Health` sendiri, pemain tumbang masih punya 1 HP).
   - **Mode Aktivitas (greybox):** `Client/Activity` + `ActivityController` mematikan UI, tombol, dan prompt lain saat mengemudi, menembak, menambal, atau mendorong kapal. Kegiatan baru = 1 entri `GameHudConfig.Activity.List`. ScreenGui sekunder baru wajib didaftarkan di `SecondaryHud`.
   - **Kabut & layer (greybox):** `FogController` + `Client/Fog/` (tipe 3 border, 2 pulau, 1 laut, 0 bening), angka di `WorldConfig.Fog`, desain di [[Map_and_Exploration]] 3. Musuh hanya dibuat di layer terbuka (`EnemiesConfig.MaxPerLayer`, `LayerRelease`).
   - **Panel developer (hanya Studio, `F2` / tombol `DEV`):** terbang, lompat layer maju/mundur, teleport, item, tool, Treasure, panggil kapal, HP & lubang kapal, munculkan/bekukan/bunuh musuh, skor pulang + `Force Wave`/`Reset Wave`, HP Fortress. Pakai ini untuk menguji, jangan menulis skrip sementara. Tambah alat = 1 entri `HANDLERS` di `DevService` + 1 tombol di `DevPanelController`; batas angka di `DevConfig`. Layer 4: ganti `SessionConfig.StudioTestSession.Mode` ke `Hard` sebelum Play.
   - **Panel simulasi balancing (hanya Studio, `F3` / tombol `SIM`):** mencoba angka & bobot Config tanpa mengubah game; tab `Loot`, `Enemies`, `Return Score`, `Wave`. **Wajib diperbarui setiap algoritma dinamis dibuat atau diubah.** Cara pakai & menambah tab: [[Dynamic_Algorithms]] 8. Bila user mengirim daftar dari `Show Changes`, terapkan ke file Config yang disebut.
-  - **Belum dibuat:** sinematik layer terbuka (desain siap di [[Map_and_Exploration]] 3.1, ditunda user), suara peringatan & Treasure dari Aggressive Wave, Final Siege & boss, Cannoneer/Repair AI, incapacitate & revive, Garrison NPC & upgrade Fort dengan Gold, Black Pearl Chest & Server Boost (desain baru, lihat [[Inbox]] 11–12), puing di laut, animasi & suara gali, menukar tool saat Hotbar penuh, tool jatuh saat mati (sekarang semua tool tetap ada).
+  - **Belum dibuat:** sinematik layer terbuka (desain siap di [[Map_and_Exploration]] 3.1, ditunda user), suara peringatan & Treasure dari Aggressive Wave, Final Siege & boss, Cannoneer/Repair AI, Instant Revive (Robux), Garrison NPC & upgrade Fort dengan Gold, Black Pearl Chest & Server Boost (desain baru, lihat [[Inbox]] 11–12), puing di laut, animasi & suara gali, menukar tool saat Hotbar penuh, tool jatuh saat mati (sekarang semua tool tetap ada).
 - **Laut (kedua place):** `Shared/Ocean/OceanRenderer` + `WaveMath`, template `ReplicatedStorage.Assets.OceanPatch` v2. Warna, kejernihan, arus, dan ombak Lobby di `WaveConfig` (`Ocean`, `LobbyIntensity`).
 - **Suara UI:** `Shared/Ui/UiSound`, dipanggil otomatis oleh `HudMotion` (hover, klik, buka/tutup). ID & volume di `UiConfig.Sound`. Suara cadangan + Asset ID: `code/assets/audio/README.md` (cek dulu sebelum membuat suara baru). Selera user: klik kering pendek, hover sangat pelan, tanpa kuningan nyaring.
 - **Belum dibuat di Lobby:** NPC (Crew Hall & 3 post), UI + data leaderboard dan patung avatar (`LB-17`), Training Dummy (`LB-18`), teleport `My Ship`/`Main Hub` (`LB-19`) dan Sprint (`LB-20`).
@@ -40,8 +41,9 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 - **Balancing lewat panel `SIM`:** user mencoba angka di sana, lalu mengirim daftar `Show Changes`.
 - **Penilaian user atas kabut:** ketebalan, warna, & siluet Layer 3 (`WorldConfig.Fog`); cek performanya di HP.
 - **Penilaian user atas combat:** rasa meriam & timing bar, kekuatan musuh, kecepatan bocor, dan peluang Flintlock (angkanya ada di Config).
+- **Penilaian user atas revive:** lama menahan `H`, HP setelah bangkit, kecepatan merayap (`LifeConfig`).
 - **Penilaian user atas Aggressive Wave:** ambang & bobot skor, kekuatan tiap mode, kerusakan Fortress, lama cooldown (lihat skornya di panel DEV). Belum dites: 2+ pemain, mode selain Easy, cooldown yang habis karena waktu.
-- **Usulan fitur berikutnya *(AI)*:** incapacitate & revive (sekarang musuh bisa membunuh pemain), lalu Final Siege.
+- **Usulan fitur berikutnya *(AI)*:** Final Siege (kondisi menang & kalah, termasuk saat semua kru tumbang).
 
 0. **Penilaian user atas laut baru** (warna: `WaveConfig.Ocean.SurfaceColor` untuk Main Game, `LobbySurfaceColor` untuk Lobby), lalu cek performa HP.
    **Penilaian user atas post Plaza, Hall of Fame, Crew Hall, pulau, & 2 dermaga** (warna, ukuran, letak). Skrip Blender: `code/assets/models/source/` (`common.py`, `parts.py`, `dock.py`, `island.py`, `crew_hall.py`, `plaza_posts.py`).
@@ -60,6 +62,8 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 - **Raycast & collision group:** raycast mengabaikan grup yang tidak bertabrakan dengan `Default`. Jangan memberi musuh atau kapal grup seperti itu; cukup `CanCollide = false`.
 - **`ProximityPrompt`:** Roblox hanya menampilkan satu prompt per tombol. Prompt baru yang bisa berdekatan dengan yang lain perlu tombol sendiri.
 - **Alat tes Studio:** `InputHoldBegin` tidak memicu prompt; pakai tombol sungguhan dengan kamera menghadap objeknya. Pindahkan karakter dari Server, bukan Client.
+- **Tes 2+ pemain tanpa bantuan user:** dari mode Edit jalankan `StudioTestService:ExecuteMultiplayerTestAsync(2, {})` di dalam `task.delay`; ±30 detik kemudian server & tiap klien muncul di `list_roblox_studios`. Tutup dengan `EndTest` dari server.
+- **Screenshot alat Studio tidak merekam `BillboardGui` `AlwaysOnTop`** (termasuk `ProximityPrompt`); cek lewat data.
 - **Attribute teks Roblox maksimal 50 huruf:** lebih dari itu error, dan loop di `Start` service berhenti.
 - **Kabut `Neon`:** tampil jauh lebih terang daripada `Color`-nya; ubah warnanya sedikit demi sedikit.
 - **Kapal terseret saat tes di layer terkunci:** itu dorongan kabut batas, bukan bug. Set Attribute `UnlockedLayer` di Workspace dulu.

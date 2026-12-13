@@ -32,6 +32,7 @@ Setiap domain memiliki ModuleScript sendiri yang bisa dibaca Server (sumber otor
 | `EconomyAndBuffsConfig.luau` | Formula Pearl/EXP (`30/40/30`), Merchant reset (`300s`), Buffs, Monetisasi & Instant Revive (`10 Robux`) |
 | `DataConfig.luau` *(AI)* | DataStore: `StoreName`, `KeyPrefix` (`User_`), `SchemaVersion`, autosave, session lock & retry |
 | `LobbyConfig.luau` *(AI)* | Pengaturan Place Lobby (`MaxPlayers = 15`) |
+| `LifeConfig.luau` *(ada)* | Tumbang, revive, dan respawn pemain (durasi, jarak, HP setelah bangkit) |
 | `BalancingConfig.luau` | DDA cap (maks `10%`), Multiplayer scaling, Friendship Buff diminishing return, Cannon timing zones (`0.5–1.0x`, `1.1–1.3x`), `AggressiveWaveProximityRadius` |
 
 ## 3. Standar Penulisan Config Luau
@@ -44,8 +45,6 @@ Setiap domain memiliki ModuleScript sendiri yang bisa dibaca Server (sumber otor
 ```luau
 --!strict
 local BalancingConfig = {
-	IncapacitateDuration = 30,
-	RespawnDuration = 40,
 	MerchantResetInterval = 300,
 	MaxDDAAdjustment = 0.10, -- Maksimal nerf/buff 10%
 	AggressiveWaveProximityRadius = 80, -- Studs dari kapal (mudah diubah) *(AI)*

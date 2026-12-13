@@ -163,15 +163,8 @@ local function wireShip(model: Model, control: Configuration)
 
 	local helmPrompt = addPrompt(seat, "HelmPrompt", "Take the Helm", "Helm", 0)
 	helmPrompt.Triggered:Connect(function(player)
-		local character = player.Character
-		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-		if
-			seat.Occupant
-			or not humanoid
-			or humanoid.Health <= 0
-			or humanoid.SeatPart
-			or not GameSessionService:IsMember(player)
-		then
+		local _, humanoid = CharacterCheck.aliveRoot(player)
+		if seat.Occupant or not humanoid or humanoid.SeatPart or not GameSessionService:IsMember(player) then
 			return
 		end
 		seat:Sit(humanoid)
@@ -191,6 +184,7 @@ local function wireShip(model: Model, control: Configuration)
 				local now = os.clock()
 				if
 					not GameSessionService:IsMember(player)
+					or CharacterCheck.isDown(player)
 					or CharacterCheck.isSeated(player)
 					or hull:GetAttribute("Grounded") ~= true
 					or now - (lastPush[model] or 0) < ShipsConfig.Push.Cooldown

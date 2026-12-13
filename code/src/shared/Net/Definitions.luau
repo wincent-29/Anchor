@@ -38,7 +38,7 @@ local Definitions: { [string]: Definition } = {
 	-- Argumen: (action: string, value: any?) -> { Ok: boolean, Error: string? }. Server memvalidasi semuanya.
 	InventoryAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Game" } },
 	-- Umpan balik Main Game: { Type: string, ... } (Received, MapFound, Dig, ChestFound, TreasureSecured,
-	-- TreasureSold, GoodBought, GoldReceived, RepairFailed, CannonDenied).
+	-- TreasureSold, GoodBought, GoldReceived, RepairFailed, CannonDenied, PlayerDowned, PlayerRevived).
 	GameNotify = { Kind = "Event", Direction = "ServerToClient", Places = { "Game" } },
 	-- Main Game: aksi tempur (FireCannon, LeaveCannon, FireWeapon, Swing). Bentuk sama dengan InventoryAction.
 	CombatAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Game" } },
@@ -47,6 +47,8 @@ local Definitions: { [string]: Definition } = {
 	--   Cannonball { Id, Origin, Velocity, Team }, CannonballHit { Id, Position, Surface }
 	--   Shot { Shooter, Origin, Position }
 	CombatEvent = { Kind = "Event", Direction = "ServerToClient", Places = { "Game" } },
+	-- Main Game: pilihan pemain yang tumbang ("GiveUp") -> { Ok: boolean, Error: string? }.
+	LifeAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Game" } },
 	-- Panel developer. Hanya ditangani server di Studio (DevService); di game rilis tidak ada penerimanya.
 	-- Argumen: (action: string, value: any?) -> { Ok: boolean, Error: string? }.
 	DevAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Game" } },

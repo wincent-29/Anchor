@@ -24,6 +24,7 @@ local style, button, numberBox, setOn = StudioKit.style, StudioKit.button, Studi
 local TEXT = {
 	Errors = {
 		NoCharacter = "No living character.",
+		NotDown = "You are not down.",
 		NoShip = "Ship is not available.",
 		NoSea = "No open sea near that spot in an unlocked layer.",
 		NoIsland = "No island found.",
@@ -151,6 +152,7 @@ local function buildMovement()
 		setOn(god, player:GetAttribute("DevGodMode") == true)
 	end)
 	row({ god, command("Heal", "Heal") })
+	row({ command("Down Me", "Down"), command("Revive Me", "Revive"), command("Respawn", "Respawn") })
 end
 
 local function buildProgress()

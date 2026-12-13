@@ -28,6 +28,7 @@ local HotbarService = require(script.Parent.HotbarService)
 local HullService = require(script.Parent.HullService)
 local InventoryService = require(script.Parent.InventoryService)
 local IslandContentService = require(script.Parent.IslandContentService)
+local LifeService = require(script.Parent.LifeService)
 local MerchantService = require(script.Parent.MerchantService)
 local ShipService = require(script.Parent.ShipService)
 local StorageService = require(script.Parent.StorageService)
@@ -94,7 +95,7 @@ local function onCharacter(player: Player, character: Model)
 		humanoid.WalkSpeed = walkSpeeds[player]
 	end
 	humanoid.HealthChanged:Connect(function(health)
-		if godMode[player] and health > 0 and health < humanoid.MaxHealth then
+		if godMode[player] and not CharacterCheck.isDown(player) and health > 0 and health < humanoid.MaxHealth then
 			humanoid.Health = humanoid.MaxHealth
 		end
 	end)
@@ -284,6 +285,18 @@ local HANDLERS: { [string]: Handler } = {
 			return false, "NoCharacter"
 		end
 		humanoid.Health = humanoid.MaxHealth
+		return true, nil
+	end,
+
+	-- Tumbang, bangkit, dan respawn tanpa menunggu timer.
+	Down = function(player)
+		return LifeService:Down(player), "NoCharacter"
+	end,
+	Revive = function(player)
+		return LifeService:Revive(player), "NotDown"
+	end,
+	Respawn = function(player)
+		player:LoadCharacterAsync()
 		return true, nil
 	end,
 

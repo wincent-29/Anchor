@@ -20,6 +20,7 @@ return Freeze.deep({
 	Hull = require(script.HullConfig),
 	IslandContent = require(script.IslandContentConfig),
 	IslandLayouts = require(script.IslandLayoutsConfig),
+	Life = require(script.LifeConfig),
 	Lobby = require(script.LobbyConfig),
 	Merchant = require(script.MerchantConfig),
 	Modes = require(script.ModesConfig),

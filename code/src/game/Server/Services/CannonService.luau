@@ -15,6 +15,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Ballistics = require(ReplicatedStorage.GameShared.Ballistics)
 local CannonAim = require(ReplicatedStorage.GameShared.CannonAim)
 local CannonTiming = require(ReplicatedStorage.GameShared.CannonTiming)
+local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local SeatExit = require(script.Parent.Parent.World.SeatExit)
 local CannonballService = require(script.Parent.CannonballService)
 local GameSessionService = require(script.Parent.GameSessionService)
@@ -146,11 +147,9 @@ local function buildCannon(model: Model, hull: BasePart, index: number, relative
 	prompt.Parent = base
 
 	prompt.Triggered:Connect(function(player)
-		local character = player.Character
-		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		local _, humanoid = CharacterCheck.aliveRoot(player)
 		if
 			not humanoid
-			or humanoid.Health <= 0
 			or seat.Occupant
 			or humanoid.SeatPart
 			or seatOfPlayer[player]

@@ -1,7 +1,7 @@
 --!strict
 -- Ukuran & jangkauan HUD Main Game (Bag, Hotbar, minimap, map penuh). Angka awal *(AI)*.
 
-export type Activity = { Seat: string?, Prompt: string?, Hud: { string }, Inputs: { string } }
+export type Activity = { Seat: string?, Prompt: string?, Life: boolean?, Hud: { string }, Inputs: { string } }
 
 return {
 	CompactShortestSide = 500, -- layar dengan sisi terpendek di bawah ini memakai ukuran ringkas (HP)
@@ -60,6 +60,14 @@ return {
 		UpdateInterval = 0.1,
 	},
 
+	-- Panel tumbang / mati dan penanda teman yang tumbang.
+	Life = {
+		Width = 300, -- piksel
+		BottomMargin = 16, -- Hotbar disembunyikan selama panel ini tampil
+		MarkerSize = Vector2.new(130, 26),
+		MarkerHeight = 4, -- studs di atas pusat badan
+	},
+
 	Feed = { MaxEntries = 3, Lifetime = 2.6 },
 
 	-- Mode aktivitas kapal: selama aktif, HUD di SecondaryHud disembunyikan kecuali yang disebut `Hud`, panel ditutup,
@@ -75,11 +83,14 @@ return {
 			"DigHud",
 		} :: { string },
 		AlwaysInputs = { "ToggleDevPanel", "ToggleSimPanel" } :: { string },
-		-- Aktivitas baru = 1 entri. `Seat` = nama Seat yang diduduki; `Prompt` = nama ProximityPrompt yang ditahan.
+		-- Aktivitas baru = 1 entri. `Seat` = nama Seat yang diduduki; `Prompt` = nama ProximityPrompt yang ditahan;
+		-- `Life` = berlaku selama pemain tumbang / mati (mengalahkan yang lain).
 		List = {
 			Helm = { Seat = "HelmSeat", Hud = { "TopBar", "MapHud" }, Inputs = { "ToggleMap" } },
 			Cannon = { Seat = "CannonSeat", Hud = {}, Inputs = { "UseTool", "LeaveCannon" } },
 			Repair = { Prompt = "RepairPrompt", Hud = {}, Inputs = {} },
+			Revive = { Prompt = "RevivePrompt", Hud = {}, Inputs = {} },
+			Downed = { Life = true, Hud = {}, Inputs = {} },
 			Push = { Prompt = "PushPrompt", Hud = { "TopBar" }, Inputs = {} },
 		} :: { [string]: Activity },
 	},

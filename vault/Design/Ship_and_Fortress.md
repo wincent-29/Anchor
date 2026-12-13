@@ -73,10 +73,10 @@
 - **Pertahanan:** Diisi oleh [[Entities_and_AI|Fortress Garrison NPC]]. Tidak ada serangan berkala ke Fort saat eksplorasi — serangan besar ke Fort hanya terjadi pada **Final Siege** ([[Entities_and_AI]]).
 - **Merchant Fort:**
   - Tempat jual Treasure menjadi Gold, beli item/Garrison NPC, dan tukar Resource.
-  - **Jual Treasure (keputusan user 2026-12-13, greybox):** peti **tidak perlu dibawa** ke depan Merchant. Mendekati Merchant langsung membuka panel berisi daftar peti milik kru, dengan pilihan **jual satu** atau **jual semua**. Sumber data: `ReplicatedStorage.CrewTreasures` (terisi otomatis begitu peti masuk kapal).
+  - **Jual Treasure (keputusan user 2026-12-13, greybox):** peti **tidak perlu dibawa** ke depan Merchant. Mendekati Merchant langsung membuka panel berisi daftar peti milik kru, dengan pilihan **jual satu** atau **jual semua**. Sumber data: `ReplicatedStorage.CrewTreasures` (terisi otomatis begitu peti dipegang atau masuk kapal).
   - **Pembagian Gold (keputusan user 2026-12-13, greybox):** Gold **terpisah per pemain**, bukan dompet kru. Hasil jual Treasure dibagi rata ke semua pemain di sesi. Contoh: Treasure 50 Gold dengan 5 pemain = 10 Gold per orang. *(AI)* Hasil bagi yang tidak bulat dibulatkan ke atas, supaya tidak ada Gold yang hilang.
   - Pemain bisa mengirim Gold miliknya ke pemain lain lewat Action Menu ([[Systems_and_UX]] bagian 2).
-  - *(AI)* Kapal harus berada di dekat merchant supaya Treasure bisa dijual, jadi perjalanan pulang tetap berisiko.
+  - *(AI)* Peti di dek baru bisa dijual kalau kapal berada di dekat merchant, dan peti yang dipegang kalau pembawanya berada di dekat merchant. Jadi perjalanan pulang tetap berisiko.
   - **Stok terbatas**, di-reset otomatis setiap **5 menit**.
   - **Merchant di pulau besar (keputusan user 2026-12-13, greybox):** merchant juga muncul di beberapa pulau besar dengan stok lebih terbatas. *(AI)* Pulau Tipe 3, 1–2 per peta; hanya menjual barang, sedangkan Treasure tetap dijual di Fortress.
   - Semua jenis merchant memakai satu sistem; barang, harga, stok, dan letaknya diatur di `Config.Merchant`.

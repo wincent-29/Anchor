@@ -138,11 +138,15 @@ local function isShipNear(merchant: Merchant): boolean
 		and (hull.Position - merchant.Model:GetPivot().Position).Magnitude <= MerchantConfig.ShipSellDistance
 end
 
+local function isPlayerNear(player: Player, merchant: Merchant): boolean
+	local reach = MerchantConfig.CloseDistance + DISTANCE_TOLERANCE
+	return CharacterCheck.isNear(player, merchant.Model:GetPivot().Position, reach)
+end
+
 local function resolve(player: Player, model: Instance): (Merchant?, string?)
 	for _, merchant in merchants do
 		if merchant.Model == model then
-			local reach = MerchantConfig.CloseDistance + DISTANCE_TOLERANCE
-			if CharacterCheck.isNear(player, merchant.Model:GetPivot().Position, reach) then
+			if isPlayerNear(player, merchant) then
 				return merchant, nil
 			end
 			return nil, "TooFar"
@@ -160,12 +164,20 @@ function MerchantService:SellTreasure(player: Player, request: any): (boolean, s
 	if not MerchantConfig.Merchants[merchant.Id].BuysTreasure then
 		return false, "Invalid"
 	end
-	if not isShipNear(merchant) then
-		return false, "ShipAway"
-	end
 	local receivers = GoldService:GetReceivers()
+	local shipNear = isShipNear(merchant)
 	local share, count = 0, 0
+	local problemFound: string? = nil
 	for _, entry in if request.Entry then { request.Entry } else TreasureItemService:GetSecured() do
+		-- Peti yang dipegang ikut pembawanya; peti di dek ikut letak kapal.
+		local holder = TreasureItemService:GetHolder(entry)
+		if holder and not isPlayerNear(holder, merchant) then
+			problemFound = problemFound or "HolderAway"
+			continue
+		elseif not holder and not shipNear then
+			problemFound = "ShipAway"
+			continue
+		end
 		local gold = TreasureItemService:Consume(entry)
 		if gold then
 			share += TradeMath.share(gold, #receivers)
@@ -173,7 +185,7 @@ function MerchantService:SellTreasure(player: Player, request: any): (boolean, s
 		end
 	end
 	if count == 0 then
-		return false, "NoTreasure"
+		return false, problemFound or "NoTreasure"
 	end
 	for _, receiver in receivers do
 		GoldService:Add(receiver, share)

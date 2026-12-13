@@ -24,9 +24,11 @@ local active: Model? = nil
 local dismissed: Model? = nil -- ditutup manual; ditunggu sampai pemain menjauh
 local connection: RBXScriptConnection? = nil
 local crewList: Instance
+local sellSignature = ""
+local nextSellCheck = 0
 
-local function distanceTo(model: Model): number
-	local character = player.Character
+local function distanceTo(model: Model, from: Player?): number
+	local character = (from or player).Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if not root or not root:IsA("BasePart") or not model:IsDescendantOf(Workspace) then
 		return math.huge
@@ -34,9 +36,35 @@ local function distanceTo(model: Model): number
 	return (root.Position - model:GetPivot().Position).Magnitude
 end
 
+-- Peti yang dipegang ikut letak pembawanya; peti di dek ikut letak kapal. Server tetap memeriksa ulang.
+local function canSell(entry: Instance): boolean
+	if not active then
+		return false
+	end
+	local holderId = entry:GetAttribute("HolderId") :: number?
+	if not holderId then
+		return active:GetAttribute("ShipNear") == true
+	end
+	local holder = Players:GetPlayerByUserId(holderId)
+	return holder ~= nil and distanceTo(active, holder) <= MerchantConfig.CloseDistance
+end
+
 local function renderSell()
 	if active then
-		MerchantPanel.renderSell(crewList:GetChildren(), active:GetAttribute("ShipNear") == true)
+		MerchantPanel.renderSell(crewList:GetChildren(), canSell)
+	end
+end
+
+-- Pembawa peti bisa mendekat, menjauh, atau menaruh petinya; daftar digambar ulang hanya bila ada yang berubah.
+local function checkSellable()
+	local states: { string } = {}
+	for _, entry in crewList:GetChildren() do
+		table.insert(states, `{entry:GetAttribute("HolderId")}{canSell(entry)}`)
+	end
+	local signature = table.concat(states, ",")
+	if signature ~= sellSignature then
+		sellSignature = signature
+		renderSell()
 	end
 end
 
@@ -61,9 +89,7 @@ local function open(merchant: Model)
 	active = merchant
 	Panels.opened(PANEL_NAME, close)
 	connection = merchant.AttributeChanged:Connect(function(name)
-		if name == "ShipNear" then
-			renderSell()
-		else
+		if name ~= "ShipNear" then
 			renderBuy()
 		end
 	end)
@@ -82,6 +108,10 @@ local function update()
 		else
 			local restockAt = (active:GetAttribute("RestockAt") or 0) :: number
 			MerchantPanel.setRestock(restockAt - Workspace:GetServerTimeNow())
+			if os.clock() >= nextSellCheck then
+				nextSellCheck = os.clock() + MerchantConfig.ShipCheckInterval
+				checkSellable()
+			end
 		end
 		return
 	end

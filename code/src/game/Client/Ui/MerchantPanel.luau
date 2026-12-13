@@ -86,36 +86,35 @@ end
 
 -- ===== Isi panel =====
 
--- `entries` = isi ReplicatedStorage.CrewTreasures; `shipNear` = kapal cukup dekat untuk menjual.
-function MerchantPanel.renderSell(entries: { Instance }, shipNear: boolean)
+-- `entries` = isi ReplicatedStorage.CrewTreasures; `canSell` = peti itu bisa dijual di sini sekarang.
+function MerchantPanel.renderSell(entries: { Instance }, canSell: (entry: Instance) -> boolean)
 	local playerCount = #Players:GetPlayers()
 	Greybox.clear(sellList)
 	table.sort(entries, function(a, b)
 		return (a:GetAttribute("Gold") :: number) > (b:GetAttribute("Gold") :: number)
 	end)
+	local sellable, waitingShip = false, false
 	for index, entry in entries do
+		local carried = entry:GetAttribute("HolderId") ~= nil
+		local enabled = canSell(entry)
+		sellable = sellable or enabled
+		waitingShip = waitingShip or (not enabled and not carried)
 		local info = Config.Treasure.Treasures[entry:GetAttribute("TreasureId") :: string]
+		local name = if carried then Text.Merchant.Carried:format(info.DisplayName) else info.DisplayName
 		local row = newRow("Treasure", sellList)
 		row.LayoutOrder = index
 		rowLabel(SELL_WIDTH + MARGIN, row).Text = if playerCount > 1
-			then Text.Merchant.TreasureSplit:format(
-				info.DisplayName,
-				info.Gold,
-				TradeMath.share(info.Gold, playerCount)
-			)
-			else Text.Merchant.Treasure:format(info.DisplayName, info.Gold)
+			then Text.Merchant.TreasureSplit:format(name, info.Gold, TradeMath.share(info.Gold, playerCount))
+			else Text.Merchant.Treasure:format(name, info.Gold)
 		local button = Greybox.button("SellButton", Text.Merchant.SellOne, function()
 			callbacks.Sell(entry)
 		end, { LayoutOrder = 2, Size = UDim2.fromOffset(SELL_WIDTH, 44) }, row)
-		setEnabled(button, shipNear)
+		setEnabled(button, enabled)
 	end
-	sellNote.Text = if not shipNear
-		then Text.Merchant.ShipAway
-		elseif #entries == 0 then Text.Merchant.NoTreasure
-		else ""
+	sellNote.Text = if #entries == 0 then Text.Merchant.NoTreasure elseif waitingShip then Text.Merchant.ShipAway else ""
 	sellList.Position = UDim2.fromOffset(0, SECTION_TITLE + (if sellNote.Text == "" then 0 else 24))
 	sellList.Size = UDim2.new(1, 0, 1, -FOOTER - sellList.Position.Y.Offset)
-	setEnabled(sellAll, shipNear and #entries > 0)
+	setEnabled(sellAll, sellable)
 end
 
 -- Baris barang tidak dibangun ulang, supaya klik tidak hilang saat pemain lain ikut membeli.

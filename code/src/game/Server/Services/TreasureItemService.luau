@@ -2,12 +2,14 @@
 -- TreasureItemService: Treasure fisik (peti) yang diangkat, dibawa, lalu diletakkan. Nilai Gold-nya tetap.
 -- * Tidak punya kolisi, jadi banyak peti boleh bertumpuk di satu titik.
 -- * Diletakkan di dek = dilas ke kapal; di darat = di-anchor. Keduanya bisa diangkat lagi.
--- * Peti di kapal otomatis masuk daftar harta kru (untuk panel Merchant). Kapal tenggelam = peti di dek hilang.
+-- * Peti di kapal ATAU sedang dipegang pemain = milik kru (masuk daftar harta untuk panel Merchant).
+--   Diletakkan di darat = keluar dari daftar. Kapal tenggelam = peti di dek hilang.
 -- Kontrak:
 --   Workspace.World.Props > Model "Treasure" (Tag "Treasure", Attribute "TreasureId", "Gold") > "Root"
 --     > ProximityPrompt "CarryPrompt".
 --   Player Attribute "CarryingTreasure" (TreasureId atau nil).
---   ReplicatedStorage.CrewTreasures > Configuration per peti di kapal (Attribute "TreasureId", "Gold").
+--   ReplicatedStorage.CrewTreasures > Configuration per peti milik kru (Attribute "TreasureId", "Gold",
+--     "HolderId" = UserId pembawa; nil = peti ada di dek kapal).
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -35,7 +37,8 @@ type Item = {
 	TreasureId: string,
 	Prompt: ProximityPrompt,
 	Weld: Weld?,
-	Entry: Configuration?, -- ada selama peti berada di kapal
+	Entry: Configuration?, -- ada selama peti milik kru (di kapal atau dipegang)
+	Holder: Player?,
 	OnShip: boolean,
 	SafeCFrame: CFrame, -- letak terakhir yang aman; relatif Hull bila OnShip
 }
@@ -56,6 +59,25 @@ local function detach(item: Item)
 		item.Weld:Destroy()
 		item.Weld = nil
 	end
+end
+
+-- Catat peti sebagai milik kru. `holder` = pembawanya; nil = di dek kapal.
+local function claim(item: Item, holder: Player?)
+	item.Holder = holder
+	local entry = item.Entry
+	if not entry then
+		entry = Instance.new("Configuration")
+		entry.Name = item.TreasureId
+		entry:SetAttribute("TreasureId", item.TreasureId)
+		entry:SetAttribute("Gold", TreasureConfig.Treasures[item.TreasureId].Gold)
+		item.Entry = entry
+	end
+	entry:SetAttribute("HolderId", if holder then holder.UserId else nil)
+	entry.Parent = crewList
+end
+
+local function disclaim(item: Item)
+	item.Holder = nil
 	if item.Entry then
 		item.Entry:Destroy()
 		item.Entry = nil
@@ -76,7 +98,7 @@ local function weldTo(item: Item, part: BasePart, offset: CFrame)
 	item.Weld = weld
 end
 
--- Letakkan peti. `hull` = dilas ke kapal (dan masuk daftar harta kru); nil = di-anchor di darat.
+-- Letakkan peti. `hull` = dilas ke kapal (tetap milik kru); nil = di-anchor di darat (bukan milik kru lagi).
 local function settle(item: Item, cframe: CFrame, hull: BasePart?)
 	detach(item)
 	local root = item.Model.PrimaryPart :: BasePart
@@ -86,15 +108,11 @@ local function settle(item: Item, cframe: CFrame, hull: BasePart?)
 	item.SafeCFrame = if hull then hull.CFrame:ToObjectSpace(cframe) else cframe
 	item.Prompt.Enabled = true
 	if not hull then
+		disclaim(item)
 		return
 	end
 	weldTo(item, hull, item.SafeCFrame)
-	local entry = Instance.new("Configuration")
-	entry.Name = item.TreasureId
-	entry:SetAttribute("TreasureId", item.TreasureId)
-	entry:SetAttribute("Gold", TreasureConfig.Treasures[item.TreasureId].Gold)
-	entry.Parent = crewList
-	item.Entry = entry
+	claim(item, nil)
 end
 
 -- Permukaan tempat meletakkan peti: di depan pemain, atau tepat di bawahnya bila depan kosong (tepi dek).
@@ -179,6 +197,7 @@ local function pickUp(player: Player, item: Item)
 	detach(item)
 	item.Model:PivotTo(root.CFrame * CarryConfig.HoldOffset)
 	weldTo(item, root, CarryConfig.HoldOffset)
+	claim(item, player)
 
 	local walkSpeed = humanoid.WalkSpeed
 	humanoid.WalkSpeed = walkSpeed * CarryConfig.SpeedMultiplier
@@ -226,6 +245,7 @@ function TreasureItemService:Spawn(treasureId: string, cframe: CFrame): Item
 		Prompt = prompt,
 		Weld = nil,
 		Entry = nil,
+		Holder = nil,
 		OnShip = false,
 		SafeCFrame = cframe,
 	}
@@ -238,17 +258,31 @@ function TreasureItemService:Spawn(treasureId: string, cframe: CFrame): Item
 	return item
 end
 
--- Daftar peti milik kru yang sedang ada di kapal.
+-- Daftar peti milik kru (di kapal atau sedang dipegang).
 function TreasureItemService:GetSecured(): { Instance }
 	return crewList:GetChildren()
 end
 
--- Ambil satu peti dari kapal untuk dijual: petinya hilang, nilainya dikembalikan (nil = entri tidak berlaku lagi).
+-- Pembawa peti ini; nil = di dek kapal (atau entri tidak berlaku).
+function TreasureItemService:GetHolder(entry: Instance): Player?
+	for _, item in items do
+		if item.Entry == entry then
+			return item.Holder
+		end
+	end
+	return nil
+end
+
+-- Ambil satu peti milik kru untuk dijual: petinya hilang, nilainya dikembalikan (nil = entri tidak berlaku lagi).
 function TreasureItemService:Consume(entry: Instance): number?
 	for index, item in items do
 		if item.Entry == entry then
+			if item.Holder then
+				stopCarry(item.Holder)
+			end
 			table.remove(items, index)
 			detach(item)
+			disclaim(item)
 			item.Model:Destroy()
 			return TreasureConfig.Treasures[item.TreasureId].Gold
 		end
@@ -281,8 +315,9 @@ end
 local function onShipSunk()
 	for index = #items, 1, -1 do
 		local item = items[index]
-		if item.OnShip and item.Entry then
+		if item.OnShip and not item.Holder then
 			detach(item)
+			disclaim(item)
 			item.Model:Destroy()
 			table.remove(items, index)
 		end

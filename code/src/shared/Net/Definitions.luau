@@ -33,10 +33,12 @@ local Definitions: { [string]: Definition } = {
 	-- Notifikasi personal: undangan masuk, permintaan join, di-kick, gagal teleport, dll.
 	CrewNotify = { Kind = "Event", Direction = "ServerToClient", Places = { "Lobby" } },
 
-	-- Main Game: aksi Bag, Hotbar, stok kapal, dan galian (Equip, UseTool, Eat, Transfer, PlaceTreasure).
+	-- Main Game: aksi Bag, Hotbar, stok kapal, galian, dan Gold (Equip, UseTool, Eat, Transfer, PlaceTreasure,
+	-- SellTreasure, BuyGood, GiveGold).
 	-- Argumen: (action: string, value: any?) -> { Ok: boolean, Error: string? }. Server memvalidasi semuanya.
 	InventoryAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Game" } },
-	-- Umpan balik Main Game: { Type: string, ... } (Received, MapFound, Dig, ChestFound, TreasureSecured).
+	-- Umpan balik Main Game: { Type: string, ... } (Received, MapFound, Dig, ChestFound, TreasureSecured,
+	-- TreasureSold, GoodBought, GoldReceived).
 	GameNotify = { Kind = "Event", Direction = "ServerToClient", Places = { "Game" } },
 	-- Panel developer. Hanya ditangani server di Studio (DevService); di game rilis tidak ada penerimanya.
 	-- Argumen: (action: string, value: any?) -> { Ok: boolean, Error: string? }.

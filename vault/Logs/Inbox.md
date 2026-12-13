@@ -15,5 +15,11 @@ Tempat menampung ide cepat dan detail yang masih perlu diputuskan sebelum implem
 8. **Tenda ke-4 Outpost Plaza — SELESAI (user 2026-12-13):** cukup 3 post ([[Core_Loop_and_Progression]]).
 9. **Stok Crew AI bergilir ([[Entities_and_AI]]):** berapa lama satu stok bertahan dan berapa high-tier yang tampil? Titik yang tersedia 3. Stoknya sama untuk semua pemain, atau berbeda per pemain? *(AI: saran sama untuk semua, karena NPC-nya terlihat bersama.)*
 10. **Post-MVP (Deferred):** Fitur **Paid Courier** ([[Systems_and_UX]]) ditunda sampai pasca-MVP (nama tematik & lokasi penyimpanan di Fort akan ditentukan saat fitur ini diaktifkan).
+11. **Black Pearl Chest ([[Map_and_Exploration]] bagian 5):** Berapa peluang munculnya tanpa boost? Chest-nya digali lewat tanda X, terlihat di pulau, atau di laut? Apakah pemain yang baru masuk setelah chest ditemukan ikut mendapat? *(AI: saran tidak, supaya tidak ada yang keluar-masuk sesi demi Black Pearl.)*
+12. **Server Boost ([[Core_Loop_and_Progression]] bagian 7):**
+    - "Server" yang dimaksud server Lobby (16 pemain) atau sesi Main Game? *(AI: diasumsikan Lobby, karena jaminannya hangus kalau tidak segera bermain.)*
+    - Chest tetap maks 1 per sesi walaupun beberapa pemain punya jaminan. Jaminan siapa yang terpakai? *(AI: saran satu saja, sisanya disimpan.)*
+    - Harga Robux, tempat memajang nama kontributor, dan lama pajangannya belum ditentukan.
+    - *(AI)* Isi 5–50 membuat pembeli bisa merasa rugi. Alternatif: chest dari boost berisi jumlah tetap yang ditulis sebelum beli, sehingga unsur acaknya hilang.
 
 ---

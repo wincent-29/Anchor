@@ -1,5 +1,5 @@
 --!strict
--- Pembuat benda pulau GREYBOX (Design Backlog GM-08 & GM-09). Model final diletakkan di
+-- Pembuat benda pulau GREYBOX (Design Backlog GM-08, GM-09, GM-12). Model final diletakkan di
 -- ServerStorage.Assets.Props.<Kind> (Model dengan PrimaryPart "Root" di dasar benda); kode tidak perlu berubah.
 -- Part bernama "Loot" disembunyikan saat isinya habis.
 
@@ -17,6 +17,7 @@ local FRUIT = Color3.fromRGB(240, 170, 50)
 local DIRT = Color3.fromRGB(140, 108, 72)
 local RED = Color3.fromRGB(190, 40, 40)
 local STONE = Color3.fromRGB(128, 126, 120)
+local PURPLE = Color3.fromRGB(120, 72, 150)
 local UPRIGHT = CFrame.Angles(0, 0, math.rad(90)) -- silinder Part memanjang di sumbu X
 
 local Material = Enum.Material
@@ -83,6 +84,27 @@ local function treasureMark(): { Part }
 	return parts
 end
 
+-- Balok berwarna + tulisan; cukup dikenali.
+local function merchant(): { Part }
+	local body = part("Body", Vector3.new(3, 6, 3), CFrame.new(0, 3, 0), PURPLE, Material.SmoothPlastic)
+	local sign = Instance.new("BillboardGui")
+	sign.Name = "Sign"
+	sign.Size = UDim2.fromScale(8, 2)
+	sign.StudsOffset = Vector3.new(0, 4.5, 0)
+	sign.MaxDistance = 250
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Text = "Merchant"
+	label.TextColor3 = GOLD
+	label.TextStrokeTransparency = 0.3
+	label.Font = Enum.Font.GothamBold
+	label.TextScaled = true
+	label.Parent = sign
+	sign.Parent = body
+	return { body }
+end
+
 local BUILDERS: { [string]: () -> { Part } } = {
 	Barrel = function()
 		return {
@@ -107,6 +129,7 @@ local BUILDERS: { [string]: () -> { Part } } = {
 	FruitTree = fruitTree,
 	TreasureMapItem = mapItem,
 	TreasureMark = treasureMark,
+	Merchant = merchant,
 }
 
 -- Model siap pakai di `cframe` (dasar benda menempel di titik itu), belum diberi Parent.

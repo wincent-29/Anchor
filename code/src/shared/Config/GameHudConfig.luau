@@ -30,6 +30,15 @@ return {
 		Gap = 6,
 	},
 
+	-- Panel Merchant (Sell & Buy berdampingan).
+	Merchant = {
+		SectionWidth = 310, -- piksel
+		CompactSectionWidth = 270,
+		Height = 400,
+		CompactHeight = 280,
+		RowHeight = 48,
+	},
+
 	-- Ikon kapal dengan cincin HP.
 	ShipHealth = {
 		SegmentHealth = 300, -- 1 sektor cincin = HP sebanyak ini

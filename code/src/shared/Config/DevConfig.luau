@@ -6,6 +6,8 @@ return {
 	WalkSpeed = { Default = 16, Min = 5, Max = 200 }, -- studs/dtk
 	ItemAmount = { Default = 10, Min = 1, Max = 5000 }, -- dipotong sesuai ruang Bag / stok kapal
 
+	GoldAmount = { Default = 500, Min = 1, Max = 100000 },
+
 	FlyMaxForce = 1e6, -- cukup mengalahkan gravitasi & kontrol jalan Humanoid
 
 	-- Pencarian laut kosong untuk memanggil kapal.

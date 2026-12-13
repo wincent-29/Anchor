@@ -1,5 +1,5 @@
 --!strict
--- Bar kecil di tengah atas: jumlah kru + kecepatan kapal dalam satu baris, dan peringatan di bawahnya.
+-- Bar kecil di tengah atas: jumlah kru + Gold + kecepatan kapal dalam satu baris, dan peringatan di bawahnya.
 -- Tiap controller mengisi bagiannya sendiri. GREYBOX (Design Backlog GM-01 & GM-03).
 -- Kontrak UI final: ScreenGui "TopBar" > Frame "Container" > TextLabel "Label"; TextLabel "Warning".
 
@@ -8,7 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
 
-local ORDER = { "Crew", "Ship" }
+local ORDER = { "Crew", "Gold", "Ship" }
 local SEPARATOR = "   |   "
 
 local TopBar = {}

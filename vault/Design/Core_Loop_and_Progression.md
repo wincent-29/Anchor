@@ -66,9 +66,9 @@
 ## 4. Mata Uang & Metagame Permanen
 | Currency | Sifat | Sumber | Kegunaan Utama |
 | :--- | :--- | :--- | :--- |
-| **Gold** | Per-sesi (hilang saat sesi berakhir) | Jual Treasure, drop musuh, peti/misi | Merchant Fort, upgrade Fort, beli Garrison NPC, [[Systems_and_UX\|Paid Courier]] |
+| **Gold** | Per-sesi & per pemain (hilang saat sesi berakhir) | Jual Treasure (dibagi rata ke semua pemain), drop musuh, peti/misi | Merchant Fort, upgrade Fort, beli Garrison NPC, [[Systems_and_UX\|Paid Courier]] |
 | **Pearl** | Permanen (Lobby) | Akhir sesi (menang/kalah) & skor | Upgrade stat permanen (Buff), komponen kapal, buka Ship Crew AI, kosmetik (kapal, senjata, baju) |
-| **Black Pearl** | Premium / Langka (**tidak grindable**) | Quest, Event, & **pembelian Robux** | Gacha Reroll Stats, item/class langka |
+| **Black Pearl** | Premium / Langka (**tidak grindable**) | Quest, Event, Black Pearl Chest yang sangat langka ([[Map_and_Exploration]]), & **pembelian Robux** | Gacha Reroll Stats, item/class langka |
 
 - **Formula Hadiah Akhir Sesi (Pearl & EXP):**
   - `30%` Performa pemain + `40%` Sejauh mana progres layer/pulau + `30%` Total value musuh yang dikalahkan.
@@ -102,4 +102,8 @@
 - **Black Pearl (Robux):** Dapat dibeli menggunakan Robux (selain dari Quest & Event).
 - **Item Premium Eksklusif (Paywall / Non-Grindable):** Kapal premium, meriam premium, dll.
 - **Buff Premium:** Buff permanen khusus berbayar.
+- **Server Boost (ide user 2026-12-13, Planned):** Boost *luck* yang **menjamin** Black Pearl Chest ([[Map_and_Exploration]] bagian 5) muncul di sesi.
+  - **Pembeli:** efeknya lebih lama, misalnya sampai **3 sesi**, dan namanya dipajang sebagai **Server Boost Contributor**.
+  - **Semua pemain lain di server yang sama:** mendapat **1x jaminan** dengan waktu terbatas. Jika tidak bermain dalam, misalnya, **10 menit**, jaminannya hangus.
+  - *(AI)* Isi chest acak (5–50) dan jaminannya dibeli dengan Robux, jadi ini kemungkinan besar termasuk *paid random item* Roblox: cek `PolicyService` (`ArePaidRandomItemsRestricted`) di server, tampilkan peluang tiap hasil dalam persen sebelum beli, dan sediakan alternatif untuk pemain yang dibatasi. Masalah terbuka: [[Inbox]] #12.
 - **Instant Revive:** `10 Robux` untuk langsung bangkit dengan Full HP saat *Incapacitate* ([[Systems_and_UX]]).

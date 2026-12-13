@@ -238,6 +238,24 @@ function TreasureItemService:Spawn(treasureId: string, cframe: CFrame): Item
 	return item
 end
 
+-- Daftar peti milik kru yang sedang ada di kapal.
+function TreasureItemService:GetSecured(): { Instance }
+	return crewList:GetChildren()
+end
+
+-- Ambil satu peti dari kapal untuk dijual: petinya hilang, nilainya dikembalikan (nil = entri tidak berlaku lagi).
+function TreasureItemService:Consume(entry: Instance): number?
+	for index, item in items do
+		if item.Entry == entry then
+			table.remove(items, index)
+			detach(item)
+			item.Model:Destroy()
+			return TreasureConfig.Treasures[item.TreasureId].Gold
+		end
+	end
+	return nil
+end
+
 -- Alat uji (DevService): munculkan peti langsung di tangan pemain.
 function TreasureItemService:GiveTo(player: Player, treasureId: string): boolean
 	local root, humanoid = CharacterCheck.aliveRoot(player)

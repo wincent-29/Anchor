@@ -81,6 +81,7 @@
 - **Action Menu (Klik/Tap Teman Kru atau Ship Crew AI):**
   - `Give Item`: Memberikan resource atau tools ke mereka (*one-way*, tidak bisa mengambil dari mereka).
   - `Heal`: *Force-feed* makanan untuk menyembuhkan mereka.
+  - `Give Gold` (ide user 2026-12-13, nama tombol *(AI)*): Mengirim Gold milik sendiri ke pemain lain. Hanya untuk pemain, tidak untuk Ship Crew AI *(AI)*. Jumlah dan saldo divalidasi server. Sementara (greybox) tombolnya ada di panel Backpack saat dibuka di dekat teman.
 
 ## 3. Tutorial On-the-Go & Global Timer UI
 - **Tutorial Mandatory Non-Locking:**

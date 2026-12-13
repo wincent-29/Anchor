@@ -1,0 +1,65 @@
+--!strict
+-- Merchant (vault Design/Ship_and_Fortress bagian 5). Semua harga & stok awal *(AI)*.
+-- * Barang baru     = 1 entri di Goods + GoodsOrder, lalu masukkan ke Stock merchant yang menjualnya.
+-- * Merchant baru   = 1 entri di Merchants, lalu tentukan letaknya di Fortress / Islands.
+-- * Stok milik bersama (semua pemain) dan terisi penuh lagi tiap Balancing.MerchantResetInterval detik.
+
+-- Kind = cara barang diberikan ke pembeli (GRANTERS di MerchantService). "Resource": Item = nama resource.
+export type Good = { DisplayName: string, Kind: string, Item: string, Price: number }
+export type MerchantInfo = {
+	DisplayName: string,
+	BuysTreasure: boolean, -- true = kru bisa menjual Treasure di sini
+	PriceMultiplier: number, -- pengali harga beli barang
+	Stock: { [string]: number }, -- barang yang dijual & jumlah stok penuhnya
+}
+export type IslandMerchants = {
+	Merchant: string,
+	MinPerMap: number,
+	MaxPerMap: number,
+	Chance: { [string]: number },
+}
+
+return {
+	GoodsOrder = { "Wood", "Food", "Cannonball", "Bullet" }, -- urutan tampil di panel
+
+	Goods = {
+		Wood = { DisplayName = "Wood", Kind = "Resource", Item = "Wood", Price = 5 },
+		Food = { DisplayName = "Food", Kind = "Resource", Item = "Food", Price = 10 },
+		Cannonball = { DisplayName = "Cannonball", Kind = "Resource", Item = "Cannonball", Price = 8 },
+		Bullet = { DisplayName = "Bullet", Kind = "Resource", Item = "Bullet", Price = 3 },
+	} :: { [string]: Good },
+
+	Merchants = {
+		Fortress = {
+			DisplayName = "Merchant",
+			BuysTreasure = true,
+			PriceMultiplier = 1,
+			Stock = { Wood = 40, Food = 20, Cannonball = 40, Bullet = 72 },
+		},
+		-- Merchant di pulau besar: stok lebih terbatas (keputusan user 2026-12-13).
+		Island = {
+			DisplayName = "Island Trader",
+			BuysTreasure = false,
+			PriceMultiplier = 1,
+			Stock = { Wood = 10, Food = 5, Cannonball = 10, Bullet = 24 },
+		},
+	} :: { [string]: MerchantInfo },
+
+	-- Merchant tetap di Fortress. Offset dari pusat permukaan Fort (studs); dermaga ada di arah -Z.
+	Fortress = { Merchant = "Fortress", Offset = Vector3.new(16, 0, -26) },
+
+	-- Merchant acak di pulau. Chance = peluang per pulau menurut tipenya (tipe tanpa entri = tidak pernah).
+	Islands = {
+		Merchant = "Island",
+		MinPerMap = 1, -- dipaksa muncul bila semua pulau gagal diundi (selama ada pulau yang memenuhi syarat)
+		MaxPerMap = 2,
+		Chance = { Type3 = 0.6 },
+	} :: IslandMerchants,
+
+	OpenDistance = 10, -- panel terbuka otomatis (studs)
+	CloseDistance = 15, -- panel tertutup & transaksi ditolak di luar jarak ini (studs)
+	ShipSellDistance = 140, -- kapal harus sedekat ini ke merchant agar Treasure bisa dijual (studs)
+	ShipCheckInterval = 0.5, -- detik antar pengecekan kapal untuk tampilan panel
+
+	BuyAmounts = { 1, 5 }, -- tombol beli; dipotong otomatis sesuai stok, Gold, dan ruang Backpack
+}

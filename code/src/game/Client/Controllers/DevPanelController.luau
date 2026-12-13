@@ -240,6 +240,7 @@ local function buildTeleport()
 	header("TELEPORT")
 	row({ command("Fortress", "Teleport", "Fortress"), command("Ship Deck", "Teleport", "Ship") })
 	row({ command("Next Island", "Teleport", "NextIsland"), command("Nearest X", "Teleport", "NearestMark") })
+	row({ command("Next Merchant", "Teleport", "NextMerchant") })
 end
 
 local function buildItems()
@@ -292,6 +293,14 @@ local function buildItems()
 		end),
 	})
 
+	local goldBox, readGold = numberBox("GoldAmount", DevConfig.GoldAmount)
+	row({
+		button("+ Gold", function()
+			run("GiveGold", readGold())
+		end),
+		goldBox,
+	})
+
 	local ids: { string } = {}
 	for id in Config.Treasure.Treasures do
 		table.insert(ids, id)
@@ -326,6 +335,7 @@ end
 local function buildWorld()
 	header("WORLD")
 	row({ command("Reveal All X", "RevealMaps"), command("Refill Containers", "RefillContainers") })
+	row({ command("Restock Merchants", "RestockMerchants") })
 end
 
 local function shipHealth(): number

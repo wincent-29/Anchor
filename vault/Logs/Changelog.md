@@ -5,6 +5,15 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-13 — Merchant & Gold per Pemain (Main Game, `GM-12` greybox)
+- **Tipe:** `Feature` greybox (baru: server `MerchantService`, `GoldService`; klien `MerchantController`, `GoldController`, `Ui/MerchantPanel`, `Ui/Panels`; `GameShared/TradeMath`; `Config.Merchant`, `Config.Gold`)
+- **Keputusan user:** Gold terpisah per pemain, hasil jual dibagi rata ke semua pemain, Gold bisa dikirim ke teman. Merchant juga muncul di beberapa pulau besar dengan stok lebih terbatas; sistemnya modular.
+- **Isi:** panel terbuka otomatis saat mendekat; jual satu / semua peti (peti di dek ikut hilang); beli 4 resource dengan stok bersama yang terisi lagi tiap 5 menit; kirim 10/50/100 Gold lewat panel Backpack di dekat teman; Gold di bar atas. Panel dev: `+ Gold`, `Next Merchant`, `Restock Merchants`.
+- **Cara mengatur:** semua di `MerchantConfig`. Barang baru = 1 entri `Goods`; merchant baru = 1 entri `Merchants`; jenis barang selain resource = 1 entri `GRANTERS` di `MerchantService`.
+- **Kontrak baru:** aksi `SellTreasure`, `BuyGood`, `GiveGold` di Remote `InventoryAction`; `GameNotify` tipe `TreasureSold`, `GoodBought`, `GoldReceived`; Attribute Player `Gold`; Tag `Merchant`.
+- **Keputusan *(AI)*, menunggu user:** merchant pulau hanya menjual barang dan tidak membeli Treasure; pulau besar = Tipe 3 (peluang 60%, 1–2 per peta); kapal harus ≤ 140 stud untuk menjual; pembagian dibulatkan ke atas per peti; hanya pemain yang sedang online mendapat bagian; semua harga & stok.
+- **Teruji (Play, 1 pemain, PC & simulasi iPhone 17 Pro):** jual, beli, stok habis, restock lewat panel dev, kapal jauh/tenggelam, 6 permintaan jual serentak dibayar sekali, permintaan tidak sah ditolak. **Belum:** pembagian & kirim Gold dengan 2+ pemain, restock otomatis setelah 5 menit, gamepad, HP asli.
+
 ## 2026-12-13 — Panel Developer (Main Game, hanya Studio)
 - **Tipe:** `Feature` alat uji (baru: server `DevService`, `World/SeaFinder`; klien `DevPanelController`; `GameShared/FlySimulation`; `Config.Dev`)
 - **Isi (tombol `F2` atau `DEV`):** terbang + kecepatan, kecepatan jalan, kebal, pulihkan HP; lompat ke Layer 1..n / Final (maju & mundur, bisa ikut membawa kapal); teleport Fortress, kapal, pulau berikutnya, X terdekat; isi/kosongkan Backpack & stok kapal, Treasure langsung di tangan; panggil kapal ke laut terdekat, ke dermaga, atur HP, tenggelamkan; munculkan semua X, isi ulang container.
@@ -37,15 +46,10 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Skrip:** helper bersama dipindah dari `crew_hall.py` ke `parts.py` (hasil Crew Hall tetap 26.492 tris). 2 palem & 2 semak digeser.
 - **Teruji (Play, 1 pemain):** tangga & lantai panggung, masuk ke tiga post, naik ke alas kedua papan, 16 slip tetap. **Belum:** performa HP, 2+ pemain, NPC, kode `LobbyStation`, data leaderboard, patung avatar.
 
-## 2026-12-13 — Suara Tombol HUD (Lobby)
-- **Tipe:** `Feature` (`shared/Ui/UiSound` baru, `shared/Ui/HudMotion`, `UiConfig.Sound`; sumber `code/assets/audio/ui/`)
-- **Keputusan user:** klik mekanis kering & pendek; hover sangat pelan; tanpa bunyi kuningan nyaring. Pilihan: `Hover1`, `Open1` (dibuat di ElevenLabs); tutup memakai `Open2` dengan `Pitch` 1,15 karena `Close1` terlalu nge-bass.
-- **Cara kerja:** `HudMotion` memanggil `UiSound` saat hover, klik, serta buka/tutup modal & popover, jadi semua tombol HUD dan Play Menu ikut. Satu klik = satu bunyi (prioritas `Open` > `Close` > `Click`). Memakai Audio API (`AudioPlayer`), nada acak ±4%. Hover hanya untuk mouse.
-- **Teruji (Play, 1 pemain):** Logbook dan modal info (hover, buka, tutup) memicu suara yang benar. **Belum:** tombol di dalam Play Menu, HP, hasil moderasi audio Roblox.
-
 ---
 
 # Daftar Judul di Arsip ([[Changelog_Archive]])
+- 2026-12-13 — Suara Tombol HUD (Lobby)
 - 2026-12-13 — Laut Baru & Fix Tekstur Bergeser (kedua place, menutup BUG-002 & BUG-005)
 - 2026-12-13 — Tavern Dirombak Jadi Crew Hall (`LB-15`, `LB-09`)
 - 2026-12-13 — Bangunan Tavern Lobby Terpasang (`LB-15` bangunan, `LB-09` meja peta)

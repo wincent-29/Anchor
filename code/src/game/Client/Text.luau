@@ -1,5 +1,5 @@
 --!strict
--- Semua teks pemain untuk Bag, Hotbar, stok kapal, map, dan peta harta (bahasa Inggris).
+-- Semua teks pemain untuk Bag, Hotbar, stok kapal, map, peta harta, dan Merchant (bahasa Inggris).
 
 return {
 	Panel = {
@@ -8,11 +8,28 @@ return {
 		TakeAll = "Take All",
 		StoreAll = "Store All",
 		GiveAll = "Give All",
+		GiveGold = "%d Gold",
 	},
 	TopBar = {
 		Crew = "Crew %d/%d",
 		Speed = "%d kn",
 		SpeedChanging = "%d > %d kn",
+		Gold = "%d Gold",
+	},
+	Merchant = {
+		Sell = "Sell Treasure",
+		Buy = "Buy Supplies",
+		SellOne = "Sell",
+		SellAll = "Sell All",
+		BuyAmount = "x%d",
+		Treasure = "%s\n%d Gold",
+		TreasureSplit = "%s\n%d Gold (%d each)",
+		Title = "%s   %d Gold", -- nama merchant, Gold milik sendiri
+		Good = "%s\n%d Gold  (%d left)",
+		GoodSoldOut = "%s\nSold out",
+		Restock = "New stock in %d:%02d",
+		NoTreasure = "No treasure aboard your ship.",
+		ShipAway = "Bring your ship close to sell treasure.",
 	},
 	Map = {
 		Title = "Sea Chart",
@@ -29,6 +46,10 @@ return {
 		MapFound = "%s found a treasure map! Follow the X.",
 		TreasureSecured = "%s secured aboard! (%d Gold)",
 		ChestFound = "%s dug up a treasure!",
+		TreasureSoldOne = "%s sold a treasure! +%d Gold for everyone",
+		TreasureSold = "%s sold %d treasures! +%d Gold for everyone",
+		GoodBought = "+%d %s (-%d Gold)",
+		GoldReceived = "%s gave you %d Gold",
 	},
 
 	-- Kode Error dari server. Kode yang tidak terdaftar (mis. Cooldown) tidak ditampilkan.
@@ -40,6 +61,10 @@ return {
 		NothingToStore = "Your backpack is empty.",
 		FullHealth = "You're already at full health.",
 		HandsFull = "Your hands are full.",
+		NotEnoughGold = "You don't have enough Gold.",
+		SoldOut = "That's sold out. Come back later.",
+		ShipAway = "Bring your ship close to sell treasure.",
+		NoTreasure = "There's no treasure to sell.",
 		NoGround = "You can't place it here.",
 	} :: { [string]: string },
 }

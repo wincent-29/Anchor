@@ -16,7 +16,9 @@ local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local SeaFinder = require(script.Parent.Parent.World.SeaFinder)
 local BeaconService = require(script.Parent.BeaconService)
 local ContainerService = require(script.Parent.ContainerService)
+local GoldService = require(script.Parent.GoldService)
 local InventoryService = require(script.Parent.InventoryService)
+local MerchantService = require(script.Parent.MerchantService)
 local ShipService = require(script.Parent.ShipService)
 local StorageService = require(script.Parent.StorageService)
 local TreasureItemService = require(script.Parent.TreasureItemService)
@@ -28,6 +30,7 @@ local ResourcesConfig = Config.Resources
 
 local FLY_PRIORITY = 1500 -- di atas kontrol karakter, di bawah kemudi kapal
 local FLY_KEYS = { Up = Enum.KeyCode.Space, Down = Enum.KeyCode.LeftControl }
+local MERCHANT_OFFSET = CFrame.new(0, 0, -6) -- berdiri di samping merchant, bukan di atasnya
 local RAY_HEIGHT = 200 -- awal raycast pencari pijakan (studs)
 
 type Handler = (player: Player, value: any) -> (boolean, string?)
@@ -37,6 +40,7 @@ local DevService = {}
 local walkSpeeds: { [Player]: number } = {}
 local godMode: { [Player]: boolean } = {}
 local islandIndex: { [Player]: number } = {}
+local merchantIndex: { [Player]: number } = {}
 
 -- ===== Persiapan pemain =====
 
@@ -192,6 +196,13 @@ local TELEPORTS: { [string]: (player: Player) -> (boolean, string?) } = {
 		islandIndex[player] = index
 		return teleport(player, centerOf(islands[index]))
 	end,
+	-- Bergiliran; yang pertama selalu merchant Fortress.
+	NextMerchant = function(player)
+		local models = MerchantService:GetModels()
+		local index = (merchantIndex[player] or 0) % #models + 1
+		merchantIndex[player] = index
+		return teleport(player, (models[index]:GetPivot() * MERCHANT_OFFSET).Position)
+	end,
 	NearestMark = function(player)
 		local root = CharacterCheck.aliveRoot(player)
 		local mark = root and TreasureService:GetNearestMark(root.Position)
@@ -326,6 +337,15 @@ local HANDLERS: { [string]: Handler } = {
 		return TreasureItemService:GiveTo(player, treasureId), "HandsFull"
 	end,
 
+	GiveGold = function(player, amount)
+		local limits = DevConfig.GoldAmount
+		if not Guard.isIntegerInRange(amount, limits.Min, limits.Max) then
+			return false, "Invalid"
+		end
+		GoldService:Add(player, amount)
+		return true, nil
+	end,
+
 	CallShip = function(player)
 		local root = CharacterCheck.aliveRoot(player)
 		if not root then
@@ -348,6 +368,10 @@ local HANDLERS: { [string]: Handler } = {
 		TreasureService:RevealAll(player)
 		return true, nil
 	end,
+	RestockMerchants = function()
+		MerchantService:RestockAll()
+		return true, nil
+	end,
 	RefillContainers = function()
 		ContainerService:RefillAll()
 		return true, nil
@@ -362,6 +386,7 @@ function DevService:Start()
 	Players.PlayerAdded:Connect(onPlayer)
 	Players.PlayerRemoving:Connect(function(player)
 		walkSpeeds[player], godMode[player], islandIndex[player] = nil, nil, nil
+		merchantIndex[player] = nil
 	end)
 	for _, player in Players:GetPlayers() do
 		onPlayer(player)

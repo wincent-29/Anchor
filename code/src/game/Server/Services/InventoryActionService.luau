@@ -10,7 +10,9 @@ local Guard = require(ReplicatedStorage.Shared.Utils.Guard)
 local RateLimiter = require(ReplicatedStorage.Shared.Utils.RateLimiter)
 local FoodService = require(script.Parent.FoodService)
 local GameSessionService = require(script.Parent.GameSessionService)
+local GoldService = require(script.Parent.GoldService)
 local HotbarService = require(script.Parent.HotbarService)
+local MerchantService = require(script.Parent.MerchantService)
 local TransferService = require(script.Parent.TransferService)
 local TreasureItemService = require(script.Parent.TreasureItemService)
 local TreasureService = require(script.Parent.TreasureService)
@@ -64,6 +66,35 @@ local HANDLERS: { [string]: Handler } = {
 	end,
 	PlaceTreasure = function(player)
 		return TreasureItemService:Place(player)
+	end,
+	-- value = { Merchant: Model, Entry: Configuration? (nil = jual semua) }.
+	SellTreasure = function(player, request)
+		if type(request) ~= "table" or typeof(request.Merchant) ~= "Instance" then
+			return false, "Invalid"
+		end
+		if request.Entry ~= nil and typeof(request.Entry) ~= "Instance" then
+			return false, "Invalid"
+		end
+		return MerchantService:SellTreasure(player, request)
+	end,
+	-- value = { Merchant: Model, Good: string, Amount: number }.
+	BuyGood = function(player, request)
+		if
+			type(request) ~= "table"
+			or typeof(request.Merchant) ~= "Instance"
+			or not Guard.isOneOf(request.Good, Config.Merchant.GoodsOrder)
+			or not Guard.isOneOf(request.Amount, Config.Merchant.BuyAmounts)
+		then
+			return false, "Invalid"
+		end
+		return MerchantService:BuyGood(player, request)
+	end,
+	-- value = { Target: Player, Amount: number }.
+	GiveGold = function(player, request)
+		if type(request) ~= "table" or typeof(request.Target) ~= "Instance" or not request.Target:IsA("Player") then
+			return false, "Invalid"
+		end
+		return GoldService:Give(player, request)
 	end,
 }
 

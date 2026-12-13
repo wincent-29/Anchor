@@ -85,6 +85,11 @@ Struktur Layer (3 Layer):        Contoh Hasil Generate:
   - Begitu diletakkan di kapal, peti **otomatis masuk daftar harta kru**. Penjualan lewat panel Merchant: [[Ship_and_Fortress]] bagian 5.
   - Nilai **Gold tetap** per jenis. Angka awal *(AI)*: Old Chest 100, Sailor's Chest 200, Captain's Chest 350, Royal Chest 700 (`Config.Treasure`).
   - *(AI)* Membawa peti memperlambat jalan 30% dan tool tidak bisa dipakai. Duduk di kemudi menaruh peti otomatis. Pembawa mati atau keluar saat di laut: peti kembali ke letak aman terakhirnya. Kapal tenggelam: peti di dek hilang.
+- **Black Pearl Chest (ide user 2026-12-13, Planned; nama *(AI)*):**
+  - Chest yang **sangat langka**, maksimal **1 per sesi**. Berbeda dari Treasure biasa: isinya **Black Pearl**, bukan Gold.
+  - Jumlahnya bervariasi, **5–50 Black Pearl**.
+  - **Tidak dibagi rata.** Setiap pemain di sesi mendapat jumlah penuh. Contoh: isi 10 = semua pemain masing-masing mendapat 10.
+  - Peluang munculnya bisa dijamin lewat **Server Boost** ([[Core_Loop_and_Progression]] bagian 7).
 - **Minimap *(AI)*:** lingkaran kecil di kiri atas, utara selalu di atas. Map penuh dibuka lewat minimap atau tombol `M`. Pulau di layer terkunci dan Final Island yang belum terbuka tidak ditampilkan.
 
 ## 6. Random Events di Lautan

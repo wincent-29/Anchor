@@ -4,6 +4,7 @@
 -- Tanpa sumber, hanya Backpack yang tampil dan mengetuk Food = makan. GREYBOX (Design Backlog GM-11).
 -- Kontrak UI final: ScreenGui "InventoryPanel" > Frame "Panel" > TextButton "CloseButton",
 --   Frame "Source" & "Backpack" (TextLabel "Title", ScrollingFrame "Slots", TextButton "AllButton").
+--   "Source" > Frame "GoldRow" (tombol kirim Gold; hanya tampil saat sumbernya teman kru).
 
 local CollectionService = game:GetService("CollectionService")
 local GuiService = game:GetService("GuiService")
@@ -19,6 +20,7 @@ local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
 local GameInput = require(script.Parent.Parent.GameInput)
 local InventoryClient = require(script.Parent.Parent.InventoryClient)
 local Text = require(script.Parent.Parent.Text)
+local Panels = require(script.Parent.Parent.Ui.Panels)
 local SlotGrid = require(script.Parent.Parent.Ui.SlotGrid)
 
 local HudConfig = Config.GameHud
@@ -28,6 +30,7 @@ local ResourcesConfig = Config.Resources
 local HEADER = 40
 local FOOTER = 52
 local MARGIN = 8
+local PANEL_NAME = "Inventory"
 
 local player = Players.LocalPlayer
 
@@ -49,6 +52,7 @@ local InventoryPanelController = {}
 local panel: Frame
 local sourceSection: Section
 local bagSection: Section
+local goldRow: Frame
 local source: Source? = nil
 
 local function transfer(take: boolean, resource: string?)
@@ -128,10 +132,12 @@ local function close()
 	source = nil
 	panel.Visible = false
 	GuiService.SelectedObject = nil
+	Panels.closed(PANEL_NAME)
 end
 
 local function open(target: Source?)
 	close()
+	Panels.opened(PANEL_NAME, close)
 	source = target
 	sourceSection.Frame.Visible = target ~= nil
 	if target then
@@ -142,6 +148,7 @@ local function open(target: Source?)
 	end
 	bagSection.AllButton.Visible = target ~= nil and target.CanStore
 	local giving = target ~= nil and target.Target:IsA("Player")
+	goldRow.Visible = giving
 	bagSection.AllButton.Text = if giving then Text.Panel.GiveAll else Text.Panel.StoreAll
 	panel.Visible = true
 	layout()
@@ -256,6 +263,30 @@ local function buildSection(name: string, title: string, onSlot: (string) -> (),
 	return { Frame = frame, Title = titleLabel, Grid = grid, AllButton = allButton }
 end
 
+-- Menempati letak "AllButton" milik sumber, yang tidak tampil saat memberi ke teman.
+local function buildGoldRow(parent: Frame): Frame
+	local frame = Greybox.frame("GoldRow", {
+		BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.fromScale(0, 1),
+		Size = UDim2.new(1, 0, 0, 44),
+		Visible = false,
+	}, parent)
+	local amounts = Config.Gold.GiveAmounts
+	for index, amount in amounts do
+		Greybox.button(`Give{amount}`, Text.Panel.GiveGold:format(amount), function()
+			if source and source.Target:IsA("Player") then
+				InventoryClient.request("GiveGold", { Target = source.Target, Amount = amount })
+			end
+		end, {
+			Position = UDim2.fromScale((index - 1) / #amounts, 0),
+			Size = UDim2.new(1 / #amounts, -4, 1, 0),
+			BackgroundColor3 = Greybox.Colors.Primary,
+		}, frame)
+	end
+	return frame
+end
+
 local function build()
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "InventoryPanel"
@@ -276,6 +307,7 @@ local function build()
 	end, function()
 		transfer(true)
 	end)
+	goldRow = buildGoldRow(sourceSection.Frame)
 	bagSection = buildSection("Backpack", Text.Panel.Backpack, function(resource)
 		if source then
 			if source.CanStore then

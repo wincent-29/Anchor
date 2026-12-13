@@ -8,9 +8,12 @@ local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
+local Panels = require(script.Parent.Panels)
 
 local FeedConfig = Config.GameHud.Feed
 local FADE = TweenInfo.new(0.3)
+local TOP = 128 -- jarak dari tepi atas (piksel)
+local TOP_WITH_PANEL = 36 -- naik saat ada panel terbuka supaya tidak menutupi barisnya
 
 local Feed = {}
 
@@ -25,11 +28,11 @@ local function getList(): Frame
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "FeedHud"
 	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 8 -- di atas panel item & Merchant supaya pesan error tetap terbaca di layar HP
 	local frame = Instance.new("Frame")
 	frame.Name = "List"
 	frame.BackgroundTransparency = 1
 	frame.AnchorPoint = Vector2.new(0.5, 0)
-	frame.Position = UDim2.new(0.5, 0, 0, 128)
 	frame.Size = UDim2.fromOffset(340, 90)
 	local layout = Instance.new("UIListLayout")
 	layout.Padding = UDim.new(0, 4)
@@ -51,20 +54,26 @@ local function remove(entry: TextLabel)
 end
 
 function Feed.push(text: string, color: Color3?)
+	local frame = getList()
+	frame.Position = UDim2.new(0.5, 0, 0, if Panels.isFree() then TOP else TOP_WITH_PANEL)
 	order += 1
 	local entry = Greybox.label("Entry", text, {
 		Size = UDim2.new(1, 0, 0, 26),
 		LayoutOrder = order,
 		TextColor3 = color or Greybox.Colors.Text,
 		TextStrokeTransparency = 0.4,
-	}, getList())
+		BackgroundColor3 = Greybox.Colors.Panel,
+		BackgroundTransparency = 0.3,
+	}, frame)
 	table.insert(entries, entry)
 	while #entries > FeedConfig.MaxEntries do
 		remove(entries[1])
 	end
 	task.delay(FeedConfig.Lifetime, function()
 		if entry.Parent then
-			TweenService:Create(entry, FADE, { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+			TweenService
+				:Create(entry, FADE, { TextTransparency = 1, TextStrokeTransparency = 1, BackgroundTransparency = 1 })
+				:Play()
 			task.wait(FADE.Time)
 			remove(entry)
 		end

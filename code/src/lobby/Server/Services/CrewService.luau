@@ -8,7 +8,6 @@
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 local TeleportService = game:GetService("TeleportService")
 
@@ -21,6 +20,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 local CrewSession = require(ServerScriptService.ServerShared.CrewSession)
 local PlayerDataService = require(ServerScriptService.ServerShared.Services.PlayerDataService)
 local PlotService = require(script.Parent.PlotService)
+local Departure = require(script.Parent.Parent.Crew.Departure)
 
 local CrewConfig = Config.Crew
 
@@ -36,6 +36,9 @@ type Crew = {
 	Invites: { [Player]: number }, -- pemain diundang -> waktu kedaluwarsa
 	-- (Class pemain disimpan di profil lewat PlayerDataService, bukan di kru.)
 	StagingRequests: { [Player]: { Kind: string, Mode: string?, Expiry: number } },
+	-- Sesi Main Game sejak Set Sail pertama. Dipakai ulang saat mencoba lagi agar kru tetap satu server.
+	SessionId: string?,
+	Sailed: boolean, -- true = sebagian kru sudah berangkat; sesi & mode-nya tidak boleh berubah lagi
 }
 
 type Result = { Ok: boolean, Error: string? }
@@ -203,6 +206,13 @@ local function boardHostShip(crew: Crew): boolean
 	return true
 end
 
+-- Kembali berkumpul di Lobby. Anggota bisa berubah setelah ini, jadi sesi lama tidak berlaku lagi.
+local function reopen(crew: Crew)
+	crew.Status = "Open"
+	crew.SessionId = nil
+	crew.Sailed = false
+end
+
 local function enterStaging(crew: Crew): Result
 	if not boardHostShip(crew) then
 		return fail("The host's ship is not ready at the dock.")
@@ -243,6 +253,10 @@ local function removeMember(crew: Crew, player: Player, reason: ("Leave" | "Kick
 	crewOf[player] = nil
 	crew.StagingRequests[player] = nil
 	local wasStaging = crew.Status == "Staging"
+	local departing = crew.Status == "Departing"
+	if departing then
+		crew.Sailed = true
+	end
 	if wasStaging and reason then
 		returnToLobby(player)
 	end
@@ -256,10 +270,12 @@ local function removeMember(crew: Crew, player: Player, reason: ("Leave" | "Kick
 		crew.Host = crew.Members[1]
 		crew.JoinRequests = {}
 		crew.StagingRequests = {}
-		sendNotification(crew.Host, { Type = "Info", CrewId = crew.Id, Message = "You are now the crew host." })
+		if not departing then -- saat berangkat, kru pergi satu per satu; pesannya hanya mengganggu
+			sendNotification(crew.Host, { Type = "Info", CrewId = crew.Id, Message = "You are now the crew host." })
+		end
 		-- Kapal milik host lama -> Staging batal, kru kembali ke Lobby dan berkumpul lagi.
 		if wasStaging then
-			crew.Status = "Open"
+			reopen(crew)
 			for _, member in crew.Members do
 				returnToLobby(member)
 				sendNotification(member, {
@@ -302,6 +318,9 @@ local function validateSettings(player: Player, payload: any, current: Crew?): (
 	if not Guard.isIntegerInRange(maxPlayers, CrewConfig.MinMaxPlayers, CrewConfig.DefaultMaxPlayers) then
 		return fail("Invalid player count."), nil
 	end
+	if current and current.Sailed and mode ~= current.Mode then
+		return fail("Your crew has already set sail in this mode."), nil
+	end
 	if current and maxPlayers < #current.Members then
 		return fail("Player count is lower than current crew size."), nil
 	end
@@ -339,6 +358,7 @@ function Actions.Host(player, payload)
 		JoinRequests = {},
 		Invites = {},
 		StagingRequests = {},
+		Sailed = false,
 	}
 	crews[crew.Id] = crew
 	addMember(crew, player)
@@ -550,7 +570,7 @@ function Actions.CancelStaging(player, _payload)
 	if crew.Status ~= "Staging" then
 		return fail("The crew is not aboard.")
 	end
-	crew.Status = "Open"
+	reopen(crew)
 	for _, member in crew.Members do
 		returnToLobby(member)
 	end
@@ -647,6 +667,26 @@ function Actions.RespondStagingRequest(player, payload)
 	return ok()
 end
 
+-- Sebagian atau seluruh kru gagal berangkat: kembali ke Staging supaya Set Sail bisa ditekan lagi.
+local function onStranded(crew: Crew, stranded: { Player })
+	if crews[crew.Id] ~= crew or crew.Status ~= "Departing" then
+		return
+	end
+	crew.Status = "Staging"
+	if crew.Sailed then
+		boardHostShip(crew) -- host lama (pemilik kapal) mungkin sudah berangkat
+	end
+	for _, player in stranded do
+		sendNotification(player, {
+			Type = "Error",
+			Message = if crew.Sailed
+				then "Your crew is already at sea. The host can press Set Sail to catch up."
+				else "Failed to depart. Please try again.",
+		})
+	end
+	broadcast()
+end
+
 function Actions.SetSail(player, _payload)
 	local crew = crewOf[player]
 	if not crew or crew.Host ~= player then
@@ -658,9 +698,6 @@ function Actions.SetSail(player, _payload)
 	if CrewConfig.MainGamePlaceId == 0 then
 		return fail("Main Game place is not configured yet (CrewConfig.MainGamePlaceId).")
 	end
-	if RunService:IsStudio() then
-		return fail("Teleport is not available in Studio. Test Start on a live server.")
-	end
 	for _, member in crew.Members do
 		if not canPlayMode(member, crew.Mode) then
 			return fail(`{member.DisplayName} has not unlocked {crew.Mode} mode.`)
@@ -668,41 +705,33 @@ function Actions.SetSail(player, _payload)
 	end
 
 	crew.Status = "Departing"
-	local sessionId = HttpService:GenerateGUID(false)
+	local sessionId = crew.SessionId or HttpService:GenerateGUID(false)
+	crew.SessionId = sessionId
 	local members = table.clone(crew.Members)
-	local memberIds = {}
-	for _, member in members do
-		table.insert(memberIds, member.UserId)
-	end
-	local options = Instance.new("TeleportOptions")
-	options.ReservedServerId = sessionId
-	-- TeleportData melewati klien: hanya petunjuk SessionId. Data sesi asli dibaca Main Game dari MemoryStore.
-	options:SetTeleportData({ SessionId = sessionId })
 
 	task.spawn(function()
-		local stored = CrewSession.write({
-			SessionId = sessionId,
-			CrewId = crew.Id,
-			Mode = crew.Mode,
-			HostUserId = crew.Host.UserId,
-			Members = memberIds,
-			CreatedAt = os.time(),
-		})
-		local success, err = false, "Failed to store crew session"
-		if stored then
-			success, err =
-				pcall(TeleportService.TeleportAsync, TeleportService, CrewConfig.MainGamePlaceId, members, options)
-		end
-		if not success then
-			warn("[Crew] Teleport gagal:", err)
-			if crews[crew.Id] then
-				crew.Status = "Staging"
-			end
+		-- Bila sebagian kru sudah di laut, data sesinya (termasuk daftar anggota) tetap yang lama.
+		if not crew.Sailed then
+			local memberIds = {}
 			for _, member in members do
-				sendNotification(member, { Type = "Error", Message = "Failed to depart. Please try again." })
+				table.insert(memberIds, member.UserId)
 			end
-			broadcast()
+			local stored = CrewSession.write({
+				SessionId = sessionId,
+				CrewId = crew.Id,
+				Mode = crew.Mode,
+				HostUserId = crew.Host.UserId,
+				Members = memberIds,
+				CreatedAt = os.time(),
+			})
+			if not stored then
+				onStranded(crew, members)
+				return
+			end
 		end
+		Departure.begin(sessionId, members, function(stranded)
+			onStranded(crew, stranded)
+		end)
 	end)
 	return ok()
 end
@@ -762,13 +791,9 @@ function CrewService:Start()
 		broadcast()
 	end)
 
-	TeleportService.TeleportInitFailed:Connect(function(player, _result, message)
-		local crew = crewOf[player]
-		if crew and crew.Status == "Departing" then
-			crew.Status = "Staging"
-			broadcast()
-		end
-		sendNotification(player, { Type = "Error", Message = `Teleport failed: {message}` })
+	TeleportService.TeleportInitFailed:Connect(function(player, result, message)
+		warn(`[Crew] Teleport {player.Name} gagal ({result.Name}): {message}`)
+		Departure.retry(player, result)
 	end)
 end
 

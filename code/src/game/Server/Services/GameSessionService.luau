@@ -3,7 +3,8 @@
 -- * Live: sesi dibaca dari MemoryStore (ditulis Lobby saat Set Sail) memakai SessionId dari game.PrivateServerId
 --   atau TeleportData (hanya petunjuk). Pemain yang TIDAK tercantum di daftar anggota dikembalikan ke Lobby.
 -- * Server publik Place 2 (tanpa reserved server) tidak pernah valid -> semua pemain dikembalikan ke Lobby.
--- * Studio: sesi uji otomatis (Config.Session.StudioTestSession), semua pemain dianggap anggota.
+-- * Studio: datang lewat Set Sail = jalur yang sama dengan live (PrivateServerId kosong, jadi memakai TeleportData).
+--   Place 2 dibuka langsung = sesi uji otomatis (Config.Session.StudioTestSession), semua pemain dianggap anggota.
 -- Status sesi direplikasi ke klien lewat Attribute Workspace: SessionMode, SessionCrewSize, SessionIsTest.
 
 local HttpService = game:GetService("HttpService")
@@ -57,16 +58,24 @@ local function newTestSession(): Types.CrewSession
 	}
 end
 
--- Petunjuk SessionId: PrivateServerId (bila Roblox memakai GUID kita) lalu TeleportData pemain.
+local function teleportedSessionId(player: Player): string?
+	local joinData = player:GetJoinData()
+	local teleportData: any = joinData and joinData.TeleportData
+	if type(teleportData) == "table" and type(teleportData.SessionId) == "string" then
+		return teleportData.SessionId
+	end
+	return nil
+end
+
+-- Petunjuk SessionId: PrivateServerId (sama dengan GUID kita di live) lalu TeleportData pemain.
 local function sessionIdHints(player: Player): { string }
 	local hints = {}
 	if game.PrivateServerId ~= "" then
 		table.insert(hints, game.PrivateServerId)
 	end
-	local joinData = player:GetJoinData()
-	local teleportData = joinData and joinData.TeleportData
-	if type(teleportData) == "table" and type((teleportData :: any).SessionId) == "string" then
-		table.insert(hints, (teleportData :: any).SessionId)
+	local teleported = teleportedSessionId(player)
+	if teleported then
+		table.insert(hints, teleported)
 	end
 	return hints
 end
@@ -77,6 +86,11 @@ local function ensureSession(player: Player)
 		task.wait()
 	end
 	if session then
+		return
+	end
+	if RunService:IsStudio() and not teleportedSessionId(player) then
+		isTestSession = true
+		bind(newTestSession())
 		return
 	end
 	loading = true
@@ -103,6 +117,15 @@ local function reject(player: Player, reason: string)
 end
 
 local function onPlayerAdded(player: Player)
+	if game.PrivateServerId == "" and not RunService:IsStudio() then
+		reject(player, "server publik Place 2 (bukan reserved server)")
+		return
+	end
+
+	ensureSession(player)
+	if not player.Parent then
+		return
+	end
 	if isTestSession then
 		members[player] = true
 		local current = session :: Types.CrewSession
@@ -114,28 +137,12 @@ local function onPlayerAdded(player: Player)
 		return
 	end
 
-	if game.PrivateServerId == "" then
-		reject(player, "server publik Place 2 (bukan reserved server)")
-		return
-	end
-
-	ensureSession(player)
-	if not player.Parent then
-		return
-	end
 	if not session or not CrewSession.isMember(session, player.UserId) then
 		reject(player, "bukan anggota sesi")
 		return
 	end
 	members[player] = true
 	memberJoinedEvent:Fire(player)
-end
-
-function GameSessionService:Init()
-	if RunService:IsStudio() then
-		isTestSession = true
-		bind(newTestSession())
-	end
 end
 
 function GameSessionService:Start()

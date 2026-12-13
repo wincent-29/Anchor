@@ -14,6 +14,9 @@ export type ToolInfo = {
 return {
 	HotbarSlots = 4,
 
+	-- Tool yang tergeletak di pulau (jumlah & peluang jenisnya: IslandContentConfig).
+	Pickup = { HoldDuration = 0.35, ActivationDistance = 8 },
+
 	-- Dimiliki semua pemain sejak masuk & tidak hilang saat mati.
 	StarterTools = { "ShovelT1" },
 
@@ -25,6 +28,14 @@ return {
 			Tier = 1,
 			UseCooldown = 0.6,
 			DigPower = 1,
+		},
+		ShovelT2 = {
+			DisplayName = "Iron Shovel",
+			ShortName = "Shovel II",
+			Kind = "Shovel",
+			Tier = 2,
+			UseCooldown = 0.6,
+			DigPower = 2,
 		},
 	} :: { [string]: ToolInfo },
 }

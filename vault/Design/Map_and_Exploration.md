@@ -70,6 +70,15 @@ Struktur Layer (3 Layer):        Contoh Hasil Generate:
 | **Chained Island** | Quest/cerita berlanjut melintasi beberapa pulau (**maksimal 1 rantai per sesi**). Urutan bebas (misal `1→3→2`, `3→3→1`, `1→1→3`) asalkan melibatkan minimal satu Tipe 3. |
 | **Final Island** | Di layer terluar; **terkunci** sampai seluruh pulau lain dijelajahi. Dijaga banyak musuh vessel. Tujuan tunggal: mengambil tools tier tertinggi & buff akhir sebelum **Final Siege**. |
 
+### 4.1 Pembagian Isi Pulau (keputusan user 2026-12-13)
+1. **Titik spawn ditentukan lebih dulu** saat membuat prefab pulau: titik tool, titik container, dan titik tanda X. *(AI)* Prefab Tipe 3 juga punya titik merchant.
+2. **Jumlahnya diundi berbobot** per pulau: berapa container, berapa tool, berapa X. Bobotnya bergeser supaya tingkat kesulitan terasa dinamis.
+3. **Isinya dibagi acak** ke titik-titik itu. **Treasure Map diperlakukan seperti tool** dan memakai titik yang sama; titik yang tidak terisi = zonk.
+- *(AI)* Penggeser bobot: layer luar dan mode mudah condong ke jumlah banyak; pulau sebelumnya pelit membuat pulau berikutnya lebih murah hati; container sedikit membuat tool & X di pulau itu condong banyak.
+- *(AI)* Setiap pulau tetap punya tepat 1 Treasure Map, yang membuka semua X di pulau itu (1–3).
+- *(AI)* Tool yang ditemukan menggantikan tool sejenis yang tier-nya lebih rendah di Hotbar. Untuk sementara satu-satunya isi adalah Iron Shovel (T2), sampai senjata dibuat.
+- **Mengatur jumlah & peluang:** `IslandContentConfig`. **Mengatur letak:** `IslandLayoutsConfig`, paling mudah lewat panel DEV bagian `SPAWN POINTS`. Prefab 3D final bisa memakai Attachment `ToolSpot`, `ContainerSpot`, `MarkSpot`, `MerchantSpot`.
+
 ## 5. Beacon, Panel Misi Pulau & Hex Map UI
 - **Beacon Pulau:** Penanda progres; menyala setelah requirement pulau selesai (bervariasi dari membersihkan musuh hingga mengalahkan armada). *(AI)* Sementara requirement = tahan `ProximityPrompt` 3 detik (divalidasi server: layer terbuka, jarak, status) sampai misi pulau dibuat.
 - **Mission Panel Kontekstual:** UI panel kecil hanya menampilkan misi pulau yang **sedang dipijak** pemain. Otomatis tertutup saat pemain meninggalkan pulau (anti-overwhelm).
@@ -78,7 +87,7 @@ Struktur Layer (3 Layer):        Contoh Hasil Generate:
 - **Treasure Map & tanda X (ide user 2026-12-13):**
   - **Setiap pulau** menyembunyikan **satu item Treasure Map** (Fortress tidak). Mengambilnya menambah **tanda X** di map dan minimap; titik X digali dengan **Shovel**.
   - *(AI)* X berada di pulau yang sama dan berlaku untuk **seluruh kru**, sehingga peta tidak hilang kalau pengambilnya keluar. X tidak bisa digali sebelum petanya ditemukan.
-  - *(AI)* Item peta diselipkan di balik salah satu dari beberapa batu, dengan kilau tipis sebagai petunjuk. Di minimap, X di luar jangkauan menempel di tepi sebagai penunjuk arah.
+  - Item peta muncul di salah satu **titik spawn tool** (keputusan user, bagian 4.1), dengan kilau tipis sebagai petunjuk *(AI)*. *(AI)* Di minimap, X di luar jangkauan menempel di tepi sebagai penunjuk arah.
   - *(AI)* Galian Shovel T1 butuh 5 kali, lalu muncul satu **Treasure**.
 - **Treasure = benda fisik ala *Sea of Thieves* (keputusan user 2026-12-13):**
   - Bukan sumber resource. Peti diangkat, dibawa, lalu diletakkan (dilas agar tidak bergerak). **Tanpa kolisi**, jadi banyak peti boleh ditumpuk di satu titik.

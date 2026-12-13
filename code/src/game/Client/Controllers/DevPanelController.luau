@@ -36,6 +36,9 @@ local TEXT = {
 		NoIsland = "No island found.",
 		NoMark = "No X yet. Press Reveal All X first.",
 		Full = "No room left for that item.",
+		NotOnIsland = "Stand on an island first.",
+		NoSpot = "No spawn point of that kind here.",
+		SpotsInModel = "These points come from the island model. Move them there.",
 		HandsFull = "Stand up with empty hands first.",
 		Invalid = "Invalid value.",
 		Failed = "Command failed. Check the Output window.",
@@ -338,6 +341,48 @@ local function buildWorld()
 	row({ command("Restock Merchants", "RestockMerchants") })
 end
 
+-- Menata titik spawn pulau yang dipijak. Hasilnya dicetak ke Output untuk ditempel ke IslandLayoutsConfig.
+local SPOT_KINDS = { "Tool", "Container", "Mark", "Merchant" }
+
+local function buildSpawnPoints()
+	header("SPAWN POINTS (of this island)")
+	local show = button("Show Points", function()
+		run("ShowSpawnPoints", player:GetAttribute("DevSpawnPoints") ~= true)
+	end)
+	player:GetAttributeChangedSignal("DevSpawnPoints"):Connect(function()
+		setOn(show, player:GetAttribute("DevSpawnPoints") == true)
+	end)
+	row({ show, command("Reroll Islands", "RerollIslands") })
+
+	local selected = SPOT_KINDS[1]
+	local choices: { [string]: TextButton } = {}
+	local items: { GuiObject } = {}
+	local function choose(kind: string)
+		selected = kind
+		for name, object in choices do
+			setOn(object, name == kind)
+		end
+	end
+	for _, kind in SPOT_KINDS do
+		local object = button(kind, function()
+			choose(kind)
+		end)
+		choices[kind] = object
+		table.insert(items, object)
+	end
+	row(items)
+	choose(selected)
+	row({
+		button("+ Add Here", function()
+			run("SpawnPoint", { Action = "Add", Kind = selected })
+		end),
+		button("- Remove Nearest", function()
+			run("SpawnPoint", { Action = "Remove", Kind = selected })
+		end),
+	})
+	row({ command("Print Layout to Output", "SpawnPoint", { Action = "Print" }) })
+end
+
 local function shipHealth(): number
 	local ships = Workspace:FindFirstChild("Ships")
 	local ship = ships and ships:FindFirstChildOfClass("Model")
@@ -428,6 +473,7 @@ function DevPanelController:Start()
 	buildItems()
 	buildShip()
 	buildWorld()
+	buildSpawnPoints()
 	gui.Parent = player:WaitForChild("PlayerGui")
 	task.spawn(watchInfo, info, panel)
 	order = progressOrder

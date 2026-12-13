@@ -81,7 +81,10 @@ end
 
 local function onNotify(data: any)
 	if data.Type == "MapFound" then
-		Feed.push(Text.Feed.MapFound:format(data.Finder), FOUND_COLOR)
+		local text = if data.Count > 1
+			then Text.Feed.MapFoundMany:format(data.Finder, data.Count)
+			else Text.Feed.MapFound:format(data.Finder)
+		Feed.push(text, FOUND_COLOR)
 	elseif data.Type == "ChestFound" then
 		Feed.push(Text.Feed.ChestFound:format(data.Finder), FOUND_COLOR)
 	elseif data.Type == "TreasureSecured" then

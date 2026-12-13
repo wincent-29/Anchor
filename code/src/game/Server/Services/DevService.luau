@@ -13,11 +13,14 @@ local Guard = require(ReplicatedStorage.Shared.Utils.Guard)
 local Stacks = require(ReplicatedStorage.Shared.Utils.Stacks)
 local FlySimulation = require(ReplicatedStorage.GameShared.FlySimulation)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
+local IslandSpots = require(script.Parent.Parent.World.IslandSpots)
 local SeaFinder = require(script.Parent.Parent.World.SeaFinder)
+local SpotEditor = require(script.Parent.Parent.World.SpotEditor)
 local BeaconService = require(script.Parent.BeaconService)
 local ContainerService = require(script.Parent.ContainerService)
 local GoldService = require(script.Parent.GoldService)
 local InventoryService = require(script.Parent.InventoryService)
+local IslandContentService = require(script.Parent.IslandContentService)
 local MerchantService = require(script.Parent.MerchantService)
 local ShipService = require(script.Parent.ShipService)
 local StorageService = require(script.Parent.StorageService)
@@ -180,6 +183,18 @@ end
 
 local function centerOf(land: Model): Vector3
 	return (land.PrimaryPart :: BasePart).Position
+end
+
+-- Pulau yang sedang dipijak pemain.
+local function islandUnder(position: Vector3): Model?
+	for _, island in WorldService:GetIslands() do
+		local ground = island.PrimaryPart :: BasePart
+		local point = ground.CFrame:PointToObjectSpace(position)
+		if math.abs(point.X) <= ground.Size.X / 2 and math.abs(point.Z) <= ground.Size.Z / 2 then
+			return island
+		end
+	end
+	return nil
 end
 
 local TELEPORTS: { [string]: (player: Player) -> (boolean, string?) } = {
@@ -366,6 +381,38 @@ local HANDLERS: { [string]: Handler } = {
 
 	RevealMaps = function(player)
 		TreasureService:RevealAll(player)
+		return true, nil
+	end,
+	-- value = { Action: "Add" | "Remove" | "Print", Kind: string? }. Berlaku untuk pulau yang dipijak.
+	SpawnPoint = function(player, request)
+		local root = CharacterCheck.aliveRoot(player)
+		local island = root and islandUnder(root.Position)
+		if not root or not island then
+			return false, "NotOnIsland"
+		end
+		if type(request) ~= "table" then
+			return false, "Invalid"
+		end
+		if request.Action == "Print" then
+			SpotEditor.print(island)
+			return true, nil
+		end
+		if not Guard.isOneOf(request.Kind, IslandSpots.Kinds) then
+			return false, "Invalid"
+		elseif request.Action == "Add" then
+			return SpotEditor.add(island, request.Kind, root.Position)
+		elseif request.Action == "Remove" then
+			return SpotEditor.removeNearest(island, request.Kind, root.Position)
+		end
+		return false, "Invalid"
+	end,
+	ShowSpawnPoints = function(player, shown)
+		SpotEditor.show(if shown == true then WorldService:GetIslands() else {})
+		player:SetAttribute("DevSpawnPoints", shown == true)
+		return true, nil
+	end,
+	RerollIslands = function()
+		IslandContentService:Populate()
 		return true, nil
 	end,
 	RestockMerchants = function()

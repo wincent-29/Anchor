@@ -4,6 +4,15 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-13 — Post Plaza, Shipwright di Panggung, & Papan Hall of Fame (`LB-16`, `LB-17` model)
+- **Tipe:** `Environment Art` (Place 1 Studio, `code/assets/models/LobbyPlaza.*`, `source/plaza_posts.py`, `plaza_tex.py`, `parts.py`, `textures_plaza/`; `code/src/` tidak berubah)
+- **Keputusan user:** cukup **3 post** (bukan 4), berupa **post permanen sisi terbuka** yang agak besar, bukan tenda kain dan bukan bangunan. Shipwright di `HarbourPlatform`; dua post lain di petak dekat dermaga; dua petak dekat Crew Hall untuk papan leaderboard.
+- **Dermaga:** `HarbourPlatform` kembali ke tengah (crane pindah ke sudut), `DockOffset` 75 → **90**. Haluan `StarterShip` berjarak ±20 stud dari tepi panggung.
+- **Post:** Shipwright (atap biru, miniatur kapal, meriam), Mystic (segi delapan ungu, bola kristal, bulan sabit), Black Market (atap emas 2 tingkat, peti harta, meriam emas). Total kit 24,7 ribu tris, 25 mesh.
+- **Hall of Fame:** 2 papan. Timur = `Easy` + `Medium`, barat = `Hard` + `Extreme`; tiap papan punya podium 1–3. Isi papan masih greybox (`No records yet`).
+- **Skrip:** helper bersama dipindah dari `crew_hall.py` ke `parts.py` (hasil Crew Hall tetap 26.492 tris). 2 palem & 2 semak digeser.
+- **Teruji (Play, 1 pemain):** tangga & lantai panggung, masuk ke tiga post, naik ke alas kedua papan, 16 slip tetap. **Belum:** performa HP, 2+ pemain, NPC, kode `LobbyStation`, data leaderboard, patung avatar.
+
 ## 2026-12-13 — Suara Tombol HUD (Lobby)
 - **Tipe:** `Feature` (`shared/Ui/UiSound` baru, `shared/Ui/HudMotion`, `UiConfig.Sound`; sumber `code/assets/audio/ui/`)
 - **Keputusan user:** klik mekanis kering & pendek; hover sangat pelan; tanpa bunyi kuningan nyaring. Pilihan: `Hover1`, `Open1` (dibuat di ElevenLabs); tutup memakai `Open2` dengan `Pitch` 1,15 karena `Close1` terlalu nge-bass.

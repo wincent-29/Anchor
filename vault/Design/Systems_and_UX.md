@@ -121,6 +121,6 @@
 | :--- | :--- |
 | **Resource Drop** | Isi drop (container / musuh) dihitung dari tingkat kesulitan, stok resource pemain saat ini, dan Game Mode. |
 | **Friendship Buff** | Bonus buff in-game untuk setiap teman Roblox dalam sesi; makin banyak makin besar dengan *diminishing return*. |
-| **Island Tool Spawns** | Setiap pulau punya beberapa *fixed spawn spots*; tiap titik roll acak antara **zonk** atau **tool acak**. |
+| **Island Tool Spawns** | Setiap pulau punya beberapa *fixed spawn spots*; jumlah tool diundi berbobot lalu dibagi acak ke titik, sisanya **zonk**. Treasure Map memakai titik yang sama. Detail: [[Map_and_Exploration]] bagian 4.1. |
 | **Dynamic Difficulty (DDA)** | Penyesuaian halus saat kapal/Fort hampir hancur atau tim terlalu OP. Tidak boleh terasa kentara & wajib punya **batas maksimal ketat** (misal nerf maks `10%`). |
 | **Multiplayer Scaling** | Skala perubahan **minimal** (karena tim kecil dibantu Ship Crew AI). **Hanya** memodifikasi: peluang drop tools tier tinggi (bukan frekuensi munculnya titik tools), frekuensi spawn musuh, dan HP musuh. |

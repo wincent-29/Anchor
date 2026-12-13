@@ -78,6 +78,8 @@ local function renderHotbar()
 		local toolId = player:GetAttribute(`Slot{index}`)
 		local tool = if type(toolId) == "string" then ToolsConfig.Tools[toolId] else nil
 		setIcon(button, if tool then tool.Kind else nil)
+		local tier = button:FindFirstChild("Tier") :: TextLabel
+		tier.Text = if tool and tool.Tier > 1 then Text.ToolTier:format(tool.Tier) else ""
 		button.BackgroundColor3 = if equipped == index then Greybox.Colors.Primary else Greybox.Colors.Panel
 		button.BackgroundTransparency = if tool and not carrying then 0.1 else 0.5
 	end
@@ -128,6 +130,12 @@ local function buildHotbar(gui: ScreenGui)
 	for slot = 1, ToolsConfig.HotbarSlots do
 		local button = createSlot(`Slot{slot}`, tostring(slot), slot)
 		slots[slot] = button
+		Greybox.label("Tier", "", {
+			AnchorPoint = Vector2.new(1, 1),
+			Position = UDim2.new(1, -4, 1, -2),
+			Size = UDim2.fromOffset(20, 14),
+			ZIndex = 3,
+		}, button)
 		GameInput.bindButton(`Slot{slot}`, button)
 		GameInput.onPressed(`Slot{slot}`, function()
 			equip(slot)
@@ -152,7 +160,14 @@ local function layout()
 end
 
 local function onNotify(data: any)
-	if data.Type ~= "Received" then
+	if data.Type == "ToolPickup" then
+		Feed.push(
+			if data.Error
+				then Text.Errors[data.Error] or data.Error
+				else Text.Feed.ToolFound:format(ToolsConfig.Tools[data.ToolId].DisplayName)
+		)
+		return
+	elseif data.Type ~= "Received" then
 		return
 	end
 	for _, resource in ResourcesConfig.Order do

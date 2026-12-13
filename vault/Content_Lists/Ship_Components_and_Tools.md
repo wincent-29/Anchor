@@ -39,6 +39,7 @@
 | ID | Nama Tool | Kategori | Tier / Layer Muncul | Damage / Fungsi | Starter Bundle? | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `ShovelT1` | Shovel | Utility | Tier 1 | Menggali tanda X (5 galian *(AI)*) | **Bawaan semua pemain** | `[/] Greybox` |
+| `ShovelT2` | Iron Shovel *(AI)* | Utility | Tier 2 / titik tool di pulau | 2x lebih cepat menggali | Tidak | `[/] Greybox` |
 | `TBD` | *(Contoh GDD: Cutlass)* | Melee | Tier 1 | TBD | Opsional | `[ ] Draft` |
 | `TBD` | *(Contoh GDD: Flintlock)* | Ranged | Tier 1 | Pakai `Bullet` | Opsional | `[ ] Draft` |
 | `TBD` | *(Contoh GDD: Shotgun)* | Ranged | Mid | Pakai `Bullet` | Tidak | `[ ] Draft` |

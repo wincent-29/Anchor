@@ -1,68 +1,85 @@
 --!strict
--- Titik acak di permukaan pulau greybox agar benda (container, batu, peta, tanda X) tidak bertumpuk.
--- Semua sistem memakai daftar titik terpakai yang SAMA per pulau.
--- Saat prefab pulau final ada, titik tetap di prefab bisa menggantikan pemilihan acak di modul ini saja.
+-- Titik spawn tetap per pulau (Tool, Container, Mark, Merchant). Data: IslandLayoutsConfig, atau Attachment
+-- "<Kind>Spot" di model pulau bila ada. Titik diubah sementara oleh SpotEditor (panel developer).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-
-local ContainerConfig = Config.Resources.Container
-
-local MAX_TRIES = 60
-local FLAT = Vector3.new(1, 0, 1)
+local LayoutTypes = require(ReplicatedStorage.Shared.Config.IslandLayoutsConfig)
 
 local IslandSpots = {}
 
-local random = Random.new()
-local used: { [Model]: { Vector3 } } = {}
+IslandSpots.Kinds = { "Tool", "Container", "Mark", "Merchant" }
 
-local function usedSpots(island: Model): { Vector3 }
-	local existing = used[island]
+local random = Random.new()
+local layouts: { [string]: LayoutTypes.Layout } = {} -- salinan yang boleh diubah, per PrefabId
+
+local function prefabOf(island: Model): string
+	return island:GetAttribute("PrefabId") :: string
+end
+
+-- Titik milik prefab pulau ini. Semua pulau dengan prefab yang sama berbagi daftar yang sama.
+function IslandSpots.layout(island: Model): LayoutTypes.Layout
+	local prefabId = prefabOf(island)
+	local existing = layouts[prefabId]
 	if existing then
 		return existing
 	end
-	local list: { Vector3 } = {}
-	used[island] = list
-	local beacon = island:FindFirstChild("Beacon")
-	if beacon and beacon:IsA("BasePart") then
-		table.insert(list, beacon.Position * FLAT)
+	local source = Config.IslandLayouts[prefabId]
+	if not source then
+		warn(`[IslandSpots] {prefabId} belum punya titik di IslandLayoutsConfig`)
 	end
-	return list
+	local copy: LayoutTypes.Layout = {}
+	for _, kind in IslandSpots.Kinds do
+		copy[kind] = if source and source[kind] then table.clone(source[kind]) else {}
+	end
+	layouts[prefabId] = copy
+	return copy
 end
 
--- CFrame di permukaan tanah (Y = puncak "Ground") dengan rotasi acak.
--- `awayFrom` + `minDistance`: jarak minimum tambahan dari satu titik (mis. X jauh dari item peta).
-function IslandSpots.take(island: Model, awayFrom: Vector3?, minDistance: number?): CFrame
-	local ground = island.PrimaryPart :: BasePart
-	local halfX = ground.Size.X / 2 - ContainerConfig.EdgeMargin
-	local halfZ = ground.Size.Z / 2 - ContainerConfig.EdgeMargin
-	local list = usedSpots(island)
-
-	local best = ground.Position
-	local bestScore = -math.huge
-	for _ = 1, MAX_TRIES do
-		local x, z = random:NextNumber(-halfX, halfX), random:NextNumber(-halfZ, halfZ)
-		local position = ground.CFrame:PointToWorldSpace(Vector3.new(x, ground.Size.Y / 2, z))
-		local flat = position * FLAT
-		-- Skor = ruang tersisa dari syarat paling ketat; >= 0 berarti semua syarat terpenuhi.
-		local score = math.huge
-		for _, other in list do
-			score = math.min(score, (other - flat).Magnitude - ContainerConfig.Spacing)
-		end
-		if awayFrom and minDistance then
-			score = math.min(score, (awayFrom * FLAT - flat).Magnitude - minDistance)
-		end
-		if score > bestScore then
-			best, bestScore = position, score
-		end
-		if score >= 0 then
-			break
+local function attachments(island: Model, kind: string): { CFrame }
+	local found: { CFrame } = {}
+	for _, child in island:GetDescendants() do
+		if child:IsA("Attachment") and child.Name == `{kind}Spot` then
+			table.insert(found, child.WorldCFrame)
 		end
 	end
+	return found
+end
 
-	table.insert(list, best * FLAT)
-	return CFrame.new(best) * CFrame.Angles(0, random:NextNumber(0, 2 * math.pi), 0)
+-- true bila titik jenis ini berasal dari Attachment di model (tidak bisa diubah lewat panel developer).
+function IslandSpots.isFromModel(island: Model, kind: string): boolean
+	return #attachments(island, kind) > 0
+end
+
+-- Posisi { X, Z } relatif pusat pulau.
+function IslandSpots.toLocal(island: Model, position: Vector3): LayoutTypes.Spot
+	local ground = island.PrimaryPart :: BasePart
+	local point = ground.CFrame:PointToObjectSpace(position)
+	return { math.round(point.X), math.round(point.Z) }
+end
+
+-- Semua titik jenis ini di dunia (Y = permukaan tanah), urutannya sama dengan daftar di layout.
+function IslandSpots.list(island: Model, kind: string): { CFrame }
+	local result = attachments(island, kind)
+	if #result > 0 then
+		return result
+	end
+	local ground = island.PrimaryPart :: BasePart
+	for _, spot in IslandSpots.layout(island)[kind] do
+		table.insert(result, ground.CFrame * CFrame.new(spot[1], ground.Size.Y / 2, spot[2]))
+	end
+	return result
+end
+
+-- Sama seperti `list`, tetapi urutan dan arah hadapnya diacak.
+function IslandSpots.shuffled(island: Model, kind: string): { CFrame }
+	local result = IslandSpots.list(island, kind)
+	random:Shuffle(result)
+	for index, spot in result do
+		result[index] = spot * CFrame.Angles(0, random:NextNumber(0, 2 * math.pi), 0)
+	end
+	return result
 end
 
 return IslandSpots

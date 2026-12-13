@@ -40,11 +40,14 @@ return {
 	},
 	Dig = "Dig %d/%d",
 	Place = "Place",
+	ToolTier = "T%d",
 	PlaceKey = "Place (G)",
 
 	Feed = {
 		Received = "%s gave you %d %s",
 		MapFound = "%s found a treasure map! Follow the X.",
+		MapFoundMany = "%s found a treasure map! %d X marks revealed.",
+		ToolFound = "You picked up %s!",
 		TreasureSecured = "%s secured aboard! (%d Gold)",
 		ChestFound = "%s dug up a treasure!",
 		TreasureSoldOne = "%s sold a treasure! +%d Gold for everyone",
@@ -67,6 +70,8 @@ return {
 		ShipAway = "Bring your ship close, or carry the treasure here.",
 		HolderAway = "Someone is carrying that treasure elsewhere.",
 		NoTreasure = "There's no treasure to sell.",
+		AlreadyOwned = "You already have one that's just as good.",
+		HotbarFull = "Your hotbar is full.",
 		NoGround = "You can't place it here.",
 	} :: { [string]: string },
 }

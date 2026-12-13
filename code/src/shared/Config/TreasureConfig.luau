@@ -1,6 +1,7 @@
 --!strict
 -- Treasure Map & tanda X (vault Design/Map_and_Exploration bagian 5). Angka awal *(AI)*.
--- Setiap pulau menyembunyikan 1 item peta; setelah diambil, tanda X muncul untuk seluruh kru.
+-- Setiap pulau menyembunyikan 1 item peta di salah satu titik spawn tool; setelah diambil, semua X pulau itu muncul
+-- untuk seluruh kru. Jumlah X: IslandContentConfig. Letak titik: IslandLayoutsConfig.
 
 export type TreasureInfo = { DisplayName: string, Gold: number }
 
@@ -8,15 +9,11 @@ return {
 	MapItem = {
 		HoldDuration = 0.5,
 		ActivationDistance = 8,
-		RockCount = 4, -- batu di pulau; peta diselipkan di balik salah satunya
-		RockSizeMin = 4,
-		RockSizeMax = 7,
 	},
 
 	Dig = {
 		Required = 5, -- total kemajuan galian (Shovel Tier 1 = 1 per galian)
 		Distance = 9, -- jarak maksimum pemain ke X (studs)
-		MinDistanceFromMap = 22, -- X tidak muncul tepat di sebelah item peta (studs)
 	},
 
 	-- Treasure = benda fisik dengan nilai Gold TETAP (keputusan user 2026-12-13). Dijual di Merchant Fortress.

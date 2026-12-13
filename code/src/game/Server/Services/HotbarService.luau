@@ -84,6 +84,34 @@ function HotbarService:GiveTool(player: Player, toolId: string): boolean
 	return true
 end
 
+-- Ambil tool yang ditemukan di pulau. Tool sejenis yang tier-nya lebih rendah langsung digantikan di slotnya,
+-- supaya Hotbar tidak penuh barang lama.
+function HotbarService:PickUp(player: Player, toolId: string): (boolean, string?)
+	local hotbar = hotbars[player]
+	local found = ToolsConfig.Tools[toolId]
+	if not hotbar or not found then
+		return false, "Unavailable"
+	end
+	for index, ownedId in hotbar.Slots do
+		local owned = ToolsConfig.Tools[ownedId]
+		if owned and owned.Kind == found.Kind then
+			if owned.Tier >= found.Tier then
+				return false, "AlreadyOwned"
+			end
+			if hotbar.Equipped == index then
+				unequip(hotbar)
+			end
+			hotbar.Slots[index] = toolId
+			publish(player, hotbar)
+			return true, nil
+		end
+	end
+	if not HotbarService:GiveTool(player, toolId) then
+		return false, "HotbarFull"
+	end
+	return true, nil
+end
+
 -- Pegang tool di `slot`; slot yang sama atau 0 = simpan tool.
 function HotbarService:Equip(player: Player, slot: number): (boolean, string?)
 	local hotbar = hotbars[player]

@@ -16,11 +16,14 @@ local LEAF = Color3.fromRGB(92, 150, 78)
 local FRUIT = Color3.fromRGB(240, 170, 50)
 local DIRT = Color3.fromRGB(140, 108, 72)
 local RED = Color3.fromRGB(190, 40, 40)
-local STONE = Color3.fromRGB(128, 126, 120)
 local PURPLE = Color3.fromRGB(120, 72, 150)
 local UPRIGHT = CFrame.Angles(0, 0, math.rad(90)) -- silinder Part memanjang di sumbu X
 
 local Material = Enum.Material
+
+type SignStyle = { Size: UDim2, Height: number, MaxDistance: number }
+local MERCHANT_SIGN: SignStyle = { Size = UDim2.fromScale(8, 2), Height = 4.5, MaxDistance = 250 }
+local TOOL_SIGN: SignStyle = { Size = UDim2.fromScale(5, 1), Height = 2, MaxDistance = 45 }
 
 local function part(name: string, size: Vector3, offset: CFrame, color: Color3, material: Enum.Material): Part
 	local p = Instance.new("Part")
@@ -84,24 +87,29 @@ local function treasureMark(): { Part }
 	return parts
 end
 
--- Balok berwarna + tulisan; cukup dikenali.
-local function merchant(): { Part }
-	local body = part("Body", Vector3.new(3, 6, 3), CFrame.new(0, 3, 0), PURPLE, Material.SmoothPlastic)
-	local sign = Instance.new("BillboardGui")
-	sign.Name = "Sign"
-	sign.Size = UDim2.fromScale(8, 2)
-	sign.StudsOffset = Vector3.new(0, 4.5, 0)
-	sign.MaxDistance = 250
+-- Tulisan melayang di atas benda.
+local function sign(text: string, style: SignStyle): BillboardGui
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "Sign"
+	gui.Size = style.Size
+	gui.StudsOffset = Vector3.new(0, style.Height, 0)
+	gui.MaxDistance = style.MaxDistance
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundTransparency = 1
-	label.Text = "Merchant"
+	label.Text = text
 	label.TextColor3 = GOLD
 	label.TextStrokeTransparency = 0.3
 	label.Font = Enum.Font.GothamBold
 	label.TextScaled = true
-	label.Parent = sign
-	sign.Parent = body
+	label.Parent = gui
+	return gui
+end
+
+-- Balok berwarna + tulisan; cukup dikenali.
+local function merchant(): { Part }
+	local body = part("Body", Vector3.new(3, 6, 3), CFrame.new(0, 3, 0), PURPLE, Material.SmoothPlastic)
+	sign("Merchant", MERCHANT_SIGN).Parent = body
 	return { body }
 end
 
@@ -130,6 +138,9 @@ local BUILDERS: { [string]: () -> { Part } } = {
 	TreasureMapItem = mapItem,
 	TreasureMark = treasureMark,
 	Merchant = merchant,
+	ToolPickup = function()
+		return { part("Body", Vector3.new(1.6, 0.6, 1.6), CFrame.new(0, 0.3, 0), IRON, Material.Metal) }
+	end,
 }
 
 -- Model siap pakai di `cframe` (dasar benda menempel di titik itu), belum diberi Parent.
@@ -160,10 +171,12 @@ function PropFactory.build(kind: string, cframe: CFrame): Model
 	return model
 end
 
--- Batu tempat menyelipkan peta (dasar sedikit terbenam).
-function PropFactory.rock(size: number, cframe: CFrame): Part
-	local shape = Vector3.new(size, size * 0.8, size * 0.7)
-	return part("Rock", shape, cframe * CFrame.new(0, size * 0.3, 0), STONE, Material.Slate)
+-- Tool tergeletak: kotak kecil + nama tool. Model final: ServerStorage.Assets.Props.ToolPickup.
+function PropFactory.toolPickup(text: string, cframe: CFrame): Model
+	local model = PropFactory.build("ToolPickup", cframe)
+	local root = model.PrimaryPart :: BasePart
+	sign(text, TOOL_SIGN).Parent = root
+	return model
 end
 
 -- Barrel stok kapal (unanchored; StorageService yang mengelas ke lambung).

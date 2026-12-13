@@ -13,6 +13,8 @@ return Freeze.deep({
 	Economy = require(script.EconomyAndBuffsConfig),
 	GameHud = require(script.GameHudConfig),
 	Gold = require(script.GoldConfig),
+	IslandContent = require(script.IslandContentConfig),
+	IslandLayouts = require(script.IslandLayoutsConfig),
 	Lobby = require(script.LobbyConfig),
 	Merchant = require(script.MerchantConfig),
 	Modes = require(script.ModesConfig),

@@ -1,5 +1,6 @@
 --!strict
 -- ContainerService: benda berisi resource di pulau (barrel, crate, pohon buah).
+-- Jumlah & letaknya ditentukan IslandContentService.
 -- Prompt membuka panel di klien; pemindahan isi lewat TransferService. Kosong = terisi lagi setelah jeda.
 -- Kontrak: Workspace.World.Props > Model "<Kind>" (Tag "ResourceContainer")
 --   Attribute "Slots", "AcceptsItems" (boleh diisi pemain), "Item_<Resource>" (baru ada setelah dibuka).
@@ -12,10 +13,8 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local ResourcesTypes = require(ReplicatedStorage.Shared.Config.ResourcesConfig)
 local Stacks = require(ReplicatedStorage.Shared.Utils.Stacks)
-local IslandSpots = require(script.Parent.Parent.World.IslandSpots)
 local PropFactory = require(script.Parent.Parent.World.PropFactory)
 local GameSessionService = require(script.Parent.GameSessionService)
-local WorldService = require(script.Parent.WorldService)
 
 local ResourcesConfig = Config.Resources
 local ContainerConfig = ResourcesConfig.Container
@@ -34,8 +33,7 @@ local ContainerService = {}
 
 local random = Random.new()
 local propsFolder: Folder
-local populated = false
-local refills: { () -> () } = {}
+local refills: { [Model]: () -> () } = {}
 local endpoints: { [Model]: Stacks.Endpoint } = {}
 
 local function roll(loot: LootTable, multiplier: number): Amounts
@@ -72,7 +70,18 @@ function ContainerService:GetEndpoint(model: Model): Stacks.Endpoint?
 	return endpoints[model]
 end
 
-local function spawnContainer(kind: string, cframe: CFrame, loot: LootTable, multiplier: number)
+-- Hapus semua container (sebelum isi pulau dibagi ulang).
+function ContainerService:Clear()
+	for model in refills do
+		model:Destroy()
+	end
+	table.clear(refills)
+	table.clear(endpoints)
+end
+
+-- `multiplier` = pengali isi (LootMultiplier tipe pulau).
+function ContainerService:Spawn(kind: string, cframe: CFrame, multiplier: number)
+	local loot: LootTable = ResourcesConfig.Loot[kind]
 	local model = PropFactory.build(kind, cframe)
 	local info = KINDS[kind]
 	local contents = roll(loot, multiplier)
@@ -91,7 +100,7 @@ local function spawnContainer(kind: string, cframe: CFrame, loot: LootTable, mul
 		publish()
 		PropFactory.setFilled(model, true)
 	end
-	table.insert(refills, refill)
+	refills[model] = refill
 
 	local function onEmptied()
 		PropFactory.setFilled(model, false)
@@ -146,37 +155,13 @@ local function spawnContainer(kind: string, cframe: CFrame, loot: LootTable, mul
 	model.Parent = propsFolder
 end
 
-local function populate()
-	if populated then
-		return
-	end
-	populated = true
-	local count = 0
-	for _, island in WorldService:GetIslands() do
-		local info = ResourcesConfig.Islands[island:GetAttribute("IslandType") :: string]
-		if info then
-			for kind, amount in info.Containers do
-				for _ = 1, amount do
-					spawnContainer(kind, IslandSpots.take(island), ResourcesConfig.Loot[kind], info.LootMultiplier)
-					count += 1
-				end
-			end
-		end
-	end
-	print(`[Container] {count} container tersebar di pulau`)
-end
-
 function ContainerService:Init()
 	propsFolder = Instance.new("Folder")
 	propsFolder.Name = "Props"
-	WorldService.MapReady:Connect(populate)
 end
 
 function ContainerService:Start()
 	propsFolder.Parent = Workspace:WaitForChild("World")
-	if WorldService:GetMapData() then
-		populate()
-	end
 end
 
 return ContainerService

@@ -6,7 +6,6 @@
 -- Pengali Bag per Class ada di ClassesConfig.<Class>.BagCapacityMultiplier.
 
 export type LootEntry = { Resource: string, Min: number, Max: number, Chance: number }
-export type IslandInfo = { LootMultiplier: number, Containers: { [string]: number } }
 
 return {
 	Order = { "Wood", "Food", "Cannonball", "Bullet" },
@@ -47,11 +46,9 @@ return {
 		PanelDistance = 14, -- panel tertutup & transfer ditolak di luar jarak ini (studs)
 		Slots = 12,
 		RespawnSeconds = 180, -- container kosong terisi lagi setelah ini
-		EdgeMargin = 8, -- jarak minimum dari tepi pulau (studs)
-		Spacing = 9, -- jarak minimum antar benda di pulau (studs)
 	},
 
-	-- Isi tiap jenis container (dikali LootMultiplier tipe pulau).
+	-- Isi tiap jenis container (dikali LootMultiplier tipe pulau). Jumlah & letak container: IslandContentConfig, IslandLayoutsConfig.
 	Loot = {
 		Barrel = {
 			{ Resource = "Food", Min = 1, Max = 2, Chance = 0.7 },
@@ -66,12 +63,4 @@ return {
 			{ Resource = "Food", Min = 2, Max = 3, Chance = 1 },
 		},
 	} :: { [string]: { LootEntry } },
-
-	-- Jumlah container per tipe pulau (Aturan Kumulatif: makin tinggi tipenya makin banyak).
-	Islands = {
-		Type1 = { LootMultiplier = 1, Containers = { Barrel = 3, Crate = 2, FruitTree = 2 } },
-		Type2 = { LootMultiplier = 1.25, Containers = { Barrel = 4, Crate = 4, FruitTree = 3 } },
-		Type3 = { LootMultiplier = 1.5, Containers = { Barrel = 6, Crate = 6, FruitTree = 4 } },
-		Final = { LootMultiplier = 2, Containers = { Barrel = 8, Crate = 8, FruitTree = 4 } },
-	} :: { [string]: IslandInfo },
 }

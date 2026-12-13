@@ -101,7 +101,8 @@ local function populateIslands()
 	local rules = MerchantConfig.Islands
 	local candidates: { Model } = {}
 	for _, island in WorldService:GetIslands() do
-		if (rules.Chance[island:GetAttribute("IslandType") :: string] or 0) > 0 then
+		local chance = rules.Chance[island:GetAttribute("IslandType") :: string] or 0
+		if chance > 0 and #IslandSpots.list(island, "Merchant") > 0 then
 			table.insert(candidates, island)
 		end
 	end
@@ -124,7 +125,7 @@ local function populateIslands()
 		table.insert(chosen, island)
 	end
 	for _, island in chosen do
-		spawnMerchant(rules.Merchant, IslandSpots.take(island))
+		spawnMerchant(rules.Merchant, IslandSpots.shuffled(island, "Merchant")[1])
 	end
 	print(`[Merchant] {#chosen} merchant pulau dari {#candidates} pulau yang memenuhi syarat`)
 end

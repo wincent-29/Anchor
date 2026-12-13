@@ -115,6 +115,14 @@ function MapView.render(self: MapView, center: Vector3, scale: number, options: 
 		object.Position = UDim2.new(0.5, point.X, 0.5, point.Y)
 	end
 
+	-- Penanda yang sudah dihapus server (pulau terkunci lagi, isi pulau dibagi ulang).
+	for marker, object in self._markers do
+		if not marker.Parent then
+			object:Destroy()
+			self._markers[marker] = nil
+		end
+	end
+
 	-- Pulau & tanda X.
 	local folder = ReplicatedStorage:FindFirstChild("MapMarkers")
 	if folder then

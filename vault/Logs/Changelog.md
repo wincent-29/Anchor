@@ -5,6 +5,14 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-13 — Isi Pulau dari Titik Spawn & Jumlah Berbobot (Main Game, `GM-13` greybox)
+- **Tipe:** `Feature` greybox (baru: server `IslandContentService`, `ToolPickupService`, `World/IslandPlanner`, `World/SpotEditor`; `Config.IslandContent`, `Config.IslandLayouts`. `World/IslandSpots` ditulis ulang)
+- **Keputusan user:** titik spawn ditentukan lebih dulu per prefab → jumlah container, tool, dan X diundi berbobot → dibagi acak ke titik. Treasure Map memakai titik yang sama dengan tool. Frekuensi & letak harus gampang diatur. Detail: [[Map_and_Exploration]] 4.1.
+- **Cara mengatur:** jumlah & peluang di `IslandContentConfig`; letak di `IslandLayoutsConfig`. Panel DEV bagian `SPAWN POINTS`: tampilkan titik, tambah/hapus di tempat berdiri, `Reroll Islands`, `Print Layout to Output` untuk ditempel ke config. Ringkasan isi tiap pulau dicetak ke Output.
+- **Kontrak baru:** Model `ToolPickup`, `GameNotify` tipe `ToolPickup`, `MapFound.Count`; aksi `DevAction` `SpawnPoint`, `ShowSpawnPoints`, `RerollIslands`. Batu penyembunyi peta dihapus.
+- **Keputusan *(AI)*, menunggu user:** semua angka & letak awal; tetap 1 peta per pulau yang membuka 1–3 X; Iron Shovel (T2) sebagai isi sementara; tool baru menggantikan tool sejenis yang lebih rendah; 4 penggeser bobot (`Bias`).
+- **Teruji:** Play 1 pemain, mode Easy: semua benda tepat di titiknya tanpa dobel, 10x acak ulang (96–107 container, 12–17 tool, 11–16 X), ambil tool & peta, tool setara ditolak, gali X dengan Iron Shovel (3 galian), tambah/hapus/cetak titik, permintaan tidak sah ditolak. Sekalian diperbaiki: X yang sudah dihapus tertinggal di minimap. **Belum:** mode 4 layer, 2+ pemain, HP, tampilan 3D (jendela Studio sedang diminimalkan).
+
 ## 2026-12-13 — Merchant & Gold per Pemain (Main Game, `GM-12` greybox)
 - **Tipe:** `Feature` greybox (baru: server `MerchantService`, `GoldService`; klien `MerchantController`, `GoldController`, `Ui/MerchantPanel`, `Ui/Panels`; `GameShared/TradeMath`; `Config.Merchant`, `Config.Gold`)
 - **Keputusan user:** Gold terpisah per pemain, hasil jual dibagi rata ke semua pemain, Gold bisa dikirim ke teman. Merchant juga muncul di beberapa pulau besar dengan stok lebih terbatas; sistemnya modular.
@@ -38,18 +46,10 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Jebakan:** `InputContext` khusus klien jangan di bawah `Player`; server mencetak `Unknown action nil` terus-menerus. Taruh di `ReplicatedStorage.Inputs` (`GameInput`).
 - **Teruji (Play, 1 pemain):** seluruh alur di atas, 11 permintaan tidak sah/salah ke Remote, spam dibatasi, tata letak di simulasi iPhone 17 Pro. **Belum:** 2+ pemain, sentuhan & performa di HP asli, gamepad, isi ulang container (180 detik), keseimbangan angka.
 
-## 2026-12-13 — Post Plaza, Shipwright di Panggung, & Papan Hall of Fame (`LB-16`, `LB-17` model)
-- **Tipe:** `Environment Art` (Place 1 Studio, `code/assets/models/LobbyPlaza.*`, `source/plaza_posts.py`, `plaza_tex.py`, `parts.py`, `textures_plaza/`; `code/src/` tidak berubah)
-- **Keputusan user:** cukup **3 post** (bukan 4), berupa **post permanen sisi terbuka** yang agak besar, bukan tenda kain dan bukan bangunan. Shipwright di `HarbourPlatform`; dua post lain di petak dekat dermaga; dua petak dekat Crew Hall untuk papan leaderboard.
-- **Dermaga:** `HarbourPlatform` kembali ke tengah (crane pindah ke sudut), `DockOffset` 75 → **90**. Haluan `StarterShip` berjarak ±20 stud dari tepi panggung.
-- **Post:** Shipwright (atap biru, miniatur kapal, meriam), Mystic (segi delapan ungu, bola kristal, bulan sabit), Black Market (atap emas 2 tingkat, peti harta, meriam emas). Total kit 24,7 ribu tris, 25 mesh.
-- **Hall of Fame:** 2 papan. Timur = `Easy` + `Medium`, barat = `Hard` + `Extreme`; tiap papan punya podium 1–3. Isi papan masih greybox (`No records yet`).
-- **Skrip:** helper bersama dipindah dari `crew_hall.py` ke `parts.py` (hasil Crew Hall tetap 26.492 tris). 2 palem & 2 semak digeser.
-- **Teruji (Play, 1 pemain):** tangga & lantai panggung, masuk ke tiga post, naik ke alas kedua papan, 16 slip tetap. **Belum:** performa HP, 2+ pemain, NPC, kode `LobbyStation`, data leaderboard, patung avatar.
-
 ---
 
 # Daftar Judul di Arsip ([[Changelog_Archive]])
+- 2026-12-13 — Post Plaza, Shipwright di Panggung, & Papan Hall of Fame (`LB-16`, `LB-17` model)
 - 2026-12-13 — Suara Tombol HUD (Lobby)
 - 2026-12-13 — Laut Baru & Fix Tekstur Bergeser (kedua place, menutup BUG-002 & BUG-005)
 - 2026-12-13 — Tavern Dirombak Jadi Crew Hall (`LB-15`, `LB-09`)

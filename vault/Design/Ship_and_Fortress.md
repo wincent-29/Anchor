@@ -7,15 +7,21 @@
 ## 1. Komponen Kapal, Transmog & Nameplate
 | Komponen | Fokus Fungsi |
 | :--- | :--- |
-| **Helm** | Passive buff untuk **pemain** |
+| **Helm** | Passive buff untuk **kapal** |
 | **Hull** | Inti & bentuk fisik kapal: HP/Defense, jumlah bagian hull (dinamis makin besar), kapasitas pemain/slot kru, kapasitas meriam & barrel, bonus slot [[Entities_and_AI\|Ship Crew AI]] |
 | **Sail** | Kecepatan & mobilitas kapal |
 | **Cannon** | Daya hancur / damage serangan kapal |
-| **Figurehead** | Passive buff untuk **kapal** |
+| **Figurehead** | Passive buff untuk **pemain** |
+
+*(Buff Helm & Figurehead ditukar, keputusan user 2026-12-14.)*
+
+- **Cannon & Sail punya jumlah (keputusan user 2026-12-14):** keduanya didapat dan disimpan sebagai part berjumlah (contoh `Starter Cannon ×2`), karena satu kapal bisa memakai lebih dari satu. Kapal awal: 2 cannon, 1 layar. Hull, Helm, dan Figurehead cukup satu per kapal.
+  - *(AI)* Satu slot memakai satu part. Jumlah slot Cannon & Sail ditentukan oleh Hull.
+  - *(AI)* Satu part Sail bisa dipasang di slot layar mana pun; bentuknya mengikuti slot (layar utama atau layar depan).
 
 - **Universal Ship Barrels:** Setiap barrel di kapal bersifat **universal** — semua barrel kapal berbagi **satu stok kru** untuk semua resource (Wood, Food, Cannonball, Bullet) ([[Systems_and_UX]]). Jumlah slot stok dan jumlah barrel ditentukan oleh komponen **Hull**.
 - **Arsitektur Modular Hull (Acuan Tier 1):**
-  - **Bentuk `StarterShip`:** lambung kayu gemuk membulat, panjang ±3× lebar; haluan lancip lebih tinggi dari tengah, buritan rata berbentuk U. Pagar tebal yang merendah di tengah, dek satu lantai tanpa kabin, satu tiang bulat di tengah. Dua bukaan meriam (satu per sisi, **tidak sejajar**), 2 slot barrel dekat haluan, kemudi dekat buritan, tangga tali di starboard, daun kemudi berengsel besi, papan nama & lentera di buritan. Kayu hangat berserat PBR, besi aus, tali.
+  - **Bentuk `StarterShip`:** lambung kayu gemuk membulat, panjang ±3× lebar; haluan lancip lebih tinggi dari tengah, buritan rata berbentuk U. Pagar tebal yang merendah di tengah, dek satu lantai tanpa kabin, satu tiang bulat di tengah. Dua bukaan meriam (satu per sisi, **sejajar kiri-kanan**, keputusan user 2026-12-14; letak di `Config.Ships`), 1 barrel di starboard dekat haluan (keputusan user 2026-12-14), kemudi dekat buritan, tangga tali di starboard, daun kemudi berengsel besi, papan nama & lentera di buritan. Kayu hangat berserat PBR, besi aus, tali.
   - **Dek Datar (*Flat-Deck*):** Diutamakan untuk Hull awal agar pergerakan karakter di kapal bergerak tetap lancar dan intuitif di mobile.
   - **Titik Pasang Modular:** Setiap Hull menyediakan slot `Attachment` untuk **Helm** (buritan), **Sail** (tiang utama), **Figurehead** (ujung haluan / *bow*), **Cannon** (bukaan pagar lambung port/starboard), dan **Universal Barrel** (di dek), ditambah tangga tali (*rope ladder*) di sisi lambung untuk naik dari air.
 - **Transmog System:** Pemain bisa memakai stat dari Komponen A tetapi menampilkan visual dari skin Komponen B/C yang sudah dimiliki (mencegah tampilan kapal "berantakan" akibat build meta).

@@ -2,6 +2,7 @@
 
 > [!NOTE]
 > **Status:** Planned (Template Kosong — Isi Bertahap)  
+> **Mau menambah isi?** Formulir & alurnya di [[Content_Workflow]].  
 > Terkait: [[00_Start_Here]] | [[Map_and_Exploration]] | [[Entities_and_AI]] | [[Core_Loop_and_Progression]] | [[Config_Design]]
 
 ## 1. Daftar Mode Permainan

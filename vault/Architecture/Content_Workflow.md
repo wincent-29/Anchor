@@ -1,0 +1,201 @@
+# Content Workflow — Formulir & Alur Membuat Konten
+
+> **Status: BAKU** (permintaan user 2026-12-14). Berlaku untuk **semua isi `Content_Lists/`** yang terus bertambah: kapal, komponen kapal, pulau, musuh, tool, event, class, kru AI, buff, dan mode.
+> Terkait: [[Ship_Components_and_Tools]] | [[World_and_Enemies]] | [[Classes_and_Buffs]] | [[Asset_Pipeline]] | [[World_Art_Rules]] | [[Config_Design]]
+
+## 1. Kapan Dipakai
+Begitu user mengajak membuat atau melanjutkan konten (contoh: *"ayo lanjutkan pembuatan kapal"*, *"bikin musuh baru"*), agen **langsung mengirim formulirnya** (bagian 3 + 4). Jangan bertanya satu-satu dan jangan langsung membuat model.
+
+## 2. Alur Kerja
+| # | Langkah | Hasil | Berhenti? |
+|---|---|---|---|
+| 1 | **Formulir.** Gabungkan Formulir Umum + formulir jenisnya jadi satu blok siap salin. Isi dulu yang sudah diketahui dari vault, sisanya kosong. | Formulir di chat | **Tunggu isian user** |
+| 2 | **Olah isian.** Baca `Catatan tambahan` (aturan di 2.1), lalu tulis ringkasan singkat: yang dipahami + pilihan *(AI)* untuk isian kosong. | Baris di `Content_Lists/` + aturan di `Design/` | Hanya bila ada yang saling bertentangan |
+| 3 | **Sketsa.** Lihat 2.2. Ukuran diambil dari Config & greybox yang sudah ada. | Lembar sketsa berlabel | **Tunggu persetujuan user** |
+| 4 | **Model final** di Blender ([[Asset_Pipeline]] D), memakai ukuran dari sketsa. | `.blend` + `.glb` + render | **Tunggu persetujuan user** |
+| 5 | **Pasang:** upload, ganti greybox, isi Config, tes di Studio. Algoritma dinamis berubah = simulasi `SIM` ikut diperbarui. | Konten jalan di game | — |
+| 6 | **Catat:** status di `Content_Lists/`, kontrak di [[Design_Backlog]], [[Changelog]], dan perbarui formulir (2.3). | Vault sinkron | — |
+
+- Revisi kecil yang sudah jelas (contoh: "barrel 1 saja") langsung dikerjakan, lalu lanjut ke langkah berikutnya tanpa persetujuan ulang.
+- Bila langkah 3 atau 4 ditolak, perbaiki di langkah itu. Jangan mengulang formulir.
+
+### 2.1 Mengolah `Catatan tambahan`
+Catatan ini boleh ditulis bebas dan berantakan. Agen memilahnya:
+- cocok dengan satu isian → masukkan ke isian itu;
+- aturan main baru → file `Design/` terkait;
+- angka → Config, ditandai *(AI)* bila angkanya dari agen;
+- belum jelas → satu pertanyaan singkat, atau [[Inbox]] bila tidak menahan pekerjaan;
+- jenis informasi yang belum punya isian → calon isian baru (2.3).
+
+Bila catatan bertentangan dengan isian, **catatan yang dipakai** dan agen menyebutkannya di ringkasan *(AI)*.
+
+### 2.2 Bentuk Sketsa per Jenis
+| Jenis | Isi sketsa |
+|---|---|
+| Kapal, musuh, tool, komponen | Samping, depan, belakang, atas, perspektif + komponen terpisah + pembanding pemain 5 stud |
+| Pulau, bangunan | Denah atas berlabel (jalur, titik spawn, landmark), siluet dari laut, perspektif |
+| Event, mode | Diagram alur: pemicu → kejadian → akhir → hadiah |
+| Class, kru AI, buff, NPC Fort | Kartu ringkas (kemampuan, angka per level) + contoh hitungan; tambah sketsa bentuk bila punya model baru |
+
+- **Cara membuat:** bentuk kasar berskala di Blender yang dirender jadi gambar garis. Semua tampak berasal dari satu bentuk, jadi ukurannya pasti cocok. Alatnya umum: `code/assets/models/source/sketch_kit.py` (bentuk, kamera, garis) + `sketch_sheet.py` (lembar & label). Contoh pemakaian: `starter_ship_sketch.py` + `starter_ship_sheet.py`.
+- Simpan hasilnya di `code/assets/models/sketches/<NamaKonten>_<n>_<Isi>.png`.
+- Bila ada pilihan bentuk yang penting, tampilkan **maksimal 2 versi (A/B)** dengan satu saran.
+- Gambar AI hanya untuk mencari ide (lambang, figurehead, suasana), bukan acuan ukuran. Tanyakan dulu karena memakai kredit.
+
+### 2.3 Formulir yang Terus Berkembang
+Isian baru ditambahkan ke formulir bila salah satu terjadi:
+1. agen terpaksa bertanya hal yang sama di luar formulir;
+2. `Catatan tambahan` memuat jenis informasi yang belum punya isian;
+3. sketsa atau model direvisi karena sesuatu yang tidak ditanyakan;
+4. sistem baru di game butuh datanya.
+
+Agen langsung menambahkannya di file ini, memberi tanda **(baru)** saat formulir berikutnya dikirim, dan mencatatnya di bagian 5. Isian yang tiga kali berturut-turut dikosongkan user dipindah ke nilai bawaan *(AI)*. Maksimal **±15 baris** per formulir supaya tetap cepat diisi.
+
+## 3. Formulir Umum (dipakai semua jenis)
+> **Cara isi:** tulis sesingkat mungkin. **Kosong = terserah agen.** Baris yang tidak relevan dihapus agen sebelum dikirim.
+
+```
+Nama:
+Fase (awal / tengah / akhir / fantasi):
+Kesan (2-3 kata):
+Beda dari yang sudah ada:
+Cara didapat / muncul:
+Gambar referensi (bagian mana yang ditiru):
+Jangan ada:
+```
+Diakhiri, di paling bawah formulir gabungan:
+```
+Catatan tambahan (bebas):
+```
+
+## 4. Formulir per Jenis
+### 4.1 Kapal (Hull)
+```
+Jumlah player:
+Jumlah cannon (total, kiri = kanan):
+Jumlah layar:
+Jumlah barrel:
+Jumlah slot kru AI bonus:
+Besar dibanding kapal sebelumnya (mis. 1,5x):
+Dek (datar / bertingkat / ada kabin):
+Unggul di (HP / kapasitas / cepat):
+```
+### 4.2 Komponen Kapal (Helm / Sail / Cannon / Figurehead)
+```
+Jenis komponen:
+Buff / stat utama:
+Seberapa kuat dibanding versi sebelumnya:
+Kelemahan (kalau ada):
+Efek khusus / VFX:
+Warna & bahan:
+Didapat berapa sekaligus (Sail & Cannon):
+```
+> Helm = buff kapal, Figurehead = buff pemain, Sail = kecepatan & belok, Cannon = damage.
+
+### 4.3 Pulau
+```
+Tipe (1 resource / 2 quest & bangunan / 3 cerita / final):
+Layer muncul:
+Suasana (pilih dari World_Art_Rules bagian 3):
+Landmark (1 saja):
+Besar (kecil / sedang / besar):
+Misi beacon:
+Musuh & jumlah kira-kira:
+Isi / hadiah khusus:
+Bangunan:
+Kejutan / rahasia:
+```
+### 4.4 Musuh (darat / kapal / boss)
+```
+Darat / kapal / boss:
+Muncul sebagai (berkeliaran / wave / Final Siege):
+Layer muncul:
+Cara menyerang:
+Seberapa kuat (lemah / sedang / kuat, atau dibanding Skeleton / Pirate Sloop):
+Cepat / lambat:
+Kelemahan / cara melawannya:
+Kemampuan khusus:
+Drop:
+```
+### 4.5 Tool & Senjata
+```
+Jenis (melee / ranged / utility):
+Tier & layer ditemukan:
+Fungsi utama:
+Kuat dibanding tool sebelumnya:
+Amunisi / batas pakai:
+Cepat / lambat dipakai:
+Efek khusus:
+```
+### 4.6 Event Laut
+```
+Pemicu (acak / kondisi):
+Yang terjadi:
+Ancaman bagi (kapal / pemain / Fortress):
+Cara mengatasi / menghindar:
+Lama:
+Hadiah:
+Boleh bersamaan dengan Aggressive Wave?:
+```
+### 4.7 Class Pemain
+```
+Tier (awal / tinggi):
+Tugas di kru:
+Passive:
+Active skill (hanya tier tinggi):
+Kelemahan:
+Harga / syarat buka:
+Penampilan:
+```
+### 4.8 Kru AI & NPC Fortress
+```
+Untuk (kapal / Fortress):
+Tugas:
+Gimmick:
+Seberapa bagus dibanding pemain:
+Kelemahan:
+Harga & mata uang:
+Penampilan:
+```
+### 4.9 Buff Permanen
+```
+Efek per level:
+Level maksimal:
+Gratis / premium:
+Biaya awal & kenaikannya:
+```
+### 4.10 Mode Permainan
+```
+Jumlah layer:
+Lama sesi:
+Yang membuatnya lebih sulit:
+Syarat buka:
+Pengali hadiah:
+```
+> **Jenis baru** yang belum ada di sini: pakai Formulir Umum, susun 5–8 pertanyaan khusus dari kolom tabelnya di `Content_Lists/`, lalu simpan sebagai bagian 4.x baru.
+
+## 5. Riwayat Formulir
+| Tanggal | Formulir | Perubahan & alasan |
+|---|---|---|
+| 2026-12-14 | Semua | Versi pertama |
+| 2026-12-14 | Kapal | `Jumlah layar` dan `Jumlah barrel` ditanya sejak awal, karena sketsa `StarterShip` direvisi soal itu |
+
+## 6. Contoh Terisi (`StarterShip`)
+```
+Nama: Starter Ship
+Fase: awal
+Kesan: sederhana, masih pemula
+Beda dari yang sudah ada: kapal pertama
+Cara didapat: bawaan semua pemain
+Gambar referensi: bentuk dari gambar hull, gaya dari kapal Arcane Odyssey
+Jangan ada: figurehead, hiasan
+Jumlah player: 4
+Jumlah cannon: 2 (sejajar)
+Jumlah layar: 1
+Jumlah barrel: 1
+Jumlah slot kru AI bonus:
+Besar dibanding kapal sebelumnya: -
+Dek: datar
+Unggul di: -
+Catatan tambahan: layar putih, helm kayu biasa, cannon biasa, supaya kelihatan baru main dan ruang upgrade-nya besar
+```

@@ -2,6 +2,7 @@
 
 > [!NOTE]
 > **Status:** Planned (Template Kosong — Isi Bertahap)  
+> **Mau menambah isi?** Formulir & alurnya di [[Content_Workflow]].  
 > Terkait: [[00_Start_Here]] | [[Core_Loop_and_Progression]] | [[Entities_and_AI]] | [[Config_Design]]  
 > **Aturan Tema:** Early–Mid = Pirate Murni | Late (`UnlockedLateGame = true`) = Ekspansi Fantasi. High-Tier Class punya 1 Active Skill + Proficiency Gate untuk Reroll.
 

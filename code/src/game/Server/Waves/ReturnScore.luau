@@ -1,38 +1,48 @@
 --!strict
 -- Rumus skor peluang pulang 0..100 (hitungan murni). Skor = jumlah (nilai 0..1 x bobot).
 -- Dipakai ReturnIntentService dan simulasi balancing. Angka: AggressiveWaveConfig.Score.
+-- Homeward = meter 0..1 yang terisi pelan selama kapal pulang dan turun pelan selain itu (homewardPull -> advance).
 
 export type Settings = {
 	Weights: { [string]: number },
 	TreasureFull: number,
-	DamageFull: number,
 	EnoughSupplies: { [string]: number },
+	FillSeconds: number,
+	DrainSeconds: number,
 	HeadingMinDot: number,
 	HeadingFullDot: number,
-	HeadingMinSpeed: number,
+	ApproachMinSpeed: number,
 	ApproachFullRatio: number,
 }
 export type Situation = {
 	TreasureGold: number,
-	HealthLost: number, -- 0..1 bagian HP kapal yang hilang
 	Supplies: { [string]: number }, -- stok kapal + semua Backpack
-	StorageRatio: number, -- 0..1 slot stok kapal yang terpakai
-	Heading: number, -- 0..1, dari ReturnScore.movement
-	Approach: number,
+	Homeward: number, -- 0..1, dari ReturnScore.advance
 }
+
+local MIN_SECONDS = 0.01 -- FillSeconds / DrainSeconds 0 = seketika
 
 local ReturnScore = {}
 
-ReturnScore.Order = { "Treasure", "Damage", "Shortage", "Storage", "Heading", "Approach" }
+ReturnScore.Order = { "Treasure", "Shortage", "Homeward" }
 
--- Nilai haluan & laju mendekat (0..1). `dot` = kecocokan arah gerak dengan arah Fortress (1 = lurus ke sana).
-function ReturnScore.movement(speed: number, dot: number, maxSpeed: number, settings: Settings): (number, number)
-	if speed < settings.HeadingMinSpeed then
-		return 0, 0
+-- Seberapa jelas kapal sedang pulang saat ini (0..1). `facing` = kecocokan haluan dengan arah Fortress (1 = lurus),
+-- `closingSpeed` = laju jarak ke Fortress mengecil (studs/dtk).
+function ReturnScore.homewardPull(facing: number, closingSpeed: number, maxSpeed: number, settings: Settings): number
+	if closingSpeed < settings.ApproachMinSpeed then
+		return 0
 	end
 	local span = settings.HeadingFullDot - settings.HeadingMinDot
-	local closing = speed * dot / (maxSpeed * settings.ApproachFullRatio)
-	return math.clamp((dot - settings.HeadingMinDot) / span, 0, 1), math.clamp(closing, 0, 1)
+	local heading = math.clamp((facing - settings.HeadingMinDot) / span, 0, 1)
+	return heading * math.clamp(closingSpeed / (maxSpeed * settings.ApproachFullRatio), 0, 1)
+end
+
+-- Meter Homeward setelah `dt` detik: terisi sebesar `pull`, atau turun bila kapal tidak sedang pulang.
+function ReturnScore.advance(meter: number, pull: number, dt: number, settings: Settings): number
+	local rate = if pull > 0
+		then pull / math.max(settings.FillSeconds, MIN_SECONDS)
+		else -1 / math.max(settings.DrainSeconds, MIN_SECONDS)
+	return math.clamp(meter + rate * dt, 0, 1)
 end
 
 -- Persediaan yang paling kurang yang dihitung.
@@ -48,11 +58,8 @@ end
 function ReturnScore.calculate(situation: Situation, settings: Settings): (number, { [string]: number })
 	local values: { [string]: number } = {
 		Treasure = math.clamp(situation.TreasureGold / settings.TreasureFull, 0, 1),
-		Damage = math.clamp(situation.HealthLost / settings.DamageFull, 0, 1),
 		Shortage = shortage(situation.Supplies, settings),
-		Storage = situation.StorageRatio,
-		Heading = situation.Heading,
-		Approach = situation.Approach,
+		Homeward = situation.Homeward,
 	}
 	local score = 0
 	local points: { [string]: number } = {}

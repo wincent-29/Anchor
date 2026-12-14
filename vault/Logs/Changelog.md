@@ -5,6 +5,13 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-14 — Skor Pulang Aggressive Wave: Meter "Menuju Fortress" (Main Game, `GM-19` greybox)
+- **Tipe:** revisi `Feature` (diubah: `Waves/ReturnScore`, `ReturnIntentService`, `AggressiveWaveService`, `CrewSupplies`, `Simulations/ReturnSim`, `AggressiveWaveConfig`, `SimConfig`)
+- **Keputusan user:** haluan (25), jarak mengecil (15), dan stok kapal penuh (8) dilebur jadi satu meter berbobot 52 yang terisi dan turun pelan, supaya tidak bisa direset dengan membelok sedikit. Sinyal kapal rusak dihapus, bobotnya dibagi rata: harta 34, persediaan menipis 14. Ambang naik menjadi 55 (pertanda) dan 68 (wave).
+- **Cara mengatur:** `AggressiveWaveConfig.Score` (`FillSeconds` 8, `DrainSeconds` 24, bobot, ambang). Rumus: [[Dynamic_Algorithms]] 2.3.
+- **Panel:** `SIM` > `Return Score` punya masukan `Seconds on This Course` & `Then Seconds Turned Away` dan hasil `Time to Wave on This Course`; rincian di panel DEV kini `Loot`, `Low`, `Home`.
+- **Teruji (Play, 1 pemain, PC, mode Easy):** tanpa harta, lurus pulang = berhenti di 52 tanpa pertanda & wave; membelok lewat 60° selama ±5 detik = 52 → 40; peti 700 Gold = wave terpicu ±7 detik sejak mulai berlayar dari diam, di Layer 2, lalu kapal musuh muncul; tenggelam = meter 0. **Belum:** 2+ pemain, mode lain, rasa saat dimainkan.
+
 ## 2026-12-13 — Teleport Lobby → Main Game Aman Gagal & Bisa Dites di Studio
 - **Tipe:** `Feature` + perbaikan (baru: `lobby/Server/Crew/Departure`; diubah: `CrewService`, `GameSessionService`, `SessionConfig.Departure`)
 - **Keputusan user:** sambungkan Lobby langsung ke Place 2, lalu publish kedua place.
@@ -32,26 +39,11 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Kontrak baru:** Remote `SimAction` (tanpa penerima di luar Studio); input `ToggleSimPanel`.
 - **Teruji (Play, 1 pemain, PC, mode Easy):** 4 tab dihitung (200 peta ±0,4 detik); isi peta asli (98 container, 11 tool, 15 X, 31 musuh) masuk rentang simulasi; ubah angka, daftar perubahan, reset, pindah ke `DEV`; angka mustahil ditolak dengan pesan; kapal & musuh muncul dengan HP per layer yang benar; skor pulang tetap jalan. **Belum:** mengetik angka dengan keyboard sungguhan (alat tes tidak bisa mengetik, nilainya diisi lewat skrip), tampilan layar kecil, Aggressive Wave dari awal sampai akhir setelah refactor.
 
-## 2026-12-13 — Aggressive Wave & HP Fortress (Main Game, `GM-19` greybox)
-- **Tipe:** `Feature` greybox (baru: server `ReturnIntentService`, `AggressiveWaveService`, `FortressService`, folder `Server/Waves`; klien `WaveController`; `Config.AggressiveWave`, `Config.Fortress`; musuh `RaiderSloop`)
-- **Keputusan user:** wave dipicu oleh peluang kru pulang ke Fortress, bukan acak atau waktu; kekuatannya mempertimbangkan persediaan kru, tetapi hampir tidak di Hard & Extreme; ada cooldown setelah wave selesai yang berakhir setelah beberapa menit atau saat berhenti di Fortress; **wave boleh menyerang kapal dan Fortress** sebagai hukuman kabur. Detail: [[Entities_and_AI]] 2.1.
-- **Cara mengatur:** semua di `AggressiveWaveConfig` (bobot & ambang skor, tabel per mode, jarak muncul, cooldown); HP & perbaikan di `FortressConfig`. Panel DEV: skor pulang beserta rinciannya, `Force Wave`, `Reset Wave`, `Fort HP`.
-- **Kontrak baru:** Attribute Workspace `WavePhase`, `WaveShips`, `WaveHitsFortress`, `FortressHealth`, `FortressMaxHealth`; `GameNotify` tipe `Wave`; ScreenGui `WaveHud`; Part `RepairPost`. Peluru hanya merusak sasaran tim lawan (peluru kru tidak merusak Fortress sendiri).
-- **Keputusan *(AI)*, menunggu user:** semua angka; HP Fortress tidak turun di bawah 20% karena wave (layar kalah belum ada); wave mundur bila kapal pemain tenggelam atau setelah 5 menit; separuh wave menyerang Fortress; perbaikan Fortress memakai Wood.
-- **Jebakan:** Attribute teks Roblox maksimal 50 huruf; lebih dari itu error dan loop service-nya mati.
-- **Teruji (Play, 1 pemain, PC, mode Easy):** harta 700 Gold sambil diam = skor 31 tanpa wave; berlayar pulang = 65 setelah ±5 detik → peringatan → kapal muncul di depan → masuk Layer 1 → Fortress ditembak; wave kalah → cooldown → siap lagi setelah berlabuh; kapal tenggelam → wave mundur & hilang; 3 kapal sekaligus tidak menumpuk; batas 20% HP; perbaikan 5 Wood = +200 HP. Tabel kekuatan 4 mode dihitung langsung dan sesuai rancangan. **Belum:** cooldown habis karena waktu (5 menit), 2+ pemain, wave sungguhan di mode selain Easy, HP & gamepad, keseimbangan angka. Suara peringatan belum ada.
-
-## 2026-12-13 — Mode Aktivitas, 4 Tipe Kabut, & Musuh per Layer (Main Game)
-- **Tipe:** `Feature` + revisi greybox (baru, semua di klien: `Activity`, `ActivityController`, `Fog/FogPart`, `Fog/BoundaryFog`, `Fog/IslandFog`; `FogController` ditulis ulang)
-- **Keputusan user:** meriam tidak bisa diduduki tanpa Cannonball; UI lain mati saat mengemudi, menembak, atau menambal; musuh baru dibuat saat layernya terbuka; 4 tipe kabut; kapal musuh tidak menumpuk. **Sinematik layer terbuka disetujui tetapi ditunda**, desainnya di [[Map_and_Exploration]] 3.1.
-- **Cara mengatur:** kabut di `WorldConfig.Fog`; UI per kegiatan di `GameHudConfig.Activity` (kegiatan baru = 1 entri); jumlah & jarak kapal musuh di `EnemiesConfig` (`MaxPerLayer`, `ChaseLanes`, `Separation*`); jeda pemunculan di `LayerRelease`.
-- **Kontrak baru:** Attribute model pulau `Center`, `Size`, `Lit`; `GameNotify` tipe `CannonDenied`; balasan `Busy` dari `InventoryAction`. `MaxPerMap` diganti `MaxPerLayer`; `Workspace.ClientBoundaryFog` diganti `ClientFog`.
-- **Jebakan:** bahan `Neon` tampil jauh lebih terang daripada `Color`-nya (warna terang jadi putih silau), jadi warna kabut sengaja gelap. `ProximityPrompt` hanya muncul bila objeknya terlihat kamera.
-- **Teruji (Play, 1 pemain, PC, mode Easy):** duduk tanpa peluru ditolak + pesan, peluru habis saat duduk, UI/tombol/prompt lain mati di meriam & saat menahan tambal lalu kembali, tampilan mode kemudi, `Busy` dari server; 0 musuh di Layer 1, musuh muncul di Layer 2 lalu 3, hilang saat mundur; pergantian kabut Layer 1 → 2 → 3; 6 kapal musuh berjarak 48–148 stud, dua kapal yang ditumpuk paksa berpisah sampai 109 stud. **Belum:** menyalakan Beacon langsung dari pulau (kubah hilang baru diuji lewat panel DEV), performa kabut di HP, gamepad, 2+ pemain, mode 4 layer; gumpalan kabut nyaris tidak terlihat.
-
 ---
 
 # Daftar Judul di Arsip ([[Changelog_Archive]])
+- 2026-12-13 — Aggressive Wave & HP Fortress (Main Game, `GM-19` greybox)
+- 2026-12-13 — Mode Aktivitas, 4 Tipe Kabut, & Musuh per Layer (Main Game)
 - 2026-12-13 — Meriam, Senjata Genggam, Lubang & Tambal Kapal, Musuh Dasar (Main Game, `GM-14`–`GM-18` greybox)
 - 2026-12-13 — Merchant & Gold per Pemain (Main Game, `GM-12` greybox)
 - 2026-12-13 — Panel Developer (Main Game, hanya Studio)

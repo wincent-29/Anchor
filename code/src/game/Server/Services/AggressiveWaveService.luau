@@ -246,6 +246,7 @@ function AggressiveWaveService:Start()
 	-- Kapal pemain tenggelam: kru sudah kehilangan hartanya, jadi wave pergi.
 	local control = ReplicatedStorage:WaitForChild(ShipSimulation.ControlsFolder):WaitForChild(ship.Name)
 	control:GetAttributeChangedSignal("RespawnCount"):Connect(function()
+		ReturnIntentService:Reset()
 		if phase == "Active" or phase == "Incoming" then
 			finish("Retreated")
 		end
@@ -276,6 +277,7 @@ function AggressiveWaveService:Reset()
 	Workspace:SetAttribute("WaveShips", 0)
 	Workspace:SetAttribute("WaveHitsFortress", false)
 	omenShown, retryAt = false, 0
+	ReturnIntentService:Reset()
 	setPhase("Ready", 0)
 end
 

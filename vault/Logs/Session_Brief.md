@@ -1,6 +1,6 @@
 # Session Brief — Tour Guide untuk Agen Berikutnya
 
-> **Terakhir ditulis ulang:** 2026-12-13 (**Teleport Lobby → Main Game** tersambung, aman saat gagal, dan sudah di-publish; belum dites di server live. Sebelumnya: tumbang & revive, panel `SIM`, Aggressive Wave, HP Fortress; menunggu penilaian user. Lobby dianggap selesai oleh user). Aturan kerja tunggal ada di `AGENTS.md`. Riwayat: [[Changelog]] & [[Changelog_Archive]].
+> **Terakhir ditulis ulang:** 2026-12-14 (**skor pulang Aggressive Wave** memakai meter "menuju Fortress" yang terisi & turun pelan, belum di-publish. Sebelumnya: **Teleport Lobby → Main Game** tersambung, aman saat gagal, dan sudah di-publish; belum dites di server live. Sebelumnya: tumbang & revive, panel `SIM`, Aggressive Wave, HP Fortress; menunggu penilaian user. Lobby dianggap selesai oleh user). Aturan kerja tunggal ada di `AGENTS.md`. Riwayat: [[Changelog]] & [[Changelog_Archive]].
 
 ## 1. Game Ini Apa
 Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar dengan satu kapal menaklukkan lautan hexagonal berlapis sambil mempertahankan Fortress sampai **Final Siege**. Arsitektur **2-Place**: **Lobby** (16 pemain: Crew Hall, Outpost Plaza, Fishbone Dock) → **Main Game** (private server per kru). Indeks GDD: [[00_Start_Here]].
@@ -23,7 +23,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
     - Kapal: `HullService` (6 bagian, lubang 5 tingkat, bocor, tambal `R`, pulih setelah semua tertutup). Angka `HullConfig` + `ShipsConfig`. HP kapal = Attribute `Health` di `ShipControls.<Kapal>`, diubah lewat `ShipService:ChangeHealth`.
     - Senjata genggam & Shovel: `WeaponService`, angka di `ToolsConfig`. Tool baru = 1 entri di sana + bentuk di `ToolFactory`.
     - Musuh: `EnemyService` (darat), `EnemyShipService` (kapal), otak di `Server/Enemies/`. Musuh baru = 1 entri `EnemiesConfig`.
-  - **Aggressive Wave (greybox):** `ReturnIntentService` (skor peluang pulang) → `AggressiveWaveService` (fase `Ready`/`Incoming`/`Active`/`Cooldown`) → `Waves/WaveStrength` (kekuatan dari persediaan kru + mode) → kapal `RaiderSloop`. Menyerang kapal pemain, dan juga Fortress bila kapal pemain masuk Layer 1. Cooldown berakhir setelah 5 menit atau saat berhenti di Fortress. Semua angka di `AggressiveWaveConfig`, desain di [[Entities_and_AI]] 2.1.
+  - **Aggressive Wave (greybox):** `ReturnIntentService` (skor peluang pulang: harta 34, persediaan menipis 14, meter "menuju Fortress" 52; wave di 68) → `AggressiveWaveService` (fase `Ready`/`Incoming`/`Active`/`Cooldown`) → `Waves/WaveStrength` (kekuatan dari persediaan kru + mode) → kapal `RaiderSloop`. Menyerang kapal pemain, dan juga Fortress bila kapal pemain masuk Layer 1. Cooldown berakhir setelah 5 menit atau saat berhenti di Fortress. Semua angka di `AggressiveWaveConfig`, desain di [[Entities_and_AI]] 2.1.
   - **HP Fortress (greybox):** `FortressService`, 3000 HP, diperbaiki dengan Wood di `RepairPost` (`R`). Wave tidak bisa menurunkannya di bawah 20%; kondisi kalah baru dibuat bersama Final Siege. Angka di `FortressConfig`.
   - **Tumbang & revive (greybox):** `LifeService` + `LifeController`, angka di `LifeConfig`, desain di [[Systems_and_UX]] 2. Damage ke pemain wajib lewat `LifeService:Damage`; cek pemain bisa beraksi lewat `CharacterCheck.aliveRoot` (jangan cek `Humanoid.Health` sendiri, pemain tumbang masih punya 1 HP).
   - **Mode Aktivitas (greybox):** `Client/Activity` + `ActivityController` mematikan UI, tombol, dan prompt lain saat mengemudi, menembak, menambal, atau mendorong kapal. Kegiatan baru = 1 entri `GameHudConfig.Activity.List`. ScreenGui sekunder baru wajib didaftarkan di `SecondaryHud`.
@@ -44,7 +44,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 - **Penilaian user atas kabut:** ketebalan, warna, & siluet Layer 3 (`WorldConfig.Fog`); cek performanya di HP.
 - **Penilaian user atas combat:** rasa meriam & timing bar, kekuatan musuh, kecepatan bocor, dan peluang Flintlock (angkanya ada di Config).
 - **Penilaian user atas revive:** lama menahan `H`, HP setelah bangkit, kecepatan merayap (`LifeConfig`).
-- **Penilaian user atas Aggressive Wave:** ambang & bobot skor, kekuatan tiap mode, kerusakan Fortress, lama cooldown (lihat skornya di panel DEV). Belum dites: 2+ pemain, mode selain Easy, cooldown yang habis karena waktu.
+- **Penilaian user atas Aggressive Wave:** waktu isi & turun meter (`FillSeconds`, `DrainSeconds`), ambang & bobot skor, kekuatan tiap mode, kerusakan Fortress, lama cooldown (lihat skornya di panel DEV). Belum dites: 2+ pemain, mode selain Easy, cooldown yang habis karena waktu.
 - **Usulan fitur berikutnya *(AI)*:** Final Siege (kondisi menang & kalah, termasuk saat semua kru tumbang).
 
 0. **Penilaian user atas laut baru** (warna: `WaveConfig.Ocean.SurfaceColor` untuk Main Game, `LobbySurfaceColor` untuk Lobby), lalu cek performa HP.
@@ -67,7 +67,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 - **Tes 2+ pemain tanpa bantuan user:** dari mode Edit jalankan `StudioTestService:ExecuteMultiplayerTestAsync(2, {})` di dalam `task.delay`; ±30 detik kemudian server & tiap klien muncul di `list_roblox_studios`. Tutup dengan `EndTest` dari server.
 - **Tes teleport di Studio:** Set Sail jalan di Play biasa (1 pemain); simpan Main Game dulu karena tujuannya versi tersimpan. Tes 2 klien lokal menolak teleport ("Cannot Teleport in the current Studio context").
 - **Team Test:** server tampaknya bukan Studio (`RunService:IsStudio()` di server = false, berbeda dari dokumentasi). Jangan memakai `IsStudio` untuk alat uji di server; pakai `DevAccess`.
-- **Rojo tampak tersambung padahal tidak:** cek isi skrip di Studio. Setelah Studio dibuka ulang, klik Connect di plugin 7.7.0 lalu Accept di kedua place.
+- **Rojo tampak tersambung padahal tidak:** cek isi skrip di Studio. Setelah Studio dibuka ulang, klik Connect di plugin 7.7.0 lalu Accept di kedua place. Agen bisa melakukannya: `Enabled = true` pada widget `Rojo 7.7.0` di `PluginGuiService`, klik lewat `plugin_gui_id` (jendela Accept punya id sendiri); bandingkan isi yang berbeda dengan repo sebelum Accept.
 - **Screenshot alat Studio tidak merekam `BillboardGui` `AlwaysOnTop`** (termasuk `ProximityPrompt`); cek lewat data.
 - **Attribute teks Roblox maksimal 50 huruf:** lebih dari itu error, dan loop di `Start` service berhenti.
 - **Kabut `Neon`:** tampil jauh lebih terang daripada `Color`-nya; ubah warnanya sedikit demi sedikit.

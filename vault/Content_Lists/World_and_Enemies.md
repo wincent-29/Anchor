@@ -43,7 +43,7 @@
 ## 3. Daftar Event Lautan
 | ID | Nama Event | Jenis | Kondisi Trigger | Efek / Ancaman | Reward / Drop | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `AggressiveWave` | **Aggressive Wave** | Combat Kapal | Skor peluang pulang ≥ 65 + **semua player dekat kapal** ([[Entities_and_AI]] 2.1) | 1–6 Raider Sloop menyerang kapal pemain & Fortress | Gold + puing per kapal; Treasure belum | `[/] Greybox` |
+| `AggressiveWave` | **Aggressive Wave** | Combat Kapal | Skor peluang pulang ≥ 68 + **semua player dekat kapal** ([[Entities_and_AI]] 2.1) | 1–6 Raider Sloop menyerang kapal pemain & Fortress | Gold + puing per kapal; Treasure belum | `[/] Greybox` |
 | `TBD` | *(Contoh GDD: Badai)* | Cuaca | Acak saat berlayar | TBD | — | `[ ] Draft` |
 | `TBD` | *(Contoh GDD: Kabut Tebal)* | Cuaca | Acak saat berlayar | TBD | — | `[ ] Draft` |
 | `TBD` | *(Contoh GDD: Kraken)* | Monster Laut | Acak saat berlayar | TBD | TBD | `[ ] Draft` |

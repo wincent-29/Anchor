@@ -9,13 +9,13 @@ local SimTypes = require(script.Parent.SimTypes)
 
 local Limits = Config.Sim.Inputs
 
+local STEP_SECONDS = Config.AggressiveWave.UpdateInterval -- sama dengan jeda hitung di game
+local MAX_SECONDS = 120 -- batas pencarian waktu sampai wave datang
+
 local PART_LABELS: { [string]: string } = {
 	Treasure = "Treasure Carried",
-	Damage = "Ship Damage",
 	Shortage = "Low Supplies",
-	Storage = "Full Storage",
-	Heading = "Heading to Fortress",
-	Approach = "Getting Closer",
+	Homeward = "Sailing Home",
 }
 
 local function number(id: string, label: string, limits: { Default: number, Min: number, Max: number }): SimTypes.Input
@@ -24,16 +24,16 @@ end
 
 local inputs: { SimTypes.Input } = {
 	number("TreasureGold", "Treasure Gold Carried", Limits.TreasureGold),
-	number("HealthPercent", "Ship HP %", Limits.HealthPercent),
 }
 for _, resource in Config.Resources.Order do
 	if Config.AggressiveWave.Score.EnoughSupplies[resource] then
 		table.insert(inputs, number(resource, `{resource} (ship + bags)`, Limits.Supplies))
 	end
 end
-table.insert(inputs, number("StoragePercent", "Ship Storage Used %", Limits.StoragePercent))
 table.insert(inputs, number("AngleDegrees", "Degrees Off Fortress", Limits.AngleDegrees))
 table.insert(inputs, number("Speed", "Ship Speed", Limits.Speed))
+table.insert(inputs, number("CourseSeconds", "Seconds on This Course", Limits.CourseSeconds))
+table.insert(inputs, number("TurnAwaySeconds", "Then Seconds Turned Away", Limits.TurnAwaySeconds))
 table.insert(inputs, number("Layer", "Ship Layer", Limits.Layer))
 
 local function outcome(score: number, layer: number, wave: any): string
@@ -58,24 +58,38 @@ local function goldToTrigger(scoreWithoutTreasure: number, settings: any): strin
 	return tostring(math.ceil(missing / settings.Weights.Treasure * settings.TreasureFull))
 end
 
+-- Lama berlayar dari meter kosong sampai wave terpicu, dihitung langkah demi langkah seperti di game.
+local function timeToTrigger(pull: number, situation: ReturnScore.Situation, settings: any): string
+	local meter = 0
+	for step = 0, math.ceil(MAX_SECONDS / STEP_SECONDS) do
+		local score = ReturnScore.calculate({
+			TreasureGold = situation.TreasureGold,
+			Supplies = situation.Supplies,
+			Homeward = meter,
+		}, settings)
+		if score >= settings.Trigger then
+			return `{step * STEP_SECONDS}s`
+		end
+		meter = ReturnScore.advance(meter, pull, STEP_SECONDS, settings)
+	end
+	return "Never"
+end
+
 local function run(config: any, values: { [string]: any }): { SimTypes.Row }
 	local wave = config.AggressiveWave
 	local maxSpeed = config.Ships.Stats[config.Ships.DefaultShipId].MaxSpeed
-	local dot = math.cos(math.rad(values.AngleDegrees))
-	local heading, approach = ReturnScore.movement(values.Speed, dot, maxSpeed, wave.Score)
-	local score, points = ReturnScore.calculate({
-		TreasureGold = values.TreasureGold,
-		HealthLost = 1 - values.HealthPercent / 100,
-		Supplies = values,
-		StorageRatio = values.StoragePercent / 100,
-		Heading = heading,
-		Approach = approach,
-	}, wave.Score)
+	local facing = math.cos(math.rad(values.AngleDegrees))
+	local pull = ReturnScore.homewardPull(facing, values.Speed * facing, maxSpeed, wave.Score)
+	local meter = ReturnScore.advance(0, pull, values.CourseSeconds, wave.Score)
+	meter = ReturnScore.advance(meter, 0, values.TurnAwaySeconds, wave.Score)
+	local situation = { TreasureGold = values.TreasureGold, Supplies = values, Homeward = meter }
+	local score, points = ReturnScore.calculate(situation, wave.Score)
 
 	local rows: { SimTypes.Row } = {
 		{ Label = "RESULT", Header = true },
 		{ Label = "Aggressive Wave", Text = outcome(score, values.Layer, wave) },
 		{ Label = "Score", Value = score },
+		{ Label = "Time to Wave on This Course", Text = timeToTrigger(pull, situation, wave.Score) },
 		{ Label = "Treasure Gold to Trigger", Text = goldToTrigger(score - points.Treasure, wave.Score) },
 		{ Label = "POINTS", Header = true },
 	}
@@ -87,7 +101,7 @@ end
 
 return {
 	Name = "Return Score",
-	Note = "How likely the crew is sailing home, on a steady course with everyone near the ship.",
+	Note = "How likely the crew is sailing home, starting from an empty Sailing Home meter with everyone near the ship.",
 	Inputs = inputs,
 	Sections = {
 		{ Title = "Weights", Path = "AggressiveWave.Score.Weights", Min = 0, Max = 100 },
@@ -96,7 +110,7 @@ return {
 			Path = "AggressiveWave.Score",
 			Min = 0,
 			Max = 10000,
-			Skip = { "Weights", "SmoothSeconds" },
+			Skip = { "Weights" },
 		},
 		{ Title = "Wave Start", Path = "AggressiveWave", Min = 0, Max = 10, Only = { "MinLayer" } },
 	},

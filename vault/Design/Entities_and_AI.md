@@ -51,10 +51,10 @@ Kedua sistem ini **terpisah sepenuhnya** (beda ModuleScript, beda perilaku AI, b
 ### 2.1 Aggressive Wave: Skor Pulang, Kekuatan, & Cooldown (user 2026-12-13, greybox)
 Konsep dari user; angka dan rumusnya *(AI)*, semua di `Config.AggressiveWave`.
 
-1. **Skor pulang (0–100):** seberapa besar kemungkinan kru sedang pulang. Wave datang di skor **65**; di skor 45 muncul pertanda samar.
-   - **Alasan pulang (maks. 60):** nilai Treasure yang dibawa `30` (penuh di 500 Gold), kapal rusak `12`, persediaan menipis `10`, stok kapal penuh `8`.
-   - **Gerak kapal (maks. 40):** haluan ke Fortress `25`, jarak terus mengecil `15`.
-   - Ambangnya di atas 60, jadi wave tidak pernah datang hanya karena kru kaya atau hanya karena kapalnya searah Fortress.
+1. **Skor pulang (0–100):** seberapa besar kemungkinan kru sedang pulang. Wave datang di skor **68**; di skor 55 muncul pertanda samar *(ambang: AI)*.
+   - **Alasan pulang (maks. 48):** nilai Treasure yang dibawa `34` (penuh di 500 Gold), persediaan menipis `14`.
+   - **Menuju Fortress `52` (user 2026-12-14):** meter yang mulai dari 0, terisi pelan selama haluan ke Fortress dan kapal mendekat (±8 detik sampai penuh), dan turun lebih pelan selain itu (±24 detik). Membelok sebentar tidak meresetnya.
+   - Wave tidak pernah datang hanya karena kru kaya, dan kru tanpa Treasure tidak pernah diserang. Rumus lengkap: [[Dynamic_Algorithms]] 2.3.
 2. **Kekuatan:** diputuskan sekali saat terpicu. Satuannya jumlah Raider Sloop.
    - Kemampuan kru = nilai terkecil dari `Cannonball ÷ 9` dan `(HP kapal + Wood × 30) ÷ 300`, dikali faktor jumlah pemain (solo 0,6; 3 orang 1,0).
    - Kekuatan = campuran kekuatan dasar mode dan 70% kemampuan kru. **Di Hard dan Extreme persediaan hampir tidak berpengaruh (keputusan user).**

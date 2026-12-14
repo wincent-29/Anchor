@@ -15,28 +15,28 @@ return {
 
 	-- ===== 1. Skor peluang pulang (0..100) =====
 	Score = {
-		Omen = 45, -- pertanda samar
-		Trigger = 65, -- wave datang. Harus > 60 supaya alasan pulang saja (tanpa gerak) tidak cukup
+		Omen = 55, -- pertanda samar. Harus > bobot Homeward supaya tidak muncul hanya karena searah Fortress
+		-- Wave datang. Harus > Shortage + Homeward supaya kru tanpa harta tidak pernah diserang.
+		Trigger = 68,
 
-		-- Alasan pulang (total 60) + gerak kapal (total 40).
+		-- Total 100.
 		Weights = {
-			Treasure = 30,
-			Damage = 12,
-			Shortage = 10,
-			Storage = 8,
-			Heading = 25,
-			Approach = 15,
+			Treasure = 34,
+			Shortage = 14,
+			Homeward = 52, -- meter "menuju Fortress", lihat di bawah
 		},
 		TreasureFull = 500, -- Gold harta yang dibawa untuk nilai penuh
-		DamageFull = 0.6, -- bagian HP kapal yang hilang untuk nilai penuh
 		-- Persediaan (kapal + semua Backpack) yang dianggap cukup; di bawah ini = menipis.
 		EnoughSupplies = { Wood = 10, Food = 5, Cannonball = 10 } :: { [string]: number },
 
+		-- Meter "menuju Fortress" mulai dari 0: terisi pelan selama haluan ke Fortress & kapal mendekat, turun pelan
+		-- selain itu. Turun dibuat lebih lambat supaya membelok sebentar tidak mengosongkannya.
+		FillSeconds = 8, -- dari kosong ke penuh, lurus ke Fortress. Lebih lama = lebih banyak yang lolos dari Layer 2
+		DrainSeconds = 24, -- dari penuh ke kosong
 		HeadingMinDot = 0.5, -- haluan mulai dihitung "ke arah Fortress" (0.5 = 60 derajat)
-		HeadingFullDot = 0.95, -- nilai penuh (±18 derajat)
-		HeadingMinSpeed = 4, -- kapal lebih pelan dari ini dianggap tidak berlayar (studs/dtk)
-		ApproachFullRatio = 0.5, -- laju mendekat (fraksi MaxSpeed) untuk nilai penuh
-		SmoothSeconds = 1.5, -- perata gerak supaya kapal yang berputar-putar tidak salah dibaca
+		HeadingFullDot = 0.95, -- laju isi penuh (±18 derajat)
+		ApproachMinSpeed = 4, -- mendekat lebih pelan dari ini dianggap tidak pulang (studs/dtk)
+		ApproachFullRatio = 0.5, -- laju mendekat (fraksi MaxSpeed) untuk laju isi penuh
 	},
 
 	MinLayer = 2, -- kapal harus di layer ini atau lebih luar saat wave dipicu

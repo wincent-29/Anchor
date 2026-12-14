@@ -109,16 +109,33 @@ Jarak ideal 110 stud. Di luar `1,4 × jarakIdeal` kapal memakai kecepatan penuh;
 
 | Bagian | Bobot | Nilai penuh saat |
 | :--- | :---: | :--- |
-| Harta dibawa | 30 | 500 Gold |
-| Kapal rusak | 12 | 60% HP hilang |
-| Persediaan menipis | 10 | Salah satu dari Wood (cukup = 10), Food (5), Cannonball (10) habis. Yang paling kurang yang dihitung |
-| Stok kapal penuh | 8 | Semua slot terpakai |
-| Haluan ke Fortress | 25 | Arah ±18°; mulai dihitung dari ±60° |
-| Jarak mengecil | 15 | Laju mendekat ≥ 50% kecepatan maksimum |
+| Harta dibawa | 34 | 500 Gold |
+| Persediaan menipis | 14 | Salah satu dari Wood (cukup = 10), Food (5), Cannonball (10) habis. Yang paling kurang yang dihitung |
+| Menuju Fortress | 52 | Meternya penuh (di bawah) |
 
-- **Skor 45:** pertanda samar. **Skor 65:** wave datang.
-- Alasan pulang paling banyak 60, jadi kru kaya yang diam tidak pernah memicu wave.
-- Haluan dan jarak diratakan ±1,5 detik supaya kapal yang berputar tidak salah dibaca: `nilai += (baru − nilai) × (1 − e^(−dt/1,5))`.
+**Meter "menuju Fortress" (keputusan user 2026-12-14):** mulai dari 0, terisi pelan selama kapal pulang dan turun pelan selain itu, supaya pemain tidak sadar dan tidak bisa meresetnya dengan membelok sebentar.
+
+```text
+tarikan = nilai haluan × nilai laju mendekat      (masing-masing 0..1)
+tarikan > 0 : meter += tarikan × dt ÷ 8           (FillSeconds)
+tarikan = 0 : meter −= dt ÷ 24                    (DrainSeconds)
+```
+
+- **Nilai haluan:** 1 bila haluan ±18° ke Fortress, berkurang sampai 0 di ±60°.
+- **Nilai laju mendekat:** 1 bila jarak mengecil ≥ 50% kecepatan maksimum; 0 bila kurang dari 4 stud/detik. Jadi kapal yang berhenti, menjauh, atau melenceng lebih dari 60° membuat meter turun.
+- **Contoh:** membelok 2 detik dari meter penuh hanya mengurangi ±4 poin. Kapal tenggelam mengosongkan meter.
+- **Waktu isi 8 detik** dipilih karena pulau Layer 2 hanya berjarak ±7–9 detik dari batas Layer 1; lebih lambat dari itu banyak kru lolos sebelum wave terpicu.
+
+**Ambang *(AI)*:** **skor 55** = pertanda samar, **skor 68** = wave datang.
+- 55 di atas bobot meter (52): pertanda tidak muncul hanya karena kapal searah Fortress.
+- 68 di atas persediaan + meter (66): kru tanpa harta tidak pernah diserang. Dengan persediaan cukup, hartanya harus ±236 Gold atau lebih.
+- Alasan pulang paling banyak 48, jadi kru kaya yang diam tidak pernah memicu wave.
+
+| Harta (persediaan cukup) | Wave terpicu setelah berlayar lurus pulang dengan kecepatan penuh |
+| :--- | :---: |
+| ≥ 500 Gold | ±5 detik |
+| 300 Gold | ±7,5 detik |
+| < ±236 Gold | Tidak pernah |
 
 ### 2.4 Kekuatan Aggressive Wave (A4)
 **Tujuan:** wave seimbang dengan persediaan kru di mode mudah, dan hampir tidak peduli persediaan di Hard & Extreme (keputusan user).
@@ -157,7 +174,7 @@ Persediaan mengubah Easy dari 1 ke 3 kapal, sedangkan Hard tetap 2 kapal.
 
 `Ready → Incoming (4 dtk peringatan) → Active → Cooldown → Ready`
 
-- **Syarat terpicu:** skor ≥ 65, kapal di Layer 2 atau lebih luar, dan semua pemain dalam 80 stud dari kapal.
+- **Syarat terpicu:** skor ≥ 68, kapal di Layer 2 atau lebih luar, dan semua pemain dalam 80 stud dari kapal.
 - **Titik muncul:** mulai dari arah Fortress pada jarak 240 stud, lalu melebar ke samping sampai ke belakang bila tempatnya terhalang. Jarak antar kapal minimal 50 stud.
 - **Hukuman kabur:** begitu kapal pemain masuk Layer 1, separuh wave (dibulatkan ke atas) menyerang Fortress.
 - **Selesai** bila semua kapal wave kalah, kapal pemain tenggelam, atau sudah 5 menit.

@@ -1,6 +1,6 @@
 --!strict
 -- ReturnIntentService: skor 0..100 seberapa besar kemungkinan kru sedang pulang ke Fortress.
--- Alasan pulang (harta, kapal rusak, persediaan menipis, stok penuh) + gerak kapal (haluan & laju mendekat).
+-- Alasan pulang (harta, persediaan menipis) + meter "menuju Fortress" yang terisi & turun pelan.
 -- Rumus: Waves/ReturnScore. Bobot & ambang: Config.AggressiveWave.Score. Dipakai AggressiveWaveService.
 -- Studio: Attribute Workspace "DevReturnScore" & "DevReturnParts" untuk panel developer (Attribute teks maks. 50 huruf,
 -- jadi nama bagiannya disingkat).
@@ -19,17 +19,13 @@ local WaveConfig = Config.AggressiveWave
 local ScoreConfig = WaveConfig.Score
 local SHORT_NAMES = {
 	Treasure = "Loot",
-	Damage = "Dmg",
 	Shortage = "Low",
-	Storage = "Full",
-	Heading = "Head",
-	Approach = "Near",
+	Homeward = "Home",
 }
 
 local ReturnIntentService = {}
 
-local heading = 0 -- 0..1, sudah diratakan
-local approach = 0
+local homeward = 0 -- meter "menuju Fortress" 0..1
 local score = 0
 
 local function flat(vector: Vector3): Vector3
@@ -44,15 +40,21 @@ local function supplies(): { [string]: number }
 	return amounts
 end
 
--- Haluan & laju mendekat saat ini (0..1), sebelum diratakan.
-local function movement(hull: BasePart): (number, number)
+-- Seberapa jelas kapal sedang pulang saat ini (0..1).
+local function homewardPull(hull: BasePart): number
 	local toFortress = flat((WorldService:GetFortress().PrimaryPart :: BasePart).Position - hull.Position)
-	local velocity = flat(hull.AssemblyLinearVelocity)
-	if toFortress.Magnitude < 1 or velocity.Magnitude == 0 then
-		return 0, 0
+	local bow = flat(hull.CFrame.LookVector)
+	if toFortress.Magnitude < 1 or bow.Magnitude == 0 then
+		return 0
 	end
-	local dot = velocity.Unit:Dot(toFortress.Unit)
-	return ReturnScore.movement(velocity.Magnitude, dot, ShipService:GetStats().MaxSpeed, ScoreConfig :: any)
+	local direction = toFortress.Unit
+	local closingSpeed = flat(hull.AssemblyLinearVelocity):Dot(direction)
+	return ReturnScore.homewardPull(
+		bow.Unit:Dot(direction),
+		closingSpeed,
+		ShipService:GetStats().MaxSpeed,
+		ScoreConfig :: any
+	)
 end
 
 local function update(dt: number)
@@ -62,21 +64,13 @@ local function update(dt: number)
 		score = 0
 		return
 	end
-	local rawHeading, rawApproach = movement(hull)
-	local blend = 1 - math.exp(-dt / ScoreConfig.SmoothSeconds)
-	heading += (rawHeading - heading) * blend
-	approach += (rawApproach - approach) * blend
+	homeward = ReturnScore.advance(homeward, homewardPull(hull), dt, ScoreConfig :: any)
 
-	local health, maxHealth = ShipService:GetHealth()
-	local lost = if maxHealth > 0 then 1 - health / maxHealth else 0
 	local points: { [string]: number }
 	score, points = ReturnScore.calculate({
 		TreasureGold = CrewSupplies.treasureGold(),
-		HealthLost = lost,
 		Supplies = supplies(),
-		StorageRatio = CrewSupplies.storageRatio(),
-		Heading = heading,
-		Approach = approach,
+		Homeward = homeward,
 	}, ScoreConfig :: any)
 	if DevAccess.isAnyoneAllowed() then
 		local details: { string } = {}
@@ -96,6 +90,11 @@ end
 
 function ReturnIntentService:GetScore(): number
 	return score
+end
+
+-- Perjalanan pulang batal (kapal tenggelam): meter mulai lagi dari 0.
+function ReturnIntentService:Reset()
+	homeward, score = 0, 0
 end
 
 return ReturnIntentService

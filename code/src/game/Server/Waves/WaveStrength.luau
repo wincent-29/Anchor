@@ -25,7 +25,7 @@ function WaveStrength.capacity(crew: Crew, settings: Settings?): (number, number
 	return math.min(attack, defense) * factors[math.clamp(crew.Players, 1, #factors)], attack, defense
 end
 
--- `settings` hanya diisi simulasi balancing (angka percobaan).
+-- `settings` = angka yang sudah disesuaikan ukuran kru (CrewScaling.waveStrength) atau angka percobaan simulasi.
 -- `chasing` = kapal Roaming yang sudah mengejar kru; mengurangi wave supaya musuh tidak menumpuk.
 function WaveStrength.plan(mode: string, layer: number, crew: Crew, chasing: number, settings: Settings?): Plan
 	local all = settings or StrengthConfig

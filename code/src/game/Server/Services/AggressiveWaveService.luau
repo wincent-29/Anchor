@@ -17,6 +17,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
 local ShipBrain = require(script.Parent.Parent.Enemies.ShipBrain)
+local CrewScaling = require(script.Parent.Parent.CrewScaling)
 local CrewSupplies = require(script.Parent.Parent.Waves.CrewSupplies)
 local WaveStrength = require(script.Parent.Parent.Waves.WaveStrength)
 local EnemyShipService = require(script.Parent.EnemyShipService)
@@ -124,12 +125,18 @@ end
 
 local function planWave(hull: BasePart): WaveStrength.Plan
 	local health = ShipService:GetHealth()
-	return WaveStrength.plan(GameSessionService:GetMode() or "Easy", layerOf(hull), {
-		Cannonballs = CrewSupplies.total("Cannonball"),
-		Wood = CrewSupplies.total("Wood"),
-		ShipHealth = health,
-		Players = #Players:GetPlayers(),
-	}, EnemyShipService:CountChasing())
+	return WaveStrength.plan(
+		GameSessionService:GetMode() or "Easy",
+		layerOf(hull),
+		{
+			Cannonballs = CrewSupplies.total("Cannonball"),
+			Wood = CrewSupplies.total("Wood"),
+			ShipHealth = health,
+			Players = #Players:GetPlayers(),
+		},
+		EnemyShipService:CountChasing(),
+		CrewScaling.waveStrength(WaveConfig.Strength, GameSessionService:GetCrewSize(), Config.CrewScaling)
+	)
 end
 
 local function launch(hull: BasePart)

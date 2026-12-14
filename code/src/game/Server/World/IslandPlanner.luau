@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local CrewScaling = require(script.Parent.Parent.CrewScaling)
 local ContentTypes = require(ReplicatedStorage.Shared.Config.IslandContentConfig)
 
 local ContentConfig = Config.IslandContent
@@ -37,8 +38,9 @@ function IslandPlanner.pick<K>(random: Random, weights: { [K]: number }): K
 	return last
 end
 
--- Undi jumlah. `bias` > 0 condong ke jumlah banyak. Hasil kedua = keberuntungan (-1 pelit .. 1 murah hati).
-local function rollCount(random: Random, counts: ContentTypes.Counts, bias: number): (number, number)
+-- Undi jumlah. `bias` > 0 condong ke jumlah banyak. Hasil kedua = keberuntungan (-1 pelit .. 1 murah hati),
+-- ketiga = jumlah rata-rata dengan bias itu.
+local function rollCount(random: Random, counts: ContentTypes.Counts, bias: number): (number, number, number)
 	local low, high = math.huge, -math.huge
 	for count in counts do
 		low, high = math.min(low, count), math.max(high, count)
@@ -49,18 +51,29 @@ local function rollCount(random: Random, counts: ContentTypes.Counts, bias: numb
 
 	local weights: ContentTypes.Counts = {}
 	local total, average = 0, 0
+	local biasedTotal, expected = 0, 0
 	for count, weight in counts do
-		weights[count] = weight * math.exp(bias * position(count))
+		local biased = weight * math.exp(bias * position(count))
+		weights[count] = biased
+		biasedTotal += biased
+		expected += biased * count
 		total += weight
 		average += weight * position(count)
 	end
 	local picked = IslandPlanner.pick(random, weights)
-	return picked, math.clamp((position(picked) - average / total) * 2, -1, 1)
+	return picked, math.clamp((position(picked) - average / total) * 2, -1, 1), expected / biasedTotal
 end
 
 -- Satu planner untuk satu kali pembagian seluruh peta; ia mengingat seberapa murah hati pulau sebelumnya.
--- `settings` hanya diisi simulasi balancing (angka percobaan).
-function IslandPlanner.new(random: Random, mode: string?, settings: Settings?): Planner
+-- `players` = ukuran kru. `settings` & `scaling` hanya diisi simulasi balancing (angka percobaan).
+function IslandPlanner.new(
+	random: Random,
+	mode: string?,
+	players: number,
+	settings: Settings?,
+	scaling: CrewScaling.Settings?
+): Planner
+	local scalingConfig = scaling or Config.CrewScaling
 	local contentConfig = settings or ContentConfig
 	local biasConfig = contentConfig.Bias
 	local sessionLuck = 0
@@ -72,12 +85,14 @@ function IslandPlanner.new(random: Random, mode: string?, settings: Settings?): 
 		local base = modeBias + (layer - FIRST_ISLAND_LAYER) * biasConfig.PerLayer - sessionLuck * biasConfig.Session
 		local containers, containerLuck = rollCount(random, content.Containers, base)
 		local rewardBias = base - containerLuck * biasConfig.Island
-		local tools, toolLuck = rollCount(random, content.Tools, rewardBias)
+		local tools, toolLuck, averageTools = rollCount(random, content.Tools, rewardBias)
 		local marks, markLuck = rollCount(random, content.Marks, rewardBias)
 		sessionLuck = math.clamp(sessionLuck + (containerLuck + toolLuck + markLuck) / 3, -1, 1)
 		-- Musuh: mode sulit & layer luar condong banyak; tidak dipengaruhi keberuntungan sesi.
 		local enemies =
 			rollCount(random, content.Enemies, (layer - FIRST_ISLAND_LAYER) * biasConfig.PerLayer - modeBias)
+		-- Setelah keberuntungan sesi dihitung, supaya tambahan karena ukuran kru tidak dianggap beruntung.
+		tools += CrewScaling.extraTools(random, averageTools, players, scalingConfig)
 		return { Containers = containers, Tools = tools, Marks = marks, Enemies = enemies }
 	end
 	return planner

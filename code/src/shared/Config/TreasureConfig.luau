@@ -22,9 +22,13 @@ return {
 		SailorChest = { DisplayName = "Sailor's Chest", Gold = 200 },
 		CaptainChest = { DisplayName = "Captain's Chest", Gold = 350 },
 		RoyalChest = { DisplayName = "Royal Chest", Gold = 700 },
+		LegendaryChest = { DisplayName = "Legendary Chest", Gold = 1200 }, -- hanya dari kenaikan tier (kru 2+)
 	} :: { [string]: TreasureInfo },
 
-	-- Treasure yang terkubur di X per tipe pulau.
+	-- Urutan tier, rendah ke tinggi. Kru yang lebih besar berpeluang mendapat tier di atasnya (CrewScalingConfig).
+	Order = { "OldChest", "SailorChest", "CaptainChest", "RoyalChest", "LegendaryChest" },
+
+	-- Treasure dasar yang terkubur di X per tipe pulau (kru 1 orang).
 	ByIsland = {
 		Type1 = "OldChest",
 		Type2 = "SailorChest",

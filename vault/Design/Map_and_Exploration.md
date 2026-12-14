@@ -109,7 +109,7 @@ Struktur Layer (3 Layer):        Contoh Hasil Generate:
 - **Treasure = benda fisik ala *Sea of Thieves* (keputusan user 2026-12-13):**
   - Bukan sumber resource. Peti diangkat, dibawa, lalu diletakkan (dilas agar tidak bergerak). **Tanpa kolisi**, jadi banyak peti boleh ditumpuk di satu titik.
   - Peti menjadi **milik kru** (otomatis masuk daftar harta) dalam dua kondisi: **sedang dipegang** pemain atau **diletakkan di kapal** (keputusan user 2026-12-13). *(AI)* Diletakkan di darat = keluar lagi dari daftar. Penjualan lewat panel Merchant: [[Ship_and_Fortress]] bagian 5.
-  - Nilai **Gold tetap** per jenis. Angka awal *(AI)*: Old Chest 100, Sailor's Chest 200, Captain's Chest 350, Royal Chest 700 (`Config.Treasure`).
+  - Nilai **Gold tetap** per jenis. Angka awal *(AI)*: Old Chest 100, Sailor's Chest 200, Captain's Chest 350, Royal Chest 700, Legendary Chest 1200 (`Config.Treasure`). Tier petinya bisa naik menurut ukuran kru ([[Dynamic_Algorithms]] 3.2).
   - *(AI)* Membawa peti memperlambat jalan 30% dan tool tidak bisa dipakai. Duduk di kemudi menaruh peti otomatis. Pembawa mati atau keluar saat di laut: peti kembali ke letak aman terakhirnya. Kapal tenggelam: peti di dek hilang.
 - **Black Pearl Chest (ide user 2026-12-13, Planned; nama *(AI)*):**
   - Chest yang **sangat langka**, maksimal **1 per sesi**. Berbeda dari Treasure biasa: isinya **Black Pearl**, bukan Gold.

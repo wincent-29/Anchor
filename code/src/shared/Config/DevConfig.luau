@@ -12,6 +12,7 @@ return {
 	WalkSpeed = { Default = 16, Min = 5, Max = 200 }, -- studs/dtk
 	ItemAmount = { Default = 10, Min = 1, Max = 5000 }, -- dipotong sesuai ruang Bag / stok kapal
 
+	CrewSize = { Default = 4, Min = 1, Max = 8 }, -- ukuran kru pura-pura untuk mencoba Multiplayer Scaling
 	GoldAmount = { Default = 500, Min = 1, Max = 100000 },
 
 	HullDamageMax = 1000,

@@ -10,6 +10,7 @@ return Freeze.deep({
 	Classes = require(script.ClassesConfig),
 	Combat = require(script.CombatConfig),
 	Crew = require(script.CrewConfig),
+	CrewScaling = require(script.CrewScalingConfig),
 	Data = require(script.DataConfig),
 	Dev = require(script.DevConfig),
 	Economy = require(script.EconomyAndBuffsConfig),

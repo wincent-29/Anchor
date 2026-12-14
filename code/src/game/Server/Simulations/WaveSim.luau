@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local CrewScaling = require(script.Parent.Parent.CrewScaling)
 local WaveStrength = require(script.Parent.Parent.Waves.WaveStrength)
 local SimTypes = require(script.Parent.SimTypes)
 
@@ -24,8 +25,9 @@ local function run(config: any, values: { [string]: any }): { SimTypes.Row }
 		ShipHealth = values.ShipHealth,
 		Players = values.Players,
 	}
-	local plan = WaveStrength.plan(values.Mode, values.Layer, crew, values.Chasing, wave.Strength)
-	local capacity, attack, defense = WaveStrength.capacity(crew, wave.Strength)
+	local strength = CrewScaling.waveStrength(wave.Strength, values.Players, config.CrewScaling)
+	local plan = WaveStrength.plan(values.Mode, values.Layer, crew, values.Chasing, strength)
+	local capacity, attack, defense = WaveStrength.capacity(crew, strength)
 	local health = math.round(ship.Health * plan.HealthScale)
 
 	local rows: { SimTypes.Row } = {
@@ -43,7 +45,7 @@ local function run(config: any, values: { [string]: any }): { SimTypes.Row }
 		{ Label = "SHIPS IN EVERY MODE", Header = true },
 	}
 	for _, mode in Config.Modes.Order do
-		local other = WaveStrength.plan(mode, values.Layer, crew, values.Chasing, wave.Strength)
+		local other = WaveStrength.plan(mode, values.Layer, crew, values.Chasing, strength)
 		table.insert(rows, { Label = mode, Value = other.Ships })
 	end
 	return rows
@@ -75,6 +77,13 @@ return {
 			Min = 0,
 			Max = 10,
 			NumberLabel = "%d players",
+		},
+		{
+			Title = "Per Extra Player",
+			Path = "CrewScaling.PerExtraPlayer",
+			Min = 0,
+			Max = 10,
+			Only = { "Resources" },
 		},
 		{
 			Title = "Mode Strength",

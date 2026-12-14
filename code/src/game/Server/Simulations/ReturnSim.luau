@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local CrewScaling = require(script.Parent.Parent.CrewScaling)
 local ReturnScore = require(script.Parent.Parent.Waves.ReturnScore)
 local SimTypes = require(script.Parent.SimTypes)
 
@@ -23,6 +24,7 @@ local function number(id: string, label: string, limits: { Default: number, Min:
 end
 
 local inputs: { SimTypes.Input } = {
+	number("Players", "Players", Limits.Players),
 	number("TreasureGold", "Treasure Gold Carried", Limits.TreasureGold),
 }
 for _, resource in Config.Resources.Order do
@@ -77,20 +79,22 @@ end
 
 local function run(config: any, values: { [string]: any }): { SimTypes.Row }
 	local wave = config.AggressiveWave
+	local settings = CrewScaling.waveScore(wave.Score, values.Players, config.CrewScaling)
 	local maxSpeed = config.Ships.Stats[config.Ships.DefaultShipId].MaxSpeed
 	local facing = math.cos(math.rad(values.AngleDegrees))
 	local pull = ReturnScore.homewardPull(facing, values.Speed * facing, maxSpeed, wave.Score)
 	local meter = ReturnScore.advance(0, pull, values.CourseSeconds, wave.Score)
 	meter = ReturnScore.advance(meter, 0, values.TurnAwaySeconds, wave.Score)
 	local situation = { TreasureGold = values.TreasureGold, Supplies = values, Homeward = meter }
-	local score, points = ReturnScore.calculate(situation, wave.Score)
+	local score, points = ReturnScore.calculate(situation, settings)
 
 	local rows: { SimTypes.Row } = {
 		{ Label = "RESULT", Header = true },
 		{ Label = "Aggressive Wave", Text = outcome(score, values.Layer, wave) },
 		{ Label = "Score", Value = score },
-		{ Label = "Time to Wave on This Course", Text = timeToTrigger(pull, situation, wave.Score) },
-		{ Label = "Treasure Gold to Trigger", Text = goldToTrigger(score - points.Treasure, wave.Score) },
+		{ Label = "Time to Wave on This Course", Text = timeToTrigger(pull, situation, settings) },
+		{ Label = "Treasure Gold to Trigger", Text = goldToTrigger(score - points.Treasure, settings) },
+		{ Label = "Treasure Gold for Full Points", Value = settings.TreasureFull },
 		{ Label = "POINTS", Header = true },
 	}
 	for _, name in ReturnScore.Order do
@@ -111,6 +115,13 @@ return {
 			Min = 0,
 			Max = 10000,
 			Skip = { "Weights" },
+		},
+		{
+			Title = "Per Extra Player",
+			Path = "CrewScaling.PerExtraPlayer",
+			Min = 0,
+			Max = 10,
+			Only = { "TreasureTier", "Resources" },
 		},
 		{ Title = "Wave Start", Path = "AggressiveWave", Min = 0, Max = 10, Only = { "MinLayer" } },
 	},

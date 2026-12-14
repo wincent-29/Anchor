@@ -13,6 +13,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local ResourcesTypes = require(ReplicatedStorage.Shared.Config.ResourcesConfig)
 local Stacks = require(ReplicatedStorage.Shared.Utils.Stacks)
+local CrewScaling = require(script.Parent.Parent.CrewScaling)
 local LootRoller = require(script.Parent.Parent.World.LootRoller)
 local PropFactory = require(script.Parent.Parent.World.PropFactory)
 local GameSessionService = require(script.Parent.GameSessionService)
@@ -42,6 +43,11 @@ local drops: { [Model]: boolean } = {} -- sekali pakai (jatuhan musuh), tidak te
 
 local function stackSize(resource: string): number
 	return (ResourcesConfig.Items :: any)[resource].BarrelStack
+end
+
+local function rollLoot(loot: LootTable, multiplier: number): Amounts
+	local crewMultiplier = CrewScaling.resources(GameSessionService:GetCrewSize(), Config.CrewScaling)
+	return LootRoller.roll(random, loot, multiplier, crewMultiplier)
 end
 
 -- Folder benda pulau. Sengaja di luar "Landmasses" agar kapal tidak menganggapnya daratan.
@@ -79,7 +85,7 @@ function ContainerService:Spawn(kind: string, cframe: CFrame, multiplier: number
 	local loot: LootTable = ResourcesConfig.Loot[kind]
 	local model = PropFactory.build(kind, cframe)
 	local info = KINDS[kind]
-	local contents: Amounts = LootRoller.roll(random, loot, multiplier)
+	local contents: Amounts = rollLoot(loot, multiplier)
 	local opened = false
 
 	-- Isi baru dikirim ke klien setelah dibuka, supaya tidak bisa diintip dari jauh.
@@ -90,7 +96,7 @@ function ContainerService:Spawn(kind: string, cframe: CFrame, multiplier: number
 	end
 
 	local function refill()
-		contents = LootRoller.roll(random, loot, multiplier)
+		contents = rollLoot(loot, multiplier)
 		opened = false
 		publish()
 		PropFactory.setFilled(model, true)

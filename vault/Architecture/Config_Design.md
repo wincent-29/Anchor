@@ -26,6 +26,7 @@ Setiap domain memiliki ModuleScript sendiri yang bisa dibaca Server (sumber otor
 | `ResourcesConfig.luau` *(ada)* | Resource: ukuran tumpukan, isi tiap jenis container, waktu isi ulang |
 | `IslandContentConfig.luau` *(ada)* | **Berapa banyak** isi tiap tipe pulau: bobot jumlah container, tool, X, musuh, dan penggeser kesulitan |
 | `IslandLayoutsConfig.luau` *(ada)* | **Di mana** titik spawn tiap prefab pulau (atur lewat panel DEV) |
+| `CrewScalingConfig.luau` *(ada)* | Multiplayer Scaling: tambahan tool, tier peti, resource, dan tier tool per pemain & per layer. Ambang wave ikut otomatis |
 | `SimConfig.luau` *(ada)* | Nilai awal & batas input panel simulasi `SIM` (tidak memengaruhi game) |
 | `TreasureConfig.luau` *(ada)* | Nilai Gold peti, galian, dan cara membawa peti |
 | `MerchantConfig.luau`, `GoldConfig.luau` *(ada)* | Barang, harga, stok, letak merchant; aturan kirim Gold |
@@ -33,7 +34,7 @@ Setiap domain memiliki ModuleScript sendiri yang bisa dibaca Server (sumber otor
 | `DataConfig.luau` *(AI)* | DataStore: `StoreName`, `KeyPrefix` (`User_`), `SchemaVersion`, autosave, session lock & retry |
 | `LobbyConfig.luau` *(AI)* | Pengaturan Place Lobby (`MaxPlayers = 15`) |
 | `LifeConfig.luau` *(ada)* | Tumbang, revive, dan respawn pemain (durasi, jarak, HP setelah bangkit) |
-| `BalancingConfig.luau` | DDA cap (maks `10%`), Multiplayer scaling, Friendship Buff diminishing return, Cannon timing zones (`0.5–1.0x`, `1.1–1.3x`), `AggressiveWaveProximityRadius` |
+| `BalancingConfig.luau` | DDA cap (maks `10%`), Friendship Buff diminishing return, Cannon timing zones (`0.5–1.0x`, `1.1–1.3x`), `AggressiveWaveProximityRadius` |
 
 ## 3. Standar Penulisan Config Luau
 - **Immutable (`table.freeze`):** Bekukan tabel config secara rekursif saat load agar tidak bisa termutasi tidak sengaja saat runtime.

@@ -5,6 +5,20 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-14 — Kapal Musuh Kebal Melee & Damage Meriam ke Darat Dipisah (Main Game, greybox)
+- **Tipe:** balancing (diubah: `CombatConfig`, `CombatService`, `CannonballService`, `CannonService`, `WeaponService`, `EnemyService`, `EnemyShipService`, `WeaponController`)
+- **Keputusan user:** kapal musuh tidak bisa diserang jarak dekat; damage meriam ke musuh darat dipisah dari kapal dan diperkecil.
+- **Cara mengatur:** `CombatConfig.Cannon.LandDamage` (20 *(AI)*; ke kapal tetap `Damage` 60) dan `CombatConfig.Melee.HitsShips` (`false`). Musuh baru wajib mengisi `Kind` (`Land` / `Ship`) saat `CombatService:Register`.
+- **Teruji:** (Play di build lokal dengan kapal tiruan, 1 pemain) Shovel ke Skeleton 60 → 45, ke kapal musuh tetap 300; peluru meriam ke Skeleton −20, ke kapal −60. **Belum:** place asli lewat Rojo, HP, rasa & keseimbangan angka 20.
+
+## 2026-12-14 — Loot & Ambang Wave Menurut Ukuran Kru (Main Game, greybox)
+- **Tipe:** `Feature` greybox, **Multiplayer Scaling masih `Sebagian`** (baru: `CrewScalingConfig`, `Server/CrewScaling`; diubah: `IslandPlanner`, `LootRoller`, `IslandContentService`, `ContainerService`, `TreasureService`, `ReturnIntentService`, `AggressiveWaveService`, `GameSessionService`, semua simulasi)
+- **Keputusan user:** makin banyak pemain, peluang tool naik linear, tier Treasure naik (jumlahnya tetap), resource naik sedikit, dan ambang wave ikut naik. Tool tier tinggi lebih sering di layer dalam. Aturan lama "jumlah tool tetap" tidak berlaku. Rumus: [[Dynamic_Algorithms]] 3.2 & 3.4.
+- **Cara mengatur:** semua di `CrewScalingConfig`. Peti baru `Legendary Chest` (1200 Gold).
+- **Panel:** `SIM` punya masukan `Players` di `Loot`, `Enemies`, dan `Return Score`; `DEV` > `WORLD` punya `Test Crew Size` & `Real Size` (membagi ulang isi pulau).
+- **Teruji (Play, 1 pemain, PC, mode Easy):** isi pulau untuk kru 1 = 14–16 tool, kru 8 = 40–42; 6 galian sebagai kru 8 semuanya naik tier; simulasi 1, 2, 4, 8 pemain sesuai rumus; wave tetap muncul. **Belum:** kru sungguhan 2+ pemain, HP, rasa & keseimbangan angkanya.
+- **Belum dibuat:** frekuensi & HP musuh menurut jumlah pemain; tool tier 2+ selain Iron Shovel.
+
 ## 2026-12-14 — Skor Pulang Aggressive Wave: Meter "Menuju Fortress" (Main Game, `GM-19` greybox)
 - **Tipe:** revisi `Feature` (diubah: `Waves/ReturnScore`, `ReturnIntentService`, `AggressiveWaveService`, `CrewSupplies`, `Simulations/ReturnSim`, `AggressiveWaveConfig`, `SimConfig`)
 - **Keputusan user:** haluan (25), jarak mengecil (15), dan stok kapal penuh (8) dilebur jadi satu meter berbobot 52 yang terisi dan turun pelan, supaya tidak bisa direset dengan membelok sedikit. Sinyal kapal rusak dihapus, bobotnya dibagi rata: harta 34, persediaan menipis 14. Ambang naik menjadi 55 (pertanda) dan 68 (wave).
@@ -27,27 +41,11 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Teruji:** Play 1 pemain: Set Sail mode Medium → sesi asli, peta Medium, kapal, pemain di dek; Main Game dibuka langsung tetap jalan. Teleport tiruan: gagal sekali, gagal terus, error, dan macet. 2 klien lokal: teleport ditolak Studio → kembali ke Staging; satu anggota keluar saat berangkat → pesan menyusul & mode terkunci. **Team Test:** user & 1 teman sampai di Main Game yang sama dengan sesi asli. **Published:** Main Game v397, Lobby v167. **Belum:** server live (aplikasi Roblox), menyusul kru sungguhan, penolakan non-anggota, HP.
 - **Panel DEV & SIM di luar Studio (keputusan user):** server Team Test tidak dianggap Studio, jadi panelnya dulu mati. Sekarang akun di `DevConfig.AllowedUserIds` boleh memakainya di Team Test & live (Studio biasa: semua pemain). Izin dicek server di `Server/DevAccess`; klien menunggu Attribute Player `DevAccess` lewat `Client/DevGate`. Teruji di Play biasa + cek daftar akun; user menyatakan semuanya aman (2026-12-13).
 
-## 2026-12-13 — Tumbang, Revive, & Respawn (Main Game, `GM-20` greybox)
-- **Tipe:** `Feature` greybox (baru: server `LifeService`; klien `LifeController`; `Config.Life`)
-- **Keputusan user:** kerjakan revive sebelum Final Siege; pemain yang tumbang lepas dari kemudi/meriam dan Treasure-nya jatuh di tempat; Instant Revive 10 Robux menyusul bersama monetisasi.
-- **Isi:** HP habis → tumbang 30 detik → di-revive teman (tahan `H`) atau mati (`Give Up` / timer habis) → respawn di kapal setelah 40 detik. Detail: [[Systems_and_UX]] 2.
-- **Cara mengatur:** semua di `LifeConfig` (durasi tumbang & respawn pindah dari `BalancingConfig`). Panel DEV: `Down Me`, `Revive Me`, `Respawn`.
-- **Aturan kode:** damage ke pemain wajib lewat `LifeService:Damage`. `CharacterCheck.aliveRoot` mengembalikan `nil` untuk pemain tumbang, jadi semua aksi yang memakainya otomatis ditolak dan musuh mengabaikannya.
-- **Kontrak baru:** Attribute Player `LifeState`, `LifeEndsAt`, `LifeHelper`; Remote `LifeAction`; `GameNotify` tipe `PlayerDowned`, `PlayerRevived`; prompt `RevivePrompt`; ScreenGui `LifeHud`; aktivitas `Revive` & `Downed`.
-- **Keputusan *(AI)*, menunggu user:** merayap pelan saat tumbang; tahan 4 detik; bangkit dengan 50% HP; kebal 2 detik sesudahnya; timer habis saat teman masih menahan tombol tidak membunuh; `Give Up` ditekan dua kali.
-- **Teruji (Play, PC, mode Easy):** 1 pemain: tumbang oleh Skeleton, musuh berhenti menyerang, peti jatuh, lepas dari kemudi, aksi ditolak, `Give Up`, timer habis, isi Backpack kembali ke kapal, respawn 40 detik di dek. 2 pemain lokal: pesan, penanda, revive dengan `H`, revive yang selesai setelah timernya habis. **Belum:** HP & gamepad, tumbang di laut atau di meriam, penolong keluar saat menahan tombol, semua kru tumbang bersamaan (belum ada aturan kalah), tool jatuh saat mati.
-
-## 2026-12-13 — Panel Simulasi Balancing `SIM` (Main Game, hanya Studio)
-- **Tipe:** `Feature` alat uji (baru: server `SimService`, folder `Server/Simulations`; klien `SimPanelController`, `Ui/StudioKit`; `Config.Sim`) + refactor rumus bersama
-- **Keputusan user:** simulasi terpisah dari tombol `DEV` dan tidak memengaruhi game; angka & bobot bisa diubah langsung di panel; ada tombol reset; perilaku AI tidak disimulasikan; **setiap algoritma dinamis dibuat atau diubah, simulasinya ikut diperbarui** (`AGENTS.md` 3).
-- **Isi (`F3` / `SIM`):** tab `Loot`, `Enemies`, `Return Score`, `Wave`; hasil Config sekarang berdampingan dengan hasil percobaan; `Show Changes` (daftar untuk disalin ke Config) dan `Reset to Default`. Cara pakai & menambah tab: [[Dynamic_Algorithms]] 8.
-- **Refactor (perilaku game tetap):** rumus dipisah menjadi `Waves/ReturnScore`, `World/LootRoller`, `World/ShipPlanner`, `World/LayerValue`; `MapGenerator`, `IslandPlanner`, dan `WaveStrength` menerima angka percobaan opsional. Elemen panel `DEV` pindah ke `Ui/StudioKit`.
-- **Kontrak baru:** Remote `SimAction` (tanpa penerima di luar Studio); input `ToggleSimPanel`.
-- **Teruji (Play, 1 pemain, PC, mode Easy):** 4 tab dihitung (200 peta ±0,4 detik); isi peta asli (98 container, 11 tool, 15 X, 31 musuh) masuk rentang simulasi; ubah angka, daftar perubahan, reset, pindah ke `DEV`; angka mustahil ditolak dengan pesan; kapal & musuh muncul dengan HP per layer yang benar; skor pulang tetap jalan. **Belum:** mengetik angka dengan keyboard sungguhan (alat tes tidak bisa mengetik, nilainya diisi lewat skrip), tampilan layar kecil, Aggressive Wave dari awal sampai akhir setelah refactor.
-
 ---
 
 # Daftar Judul di Arsip ([[Changelog_Archive]])
+- 2026-12-13 — Tumbang, Revive, & Respawn (Main Game, `GM-20` greybox)
+- 2026-12-13 — Panel Simulasi Balancing `SIM` (Main Game, hanya Studio)
 - 2026-12-13 — Aggressive Wave & HP Fortress (Main Game, `GM-19` greybox)
 - 2026-12-13 — Mode Aktivitas, 4 Tipe Kabut, & Musuh per Layer (Main Game)
 - 2026-12-13 — Meriam, Senjata Genggam, Lubang & Tambal Kapal, Musuh Dasar (Main Game, `GM-14`–`GM-18` greybox)

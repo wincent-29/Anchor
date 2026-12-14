@@ -336,6 +336,15 @@ local function buildWorld()
 	header("WORLD")
 	row({ command("Reveal All X", "RevealMaps"), command("Refill Containers", "RefillContainers") })
 	row({ command("Restock Merchants", "RestockMerchants") })
+	-- Loot & ambang wave seolah kru berisi sekian orang; isi pulau dibagi ulang.
+	local sizeBox, readSize = numberBox("CrewSize", DevConfig.CrewSize)
+	row({
+		button("Test Crew Size", function()
+			run("CrewSize", math.round(readSize()))
+		end),
+		sizeBox,
+		command("Real Size", "CrewSize", 0),
+	})
 end
 
 -- Menata titik spawn pulau yang dipijak. Hasilnya dicetak ke Output untuk ditempel ke IslandLayoutsConfig.

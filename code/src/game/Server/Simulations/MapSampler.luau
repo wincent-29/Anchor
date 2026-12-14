@@ -10,6 +10,7 @@ local SimTypes = require(script.Parent.SimTypes)
 
 local SimConfig = Config.Sim
 local MAPS = SimConfig.Inputs.Maps
+local PLAYERS = SimConfig.Inputs.Players
 
 export type Island = { Type: string, Layer: number, Plan: IslandPlanner.Plan, Random: Random }
 export type Sample = {
@@ -23,6 +24,14 @@ local MapSampler = {}
 MapSampler.ModeInput = { Id = "Mode", Label = "Mode", Options = Config.Modes.Order, Default = "Easy" } :: SimTypes.Input
 MapSampler.MapsInput =
 	{ Id = "Maps", Label = "Maps Simulated", Default = MAPS.Default, Min = MAPS.Min, Max = MAPS.Max } :: SimTypes.Input
+
+MapSampler.PlayersInput = {
+	Id = "Players",
+	Label = "Players",
+	Default = PLAYERS.Default,
+	Min = PLAYERS.Min,
+	Max = PLAYERS.Max,
+} :: SimTypes.Input
 
 -- Angka yang menentukan jumlah pulau, jenis pulau, dan arah undian. Dipakai Loot & Enemies.
 MapSampler.Sections = {
@@ -55,7 +64,7 @@ local function fit(plan: IslandPlanner.Plan, layout: any)
 	plan.Enemies = math.min(plan.Enemies, spots("Enemy"))
 end
 
-local function sampleMap(config: any, mode: string, seed: number): Sample
+local function sampleMap(config: any, mode: string, players: number, seed: number): Sample
 	local data = MapGenerator.generate(mode, seed, { Map = config.World.Map, Modes = config.Modes })
 	local random = Random.new(seed)
 	local cells = {}
@@ -70,7 +79,7 @@ local function sampleMap(config: any, mode: string, seed: number): Sample
 	end
 	random:Shuffle(cells)
 
-	local planner = IslandPlanner.new(random, mode, config.IslandContent)
+	local planner = IslandPlanner.new(random, mode, players, config.IslandContent, config.CrewScaling)
 	local islands: { Island } = {}
 	for order, cell in cells do
 		local plan = planner.next(cell.IslandType :: string, cell.Layer)
@@ -87,9 +96,9 @@ local function sampleMap(config: any, mode: string, seed: number): Sample
 end
 
 -- Jalankan `visit` untuk tiap peta. Seed-nya sama di setiap pemanggilan.
-function MapSampler.each(config: any, mode: string, count: number, visit: (Sample) -> ())
+function MapSampler.each(config: any, mode: string, players: number, count: number, visit: (Sample) -> ())
 	for index = 1, count do
-		visit(sampleMap(config, mode, SimConfig.Seed + index))
+		visit(sampleMap(config, mode, players, SimConfig.Seed + index))
 		if index % SimConfig.YieldEvery == 0 then
 			task.wait()
 		end

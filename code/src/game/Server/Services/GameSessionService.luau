@@ -5,6 +5,7 @@
 -- * Server publik Place 2 (tanpa reserved server) tidak pernah valid -> semua pemain dikembalikan ke Lobby.
 -- * Studio: datang lewat Set Sail = jalur yang sama dengan live (PrivateServerId kosong, jadi memakai TeleportData).
 --   Place 2 dibuka langsung = sesi uji otomatis (Config.Session.StudioTestSession), semua pemain dianggap anggota.
+-- Ukuran kru (GetCrewSize) = anggota sesi, bukan yang sedang online, jadi tidak turun saat ada yang terputus.
 -- Status sesi direplikasi ke klien lewat Attribute Workspace: SessionMode, SessionCrewSize, SessionIsTest.
 
 local HttpService = game:GetService("HttpService")
@@ -24,6 +25,7 @@ local GameSessionService = {}
 
 local session: Types.CrewSession? = nil
 local isTestSession = false
+local crewSizeOverride: number? = nil
 local loading = false
 local members: { [Player]: boolean } = {}
 local readyEvent = Instance.new("BindableEvent")
@@ -163,6 +165,16 @@ end
 
 function GameSessionService:GetMode(): Types.ModeName?
 	return if session then session.Mode else nil
+end
+
+-- Jumlah anggota kru untuk Multiplayer Scaling (minimal 1).
+function GameSessionService:GetCrewSize(): number
+	return crewSizeOverride or math.max(if session then #session.Members else 0, 1)
+end
+
+-- Alat uji (DevService): anggap kru berisi sekian orang. nil = kembali ke ukuran asli.
+function GameSessionService:SetCrewSizeOverride(size: number?)
+	crewSizeOverride = size
 end
 
 -- true jika pemain sudah diverifikasi sebagai anggota kru sesi ini.

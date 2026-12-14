@@ -2,6 +2,7 @@
 -- IslandContentService: mengisi setiap pulau saat peta siap (vault Design/Map_and_Exploration bagian 4.1).
 -- 1. Titik spawn tiap prefab sudah ditentukan lebih dulu (IslandLayoutsConfig).
 -- 2. Jumlah container, tool, X, dan musuh darat diundi berbobot (IslandPlanner, angka di IslandContentConfig).
+--    Tool bertambah & tier-nya naik menurut ukuran kru dan layer (CrewScaling).
 -- 3. Isinya dibagi acak ke titik. Treasure Map memakai titik yang sama dengan tool; titik sisa = zonk.
 -- 4. Musuh hanya dicatat dulu; modelnya baru dibuat saat layernya terbuka (Attribute Workspace UnlockedLayer).
 
@@ -9,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local CrewScaling = require(script.Parent.Parent.CrewScaling)
 local IslandPlanner = require(script.Parent.Parent.World.IslandPlanner)
 local IslandSpots = require(script.Parent.Parent.World.IslandSpots)
 local ContainerService = require(script.Parent.ContainerService)
@@ -100,15 +102,18 @@ local function fill(island: Model, plan: IslandPlanner.Plan): IslandPlanner.Plan
 		warn(`[IslandContent] {island:GetAttribute("PrefabId")}: tidak ada titik Tool / Mark, jadi tanpa Treasure Map`)
 	end
 	local tools = fit(island, "Tool", plan.Tools, #toolSpots)
+	local layer = island:GetAttribute("Layer") :: number
+	local toolLoot =
+		CrewScaling.toolWeights(content.ToolLoot, layer, GameSessionService:GetCrewSize(), Config.CrewScaling)
 	for index = 1, tools do
-		ToolPickupService:Spawn(IslandPlanner.pick(random, content.ToolLoot), toolSpots[index])
+		ToolPickupService:Spawn(IslandPlanner.pick(random, toolLoot), toolSpots[index])
 	end
 	local enemySpots = IslandSpots.shuffled(island, "Enemy")
 	local enemies = fit(island, "Enemy", plan.Enemies, #enemySpots)
 	for index = 1, enemies do
 		table.insert(guards, {
 			Island = island,
-			Layer = island:GetAttribute("Layer") :: number,
+			Layer = layer,
 			EnemyId = IslandPlanner.pick(random, content.EnemyKinds),
 			Spot = enemySpots[index],
 			Spawned = false,
@@ -128,7 +133,7 @@ function IslandContentService:Populate()
 
 	local islands = WorldService:GetIslands()
 	random:Shuffle(islands) -- penyeimbang antar pulau tidak selalu menguntungkan pulau yang sama
-	local planner = IslandPlanner.new(random, GameSessionService:GetMode())
+	local planner = IslandPlanner.new(random, GameSessionService:GetMode(), GameSessionService:GetCrewSize())
 	local total: IslandPlanner.Plan = { Containers = 0, Tools = 0, Marks = 0, Enemies = 0 }
 	for _, island in islands do
 		local layer = island:GetAttribute("Layer") :: number
@@ -142,7 +147,7 @@ function IslandContentService:Populate()
 		)
 	end
 	print(
-		`[IslandContent] Total: {total.Containers} container, {total.Tools} tool, {total.Marks} X, {total.Enemies} musuh`
+		`[IslandContent] Kru {GameSessionService:GetCrewSize()}, total: {total.Containers} container, {total.Tools} tool, {total.Marks} X, {total.Enemies} musuh`
 	)
 	task.spawn(releaseGuards)
 end

@@ -27,9 +27,9 @@ Catatan semua algoritma yang membuat permainan menyesuaikan diri: AI musuh, pemb
 | A9 | Kerusakan, kebocoran, & pemulihan kapal | **Sudah jalan** (greybox) | `HullService` | Belum ada |
 | A10 | Algoritma pendukung (meriam, bidikan, Gold, merchant, ombak) | **Sudah jalan** | Bagian 2.10 | Belum ada |
 | B1 | Isi drop menurut kesulitan, mode, & stok pemain | **Sebagian** | Stok pemain belum dihitung | Sebagian: tab `Loot` & `Enemies` |
-| B2 | Multiplayer Scaling | **Sebagian** | Baru di Aggressive Wave | - |
+| B2 | Multiplayer Scaling | **Sebagian** | Loot & ambang wave: `Server/CrewScaling`. Frekuensi & HP musuh belum | Tab `Loot`, `Enemies`, `Return Score`, `Wave` |
 | B3 | Statistik & streak pemain | **Sebagian** | Hasil match belum pernah dicatat | - |
-| B4 | Tier tool menurut area | **Sebagian** | Baru menurut tipe pulau, belum menurut layer | Sebagian: tab `Loot` |
+| B4 | Tier tool menurut area | **Sebagian** | Sudah menurut tipe pulau, layer, & ukuran kru; baru ada 1 tool tier 2 | Tab `Loot` |
 | C1 | Dynamic Difficulty (DDA) | **Rencana** | Baru ada batas 10% di Config | - |
 | C2 | Skor rating & MVP pemain | **Rencana** | [[Systems_and_UX]] 5 | - |
 | C3 | Hadiah akhir sesi (Pearl & EXP) | **Rencana** | [[Core_Loop_and_Progression]] 4 | - |
@@ -109,8 +109,8 @@ Jarak ideal 110 stud. Di luar `1,4 × jarakIdeal` kapal memakai kecepatan penuh;
 
 | Bagian | Bobot | Nilai penuh saat |
 | :--- | :---: | :--- |
-| Harta dibawa | 34 | 500 Gold |
-| Persediaan menipis | 14 | Salah satu dari Wood (cukup = 10), Food (5), Cannonball (10) habis. Yang paling kurang yang dihitung |
+| Harta dibawa | 34 | 500 Gold (naik menurut ukuran kru, 3.2) |
+| Persediaan menipis | 14 | Salah satu dari Wood (cukup = 10), Food (5), Cannonball (10) habis. Yang paling kurang yang dihitung. Batas cukup naik menurut ukuran kru (3.2) |
 | Menuju Fortress | 52 | Meternya penuh (di bawah) |
 
 **Meter "menuju Fortress" (keputusan user 2026-12-14):** mulai dari 0, terisi pelan selama kapal pulang dan turun pelan selain itu, supaya pemain tidak sadar dan tidak bisa meresetnya dengan membelok sebentar.
@@ -130,6 +130,8 @@ tarikan = 0 : meter −= dt ÷ 24                    (DrainSeconds)
 - 55 di atas bobot meter (52): pertanda tidak muncul hanya karena kapal searah Fortress.
 - 68 di atas persediaan + meter (66): kru tanpa harta tidak pernah diserang. Dengan persediaan cukup, hartanya harus ±236 Gold atau lebih.
 - Alasan pulang paling banyak 48, jadi kru kaya yang diam tidak pernah memicu wave.
+
+Angka untuk kru 1 orang:
 
 | Harta (persediaan cukup) | Wave terpicu setelah berlayar lurus pulang dengan kecepatan penuh |
 | :--- | :---: |
@@ -151,7 +153,7 @@ kekuatan  = clamp(kekuatan, Min, Max)
 kapal     = bulatkan(kekuatan)
 HP kapal  = 300 × clamp(kekuatan ÷ kapal, 0,6, 1,4)
 ```
-Cannonball dan Wood dihitung dari stok kapal + semua Backpack.
+Cannonball dan Wood dihitung dari stok kapal + semua Backpack. Angka 9 dan 30 disesuaikan dengan ukuran kru (3.2).
 
 | Mode | Dasar Layer 2 / 3 / 4 | Pengaruh persediaan | Min–Max |
 | :--- | :---: | :---: | :---: |
@@ -164,7 +166,7 @@ Cannonball dan Wood dihitung dari stok kapal + semua Backpack.
 
 | Cannonball | Easy | Hard |
 | :---: | :--- | :--- |
-| 60 | kekuatan 3 → 3 kapal | kekuatan 2,44 → 2 kapal, HP ×1,22 |
+| 60 | kekuatan 3 → 3 kapal | kekuatan 2,41 → 2 kapal, HP ×1,2 |
 | 0 | kekuatan 1 → 1 kapal | kekuatan 2 → 2 kapal |
 
 Persediaan mengubah Easy dari 1 ke 3 kapal, sedangkan Hard tetap 2 kapal.
@@ -287,9 +289,37 @@ peluang akhir = peluang dasar × (1 + kurang × pengaruhMode)
 Pengaruh mode kecil di Hard & Extreme, sejalan dengan keputusan user untuk wave. Hanya peluang naik saat kekurangan; stok banyak tidak dihukum, supaya pemain tidak merasa rugi menabung.
 
 ### 3.2 Multiplayer Scaling (B2)
-**Desain:** perubahan **minimal**, dan **hanya** untuk peluang tool tier tinggi, frekuensi musuh, dan HP musuh. Frekuensi titik tool tidak ikut berubah.
-**Sekarang:** jumlah pemain baru memengaruhi Aggressive Wave (`CrewFactor`). Musuh biasa dan tool belum.
-**Saran *(AI)*:** satu pengali per jumlah pemain untuk tiap hal, misalnya HP musuh 1 / 1,08 / 1,15 / 1,2. Dihitung saat musuh dibuat, jadi HP musuh yang sedang dilawan tidak berubah ketika pemain masuk atau keluar.
+**Desain (keputusan user 2026-12-14):** dynamic difficulty menurut jumlah pemain. Menggantikan aturan lama "frekuensi tool tidak ikut berubah".
+- **Tool:** peluang drop naik linear per pemain.
+- **Tier tool:** tier tinggi lebih sering muncul di layer yang lebih dalam (rumus di 3.4).
+- **Treasure:** jumlahnya tetap, tier petinya yang naik.
+- **Resource:** naik sedikit per pemain, karena dipakai bersama untuk kapal dan melawan musuh.
+- **Ambang Aggressive Wave:** ikut skala pemain, supaya tambahan loot tidak otomatis membuat wave lebih sering atau lebih kuat.
+- **Musuh:** frekuensi dan HP hanya berubah minimal.
+
+**Status: belum selesai.** Loot dan ambang wave sudah jalan (greybox). Frekuensi & HP musuh biasa belum, dan semua angka *(AI)* menunggu penilaian user.
+**Config:** `CrewScalingConfig`. Rumus di `Server/CrewScaling`. `n` = jumlah anggota kru di sesi (bukan yang sedang online), jadi loot tidak turun saat ada yang terputus.
+
+```text
+tool tambahan per pulau = rata-rata tool pulau itu × 0,25 × (n − 1)    pecahannya = peluang
+peluang peti naik tier  = 0,2 × (n − 1)                                lewat dari 1 = pasti naik, sisanya peluang naik lagi
+isi resource            = isi dasar × (1 + 0,08 × (n − 1))             container, jatuhan musuh, & puing
+harta untuk nilai penuh = 500 × (1 + 0,2 × (n − 1))
+persediaan cukup & Cannonball per kapal = angka dasar × pengali resource;  HP per Wood = 30 ÷ pengali resource
+```
+
+| | 1 | 2 | 4 | 8 |
+| :--- | :---: | :---: | :---: | :---: |
+| Tool | ×1 | ×1,25 | ×1,75 | ×2,75 |
+| Peti naik tier | 0% | 20% | 60% | pasti 1, 40% jadi 2 |
+| Resource | ×1 | ×1,08 | ×1,24 | ×1,56 |
+| Harta untuk nilai penuh | 500 | 600 | 800 | 1200 |
+
+- Ambang wave tidak punya angka sendiri: otomatis mengikuti skala loot. `CrewFactor` tetap membuat wave kru besar lebih kuat.
+- Tier tertinggi `Legendary Chest` (1200 Gold) hanya didapat dari kenaikan tier.
+- Jumlah tool dan isi awal container dikunci saat peta dibuat; tier peti diundi saat digali. Tool tetap dibatasi jumlah titik pulau.
+
+**Saran *(AI)* untuk musuh:** satu pengali per jumlah pemain, misalnya HP musuh 1 / 1,08 / 1,15 / 1,2. Dihitung saat musuh dibuat, jadi HP musuh yang sedang dilawan tidak berubah ketika pemain masuk atau keluar.
 
 ### 3.3 Statistik & Streak (B3)
 - **Sudah tercatat:** damage ke musuh, damage ke kapal, musuh dikalahkan, perbaikan, dan waktu main (`PlayerDataService:IncrementStat`).
@@ -297,9 +327,10 @@ Pengaruh mode kecil di Hard & Extreme, sejalan dengan keputusan user untuk wave.
 - **Belum dihitung:** jumlah mati, revive, healing ke tim, dan nilai Treasure per pemain. Statistik yang ada bersifat seumur hidup, bukan per sesi. Keduanya dibutuhkan C2.
 
 ### 3.4 Tier Tool Menurut Area (B4)
-- **Desain:** area akhir lebih sering memberi tool level tinggi. Titik tool tetap, boleh zonk, dan jenis tool-nya acak.
-- **Sekarang:** titik, zonk, dan undian jenis sudah jalan. Peluang Iron Shovel (T2) baru 25% di pulau Tipe 1 dan 33% di tipe lain, dan layer belum berpengaruh langsung.
-- **Saran *(AI)*:** `bobot akhir = bobot dasar × e^(tier × (layer − 2) × penggeser)`, cara yang sama dengan bias di 2.7. Multiplayer Scaling (B2) cukup mengubah penggeser itu, jadi jumlah tool tidak ikut berubah. Baru terasa setelah tool-nya lebih banyak.
+- **Desain:** layer yang lebih dalam lebih sering memberi tool tier tinggi. Termasuk bagian Multiplayer Scaling (3.2). Titik tool tetap, boleh zonk, dan jenis tool-nya acak.
+- **Sekarang:** titik, zonk, dan undian jenis sudah jalan, dan layer sudah berpengaruh (angka *(AI)*). Peluang Iron Shovel (T2) di pulau Tipe 2 ke atas untuk kru 1 orang: 33% di Layer 2, 45% di Layer 3, 58% di Layer 4; kru 4 orang: 40%, 53%, 65%.
+- **Rumus:** `bobot akhir = bobot dasar × e^((tier − 1) × ((layer − 2) × 0,5 + (n − 1) × 0,1))`. Angka di `CrewScalingConfig`.
+- **Belum selesai:** baru `ShovelT2` yang bertier 2, jadi efeknya penuh setelah tool lain ditambahkan.
 
 ---
 
@@ -511,6 +542,7 @@ Bagian GDD yang sudah diganti keputusan user yang lebih baru. Kode dan vault men
 | HP kapal | Tidak harus lebih besar dari jumlah HP bagian (contoh 900 dan 6 × 150) | Wajib lebih besar (1200 dan 900) |
 | Kabut | 2 jenis | 4 tipe |
 | Resource | 3 jenis, amunisi digabung | 4 jenis; Bullet dan Cannonball terpisah |
+| Skala jumlah pemain pada tool | Hanya peluang tier tinggi, jumlah tool tetap | Peluang drop tool naik linear; tier tinggi menurut kedalaman layer (3.2, 3.4) |
 
 Stok Crew AI bergilir (C12), Black Pearl Chest, dan Server Boost (C13) tidak ada di GDD; ketiganya ide user yang lebih baru.
 

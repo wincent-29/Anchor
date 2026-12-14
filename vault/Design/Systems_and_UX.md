@@ -133,7 +133,7 @@
 | **Friendship Buff**          | Bonus buff in-game untuk setiap teman Roblox dalam sesi; makin banyak makin besar dengan *diminishing return*.                                                                                              |
 | **Island Tool Spawns**       | Setiap pulau punya beberapa *fixed spawn spots*; jumlah tool diundi berbobot lalu dibagi acak ke titik, sisanya **zonk**. Treasure Map memakai titik yang sama. Detail: [[Map_and_Exploration]] bagian 4.1. |
 | **Dynamic Difficulty (DDA)** | Penyesuaian halus saat kapal/Fort hampir hancur atau tim terlalu OP. Tidak boleh terasa kentara & wajib punya **batas maksimal ketat** (misal nerf maks `10%`).                                             |
-| **Multiplayer Scaling**      | Skala perubahan **minimal** (karena tim kecil dibantu Ship Crew AI). **Hanya** memodifikasi: peluang drop tools tier tinggi (bukan frekuensi munculnya titik tools), frekuensi spawn musuh, dan HP musuh.   |
+| **Multiplayer Scaling** | Dynamic difficulty menurut jumlah pemain (keputusan user 2026-12-14). Makin banyak pemain: peluang drop tool naik **linear**, **tier** Treasure naik (jumlahnya tetap), resource naik **sedikit** karena dipakai bersama, dan ambang Aggressive Wave ikut naik. Tool tier tinggi lebih sering muncul di layer yang lebih dalam. Frekuensi spawn & HP musuh hanya berubah minimal. |
 | **Pengatur Tempo** | Setelah pertempuran berat, musuh Roaming mereda sebentar supaya kru sempat menambal dan looting. |
 | **Anti-sial Tool** | Makin lama kru tidak menemukan tool bagus, makin besar peluangnya di pulau berikutnya. |
 | **Bantuan Sesi Pertama** | Kru pemula mendapat pulau awal yang lebih ramah dan pasti berisi satu tool. |

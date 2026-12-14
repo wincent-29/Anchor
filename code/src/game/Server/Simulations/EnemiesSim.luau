@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local CrewScaling = require(script.Parent.Parent.CrewScaling)
 local EnemyFactory = require(script.Parent.Parent.Enemies.EnemyFactory)
 local IslandPlanner = require(script.Parent.Parent.World.IslandPlanner)
 local LootRoller = require(script.Parent.Parent.World.LootRoller)
@@ -42,13 +43,14 @@ local function run(config: any, inputs: { [string]: any }): { SimTypes.Row }
 	local stats = SampleStats.new(names)
 	local groups = MapSampler.groups(inputs.Mode)
 	local enemies = config.Enemies
+	local crewMultiplier = CrewScaling.resources(inputs.Players, config.CrewScaling)
 
 	local function add(layer: number, name: string, amount: number)
 		stats.add(groups[1], name, amount)
 		stats.add(MapSampler.layerName(layer), name, amount)
 	end
 	local function drop(layer: number, random: Random, kind: string)
-		for resource, amount in LootRoller.roll(random, config.Resources.Loot[kind], 1) do
+		for resource, amount in LootRoller.roll(random, config.Resources.Loot[kind], 1, crewMultiplier) do
 			add(layer, dropName(resource), amount)
 		end
 	end
@@ -78,7 +80,7 @@ local function run(config: any, inputs: { [string]: any }): { SimTypes.Row }
 		end
 	end
 
-	MapSampler.each(config, inputs.Mode, inputs.Maps, function(sample)
+	MapSampler.each(config, inputs.Mode, inputs.Players, inputs.Maps, function(sample)
 		for _, island in sample.Islands do
 			addLandEnemies(island)
 		end
@@ -132,6 +134,13 @@ local sections: { SimTypes.Section } = {
 		Max = 100000,
 		Only = { "Health", "Gold" },
 	},
+	{
+		Title = "Per Extra Player",
+		Path = "CrewScaling.PerExtraPlayer",
+		Min = 0,
+		Max = 10,
+		Only = { "Resources" },
+	},
 	{ Title = "Land Enemy Drop", Path = "Resources.Loot.EnemyDrop", Min = 0, Max = 1000 },
 	{ Title = "Ship Wreckage", Path = "Resources.Loot.Wreckage", Min = 0, Max = 1000 },
 }
@@ -139,7 +148,7 @@ local sections: { SimTypes.Section } = {
 return {
 	Name = "Enemies",
 	Note = "Average enemies on the map and what they give if all are defeated once, without respawns.",
-	Inputs = { MapSampler.ModeInput, MapSampler.MapsInput },
+	Inputs = { MapSampler.ModeInput, MapSampler.PlayersInput, MapSampler.MapsInput },
 	Sections = table.move(sections, 1, #sections, #MapSampler.Sections + 1, table.clone(MapSampler.Sections)),
 	Run = run,
 } :: SimTypes.Simulation

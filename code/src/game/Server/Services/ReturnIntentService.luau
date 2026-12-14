@@ -1,6 +1,7 @@
 --!strict
 -- ReturnIntentService: skor 0..100 seberapa besar kemungkinan kru sedang pulang ke Fortress.
 -- Alasan pulang (harta, persediaan menipis) + meter "menuju Fortress" yang terisi & turun pelan.
+-- Ambang harta & persediaan mengikuti ukuran kru (CrewScaling).
 -- Rumus: Waves/ReturnScore. Bobot & ambang: Config.AggressiveWave.Score. Dipakai AggressiveWaveService.
 -- Studio: Attribute Workspace "DevReturnScore" & "DevReturnParts" untuk panel developer (Attribute teks maks. 50 huruf,
 -- jadi nama bagiannya disingkat).
@@ -9,9 +10,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local CrewScaling = require(script.Parent.Parent.CrewScaling)
 local DevAccess = require(script.Parent.Parent.DevAccess)
 local CrewSupplies = require(script.Parent.Parent.Waves.CrewSupplies)
 local ReturnScore = require(script.Parent.Parent.Waves.ReturnScore)
+local GameSessionService = require(script.Parent.GameSessionService)
 local ShipService = require(script.Parent.ShipService)
 local WorldService = require(script.Parent.WorldService)
 
@@ -71,7 +74,7 @@ local function update(dt: number)
 		TreasureGold = CrewSupplies.treasureGold(),
 		Supplies = supplies(),
 		Homeward = homeward,
-	}, ScoreConfig :: any)
+	}, CrewScaling.waveScore(ScoreConfig, GameSessionService:GetCrewSize(), Config.CrewScaling))
 	if DevAccess.isAnyoneAllowed() then
 		local details: { string } = {}
 		for _, name in ReturnScore.Order do

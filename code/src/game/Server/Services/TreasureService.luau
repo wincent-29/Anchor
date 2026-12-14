@@ -2,7 +2,7 @@
 -- TreasureService: peta harta tersembunyi & galian tanda X (vault Design/Map_and_Exploration bagian 5).
 -- 1. Setiap pulau punya 1 Treasure Map di salah satu titik spawn tool (dibagikan IslandContentService).
 -- 2. Diambil -> semua tanda X pulau itu muncul di tanah, map, dan minimap untuk seluruh kru.
--- 3. Digali dengan Shovel sampai penuh -> Treasure muncul (TreasureItemService).
+-- 3. Digali dengan Shovel sampai penuh -> Treasure muncul (TreasureItemService). Tier-nya naik menurut ukuran kru.
 -- Kontrak: Workspace.World.Props > Model "TreasureMapItem" (ProximityPrompt "TakeMapPrompt") dan
 --   Model "TreasureMark" (Tag "TreasureMark", Attribute Progress, Required).
 -- Posisi X baru direplikasi ke klien setelah petanya ditemukan.
@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local ToolsTypes = require(ReplicatedStorage.Shared.Config.ToolsConfig)
+local CrewScaling = require(script.Parent.Parent.CrewScaling)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local PropFactory = require(script.Parent.Parent.World.PropFactory)
 local ContainerService = require(script.Parent.ContainerService)
@@ -31,6 +32,7 @@ type Mark = { Model: Model, Marker: Configuration, IslandType: string, CFrame: C
 
 local TreasureService = {}
 
+local random = Random.new()
 local marks: { Mark } = {}
 local hiddenMaps: { [Model]: (finder: Player) -> () } = {} -- peta yang belum diambil
 local lastDig: { [Player]: number } = {}
@@ -169,9 +171,16 @@ function TreasureService:Dig(player: Player, tool: ToolsTypes.ToolInfo): (boolea
 	table.remove(marks, index)
 	mark.Model:Destroy()
 	mark.Marker:SetAttribute("Dug", true)
-	TreasureItemService:Spawn(TreasureConfig.ByIsland[mark.IslandType], mark.CFrame)
+	local treasureId = CrewScaling.treasure(
+		random,
+		TreasureConfig.ByIsland[mark.IslandType],
+		TreasureConfig.Order,
+		GameSessionService:GetCrewSize(),
+		Config.CrewScaling
+	)
+	TreasureItemService:Spawn(treasureId, mark.CFrame)
 	notify:FireAllClients({ Type = "ChestFound", Finder = player.DisplayName })
-	print(`[Treasure] {player.Name} menggali peti`)
+	print(`[Treasure] {player.Name} menggali {treasureId}`)
 	return true, nil
 end
 

@@ -4,6 +4,7 @@
 --
 -- Cara baca tabel jumlah: { [jumlah] = bobot }. Bobot 3 muncul 3x lebih sering daripada bobot 1.
 --   Contoh Tools = { [0] = 6, [1] = 3, [2] = 1 } -> 60% zonk semua, 30% satu tool, 10% dua tool.
+-- Ini angka untuk 1 pemain; tambahan menurut ukuran kru: CrewScalingConfig.
 -- Jumlah yang melebihi titik tersedia dipotong (ada peringatan di Output).
 
 export type Counts = { [number]: number }
@@ -11,7 +12,7 @@ export type IslandContent = {
 	Containers: Counts,
 	LootMultiplier: number, -- pengali isi tiap container
 	Tools: Counts, -- di luar Treasure Map, yang selalu 1 dan memakai titik tool juga
-	ToolLoot: { [string]: number }, -- { [ToolId] = bobot }
+	ToolLoot: { [string]: number }, -- { [ToolId] = bobot } di Layer 2; layer dalam condong ke tier tinggi (CrewScalingConfig)
 	Marks: Counts, -- jumlah X yang dibuka satu Treasure Map
 	Enemies: Counts, -- musuh darat
 	EnemyKinds: { [string]: number }, -- { [EnemyId] = bobot }, lihat EnemiesConfig.Land

@@ -22,6 +22,7 @@ local stats: any
 local fill: any
 local fillList: ScrollingFrame
 local context: Kit.Context
+local inviting = false -- undangan sedang dikirim; klik ganda diabaikan agar tidak membuat kru dua kali
 local shownKey = "" -- isi yang sedang tampil; sama = tidak dibangun ulang (hover tidak terputus)
 
 local function addText(template: string, parent: Instance, text: string, order: number)
@@ -192,11 +193,20 @@ end
 
 -- ===== Fill This Berth =====
 
-local function renderInvites()
-	if not State.mine() then
-		addText("EmptyLabel", fillList, Text.HostFirst, 1)
+-- Belum punya kru: buat dulu dengan pengaturan yang sedang dipilih, lalu kirim undangannya.
+local function sendInvite(player: Player)
+	if inviting then
 		return
 	end
+	inviting = true
+	local hosted = State.mine() ~= nil or context.Send("Host", table.clone(State.Draft) :: any)
+	if hosted and context.Send("Invite", { UserId = player.UserId }) then
+		context.Toast(string.format(Text.InviteSent, player.DisplayName))
+	end
+	inviting = false
+end
+
+local function renderInvites()
 	local players = State.invitable()
 	for order, player in players do
 		local row = Kit.clone(context.Gui, "InviteRow", fillList, order)
@@ -204,9 +214,7 @@ local function renderInvites()
 		row.Info.Text = Text.InLobby
 		Kit.setPortrait(row.Portrait, player.UserId)
 		Kit.onClick(row.InviteButton, nil, function()
-			if context.Send("Invite", { UserId = player.UserId }) then
-				context.Toast(string.format(Text.InviteSent, player.DisplayName))
-			end
+			sendInvite(player)
 		end)
 	end
 	if #players == 0 then
@@ -319,12 +327,11 @@ end
 -- Subjek halaman hilang (keluar kru, kru bubar, kru penuh): kembali ke daftar.
 local function dropStalePage()
 	local side = State.Side
-	local mine = State.mine()
 	local stale = false
 	if side.Page == "Stats" then
 		stale = not State.findMember(side.UserId) and not State.findAi(side.AiId)
 	elseif side.Page == "Fill" and side.Tab ~= "Ai" then
-		stale = mine ~= nil and #mine.Members >= mine.MaxPlayers
+		stale = #State.members() >= State.settings().MaxPlayers
 	end
 	if stale then
 		State.Side = { Page = "Crews" }

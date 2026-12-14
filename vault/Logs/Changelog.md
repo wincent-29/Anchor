@@ -12,6 +12,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Panel:** `SIM` > `Return Score` punya masukan `Seconds on This Course` & `Then Seconds Turned Away` dan hasil `Time to Wave on This Course`; rincian di panel DEV kini `Loot`, `Low`, `Home`.
 - **Teruji (Play, 1 pemain, PC, mode Easy):** tanpa harta, lurus pulang = berhenti di 52 tanpa pertanda & wave; membelok lewat 60° selama ±5 detik = 52 → 40; peti 700 Gold = wave terpicu ±7 detik sejak mulai berlayar dari diam, di Layer 2, lalu kapal musuh muncul; tenggelam = meter 0. **Belum:** 2+ pemain, mode lain, rasa saat dimainkan.
 
+## 2026-12-14 — Invite Langsung Membuat Kru (Lobby, `LB-04`)
+- **Tipe:** revisi `Feature` (diubah: `PlayMenu/SideView`, `CrewView`, `Text`; server tidak berubah)
+- **Keputusan user:** tombol Invite tetap bisa dipakai sebelum punya kru, sekaligus menjadikan pemain host.
+- **Isi:** slot kosong selalu membuka daftar pemain. Klik `Invite` pada satu pemain membuat kru dengan mode, visibilitas, dan ukuran yang sedang dipilih, lalu mengirim undangannya. Membuka daftar saja tidak membuat kru.
+- **Teruji (2 pemain lokal, PC):** tanpa kru → Invite (klik ganda) → host mode Medium + satu undangan → diterima; daftar tertutup bila ukuran kru diturunkan ke 1. **Belum:** HP, gamepad, server live (belum di-publish).
+
 ## 2026-12-13 — Teleport Lobby → Main Game Aman Gagal & Bisa Dites di Studio
 - **Tipe:** `Feature` + perbaikan (baru: `lobby/Server/Crew/Departure`; diubah: `CrewService`, `GameSessionService`, `SessionConfig.Departure`)
 - **Keputusan user:** sambungkan Lobby langsung ke Place 2, lalu publish kedua place.

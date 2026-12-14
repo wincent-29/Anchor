@@ -47,12 +47,11 @@ return {
 	MemberTipHint = "Click for Quick Stats.",
 	WonTip = "%d voyages won, %d enemies defeated.",
 	EmptyTip = { "Open Berth", "Click to invite a player or pick AI crew." },
-	EmptyTipNoCrew = { "Open Berth", "Host a crew first, then fill this berth." },
+	EmptyTipNoCrew = { "Open Berth", "Click to invite a player. Your crew opens when you send the invite." },
 	LockedTip = { "Closed Berth", "Raise Crew Size to open it." },
 	AiEmptyTip = { "AI Berth", "Only for AI crew. They run the ship while you explore." },
 	AiLockedTip = { "Locked AI Berth", "Comes with a bigger Hull." },
 	AiTipStays = "Stays aboard. Click for Quick Stats.",
-	HostFirst = "Host a crew first, then fill your berths.",
 
 	-- Aksi
 	HintNoCrew = "Set your course, then gather a crew.",

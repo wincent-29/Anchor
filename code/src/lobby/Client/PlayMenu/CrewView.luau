@@ -82,9 +82,6 @@ local function onSlot(ctx: Kit.Context, slot: Slot, bonus: boolean)
 		if not bonus then
 			VoyageView.hintSize()
 		end
-	elseif not State.mine() and not bonus then
-		ctx.Toast(Text.HostFirst)
-		HudMotion.pop(actions.HostButton, SELECT_POP)
 	else
 		ctx.OpenSide({ Page = "Fill", Tab = if bonus then "Ai" else "Invite" })
 	end

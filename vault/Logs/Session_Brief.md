@@ -1,6 +1,6 @@
 # Session Brief — Tour Guide untuk Agen Berikutnya
 
-> **Terakhir ditulis ulang:** 2026-12-14 (**skor pulang Aggressive Wave** memakai meter "menuju Fortress" yang terisi & turun pelan, belum di-publish. Sebelumnya: **Teleport Lobby → Main Game** tersambung, aman saat gagal, dan sudah di-publish; belum dites di server live. Sebelumnya: tumbang & revive, panel `SIM`, Aggressive Wave, HP Fortress; menunggu penilaian user. Lobby dianggap selesai oleh user). Aturan kerja tunggal ada di `AGENTS.md`. Riwayat: [[Changelog]] & [[Changelog_Archive]].
+> **Terakhir ditulis ulang:** 2026-12-14 (**skor pulang Aggressive Wave** memakai meter "menuju Fortress" yang terisi & turun pelan, belum di-publish. Sebelumnya: **Invite di Play Menu otomatis membuat kru**, belum di-publish. Sebelumnya: **Teleport Lobby → Main Game** tersambung, aman saat gagal, dan sudah di-publish; belum dites di server live. Sebelumnya: tumbang & revive, panel `SIM`, Aggressive Wave, HP Fortress; menunggu penilaian user. Lobby dianggap selesai oleh user). Aturan kerja tunggal ada di `AGENTS.md`. Riwayat: [[Changelog]] & [[Changelog_Archive]].
 
 ## 1. Game Ini Apa
 Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar dengan satu kapal menaklukkan lautan hexagonal berlapis sambil mempertahankan Fortress sampai **Final Siege**. Arsitektur **2-Place**: **Lobby** (16 pemain: Crew Hall, Outpost Plaza, Fishbone Dock) → **Main Game** (private server per kru). Indeks GDD: [[00_Start_Here]].

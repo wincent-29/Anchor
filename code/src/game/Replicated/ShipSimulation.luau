@@ -92,7 +92,6 @@ local function register(model: Instance)
 		return
 	end
 	local stats = ShipsConfig.Stats[model:GetAttribute("ShipId") :: string] or ShipsConfig.Stats.StarterShip
-	local extents = model:GetExtentsSize()
 	local deckParams = RaycastParams.new()
 	deckParams.FilterType = Enum.RaycastFilterType.Include
 	deckParams.IgnoreWater = true
@@ -107,8 +106,9 @@ local function register(model: Instance)
 		Control = controlFor(model),
 		Stats = stats,
 		BowProbe = probe :: Attachment,
-		HalfX = math.max(extents.X * 0.5, hull.Size.X * 0.5),
-		HalfZ = math.max(extents.Z * 0.5, hull.Size.Z * 0.5),
+		-- Dari lambung, bukan ukuran model: layar lebih lebar dari dek, dan hasilnya harus sama di klien & server.
+		HalfX = hull.Size.X * 0.5,
+		HalfZ = math.max((probe :: Attachment).Position.Magnitude, hull.Size.Z * 0.5),
 		DeckParams = deckParams,
 	}
 	ships[model] = entry

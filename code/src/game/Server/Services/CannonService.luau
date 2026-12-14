@@ -1,5 +1,5 @@
 --!strict
--- CannonService (server): meriam greybox di kapal sesi, klaim kursi, validasi tembakan & zona timing bar.
+-- CannonService (server): meriam di kapal sesi (model: World/CannonFactory), klaim kursi, validasi tembakan & zona timing bar.
 -- Kontrak objek (di dalam Model kapal, dilas ke Hull):
 --   Model "Cannon" (Tag "ShipCannon"; Attribute Index, UserId = pemakai/0, ReadyAt = time() server siap tembak)
 --     Part "Base" (PrimaryPart, + ProximityPrompt "CannonPrompt"), Part "Barrel" > Attachment "Muzzle",
@@ -15,6 +15,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Ballistics = require(ReplicatedStorage.GameShared.Ballistics)
 local CannonAim = require(ReplicatedStorage.GameShared.CannonAim)
 local CannonTiming = require(ReplicatedStorage.GameShared.CannonTiming)
+local CannonFactory = require(script.Parent.Parent.World.CannonFactory)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local SeatExit = require(script.Parent.Parent.World.SeatExit)
 local CannonballService = require(script.Parent.CannonballService)
@@ -30,19 +31,6 @@ local AMMO = "Cannonball"
 local CannonService = {}
 
 local seatOfPlayer: { [Player]: Seat } = {}
-
-local function addPart(parent: Instance, name: string, size: Vector3, color: Color3): Part
-	local part = Instance.new("Part")
-	part.Name = name
-	part.Size = size
-	part.Color = color
-	part.Material = Enum.Material.SmoothPlastic
-	part.CanCollide = false
-	part.CanTouch = false
-	part.Massless = true
-	part.Parent = parent
-	return part
-end
 
 -- Menempel `part` ke Hull pada posisi relatif `relative` (Weld + C0, bukan WeldConstraint).
 local function attach(hull: BasePart, part: BasePart, relative: CFrame)
@@ -95,36 +83,22 @@ local function onOccupantChanged(cannon: Model, seat: Seat, prompt: ProximityPro
 	prompt.Enabled = occupant == nil
 end
 
-local function buildCannon(model: Model, hull: BasePart, index: number, relative: CFrame)
-	local cannon = Instance.new("Model")
+local function buildCannon(model: Model, hull: BasePart, cannonId: string, index: number, relative: CFrame)
+	local cannon = CannonFactory.build(cannonId)
 	cannon.Name = "Cannon"
 	cannon:SetAttribute("Index", index)
 	cannon:SetAttribute("UserId", 0)
 	cannon:SetAttribute("ReadyAt", time())
-
-	local baseSize = Build.BaseSize
-	local base = addPart(cannon, "Base", baseSize, Color3.fromRGB(95, 70, 45))
-	attach(hull, base, relative * CFrame.new(0, baseSize.Y / 2, 0))
-
-	-- Silinder berporos X: diputar 90 derajat agar poros menjadi arah laras (-Z lokal).
-	local barrel = addPart(
-		cannon,
-		"Barrel",
-		Vector3.new(Build.BarrelLength, Build.BarrelDiameter, Build.BarrelDiameter),
-		Color3.fromRGB(40, 40, 44)
-	)
-	barrel.Shape = Enum.PartType.Cylinder
-	attach(
-		hull,
-		barrel,
-		relative
-			* CFrame.new(0, Build.BarrelHeight, -Build.BarrelLength / 2 + baseSize.Z / 2)
-			* CFrame.Angles(0, math.rad(90), 0)
-	)
-	local muzzle = Instance.new("Attachment")
-	muzzle.Name = "Muzzle"
-	muzzle.Position = Vector3.new(Build.BarrelLength / 2, 0, 0)
-	muzzle.Parent = barrel
+	local pivot = cannon:GetPivot() -- dicatat dulu: ikut berubah begitu Base dipindah
+	for _, part in cannon:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.Anchored = false
+			part.CanTouch = false
+			part.Massless = true
+			attach(hull, part, relative * pivot:ToObjectSpace(part.CFrame))
+		end
+	end
+	local base = cannon.PrimaryPart :: BasePart
 
 	local seat = Instance.new("Seat")
 	seat.Name = "CannonSeat"
@@ -168,7 +142,6 @@ local function buildCannon(model: Model, hull: BasePart, index: number, relative
 		onOccupantChanged(cannon, seat, prompt)
 	end)
 
-	cannon.PrimaryPart = base
 	CollectionService:AddTag(cannon, TAG)
 	cannon.Parent = model
 end
@@ -180,8 +153,9 @@ local function buildAll()
 		model = ShipService:GetSessionShip()
 	end
 	local hull = model.PrimaryPart :: BasePart
-	for index, relative in ShipService:GetStats().Cannons do
-		buildCannon(model, hull, index, relative)
+	local stats = ShipService:GetStats()
+	for index, relative in stats.Cannons do
+		buildCannon(model, hull, stats.CannonId, index, relative)
 	end
 end
 

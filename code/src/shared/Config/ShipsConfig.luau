@@ -14,7 +14,8 @@ export type ShipStats = {
 	Draft: number, -- kedalaman lambung di bawah permukaan; dasar lebih dangkal = kandas
 	SectionHealth: number, -- HP tiap bagian hull
 	Sections: { HullSection },
-	Cannons: { CFrame }, -- letak meriam relatif Part "Hull"; LookVector = arah laras
+	CannonId: string, -- model di ServerStorage.Assets.ShipComponents
+	Cannons: { CFrame }, -- letak meriam (lantai) relatif Part "Hull"; LookVector = arah laras
 }
 
 -- Letak relatif Part "Hull". Haluan = -Z, kiri (port) = -X.
@@ -54,17 +55,18 @@ return {
 			Draft = 4,
 			SectionHealth = 150,
 			Sections = {
-				{ Center = Vector3.new(-6, 0, -11), Hole = Vector3.new(-4.2, 3.5, -14) },
-				{ Center = Vector3.new(-6, 0, 0), Hole = Vector3.new(-4.2, 3.5, 1) },
-				{ Center = Vector3.new(-6, 0, 11), Hole = Vector3.new(-4.2, 3.5, 11) },
-				{ Center = Vector3.new(6, 0, -11), Hole = Vector3.new(4.2, 3.5, -14) },
-				{ Center = Vector3.new(6, 0, 0), Hole = Vector3.new(4.2, 3.5, -1) },
-				{ Center = Vector3.new(6, 0, 11), Hole = Vector3.new(4.2, 3.5, 11) },
+				{ Center = Vector3.new(-5.3, 0, -11), Hole = Vector3.new(-2.6, 3.5, -14) },
+				{ Center = Vector3.new(-5.95, 0, 0), Hole = Vector3.new(-4, 3.5, 0) },
+				{ Center = Vector3.new(-5.3, 0, 11), Hole = Vector3.new(-3.4, 3.5, 11) },
+				{ Center = Vector3.new(5.3, 0, -11), Hole = Vector3.new(2.6, 3.5, -14) },
+				{ Center = Vector3.new(5.95, 0, 0), Hole = Vector3.new(4, 3.5, 0) },
+				{ Center = Vector3.new(5.3, 0, 11), Hole = Vector3.new(3.4, 3.5, 11) },
 			},
-			-- Satu per sisi, tidak sejajar.
+			CannonId = "StarterCannon",
+			-- Satu per sisi, sejajar, tepat di bukaan pagar (assets/generators/StarterShip.luau).
 			Cannons = {
-				CFrame.new(-4, 3.5, -6) * CFrame.Angles(0, math.rad(90), 0),
-				CFrame.new(4, 3.5, 6) * CFrame.Angles(0, math.rad(-90), 0),
+				CFrame.new(-3.85, 3.5, 5) * CFrame.Angles(0, math.rad(90), 0),
+				CFrame.new(3.85, 3.5, 5) * CFrame.Angles(0, math.rad(-90), 0),
 			},
 		},
 	} :: { [string]: ShipStats },

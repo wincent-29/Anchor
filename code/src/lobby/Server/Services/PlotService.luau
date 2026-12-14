@@ -1,7 +1,7 @@
 --!strict
 -- PlotService: setiap pemain di Lobby mendapat 1 boat slip (plot) di Dock + kapalnya sendiri.
 -- Slip = Part bertag "BoatSlip" (Attribute SlipIndex, Side) di Workspace.Lobby.Docks.FishboneDock.
--- Kapal = clone dari ServerStorage.Assets.Ships.<ShipId> (greybox "StarterShip" sampai sistem kapal ada).
+-- Kapal = clone dari ServerStorage.Assets.Ships.<ShipId> ("StarterShip" untuk semua pemain sampai sistem kapal ada).
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -9,8 +9,8 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local SLIP_TAG = "BoatSlip"
 local DEFAULT_SHIP_ID = "StarterShip"
--- Pusat Hull berada 1.5 stud di atas anchor slip; kapal diputar agar haluan menghadap ke laut.
-local SHIP_OFFSET = CFrame.new(0, 1.5, 0) * CFrame.Angles(0, math.pi, 0)
+-- Pusat Hull berada 1.5 stud di atas anchor slip. Haluan kapal dan arah depan slip sama-sama -Z (ke laut).
+local SHIP_OFFSET = CFrame.new(0, 1.5, 0)
 
 local PlotService = {}
 

@@ -39,13 +39,13 @@ return {
 			TransitionTime = 0.4,
 		},
 
-		-- Bentuk greybox meriam di dek (studs).
+		-- Ukuran greybox meriam (bila model CannonId belum ada) & letak kursi penembak (studs).
 		Build = {
 			BaseSize = Vector3.new(3, 1, 3),
 			BarrelLength = 5,
 			BarrelDiameter = 1.4,
 			BarrelHeight = 1.6, -- di atas dek
-			SeatBack = 3.5, -- kursi di belakang pusat meriam, ke arah tengah dek
+			SeatBack = 2.5, -- kursi di belakang pusat meriam; dua meriam sejajar = jangan sampai kursinya bertumpuk
 			SeatSize = Vector3.new(2, 1, 2),
 			JumpRestoreDelay = 0.15, -- dtk
 		},

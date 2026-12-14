@@ -184,12 +184,12 @@ def export(name):
     i=info([o for o in bpy.data.objects if o.type=='MESH']); json.dump(i,open(f'{SCR}/{name}.json','w')); print(name,sum(q['tris'] for q in i.values()),{a:b['tris'] for a,b in i.items()})
     bpy.ops.file.pack_all(); bpy.ops.export_scene.gltf(filepath=f'{OUT}/{name}.glb',export_format='GLB',export_apply=True,export_tangents=False)
     bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/{name}.blend')
-def shots(name,cams,water=None,res=(1300,720)):
+def shots(name,cams,water=None,res=(1300,720),sun=(.75,-.35,.5)):
     sc=bpy.context.scene
     if water is not None:
         bpy.ops.mesh.primitive_plane_add(size=3000,location=(0,0,water));w=bpy.context.object;m=bpy.data.materials.new('w');m.use_nodes=True;b=m.node_tree.nodes['Principled BSDF'];b.inputs['Base Color'].default_value=(.02,.13,.28,1);b.inputs['Roughness'].default_value=.25;w.data.materials.append(m)
     W=bpy.data.worlds.new('W');sc.world=W;W.use_nodes=True;g=W.node_tree.nodes['Background'];g.inputs[0].default_value=(.42,.66,.95,1);g.inputs[1].default_value=.95
-    l=bpy.data.lights.new('s','SUN');l.energy=3.4;l.angle=.01;l.color=(1,.96,.88);lo=bpy.data.objects.new('s',l);lo.rotation_euler=(.75,-.35,.5);sc.collection.objects.link(lo)
+    l=bpy.data.lights.new('s','SUN');l.energy=3.4;l.angle=.01;l.color=(1,.96,.88);lo=bpy.data.objects.new('s',l);lo.rotation_euler=sun;sc.collection.objects.link(lo)
     cam=bpy.data.objects.new('c',bpy.data.cameras.new('c'));sc.collection.objects.link(cam);sc.camera=cam;cam.data.clip_end=4000
     sc.render.engine='CYCLES';sc.cycles.samples=16;sc.cycles.use_denoising=True;sc.render.resolution_x,sc.render.resolution_y=res;sc.view_settings.view_transform='Standard'
     for i,(p,t,f) in enumerate(cams):

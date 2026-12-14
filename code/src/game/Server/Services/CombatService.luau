@@ -11,9 +11,11 @@ local Types = require(ReplicatedStorage.Shared.Types)
 local PlayerDataService = require(ServerScriptService.ServerShared.Services.PlayerDataService)
 
 export type Team = "Crew" | "Enemy"
+export type Kind = "Land" | "Ship"
 export type Hit = { Position: Vector3, Attacker: Player? }
 export type Target = {
 	Team: Team,
+	Kind: Kind?, -- jenis musuh; menentukan damage meriam & apakah bisa dipukul (kosong untuk milik kru)
 	-- Terapkan damage; kembalikan true bila sasaran mati / tenggelam karena serangan ini.
 	Damage: (amount: number, hit: Hit) -> boolean,
 	DamageStat: Types.TotalStatName?, -- statistik penyerang yang bertambah sebesar damage
@@ -57,6 +59,11 @@ end
 function CombatService:IsTarget(model: Instance, team: Team): boolean
 	local target = targets[model :: Model]
 	return target ~= nil and target.Team == team and model.Parent ~= nil
+end
+
+function CombatService:IsKind(model: Model, kind: Kind): boolean
+	local target = targets[model]
+	return target ~= nil and target.Kind == kind
 end
 
 -- false bila `model` bukan sasaran lagi.

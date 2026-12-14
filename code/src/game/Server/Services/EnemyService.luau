@@ -121,6 +121,7 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model)
 
 	CombatService:Register(model, {
 		Team = "Enemy",
+		Kind = "Land",
 		DamageStat = "EnemyDamage",
 		Damage = function(amount, hit)
 			if enemy.Dead then

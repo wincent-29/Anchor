@@ -101,7 +101,8 @@ end
 
 -- ===== API Publik (server) =====
 
--- Pukul semua musuh di depan pemain. Selalu (true) bila tool & keadaan valid, meski tidak ada yang kena.
+-- Pukul semua musuh di depan pemain; kapal musuh kebal kecuali Config.Combat.Melee.HitsShips.
+-- Selalu (true) bila tool & keadaan valid, meski tidak ada yang kena.
 function WeaponService:Swing(player: Player): (boolean, string?)
 	local tool = HotbarService:GetEquipped(player)
 	local melee = if tool then tool.Melee else nil
@@ -123,6 +124,9 @@ function WeaponService:Swing(player: Player): (boolean, string?)
 	local reach = melee.Range + MeleeConfig.RangeSlack
 
 	for _, model in CombatService:GetModels("Enemy") do
+		if not MeleeConfig.HitsShips and CombatService:IsKind(model, "Ship") then
+			continue
+		end
 		local point, distance = ModelReach.closest(model, origin)
 		if point and distance <= reach then
 			local offset = flat(point - origin)

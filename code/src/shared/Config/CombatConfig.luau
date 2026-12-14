@@ -12,7 +12,8 @@ return {
 	},
 
 	Cannon = {
-		Damage = 60, -- sebelum dikali zona timing bar
+		Damage = 60, -- ke kapal musuh, sebelum dikali zona timing bar
+		LandDamage = 20, -- ke musuh darat, sebelum dikali zona timing bar
 		AmmoPerShot = 1, -- Cannonball dari Backpack
 		ReloadTime = 3, -- dtk
 		MinRange = 40,
@@ -82,6 +83,7 @@ return {
 	},
 
 	Melee = {
+		HitsShips = false, -- false = kapal musuh kebal pukulan jarak dekat
 		ConeDegrees = 70, -- ke kiri & kanan arah hadap pemain
 		RangeSlack = 2, -- server menerima sasaran sedikit lebih jauh dari Range (latensi)
 		PointBlank = 1.5, -- sasaran sedekat ini (datar) selalu kena, tanpa cek arah

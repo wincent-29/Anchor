@@ -71,7 +71,7 @@
   4. **Feedback & Jeda:** Damage dihitung di server sesuai zona akurasi + efek hit memuaskan dan SFX *crunchy* (dengan variasi pitch/PlaybackSpeed).
 - **Detail prototipe greybox** *(AI)* (2026-12-13; angka di `Config.Combat.Cannon`):
   - `StarterShip` punya 2 meriam, satu per sisi. `E` untuk duduk, `E`/`Space` untuk turun. Satu meriam hanya untuk satu pemain.
-  - Satu tembakan memakai 1 **Cannonball dari Backpack** penembak; isi ulang 3 detik; jarak 40–240 stud; bidikan ±40° dari arah laras. Damage dasar 60 sebelum dikali zona.
+  - Satu tembakan memakai 1 **Cannonball dari Backpack** penembak; isi ulang 3 detik; jarak 40–240 stud; bidikan ±40° dari arah laras. Damage dasar 60 ke kapal dan 20 *(AI)* ke musuh darat (keputusan user 2026-12-14: dipisah dan diperkecil), sebelum dikali zona.
   - **Tanpa Cannonball, meriam tidak bisa diduduki (keputusan user 2026-12-13):** prompt-nya sudah tertulis `Needs a Cannonball`. Kalau peluru habis saat duduk, muncul `Out of cannonballs` dan pemain turun sendiri.
   - Penanda di laut menunjukkan tempat jatuh peluru. Zona Miss menjatuhkan peluru 22–36 stud di **samping** bidikan, jadi tulisan `Missed!` selalu sesuai dengan yang terlihat.
 - **Otomatisasi:** Dapat didelegasikan ke **Cannoneer AI** ([[Entities_and_AI]]) untuk pertahanan otomatis (belum dibuat).

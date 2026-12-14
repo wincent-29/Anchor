@@ -258,6 +258,7 @@ function CannonService:Fire(player: Player, request: { Target: Vector3, At: numb
 		Origin = origin,
 		Velocity = Ballistics.solve(origin, aimed),
 		Damage = CannonConfig.Damage * multiplier,
+		LandDamage = CannonConfig.LandDamage * multiplier,
 		Team = "Crew",
 		Shooter = player,
 	})

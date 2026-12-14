@@ -187,6 +187,7 @@ local function spawnShip(position: Vector3, yaw: number, options: SpawnOptions):
 
 	CombatService:Register(model, {
 		Team = "Enemy",
+		Kind = "Ship",
 		DamageStat = "ShipDamage",
 		Damage = function(amount, hit)
 			if ship.Dead then

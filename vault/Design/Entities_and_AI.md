@@ -75,7 +75,7 @@ Konsep dari user; angka dan rumusnya *(AI)*, semua di `Config.AggressiveWave`.
 - *(AI)* Penyesuaian kekuatan ini terpisah dari Dynamic Difficulty; batas 10% di sana tidak berlaku di sini.
 
 ## 3. Gambaran Sistem Combat
-- **Combat Jarak Dekat / Darat (Tools):** Senjata genggam di Hotbar pemain (Cutlass, Flintlock, Shotgun, dll.) untuk melawan musuh individual di darat atau boarding. **Di pulau pertama, Shovel bawaan sekaligus menjadi senjata jarak dekat; Flintlock ditemukan sebagai tool di pulau** (keputusan user 2026-12-13).
+- **Combat Jarak Dekat / Darat (Tools):** Senjata genggam di Hotbar pemain (Cutlass, Flintlock, Shotgun, dll.) untuk melawan musuh individual di darat atau boarding. **Di pulau pertama, Shovel bawaan sekaligus menjadi senjata jarak dekat; Flintlock ditemukan sebagai tool di pulau** (keputusan user 2026-12-13). **Kapal musuh kebal serangan jarak dekat** (keputusan user 2026-12-14).
 - **Combat Kapal & Siege (Meriam):**
   - **Manual:** Minigame akurasi bird's-eye di [[Ship_and_Fortress]].
   - **Otomatis:** Didelegasikan ke Cannoneer AI (kapal) atau Garrison NPC (Fort).

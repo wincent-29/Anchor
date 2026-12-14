@@ -24,6 +24,7 @@ local RangedConfig = Config.Combat.Ranged
 local MeleeConfig = Config.Combat.Melee
 
 local ENEMY_TAGS = { "Enemy", "EnemyShip" }
+local MELEE_TAGS = if MeleeConfig.HitsShips then ENEMY_TAGS else { "Enemy" }
 local CROSSHAIR_SIZE = 6
 
 local player = Players.LocalPlayer
@@ -74,9 +75,9 @@ local function pointerOverGui(): boolean
 	return false
 end
 
-local function enemyModels(): { Model }
+local function enemyModels(tags: { string }): { Model }
 	local models: { Model } = {}
-	for _, tag in ENEMY_TAGS do
+	for _, tag in tags do
 		for _, instance in CollectionService:GetTagged(tag) do
 			if instance:IsA("Model") and instance:IsDescendantOf(Workspace) then
 				table.insert(models, instance)
@@ -86,8 +87,8 @@ local function enemyModels(): { Model }
 	return models
 end
 
-local function anyEnemyWithin(position: Vector3, distance: number): boolean
-	for _, model in enemyModels() do
+local function anyMeleeTargetWithin(position: Vector3, distance: number): boolean
+	for _, model in enemyModels(MELEE_TAGS) do
 		local _, gap = ModelReach.closest(model, position)
 		if gap <= distance then
 			return true
@@ -113,7 +114,7 @@ local function assistTarget(ray: Ray, root: BasePart, range: number, assistDegre
 	local bestPoint: Vector3? = nil
 	local bestModel: Model? = nil
 	local bestAngle = limit
-	for _, model in enemyModels() do
+	for _, model in enemyModels(ENEMY_TAGS) do
 		local nearest, reach = ModelReach.closest(model, root.Position)
 		if nearest and reach <= range then
 			local point, gap = ModelReach.closestToSegment(model, ray.Origin, far)
@@ -166,7 +167,7 @@ local function onUse()
 		lastUse = now
 		local target, enemy = aimPoint(tool.Ranged, root)
 		task.spawn(CombatClient.request, "FireWeapon", { Target = target, Enemy = enemy })
-	elseif anyEnemyWithin(root.Position, tool.Melee.Range + MeleeConfig.ClientSenseExtra) then
+	elseif anyMeleeTargetWithin(root.Position, tool.Melee.Range + MeleeConfig.ClientSenseExtra) then
 		lastUse = now
 		task.spawn(CombatClient.request, "Swing")
 	end

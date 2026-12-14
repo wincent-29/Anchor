@@ -23,6 +23,7 @@ export type Shot = {
 	Origin: Vector3,
 	Velocity: Vector3,
 	Damage: number,
+	LandDamage: number?, -- pengganti Damage bila mengenai musuh darat
 	Team: CombatService.Team,
 	Shooter: Player?,
 }
@@ -103,7 +104,10 @@ local function step(dt: number)
 			local surface = "Ground"
 			-- Peluru kru yang jatuh di Fortress sendiri tidak merusaknya.
 			if model and CombatService:IsTarget(model, if shot.Team == "Crew" then "Enemy" else "Crew") then
-				CombatService:Damage(model, shot.Damage, { Position = result.Position, Attacker = shot.Shooter })
+				local damage = if shot.LandDamage and CombatService:IsKind(model, "Land")
+					then shot.LandDamage
+					else shot.Damage
+				CombatService:Damage(model, damage, { Position = result.Position, Attacker = shot.Shooter })
 				surface = if shot.Team == "Crew" then "Enemy" else "Ship"
 			end
 			finish(ball, result.Position, surface)

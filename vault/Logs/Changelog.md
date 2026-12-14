@@ -5,6 +5,13 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-14 — Kamera Tidak Menembus Dunia & Batas Zoom (kedua place)
+- **Tipe:** perbaikan (baru: `CameraConfig`, `Shared/Utils/CameraZoom`, `LobbyCameraController`, `CameraController` Main Game)
+- **Keputusan user:** zoom out maksimal setengah dari sebelumnya (128 → 64 stud) di kedua place.
+- **Penyebab tembus:** kamera bawaan Roblox hanya berhenti di part yang terlihat dan berkolisi, sedangkan dunia Lobby memisahkan mesh (tanpa kolisi) dan `Collider_*` (transparan). Kini kamera Lobby tertahan semua part berkolisi, kecuali tiang tipis.
+- **Cara mengatur:** `CameraConfig` (`MaxZoomDistance`, `Collision`).
+- **Teruji (Play, 1 pemain, PC):** 240 arah kamera di 5 tempat Lobby (Plaza, tangga, dermaga, dalam & depan Crew Hall) tanpa tembus; batas 64 aktif di kedua place. **Belum:** HP, gamepad, rasa saat dimainkan.
+
 ## 2026-12-14 — Kapal Musuh Kebal Melee & Damage Meriam ke Darat Dipisah (Main Game, greybox)
 - **Tipe:** balancing (diubah: `CombatConfig`, `CombatService`, `CannonballService`, `CannonService`, `WeaponService`, `EnemyService`, `EnemyShipService`, `WeaponController`)
 - **Keputusan user:** kapal musuh tidak bisa diserang jarak dekat; damage meriam ke musuh darat dipisah dari kapal dan diperkecil.
@@ -32,18 +39,10 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Isi:** slot kosong selalu membuka daftar pemain. Klik `Invite` pada satu pemain membuat kru dengan mode, visibilitas, dan ukuran yang sedang dipilih, lalu mengirim undangannya. Membuka daftar saja tidak membuat kru.
 - **Teruji (2 pemain lokal, PC):** tanpa kru → Invite (klik ganda) → host mode Medium + satu undangan → diterima; daftar tertutup bila ukuran kru diturunkan ke 1. **Belum:** HP, gamepad, server live (belum di-publish).
 
-## 2026-12-13 — Teleport Lobby → Main Game Aman Gagal & Bisa Dites di Studio
-- **Tipe:** `Feature` + perbaikan (baru: `lobby/Server/Crew/Departure`; diubah: `CrewService`, `GameSessionService`, `SessionConfig.Departure`)
-- **Keputusan user:** sambungkan Lobby langsung ke Place 2, lalu publish kedua place.
-- **Isi:** teleport yang gagal dicoba lagi otomatis ke `SessionId` yang sama, jadi kru tidak terpecah. Yang tetap tertinggal kembali ke Staging dan bisa menekan Set Sail untuk menyusul; mode terkunci selama sebagian kru sudah di laut. `Cancel` atau keluarnya host di Staging menghapus sesi lama.
-- **Cara mengatur:** jumlah percobaan, jeda, dan batas waktu di `SessionConfig.Departure`.
-- **Studio:** Set Sail kini jalan di mode Play 1 pemain (tujuan = versi Main Game yang tersimpan). Place 2 yang dibuka langsung tetap memakai sesi uji; sesinya kini terikat saat pemain pertama masuk, sama seperti live.
-- **Teruji:** Play 1 pemain: Set Sail mode Medium → sesi asli, peta Medium, kapal, pemain di dek; Main Game dibuka langsung tetap jalan. Teleport tiruan: gagal sekali, gagal terus, error, dan macet. 2 klien lokal: teleport ditolak Studio → kembali ke Staging; satu anggota keluar saat berangkat → pesan menyusul & mode terkunci. **Team Test:** user & 1 teman sampai di Main Game yang sama dengan sesi asli. **Published:** Main Game v397, Lobby v167. **Belum:** server live (aplikasi Roblox), menyusul kru sungguhan, penolakan non-anggota, HP.
-- **Panel DEV & SIM di luar Studio (keputusan user):** server Team Test tidak dianggap Studio, jadi panelnya dulu mati. Sekarang akun di `DevConfig.AllowedUserIds` boleh memakainya di Team Test & live (Studio biasa: semua pemain). Izin dicek server di `Server/DevAccess`; klien menunggu Attribute Player `DevAccess` lewat `Client/DevGate`. Teruji di Play biasa + cek daftar akun; user menyatakan semuanya aman (2026-12-13).
-
 ---
 
 # Daftar Judul di Arsip ([[Changelog_Archive]])
+- 2026-12-13 — Teleport Lobby → Main Game Aman Gagal & Bisa Dites di Studio
 - 2026-12-13 — Tumbang, Revive, & Respawn (Main Game, `GM-20` greybox)
 - 2026-12-13 — Panel Simulasi Balancing `SIM` (Main Game, hanya Studio)
 - 2026-12-13 — Aggressive Wave & HP Fortress (Main Game, `GM-19` greybox)

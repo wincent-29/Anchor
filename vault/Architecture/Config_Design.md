@@ -27,6 +27,7 @@ Setiap domain memiliki ModuleScript sendiri yang bisa dibaca Server (sumber otor
 | `IslandContentConfig.luau` *(ada)* | **Berapa banyak** isi tiap tipe pulau: bobot jumlah container, tool, X, musuh, dan penggeser kesulitan |
 | `IslandLayoutsConfig.luau` *(ada)* | **Di mana** titik spawn tiap prefab pulau (atur lewat panel DEV) |
 | `CrewScalingConfig.luau` *(ada)* | Multiplayer Scaling: tambahan tool, tier peti, resource, dan tier tool per pemain & per layer. Ambang wave ikut otomatis |
+| `CameraConfig.luau` *(ada)* | Batas zoom kamera pemain (kedua place) & jarak aman kamera dari dinding (Lobby) |
 | `SimConfig.luau` *(ada)* | Nilai awal & batas input panel simulasi `SIM` (tidak memengaruhi game) |
 | `TreasureConfig.luau` *(ada)* | Nilai Gold peti, galian, dan cara membawa peti |
 | `MerchantConfig.luau`, `GoldConfig.luau` *(ada)* | Barang, harga, stok, letak merchant; aturan kirim Gold |

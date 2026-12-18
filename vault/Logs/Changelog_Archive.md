@@ -4,6 +4,13 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-14 — Kamera Tidak Menembus Dunia & Batas Zoom (kedua place)
+- **Tipe:** perbaikan (baru: `CameraConfig`, `Shared/Utils/CameraZoom`, `LobbyCameraController`, `CameraController` Main Game)
+- **Keputusan user:** zoom out maksimal setengah dari sebelumnya (128 → 64 stud) di kedua place.
+- **Penyebab tembus:** kamera bawaan Roblox hanya berhenti di part yang terlihat dan berkolisi, sedangkan dunia Lobby memisahkan mesh (tanpa kolisi) dan `Collider_*` (transparan). Kini kamera Lobby tertahan semua part berkolisi, kecuali tiang tipis.
+- **Cara mengatur:** `CameraConfig` (`MaxZoomDistance`, `Collision`).
+- **Teruji (Play, 1 pemain, PC):** 240 arah kamera di 5 tempat Lobby (Plaza, tangga, dermaga, dalam & depan Crew Hall) tanpa tembus; batas 64 aktif di kedua place. **Belum:** HP, gamepad, rasa saat dimainkan.
+
 ## 2026-12-14 — Kapal Musuh Kebal Melee & Damage Meriam ke Darat Dipisah (Main Game, greybox)
 - **Tipe:** balancing (diubah: `CombatConfig`, `CombatService`, `CannonballService`, `CannonService`, `WeaponService`, `EnemyService`, `EnemyShipService`, `WeaponController`)
 - **Keputusan user:** kapal musuh tidak bisa diserang jarak dekat; damage meriam ke musuh darat dipisah dari kapal dan diperkecil.
@@ -22,6 +29,7 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 ---
 
 # Daftar Judul di Arsip ([[Changelog_Archive]])
+- 2026-12-14 — Kamera Tidak Menembus Dunia & Batas Zoom (kedua place)
 - 2026-12-14 — Skor Pulang Aggressive Wave: Meter "Menuju Fortress" (Main Game, `GM-19` greybox)
 - 2026-12-14 — Invite Langsung Membuat Kru (Lobby, `LB-04`)
 - 2026-12-13 — Teleport Lobby → Main Game Aman Gagal & Bisa Dites di Studio

@@ -5,6 +5,14 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+
+## 2026-12-18 — Sprint di Lobby (`LB-20`)
+- **Tipe:** fitur (baru: `lobby/Client/Controllers/SprintController`, `LobbyConfig.Sprint`, tombol `LobbyHud.SprintControl` dirakit `code/assets/ui/builders/SprintButton.luau`).
+- **Keputusan user:** tombol HP buatan sendiri, bukan tombol aksi bawaan Roblox (itu hanya ada lewat Character Controller Library yang masih beta dan mengganti seluruh gerak karakter).
+- **Isi:** PC tahan Shift kiri; gamepad tekan L3 (nyala/mati); HP tombol `SPRINT` medallion di kiri tombol Jump bawaan (nyala/mati, cincin emas saat aktif, hanya tampil saat `PreferredInput = Touch`). Kecepatan 16 → 26, FOV melebar 70 → 78 saat lari & bergerak. Shift Lock pindah ke Ctrl (`ShiftLockKeys`). Kecepatan hanya diubah di klien; server tidak memvalidasi (Lobby bukan Server Authority dan tidak ada untungnya curang).
+- **Cara mengatur:** `LobbyConfig.Sprint` (`Speed`, `FieldOfView`, `SprintFieldOfView`, `FovTweenTime`, `ButtonGap`, `ShiftLockKeys`).
+- **Teruji (Play, 1 pemain, PC):** Shift → 26 & FOV 78, lepas → 16 & 70, Shift Lock tidak ikut menyala; klik tombol HP (dipaksa tampil) nyala/mati; buka Shop saat lari lalu tutup → kamera & FOV normal. **Belum:** HP sungguhan & letak di samping tombol Jump, gamepad.
+
 ## 2026-12-18 — Desain: Inbox Dikosongkan (jawaban user, belum ada kode)
 - **Tipe:** desain (diubah: [[World_and_Enemies]] 1, [[Core_Loop_and_Progression]] 3 & 6–7, [[Map_and_Exploration]] 4–5, [[Entities_and_AI]], [[Ship_and_Fortress]] 1 & 3.2, [[Systems_and_UX]] 1 & 3, [[Classes_and_Buffs]] 3, [[Dynamic_Algorithms]] 4.12–4.13).
 - **Keputusan user:** kuota pulau tetap (Medium L3 dikoreksi ke `8/4` sesuai kode); Gacha Reroll hanya untuk high-tier; Crew AI bergilir 1 slot, ganti tiap 60 menit; layout HUD Main Game disetujui; Black Pearl Chest tidak diberikan ke yang masuk setelah chest digali; **Server Boost dibatalkan**; Cannon & Sail boleh campur jenis; portal kembali ke kapal tetap tutup (jalan keluar: dijemput atau Reset); Beacon Final cukup satu syarat; Beacon Final melemahkan boss **dan** armadanya (HP & damage), tanpa buff kru.
@@ -31,10 +39,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Isi:** greybox kapal pemain diganti model (8.427 tris). Mesh hanya tampilan, kolisi memakai `Collider_*`. Meriam diambil dari `ShipComponents.<CannonId>`. Tangga tali di sisi kanan bisa dipanjat dari air (berenang ke sana, lalu Space). Letak lubang, kursi meriam, dan titik muncul mengikuti bentuk baru. Batas dek sekarang dari lambung, bukan lebar layar.
 - **Cara mengatur:** letak meriam & lubang di `ShipsConfig`, jarak kursi di `CombatConfig.Cannon.Build.SeatBack`. Bentuk kapal: ubah `source/starter_ship*.py`, lalu jalankan ulang generatornya di kedua place.
 - **Teruji (Play, 1 pemain, PC):** kemudi, berlayar & belok, lompat di dek saat melaju, duduk & menembak, kena tembakan musuh, 6 lubang, tambal, naik dari air di kedua sisi, kapal di slip Lobby. **Belum:** tembakan kena musuh dengan meriam baru, 2+ pemain, HP, performa 16 kapal di Lobby.
-
-## 2026-12-14 — Kamera Tidak Menembus Dunia & Batas Zoom (kedua place)
-- **Tipe:** perbaikan (baru: `CameraConfig`, `Shared/Utils/CameraZoom`, `LobbyCameraController`, `CameraController` Main Game)
-- **Keputusan user:** zoom out maksimal setengah dari sebelumnya (128 → 64 stud) di kedua place.
-- **Penyebab tembus:** kamera bawaan Roblox hanya berhenti di part yang terlihat dan berkolisi, sedangkan dunia Lobby memisahkan mesh (tanpa kolisi) dan `Collider_*` (transparan). Kini kamera Lobby tertahan semua part berkolisi, kecuali tiang tipis.
-- **Cara mengatur:** `CameraConfig` (`MaxZoomDistance`, `Collision`).
-- **Teruji (Play, 1 pemain, PC):** 240 arah kamera di 5 tempat Lobby (Plaza, tangga, dermaga, dalam & depan Crew Hall) tanpa tembus; batas 64 aktif di kedua place. **Belum:** HP, gamepad, rasa saat dimainkan.

@@ -1,6 +1,6 @@
 # Session Brief — Tour Guide untuk Agen Berikutnya
 
-> **Terakhir ditulis ulang:** 2026-12-18 (vault dirapikan). **Milestone terakhir:** Shop Lobby dengan panggung 3D jalan di Studio Lobby (tab Ship, model kapal asli bisa diputar 360°); pembelian belum ada; belum di-publish. Riwayat lengkap: [[Changelog]] & [[Changelog_Archive]]. Aturan kerja tunggal: `AGENTS.md`.
+> **Terakhir ditulis ulang:** 2026-12-18. **Milestone terakhir:** Sprint Lobby (`LB-20`) jalan di Studio (Shift / L3 / tombol HP). Sebelumnya: Shop Lobby dengan panggung 3D (tab Ship); pembelian belum ada; belum di-publish. Riwayat lengkap: [[Changelog]] & [[Changelog_Archive]]. Aturan kerja tunggal: `AGENTS.md`.
 
 ## 1. Game Ini Apa
 Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar dengan satu kapal menaklukkan lautan hexagonal berlapis sambil mempertahankan Fortress sampai **Final Siege**. Arsitektur **2-Place**: **Lobby** (16 pemain: Crew Hall, Outpost Plaza, Fishbone Dock) → **Main Game** (private server per kru). Indeks GDD: [[00_Start_Here]].
@@ -37,7 +37,8 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 - **Laut (kedua place):** `Shared/Ocean/OceanRenderer` + `WaveMath`, template `ReplicatedStorage.Assets.OceanPatch` v2. Warna, kejernihan, arus, dan ombak Lobby di `WaveConfig` (`Ocean`, `LobbyIntensity`).
 - **Kamera pemain (kedua place):** angka di `CameraConfig` (zoom maksimal 64). Lobby punya `LobbyCameraController` yang menahan kamera di `Collider_*` transparan; kamera bawaan Roblox mengabaikannya. Bangunan Main Game nanti yang memakai mesh + collider terpisah perlu hal yang sama.
 - **Suara UI:** `Shared/Ui/UiSound`, dipanggil otomatis oleh `HudMotion` (hover, klik, buka/tutup). ID & volume di `UiConfig.Sound`. Suara cadangan + Asset ID: `code/assets/audio/README.md` (cek dulu sebelum membuat suara baru). Selera user: klik kering pendek, hover sangat pelan, tanpa kuningan nyaring.
-- **Belum dibuat di Lobby:** NPC (Crew Hall & 3 post), UI + data leaderboard dan patung avatar (`LB-17`), Training Dummy (`LB-18`), teleport `My Ship`/`Main Hub` (`LB-19`) dan Sprint (`LB-20`).
+- **Belum dibuat di Lobby:** NPC (Crew Hall & 3 post), UI + data leaderboard dan patung avatar (`LB-17`), Training Dummy (`LB-18`), dan teleport `My Ship`/`Main Hub` (`LB-19`).
+- **Sprint (`LB-20`):** `SprintController` (Shift tahan, L3 & tombol HP nyala/mati, FOV melebar), angka `LobbyConfig.Sprint`, tombol `LobbyHud.SprintControl` dari `code/assets/ui/builders/SprintButton.luau`, posisinya ikut tombol Jump bawaan. Shift Lock dipindah ke Ctrl. Belum dites di HP sungguhan & gamepad.
 
 ## 3. Kerjakan Berikutnya (Wajib Lapor Pendekatan Dulu!)
 > Sesuai `AGENTS.md` bagian 2, tunjukkan dulu prompt yang diperjelas + pendekatan singkat (modul Blender `.glb`, kontrak Tag/Attribute, file terdampak, risiko) dan **tunggu persetujuan user** sebelum eksekusi.
@@ -62,7 +63,8 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 
 ### 3.3 Antrian Kerja Agen
 - **Langkah Desain 3 Lobby:** Training Dummy `LB-18`, UI papan Hall of Fame (Figma, Style C), lalu NPC post & Crew Hall (Recruiter + kru tetap; kru stok menunggu sistem shop, lihat [[Entities_and_AI]]).
-- **Kode Lobby:** tombol **Sprint** `LB-20` (keputusan user untuk jarak dermaga), stasiun interaksi `LobbyStation`, & shortcut teleport `LB-19`.
+- **Kode Lobby:** stasiun interaksi `LobbyStation` & shortcut teleport `LB-19`.
+- **Belum di-commit (kerja sesi lain):** skala kru untuk musuh (`CrewScalingConfig.PerExtraPlayer.EnemyCount`/`EnemyHealth`, `EnemyService`, `EnemyShipService`, `EnemiesSim`, dll.). Cek lint & tes sebelum commit.
 - **Sisa Play Menu & dermaga:** uji dengan 2+ pemain dan di HP (Staging 1 pemain di kapal sudah lolos). Slot AI & Quick Stats AI sudah siap tampil; tinggal isi `State.AiCrew` saat sistem Ship Crew AI dibuat. Ubah letak/ukuran di Studio (versi HP = Attribute `Compact*`), teks di `PlayMenu/Text`, angka di `UiConfig.PlayMenu`.
 - **Usulan fitur berikutnya *(AI)*:** Final Siege (kondisi menang & kalah, termasuk saat semua kru tumbang).
 

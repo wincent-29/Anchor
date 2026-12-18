@@ -22,6 +22,7 @@ local Ballistics = require(ReplicatedStorage.GameShared.Ballistics)
 local CannonAim = require(ReplicatedStorage.GameShared.CannonAim)
 local CannonTiming = require(ReplicatedStorage.GameShared.CannonTiming)
 local CombatClient = require(script.Parent.Parent.CombatClient)
+local FogCamera = require(script.Parent.Parent.Fog.FogCamera)
 local GameInput = require(script.Parent.Parent.GameInput)
 local Text = require(script.Parent.Parent.Text)
 local Feed = require(script.Parent.Parent.Ui.Feed)
@@ -349,10 +350,9 @@ local function updateCamera(dt: number, anchor: Vector3, forward: Vector3)
 	smoothAnchor = smoothAnchor:Lerp(anchor, alpha)
 	smoothDir = smoothDir:Lerp(flat(forward), alpha)
 	smoothDir = flat(smoothDir)
-	local goal = CFrame.lookAt(
-		smoothAnchor - smoothDir * CamConfig.Distance + Vector3.yAxis * CamConfig.Height,
-		smoothAnchor + smoothDir * CamConfig.LookAhead
-	)
+	local position = smoothAnchor - smoothDir * CamConfig.Distance + Vector3.yAxis * CamConfig.Height
+	local goal =
+		CFrame.lookAt(FogCamera.limit(smoothAnchor, position, dt, true), smoothAnchor + smoothDir * CamConfig.LookAhead)
 	local result = goal
 	if enterStart then
 		enterElapsed += dt

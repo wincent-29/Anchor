@@ -106,8 +106,10 @@ function BoundaryFog.step(dt: number, radius: number)
 				)
 			local transparency = WallConfig.FarTransparency
 				+ (WallConfig.NearTransparency - WallConfig.FarTransparency) * near
-			-- +Z = sisi laut terbuka. Kamera yang lewat ke balik dinding tetap bisa melihat kapal.
-			local passing = math.clamp(math.max(point.Z, aside) / WallConfig.PassDistance, 0, 1)
+			-- +Z = sisi laut terbuka. FogCamera menahan kamera di sisi ini; dinding hanya larut bila pemain sendiri
+			-- berada di baliknya (mis. terbang dengan panel developer).
+			local passing =
+				math.clamp(1 + math.max(point.Z, aside - WallConfig.PassDistance) / WallConfig.PassDistance, 0, 1)
 			for layer, part in side.Parts do
 				FogPart.fade(part, transparency, wall.Alpha * passing)
 				if recede > 0 then

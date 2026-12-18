@@ -131,6 +131,25 @@ function IslandFog.step(dt: number, unlocked: number, viewer: Vector3)
 	end
 end
 
+-- Lingkaran kubah (dengan jarak aman kamera) yang tidak memuat `viewer`; dipakai FogCamera.
+function IslandFog.domesOutside(viewer: Vector3): { { Center: Vector3, Radius: number } }
+	local list = {}
+	for island, dome in domes do
+		if island:GetAttribute("Lit") ~= true then
+			local distance = ((dome.Center - viewer) * Vector3.new(1, 0, 1)).Magnitude
+			local outer = outerRadius(dome)
+			if distance > outer then
+				-- Pemain di sela jarak aman tetap punya kamera.
+				table.insert(list, {
+					Center = dome.Center,
+					Radius = math.min(outer + WorldConfig.Fog.Camera.DomeMargin, distance - 0.01),
+				})
+			end
+		end
+	end
+	return list
+end
+
 -- Pulau berkabut yang memuat titik ini.
 function IslandFog.covers(position: Vector3): boolean
 	for island, dome in domes do

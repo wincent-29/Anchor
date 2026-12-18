@@ -103,12 +103,21 @@ return {
 			NearTransparency = 0.42, -- tiap lapis, dilihat dari dekat: siluet samar
 			NearDistance = 90, -- studs
 			FarDistance = 320,
-			PassDistance = 15, -- dinding larut bila kamera kemudi hampir menembusnya (studs)
+			PassDistance = 15, -- dinding larut sejauh ini di baliknya; hanya terlihat bila pemain sendiri di dalam kabut
 			RecedeDistance = 90, -- dinding lama mundur sejauh ini sambil memudar
 			PuffRate = 3, -- gumpalan per detik tiap sisi sel
 			PuffHeight = 50,
 			PuffDepth = 20,
 			PuffDistance = 420, -- gumpalan hanya dibuat sedekat ini dari kamera (hemat HP)
+		},
+
+		-- Kamera pemain tidak boleh menembus kabut tipe 2 & 3 (Client/Fog/FogCamera).
+		Camera = {
+			Margin = 10, -- jarak kamera dari dinding layer terkunci (studs)
+			DomeMargin = 4, -- jarak kamera dari kubah pulau
+			StepSize = 5, -- kerapatan pengecekan sepanjang arah kamera; makin kecil makin teliti & berat
+			ReturnSpeed = 6, -- kecepatan mundur lagi setelah jalur bebas
+			MinDistance = 1, -- kamera sedekat ini (orang pertama) tidak perlu dicek
 		},
 
 		-- Tipe 2: kubah di sekeliling pulau.

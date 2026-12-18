@@ -15,6 +15,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
+local FogCamera = require(script.Parent.Parent.Fog.FogCamera)
 local Text = require(script.Parent.Parent.Text)
 local TopBar = require(script.Parent.Parent.Ui.TopBar)
 
@@ -287,7 +288,8 @@ local function updateCamera(hull: BasePart, dt: number)
 	local horizDist = orbitDistance * math.cos(orbitPitch)
 	local height = orbitDistance * math.sin(orbitPitch)
 	local target = anchor + camForward * cam.LookAhead
-	local goal = CFrame.lookAt(anchor - camForward * horizDist + Vector3.yAxis * height, target)
+	local position = anchor - camForward * horizDist + Vector3.yAxis * height
+	local goal = CFrame.lookAt(FogCamera.limit(anchor, position, dt, true), target)
 
 	if enterStart then
 		enterElapsed += dt

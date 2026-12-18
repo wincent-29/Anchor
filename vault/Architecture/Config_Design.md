@@ -23,10 +23,12 @@ Setiap domain memiliki ModuleScript sendiri yang bisa dibaca Server (sumber otor
 | `CombatConfig.luau` *(ada)* | Meriam (damage, jarak, timing bar, kamera), aturan senjata genggam & pukulan, tampilan damage |
 | `HullConfig.luau` *(ada)* | Lubang, kebocoran, tambal, dan pemulihan HP kapal. HP & jumlah bagian per kapal ada di `ShipsConfig.Stats` |
 | `ToolsConfig.luau` *(ada)* | Tools Hotbar (tier, cooldown, daya gali, jumlah slot); damage melee & senjata genggam; tarif Paid Courier menyusul |
+| `ToolUpgradesConfig.luau` *(AI, rencana)* | Biaya naik tier (Upgrade Material + Gold), letak Blacksmith. Stat tiap tier dan Active Skill tetap di `ToolsConfig` |
+| `ShipUpgradesConfig.luau` *(AI, rencana)* | Ship Component sesi: efek, harga pasang, jumlah slot, peluang muncul |
 | `ResourcesConfig.luau` *(ada)* | Resource: ukuran tumpukan, isi tiap jenis container, waktu isi ulang |
 | `IslandContentConfig.luau` *(ada)* | **Berapa banyak** isi tiap tipe pulau: bobot jumlah container, tool, X, musuh, dan penggeser kesulitan |
 | `IslandLayoutsConfig.luau` *(ada)* | **Di mana** titik spawn tiap prefab pulau (atur lewat panel DEV) |
-| `CrewScalingConfig.luau` *(ada)* | Multiplayer Scaling: tambahan tool, tier peti, resource, dan tier tool per pemain & per layer. Ambang wave ikut otomatis |
+| `CrewScalingConfig.luau` *(ada)* | Multiplayer Scaling: tambahan tool, tier peti, resource, jumlah & HP musuh per pemain, serta tier tool per layer. Ambang wave ikut otomatis |
 | `CameraConfig.luau` *(ada)* | Batas zoom kamera pemain (kedua place) & jarak aman kamera dari dinding (Lobby) |
 | `SimConfig.luau` *(ada)* | Nilai awal & batas input panel simulasi `SIM` (tidak memengaruhi game) |
 | `TreasureConfig.luau` *(ada)* | Nilai Gold peti, galian, dan cara membawa peti |

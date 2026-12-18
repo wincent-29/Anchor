@@ -54,7 +54,7 @@ code/
 | :--- | :--- | :--- |
 | **Roblox Studio MCP** | Terhubung — Place `Lobby` (placeId `98497258283953`) & Place `game` / Main Game (placeId `119005176932345`), universeId `9933626870` | Inspeksi hierarki, greybox 3D/UI, playtest & baca console |
 | **Blender 5.3 Lokal** | `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe` | Pembuatan semua model 3D + tekstur PBR → `.glb` ([[Asset_Pipeline]]) |
-| **Figma MCP** | Terhubung (`Lobby HUD v2`) | Desain potongan UI Style C & ikon → `StarterGui` |
+| **Figma MCP** | Terhubung ke akun student **wincent004's team** (keputusan user 2026-12-18: file baru dibuat di tim ini, bukan tim lain). File: `Lobby Panels` (`538ifnmSWwhhIdUK1WwvY6`); file lama `Lobby HUD v2` ada di akun lain | Desain potongan UI Style C & ikon → `StarterGui` |
 
 ## 4. Checklist Migrasi Tahap Awal (MVP Langsung Kedua Place)
 1. Tambah `stylua` dan `selene` ke `code/rokit.toml` + buat `code/stylua.toml`.

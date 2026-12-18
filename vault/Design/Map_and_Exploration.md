@@ -75,7 +75,7 @@ Struktur Layer (3 Layer):        Contoh Hasil Generate:
 ## 4. Klasifikasi Pulau & Aturan Kumulatif
 - **Isi Dasar Pulau:**
   - **Wajib ada:** Container resource (Wood, Food, Cannonball, Bullet), **1 Treasure Map tersembunyi**, & musuh darat.
-  - **Opsional/Acak:** Tools (di *fixed spawn spots* yang bisa zonk atau berisi tool acak sesuai tier area), Treasure, musuh laut (vessel), dan [[Entities_and_AI|Fortress Garrison NPC]] untuk diselamatkan.
+  - **Opsional/Acak:** Tools (di *fixed spawn spots* yang bisa zonk atau berisi tool acak; tier-nya menurut urutan pulau, bagian 4.2), Treasure, musuh laut (vessel), dan [[Entities_and_AI|Fortress Garrison NPC]] untuk diselamatkan.
 - **Aturan Kumulatif (Wajib):** Pulau dengan tipe/angka lebih tinggi **harus** memiliki area, resource, treasure, musuh, dan peluang spawn lebih besar **serta** mewarisi mekanik/gimmick dari tipe pulau di bawahnya.
 
 | Klasifikasi | Karakteristik Utama |
@@ -85,7 +85,7 @@ Struktur Layer (3 Layer):        Contoh Hasil Generate:
 | **Pulau Tipe 2** | Memiliki quest untuk hadiah resource/treasure/tools dan/atau struktur bangunan *man-made*. |
 | **Pulau Tipe 3** | Event/cerita lebih panjang & seru (contoh: membantu peradaban yang sedang diserang). |
 | **Chained Island** | Quest/cerita berlanjut melintasi beberapa pulau (**maksimal 1 rantai per sesi**). Urutan bebas (misal `1→3→2`, `3→3→1`, `1→1→3`) asalkan melibatkan minimal satu Tipe 3. |
-| **Final Island** | Di layer terluar; **terkunci** sampai seluruh pulau lain dijelajahi. Dijaga banyak musuh vessel. Tujuan tunggal: mengambil tools tier tertinggi & buff akhir sebelum **Final Siege**. |
+| **Final Island** | Di layer terluar; **terkunci** sampai seluruh pulau lain dijelajahi. Dijaga banyak musuh vessel. Tujuan: mengambil tools tier tertinggi & buff akhir, serta menyalakan Beacon yang **melemahkan boss Final Siege** dan membuka opsi memanggil Final Siege (bagian 5). |
 
 ### 4.1 Pembagian Isi Pulau (keputusan user 2026-12-13)
 1. **Titik spawn ditentukan lebih dulu** saat membuat prefab pulau: titik tool, titik container, titik tanda X, dan titik musuh darat *(AI)*. *(AI)* Prefab Tipe 3 juga punya titik merchant.
@@ -96,8 +96,39 @@ Struktur Layer (3 Layer):        Contoh Hasil Generate:
 - *(AI)* Tool yang ditemukan menggantikan tool sejenis yang tier-nya lebih rendah di Hotbar. Isi saat ini: **Flintlock** (keputusan user) dan Iron Shovel (T2), dengan bobot di `ToolLoot`.
 - **Mengatur jumlah & peluang:** `IslandContentConfig`. **Mengatur letak:** `IslandLayoutsConfig`, paling mudah lewat panel DEV bagian `SPAWN POINTS`. Prefab 3D final bisa memakai Attachment `ToolSpot`, `ContainerSpot`, `MarkSpot`, `MerchantSpot`, `EnemySpot`.
 
+### 4.2 Tier Tool Menurut Urutan Pulau (keputusan user 2026-12-15, Planned)
+Peluang tier tool dibagi menurut **urutan pulau yang dikunjungi kru**, bukan layer. Pulau pertama yang didatangi = nomor 1.
+
+| Tahap | Porsi pulau | Contoh 15 pulau | Tier 1 | Tier 2 | Tier 3 |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Awal** | 40% | 1–6 | 65% | 25% | 10% |
+| **Tengah** | 40% | 7–12 | 15% | 60% | 25% |
+| **Akhir** | 20% | 13–15, termasuk Final Island | 0% | 45% | 55% |
+
+- Porsi tahap akhir dicatat 20% (bukan 10%), supaya jumlahnya 100% dan cocok dengan contoh 6 + 6 + 3.
+- Fortress tidak dihitung. Final Island selalu menjadi pulau terakhir, jadi selalu tahap Akhir.
+- **Pembulatan *(AI)*:** batas tahap = 40% dan 80% dari jumlah pulau, dibulatkan ke terdekat. Dengan kuota pulau sekarang:
+
+  | Mode | Jumlah pulau | Awal / Tengah / Akhir |
+  | :--- | :---: | :---: |
+  | Easy | 9 | 4 / 3 / 2 |
+  | Medium | 11 | 4 / 5 / 2 |
+  | Hard | 21 | 8 / 9 / 4 |
+  | Extreme | 23 | 9 / 9 / 5 |
+
+- *(AI)* Nomor pulau dikunci saat kru pertama kali mendekatinya, lalu tier tool-nya diundi saat itu juga. Kembali ke pulau lama atau kru yang berpencar tidak mengubah nomor yang sudah dikunci.
+- *(AI)* Urutannya: undi tier dulu, baru jenis tool di tier itu. Jumlah tool tetap mengikuti tipe pulau dan ukuran kru; ukuran kru tidak lagi mengubah tier supaya persentase di atas tetap pasti.
+- **Di kode** tier masih mengikuti layer dan ukuran kru ([[Dynamic_Algorithms]] 3.4).
+
+### 4.3 Ship Component di Pulau (keputusan user 2026-12-15, Planned)
+- Component bisa ditemukan di sepanjang pulau, selain Treasure dan tool. Cara kerja dan pemasangannya: [[Ship_and_Fortress]] bagian 5.2.
+- *(AI)* Memakai titik spawn tool yang masih kosong, paling banyak 1 per pulau. Peluang awal: Tipe 1 15%, Tipe 2 35%, Tipe 3 60%, Final Island pasti 1.
+
 ## 5. Beacon, Panel Misi Pulau & Hex Map UI
 - **Beacon Pulau:** Penanda progres; menyala setelah requirement pulau selesai (bervariasi dari membersihkan musuh hingga mengalahkan armada). *(AI)* Sementara requirement = tahan `ProximityPrompt` 3 detik (divalidasi server: layer terbuka, jarak, status) sampai misi pulau dibuat.
+- **Beacon Final Island (keputusan user 2026-12-15, Planned):** menyalakannya **melemahkan boss di Final Siege** sekaligus **membuka opsi bagi kru untuk memanggil Final Siege sendiri** (`Summon Siege` *(AI)*) tanpa menunggu Global Timer habis (keputusan user 2026-12-18). Menyalakan Beacon tidak langsung memulai Final Siege.
+  - Salah satu syaratnya: **semua Beacon lain sudah menyala**. Syarat ini sudah ada di kode (`Workspace.FinalUnlocked`); efek ke boss belum. Syarat lainnya belum ditentukan ([[Inbox]]).
+  - *(AI)* Efek awal: HP boss −20%. Bila Global Timer habis sebelum Beacon ini menyala, boss datang dengan kekuatan penuh.
 - **Mission Panel Kontekstual:** UI panel kecil hanya menampilkan misi pulau yang **sedang dipijak** pemain. Otomatis tertutup saat pemain meninggalkan pulau (anti-overwhelm).
 - **Hex Map UI:** Menampilkan peta dalam format grid segi-6 lengkap dengan status kabut, pulau yang sudah/belum menyala Beacon-nya, serta posisi kapal/pemain saat ini.
 
@@ -110,7 +141,7 @@ Struktur Layer (3 Layer):        Contoh Hasil Generate:
   - Bukan sumber resource. Peti diangkat, dibawa, lalu diletakkan (dilas agar tidak bergerak). **Tanpa kolisi**, jadi banyak peti boleh ditumpuk di satu titik.
   - Peti menjadi **milik kru** (otomatis masuk daftar harta) dalam dua kondisi: **sedang dipegang** pemain atau **diletakkan di kapal** (keputusan user 2026-12-13). *(AI)* Diletakkan di darat = keluar lagi dari daftar. Penjualan lewat panel Merchant: [[Ship_and_Fortress]] bagian 5.
   - Nilai **Gold tetap** per jenis. Angka awal *(AI)*: Old Chest 100, Sailor's Chest 200, Captain's Chest 350, Royal Chest 700, Legendary Chest 1200 (`Config.Treasure`). Tier petinya bisa naik menurut ukuran kru ([[Dynamic_Algorithms]] 3.2).
-  - *(AI)* Membawa peti memperlambat jalan 30% dan tool tidak bisa dipakai. Duduk di kemudi menaruh peti otomatis. Pembawa mati atau keluar saat di laut: peti kembali ke letak aman terakhirnya. Kapal tenggelam: peti di dek hilang.
+  - *(AI)* Membawa peti memperlambat jalan 30% dan tool tidak bisa dipakai. Duduk di kemudi menaruh peti otomatis. Pembawa mati atau keluar saat di laut: peti kembali ke letak aman terakhirnya. Kapal tenggelam: peti di dek mengapung di lokasi tenggelam (keputusan user 2026-12-15, Planned), lihat [[Ship_and_Fortress]] bagian 3.
 - **Black Pearl Chest (ide user 2026-12-13, Planned; nama *(AI)*):**
   - Chest yang **sangat langka**, maksimal **1 per sesi**. Berbeda dari Treasure biasa: isinya **Black Pearl**, bukan Gold.
   - Jumlahnya bervariasi, **5–50 Black Pearl**.

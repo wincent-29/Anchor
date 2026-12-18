@@ -5,6 +5,28 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-18 — Shop Lobby dengan Panggung 3D (`LB-07`, Ship tab jalan, pembelian belum)
+- Tombol `Shop` di HUD membuka layar Shop: kamera pindah ke panggung di langit (`ShopConfig.Stage`, Y 420) berisi **model kapal asli** (`ServerStorage.Assets.Ships` disalin `ShipPreviewService` ke `ReplicatedStorage.ShipPreviews`, collider & part transparan dibuang). Putar 360° dengan drag/sentuh/stik kanan, zoom dengan scroll/pinch/trigger; berputar pelan saat diam. Tombol `VIEW ON SHIP` ↔ `VIEW PART`. Semua angka kamera di `ShopConfig.Camera`.
+- UI Style C nyata di `StarterGui.ShopMenu` (dirakit sekali oleh `code/assets/ui/builders/ShopMenu.luau`; jalankan ulang = rakit ulang). Kartu item = `ViewportFrame` dengan model yang sama. Tab `Mystic`/`Premium` & kategori `Figurehead` masih "segera hadir". Barang starter tampil `OWNED`/`EQUIPPED`; tombol `+` Black Pearl & beli barang baru memunculkan info.
+- Kode: `lobby/Client/Shop/` (`Stage`, `CardView`, `Catalog`, `Text`), `ShopController`, `ShopConfig.Catalog`. `HudMotion`: modal ber-Attribute `KeepWorldVisible` tanpa blur/tilt. `LobbyHudController.setMenuAction` + `showInfo(..., stack)`.
+- Podium `ReplicatedStorage.Assets.ShopStage` masih greybox. Tombol X diletakkan di bawah topbar Roblox (Y 74) agar tidak menabrak tombol menu Roblox.
+
+## 2026-12-15 — Desain: Tier & Upgrade Tool, Ship Component Sesi, Beacon Final (belum ada kode)
+- **Tipe:** desain (diubah: [[Systems_and_UX]] 1.1, [[Ship_and_Fortress]] 5.1–5.2, [[Map_and_Exploration]] 4.2–4.3 & 5, [[Ship_Components_and_Tools]] 6.1 & 7, [[Dynamic_Algorithms]] 3.4 & 4.9, formulir di [[Content_Workflow]])
+- **Keputusan user:**
+  - Tool punya 3 tier, naik di Blacksmith (Fortress & beberapa pulau besar) dengan satu jenis Upgrade Material + Gold. Active Skill opsional, hanya di Tier 3.
+  - Tier tool temuan mengikuti urutan pulau yang dikunjungi (40% / 40% / 20%), menggantikan aturan layer.
+  - Ship Component dibawa seperti Treasure, efeknya sudah tertentu, slotnya terbatas, dan dipasang di Shipwright Fortress dengan Gold pemasang. Kapal hancur = component lepas, mengapung, dan bisa diambil lagi.
+  - Beacon Final Island melemahkan boss Final Siege dan membuka voting `Summon Siege` untuk memanggil Final Siege lebih awal (revisi user 2026-12-18, menggantikan Skip Time). Syaratnya antara lain semua Beacon lain menyala.
+- **Menunggu user:** [[Inbox]] 15–17.
+
+## 2026-12-14 — Kapal Awal Terpasang di Kedua Place (`SH-02`) & Workflow Konten
+- **Tipe:** aset 3D + perbaikan (baru: [[Content_Workflow]], aset `StarterShipKit`, `assets/generators/StarterShip.luau`, `World/CannonFactory`, kit sketsa; diubah: `CannonService`, `ShipSimulation`, `PlotService`, `ShipsConfig`, `CombatConfig`)
+- **Keputusan user:** semua isi `Content_Lists/` dibuat lewat formulir → sketsa → model → pasang, dan formulirnya terus berkembang. Helm = buff kapal, Figurehead = buff pemain. Cannon & Sail punya jumlah. Kapal awal: 2 cannon sejajar, 1 layar putih, 1 barrel, figurehead kosong.
+- **Isi:** greybox kapal pemain diganti model (8.427 tris). Mesh hanya tampilan, kolisi memakai `Collider_*`. Meriam diambil dari `ShipComponents.<CannonId>`. Tangga tali di sisi kanan bisa dipanjat dari air (berenang ke sana, lalu Space). Letak lubang, kursi meriam, dan titik muncul mengikuti bentuk baru. Batas dek sekarang dari lambung, bukan lebar layar.
+- **Cara mengatur:** letak meriam & lubang di `ShipsConfig`, jarak kursi di `CombatConfig.Cannon.Build.SeatBack`. Bentuk kapal: ubah `source/starter_ship*.py`, lalu jalankan ulang generatornya di kedua place.
+- **Teruji (Play, 1 pemain, PC):** kemudi, berlayar & belok, lompat di dek saat melaju, duduk & menembak, kena tembakan musuh, 6 lubang, tambal, naik dari air di kedua sisi, kapal di slip Lobby. **Belum:** tembakan kena musuh dengan meriam baru, 2+ pemain, HP, performa 16 kapal di Lobby.
+
 ## 2026-12-14 — Kamera Tidak Menembus Dunia & Batas Zoom (kedua place)
 - **Tipe:** perbaikan (baru: `CameraConfig`, `Shared/Utils/CameraZoom`, `LobbyCameraController`, `CameraController` Main Game)
 - **Keputusan user:** zoom out maksimal setengah dari sebelumnya (128 → 64 stud) di kedua place.
@@ -17,98 +39,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Keputusan user:** kapal musuh tidak bisa diserang jarak dekat; damage meriam ke musuh darat dipisah dari kapal dan diperkecil.
 - **Cara mengatur:** `CombatConfig.Cannon.LandDamage` (20 *(AI)*; ke kapal tetap `Damage` 60) dan `CombatConfig.Melee.HitsShips` (`false`). Musuh baru wajib mengisi `Kind` (`Land` / `Ship`) saat `CombatService:Register`.
 - **Teruji:** (Play di build lokal dengan kapal tiruan, 1 pemain) Shovel ke Skeleton 60 → 45, ke kapal musuh tetap 300; peluru meriam ke Skeleton −20, ke kapal −60. **Belum:** place asli lewat Rojo, HP, rasa & keseimbangan angka 20.
-
-## 2026-12-14 — Loot & Ambang Wave Menurut Ukuran Kru (Main Game, greybox)
-- **Tipe:** `Feature` greybox, **Multiplayer Scaling masih `Sebagian`** (baru: `CrewScalingConfig`, `Server/CrewScaling`; diubah: `IslandPlanner`, `LootRoller`, `IslandContentService`, `ContainerService`, `TreasureService`, `ReturnIntentService`, `AggressiveWaveService`, `GameSessionService`, semua simulasi)
-- **Keputusan user:** makin banyak pemain, peluang tool naik linear, tier Treasure naik (jumlahnya tetap), resource naik sedikit, dan ambang wave ikut naik. Tool tier tinggi lebih sering di layer dalam. Aturan lama "jumlah tool tetap" tidak berlaku. Rumus: [[Dynamic_Algorithms]] 3.2 & 3.4.
-- **Cara mengatur:** semua di `CrewScalingConfig`. Peti baru `Legendary Chest` (1200 Gold).
-- **Panel:** `SIM` punya masukan `Players` di `Loot`, `Enemies`, dan `Return Score`; `DEV` > `WORLD` punya `Test Crew Size` & `Real Size` (membagi ulang isi pulau).
-- **Teruji (Play, 1 pemain, PC, mode Easy):** isi pulau untuk kru 1 = 14–16 tool, kru 8 = 40–42; 6 galian sebagai kru 8 semuanya naik tier; simulasi 1, 2, 4, 8 pemain sesuai rumus; wave tetap muncul. **Belum:** kru sungguhan 2+ pemain, HP, rasa & keseimbangan angkanya.
-- **Belum dibuat:** frekuensi & HP musuh menurut jumlah pemain; tool tier 2+ selain Iron Shovel.
-
-## 2026-12-14 — Skor Pulang Aggressive Wave: Meter "Menuju Fortress" (Main Game, `GM-19` greybox)
-- **Tipe:** revisi `Feature` (diubah: `Waves/ReturnScore`, `ReturnIntentService`, `AggressiveWaveService`, `CrewSupplies`, `Simulations/ReturnSim`, `AggressiveWaveConfig`, `SimConfig`)
-- **Keputusan user:** haluan (25), jarak mengecil (15), dan stok kapal penuh (8) dilebur jadi satu meter berbobot 52 yang terisi dan turun pelan, supaya tidak bisa direset dengan membelok sedikit. Sinyal kapal rusak dihapus, bobotnya dibagi rata: harta 34, persediaan menipis 14. Ambang naik menjadi 55 (pertanda) dan 68 (wave).
-- **Cara mengatur:** `AggressiveWaveConfig.Score` (`FillSeconds` 8, `DrainSeconds` 24, bobot, ambang). Rumus: [[Dynamic_Algorithms]] 2.3.
-- **Panel:** `SIM` > `Return Score` punya masukan `Seconds on This Course` & `Then Seconds Turned Away` dan hasil `Time to Wave on This Course`; rincian di panel DEV kini `Loot`, `Low`, `Home`.
-- **Teruji (Play, 1 pemain, PC, mode Easy):** tanpa harta, lurus pulang = berhenti di 52 tanpa pertanda & wave; membelok lewat 60° selama ±5 detik = 52 → 40; peti 700 Gold = wave terpicu ±7 detik sejak mulai berlayar dari diam, di Layer 2, lalu kapal musuh muncul; tenggelam = meter 0. **Belum:** 2+ pemain, mode lain, rasa saat dimainkan.
-
-## 2026-12-14 — Invite Langsung Membuat Kru (Lobby, `LB-04`)
-- **Tipe:** revisi `Feature` (diubah: `PlayMenu/SideView`, `CrewView`, `Text`; server tidak berubah)
-- **Keputusan user:** tombol Invite tetap bisa dipakai sebelum punya kru, sekaligus menjadikan pemain host.
-- **Isi:** slot kosong selalu membuka daftar pemain. Klik `Invite` pada satu pemain membuat kru dengan mode, visibilitas, dan ukuran yang sedang dipilih, lalu mengirim undangannya. Membuka daftar saja tidak membuat kru.
-- **Teruji (2 pemain lokal, PC):** tanpa kru → Invite (klik ganda) → host mode Medium + satu undangan → diterima; daftar tertutup bila ukuran kru diturunkan ke 1. **Belum:** HP, gamepad, server live (belum di-publish).
-
----
-
-# Daftar Judul di Arsip ([[Changelog_Archive]])
-- 2026-12-13 — Teleport Lobby → Main Game Aman Gagal & Bisa Dites di Studio
-- 2026-12-13 — Tumbang, Revive, & Respawn (Main Game, `GM-20` greybox)
-- 2026-12-13 — Panel Simulasi Balancing `SIM` (Main Game, hanya Studio)
-- 2026-12-13 — Aggressive Wave & HP Fortress (Main Game, `GM-19` greybox)
-- 2026-12-13 — Mode Aktivitas, 4 Tipe Kabut, & Musuh per Layer (Main Game)
-- 2026-12-13 — Meriam, Senjata Genggam, Lubang & Tambal Kapal, Musuh Dasar (Main Game, `GM-14`–`GM-18` greybox)
-- 2026-12-13 — Merchant & Gold per Pemain (Main Game, `GM-12` greybox)
-- 2026-12-13 — Panel Developer (Main Game, hanya Studio)
-- 2026-12-13 — Revisi Prototipe: Panel Slot, Treasure Fisik, & HUD Kapal (Main Game)
-- 2026-12-13 — Prototipe Resource, Hotbar, & Peta Harta (Main Game, `GM-08`–`GM-11`)
-- 2026-12-13 — Post Plaza, Shipwright di Panggung, & Papan Hall of Fame (`LB-16`, `LB-17` model)
-- 2026-12-13 — Suara Tombol HUD (Lobby)
-- 2026-12-13 — Laut Baru & Fix Tekstur Bergeser (kedua place, menutup BUG-002 & BUG-005)
-- 2026-12-13 — Tavern Dirombak Jadi Crew Hall (`LB-15`, `LB-09`)
-- 2026-12-13 — Bangunan Tavern Lobby Terpasang (`LB-15` bangunan, `LB-09` meja peta)
-- 2026-12-13 — Pulau Lobby & 2 Fishbone Dock Dibangun Ulang (`LB-01`, `LB-02`, `LB-03`)
-- 2026-12-13 — Arah Gaya Baru: Tekstur Lembut, Pulau Teras Balok, 2 Dermaga
-- 2026-12-13 — Fishbone Dock 16 Plot & Plot Showcase (`LB-02`, `LB-03`, menutup BUG-004)
-- 2026-12-13 — Aturan Baku 3D Dunia & Terrain (`World_Art_Rules`)
-- 2026-12-13 — Play Menu & Bar Staging Final (`LB-04`): `StarterGui.PlayMenu`, Quick Stats, Tooltip Kaya
-- 2026-12-13 — Revisi CurrencyHud 2 Kapsul Style C (`LB-05`, `LB-06`), Caption Invite (`LB-13`) & Animasi `HudMotion`
-- 2026-12-12 — Optimisasi Vault & Konsolidasi Aturan AI
-- 2026-12-12 — Kit Vegetasi & Batu Pesisir PBR Pulau Lobby (Gaya *Arcane Odyssey*)
-- 2026-12-12 — Uji Coba Pohon Standar Baru (PBR Realistis + Alpha Cutout Gaya *Arcane Odyssey*)
-- 2026-12-12 — HUD Lobby Ringkas di HP
-- 2026-12-12 — Referensi: Deskripsi Teks untuk AI, Gambar Hanya untuk User
-- 2026-12-12 — Hemat Token: Arsip Changelog & Aturan Baca Sesuai Kebutuhan
-- 2026-12-12 — Standar Modelling Baru: Blender → `.glb`, Realistis & Bertekstur, Gaya *Arcane Odyssey*
-- 2026-12-12 — Langkah Desain 1 Lobby: Pulau 3-Tingkat, Laut Tropis & Kit Vegetasi Blender di Place 1
-- 2026-12-12 — Desain Tata Ruang Baru Lobby: Tavern Hub, Outpost Plaza, Fishbone Dock 16 Pemain & Fitur Retensi
-- 2026-12-12 — Penyempurnaan Gaya World Build: Resep Campuran *Arcane Odyssey* + *Deepwoken* + *World // Zero*
-- 2026-12-12 — Keputusan Gaya World Build, Terrain Pulau & Bangunan (*Arcane Odyssey* Part/Wedge Modular)
-- 2026-12-11 — Renang di Permukaan Ombak (Skinned Mesh)
-- 2026-12-11 — Fix Kapal "Kandas" Saat Mendekati Pulau & Config Ukuran Grid
-- 2026-12-11 — Main Game Tahap 2: Map Generator Hex, Beacon & 2 Kabut
-- 2026-12-11 — Lautan Semi-Stylized Skinned Mesh + Ombak Gerstner & Apung 4-Titik Kapal
-- 2026-12-11 — Lighting Tropis Place 2 & Uji Pipeline Blender Lokal (`PirateBarrel`)
-- 2026-12-11 — Sistem Gerak Kapal 2 Mode (Anchored / Sailing) & Throttle W/S Bertahap
-- 2026-12-11 — Momentum Lompat di Kapal (Deck Carry), Keluar Kemudi Mulus & Orbit Kamera Drone View
-- 2026-12-11 — Main Game Tahap 1: Kapal Bisa Dilayarkan (Server Authority)
-- 2026-12-11 — Animasi UI v2 dari Analisis Frame Video Referensi
-- 2026-12-11 — HUD Lobby Dipindah ke StarterGui (Diatur Langsung di Studio)
-- 2026-12-11 — Preferensi User Dicatat di Aturan Permanen
-- 2026-12-11 — Aset Style C dari Figma terpasang di HUD Lobby
-- 2026-12-11 — HUD Lobby v2 Style C + Sistem Animasi UI (HudMotion)
-- 2026-12-11 — Mockup Figma HUD Lobby v2 (layout dari kebutuhan + material aus) *(AI)*
-- 2026-12-11 — Mockup Figma HUD Lobby: Style B vs Style C *(AI)*
-- 2026-12-11 — Preview UI Style B & Style C di Studio Lobby
-- 2026-12-11 — Referensi Konsep Gaya UI Bajak Laut (Style B & Style C)
-- 2026-12-11 — Mockup Figma Pertama: HUD Lobby *(AI)*
-- 2026-12-11 — Aturan Agen Disatukan ke AGENTS.md
-- 2026-12-11 — Spesifikasi Sistem & Animasi UI
-- 2026-12-11 — Referensi UI Tematik, Layout Minimal & Preferensi UX Lobby
-- 2026-12-11 — Referensi Beginner Ship Hull & Keputusan Universal Ship Barrel
-- 2026-12-11 — Place 2 (Main Game): Bootstrap & Sesi Kru Tepercaya
-- 2026-12-11 — Klarifikasi Istilah: Role → Class (Pemain) + Class Gratis Pemula
-- 2026-12-11 — Fix Invite "Player not found" & Place 2 Terdaftar
-- 2026-12-11 — Plot Showcase (Papan Statistik + Mannequin) & Statistik Profil v2
-- 2026-12-11 — Pre-Departure Staging di Kapal Host + Greybox Dock
-- 2026-12-11 — Hapus Protokol Antigravity, Session Brief & Penyelarasan Vault dengan GDD
-- 2026-12-11 — Aturan Bahasa In-Game: Bahasa Inggris
-- 2026-12-11 — Hosting / Crew Lobby & Greybox Play Menu
-- 2026-12-11 — Player Data (Profile DataStore) & Greybox HUD Mata Uang
-- 2026-12-11 — Design Backlog & Aturan Merapikan Tulisan User
-- 2026-12-11 — Fondasi Rojo Multi-Place & Kerangka `shared`
-- 2026-12-11 — Aturan "Kode Dulu, Visual Greybox" & Koneksi Tool MCP
-- 2026-12-10 — Protokol Pembagian Kerja AI & Mode Fallback
-- 2026-12-10 — Referensi UI: Gaya Ikon & Tombol
-- 2026-12-09 — Keputusan Desain Pra-Produksi (Batch 1)
-- 2026-12-09 — Inisialisasi Vault & Protokol T3 Code

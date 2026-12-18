@@ -1,6 +1,6 @@
 # Content Workflow — Formulir & Alur Membuat Konten
 
-> **Status: BAKU** (permintaan user 2026-12-14). Berlaku untuk **semua isi `Content_Lists/`** yang terus bertambah: kapal, komponen kapal, pulau, musuh, tool, event, class, kru AI, buff, dan mode.
+> **Status: BAKU** (permintaan user 2026-12-14). Berlaku untuk **semua isi `Content_Lists/`** yang terus bertambah: kapal, komponen kapal, ship component sesi, pulau, musuh, tool & tier-nya, event, class, kru AI, buff, dan mode.
 > Terkait: [[Ship_Components_and_Tools]] | [[World_and_Enemies]] | [[Classes_and_Buffs]] | [[Asset_Pipeline]] | [[World_Art_Rules]] | [[Config_Design]]
 
 ## 1. Kapan Dipakai
@@ -80,7 +80,7 @@ Besar dibanding kapal sebelumnya (mis. 1,5x):
 Dek (datar / bertingkat / ada kabin):
 Unggul di (HP / kapasitas / cepat):
 ```
-### 4.2 Komponen Kapal (Helm / Sail / Cannon / Figurehead)
+### 4.2 Komponen Kapal Permanen (Helm / Sail / Cannon / Figurehead)
 ```
 Jenis komponen:
 Buff / stat utama:
@@ -120,13 +120,19 @@ Drop:
 ### 4.5 Tool & Senjata
 ```
 Jenis (melee / ranged / utility):
-Tier & layer ditemukan:
 Fungsi utama:
-Kuat dibanding tool sebelumnya:
+Kuat dibanding tool sejenis:
 Amunisi / batas pakai:
 Cepat / lambat dipakai:
 Efek khusus:
+Tier 1 (kemampuan dasar):
+Tier 2 menambah:
+Tier 3 menambah:
+Active skill di Tier 3 (tulis "tidak ada" kalau tanpa skill):
+Cooldown skill (singkat / sedang / lama):
+Perubahan tampilan tiap tier:
 ```
+> Tier maksimal 3. Active skill opsional dan hanya di Tier 3 ([[Systems_and_UX]] 1.1). Biaya upgrade memakai angka umum di Config, kecuali user menulis lain di catatan.
 ### 4.6 Event Laut
 ```
 Pemicu (acak / kondisi):
@@ -172,6 +178,32 @@ Yang membuatnya lebih sulit:
 Syarat buka:
 Pengali hadiah:
 ```
+### 4.11 Tier Tool yang Sudah Ada (Upgrade di Blacksmith)
+Dipakai untuk melengkapi tool yang sudah jadi. Dikirim tanpa Formulir Umum; kolom Tier 1 diisi agen dari Config.
+```
+Nama tool:
+Tier 1 sekarang (diisi agen):
+Tier 2 menambah:
+Tier 3 menambah:
+Active skill di Tier 3 (tulis "tidak ada" kalau tanpa skill):
+  Yang terjadi saat dipakai:
+  Cooldown (singkat / sedang / lama):
+  Efek visual / suara:
+Perubahan tampilan tiap tier:
+Biaya khusus (kosong = biaya umum):
+```
+### 4.12 Ship Component Sesi (Shipwright Fortress)
+```
+Nama roleplay (mis. Sturdier Wood):
+Efek & angkanya (mis. +150 HP kapal):
+Kelangkaan (biasa / langka / sangat langka):
+Tahap pulau muncul (awal / tengah / akhir):
+Boleh dipasang lebih dari satu?:
+Kelemahan (kalau ada):
+Bentuk saat dibawa (peti / gulungan / balok, dll.):
+```
+> Tanpa perubahan tampilan kapal, jadi sketsanya hanya bentuk benda yang dibawa.
+
 > **Jenis baru** yang belum ada di sini: pakai Formulir Umum, susun 5–8 pertanyaan khusus dari kolom tabelnya di `Content_Lists/`, lalu simpan sebagai bagian 4.x baru.
 
 ## 5. Riwayat Formulir
@@ -179,6 +211,7 @@ Pengali hadiah:
 |---|---|---|
 | 2026-12-14 | Semua | Versi pertama |
 | 2026-12-14 | Kapal | `Jumlah layar` dan `Jumlah barrel` ditanya sejak awal, karena sketsa `StarterShip` direvisi soal itu |
+| 2026-12-15 | Tool, Tier Tool (baru), Ship Component Sesi (baru) | Tool punya 3 tier dengan active skill opsional di Tier 3, dan kapal bisa diperkuat selama sesi. Isian "Tier & layer ditemukan" dihapus karena tier mengikuti urutan pulau |
 
 ## 6. Contoh Terisi (`StarterShip`)
 ```

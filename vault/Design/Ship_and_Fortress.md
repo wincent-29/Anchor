@@ -15,6 +15,8 @@
 
 *(Buff Helm & Figurehead ditukar, keputusan user 2026-12-14.)*
 
+> **Beda istilah:** tabel di atas = komponen kapal **permanen** dari Shipwright di Lobby (dibeli dengan Pearl). **Ship Component** yang ditemukan di pulau hanya berlaku selama sesi dan dipasang di Shipwright Fortress, lihat bagian 5.2.
+
 - **Cannon & Sail punya jumlah (keputusan user 2026-12-14):** keduanya didapat dan disimpan sebagai part berjumlah (contoh `Starter Cannon ×2`), karena satu kapal bisa memakai lebih dari satu. Kapal awal: 2 cannon, 1 layar. Hull, Helm, dan Figurehead cukup satu per kapal.
   - *(AI)* Satu slot memakai satu part. Jumlah slot Cannon & Sail ditentukan oleh Hull.
   - *(AI)* Satu part Sail bisa dipasang di slot layar mana pun; bentuknya mengikuti slot (layar utama atau layar depan).
@@ -50,7 +52,14 @@
   - Masuk perairan dangkal atau menabrak daratan membuat kapal melambat lalu berhenti (*stranded*), bukan langsung hancur/despawn.
   - Memaksakan kapal terus melaju saat kandas menimbulkan damage ke hull.
   - **Bebaskan Kapal (`ProximityPrompt` "Dorong Kapal"):** Ditempatkan di sisi lambung untuk memberi gaya dorong terukur menjauhi daratan. **Dilarang** mengandalkan fisika tabrakan badan karakter Roblox (rawan bug & melontarkan pemain).
-- **Kapal Tenggelam/Hancur:** Kapal respawn kembali ke dermaga Fort, tetapi **seluruh Resource dan Treasure yang sedang dibawa di kapal hilang**.
+- **Kapal Tenggelam/Hancur:** Kapal respawn kembali ke dermaga Fort. **Seluruh Resource di kapal hilang**, sedangkan **Treasure di dek mengapung di lokasi tenggelam** dan bisa diambil lagi (keputusan user 2026-12-15, Planned; di kode Treasure masih langsung hilang).
+  - **Penanda (keputusan user 2026-12-15):** setiap kapal pemain hancur, lokasinya **ditandai di map** dan diberi **flare** yang terlihat dari jauh, walaupun tidak ada Treasure di dek.
+  - *(AI)* Peti mengapung ±3 menit, lalu tenggelam dan hilang. Tanda dan flare hilang saat waktunya habis atau semua peti sudah diambil. Tanpa peti, keduanya hanya tampil ±30 detik.
+  - *(AI)* Kapal hancur lagi di tempat lain: tiap lokasi punya tanda, flare, dan waktunya sendiri.
+  - *(AI)* Peti yang mengapung bukan milik kru sampai dipegang atau ditaruh di dek lagi.
+  - Treasure yang sedang dipegang pemain **tetap di tangannya** saat kapal hancur (keputusan user 2026-12-15).
+  - **Ship Component (keputusan user 2026-12-15):** yang dibawa di dek **dan yang sudah terpasang** ikut lepas, lalu mengapung dengan aturan yang sama seperti Treasure di atas. Kapal baru kembali ke stat dasar sampai component-nya dipasang lagi (bagian 5.2).
+  - Kru kembali ke kapal baru lewat portal, lihat bagian 3.2.
 - **Detail Implementasi Tahap 1** *(AI)* (Implemented 2026-12-11; angka di `Config.Ships`):
   - **Kemudi:** prompt "Take the Helm" di `HelmSeat` (hanya anggota kru; `CanTouch`/`CanCollide` mati agar tidak auto-sit/tersangkut); lepas lewat aksi `LeaveHelm` (`E`, `Space`, `ButtonB`, atau tombol sentuh `Leave Helm`) — karakter berdiri mulus di tempat mengikuti kecepatan kapal **tanpa melompat**, dan kamera meluncur halus masuk/keluar Drone View. Saat di kemudi, kamera Drone View bisa diputar 360° & diatur sudut vertikal (`18°..72°`) sambil tetap menjaga jarak zoom konstan (klik kanan mouse / seret layar sentuh / stik kanan gamepad). Hanya satu juru mudi; pemain lain bebas bergerak di dek.
   - **Momentum Dek (`DeckCarry`):** saat pemain melompat di atas kapal yang sedang melaju/berbelok, simulasi bersama mempertahankan kecepatan linear + tangensial kapal dan kendali udara relatif terhadap dek selama berada di atas kapal; otomatis dilepas saat mendarat atau melompat keluar sisi kapal.
@@ -65,6 +74,18 @@
 - **Menyelam:** arahkan kamera/stik ke bawah (atau sudah > 6 stud di bawah) → tarikan permukaan dilepas.
 - **Keluar air:** tekan Jump di dekat permukaan → dorongan naik `42` stud/dtk, cukup untuk naik ke tepi pulau/Fort. Angka di `Config.Waves.Swim`.
 - Terrain Water sengaja tetap di bawah palung ombak agar visualnya tidak menembus ombak dan dek kapal tidak "kebanjiran" saat kapal turun di palung.
+
+### 3.2 Portal Kembali ke Kapal (keputusan user 2026-12-15, Planned)
+Mirip *mermaid* di *Sea of Thieves*, tetapi pemain masuk ke portal.
+- **Kapan:** portal hanya terbuka saat kapal kru hancur, lalu tutup **60 detik** kemudian.
+- **Siapa:** semua kru yang jauh dari kapal baru, termasuk yang sedang di pulau *(AI: portalnya di laut dekat pantai)*. Satu portal per pemain; *(AI)* hanya pemiliknya yang bisa melihat dan memakainya.
+- **Mendekat:** selama pemain belum masuk, letak portal diperbarui **setiap 10 detik** supaya makin dekat kepadanya, total **6 letak** (detik 0, 10, 20, 30, 40, 50 *(AI)*). *(AI)* Jarak awal 60 stud, terakhir 10 stud, dihitung dari letak pemain saat itu.
+- **Syarat masuk:** tangan harus kosong. Treasure (dan ship component) yang dipegang harus dijatuhkan dulu. *(AI)* Yang dijatuhkan di laut mengapung dengan batas waktu yang sama seperti peti lain. Tool di Hotbar dan isi Backpack tetap terbawa.
+- **Tujuan:** *(AI)* dek kapal baru di dermaga Fortress.
+- **Tidak sempat masuk:** portal tutup dan pemain hanya bisa **dijemput teman**.
+- **UI:** pemberitahuan saat portal terbuka dan setiap kali letaknya berubah, dan letak portal tampil di map. *(AI)* Juga di minimap, dengan sisa waktu dan jarak. Bila tangan penuh, prompt menjelaskan bahwa barangnya harus dijatuhkan dulu.
+- *(AI)* Kapal hancur lagi saat portal masih terbuka: hitungan 60 detik dimulai ulang. Pemain tumbang tidak bisa masuk sampai di-revive.
+- **Greybox:** kotak hijau. Wujud akhirnya diputuskan nanti.
 
 ## 4. Sistem Meriam (Manual Minigame vs Cannoneer AI)
 - **Alur Manual:**
@@ -97,3 +118,21 @@
   - **Merchant di pulau besar (keputusan user 2026-12-13, greybox):** merchant juga muncul di beberapa pulau besar dengan stok lebih terbatas. *(AI)* Pulau Tipe 3, 1–2 per peta; hanya menjual barang, sedangkan Treasure tetap dijual di Fortress.
   - Semua jenis merchant memakai satu sistem; barang, harga, stok, dan letaknya diatur di `Config.Merchant`.
 - **Fort Barrels:** Penyimpanan raw material berkapasitas besar (satu stok bersama, slot jauh lebih banyak daripada kapal).
+
+### 5.1 Blacksmith (keputusan user 2026-12-15, Planned)
+- NPC untuk menaikkan tier tool dengan Upgrade Material + Gold. Aturan tier dan biayanya: [[Systems_and_UX]] bagian 1.1.
+- **Letak:** di Fortress dan di **beberapa pulau besar**. *(AI)* Memakai cara yang sama dengan Merchant pulau: Pulau Tipe 3, 1–2 per peta, tidak di pulau yang sudah ada Merchant-nya bila masih ada pulau lain.
+- *(AI)* **Panel:** pilih tool di Hotbar → terlihat stat sekarang dan stat tier berikutnya, Active Skill bila ada, dan biayanya. Satu tombol `Upgrade`; bila kurang, tombolnya menyebut apa yang kurang.
+- *(AI)* Upgrade selalu berhasil (tanpa peluang gagal) dan langsung jadi, dengan suara palu dan percikan api sebagai hadiah.
+
+### 5.2 Shipwright Fortress & Ship Component (keputusan user 2026-12-15, Planned)
+Versi di dalam sesi dari Shipwright Lobby: memperkuat kapal dengan temuan dari pulau.
+- **Ship Component** ditemukan di pulau-pulau dan mewarisi perilaku **Treasure**: benda fisik yang diangkat, dibawa, dan diletakkan, dengan aturan kepemilikan yang sama (milik kru selama dipegang atau ada di dek; [[Map_and_Exploration]] bagian 5).
+- **Efeknya sudah tertentu** untuk tiap component. Contoh dari user: `Sturdier Wood` = +150 HP kapal, `Clean Rust` = damage meriam naik. Nama itu hanya penjelasan roleplay; **tampilan kapal tidak berubah**. Daftar: [[Ship_Components_and_Tools]] bagian 7.
+- **Memasang:** di **Shipwright Fortress**, dengan menyerahkan component + **Gold dari pemain yang memasang**. *(AI)* Biaya awal 100 Gold.
+  - *(AI)* Sama seperti menjual Treasure: component tidak perlu dibawa ke depan NPC, cukup kapal atau pembawanya berada di dekat Shipwright. Panel menampilkan component milik kru dan slot kapal.
+- **Slot terbatas:** *(AI)* 4 slot per kapal. Bila penuh, component baru menukar salah satu yang terpasang.
+  - *(AI)* Component yang ditukar kembali menjadi benda di dekat Shipwright, jadi masih bisa dipasang lagi atau dijual. Jenis yang sama boleh dipasang lebih dari sekali dan memakai slot masing-masing.
+- **Berlaku untuk kapal kru** selama sesi, bukan untuk pemain tertentu, dan tidak terbawa ke Lobby.
+- **Kapal hancur:** semua component yang terpasang ikut lepas, mengapung di lokasi tenggelam, dan bisa diambil lagi (bagian 3). *(AI)* Memasang ulang component yang pernah dibayar gratis, supaya kru tidak dihukum dua kali.
+- *(AI)* Component yang tidak dipakai bisa dijual ke Merchant dengan harga rendah, jadi temuan kembar tetap berguna.

@@ -35,7 +35,7 @@
 | `TBD` | — | — | — | — | `[ ] Draft` |
 
 ## 6. Tools (Hotbar In-Game — Tidak Bisa Disimpan di Barrel Kapal)
-> Level tool mengikuti layer/area penemuan. Tool dari Starter Bundle diperlakukan sama dengan tool lain (hanya langsung didapat di spawn). *(Paid Courier ditunda pasca-MVP.)*
+> Tier tool yang ditemukan mengikuti urutan pulau yang dikunjungi ([[Map_and_Exploration]] 4.2) dan bisa dinaikkan di Blacksmith ([[Systems_and_UX]] 1.1). Tool dari Starter Bundle diperlakukan sama dengan tool lain (hanya langsung didapat di spawn). *(Paid Courier ditunda pasca-MVP.)*
 
 | ID | Nama Tool | Kategori | Tier / Layer Muncul | Damage / Fungsi | Starter Bundle? | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -45,3 +45,19 @@
 | `FlintlockT1` | Flintlock | Ranged | Tier 1 / titik tool di pulau | 35 damage, jarak 150 stud, 1 `Bullet` per tembakan; bonus 8 Bullet saat diambil *(AI)* | Tidak | `[/] Greybox` |
 | `TBD` | *(Contoh GDD: Shotgun)* | Ranged | Mid | Pakai `Bullet` | Tidak | `[ ] Draft` |
 | `TBD` | *(Contoh GDD: Compass / Map)* | Utility | Utility | Navigasi | Tidak | `[ ] Draft` |
+
+### 6.1 Isi Tiap Tier (Keputusan user 2026-12-15, Planned)
+> Satu baris = satu jenis tool. Active Skill opsional dan hanya di Tier 3; tulis `Tidak ada` bila tool-nya tidak punya. Formulir: [[Content_Workflow]] 4.5 (tool baru) & 4.11 (tier tool yang sudah ada).
+
+| Tool | Tier 1 | Tier 2 menambah | Tier 3 menambah | Active Skill (Tier 3) | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Shovel | 15 damage, 5 galian *(AI)* | 2x lebih cepat menggali, 22 damage *(AI)* | TBD | TBD | Tier 1–2 `[/] Greybox` |
+| Flintlock | 35 damage, jarak 150 stud *(AI)* | TBD | TBD | TBD | Tier 1 `[/] Greybox` |
+
+## 7. Ship Component Sesi (Ditemukan di Pulau, Dipasang di Shipwright Fortress)
+> Hanya berlaku selama sesi, berbeda dari komponen permanen di bagian 1–5. Dibawa seperti Treasure, efeknya sudah tertentu, dan tidak mengubah tampilan kapal. Aturan: [[Ship_and_Fortress]] 5.2. Formulir: [[Content_Workflow]] 4.12.
+
+| ID *(AI)* | Nama (roleplay) | Efek | Tahap pulau muncul | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `SturdierWood` | Sturdier Wood | +150 HP kapal | TBD | `[ ] Draft` |
+| `CleanRust` | Clean Rust | Damage meriam naik; angka awal +10% *(AI)* | TBD | `[ ] Draft` |

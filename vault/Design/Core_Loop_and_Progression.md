@@ -56,22 +56,23 @@
 ## 3. Core Gameplay Loop (In-Game)
 1. **Prepare Fort (Layer 1):** Rapikan Fortress, cek persediaan awal, nyalakan Beacon Fort untuk membuka Layer 2.
 2. **Explore & Gather (Layer 2..N):** Berlayar menaklukkan pulau, kumpulkan Resource & Treasure, nyalakan Beacon setiap pulau ([[Map_and_Exploration]]).
-3. **Prepare & Automate:** Repair kapal/Fort, belanjakan **Gold** di Merchant/upgrade Fort, rekrut/atur [[Entities_and_AI|Fortress Garrison NPC]] dan [[Entities_and_AI|Ship Crew AI]].
-4. **Final Island:** Taklukkan pulau terakhir untuk tools tier tinggi & buff final.
+3. **Prepare & Automate:** Repair kapal/Fort, belanjakan **Gold** di Merchant/upgrade Fort, naikkan tier tool di **Blacksmith** dan pasang Ship Component di **Shipwright Fortress** ([[Ship_and_Fortress]] 5.1–5.2), rekrut/atur [[Entities_and_AI|Fortress Garrison NPC]] dan [[Entities_and_AI|Ship Crew AI]].
+4. **Final Island:** Setelah semua Beacon lain menyala, taklukkan pulau terakhir untuk tools tier tinggi & buff final, lalu nyalakan Beacon-nya untuk **melemahkan boss** Final Siege sekaligus membuka opsi **memanggil Final Siege** sendiri (keputusan user 2026-12-18).
 5. **Final Siege (Kondisi Menang/Kalah):**
-   - **Mulai:** Saat **Global Timer = 0** atau melalui **voting kru untuk Skip Time** (jika timer habis sebelum Final Island terbuka, tim tetap dipaksa bertahan tanpa buff akhir).
+   - **Mulai:** Saat **Global Timer = 0**, atau lebih awal bila kru **memanggilnya sendiri** lewat voting `Summon Siege` yang baru terbuka setelah Beacon Final Island menyala (keputusan user 2026-12-18, menggantikan Skip Time). Jika timer habis sebelum Beacon Final menyala, tim tetap dipaksa bertahan melawan boss berkekuatan penuh.
    - **Menang:** Mengalahkan Bossfight + Ultimate Attack pada Final Siege.
    - **Kalah:** HP Fortress hancur sepenuhnya (0 HP).
 
 ## 4. Mata Uang & Metagame Permanen
 | Currency | Sifat | Sumber | Kegunaan Utama |
 | :--- | :--- | :--- | :--- |
-| **Gold** | Per-sesi & per pemain (hilang saat sesi berakhir) | Jual Treasure (dibagi rata ke semua pemain), drop musuh, peti/misi | Merchant Fort, upgrade Fort, beli Garrison NPC, [[Systems_and_UX\|Paid Courier]] |
+| **Gold** | Per-sesi & per pemain (hilang saat sesi berakhir) | Jual Treasure (dibagi rata ke semua pemain), drop musuh, peti/misi | Merchant Fort, upgrade tool di Blacksmith, pasang Ship Component, upgrade Fort, beli Garrison NPC, [[Systems_and_UX\|Paid Courier]] |
 | **Pearl** | Permanen (Lobby) | Akhir sesi (menang/kalah) & skor | Upgrade stat permanen (Buff), komponen kapal, buka Ship Crew AI, kosmetik (kapal, senjata, baju) |
 | **Black Pearl** | Premium / Langka (**tidak grindable**) | Quest, Event, Black Pearl Chest yang sangat langka ([[Map_and_Exploration]]), & **pembelian Robux** | Gacha Reroll Stats, item/class langka |
 
 - **Formula Hadiah Akhir Sesi (Pearl & EXP):**
   - `30%` Performa pemain + `40%` Sejauh mana progres layer/pulau + `30%` Total value musuh yang dikalahkan.
+  - **Level pemain (keputusan user 2026-12-14, Planned):** dihitung dari total EXP yang didapat di akhir sesi, dan dipakai untuk *Level Requirement* saat host. *(AI)* Profil cukup menyimpan total EXP; level dihitung dari angka itu.
   - *Catatan:* Berlaku pemotongan pro-rata diam-diam untuk Quickjoin dan penalti leaver untuk disconnect/leave ([[Systems_and_UX]]).
 
 ## 5. Fase Tema, Tier Mode & Syarat Unlock Late-Game
@@ -99,7 +100,8 @@
 
 ## 7. Monetisasi (Pay-to-Progress)
 - **Starter Bundles Permanen:** Paket agar pemain langsung memulai setiap sesi dengan tool/senjata lebih baik di spawn (contoh: Tier 1 weapon). **Aturan Perilaku:** Diperlakukan **sama persis** dengan tool Hotbar lainnya (bisa jatuh saat mati, tidak ada perlakuan khusus selain langsung didapat di spawn).
-- **Black Pearl (Robux):** Dapat dibeli menggunakan Robux (selain dari Quest & Event).
+- **Black Pearl (Robux) — keputusan user 2026-12-14:** Dapat dibeli menggunakan Robux (selain dari Quest, Event, & Black Pearl Chest).
+  - *(AI)* Karena bisa dibeli, **Gacha Reroll Stats** kemungkinan besar termasuk *paid random item* Roblox: cek `PolicyService` (`ArePaidRandomItemsRestricted`) di server dan tampilkan peluang tiap hasil dalam persen sebelum reroll.
 - **Item Premium Eksklusif (Paywall / Non-Grindable):** Kapal premium, meriam premium, dll.
 - **Buff Premium:** Buff permanen khusus berbayar.
 - **Server Boost (ide user 2026-12-13, Planned):** Boost *luck* yang **menjamin** Black Pearl Chest ([[Map_and_Exploration]] bagian 5) muncul di sesi.

@@ -25,6 +25,15 @@
   - **Modal Umum (Daily Rewards, Quests, Play Menu):** Latar belakang 3D di-*blur* (`BlurEffect`), 1 bingkai terpusat, perbedaan status sangat kontras (`Claimed` redup, `Ready/Active` glow emas + CTA kontras, `Locked` ikon gembok).
   - **Quests / Daftar Tugas:** Gunakan pola **Master-Detail** (tab kategori di luar sisi kiri, daftar ringkas + progress bar di kolom kiri, detail & reward di kolom kanan).
   - **Shop, Class & Ship Customization:** Gunakan pola **3D Stage Preview** — objek 3D (karakter/kapal/komponen) tampil lega di tengah panggung, sedangkan tab atas, panel detail kanan, daftar skin/syarat kiri, dan carousel bawah mengapung rapi di tepi layar.
+  - **Panel Shop, Classes & Inventory Lobby (keputusan user 2026-12-18, wireframe `code/assets/ui/wireframes/Lobby_Panels_v2.html`, mockup Style C [Figma `Lobby Panels`](https://www.figma.com/design/538ifnmSWwhhIdUK1WwvY6)):**
+    - **Satu Shop bertab** (`Ship`, `Mystic`, `Premium`). Tombol HUD membuka tab terakhir; post Shipwright/Mystic/Black Market langsung membuka tab miliknya.
+    - **Tab Ship:** pemain baru otomatis punya Starter Hull, Helm, Sail, dan 2 Cannon. Setelah itu semua komponen dibeli **satuan**, tanpa paket kapal. "Upgrade" = membeli komponen yang lebih kuat. Skin untuk Transmog juga dijual di sini.
+    - **Tab Mystic:** buff permanen (**max level berbeda per buff**) dan **satu-satunya tempat Gacha Reroll**. Reroll berlaku **per buah**: buah dengan stat sama ditumpuk, hasil reroll yang berbeda jadi baris sendiri (juga di Inventory).
+    - **Black Pearl tidak dijual di tab Premium.** Modal paket Black Pearl hanya terbuka lewat tombol `+` di `CurrencyHud`, atau setelah pemain setuju di pertanyaan singkat saat Black Pearl kurang.
+    - **Classes:** class dibeli dan dipakai di layar Classes. Class boleh punya outfit pengenal, wajib ada toggle on/off (*(AI)* satu pengaturan untuk semua class, tersimpan di profil).
+    - **Inventory:** tempat memasang komponen, **Transmog**, dan **Ship Nameplate** (pindah dari Shipwright). Hull dengan slot lebih sedikit melepas part yang tidak muat, dengan peringatan dulu. Tombol Customize Ship saat Staging membuka layar yang sama.
+    - **Staging:** part yang ditawarkan kru hanya dipinjam **satu sesi**. *(AI)* Perubahan host di Staging juga hanya satu sesi; perubahan permanen dibuat di Inventory di luar Staging.
+    - **Ditunda:** semua UI Crew AI (tab Crew, Recruiter, slot kru). Sudah diputuskan: urutan kru cadangan untuk kursi pemain kosong diatur pemain.
   - **Loading Screen:** Ilustrasi atmosferik layar penuh, logo di pojok atas, serta 1 tip singkat + progress bar tipis di pojok bawah (tanpa dinding teks).
 - **3D Lobby yang Menarik (Diegetik — Crew Hall, Outpost Plaza & Fishbone Dock):**
   - Lobby disusun dalam **3 tingkat ketinggian (*Intentional Sightline*)**: **Crew Hall (atas, Spawn Hub)** → **Outpost Plaza (tengah: Tenda Tematik, Hall of Fame, Training Dummy)** → **Fishbone Dock 16 Plot (bawah: 2 dermaga × 4 plot × 2 sisi)** ([[Core_Loop_and_Progression]], [[Ref_Lobby_Hub_and_Fishbone_Dock]]).
@@ -65,8 +74,19 @@
   - *(AI)* Tool yang ditemukan menggantikan tool sejenis yang tier-nya lebih rendah di slot yang sama; tool setara atau lebih rendah ditolak.
   - Jika Hotbar penuh: harus drop salah satu tool atau tinggalkan tool baru *(opsional Paid Courier ditunda dulu untuk pasca-MVP)*.
   - **Tool dari Starter Bundle (Robux):** Diperlakukan **sama persis** dengan tool lainnya (tetap jatuh saat mati); bedanya hanya langsung dimiliki saat spawn.
-  - **Level Tools:** Mengikuti area penemuan (layer akhir lebih sering drop tools level tinggi).
+  - **Level Tools:** tiap tool punya Tier 1–3. Tier yang ditemukan mengikuti **urutan pulau yang dikunjungi**, bukan layer ([[Map_and_Exploration]] bagian 4.2). Tier juga bisa dinaikkan di Blacksmith (bagian 1.1).
 - **Paid Courier** *(Deferred / Diabaikan dulu untuk MVP — nama final TBD)*: Jasa mengirim tool dari Hotbar langsung kembali ke Fortress tanpa membuangnya; tarif **Gold** dihitung berdasarkan value tool tersebut.
+
+### 1.1 Tier & Upgrade Tool (keputusan user 2026-12-15, Planned)
+- Semua tool punya **maksimal 3 tier**. Tier naik satu per satu di **Blacksmith** (NPC, [[Ship_and_Fortress]] bagian 5.1) dengan membayar **Upgrade Material + Gold**.
+- **Upgrade Material** (nama in-game `Iron Ingot` *(AI)*): **satu jenis untuk semua tool**. Perilakunya sama seperti resource lain: masuk Backpack, bisa ditumpuk, dan disimpan di stok kapal/Fort. Tier 3 butuh lebih banyak.
+  - *(AI)* Isi 1 stack: Backpack 5, stok kapal 20. Sumber: container pulau (jarang), jatuhan musuh, dan makin sering di tahap pulau akhir. Tidak dijual Merchant, supaya penjelajahan tetap berarti.
+- **Tiap tier menambah stat.** Isinya ditentukan per tool lewat formulir ([[Content_Workflow]] 4.5 & 4.11), daftarnya di [[Ship_Components_and_Tools]] bagian 6.1.
+- **Active Skill tool bersifat opsional dan hanya ada di Tier 3.** Tidak semua tool Tier 3 punya Active Skill.
+  - *(AI)* Hanya bisa dipakai selama tool itu dipegang, dibatasi cooldown, dan tombolnya terpisah dari Active Skill Class. Di HP tombolnya muncul di samping tombol serang hanya bila tool-nya punya skill.
+- *(AI)* **Biaya awal:** Tier 1 → 2 = 3 material + 150 Gold; Tier 2 → 3 = 6 material + 400 Gold. Dibayar pemilik tool, karena Gold terpisah per pemain. Material boleh diambil dari Backpack dan stok kapal yang bersandar di dekat Blacksmith.
+- *(AI)* Tool hasil upgrade mengikuti aturan yang sama dengan tool temuan bertier sama, termasuk jatuh saat mati. Shovel bawaan boleh di-upgrade; bila jatuh, pemain tetap punya Shovel Tier 1.
+- *(AI)* Tool temuan yang tier-nya sama atau lebih rendah bisa dilebur menjadi 1 Upgrade Material, jadi tidak ada temuan yang sia-sia.
 
 - **HUD pelayaran (keputusan user 2026-12-13):**
   - Satu bar kecil di tengah atas: jumlah kru di kapal + kecepatan kapal. Nama mode (`Voyage: Easy`) tidak ditampilkan.
@@ -99,7 +119,9 @@
   - **Interaktif & Ringkas:** Pakai indikator dunia nyata (tanda panah/highlight, bukan sekadar papan teks) + panel daftar tutorial selesai/belum. Cukup cover basic agar sisanya dieksplorasi sendiri.
 - **Global Timer & Final Siege HUD:**
   - Menampilkan sisa waktu menuju Final Siege.
-  - Tombol **Voting Skip Time** muncul untuk mempercepat masuk ke Final Siege saat Final Island sudah ditaklukkan & Fort siap.
+  - Tombol voting **`Summon Siege`** *(AI: nama)* muncul setelah Beacon Final Island menyala, untuk memanggil Final Siege tanpa menunggu timer (keputusan user 2026-12-18, menggantikan Skip Time).
+  - *(AI)* Voting: mulai bila satu anggota menekan, lolos bila lebih dari separuh kru online setuju dalam 20 detik; setelah lolos ada hitung mundur 10 detik supaya kru sempat bersiap di Fortress. Gagal = tombol bisa dipakai lagi setelah 60 detik.
+  - *(AI)* Setelah Beacon Final Island menyala, tampilkan `Boss Weakened` di dekat timer sampai Final Siege dimulai.
   - Saat Final Siege aktif: tampilkan indikator sisa musuh + highlight posisi musuh.
 
 ## 4. Quickjoin, SOS Beacon & Anti-Exploit Leave
@@ -133,7 +155,7 @@
 | **Friendship Buff**          | Bonus buff in-game untuk setiap teman Roblox dalam sesi; makin banyak makin besar dengan *diminishing return*.                                                                                              |
 | **Island Tool Spawns**       | Setiap pulau punya beberapa *fixed spawn spots*; jumlah tool diundi berbobot lalu dibagi acak ke titik, sisanya **zonk**. Treasure Map memakai titik yang sama. Detail: [[Map_and_Exploration]] bagian 4.1. |
 | **Dynamic Difficulty (DDA)** | Penyesuaian halus saat kapal/Fort hampir hancur atau tim terlalu OP. Tidak boleh terasa kentara & wajib punya **batas maksimal ketat** (misal nerf maks `10%`).                                             |
-| **Multiplayer Scaling** | Dynamic difficulty menurut jumlah pemain (keputusan user 2026-12-14). Makin banyak pemain: peluang drop tool naik **linear**, **tier** Treasure naik (jumlahnya tetap), resource naik **sedikit** karena dipakai bersama, dan ambang Aggressive Wave ikut naik. Tool tier tinggi lebih sering muncul di layer yang lebih dalam. Frekuensi spawn & HP musuh hanya berubah minimal. |
+| **Multiplayer Scaling** | Dynamic difficulty menurut jumlah pemain (keputusan user 2026-12-14). Makin banyak pemain: peluang drop tool naik **linear**, **tier** Treasure naik (jumlahnya tetap), resource naik **sedikit** karena dipakai bersama, dan ambang Aggressive Wave ikut naik. Tool tier tinggi mengikuti urutan pulau yang dikunjungi ([[Map_and_Exploration]] 4.2, keputusan user 2026-12-15). Frekuensi spawn & HP musuh hanya berubah minimal. |
 | **Pengatur Tempo** | Setelah pertempuran berat, musuh Roaming mereda sebentar supaya kru sempat menambal dan looting. |
 | **Anti-sial Tool** | Makin lama kru tidak menemukan tool bagus, makin besar peluangnya di pulau berikutnya. |
 | **Bantuan Sesi Pertama** | Kru pemula mendapat pulau awal yang lebih ramah dan pasti berisi satu tool. |

@@ -2,7 +2,7 @@
 
 > **Sumber:** Screenshot asli in-game *Deepwoken* (Monad Studios — `deepwoken.fandom.com`) & *World // Zero* (RedManta — `world-zero.fandom.com`), 4 gambar lokal di `References/Images/Ref_World_DW_*` dan `Ref_World_WZ_*`  
 > **Tanggal:** `2026-12-12`  
-> **Terkait Design:** [[Ref_World_Arcane_Odyssey_Terrain_and_Buildings]] / [[Map_and_Exploration]] / [[Ship_and_Fortress]] / [[Asset_Pipeline]] / [[01_LLM_Rules]]
+> **Terkait Design:** [[Ref_World_Arcane_Odyssey_Terrain_and_Buildings]] / [[Map_and_Exploration]] / [[Ship_and_Fortress]] / [[Asset_Pipeline]] / `01_LLM_Rules`
 
 > **Untuk AI:** file gambar di catatan ini diblokir; pakai blok **Deskripsi gambar** di bawah tiap gambar *(AI, dari pengamatan 2026-12-12; ukuran adalah perkiraan visual)*. Gambar hanya untuk user di Obsidian.
 
@@ -96,6 +96,6 @@
 ---
 
 ## 4. Takeaways for Roblox Pirate Survival
-- [x] **Struktur Pulau & Benteng = *Arcane Odyssey* + *Deepwoken*:** Pertahankan pulau `Part`/`WedgePart` 3-lapis + *Grass-Cap* tipis *Arcane Odyssey*, tambahkan variasi 2–3 tone warna tipis pada balok tebing `Slate` dan *architectural greebling* (bingkai kayu/batu timbul + jendela mundur) agar benteng/bangunan tidak rata (di-merge ke [[01_LLM_Rules]], [[Asset_Pipeline]], [[Map_and_Exploration]], [[Ship_and_Fortress]]).
-- [x] **Pohon, Prop & Dekorasi = *World // Zero* via Blender 5.3:** Cetak kit pohon palem/kanopi *fluffy* (normal transfer), jalan papan kayu, dan lentera hangat bertekstur gradasi bersih (`256×256`, non-hardcore) di Blender 5.3 lokal untuk menghiasi pulau `Part`/`WedgePart` (di-merge ke [[01_LLM_Rules]], [[Asset_Pipeline]], [[Map_and_Exploration]], [[Design_Backlog]]).
+- [x] **Struktur Pulau & Benteng = *Arcane Odyssey* + *Deepwoken*:** Pertahankan pulau `Part`/`WedgePart` 3-lapis + *Grass-Cap* tipis *Arcane Odyssey*, tambahkan variasi 2–3 tone warna tipis pada balok tebing `Slate` dan *architectural greebling* (bingkai kayu/batu timbul + jendela mundur) agar benteng/bangunan tidak rata (di-merge ke `01_LLM_Rules`, [[Asset_Pipeline]], [[Map_and_Exploration]], [[Ship_and_Fortress]]).
+- [x] **Pohon, Prop & Dekorasi = *World // Zero* via Blender 5.3:** Cetak kit pohon palem/kanopi *fluffy* (normal transfer), jalan papan kayu, dan lentera hangat bertekstur gradasi bersih (`256×256`, non-hardcore) di Blender 5.3 lokal untuk menghiasi pulau `Part`/`WedgePart` (di-merge ke `01_LLM_Rules`, [[Asset_Pipeline]], [[Map_and_Exploration]], [[Design_Backlog]]).
 - [ ] *(Ditunda / Nanti Dulu)* Referensi tata kota vertikal Lobby & siluet/palet pulau ekspansi Late-Game Fantasy (*Vesteria* / *Fantastic Frontier*) belum dikunci sekarang dan akan dibahas saat masuk tahap desain konten terkait.

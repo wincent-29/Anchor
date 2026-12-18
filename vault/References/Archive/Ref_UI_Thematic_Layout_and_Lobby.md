@@ -2,7 +2,7 @@
 
 > **Sumber:** 5 screenshot game Roblox *100 Crimson Nights* (dikirim user)  
 > **Tanggal:** `2026-12-11`  
-> **Terkait Design:** [[Systems_and_UX]] / [[Core_Loop_and_Progression]] / [[Asset_Pipeline]] / [[01_LLM_Rules]] / [[Design_Backlog]] (`LB-01`, `LB-04`, `LB-05`, `LB-07`, `LB-08`, `SH-01`)  
+> **Terkait Design:** [[Systems_and_UX]] / [[Core_Loop_and_Progression]] / [[Asset_Pipeline]] / `01_LLM_Rules` / [[Design_Backlog]] (`LB-01`, `LB-04`, `LB-05`, `LB-07`, `LB-08`, `SH-01`)  
 > **Arahan User:** Ini adalah contoh konkret dari **desain tematik** yang diinginkan — **layout minimal, tidak overwhelm**, dan dipadukan dengan **3D Lobby yang menarik**. *(Catatan tema: referensi ini bergaya dark gothic; kita mengadopsi struktur layout, kualitas ornamen tematik, dan komposisi UX-nya, lalu menerjemahkannya ke tema **Pirate Murni** kita: kayu, perkamen, kuningan/emas, tali, dan besi tua).*
 
 > **Untuk AI:** file gambar di catatan ini diblokir; pakai blok **Deskripsi gambar** di bawah tiap gambar *(AI, dari pengamatan 2026-12-12; ukuran adalah perkiraan visual)*. Gambar hanya untuk user di Obsidian.
@@ -122,7 +122,7 @@
 ---
 
 ## 4. Takeaways for Roblox Pirate Survival
-> Disetujui user & sudah di-merge ke [[01_LLM_Rules]], [[Systems_and_UX]], [[Asset_Pipeline]], dan [[Design_Backlog]] (`2026-12-11`).
+> Disetujui user & sudah di-merge ke `01_LLM_Rules`, [[Systems_and_UX]], [[Asset_Pipeline]], dan [[Design_Backlog]] (`2026-12-11`).
 
 - [x] **Layout HUD Lobby Minimal:** Tengah layar 100% terbuka untuk memamerkan 3D Lobby; tombol menu utama disusun rapi di sisi kiri/kanan (±3 tombol per sisi), utilitas kecil di kanan atas, mata uang di kiri bawah, dan 1 tombol CTA **`PLAY`** besar di bawah tengah.
 - [x] **Modal Fokus & Anti-Overwhelm:** Gunakan latar blur (`BlurEffect`), hierarki visual jelas (`Claimed` / `Active Glow` / `Locked`), pola **Master-Detail** untuk Quest, dan pola **3D Stage Preview** (panel mengapung di pinggir, model 3D lega di tengah) untuk Shop Kapal/Komponen, Transmog, dan Class.

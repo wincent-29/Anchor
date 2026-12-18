@@ -13,6 +13,7 @@ Catat bug implementasi, edge-case exploit, atau masalah performa mobile di sini.
 - **Dampak / Root Cause:** ...
 - **Status:** `[ ] Open` | `[/] Fixing` | `[x] Fixed` (Tanggal & Commit/File)
 -->
+*Tidak ada bug terbuka (2026-12-18).*
 
 ## Fixed Bugs
 ### [BUG-005] Tekstur laut melompat saat pemain berpindah

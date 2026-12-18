@@ -33,4 +33,4 @@
   - [[Ref_World_MoodyForest_Survival_HUD]] — Hutan berkabut bertekstur padat & layout HUD survival (gaya dunia sudah di-merge ke [[World_Art_Rules]]; layout HUD masih usulan)
   - [[_Reference_Template]] — Template bedah referensi baru
   - *Arsip Referensi (`References/Archive/` — sudah di-merge, tidak perlu dibaca AI):* [[Ref_World_Arcane_Odyssey_Terrain_and_Buildings]], [[Ref_World_Deepwoken_and_WorldZero_Polish]], [[Ref_UI_Animation_System]], [[Ref_UI_Thematic_Layout_and_Lobby]], [[Ref_UI_Concept_Pirate_Styles]], [[Ref_UI_Pirate_Sailing_HUD]]
-- **Log & Kontrak:** [[Changelog]] | [[Changelog_Archive]] | [[Design_Backlog]] | [[Bugs]] | [[Inbox]] | [[_Task_Template]]
+- **Log & Kontrak:** [[Changelog]] | [[Changelog_Archive]] | [[Design_Backlog]] | [[Bugs]] | [[Inbox]]

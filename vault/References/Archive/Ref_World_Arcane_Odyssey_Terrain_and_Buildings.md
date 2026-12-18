@@ -2,7 +2,7 @@
 
 > **Sumber:** Screenshot asli in-game *Arcane Odyssey* (Vetex / VetexGames — `roblox-arcane-odyssey.fandom.com`, 10 gambar lokal di `References/Images/Ref_World_AO_*_2026-12-12.webp`)  
 > **Tanggal:** `2026-12-12`  
-> **Terkait Design:** [[Map_and_Exploration]] / [[Ship_and_Fortress]] / [[Core_Loop_and_Progression]] / [[Asset_Pipeline]] / [[01_LLM_Rules]]
+> **Terkait Design:** [[Map_and_Exploration]] / [[Ship_and_Fortress]] / [[Core_Loop_and_Progression]] / [[Asset_Pipeline]] / `01_LLM_Rules`
 
 > **Untuk AI:** file gambar di catatan ini diblokir; pakai blok **Deskripsi gambar** di bawah tiap gambar *(AI, dari pengamatan 2026-12-12; ukuran adalah perkiraan visual)*. Gambar hanya untuk user di Obsidian.
 
@@ -146,6 +146,6 @@ Kenapa pulau terlihat bersih (tidak buram/berisik seperti Smooth Terrain atau PB
 ---
 
 ## 4. Takeaways for Roblox Pirate Survival
-- [x] **Terrain Pulau 3-Lapis Tanpa Smooth Terrain:** pasir pantai/rok bawah air + tebing berbidang tegas + pelat rumput menjorok, sebagai modul mesh Blender bertekstur untuk `GM-05` dan `LB-01` (di-merge ke [[Map_and_Exploration]], [[01_LLM_Rules]], [[Asset_Pipeline]]).
+- [x] **Terrain Pulau 3-Lapis Tanpa Smooth Terrain:** pasir pantai/rok bawah air + tebing berbidang tegas + pelat rumput menjorok, sebagai modul mesh Blender bertekstur untuk `GM-05` dan `LB-01` (di-merge ke [[Map_and_Exploration]], `01_LLM_Rules`, [[Asset_Pipeline]]).
 - [x] **1 Landmark Siluet per Pulau:** Setiap pulau punya 1 penanda vertikal mencolok (tebing puncak/Beacon, pohon hero besar, atau reruntuhan/menara) agar mudah dibaca dari Drone View & kejauhan.
 - [x] **Arsitektur Modular Berbingkai (*Trim-Framed*) untuk Fortress, Dock & Lobby:** kit modular Blender dengan tekstur realistis, pembagian bahan 70/20/10 (di-merge ke [[Ship_and_Fortress]], [[Asset_Pipeline]], [[Design_Backlog]]).

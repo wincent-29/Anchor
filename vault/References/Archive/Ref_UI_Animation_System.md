@@ -2,7 +2,7 @@
 
 > **Sumber:** Analisis video referensi UI *100 Crimson Nights* (dilampirkan user); **analisis frame demi frame** rekaman `showcase animasi.mp4` (48 dtk, ±25 fps) — lihat bagian 10 *(AI)*  
 > **Tanggal:** `2026-12-11`  
-> **Terkait Design:** [[Systems_and_UX]] / [[Asset_Pipeline]] / [[01_LLM_Rules]] / [[Ref_UI_Thematic_Layout_and_Lobby]] / [[Design_Backlog]] (`SH-01`, `LB-04`, `LB-07`, `LB-08`)
+> **Terkait Design:** [[Systems_and_UX]] / [[Asset_Pipeline]] / `01_LLM_Rules` / [[Ref_UI_Thematic_Layout_and_Lobby]] / [[Design_Backlog]] (`SH-01`, `LB-04`, `LB-07`, `LB-08`)
 
 > **Untuk AI:** file gambar di catatan ini diblokir; pakai blok **Deskripsi gambar** di bawah tiap gambar *(AI, dari pengamatan 2026-12-12; ukuran adalah perkiraan visual)*. Gambar hanya untuk user di Obsidian.
 
@@ -188,7 +188,7 @@ Frame kunci:
 
 ## 11. Adaptasi ke Roblox Pirate Survival *(AI)*
 
-Diimplementasi di `Shared/Ui/HudMotion` + `Config.Ui.Motion` (2026-12-11). Prinsip: koreografi dan kecepatan ikut referensi, rasa disesuaikan pilar game ([[00_Start_Here]]) dan Style C ([[01_LLM_Rules]] bagian 1).
+Diimplementasi di `Shared/Ui/HudMotion` + `Config.Ui.Motion` (2026-12-11). Prinsip: koreografi dan kecepatan ikut referensi, rasa disesuaikan pilar game ([[00_Start_Here]]) dan Style C (`01_LLM_Rules` bagian 1).
 
 - [x] **Timing snappy, overshoot tipis:** angka mendekati video, tetapi pop-up memakai `Back.Out` halus agar terasa hidup (pirate petualangan, bukan gothic berat).
 - [x] **Tilt-settle (`ModalTilt = -2.5°`):** kesan perkamen/peta dilempar ke meja. Tetap ringan di HP (hanya `Rotation` + `UIScale`).

@@ -56,6 +56,6 @@
 
 - [ ] Gaya ikon resmi game: **objek ilustratif kartun 3D, outline gelap, warna hangat**, satu detail bajak laut per ikon. *(AI)*
 - [ ] Tombol utama = ikon besar + label serif tebal ber-outline, tanpa kotak latar; tombol sekunder = ikon kecil sejajar. *(AI)*
-- [ ] Material bingkai UI: **kayu, perkamen, besi, emas** (sejalan dengan tema di [[Asset_Pipeline]] dan [[01_LLM_Rules]]). *(AI)*
+- [ ] Material bingkai UI: **kayu, perkamen, besi, emas** (sejalan dengan tema di [[Asset_Pipeline]] dan `01_LLM_Rules`). *(AI)*
 - [ ] Hindari warna biru/toska dominan di ikon agar kontras dengan laut. *(AI)*
 - [ ] Buat ikon versi kita sendiri untuk menu yang kita punya (misal Bag, Daily Quest, Shop, Crew, Hex Map, Ship Components) dengan objek berbeda dari referensi. *(AI)*

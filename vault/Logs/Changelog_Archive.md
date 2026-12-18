@@ -359,7 +359,7 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 - **Keputusan Desain (Di-merge ke Single Source of Truth):**
   - **Tanpa Voxel Smooth Terrain & tanpa tekstur PBR hiper-realistis/hardcore:** seluruh terrain pulau (`GM-05`, `LB-01`) menggunakan rakitan geometris `Part` + `WedgePart` bertingkat dengan 3 lapis material bawaan yang bersih (`Shoreline` `Sand` turun ke bawah palung ombak + `CliffTerrain` `Slate`/`Limestone` + `TopSurface` pelat `Grass`/`LeafyGrass` terpisah agar garis batas rumput-batu tajam dari Drone View) dan 1 landmark siluet utama per pulau.
   - **Arsitektur Modular Berbingkai (*Trim-Framed*):** Fortress, dermaga, dan bangunan Lobby (`GM-02`, `LB-01`, `LB-02`) dirakit dari `Part`/`WedgePart` bermaterial bawaan bersih (`Brick`, `Cobblestone`, `Concrete`, `WoodPlanks`, `Wood`) dengan fondasi miring (*wedge batter*), pilaster sudut, gerigi benteng (*crenellations*), serta tiang pancang & *cross-bracing* dermaga.
-  - **Pembagian Peran Blender 5.3 Lokal:** difokuskan untuk aset hero & properti detail (kapal, meriam, Beacon, pohon/vegetasi, barrel, peti, crane, lentera). Di-merge ke [[01_LLM_Rules]], [[Asset_Pipeline]], [[Map_and_Exploration]], [[Ship_and_Fortress]], dan [[Design_Backlog]].
+  - **Pembagian Peran Blender 5.3 Lokal:** difokuskan untuk aset hero & properti detail (kapal, meriam, Beacon, pohon/vegetasi, barrel, peti, crane, lentera). Di-merge ke `01_LLM_Rules`, [[Asset_Pipeline]], [[Map_and_Exploration]], [[Ship_and_Fortress]], dan [[Design_Backlog]].
 
 ## 2026-12-11 — Renang di Permukaan Ombak (Skinned Mesh)
 - **Tipe:** `Feature` (permintaan user: renang harus mengikuti mesh ombak, bukan Part/Terrain di bawahnya)
@@ -469,13 +469,13 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ## 2026-12-11 — HUD Lobby Dipindah ke StarterGui (Diatur Langsung di Studio)
 - **Tipe:** `Design Decision` + `Refactor` (arahan user)
-- **Keputusan user:** tampilan HUD harus bisa diotak-atik langsung di Roblox Studio tanpa Play. UI hasil Figma kini objek nyata di `StarterGui` (`LobbyHud`, `CurrencyHud`, `LobbyModals`; tersimpan di file place). Dicatat di [[01_LLM_Rules]] bagian 1.1 dan alurnya di [[Asset_Pipeline]] bagian B (+ tabel asset ID).
+- **Keputusan user:** tampilan HUD harus bisa diotak-atik langsung di Roblox Studio tanpa Play. UI hasil Figma kini objek nyata di `StarterGui` (`LobbyHud`, `CurrencyHud`, `LobbyModals`; tersimpan di file place). Dicatat di `01_LLM_Rules` bagian 1.1 dan alurnya di [[Asset_Pipeline]] bagian B (+ tabel asset ID).
 - **Kode:** `LobbyHudController`, `CurrencyHudController`, dan bagian PLAY di `PlayMenuController` menjadi **penyambung** (cari elemen lewat nama → klik, animasi `HudMotion`, data). `Shared/Ui/Skin.luau` dan `Config.Ui.Images` dihapus (tidak dipakai lagi). Panel Play Menu tetap dibangun kode (greybox, belum didesain di Figma).
 - **Studio:** `UIPreview_StyleB/C` sudah tidak ada di StarterGui. **Place Lobby harus disimpan** agar HUD tidak hilang.
 
 ## 2026-12-11 — Preferensi User Dicatat di Aturan Permanen
 - **Tipe:** `Design Decision` (disetujui user)
-- **Isi:** [[01_LLM_Rules]] bagian 1 (gaya visual: Style C, autentik/tidak terlalu rapi, referensi hanya untuk gaya, isi HUD dari kebutuhan vault, menu sekunder di Logbook, nama sesuai fungsi, animasi dari [[Ref_UI_Animation_System]]), bagian 1.1 (Figma dulu; elemen yang sudah ada di Figma tidak di-greybox), dan bagian 8 baru "Preferensi Cara Kerja dengan User". [[Ref_UI_Concept_Pirate_Styles]]: keputusan murni Style C.
+- **Isi:** `01_LLM_Rules` bagian 1 (gaya visual: Style C, autentik/tidak terlalu rapi, referensi hanya untuk gaya, isi HUD dari kebutuhan vault, menu sekunder di Logbook, nama sesuai fungsi, animasi dari [[Ref_UI_Animation_System]]), bagian 1.1 (Figma dulu; elemen yang sudah ada di Figma tidak di-greybox), dan bagian 8 baru "Preferensi Cara Kerja dengan User". [[Ref_UI_Concept_Pirate_Styles]]: keputusan murni Style C.
 
 ## 2026-12-11 — Aset Style C dari Figma terpasang di HUD Lobby
 - **Tipe:** `Feature` (ada perubahan pada `code/src/`)
@@ -552,7 +552,7 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
   - Menyimpan 5 screenshot referensi *100 Crimson Nights* (Loading Screen, Lobby HUD & 3D World, Daily Rewards, Class Shop 3D Stage, Quests Master-Detail) ke `References/Images/Ref_UI_Thematic_Layout_*_2026-12-11.jpg`.
   - Membuat catatan [[Ref_UI_Thematic_Layout_and_Lobby]] dengan bedah per layar, adaptasi ke tema Pirate Murni, dan kebutuhan aset Figma/Blender/Roblox.
 - **Preferensi Desain UI/UX User (Di-merge ke Single Source of Truth):**
-  - [[01_LLM_Rules]] (bagian 1), [[Systems_and_UX]] (bagian 0 baru), dan [[Asset_Pipeline]]: standar UI tematik penuh karakter (bukan flat korporat), layout minimal & tidak overwhelm (tengah layar terbuka, ±3 tombol tepi per sisi, 1 CTA `PLAY`, modal blur + Master-Detail/Grid/3D Stage Preview), Loading Screen atmosferik, dan 3D Lobby atraktif dengan signage diegetik.
+  - `01_LLM_Rules` (bagian 1), [[Systems_and_UX]] (bagian 0 baru), dan [[Asset_Pipeline]]: standar UI tematik penuh karakter (bukan flat korporat), layout minimal & tidak overwhelm (tengah layar terbuka, ±3 tombol tepi per sisi, 1 CTA `PLAY`, modal blur + Master-Detail/Grid/3D Stage Preview), Loading Screen atmosferik, dan 3D Lobby atraktif dengan signage diegetik.
   - Ditautkan ke [[Design_Backlog]] (`LB-01`, `LB-04`, `LB-05`, `LB-07`, `LB-08`, `SH-01`) dan peta navigasi [[00_Start_Here]].
 
 ## 2026-12-11 — Referensi Beginner Ship Hull & Keputusan Universal Ship Barrel
@@ -579,7 +579,7 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 ## 2026-12-11 — Klarifikasi Istilah: Role → Class (Pemain) + Class Gratis Pemula
 - **Tipe:** `Design Decision` + `Code` + `Data Schema`
 - **Keputusan user:** yang dimiliki pemain adalah **Class**; istilah **Role** hanya untuk **Ship Crew AI**.
-- **Vault:** `Content_Lists/Roles_and_Buffs.md` di-rename menjadi [[Classes_and_Buffs]] (semua wikilink diperbarui); "Player Roles" → "Player Classes"; kolom Ship Crew AI menjadi "Role (Peran di Kapal)"; istilah role pemain diganti class di [[00_Start_Here]], [[01_LLM_Rules]], [[Core_Loop_and_Progression]], [[Systems_and_UX]], [[Config_Design]] (`RolesConfig` → `ClassesConfig`), [[Inbox]], [[Design_Backlog]]. Pertanyaan baru di [[Inbox]] no. 6: istilah untuk NPC Fort.
+- **Vault:** `Content_Lists/Roles_and_Buffs.md` di-rename menjadi [[Classes_and_Buffs]] (semua wikilink diperbarui); "Player Roles" → "Player Classes"; kolom Ship Crew AI menjadi "Role (Peran di Kapal)"; istilah role pemain diganti class di [[00_Start_Here]], `01_LLM_Rules`, [[Core_Loop_and_Progression]], [[Systems_and_UX]], [[Config_Design]] (`RolesConfig` → `ClassesConfig`), [[Inbox]], [[Design_Backlog]]. Pertanyaan baru di [[Inbox]] no. 6: istilah untuk NPC Fort.
 - **Class gratis pemula *(AI)*:** **Deckhand** — generalis Pirate tier Starter, kapasitas Bag standar, otomatis dimiliki semua pemain.
 - **Kode:**
   - `Shared.Config.Classes` (`ClassesConfig.luau`, baru): `Order`, `DefaultClass`, `Classes.Deckhand` (`Free`, `BagCapacityMultiplier`).
@@ -624,11 +624,11 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 ## 2026-12-11 — Hapus Protokol Antigravity, Session Brief & Penyelarasan Vault dengan GDD
 - **Tipe:** `Docs / Workflow` (Tidak ada perubahan `code/src/`)
 - **Ringkasan:**
-  - **Protokol multi-agent dihapus:** aturan Lead/Executor, Tier A/B, handoff ke Antigravity, Mode Fallback, dan kunci file dihapus dari [[01_LLM_Rules]] (bagian 6 lama), `CLAUDE.md`/`AGENTS.md`, dan `code/CLAUDE.md`/`code/AGENTS.md` (pasangan file tetap identik).
-  - **Session Brief:** `Logs/Active_Work.md` diganti menjadi [[Session_Brief]] — tour guide singkat untuk agen di chat baru (game apa, posisi sekarang, kerjakan berikutnya, cara kerja, jebakan). Aturan baru [[01_LLM_Rules]] bagian 6: setiap selesai pekerjaan besar, update vault seperti biasa lalu **tulis ulang** Session Brief. `CLAUDE.md` kini menyuruh agen membaca Session Brief lebih dulu.
-  - Folder `Tasks_Handoff/` diganti menjadi `Tasks/` dengan [[_Task_Template]] umum (tanpa Tier/agen).
+  - **Protokol multi-agent dihapus:** aturan Lead/Executor, Tier A/B, handoff ke Antigravity, Mode Fallback, dan kunci file dihapus dari `01_LLM_Rules` (bagian 6 lama), `CLAUDE.md`/`AGENTS.md`, dan `code/CLAUDE.md`/`code/AGENTS.md` (pasangan file tetap identik).
+  - **Session Brief:** `Logs/Active_Work.md` diganti menjadi [[Session_Brief]] — tour guide singkat untuk agen di chat baru (game apa, posisi sekarang, kerjakan berikutnya, cara kerja, jebakan). Aturan baru `01_LLM_Rules` bagian 6: setiap selesai pekerjaan besar, update vault seperti biasa lalu **tulis ulang** Session Brief. `CLAUDE.md` kini menyuruh agen membaca Session Brief lebih dulu.
+  - Folder `Tasks_Handoff/` diganti menjadi `Tasks/` dengan `_Task_Template` umum (tanpa Tier/agen).
   - **Penyelarasan dengan GDD user** (`Roblox Pirate Survival (6).docx`):
-    - [[01_LLM_Rules]] bagian 1: **Wewenang Improvisasi** (desain bukan aturan kaku; lengkapi & perbaiki selama adiktif, intuitif, ramah mobile), pola tema Fantasi ala *Clash of Clans*, dan UI tematik yang konsisten.
+    - `01_LLM_Rules` bagian 1: **Wewenang Improvisasi** (desain bukan aturan kaku; lengkapi & perbaiki selama adiktif, intuitif, ramah mobile), pola tema Fantasi ala *Clash of Clans*, dan UI tematik yang konsisten.
     - [[00_Start_Here]]: ringkasan game diperjelas + bagian baru **Pilar Desain** dan **Perjalanan Pemain (Player Journey)**.
     - [[Core_Loop_and_Progression]]: klarifikasi urutan alur Start (kumpul kru → staging di kapal host → Set Sail → teleport) dan aturan Join per visibilitas yang sudah diimplementasi.
     - Audit: isi Design/Content Lists lainnya sudah sesuai dokumen; tidak ada poin GDD yang hilang.
@@ -636,7 +636,7 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 ## 2026-12-11 — Aturan Bahasa In-Game: Bahasa Inggris
 - **Tipe:** `Docs / Workflow` + `Code (Tier B: teks)`
 - **Ringkasan:**
-  - [[01_LLM_Rules]] bagian **1.0** baru: semua teks yang dilihat pemain (UI, notifikasi, pesan error/kick, nama konten) wajib bahasa Inggris; vault, komentar kode, dan komunikasi dengan user tetap bahasa Indonesia. Ringkasan disalin ke `CLAUDE.md`/`AGENTS.md` dan `code/CLAUDE.md`/`code/AGENTS.md` (tetap identik).
+  - `01_LLM_Rules` bagian **1.0** baru: semua teks yang dilihat pemain (UI, notifikasi, pesan error/kick, nama konten) wajib bahasa Inggris; vault, komentar kode, dan komunikasi dengan user tetap bahasa Indonesia. Ringkasan disalin ke `CLAUDE.md`/`AGENTS.md` dan `code/CLAUDE.md`/`code/AGENTS.md` (tetap identik).
   - Menerjemahkan semua teks pemain yang sudah ada ke bahasa Inggris: pesan `CrewService`, label/tombol/toast `PlayMenuController` (misal `Create Crew`, `Your Crew`, `Active Crews`, `Leave Crew`, `Set Sail!`), dan pesan kick `PlayerDataService`. Nama instance/kontrak UI tidak berubah.
   - Terverifikasi di Studio (screenshot Play Menu & pesan error server berbahasa Inggris).
 
@@ -671,7 +671,7 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 - **Tipe:** `Docs / Workflow` (Tidak ada perubahan `code/src/`)
 - **Ringkasan:**
   - Membuat [[Design_Backlog]]: daftar semua model 3D, UI, ikon, VFX, SFX, dan animasi yang perlu dibuat versi final, lengkap dengan kontrak (nama/Tag/Attribute), status (`Planned` → `Greybox` → `Ready for Final` → `In Production` → `Final`), dan kolom `Task` untuk handoff. Diisi awal dengan 8 item Lobby + 1 item gaya UI bersama.
-  - [[01_LLM_Rules]] bagian 1.1: setiap greybox/kebutuhan aset wajib dicatat di [[Design_Backlog]]. Bagian 5.1 baru: tulisan user wajib dirapikan sebelum masuk vault tanpa mengubah makna; bagian ambigu masuk [[Inbox]]. Bagian 7: [[Design_Backlog]] masuk daftar update per-milestone.
+  - `01_LLM_Rules` bagian 1.1: setiap greybox/kebutuhan aset wajib dicatat di [[Design_Backlog]]. Bagian 5.1 baru: tulisan user wajib dirapikan sebelum masuk vault tanpa mengubah makna; bagian ambigu masuk [[Inbox]]. Bagian 7: [[Design_Backlog]] masuk daftar update per-milestone.
   - Ringkasan kedua aturan disalin ke `CLAUDE.md`/`AGENTS.md` dan `code/CLAUDE.md`/`code/AGENTS.md` (tetap identik).
   - Verifikasi fondasi di Studio Lobby: sync Rojo berhasil, playtest mencetak `[Lobby] Server siap` & `[Lobby] Klien siap`, `ReplicatedStorage.Remotes.ProfileChanged` terbuat, `Shared.Config` terbukti read-only.
 
@@ -690,7 +690,7 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 ## 2026-12-11 — Aturan "Kode Dulu, Visual Greybox" & Koneksi Tool MCP
 - **Tipe:** `Docs / Workflow` (Belum ada perubahan pada `code/src/`)
 - **Ringkasan:**
-  - Menambah [[01_LLM_Rules]] bagian **1.1 Prioritas Pengerjaan**: kode/logika diutamakan; model 3D, UI, peta, dan VFX yang belum final cukup di-greybox dengan nama/Tag/Attribute final; polish visual menyusul tanpa mengubah kode. Ringkasannya disalin ke `CLAUDE.md`/`AGENTS.md` dan `code/CLAUDE.md`/`code/AGENTS.md` (tetap identik).
+  - Menambah `01_LLM_Rules` bagian **1.1 Prioritas Pengerjaan**: kode/logika diutamakan; model 3D, UI, peta, dan VFX yang belum final cukup di-greybox dengan nama/Tag/Attribute final; polish visual menyusul tanpa mengubah kode. Ringkasannya disalin ke `CLAUDE.md`/`AGENTS.md` dan `code/CLAUDE.md`/`code/AGENTS.md` (tetap identik).
   - Memverifikasi koneksi MCP: Roblox Studio (Place `Lobby`, placeId `98497258283953`), Blender, Figma (seat `View`) — dicatat di [[Rojo_and_MCP_Workflow]] bagian 3.1.
   - Audit Studio Lobby: hanya `Baseplate`, `SpawnLocation`, dan folder kosong `ReplicatedStorage.Events`; DataModel masih bernama `RojoTutorial`.
   - Menetapkan urutan prioritas MVP di [[00_Start_Here]] (Rojo Multi-Place → kerangka `shared` → Player Data → greybox Lobby).
@@ -698,9 +698,9 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 ## 2026-12-10 — Protokol Pembagian Kerja AI & Mode Fallback
 - **Tipe:** `Docs / Workflow` (Belum ada perubahan pada `code/src/`)
 - **Ringkasan:**
-  - Menulis ulang [[01_LLM_Rules]] bagian 6: peran **Claude Code = Lead** (Tier A kritis/cornerstone) dan **Antigravity (Gemini) = Executor** (Tier B), kriteria Tier A/B, aturan eskalasi, alur handoff, **Mode Fallback** saat limit Claude habis, dan alur Claude kembali (review perubahan `*(Fallback)*`).
-  - Membuat papan status bersama [[Active_Work]] (Lead, Mode, checkpoint, file dikunci, antrian review Fallback) yang wajib diperbarui di setiap checkpoint kecil.
-  - Memperbarui `CLAUDE.md`/`AGENTS.md` (tetap identik), `code/CLAUDE.md`/`code/AGENTS.md`, [[00_Start_Here]], dan [[_Task_Template]] (field `Tier`).
+  - Menulis ulang `01_LLM_Rules` bagian 6: peran **Claude Code = Lead** (Tier A kritis/cornerstone) dan **Antigravity (Gemini) = Executor** (Tier B), kriteria Tier A/B, aturan eskalasi, alur handoff, **Mode Fallback** saat limit Claude habis, dan alur Claude kembali (review perubahan `*(Fallback)*`).
+  - Membuat papan status bersama `Active_Work` (Lead, Mode, checkpoint, file dikunci, antrian review Fallback) yang wajib diperbarui di setiap checkpoint kecil.
+  - Memperbarui `CLAUDE.md`/`AGENTS.md` (tetap identik), `code/CLAUDE.md`/`code/AGENTS.md`, [[00_Start_Here]], dan `_Task_Template` (field `Tier`).
 
 ## 2026-12-10 — Referensi UI: Gaya Ikon & Tombol
 - **Tipe:** `Reference` (Belum ada perubahan pada `code/src/` maupun `Design/`)
@@ -723,7 +723,7 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 - **Tipe:** `Docs / Setup` (Belum ada perubahan pada `code/src/`)
 - **Ringkasan:**
   - Membuat file instruksi sinkron `CLAUDE.md` & `AGENTS.md` di root workspace dan `code/CLAUDE.md` & `code/AGENTS.md` untuk mode subfolder/Git Worktree.
-  - Menginisialisasi struktur Obsidian Vault: [[00_Start_Here]], [[01_LLM_Rules]], 5 dokumen desain modular di `Design/`, 3 template daftar kosong di `Content_Lists/`, 3 panduan arsitektur di `Architecture/`, template `References/` & `Tasks_Handoff/`, serta `Logs/` (`Changelog`, `Bugs`, `Inbox`).
+  - Menginisialisasi struktur Obsidian Vault: [[00_Start_Here]], `01_LLM_Rules`, 5 dokumen desain modular di `Design/`, 3 template daftar kosong di `Content_Lists/`, 3 panduan arsitektur di `Architecture/`, template `References/` & `Tasks_Handoff/`, serta `Logs/` (`Changelog`, `Bugs`, `Inbox`).
   - Menyinkronkan aturan musuh final: tidak ada serangan berkala ke Fort saat eksplorasi; `Aggressive Wave` adalah random event penyerang kapal (khusus saat semua pemain dekat kapal); serangan besar ke Fort hanya saat **Final Siege**.
   - Menandai seluruh sistem di [[00_Start_Here]] sebagai `[ ] Planned` (audit `code/src/` saat ini kosong; `code/default.project.json` masih template `"RojoTutorial"`).
   - Mencatat poin desain yang masih ambigu ke [[Inbox]] untuk keputusan sebelum produksi.

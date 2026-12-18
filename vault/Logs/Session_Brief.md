@@ -1,6 +1,6 @@
 # Session Brief — Tour Guide untuk Agen Berikutnya
 
-> **Terakhir ditulis ulang:** 2026-12-18 (**Shop Lobby dengan panggung 3D** jalan di Studio Lobby (tab Ship, model kapal asli bisa diputar 360°), belum di-publish; pembelian belum ada. Sebelumnya: **desain baru, belum ada kode:** tier & upgrade tool, Ship Component sesi, Beacon Final. Sebelumnya: **workflow konten + formulir** ([[Content_Workflow]]) dan **model kapal awal** terpasang di kedua place, belum di-publish. Sebelumnya: **kamera Lobby tidak menembus dunia & zoom maksimal 64**, belum di-publish. Sebelumnya: **loot, musuh, & ambang wave menurut ukuran kru**, angka menunggu penilaian user, belum di-publish. Sebelumnya: **skor pulang Aggressive Wave** memakai meter "menuju Fortress" yang terisi & turun pelan, belum di-publish. Sebelumnya: **Invite di Play Menu otomatis membuat kru**, belum di-publish. Sebelumnya: **Teleport Lobby → Main Game** tersambung, aman saat gagal, dan sudah di-publish; belum dites di server live. Sebelumnya: tumbang & revive, panel `SIM`, Aggressive Wave, HP Fortress; menunggu penilaian user. Lobby dianggap selesai oleh user). Aturan kerja tunggal ada di `AGENTS.md`. Riwayat: [[Changelog]] & [[Changelog_Archive]].
+> **Terakhir ditulis ulang:** 2026-12-18 (vault dirapikan). **Milestone terakhir:** Shop Lobby dengan panggung 3D jalan di Studio Lobby (tab Ship, model kapal asli bisa diputar 360°); pembelian belum ada; belum di-publish. Riwayat lengkap: [[Changelog]] & [[Changelog_Archive]]. Aturan kerja tunggal: `AGENTS.md`.
 
 ## 1. Game Ini Apa
 Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar dengan satu kapal menaklukkan lautan hexagonal berlapis sambil mempertahankan Fortress sampai **Final Siege**. Arsitektur **2-Place**: **Lobby** (16 pemain: Crew Hall, Outpost Plaza, Fishbone Dock) → **Main Game** (private server per kru). Indeks GDD: [[00_Start_Here]].
@@ -42,27 +42,29 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 ## 3. Kerjakan Berikutnya (Wajib Lapor Pendekatan Dulu!)
 > Sesuai `AGENTS.md` bagian 2, tunjukkan dulu prompt yang diperjelas + pendekatan singkat (modul Blender `.glb`, kontrak Tag/Attribute, file terdampak, risiko) dan **tunggu persetujuan user** sebelum eksekusi.
 
+### 3.1 Menunggu Penilaian User
 - **Penilaian user atas Shop 3D:** rasa putar/zoom (`ShopConfig.Camera`), ukuran model (`Stage.DisplaySize`), tata letak panel. Lanjutan: pembelian komponen (profil v4: kepemilikan + Remote beli di server), layar Inventory & Classes memakai `Shop/Stage`, tata letak ringkas HP (sekarang hanya `autoScale`), podium Blender (`LB-07a`), cek PBR `ViewportFrame` di HP.
 - **Penilaian user atas kapal awal (`SH-02`):** ukuran, warna, dan rasa di dek. Papan titian dermaga Lobby (`Gangplank`) masih mengarah ke pagar kapal, bukan ke bukaannya.
-- **Desain baru 2026-12-15 (belum ada kode):** Blacksmith & tier tool ([[Systems_and_UX]] 1.1), Shipwright Fortress & Ship Component ([[Ship_and_Fortress]] 5.1–5.2), tier tool menurut urutan pulau yang dikunjungi ([[Dynamic_Algorithms]] 3.4; kode masih memakai layer). Langkah konten: user mengisi formulir 4.11 untuk Shovel & Flintlock, dan 4.12 untuk component. Pertanyaan terbuka: [[Inbox]] 15–17.
-- **Konten baru apa pun:** mulai dari formulir di [[Content_Workflow]].
-- **Tes live teleport (butuh user):** masuk Lobby lewat aplikasi Roblox → Host → Start → Set Sail, lalu ulangi dengan 2 pemain. User juga perlu mengubah batas pemain Main Game dari 50 ke 8 di Creator Dashboard.
-- **Utama (Main Game):** user sedang mencoba-coba letak & jumlah isi pulau (`SPAWN POINTS`); titik hasil cetakannya ditempel ke `IslandLayoutsConfig`. Lalu: konfirmasi keputusan *(AI)* yang masih terbuka di [[Changelog]], tes 2 pemain (memberi item, pembagian & kirim Gold, menjual peti yang dipegang teman, dua orang berebut meriam), tes combat di HP & gamepad, dan mode 4 layer.
-- **Balancing lewat panel `SIM`:** user mencoba angka di sana, lalu mengirim daftar `Show Changes`.
+- **Penilaian user atas laut baru:** warna (`WaveConfig.Ocean.SurfaceColor` untuk Main Game, `LobbySurfaceColor` untuk Lobby), lalu cek performa HP.
+- **Penilaian user atas dunia Lobby:** post Plaza, Hall of Fame, Crew Hall, pulau, & 2 dermaga (warna, ukuran, letak). Skrip Blender: `code/assets/models/source/` (`common.py`, `parts.py`, `dock.py`, `island.py`, `crew_hall.py`, `plaza_posts.py`).
 - **Penilaian user atas skala kru:** coba `Test Crew Size` di panel DEV (`WORLD`) atau masukan `Players` di `SIM` > `Loot`; angkanya di `CrewScalingConfig`.
 - **Penilaian user atas kabut:** ketebalan, warna, & siluet Layer 3 (`WorldConfig.Fog`); cek performanya di HP.
 - **Penilaian user atas combat:** rasa meriam & timing bar, kekuatan musuh, kecepatan bocor, dan peluang Flintlock (angkanya ada di Config).
 - **Penilaian user atas revive:** lama menahan `H`, HP setelah bangkit, kecepatan merayap (`LifeConfig`).
 - **Penilaian user atas Aggressive Wave:** waktu isi & turun meter (`FillSeconds`, `DrainSeconds`), ambang & bobot skor, kekuatan tiap mode, kerusakan Fortress, lama cooldown (lihat skornya di panel DEV). Belum dites: 2+ pemain, mode selain Easy, cooldown yang habis karena waktu.
+- **Balancing lewat panel `SIM`:** user mencoba angka di sana, lalu mengirim daftar `Show Changes`.
+
+### 3.2 Butuh User (Tes & Isi Formulir)
+- **Tes live teleport (butuh user):** masuk Lobby lewat aplikasi Roblox → Host → Start → Set Sail, lalu ulangi dengan 2 pemain. User juga perlu mengubah batas pemain Main Game dari 50 ke 8 di Creator Dashboard.
+- **Utama (Main Game):** user sedang mencoba-coba letak & jumlah isi pulau (`SPAWN POINTS`); titik hasil cetakannya ditempel ke `IslandLayoutsConfig`. Lalu: konfirmasi keputusan *(AI)* yang masih terbuka di [[Changelog]], tes 2 pemain (memberi item, pembagian & kirim Gold, menjual peti yang dipegang teman, dua orang berebut meriam), tes combat di HP & gamepad, dan mode 4 layer.
+- **Desain baru 2026-12-15 (belum ada kode):** Blacksmith & tier tool ([[Systems_and_UX]] 1.1), Shipwright Fortress & Ship Component ([[Ship_and_Fortress]] 5.1–5.2), tier tool menurut urutan pulau yang dikunjungi ([[Dynamic_Algorithms]] 3.4; kode masih memakai layer). Langkah konten: user mengisi formulir 4.11 untuk Shovel & Flintlock, dan 4.12 untuk component. Pertanyaan terbuka: [[Inbox]] 15–17.
+- **Konten baru apa pun:** mulai dari formulir di [[Content_Workflow]].
+
+### 3.3 Antrian Kerja Agen
+- **Langkah Desain 3 Lobby:** Training Dummy `LB-18`, UI papan Hall of Fame (Figma, Style C), lalu NPC post & Crew Hall (Recruiter + kru tetap; kru stok menunggu sistem shop, lihat [[Entities_and_AI]]).
+- **Kode Lobby:** tombol **Sprint** `LB-20` (keputusan user untuk jarak dermaga), stasiun interaksi `LobbyStation`, & shortcut teleport `LB-19`.
+- **Sisa Play Menu & dermaga:** uji dengan 2+ pemain dan di HP (Staging 1 pemain di kapal sudah lolos). Slot AI & Quick Stats AI sudah siap tampil; tinggal isi `State.AiCrew` saat sistem Ship Crew AI dibuat. Ubah letak/ukuran di Studio (versi HP = Attribute `Compact*`), teks di `PlayMenu/Text`, angka di `UiConfig.PlayMenu`.
 - **Usulan fitur berikutnya *(AI)*:** Final Siege (kondisi menang & kalah, termasuk saat semua kru tumbang).
-
-0. **Penilaian user atas laut baru** (warna: `WaveConfig.Ocean.SurfaceColor` untuk Main Game, `LobbySurfaceColor` untuk Lobby), lalu cek performa HP.
-   **Penilaian user atas post Plaza, Hall of Fame, Crew Hall, pulau, & 2 dermaga** (warna, ukuran, letak). Skrip Blender: `code/assets/models/source/` (`common.py`, `parts.py`, `dock.py`, `island.py`, `crew_hall.py`, `plaza_posts.py`).
-1. **Langkah Desain 3 Lobby:** Training Dummy `LB-18`, UI papan Hall of Fame (Figma, Style C), lalu NPC post & Crew Hall (Recruiter + kru tetap; kru stok menunggu sistem shop, lihat [[Entities_and_AI]]).
-2. **Kode Lobby:** tombol **Sprint** `LB-20` (keputusan user untuk jarak dermaga), stasiun interaksi `LobbyStation`, & shortcut teleport `LB-19`.
-
-3. **Sisa Play Menu & dermaga:** uji dengan 2+ pemain dan di HP (Staging 1 pemain di kapal sudah lolos). Slot AI & Quick Stats AI sudah siap tampil; tinggal isi `State.AiCrew` saat sistem Ship Crew AI dibuat.
-   Ubah letak/ukuran di Studio (versi HP = Attribute `Compact*`), teks di `PlayMenu/Text`, angka di `UiConfig.PlayMenu`.
 
 ## 4. Cara Kerja Praktis
 - **Kode (`code/`):** Lobby `rojo serve lobby.project.json` (`34872`); Main Game `rojo serve game.project.json --port 34873`. Lint: `stylua src` & `selene src` (`BypassSandbox: true`).

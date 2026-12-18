@@ -4,6 +4,12 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-18 — Shop Lobby dengan Panggung 3D (`LB-07`, Ship tab jalan, pembelian belum)
+- Tombol `Shop` di HUD membuka layar Shop: kamera pindah ke panggung di langit (`ShopConfig.Stage`, Y 420) berisi **model kapal asli** (`ServerStorage.Assets.Ships` disalin `ShipPreviewService` ke `ReplicatedStorage.ShipPreviews`, collider & part transparan dibuang). Putar 360° dengan drag/sentuh/stik kanan, zoom dengan scroll/pinch/trigger; berputar pelan saat diam. Tombol `VIEW ON SHIP` ↔ `VIEW PART`. Semua angka kamera di `ShopConfig.Camera`.
+- UI Style C nyata di `StarterGui.ShopMenu` (dirakit sekali oleh `code/assets/ui/builders/ShopMenu.luau`; jalankan ulang = rakit ulang). Kartu item = `ViewportFrame` dengan model yang sama. Tab `Mystic`/`Premium` & kategori `Figurehead` masih "segera hadir". Barang starter tampil `OWNED`/`EQUIPPED`; tombol `+` Black Pearl & beli barang baru memunculkan info.
+- Kode: `lobby/Client/Shop/` (`Stage`, `CardView`, `Catalog`, `Text`), `ShopController`, `ShopConfig.Catalog`. `HudMotion`: modal ber-Attribute `KeepWorldVisible` tanpa blur/tilt. `LobbyHudController.setMenuAction` + `showInfo(..., stack)`.
+- Podium `ReplicatedStorage.Assets.ShopStage` masih greybox. Tombol X diletakkan di bawah topbar Roblox (Y 74) agar tidak menabrak tombol menu Roblox.
+
 ## 2026-12-15 — Desain: Tier & Upgrade Tool, Ship Component Sesi, Beacon Final (belum ada kode)
 - **Tipe:** desain (diubah: [[Systems_and_UX]] 1.1, [[Ship_and_Fortress]] 5.1–5.2, [[Map_and_Exploration]] 4.2–4.3 & 5, [[Ship_Components_and_Tools]] 6.1 & 7, [[Dynamic_Algorithms]] 3.4 & 4.9, formulir di [[Content_Workflow]])
 - **Keputusan user:**

@@ -30,12 +30,15 @@ Kedua sistem ini **terpisah sepenuhnya** (beda ModuleScript, beda perilaku AI, b
 - Semua Crew AI boleh ikut turun ke pulau, membantu bertarung, dan me-revive.
 - Ada **1 Crew AI starter gratis**, supaya pemain solo dan pemain baru tidak tertinggal.
 - **Crew AI tidak mengubah dynamic difficulty.** `CrewScaling`, skor pulang, dan Aggressive Wave hanya menghitung pemain asli: 1 pemain + 4 AI = 1 pemain tanpa AI.
-- AI **tidak bisa mengambil tool**. Setiap AI memakai **paket tool tetap sesuai Role**-nya.
+- AI **tidak bisa mengambil tool**. Semua AI memakai **paket tool tetap yang sama** (Shovel + Flintlock).
+- **Role tidak membatasi tugas (revisi user 2026-12-18).** Semua AI bisa menembak meriam, menambal, bertarung, me-revive, dan loot. Role hanya memberi **satu kelebihan**, misalnya Cannoneer kadang tidak menghabiskan Cannonball, atau Repairman menambal lebih cepat. Daftar: [[Classes_and_Buffs]] 2.
+- **AI memakai resource sungguhan.** Setiap AI punya tas sendiri: Wood untuk menambal, Cannonball untuk meriam, Bullet untuk Flintlock. Pemain bisa membuka tas itu, mengambil, dan menaruh isinya.
+- **AI tidak pernah makan sendiri.** HP pulih pelan di luar pertarungan; **0 sampai 100% = 5 menit, sama untuk semua jenis AI.** Pemain bisa memberi makan AI (`Feed`).
 - Ada perintah lewat Action Menu, misalnya mengumpulkan loot lalu membawanya ke kapal, supaya AI tidak terlalu bergantung pada pemain.
 - **Target utama: intuitif dan gampang dikuasai.** Pemain tidak boleh pusing mengatur AI.
 
 **Prinsip intuitif *(AI)*:**
-1. **Tanpa perintah pun sudah berguna.** Mode bawaan `Follow`: di darat AI mengikuti pemain, bertarung, dan me-revive sendiri; di kapal AI bekerja sendiri sesuai Role. Perintah hanya pilihan tambahan.
+1. **Tanpa perintah pun sudah berguna.** Mode bawaan `Follow`: di darat AI mengikuti pemain, bertarung, dan me-revive sendiri; di kapal AI mengerjakan sendiri apa pun yang mendesak. Perintah hanya pilihan tambahan.
 2. **Maksimal 4 perintah**, masing-masing satu ikon + satu kata. Tidak ada slider agresi, formasi, atau pengaturan perilaku.
 3. **Status selalu terlihat:** ikon kecil di atas kepala AI dan di kartu kru HUD (`Follow` / `Guard` / `Loot` / `Returning`), plus teks pendek saat AI melakukan hal penting (`"Reviving!"`, `"Bag full, heading back"`, `"Cover me!"`). Teks ini sekaligus mengajari pemain baru cara main.
 4. **AI tidak pernah tertinggal.** Saat kapal mulai berlayar, semua AI di darat otomatis kembali; yang terlalu jauh teleport ke kapal di luar pandangan kamera.
@@ -46,13 +49,14 @@ Kedua sistem ini **terpisah sepenuhnya** (beda ModuleScript, beda perilaku AI, b
 
 | Perintah | Yang dilakukan AI |
 | :--- | :--- |
-| `Follow` (bawaan) | **Di darat:** mengikuti pemain itu, bertarung, me-revive. **Di kapal (ide user 2026-12-18):** tidak membuntuti pemain di dek, tetapi langsung berinisiatif sendiri: berkeliling dek dan mengerjakan tugas kapal Role-nya (meriam, tambal, usir musuh yang naik). Begitu pemain yang diikuti turun ke darat, AI ikut turun lagi. |
-| `Guard Ship` | Tetap di kapal walaupun pemain turun ke darat, dan terus mengerjakan tugas kapal Role-nya. |
+| `Follow` (bawaan) | **Di darat:** mengikuti pemain itu, bertarung, me-revive. **Di kapal (ide user 2026-12-18):** tidak membuntuti pemain di dek, tetapi langsung berinisiatif sendiri: berkeliling dek dan mengerjakan tugas kapal (lubang besar > meriam > lubang kecil > isi ulang tas). Begitu pemain yang diikuti turun ke darat, AI ikut turun lagi. |
+| `Guard Ship` | Tetap di kapal walaupun pemain turun ke darat, dan terus mengerjakan tugas kapal. |
 | `Loot` | Menjelajah radius kecil di sekitar titik tempat perintah diberikan: mengambil resource, membuka container, dan mengangkut Treasure fisik yang sudah digali. Saat Bag penuh, AI menyetor ke kapal lalu kembali ke titik itu. Tool yang ditemukan **tidak** diambil, cukup ditandai (ping) untuk pemain. |
 | `Return` | Kembali ke kapal sekarang dan menyetor semua bawaan. Begitu pemain yang diikuti juga naik, AI otomatis kembali ke `Follow`, jadi tidak perlu diperintah ulang di pulau berikutnya. |
 
 - HUD juga punya satu tombol **`All Aboard`** untuk memanggil semua AI kembali ke kapal sekaligus.
-- Ditambah `Give Item` dan `Heal` yang sudah ada di Action Menu.
+- Menu yang sama punya `Open Bag` (tas AI, panel slot yang sama dengan Barrel) dan `Feed` (1 Food dari Backpack). Saat pemain berdiri dekat, AI yang sedang berkeliling berhenti sebentar supaya tidak kabur saat menunya dibuka *(AI)*.
+- **Isi ulang *(AI)*:** AI berjalan ke Barrel saat tasnya menipis dan menyisakan sedikit stok untuk pemain (`Supply.Items.Keep`). Bila stok habis, AI berkata `"We need Wood!"`. AI hanya menyetor hasil loot-nya sendiri; barang pemberian pemain tetap di tasnya. Saat AI mati, isi tas kembali ke Barrel.
 - AI **tidak** mengemudi, menggali, mengambil peta, menyalakan Beacon, atau memilih tujuan. Keputusan besar tetap milik pemain.
 
 **Otak AI (skor prioritas, dinilai ulang ±4× per detik) *(AI)*:**
@@ -64,7 +68,7 @@ Kedua sistem ini **terpisah sepenuhnya** (beda ModuleScript, beda perilaku AI, b
 - AI yang tumbang bisa di-revive pemain atau AI lain. Bila timer habis, AI muncul lagi di kapal setelah jeda (tidak mati permanen). Treasure yang dibawa jatuh di tempat, sama seperti pemain.
 - Semua angka (radius, ambang HP, *leash*, jeda) ada di `AICrewConfig`.
 
-**Keseimbangan *(AI)*:** karena AI tidak menaikkan kesulitan, AI wajib lebih lemah daripada pemain: damage paket tool ±50% dari pemain dengan tier yang sama, tier paket = tier tool kru − 1 (minimal Tier 1), dan revive AI sama lamanya dengan pemain. Nilai lebih AI adalah **kenyamanan dan keamanan** (jaga kapal, angkut loot, revive), bukan kekuatan mentah. Crew AI berbayar unggul lewat gimmick, bukan stat besar, supaya tidak pay-to-win. Logika teknis: [[Dynamic_Algorithms]] 4.7.
+**Keseimbangan *(AI)*:** karena AI tidak menaikkan kesulitan, AI wajib lebih lemah daripada pemain: damage paket tool ±50% dan meriam 75% dari pemain dengan tier yang sama, tier paket = tier tool kru − 1 (minimal Tier 1), dan revive AI sama lamanya dengan pemain. Nilai lebih AI adalah **kenyamanan dan keamanan** (jaga kapal, angkut loot, revive), bukan kekuatan mentah. Crew AI berbayar unggul lewat gimmick, bukan stat besar, supaya tidak pay-to-win. Logika teknis: [[Dynamic_Algorithms]] 4.7.
 
 ## 2. Kategori Musuh & Aturan Serangan (Sinkronisasi Final)
 > [!IMPORTANT]

@@ -416,22 +416,22 @@ MVP            = rating tertinggi
 - **Saran *(AI)*:** beri skor tiap sesi: ada teman, SOS aktif, mode yang cocok, ping rendah, dan sesi yang belum terlalu jauh. Sesi SOS yang hampir Final Siege diberi skor rendah supaya pemain tidak masuk hanya untuk kalah.
 
 ### 4.7 Ship Crew AI (C7)
-- **Desain:** NPC permanen yang mengisi slot pemain yang kosong atau slot khusus AI. Bekerja di kapal **dan ikut turun ke pulau** (keputusan user 2026-12-18). Memakai paket tool tetap sesuai Role, tidak bisa mengambil tool. Bisa tumbang dan di-revive, tidak mati permanen. Perintah, prinsip intuitif, dan urutan prioritas: [[Entities_and_AI]] 1.1.
+- **Desain:** NPC permanen yang mengisi slot pemain yang kosong atau slot khusus AI. Bekerja di kapal **dan ikut turun ke pulau** (keputusan user 2026-12-18). Semua memakai paket tool yang sama, tidak bisa mengambil tool. **Role hanya kelebihan, bukan pembatas tugas (revisi user 2026-12-18).** Bisa tumbang dan di-revive, tidak mati permanen. Perintah, prinsip intuitif, dan urutan prioritas: [[Entities_and_AI]] 1.1.
 - **Keputusan user 2026-12-18:** Crew AI **tidak dihitung** dalam kesulitan dinamis. `CrewScaling` (3.2), skor pulang (A3), dan kekuatan wave hanya membaca pemain asli. Jangan menambahkan AI ke `GameSessionService:GetCrewSize()`.
 - **Saran *(AI)*:**
   - **Otak = skor prioritas** (pola sama dengan `ReturnIntent`): tiap ±0,25 detik hitung skor `Survive`, `Protect`, `Revive`, `Fight`, `Order`, lalu jalankan yang tertinggi. Fungsi skor di satu modul murni (`Server/CrewAi/Brain`) supaya panel `SIM` bisa memakainya.
   - **Revive:** skor naik saat sisa waktu tumbang menipis, turun tajam bila ada musuh dalam `ReviveSafeRadius`. Di bawah `EmergencyReviveSeconds`, revive tetap dilakukan. Target dikunci (reservasi) supaya dua AI tidak menolong orang yang sama.
   - **Jalan:** `PathfindingService` ke collider pulau. Hitung ulang jalur paling sering 1× per detik. Nyangkut lebih dari beberapa detik atau lebih jauh dari `TeleportDistance` → teleport ke belakang pemain di luar pandangan kamera. AI tidak masuk layer yang masih terkunci.
   - **`Loot`:** cari target terdekat dalam `LootRadius` dari titik perintah (resource, container, Treasure yang tergeletak). Bag penuh → setor ke `ShipStorage` lewat aksi `Transfer` yang sama dengan pemain, lalu kembali.
-  - **Cannoneer:** pilih musuh dengan ancaman tertinggi (dekat, HP rendah, sedang membidik kapal), lalu menembak memakai `Ballistics` dan `Spread` seperti kapal musuh. Zonanya selalu Normal, jadi pemain yang jago tetap lebih kuat.
-  - **Repair:** tambal lubang dengan tingkat tertinggi dulu. Sisakan sedikit Wood untuk pemain.
+  - **Meriam (semua AI):** pilih musuh dengan ancaman tertinggi (dekat, HP rendah, sedang membidik kapal), lalu menembak memakai `Ballistics` dan `Spread` seperti kapal musuh. Zonanya selalu Normal, jadi pemain yang jago tetap lebih kuat.
+  - **Tambal (semua AI):** tambal lubang dengan tingkat tertinggi dulu. Sisakan sedikit Wood untuk pemain.
   - Meriam yang dipakai pemain tidak direbut AI.
-  - **`Follow` di kapal = mode kerja dek (ide user 2026-12-18):** AI berhenti membuntuti dan memilih sendiri: tugas Role yang mendesak (lubang, musuh yang naik, musuh dalam jangkauan meriam) > berkeliling ke titik jaga dek (Part bertag `CrewPost` di model kapal, *(AI)* kontrak baru) secara acak setiap beberapa detik. AI tidak berdiri di kemudi, tangga, atau jalur sempit, dan menyingkir bila pemain lewat. Saat pemain yang diikuti turun ke darat, AI kembali ke mode ikut.
+  - **`Follow` di kapal = mode kerja dek (ide user 2026-12-18):** AI berhenti membuntuti dan memilih sendiri: lubang besar > meriam > lubang kecil > isi ulang tas > berkeliling ke titik jaga dek (Part bertag `CrewPost` di model kapal, *(AI)* kontrak baru) secara acak setiap beberapa detik. AI tidak berdiri di kemudi, tangga, atau jalur sempit, dan menyingkir bila pemain lewat. Saat pemain yang diikuti turun ke darat, AI kembali ke mode ikut.
   - **Performa:** semua AI dijalankan server, jumlahnya dibatasi slot kru, otak tidak dihitung tiap frame.
   - **Simulasi:** tab `Crew AI` di `SIM` (aksi yang dipilih & skornya untuk satu situasi contoh). Memakai `Brain` yang sama dengan game.
 
 #### Status & sisa pekerjaan C7 (baca ini dulu sebelum melanjutkan)
-**Sudah jalan (greybox, 2026-12-18):** ikut turun, kerja dek, tambal lubang, lawan musuh darat, revive dua arah, mundur, `Loot` isi container → `ShipStorage`, 4 perintah + `All Aboard`, muncul lagi di dek. Cara mencoba: panel DEV bagian `CREW AI`. AI belum muncul sendiri: isi `AICrewConfig.StartingCrew = { "Deckhand" }`.
+**Sudah jalan (greybox, 2026-12-18):** ikut turun, kerja dek, tambal lubang, **menembak meriam**, lawan musuh darat (Shovel & Flintlock), revive dua arah, mundur, `Loot` isi container → `ShipStorage`, 4 perintah + `All Aboard`, muncul lagi di dek, **tas sendiri + resource sungguhan, `Open Bag`, `Feed`, regen 5 menit, kelebihan per Role**. Cara mencoba: panel DEV bagian `CREW AI`. AI belum muncul sendiri: isi `AICrewConfig.StartingCrew = { "Deckhand" }`.
 
 **Alur:** tiap `ThinkInterval`: `Perception` (lihat) → `Brain` (pilih aksi) → `Actions/*` (kerjakan) → `Body` (bergerak tiap frame).
 
@@ -441,20 +441,24 @@ MVP            = rating tertinggi
 | `Perception` | Membaca musuh, yang tumbang, dan pemain yang diikuti |
 | `Body` | Model greybox & 3 cara bergerak: `Ship` (dilas ke Hull), `Land` (Humanoid), `Transit` (lompatan kapal ↔ darat) |
 | `Crew` | Alat bersama aksi: `travel`, `board`, `work`, `claim`, `say`, `deposit` |
-| `Vitals` | HP, tumbang, revive, muncul lagi |
+| `Vitals` | HP, regen di luar pertarungan, diberi makan, tumbang, revive, muncul lagi |
+| `Strength` | Rumus murni kelebihan Role, regen, tambal, damage (dipakai juga oleh `SIM`) |
+| `Bag`, `Supply` | Tas AI (Attribute `Item_<Res>`, `Slots`) & isi ulang dari Barrel. `Haul` = hasil loot, satu-satunya yang disetor |
+| `Weapons` | Memilih Shovel atau Flintlock, dan mengecek garis tembak |
 | `Deck`, `Places`, `Types` | Petak dek yang bisa dipijak; letak (dek/darat/laut); bentuk data |
-| `Actions/` | `Fight` (+ Protect), `Revive`, `Survive`, `Order` (Follow/Guard/Return), `DeckWork`, `Loot` |
+| `Actions/` | `Fight` (+ Protect), `Revive`, `Survive`, `Order` (Follow/Guard/Return), `DeckWork` (urutan kerja dek), `Repair`, `Gunnery`, `Loot` |
 
 Di luar folder itu: `Services/CrewAiService` (kontrak Attribute & Remote), `Enemies/Targets` (sasaran musuh), `Simulations/CrewAiSim`, klien `CrewAiController`, teks `Text.CrewAi`, angka `AICrewConfig` & `GameHudConfig.CrewAi`.
 
+**Jangan dilanggar:** isi tas AI ikut dihitung sebagai stok kru (`Waves/CrewSupplies`), jadi menaruh barang di tas AI tidak mengubah skor pulang atau kekuatan wave.
+
 **Tahap 2 (urutan yang disarankan):**
-1. Cannoneer menembak meriam: di `Actions/DeckWork`, di antara `repair` dan berkeliling; pakai `CannonballService` dan jangan merebut meriam pemain.
-2. `Loot` mengangkut Treasure yang tergeletak & menandai tool yang ditemukan (`Actions/Loot`, lewat `TreasureItemService`).
-3. Menjaga jarak untuk Role jarak jauh (sekarang Cannoneer tidak mundur saat didekati), dan melawan musuh yang mengincar pemain lebih dulu.
-4. AI `Loot` yang tertinggal saat kapal berlayar dipanggil pulang otomatis.
-5. Tier paket tool = tier kru − 1 (sekarang tetap Tier 1), gimmick per Role, formulir Role dari user.
-6. Kepemilikan & slot AI dari Lobby (menggantikan `StartingCrew`), lalu bar Staging (`State.AiCrew`).
-7. UI Style C (kontrak `CrewAiHud` di `CrewAiController`), model & animasi karakter, titik jaga `CrewPost`.
+1. `Loot` mengangkut Treasure yang tergeletak & menandai tool yang ditemukan (`Actions/Loot`, lewat `TreasureItemService`).
+2. Menjaga jarak saat memakai Flintlock, dan melawan musuh yang mengincar pemain lebih dulu.
+3. AI `Loot` yang tertinggal saat kapal berlayar dipanggil pulang otomatis.
+4. Tier paket tool = tier kru − 1 (sekarang tetap Tier 1), formulir Role dari user.
+5. Kepemilikan & slot AI dari Lobby (menggantikan `StartingCrew`), lalu bar Staging (`State.AiCrew`).
+6. UI Style C (kontrak `CrewAiHud` di `CrewAiController`), model & animasi karakter, titik jaga `CrewPost`.
 
 ### 4.8 Fortress Garrison NPC (C8)
 - **Desain:** penjaga Fort per sesi dengan logika sederhana tanpa gimmick, dibagi menjadi beberapa role sendiri (bukan role pemain). Tujuannya supaya pemain tidak kewalahan di tier tinggi. Versi *rescue* sedikit lebih kuat daripada versi beli Gold.

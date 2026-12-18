@@ -19,14 +19,14 @@
 | `TBD` | *(Contoh GDD: Vampire)* | Fantasy | High-Tier | Lifesteal saat serang | TBD | `10% Lifesteal` | `UnlockedLateGame` | `[ ] Draft` |
 
 ## 2. Ship Crew AI (Permanen — Kapal & Pulau)
-> Simpan di DataStore Lobby. Mengisi Slot Player kosong atau Bonus AI Slot. Bisa di-reroll. **Hanya Ship Crew AI yang punya Role.** Semua AI boleh ikut turun ke pulau; Role menentukan tugas di kapal **dan** paket tool tetap yang dipakai (AI tidak bisa mengambil tool). Perilaku & perintah: [[Entities_and_AI]] 1.1.
+> Simpan di DataStore Lobby. Mengisi Slot Player kosong atau Bonus AI Slot. Bisa di-reroll. **Hanya Ship Crew AI yang punya Role.** Semua AI boleh ikut turun ke pulau; **Role tidak membatasi tugas (revisi user 2026-12-18):** semua AI melakukan semua pekerjaan dengan paket tool yang sama; Role hanya memberi satu kelebihan (angka di `AICrewConfig.Roles.<Role>.Ability`). Perilaku & perintah: [[Entities_and_AI]] 1.1.
 
-| ID | Nama Crew AI | Fase Tema | Role (Peran di Kapal) | Gimmick & Base Stat | Harga (Pearl / Black Pearl / Robux) | Status |
+| ID | Nama Crew AI | Fase Tema | Role (kelebihan) | Gimmick & Base Stat | Harga (Pearl / Black Pearl / Robux) | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `Deckhand` *(AI: nama)* | Starter gratis (keputusan user 2026-12-18) | Pirate | *(AI)* Serba bisa: paket pedang pendek; di kapal mengusir musuh yang naik | Tanpa gimmick, stat dasar | Gratis | `[ ] Draft` |
-| `TBD` | *(AI: contoh)* Boarder | Pirate | Paket pedang; di darat menarik perhatian musuh | TBD | TBD | `[ ] Draft` |
-| `TBD` | *(Contoh GDD: Cannoneer AI)* | Pirate | Meriam otomatis | TBD | TBD | `[ ] Draft` |
-| `TBD` | *(Contoh GDD: Repair AI)* | Pirate | Tambal lubang pakai Kayu | TBD | TBD | `[ ] Draft` |
+| `Deckhand` *(AI: nama)* | Starter gratis (keputusan user 2026-12-18) | Pirate | *(AI)* Deckhand | *(AI)* +2 slot tas | Gratis | `[ ] Draft` (greybox jalan) |
+| `TBD` | *(AI: contoh)* Boarder | Pirate | Boarder | *(AI)* 20% peluang serangan melee 2× damage | TBD | `[ ] Draft` |
+| `TBD` | *(Contoh GDD: Cannoneer AI)* | Pirate | Cannoneer | 25% peluang menembak tanpa menghabiskan Cannonball (ide user, angka *(AI)*) | TBD | `[ ] Draft` |
+| `TBD` | *(Contoh GDD: Repair AI)* | Pirate | Repair | Menambal 2× lebih cepat (ide user, angka *(AI)*) | TBD | `[ ] Draft` |
 
 ## 3. Fortress Garrison NPC (Daftar NPC Penjaga Fort — Per-Sesi)
 > Merangkum `daftar role(untuk npc fortress)` & `daftar npc` di GDD (istilah "role" di GDD diganti **jenis NPC**, karena Role khusus Ship Crew AI; diputuskan AI 2026-12-18): NPC yang direkrut (rescue pulau atau beli Gold di Merchant) khusus untuk menjaga Fort. Logika dasar tanpa gimmick kompleks; versi *rescue* lebih kuat dari versi beli Gold.

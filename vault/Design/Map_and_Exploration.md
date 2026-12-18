@@ -55,6 +55,7 @@ Struktur Layer (3 Layer):        Contoh Hasil Generate:
   1. Mulai di Layer 1 -> siapkan Fort & nyalakan **Fort Beacon** -> membuka Layer 2.
   2. Jelajahi semua pulau di Layer `N` & nyalakan seluruh Beacon -> Layer `N` jadi tipe 0, Layer `N + 1` berubah dari tipe 3 ke tipe 1, dan pulau-pulaunya tipe 2.
 - **Musuh per layer (keputusan user 2026-12-13, greybox):** musuh darat & kapal musuh di layer terkunci belum ada sama sekali di dunia. Mereka baru dibuat bertahap saat layernya terbuka ([[Entities_and_AI]] bagian 2).
+- **Kamera tidak menembus kabut (keputusan user 2026-12-18, greybox):** semua kamera (jalan, kemudi, meriam) berhenti sebelum dinding tipe 3 dan kubah tipe 2, jadi pemain tidak bisa mengintip. Kamera kemudi & meriam tetap setinggi biasa, hanya bergeser mendekat. Di dalam kubah, kamera bebas. Kode: `game/Client/Fog/FogCamera`, angka `Config.World.Fog.Camera`.
 - **Implementasi *(AI)*** (semua angka di `Config.World.Fog`):
   - **Batas keras** ada di simulasi kapal (Server Authority): bila haluan menuju sel layer terkunci, komponen kecepatan keluar dibuang (kapal berhenti / meluncur menyusuri batas); bila lambung sudah di dalamnya, kapal didorong pelan ke pusat + toast peringatan untuk juru mudi.
   - **Visual di klien:** tipe 3 & 2 = dinding dan kubah berlapis (`game/Client/Fog/`) + gumpalan `ParticleEmitter`; tipe 1, 0, dan bagian dalam pulau = `Lighting.Atmosphere` (`FogController`). Kubah larut saat pemain mendekat supaya kapal yang bersandar tidak terpotong tepinya.

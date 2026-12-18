@@ -4,7 +4,7 @@
 > **Status:** Planned (Template Kosong — Isi Bertahap)  
 > Terkait: [[00_Start_Here]] | [[Ship_and_Fortress]] | [[Systems_and_UX]] | [[Core_Loop_and_Progression]] | [[Config_Design]]  
 > **Mau menambah isi?** Formulir & alurnya di [[Content_Workflow]].  
-> **Aturan:** Semua komponen kapal mendukung **Transmog** dan **Gacha Reroll Stats** (setelah `UnlockedLateGame`). **Cannon dan Sail punya jumlah** (satu kapal memakai lebih dari satu), lihat [[Ship_and_Fortress]] bagian 1.
+> **Aturan:** Semua komponen kapal mendukung **Transmog**; **Gacha Reroll Stats** hanya untuk komponen high-tier (setelah `UnlockedLateGame`). **Cannon dan Sail punya jumlah** (satu kapal memakai lebih dari satu), lihat [[Ship_and_Fortress]] bagian 1.
 
 ## 1. Hull (Inti & Bentuk Kapal — HP, Jumlah Bagian Dinamis, Kapasitas Kru/Cannon/Barrel, Bonus AI Slot)
 > **Catatan Barrel:** Semua barrel membuka **satu stok kru bersama** (Wood, Food, Cannonball, Bullet); jumlah slot mengikuti Hull, isi per stack di `Config.Resources` (lihat [[Systems_and_UX]]). `StarterHull` *(AI)*: 24 slot.

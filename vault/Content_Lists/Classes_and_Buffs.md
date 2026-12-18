@@ -27,7 +27,7 @@
 | `TBD` | *(Contoh GDD: Repair AI)* | Pirate | Tambal lubang pakai Kayu | TBD | TBD | `[ ] Draft` |
 
 ## 3. Fortress Garrison NPC (Daftar NPC Penjaga Fort — Per-Sesi)
-> Merangkum `daftar role(untuk npc fortress)` & `daftar npc` di GDD (istilah "role" di GDD untuk NPC Fort masih perlu dikonfirmasi — lihat [[Inbox]]): NPC yang direkrut (rescue pulau atau beli Gold di Merchant) khusus untuk menjaga Fort. Logika dasar tanpa gimmick kompleks; versi *rescue* lebih kuat dari versi beli Gold.
+> Merangkum `daftar role(untuk npc fortress)` & `daftar npc` di GDD (istilah "role" di GDD diganti **jenis NPC**, karena Role khusus Ship Crew AI; diputuskan AI 2026-12-18): NPC yang direkrut (rescue pulau atau beli Gold di Merchant) khusus untuk menjaga Fort. Logika dasar tanpa gimmick kompleks; versi *rescue* lebih kuat dari versi beli Gold.
 
 | ID | Nama NPC Fort | Peran Pertahanan | Stat Versi Gold | Stat Versi Rescue | Harga Gold (Merchant) | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |

@@ -22,7 +22,7 @@
 - **Zona 1 — Crew Hall (Spawn Point & Hub Karakter/Kru/Misi, ala *Sea of Thieves*):**
   - Pemain pertama kali bangun/spawn di dalam Crew Hall (atau tepat di pintu depannya menghadap Plaza & Lautan). Semua aktivitas terkait karakter, kru, dan misi disatukan di sini:
     1. **Meja Rekrutmen (Recruiter NPC) → Recruit & Manage [[Entities_and_AI|Ship Crew AI]]:** `ui: shop`. Meja besar dengan buku daftar kru, pena bulu, dan stempel; dinding belakang berisi roda kemudi, panji, dan poster kru. **Tidak ada bar atau unsur alkohol** (keputusan user, agar game tetap boleh dimainkan anak-anak).
-       - **Kru yang duduk di meja** (keputusan user) ada dua jenis: **tetap** (`FixedCrew1..6`, model dan tempatnya tidak pernah berubah) dan **bergilir** (`StockCrew1..3`, di meja berkarpet merah) yang menampilkan Crew AI high-tier yang sedang dijual. Aturan stoknya di [[Entities_and_AI]].
+       - **Kru yang duduk di meja** (keputusan user) ada dua jenis: **tetap** (`FixedCrew1..6`, model dan tempatnya tidak pernah berubah) dan **bergilir** (`StockCrew1..3`, di meja berkarpet merah) yang menampilkan Crew AI high-tier yang sedang dijual. Untuk sekarang hanya **satu** yang tampil (`StockCrew1`, keputusan user 2026-12-18); dua kursi lainnya cadangan. Aturan stoknya di [[Entities_and_AI]].
     2. **Papan Pengumuman (Notice Board dekat pintu keluar) → Daily Quest:** Diletakkan tepat di jalur keluar Crew Hall dengan tanda seru kuning menyala (`ui: logbook`) agar pemain tidak lupa klaim Pearl atau Black Pearl setiap login (membuka modal `Quests` yang sama dengan klik HUD `QuestTracker`).
     3. **Meja Peta (`Map Table` di tengah ruangan) → Form Up Crew / Quickjoin:** Pemain berinteraksi di meja peta (`HostMapTable`, `ui: play`) untuk melihat room yang sedang hosting, memasukkan kode sesi, atau melakukan Quickjoin.
 - **Zona 2 — Outpost Plaza (Halaman Tengah Antara Crew Hall & Dock):**
@@ -57,9 +57,9 @@
 1. **Prepare Fort (Layer 1):** Rapikan Fortress, cek persediaan awal, nyalakan Beacon Fort untuk membuka Layer 2.
 2. **Explore & Gather (Layer 2..N):** Berlayar menaklukkan pulau, kumpulkan Resource & Treasure, nyalakan Beacon setiap pulau ([[Map_and_Exploration]]).
 3. **Prepare & Automate:** Repair kapal/Fort, belanjakan **Gold** di Merchant/upgrade Fort, naikkan tier tool di **Blacksmith** dan pasang Ship Component di **Shipwright Fortress** ([[Ship_and_Fortress]] 5.1–5.2), rekrut/atur [[Entities_and_AI|Fortress Garrison NPC]] dan [[Entities_and_AI|Ship Crew AI]].
-4. **Final Island:** Setelah semua Beacon lain menyala, taklukkan pulau terakhir untuk tools tier tinggi & buff final, lalu nyalakan Beacon-nya untuk **melemahkan boss** Final Siege sekaligus membuka opsi **memanggil Final Siege** sendiri (keputusan user 2026-12-18).
+4. **Final Island:** Setelah semua Beacon lain menyala, taklukkan pulau terakhir untuk tools tier tinggi, lalu nyalakan Beacon-nya untuk **melemahkan boss & armada boss** Final Siege sekaligus membuka opsi **memanggil Final Siege** sendiri (keputusan user 2026-12-18).
 5. **Final Siege (Kondisi Menang/Kalah):**
-   - **Mulai:** Saat **Global Timer = 0**, atau lebih awal bila kru **memanggilnya sendiri** lewat voting `Summon Siege` yang baru terbuka setelah Beacon Final Island menyala (keputusan user 2026-12-18, menggantikan Skip Time). Jika timer habis sebelum Beacon Final menyala, tim tetap dipaksa bertahan melawan boss berkekuatan penuh.
+   - **Mulai:** Saat **Global Timer = 0**, atau lebih awal bila kru **memanggilnya sendiri** lewat voting `Summon Siege` yang baru terbuka setelah Beacon Final Island menyala (keputusan user 2026-12-18, menggantikan Skip Time). Jika timer habis sebelum Beacon Final menyala, tim tetap dipaksa bertahan melawan boss & armadanya berkekuatan penuh.
    - **Menang:** Mengalahkan Bossfight + Ultimate Attack pada Final Siege.
    - **Kalah:** HP Fortress hancur sepenuhnya (0 HP).
 
@@ -91,7 +91,7 @@
   3. Akses fitur endgame **Gacha Reroll Stats**.
 
 ## 6. Gacha Reroll Stats
-- **Cakupan:** Berlaku untuk semua item/entitas upgradable **KECUALI Buff** (termasuk item/class **Early–Mid maupun Late-Game** setelah `UnlockedLateGame = true` — berlaku pada Class, Komponen Kapal, dan Ship Crew AI).
+- **Cakupan (keputusan user 2026-12-18):** hanya item/entitas **high-tier** (Class, Komponen Kapal, Ship Crew AI), baik bertema Early–Mid maupun Late-Game, setelah `UnlockedLateGame = true`. Item starter/tier rendah dan **Buff** tidak bisa di-reroll.
 - **Base Stat Tetap saat Beli:** Pembelian pertama tidak RNG (contoh: Class *Vampire* langsung mendapat stat dasar tetap `10% lifesteal`).
 - **Mekanik Reroll:**
   - Bayar menggunakan **Black Pearl** (bisa dari Quest, Event, atau dibeli pakai **Robux**; tidak grindable) untuk mengundi angka stat lebih besar.
@@ -104,8 +104,4 @@
   - *(AI)* Karena bisa dibeli, **Gacha Reroll Stats** kemungkinan besar termasuk *paid random item* Roblox: cek `PolicyService` (`ArePaidRandomItemsRestricted`) di server dan tampilkan peluang tiap hasil dalam persen sebelum reroll.
 - **Item Premium Eksklusif (Paywall / Non-Grindable):** Kapal premium, meriam premium, dll.
 - **Buff Premium:** Buff permanen khusus berbayar.
-- **Server Boost (ide user 2026-12-13, Planned):** Boost *luck* yang **menjamin** Black Pearl Chest ([[Map_and_Exploration]] bagian 5) muncul di sesi.
-  - **Pembeli:** efeknya lebih lama, misalnya sampai **3 sesi**, dan namanya dipajang sebagai **Server Boost Contributor**.
-  - **Semua pemain lain di server yang sama:** mendapat **1x jaminan** dengan waktu terbatas. Jika tidak bermain dalam, misalnya, **10 menit**, jaminannya hangus.
-  - *(AI)* Isi chest acak (5–50) dan jaminannya dibeli dengan Robux, jadi ini kemungkinan besar termasuk *paid random item* Roblox: cek `PolicyService` (`ArePaidRandomItemsRestricted`) di server, tampilkan peluang tiap hasil dalam persen sebelum beli, dan sediakan alternatif untuk pemain yang dibatasi. Masalah terbuka: [[Inbox]] #12.
 - **Instant Revive:** `10 Robux` untuk langsung bangkit dengan Full HP saat *Incapacitate* ([[Systems_and_UX]]).

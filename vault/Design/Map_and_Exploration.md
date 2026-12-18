@@ -85,7 +85,7 @@ Struktur Layer (3 Layer):        Contoh Hasil Generate:
 | **Pulau Tipe 2** | Memiliki quest untuk hadiah resource/treasure/tools dan/atau struktur bangunan *man-made*. |
 | **Pulau Tipe 3** | Event/cerita lebih panjang & seru (contoh: membantu peradaban yang sedang diserang). |
 | **Chained Island** | Quest/cerita berlanjut melintasi beberapa pulau (**maksimal 1 rantai per sesi**). Urutan bebas (misal `1→3→2`, `3→3→1`, `1→1→3`) asalkan melibatkan minimal satu Tipe 3. |
-| **Final Island** | Di layer terluar; **terkunci** sampai seluruh pulau lain dijelajahi. Dijaga banyak musuh vessel. Tujuan: mengambil tools tier tertinggi & buff akhir, serta menyalakan Beacon yang **melemahkan boss Final Siege** dan membuka opsi memanggil Final Siege (bagian 5). |
+| **Final Island** | Di layer terluar; **terkunci** sampai seluruh pulau lain dijelajahi. Dijaga banyak musuh vessel. Tujuan: mengambil tools tier tertinggi, serta menyalakan Beacon yang **melemahkan boss Final Siege & armadanya** dan membuka opsi memanggil Final Siege (bagian 5). |
 
 ### 4.1 Pembagian Isi Pulau (keputusan user 2026-12-13)
 1. **Titik spawn ditentukan lebih dulu** saat membuat prefab pulau: titik tool, titik container, titik tanda X, dan titik musuh darat *(AI)*. *(AI)* Prefab Tipe 3 juga punya titik merchant.
@@ -127,8 +127,8 @@ Peluang tier tool dibagi menurut **urutan pulau yang dikunjungi kru**, bukan lay
 ## 5. Beacon, Panel Misi Pulau & Hex Map UI
 - **Beacon Pulau:** Penanda progres; menyala setelah requirement pulau selesai (bervariasi dari membersihkan musuh hingga mengalahkan armada). *(AI)* Sementara requirement = tahan `ProximityPrompt` 3 detik (divalidasi server: layer terbuka, jarak, status) sampai misi pulau dibuat.
 - **Beacon Final Island (keputusan user 2026-12-15, Planned):** menyalakannya **melemahkan boss di Final Siege** sekaligus **membuka opsi bagi kru untuk memanggil Final Siege sendiri** (`Summon Siege` *(AI)*) tanpa menunggu Global Timer habis (keputusan user 2026-12-18). Menyalakan Beacon tidak langsung memulai Final Siege.
-  - Salah satu syaratnya: **semua Beacon lain sudah menyala**. Syarat ini sudah ada di kode (`Workspace.FinalUnlocked`); efek ke boss belum. Syarat lainnya belum ditentukan ([[Inbox]]).
-  - *(AI)* Efek awal: HP boss −20%. Bila Global Timer habis sebelum Beacon ini menyala, boss datang dengan kekuatan penuh.
+  - Salah satu syaratnya: **semua Beacon lain sudah menyala**. Syarat ini sudah ada di kode (`Workspace.FinalUnlocked`); efek ke boss belum. Untuk sekarang hanya itu syaratnya (keputusan user 2026-12-18).
+  - **Efek (keputusan user 2026-12-18):** boss dan armada kapal boss melemah, HP dan damage-nya turun. Kru **tidak** mendapat buff apa pun (tidak ada "buff akhir" terpisah). *(AI)* Angka awal: HP −20%, damage −20%. Bila Global Timer habis sebelum Beacon ini menyala, boss dan armadanya datang dengan kekuatan penuh.
 - **Mission Panel Kontekstual:** UI panel kecil hanya menampilkan misi pulau yang **sedang dipijak** pemain. Otomatis tertutup saat pemain meninggalkan pulau (anti-overwhelm).
 - **Hex Map UI:** Menampilkan peta dalam format grid segi-6 lengkap dengan status kabut, pulau yang sudah/belum menyala Beacon-nya, serta posisi kapal/pemain saat ini.
 
@@ -146,7 +146,10 @@ Peluang tier tool dibagi menurut **urutan pulau yang dikunjungi kru**, bukan lay
   - Chest yang **sangat langka**, maksimal **1 per sesi**. Berbeda dari Treasure biasa: isinya **Black Pearl**, bukan Gold.
   - Jumlahnya bervariasi, **5–50 Black Pearl**.
   - **Tidak dibagi rata.** Setiap pemain di sesi mendapat jumlah penuh. Contoh: isi 10 = semua pemain masing-masing mendapat 10.
-  - Peluang munculnya bisa dijamin lewat **Server Boost** ([[Core_Loop_and_Progression]] bagian 7).
+  - **Pemain yang masuk setelah chest digali tidak mendapat apa-apa** (keputusan user 2026-12-18), supaya tidak ada yang keluar-masuk sesi demi Black Pearl.
+  - *(AI)* **Peluang:** 5% per sesi, diundi sekali saat peta dibuat. Isinya condong ke angka kecil (5–15: 70%, 16–30: 25%, 31–50: 5%).
+  - *(AI)* **Letak:** menggantikan Treasure di tanda X salah satu pulau Layer 2 ke atas (bukan Final Island). Kru tetap harus menemukan Treasure Map pulau itu lalu menggali; galiannya berkilau ungu supaya terasa istimewa. Black Pearl langsung masuk ke profil semua kru yang ada di sesi saat chest digali (tidak perlu dibawa atau dijual), jadi tidak bisa hilang.
+  - Server Boost dibatalkan user (2026-12-18).
 - **Minimap *(AI)*:** lingkaran kecil di kiri atas, utara selalu di atas. Map penuh dibuka lewat minimap atau tombol `M`. Pulau di layer terkunci dan Final Island yang belum terbuka tidak ditampilkan.
 
 ## 6. Event di Lautan

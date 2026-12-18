@@ -20,6 +20,7 @@
 - **Cannon & Sail punya jumlah (keputusan user 2026-12-14):** keduanya didapat dan disimpan sebagai part berjumlah (contoh `Starter Cannon ×2`), karena satu kapal bisa memakai lebih dari satu. Kapal awal: 2 cannon, 1 layar. Hull, Helm, dan Figurehead cukup satu per kapal.
   - *(AI)* Satu slot memakai satu part. Jumlah slot Cannon & Sail ditentukan oleh Hull.
   - *(AI)* Satu part Sail bisa dipasang di slot layar mana pun; bentuknya mengikuti slot (layar utama atau layar depan).
+  - **Boleh campur jenis** (keputusan user 2026-12-18), misalnya 1 Starter Cannon + 1 cannon baru. Tiap cannon memakai stat-nya sendiri; stat Sail dirata-rata dari semua slot layar, supaya kapal dengan banyak layar tidak otomatis lebih cepat.
 
 - **Universal Ship Barrels:** Setiap barrel di kapal bersifat **universal** — semua barrel kapal berbagi **satu stok kru** untuk semua resource (Wood, Food, Cannonball, Bullet) ([[Systems_and_UX]]). Jumlah slot stok dan jumlah barrel ditentukan oleh komponen **Hull**.
 - **Arsitektur Modular Hull (Acuan Tier 1):**
@@ -82,7 +83,7 @@ Mirip *mermaid* di *Sea of Thieves*, tetapi pemain masuk ke portal.
 - **Mendekat:** selama pemain belum masuk, letak portal diperbarui **setiap 10 detik** supaya makin dekat kepadanya, total **6 letak** (detik 0, 10, 20, 30, 40, 50 *(AI)*). *(AI)* Jarak awal 60 stud, terakhir 10 stud, dihitung dari letak pemain saat itu.
 - **Syarat masuk:** tangan harus kosong. Treasure (dan ship component) yang dipegang harus dijatuhkan dulu. *(AI)* Yang dijatuhkan di laut mengapung dengan batas waktu yang sama seperti peti lain. Tool di Hotbar dan isi Backpack tetap terbawa.
 - **Tujuan:** *(AI)* dek kapal baru di dermaga Fortress.
-- **Tidak sempat masuk:** portal tutup dan pemain hanya bisa **dijemput teman**.
+- **Tidak sempat masuk:** portal tetap tutup (keputusan user 2026-12-18), juga untuk pemain solo atau kru yang semuanya tertinggal. Pemain bisa **dijemput teman**, atau **bunuh diri (Reset)** untuk respawn di kapal dengan hukuman mati biasa ([[Systems_and_UX]] 2).
 - **UI:** pemberitahuan saat portal terbuka dan setiap kali letaknya berubah, dan letak portal tampil di map. *(AI)* Juga di minimap, dengan sisa waktu dan jarak. Bila tangan penuh, prompt menjelaskan bahwa barangnya harus dijatuhkan dulu.
 - *(AI)* Kapal hancur lagi saat portal masih terbuka: hitungan 60 detik dimulai ulang. Pemain tumbang tidak bisa masuk sampai di-revive.
 - **Greybox:** kotak hijau. Wujud akhirnya diputuskan nanti.

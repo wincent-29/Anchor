@@ -4,6 +4,12 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-14 — Kapal Musuh Kebal Melee & Damage Meriam ke Darat Dipisah (Main Game, greybox)
+- **Tipe:** balancing (diubah: `CombatConfig`, `CombatService`, `CannonballService`, `CannonService`, `WeaponService`, `EnemyService`, `EnemyShipService`, `WeaponController`)
+- **Keputusan user:** kapal musuh tidak bisa diserang jarak dekat; damage meriam ke musuh darat dipisah dari kapal dan diperkecil.
+- **Cara mengatur:** `CombatConfig.Cannon.LandDamage` (20 *(AI)*; ke kapal tetap `Damage` 60) dan `CombatConfig.Melee.HitsShips` (`false`). Musuh baru wajib mengisi `Kind` (`Land` / `Ship`) saat `CombatService:Register`.
+- **Teruji:** (Play di build lokal dengan kapal tiruan, 1 pemain) Shovel ke Skeleton 60 → 45, ke kapal musuh tetap 300; peluru meriam ke Skeleton −20, ke kapal −60. **Belum:** place asli lewat Rojo, HP, rasa & keseimbangan angka 20.
+
 ## 2026-12-14 — Loot, Musuh, & Ambang Wave Menurut Ukuran Kru (Main Game, greybox)
 - **Tipe:** `Feature` greybox, **Multiplayer Scaling masih `Sebagian`** (baru: `CrewScalingConfig`, `Server/CrewScaling`; diubah: `IslandPlanner`, `LootRoller`, `IslandContentService`, `ContainerService`, `TreasureService`, `ReturnIntentService`, `AggressiveWaveService`, `GameSessionService`, `EnemyFactory`, `EnemyService`, `EnemyShipService`, semua simulasi)
 - **Keputusan user:** makin banyak pemain, peluang tool naik linear, tier Treasure naik (jumlahnya tetap), resource naik sedikit, dan ambang wave ikut naik. Tool tier tinggi lebih sering di layer dalam. Aturan lama "jumlah tool tetap" tidak berlaku. Rumus: [[Dynamic_Algorithms]] 3.2 & 3.4.

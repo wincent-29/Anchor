@@ -42,7 +42,7 @@ Catatan semua algoritma yang membuat permainan menyesuaikan diri: AI musuh, pemb
 | C10 | Event laut (badai, kabut tebal, Kraken) | **Rencana** | [[Map_and_Exploration]] 6 | - |
 | C11 | Gacha Reroll Stats & Proficiency | **Rencana** | [[Core_Loop_and_Progression]] 6 | - |
 | C12 | Stok Crew AI bergilir | **Rencana** | [[Entities_and_AI]] 1 | - |
-| C13 | Black Pearl Chest & Server Boost | **Rencana** | [[Map_and_Exploration]] 5 | - |
+| C13 | Black Pearl Chest | **Rencana** | [[Map_and_Exploration]] 5 | - |
 | C14 | Hall of Fame | **Rencana** | [[Systems_and_UX]] 5 | - |
 | C15 | Tutorial kontekstual | **Rencana** | [[Systems_and_UX]] 3 | - |
 | C16 | Misi Beacon menurut tipe pulau | **Rencana** | [[Map_and_Exploration]] 5 | - |
@@ -446,11 +446,11 @@ MVP            = rating tertinggi
 
 ### 4.12 Stok Crew AI Bergilir (C12)
 - **Desain:** Crew AI high-tier di Shop berganti berkala dan tampil sebagai NPC di Crew Hall. *(AI)* Stok dihitung dari waktu server: `seed = lantai(waktu ÷ durasi stok)`, jadi semua server menampilkan stok yang sama.
-- **Belum diputuskan:** durasi dan jumlah slot ([[Inbox]] #9).
+- **Keputusan user 2026-12-18:** 1 slot, berganti setiap 60 menit.
 
-### 4.13 Black Pearl Chest & Server Boost (C13)
-- **Desain:** maksimal 1 chest per sesi berisi 5–50 Black Pearl; setiap pemain mendapat jumlah penuh. Server Boost menjamin chest itu muncul.
-- **Belum diputuskan:** peluang tanpa boost dan aturan jaminannya ([[Inbox]] #11–12).
+### 4.13 Black Pearl Chest (C13)
+- **Desain:** maksimal 1 chest per sesi berisi 5–50 Black Pearl; setiap kru yang ada di sesi saat chest digali mendapat jumlah penuh, yang masuk sesudahnya tidak.
+- *(AI)* Peluang 5% per sesi, diundi sekali saat peta dibuat. Isi condong ke angka kecil: 5–15 (70%), 16–30 (25%), 31–50 (5%). Server Boost dibatalkan user (2026-12-18).
 
 ### 4.14 Hall of Fame (C14)
 - **Desain:** papan winstreak terpanjang per mode (`OrderedDataStore`) dan patung 3 pemain teratas, diperbarui berkala.
@@ -560,7 +560,7 @@ Bagian GDD yang sudah diganti keputusan user yang lebih baru. Kode dan vault men
 | Resource | 3 jenis, amunisi digabung | 4 jenis; Bullet dan Cannonball terpisah |
 | Skala jumlah pemain pada tool | Hanya peluang tier tinggi, jumlah tool tetap | Peluang drop tool naik linear (3.2); tier menurut urutan pulau yang dikunjungi (3.4) |
 
-Stok Crew AI bergilir (C12), Black Pearl Chest, dan Server Boost (C13) tidak ada di GDD; ketiganya ide user yang lebih baru.
+Stok Crew AI bergilir (C12) dan Black Pearl Chest (C13) tidak ada di GDD; keduanya ide user yang lebih baru.
 
 ## 8. Simulasi Balancing (Panel `SIM`)
 Alat Studio untuk mencoba angka tanpa mengubah game. Buka dengan `F3` atau tombol `SIM` (terpisah dari `DEV`).

@@ -88,6 +88,8 @@
 - *(AI)* Tool hasil upgrade mengikuti aturan yang sama dengan tool temuan bertier sama, termasuk jatuh saat mati. Shovel bawaan boleh di-upgrade; bila jatuh, pemain tetap punya Shovel Tier 1.
 - *(AI)* Tool temuan yang tier-nya sama atau lebih rendah bisa dilebur menjadi 1 Upgrade Material, jadi tidak ada temuan yang sia-sia.
 
+- **Layout HUD Main Game (keputusan user 2026-12-18, tema Style C):** HP pemain kiri bawah, Hotbar tengah bawah + kapasitas Bag, tombol buka Bag kanan bawah. Tengah layar tetap lega. *(AI)* Di HP, HP pemain naik di atas area thumbstick dan tombol Bag di atas tombol lompat.
+
 - **HUD pelayaran (keputusan user 2026-12-13):**
   - Satu bar kecil di tengah atas: jumlah kru di kapal + kecepatan kapal. Nama mode (`Voyage: Easy`) tidak ditampilkan.
   - HP kapal dipisah: **ikon kapal bulat dengan cincin HP** di samping minimap. Cincin dibagi garis pembatas tiap **300 HP** (`Config.GameHud.ShipHealth`), jadi kapal yang lebih tebal terlihat punya lebih banyak sektor. Tulisan kecil di bawahnya hanya muncul saat perlu: `Leaks: N` atau `Recovering` *(AI)*.
@@ -118,7 +120,7 @@
   - **Anti-Bug Auto-Hide:** Jika momen aksi terlewat (misal kapal keburu tenggelam sebelum repair), sembunyikan dulu tutorialnya.
   - **Interaktif & Ringkas:** Pakai indikator dunia nyata (tanda panah/highlight, bukan sekadar papan teks) + panel daftar tutorial selesai/belum. Cukup cover basic agar sisanya dieksplorasi sendiri.
 - **Global Timer & Final Siege HUD:**
-  - Menampilkan sisa waktu menuju Final Siege.
+  - Menampilkan sisa waktu menuju Final Siege. Durasi per mode: [[World_and_Enemies]] bagian 1.
   - Tombol voting **`Summon Siege`** *(AI: nama)* muncul setelah Beacon Final Island menyala, untuk memanggil Final Siege tanpa menunggu timer (keputusan user 2026-12-18, menggantikan Skip Time).
   - *(AI)* Voting: mulai bila satu anggota menekan, lolos bila lebih dari separuh kru online setuju dalam 20 detik; setelah lolos ada hitung mundur 10 detik supaya kru sempat bersiap di Fortress. Gagal = tombol bisa dipakai lagi setelah 60 detik.
   - *(AI)* Setelah Beacon Final Island menyala, tampilkan `Boss Weakened` di dekat timer sampai Final Siege dimulai.

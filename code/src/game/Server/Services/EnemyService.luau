@@ -7,15 +7,14 @@
 -- jatuhan "EnemyDrop", lalu muncul lagi di titik asal setelah RespawnSeconds bila tidak ada pemain di dekatnya.
 -- Attribute Workspace "DevEnemiesFrozen" = true membuat semua musuh diam.
 
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local EnemyFactory = require(script.Parent.Parent.Enemies.EnemyFactory)
 local LandBrain = require(script.Parent.Parent.Enemies.LandBrain)
+local Targets = require(script.Parent.Parent.Enemies.Targets)
 local CombatService = require(script.Parent.CombatService)
 local ContainerService = require(script.Parent.ContainerService)
 local EnemyRewardService = require(script.Parent.EnemyRewardService)
@@ -37,7 +36,7 @@ local function groundOf(island: Model): BasePart?
 	return if ground and ground:IsA("BasePart") then ground else nil
 end
 
-local function die(enemy: LandBrain.Enemy, attacker: Player?)
+local function die(enemy: LandBrain.Enemy, hit: CombatService.Hit)
 	if enemy.Dead then
 		return
 	end
@@ -49,7 +48,7 @@ local function die(enemy: LandBrain.Enemy, attacker: Player?)
 	local point = enemy.Root.Position
 	local ground = Vector3.new(point.X, enemy.Top, point.Z)
 
-	EnemyRewardService:Defeated(definition.DisplayName, definition.Gold, attacker)
+	EnemyRewardService:Defeated(definition.DisplayName, definition.Gold, hit.Attacker, hit.ByCrewAi)
 	if random:NextNumber() < definition.LootChance then
 		ContainerService:Spawn("EnemyDrop", CFrame.new(ground), 1, true)
 	end
@@ -131,7 +130,7 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model)
 			model:SetAttribute("Health", enemy.Health)
 			enemy.AlertUntil = os.clock() + LandSpawn.AlertSeconds
 			if enemy.Health <= 0 then
-				die(enemy, hit.Attacker)
+				die(enemy, hit)
 				return true
 			end
 			return false
@@ -171,17 +170,6 @@ function EnemyService:ClearAbove(layer: number)
 	end
 end
 
-local function candidates(): { LandBrain.Candidate }
-	local list: { LandBrain.Candidate } = {}
-	for _, player in Players:GetPlayers() do
-		local root, humanoid = CharacterCheck.aliveRoot(player)
-		if root and humanoid then
-			table.insert(list, { Player = player, Root = root, Humanoid = humanoid })
-		end
-	end
-	return list
-end
-
 local function nearestDistance(list: { LandBrain.Candidate }, position: Vector3): number
 	local best = math.huge
 	for _, candidate in list do
@@ -206,7 +194,7 @@ end
 
 local function think()
 	local now = os.clock()
-	local list = candidates()
+	local list = Targets.list()
 	local frozen = Workspace:GetAttribute("DevEnemiesFrozen") == true
 	for model, enemy in enemies do
 		if not model.Parent or not enemy.Root.Parent then

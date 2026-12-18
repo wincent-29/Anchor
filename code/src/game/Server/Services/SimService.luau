@@ -9,6 +9,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Guard = require(ReplicatedStorage.Shared.Utils.Guard)
 local DevAccess = require(script.Parent.Parent.DevAccess)
 local Simulations = script.Parent.Parent.Simulations
+local CrewAiSim = require(Simulations.CrewAiSim)
 local EnemiesSim = require(Simulations.EnemiesSim)
 local LootSim = require(Simulations.LootSim)
 local ReturnSim = require(Simulations.ReturnSim)
@@ -16,7 +17,7 @@ local Sandbox = require(Simulations.Sandbox)
 local SimTypes = require(Simulations.SimTypes)
 local WaveSim = require(Simulations.WaveSim)
 
-local TABS: { SimTypes.Simulation } = { LootSim, EnemiesSim, ReturnSim, WaveSim }
+local TABS: { SimTypes.Simulation } = { LootSim, EnemiesSim, ReturnSim, WaveSim, CrewAiSim }
 
 -- Satu baris untuk panel: hasil Config sekarang (Default) berdampingan dengan hasil percobaan (Trial).
 type Compared = { Label: string, Header: boolean?, Default: any, Trial: any, Low: number?, High: number? }

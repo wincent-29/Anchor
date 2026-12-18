@@ -20,6 +20,7 @@ local AggressiveWaveService = require(script.Parent.AggressiveWaveService)
 local BeaconService = require(script.Parent.BeaconService)
 local CombatService = require(script.Parent.CombatService)
 local ContainerService = require(script.Parent.ContainerService)
+local CrewAiService = require(script.Parent.CrewAiService)
 local EnemyService = require(script.Parent.EnemyService)
 local EnemyShipService = require(script.Parent.EnemyShipService)
 local FortressService = require(script.Parent.FortressService)
@@ -455,6 +456,20 @@ local HANDLERS: { [string]: Handler } = {
 		for _, model in CombatService:GetModels("Enemy") do
 			CombatService:Damage(model, math.huge, { Position = model:GetPivot().Position })
 		end
+		return true, nil
+	end,
+	SpawnCrewAi = function(player, roleId)
+		if type(roleId) ~= "string" then
+			return false, "Invalid"
+		end
+		return CrewAiService:Spawn(roleId, player)
+	end,
+	ClearCrewAi = function()
+		CrewAiService:Clear()
+		return true, nil
+	end,
+	DownCrewAi = function()
+		CrewAiService:DamageAll(math.huge)
 		return true, nil
 	end,
 	ForceWave = function()

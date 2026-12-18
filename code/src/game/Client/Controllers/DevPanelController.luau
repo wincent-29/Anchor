@@ -36,6 +36,7 @@ local TEXT = {
 		AlreadyOwned = "You already hold that tool or a better one. Press Reset Tools.",
 		HotbarFull = "Hotbar is full. Press Reset Tools.",
 		HandsFull = "Stand up with empty hands first.",
+		CrewFull = "No crew slots left. Press Clear Crew AI.",
 		WaveRunning = "A wave is already running. Press Reset Wave first.",
 		Invalid = "Invalid value.",
 		NoAccess = "This account is not allowed to use developer tools.",
@@ -316,6 +317,16 @@ local function buildCombat()
 	row({ command("Fort HP 100%", "FortressHealth", 1), command("Fort HP 50%", "FortressHealth", 0.5) })
 end
 
+local function buildCrewAi()
+	header("CREW AI")
+	local entries: { { any } } = {}
+	for _, roleId in Config.AICrew.RoleOrder do
+		table.insert(entries, { `+ {Config.AICrew.Roles[roleId].DisplayName}`, "SpawnCrewAi", roleId })
+	end
+	grid(entries)
+	row({ command("Down All Crew AI", "DownCrewAi"), command("Clear Crew AI", "ClearCrewAi") })
+end
+
 local function buildShip()
 	header("SHIP")
 	row({ command("Call Ship Here", "CallShip"), command("Return to Dock", "DockShip") })
@@ -476,6 +487,7 @@ function DevPanelController:Start()
 	buildItems()
 	buildTools()
 	buildCombat()
+	buildCrewAi()
 	buildShip()
 	buildWorld()
 	buildSpawnPoints()

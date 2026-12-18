@@ -20,6 +20,7 @@ local InventoryService = require(script.Parent.InventoryService)
 local MeleeConfig = Config.Combat.Melee
 local RangedConfig = Config.Combat.Ranged
 local SHIP_TAG = "Ship"
+local CREW_AI_TAG = "CrewAi"
 local MIN_AIM_DISTANCE = 1 -- bidikan lebih dekat dari ini dianggap tidak valid
 
 type Request = { Target: Vector3, Enemy: Model? }
@@ -67,13 +68,16 @@ local function ownsShipTag(instance: Instance): boolean
 	return false
 end
 
--- Sinar tembak dari `origin`. Melewati karakter, benda tak terlihat, dan lantai dek kapal (bukan musuh).
+-- Sinar tembak dari `origin`. Melewati karakter, kru AI, benda tak terlihat, dan lantai dek kapal (bukan musuh).
 local function castShot(origin: Vector3, direction: Vector3, range: number): RaycastResult?
 	local ignore: { Instance } = {}
 	for _, other in Players:GetPlayers() do
 		if other.Character then
 			table.insert(ignore, other.Character)
 		end
+	end
+	for _, crewAi in CollectionService:GetTagged(CREW_AI_TAG) do
+		table.insert(ignore, crewAi)
 	end
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude

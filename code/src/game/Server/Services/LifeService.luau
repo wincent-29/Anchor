@@ -30,11 +30,14 @@ local DISTANCE_TOLERANCE = 6 -- toleransi latensi di atas jarak prompt (studs)
 local RATE_BURST = 4
 local RATE_PER_SECOND = 2
 
+-- Penolong: pemain, atau kru AI (cukup punya DisplayName).
+export type Helper = Player | { DisplayName: string }
+
 type Downed = {
 	Humanoid: Humanoid,
 	Prompt: ProximityPrompt,
 	EndsAt: number,
-	Helper: Player?,
+	Helper: Helper?,
 	HelpUntil: number, -- selama ini pemain belum mati walau timernya habis
 	-- Nilai sebelum tumbang, dikembalikan saat bangkit.
 	WalkSpeed: number,
@@ -67,7 +70,7 @@ local function leaveSeat(humanoid: Humanoid)
 	end
 end
 
-local function setHelper(player: Player, state: Downed, helper: Player?)
+local function setHelper(player: Player, state: Downed, helper: Helper?)
 	state.Helper = helper
 	state.HelpUntil = if helper then now() + ReviveConfig.HoldDuration + ReviveConfig.HoldGrace else 0
 	player:SetAttribute("LifeHelper", if helper then helper.DisplayName else nil)
@@ -214,8 +217,25 @@ function LifeService:Down(player: Player): boolean
 	return true
 end
 
+-- Pertolongan kru AI. Selama berlangsung, pemain tidak mati walau waktunya habis. false bila sudah ditolong yang lain.
+function LifeService:StartHelp(player: Player, helper: Helper): boolean
+	local state = downed[player]
+	if not state or (state.Helper and state.Helper ~= helper) then
+		return false
+	end
+	setHelper(player, state, helper)
+	return true
+end
+
+function LifeService:StopHelp(player: Player, helper: Helper)
+	local state = downed[player]
+	if state and state.Helper == helper then
+		setHelper(player, state, nil)
+	end
+end
+
 -- `helper` = teman yang menolong (nil = alat uji). false bila pemain tidak sedang tumbang.
-function LifeService:Revive(player: Player, helper: Player?): boolean
+function LifeService:Revive(player: Player, helper: Helper?): boolean
 	local state = clearDowned(player)
 	if not state then
 		return false

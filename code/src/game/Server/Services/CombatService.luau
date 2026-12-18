@@ -12,7 +12,11 @@ local PlayerDataService = require(ServerScriptService.ServerShared.Services.Play
 
 export type Team = "Crew" | "Enemy"
 export type Kind = "Land" | "Ship"
-export type Hit = { Position: Vector3, Attacker: Player? }
+export type Hit = {
+	Position: Vector3,
+	Attacker: Player?,
+	ByCrewAi: boolean?, -- serangan kru AI: Gold tetap dibagi, statistik pemain tidak bertambah
+}
 export type Target = {
 	Team: Team,
 	Kind: Kind?, -- jenis musuh; menentukan damage meriam & apakah bisa dipukul (kosong untuk milik kru)

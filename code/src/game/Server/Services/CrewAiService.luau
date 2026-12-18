@@ -1,0 +1,265 @@
+--!strict
+-- CrewAiService: Ship Crew AI (vault Design/Entities_and_AI 1.1; peta file & sisa pekerjaan di
+-- Architecture/Dynamic_Algorithms 4.7). Memunculkan kru, menjalankan otaknya, dan menerima perintah pemain.
+-- Alur tiap ThinkInterval: Perception (lihat) -> Brain (pilih aksi) -> Actions (kerjakan) -> Body (bergerak tiap frame).
+-- Kru AI tidak menambah ukuran kru: GameSessionService:GetCrewSize() tidak disentuh.
+-- Kontrak:
+--   ReplicatedStorage > Folder "CrewAi" > Configuration "<Id>" (nama sama dengan Model-nya di Workspace.World.CrewAi).
+--     Attribute RoleId, DisplayName, Index, Health, MaxHealth, State (nil | "Downed" | "Dead"), StateEndsAt,
+--     Order, Status (kunci teks), Say & SayCount (ucapan), Mode ("Ship" | "Land" | "Transit").
+--   Remote "CrewAiAction" (order: "Follow" | "Guard" | "Loot" | "Return", id: string? (nil = semua AI)).
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Net = require(ReplicatedStorage.Shared.Net)
+local Guard = require(ReplicatedStorage.Shared.Utils.Guard)
+local RateLimiter = require(ReplicatedStorage.Shared.Utils.RateLimiter)
+local CrewAi = script.Parent.Parent.CrewAi
+local Body = require(CrewAi.Body)
+local Brain = require(CrewAi.Brain)
+local Crew = require(CrewAi.Crew)
+local Deck = require(CrewAi.Deck)
+local Perception = require(CrewAi.Perception)
+local Places = require(CrewAi.Places)
+local Types = require(CrewAi.Types)
+local Vitals = require(CrewAi.Vitals)
+local Fight = require(CrewAi.Actions.Fight)
+local Order = require(CrewAi.Actions.Order)
+local Revive = require(CrewAi.Actions.Revive)
+local Survive = require(CrewAi.Actions.Survive)
+local Targets = require(script.Parent.Parent.Enemies.Targets)
+local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
+local GameSessionService = require(script.Parent.GameSessionService)
+
+local CrewConfig = Config.AICrew
+local ORDERS = { "Follow", "Guard", "Loot", "Return" }
+local RATE_BURST = 6
+local RATE_PER_SECOND = 3
+
+-- Nama dari Brain.Order -> modul aksi.
+local ACTIONS: { [string]: Types.Action } = {
+	Survive = Survive,
+	Revive = Revive,
+	Protect = Fight.Protect,
+	Fight = Fight.Fight,
+	Order = Order,
+}
+
+local CrewAiService = {}
+
+local folder: Folder
+local crews: { Types.Crew } = {}
+local spawned = 0
+local accumulator = 0
+local limiter = RateLimiter.new(RATE_BURST, RATE_PER_SECOND)
+
+local function stopAction(crew: Types.Crew)
+	local action = if crew.Action then ACTIONS[crew.Action] else nil
+	if action and action.stop then
+		action.stop(crew)
+	end
+	crew.Action = nil
+	Crew.release(crew)
+end
+
+local function think(crew: Types.Crew, scene: Perception.Scene)
+	if crew.State or crew.Body.Mode == "Transit" then
+		return
+	end
+	local view, situation = Perception.view(crew, scene)
+	local chosen = Brain.decide(situation, CrewConfig.Brain)
+	if chosen ~= crew.Action then
+		stopAction(crew)
+		crew.Action = chosen
+	end
+	ACTIONS[chosen].step(crew, view)
+end
+
+local function thinkAll(dt: number)
+	local scene = Perception.scan(crews)
+	for _, crew in crews do
+		Vitals.step(crew, dt)
+		think(crew, scene)
+		crew.Status:SetAttribute("Mode", crew.Body.Mode)
+	end
+end
+
+local function damage(crew: Types.Crew, amount: number)
+	if Vitals.damage(crew, amount) then
+		stopAction(crew)
+	end
+end
+
+-- Musuh darat boleh menyerang kru AI yang ada di darat (EnemyService membacanya lewat Targets).
+local function enemyTargets(): { Targets.Candidate }
+	local list: { Targets.Candidate } = {}
+	for _, crew in crews do
+		if not crew.State and crew.Body.Mode == "Land" then
+			table.insert(list, {
+				Key = crew.Body.Model,
+				Root = crew.Body.Root,
+				Humanoid = crew.Body.Humanoid,
+				Damage = function(amount: number)
+					damage(crew, amount)
+				end,
+			})
+		end
+	end
+	return list
+end
+
+-- ===== API Publik (server) =====
+
+function CrewAiService:Spawn(roleId: string, leader: Player?): (boolean, string?)
+	local role = CrewConfig.Roles[roleId]
+	if not role then
+		return false, "Invalid"
+	end
+	if #crews >= CrewConfig.MaxCrew then
+		return false, "CrewFull"
+	end
+	local id = `{roleId}_{spawned + 1}`
+	local body = Body.new(id, role.Color, role.WalkSpeed)
+	if not body then
+		return false, "NoShip"
+	end
+	spawned += 1
+
+	local status = Instance.new("Configuration")
+	status.Name = id
+	status:SetAttribute("RoleId", roleId)
+	status:SetAttribute("DisplayName", role.DisplayName)
+	status:SetAttribute("Index", spawned)
+	status:SetAttribute("Health", role.MaxHealth)
+	status:SetAttribute("MaxHealth", role.MaxHealth)
+	status:SetAttribute("Mode", body.Mode)
+	local crew: Types.Crew = {
+		Id = id,
+		Index = spawned,
+		DisplayName = role.DisplayName,
+		Role = role,
+		Tool = Config.Tools.Tools[role.Tool],
+		Body = body,
+		Status = status,
+		Health = role.MaxHealth,
+		State = nil,
+		Order = "Follow",
+		Leader = leader,
+		LootPoint = nil,
+		Delivering = false,
+		Bag = {},
+		Action = nil,
+		NextAttack = 0,
+		Work = nil,
+		RoamPoint = nil,
+		RoamAt = 0,
+		SaidAt = {},
+	}
+	Crew.setOrder(crew, "Follow")
+	Crew.show(crew, "OnDeck")
+	status.Parent = folder
+	table.insert(crews, crew)
+	return true, nil
+end
+
+function CrewAiService:Clear()
+	for _, crew in crews do
+		stopAction(crew)
+		Vitals.forget(crew)
+		crew.Body.Model:Destroy()
+		crew.Status:Destroy()
+	end
+	table.clear(crews)
+end
+
+-- `id` = satu AI; nil = semua.
+function CrewAiService:Command(player: Player, order: Types.Order, id: string?): (boolean, string?)
+	local root = CharacterCheck.aliveRoot(player)
+	local lootPoint: Vector3? = nil
+	if order == "Loot" then
+		if not root or Deck.contains(root.Position) or not Places.ground(root.Position) then
+			return false, "NotOnLand"
+		end
+		lootPoint = root.Position
+	end
+	local found = false
+	for _, crew in crews do
+		if id == nil or crew.Id == id then
+			found = true
+			stopAction(crew)
+			crew.Leader = player
+			crew.LootPoint = lootPoint
+			Crew.setOrder(crew, order)
+			if not crew.State then
+				Crew.say(crew, order)
+			end
+		end
+	end
+	return found, "NoCrew"
+end
+
+-- Alat uji (DevService).
+function CrewAiService:DamageAll(amount: number)
+	for _, crew in crews do
+		damage(crew, amount)
+	end
+end
+
+function CrewAiService:Init()
+	folder = Instance.new("Folder")
+	folder.Name = "CrewAi"
+	folder.Parent = ReplicatedStorage
+	Targets.addSource(enemyTargets)
+end
+
+function CrewAiService:Start()
+	Net.func("CrewAiAction").OnServerInvoke = function(player: Player, order: unknown, id: unknown)
+		if not limiter:check(player) then
+			return { Ok = false, Error = "Cooldown" }
+		end
+		if
+			not Guard.isOneOf(order, ORDERS)
+			or (id ~= nil and type(id) ~= "string")
+			or not GameSessionService:IsMember(player)
+		then
+			return { Ok = false, Error = "Invalid" }
+		end
+		local ok, err = CrewAiService:Command(player, order :: Types.Order, id :: string?)
+		return { Ok = ok, Error = if ok then nil else err }
+	end
+	Players.PlayerRemoving:Connect(function(player)
+		for _, crew in crews do
+			if crew.Leader == player then
+				crew.Leader = nil
+			end
+		end
+	end)
+
+	RunService.Heartbeat:Connect(function(dt)
+		for _, crew in crews do
+			Body.step(crew.Body, dt)
+		end
+		accumulator += dt
+		if accumulator >= CrewConfig.ThinkInterval then
+			local elapsed = accumulator
+			accumulator = 0
+			if #crews > 0 then
+				thinkAll(elapsed)
+			end
+		end
+	end)
+
+	if #CrewConfig.StartingCrew > 0 then
+		while not Deck.hull() do
+			task.wait(0.5)
+		end
+		for _, roleId in CrewConfig.StartingCrew do
+			CrewAiService:Spawn(roleId, nil)
+		end
+	end
+end
+
+return CrewAiService

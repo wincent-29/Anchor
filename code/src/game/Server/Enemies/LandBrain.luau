@@ -1,6 +1,7 @@
 --!strict
 -- LandBrain: keputusan & gerak satu musuh darat (dipanggil EnemyService tiap ThinkInterval).
--- Alur: berkeliaran dekat titik asal -> pemain di pulau yang sama dalam DetectRange -> kejar -> ancang-ancang
+-- Sasaran = pemain & kru AI (Enemies/Targets).
+-- Alur: berkeliaran dekat titik asal -> sasaran di pulau yang sama dalam DetectRange -> kejar -> ancang-ancang
 -- (Attribute Model "Attacking") -> pukul bila pemain masih dalam jangkauan -> cooldown. Pulang bila lewat LeashRange.
 -- Semua tujuan gerak dijepit di dalam Part "Ground" pulau dikurangi EdgeMargin (tidak jatuh ke laut).
 
@@ -9,7 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local EnemiesTypes = require(ReplicatedStorage.Shared.Config.EnemiesConfig)
 
-local LifeService = require(script.Parent.Parent.Services.LifeService)
+local Targets = require(script.Parent.Targets)
 
 local LandSpawn = Config.Enemies.LandSpawn
 
@@ -17,7 +18,7 @@ local random = Random.new()
 
 local LandBrain = {}
 
-export type Candidate = { Player: Player, Root: BasePart, Humanoid: Humanoid }
+export type Candidate = Targets.Candidate
 
 export type Enemy = {
 	Id: string,
@@ -31,7 +32,7 @@ export type Enemy = {
 	Health: number,
 	MaxHealth: number,
 	Dead: boolean,
-	Target: Player?,
+	Target: Instance?, -- Candidate.Key
 	Returning: boolean,
 	AttackStart: number?,
 	NextAttack: number,
@@ -168,7 +169,7 @@ local function pickTarget(enemy: Enemy, candidates: { Candidate }, now: number):
 			and flatDistance(candidate.Root.Position, enemy.Home) <= definition.LeashRange
 			and onIsland(enemy, candidate)
 		then
-			if candidate.Player == enemy.Target then
+			if candidate.Key == enemy.Target then
 				keep = candidate
 			end
 			if distance <= bestDistance then
@@ -228,7 +229,7 @@ function LandBrain.think(enemy: Enemy, candidates: { Candidate }, now: number)
 	end
 
 	local target = pickTarget(enemy, candidates, now)
-	enemy.Target = if target then target.Player else nil
+	enemy.Target = if target then target.Key else nil
 
 	-- Ancang-ancang sedang berjalan.
 	local attackStart = enemy.AttackStart
@@ -238,7 +239,7 @@ function LandBrain.think(enemy: Enemy, candidates: { Candidate }, now: number)
 			setAttacking(enemy, false)
 		elseif now - attackStart >= definition.AttackWindup then
 			if flatDistance(target.Root.Position, position) <= definition.AttackRange + LandSpawn.AttackReachBonus then
-				LifeService:Damage(target.Player, definition.Damage)
+				target.Damage(definition.Damage)
 			end
 			setAttacking(enemy, false)
 			enemy.NextAttack = now + definition.AttackCooldown

@@ -49,6 +49,9 @@ local Definitions: { [string]: Definition } = {
 	CombatEvent = { Kind = "Event", Direction = "ServerToClient", Places = { "Game" } },
 	-- Main Game: pilihan pemain yang tumbang ("GiveUp") -> { Ok: boolean, Error: string? }.
 	LifeAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Game" } },
+	-- Main Game: perintah kru AI (order: "Follow" | "Guard" | "Loot" | "Return", id: string? (nil = semua))
+	-- -> { Ok: boolean, Error: string? }.
+	CrewAiAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Game" } },
 	-- Panel developer. Ditolak server kecuali pemain lolos DevAccess (DevService).
 	-- Argumen: (action: string, value: any?) -> { Ok: boolean, Error: string? }.
 	DevAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Game" } },

@@ -23,5 +23,10 @@ return {
 		CourseSeconds = { Default = 8, Min = 0, Max = 120 },
 		TurnAwaySeconds = { Default = 0, Min = 0, Max = 120 },
 		Chasing = { Default = 0, Min = 0, Max = 10 },
+		HealthPercent = { Default = 100, Min = 1, Max = 100 },
+		EnemyDistance = { Default = 15, Min = 0, Max = 1000 },
+		DownedDistance = { Default = 20, Min = 0, Max = 200 },
+		DownedSeconds = { Default = 25, Min = 0, Max = 30 },
+		DownedEnemyDistance = { Default = 8, Min = 0, Max = 1000 },
 	} :: { [string]: Limits },
 }

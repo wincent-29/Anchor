@@ -310,6 +310,33 @@ function HullService:DamageRandom(amount: number)
 	applyHit(hull.CFrame:PointToWorldSpace(section.Center), amount)
 end
 
+-- Lubang yang terbuka, tingkat tertinggi dulu. Position = tempat menambal, lokal Hull.
+function HullService:GetHoles(): { { Index: number, Level: number, Position: Vector3 } }
+	local holes = {}
+	for index, section in sections do
+		local level = levelOf(index)
+		if level > 0 then
+			table.insert(holes, { Index = index, Level = level, Position = section.Hole })
+		end
+	end
+	table.sort(holes, function(a, b)
+		return if a.Level == b.Level then a.Index < b.Index else a.Level > b.Level
+	end)
+	return holes
+end
+
+-- Turunkan lubang satu tingkat (kru AI). Biaya Wood diurus pemanggil; false bila sudah tertutup.
+function HullService:Patch(index: number): boolean
+	local level = levelOf(index)
+	if level <= 0 then
+		return false
+	end
+	damage[index] = (level - 1) * unitHealth()
+	refreshSection(index)
+	publishStatus()
+	return true
+end
+
 function HullService:RepairAll()
 	for index = 1, #sections do
 		damage[index] = 0

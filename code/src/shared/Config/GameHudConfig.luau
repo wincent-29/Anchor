@@ -68,6 +68,24 @@ return {
 		MarkerHeight = 4, -- studs di atas pusat badan
 	},
 
+	-- Daftar kru AI & menu perintahnya (kiri layar, di bawah minimap).
+	CrewAi = {
+		Width = 170, -- piksel
+		CompactWidth = 140,
+		CardHeight = 44,
+		CompactCardHeight = 40,
+		Gap = 4,
+		ButtonTextSize = 18,
+		MarkerSize = Vector2.new(170, 44),
+		MarkerHeight = 3.6, -- studs di atas pusat badan
+		MarkerDistance = 70,
+		SaySeconds = 2.5, -- lama ucapan tampil
+		UpdateInterval = 0.25,
+		PromptKey = Enum.KeyCode.T, -- buka perintah AI di dekat pemain
+		PromptGamepadKey = Enum.KeyCode.DPadRight,
+		PromptDistance = 8,
+	},
+
 	Feed = { MaxEntries = 3, Lifetime = 2.6 },
 
 	-- Mode aktivitas kapal: selama aktif, HUD di SecondaryHud disembunyikan kecuali yang disebut `Hud`, panel ditutup,
@@ -81,6 +99,7 @@ return {
 			"MerchantPanel",
 			"WeaponHud",
 			"DigHud",
+			"CrewAiHud",
 		} :: { string },
 		AlwaysInputs = { "ToggleDevPanel", "ToggleSimPanel" } :: { string },
 		-- Aktivitas baru = 1 entri. `Seat` = nama Seat yang diduduki; `Prompt` = nama ProximityPrompt yang ditahan;

@@ -42,6 +42,12 @@ local function hasCrewmate(): boolean
 			return true
 		end
 	end
+	local crewAi = ReplicatedStorage:FindFirstChild("CrewAi") -- kru AI juga bisa menolong
+	for _, status in if crewAi then crewAi:GetChildren() else {} do
+		if status:GetAttribute("State") == nil then
+			return true
+		end
+	end
 	return false
 end
 

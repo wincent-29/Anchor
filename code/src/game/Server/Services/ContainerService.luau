@@ -39,6 +39,7 @@ local random = Random.new()
 local propsFolder: Folder
 local refills: { [Model]: () -> () } = {}
 local endpoints: { [Model]: Stacks.Endpoint } = {}
+local doors: { [Model]: { open: () -> (), isFilled: () -> boolean } } = {}
 local drops: { [Model]: boolean } = {} -- sekali pakai (jatuhan musuh), tidak terisi lagi
 
 local function stackSize(resource: string): number
@@ -66,6 +67,19 @@ function ContainerService:GetEndpoint(model: Model): Stacks.Endpoint?
 	return endpoints[model]
 end
 
+-- Buka tanpa pemain (kru AI); isinya lalu bisa diambil lewat GetEndpoint.
+function ContainerService:Open(model: Model)
+	local door = doors[model]
+	if door then
+		door.open()
+	end
+end
+
+function ContainerService:IsFilled(model: Model): boolean
+	local door = doors[model]
+	return door ~= nil and door.isFilled()
+end
+
 -- Hapus semua container (sebelum isi pulau dibagi ulang).
 function ContainerService:Clear()
 	for model in refills do
@@ -77,6 +91,7 @@ function ContainerService:Clear()
 	table.clear(drops)
 	table.clear(refills)
 	table.clear(endpoints)
+	table.clear(doors)
 end
 
 -- `multiplier` = pengali isi (LootMultiplier tipe pulau).
@@ -104,6 +119,7 @@ function ContainerService:Spawn(kind: string, cframe: CFrame, multiplier: number
 	local function remove()
 		drops[model] = nil
 		endpoints[model] = nil
+		doors[model] = nil
 		model:Destroy()
 	end
 	if isDrop then
@@ -127,6 +143,16 @@ function ContainerService:Spawn(kind: string, cframe: CFrame, multiplier: number
 		end)
 	end
 
+	local function open()
+		opened = true
+		publish()
+	end
+	doors[model] = {
+		open = open,
+		isFilled = function()
+			return next(contents) ~= nil
+		end,
+	}
 	endpoints[model] = {
 		get = function(resource)
 			return if opened then contents[resource] or 0 else 0
@@ -159,8 +185,7 @@ function ContainerService:Spawn(kind: string, cframe: CFrame, multiplier: number
 	prompt.Parent = anchor
 	prompt.Triggered:Connect(function(player)
 		if GameSessionService:IsMember(player) then
-			opened = true
-			publish()
+			open()
 		end
 	end)
 

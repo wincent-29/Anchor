@@ -11,7 +11,7 @@ Kedua sistem ini **terpisah sepenuhnya** (beda ModuleScript, beda perilaku AI, b
 | :--- | :--- | :--- |
 | **Sifat Kepemilikan** | **Permanen** (disimpan di DataStore Lobby) | **Sementara / Per-Sesi** (hilang saat sesi berakhir) |
 | **Cara Mendapatkan** | Dibeli/rekrut di Lobby dengan Pearl / Black Pearl / Robux | Diselamatkan dari pulau (*rescue* / reward misi) atau dibeli di Merchant Fort pakai Gold |
-| **Area Operasi** | **Hanya di atas kapal** (tidak bisa turun ke pulau atau Fort) | **Hanya di area Fort** (tidak bisa naik ke kapal) |
+| **Area Operasi** | **Kapal dan pulau** (semua Crew AI boleh ikut turun, keputusan user 2026-12-18). Tidak ikut menjaga Fort, karena itu tugas Garrison | **Hanya di area Fort** (tidak bisa naik ke kapal) |
 | **Kompleksitas & Skill** | Punya gimmick khusus & stat unik (bisa di-reroll) | Logika sederhana/dasar (tanpa gimmick spesial). Versi *rescue* pulau sedikit lebih kuat daripada versi beli Gold |
 | **Slot & Interaksi** | Mengisi Slot Player kosong ATAU Bonus AI Slot di kapal | Mengisi kapasitas/pos pertahanan Fort |
 | **Kondisi Tumbang** | Bisa *Incapacitate* & di-revive pemain; **tidak bisa mati permanen** | Bisa mati saat Final Siege (perlu direkrut ulang selama sesi) |
@@ -23,7 +23,48 @@ Kedua sistem ini **terpisah sepenuhnya** (beda ModuleScript, beda perilaku AI, b
   - *(AI)* Kontrak titik duduk: Part bertag `CrewSeat` dengan Attribute `SeatType` (`Fixed` / `Stock`) dan `SeatIndex`. Arah duduk = `LookVector`.
   - *(AI)* Stok dihitung dari waktu server (jendela waktu + seed), sehingga semua server menampilkan stok yang sama tanpa DataStore. Durasi (60 menit) dan jumlah slot (1) di Config; Shop dan NPC membaca sumber yang sama, plus hitung mundur `Restocks in` supaya pemain kembali lagi.
   - *(AI)* Jika stok atau reroll **diundi berbayar** memakai Robux atau Black Pearl (bisa dibeli Robux): wajib cek `PolicyService` (`ArePaidRandomItemsRestricted`) di server, tampilkan peluang dalam persen sebelum beli, dan sediakan jalur beli langsung.
-- **Interaksi Kru:** Pemain bisa memberi item/heal ke Ship Crew AI melalui [[Systems_and_UX|Action Menu]].
+- **Interaksi Kru:** Pemain bisa memberi item/heal dan memberi perintah ke Ship Crew AI melalui [[Systems_and_UX|Action Menu]] (bagian 1.1).
+
+### 1.1 Ship Crew AI di Lapangan (keputusan user 2026-12-18, Planned)
+**Keputusan user:**
+- Semua Crew AI boleh ikut turun ke pulau, membantu bertarung, dan me-revive.
+- Ada **1 Crew AI starter gratis**, supaya pemain solo dan pemain baru tidak tertinggal.
+- **Crew AI tidak mengubah dynamic difficulty.** `CrewScaling`, skor pulang, dan Aggressive Wave hanya menghitung pemain asli: 1 pemain + 4 AI = 1 pemain tanpa AI.
+- AI **tidak bisa mengambil tool**. Setiap AI memakai **paket tool tetap sesuai Role**-nya.
+- Ada perintah lewat Action Menu, misalnya mengumpulkan loot lalu membawanya ke kapal, supaya AI tidak terlalu bergantung pada pemain.
+- **Target utama: intuitif dan gampang dikuasai.** Pemain tidak boleh pusing mengatur AI.
+
+**Prinsip intuitif *(AI)*:**
+1. **Tanpa perintah pun sudah berguna.** Mode bawaan `Follow`: di darat AI mengikuti pemain, bertarung, dan me-revive sendiri; di kapal AI bekerja sendiri sesuai Role. Perintah hanya pilihan tambahan.
+2. **Maksimal 4 perintah**, masing-masing satu ikon + satu kata. Tidak ada slider agresi, formasi, atau pengaturan perilaku.
+3. **Status selalu terlihat:** ikon kecil di atas kepala AI dan di kartu kru HUD (`Follow` / `Guard` / `Loot` / `Returning`), plus teks pendek saat AI melakukan hal penting (`"Reviving!"`, `"Bag full, heading back"`, `"Cover me!"`). Teks ini sekaligus mengajari pemain baru cara main.
+4. **AI tidak pernah tertinggal.** Saat kapal mulai berlayar, semua AI di darat otomatis kembali; yang terlalu jauh teleport ke kapal di luar pandangan kamera.
+5. **Perintah bertahan sampai diganti.** Saat menjalankan perintah apa pun, AI tetap membela diri dan me-revive teman yang tumbang di dekatnya.
+6. **Siapa pun di kru boleh memerintah.** Perintah terakhir yang berlaku; `Follow` mengikuti pemain yang memberi perintah.
+
+**Perintah (Action Menu saat tap/klik AI, atau dari kartu kru HUD bila AI jauh) *(AI)*:**
+
+| Perintah | Yang dilakukan AI |
+| :--- | :--- |
+| `Follow` (bawaan) | **Di darat:** mengikuti pemain itu, bertarung, me-revive. **Di kapal (ide user 2026-12-18):** tidak membuntuti pemain di dek, tetapi langsung berinisiatif sendiri: berkeliling dek dan mengerjakan tugas kapal Role-nya (meriam, tambal, usir musuh yang naik). Begitu pemain yang diikuti turun ke darat, AI ikut turun lagi. |
+| `Guard Ship` | Tetap di kapal walaupun pemain turun ke darat, dan terus mengerjakan tugas kapal Role-nya. |
+| `Loot` | Menjelajah radius kecil di sekitar titik tempat perintah diberikan: mengambil resource, membuka container, dan mengangkut Treasure fisik yang sudah digali. Saat Bag penuh, AI menyetor ke kapal lalu kembali ke titik itu. Tool yang ditemukan **tidak** diambil, cukup ditandai (ping) untuk pemain. |
+| `Return` | Kembali ke kapal sekarang dan menyetor semua bawaan. Begitu pemain yang diikuti juga naik, AI otomatis kembali ke `Follow`, jadi tidak perlu diperintah ulang di pulau berikutnya. |
+
+- HUD juga punya satu tombol **`All Aboard`** untuk memanggil semua AI kembali ke kapal sekaligus.
+- Ditambah `Give Item` dan `Heal` yang sudah ada di Action Menu.
+- AI **tidak** mengemudi, menggali, mengambil peta, menyalakan Beacon, atau memilih tujuan. Keputusan besar tetap milik pemain.
+
+**Otak AI (skor prioritas, dinilai ulang ±4× per detik) *(AI)*:**
+1. **Bertahan hidup:** HP di bawah ambang → mundur ke dekat pemain atau kapal.
+2. **Lindungi yang tumbang:** ada musuh dalam radius dekat teman yang tumbang → lawan musuh itu dulu.
+3. **Revive:** dimulai bila area sudah aman, **atau** sisa waktu tumbang hampir habis (revive darurat walaupun berisiko). Pemain didahulukan daripada AI. Satu target hanya ditolong satu AI.
+4. **Lawan:** musuh yang menyerang pemain > musuh yang menyerang AI > musuh terdekat. AI tidak mengejar lebih jauh dari batas (*leash*) pemain atau titik loot.
+5. **Jalankan perintah aktif.**
+- AI yang tumbang bisa di-revive pemain atau AI lain. Bila timer habis, AI muncul lagi di kapal setelah jeda (tidak mati permanen). Treasure yang dibawa jatuh di tempat, sama seperti pemain.
+- Semua angka (radius, ambang HP, *leash*, jeda) ada di `AICrewConfig`.
+
+**Keseimbangan *(AI)*:** karena AI tidak menaikkan kesulitan, AI wajib lebih lemah daripada pemain: damage paket tool ±50% dari pemain dengan tier yang sama, tier paket = tier tool kru − 1 (minimal Tier 1), dan revive AI sama lamanya dengan pemain. Nilai lebih AI adalah **kenyamanan dan keamanan** (jaga kapal, angkut loot, revive), bukan kekuatan mentah. Crew AI berbayar unggul lewat gimmick, bukan stat besar, supaya tidak pay-to-win. Logika teknis: [[Dynamic_Algorithms]] 4.7.
 
 ## 2. Kategori Musuh & Aturan Serangan (Sinkronisasi Final)
 > [!IMPORTANT]

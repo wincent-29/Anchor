@@ -18,11 +18,13 @@
 | `TBD` | *(Contoh GDD: Repairman)* | Pirate | Early | +Max Wood Bag | — | TBD | TBD | `[ ] Draft` |
 | `TBD` | *(Contoh GDD: Vampire)* | Fantasy | High-Tier | Lifesteal saat serang | TBD | `10% Lifesteal` | `UnlockedLateGame` | `[ ] Draft` |
 
-## 2. Ship Crew AI (Permanen — Hanya di Kapal)
-> Simpan di DataStore Lobby. Mengisi Slot Player kosong atau Bonus AI Slot. Bisa di-reroll. **Hanya Ship Crew AI yang punya Role** (peran tetap di kapal).
+## 2. Ship Crew AI (Permanen — Kapal & Pulau)
+> Simpan di DataStore Lobby. Mengisi Slot Player kosong atau Bonus AI Slot. Bisa di-reroll. **Hanya Ship Crew AI yang punya Role.** Semua AI boleh ikut turun ke pulau; Role menentukan tugas di kapal **dan** paket tool tetap yang dipakai (AI tidak bisa mengambil tool). Perilaku & perintah: [[Entities_and_AI]] 1.1.
 
 | ID | Nama Crew AI | Fase Tema | Role (Peran di Kapal) | Gimmick & Base Stat | Harga (Pearl / Black Pearl / Robux) | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `Deckhand` *(AI: nama)* | Starter gratis (keputusan user 2026-12-18) | Pirate | *(AI)* Serba bisa: paket pedang pendek; di kapal mengusir musuh yang naik | Tanpa gimmick, stat dasar | Gratis | `[ ] Draft` |
+| `TBD` | *(AI: contoh)* Boarder | Pirate | Paket pedang; di darat menarik perhatian musuh | TBD | TBD | `[ ] Draft` |
 | `TBD` | *(Contoh GDD: Cannoneer AI)* | Pirate | Meriam otomatis | TBD | TBD | `[ ] Draft` |
 | `TBD` | *(Contoh GDD: Repair AI)* | Pirate | Tambal lubang pakai Kayu | TBD | TBD | `[ ] Draft` |
 

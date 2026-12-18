@@ -36,7 +36,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `TBD` | — | *(Contoh: `1→3→2` / `3→3→1`)* | — | — | `[ ] Draft` |
 
-> Kuota pulau disetujui user (2026-12-18) dan sama dengan `ModesConfig`. Global Timer diserahkan ke AI: mode yang lebih sulit dan berlayer lebih banyak diberi waktu lebih panjang. Timer belum ada di kode (dibuat bersama Final Siege).
+> Kuota pulau disetujui user (2026-12-18) dan sama dengan `ModesConfig`. Global Timer diserahkan ke AI: mode yang lebih sulit dan berlayer lebih banyak diberi waktu lebih panjang. Angkanya sudah di `ModesConfig.GlobalTimerMinutes`; timernya sendiri dibuat bersama Final Siege.
 
 ### Final Island (Layer Terluar — Terkunci Sampai Semua Pulau Selesai)
 | ID Prefab | Nama Final Island | Penjaga (Vessel/Darat) | Hadiah | Mode | Status |

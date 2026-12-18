@@ -297,7 +297,7 @@ Pengaruh mode kecil di Hard & Extreme, sejalan dengan keputusan user untuk wave.
 - **Ambang Aggressive Wave:** ikut skala pemain, supaya tambahan loot tidak otomatis membuat wave lebih sering atau lebih kuat.
 - **Musuh:** frekuensi dan HP hanya berubah minimal.
 
-**Status: belum selesai.** Loot, musuh, dan ambang wave sudah jalan (greybox), tetapi semua angka *(AI)* menunggu penilaian user, belum dites dengan 2+ pemain sungguhan, dan pemain AFK masih ikut dihitung (menunggu C22).
+**Status: belum selesai.** Loot, musuh, dan ambang wave sudah jalan (greybox), tetapi semua angka *(AI)* menunggu penilaian user, baru dites dengan 2 klien lokal, dan pemain AFK masih ikut dihitung (menunggu C22).
 **Config:** `CrewScalingConfig`. Rumus di `Server/CrewScaling`. `n` = jumlah anggota kru di sesi (bukan yang sedang online), jadi loot tidak turun saat ada yang terputus.
 
 ```text

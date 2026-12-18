@@ -89,10 +89,11 @@ function IslandPlanner.new(
 		local marks, markLuck = rollCount(random, content.Marks, rewardBias)
 		sessionLuck = math.clamp(sessionLuck + (containerLuck + toolLuck + markLuck) / 3, -1, 1)
 		-- Musuh: mode sulit & layer luar condong banyak; tidak dipengaruhi keberuntungan sesi.
-		local enemies =
+		local enemies, _, averageEnemies =
 			rollCount(random, content.Enemies, (layer - FIRST_ISLAND_LAYER) * biasConfig.PerLayer - modeBias)
 		-- Setelah keberuntungan sesi dihitung, supaya tambahan karena ukuran kru tidak dianggap beruntung.
 		tools += CrewScaling.extraTools(random, averageTools, players, scalingConfig)
+		enemies += CrewScaling.extraEnemies(random, averageEnemies, players, scalingConfig)
 		return { Containers = containers, Tools = tools, Marks = marks, Enemies = enemies }
 	end
 	return planner

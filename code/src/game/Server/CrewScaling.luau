@@ -1,6 +1,6 @@
 --!strict
 -- Rumus Multiplayer Scaling (hitungan murni). Angka: CrewScalingConfig.
--- Dipakai pengisi pulau, container, Treasure, Aggressive Wave, dan simulasi balancing.
+-- Dipakai pengisi pulau, container, Treasure, musuh, Aggressive Wave, dan simulasi balancing.
 -- `settings` = Config.CrewScaling, atau angka percobaan dari simulasi.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -8,6 +8,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 
 local FIRST_ISLAND_LAYER = 2
+
+export type ShipSpawn = { ChancePerCell: { [number]: number }, MaxPerLayer: { [number]: number } }
 
 export type Settings = typeof(Config.CrewScaling)
 
@@ -27,6 +29,29 @@ end
 -- Tool tambahan di satu pulau. `average` = jumlah tool rata-rata pulau itu untuk 1 pemain.
 function CrewScaling.extraTools(random: Random, average: number, players: number, settings: Settings): number
 	return roundRandom(random, average * bonus(players, settings.PerExtraPlayer.Tools))
+end
+
+-- Musuh darat tambahan di satu pulau. `average` = jumlah musuh rata-rata pulau itu untuk 1 pemain.
+function CrewScaling.extraEnemies(random: Random, average: number, players: number, settings: Settings): number
+	return roundRandom(random, average * bonus(players, settings.PerExtraPlayer.EnemyCount))
+end
+
+-- EnemiesConfig.ShipSpawn untuk satu undian layer: peluang per sel dan batas kapal sama-sama naik.
+function CrewScaling.shipSpawn(random: Random, spawn: ShipSpawn, players: number, settings: Settings): ShipSpawn
+	local multiplier = 1 + bonus(players, settings.PerExtraPlayer.EnemyCount)
+	local scaled: ShipSpawn = { ChancePerCell = {}, MaxPerLayer = {} }
+	for layer, chance in spawn.ChancePerCell do
+		scaled.ChancePerCell[layer] = math.min(chance * multiplier, 1)
+	end
+	for layer, limit in spawn.MaxPerLayer do
+		scaled.MaxPerLayer[layer] = roundRandom(random, limit * multiplier)
+	end
+	return scaled
+end
+
+-- Pengali HP musuh darat & kapal Roaming (kapal wave tidak memakainya).
+function CrewScaling.enemyHealth(players: number, settings: Settings): number
+	return 1 + bonus(players, settings.PerExtraPlayer.EnemyHealth)
 end
 
 -- Pengali isi container & jatuhan.

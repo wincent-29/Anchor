@@ -55,9 +55,14 @@ function EnemyFactory.folder(): Folder
 	return folder :: Folder
 end
 
--- HP x pengali layer (layer tanpa angka memakai layer di bawahnya).
-function EnemyFactory.scaledHealth(base: number, layer: number, layerHealth: { [number]: number }?): number
-	return math.ceil(base * LayerValue.get(layerHealth or EnemiesConfig.LayerHealth, layer, 1))
+-- HP x pengali layer (layer tanpa angka memakai layer di bawahnya) x pengali ukuran kru (CrewScaling.enemyHealth).
+function EnemyFactory.scaledHealth(
+	base: number,
+	layer: number,
+	crewMultiplier: number,
+	layerHealth: { [number]: number }?
+): number
+	return math.ceil(base * LayerValue.get(layerHealth or EnemiesConfig.LayerHealth, layer, 1) * crewMultiplier)
 end
 
 local function part(name: string, size: Vector3, color: Color3, group: string): Part

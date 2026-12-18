@@ -347,7 +347,7 @@ local function buildWorld()
 	header("WORLD")
 	row({ command("Reveal All X", "RevealMaps"), command("Refill Containers", "RefillContainers") })
 	row({ command("Restock Merchants", "RestockMerchants") })
-	-- Loot & ambang wave seolah kru berisi sekian orang; isi pulau dibagi ulang.
+	-- Loot, musuh, & ambang wave seolah kru berisi sekian orang; isi pulau & kapal Roaming dibagi ulang.
 	local sizeBox, readSize = numberBox("CrewSize", DevConfig.CrewSize)
 	row({
 		button("Test Crew Size", function()

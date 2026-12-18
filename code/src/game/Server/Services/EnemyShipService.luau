@@ -15,6 +15,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
+local CrewScaling = require(script.Parent.Parent.CrewScaling)
 local EnemyFactory = require(script.Parent.Parent.Enemies.EnemyFactory)
 local ShipBrain = require(script.Parent.Parent.Enemies.ShipBrain)
 local ShipPhysics = require(script.Parent.Parent.World.ShipPhysics)
@@ -23,6 +24,7 @@ local CannonballService = require(script.Parent.CannonballService)
 local CombatService = require(script.Parent.CombatService)
 local ContainerService = require(script.Parent.ContainerService)
 local EnemyRewardService = require(script.Parent.EnemyRewardService)
+local GameSessionService = require(script.Parent.GameSessionService)
 local ShipService = require(script.Parent.ShipService)
 local WorldService = require(script.Parent.WorldService)
 
@@ -42,6 +44,7 @@ local pending: { Pending } = {}
 local rects: { ShipBrain.Rect }? = nil
 local generation = 0
 local populated: { [number]: boolean } = {} -- layer yang kapalnya sudah dibagi
+local populateBatch = 0 -- naik tiap kali kapal Roaming dibagi ulang
 local serial = 0
 local respawnClock = 0
 
@@ -148,7 +151,8 @@ local function spawnShip(position: Vector3, yaw: number, options: SpawnOptions):
 	local shipId = options.ShipId or ShipSpawn.ShipId
 	local definition = EnemiesConfig.Ships[shipId]
 	local layer = HexGrid.layerAt(position.X, position.Z, HexRadius)
-	local maxHealth = options.MaxHealth or EnemyFactory.scaledHealth(definition.Health, layer)
+	local crewMultiplier = CrewScaling.enemyHealth(GameSessionService:GetCrewSize(), Config.CrewScaling)
+	local maxHealth = options.MaxHealth or EnemyFactory.scaledHealth(definition.Health, layer, crewMultiplier)
 	local cframe = CFrame.new(position.X, WorldConfig.SeaLevel + Config.Ships.Physics.FloatOffset, position.Z)
 		* CFrame.Angles(0, yaw, 0)
 	local model, hull = EnemyFactory.ship(shipId, definition, cframe, maxHealth, layer)
@@ -231,15 +235,17 @@ local function populate(layer: number)
 		return
 	end
 	populated[layer] = true
+	local batch = populateBatch
 	local cells: { any } = {}
 	for _, cell in data.Cells do
 		if cell.Kind == "Empty" and cell.Layer == layer then
 			table.insert(cells, cell)
 		end
 	end
-	local count = ShipPlanner.populate(random, cells, layer, ShipSpawn, function(cell)
-		-- Layer terkunci lagi selagi kapal dicicil (panel developer): sisanya batal.
-		local point = if populated[layer] then pointInCell(cell, layer) else nil
+	local spawnRules = CrewScaling.shipSpawn(random, ShipSpawn, GameSessionService:GetCrewSize(), Config.CrewScaling)
+	local count = ShipPlanner.populate(random, cells, layer, spawnRules, function(cell)
+		-- Layer terkunci lagi atau dibagi ulang selagi kapal dicicil (panel developer): sisanya batal.
+		local point = if populated[layer] and batch == populateBatch then pointInCell(cell, layer) else nil
 		if not point then
 			return false
 		end
@@ -333,6 +339,19 @@ function EnemyShipService:Remove(ship: ShipBrain.Ship)
 	ships[ship.Model] = nil
 	CombatService:Unregister(ship.Model)
 	ship.Model:Destroy()
+end
+
+-- Alat uji (DevService): bagi ulang kapal Roaming semua layer terbuka. Kapal wave tidak disentuh.
+function EnemyShipService:Repopulate()
+	populateBatch += 1
+	for _, ship in table.clone(ships) do
+		if not ship.Wave then
+			EnemyShipService:Remove(ship)
+		end
+	end
+	table.clear(pending)
+	table.clear(populated)
+	syncLayers()
 end
 
 -- Hull kapal musuh yang sedang menyerang: kapal wave, yang mengejar, atau yang sudah rusak. Kapal lain dibiarkan

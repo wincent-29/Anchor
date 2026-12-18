@@ -536,7 +536,7 @@ local HANDLERS: { [string]: Handler } = {
 		player:SetAttribute("DevSpawnPoints", shown == true)
 		return true, nil
 	end,
-	-- value = ukuran kru pura-pura; 0 = ukuran asli. Isi pulau langsung dibagi ulang.
+	-- value = ukuran kru pura-pura; 0 = ukuran asli. Isi pulau & kapal Roaming langsung dibagi ulang.
 	CrewSize = function(_, size)
 		local limits = DevConfig.CrewSize
 		if size ~= 0 and not Guard.isIntegerInRange(size, limits.Min, limits.Max) then
@@ -544,6 +544,7 @@ local HANDLERS: { [string]: Handler } = {
 		end
 		GameSessionService:SetCrewSizeOverride(if size == 0 then nil else size)
 		IslandContentService:Populate()
+		EnemyShipService:Repopulate()
 		return true, nil
 	end,
 	RerollIslands = function()

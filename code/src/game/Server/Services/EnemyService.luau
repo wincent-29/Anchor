@@ -12,12 +12,14 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local CrewScaling = require(script.Parent.Parent.CrewScaling)
 local EnemyFactory = require(script.Parent.Parent.Enemies.EnemyFactory)
 local LandBrain = require(script.Parent.Parent.Enemies.LandBrain)
 local Targets = require(script.Parent.Parent.Enemies.Targets)
 local CombatService = require(script.Parent.CombatService)
 local ContainerService = require(script.Parent.ContainerService)
 local EnemyRewardService = require(script.Parent.EnemyRewardService)
+local GameSessionService = require(script.Parent.GameSessionService)
 
 local EnemiesConfig = Config.Enemies
 local LandSpawn = EnemiesConfig.LandSpawn
@@ -85,7 +87,8 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model)
 	EnemyFactory.ensureCollisionGroups()
 
 	local layer = (island:GetAttribute("Layer") or 1) :: number
-	local maxHealth = EnemyFactory.scaledHealth(definition.Health, layer)
+	local crewMultiplier = CrewScaling.enemyHealth(GameSessionService:GetCrewSize(), Config.CrewScaling)
+	local maxHealth = EnemyFactory.scaledHealth(definition.Health, layer, crewMultiplier)
 	local point = cframe.Position
 	local model = EnemyFactory.land(enemyId, definition, point, random:NextNumber(0, 2 * math.pi), maxHealth, layer)
 	local root = model.PrimaryPart :: BasePart

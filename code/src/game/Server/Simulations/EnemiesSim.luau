@@ -1,5 +1,5 @@
 --!strict
--- Simulasi jumlah musuh: musuh darat (A7) + kapal Roaming (A8), beserta HP, Gold, dan jatuhannya.
+-- Simulasi jumlah musuh: musuh darat (A7) + kapal Roaming (A8) + Multiplayer Scaling (B2), beserta HP, Gold, dan jatuhannya.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -44,6 +44,7 @@ local function run(config: any, inputs: { [string]: any }): { SimTypes.Row }
 	local groups = MapSampler.groups(inputs.Mode)
 	local enemies = config.Enemies
 	local crewMultiplier = CrewScaling.resources(inputs.Players, config.CrewScaling)
+	local healthMultiplier = CrewScaling.enemyHealth(inputs.Players, config.CrewScaling)
 
 	local function add(layer: number, name: string, amount: number)
 		stats.add(groups[1], name, amount)
@@ -59,7 +60,7 @@ local function run(config: any, inputs: { [string]: any }): { SimTypes.Row }
 		local kinds = config.IslandContent.Types[island.Type].EnemyKinds
 		for _ = 1, island.Plan.Enemies do
 			local enemy = enemies.Land[IslandPlanner.pick(island.Random, kinds)]
-			local health = EnemyFactory.scaledHealth(enemy.Health, island.Layer, enemies.LayerHealth)
+			local health = EnemyFactory.scaledHealth(enemy.Health, island.Layer, healthMultiplier, enemies.LayerHealth)
 			add(island.Layer, enemy.DisplayName, 1)
 			add(island.Layer, LAND_HP, health)
 			add(island.Layer, GOLD, enemy.Gold)
@@ -71,8 +72,9 @@ local function run(config: any, inputs: { [string]: any }): { SimTypes.Row }
 
 	local function addShips(layer: number, cells: { any }, random: Random)
 		local ship = enemies.Ships[SHIP_ID]
-		local health = EnemyFactory.scaledHealth(ship.Health, layer, enemies.LayerHealth)
-		for _ = 1, ShipPlanner.populate(random, cells, layer, enemies.ShipSpawn, alwaysFits) do
+		local health = EnemyFactory.scaledHealth(ship.Health, layer, healthMultiplier, enemies.LayerHealth)
+		local spawnRules = CrewScaling.shipSpawn(random, enemies.ShipSpawn, inputs.Players, config.CrewScaling)
+		for _ = 1, ShipPlanner.populate(random, cells, layer, spawnRules, alwaysFits) do
 			add(layer, ship.DisplayName, 1)
 			add(layer, SHIP_HP, health)
 			add(layer, GOLD, ship.Gold)
@@ -139,7 +141,7 @@ local sections: { SimTypes.Section } = {
 		Path = "CrewScaling.PerExtraPlayer",
 		Min = 0,
 		Max = 10,
-		Only = { "Resources" },
+		Only = { "EnemyCount", "EnemyHealth", "Resources" },
 	},
 	{ Title = "Land Enemy Drop", Path = "Resources.Loot.EnemyDrop", Min = 0, Max = 1000 },
 	{ Title = "Ship Wreckage", Path = "Resources.Loot.Wreckage", Min = 0, Max = 1000 },

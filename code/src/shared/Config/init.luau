@@ -29,6 +29,7 @@ return Freeze.deep({
 	Resources = require(script.ResourcesConfig),
 	Session = require(script.SessionConfig),
 	Ships = require(script.ShipsConfig),
+	Shop = require(script.ShopConfig),
 	Sim = require(script.SimConfig),
 	Tools = require(script.ToolsConfig),
 	Treasure = require(script.TreasureConfig),

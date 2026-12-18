@@ -30,6 +30,8 @@ local infoModal: GuiObject
 local infoTitle: TextLabel
 local infoBody: TextLabel
 local badges: { [string]: GuiObject } = {}
+-- Aksi tombol menu yang didaftarkan controller lain (mis. ShopController). Tanpa aksi = info "segera hadir".
+local menuActions: { [string]: () -> () } = {}
 
 local function find(parent: Instance, name: string): any
 	return parent:WaitForChild(name)
@@ -38,14 +40,20 @@ end
 -- ===== Modal info (placeholder fitur yang belum ada) =====
 
 -- Tampilkan modal info (dipakai controller lain untuk fitur yang belum dibangun).
-function LobbyHudController.showInfo(title: string, body: string)
+-- `stack` = tampil di atas layar lain yang sedang terbuka (mis. Shop) tanpa menutupnya.
+function LobbyHudController.showInfo(title: string, body: string, stack: boolean?)
 	if not infoModal then
 		return
 	end
 	HudMotion.hidePopover(logbookMenu)
 	infoTitle.Text = title
 	infoBody.Text = body
-	HudMotion.openModal(infoModal)
+	HudMotion.openModal(infoModal, stack)
+end
+
+-- Daftarkan aksi tombol menu (nama tombol di MENU_BUTTONS, mis. "ShopButton"). Boleh dipanggil saat Init.
+function LobbyHudController.setMenuAction(buttonName: string, action: () -> ())
+	menuActions[buttonName] = action
 end
 
 local function comingSoon(title: string): () -> ()
@@ -133,7 +141,15 @@ local function wireHud(playerGui: Instance)
 				HudMotion.togglePopover(logbookMenu)
 			end)
 		else
-			button.Activated:Connect(comingSoon(entry[3]))
+			local fallback = comingSoon(entry[3])
+			button.Activated:Connect(function()
+				local action = menuActions[entry[2]]
+				if action then
+					action()
+				else
+					fallback()
+				end
+			end)
 		end
 	end
 

@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Wireframe Panel Lobby v2 — Shop, Classes, Inventory</title>
+<style>
+  :root { --ink:#2b2b2b; --mid:#8a8a8a; --soft:#d9d9d9; --bg:#f1f1f1; --pin:#c0392b; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:32px 40px 80px; background:#e6e6e6; color:var(--ink); font:14px/1.45 "Segoe UI", system-ui, sans-serif; }
+  h1 { margin:0 0 4px; font-size:24px; }
+  h2 { margin:48px 0 6px; font-size:19px; border-top:2px solid #bbb; padding-top:20px; }
+  .sub { color:#555; margin:0 0 14px; max-width:1180px; }
+  .row { display:flex; gap:24px; align-items:flex-start; flex-wrap:wrap; }
+  .frame { position:relative; width:960px; height:540px; background:var(--bg); border:2px solid var(--ink); border-radius:4px; overflow:hidden; flex:none; }
+  .frame.mobile { width:812px; height:375px; }
+  .frame .tag { position:absolute; left:8px; bottom:6px; font-size:11px; color:var(--mid); }
+  .b { position:absolute; border:1.5px solid var(--ink); background:#fff; border-radius:3px; padding:6px 8px; font-size:12px; overflow:hidden; }
+  .b.g { background:var(--soft); }
+  .b.dash { border-style:dashed; background:transparent; }
+  .b.dark { background:#555; color:#fff; border-color:#333; }
+  .b.cta { background:#333; color:#fff; text-align:center; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .b.lock { background:#e9e9e9; color:var(--mid); border-style:dashed; }
+  .b.sel { outline:3px solid #333; outline-offset:1px; }
+  .b.center { display:flex; align-items:center; justify-content:center; text-align:center; flex-direction:column; color:#666; }
+  .b.bg { inset:0; width:auto; height:auto; border:none; border-radius:0; background:#bdbdbd; color:#555; }
+  .t { font-weight:700; font-size:12px; margin-bottom:2px; }
+  .s { font-size:11px; color:#666; }
+  .pin { position:absolute; width:20px; height:20px; border-radius:50%; background:var(--pin); color:#fff; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; z-index:5; box-shadow:0 0 0 2px #fff; }
+  .chips { display:flex; gap:4px; flex-wrap:wrap; margin-bottom:6px; }
+  .chip { border:1px solid #333; border-radius:10px; padding:1px 7px; font-size:11px; background:#fff; }
+  .chip.on { background:#333; color:#fff; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:5px; }
+  .card { border:1px solid #555; border-radius:3px; padding:4px; background:#fafafa; font-size:11px; min-height:54px; position:relative; }
+  .card.on { outline:2.5px solid #333; }
+  .card.lk { color:#999; border-style:dashed; }
+  .card .ic { height:22px; background:var(--soft); border-radius:2px; margin-bottom:3px; }
+  .badge { position:absolute; top:3px; right:3px; font-size:9px; background:#333; color:#fff; padding:0 4px; border-radius:6px; }
+  .line { display:flex; justify-content:space-between; font-size:11px; border-bottom:1px dotted #bbb; padding:2px 0; }
+  .up { font-weight:700; }
+  .notes { width:420px; flex:1 1 360px; max-width:560px; }
+  .notes ol { margin:0; padding-left:22px; }
+  .notes li { margin-bottom:6px; }
+  .notes li::marker { color:var(--pin); font-weight:700; }
+  .ai { color:#7a4f00; font-style:italic; }
+  .ok { background:#e5f3e5; border:1px solid #8bc48b; padding:8px 12px; border-radius:4px; margin-top:10px; }
+  .q { background:#fff7d6; border:1px solid #e0c860; padding:8px 12px; border-radius:4px; margin-top:10px; }
+  .flow { display:grid; grid-template-columns:repeat(3, auto); gap:6px 18px; align-items:center; background:#fff; border:2px solid var(--ink); padding:14px 18px; border-radius:4px; width:max-content; }
+  .flow .src { border:1.5px solid #333; padding:3px 8px; border-radius:3px; background:#f6f6f6; }
+  .flow .dst { border:1.5px solid #333; padding:3px 8px; border-radius:3px; background:#333; color:#fff; }
+  .flow .arr { color:#888; }
+  .pips { letter-spacing:2px; font-size:12px; }
+  table.odds { width:100%; border-collapse:collapse; font-size:11px; }
+  table.odds td { border-bottom:1px dotted #bbb; padding:1px 2px; }
+  .toggle { display:inline-block; width:30px; height:16px; border-radius:8px; background:#333; position:relative; vertical-align:middle; }
+  .toggle::after { content:""; position:absolute; right:2px; top:2px; width:12px; height:12px; border-radius:50%; background:#fff; }
+</style>
+</head>
+<body>
+
+<h1>Wireframe Panel Lobby v2 — Shop, Classes, Inventory</h1>
+<p class="sub">Tata letak saja (abu-abu). Style C dipasang di Figma setelah tata letak ini disetujui. Frame = layar PC 1280×720 diperkecil; versi HP di bagian akhir. Nama barang & angka = <b>contoh</b>. Teks in-game bahasa Inggris. <span class="ai">(AI)</span> = usulanku.<br>
+<b>Berubah dari v1:</b> semua Crew AI ditunda (tab Crew & Inventory/Crew AI dihapus) · Black Pearl punya modal sendiri · reroll per buah · toggle outfit class · Staging berlaku satu sesi.</p>
+
+<h2>0. Peta Pintu Masuk</h2>
+<div class="flow">
+  <span class="src">HUD <b>Shop</b></span><span class="arr">→</span><span class="dst">Shop · tab terakhir dibuka</span>
+  <span class="src">Post <b>Shipwright</b> (dermaga)</span><span class="arr">→</span><span class="dst">Shop · tab Ship</span>
+  <span class="src">Post <b>Mystic</b></span><span class="arr">→</span><span class="dst">Shop · tab Mystic</span>
+  <span class="src">Post <b>Black Market</b></span><span class="arr">→</span><span class="dst">Shop · tab Premium</span>
+  <span class="src">Tombol <b>+</b> Black Pearl (CurrencyHud)</span><span class="arr">→</span><span class="dst">modal Black Pearls (Frame 4)</span>
+  <span class="src">Black Pearl kurang saat beli/reroll</span><span class="arr">→</span><span class="dst">tanya singkat → modal Black Pearls</span>
+  <span class="src">HUD <b>Classes</b></span><span class="arr">→</span><span class="dst">Classes (3D Stage karakter)</span>
+  <span class="src">Staging <b>ClassButton</b></span><span class="arr">→</span><span class="dst">menu pilih cepat (sudah ada) + baris "All Classes" → Classes</span>
+  <span class="src">HUD <b>Inventory</b></span><span class="arr">→</span><span class="dst">Inventory (kapal 3D, simpan permanen)</span>
+  <span class="src">Staging <b>Customize Ship</b> (host)</span><span class="arr">→</span><span class="dst">Inventory · mode Staging (satu sesi)</span>
+  <span class="src">Staging <b>Offer Components</b> (anggota)</span><span class="arr">→</span><span class="dst">modal Offer (Frame 7)</span>
+</div>
+<p class="sub" style="margin-top:10px">Recruiter Crew Hall belum dipasang ke UI (Crew AI ditunda).</p>
+
+<!-- =============================== SHOP: SHIP =============================== -->
+<h2>1. Shop · tab Ship (Shipwright)</h2>
+<p class="sub">Pemain baru langsung punya <b>Starter Hull, Helm, Sail, dan 2 Cannon</b>. Setelah itu semua komponen dibeli <b>satuan</b>; tidak ada paket kapal.</p>
+<div class="row">
+<div class="frame">
+  <div class="b g" style="left:12px;top:10px;width:70px;height:30px;text-align:center">✕ Close</div>
+  <div class="b dark" style="left:380px;top:8px;width:200px;height:34px;text-align:center;font-size:16px;font-weight:700">SHOP</div>
+  <div class="b g" style="left:700px;top:10px;width:120px;height:30px">◉ Pearl 12,450</div>
+  <div class="b g" style="left:826px;top:10px;width:122px;height:30px">◆ Black Pearl 35 <b>+</b></div>
+  <div class="b" style="left:330px;top:50px;width:300px;height:30px;display:flex;gap:6px;align-items:center;justify-content:center;padding:3px">
+    <span class="chip on">Ship</span><span class="chip">Mystic</span><span class="chip">Premium</span>
+  </div>
+  <div class="b" style="left:12px;top:92px;width:258px;height:420px">
+    <div class="chips"><span class="chip">Hull</span><span class="chip">Helm</span><span class="chip">Sail</span><span class="chip on">Cannon</span><span class="chip">Figurehead</span><span class="chip">Skins</span></div>
+    <div class="grid2">
+      <div class="card"><div class="ic"></div><b>Starter Cannon</b><br><span class="s">Owned ×2</span><span class="badge">EQUIPPED</span></div>
+      <div class="card on"><div class="ic"></div><b>Long Cannon</b><br>◉ 1,200</div>
+      <div class="card"><div class="ic"></div><b>Twin Cannon</b><br>◉ 2,800</div>
+      <div class="card"><div class="ic"></div><b>Mortar</b><br>◉ 4,500</div>
+      <div class="card lk"><div class="ic"></div>🔒 <b>Bone Cannon</b><br><span class="s">Win Hard once</span></div>
+      <div class="card lk"><div class="ic"></div>🔒 <b>Gold Cannon</b><br><span class="s">Premium</span></div>
+    </div>
+  </div>
+  <div class="b dash center" style="left:282px;top:92px;width:384px;height:350px"><b>3D STAGE</b>komponen berputar di atas panggung kayu<br><span class="s">seret untuk memutar · cubit/scroll untuk zoom</span></div>
+  <div class="b g center" style="left:282px;top:452px;width:384px;height:60px"><span class="s"><b>[ Preview on my ship ]</b> → kamera pindah ke kapal di slip-mu</span></div>
+  <div class="b" style="left:678px;top:92px;width:270px;height:420px">
+    <div class="t" style="font-size:15px">Long Cannon</div>
+    <div class="s">Cannon · Pirate · Tier 2</div>
+    <div class="s" style="margin:6px 0">"A longer barrel for longer shots."</div>
+    <div class="line"><span>Damage</span><span>60 → <span class="up">75 (+15)</span></span></div>
+    <div class="line"><span>Reload</span><span>3.0s → <span class="up">2.8s</span></span></div>
+    <div class="line"><span>Range</span><span>= sama</span></div>
+    <div class="s" style="margin-top:6px">Dibanding: <b>Starter Cannon</b> (terpasang)</div>
+    <div class="s" style="margin-top:8px">Fits <b>Cannon slot</b> · your ship has <b>2</b></div>
+    <div class="b g" style="left:10px;top:250px;width:248px;height:34px;display:flex;align-items:center;justify-content:space-between">Quantity <span>[ − ]  1  [ + ]</span></div>
+    <div class="b cta" style="left:10px;top:296px;width:248px;height:48px">BUY · ◉ 1,200</div>
+    <div class="s" style="position:absolute;left:12px;top:352px;width:246px">Sudah punya → <b>[ Equip in Inventory ]</b>. Pearl kurang → tombol abu-abu "Need 350 more Pearl".</div>
+  </div>
+  <span class="pin" style="left:4px;top:86px">1</span>
+  <span class="pin" style="left:274px;top:86px">2</span>
+  <span class="pin" style="left:670px;top:86px">3</span>
+  <span class="pin" style="left:670px;top:290px">4</span>
+  <span class="pin" style="left:274px;top:446px">5</span>
+  <span class="tag">Frame 1 · Shop / Ship · PC</span>
+</div>
+<div class="notes"><ol>
+  <li><b>Kategori</b> = 5 jenis komponen + <b>Skins</b> (untuk Transmog; dibeli di sini, dipakai di Inventory). Kartu menandai <i>Owned ×N</i>, <i>EQUIPPED</i>, atau 🔒 + alasan.</li>
+  <li><b>3D Stage</b>: kamera ke panggung tersembunyi (transisi glow <code>SH-03</code>), HUD lain ditarik keluar.</li>
+  <li><b>Detail</b>: stat dibanding komponen yang terpasang.</li>
+  <li><b>Jumlah</b> hanya untuk Cannon & Sail. <span class="ai">(AI) Batas beli = slot terbesar Hull yang dimiliki.</span></li>
+  <li><span class="ai">(AI)</span> <b>Preview on my ship</b>, boleh dibuang kalau terlalu repot.</li>
+</ol>
+<div class="ok"><b>Keputusan:</b> paket awal otomatis saat join; Hull & lainnya dijual satuan, tanpa kategori paket.</div>
+</div>
+</div>
+
+<!-- =============================== SHOP: MYSTIC =============================== -->
+<h2>2. Shop · tab Mystic (Buff & Reroll)</h2>
+<p class="sub">Reroll <b>hanya</b> di sini. Dua sub-tab: Buffs dan Reroll. Max level tiap buff berbeda.</p>
+<div class="row">
+<div class="frame">
+  <div class="b g" style="left:12px;top:10px;width:70px;height:30px;text-align:center">✕ Close</div>
+  <div class="b dark" style="left:380px;top:8px;width:200px;height:34px;text-align:center;font-size:16px;font-weight:700">SHOP</div>
+  <div class="b g" style="left:700px;top:10px;width:120px;height:30px">◉ Pearl 12,450</div>
+  <div class="b g" style="left:826px;top:10px;width:122px;height:30px">◆ Black Pearl 35 <b>+</b></div>
+  <div class="b" style="left:330px;top:50px;width:300px;height:30px;display:flex;gap:6px;align-items:center;justify-content:center;padding:3px">
+    <span class="chip">Ship</span><span class="chip on">Mystic</span><span class="chip">Premium</span>
+  </div>
+  <div class="b" style="left:12px;top:92px;width:180px;height:60px;padding:4px"><span class="chip on">Buffs</span> <span class="chip">Reroll</span><div class="s" style="margin-top:4px">sub-tab</div></div>
+  <div class="b" style="left:12px;top:162px;width:560px;height:350px">
+    <div class="t">Permanent Buffs</div>
+    <div class="b" style="left:8px;top:28px;width:540px;height:52px"><b>Sturdy Hands</b> <span class="s">— +5% repair speed per level</span><br><span class="pips">■■■□□□□□□□</span> <span class="s">Lv 3 / 10</span><div class="b cta" style="right:6px;left:auto;top:8px;width:130px;height:34px">UPGRADE ◉ 600</div></div>
+    <div class="b sel" style="left:8px;top:88px;width:540px;height:52px"><b>Sea Legs</b> <span class="s">— +3% walk speed on ship</span><br><span class="pips">■□□□□</span> <span class="s">Lv 1 / 5</span><div class="b cta" style="right:6px;left:auto;top:8px;width:130px;height:34px">UPGRADE ◉ 400</div></div>
+    <div class="b" style="left:8px;top:148px;width:540px;height:52px"><b>Deep Pockets</b> <span class="s">— +1 Backpack slot</span><br><span class="pips">■■■</span> <span class="s">MAX</span><div class="b g" style="right:6px;left:auto;top:8px;width:130px;height:34px;text-align:center">MAXED</div></div>
+    <div class="b" style="left:8px;top:208px;width:540px;height:52px"><b>Captain's Luck</b> <span class="s">— Premium · +5% chest tier</span><br><span class="pips">□□□</span> <span class="s">Lv 0 / 3</span><div class="b cta" style="right:6px;left:auto;top:8px;width:130px;height:34px">R$ 99</div></div>
+    <div class="s" style="position:absolute;left:10px;bottom:6px">Buff tidak bisa di-reroll (aturan vault).</div>
+  </div>
+  <div class="b dash center" style="left:584px;top:92px;width:364px;height:200px"><b>3D STAGE kecil</b>NPC Mystic + bola kristal<br><span class="s">berpendar saat Upgrade / Reroll</span></div>
+  <div class="b" style="left:584px;top:302px;width:364px;height:210px">
+    <div class="t">Sea Legs · Lv 1 → 2</div>
+    <div class="line"><span>Walk speed on ship</span><span>+3% → <span class="up">+6%</span></span></div>
+    <div class="line"><span>Cost</span><span>◉ 400</span></div>
+    <div class="line"><span>Next levels</span><span>◉ 700 · 1,100 · 1,600</span></div>
+  </div>
+  <span class="pin" style="left:4px;top:86px">1</span>
+  <span class="pin" style="left:4px;top:156px">2</span>
+  <span class="pin" style="left:576px;top:86px">3</span>
+  <span class="tag">Frame 2a · Shop / Mystic / Buffs · PC</span>
+</div>
+<div class="notes"><ol>
+  <li>Sub-tab <b>Buffs</b> & <b>Reroll</b>.</li>
+  <li>Baris buff: efek per level, pips sepanjang max level buff itu, tombol upgrade di baris. Buff Premium memakai harga Robux.</li>
+  <li><span class="ai">(AI)</span> NPC Mystic kecil yang berpendar saat beli.</li>
+</ol>
+<div class="ok"><b>Keputusan:</b> max level berbeda per buff.</div>
+</div>
+</div>
+
+<div class="row" style="margin-top:24px">
+<div class="frame">
+  <div class="b g" style="left:12px;top:10px;width:70px;height:30px;text-align:center">✕ Close</div>
+  <div class="b dark" style="left:380px;top:8px;width:200px;height:34px;text-align:center;font-size:16px;font-weight:700">SHOP</div>
+  <div class="b g" style="left:826px;top:10px;width:122px;height:30px">◆ Black Pearl 35 <b>+</b></div>
+  <div class="b" style="left:330px;top:50px;width:300px;height:30px;display:flex;gap:6px;align-items:center;justify-content:center;padding:3px">
+    <span class="chip">Ship</span><span class="chip on">Mystic</span><span class="chip">Premium</span>
+  </div>
+  <div class="b" style="left:12px;top:92px;width:180px;height:60px;padding:4px"><span class="chip">Buffs</span> <span class="chip on">Reroll</span></div>
+  <div class="b" style="left:12px;top:162px;width:250px;height:350px">
+    <div class="chips"><span class="chip">Classes</span><span class="chip on">Components</span></div>
+    <div class="card" style="margin-bottom:5px"><b>Starter Cannon</b> ×1<br><span class="s">Damage 60 · base</span></div>
+    <div class="card on" style="margin-bottom:5px"><b>Starter Cannon</b> ×1<br><span class="s">Damage 66 · rerolled</span></div>
+    <div class="card" style="margin-bottom:5px"><b>Long Cannon</b> ×2<br><span class="s">Damage 75 · base</span></div>
+    <div class="s">Barang yang statnya sama ditumpuk (×2). Begitu satu buah di-reroll, ia jadi baris sendiri.</div>
+  </div>
+  <div class="b dash center" style="left:274px;top:92px;width:330px;height:250px"><b>BOLA KRISTAL 3D</b>barang terpilih melayang di dalamnya<br><span class="s">animasi putar saat Reroll</span></div>
+  <div class="b" style="left:274px;top:352px;width:330px;height:100px">
+    <div class="t">Current: Damage <b>66</b></div>
+    <div class="s">Roll range 55 – 72</div>
+    <div class="s">Reroll satu buah saja; buah lain tidak berubah.</div>
+  </div>
+  <div class="b cta" style="left:274px;top:462px;width:330px;height:50px">REROLL · ◆ 5</div>
+  <div class="b" style="left:616px;top:92px;width:332px;height:250px">
+    <div class="t">Odds</div>
+    <table class="odds">
+      <tr><td>55 – 59</td><td>35%</td></tr>
+      <tr><td>59 – 63</td><td>30%</td></tr>
+      <tr><td>63 – 67</td><td>20%</td></tr>
+      <tr><td>67 – 70</td><td>11%</td></tr>
+      <tr><td>70 – 72</td><td>4%</td></tr>
+    </table>
+    <div class="s" style="margin-top:6px">Wajib tampil sebelum roll (aturan paid random item Roblox).</div>
+  </div>
+  <div class="b g" style="left:616px;top:352px;width:332px;height:160px">
+    <div class="t">Locked states</div>
+    <div class="s">• Belum menang Hard: "Unlocks after winning Hard once"</div>
+    <div class="s">• Class Proficiency kurang: "Reach Proficiency 5"</div>
+    <div class="s">• PolicyService melarang: "Rerolls are not available in your region"</div>
+    <div class="s">• Black Pearl kurang: tombol tetap aktif → tanya singkat → modal Black Pearls</div>
+  </div>
+  <span class="pin" style="left:4px;top:156px">1</span>
+  <span class="pin" style="left:266px;top:86px">2</span>
+  <span class="pin" style="left:608px;top:86px">3</span>
+  <span class="pin" style="left:608px;top:346px">4</span>
+  <span class="tag">Frame 2b · Shop / Mystic / Reroll · PC</span>
+</div>
+<div class="notes"><ol>
+  <li>Pilih barang milikmu: Classes / Components. <b>Satu baris = sekumpulan buah dengan stat sama</b>; buah hasil reroll yang berbeda jadi baris sendiri.</li>
+  <li>Bola kristal = panggung. Satu tombol <b>REROLL · ◆ harga</b>, berlaku untuk satu buah.</li>
+  <li><b>Tabel peluang</b> dalam persen.</li>
+  <li>Kondisi terkunci dengan kalimat pendek.</li>
+</ol>
+<div class="ok"><b>Keputusan:</b> reroll per buah; stat sama → ditumpuk, stat beda → baris sendiri. Berlaku juga di Inventory.</div>
+</div>
+</div>
+
+<div class="row" style="margin-top:24px">
+<div class="frame">
+  <div class="b bg center">(Shop di belakang, diredupkan + blur)</div>
+  <div class="b" style="left:230px;top:90px;width:500px;height:360px">
+    <div class="t" style="text-align:center;font-size:16px">The crystal shows…</div>
+    <div class="b" style="left:20px;top:44px;width:210px;height:200px;text-align:center"><div class="s">OLD</div><div style="font-size:30px;font-weight:700;margin-top:40px">66</div><div class="s">Damage</div></div>
+    <div class="b sel" style="left:268px;top:44px;width:210px;height:200px;text-align:center"><div class="s">NEW</div><div style="font-size:30px;font-weight:700;margin-top:40px">70</div><div class="s">Damage · ▲ +4</div></div>
+    <div class="b g center" style="left:20px;top:262px;width:210px;height:56px"><b>KEEP OLD</b></div>
+    <div class="b cta" style="left:268px;top:262px;width:210px;height:56px">USE NEW</div>
+  </div>
+  <span class="pin" style="left:222px;top:84px">1</span>
+  <span class="pin" style="left:252px;top:346px">2</span>
+  <span class="tag">Frame 2c · Hasil Reroll · PC</span>
+</div>
+<div class="notes"><ol>
+  <li>Lama & baru berdampingan. Lebih buruk ▼ merah, lebih baik ▲ emas + kilau.</li>
+  <li>Wajib pilih <b>Keep Old / Use New</b>. <span class="ai">(AI) Tidak bisa ditutup dengan ✕; keluar game = otomatis Keep Old.</span></li>
+</ol></div>
+</div>
+
+<!-- =============================== SHOP: PREMIUM =============================== -->
+<h2>3. Shop · tab Premium (Black Market)</h2>
+<p class="sub">Paket Black Pearl <b>tidak</b> dijual di sini (lihat Frame 4).</p>
+<div class="row">
+<div class="frame">
+  <div class="b g" style="left:12px;top:10px;width:70px;height:30px;text-align:center">✕ Close</div>
+  <div class="b dark" style="left:380px;top:8px;width:200px;height:34px;text-align:center;font-size:16px;font-weight:700">SHOP</div>
+  <div class="b g" style="left:826px;top:10px;width:122px;height:30px">◆ Black Pearl 35 <b>+</b></div>
+  <div class="b" style="left:330px;top:50px;width:300px;height:30px;display:flex;gap:6px;align-items:center;justify-content:center;padding:3px">
+    <span class="chip">Ship</span><span class="chip">Mystic</span><span class="chip on">Premium</span>
+  </div>
+  <div class="b" style="left:12px;top:92px;width:936px;height:150px">
+    <div class="b dash center" style="left:8px;top:8px;width:300px;height:132px">gambar/3D paket</div>
+    <div style="position:absolute;left:324px;top:14px"><div class="t" style="font-size:16px">Starter Bundle</div><div class="s">Tier 1 weapon at every spawn (sesuai vault: Monetisasi)</div><div class="s">Sekali beli · label "BEST VALUE"</div></div>
+    <div class="b cta" style="right:10px;left:auto;top:40px;width:180px;height:56px">R$ 199</div>
+  </div>
+  <div class="b" style="left:12px;top:252px;width:460px;height:260px">
+    <div class="t">Premium Ship Parts</div>
+    <div class="grid2" style="grid-template-columns:repeat(3,1fr)">
+      <div class="card"><div class="ic"></div><b>Gold Cannon</b><br>R$ 249</div>
+      <div class="card"><div class="ic"></div><b>Royal Hull</b><br>R$ 499</div>
+      <div class="card"><div class="ic"></div><b>Phoenix Sail</b><br>R$ 349</div>
+    </div>
+    <div class="s" style="margin-top:6px">Klik = panel detail seperti tab Ship (stat banding).</div>
+  </div>
+  <div class="b" style="left:484px;top:252px;width:464px;height:260px">
+    <div class="t">Premium Buffs & Cosmetics</div>
+    <div class="card" style="margin-bottom:5px"><b>Captain's Luck</b> · R$ 99 / level</div>
+    <div class="card" style="margin-bottom:5px"><b>Golden Skins</b> · R$ 149</div>
+    <div class="card lk"><b>Server Boost</b> · <span class="s">menunggu desain (Inbox 12)</span></div>
+  </div>
+  <span class="pin" style="left:4px;top:86px">1</span>
+  <span class="pin" style="left:4px;top:246px">2</span>
+  <span class="pin" style="left:476px;top:246px">3</span>
+  <span class="tag">Frame 3 · Shop / Premium · PC</span>
+</div>
+<div class="notes"><ol>
+  <li><b>Paket utama</b> sebagai spanduk lebar.</li>
+  <li>Part kapal premium (tidak dijual di tab lain).</li>
+  <li>Buff premium (data sama dengan Mystic) & kosmetik.</li>
+</ol>
+<div class="q"><b>Catatan:</b> Starter Bundle Robux kubiarkan sesuai vault (senjata Tier 1 tiap spawn), beda dari paket awal gratis saat join. Bilang kalau mau dibuang.</div>
+</div>
+</div>
+
+<!-- =============================== BLACK PEARL =============================== -->
+<h2>4. Modal Black Pearls</h2>
+<p class="sub">Hanya terbuka lewat tombol <b>+</b> di CurrencyHud, atau setelah pemain setuju di pertanyaan "Black Pearl kurang".</p>
+<div class="row">
+<div class="frame">
+  <div class="b bg center" style="justify-content:flex-start;padding-top:8px">(layar sebelumnya, diredupkan + blur)</div>
+  <div class="b" style="left:24px;top:150px;width:260px;height:190px">
+    <div class="t">A · Tanya singkat</div>
+    <div class="s" style="margin:6px 0 10px">muncul saat Black Pearl kurang</div>
+    <div style="font-size:13px"><b>Short 3 Black Pearls.</b><br>Get more?</div>
+    <div class="b cta" style="left:10px;top:118px;width:115px;height:44px">GET MORE</div>
+    <div class="b g center" style="left:135px;top:118px;width:115px;height:44px"><b>NOT NOW</b></div>
+  </div>
+  <div class="b" style="left:320px;top:40px;width:620px;height:460px">
+    <div class="t" style="font-size:16px;text-align:center">B · BLACK PEARLS</div>
+    <div class="s" style="text-align:center">You have ◆ 35 · Need ◆ 3 more (hanya bila dibuka dari A)</div>
+    <div class="b" style="left:16px;top:70px;width:136px;height:200px;text-align:center"><div style="height:80px;background:#d9d9d9;margin-bottom:6px"></div>◆ 20<div class="b cta" style="left:8px;top:140px;width:116px;height:40px">R$ 49</div></div>
+    <div class="b sel" style="left:164px;top:70px;width:136px;height:200px;text-align:center"><div style="height:80px;background:#d9d9d9;margin-bottom:6px"></div>◆ 60<div class="s">POPULAR</div><div class="b cta" style="left:8px;top:140px;width:116px;height:40px">R$ 129</div></div>
+    <div class="b" style="left:312px;top:70px;width:136px;height:200px;text-align:center"><div style="height:80px;background:#d9d9d9;margin-bottom:6px"></div>◆ 150<div class="s">+10% bonus</div><div class="b cta" style="left:8px;top:140px;width:116px;height:40px">R$ 299</div></div>
+    <div class="b" style="left:460px;top:70px;width:136px;height:200px;text-align:center"><div style="height:80px;background:#d9d9d9;margin-bottom:6px"></div>◆ 400<div class="s">+20% bonus</div><div class="b cta" style="left:8px;top:140px;width:116px;height:40px">R$ 699</div></div>
+    <div class="b g" style="left:16px;top:290px;width:580px;height:70px"><div class="t">Also from</div><div class="s">Quests · Events · Black Pearl Chest (rare, in voyages)</div></div>
+    <div class="b g center" style="left:230px;top:384px;width:160px;height:44px"><b>✕ CLOSE</b></div>
+  </div>
+  <span class="pin" style="left:16px;top:144px">1</span>
+  <span class="pin" style="left:312px;top:34px">2</span>
+  <span class="pin" style="left:328px;top:324px">3</span>
+  <span class="tag">Frame 4 · Black Pearls · PC</span>
+</div>
+<div class="notes"><ol>
+  <li><b>Tanya singkat</b> saat Black Pearl kurang (beli atau reroll). GET MORE membuka modal B, NOT NOW menutup.</li>
+  <li><b>Modal Black Pearls</b>: 4 paket, tiap tombol harga membuka prompt pembelian Roblox. Setelah berhasil, angka di CurrencyHud naik dengan animasi (<code>countTo</code>). Kalau dibuka dari A dan Black Pearl sudah cukup, pemain kembali ke barang yang tadi.</li>
+  <li><span class="ai">(AI)</span> Baris kecil "Also from" supaya pemain tahu Black Pearl juga bisa didapat gratis.</li>
+</ol>
+<div class="ok"><b>Keputusan:</b> Black Pearl tidak tampil di tab Premium; hanya lewat tombol + dan tanya singkat.</div>
+</div>
+</div>
+
+<!-- =============================== CLASSES =============================== -->
+<h2>5. Classes (3D Stage karakter)</h2>
+<p class="sub">Class dibeli dan dipakai di sini. Reroll stat class tetap di Mystic. Outfit pengenal class bisa dimatikan.</p>
+<div class="row">
+<div class="frame">
+  <div class="b g" style="left:12px;top:10px;width:70px;height:30px;text-align:center">✕ Close</div>
+  <div class="b dark" style="left:380px;top:8px;width:200px;height:34px;text-align:center;font-size:16px;font-weight:700">CLASSES</div>
+  <div class="b g" style="left:700px;top:10px;width:120px;height:30px">◉ Pearl 12,450</div>
+  <div class="b g" style="left:826px;top:10px;width:122px;height:30px">◆ Black Pearl 35 <b>+</b></div>
+  <div class="b" style="left:12px;top:60px;width:220px;height:452px">
+    <div class="chips"><span class="chip on">All</span><span class="chip">Owned</span><span class="chip">Pirate</span><span class="chip">Fantasy</span></div>
+    <div class="card" style="margin-bottom:5px"><b>Deckhand</b><span class="badge">EQUIPPED</span><br><span class="s">Starter · Prof 4</span></div>
+    <div class="card on" style="margin-bottom:5px"><b>Repairman</b><br><span class="s">Early · ◉ 2,500</span></div>
+    <div class="card" style="margin-bottom:5px"><b>Gunner</b><span class="badge">OWNED</span><br><span class="s">Early · Prof 2</span></div>
+    <div class="card lk" style="margin-bottom:5px">🔒 <b>Vampire</b><br><span class="s">High-Tier · Win Hard once</span></div>
+    <div class="card lk">🔒 <b>???</b><br><span class="s">Coming soon</span></div>
+  </div>
+  <div class="b dash center" style="left:244px;top:60px;width:440px;height:390px"><b>3D STAGE</b>avatar pemain + outfit pengenal class (topi/selempang/aksesori)<br>pose idle khas class<br><span class="s">seret untuk memutar</span></div>
+  <div class="b" style="left:252px;top:68px;width:180px;height:30px;font-size:11px">Show class outfit <span class="toggle"></span></div>
+  <div class="b cta" style="left:340px;top:460px;width:250px;height:52px">BUY · ◉ 2,500</div>
+  <div class="b" style="left:696px;top:60px;width:252px;height:452px">
+    <div class="t" style="font-size:15px">Repairman</div>
+    <div class="s">Pirate · Early</div>
+    <div class="t" style="margin-top:8px">Passive</div>
+    <div class="s">+50% Wood in Backpack · patches holes 20% faster</div>
+    <div class="t" style="margin-top:8px">Active Skill</div>
+    <div class="s">— hanya class High-Tier</div>
+    <div class="t" style="margin-top:8px">Stats</div>
+    <div class="line"><span>Patch speed</span><span>+20%</span></div>
+    <div class="line"><span>Wood capacity</span><span>×1.5</span></div>
+    <div class="t" style="margin-top:8px">Proficiency</div>
+    <div class="b g" style="left:10px;top:310px;width:230px;height:16px;padding:0"><div style="width:40%;height:100%;background:#555"></div></div>
+    <div class="s" style="position:absolute;left:12px;top:330px;width:228px">Lv 2 → 3 · grows by playing this class<br>Reroll at the Mystic from Proficiency 5</div>
+    <div class="s" style="position:absolute;left:12px;top:390px;width:228px"><b>[ Try at Training Dummy ]</b> <span class="ai">(AI, setelah LB-18 ada)</span></div>
+  </div>
+  <span class="pin" style="left:4px;top:54px">1</span>
+  <span class="pin" style="left:236px;top:100px">2</span>
+  <span class="pin" style="left:332px;top:454px">3</span>
+  <span class="pin" style="left:688px;top:54px">4</span>
+  <span class="tag">Frame 5 · Classes · PC</span>
+</div>
+<div class="notes"><ol>
+  <li>Daftar class dengan filter dan status.</li>
+  <li><b>Avatar pemain sendiri</b> + outfit pengenal class. Toggle <b>Show class outfit</b> on/off. <span class="ai">(AI) Satu pengaturan untuk semua class, tersimpan di profil, dan berlaku di Lobby & Main Game. Bila off, avatar tampil biasa.</span></li>
+  <li>Satu tombol: <b>BUY</b> → <b>EQUIP</b> → <b>EQUIPPED</b>. Saat Staging, EQUIP langsung mengganti class untuk pelayaran itu.</li>
+  <li>Passive, Active Skill (High-Tier), stat, Proficiency + petunjuk ke Mystic.</li>
+</ol>
+<div class="ok"><b>Keputusan:</b> class boleh punya outfit pengenal, wajib ada toggle on/off.</div>
+</div>
+</div>
+
+<!-- =============================== INVENTORY =============================== -->
+<h2>6. Inventory (pasang komponen, Transmog, Nameplate)</h2>
+<p class="sub">Memasang komponen, Transmog, dan Ship Nameplate di sini. Di luar Staging semua perubahan tersimpan permanen.</p>
+<div class="row">
+<div class="frame">
+  <div class="b g" style="left:12px;top:10px;width:70px;height:30px;text-align:center">✕ Close</div>
+  <div class="b dark" style="left:380px;top:8px;width:200px;height:34px;text-align:center;font-size:16px;font-weight:700">INVENTORY</div>
+  <div class="b g" style="left:700px;top:10px;width:248px;height:30px">⚓ "The Salty Gull" ✎</div>
+  <div class="b" style="left:12px;top:60px;width:230px;height:452px">
+    <div class="t">Cannon 1 — your parts</div>
+    <div class="card" style="margin-bottom:5px"><b>Starter Cannon</b> ×1<br><span class="s">Damage 60 · base</span><span class="badge">IN SLOT 2</span></div>
+    <div class="card" style="margin-bottom:5px"><b>Starter Cannon</b> ×1<br><span class="s">Damage 66 · rerolled</span><span class="badge">IN SLOT 1</span></div>
+    <div class="card on" style="margin-bottom:5px"><b>Long Cannon</b> ×2<br><span class="s">Damage 75 · Reload 2.8s</span></div>
+    <div class="card lk" style="margin-bottom:5px">Twin Cannon<br><span class="s">Not owned · <u>Shop</u></span></div>
+    <div class="s" style="margin-top:6px">Hanya part yang cocok dengan slot terpilih. Stat sama = ditumpuk.</div>
+  </div>
+  <div class="b dash center" style="left:254px;top:60px;width:452px;height:362px"><b>3D STAGE · kapalmu</b><span class="s">seret = putar · ketuk penanda slot</span></div>
+  <div class="b" style="left:300px;top:130px;width:62px;height:24px;font-size:10px;text-align:center">Figurehead +</div>
+  <div class="b" style="left:440px;top:100px;width:48px;height:24px;font-size:10px;text-align:center">Sail 1</div>
+  <div class="b sel" style="left:400px;top:240px;width:60px;height:24px;font-size:10px;text-align:center">Cannon 1</div>
+  <div class="b" style="left:520px;top:240px;width:60px;height:24px;font-size:10px;text-align:center">Cannon 2</div>
+  <div class="b" style="left:610px;top:180px;width:44px;height:24px;font-size:10px;text-align:center">Helm</div>
+  <div class="b" style="left:450px;top:330px;width:48px;height:24px;font-size:10px;text-align:center">Hull</div>
+  <div class="b g" style="left:254px;top:432px;width:452px;height:80px">
+    <div class="t">Ship totals</div>
+    <div class="s">HP 1200 · Speed 18 · Cannons 2/2 · Sails 1/1 · Crew 4 · Storage 24</div>
+    <div class="s" style="margin-top:4px">Angka berubah ▲/▼ saat memilih part, sebelum dipasang.</div>
+  </div>
+  <div class="b" style="left:718px;top:60px;width:230px;height:452px">
+    <div class="t">Cannon 1</div>
+    <div class="s">Now: Starter Cannon (66)</div>
+    <div class="line"><span>Damage</span><span>66 → <span class="up">75</span></span></div>
+    <div class="line"><span>Reload</span><span>3.0 → <span class="up">2.8s</span></span></div>
+    <div class="b cta" style="left:10px;top:110px;width:208px;height:44px">EQUIP</div>
+    <div class="t" style="margin-top:124px">Look (Transmog)</div>
+    <div class="b g" style="left:10px;top:196px;width:208px;height:30px">Starter Cannon ▼</div>
+    <div class="s" style="position:absolute;left:12px;top:232px;width:206px">Stat dari part ini, tampilan dari skin/part lain milikmu.</div>
+    <div class="b g" style="left:10px;top:280px;width:208px;height:30px;text-align:center">Apply look to all cannons</div>
+    <div class="s" style="position:absolute;left:12px;top:320px;width:206px">Reroll stat: hanya di Mystic.</div>
+  </div>
+  <span class="pin" style="left:4px;top:54px">1</span>
+  <span class="pin" style="left:246px;top:54px">2</span>
+  <span class="pin" style="left:246px;top:426px">3</span>
+  <span class="pin" style="left:710px;top:54px">4</span>
+  <span class="pin" style="left:692px;top:4px">5</span>
+  <span class="tag">Frame 6 · Inventory · PC</span>
+</div>
+<div class="notes"><ol>
+  <li>Part yang cocok dengan slot terpilih. <b>Stat sama ditumpuk, hasil reroll berbeda jadi baris sendiri</b>, dengan tanda slot yang dipakai.</li>
+  <li><b>Kapal 3D</b> dengan penanda slot; jumlah penanda Cannon/Sail mengikuti Hull, slot kosong bertanda "+".</li>
+  <li><b>Total kapal</b> ▲/▼.</li>
+  <li><b>EQUIP</b>, lalu <b>Look</b> (Transmog) + "Apply look to all cannons" <span class="ai">(AI)</span>.</li>
+  <li><b>Nameplate</b>: ketuk pena → isian, disaring <code>TextService</code> di server.</li>
+</ol>
+<div class="ok"><b>Keputusan:</b> Transmog & Nameplate di Inventory. Ganti ke Hull dengan slot lebih sedikit → part yang tidak muat dilepas otomatis, dengan peringatan dulu ("2 cannons will be unequipped").</div>
+</div>
+</div>
+
+<!-- =============================== STAGING =============================== -->
+<h2>7. Staging · Customize Ship (host) & Offer Components (anggota)</h2>
+<p class="sub">Semua perubahan di Staging <b>hanya untuk satu sesi</b>. Setelah pelayaran, kapal host kembali ke susunan permanennya dan part pinjaman kembali ke pemiliknya.</p>
+<div class="row">
+<div class="frame">
+  <div class="b bg center" style="background:#cfcfcf;color:#666">Layar Inventory (Frame 6) — mode Staging</div>
+  <div class="b dark" style="left:230px;top:50px;width:500px;height:34px;text-align:center">This voyage only · changes reset after · <b>[ DONE ]</b></div>
+  <div class="b" style="left:12px;top:100px;width:230px;height:160px">
+    <div class="t">Offered by crew</div>
+    <div class="card" style="margin-bottom:5px"><b>Long Cannon</b> · from Alex<br><span class="s">for Cannon 2</span></div>
+    <div class="s">Part tawaran kru tampil dengan nama pemiliknya.</div>
+  </div>
+  <div class="b" style="left:640px;top:300px;width:308px;height:212px">
+    <div class="t">Toast di layar host</div>
+    <div class="b" style="left:10px;top:28px;width:288px;height:90px"><b>Alex</b> offers <b>Long Cannon</b> for Cannon 2<div class="b cta" style="left:6px;top:46px;width:130px;height:34px">ACCEPT</div><div class="b g center" style="left:146px;top:46px;width:130px;height:34px">DECLINE</div></div>
+    <div class="s" style="position:absolute;left:12px;top:128px;width:284px">Berlaku 60 dtk seperti request Staging lain. Accept = langsung terpasang.</div>
+  </div>
+  <div class="b" style="left:12px;top:300px;width:300px;height:212px">
+    <div class="t">Modal "Offer Components" (anggota)</div>
+    <div class="card" style="margin-bottom:4px"><b>Long Cannon</b> ×1 → slot: <u>Cannon 2 ▼</u></div>
+    <div class="card" style="margin-bottom:4px"><b>Storm Sail</b> ×1 → slot: <u>Sail 1 ▼</u></div>
+    <div class="b cta" style="left:10px;top:150px;width:280px;height:44px">OFFER TO CAPTAIN</div>
+  </div>
+  <span class="pin" style="left:222px;top:44px">1</span>
+  <span class="pin" style="left:4px;top:94px">2</span>
+  <span class="pin" style="left:4px;top:294px">3</span>
+  <span class="pin" style="left:632px;top:294px">4</span>
+  <span class="tag">Frame 7 · Staging · PC</span>
+</div>
+<div class="notes"><ol>
+  <li>Host membuka Inventory yang sama dengan pita <b>"This voyage only"</b> + DONE kembali ke CrewBar.</li>
+  <li>Part tawaran kru di daftar kiri dengan nama pemiliknya.</li>
+  <li>Anggota memilih part + slot tujuan, lalu <b>Offer to Captain</b>.</li>
+  <li>Host mendapat toast Accept/Decline.</li>
+</ol>
+<div class="ok"><b>Keputusan:</b> part tawaran dipinjam satu sesi. <span class="ai">(AI, dari jawaban "satu sesi aja") Perubahan host di Staging juga hanya satu sesi; perubahan permanen dibuat lewat Inventory di luar Staging.</span></div>
+</div>
+</div>
+
+<!-- =============================== MOBILE =============================== -->
+<h2>8. Versi HP (contoh: Shop / Ship)</h2>
+<p class="sub">Layar pendek (&lt; 500 px). Pola sama untuk Classes & Inventory: panggung 3D di tengah, daftar jadi carousel bawah, detail di kanan.</p>
+<div class="row">
+<div class="frame mobile">
+  <div class="b g" style="left:10px;top:8px;width:56px;height:44px;text-align:center">✕</div>
+  <div class="b" style="left:10px;top:60px;width:56px;height:160px;padding:3px;font-size:10px;text-align:center">⚓<br>Ship<br><br>✦<br>Mystic<br><br>★<br>Prem.</div>
+  <div class="b g" style="left:600px;top:8px;width:200px;height:30px;font-size:11px">◉ 12,450 · ◆ 35 +</div>
+  <div class="b" style="left:78px;top:8px;width:500px;height:30px;padding:3px"><span class="chip">Hull</span> <span class="chip">Helm</span> <span class="chip">Sail</span> <span class="chip on">Cannon</span> <span class="chip">Figure</span> <span class="chip">Skins</span></div>
+  <div class="b dash center" style="left:78px;top:46px;width:440px;height:200px"><b>3D STAGE</b></div>
+  <div class="b" style="left:78px;top:256px;width:440px;height:110px;display:flex;gap:6px;padding:6px">
+    <div class="card" style="flex:1"><div class="ic"></div>Starter<br>×2</div>
+    <div class="card on" style="flex:1"><div class="ic"></div>Long<br>◉1,200</div>
+    <div class="card" style="flex:1"><div class="ic"></div>Twin<br>◉2,800</div>
+    <div class="card lk" style="flex:1"><div class="ic"></div>🔒</div>
+    <div class="s" style="align-self:center">← geser →</div>
+  </div>
+  <div class="b" style="left:530px;top:46px;width:272px;height:320px">
+    <div class="t">Long Cannon</div>
+    <div class="line"><span>Damage</span><span>60 → 75</span></div>
+    <div class="line"><span>Reload</span><span>3.0 → 2.8s</span></div>
+    <div class="b cta" style="left:10px;top:250px;width:250px;height:56px">BUY · ◉ 1,200</div>
+  </div>
+  <span class="pin" style="left:4px;top:56px">1</span>
+  <span class="pin" style="left:72px;top:250px">2</span>
+  <span class="pin" style="left:524px;top:40px">3</span>
+  <span class="tag">Frame 8 · Shop / Ship · HP 812×375</span>
+</div>
+<div class="notes"><ol>
+  <li>Tab utama jadi <b>rel ikon kiri</b>.</li>
+  <li>Daftar barang jadi <b>carousel bawah</b>.</li>
+  <li>Detail kanan, tombol beli besar di bawah. Semua tombol ≥ 44 px.</li>
+</ol></div>
+</div>
+
+<h2>Ditunda</h2>
+<ul>
+  <li><b>Crew AI</b> (tab Crew, Recruiter, slot kru di Inventory). Sudah diputuskan: urutan kru cadangan untuk kursi kosong <b>diatur pemain</b>.</li>
+  <li>Logbook (Profile, Codes, Settings, Updates, How to Play), Daily Quest, Hall of Fame.</li>
+  <li>Main Game: Blacksmith & Shipwright Fortress.</li>
+</ul>
+
+</body>
+</html>

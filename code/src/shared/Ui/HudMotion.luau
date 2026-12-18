@@ -400,11 +400,24 @@ local function slideEdgePanels(modal: GuiObject)
 	end
 end
 
+-- Layar penuh yang memperlihatkan dunia 3D (Attribute "KeepWorldVisible", mis. Shop dengan panggung 3D):
+-- tanpa blur/dim dan tanpa tilt; hanya sub-panel tepi yang meluncur. Dibuka di balik screenTransition.
+local function keepsWorld(modal: GuiObject): boolean
+	return modal:GetAttribute("KeepWorldVisible") == true
+end
+
 local function animateIn(modal: GuiObject, swapping: boolean)
 	local scale = motionScale(modal, "ModalScale")
 	local home = homeOf(modal)
 	modal.Visible = true
-	if swapping then
+	if keepsWorld(modal) then
+		cancel(scale, "Scale")
+		cancel(modal, "Tilt")
+		cancel(modal, "Move")
+		scale.Value = 1
+		modal.Rotation = 0
+		modal.Position = home
+	elseif swapping then
 		-- Swap: modal baru turun sedikit dari atas tanpa miring.
 		cancel(scale, "Scale")
 		cancel(modal, "Tilt")
@@ -437,6 +450,10 @@ local function animateOut(modal: GuiObject, motion: MotionInfo)
 	HudMotion.hideTooltip()
 	local token = (closeTokens[modal] or 0) + 1
 	closeTokens[modal] = token
+	if keepsWorld(modal) then
+		modal.Visible = false
+		return
+	end
 	cancel(modal, "Move")
 	local tween = play(motionScale(modal, "ModalScale"), "Scale", motion, { Value = Motion.ModalStartScale })
 	if modal:IsA("CanvasGroup") then
@@ -472,7 +489,9 @@ function HudMotion.openModal(modal: GuiObject, stack: boolean?)
 	closeTokens[modal] = (closeTokens[modal] or 0) + 1
 	if #modalStack == 1 and not swapping then
 		HudMotion.setHudHidden(true)
-		setBackdrop(true)
+		if not keepsWorld(modal) then
+			setBackdrop(true)
+		end
 	end
 	animateIn(modal, swapping)
 end

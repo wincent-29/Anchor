@@ -42,7 +42,7 @@ MapSampler.Sections = {
 		Min = 0,
 		Max = 24,
 		NumberLabel = "Layer %d",
-		Skip = { "LayerCount" },
+		Skip = { "LayerCount", "GlobalTimerMinutes" },
 	},
 	{
 		Title = "Island Type Weights",

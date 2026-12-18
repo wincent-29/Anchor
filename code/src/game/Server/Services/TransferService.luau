@@ -1,5 +1,5 @@
 --!strict
--- TransferService: satu aturan pindah resource untuk semua panel (container pulau, barrel kapal, teman kru).
+-- TransferService: satu aturan pindah resource untuk semua panel (container pulau, barrel kapal, teman kru, tas kru AI).
 -- Dipanggil InventoryActionService dengan { Target: Instance, Take: boolean, Resource: string? (nil = semua) }.
 -- Dari Bag teman kru tidak bisa diambil; hanya bisa memberi.
 
@@ -11,6 +11,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Stacks = require(ReplicatedStorage.Shared.Utils.Stacks)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local ContainerService = require(script.Parent.ContainerService)
+local CrewAiService = require(script.Parent.CrewAiService)
 local GameSessionService = require(script.Parent.GameSessionService)
 local InventoryService = require(script.Parent.InventoryService)
 local StorageService = require(script.Parent.StorageService)
@@ -35,6 +36,12 @@ local function resolve(player: Player, target: Instance, take: boolean): (Endpoi
 			return nil, "TooFar"
 		end
 		return InventoryService:GetEndpoint(target), nil
+	end
+	if target:IsA("Model") and CollectionService:HasTag(target, "CrewAi") then
+		if not CharacterCheck.isNear(player, target:GetPivot().Position, ResourcesConfig.Bag.GiveDistance) then
+			return nil, "TooFar"
+		end
+		return CrewAiService:GetBag(target), "Unavailable"
 	end
 	if target:IsA("BasePart") and CollectionService:HasTag(target, "ShipStorage") then
 		if not CharacterCheck.isNear(player, target.Position, ResourcesConfig.ShipStorageDistance) then

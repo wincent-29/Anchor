@@ -6,7 +6,8 @@
 -- Kontrak:
 --   ReplicatedStorage > Folder "CrewAi" > Configuration "<Id>" (nama sama dengan Model-nya di Workspace.World.CrewAi).
 --     Attribute RoleId, DisplayName, Index, Health, MaxHealth, State (nil | "Downed" | "Dead"), StateEndsAt,
---     Order, Status (kunci teks), Say & SayCount (ucapan), Mode ("Ship" | "Land" | "Transit").
+--     Order, Status (kunci teks), Say & SayCount (ucapan), Mode ("Ship" | "Land" | "Transit"),
+--     Item_<Resource> & Slots (isi tas; dipindahkan lewat Remote "InventoryAction" > Transfer, Target = Model AI).
 --   Remote "CrewAiAction" (order: "Follow" | "Guard" | "Loot" | "Return", id: string? (nil = semua AI)).
 
 local Players = game:GetService("Players")
@@ -17,13 +18,16 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Guard = require(ReplicatedStorage.Shared.Utils.Guard)
 local RateLimiter = require(ReplicatedStorage.Shared.Utils.RateLimiter)
+local Stacks = require(ReplicatedStorage.Shared.Utils.Stacks)
 local CrewAi = script.Parent.Parent.CrewAi
+local Bag = require(CrewAi.Bag)
 local Body = require(CrewAi.Body)
 local Brain = require(CrewAi.Brain)
 local Crew = require(CrewAi.Crew)
 local Deck = require(CrewAi.Deck)
 local Perception = require(CrewAi.Perception)
 local Places = require(CrewAi.Places)
+local Strength = require(CrewAi.Strength)
 local Types = require(CrewAi.Types)
 local Vitals = require(CrewAi.Vitals)
 local Fight = require(CrewAi.Actions.Fight)
@@ -122,42 +126,50 @@ function CrewAiService:Spawn(roleId: string, leader: Player?): (boolean, string?
 		return false, "CrewFull"
 	end
 	local id = `{roleId}_{spawned + 1}`
-	local body = Body.new(id, role.Color, role.WalkSpeed)
+	local body = Body.new(id, role.Color, CrewConfig.Stats.WalkSpeed)
 	if not body then
 		return false, "NoShip"
 	end
 	spawned += 1
+	local ability = Strength.ability(CrewConfig, role)
 
 	local status = Instance.new("Configuration")
 	status.Name = id
 	status:SetAttribute("RoleId", roleId)
 	status:SetAttribute("DisplayName", role.DisplayName)
 	status:SetAttribute("Index", spawned)
-	status:SetAttribute("Health", role.MaxHealth)
-	status:SetAttribute("MaxHealth", role.MaxHealth)
+	status:SetAttribute("Health", CrewConfig.Stats.MaxHealth)
+	status:SetAttribute("MaxHealth", CrewConfig.Stats.MaxHealth)
 	status:SetAttribute("Mode", body.Mode)
 	local crew: Types.Crew = {
 		Id = id,
 		Index = spawned,
 		DisplayName = role.DisplayName,
 		Role = role,
-		Tool = Config.Tools.Tools[role.Tool],
+		Ability = ability,
+		Melee = Config.Tools.Tools[CrewConfig.Kit.Melee],
+		Ranged = Config.Tools.Tools[CrewConfig.Kit.Ranged],
 		Body = body,
 		Status = status,
-		Health = role.MaxHealth,
+		Health = CrewConfig.Stats.MaxHealth,
 		State = nil,
 		Order = "Follow",
 		Leader = leader,
 		LootPoint = nil,
 		Delivering = false,
 		Bag = {},
+		Haul = {},
+		BagSlots = Strength.bagSlots(CrewConfig, ability),
 		Action = nil,
 		NextAttack = 0,
+		CombatAt = 0,
 		Work = nil,
 		RoamPoint = nil,
 		RoamAt = 0,
+		AttendSince = nil,
 		SaidAt = {},
 	}
+	Bag.attach(crew)
 	Crew.setOrder(crew, "Follow")
 	Crew.show(crew, "OnDeck")
 	status.Parent = folder
@@ -168,6 +180,7 @@ end
 function CrewAiService:Clear()
 	for _, crew in crews do
 		stopAction(crew)
+		Bag.detach(crew)
 		Vitals.forget(crew)
 		crew.Body.Model:Destroy()
 		crew.Status:Destroy()
@@ -199,6 +212,34 @@ function CrewAiService:Command(player: Player, order: Types.Order, id: string?):
 		end
 	end
 	return found, "NoCrew"
+end
+
+local function findByModel(model: Instance): Types.Crew?
+	for _, crew in crews do
+		if crew.Body.Model == model then
+			return crew
+		end
+	end
+	return nil
+end
+
+-- Tas AI ini untuk TransferService; nil bila bukan kru AI atau sedang menunggu muncul lagi.
+function CrewAiService:GetBag(model: Instance): Stacks.Endpoint?
+	local crew = findByModel(model)
+	return if crew and crew.State ~= "Dead" then Bag.endpoint(crew) else nil
+end
+
+-- Diberi makan pemain. Biaya & jarak diurus FoodService.
+function CrewAiService:Feed(model: Instance, amount: number): (boolean, string?)
+	local crew = findByModel(model)
+	if not crew or crew.State then
+		return false, "Unavailable"
+	end
+	if not Vitals.heal(crew, amount) then
+		return false, "CrewFullHealth"
+	end
+	Crew.say(crew, "Fed", 0)
+	return true, nil
 end
 
 -- Alat uji (DevService).

@@ -1,5 +1,5 @@
 --!strict
--- FoodService: makan Food dari Bag untuk memulihkan HP. Regenerasi HP bawaan Roblox dimatikan (Config) agar
+-- FoodService: makan Food dari Bag untuk memulihkan HP, atau memberikannya ke kru AI. Regenerasi HP bawaan Roblox dimatikan (Config) agar
 -- Food punya fungsi.
 
 local Players = game:GetService("Players")
@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
+local CrewAiService = require(script.Parent.CrewAiService)
 local InventoryService = require(script.Parent.InventoryService)
 
 local FoodConfig = Config.Resources.Food
@@ -61,6 +62,29 @@ function FoodService:Eat(player: Player): (boolean, string?)
 	lastEat[player] = now
 	humanoid.Health = math.min(humanoid.Health + FoodConfig.HealAmount, humanoid.MaxHealth)
 	return true, nil
+end
+
+-- Beri makan kru AI di dekat pemain dengan Food dari Bag-nya.
+function FoodService:FeedCrew(player: Player, model: Model): (boolean, string?)
+	if not CharacterCheck.aliveRoot(player) then
+		return false, "Unavailable"
+	end
+	if not CharacterCheck.isNear(player, model:GetPivot().Position, Config.Resources.Bag.GiveDistance) then
+		return false, "TooFar"
+	end
+	local now = os.clock()
+	if now - (lastEat[player] or 0) < FoodConfig.Cooldown then
+		return false, "Cooldown"
+	end
+	if InventoryService:GetAmount(player, "Food") < 1 then
+		return false, "NoFood"
+	end
+	local ok, problem = CrewAiService:Feed(model, FoodConfig.HealAmount)
+	if ok then
+		lastEat[player] = now
+		InventoryService:Remove(player, "Food", 1)
+	end
+	return ok, problem
 end
 
 return FoodService

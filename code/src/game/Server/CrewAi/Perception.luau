@@ -15,6 +15,7 @@ local Crew = require(script.Parent.Crew)
 local Places = require(script.Parent.Places)
 local Types = require(script.Parent.Types)
 local Vitals = require(script.Parent.Vitals)
+local Weapons = require(script.Parent.Weapons)
 
 local CrewConfig = Config.AICrew
 
@@ -149,8 +150,15 @@ function Perception.view(crew: Types.Crew, scene: Scene): (Types.View, Brain.Sit
 	end
 	local enemy: Model? = nil
 	local enemyDistance = math.huge
-	if body.Mode == "Land" or crew.Tool.Ranged then -- dari dek hanya tool jarak jauh yang berguna
+	if body.Mode == "Land" or Weapons.canShoot(crew) then
 		enemy, enemyDistance = nearestEnemy(scene.Enemies, position, leash)
+	end
+	-- Dari dek hanya musuh yang bisa ditembak; selain itu AI lebih berguna mengurus kapal.
+	if enemy and body.Mode ~= "Land" then
+		local inRange = enemyDistance <= CrewConfig.Brain.FightRange
+		if not inRange or not Weapons.clearShot(position, enemy:GetPivot().Position) then
+			enemy, enemyDistance = nil, math.huge
+		end
 	end
 
 	local target = pickDowned(crew, scene.Downed)
@@ -160,8 +168,8 @@ function Perception.view(crew: Types.Crew, scene: Scene): (Types.View, Brain.Sit
 		Downed = target,
 		LeaderPosition = leader,
 	}, {
-		HealthRatio = crew.Health / crew.Role.MaxHealth,
-		WalkSpeed = crew.Role.WalkSpeed,
+		HealthRatio = crew.Health / CrewConfig.Stats.MaxHealth,
+		WalkSpeed = CrewConfig.Stats.WalkSpeed,
 		EnemyDistance = enemyDistance,
 		Downed = if target
 			then {

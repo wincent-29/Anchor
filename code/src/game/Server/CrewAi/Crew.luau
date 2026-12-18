@@ -1,11 +1,9 @@
 --!strict
--- Alat bantu bersama untuk semua aksi kru AI: menuju tempat, pekerjaan berdurasi, klaim sasaran, ucapan, tas.
+-- Alat bantu bersama untuk semua aksi kru AI: menuju tempat, pekerjaan berdurasi, klaim sasaran, ucapan. Tas: modul Bag.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local Stacks = require(ReplicatedStorage.Shared.Utils.Stacks)
-local StorageService = require(script.Parent.Parent.Services.StorageService)
 local Body = require(script.Parent.Body)
 local Deck = require(script.Parent.Deck)
 local Places = require(script.Parent.Places)
@@ -13,7 +11,6 @@ local Types = require(script.Parent.Types)
 
 local CrewConfig = Config.AICrew
 local Transit = CrewConfig.Transit
-local ResourcesConfig = Config.Resources
 
 local SAY_COOLDOWN = 4 -- dtk sebelum ucapan yang sama diulang
 
@@ -32,7 +29,7 @@ function Crew.board(crew: Types.Crew): boolean
 	local hull = Deck.hull()
 	if body.Mode == "Land" and hull then
 		-- Lari mendekat dulu; cukup dekat atau sudah di tepi pulau = menyeberang.
-		if Body.walkLand(body, hull.Position, Transit.BoardDistance, crew.Role.WalkSpeed) then
+		if Body.walkLand(body, hull.Position, Transit.BoardDistance, CrewConfig.Stats.WalkSpeed) then
 			Body.transitToShip(body)
 		end
 	end
@@ -57,7 +54,7 @@ function Crew.travel(crew: Types.Crew, position: Vector3, stopDistance: number):
 			Body.stop(body)
 			return true
 		end
-		return Body.walkDeck(body, hull.CFrame:PointToObjectSpace(position), crew.Role.WalkSpeed)
+		return Body.walkDeck(body, hull.CFrame:PointToObjectSpace(position), CrewConfig.Stats.WalkSpeed)
 	end
 	if body.Mode == "Ship" or body.Ground ~= ground then
 		local back = body.Root.Position - position
@@ -66,7 +63,7 @@ function Crew.travel(crew: Types.Crew, position: Vector3, stopDistance: number):
 		Body.transitToLand(body, ground, position + offset)
 		return false
 	end
-	return Body.walkLand(body, position, stopDistance, crew.Role.WalkSpeed)
+	return Body.walkLand(body, position, stopDistance, CrewConfig.Stats.WalkSpeed)
 end
 
 -- ===== Pekerjaan berdurasi & klaim =====
@@ -89,6 +86,10 @@ end
 -- Satu sasaran hanya dikerjakan satu AI.
 function Crew.isFree(crew: Types.Crew, key: any): boolean
 	return claims[key] == nil or claims[key] == crew
+end
+
+function Crew.holds(crew: Types.Crew, key: any): boolean
+	return claims[key] == crew
 end
 
 -- Klaim `key`; klaim lama milik AI ini dilepas. false bila sudah milik AI lain.
@@ -122,10 +123,11 @@ function Crew.show(crew: Types.Crew, key: string)
 	crew.Status:SetAttribute("Status", key)
 end
 
--- `key` = kunci Text.CrewAi.Say di klien.
-function Crew.say(crew: Types.Crew, key: string)
+-- `key` = kunci Text.CrewAi.Say di klien. `cooldown` = dtk sebelum ucapan yang sama boleh diulang.
+function Crew.say(crew: Types.Crew, key: string, cooldown: number?)
 	local now = os.clock()
-	if now - (crew.SaidAt[key] or 0) < SAY_COOLDOWN then
+	local previous = crew.SaidAt[key]
+	if previous and now - previous < (cooldown or SAY_COOLDOWN) then
 		return
 	end
 	crew.SaidAt[key] = now
@@ -137,33 +139,6 @@ function Crew.setOrder(crew: Types.Crew, order: Types.Order)
 	crew.Order = order
 	crew.Delivering = false
 	crew.Status:SetAttribute("Order", order)
-end
-
--- ===== Tas =====
-
-local function stackSize(resource: string): number
-	return (ResourcesConfig.Items :: any)[resource].BarrelStack
-end
-
-function Crew.bagRoom(crew: Types.Crew, resource: string): number
-	return Stacks.room(crew.Bag, resource, stackSize, CrewConfig.Loot.BagSlots)
-end
-
--- Simpan isi tas ke stok kapal; yang tidak muat tetap di tas. true bila tas kosong.
-function Crew.deposit(crew: Types.Crew): boolean
-	if next(crew.Bag) == nil then
-		return true
-	end
-	local storage = StorageService:GetEndpoint()
-	for _, resource in ResourcesConfig.Order do
-		local held = crew.Bag[resource] or 0
-		local moved = math.min(held, storage.room(resource))
-		if moved > 0 then
-			storage.change(resource, moved)
-			crew.Bag[resource] = if held > moved then held - moved else nil
-		end
-	end
-	return next(crew.Bag) == nil
 end
 
 return Crew

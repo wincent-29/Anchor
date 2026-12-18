@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local AICrewTypes = require(ReplicatedStorage.Shared.Config.AICrewConfig)
 local ToolsTypes = require(ReplicatedStorage.Shared.Config.ToolsConfig)
 local Body = require(script.Parent.Body)
+local Strength = require(script.Parent.Strength)
 
 export type Order = "Follow" | "Guard" | "Loot" | "Return"
 
@@ -14,7 +15,9 @@ export type Crew = {
 	Index: number,
 	DisplayName: string,
 	Role: AICrewTypes.Role,
-	Tool: ToolsTypes.ToolInfo,
+	Ability: Strength.Ability, -- lengkap (Role.Ability + nilai netral)
+	Melee: ToolsTypes.ToolInfo, -- paket tool tetap, sama untuk semua Role
+	Ranged: ToolsTypes.ToolInfo,
 	Body: Body.Body,
 	Status: Configuration, -- keadaan yang dibaca klien (kontrak: CrewAiService)
 	Health: number,
@@ -23,13 +26,17 @@ export type Crew = {
 	Leader: Player?, -- pemain yang terakhir memberi perintah
 	LootPoint: Vector3?,
 	Delivering: boolean, -- Loot: sedang pulang menyetor
-	Bag: { [string]: number },
+	Bag: { [string]: number }, -- diubah hanya lewat modul Bag
+	Haul: { [string]: number }, -- bagian Bag yang berasal dari loot
+	BagSlots: number,
 	Action: string?, -- aksi Brain yang sedang berjalan
 	NextAttack: number,
+	CombatAt: number, -- os.clock terakhir menyerang atau terkena serangan
 	-- Pekerjaan berdurasi (menolong, menambal, membuka container); `Key` menandai sasarannya.
 	Work: { Key: any, EndsAt: number }?,
 	RoamPoint: Vector3?,
 	RoamAt: number,
+	AttendSince: number?, -- sejak kapan pemain berdiri di dekatnya (DeckWork)
 	SaidAt: { [string]: number },
 }
 

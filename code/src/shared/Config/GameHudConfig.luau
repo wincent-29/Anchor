@@ -76,6 +76,9 @@ return {
 		CompactCardHeight = 40,
 		Gap = 4,
 		ButtonTextSize = 18,
+		AbilityTextSize = 14,
+		MenuWidth = 300, -- menu perintah, 2 kolom tombol
+		MenuButtonHeight = 44,
 		MarkerSize = Vector2.new(170, 44),
 		MarkerHeight = 3.6, -- studs di atas pusat badan
 		MarkerDistance = 70,

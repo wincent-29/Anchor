@@ -55,6 +55,13 @@ local HANDLERS: { [string]: Handler } = {
 	Eat = function(player)
 		return FoodService:Eat(player)
 	end,
+	-- value = Model kru AI.
+	FeedCrew = function(player, model)
+		if typeof(model) ~= "Instance" or not model:IsA("Model") then
+			return false, "Invalid"
+		end
+		return FoodService:FeedCrew(player, model)
+	end,
 	-- value = { Target: Instance, Take: boolean, Resource: string? (nil = semua) }.
 	Transfer = function(player, request)
 		if type(request) ~= "table" or typeof(request.Target) ~= "Instance" or type(request.Take) ~= "boolean" then

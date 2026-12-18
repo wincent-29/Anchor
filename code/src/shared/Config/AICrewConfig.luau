@@ -2,14 +2,14 @@
 -- Ship Crew AI (vault Design/Entities_and_AI 1.1, Architecture/Dynamic_Algorithms 4.7). Angka awal *(AI)*.
 -- Role baru = 1 entri di Roles. Kru AI tidak pernah dihitung dalam ukuran kru (CrewScaling, wave, skor pulang).
 
+-- Role TIDAK membatasi tugas: semua AI bisa menambal, menembak meriam, bertarung, menolong, dan loot (keputusan user).
 export type Role = {
 	DisplayName: string,
 	Color: Color3, -- greybox: warna badan
-	Tool: string, -- paket tool tetap (ToolsConfig.Tools); angkanya ikut tool itu x ToolDamageRatio
-	MaxHealth: number,
-	WalkSpeed: number,
-	RepairSeconds: number, -- waktu menambal satu tingkat lubang
+	Ability: { [string]: number }, -- hanya yang berbeda dari NeutralAbility
 }
+
+export type SupplyItem = { Low: number, Fill: number, Keep: number }
 
 return {
 	-- Kru AI yang langsung muncul saat sesi mulai, mis. { "Deckhand" }. Kosong = hanya lewat panel DEV, sampai
@@ -17,39 +17,44 @@ return {
 	StartingCrew = {} :: { string },
 	MaxCrew = 7, -- batas kru AI per sesi (8 kursi dikurangi 1 pemain)
 
+	-- Sama untuk semua Role.
+	Stats = {
+		MaxHealth = 100,
+		WalkSpeed = 16,
+		RepairSeconds = 3, -- waktu menambal satu tingkat lubang
+	},
+	Kit = { Melee = "ShovelT1", Ranged = "FlintlockT1" }, -- ToolsConfig.Tools; damage-nya x ToolDamageRatio
+
+	-- Ability Role. Yang tidak disebut sebuah Role memakai nilai netral ini.
+	NeutralAbility = {
+		ExtraBagSlots = 0,
+		FreeCannonballChance = 0, -- peluang tembakan meriam tidak memakai Cannonball
+		RepairSpeed = 1, -- pengali kecepatan menambal
+		HeavyHitChance = 0, -- peluang pukulan keras (HeavyHitMultiplier)
+	},
+	HeavyHitMultiplier = 2,
+
+	-- Teks ability di menu perintah: Text.CrewAi.Abilities.
 	Roles = {
-		-- Starter gratis: serba bisa tanpa keunggulan.
-		Deckhand = {
+		Deckhand = { -- starter gratis
 			DisplayName = "Deckhand",
 			Color = Color3.fromRGB(86, 138, 190),
-			Tool = "ShovelT1",
-			MaxHealth = 100,
-			WalkSpeed = 16,
-			RepairSeconds = 3,
+			Ability = { ExtraBagSlots = 2 },
 		},
 		Boarder = {
 			DisplayName = "Boarder",
 			Color = Color3.fromRGB(190, 92, 70),
-			Tool = "ShovelT1",
-			MaxHealth = 150,
-			WalkSpeed = 16,
-			RepairSeconds = 4,
+			Ability = { HeavyHitChance = 0.2 },
 		},
 		Cannoneer = {
 			DisplayName = "Cannoneer",
 			Color = Color3.fromRGB(126, 100, 160),
-			Tool = "FlintlockT1",
-			MaxHealth = 90,
-			WalkSpeed = 16,
-			RepairSeconds = 4,
+			Ability = { FreeCannonballChance = 0.25 },
 		},
 		Repair = {
 			DisplayName = "Repairman",
 			Color = Color3.fromRGB(206, 160, 76),
-			Tool = "ShovelT1",
-			MaxHealth = 100,
-			WalkSpeed = 16,
-			RepairSeconds = 1.5,
+			Ability = { RepairSpeed = 2 },
 		},
 	} :: { [string]: Role },
 	RoleOrder = { "Deckhand", "Boarder", "Cannoneer", "Repair" }, -- urutan tombol di panel developer
@@ -87,9 +92,32 @@ return {
 		TeleportDistance = 120, -- tertinggal sejauh ini = langsung menyusul
 	},
 
+	-- Isi 1 slot = ResourcesConfig.Items.<Resource>.BagStack, sama seperti Backpack pemain.
+	Bag = { Slots = 6 },
+
+	-- Bekal yang diambil AI sendiri dari barrel kapal. Food tidak diambil: AI tidak makan sendiri.
+	-- Low = isi ulang bila kurang dari ini, Fill = diisi sampai, Keep = sisa di barrel yang tidak disentuh AI.
+	Supply = {
+		Items = {
+			Wood = { Low = 2, Fill = 5, Keep = 5 },
+			Cannonball = { Low = 2, Fill = 5, Keep = 3 },
+			Bullet = { Low = 4, Fill = 12, Keep = 6 },
+		} :: { [string]: SupplyItem },
+		FetchSeconds = 0.8,
+		AskSeconds = 20, -- dtk antar ucapan minta bahan yang habis
+	},
+
+	-- Menembakkan meriam kapal ke kapal musuh yang sudah menyerang.
+	Cannon = {
+		Range = 200, -- studs
+		AimSeconds = 1.5, -- membidik, ditambah waktu isi ulang meriam
+		Spread = 7, -- bidikan meleset paling jauh sekian studs
+		DamageRatio = 0.75, -- tengah zona Normal timing bar; pemain yang jago tetap lebih kuat
+		HeldBonus = 60, -- studs; supaya tidak bolak-balik antar meriam
+	},
+
 	Loot = {
 		Radius = 60, -- dari titik tempat perintah diberikan
-		BagSlots = 4,
 		OpenSeconds = 1.5, -- membuka & mengambil isi satu container
 		ReachDistance = 6,
 	},
@@ -102,8 +130,10 @@ return {
 		MaxStep = 1.6, -- beda tinggi petak yang masih bisa dilalui
 		WalkSpeed = 9, -- berkeliling santai
 		RoamPause = { Min = 2, Max = 6 }, -- dtk diam di tiap titik
+		AttendRadius = 7, -- pemain sedekat ini: berhenti berkeliling dan menghadapnya
+		AttendSeconds = 20, -- paling lama; setelah itu berkeliling lagi sampai pemain menjauh dulu
 		KeepClear = 4, -- tidak berhenti sedekat ini dari kursi kemudi & meriam
-		KeepWood = 5, -- sisa Wood di stok kapal yang tidak dipakai AI
+		BigHoleLevel = 3, -- lubang setingkat ini ke atas ditambal sebelum membalas tembakan
 	},
 
 	Move = {
@@ -132,8 +162,10 @@ return {
 		RespawnSeconds = 25, -- setelah itu muncul lagi di kapal
 		ReviveHealthRatio = 0.5,
 		ProtectSeconds = 2,
-		RegenDelay = 6, -- dtk sejak terakhir kena serangan
-		RegenPerSecond = 4,
+		RegenDelay = 10, -- dtk sejak terakhir menyerang atau kena serangan
+		FullRegenSeconds = 300, -- HP 0 -> 100% dalam 5 menit, sama untuk semua AI (keputusan user)
+		HungryHealthRatio = 0.5, -- HP di bawah ini: sesekali minta diberi makan
+		HungrySeconds = 45, -- dtk antar permintaan itu
 	},
 
 	Body = { Size = Vector3.new(2, 3, 1), HeadSize = 1.3 }, -- greybox

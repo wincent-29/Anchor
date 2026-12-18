@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local ContainerService = require(script.Parent.Parent.Parent.Services.ContainerService)
+local Bag = require(script.Parent.Parent.Bag)
 local Crew = require(script.Parent.Parent.Crew)
 local Places = require(script.Parent.Parent.Places)
 local Types = require(script.Parent.Parent.Types)
@@ -47,10 +48,10 @@ local function take(crew: Types.Crew, model: Model)
 		return
 	end
 	for _, resource in Config.Resources.Order do
-		local amount = math.min(endpoint.get(resource), Crew.bagRoom(crew, resource))
+		local amount = math.min(endpoint.get(resource), Bag.room(crew, resource))
 		if amount > 0 then
 			endpoint.change(resource, -amount)
-			crew.Bag[resource] = (crew.Bag[resource] or 0) + amount
+			Bag.addHaul(crew, resource, amount)
 		end
 	end
 end
@@ -61,7 +62,7 @@ local function deliver(crew: Types.Crew)
 		return
 	end
 	crew.Delivering = false
-	if not Crew.deposit(crew) then
+	if not Bag.depositHaul(crew) then
 		Crew.say(crew, "StorageFull")
 		Crew.setOrder(crew, "Guard")
 	end
@@ -79,7 +80,7 @@ function Loot.step(crew: Types.Crew)
 	end
 	local target = nearest(crew, center)
 	if not target then
-		if next(crew.Bag) ~= nil then
+		if Bag.hasHaul(crew) then
 			crew.Delivering = true
 		else
 			Crew.say(crew, "LootDone")

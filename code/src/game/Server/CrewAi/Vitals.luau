@@ -8,12 +8,16 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local GameSessionService = require(script.Parent.Parent.Services.GameSessionService)
+local Bag = require(script.Parent.Bag)
 local Body = require(script.Parent.Body)
 local Crew = require(script.Parent.Crew)
 local Deck = require(script.Parent.Deck)
+local Strength = require(script.Parent.Strength)
 local Types = require(script.Parent.Types)
 
-local LifeConfig = Config.AICrew.Life
+local CrewConfig = Config.AICrew
+local LifeConfig = CrewConfig.Life
+local Stats = CrewConfig.Stats
 local ReviveConfig = Config.Life.Revive -- cara menolong sama dengan menolong pemain
 local DISTANCE_TOLERANCE = 6 -- toleransi latensi di atas jarak prompt (studs)
 
@@ -23,7 +27,6 @@ type Record = {
 	HelpUntil: number,
 	Prompt: ProximityPrompt?,
 	ProtectedUntil: number,
-	HurtAt: number,
 }
 
 local Vitals = {}
@@ -37,7 +40,7 @@ end
 local function recordOf(crew: Types.Crew): Record
 	local record = records[crew]
 	if not record then
-		record = { EndsAt = 0, Helper = nil, HelpUntil = 0, Prompt = nil, ProtectedUntil = 0, HurtAt = 0 }
+		record = { EndsAt = 0, Helper = nil, HelpUntil = 0, Prompt = nil, ProtectedUntil = 0 }
 		records[crew] = record
 	end
 	return record
@@ -129,10 +132,19 @@ function Vitals.revive(crew: Types.Crew)
 	local record = recordOf(crew)
 	removePrompt(record)
 	record.ProtectedUntil = now() + LifeConfig.ProtectSeconds
-	setHealth(crew, crew.Role.MaxHealth * LifeConfig.ReviveHealthRatio)
+	setHealth(crew, Stats.MaxHealth * LifeConfig.ReviveHealthRatio)
 	setState(crew, nil, nil)
 	Body.setLook(crew.Body, "Normal")
 	Crew.say(crew, "Thanks")
+end
+
+-- Pulihkan HP; false bila sudah penuh atau sedang tumbang.
+function Vitals.heal(crew: Types.Crew, amount: number): boolean
+	if crew.State or crew.Health >= Stats.MaxHealth then
+		return false
+	end
+	setHealth(crew, math.min(crew.Health + amount, Stats.MaxHealth))
+	return true
 end
 
 -- true bila AI tumbang karena serangan ini.
@@ -141,7 +153,7 @@ function Vitals.damage(crew: Types.Crew, amount: number): boolean
 	if crew.State or amount <= 0 or now() < record.ProtectedUntil then
 		return false
 	end
-	record.HurtAt = now()
+	crew.CombatAt = os.clock()
 	setHealth(crew, math.max(crew.Health - amount, 0))
 	if crew.Health > 0 then
 		return false
@@ -165,7 +177,7 @@ function Vitals.step(crew: Types.Crew, dt: number)
 		end
 		if time >= record.EndsAt and record.Helper == nil then
 			removePrompt(record)
-			crew.Bag = {}
+			Bag.empty(crew)
 			local spot = Deck.random()
 			if spot then
 				Body.placeOnDeck(crew.Body, spot)
@@ -176,12 +188,15 @@ function Vitals.step(crew: Types.Crew, dt: number)
 		end
 	elseif crew.State == "Dead" then
 		if time >= record.EndsAt then
-			setHealth(crew, crew.Role.MaxHealth)
+			setHealth(crew, Stats.MaxHealth)
 			setState(crew, nil, nil)
 			Body.setLook(crew.Body, "Normal")
 		end
-	elseif crew.Health < crew.Role.MaxHealth and time - record.HurtAt >= LifeConfig.RegenDelay then
-		setHealth(crew, math.min(crew.Health + LifeConfig.RegenPerSecond * dt, crew.Role.MaxHealth))
+	elseif crew.Health < Stats.MaxHealth and os.clock() - crew.CombatAt >= LifeConfig.RegenDelay then
+		Vitals.heal(crew, Strength.regenPerSecond(CrewConfig) * dt)
+		if crew.Health < Stats.MaxHealth * LifeConfig.HungryHealthRatio then
+			Crew.say(crew, "Hungry", LifeConfig.HungrySeconds)
+		end
 	end
 end
 

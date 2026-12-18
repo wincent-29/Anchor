@@ -2,12 +2,13 @@
 -- Aksi "Order": jalankan perintah pemain saat tidak ada yang lebih mendesak.
 --   Follow = ikut pemain di darat; pemain di kapal (atau tidak ada) = kerja dek atas inisiatif sendiri.
 --   Guard  = tetap di kapal. Loot = modul Loot.
---   Return = pulang, setor isi tas, tunggu di kapal; kembali menjadi Follow begitu pemain juga naik (tidak perlu
+--   Return = pulang, setor hasil loot, tunggu di kapal; kembali menjadi Follow begitu pemain juga naik (tidak perlu
 --   memberi perintah lagi sesudah All Aboard).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Bag = require(script.Parent.Parent.Bag)
 local Body = require(script.Parent.Parent.Body)
 local Crew = require(script.Parent.Parent.Crew)
 local Places = require(script.Parent.Parent.Places)
@@ -23,7 +24,7 @@ local function workOnShip(crew: Types.Crew): boolean
 		Crew.show(crew, "Returning")
 		return false
 	end
-	Crew.deposit(crew)
+	Bag.depositHaul(crew)
 	DeckWork.step(crew)
 	return true
 end

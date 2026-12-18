@@ -98,11 +98,23 @@ return {
 		Orders = { Follow = "Follow Me", Guard = "Guard Ship", Loot = "Loot Here", Return = "Return to Ship" } :: {
 			[string]: string,
 		},
+		OpenBag = "Open Bag",
+		Feed = "Feed",
+		BagTitle = "%s's Bag",
+		-- Kunci = nama ability di AICrewConfig; angkanya diisi dari sana (peluang tampil sebagai persen).
+		Abilities = {
+			ExtraBagSlots = "+%d bag slots",
+			FreeCannonballChance = "%d%% chance to save a Cannonball",
+			RepairSpeed = "Repairs %gx as fast",
+			HeavyHitChance = "%d%% chance of a heavy hit",
+		} :: { [string]: string },
 		States = { Downed = "DOWN  %ds", Dead = "Back in %ds" } :: { [string]: string },
 		Status = {
 			Following = "Following",
 			OnDeck = "Working on deck",
 			Repairing = "Repairing",
+			Gunning = "Firing the cannon",
+			Restocking = "Getting supplies",
 			Fighting = "Fighting",
 			Reviving = "Reviving",
 			Retreating = "Retreating",
@@ -123,6 +135,10 @@ return {
 			LootDone = "Nothing left here!",
 			StorageFull = "The ship's storage is full!",
 			NoWood = "We need more Wood!",
+			NoCannonball = "We're out of Cannonballs!",
+			SavedCannonball = "Saved a Cannonball!",
+			Hungry = "I could use a bite...",
+			Fed = "Yum! Thanks, matey!",
 		} :: { [string]: string },
 		Errors = {
 			NotOnLand = "Stand on an island first, then send them to loot.",
@@ -156,6 +172,8 @@ return {
 		TargetFull = "There's no room for that.",
 		NothingToStore = "Your backpack is empty.",
 		FullHealth = "You're already at full health.",
+		CrewFullHealth = "They're already at full health.",
+		NoFood = "You don't have anything to eat.",
 		HandsFull = "Your hands are full.",
 		NotEnoughGold = "You don't have enough Gold.",
 		SoldOut = "That's sold out. Come back later.",

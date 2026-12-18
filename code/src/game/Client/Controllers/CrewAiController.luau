@@ -3,7 +3,7 @@
 -- dekat AI, dan penanda status / ucapan di atas kepalanya. GREYBOX.
 -- Data: ReplicatedStorage.CrewAi > Configuration per AI (kontrak di CrewAiService). Perintah: Remote "CrewAiAction".
 -- Kontrak UI final: ScreenGui "CrewAiHud" > Frame "Crew" > "AllAboard", "List" > "<Id>" (Name, Status, Health);
---   Frame "OrderMenu" > "Follow", "Guard", "Loot", "Return".
+--   Frame "OrderMenu" > "Title", "Ability", "Buttons" > "Follow", "Guard", "Loot", "Return", "OpenBag", "Feed".
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -14,9 +14,11 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
+local InventoryClient = require(script.Parent.Parent.InventoryClient)
 local Text = require(script.Parent.Parent.Text)
 local Feed = require(script.Parent.Parent.Ui.Feed)
 local Panels = require(script.Parent.Parent.Ui.Panels)
+local InventoryPanelController = require(script.Parent.InventoryPanelController)
 
 local HudConfig = Config.GameHud
 local UiConfig = HudConfig.CrewAi
@@ -45,6 +47,7 @@ local root: Frame
 local list: ScrollingFrame
 local menu: Frame
 local menuTitle: TextLabel
+local menuAbility: TextLabel
 local menuButtons: { [string]: TextButton } = {}
 local selected: string? = nil -- Id AI yang menunya terbuka
 local entries: { [string]: Entry } = {}
@@ -63,12 +66,25 @@ local function closeMenu()
 	Panels.closed(PANEL_NAME)
 end
 
+local function abilityText(status: Configuration): string
+	local role = Config.AICrew.Roles[status:GetAttribute("RoleId") :: string]
+	local parts: { string } = {}
+	for name, value in (if role then role.Ability else {}) :: { [string]: number } do
+		local format = CrewText.Abilities[name]
+		if format then
+			table.insert(parts, format:format(if name:match("Chance$") then math.round(value * 100) else value))
+		end
+	end
+	return table.concat(parts, "\n")
+end
+
 local function refreshMenu()
 	local entry = if selected then entries[selected] else nil
 	if not entry then
 		return
 	end
 	menuTitle.Text = entry.Name.Text
+	menuAbility.Text = abilityText(entry.Status)
 	local current = entry.Status:GetAttribute("Order")
 	for order, button in menuButtons do
 		button.BackgroundColor3 = if order == current then Greybox.Colors.Primary else Greybox.Colors.Button
@@ -93,6 +109,38 @@ local function send(order: string, id: string?)
 	end)
 	if ok and type(result) == "table" and not result.Ok and not RAW_ERRORS[result.Error] then
 		Feed.push(CrewText.Errors[result.Error] or CrewText.Errors.Failed)
+	end
+end
+
+-- ===== Tas & makanan =====
+
+-- Model AI bila pemain cukup dekat untuk memberi / mengambil; kalau tidak, pesan "terlalu jauh".
+local function nearbyModel(id: string): Model?
+	local character = Players.LocalPlayer.Character
+	for _, model in CollectionService:GetTagged(TAG) do
+		if model.Name == id and model:IsA("Model") and character then
+			local distance = (model:GetPivot().Position - character:GetPivot().Position).Magnitude
+			if distance <= Config.Resources.Bag.GiveDistance then
+				return model
+			end
+		end
+	end
+	Feed.push(Text.Errors.TooFar)
+	return nil
+end
+
+local function openBag(id: string)
+	local entry = entries[id]
+	local model = nearbyModel(id)
+	if entry and model then
+		InventoryPanelController:OpenCrewBag(model, entry.Status, CrewText.BagTitle:format(entry.Name.Text))
+	end
+end
+
+local function feed(id: string)
+	local model = nearbyModel(id)
+	if model then
+		InventoryClient.request("FeedCrew", model)
 	end
 end
 
@@ -205,7 +253,7 @@ local function build()
 	end
 
 	menu = Greybox.frame("OrderMenu", {
-		Size = UDim2.fromOffset(UiConfig.Width, 0),
+		Size = UDim2.fromOffset(UiConfig.MenuWidth, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		Visible = false,
 	}, gui)
@@ -214,6 +262,21 @@ local function build()
 	stack.SortOrder = Enum.SortOrder.LayoutOrder
 	stack.Parent = menu
 	menuTitle = Greybox.label("Title", "", { LayoutOrder = 0, Size = UDim2.new(1, 0, 0, 22) }, menu)
+	menuAbility = Greybox.label("Ability", "", { LayoutOrder = 1, Size = UDim2.new(1, 0, 0, 30) }, menu)
+	local abilityLimit = Instance.new("UITextSizeConstraint")
+	abilityLimit.MaxTextSize = UiConfig.AbilityTextSize
+	abilityLimit.Parent = menuAbility
+	local rows = math.ceil((#ORDERS + 2) / 2)
+	local buttons = Greybox.frame("Buttons", {
+		LayoutOrder = 2,
+		BackgroundTransparency = 1,
+		Size = UDim2.new(1, 0, 0, rows * (UiConfig.MenuButtonHeight + UiConfig.Gap)),
+	}, menu)
+	local grid = Instance.new("UIGridLayout")
+	grid.CellSize = UDim2.new(0.5, -UiConfig.Gap / 2, 0, UiConfig.MenuButtonHeight)
+	grid.CellPadding = UDim2.fromOffset(UiConfig.Gap, UiConfig.Gap)
+	grid.SortOrder = Enum.SortOrder.LayoutOrder
+	grid.Parent = buttons
 	for index, order in ORDERS do
 		menuButtons[order] = Greybox.button(order, CrewText.Orders[order], function()
 			local id = selected
@@ -221,9 +284,22 @@ local function build()
 			if id then
 				send(order, id)
 			end
-		end, { LayoutOrder = index }, menu)
+		end, { LayoutOrder = index }, buttons)
 		limitText(menuButtons[order])
 	end
+	limitText(Greybox.button("OpenBag", CrewText.OpenBag, function()
+		local id = selected
+		closeMenu()
+		if id then
+			openBag(id)
+		end
+	end, { LayoutOrder = #ORDERS + 1 }, buttons))
+	-- Menu tetap terbuka supaya bisa memberi makan berkali-kali.
+	limitText(Greybox.button("Feed", CrewText.Feed, function()
+		if selected then
+			feed(selected)
+		end
+	end, { LayoutOrder = #ORDERS + 2 }, buttons))
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 end
 

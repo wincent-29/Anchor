@@ -127,7 +127,7 @@ local function sink(ship: ShipBrain.Ship, gen: number)
 	tween:Play()
 end
 
-local function die(ship: ShipBrain.Ship, attacker: Player?)
+local function die(ship: ShipBrain.Ship, attacker: Player?, byCrewAi: boolean?)
 	if ship.Dead then
 		return
 	end
@@ -135,7 +135,7 @@ local function die(ship: ShipBrain.Ship, attacker: Player?)
 	CombatService:Unregister(ship.Model)
 	ships[ship.Model] = nil
 	ship.Model:SetAttribute("Health", 0)
-	EnemyRewardService:Defeated(ship.Definition.DisplayName, ship.Definition.Gold, attacker)
+	EnemyRewardService:Defeated(ship.Definition.DisplayName, ship.Definition.Gold, attacker, byCrewAi)
 	if not ship.Test and not ship.Wave then
 		table.insert(pending, { At = os.clock() + ShipSpawn.RespawnSeconds, Home = ship.Home })
 	end
@@ -196,7 +196,7 @@ local function spawnShip(position: Vector3, yaw: number, options: SpawnOptions):
 			ship.Health = math.max(ship.Health - amount, 0)
 			model:SetAttribute("Health", ship.Health)
 			if ship.Health <= 0 then
-				die(ship, hit.Attacker)
+				die(ship, hit.Attacker, hit.ByCrewAi)
 				return true
 			end
 			return false
@@ -333,6 +333,18 @@ function EnemyShipService:Remove(ship: ShipBrain.Ship)
 	ships[ship.Model] = nil
 	CombatService:Unregister(ship.Model)
 	ship.Model:Destroy()
+end
+
+-- Hull kapal musuh yang sedang menyerang: kapal wave, yang mengejar, atau yang sudah rusak. Kapal lain dibiarkan
+-- kru AI supaya mereka tidak memulai pertarungan sendiri.
+function EnemyShipService:GetHostile(): { BasePart }
+	local list: { BasePart } = {}
+	for _, ship in ships do
+		if not ship.Retreating and (ship.Wave or ship.Chasing or ship.Health < ship.MaxHealth) then
+			table.insert(list, ship.Hull)
+		end
+	end
+	return list
 end
 
 function EnemyShipService:Clear()

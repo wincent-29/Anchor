@@ -27,6 +27,7 @@ local CannonConfig = Config.Combat.Cannon
 local Build = CannonConfig.Build
 local TAG = "ShipCannon"
 local AMMO = "Cannonball"
+local REACH_TOLERANCE = 3 -- selisih titik yang masih dihitung terjangkau (studs)
 
 local CannonService = {}
 
@@ -190,6 +191,20 @@ function CannonService:Leave(player: Player): (boolean, string?)
 	return true, nil
 end
 
+-- Lepaskan peluru dan mulai isi ulang. `shooter` nil = kru AI.
+local function launch(cannon: Model, origin: Vector3, aimed: Vector3, multiplier: number, shooter: Player?)
+	cannon:SetAttribute("ReadyAt", time() + CannonConfig.ReloadTime)
+	CannonballService:Fire({
+		Origin = origin,
+		Velocity = Ballistics.solve(origin, aimed),
+		Damage = CannonConfig.Damage * multiplier,
+		LandDamage = CannonConfig.LandDamage * multiplier,
+		Team = "Crew",
+		Shooter = shooter,
+		ByCrewAi = shooter == nil,
+	})
+end
+
 -- request = { Target: Vector3, At: number }.
 function CannonService:Fire(player: Player, request: { Target: Vector3, At: number }): (boolean, string?)
 	local seat, cannon, hull = seatInfo(player)
@@ -227,16 +242,64 @@ function CannonService:Fire(player: Player, request: { Target: Vector3, At: numb
 		aimed += side * distance * (if math.random() < 0.5 then -1 else 1)
 	end
 
-	cannon:SetAttribute("ReadyAt", now + CannonConfig.ReloadTime)
-	CannonballService:Fire({
-		Origin = origin,
-		Velocity = Ballistics.solve(origin, aimed),
-		Damage = CannonConfig.Damage * multiplier,
-		LandDamage = CannonConfig.LandDamage * multiplier,
-		Team = "Crew",
-		Shooter = player,
-	})
+	launch(cannon, origin, aimed, multiplier, player)
 	return true, nil
+end
+
+-- ===== Untuk kru AI (CrewAi/Actions/Gunnery) =====
+
+local function partsOf(cannon: Model): (Attachment?, BasePart?)
+	local barrel = cannon:FindFirstChild("Barrel")
+	local muzzle = barrel and barrel:FindFirstChild("Muzzle")
+	return if muzzle and muzzle:IsA("Attachment") then muzzle else nil, cannon.PrimaryPart
+end
+
+-- Semua meriam kapal sesi.
+function CannonService:GetCannons(): { Model }
+	local ship = ShipService:GetSessionShip()
+	local list: { Model } = {}
+	for _, cannon in CollectionService:GetTagged(TAG) do
+		if ship and cannon:IsA("Model") and cannon:IsDescendantOf(ship) then
+			table.insert(list, cannon)
+		end
+	end
+	return list
+end
+
+-- Tidak diduduki pemain. Kru AI tidak menduduki kursinya, jadi pemain selalu bisa mengambil alih.
+function CannonService:IsVacant(cannon: Model): boolean
+	return cannon:GetAttribute("UserId") == 0
+end
+
+function CannonService:IsReady(cannon: Model): boolean
+	return time() >= (cannon:GetAttribute("ReadyAt") or 0) :: number
+end
+
+-- Tempat berdiri penembak (dunia).
+function CannonService:GetStand(cannon: Model): Vector3
+	local seat = cannon:FindFirstChild("CannonSeat")
+	return if seat and seat:IsA("BasePart") then seat.Position else cannon:GetPivot().Position
+end
+
+-- `position` berada di jarak dan sudut tembak meriam ini.
+function CannonService:CanReach(cannon: Model, position: Vector3): boolean
+	local muzzle, base = partsOf(cannon)
+	if not muzzle or not base then
+		return false
+	end
+	local aimed = CannonAim.clamp(muzzle.WorldPosition, base.CFrame.LookVector, position)
+	return ((aimed - position) * Vector3.new(1, 0, 1)).Magnitude <= REACH_TOLERANCE
+end
+
+-- Tembakan kru AI tanpa timing bar; `damageRatio` menggantikan pengali zonanya. Amunisi diurus pemanggil.
+function CannonService:FireFor(cannon: Model, target: Vector3, damageRatio: number): boolean
+	local muzzle, base = partsOf(cannon)
+	if not muzzle or not base or not CannonService:IsVacant(cannon) or not CannonService:IsReady(cannon) then
+		return false
+	end
+	local origin = muzzle.WorldPosition
+	launch(cannon, origin, CannonAim.clamp(origin, base.CFrame.LookVector, target), damageRatio, nil)
+	return true
 end
 
 return CannonService

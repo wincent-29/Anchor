@@ -26,7 +26,7 @@ local function step(crew: Types.Crew, view: Types.View)
 		local away = position - view.Enemy:GetPivot().Position
 		local side = Vector3.new(away.X, 0, away.Z)
 		if side.Magnitude > 0.1 then
-			Body.walkLand(body, position + side.Unit * CrewConfig.Brain.DangerRadius, 1, crew.Role.WalkSpeed)
+			Body.walkLand(body, position + side.Unit * CrewConfig.Brain.DangerRadius, 1, CrewConfig.Stats.WalkSpeed)
 		end
 	end
 end

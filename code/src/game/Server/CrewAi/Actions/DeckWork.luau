@@ -1,59 +1,66 @@
 --!strict
--- Kerja dek (dipakai aksi Order saat AI di kapal): tambal lubang, kalau tidak ada berkeliling ke titik-titik dek.
--- Tahap 2: menembak meriam (Cannoneer) ditaruh di sini, di antara `repair` dan berkeliling.
+-- Kerja dek (dipakai aksi Order saat AI di kapal), sama untuk semua Role. Urutan: lubang besar, meriam, lubang kecil,
+-- isi bekal, lalu berkeliling ke titik-titik dek. Tugas dek baru = 1 modul + 1 baris di `work`.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local HullService = require(script.Parent.Parent.Parent.Services.HullService)
-local StorageService = require(script.Parent.Parent.Parent.Services.StorageService)
 local Body = require(script.Parent.Parent.Body)
 local Crew = require(script.Parent.Parent.Crew)
 local Deck = require(script.Parent.Parent.Deck)
+local Supply = require(script.Parent.Parent.Supply)
 local Types = require(script.Parent.Parent.Types)
+local Gunnery = require(script.Parent.Gunnery)
+local Repair = require(script.Parent.Repair)
 
 local DeckConfig = Config.AICrew.Deck
-local WOOD = "Wood"
 
 local random = Random.new()
 
 local DeckWork = {}
 
--- true bila ada lubang yang sedang diurus.
-local function repair(crew: Types.Crew): boolean
-	local storage = StorageService:GetEndpoint()
-	local cost = Config.Hull.Repair.WoodPerLevel
-	for _, hole in HullService:GetHoles() do -- tingkat tertinggi dulu
-		local key = `Hole{hole.Index}`
-		if Crew.isFree(crew, key) then
-			if storage.get(WOOD) - cost < DeckConfig.KeepWood then
-				Crew.say(crew, "NoWood")
+-- true bila ada pekerjaan yang sedang diurus.
+local function work(crew: Types.Crew): boolean
+	return Repair.step(crew, DeckConfig.BigHoleLevel)
+		or Gunnery.step(crew)
+		or Repair.step(crew, 1)
+		or Supply.refill(crew)
+end
+
+-- Berhenti sebentar dan menghadap pemain yang mendekat, supaya mudah diberi perintah, makanan, atau dibuka tasnya.
+local function attend(crew: Types.Crew, now: number): boolean
+	local position = crew.Body.Root.Position
+	for _, player in Players:GetPlayers() do
+		local character = player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		if root and root:IsA("BasePart") and (root.Position - position).Magnitude <= DeckConfig.AttendRadius then
+			local since = crew.AttendSince or now
+			crew.AttendSince = since
+			if now - since > DeckConfig.AttendSeconds then
 				return false
 			end
-			Crew.claim(crew, key)
-			Crew.show(crew, "Repairing")
-			if
-				Body.walkDeck(crew.Body, hole.Position, crew.Role.WalkSpeed)
-				and Crew.work(crew, key, crew.Role.RepairSeconds)
-				and HullService:Patch(hole.Index)
-			then
-				storage.change(WOOD, -cost)
-			end
+			Body.stop(crew.Body)
+			Body.face(crew.Body, root.Position)
 			return true
 		end
 	end
+	crew.AttendSince = nil
 	return false
 end
 
 -- Dipanggil saat AI sudah di dek.
 function DeckWork.step(crew: Types.Crew)
-	if repair(crew) then
+	if work(crew) then
 		crew.RoamPoint = nil
 		return
 	end
 	Crew.release(crew)
 	Crew.show(crew, "OnDeck")
 	local now = os.clock()
+	if attend(crew, now) then
+		return
+	end
 	local point = crew.RoamPoint
 	if not point then
 		if now >= crew.RoamAt then

@@ -1,6 +1,6 @@
 --!strict
 -- Satu panel untuk semua urusan item. Kanan = Backpack; kiri = sumber yang sedang dibuka: container pulau, barrel
--- kapal, atau teman kru terdekat (saat Backpack dibuka di dekatnya). Ketuk slot = pindahkan sebanyak yang muat.
+-- kapal, atau teman kru terdekat (saat Backpack dibuka di dekatnya), atau tas kru AI (menu perintahnya). Ketuk slot = pindahkan sebanyak yang muat.
 -- Tanpa sumber, hanya Backpack yang tampil dan mengetuk Food = makan. GREYBOX (Design Backlog GM-11).
 -- Kontrak UI final: ScreenGui "InventoryPanel" > Frame "Panel" > TextButton "CloseButton",
 --   Frame "Source" & "Backpack" (TextLabel "Title", ScrollingFrame "Slots", TextButton "AllButton").
@@ -44,6 +44,7 @@ type Source = {
 	MaxDistance: number,
 	CanTake: boolean,
 	CanStore: boolean,
+	Stacks: { [string]: number }?, -- isi 1 slot; nil = ukuran barrel
 	Connection: RBXScriptConnection?,
 }
 
@@ -98,7 +99,7 @@ local function render()
 		sourceSection.Grid:render(
 			slots :: number,
 			readAmounts(source.Data, source.Prefix),
-			if isPlayer then bagStacks(source.Data) else barrelStacks()
+			source.Stacks or (if isPlayer then bagStacks(source.Data) else barrelStacks())
 		)
 	end
 end
@@ -211,6 +212,25 @@ local function toggleBackpack()
 			Connection = nil,
 		}
 		else nil)
+end
+
+-- Tas kru AI: `model` di dunia, `status` = Configuration-nya (isi tas).
+function InventoryPanelController:OpenCrewBag(model: Model, status: Configuration, title: string)
+	local stacks: { [string]: number } = {}
+	for _, resource in ResourcesConfig.Order do
+		stacks[resource] = (ResourcesConfig.Items :: any)[resource].BagStack
+	end
+	open({
+		Target = model,
+		Data = status,
+		Prefix = "Item_",
+		Title = title,
+		MaxDistance = ResourcesConfig.Bag.GiveDistance,
+		CanTake = true,
+		CanStore = true,
+		Stacks = stacks,
+		Connection = nil,
+	})
 end
 
 local function onPrompt(prompt: ProximityPrompt)

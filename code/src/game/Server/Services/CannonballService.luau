@@ -26,6 +26,7 @@ export type Shot = {
 	LandDamage: number?, -- pengganti Damage bila mengenai musuh darat
 	Team: CombatService.Team,
 	Shooter: Player?,
+	ByCrewAi: boolean?, -- ditembakkan kru AI (musuh yang tenggelam tetap memberi Gold)
 }
 
 type Ball = {
@@ -107,7 +108,11 @@ local function step(dt: number)
 				local damage = if shot.LandDamage and CombatService:IsKind(model, "Land")
 					then shot.LandDamage
 					else shot.Damage
-				CombatService:Damage(model, damage, { Position = result.Position, Attacker = shot.Shooter })
+				CombatService:Damage(
+					model,
+					damage,
+					{ Position = result.Position, Attacker = shot.Shooter, ByCrewAi = shot.ByCrewAi }
+				)
 				surface = if shot.Team == "Crew" then "Enemy" else "Ship"
 			end
 			finish(ball, result.Position, surface)

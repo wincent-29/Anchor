@@ -16,6 +16,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimiter = require(ReplicatedStorage.Shared.Utils.RateLimiter)
+local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local SeatExit = require(script.Parent.Parent.World.SeatExit)
 local GameSessionService = require(script.Parent.GameSessionService)
@@ -86,14 +87,14 @@ local function canHelp(helper: Player, humanoid: Humanoid): boolean
 end
 
 local function buildPrompt(player: Player, root: BasePart): ProximityPrompt
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.Name = "RevivePrompt"
-	prompt.ActionText = "Revive"
-	prompt.ObjectText = player.DisplayName
-	prompt.KeyboardKeyCode = ReviveConfig.Key
-	prompt.HoldDuration = ReviveConfig.HoldDuration
-	prompt.MaxActivationDistance = ReviveConfig.ActivationDistance
-	prompt.RequiresLineOfSight = false
+	local prompt = Prompts.create(root, {
+		Name = "RevivePrompt",
+		ActionText = "Revive",
+		ObjectText = player.DisplayName,
+		KeyboardKeyCode = ReviveConfig.Key,
+		HoldDuration = ReviveConfig.HoldDuration,
+		MaxActivationDistance = ReviveConfig.ActivationDistance,
+	})
 
 	prompt.PromptButtonHoldBegan:Connect(function(helper)
 		local state = downed[player]
@@ -113,7 +114,6 @@ local function buildPrompt(player: Player, root: BasePart): ProximityPrompt
 			LifeService:Revive(player, helper)
 		end
 	end)
-	prompt.Parent = root
 	return prompt
 end
 

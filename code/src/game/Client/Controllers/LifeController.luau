@@ -128,10 +128,7 @@ local function renderMarkers()
 end
 
 local function build()
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "LifeHud"
-	gui.ResetOnSpawn = false
-	gui.DisplayOrder = 9
+	local gui = Greybox.screen("LifeHud", { DisplayOrder = 9 })
 	panel = Greybox.frame("Panel", {
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -HudConfig.BottomMargin),

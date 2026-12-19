@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local EnemiesTypes = require(ReplicatedStorage.Shared.Config.EnemiesConfig)
+local Flat = require(ReplicatedStorage.Shared.Utils.Flat)
 
 local Targets = require(script.Parent.Targets)
 
@@ -46,13 +47,8 @@ export type Enemy = {
 	AlertUntil: number, -- baru diserang: mengejar walau di luar DetectRange (tetap dibatasi LeashRange)
 }
 
-local function flat(vector: Vector3): Vector3
-	return Vector3.new(vector.X, 0, vector.Z)
-end
-
-local function flatDistance(a: Vector3, b: Vector3): number
-	return flat(a - b).Magnitude
-end
+local flat = Flat.vector
+local flatDistance = Flat.distance
 
 -- Jepit titik ke dalam Ground (dikurangi EdgeMargin); Y = permukaan pulau.
 local function clampToGround(enemy: Enemy, point: Vector3): Vector3

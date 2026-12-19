@@ -14,6 +14,7 @@ local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Activity = require(script.Parent.Parent.Activity)
 local Panels = require(script.Parent.Parent.Ui.Panels)
+local LocalCharacter = require(script.Parent.Parent.LocalCharacter)
 
 local ActivityConfig = Config.GameHud.Activity
 
@@ -69,8 +70,7 @@ local function apply()
 end
 
 local function seatActivity(): string?
-	local character = player.Character
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local humanoid = LocalCharacter.humanoid()
 	local seat = humanoid and humanoid.Health > 0 and humanoid.SeatPart
 	return if seat then bySeat[seat.Name] else nil
 end

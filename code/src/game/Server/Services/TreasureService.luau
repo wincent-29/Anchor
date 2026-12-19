@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local ToolsTypes = require(ReplicatedStorage.Shared.Config.ToolsConfig)
+local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local CrewScaling = require(script.Parent.Parent.CrewScaling)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local PropFactory = require(script.Parent.Parent.World.PropFactory)
@@ -67,14 +68,13 @@ function TreasureService:HideMap(island: Model, frame: CFrame, digSpots: { CFram
 	end
 	hiddenMaps[item] = take
 
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.Name = "TakeMapPrompt"
-	prompt.ActionText = "Take"
-	prompt.ObjectText = "Treasure Map"
-	prompt.HoldDuration = MapItemConfig.HoldDuration
-	prompt.MaxActivationDistance = MapItemConfig.ActivationDistance
-	prompt.RequiresLineOfSight = false
-	prompt.Parent = item.PrimaryPart
+	local prompt = Prompts.create(item.PrimaryPart, {
+		Name = "TakeMapPrompt",
+		ActionText = "Take",
+		ObjectText = "Treasure Map",
+		HoldDuration = MapItemConfig.HoldDuration,
+		MaxActivationDistance = MapItemConfig.ActivationDistance,
+	})
 	prompt.Triggered:Connect(function(player)
 		local reach = MapItemConfig.ActivationDistance + DISTANCE_TOLERANCE
 		if not item.Parent or not GameSessionService:IsMember(player) then

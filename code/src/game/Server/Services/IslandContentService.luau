@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local WorldProgress = require(ReplicatedStorage.GameShared.WorldProgress)
 local CrewScaling = require(script.Parent.Parent.CrewScaling)
 local IslandPlanner = require(script.Parent.Parent.World.IslandPlanner)
 local IslandSpots = require(script.Parent.Parent.World.IslandSpots)
@@ -31,9 +32,7 @@ type Guard = { Island: Model, Layer: number, EnemyId: string, Spot: CFrame, Spaw
 local guards: { Guard } = {}
 local releasing = false
 
-local function unlockedLayer(): number
-	return (Workspace:GetAttribute("UnlockedLayer") or 1) :: number
-end
+local unlockedLayer = WorldProgress.unlockedLayer
 
 local function nextGuard(): Guard?
 	for _, guard in guards do

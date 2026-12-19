@@ -182,8 +182,4 @@ function GameSessionService:IsMember(player: Player): boolean
 	return members[player] == true
 end
 
-function GameSessionService:IsTestSession(): boolean
-	return isTestSession
-end
-
 return GameSessionService

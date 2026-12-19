@@ -25,9 +25,7 @@ local function getList(): Frame
 	if list then
 		return list
 	end
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "FeedHud"
-	gui.ResetOnSpawn = false
+	local gui = Greybox.screen("FeedHud")
 	gui.DisplayOrder = 8 -- di atas panel item & Merchant supaya pesan error tetap terbaca di layar HP
 	local frame = Instance.new("Frame")
 	frame.Name = "List"

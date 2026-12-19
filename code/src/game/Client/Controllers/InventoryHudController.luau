@@ -203,10 +203,7 @@ function InventoryHudController:Start()
 	-- Hotbar sendiri menggantikan Backpack bawaan.
 	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
 
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "InventoryHud"
-	gui.ResetOnSpawn = false
-	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	local gui = Greybox.screen("InventoryHud")
 	buildHotbar(gui)
 	layout()
 	gui.Parent = player:WaitForChild("PlayerGui")

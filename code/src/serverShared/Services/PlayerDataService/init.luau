@@ -268,10 +268,6 @@ function PlayerDataService:IsLoaded(player: Player): boolean
 	return sessions[player] ~= nil
 end
 
-function PlayerDataService:IsMockMode(): boolean
-	return mockMode
-end
-
 -- Menambah/mengurangi mata uang. Gagal (false) jika amount tidak valid atau saldo akan < 0 / > batas.
 function PlayerDataService:AddCurrency(player: Player, currency: Types.CurrencyName, amount: number): boolean
 	local session = sessions[player]

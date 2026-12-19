@@ -18,6 +18,7 @@ local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
 local FogCamera = require(script.Parent.Parent.Fog.FogCamera)
 local Text = require(script.Parent.Parent.Text)
 local TopBar = require(script.Parent.Parent.Ui.TopBar)
+local LocalCharacter = require(script.Parent.Parent.LocalCharacter)
 
 local ShipsConfig = Config.Ships
 local localPlayer = Players.LocalPlayer
@@ -54,11 +55,6 @@ local lastTouchPos: Vector3? = nil
 local gamepadStick = Vector2.zero
 
 -- ===== Helper =====
-
-local function localHumanoid(): Humanoid?
-	local character = localPlayer.Character
-	return character and character:FindFirstChildOfClass("Humanoid")
-end
 
 -- Kapal tempat pemain lokal berdiri/duduk (cek posisi di ruang lokal Hull).
 local function shipAboard(): (Model?, BasePart?)
@@ -107,10 +103,7 @@ end
 -- ===== UI =====
 
 local function buildHud()
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "ShipHud"
-	gui.ResetOnSpawn = false
-	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	local gui = Greybox.screen("ShipHud")
 
 	helmControls = Greybox.frame("HelmControls", {
 		AnchorPoint = Vector2.new(0.5, 1),
@@ -313,7 +306,7 @@ local function releaseCamera(finalCFrame: CFrame?)
 	exitCamera = nil
 	local camera = Workspace.CurrentCamera
 	camera.CameraType = Enum.CameraType.Custom
-	local humanoid = localHumanoid()
+	local humanoid = LocalCharacter.humanoid()
 	if humanoid then
 		camera.CameraSubject = humanoid
 	end
@@ -341,7 +334,7 @@ local function stepExitCamera(dt: number)
 	end
 	local character = localPlayer.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
-	local humanoid = localHumanoid()
+	local humanoid = LocalCharacter.humanoid()
 	if not root or not root:IsA("BasePart") or not humanoid or humanoid.Health <= 0 then
 		releaseCamera()
 		return
@@ -379,7 +372,7 @@ function ShipController:Start()
 
 	RunService.RenderStepped:Connect(function(dt)
 		local model, hull = shipAboard()
-		local humanoid = localHumanoid()
+		local humanoid = LocalCharacter.humanoid()
 		local seat = model and helmSeatOf(model)
 		local helmsman = seat ~= nil and humanoid ~= nil and seat.Occupant == humanoid
 
@@ -403,7 +396,7 @@ function ShipController:Start()
 				enterStart = nil
 				beginExitCamera()
 				task.delay(0.15, function()
-					local currentHumanoid = localHumanoid()
+					local currentHumanoid = LocalCharacter.humanoid()
 					if not isHelmsman and currentHumanoid then
 						currentHumanoid:SetStateEnabled(Enum.HumanoidStateType.Jumping, true)
 					end

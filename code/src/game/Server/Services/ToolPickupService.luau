@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local PropFactory = require(script.Parent.Parent.World.PropFactory)
 local ContainerService = require(script.Parent.ContainerService)
@@ -42,14 +43,13 @@ function ToolPickupService:Spawn(toolId: string, cframe: CFrame)
 	local model = PropFactory.toolPickup(info.DisplayName, cframe)
 	model:SetAttribute("ToolId", toolId)
 
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.Name = "TakeToolPrompt"
-	prompt.ActionText = "Take"
-	prompt.ObjectText = info.DisplayName
-	prompt.HoldDuration = PickupConfig.HoldDuration
-	prompt.MaxActivationDistance = PickupConfig.ActivationDistance
-	prompt.RequiresLineOfSight = false
-	prompt.Parent = model.PrimaryPart
+	local prompt = Prompts.create(model.PrimaryPart, {
+		Name = "TakeToolPrompt",
+		ActionText = "Take",
+		ObjectText = info.DisplayName,
+		HoldDuration = PickupConfig.HoldDuration,
+		MaxActivationDistance = PickupConfig.ActivationDistance,
+	})
 	prompt.Triggered:Connect(function(player)
 		local reach = PickupConfig.ActivationDistance + DISTANCE_TOLERANCE
 		if

@@ -798,9 +798,4 @@ function CrewService:Start()
 end
 
 -- Untuk sistem lain (misal Dock/Staging): kru milik pemain, atau nil.
-function CrewService:GetCrewId(player: Player): string?
-	local crew = crewOf[player]
-	return if crew then crew.Id else nil
-end
-
 return CrewService

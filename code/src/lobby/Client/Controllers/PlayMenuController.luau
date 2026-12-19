@@ -17,6 +17,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local HudMotion = require(ReplicatedStorage.Shared.Ui.HudMotion)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Types = require(ReplicatedStorage.Shared.Types)
+local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 
 local Modules = script.Parent.Parent.PlayMenu
 local CrewView = require(Modules.CrewView)
@@ -153,15 +154,14 @@ local function attachMapTablePrompt(part: Instance)
 	if not part:IsA("BasePart") then
 		return
 	end
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.Name = "HostPrompt"
-	prompt.ActionText = Text.PromptAction
-	prompt.ObjectText = Text.PromptObject
-	prompt.MaxActivationDistance = Config.Ui.PlayMenu.MapTableDistance
-	prompt.RequiresLineOfSight = false
+	local prompt = Prompts.create(part, {
+		Name = "HostPrompt",
+		ActionText = Text.PromptAction,
+		ObjectText = Text.PromptObject,
+		MaxActivationDistance = Config.Ui.PlayMenu.MapTableDistance,
+	})
 	-- Pemicu dunia 3D memakai animasi yang sama persis dengan tombol HUD (World-to-UI).
 	prompt.Triggered:Connect(openPanel)
-	prompt.Parent = part
 end
 
 -- PLAY (bawah tengah) milik LobbyHud; di sini hanya buka/tutup panel + ikut 4-Way HUD Retraction.

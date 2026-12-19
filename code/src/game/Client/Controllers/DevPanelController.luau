@@ -10,6 +10,8 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
 local FlySimulation = require(ReplicatedStorage.GameShared.FlySimulation)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
+local WorldProgress = require(ReplicatedStorage.GameShared.WorldProgress)
 local DevGate = require(script.Parent.Parent.DevGate)
 local StudioKit = require(script.Parent.Parent.Ui.StudioKit)
 
@@ -420,7 +422,7 @@ local function watchInfo(info: TextLabel, panel: GuiObject)
 			info.Text = TEXT.Info:format(
 				tostring(Workspace:GetAttribute("MapSeed") or "-"),
 				HexGrid.layerAt(position.X, position.Z, Config.World.Map.HexRadius),
-				(Workspace:GetAttribute("UnlockedLayer") or 1) :: number,
+				WorldProgress.unlockedLayer(),
 				(Workspace:GetAttribute("MapLayerCount") or 0) :: number,
 				math.round(position.X),
 				math.round(position.Y),
@@ -440,10 +442,7 @@ function DevPanelController:Start()
 	end
 	FlySimulation.initialize()
 
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "DevPanel"
-	gui.ResetOnSpawn = false
-	gui.DisplayOrder = 100
+	local gui = Greybox.screen("DevPanel", { DisplayOrder = 100 })
 
 	local panel = Instance.new("Frame")
 	panel.Name = "Panel"

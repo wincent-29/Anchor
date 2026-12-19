@@ -19,6 +19,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
+local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local PropFactory = require(script.Parent.Parent.World.PropFactory)
 local ContainerService = require(script.Parent.ContainerService)
@@ -230,14 +231,13 @@ function TreasureItemService:Spawn(treasureId: string, cframe: CFrame): Item
 	model:SetAttribute("TreasureId", treasureId)
 	model:SetAttribute("Gold", info.Gold)
 
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.Name = "CarryPrompt"
-	prompt.ActionText = "Pick Up"
-	prompt.ObjectText = `{info.DisplayName} ({info.Gold} Gold)`
-	prompt.HoldDuration = CarryConfig.HoldDuration
-	prompt.MaxActivationDistance = CarryConfig.ActivationDistance
-	prompt.RequiresLineOfSight = false
-	prompt.Parent = model.PrimaryPart
+	local prompt = Prompts.create(model.PrimaryPart, {
+		Name = "CarryPrompt",
+		ActionText = "Pick Up",
+		ObjectText = `{info.DisplayName} ({info.Gold} Gold)`,
+		HoldDuration = CarryConfig.HoldDuration,
+		MaxActivationDistance = CarryConfig.ActivationDistance,
+	})
 
 	local item: Item = {
 		Model = model,

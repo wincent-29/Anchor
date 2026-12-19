@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local GameSessionService = require(script.Parent.Parent.Services.GameSessionService)
 local Bag = require(script.Parent.Bag)
@@ -66,14 +67,14 @@ local function removePrompt(record: Record)
 end
 
 local function addPrompt(crew: Types.Crew, record: Record)
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.Name = "RevivePrompt"
-	prompt.ActionText = "Revive"
-	prompt.ObjectText = crew.DisplayName
-	prompt.KeyboardKeyCode = ReviveConfig.Key
-	prompt.HoldDuration = ReviveConfig.HoldDuration
-	prompt.MaxActivationDistance = ReviveConfig.ActivationDistance
-	prompt.RequiresLineOfSight = false
+	local prompt = Prompts.create(crew.Body.Root, {
+		Name = "RevivePrompt",
+		ActionText = "Revive",
+		ObjectText = crew.DisplayName,
+		KeyboardKeyCode = ReviveConfig.Key,
+		HoldDuration = ReviveConfig.HoldDuration,
+		MaxActivationDistance = ReviveConfig.ActivationDistance,
+	})
 	local function canHelp(player: Player): boolean
 		return GameSessionService:IsMember(player)
 			and not CharacterCheck.isSeated(player)
@@ -97,7 +98,6 @@ local function addPrompt(crew: Types.Crew, record: Record)
 			Vitals.revive(crew)
 		end
 	end)
-	prompt.Parent = crew.Body.Root
 	record.Prompt = prompt
 end
 

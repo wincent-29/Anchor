@@ -8,6 +8,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
+local WorldProgress = require(ReplicatedStorage.GameShared.WorldProgress)
 local IslandFog = require(script.Parent.IslandFog)
 
 local WorldConfig = Config.World
@@ -39,7 +40,7 @@ end
 
 -- Bagian (0..1) dari garis `anchor` -> `goal` yang bebas kabut.
 local function freeFraction(anchor: Vector3, goal: Vector3): number
-	local unlocked = (Workspace:GetAttribute("UnlockedLayer") or 1) :: number
+	local unlocked = WorldProgress.unlockedLayer()
 	local radius = (Workspace:GetAttribute("HexRadius") or WorldConfig.Map.HexRadius) :: number
 	local mapReady = Workspace:GetAttribute("MapLayerCount") ~= nil
 	-- Pemain yang sudah lebih dekat dari jarak aman tetap punya kamera; pemain di dalam kabut tidak dibatasi.

@@ -35,10 +35,7 @@ local fortressHitAt = -math.huge
 local lastFortress = math.huge
 
 local function build()
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "WaveHud"
-	gui.ResetOnSpawn = false
-	gui.DisplayOrder = 7
+	local gui = Greybox.screen("WaveHud", { DisplayOrder = 7 })
 	alert = Greybox.label("Alert", "", {
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, HudConfig.Top),

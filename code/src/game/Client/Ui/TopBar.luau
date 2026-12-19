@@ -18,9 +18,7 @@ local label: TextLabel? = nil
 local warning: TextLabel
 
 local function build(): TextLabel
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "TopBar"
-	gui.ResetOnSpawn = false
+	local gui = Greybox.screen("TopBar")
 	local container = Greybox.frame("Container", {
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 4),

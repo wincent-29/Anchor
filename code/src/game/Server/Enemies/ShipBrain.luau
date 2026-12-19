@@ -16,6 +16,7 @@ local EnemiesTypes = require(ReplicatedStorage.Shared.Config.EnemiesConfig)
 local WaveMath = require(ReplicatedStorage.Shared.Ocean.WaveMath)
 local Ballistics = require(ReplicatedStorage.GameShared.Ballistics)
 local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
+local Flat = require(ReplicatedStorage.Shared.Utils.Flat)
 local ShipPhysics = require(script.Parent.Parent.World.ShipPhysics)
 
 local ShipSpawn = Config.Enemies.ShipSpawn
@@ -69,9 +70,7 @@ export type Context = {
 	Fire: (origin: Vector3, velocity: Vector3, damage: number) -> (),
 }
 
-local function flat(vector: Vector3): Vector3
-	return Vector3.new(vector.X, 0, vector.Z)
-end
+local flat = Flat.vector
 
 local function forwardOf(yaw: number): Vector3
 	return Vector3.new(-math.sin(yaw), 0, -math.cos(yaw))

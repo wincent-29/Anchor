@@ -20,6 +20,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local ShipsTypes = require(ReplicatedStorage.Shared.Config.ShipsConfig)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
+local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local SeatExit = require(script.Parent.Parent.World.SeatExit)
 local ShipPhysics = require(script.Parent.Parent.World.ShipPhysics)
@@ -100,14 +101,13 @@ end
 -- ===== Spawn kapal =====
 
 local function addPrompt(parent: Instance, name: string, action: string, object: string, hold: number): ProximityPrompt
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.Name = name
-	prompt.ActionText = action
-	prompt.ObjectText = object
-	prompt.HoldDuration = hold
-	prompt.MaxActivationDistance = 10
-	prompt.RequiresLineOfSight = false
-	prompt.Parent = parent
+	local prompt = Prompts.create(parent, {
+		Name = name,
+		ActionText = action,
+		ObjectText = object,
+		HoldDuration = hold,
+		MaxActivationDistance = 10,
+	})
 	return prompt
 end
 

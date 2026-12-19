@@ -9,6 +9,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local WorldProgress = require(ReplicatedStorage.GameShared.WorldProgress)
 local WorldService = require(script.Parent.WorldService)
 
 local MapMarkerService = {}
@@ -41,7 +42,7 @@ local function publishLand(land: Model, kind: string)
 end
 
 local function refresh()
-	local unlocked = (Workspace:GetAttribute("UnlockedLayer") or 1) :: number
+	local unlocked = WorldProgress.unlockedLayer()
 	local finalUnlocked = Workspace:GetAttribute("FinalUnlocked") == true
 	publishLand(WorldService:GetFortress(), "Fortress")
 	for _, island in WorldService:GetIslands() do

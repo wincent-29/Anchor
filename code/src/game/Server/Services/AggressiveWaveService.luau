@@ -1,7 +1,7 @@
 --!strict
 -- AggressiveWaveService: alur Aggressive Wave. Angka: Config.AggressiveWave.
 --   Safe (tanpa wave, sejak awal sesi) -> Rolling (diundi berkala) -> Incoming -> Active -> Safe
--- * Undian yang jatuh tempo ditahan sampai semua pemain dekat kapal & kapal di luar Layer 1. Rumus: Waves/WaveChance.
+-- * Undian yang jatuh tempo ditahan sampai semua pemain dekat kapal & kapal di luar Layer 1. Undian: Utils/RisingRoll.
 -- * Kekuatan diputuskan sekali saat terpicu (Waves/WaveStrength).
 -- * Kapal pemain masuk Layer 1: sebagian kapal wave menyerang Fortress.
 -- * Selesai bila semua kapal wave kalah, kapal pemain tenggelam, atau waktunya habis (wave mundur).
@@ -17,11 +17,12 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
+local Flat = require(ReplicatedStorage.Shared.Utils.Flat)
+local RisingRoll = require(ReplicatedStorage.Shared.Utils.RisingRoll)
 local ShipBrain = require(script.Parent.Parent.Enemies.ShipBrain)
 local CrewScaling = require(script.Parent.Parent.CrewScaling)
 local DevAccess = require(script.Parent.Parent.DevAccess)
 local CrewSupplies = require(script.Parent.Parent.Waves.CrewSupplies)
-local WaveChance = require(script.Parent.Parent.Waves.WaveChance)
 local WaveStrength = require(script.Parent.Parent.Waves.WaveStrength)
 local BeaconService = require(script.Parent.BeaconService)
 local EnemyShipService = require(script.Parent.EnemyShipService)
@@ -38,16 +39,13 @@ type Phase = "Safe" | "Rolling" | "Incoming" | "Active"
 
 local AggressiveWaveService = {}
 
-local random = Random.new()
+local roll = RisingRoll.new(TriggerConfig)
 local phase: Phase = "Safe"
-local phaseEnds = 0 -- os.clock(); arti tergantung fase
-local chance = 0 -- peluang undian berikutnya
+local phaseEnds = 0 -- os.clock(); tidak dipakai di fase Rolling (jadwalnya di roll)
 local omenShown = false
 local raiders: { ShipBrain.Ship } = {}
 
-local function flat(vector: Vector3): Vector3
-	return Vector3.new(vector.X, 0, vector.Z)
-end
+local flat = Flat.vector
 
 local function setPhase(newPhase: Phase, seconds: number)
 	phase = newPhase
@@ -55,11 +53,10 @@ local function setPhase(newPhase: Phase, seconds: number)
 	Workspace:SetAttribute("WavePhase", newPhase)
 end
 
--- Fase Rolling: phaseEnds = jadwal undian berikutnya.
 local function startRolling()
-	chance = WaveChance.initial(TriggerConfig)
+	roll:start(os.clock())
 	omenShown = false
-	setPhase("Rolling", TriggerConfig.RollSeconds)
+	setPhase("Rolling", 0)
 end
 
 local function startSafe()
@@ -158,7 +155,8 @@ local function launch(hull: BasePart)
 	end
 	print(`[Wave] Kekuatan {math.round(plan.Strength * 100) / 100}: {#raiders}/{plan.Ships} kapal, HP {maxHealth}`)
 	if #raiders == 0 then
-		setPhase("Rolling", WaveConfig.RetryDelay)
+		roll:postpone(os.clock(), WaveConfig.RetryDelay)
+		setPhase("Rolling", 0)
 		return
 	end
 	setPhase("Active", WaveConfig.MaxSeconds)
@@ -196,21 +194,13 @@ local function canRoll(hull: BasePart): boolean
 end
 
 local function stepRolling(hull: BasePart)
-	if not canRoll(hull) then
-		return
-	end
-	if not omenShown then
+	local allowed = canRoll(hull)
+	if allowed and not omenShown then
 		omenShown = true
 		notify("Omen")
 	end
-	if os.clock() < phaseEnds then
-		return
-	end
-	if random:NextNumber() < chance then
+	if roll:step(os.clock(), allowed) then
 		setPhase("Incoming", WaveConfig.WarningSeconds)
-	else
-		chance = WaveChance.afterMiss(chance, TriggerConfig)
-		setPhase("Rolling", TriggerConfig.RollSeconds)
 	end
 end
 
@@ -237,13 +227,16 @@ local function stepActive(hull: BasePart)
 end
 
 local function publishTimer(hull: BasePart)
-	local left = math.max(math.ceil(phaseEnds - os.clock()), 0)
+	local now = os.clock()
 	local text = "-"
 	if phase == "Safe" then
+		local left = math.max(math.ceil(phaseEnds - now), 0)
 		text = `{left // 60}m {left % 60}s left`
 	elseif phase == "Rolling" then
-		local percent = math.round(chance * 100)
-		text = if left == 0 and not canRoll(hull) then `paused, chance {percent}%` else `{left}s, chance {percent}%`
+		local state = if now >= roll.NextAt and not canRoll(hull)
+			then "paused"
+			else `{math.max(math.ceil(roll.NextAt - now), 0)}s`
+		text = `{state}, chance {math.round(roll.Chance * 100)}%`
 	end
 	Workspace:SetAttribute("DevWaveTimer", text)
 end
@@ -286,7 +279,7 @@ function AggressiveWaveService:Start()
 	startSafe() -- mode sudah diketahui; waktu aman pertama dihitung dari sini
 	BeaconService.Lit:Connect(function()
 		if phase == "Rolling" then
-			chance = WaveChance.afterBeacon(chance, TriggerConfig)
+			roll:boost(TriggerConfig.ChancePerBeacon)
 		end
 	end)
 	-- Kapal pemain tenggelam: kru sudah kehilangan hartanya, jadi wave pergi.

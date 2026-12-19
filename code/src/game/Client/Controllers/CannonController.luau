@@ -21,12 +21,14 @@ local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
 local Ballistics = require(ReplicatedStorage.GameShared.Ballistics)
 local CannonAim = require(ReplicatedStorage.GameShared.CannonAim)
 local CannonTiming = require(ReplicatedStorage.GameShared.CannonTiming)
+local Flat = require(ReplicatedStorage.Shared.Utils.Flat)
 local CombatClient = require(script.Parent.Parent.CombatClient)
 local FogCamera = require(script.Parent.Parent.Fog.FogCamera)
 local GameInput = require(script.Parent.Parent.GameInput)
 local Text = require(script.Parent.Parent.Text)
 local Feed = require(script.Parent.Parent.Ui.Feed)
 local Panels = require(script.Parent.Parent.Ui.Panels)
+local LocalCharacter = require(script.Parent.Parent.LocalCharacter)
 
 local CannonConfig = Config.Combat.Cannon
 local CamConfig = CannonConfig.Camera
@@ -94,16 +96,6 @@ local exitElapsed = 0
 
 -- ===== Helper =====
 
-local function localHumanoid(): Humanoid?
-	local character = localPlayer.Character
-	return character and character:FindFirstChildOfClass("Humanoid")
-end
-
-local function flat(vector: Vector3): Vector3
-	local result = Vector3.new(vector.X, 0, vector.Z)
-	return if result.Magnitude > 1e-3 then result.Unit else Vector3.new(0, 0, -1)
-end
-
 local function readyAt(): number
 	return if cannon then (cannon:GetAttribute("ReadyAt") or 0) :: number else 0
 end
@@ -141,11 +133,7 @@ end
 -- ===== UI =====
 
 local function buildHud()
-	gui = Instance.new("ScreenGui")
-	gui.Name = "CannonHud"
-	gui.ResetOnSpawn = false
-	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-	gui.Enabled = false
+	gui = Greybox.screen("CannonHud", { Enabled = false })
 
 	timingBar = Greybox.frame("TimingBar", {
 		AnchorPoint = Vector2.new(0.5, 1),
@@ -309,7 +297,7 @@ local function updateAim(dt: number, muzzlePos: Vector3, forward: Vector3, reloa
 	end
 	local target = aimPoint
 	if mode == "Pad" then
-		local direction = CFrame.fromAxisAngle(Vector3.yAxis, padAngle):VectorToWorldSpace(flat(forward))
+		local direction = CFrame.fromAxisAngle(Vector3.yAxis, padAngle):VectorToWorldSpace(Flat.unit(forward))
 		target = muzzlePos + direction * padRange
 	else
 		target = seaPointAt(pointerViewport) or aimPoint
@@ -338,7 +326,7 @@ local function releaseCamera()
 	lastCamera = nil
 	local camera = Workspace.CurrentCamera
 	camera.CameraType = Enum.CameraType.Custom
-	local humanoid = localHumanoid()
+	local humanoid = LocalCharacter.humanoid()
 	if humanoid then
 		camera.CameraSubject = humanoid
 	end
@@ -348,8 +336,8 @@ local function updateCamera(dt: number, anchor: Vector3, forward: Vector3)
 	local camera = Workspace.CurrentCamera
 	local alpha = 1 - math.exp(-CamConfig.Smoothness * dt)
 	smoothAnchor = smoothAnchor:Lerp(anchor, alpha)
-	smoothDir = smoothDir:Lerp(flat(forward), alpha)
-	smoothDir = flat(smoothDir)
+	smoothDir = smoothDir:Lerp(Flat.unit(forward), alpha)
+	smoothDir = Flat.unit(smoothDir)
 	local position = smoothAnchor - smoothDir * CamConfig.Distance + Vector3.yAxis * CamConfig.Height
 	local goal =
 		CFrame.lookAt(FogCamera.limit(smoothAnchor, position, dt, true), smoothAnchor + smoothDir * CamConfig.LookAhead)
@@ -370,7 +358,7 @@ end
 local function stepExitCamera(dt: number)
 	local character = localPlayer.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
-	local humanoid = localHumanoid()
+	local humanoid = LocalCharacter.humanoid()
 	if not root or not root:IsA("BasePart") or not humanoid or humanoid.Health <= 0 then
 		releaseCamera()
 		return
@@ -379,7 +367,7 @@ local function stepExitCamera(dt: number)
 	local t = math.clamp(exitElapsed / math.max(AimConfig.ExitDuration, 0.05), 0, 1)
 	local shipCam = Config.Ships.Camera
 	local focus = root.Position + Vector3.new(0, 1.5, 0)
-	local look = flat(exitStart.LookVector)
+	local look = Flat.unit(exitStart.LookVector)
 	local goal = CFrame.lookAt(focus - look * shipCam.ExitDistance + Vector3.new(0, shipCam.ExitHeight, 0), focus)
 	if t >= 1 then
 		releaseCamera()
@@ -407,15 +395,15 @@ local function enter(cannonModel: Model, basePart: BasePart, muzzlePoint: Attach
 	aimPoint = CannonAim.clamp(
 		muzzlePoint.WorldPosition,
 		forward,
-		muzzlePoint.WorldPosition + flat(forward) * ((CannonConfig.MinRange + CannonConfig.MaxRange) / 2)
+		muzzlePoint.WorldPosition + Flat.unit(forward) * ((CannonConfig.MinRange + CannonConfig.MaxRange) / 2)
 	)
 	smoothAnchor = basePart.Position
-	smoothDir = flat(forward)
+	smoothDir = Flat.unit(forward)
 	enterStart = Workspace.CurrentCamera.CFrame
 	enterElapsed = 0
 	gui.Enabled = true
 	aimFolder.Parent = Workspace
-	local humanoid = localHumanoid()
+	local humanoid = LocalCharacter.humanoid()
 	if humanoid then
 		humanoid:SetStateEnabled(Enum.HumanoidStateType.Jumping, false)
 	end
@@ -439,7 +427,7 @@ local function leave()
 		releaseCamera()
 	end
 	task.delay(AimConfig.ExitDuration, function()
-		local humanoid = localHumanoid()
+		local humanoid = LocalCharacter.humanoid()
 		if not active and humanoid then
 			humanoid:SetStateEnabled(Enum.HumanoidStateType.Jumping, true)
 		end
@@ -448,7 +436,7 @@ end
 
 -- Seat meriam tempat humanoid lokal duduk, beserta bagian-bagiannya.
 local function findCannonSeat(): (Seat?, Model?, BasePart?, BasePart?, Attachment?)
-	local humanoid = localHumanoid()
+	local humanoid = LocalCharacter.humanoid()
 	local seat = humanoid and humanoid.Health > 0 and humanoid.SeatPart
 	if not seat or not seat:IsA("Seat") or seat.Name ~= "CannonSeat" then
 		return nil, nil, nil, nil, nil

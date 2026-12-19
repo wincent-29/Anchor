@@ -18,6 +18,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
 local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
+local WorldProgress = require(ReplicatedStorage.GameShared.WorldProgress)
 local BoundaryFog = require(script.Parent.Parent.Fog.BoundaryFog)
 local IslandFog = require(script.Parent.Parent.Fog.IslandFog)
 
@@ -67,9 +68,7 @@ local function hexRadius(): number
 	return (Workspace:GetAttribute("HexRadius") or WorldConfig.Map.HexRadius) :: number
 end
 
-local function unlockedLayer(): number
-	return (Workspace:GetAttribute("UnlockedLayer") or 1) :: number
-end
+local unlockedLayer = WorldProgress.unlockedLayer
 
 local function resetBoundary()
 	local layerCount = Workspace:GetAttribute("MapLayerCount") :: number?
@@ -182,10 +181,7 @@ function FogController:Start()
 	BoundaryFog.start(fogFolder)
 	IslandFog.start(fogFolder)
 
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "FogHud"
-	gui.ResetOnSpawn = false
-	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	local gui = Greybox.screen("FogHud")
 	toastLabel = Greybox.label("Toast", "", {
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 84),
@@ -196,9 +192,9 @@ function FogController:Start()
 	}, gui)
 	gui.Parent = localPlayer:WaitForChild("PlayerGui")
 
-	local lastLayer = (Workspace:GetAttribute("UnlockedLayer") or 1) :: number
+	local lastLayer = WorldProgress.unlockedLayer()
 	Workspace:GetAttributeChangedSignal("UnlockedLayer"):Connect(function()
-		local layer = (Workspace:GetAttribute("UnlockedLayer") or 1) :: number
+		local layer = WorldProgress.unlockedLayer()
 		if layer > lastLayer then
 			toast(`Layer {layer} unlocked! The fog lifts...`)
 		end

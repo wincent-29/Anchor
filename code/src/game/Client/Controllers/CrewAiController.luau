@@ -14,6 +14,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
+local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local InventoryClient = require(script.Parent.Parent.InventoryClient)
 local Text = require(script.Parent.Parent.Text)
 local Feed = require(script.Parent.Parent.Ui.Feed)
@@ -238,10 +239,7 @@ local function limitText(button: TextButton)
 end
 
 local function build()
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "CrewAiHud"
-	gui.ResetOnSpawn = false
-	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	local gui = Greybox.screen("CrewAiHud")
 	root = Greybox.frame("Crew", { BackgroundTransparency = 1, Visible = false }, gui)
 	limitText(Greybox.button("AllAboard", CrewText.AllAboard, function()
 		send("Return", nil)
@@ -326,18 +324,17 @@ local function onModel(instance: Instance)
 	end)
 	updatePrediction(instance, status)
 
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.Name = "OrderPrompt"
-	prompt.ActionText = CrewText.Prompt
-	prompt.ObjectText = tostring(status:GetAttribute("DisplayName"))
-	prompt.KeyboardKeyCode = UiConfig.PromptKey
-	prompt.GamepadKeyCode = UiConfig.PromptGamepadKey
-	prompt.MaxActivationDistance = UiConfig.PromptDistance
-	prompt.RequiresLineOfSight = false
+	local prompt = Prompts.create(body, {
+		Name = "OrderPrompt",
+		ActionText = CrewText.Prompt,
+		ObjectText = tostring(status:GetAttribute("DisplayName")),
+		KeyboardKeyCode = UiConfig.PromptKey,
+		GamepadKeyCode = UiConfig.PromptGamepadKey,
+		MaxActivationDistance = UiConfig.PromptDistance,
+	})
 	prompt.Triggered:Connect(function()
 		openMenu(instance.Name)
 	end)
-	prompt.Parent = body
 
 	local marker = Instance.new("BillboardGui")
 	marker.Name = "CrewAiMarker"

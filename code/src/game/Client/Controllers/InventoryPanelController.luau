@@ -308,11 +308,7 @@ local function buildGoldRow(parent: Frame): Frame
 end
 
 local function build()
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "InventoryPanel"
-	gui.ResetOnSpawn = false
-	gui.DisplayOrder = 6
-	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	local gui = Greybox.screen("InventoryPanel", { DisplayOrder = 6 })
 	panel = Greybox.frame("Panel", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.46),

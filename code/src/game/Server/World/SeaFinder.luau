@@ -6,6 +6,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
+local WorldProgress = require(ReplicatedStorage.GameShared.WorldProgress)
 
 local SearchConfig = Config.Dev.ShipSearch
 local WorldConfig = Config.World
@@ -26,7 +27,7 @@ function SeaFinder.find(near: Vector3, shipSize: Vector3): CFrame?
 	params.FilterType = Enum.RaycastFilterType.Include
 	params.FilterDescendantsInstances = lands
 
-	local unlocked = (Workspace:GetAttribute("UnlockedLayer") or 1) :: number
+	local unlocked = WorldProgress.unlockedLayer()
 	local clearance = SearchConfig.Clearance * 2
 	local box = Vector3.new(shipSize.X + clearance, PROBE_HEIGHT, shipSize.Z + clearance)
 	local y = WorldConfig.SeaLevel + Config.Ships.Physics.FloatOffset

@@ -11,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local PlayerDataService = require(ServerScriptService.ServerShared.Services.PlayerDataService)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local CombatService = require(script.Parent.CombatService)
@@ -68,15 +69,14 @@ local function buildPost(ground: BasePart)
 	post.Material = Enum.Material.Wood
 	post.CFrame = ground.CFrame * CFrame.new(RepairConfig.Offset + Vector3.new(0, (ground.Size.Y + size.Y) / 2, 0))
 
-	local repair = Instance.new("ProximityPrompt")
-	repair.Name = "FortressRepairPrompt"
-	repair.ActionText = `Repair (up to {RepairConfig.WoodPerUse} Wood)`
-	repair.ObjectText = "Fortress"
-	repair.KeyboardKeyCode = RepairConfig.Key
-	repair.HoldDuration = RepairConfig.HoldDuration
-	repair.MaxActivationDistance = RepairConfig.ActivationDistance
-	repair.RequiresLineOfSight = false
-	repair.Parent = post
+	local repair = Prompts.create(post, {
+		Name = "FortressRepairPrompt",
+		ActionText = `Repair (up to {RepairConfig.WoodPerUse} Wood)`,
+		ObjectText = "Fortress",
+		KeyboardKeyCode = RepairConfig.Key,
+		HoldDuration = RepairConfig.HoldDuration,
+		MaxActivationDistance = RepairConfig.ActivationDistance,
+	})
 	repair.Triggered:Connect(function(player)
 		onRepair(player, post)
 	end)

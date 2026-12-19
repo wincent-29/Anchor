@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
 local DevGate = require(script.Parent.Parent.DevGate)
 local StudioKit = require(script.Parent.Parent.Ui.StudioKit)
 
@@ -477,10 +478,7 @@ function SimPanelController:Start()
 	end
 	resetAll()
 
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "SimPanel"
-	gui.ResetOnSpawn = false
-	gui.DisplayOrder = 101
+	local gui = Greybox.screen("SimPanel", { DisplayOrder = 101 })
 	buildPanel(gui)
 	StudioKit.opener(gui, panel, "SIM", 1, "ToggleSimPanel")
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")

@@ -322,10 +322,6 @@ function HudMotion.holdHud(reason: string, held: boolean)
 	HudMotion.setHudHidden(#modalStack > 0)
 end
 
-function HudMotion.isHudHidden(): boolean
-	return hudHidden
-end
-
 -- Skala otomatis container HUD mengikuti ukuran layar (acuan 1280x720). Di HP, container yang punya
 -- Attribute "CompactPosition" (UDim2) dan/atau "CompactAnchorPoint" (Vector2) pindah ke posisi ringkas itu
 -- agar tidak menabrak joystick; nilainya diatur langsung di Studio.
@@ -510,21 +506,9 @@ function HudMotion.closeModal(modal: GuiObject)
 	end
 end
 
-function HudMotion.toggleModal(modal: GuiObject)
-	if HudMotion.isOpen(modal) then
-		HudMotion.closeModal(modal)
-	else
-		HudMotion.openModal(modal)
-	end
-end
-
 -- ===== Popover (menu kecil, HUD tetap di tempat) =====
 
 local openPopovers: { [GuiObject]: boolean } = setmetatable({} :: any, { __mode = "k" })
-
-function HudMotion.isPopoverOpen(popover: GuiObject): boolean
-	return openPopovers[popover] == true
-end
 
 function HudMotion.showPopover(popover: GuiObject)
 	UiSound.play("Open")

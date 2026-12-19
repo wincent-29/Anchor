@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Brain = require(script.Parent.Parent.CrewAi.Brain)
 local Strength = require(script.Parent.Parent.CrewAi.Strength)
+local SimInput = require(script.Parent.SimInput)
 local SimTypes = require(script.Parent.SimTypes)
 
 local Limits = Config.Sim.Inputs
@@ -20,9 +21,7 @@ local LABELS: { [string]: string } = {
 	Order = "Follow Order",
 }
 
-local function number(id: string, label: string, limits: { Default: number, Min: number, Max: number }): SimTypes.Input
-	return { Id = id, Label = label, Default = limits.Default, Min = limits.Min, Max = limits.Max }
-end
+local number = SimInput.number
 
 local function situationOf(config: any, values: { [string]: any }): Brain.Situation
 	return {

@@ -14,6 +14,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
+local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local PlayerDataService = require(ServerScriptService.ServerShared.Services.PlayerDataService)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local CombatService = require(script.Parent.CombatService)
@@ -215,15 +216,14 @@ local function buildHole(index: number, level: number)
 	splash.LightEmission = 0.3
 	splash.Parent = disc
 
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.Name = "RepairPrompt"
-	prompt.ActionText = "Repair"
-	prompt.ObjectText = "Hole"
-	prompt.KeyboardKeyCode = HullConfig.Repair.Key
-	prompt.HoldDuration = HullConfig.Repair.HoldDuration
-	prompt.MaxActivationDistance = HullConfig.Repair.ActivationDistance
-	prompt.RequiresLineOfSight = false
-	prompt.Parent = disc
+	local prompt = Prompts.create(disc, {
+		Name = "RepairPrompt",
+		ActionText = "Repair",
+		ObjectText = "Hole",
+		KeyboardKeyCode = HullConfig.Repair.Key,
+		HoldDuration = HullConfig.Repair.HoldDuration,
+		MaxActivationDistance = HullConfig.Repair.ActivationDistance,
+	})
 	prompt.Triggered:Connect(function(player)
 		onRepairTriggered(player, index)
 	end)

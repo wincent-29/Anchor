@@ -18,6 +18,7 @@ local CombatClient = require(script.Parent.Parent.CombatClient)
 local GameInput = require(script.Parent.Parent.GameInput)
 local Text = require(script.Parent.Parent.Text)
 local Panels = require(script.Parent.Parent.Ui.Panels)
+local LocalCharacter = require(script.Parent.Parent.LocalCharacter)
 
 local ToolsConfig = Config.Tools
 local RangedConfig = Config.Combat.Ranged
@@ -41,19 +42,9 @@ local function equippedTool(): any?
 	return if type(toolId) == "string" then ToolsConfig.Tools[toolId] else nil
 end
 
-local function characterState(): (BasePart?, Humanoid?)
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart")
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if root and root:IsA("BasePart") and humanoid and humanoid.Health > 0 then
-		return root, humanoid
-	end
-	return nil, nil
-end
-
 -- Boleh menyerang: hidup, tidak duduk, tangan kosong dari Treasure.
 local function canAct(): BasePart?
-	local root, humanoid = characterState()
+	local root, humanoid = LocalCharacter.alive()
 	if not root or not humanoid or humanoid.SeatPart ~= nil or player:GetAttribute("CarryingTreasure") ~= nil then
 		return nil
 	end
@@ -176,7 +167,7 @@ end
 local function update()
 	local tool = equippedTool()
 	local armed = tool ~= nil and (tool.Melee ~= nil or tool.Ranged ~= nil)
-	local _, humanoid = characterState()
+	local _, humanoid = LocalCharacter.alive()
 	local seated = humanoid == nil or humanoid.SeatPart ~= nil
 	local touch = not keyboardMouse()
 	attackButton.Visible = armed and not seated and UserInputService.PreferredInput == Enum.PreferredInput.Touch
@@ -197,9 +188,7 @@ local function update()
 end
 
 function WeaponController:Start()
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "WeaponHud"
-	gui.ResetOnSpawn = false
+	local gui = Greybox.screen("WeaponHud")
 	gui.IgnoreGuiInset = true -- koordinat sama dengan posisi pointer
 	-- Tepat di atas tombol Dig/Place, di kiri tombol lompat HP.
 	attackButton = Greybox.button("AttackButton", Text.Weapon.Attack, function() end, {

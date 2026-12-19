@@ -13,6 +13,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
+local WorldProgress = require(ReplicatedStorage.GameShared.WorldProgress)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local WorldService = require(script.Parent.WorldService)
 
@@ -25,9 +27,7 @@ BeaconService.Lit = litEvent.Event
 
 local prompts: { [BasePart]: ProximityPrompt } = {}
 
-local function unlockedLayer(): number
-	return (Workspace:GetAttribute("UnlockedLayer") or 1) :: number
-end
+local unlockedLayer = WorldProgress.unlockedLayer
 
 local function beacons(): { BasePart }
 	local list: { BasePart } = {}
@@ -166,15 +166,14 @@ local function setup(instance: Instance)
 	end
 	local beacon = instance :: BasePart
 	local isFinal = beacon:GetAttribute("IsFinal") == true
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.Name = "LightPrompt"
-	prompt.ActionText = "Light Beacon"
-	prompt.ObjectText = if isFinal then "Final Beacon" else "Beacon"
-	prompt.HoldDuration = BeaconConfig.HoldDuration
-	prompt.MaxActivationDistance = BeaconConfig.ActivationDistance
-	prompt.RequiresLineOfSight = false
-	prompt.Enabled = canLight(beacon)
-	prompt.Parent = beacon
+	local prompt = Prompts.create(beacon, {
+		Name = "LightPrompt",
+		ActionText = "Light Beacon",
+		ObjectText = if isFinal then "Final Beacon" else "Beacon",
+		HoldDuration = BeaconConfig.HoldDuration,
+		MaxActivationDistance = BeaconConfig.ActivationDistance,
+		Enabled = canLight(beacon),
+	})
 	prompts[beacon] = prompt
 	prompt.Triggered:Connect(function(player)
 		onTriggered(beacon, player)

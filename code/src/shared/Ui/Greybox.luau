@@ -18,6 +18,18 @@ local function corner(parent: Instance)
 	c.Parent = parent
 end
 
+-- ScreenGui kosong. Pasang ke PlayerGui setelah isinya lengkap.
+function Greybox.screen(name: string, props: { [string]: any }?): ScreenGui
+	local gui = Instance.new("ScreenGui")
+	gui.Name = name
+	gui.ResetOnSpawn = false
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	for key, value in props or {} do
+		(gui :: any)[key] = value
+	end
+	return gui
+end
+
 function Greybox.frame(name: string, props: { [string]: any }?, parent: Instance?): Frame
 	local frame = Instance.new("Frame")
 	frame.Name = name

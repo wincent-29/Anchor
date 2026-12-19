@@ -15,6 +15,8 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
+local Flat = require(ReplicatedStorage.Shared.Utils.Flat)
+local WorldProgress = require(ReplicatedStorage.GameShared.WorldProgress)
 local CrewScaling = require(script.Parent.Parent.CrewScaling)
 local EnemyFactory = require(script.Parent.Parent.Enemies.EnemyFactory)
 local ShipBrain = require(script.Parent.Parent.Enemies.ShipBrain)
@@ -48,9 +50,7 @@ local populateBatch = 0 -- naik tiap kali kapal Roaming dibagi ulang
 local serial = 0
 local respawnClock = 0
 
-local function flat(vector: Vector3): Vector3
-	return Vector3.new(vector.X, 0, vector.Z)
-end
+local flat = Flat.vector
 
 local function getRects(): { ShipBrain.Rect }
 	if rects then
@@ -74,7 +74,7 @@ end
 
 -- Layer terluar yang boleh dilayari: yang sudah terbuka.
 local function maxLayer(): number
-	return (Workspace:GetAttribute("UnlockedLayer") or 1) :: number
+	return WorldProgress.unlockedLayer()
 end
 
 local function playerHull(): BasePart?

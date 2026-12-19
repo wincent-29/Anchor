@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local ModelReach = require(ReplicatedStorage.GameShared.ModelReach)
+local Flat = require(ReplicatedStorage.Shared.Utils.Flat)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local CombatService = require(script.Parent.CombatService)
 local HotbarService = require(script.Parent.HotbarService)
@@ -49,9 +50,7 @@ local function consumeCooldown(player: Player, cooldown: number, slack: number):
 	return true
 end
 
-local function flat(vector: Vector3): Vector3
-	return Vector3.new(vector.X, 0, vector.Z)
-end
+local flat = Flat.vector
 
 local function isEnemy(model: Model?): boolean
 	return model ~= nil and CombatService:IsTarget(model, "Enemy")

@@ -122,9 +122,7 @@ end
 
 function TreasureController:Start()
 	buildEffect()
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "DigHud"
-	gui.ResetOnSpawn = false
+	local gui = Greybox.screen("DigHud")
 	-- Di atas kiri tombol lompat HP, agar mudah dijangkau ibu jari. Dig & Place tidak pernah tampil bersamaan.
 	local function actionButton(name: string): TextButton
 		return Greybox.button(name, "", function() end, {

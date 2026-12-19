@@ -15,6 +15,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Ballistics = require(ReplicatedStorage.GameShared.Ballistics)
 local CannonAim = require(ReplicatedStorage.GameShared.CannonAim)
 local CannonTiming = require(ReplicatedStorage.GameShared.CannonTiming)
+local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local CannonFactory = require(script.Parent.Parent.World.CannonFactory)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local SeatExit = require(script.Parent.Parent.World.SeatExit)
@@ -112,14 +113,12 @@ local function buildCannon(model: Model, hull: BasePart, cannonId: string, index
 	seat.Parent = cannon
 	attach(hull, seat, relative * CFrame.new(0, Build.SeatSize.Y / 2, Build.SeatBack))
 
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.Name = "CannonPrompt"
-	prompt.ActionText = "Use Cannon"
-	prompt.ObjectText = "Cannon"
-	prompt.HoldDuration = 0
-	prompt.MaxActivationDistance = CannonConfig.ActivationDistance
-	prompt.RequiresLineOfSight = false
-	prompt.Parent = base
+	local prompt = Prompts.create(base, {
+		Name = "CannonPrompt",
+		ActionText = "Use Cannon",
+		ObjectText = "Cannon",
+		MaxActivationDistance = CannonConfig.ActivationDistance,
+	})
 
 	prompt.Triggered:Connect(function(player)
 		local _, humanoid = CharacterCheck.aliveRoot(player)

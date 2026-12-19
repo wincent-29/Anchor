@@ -45,9 +45,4 @@ function Guard.isOneOf(value: unknown, options: { any }): boolean
 	return table.find(options, value) ~= nil
 end
 
--- Jarak antara dua posisi tidak melebihi batas (anti teleport-interact).
-function Guard.isWithinDistance(a: Vector3, b: Vector3, maxDistance: number): boolean
-	return (a - b).Magnitude <= maxDistance
-end
-
 return Guard

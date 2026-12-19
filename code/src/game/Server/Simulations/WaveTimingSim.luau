@@ -4,7 +4,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local WaveChance = require(script.Parent.Parent.Waves.WaveChance)
+local RisingRoll = require(ReplicatedStorage.Shared.Utils.RisingRoll)
+local SimInput = require(script.Parent.SimInput)
 local SimTypes = require(script.Parent.SimTypes)
 
 local Limits = Config.Sim.Inputs
@@ -22,9 +23,9 @@ end
 local function run(config: any, values: { [string]: any }): { SimTypes.Row }
 	local trigger = config.AggressiveWave.Trigger
 	local safeSeconds = trigger.SafeMinutes[values.Mode] * 60
-	local chance = WaveChance.initial(trigger)
+	local chance = trigger.BaseChance
 	for _ = 1, values.Beacons do
-		chance = WaveChance.afterBeacon(chance, trigger)
+		chance = RisingRoll.raise(chance, trigger.ChancePerBeacon)
 	end
 
 	local rolls: { SimTypes.Row } = {}
@@ -41,7 +42,7 @@ local function run(config: any, values: { [string]: any }): { SimTypes.Row }
 		if not likelyRolls and 1 - left >= LIKELY then
 			likelyRolls = roll
 		end
-		chance = WaveChance.afterMiss(chance, trigger)
+		chance = RisingRoll.raise(chance, trigger.ChancePerMiss)
 	end
 	local comes = left < NEVER_LEFT
 	local average = averageRolls * trigger.RollSeconds
@@ -65,13 +66,7 @@ return {
 	Note = "When the Aggressive Wave arrives if everyone stays near the ship outside Layer 1. Fight time is not included.",
 	Inputs = {
 		{ Id = "Mode", Label = "Mode", Options = Config.Modes.Order, Default = "Easy" },
-		{
-			Id = "Beacons",
-			Label = "Beacons Lit After Safe Time",
-			Default = Limits.Beacons.Default,
-			Min = Limits.Beacons.Min,
-			Max = Limits.Beacons.Max,
-		},
+		SimInput.number("Beacons", "Beacons Lit After Safe Time", Limits.Beacons),
 	},
 	Sections = {
 		{ Title = "Safe Minutes", Path = "AggressiveWave.Trigger.SafeMinutes", Min = 0, Max = 60 },

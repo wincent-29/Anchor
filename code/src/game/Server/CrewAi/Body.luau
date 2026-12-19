@@ -11,6 +11,7 @@ local PathfindingService = game:GetService("PathfindingService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Flat = require(ReplicatedStorage.Shared.Utils.Flat)
 local EnemyFactory = require(script.Parent.Parent.Enemies.EnemyFactory)
 local Deck = require(script.Parent.Deck)
 local Places = require(script.Parent.Places)
@@ -57,9 +58,7 @@ export type Body = {
 local Body = {}
 Body.Tag = TAG
 
-local function flat(vector: Vector3): Vector3
-	return Vector3.new(vector.X, 0, vector.Z)
-end
+local flat = Flat.vector
 
 function Body.folder(): Folder
 	local world = EnemyFactory.folder().Parent :: Instance

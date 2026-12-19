@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Stacks = require(ReplicatedStorage.Shared.Utils.Stacks)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
+local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local PropFactory = require(script.Parent.Parent.World.PropFactory)
 local GameSessionService = require(script.Parent.GameSessionService)
 local InventoryService = require(script.Parent.InventoryService)
@@ -75,13 +76,12 @@ local function setupBarrels(ship: Model)
 		table.insert(barrels, barrel)
 	end
 	for _, barrel in barrels do
-		local prompt = Instance.new("ProximityPrompt")
-		prompt.Name = "StoragePrompt"
-		prompt.ActionText = "Open Storage"
-		prompt.ObjectText = "Ship Supplies"
-		prompt.MaxActivationDistance = ResourcesConfig.ShipStorageDistance - PROMPT_MARGIN
-		prompt.RequiresLineOfSight = false
-		prompt.Parent = barrel
+		Prompts.create(barrel, {
+			Name = "StoragePrompt",
+			ActionText = "Open Storage",
+			ObjectText = "Ship Supplies",
+			MaxActivationDistance = ResourcesConfig.ShipStorageDistance - PROMPT_MARGIN,
+		})
 		CollectionService:AddTag(barrel, STORAGE_TAG)
 	end
 end

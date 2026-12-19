@@ -11,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
 local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
+local WorldProgress = require(ReplicatedStorage.GameShared.WorldProgress)
 local Activity = require(script.Parent.Parent.Activity)
 local GameInput = require(script.Parent.Parent.GameInput)
 local Text = require(script.Parent.Parent.Text)
@@ -57,7 +58,7 @@ local function drawGrid()
 	gridFolder:ClearAllChildren()
 	local radius = hexRadius()
 	local scale = chartScale()
-	local unlocked = (Workspace:GetAttribute("UnlockedLayer") or 1) :: number
+	local unlocked = WorldProgress.unlockedLayer()
 	for ring = 0, layerCount() - 1 do
 		local locked = ring + 1 > unlocked
 		for _, cell in HexGrid.ring(ring) do
@@ -113,11 +114,7 @@ local function setOpen(open: boolean)
 end
 
 local function build()
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "MapHud"
-	gui.ResetOnSpawn = false
-	gui.DisplayOrder = 5
-	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	local gui = Greybox.screen("MapHud", { DisplayOrder = 5 })
 
 	minimap = Greybox.button("Minimap", "", function()
 		setOpen(true)

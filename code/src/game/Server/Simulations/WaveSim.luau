@@ -6,15 +6,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local CrewScaling = require(script.Parent.Parent.CrewScaling)
 local WaveStrength = require(script.Parent.Parent.Waves.WaveStrength)
+local SimInput = require(script.Parent.SimInput)
 local SimTypes = require(script.Parent.SimTypes)
 
 local Limits = Config.Sim.Inputs
 local SHIP_ID = Config.AggressiveWave.ShipId
 local SHIP_HEALTH = Config.Ships.Stats[Config.Ships.DefaultShipId].MaxHealth
 
-local function number(id: string, label: string, limits: { Default: number, Min: number, Max: number }): SimTypes.Input
-	return { Id = id, Label = label, Default = limits.Default, Min = limits.Min, Max = limits.Max }
-end
+local number = SimInput.number
 
 local function run(config: any, values: { [string]: any }): { SimTypes.Row }
 	local wave = config.AggressiveWave

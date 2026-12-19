@@ -13,6 +13,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local ResourcesTypes = require(ReplicatedStorage.Shared.Config.ResourcesConfig)
 local Stacks = require(ReplicatedStorage.Shared.Utils.Stacks)
+local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local CrewScaling = require(script.Parent.Parent.CrewScaling)
 local LootRoller = require(script.Parent.Parent.World.LootRoller)
 local PropFactory = require(script.Parent.Parent.World.PropFactory)
@@ -175,14 +176,13 @@ function ContainerService:Spawn(kind: string, cframe: CFrame, multiplier: number
 	anchor.Position = Vector3.new(0, 2, 0)
 	anchor.Parent = model.PrimaryPart
 
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.Name = "SearchPrompt"
-	prompt.ActionText = info.ActionText
-	prompt.ObjectText = info.ObjectText
-	prompt.HoldDuration = ContainerConfig.HoldDuration
-	prompt.MaxActivationDistance = ContainerConfig.ActivationDistance
-	prompt.RequiresLineOfSight = false
-	prompt.Parent = anchor
+	local prompt = Prompts.create(anchor, {
+		Name = "SearchPrompt",
+		ActionText = info.ActionText,
+		ObjectText = info.ObjectText,
+		HoldDuration = ContainerConfig.HoldDuration,
+		MaxActivationDistance = ContainerConfig.ActivationDistance,
+	})
 	prompt.Triggered:Connect(function(player)
 		if GameSessionService:IsMember(player) then
 			open()

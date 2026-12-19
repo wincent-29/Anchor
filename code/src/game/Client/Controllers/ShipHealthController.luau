@@ -116,10 +116,7 @@ local function layout()
 end
 
 local function build()
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "ShipHealthHud"
-	gui.ResetOnSpawn = false
-	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	local gui = Greybox.screen("ShipHealthHud")
 	ring = Greybox.frame("Ring", {
 		Size = UDim2.fromOffset(RingConfig.Size, RingConfig.Size),
 		BackgroundTransparency = 1,

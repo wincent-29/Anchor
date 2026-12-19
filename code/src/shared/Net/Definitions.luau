@@ -52,8 +52,6 @@ local Definitions: { [string]: Definition } = {
 	-- Main Game: perintah kru AI (order: "Follow" | "Guard" | "Loot" | "Return", id: string? (nil = semua))
 	-- -> { Ok: boolean, Error: string? }.
 	CrewAiAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Game" } },
-	-- Main Game: Titik Bangun Fortress ("Choose", { Post: BasePart, Build: string }) -> { Ok: boolean, Error: string? }.
-	FortAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Game" } },
 	-- Panel developer. Ditolak server kecuali pemain lolos DevAccess (DevService).
 	-- Argumen: (action: string, value: any?) -> { Ok: boolean, Error: string? }.
 	DevAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Game" } },

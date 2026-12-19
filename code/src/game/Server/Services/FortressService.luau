@@ -1,111 +1,146 @@
 --!strict
--- FortressService: HP Fortress dan perbaikannya dengan Wood. Damage lewat CombatService (tim "Crew"), sama seperti
--- kapal pemain. Aggressive Wave tidak bisa menurunkan HP di bawah Config.Fortress.RaidHealthFloor; Fortress hancur =
--- kalah baru berlaku saat Final Siege dibuat.
--- Kontrak: Attribute Workspace "FortressHealth" & "FortressMaxHealth"; Part "RepairPost" > ProximityPrompt
---   "FortressRepairPrompt" di Workspace.World.Props. Gagal: GameNotify { Type = "RepairFailed", Error = "NoWood" }.
+-- FortressService: HP Fortress yang terbagi per bagian tembok. Bagian yang kena tembakan retak; retakan ditambal dengan
+-- Wood, sama seperti lubang kapal. Damage lewat CombatService (tim "Crew"). Aggressive Wave tidak bisa menurunkan HP
+-- di bawah Config.Fortress.RaidHealthFloor; Fortress hancur = kalah baru berlaku saat Final Siege dibuat.
+-- Kontrak: Attribute Workspace "FortressHealth" & "FortressMaxHealth"; Workspace.World.Props > Part "FortCrack" (Tag
+--   "HullHole": teks prompt diurus HullController; Attribute Level, Place, WoodPerLevel) > ProximityPrompt
+--   "RepairPrompt". Gagal: GameNotify { Type = "RepairFailed", Error = "NoWood" }.
 
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
-local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local FortMath = require(script.Parent.Parent.Fort.FortMath)
+local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
+local Compartments = require(script.Parent.Parent.World.Compartments)
+local HoleDisc = require(script.Parent.Parent.World.HoleDisc)
 local WoodRepair = require(script.Parent.Parent.World.WoodRepair)
+local WorldLabel = require(script.Parent.Parent.World.WorldLabel)
 local CombatService = require(script.Parent.CombatService)
 local ContainerService = require(script.Parent.ContainerService)
 local GameSessionService = require(script.Parent.GameSessionService)
 local WorldService = require(script.Parent.WorldService)
 
 local FortressConfig = Config.Fortress
-local RepairConfig = FortressConfig.Repair
+local CrackConfig = FortressConfig.Crack
+local RepairConfig = Config.Hull.Repair -- tombol, lama menahan, toleransi
+local Sections = FortressConfig.Sections
+local LABEL = "%s  Crack Lv %d"
+
+type Crack = { Disc: BasePart, Label: TextLabel }
 
 local FortressService = {}
 
-local health = FortressConfig.MaxHealth
-local armor = 0 -- bagian damage yang ditahan (0..1)
-local prompt: ProximityPrompt? = nil
-
-local function setHealth(value: number)
-	health = math.clamp(value, 0, FortressConfig.MaxHealth)
-	Workspace:SetAttribute("FortressHealth", health)
-	if prompt then
-		prompt.Enabled = health < FortressConfig.MaxHealth
-	end
+local centers: { Vector3 } = {}
+for index, section in Sections do
+	centers[index] = section.Center
 end
+local parts = Compartments.new(centers, FortressConfig.SectionHealth, FortressConfig.CrackLevels)
+local cracks: { [number]: Crack } = {}
 
-local function onRepair(player: Player, post: BasePart)
-	local reach = RepairConfig.ActivationDistance + RepairConfig.DistanceTolerance
+local refresh: () -> ()
+
+local function onRepair(player: Player, index: number)
+	local crack = cracks[index]
+	local reach = FortressConfig.Repair.ActivationDistance + RepairConfig.DistanceTolerance
 	if
-		not GameSessionService:IsMember(player)
+		not crack
+		or not GameSessionService:IsMember(player)
 		or CharacterCheck.isSeated(player)
-		or not CharacterCheck.isNear(player, post.Position, reach)
-		or health >= FortressConfig.MaxHealth
+		or not CharacterCheck.isNear(player, crack.Disc.Position, reach)
 	then
 		return
 	end
-	setHealth(health + WoodRepair.use(player, FortressConfig.MaxHealth - health, RepairConfig))
+	local fixed = WoodRepair.pay(player, parts:level(index), FortressConfig.Repair.WoodPerLevel)
+	if fixed > 0 then
+		parts:patch(index, fixed)
+		refresh()
+	end
 end
 
-local function buildPost(ground: BasePart)
-	local size = FortressConfig.Post.Size
-	local post = Instance.new("Part")
-	post.Name = "RepairPost"
-	post.Anchored = true
-	post.Size = size
-	post.Color = FortressConfig.Post.Color
-	post.Material = Enum.Material.Wood
-	post.CFrame = ground.CFrame * CFrame.new(RepairConfig.Offset + Vector3.new(0, (ground.Size.Y + size.Y) / 2, 0))
-
-	local repair = Prompts.create(post, {
-		Name = "FortressRepairPrompt",
-		ActionText = `Repair (up to {RepairConfig.WoodPerUse} Wood)`,
-		ObjectText = "Fortress",
+local function createCrack(index: number): Crack
+	local section = Sections[index]
+	local disc = HoleDisc.new("FortCrack")
+	disc.Anchored = true
+	-- Sumbu cakram (X) searah Normal.
+	local up = if math.abs(section.Normal.Y) > 0.9 then Vector3.xAxis else Vector3.yAxis
+	local facing = CFrame.lookAlong(section.Crack + section.Normal * Config.Hull.Visual.DiscLift, section.Normal, up)
+	disc.CFrame = WorldService:GetFortressTop() * facing * CFrame.Angles(0, math.pi / 2, 0)
+	disc:SetAttribute("Place", section.DisplayName)
+	disc:SetAttribute("WoodPerLevel", FortressConfig.Repair.WoodPerLevel)
+	CollectionService:AddTag(disc, "HullHole")
+	local prompt = Prompts.create(disc, {
+		Name = "RepairPrompt",
+		ActionText = "Repair",
+		ObjectText = section.DisplayName,
 		KeyboardKeyCode = RepairConfig.Key,
 		HoldDuration = RepairConfig.HoldDuration,
-		MaxActivationDistance = RepairConfig.ActivationDistance,
+		MaxActivationDistance = FortressConfig.Repair.ActivationDistance,
 	})
-	repair.Triggered:Connect(function(player)
-		onRepair(player, post)
+	prompt.Triggered:Connect(function(player)
+		onRepair(player, index)
 	end)
-	prompt = repair
-	post.Parent = ContainerService:GetPropsFolder()
+	local label = WorldLabel.create(disc, "", {
+		Height = CrackConfig.LabelHeight,
+		MaxDistance = CrackConfig.LabelDistance,
+		OnTop = true,
+	})
+	return { Disc = disc, Label = label }
 end
 
-function FortressService:Init()
-	Workspace:SetAttribute("FortressMaxHealth", FortressConfig.MaxHealth)
-	setHealth(health)
+-- Samakan retakan & Attribute HP dengan keadaan sekarang.
+refresh = function()
+	Workspace:SetAttribute("FortressMaxHealth", math.round(parts:maxHealth()))
+	Workspace:SetAttribute("FortressHealth", parts:health())
+	for index, section in Sections do
+		local level = parts:level(index)
+		local crack = cracks[index]
+		if level <= 0 then
+			if crack then
+				crack.Disc:Destroy()
+				cracks[index] = nil
+			end
+			continue
+		end
+		if not crack then
+			crack = createCrack(index)
+			cracks[index] = crack
+		end
+		HoleDisc.resize(crack.Disc, level, CrackConfig.Scale)
+		crack.Disc:SetAttribute("Level", level)
+		crack.Label.Text = LABEL:format(section.DisplayName, level)
+		crack.Disc.Parent = ContainerService:GetPropsFolder()
+	end
 end
 
 function FortressService:Start()
-	local fortress = WorldService:GetFortress()
-	buildPost(fortress.PrimaryPart :: BasePart)
-	setHealth(health)
-	CombatService:Register(fortress, {
+	local top = WorldService:GetFortressTop()
+	refresh()
+	CombatService:Register(WorldService:GetFortress(), {
 		Team = "Crew",
-		Damage = function(amount)
-			local floor = FortressConfig.MaxHealth * FortressConfig.RaidHealthFloor
-			setHealth(math.max(health - FortMath.damageTaken(amount, armor), math.min(health, floor)))
+		Damage = function(amount, hit)
+			local spare = parts:health() - parts:maxHealth() * FortressConfig.RaidHealthFloor
+			if spare > 0 then
+				parts:hit(top:PointToObjectSpace(hit.Position), math.min(amount, spare))
+				refresh()
+			end
 			return false
 		end,
 	})
 end
 
--- Bagian damage yang ditahan bangunan gerbang (0..1).
-function FortressService:SetArmor(ratio: number)
-	armor = math.clamp(ratio, 0, 1)
+-- Workshop: HP maksimum setiap bagian naik sekian persen. HP yang sudah hilang tidak ikut pulih.
+function FortressService:SetHealthBonus(percent: number)
+	parts:setSectionHealth(FortMath.sectionHealth(FortressConfig.SectionHealth, percent))
+	refresh()
 end
 
-function FortressService:Heal(amount: number)
-	if health < FortressConfig.MaxHealth then
-		setHealth(health + amount)
-	end
-end
-
--- Alat uji (DevService): `ratio` 0..1 dari HP maksimum.
+-- Alat uji (DevService): `ratio` 0..1 dari HP maksimum, rata di semua bagian.
 function FortressService:SetHealthRatio(ratio: number)
-	setHealth(FortressConfig.MaxHealth * ratio)
+	parts:reset(1 - ratio)
+	refresh()
 end
 
 return FortressService

@@ -46,7 +46,7 @@ return {
 	} :: { [string]: MerchantInfo },
 
 	-- Merchant tetap di Fortress. Offset dari pusat permukaan Fort (studs); dermaga ada di arah -Z.
-	Fortress = { Merchant = "Fortress", Offset = Vector3.new(28, 0, -40) },
+	Fortress = { Merchant = "Fortress", Offset = Vector3.new(6, 0, -56) },
 
 	-- Merchant acak di pulau. Chance = peluang per pulau menurut tipenya (tipe tanpa entri = tidak pernah).
 	Islands = {

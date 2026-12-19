@@ -50,10 +50,6 @@ local function resolve(player: Player, target: Instance, take: boolean): (Endpoi
 			return nil, "TooFar"
 		end
 		if fort then
-			local prompt = target:FindFirstChild("StoragePrompt")
-			if not prompt or not prompt:IsA("ProximityPrompt") or not prompt.Enabled then
-				return nil, "Unavailable" -- Storehouse sedang rusak
-			end
 			return FortStorageService:GetEndpoint(), nil
 		end
 		return StorageService:GetEndpoint(), nil

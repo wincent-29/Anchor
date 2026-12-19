@@ -246,11 +246,11 @@ local function aimPoint(ship: Ship, target: BasePart): Vector3
 	if not ship.TargetFortress then
 		return target.Position
 	end
-	local half = target.Size / 2
-	local point = target.CFrame:PointToObjectSpace(ship.Hull.Position)
-	local x, z = half.X - FortressAim.EdgeInset, half.Z - FortressAim.EdgeInset
-	return target.CFrame
-		* Vector3.new(math.clamp(point.X, -x, x), half.Y + FortressAim.Height, math.clamp(point.Z, -z, z))
+	local castle = target.CFrame * CFrame.new(FortressAim.Center)
+	local point = castle:PointToObjectSpace(ship.Hull.Position)
+	local x, z = FortressAim.HalfX, FortressAim.HalfZ
+	return castle
+		* Vector3.new(math.clamp(point.X, -x, x), target.Size.Y / 2 + FortressAim.Height, math.clamp(point.Z, -z, z))
 end
 
 local function aimAndFire(context: Context, ship: Ship, target: BasePart, now: number)

@@ -49,7 +49,6 @@ local populated: { [number]: boolean } = {} -- layer yang kapalnya sudah dibagi
 local populateBatch = 0 -- naik tiap kali kapal Roaming dibagi ulang
 local serial = 0
 local respawnClock = 0
-local speedModifiers: { (position: Vector3) -> number } = {}
 
 local flat = Flat.vector
 
@@ -323,11 +322,6 @@ function EnemyShipService:SpawnRaider(
 	return spawnShip(position, math.atan2(away.X, away.Z), { Wave = true, ShipId = shipId, MaxHealth = maxHealth })
 end
 
--- Pengali kecepatan semua kapal musuh menurut letaknya (mis. Chain Net Fortress).
-function EnemyShipService:AddSpeedModifier(modifier: (position: Vector3) -> number)
-	table.insert(speedModifiers, modifier)
-end
-
 -- Kapal Roaming yang sedang mengejar kru.
 function EnemyShipService:CountChasing(): number
 	local count = 0
@@ -431,9 +425,6 @@ local function step(dt: number)
 				ShipBrain.sleep(ship)
 			else
 				ShipBrain.think(ship, context, now)
-				for _, modifier in speedModifiers do
-					ship.TargetSpeed *= modifier(ship.Hull.Position)
-				end
 			end
 		end
 		ShipBrain.move(ship, dt)

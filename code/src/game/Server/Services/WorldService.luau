@@ -195,8 +195,11 @@ function WorldService:Init()
 	local spawn = Workspace:FindFirstChildOfClass("SpawnLocation")
 	if spawn then
 		local ground = fortress.PrimaryPart :: BasePart
+		local lift = Vector3.new(0, (ground.Size.Y + spawn.Size.Y) / 2, 0)
 		spawn.Anchored = true
-		spawn.Position = ground.Position + Vector3.new(0, ground.Size.Y / 2 + spawn.Size.Y / 2, 0)
+		spawn.CFrame = ground.CFrame
+			* CFrame.new(WorldConfig.Fortress.SpawnOffset + lift)
+			* CFrame.Angles(0, math.pi, 0)
 	end
 
 	GameSessionService.SessionReady:Connect(function(session)
@@ -236,6 +239,12 @@ end
 
 function WorldService:GetFortress(): Model
 	return landmasses:FindFirstChild("Fortress") :: Model
+end
+
+-- Pusat permukaan tanah Fort; acuan semua Offset Fortress di Config.
+function WorldService:GetFortressTop(): CFrame
+	local ground = WorldService:GetFortress().PrimaryPart :: BasePart
+	return ground.CFrame * CFrame.new(0, ground.Size.Y / 2, 0)
 end
 
 -- Titik spawn kapal di dermaga Fort (menghadap keluar dari Fort).

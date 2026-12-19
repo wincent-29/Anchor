@@ -1,6 +1,7 @@
 --!strict
 -- Stok bersama kru yang berslot (barrel kapal, Storehouse Fortress).
 --   local stock = CrewStock.new("ShipStorage", slotCount, startingAmounts)
+-- slotCount(used) menerima jumlah slot yang terisi; `used + n` = tanpa batas (selalu tersisa n slot kosong).
 -- Kontrak: ReplicatedStorage > Configuration <name> (Attribute "Item_<Resource>" = jumlah, "Slots").
 -- Slot berkurang di bawah isinya: isi tetap ada, hanya tidak bisa ditambah.
 
@@ -14,14 +15,15 @@ local ResourcesConfig = Config.Resources
 local CrewStock = {}
 CrewStock.__index = CrewStock
 
-type Fields = { _amounts: { [string]: number }, _slots: () -> number, _replicated: Configuration }
+type Slots = (used: number) -> number
+type Fields = { _amounts: { [string]: number }, _slots: Slots, _replicated: Configuration }
 export type CrewStock = typeof(setmetatable({} :: Fields, CrewStock))
 
 local function stackSize(resource: string): number
 	return (ResourcesConfig.Items :: any)[resource].BarrelStack
 end
 
-function CrewStock.new(name: string, slots: () -> number, starting: { [string]: number }?): CrewStock
+function CrewStock.new(name: string, slots: Slots, starting: { [string]: number }?): CrewStock
 	local amounts: { [string]: number } = {}
 	for _, resource in ResourcesConfig.Order do
 		amounts[resource] = if starting then starting[resource] or 0 else 0
@@ -34,16 +36,24 @@ function CrewStock.new(name: string, slots: () -> number, starting: { [string]: 
 	return self
 end
 
+local function capacity(self: CrewStock): number
+	local used = 0
+	for resource, amount in self._amounts do
+		used += Stacks.count(amount, stackSize(resource))
+	end
+	return self._slots(used)
+end
+
 -- Salin isi & jumlah slot ke klien. Panggil juga setelah jumlah slot berubah.
 function CrewStock.publish(self: CrewStock)
 	for resource, amount in self._amounts do
 		self._replicated:SetAttribute(`Item_{resource}`, amount)
 	end
-	self._replicated:SetAttribute("Slots", self._slots())
+	self._replicated:SetAttribute("Slots", capacity(self))
 end
 
 function CrewStock.room(self: CrewStock, resource: string): number
-	return Stacks.room(self._amounts, resource, stackSize, self._slots())
+	return Stacks.room(self._amounts, resource, stackSize, capacity(self))
 end
 
 function CrewStock.change(self: CrewStock, resource: string, delta: number)

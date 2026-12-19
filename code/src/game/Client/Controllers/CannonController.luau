@@ -100,6 +100,13 @@ local function readyAt(): number
 	return if cannon then (cannon:GetAttribute("ReadyAt") or 0) :: number else 0
 end
 
+-- Meriam Fortress menembak lebih jauh dari meriam kapal.
+local function maxRange(): number
+	return if cannon
+		then (cannon:GetAttribute("MaxRange") or CannonConfig.MaxRange) :: number
+		else CannonConfig.MaxRange
+end
+
 -- Sinar layar -> titik di bidang laut (nil bila menatap di atas cakrawala).
 local function seaPointAt(viewport: Vector2): Vector3?
 	local camera = Workspace.CurrentCamera
@@ -286,14 +293,12 @@ local function updateAim(dt: number, muzzlePos: Vector3, forward: Vector3, reloa
 		if mode ~= "Pad" then
 			-- Mulai dari bidikan terakhir agar tidak melompat.
 			local offset = aimPoint - muzzlePos
-			padRange =
-				math.clamp(Vector3.new(offset.X, 0, offset.Z).Magnitude, CannonConfig.MinRange, CannonConfig.MaxRange)
+			padRange = math.clamp(Vector3.new(offset.X, 0, offset.Z).Magnitude, CannonConfig.MinRange, maxRange())
 			padAngle = 0
 			mode = "Pad"
 		end
 		padAngle = math.clamp(padAngle - stick.X * math.rad(AimConfig.PadAngleSpeed) * dt, -cone, cone)
-		padRange =
-			math.clamp(padRange + stick.Y * AimConfig.PadRangeSpeed * dt, CannonConfig.MinRange, CannonConfig.MaxRange)
+		padRange = math.clamp(padRange + stick.Y * AimConfig.PadRangeSpeed * dt, CannonConfig.MinRange, maxRange())
 	end
 	local target = aimPoint
 	if mode == "Pad" then
@@ -302,7 +307,7 @@ local function updateAim(dt: number, muzzlePos: Vector3, forward: Vector3, reloa
 	else
 		target = seaPointAt(pointerViewport) or aimPoint
 	end
-	aimPoint = CannonAim.clamp(muzzlePos, forward, target)
+	aimPoint = CannonAim.clamp(muzzlePos, forward, target, maxRange())
 
 	local color = if reloading then REST_COLOR else READY_COLOR
 	aimMarker.Color = color
@@ -395,7 +400,8 @@ local function enter(cannonModel: Model, basePart: BasePart, muzzlePoint: Attach
 	aimPoint = CannonAim.clamp(
 		muzzlePoint.WorldPosition,
 		forward,
-		muzzlePoint.WorldPosition + Flat.unit(forward) * ((CannonConfig.MinRange + CannonConfig.MaxRange) / 2)
+		muzzlePoint.WorldPosition + Flat.unit(forward) * ((CannonConfig.MinRange + maxRange()) / 2),
+		maxRange()
 	)
 	smoothAnchor = basePart.Position
 	smoothDir = Flat.unit(forward)

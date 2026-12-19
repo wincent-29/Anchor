@@ -12,9 +12,8 @@ local LayoutConfig = Config.FortressLayout
 
 local FortressLayout = {}
 
-local function place(block: LayoutTypes.Block, top: CFrame, signX: number, signZ: number, parent: Instance)
+local function place(block: LayoutTypes.Block, top: CFrame, shift: Vector3, parent: Instance)
 	local part: BasePart = if block.Shape == "Ramp" then Instance.new("WedgePart") else Instance.new("Part")
-	local position = block.Position
 	part.Name = block.Name
 	part.Anchored = true
 	part.Size = block.Size
@@ -23,7 +22,7 @@ local function place(block: LayoutTypes.Block, top: CFrame, signX: number, signZ
 	part.TopSurface = Enum.SurfaceType.Smooth
 	part.BottomSurface = Enum.SurfaceType.Smooth
 	part.CFrame = top
-		* CFrame.new(position.X * signX, position.Y + block.Size.Y / 2, position.Z * signZ)
+		* CFrame.new(block.Position + shift + Vector3.new(0, block.Size.Y / 2, 0))
 		* CFrame.Angles(0, math.rad(block.Yaw or 0), 0)
 	if block.Label then
 		WorldLabel.create(part, block.Label, {
@@ -40,10 +39,8 @@ function FortressLayout.build(fortress: Model)
 	local folder = Instance.new("Folder")
 	folder.Name = "Layout"
 	for _, block in LayoutConfig.Blocks do
-		for _, signX in if block.MirrorX then { 1, -1 } else { 1 } do
-			for _, signZ in if block.MirrorZ then { 1, -1 } else { 1 } do
-				place(block, top, signX, signZ, folder)
-			end
+		for index = 0, (block.Count or 1) - 1 do
+			place(block, top, (block.Step or Vector3.zero) * index, folder)
 		end
 	end
 	folder.Parent = fortress

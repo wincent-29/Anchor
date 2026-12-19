@@ -41,15 +41,6 @@ return {
 		RowHeight = 48,
 	},
 
-	-- Panel pilihan bangunan Titik Bangun Fortress.
-	FortBuild = {
-		CardWidth = 230, -- piksel per pilihan
-		Height = 320,
-		MaxScreen = 0.94, -- bagian layar terbesar yang boleh dipakai
-		TextSize = 14,
-		CardColor = Color3.fromRGB(60, 60, 60),
-	},
-
 	-- Ikon kapal dengan cincin HP.
 	ShipHealth = {
 		SegmentHealth = 300, -- 1 sektor cincin = HP sebanyak ini
@@ -109,7 +100,6 @@ return {
 			"InventoryHud",
 			"InventoryPanel",
 			"MerchantPanel",
-			"FortBuildPanel",
 			"WeaponHud",
 			"DigHud",
 			"CrewAiHud",

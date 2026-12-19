@@ -33,10 +33,6 @@ return {
 		ShipAway = "Bring your ship close or carry it here.",
 	},
 	Fort = {
-		Choose = "Choose",
-		Chosen = "Current",
-		Confirm = "Replace? +%d Gold back",
-		Level = "Lv %d   %d Gold\n%s", -- level, harga, kemampuan
 		Built = "%s is ready! Level %d",
 	},
 	Map = {
@@ -47,6 +43,7 @@ return {
 	},
 	Hull = {
 		Hole = "Hole  Level %d",
+		Crack = "%s  Crack Lv %d", -- bagian Fortress, tingkat
 		Repair = "Repair (%d Wood)", -- Wood cukup untuk menutup lubang sepenuhnya
 		Partial = "Patch (%d of %d Wood)", -- punya sebagian: lubang mengecil
 		NoWood = "Needs %d Wood",

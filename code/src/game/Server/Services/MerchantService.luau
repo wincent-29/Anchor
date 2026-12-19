@@ -88,8 +88,7 @@ local function spawnMerchant(id: string, cframe: CFrame)
 end
 
 local function spawnAtFortress()
-	local ground = WorldService:GetFortress().PrimaryPart :: BasePart
-	local top = ground.CFrame * CFrame.new(0, ground.Size.Y / 2, 0)
+	local top = WorldService:GetFortressTop()
 	spawnMerchant(MerchantConfig.Fortress.Merchant, top * CFrame.new(MerchantConfig.Fortress.Offset))
 end
 

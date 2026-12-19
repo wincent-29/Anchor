@@ -1,12 +1,11 @@
 --!strict
--- Teks prompt tambal lubang (Part Tag "HullHole" > ProximityPrompt "RepairPrompt") mengikuti Wood di tas sendiri,
+-- Teks prompt tambal lubang kapal & retakan Fortress (Part Tag "HullHole" > ProximityPrompt "RepairPrompt") mengikuti Wood di tas sendiri,
 -- plus pesan "RepairFailed" dari server. Teks diubah lokal karena isi tas tiap pemain berbeda.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Text = require(script.Parent.Parent.Text)
 local Feed = require(script.Parent.Parent.Ui.Feed)
@@ -27,13 +26,14 @@ local function render(hole: BasePart)
 	if type(level) ~= "number" then
 		return
 	end
-	local perLevel = Config.Hull.Repair.WoodPerLevel
+	local perLevel = (hole:GetAttribute("WoodPerLevel") or 1) :: number
+	local place = hole:GetAttribute("Place") -- hanya retakan Fortress
 	local bag = player:GetAttribute("Bag_Wood")
 	local have = if type(bag) == "number" then bag else 0
 	local cost = level * perLevel
 	local usable = math.min(level, math.floor(have / perLevel)) * perLevel
 
-	prompt.ObjectText = Text.Hull.Hole:format(level)
+	prompt.ObjectText = if place then Text.Hull.Crack:format(place, level) else Text.Hull.Hole:format(level)
 	if usable >= cost then
 		prompt.ActionText = Text.Hull.Repair:format(cost)
 	elseif usable > 0 then

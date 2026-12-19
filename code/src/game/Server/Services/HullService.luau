@@ -2,29 +2,27 @@
 -- HullService: kerusakan per bagian hull, lubang air, kebocoran (DOT), tambal dengan Wood, dan pemulihan HP kapal.
 -- Damage meriam/musuh lewat CombatService (tim "Crew") -> bagian terdekat dari titik kena (merembet bila penuh).
 -- HP kapal selalu berkurang penuh lewat ShipService:ChangeHealth; lubang hanya menentukan bocor & tambal.
--- Kontrak: Kapal > Part "HullHole" (Tag "HullHole", Attribute Level & Section, anak Part "HullHoleSide" dan
+-- Kontrak: Kapal > Part "HullHole" (Tag "HullHole", Attribute Level, Section, WoodPerLevel, anak Part "HullHoleSide" dan
 --   ProximityPrompt "RepairPrompt" + ParticleEmitter "Splash").
 -- Status HUD: ReplicatedStorage > Configuration "ShipHull" (Attribute Holes, Levels, Recovering).
 -- Pesan gagal: Remote GameNotify { Type = "RepairFailed", Error = "NoWood" }.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local ServerScriptService = game:GetService("ServerScriptService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local Net = require(ReplicatedStorage.Shared.Net)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
-local PlayerDataService = require(ServerScriptService.ServerShared.Services.PlayerDataService)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
+local Compartments = require(script.Parent.Parent.World.Compartments)
+local HoleDisc = require(script.Parent.Parent.World.HoleDisc)
+local WoodRepair = require(script.Parent.Parent.World.WoodRepair)
 local CombatService = require(script.Parent.CombatService)
 local GameSessionService = require(script.Parent.GameSessionService)
-local InventoryService = require(script.Parent.InventoryService)
 local ShipService = require(script.Parent.ShipService)
 
 local HullConfig = Config.Hull
 local Visual = HullConfig.Visual
-local WOOD = "Wood"
 local EPSILON = 1e-3
 
 local HullService = {}
@@ -34,39 +32,14 @@ local hull: BasePart
 local control: Configuration?
 local status: Configuration
 local sections: { any } = {} -- ShipsConfig.HullSection
-local sectionHealth = 1
-local damage: { number } = {} -- kerusakan tiap bagian 0..sectionHealth
+local parts: Compartments.Compartments
 local holeParts: { [number]: BasePart } = {}
 local lastHealth = 0
 local lastDamageTime = 0
 local recovering = false
 
-local function unitHealth(): number
-	return sectionHealth / HullConfig.HoleLevels
-end
-
-local function levelOf(index: number): number
-	local value = damage[index] or 0
-	if value <= EPSILON then
-		return 0
-	end
-	return math.min(HullConfig.HoleLevels, math.ceil(value / unitHealth() - EPSILON))
-end
-
-local function totalLevels(): (number, number)
-	local holes, levels = 0, 0
-	for index = 1, #sections do
-		local level = levelOf(index)
-		if level > 0 then
-			holes += 1
-			levels += level
-		end
-	end
-	return holes, levels
-end
-
 local function publishStatus()
-	local holes, levels = totalLevels()
+	local holes, levels = parts:totals()
 	status:SetAttribute("Holes", holes)
 	status:SetAttribute("Levels", levels)
 	status:SetAttribute("Recovering", recovering)
@@ -90,10 +63,6 @@ end
 
 -- ===== Tampilan lubang =====
 
-local function discDiameter(level: number): number
-	return Visual.DiscBaseDiameter + (level - 1) * Visual.DiscStepDiameter
-end
-
 local function weld(part: BasePart, offset: CFrame)
 	local joint = Instance.new("Weld")
 	joint.Part0 = hull
@@ -103,29 +72,12 @@ local function weld(part: BasePart, offset: CFrame)
 	part.CFrame = hull.CFrame * offset
 end
 
-local function newDisc(name: string): Part
-	local disc = Instance.new("Part")
-	disc.Name = name
-	disc.Shape = Enum.PartType.Cylinder
-	disc.Material = Enum.Material.SmoothPlastic
-	disc.Color = Visual.Color
-	disc.Anchored = false
-	disc.CanCollide = false
-	disc.CanQuery = false
-	disc.CanTouch = false
-	disc.CastShadow = false
-	disc.Massless = true
-	return disc
-end
-
 local function applyLevel(disc: BasePart, level: number)
-	local diameter = discDiameter(level)
-	disc.Size = Vector3.new(Visual.DiscThickness, diameter, diameter)
+	HoleDisc.resize(disc, level, 1)
 	disc:SetAttribute("Level", level)
 	local side = disc:FindFirstChild("HullHoleSide")
 	if side and side:IsA("BasePart") then
-		local sideDiameter = diameter * Visual.SideDiscScale
-		side.Size = Vector3.new(Visual.DiscThickness, sideDiameter, sideDiameter)
+		HoleDisc.resize(side, level, Visual.SideDiscScale)
 	end
 	local splash = disc:FindFirstChild("Splash")
 	if splash and splash:IsA("ParticleEmitter") then
@@ -142,7 +94,7 @@ local function onRepairTriggered(player: Player, index: number)
 		return
 	end
 	local disc = holeParts[index]
-	local level = levelOf(index)
+	local level = parts:level(index)
 	if not disc or level <= 0 then
 		return
 	end
@@ -156,28 +108,20 @@ local function onRepairTriggered(player: Player, index: number)
 		return
 	end
 
-	local perLevel = HullConfig.Repair.WoodPerLevel
-	local fixed = math.min(level, math.floor(InventoryService:GetAmount(player, WOOD) / perLevel))
+	local fixed = WoodRepair.pay(player, level, HullConfig.Repair.WoodPerLevel)
 	if fixed <= 0 then
-		Net.event("GameNotify"):FireClient(player, { Type = "RepairFailed", Error = "NoWood" })
 		return
 	end
-	if not InventoryService:Remove(player, WOOD, fixed * perLevel) then
-		return
-	end
-	-- Pemain lain bisa menambal bagian yang sama selama kita menunggu; jangan melebihi level sekarang.
-	local current = levelOf(index)
-	fixed = math.min(fixed, current)
-	damage[index] = (current - fixed) * unitHealth()
-	PlayerDataService:IncrementStat(player, "Repairs", fixed)
+	parts:patch(index, fixed)
 	refreshSection(index)
 	publishStatus()
 end
 
 local function buildHole(index: number, level: number)
 	local section = sections[index]
-	local disc = newDisc("HullHole")
+	local disc = HoleDisc.new("HullHole")
 	disc:SetAttribute("Section", index)
+	disc:SetAttribute("WoodPerLevel", HullConfig.Repair.WoodPerLevel)
 	CollectionService:AddTag(disc, "HullHole")
 
 	-- Sumbu silinder = X; diputar 90 derajat di Z agar sumbu = atas dan cakram rebah di dek.
@@ -185,7 +129,7 @@ local function buildHole(index: number, level: number)
 		* CFrame.Angles(0, 0, math.pi / 2)
 	weld(disc, deckOffset)
 
-	local side = newDisc("HullHoleSide")
+	local side = HoleDisc.new("HullHoleSide")
 	local outward = if section.Center.X < 0 then -1 else 1
 	weld(
 		side,
@@ -234,7 +178,7 @@ local function buildHole(index: number, level: number)
 end
 
 refreshSection = function(index: number)
-	local level = levelOf(index)
+	local level = parts:level(index)
 	local existing = holeParts[index]
 	if level <= 0 then
 		if existing then
@@ -259,44 +203,15 @@ end
 
 -- ===== Damage =====
 
--- Urutan bagian dari yang pusatnya terdekat ke `localPoint`.
-local function orderedByDistance(localPoint: Vector3): { number }
-	local order: { number } = {}
-	for index = 1, #sections do
-		order[index] = index
-	end
-	table.sort(order, function(a, b)
-		return (sections[a].Center - localPoint).Magnitude < (sections[b].Center - localPoint).Magnitude
-	end)
-	return order
-end
-
-local function spreadDamage(localPoint: Vector3, amount: number)
-	local remaining = amount
-	for _, index in orderedByDistance(localPoint) do
-		if remaining <= 0 then
-			break
-		end
-		local take = math.min(sectionHealth - damage[index], remaining)
-		if take > 0 then
-			damage[index] += take
-			remaining -= take
-		end
-	end
-end
-
 -- true bila kapal tenggelam karena damage ini.
 local function applyHit(worldPosition: Vector3, amount: number): boolean
 	local before = respawnCount()
-	spreadDamage(hull.CFrame:PointToObjectSpace(worldPosition), amount)
+	parts:hit(hull.CFrame:PointToObjectSpace(worldPosition), amount)
 	lastDamageTime = os.clock()
 	changeHealth(-amount)
 	local sunk = respawnCount() > before
 	if sunk then
-		table.clear(damage)
-		for index = 1, #sections do
-			damage[index] = 0
-		end
+		parts:reset()
 	end
 	refreshAll()
 	return sunk
@@ -314,7 +229,7 @@ end
 function HullService:GetHoles(): { { Index: number, Level: number, Position: Vector3 } }
 	local holes = {}
 	for index, section in sections do
-		local level = levelOf(index)
+		local level = parts:level(index)
 		if level > 0 then
 			table.insert(holes, { Index = index, Level = level, Position = section.Hole })
 		end
@@ -327,20 +242,18 @@ end
 
 -- Turunkan lubang satu tingkat (kru AI). Biaya Wood diurus pemanggil; false bila sudah tertutup.
 function HullService:Patch(index: number): boolean
-	local level = levelOf(index)
+	local level = parts:level(index)
 	if level <= 0 then
 		return false
 	end
-	damage[index] = (level - 1) * unitHealth()
+	parts:patch(index, 1)
 	refreshSection(index)
 	publishStatus()
 	return true
 end
 
 function HullService:RepairAll()
-	for index = 1, #sections do
-		damage[index] = 0
-	end
+	parts:reset()
 	refreshAll()
 end
 
@@ -352,7 +265,7 @@ local function tick(dt: number)
 		lastDamageTime = os.clock() -- kerusakan dari luar HullService (mis. kandas)
 	end
 
-	local _, levels = totalLevels()
+	local _, levels = parts:totals()
 	if levels > 0 then
 		recovering = false
 		lastDamageTime = os.clock()
@@ -398,10 +311,11 @@ function HullService:Start()
 
 	local stats = ShipService:GetStats()
 	sections = stats.Sections
-	sectionHealth = stats.SectionHealth
-	for index = 1, #sections do
-		damage[index] = 0
+	local centers: { Vector3 } = {}
+	for index, section in sections do
+		centers[index] = section.Center
 	end
+	parts = Compartments.new(centers, stats.SectionHealth, HullConfig.HoleLevels)
 
 	local controls = ReplicatedStorage:WaitForChild(ShipSimulation.ControlsFolder)
 	local shipControl = controls:WaitForChild(ship.Name)

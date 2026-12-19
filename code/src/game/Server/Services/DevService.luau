@@ -495,17 +495,9 @@ local HANDLERS: { [string]: Handler } = {
 		FortressService:SetHealthRatio(ratio)
 		return true, nil
 	end,
-	-- value = "Fill" | "Reset" | "Damage".
-	FortSites = function(_, action)
-		if action == "Fill" then
-			FortBuildService:FillAll()
-		elseif action == "Reset" then
-			FortBuildService:Reset()
-		elseif action == "Damage" then
-			FortBuildService:DamageAll(0.6)
-		else
-			return false, "Invalid"
-		end
+	-- value = true: semua bangunan Fortress level tertinggi; false: kosong lagi.
+	FortSites = function(_, max)
+		FortBuildService:SetAll(max == true)
 		return true, nil
 	end,
 	-- Satu Raider Sloop menyerang Fortress dari arah acak, tanpa wave.

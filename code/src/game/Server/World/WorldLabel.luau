@@ -3,7 +3,7 @@
 
 local WorldLabel = {}
 
-export type Options = { Height: number, MaxDistance: number, Lines: number? }
+export type Options = { Height: number, MaxDistance: number, Lines: number?, OnTop: boolean? }
 
 function WorldLabel.create(adornee: BasePart, text: string, options: Options): TextLabel
 	local gui = Instance.new("BillboardGui")
@@ -12,6 +12,7 @@ function WorldLabel.create(adornee: BasePart, text: string, options: Options): T
 	gui.StudsOffsetWorldSpace = Vector3.new(0, options.Height, 0)
 	gui.MaxDistance = options.MaxDistance
 	gui.LightInfluence = 0
+	gui.AlwaysOnTop = options.OnTop == true
 	local label = Instance.new("TextLabel")
 	label.Name = "Text"
 	label.Size = UDim2.fromScale(1, 1)

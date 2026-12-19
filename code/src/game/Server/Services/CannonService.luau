@@ -1,7 +1,9 @@
 --!strict
--- CannonService (server): meriam di kapal sesi (model: World/CannonFactory), klaim kursi, validasi tembakan & zona timing bar.
--- Kontrak objek (di dalam Model kapal, dilas ke Hull):
---   Model "Cannon" (Tag "ShipCannon"; Attribute Index, UserId = pemakai/0, ReadyAt = time() server siap tembak)
+-- CannonService (server): meriam kapal sesi & meriam Fortress (model: World/CannonFactory), klaim kursi, validasi
+-- tembakan & zona timing bar.
+-- Kontrak objek (dilas ke PrimaryPart Model induknya: Hull kapal atau alas di Fortress):
+--   Model "Cannon" (Tag "ShipCannon"; Attribute Index, UserId = pemakai/0, ReadyAt = time() server siap tembak,
+--     MaxRange)
 --     Part "Base" (PrimaryPart, + ProximityPrompt "CannonPrompt"), Part "Barrel" > Attachment "Muzzle",
 --     Seat "CannonSeat" (tak terlihat, di belakang laras).
 -- Klien meminta lewat CombatActionService: FireCannon { Target, At }, LeaveCannon.
@@ -32,7 +34,21 @@ local REACH_TOLERANCE = 3 -- selisih titik yang masih dihitung terjangkau (studs
 
 local CannonService = {}
 
+export type Stats = { Damage: number, LandDamage: number, Reload: number, Range: number }
+
+local SHIP_STATS: Stats = {
+	Damage = CannonConfig.Damage,
+	LandDamage = CannonConfig.LandDamage,
+	Reload = CannonConfig.ReloadTime,
+	Range = CannonConfig.MaxRange,
+}
+
 local seatOfPlayer: { [Player]: Seat } = {}
+local statsOf: { [Instance]: Stats } = {}
+
+local function statsFor(cannon: Model): Stats
+	return statsOf[cannon] or SHIP_STATS
+end
 
 -- Menempel `part` ke Hull pada posisi relatif `relative` (Weld + C0, bukan WeldConstraint).
 local function attach(hull: BasePart, part: BasePart, relative: CFrame)
@@ -85,12 +101,13 @@ local function onOccupantChanged(cannon: Model, seat: Seat, prompt: ProximityPro
 	prompt.Enabled = occupant == nil
 end
 
-local function buildCannon(model: Model, hull: BasePart, cannonId: string, index: number, relative: CFrame)
+local function buildCannon(model: Model, hull: BasePart, cannonId: string, index: number, relative: CFrame): Model
 	local cannon = CannonFactory.build(cannonId)
 	cannon.Name = "Cannon"
 	cannon:SetAttribute("Index", index)
 	cannon:SetAttribute("UserId", 0)
 	cannon:SetAttribute("ReadyAt", time())
+	cannon:SetAttribute("MaxRange", SHIP_STATS.Range)
 	local pivot = cannon:GetPivot() -- dicatat dulu: ikut berubah begitu Base dipindah
 	for _, part in cannon:GetDescendants() do
 		if part:IsA("BasePart") then
@@ -144,6 +161,7 @@ local function buildCannon(model: Model, hull: BasePart, cannonId: string, index
 
 	CollectionService:AddTag(cannon, TAG)
 	cannon.Parent = model
+	return cannon
 end
 
 local function buildAll()
@@ -192,12 +210,13 @@ end
 
 -- Lepaskan peluru dan mulai isi ulang. `shooter` nil = kru AI.
 local function launch(cannon: Model, origin: Vector3, aimed: Vector3, multiplier: number, shooter: Player?)
-	cannon:SetAttribute("ReadyAt", time() + CannonConfig.ReloadTime)
+	local stats = statsFor(cannon)
+	cannon:SetAttribute("ReadyAt", time() + stats.Reload)
 	CannonballService:Fire({
 		Origin = origin,
 		Velocity = Ballistics.solve(origin, aimed),
-		Damage = CannonConfig.Damage * multiplier,
-		LandDamage = CannonConfig.LandDamage * multiplier,
+		Damage = stats.Damage * multiplier,
+		LandDamage = stats.LandDamage * multiplier,
 		Team = "Crew",
 		Shooter = shooter,
 		ByCrewAi = shooter == nil,
@@ -231,7 +250,7 @@ function CannonService:Fire(player: Player, request: { Target: Vector3, At: numb
 
 	local origin = muzzle.WorldPosition
 	local forward = (cannon.PrimaryPart :: BasePart).CFrame.LookVector
-	local aimed = CannonAim.clamp(origin, forward, request.Target)
+	local aimed = CannonAim.clamp(origin, forward, request.Target, statsFor(cannon).Range)
 	local zone, multiplier = CannonTiming.evaluate(CannonTiming.position(at - readyAt))
 	if zone == "Miss" then
 		-- Digeser ke samping (bukan maju/mundur) supaya tulisan "Missed!" tidak berakhir dengan kena.
@@ -243,6 +262,35 @@ function CannonService:Fire(player: Player, request: { Target: Vector3, At: numb
 
 	launch(cannon, origin, aimed, multiplier, player)
 	return true, nil
+end
+
+-- ===== Untuk Fortress (FortBuildService) =====
+
+-- Pasang meriam di `model` (PrimaryPart = alas yang di-anchor), menghadap -Z alas itu.
+function CannonService:Install(model: Model, relative: CFrame, stats: Stats): Model
+	local base = model.PrimaryPart :: BasePart
+	local cannon = buildCannon(model, base, ShipService:GetStats().CannonId, 1, relative)
+	cannon.Destroying:Once(function()
+		statsOf[cannon] = nil
+	end)
+	CannonService:SetStats(cannon, stats)
+	return cannon
+end
+
+function CannonService:SetStats(cannon: Model, stats: Stats)
+	statsOf[cannon] = stats
+	cannon:SetAttribute("MaxRange", stats.Range)
+end
+
+-- Turunkan pemakainya. Panggil sebelum menghapus meriam.
+function CannonService:Vacate(cannon: Model)
+	for player, seat in seatOfPlayer do
+		if seat.Parent == cannon then
+			CannonService:Leave(player)
+			seatOfPlayer[player] = nil
+			setJump(player, true)
+		end
+	end
 end
 
 -- ===== Untuk kru AI (CrewAi/Actions/Gunnery) =====
@@ -286,7 +334,7 @@ function CannonService:CanReach(cannon: Model, position: Vector3): boolean
 	if not muzzle or not base then
 		return false
 	end
-	local aimed = CannonAim.clamp(muzzle.WorldPosition, base.CFrame.LookVector, position)
+	local aimed = CannonAim.clamp(muzzle.WorldPosition, base.CFrame.LookVector, position, statsFor(cannon).Range)
 	return ((aimed - position) * Vector3.new(1, 0, 1)).Magnitude <= REACH_TOLERANCE
 end
 
@@ -297,7 +345,8 @@ function CannonService:FireFor(cannon: Model, target: Vector3, damageRatio: numb
 		return false
 	end
 	local origin = muzzle.WorldPosition
-	launch(cannon, origin, CannonAim.clamp(origin, base.CFrame.LookVector, target), damageRatio, nil)
+	local aimed = CannonAim.clamp(origin, base.CFrame.LookVector, target, statsFor(cannon).Range)
+	launch(cannon, origin, aimed, damageRatio, nil)
 	return true
 end
 

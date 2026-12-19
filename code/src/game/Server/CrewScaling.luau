@@ -93,19 +93,6 @@ function CrewScaling.toolWeights(
 	return weights
 end
 
--- AggressiveWaveConfig.Score dengan ambang yang mengikuti loot kru.
--- Satu tier peti bernilai +-2x tier sebelumnya, jadi peluang naik tier = kenaikan nilai harta rata-rata.
-function CrewScaling.waveScore(score: any, players: number, settings: Settings): any
-	local supplies = CrewScaling.resources(players, settings)
-	local scaled = table.clone(score)
-	scaled.TreasureFull = score.TreasureFull * (1 + bonus(players, settings.PerExtraPlayer.TreasureTier))
-	scaled.EnoughSupplies = {}
-	for resource, enough in score.EnoughSupplies do
-		scaled.EnoughSupplies[resource] = enough * supplies
-	end
-	return scaled
-end
-
 -- AggressiveWaveConfig.Strength: persediaan yang lebih banyak karena ukuran kru tidak dihitung sebagai kekuatan tambahan.
 function CrewScaling.waveStrength(strength: any, players: number, settings: Settings): any
 	local supplies = CrewScaling.resources(players, settings)

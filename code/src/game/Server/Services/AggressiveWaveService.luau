@@ -1,12 +1,13 @@
 --!strict
--- AggressiveWaveService: alur Aggressive Wave dari pemicu sampai cooldown. Angka: Config.AggressiveWave.
---   Ready -> (skor pulang >= Trigger & semua pemain dekat kapal) -> Incoming -> Active -> Cooldown -> Ready
+-- AggressiveWaveService: alur Aggressive Wave. Angka: Config.AggressiveWave.
+--   Safe (tanpa wave, sejak awal sesi) -> Rolling (diundi berkala) -> Incoming -> Active -> Safe
+-- * Undian yang jatuh tempo ditahan sampai semua pemain dekat kapal & kapal di luar Layer 1. Rumus: Waves/WaveChance.
 -- * Kekuatan diputuskan sekali saat terpicu (Waves/WaveStrength).
 -- * Kapal pemain masuk Layer 1: sebagian kapal wave menyerang Fortress.
 -- * Selesai bila semua kapal wave kalah, kapal pemain tenggelam, atau waktunya habis (wave mundur).
--- * Cooldown berakhir setelah beberapa menit ATAU kapal pemain berhenti di Fortress.
--- Kontrak: Attribute Workspace "WavePhase" (Ready/Incoming/Active/Cooldown), "WaveShips" (kapal wave tersisa),
+-- Kontrak: Attribute Workspace "WavePhase" (Safe/Rolling/Incoming/Active), "WaveShips" (kapal wave tersisa),
 --   "WaveHitsFortress". Pesan: GameNotify { Type = "Wave", Event = "Omen" | "Defeated" | "Retreated" }.
+-- Studio: Attribute Workspace "DevWaveTimer" untuk panel developer.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,25 +19,29 @@ local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
 local ShipBrain = require(script.Parent.Parent.Enemies.ShipBrain)
 local CrewScaling = require(script.Parent.Parent.CrewScaling)
+local DevAccess = require(script.Parent.Parent.DevAccess)
 local CrewSupplies = require(script.Parent.Parent.Waves.CrewSupplies)
+local WaveChance = require(script.Parent.Parent.Waves.WaveChance)
 local WaveStrength = require(script.Parent.Parent.Waves.WaveStrength)
+local BeaconService = require(script.Parent.BeaconService)
 local EnemyShipService = require(script.Parent.EnemyShipService)
 local GameSessionService = require(script.Parent.GameSessionService)
-local ReturnIntentService = require(script.Parent.ReturnIntentService)
 local ShipService = require(script.Parent.ShipService)
 local WorldService = require(script.Parent.WorldService)
 
 local WaveConfig = Config.AggressiveWave
+local TriggerConfig = WaveConfig.Trigger
 local SpawnConfig = WaveConfig.Spawn
 local HexRadius = Config.World.Map.HexRadius
 
-type Phase = "Ready" | "Incoming" | "Active" | "Cooldown"
+type Phase = "Safe" | "Rolling" | "Incoming" | "Active"
 
 local AggressiveWaveService = {}
 
-local phase: Phase = "Ready"
+local random = Random.new()
+local phase: Phase = "Safe"
 local phaseEnds = 0 -- os.clock(); arti tergantung fase
-local retryAt = 0
+local chance = 0 -- peluang undian berikutnya
 local omenShown = false
 local raiders: { ShipBrain.Ship } = {}
 
@@ -48,6 +53,17 @@ local function setPhase(newPhase: Phase, seconds: number)
 	phase = newPhase
 	phaseEnds = os.clock() + seconds
 	Workspace:SetAttribute("WavePhase", newPhase)
+end
+
+-- Fase Rolling: phaseEnds = jadwal undian berikutnya.
+local function startRolling()
+	chance = WaveChance.initial(TriggerConfig)
+	omenShown = false
+	setPhase("Rolling", TriggerConfig.RollSeconds)
+end
+
+local function startSafe()
+	setPhase("Safe", TriggerConfig.SafeMinutes[GameSessionService:GetMode() or "Easy"] * 60)
 end
 
 local function notify(event: string)
@@ -84,11 +100,6 @@ local function crewAboard(hull: BasePart): boolean
 		end
 	end
 	return count > 0
-end
-
-local function isDocked(hull: BasePart): boolean
-	return flat(hull.Position - fortressPosition()).Magnitude <= WaveConfig.Dock.Distance
-		and flat(hull.AssemblyLinearVelocity).Magnitude <= WaveConfig.Dock.MaxSpeed
 end
 
 -- ===== Kemunculan =====
@@ -147,8 +158,7 @@ local function launch(hull: BasePart)
 	end
 	print(`[Wave] Kekuatan {math.round(plan.Strength * 100) / 100}: {#raiders}/{plan.Ships} kapal, HP {maxHealth}`)
 	if #raiders == 0 then
-		retryAt = os.clock() + WaveConfig.RetryDelay
-		setPhase("Ready", 0)
+		setPhase("Rolling", WaveConfig.RetryDelay)
 		return
 	end
 	setPhase("Active", WaveConfig.MaxSeconds)
@@ -175,25 +185,32 @@ local function finish(event: string)
 	table.clear(raiders)
 	Workspace:SetAttribute("WaveShips", 0)
 	Workspace:SetAttribute("WaveHitsFortress", false)
-	setPhase("Cooldown", WaveConfig.CooldownSeconds)
+	startSafe()
 	notify(event)
 end
 
 -- ===== Tiap fase =====
 
-local function stepReady(hull: BasePart)
-	local score = ReturnIntentService:GetScore()
-	if os.clock() < retryAt or score < WaveConfig.Score.Omen then
+local function canRoll(hull: BasePart): boolean
+	return layerOf(hull) >= WaveConfig.MinLayer and crewAboard(hull)
+end
+
+local function stepRolling(hull: BasePart)
+	if not canRoll(hull) then
 		return
 	end
-	if layerOf(hull) < WaveConfig.MinLayer or not crewAboard(hull) then
-		return
-	end
-	if score >= WaveConfig.Score.Trigger then
-		setPhase("Incoming", WaveConfig.WarningSeconds)
-	elseif not omenShown then
+	if not omenShown then
 		omenShown = true
 		notify("Omen")
+	end
+	if os.clock() < phaseEnds then
+		return
+	end
+	if random:NextNumber() < chance then
+		setPhase("Incoming", WaveConfig.WarningSeconds)
+	else
+		chance = WaveChance.afterMiss(chance, TriggerConfig)
+		setPhase("Rolling", TriggerConfig.RollSeconds)
 	end
 end
 
@@ -219,27 +236,43 @@ local function stepActive(hull: BasePart)
 	Workspace:SetAttribute("WaveHitsFortress", attackers > 0)
 end
 
+local function publishTimer(hull: BasePart)
+	local left = math.max(math.ceil(phaseEnds - os.clock()), 0)
+	local text = "-"
+	if phase == "Safe" then
+		text = `{left // 60}m {left % 60}s left`
+	elseif phase == "Rolling" then
+		local percent = math.round(chance * 100)
+		text = if left == 0 and not canRoll(hull) then `paused, chance {percent}%` else `{left}s, chance {percent}%`
+	end
+	Workspace:SetAttribute("DevWaveTimer", text)
+end
+
 local function step()
+	-- Waktu aman tetap berjalan walau kapal sedang tidak ada.
+	if phase == "Safe" and os.clock() >= phaseEnds then
+		startRolling()
+	end
 	local hull = playerHull()
 	if not hull then
 		return
 	end
-	if phase == "Ready" then
-		stepReady(hull)
+	if phase == "Rolling" then
+		stepRolling(hull)
 	elseif phase == "Incoming" then
 		if os.clock() >= phaseEnds then
 			launch(hull)
 		end
 	elseif phase == "Active" then
 		stepActive(hull)
-	elseif os.clock() >= phaseEnds or isDocked(hull) then
-		omenShown = false
-		setPhase("Ready", 0)
+	end
+	if DevAccess.isAnyoneAllowed() then
+		publishTimer(hull)
 	end
 end
 
 function AggressiveWaveService:Init()
-	setPhase("Ready", 0)
+	startSafe()
 	Workspace:SetAttribute("WaveShips", 0)
 	Workspace:SetAttribute("WaveHitsFortress", false)
 end
@@ -250,10 +283,15 @@ function AggressiveWaveService:Start()
 		task.wait(WaveConfig.UpdateInterval)
 		ship = ShipService:GetSessionShip()
 	end
+	startSafe() -- mode sudah diketahui; waktu aman pertama dihitung dari sini
+	BeaconService.Lit:Connect(function()
+		if phase == "Rolling" then
+			chance = WaveChance.afterBeacon(chance, TriggerConfig)
+		end
+	end)
 	-- Kapal pemain tenggelam: kru sudah kehilangan hartanya, jadi wave pergi.
 	local control = ReplicatedStorage:WaitForChild(ShipSimulation.ControlsFolder):WaitForChild(ship.Name)
 	control:GetAttributeChangedSignal("RespawnCount"):Connect(function()
-		ReturnIntentService:Reset()
 		if phase == "Active" or phase == "Incoming" then
 			finish("Retreated")
 		end
@@ -266,7 +304,7 @@ end
 
 -- ===== Alat uji (DevService) =====
 
--- Panggil wave sekarang tanpa melihat skor & cooldown. false bila wave masih berjalan.
+-- Panggil wave sekarang tanpa waktu aman & undian. false bila wave masih berjalan.
 function AggressiveWaveService:Force(): boolean
 	if phase == "Active" or phase == "Incoming" then
 		return false
@@ -275,7 +313,16 @@ function AggressiveWaveService:Force(): boolean
 	return true
 end
 
--- Hentikan wave & cooldown.
+-- Habiskan waktu aman sekarang. false bila sedang tidak aman.
+function AggressiveWaveService:SkipSafe(): boolean
+	if phase ~= "Safe" then
+		return false
+	end
+	startRolling()
+	return true
+end
+
+-- Hentikan wave & ulang waktu aman dari awal.
 function AggressiveWaveService:Reset()
 	for _, ship in raiders do
 		EnemyShipService:Remove(ship)
@@ -283,9 +330,7 @@ function AggressiveWaveService:Reset()
 	table.clear(raiders)
 	Workspace:SetAttribute("WaveShips", 0)
 	Workspace:SetAttribute("WaveHitsFortress", false)
-	omenShown, retryAt = false, 0
-	ReturnIntentService:Reset()
-	setPhase("Ready", 0)
+	startSafe()
 end
 
 return AggressiveWaveService

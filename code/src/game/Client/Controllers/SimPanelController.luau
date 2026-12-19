@@ -211,7 +211,7 @@ end
 
 -- ===== Daftar perubahan =====
 
--- "AggressiveWave.Score.Trigger" -> "AggressiveWaveConfig > Score > Trigger"
+-- "AggressiveWave.Trigger.BaseChance" -> "AggressiveWaveConfig > Trigger > BaseChance"
 local function configName(path: string): string
 	local parts = string.split(path, ".")
 	parts[1] ..= "Config"

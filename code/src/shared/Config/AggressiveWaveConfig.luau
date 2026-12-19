@@ -1,7 +1,6 @@
 --!strict
--- Aggressive Wave (vault Design/Entities_and_AI bagian 2.1). Tidak acak & tidak berdasarkan waktu: dipicu oleh skor
--- peluang kru pulang ke Fortress, lalu kekuatannya dihitung dari kemampuan tempur kru & Game Mode.
--- Semua angka awal *(AI)*.
+-- Aggressive Wave (vault Design/Entities_and_AI bagian 2.1). Waktu aman dulu, lalu diundi berkala sampai wave datang;
+-- kekuatannya dihitung dari kemampuan tempur kru & Game Mode. Angka Trigger dari user, sisanya *(AI)*.
 
 export type ModeStrength = {
 	Baseline: { [number]: number }, -- kekuatan dasar per layer (layer tanpa angka memakai layer di bawahnya)
@@ -11,35 +10,21 @@ export type ModeStrength = {
 }
 
 return {
-	UpdateInterval = 0.5, -- dtk antar hitungan skor
+	UpdateInterval = 0.5, -- dtk antar pengecekan
 
-	-- ===== 1. Skor peluang pulang (0..100) =====
-	Score = {
-		Omen = 55, -- pertanda samar. Harus > bobot Homeward supaya tidak muncul hanya karena searah Fortress
-		-- Wave datang. Harus > Shortage + Homeward supaya kru tanpa harta tidak pernah diserang.
-		Trigger = 68,
-
-		-- Total 100.
-		Weights = {
-			Treasure = 34,
-			Shortage = 14,
-			Homeward = 52, -- meter "menuju Fortress", lihat di bawah
-		},
-		TreasureFull = 500, -- Gold harta yang dibawa untuk nilai penuh
-		-- Persediaan (kapal + semua Backpack) yang dianggap cukup; di bawah ini = menipis.
-		EnoughSupplies = { Wood = 10, Food = 5, Cannonball = 10 } :: { [string]: number },
-
-		-- Meter "menuju Fortress" mulai dari 0: terisi pelan selama haluan ke Fortress & kapal mendekat, turun pelan
-		-- selain itu. Turun dibuat lebih lambat supaya membelok sebentar tidak mengosongkannya.
-		FillSeconds = 8, -- dari kosong ke penuh, lurus ke Fortress. Lebih lama = lebih banyak yang lolos dari Layer 2
-		DrainSeconds = 24, -- dari penuh ke kosong
-		HeadingMinDot = 0.5, -- haluan mulai dihitung "ke arah Fortress" (0.5 = 60 derajat)
-		HeadingFullDot = 0.95, -- laju isi penuh (±18 derajat)
-		ApproachMinSpeed = 4, -- mendekat lebih pelan dari ini dianggap tidak pulang (studs/dtk)
-		ApproachFullRatio = 0.5, -- laju mendekat (fraksi MaxSpeed) untuk laju isi penuh
+	-- ===== 1. Kapan wave datang (keputusan user 2026-12-19) =====
+	Trigger = {
+		-- Menit tanpa wave sama sekali: sejak awal sesi, dan lagi setiap wave selesai.
+		SafeMinutes = { Easy = 7, Medium = 7, Hard = 5, Extreme = 5 } :: { [string]: number },
+		-- Setelah itu diundi tiap sekian detik. Undian ditahan selama ada pemain yang jauh dari kapal (jaraknya di
+		-- BalancingConfig) atau kapal berada di bawah MinLayer.
+		RollSeconds = 12,
+		BaseChance = 0.10, -- peluang undian pertama
+		ChancePerMiss = 0.05, -- tambahan setiap undian gagal
+		ChancePerBeacon = 0.07, -- tambahan setiap Beacon dinyalakan setelah waktu aman habis
 	},
 
-	MinLayer = 2, -- kapal harus di layer ini atau lebih luar saat wave dipicu
+	MinLayer = 2, -- kapal harus di layer ini atau lebih luar supaya undian berjalan (Layer 1 = Fortress)
 
 	-- ===== 2. Kekuatan (satuan: 1 = satu Raider Sloop) =====
 	Strength = {
@@ -60,7 +45,7 @@ return {
 	-- ===== 3. Serangan =====
 	ShipId = "RaiderSloop", -- EnemiesConfig.Ships
 	WarningSeconds = 4, -- jeda antara peringatan dan munculnya kapal
-	RetryDelay = 5, -- dtk sebelum mencoba lagi bila tidak ada laut kosong untuk memunculkan kapal
+	RetryDelay = 5, -- dtk sebelum diundi lagi bila tidak ada laut kosong untuk memunculkan kapal
 	Spawn = {
 		Distances = { 240, 200, 280 } :: { number }, -- jarak dari kapal pemain (studs)
 		-- Sudut dari arah Fortress: depan dulu, baru samping, lalu belakang.
@@ -71,9 +56,4 @@ return {
 	FortressShare = 0.5, -- dibulatkan ke atas, jadi 1 kapal pun menyerang Fortress
 	MaxSeconds = 300, -- wave mundur sendiri setelah ini supaya tidak mengepung selamanya
 	RetreatSeconds = 12, -- kapal yang mundur berlayar menjauh selama ini lalu hilang
-
-	-- ===== 4. Cooldown =====
-	-- Dimulai setelah wave selesai. Berakhir setelah CooldownSeconds ATAU kapal berhenti di Fortress.
-	CooldownSeconds = 300,
-	Dock = { Distance = 170, MaxSpeed = 1 }, -- "berhenti di Fortress": sedekat ini dari pusat & sepelan ini
 }

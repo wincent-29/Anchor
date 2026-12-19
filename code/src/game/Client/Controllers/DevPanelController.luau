@@ -38,12 +38,13 @@ local TEXT = {
 		HandsFull = "Stand up with empty hands first.",
 		CrewFull = "No crew slots left. Press Clear Crew AI.",
 		WaveRunning = "A wave is already running. Press Reset Wave first.",
+		WaveNotSafe = "Safe time is already over.",
 		Invalid = "Invalid value.",
 		NoAccess = "This account is not allowed to use developer tools.",
 		Failed = "Command failed. Check the Output window.",
 	} :: { [string]: string },
 	Ready = "Ready",
-	Info = "Seed %s\nLayer %d / unlocked %d of %d\nPos %d, %d, %d\nShip HP %d\nWave: %s\nReturn score %s\n%s",
+	Info = "Seed %s\nLayer %d / unlocked %d of %d\nPos %d, %d, %d\nShip HP %d\nWave: %s (%s)",
 }
 
 local DevPanelController = {}
@@ -314,6 +315,7 @@ local function buildCombat()
 	end)
 	row({ freeze, command("Kill All Enemies", "KillEnemies") })
 	row({ command("Force Wave", "ForceWave"), command("Reset Wave", "ResetWave") })
+	row({ command("Skip Wave Safe Time", "SkipWaveSafe") })
 	row({ command("Fort HP 100%", "FortressHealth", 1), command("Fort HP 50%", "FortressHealth", 0.5) })
 end
 
@@ -425,8 +427,7 @@ local function watchInfo(info: TextLabel, panel: GuiObject)
 				math.round(position.Z),
 				math.round(shipHealth()),
 				tostring(Workspace:GetAttribute("WavePhase") or "-"),
-				tostring(Workspace:GetAttribute("DevReturnScore") or "-"),
-				tostring(Workspace:GetAttribute("DevReturnParts") or "")
+				tostring(Workspace:GetAttribute("DevWaveTimer") or "-")
 			)
 		end
 		task.wait(DevConfig.InfoInterval)

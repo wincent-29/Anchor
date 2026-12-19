@@ -475,6 +475,9 @@ local HANDLERS: { [string]: Handler } = {
 	ForceWave = function()
 		return AggressiveWaveService:Force(), "WaveRunning"
 	end,
+	SkipWaveSafe = function()
+		return AggressiveWaveService:SkipSafe(), "WaveNotSafe"
+	end,
 	ResetWave = function()
 		AggressiveWaveService:Reset()
 		return true, nil

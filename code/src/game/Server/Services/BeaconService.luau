@@ -4,6 +4,7 @@
 -- * Final Island terkunci: Beacon-nya baru bisa dinyalakan setelah SEMUA Beacon lain menyala.
 -- * Requirement sementara = tahan ProximityPrompt (placeholder sampai misi pulau ada). Server memvalidasi
 --   status, layer terbuka, dan jarak karakter (jangan percaya klien).
+-- Sinyal BeaconService.Lit: pemain menyalakan satu Beacon (alat uji DEV tidak memicunya).
 -- Kontrak: Part Tag "Beacon" (Attribute Layer, IsFinal, Lit); Model pulaunya juga mendapat Attribute Lit.
 --   Attribute Workspace: UnlockedLayer, FinalUnlocked.
 
@@ -18,6 +19,9 @@ local WorldService = require(script.Parent.WorldService)
 local BeaconConfig = Config.World.Beacon
 
 local BeaconService = {}
+
+local litEvent = Instance.new("BindableEvent")
+BeaconService.Lit = litEvent.Event
 
 local prompts: { [BasePart]: ProximityPrompt } = {}
 
@@ -153,6 +157,7 @@ local function onTriggered(beacon: BasePart, player: Player)
 	local island = beacon.Parent
 	print(`[Beacon] {player.Name} menyalakan Beacon {if island then island.Name else "?"}`)
 	updateProgress()
+	litEvent:Fire()
 end
 
 local function setup(instance: Instance)

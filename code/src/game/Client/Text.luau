@@ -72,7 +72,7 @@ return {
 		HitsFortress = "RAIDERS AT YOUR FORTRESS!  Ships left: %d",
 		Fortress = "Fortress  %d / %d",
 		Events = {
-			Omen = "Dark sails on the horizon... someone smells your loot.",
+			Omen = "Dark sails on the horizon... trouble is getting closer.",
 			Defeated = "Raid defeated! The sea is calm for now.",
 			Retreated = "The raiders sail away.",
 		} :: { [string]: string },

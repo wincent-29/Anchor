@@ -1,5 +1,5 @@
 --!strict
--- Multiplayer Scaling: loot, musuh, & ambang Aggressive Wave menurut ukuran kru (vault Architecture/Dynamic_Algorithms 3.2 & 3.4).
+-- Multiplayer Scaling: loot, musuh, & kekuatan Aggressive Wave menurut ukuran kru (vault Architecture/Dynamic_Algorithms 3.2 & 3.4).
 -- Kru 1 orang = angka dasar di Config lain. Rumus: Server/CrewScaling. Semua angka awal *(AI)*.
 
 return {
@@ -19,6 +19,6 @@ return {
 	-- 0 = layer tidak berpengaruh; 0.5 = tiap layer membuat tool satu tier di atasnya +-1,6x lebih mungkin.
 	ToolTierPerLayer = 0.5,
 
-	-- Ambang Aggressive Wave (TreasureFull, EnoughSupplies, kebutuhan Cannonball & Wood) tidak punya angka sendiri:
-	-- otomatis naik sebesar TreasureTier dan Resources di atas, supaya loot tambahan tidak menghukum kru besar.
+	-- Kebutuhan Cannonball & Wood di kekuatan Aggressive Wave tidak punya angka sendiri:
+	-- otomatis naik sebesar Resources di atas, supaya loot tambahan tidak menghukum kru besar.
 }

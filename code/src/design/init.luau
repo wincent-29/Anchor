@@ -290,6 +290,8 @@ function DesignTools.preview()
 		if part:IsA("BasePart") then
 			part.Locked = true
 			part.Anchored = true
+		elseif part:IsA("WeldConstraint") then
+			part:Destroy() -- semuanya sudah ter-Anchor; garis weld di Studio terlihat seperti cacat model
 		end
 	end
 	model.Parent = root()

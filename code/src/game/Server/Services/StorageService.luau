@@ -14,6 +14,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Stacks = require(ReplicatedStorage.Shared.Utils.Stacks)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
+local CrewStock = require(script.Parent.Parent.World.CrewStock)
 local PropFactory = require(script.Parent.Parent.World.PropFactory)
 local GameSessionService = require(script.Parent.GameSessionService)
 local InventoryService = require(script.Parent.InventoryService)
@@ -28,8 +29,6 @@ local PROMPT_MARGIN = 3 -- prompt muncul sedikit lebih dekat dari batas validasi
 
 local StorageService = {}
 
-local stock: { [string]: number } = {}
-local replicated: Configuration
 local handled: { [Player]: boolean } = {}
 
 local function slotCount(): number
@@ -40,20 +39,7 @@ local function slotCount(): number
 	return stats.StorageSlots
 end
 
-local function stackSize(resource: string): number
-	return (ResourcesConfig.Items :: any)[resource].BarrelStack
-end
-
-local function room(resource: string): number
-	return Stacks.room(stock, resource, stackSize, slotCount())
-end
-
-local function publish()
-	for _, resource in ResourcesConfig.Order do
-		replicated:SetAttribute(`Item_{resource}`, stock[resource])
-	end
-	replicated:SetAttribute("Slots", slotCount())
-end
+local stock = CrewStock.new("ShipStorage", slotCount, ResourcesConfig.ShipStartingStock :: any)
 
 local function setupBarrels(ship: Model)
 	local hull = ship.PrimaryPart :: BasePart
@@ -90,12 +76,11 @@ end
 local function emptyBag(player: Player)
 	for _, resource in ResourcesConfig.Order do
 		local held = InventoryService:GetAmount(player, resource)
-		local moved = math.min(room(resource), held)
+		local moved = math.min(stock:room(resource), held)
 		if held > 0 and InventoryService:Remove(player, resource, held) then
-			stock[resource] += moved
+			stock:change(resource, moved)
 		end
 	end
-	publish()
 end
 
 local function watchCharacter(player: Player, character: Model)
@@ -121,14 +106,6 @@ local function onMember(player: Player)
 end
 
 function StorageService:Init()
-	for _, resource in ResourcesConfig.Order do
-		stock[resource] = (ResourcesConfig.ShipStartingStock :: any)[resource] or 0
-	end
-	replicated = Instance.new("Configuration")
-	replicated.Name = "ShipStorage"
-	publish()
-	replicated.Parent = ReplicatedStorage
-
 	GameSessionService.MemberJoined:Connect(onMember)
 	Players.PlayerRemoving:Connect(function(player)
 		emptyBag(player)
@@ -149,15 +126,12 @@ function StorageService:Start()
 		ship = ShipService:GetSessionShip()
 	end
 	setupBarrels(ship)
-	publish()
+	stock:publish()
 
 	local controls = ReplicatedStorage:WaitForChild(ShipSimulation.ControlsFolder)
 	local control = controls:WaitForChild(ship.Name)
 	control:GetAttributeChangedSignal("RespawnCount"):Connect(function()
-		for _, resource in ResourcesConfig.Order do
-			stock[resource] = 0
-		end
-		publish()
+		stock:clear()
 	end)
 end
 
@@ -165,16 +139,7 @@ end
 
 -- Jarak pemain ke barrel dicek TransferService.
 function StorageService:GetEndpoint(): Stacks.Endpoint
-	return {
-		get = function(resource)
-			return stock[resource]
-		end,
-		room = room,
-		change = function(resource, delta)
-			stock[resource] += delta
-			publish()
-		end,
-	}
+	return stock:endpoint()
 end
 
 return StorageService

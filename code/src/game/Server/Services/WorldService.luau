@@ -15,6 +15,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
 local MapGenerator = require(script.Parent.Parent.Map.MapGenerator)
+local FortressLayout = require(script.Parent.Parent.World.FortressLayout)
 local SwimSimulation = require(ReplicatedStorage.GameShared.SwimSimulation)
 local GameSessionService = require(script.Parent.GameSessionService)
 
@@ -65,7 +66,7 @@ local function landmass(name: string, pivot: CFrame, size: Vector3, color: Color
 end
 
 -- GREYBOX Beacon (Design Backlog GM-06): tiang kayu + api Neon. Logika di BeaconService (Tag "Beacon").
-local function addBeacon(model: Model, layer: number, isFinal: boolean)
+local function addBeacon(model: Model, layer: number, isFinal: boolean, offset: Vector3?)
 	local ground = model.PrimaryPart :: BasePart
 	local beacon = Instance.new("Part")
 	beacon.Name = "Beacon"
@@ -75,7 +76,8 @@ local function addBeacon(model: Model, layer: number, isFinal: boolean)
 	beacon.Material = Enum.Material.Wood
 	-- Agak ke pinggir agar tidak menutupi tengah pulau (spawn / bangunan Fort nanti).
 	local inset = math.min(ground.Size.X, ground.Size.Z) * 0.25
-	beacon.CFrame = ground.CFrame * CFrame.new(inset, ground.Size.Y / 2 + BeaconConfig.Size.Y / 2, inset)
+	local foot = offset or Vector3.new(inset, 0, inset)
+	beacon.CFrame = ground.CFrame * CFrame.new(foot + Vector3.new(0, (ground.Size.Y + BeaconConfig.Size.Y) / 2, 0))
 	beacon:SetAttribute("Layer", layer)
 	beacon:SetAttribute("IsFinal", isFinal)
 	beacon:SetAttribute("Lit", false)
@@ -185,7 +187,8 @@ function WorldService:Init()
 	fortress:SetAttribute("R", 0)
 	fortress:SetAttribute("Layer", 1)
 	fortress:SetAttribute("Kind", "Fortress")
-	addBeacon(fortress, 1, false)
+	addBeacon(fortress, 1, false, WorldConfig.Fortress.BeaconOffset)
+	FortressLayout.build(fortress)
 	fortress.Parent = landmasses
 	world.Parent = Workspace
 
@@ -239,7 +242,7 @@ end
 function WorldService:GetDockCFrame(): CFrame
 	local offset = WorldConfig.Fortress.DockOffset
 	local position = Vector3.new(offset.X, WorldConfig.SeaLevel + Config.Ships.Physics.FloatOffset, offset.Z)
-	return CFrame.lookAt(position, position + Vector3.new(offset.X, 0, offset.Z).Unit)
+	return CFrame.new(position) -- haluan -Z
 end
 
 return WorldService

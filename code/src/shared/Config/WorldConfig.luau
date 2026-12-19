@@ -9,8 +9,9 @@ return {
 	OceanMargin = 600, -- laut tambahan di luar sel terluar (studs) untuk Terrain Water renang
 
 	Fortress = {
-		Size = Vector3.new(80, 14, 80), -- pulau Fort greybox (puncak = SeaLevel + 4)
-		DockOffset = Vector3.new(0, 0, -95), -- posisi spawn kapal relatif pusat Fort (di luar beting)
+		Size = Vector3.new(160, 14, 140), -- pulau Fort (puncak = SeaLevel + 4); isinya di FortressLayoutConfig
+		DockOffset = Vector3.new(17, 0, -108), -- kapal bersandar di samping dermaga, haluan menghadap laut (-Z)
+		BeaconOffset = Vector3.new(0, 8, 36), -- kaki Beacon relatif permukaan Fort (di atas teras)
 	},
 
 	-- Lebar pantai dangkal (beting) di sekeliling pulau greybox.
@@ -22,10 +23,10 @@ return {
 		-- ===== UKURAN GRID (ubah angka ini saja) =====
 		-- HexRadius = jari-jari 1 sel hex (pusat -> sudut), studs. Generator, batas kabut kapal, dinding kabut,
 		-- dan ukuran laut renang semuanya membaca angka ini.
-		--   Lebar sel sisi-ke-sisi = sqrt(3) x R (320 -> ~554 stud); ujung-ke-ujung = 2 x R (640 stud).
-		--   Lebar peta ~ 2 x ((Layer - 1) x sqrt(3) x R + R): 3 layer ~2860 stud, 4 layer ~3960 stud (R = 320).
+		--   Lebar sel sisi-ke-sisi = sqrt(3) x R (960 -> ~1663 stud); ujung-ke-ujung = 2 x R (1920 stud).
+		--   Lebar peta ~ 2 x ((Layer - 1) x sqrt(3) x R + R): 3 layer ~8570 stud, 4 layer ~11900 stud (R = 960).
 		--   Pulau terbesar (+ beting + IslandMargin) harus muat di sel; generator memberi warning bila tidak.
-		HexRadius = 320,
+		HexRadius = 960,
 		DebugSeed = nil :: number?, -- isi angka untuk mengulang peta tertentu (Studio)
 		NeighborPenalty = 1.6, -- makin besar, pulau makin menyebar (bobot = 1 / (1 + tetanggaPulau * penalti))
 		InnerNeighborWeight = 0.5, -- tetangga pulau di layer dalam dihitung setengah
@@ -91,7 +92,7 @@ return {
 
 		-- Tipe 3: batas keras di tepi layer terbuka. Kapal yang haluannya masuk sel terkunci didorong balik.
 		BoundaryPushSpeed = 10, -- studs/detik ke arah pusat
-		BoundaryProbeAhead = 25, -- cek sel di depan haluan (studs) agar kapal berhenti sebelum menembus kabut
+		BoundaryProbeAhead = 45, -- cek sel di depan haluan (studs) agar kapal berhenti sebelum menembus kabut
 		Boundary = {
 			-- Lapis dinding dari dalam ke luar; tinggi bertingkat supaya tepi atasnya memudar.
 			Layers = {

@@ -14,8 +14,11 @@ return {
 		ActivationDistance = 9,
 		DistanceTolerance = 6, -- studs tambahan di server
 		Key = Enum.KeyCode.R, -- sama dengan tambal kapal
-		Offset = Vector3.new(-16, 0, -26), -- dari pusat permukaan Fort; dermaga ada di arah -Z
+		Offset = Vector3.new(16, 0, -46), -- dari pusat permukaan Fort; dermaga ada di arah -Z
 	},
+
+	-- Kapal musuh membidik tepi Fortress yang terdekat, bukan pusatnya.
+	Aim = { EdgeInset = 6, Height = 6 }, -- studs dari tepi ke dalam & di atas permukaan tanah
 
 	-- Greybox titik perbaikan.
 	Post = { Size = Vector3.new(4, 4, 4), Color = Color3.fromRGB(150, 104, 62) },

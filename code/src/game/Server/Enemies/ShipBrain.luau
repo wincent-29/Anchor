@@ -21,6 +21,7 @@ local ShipPhysics = require(script.Parent.Parent.World.ShipPhysics)
 
 local ShipSpawn = Config.Enemies.ShipSpawn
 local WaveConfig = Config.Waves
+local FortressAim = Config.Fortress.Aim
 local HexRadius = Config.World.Map.HexRadius
 local FloatOffset = Config.Ships.Physics.FloatOffset
 local BallSpeed = Config.Combat.Cannonball.Speed
@@ -240,13 +241,26 @@ local function pickWaypoint(context: Context, ship: Ship, now: number)
 	ship.WaypointTime = now
 end
 
+-- Titik yang dikejar & dibidik. Fortress besar, jadi dipakai tepi yang paling dekat dengan kapal ini.
+local function aimPoint(ship: Ship, target: BasePart): Vector3
+	if not ship.TargetFortress then
+		return target.Position
+	end
+	local half = target.Size / 2
+	local point = target.CFrame:PointToObjectSpace(ship.Hull.Position)
+	local x, z = half.X - FortressAim.EdgeInset, half.Z - FortressAim.EdgeInset
+	return target.CFrame
+		* Vector3.new(math.clamp(point.X, -x, x), half.Y + FortressAim.Height, math.clamp(point.Z, -z, z))
+end
+
 local function aimAndFire(context: Context, ship: Ship, target: BasePart, now: number)
 	if now < ship.ReloadAt then
 		return
 	end
 	local definition = ship.Definition
 	local hull = ship.Hull
-	local toTarget = flat(target.Position - hull.Position)
+	local goal = aimPoint(ship, target)
+	local toTarget = flat(goal - hull.Position)
 	local distance = toTarget.Magnitude
 	if distance > definition.FireRange or distance < 1 then
 		return
@@ -265,13 +279,11 @@ local function aimAndFire(context: Context, ship: Ship, target: BasePart, now: n
 	local origin = hull.CFrame:PointToWorldSpace(
 		Vector3.new(side * (ShipSpawn.HullSize.X / 2 + ShipSpawn.MuzzleOutset), ShipSpawn.MuzzleHeight, 0)
 	)
-	local flightTime = flat(target.Position - origin).Magnitude / BallSpeed
+	local flightTime = flat(goal - origin).Magnitude / BallSpeed
 	local velocity = flat(target.AssemblyLinearVelocity)
 	local angle = random:NextNumber(0, 2 * math.pi)
 	local scatter = definition.Spread * math.sqrt(random:NextNumber())
-	local aim = target.Position
-		+ velocity * flightTime
-		+ Vector3.new(math.cos(angle) * scatter, 0, math.sin(angle) * scatter)
+	local aim = goal + velocity * flightTime + Vector3.new(math.cos(angle) * scatter, 0, math.sin(angle) * scatter)
 	context.Fire(origin, Ballistics.solve(origin, aim), definition.Damage)
 	ship.ReloadAt = now + definition.ReloadTime
 end
@@ -290,7 +302,8 @@ function ShipBrain.think(ship: Ship, context: Context, now: number)
 	local hull = ship.Hull
 	local position = flat(hull.Position)
 	local target = if ship.TargetFortress then context.Fortress else context.PlayerHull
-	local distance = if target then flat(target.Position - position).Magnitude else math.huge
+	local goal = if target then aimPoint(ship, target) else hull.Position
+	local distance = if target then flat(goal - position).Magnitude else math.huge
 	local targetAllowed = target ~= nil
 		and not ship.Retreating
 		and (ship.TargetFortress or context.PlayerLayer >= minLayerOf(ship))
@@ -302,7 +315,7 @@ function ShipBrain.think(ship: Ship, context: Context, now: number)
 		end
 	elseif targetAllowed and distance <= definition.DetectRange then
 		local forward = forwardOf(ship.Yaw)
-		local radial = if distance > 0.1 and target then flat(position - target.Position).Unit else forward
+		local radial = if distance > 0.1 and target then flat(position - goal).Unit else forward
 		local tangent = Vector3.new(-radial.Z, 0, radial.X)
 		joinChase(context, ship, if tangent:Dot(forward) >= 0 then 1 else -1)
 		ship.Chasing = true
@@ -323,7 +336,7 @@ function ShipBrain.think(ship: Ship, context: Context, now: number)
 		desired = flat(ship.Home - position)
 		speed = definition.PatrolSpeed
 	elseif ship.Chasing and target then
-		local radial = flat(position - target.Position)
+		local radial = flat(position - goal)
 		radial = if radial.Magnitude > 0.1 then radial.Unit else -forwardOf(ship.Yaw)
 		local tangent = Vector3.new(-radial.Z, 0, radial.X) * ship.Orbit
 		local range = definition.PreferredRange + ShipSpawn.ChaseLanes[ship.Lane]

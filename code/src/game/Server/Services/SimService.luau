@@ -11,13 +11,14 @@ local DevAccess = require(script.Parent.Parent.DevAccess)
 local Simulations = script.Parent.Parent.Simulations
 local CrewAiSim = require(Simulations.CrewAiSim)
 local EnemiesSim = require(Simulations.EnemiesSim)
+local FortressSim = require(Simulations.FortressSim)
 local LootSim = require(Simulations.LootSim)
 local Sandbox = require(Simulations.Sandbox)
 local SimTypes = require(Simulations.SimTypes)
 local WaveSim = require(Simulations.WaveSim)
 local WaveTimingSim = require(Simulations.WaveTimingSim)
 
-local TABS: { SimTypes.Simulation } = { LootSim, EnemiesSim, WaveTimingSim, WaveSim, CrewAiSim }
+local TABS: { SimTypes.Simulation } = { LootSim, EnemiesSim, WaveTimingSim, WaveSim, FortressSim, CrewAiSim }
 
 -- Satu baris untuk panel: hasil Config sekarang (Default) berdampingan dengan hasil percobaan (Trial).
 type Compared = { Label: string, Header: boolean?, Default: any, Trial: any, Low: number?, High: number? }

@@ -69,11 +69,15 @@ local function die(enemy: LandBrain.Enemy, hit: CombatService.Hit)
 		model:Destroy()
 	end)
 
+	local island = enemy.Ground.Parent :: Model
+	if island:GetAttribute("Kind") == "Fortress" then
+		return -- tidak ada yang menetap di Fortress
+	end
 	table.insert(pending, {
 		At = os.clock() + LandSpawn.RespawnSeconds,
 		EnemyId = enemy.Id,
 		Point = enemy.Home,
-		Island = enemy.Ground.Parent :: Model,
+		Island = island,
 	})
 end
 

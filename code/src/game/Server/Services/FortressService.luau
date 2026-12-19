@@ -6,27 +6,25 @@
 --   "FortressRepairPrompt" di Workspace.World.Props. Gagal: GameNotify { Type = "RepairFailed", Error = "NoWood" }.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local ServerScriptService = game:GetService("ServerScriptService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local Net = require(ReplicatedStorage.Shared.Net)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
-local PlayerDataService = require(ServerScriptService.ServerShared.Services.PlayerDataService)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
+local FortMath = require(script.Parent.Parent.Fort.FortMath)
+local WoodRepair = require(script.Parent.Parent.World.WoodRepair)
 local CombatService = require(script.Parent.CombatService)
 local ContainerService = require(script.Parent.ContainerService)
 local GameSessionService = require(script.Parent.GameSessionService)
-local InventoryService = require(script.Parent.InventoryService)
 local WorldService = require(script.Parent.WorldService)
 
 local FortressConfig = Config.Fortress
 local RepairConfig = FortressConfig.Repair
-local WOOD = "Wood"
 
 local FortressService = {}
 
 local health = FortressConfig.MaxHealth
+local armor = 0 -- bagian damage yang ditahan (0..1)
 local prompt: ProximityPrompt? = nil
 
 local function setHealth(value: number)
@@ -47,16 +45,7 @@ local function onRepair(player: Player, post: BasePart)
 	then
 		return
 	end
-	local needed = math.ceil((FortressConfig.MaxHealth - health) / RepairConfig.HealthPerWood)
-	local wood = math.min(needed, RepairConfig.WoodPerUse, InventoryService:GetAmount(player, WOOD))
-	if wood <= 0 then
-		Net.event("GameNotify"):FireClient(player, { Type = "RepairFailed", Error = "NoWood" })
-		return
-	end
-	if InventoryService:Remove(player, WOOD, wood) then
-		setHealth(health + wood * RepairConfig.HealthPerWood)
-		PlayerDataService:IncrementStat(player, "Repairs", wood)
-	end
+	setHealth(health + WoodRepair.use(player, FortressConfig.MaxHealth - health, RepairConfig))
 end
 
 local function buildPost(ground: BasePart)
@@ -97,10 +86,21 @@ function FortressService:Start()
 		Team = "Crew",
 		Damage = function(amount)
 			local floor = FortressConfig.MaxHealth * FortressConfig.RaidHealthFloor
-			setHealth(math.max(health - amount, math.min(health, floor)))
+			setHealth(math.max(health - FortMath.damageTaken(amount, armor), math.min(health, floor)))
 			return false
 		end,
 	})
+end
+
+-- Bagian damage yang ditahan bangunan gerbang (0..1).
+function FortressService:SetArmor(ratio: number)
+	armor = math.clamp(ratio, 0, 1)
+end
+
+function FortressService:Heal(amount: number)
+	if health < FortressConfig.MaxHealth then
+		setHealth(health + amount)
+	end
 end
 
 -- Alat uji (DevService): `ratio` 0..1 dari HP maksimum.

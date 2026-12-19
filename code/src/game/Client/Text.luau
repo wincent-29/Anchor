@@ -32,6 +32,13 @@ return {
 		NoTreasure = "Your crew has no treasure yet.",
 		ShipAway = "Bring your ship close or carry it here.",
 	},
+	Fort = {
+		Choose = "Choose",
+		Chosen = "Current",
+		Confirm = "Replace? +%d Gold back",
+		Level = "Lv %d   %d Gold\n%s", -- level, harga, kemampuan
+		Built = "%s is ready! Level %d",
+	},
 	Map = {
 		Title = "Sea Chart",
 		Close = "Close",

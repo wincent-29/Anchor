@@ -9,7 +9,7 @@ return {
 	Minimap = {
 		Size = 150, -- piksel
 		CompactSize = 104,
-		RadiusStuds = 240, -- jarak dunia dari pusat ke tepi lingkaran
+		RadiusStuds = 500, -- jarak dunia dari pusat ke tepi lingkaran
 		UpdateInterval = 0.05, -- detik
 		EdgePadding = 12, -- penanda X di luar jangkauan menempel sejauh ini dari tepi (piksel)
 	},
@@ -39,6 +39,15 @@ return {
 		Height = 400,
 		CompactHeight = 280,
 		RowHeight = 48,
+	},
+
+	-- Panel pilihan bangunan Titik Bangun Fortress.
+	FortBuild = {
+		CardWidth = 230, -- piksel per pilihan
+		Height = 320,
+		MaxScreen = 0.94, -- bagian layar terbesar yang boleh dipakai
+		TextSize = 14,
+		CardColor = Color3.fromRGB(60, 60, 60),
 	},
 
 	-- Ikon kapal dengan cincin HP.
@@ -100,6 +109,7 @@ return {
 			"InventoryHud",
 			"InventoryPanel",
 			"MerchantPanel",
+			"FortBuildPanel",
 			"WeaponHud",
 			"DigHud",
 			"CrewAiHud",

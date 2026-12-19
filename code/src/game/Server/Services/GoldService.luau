@@ -36,6 +36,16 @@ function GoldService:Add(player: Player, amount: number)
 	change(player, math.max(amount, 0))
 end
 
+-- Seperti Add, tetapi pemiliknya boleh sedang terputus (saldonya menunggu sampai ia kembali).
+function GoldService:AddTo(userId: number, amount: number)
+	local player = Players:GetPlayerByUserId(userId)
+	if player then
+		GoldService:Add(player, amount)
+	elseif balances[userId] then
+		balances[userId] += math.max(amount, 0)
+	end
+end
+
 -- true bila saldo cukup dan sudah dikurangi.
 function GoldService:Spend(player: Player, amount: number): boolean
 	if amount < 0 or GoldService:Get(player) < amount then

@@ -12,6 +12,7 @@ local Stacks = require(ReplicatedStorage.Shared.Utils.Stacks)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local ContainerService = require(script.Parent.ContainerService)
 local CrewAiService = require(script.Parent.CrewAiService)
+local FortStorageService = require(script.Parent.FortStorageService)
 local GameSessionService = require(script.Parent.GameSessionService)
 local InventoryService = require(script.Parent.InventoryService)
 local StorageService = require(script.Parent.StorageService)
@@ -43,9 +44,17 @@ local function resolve(player: Player, target: Instance, take: boolean): (Endpoi
 		end
 		return CrewAiService:GetBag(target), "Unavailable"
 	end
-	if target:IsA("BasePart") and CollectionService:HasTag(target, "ShipStorage") then
+	local fort = CollectionService:HasTag(target, FortStorageService.Tag)
+	if target:IsA("BasePart") and (fort or CollectionService:HasTag(target, "ShipStorage")) then
 		if not CharacterCheck.isNear(player, target.Position, ResourcesConfig.ShipStorageDistance) then
 			return nil, "TooFar"
+		end
+		if fort then
+			local prompt = target:FindFirstChild("StoragePrompt")
+			if not prompt or not prompt:IsA("ProximityPrompt") or not prompt.Enabled then
+				return nil, "Unavailable" -- Storehouse sedang rusak
+			end
+			return FortStorageService:GetEndpoint(), nil
 		end
 		return StorageService:GetEndpoint(), nil
 	end

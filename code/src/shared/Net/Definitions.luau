@@ -38,7 +38,7 @@ local Definitions: { [string]: Definition } = {
 	-- Argumen: (action: string, value: any?) -> { Ok: boolean, Error: string? }. Server memvalidasi semuanya.
 	InventoryAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Game" } },
 	-- Umpan balik Main Game: { Type: string, ... } (Received, MapFound, Dig, ChestFound, TreasureSecured,
-	-- TreasureSold, GoodBought, GoldReceived, RepairFailed, CannonDenied, PlayerDowned, PlayerRevived).
+	-- TreasureSold, GoodBought, GoldReceived, RepairFailed, CannonDenied, PlayerDowned, PlayerRevived, FortDenied, FortBuilt).
 	GameNotify = { Kind = "Event", Direction = "ServerToClient", Places = { "Game" } },
 	-- Main Game: aksi tempur (FireCannon, LeaveCannon, FireWeapon, Swing). Bentuk sama dengan InventoryAction.
 	CombatAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Game" } },
@@ -52,6 +52,8 @@ local Definitions: { [string]: Definition } = {
 	-- Main Game: perintah kru AI (order: "Follow" | "Guard" | "Loot" | "Return", id: string? (nil = semua))
 	-- -> { Ok: boolean, Error: string? }.
 	CrewAiAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Game" } },
+	-- Main Game: Titik Bangun Fortress ("Choose", { Post: BasePart, Build: string }) -> { Ok: boolean, Error: string? }.
+	FortAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Game" } },
 	-- Panel developer. Ditolak server kecuali pemain lolos DevAccess (DevService).
 	-- Argumen: (action: string, value: any?) -> { Ok: boolean, Error: string? }.
 	DevAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Game" } },

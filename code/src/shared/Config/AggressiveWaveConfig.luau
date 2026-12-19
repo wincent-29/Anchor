@@ -47,7 +47,7 @@ return {
 	WarningSeconds = 4, -- jeda antara peringatan dan munculnya kapal
 	RetryDelay = 5, -- dtk sebelum diundi lagi bila tidak ada laut kosong untuk memunculkan kapal
 	Spawn = {
-		Distances = { 240, 200, 280 } :: { number }, -- jarak dari kapal pemain (studs)
+		Distances = { 360, 300, 420 } :: { number }, -- jarak dari kapal pemain (studs)
 		-- Sudut dari arah Fortress: depan dulu, baru samping, lalu belakang.
 		AnglesDegrees = { 0, 22, -22, 44, -44, 66, -66, 90, -90, 120, -120, 150, -150, 180 } :: { number },
 		ShipSpacing = 50, -- jarak minimum antar kapal wave (studs)

@@ -321,6 +321,12 @@ local function buildCombat()
 	row({ command("Fort HP 100%", "FortressHealth", 1), command("Fort HP 50%", "FortressHealth", 0.5) })
 end
 
+local function buildFortress()
+	header("FORTRESS")
+	row({ command("Max All Sites", "FortSites", "Fill"), command("Reset Sites", "FortSites", "Reset") })
+	row({ command("Damage Sites", "FortSites", "Damage"), command("Raid the Fort", "RaidFortress") })
+end
+
 local function buildCrewAi()
 	header("CREW AI")
 	local entries: { { any } } = {}
@@ -487,6 +493,7 @@ function DevPanelController:Start()
 	buildItems()
 	buildTools()
 	buildCombat()
+	buildFortress()
 	buildCrewAi()
 	buildShip()
 	buildWorld()

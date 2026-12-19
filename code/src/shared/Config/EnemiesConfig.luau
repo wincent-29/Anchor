@@ -66,11 +66,11 @@ return {
 		PirateSloop = {
 			DisplayName = "Pirate Sloop",
 			Health = 300,
-			PatrolSpeed = 9,
-			ChaseSpeed = 20,
-			TurnSpeed = 0.4,
-			DetectRange = 260,
-			LoseRange = 420,
+			PatrolSpeed = 18,
+			ChaseSpeed = 40,
+			TurnSpeed = 0.6,
+			DetectRange = 450,
+			LoseRange = 700,
 			PreferredRange = 110,
 			FireRange = 190,
 			FireArcDegrees = 42,
@@ -80,15 +80,15 @@ return {
 			Gold = 60,
 			Color = Color3.fromRGB(120, 52, 48),
 		},
-		-- Khusus Aggressive Wave: lebih cepat dari Sloop biasa, sedikit di bawah StarterShip (MaxSpeed 30).
+		-- Khusus Aggressive Wave: lebih cepat dari Sloop biasa, sedikit di bawah StarterShip (MaxSpeed 60).
 		RaiderSloop = {
 			DisplayName = "Raider Sloop",
 			Health = 300,
-			PatrolSpeed = 12,
-			ChaseSpeed = 27,
-			TurnSpeed = 0.5,
-			DetectRange = 1000,
-			LoseRange = 2000,
+			PatrolSpeed = 24,
+			ChaseSpeed = 54,
+			TurnSpeed = 0.75,
+			DetectRange = 3000,
+			LoseRange = 5000,
 			PreferredRange = 110,
 			FireRange = 190,
 			FireArcDegrees = 42,
@@ -129,16 +129,16 @@ return {
 
 	-- Kapal musuh berpatroli di sel laut kosong. Peluang per sel kosong di tiap layer.
 	ShipSpawn = {
-		ChancePerCell = { [2] = 0.5, [3] = 0.6, [4] = 0.75 } :: { [number]: number },
-		MaxPerLayer = { [2] = 3, [3] = 5, [4] = 6 } :: { [number]: number },
+		ChancePerCell = { [2] = 0.8, [3] = 0.8, [4] = 0.85 } :: { [number]: number },
+		MaxPerLayer = { [2] = 5, [3] = 8, [4] = 10 } :: { [number]: number },
 		ShipId = "PirateSloop",
 		RespawnSeconds = 300,
-		RespawnClearDistance = 350,
+		RespawnClearDistance = 700,
 		PatrolRadiusRatio = 0.5, -- jari-jari patroli (fraksi HexRadius)
-		ActiveDistance = 650, -- kapal musuh diam bila kapal pemain lebih jauh dari ini
+		ActiveDistance = 1300, -- kapal musuh diam bila kapal pemain lebih jauh dari ini
 		MinLayer = 2, -- tidak pernah masuk layer di bawah ini (Fort aman)
 		HullSize = Vector3.new(10, 5, 28),
-		Acceleration = 5, -- studs/dtk²
+		Acceleration = 9, -- studs/dtk²
 		ThinkInterval = 0.2,
 		PlacementTries = 8,
 		PlacementCellRatio = 0.4, -- sebaran titik muncul dari pusat sel (fraksi jari-jari dalam sel)
@@ -150,9 +150,9 @@ return {
 		SeparationWeight = 1.6, -- kuatnya menjauh dibanding arah tujuan
 		SeparationSidestep = 0.6, -- menghindar ke kanan bila kapal lain tepat di depan
 		SeparationMinSpeed = 0.35, -- perlambatan paling kuat di belakang kapal lain (fraksi kecepatan)
-		ProbeDistances = { 35, 70, 105 } :: { number }, -- titik periksa di depan haluan (studs)
+		ProbeDistances = { 45, 90, 140 } :: { number }, -- titik periksa di depan haluan (studs)
 		AvoidAnglesDegrees = { 0, 25, -25, 50, -50, 80, -80, 120, -120 } :: { number },
-		WaypointReach = 40, -- titik patroli dianggap tercapai bila sedekat ini
+		WaypointReach = 60, -- titik patroli dianggap tercapai bila sedekat ini
 		WaypointTimeout = 40, -- ganti titik patroli bila belum tercapai selama ini (dtk)
 		FirstShotDelay = { Min = 1.5, Max = 3.5 }, -- jeda sebelum tembakan pertama setelah menemukan target (dtk)
 		MuzzleHeight = 3, -- tinggi moncong di atas pusat Hull (studs)

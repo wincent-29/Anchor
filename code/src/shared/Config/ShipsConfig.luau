@@ -33,21 +33,21 @@ return {
 		Sailing = "Sailing",
 	},
 
-	-- Kontrol kecepatan via W / S: tekan = ±Step (+1 / -1) dan tetap bertahan saat dilepas; tahan = auto-repeat.
+	-- Kontrol kecepatan via W / S: tekan = ±Step dan tetap bertahan saat dilepas; tahan = auto-repeat.
 	Throttle = {
-		Step = 1, -- perubahan kecepatan per tekan W/S (kn)
+		Step = 2, -- perubahan kecepatan per tekan W/S (kn)
 		RepeatDelay = 0.22, -- jeda sebelum auto-repeat saat tombol ditahan (dtk)
 		RepeatInterval = 0.08, -- selang tiap ±Step saat tombol terus ditahan (dtk)
 	},
 
 	Stats = {
 		StarterShip = {
-			MaxSpeed = 30,
-			Acceleration = 4,
-			Deceleration = 6,
-			TurnSpeed = 0.45,
-			MinTurnMultiplier = 0.45,
-			TurnAcceleration = 0.6,
+			MaxSpeed = 60,
+			Acceleration = 10,
+			Deceleration = 14,
+			TurnSpeed = 0.7,
+			MinTurnMultiplier = 0.5,
+			TurnAcceleration = 0.9,
 			-- Sengaja lebih besar dari total HP bagian hull (6 x 150 = 900). Sisanya menampung kerusakan dari air
 			-- yang masuk lewat lubang (keputusan user 2026-12-13).
 			MaxHealth = 1200,

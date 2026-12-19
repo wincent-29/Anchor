@@ -235,9 +235,10 @@ end
 
 local function onPrompt(prompt: ProximityPrompt)
 	if prompt.Name == "StoragePrompt" then
+		local fort = CollectionService:HasTag(prompt.Parent :: Instance, "FortStorage")
 		open({
 			Target = prompt.Parent :: Instance,
-			Data = ReplicatedStorage:WaitForChild("ShipStorage"),
+			Data = ReplicatedStorage:WaitForChild(if fort then "FortStorage" else "ShipStorage"),
 			Prefix = "Item_",
 			Title = prompt.ObjectText,
 			MaxDistance = ResourcesConfig.ShipStorageDistance,

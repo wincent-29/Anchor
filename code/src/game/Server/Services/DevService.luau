@@ -23,6 +23,7 @@ local ContainerService = require(script.Parent.ContainerService)
 local CrewAiService = require(script.Parent.CrewAiService)
 local EnemyService = require(script.Parent.EnemyService)
 local EnemyShipService = require(script.Parent.EnemyShipService)
+local FortBuildService = require(script.Parent.FortBuildService)
 local FortressService = require(script.Parent.FortressService)
 local GameSessionService = require(script.Parent.GameSessionService)
 local GoldService = require(script.Parent.GoldService)
@@ -45,6 +46,7 @@ local ResourcesConfig = Config.Resources
 local FLY_PRIORITY = 1500 -- di atas kontrol karakter, di bawah kemudi kapal
 local FLY_KEYS = { Up = Enum.KeyCode.Space, Down = Enum.KeyCode.LeftControl }
 local MERCHANT_OFFSET = CFrame.new(0, 0, -6) -- berdiri di samping merchant, bukan di atasnya
+local FORT_RAIDER_DISTANCE = 420 -- kapal uji muncul sejauh ini dari pusat Fortress (studs)
 local ENEMY_OFFSET = CFrame.new(0, 0, -20) -- musuh uji muncul di depan pemain
 local RAY_HEIGHT = 200 -- awal raycast pencari pijakan (studs)
 
@@ -203,9 +205,13 @@ local function centerOf(land: Model): Vector3
 	return (land.PrimaryPart :: BasePart).Position
 end
 
--- Pulau yang sedang dipijak pemain.
-local function islandUnder(position: Vector3): Model?
-	for _, island in WorldService:GetIslands() do
+-- Pulau yang sedang dipijak pemain; `fortress` = Fortress ikut dihitung.
+local function islandUnder(position: Vector3, fortress: boolean?): Model?
+	local lands = WorldService:GetIslands()
+	if fortress then
+		table.insert(lands, WorldService:GetFortress())
+	end
+	for _, island in lands do
 		local ground = island.PrimaryPart :: BasePart
 		local point = ground.CFrame:PointToObjectSpace(position)
 		if math.abs(point.X) <= ground.Size.X / 2 and math.abs(point.Z) <= ground.Size.Z / 2 then
@@ -432,7 +438,7 @@ local HANDLERS: { [string]: Handler } = {
 
 	SpawnEnemy = function(player, enemyId)
 		local root = CharacterCheck.aliveRoot(player)
-		local island = root and islandUnder(root.Position)
+		local island = root and islandUnder(root.Position, true)
 		if not root or not island then
 			return false, "NotOnIsland"
 		end
@@ -488,6 +494,35 @@ local HANDLERS: { [string]: Handler } = {
 		end
 		FortressService:SetHealthRatio(ratio)
 		return true, nil
+	end,
+	-- value = "Fill" | "Reset" | "Damage".
+	FortSites = function(_, action)
+		if action == "Fill" then
+			FortBuildService:FillAll()
+		elseif action == "Reset" then
+			FortBuildService:Reset()
+		elseif action == "Damage" then
+			FortBuildService:DamageAll(0.6)
+		else
+			return false, "Invalid"
+		end
+		return true, nil
+	end,
+	-- Satu Raider Sloop menyerang Fortress dari arah acak, tanpa wave.
+	RaidFortress = function()
+		local center = centerOf(WorldService:GetFortress()) * Vector3.new(1, 0, 1)
+		local start = math.random() * 2 * math.pi
+		for index = 0, 7 do
+			local angle = start + index * math.pi / 4
+			local point = center + Vector3.new(math.cos(angle), 0, math.sin(angle)) * FORT_RAIDER_DISTANCE
+			if EnemyShipService:IsOpenSea(point) then
+				local id = Config.AggressiveWave.ShipId
+				local raider = EnemyShipService:SpawnRaider(id, point, center, Config.Enemies.Ships[id].Health)
+				raider.TargetFortress = true
+				return true, nil
+			end
+		end
+		return false, "NoSea"
 	end,
 	-- value = true: musuh diam (tidak mengejar & menyerang).
 	FreezeEnemies = function(_, frozen)

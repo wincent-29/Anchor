@@ -457,10 +457,11 @@ Di luar folder itu: `Services/CrewAiService` (kontrak Attribute & Remote), `Enem
 **Config:** `FortressConfig`, `FortBuildsConfig`. Aturan main: [[Ship_and_Fortress]] 5 & 5.3.
 - **Damage** masuk ke bagian yang `Center`-nya terdekat dari titik kena, lalu merembet ke bagian berikutnya bila penuh. Hitungannya dipakai bersama dengan hull kapal (`World/Compartments`).
 - **Tingkat retakan** = HP bagian yang hilang ÷ (HP bagian ÷ 5), dibulatkan ke atas. 1 Wood menutup 1 tingkat.
-- **Workshop:** HP tiap bagian × (1 + `HealthPercent`). HP yang sudah hilang tidak ikut pulih.
+- **Workshop:** HP tiap bagian & gerbang × (1 + `HealthPercent`). HP yang sudah hilang tidak ikut pulih.
 - **Batas Aggressive Wave:** damage berhenti saat HP total = 20%.
 - Kapal musuh membidik tepi kotak kastil terdekat (`FortressConfig.Aim`), bukan pantainya.
-- **Simulasi:** tab `Fortress` (harga, HP per bagian, waktu menenggelamkan Raider, Wood untuk menambal semua).
+- **Serbuan musuh darat** (`Enemies/Route` + `Barriers`, angka `EnemiesConfig.Siege` & `FortGatesConfig`): jalur boleh menembus gerbang tertutup dengan biaya × `ClosedPathCost` (30), jadi gerbang terbuka dipilih bila memutarnya lebih murah. Gerbang tertutup di depan dalam `AttackRange` dipukul dulu. Tanpa sasaran: menuju gerbang tertutup terdekat.
+- **Simulasi:** tab `Fortress` (harga, HP per bagian, waktu menenggelamkan Raider, Wood untuk menambal semua, waktu menjebol gerbang).
 
 ### 4.9 Final Siege & Boss (C9)
 - **Desain:** dimulai saat Global Timer habis, atau saat kru memanggilnya lewat voting `Summon Siege` yang terbuka setelah Beacon Final Island menyala (keputusan user 2026-12-18). Satu-satunya serangan yang bisa menghancurkan Fortress *(AI)*. Menang = boss kalah; kalah = HP Fort 0.

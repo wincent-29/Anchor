@@ -6,6 +6,13 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 ---
 
 
+## 2026-12-19 — Kastil Dirampingkan, Pantai Keliling, & Gerbang (greybox)
+- **Tipe:** fitur + perbaikan (baru: `FortGatesConfig`, `FortGateService`, `Enemies/{Barriers,Route}`, `World/Surface`; diubah: `FortressLayoutConfig`, `LandBrain`, `EnemyService`, `CrewAi/{Body,Places}`, `FortBuildsConfig.MaxPerFort`, panel DEV, tab `SIM` `Fortress`).
+- **Keputusan user:** pantai di semua sisi; kastil lebih kecil dan teras 2 & 3 di tengah; tanpa rongga; Barracks & Workshop maksimal 1 per Fortress; gerbang bisa dibuka-tutup pemain dan harus dihancurkan musuh darat; sisanya disetujui, lanjut ke model 3D.
+- **Isi:** kastil 160 × 172 → 128 × 132, teras 2 118 × 112 → 82 × 70, 4 gerbang ([[Ship_and_Fortress]] 5.4). Jalan reruntuhan ke atas tembok dihapus supaya gerbang tidak bisa dilewati.
+- **Diperbaiki:** kru AI yang macet dipindah ke dalam balok teras; kru AI tidak bisa menaiki tanjakan; musuh bisa memukul pemain di lantai lain.
+- **Teruji (Play, 1 pemain, PC, Easy):** 0 rongga tertutup (pindai 2 stud), semua tempat tercapai jalan kaki (dermaga → atap 206 stud, → meriam belakang 256 stud), 4 Skeleton menjebol East lalu Inner Gate, buka/tutup/tambal gerbang, kru AI mengikuti ke 7 tempat berbeda lantai, jalur peluru 6 meriam bersih pada 180–340 stud, Raider merusak tembok, tab `SIM`. **Belum:** 2+ pemain, HP & gamepad, mode lain, balancing HP gerbang.
+
 ## 2026-12-19 — Fortress Menjadi Kastil 3 Teras + Pantai, HP per Bagian (greybox)
 - **Tipe:** rombak (baru: `World/{Compartments,HoleDisc}`; ditulis ulang: `FortressLayoutConfig`, `FortressConfig`, `FortBuildsConfig`, `FortressService`, `FortBuildService`, `FortStorageService`, `FortressSim`; diubah: `CannonService`, `HullService`, `CannonAim`, `ShipBrain`, `WoodRepair`; dihapus: `Fort/{BuildModels,Defenses,SiteTypes}`, panel pilihan bangunan, Remote `FortAction`).
 - **Keputusan user:** bentuk kastil sungguhan dengan pantai untuk musuh darat; pertahanan hanya Cannon dulu dan harus diduduki; titik gerbang dihapus; Storehouse selalu ada & tanpa batas slot; Workshop menaikkan HP maksimum tiap bagian; HP Fortress terbagi dan ditambal seperti kapal; guard = NPC yang diselamatkan, dibagi tugasnya oleh hive mind ([[Entities_and_AI]] 1.2, belum dibuat).
@@ -31,10 +38,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Diganti:** berlabuh di Fortress tidak lagi mengakhiri cooldown; kru tanpa harta kini bisa diserang. Kekuatan wave tidak berubah.
 - **Alat:** tombol DEV `Skip Wave Safe Time` + sisa waktu & peluang di info panel; tab `SIM` `Wave Timing` (pengganti `Return Score`).
 - **Teruji (Play, 1 pemain, PC, Easy):** waktu aman dari awal & setelah wave, undian naik 5%, ditahan di Layer 1 & saat jauh, langsung diundi saat kembali, Beacon +7%, wave datang & selesai, tab `SIM`. **Belum:** 2+ pemain, mode lain, menunggu 7 menit penuh (dilompati lewat tombol DEV).
-
-## 2026-12-18 — Skala Kru untuk Musuh, Global Timer di Config, & Tes 2 Pemain
-- **Tipe:** fitur + tes (diubah: `CrewScaling`, `CrewScalingConfig`, `EnemyFactory`, `EnemyService`, `EnemyShipService`, `IslandPlanner`, `EnemiesSim`, `ModesConfig`, `MapSampler`).
-- **Isi:** jumlah & HP musuh darat dan kapal Roaming naik 5% per pemain tambahan ([[Dynamic_Algorithms]] 3.2). `Test Crew Size` di panel DEV kini membagi ulang kapal Roaming juga. `ModesConfig.GlobalTimerMinutes` 35/45/60/70 *(AI)*, belum dibaca kode (menunggu Final Siege).
-- **Teruji (2 klien lokal, PC, Easy):** HP musuh sesuai rumus untuk kru 1/2/4; kirim Gold & item (jauh, angka tidak sah, saldo kurang, tas penuh ditolak); jual peti yang dipegang teman (ditolak bila jauh, hasil dibagi rata, dijual bersamaan hanya terjual sekali); meriam terisi tidak bisa direbut dan bebas lagi saat pemakainya keluar game. Tidak ada bug.
-- **Belum:** 3+ pemain, HP & gamepad, jaringan lambat, tampilan panel (dites lewat Remote), penilaian angka oleh user.
-

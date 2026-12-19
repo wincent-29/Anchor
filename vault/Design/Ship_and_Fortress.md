@@ -107,11 +107,12 @@ Mirip *mermaid* di *Sea of Thieves*, tetapi pemain masuk ke portal.
 ## 5. Fortress (Layer 1) & Merchant
 - **Jantung Sesi:** Markas tetap di pusat map (Layer 1). Bisa diperbaiki menggunakan **Kayu** dan di-upgrade menggunakan **Gold**. Jika HP Fort mencapai `0`, sesi berakhir (**Kalah**).
 - **Gaya Arsitektur Fortress & Dermaga:** ikuti [[World_Art_Rules]] bagian 5–6 (ukuran, kit modular, interior, kolisi, dermaga kayu). Dengan *footprint* yang sama, visual naik mengikuti level upgrade Fort: palisade kayu → benteng batu potong → citadel bertingkat *(AI)*.
-- **Bentuk kastil (keputusan user 2026-12-19, greybox, menunggu persetujuan layout):** terasa seperti kastil sungguhan, tidak simetris, bertingkat, ±220 × 200 stud. Denah: `FortressLayoutConfig`; referensi: [[Ref_Fortress_Castle_and_Beach]].
-  - **Teras 1 (halaman depan):** tembok 16 stud yang bisa dijalani, menara sudut, gerbang utama di depan dermaga (-Z), Merchant, tempat Blacksmith & Shipwright.
-  - **Teras 2 (halaman tengah):** Barracks, Workshop, Storehouse. Naik lewat tangga besar.
-  - **Teras 3 (benteng utama):** menara berpintu dengan tangga di dalam; atapnya berisi Beacon, satu meriam, dan bendera.
-  - **Pantai (+X):** tempat musuh darat mendarat. Dua jalan naik: gerbang pantai dan reruntuhan batu ke atas tembok.
+- **Bentuk kastil (disetujui user 2026-12-19 setelah revisi ukuran, greybox):** kastil 128 × 132 stud di tengah pulau pasir 200 × 200, **dikelilingi pantai landai di semua sisi**. Semua teras berada di tengah. Denah & ukuran persis: `FortressLayoutConfig`; referensi: [[Ref_Fortress_Castle_and_Beach]].
+  - **Halaman (Y 0):** tembok luar setinggi 16 yang bisa dijalani, 4 menara sudut + 1 di tengah belakang, Merchant, tempat Blacksmith & Shipwright, 2 tanjakan ke atas tembok.
+  - **Teras 2 (Y 12, 82 × 70):** Barracks, Workshop, Storehouse. Naik lewat tangga besar dan Inner Gate.
+  - **Teras 3 (Y 22, 50 × 40):** benteng utama berpintu dengan tangga di dalam; atapnya (Y 36) berisi Beacon, satu meriam, dan bendera.
+  - **Pantai:** musuh darat bisa mendarat dari sisi mana saja. Satu-satunya jalan masuk adalah gerbang (5.4).
+  - **Tanpa rongga tersembunyi:** semua balok padat sampai ke tanah, supaya NPC tidak terjebak di dalamnya.
 - **Pertahanan:** 6 meriam (5.3) yang ditembakkan pemain, nanti juga oleh [[Entities_and_AI|guard]] (bagian 1.2). Musuh Roaming tidak menyerang Fort; yang menyerang hanya **Aggressive Wave** (bila kru kabur ke Fortress) dan **Final Siege** ([[Entities_and_AI]] bagian 2).
 - **HP per bagian (keputusan user 2026-12-19, greybox):** HP Fortress terbagi ke 8 bagian tembok, sama seperti bagian hull kapal. Tembakan merusak bagian terdekat dan memunculkan **retakan** tingkat 1–5. Menambal: tahan `R` di retakan, biaya Wood = tingkatnya. *(AI)* 375 HP per bagian (total 3000); tulisan letak retakan terlihat menembus tembok supaya cepat ditemukan. Tidak ada cara memulihkan HP selain menambal. Bar HP hanya muncul saat diserang atau HP-nya baru berubah. Angka di `Config.Fortress`.
 - **Merchant Fort:**
@@ -148,11 +149,18 @@ Bayar dengan **Gold** di tiang kuning: **tahan `C`** untuk menuang sedikit demi 
 
 | Bangunan | Letak | Fungsi per level |
 | :--- | :--- | :--- |
-| `Cannon` × 6 | 4 menara sudut, teras atas (ke pantai), atap benteng utama (ke dermaga) | Damage, kecepatan isi ulang, dan jangkauan naik |
-| `Workshop` × 1 | Halaman tengah | HP maksimum **setiap bagian** tembok naik (20 / 45 / 80%) |
-| `Barracks` × 1 (Planned) | Halaman tengah | Stat & senjata **semua guard** naik |
+| `Cannon` × 6 | 4 menara sudut, tengah tembok belakang, atap benteng utama (ke dermaga) | Damage, kecepatan isi ulang, dan jangkauan naik |
+| `Workshop`, maks. 1 per Fortress | Teras 2 | HP maksimum **setiap bagian** tembok dan gerbang naik (20 / 45 / 80%) |
+| `Barracks`, maks. 1 per Fortress (Planned) | Teras 2 | Stat & senjata **semua guard** naik |
 
 - **Meriam harus diduduki.** Pemain memakainya persis seperti meriam kapal (`E`, timing bar, Cannonball dari Backpack). Meriam kosong diam.
 - *(AI)* Bangunan tidak punya HP sendiri; semua kerusakan masuk ke bagian tembok.
-- **Ditunda user:** pertahanan selain Cannon (Chain Net, Shooter Post). **Dihapus user:** titik gerbang. Blueprint dari pulau: setelah MVP.
+- **Ditunda user:** pertahanan selain Cannon (Chain Net, Shooter Post). Blueprint dari pulau: setelah MVP.
+
+### 5.4 Gerbang (keputusan user 2026-12-19, greybox)
+- **4 gerbang:** `Front` (dermaga), `East`, `West`, dan `Inner` (tangga besar ke teras 2, lapis pertahanan kedua). Angka & letak: `FortGatesConfig`.
+- **Pemain membuka & menutup** dengan `E`. Semua gerbang mulai tertutup *(AI)*.
+- **Musuh darat wajib menghancurkan gerbang tertutup** sebelum bisa masuk. *(AI)* Bila ada gerbang lain yang terbuka dan tidak terlalu jauh, mereka memutar ke sana.
+- *(AI)* 400 HP per gerbang (4 Skeleton ± 15 detik). Gerbang hancur = terbuka sampai ditambal dengan `R`: 2 Wood per tingkat, 10 Wood dari hancur. Semua kru diberi tahu saat gerbang hancur.
+- *(AI)* Kru AI (nanti juga guard) menembus gerbang tertutup, supaya tidak tertinggal di luar.
 

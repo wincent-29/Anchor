@@ -40,6 +40,7 @@ Kedua sistem ini **terpisah sepenuhnya** (beda ModuleScript, beda perilaku AI, b
 - Sisanya: melawan musuh darat, menduduki meriam yang punya sasaran dalam jangkauan, atau me-revive (1 guard per orang tumbang).
 - *(AI)* Guard terdekat yang mendapat tugas, dan tugas dipegang beberapa detik supaya tidak bolak-balik. Guard meninggalkan meriam bila dibutuhkan di tempat lain atau bila pemain memintanya.
 - Aggressive Wave tidak bisa menurunkan Fortress di bawah 20%, jadi keadaan "semua menambal" hanya terjadi saat Final Siege.
+- **Musuh darat di Fortress (sudah jalan, greybox):** mendarat di pantai, mengejar pemain & kru AI tanpa batas jarak, dan menjebol gerbang tertutup yang menghalangi ([[Ship_and_Fortress]] 5.4). Yang belum ada: pendaratan otomatis saat wave; sekarang hanya dari panel DEV `Beach Raid`.
 
 ### 1.1 Ship Crew AI di Lapangan (keputusan user 2026-12-18, Planned)
 **Keputusan user:**

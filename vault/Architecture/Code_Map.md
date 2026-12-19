@@ -48,6 +48,9 @@
 | HP terbagi per bagian + tingkat lubang (kapal, Fortress) | `World/Compartments.new(pusat, hpPerBagian, tingkat)` |
 | Cakram lubang / retakan | `World/HoleDisc`; Tag `HullHole` + prompt `RepairPrompt` membuat teks & mode aktivitasnya jalan sendiri |
 | Bayar Wood untuk menambal | `World/WoodRepair.pay(player, tingkat, woodPerTingkat)` |
+| Pijakan sungguhan di medan bertingkat (teras Fortress) | `World/Surface.find(ground, titik)`; kru AI: `CrewAi/Places.clamp` / `beside` |
+| Penghalang yang bisa dijebol musuh darat | `Enemies/Barriers.add({ Part, IsBlocking, Damage })` |
+| Jalur musuh darat yang naik-turun | `Enemies/Route.follow`; titik jalur tercapai: `Utils/Flat.reached` |
 | Meriam di luar kapal | `CannonService:Install(model, posisi, stats)` |
 | Layout polos Fortress | data `FortressLayoutConfig`, pembuat `World/FortressLayout` |
 | Memperlambat kapal musuh di suatu tempat | `EnemyShipService:AddSpeedModifier` |

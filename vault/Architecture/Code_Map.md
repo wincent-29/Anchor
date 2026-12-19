@@ -45,9 +45,11 @@
 | Model benda, tool, meriam, musuh | `World/PropFactory`, `World/ToolFactory`, `World/CannonFactory`, `Enemies/EnemyFactory` |
 | Tulisan melayang di atas benda | `World/WorldLabel.create` |
 | Model final dari `ServerStorage.Assets` (nil = pakai greybox) | `World/AssetStore.find(folder, nama)` |
+| Area terbuka yang dibeli di Fortress, isinya bertambah tiap level | `World/BuildArea.create(nama, level, titik, ukuran, warna)` |
+| Bonus damage senjata kru | `Fort/CrewTraining.apply(damage)` (dipanggil setiap senjata baru) |
 | Cek permukaan bertumpuk (z-fighting) sebelum ekspor | `code/assets/models/source/zfight.py` `zcheck(mesh, balok)`, `game_box()` untuk Part yang hanya ada di game |
 | Angka Config Luau di skrip Blender | `code/assets/models/source/luau_config.py` `load(path)` |
-| Stok bersama (barrel kapal; Storehouse tanpa batas) | `World/CrewStock.new(nama, slot)` |
+| Stok bersama (barrel kapal; barrel Fortress tanpa batas) | `World/CrewStock.new(nama, slot)` |
 | HP terbagi per bagian + tingkat lubang (kapal, Fortress) | `World/Compartments.new(pusat, hpPerBagian, tingkat)` |
 | Cakram lubang / retakan | `World/HoleDisc`; Tag `HullHole` + prompt `RepairPrompt` membuat teks & mode aktivitasnya jalan sendiri |
 | Bayar Wood untuk menambal | `World/WoodRepair.pay(player, tingkat, woodPerTingkat)` |

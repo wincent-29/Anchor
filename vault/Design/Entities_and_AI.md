@@ -27,7 +27,7 @@ Kedua sistem ini **terpisah sepenuhnya** (beda ModuleScript, beda perilaku AI, b
 
 ### 1.2 Guard Fortress & Hive Mind (keputusan user 2026-12-19, Planned, dikerjakan setelah layout disetujui)
 - Guard adalah NPC sungguhan, **bukan bagian dari bangunan**. Yang diselamatkan di pulau **langsung tiba di Fortress**.
-- **Barracks** hanya menaikkan stat & senjata semua guard.
+- **Barracks** menaikkan stat & senjata semua guard. Damage senjata kru juga ikut naik ([[Ship_and_Fortress]] 5.3).
 - **Satu otak untuk semua guard** membagi tugas kira-kira tiap detik. Jatah penambal menurut HP Fortress:
 
 | HP Fortress | Guard yang menambal |

@@ -72,7 +72,7 @@ Place `design` (`91576221974804`, hanya untuk pengembangan) berisi layout yang *
 | Contoh jadi | `Workspace.Design.FortressPreview`: terkunci, hanya untuk dilihat |
 | Alat | `code/src/design` (`push` / `pull` / `preview`) + `code/tools/design_plan.py` |
 
-**Penanda:** kotak oranye = gerbang (ukurannya ikut), baji kuning = titik bangun (ujung rendah = depan), bola biru = pusat bagian HP, baji merah = retakan, bola hijau = spawn, kapal, Beacon, Merchant, Storehouse.
+**Penanda:** kotak oranye = gerbang (ukurannya ikut), baji kuning = titik bangun (ujung rendah = depan), bola biru = pusat bagian HP, baji merah = retakan, bola hijau = spawn, kapal, Beacon, Merchant; baji cokelat = barrel stok (ujung rendah = sisi jangkar).
 
 **Saat user bilang "sync":**
 1. Rojo place design harus tersambung: `rojo serve design.project.json --port 34874` (isi port di widget, lalu Connect & Accept).

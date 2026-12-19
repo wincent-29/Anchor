@@ -4,6 +4,12 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-19 — Fortress Menjadi Kastil 3 Teras + Pantai, HP per Bagian (greybox)
+- **Tipe:** rombak (baru: `World/{Compartments,HoleDisc}`; ditulis ulang: `FortressLayoutConfig`, `FortressConfig`, `FortBuildsConfig`, `FortressService`, `FortBuildService`, `FortStorageService`, `FortressSim`; diubah: `CannonService`, `HullService`, `CannonAim`, `ShipBrain`, `WoodRepair`; dihapus: `Fort/{BuildModels,Defenses,SiteTypes}`, panel pilihan bangunan, Remote `FortAction`).
+- **Keputusan user:** bentuk kastil sungguhan dengan pantai untuk musuh darat; pertahanan hanya Cannon dulu dan harus diduduki; titik gerbang dihapus; Storehouse selalu ada & tanpa batas slot; Workshop menaikkan HP maksimum tiap bagian; HP Fortress terbagi dan ditambal seperti kapal; guard = NPC yang diselamatkan, dibagi tugasnya oleh hive mind ([[Entities_and_AI]] 1.2, belum dibuat).
+- **Isi:** [[Ship_and_Fortress]] 5 & 5.3. Lubang kapal dan retakan Fortress kini memakai hitungan yang sama.
+- **Teruji (Play, 1 pemain, PC, Easy):** semua tempat tercapai dengan jalan kaki (uji jalur), bangun meriam dengan Gold, duduk & menembak, jalur peluru 6 meriam, tambal retakan, Raider mengitari & merusak 6 bagian, Workshop 3000 → 5400 HP, Storehouse 400 Wood, lubang kapal masih normal, tab `SIM`. **Belum:** 2+ pemain, HP & gamepad, mode lain, balancing.
+
 ## 2026-12-19 — Fortress Baru, 8 Titik Bangun, Peta 3× & Kapal 2× (greybox)
 - **Tipe:** fitur (baru: `FortBuildService`, `FortStorageService`, `Server/Fort/`, `World/{FortressLayout,CrewStock,WoodRepair,WorldLabel}`, `FortBuildController`, `FortressLayoutConfig`, `FortBuildsConfig`, Remote `FortAction`; diubah: `StorageService`, `FortressService`, `TransferService`, `EnemyShipService`, `ShipBrain`, panel DEV).
 - **Keputusan user:** Fortress dikerjakan sebelum Final Siege; jarak hex 320 → 960; kecepatan kapal 30 → 60; kru memilih isi 8 titik dengan Gold; layout polos harus disetujui sebelum model dibuat ([[Content_Workflow]] 2.4); Blueprint setelah MVP.

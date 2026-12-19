@@ -458,6 +458,7 @@ Di luar folder itu: `Services/CrewAiService` (kontrak Attribute & Remote), `Enem
 - **Damage** masuk ke bagian yang `Center`-nya terdekat dari titik kena, lalu merembet ke bagian berikutnya bila penuh. Hitungannya dipakai bersama dengan hull kapal (`World/Compartments`).
 - **Tingkat retakan** = HP bagian yang hilang ÷ (HP bagian ÷ 5), dibulatkan ke atas. 1 Wood menutup 1 tingkat.
 - **Workshop:** HP tiap bagian & gerbang × (1 + `HealthPercent`). HP yang sudah hilang tidak ikut pulih.
+- **Barracks:** damage senjata kru × (1 + `DamagePercent`) lewat `FortMath.trainedDamage`; berlaku untuk pemain & Crew AI, tidak untuk meriam. Simulasinya di tab `Fortress` (`CREW WEAPONS`).
 - **Batas Aggressive Wave:** damage berhenti saat HP total = 20%.
 - Kapal musuh membidik tepi kotak kastil terdekat (`FortressConfig.Aim`), bukan pantainya.
 - **Serbuan musuh darat** (`Enemies/Route` + `Barriers`, angka `EnemiesConfig.Siege` & `FortGatesConfig`): jalur boleh menembus gerbang tertutup dengan biaya × `ClosedPathCost` (30), jadi gerbang terbuka dipilih bila memutarnya lebih murah. Gerbang tertutup di depan dalam `AttackRange` dipukul dulu. Tanpa sasaran: menuju gerbang tertutup terdekat.

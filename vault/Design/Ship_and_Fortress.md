@@ -109,7 +109,7 @@ Mirip *mermaid* di *Sea of Thieves*, tetapi pemain masuk ke portal.
 - **Gaya Arsitektur Fortress & Dermaga:** ikuti [[World_Art_Rules]] bagian 5–6 (ukuran, kit modular, interior, kolisi, dermaga kayu). Dengan *footprint* yang sama, visual naik mengikuti level upgrade Fort: palisade kayu → benteng batu potong → citadel bertingkat *(AI)*.
 - **Bentuk kastil (disetujui user 2026-12-19 setelah revisi ukuran, greybox):** kastil 128 × 132 stud di tengah pulau pasir 200 × 200, **dikelilingi pantai landai di semua sisi**. Semua teras berada di tengah. Denah & ukuran persis: `FortressLayoutConfig`; referensi: [[Ref_Fortress_Castle_and_Beach]].
   - **Halaman (Y 0):** tembok luar setinggi 16 yang bisa dijalani, 4 menara sudut + 1 di tengah belakang, Merchant, tempat Blacksmith & Shipwright, 2 tanjakan ke atas tembok.
-  - **Teras 2 (Y 12, 82 × 70):** Barracks, Workshop, Storehouse. Naik lewat tangga besar dan Inner Gate.
+  - **Teras 2 (Y 12, 82 × 70):** area Barracks & Workshop (kosong sampai dibeli, 5.3). Naik lewat tangga besar dan Inner Gate. Tangga ke teras 3 berada di sisi kiri, sejajar tembok (keputusan user 2026-12-19).
   - **Teras 3 (Y 22, 50 × 40):** benteng utama berpintu dengan tangga di dalam; atapnya (Y 36) berisi Beacon, satu meriam, dan bendera.
   - **Pantai:** musuh darat bisa mendarat dari sisi mana saja. Satu-satunya jalan masuk adalah gerbang (5.4).
   - **Tanpa rongga tersembunyi:** semua balok padat sampai ke tanah, supaya NPC tidak terjebak di dalamnya.
@@ -124,7 +124,8 @@ Mirip *mermaid* di *Sea of Thieves*, tetapi pemain masuk ke portal.
   - **Stok terbatas**, di-reset otomatis setiap **5 menit**.
   - **Merchant di pulau besar (keputusan user 2026-12-13, greybox):** merchant juga muncul di beberapa pulau besar dengan stok lebih terbatas. *(AI)* Pulau Tipe 3, 1–2 per peta; hanya menjual barang, sedangkan Treasure tetap dijual di Fortress.
   - Semua jenis merchant memakai satu sistem; barang, harga, stok, dan letaknya diatur di `Config.Merchant`.
-- **Storehouse (keputusan user 2026-12-19, greybox):** stok bersama yang **selalu ada** dan **tanpa batas slot**, terpisah dari barrel kapal. Isinya aman saat kapal tenggelam.
+- **Barrel stok (keputusan user 2026-12-19, pengganti Storehouse):** 12 barrel, **4 di tiap lantai**, semuanya membuka **stok yang sama**. Selalu ada, tanpa batas slot, terpisah dari barrel kapal, dan aman saat kapal tenggelam. Tampilannya sengaja beda dari barrel pulau: lebih besar, kayu gelap, gelang merah, jangkar emas.
+- **Suasana (keputusan user 2026-12-19):** hutan tropis lebat. Batu gelap berlumut, sulur di tembok, tanah berumput, pohon besar; pasir hanya di tepi air.
 
 ### 5.1 Blacksmith (keputusan user 2026-12-15, Planned)
 - NPC untuk menaikkan tier tool dengan Upgrade Material + Gold. Aturan tier dan biayanya: [[Systems_and_UX]] bagian 1.1.
@@ -151,8 +152,9 @@ Bayar dengan **Gold** di tiang kuning: **tahan `C`** untuk menuang sedikit demi 
 | :--- | :--- | :--- |
 | `Cannon` × 6 | 4 menara sudut, tengah tembok belakang, atap benteng utama (ke dermaga) | Damage, kecepatan isi ulang, dan jangkauan naik |
 | `Workshop`, maks. 1 per Fortress | Teras 2 | HP maksimum **setiap bagian** tembok dan gerbang naik (20 / 45 / 80%) |
-| `Barracks`, maks. 1 per Fortress (Planned) | Teras 2 | Stat & senjata **semua guard** naik |
+| `Barracks`, maks. 1 per Fortress | Teras 2 | Damage senjata **kru** (pemain & Ship Crew AI, bukan meriam) naik 10 / 20 / 30% *(AI)*. Nanti juga stat & senjata **semua guard** |
 
+- **Barracks & Workshop bukan bangunan, tetapi area terbuka** (keputusan user 2026-12-19). Awalnya kosong, isinya bertambah tiap level *(AI)*: Barracks = orang-orangan latihan & rak pedang → sasaran tembak & kanopi → panji, zirah, & perisai. Workshop = meja kerja & kayu → batu asah & balok batu → derek kayu. Bagian tengahnya selalu bisa dilewati.
 - **Meriam harus diduduki.** Pemain memakainya persis seperti meriam kapal (`E`, timing bar, Cannonball dari Backpack). Meriam kosong diam.
 - *(AI)* Bangunan tidak punya HP sendiri; semua kerusakan masuk ke bagian tembok.
 - **Ditunda user:** pertahanan selain Cannon (Chain Net, Shooter Post). Blueprint dari pulau: setelah MVP.

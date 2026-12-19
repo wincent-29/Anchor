@@ -120,6 +120,8 @@ Aturan bentuk balok & tekstur lembut selalu sama; yang berganti adalah **bahan, 
 - Benteng wajib punya minimal 2 jalur naik agar pemain dan AI tidak macet di satu tangga.
 
 ### 5.7 Urutan Kerja
+**Tema Fortress = hutan tropis lebat (keputusan user 2026-12-19):** batu abu-hijau gelap berlumut, sulur, rumput & tanah, pohon besar, pakis, pisang; pasir hanya jalur tipis di tepi air. Jangan kembali ke batu krem + pasir luas (dinilai "mirip desert").
+
 Pulau & Fortress: layout polos di game harus disetujui user dulu ([[Content_Workflow]] 2.4). Setelah itu:
 Blok kasar sesuai grid → **cek skala & kamera dengan karakter di Studio** → bingkai & bevel → trim sheet → interior → prop & lampu → kolisi → cek di ukuran HP. Jangan masuk ke detail sebelum cek skala lolos.
 

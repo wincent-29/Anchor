@@ -6,17 +6,18 @@
 Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar dengan satu kapal menaklukkan lautan hexagonal berlapis sambil mempertahankan Fortress sampai **Final Siege**. Arsitektur **2-Place**: **Lobby** (16 pemain) → **Main Game** (private server per kru). Indeks GDD: [[00_Start_Here]].
 
 ## 2. Posisi Sekarang
-- **Terakhir:** permukaan bertumpuk (berkedip) di model Fortress diperbaiki; semua model kini wajib lolos `source/zfight.py` ([[World_Art_Rules]] 1.1). Model Lobby & kapal belum diperiksa. Sebelumnya: place ketiga `design` berisi Fortress yang bisa digeser user ([[Rojo_and_MCP_Workflow]] 5). Bila user bilang **"sync"**, ikuti bagian itu. Pulau belum dimasukkan. Model 3D Fortress & 4 gerbang berayun terpasang di Main Game (`GM-25`, `GM-26`), jalur & logika tidak berubah. Menunggu penilaian user. Meriam, Merchant, dan tiang bangunan masih greybox.
+- **Terakhir:** Fortress bersuasana hutan tropis: barrel stok di 12 titik (Storehouse dihapus), Barracks & Workshop jadi area terbuka yang dibeli ([[Ship_and_Fortress]] 5.3), tangga teras 3 di pinggir kiri. Model sudah terpasang di Main Game, **tetapi tekstur hutan (batu berlumut, tanah, daun) belum diunggah**: folder `scratchpad/w/tex2` belum diizinkan di MCP Permissions > Local file access. Yang terpasang masih warna batu lama yang digelapkan, sulur & pakis tak terlihat. Sesudah izin: unggah `FortMoss{Stone,Paving,Rock}_Color`, `FortSoil_Color`, `FortFoliage_{Color,Normal,Roughness}` (buat ulang: `source/fortress_jungle_tex.py`), isi angka `0` di `TEXTURES` `generators/Fortress.luau`, jalankan generator, perbarui contoh di place design (`pull` dulu, lalu `push(true)` + `preview`).
+- Semua model wajib lolos `source/zfight.py` ([[World_Art_Rules]] 1.1); model Lobby & kapal belum diperiksa. Place ketiga `design` berisi Fortress yang bisa digeser user; bila user bilang **"sync"**, ikuti [[Rojo_and_MCP_Workflow]] 5. Meriam, Merchant, dan tiang bangunan masih greybox.
 - **Lobby, sudah jalan:** pulau & bangunan 3D, dermaga 16 slip, Play Menu + Staging + teleport ke Main Game, HUD, Shop 3D tab Ship (pembelian belum ada), Sprint.
 - **Lobby, belum ada:** NPC, data leaderboard & patung (`LB-17`), Training Dummy (`LB-18`), teleport `My Ship`/`Main Hub` (`LB-19`), pembelian di Shop.
 - **Main Game, sudah jalan (greybox):** kapal & ombak, peta hex, Beacon, kabut, resource & panel slot, Treasure, isi pulau, Merchant & Gold, combat (meriam, hull, senjata, musuh), Aggressive Wave, HP, bangunan & gerbang Fortress ([[Ship_and_Fortress]] 5.3–5.4), tumbang & revive, Ship Crew AI tahap 1, skala kru, mode aktivitas, panel DEV (`F2`) & SIM (`F3`).
-- **Main Game, belum ada:** Final Siege & boss (kondisi menang/kalah), kembali ke Lobby, guard Fortress & Barracks, Blacksmith, Shipwright, misi Beacon, event laut, Black Pearl Chest, sinematik layer terbuka, sisa Crew AI ([[Dynamic_Algorithms]] 4.7).
+- **Main Game, belum ada:** Final Siege & boss (kondisi menang/kalah), kembali ke Lobby, guard Fortress, Blacksmith, Shipwright, misi Beacon, event laut, Black Pearl Chest, sinematik layer terbuka, sisa Crew AI ([[Dynamic_Algorithms]] 4.7).
 - **Multiplayer Scaling** jangan ditandai selesai tanpa persetujuan user.
 
 ## 3. Kerjakan Berikutnya
 > Lapor prompt yang diperjelas + pendekatan, lalu tunggu persetujuan (`AGENTS.md` bagian 2).
 
-- **SESI BERIKUTNYA: tahap 2 Fortress (disetujui):** guard + hive mind + Barracks + guard menduduki meriam + pendaratan musuh otomatis saat wave ([[Entities_and_AI]] 1.2). **Tahap 3:** menyelamatkan guard di pulau.
+- **SESI BERIKUTNYA: tahap 2 Fortress (disetujui):** guard + hive mind + efek Barracks ke guard + guard menduduki meriam + pendaratan musuh otomatis saat wave ([[Entities_and_AI]] 1.2). **Tahap 3:** menyelamatkan guard di pulau.
 - **Bila user minta revisi model Fortress:** cara & jebakannya di [[System_Notes]] (cari "Model Fortress"). SFX gerbang belum ada.
 - **Menunggu penilaian user** (rincian & file Config-nya di [[System_Notes]] 4): model Fortress, Shop 3D, kapal awal, laut, dunia Lobby, skala kru, kabut, combat, revive, Aggressive Wave, Crew AI.
 - **Butuh user:** tes teleport live 1–2 pemain; batas pemain Main Game 50 → 8 di Creator Dashboard; titik spawn pulau dari `SPAWN POINTS`; formulir Shovel, Flintlock, component, dan Role ([[Content_Workflow]]).

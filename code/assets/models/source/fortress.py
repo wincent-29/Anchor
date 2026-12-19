@@ -15,7 +15,7 @@ def side_of(p):
     if abs(p.z)>57 and abs(p.z)>=abs(p.x)-6:return 'WallFront' if p.z<0 else 'WallBack'
     return 'WallEast' if p.x>0 else 'WallWest'
 for n in('FrontWall','FrontGateTop','BackWall','EastWall','EastGateTop','WestWall','WestGateTop','Bastion','BackBastion'):
-    for b in BL[n]:skin(ks(side_of(V(b['Position']))),b,bottom='GateTop' in n,lift=.05 if n=='Bastion' else .03 if n=='BackBastion' else 0)   # lift: lantai yang bertumpuk tidak boleh sebidang
+    for b in BL[n]:skin(ks(side_of(V(b['Position']))),b,bottom='GateTop' in n,lift=.11 if 'Bastion' in n else 0,cut='' if 'GateTop' not in n else 'x' if n=='FrontGateTop' else 'z')   # lift: lantai yang bertumpuk berjarak >= GAP
 for c in('WallFront','WallBack','WallEast','WallWest'):parapet(ks(c),('Lip','Merlon'),lambda p:15<p.y<19 and side_of(p)==c)
 b=BL['BackWall'][0];wallx,wallz=b['Size'][0]/2,b['Position'][2]+b['Size'][2]/2
 def free(ax,s,a):   # bukan di lubang gerbang atau menara belakang
@@ -37,10 +37,10 @@ for b in BL['Bastion']:   # sudut menara: pilar batu + lis
     for n in(V((1,0,0)),V((-1,0,0)),V((0,0,1)),V((0,0,-1))):
         q=R@n
         if q.x*p.x<0 and q.z*p.z<0:continue
-        stone(k,q*(h+.2)+o+V((0,14.65,0)),R,(.45,.45,h+.5) if abs(n.x)>.5 else (h+.5,.45,.45),.14)
+        stone(k,q*(h+.2)+o+V((0,14.65,0)),R,(.45,.45,h-.25) if abs(n.x)>.5 else (h+.65,.45,.45),.14)
 b=BL['BackBastion'][0];k=ks('WallBack');x=b['Size'][0]/2;z1=b['Position'][2]+b['Size'][2]/2
-for s in(-1,1):rb(k,s*x-1.1,s*x+1.1,-.6,14.6,z1-1.1,z1+1.1,.25);rb(k,s*x-1.6,s*x+1.6,-.6,1.8,z1-1.6,z1+1.6,.25);course(k,'z',wallz,z1,s*(x+.2),14.2,.9,.5,1)
-course(k,'x',-x,x,z1+.2,14.2,.9,.5,2)
+for s in(-1,1):rb(k,s*x-1.1,s*x+1.1,-.6,14.6,z1-1.1,z1+1.1,.25);rb(k,s*x-1.6,s*x+1.6,-.6,1.8,z1-1.6,z1+1.6,.25);course(k,'z',wallz,z1,s*(x+.2),14.33,.92,.5,1)
+course(k,'x',-x,x,z1+.2,14.33,.92,.5,2)
 for n,f in(('WallRamp',stairs),('WallLanding',skin)):
     for b in BL[n]:f(ks('WallEast' if b['Position'][0]>0 else 'WallWest'),b)
 for g in GATES:   # bingkai gerbang
@@ -52,10 +52,10 @@ T=BL['MiddleTerrace'][0];tx,tz0,tz1=T['Size'][0]/2,T['Position'][2]-T['Size'][2]
 for x0,x1,z0,z1 in((-hx,hx,-hz,tz0),(-hx,-tx,tz0,hz),(tx,hx,tz0,hz),(-tx,tx,tz1,hz)):
     q=[V((a,y,c)) for a,c in((x0,z0),(x1,z0),(x1,z1),(x0,z1))];k.face('FortPaving',q,[(p.x/SC,p.z/SC) for p in q],V((0,1,0)))
 for g in GATES:   # ambang gerbang
-    if g['Id']!='Inner':local([k],g['Position'],g['Yaw'],lambda:rb(k,-g['Size'][0]/2,g['Size'][0]/2,-.5,.22,-4.1,4.1,.06))
+    if g['Id']!='Inner':local([k],g['Position'],g['Yaw'],lambda:rb(k,-g['Size'][0]/2,g['Size'][0]/2,-.5,.34,-3.9,3.9,.06))
 gs=BL['GrandStair'][0];z0=gs['Position'][2]-gs['Size'][2]/2
 for i in range(4):   # jalan batu dari gerbang ke tangga besar
-    for j in(-1,0,1):rb(k,j*4.6-2.26,j*4.6+2.26,0,y+.07,-57.8+(z0+57.8)*i/4+.05,-57.8+(z0+57.8)*(i+1)/4-.05,.05,False)
+    for j in(-1,0,1):rb(k,j*4.6-2.26,j*4.6+2.26,0,y+.11,-57.8+(z0+57.4)*i/4+.05,-57.8+(z0+57.4)*(i+1)/4-.05,.05,False)
 for s in(-1,1):   # petak tanaman di kaki teras
     stone(k,(s*33,.35,tz0-1.6),I3,(6.2,.45,1.4),.12);stone(k,(s*33,.62,tz0-1.5),I3,(5.8,.3,1.0),.1,'Grass',14.)
     DECOR.extend([['AO_TropicalBush',s*30.2,.85,tz0-1.5,.40,20*s],['AO_TropicalBush',s*35.5,.85,tz0-1.4,.5,110*s]])
@@ -63,8 +63,8 @@ k=ks('Terrace');skin(k,T);stairs(k,gs,1.0);parapet(k,('Lip','Merlon'),lambda p:1
 turret=lambda b:(b['Position'][0]-b['Size'][0]/2,b['Position'][0]+b['Size'][0]/2,b['Position'][2]-b['Size'][2]/2,b['Position'][2]+b['Size'][2]/2)
 for b in BL['StairTurret']:
     skin(k,b);c=turret(b);t=b['Position'][1]+b['Size'][1];band(k,*c,t-1.2,.9,.45);band(k,*c,b['Position'][1]-.2,1.3,.35);cap(k,*c,t,5.2)
-b=BL['InnerGateTop'][0];skin(k,b,bottom=True);c=turret(b)
-for z,s in((c[2],-1),(c[3],1)):course(k,'x',c[0],c[1],z+s*.2,b['Position'][1]+b['Size'][1]-.7,.8,.4,1)
+b=BL['InnerGateTop'][0];skin(k,b,bottom=True,cut='x');c=turret(b)
+for z,s in((c[2],-1),(c[3],1)):course(k,'x',c[0],c[1],z+s*.2,b['Position'][1]+b['Size'][1]-.7,.85,.4,1)
 band(k,-tx,tx,tz0,tz1,10.9,.9,.35)
 for a in(-40,-15.5,15.5,40):pilaster(k,'x',tz0,-1,a,-.2,10.8)
 for a in(-40,-20,0,20,40):pilaster(k,'x',tz1,1,a,-.2,10.8)
@@ -91,7 +91,7 @@ for s in(-1,1):local([k],(s*14.6,33.4,kz0),0,lambda:banner(k,2.7,5.4 if s<0 else
 for a in(-10,0,10):local([k],(a,26.5,kz1),180,lambda:window(k))
 for s in(-1,1):
     for a in(23,31):local([k],(s*kx,26.5,a),-90*s,lambda:window(k))
-for x in(-13,-6.5,0,6.5,13):bx(k,x-.5,x+.5,32.9,34,17,29 if x<8 else 37,5)   # balok langit-langit
+for x in(-13,-6.5,0,6.5,13):bx(k,x-.5,x+.5,32.7,34,17,29 if x<8 else 37,5)   # balok langit-langit
 for s in(-1,1):wlamp(k,(s*17,31.5,24),(-s,0,0));crate(k,s*15.4,22.05,18.6,2.4);tong(k,s*15.5,22.05,21.6,3.2,1.2)
 (x,y,z),(_,fh,_)=BL['FlagPole'][0]['Position'],BL['FlagPole'][0]['Size'];k.lathe((x,y,z),[(.5,0),(.42,fh),(0,fh)],8,6,'Wood',True,True)
 k.lathe((x,y+fh,z),[(0,-.2),(.7,.25),(.8,.6),(.55,1.05),(0,1.25)],8,BRASS)
@@ -109,7 +109,7 @@ b=BL['BeachSlope'][0];edge,drop,slope=b['Size'][0]/2,b['Size'][1],b['Size'][2];r
 def ground(x,z):return -drop*max(0,max(abs(x),abs(z))-edge)/slope
 def sand(x,z):
     q=(round(x,2),round(z,2));m=max(abs(x),abs(z))
-    if q not in HT:HT[q]=.05+ground(x,z)+(rr.uniform(0,.16) if 66<m<edge+10 else 0)-(.6 if m>edge+slope+1 else 0)
+    if q not in HT:HT[q]=ground(x,z)+(-.1 if abs(x)<14 and z<-85 else .05+(rr.uniform(0,.12) if 66<m<edge+10 else 0))-(.6 if m>edge+slope+1 else 0)
     return V((x,HT[q],z))
 R_=[58,68,78,89,edge,edge+6,edge+12,edge+slope,edge+slope+9];M=16
 for c,yaw in(('BeachFront',0),('BeachWest',90),('BeachBack',180),('BeachEast',270)):
@@ -142,10 +142,11 @@ px=abs(BL['PierPost'][0]['Position'][0]);pz=sorted({q['Position'][2] for q in BL
 for i in range(5):
     z=pz[0]+(pz[1]-pz[0])*i/4;k.box((0,-1.2,z),XA,YA,w,1.2,1.1,5)
     for s in(-1,1):
-        if i%4:bpost(k,s*(px+.25),z,1.0,1.6)
-        else:bpost(k,s*px,z,2.05,2.1);bx(k,s*px-.35,s*px+.35,2,7.4,z-.35,z+.35,5,ch=.08);wlamp(k,(s*px,7,z),(-s,0,0))
+        if i%4:bpost(k,s*(px+.25),z,1.0,1.9)
+        else:bpost(k,s*px,z,2.05,2.5);bx(k,s*px-.35,s*px+.35,2,7.4,z-.35,z+.35,5,ch=.08);wlamp(k,(s*px,7,z),(-s,0,0))
 for s in(-1,1):
     for y,h in((-1.0,1.0),(-3.1,.9)):k.box((s*(w/2-.1),y,zc),ZA,YA,l,h,.6,5 if y>-2 else 6)
+merge_flat([k for k in KS.values()])
 # ---------- daun gerbang (LeafInner* / LeafOuter*) ----------
 for g in GATES:
     c='LeafInner' if g['Id']=='Inner' else 'LeafOuter'
@@ -155,6 +156,28 @@ for k in KS.values():   # mesh setebal 0 gagal diunggah: bidang datar diberi sat
         if f and max(p.y for q in f for p in q[0])-min(p.y for q in f for p in q[0])<.05:
             c=sum((p for p in f[0][0]),V())/len(f[0][0])+V((0,.3 if g=='Wood' else -.3,0));f.append(([c,c+V((.1,0,0)),c+V((0,0,.1))],[(0,0),(.01,0),(0,.01)],False))
     k.done()
+# ---------- pemeriksaan permukaan bertumpuk ----------
+exec(open(f'{AV[1]}/zfight.py',encoding='utf8').read())
+LC=luau_config.load(AV[2]+'/FortressLayoutConfig.luau');CO=LC['Core'];IN=CO['Inset'];gr=luau_config.load(AV[2]+'/WorldConfig.luau')['Fortress']['Size']
+BOX=[game_box('inti:Ground',(0,-gr[1]/2,0),[q-2*IN for q in gr])]   # sama dengan World/FortressLayout
+for b in LC['Blocks']:
+    p,q=b['Position'],b['Size'];sh=b.get('Shape')
+    if sh=='Corner' or CO['Hidden'].get(b['Name']) or min(q)<CO['MinSize']:continue
+    c=[p[0],p[1]+q[1]/2-(CO['RampDrop'] if sh else 0),p[2]];BOX.append(game_box('inti:'+b['Name'],c,(q[0]-2*IN,q[1],q[2]) if sh else [t-2*IN for t in q],b.get('Yaw'),bool(sh)))
+def leaves(broken,open_):   # salinan daun di keempat gerbang
+    R=[]
+    for g in GATES:
+        for o in bpy.data.objects:
+            if o.type!='MESH' or not o.name.startswith('LeafInner' if g['Id']=='Inner' else 'LeafOuter') or ('Broken' in o.name)!=broken:continue
+            for s in(0,180):
+                q=bpy.data.objects.new('z:'+o.name,o.data);c=rot(g['Yaw']+s)@V((-g['Size'][0]/2,0,0))+V(g['Position']);m=Matrix.Rotation(math.radians(g['Yaw']+s+(open_ if s else -open_)),4,'Z');m.translation=V((c.x,-c.z,c.y));q.matrix_world=m;R.append(q)
+    return R
+base=[o for o in bpy.data.objects if o.type=='MESH' and not o.name.startswith('Leaf')];bpy.context.view_layer.update()
+bad=[]
+for broken,open_ in((False,0),(True,0)):
+    L=leaves(broken,open_);bad+=zcheck(base+L,BOX,stop=False)
+    for o in L:bpy.data.objects.remove(o)
+if 'check' in AV or (bad and len(AV)<4):sys.exit('PEMERIKSAAN '+('GAGAL' if bad else 'LOLOS'))
 # ---------- keluaran ----------
 if len(AV)>3:
     for o in list(bpy.data.objects):

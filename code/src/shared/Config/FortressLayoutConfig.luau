@@ -19,11 +19,13 @@ return {
 		Beach = Color3.fromRGB(216, 212, 200),
 		Rock = Color3.fromRGB(98, 100, 102),
 	} :: { [string]: Color3 },
-	-- Setelah model Fortress terpasang: balok menjadi kolisi & inti di dalam mesh.
+	-- Setelah model Fortress terpasang: balok menjadi kolisi tak terlihat + inti yang lebih kecil di dalam mesh.
 	Core = {
 		Color = Color3.fromRGB(176, 160, 132), -- sewarna tekstur temboknya
+		Inset = 0.2, -- inti yang terlihat dikecilkan sejauh ini di tiap sisi, supaya tidak pernah sebidang dengan mesh
+		MinSize = 1, -- balok yang lebih tipis dari ini tidak diberi inti
 		RampDrop = 1.2, -- inti tanjakan diturunkan sejauh ini supaya tidak menembus undakan
-		-- Mesh-nya tidak membungkus balok ini. Tanjakan selalu disembunyikan (diganti undakan).
+		-- Mesh-nya tidak membungkus balok ini. Balok Corner juga selalu tanpa inti.
 		Hidden = {
 			Barricade = true,
 			Flag = true,

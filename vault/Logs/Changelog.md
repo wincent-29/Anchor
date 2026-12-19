@@ -6,6 +6,13 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 ---
 
 
+## 2026-12-19 — Permukaan Bertumpuk di Model Fortress Diperbaiki + Aturan Ketat
+- **Tipe:** perbaikan model + aturan (baru: `source/zfight.py`; diubah: `source/fortress*.py`, `common.py`, `parts.py`, `FortressLayout`, `FortressLayoutConfig.Core`, `generators/Fortress.luau`).
+- **Keputusan user:** bagian yang bertumpuk harus digeser jelas atau beda ukuran, dan dijaga aturan ketat ([[World_Art_Rules]] 1.1).
+- **Sebab:** muka atas pagar tembok tepat sebidang dengan balok abu-abu yang hanya ada di game, jadi tidak terlihat di Blender. Pemeriksa juga menemukan tumpukan tipis lain (pita batu, strap, lantai, bendera).
+- **Isi:** balok layout kini tak terlihat, intinya lebih kecil 0,2 stud per sisi (`Fortress.Core`); semua tumpukan di mesh dipisah `≥ 0,1` stud. Pemeriksa membatalkan ekspor bila ada pelanggaran.
+- **Teruji:** 0 tumpukan (gerbang utuh & jebol); Play 1 pemain dilihat dari 7 sudut (dekat & jauh). **Belum:** model Lobby & kapal belum diperiksa, jalan kaki & kamera pemain sesudah perubahan.
+
 ## 2026-12-19 — Place Design: Fortress Bisa Diedit di Studio
 - **Tipe:** alat + refactor, cara main tidak berubah (baru: `Config/Plans/FortressPlan`, `src/design/`, `design.project.json`, `tools/design_plan.py`; diubah: `FortressLayout`, 6 Config yang kini membaca letak dari Plan, `luau_config.py`, `generators/Fortress.luau`).
 - **Keputusan user:** place ketiga untuk desain pulau & Fortress yang bisa diedit langsung; mulai dari Fortress.
@@ -31,8 +38,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Isi:** [[Ship_and_Fortress]] 5 & 5.3. Lubang kapal dan retakan Fortress kini memakai hitungan yang sama.
 - **Teruji (Play, 1 pemain, PC, Easy):** semua tempat tercapai dengan jalan kaki (uji jalur), bangun meriam dengan Gold, duduk & menembak, jalur peluru 6 meriam, tambal retakan, Raider mengitari & merusak 6 bagian, Workshop 3000 → 5400 HP, Storehouse 400 Wood, lubang kapal masih normal, tab `SIM`. **Belum:** 2+ pemain, HP & gamepad, mode lain, balancing.
 
-## 2026-12-19 — Fortress Baru, 8 Titik Bangun, Peta 3× & Kapal 2× (greybox)
-- **Tipe:** fitur (baru: `FortBuildService`, `FortStorageService`, `Server/Fort/`, `World/{FortressLayout,CrewStock,WoodRepair,WorldLabel}`, `FortBuildController`, `FortressLayoutConfig`, `FortBuildsConfig`, Remote `FortAction`; diubah: `StorageService`, `FortressService`, `TransferService`, `EnemyShipService`, `ShipBrain`, panel DEV).
-- **Keputusan user:** Fortress dikerjakan sebelum Final Siege; jarak hex 320 → 960; kecepatan kapal 30 → 60; kru memilih isi 8 titik dengan Gold; layout polos harus disetujui sebelum model dibuat ([[Content_Workflow]] 2.4); Blueprint setelah MVP.
-- **Isi:** Fortress ±160 × 140 dengan tembok yang bisa dijalani, dan 8 jenis bangunan × 3 level ([[Ship_and_Fortress]] 5.3). Kapal musuh ikut dipercepat dan membidik tepi Fortress, bukan tengahnya.
-- **Teruji (Play, 1 pemain, PC, Easy):** pilih, tuang, ganti & kembali 50%, rusak, perbaiki dengan Wood, Storehouse, Cannon + Chain Net menenggelamkan Raider, Skeleton mati di gerbang, Workshop, pesan Gold kurang, tab `SIM` `Fortress`, kapal 60 kn di 60 FPS, air laut 74 MB. **Belum:** 2+ pemain (patungan), HP & gamepad, efek Thick Wall saat diserang, peta 4 layer, balancing.

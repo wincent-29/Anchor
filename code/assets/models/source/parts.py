@@ -31,7 +31,7 @@ def solid(x0,x1,y0,y1,z0,z1):col('Clear',x0,x1,y0,y1,z0,z1)
 def tong(k,x,y,z,h=3.4,r=1.3,ax=False):   # tong ringan; y = dasar (berdiri) atau pusat (rebah)
     m=len(k.f['Wood']),len(k.f['Metal']);c=V((x,y+(0 if ax else h/2),z))
     k.lathe((0,-h/2,0),[(0,.1),(r*.76,.1),(r*.8,0),(r,h*.35),(r,h*.65),(r*.8,h),(r*.76,h-.1),(0,h-.1)],10,2,'Wood',True,True)
-    rb=lambda q:r*(.8+.2*min(1,q/.35,(1-q)/.35))+.06     # gelang mengikuti lengkung tong
+    rb=lambda q:r*(.8+.2*min(1,q/.35,(1-q)/.35))+.13     # gelang mengikuti lengkung tong
     for q in(.07,.84):
         a,b=h*(q-.5),h*(q+.09-.5);k.lathe((0,0,0),[(rb(q)-.12,a),(rb(q),a),(rb(q+.09),b),(rb(q+.09)-.12,b)],10,IRON)
     M=Matrix.Rotation(math.pi/2,3,'X') if ax else Matrix.Identity(3)

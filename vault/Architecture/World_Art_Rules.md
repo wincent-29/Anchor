@@ -24,6 +24,15 @@
 
 **Warna dasar Lobby *(AI — user belum memilih; ambil dari referensi)*:** batu krem `RGB(190,171,140)`; kayu papan `RGB(139,106,80)`; kayu tiang & rangka `RGB(116,87,65)`; rumput `RGB(52,105,38)`.
 
+### 1.1 Permukaan Bertumpuk (WAJIB, keputusan user 2026-12-19)
+Dua permukaan searah yang hampir setinggi akan berkedip dan saling tembus di game (*z-fighting*). Berlaku untuk **semua** model, prop, dan Part, juga greybox.
+1. **Dilarang sebidang.** Bila dua bagian saling menumpuk, permukaannya harus berjarak **minimal `0,1` stud**. Lebih baik jauh lebih: geser jelas, atau buat satu bagian jelas lebih besar/kecil (selisih `≥ 0,2` per sisi).
+2. **Kalau tidak perlu menumpuk, potong.** Dua kulit yang bertemu (sudut tembok, ujung jembatan gerbang, sambungan lantai) berhenti tepat di tepi, tidak saling masuk.
+3. **Tempelan** (bingkai, strap besi, pita batu, simbol bendera) harus menonjol `≥ 0,1` dari alasnya. Goresan yang bersilangan (jangkar, palang pintu) memakai tebal yang berbeda.
+4. **Part di game ikut dihitung.** Inti atau kolisi yang terlihat di dalam mesh dikecilkan `≥ 0,2` stud di tiap sisi; selain itu `Transparency = 1`.
+5. **Jangan dinilai dengan mata saja.** Skrip Blender wajib memanggil `source/zfight.py` (`zcheck(mesh, balok_dari_game)`) sebelum ekspor. Selama ada tumpukan, ekspor **dibatalkan**; yang boleh diunggah hanya model dengan `PEMERIKSAAN LOLOS`. Dilarang memperlonggar `GAP` supaya lolos.
+6. Model rakitan tanpa skrip (Part di Studio) diperiksa dengan aturan yang sama: cek selisih posisi mukanya lewat data, lalu gerakkan kamera pelan dari dekat dan jauh.
+
 ## 2. Pulau = Teras Balok Batu (modul mesh Blender)
 1. **Teras balok (`CliffTerrain`):** balok batu besar bertumpuk, sisi tegak dan tepi lurus, tinggi undakan `3–8` stud. Tiap balok diputar sedikit (`±5–20°`) supaya garis pantai patah-patah, bukan melengkung. Beberapa balok kecil diletakkan di sudut dan di atas teras.
 2. **Garis air (`Shoreline`):** tepi pulau berupa balok batu yang langsung turun ke air sampai `Y = -10`, dengan **undakan batu rendah** sebagai tempat naik dari air. Pasir hanya kantong kecil di atas batu, bukan lereng landai yang mengelilingi pulau.
@@ -136,6 +145,7 @@ Lantai kayu `8–12` stud di atas quay, ditopang tiang besar dan **penguat silan
 Lentera, obor, dan jendela menyala menandai jalur & tempat aman: `PointLight` `RGB(255, 175, 95)`, `Range 14–22`. Di tema gelap, cahaya ini yang menuntun pemain.
 
 ## 8. Cek Sebelum Selesai
+- [ ] **`zfight.py` lolos (0 tumpukan), termasuk terhadap Part yang hanya ada di game** (bagian 1.1).
 - [ ] Tema pulau disebut, dan batu, vegetasi, kabut, & cahayanya selaras.
 - [ ] Siluet + 1 landmark terbaca dari laut dan Drone View.
 - [ ] Dari jauh tiap bahan terbaca satu warna; dari dekat seratnya masih ada. Tidak ada retak hitam, tekstur tertarik, atau ubin berulang yang mencolok.

@@ -165,7 +165,7 @@ def crate(k,x,y,z,s):
     k.box((x,y+s/2,z),(1,0,0),(0,0,1),s-.2,s-.2,s-.2,1,ch=.02)
     for a in(-1,1):
         for b in(-1,1):
-            for ax,v in(((0,1,0),(a*s/2,s/2,b*s/2)),((1,0,0),(0,s/2+a*s/2,b*s/2)),((0,0,1),(a*s/2,s/2+b*s/2,0))):k.box((x+v[0],y+v[1],z+v[2]),ax,(1,0,0) if ax!=(1,0,0) else (0,1,0),s,.45,.45,5,ch=.04)
+            for ax,v in(((0,1,0),(a*s/2,s/2,b*s/2)),((1,0,0),(0,s/2+a*s/2,b*s/2)),((0,0,1),(a*s/2,s/2+b*s/2,0))):k.box((x+v[0],y+v[1],z+v[2]),ax,(1,0,0) if ax!=(1,0,0) else (0,1,0),s+.45 if ax[1] else s-.45,.45,.45,5,ch=.04)
     for q in(-1,1):k.beam((x-s*.42,y+s*.08,z+q*s/2),(x+s*.42,y+s*.92,z+q*s/2),.4,.2,6)
 def cage(k,x,y,z,s):  # lentera: pusat kaca (x,y,z), tinggi kaca 1.2*s
     b=.5*s

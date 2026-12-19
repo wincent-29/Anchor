@@ -27,7 +27,7 @@ local TEXTURES = {
 	Roof = { 91113853084457, 77205758275555, 80437318584270 },
 	Cloth = { 138852876533107, 89139362194766, 70922601298277 },
 }
--- Bahan yang menempel di balok layout: baloknya sendiri yang membuat bayangan.
+-- Kulit tipis yang membungkus balok layout.
 local SKIN = { FortStone = true, FortPaving = true, Plaster = true, Sand = true, Rock = true }
 
 -- { x, y, z pusat kaca, skala, 1 = diberi PointLight }
@@ -111,7 +111,7 @@ local function mesh(source: MeshPart, parent: Instance)
 	local group, material = source.Name:match("^(.-)_(%w+)$")
 	part.CFrame = toFort * source.CFrame
 	passive(part)
-	part.CastShadow = not SKIN[material] or group == "Rocks"
+	part.CastShadow = material ~= "Sand"
 	part.DoubleSided = false
 	if SKIN[material] then
 		part.RenderFidelity = Enum.RenderFidelity.Precise -- kulit tipis: penyederhanaan jarak jauh menembus intinya

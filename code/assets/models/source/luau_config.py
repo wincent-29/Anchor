@@ -23,7 +23,7 @@ def lib(**k):
     o = Obj(); o.__dict__.update(k); return o
 def push(t, v): t[len(t)+1] = v
 GLOBAL = {'Vector3': lib(new=V3, zero=V3(), one=V3(1,1,1), xAxis=V3(1,0,0), yAxis=V3(0,1,0), zAxis=V3(0,0,1)), 'table': lib(insert=push),
-    'math': lib(deg=math.degrees, rad=math.radians, atan2=math.atan2, floor=math.floor, pi=math.pi, abs=abs, max=max, min=min), 'true': True, 'false': False, 'nil': None, 'Enum': Any('Enum'), 'Color3': Any('Color3')}
+    'math': lib(deg=math.degrees, rad=math.radians, atan2=math.atan2, floor=math.floor, pi=math.pi, abs=abs, max=max, min=min), 'true': True, 'false': False, 'nil': None, 'Enum': Any('Enum'), 'Color3': Any('Color3'), 'NumberRange': Any('NumberRange')}
 PREC = {'==':1,'~=':1,'<':1,'>':1,'<=':1,'>=':1,'+':3,'-':3,'*':4,'/':4,'%':4}
 OPS = {'==':lambda a,b:a==b,'~=':lambda a,b:a!=b,'<':lambda a,b:a<b,'>':lambda a,b:a>b,'<=':lambda a,b:a<=b,'>=':lambda a,b:a>=b,'+':lambda a,b:a+b,'-':lambda a,b:a-b,'*':lambda a,b:a*b,'/':lambda a,b:a/b,'%':lambda a,b:a%b}
 class Ret(Exception): pass

@@ -5,6 +5,7 @@
 
 export type Gate = {
 	Id: string,
+	Leaf: string, -- model daun di ServerStorage.Assets.FortGates (setengah lebar & setinggi Size)
 	DisplayName: string,
 	Position: Vector3, -- tengah ambang bawah, relatif pusat permukaan tanah Fort
 	Size: Vector3, -- X = lebar lubang, Y = tinggi, Z = tebal daun gerbang
@@ -24,13 +25,18 @@ return {
 	-- Musuh memilih gerbang terbuka bila memutarnya lebih murah daripada menjebol yang tertutup.
 	ClosedPathCost = 30,
 
+	Swing = { OpenAngle = 96, OpenTime = 0.7, CloseTime = 0.45 }, -- derajat, dtk
+
+	-- Hanya bila model daunnya tidak ada (greybox).
 	Color = Color3.fromRGB(122, 84, 50),
 	OpenTransparency = 0.85,
 	LabelDistance = 90,
+	LabelHeight = 9, -- di atas lubang gerbang, melewati gerigi tembok
 
 	Gates = {
 		{
 			Id = "Front",
+			Leaf = "Outer",
 			DisplayName = "Front Gate",
 			Position = Vector3.new(0, 0, -62),
 			Size = Vector3.new(14, 12, 2),
@@ -38,6 +44,7 @@ return {
 		},
 		{
 			Id = "East",
+			Leaf = "Outer",
 			DisplayName = "East Gate",
 			Position = Vector3.new(60, 0, -30),
 			Size = Vector3.new(14, 12, 2),
@@ -45,6 +52,7 @@ return {
 		},
 		{
 			Id = "West",
+			Leaf = "Outer",
 			DisplayName = "West Gate",
 			Position = Vector3.new(-60, 0, 24),
 			Size = Vector3.new(14, 12, 2),
@@ -52,6 +60,7 @@ return {
 		},
 		{
 			Id = "Inner",
+			Leaf = "Inner",
 			DisplayName = "Inner Gate",
 			Position = Vector3.new(0, 12, -17),
 			Size = Vector3.new(15, 9, 2),

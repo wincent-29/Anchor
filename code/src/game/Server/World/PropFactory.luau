@@ -3,7 +3,7 @@
 -- ServerStorage.Assets.Props.<Kind> (Model dengan PrimaryPart "Root" di dasar benda); kode tidak perlu berubah.
 -- Part bernama "Loot" disembunyikan saat isinya habis.
 
-local ServerStorage = game:GetService("ServerStorage")
+local AssetStore = require(script.Parent.AssetStore)
 
 local PropFactory = {}
 
@@ -151,10 +151,8 @@ local BUILDERS: { [string]: () -> { Part } } = {
 
 -- Model siap pakai di `cframe` (dasar benda menempel di titik itu), belum diberi Parent.
 function PropFactory.build(kind: string, cframe: CFrame): Model
-	local assets = ServerStorage:FindFirstChild("Assets")
-	local props = assets and assets:FindFirstChild("Props")
-	local template = props and props:FindFirstChild(kind)
-	if template and template:IsA("Model") and template.PrimaryPart then
+	local template = AssetStore.find("Props", kind)
+	if template then
 		local clone = template:Clone()
 		clone:PivotTo(cframe)
 		return clone

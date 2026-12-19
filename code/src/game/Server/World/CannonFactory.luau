@@ -4,9 +4,9 @@
 -- Part "Barrel" > Attachment "Muzzle".
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local ServerStorage = game:GetService("ServerStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local AssetStore = require(script.Parent.AssetStore)
 
 local Build = Config.Combat.Cannon.Build
 
@@ -48,13 +48,8 @@ local function greybox(): Model
 end
 
 function CannonFactory.build(cannonId: string): Model
-	local assets = ServerStorage:FindFirstChild("Assets")
-	local components = assets and assets:FindFirstChild("ShipComponents")
-	local template = components and components:FindFirstChild(cannonId)
-	if template and template:IsA("Model") and template.PrimaryPart then
-		return template:Clone()
-	end
-	return greybox()
+	local template = AssetStore.find("ShipComponents", cannonId)
+	return if template then template:Clone() else greybox()
 end
 
 return CannonFactory

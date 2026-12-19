@@ -71,6 +71,7 @@ return {
 	Repair = { WoodPerLevel = 1, ActivationDistance = 11 },
 
 	Crack = {
+		Lift = 0.25, -- jarak cakram dari balok tembok, lebih tebal daripada kulit mesh-nya
 		Scale = 2.4, -- ukuran cakram dibanding lubang kapal
 		LabelHeight = 4,
 		LabelDistance = 260, -- tulisan letak retakan tembus tembok sampai jarak ini

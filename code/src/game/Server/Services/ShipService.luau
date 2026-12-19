@@ -14,13 +14,13 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local ShipsTypes = require(ReplicatedStorage.Shared.Config.ShipsConfig)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
+local AssetStore = require(script.Parent.Parent.World.AssetStore)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local SeatExit = require(script.Parent.Parent.World.SeatExit)
 local ShipPhysics = require(script.Parent.Parent.World.ShipPhysics)
@@ -206,10 +206,8 @@ local function wireShip(model: Model, control: Configuration)
 end
 
 local function spawnShip(shipId: string): Model?
-	local assets = ServerStorage:FindFirstChild("Assets")
-	local templates = assets and assets:FindFirstChild("Ships")
-	local template = templates and templates:FindFirstChild(shipId)
-	if not template or not template:IsA("Model") or not template.PrimaryPart then
+	local template = AssetStore.find("Ships", shipId)
+	if not template then
 		warn(`[Ship] Template kapal tidak ditemukan: ServerStorage.Assets.Ships.{shipId}`)
 		return nil
 	end

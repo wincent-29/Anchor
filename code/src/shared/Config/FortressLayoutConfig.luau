@@ -1,5 +1,6 @@
 --!strict
--- Layout polos Fortress: dijalani & dinilai dulu, baru dibuat modelnya di Blender skala 1:1 (vault Content_Workflow 2.4).
+-- Layout Fortress (disetujui user). Modelnya dibuat 1:1 dari angka di sini oleh assets/models/source/fortress.py:
+-- setelah mengubah balok, jalankan lagi skrip itu & pasang ulang (generators/Fortress.luau).
 -- Position = titik tengah ALAS blok, relatif pusat permukaan tanah Fort (laut = Y -4). Satuan studs.
 -- Denah: dermaga di -Z; pantai mengelilingi kastil 128 x 132. Semua teras di tengah: halaman (Y 0) -> teras 2 (Y 12)
 --   -> teras 3 (Y 22) -> atap benteng utama + Beacon (Y 36). Jalan di atas tembok luar: Y 16.
@@ -271,7 +272,22 @@ return {
 		Beach = Color3.fromRGB(216, 212, 200),
 		Rock = Color3.fromRGB(98, 100, 102),
 	} :: { [string]: Color3 },
-	LabelHeight = 4, -- tinggi tulisan di atas blok
+	-- Setelah model Fortress terpasang: balok menjadi kolisi & inti di dalam mesh.
+	Core = {
+		Color = Color3.fromRGB(176, 160, 132), -- sewarna tekstur temboknya
+		RampDrop = 1.2, -- inti tanjakan diturunkan sejauh ini supaya tidak menembus undakan
+		-- Mesh-nya tidak membungkus balok ini. Tanjakan selalu disembunyikan (diganti undakan).
+		Hidden = {
+			Barricade = true,
+			Flag = true,
+			FlagPole = true,
+			Pier = true,
+			PierPost = true,
+			Rock = true,
+		} :: { [string]: boolean },
+	},
+
+	LabelHeight = 6.5, -- tinggi tulisan di atas blok (melewati atapnya)
 	LabelDistance = 130, -- jarak pandang tulisan
 
 	Blocks = blocks,

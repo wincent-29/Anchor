@@ -3,7 +3,7 @@
 -- kapal musuh bisa menghancurkannya. Gerbang hancur = terbuka sampai ditambal. Letak & angka: FortGatesConfig.
 -- Kontrak: Workspace.World.Landmasses.Fortress > Folder "Gates" > Model "<Id>" (Attribute Open, Broken, Health,
 --   MaxHealth) > Part "Door" (Tag "HullHole": teks tambal diurus HullController; Attribute Level, Place, WoodPerLevel)
---   > ProximityPrompt "GatePrompt", "RepairPrompt", PathfindingModifier.
+--   > ProximityPrompt "GatePrompt", "RepairPrompt", PathfindingModifier. Daun bermodel: World/GateLeaves.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,6 +18,7 @@ local Route = require(script.Parent.Parent.Enemies.Route)
 local FortMath = require(script.Parent.Parent.Fort.FortMath)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local Compartments = require(script.Parent.Parent.World.Compartments)
+local GateLeaves = require(script.Parent.Parent.World.GateLeaves)
 local WoodRepair = require(script.Parent.Parent.World.WoodRepair)
 local WorldLabel = require(script.Parent.Parent.World.WorldLabel)
 local CombatService = require(script.Parent.CombatService)
@@ -46,6 +47,7 @@ type Gate = {
 	OpenPrompt: ProximityPrompt,
 	RepairPrompt: ProximityPrompt,
 	Modifier: PathfindingModifier,
+	HasLeaves: boolean, -- daun gerbang sudah bermodel, jadi Door tidak terlihat
 }
 
 local FortGateService = {}
@@ -63,7 +65,7 @@ local function refresh(gate: Gate)
 	local door, model = gate.Door, gate.Model
 	door.CanCollide = blocking
 	door.CanQuery = blocking
-	door.Transparency = if broken then 1 elseif gate.Open then GatesConfig.OpenTransparency else 0
+	door.Transparency = if broken or gate.HasLeaves then 1 elseif gate.Open then GatesConfig.OpenTransparency else 0
 	gate.Modifier.Label = if blocking then Route.ClosedLabel else ""
 	model:SetAttribute("Open", gate.Open)
 	model:SetAttribute("Broken", broken)
@@ -150,7 +152,7 @@ local function createGate(info: ConfigTypes.Gate, top: CFrame, parent: Instance)
 		Open = GatesConfig.StartsOpen,
 		NextToggle = 0,
 		Label = WorldLabel.create(door, "", {
-			Height = info.Size.Y / 2 + 6,
+			Height = info.Size.Y / 2 + GatesConfig.LabelHeight,
 			MaxDistance = GatesConfig.LabelDistance,
 			Lines = 2,
 		}),
@@ -170,6 +172,7 @@ local function createGate(info: ConfigTypes.Gate, top: CFrame, parent: Instance)
 			UIOffset = Vector2.new(0, 80), -- di bawah tombol buka/tutup
 		}),
 		Modifier = modifier,
+		HasLeaves = GateLeaves.attach(model, info, top),
 	}
 	gate.OpenPrompt.Triggered:Connect(function(player)
 		toggle(player, gate)

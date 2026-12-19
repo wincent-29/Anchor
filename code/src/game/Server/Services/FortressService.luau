@@ -66,7 +66,7 @@ local function createCrack(index: number): Crack
 	disc.Anchored = true
 	-- Sumbu cakram (X) searah Normal.
 	local up = if math.abs(section.Normal.Y) > 0.9 then Vector3.xAxis else Vector3.yAxis
-	local facing = CFrame.lookAlong(section.Crack + section.Normal * Config.Hull.Visual.DiscLift, section.Normal, up)
+	local facing = CFrame.lookAlong(section.Crack + section.Normal * CrackConfig.Lift, section.Normal, up)
 	disc.CFrame = WorldService:GetFortressTop() * facing * CFrame.Angles(0, math.pi / 2, 0)
 	disc:SetAttribute("Place", section.DisplayName)
 	disc:SetAttribute("WoodPerLevel", FortressConfig.Repair.WoodPerLevel)

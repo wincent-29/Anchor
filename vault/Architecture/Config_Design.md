@@ -18,7 +18,7 @@ Setiap domain memiliki ModuleScript sendiri yang bisa dibaca Server (sumber otor
 | `AICrewConfig.luau` | Ship Crew AI permanen (kelebihan per Role `Ability`, base stat & paket tool bersama, tas, isi ulang, meriam, regen, harga, AI starter, angka otak: radius revive/loot, ambang HP, *leash*, jeda muncul lagi) — **terpisah dari Garrison** |
 | `GarrisonConfig.luau` | Fortress Garrison NPC per-sesi (stat versi Gold vs Rescue, harga Merchant) |
 | `EnemiesConfig.luau` *(ada)* | Musuh Roaming darat & kapal (HP, damage, AI, Gold, waktu muncul lagi). Musuh baru = 1 entri. Kapal wave: `RaiderSloop`. Boss menyusul |
-| `AggressiveWaveConfig.luau` *(ada)* | Bobot skor pulang, kekuatan per mode, kemunculan, dan cooldown Aggressive Wave |
+| `AggressiveWaveConfig.luau` *(ada)* | Waktu aman & peluang undian, kekuatan per mode, dan kemunculan Aggressive Wave |
 | `FortressConfig.luau` *(ada)* | HP Fortress, batas kerusakan dari wave, dan biaya perbaikan |
 | `CombatConfig.luau` *(ada)* | Meriam (damage, jarak, timing bar, kamera), aturan senjata genggam & pukulan, tampilan damage |
 | `HullConfig.luau` *(ada)* | Lubang, kebocoran, tambal, dan pemulihan HP kapal. HP & jumlah bagian per kapal ada di `ShipsConfig.Stats` |
@@ -28,7 +28,7 @@ Setiap domain memiliki ModuleScript sendiri yang bisa dibaca Server (sumber otor
 | `ResourcesConfig.luau` *(ada)* | Resource: ukuran tumpukan, isi tiap jenis container, waktu isi ulang |
 | `IslandContentConfig.luau` *(ada)* | **Berapa banyak** isi tiap tipe pulau: bobot jumlah container, tool, X, musuh, dan penggeser kesulitan |
 | `IslandLayoutsConfig.luau` *(ada)* | **Di mana** titik spawn tiap prefab pulau (atur lewat panel DEV) |
-| `CrewScalingConfig.luau` *(ada)* | Multiplayer Scaling: tambahan tool, tier peti, resource, jumlah & HP musuh per pemain, serta tier tool per layer. Ambang wave ikut otomatis |
+| `CrewScalingConfig.luau` *(ada)* | Multiplayer Scaling: tambahan tool, tier peti, resource, jumlah & HP musuh per pemain, serta tier tool per layer. Kebutuhan persediaan di kekuatan wave ikut otomatis |
 | `CameraConfig.luau` *(ada)* | Batas zoom kamera pemain (kedua place) & jarak aman kamera dari dinding (Lobby) |
 | `SimConfig.luau` *(ada)* | Nilai awal & batas input panel simulasi `SIM` (tidak memengaruhi game) |
 | `TreasureConfig.luau` *(ada)* | Nilai Gold peti, galian, dan cara membawa peti |

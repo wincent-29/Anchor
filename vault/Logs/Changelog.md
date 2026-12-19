@@ -6,6 +6,13 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 ---
 
 
+## 2026-12-19 — Aggressive Wave Diundi Acak, Menggantikan Skor Pulang (greybox)
+- **Tipe:** rombak (baru: `Waves/WaveChance`, `WaveTimingSim`; diubah: `AggressiveWaveService`, `AggressiveWaveConfig.Trigger`, `BeaconService.Lit`, panel DEV & `SIM`; dihapus: `ReturnIntentService`, `ReturnScore`, `ReturnSim`, `CrewScaling.waveScore`).
+- **Keputusan user:** waktu aman 7/7/5/5 menit (Easy→Extreme) sejak awal sesi dan setiap wave selesai; setelah itu diundi tiap 12 detik mulai 10%, +5% tiap gagal, +7% tiap Beacon (tidak dihitung selama waktu aman); undian ditahan selama ada pemain yang jauh dari kapal atau kapal di Fortress. Detail: [[Dynamic_Algorithms]] 2.3.
+- **Diganti:** berlabuh di Fortress tidak lagi mengakhiri cooldown; kru tanpa harta kini bisa diserang. Kekuatan wave tidak berubah.
+- **Alat:** tombol DEV `Skip Wave Safe Time` + sisa waktu & peluang di info panel; tab `SIM` `Wave Timing` (pengganti `Return Score`).
+- **Teruji (Play, 1 pemain, PC, Easy):** waktu aman dari awal & setelah wave, undian naik 5%, ditahan di Layer 1 & saat jauh, langsung diundi saat kembali, Beacon +7%, wave datang & selesai, tab `SIM`. **Belum:** 2+ pemain, mode lain, menunggu 7 menit penuh (dilompati lewat tombol DEV).
+
 ## 2026-12-18 — Skala Kru untuk Musuh, Global Timer di Config, & Tes 2 Pemain
 - **Tipe:** fitur + tes (diubah: `CrewScaling`, `CrewScalingConfig`, `EnemyFactory`, `EnemyService`, `EnemyShipService`, `IslandPlanner`, `EnemiesSim`, `ModesConfig`, `MapSampler`).
 - **Isi:** jumlah & HP musuh darat dan kapal Roaming naik 5% per pemain tambahan ([[Dynamic_Algorithms]] 3.2). `Test Crew Size` di panel DEV kini membagi ulang kapal Roaming juga. `ModesConfig.GlobalTimerMinutes` 35/45/60/70 *(AI)*, belum dibaca kode (menunggu Final Siege).
@@ -29,10 +36,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Tipe:** desain (diubah: [[Entities_and_AI]] 1 & 1.1 baru, [[Dynamic_Algorithms]] 4.7, [[Systems_and_UX]] 2, [[Classes_and_Buffs]] 2, [[Config_Design]]).
 - **Keputusan user:** semua Crew AI boleh turun ke pulau (sebelumnya hanya di kapal); 1 Crew AI starter gratis; AI **tidak** dihitung dalam kesulitan dinamis (1 pemain + 4 AI = 1 pemain tanpa AI); AI tidak bisa mengambil tool dan memakai paket tool tetap per Role; ada perintah lewat Action Menu (mis. loot lalu bawa ke kapal); target utama intuitif dan gampang dikuasai.
 - **Usulan *(AI)*, menunggu persetujuan:** 4 perintah (`Follow` bawaan, `Guard Ship`, `Loot`, `Return`) + tombol HUD `All Aboard`; otak skor prioritas (bertahan → lindungi yang tumbang → revive → lawan → perintah); AI otomatis naik kapal saat berlayar; `Follow` di kapal = AI kerja sendiri di dek sesuai Role dan berkeliling ke titik `CrewPost` (ide user); AI lebih lemah dari pemain (damage ±50%, tier paket = tier kru − 1); starter `Deckhand`.
-
-## 2026-12-18 — Sprint di Lobby (`LB-20`)
-- **Tipe:** fitur (baru: `lobby/Client/Controllers/SprintController`, `LobbyConfig.Sprint`, tombol `LobbyHud.SprintControl` dirakit `code/assets/ui/builders/SprintButton.luau`).
-- **Keputusan user:** tombol HP buatan sendiri, bukan tombol aksi bawaan Roblox (itu hanya ada lewat Character Controller Library yang masih beta dan mengganti seluruh gerak karakter).
-- **Isi:** PC tahan Shift kiri; gamepad tekan L3 (nyala/mati); HP tombol `SPRINT` medallion di kiri tombol Jump bawaan (nyala/mati, cincin emas saat aktif, hanya tampil saat `PreferredInput = Touch`). Kecepatan 16 → 26, FOV melebar 70 → 78 saat lari & bergerak. Shift Lock pindah ke Ctrl (`ShiftLockKeys`). Kecepatan hanya diubah di klien; server tidak memvalidasi (Lobby bukan Server Authority dan tidak ada untungnya curang).
-- **Cara mengatur:** `LobbyConfig.Sprint` (`Speed`, `FieldOfView`, `SprintFieldOfView`, `FovTweenTime`, `ButtonGap`, `ShiftLockKeys`).
-- **Teruji (Play, 1 pemain, PC):** Shift → 26 & FOV 78, lepas → 16 & 70, Shift Lock tidak ikut menyala; klik tombol HP (dipaksa tampil) nyala/mati; buka Shop saat lari lalu tutup → kamera & FOV normal. **Belum:** HP sungguhan & letak di samping tombol Jump, gamepad.

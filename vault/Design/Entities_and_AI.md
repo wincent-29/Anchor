@@ -29,7 +29,7 @@ Kedua sistem ini **terpisah sepenuhnya** (beda ModuleScript, beda perilaku AI, b
 **Keputusan user:**
 - Semua Crew AI boleh ikut turun ke pulau, membantu bertarung, dan me-revive.
 - Ada **1 Crew AI starter gratis**, supaya pemain solo dan pemain baru tidak tertinggal.
-- **Crew AI tidak mengubah dynamic difficulty.** `CrewScaling`, skor pulang, dan Aggressive Wave hanya menghitung pemain asli: 1 pemain + 4 AI = 1 pemain tanpa AI.
+- **Crew AI tidak mengubah dynamic difficulty.** `CrewScaling` dan Aggressive Wave hanya menghitung pemain asli: 1 pemain + 4 AI = 1 pemain tanpa AI.
 - AI **tidak bisa mengambil tool**. Semua AI memakai **paket tool tetap yang sama** (Shovel + Flintlock).
 - **Role tidak membatasi tugas (revisi user 2026-12-18).** Semua AI bisa menembak meriam, menambal, bertarung, me-revive, dan loot. Role hanya memberi **satu kelebihan**, misalnya Cannoneer kadang tidak menghabiskan Cannonball, atau Repairman menambal lebih cepat. Daftar: [[Classes_and_Buffs]] 2.
 - **AI memakai resource sungguhan.** Setiap AI punya tas sendiri: Wood untuk menambal, Cannonball untuk meriam, Bullet untuk Flintlock. Pemain bisa membuka tas itu, mengambil, dan menaruh isinya.
@@ -77,7 +77,7 @@ Kedua sistem ini **terpisah sepenuhnya** (beda ModuleScript, beda perilaku AI, b
 | Kategori Musuh | Target & Waktu Aktif | Bentuk & Perilaku |
 | :--- | :--- | :--- |
 | **Roaming** | Aktif sepanjang waktu di lautan & sekitar pulau. **Tidak pernah menyerang Fort.** | Penghambat perjalanan antar pulau. Terdiri dari **kapal musuh (vessel)** yang harus ditenggelamkan & **musuh darat** (skeleton, zombie, bajak laut lain, dll.). Drop resource & treasure. |
-| **Aggressive Wave** | Terpicu saat kru **kemungkinan besar sedang pulang ke Fortress** (bagian 2.1), bukan acak dan bukan berdasarkan waktu. **WAJIB hanya terpicu ketika SEMUA pemain aktif berada di dekat kapal.** Menyerang **kapal pemain dan Fortress**. | Gelombang kapal cepat yang mencegat dari arah Fortress, dengan peringatan jelas sebelum datang. Drop resource; Treasure menyusul. |
+| **Aggressive Wave** | Datang **acak setelah waktu aman habis** (bagian 2.1). **WAJIB hanya terpicu ketika SEMUA pemain aktif berada di dekat kapal.** Menyerang **kapal pemain dan Fortress**. | Gelombang kapal cepat yang mencegat dari arah Fortress, dengan peringatan jelas sebelum datang. Drop resource; Treasure menyusul. |
 | **Final Siege** *(Bossfight + Ultimate Attack)* | Serangan terbesar ke **Fortress** dan satu-satunya yang bisa menghancurkannya *(AI)*. Dimulai saat **Global Timer = 0**, atau dipanggil kru lewat voting `Summon Siege` setelah Beacon Final Island menyala (keputusan user 2026-12-18). | Serangan akhir berskala besar + Boss melawan Fort & seluruh kru. Boss dan armada kapalnya **lebih lemah** (HP & damage turun) bila Beacon Final Island sudah dinyalakan; kru tidak mendapat buff tambahan ([[Map_and_Exploration]] bagian 5). Dilengkapi indikator jumlah musuh tersisa + highlight target ([[Systems_and_UX]]). |
 
 - **Detail Pengecekan Proximity `Aggressive Wave`:**
@@ -93,13 +93,14 @@ Kedua sistem ini **terpisah sepenuhnya** (beda ModuleScript, beda perilaku AI, b
   - **Jumlah per layer:** musuh hanya dibuat di layer yang sudah terbuka (keputusan user 2026-12-13). Batas kapal musuh: 3 / 5 / 6 di Layer 2 / 3 / 4.
   - HP musuh dikali `1 / 1.3 / 1.6` di Layer 2 / 3 / 4. Gold hasil membunuh dibagi rata ke kru seperti hasil jual Treasure.
 
-### 2.1 Aggressive Wave: Skor Pulang, Kekuatan, & Cooldown (user 2026-12-13, greybox)
-Konsep dari user; angka dan rumusnya *(AI)*, semua di `Config.AggressiveWave`.
+### 2.1 Aggressive Wave: Waktu Aman, Undian, & Kekuatan (user 2026-12-19, greybox)
+Pemicu dan angkanya dari user; angka kekuatan *(AI)*. Semua di `Config.AggressiveWave`.
 
-1. **Skor pulang (0–100):** seberapa besar kemungkinan kru sedang pulang. Wave datang di skor **68**; di skor 55 muncul pertanda samar *(ambang: AI)*.
-   - **Alasan pulang (maks. 48):** nilai Treasure yang dibawa `34` (penuh di 500 Gold), persediaan menipis `14`.
-   - **Menuju Fortress `52` (user 2026-12-14):** meter yang mulai dari 0, terisi pelan selama haluan ke Fortress dan kapal mendekat (±8 detik sampai penuh), dan turun lebih pelan selain itu (±24 detik). Membelok sebentar tidak meresetnya.
-   - Wave tidak pernah datang hanya karena kru kaya, dan kru tanpa Treasure tidak pernah diserang. Rumus lengkap: [[Dynamic_Algorithms]] 2.3.
+1. **Waktu datang (keputusan user 2026-12-19, menggantikan skor pulang):**
+   - **Waktu aman:** Easy & Medium 7 menit, Hard & Extreme 5 menit. Berlaku sejak awal sesi dan setiap wave selesai. Wave tidak mungkin datang di dalamnya.
+   - **Undian:** setelah itu diundi tiap 12 detik, mulai dari 10%. Peluang naik 5% tiap undian gagal dan 7% tiap Beacon dinyalakan. Beacon selama waktu aman tidak dihitung.
+   - **Ditahan:** undian menunggu bila ada pemain di luar kapal atau kapal sedang di Fortress (Layer 1), lalu dilanjutkan begitu semua sudah di dekat kapal.
+   - *(AI)* Pertanda samar muncul sekali saat undian pertama mulai. Rincian: [[Dynamic_Algorithms]] 2.3.
 2. **Kekuatan:** diputuskan sekali saat terpicu. Satuannya jumlah Raider Sloop.
    - Kemampuan kru = nilai terkecil dari `Cannonball ÷ 9` dan `(HP kapal + Wood × 30) ÷ 300`, dikali faktor jumlah pemain (solo 0,6; 3 orang 1,0).
    - Kekuatan = campuran kekuatan dasar mode dan 70% kemampuan kru. **Di Hard dan Extreme persediaan hampir tidak berpengaruh (keputusan user).**
@@ -112,11 +113,10 @@ Konsep dari user; angka dan rumusnya *(AI)*, semua di `Config.AggressiveWave`.
    | Extreme | 2,5 / 3,5 / 5 | 10% | 2–6 |
 
    - Sisa pembulatan mengubah HP kapal (0,6–1,4×). Kapal Roaming yang sudah mengejar kru mengurangi ukuran wave.
-3. **Serangan:** peringatan 4 detik, lalu kapal muncul ±240 stud di depan, di jalur pulang. Kecepatan kejar 27 (StarterShip 30), jadi kabur tetap mungkin.
+3. **Serangan:** peringatan 4 detik, lalu kapal muncul ±240 stud dari kapal, diutamakan dari arah Fortress. Kecepatan kejar 27 (StarterShip 30), jadi kabur tetap mungkin.
    - **Kabur ke Fortress tidak aman (keputusan user):** begitu kapal pemain masuk Layer 1, separuh wave (dibulatkan ke atas) menembaki Fortress dan sisanya tetap mengejar kapal.
    - *(AI)* Wave tidak bisa menurunkan HP Fortress di bawah 20%. Perbaikannya: [[Ship_and_Fortress]] bagian 5.
 4. **Selesai:** semua kapal wave kalah. *(AI)* Wave juga mundur sendiri bila kapal pemain tenggelam atau setelah 5 menit.
-5. **Cooldown (keputusan user):** dimulai setelah wave selesai dan berakhir setelah **beberapa menit** (*(AI)* 5 menit) **atau** saat kapal pemain **berhenti di Fortress**.
 - *(AI)* Penyesuaian kekuatan ini terpisah dari Dynamic Difficulty; batas 10% di sana tidak berlaku di sini.
 
 ## 3. Gambaran Sistem Combat

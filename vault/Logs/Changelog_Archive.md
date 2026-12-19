@@ -4,6 +4,13 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-18 — Sprint di Lobby (`LB-20`)
+- **Tipe:** fitur (baru: `lobby/Client/Controllers/SprintController`, `LobbyConfig.Sprint`, tombol `LobbyHud.SprintControl` dirakit `code/assets/ui/builders/SprintButton.luau`).
+- **Keputusan user:** tombol HP buatan sendiri, bukan tombol aksi bawaan Roblox (itu hanya ada lewat Character Controller Library yang masih beta dan mengganti seluruh gerak karakter).
+- **Isi:** PC tahan Shift kiri; gamepad tekan L3 (nyala/mati); HP tombol `SPRINT` medallion di kiri tombol Jump bawaan (nyala/mati, cincin emas saat aktif, hanya tampil saat `PreferredInput = Touch`). Kecepatan 16 → 26, FOV melebar 70 → 78 saat lari & bergerak. Shift Lock pindah ke Ctrl (`ShiftLockKeys`). Kecepatan hanya diubah di klien; server tidak memvalidasi (Lobby bukan Server Authority dan tidak ada untungnya curang).
+- **Cara mengatur:** `LobbyConfig.Sprint` (`Speed`, `FieldOfView`, `SprintFieldOfView`, `FovTweenTime`, `ButtonGap`, `ShiftLockKeys`).
+- **Teruji (Play, 1 pemain, PC):** Shift → 26 & FOV 78, lepas → 16 & 70, Shift Lock tidak ikut menyala; klik tombol HP (dipaksa tampil) nyala/mati; buka Shop saat lari lalu tutup → kamera & FOV normal. **Belum:** HP sungguhan & letak di samping tombol Jump, gamepad.
+
 ## 2026-12-18 — Desain: Inbox Dikosongkan (jawaban user, belum ada kode)
 - **Tipe:** desain (diubah: [[World_and_Enemies]] 1, [[Core_Loop_and_Progression]] 3 & 6–7, [[Map_and_Exploration]] 4–5, [[Entities_and_AI]], [[Ship_and_Fortress]] 1 & 3.2, [[Systems_and_UX]] 1 & 3, [[Classes_and_Buffs]] 3, [[Dynamic_Algorithms]] 4.12–4.13).
 - **Keputusan user:** kuota pulau tetap (Medium L3 dikoreksi ke `8/4` sesuai kode); Gacha Reroll hanya untuk high-tier; Crew AI bergilir 1 slot, ganti tiap 60 menit; layout HUD Main Game disetujui; Black Pearl Chest tidak diberikan ke yang masuk setelah chest digali; **Server Boost dibatalkan**; Cannon & Sail boleh campur jenis; portal kembali ke kapal tetap tutup (jalan keluar: dijemput atau Reset); Beacon Final cukup satu syarat; Beacon Final melemahkan boss **dan** armadanya (HP & damage), tanpa buff kru.

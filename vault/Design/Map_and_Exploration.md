@@ -157,5 +157,5 @@ Peluang tier tool dibagi menurut **urutan pulau yang dikunjungi kru**, bukan lay
 - Terjadi dinamis selama pelayaran antar pulau agar lautan tidak pernah sepenuhnya aman:
   - **Cuaca & Lingkungan:** Kabut Tebal, Badai.
   - **Ancaman Laut:** Monster Laut (contoh: Kraken).
-  - **Aggressive Wave (bukan event acak, keputusan user 2026-12-13):** kapal musuh mencegat kru yang kemungkinan besar sedang pulang ke Fortress. Pemicu, kekuatan, dan cooldown: [[Entities_and_AI]] bagian 2.1.
+  - **Aggressive Wave (keputusan user 2026-12-19):** kapal musuh mencegat kru secara acak setelah waktu aman habis. Pemicu dan kekuatan: [[Entities_and_AI]] bagian 2.1.
 - Daftar lengkap event direncanakan di [[World_and_Enemies]].

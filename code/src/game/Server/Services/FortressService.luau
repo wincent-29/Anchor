@@ -15,7 +15,7 @@ local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local FortMath = require(script.Parent.Parent.Fort.FortMath)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local Compartments = require(script.Parent.Parent.World.Compartments)
-local HoleDisc = require(script.Parent.Parent.World.HoleDisc)
+local DamageMark = require(script.Parent.Parent.World.DamageMark)
 local WoodRepair = require(script.Parent.Parent.World.WoodRepair)
 local WorldLabel = require(script.Parent.Parent.World.WorldLabel)
 local CombatService = require(script.Parent.CombatService)
@@ -62,9 +62,9 @@ end
 
 local function createCrack(index: number): Crack
 	local section = Sections[index]
-	local disc = HoleDisc.new("FortCrack")
+	local disc = DamageMark.new("FortCrack", index * Config.Hull.Visual.RollStep)
 	disc.Anchored = true
-	-- Sumbu cakram (X) searah Normal.
+	-- Sumbu X tanda searah Normal.
 	local up = if math.abs(section.Normal.Y) > 0.9 then Vector3.xAxis else Vector3.yAxis
 	local facing = CFrame.lookAlong(section.Crack + section.Normal * CrackConfig.Lift, section.Normal, up)
 	disc.CFrame = WorldService:GetFortressTop() * facing * CFrame.Angles(0, math.pi / 2, 0)
@@ -108,7 +108,7 @@ refresh = function()
 			crack = createCrack(index)
 			cracks[index] = crack
 		end
-		HoleDisc.resize(crack.Disc, level, CrackConfig.Scale)
+		DamageMark.resize(crack.Disc, level, CrackConfig.Scale)
 		crack.Disc:SetAttribute("Level", level)
 		crack.Label.Text = LABEL:format(section.DisplayName, level)
 		crack.Disc.Parent = ContainerService:GetPropsFolder()

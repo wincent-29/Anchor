@@ -27,6 +27,9 @@ return {
 	-- Musuh memilih gerbang terbuka bila memutarnya lebih murah daripada menjebol yang tertutup.
 	ClosedPathCost = 30,
 
+	MarkScale = 0.8, -- ukuran retakan di tiap daun gerbang (lihat HullConfig.Visual)
+	MarkLift = 0.95, -- jarak retakan dari tengah tebal daun, di depan pelat besinya
+
 	Swing = { OpenAngle = 96, OpenTime = 0.7, CloseTime = 0.45 }, -- derajat, dtk
 
 	-- Hanya bila model daunnya tidak ada (greybox).

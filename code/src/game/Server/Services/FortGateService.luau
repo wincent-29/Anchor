@@ -19,6 +19,7 @@ local FortMath = require(script.Parent.Parent.Fort.FortMath)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local Compartments = require(script.Parent.Parent.World.Compartments)
 local GateLeaves = require(script.Parent.Parent.World.GateLeaves)
+local GateMarks = require(script.Parent.Parent.World.GateMarks)
 local WoodRepair = require(script.Parent.Parent.World.WoodRepair)
 local WorldLabel = require(script.Parent.Parent.World.WorldLabel)
 local CombatService = require(script.Parent.CombatService)
@@ -73,6 +74,7 @@ local function refresh(gate: Gate)
 	model:SetAttribute("MaxHealth", maxHealth)
 	local level = gate.Parts:level(1)
 	door:SetAttribute("Level", level)
+	GateMarks.update(model, gate.Info, if broken then 0 else level)
 	gate.RepairPrompt.Enabled = level > 0
 	gate.OpenPrompt.Enabled = not broken
 	gate.OpenPrompt.ActionText = if gate.Open then TEXT.Close else TEXT.Open

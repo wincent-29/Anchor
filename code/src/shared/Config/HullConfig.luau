@@ -19,14 +19,18 @@ return {
 		DistanceTolerance = 6, -- studs tambahan di server (kapal bergerak, posisi klien & server beda sedikit)
 	},
 
-	-- Tampilan lubang (greybox: cakram gelap + semburan air).
+	-- Tampilan retakan (World/DamageMark). Skala 1 = tingkat 5 selebar 6,1 x 7,3 stud; tiap komponen punya skalanya:
+	-- kapal di sini, tembok di FortressConfig.Crack.Scale, gerbang di FortGatesConfig.MarkScale.
 	Visual = {
-		DiscThickness = 0.1,
-		DiscLift = 0.06, -- jarak cakram dari permukaan agar tidak z-fighting
-		DiscBaseDiameter = 1.2, -- tingkat 1
-		DiscStepDiameter = 0.55, -- tambahan per tingkat
-		SideDiscScale = 0.6, -- cakram di sisi luar lambung relatif cakram dek
-		SideDiscHeight = 1, -- tinggi cakram sisi dari Center.Y
+		Scale = 0.45, -- retakan di dek kapal
+		SideScale = 0.45, -- retakan di sisi luar lambung
+		SideHeight = 1, -- tinggi retakan sisi dari Center.Y
+		Lift = 0.06, -- jarak dari permukaan agar tidak z-fighting
+		RollStep = 137, -- derajat; putaran antar-retakan supaya tidak kembar
+		-- Cakram pengganti bila modelnya belum ada; garis tengah pada skala 1.
+		Thickness = 0.1,
+		BaseDiameter = 2.6,
+		StepDiameter = 1.2,
 		Color = Color3.fromRGB(22, 18, 16),
 		SplashColor = Color3.fromRGB(190, 225, 245),
 		SplashRateBase = 4,

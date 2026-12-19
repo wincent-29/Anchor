@@ -15,7 +15,7 @@ local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local Compartments = require(script.Parent.Parent.World.Compartments)
-local HoleDisc = require(script.Parent.Parent.World.HoleDisc)
+local DamageMark = require(script.Parent.Parent.World.DamageMark)
 local WoodRepair = require(script.Parent.Parent.World.WoodRepair)
 local CombatService = require(script.Parent.CombatService)
 local GameSessionService = require(script.Parent.GameSessionService)
@@ -73,11 +73,11 @@ local function weld(part: BasePart, offset: CFrame)
 end
 
 local function applyLevel(disc: BasePart, level: number)
-	HoleDisc.resize(disc, level, 1)
+	DamageMark.resize(disc, level, Visual.Scale)
 	disc:SetAttribute("Level", level)
 	local side = disc:FindFirstChild("HullHoleSide")
 	if side and side:IsA("BasePart") then
-		HoleDisc.resize(side, level, Visual.SideDiscScale)
+		DamageMark.resize(side, level, Visual.SideScale)
 	end
 	local splash = disc:FindFirstChild("Splash")
 	if splash and splash:IsA("ParticleEmitter") then
@@ -119,25 +119,21 @@ end
 
 local function buildHole(index: number, level: number)
 	local section = sections[index]
-	local disc = HoleDisc.new("HullHole")
+	local disc = DamageMark.new("HullHole", index * Visual.RollStep)
 	disc:SetAttribute("Section", index)
 	disc:SetAttribute("WoodPerLevel", HullConfig.Repair.WoodPerLevel)
 	CollectionService:AddTag(disc, "HullHole")
 
-	-- Sumbu silinder = X; diputar 90 derajat di Z agar sumbu = atas dan cakram rebah di dek.
-	local deckOffset = CFrame.new(section.Hole + Vector3.new(0, Visual.DiscLift + Visual.DiscThickness / 2, 0))
-		* CFrame.Angles(0, 0, math.pi / 2)
+	-- Sumbu X tanda = keluar; diputar 90 derajat di Z agar rebah di dek.
+	local deckOffset = CFrame.new(section.Hole + Vector3.new(0, Visual.Lift, 0)) * CFrame.Angles(0, 0, math.pi / 2)
 	weld(disc, deckOffset)
 
-	local side = HoleDisc.new("HullHoleSide")
+	local side = DamageMark.new("HullHoleSide", (index + #sections) * Visual.RollStep)
 	local outward = if section.Center.X < 0 then -1 else 1
 	weld(
 		side,
-		CFrame.new(
-			section.Center.X + outward * (Visual.DiscLift + Visual.DiscThickness / 2),
-			section.Center.Y + Visual.SideDiscHeight,
-			section.Center.Z
-		)
+		CFrame.new(section.Center.X + outward * Visual.Lift, section.Center.Y + Visual.SideHeight, section.Center.Z)
+			* CFrame.Angles(0, if outward < 0 then math.pi else 0, 0)
 	)
 	side.Parent = disc
 

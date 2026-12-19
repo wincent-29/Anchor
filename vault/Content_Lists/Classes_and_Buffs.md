@@ -29,11 +29,11 @@
 | `TBD` | *(Contoh GDD: Repair AI)* | Pirate | Repair | Menambal 2× lebih cepat (ide user, angka *(AI)*) | TBD | `[ ] Draft` |
 
 ## 3. Fortress Garrison NPC (Daftar NPC Penjaga Fort — Per-Sesi)
-> Merangkum `daftar role(untuk npc fortress)` & `daftar npc` di GDD (istilah "role" di GDD diganti **jenis NPC**, karena Role khusus Ship Crew AI; diputuskan AI 2026-12-18): NPC yang direkrut (rescue pulau atau beli Gold di Merchant) khusus untuk menjaga Fort. Logika dasar tanpa gimmick kompleks; versi *rescue* lebih kuat dari versi beli Gold.
+> Guard = NPC yang **diselamatkan dari pulau atau didapat selama perjalanan** (keputusan user 2026-12-19; tidak lagi dibeli dengan Gold). Tanpa gimmick dan tanpa inventory; stat & senjatanya naik lewat Barracks. Cara kerja: [[Entities_and_AI]] 1.2.
 
-| ID | Nama NPC Fort | Peran Pertahanan | Stat Versi Gold | Stat Versi Rescue | Harga Gold (Merchant) | Status |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TBD` | — | — | — | — | — | `[ ] Draft` |
+| ID | Nama Guard | HP | Senjata | Didapat dari | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `TBD` | — | — | — | — | `[ ] Draft` |
 
 ## 4. Buffs Permanen (Lobby & Premium)
 > **Aturan:** Buff **TIDAK** termasuk sistem Gacha Reroll Stats.

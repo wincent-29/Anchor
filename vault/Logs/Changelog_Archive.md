@@ -4,6 +4,12 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-18 — Revisi Ship Crew AI (Role = kelebihan, tas, regen) & Kamera Anti-Intip Kabut (greybox)
+- **Tipe:** fitur (baru: `CrewAi/{Strength,Bag,Supply,Weapons}`, `Actions/{Repair,Gunnery}`, `Client/Fog/FogCamera`; diubah: `AICrewConfig`, `CrewAiService`, `CannonService`, `TransferService`, `FoodService`, menu kru, tab `SIM` > `Crew AI`).
+- **Keputusan user:** Role tidak membatasi tugas, hanya memberi kelebihan; pemain bisa membuka tas AI; AI memakai resource sungguhan; AI tidak makan sendiri, HP pulih pelan (0–100% = 5 menit, semua AI sama) dan bisa diberi makan pemain; kamera tidak boleh menembus kabut.
+- **Usulan *(AI)*:** Deckhand +2 slot tas, Boarder 20% serangan 2×, Cannoneer 25% hemat Cannonball, Repairman 2× lebih cepat; AI menyisakan stok di Barrel untuk pemain; barang pemberian pemain tidak disetor; isi tas AI tetap dihitung sebagai stok kru.
+- **Teruji (Play, 1 pemain, PC):** semua di atas, meriam pemain tetap normal dan tidak direbut AI, kamera jalan/kemudi berhenti 10 studs sebelum dinding layer, kamera jalan 4 studs di luar kubah pulau. **Belum:** kamera meriam di tepi kabut, 2+ pemain, HP & gamepad, balancing, tampilan 3D (jendela Studio diminimalkan).
+
 ## 2026-12-18 — Prototype Ship Crew AI, Tahap 1 (greybox)
 - **Tipe:** fitur (baru: `game/Server/CrewAi/`, `CrewAiService`, `CrewAiController`, `AICrewConfig`, `Enemies/Targets`, `CrewAiSim`, Remote `CrewAiAction`; diubah: `LandBrain`, `EnemyService`, `LifeService`, `HullService`, `ContainerService`, `CombatService`, `WeaponService`, panel DEV & `SIM`).
 - **Isi:** AI bekerja sendiri di dek (menambal lubang, berkeliling), ikut turun ke pulau, melawan, melindungi lalu me-revive, mundur saat HP rendah, dan bisa ditolong pemain (`H`). Perintah lewat `T` di dekat AI atau kartu di kiri layar: `Follow Me`, `Guard Ship`, `Loot Here`, `Return to Ship`, + `All Aboard`. Ukuran kru untuk kesulitan tidak berubah.

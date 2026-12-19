@@ -107,11 +107,15 @@ Mirip *mermaid* di *Sea of Thieves*, tetapi pemain masuk ke portal.
 ## 5. Fortress (Layer 1) & Merchant
 - **Jantung Sesi:** Markas tetap di pusat map (Layer 1). Bisa diperbaiki menggunakan **Kayu** dan di-upgrade menggunakan **Gold**. Jika HP Fort mencapai `0`, sesi berakhir (**Kalah**).
 - **Gaya Arsitektur Fortress & Dermaga:** ikuti [[World_Art_Rules]] bagian 5–6 (ukuran, kit modular, interior, kolisi, dermaga kayu). Dengan *footprint* yang sama, visual naik mengikuti level upgrade Fort: palisade kayu → benteng batu potong → citadel bertingkat *(AI)*.
-- **Ukuran & denah (greybox 2026-12-19):** ±160 × 140 stud. Tembok 16 stud yang bisa dijalani, 4 bastion di sudut, satu gerbang di depan dermaga, halaman tengah, dan Beacon di teras belakang. Denah: `FortressLayoutConfig`.
-- **Pertahanan:** bangunan pilihan kru di **8 Titik Bangun** (5.3), ditambah oleh [[Entities_and_AI|Fortress Garrison NPC]] (Planned). Musuh Roaming tidak menyerang Fort; yang menyerang hanya **Aggressive Wave** (bila kru kabur ke Fortress) dan **Final Siege** ([[Entities_and_AI]] bagian 2).
-- **HP & perbaikan (greybox 2026-12-13)** *(AI)*: 3000 HP. Titik perbaikan di dekat Merchant: tahan `R`, maksimal 5 Wood per sekali tahan, 1 Wood = 40 HP. Bar HP Fortress hanya muncul saat diserang atau HP-nya baru berubah. Angka di `Config.Fortress`.
+- **Bentuk kastil (keputusan user 2026-12-19, greybox, menunggu persetujuan layout):** terasa seperti kastil sungguhan, tidak simetris, bertingkat, ±220 × 200 stud. Denah: `FortressLayoutConfig`; referensi: [[Ref_Fortress_Castle_and_Beach]].
+  - **Teras 1 (halaman depan):** tembok 16 stud yang bisa dijalani, menara sudut, gerbang utama di depan dermaga (-Z), Merchant, tempat Blacksmith & Shipwright.
+  - **Teras 2 (halaman tengah):** Barracks, Workshop, Storehouse. Naik lewat tangga besar.
+  - **Teras 3 (benteng utama):** menara berpintu dengan tangga di dalam; atapnya berisi Beacon, satu meriam, dan bendera.
+  - **Pantai (+X):** tempat musuh darat mendarat. Dua jalan naik: gerbang pantai dan reruntuhan batu ke atas tembok.
+- **Pertahanan:** 6 meriam (5.3) yang ditembakkan pemain, nanti juga oleh [[Entities_and_AI|guard]] (bagian 1.2). Musuh Roaming tidak menyerang Fort; yang menyerang hanya **Aggressive Wave** (bila kru kabur ke Fortress) dan **Final Siege** ([[Entities_and_AI]] bagian 2).
+- **HP per bagian (keputusan user 2026-12-19, greybox):** HP Fortress terbagi ke 8 bagian tembok, sama seperti bagian hull kapal. Tembakan merusak bagian terdekat dan memunculkan **retakan** tingkat 1–5. Menambal: tahan `R` di retakan, biaya Wood = tingkatnya. *(AI)* 375 HP per bagian (total 3000); tulisan letak retakan terlihat menembus tembok supaya cepat ditemukan. Tidak ada cara memulihkan HP selain menambal. Bar HP hanya muncul saat diserang atau HP-nya baru berubah. Angka di `Config.Fortress`.
 - **Merchant Fort:**
-  - Tempat jual Treasure menjadi Gold, beli item/Garrison NPC, dan tukar Resource.
+  - Tempat jual Treasure menjadi Gold, beli item, dan tukar Resource.
   - **Jual Treasure (keputusan user 2026-12-13, greybox):** peti **tidak perlu dibawa** ke depan Merchant. Mendekati Merchant langsung membuka panel berisi daftar peti milik kru, dengan pilihan **jual satu** atau **jual semua**. Sumber data: `ReplicatedStorage.CrewTreasures` (terisi otomatis begitu peti dipegang atau masuk kapal).
   - **Pembagian Gold (keputusan user 2026-12-13, greybox):** Gold **terpisah per pemain**, bukan dompet kru. Hasil jual Treasure dibagi rata ke semua pemain di sesi. Contoh: Treasure 50 Gold dengan 5 pemain = 10 Gold per orang. *(AI)* Hasil bagi yang tidak bulat dibulatkan ke atas, supaya tidak ada Gold yang hilang.
   - Pemain bisa mengirim Gold miliknya ke pemain lain lewat Action Menu ([[Systems_and_UX]] bagian 2).
@@ -119,7 +123,7 @@ Mirip *mermaid* di *Sea of Thieves*, tetapi pemain masuk ke portal.
   - **Stok terbatas**, di-reset otomatis setiap **5 menit**.
   - **Merchant di pulau besar (keputusan user 2026-12-13, greybox):** merchant juga muncul di beberapa pulau besar dengan stok lebih terbatas. *(AI)* Pulau Tipe 3, 1–2 per peta; hanya menjual barang, sedangkan Treasure tetap dijual di Fortress.
   - Semua jenis merchant memakai satu sistem; barang, harga, stok, dan letaknya diatur di `Config.Merchant`.
-- **Penyimpanan Fortress:** satu stok bersama yang dibuka dari bangunan **Storehouse** (5.3), terpisah dari barrel kapal. Slotnya dijumlahkan dari semua Storehouse.
+- **Storehouse (keputusan user 2026-12-19, greybox):** stok bersama yang **selalu ada** dan **tanpa batas slot**, terpisah dari barrel kapal. Isinya aman saat kapal tenggelam.
 
 ### 5.1 Blacksmith (keputusan user 2026-12-15, Planned)
 - NPC untuk menaikkan tier tool dengan Upgrade Material + Gold. Aturan tier dan biayanya: [[Systems_and_UX]] bagian 1.1.
@@ -139,18 +143,16 @@ Versi di dalam sesi dari Shipwright Lobby: memperkuat kapal dengan temuan dari p
 - **Kapal hancur:** semua component yang terpasang ikut lepas, mengapung di lokasi tenggelam, dan bisa diambil lagi (bagian 3). *(AI)* Memasang ulang component yang pernah dibayar gratis, supaya kru tidak dihukum dua kali.
 - *(AI)* Component yang tidak dipakai bisa dijual ke Merchant dengan harga rendah, jadi temuan kembar tetap berguna.
 
-### 5.3 Titik Bangun (keputusan user 2026-12-19, greybox)
-Bentuk Fortress tetap, tetapi kru memilih sendiri isi 8 titiknya. Bayar dengan **Gold**. Angka: `FortBuildsConfig`.
+### 5.3 Meriam & Bangunan Fortress (revisi user 2026-12-19, greybox)
+Bayar dengan **Gold** di tiang kuning: **tahan `C`** untuk menuang sedikit demi sedikit. Boleh dilepas, dilanjutkan, dan **patungan**. Angka: `FortBuildsConfig`.
 
-| Tempat | Jumlah | Pilihan |
+| Bangunan | Letak | Fungsi per level |
 | :--- | :--- | :--- |
-| Sudut tembok | 4 | `Cannon` (menembak kapal), `Shooter Post` (penjaga menembak kapal & musuh darat), `Chain Net` (memperlambat kapal di dalam pelampung) |
-| Halaman | 3 | `Storehouse` (stok bersama), `Barracks` (penjaga halaman), `Workshop` (memulihkan Fortress & bangunan pelan-pelan) |
-| Gerbang | 1 | `Thick Wall` (Fortress menerima damage lebih kecil), `Spike Gate` (melukai musuh darat di gerbang) |
+| `Cannon` × 6 | 4 menara sudut, teras atas (ke pantai), atap benteng utama (ke dermaga) | Damage, kecepatan isi ulang, dan jangkauan naik |
+| `Workshop` × 1 | Halaman tengah | HP maksimum **setiap bagian** tembok naik (20 / 45 / 80%) |
+| `Barracks` × 1 (Planned) | Halaman tengah | Stat & senjata **semua guard** naik |
 
-- **Membangun:** `E` di tiang kuning → pilih di panel → **tahan `E`** untuk menuang Gold sedikit demi sedikit. Boleh dilepas, dilanjutkan, dan **patungan** dengan teman. Cara yang sama untuk naik ke level 2 dan 3.
-- *(AI)* **Mengganti:** `C` di tiang. 50% Gold yang sudah jadi bangunan kembali ke pembayarnya masing-masing; tuangan yang belum jadi kembali penuh. Tombolnya harus ditekan dua kali.
-- *(AI)* **Rusak, bukan hilang:** bangunan ber-HP 0 menjadi gelap dan berhenti bekerja. Perbaiki dengan Wood (tahan `R` di tiang) atau tunggu Workshop. Level tidak turun; isi Storehouse aman.
-- *(AI)* Jaring yang bertumpuk memakai yang terkuat; bangunan lain yang sejenis dijumlahkan.
-- **Blueprint** yang ditemukan di pulau untuk membuka bangunan baru: **setelah MVP**.
+- **Meriam harus diduduki.** Pemain memakainya persis seperti meriam kapal (`E`, timing bar, Cannonball dari Backpack). Meriam kosong diam.
+- *(AI)* Bangunan tidak punya HP sendiri; semua kerusakan masuk ke bagian tembok.
+- **Ditunda user:** pertahanan selain Cannon (Chain Net, Shooter Post). **Dihapus user:** titik gerbang. Blueprint dari pulau: setelah MVP.
 

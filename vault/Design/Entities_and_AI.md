@@ -10,11 +10,11 @@ Kedua sistem ini **terpisah sepenuhnya** (beda ModuleScript, beda perilaku AI, b
 | Aspek | Ship Crew AI (Crewmates) | Fortress Garrison NPC (Guards) |
 | :--- | :--- | :--- |
 | **Sifat Kepemilikan** | **Permanen** (disimpan di DataStore Lobby) | **Sementara / Per-Sesi** (hilang saat sesi berakhir) |
-| **Cara Mendapatkan** | Dibeli/rekrut di Lobby dengan Pearl / Black Pearl / Robux | Diselamatkan dari pulau (*rescue* / reward misi) atau dibeli di Merchant Fort pakai Gold |
+| **Cara Mendapatkan** | Dibeli/rekrut di Lobby dengan Pearl / Black Pearl / Robux | **Diselamatkan dari pulau atau didapat selama perjalanan** (keputusan user 2026-12-19) |
 | **Area Operasi** | **Kapal dan pulau** (semua Crew AI boleh ikut turun, keputusan user 2026-12-18). Tidak ikut menjaga Fort, karena itu tugas Garrison | **Hanya di area Fort** (tidak bisa naik ke kapal) |
-| **Kompleksitas & Skill** | Punya gimmick khusus & stat unik (bisa di-reroll) | Logika sederhana/dasar (tanpa gimmick spesial). Versi *rescue* pulau sedikit lebih kuat daripada versi beli Gold |
-| **Slot & Interaksi** | Mengisi Slot Player kosong ATAU Bonus AI Slot di kapal | Mengisi kapasitas/pos pertahanan Fort |
-| **Kondisi Tumbang** | Bisa *Incapacitate* & di-revive pemain; **tidak bisa mati permanen** | Bisa mati saat Final Siege (perlu direkrut ulang selama sesi) |
+| **Kompleksitas & Skill** | Punya gimmick khusus & stat unik (bisa di-reroll) | Punya HP, **tanpa inventory**, dan lebih sederhana. Tugasnya dibagi oleh satu *hive mind* (1.2) |
+| **Slot & Interaksi** | Mengisi Slot Player kosong ATAU Bonus AI Slot di kapal | Pemain bisa menyuruhnya turun dari meriam (`E`) |
+| **Kondisi Tumbang** | Bisa *Incapacitate* & di-revive pemain; **tidak bisa mati permanen** | Tumbang dan bisa di-revive; bila terlambat, muncul lagi di Barracks setelah **60 detik** |
 
 ### Aturan Slot & UX Ship Crew AI
 - **Slot Player Asli:** Boleh diisi oleh Ship Crew AI (penting untuk solo/tim kecil). UI tanda `+` pada slot kru wajib dibuat intuitif agar pemain langsung paham slot bisa diisi *Invite Teman* **atau** *Hire AI yang dimiliki*.
@@ -24,6 +24,22 @@ Kedua sistem ini **terpisah sepenuhnya** (beda ModuleScript, beda perilaku AI, b
   - *(AI)* Stok dihitung dari waktu server (jendela waktu + seed), sehingga semua server menampilkan stok yang sama tanpa DataStore. Durasi (60 menit) dan jumlah slot (1) di Config; Shop dan NPC membaca sumber yang sama, plus hitung mundur `Restocks in` supaya pemain kembali lagi.
   - *(AI)* Jika stok atau reroll **diundi berbayar** memakai Robux atau Black Pearl (bisa dibeli Robux): wajib cek `PolicyService` (`ArePaidRandomItemsRestricted`) di server, tampilkan peluang dalam persen sebelum beli, dan sediakan jalur beli langsung.
 - **Interaksi Kru:** Pemain bisa memberi item/heal dan memberi perintah ke Ship Crew AI melalui [[Systems_and_UX|Action Menu]] (bagian 1.1).
+
+### 1.2 Guard Fortress & Hive Mind (keputusan user 2026-12-19, Planned, dikerjakan setelah layout disetujui)
+- Guard adalah NPC sungguhan, **bukan bagian dari bangunan**. Yang diselamatkan di pulau **langsung tiba di Fortress**.
+- **Barracks** hanya menaikkan stat & senjata semua guard.
+- **Satu otak untuk semua guard** membagi tugas kira-kira tiap detik. Jatah penambal menurut HP Fortress:
+
+| HP Fortress | Guard yang menambal |
+| :--- | :--- |
+| Di atas 70% | Paling banyak 1 |
+| 40–70% | 25% |
+| 10–40% | 50% |
+| 10% ke bawah | **Semua** |
+
+- Sisanya: melawan musuh darat, menduduki meriam yang punya sasaran dalam jangkauan, atau me-revive (1 guard per orang tumbang).
+- *(AI)* Guard terdekat yang mendapat tugas, dan tugas dipegang beberapa detik supaya tidak bolak-balik. Guard meninggalkan meriam bila dibutuhkan di tempat lain atau bila pemain memintanya.
+- Aggressive Wave tidak bisa menurunkan Fortress di bawah 20%, jadi keadaan "semua menambal" hanya terjadi saat Final Siege.
 
 ### 1.1 Ship Crew AI di Lapangan (keputusan user 2026-12-18, Planned)
 **Keputusan user:**

@@ -15,7 +15,9 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local CrewScaling = require(script.Parent.Parent.CrewScaling)
 local EnemyFactory = require(script.Parent.Parent.Enemies.EnemyFactory)
 local LandBrain = require(script.Parent.Parent.Enemies.LandBrain)
+local Route = require(script.Parent.Parent.Enemies.Route)
 local Targets = require(script.Parent.Parent.Enemies.Targets)
+local Surface = require(script.Parent.Parent.World.Surface)
 local CombatService = require(script.Parent.CombatService)
 local ContainerService = require(script.Parent.ContainerService)
 local EnemyRewardService = require(script.Parent.EnemyRewardService)
@@ -48,7 +50,7 @@ local function die(enemy: LandBrain.Enemy, hit: CombatService.Hit)
 	CombatService:Unregister(model)
 	enemies[model] = nil
 	local point = enemy.Root.Position
-	local ground = Vector3.new(point.X, enemy.Top, point.Z)
+	local ground = Surface.find(enemy.Ground, point)
 
 	EnemyRewardService:Defeated(definition.DisplayName, definition.Gold, hit.Attacker, hit.ByCrewAi)
 	if random:NextNumber() < definition.LootChance then
@@ -93,7 +95,7 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model)
 	local layer = (island:GetAttribute("Layer") or 1) :: number
 	local crewMultiplier = CrewScaling.enemyHealth(GameSessionService:GetCrewSize(), Config.CrewScaling)
 	local maxHealth = EnemyFactory.scaledHealth(definition.Health, layer, crewMultiplier)
-	local point = cframe.Position
+	local point = Surface.find(ground, cframe.Position)
 	local model = EnemyFactory.land(enemyId, definition, point, random:NextNumber(0, 2 * math.pi), maxHealth, layer)
 	local root = model.PrimaryPart :: BasePart
 	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
@@ -105,7 +107,8 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model)
 		Root = root,
 		Humanoid = humanoid,
 		Ground = ground,
-		Top = point.Y,
+		Top = ground.Position.Y + ground.Size.Y / 2,
+		Route = if island:GetAttribute("Kind") == "Fortress" then Route.new() else nil,
 		Home = point,
 		Health = maxHealth,
 		MaxHealth = maxHealth,

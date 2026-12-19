@@ -7,6 +7,7 @@
 export type Level = { [string]: number }
 export type Build = {
 	DisplayName: string,
+	MaxPerFort: number?, -- titik yang melebihi jumlah ini tidak dibuat
 	Detail: string, -- string.format dengan nilai DetailKeys dari level itu
 	DetailKeys: { string },
 	PostOffset: Vector3, -- letak tiang dari titik bangun (+Z = belakang bangunan)
@@ -57,9 +58,10 @@ return {
 		-- Menambah HP maksimum setiap bagian Fortress.
 		Workshop = {
 			DisplayName = "Workshop",
+			MaxPerFort = 1,
 			Detail = "+%d%% HP for every wall",
 			DetailKeys = { "HealthPercent" },
-			PostOffset = Vector3.new(0, 0, -8),
+			PostOffset = Vector3.new(0, 0, -9.5),
 			Levels = {
 				{ Cost = 80, HealthPercent = 20 },
 				{ Cost = 160, HealthPercent = 45 },
@@ -68,28 +70,14 @@ return {
 		},
 	} :: { [string]: Build },
 
+	-- Menara sudut, tengah tembok belakang, dan atap benteng utama (menghadap dermaga).
 	Sites = {
-		-- Teras 1: menara depan
-		{
-			Id = "FrontWest",
-			Build = "Cannon",
-			DisplayName = "Cannon",
-			Position = Vector3.new(-99, 16, -79),
-			Yaw = 45,
-		},
-		{ Id = "FrontEast", Build = "Cannon", DisplayName = "Cannon", Position = Vector3.new(51, 16, -79), Yaw = -45 },
-		-- Teras 2: menara belakang
-		{ Id = "BackWest", Build = "Cannon", DisplayName = "Cannon", Position = Vector3.new(-102, 16, 88), Yaw = 135 },
-		{ Id = "BackEast", Build = "Cannon", DisplayName = "Cannon", Position = Vector3.new(51, 16, 83), Yaw = -135 },
-		-- Teras 3: menghadap pantai, dan atap benteng utama menghadap dermaga
-		{ Id = "Upper", Build = "Cannon", DisplayName = "Cannon", Position = Vector3.new(-37, 30, 70), Yaw = -90 },
-		{ Id = "KeepRoof", Build = "Cannon", DisplayName = "Cannon", Position = Vector3.new(-72, 46, 57), Yaw = 0 },
-		{
-			Id = "Workshop",
-			Build = "Workshop",
-			DisplayName = "Workshop",
-			Position = Vector3.new(12, 16, 42),
-			Yaw = 90,
-		},
+		{ Id = "FrontWest", Build = "Cannon", DisplayName = "Cannon", Position = Vector3.new(-60, 16, -62), Yaw = 45 },
+		{ Id = "FrontEast", Build = "Cannon", DisplayName = "Cannon", Position = Vector3.new(60, 16, -62), Yaw = -45 },
+		{ Id = "BackWest", Build = "Cannon", DisplayName = "Cannon", Position = Vector3.new(-60, 16, 62), Yaw = 135 },
+		{ Id = "BackEast", Build = "Cannon", DisplayName = "Cannon", Position = Vector3.new(60, 16, 62), Yaw = -135 },
+		{ Id = "Back", Build = "Cannon", DisplayName = "Cannon", Position = Vector3.new(0, 16, 73), Yaw = 180 },
+		{ Id = "KeepRoof", Build = "Cannon", DisplayName = "Cannon", Position = Vector3.new(0, 36, 19.5), Yaw = 0 },
+		{ Id = "Workshop", Build = "Workshop", DisplayName = "Workshop", Position = Vector3.new(-34, 12, 26), Yaw = 0 },
 	} :: { Site },
 }

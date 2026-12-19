@@ -95,10 +95,10 @@ local function build(id: string, color: Color3): (Model, BasePart, Humanoid)
 	model.Name = id
 	local root = Instance.new("Part")
 	root.Name = "HumanoidRootPart"
-	root.Size = BodyConfig.Size
+	root.Size = BodyConfig.Size - Vector3.new(0, BodyConfig.HipHeight * 2, 0)
 	root.Transparency = 1
 	root.CanTouch = false
-	root.CollisionGroup = EnemyFactory.LandGroup -- tidak saling dorong dengan musuh & sesama AI
+	root.CollisionGroup = EnemyFactory.CrewGroup -- tidak saling dorong dengan musuh & sesama AI
 	root.Parent = model
 	model.PrimaryPart = root
 	attach(model, root, "Body", BodyConfig.Size, color, CFrame.identity)
@@ -117,7 +117,7 @@ local function build(id: string, color: Color3): (Model, BasePart, Humanoid)
 	humanoid.BreakJointsOnDeath = false
 	humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
-	humanoid.HipHeight = 0
+	humanoid.HipHeight = BodyConfig.HipHeight
 	humanoid.Parent = model
 	CollectionService:AddTag(model, TAG)
 	return model, root, humanoid
@@ -351,7 +351,8 @@ function Body.walkLand(body: Body, point: Vector3, stopDistance: number, speed: 
 	end
 	local position = body.Root.Position
 	local target = Places.clamp(ground, point)
-	if flat(point - position).Magnitude <= stopDistance or flat(target - position).Magnitude <= 1 then
+	local sameLevel = math.abs(target.Y - (position.Y - HALF_HEIGHT)) <= Move.LevelHeight
+	if sameLevel and (flat(point - position).Magnitude <= stopDistance or flat(target - position).Magnitude <= 1) then
 		Body.stop(body)
 		return true
 	end
@@ -367,10 +368,10 @@ function Body.walkLand(body: Body, point: Vector3, stopDistance: number, speed: 
 		body.Path = {}
 	end
 	local current = goal :: Vector3
-	if #body.Path == 0 and flat(current - position).Magnitude > Move.DirectDistance then
+	if #body.Path == 0 and (not sameLevel or flat(current - position).Magnitude > Move.DirectDistance) then
 		requestPath(body, current, now)
 	end
-	while body.Path[1] and flat(body.Path[1] - position).Magnitude <= Move.WaypointReach do
+	while body.Path[1] and Flat.reached(body.Path[1], position, Move.WaypointReach, Move.LevelHeight) do
 		table.remove(body.Path, 1)
 	end
 	body.Humanoid:MoveTo(body.Path[1] or target)

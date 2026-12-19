@@ -21,6 +21,7 @@ return {
 		Chasing = { Default = 0, Min = 0, Max = 10 },
 		Raiders = { Default = 3, Min = 1, Max = 20 },
 		FortLevel = { Default = 1, Min = 0, Max = 3 },
+		Skeletons = { Default = 4, Min = 1, Max = 30 },
 		FortCannons = { Default = 2, Min = 0, Max = 6 },
 		HealthPercent = { Default = 100, Min = 1, Max = 100 },
 		EnemyDistance = { Default = 15, Min = 0, Max = 1000 },

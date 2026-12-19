@@ -139,11 +139,12 @@ return {
 	Move = {
 		DirectDistance = 14, -- lebih dekat dari ini jalan lurus tanpa mencari jalur
 		RepathSeconds = 1,
-		WaypointReach = 3,
+		WaypointReach = 2,
 		StuckSeconds = 1.2,
 		StuckDistance = 1,
 		StuckLimit = 4, -- macet berturut-turut sebanyak ini = langsung pindah ke tujuan
 		EdgeMargin = 3, -- jarak dari tepi pulau
+		LevelHeight = 3, -- beda tinggi lebih dari ini = lantai lain, belum sampai
 		FallBelow = 6, -- jatuh sejauh ini di bawah permukaan pulau = dikembalikan
 	},
 
@@ -168,5 +169,6 @@ return {
 		HungrySeconds = 45, -- dtk antar permintaan itu
 	},
 
-	Body = { Size = Vector3.new(2, 3, 1), HeadSize = 1.3 }, -- greybox
+	-- Greybox. HipHeight = badan terangkat sekian studs supaya bisa menaiki tanjakan.
+	Body = { Size = Vector3.new(2, 3, 1), HeadSize = 1.3, HipHeight = 0.5 },
 }

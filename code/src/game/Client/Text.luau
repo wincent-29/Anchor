@@ -34,6 +34,7 @@ return {
 	},
 	Fort = {
 		Built = "%s is ready! Level %d",
+		GateBroken = "%s was destroyed!",
 	},
 	Map = {
 		Title = "Sea Chart",

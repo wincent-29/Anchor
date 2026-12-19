@@ -17,6 +17,7 @@ local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local WorldLabel = require(script.Parent.Parent.World.WorldLabel)
 local CannonService = require(script.Parent.CannonService)
+local FortGateService = require(script.Parent.FortGateService)
 local FortressService = require(script.Parent.FortressService)
 local GameSessionService = require(script.Parent.GameSessionService)
 local GoldService = require(script.Parent.GoldService)
@@ -86,7 +87,9 @@ local EFFECTS: { [string]: (site: Site, stats: any) -> () } = {
 		end
 	end,
 	Workshop = function(_, stats)
-		FortressService:SetHealthBonus(if stats then stats.HealthPercent else 0)
+		local percent = if stats then stats.HealthPercent else 0
+		FortressService:SetHealthBonus(percent)
+		FortGateService:SetHealthBonus(percent)
 	end,
 }
 
@@ -218,8 +221,15 @@ function FortBuildService:Start()
 	folder.Name = "FortSites"
 	folder.Parent = (WorldService:GetFortress().Parent :: Instance).Parent
 	local top = WorldService:GetFortressTop()
+	local counts: { [string]: number } = {}
 	for _, info in BuildsConfig.Sites do
-		table.insert(sites, createSite(info, top))
+		local count = (counts[info.Build] or 0) + 1
+		counts[info.Build] = count
+		if count <= (BuildsConfig.Builds[info.Build].MaxPerFort or math.huge) then
+			table.insert(sites, createSite(info, top))
+		else
+			warn(`[Fort] Titik {info.Id} dilewati: {info.Build} melebihi MaxPerFort`)
+		end
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		pouring[player] = nil

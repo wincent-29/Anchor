@@ -1,5 +1,5 @@
 --!strict
--- Pesan bangunan Fortress: naik level (semua kru) dan Gold kurang (pemain yang menuang).
+-- Pesan bangunan Fortress: naik level & gerbang hancur (semua kru), Gold kurang (pemain yang menuang).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -16,6 +16,8 @@ function FortBuildController:Start()
 			Feed.push(Text.Errors[data.Error])
 		elseif data.Type == "FortBuilt" then
 			Feed.push(Text.Fort.Built:format(Config.FortBuilds.Builds[data.Build].DisplayName, data.Level))
+		elseif data.Type == "GateBroken" then
+			Feed.push(Text.Fort.GateBroken:format(data.Gate))
 		end
 	end)
 end

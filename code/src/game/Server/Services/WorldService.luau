@@ -182,7 +182,7 @@ function WorldService:Init()
 	landmasses.Name = "Landmasses"
 	landmasses.Parent = world
 
-	local fortress = landmass("Fortress", CFrame.identity, WorldConfig.Fortress.Size, Color3.fromRGB(150, 150, 140))
+	local fortress = landmass("Fortress", CFrame.identity, WorldConfig.Fortress.Size, Config.FortressLayout.Tones.Beach)
 	fortress:SetAttribute("Q", 0)
 	fortress:SetAttribute("R", 0)
 	fortress:SetAttribute("Layer", 1)

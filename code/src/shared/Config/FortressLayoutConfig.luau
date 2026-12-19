@@ -1,15 +1,17 @@
 --!strict
 -- Layout polos Fortress: dijalani & dinilai dulu, baru dibuat modelnya di Blender skala 1:1 (vault Content_Workflow 2.4).
 -- Position = titik tengah ALAS blok, relatif pusat permukaan tanah Fort (laut = Y -4). Satuan studs.
--- Denah: dermaga di -Z, pantai di +X. Tiga teras: halaman depan (Y 0) -> halaman tengah (Y 16) -> benteng utama (Y 30),
---   atap benteng utama + Beacon di Y 46.
--- Meriam & Workshop: FortBuildsConfig.Sites. Retakan: FortressConfig.Sections. Merchant: MerchantConfig.
+-- Denah: dermaga di -Z; pantai mengelilingi kastil 128 x 132. Semua teras di tengah: halaman (Y 0) -> teras 2 (Y 12)
+--   -> teras 3 (Y 22) -> atap benteng utama + Beacon (Y 36). Jalan di atas tembok luar: Y 16.
+-- Semua jalan masuk lewat gerbang: FortGatesConfig. Meriam & Workshop: FortBuildsConfig.Sites. Retakan:
+--   FortressConfig.Sections. Merchant: MerchantConfig.
+-- Balok wajib padat sampai ke tanah: tidak boleh ada rongga yang tidak bisa dimasuki (NPC bisa terjebak di sana).
 
 export type Block = {
 	Name: string,
 	Size: Vector3,
 	Position: Vector3,
-	Shape: string?, -- "Ramp" = tanjakan; bagian tertinggi di +Z sebelum diputar Yaw
+	Shape: string?, -- "Ramp" = tanjakan, tertinggi di +Z; "Corner" = sudut landai, tertinggi di +X -Z (sebelum Yaw)
 	Yaw: number?, -- derajat
 	Count: number?, -- buat berderet sebanyak ini
 	Step: Vector3?, -- jarak antar salinannya
@@ -68,173 +70,192 @@ local function bastion(x: number, z: number, outX: number, outZ: number)
 	battlement(Vector3.new(x + outX * 16, 16, z), Vector3.new(x + outX * 7, 16, z - outZ * 9))
 end
 
--- ===== Teras 1: tembok luar & halaman depan (Y 0; tembok 16, jalan di atasnya selebar 10) =====
-add({ Name = "FrontWall", Size = Vector3.new(77, 16, 10), Position = Vector3.new(-65.5, 0, -79), Tone = "Walk" })
-add({ Name = "FrontWall", Size = Vector3.new(69, 16, 10), Position = Vector3.new(21.5, 0, -79), Tone = "Walk" })
-add({ Name = "MainGateTop", Size = Vector3.new(14, 4, 10), Position = Vector3.new(-20, 12, -79), Tone = "Walk" })
-add({ Name = "WestWall", Size = Vector3.new(10, 16, 162), Position = Vector3.new(-99, 0, 7), Tone = "Walk" })
-add({ Name = "EastWall", Size = Vector3.new(10, 16, 37), Position = Vector3.new(51, 0, -65.5), Tone = "Walk" })
-add({ Name = "EastWall", Size = Vector3.new(10, 16, 121), Position = Vector3.new(51, 0, 27.5), Tone = "Walk" })
-add({ Name = "BeachGateTop", Size = Vector3.new(10, 4, 14), Position = Vector3.new(51, 12, -40), Tone = "Walk" })
-add({ Name = "BackWall", Size = Vector3.new(22, 16, 10), Position = Vector3.new(35, 0, 83), Tone = "Walk" })
-bastion(-99, -79, -1, -1)
-bastion(51, -79, 1, -1)
-bastion(-102, 88, -1, 1)
-bastion(51, 83, 1, 1)
-battlement(Vector3.new(-82, 16, -83.25), Vector3.new(34, 16, -83.25))
-battlement(Vector3.new(-103.25, 16, -62), Vector3.new(-103.25, 16, 70))
-battlement(Vector3.new(55.25, 16, -62), Vector3.new(55.25, 16, 43))
-battlement(Vector3.new(55.25, 16, 57), Vector3.new(55.25, 16, 66))
+-- ===== Tembok luar (tebal 8, tinggi 16) & halaman (Y 0) =====
+add({ Name = "Courtyard", Size = Vector3.new(112, 0.2, 116), Position = Vector3.new(0, 0, 0), Tone = "Walk" })
+add({ Name = "FrontWall", Size = Vector3.new(57, 16, 8), Position = Vector3.new(-35.5, 0, -62), Tone = "Walk" })
+add({ Name = "FrontWall", Size = Vector3.new(57, 16, 8), Position = Vector3.new(35.5, 0, -62), Tone = "Walk" })
+add({ Name = "FrontGateTop", Size = Vector3.new(14, 4, 8), Position = Vector3.new(0, 12, -62), Tone = "Walk" })
+add({ Name = "BackWall", Size = Vector3.new(128, 16, 8), Position = Vector3.new(0, 0, 62), Tone = "Walk" })
+add({ Name = "EastWall", Size = Vector3.new(8, 16, 21), Position = Vector3.new(60, 0, -47.5), Tone = "Walk" })
+add({ Name = "EastWall", Size = Vector3.new(8, 16, 81), Position = Vector3.new(60, 0, 17.5), Tone = "Walk" })
+add({ Name = "EastGateTop", Size = Vector3.new(8, 4, 14), Position = Vector3.new(60, 12, -30), Tone = "Walk" })
+add({ Name = "WestWall", Size = Vector3.new(8, 16, 75), Position = Vector3.new(-60, 0, -20.5), Tone = "Walk" })
+add({ Name = "WestWall", Size = Vector3.new(8, 16, 27), Position = Vector3.new(-60, 0, 44.5), Tone = "Walk" })
+add({ Name = "WestGateTop", Size = Vector3.new(8, 4, 14), Position = Vector3.new(-60, 12, 24), Tone = "Walk" })
+bastion(-60, -62, -1, -1)
+bastion(60, -62, 1, -1)
+bastion(-60, 62, -1, 1)
+bastion(60, 62, 1, 1)
+add({ Name = "BackBastion", Size = Vector3.new(20, 28, 15), Position = Vector3.new(0, -12, 72.5), Tone = "Walk" })
+battlement(Vector3.new(-9.25, 16, 66), Vector3.new(-9.25, 16, 80))
+battlement(Vector3.new(9.25, 16, 66), Vector3.new(9.25, 16, 80))
+battlement(Vector3.new(-43, 16, -65.25), Vector3.new(43, 16, -65.25))
+battlement(Vector3.new(-43, 16, 65.25), Vector3.new(-10, 16, 65.25))
+battlement(Vector3.new(10, 16, 65.25), Vector3.new(43, 16, 65.25))
+battlement(Vector3.new(-63.25, 16, -45), Vector3.new(-63.25, 16, 45))
+battlement(Vector3.new(63.25, 16, -45), Vector3.new(63.25, 16, 45))
 
--- Tanjakan dari halaman depan ke tembok pantai.
+-- Tanjakan dari halaman ke atas tembok.
 add({
 	Name = "WallRamp",
 	Shape = "Ramp",
-	Size = Vector3.new(10, 16, 28),
-	Position = Vector3.new(41, 0, -18),
-	Tone = "Walk",
+	Size = Vector3.new(7, 16, 28),
+	Position = Vector3.new(52.5, 0, 14),
+	Tone = "Pad",
 })
-add({ Name = "WallLanding", Size = Vector3.new(10, 16, 12), Position = Vector3.new(41, 0, 2), Tone = "Walk" })
+add({ Name = "WallLanding", Size = Vector3.new(7, 16, 6), Position = Vector3.new(52.5, 0, 31), Tone = "Walk" })
+add({
+	Name = "WallRamp",
+	Shape = "Ramp",
+	Yaw = 180,
+	Size = Vector3.new(7, 16, 28),
+	Position = Vector3.new(-52.5, 0, -6),
+	Tone = "Pad",
+})
+add({ Name = "WallLanding", Size = Vector3.new(7, 16, 6), Position = Vector3.new(-52.5, 0, -23), Tone = "Walk" })
 
 add({
 	Name = "Blacksmith",
 	Size = Vector3.new(12, 8, 10),
-	Position = Vector3.new(-82, 0, -62),
+	Position = Vector3.new(-38, 0, -46),
 	Tone = "Edge",
 	Label = "Blacksmith (soon)",
 })
 add({
 	Name = "Shipwright",
 	Size = Vector3.new(12, 8, 10),
-	Position = Vector3.new(-70, 0, -32),
+	Position = Vector3.new(38, 0, -46),
 	Tone = "Edge",
 	Label = "Shipwright (soon)",
 })
 
--- ===== Teras 2: halaman tengah (Y 16) =====
-add({ Name = "MiddleTerrace", Size = Vector3.new(118, 16, 112), Position = Vector3.new(-35, 0, 32), Tone = "Walk" })
+-- ===== Teras 2 (Y 12) =====
+add({ Name = "MiddleTerrace", Size = Vector3.new(82, 12, 70), Position = Vector3.new(0, 0, 15), Tone = "Walk" })
 add({
 	Name = "GrandStair",
 	Shape = "Ramp",
-	Size = Vector3.new(16, 16, 28),
-	Position = Vector3.new(-20, 0, -38),
+	Size = Vector3.new(14, 12, 20),
+	Position = Vector3.new(0, 0, -30),
 	Tone = "Pad",
 })
-battlement(Vector3.new(-94, 16, -23.25), Vector3.new(-28, 16, -23.25))
-battlement(Vector3.new(-12, 16, -23.25), Vector3.new(24, 16, -23.25))
-battlement(Vector3.new(23.25, 16, -22), Vector3.new(23.25, 16, 77))
-battlement(Vector3.new(-30, 16, 87.25), Vector3.new(34, 16, 87.25))
-add({ Name = "StairTurret", Size = Vector3.new(7, 11, 7), Position = Vector3.new(-32.5, 16, -20.5) })
-add({ Name = "StairTurret", Size = Vector3.new(7, 11, 7), Position = Vector3.new(-7.5, 16, -20.5) })
+add({ Name = "StairTurret", Size = Vector3.new(6, 13, 6), Position = Vector3.new(-10.5, 12, -17) })
+add({ Name = "StairTurret", Size = Vector3.new(6, 13, 6), Position = Vector3.new(10.5, 12, -17) })
+add({ Name = "InnerGateTop", Size = Vector3.new(15, 3, 4), Position = Vector3.new(0, 21, -17) })
+battlement(Vector3.new(-41, 12, -19.25), Vector3.new(-13.5, 12, -19.25))
+battlement(Vector3.new(13.5, 12, -19.25), Vector3.new(41, 12, -19.25))
+battlement(Vector3.new(-40.25, 12, -18), Vector3.new(-40.25, 12, 48))
+battlement(Vector3.new(40.25, 12, -18), Vector3.new(40.25, 12, 48))
+battlement(Vector3.new(-41, 12, 49.25), Vector3.new(41, 12, 49.25))
 add({
 	Name = "Barracks",
-	Size = Vector3.new(14, 10, 18),
-	Position = Vector3.new(13, 16, 10),
+	Size = Vector3.new(10, 8, 16),
+	Position = Vector3.new(34, 12, 24),
 	Tone = "Edge",
 	Label = "Barracks (soon)",
 })
 add({
 	Name = "Workshop",
-	Size = Vector3.new(12, 10, 14),
-	Position = Vector3.new(14, 16, 42),
+	Size = Vector3.new(10, 8, 14),
+	Position = Vector3.new(-34, 12, 26),
 	Tone = "Edge",
 	Label = "Workshop",
 })
 add({
 	Name = "Storehouse",
-	Size = Vector3.new(22, 12, 12),
-	Position = Vector3.new(0, 16, 78),
+	Size = Vector3.new(14, 9, 9),
+	Position = Vector3.new(-29, 12, -1),
 	Tone = "Edge",
 	Label = "Storehouse",
 })
 
--- ===== Teras 3: benteng utama (Y 30) =====
-add({ Name = "UpperTerrace", Size = Vector3.new(64, 14, 54), Position = Vector3.new(-62, 16, 61), Tone = "Walk" })
+-- ===== Teras 3 (Y 22) & benteng utama =====
+add({ Name = "UpperTerrace", Size = Vector3.new(50, 10, 40), Position = Vector3.new(0, 12, 24), Tone = "Walk" })
 add({
 	Name = "UpperStair",
 	Shape = "Ramp",
-	Size = Vector3.new(12, 14, 26),
-	Position = Vector3.new(-62, 16, 21),
+	Size = Vector3.new(12, 10, 16),
+	Position = Vector3.new(0, 12, -4),
 	Tone = "Pad",
 })
-battlement(Vector3.new(-94, 30, 34.75), Vector3.new(-68, 30, 34.75))
-battlement(Vector3.new(-56, 30, 34.75), Vector3.new(-30, 30, 34.75))
-battlement(Vector3.new(-30.75, 30, 36), Vector3.new(-30.75, 30, 62))
-battlement(Vector3.new(-30.75, 30, 79), Vector3.new(-30.75, 30, 88))
-battlement(Vector3.new(-45, 30, 87.25), Vector3.new(-32, 30, 87.25))
+battlement(Vector3.new(-25, 22, 4.75), Vector3.new(-6, 22, 4.75))
+battlement(Vector3.new(6, 22, 4.75), Vector3.new(25, 22, 4.75))
 
--- Benteng berongga: pintu di depan, tanjakan di dinding belakang naik ke atap.
-add({ Name = "KeepBack", Size = Vector3.new(40, 16, 3), Position = Vector3.new(-70, 30, 86.5) })
-add({ Name = "KeepSide", Size = Vector3.new(3, 16, 30), Position = Vector3.new(-88.5, 30, 70) })
-add({ Name = "KeepSide", Size = Vector3.new(3, 16, 30), Position = Vector3.new(-51.5, 30, 70) })
-add({ Name = "KeepFront", Size = Vector3.new(14, 16, 3), Position = Vector3.new(-83, 30, 53.5) })
-add({ Name = "KeepFront", Size = Vector3.new(14, 16, 3), Position = Vector3.new(-57, 30, 53.5) })
-add({ Name = "KeepDoorTop", Size = Vector3.new(12, 4, 3), Position = Vector3.new(-70, 42, 53.5) })
+-- Benteng utama bisa dimasuki: pintu di depan, tanjakan di dinding belakang naik ke atap.
+add({ Name = "KeepBack", Size = Vector3.new(40, 14, 3), Position = Vector3.new(0, 22, 38.5) })
+add({ Name = "KeepSide", Size = Vector3.new(3, 14, 20), Position = Vector3.new(-18.5, 22, 27) })
+add({ Name = "KeepSide", Size = Vector3.new(3, 14, 20), Position = Vector3.new(18.5, 22, 27) })
+add({ Name = "KeepFront", Size = Vector3.new(14, 14, 3), Position = Vector3.new(-13, 22, 15.5) })
+add({ Name = "KeepFront", Size = Vector3.new(14, 14, 3), Position = Vector3.new(13, 22, 15.5) })
+add({ Name = "KeepDoorTop", Size = Vector3.new(12, 3, 3), Position = Vector3.new(0, 33, 15.5) })
 add({
 	Name = "KeepStair",
 	Shape = "Ramp",
 	Yaw = -90,
-	Size = Vector3.new(8, 16, 24),
-	Position = Vector3.new(-70, 30, 81),
+	Size = Vector3.new(8, 14, 24),
+	Position = Vector3.new(0, 22, 33),
 	Tone = "Pad",
 })
-add({ Name = "KeepLanding", Size = Vector3.new(5, 16, 8), Position = Vector3.new(-84.5, 30, 81), Tone = "Walk" })
-add({ Name = "KeepRoof", Size = Vector3.new(34, 2, 22), Position = Vector3.new(-70, 44, 66), Tone = "Walk" })
-add({ Name = "KeepRoof", Size = Vector3.new(9, 2, 8), Position = Vector3.new(-57.5, 44, 81), Tone = "Walk" })
-battlement(Vector3.new(-86, 46, 52.75), Vector3.new(-79, 46, 52.75))
-battlement(Vector3.new(-65, 46, 52.75), Vector3.new(-54, 46, 52.75))
-battlement(Vector3.new(-86, 46, 87.25), Vector3.new(-54, 46, 87.25))
-battlement(Vector3.new(-89.25, 46, 56), Vector3.new(-89.25, 46, 84))
-battlement(Vector3.new(-50.75, 46, 56), Vector3.new(-50.75, 46, 84))
-add({ Name = "KeepTurret", Size = Vector3.new(8, 26, 8), Position = Vector3.new(-49, 30, 51) })
-add({ Name = "KeepTurret", Size = Vector3.new(8, 26, 8), Position = Vector3.new(-49, 30, 89) })
-add({ Name = "KeepTurret", Size = Vector3.new(8, 26, 8), Position = Vector3.new(-91, 30, 51) })
-add({ Name = "FlagTurret", Size = Vector3.new(8, 36, 8), Position = Vector3.new(-91, 30, 89) })
-add({ Name = "FlagPole", Size = Vector3.new(1, 22, 1), Position = Vector3.new(-91, 66, 89), Tone = "Edge" })
-add({ Name = "Flag", Size = Vector3.new(14, 7, 0.5), Position = Vector3.new(-83.5, 80, 89), Tone = "Pad" })
+add({ Name = "KeepLanding", Size = Vector3.new(5, 14, 8), Position = Vector3.new(-14.5, 22, 33), Tone = "Walk" })
+add({ Name = "KeepRoof", Size = Vector3.new(34, 2, 12), Position = Vector3.new(0, 34, 23), Tone = "Walk" })
+add({ Name = "KeepRoof", Size = Vector3.new(9, 2, 8), Position = Vector3.new(12.5, 34, 33), Tone = "Walk" })
+battlement(Vector3.new(-17, 36, 14.75), Vector3.new(-7, 36, 14.75))
+battlement(Vector3.new(7, 36, 14.75), Vector3.new(17, 36, 14.75))
+battlement(Vector3.new(-17, 36, 39.25), Vector3.new(17, 36, 39.25))
+battlement(Vector3.new(-19.25, 36, 17), Vector3.new(-19.25, 36, 37))
+battlement(Vector3.new(19.25, 36, 17), Vector3.new(19.25, 36, 37))
+add({ Name = "KeepTurret", Size = Vector3.new(6, 22, 6), Position = Vector3.new(20, 22, 14) })
+add({ Name = "KeepTurret", Size = Vector3.new(6, 22, 6), Position = Vector3.new(20, 22, 40) })
+add({ Name = "KeepTurret", Size = Vector3.new(6, 22, 6), Position = Vector3.new(-20, 22, 14) })
+add({ Name = "FlagTurret", Size = Vector3.new(6, 30, 6), Position = Vector3.new(-20, 22, 40) })
+add({ Name = "FlagPole", Size = Vector3.new(1, 20, 1), Position = Vector3.new(-20, 52, 40), Tone = "Edge" })
+add({ Name = "Flag", Size = Vector3.new(13, 6, 0.5), Position = Vector3.new(-13, 65, 40), Tone = "Pad" })
 
--- ===== Pantai (+X): musuh darat mendarat di sini =====
-add({ Name = "BeachSand", Size = Vector3.new(54, 0.2, 160), Position = Vector3.new(83, 0, 10), Tone = "Beach" })
-add({
-	Name = "BeachSlope",
-	Shape = "Ramp",
-	Yaw = -90,
-	Size = Vector3.new(130, 7, 18),
-	Position = Vector3.new(119, -7, 15),
-	Tone = "Beach",
-	Label = "Beach",
-})
--- Jalur samping: reruntuhan batu dari pantai ke atas tembok.
-add({
-	Name = "RubbleRamp",
-	Shape = "Ramp",
-	Yaw = -90,
-	Size = Vector3.new(12, 16, 30),
-	Position = Vector3.new(71, 0, 50),
-	Tone = "Rock",
-})
-for _, spot in { Vector3.new(80, 0, -56), Vector3.new(92, 0, -22), Vector3.new(84, 0, 12) } do
-	add({ Name = "Barricade", Size = Vector3.new(2, 4, 16), Position = spot, Tone = "Edge" })
+-- ===== Pantai landai di semua sisi: musuh darat bisa mendarat dari mana saja =====
+for index, side in
+	{ Vector3.new(0, -7, -109), Vector3.new(-109, -7, 0), Vector3.new(0, -7, 109), Vector3.new(109, -7, 0) }
+do
+	add({
+		Name = "BeachSlope",
+		Shape = "Ramp",
+		Yaw = (index - 1) * 90,
+		Size = Vector3.new(200, 7, 18),
+		Position = side,
+		Tone = "Beach",
+	})
+end
+for index, corner in
+	{ Vector3.new(109, -7, -109), Vector3.new(-109, -7, -109), Vector3.new(-109, -7, 109), Vector3.new(109, -7, 109) }
+do
+	add({
+		Name = "BeachCorner",
+		Shape = "Corner",
+		Yaw = (index + 1) * 90,
+		Size = Vector3.new(18, 7, 18),
+		Position = corner,
+		Tone = "Beach",
+	})
 end
 
--- ===== Batu karang di kaki kastil =====
+-- Batu karang & barikade di pantai. Jauhkan dari tembok supaya tidak bisa dipakai memanjat.
 local rocks: { { any } } = {
-	{ Vector3.new(-106, -12, -40), Vector3.new(26, 14, 44), 18 },
-	{ Vector3.new(-108, -12, 20), Vector3.new(24, 20, 50), -12 },
-	{ Vector3.new(-70, -12, 98), Vector3.new(54, 18, 22), 10 },
-	{ Vector3.new(-6, -12, 100), Vector3.new(60, 13, 20), -9 },
-	{ Vector3.new(-66, -12, -98), Vector3.new(50, 13, 20), 9 },
-	{ Vector3.new(40, -12, -98), Vector3.new(56, 15, 20), -11 },
-	{ Vector3.new(102, -12, -78), Vector3.new(30, 26, 34), 24 },
-	{ Vector3.new(96, -12, 96), Vector3.new(38, 22, 24), -20 },
+	{ Vector3.new(-94, -6, -84), Vector3.new(20, 14, 16), 24 },
+	{ Vector3.new(-97, -6, 66), Vector3.new(14, 11, 24), -14 },
+	{ Vector3.new(-52, -6, 100), Vector3.new(26, 13, 14), 10 },
+	{ Vector3.new(90, -6, 92), Vector3.new(22, 17, 16), -22 },
+	{ Vector3.new(98, -6, 22), Vector3.new(12, 10, 18), 16 },
+	{ Vector3.new(74, -6, -98), Vector3.new(24, 12, 13), -12 },
 }
 for _, rock in rocks do
 	add({ Name = "Rock", Position = rock[1], Size = rock[2], Yaw = rock[3], Tone = "Rock" })
 end
+add({ Name = "Barricade", Size = Vector3.new(2, 4, 14), Position = Vector3.new(84, 0, -46), Tone = "Edge" })
+add({ Name = "Barricade", Size = Vector3.new(2, 4, 14), Position = Vector3.new(84, 0, -12), Tone = "Edge" })
+add({ Name = "Barricade", Size = Vector3.new(2, 4, 14), Position = Vector3.new(-84, 0, 8), Tone = "Edge" })
+add({ Name = "Barricade", Size = Vector3.new(2, 4, 14), Position = Vector3.new(-84, 0, 40), Tone = "Edge" })
 
 -- ===== Dermaga =====
-add({ Name = "Pier", Size = Vector3.new(14, 1, 55), Position = Vector3.new(-20, -1, -127.5), Tone = "Pad" })
-for _, x in { -27, -13 } do
+add({ Name = "Pier", Size = Vector3.new(14, 1, 56), Position = Vector3.new(0, -1, -127), Tone = "Pad" })
+for _, x in { -7, 7 } do
 	for _, z in { -110, -154 } do
 		add({ Name = "PierPost", Size = Vector3.new(2, 14, 2), Position = Vector3.new(x, -12, z), Tone = "Edge" })
 	end

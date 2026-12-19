@@ -24,18 +24,26 @@ local EnemyFactory = {}
 EnemyFactory.LandTag = "Enemy"
 EnemyFactory.ShipTag = "EnemyShip"
 EnemyFactory.LandGroup = "Enemy"
+EnemyFactory.CrewGroup = "CrewAi"
+EnemyFactory.GateGroup = "FortGate"
 
 local groupsReady = false
 
--- Musuh darat tidak saling dorong. Kapal musuh tidak butuh grup: semua partnya CanCollide = false (kapal pemain aman
+-- Musuh darat dan kru AI tidak saling dorong; kru AI menembus gerbang Fortress (hanya musuh & pemain yang tertahan). Kapal musuh tidak butuh grup: semua partnya CanCollide = false (kapal pemain aman
 -- dari lontaran) tetapi tetap di grup Default, karena grup yang mengabaikan Default juga mengabaikan raycast peluru.
 function EnemyFactory.ensureCollisionGroups()
 	if groupsReady then
 		return
 	end
 	groupsReady = true
-	PhysicsService:RegisterCollisionGroup(EnemyFactory.LandGroup)
-	PhysicsService:CollisionGroupSetCollidable(EnemyFactory.LandGroup, EnemyFactory.LandGroup, false)
+	local land, crew, gate = EnemyFactory.LandGroup, EnemyFactory.CrewGroup, EnemyFactory.GateGroup
+	for _, group in { land, crew, gate } do
+		PhysicsService:RegisterCollisionGroup(group)
+	end
+	PhysicsService:CollisionGroupSetCollidable(land, land, false)
+	PhysicsService:CollisionGroupSetCollidable(crew, crew, false)
+	PhysicsService:CollisionGroupSetCollidable(crew, land, false)
+	PhysicsService:CollisionGroupSetCollidable(crew, gate, false)
 end
 
 -- Folder tempat semua musuh (di luar Landmasses agar kapal tidak menganggapnya daratan).

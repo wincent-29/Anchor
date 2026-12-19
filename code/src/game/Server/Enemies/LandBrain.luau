@@ -3,6 +3,8 @@
 -- Sasaran = pemain & kru AI (Enemies/Targets).
 -- Alur: berkeliaran dekat titik asal -> sasaran di pulau yang sama dalam DetectRange -> kejar -> ancang-ancang
 -- (Attribute Model "Attacking") -> pukul bila pemain masih dalam jangkauan -> cooldown. Pulang bila lewat LeashRange.
+-- Di Fortress (enemy.Route terisi) musuh menyerbu: tanpa batas jarak pulang, mengejar lewat jalur Enemies/Route, dan
+-- menghancurkan gerbang tertutup yang menghalangi (Enemies/Barriers). Tanpa sasaran, ia menjebol gerbang terdekat.
 -- Semua tujuan gerak dijepit di dalam Part "Ground" pulau dikurangi EdgeMargin (tidak jatuh ke laut).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,6 +13,8 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local EnemiesTypes = require(ReplicatedStorage.Shared.Config.EnemiesConfig)
 local Flat = require(ReplicatedStorage.Shared.Utils.Flat)
 
+local Barriers = require(script.Parent.Barriers)
+local Route = require(script.Parent.Route)
 local Targets = require(script.Parent.Targets)
 
 local LandSpawn = Config.Enemies.LandSpawn
@@ -44,6 +48,7 @@ export type Enemy = {
 	StuckPos: Vector3,
 	StuckTime: number,
 	Asleep: boolean,
+	Route: Route.Route?, -- hanya di Fortress
 	AlertUntil: number, -- baru diserang: mengejar walau di luar DetectRange (tetap dibatasi LeashRange)
 }
 
@@ -128,6 +133,9 @@ local function checkStuck(enemy: Enemy, now: number)
 	end
 	if flatDistance(position, enemy.StuckPos) < LandSpawn.StuckDistance and flatDistance(position, goal) > 2 then
 		enemy.Humanoid.Jump = true
+		if enemy.Route then
+			Route.reset(enemy.Route)
+		end
 		local direction = flat(goal - position)
 		if direction.Magnitude > 0.1 then
 			direction = direction.Unit
@@ -153,7 +161,8 @@ end
 
 local function pickTarget(enemy: Enemy, candidates: { Candidate }, now: number): Candidate?
 	local definition = enemy.Definition
-	local detectRange = if now < enemy.AlertUntil then math.huge else definition.DetectRange
+	local sieging = enemy.Route ~= nil
+	local detectRange = if sieging or now < enemy.AlertUntil then math.huge else definition.DetectRange
 	local position = enemy.Root.Position
 	local keep: Candidate? = nil
 	local best: Candidate? = nil
@@ -162,7 +171,7 @@ local function pickTarget(enemy: Enemy, candidates: { Candidate }, now: number):
 		local distance = flatDistance(candidate.Root.Position, position)
 		if
 			distance <= detectRange * LandSpawn.LeashKeepRatio
-			and flatDistance(candidate.Root.Position, enemy.Home) <= definition.LeashRange
+			and (sieging or flatDistance(candidate.Root.Position, enemy.Home) <= definition.LeashRange)
 			and onIsland(enemy, candidate)
 		then
 			if candidate.Key == enemy.Target then
@@ -194,6 +203,26 @@ local function wander(enemy: Enemy, now: number)
 	end
 end
 
+type Strike = { Position: Vector3, Damage: (amount: number) -> () }
+
+-- Yang bisa dipukul sekarang: gerbang tertutup di depan, atau sasaran dalam jangkauan.
+local function findStrike(enemy: Enemy, target: Candidate?, heading: Vector3?, reach: number): Strike?
+	local position = enemy.Root.Position
+	if enemy.Route and heading then
+		local barrier = Barriers.ahead(position, heading, reach)
+		if barrier then
+			return { Position = barrier.Part.Position, Damage = barrier.Damage }
+		end
+	end
+	if target then
+		local point = target.Root.Position
+		if flatDistance(point, position) <= reach and math.abs(point.Y - position.Y) <= LandSpawn.AttackHeight then
+			return { Position = point, Damage = target.Damage }
+		end
+	end
+	return nil
+end
+
 -- Satu keputusan AI.
 function LandBrain.think(enemy: Enemy, candidates: { Candidate }, now: number)
 	enemy.Asleep = false
@@ -208,7 +237,8 @@ function LandBrain.think(enemy: Enemy, candidates: { Candidate }, now: number)
 	end
 
 	-- Pulang: lewat LeashRange dari titik asal.
-	if not enemy.Returning and flatDistance(position, enemy.Home) > definition.LeashRange then
+	local route = enemy.Route
+	if not route and not enemy.Returning and flatDistance(position, enemy.Home) > definition.LeashRange then
 		enemy.Returning = true
 		enemy.Target = nil
 		setAttacking(enemy, false)
@@ -227,15 +257,24 @@ function LandBrain.think(enemy: Enemy, candidates: { Candidate }, now: number)
 	local target = pickTarget(enemy, candidates, now)
 	enemy.Target = if target then target.Key else nil
 
+	-- Arah yang dituju: sasaran, atau titik jalur berikutnya di Fortress.
+	local heading: Vector3? = if target then target.Root.Position else nil
+	if route then
+		local nearest = if heading then nil else Barriers.nearest(position)
+		local goal = heading or (nearest and nearest.Part.Position)
+		heading = if goal then Route.follow(route, position, goal, now) or goal else nil
+	end
+
 	-- Ancang-ancang sedang berjalan.
 	local attackStart = enemy.AttackStart
 	if attackStart then
 		LandBrain.stop(enemy)
-		if not target then
+		if not heading then
 			setAttacking(enemy, false)
 		elseif now - attackStart >= definition.AttackWindup then
-			if flatDistance(target.Root.Position, position) <= definition.AttackRange + LandSpawn.AttackReachBonus then
-				target.Damage(definition.Damage)
+			local strike = findStrike(enemy, target, heading, definition.AttackRange + LandSpawn.AttackReachBonus)
+			if strike then
+				strike.Damage(definition.Damage)
 			end
 			setAttacking(enemy, false)
 			enemy.NextAttack = now + definition.AttackCooldown
@@ -243,24 +282,26 @@ function LandBrain.think(enemy: Enemy, candidates: { Candidate }, now: number)
 		return
 	end
 
-	if not target then
+	if not heading then
 		wander(enemy, now)
 		checkStuck(enemy, now)
 		return
 	end
 
-	local targetPosition = target.Root.Position
-	local distance = flatDistance(targetPosition, position)
-	if distance <= definition.AttackRange then
+	local strike = findStrike(enemy, target, heading, definition.AttackRange)
+	if strike then
 		LandBrain.stop(enemy)
-		root.CFrame = CFrame.lookAt(position, Vector3.new(targetPosition.X, position.Y, targetPosition.Z))
+		local look = flat(strike.Position - position)
+		if look.Magnitude > 0.1 then
+			root.CFrame = CFrame.lookAlong(position, look.Unit)
+		end
 		if now >= enemy.NextAttack then
 			enemy.AttackStart = now
 			enemy.Model:SetAttribute("Attacking", true)
 		end
 		return
 	end
-	moveTo(enemy, targetPosition, definition.WalkSpeed, now)
+	moveTo(enemy, heading, definition.WalkSpeed, now)
 	checkStuck(enemy, now)
 end
 

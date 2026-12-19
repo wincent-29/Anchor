@@ -103,6 +103,18 @@ return {
 	-- Musuh baru dibuat saat layernya terbuka, dicicil satu per satu supaya server tidak tersendat.
 	LayerRelease = { Interval = 0.05 }, -- dtk antar musuh
 
+	-- Musuh darat di Fortress: mencari jalur sendiri dan menghancurkan gerbang yang menghalangi.
+	Siege = {
+		AgentRadius = 1.5,
+		AgentHeight = 5,
+		RepathSeconds = 1, -- jeda mencari jalur saat sasaran berpindah
+		RepathDistance = 6, -- sasaran bergeser sejauh ini = cari jalur lagi
+		RefreshSeconds = 4, -- cari ulang walau sasaran diam (gerbang bisa dibuka / hancur)
+		WaypointReach = 2,
+		WaypointHeight = 3,
+		BeachRaid = { EnemyId = "Skeleton", Count = 4, Distance = 88, Spread = 5 }, -- tombol uji di panel DEV
+	},
+
 	LandSpawn = {
 		RespawnSeconds = 240, -- setelah mati
 		RespawnClearDistance = 90, -- hanya muncul lagi bila tidak ada pemain sedekat ini (studs)
@@ -115,6 +127,7 @@ return {
 		StuckSeconds = 1, -- dianggap macet bila tidak maju sejauh StuckDistance selama ini
 		StuckDistance = 1,
 		FallBelow = 8, -- lebih rendah dari permukaan pulau sejauh ini = jatuh ke laut, kembali ke titik asal
+		AttackHeight = 6, -- beda tinggi paling jauh yang masih bisa dipukul (studs)
 		AttackReachBonus = 1.5, -- toleransi jarak saat pukulan mendarat (studs)
 		AlertSeconds = 8, -- setelah diserang dari jauh, mengejar penyerang selama ini
 		LeashKeepRatio = 1.3, -- target lama tetap dikejar sampai DetectRange x ini

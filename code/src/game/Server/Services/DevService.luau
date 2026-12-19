@@ -24,6 +24,7 @@ local CrewAiService = require(script.Parent.CrewAiService)
 local EnemyService = require(script.Parent.EnemyService)
 local EnemyShipService = require(script.Parent.EnemyShipService)
 local FortBuildService = require(script.Parent.FortBuildService)
+local FortGateService = require(script.Parent.FortGateService)
 local FortressService = require(script.Parent.FortressService)
 local GameSessionService = require(script.Parent.GameSessionService)
 local GoldService = require(script.Parent.GoldService)
@@ -447,8 +448,10 @@ local HANDLERS: { [string]: Handler } = {
 		end
 		local ground = island.PrimaryPart :: BasePart
 		local point = (root.CFrame * ENEMY_OFFSET).Position
-		local top = ground.Position.Y + ground.Size.Y / 2
-		EnemyService:Spawn(enemyId, CFrame.new(point.X, top, point.Z), island)
+		if not islandUnder(point, true) then
+			point = ground.Position -- di depan pemain sudah laut
+		end
+		EnemyService:Spawn(enemyId, CFrame.new(point), island)
 		return true, nil
 	end,
 	SpawnEnemyShip = function()
@@ -498,6 +501,26 @@ local HANDLERS: { [string]: Handler } = {
 	-- value = true: semua bangunan Fortress level tertinggi; false: kosong lagi.
 	FortSites = function(_, max)
 		FortBuildService:SetAll(max == true)
+		return true, nil
+	end,
+	-- value = true / false: buka / tutup semua gerbang; nil: perbaiki semua.
+	FortGates = function(_, open)
+		FortGateService:SetAll(if type(open) == "boolean" then open else nil)
+		return true, nil
+	end,
+	-- Beberapa musuh darat mendarat di salah satu sisi pantai, acak.
+	BeachRaid = function()
+		local raid = Config.Enemies.Siege.BeachRaid
+		local fortress = WorldService:GetFortress()
+		local side = CFrame.Angles(0, math.random(0, 3) * math.pi / 2, 0)
+		for index = 1, raid.Count do
+			local offset = (index - (raid.Count + 1) / 2) * raid.Spread + raid.Distance / 4
+			EnemyService:Spawn(
+				raid.EnemyId,
+				WorldService:GetFortressTop() * side * CFrame.new(offset, 0, -raid.Distance),
+				fortress
+			)
+		end
 		return true, nil
 	end,
 	-- Satu Raider Sloop menyerang Fortress dari arah acak, tanpa wave.

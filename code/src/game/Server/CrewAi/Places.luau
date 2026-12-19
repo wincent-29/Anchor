@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local WorldService = require(script.Parent.Parent.Services.WorldService)
+local Surface = require(script.Parent.Parent.World.Surface)
 local Deck = require(script.Parent.Deck)
 
 local Move = Config.AICrew.Move
@@ -45,7 +46,7 @@ function Places.at(position: Vector3): Place?
 	return if ground then { Ground = ground } else nil
 end
 
--- Titik di permukaan `ground` yang paling dekat dengan `point`, dikurangi EdgeMargin.
+-- Pijakan di daratan `ground` yang paling dekat dengan `point`, dikurangi EdgeMargin. Di Fortress: lantai teras itu.
 function Places.clamp(ground: BasePart, point: Vector3): Vector3
 	local localPoint = ground.CFrame:PointToObjectSpace(point)
 	local halfX = math.max(ground.Size.X / 2 - Move.EdgeMargin, 0)
@@ -53,7 +54,14 @@ function Places.clamp(ground: BasePart, point: Vector3): Vector3
 	local world = ground.CFrame:PointToWorldSpace(
 		Vector3.new(math.clamp(localPoint.X, -halfX, halfX), 0, math.clamp(localPoint.Z, -halfZ, halfZ))
 	)
-	return Vector3.new(world.X, Places.top(ground), world.Z)
+	return Surface.find(ground, Vector3.new(world.X, point.Y, world.Z))
+end
+
+-- Titik di samping `point`; bila sisi itu lantai lain (atas tembok, bawah teras), di tempat `point` sendiri.
+function Places.beside(ground: BasePart, point: Vector3, side: Vector3): Vector3
+	local here = Places.clamp(ground, point)
+	local spot = Places.clamp(ground, point + side)
+	return if math.abs(spot.Y - here.Y) <= Move.LevelHeight then spot else here
 end
 
 return Places

@@ -18,6 +18,7 @@ return Freeze.deep({
 	Economy = require(script.EconomyAndBuffsConfig),
 	Enemies = require(script.EnemiesConfig),
 	FortBuilds = require(script.FortBuildsConfig),
+	FortGates = require(script.FortGatesConfig),
 	Fortress = require(script.FortressConfig),
 	FortressLayout = require(script.FortressLayoutConfig),
 	GameHud = require(script.GameHudConfig),

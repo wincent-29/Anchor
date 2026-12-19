@@ -10,10 +10,12 @@ local WorldLabel = require(script.Parent.WorldLabel)
 
 local LayoutConfig = Config.FortressLayout
 
+local SHAPES = { Block = "Part", Ramp = "WedgePart", Corner = "CornerWedgePart" }
+
 local FortressLayout = {}
 
 local function place(block: LayoutTypes.Block, top: CFrame, shift: Vector3, parent: Instance)
-	local part: BasePart = if block.Shape == "Ramp" then Instance.new("WedgePart") else Instance.new("Part")
+	local part = Instance.new(SHAPES[block.Shape or "Block"]) :: BasePart
 	part.Name = block.Name
 	part.Anchored = true
 	part.Size = block.Size

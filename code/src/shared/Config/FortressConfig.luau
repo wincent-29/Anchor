@@ -16,50 +16,50 @@ return {
 	Sections = {
 		{
 			DisplayName = "Front Wall",
-			Center = Vector3.new(-60, 8, -84),
-			Crack = Vector3.new(-50, 5, -74),
+			Center = Vector3.new(-36, 8, -66),
+			Crack = Vector3.new(-24, 5, -58),
 			Normal = Vector3.zAxis,
 		},
 		{
 			DisplayName = "Gate Wall",
-			Center = Vector3.new(18, 8, -84),
-			Crack = Vector3.new(26, 5, -74),
+			Center = Vector3.new(36, 8, -66),
+			Crack = Vector3.new(24, 5, -58),
 			Normal = Vector3.zAxis,
 		},
 		{
-			DisplayName = "Beach Wall",
-			Center = Vector3.new(56, 8, -10),
-			Crack = Vector3.new(46, 5, 26),
+			DisplayName = "East Wall",
+			Center = Vector3.new(64, 8, 5),
+			Crack = Vector3.new(56, 5, -12),
 			Normal = -Vector3.xAxis,
 		},
 		{
-			DisplayName = "Corner Wall",
-			Center = Vector3.new(52, 8, 84),
-			Crack = Vector3.new(35, 5, 78),
-			Normal = -Vector3.zAxis,
-		},
-		{
-			DisplayName = "Back Yard",
-			Center = Vector3.new(-10, 12, 88),
-			Crack = Vector3.new(-21, 16, 80),
-			Normal = Vector3.yAxis,
-		},
-		{
 			DisplayName = "West Wall",
-			Center = Vector3.new(-104, 8, -20),
-			Crack = Vector3.new(-94, 5, -42),
+			Center = Vector3.new(-64, 8, -5),
+			Crack = Vector3.new(-56, 5, -36),
 			Normal = Vector3.xAxis,
 		},
 		{
-			DisplayName = "Cliff Wall",
-			Center = Vector3.new(-104, 12, 64),
-			Crack = Vector3.new(-99, 16, 46),
-			Normal = Vector3.yAxis,
+			DisplayName = "Back Wall",
+			Center = Vector3.new(36, 8, 66),
+			Crack = Vector3.new(24, 5, 58),
+			Normal = -Vector3.zAxis,
+		},
+		{
+			DisplayName = "Corner Wall",
+			Center = Vector3.new(-36, 8, 66),
+			Crack = Vector3.new(-24, 5, 58),
+			Normal = -Vector3.zAxis,
+		},
+		{
+			DisplayName = "Terrace",
+			Center = Vector3.new(0, 14, -20),
+			Crack = Vector3.new(20, 6, -20),
+			Normal = -Vector3.zAxis,
 		},
 		{
 			DisplayName = "Keep",
-			Center = Vector3.new(-70, 38, 62),
-			Crack = Vector3.new(-83, 35, 52),
+			Center = Vector3.new(0, 32, 24),
+			Crack = Vector3.new(-12, 27, 14),
 			Normal = -Vector3.zAxis,
 		},
 	} :: { Section },
@@ -77,8 +77,8 @@ return {
 	},
 
 	-- Kapal musuh membidik tembok yang terdekat, bukan pusatnya: kotak kastil tanpa pantai.
-	Aim = { Center = Vector3.new(-24, 0, 2), HalfX = 78, HalfZ = 84, Height = 10 },
+	Aim = { Center = Vector3.zero, HalfX = 64, HalfZ = 66, Height = 10 },
 
 	-- Barrel Storehouse: selalu ada, tanpa batas slot. Panel menampilkan slot kosong cadangan sebanyak ini.
-	Storehouse = { Offset = Vector3.new(0, 16, 69), SpareSlots = 10 },
+	Storehouse = { Offset = Vector3.new(-29, 12, -9), SpareSlots = 10 },
 }

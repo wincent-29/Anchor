@@ -46,7 +46,7 @@ local function follow(crew: Types.Crew, leader: Vector3?)
 		end
 		local angle = crew.Index * GOLDEN_ANGLE
 		local side = Vector3.new(math.cos(angle), 0, math.sin(angle)) * FollowConfig.Distance
-		Crew.travel(crew, Places.clamp(ground, leader + side), FollowConfig.Spacing)
+		Crew.travel(crew, Places.beside(ground, leader, side), FollowConfig.Spacing)
 	elseif leader and not place and body.Mode == "Land" then
 		Body.stop(body) -- pemain sedang berenang: tunggu di pantai sampai ia naik ke kapal atau pulau
 	else

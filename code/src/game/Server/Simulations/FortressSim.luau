@@ -24,6 +24,11 @@ local function run(config: any, values: { [string]: any }): { SimTypes.Row }
 	local cannonDamage = if cannon then FortMath.damagePerSecond(cannon.Damage, cannon.Reload, values.Cannons) else 0
 	local section = FortMath.sectionHealth(fortress.SectionHealth, if workshop then workshop.HealthPercent else 0)
 	local total = section * #fortress.Sections
+	local gates = config.FortGates
+	local gateHealth = FortMath.sectionHealth(gates.Health, if workshop then workshop.HealthPercent else 0)
+	local skeleton = config.Enemies.Land.Skeleton
+	local skeletonDamage =
+		FortMath.damagePerSecond(skeleton.Damage, skeleton.AttackWindup + skeleton.AttackCooldown, values.Skeletons)
 	local raiderDamage = FortMath.damagePerSecond(raider.Damage, raider.ReloadTime, values.Raiders)
 
 	return {
@@ -44,6 +49,10 @@ local function run(config: any, values: { [string]: any }): { SimTypes.Row }
 			Label = "Wood to Repair Everything",
 			Value = #fortress.Sections * fortress.CrackLevels * fortress.Repair.WoodPerLevel,
 		},
+		{ Label = "GATES", Header = true },
+		{ Label = "HP per Gate", Value = gateHealth },
+		{ Label = "Skeletons: Time to Break a Gate", Text = secondsText(gateHealth, skeletonDamage) },
+		{ Label = "Wood to Rebuild a Gate", Value = gates.DamageLevels * gates.WoodPerLevel },
 	}
 end
 
@@ -59,6 +68,7 @@ return {
 		SimInput.number("CannonLevel", "Cannon Level", Limits.FortLevel),
 		SimInput.number("WorkshopLevel", "Workshop Level", Limits.FortLevel),
 		SimInput.number("Raiders", "Raider Ships", Limits.Raiders),
+		SimInput.number("Skeletons", "Skeletons at a Gate", Limits.Skeletons),
 	},
 	Sections = {
 		builds("Cost (Gold)", 0, 10000, "Cost"),
@@ -66,6 +76,7 @@ return {
 		builds("Seconds Between Shots", 0.1, 60, "Reload"),
 		builds("Workshop Bonus (%)", 0, 500, "HealthPercent"),
 		{ Title = "Health per Wall", Path = "Fortress", Min = 1, Max = 10000, Only = { "SectionHealth" } },
+		{ Title = "Gate", Path = "FortGates", Min = 1, Max = 10000, Only = { "Health", "WoodPerLevel" } },
 	},
 	Run = run,
 } :: SimTypes.Simulation

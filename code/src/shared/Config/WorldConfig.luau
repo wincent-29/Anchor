@@ -9,10 +9,10 @@ return {
 	OceanMargin = 600, -- laut tambahan di luar sel terluar (studs) untuk Terrain Water renang
 
 	Fortress = {
-		Size = Vector3.new(220, 14, 200), -- pulau Fort (puncak = SeaLevel + 4); isinya di FortressLayoutConfig
-		DockOffset = Vector3.new(-3, 0, -138), -- kapal bersandar di samping dermaga, haluan menghadap laut (-Z)
-		BeaconOffset = Vector3.new(-58, 46, 79), -- kaki Beacon relatif permukaan Fort (atap benteng utama)
-		SpawnOffset = Vector3.new(-20, 0, -62), -- di balik gerbang utama, menghadap tangga besar
+		Size = Vector3.new(200, 14, 200), -- pulau Fort (puncak = SeaLevel + 4); isinya di FortressLayoutConfig
+		DockOffset = Vector3.new(17, 0, -138), -- kapal bersandar di samping dermaga, haluan menghadap laut (-Z)
+		BeaconOffset = Vector3.new(12.5, 36, 33), -- kaki Beacon relatif permukaan Fort (atap benteng utama)
+		SpawnOffset = Vector3.new(0, 0, -49), -- di balik gerbang utama, menghadap tangga besar
 	},
 
 	-- Lebar pantai dangkal (beting) di sekeliling pulau greybox.

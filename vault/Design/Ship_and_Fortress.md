@@ -107,7 +107,8 @@ Mirip *mermaid* di *Sea of Thieves*, tetapi pemain masuk ke portal.
 ## 5. Fortress (Layer 1) & Merchant
 - **Jantung Sesi:** Markas tetap di pusat map (Layer 1). Bisa diperbaiki menggunakan **Kayu** dan di-upgrade menggunakan **Gold**. Jika HP Fort mencapai `0`, sesi berakhir (**Kalah**).
 - **Gaya Arsitektur Fortress & Dermaga:** ikuti [[World_Art_Rules]] bagian 5–6 (ukuran, kit modular, interior, kolisi, dermaga kayu). Dengan *footprint* yang sama, visual naik mengikuti level upgrade Fort: palisade kayu → benteng batu potong → citadel bertingkat *(AI)*.
-- **Pertahanan:** Diisi oleh [[Entities_and_AI|Fortress Garrison NPC]]. Musuh Roaming tidak menyerang Fort; yang menyerang hanya **Aggressive Wave** (bila kru kabur ke Fortress) dan **Final Siege** ([[Entities_and_AI]] bagian 2).
+- **Ukuran & denah (greybox 2026-12-19):** ±160 × 140 stud. Tembok 16 stud yang bisa dijalani, 4 bastion di sudut, satu gerbang di depan dermaga, halaman tengah, dan Beacon di teras belakang. Denah: `FortressLayoutConfig`.
+- **Pertahanan:** bangunan pilihan kru di **8 Titik Bangun** (5.3), ditambah oleh [[Entities_and_AI|Fortress Garrison NPC]] (Planned). Musuh Roaming tidak menyerang Fort; yang menyerang hanya **Aggressive Wave** (bila kru kabur ke Fortress) dan **Final Siege** ([[Entities_and_AI]] bagian 2).
 - **HP & perbaikan (greybox 2026-12-13)** *(AI)*: 3000 HP. Titik perbaikan di dekat Merchant: tahan `R`, maksimal 5 Wood per sekali tahan, 1 Wood = 40 HP. Bar HP Fortress hanya muncul saat diserang atau HP-nya baru berubah. Angka di `Config.Fortress`.
 - **Merchant Fort:**
   - Tempat jual Treasure menjadi Gold, beli item/Garrison NPC, dan tukar Resource.
@@ -118,7 +119,7 @@ Mirip *mermaid* di *Sea of Thieves*, tetapi pemain masuk ke portal.
   - **Stok terbatas**, di-reset otomatis setiap **5 menit**.
   - **Merchant di pulau besar (keputusan user 2026-12-13, greybox):** merchant juga muncul di beberapa pulau besar dengan stok lebih terbatas. *(AI)* Pulau Tipe 3, 1–2 per peta; hanya menjual barang, sedangkan Treasure tetap dijual di Fortress.
   - Semua jenis merchant memakai satu sistem; barang, harga, stok, dan letaknya diatur di `Config.Merchant`.
-- **Fort Barrels:** Penyimpanan raw material berkapasitas besar (satu stok bersama, slot jauh lebih banyak daripada kapal).
+- **Penyimpanan Fortress:** satu stok bersama yang dibuka dari bangunan **Storehouse** (5.3), terpisah dari barrel kapal. Slotnya dijumlahkan dari semua Storehouse.
 
 ### 5.1 Blacksmith (keputusan user 2026-12-15, Planned)
 - NPC untuk menaikkan tier tool dengan Upgrade Material + Gold. Aturan tier dan biayanya: [[Systems_and_UX]] bagian 1.1.
@@ -137,3 +138,19 @@ Versi di dalam sesi dari Shipwright Lobby: memperkuat kapal dengan temuan dari p
 - **Berlaku untuk kapal kru** selama sesi, bukan untuk pemain tertentu, dan tidak terbawa ke Lobby.
 - **Kapal hancur:** semua component yang terpasang ikut lepas, mengapung di lokasi tenggelam, dan bisa diambil lagi (bagian 3). *(AI)* Memasang ulang component yang pernah dibayar gratis, supaya kru tidak dihukum dua kali.
 - *(AI)* Component yang tidak dipakai bisa dijual ke Merchant dengan harga rendah, jadi temuan kembar tetap berguna.
+
+### 5.3 Titik Bangun (keputusan user 2026-12-19, greybox)
+Bentuk Fortress tetap, tetapi kru memilih sendiri isi 8 titiknya. Bayar dengan **Gold**. Angka: `FortBuildsConfig`.
+
+| Tempat | Jumlah | Pilihan |
+| :--- | :--- | :--- |
+| Sudut tembok | 4 | `Cannon` (menembak kapal), `Shooter Post` (penjaga menembak kapal & musuh darat), `Chain Net` (memperlambat kapal di dalam pelampung) |
+| Halaman | 3 | `Storehouse` (stok bersama), `Barracks` (penjaga halaman), `Workshop` (memulihkan Fortress & bangunan pelan-pelan) |
+| Gerbang | 1 | `Thick Wall` (Fortress menerima damage lebih kecil), `Spike Gate` (melukai musuh darat di gerbang) |
+
+- **Membangun:** `E` di tiang kuning → pilih di panel → **tahan `E`** untuk menuang Gold sedikit demi sedikit. Boleh dilepas, dilanjutkan, dan **patungan** dengan teman. Cara yang sama untuk naik ke level 2 dan 3.
+- *(AI)* **Mengganti:** `C` di tiang. 50% Gold yang sudah jadi bangunan kembali ke pembayarnya masing-masing; tuangan yang belum jadi kembali penuh. Tombolnya harus ditekan dua kali.
+- *(AI)* **Rusak, bukan hilang:** bangunan ber-HP 0 menjadi gelap dan berhenti bekerja. Perbaiki dengan Wood (tahan `R` di tiang) atau tunggu Workshop. Level tidak turun; isi Storehouse aman.
+- *(AI)* Jaring yang bertumpuk memakai yang terkuat; bangunan lain yang sejenis dijumlahkan.
+- **Blueprint** yang ditemukan di pulau untuk membuka bangunan baru: **setelah MVP**.
+

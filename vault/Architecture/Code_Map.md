@@ -43,6 +43,11 @@
 | Undian isi container atau jatuhan | `World/LootRoller` |
 | Titik spawn pulau, laut kosong | `World/IslandSpots`, `World/SeaFinder` |
 | Model benda, tool, meriam, musuh | `World/PropFactory`, `World/ToolFactory`, `World/CannonFactory`, `Enemies/EnemyFactory` |
+| Tulisan melayang di atas benda | `World/WorldLabel.create` |
+| Stok bersama berslot (kapal, Storehouse) | `World/CrewStock.new(nama, slot)` |
+| Perbaikan dengan Wood dari Backpack | `World/WoodRepair.use` |
+| Layout polos Fortress | data `FortressLayoutConfig`, pembuat `World/FortressLayout` |
+| Memperlambat kapal musuh di suatu tempat | `EnemyShipService:AddSpeedModifier` |
 | Turun dari kursi di kapal bergerak | `World/SeatExit` |
 | Sasaran baru untuk musuh darat | `Enemies/Targets.addSource` |
 | Skala menurut ukuran kru | `CrewScaling` |
@@ -54,6 +59,7 @@
 | :--- | :--- |
 | Musuh baru | 1 entri `EnemiesConfig` |
 | Tool baru | 1 entri `ToolsConfig` + bentuk di `ToolFactory` |
+| Bangunan Titik Bangun | 1 entri `FortBuildsConfig.Builds` + nama di `Categories` + bentuk di `Fort/BuildModels` (perilaku baru: `Fort/Defenses`) |
 | Barang Shop Lobby | 1 entri `ShopConfig.Catalog` |
 | Alat di panel DEV | 1 entri `HANDLERS` di `DevService` + 1 tombol di `DevPanelController` |
 | Tab di panel SIM | 1 modul di `Simulations/` (kotak angka: `SimInput.number`) + `TABS` di `SimService` |

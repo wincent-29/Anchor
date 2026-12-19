@@ -28,7 +28,7 @@ Struktur Layer (3 Layer):        Contoh Hasil Generate:
 3. **Smart Prefab Placement:** Isi setiap grid `[I]` dari daftar prefab pulau secara terkontrol — hindari menempatkan prefab pulau yang identik bersebelahan dan sesuaikan tingkat kesulitan/kualitas dengan nomor layer (makin luar makin bagus & berbahaya).
 
 ### 2.1 Detail Algoritma Implementasi *(AI)*
-- **Koordinat:** axial `(q, r)` pointy-top (`GameShared/HexGrid`). Layer `N` = cincin berjarak `N - 1`. Dunia: `x = R·√3·(q + r/2)`, `z = R·1.5·r`, dengan `R = Config.World.Map.HexRadius = 320` stud (peta 4 layer ≈ 4000 stud).
+- **Koordinat:** axial `(q, r)` pointy-top (`GameShared/HexGrid`). Layer `N` = cincin berjarak `N - 1`. Dunia: `x = R·√3·(q + r/2)`, `z = R·1.5·r`, dengan `R = Config.World.Map.HexRadius = 960` stud (peta 4 layer ≈ 12.000 stud; 3× lebih jauh sejak 2026-12-19, keputusan user).
 - **Seed deterministik:** server membuat 1 seed per sesi (`Workspace.MapSeed`; `Map.DebugSeed` untuk mengulang peta). Generator (`GameServer/Map/MapGenerator`) hanya menghasilkan **data** lalu `WorldService` membangun Instance-nya.
 - **Final Island dulu:** dipilih acak di layer terluar; 2 tetangga cincinnya dipaksa `[~]` (ruang vessel penjaga). Final ikut dihitung di kuota layer terluar.
 - **Penempatan pulau menyebar:** sel dipilih satu per satu dengan bobot `1 / (1 + tetanggaPulau × 1.6)` (tetangga dari layer dalam dihitung setengah) agar pulau tidak bergerombol di satu sisi.

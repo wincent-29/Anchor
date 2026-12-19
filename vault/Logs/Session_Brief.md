@@ -6,20 +6,21 @@
 Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar dengan satu kapal menaklukkan lautan hexagonal berlapis sambil mempertahankan Fortress sampai **Final Siege**. Arsitektur **2-Place**: **Lobby** (16 pemain) → **Main Game** (private server per kru). Indeks GDD: [[00_Start_Here]].
 
 ## 2. Posisi Sekarang
-- **Terakhir:** perapihan kode (modul bersama, lihat [[Code_Map]]) dan Aggressive Wave diundi acak.
+- **Terakhir:** Fortress baru (layout polos ±160 × 140) dengan 8 Titik Bangun, jarak peta 3×, kecepatan kapal 2×.
 - **Lobby, sudah jalan:** pulau & bangunan 3D, dermaga 16 slip, Play Menu + Staging + teleport ke Main Game, HUD, Shop 3D tab Ship (pembelian belum ada), Sprint.
 - **Lobby, belum ada:** NPC, data leaderboard & patung (`LB-17`), Training Dummy (`LB-18`), teleport `My Ship`/`Main Hub` (`LB-19`), pembelian di Shop.
-- **Main Game, sudah jalan (greybox):** kapal & ombak, peta hex, Beacon, kabut, resource & panel slot, Treasure, isi pulau, Merchant & Gold, combat (meriam, hull, senjata, musuh), Aggressive Wave, HP Fortress, tumbang & revive, Ship Crew AI tahap 1, skala kru, mode aktivitas, panel DEV (`F2`) & SIM (`F3`).
-- **Main Game, belum ada:** Final Siege & boss (kondisi menang/kalah), kembali ke Lobby, Garrison NPC, upgrade Fortress, Blacksmith, Shipwright, misi Beacon, event laut, Black Pearl Chest, sinematik layer terbuka, sisa Crew AI ([[Dynamic_Algorithms]] 4.7).
+- **Main Game, sudah jalan (greybox):** kapal & ombak, peta hex, Beacon, kabut, resource & panel slot, Treasure, isi pulau, Merchant & Gold, combat (meriam, hull, senjata, musuh), Aggressive Wave, HP Fortress, Titik Bangun ([[Ship_and_Fortress]] 5.3), tumbang & revive, Ship Crew AI tahap 1, skala kru, mode aktivitas, panel DEV (`F2`) & SIM (`F3`).
+- **Main Game, belum ada:** Final Siege & boss (kondisi menang/kalah), kembali ke Lobby, Garrison NPC, Blacksmith, Shipwright, misi Beacon, event laut, Black Pearl Chest, sinematik layer terbuka, sisa Crew AI ([[Dynamic_Algorithms]] 4.7).
 - **Multiplayer Scaling** jangan ditandai selesai tanpa persetujuan user.
 
 ## 3. Kerjakan Berikutnya
 > Lapor prompt yang diperjelas + pendekatan, lalu tunggu persetujuan (`AGENTS.md` bagian 2).
 
+- **Menunggu persetujuan user:** layout Fortress. Setelah setuju → model Blender 1:1 ([[Content_Workflow]] 2.4). Cara mencoba: panel DEV bagian `FORTRESS`.
 - **Menunggu penilaian user** (rincian & file Config-nya di [[System_Notes]] 4): Shop 3D, kapal awal, laut, dunia Lobby, skala kru, kabut, combat, revive, Aggressive Wave, Crew AI.
 - **Butuh user:** tes teleport live 1–2 pemain; batas pemain Main Game 50 → 8 di Creator Dashboard; titik spawn pulau dari `SPAWN POINTS`; formulir Shovel, Flintlock, component, dan Role ([[Content_Workflow]]).
 - **Belum dites:** 3+ pemain, HP & gamepad, mode selain Easy.
-- **Antrian agen:** `LB-18`, UI Hall of Fame (Figma, Style C), NPC Lobby, `LobbyStation` & `LB-19`. Usulan fitur besar berikutnya *(AI)*: Final Siege.
+- **Antrian agen:** `LB-18`, UI Hall of Fame (Figma, Style C), NPC Lobby, `LobbyStation` & `LB-19`. Urutan yang disepakati: Fortress → Final Siege → layout pulau Tipe 1.
 - **Desain siap, belum ada kode:** Blacksmith & tier tool ([[Systems_and_UX]] 1.1), Shipwright Fortress ([[Ship_and_Fortress]] 5.1–5.2), tier tool menurut urutan pulau ([[Dynamic_Algorithms]] 3.4).
 
 ## 4. Cara Kerja Praktis

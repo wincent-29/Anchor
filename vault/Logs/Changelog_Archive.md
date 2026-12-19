@@ -4,6 +4,13 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-18 — Prototype Ship Crew AI, Tahap 1 (greybox)
+- **Tipe:** fitur (baru: `game/Server/CrewAi/`, `CrewAiService`, `CrewAiController`, `AICrewConfig`, `Enemies/Targets`, `CrewAiSim`, Remote `CrewAiAction`; diubah: `LandBrain`, `EnemyService`, `LifeService`, `HullService`, `ContainerService`, `CombatService`, `WeaponService`, panel DEV & `SIM`).
+- **Isi:** AI bekerja sendiri di dek (menambal lubang, berkeliling), ikut turun ke pulau, melawan, melindungi lalu me-revive, mundur saat HP rendah, dan bisa ditolong pemain (`H`). Perintah lewat `T` di dekat AI atau kartu di kiri layar: `Follow Me`, `Guard Ship`, `Loot Here`, `Return to Ship`, + `All Aboard`. Ukuran kru untuk kesulitan tidak berubah.
+- **Usulan *(AI)*:** sesudah `All Aboard`, AI kembali `Follow` sendiri begitu pemain naik.
+- **Cara mencoba:** panel DEV bagian `CREW AI`. AI belum muncul sendiri (`AICrewConfig.StartingCrew` kosong).
+- **Teruji (Play, 1 pemain, PC):** semua di atas, AI tetap di dek pada 30 kn, loot disetor ke kapal, Gold dari kill AI, tab `SIM`. **Belum:** 2+ pemain, HP & gamepad, angka balancing. **Belum dibuat:** daftar Tahap 2 di [[Dynamic_Algorithms]] 4.7.
+
 ## 2026-12-18 — Desain: Ship Crew AI Ikut ke Pulau & Perintah Kru (belum ada kode)
 - **Tipe:** desain (diubah: [[Entities_and_AI]] 1 & 1.1 baru, [[Dynamic_Algorithms]] 4.7, [[Systems_and_UX]] 2, [[Classes_and_Buffs]] 2, [[Config_Design]]).
 - **Keputusan user:** semua Crew AI boleh turun ke pulau (sebelumnya hanya di kapal); 1 Crew AI starter gratis; AI **tidak** dihitung dalam kesulitan dinamis (1 pemain + 4 AI = 1 pemain tanpa AI); AI tidak bisa mengambil tool dan memakai paket tool tetap per Role; ada perintah lewat Action Menu (mis. loot lalu bawa ke kapal); target utama intuitif dan gampang dikuasai.

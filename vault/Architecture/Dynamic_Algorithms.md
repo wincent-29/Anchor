@@ -38,6 +38,7 @@ Catatan semua algoritma yang membuat permainan menyesuaikan diri: AI musuh, pemb
 | C6  | Quickjoin & SOS Beacon                                       | **Rencana**               | [[Systems_and_UX]] 4                                                                                | -                                             |
 | C7  | Ship Crew AI                                                 | **Sebagian**              | Tahap 1 (greybox) di `Server/CrewAi`; sisa pekerjaan di 4.7                                         | Tab `Crew AI`                                 |
 | C8  | Fortress Garrison NPC                                        | **Rencana**               | [[Entities_and_AI]] 1                                                                               | -                                             |
+| C8b | Pertahanan Titik Bangun Fortress | **Sudah jalan** (greybox) | `Server/Fort/{Defenses,FortMath}`; bagian 4.8b | Tab `Fortress` |
 | C9  | Final Siege & boss                                           | **Rencana**               | [[Entities_and_AI]] 2                                                                               | -                                             |
 | C10 | Event laut (badai, kabut tebal, Kraken)                      | **Rencana**               | [[Map_and_Exploration]] 6                                                                           | -                                             |
 | C11 | Gacha Reroll Stats & Proficiency                             | **Rencana**               | [[Core_Loop_and_Progression]] 6                                                                     | -                                             |
@@ -80,9 +81,9 @@ Musuh mengambil keputusan tiap `0,15` detik dengan urutan:
 
 | Keadaan           | Pirate Sloop (Roaming) | Raider Sloop (wave)        |
 | :---------------- | :--------------------- | :------------------------- |
-| Mulai mengejar    | 260 stud               | 1000 stud                  |
-| Berhenti mengejar | 420 stud               | 2000 stud                  |
-| Kecepatan kejar   | 20                     | 27 (`StarterShip` 30)      |
+| Mulai mengejar    | 450 stud               | 3000 stud                  |
+| Berhenti mengejar | 700 stud               | 5000 stud                  |
+| Kecepatan kejar   | 40                     | 54 (`StarterShip` 60)      |
 | Masuk Layer 1     | Tidak pernah           | Boleh                      |
 | Sasaran           | Kapal pemain           | Kapal pemain atau Fortress |
 
@@ -91,11 +92,11 @@ Musuh mengambil keputusan tiap `0,15` detik dengan urutan:
 tarikan = clamp((jarak − jarakIdeal) / (jarakIdeal × 0,5), −1, 1,5)
 arah    = garisSinggung − arahRadial × tarikan
 ```
-Jarak ideal 110 stud. Di luar `1,4 × jarakIdeal` kapal memakai kecepatan penuh; lebih dekat dari itu kecepatannya mengikuti target.
+Jarak ideal 110 stud (ke Fortress: dihitung dari tepi terdekatnya, bukan tengahnya). Di luar `1,4 × jarakIdeal` kapal memakai kecepatan penuh; lebih dekat dari itu kecepatannya mengikuti target.
 
 **Menembak** bila jarak ≤ 190 stud dan target berada dalam ±42° dari sisi lambung. Bidikan memperkirakan posisi target saat peluru sampai, lalu diacak sejauh maksimal 16 stud supaya tidak selalu kena.
 
-**Menghindari rintangan.** Kapal memeriksa titik 35, 70, dan 105 stud di depan. Bila terhalang daratan, layer terlarang, atau kapal lain, ia mencoba arah ±25°, ±50°, ±80°, ±120°. Bila semuanya buntu, ia berbalik pelan.
+**Menghindari rintangan.** Kapal memeriksa titik 45, 90, dan 140 stud di depan. Bila terhalang daratan, layer terlarang, atau kapal lain, ia mencoba arah ±25°, ±50°, ±80°, ±120°. Bila semuanya buntu, ia berbalik pelan.
 
 **Anti-menumpuk:**
 - Pengejar dibagi ke 2 jalur (110 dan 150 stud), masuk ke jalur yang paling sepi, dan memutar searah.
@@ -168,7 +169,7 @@ Persediaan mengubah Easy dari 1 ke 3 kapal, sedangkan Hard tetap 2 kapal.
 
 - **Syarat undian:** kapal di Layer 2 atau lebih luar, dan semua pemain dalam 80 stud dari kapal.
 - **Pertanda samar *(AI)*:** muncul sekali saat syarat undian pertama kali terpenuhi setelah waktu aman.
-- **Titik muncul:** mulai dari arah Fortress pada jarak 240 stud, lalu melebar ke samping sampai ke belakang bila tempatnya terhalang. Jarak antar kapal minimal 50 stud.
+- **Titik muncul:** mulai dari arah Fortress pada jarak 360 stud, lalu melebar ke samping sampai ke belakang bila tempatnya terhalang. Jarak antar kapal minimal 50 stud.
 - **Hukuman kabur:** begitu kapal pemain masuk Layer 1, separuh wave (dibulatkan ke atas) menyerang Fortress.
 - **Selesai** bila semua kapal wave kalah, kapal pemain tenggelam, atau sudah 5 menit.
 - Setelah selesai, waktu aman (A3) mulai lagi.
@@ -224,11 +225,11 @@ Bias positif condong ke jumlah banyak, negatif ke jumlah sedikit.
 
 | Layer | Peluang per sel | Maksimal kapal |
 | :---: | :---: | :---: |
-| 2 | 50% | 3 |
-| 3 | 60% | 5 |
-| 4 | 75% | 6 |
+| 2 | 80% | 5 |
+| 3 | 80% | 8 |
+| 4 | 85% | 10 |
 
-- **Muncul lagi hanya bila pemain jauh:** musuh darat setelah 240 detik dan 90 stud; kapal setelah 300 detik dan 350 stud. Kapal wave tidak muncul lagi.
+- **Muncul lagi hanya bila pemain jauh:** musuh darat setelah 240 detik dan 90 stud; kapal setelah 300 detik dan 700 stud. Kapal wave tidak muncul lagi.
 
 ### 2.9 Kerusakan, Kebocoran, & Pemulihan Kapal (A9)
 **Config:** `HullConfig` dan `ShipsConfig.Stats`. Aturan user: [[Ship_and_Fortress]] 2.
@@ -452,6 +453,15 @@ Di luar folder itu: `Services/CrewAiService` (kontrak Attribute & Remote), `Enem
 ### 4.8 Fortress Garrison NPC (C8)
 - **Desain:** penjaga Fort per sesi dengan logika sederhana tanpa gimmick, dibagi menjadi beberapa role sendiri (bukan role pemain). Tujuannya supaya pemain tidak kewalahan di tier tinggi. Versi *rescue* sedikit lebih kuat daripada versi beli Gold.
 - **Saran *(AI)*:** jaga pos masing-masing, tembak musuh terdekat dalam jangkauan, dan jangan mengejar keluar Fort.
+
+### 4.8b Pertahanan Titik Bangun (C8b, sudah dibuat, greybox)
+**Config:** `FortBuildsConfig`. Perilaku: `Server/Fort/Defenses`. Aturan main: [[Ship_and_Fortress]] 5.3.
+- **Cannon:** kapal musuh terdekat di antara 70 stud dan jangkauannya. Bidikan memakai posisi kapal saat peluru sampai, lalu diacak sejauh `Spread`.
+- **Shooter Post & Barracks:** tiap penjaga menembak musuh terdekat (darat atau kapal) yang tidak terhalang tembok.
+- **Chain Net:** kecepatan target kapal musuh × `1 − SlowPercent`.
+- **Spike Gate:** damage ke semua musuh darat dalam jangkauan tiap `Reload` detik.
+- Kill dari bangunan tidak dihitung sebagai kill pemain.
+- **Simulasi:** tab `Fortress` (harga, waktu menenggelamkan Raider, daya tahan); hitungannya di `Fort/FortMath`.
 
 ### 4.9 Final Siege & Boss (C9)
 - **Desain:** dimulai saat Global Timer habis, atau saat kru memanggilnya lewat voting `Summon Siege` yang terbuka setelah Beacon Final Island menyala (keputusan user 2026-12-18). Satu-satunya serangan yang bisa menghancurkan Fortress *(AI)*. Menang = boss kalah; kalah = HP Fort 0.

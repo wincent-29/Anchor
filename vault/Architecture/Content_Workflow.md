@@ -33,7 +33,7 @@ Bila catatan bertentangan dengan isian, **catatan yang dipakai** dan agen menyeb
 | Jenis | Isi sketsa |
 |---|---|
 | Kapal, musuh, tool, komponen | Samping, depan, belakang, atas, perspektif + komponen terpisah + pembanding pemain 5 stud |
-| Pulau, bangunan | Denah atas berlabel (jalur, titik spawn, landmark), siluet dari laut, perspektif |
+| Pulau, Fortress, bangunan | **Layout polos yang bisa dijalani di game**, bukan gambar (2.4) |
 | Event, mode | Diagram alur: pemicu → kejadian → akhir → hadiah |
 | Class, kru AI, buff, NPC Fort | Kartu ringkas (kemampuan, angka per level) + contoh hitungan; tambah sketsa bentuk bila punya model baru |
 
@@ -50,6 +50,21 @@ Isian baru ditambahkan ke formulir bila salah satu terjadi:
 4. sistem baru di game butuh datanya.
 
 Agen langsung menambahkannya di file ini, memberi tanda **(baru)** saat formulir berikutnya dikirim, dan mencatatnya di bagian 5. Isian yang tiga kali berturut-turut dikosongkan user dipindah ke nilai bawaan *(AI)*. Maksimal **±15 baris** per formulir supaya tetap cepat diisi.
+
+### 2.4 Pulau & Fortress: Layout Polos Dulu (keputusan user 2026-12-19)
+Untuk pulau, Fortress, dan bangunan besar, langkah 3 (sketsa gambar) diganti **layout polos yang bisa dijalani di dalam game**. Ukuran dan serunya tempat hanya bisa dinilai dengan berjalan di sana.
+
+1. **Formulir** (3 + 4.3), lalu ringkasan singkat denah: zona, jalur, landmark, titik spawn, titik bangun.
+2. **Layout polos di Main Game:** balok dan tanjakan polos **tanpa tekstur & tanpa model**, ditulis sebagai data di `Config` (contoh: `FortressLayoutConfig` + `World/FortressLayout`). Warna abu-abu hanya untuk membedakan lantai, tembok, dan tanjakan. Bagian penting diberi tulisan.
+3. **Cek agen sebelum diserahkan:**
+   - [ ] semua tempat bisa dicapai jalan kaki, tanjakan ≤ 35°, dan tidak ada celah tempat pemain terjebak;
+   - [ ] pintu & lorong ≥ 12 stud, lantai berjalan ≥ 8 stud;
+   - [ ] kapal bisa berlabuh tanpa menabrak, dan pemain bisa naik-turun;
+   - [ ] fitur yang sudah ada (Beacon, Merchant, peti, musuh, titik bangun) berfungsi di letak barunya;
+   - [ ] waktu jalan dari dermaga ke titik terjauh dicatat.
+4. **User berjalan di sana** lalu menilai ukuran, jarak, dan serunya. Ulangi 2–4 sampai user bilang setuju. **Dilarang membuat model sebelum itu.**
+5. **Model Blender skala 1:1** dari layout yang disetujui: posisi, ukuran, dan jalur tidak berubah; hanya bentuk, bahan, dan detail. Aturan bentuk: [[World_Art_Rules]] 5–6.
+6. **Pasang** menggantikan balok polos, jalankan lagi cek langkah 3, lalu catat (langkah 6 di tabel).
 
 ## 3. Formulir Umum (dipakai semua jenis)
 > **Cara isi:** tulis sesingkat mungkin. **Kosong = terserah agen.** Baris yang tidak relevan dihapus agen sebelum dikirim.
@@ -212,6 +227,7 @@ Bentuk saat dibawa (peti / gulungan / balok, dll.):
 | 2026-12-14 | Semua | Versi pertama |
 | 2026-12-14 | Kapal | `Jumlah layar` dan `Jumlah barrel` ditanya sejak awal, karena sketsa `StarterShip` direvisi soal itu |
 | 2026-12-15 | Tool, Tier Tool (baru), Ship Component Sesi (baru) | Tool punya 3 tier dengan active skill opsional di Tier 3, dan kapal bisa diperkuat selama sesi. Isian "Tier & layer ditemukan" dihapus karena tier mengikuti urutan pulau |
+| 2026-12-19 | Pulau | Sketsa gambar diganti layout polos di dalam game (2.4) |
 
 ## 6. Contoh Terisi (`StarterShip`)
 ```

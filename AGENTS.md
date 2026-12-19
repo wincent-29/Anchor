@@ -12,7 +12,7 @@ Satu-satunya sumber aturan AI di workspace ini (`CLAUDE.md` hanya mengimpor `@AG
   - Cek fitur sudah ada / riwayat → `code/src/` + `vault/Logs/Changelog.md` (lama: `Changelog_Archive.md`)
   - Kode, Rojo, Config → `vault/Architecture/Rojo_and_MCP_Workflow.md`, `Config_Design.md`
   - **3D dunia & terrain** (pulau, tebing, vegetasi, bangunan, dermaga) → **`vault/Architecture/World_Art_Rules.md`** (aturan baku, wajib) + `Asset_Pipeline.md` bagian D
-  - **Membuat/melanjutkan isi `Content_Lists/`** (kapal, komponen, pulau, musuh, tool, event, class, dll.) → **`vault/Architecture/Content_Workflow.md`** (wajib): kirim formulirnya dulu → sketsa → model → pasang
+  - **Membuat/melanjutkan isi `Content_Lists/`** (kapal, komponen, pulau, musuh, tool, event, class, dll.) → **`vault/Architecture/Content_Workflow.md`** (wajib): kirim formulirnya dulu → sketsa → model → pasang. **Pulau & Fortress:** layout polos yang bisa dijalani di game dulu, model baru dibuat setelah user setuju (bagian 2.4)
   - UI & impor aset → `vault/Architecture/Asset_Pipeline.md`
   - Mekanik & konten → `vault/Design/` dan `vault/Content_Lists/` terkait
   - Kontrak greybox/aset atau bug → `vault/Logs/Design_Backlog.md`, `vault/Logs/Bugs.md`, `vault/Logs/Inbox.md`

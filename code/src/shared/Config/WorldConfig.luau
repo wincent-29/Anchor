@@ -3,6 +3,8 @@
 -- (vault Design/Map_and_Exploration, Ship_and_Fortress bagian 5).
 -- Pulau masih GREYBOX (prefab = ukuran + warna) sampai aset final ada. Angka awal *(AI)*.
 
+local Plan = require(script.Parent.Plans.FortressPlan)
+
 return {
 	SeaLevel = 0, -- tinggi permukaan air (Y)
 	OceanDepth = 40,
@@ -10,9 +12,9 @@ return {
 
 	Fortress = {
 		Size = Vector3.new(200, 14, 200), -- pulau Fort (puncak = SeaLevel + 4); isinya di FortressLayoutConfig
-		DockOffset = Vector3.new(17, 0, -138), -- kapal bersandar di samping dermaga, haluan menghadap laut (-Z)
-		BeaconOffset = Vector3.new(12.5, 36, 33), -- kaki Beacon relatif permukaan Fort (atap benteng utama)
-		SpawnOffset = Vector3.new(0, 0, -49), -- di balik gerbang utama, menghadap tangga besar
+		DockOffset = Plan.Places.Dock.Position, -- kapal bersandar di samping dermaga, haluan menghadap laut (-Z)
+		BeaconOffset = Plan.Places.Beacon.Position, -- kaki Beacon relatif permukaan Fort (atap benteng utama)
+		SpawnOffset = Plan.Places.Spawn.Position, -- di balik gerbang utama, menghadap tangga besar
 	},
 
 	-- Lebar pantai dangkal (beting) di sekeliling pulau greybox.

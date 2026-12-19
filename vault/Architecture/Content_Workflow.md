@@ -55,7 +55,7 @@ Agen langsung menambahkannya di file ini, memberi tanda **(baru)** saat formulir
 Untuk pulau, Fortress, dan bangunan besar, langkah 3 (sketsa gambar) diganti **layout polos yang bisa dijalani di dalam game**. Ukuran dan serunya tempat hanya bisa dinilai dengan berjalan di sana.
 
 1. **Formulir** (3 + 4.3), lalu ringkasan singkat denah: zona, jalur, landmark, titik spawn, titik bangun.
-2. **Layout polos di Main Game:** balok dan tanjakan polos **tanpa tekstur & tanpa model**, ditulis sebagai data di `Config` (contoh: `FortressLayoutConfig` + `World/FortressLayout`). Warna abu-abu hanya untuk membedakan lantai, tembok, dan tanjakan. Bagian penting diberi tulisan.
+2. **Layout polos di Main Game:** balok dan tanjakan polos **tanpa tekstur & tanpa model**, ditulis sebagai data di `Config/Plans` (contoh: `FortressPlan` + `World/FortressLayout`) dan ditampilkan di place design supaya user bisa menggesernya sendiri ([[Rojo_and_MCP_Workflow]] 5). Warna abu-abu hanya untuk membedakan lantai, tembok, dan tanjakan. Bagian penting diberi tulisan.
 3. **Cek agen sebelum diserahkan:**
    - [ ] semua tempat bisa dicapai jalan kaki, tanjakan ≤ 35°, dan tidak ada celah tempat pemain terjebak;
    - [ ] pintu & lorong ≥ 12 stud, lantai berjalan ≥ 8 stud;

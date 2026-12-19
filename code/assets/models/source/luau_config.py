@@ -1,6 +1,6 @@
 # Membaca file Config Luau sederhana (tabel, Vector3, fungsi lokal, for) menjadi JSON, supaya skrip Blender memakai
 # angka yang sama dengan game. Pakai: python luau_config.py <config.luau> <keluar.json>
-import re, sys, math, json
+import re, sys, os, math, json
 TOK = re.compile(r'''\s+|--[^\n]*|(?P<n>\d+\.?\d*)|(?P<s>"[^"]*")|(?P<i>[A-Za-z_]\w*)|(?P<o>::|->|==|~=|<=|>=|\.\.|[-+*/%#(){}\[\],;.:=<>|?&])''')
 class V3:
     def __init__(s, x=0., y=0., z=0.): s.X, s.Y, s.Z = float(x), float(y), float(z)
@@ -148,8 +148,10 @@ def plain(v):
     if isinstance(v, Any): return v.n
     if isinstance(v, dict): return [plain(x) for x in v.values()] if v and all(not isinstance(k, str) for k in v) else {str(k): plain(x) for k, x in v.items()}
     return v
-def load(path):
-    g = Env(GLOBAL)
+def raw(path):
+    g = Env(GLOBAL); g['script'] = Any('script')   # require(script.Parent.A.B) = file A/B.luau di folder yang sama
+    g['require'] = lambda a: raw(os.path.join(os.path.dirname(path), *a.n.split('.')[2:])+'.luau')
     try: run(P(open(path, encoding='utf8').read()).block(), g)
-    except Ret as r: return plain(r.args[0])
+    except Ret as r: return r.args[0]
+def load(path): return plain(raw(path))
 if __name__ == '__main__': json.dump(load(sys.argv[1]), open(sys.argv[2], 'w'))

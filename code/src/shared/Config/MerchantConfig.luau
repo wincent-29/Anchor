@@ -4,6 +4,8 @@
 -- * Merchant baru   = 1 entri di Merchants, lalu tentukan letaknya di Fortress / Islands.
 -- * Stok milik bersama (semua pemain) dan terisi penuh lagi tiap Balancing.MerchantResetInterval detik.
 
+local Plan = require(script.Parent.Plans.FortressPlan)
+
 -- Kind = cara barang diberikan ke pembeli (GRANTERS di MerchantService). "Resource": Item = nama resource.
 export type Good = { DisplayName: string, Kind: string, Item: string, Price: number }
 export type MerchantInfo = {
@@ -46,7 +48,7 @@ return {
 	} :: { [string]: MerchantInfo },
 
 	-- Merchant tetap di Fortress. Offset dari pusat permukaan Fort (studs); dermaga ada di arah -Z.
-	Fortress = { Merchant = "Fortress", Offset = Vector3.new(20, 0, -48) },
+	Fortress = { Merchant = "Fortress", Offset = Plan.Places.Merchant.Position },
 
 	-- Merchant acak di pulau. Chance = peluang per pulau menurut tipenya (tipe tanpa entri = tidak pernah).
 	Islands = {

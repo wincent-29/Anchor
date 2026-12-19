@@ -1,8 +1,8 @@
--- Perakit Fortress (GM-25) & gerbangnya (GM-26). Dijalankan sekali di mode Edit pada Main Game, sesudah aset
+-- Perakit Fortress (GM-25) & gerbangnya (GM-26). Dijalankan di mode Edit pada Main Game (dan design), sesudah aset
 -- "FortressKit" (94744393501873) dan AO_PalmTall / AO_PalmTwin / AO_TropicalBush dimasukkan ke Workspace.
 -- Bukan skrip game. Hasil: ServerStorage.Assets.Fortress (titik asal = pusat permukaan tanah Fort) dan
 -- ServerStorage.Assets.FortGates.<Outer|Inner>.<Leaf|Broken> (titik asal = engsel bawah, daun membentang ke +X).
--- Mesh hanya tampilan; kolisi tetap balok FortressLayoutConfig. Lamps & Decor: keluaran source/fortress.py
+-- Mesh hanya tampilan; kolisi tetap balok FortressPlan. Lamps: keluaran source/fortress.py
 -- (FortressExtras.json), salin ulang bila skrip itu dijalankan lagi.
 
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
@@ -61,23 +61,8 @@ local LAMPS = {
 	{ 5.5, 5.3, -110, 0.85, 1 },
 }
 
--- { aset, x, y, z, skala, putaran }
-local DECOR = {
-	{ "AO_TropicalBush", -30.2, 0.85, -21.5, 0.4, -20 },
-	{ "AO_TropicalBush", -35.5, 0.85, -21.4, 0.5, -110 },
-	{ "AO_TropicalBush", 30.2, 0.85, -21.5, 0.4, 20 },
-	{ "AO_TropicalBush", 35.5, 0.85, -21.4, 0.5, 110 },
-	{ "AO_TropicalBush", -96.21, -0.2, -93.88, 1.05, 124 },
-	{ "AO_PalmTall", -102.25, -1.07, 52.32, 0.92, 288 },
-	{ "AO_TropicalBush", -92.04, -0.2, 51.9, 0.94, 219 },
-	{ "AO_PalmTwin", -68.58, -0.2, 95.81, 0.87, 124 },
-	{ "AO_TropicalBush", -50.95, -0.2, 91, 0.94, 60 },
-	{ "AO_PalmTall", 80.76, -0.2, 79.64, 0.99, 34 },
-	{ "AO_TropicalBush", 95.76, -0.2, 83.63, 0.71, 335 },
-	{ "AO_PalmTwin", 88.6, -0.2, 15.33, 0.99, 215 },
-	{ "AO_TropicalBush", 96.08, -0.2, 10.94, 0.93, 109 },
-	{ "AO_TropicalBush", 78.02, -2.29, -105.39, 0.99, 241 },
-}
+-- Cetakan tanaman; letak tiap salinannya di Plans/FortressPlan.Decor (dipasang World/FortressLayout).
+local PLANTS = { "AO_TropicalBush", "AO_PalmTall", "AO_PalmTwin" }
 -- Pusat tiap mesh tanaman dari pangkalnya (sama dengan prefab di Lobby).
 local PLANT_PARTS = {
 	Palm_TrunkAndCoconuts = Vector3.new(0.85, 10.29, 0),
@@ -180,10 +165,10 @@ local function addLamps(parent: Instance)
 end
 
 local function addDecor(parent: Instance)
-	for _, plant in DECOR do
-		local copy = newModel(plant[1])
+	for _, name in PLANTS do
+		local copy = newModel(name)
 		origin(copy, "Root")
-		for _, source in pick(plant[1]):GetDescendants() do
+		for _, source in pick(name):GetDescendants() do
 			if source:IsA("MeshPart") then
 				local part = source:Clone()
 				part.CFrame = CFrame.new(PLANT_PARTS[part.Name])
@@ -191,8 +176,6 @@ local function addDecor(parent: Instance)
 				part.Parent = copy
 			end
 		end
-		copy:ScaleTo(plant[5])
-		copy:PivotTo(CFrame.new(plant[2], plant[3], plant[4]) * CFrame.Angles(0, math.rad(plant[6]), 0))
 		copy.Parent = parent
 	end
 end

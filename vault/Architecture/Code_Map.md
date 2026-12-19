@@ -54,7 +54,8 @@
 | Penghalang yang bisa dijebol musuh darat | `Enemies/Barriers.add({ Part, IsBlocking, Damage })` |
 | Jalur musuh darat yang naik-turun | `Enemies/Route.follow`; titik jalur tercapai: `Utils/Flat.reached` |
 | Meriam di luar kapal | `CannonService:Install(model, posisi, stats)` |
-| Layout polos Fortress | data `FortressLayoutConfig`, pembuat `World/FortressLayout` |
+| Layout polos Fortress | data `Config/Plans/FortressPlan` (diedit di place design), pembuat `World/FortressLayout` |
+| Data ↔ Part yang bisa digeser user | `src/design/{PlanParts,PlanDiff}`, penulis file `tools/design_plan.py` ([[Rojo_and_MCP_Workflow]] 5) |
 | Memperlambat kapal musuh di suatu tempat | `EnemyShipService:AddSpeedModifier` |
 | Turun dari kursi di kapal bergerak | `World/SeatExit` |
 | Sasaran baru untuk musuh darat | `Enemies/Targets.addSource` |

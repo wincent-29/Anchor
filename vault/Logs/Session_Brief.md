@@ -6,7 +6,7 @@
 Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar dengan satu kapal menaklukkan lautan hexagonal berlapis sambil mempertahankan Fortress sampai **Final Siege**. Arsitektur **2-Place**: **Lobby** (16 pemain) → **Main Game** (private server per kru). Indeks GDD: [[00_Start_Here]].
 
 ## 2. Posisi Sekarang
-- **Terakhir:** model 3D Fortress & 4 gerbang berayun terpasang di Main Game (`GM-25`, `GM-26`), jalur & logika tidak berubah. Menunggu penilaian user. Meriam, Merchant, dan tiang bangunan masih greybox.
+- **Terakhir:** place ketiga `design` berisi Fortress yang bisa digeser user ([[Rojo_and_MCP_Workflow]] 5). Bila user bilang **"sync"**, ikuti bagian itu. Pulau belum dimasukkan. Sebelumnya: model 3D Fortress & 4 gerbang berayun terpasang di Main Game (`GM-25`, `GM-26`), jalur & logika tidak berubah. Menunggu penilaian user. Meriam, Merchant, dan tiang bangunan masih greybox.
 - **Lobby, sudah jalan:** pulau & bangunan 3D, dermaga 16 slip, Play Menu + Staging + teleport ke Main Game, HUD, Shop 3D tab Ship (pembelian belum ada), Sprint.
 - **Lobby, belum ada:** NPC, data leaderboard & patung (`LB-17`), Training Dummy (`LB-18`), teleport `My Ship`/`Main Hub` (`LB-19`), pembelian di Shop.
 - **Main Game, sudah jalan (greybox):** kapal & ombak, peta hex, Beacon, kabut, resource & panel slot, Treasure, isi pulau, Merchant & Gold, combat (meriam, hull, senjata, musuh), Aggressive Wave, HP, bangunan & gerbang Fortress ([[Ship_and_Fortress]] 5.3–5.4), tumbang & revive, Ship Crew AI tahap 1, skala kru, mode aktivitas, panel DEV (`F2`) & SIM (`F3`).
@@ -21,12 +21,12 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 - **Menunggu penilaian user** (rincian & file Config-nya di [[System_Notes]] 4): model Fortress, Shop 3D, kapal awal, laut, dunia Lobby, skala kru, kabut, combat, revive, Aggressive Wave, Crew AI.
 - **Butuh user:** tes teleport live 1–2 pemain; batas pemain Main Game 50 → 8 di Creator Dashboard; titik spawn pulau dari `SPAWN POINTS`; formulir Shovel, Flintlock, component, dan Role ([[Content_Workflow]]).
 - **Belum dites:** 3+ pemain, HP & gamepad, mode selain Easy.
-- **Antrian agen:** `LB-18`, UI Hall of Fame (Figma, Style C), NPC Lobby, `LobbyStation` & `LB-19`. Urutan yang disepakati: guard → Final Siege → layout pulau Tipe 1.
+- **Antrian agen:** `LB-18`, UI Hall of Fame (Figma, Style C), NPC Lobby, `LobbyStation` & `LB-19`. Urutan yang disepakati: guard → Final Siege → layout pulau Tipe 1 (dibuat di place design).
 - **Desain siap, belum ada kode:** Blacksmith & tier tool ([[Systems_and_UX]] 1.1), Shipwright Fortress ([[Ship_and_Fortress]] 5.1–5.2), tier tool menurut urutan pulau ([[Dynamic_Algorithms]] 3.4).
 
 ## 4. Cara Kerja Praktis
-- **Rojo (dari `code/`):** Lobby `rojo serve lobby.project.json --port 34872`; Main Game `rojo serve game.project.json --port 34873`. Lint: `stylua src`, `selene src`.
-- **Studio:** Lobby `98497258283953`, Main Game `119005176932345`, universe `9933626870`, creator `4997513896`. Buka Main Game di jendela kedua: jalankan `RobloxStudioBeta.exe -task EditPlace -placeId <id> -universeId 9933626870`.
+- **Rojo (dari `code/`):** Lobby `rojo serve lobby.project.json --port 34872`; Main Game `rojo serve game.project.json --port 34873`; Design `rojo serve design.project.json --port 34874`. Lint: `stylua src`, `selene src`.
+- **Studio:** Lobby `98497258283953`, Main Game `119005176932345`, Design `91576221974804`, universe `9933626870`, creator `4997513896`. Buka Main Game di jendela kedua: jalankan `RobloxStudioBeta.exe -task EditPlace -placeId <id> -universeId 9933626870`.
 - **Menyambung Rojo:** di `PluginGuiService`, set `Enabled = true` pada widget `Rojo 7.7.0` (bukan 7.7.1), klik Connect lewat `plugin_gui_id`, cek daftar perubahan, lalu Accept. Jendela Accept bisa punya id sendiri (`list_plugin_guis`). Setelah itu cocokkan jumlah & panjang skrip dengan repo.
 - **Blender:** `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe --background --python ...` (1 unit = 1 stud). Aturan ekspor: [[Asset_Pipeline]] D.
 - **Menguji:** pakai panel DEV (Remote `DevAction`), jangan menulis skrip sementara. Tes 2 pemain: [[System_Notes]] 5.

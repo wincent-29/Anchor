@@ -1,6 +1,8 @@
 --!strict
 -- HP Fortress per bagian, retakan yang bisa ditambal, dan Storehouse (vault Design/Ship_and_Fortress bagian 5).
--- Angka awal *(AI)*. Semua posisi relatif pusat permukaan tanah Fort (sama dengan FortressLayoutConfig).
+-- Angka awal *(AI)*. Semua posisi relatif pusat permukaan tanah Fort dan tersimpan di Plans/FortressPlan.
+
+local Plan = require(script.Parent.Plans.FortressPlan)
 
 export type Section = {
 	DisplayName: string,
@@ -9,6 +11,10 @@ export type Section = {
 	Normal: Vector3, -- arah muka retakan (menjauhi tembok / lantai)
 }
 
+local function facing(yaw: number): Vector3
+	return CFrame.Angles(0, math.rad(yaw), 0).LookVector
+end
+
 return {
 	SectionHealth = 375, -- HP tiap bagian sebelum Workshop; HP Fortress = jumlah semua bagian
 	CrackLevels = 5, -- tingkat retakan = HP bagian yang hilang dibagi rata menjadi sekian tingkat
@@ -16,51 +22,51 @@ return {
 	Sections = {
 		{
 			DisplayName = "Front Wall",
-			Center = Vector3.new(-36, 8, -66),
-			Crack = Vector3.new(-24, 5, -58),
-			Normal = Vector3.zAxis,
+			Center = Plan.Walls.FrontWall.Position,
+			Crack = Plan.Cracks.FrontWall.Position,
+			Normal = facing(Plan.Cracks.FrontWall.Yaw),
 		},
 		{
 			DisplayName = "Gate Wall",
-			Center = Vector3.new(36, 8, -66),
-			Crack = Vector3.new(24, 5, -58),
-			Normal = Vector3.zAxis,
+			Center = Plan.Walls.GateWall.Position,
+			Crack = Plan.Cracks.GateWall.Position,
+			Normal = facing(Plan.Cracks.GateWall.Yaw),
 		},
 		{
 			DisplayName = "East Wall",
-			Center = Vector3.new(64, 8, 5),
-			Crack = Vector3.new(56, 5, -12),
-			Normal = -Vector3.xAxis,
+			Center = Plan.Walls.EastWall.Position,
+			Crack = Plan.Cracks.EastWall.Position,
+			Normal = facing(Plan.Cracks.EastWall.Yaw),
 		},
 		{
 			DisplayName = "West Wall",
-			Center = Vector3.new(-64, 8, -5),
-			Crack = Vector3.new(-56, 5, -36),
-			Normal = Vector3.xAxis,
+			Center = Plan.Walls.WestWall.Position,
+			Crack = Plan.Cracks.WestWall.Position,
+			Normal = facing(Plan.Cracks.WestWall.Yaw),
 		},
 		{
 			DisplayName = "Back Wall",
-			Center = Vector3.new(36, 8, 66),
-			Crack = Vector3.new(24, 5, 58),
-			Normal = -Vector3.zAxis,
+			Center = Plan.Walls.BackWall.Position,
+			Crack = Plan.Cracks.BackWall.Position,
+			Normal = facing(Plan.Cracks.BackWall.Yaw),
 		},
 		{
 			DisplayName = "Corner Wall",
-			Center = Vector3.new(-36, 8, 66),
-			Crack = Vector3.new(-24, 5, 58),
-			Normal = -Vector3.zAxis,
+			Center = Plan.Walls.CornerWall.Position,
+			Crack = Plan.Cracks.CornerWall.Position,
+			Normal = facing(Plan.Cracks.CornerWall.Yaw),
 		},
 		{
 			DisplayName = "Terrace",
-			Center = Vector3.new(0, 14, -20),
-			Crack = Vector3.new(20, 6, -20),
-			Normal = -Vector3.zAxis,
+			Center = Plan.Walls.Terrace.Position,
+			Crack = Plan.Cracks.Terrace.Position,
+			Normal = facing(Plan.Cracks.Terrace.Yaw),
 		},
 		{
 			DisplayName = "Keep",
-			Center = Vector3.new(0, 32, 24),
-			Crack = Vector3.new(-12, 27, 14),
-			Normal = -Vector3.zAxis,
+			Center = Plan.Walls.Keep.Position,
+			Crack = Plan.Cracks.Keep.Position,
+			Normal = facing(Plan.Cracks.Keep.Yaw),
 		},
 	} :: { Section },
 
@@ -81,5 +87,5 @@ return {
 	Aim = { Center = Vector3.zero, HalfX = 64, HalfZ = 66, Height = 10 },
 
 	-- Barrel Storehouse: selalu ada, tanpa batas slot. Panel menampilkan slot kosong cadangan sebanyak ini.
-	Storehouse = { Offset = Vector3.new(-29, 12, -9), SpareSlots = 10 },
+	Storehouse = { Offset = Plan.Places.Storehouse.Position, SpareSlots = 10 },
 }

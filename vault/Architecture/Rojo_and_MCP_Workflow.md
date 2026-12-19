@@ -11,6 +11,7 @@ Karena game memakai arsitektur **2-Place** (Lobby & Main Game), repo `code/` aka
 code/
 ├── lobby.project.json       # Build/Sync untuk Place 1 (Lobby) -> mount shared + lobby
 ├── game.project.json        # Build/Sync untuk Place 2 (Main Game) -> mount shared + game
+├── design.project.json      # Place design (bagian 5) -> mount shared + alat sinkron
 ├── rokit.toml               # Toolchain: rojo@7.7.0, StyLua@2.6.0, selene@0.33.0
 ├── selene.toml              # Linter std = "roblox"
 ├── stylua.toml              # Formatter standar tim (tabs, 120 kolom)
@@ -60,3 +61,25 @@ code/
 1. Tambah `stylua` dan `selene` ke `code/rokit.toml` + buat `code/stylua.toml`.
 2. Buat `lobby.project.json` & `game.project.json` serta folder `src/shared`, `src/lobby`, `src/game` (**target MVP mencakup Place 1 Lobby & Place 2 Main Game sekaligus**).
 3. Validasi `rojo sourcemap` dan `selene src/` berjalan bersih tanpa error.
+
+## 5. Place Design: Mengedit Pulau & Fortress Langsung di Studio (keputusan user 2026-12-19)
+Place `design` (`91576221974804`, hanya untuk pengembangan) berisi layout yang **boleh digeser user**. Bentuk & letak diubah di sana; angka balancing tetap di `Config`.
+
+| Bagian | Letak |
+|---|---|
+| Data bentuk & letak | `Shared/Config/Plans/FortressPlan` (`Blocks`, `Gates`, `Sites`, `Walls`, `Cracks`, `Places`, `Decor`); Config lain membacanya |
+| Yang diedit user | `Workspace.Design.Fortress`: pusatnya di `(0, 0, 0)`, jadi angka Studio = angka data |
+| Contoh jadi | `Workspace.Design.FortressPreview`: terkunci, hanya untuk dilihat |
+| Alat | `code/src/design` (`push` / `pull` / `preview`) + `code/tools/design_plan.py` |
+
+**Penanda:** kotak oranye = gerbang (ukurannya ikut), baji kuning = titik bangun (ujung rendah = depan), bola biru = pusat bagian HP, baji merah = retakan, bola hijau = spawn, kapal, Beacon, Merchant, Storehouse.
+
+**Saat user bilang "sync":**
+1. Rojo place design harus tersambung: `rojo serve design.project.json --port 34874` (isi port di widget, lalu Connect & Accept).
+2. Di place design: `return require(game.ServerStorage.DesignTools.Fresh)().pull()`. **Tunjukkan daftar perubahan & peringatannya ke user dulu**, kecuali user sudah bilang langsung.
+3. Baris JSON-nya → `python tools/design_plan.py Fortress < perubahan.json` (dari `code/`) → `stylua src` → cek `git diff`.
+4. Di place design: `local T = require(game.ServerStorage.DesignTools.Fresh)() T.push(true) T.preview()`, lalu simpan place.
+5. Cek di Main Game: jalur jalan kaki, gerbang, dan meriam ([[Content_Workflow]] 2.4 langkah 3). Bila balok yang dibungkus model berubah, buat ulang modelnya ([[System_Notes]] "Model Fortress").
+
+**Batasan:** hanya Part kotak, Wedge, dan CornerWedge yang tersimpan; putaran hanya mendatar; warna ikut Attribute `Tone`. Penanda baru perlu didaftarkan di Config-nya. Tanaman bisa digeser, diputar, diubah ukuran, dan digandakan; jenis baru perlu masuk generator.
+**Jangan** mengubah `FortressPlan` dengan tangan selagi ada editan yang belum ditarik: `pull()` akan menolak.

@@ -6,6 +6,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 ---
 
 
+## 2026-12-19 — Place Design: Fortress Bisa Diedit di Studio
+- **Tipe:** alat + refactor, cara main tidak berubah (baru: `Config/Plans/FortressPlan`, `src/design/`, `design.project.json`, `tools/design_plan.py`; diubah: `FortressLayout`, 6 Config yang kini membaca letak dari Plan, `luau_config.py`, `generators/Fortress.luau`).
+- **Keputusan user:** place ketiga untuk desain pulau & Fortress yang bisa diedit langsung; mulai dari Fortress.
+- **Isi:** 234 balok, 32 penanda, dan 14 tanaman bisa digeser; contoh jadinya di sebelahnya. Cara sinkron: [[Rojo_and_MCP_Workflow]] 5.
+- **Teruji:** data lama = data baru (selisih < 0,001 stud). Geser, putar, ubah ukuran, gandakan, hapus, penanda, dan tanaman terbaca lalu tampil di Main Game saat Play (1 pemain); editan uji sudah dikembalikan. **Belum:** pulau, dan menjalankan ulang skrip Blender dari Plan.
+
 ## 2026-12-19 — Model 3D Fortress & Gerbang Berayun
 - **Tipe:** aset + fitur (baru: model `Fortress` & `FortGates`, skrip Blender `source/fortress*.py` + `luau_config.py`, `generators/Fortress.luau`, `World/{AssetStore,GateLeaves}`, `FortGateController`; diubah: `FortressLayout`, `FortGateService`, `FortGatesConfig.Swing`, `FortressLayoutConfig.Core`, `FortressConfig.Crack.Lift`).
 - **Keputusan user:** pendekatan disetujui (tembok batu krem, atap merah bata, gerbang 3 keadaan; balok layout tetap menjadi kolisi; meriam & Merchant masih greybox). Hasil akhirnya **belum dinilai user**.
@@ -30,10 +36,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Keputusan user:** Fortress dikerjakan sebelum Final Siege; jarak hex 320 → 960; kecepatan kapal 30 → 60; kru memilih isi 8 titik dengan Gold; layout polos harus disetujui sebelum model dibuat ([[Content_Workflow]] 2.4); Blueprint setelah MVP.
 - **Isi:** Fortress ±160 × 140 dengan tembok yang bisa dijalani, dan 8 jenis bangunan × 3 level ([[Ship_and_Fortress]] 5.3). Kapal musuh ikut dipercepat dan membidik tepi Fortress, bukan tengahnya.
 - **Teruji (Play, 1 pemain, PC, Easy):** pilih, tuang, ganti & kembali 50%, rusak, perbaiki dengan Wood, Storehouse, Cannon + Chain Net menenggelamkan Raider, Skeleton mati di gerbang, Workshop, pesan Gold kurang, tab `SIM` `Fortress`, kapal 60 kn di 60 FPS, air laut 74 MB. **Belum:** 2+ pemain (patungan), HP & gamepad, efek Thick Wall saat diserang, peta 4 layer, balancing.
-
-## 2026-12-19 — Perapihan Kode & Catatan (hemat token)
-- **Tipe:** refactor, cara main tidak berubah (baru: `Utils/{Prompts,Flat,RisingRoll}`, `Greybox.screen`, `GameShared/WorldProgress`, `Client/{ActionClient,LocalCharacter}`, `Simulations/SimInput`; dihapus: `Waves/WaveChance` dan 7 fungsi yang tidak dipakai).
-- **Isi:** 14 tombol interaksi dan semua layar UI greybox memakai pembuat yang sama; undian Aggressive Wave menjadi modul umum untuk event acak lain. Semua `ScreenGui` greybox kini `ZIndexBehavior = Sibling`.
-- **Vault:** [[Session_Brief]] diringkas dari 23 KB ke ±4 KB; isinya dipindah utuh ke [[System_Notes]]. [[Code_Map]] baru: daftar modul siap pakai.
-- **Teruji (Play, 1 pemain, PC):** properti 17 jenis tombol interaksi sama sebelum & sesudah; Main Game: wave, tab `SIM`, kamera meriam, HUD; Lobby: Play Menu dari Map Table. **Belum:** HP & gamepad, 2+ pemain.
-- **Ditunda:** memecah `CrewService`, `CannonController`, `DevService`, `HudMotion` sampai filenya perlu diubah.

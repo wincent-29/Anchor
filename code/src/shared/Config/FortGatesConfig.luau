@@ -1,7 +1,9 @@
 --!strict
 -- Gerbang Fortress: satu-satunya jalan masuk ke kastil (vault Design/Ship_and_Fortress 5.4). Pemain membuka & menutup,
--- musuh darat harus menghancurkan yang tertutup. Angka awal *(AI)*. Gerbang baru = 1 entri Gates + lubang di
--- FortressLayoutConfig dengan ukuran yang sama.
+-- musuh darat harus menghancurkan yang tertutup. Angka awal *(AI)*. Letak & ukuran lubangnya di
+-- Plans/FortressPlan. Gerbang baru = 1 entri Gates di sini dan di sana + lubang di baloknya.
+
+local Plan = require(script.Parent.Plans.FortressPlan)
 
 export type Gate = {
 	Id: string,
@@ -38,33 +40,33 @@ return {
 			Id = "Front",
 			Leaf = "Outer",
 			DisplayName = "Front Gate",
-			Position = Vector3.new(0, 0, -62),
-			Size = Vector3.new(14, 12, 2),
-			Yaw = 0,
+			Position = Plan.Gates.Front.Position,
+			Size = Plan.Gates.Front.Size,
+			Yaw = Plan.Gates.Front.Yaw,
 		},
 		{
 			Id = "East",
 			Leaf = "Outer",
 			DisplayName = "East Gate",
-			Position = Vector3.new(60, 0, -30),
-			Size = Vector3.new(14, 12, 2),
-			Yaw = 90,
+			Position = Plan.Gates.East.Position,
+			Size = Plan.Gates.East.Size,
+			Yaw = Plan.Gates.East.Yaw,
 		},
 		{
 			Id = "West",
 			Leaf = "Outer",
 			DisplayName = "West Gate",
-			Position = Vector3.new(-60, 0, 24),
-			Size = Vector3.new(14, 12, 2),
-			Yaw = 90,
+			Position = Plan.Gates.West.Position,
+			Size = Plan.Gates.West.Size,
+			Yaw = Plan.Gates.West.Yaw,
 		},
 		{
 			Id = "Inner",
 			Leaf = "Inner",
 			DisplayName = "Inner Gate",
-			Position = Vector3.new(0, 12, -17),
-			Size = Vector3.new(15, 9, 2),
-			Yaw = 0,
+			Position = Plan.Gates.Inner.Position,
+			Size = Plan.Gates.Inner.Size,
+			Yaw = Plan.Gates.Inner.Yaw,
 		},
 	} :: { Gate },
 }

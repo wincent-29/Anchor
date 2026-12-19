@@ -1,8 +1,10 @@
 --!strict
 -- Bangunan Fortress yang ditingkatkan dengan Gold di tiangnya (boleh patungan). Angka awal *(AI)*.
--- Titik baru = 1 entri Sites; jenis baru = 1 entri Builds + perilakunya di FortBuildService.
+-- Letak titik: Plans/FortressPlan. Titik baru = 1 entri Sites di sini dan di sana; jenis baru = 1 entri Builds + perilakunya di FortBuildService.
 --
 -- Levels: satu baris per level. Cost wajib; kolom lain dibaca perilakunya dan teks Detail.
+
+local Plan = require(script.Parent.Plans.FortressPlan)
 
 export type Level = { [string]: number }
 export type Build = {
@@ -72,12 +74,54 @@ return {
 
 	-- Menara sudut, tengah tembok belakang, dan atap benteng utama (menghadap dermaga).
 	Sites = {
-		{ Id = "FrontWest", Build = "Cannon", DisplayName = "Cannon", Position = Vector3.new(-60, 16, -62), Yaw = 45 },
-		{ Id = "FrontEast", Build = "Cannon", DisplayName = "Cannon", Position = Vector3.new(60, 16, -62), Yaw = -45 },
-		{ Id = "BackWest", Build = "Cannon", DisplayName = "Cannon", Position = Vector3.new(-60, 16, 62), Yaw = 135 },
-		{ Id = "BackEast", Build = "Cannon", DisplayName = "Cannon", Position = Vector3.new(60, 16, 62), Yaw = -135 },
-		{ Id = "Back", Build = "Cannon", DisplayName = "Cannon", Position = Vector3.new(0, 16, 73), Yaw = 180 },
-		{ Id = "KeepRoof", Build = "Cannon", DisplayName = "Cannon", Position = Vector3.new(0, 36, 19.5), Yaw = 0 },
-		{ Id = "Workshop", Build = "Workshop", DisplayName = "Workshop", Position = Vector3.new(-34, 12, 26), Yaw = 0 },
+		{
+			Id = "FrontWest",
+			Build = "Cannon",
+			DisplayName = "Cannon",
+			Position = Plan.Sites.FrontWest.Position,
+			Yaw = Plan.Sites.FrontWest.Yaw,
+		},
+		{
+			Id = "FrontEast",
+			Build = "Cannon",
+			DisplayName = "Cannon",
+			Position = Plan.Sites.FrontEast.Position,
+			Yaw = Plan.Sites.FrontEast.Yaw,
+		},
+		{
+			Id = "BackWest",
+			Build = "Cannon",
+			DisplayName = "Cannon",
+			Position = Plan.Sites.BackWest.Position,
+			Yaw = Plan.Sites.BackWest.Yaw,
+		},
+		{
+			Id = "BackEast",
+			Build = "Cannon",
+			DisplayName = "Cannon",
+			Position = Plan.Sites.BackEast.Position,
+			Yaw = Plan.Sites.BackEast.Yaw,
+		},
+		{
+			Id = "Back",
+			Build = "Cannon",
+			DisplayName = "Cannon",
+			Position = Plan.Sites.Back.Position,
+			Yaw = Plan.Sites.Back.Yaw,
+		},
+		{
+			Id = "KeepRoof",
+			Build = "Cannon",
+			DisplayName = "Cannon",
+			Position = Plan.Sites.KeepRoof.Position,
+			Yaw = Plan.Sites.KeepRoof.Yaw,
+		},
+		{
+			Id = "Workshop",
+			Build = "Workshop",
+			DisplayName = "Workshop",
+			Position = Plan.Sites.Workshop.Position,
+			Yaw = Plan.Sites.Workshop.Yaw,
+		},
 	} :: { Site },
 }

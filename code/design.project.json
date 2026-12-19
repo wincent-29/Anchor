@@ -1,0 +1,22 @@
+{
+  "name": "Design",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": {
+        "$path": "src/shared"
+      }
+    },
+    "ServerStorage": {
+      "DesignTools": {
+        "$path": "src/design"
+      },
+      "DesignWorld": {
+        "$path": "src/game/Server/World"
+      },
+      "DesignGenerators": {
+        "$path": "assets/generators"
+      }
+    }
+  }
+}

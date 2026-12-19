@@ -8,6 +8,11 @@ function FortMath.sectionHealth(base: number, bonusPercent: number): number
 	return base * (1 + bonusPercent / 100)
 end
 
+-- Damage senjata kru setelah latihan di Barracks.
+function FortMath.trainedDamage(damage: number, bonusPercent: number): number
+	return damage * (1 + bonusPercent / 100)
+end
+
 -- Gold untuk membangun dari nol sampai `level`.
 function FortMath.totalCost(levels: { { [string]: number } }, level: number): number
 	local sum = 0

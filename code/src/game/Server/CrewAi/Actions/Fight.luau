@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local CombatService = require(script.Parent.Parent.Parent.Services.CombatService)
+local CrewTraining = require(script.Parent.Parent.Parent.Fort.CrewTraining)
 local Bag = require(script.Parent.Parent.Bag)
 local Body = require(script.Parent.Parent.Body)
 local Crew = require(script.Parent.Parent.Crew)
@@ -54,7 +55,7 @@ local function attack(crew: Types.Crew, enemy: Model)
 	elseif melee then
 		damage = Strength.meleeDamage(CrewConfig, crew.Ability, melee.Damage, random:NextNumber())
 	end
-	CombatService:Damage(enemy, damage, { Position = target, ByCrewAi = true })
+	CombatService:Damage(enemy, CrewTraining.apply(damage), { Position = target, ByCrewAi = true })
 end
 
 local Fight: Types.Action = {

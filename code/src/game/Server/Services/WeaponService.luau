@@ -13,6 +13,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local ModelReach = require(ReplicatedStorage.GameShared.ModelReach)
 local Flat = require(ReplicatedStorage.Shared.Utils.Flat)
+local CrewTraining = require(script.Parent.Parent.Fort.CrewTraining)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local CombatService = require(script.Parent.CombatService)
 local HotbarService = require(script.Parent.HotbarService)
@@ -134,7 +135,7 @@ function WeaponService:Swing(player: Player): (boolean, string?)
 		if point and distance <= reach then
 			local offset = flat(point - origin)
 			if offset.Magnitude <= MeleeConfig.PointBlank or offset.Unit:Dot(facing) >= minDot then
-				CombatService:Damage(model, melee.Damage, { Position = point, Attacker = player })
+				CombatService:Damage(model, CrewTraining.apply(melee.Damage), { Position = point, Attacker = player })
 			end
 		end
 	end
@@ -195,7 +196,7 @@ function WeaponService:Fire(player: Player, request: Request): (boolean, string?
 	end
 
 	if victim and hitPoint then
-		CombatService:Damage(victim, ranged.Damage, { Position = hitPoint, Attacker = player })
+		CombatService:Damage(victim, CrewTraining.apply(ranged.Damage), { Position = hitPoint, Attacker = player })
 	end
 	Net.event("CombatEvent"):FireAllClients({
 		Type = "Shot",

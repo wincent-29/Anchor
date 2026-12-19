@@ -81,7 +81,8 @@ return {
 		Size = Vector3.new(3, 12, 3),
 		UnlitColor = Color3.fromRGB(105, 85, 65),
 		LitColor = Color3.fromRGB(255, 170, 60),
-		LightRange = 40,
+		LightRange = 26, -- lebih besar dari ini membuat tembok benteng silau
+		LightBrightness = 1.2,
 	},
 
 	-- ===== Kabut (vault Design/Map_and_Exploration bagian 3) =====

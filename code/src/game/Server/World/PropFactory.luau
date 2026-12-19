@@ -191,6 +191,23 @@ function PropFactory.shipBarrel(): Part
 	return barrel
 end
 
+-- Barrel stok Fortress. Model final: ServerStorage.Assets.FortBarrel (titik asal = dasar); Part-nya lalu jadi kolisi saja.
+-- `base` = titik di lantai.
+function PropFactory.fortBarrel(base: CFrame, height: number, diameter: number, color: Color3): Part
+	local barrel = cylinder("FortBarrel", height, diameter, 0, color)
+	barrel.CFrame = base * CFrame.new(0, height / 2, 0) * barrel.CFrame.Rotation
+	local model = AssetStore.find("FortBarrel")
+	if model then
+		local look = model:Clone()
+		look.Name = "Look"
+		look:PivotTo(base)
+		look.Parent = barrel
+		barrel.Transparency = 1
+		barrel.CastShadow = false
+	end
+	return barrel
+end
+
 -- Gabungkan semua part ke "Root" tanpa kolisi & tanpa massa, agar bisa dibawa atau menempel di kapal.
 function PropFactory.makeCarriable(model: Model)
 	local root = model.PrimaryPart :: BasePart

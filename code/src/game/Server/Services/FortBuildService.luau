@@ -1,8 +1,8 @@
 --!strict
--- FortBuildService: meriam & Workshop Fortress. Pemain menahan tombol di tiang untuk menuang Gold (boleh patungan)
+-- FortBuildService: meriam, Barracks, & Workshop Fortress. Pemain menahan tombol di tiang untuk menuang Gold (boleh patungan)
 -- sampai naik level. Harga & angka: FortBuildsConfig. Meriam ditembakkan pemain lewat CannonService.
 -- Kontrak: Workspace.World > Folder "FortSites" > Part "Post" (Tag "FortSite"; Attribute SiteId, Build, Level, Paid)
---   > ProximityPrompt "SitePrompt"; Model "<SiteId>" (PrimaryPart "Platform", Model "Cannon"). Folder ini di luar
+--   > ProximityPrompt "SitePrompt"; Model "<SiteId>" (PrimaryPart "Platform", Model "Cannon") atau area (World/BuildArea). Folder ini di luar
 --   Landmasses supaya peluru meriam tidak mengenai alasnya sendiri.
 -- Pesan: GameNotify { Type = "FortDenied", Error } dan { Type = "FortBuilt", Build, Level }.
 
@@ -14,6 +14,8 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local ConfigTypes = require(ReplicatedStorage.Shared.Config.FortBuildsConfig)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
+local CrewTraining = require(script.Parent.Parent.Fort.CrewTraining)
+local BuildArea = require(script.Parent.Parent.World.BuildArea)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local WorldLabel = require(script.Parent.Parent.World.WorldLabel)
 local CannonService = require(script.Parent.CannonService)
@@ -72,6 +74,19 @@ local function installCannon(site: Site, stats: any)
 	site.Model = model
 end
 
+local function refreshArea(site: Site)
+	if site.Model then
+		site.Model:Destroy()
+		site.Model = nil
+	end
+	local size = site.Build.Area
+	if size and site.Level > 0 then
+		local area = BuildArea.create(site.Info.Build, site.Level, site.Base, size, BuildsConfig.AreaColor)
+		area.Parent = folder
+		site.Model = area
+	end
+end
+
 local EFFECTS: { [string]: (site: Site, stats: any) -> () } = {
 	Cannon = function(site, stats)
 		local model = site.Model
@@ -86,7 +101,12 @@ local EFFECTS: { [string]: (site: Site, stats: any) -> () } = {
 			site.Model = nil
 		end
 	end,
-	Workshop = function(_, stats)
+	Barracks = function(site, stats)
+		refreshArea(site)
+		CrewTraining.setBonus(if stats then stats.DamagePercent else 0)
+	end,
+	Workshop = function(site, stats)
+		refreshArea(site)
 		local percent = if stats then stats.HealthPercent else 0
 		FortressService:SetHealthBonus(percent)
 		FortGateService:SetHealthBonus(percent)

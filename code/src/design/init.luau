@@ -30,6 +30,7 @@ local MARKERS: { [string]: Color3 } = {
 	Walls = Color3.fromRGB(120, 200, 255),
 	Cracks = Color3.fromRGB(255, 90, 90),
 	Places = Color3.fromRGB(120, 230, 130),
+	Barrels = Color3.fromRGB(150, 90, 50),
 }
 
 local DesignTools = {}

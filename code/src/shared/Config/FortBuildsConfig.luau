@@ -13,6 +13,7 @@ export type Build = {
 	Detail: string, -- string.format dengan nilai DetailKeys dari level itu
 	DetailKeys: { string },
 	PostOffset: Vector3, -- letak tiang dari titik bangun (+Z = belakang bangunan)
+	Area: Vector3?, -- area terbuka: ukuran lantainya; isinya bertambah tiap level (World/BuildArea)
 	Levels: { Level },
 }
 export type Site = {
@@ -41,6 +42,8 @@ return {
 		LabelDistance = 90,
 	},
 
+	AreaColor = Color3.fromRGB(96, 84, 66), -- lantai polos bila modelnya belum dipasang
+
 	-- Alas meriam.
 	Platform = { Size = Vector3.new(7, 1, 9), Color = Color3.fromRGB(134, 94, 58) },
 
@@ -57,13 +60,28 @@ return {
 				{ Cost = 240, Damage = 105, LandDamage = 34, Reload = 2.2, Range = 340 },
 			},
 		},
-		-- Menambah HP maksimum setiap bagian Fortress.
+		-- Lapangan latihan: damage senjata kru (pemain & kru AI, bukan meriam). Nanti juga berlaku untuk guard.
+		Barracks = {
+			DisplayName = "Barracks",
+			MaxPerFort = 1,
+			Detail = "+%d%% crew weapon damage",
+			DetailKeys = { "DamagePercent" },
+			PostOffset = Vector3.new(0, 0, -10.5),
+			Area = Vector3.new(13, 0.3, 18),
+			Levels = {
+				{ Cost = 80, DamagePercent = 10 },
+				{ Cost = 160, DamagePercent = 20 },
+				{ Cost = 320, DamagePercent = 30 },
+			},
+		},
+		-- Halaman tukang: menambah HP maksimum setiap bagian Fortress.
 		Workshop = {
 			DisplayName = "Workshop",
 			MaxPerFort = 1,
 			Detail = "+%d%% HP for every wall",
 			DetailKeys = { "HealthPercent" },
-			PostOffset = Vector3.new(0, 0, -9.5),
+			PostOffset = Vector3.new(0, 0, -10.5),
+			Area = Vector3.new(13, 0.3, 18),
 			Levels = {
 				{ Cost = 80, HealthPercent = 20 },
 				{ Cost = 160, HealthPercent = 45 },
@@ -122,6 +140,13 @@ return {
 			DisplayName = "Workshop",
 			Position = Plan.Sites.Workshop.Position,
 			Yaw = Plan.Sites.Workshop.Yaw,
+		},
+		{
+			Id = "Barracks",
+			Build = "Barracks",
+			DisplayName = "Barracks",
+			Position = Plan.Sites.Barracks.Position,
+			Yaw = Plan.Sites.Barracks.Yaw,
 		},
 	} :: { Site },
 }

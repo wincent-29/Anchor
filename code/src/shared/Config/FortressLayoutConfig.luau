@@ -21,7 +21,7 @@ return {
 	} :: { [string]: Color3 },
 	-- Setelah model Fortress terpasang: balok menjadi kolisi tak terlihat + inti yang lebih kecil di dalam mesh.
 	Core = {
-		Color = Color3.fromRGB(176, 160, 132), -- sewarna tekstur temboknya
+		Color = Color3.fromRGB(88, 94, 88), -- sewarna tekstur temboknya
 		Inset = 0.2, -- inti yang terlihat dikecilkan sejauh ini di tiap sisi, supaya tidak pernah sebidang dengan mesh
 		MinSize = 1, -- balok yang lebih tipis dari ini tidak diberi inti
 		RampDrop = 1.2, -- inti tanjakan diturunkan sejauh ini supaya tidak menembus undakan

@@ -120,7 +120,7 @@ local function light(beacon: BasePart)
 	glow.Name = "BeaconLight"
 	glow.Color = BeaconConfig.LitColor
 	glow.Range = BeaconConfig.LightRange
-	glow.Brightness = 3
+	glow.Brightness = BeaconConfig.LightBrightness
 	glow.Parent = beacon
 	local fire = Instance.new("Fire")
 	fire.Name = "BeaconFire"

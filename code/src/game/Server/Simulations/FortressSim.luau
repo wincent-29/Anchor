@@ -19,6 +19,7 @@ local function run(config: any, values: { [string]: any }): { SimTypes.Row }
 	local fortress = config.Fortress
 	local cannon = builds.Cannon.Levels[values.CannonLevel]
 	local workshop = builds.Workshop.Levels[values.WorkshopLevel]
+	local barracks = builds.Barracks.Levels[values.BarracksLevel]
 	local raider = config.Enemies.Ships[config.AggressiveWave.ShipId]
 
 	local cannonDamage = if cannon then FortMath.damagePerSecond(cannon.Damage, cannon.Reload, values.Cannons) else 0
@@ -30,6 +31,9 @@ local function run(config: any, values: { [string]: any }): { SimTypes.Row }
 	local skeletonDamage =
 		FortMath.damagePerSecond(skeleton.Damage, skeleton.AttackWindup + skeleton.AttackCooldown, values.Skeletons)
 	local raiderDamage = FortMath.damagePerSecond(raider.Damage, raider.ReloadTime, values.Raiders)
+
+	local weapon = config.Tools.Tools[config.AICrew.Kit.Melee]
+	local trained = FortMath.trainedDamage(weapon.Melee.Damage, if barracks then barracks.DamagePercent else 0)
 
 	return {
 		{ Label = "CANNONS", Header = true },
@@ -49,6 +53,10 @@ local function run(config: any, values: { [string]: any }): { SimTypes.Row }
 			Label = "Wood to Repair Everything",
 			Value = #fortress.Sections * fortress.CrackLevels * fortress.Repair.WoodPerLevel,
 		},
+		{ Label = "CREW WEAPONS", Header = true },
+		{ Label = "Barracks: Gold", Value = FortMath.totalCost(builds.Barracks.Levels, values.BarracksLevel) },
+		{ Label = `{weapon.DisplayName}: Damage per Hit`, Value = trained },
+		{ Label = "Hits to Defeat a Skeleton", Value = math.ceil(skeleton.Health / trained) },
 		{ Label = "GATES", Header = true },
 		{ Label = "HP per Gate", Value = gateHealth },
 		{ Label = "Skeletons: Time to Break a Gate", Text = secondsText(gateHealth, skeletonDamage) },
@@ -67,6 +75,7 @@ return {
 		SimInput.number("Cannons", "Cannons", Limits.FortCannons),
 		SimInput.number("CannonLevel", "Cannon Level", Limits.FortLevel),
 		SimInput.number("WorkshopLevel", "Workshop Level", Limits.FortLevel),
+		SimInput.number("BarracksLevel", "Barracks Level", Limits.FortLevel),
 		SimInput.number("Raiders", "Raider Ships", Limits.Raiders),
 		SimInput.number("Skeletons", "Skeletons at a Gate", Limits.Skeletons),
 	},
@@ -75,6 +84,7 @@ return {
 		builds("Damage", 0, 1000, "Damage"),
 		builds("Seconds Between Shots", 0.1, 60, "Reload"),
 		builds("Workshop Bonus (%)", 0, 500, "HealthPercent"),
+		builds("Barracks Bonus (%)", 0, 500, "DamagePercent"),
 		{ Title = "Health per Wall", Path = "Fortress", Min = 1, Max = 10000, Only = { "SectionHealth" } },
 		{ Title = "Gate", Path = "FortGates", Min = 1, Max = 10000, Only = { "Health", "WoodPerLevel" } },
 	},

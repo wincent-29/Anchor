@@ -1,5 +1,5 @@
 --!strict
--- Stok bersama kru yang berslot (barrel kapal, Storehouse Fortress).
+-- Stok bersama kru yang berslot (barrel kapal, barrel Fortress).
 --   local stock = CrewStock.new("ShipStorage", slotCount, startingAmounts)
 -- slotCount(used) menerima jumlah slot yang terisi; `used + n` = tanpa batas (selalu tersisa n slot kosong).
 -- Kontrak: ReplicatedStorage > Configuration <name> (Attribute "Item_<Resource>" = jumlah, "Slots").

@@ -1,5 +1,5 @@
 --!strict
--- HP Fortress per bagian, retakan yang bisa ditambal, dan Storehouse (vault Design/Ship_and_Fortress bagian 5).
+-- HP Fortress per bagian, retakan yang bisa ditambal, dan barrel stok (vault Design/Ship_and_Fortress bagian 5).
 -- Angka awal *(AI)*. Semua posisi relatif pusat permukaan tanah Fort dan tersimpan di Plans/FortressPlan.
 
 local Plan = require(script.Parent.Plans.FortressPlan)
@@ -86,6 +86,12 @@ return {
 	-- Kapal musuh membidik tembok yang terdekat, bukan pusatnya: kotak kastil tanpa pantai.
 	Aim = { Center = Vector3.zero, HalfX = 64, HalfZ = 66, Height = 10 },
 
-	-- Barrel Storehouse: selalu ada, tanpa batas slot. Panel menampilkan slot kosong cadangan sebanyak ini.
-	Storehouse = { Offset = Plan.Places.Storehouse.Position, SpareSlots = 10 },
+	-- Barrel stok: selalu ada, tanpa batas slot, isinya sama di semua barrel (4 per lantai).
+	Barrels = {
+		Places = Plan.Barrels,
+		Height = 4,
+		Diameter = 3.2,
+		Color = Color3.fromRGB(70, 44, 30), -- greybox; jauh lebih gelap dari barrel pulau
+		SpareSlots = 10, -- slot kosong cadangan yang ditampilkan panel
+	},
 }

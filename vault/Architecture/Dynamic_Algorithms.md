@@ -18,7 +18,7 @@ Catatan semua algoritma yang membuat permainan menyesuaikan diri: AI musuh, pemb
 | :-- | :----------------------------------------------------------- | :------------------------ | :-------------------------------------------------------------------------------------------------- | :-------------------------------------------- |
 | A1  | AI musuh darat                                               | **Sudah jalan** (greybox) | `Server/Enemies/LandBrain`                                                                          | Tidak perlu (perilaku AI)                     |
 | A2  | AI kapal musuh                                               | **Sudah jalan** (greybox) | `Server/Enemies/ShipBrain`                                                                          | Tidak perlu (perilaku AI)                     |
-| A3  | Waktu datang Aggressive Wave (aman + undian)                 | **Sudah jalan** (greybox) | `Server/Waves/WaveChance`                                                                           | Tab `Wave Timing`                             |
+| A3  | Waktu datang Aggressive Wave (aman + undian)                 | **Sudah jalan** (greybox) | `Utils/RisingRoll`                                                                                   | Tab `Wave Timing`                             |
 | A4  | Kekuatan Aggressive Wave                                     | **Sudah jalan** (greybox) | `Server/Waves/WaveStrength`                                                                         | Tab `Wave`                                    |
 | A5  | Alur Aggressive Wave                                         | **Sudah jalan** (greybox) | `AggressiveWaveService`                                                                             | Tidak perlu (alur)                            |
 | A6  | Pembuatan peta hex                                           | **Sudah jalan**           | `Server/Map/MapGenerator`                                                                           | Tab `Loot` & `Enemies`                        |
@@ -606,7 +606,7 @@ Alat Studio untuk mencoba angka tanpa mengubah game. Buka dengan `F3` atau tombo
 **Pengandaian:** semua isi pulau diambil dan semua musuh dikalahkan satu kali, tanpa isi ulang atau kemunculan ulang. Kapal Roaming selalu mendapat tempat di laut.
 
 **Menambah simulasi:**
-1. Pastikan hitungannya berupa fungsi murni yang menerima angka Config sebagai parameter (contoh: `WaveStrength`, `WaveChance`, `IslandPlanner`, `ShipPlanner`, `LootRoller`).
+1. Pastikan hitungannya berupa fungsi murni yang menerima angka Config sebagai parameter (contoh: `WaveStrength`, `RisingRoll`, `IslandPlanner`, `ShipPlanner`, `LootRoller`).
 2. Buat satu modul di `Server/Simulations/` berisi `Inputs`, `Sections` (bagian Config yang boleh dicoba), dan `Run`. Bentuknya ada di `SimTypes`.
 3. Daftarkan di `TABS` pada `SimService`. Tampilan panel dibuat otomatis.
 

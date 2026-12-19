@@ -6,6 +6,13 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 ---
 
 
+## 2026-12-19 — Perapihan Kode & Catatan (hemat token)
+- **Tipe:** refactor, cara main tidak berubah (baru: `Utils/{Prompts,Flat,RisingRoll}`, `Greybox.screen`, `GameShared/WorldProgress`, `Client/{ActionClient,LocalCharacter}`, `Simulations/SimInput`; dihapus: `Waves/WaveChance` dan 7 fungsi yang tidak dipakai).
+- **Isi:** 14 tombol interaksi dan semua layar UI greybox memakai pembuat yang sama; undian Aggressive Wave menjadi modul umum untuk event acak lain. Semua `ScreenGui` greybox kini `ZIndexBehavior = Sibling`.
+- **Vault:** [[Session_Brief]] diringkas dari 23 KB ke ±4 KB; isinya dipindah utuh ke [[System_Notes]]. [[Code_Map]] baru: daftar modul siap pakai.
+- **Teruji (Play, 1 pemain, PC):** properti 17 jenis tombol interaksi sama sebelum & sesudah; Main Game: wave, tab `SIM`, kamera meriam, HUD; Lobby: Play Menu dari Map Table. **Belum:** HP & gamepad, 2+ pemain.
+- **Ditunda:** memecah `CrewService`, `CannonController`, `DevService`, `HudMotion` sampai filenya perlu diubah.
+
 ## 2026-12-19 — Aggressive Wave Diundi Acak, Menggantikan Skor Pulang (greybox)
 - **Tipe:** rombak (baru: `Waves/WaveChance`, `WaveTimingSim`; diubah: `AggressiveWaveService`, `AggressiveWaveConfig.Trigger`, `BeaconService.Lit`, panel DEV & `SIM`; dihapus: `ReturnIntentService`, `ReturnScore`, `ReturnSim`, `CrewScaling.waveScore`).
 - **Keputusan user:** waktu aman 7/7/5/5 menit (Easy→Extreme) sejak awal sesi dan setiap wave selesai; setelah itu diundi tiap 12 detik mulai 10%, +5% tiap gagal, +7% tiap Beacon (tidak dihitung selama waktu aman); undian ditahan selama ada pemain yang jauh dari kapal atau kapal di Fortress. Detail: [[Dynamic_Algorithms]] 2.3.
@@ -31,8 +38,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Usulan *(AI)*:** sesudah `All Aboard`, AI kembali `Follow` sendiri begitu pemain naik.
 - **Cara mencoba:** panel DEV bagian `CREW AI`. AI belum muncul sendiri (`AICrewConfig.StartingCrew` kosong).
 - **Teruji (Play, 1 pemain, PC):** semua di atas, AI tetap di dek pada 30 kn, loot disetor ke kapal, Gold dari kill AI, tab `SIM`. **Belum:** 2+ pemain, HP & gamepad, angka balancing. **Belum dibuat:** daftar Tahap 2 di [[Dynamic_Algorithms]] 4.7.
-
-## 2026-12-18 — Desain: Ship Crew AI Ikut ke Pulau & Perintah Kru (belum ada kode)
-- **Tipe:** desain (diubah: [[Entities_and_AI]] 1 & 1.1 baru, [[Dynamic_Algorithms]] 4.7, [[Systems_and_UX]] 2, [[Classes_and_Buffs]] 2, [[Config_Design]]).
-- **Keputusan user:** semua Crew AI boleh turun ke pulau (sebelumnya hanya di kapal); 1 Crew AI starter gratis; AI **tidak** dihitung dalam kesulitan dinamis (1 pemain + 4 AI = 1 pemain tanpa AI); AI tidak bisa mengambil tool dan memakai paket tool tetap per Role; ada perintah lewat Action Menu (mis. loot lalu bawa ke kapal); target utama intuitif dan gampang dikuasai.
-- **Usulan *(AI)*, menunggu persetujuan:** 4 perintah (`Follow` bawaan, `Guard Ship`, `Loot`, `Return`) + tombol HUD `All Aboard`; otak skor prioritas (bertahan → lindungi yang tumbang → revive → lawan → perintah); AI otomatis naik kapal saat berlayar; `Follow` di kapal = AI kerja sendiri di dek sesuai Role dan berkeliling ke titik `CrewPost` (ide user); AI lebih lemah dari pemain (damage ±50%, tier paket = tier kru − 1); starter `Deckhand`.

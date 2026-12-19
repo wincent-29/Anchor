@@ -1,0 +1,63 @@
+# Code Map — Mau Bikin X, Pakai Y
+
+> Baca ini **sebelum menulis fungsi atau modul baru**. Cara pakai tiap modul ada di komentar paling atas filenya. Detail per sistem & jebakan: [[System_Notes]].
+> Aturan: pola yang sama muncul untuk **kedua kalinya** → jadikan modul bersama dan tambahkan 1 baris di sini.
+
+## 1. Bersama (`src/shared/`, kedua place)
+| Mau | Pakai |
+| :--- | :--- |
+| Tombol interaksi di dunia (`ProximityPrompt`) | `Utils/Prompts.create(part, props, onTriggered)` |
+| Kejadian acak berkala yang peluangnya naik (wave, badai, Kraken) | `Utils/RisingRoll` |
+| Arah & jarak datar (abaikan Y) | `Utils/Flat` (`vector`, `distance`, `unit`) |
+| Layar, label, tombol, daftar UI greybox | `Ui/Greybox` (`screen`, `frame`, `label`, `button`, `list`, `row`) |
+| Animasi & modal UI final, suara UI | `Ui/HudMotion`, `Ui/UiSound` (otomatis) |
+| Remote baru | Daftar di `Net/Definitions`, ambil lewat `Net.event` / `Net.func` |
+| Validasi argumen klien, batasi spam | `Utils/Guard`, `Utils/RateLimiter` |
+| Tumpukan item & kapasitas slot | `Utils/Stacks` |
+| Zoom kamera, ombak, laut | `Utils/CameraZoom`, `Ocean/WaveMath`, `Ocean/OceanRenderer` |
+| Angka tuning | `Config/<Domain>Config` ([[Config_Design]]) |
+
+## 2. Main Game, klien (`src/game/Client/`)
+| Mau | Pakai |
+| :--- | :--- |
+| Kirim aksi ke server + tampilkan pesan error | `ActionClient.new("NamaRemote")`; contoh `CombatClient`, `InventoryClient` |
+| Karakter pemain lokal | `LocalCharacter` (`humanoid`, `alive`) |
+| Pesan singkat, teks pemain | `Ui/Feed.push`, `Text` |
+| Panel item berslot, hanya satu panel terbuka | `Ui/SlotGrid`, `Ui/Panels` |
+| Ikon 3D, peta 2D, info di bar atas | `Ui/Icons`, `Ui/MapView`, `Ui/TopBar` |
+| Tombol keyboard, gamepad, HP | `GameInput` |
+| Sembunyikan UI lain saat melakukan kegiatan | `Activity` + `GameHudConfig.Activity.List` |
+| Kamera yang tidak menembus kabut | `Fog/FogCamera.limit` |
+| Elemen panel DEV & SIM | `Ui/StudioKit` |
+
+## 3. Main Game, server & bersama (`src/game/Server/`, `src/game/Replicated/`)
+| Mau | Pakai |
+| :--- | :--- |
+| Cek pemain hidup, dekat, atau duduk | `World/CharacterCheck` |
+| Damage ke musuh / pemain / HP kapal | `CombatService` / `LifeService:Damage` / `ShipService:ChangeHealth` |
+| Pindahkan kapal | `ShipService:MoveShip` |
+| Pindahkan item antar tempat | Remote `InventoryAction` aksi `Transfer` + `Stacks.Endpoint` |
+| Layer terbuka, hitungan hex | `GameShared/WorldProgress.unlockedLayer`, `GameShared/HexGrid` |
+| Beacon dinyalakan pemain | Sinyal `BeaconService.Lit` |
+| Angka per layer | `World/LayerValue` |
+| Undian isi container atau jatuhan | `World/LootRoller` |
+| Titik spawn pulau, laut kosong | `World/IslandSpots`, `World/SeaFinder` |
+| Model benda, tool, meriam, musuh | `World/PropFactory`, `World/ToolFactory`, `World/CannonFactory`, `Enemies/EnemyFactory` |
+| Turun dari kursi di kapal bergerak | `World/SeatExit` |
+| Sasaran baru untuk musuh darat | `Enemies/Targets.addSource` |
+| Skala menurut ukuran kru | `CrewScaling` |
+| Persediaan seluruh kru | `Waves/CrewSupplies` |
+| Lintasan peluru & bidikan meriam | `GameShared/Ballistics`, `CannonAim`, `CannonTiming` |
+
+## 4. Menambah Konten
+| Mau | Caranya |
+| :--- | :--- |
+| Musuh baru | 1 entri `EnemiesConfig` |
+| Tool baru | 1 entri `ToolsConfig` + bentuk di `ToolFactory` |
+| Barang Shop Lobby | 1 entri `ShopConfig.Catalog` |
+| Alat di panel DEV | 1 entri `HANDLERS` di `DevService` + 1 tombol di `DevPanelController` |
+| Tab di panel SIM | 1 modul di `Simulations/` (kotak angka: `SimInput.number`) + `TABS` di `SimService` |
+| Sistem baru | 1 ModuleScript di `Services/` atau `Controllers/` dengan `Init`/`Start`; dimuat otomatis |
+
+## 5. File Besar (pecah saat memang perlu diubah)
+`HudMotion`, `CrewService`, `CannonController`, `DevService`. **`ShipSimulation` jangan dipecah:** fisika kapal sensitif.

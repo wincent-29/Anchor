@@ -44,6 +44,8 @@
 | Titik spawn pulau, laut kosong | `World/IslandSpots`, `World/SeaFinder` |
 | Model benda, tool, meriam, musuh | `World/PropFactory`, `World/ToolFactory`, `World/CannonFactory`, `Enemies/EnemyFactory` |
 | Tulisan melayang di atas benda | `World/WorldLabel.create` |
+| Model final dari `ServerStorage.Assets` (nil = pakai greybox) | `World/AssetStore.find(folder, nama)` |
+| Angka Config Luau di skrip Blender | `code/assets/models/source/luau_config.py` `load(path)` |
 | Stok bersama (barrel kapal; Storehouse tanpa batas) | `World/CrewStock.new(nama, slot)` |
 | HP terbagi per bagian + tingkat lubang (kapal, Fortress) | `World/Compartments.new(pusat, hpPerBagian, tingkat)` |
 | Cakram lubang / retakan | `World/HoleDisc`; Tag `HullHole` + prompt `RepairPrompt` membuat teks & mode aktivitasnya jalan sendiri |

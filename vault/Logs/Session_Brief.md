@@ -6,7 +6,7 @@
 Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar dengan satu kapal menaklukkan lautan hexagonal berlapis sambil mempertahankan Fortress sampai **Final Siege**. Arsitektur **2-Place**: **Lobby** (16 pemain) → **Main Game** (private server per kru). Indeks GDD: [[00_Start_Here]].
 
 ## 2. Posisi Sekarang
-- **Terakhir:** layout kastil Fortress disetujui user setelah direvisi (128 × 132, pantai keliling, 4 gerbang yang bisa dibuka-tutup & dijebol musuh). Logikanya jalan di greybox.
+- **Terakhir:** model 3D Fortress & 4 gerbang berayun terpasang di Main Game (`GM-25`, `GM-26`), jalur & logika tidak berubah. Menunggu penilaian user. Meriam, Merchant, dan tiang bangunan masih greybox.
 - **Lobby, sudah jalan:** pulau & bangunan 3D, dermaga 16 slip, Play Menu + Staging + teleport ke Main Game, HUD, Shop 3D tab Ship (pembelian belum ada), Sprint.
 - **Lobby, belum ada:** NPC, data leaderboard & patung (`LB-17`), Training Dummy (`LB-18`), teleport `My Ship`/`Main Hub` (`LB-19`), pembelian di Shop.
 - **Main Game, sudah jalan (greybox):** kapal & ombak, peta hex, Beacon, kabut, resource & panel slot, Treasure, isi pulau, Merchant & Gold, combat (meriam, hull, senjata, musuh), Aggressive Wave, HP, bangunan & gerbang Fortress ([[Ship_and_Fortress]] 5.3–5.4), tumbang & revive, Ship Crew AI tahap 1, skala kru, mode aktivitas, panel DEV (`F2`) & SIM (`F3`).
@@ -16,18 +16,12 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 ## 3. Kerjakan Berikutnya
 > Lapor prompt yang diperjelas + pendekatan, lalu tunggu persetujuan (`AGENTS.md` bagian 2).
 
-- **SESI BERIKUTNYA: model 3D Fortress (`GM-25`, lalu `GM-26` gerbang).** Layout sudah disetujui, jadi tidak perlu formulir atau sketsa.
-  1. Baca: [[World_Art_Rules]] (terutama 1, 2, 5, 6, 7), [[Asset_Pipeline]] D, [[Content_Workflow]] 2.4 langkah 5–6, catatan `References/Ref_Fortress_Castle_and_Beach.md` (boleh dibuka, gambarnya tidak). Kirim pendekatan singkat ke user dulu.
-  2. Ukuran hanya dari `FortressLayoutConfig` + `FortGatesConfig`; skrip Blender membaca datanya, jangan menyalin angka dengan tangan. Posisi, lebar jalur, tinggi lantai, dan lubang gerbang **tidak boleh berubah**.
-  3. Saran *(AI)*: kit modular (tembok, menara, merlon, tangga, benteng, gerbang, dermaga, pantai) supaya mesh dipakai ulang; balok layout tetap menjadi kolisi tak terlihat, mesh tanpa kolisi. Jadi jalur NPC, peluru, dan retakan tidak berubah.
-  4. Tema Early–Mid: pirate murni, balok besar sederhana ala Arcane Odyssey, tekstur lembut, ramah anak.
-  5. Sisakan tempat: 6 meriam & tiang (`FortBuildsConfig.Sites`), 8 retakan (`FortressConfig.Sections`), Merchant, Storehouse, Beacon, spawn. Blacksmith, Shipwright, Barracks belum berfungsi tetapi bangunannya ikut dimodelkan.
-  6. Setelah terpasang, ulangi tes: jalur ke semua tempat, `Beach Raid`, `Raid the Fort`, kru AI mengikuti ke atap.
-- **Setelah model Fortress, tahap 2 (disetujui):** guard + hive mind + Barracks + guard menduduki meriam + pendaratan musuh otomatis saat wave ([[Entities_and_AI]] 1.2). **Tahap 3:** menyelamatkan guard di pulau.
-- **Menunggu penilaian user** (rincian & file Config-nya di [[System_Notes]] 4): Shop 3D, kapal awal, laut, dunia Lobby, skala kru, kabut, combat, revive, Aggressive Wave, Crew AI.
+- **SESI BERIKUTNYA: tahap 2 Fortress (disetujui):** guard + hive mind + Barracks + guard menduduki meriam + pendaratan musuh otomatis saat wave ([[Entities_and_AI]] 1.2). **Tahap 3:** menyelamatkan guard di pulau.
+- **Bila user minta revisi model Fortress:** cara & jebakannya di [[System_Notes]] (cari "Model Fortress"). SFX gerbang belum ada.
+- **Menunggu penilaian user** (rincian & file Config-nya di [[System_Notes]] 4): model Fortress, Shop 3D, kapal awal, laut, dunia Lobby, skala kru, kabut, combat, revive, Aggressive Wave, Crew AI.
 - **Butuh user:** tes teleport live 1–2 pemain; batas pemain Main Game 50 → 8 di Creator Dashboard; titik spawn pulau dari `SPAWN POINTS`; formulir Shovel, Flintlock, component, dan Role ([[Content_Workflow]]).
 - **Belum dites:** 3+ pemain, HP & gamepad, mode selain Easy.
-- **Antrian agen:** `LB-18`, UI Hall of Fame (Figma, Style C), NPC Lobby, `LobbyStation` & `LB-19`. Urutan yang disepakati: model Fortress → guard → Final Siege → layout pulau Tipe 1.
+- **Antrian agen:** `LB-18`, UI Hall of Fame (Figma, Style C), NPC Lobby, `LobbyStation` & `LB-19`. Urutan yang disepakati: guard → Final Siege → layout pulau Tipe 1.
 - **Desain siap, belum ada kode:** Blacksmith & tier tool ([[Systems_and_UX]] 1.1), Shipwright Fortress ([[Ship_and_Fortress]] 5.1–5.2), tier tool menurut urutan pulau ([[Dynamic_Algorithms]] 3.4).
 
 ## 4. Cara Kerja Praktis

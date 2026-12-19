@@ -1,7 +1,7 @@
 # Potongan kit Fortress: balok batu, kulit tembok, pagar bergerigi, undakan, lis, tiang, atap, lentera, panji, portal.
 # Di-exec oleh fortress.py sesudah common.py + parts.py. Semua ukuran tempat datang dari pemanggilnya.
 SKIN,TOP,SC=.12,.02,16.   # tebal kulit di luar kolisi, lantai di atas kolisi, stud per ubin tekstur batu
-KS={};DECOR=[]
+KS={}
 def ks(c):
     if c not in KS:KS[c]=K(c,len(KS)+7)
     return KS[c]
@@ -87,12 +87,12 @@ def anchor(k,x,y,z,s,color=GOLD):
     for p,q,d in zip(P,P[1:],(.3,.08,.52,.3)):b(p,q,.13,d)
     P=[(0,.42),(.12,.54),(0,.66),(-.12,.54),(0,.42)]
     for p,q,d in zip(P,P[1:],(.08,.52,.08,.52)):b(p,q,.07,d)
-def banner(k,w,h):   # panji lokal: tergantung dari y 0 ke bawah, menghadap -z
+def banner(k,w,h,free=False):   # panji lokal: tergantung dari y 0 ke bawah, menghadap -z
     k.box((0,.1,-.5),XA,YA,w+1,.4,.56,5,ch=.05)
     for z in(-.5,-.4):
         q=[V((-w/2,0,z)),V((w/2,0,z)),V((w/2,-h+w*.35,z)),V((0,-h,z)),V((-w/2,-h+w*.35,z))];k.face('Cloth',q,[k.uv('Cloth',p.y,.5+p.x/w*.9,RED) for p in q],V((0,0,-1 if z<-.45 else 1)))
-    for s in(-1,1):k.box((s*(w/2-.22),-(h-w*.35)/2,-.56),YA,XA,h-w*.35,.2,.2,GOLD,'Cloth',ch=0)
-    anchor(k,0,-h*.42,-.6,w*.62)
+    for s in(-1,1):k.box((s*(w/2-.22),-(h-w*.35)/2,-.62 if free else -.56),YA,XA,h-w*.35,.2,.2,GOLD,'Cloth',ch=0)
+    anchor(k,0,-h*.42,-.88 if free else -.6,w*.62)   # free: dilihat juga dari belakang, jadi jangkarnya di luar kain
 def portal(k,w,h,t,flags=False,both=True):   # bingkai gerbang lokal: tengah ambang, luar = -z; t = setengah tebal tembok
     for s in(-1,1) if both else(-1,):
         z=lambda a,b:sorted((s*(t+a),s*(t+b)))
@@ -107,7 +107,7 @@ def window(k):   # lokal: menghadap -z, dasar di y 0; daun jendela kayu tertutup
     for s in(-1,1):rb(k,*sorted((s*1.5,s*2.1)),0,4.4,-.5,.1,.1);bx(k,*sorted((s*.04,s*1.5)),.02,4.38,-.3,.05,2+(s>0))
     for y in(.8,3.4):bx(k,-1.45,1.45,y,y+.3,-.46,-.2,IRON,'Metal')
 def leaf(name,w,h,broken):   # daun gerbang lokal: engsel di x 0, membentang ke +x, dasar y 0
-    k=ks(name);n=round(w/1.2);r=k.r;g=.08
+    k=ks(name);n=round(w/1.2);r=k.r=random.Random(5);g=.08
     for i in range(n):
         a,b=g+(w-g)*i/n+.03,g+(w-g)*(i+1)/n-(.03 if i<n-1 else 0)
         t=h-.1 if not broken else h*.93 if i==0 else r.uniform(.14,.45)*h if i<n*.6 else 0

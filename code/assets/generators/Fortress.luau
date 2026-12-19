@@ -73,6 +73,8 @@ local PLANT_PARTS = {
 	Bush_FoliageCore = Vector3.new(0, 1.589, 0),
 }
 
+local LEAVES = { Palm_Fronds = true, PalmTwin_Fronds = true, Bush_LeavesAndFlowers = true }
+
 local function pick(name: string): Instance
 	return assert(workspace:FindFirstChild(name), `Masukkan aset {name} ke Workspace dulu`)
 end
@@ -173,6 +175,12 @@ local function addDecor(parent: Instance)
 				local part = source:Clone()
 				part.CFrame = CFrame.new(PLANT_PARTS[part.Name])
 				passive(part)
+				-- Aset mentah datang tanpa ini: tepi daun jadi putih dan daun hilang dari sisi belakang.
+				if LEAVES[part.Name] then
+					part.DoubleSided = true
+					local surface = part:FindFirstChildOfClass("SurfaceAppearance") :: SurfaceAppearance
+					surface.AlphaMode = Enum.AlphaMode.Transparency
+				end
 				part.Parent = copy
 			end
 		end

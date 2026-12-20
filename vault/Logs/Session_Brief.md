@@ -6,7 +6,7 @@
 Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar dengan satu kapal menaklukkan lautan hexagonal berlapis sambil mempertahankan Fortress sampai **Final Siege**. Arsitektur **2-Place**: **Lobby** (16 pemain) → **Main Game** (private server per kru). Indeks GDD: [[00_Start_Here]].
 
 ## 2. Posisi Sekarang
-- **Terakhir:** pratinjau **Cutlass Lunge `v1`** (animasi + SFX, masih di Blender: `assets/animations/previews/`), menunggu penilaian user. Aturan & log gaya: [[Animation_VFX_SFX_Workflow]].
+- **Terakhir:** pratinjau **Cutlass Slash Dash `v2`** (animasi + SFX, file `CutlassLunge`, masih di Blender: `assets/animations/previews/`), menunggu penilaian user. Aturan & log gaya: [[Animation_VFX_SFX_Workflow]].
 - Fortress mulai **terbengkalai** (HP 40%, 4 gerbang hancur) dan langsung berganti ke versi bersih saat Beacon-nya menyala ([[Ship_and_Fortress]] 5, [[System_Notes]] "Fortress terbengkalai"). Model & tekstur hutan **sudah terpasang di Main Game**; menunggu penilaian user. **Contoh di place design masih model lama:** `pull` dulu, lalu `push(true)` + pasang ulang aset + `preview`.
 - **Monolith Beacon** terpasang di Fortress (halaman bawah) & semua pulau ([[System_Notes]] "Beacon / monolith"); menunggu penilaian user, terutama suaranya. **Place design belum tahu letak Beacon yang baru:** sebelum dipakai lagi, `push(true)` dulu (bila `pull` menolak karena ada editan user, tanya user).
 - **Retakan universal** sudah terpasang di kapal, tembok, & gerbang (`World/DamageMark`, [[System_Notes]] "Tanda kerusakan"); menunggu penilaian user soal ukurannya.
@@ -21,7 +21,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 > Lapor prompt yang diperjelas + pendekatan, lalu tunggu persetujuan (`AGENTS.md` bagian 2).
 
 - **SESI BERIKUTNYA: tahap 2 Fortress (disetujui):** guard + hive mind + efek Barracks ke guard + guard menduduki meriam + pendaratan musuh otomatis saat wave ([[Entities_and_AI]] 1.2). **Tahap 3:** menyelamatkan guard di pulau.
-- **Cutlass Lunge:** catat revisi user di Log Gaya; buat rekaman hantaman & logam (prompt sudah ada di 5.2); setelah disetujui, ajukan pemasangan di game (butuh formulir Cutlass 4.5).
+- **Cutlass Slash Dash:** catat revisi user di Log Gaya; setelah disetujui, ajukan pemasangan di game (butuh formulir Cutlass 4.5).
 - **Bila user minta revisi model Fortress:** cara & jebakannya di [[System_Notes]] (cari "Model Fortress"). SFX gerbang belum ada.
 - **Menunggu penilaian user** (rincian & file Config-nya di [[System_Notes]] 4): model Fortress, Shop 3D, kapal awal, laut, dunia Lobby, skala kru, kabut, combat, revive, Aggressive Wave, Crew AI.
 - **Butuh user:** tes teleport live 1–2 pemain; batas pemain Main Game 50 → 8 di Creator Dashboard; titik spawn pulau dari `SPAWN POINTS`; formulir Shovel, Flintlock, component, dan Role ([[Content_Workflow]]).

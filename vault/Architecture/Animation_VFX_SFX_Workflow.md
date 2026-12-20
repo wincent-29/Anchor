@@ -34,14 +34,19 @@ Susunan dasar semua serangan: **Ancang-ancang → Hentakan → Kena → Jeda →
 | Jeda kena (*hitstop*) | 0,04–0,08 dtk | Semua diam, pukulan terasa berat |
 | Pulih | 0,3–0,6 dtk | Badan lewat sedikit, melambat, baru kembali siaga |
 
-**Contoh jadi: `CutlassLunge`** (detik): `ChargeStart 0,20` → `Charged 0,85` → `Release 0,95` → `Hit 1,16` → `HitStopEnd 1,22` → `Recover 1,50` → `End 2,0`. Jarak 16 stud. Di game, lama menahan ditentukan pemain, jadi dipecah menjadi tiga klip: `Charge` (bisa ditahan), `Lunge`, `Recover`.
+**Contoh jadi: `CutlassLunge` v2** (detik): `ChargeStart 0,20` → `Charged 0,85` → `Release 0,95` → `Hit 1,08` / `Hit2 1,15` / `Hit3 1,22` → `DashEnd 1,32` → `Recover 1,48` → `Rise 1,85` → `End 2,35`. Jarak 28 stud.
+
+**Serangan yang menembus banyak musuh:** tanpa jeda kena di tengah jalan karena memutus lajunya. Beratnya datang dari sabetan beruntun yang makin tinggi nadanya dan makin keras, getar kamera yang makin besar, dan jeda membungkuk di akhir.
+
+Di game, lama menahan ditentukan pemain, jadi dipecah menjadi tiga klip: `Charge` (bisa ditahan), `Lunge`, `Recover`.
 
 ## 4. Animasi
 - **Rig:** R15 bawaan, ukuran & sendi di `code/assets/animations/source/r15.py` (dibaca dari Studio). Sendinya `AnimationConstraint`, bukan `Motor6D`; kode dilarang menyentuh `C0`/`C1`.
 - **Tulis pose, bukan sudut tiap sendi.** Tentukan letak pinggul, tangan, arah bilah, dan telapak kaki; IK menghitung sisanya. Hasilnya bisa diubah dengan satu angka.
-- **Urutan tenaga:** pinggul → dada → bahu → tangan. Pinggul dan dada berputar beda sudut (contoh: −38° dan −26°, lalu berbalik +34° dan +30°).
+- **Urutan tenaga:** pinggul → dada → bahu → tangan. Pinggul dan dada berputar ke belakang saat mengisi, lalu berbalik (contoh Cutlass: pinggul −28° ke +38°, dada −26° ke +36°).
 - **Kepala tetap menatap sasaran** walau badan berputar.
-- **Tangan kosong ikut bekerja:** maju saat mengisi, terlempar ke belakang saat menusuk.
+- **Tangan kosong ikut bekerja:** ikut memegang gagang saat mengisi, terlempar ke belakang saat menebas.
+- **Tebasan = busur penuh:** belakang bahu → lewat atas kepala → depan → sisi seberang. Arah bilah ditulis per pose, dan di antara pose tebasan kecepatannya rata supaya tidak tersendat.
 - **Animasi diam di tempat;** perpindahan badan dilakukan kode supaya server tetap memegang kendali.
 - **Pemeriksaan skrip:** meleset IK ≤ 0,2 stud, telapak tidak tembus tanah > 0,15 stud, tidak ada sendi yang berputar > 60° per frame selain saat hentakan.
 - **Cek mata:** susun 12–24 frame jadi satu lembar. Siluet tiap momen harus terbaca tanpa VFX.
@@ -77,8 +82,8 @@ first, close-mic, dry, no music, no visual words.
 | Badan menerjang | `Person lunging forward fast, heavy coat cloth flap and rush of air, single short burst, dry foley recording` | Bagus: hentakan 50 ms di 400–2.000 Hz |
 | Injakan | `Leather boot pushing off hard on sandy ground, single gritty scuff, short, dry foley recording` | Pelan (−25 dB), perlu dinaikkan |
 | Menahan | `Steel blade sliding slowly along a leather strap, gritty rising scrape, close-mic foley recording` | Bagus, panjang 2,8 dtk; pakai potongan awalnya |
-| Hantaman | `Sword stabbing hard into a thick leather and wood training dummy, single dry crisp impact, instant attack, no ring` | **Belum dibuat** |
-| Logam | `Short dull steel blade clink, muted quickly by hand, single tap, dry close-mic recording` | **Belum dibuat** |
+| Sabetan | `Cutlass sword slashing hard through a thick leather and canvas training dummy, single dry crisp slicing impact, instant attack, no ring, close-mic foley recording` | Bagus & tajam (2,5–12 kHz), tetapi ada desiran 60 ms di depannya (potong) dan tanpa isi nada rendah (lapis dengan versi 0,4× nadanya + kain rendah) |
+| Logam | `Short dull steel blade clink, muted quickly by hand, single tap, dry close-mic recording` | 1 dari 4 cukup keras (`Clink2`); sisanya hampir hening |
 
 - **Satu suara per prompt.** Beberapa suara sekaligus akan tercampur jadi kabur.
 - **Hindari:** kata gambar (`epic`, `cinematic`, `glowing`), `brass`, dan `faint`/`tiny` (hasilnya hening; kecilkan lewat volume).
@@ -88,7 +93,7 @@ first, close-mic, dry, no music, no visual words.
 - Potong heningnya sampai suara mulai ≤ 5 ms setelah dipicu.
 - Turunkan nada satu rekaman untuk mendapat *body*, jangan tambahkan gelombang sinus.
 - Buat **3 variasi** per momen dari rekaman yang berbeda, lalu acak `PlaybackSpeed` 0,94–1,06 di game.
-- **Redam lapisan lain tepat saat kena** (±9 dB) supaya hantaman bersih.
+- **Redam lapisan lain tepat saat kena** (±8 dB, pulih dalam ±0,1 dtk) supaya hantaman bersih.
 - **Sumber terbaik untuk lapisan utama:** rekaman Pro Sound Effects di Creator Store (gratis untuk game Roblox; cari pembuat `ProSoundEffects`). Hindari unggahan acak bernama game lain (Warframe, Elden Ring): kemungkinan bukan milik pengunggahnya. Rekaman Creator Store hanya bisa dilapis di dalam Roblox, tidak bisa diunduh ke skrip campur.
 
 ### 5.4 Pemeriksaan (skrip `cutlass_mix.py` mencetak LULUS/GAGAL)
@@ -96,6 +101,7 @@ first, close-mic, dry, no music, no visual words.
 - [ ] Hantaman ≥ 3 dB lebih keras dari desiran.
 - [ ] Untuk gaya tajam: titik berat nada desiran > 3 kHz.
 - [ ] Suara kena menempel di gambar, selisih ≤ 1 frame (16 ms).
+- [ ] Kena beruntun: tiap sabetan ≥ 6 dB di atas suara tepat sebelumnya, supaya tidak menyatu.
 - [ ] Puncak ≤ −1 dBFS.
 
 Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta user mendengarkan.
@@ -109,7 +115,7 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 
 - **Ringan untuk HP *(AI)*:** maks 1 `Trail` + 3 `ParticleEmitter` per serangan, `Emit(n)` sekali (bukan `Rate`), total ≤ 40 partikel, tekstur ≤ 256 px, tanpa `PointLight`. Pemain jauh > 80 stud cukup trail dan suara.
 - **Kamera *(AI)*:** getar ≤ 0,3 stud selama ±0,25 dtk dan `FieldOfView` +6, hanya untuk pelaku. Tanpa kilat satu layar penuh (mata anak-anak).
-- **Penanda:** beri `KeyframeMarker` di klip (`Charged`, `Release`, `Hit`, `Recover`), baca lewat `GetMarkerReachedSignal`.
+- **Penanda:** beri `KeyframeMarker` di klip (`Charged`, `Release`, `DashEnd`, `Recover`), baca lewat `GetMarkerReachedSignal`.
 - **Yang menentukan kena adalah server.** Klien memutar animasi, desiran, dan debu saat itu juga; suara & percikan hantaman menunggu kabar dari server.
 - **Suara 3D:** `AudioPlayer` → `Wire` → `AudioEmitter` (pola: `Client/Beacons/BeaconEffect`). Angka di `Config`.
 
@@ -124,11 +130,13 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 2026-12-20 | Cutlass Lunge | "sword lunge dash aja seperti sea of thieves waktu ngecharge cutlassnya" | Tahan → terjang lurus → pulih terhuyung; satu tusukan, tanpa ledakan |
 | 2026-12-20 | Cutlass Lunge | Baja + percikan digabung baja polos, "hilangin efek cipratan airnya" | Trail tipis, debu, percikan logam; tanpa air dan sihir |
 | 2026-12-20 | Cutlass Lunge | Suara "tajam & cepat" | Desiran > 3 kHz, hantaman kering < 0,3 dtk |
+| 2026-12-20 | Cutlass Lunge `v1` → `v2` | "gaya tebasannya seperti video ini" (sword dash Sea of Thieves), "instead of tusuk lebih ke slash dash dan target aoe lurus kedepan bisa nembus beberapa musuh sekaligus dan lebih panjang lagi" | Tusukan ditolak. Pedang ditahan dua tangan di atas bahu → tebasan diagonal kanan atas ke kiri bawah sambil melesat → membungkuk sebentar; menembus semua musuh di jalurnya; jarak 16 → 28 stud *(AI)* |
 
 **Versi yang dikirim**
 | Aset | Versi | Status |
 |---|---|---|
-| Cutlass Lunge | `v1` (2026-12-20) | Menunggu penilaian user. Hantamannya masih dirakit dari rekaman kain, injakan, dan desiran |
+| Cutlass Lunge | `v1` (2026-12-20), tusukan lurus | Diganti `v2`; videonya hanya ada di riwayat Git |
+| Cutlass Lunge | `v2` (2026-12-20), slash dash menembus 3 boneka, sabetan dari rekaman asli | Menunggu penilaian user |
 
 ## 8. File
 - Animasi: `code/assets/animations/source/{r15,cutlass_lunge,cutlass_lunge_preview}.py` → `CutlassLunge.json`, `previews/`.

@@ -22,13 +22,13 @@ Cek daftar ini dulu sebelum membuat atau meng-upload suara baru.
 `UiOpen1`, `UiOpen2`, dan `UiOpen4` versi asli terdengar lebih nyaring; versi Roblox diredam (low-pass 3 kHz). `UiOpen3`, `UiHover1`, `UiHover4` memakai 4,5 kHz.
 
 ## Senjata (`weapon/`)
-Dirakit dari 10 rekaman ElevenLabs di `weapon/raw/` lewat `weapon/source/cutlass_mix.py` (waktunya mengikuti `animations/CutlassLunge.json`). Belum di-upload; menunggu penilaian user.
+Dirakit dari rekaman ElevenLabs di `weapon/raw/` lewat `weapon/source/cutlass_mix.py` (waktunya mengikuti `animations/CutlassLunge.json`). Belum di-upload; menunggu penilaian user.
 
 | Nama | Dipakai saat |
 |---|---|
 | `CutlassCharge` | Menahan tombol |
 | `CutlassLunge1`–`3` | Melesat (3 variasi) |
-| `CutlassHit1`–`3` | Kena sasaran (3 variasi); rakitan sementara sampai rekaman hantaman dibuat |
+| `CutlassHit1`–`3` | Musuh ke-1, 2, 3 dalam satu dash (nada & kerasnya naik; musuh ke-4 dst. pakai `3`) |
 | `preview_mix` | Hanya untuk video pratinjau |
 
 ## Masih di ElevenLabs (belum diunduh)

@@ -53,7 +53,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Shovel | 15 damage, 5 galian *(AI)* | 2x lebih cepat menggali, 22 damage *(AI)* | TBD | TBD | Tier 1–2 `[/] Greybox` |
 | Flintlock | 35 damage, jarak 150 stud *(AI)* | TBD | TBD | TBD | Tier 1 `[/] Greybox` |
-| Cutlass | TBD | TBD | TBD | **Lunge** (keputusan user 2026-12-20, gaya Sea of Thieves): tahan ±0,65 dtk → lepas → terjang lurus 16 stud *(AI)*, satu tusukan; sesudahnya terhuyung ±0,5 dtk *(AI)* dan tidak bisa menyerang. Damage & cooldown TBD | Pratinjau animasi + SFX `v1`, belum di game |
+| Cutlass | TBD | TBD | TBD | **Slash Dash** (nama *(AI)*; keputusan user 2026-12-20, gaya Sea of Thieves): tahan ±0,65 dtk → lepas → melesat lurus 28 stud *(AI)* sambil menebas; **menembus dan mengenai semua musuh di jalurnya**, lebar jalur ±7 stud *(AI)*, tiap musuh kena sekali. Sesudahnya membungkuk ±0,5 dtk *(AI)* dan tidak bisa menyerang. Damage & cooldown TBD | Pratinjau animasi + SFX `v2`, belum di game |
 
 ## 7. Ship Component Sesi (Ditemukan di Pulau, Dipasang di Shipwright Fortress)
 > Hanya berlaku selama sesi, berbeda dari komponen permanen di bagian 1–5. Dibawa seperti Treasure, efeknya sudah tertentu, dan tidak mengubah tampilan kapal. Aturan: [[Ship_and_Fortress]] 5.2. Formulir: [[Content_Workflow]] 4.12.

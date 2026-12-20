@@ -1,4 +1,4 @@
-# Pratinjau: blender --background --python cutlass_lunge_preview.py -- <folder hasil> [frame uji, dipisah koma]
+# Pratinjau: blender --background --python cutlass_lunge_preview.py -- <folder hasil> <side|player> [frame uji, dipisah koma]
 # VFX di sini hanya gambaran; di game dibuat dengan Trail / ParticleEmitter / Beam.
 import bpy, json, math, os, random, sys
 from mathutils import Matrix, Vector, noise
@@ -46,48 +46,65 @@ for i, fr_ in enumerate(F):
 # Panggung + boneka latihan
 sand = mat('sand', (.62, .5, .33)); mesh('Ground', [(-60, -40, 0), (60, -40, 0), (60, 60, 0), (-60, 60, 0)], [(0, 1, 2, 3)], sand)
 for y in range(-12, 40, 4): box(f'Mark{y}', (6, .02, .12), mat('mk', (.5, .39, .25)), 0).matrix_world = C @ Matrix.Translation((0, .012, -y))
-wood = mat('wood', (.28, .16, .08)); hx = tips[int(B['Hit'] * FPS)][0].y - .9
-dummy = bpy.data.objects.new('Dummy', None); S.collection.objects.link(dummy); dummy.location = (.1, hx + .6, 0)
-for s, p, m in (((.5, 5, .5), (0, 2.5, 0), wood), ((1.7, 2.3, 1.1), (0, 3.2, 0), mat('sack', (.5, .38, .2))), ((3.6, .35, .35), (0, 4, 0), wood), ((1, 1, 1), (0, 5, 0), mat('sack2', (.55, .42, .24)))):
-    o = box('dm', s, m, .12); o.parent = dummy; o.matrix_local = C @ Matrix.Translation(p)
-for t, a in ((B['Hit'], 0), (B['HitStopEnd'], -.05), (B['HitStopEnd'] + .07, -.42), (B['HitStopEnd'] + .25, .16), (B['HitStopEnd'] + .42, -.08), (B['HitStopEnd'] + .6, 0)): key(dummy, 'rotation_euler', fr(t), (a, 0, 0))
+wood, sack, sack2 = mat('wood', (.28, .16, .08)), mat('sack', (.5, .38, .2)), mat('sack2', (.55, .42, .24))
+HITS = [(B[k], x) for k, x in (('Hit', 2.3), ('Hit2', -1.9), ('Hit3', -2.3))]; spots = []
+for i, (t, x) in enumerate(HITS):  # tiga musuh sebaris, kena berurutan
+    f = F[round(t * FPS)]; pos = Vector((x, f['travel'] + (2.6, 3.2, 1.6)[i], 0)); spots.append(pos)
+    d = bpy.data.objects.new('Dummy', None); S.collection.objects.link(d); d.location = pos
+    for s, p, m in (((.5, 5, .5), (0, 2.5, 0), wood), ((1.7, 2.3, 1.1), (0, 3.2, 0), sack), ((3.2, .35, .35), (0, 4, 0), wood), ((1, 1, 1), (0, 5, 0), sack2)):
+        o = box('dm', s, m, .12); o.parent = d; o.matrix_local = C @ Matrix.Translation(p)
+    sd = 1 if x > 0 else -1
+    for dt, a in ((0, 0), (.02, -.04), (.1, -.5), (.3, .2), (.48, -.1), (.68, 0)): key(d, 'rotation_euler', fr(t + dt), (a, -a * -.7 * sd, 0))
 def pop(o, t0, dur, s0, s1, fade=0):  # muncul, membesar, hilang
     key(o, 'scale', fr(t0) - 1, (0, 0, 0)); key(o, 'scale', fr(t0), s0); key(o, 'scale', fr(t0 + dur * .3), s1); key(o, 'scale', fr(t0 + dur), (s1[0] * fade, s1[1] * fade, s1[2] * fade))
 white, pale = mat('flash', (.95, .97, 1), 7), mat('streak', (.8, .9, 1), 2.6, .75)
-# Garis terjang: pita runcing yang menyusut dari ekor
-a, b = int(1.0 * FPS), int(B['Hit'] * FPS)
-for k, (dx, dz, w, lag) in enumerate(((0, 0, .17, 0), (.5, .6, .05, 2), (-.55, .35, .05, 1), (.25, -.75, .04, 3))):
-    for i in range(a, b):
-        p, q = tips[i][0], tips[i + 1][0]; off = Vector((dx, 0, dz)); g0, g1 = (i - a) / (b - a), (i + 1 - a) / (b - a)
-        o = mesh('st', [(p + off + Vector((0, 0, w * g0)))[:], (q + off + Vector((0, 0, w * g1)))[:], (q + off - Vector((0, 0, w * g1)))[:], (p + off - Vector((0, 0, w * g0)))[:]], [(0, 1, 2, 3)], pale)
-        for f_, h in ((1, True), (i + 2 + lag, False), (i + 9 + lag, True)): o.hide_render = h; o.keyframe_insert('hide_render', frame=f_)
+# Busur tebasan: permukaan yang disapu bilah, terang di ujung, menipis dan hilang dari ekor
+a, b = int(1.0 * FPS), round(1.31 * FPS); N = 5
+def cr(p0, p1, p2, p3, t): return .5 * ((2 * p1) + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t ** 3)
+def edge(i, t, k): return cr(*(tips[i + j][1].lerp(tips[i + j][0], k) for j in (-1, 0, 1, 2)), t)
+arc = mat('arc', (.82, .9, 1), 1.1, .3)
+for i in range(a, b):
+    wide = lambda g: math.sin(min(1, g * 1.25 + .05) * math.pi * .5) * (1 if g < .88 else max(0, 1 - (g - .88) * 8))
+    for size, m, life in ((.7, arc, 8), (.13, pale, 9)):
+        v = []
+        for n in range(N + 1): v += [edge(i, n / N, 1 - size * wide((i - a + n / N) / (b - a)))[:], edge(i, n / N, 1.02)[:]]
+        o = mesh('arc', v, [(2 * n, 2 * n + 1, 2 * n + 3, 2 * n + 2) for n in range(N)], m)
+        for f_, h in ((1, True), (i + 2, False), (i + 2 + life, True)): o.hide_render = h; o.keyframe_insert('hide_render', frame=f_)
+for x, z, lag in ((.9, 3.6, 2), (-.8, 4.2, 4), (.6, 1.5, 3)):  # garis angin tipis di sisi badan
+    for i in range(a, round(B['DashEnd'] * FPS)):
+        y0, y1 = F[i]['travel'] - .8, F[i + 1]['travel'] - .8
+        o = mesh('wind', [(x, y0, z), (x, y1, z), (x, y1, z - .05), (x, y0, z - .05)], [(0, 1, 2, 3)], pale)
+        for f_, h in ((1, True), (i + 2, False), (i + 5 + lag, True)): o.hide_render = h; o.keyframe_insert('hide_render', frame=f_)
 # Debu kaki: saat ancang-ancang, lepas, dan mendarat
-dust = mat('dust', (.8, .69, .5), .15, .4)
+dust = mat('dust', (.8, .69, .5), .1, .28)
 def puff(t, at, n, r, spread, back):
     for _ in range(n):
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1); o = bpy.context.object; o.data.materials.append(dust); bpy.ops.object.shade_smooth()
         for vv in o.data.vertices: vv.co *= 1 + .14 * noise.noise(vv.co * 1.7 + Vector((random.random() * 9,) * 3))
         d = Vector((random.uniform(-spread, spread), -back * random.uniform(.2, 1), random.uniform(.15, .9))); s = r * random.uniform(.5, 1.1); t1 = t + random.uniform(0, .05)
-        key(o, 'location', fr(t1), at); key(o, 'location', fr(t1 + .06), at + d * .75); key(o, 'location', fr(t1 + .55), at + d * 1.15 + Vector((0, 0, .2))); pop(o, t1, random.uniform(.35, .6), (s * .3,) * 3, (s,) * 3)
-puff(.34, Vector((.75, -1.5, .1)), 4, .25, .5, .6); puff(.97, Vector((.4, -1.1, .15)), 16, .7, 1.4, 1.1); puff(1.16, Vector((.5, 15.0 + 1.6, .1)), 8, .42, 1.2, -1.2)
-# Momen kena: kilat bintang 3 frame + percikan logam
-at = tips[int(B['Hit'] * FPS)][0] - Vector((0, 1.0, 0)) + Vector((1.0, 0, .1))
+        key(o, 'location', fr(t1), at); key(o, 'location', fr(t1 + .06), at + d * .75); key(o, 'location', fr(t1 + .55), at + d * 1.15 + Vector((0, 0, .2))); pop(o, t1, random.uniform(.35, .6), (s * .3, s * .3, s * .2), (s, s, s * .62))
+puff(.34, Vector((.75, -1.5, .1)), 4, .25, .5, .6); puff(.97, Vector((.4, -1.1, .15)), 26, .5, 1.5, 2.2); puff(B['DashEnd'] - .02, Vector((.4, D['dash'] - .2, .1)), 14, .36, 1.6, -1.5)
+# Momen kena: garis sayatan miring 3 frame + percikan logam di tiap musuh, makin besar
 def star(R_, r_, n):
     p = [(0, math.cos(i * math.pi / n) * (R_ * (1 if i % 4 == 0 else .55) if i % 2 == 0 else r_), math.sin(i * math.pi / n) * (R_ * (1 if i % 4 == 0 else .55) if i % 2 == 0 else r_)) for i in range(n * 2)]; return mesh('Star', p, [tuple(range(n * 2))], white)
-st = star(2.6, .28, 4); st.location = at; st.rotation_euler = (.35, 0, 0); pop(st, B['Hit'], .085, (1, .8, .8), (1, 1, 1))
-spark = mat('spark', (1, .72, .32), 9)
-for _ in range(20):
-    o = box('sp', (.045, .045, .5), spark, 0); d = Vector((random.uniform(-.4, 1.2), random.uniform(-1, .5), random.uniform(-.2, 1.1))).normalized() * random.uniform(2.2, 4.6); t = B['HitStopEnd'] - .02; L = random.uniform(.2, .36)
-    o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = d.to_track_quat('Z', 'Y'); key(o, 'location', fr(t), at + d * .08); key(o, 'location', fr(t + L * .5), at + d * .75); key(o, 'location', fr(t + L), at + d - Vector((0, 0, .5))); pop(o, t, L, (1, 1, .6), (1, 1, 1))
+spark = mat('spark', (1, .5, .12), 4)
+for i, ((t, _), pos) in enumerate(zip(HITS, spots)):
+    at = pos + Vector((-.9, -.8, 3.4 - .3 * i)); k = 1 + .18 * i
+    st = mesh('Cut', [(0, -2.1 * k, .9 * k), (0, 0, .13), (0, 2.1 * k, -.9 * k), (0, 0, -.13)], [(0, 1, 2, 3)], white); st.location = at; pop(st, t, .085, (1, .5, .5), (1, 1, 1))
+    for _ in range(8 + 3 * i):
+        o = box('sp', (.045, .045, .5), spark, 0); d = Vector((random.uniform(-.6, 1.1), random.uniform(-.2, 1.2), random.uniform(-.4, 1))).normalized() * random.uniform(2, 4.2); L = random.uniform(.2, .36)
+        o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = d.to_track_quat('Z', 'Y'); key(o, 'location', fr(t), at + d * .08); key(o, 'location', fr(t + L * .5), at + d * .75); key(o, 'location', fr(t + L), at + d - Vector((0, 0, .5))); pop(o, t, L, (1, 1, .6), (1, 1, 1))
 gl = star(.8, .07, 4); gl.location = tips[int(B['Charged'] * FPS)][0] + Vector((.35, 0, 0)); pop(gl, B['Charged'], .13, (.3,) * 3, (1, 1, 1))  # kilau tanda isian penuh
 # Kamera samping-belakang, menyusul dengan jeda, bergetar saat kena
 cam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam')); S.collection.objects.link(cam); S.camera = cam; cam.rotation_mode = 'QUATERNION'; y = 0.
 for i, g in enumerate(F):
-    t = g['t']; y += (g['travel'] - y) * .08; sh = .3 * math.exp(-(t - B['Hit']) * 9) if t >= B['Hit'] else 0; j = Vector((math.sin(t * 190), math.sin(t * 230 + 1), math.cos(t * 210))) * sh
-    look = Vector((0, y + 3.4, 2.7)); cam.location = Vector((13.5, y - 5.2, 5.4)) + j; cam.rotation_quaternion = (look + j * .5 - cam.location).to_track_quat('-Z', 'Y')
-    cam.data.lens = 34 - 5 * max(0, min(1, (t - .95) / .1)) * max(0, 1 - max(0, t - 1.25) / .4); [cam.keyframe_insert(p, frame=i + 1) for p in ('location', 'rotation_quaternion')]; cam.data.keyframe_insert('lens', frame=i + 1)
+    t = g['t']; y += (g['travel'] - y) * .1; sh = sum((.1, .14, .24)[k] * math.exp(-(t - h) * 12) for k, (h, _) in enumerate(HITS) if t >= h); j = Vector((math.sin(t * 190), math.sin(t * 230 + 1), math.cos(t * 210))) * sh
+    if arg[1] == 'player': look = Vector((.6, y + 9, 3.2)); cam.location = Vector((2.8, y - 12.5, 9.6)) + j  # kira-kira kamera pemain di Roblox
+    else: look = Vector((0, y + 4.2, 2.6)); cam.location = Vector((-13.5, y - 5.5, 9.2)) + j
+    cam.rotation_quaternion = (look + j * .5 - cam.location).to_track_quat('-Z', 'Y')
+    cam.data.lens = 34 - 5 * max(0, min(1, (t - .95) / .1)) * max(0, 1 - max(0, t - 1.35) / .4); [cam.keyframe_insert(p, frame=i + 1) for p in ('location', 'rotation_quaternion')]; cam.data.keyframe_insert('lens', frame=i + 1)
 sun = bpy.data.objects.new('Sun', bpy.data.lights.new('Sun', 'SUN')); S.collection.objects.link(sun); sun.data.energy = 3.6; sun.data.color = (1, .94, .82); sun.rotation_euler = (math.radians(42), math.radians(28), 0)
 w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.42, .62, .8, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .75
 S.render.engine = next(e for e in ('BLENDER_EEVEE', 'BLENDER_EEVEE_NEXT') if e in [x.identifier for x in S.render.bl_rna.properties['engine'].enum_items]); S.eevee.taa_render_samples = 16
 S.view_settings.view_transform = 'Standard'; S.render.resolution_x, S.render.resolution_y = 1120, 630; S.render.fps = FPS; S.frame_end = len(F); S.render.image_settings.file_format = 'JPEG'; S.render.image_settings.quality = 92
-for i in ([int(x) for x in arg[1].split(',')] if len(arg) > 1 else range(1, len(F) + 1)): S.frame_set(i); S.render.filepath = f'{OUT}/f{i:04d}.jpg'; bpy.ops.render.render(write_still=True)
+for i in ([int(x) for x in arg[2].split(',')] if len(arg) > 2 else range(1, len(F) + 1)): S.frame_set(i); S.render.filepath = f'{OUT}/f{i:04d}.jpg'; bpy.ops.render.render(write_still=True)

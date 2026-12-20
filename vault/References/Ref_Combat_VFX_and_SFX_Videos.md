@@ -1,4 +1,4 @@
-# Reference: Tiga Video VFX & SFX Serangan
+# Reference: Video VFX & SFX Serangan
 
 > **Sumber:** 3 video TikTok kiriman user (2026-12-20), tidak disimpan di repo: `@lokio289` (15.41.23, 33 dtk), video kedua tanpa nama akun (15.46.23, 24 dtk), `@oddblockstudios` (15.55.18, 49 dtk)
 > **Tanggal:** `2026-12-20`
@@ -52,9 +52,26 @@
 
 **Ukuran suara senjatanya (28–40 dtk):** luruh 20 dB dalam 190–260 ms, selisih puncak dan rata-rata 17–20 dB (sangat tajam), tenaga tersebar 100 Hz–6 kHz, hampir tanpa sub.
 
-## 4. Yang Diambil
+## 4. Video 4 — Sword Dash Sea of Thieves (gaya tebasan Cutlass)
+**Isi:** video pendek berisi tiga varian sword dash (`videoplayback.mp4`, 61 dtk, kiriman user 2026-12-20). Ini acuan gaya gerak Cutlass.
+
+| Tahap | Waktu (varian di atas batu, 42,6–43,6) | Pose |
+|---|---|---|
+| Menahan | sampai 42,87 | Berdiri agak tegak, pedang **dua tangan setinggi mata**, bilah mendatar melewati kepala ke sisi seberang |
+| Lepas | 42,9–43,1 | Badan melompat maju, bilah masih di atas kepala |
+| Menebas | 43,1–43,4 | Bilah berputar lewat atas lalu turun diagonal ke sisi seberang; badan melipat ke depan |
+| Pulih | dash biasa: ±4,4–5,3 | Membungkuk dalam, pedang rendah, diam ±0,9 dtk, baru berdiri |
+
+**Analisis:**
+- Sapuan pedangnya hanya ±0,1–0,2 dtk; sisanya pose yang ditahan. Itu sebabnya terbaca jelas.
+- Jejaknya satu baji putih tembus pandang tipis, tanpa kilat atau ledakan. Cocok dengan VFX ringan kita.
+- Jeda membungkuk adalah harga skill-nya: kuat, tetapi pemain terbuka sesudahnya.
+
+**Yang diubah untuk game kita:** menembus beberapa musuh dan lebih jauh (permintaan user); membungkuknya dipendekkan jadi ±0,5 dtk *(AI)*.
+
+## 5. Yang Diambil
 - [x] Interview singkat, lembar ketukan, resep berbentuk data, ukur lalu perbaiki (video 1).
 - [x] Diam sebelum hantaman, kilat sangat singkat, terang lalu gelap (video 1 & 2).
 - [x] Lima lapisan dan rekaman asli sebagai lapisan utama (video 3).
 - [ ] **Juri AI yang bisa mendengar** (video 3): menutup kelemahan terbesar agen. Butuh akun & API key OpenRouter milik user dan ada biayanya. *Menunggu keputusan user.*
-- [ ] File banding lama-vs-baru mulai dari revisi pertama (`v2`).
+- [x] Gaya gerak sword dash: tahan di atas bahu, tebasan diagonal, membungkuk (video 4).

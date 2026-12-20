@@ -1,26 +1,10 @@
 # Resep suara Cutlass Lunge: tiap lapisan = potongan rekaman + nada + filter + waktu. Jalankan: python cutlass_mix.py
 # Hasil: ../Cutlass{Charge,Lunge1-3,Hit1-3}.wav (dipakai game) + ../preview_mix.wav (mengikuti ketukan CutlassLunge.json).
-import json, os, subprocess, sys
+import json, os, sys
 import numpy as np
-from scipy.io import wavfile
-from scipy.signal import butter, sosfilt, resample_poly
-from fractions import Fraction
-HERE = os.path.dirname(os.path.abspath(__file__)); A = f'{HERE}/..'; SR = 44100
-FF = os.environ.get('FFMPEG', 'ffmpeg'); B = json.load(open(f'{A}/../../animations/CutlassLunge.json'))['beats']
-def load(n):
-    r = subprocess.run([FF, '-v', 'error', '-i', f'{A}/raw/{n}.mp3', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout; return np.frombuffer(r, '<f4').astype(float)
-RAW = {}
-def layer(n, a, b, pitch=1, gain=0, hp=0, lp=0, fi=.002, fo=.03):  # potong detik a..b, ubah nada, filter, fade
-    if n not in RAW: RAW[n] = load(n)
-    x = RAW[n][int(a * SR):int(b * SR)]; x = x / np.abs(x).max(); f = Fraction(1 / pitch).limit_denominator(60); x = resample_poly(x, f.numerator, f.denominator)
-    if hp: x = sosfilt(butter(2, hp, 'high', fs=SR, output='sos'), x)
-    if lp: x = sosfilt(butter(2, lp, 'low', fs=SR, output='sos'), x)
-    t = np.arange(len(x)) / SR; return x * np.minimum(t / fi, 1) * np.minimum((t[-1] - t) / fo, 1) * 10 ** (gain / 20)
-def mix(parts, dur, peak):  # parts = [(mulai, lapisan)]
-    o = np.zeros(int(dur * SR))
-    for s, x in parts: i = int(s * SR); x = x[:len(o) - i]; o[i:i + len(x)] += x
-    o = np.tanh(o * 1.15) ; return o / np.abs(o).max() * 10 ** (peak / 20)
-def save(n, x): wavfile.write(f'{A}/{n}.wav', SR, (x * 32767).astype('<i2'))
+HERE = os.path.dirname(os.path.abspath(__file__)); A = f'{HERE}/..'; sys.path.insert(0, f'{A}/..')
+from mixkit import *
+B = json.load(open(f'{A}/../../animations/CutlassLunge.json'))['beats']; kit = Kit(A); layer, save = kit.layer, kit.save
 charge = mix([(0, layer('Scuff4', .34, .9, 1, -5, 120, 7000)), (.1, layer('Scrape1', 1.7, 2.4, 1.15, 0, 350, 7500, .3, .04))], .75, -9)
 lunge, hit = [], []
 for i, (sw, a, b) in enumerate((('Swish3', .13, .42), ('Swish2', .05, .36), ('Swish4', .36, .68))):
@@ -45,10 +29,7 @@ for h, x in zip(AT, hit): add(h, x)
 if np.abs(o).max() > .89: o *= .89 / np.abs(o).max()
 save('preview_mix', o)
 # ===== Ukur, jangan menebak =====
-env = lambda x: np.sqrt(np.convolve(x ** 2, np.ones(220) / 220, 'same')); ok = True
-def check(n, v, c):
-    global ok; ok &= bool(c); print('LULUS' if c else 'GAGAL', n, v)
-def cen(x): F = np.abs(np.fft.rfft(x)) ** 2; return int((F * np.fft.rfftfreq(len(x), 1 / SR)).sum() / F.sum())
+check = Check(); cen = centroid
 for i in range(3):
     h, l = hit[i], lunge[i]; eh = env(h); p = eh.argmax(); check(f'Hit{i+1} puncak < 15 ms', round(p / SR * 1000, 1), p / SR < .015)
     d = np.argmax(eh[p:] < eh[p] / 10) / SR; check(f'Hit{i+1} luruh -20 dB 60-260 ms', round(d * 1000), .06 < d < .26)
@@ -58,4 +39,4 @@ e = env(o)
 for n, h in enumerate(AT):
     a = int((h - .02) * SR); on = (a + np.argmax(np.diff(e[a:a + 1800]))) / SR; check(f'Sabetan {n+1} menempel di gambar (selisih <= 1 frame)', round(on - h, 4), abs(on - h) <= 1 / 60)
     w = e[int(h * SR):int((h + .03) * SR)].max(); q = e[int((h - .015) * SR):int(h * SR)].mean(); check(f'Sabetan {n+1} terdengar terpisah (>= 6 dB di atas sebelumnya)', round(20 * np.log10(w / q), 1), w / q >= 2)
-check('Puncak tidak pecah (<= -1 dBFS)', round(20 * np.log10(np.abs(o).max()), 2), np.abs(o).max() <= .892); print('SEMUA LULUS' if ok else 'ADA YANG GAGAL')
+check('Puncak tidak pecah (<= -1 dBFS)', round(20 * np.log10(np.abs(o).max()), 2), np.abs(o).max() <= .892); check.done()

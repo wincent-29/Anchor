@@ -19,7 +19,8 @@ def pose(fr, part):
     return item('Pose', f'<string name="Name">{part}</string><CoordinateFrame name="CFrame">{cf}</CoordinateFrame><token name="EasingStyle">0</token>'
                 f'<token name="EasingDirection">0</token><float name="Weight">{0 if root else 1}</float>', ''.join(pose(fr, k) for k in KIDS.get(part, [])))
 
-keep = [f for i, f in enumerate(d['frames']) if i % 2 == 0 or B['Charged'] - .02 <= f['t'] <= B['Recover'] + .02 or i == len(d['frames']) - 1]
+lo, hi = d.get('fast') or (B['Charged'], B['Recover'])
+keep = [f for i, f in enumerate(d['frames']) if i % 2 == 0 or lo - .02 <= f['t'] <= hi + .02 or i == len(d['frames']) - 1]
 frames = ''.join(item('Keyframe', f'<string name="Name">Keyframe</string><float name="Time">{f["t"]:.5f}</float>', pose(f, 'HumanoidRootPart')) for f in keep)
-seq = item('KeyframeSequence', '<string name="Name">CutlassSlashDash</string><bool name="Loop">false</bool><token name="Priority">4</token>', frames)
+seq = item('KeyframeSequence', f'<string name="Name">{d.get("name", "CutlassSlashDash")}</string><bool name="Loop">false</bool><token name="Priority">4</token>', frames)
 open(sys.argv[2], 'w').write(f'<roblox version="4">{seq}</roblox>'); print(len(keep), 'keyframe')

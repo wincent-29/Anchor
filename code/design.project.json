@@ -5,6 +5,9 @@
     "ReplicatedStorage": {
       "Shared": {
         "$path": "src/shared"
+      },
+      "MagicLab": {
+        "$path": "src/magiclab/Shared"
       }
     },
     "ServerStorage": {
@@ -16,6 +19,21 @@
       },
       "DesignGenerators": {
         "$path": "assets/generators"
+      }
+    },
+    "ServerScriptService": {
+      "MagicLabServer": {
+        "$path": "src/magiclab/Server"
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "MagicLabClient": {
+          "$path": "src/magiclab/Client",
+          "SpatialAudio": {
+            "$path": "src/game/Client/SpatialAudio.luau"
+          }
+        }
       }
     }
   }

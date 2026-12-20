@@ -47,7 +47,7 @@ Struktur Layer (3 Layer):        Contoh Hasil Generate:
 | Tipe | Lokasi | Tampilan & kondisi hilang |
 | :--- | :--- | :--- |
 | **3 — Border** | Layer yang masih terkunci (Layer 3 ke atas) | Dinding tebal = batas keras (*world border* ala *99 Nights in the Forest*). Dari jauh tertutup penuh; dari dekat pulaunya hanya siluet sangat samar. Terbuka setelah semua Beacon di layer sebelumnya menyala. |
-| **2 — Pulau** | Sekeliling pulau yang Beacon-nya belum menyala, di layer terbuka | Dari luar tebal, di dalam lebih tipis supaya musuh dan loot terlihat. Menyusut lalu hilang setelah Beacon menyala. |
+| **2 — Pulau** | Sekeliling pulau yang Beacon-nya belum menyala, di layer terbuka | Dari luar tebal, di dalam lebih tipis supaya musuh dan loot terlihat. Terdorong keluar oleh gelombang cahaya lalu hilang setelah Beacon menyala. |
 | **1 — Laut** | Seluruh layer yang sedang dijelajahi | Tipis, supaya laut terasa luas. Bening di sekitar Beacon yang menyala. |
 | **0 — Bening** | Layer 1 dan layer yang sudah selesai | Tanpa kabut. |
 
@@ -127,6 +127,8 @@ Peluang tier tool dibagi menurut **urutan pulau yang dikunjungi kru**, bukan lay
 
 ## 5. Beacon, Panel Misi Pulau & Hex Map UI
 - **Beacon Pulau:** Penanda progres; menyala setelah requirement pulau selesai (bervariasi dari membersihkan musuh hingga mengalahkan armada). *(AI)* Sementara requirement = tahan `ProximityPrompt` 3 detik (divalidasi server: layer terbuka, jarak, status) sampai misi pulau dibuat.
+- **Bentuk Beacon (keputusan user 2026-12-19):** monolith menara suar dari balok batu polos, tanpa ukiran atau hiasan. Magis hanya saat menyala: celah antar balok bercahaya, api biru kehijauan, pilar cahaya ke langit, dan gelombang yang mendorong kabut keluar. Ini pengecualian dari tema Pirate Murni; musuh, kapal, & bangunan tetap mengikuti tema.
+  - *(AI)* Warna batu bisa mengikuti tema pulau; Final Island 1,3× lebih besar dan apinya ungu. Angka: `BeaconConfig`.
 - **Beacon Final Island (keputusan user 2026-12-15, Planned):** menyalakannya **melemahkan boss di Final Siege** sekaligus **membuka opsi bagi kru untuk memanggil Final Siege sendiri** (`Summon Siege` *(AI)*) tanpa menunggu Global Timer habis (keputusan user 2026-12-18). Menyalakan Beacon tidak langsung memulai Final Siege.
   - Salah satu syaratnya: **semua Beacon lain sudah menyala**. Syarat ini sudah ada di kode (`Workspace.FinalUnlocked`); efek ke boss belum. Untuk sekarang hanya itu syaratnya (keputusan user 2026-12-18).
   - **Efek (keputusan user 2026-12-18):** boss dan armada kapal boss melemah, HP dan damage-nya turun. Kru **tidak** mendapat buff apa pun (tidak ada "buff akhir" terpisah). *(AI)* Angka awal: HP −20%, damage −20%. Bila Global Timer habis sebelum Beacon ini menyala, boss dan armadanya datang dengan kekuatan penuh.

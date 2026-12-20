@@ -110,7 +110,7 @@ Mirip *mermaid* di *Sea of Thieves*, tetapi pemain masuk ke portal.
 - **Bentuk kastil (disetujui user 2026-12-19 setelah revisi ukuran, greybox):** kastil 128 × 132 stud di tengah pulau pasir 200 × 200, **dikelilingi pantai landai di semua sisi**. Semua teras berada di tengah. Denah & ukuran persis: `FortressLayoutConfig`; referensi: [[Ref_Fortress_Castle_and_Beach]].
   - **Halaman (Y 0):** tembok luar setinggi 16 yang bisa dijalani, 4 menara sudut + 1 di tengah belakang, Merchant, tempat Blacksmith & Shipwright, 2 tanjakan ke atas tembok.
   - **Teras 2 (Y 12, 82 × 70):** area Barracks & Workshop (kosong sampai dibeli, 5.3). Naik lewat tangga besar dan Inner Gate. Tangga ke teras 3 berada di sisi kiri, sejajar tembok (keputusan user 2026-12-19).
-  - **Teras 3 (Y 22, 50 × 40):** benteng utama berpintu dengan tangga di dalam; atapnya (Y 36) berisi Beacon, satu meriam, dan bendera.
+  - **Teras 3 (Y 22, 50 × 40):** benteng utama berpintu dengan tangga di dalam; atapnya (Y 36) berisi satu meriam dan bendera. Beacon ada di halaman bawah, kiri tangga besar (keputusan user 2026-12-19).
   - **Pantai:** musuh darat bisa mendarat dari sisi mana saja. Satu-satunya jalan masuk adalah gerbang (5.4).
   - **Tanpa rongga tersembunyi:** semua balok padat sampai ke tanah, supaya NPC tidak terjebak di dalamnya.
 - **Pertahanan:** 6 meriam (5.3) yang ditembakkan pemain, nanti juga oleh [[Entities_and_AI|guard]] (bagian 1.2). Musuh Roaming tidak menyerang Fort; yang menyerang hanya **Aggressive Wave** (bila kru kabur ke Fortress) dan **Final Siege** ([[Entities_and_AI]] bagian 2).

@@ -39,6 +39,7 @@
 | Pindahkan item antar tempat | Remote `InventoryAction` aksi `Transfer` + `Stacks.Endpoint` |
 | Layer terbuka, hitungan hex | `GameShared/WorldProgress.unlockedLayer`, `GameShared/HexGrid` |
 | Beacon dinyalakan pemain | Sinyal `BeaconService.Lit` |
+| Gelombang cahaya di tanah (opsional mendorong kabut) | `Client/Beacons/BeaconWave.play` |
 | Angka per layer | `World/LayerValue` |
 | Undian isi container atau jatuhan | `World/LootRoller` |
 | Titik spawn pulau, laut kosong | `World/IslandSpots`, `World/SeaFinder` |

@@ -127,6 +127,11 @@ Mirip *mermaid* di *Sea of Thieves*, tetapi pemain masuk ke portal.
 - **Barrel stok (keputusan user 2026-12-19, pengganti Storehouse):** 12 barrel, **4 di tiap lantai**, semuanya membuka **stok yang sama**. Selalu ada, tanpa batas slot, terpisah dari barrel kapal, dan aman saat kapal tenggelam. Tampilannya sengaja beda dari barrel pulau: lebih besar, kayu gelap, gelang merah, jangkar emas.
 - **Suasana (keputusan user 2026-12-19):** hutan tropis lebat. Batu gelap berlumut, sulur di tembok, tanah berumput, pohon besar; pasir hanya di tepi air.
 
+- **Terbengkalai sebelum Beacon menyala (keputusan user 2026-12-20):** Fortress ditemukan kotor & rusak, tetapi tidak hancur total: lumut dan sulur tebal, bendera jatuh, panji sobek, puing dan papan berserakan, lampu padam. Saat Beacon Fortress menyala, modelnya langsung berganti ke versi bersih dan Fortress mulai beroperasi sebagai tempat aman para NPC. Transisinya menunggu cinematic dari user.
+  - **Yang tidak berubah oleh Beacon:** HP tembok dan HP gerbang. Keduanya tetap diperbaiki pemain dengan Wood.
+  - *(AI)* HP awal 40% tidak merata (±24 Wood), keempat gerbang hancur (10 Wood per gerbang). Stok awal kapal (10 Wood) pas untuk satu gerbang.
+  - *(AI)* Merchant Fortress dan tiang bangunan baru ada setelah Beacon menyala; barrel stok bisa dipakai dari awal.
+
 ### 5.1 Blacksmith (keputusan user 2026-12-15, Planned)
 - NPC untuk menaikkan tier tool dengan Upgrade Material + Gold. Aturan tier dan biayanya: [[Systems_and_UX]] bagian 1.1.
 - **Letak:** di Fortress dan di **beberapa pulau besar**. *(AI)* Memakai cara yang sama dengan Merchant pulau: Pulau Tipe 3, 1–2 per peta, tidak di pulau yang sudah ada Merchant-nya bila masih ada pulau lain.
@@ -161,7 +166,7 @@ Bayar dengan **Gold** di tiang kuning: **tahan `C`** untuk menuang sedikit demi 
 
 ### 5.4 Gerbang (keputusan user 2026-12-19, greybox)
 - **4 gerbang:** `Front` (dermaga), `East`, `West`, dan `Inner` (tangga besar ke teras 2, lapis pertahanan kedua). Angka & letak: `FortGatesConfig`.
-- **Pemain membuka & menutup** dengan `E`. Semua gerbang mulai tertutup *(AI)*.
+- **Pemain membuka & menutup** dengan `E`. Semua gerbang **mulai dalam keadaan hancur**, dengan sisa papan di ambangnya, dan harus dibangun lagi (keputusan user 2026-12-20).
 - **Musuh darat wajib menghancurkan gerbang tertutup** sebelum bisa masuk. *(AI)* Bila ada gerbang lain yang terbuka dan tidak terlalu jauh, mereka memutar ke sana.
 - *(AI)* 400 HP per gerbang (4 Skeleton ± 15 detik). Gerbang hancur = terbuka sampai ditambal dengan `R`: 2 Wood per tingkat, 10 Wood dari hancur. Semua kru diberi tahu saat gerbang hancur.
 - *(AI)* Kru AI (nanti juga guard) menembus gerbang tertutup, supaya tidak tertinggal di luar.

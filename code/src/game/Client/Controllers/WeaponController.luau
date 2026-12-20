@@ -13,6 +13,8 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
+local DashSkillSimulation = require(ReplicatedStorage.GameShared.DashSkillSimulation)
+local EquippedTool = require(ReplicatedStorage.GameShared.EquippedTool)
 local ModelReach = require(ReplicatedStorage.GameShared.ModelReach)
 local CombatClient = require(script.Parent.Parent.CombatClient)
 local GameInput = require(script.Parent.Parent.GameInput)
@@ -20,7 +22,6 @@ local Text = require(script.Parent.Parent.Text)
 local Panels = require(script.Parent.Parent.Ui.Panels)
 local LocalCharacter = require(script.Parent.Parent.LocalCharacter)
 
-local ToolsConfig = Config.Tools
 local RangedConfig = Config.Combat.Ranged
 local MeleeConfig = Config.Combat.Melee
 
@@ -36,19 +37,13 @@ local attackButton: TextButton
 local crosshair: Frame
 local lastUse = 0
 
-local function equippedTool(): any?
-	local slot = player:GetAttribute("EquippedSlot")
-	local toolId = slot and player:GetAttribute(`Slot{slot}`)
-	return if type(toolId) == "string" then ToolsConfig.Tools[toolId] else nil
-end
-
--- Boleh menyerang: hidup, tidak duduk, tangan kosong dari Treasure.
+-- Boleh menyerang: hidup, tidak duduk, tangan kosong dari Treasure, tidak sedang memakai Active Skill.
 local function canAct(): BasePart?
 	local root, humanoid = LocalCharacter.alive()
 	if not root or not humanoid or humanoid.SeatPart ~= nil or player:GetAttribute("CarryingTreasure") ~= nil then
 		return nil
 	end
-	return root
+	return if DashSkillSimulation.isActive(root) then nil else root
 end
 
 local function keyboardMouse(): boolean
@@ -141,7 +136,7 @@ local function aimPoint(ranged: any, root: BasePart): (Vector3, Model?)
 end
 
 local function onUse()
-	local tool = equippedTool()
+	local tool = EquippedTool.info(player)
 	local root = canAct()
 	if not tool or not root or not Panels.isFree() or (keyboardMouse() and pointerOverGui()) then
 		return
@@ -165,7 +160,7 @@ local function onUse()
 end
 
 local function update()
-	local tool = equippedTool()
+	local tool = EquippedTool.info(player)
 	local armed = tool ~= nil and (tool.Melee ~= nil or tool.Ranged ~= nil)
 	local _, humanoid = LocalCharacter.alive()
 	local seated = humanoid == nil or humanoid.SeatPart ~= nil

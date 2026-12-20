@@ -63,6 +63,7 @@ Daftar aset 3D, UI, ikon, VFX, dan SFX beserta **kontrak kode** (`Nama Instance`
 | GM-24 | Bangunan Fortress: meriam 3 level, suara tuang Gold & selesai | Model 3D + VFX + SFX | `World.FortSites` > `Post` (Tag `FortSite`; Attribute `SiteId`, `Build`, `Level`, `Paid`; prompt `SitePrompt`) & Model `<SiteId>` (`Platform`, `Cannon`); `World.Props` > `FortBarrel`, `FortCrack` (Tag `HullHole`; Attribute `Level`, `Place`); desain [[Ship_and_Fortress]] 5.3 | Blender / Audio | Greybox |
 | GM-25 | Kastil Fortress 128 × 132 + pantai keliling + dermaga, ukuran persis layout | Model 3D | `World.Landmasses.Fortress.Layout` > balok menurut `FortressLayoutConfig.Blocks` (234 Part). Nama balok = jenis bagian (`FrontWall`, `Bastion`, `Merlon`, `KeepStair`, ...) | Blender | **Terpasang**, menunggu penilaian user ([[Asset_Pipeline]] D) |
 | GM-26 | Gerbang Fortress × 4 (`Front`, `East`, `West` 14 × 12; `Inner` 15 × 9; tebal 2) | Model 3D + animasi + SFX | `World.Landmasses.Fortress.Gates` > Model `<Id>` (Attribute `Open`, `Broken`, `Health`, `MaxHealth`) > Part `Door` (Attribute `Level`; prompt `GatePrompt`, `RepairPrompt`; `PathfindingModifier`) | Blender / Audio | Model & ayunan **terpasang**; **SFX belum** (buka, tutup, dipukul, jebol) |
+| GM-27 | Model Cutlass T1–T3 + animasi ayun biasa | Model 3D + Animasi | `ServerStorage.Assets.Tools.CutlassT1..3` (PrimaryPart `Handle` = titik genggam, bilah lurus ke -Z; Part `Blade` = tempat jejak tebasan). Slash Dash sudah punya animasi & SFX | Blender / Studio | Greybox |
 
 ## Shared / Lintas Place
 

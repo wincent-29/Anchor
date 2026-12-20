@@ -11,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
+local DashSkillSimulation = require(ReplicatedStorage.GameShared.DashSkillSimulation)
 local ModelReach = require(ReplicatedStorage.GameShared.ModelReach)
 local Flat = require(ReplicatedStorage.Shared.Utils.Flat)
 local CrewTraining = require(script.Parent.Parent.Fort.CrewTraining)
@@ -31,13 +32,13 @@ local WeaponService = {}
 
 local lastUse: { [Player]: number } = {}
 
--- Pemain yang boleh menyerang: hidup, tidak duduk (kemudi/meriam), tangan tidak membawa Treasure.
+-- Pemain yang boleh menyerang: hidup, tidak duduk (kemudi/meriam), tangan tidak membawa Treasure, tidak sedang dash.
 local function readyRoot(player: Player): BasePart?
 	local root, humanoid = CharacterCheck.aliveRoot(player)
 	if not root or not humanoid or humanoid.SeatPart ~= nil or player:GetAttribute("CarryingTreasure") ~= nil then
 		return nil
 	end
-	return root
+	return if DashSkillSimulation.isActive(root) then nil else root
 end
 
 -- Cooldown per pemain; true bila boleh dan langsung dicatat.

@@ -49,6 +49,11 @@ local MODELS: { [string]: { Piece } } = {
 		piece(Block, Vector3.new(0.45, 1.2, 0.4), CFrame.new(-1.1, -0.3, 0) * CFrame.Angles(0, 0, math.rad(15)), WOOD),
 		piece(Cylinder, Vector3.new(2.4, 0.38, 0.38), CFrame.new(0.9, 0.45, 0), IRON),
 	},
+	Cutlass = {
+		piece(Block, Vector3.new(0.4, 2.7, 0.15), CFrame.new(0, 0.6, 0), IRON),
+		piece(Block, Vector3.new(1.3, 0.25, 0.35), CFrame.new(0, -0.85, 0), Color3.fromRGB(230, 186, 80)),
+		piece(Block, Vector3.new(0.35, 0.9, 0.3), CFrame.new(0, -1.4, 0), WOOD),
+	},
 	Backpack = {
 		piece(Block, Vector3.new(2.4, 2.4, 1.2), CFrame.new(0, -0.2, 0), DARK_WOOD),
 		piece(Block, Vector3.new(2.6, 0.9, 1.4), CFrame.new(0, 0.9, 0), WOOD),

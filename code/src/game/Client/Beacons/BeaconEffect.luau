@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local SpatialAudio = require(script.Parent.Parent.SpatialAudio)
 
 local BeaconConfig = Config.Beacon
 local FlameConfig = BeaconConfig.Flame
@@ -36,22 +37,6 @@ local function emitter(root: Part, name: string, props: { [string]: any }): Part
 	end
 	result.Parent = root
 	return result
-end
-
-local function wire(source: Instance, target: Instance)
-	local link = Instance.new("Wire")
-	link.SourceInstance = source
-	link.TargetInstance = target
-	link.Parent = target
-end
-
-local function sound(cue: { Asset: string, Volume: number }, speaker: AudioEmitter): AudioPlayer
-	local player = Instance.new("AudioPlayer")
-	player.Asset = cue.Asset
-	player.Volume = cue.Volume
-	player.Parent = speaker.Parent
-	wire(player, speaker)
-	return player
 end
 
 function BeaconEffect.create(foot: Vector3, scale: number, color: Color3, parent: Instance): Effect
@@ -125,12 +110,10 @@ function BeaconEffect.create(foot: Vector3, scale: number, color: Color3, parent
 		pillar[index] = beam
 	end
 
-	local speaker = Instance.new("AudioEmitter")
-	speaker:SetDistanceAttenuation({ [0] = 1, [SoundConfig.Range * 0.25] = 0.6, [SoundConfig.Range] = 0 })
-	speaker.Parent = root
-	local charge = sound(SoundConfig.Charge, speaker)
+	local speaker = SpatialAudio.speaker(root, SoundConfig.Range)
+	local charge = SpatialAudio.sound(SoundConfig.Charge, speaker)
 	charge.Looping = true
-	local burst = sound(SoundConfig.Burst, speaker)
+	local burst = SpatialAudio.sound(SoundConfig.Burst, speaker)
 
 	root.Parent = parent
 	return {

@@ -38,7 +38,7 @@ Susunan dasar semua serangan: **Ancang-ancang → Hentakan → Kena → Jeda →
 
 **Serangan yang menembus banyak musuh:** tanpa jeda kena di tengah jalan karena memutus lajunya. Beratnya datang dari sabetan beruntun yang makin tinggi nadanya dan makin keras, getar kamera yang makin besar, dan jeda membungkuk di akhir.
 
-Di game, lama menahan ditentukan pemain, jadi dipecah menjadi tiga klip: `Charge` (bisa ditahan), `Lunge`, `Recover`.
+Di game, lama menahan ditentukan pemain. Cukup **satu klip utuh**: kode membekukannya di pose `Charged` selama tombol ditahan, lalu melanjutkannya saat dilepas (tidak ada sambungan antar klip yang bisa tersendat).
 
 ## 4. Animasi
 - **Rig:** R15 bawaan, ukuran & sendi di `code/assets/animations/source/r15.py` (dibaca dari Studio). Sendinya `AnimationConstraint`, bukan `Motor6D`; kode dilarang menyentuh `C0`/`C1`.
@@ -115,9 +115,11 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 
 - **Ringan untuk HP *(AI)*:** maks 1 `Trail` + 3 `ParticleEmitter` per serangan, `Emit(n)` sekali (bukan `Rate`), total ≤ 40 partikel, tekstur ≤ 256 px, tanpa `PointLight`. Pemain jauh > 80 stud cukup trail dan suara.
 - **Kamera *(AI)*:** getar ≤ 0,3 stud selama ±0,25 dtk dan `FieldOfView` +6, hanya untuk pelaku. Tanpa kilat satu layar penuh (mata anak-anak).
-- **Penanda:** beri `KeyframeMarker` di klip (`Charged`, `Release`, `DashEnd`, `Recover`), baca lewat `GetMarkerReachedSignal`.
+- **Animasi ke Roblox:** `source/to_rbxmx.py <json> <out.rbxmx>` → unggah lewat Open Cloud (`assetType: Animation`, `model/x-rbxm`). Terbukti sama persis dengan pratinjau Blender.
+- **Waktu dari simulasi, bukan penanda klip:** posisi klip, suara, dan efek dihitung dari Attribute `SkillPhase` + `SkillStartAt`, jadi semuanya tetap serempak walau ada koreksi server.
+- **Muat klip & suara saat senjatanya mulai dipegang;** tanpa itu animasi pertama terlambat ±0,4 dtk.
 - **Yang menentukan kena adalah server.** Klien memutar animasi, desiran, dan debu saat itu juga; suara & percikan hantaman menunggu kabar dari server.
-- **Suara 3D:** `AudioPlayer` → `Wire` → `AudioEmitter` (pola: `Client/Beacons/BeaconEffect`). Angka di `Config`.
+- **Suara 3D:** `AudioPlayer` → `Wire` → `AudioEmitter` (pakai `Client/SpatialAudio`). Angka di `Config`.
 
 ## 7. Log Gaya User (tambah baris tiap ada revisi)
 > Cara isi: tulis ucapan user apa adanya, ubah jadi aturan, lalu perbaiki bagian 3–6 bila aturannya berlaku umum.
@@ -131,14 +133,15 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 2026-12-20 | Cutlass Lunge | Baja + percikan digabung baja polos, "hilangin efek cipratan airnya" | Trail tipis, debu, percikan logam; tanpa air dan sihir |
 | 2026-12-20 | Cutlass Lunge | Suara "tajam & cepat" | Desiran > 3 kHz, hantaman kering < 0,3 dtk |
 | 2026-12-20 | Cutlass Lunge `v1` → `v2` | "gaya tebasannya seperti video ini" (sword dash Sea of Thieves), "instead of tusuk lebih ke slash dash dan target aoe lurus kedepan bisa nembus beberapa musuh sekaligus dan lebih panjang lagi" | Tusukan ditolak. Pedang ditahan dua tangan di atas bahu → tebasan diagonal kanan atas ke kiri bawah sambil melesat → membungkuk sebentar; menembus semua musuh di jalurnya; jarak 16 → 28 stud *(AI)* |
+| 2026-12-20 | Cutlass Lunge `v2` | "oke sudah cocok" | **Gaya ini jadi patokan serangan jarak dekat berikutnya:** ancang-ancang jelas, hentakan sangat cepat, sabetan beruntun makin tinggi, jeda berat di akhir |
 
 **Versi yang dikirim**
 | Aset | Versi | Status |
 |---|---|---|
 | Cutlass Lunge | `v1` (2026-12-20), tusukan lurus | Diganti `v2`; videonya hanya ada di riwayat Git |
-| Cutlass Lunge | `v2` (2026-12-20), slash dash menembus 3 boneka, sabetan dari rekaman asli | Menunggu penilaian user |
+| Cutlass Lunge | `v2` (2026-12-20), slash dash menembus 3 boneka, sabetan dari rekaman asli | **Disetujui user 2026-12-20**; terpasang di Main Game, rasanya di game menunggu penilaian |
 
 ## 8. File
-- Animasi: `code/assets/animations/source/{r15,cutlass_lunge,cutlass_lunge_preview}.py` → `CutlassLunge.json`, `previews/`.
+- Animasi: `code/assets/animations/source/{r15,cutlass_lunge,cutlass_lunge_preview}.py` → `CutlassLunge.json`, `previews/`; `to_rbxmx.py` → `CutlassSlashDash.rbxmx` (aset `94835917112208`).
 - Suara: `code/assets/audio/weapon/source/cutlass_mix.py` (resep) → `Cutlass{Charge,Lunge1–3,Hit1–3}.wav`; bahan mentah di `raw/`. Canvas: <https://elevenlabs.io/app/flows/YjStj1FfsG5uAWv1fUvE>.
 - `ffmpeg`: pakai yang sudah ada di `%LOCALAPPDATA%\hermes\tools\ffmpeg-9.0.1-win32-x64\bin\`, beri lewat variabel `FFMPEG`.

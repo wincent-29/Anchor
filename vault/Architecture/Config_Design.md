@@ -23,7 +23,8 @@ Setiap domain memiliki ModuleScript sendiri yang bisa dibaca Server (sumber otor
 | `CombatConfig.luau` *(ada)* | Meriam (damage, jarak, timing bar, kamera), aturan senjata genggam & pukulan, tampilan damage |
 | `HullConfig.luau` *(ada)* | Lubang, kebocoran, tambal, dan pemulihan HP kapal. HP & jumlah bagian per kapal ada di `ShipsConfig.Stats` |
 | `ToolsConfig.luau` *(ada)* | Tools Hotbar (tier, cooldown, daya gali, jumlah slot); damage melee & senjata genggam; tarif Paid Courier menyusul |
-| `ToolUpgradesConfig.luau` *(AI, rencana)* | Biaya naik tier (Upgrade Material + Gold), letak Blacksmith. Stat tiap tier dan Active Skill tetap di `ToolsConfig` |
+| `ToolSkillsConfig.luau` *(ada)* | Active Skill tool (damage, cooldown, jarak, waktu, ID animasi & suara, VFX, kamera); dirujuk `ToolsConfig.Tools[id].Skill` |
+| `ToolUpgradesConfig.luau` *(AI, rencana)* | Biaya naik tier (Upgrade Material + Gold), letak Blacksmith. Stat tiap tier tetap di `ToolsConfig`, Active Skill di `ToolSkillsConfig` |
 | `ShipUpgradesConfig.luau` *(AI, rencana)* | Ship Component sesi: efek, harga pasang, jumlah slot, peluang muncul |
 | `ResourcesConfig.luau` *(ada)* | Resource: ukuran tumpukan, isi tiap jenis container, waktu isi ulang |
 | `IslandContentConfig.luau` *(ada)* | **Berapa banyak** isi tiap tipe pulau: bobot jumlah container, tool, X, musuh, dan penggeser kesulitan |

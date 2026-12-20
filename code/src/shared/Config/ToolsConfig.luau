@@ -11,6 +11,7 @@ export type ToolInfo = {
 	DigPower: number?, -- khusus Shovel: kemajuan per galian
 	Melee: { Damage: number, Range: number }?, -- bisa memukul musuh (Shovel = alat gali sekaligus senjata)
 	Ranged: RangedInfo?,
+	Skill: string?, -- Active Skill (ToolSkillsConfig), hanya Tier 3
 }
 
 export type RangedInfo = {
@@ -57,7 +58,32 @@ return {
 			UseCooldown = 1.1,
 			Ranged = { Damage = 35, Range = 150, Ammo = "Bullet", AmmoPerShot = 1, PickupAmmo = 8 },
 		},
+		CutlassT1 = {
+			DisplayName = "Cutlass",
+			ShortName = "Cutlass",
+			Kind = "Cutlass",
+			Tier = 1,
+			UseCooldown = 0.5,
+			Melee = { Damage = 18, Range = 9 },
+		},
+		CutlassT2 = {
+			DisplayName = "Steel Cutlass",
+			ShortName = "Cutlass II",
+			Kind = "Cutlass",
+			Tier = 2,
+			UseCooldown = 0.5,
+			Melee = { Damage = 24, Range = 9 },
+		},
+		CutlassT3 = {
+			DisplayName = "Captain's Cutlass",
+			ShortName = "Cutlass III",
+			Kind = "Cutlass",
+			Tier = 3,
+			UseCooldown = 0.5,
+			Melee = { Damage = 31, Range = 9 },
+			Skill = "SlashDash",
+		},
 	} :: { [string]: ToolInfo },
 
-	Order = { "ShovelT1", "ShovelT2", "FlintlockT1" }, -- urutan tombol di panel developer
+	Order = { "ShovelT1", "ShovelT2", "FlintlockT1", "CutlassT1", "CutlassT2", "CutlassT3" }, -- urutan tombol di panel developer
 }

@@ -28,6 +28,8 @@
 | Tombol keyboard, gamepad, HP | `GameInput` |
 | Sembunyikan UI lain saat melakukan kegiatan | `Activity` + `GameHudConfig.Activity.List` |
 | Kamera yang tidak menembus kabut | `Fog/FogCamera.limit` |
+| Suara 3D di dunia | `SpatialAudio` (`speaker`, `sound`, `play` dengan nada acak) |
+| Suara & efek skill dash satu pemain | `Skills/SkillRig` |
 | Elemen panel DEV & SIM | `Ui/StudioKit` |
 
 ## 3. Main Game, server & bersama (`src/game/Server/`, `src/game/Replicated/`)
@@ -35,7 +37,10 @@
 | :--- | :--- |
 | Cek pemain hidup, dekat, atau duduk | `World/CharacterCheck` |
 | Damage ke musuh / pemain / HP kapal | `CombatService` / `LifeService:Damage` / `ShipService:ChangeHealth` |
+| Tool yang dipegang pemain & Active Skill-nya (server & klien) | `GameShared/EquippedTool` (`info`, `skill`) |
+| Skill dash baru (tahan → lepas → melesat) | 1 entri di `ToolSkillsConfig` + `Skill = "<Nama>"` di `ToolsConfig`; gerak: `GameShared/DashSkillSimulation`, damage: `ToolSkillService` |
 | Pindahkan kapal | `ShipService:MoveShip` |
+| Kecepatan dek di bawah pemain | `ShipSimulation.deckVelocity(root)` |
 | Pindahkan item antar tempat | Remote `InventoryAction` aksi `Transfer` + `Stacks.Endpoint` |
 | Layer terbuka, hitungan hex | `GameShared/WorldProgress.unlockedLayer`, `GameShared/HexGrid` |
 | Beacon dinyalakan pemain | Sinyal `BeaconService.Lit` |

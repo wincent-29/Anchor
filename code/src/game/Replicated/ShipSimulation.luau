@@ -552,6 +552,16 @@ end
 
 -- ===== API =====
 
+-- Kecepatan datar kapal yang terakhir dipijak karakter (Attribute DeckShip, masih berlaku saat melompat di atasnya);
+-- nol bila tidak sedang di kapal.
+function ShipSimulation.deckVelocity(root: BasePart): Vector3
+	local entry = shipsByName[(root:GetAttribute("DeckShip") or "") :: string]
+	if not entry or not entry.Hull.Parent then
+		return Vector3.zero
+	end
+	return entry.Hull:GetVelocityAtPosition(root.Position) * Vector3.new(1, 0, 1)
+end
+
 function ShipSimulation.getEntry(model: Model): ShipEntry?
 	return ships[model]
 end

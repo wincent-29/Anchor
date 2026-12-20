@@ -22,14 +22,14 @@ Cek daftar ini dulu sebelum membuat atau meng-upload suara baru.
 `UiOpen1`, `UiOpen2`, dan `UiOpen4` versi asli terdengar lebih nyaring; versi Roblox diredam (low-pass 3 kHz). `UiOpen3`, `UiHover1`, `UiHover4` memakai 4,5 kHz.
 
 ## Senjata (`weapon/`)
-Dirakit dari rekaman ElevenLabs di `weapon/raw/` lewat `weapon/source/cutlass_mix.py` (waktunya mengikuti `animations/CutlassLunge.json`). Belum di-upload; menunggu penilaian user.
+Dirakit dari rekaman ElevenLabs di `weapon/raw/` lewat `weapon/source/cutlass_mix.py` (waktunya mengikuti `animations/CutlassLunge.json`). Disetujui user 2026-12-20; ID-nya dipakai di `ToolSkillsConfig`.
 
-| Nama | Dipakai saat |
-|---|---|
-| `CutlassCharge` | Menahan tombol |
-| `CutlassLunge1`–`3` | Melesat (3 variasi) |
-| `CutlassHit1`–`3` | Musuh ke-1, 2, 3 dalam satu dash (nada & kerasnya naik; musuh ke-4 dst. pakai `3`) |
-| `preview_mix` | Hanya untuk video pratinjau |
+| Nama | Asset ID | Dipakai saat |
+|---|---|---|
+| `CutlassCharge` | `113528663909168` | Menahan tombol |
+| `CutlassLunge1`–`3` | `132981739024425`, `139135971465839`, `83709760557497` | Melesat (3 variasi) |
+| `CutlassHit1`–`3` | `77288892692365`, `84822575878113`, `131650013022362` | Musuh ke-1, 2, 3 dalam satu dash (nada & kerasnya naik; musuh ke-4 dst. pakai `3`) |
+| `preview_mix` | tidak di-upload | Hanya untuk video pratinjau |
 
 ## Masih di ElevenLabs (belum diunduh)
 Canvas: <https://elevenlabs.io/app/flows/koX2K7g6116Ps2FH76NE>. Enam gaya ini **ditolak/tidak dipilih untuk tombol HUD**, tetapi bisa cocok untuk hal lain (4 variasi per gaya):

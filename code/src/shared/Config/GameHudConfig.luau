@@ -101,6 +101,7 @@ return {
 			"InventoryPanel",
 			"MerchantPanel",
 			"WeaponHud",
+			"ToolSkillHud",
 			"DigHud",
 			"CrewAiHud",
 		} :: { string },

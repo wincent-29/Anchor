@@ -8,6 +8,8 @@ local ServerStorage = game:GetService("ServerStorage")
 local ToolFactory = {}
 
 local HOLD_OFFSET = CFrame.new(0, -0.2, 0) * CFrame.Angles(math.rad(-15), 0, 0)
+-- Jenis yang animasinya butuh letak genggam persis (Cutlass: bilah lurus ke -Z tangan, sama dengan rig di Blender).
+local HOLD_OFFSETS: { [string]: CFrame } = { Cutlass = CFrame.new(0, -0.158, 0) }
 
 local function part(name: string, size: Vector3, position: Vector3, color: Color3, material: Enum.Material): Part
 	local p = Instance.new("Part")
@@ -38,6 +40,17 @@ local BUILDERS: { [string]: () -> { Part } } = {
 			part("Handle", Vector3.new(0.35, 0.9, 0.35), Vector3.zero, wood, Enum.Material.Wood),
 			part("Body", Vector3.new(0.35, 0.45, 1.2), Vector3.new(0, 0.55, -0.2), wood, Enum.Material.Wood),
 			part("Barrel", Vector3.new(0.25, 0.25, 2), Vector3.new(0, 0.6, -1.7), iron, Enum.Material.Metal),
+		}
+	end,
+	-- Bilah ke -Z tangan. Part "Blade" = tempat jejak tebasan (ToolSkillController).
+	Cutlass = function()
+		local grip = Color3.fromRGB(92, 60, 44)
+		local brass = Color3.fromRGB(196, 152, 72)
+		local steel = Color3.fromRGB(196, 202, 210)
+		return {
+			part("Handle", Vector3.new(0.24, 0.24, 0.9), Vector3.zero, grip, Enum.Material.Wood),
+			part("Guard", Vector3.new(0.5, 0.9, 0.16), Vector3.new(0, 0, -0.52), brass, Enum.Material.Metal),
+			part("Blade", Vector3.new(0.12, 0.5, 2.9), Vector3.new(0, 0, -2.05), steel, Enum.Material.Metal),
 		}
 	end,
 }
@@ -86,12 +99,13 @@ function ToolFactory.attach(character: Model, toolId: string, kind: string): Mod
 		end
 	end
 	local handle = model.PrimaryPart :: BasePart
-	model:PivotTo(hand.CFrame * HOLD_OFFSET)
+	local offset = HOLD_OFFSETS[kind] or HOLD_OFFSET
+	model:PivotTo(hand.CFrame * offset)
 	local weld = Instance.new("Weld")
 	weld.Name = "HandWeld"
 	weld.Part0 = hand
 	weld.Part1 = handle
-	weld.C0 = HOLD_OFFSET
+	weld.C0 = offset
 	weld.Parent = handle
 	model.Parent = character
 	return model

@@ -11,6 +11,7 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local EquippedTool = require(ReplicatedStorage.GameShared.EquippedTool)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
 local HudMotion = require(ReplicatedStorage.Shared.Ui.HudMotion)
@@ -19,7 +20,6 @@ local InventoryClient = require(script.Parent.Parent.InventoryClient)
 local Text = require(script.Parent.Parent.Text)
 local Feed = require(script.Parent.Parent.Ui.Feed)
 
-local ToolsConfig = Config.Tools
 local FOUND_COLOR = Color3.fromRGB(255, 214, 110)
 local DIRT_COLOR = Color3.fromRGB(150, 115, 75)
 local DIRT_BURST = 14 -- partikel per galian; bertambah seiring kemajuan
@@ -36,9 +36,7 @@ local activeMark: Instance? = nil
 local lastSwing = 0
 
 local function equippedShovel(): any?
-	local slot = player:GetAttribute("EquippedSlot")
-	local toolId = slot and player:GetAttribute(`Slot{slot}`)
-	local tool = if type(toolId) == "string" then ToolsConfig.Tools[toolId] else nil
+	local tool = EquippedTool.info(player)
 	return if tool and tool.Kind == "Shovel" then tool else nil
 end
 

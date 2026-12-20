@@ -67,6 +67,8 @@ return {
 		Attack = "Attack",
 		Shoot = "Shoot",
 		Ammo = "%d",
+		SkillKey = "%s [%s]", -- nama skill, tombol keyboard / gamepad
+		SkillCooldown = "%.1f",
 	},
 	Enemy = {
 		Gold = "%s defeated! +%d Gold each",

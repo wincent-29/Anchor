@@ -41,7 +41,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `ShovelT1` | Shovel | Utility | Tier 1 | Menggali tanda X (5 galian *(AI)*) + senjata jarak dekat 15 damage *(AI)* | **Bawaan semua pemain** | `[/] Greybox` |
 | `ShovelT2` | Iron Shovel *(AI)* | Utility | Tier 2 / titik tool di pulau | 2x lebih cepat menggali + 22 damage *(AI)* | Tidak | `[/] Greybox` |
-| `CutlassT1`–`T3` *(AI)* | Cutlass | Melee | Tier 1–3 | TBD (formulir 4.5) | TBD | `[ ] Draft` |
+| `CutlassT1`–`T3` *(AI)* | Cutlass | Melee | Tier 1–3 | 18 / 24 / 31 damage, jeda 0,5 dtk, jarak 9 stud *(AI)*; baru bisa didapat dari panel DEV | TBD | `[/] Greybox` |
 | `FlintlockT1` | Flintlock | Ranged | Tier 1 / titik tool di pulau | 35 damage, jarak 150 stud, 1 `Bullet` per tembakan; bonus 8 Bullet saat diambil *(AI)* | Tidak | `[/] Greybox` |
 | `TBD` | *(Contoh GDD: Shotgun)* | Ranged | Mid | Pakai `Bullet` | Tidak | `[ ] Draft` |
 | `TBD` | *(Contoh GDD: Compass / Map)* | Utility | Utility | Navigasi | Tidak | `[ ] Draft` |
@@ -53,7 +53,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Shovel | 15 damage, 5 galian *(AI)* | 2x lebih cepat menggali, 22 damage *(AI)* | TBD | TBD | Tier 1–2 `[/] Greybox` |
 | Flintlock | 35 damage, jarak 150 stud *(AI)* | TBD | TBD | TBD | Tier 1 `[/] Greybox` |
-| Cutlass | TBD | TBD | TBD | **Slash Dash** (nama *(AI)*; keputusan user 2026-12-20, gaya Sea of Thieves): tahan ±0,65 dtk → lepas → melesat lurus 28 stud *(AI)* sambil menebas; **menembus dan mengenai semua musuh di jalurnya**, lebar jalur ±7 stud *(AI)*, tiap musuh kena sekali. Sesudahnya membungkuk ±0,5 dtk *(AI)* dan tidak bisa menyerang. Damage & cooldown TBD | Pratinjau animasi + SFX `v2`, belum di game |
+| Cutlass | 18 damage *(AI)* | 24 damage *(AI)* | 31 damage *(AI)* | **Slash Dash** (nama *(AI)*; keputusan user 2026-12-20, gaya Sea of Thieves): tahan min. 0,7 dtk → lepas → melesat lurus 28 stud *(AI)* sambil menebas; **menembus dan mengenai semua musuh di jalurnya**, lebar jalur ±7 stud *(AI)*, tiap musuh kena sekali. Sesudahnya membungkuk ±0,5 dtk *(AI)* dan tidak bisa menyerang. 70 damage per musuh, cooldown 8 dtk *(AI)*. Tombol `R` / `L2` / tombol layar | `[/] Greybox`: skill, animasi, & SFX jalan di Main Game; model pedang masih balok |
 
 ## 7. Ship Component Sesi (Ditemukan di Pulau, Dipasang di Shipwright Fortress)
 > Hanya berlaku selama sesi, berbeda dari komponen permanen di bagian 1–5. Dibawa seperti Treasure, efeknya sudah tertentu, dan tidak mengubah tampilan kapal. Aturan: [[Ship_and_Fortress]] 5.2. Formulir: [[Content_Workflow]] 4.12.

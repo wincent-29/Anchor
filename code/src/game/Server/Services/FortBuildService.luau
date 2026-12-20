@@ -17,6 +17,7 @@ local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local CrewTraining = require(script.Parent.Parent.Fort.CrewTraining)
 local BuildArea = require(script.Parent.Parent.World.BuildArea)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
+local FortRestore = require(script.Parent.Parent.World.FortRestore)
 local WorldLabel = require(script.Parent.Parent.World.WorldLabel)
 local CannonService = require(script.Parent.CannonService)
 local FortGateService = require(script.Parent.FortGateService)
@@ -239,7 +240,6 @@ end
 function FortBuildService:Start()
 	folder = Instance.new("Folder")
 	folder.Name = "FortSites"
-	folder.Parent = (WorldService:GetFortress().Parent :: Instance).Parent
 	local top = WorldService:GetFortressTop()
 	local counts: { [string]: number } = {}
 	for _, info in BuildsConfig.Sites do
@@ -251,6 +251,12 @@ function FortBuildService:Start()
 			warn(`[Fort] Titik {info.Id} dilewati: {info.Build} melebihi MaxPerFort`)
 		end
 	end
+	-- Tiang bangunan baru ada setelah Fortress beroperasi.
+	local fortress = WorldService:GetFortress()
+	local world = (fortress.Parent :: Instance).Parent
+	FortRestore.observe(fortress, function(restored)
+		folder.Parent = if restored then world else nil
+	end)
 	Players.PlayerRemoving:Connect(function(player)
 		pouring[player] = nil
 	end)

@@ -19,6 +19,7 @@ return {
 	DamageLevels = 5, -- tingkat kerusakan; 1 tingkat ditambal dengan WoodPerLevel
 	WoodPerLevel = 2,
 	StartsOpen = false,
+	StartLevel = 5, -- kerusakan semua gerbang saat sesi mulai: 0 = utuh, DamageLevels = hancur
 
 	OpenKey = Enum.KeyCode.E, -- menambal memakai tombol HullConfig.Repair
 	ActivationDistance = 12,

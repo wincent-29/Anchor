@@ -182,6 +182,7 @@ local function createGate(info: ConfigTypes.Gate, top: CFrame, parent: Instance)
 	gate.RepairPrompt.Triggered:Connect(function(player)
 		repair(player, gate)
 	end)
+	gate.Parts:setLevel(1, GatesConfig.StartLevel)
 	door.Parent = model
 	model.PrimaryPart = door
 	refresh(gate)
@@ -222,6 +223,15 @@ function FortGateService:SetAll(open: boolean?)
 			gate.Parts:reset()
 		end
 		gate.Open = open == true
+		refresh(gate)
+	end
+end
+
+-- Alat uji (DevService): kerusakan awal sesi.
+function FortGateService:ResetToStart()
+	for _, gate in gates do
+		gate.Parts:setLevel(1, GatesConfig.StartLevel)
+		gate.Open = GatesConfig.StartsOpen
 		refresh(gate)
 	end
 end

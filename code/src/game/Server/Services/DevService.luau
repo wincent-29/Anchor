@@ -498,6 +498,13 @@ local HANDLERS: { [string]: Handler } = {
 		FortressService:SetHealthRatio(ratio)
 		return true, nil
 	end,
+	-- Kembali ke awal sesi: Beacon padam, hiasan terbengkalai, tembok retak, gerbang hancur.
+	FortAbandoned = function()
+		BeaconService:SetProgress(1, false)
+		FortressService:ResetToStart()
+		FortGateService:ResetToStart()
+		return true, nil
+	end,
 	-- value = true: semua bangunan Fortress level tertinggi; false: kosong lagi.
 	FortSites = function(_, max)
 		FortBuildService:SetAll(max == true)

@@ -9,6 +9,7 @@ export type Section = {
 	Center: Vector3, -- damage masuk ke bagian yang pusatnya terdekat dengan titik kena
 	Crack: Vector3, -- tempat retakan muncul & ditambal
 	Normal: Vector3, -- arah muka retakan (menjauhi tembok / lantai)
+	StartLevel: number, -- tingkat retakan saat sesi mulai (0 = utuh); Beacon tidak memperbaikinya
 }
 
 local function facing(yaw: number): Vector3
@@ -22,48 +23,56 @@ return {
 	Sections = {
 		{
 			DisplayName = "Front Wall",
+			StartLevel = 4,
 			Center = Plan.Walls.FrontWall.Position,
 			Crack = Plan.Cracks.FrontWall.Position,
 			Normal = facing(Plan.Cracks.FrontWall.Yaw),
 		},
 		{
 			DisplayName = "Gate Wall",
+			StartLevel = 3,
 			Center = Plan.Walls.GateWall.Position,
 			Crack = Plan.Cracks.GateWall.Position,
 			Normal = facing(Plan.Cracks.GateWall.Yaw),
 		},
 		{
 			DisplayName = "East Wall",
+			StartLevel = 4,
 			Center = Plan.Walls.EastWall.Position,
 			Crack = Plan.Cracks.EastWall.Position,
 			Normal = facing(Plan.Cracks.EastWall.Yaw),
 		},
 		{
 			DisplayName = "West Wall",
+			StartLevel = 2,
 			Center = Plan.Walls.WestWall.Position,
 			Crack = Plan.Cracks.WestWall.Position,
 			Normal = facing(Plan.Cracks.WestWall.Yaw),
 		},
 		{
 			DisplayName = "Back Wall",
+			StartLevel = 3,
 			Center = Plan.Walls.BackWall.Position,
 			Crack = Plan.Cracks.BackWall.Position,
 			Normal = facing(Plan.Cracks.BackWall.Yaw),
 		},
 		{
 			DisplayName = "Corner Wall",
+			StartLevel = 4,
 			Center = Plan.Walls.CornerWall.Position,
 			Crack = Plan.Cracks.CornerWall.Position,
 			Normal = facing(Plan.Cracks.CornerWall.Yaw),
 		},
 		{
 			DisplayName = "Terrace",
+			StartLevel = 2,
 			Center = Plan.Walls.Terrace.Position,
 			Crack = Plan.Cracks.Terrace.Position,
 			Normal = facing(Plan.Cracks.Terrace.Yaw),
 		},
 		{
 			DisplayName = "Keep",
+			StartLevel = 2,
 			Center = Plan.Walls.Keep.Position,
 			Crack = Plan.Cracks.Keep.Position,
 			Normal = facing(Plan.Cracks.Keep.Yaw),

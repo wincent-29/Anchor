@@ -9,7 +9,7 @@ nt=MATS['Foliage'].node_tree;b=nt.nodes['Principled BSDF'];nt.links.new(next(n f
 import luau_config
 GATES=luau_config.load(AV[2]+'/FortGatesConfig.luau')['Gates']; BL={}
 for b in luau_config.load(AV[2]+'/FortressLayoutConfig.luau')['Blocks']:BL.setdefault(b['Name'],[]).append(b)
-for part in('fortress_kit','fortress_houses','fortress_jungle','fortress_yards'):exec(open(f'{AV[1]}/{part}.py',encoding='utf8').read())
+for part in('fortress_kit','fortress_houses','fortress_jungle','fortress_yards','fortress_ruin'):exec(open(f'{AV[1]}/{part}.py',encoding='utf8').read())
 I3=Matrix.Identity(3)
 # ---------- tembok luar ----------
 def side_of(p):
@@ -46,7 +46,7 @@ for n,f in(('WallRamp',stairs),('WallLanding',skin)):
     for b in BL[n]:f(ks('WallEast' if b['Position'][0]>0 else 'WallWest'),b)
 for g in GATES:   # bingkai gerbang
     i=g['Id'];k=ks({'Front':'WallFront','East':'WallEast','West':'WallWest','Inner':'Terrace'}[i])
-    local([k],g['Position'],{'East':-90,'West':90}.get(i,0),lambda:portal(k,g['Size'][0],g['Size'][1],2 if i=='Inner' else 4,i=='Front',i!='Inner'))
+    local([k]+([ks('TidyFlag')] if i=='Front' else []),g['Position'],{'East':-90,'West':90}.get(i,0),lambda:portal(k,g['Size'][0],g['Size'][1],2 if i=='Inner' else 4,i=='Front',i!='Inner'))
 # ---------- halaman & teras tengah ----------
 k=ks('Courtyard');b=BL['Courtyard'][0];hx,hz=b['Size'][0]/2,b['Size'][2]/2;y=b['Position'][1]+b['Size'][1]+TOP
 T=BL['MiddleTerrace'][0];tx,tz0,tz1=T['Size'][0]/2,T['Position'][2]-T['Size'][2]/2,T['Position'][2]+T['Size'][2]/2
@@ -87,15 +87,15 @@ for n in('KeepTurret','FlagTurret'):
         skin(k,b);c=turret(b);t=b['Position'][1]+b['Size'][1];band(k,*c,t-1.3,1.0,.5);band(k,*c,b['Position'][1]-.1,1.7,.4);cap(k,*c,t,5.6)
         if n=='FlagTurret':band(k,*c,44,.7,.35)
 local([k],(0,22,15.5),0,lambda:portal(k,12,11,1.5,both=False))
-for s in(-1,1):local([k],(s*14.6,33.4,kz0),0,lambda:banner(k,2.7,5.4 if s<0 else 5.4))
+for s in(-1,1):local([ks('TidyFlag')],(s*14.6,33.4,kz0),0,lambda:banner(ks('TidyFlag'),2.7,5.4))
 for a in(-10,0,10):local([k],(a,26.5,kz1),180,lambda:window(k))
 for s in(-1,1):
     for a in(23,31):local([k],(s*kx,26.5,a),-90*s,lambda:window(k))
 for x in(-13,-6.5,0,6.5,13):bx(k,x-.5,x+.5,32.7,34,17,29 if x<8 else 37,5)   # balok langit-langit
 for s in(-1,1):wlamp(k,(s*17,31.5,24),(-s,0,0));crate(k,s*15.4,22.05,18.6,2.4);tong(k,s*15.5,22.05,21.6,3.2,1.2)
-(x,y,z),(_,fh,_)=BL['FlagPole'][0]['Position'],BL['FlagPole'][0]['Size'];k.lathe((x,y,z),[(.5,0),(.42,fh),(0,fh)],8,6,'Wood',True,True)
+(x,y,z),(_,fh,_)=BL['FlagPole'][0]['Position'],BL['FlagPole'][0]['Size'];k=ks('TidyFlag');k.lathe((x,y,z),[(.5,0),(.42,fh),(0,fh)],8,6,'Wood',True,True)
 k.lathe((x,y+fh,z),[(0,-.2),(.7,.25),(.8,.6),(.55,1.05),(0,1.25)],8,BRASS)
-(fx,fy,fz),(fw,fh,_)=BL['Flag'][0]['Position'],BL['Flag'][0]['Size'];k=ks('Flag');N=9
+(fx,fy,fz),(fw,fh,_)=BL['Flag'][0]['Position'],BL['Flag'][0]['Size'];N=9
 for s in(-1,1):
     P=[(fx-fw/2+fw*i/N,.5*math.sin(i/N*5.2)*min(1,i/2.5)) for i in range(N+1)]
     for (a,u),(b,v) in zip(P,P[1:]):
@@ -145,7 +145,7 @@ for i in range(5):
 for s in(-1,1):
     for y,h in((-1.0,1.0),(-3.1,.9)):k.box((s*(w/2-.1),y,zc),ZA,YA,l,h,.6,5 if y>-2 else 6)
 merge_flat([k for k in KS.values()])
-plants();yards()
+plants();yards();ruin()
 # ---------- daun gerbang (LeafInner* / LeafOuter*) ----------
 for g in GATES:
     c='LeafInner' if g['Id']=='Inner' else 'LeafOuter'
@@ -173,8 +173,8 @@ def leaves(broken,open_):   # salinan daun di keempat gerbang
     return R
 base=[o for o in bpy.data.objects if o.type=='MESH' and not o.name.startswith(('Leaf','Plant','Yard','FortBarrel'))];bpy.context.view_layer.update()
 bad=[]
-for broken,open_ in((False,0),(True,0)):
-    L=leaves(broken,open_);bad+=zcheck(base+L,BOX,stop=False)
+for broken,open_,hide in((False,0,'Ruin'),(True,0,'Ruin'),(True,0,'Tidy'),(False,0,'Tidy')):   # versi bersih & terbengkalai
+    L=leaves(broken,open_);bad+=zcheck([o for o in base if not o.name.startswith(hide)]+L,BOX,stop=False)
     for o in L:bpy.data.objects.remove(o)
 TB=[b for b in BOX if b[0]=='inti:MiddleTerrace'];floor=[o for o in base if o.name.startswith('Terrace_')]
 for b in('Barracks','Workshop'):   # area terbuka lengkap di tempatnya, lalu barrel di teras
@@ -184,17 +184,22 @@ if 'check' in AV or (bad and len(AV)<4):sys.exit('PEMERIKSAAN '+('GAGAL' if bad 
 # ---------- keluaran ----------
 if len(AV)>3:
     for o in bpy.data.objects:o.hide_render=o.name.startswith(('Plant','Yard','FortBarrel'))
-    for b in('Barracks','Workshop'):props('Yard'+b,SITES[b]['Position'],SITES[b].get('Yaw'))
+    RUIN='ruin' in AV   # shot 0,1 ruin = versi terbengkalai
+    for o in bpy.data.objects:o.hide_render=o.hide_render or o.name.startswith('Tidy' if RUIN else 'Ruin')
+    if RUIN:
+        for g,n in(('FortStone','FortWildStone'),('FortPaving','FortWildPaving'),('Rock','FortWildRock')):next(q for q in MATS[g].node_tree.nodes if q.type=='TEX_IMAGE' and '_Color' in q.image.name).image=bpy.data.images.load(TX+n+'_Color.png')
+    else:
+        for b in('Barracks','Workshop'):props('Yard'+b,SITES[b]['Position'],SITES[b].get('Yaw'))
     for p in BARRELS.values():props('FortBarrel',p['Position'],p.get('Yaw'))
     for p in PLAN['Decor']:props(p['Name'],p['Position'],p.get('Yaw'),p.get('Scale') or 1)
     for o in list(bpy.data.objects):
         if not o.name.startswith('Leaf'):continue
         o.hide_render=True
-        for g in GATES if 'Broken' not in o.name else():
+        for g in GATES if ('Broken' in o.name)==RUIN else():
             if ('Inner' in o.name)!=(g['Id']=='Inner'):continue
             for s in(0,180):
                 q=bpy.data.objects.new('t',o.data);bpy.context.scene.collection.objects.link(q);c=rot(g['Yaw']+s)@V((-g['Size'][0]/2,0,0))+V(g['Position']);m=Matrix.Rotation(math.radians(g['Yaw']+s),4,'Z');m.translation=V((c.x,-c.z,c.y));q.matrix_world=m
-    C=[((95,62,-235),(0,14,-30),32),((0,11,-54),(0,20,0),20),((175,120,190),(0,8,0),36),((4,34,-34),(8,16,10),20),((0,27,-10),(0,30,30),20),((31,22,3),(33,13,26),18),((-29,22,3),(-33,13,26),18),((0,9,-96),(0,11,-60),24),((-4,28,19),(6,29,36),16),((-14,7,-52),(-38,6,-46),28),((-100,14,-90),(-60,8,-40),22),((-18,14.5,-17),(-17,14,-12),24)]
+    C=[((95,62,-235),(0,14,-30),32),((0,11,-54),(0,20,0),20),((175,120,190),(0,8,0),36),((4,34,-34),(8,16,10),20),((0,27,-10),(0,30,30),20),((31,22,3),(33,13,26),18),((-29,22,3),(-33,13,26),18),((0,9,-96),(0,11,-60),24),((-4,28,19),(6,29,36),16),((-14,7,-52),(-38,6,-46),28),((-100,14,-90),(-60,8,-40),22),((-18,14.5,-17),(-17,14,-12),24),((0,8,-54),(6,3,-34),20),((6,6.5,-92),(0,6,-62),26),((45,22,-58),(5,4,-34),22),((-40,20,-2),(-20,12,20),20)]
     print('TRIS',sum(len(o.data.polygons) for o in bpy.data.objects if o.type=='MESH' and o.name!='t'));shots('fort',[C[int(i)] for i in AV[4].split(',')] if len(AV)>4 else C,water=-4);sys.exit()
 json.dump(dict(Lamps=[[round(q,3) for q in L] for L in LAMP],Blockers=BLOCK),open(f'{SCR}/FortressExtras.json','w'))
 i=info([o for o in bpy.data.objects if o.type=='MESH']);json.dump(i,open(f'{SCR}/Fortress.json','w'));print('FORT',sum(q['tris'] for q in i.values()),len(i),{a:b['tris'] for a,b in i.items()})

@@ -1,5 +1,6 @@
 # Tekstur suasana hutan tropis Fortress. Normal & Roughness batu tetap milik tekstur asalnya; yang baru hanya warna.
 # FortMossStone / FortMossPaving / FortMossRock: batu abu-hijau gelap berlumut. FortSoil: rumput tua + tanah.
+# FortWild*: batu yang sama dengan lumut jauh lebih tebal, untuk versi terbengkalai.
 # FortFoliage 1024 + alpha: kiri = sulur rambat, kanan atas = daun pisang & daun lebar, kanan bawah = pakis & sulur gantung.
 # Jalankan dari folder kerja berisi tex2/: python fortress_jungle_tex.py
 import numpy as np, math, random, shutil
@@ -80,3 +81,4 @@ v=np.dstack([-gx,gy,np.ones_like(h)]);v/=np.linalg.norm(v,axis=2,keepdims=True);
 P=Image.new('RGB',(2000,800),(190,170,150));n=['FortMossStone','FortMossPaving','FortMossRock','FortSoil']
 for i,q in enumerate(n):P.paste(Image.open(f'tex2/{q}_Color.png').resize((390,390)).convert('RGB'),((i%2)*400,(i//2)*400))
 f=Image.open('tex2/FortFoliage_Color.png').resize((800,800));P.paste(f,(850,0),f);P.save('prev_j.png')
+for a,b,t,m,j in(('FortStone','FortWildStone',(.53,.60,.60),-.05,5),('FortPaving','FortWildPaving',(.55,.62,.60),-.05,6),('Rock','FortWildRock',(.48,.55,.55),-.1,4)):mossy(a,b,t,m,j)

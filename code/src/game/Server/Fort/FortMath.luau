@@ -8,6 +8,15 @@ function FortMath.sectionHealth(base: number, bonusPercent: number): number
 	return base * (1 + bonusPercent / 100)
 end
 
+-- Jumlah tingkat retakan semua bagian saat sesi mulai.
+function FortMath.startLevels(sections: { { StartLevel: number } }): number
+	local sum = 0
+	for _, section in sections do
+		sum += section.StartLevel
+	end
+	return sum
+end
+
 -- Damage senjata kru setelah latihan di Barracks.
 function FortMath.trainedDamage(damage: number, bonusPercent: number): number
 	return damage * (1 + bonusPercent / 100)

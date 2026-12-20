@@ -101,7 +101,7 @@ def portal(k,w,h,t,flags=False,both=True):   # bingkai gerbang lokal: tengah amb
         rb(k,-w/2-2.7,w/2+2.7,h+.1,h+1.75,*z(-.1,1.0),.22);rb(k,-1.3,1.3,h-.15,h+2.3,*z(-.1,1.35),.22)
         for q in(-1,1):wlamp(k,(q*(w/2+1.1),h-1.2,s*(t+.7)),(0,0,s),light=1 if s<0 else 0)
     if flags:
-        for q in(-1,1):local([k],(q*(w/2+6.2),h+.6,-t),0,lambda:banner(k,3.6,8.6))
+        for q in(-1,1):local([ks('TidyFlag')],(q*(w/2+6.2),h+.6,-t),0,lambda:banner(ks('TidyFlag'),3.6,8.6))
 def window(k):   # lokal: menghadap -z, dasar di y 0; daun jendela kayu tertutup
     rb(k,-2.1,2.1,-.7,0,-.75,.1,.12);rb(k,-2.1,2.1,4.4,5.2,-.6,.1,.12)
     for s in(-1,1):rb(k,*sorted((s*1.5,s*2.1)),0,4.4,-.5,.1,.1);bx(k,*sorted((s*.04,s*1.5)),.02,4.38,-.3,.05,2+(s>0))
@@ -116,6 +116,14 @@ def leaf(name,w,h,broken):   # daun gerbang lokal: engsel di x 0, membentang ke 
         u=w-g if not broken else w*.45 if y<h*.4 else w*.24
         for s in(-1,1):bx(k,g,u,y-.45,y+.45,*sorted((s*.2,s*.62)),5,ch=.07);bx(k,g-.1,u*.92,y-.2,y+.2,*sorted((s*.5,s*.76)),IRON,'Metal')
         bx(k,-.3,.4,y-.35,y+.35,-.45,.45,IRON,'Metal')
+    if broken:   # sisa kayu di ambang: sepotong daun yang rebah + papan patah di kedua sisi tembok
+        M=rot(-24)@Matrix.Rotation(math.radians(9),3,'X');o=V((w*.62,.95,2.6));m={q:len(v) for q,v in k.f.items()}
+        for i in range(3):bx(k,-1.75+i*1.2,-.63+i*1.2,-.28,.28,-2.6+r.uniform(-.5,.3),2.4+r.uniform(-.9,.4),r.randrange(5),ch=.08)
+        bx(k,-1.9,1.9,.2,.62,-1.2,-.4,5,ch=.07);bx(k,-2.08,2.08,.5,.74,-1.0,-.6,IRON,'Metal')
+        for q in k.f:k.f[q][m.get(q,0):]=[([M@p+o for p in P],u,t) for P,u,t in k.f[q][m.get(q,0):]]
+        for x,y,z,a,l in((.36,.62,-2.2,20,4.6),(.75,.95,-3.3,-38,3.8),(.5,1.3,-2.6,74,3.2),(.3,.6,4.9,-12,4.2),(.85,.85,5.6,50,3.4)):
+            d=V((math.cos(math.radians(a)),.07,math.sin(math.radians(a))))*(l*w/14);c=V((w*x,y,z));k.beam(c-d,c+d,1.0,.4,r.randrange(5),ch=.08)
+        k.beam((w*.5,.4,-.9),(w*.16,h*.5,-.55),.85,.4,3,ch=.08)   # papan bersandar ke sisa daun
     if not broken:
         bx(k,g,w,.15,h-.15,-.12,.12,6)   # panel dalam: menutup celah papan
         for s in(-1,1):

@@ -25,6 +25,7 @@ local function run(config: any, values: { [string]: any }): { SimTypes.Row }
 	local cannonDamage = if cannon then FortMath.damagePerSecond(cannon.Damage, cannon.Reload, values.Cannons) else 0
 	local section = FortMath.sectionHealth(fortress.SectionHealth, if workshop then workshop.HealthPercent else 0)
 	local total = section * #fortress.Sections
+	local startLevels = FortMath.startLevels(fortress.Sections)
 	local gates = config.FortGates
 	local gateHealth = FortMath.sectionHealth(gates.Health, if workshop then workshop.HealthPercent else 0)
 	local skeleton = config.Enemies.Land.Skeleton
@@ -53,6 +54,8 @@ local function run(config: any, values: { [string]: any }): { SimTypes.Row }
 			Label = "Wood to Repair Everything",
 			Value = #fortress.Sections * fortress.CrackLevels * fortress.Repair.WoodPerLevel,
 		},
+		{ Label = "Match Start: Fortress HP", Value = total - startLevels * section / fortress.CrackLevels },
+		{ Label = "Match Start: Wood to Repair Walls", Value = startLevels * fortress.Repair.WoodPerLevel },
 		{ Label = "CREW WEAPONS", Header = true },
 		{ Label = "Barracks: Gold", Value = FortMath.totalCost(builds.Barracks.Levels, values.BarracksLevel) },
 		{ Label = `{weapon.DisplayName}: Damage per Hit`, Value = trained },
@@ -61,6 +64,10 @@ local function run(config: any, values: { [string]: any }): { SimTypes.Row }
 		{ Label = "HP per Gate", Value = gateHealth },
 		{ Label = "Skeletons: Time to Break a Gate", Text = secondsText(gateHealth, skeletonDamage) },
 		{ Label = "Wood to Rebuild a Gate", Value = gates.DamageLevels * gates.WoodPerLevel },
+		{
+			Label = "Match Start: Wood to Repair All Gates",
+			Value = #gates.Gates * gates.StartLevel * gates.WoodPerLevel,
+		},
 	}
 end
 
@@ -87,6 +94,7 @@ return {
 		builds("Barracks Bonus (%)", 0, 500, "DamagePercent"),
 		{ Title = "Health per Wall", Path = "Fortress", Min = 1, Max = 10000, Only = { "SectionHealth" } },
 		{ Title = "Gate", Path = "FortGates", Min = 1, Max = 10000, Only = { "Health", "WoodPerLevel" } },
+		{ Title = "Gate Damage at Match Start", Path = "FortGates", Min = 0, Max = 5, Only = { "StartLevel" } },
 	},
 	Run = run,
 } :: SimTypes.Simulation

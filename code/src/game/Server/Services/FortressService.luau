@@ -16,6 +16,7 @@ local FortMath = require(script.Parent.Parent.Fort.FortMath)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local Compartments = require(script.Parent.Parent.World.Compartments)
 local DamageMark = require(script.Parent.Parent.World.DamageMark)
+local FortRestore = require(script.Parent.Parent.World.FortRestore)
 local WoodRepair = require(script.Parent.Parent.World.WoodRepair)
 local WorldLabel = require(script.Parent.Parent.World.WorldLabel)
 local CombatService = require(script.Parent.CombatService)
@@ -115,10 +116,22 @@ refresh = function()
 	end
 end
 
+-- Kerusakan awal sesi: Fortress ditemukan terbengkalai. Dipakai juga oleh DevService.
+function FortressService:ResetToStart()
+	for index, section in Sections do
+		parts:setLevel(index, section.StartLevel)
+	end
+	refresh()
+end
+
 function FortressService:Start()
 	local top = WorldService:GetFortressTop()
-	refresh()
-	CombatService:Register(WorldService:GetFortress(), {
+	FortressService:ResetToStart()
+	local fortress = WorldService:GetFortress()
+	FortRestore.observe(fortress, function(restored)
+		FortRestore.dress(fortress, restored)
+	end)
+	CombatService:Register(fortress, {
 		Team = "Crew",
 		Damage = function(amount, hit)
 			local spare = parts:health() - parts:maxHealth() * FortressConfig.RaidHealthFloor

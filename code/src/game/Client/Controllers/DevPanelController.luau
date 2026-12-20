@@ -327,6 +327,7 @@ local function buildFortress()
 	row({ command("Raid the Fort", "RaidFortress"), command("Beach Raid", "BeachRaid") })
 	row({ command("Open Gates", "FortGates", true), command("Close Gates", "FortGates", false) })
 	row({ command("Repair Gates", "FortGates"), command("Fort HP 10%", "FortressHealth", 0.1) })
+	row({ command("Reset to Abandoned", "FortAbandoned") })
 end
 
 local function buildCrewAi()

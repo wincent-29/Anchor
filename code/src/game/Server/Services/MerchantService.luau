@@ -14,6 +14,7 @@ local MerchantTypes = require(ReplicatedStorage.Shared.Config.MerchantConfig)
 local Net = require(ReplicatedStorage.Shared.Net)
 local TradeMath = require(ReplicatedStorage.GameShared.TradeMath)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
+local FortRestore = require(script.Parent.Parent.World.FortRestore)
 local IslandSpots = require(script.Parent.Parent.World.IslandSpots)
 local PropFactory = require(script.Parent.Parent.World.PropFactory)
 local ContainerService = require(script.Parent.ContainerService)
@@ -76,7 +77,7 @@ end
 
 -- ===== Penempatan =====
 
-local function spawnMerchant(id: string, cframe: CFrame)
+local function spawnMerchant(id: string, cframe: CFrame): Model
 	local model = PropFactory.build("Merchant", cframe)
 	model.Name = "Merchant"
 	model:SetAttribute("MerchantId", id)
@@ -85,11 +86,16 @@ local function spawnMerchant(id: string, cframe: CFrame)
 	table.insert(merchants, merchant)
 	CollectionService:AddTag(model, MERCHANT_TAG)
 	model.Parent = ContainerService:GetPropsFolder()
+	return model
 end
 
+-- Merchant Fortress baru datang setelah Beacon Fortress menyala.
 local function spawnAtFortress()
 	local top = WorldService:GetFortressTop()
-	spawnMerchant(MerchantConfig.Fortress.Merchant, top * CFrame.new(MerchantConfig.Fortress.Offset))
+	local model = spawnMerchant(MerchantConfig.Fortress.Merchant, top * CFrame.new(MerchantConfig.Fortress.Offset))
+	FortRestore.observe(WorldService:GetFortress(), function(restored)
+		model.Parent = if restored then ContainerService:GetPropsFolder() else nil
+	end)
 end
 
 local function populateIslands()

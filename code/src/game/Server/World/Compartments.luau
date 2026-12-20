@@ -54,11 +54,12 @@ function Compartments.health(self: Compartments): number
 	return math.max(self:maxHealth() - missing, 0)
 end
 
--- Ganti HP tiap bagian; HP yang sudah hilang tetap sama banyak.
+-- Ganti HP tiap bagian; HP yang sudah hilang tetap sama banyak. Bagian yang hancur tetap hancur.
 function Compartments.setSectionHealth(self: Compartments, health: number)
+	local old = self._health
 	self._health = health
 	for index, value in self._damage do
-		self._damage[index] = math.min(value, health)
+		self._damage[index] = if value >= old - EPSILON then health else math.min(value, health)
 	end
 end
 
@@ -83,7 +84,12 @@ end
 
 -- Turunkan lubang sebanyak `levels` tingkat.
 function Compartments.patch(self: Compartments, index: number, levels: number)
-	self._damage[index] = math.max(self:level(index) - levels, 0) * self._health / self._levels
+	self:setLevel(index, self:level(index) - levels)
+end
+
+-- Tetapkan tingkat lubang bagian itu: 0 (utuh) .. holeLevels (hancur).
+function Compartments.setLevel(self: Compartments, index: number, level: number)
+	self._damage[index] = math.clamp(level, 0, self._levels) * self._health / self._levels
 end
 
 -- Semua bagian kehilangan `ratio` (0..1) HP-nya; 0 = utuh lagi.

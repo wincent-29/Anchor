@@ -54,6 +54,9 @@
 | Area terbuka yang dibeli di Fortress, isinya bertambah tiap level | `World/BuildArea.create(nama, level, titik, ukuran, warna)` |
 | Bonus damage senjata kru | `Fort/CrewTraining.apply(damage)` (dipanggil setiap senjata baru) |
 | Cek permukaan bertumpuk (z-fighting) sebelum ekspor | `code/assets/models/source/zfight.py` `zcheck(mesh, balok)`, `game_box()` untuk Part yang hanya ada di game |
+| Animasi R15 baru dari pose | `code/assets/animations/source/animate.py` `build(...)` + `to_rbxmx.py` |
+| Meracik & mengukur suara dari rekaman | `code/assets/audio/mixkit.py` (`Kit`, `mix`, `Check`) |
+| VFX bertekstur (asap kartun, petir, sapuan kuas, kilat layar, getar kamera) | contoh di `src/magiclab/Client/{Fx,View,Timeline}`, showcase saja; pindahkan bagian yang perlu ke Main Game bila diminta |
 | Angka Config Luau di skrip Blender | `code/assets/models/source/luau_config.py` `load(path)` |
 | Stok bersama (barrel kapal; barrel Fortress tanpa batas) | `World/CrewStock.new(nama, slot)` |
 | HP terbagi per bagian + tingkat lubang (kapal, Fortress) | `World/Compartments.new(pusat, hpPerBagian, tingkat)` |

@@ -6,6 +6,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 ---
 
 
+## 2026-12-20 — Showcase Sihir "Arcane Staff" di Place Design
+- **Tipe:** showcase, **bukan** fitur game (baru: `src/magiclab/`, `assets/vfx/`, `assets/audio/magic/`, `assets/audio/mixkit.py`, `assets/animations/Magic*`, `source/{animate,magic_moves}.py`; diubah: `design.project.json`, `cutlass_lunge.py`, `cutlass_mix.py`, `to_rbxmx.py`).
+- **Keputusan user:** tiru efek & SFX dua video selebay mungkin; 1 tongkat 5 jurus, suara gelap & berat, kilat layar persis video, di place design saja. Animasi, VFX, SFX, dan musuh organik masih tahap coba-coba; selera wajib dicatat di vault.
+- **Isi:** tombol `1`–`5`, arena + 8 boneka yang hanya dibuat saat Play, 19 tekstur, 5 animasi, 5 suara. Resep & jebakannya: [[Animation_VFX_SFX_Workflow]] 9.
+- **Teruji (Play 1 pemain, lewat rekaman):** 5 jurus tampil & melukai boneka, 60 FPS di PC, 0 error skrip, frame dibandingkan dengan video. Hasil animasi & suara Cutlass tetap sama persis. **Belum:** didengar langsung, HP, 2+ pemain, dinilai user.
+
 ## 2026-12-20 — Cutlass T1–T3 & Slash Dash di Main Game
 - **Tipe:** fitur (baru: `ToolSkillsConfig`, `DashSkillSimulation`, `EquippedTool`, `ToolSkillService`, `ToolSkillController`, `Skills/SkillRig`, `SpatialAudio`, `source/to_rbxmx.py`; diubah: `ToolsConfig`, `ToolFactory`, `WeaponService`, `WeaponController`, `BeaconEffect`, `TreasureController`, `Icons`, `ShipSimulation.deckVelocity`).
 - **Keputusan user:** gaya `v2` disetujui ("oke sudah cocok") dan dipasang.
@@ -33,9 +39,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Isi:** celah antar balok menyala bertahap selama tombol ditahan → hening 0,35 dtk → api, pilar cahaya, dan cincin yang melebar; kubah kabut kini terdorong keluar, bukan menyusut. Tampilan sepenuhnya di klien.
 - ***(AI)*:** Final Island 1,3× dan ungu; letak di Fortress `(-20, -32)`, kiri tangga besar; suara dibuat dari rumus.
 - **Teruji (Play 1 pemain):** tahan 3 dtk di Fortress sampai Layer 2 terbuka; nyala di pulau dilihat dari dalam dan dari laut; naik ke undakannya; 0 tumpukan. **Belum:** suara didengar langsung, tampilan Final Island, HP, 2+ pemain.
-
-## 2026-12-19 — Retakan Universal Tingkat 1–5
-- **Tipe:** model + refactor (baru: `World/DamageMark`, `World/GateMarks`, `source/damage_mark{,_sheet}.py`, `generators/DamageMarks.luau`; dihapus: `World/HoleDisc`; diubah: `HullService`, `FortressService`, `FortGateService`, `HullConfig`, `FortressConfig`, `FortGatesConfig`).
-- **Keputusan user:** lubang bulat diganti satu desain retakan yang cocok di semua bahan dan dipakai di semua yang bisa di-repair; ukurannya mengikuti komponen (kapal kecil, tembok besar).
-- ***(AI)*:** gerbang Fortress ikut retak di kedua sisi daunnya; arah tiap retakan diputar supaya tidak kembar.
-- **Teruji (Play 1 pemain):** tingkat 1–5 di tembok, tingkat 1 & 5 di kapal (dek & lambung), tambal sebagian lalu sampai hilang, retakan gerbang ikut berayun. **Belum:** gerbang rusak karena serangan musuh sungguhan, HP, 2+ pemain.

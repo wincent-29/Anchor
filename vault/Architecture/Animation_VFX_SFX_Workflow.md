@@ -2,6 +2,7 @@
 
 > **Status:** dipakai mulai 2026-12-20 (permintaan user), terus diperbaiki lewat **Log Gaya** di bagian 7.
 > **Wajib dibaca** sebelum membuat animasi karakter/senjata, VFX serangan, atau SFX apa pun di dunia game.
+> **Masih tahap coba-coba** (user, 2026-12-20): animasi, VFX, SFX, dan model musuh organik (bukan kapal). Setiap selera baru user wajib masuk Log Gaya (bagian 7), supaya agen berikutnya tidak mulai dari nol atau meminta referensi lagi.
 > Terkait: [[Asset_Pipeline]] C | [[Content_Workflow]] | [[Ship_Components_and_Tools]] 6.1 | bedah video sumbernya: [[Ref_Combat_VFX_and_SFX_Videos]] (untuk user)
 
 ## 1. Prinsip
@@ -114,8 +115,8 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 **Urutan satu hantaman:** kilat putih 2–5 frame → warna utama mengembang → cincin / percikan keluar → asap atau debu gelap yang paling lama hilang.
 
 - **Ringan untuk HP *(AI)*:** maks 1 `Trail` + 3 `ParticleEmitter` per serangan, `Emit(n)` sekali (bukan `Rate`), total ≤ 40 partikel, tekstur ≤ 256 px, tanpa `PointLight`. Pemain jauh > 80 stud cukup trail dan suara.
-- **Kamera *(AI)*:** getar ≤ 0,3 stud selama ±0,25 dtk dan `FieldOfView` +6, hanya untuk pelaku. Tanpa kilat satu layar penuh (mata anak-anak).
-- **Animasi ke Roblox:** `source/to_rbxmx.py <json> <out.rbxmx>` → unggah lewat Open Cloud (`assetType: Animation`, `model/x-rbxm`). Terbukti sama persis dengan pratinjau Blender.
+- **Kamera *(AI)*:** getar ≤ 0,3 stud selama ±0,25 dtk dan `FieldOfView` +6, hanya untuk pelaku. Tanpa kilat satu layar penuh (mata anak-anak). Pengecualian hanya showcase Magic Lab (bagian 9).
+- **Animasi ke Roblox:** `source/to_rbxmx.py <json> <out.rbxmx>` → unggah lewat Open Cloud (`assetType: Animation`, `contentType: model/x-rbxm`; `model/x-rbxmx` ditolak walau filenya `.rbxmx`). Terbukti sama persis dengan pratinjau Blender.
 - **Waktu dari simulasi, bukan penanda klip:** posisi klip, suara, dan efek dihitung dari Attribute `SkillPhase` + `SkillStartAt`, jadi semuanya tetap serempak walau ada koreksi server.
 - **Muat klip & suara saat senjatanya mulai dipegang;** tanpa itu animasi pertama terlambat ±0,4 dtk.
 - **Yang menentukan kena adalah server.** Klien memutar animasi, desiran, dan debu saat itu juga; suara & percikan hantaman menunggu kabar dari server.
@@ -134,14 +135,74 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 2026-12-20 | Cutlass Lunge | Suara "tajam & cepat" | Desiran > 3 kHz, hantaman kering < 0,3 dtk |
 | 2026-12-20 | Cutlass Lunge `v1` → `v2` | "gaya tebasannya seperti video ini" (sword dash Sea of Thieves), "instead of tusuk lebih ke slash dash dan target aoe lurus kedepan bisa nembus beberapa musuh sekaligus dan lebih panjang lagi" | Tusukan ditolak. Pedang ditahan dua tangan di atas bahu → tebasan diagonal kanan atas ke kiri bawah sambil melesat → membungkuk sebentar; menembus semua musuh di jalurnya; jarak 16 → 28 stud *(AI)* |
 | 2026-12-20 | Cutlass Lunge `v2` | "oke sudah cocok" | **Gaya ini jadi patokan serangan jarak dekat berikutnya:** ancang-ancang jelas, hentakan sangat cepat, sabetan beruntun makin tinggi, jeda berat di akhir |
+| 2026-12-20 | Arcane Staff (showcase) | "sekeren2nya dan selebay2nya persis efeknya dan sfxnya sama dengan video"; "buat showcase kemampuanmu doang" | Untuk showcase boleh sangat ramai (bagian 9). **Tidak mengubah** aturan VFX ringan di game |
+| 2026-12-20 | Arcane Staff (interview) | 1 item 5 jurus; SFX kupu-kupu "gelap & berat"; kilat layar "persis seperti video"; dipasang di Place Design | Sihir gelap = ledakan bernada rendah + sayap + api, bukan denting manis. Petir = retakan tajam + dengung Tesla |
 
 **Versi yang dikirim**
 | Aset | Versi | Status |
 |---|---|---|
 | Cutlass Lunge | `v1` (2026-12-20), tusukan lurus | Diganti `v2`; videonya hanya ada di riwayat Git |
 | Cutlass Lunge | `v2` (2026-12-20), slash dash menembus 3 boneka, sabetan dari rekaman asli | **Disetujui user 2026-12-20**; terpasang di Main Game, rasanya di game menunggu penilaian |
+| Arcane Staff (5 jurus) | `v1` (2026-12-20), hanya di place design | Menunggu penilaian user |
 
 ## 8. File
 - Animasi: `code/assets/animations/source/{r15,cutlass_lunge,cutlass_lunge_preview}.py` → `CutlassLunge.json`, `previews/`; `to_rbxmx.py` → `CutlassSlashDash.rbxmx` (aset `94835917112208`).
 - Suara: `code/assets/audio/weapon/source/cutlass_mix.py` (resep) → `Cutlass{Charge,Lunge1–3,Hit1–3}.wav`; bahan mentah di `raw/`. Canvas: <https://elevenlabs.io/app/flows/YjStj1FfsG5uAWv1fUvE>.
 - `ffmpeg`: pakai yang sudah ada di `%LOCALAPPDATA%\hermes\tools\ffmpeg-9.0.1-win32-x64\bin\`, beri lewat variabel `FFMPEG`.
+- Magic Lab: `code/src/magiclab/` (kode), `animations/source/{animate,magic_moves}.py`, `audio/magic/source/magic_mix.py`, `vfx/source/magic_textures.py`. Alat bersama: `animate.py` (pose → klip), `audio/mixkit.py` (potong, campur, ukur).
+
+## 9. VFX Besar: Resep dari Magic Lab
+> Showcase **Arcane Staff** di place design (tekan Play). Dua video contohnya sudah dibedah di sini, jadi tidak perlu dilampirkan lagi. **Dilarang dipindah ke Main Game** sebelum user meminta; versi gamenya wajib diringankan ikut bagian 6.
+
+### 9.1 Meniru sebuah video
+1. Potong frame tiap 0,05–0,1 dtk di sekitar hantaman, tulis **urutan kejadian + detiknya**, jadikan `Beat`.
+2. Dari audionya ambil **kurva keras-pelan dan spektrumnya saja**; suaranya dibuat sendiri (dilarang menyalin audio video).
+3. Bangun, rekam di Studio, jejerkan frame dengan **detik yang sama**. Perbaiki yang paling beda dulu: warna → ukuran → lama hidup → jumlah.
+
+### 9.2 Ketukan tiap jurus (detik; angka asli di `MagicConfig`)
+| Jurus | Urutan |
+|---|---|
+| **Butterfly Burst** | Serpihan terhisap → kilat bintang 0,35 → pusaran asap menyempit → ledakan 1,05: merah-hitam, cincin, kupu-kupu |
+| **Cursed Orb** | Bintang 0,35 → bola energi & cincin ganda 0,45 → kolom asap hitam naik 0,85 |
+| **Crimson Dive** | Lompat → kipas cahaya merah 0,5 → menukik 0,6 (sapuan kuas merah-putih, kamera dari atas) → kena 1,1 → ledakan 1,3 → **layar gelap** 1,5: tinggal cincin merah & kupu-kupu → terang 2,1 |
+| **Cursed Pillar** | Garis hitam-merah tegak 0,35 → pilar api kartun 0,5 → larut jadi kupu-kupu 2,4 |
+| **Thunder Sphere** | Langit gelap, bola membesar 0–3,35 → kilat hitam-putih ±0,45 dtk → cincin menyusut 3,83 → dilempar, mendarat 4,65 → kelebihan muatan → meledak 6,72 → susulan 7,15 |
+
+### 9.3 Resep efek
+| Efek | Cara |
+|---|---|
+| Asap kartun | Flipbook `SmokePuff`/`SmokeA`; **hitam besar di belakang, merah di depan**, `LightEmission` 0, gumpalan kecil banyak (`Palette.cloud`) |
+| Debu lembut | Partikel `Mist` warna pasir di belakang asap kartun |
+| Sapuan kuas | 3 `Beam` bertekstur `BrushStreak`: merah lebar, merah terang, putih tipis; nyaris tidak menyala |
+| Petir liar | 8 titik zig-zag, 2 `Beam` per ruas (warna + inti putih), diacak ulang tiap 0,045 dtk |
+| Bola energi | Isi = `Part` Ball Neon biru + kulit = **satu** partikel flipbook berumur panjang + cahaya di belakangnya |
+| Layar gelap | `Part` hitam tepat di depan kamera; partikel ber-`ZOffset` besar tampil menyala di depannya |
+| Kilat anime | Urutan gambar satu layar hitam-putih (`View.screen`), 0,03–0,1 dtk per gambar |
+| Puing | Ukuran acak condong kecil: banyak serpihan, sedikit bongkah |
+
+Tekstur putih/abu-abu + alpha di `code/assets/vfx/`, warnanya dari `ParticleEmitter.Color`, jadi satu gambar dipakai banyak jurus.
+
+### 9.4 Jebakan
+- **Merah jadi pucat di siang hari** bila `LightEmission` 1. Merah pakai 0,25–0,6; nyala penuh hanya untuk petir di langit gelap.
+- **`PreloadAsync` tidak cukup.** Tekstur baru benar-benar termuat setelah digambar cukup besar. `Fx.warmUp` menampilkannya hampir bening (ukuran 12) di awal; ukuran mungil hanya memuat versi buram, dan flipbook tampil kotak-kotak. Gambar `ScreenGui` juga perlu dipancing.
+- **Beberapa partikel flipbook bertumpuk = polanya rata jadi putih.** Untuk benda berpola pakai `Emit(1)` berumur panjang, lalu ubah `Size` tiap frame.
+- **Partikel tampil lebih lebar dari `Part`** dengan angka yang sama; cocokkan lewat tangkapan layar.
+- `Neon` berbentuk bola besar tampak bersegi; jangan dipakai untuk kubah kejut.
+- Saat merekam, tampilan 3D Studio dua kali kosong (abu-abu, tombol tetap tampak), sekali sebelum jurus apa pun dipakai. Penyebab belum diketahui; ulangi Play.
+
+### 9.5 SFX sihir
+- **Satu file utuh per jurus**, ketukannya dibaca dari `MagicConfig`, jadi selalu serempak dengan gambar.
+- Susunan ledakan: hisapan naik → **hening ±60 ms** → retakan + ledakan + dentum → ekor api/sayap. Potong rekaman tepat di puncaknya; desiran sebelum puncak membuat suara terasa mendahului gambar.
+- **Cek speaker kecil:** buang nada < 250 Hz; kerasnya tidak boleh turun > 8 dB. Versi pertama 86% bass dan hampir hilang di HP. Obatnya lapisan nada tengah yang dijenuhkan (`body()`).
+- Prompt yang berhasil:
+
+| Lapisan | Prompt |
+|---|---|
+| Sambaran | `Lightning bolt striking a tree very close by, violent sharp electric crack followed instantly by a deep thunder boom, single strike, outdoor field recording` |
+| Dengung listrik | `Large Tesla coil arcing continuously, loud crackling high voltage electric buzz with random snaps, close-mic recording` |
+| Ledakan | `Massive dynamite explosion in a quarry, instant hard blast, very deep low boom, rocks and debris falling after, field recording` |
+| Hisapan | `Air being sucked hard into a large pipe, low rushing suction rising in force for two seconds then cutting off abruptly, field recording` |
+| Api | `Huge propane flame jet igniting with a heavy whoomp and roaring steadily for three seconds, deep turbulent fire roar, close recording` |
+| Sayap | `Flock of small pigeons taking off at once, many soft wings flapping fast and moving away, close-mic recording` |
+| Dentum | `Deep orchestral bass drum hit once very hard in a large empty hall, huge low boom, long natural decay, recording` |
+| Desing | `Heavy thick canvas sail whipped through the air very fast, single low powerful whoosh, quick, dry close-mic foley recording` |

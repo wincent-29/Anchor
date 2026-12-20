@@ -74,6 +74,8 @@ Place `design` (`91576221974804`, hanya untuk pengembangan) berisi layout yang *
 
 **Penanda:** kotak oranye = gerbang (ukurannya ikut), baji kuning = titik bangun (ujung rendah = depan), bola biru = pusat bagian HP, baji merah = retakan, bola hijau = spawn, kapal, Beacon, Merchant; baji cokelat = barrel stok (ujung rendah = sisi jangkar).
 
+> **Magic Lab** juga tinggal di place ini (`src/magiclab`). Arenanya hanya dibuat saat Play di `(0, 60, 1600)`, jadi tidak pernah ikut `pull`/`push`. Saat Play, pemain langsung dipindah ke arena.
+
 **Saat user bilang "sync":**
 1. Rojo place design harus tersambung: `rojo serve design.project.json --port 34874` (isi port di widget, lalu Connect & Accept).
 2. Di place design: `return require(game.ServerStorage.DesignTools.Fresh)().pull()`. **Tunjukkan daftar perubahan & peringatannya ke user dulu**, kecuali user sudah bilang langsung.

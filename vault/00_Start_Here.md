@@ -26,11 +26,12 @@
 - **Kondisi Terkini & Langkah Berikutnya:** [[Session_Brief]]
 - **Design (Blueprint GDD):** [[Core_Loop_and_Progression]] | [[Map_and_Exploration]] | [[Ship_and_Fortress]] | [[Entities_and_AI]] | [[Systems_and_UX]]
 - **Content Lists:** [[Classes_and_Buffs]] | [[Ship_Components_and_Tools]] | [[World_and_Enemies]]
-- **Architecture:** [[Content_Workflow]] (formulir & alur membuat konten baru) | [[World_Art_Rules]] (aturan baku 3D dunia & terrain) | [[Asset_Pipeline]] | [[Rojo_and_MCP_Workflow]] | [[Config_Design]] | [[Dynamic_Algorithms]] (semua algoritma dinamis: yang sudah jalan & rencana)
+- **Architecture:** [[Content_Workflow]] (formulir & alur membuat konten baru) | [[World_Art_Rules]] (aturan baku 3D dunia & terrain) | [[Asset_Pipeline]] | [[Animation_VFX_SFX_Workflow]] (animasi, VFX, SFX + log gaya user) | [[Rojo_and_MCP_Workflow]] | [[Config_Design]] | [[Dynamic_Algorithms]] (semua algoritma dinamis: yang sudah jalan & rencana)
 - **Referensi Aktif (`References/` — untuk user; AI hanya membuka yang diberikan user):**
   - [[Ref_Lobby_Hub_and_Fishbone_Dock]] — Tata ruang 3-tingkat Lobby & Dermaga Tulang Ikan 16 plot
   - [[Ref_Ship_Beginner_Hull]] — Beginner Ship Hull (Tier 1 Flat-Deck Modular)
   - [[Ref_World_MoodyForest_Survival_HUD]] — Hutan berkabut bertekstur padat & layout HUD survival (gaya dunia sudah di-merge ke [[World_Art_Rules]]; layout HUD masih usulan)
+  - [[Ref_Combat_VFX_and_SFX_Videos]] — Bedah 3 video VFX & SFX serangan (aturannya sudah di [[Animation_VFX_SFX_Workflow]])
   - [[_Reference_Template]] — Template bedah referensi baru
   - *Arsip Referensi (`References/Archive/` — sudah di-merge, tidak perlu dibaca AI):* [[Ref_World_Arcane_Odyssey_Terrain_and_Buildings]], [[Ref_World_Deepwoken_and_WorldZero_Polish]], [[Ref_UI_Animation_System]], [[Ref_UI_Thematic_Layout_and_Lobby]], [[Ref_UI_Concept_Pirate_Styles]], [[Ref_UI_Pirate_Sailing_HUD]]
 - **Log & Kontrak:** [[Changelog]] | [[Changelog_Archive]] | [[Design_Backlog]] | [[Bugs]] | [[Inbox]]

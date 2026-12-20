@@ -40,6 +40,7 @@
   | Icon Logbook / Shop / Quest | *belum diekspor* (sementara glyph) | — |
 
 ## C. Audio (`ElevenLabs`) & VFX (`Native Roblox`)
+> Cara kerja lengkap (lapisan suara, prompt, pengukuran, animasi): [[Animation_VFX_SFX_Workflow]].
 - **Audio:** Fokus SFX *crunchy* (tembakan meriam, *perfect hit ding*, palu kayu, cipratan bocor, klik kayu UI). Wajib variasikan `PlaybackSpeed` (`0.92–1.08`) di kode agar tidak repetitif.
 - **VFX:** Dilarang bake simulasi berat dari Blender. Wajib native Roblox (`ParticleEmitter`, `Beam`, `Trail`, `Highlight`, `TweenService`) dengan batas partikel ramah mobile.
 

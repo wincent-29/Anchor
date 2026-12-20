@@ -21,6 +21,16 @@ Cek daftar ini dulu sebelum membuat atau meng-upload suara baru.
 
 `UiOpen1`, `UiOpen2`, dan `UiOpen4` versi asli terdengar lebih nyaring; versi Roblox diredam (low-pass 3 kHz). `UiOpen3`, `UiHover1`, `UiHover4` memakai 4,5 kHz.
 
+## Senjata (`weapon/`)
+Dirakit dari 10 rekaman ElevenLabs di `weapon/raw/` lewat `weapon/source/cutlass_mix.py` (waktunya mengikuti `animations/CutlassLunge.json`). Belum di-upload; menunggu penilaian user.
+
+| Nama | Dipakai saat |
+|---|---|
+| `CutlassCharge` | Menahan tombol |
+| `CutlassLunge1`–`3` | Melesat (3 variasi) |
+| `CutlassHit1`–`3` | Kena sasaran (3 variasi); rakitan sementara sampai rekaman hantaman dibuat |
+| `preview_mix` | Hanya untuk video pratinjau |
+
 ## Masih di ElevenLabs (belum diunduh)
 Canvas: <https://elevenlabs.io/app/flows/koX2K7g6116Ps2FH76NE>. Enam gaya ini **ditolak/tidak dipilih untuk tombol HUD**, tetapi bisa cocok untuk hal lain (4 variasi per gaya):
 
@@ -33,4 +43,4 @@ Canvas: <https://elevenlabs.io/app/flows/koX2K7g6116Ps2FH76NE>. Enam gaya ini **
 | HUD E - Brass Latch | Kait kuningan (user tidak suka brass nyaring) |
 | HUD F - Wax Seal Stamp | Cap segel lilin |
 
-Lisensi: dibuat dengan paket Free ElevenLabs; cek syarat komersial sebelum monetisasi.
+Lisensi: dibuat dengan paket Free ElevenLabs, yang **tidak boleh untuk pemakaian komersial**. Sebelum rilis, buat ulang dengan paket berbayar atau ganti (`vault/Architecture/Animation_VFX_SFX_Workflow.md` 5.5).

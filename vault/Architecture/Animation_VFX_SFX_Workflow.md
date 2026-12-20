@@ -1,0 +1,136 @@
+# Animation, VFX & SFX Workflow — Cara Membuat Aksi yang Terasa Mantap
+
+> **Status:** dipakai mulai 2026-12-20 (permintaan user), terus diperbaiki lewat **Log Gaya** di bagian 7.
+> **Wajib dibaca** sebelum membuat animasi karakter/senjata, VFX serangan, atau SFX apa pun di dunia game.
+> Terkait: [[Asset_Pipeline]] C | [[Content_Workflow]] | [[Ship_Components_and_Tools]] 6.1 | bedah video sumbernya: [[Ref_Combat_VFX_and_SFX_Videos]] (untuk user)
+
+## 1. Prinsip
+1. **Animasi dan SFX tidak boleh gagal; VFX hanya pendukung** (keputusan user). Aksi harus sudah enak dilihat dan didengar saat semua partikel dimatikan.
+2. **Satu sumber waktu.** Semua momen ditulis sekali di `BEAT`. Animasi, VFX, SFX, dan damage memakai angka yang sama.
+3. **Agen tidak bisa mendengar, jadi suara diukur, bukan ditebak.** Telinga user adalah penilai terakhir.
+4. **Suara = lapisan rekaman, bukan satu suara jadi.** Suara dari rumus (sinus + derau) dilarang untuk aksi: user menilainya terlalu kelihatan buatan.
+5. **Kontras membuat kuat:** diam sebelum cepat, pelan sebelum keras, gelap sesudah terang.
+
+## 2. Alur Kerja
+| # | Langkah | Hasil | Berhenti? |
+|---|---|---|---|
+| 1 | **Interview** (maks 4 pertanyaan): bentuk aksi, keramaian VFX, karakter suara, momen yang paling besar | Brief singkat | **Tunggu jawaban** |
+| 2 | **Lembar ketukan** (bagian 3) | `BEAT` + tabel momen | — |
+| 3 | **Animasi** di skrip Python (pose + IK R15), cek lembar frame | `animations/<Nama>.json` | — |
+| 4 | **SFX per lapisan** di ElevenLabs / Creator Store, lalu ukur tiap variasi | `audio/<domain>/raw/` | — |
+| 5 | **Campur** lewat resep, ukur, perbaiki sampai semua lulus (bagian 5.4) | `.wav` per momen | — |
+| 6 | **Tempel suara ke video**: 2x kecepatan asli + 1x gerak lambat | `animations/previews/<Nama>_v<n>.mp4` | **Tunggu penilaian user** |
+| 7 | **Catat revisi** di Log Gaya, ulangi langkah yang perlu saja | Baris baru di bagian 7 | — |
+| 8 | **Pasang di Roblox** setelah disetujui (bagian 6) | Aksi jalan di game | — |
+
+## 3. Lembar Ketukan
+Susunan dasar semua serangan: **Ancang-ancang → Hentakan → Kena → Jeda → Pulih**.
+
+| Bagian | Lama wajar | Yang dirasakan pemain |
+|---|---|---|
+| Ancang-ancang | 0,2–0,8 dtk | Bersiap; badan bergerak **berlawanan** arah serangan |
+| Hentakan | 0,05–0,2 dtk | Secepat mungkin; tubuh memanjang ke arah serangan |
+| Kena | 1 frame | Suara paling keras, kilat maks 3–5 frame |
+| Jeda kena (*hitstop*) | 0,04–0,08 dtk | Semua diam, pukulan terasa berat |
+| Pulih | 0,3–0,6 dtk | Badan lewat sedikit, melambat, baru kembali siaga |
+
+**Contoh jadi: `CutlassLunge`** (detik): `ChargeStart 0,20` → `Charged 0,85` → `Release 0,95` → `Hit 1,16` → `HitStopEnd 1,22` → `Recover 1,50` → `End 2,0`. Jarak 16 stud. Di game, lama menahan ditentukan pemain, jadi dipecah menjadi tiga klip: `Charge` (bisa ditahan), `Lunge`, `Recover`.
+
+## 4. Animasi
+- **Rig:** R15 bawaan, ukuran & sendi di `code/assets/animations/source/r15.py` (dibaca dari Studio). Sendinya `AnimationConstraint`, bukan `Motor6D`; kode dilarang menyentuh `C0`/`C1`.
+- **Tulis pose, bukan sudut tiap sendi.** Tentukan letak pinggul, tangan, arah bilah, dan telapak kaki; IK menghitung sisanya. Hasilnya bisa diubah dengan satu angka.
+- **Urutan tenaga:** pinggul → dada → bahu → tangan. Pinggul dan dada berputar beda sudut (contoh: −38° dan −26°, lalu berbalik +34° dan +30°).
+- **Kepala tetap menatap sasaran** walau badan berputar.
+- **Tangan kosong ikut bekerja:** maju saat mengisi, terlempar ke belakang saat menusuk.
+- **Animasi diam di tempat;** perpindahan badan dilakukan kode supaya server tetap memegang kendali.
+- **Pemeriksaan skrip:** meleset IK ≤ 0,2 stud, telapak tidak tembus tanah > 0,15 stud, tidak ada sendi yang berputar > 60° per frame selain saat hentakan.
+- **Cek mata:** susun 12–24 frame jadi satu lembar. Siluet tiap momen harus terbaca tanpa VFX.
+
+## 5. SFX
+### 5.1 Lapisan
+| Lapisan | Tugas | Wilayah nada | Waktu |
+|---|---|---|---|
+| **Transient** | "Klik" pertama yang tajam | 2–10 kHz | 0–15 ms |
+| **Mechanism** | Bahan yang bergerak: kain, kulit, gesekan bilah | 0,4–5 kHz | sebelum / bersamaan |
+| **Body** | Isi hantaman | 150–1.500 Hz | 0–150 ms |
+| **Sub** | Berat; pelan saja, speaker HP tidak memutarnya | 55–150 Hz | 0–120 ms |
+| **Tail** | Sisa: pasir, serpihan, gema pendek | bebas, −15 dB | setelah 70 ms |
+
+Dua lapisan tidak boleh berebut wilayah nada yang sama. Kalau bertabrakan, potong salah satunya dengan filter.
+
+### 5.2 Prompt
+**Untuk merancang** (isi bagian dalam kurung siku):
+```
+Design a layered sound effect for: [aksi, bahan, ukuran, tempat].
+Beats in seconds: [tempel BEAT]. Biggest moment: [momen].
+Style: [contoh: sharp, fast, dry; no ringing brass; no magic].
+Break it into transient, mechanism, body, sub and tail. For each layer give the real-world
+source, frequency range, texture, start time, length and level in dB relative to the body.
+Then write one short generation prompt per layer: one sound, one sentence, physical source
+first, close-mic, dry, no music, no visual words.
+```
+**Untuk ElevenLabs** (`eleven_text_to_sound_v3`): `[benda nyata] [gerakannya], [tekstur], single, short, dry, close-mic foley recording`
+
+| Dipakai di Cutlass | Prompt | Hasil ukur |
+|---|---|---|
+| Desiran bilah | `Thin sword blade cutting fast through air, single sharp airy swish, quick, dry, close-mic recording` | Bagus: 70% tenaga di atas 6 kHz, panjang 0,2 dtk |
+| Badan menerjang | `Person lunging forward fast, heavy coat cloth flap and rush of air, single short burst, dry foley recording` | Bagus: hentakan 50 ms di 400–2.000 Hz |
+| Injakan | `Leather boot pushing off hard on sandy ground, single gritty scuff, short, dry foley recording` | Pelan (−25 dB), perlu dinaikkan |
+| Menahan | `Steel blade sliding slowly along a leather strap, gritty rising scrape, close-mic foley recording` | Bagus, panjang 2,8 dtk; pakai potongan awalnya |
+| Hantaman | `Sword stabbing hard into a thick leather and wood training dummy, single dry crisp impact, instant attack, no ring` | **Belum dibuat** |
+| Logam | `Short dull steel blade clink, muted quickly by hand, single tap, dry close-mic recording` | **Belum dibuat** |
+
+- **Satu suara per prompt.** Beberapa suara sekaligus akan tercampur jadi kabur.
+- **Hindari:** kata gambar (`epic`, `cinematic`, `glowing`), `brass`, dan `faint`/`tiny` (hasilnya hening; kecilkan lewat volume).
+
+### 5.3 Supaya tidak terdengar buatan
+- Pakai kata **rekaman** (`foley`, `close-mic`, `dry`) dan sebut benda nyatanya.
+- Potong heningnya sampai suara mulai ≤ 5 ms setelah dipicu.
+- Turunkan nada satu rekaman untuk mendapat *body*, jangan tambahkan gelombang sinus.
+- Buat **3 variasi** per momen dari rekaman yang berbeda, lalu acak `PlaybackSpeed` 0,94–1,06 di game.
+- **Redam lapisan lain tepat saat kena** (±9 dB) supaya hantaman bersih.
+- **Sumber terbaik untuk lapisan utama:** rekaman Pro Sound Effects di Creator Store (gratis untuk game Roblox; cari pembuat `ProSoundEffects`). Hindari unggahan acak bernama game lain (Warframe, Elden Ring): kemungkinan bukan milik pengunggahnya. Rekaman Creator Store hanya bisa dilapis di dalam Roblox, tidak bisa diunduh ke skrip campur.
+
+### 5.4 Pemeriksaan (skrip `cutlass_mix.py` mencetak LULUS/GAGAL)
+- [ ] Hantaman mencapai puncak < 15 ms dan luruh 20 dB dalam 60–260 ms.
+- [ ] Hantaman ≥ 3 dB lebih keras dari desiran.
+- [ ] Untuk gaya tajam: titik berat nada desiran > 3 kHz.
+- [ ] Suara kena menempel di gambar, selisih ≤ 1 frame (16 ms).
+- [ ] Puncak ≤ −1 dBFS.
+
+Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta user mendengarkan.
+
+### 5.5 ElevenLabs: kuota & lisensi
+- Paket gratis: 10.000 kredit per bulan; satu prompt = 4 variasi = 200 kredit. Ada batas per menit: **kirim maksimal 3 prompt, tunggu, baru lanjut.**
+- **Paket gratis tidak boleh untuk pemakaian komersial** menurut pusat bantuannya ([sumber](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform)). Keputusan user 2026-12-20: gratis dulu untuk mencari gaya. **Sebelum rilis, semua suara dari paket gratis (termasuk suara UI) dibuat ulang dengan paket berbayar atau diganti.**
+
+## 6. VFX & Pemasangan di Roblox
+**Urutan satu hantaman:** kilat putih 2–5 frame → warna utama mengembang → cincin / percikan keluar → asap atau debu gelap yang paling lama hilang.
+
+- **Ringan untuk HP *(AI)*:** maks 1 `Trail` + 3 `ParticleEmitter` per serangan, `Emit(n)` sekali (bukan `Rate`), total ≤ 40 partikel, tekstur ≤ 256 px, tanpa `PointLight`. Pemain jauh > 80 stud cukup trail dan suara.
+- **Kamera *(AI)*:** getar ≤ 0,3 stud selama ±0,25 dtk dan `FieldOfView` +6, hanya untuk pelaku. Tanpa kilat satu layar penuh (mata anak-anak).
+- **Penanda:** beri `KeyframeMarker` di klip (`Charged`, `Release`, `Hit`, `Recover`), baca lewat `GetMarkerReachedSignal`.
+- **Yang menentukan kena adalah server.** Klien memutar animasi, desiran, dan debu saat itu juga; suara & percikan hantaman menunggu kabar dari server.
+- **Suara 3D:** `AudioPlayer` → `Wire` → `AudioEmitter` (pola: `Client/Beacons/BeaconEffect`). Angka di `Config`.
+
+## 7. Log Gaya User (tambah baris tiap ada revisi)
+> Cara isi: tulis ucapan user apa adanya, ubah jadi aturan, lalu perbaiki bagian 3–6 bila aturannya berlaku umum.
+
+| Tanggal | Aset | Kata user | Aturan yang dipakai |
+|---|---|---|---|
+| 2026-12-13 | SFX UI | Klik mekanis kering dan pendek, hover sangat pelan, tanpa kuningan nyaring | Kering, pendek, condong kayu; nada tinggi logam diredam |
+| 2026-12-20 | Umum | SFX buatan agen "terlalu kelihatan artificialnya" | Dilarang suara dari rumus; pakai rekaman berlapis |
+| 2026-12-20 | Umum | Efek di video "mungkin terlalu lebay" dan bisa bikin lag, "tapi sfx dan animasi tidak boleh gagal" | VFX ringan, animasi & SFX diutamakan |
+| 2026-12-20 | Cutlass Lunge | "sword lunge dash aja seperti sea of thieves waktu ngecharge cutlassnya" | Tahan → terjang lurus → pulih terhuyung; satu tusukan, tanpa ledakan |
+| 2026-12-20 | Cutlass Lunge | Baja + percikan digabung baja polos, "hilangin efek cipratan airnya" | Trail tipis, debu, percikan logam; tanpa air dan sihir |
+| 2026-12-20 | Cutlass Lunge | Suara "tajam & cepat" | Desiran > 3 kHz, hantaman kering < 0,3 dtk |
+
+**Versi yang dikirim**
+| Aset | Versi | Status |
+|---|---|---|
+| Cutlass Lunge | `v1` (2026-12-20) | Menunggu penilaian user. Hantamannya masih dirakit dari rekaman kain, injakan, dan desiran |
+
+## 8. File
+- Animasi: `code/assets/animations/source/{r15,cutlass_lunge,cutlass_lunge_preview}.py` → `CutlassLunge.json`, `previews/`.
+- Suara: `code/assets/audio/weapon/source/cutlass_mix.py` (resep) → `Cutlass{Charge,Lunge1–3,Hit1–3}.wav`; bahan mentah di `raw/`. Canvas: <https://elevenlabs.io/app/flows/YjStj1FfsG5uAWv1fUvE>.
+- `ffmpeg`: pakai yang sudah ada di `%LOCALAPPDATA%\hermes\tools\ffmpeg-9.0.1-win32-x64\bin\`, beri lewat variabel `FFMPEG`.

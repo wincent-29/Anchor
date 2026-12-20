@@ -41,7 +41,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `ShovelT1` | Shovel | Utility | Tier 1 | Menggali tanda X (5 galian *(AI)*) + senjata jarak dekat 15 damage *(AI)* | **Bawaan semua pemain** | `[/] Greybox` |
 | `ShovelT2` | Iron Shovel *(AI)* | Utility | Tier 2 / titik tool di pulau | 2x lebih cepat menggali + 22 damage *(AI)* | Tidak | `[/] Greybox` |
-| `TBD` | *(Contoh GDD: Cutlass)* | Melee | Tier 1 | TBD | Opsional | `[ ] Draft` |
+| `CutlassT1`–`T3` *(AI)* | Cutlass | Melee | Tier 1–3 | TBD (formulir 4.5) | TBD | `[ ] Draft` |
 | `FlintlockT1` | Flintlock | Ranged | Tier 1 / titik tool di pulau | 35 damage, jarak 150 stud, 1 `Bullet` per tembakan; bonus 8 Bullet saat diambil *(AI)* | Tidak | `[/] Greybox` |
 | `TBD` | *(Contoh GDD: Shotgun)* | Ranged | Mid | Pakai `Bullet` | Tidak | `[ ] Draft` |
 | `TBD` | *(Contoh GDD: Compass / Map)* | Utility | Utility | Navigasi | Tidak | `[ ] Draft` |
@@ -53,6 +53,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Shovel | 15 damage, 5 galian *(AI)* | 2x lebih cepat menggali, 22 damage *(AI)* | TBD | TBD | Tier 1–2 `[/] Greybox` |
 | Flintlock | 35 damage, jarak 150 stud *(AI)* | TBD | TBD | TBD | Tier 1 `[/] Greybox` |
+| Cutlass | TBD | TBD | TBD | **Lunge** (keputusan user 2026-12-20, gaya Sea of Thieves): tahan ±0,65 dtk → lepas → terjang lurus 16 stud *(AI)*, satu tusukan; sesudahnya terhuyung ±0,5 dtk *(AI)* dan tidak bisa menyerang. Damage & cooldown TBD | Pratinjau animasi + SFX `v1`, belum di game |
 
 ## 7. Ship Component Sesi (Ditemukan di Pulau, Dipasang di Shipwright Fortress)
 > Hanya berlaku selama sesi, berbeda dari komponen permanen di bagian 1–5. Dibawa seperti Treasure, efeknya sudah tertentu, dan tidak mengubah tampilan kapal. Aturan: [[Ship_and_Fortress]] 5.2. Formulir: [[Content_Workflow]] 4.12.

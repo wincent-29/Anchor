@@ -64,6 +64,7 @@
 - **Penilaian user atas revive:** lama menahan `H`, HP setelah bangkit, kecepatan merayap (`LifeConfig`).
 - **Penilaian user atas Aggressive Wave:** waktu aman & peluang undian (`AggressiveWaveConfig.Trigger`), kekuatan tiap mode, kerusakan Fortress (lihat sisa waktunya di panel DEV). Belum dites: 2+ pemain, mode selain Easy.
 - **Penilaian user atas Fortress kastil:** ukuran & denah dan letak retakan (place design), harga & kekuatan (`FortBuildsConfig`), jarak hex 3× (`WorldConfig.Map.HexRadius`), kecepatan kapal 2× (`ShipsConfig`). Pulau sekarang terlihat kecil di peta yang lebih besar; ukurannya diperbaiki saat layout tiap pulau.
+- **Penilaian user atas Cutlass Slash Dash:** suara (agen tidak bisa mendengar), kecepatan & berat tebasan, jejak bilah, getar kamera, damage 70 & cooldown 8 dtk (`ToolSkillsConfig`). Belum dites: HP, gamepad, 2+ pemain.
 - **Balancing lewat panel `SIM`:** user mencoba angka di sana, lalu mengirim daftar `Show Changes`.
 
 ## 5. Jebakan

@@ -1,6 +1,6 @@
 # Reference: Video VFX & SFX Serangan
 
-> **Sumber:** 3 video TikTok kiriman user (2026-12-20), tidak disimpan di repo: `@lokio289` (15.41.23, 33 dtk), video kedua tanpa nama akun (15.46.23, 24 dtk), `@oddblockstudios` (15.55.18, 49 dtk)
+> **Sumber:** 4 video kiriman user (2026-12-20), tidak disimpan di repo. TikTok: `@lokio289` (15.41.23, 33 dtk), video kedua tanpa nama akun (15.46.23, 24 dtk), `@oddblockstudios` (15.55.18, 49 dtk). Keempat: `videoplayback.mp4`, sword dash Sea of Thieves (61 dtk)
 > **Tanggal:** `2026-12-20`
 > **Terkait:** [[Animation_VFX_SFX_Workflow]] (aturan jadinya ada di sana) | [[Ship_Components_and_Tools]]
 > **Catatan user:** bukan sesuatu yang mutlak ditiru, tetapi bahan untuk menemukan workflow terbaik.
@@ -75,3 +75,8 @@
 - [x] Lima lapisan dan rekaman asli sebagai lapisan utama (video 3).
 - [ ] **Juri AI yang bisa mendengar** (video 3): menutup kelemahan terbesar agen. Butuh akun & API key OpenRouter milik user dan ada biayanya. *Menunggu keputusan user.*
 - [x] Gaya gerak sword dash: tahan di atas bahu, tebasan diagonal, membungkuk (video 4).
+
+## 6. Hasil Jadinya (2026-12-20)
+- **Cutlass Slash Dash `v2` disetujui user** ("oke sudah cocok") dan terpasang di Main Game sebagai Active Skill Cutlass Tier 3. Rasa dan suaranya di dalam game belum dinilai user.
+- Dari video 4: pose menahan, tebasan diagonal, jeda membungkuk. Dari video 1–3: lembar ketukan, suara berlapis yang diukur, VFX ringan.
+- Angka & cooldown: [[Ship_Components_and_Tools]] 6.1. Riwayat revisi & patokan gaya: [[Animation_VFX_SFX_Workflow]] 7. Cara kerja kodenya: [[System_Notes]] (cari "Slash Dash").

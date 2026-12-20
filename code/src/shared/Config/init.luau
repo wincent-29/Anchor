@@ -8,6 +8,7 @@ return Freeze.deep({
 	AggressiveWave = require(script.AggressiveWaveConfig),
 	AICrew = require(script.AICrewConfig),
 	Balancing = require(script.BalancingConfig),
+	Beacon = require(script.BeaconConfig),
 	Camera = require(script.CameraConfig),
 	Classes = require(script.ClassesConfig),
 	Combat = require(script.CombatConfig),

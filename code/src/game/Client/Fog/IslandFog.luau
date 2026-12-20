@@ -1,7 +1,8 @@
 --!strict
 -- Kabut tipe 2: kubah berlapis yang menyelimuti pulau di layer terbuka selama Beacon-nya belum menyala. Kubah
 -- dan gumpalannya larut saat pemain mendekat, digantikan kabut udara FogController (InsideIsland), supaya kapal yang
--- bersandar tidak terpotong tepi kubah. Dari jauh tebal, dari dalam musuh & loot terlihat. Beacon menyala = menyusut.
+-- bersandar tidak terpotong tepi kubah. Dari jauh tebal, dari dalam musuh & loot terlihat. Beacon menyala = terdorong keluar
+-- bersama gelombang cahayanya (Client/Beacons).
 -- Data dari Attribute Model pulau (Center, Size, Layer, Lit), jadi tetap benar saat pulaunya belum ter-streaming.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,6 +12,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local FogPart = require(script.Parent.FogPart)
 
 local WorldConfig = Config.World
+local CLEAR_SECONDS = Config.Beacon.Burst.Delay + Config.Beacon.Wave.Seconds
 local DomeConfig = WorldConfig.Fog.Island
 
 type Dome = { Shells: { Part }, Puffs: ParticleEmitter, Center: Vector3, Radius: number, Alpha: number, Near: number }
@@ -82,7 +84,7 @@ local function remove(island: Model)
 end
 
 local function draw(dome: Dome)
-	local scale = DomeConfig.ShrunkScale + (1 - DomeConfig.ShrunkScale) * dome.Alpha
+	local scale = DomeConfig.ClearedScale + (1 - DomeConfig.ClearedScale) * dome.Alpha
 	for index, shell in dome.Shells do
 		local radius = dome.Radius * DomeConfig.ShellScales[index] * scale
 		shell.Size = Vector3.new(radius * 2, radius * 2 * DomeConfig.HeightRatio, radius * 2)
@@ -94,6 +96,11 @@ end
 -- Jari-jari kubah terluar.
 local function outerRadius(dome: Dome): number
 	return dome.Radius * DomeConfig.ShellScales[#DomeConfig.ShellScales]
+end
+
+-- Tepi luar kabut pulau ini; gelombang Beacon berhenti di sana.
+function IslandFog.reach(island: Model): number
+	return radiusOf(island) * DomeConfig.ShellScales[#DomeConfig.ShellScales]
 end
 
 -- `viewer` = posisi karakter pemain.
@@ -108,7 +115,7 @@ function IslandFog.step(dt: number, unlocked: number, viewer: Vector3)
 		if dome then
 			local target = if covered then 1 else 0
 			if dome.Alpha ~= target then
-				local step = dt / (if covered then DomeConfig.AppearSeconds else DomeConfig.ClearSeconds)
+				local step = dt / (if covered then DomeConfig.AppearSeconds else CLEAR_SECONDS)
 				dome.Alpha = if covered then math.min(dome.Alpha + step, 1) else math.max(dome.Alpha - step, 0)
 				dome.Near = -1
 			end

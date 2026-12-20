@@ -16,11 +16,12 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
 local MapGenerator = require(script.Parent.Parent.Map.MapGenerator)
 local FortressLayout = require(script.Parent.Parent.World.FortressLayout)
+local Monolith = require(script.Parent.Parent.World.Monolith)
 local SwimSimulation = require(ReplicatedStorage.GameShared.SwimSimulation)
 local GameSessionService = require(script.Parent.GameSessionService)
 
 local WorldConfig = Config.World
-local BeaconConfig = WorldConfig.Beacon
+local BeaconConfig = Config.Beacon
 
 local WorldService = {}
 
@@ -65,24 +66,21 @@ local function landmass(name: string, pivot: CFrame, size: Vector3, color: Color
 	return model
 end
 
--- GREYBOX Beacon (Design Backlog GM-06): tiang kayu + api Neon. Logika di BeaconService (Tag "Beacon").
+-- Monolith Beacon (World/Monolith). Logika menyalakannya di BeaconService (Tag "Beacon").
 local function addBeacon(model: Model, layer: number, isFinal: boolean, offset: Vector3?)
 	local ground = model.PrimaryPart :: BasePart
-	local beacon = Instance.new("Part")
-	beacon.Name = "Beacon"
-	beacon.Anchored = true
-	beacon.Size = BeaconConfig.Size
-	beacon.Color = BeaconConfig.UnlitColor
-	beacon.Material = Enum.Material.Wood
-	-- Agak ke pinggir agar tidak menutupi tengah pulau (spawn / bangunan Fort nanti).
+	-- Agak ke pinggir agar tidak menutupi tengah pulau.
 	local inset = math.min(ground.Size.X, ground.Size.Z) * 0.25
 	local foot = offset or Vector3.new(inset, 0, inset)
-	beacon.CFrame = ground.CFrame * CFrame.new(foot + Vector3.new(0, (ground.Size.Y + BeaconConfig.Size.Y) / 2, 0))
+	local beacon = Monolith.build(model, ground.CFrame * CFrame.new(foot + Vector3.new(0, ground.Size.Y / 2, 0)), {
+		Scale = if isFinal then BeaconConfig.FinalScale else 1,
+		Tint = if offset then BeaconConfig.FortressTint else BeaconConfig.StoneTint,
+		IsFinal = isFinal,
+	})
 	beacon:SetAttribute("Layer", layer)
 	beacon:SetAttribute("IsFinal", isFinal)
 	beacon:SetAttribute("Lit", false)
 	CollectionService:AddTag(beacon, WorldService.BeaconTag)
-	beacon.Parent = model
 end
 
 local function fillOcean(layerCount: number)

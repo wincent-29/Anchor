@@ -2,8 +2,8 @@
 -- Tampilan layout Fortress. Balok & letaknya ada di Plans/FortressPlan (diedit user di place design).
 -- Modelnya dibuat 1:1 dari balok itu oleh assets/models/source/fortress.py: setelah balok berubah, jalankan lagi skrip
 -- itu & pasang ulang (generators/Fortress.luau).
--- Denah (laut = Y -4): dermaga di -Z; pantai mengelilingi kastil 128 x 132. Semua teras di tengah: halaman (Y 0)
---   -> teras 2 (Y 12) -> teras 3 (Y 22) -> atap benteng utama + Beacon (Y 36). Jalan di atas tembok luar: Y 16.
+-- Denah (laut = Y -4): dermaga di -Z; pantai mengelilingi kastil 128 x 132. Semua teras di tengah: halaman + Beacon (Y 0)
+--   -> teras 2 (Y 12) -> teras 3 (Y 22) -> atap benteng utama (Y 36). Jalan di atas tembok luar: Y 16.
 -- Semua jalan masuk lewat gerbang (FortGatesConfig).
 -- Balok wajib padat sampai ke tanah: tidak boleh ada rongga yang tidak bisa dimasuki (NPC bisa terjebak di sana).
 

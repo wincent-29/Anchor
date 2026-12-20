@@ -1016,7 +1016,7 @@ return {
 	Places = {
 		Spawn = { Position = Vector3.new(0, 0, -49) },
 		Dock = { Position = Vector3.new(17, 0, -138) },
-		Beacon = { Position = Vector3.new(12.5, 36, 33) },
+		Beacon = { Position = Vector3.new(-20, 0.2, -32) },
 		Merchant = { Position = Vector3.new(20, 0, -48) },
 	},
 	Barrels = {

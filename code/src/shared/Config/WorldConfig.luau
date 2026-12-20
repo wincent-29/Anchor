@@ -1,5 +1,5 @@
 --!strict
--- Dunia Main Game: laut, Fortress pusat, dermaga, grid hex pointy-top berlapis, Beacon & kabut
+-- Dunia Main Game: laut, Fortress pusat, dermaga, grid hex pointy-top berlapis & kabut (Beacon: BeaconConfig)
 -- (vault Design/Map_and_Exploration, Ship_and_Fortress bagian 5).
 -- Pulau masih GREYBOX (prefab = ukuran + warna) sampai aset final ada. Angka awal *(AI)*.
 
@@ -13,7 +13,7 @@ return {
 	Fortress = {
 		Size = Vector3.new(200, 14, 200), -- pulau Fort (puncak = SeaLevel + 4); isinya di FortressLayoutConfig
 		DockOffset = Plan.Places.Dock.Position, -- kapal bersandar di samping dermaga, haluan menghadap laut (-Z)
-		BeaconOffset = Plan.Places.Beacon.Position, -- kaki Beacon relatif permukaan Fort (atap benteng utama)
+		BeaconOffset = Plan.Places.Beacon.Position, -- kaki Beacon relatif permukaan Fort (halaman, kiri tangga besar)
 		SpawnOffset = Plan.Places.Spawn.Position, -- di balik gerbang utama, menghadap tangga besar
 	},
 
@@ -74,17 +74,6 @@ return {
 		},
 	},
 
-	-- ===== Beacon (penanda progres pulau & pembuka layer) =====
-	Beacon = {
-		HoldDuration = 3, -- placeholder requirement sampai misi pulau ada
-		ActivationDistance = 12,
-		Size = Vector3.new(3, 12, 3),
-		UnlitColor = Color3.fromRGB(105, 85, 65),
-		LitColor = Color3.fromRGB(255, 170, 60),
-		LightRange = 26, -- lebih besar dari ini membuat tembok benteng silau
-		LightBrightness = 1.2,
-	},
-
 	-- ===== Kabut (vault Design/Map_and_Exploration bagian 3) =====
 	-- Tipe 0 = bening (layer selesai & sekitar Beacon menyala), 1 = laut layer yang sedang dijelajahi,
 	-- 2 = pulau yang Beacon-nya belum menyala, 3 = semua layer terkunci.
@@ -133,8 +122,7 @@ return {
 			Transparency = 0.34, -- tiap lapis
 			ApproachDistance = 80, -- kubah mulai larut sejauh ini dari tepinya saat pemain mendekat (studs)
 			AppearSeconds = 1,
-			ClearSeconds = 4, -- kubah menyusut setelah Beacon menyala
-			ShrunkScale = 0.6, -- ukuran terakhir saat menghilang
+			ClearedScale = 1.35, -- kubah terdorong keluar sampai sebesar ini setelah Beacon menyala (lamanya: BeaconConfig.Wave)
 			PuffRate = 4,
 			PuffHeight = 24,
 			PuffDistance = 420,

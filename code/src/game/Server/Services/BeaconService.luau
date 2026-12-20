@@ -5,7 +5,8 @@
 -- * Requirement sementara = tahan ProximityPrompt (placeholder sampai misi pulau ada). Server memvalidasi
 --   status, layer terbuka, dan jarak karakter (jangan percaya klien).
 -- Sinyal BeaconService.Lit: pemain menyalakan satu Beacon (alat uji DEV tidak memicunya).
--- Kontrak: Part Tag "Beacon" (Attribute Layer, IsFinal, Lit); Model pulaunya juga mendapat Attribute Lit.
+-- Kontrak: Part Tag "Beacon" (Attribute Layer, IsFinal, Lit); Model pulaunya juga mendapat Attribute Lit dan
+--   BeaconCharging (tombolnya sedang ditahan). Semua tampilannya di klien: BeaconController.
 --   Attribute Workspace: UnlockedLayer, FinalUnlocked.
 
 local CollectionService = game:GetService("CollectionService")
@@ -16,9 +17,10 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local WorldProgress = require(ReplicatedStorage.GameShared.WorldProgress)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
+local Monolith = require(script.Parent.Parent.World.Monolith)
 local WorldService = require(script.Parent.WorldService)
 
-local BeaconConfig = Config.World.Beacon
+local BeaconConfig = Config.Beacon
 
 local BeaconService = {}
 
@@ -108,36 +110,7 @@ local function setLit(beacon: BasePart, lit: boolean)
 	local land = beacon.Parent
 	if land then
 		land:SetAttribute("Lit", lit)
-	end
-end
-
--- GREYBOX visual menyala (Design Backlog GM-06): Neon + PointLight + Fire native.
-local function light(beacon: BasePart)
-	setLit(beacon, true)
-	beacon.Color = BeaconConfig.LitColor
-	beacon.Material = Enum.Material.Neon
-	local glow = Instance.new("PointLight")
-	glow.Name = "BeaconLight"
-	glow.Color = BeaconConfig.LitColor
-	glow.Range = BeaconConfig.LightRange
-	glow.Brightness = BeaconConfig.LightBrightness
-	glow.Parent = beacon
-	local fire = Instance.new("Fire")
-	fire.Name = "BeaconFire"
-	fire.Size = 8
-	fire.Heat = 12
-	fire.Parent = beacon
-end
-
-local function unlight(beacon: BasePart)
-	setLit(beacon, false)
-	beacon.Color = BeaconConfig.UnlitColor
-	beacon.Material = Enum.Material.Wood
-	for _, name in { "BeaconLight", "BeaconFire" } do
-		local effect = beacon:FindFirstChild(name)
-		if effect then
-			effect:Destroy()
-		end
+		land:SetAttribute("BeaconCharging", false)
 	end
 end
 
@@ -149,11 +122,14 @@ local function onTriggered(beacon: BasePart, player: Player)
 	if not root or not humanoid or humanoid.SeatPart then
 		return
 	end
-	-- Toleransi kecil di atas jarak prompt untuk latensi.
-	if (root.Position - beacon.Position).Magnitude > BeaconConfig.ActivationDistance + 6 then
+	local spot = beacon:FindFirstChild(Monolith.PromptSpot) :: Attachment
+	if
+		(root.Position - spot.WorldPosition).Magnitude
+		> BeaconConfig.ActivationDistance + BeaconConfig.ActivationSlack
+	then
 		return
 	end
-	light(beacon)
+	setLit(beacon, true)
 	local island = beacon.Parent
 	print(`[Beacon] {player.Name} menyalakan Beacon {if island then island.Name else "?"}`)
 	updateProgress()
@@ -166,7 +142,7 @@ local function setup(instance: Instance)
 	end
 	local beacon = instance :: BasePart
 	local isFinal = beacon:GetAttribute("IsFinal") == true
-	local prompt = Prompts.create(beacon, {
+	local prompt = Prompts.create(beacon:FindFirstChild(Monolith.PromptSpot) :: Attachment, {
 		Name = "LightPrompt",
 		ActionText = "Light Beacon",
 		ObjectText = if isFinal then "Final Beacon" else "Beacon",
@@ -178,6 +154,18 @@ local function setup(instance: Instance)
 	prompt.Triggered:Connect(function(player)
 		onTriggered(beacon, player)
 	end)
+	local function setCharging(charging: boolean)
+		local land = beacon.Parent
+		if land then
+			land:SetAttribute("BeaconCharging", charging and canLight(beacon))
+		end
+	end
+	prompt.PromptButtonHoldBegan:Connect(function()
+		setCharging(true)
+	end)
+	prompt.PromptButtonHoldEnded:Connect(function()
+		setCharging(false)
+	end)
 end
 
 -- Alat uji (DevService): paksa progres ke `layer` (maju atau mundur). Beacon di layer sebelumnya menyala, sisanya
@@ -187,11 +175,7 @@ function BeaconService:SetProgress(layer: number, final: boolean)
 		local isFinal = beacon:GetAttribute("IsFinal") == true
 		local lit = not isFinal and (final or (beacon:GetAttribute("Layer") :: number) < layer)
 		if lit ~= (beacon:GetAttribute("Lit") == true) then
-			if lit then
-				light(beacon)
-			else
-				unlight(beacon)
-			end
+			setLit(beacon, lit)
 		end
 	end
 	Workspace:SetAttribute("FinalUnlocked", final)

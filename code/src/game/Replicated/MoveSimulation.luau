@@ -22,6 +22,7 @@ local Flat = require(ReplicatedStorage.Shared.Utils.Flat)
 local DashSkillSimulation = require(script.Parent.DashSkillSimulation)
 local EquippedTool = require(script.Parent.EquippedTool)
 local FlySimulation = require(script.Parent.FlySimulation)
+local NoCooldown = require(script.Parent.NoCooldown)
 local ShipSimulation = require(script.Parent.ShipSimulation)
 
 local STEP_PRIORITY = 2510 -- tepat setelah DashSkillSimulation
@@ -132,7 +133,7 @@ function MoveSimulation.charge(root: BasePart, skill: MoveTypes.Skill, slot: num
 	return ready, if spent > 0 then math.max(number(root, `MoveReady{slot}`) - time(), 0) else 0
 end
 
--- Server, di luar simulasi (PostSimulation): isi penuh lagi skill di slot ini.
+-- Dari simulasi, atau dari server di luar simulasi (PostSimulation): isi penuh lagi skill di slot ini.
 function MoveSimulation.refill(root: BasePart, slot: number)
 	put(root, `MoveSpent{slot}`, 0)
 end
@@ -398,7 +399,11 @@ local function step(player: Player, dt: number)
 	local setName, set, tool = MoveSimulation.setOf(player)
 	local slot = (player:GetAttribute("EquippedSlot") or 1) :: number
 	if set then
-		recover(root, set.Skill, slot, now)
+		if NoCooldown.isOn(player) then
+			MoveSimulation.refill(root, slot)
+		else
+			recover(root, set.Skill, slot, now)
+		end
 	end
 
 	updateIdle(root, humanoid, if set and humanoid.Health > 0 then set.Idle or "" else "")

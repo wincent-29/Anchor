@@ -17,6 +17,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Ballistics = require(ReplicatedStorage.GameShared.Ballistics)
 local CannonAim = require(ReplicatedStorage.GameShared.CannonAim)
 local CannonTiming = require(ReplicatedStorage.GameShared.CannonTiming)
+local NoCooldown = require(ReplicatedStorage.GameShared.NoCooldown)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local Interaction = require(script.Parent.Parent.Interaction)
 local CannonFactory = require(script.Parent.Parent.World.CannonFactory)
@@ -202,7 +203,8 @@ end
 -- Lepaskan peluru dan mulai isi ulang. `shooter` nil = kru AI.
 local function launch(cannon: Model, origin: Vector3, aimed: Vector3, multiplier: number, shooter: Player?)
 	local stats = statsFor(cannon)
-	cannon:SetAttribute("ReadyAt", time() + stats.Reload)
+	local reload = if shooter then NoCooldown.seconds(shooter, stats.Reload) else stats.Reload
+	cannon:SetAttribute("ReadyAt", time() + reload)
 	CannonballService:Fire({
 		Origin = origin,
 		Velocity = Ballistics.solve(origin, aimed),

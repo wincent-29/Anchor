@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local NoCooldown = require(ReplicatedStorage.GameShared.NoCooldown)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local CrewAiService = require(script.Parent.CrewAiService)
 local InventoryService = require(script.Parent.InventoryService)
@@ -50,7 +51,7 @@ function FoodService:Eat(player: Player): (boolean, string?)
 		return false, "Unavailable"
 	end
 	local now = os.clock()
-	if now - (lastEat[player] or 0) < FoodConfig.Cooldown then
+	if now - (lastEat[player] or 0) < NoCooldown.seconds(player, FoodConfig.Cooldown) then
 		return false, "Cooldown"
 	end
 	if humanoid.Health >= humanoid.MaxHealth then
@@ -73,7 +74,7 @@ function FoodService:FeedCrew(player: Player, model: Model): (boolean, string?)
 		return false, "TooFar"
 	end
 	local now = os.clock()
-	if now - (lastEat[player] or 0) < FoodConfig.Cooldown then
+	if now - (lastEat[player] or 0) < NoCooldown.seconds(player, FoodConfig.Cooldown) then
 		return false, "Cooldown"
 	end
 	if InventoryService:GetAmount(player, "Food") < 1 then

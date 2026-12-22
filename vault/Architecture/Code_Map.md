@@ -95,6 +95,7 @@
 | Tool baru | 1 entri `ToolsConfig` + bentuk di `ToolFactory` |
 | Bangunan Fortress | 1 entri `FortBuildsConfig.Builds` + `Sites`; perilaku baru: `EFFECTS` di `FortBuildService` |
 | Barang Shop Lobby | 1 entri `ShopConfig.Catalog` |
+| Cooldown skill/aksi baru | ikut alat uji `No Cooldown`: `GameShared/NoCooldown.seconds(player, detik)` |
 | Alat di panel DEV | 1 entri `HANDLERS` di `DevService` + 1 tombol di `DevPanelController` |
 | Cerita Chained Island | 1 entri `WorldConfig.Map.Chain.Stories` + titik tiap Id di `IslandLayoutsConfig` |
 | Sistem baru | 1 ModuleScript di `Services/` atau `Controllers/` dengan `Init`/`Start`; dimuat otomatis. Server tidak layak jalan tanpanya: `Critical = true` (`ServerShared/ServerBoot`) |

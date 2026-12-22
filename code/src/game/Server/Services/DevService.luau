@@ -10,6 +10,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Guard = require(ReplicatedStorage.Shared.Utils.Guard)
 local Stacks = require(ReplicatedStorage.Shared.Utils.Stacks)
 local FlySimulation = require(ReplicatedStorage.GameShared.FlySimulation)
+local NoCooldown = require(ReplicatedStorage.GameShared.NoCooldown)
 local ActionServer = require(script.Parent.Parent.ActionServer)
 local DevAccess = require(script.Parent.Parent.DevAccess)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
@@ -283,6 +284,10 @@ local HANDLERS: { [string]: ActionServer.Handler } = {
 		end
 		walkSpeeds[player] = speed
 		WalkSpeed.setBase(humanoid, speed)
+		return true, nil
+	end,
+	NoCooldown = function(player, enabled)
+		player:SetAttribute(NoCooldown.Attribute, enabled == true)
 		return true, nil
 	end,
 	GodMode = function(player, enabled)

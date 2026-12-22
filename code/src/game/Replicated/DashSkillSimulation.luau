@@ -15,6 +15,7 @@ local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Flat = require(ReplicatedStorage.Shared.Utils.Flat)
 local EquippedTool = require(script.Parent.EquippedTool)
+local NoCooldown = require(script.Parent.NoCooldown)
 local FlySimulation = require(script.Parent.FlySimulation)
 local ShipSimulation = require(script.Parent.ShipSimulation)
 
@@ -176,6 +177,9 @@ local function step(player: Player, dt: number)
 	local phase = root:GetAttribute("SkillPhase") :: string
 	local skillId, skill = EquippedTool.skill(player)
 	if phase == "" then
+		if NoCooldown.isOn(player) then
+			root:SetAttribute("SkillReadyAt", 0)
+		end
 		local ready = now >= (root:GetAttribute("SkillReadyAt") :: number)
 		local grounded = humanoid.FloorMaterial ~= Enum.Material.Air
 		if not (pressed and skill and ready and grounded and canUse(player, character, root, humanoid)) then

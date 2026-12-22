@@ -187,6 +187,9 @@ local function onNotify(data: any)
 				else Text.Feed.ToolFound:format(ToolsConfig.Tools[data.ToolId].DisplayName)
 		)
 		return
+	elseif data.Type == "ToolsDropped" then
+		Feed.push(Text.Feed.ToolsDropped:format(data.Name))
+		return
 	elseif data.Type ~= "Received" then
 		return
 	end

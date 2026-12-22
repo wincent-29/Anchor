@@ -20,9 +20,10 @@ export type Hit = {
 export type Target = {
 	Team: Team,
 	Kind: Kind?, -- jenis musuh; menentukan damage meriam & apakah bisa dipukul (kosong untuk milik kru)
-	-- Terapkan damage; kembalikan true bila sasaran mati / tenggelam karena serangan ini.
-	Damage: (amount: number, hit: Hit) -> boolean,
-	DamageStat: Types.TotalStatName?, -- statistik penyerang yang bertambah sebesar damage
+	-- Terapkan damage; kembalikan true bila sasaran mati / tenggelam karena serangan ini, dan HP yang benar-benar
+	-- hilang (kosong = sebesar damage).
+	Damage: (amount: number, hit: Hit) -> (boolean, number?),
+	DamageStat: Types.TotalStatName?, -- statistik penyerang yang bertambah sebesar HP yang hilang
 }
 
 local CombatService = {}
@@ -76,11 +77,11 @@ function CombatService:Damage(model: Model, amount: number, hit: Hit): boolean
 	if not target or amount <= 0 then
 		return false
 	end
-	local killed = target.Damage(amount, hit)
+	local killed, dealt = target.Damage(amount, hit)
 	local attacker = hit.Attacker
 	if attacker then
 		if target.DamageStat then
-			PlayerDataService:IncrementStat(attacker, target.DamageStat, math.ceil(amount))
+			PlayerDataService:IncrementStat(attacker, target.DamageStat, math.ceil(dealt or amount))
 		end
 		if killed then
 			PlayerDataService:IncrementStat(attacker, "EnemiesKilled", 1)

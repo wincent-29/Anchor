@@ -4,7 +4,6 @@
 --   kosong). Karakter > Model "EquippedTool" (dibuat ToolFactory).
 -- Semua pemain selalu punya Config.Tools.StarterTools; tool bawaan tidak hilang saat mati.
 
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -51,9 +50,6 @@ end
 
 function HotbarService:Init()
 	GameSessionService:OnMember(onMember)
-	Players.PlayerRemoving:Connect(function(player)
-		hotbars[player] = nil
-	end)
 end
 
 -- ===== API Publik (server) =====
@@ -99,6 +95,22 @@ function HotbarService:PickUp(player: Player, toolId: string): (boolean, string?
 		return false, "HotbarFull"
 	end
 	return true, nil
+end
+
+-- Pemain keluar: hapus Hotbar-nya. Mengembalikan tool hasil temuan (tanpa tool bawaan) untuk dijatuhkan.
+function HotbarService:Release(player: Player): { string }
+	local hotbar = hotbars[player]
+	local found: { string } = {}
+	if hotbar then
+		hotbars[player] = nil
+		unequip(hotbar)
+		for _, toolId in hotbar.Slots do
+			if toolId ~= "" and not table.find(ToolsConfig.StarterTools, toolId) then
+				table.insert(found, toolId)
+			end
+		end
+	end
+	return found
 end
 
 -- Alat uji (DevService): kembali ke tool bawaan saja.

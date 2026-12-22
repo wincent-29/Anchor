@@ -1,33 +1,39 @@
 --!strict
--- ToolPickupService: tool yang tergeletak di pulau. Jumlah & letaknya ditentukan IslandContentService.
+-- ToolPickupService: tool yang tergeletak di pulau (jumlah & letaknya ditentukan IslandContentService) dan tool yang
+-- jatuh dari pemain yang terputus.
 -- Kontrak: Workspace.World.Props > Model "ToolPickup" (Attribute "ToolId", ProximityPrompt "TakeToolPrompt").
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
-local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
+local Interaction = require(script.Parent.Parent.Interaction)
+local Placement = require(script.Parent.Parent.World.Placement)
 local PropFactory = require(script.Parent.Parent.World.PropFactory)
 local ContainerService = require(script.Parent.ContainerService)
 local GameSessionService = require(script.Parent.GameSessionService)
 local HotbarService = require(script.Parent.HotbarService)
 local InventoryService = require(script.Parent.InventoryService)
+local ShipService = require(script.Parent.ShipService)
 
 local ToolsConfig = Config.Tools
 local PickupConfig = ToolsConfig.Pickup
-
-local DISTANCE_TOLERANCE = 6 -- toleransi latensi di atas jarak prompt (studs)
+local DropConfig = ToolsConfig.Drop
 
 local ToolPickupService = {}
 
 local pickups: { [Model]: boolean } = {}
+-- Badan terakhir tiap anggota: saat PlayerRemoving diproses, karakternya bisa sudah dihapus (posisinya tetap terbaca).
+local bodies: { [Player]: BasePart } = {}
 
--- Masukkan tool ke Hotbar. Senjata api mendapat amunisi bonus (sebatas ruang Backpack) supaya langsung bisa dipakai.
-function ToolPickupService:Give(player: Player, toolId: string): (boolean, string?)
+-- Masukkan tool ke Hotbar. Senjata api baru mendapat amunisi bonus (sebatas ruang Backpack) supaya langsung bisa
+-- dipakai. `used` = jatuhan pemain, tanpa bonus (supaya keluar-masuk tidak menggandakan amunisi).
+function ToolPickupService:Give(player: Player, toolId: string, used: boolean?): (boolean, string?)
 	local ok, err = HotbarService:PickUp(player, toolId)
 	local ranged = ToolsConfig.Tools[toolId].Ranged
-	if ok and ranged then
+	if ok and ranged and not used then
 		local bag = InventoryService:GetEndpoint(player)
 		local amount = math.min(ranged.PickupAmmo, bag.room(ranged.Ammo))
 		if amount > 0 then
@@ -37,7 +43,7 @@ function ToolPickupService:Give(player: Player, toolId: string): (boolean, strin
 	return ok, err
 end
 
-function ToolPickupService:Spawn(toolId: string, cframe: CFrame)
+function ToolPickupService:Spawn(toolId: string, cframe: CFrame, used: boolean?): Model
 	local info = ToolsConfig.Tools[toolId]
 	assert(info, `[ToolPickup] Tool tidak dikenal: {toolId}`)
 	local model = PropFactory.toolPickup(info.DisplayName, cframe)
@@ -51,16 +57,12 @@ function ToolPickupService:Spawn(toolId: string, cframe: CFrame)
 		MaxActivationDistance = PickupConfig.ActivationDistance,
 	})
 	prompt.Triggered:Connect(function(player)
-		local reach = PickupConfig.ActivationDistance + DISTANCE_TOLERANCE
-		if
-			not pickups[model]
-			or not GameSessionService:IsMember(player)
-			or CharacterCheck.isSeated(player)
-			or not CharacterCheck.isNear(player, cframe.Position, reach)
-		then
+		-- Letaknya dibaca ulang: tool yang jatuh di dek ikut kapal.
+		local position = model:GetPivot().Position
+		if not pickups[model] or not Interaction.canUse(player, position, PickupConfig.ActivationDistance) then
 			return
 		end
-		local ok, err = ToolPickupService:Give(player, toolId)
+		local ok, err = ToolPickupService:Give(player, toolId, used)
 		Net.event("GameNotify"):FireClient(player, { Type = "ToolPickup", ToolId = toolId, Error = err })
 		if ok then
 			pickups[model] = nil
@@ -69,6 +71,69 @@ function ToolPickupService:Spawn(toolId: string, cframe: CFrame)
 	end)
 	pickups[model] = true
 	model.Parent = ContainerService:GetPropsFolder()
+	return model
+end
+
+-- ===== Tool pemain yang terputus =====
+
+-- Letakkan satu tool di pijakan `hit`; di atas kapal dilas supaya ikut berlayar.
+local function dropAt(toolId: string, hit: RaycastResult, ship: Model?)
+	local hull = if ship and hit.Instance:IsDescendantOf(ship) then ship.PrimaryPart else nil
+	local up = if hull then hull.CFrame.UpVector else Vector3.yAxis
+	local cframe = Placement.upright(hit.Position, if hull then hull.CFrame.LookVector else -Vector3.zAxis, up)
+	local model = ToolPickupService:Spawn(toolId, cframe, true)
+	if hull then
+		PropFactory.makeCarriable(model)
+		Placement.weld(model, hull, hull.CFrame:ToObjectSpace(cframe))
+	end
+end
+
+local function dropAll(player: Player)
+	local body = bodies[player]
+	bodies[player] = nil
+	local toolIds = HotbarService:Release(player)
+	if #toolIds == 0 then
+		return
+	end
+	local ship = ShipService:GetSessionShip()
+	local ignore: { Instance } = { ContainerService:GetPropsFolder() }
+	local function surface(position: Vector3?): RaycastResult?
+		return if position then Placement.below(position, DropConfig.SearchDown, ignore) else nil
+	end
+	local origin = if body then body.Position else nil
+	local base = surface(origin)
+	if not base then
+		origin = ShipService:GetDeckSpot() -- di laut, atau badannya tidak pernah ada
+		base = surface(origin)
+	end
+	if not base or not origin then
+		warn(`[ToolPickup] Tidak ada pijakan untuk tool {player.Name}: {table.concat(toolIds, ", ")}`)
+		return
+	end
+	for index, toolId in toolIds do
+		-- Berjajar; yang jatuh di luar tepi (dek, dermaga) kembali ke tengah.
+		local side = Vector3.xAxis * (index - (#toolIds + 1) / 2) * DropConfig.Spacing
+		dropAt(toolId, surface(origin + side) or base, ship)
+	end
+	Net.event("GameNotify"):FireAllClients({ Type = "ToolsDropped", Name = player.DisplayName, Count = #toolIds })
+end
+
+local function onMember(player: Player)
+	local function onCharacter(character: Model)
+		local root = character:WaitForChild("HumanoidRootPart", 10)
+		if root and root:IsA("BasePart") and player.Parent then
+			bodies[player] = root
+		end
+	end
+	player.CharacterAdded:Connect(onCharacter)
+	if player.Character then
+		onCharacter(player.Character)
+	end
+end
+
+function ToolPickupService:Init()
+	GameSessionService:OnMember(onMember)
+	Players.PlayerRemoving:Connect(dropAll)
 end
 
 -- Hapus semua tool yang belum diambil (sebelum isi pulau dibagi ulang).

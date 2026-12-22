@@ -49,6 +49,7 @@ local sessionShip: Model? = nil
 local shipCount = 0
 local lastPush: { [Model]: number } = {}
 local handledLeave: { [Model]: number } = {}
+local strandedTime = 0 -- lama memaksa berlayar saat kandas yang belum dihitung jadi damage (dtk)
 
 local function sessionControl(): Configuration?
 	local control = sessionShip and controlsFolder:FindFirstChild(sessionShip.Name)
@@ -359,7 +360,11 @@ function ShipService:Start()
 			and hull:GetAttribute("Speed") == 0
 			and ((hull:GetAttribute("TargetSpeed") or 0) :: number) > 0
 		then
-			ShipService:ChangeHealth(-ShipsConfig.Grounding.DamagePerSecond * dt)
+			strandedTime += dt
+			if strandedTime >= ShipsConfig.Grounding.DamageInterval then
+				ShipService:ChangeHealth(-ShipsConfig.Grounding.DamagePerSecond * strandedTime)
+				strandedTime = 0
+			end
 		end
 	end)
 end
@@ -432,6 +437,12 @@ function ShipService:SetHealthRatio(ratio: number)
 		local health = control:GetAttribute("Health") :: number
 		ShipService:ChangeHealth((control:GetAttribute("MaxHealth") :: number) * ratio - health)
 	end
+end
+
+-- Titik di dek tempat pemain pertama muncul (dunia); nil bila kapal belum siap.
+function ShipService:GetDeckSpot(): Vector3?
+	local spawn = if sessionShip then deckSpawns(sessionShip)[1] else nil
+	return if spawn then spawn.WorldPosition else nil
 end
 
 function ShipService:PlaceOnDeck(player: Player)

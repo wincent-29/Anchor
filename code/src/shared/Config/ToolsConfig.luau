@@ -27,6 +27,12 @@ return {
 
 	-- Tool yang tergeletak di pulau (jumlah & peluang jenisnya: IslandContentConfig).
 	Pickup = { HoldDuration = 0.35, ActivationDistance = 8 },
+	-- Pemain terputus: tool hasil temuannya jatuh di tempatnya berdiri supaya bisa diambil kru (keputusan user
+	-- 2026-12-22). Tool bawaan tidak ikut jatuh. Tidak ada pijakan (di laut) = jatuh di dek kapal.
+	Drop = {
+		Spacing = 2.5, -- jarak antar tool yang jatuh bersamaan (studs)
+		SearchDown = 12, -- jarak maksimum mencari pijakan di bawah pemain (studs)
+	},
 
 	-- Dimiliki semua pemain sejak masuk & tidak hilang saat mati.
 	StarterTools = { "ShovelT1" },

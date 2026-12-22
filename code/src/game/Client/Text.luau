@@ -163,6 +163,7 @@ return {
 		MapFound = "%s found a treasure map! Follow the X.",
 		MapFoundMany = "%s found a treasure map! %d X marks revealed.",
 		ToolFound = "You picked up %s!",
+		ToolsDropped = "%s left. Their tools are waiting to be picked up.",
 		TreasureSecured = "%s secured aboard! (%d Gold)",
 		ChestFound = "%s dug up a treasure!",
 		TreasureSoldOne = "%s sold a treasure! +%d Gold for everyone",

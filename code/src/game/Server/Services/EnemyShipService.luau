@@ -196,15 +196,16 @@ local function spawnShip(position: Vector3, yaw: number, options: SpawnOptions):
 		DamageStat = "ShipDamage",
 		Damage = function(amount, hit)
 			if ship.Dead then
-				return false
+				return false, 0
 			end
-			ship.Health = math.max(ship.Health - amount, 0)
+			local dealt = math.min(amount, ship.Health)
+			ship.Health -= dealt
 			model:SetAttribute("Health", ship.Health)
 			if ship.Health <= 0 then
 				die(ship, hit.Attacker, hit.ByCrewAi)
-				return true
+				return true, dealt
 			end
-			return false
+			return false, dealt
 		end,
 	})
 

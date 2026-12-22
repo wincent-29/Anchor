@@ -15,6 +15,7 @@ local ResourcesTypes = require(ReplicatedStorage.Shared.Config.ResourcesConfig)
 local Stacks = require(ReplicatedStorage.Shared.Utils.Stacks)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local CrewScaling = require(script.Parent.Parent.CrewScaling)
+local Interaction = require(script.Parent.Parent.Interaction)
 local LootRoller = require(script.Parent.Parent.World.LootRoller)
 local PropFactory = require(script.Parent.Parent.World.PropFactory)
 local GameSessionService = require(script.Parent.GameSessionService)
@@ -103,6 +104,7 @@ function ContainerService:Spawn(kind: string, cframe: CFrame, multiplier: number
 	local info = KINDS[kind]
 	local contents: Amounts = rollLoot(loot, multiplier)
 	local opened = false
+	local emptied = 0 -- berapa kali kosong; hitungan isi ulang yang lama tidak berlaku lagi
 
 	-- Isi baru dikirim ke klien setelah dibuka, supaya tidak bisa diintip dari jauh.
 	local function publish()
@@ -136,9 +138,11 @@ function ContainerService:Spawn(kind: string, cframe: CFrame, multiplier: number
 			return
 		end
 		PropFactory.setFilled(model, false)
+		emptied += 1
+		local turn = emptied
 		task.delay(ContainerConfig.RespawnSeconds, function()
 			-- Bila sudah diisi pemain, biarkan; jeda dimulai lagi saat kosong berikutnya.
-			if next(contents) == nil and model.Parent then
+			if turn == emptied and next(contents) == nil and model.Parent then
 				refill()
 			end
 		end)
@@ -184,7 +188,7 @@ function ContainerService:Spawn(kind: string, cframe: CFrame, multiplier: number
 		MaxActivationDistance = ContainerConfig.ActivationDistance,
 	})
 	prompt.Triggered:Connect(function(player)
-		if GameSessionService:IsMember(player) then
+		if Interaction.canUse(player, anchor.WorldPosition, ContainerConfig.ActivationDistance) then
 			open()
 		end
 	end)

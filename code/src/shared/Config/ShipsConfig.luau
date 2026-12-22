@@ -80,6 +80,7 @@ return {
 		Deceleration = 80, -- studs/dtk² saat haluan menabrak daratan (berhenti cepat, terasa "nabrak")
 		GroundedTurnMultiplier = 0.6, -- kemudi tetap bisa dibelokkan saat kandas agar bisa lepas sendiri
 		DamagePerSecond = 15, -- damage hull bila tetap Sailing (TargetSpeed > 0) padahal kandas
+		DamageInterval = 0.5, -- dtk; damage kandas dikumpulkan dulu supaya HP tidak dikirim ke klien tiap frame
 	},
 
 	-- "Push Ship": dorongan terukur menjauhi daratan (mundur dari arah datang), bukan fisika badan karakter.

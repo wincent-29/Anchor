@@ -135,16 +135,17 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model)
 		DamageStat = "EnemyDamage",
 		Damage = function(amount, hit)
 			if enemy.Dead then
-				return false
+				return false, 0
 			end
-			enemy.Health = math.max(enemy.Health - amount, 0)
+			local dealt = math.min(amount, enemy.Health)
+			enemy.Health -= dealt
 			model:SetAttribute("Health", enemy.Health)
 			enemy.AlertUntil = os.clock() + LandSpawn.AlertSeconds
 			if enemy.Health <= 0 then
 				die(enemy, hit)
-				return true
+				return true, dealt
 			end
-			return false
+			return false, dealt
 		end,
 	})
 

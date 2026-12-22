@@ -10,13 +10,14 @@
 --   Attribute Workspace: UnlockedLayer, FinalUnlocked.
 
 local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local WorldProgress = require(ReplicatedStorage.GameShared.WorldProgress)
-local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
+local Interaction = require(script.Parent.Parent.Interaction)
 local Monolith = require(script.Parent.Parent.World.Monolith)
 local WorldService = require(script.Parent.WorldService)
 
@@ -28,6 +29,7 @@ local litEvent = Instance.new("BindableEvent")
 BeaconService.Lit = litEvent.Event
 
 local prompts: { [BasePart]: ProximityPrompt } = {}
+local holders: { [BasePart]: { [Player]: boolean } } = {} -- yang sedang menahan tombolnya
 
 local unlockedLayer = WorldProgress.unlockedLayer
 
@@ -107,6 +109,7 @@ end
 
 local function setLit(beacon: BasePart, lit: boolean)
 	beacon:SetAttribute("Lit", lit)
+	table.clear(holders[beacon] or {})
 	local land = beacon.Parent
 	if land then
 		land:SetAttribute("Lit", lit)
@@ -114,19 +117,20 @@ local function setLit(beacon: BasePart, lit: boolean)
 	end
 end
 
+-- Celah batu tetap menyala selama masih ada yang menahan, walau temannya sudah melepas.
+local function setHolding(beacon: BasePart, player: Player, holding: boolean)
+	local list = holders[beacon]
+	local land = beacon.Parent
+	if not list or not land then
+		return
+	end
+	list[player] = if holding then true else nil
+	land:SetAttribute("BeaconCharging", next(list) ~= nil and canLight(beacon))
+end
+
 local function onTriggered(beacon: BasePart, player: Player)
-	if not canLight(beacon) then
-		return
-	end
-	local root, humanoid = CharacterCheck.aliveRoot(player)
-	if not root or not humanoid or humanoid.SeatPart then
-		return
-	end
 	local spot = beacon:FindFirstChild(Monolith.PromptSpot) :: Attachment
-	if
-		(root.Position - spot.WorldPosition).Magnitude
-		> BeaconConfig.ActivationDistance + BeaconConfig.ActivationSlack
-	then
+	if not canLight(beacon) or not Interaction.canUse(player, spot.WorldPosition, BeaconConfig.ActivationDistance) then
 		return
 	end
 	setLit(beacon, true)
@@ -151,20 +155,15 @@ local function setup(instance: Instance)
 		Enabled = canLight(beacon),
 	})
 	prompts[beacon] = prompt
+	holders[beacon] = {}
 	prompt.Triggered:Connect(function(player)
 		onTriggered(beacon, player)
 	end)
-	local function setCharging(charging: boolean)
-		local land = beacon.Parent
-		if land then
-			land:SetAttribute("BeaconCharging", charging and canLight(beacon))
-		end
-	end
-	prompt.PromptButtonHoldBegan:Connect(function()
-		setCharging(true)
+	prompt.PromptButtonHoldBegan:Connect(function(player)
+		setHolding(beacon, player, true)
 	end)
-	prompt.PromptButtonHoldEnded:Connect(function()
-		setCharging(false)
+	prompt.PromptButtonHoldEnded:Connect(function(player)
+		setHolding(beacon, player, false)
 	end)
 end
 
@@ -191,6 +190,14 @@ function BeaconService:Init()
 	CollectionService:GetInstanceRemovedSignal(WorldService.BeaconTag):Connect(function(instance)
 		if instance:IsA("BasePart") then
 			prompts[instance] = nil
+			holders[instance] = nil
+		end
+	end)
+	Players.PlayerRemoving:Connect(function(player)
+		for beacon, list in holders do
+			if list[player] then
+				setHolding(beacon, player, false)
+			end
 		end
 	end)
 	WorldService.MapReady:Connect(function()

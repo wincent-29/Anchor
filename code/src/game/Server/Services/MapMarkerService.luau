@@ -33,8 +33,11 @@ local function publishLand(land: Model, kind: string)
 	local beacon = land:FindFirstChild("Beacon")
 	if beacon then
 		marker:SetAttribute("Lit", beacon:GetAttribute("Lit") == true)
-		beacon:GetAttributeChangedSignal("Lit"):Connect(function()
+		local connection = beacon:GetAttributeChangedSignal("Lit"):Connect(function()
 			marker:SetAttribute("Lit", beacon:GetAttribute("Lit") == true)
+		end)
+		marker.Destroying:Once(function()
+			connection:Disconnect()
 		end)
 	end
 	marker.Parent = folder

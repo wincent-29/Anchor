@@ -14,24 +14,21 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
+local Interaction = require(script.Parent.Parent.Interaction)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
+local Placement = require(script.Parent.Parent.World.Placement)
 local PropFactory = require(script.Parent.Parent.World.PropFactory)
 local ContainerService = require(script.Parent.ContainerService)
-local GameSessionService = require(script.Parent.GameSessionService)
 local HotbarService = require(script.Parent.HotbarService)
 local ShipService = require(script.Parent.ShipService)
 
 local TreasureConfig = Config.Treasure
 local CarryConfig = TreasureConfig.Carry
-
-local DISTANCE_TOLERANCE = 6 -- toleransi latensi di atas jarak prompt (studs)
-local PROBE_HEIGHT = 3 -- awal raycast di atas pusat karakter (studs)
 
 type Item = {
 	Model: Model,
@@ -85,20 +82,6 @@ local function disclaim(item: Item)
 	end
 end
 
--- Las peti ke `part` pada letak `offset` (relatif `part`). Sengaja `Weld`, bukan `WeldConstraint`: yang terakhir
--- mengunci letak fisika sebelum PivotTo di frame yang sama, sehingga peti tertinggal di letak lamanya.
-local function weldTo(item: Item, part: BasePart, offset: CFrame)
-	local root = item.Model.PrimaryPart :: BasePart
-	local weld = Instance.new("Weld")
-	weld.Part0 = part
-	weld.Part1 = root
-	weld.C0 = offset
-	weld.C1 = root.CFrame:ToObjectSpace(item.Model:GetPivot())
-	weld.Parent = root
-	root.Anchored = false
-	item.Weld = weld
-end
-
 -- Letakkan peti. `hull` = dilas ke kapal (tetap milik kru); nil = di-anchor di darat (bukan milik kru lagi).
 local function settle(item: Item, cframe: CFrame, hull: BasePart?)
 	detach(item)
@@ -112,26 +95,16 @@ local function settle(item: Item, cframe: CFrame, hull: BasePart?)
 		disclaim(item)
 		return
 	end
-	weldTo(item, hull, item.SafeCFrame)
+	item.Weld = Placement.weld(item.Model, hull, item.SafeCFrame)
 	claim(item, nil)
 end
 
 -- Permukaan tempat meletakkan peti: di depan pemain, atau tepat di bawahnya bila depan kosong (tepi dek).
 local function findSurface(root: BasePart): RaycastResult?
-	local params = RaycastParams.new()
-	params.IgnoreWater = true
-	params.RespectCanCollide = true
-	local excluded: { Instance } = { ContainerService:GetPropsFolder() }
-	for _, player in Players:GetPlayers() do
-		if player.Character then
-			table.insert(excluded, player.Character)
-		end
-	end
-	params.FilterDescendantsInstances = excluded
-	local down = Vector3.new(0, -(PROBE_HEIGHT + CarryConfig.PlaceDrop), 0)
-	local above = root.Position + Vector3.new(0, PROBE_HEIGHT, 0)
-	return Workspace:Raycast(above + root.CFrame.LookVector * CarryConfig.PlaceForward, down, params)
-		or Workspace:Raycast(above, down, params)
+	local ignore: { Instance } = { ContainerService:GetPropsFolder() }
+	local ahead = root.Position + root.CFrame.LookVector * CarryConfig.PlaceForward
+	return Placement.below(ahead, CarryConfig.PlaceDrop, ignore)
+		or Placement.below(root.Position, CarryConfig.PlaceDrop, ignore)
 end
 
 local function stopCarry(player: Player): Item?
@@ -167,9 +140,8 @@ local function release(player: Player, force: boolean): boolean
 	if hit and root and root:IsA("BasePart") then
 		local hull = if ship and hit.Instance:IsDescendantOf(ship) then hullOf(ship) else nil
 		local up = if hull then hull.CFrame.UpVector else Vector3.yAxis
-		local look = root.CFrame.LookVector
-		local facing = -(look - up * look:Dot(up)).Unit -- bagian depan peti menghadap pemain
-		settle(item, CFrame.lookAlong(hit.Position, facing, up), hull)
+		-- Bagian depan peti menghadap pemain.
+		settle(item, Placement.upright(hit.Position, -root.CFrame.LookVector, up), hull)
 		if hull then
 			Net.event("GameNotify"):FireAllClients({ Type = "TreasureSecured", TreasureId = item.TreasureId })
 		end
@@ -182,14 +154,10 @@ end
 
 local function pickUp(player: Player, item: Item)
 	local root, humanoid = CharacterCheck.aliveRoot(player)
-	if not root or not humanoid or carries[player] or not item.Prompt.Enabled or humanoid.Sit then
+	if not root or not humanoid or carries[player] or not item.Prompt.Enabled then
 		return
 	end
-	local reach = CarryConfig.ActivationDistance + DISTANCE_TOLERANCE
-	if
-		not GameSessionService:IsMember(player)
-		or not CharacterCheck.isNear(player, item.Model:GetPivot().Position, reach)
-	then
+	if not Interaction.canUse(player, item.Model:GetPivot().Position, CarryConfig.ActivationDistance) then
 		return
 	end
 
@@ -197,7 +165,7 @@ local function pickUp(player: Player, item: Item)
 	item.Prompt.Enabled = false
 	detach(item)
 	item.Model:PivotTo(root.CFrame * CarryConfig.HoldOffset)
-	weldTo(item, root, CarryConfig.HoldOffset)
+	item.Weld = Placement.weld(item.Model, root, CarryConfig.HoldOffset)
 	claim(item, player)
 
 	local walkSpeed = humanoid.WalkSpeed

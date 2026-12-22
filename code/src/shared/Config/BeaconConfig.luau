@@ -5,7 +5,6 @@
 return {
 	HoldDuration = 3, -- placeholder requirement sampai misi pulau ada; celah batu menyala selama ini
 	ActivationDistance = 14, -- dari tengah monolith, setinggi PromptHeight (kakinya sendiri selebar 6)
-	ActivationSlack = 6, -- toleransi server untuk latensi (studs)
 	PromptHeight = 5,
 
 	FinalScale = 1.3, -- ukuran monolith Final Island

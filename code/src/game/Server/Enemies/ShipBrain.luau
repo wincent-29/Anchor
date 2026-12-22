@@ -128,10 +128,11 @@ function ShipBrain.onLand(rects: { Rect }, point: Vector3, clearance: number): b
 	return false
 end
 
--- Titik layak dilayari: layer di dalam batas, bukan daratan, tidak menuju kapal lain.
+-- Titik layak dilayari: layer di dalam batas, bukan daratan, tidak menuju kapal lain. Kapal yang mundur boleh masuk
+-- kabut layer terkunci; di sanalah ia menghilang.
 local function isFree(context: Context, ship: Ship, point: Vector3, clearance: number): boolean
 	local layer = HexGrid.layerAt(point.X, point.Z, HexRadius)
-	if layer < minLayerOf(ship) or layer > context.MaxLayer then
+	if layer < minLayerOf(ship) or (layer > context.MaxLayer and not ship.Retreating) then
 		return false
 	end
 	if ShipBrain.onLand(context.Rects, point, clearance) then

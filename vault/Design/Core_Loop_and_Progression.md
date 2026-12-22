@@ -85,6 +85,7 @@
 | **Hard** | **Gerbang Transisi (Pirate Murni)** | **4 Layer** | Puncak fase bajak laut. **Menang Mode Hard ≥ 1x** mengaktifkan flag permanen `UnlockedLateGame = true`. |
 | **Extreme** | **Ekspansi Fantasi (Late-Game)** | **4 Layer** | Terbuka setelah `UnlockedLateGame = true`. Berisi musuh & boss fantasi. |
 
+- **Pengecualian: Tools (keputusan user 2026-12-22):** kunci tema di atas **tidak berlaku untuk tools**. Tool bertema fantasi bisa ditemukan sejak Mode Easy, supaya pemain baru langsung merasakan serunya. Kapal, komponen, musuh, class, dan Crew AI tetap terkunci. Aturan tool: [[Systems_and_UX]] 1.1.
 - **Konten Terbuka saat `UnlockedLateGame = true`:**
   1. Akses **Mode Extreme**.
   2. Pembelian **Class High-Tier** (masing-masing memiliki **1 Active Skill unik**), kapal, komponen, dan Crew AI bertema Ekspansi Fantasi (misal: Kapal Orc, Class Vampire) dengan identitas & gaya main unik (bukan sekadar kenaikan stat linear).

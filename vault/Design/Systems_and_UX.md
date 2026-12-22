@@ -88,6 +88,10 @@
 | 4 | Emas | Greatsword +3 | Moonlight Sword +1 |
 
 *(Kedua nama hanya contoh, belum masuk daftar konten.)*
+- **Tema bebas sejak awal (keputusan user 2026-12-22):** tool boleh bertema fantasi di semua mode, tanpa syarat `UnlockedLateGame` ([[Core_Loop_and_Progression]] bagian 5).
+  - **Bentuk tetap cocok di dunia bajak laut** (contoh: pedang terkutuk, pistol badai, tongkat dukun laut); yang fantasi adalah kekuatan dan efeknya. Tanpa senjata sci-fi atau modern.
+  - **Tidak otomatis lebih kuat:** tool fantasi memakai tier dan aturan damage yang sama dengan tool pirate.
+  - Tool pirate biasa (Shovel, Cutlass, Flintlock) tetap ada.
 - **Warna = kekuatan, +N = jumlah upgrade.** Warna lebih menonjol daripada +N di Hotbar, papan nama di pulau, dan pesan.
 - **Tier dasar:** tiap tool punya tier dasar dan tidak pernah muncul di bawahnya, tapi bisa ditemukan sebagai versi +N.
 - **Tier 4 (emas) hanya dari upgrade**, tidak pernah ditemukan.

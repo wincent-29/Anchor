@@ -134,6 +134,7 @@ Drop:
 ```
 ### 4.5 Tool & Senjata
 ```
+Tema (pirate / fantasi, keduanya boleh sejak Mode Easy):
 Jenis (melee / ranged / utility):
 Fungsi utama:
 Kuat dibanding tool sejenis:
@@ -150,7 +151,7 @@ Cooldown skill (singkat / sedang / lama):
 Perubahan tampilan tiap tier:
 Gaya gerak, efek, & suara (contoh: tajam & cepat, tanpa air):
 ```
-> Tier maksimal 4, dan Tier 4 hanya dari upgrade ([[Systems_and_UX]] 1.1). Satu nama untuk semua tier; kode menambah `+N` sendiri. Biaya upgrade memakai angka umum di Config, kecuali user menulis lain di catatan.
+> Tool fantasi: bentuknya tetap cocok di dunia bajak laut dan tidak lebih kuat dari tool pirate setier. Baris `Fase` di Formulir Umum dihapus untuk tool. Tier maksimal 4, dan Tier 4 hanya dari upgrade ([[Systems_and_UX]] 1.1). Satu nama untuk semua tier; kode menambah `+N` sendiri. Biaya upgrade memakai angka umum di Config, kecuali user menulis lain di catatan.
 ### 4.6 Event Laut
 ```
 Pemicu (acak / kondisi):

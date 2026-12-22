@@ -7,7 +7,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ConfigTypes = require(ReplicatedStorage.Shared.Config.FortGatesConfig)
-local AssetStore = require(script.Parent.AssetStore)
+local AssetStore = require(ReplicatedStorage.Shared.Utils.AssetStore)
 
 local GateLeaves = {}
 

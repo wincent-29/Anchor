@@ -8,7 +8,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local AssetStore = require(script.Parent.AssetStore)
+local AssetStore = require(ReplicatedStorage.Shared.Utils.AssetStore)
 
 local Visual = Config.Hull.Visual
 local MODEL_NAME = "Mark"

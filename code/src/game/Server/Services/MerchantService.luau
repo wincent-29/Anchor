@@ -29,7 +29,6 @@ local WorldService = require(script.Parent.WorldService)
 local MerchantConfig = Config.Merchant
 
 local MERCHANT_TAG = "Merchant"
-local DISTANCE_TOLERANCE = 4 -- toleransi latensi di atas CloseDistance (studs)
 
 type Good = MerchantTypes.Good
 type Merchant = { Model: Model, Id: string, Stock: { [string]: number } }
@@ -147,7 +146,7 @@ local function isShipNear(merchant: Merchant): boolean
 end
 
 local function isPlayerNear(player: Player, merchant: Merchant): boolean
-	local reach = MerchantConfig.CloseDistance + DISTANCE_TOLERANCE
+	local reach = MerchantConfig.CloseDistance + MerchantConfig.DistanceTolerance
 	return CharacterCheck.isNear(player, merchant.Model:GetPivot().Position, reach)
 end
 

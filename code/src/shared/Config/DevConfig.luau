@@ -27,6 +27,7 @@ return {
 		Clearance = 12, -- jarak aman lambung ke daratan (studs)
 	},
 
+	FortRaiderDistance = 420, -- kapal uji RaidFortress muncul sejauh ini dari pusat Fortress (studs)
 	TeleportHeight = 5, -- tinggi badan pemain di atas pijakan saat teleport (studs)
 	InfoInterval = 0.25, -- detik antar pembaruan teks info
 }

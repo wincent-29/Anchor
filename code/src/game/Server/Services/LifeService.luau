@@ -18,17 +18,16 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local Safe = require(ReplicatedStorage.Shared.Utils.Safe)
 local ActionServer = require(script.Parent.Parent.ActionServer)
+local Interaction = require(script.Parent.Parent.Interaction)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local SeatExit = require(script.Parent.Parent.World.SeatExit)
-local GameSessionService = require(script.Parent.GameSessionService)
+local WalkSpeed = require(script.Parent.Parent.World.WalkSpeed)
 local HotbarService = require(script.Parent.HotbarService)
 local ShipService = require(script.Parent.ShipService)
 local TreasureItemService = require(script.Parent.TreasureItemService)
 
 local LifeConfig = Config.Life
 local ReviveConfig = LifeConfig.Revive
-
-local DISTANCE_TOLERANCE = 6 -- toleransi latensi di atas jarak prompt (studs)
 
 -- Penolong: pemain, atau kru AI (cukup punya DisplayName).
 export type Helper = Player | { DisplayName: string }
@@ -40,7 +39,6 @@ type Downed = {
 	Helper: Helper?,
 	HelpUntil: number, -- selama ini pemain belum mati walau timernya habis
 	-- Nilai sebelum tumbang, dikembalikan saat bangkit.
-	WalkSpeed: number,
 	JumpPower: number,
 	JumpHeight: number,
 }
@@ -79,9 +77,7 @@ local function canHelp(helper: Player, humanoid: Humanoid): boolean
 	local root = humanoid.RootPart
 	return root ~= nil
 		and root:IsDescendantOf(Workspace)
-		and GameSessionService:IsMember(helper)
-		and not CharacterCheck.isSeated(helper)
-		and CharacterCheck.isNear(helper, root.Position, ReviveConfig.ActivationDistance + DISTANCE_TOLERANCE)
+		and Interaction.canUse(helper, root.Position, ReviveConfig.ActivationDistance)
 end
 
 local function buildPrompt(player: Player, root: BasePart): ProximityPrompt
@@ -189,7 +185,7 @@ function LifeService:Down(player: Player): boolean
 	if not root or not humanoid then
 		return false
 	end
-	TreasureItemService:Drop(player) -- sebelum WalkSpeed dicatat: membawa peti memperlambat pemain
+	TreasureItemService:Drop(player)
 	HotbarService:Unequip(player)
 	leaveSeat(humanoid)
 
@@ -200,13 +196,12 @@ function LifeService:Down(player: Player): boolean
 		EndsAt = endsAt,
 		Helper = nil,
 		HelpUntil = 0,
-		WalkSpeed = humanoid.WalkSpeed,
 		JumpPower = humanoid.JumpPower,
 		JumpHeight = humanoid.JumpHeight,
 	}
 	publish(player, "Downed", endsAt)
 	humanoid.Health = LifeConfig.DownedHealth
-	humanoid.WalkSpeed = LifeConfig.DownedWalkSpeed
+	WalkSpeed.setFixed(humanoid, LifeConfig.DownedWalkSpeed)
 	humanoid.JumpPower = 0
 	humanoid.JumpHeight = 0
 	Net.event("GameNotify"):FireAllClients({ Type = "PlayerDowned", UserId = player.UserId, Name = player.DisplayName })
@@ -239,7 +234,7 @@ function LifeService:Revive(player: Player, helper: Helper?): boolean
 	local humanoid = state.Humanoid
 	publish(player, nil, nil)
 	protectedUntil[player] = now() + ReviveConfig.ProtectSeconds
-	humanoid.WalkSpeed = state.WalkSpeed
+	WalkSpeed.setFixed(humanoid, nil)
 	humanoid.JumpPower = state.JumpPower
 	humanoid.JumpHeight = state.JumpHeight
 	humanoid.Health = humanoid.MaxHealth * ReviveConfig.HealthRatio

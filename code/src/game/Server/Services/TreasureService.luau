@@ -16,6 +16,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local ToolsTypes = require(ReplicatedStorage.Shared.Config.ToolsConfig)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local CrewScaling = require(script.Parent.Parent.CrewScaling)
+local Interaction = require(script.Parent.Parent.Interaction)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local PropFactory = require(script.Parent.Parent.World.PropFactory)
 local ContainerService = require(script.Parent.ContainerService)
@@ -26,8 +27,6 @@ local TreasureItemService = require(script.Parent.TreasureItemService)
 local TreasureConfig = Config.Treasure
 local MapItemConfig = TreasureConfig.MapItem
 local DigConfig = TreasureConfig.Dig
-
-local DISTANCE_TOLERANCE = 6 -- toleransi latensi di atas jarak prompt (studs)
 
 type Mark = { Model: Model, Marker: Configuration, IslandType: string, CFrame: CFrame, Progress: number }
 
@@ -76,14 +75,9 @@ function TreasureService:HideMap(island: Model, frame: CFrame, digSpots: { CFram
 		MaxActivationDistance = MapItemConfig.ActivationDistance,
 	})
 	prompt.Triggered:Connect(function(player)
-		local reach = MapItemConfig.ActivationDistance + DISTANCE_TOLERANCE
-		if not item.Parent or not GameSessionService:IsMember(player) then
-			return
+		if item.Parent and Interaction.canUse(player, frame.Position, MapItemConfig.ActivationDistance) then
+			take(player)
 		end
-		if CharacterCheck.isSeated(player) or not CharacterCheck.isNear(player, frame.Position, reach) then
-			return
-		end
-		take(player)
 	end)
 	item.Parent = ContainerService:GetPropsFolder()
 end

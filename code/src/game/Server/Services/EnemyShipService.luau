@@ -33,6 +33,7 @@ local WorldService = require(script.Parent.WorldService)
 
 local EnemiesConfig = Config.Enemies
 local ShipSpawn = EnemiesConfig.ShipSpawn
+local TestSpawn = ShipSpawn.TestSpawn
 local WorldConfig = Config.World
 local HexRadius = WorldConfig.Map.HexRadius
 
@@ -292,10 +293,10 @@ end
 -- Alat uji: kapal musuh di laut kosong ±100-140 stud dari `position`. false bila tidak ada tempat.
 function EnemyShipService:SpawnNear(position: Vector3): boolean
 	local start = random:NextNumber(0, 2 * math.pi)
-	local count = 12
+	local count = TestSpawn.Tries
 	for index = 0, count - 1 do
 		local angle = start + 2 * math.pi * index / count
-		local distance = random:NextNumber(100, 140)
+		local distance = random:NextNumber(TestSpawn.MinDistance, TestSpawn.MaxDistance)
 		local offset = Vector3.new(math.cos(angle), 0, math.sin(angle))
 		local point = Vector3.new(position.X, 0, position.Z) + offset * distance
 		if seaPointFree(point, 1) then

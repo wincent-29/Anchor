@@ -17,7 +17,6 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Safe = require(ReplicatedStorage.Shared.Utils.Safe)
 local Net = require(ReplicatedStorage.Shared.Net)
 local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
-local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
 local Flat = require(ReplicatedStorage.Shared.Utils.Flat)
 local RisingRoll = require(ReplicatedStorage.Shared.Utils.RisingRoll)
 local ShipBrain = require(script.Parent.Parent.Enemies.ShipBrain)
@@ -270,11 +269,7 @@ function AggressiveWaveService:Init()
 end
 
 function AggressiveWaveService:Start()
-	local ship = ShipService:GetSessionShip()
-	while not ship do
-		task.wait(WaveConfig.UpdateInterval)
-		ship = ShipService:GetSessionShip()
-	end
+	ShipService:WaitForShip()
 	startSafe() -- mode sudah diketahui; waktu aman pertama dihitung dari sini
 	BeaconService.Lit:Connect(function()
 		if phase == "Rolling" then
@@ -282,8 +277,7 @@ function AggressiveWaveService:Start()
 		end
 	end)
 	-- Kapal pemain tenggelam: kru sudah kehilangan hartanya, jadi wave pergi.
-	local control = ReplicatedStorage:WaitForChild(ShipSimulation.ControlsFolder):WaitForChild(ship.Name)
-	control:GetAttributeChangedSignal("RespawnCount"):Connect(function()
+	ShipService.Sunk:Connect(function()
 		if phase == "Active" or phase == "Incoming" then
 			finish("Retreated")
 		end

@@ -8,7 +8,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local AssetStore = require(script.Parent.AssetStore)
+local AssetStore = require(ReplicatedStorage.Shared.Utils.AssetStore)
 
 local BeaconConfig = Config.Beacon
 local Shape = BeaconConfig.Shape

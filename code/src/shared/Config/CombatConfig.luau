@@ -20,6 +20,7 @@ return {
 		MaxRange = 240, -- studs
 		ConeDegrees = 40, -- batas bidik ke kiri & kanan laras
 		ActivationDistance = 7,
+		ReachTolerance = 3, -- kru AI: selisih titik yang masih dihitung terjangkau (studs)
 
 		-- Timing bar: penanda bolak-balik 0..1. Pusat zona di 0.5; lebar dalam fraksi bar.
 		Timing = {

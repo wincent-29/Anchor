@@ -12,8 +12,8 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
+local Interaction = require(script.Parent.Parent.Interaction)
 local FortMath = require(script.Parent.Parent.Fort.FortMath)
-local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local Compartments = require(script.Parent.Parent.World.Compartments)
 local DamageMark = require(script.Parent.Parent.World.DamageMark)
 local FortRestore = require(script.Parent.Parent.World.FortRestore)
@@ -21,12 +21,11 @@ local WoodRepair = require(script.Parent.Parent.World.WoodRepair)
 local WorldLabel = require(script.Parent.Parent.World.WorldLabel)
 local CombatService = require(script.Parent.CombatService)
 local ContainerService = require(script.Parent.ContainerService)
-local GameSessionService = require(script.Parent.GameSessionService)
 local WorldService = require(script.Parent.WorldService)
 
 local FortressConfig = Config.Fortress
 local CrackConfig = FortressConfig.Crack
-local RepairConfig = Config.Hull.Repair -- tombol, lama menahan, toleransi
+local RepairConfig = Config.Hull.Repair -- tombol, lama menahan
 local Sections = FortressConfig.Sections
 local LABEL = "%s  Crack Lv %d"
 
@@ -45,13 +44,7 @@ local refresh: () -> ()
 
 local function onRepair(player: Player, index: number)
 	local crack = cracks[index]
-	local reach = FortressConfig.Repair.ActivationDistance + RepairConfig.DistanceTolerance
-	if
-		not crack
-		or not GameSessionService:IsMember(player)
-		or CharacterCheck.isSeated(player)
-		or not CharacterCheck.isNear(player, crack.Disc.Position, reach)
-	then
+	if not crack or not Interaction.canUse(player, crack.Disc.Position, FortressConfig.Repair.ActivationDistance) then
 		return
 	end
 	local fixed = WoodRepair.pay(player, parts:level(index), FortressConfig.Repair.WoodPerLevel)

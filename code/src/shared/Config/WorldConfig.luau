@@ -11,14 +11,17 @@ return {
 	OceanMargin = 600, -- laut tambahan di luar sel terluar (studs) untuk Terrain Water renang
 
 	Fortress = {
-		Size = Vector3.new(200, 14, 200), -- pulau Fort (puncak = SeaLevel + 4); isinya di FortressLayoutConfig
+		Size = Vector3.new(200, 14, 200), -- pulau Fort (puncak = SeaLevel + GroundHeight); isinya di FortressLayoutConfig
 		DockOffset = Plan.Places.Dock.Position, -- kapal bersandar di samping dermaga, haluan menghadap laut (-Z)
 		BeaconOffset = Plan.Places.Beacon.Position, -- kaki Beacon relatif permukaan Fort (halaman, kiri tangga besar)
 		SpawnOffset = Plan.Places.Spawn.Position, -- di balik gerbang utama, menghadap tangga besar
 	},
 
-	-- Lebar pantai dangkal (beting) di sekeliling pulau greybox.
+	-- Daratan & pantai dangkal (beting) di sekeliling pulau greybox.
+	GroundHeight = 4, -- puncak daratan di atas SeaLevel
 	ShoalWidth = 18,
+	ShoalThickness = 2,
+	ShoalColor = Color3.fromRGB(214, 196, 140),
 	ShoalDepth = 3, -- kedalaman beting di bawah SeaLevel (lebih dangkal dari Draft kapal)
 
 	-- ===== Map Generator hex (Tahap 2) =====
@@ -30,6 +33,7 @@ return {
 		--   Lebar peta ~ 2 x ((Layer - 1) x sqrt(3) x R + R): 3 layer ~8570 stud, 4 layer ~11900 stud (R = 960).
 		--   Pulau terbesar (+ beting + IslandMargin) harus muat di sel; generator memberi warning bila tidak.
 		HexRadius = 960,
+		FirstIslandLayer = 2, -- layer terdalam yang berisi pulau; acuan bonus "makin dalam makin bagus"
 		DebugSeed = nil :: number?, -- isi angka untuk mengulang peta tertentu (Studio)
 		NeighborPenalty = 1.6, -- makin besar, pulau makin menyebar (bobot = 1 / (1 + tetanggaPulau * penalti))
 		InnerNeighborWeight = 0.5, -- tetangga pulau di layer dalam dihitung setengah

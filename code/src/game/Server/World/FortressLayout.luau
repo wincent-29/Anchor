@@ -8,7 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Plan = require(ReplicatedStorage.Shared.Config.Plans.FortressPlan)
-local AssetStore = require(script.Parent.AssetStore)
+local AssetStore = require(ReplicatedStorage.Shared.Utils.AssetStore)
 local WorldLabel = require(script.Parent.WorldLabel)
 
 local LayoutConfig = Config.FortressLayout

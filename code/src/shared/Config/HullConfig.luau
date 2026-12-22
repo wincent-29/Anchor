@@ -16,7 +16,6 @@ return {
 		-- Tombol sendiri (bukan E): Roblox hanya menampilkan satu prompt per tombol, jadi tambal tidak boleh kalah
 		-- oleh prompt meriam, kemudi, atau barrel di dekatnya.
 		Key = Enum.KeyCode.R,
-		DistanceTolerance = 6, -- studs tambahan di server (kapal bergerak, posisi klien & server beda sedikit)
 	},
 
 	-- Tampilan retakan (World/DamageMark). Skala 1 = tingkat 5 selebar 6,1 x 7,3 stud; tiap komponen punya skalanya:

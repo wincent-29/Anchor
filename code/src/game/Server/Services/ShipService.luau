@@ -20,7 +20,8 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local ShipsTypes = require(ReplicatedStorage.Shared.Config.ShipsConfig)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
-local AssetStore = require(script.Parent.Parent.World.AssetStore)
+local AssetStore = require(ReplicatedStorage.Shared.Utils.AssetStore)
+local Interaction = require(script.Parent.Parent.Interaction)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local SeatExit = require(script.Parent.Parent.World.SeatExit)
 local ShipPhysics = require(script.Parent.Parent.World.ShipPhysics)
@@ -42,6 +43,10 @@ local MOVE_TIMEOUT = 2 -- detik menunggu simulasi memindahkan kapal
 
 local ShipService = {}
 ShipService.Critical = true
+
+local sunkEvent = Instance.new("BindableEvent")
+-- () kapal sesi tenggelam: kembali ke dermaga dengan HP penuh. Sistem lain mengosongkan stok, lubang, dan Treasure.
+ShipService.Sunk = sunkEvent.Event
 
 local shipsFolder: Folder
 local controlsFolder: Folder
@@ -102,14 +107,13 @@ end
 -- ===== Spawn kapal =====
 
 local function addPrompt(parent: Instance, name: string, action: string, object: string, hold: number): ProximityPrompt
-	local prompt = Prompts.create(parent, {
+	return Prompts.create(parent, {
 		Name = name,
 		ActionText = action,
 		ObjectText = object,
 		HoldDuration = hold,
-		MaxActivationDistance = 10,
+		MaxActivationDistance = ShipsConfig.PromptDistance,
 	})
-	return prompt
 end
 
 local function onHelmChanged(model: Model, seat: Seat, control: Configuration, prompt: ProximityPrompt)
@@ -118,10 +122,7 @@ local function onHelmChanged(model: Model, seat: Seat, control: Configuration, p
 	local player = occupant and Players:GetPlayerFromCharacter(occupant.Parent)
 	-- Hanya anggota kru sesi yang boleh memegang kemudi.
 	if occupant and (not player or not GameSessionService:IsMember(player)) then
-		local weld = seat:FindFirstChild("SeatWeld")
-		if weld then
-			weld:Destroy()
-		end
+		SeatExit.eject(seat)
 		return
 	end
 	local userId = if player then player.UserId else 0
@@ -131,7 +132,7 @@ local function onHelmChanged(model: Model, seat: Seat, control: Configuration, p
 	if previous ~= 0 then
 		setHelmContext(previous, false)
 		-- Tunda sejenak sebelum mengaktifkan kembali Jump agar tombol Space yang baru dilepas tidak memicu lompatan.
-		task.delay(0.15, function()
+		task.delay(ShipsConfig.JumpRestoreDelay, function()
 			if control.Parent and control:GetAttribute("HelmUserId") ~= previous then
 				setJumpEnabled(previous, true)
 			end
@@ -165,7 +166,11 @@ local function wireShip(model: Model, control: Configuration)
 	local helmPrompt = addPrompt(seat, "HelmPrompt", "Take the Helm", "Helm", 0)
 	helmPrompt.Triggered:Connect(function(player)
 		local _, humanoid = CharacterCheck.aliveRoot(player)
-		if seat.Occupant or not humanoid or humanoid.SeatPart or not GameSessionService:IsMember(player) then
+		if
+			seat.Occupant
+			or not humanoid
+			or not Interaction.canUse(player, seat.Position, ShipsConfig.PromptDistance)
+		then
 			return
 		end
 		seat:Sit(humanoid)
@@ -178,15 +183,13 @@ local function wireShip(model: Model, control: Configuration)
 	local pushPrompts = {}
 	for _, name in { "PushPort", "PushStarboard" } do
 		local attachment = hull:FindFirstChild(name)
-		if attachment then
-			local prompt = addPrompt(attachment, "PushPrompt", "Push Ship", "Stranded", 1)
+		if attachment and attachment:IsA("Attachment") then
+			local prompt = addPrompt(attachment, "PushPrompt", "Push Ship", "Stranded", ShipsConfig.Push.HoldDuration)
 			prompt.Enabled = false
 			prompt.Triggered:Connect(function(player)
 				local now = os.clock()
 				if
-					not GameSessionService:IsMember(player)
-					or CharacterCheck.isDown(player)
-					or CharacterCheck.isSeated(player)
+					not Interaction.canUse(player, attachment.WorldPosition, ShipsConfig.PromptDistance)
 					or hull:GetAttribute("Grounded") ~= true
 					or now - (lastPush[model] or 0) < ShipsConfig.Push.Cooldown
 				then
@@ -369,6 +372,15 @@ function ShipService:Start()
 	end)
 end
 
+-- Tunggu kapal sesi muncul (dipakai saat Start sistem lain).
+function ShipService:WaitForShip(): (Model, BasePart)
+	while not sessionShip do
+		task.wait(0.5)
+	end
+	local model = sessionShip :: Model
+	return model, model.PrimaryPart :: BasePart
+end
+
 -- Kapal sesi saat ini (dipakai sistem lain: barrel, meriam, dsb.).
 function ShipService:GetSessionShip(): Model?
 	return sessionShip
@@ -390,20 +402,25 @@ function ShipService:GetHealth(): (number, number)
 end
 
 -- Satu-satunya pintu mengubah HP kapal (negatif = rusak). HP habis = tenggelam: kapal kembali ke dermaga dengan
--- HP penuh, dan RespawnCount naik (dipantau sistem lain untuk mengosongkan stok, lubang, dan Treasure).
-function ShipService:ChangeHealth(delta: number)
+-- HP penuh dan sinyal Sunk menyala. true bila tenggelam karena perubahan ini.
+function ShipService:ChangeHealth(delta: number): boolean
 	local control = sessionControl()
 	if not control then
-		return
+		return false
 	end
 	local maxHealth = control:GetAttribute("MaxHealth") :: number
 	local health = math.clamp((control:GetAttribute("Health") :: number) + delta, 0, maxHealth)
-	if health <= 0 then
+	local sunk = health <= 0
+	if sunk then
 		control:SetAttribute("RespawnCount", ((control:GetAttribute("RespawnCount") or 0) :: number) + 1)
 		health = maxHealth
 		print(`[Ship] {control.Name} tenggelam -> respawn di dermaga`)
 	end
 	control:SetAttribute("Health", health)
+	if sunk then
+		sunkEvent:Fire()
+	end
+	return sunk
 end
 
 -- ===== Alat uji (DevService) =====

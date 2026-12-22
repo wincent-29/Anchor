@@ -3,7 +3,9 @@
 -- ServerStorage.Assets.Props.<Kind> (Model dengan PrimaryPart "Root" di dasar benda); kode tidak perlu berubah.
 -- Part bernama "Loot" disembunyikan saat isinya habis.
 
-local AssetStore = require(script.Parent.AssetStore)
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local AssetStore = require(ReplicatedStorage.Shared.Utils.AssetStore)
 
 local PropFactory = {}
 

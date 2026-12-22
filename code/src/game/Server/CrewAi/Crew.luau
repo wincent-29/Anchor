@@ -12,8 +12,6 @@ local Types = require(script.Parent.Types)
 local CrewConfig = Config.AICrew
 local Transit = CrewConfig.Transit
 
-local SAY_COOLDOWN = 4 -- dtk sebelum ucapan yang sama diulang
-
 local Crew = {}
 
 local claims: { [any]: Types.Crew } = {}
@@ -127,7 +125,7 @@ end
 function Crew.say(crew: Types.Crew, key: string, cooldown: number?)
 	local now = os.clock()
 	local previous = crew.SaidAt[key]
-	if previous and now - previous < (cooldown or SAY_COOLDOWN) then
+	if previous and now - previous < (cooldown or CrewConfig.SayCooldown) then
 		return
 	end
 	crew.SaidAt[key] = now

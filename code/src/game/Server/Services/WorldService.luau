@@ -45,7 +45,7 @@ local function landmass(name: string, pivot: CFrame, size: Vector3, color: Color
 	ground.Name = "Ground"
 	ground.Anchored = true
 	ground.Size = size
-	ground.CFrame = pivot * CFrame.new(0, WorldConfig.SeaLevel + 4 - size.Y / 2, 0)
+	ground.CFrame = pivot * CFrame.new(0, WorldConfig.SeaLevel + WorldConfig.GroundHeight - size.Y / 2, 0)
 	ground.Color = color
 	ground.Material = Enum.Material.Sand
 	ground.TopSurface = Enum.SurfaceType.Smooth
@@ -57,9 +57,11 @@ local function landmass(name: string, pivot: CFrame, size: Vector3, color: Color
 	shoal.Name = "Shoal"
 	shoal.Anchored = true
 	shoal.CanCollide = false
-	shoal.Size = Vector3.new(size.X + WorldConfig.ShoalWidth * 2, 2, size.Z + WorldConfig.ShoalWidth * 2)
-	shoal.CFrame = pivot * CFrame.new(0, WorldConfig.SeaLevel - WorldConfig.ShoalDepth - 1, 0)
-	shoal.Color = Color3.fromRGB(214, 196, 140)
+	local margin = WorldConfig.ShoalWidth * 2
+	shoal.Size = Vector3.new(size.X + margin, WorldConfig.ShoalThickness, size.Z + margin)
+	shoal.CFrame = pivot
+		* CFrame.new(0, WorldConfig.SeaLevel - WorldConfig.ShoalDepth - WorldConfig.ShoalThickness / 2, 0)
+	shoal.Color = WorldConfig.ShoalColor
 	shoal.Material = Enum.Material.Sand
 	shoal.Parent = model
 

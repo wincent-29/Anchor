@@ -798,5 +798,4 @@ function CrewService:Start()
 	end)
 end
 
--- Untuk sistem lain (misal Dock/Staging): kru milik pemain, atau nil.
 return CrewService

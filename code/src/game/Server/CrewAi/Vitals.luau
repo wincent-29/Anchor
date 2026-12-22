@@ -7,8 +7,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
-local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
-local GameSessionService = require(script.Parent.Parent.Services.GameSessionService)
+local Interaction = require(script.Parent.Parent.Interaction)
 local Bag = require(script.Parent.Bag)
 local Body = require(script.Parent.Body)
 local Crew = require(script.Parent.Crew)
@@ -20,7 +19,6 @@ local CrewConfig = Config.AICrew
 local LifeConfig = CrewConfig.Life
 local Stats = CrewConfig.Stats
 local ReviveConfig = Config.Life.Revive -- cara menolong sama dengan menolong pemain
-local DISTANCE_TOLERANCE = 6 -- toleransi latensi di atas jarak prompt (studs)
 
 type Record = {
 	EndsAt: number, -- waktu server: mati (Downed) atau muncul lagi (Dead)
@@ -76,13 +74,7 @@ local function addPrompt(crew: Types.Crew, record: Record)
 		MaxActivationDistance = ReviveConfig.ActivationDistance,
 	})
 	local function canHelp(player: Player): boolean
-		return GameSessionService:IsMember(player)
-			and not CharacterCheck.isSeated(player)
-			and CharacterCheck.isNear(
-				player,
-				crew.Body.Root.Position,
-				ReviveConfig.ActivationDistance + DISTANCE_TOLERANCE
-			)
+		return Interaction.canUse(player, crew.Body.Root.Position, ReviveConfig.ActivationDistance)
 	end
 	prompt.PromptButtonHoldBegan:Connect(function(player)
 		if canHelp(player) then

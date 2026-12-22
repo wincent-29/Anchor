@@ -6,7 +6,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local AssetStore = require(script.Parent.AssetStore)
+local AssetStore = require(ReplicatedStorage.Shared.Utils.AssetStore)
 
 local Build = Config.Combat.Cannon.Build
 

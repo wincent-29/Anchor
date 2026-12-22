@@ -60,6 +60,7 @@ return {
 
 	OpenDistance = 10, -- panel terbuka otomatis (studs)
 	CloseDistance = 15, -- panel tertutup & transaksi ditolak di luar jarak ini (studs)
+	DistanceTolerance = 4, -- toleransi latensi server di atas CloseDistance (studs)
 	ShipSellDistance = 140, -- kapal harus sedekat ini ke merchant agar Treasure bisa dijual (studs)
 	ShipCheckInterval = 0.5, -- detik antar pengecekan kapal untuk tampilan panel
 

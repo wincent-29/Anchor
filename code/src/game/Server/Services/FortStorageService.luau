@@ -16,7 +16,6 @@ local ContainerService = require(script.Parent.ContainerService)
 local WorldService = require(script.Parent.WorldService)
 
 local BarrelsConfig = Config.Fortress.Barrels
-local PROMPT_MARGIN = 3 -- prompt muncul sedikit lebih dekat dari batas validasi server
 
 local FortStorageService = {}
 FortStorageService.Tag = "FortStorage"
@@ -35,7 +34,7 @@ function FortStorageService:Start()
 			Name = "StoragePrompt",
 			ActionText = "Open Storage",
 			ObjectText = "Fort Barrel",
-			MaxActivationDistance = Config.Resources.ShipStorageDistance - PROMPT_MARGIN,
+			MaxActivationDistance = Config.Resources.ShipStorageDistance - Config.Interaction.PromptMargin,
 		})
 		CollectionService:AddTag(barrel, FortStorageService.Tag)
 		barrel.Parent = ContainerService:GetPropsFolder()

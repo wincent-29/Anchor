@@ -18,6 +18,7 @@ local Ballistics = require(ReplicatedStorage.GameShared.Ballistics)
 local CannonAim = require(ReplicatedStorage.GameShared.CannonAim)
 local CannonTiming = require(ReplicatedStorage.GameShared.CannonTiming)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
+local Interaction = require(script.Parent.Parent.Interaction)
 local CannonFactory = require(script.Parent.Parent.World.CannonFactory)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local SeatExit = require(script.Parent.Parent.World.SeatExit)
@@ -30,7 +31,6 @@ local CannonConfig = Config.Combat.Cannon
 local Build = CannonConfig.Build
 local TAG = "ShipCannon"
 local AMMO = "Cannonball"
-local REACH_TOLERANCE = 3 -- selisih titik yang masih dihitung terjangkau (studs)
 
 local CannonService = {}
 
@@ -72,10 +72,7 @@ local function onOccupantChanged(cannon: Model, seat: Seat, prompt: ProximityPro
 	local occupant = seat.Occupant
 	local player = occupant and Players:GetPlayerFromCharacter(occupant.Parent)
 	if occupant and (not player or not GameSessionService:IsMember(player)) then
-		local weld = seat:FindFirstChild("SeatWeld")
-		if weld then
-			weld:Destroy()
-		end
+		SeatExit.eject(seat)
 		return
 	end
 	local previous = (cannon:GetAttribute("UserId") or 0) :: number
@@ -142,10 +139,9 @@ local function buildCannon(model: Model, hull: BasePart, cannonId: string, index
 		if
 			not humanoid
 			or seat.Occupant
-			or humanoid.SeatPart
 			or seatOfPlayer[player]
 			or player:GetAttribute("CarryingTreasure") ~= nil
-			or not GameSessionService:IsMember(player)
+			or not Interaction.canUse(player, base.Position, CannonConfig.ActivationDistance)
 		then
 			return
 		end
@@ -165,12 +161,7 @@ local function buildCannon(model: Model, hull: BasePart, cannonId: string, index
 end
 
 local function buildAll()
-	local model: Model? = ShipService:GetSessionShip()
-	while not model or not model.PrimaryPart do
-		task.wait(0.5)
-		model = ShipService:GetSessionShip()
-	end
-	local hull = model.PrimaryPart :: BasePart
+	local model, hull = ShipService:WaitForShip()
 	local stats = ShipService:GetStats()
 	for index, relative in stats.Cannons do
 		buildCannon(model, hull, stats.CannonId, index, relative)
@@ -335,7 +326,7 @@ function CannonService:CanReach(cannon: Model, position: Vector3): boolean
 		return false
 	end
 	local aimed = CannonAim.clamp(muzzle.WorldPosition, base.CFrame.LookVector, position, statsFor(cannon).Range)
-	return ((aimed - position) * Vector3.new(1, 0, 1)).Magnitude <= REACH_TOLERANCE
+	return ((aimed - position) * Vector3.new(1, 0, 1)).Magnitude <= CannonConfig.ReachTolerance
 end
 
 -- Tembakan kru AI tanpa timing bar; `damageRatio` menggantikan pengali zonanya. Amunisi diurus pemanggil.

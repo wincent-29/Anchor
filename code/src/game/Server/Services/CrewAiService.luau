@@ -35,6 +35,7 @@ local Revive = require(CrewAi.Actions.Revive)
 local Survive = require(CrewAi.Actions.Survive)
 local Targets = require(script.Parent.Parent.Enemies.Targets)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
+local ShipService = require(script.Parent.ShipService)
 
 local CrewConfig = Config.AICrew
 local ORDERS: { Types.Order } = { "Follow", "Guard", "Loot", "Return" }
@@ -289,9 +290,7 @@ function CrewAiService:Start()
 	end)
 
 	if #CrewConfig.StartingCrew > 0 then
-		while not Deck.hull() do
-			task.wait(0.5)
-		end
+		ShipService:WaitForShip()
 		for _, roleId in CrewConfig.StartingCrew do
 			CrewAiService:Spawn(roleId, nil)
 		end

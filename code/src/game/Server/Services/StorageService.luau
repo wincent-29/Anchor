@@ -4,7 +4,7 @@
 --   ReplicatedStorage > Configuration "ShipStorage" (Attribute "Item_<Resource>" = jumlah, "Slots").
 --   Kapal > Part "StorageBarrel" (Tag "ShipStorage") > ProximityPrompt "StoragePrompt" (klien membuka panel).
 -- * Pemain mati / keluar sesi: isi Bag kembali ke stok kapal (yang tidak muat hilang).
--- * Kapal tenggelam (RespawnCount naik): seluruh stok hilang.
+-- * Kapal tenggelam (ShipService.Sunk): seluruh stok hilang.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -12,7 +12,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Stacks = require(ReplicatedStorage.Shared.Utils.Stacks)
-local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local CrewStock = require(script.Parent.Parent.World.CrewStock)
 local PropFactory = require(script.Parent.Parent.World.PropFactory)
@@ -21,20 +20,14 @@ local InventoryService = require(script.Parent.InventoryService)
 local ShipService = require(script.Parent.ShipService)
 
 local ResourcesConfig = Config.Resources
-local ShipsConfig = Config.Ships
 
 local STORAGE_TAG = "ShipStorage"
 local BARREL_NAME = "StorageBarrel"
-local PROMPT_MARGIN = 3 -- prompt muncul sedikit lebih dekat dari batas validasi server
 
 local StorageService = {}
 
 local function slotCount(): number
-	local ship = ShipService:GetSessionShip()
-	local shipId = ship and ship:GetAttribute("ShipId")
-	local stats = ShipsConfig.Stats[if type(shipId) == "string" then shipId else ShipsConfig.DefaultShipId]
-		or ShipsConfig.Stats[ShipsConfig.DefaultShipId]
-	return stats.StorageSlots
+	return ShipService:GetStats().StorageSlots
 end
 
 local stock = CrewStock.new("ShipStorage", slotCount, ResourcesConfig.ShipStartingStock :: any)
@@ -64,7 +57,7 @@ local function setupBarrels(ship: Model)
 			Name = "StoragePrompt",
 			ActionText = "Open Storage",
 			ObjectText = "Ship Supplies",
-			MaxActivationDistance = ResourcesConfig.ShipStorageDistance - PROMPT_MARGIN,
+			MaxActivationDistance = ResourcesConfig.ShipStorageDistance - Config.Interaction.PromptMargin,
 		})
 		CollectionService:AddTag(barrel, STORAGE_TAG)
 	end
@@ -105,17 +98,11 @@ function StorageService:Init()
 end
 
 function StorageService:Start()
-	local ship = ShipService:GetSessionShip()
-	while not ship do
-		task.wait(0.5)
-		ship = ShipService:GetSessionShip()
-	end
+	local ship = ShipService:WaitForShip()
 	setupBarrels(ship)
 	stock:publish()
 
-	local controls = ReplicatedStorage:WaitForChild(ShipSimulation.ControlsFolder)
-	local control = controls:WaitForChild(ship.Name)
-	control:GetAttributeChangedSignal("RespawnCount"):Connect(function()
+	ShipService.Sunk:Connect(function()
 		stock:clear()
 	end)
 end

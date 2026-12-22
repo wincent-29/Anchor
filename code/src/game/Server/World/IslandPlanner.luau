@@ -10,7 +10,7 @@ local ContentTypes = require(ReplicatedStorage.Shared.Config.IslandContentConfig
 
 local ContentConfig = Config.IslandContent
 
-local FIRST_ISLAND_LAYER = 2
+local FIRST_ISLAND_LAYER = Config.World.Map.FirstIslandLayer
 
 export type Settings = typeof(ContentConfig)
 export type Plan = { Containers: number, Tools: number, Marks: number, Enemies: number }

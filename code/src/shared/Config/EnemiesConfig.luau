@@ -173,6 +173,7 @@ return {
 		SinkSeconds = 2.5,
 		SinkDepth = 9,
 		SinkTiltDegrees = 25,
+		TestSpawn = { MinDistance = 100, MaxDistance = 140, Tries = 12 }, -- alat uji DEV: jarak dari pemain (studs)
 		WreckageLinger = 0, -- tambahan jeda sebelum puing muncul (dtk)
 		PitchRollScale = 0.6, -- goyangan ombak dibanding kapal pemain
 		MastColor = Color3.fromRGB(86, 62, 40),

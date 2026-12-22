@@ -15,7 +15,9 @@ local DevAccess = require(script.Parent.Parent.DevAccess)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local IslandSpots = require(script.Parent.Parent.World.IslandSpots)
 local SeaFinder = require(script.Parent.Parent.World.SeaFinder)
+local SeatExit = require(script.Parent.Parent.World.SeatExit)
 local SpotEditor = require(script.Parent.Parent.World.SpotEditor)
+local WalkSpeed = require(script.Parent.Parent.World.WalkSpeed)
 local AggressiveWaveService = require(script.Parent.AggressiveWaveService)
 local BeaconService = require(script.Parent.BeaconService)
 local CombatService = require(script.Parent.CombatService)
@@ -47,7 +49,6 @@ local ResourcesConfig = Config.Resources
 local FLY_PRIORITY = 1500 -- di atas kontrol karakter, di bawah kemudi kapal
 local FLY_KEYS = { Up = Enum.KeyCode.Space, Down = Enum.KeyCode.LeftControl }
 local MERCHANT_OFFSET = CFrame.new(0, 0, -6) -- berdiri di samping merchant, bukan di atasnya
-local FORT_RAIDER_DISTANCE = 420 -- kapal uji muncul sejauh ini dari pusat Fortress (studs)
 local ENEMY_OFFSET = CFrame.new(0, 0, -20) -- musuh uji muncul di depan pemain
 local RAY_HEIGHT = 200 -- awal raycast pencari pijakan (studs)
 
@@ -95,7 +96,7 @@ local function onCharacter(player: Player, character: Model)
 	force.Parent = root
 
 	if walkSpeeds[player] then
-		humanoid.WalkSpeed = walkSpeeds[player]
+		WalkSpeed.setBase(humanoid, walkSpeeds[player])
 	end
 	humanoid.HealthChanged:Connect(function(health)
 		if godMode[player] and not CharacterCheck.isDown(player) and health > 0 and health < humanoid.MaxHealth then
@@ -130,10 +131,7 @@ local function standUp(player: Player): BasePart?
 	end
 	local seat = humanoid.SeatPart
 	if seat then
-		local weld = seat:FindFirstChild("SeatWeld")
-		if weld then
-			weld:Destroy()
-		end
+		SeatExit.eject(seat)
 		humanoid.Sit = false
 		task.wait()
 	end
@@ -284,7 +282,7 @@ local HANDLERS: { [string]: ActionServer.Handler } = {
 			return false, "Invalid"
 		end
 		walkSpeeds[player] = speed
-		humanoid.WalkSpeed = speed
+		WalkSpeed.setBase(humanoid, speed)
 		return true, nil
 	end,
 	GodMode = function(player, enabled)
@@ -534,7 +532,7 @@ local HANDLERS: { [string]: ActionServer.Handler } = {
 		local start = math.random() * 2 * math.pi
 		for index = 0, 7 do
 			local angle = start + index * math.pi / 4
-			local point = center + Vector3.new(math.cos(angle), 0, math.sin(angle)) * FORT_RAIDER_DISTANCE
+			local point = center + Vector3.new(math.cos(angle), 0, math.sin(angle)) * DevConfig.FortRaiderDistance
 			if EnemyShipService:IsOpenSea(point) then
 				local id = Config.AggressiveWave.ShipId
 				local raider = EnemyShipService:SpawnRaider(id, point, center, Config.Enemies.Ships[id].Health)

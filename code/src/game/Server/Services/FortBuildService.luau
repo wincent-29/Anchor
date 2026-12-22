@@ -14,15 +14,14 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local ConfigTypes = require(ReplicatedStorage.Shared.Config.FortBuildsConfig)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
+local Interaction = require(script.Parent.Parent.Interaction)
 local CrewTraining = require(script.Parent.Parent.Fort.CrewTraining)
 local BuildArea = require(script.Parent.Parent.World.BuildArea)
-local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local FortRestore = require(script.Parent.Parent.World.FortRestore)
 local WorldLabel = require(script.Parent.Parent.World.WorldLabel)
 local CannonService = require(script.Parent.CannonService)
 local FortGateService = require(script.Parent.FortGateService)
 local FortressService = require(script.Parent.FortressService)
-local GameSessionService = require(script.Parent.GameSessionService)
 local GoldService = require(script.Parent.GoldService)
 local WorldService = require(script.Parent.WorldService)
 
@@ -148,10 +147,7 @@ end
 
 -- Hanya pemain anggota sesi yang berdiri di dekat tiang.
 local function canUse(player: Player, site: Site): boolean
-	local reach = PostConfig.ActivationDistance + PostConfig.DistanceTolerance
-	return GameSessionService:IsMember(player)
-		and not CharacterCheck.isSeated(player)
-		and CharacterCheck.isNear(player, site.Post.Position, reach)
+	return Interaction.canUse(player, site.Post.Position, PostConfig.ActivationDistance)
 end
 
 -- Satu tuangan. false = selesai atau tidak bisa dilanjutkan.

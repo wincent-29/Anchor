@@ -2,7 +2,9 @@
 -- Area terbuka Fortress yang dibeli (Barracks, Workshop). Isinya bertambah: level 2 menampilkan L1 + L2.
 -- Model final: ServerStorage.Assets.FortAreas.<Build>.<L1|L2|L3>, titik asal = titik bangun. Belum ada = lantai polos.
 
-local AssetStore = require(script.Parent.AssetStore)
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local AssetStore = require(ReplicatedStorage.Shared.Utils.AssetStore)
 
 local BuildArea = {}
 

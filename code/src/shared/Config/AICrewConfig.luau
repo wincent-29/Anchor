@@ -17,6 +17,8 @@ return {
 	StartingCrew = {} :: { string },
 	MaxCrew = 7, -- batas kru AI per sesi (8 kursi dikurangi 1 pemain)
 
+	SayCooldown = 4, -- dtk sebelum ucapan yang sama diulang
+
 	-- Sama untuk semua Role.
 	Stats = {
 		MaxHealth = 100,

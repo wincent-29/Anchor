@@ -17,12 +17,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
-local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local Interaction = require(script.Parent.Parent.Interaction)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local Placement = require(script.Parent.Parent.World.Placement)
 local PropFactory = require(script.Parent.Parent.World.PropFactory)
+local WalkSpeed = require(script.Parent.Parent.World.WalkSpeed)
 local ContainerService = require(script.Parent.ContainerService)
 local HotbarService = require(script.Parent.HotbarService)
 local ShipService = require(script.Parent.ShipService)
@@ -40,7 +40,7 @@ type Item = {
 	OnShip: boolean,
 	SafeCFrame: CFrame, -- letak terakhir yang aman; relatif Hull bila OnShip
 }
-type Carry = { Item: Item, Humanoid: Humanoid, WalkSpeed: number, Connections: { RBXScriptConnection } }
+type Carry = { Item: Item, Humanoid: Humanoid, Connections: { RBXScriptConnection } }
 
 local TreasureItemService = {}
 
@@ -116,7 +116,7 @@ local function stopCarry(player: Player): Item?
 	for _, connection in carry.Connections do
 		connection:Disconnect()
 	end
-	carry.Humanoid.WalkSpeed = carry.WalkSpeed
+	WalkSpeed.setFactor(carry.Humanoid, "Carry", nil)
 	player:SetAttribute("CarryingTreasure", nil)
 	return carry.Item
 end
@@ -168,13 +168,11 @@ local function pickUp(player: Player, item: Item)
 	item.Weld = Placement.weld(item.Model, root, CarryConfig.HoldOffset)
 	claim(item, player)
 
-	local walkSpeed = humanoid.WalkSpeed
-	humanoid.WalkSpeed = walkSpeed * CarryConfig.SpeedMultiplier
+	WalkSpeed.setFactor(humanoid, "Carry", CarryConfig.SpeedMultiplier)
 	player:SetAttribute("CarryingTreasure", item.TreasureId)
 	carries[player] = {
 		Item = item,
 		Humanoid = humanoid,
-		WalkSpeed = walkSpeed,
 		Connections = {
 			humanoid.Died:Connect(function()
 				release(player, true)
@@ -298,6 +296,7 @@ local function onShipSunk()
 end
 
 function TreasureItemService:Init()
+	ShipService.Sunk:Connect(onShipSunk)
 	crewList = Instance.new("Folder")
 	crewList.Name = "CrewTreasures"
 	crewList.Parent = ReplicatedStorage
@@ -315,16 +314,6 @@ function TreasureItemService:Init()
 	Players.PlayerRemoving:Connect(function(player)
 		release(player, true)
 	end)
-end
-
-function TreasureItemService:Start()
-	local ship = ShipService:GetSessionShip()
-	while not ship do
-		task.wait(0.5)
-		ship = ShipService:GetSessionShip()
-	end
-	local control = ReplicatedStorage:WaitForChild(ShipSimulation.ControlsFolder):WaitForChild(ship.Name)
-	control:GetAttributeChangedSignal("RespawnCount"):Connect(onShipSunk)
 end
 
 return TreasureItemService

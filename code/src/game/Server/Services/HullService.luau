@@ -11,15 +11,13 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local Safe = require(ReplicatedStorage.Shared.Utils.Safe)
-local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
+local Interaction = require(script.Parent.Parent.Interaction)
 local Compartments = require(script.Parent.Parent.World.Compartments)
 local DamageMark = require(script.Parent.Parent.World.DamageMark)
 local WoodRepair = require(script.Parent.Parent.World.WoodRepair)
 local CombatService = require(script.Parent.CombatService)
-local GameSessionService = require(script.Parent.GameSessionService)
 local ShipService = require(script.Parent.ShipService)
 
 local HullConfig = Config.Hull
@@ -30,7 +28,6 @@ local HullService = {}
 
 local ship: Model
 local hull: BasePart
-local control: Configuration?
 local status: Configuration
 local sections: { any } = {} -- ShipsConfig.HullSection
 local parts: Compartments.Compartments
@@ -46,20 +43,17 @@ local function publishStatus()
 	status:SetAttribute("Recovering", recovering)
 end
 
-local function respawnCount(): number
-	local value = control and control:GetAttribute("RespawnCount")
-	return if type(value) == "number" then value else 0
-end
-
 -- Catat HP sekarang sebagai acuan deteksi kerusakan dari luar (kandas dsb.).
 local function syncHealth()
 	local health = ShipService:GetHealth()
 	lastHealth = health
 end
 
-local function changeHealth(delta: number)
-	ShipService:ChangeHealth(delta)
+-- true bila kapal tenggelam karena perubahan ini.
+local function changeHealth(delta: number): boolean
+	local sunk = ShipService:ChangeHealth(delta)
 	syncHealth()
+	return sunk
 end
 
 -- ===== Tampilan lubang =====
@@ -91,21 +85,12 @@ end
 local refreshSection: (index: number) -> ()
 
 local function onRepairTriggered(player: Player, index: number)
-	if not GameSessionService:IsMember(player) or CharacterCheck.isSeated(player) then
-		return
-	end
 	local disc = holeParts[index]
 	local level = parts:level(index)
 	if not disc or level <= 0 then
 		return
 	end
-	if
-		not CharacterCheck.isNear(
-			player,
-			disc.Position,
-			HullConfig.Repair.ActivationDistance + HullConfig.Repair.DistanceTolerance
-		)
-	then
+	if not Interaction.canUse(player, disc.Position, HullConfig.Repair.ActivationDistance) then
 		return
 	end
 
@@ -202,11 +187,9 @@ end
 
 -- true bila kapal tenggelam karena damage ini.
 local function applyHit(worldPosition: Vector3, amount: number): boolean
-	local before = respawnCount()
 	parts:hit(hull.CFrame:PointToObjectSpace(worldPosition), amount)
 	lastDamageTime = os.clock()
-	changeHealth(-amount)
-	local sunk = respawnCount() > before
+	local sunk = changeHealth(-amount)
 	if sunk then
 		parts:reset()
 	end
@@ -266,9 +249,7 @@ local function tick(dt: number)
 	if levels > 0 then
 		recovering = false
 		lastDamageTime = os.clock()
-		local before = respawnCount()
-		changeHealth(-(levels * HullConfig.LeakPerLevel * dt))
-		if respawnCount() > before then
+		if changeHealth(-(levels * HullConfig.LeakPerLevel * dt)) then
 			HullService:RepairAll()
 		end
 	else
@@ -293,18 +274,7 @@ function HullService:Init()
 end
 
 function HullService:Start()
-	local found = ShipService:GetSessionShip()
-	while not found do
-		task.wait(0.5)
-		found = ShipService:GetSessionShip()
-	end
-	ship = found
-	local primary = ship.PrimaryPart
-	while not primary do
-		task.wait(0.2)
-		primary = ship.PrimaryPart
-	end
-	hull = primary
+	ship, hull = ShipService:WaitForShip()
 
 	local stats = ShipService:GetStats()
 	sections = stats.Sections
@@ -314,15 +284,10 @@ function HullService:Start()
 	end
 	parts = Compartments.new(centers, stats.SectionHealth, HullConfig.HoleLevels)
 
-	local controls = ReplicatedStorage:WaitForChild(ShipSimulation.ControlsFolder)
-	local shipControl = controls:WaitForChild(ship.Name)
-	if shipControl:IsA("Configuration") then
-		control = shipControl
-		shipControl:GetAttributeChangedSignal("RespawnCount"):Connect(function()
-			HullService:RepairAll()
-			syncHealth()
-		end)
-	end
+	ShipService.Sunk:Connect(function()
+		HullService:RepairAll()
+		syncHealth()
+	end)
 	syncHealth()
 	lastDamageTime = os.clock() - HullConfig.Recovery.Delay
 

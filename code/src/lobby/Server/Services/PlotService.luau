@@ -5,7 +5,9 @@
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
-local ServerStorage = game:GetService("ServerStorage")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local AssetStore = require(ReplicatedStorage.Shared.Utils.AssetStore)
 
 local SLIP_TAG = "BoatSlip"
 local DEFAULT_SHIP_ID = "StarterShip"
@@ -43,15 +45,12 @@ local function freeSlips(): { BasePart }
 end
 
 local function spawnShip(player: Player, slip: BasePart)
-	local templates = ServerStorage:FindFirstChild("Assets")
-	local template = templates
-		and templates:FindFirstChild("Ships")
-		and (templates :: any).Ships:FindFirstChild(DEFAULT_SHIP_ID)
+	local template = AssetStore.find("Ships", DEFAULT_SHIP_ID)
 	if not template then
 		warn("[Plot] Template kapal tidak ditemukan: ServerStorage.Assets.Ships." .. DEFAULT_SHIP_ID)
 		return
 	end
-	local ship = template:Clone() :: Model
+	local ship = template:Clone()
 	ship.Name = `Ship_{player.UserId}`
 	ship:SetAttribute("OwnerUserId", player.UserId)
 	ship:PivotTo(slip.CFrame * SHIP_OFFSET)
@@ -104,7 +103,6 @@ function PlotService:GetSlip(player: Player): BasePart?
 	return slipOf[player]
 end
 
--- Kapal pemain di Dock (nil jika belum ada).
 -- Posisi berdiri di dek kapal pemain (dari Attachment "DeckSpawn*"), diurutkan.
 function PlotService:GetDeckSpawns(player: Player): { CFrame }
 	local ship = shipOf[player]

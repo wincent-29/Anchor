@@ -7,7 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 
-local FIRST_ISLAND_LAYER = 2
+local FIRST_ISLAND_LAYER = Config.World.Map.FirstIslandLayer
 
 export type ShipSpawn = { ChancePerCell: { [number]: number }, MaxPerLayer: { [number]: number } }
 

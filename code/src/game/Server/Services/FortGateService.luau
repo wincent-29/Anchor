@@ -12,22 +12,21 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local ConfigTypes = require(ReplicatedStorage.Shared.Config.FortGatesConfig)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
+local Interaction = require(script.Parent.Parent.Interaction)
 local Barriers = require(script.Parent.Parent.Enemies.Barriers)
 local EnemyFactory = require(script.Parent.Parent.Enemies.EnemyFactory)
 local Route = require(script.Parent.Parent.Enemies.Route)
 local FortMath = require(script.Parent.Parent.Fort.FortMath)
-local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local Compartments = require(script.Parent.Parent.World.Compartments)
 local GateLeaves = require(script.Parent.Parent.World.GateLeaves)
 local GateMarks = require(script.Parent.Parent.World.GateMarks)
 local WoodRepair = require(script.Parent.Parent.World.WoodRepair)
 local WorldLabel = require(script.Parent.Parent.World.WorldLabel)
 local CombatService = require(script.Parent.CombatService)
-local GameSessionService = require(script.Parent.GameSessionService)
 local WorldService = require(script.Parent.WorldService)
 
 local GatesConfig = Config.FortGates
-local RepairConfig = Config.Hull.Repair -- tombol, lama menahan, toleransi
+local RepairConfig = Config.Hull.Repair -- tombol, lama menahan
 
 local TEXT = {
 	Open = "Open",
@@ -83,13 +82,7 @@ local function refresh(gate: Gate)
 end
 
 local function canUse(player: Player, gate: Gate): boolean
-	return GameSessionService:IsMember(player)
-		and not CharacterCheck.isSeated(player)
-		and CharacterCheck.isNear(
-			player,
-			gate.Door.Position,
-			GatesConfig.ActivationDistance + RepairConfig.DistanceTolerance
-		)
+	return Interaction.canUse(player, gate.Door.Position, GatesConfig.ActivationDistance)
 end
 
 local function toggle(player: Player, gate: Gate)

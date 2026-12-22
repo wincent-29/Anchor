@@ -6,7 +6,7 @@
 -- Model final: ServerStorage.Assets.Tools.<Weapon> (satu model untuk semua tier); bila belum ada dipakai greybox
 --   dari Server/World/ToolFactory.
 
-export type MeleeInfo = { Damage: number, Range: number } -- bisa memukul musuh (Shovel = alat gali sekaligus senjata)
+export type MeleeInfo = { Damage: number, Range: number } -- bisa memukul musuh
 export type RangedInfo = {
 	Damage: number,
 	Range: number, -- studs
@@ -50,7 +50,7 @@ local function flintlock(damage: number): TierInfo
 end
 
 local WEAPONS: { [string]: Weapon } = {
-	-- Tool bawaan: tanpa skill, supaya senjata temuan pertama terasa istimewa.
+	-- Tool bawaan, utility: hanya menggali tanda X, tidak bisa menyerang (keputusan user 2026-12-22).
 	Shovel = {
 		DisplayName = "Shovel",
 		Kind = "Shovel",
@@ -58,10 +58,10 @@ local WEAPONS: { [string]: Weapon } = {
 		FoundFrom = 2, -- semua pemain sudah punya yang T1
 		UseCooldown = 0.6,
 		Tiers = {
-			[1] = { DigPower = 1, Melee = { Damage = 15, Range = 8 } },
-			[2] = { DigPower = 2, Melee = { Damage = 22, Range = 8 } },
-			[3] = { DigPower = 3, Melee = { Damage = 29, Range = 8 } },
-			[4] = { DigPower = 5, Melee = { Damage = 37, Range = 8 } },
+			[1] = { DigPower = 1 },
+			[2] = { DigPower = 2 },
+			[3] = { DigPower = 3 },
+			[4] = { DigPower = 5 },
 		},
 	},
 	Flintlock = {
@@ -71,10 +71,12 @@ local WEAPONS: { [string]: Weapon } = {
 		UseCooldown = 1.1,
 		Tiers = { [1] = flintlock(35), [2] = flintlock(46), [3] = flintlock(60), [4] = flintlock(78) },
 	},
+	-- Senjata bawaan semua pemain.
 	Cutlass = {
 		DisplayName = "Cutlass",
 		Kind = "Cutlass",
 		BaseTier = 1,
+		FoundFrom = 2, -- semua pemain sudah punya yang T1
 		UseCooldown = 0.5,
 		Skill = "SlashDash",
 		Tiers = {
@@ -141,7 +143,7 @@ return {
 	},
 
 	-- Dimiliki semua pemain sejak masuk & tidak hilang saat mati.
-	StarterTools = { "ShovelT1" },
+	StarterTools = { "CutlassT1", "ShovelT1" },
 
 	Weapons = WEAPONS,
 	WeaponOrder = WEAPON_ORDER,

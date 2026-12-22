@@ -16,7 +16,7 @@ function Weapons.canShoot(crew: Types.Crew): boolean
 	return ranged ~= nil and Bag.get(crew, ranged.Ammo) >= ranged.AmmoPerShot
 end
 
--- Dalam jangkauan pukul = Shovel (hemat peluru); lebih jauh = Flintlock selama ada peluru.
+-- Dalam jangkauan pukul = Cutlass (hemat peluru); lebih jauh = Flintlock selama ada peluru.
 function Weapons.pick(crew: Types.Crew, distance: number): ToolsTypes.ToolInfo
 	local melee = crew.Melee.Melee
 	local inReach = crew.Body.Mode == "Land" and melee ~= nil and distance <= melee.Range

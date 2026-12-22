@@ -25,7 +25,7 @@ return {
 		WalkSpeed = 16,
 		RepairSeconds = 3, -- waktu menambal satu tingkat lubang
 	},
-	Kit = { Melee = "ShovelT1", Ranged = "FlintlockT1" }, -- ToolsConfig.Tools; damage-nya x ToolDamageRatio
+	Kit = { Melee = "CutlassT1", Ranged = "FlintlockT1" }, -- ToolsConfig.Tools; damage-nya x ToolDamageRatio
 
 	-- Ability Role. Yang tidak disebut sebuah Role memakai nilai netral ini.
 	NeutralAbility = {

@@ -1,5 +1,5 @@
 --!strict
--- Klien senjata: Shovel (pukul) dan Flintlock (tembak) lewat aksi UseTool. Menghitung bidikan; server yang menentukan
+-- Klien senjata: Cutlass (pukul) dan Flintlock (tembak) lewat aksi UseTool. Menghitung bidikan; server yang menentukan
 -- kena atau tidak. Aksi gali (TreasureController) memakai input yang sama dan jalan bersamaan.
 -- Kontrak UI final: ScreenGui "WeaponHud" > TextButton "AttackButton" (hanya layar sentuh), Frame "Crosshair".
 

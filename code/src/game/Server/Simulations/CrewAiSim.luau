@@ -77,7 +77,7 @@ local function strengthRows(config: any, ability: Strength.Ability): { SimTypes.
 	end)
 	return {
 		{ Label = "STRENGTH (AVERAGE)", Header = true },
-		{ Label = "Shovel Damage per Second", Value = hit / melee.UseCooldown },
+		{ Label = `{melee.DisplayName} Damage per Second`, Value = hit / melee.UseCooldown },
 		{
 			Label = "Flintlock Damage per Second",
 			Value = ranged.Ranged.Damage * crew.ToolDamageRatio / ranged.UseCooldown,

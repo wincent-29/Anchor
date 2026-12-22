@@ -1,5 +1,5 @@
 --!strict
--- Aksi "Fight" & "Protect": lawan musuh darat dengan paket tool tetap: Flintlock dari jauh, Shovel dari dekat (Weapons).
+-- Aksi "Fight" & "Protect": lawan musuh darat dengan paket tool tetap: Flintlock dari jauh, Cutlass dari dekat (Weapons).
 -- Protect melawan musuh yang mengancam teman yang tumbang.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

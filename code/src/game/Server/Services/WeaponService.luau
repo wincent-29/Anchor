@@ -1,5 +1,5 @@
 --!strict
--- WeaponService: pukulan jarak dekat (Shovel) dan senjata api genggam (Flintlock). Dipanggil CombatActionService.
+-- WeaponService: pukulan jarak dekat (Cutlass) dan senjata api genggam (Flintlock). Dipanggil CombatActionService.
 -- Server menentukan segalanya: tool yang dipegang, cooldown, amunisi (Backpack), asal tembakan (tangan karakter),
 -- dan sasaran. Klien hanya memberi arah bidik + musuh yang dibidik (menutup latensi, divalidasi di sini).
 -- Siaran: Remote "CombatEvent" { Type = "Shot", Shooter, Origin, Position }. Damage lewat CombatService.

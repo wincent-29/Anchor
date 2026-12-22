@@ -4,6 +4,13 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-22 — Dasar Laut, Kaki Pulau, & Air Dangkal yang Terlihat
+- **Tipe:** fitur (baru: `World/Seabed`, `ShoreController`, `Shore/ShoreFoam`, `source/island_foot.py`, `generators/IslandFoot.luau`; diubah: `WorldConfig`, `WaveConfig`, `ShipsConfig`, `WorldService`, `ShipService`, `ShipSimulation`, `SwimSimulation`, `CannonballService`, `OceanRenderer`, `FogController`, `IslandFog`).
+- **Keputusan user:** pulau tidak boleh terlihat mengapung; siluet dasar laut dekat pesisir harus terlihat dari atas air ([[Ref_Shallow_Water_Coast]]).
+- **Isi:** lantai laut di kedalaman 40, lereng pasir + batu + karang di Fortress & semua pulau, paparan dangkal, air jernih hanya di sekitar pemain saat dekat daratan, buih di garis air, kabut saat menyelam. Pemain berjalan keluar-masuk air lewat pantai; kapal berhenti saat haluan menyentuh pasir.
+- ***(AI)*:** semua angka kejernihan, lebar buih, dan kedalaman; air tetap solid selama kubah kabut pulau masih terlihat.
+- **Teruji (Play 1 pemain):** renang keluar-masuk pantai, kapal keluar dermaga & kandas di pantai, kubah kabut, 60 FPS di PC, 0 error skrip. **Belum:** tembakan meriam ke pantai, kapal musuh di dekat pulau, HP, 2+ pemain, dinilai user.
+
 ## 2026-12-22 — Tools Bebas dari Kunci Tema
 - **Tipe:** desain, tanpa perubahan kode (diubah: `AGENTS.md`, [[00_Start_Here]], [[Core_Loop_and_Progression]] 5, [[Systems_and_UX]] 1.1, [[Ship_Components_and_Tools]] 6, [[Content_Workflow]] 4.5).
 - **Keputusan user:** tools boleh bertema fantasi sejak Mode Easy supaya pemain langsung merasakan serunya; kapal, komponen, musuh, class, dan Crew AI tetap terkunci sampai `UnlockedLateGame`.

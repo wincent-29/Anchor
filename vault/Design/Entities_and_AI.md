@@ -41,6 +41,7 @@ Kedua sistem ini **terpisah sepenuhnya** (beda ModuleScript, beda perilaku AI, b
 - Sisanya: melawan musuh darat, menduduki meriam yang punya sasaran dalam jangkauan, atau me-revive (1 guard per orang tumbang).
 - *(AI)* Guard terdekat yang mendapat tugas, dan tugas dipegang beberapa detik supaya tidak bolak-balik. Guard meninggalkan meriam bila dibutuhkan di tempat lain atau bila pemain memintanya.
 - Aggressive Wave tidak bisa menurunkan Fortress di bawah 20%, jadi keadaan "semua menambal" hanya terjadi saat Final Siege.
+- Cara guard bertarung bersama (bergiliran, menutup teman): bagian 3.1.
 - **Musuh darat di Fortress (sudah jalan, greybox):** mendarat di pantai, mengejar pemain & kru AI tanpa batas jarak, dan menjebol gerbang tertutup yang menghalangi ([[Ship_and_Fortress]] 5.4). Yang belum ada: pendaratan otomatis saat wave; sekarang hanya dari panel DEV `Beach Raid`.
 
 ### 1.1 Ship Crew AI di Lapangan (keputusan user 2026-12-18, Planned)
@@ -81,7 +82,7 @@ Kedua sistem ini **terpisah sepenuhnya** (beda ModuleScript, beda perilaku AI, b
 1. **Bertahan hidup:** HP di bawah ambang → mundur ke dekat pemain atau kapal.
 2. **Lindungi yang tumbang:** ada musuh dalam radius dekat teman yang tumbang → lawan musuh itu dulu.
 3. **Revive:** dimulai bila area sudah aman, **atau** sisa waktu tumbang hampir habis (revive darurat walaupun berisiko). Pemain didahulukan daripada AI. Satu target hanya ditolong satu AI.
-4. **Lawan:** musuh yang menyerang pemain > musuh yang menyerang AI > musuh terdekat. AI tidak mengejar lebih jauh dari batas (*leash*) pemain atau titik loot.
+4. **Lawan:** musuh yang menyerang pemain > musuh yang menyerang AI > musuh terdekat, dengan giliran dan peran di bagian 3.1. AI tidak mengejar lebih jauh dari batas (*leash*) pemain atau titik loot.
 5. **Jalankan perintah aktif.**
 - AI yang tumbang bisa di-revive pemain atau AI lain. Bila timer habis, AI muncul lagi di kapal setelah jeda (tidak mati permanen). Treasure yang dibawa jatuh di tempat, sama seperti pemain.
 - Semua angka (radius, ambang HP, *leash*, jeda) ada di `AICrewConfig`.
@@ -143,3 +144,48 @@ Pemicu dan angkanya dari user; angka kekuatan *(AI)*. Semua di `Config.Aggressiv
   - **Manual:** Minigame akurasi bird's-eye di [[Ship_and_Fortress]].
   - **Otomatis:** Didelegasikan ke Cannoneer AI (kapal) atau Garrison NPC (Fort).
 - **Drop Musuh:** Musuh Roaming dan Aggressive Wave menjatuhkan Resource & Treasure sesuai algoritma drop ([[Systems_and_UX]]).
+
+### 3.1 AI Combat Berkelompok (keputusan user 2026-12-22, Planned)
+> Acuan: dua video ksatria AI ala Deepwoken (TikTok @qspfx). Sudah dibedah di sini, tidak perlu dilampirkan lagi. Cara hitung: [[Dynamic_Algorithms]] 4.23.
+
+**Keputusan user:**
+- AI tidak boleh hanya mendekat lalu menyerang pemain terdekat. Mereka bergiliran, mundur sedikit supaya temannya menggantikan, dan membagi sasaran, baik saat mengeroyok satu orang maupun saat team fight.
+- Berlaku untuk **kedua pihak**: musuh, Ship Crew AI, dan guard Fortress. Semuanya memakai taktik penuh, termasuk Skeleton.
+- Mundur dipicu **tekanan tersembunyi**: naik saat kena pukul, turun saat istirahat. Tanpa bar dan tanpa tombol baru.
+- Musuh jarak dekat yang boleh menyerang **satu** pemain bersamaan: Easy **1**, Medium **2**, Hard **3**, Extreme **4**.
+- **Tidak ada peran komandan.** Kapten tetap musuh kuat biasa; koordinasi berjalan tanpa pemimpin.
+
+**Yang diambil dari video:** yang tertekan mundur sambil minta ganti; temannya masuk menggantikan; bila pemain mengejar yang mundur, temannya memotong jalan; yang sudah pulih kembali bertarung. **Tidak diambil:** posture bar, tangkisan, dan perintah kapten.
+
+**Peran dalam kelompok *(AI)*** (berganti terus, bukan jenis musuh):
+
+| Peran | Yang dilakukan | Yang dilihat pemain |
+| :--- | :--- | :--- |
+| `Front` | Menyerang 2–3 kali, lalu memberi giliran | Lawan utama |
+| `Circle` | Mengitari pada jarak 11–15 stud, menyebar, dan mencari sisi kosong | Musuh mengepung, belum menyerang |
+| `Recover` | Mundur ke belakang temannya sampai tenang | Kesempatan mengejar |
+| `Cover` | Berdiri di antara pengejar dan teman yang mundur, atau di depan yang me-revive | Jalan pengejaran tertutup |
+| `Ranged` | Menjaga jarak, bergeser bila temannya menghalangi garis tembak | Penembak di belakang |
+
+**Situasi *(AI)*:**
+- **Mengeroyok satu orang:** giliran berikutnya diutamakan untuk yang berada di sisi berlawanan, jadi pemain terjepit dari dua arah, bukan ditumpuk dari satu arah.
+- **Team fight:** setiap pemain mendapat lawan dulu, baru sisanya menekan yang terpisah dari temannya. Satu pemain tidak dikerumuni selama temannya dibiarkan bebas.
+- **Tinggal satu:** ia menyerang 2 kali, mundur selangkah, lalu menyerang lagi. Ia tidak kabur terus.
+
+**Beda musuh dan tim kita *(AI)*:**
+
+| | Musuh | Crew AI & guard |
+| :--- | :--- | :--- |
+| Batas penyerang per sasaran | 1 / 2 / 3 / 4 menurut mode | 2 di semua mode, **pemain ikut dihitung** supaya AI tidak merebut lawan pemain |
+| Yang dilindungi lebih dulu | Teman yang mundur | Yang me-revive > pemain ber-HP rendah > sesama AI |
+| Saat `Recover` | Menjauh | Crew AI menembak Flintlock bila punya Bullet |
+| HP di bawah 30% | Tetap bergiliran | `Survive` yang sudah ada tetap menang |
+
+**Supaya adil dan mudah dibaca *(AI)*:**
+- Serangan dalam satu kelompok tidak pernah mendarat bersamaan; selalu ada jeda untuk menghindar.
+- Paling banyak satu penyerang dari belakang pemain, dengan ancang-ancang 30% lebih lama dan suara yang jelas.
+- Yang mundur tidak menyerang, tidak memulihkan HP, dan tidak lebih cepat dari pemain. Mengejarnya selalu layak dicoba.
+- Paling banyak separuh kelompok mundur bersamaan, dan satu AI paling sering mundur tiap 8 detik, supaya pertarungan tidak berlarut-larut.
+- Balon teks pendek memberi tahu taktiknya: `"Switch!"`, `"Cover me!"`, `"I got you!"`, `"Get behind them!"`. Skeleton memakai bunyi tulang dan ikon, bukan kata. Paling sering satu balon tiap 3 detik per kelompok.
+
+**Batas:** hanya pertarungan darat. Kapal musuh tetap memakai jalurnya sendiri ([[Dynamic_Algorithms]] 2.2).

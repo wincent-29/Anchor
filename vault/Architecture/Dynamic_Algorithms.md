@@ -53,6 +53,7 @@ Catatan semua algoritma yang membuat permainan menyesuaikan diri: AI musuh, pemb
 | C20 | Bantuan sesi pertama                                         | **Rencana**               | Bagian 4.20                                                                                         |
 | C21 | Pemilih Daily Quest                                          | **Rencana**               | Bagian 4.21                                                                                         |
 | C22 | Deteksi AFK                                                  | **Rencana**               | Bagian 4.22                                                                                         |
+| C23 | AI combat berkelompok (musuh, Crew AI, guard)                | **Rencana**               | Bagian 4.23; [[Entities_and_AI]] 3.1                                                                |
 
 ---
 
@@ -546,6 +547,69 @@ Normal  → kembali seperti biasa
   - Jumlah pemain untuk A4 dan B2 memakai pemain aktif saja.
   - **Celah yang ikut tertutup:** Aggressive Wave hanya datang bila semua pemain dekat kapal. Tanpa aturan ini, satu pemain yang diam di pulau menahan undian terus.
 
+### 4.23 AI Combat Berkelompok (C23)
+- **Desain:** [[Entities_and_AI]] 3.1. Keputusan user: bergiliran, tekanan tersembunyi, batas penyerang 1 / 2 / 3 / 4, berlaku untuk musuh, Crew AI, dan guard, tanpa komandan.
+- **Sekarang:** `LandBrain` memilih sasaran terdekat sendiri-sendiri, jadi semua Skeleton menumpuk di satu pemain. Crew AI (`Actions/Fight`) sama: mendekat dan memukul.
+- **Semua angka di bawah = Saran *(AI)***, kecuali batas penyerang per mode.
+
+**Kelompok** = AI satu pihak yang sedang bertarung di daratan yang sama dan berjarak < 60 stud dari anggota lain. Dibentuk ulang tiap 1 detik. Otak kelompok berjalan tiap 0,25 detik dan hanya memberi **peran + titik tujuan + izin menyerang**; gerak dan pukulan tetap dikerjakan otak masing-masing.
+
+**1. Tekanan** (0–100, per AI):
+```text
+kena pukul        → tekanan += (damage ÷ HP maks × 100) + 10
+1,5 dtk tidak kena → tekanan −= 20 per detik
+tekanan ≥ 70      → minta ganti (Recover)
+tekanan ≤ 20 atau sudah 5 dtk mundur → siap lagi (Circle)
+```
+Contoh: Skeleton 60 HP yang kena Cutlass T1 (18) naik 40 per pukulan, jadi mundur setelah 2 pukulan dan kalah setelah 4. Yang ber-HP besar bertahan lebih lama di depan.
+
+**2. Pilih sasaran** (skor terkecil menang):
+```text
+skor = jarak
+     + 12 × teman yang sudah mengincar sasaran itu
+     − 10 bila sasaran memukul AI ini dalam 3 dtk terakhir
+     − 6  bila sasaran sendirian (tidak ada temannya dalam 20 stud)
+     − 8  bila sasaran lama (supaya tidak bolak-balik)
+```
+Setiap sasaran yang terjangkau mendapat minimal 1 lawan sebelum ada yang mendapat lawan kedua. Yang sudah tumbang tidak diincar.
+
+**3. Izin menyerang** (per sasaran). Hanya pemegang izin (`Front`) yang boleh memukul.
+
+| Mode | Izin jarak dekat (user) | Izin jarak jauh | Jeda antar serangan ke satu pemain |
+| :--- | :---: | :---: | :---: |
+| Easy | 1 | 1 | 1,0 dtk |
+| Medium | 2 | 1 | 0,8 dtk |
+| Hard | 3 | 2 | 0,6 dtk |
+| Extreme | 4 | 2 | 0,45 dtk |
+
+- Izin lepas bila: sudah 2–3 serangan (diacak), tekanan ≥ 70, sudah dipegang 5 detik, atau 2,5 detik tidak bisa menjangkau sasaran.
+- Penerima berikutnya = nilai tertinggi dari `lama menunggu + sudut dari penyerang lain ÷ 45° − tekanan ÷ 25`. Suku sudut inilah yang membuat jepitan.
+- Penggantinya maju **bersamaan** dengan yang mundur, jadi tekanan ke pemain tidak putus. Bila tidak ada pengganti, AI itu mundur selangkah 1,5 detik lalu mengambil izinnya lagi.
+- **Kira-kira hasilnya** (hitungan, belum diuji): Skeleton 12 damage memukul tiap ±1,85 detik. Pemain 100 HP yang diam saja tumbang dalam ±15 / 8 / 5 / 4 detik di Easy / Medium / Hard / Extreme, berapa pun jumlah musuhnya. Sekarang, 6 Skeleton menumpuk = ±3 detik.
+
+**4. Posisi:**
+- `Circle`: titik di lingkaran 11–15 stud mengelilingi sasaran, dibagi rata menurut sudut. Tiap AI mengambil titik terdekatnya, jadi tidak saling menyilang. Sesekali maju 2 stud lalu mundur lagi (gertakan).
+- `Recover`: 18–22 stud dari sasaran, di belakang teman terdekat. Bila mentok (tepi pulau, dinding, batas *leash*), bergeser ke samping.
+- `Cover`: aktif bila pengejar < 10 stud dari yang mundur. AI `Circle` terdekat berdiri di antara keduanya dan **mewarisi izin** yang mundur, jadi batas penyerang tidak terlampaui.
+- `Ranged`: menjaga 25–35 stud; bergeser bila temannya di garis tembak.
+- Semua titik dicek ke tanah dulu, dan sesama AI saling menjauh bila < 4 stud.
+
+**5. Tim kita:**
+- Batas 2 penyerang per musuh. Pemain yang memukul musuh itu dalam 3 detik terakhir memakai 1 tempat.
+- Pemain tidak punya tekanan. AI menutup pemain bila HP-nya < 35% dan ada musuh < 12 stud, atau bila ia sedang me-revive.
+- Kelompok hanya mengatur aksi `Fight` dan `Protect`. Urutan `Survive` > `Revive` > `Protect` > `Fight` dan batas *leash* (4.7) tidak berubah.
+- Guard: hive mind (4.8) menentukan **siapa** yang bertarung, bagian ini menentukan **caranya**.
+
+**6. Pengecualian:**
+- Memukul gerbang tidak butuh izin, tetapi paling banyak 4 musuh per gerbang; sisanya menunggu di lingkaran atau mencari gerbang lain.
+- Mundur tidak dipakai bila anggota yang masih bertarung hanya 1, dan paling banyak separuh kelompok (dibulatkan ke bawah) mundur bersamaan.
+
+**Rencana kode:** `game/Server/Squad/`: `Pressure`, `Targeting`, `Tokens`, `Formation` (hitungan murni, tanpa membaca dunia) + `SquadService` (membentuk kelompok). Dipakai `Enemies/LandBrain`, `CrewAi/Actions/Fight`, dan guard. Angka di `SquadConfig`, teks di `Text.Squad`.
+
+**Urutan yang disarankan:** (1) musuh, (2) Crew AI, (3) guard memakainya sejak awal. Karena guard belum dibuat, langkah 1 sebaiknya sebelum tahap 2 Fortress supaya cara bertarung guard tidak ditulis dua kali.
+
+**Lolos bila:** 1 lawan 6 tidak pernah melewati batas izin; yang tertekan benar-benar diganti; 2 pemain lawan 6 terbagi ke keduanya; tidak ada AI yang jatuh ke laut saat mundur; server tetap ringan dengan 38 musuh ([[World_and_Enemies]] 2).
+
 ---
 
 ## 5. Hubungan Antar Algoritma
@@ -566,6 +630,7 @@ Statistik (B3) ──► Rating & MVP (C2) ──► Hadiah akhir (C3) ◄──
 2. Penyesuaian dihitung saat sesuatu **muncul**, bukan di tengah pertarungan.
 3. Bantuan untuk kru yang lemah lebih kecil di Hard & Extreme.
 4. Pembagian tugas antara tiga penolong kru: C18 mengatur **kapan** musuh datang, C1 mengatur **seberapa sakit** serangannya, dan B1 mengatur **isi drop**.
+5. Jumlah penyerang dan jeda antar serangan milik C23. DDA (C1) hanya boleh mengubah damage musuh darat, bukan jedanya.
 
 ## 6. Yang Perlu Diputuskan User
 1. Bobot rating dan cara memilih MVP (4.2).

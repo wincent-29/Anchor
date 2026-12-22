@@ -33,7 +33,7 @@
 
 | ID | Nama Guard | HP | Senjata | Didapat dari | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TBD` | — | — | — | — | `[ ] Draft` |
+| `TBD` | — | — | — | Pulau Tipe 2 ke atas (orangnya per pulau: [[World_and_Enemies]] 2) | `[ ] Draft` |
 
 ## 4. Buffs Permanen (Lobby & Premium)
 > **Aturan:** Buff **TIDAK** termasuk sistem Gacha Reroll Stats.

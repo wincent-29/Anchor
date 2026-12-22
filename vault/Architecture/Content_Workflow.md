@@ -13,7 +13,7 @@ Begitu user mengajak membuat atau melanjutkan konten (contoh: *"ayo lanjutkan pe
 | 2 | **Olah isian.** Baca `Catatan tambahan` (aturan di 2.1), lalu tulis ringkasan singkat: yang dipahami + pilihan *(AI)* untuk isian kosong. | Baris di `Content_Lists/` + aturan di `Design/` | Hanya bila ada yang saling bertentangan |
 | 3 | **Sketsa.** Lihat 2.2. Ukuran diambil dari Config & greybox yang sudah ada. | Lembar sketsa berlabel | **Tunggu persetujuan user** |
 | 4 | **Model final** di Blender ([[Asset_Pipeline]] D), memakai ukuran dari sketsa. | `.blend` + `.glb` + render | **Tunggu persetujuan user** |
-| 5 | **Pasang:** upload, ganti greybox, isi Config, tes di Studio. Algoritma dinamis berubah = simulasi `SIM` ikut diperbarui. | Konten jalan di game | — |
+| 5 | **Pasang:** upload, ganti greybox, isi Config, tes di Studio. | Konten jalan di game | — |
 | 6 | **Catat:** status di `Content_Lists/`, kontrak di [[Design_Backlog]], [[Changelog]], dan perbarui formulir (2.3). | Vault sinkron | — |
 
 - Revisi kecil yang sudah jelas (contoh: "barrel 1 saja") langsung dikerjakan, lalu lanjut ke langkah berikutnya tanpa persetujuan ulang.
@@ -110,12 +110,14 @@ Didapat berapa sekaligus (Sail & Cannon):
 ### 4.3 Pulau
 ```
 Tipe (1 resource / 2 quest & bangunan / 3 cerita / final):
-Layer muncul:
 Suasana (pilih dari World_Art_Rules bagian 3):
 Landmark (1 saja):
 Besar (kecil / sedang / besar):
-Misi beacon:
-Musuh & jumlah kira-kira:
+Kunci Beacon (Guarded / Missing Gem / Blocked Path) & alasannya:
+Musuh & jumlah:
+Barrel / Crate / pohon buah:
+Jumlah tool & titik galian (X):
+Guard & cara didapat (wajib di Tipe 2+), NPC lain:
 Isi / hadiah khusus:
 Bangunan:
 Kejutan / rahasia:
@@ -245,6 +247,7 @@ Bentuk saat dibawa (peti / gulungan / balok, dll.):
 | 2026-12-22 | Tool & Senjata | Pilihan amunisi (`Arrow`, charge) dan jumlah stack skill, dari catatan user untuk 25 tool baru |
 | 2026-12-20 | Tool & Senjata | Isian gaya gerak, efek, & suara ditambah karena terpaksa ditanyakan terpisah untuk Cutlass |
 | 2026-12-15 | Tool, Tier Tool (baru), Ship Component Sesi (baru) | Tool punya 3 tier dengan active skill opsional di Tier 3, dan kapal bisa diperkuat selama sesi. Isian "Tier & layer ditemukan" dihapus karena tier mengikuti urutan pulau |
+| 2026-12-22 | Pulau | `Layer muncul` dihapus (tipe tidak tergantung layer). Kunci Beacon, jumlah container/tool/X, dan guard ditambah. Alur baru: user memilih ide, agen langsung mengisi rinciannya. Chained Island ditulis sebagai satu tabel per cerita |
 | 2026-12-19 | Pulau | Sketsa gambar diganti layout polos di dalam game (2.4) |
 
 ## 6. Contoh Terisi (`StarterShip`)

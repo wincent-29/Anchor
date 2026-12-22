@@ -25,15 +25,15 @@ Struktur Layer (3 Layer):        Contoh Hasil Generate:
 ## 2. Algoritma Map Generation
 1. Tentukan total jumlah layer berdasarkan **Game Mode** yang dipilih ([[World_and_Enemies]]): **Easy = 3 Layer**, **Medium = 3 Layer**, **Hard = 4 Layer**, **Extreme = 4 Layer**.
 2. Tentukan kuota `[I]` (pulau) dan `[~]` (lautan kosong) per layer sesuai Game Mode, lalu acak posisinya dalam cincin masing-masing.
-3. **Smart Prefab Placement:** Isi setiap grid `[I]` dari daftar prefab pulau secara terkontrol — hindari menempatkan prefab pulau yang identik bersebelahan dan sesuaikan tingkat kesulitan/kualitas dengan nomor layer (makin luar makin bagus & berbahaya).
+3. **Smart Prefab Placement:** Isi setiap grid `[I]` dari daftar prefab pulau secara terkontrol — hindari menempatkan prefab pulau yang identik bersebelahan dan tetap acak tetapi merata. Tipe pulau **tidak** lagi tergantung layer (keputusan user 2026-12-22); layer luar tetap lebih sulit lewat jumlah dan HP musuh.
 
 ### 2.1 Detail Algoritma Implementasi *(AI)*
 - **Koordinat:** axial `(q, r)` pointy-top (`GameShared/HexGrid`). Layer `N` = cincin berjarak `N - 1`. Dunia: `x = R·√3·(q + r/2)`, `z = R·1.5·r`, dengan `R = Config.World.Map.HexRadius = 960` stud (peta 4 layer ≈ 12.000 stud; 3× lebih jauh sejak 2026-12-19, keputusan user).
 - **Seed deterministik:** server membuat 1 seed per sesi (`Workspace.MapSeed`; `Map.DebugSeed` untuk mengulang peta). Generator (`GameServer/Map/MapGenerator`) hanya menghasilkan **data** lalu `WorldService` membangun Instance-nya.
 - **Final Island dulu:** dipilih acak di layer terluar; 2 tetangga cincinnya dipaksa `[~]` (ruang vessel penjaga). Final ikut dihitung di kuota layer terluar.
 - **Penempatan pulau menyebar:** sel dipilih satu per satu dengan bobot `1 / (1 + tetanggaPulau × 1.6)` (tetangga dari layer dalam dihitung setengah) agar pulau tidak bergerombol di satu sisi.
-- **Tipe per layer (bobot):** Layer 2 → T1 75% / T2 25%; Layer 3 → T1 35% / T2 40% / T3 25%; Layer 4 → T1 10% / T2 45% / T3 45%.
-- **Chained Island:** 1 rantai berisi 2–3 pulau (urutan acak), dijamin memuat Tipe 3 (bila tidak ada, satu pulau di layer terluar dinaikkan ke Tipe 3). Ditandai Attribute `ChainIndex`.
+- **Tipe pulau (keputusan user 2026-12-22):** T1 50% / T2 30% / T3 20%, **sama di semua layer**. Tidak berlaku untuk Final Island dan pulau Chained Island.
+- **Chained Island (keputusan user 2026-12-22):** maksimal 1 cerita per peta, **ditentukan sebelum** tipe pulau lain diundi. Satu cerita = paket pulau khusus dengan tipe tetap (misal `1→3→2`) yang tidak pernah muncul sendiri. *(AI)* Ditempatkan urut dari layer dalam ke luar. Data: `WorldConfig.Map.Chain.Stories`; ditandai Attribute `ChainId` & `ChainIndex`.
 - **Smart Prefab:** prefab yang sama dengan tetangga dicoret, lalu dipilih yang paling jarang dipakai. Pusat pulau digeser acak di dalam sel (tetap aman dari tepi sel) + rotasi acak agar tidak kaku.
 
 ### 2.2 Standar Visual Pulau, Terrain & Vegetasi
@@ -76,7 +76,8 @@ Struktur Layer (3 Layer):        Contoh Hasil Generate:
 ## 4. Klasifikasi Pulau & Aturan Kumulatif
 - **Isi Dasar Pulau:**
   - **Wajib ada:** Container resource (Wood, Food, Cannonball, Bullet), **1 Treasure Map tersembunyi**, & musuh darat.
-  - **Opsional/Acak:** Tools (di *fixed spawn spots* yang bisa zonk atau berisi tool acak; tier-nya menurut urutan pulau, bagian 4.2), Treasure, musuh laut (vessel), dan [[Entities_and_AI|Fortress Garrison NPC]] untuk diselamatkan.
+  - **Wajib di Tipe 2 ke atas (keputusan user 2026-12-22):** [[Entities_and_AI|Fortress Garrison NPC]] (guard), didapat lewat Interact, diselamatkan, atau quest. *(AI)* Tipe 2 = 1, Tipe 3 = 2.
+  - **Opsional/Acak:** Tools (di *fixed spawn spots* yang bisa zonk atau berisi tool acak; tier-nya menurut urutan pulau, bagian 4.2), Treasure, dan musuh laut (vessel).
 - **Aturan Kumulatif (Wajib):** Pulau dengan tipe/angka lebih tinggi **harus** memiliki area, resource, treasure, musuh, dan peluang spawn lebih besar **serta** mewarisi mekanik/gimmick dari tipe pulau di bawahnya.
 
 | Klasifikasi | Karakteristik Utama |
@@ -84,8 +85,8 @@ Struktur Layer (3 Layer):        Contoh Hasil Generate:
 | **Lautan Kosong `[~]`** | Area perairan terbuka untuk navigasi, musuh roaming, dan Random Events. |
 | **Pulau Tipe 1** | Pulau kecil fokus resource; tools jarang, treasure minimal. |
 | **Pulau Tipe 2** | Memiliki quest untuk hadiah resource/treasure/tools dan/atau struktur bangunan *man-made*. |
-| **Pulau Tipe 3** | Event/cerita lebih panjang & seru (contoh: membantu peradaban yang sedang diserang). |
-| **Chained Island** | Quest/cerita berlanjut melintasi beberapa pulau (**maksimal 1 rantai per sesi**). Urutan bebas (misal `1→3→2`, `3→3→1`, `1→1→3`) asalkan melibatkan minimal satu Tipe 3. |
+| **Pulau Tipe 3** | Event/cerita lebih panjang & seru (contoh: membantu peradaban yang sedang diserang). **Berdiri sendiri**; tidak otomatis bagian dari Chained Island (keputusan user 2026-12-22). |
+| **Chained Island** | Satu cerita melintasi beberapa pulau (**maksimal 1 per sesi**). Pulaunya khusus untuk cerita itu dan **tidak bisa berdiri sendiri**. Urutan bebas (misal `1→3→2`) asalkan memuat minimal satu Tipe 3. Daftar: [[World_and_Enemies]] 2. |
 | **Final Island** | Di layer terluar; **terkunci** sampai seluruh pulau lain dijelajahi. Dijaga banyak musuh vessel. Tujuan: mengambil tools tier tertinggi, serta menyalakan Beacon yang **melemahkan boss Final Siege & armadanya** dan membuka opsi memanggil Final Siege (bagian 5). |
 
 ### 4.1 Pembagian Isi Pulau (keputusan user 2026-12-13)
@@ -114,7 +115,7 @@ Peluang tier tool dibagi menurut **urutan pulau yang dikunjungi kru**, bukan lay
   | Mode | Jumlah pulau | Awal / Tengah / Akhir |
   | :--- | :---: | :---: |
   | Easy | 9 | 4 / 3 / 2 |
-  | Medium | 11 | 4 / 5 / 2 |
+  | Medium | 12 | 5 / 5 / 2 |
   | Hard | 21 | 8 / 9 / 4 |
   | Extreme | 23 | 9 / 9 / 5 |
 
@@ -129,6 +130,9 @@ Peluang tier tool dibagi menurut **urutan pulau yang dikunjungi kru**, bukan lay
 
 ## 5. Beacon, Panel Misi Pulau & Hex Map UI
 - **Beacon Pulau:** Penanda progres; menyala setelah requirement pulau selesai (bervariasi dari membersihkan musuh hingga mengalahkan armada). *(AI)* Sementara requirement = tahan `ProximityPrompt` 3 detik (divalidasi server: layer terbuka, jarak, status) sampai misi pulau dibuat.
+- **Syarat Beacon harus masuk akal (keputusan user 2026-12-22):** harus ada alasan fisik kenapa monolith belum bisa dinyalakan; misi yang tidak berhubungan (misal sekadar memperbaiki pelabuhan) bukan syarat.
+  - **Tipe 1:** selalu pertarungan. **Tipe 2:** pertarungan, boleh ditambah syarat yang masuk akal, misalnya mencari Gem yang hilang lalu membawanya ke monolith. **Tipe 3:** Beacon lebih sulit dicapai dan baru terbuka lewat quest.
+  - *(AI)* Tiga jenis kunci: `Guarded`, `Missing Gem`, `Blocked Path` ([[World_and_Enemies]] 2.0).
 - **Bentuk Beacon (keputusan user 2026-12-19):** monolith menara suar dari balok batu polos, tanpa ukiran atau hiasan. Magis hanya saat menyala: celah antar balok bercahaya, api biru kehijauan, pilar cahaya ke langit, dan gelombang yang mendorong kabut keluar. Ini pengecualian dari tema Pirate Murni; musuh, kapal, & bangunan tetap mengikuti tema.
   - *(AI)* Warna batu bisa mengikuti tema pulau; Final Island 1,3× lebih besar dan apinya ungu. Angka: `BeaconConfig`.
 - **Beacon Final Island (keputusan user 2026-12-15, Planned):** menyalakannya **melemahkan boss di Final Siege** sekaligus **membuka opsi bagi kru untuk memanggil Final Siege sendiri** (`Summon Siege` *(AI)*) tanpa menunggu Global Timer habis (keputusan user 2026-12-18). Menyalakan Beacon tidak langsung memulai Final Siege.

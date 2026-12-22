@@ -111,7 +111,7 @@
 - **Upgrade:** naik satu tier setiap kali di **Blacksmith** ([[Ship_and_Fortress]] bagian 5.1) dengan **Upgrade Material + Gold**.
 - **Upgrade Material** (nama in-game `Iron Ingot` *(AI)*): **satu jenis untuk semua tool**. Perilakunya sama seperti resource lain: masuk Backpack, bisa ditumpuk, dan disimpan di stok kapal/Fort.
   - *(AI)* Isi 1 stack: Backpack 5, stok kapal 20. Sumber: container pulau (jarang), jatuhan musuh, dan makin sering di tahap pulau akhir. Tidak dijual Merchant, supaya penjelajahan tetap berarti.
-  - Jumlah per pulau diatur supaya tiap pemain realistis punya satu senjata emas sebelum Final Siege, juga di Easy yang hanya 9 pulau. Periksa di `SIM` saat Blacksmith dibuat.
+  - Jumlah per pulau diatur supaya tiap pemain realistis punya satu senjata emas sebelum Final Siege, juga di Easy yang hanya 9 pulau. Hitung lagi saat Blacksmith dibuat.
 - **Biaya awal:** T1 → T2 = 2 material + 100 Gold; T2 → T3 = 3 + 175; T3 → T4 = 5 + 300 (total 10 material + 575 Gold). *(AI)* Dibayar pemilik tool, karena Gold terpisah per pemain. Material boleh diambil dari Backpack dan stok kapal yang bersandar di dekat Blacksmith.
 - *(AI)* Tool hasil upgrade mengikuti aturan yang sama dengan tool temuan bertier sama, termasuk jatuh saat mati. Tool bawaan (Cutlass, Shovel) boleh di-upgrade; bila jatuh, pemain tetap punya versi Tier 1-nya.
 - *(AI)* Tool temuan yang tier-nya sama atau lebih rendah bisa dilebur menjadi 1 Upgrade Material, jadi tidak ada temuan yang sia-sia.

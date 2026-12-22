@@ -6,19 +6,19 @@
 Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar dengan satu kapal menaklukkan lautan hexagonal berlapis sambil mempertahankan Fortress sampai **Final Siege**. Arsitektur **2-Place**: **Lobby** (16 pemain) → **Main Game** (private server per kru). Indeks GDD: [[00_Start_Here]].
 
 ## 2. Posisi Sekarang
-- **25 tool baru disetujui** + resource `Arrow` & `Iron Jaw Trap`, stack skill ([[Ship_Components_and_Tools]] 6.2, [[Systems_and_UX]] 1 & 1.1). User minta **dicatat saja dulu**: formulir & sketsa menunggu permintaan user.
+- **Pulau (2026-12-22):** peluang tipe 50/30/20 di semua layer dan 1 Chained Island per peta (paket pulau khusus) **sudah jalan greybox**. 6 Tipe 1, 6 Tipe 2, 4 Tipe 3, dan 3 cerita rantai **terpilih & dirinci** di [[World_and_Enemies]] 2; menunggu penilaian user, belum ada layout, misi, musuh baru, atau guard-nya.
+- **25 tool baru disetujui** ([[Ship_Components_and_Tools]] 6.2): dicatat saja dulu; formulir & sketsa menunggu permintaan user.
 - Tools fantasi sejak Mode Easy ([[Systems_and_UX]] 1.1) & aturan baku animasi, VFX, SFX ([[Combat_Feel_Rules]]): **ketiganya baru di vault, belum ada kodenya**. Pola kode wajib (`ActionServer`, `Interaction`, `Safe`, `WalkSpeed`, `OnMember`): [[Code_Map]].
 - **Dasar laut & pesisir** terpasang di Main Game ([[System_Notes]] "Dasar laut & pesisir"), dan **Terrain Water Roblox dihapus di kedua place** (BUG-006; jangan diisi lagi). Menunggu penilaian user; Main Game perlu **Save Place** (`IslandFoot` rev 3).
-- Showcase sihir **Arcane Staff** di place design (`src/magiclab`), menunggu penilaian user. **Jangan dipasang ke Main Game.** Resep: [[Animation_VFX_SFX_Workflow]] 9.
-- **Cutlass + Slash Dash** (tombol `R`) kini **senjata bawaan T1**; di pulau mulai T2. **Shovel hanya menggali.** Menunggu penilaian user. Angka di `ToolsConfig` & `ToolSkillsConfig`.
+- **Arcane Staff** hanya di place design (`src/magiclab`), jangan dipasang ke Main Game. Resep: [[Animation_VFX_SFX_Workflow]] 9.
+- **Cutlass + Slash Dash** (tombol `R`) = senjata bawaan T1; di pulau mulai T2. **Shovel hanya menggali.**
 - Fortress mulai **terbengkalai** dan berganti ke versi bersih saat Beacon-nya menyala ([[System_Notes]] "Fortress terbengkalai"). Menunggu penilaian user. **Contoh di place design masih model lama:** `pull` dulu, lalu `push(true)` + pasang ulang aset + `preview`.
-- **Monolith Beacon** terpasang di Fortress (halaman bawah) & semua pulau ([[System_Notes]] "Beacon / monolith"); menunggu penilaian user, terutama suaranya. **Place design belum tahu letak Beacon yang baru:** sebelum dipakai lagi, `push(true)` dulu (bila `pull` menolak karena ada editan user, tanya user).
-- **Retakan universal** (`World/DamageMark`) terpasang; menunggu penilaian user soal ukurannya.
+- **Monolith Beacon** terpasang ([[System_Notes]] "Beacon / monolith"). **Place design belum tahu letaknya:** `push(true)` dulu sebelum dipakai (bila `pull` menolak karena ada editan user, tanya user).
 - Semua model wajib lolos `source/zfight.py` ([[World_Art_Rules]] 1.1); model Lobby & kapal belum diperiksa. Place ketiga `design` berisi Fortress yang bisa digeser user; bila user bilang **"sync"**, ikuti [[Rojo_and_MCP_Workflow]] 5. Meriam, Merchant, dan tiang bangunan masih greybox.
 - **Border Lobby & kapal** terpasang ([[System_Notes]] 1), menunggu penilaian user. Tambalan celah bukit timur hanya ada di Studio: user perlu **Save Place**.
 - **Lobby, sudah jalan:** pulau & bangunan 3D, dermaga 16 slip, Play Menu + Staging + teleport ke Main Game, HUD, Shop 3D tab Ship (pembelian belum ada), Sprint.
 - **Lobby, belum ada:** NPC, data leaderboard & patung (`LB-17`), Training Dummy (`LB-18`), teleport `My Ship`/`Main Hub` (`LB-19`), pembelian di Shop.
-- **Main Game, sudah jalan (greybox):** kapal & ombak, peta hex, Beacon (model final), kabut, resource & panel slot, Treasure, isi pulau, Merchant & Gold, combat (meriam, hull, senjata, musuh), Aggressive Wave, HP, bangunan & gerbang Fortress ([[Ship_and_Fortress]] 5.3–5.4), tumbang & revive, Ship Crew AI tahap 1, skala kru, mode aktivitas, panel DEV (`F2`) & SIM (`F3`).
+- **Main Game, sudah jalan (greybox):** kapal & ombak, peta hex, Beacon (model final), kabut, resource & panel slot, Treasure, isi pulau, Merchant & Gold, combat (meriam, hull, senjata, musuh), Aggressive Wave, HP, bangunan & gerbang Fortress ([[Ship_and_Fortress]] 5.3–5.4), tumbang & revive, Ship Crew AI tahap 1, skala kru, mode aktivitas, panel DEV (`F2`). Panel SIM sudah dihapus (keputusan user), jangan dibuat lagi.
 - **Main Game, belum ada:** Final Siege & boss (kondisi menang/kalah), kembali ke Lobby, guard Fortress, Blacksmith, Shipwright, misi Beacon, event laut, Black Pearl Chest, sinematik layer terbuka, sisa Crew AI ([[Dynamic_Algorithms]] 4.7).
 - **Multiplayer Scaling** jangan ditandai selesai tanpa persetujuan user.
 
@@ -29,10 +29,10 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 - **Animasi, VFX, SFX, musuh organik masih coba-coba:** setiap selera user dicatat di Log Gaya. **Cutlass** belum punya model pedang & ayunan biasa (`GM-27`).
 - **Usulan, tunggu persetujuan user:** kolam lampu efek + `VfxConfig`, lalu pasang di meriam, pukulan kena, dan Slash Dash ([[Combat_Feel_Rules]] 8).
 - Revisi model Fortress: [[System_Notes]] "Model Fortress". SFX gerbang belum ada.
-- **Menunggu penilaian user** (rincian & file Config-nya di [[System_Notes]] 4): model Fortress, Shop 3D, kapal awal, laut, dunia Lobby, skala kru, kabut, combat, revive, Aggressive Wave, Crew AI, Cutlass, Arcane Staff.
+- **Menunggu penilaian user** (rincian & file Config-nya di [[System_Notes]] 4): model Fortress, Shop 3D, kapal awal, laut, dunia Lobby, skala kru, kabut, combat, revive, Aggressive Wave, Crew AI, Cutlass, Arcane Staff, Beacon (suara), retakan.
 - **Butuh user:** keputusan juri AI pendengar untuk SFX (OpenRouter, berbayar); tes teleport live 1–2 pemain; batas pemain Main Game 50 → 8 di Creator Dashboard; titik spawn pulau dari `SPAWN POINTS`; pilihan Mastery Cutlass; formulir skill Flintlock, component, dan Role ([[Content_Workflow]]).
 - **Belum dites:** simpan data & teleport di server live setelah audit, 3+ pemain, HP & gamepad, mode selain Easy.
-- **Antrian agen:** `LB-18`, UI Hall of Fame (Figma, Style C), NPC Lobby, `LobbyStation` & `LB-19`. Urutan yang disepakati: guard → Final Siege → layout pulau Tipe 1 (dibuat di place design).
+- **Antrian agen:** `LB-18`, UI Hall of Fame (Figma, Style C), NPC Lobby, `LobbyStation` & `LB-19`. Urutan yang disepakati: guard → Final Siege → layout polos pulau terpilih, mulai Tipe 1 (di place design, [[Content_Workflow]] 2.4).
 - **Desain siap, belum ada kode:** Blacksmith + Upgrade Material ([[Systems_and_UX]] 1.1), Shipwright Fortress ([[Ship_and_Fortress]] 5.1–5.2).
 
 ## 4. Cara Kerja Praktis

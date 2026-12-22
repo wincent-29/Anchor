@@ -14,45 +14,45 @@ Catatan semua algoritma yang membuat permainan menyesuaikan diri: AI musuh, pemb
 
 ## 1. Ringkasan Status
 
-| #   | Algoritma                                                    | Status                    | Letak kode / desain                                                                                 | Simulasi (bagian 8)              |
-| :-- | :----------------------------------------------------------- | :------------------------ | :-------------------------------------------------------------------------------------------------- | :------------------------------- |
-| A1  | AI musuh darat                                               | **Sudah jalan** (greybox) | `Server/Enemies/LandBrain`                                                                          | Tidak perlu (perilaku AI)        |
-| A2  | AI kapal musuh                                               | **Sudah jalan** (greybox) | `Server/Enemies/ShipBrain`                                                                          | Tidak perlu (perilaku AI)        |
-| A3  | Waktu datang Aggressive Wave (aman + undian)                 | **Sudah jalan** (greybox) | `Utils/RisingRoll`                                                                                  | Tab `Wave Timing`                |
-| A4  | Kekuatan Aggressive Wave                                     | **Sudah jalan** (greybox) | `Server/Waves/WaveStrength`                                                                         | Tab `Wave`                       |
-| A5  | Alur Aggressive Wave                                         | **Sudah jalan** (greybox) | `AggressiveWaveService`                                                                             | Tidak perlu (alur)               |
-| A6  | Pembuatan peta hex                                           | **Sudah jalan**           | `Server/Map/MapGenerator`                                                                           | Tab `Loot` & `Enemies`           |
-| A7  | Jumlah isi pulau menurut mode, layer, & keberuntungan        | **Sudah jalan** (greybox) | `Server/World/IslandPlanner`                                                                        | Tab `Loot` & `Enemies`           |
-| A8  | Kemunculan musuh per layer                                   | **Sudah jalan** (greybox) | `EnemyService`, `EnemyShipService`                                                                  | Tab `Enemies`                    |
-| A9  | Kerusakan, kebocoran, & pemulihan kapal                      | **Sudah jalan** (greybox) | `HullService`                                                                                       | Belum ada                        |
-| A10 | Algoritma pendukung (meriam, bidikan, Gold, merchant, ombak) | **Sudah jalan**           | Bagian 2.10                                                                                         | Belum ada                        |
-| B1  | Isi drop menurut kesulitan, mode, & stok pemain              | **Sebagian**              | Stok pemain belum dihitung                                                                          | Sebagian: tab `Loot` & `Enemies` |
-| B2  | Multiplayer Scaling                                          | **Sebagian**              | Semua bagian jalan (greybox) di `Server/CrewScaling`; angka belum disetujui & belum dites 2+ pemain | Tab `Loot`, `Enemies`, `Wave`    |
-| B3  | Statistik & streak pemain                                    | **Sebagian**              | Hasil match belum pernah dicatat                                                                    | -                                |
-| B4  | Tier tool menurut urutan pulau                               | **Sudah jalan** (greybox) | `Server/World/ToolRoller` + `ToolDropService`                                                       | Tab `Loot`                       |
-| C1  | Dynamic Difficulty (DDA)                                     | **Rencana**               | Baru ada batas 10% di Config                                                                        | -                                |
-| C2  | Skor rating & MVP pemain                                     | **Rencana**               | [[Systems_and_UX]] 5                                                                                | -                                |
-| C3  | Hadiah akhir sesi (Pearl & EXP)                              | **Rencana**               | [[Core_Loop_and_Progression]] 4                                                                     | -                                |
-| C4  | Friendship Buff                                              | **Rencana**               | [[Systems_and_UX]] 6                                                                                | -                                |
-| C5  | Pro-rata Quickjoin & penalti leaver                          | **Rencana**               | [[Systems_and_UX]] 4                                                                                | -                                |
-| C6  | Quickjoin & SOS Beacon                                       | **Rencana**               | [[Systems_and_UX]] 4                                                                                | -                                |
-| C7  | Ship Crew AI                                                 | **Sebagian**              | Tahap 1 (greybox) di `Server/CrewAi`; sisa pekerjaan di 4.7                                         | Tab `Crew AI`                    |
-| C8  | Guard Fortress & hive mind                                   | **Rencana**               | [[Entities_and_AI]] 1.2                                                                             | Tab `Fortress` (nanti)           |
-| C8b | HP Fortress per bagian, retakan, & bangunan                  | **Sudah jalan** (greybox) | `World/Compartments`, `Fort/FortMath`; bagian 4.8b                                                  | Tab `Fortress`                   |
-| C9  | Final Siege & boss                                           | **Rencana**               | [[Entities_and_AI]] 2                                                                               | -                                |
-| C10 | Event laut (badai, kabut tebal, Kraken)                      | **Rencana**               | [[Map_and_Exploration]] 6                                                                           | -                                |
-| C11 | Gacha Reroll Stats & Proficiency                             | **Rencana**               | [[Core_Loop_and_Progression]] 6                                                                     | -                                |
-| C12 | Stok Crew AI bergilir                                        | **Rencana**               | [[Entities_and_AI]] 1                                                                               | -                                |
-| C13 | Black Pearl Chest                                            | **Rencana**               | [[Map_and_Exploration]] 5                                                                           | -                                |
-| C14 | Hall of Fame                                                 | **Rencana**               | [[Systems_and_UX]] 5                                                                                | -                                |
-| C15 | Tutorial kontekstual                                         | **Rencana**               | [[Systems_and_UX]] 3                                                                                | -                                |
-| C16 | Misi Beacon menurut tipe pulau                               | **Rencana**               | [[Map_and_Exploration]] 5                                                                           | -                                |
-| C17 | Tarif Paid Courier                                           | **Ditunda** (pasca-MVP)   | [[Systems_and_UX]] 1                                                                                | -                                |
-| C18 | Pengatur tempo pertempuran                                   | **Rencana**               | Bagian 4.18                                                                                         | -                                |
-| C19 | Anti-sial tool                                               | **Rencana**               | Bagian 4.19                                                                                         | -                                |
-| C20 | Bantuan sesi pertama                                         | **Rencana**               | Bagian 4.20                                                                                         | -                                |
-| C21 | Pemilih Daily Quest                                          | **Rencana**               | Bagian 4.21                                                                                         | -                                |
-| C22 | Deteksi AFK                                                  | **Rencana**               | Bagian 4.22                                                                                         | -                                |
+| #   | Algoritma                                                    | Status                    | Letak kode / desain                                                                                 |
+| :-- | :----------------------------------------------------------- | :------------------------ | :-------------------------------------------------------------------------------------------------- |
+| A1  | AI musuh darat                                               | **Sudah jalan** (greybox) | `Server/Enemies/LandBrain`                                                                          |
+| A2  | AI kapal musuh                                               | **Sudah jalan** (greybox) | `Server/Enemies/ShipBrain`                                                                          |
+| A3  | Waktu datang Aggressive Wave (aman + undian)                 | **Sudah jalan** (greybox) | `Utils/RisingRoll`                                                                                  |
+| A4  | Kekuatan Aggressive Wave                                     | **Sudah jalan** (greybox) | `Server/Waves/WaveStrength`                                                                         |
+| A5  | Alur Aggressive Wave                                         | **Sudah jalan** (greybox) | `AggressiveWaveService`                                                                             |
+| A6  | Pembuatan peta hex                                           | **Sudah jalan**           | `Server/Map/MapGenerator`                                                                           |
+| A7  | Jumlah isi pulau menurut mode, layer, & keberuntungan        | **Sudah jalan** (greybox) | `Server/World/IslandPlanner`                                                                        |
+| A8  | Kemunculan musuh per layer                                   | **Sudah jalan** (greybox) | `EnemyService`, `EnemyShipService`                                                                  |
+| A9  | Kerusakan, kebocoran, & pemulihan kapal                      | **Sudah jalan** (greybox) | `HullService`                                                                                       |
+| A10 | Algoritma pendukung (meriam, bidikan, Gold, merchant, ombak) | **Sudah jalan**           | Bagian 2.10                                                                                         |
+| B1  | Isi drop menurut kesulitan, mode, & stok pemain              | **Sebagian**              | Stok pemain belum dihitung                                                                          |
+| B2  | Multiplayer Scaling                                          | **Sebagian**              | Semua bagian jalan (greybox) di `Server/CrewScaling`; angka belum disetujui & belum dites 2+ pemain |
+| B3  | Statistik & streak pemain                                    | **Sebagian**              | Hasil match belum pernah dicatat                                                                    |
+| B4  | Tier tool menurut urutan pulau                               | **Sudah jalan** (greybox) | `Server/World/ToolRoller` + `ToolDropService`                                                       |
+| C1  | Dynamic Difficulty (DDA)                                     | **Rencana**               | Baru ada batas 10% di Config                                                                        |
+| C2  | Skor rating & MVP pemain                                     | **Rencana**               | [[Systems_and_UX]] 5                                                                                |
+| C3  | Hadiah akhir sesi (Pearl & EXP)                              | **Rencana**               | [[Core_Loop_and_Progression]] 4                                                                     |
+| C4  | Friendship Buff                                              | **Rencana**               | [[Systems_and_UX]] 6                                                                                |
+| C5  | Pro-rata Quickjoin & penalti leaver                          | **Rencana**               | [[Systems_and_UX]] 4                                                                                |
+| C6  | Quickjoin & SOS Beacon                                       | **Rencana**               | [[Systems_and_UX]] 4                                                                                |
+| C7  | Ship Crew AI                                                 | **Sebagian**              | Tahap 1 (greybox) di `Server/CrewAi`; sisa pekerjaan di 4.7                                         |
+| C8  | Guard Fortress & hive mind                                   | **Rencana**               | [[Entities_and_AI]] 1.2                                                                             |
+| C8b | HP Fortress per bagian, retakan, & bangunan                  | **Sudah jalan** (greybox) | `World/Compartments`, `Fort/FortMath`; bagian 4.8b                                                  |
+| C9  | Final Siege & boss                                           | **Rencana**               | [[Entities_and_AI]] 2                                                                               |
+| C10 | Event laut (badai, kabut tebal, Kraken)                      | **Rencana**               | [[Map_and_Exploration]] 6                                                                           |
+| C11 | Gacha Reroll Stats & Proficiency                             | **Rencana**               | [[Core_Loop_and_Progression]] 6                                                                     |
+| C12 | Stok Crew AI bergilir                                        | **Rencana**               | [[Entities_and_AI]] 1                                                                               |
+| C13 | Black Pearl Chest                                            | **Rencana**               | [[Map_and_Exploration]] 5                                                                           |
+| C14 | Hall of Fame                                                 | **Rencana**               | [[Systems_and_UX]] 5                                                                                |
+| C15 | Tutorial kontekstual                                         | **Rencana**               | [[Systems_and_UX]] 3                                                                                |
+| C16 | Misi Beacon menurut tipe pulau                               | **Rencana**               | [[Map_and_Exploration]] 5                                                                           |
+| C17 | Tarif Paid Courier                                           | **Ditunda** (pasca-MVP)   | [[Systems_and_UX]] 1                                                                                |
+| C18 | Pengatur tempo pertempuran                                   | **Rencana**               | Bagian 4.18                                                                                         |
+| C19 | Anti-sial tool                                               | **Rencana**               | Bagian 4.19                                                                                         |
+| C20 | Bantuan sesi pertama                                         | **Rencana**               | Bagian 4.20                                                                                         |
+| C21 | Pemilih Daily Quest                                          | **Rencana**               | Bagian 4.21                                                                                         |
+| C22 | Deteksi AFK                                                  | **Rencana**               | Bagian 4.22                                                                                         |
 
 ---
 
@@ -175,23 +175,16 @@ Persediaan mengubah Easy dari 1 ke 3 kapal, sedangkan Hard tetap 2 kapal.
 - Setelah selesai, waktu aman (A3) mulai lagi.
 
 ### 2.6 Pembuatan Peta Hex (A6)
-**Tujuan:** peta berbeda tiap sesi, pulau menyebar rata, dan makin luar makin berbahaya. Seed yang sama selalu menghasilkan peta yang sama.
+**Tujuan:** peta berbeda tiap sesi, dan pulau menyebar rata. Kesulitan per layer datang dari jumlah & HP musuh (2.7, 2.8), bukan dari tipe pulau. Seed yang sama selalu menghasilkan peta yang sama.
 **Config:** `WorldConfig.Map` dan `ModesConfig`. Penjelasan lengkap: [[Map_and_Exploration]] 2.1.
 
 1. Final Island dipilih acak di layer terluar; 2 sel di sebelahnya dikosongkan.
 2. Pulau lain dipilih satu per satu dengan bobot `1 ÷ (1 + tetanggaPulau × 1,6)`. Tetangga di layer dalam dihitung setengah.
-3. Tipe pulau diundi menurut layer:
-
-| Layer | Tipe 1 | Tipe 2 | Tipe 3 |
-| :---: | :---: | :---: | :---: |
-| 2 | 75% | 25% | 0% |
-| 3 | 35% | 40% | 25% |
-| 4 | 10% | 45% | 45% |
-
-4. Satu rantai 2–3 pulau dibuat dan dijamin memuat Tipe 3. Baru berupa tanda; ceritanya belum ada.
+3. Satu cerita Chained Island dipilih dan pulaunya langsung ditempatkan, urut dari layer dalam ke luar. Tipe & prefab-nya tetap menurut cerita (`WorldConfig.Map.Chain.Stories`).
+4. Tipe pulau lainnya diundi: Tipe 1 50%, Tipe 2 30%, Tipe 3 20%, sama di semua layer.
 5. Prefab yang sama dengan tetangga dihindari, lalu dipilih yang paling jarang dipakai.
 
-Jumlah pulau per layer mengikuti mode: Easy 3/6, Medium 4/7, Hard 4/7/10, Extreme 4/8/11.
+Jumlah pulau per layer mengikuti mode: Easy 3/6, Medium 4/8, Hard 4/7/10, Extreme 4/8/11.
 
 ### 2.7 Jumlah Isi Pulau (A7)
 **Tujuan:** container, tool, tanda X, dan musuh darat terasa adil tetapi tidak bisa ditebak. Ini algoritma resource berdasarkan mode yang sudah ada sekarang.
@@ -311,7 +304,7 @@ Cannonball per kapal = angka dasar × pengali resource;  HP per Wood = 30 ÷ pen
 - Kebutuhan Cannonball & Wood tidak punya angka sendiri: otomatis mengikuti skala loot. `CrewFactor` tetap membuat wave kru besar lebih kuat.
 - Tier tertinggi `Legendary Chest` (1200 Gold) hanya didapat dari kenaikan tier.
 - Jumlah tool dan isi awal container dikunci saat peta dibuat; jenis & tier tool diundi saat pulau dikunjungi; tier peti diundi saat digali. Tool dibatasi 2 per titik (`ToolsPerSpot` *(AI)*), cukup untuk 8 pemain.
-- Hasil `SIM` di Easy (60 peta): 13 / 19 / 33 / 59 tool per peta untuk 1 / 2 / 4 / 8 pemain, atau 13 / 10 / 8 / 7 per pemain.
+- Hasil hitungan di Easy (60 peta, sebelum peluang tipe pulau 50/30/20): 13 / 19 / 33 / 59 tool per peta untuk 1 / 2 / 4 / 8 pemain, atau 13 / 10 / 8 / 7 per pemain.
 - HP +5% dipilih supaya Skeleton Layer 2 tetap kalah oleh 2 tembakan Flintlock di kru 4 orang (69 HP; batasnya 70).
 - Kapal Aggressive Wave tidak memakai skala musuh ini, supaya tidak dihitung dua kali dengan `CrewFactor`.
 - HP musuh yang sedang dilawan tidak berubah. Yang muncul lagi memakai ukuran kru saat itu.
@@ -334,7 +327,7 @@ Final Island        → selalu Akhir
 - **Lalu jenis tool-nya:** calon = tool yang tier dasarnya ≤ tier terundi. Bobot = `ToolLoot` tipe pulau, ×3 bila tier dasarnya sama persis *(AI)*. Tier tanpa calon = naik ke tier berikutnya. Cutlass & Shovel baru bisa muncul mulai T2 (`FoundFrom`), jadi undian T1 sekarang selalu Flintlock sampai ada tool T1 lain.
 - **Tier 4 tidak ada di tabel**, karena hanya dari upgrade (keputusan user 2026-12-22).
 - **Kapan diundi:** saat pemain pertama kali berjarak 60 stud dari tepi pulau (`ToolDropService`, Attribute pulau `VisitOrder`). Pulau zonk tetap dihitung sebagai kunjungan. C19 bisa memakai titik yang sama.
-- **Config:** `IslandContentConfig.ToolDrops`. **Simulasi:** tab `Loot`, bagian `Tool Tiers`; mengandaikan pulau dikunjungi layer demi layer dan Final Island terakhir.
+- **Config:** `IslandContentConfig.ToolDrops`.
 
 ---
 
@@ -409,7 +402,7 @@ MVP            = rating tertinggi
 - **Desain:** NPC permanen yang mengisi slot pemain yang kosong atau slot khusus AI. Bekerja di kapal **dan ikut turun ke pulau** (keputusan user 2026-12-18). Semua memakai paket tool yang sama, tidak bisa mengambil tool. **Role hanya kelebihan, bukan pembatas tugas (revisi user 2026-12-18).** Bisa tumbang dan di-revive, tidak mati permanen. Perintah, prinsip intuitif, dan urutan prioritas: [[Entities_and_AI]] 1.1.
 - **Keputusan user 2026-12-18:** Crew AI **tidak dihitung** dalam kesulitan dinamis. `CrewScaling` (3.2) dan kekuatan wave hanya membaca pemain asli. Jangan menambahkan AI ke `GameSessionService:GetCrewSize()`.
 - **Saran *(AI)*:**
-  - **Otak = skor prioritas** (hitungan murni): tiap ±0,25 detik hitung skor `Survive`, `Protect`, `Revive`, `Fight`, `Order`, lalu jalankan yang tertinggi. Fungsi skor di satu modul murni (`Server/CrewAi/Brain`) supaya panel `SIM` bisa memakainya.
+  - **Otak = skor prioritas** (hitungan murni): tiap ±0,25 detik hitung skor `Survive`, `Protect`, `Revive`, `Fight`, `Order`, lalu jalankan yang tertinggi. Fungsi skor di satu modul murni (`Server/CrewAi/Brain`).
   - **Revive:** skor naik saat sisa waktu tumbang menipis, turun tajam bila ada musuh dalam `ReviveSafeRadius`. Di bawah `EmergencyReviveSeconds`, revive tetap dilakukan. Target dikunci (reservasi) supaya dua AI tidak menolong orang yang sama.
   - **Jalan:** `PathfindingService` ke collider pulau. Hitung ulang jalur paling sering 1× per detik. Nyangkut lebih dari beberapa detik atau lebih jauh dari `TeleportDistance` → teleport ke belakang pemain di luar pandangan kamera. AI tidak masuk layer yang masih terkunci.
   - **`Loot`:** cari target terdekat dalam `LootRadius` dari titik perintah (resource, container, Treasure yang tergeletak). Bag penuh → setor ke `ShipStorage` lewat aksi `Transfer` yang sama dengan pemain, lalu kembali.
@@ -418,7 +411,6 @@ MVP            = rating tertinggi
   - Meriam yang dipakai pemain tidak direbut AI.
   - **`Follow` di kapal = mode kerja dek (ide user 2026-12-18):** AI berhenti membuntuti dan memilih sendiri: lubang besar > meriam > lubang kecil > isi ulang tas > berkeliling ke titik jaga dek (Part bertag `CrewPost` di model kapal, *(AI)* kontrak baru) secara acak setiap beberapa detik. AI tidak berdiri di kemudi, tangga, atau jalur sempit, dan menyingkir bila pemain lewat. Saat pemain yang diikuti turun ke darat, AI kembali ke mode ikut.
   - **Performa:** semua AI dijalankan server, jumlahnya dibatasi slot kru, otak tidak dihitung tiap frame.
-  - **Simulasi:** tab `Crew AI` di `SIM` (aksi yang dipilih & skornya untuk satu situasi contoh). Memakai `Brain` yang sama dengan game.
 
 #### Status & sisa pekerjaan C7 (baca ini dulu sebelum melanjutkan)
 **Sudah jalan (greybox, 2026-12-18):** ikut turun, kerja dek, tambal lubang, **menembak meriam**, lawan musuh darat (Cutlass & Flintlock), revive dua arah, mundur, `Loot` isi container → `ShipStorage`, 4 perintah + `All Aboard`, muncul lagi di dek, **tas sendiri + resource sungguhan, `Open Bag`, `Feed`, regen 5 menit, kelebihan per Role**. Cara mencoba: panel DEV bagian `CREW AI`. AI belum muncul sendiri: isi `AICrewConfig.StartingCrew = { "Deckhand" }`.
@@ -432,7 +424,7 @@ MVP            = rating tertinggi
 | `Body` | Model greybox & 3 cara bergerak: `Ship` (dilas ke Hull), `Land` (Humanoid), `Transit` (lompatan kapal ↔ darat) |
 | `Crew` | Alat bersama aksi: `travel`, `board`, `work`, `claim`, `say`, `deposit` |
 | `Vitals` | HP, regen di luar pertarungan, diberi makan, tumbang, revive, muncul lagi |
-| `Strength` | Rumus murni kelebihan Role, regen, tambal, damage (dipakai juga oleh `SIM`) |
+| `Strength` | Rumus murni kelebihan Role, regen, tambal, damage |
 | `Bag`, `Supply` | Tas AI (Attribute `Item_<Res>`, `Slots`) & isi ulang dari Barrel. `Haul` = hasil loot, satu-satunya yang disetor |
 | `Weapons` | Memilih Cutlass atau Flintlock, dan mengecek garis tembak |
 | `Deck`, `Places`, `Types` | Petak dek yang bisa dipijak; letak (dek/darat/laut); bentuk data |
@@ -458,11 +450,10 @@ Di luar folder itu: `Services/CrewAiService` (kontrak Attribute & Remote), `Enem
 - **Damage** masuk ke bagian yang `Center`-nya terdekat dari titik kena, lalu merembet ke bagian berikutnya bila penuh. Hitungannya dipakai bersama dengan hull kapal (`World/Compartments`).
 - **Tingkat retakan** = HP bagian yang hilang ÷ (HP bagian ÷ 5), dibulatkan ke atas. 1 Wood menutup 1 tingkat.
 - **Workshop:** HP tiap bagian & gerbang × (1 + `HealthPercent`). HP yang sudah hilang tidak ikut pulih.
-- **Barracks:** damage senjata kru × (1 + `DamagePercent`) lewat `FortMath.trainedDamage`; berlaku untuk pemain & Crew AI, tidak untuk meriam. Simulasinya di tab `Fortress` (`CREW WEAPONS`).
+- **Barracks:** damage senjata kru × (1 + `DamagePercent`) lewat `FortMath.trainedDamage`; berlaku untuk pemain & Crew AI, tidak untuk meriam.
 - **Batas Aggressive Wave:** damage berhenti saat HP total = 20%.
 - Kapal musuh membidik tepi kotak kastil terdekat (`FortressConfig.Aim`), bukan pantainya.
 - **Serbuan musuh darat** (`Enemies/Route` + `Barriers`, angka `EnemiesConfig.Siege` & `FortGatesConfig`): jalur boleh menembus gerbang tertutup dengan biaya × `ClosedPathCost` (30), jadi gerbang terbuka dipilih bila memutarnya lebih murah. Gerbang tertutup di depan dalam `AttackRange` dipukul dulu. Tanpa sasaran: menuju gerbang tertutup terdekat.
-- **Simulasi:** tab `Fortress` (harga, HP per bagian, waktu menenggelamkan Raider, Wood untuk menambal semua, waktu menjebol gerbang).
 
 ### 4.9 Final Siege & Boss (C9)
 - **Desain:** dimulai saat Global Timer habis, atau saat kru memanggilnya lewat voting `Summon Siege` yang terbuka setelah Beacon Final Island menyala (keputusan user 2026-12-18). Satu-satunya serangan yang bisa menghancurkan Fortress *(AI)*. Menang = boss kalah; kalah = HP Fort 0.
@@ -499,9 +490,8 @@ Di luar folder itu: `Services/CrewAiService` (kontrak Attribute & Remote), `Enem
 - **Saran *(AI)*:** tiap petunjuk punya syarat muncul, syarat selesai, dan batas waktu. Hanya satu yang tampil pada satu waktu.
 
 ### 4.16 Misi Beacon Menurut Tipe Pulau (C16)
-- **Desain:** Beacon menyala setelah misi pulau selesai. Misinya mengikuti jenis pulau, dari mengalahkan beberapa musuh sampai mengalahkan armada. Panel misi hanya tampil untuk pulau yang sedang dipijak.
+- **Desain:** Beacon menyala setelah kuncinya terbuka: `Guarded`, `Missing Gem`, atau `Blocked Path` ([[World_and_Enemies]] 2.0). Tiap pulau punya misi tetap. Panel misi hanya tampil untuk pulau yang sedang dipijak.
 - **Sekarang:** cukup menahan tombol 3 detik.
-- **Saran *(AI)*:** daftar misi per tipe pulau dengan bobot, dan misi yang sama tidak muncul di pulau bersebelahan (cara yang sama dengan pemilihan prefab di A6).
 
 ### 4.17 Tarif Paid Courier (C17)
 - **Desain:** jasa mengirim tool ke Fortress; tarifnya dihitung dari nilai tool. Ditunda sampai pasca-MVP.
@@ -599,26 +589,3 @@ Bagian GDD yang sudah diganti keputusan user yang lebih baru. Kode dan vault men
 | Skala jumlah pemain pada tool | Hanya peluang tier tinggi, jumlah tool tetap | Peluang drop tool naik linear (3.2); tier menurut urutan pulau yang dikunjungi (3.4) |
 
 Stok Crew AI bergilir (C12) dan Black Pearl Chest (C13) tidak ada di GDD; keduanya ide user yang lebih baru.
-
-## 8. Simulasi Balancing (Panel `SIM`)
-Alat Studio untuk mencoba angka tanpa mengubah game. Buka dengan `F3` atau tombol `SIM` (terpisah dari `DEV`).
-
-**Aturan (keputusan user 2026-12-13):**
-1. Setiap algoritma di file ini dibuat atau diubah, simulasinya diperbarui pada pekerjaan yang sama, termasuk kolom **Simulasi** di bagian 1.
-2. Simulasi memakai fungsi hitung yang sama dengan game. Rumusnya tidak disalin, supaya hasilnya tidak bisa berbeda.
-3. Perilaku AI (gerak, kejar, hindari) tidak disimulasikan.
-
-**Cara pakai:**
-- **Situation** = keadaan yang diandaikan (mode, jumlah pemain, HP kapal, persediaan). **Numbers to Try** = angka dan bobot dari Config.
-- Kolom **Now** = hasil Config sekarang, **Trial** = hasil angka percobaan, **Usual Range** = 80% peta berada di rentang ini.
-- Angka percobaan berlaku di semua tab, tidak mengubah game, dan hilang saat Play dihentikan. `Reset to Default` mengembalikan semuanya.
-- **Menyimpan permanen:** `Show Changes` menampilkan daftar perubahan untuk disalin ke file Config (panel tidak bisa menulis file).
-
-**Pengandaian:** semua isi pulau diambil dan semua musuh dikalahkan satu kali, tanpa isi ulang atau kemunculan ulang. Kapal Roaming selalu mendapat tempat di laut.
-
-**Menambah simulasi:**
-1. Pastikan hitungannya berupa fungsi murni yang menerima angka Config sebagai parameter (contoh: `WaveStrength`, `RisingRoll`, `IslandPlanner`, `ShipPlanner`, `LootRoller`).
-2. Buat satu modul di `Server/Simulations/` berisi `Inputs`, `Sections` (bagian Config yang boleh dicoba), dan `Run`. Bentuknya ada di `SimTypes`.
-3. Daftarkan di `TABS` pada `SimService`. Tampilan panel dibuat otomatis.
-
-Angka baru di bagian Config yang sudah terdaftar muncul sendiri di panel.

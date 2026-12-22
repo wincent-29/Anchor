@@ -32,7 +32,7 @@
 | Kamera yang tidak menembus kabut | `Fog/FogCamera.limit` |
 | Suara 3D di dunia | `SpatialAudio` (`speaker`, `sound`, `play` dengan nada acak) |
 | Suara & efek skill dash satu pemain | `Skills/SkillRig` |
-| Elemen panel DEV & SIM | `Ui/StudioKit` |
+| Elemen panel DEV | `Ui/StudioKit` |
 
 ## 3. Main Game, server & bersama (`src/game/Server/`, `src/game/Replicated/`)
 | Mau | Pakai |
@@ -96,7 +96,7 @@
 | Bangunan Fortress | 1 entri `FortBuildsConfig.Builds` + `Sites`; perilaku baru: `EFFECTS` di `FortBuildService` |
 | Barang Shop Lobby | 1 entri `ShopConfig.Catalog` |
 | Alat di panel DEV | 1 entri `HANDLERS` di `DevService` + 1 tombol di `DevPanelController` |
-| Tab di panel SIM | 1 modul di `Simulations/` (kotak angka: `SimInput.number`) + `TABS` di `SimService` |
+| Cerita Chained Island | 1 entri `WorldConfig.Map.Chain.Stories` + titik tiap Id di `IslandLayoutsConfig` |
 | Sistem baru | 1 ModuleScript di `Services/` atau `Controllers/` dengan `Init`/`Start`; dimuat otomatis. Server tidak layak jalan tanpanya: `Critical = true` (`ServerShared/ServerBoot`) |
 
 ## 5. File Besar (pecah saat memang perlu diubah)

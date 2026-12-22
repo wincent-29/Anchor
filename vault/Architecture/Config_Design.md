@@ -31,7 +31,6 @@ Setiap domain memiliki ModuleScript sendiri yang bisa dibaca Server (sumber otor
 | `IslandLayoutsConfig.luau` *(ada)* | **Di mana** titik spawn tiap prefab pulau (atur lewat panel DEV) |
 | `CrewScalingConfig.luau` *(ada)* | Multiplayer Scaling: tambahan tool, tier peti, resource, jumlah & HP musuh per pemain, serta tier tool per layer. Kebutuhan persediaan di kekuatan wave ikut otomatis |
 | `CameraConfig.luau` *(ada)* | Batas zoom kamera pemain (kedua place) & jarak aman kamera dari dinding (Lobby) |
-| `SimConfig.luau` *(ada)* | Nilai awal & batas input panel simulasi `SIM` (tidak memengaruhi game) |
 | `TreasureConfig.luau` *(ada)* | Nilai Gold peti, galian, dan cara membawa peti |
 | `MerchantConfig.luau`, `GoldConfig.luau` *(ada)* | Barang, harga, stok, letak merchant; aturan kirim Gold |
 | `EconomyAndBuffsConfig.luau` | Formula Pearl/EXP (`30/40/30`), Merchant reset (`300s`), Buffs, Monetisasi & Instant Revive (`10 Robux`) |

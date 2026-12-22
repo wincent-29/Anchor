@@ -1,6 +1,6 @@
 --!strict
 -- Undian kapal Roaming satu layer (hitungan murni): tiap sel laut kosong punya peluang, sampai batas layer tercapai.
--- Dipakai EnemyShipService dan simulasi balancing. Angka: EnemiesConfig.ShipSpawn.
+-- Dipakai EnemyShipService. Angka: EnemiesConfig.ShipSpawn.
 
 local LayerValue = require(script.Parent.LayerValue)
 

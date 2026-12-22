@@ -55,9 +55,6 @@ local Definitions: { [string]: Definition } = {
 	-- Panel developer. Ditolak server kecuali pemain lolos DevAccess (DevService).
 	-- Argumen: (action: string, value: any?) -> { Ok: boolean, Error: string? }.
 	DevAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Game" } },
-	-- Panel simulasi balancing. Ditolak server kecuali pemain lolos DevAccess (SimService); tidak mengubah game.
-	-- Argumen: ("Describe") -> { Ok, Tabs }, ("Run", { Tab, Inputs, Changes }) -> { Ok, Rows?, Error? }.
-	SimAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Game" } },
 }
 
 return Definitions

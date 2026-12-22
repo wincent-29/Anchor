@@ -1,5 +1,5 @@
 --!strict
--- Elemen polos untuk panel alat Studio (DEV, SIM): warna, tombol, kotak angka, dan tombol pembuka di tepi kanan layar.
+-- Elemen polos untuk panel alat Studio (DEV): warna, tombol, kotak angka, dan tombol pembuka di tepi kanan layar.
 -- Hanya satu panel alat yang terbuka pada satu waktu.
 
 local GameInput = require(script.Parent.Parent.GameInput)
@@ -16,11 +16,8 @@ StudioKit.Colors = {
 	Button = Color3.fromRGB(70, 72, 80),
 	On = Color3.fromRGB(50, 130, 70),
 	Input = Color3.fromRGB(15, 15, 18),
-	Changed = Color3.fromRGB(120, 82, 20),
 	Text = Color3.new(1, 1, 1),
-	Muted = Color3.fromRGB(175, 178, 188),
 	Header = Color3.fromRGB(255, 205, 100),
-	Up = Color3.fromRGB(125, 215, 140),
 	Error = Color3.fromRGB(255, 120, 110),
 }
 local Colors = StudioKit.Colors

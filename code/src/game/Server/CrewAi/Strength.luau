@@ -1,6 +1,6 @@
 --!strict
--- Kekuatan kru AI: angka dasar (sama untuk semua Role) x ability Role. Fungsi murni, dipakai game dan panel SIM.
--- `config` = Config.AICrew (atau salinan percobaan dari panel SIM).
+-- Kekuatan kru AI: angka dasar (sama untuk semua Role) x ability Role. Fungsi murni.
+-- `config` = Config.AICrew.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 

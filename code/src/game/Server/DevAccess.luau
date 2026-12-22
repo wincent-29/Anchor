@@ -1,5 +1,5 @@
 --!strict
--- DevAccess: siapa yang boleh memakai alat developer (panel DEV & SIM). Satu-satunya tempat pengecekan izin.
+-- DevAccess: siapa yang boleh memakai alat developer (panel DEV). Satu-satunya tempat pengecekan izin.
 -- * Studio biasa: semua pemain. * Team Test & live (server di sana bukan Studio): hanya DevConfig.AllowedUserIds.
 -- Hasilnya dikirim ke klien lewat Player Attribute "DevAccess" hanya untuk menampilkan panel; perintah selalu dicek di sini.
 

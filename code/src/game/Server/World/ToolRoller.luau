@@ -1,7 +1,7 @@
 --!strict
 -- Undian tool di pulau (hitungan murni): tier menurut urutan pulau yang dikunjungi, lalu jenis tool-nya.
--- Angka: IslandContentConfig (ToolDrops & ToolLoot tiap tipe pulau). Dipakai ToolDropService & simulasi `Loot`.
--- `drops` = Config.IslandContent.ToolDrops, atau angka percobaan dari simulasi.
+-- Angka: IslandContentConfig (ToolDrops & ToolLoot tiap tipe pulau). Dipakai ToolDropService.
+-- `drops` = Config.IslandContent.ToolDrops.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 

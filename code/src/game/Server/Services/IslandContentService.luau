@@ -110,7 +110,7 @@ local function fill(island: Model, plan: IslandPlanner.Plan): IslandPlanner.Plan
 	else
 		warn(`[IslandContent] {island:GetAttribute("PrefabId")}: tidak ada titik Tool / Mark, jadi tanpa Treasure Map`)
 	end
-	local tools = fit(island, "Tool", plan.Tools, IslandPlanner.toolRoom(#toolSpots, ContentConfig))
+	local tools = fit(island, "Tool", plan.Tools, IslandPlanner.toolRoom(#toolSpots))
 	ToolDropService:Plan(island, toolPlaces(toolSpots, tools))
 	local layer = island:GetAttribute("Layer") :: number
 	local enemySpots = IslandSpots.shuffled(island, "Enemy")

@@ -17,7 +17,7 @@
 export type Spot = { number }
 export type Layout = { [string]: { Spot } }
 
-return {
+local layouts: { [string]: Layout } = {
 	T1_Cove = {
 		Tool = {
 			{ -7, 0 },
@@ -480,4 +480,17 @@ return {
 			{ -46, 2 },
 		},
 	},
-} :: { [string]: Layout }
+}
+
+-- Pulau Chained Island masih greybox: memakai titik pulau biasa yang ukurannya sama.
+layouts.C1_NeedleRock = layouts.T1_Palms
+layouts.C1_StarObservatory = layouts.T3_Temple
+layouts.C1_LastBearing = layouts.T2_Ruins
+layouts.C2_WreckShoals = layouts.T1_Reef
+layouts.C2_SalvageCamp = layouts.T2_Harbor
+layouts.C2_BlackmastHold = layouts.T3_Village
+layouts.C3_TradersRest = layouts.T2_Outpost
+layouts.C3_DecoyIsle = layouts.T1_Cove
+layouts.C3_CrimsonBay = layouts.T3_Volcano
+
+return layouts

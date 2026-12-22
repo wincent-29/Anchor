@@ -105,7 +105,7 @@ return {
 			"DigHud",
 			"CrewAiHud",
 		} :: { string },
-		AlwaysInputs = { "ToggleDevPanel", "ToggleSimPanel" } :: { string },
+		AlwaysInputs = { "ToggleDevPanel" } :: { string },
 		-- Aktivitas baru = 1 entri. `Seat` = nama Seat yang diduduki; `Prompt` = nama ProximityPrompt yang ditahan;
 		-- `Life` = berlaku selama pemain tumbang / mati (mengalahkan yang lain).
 		List = {

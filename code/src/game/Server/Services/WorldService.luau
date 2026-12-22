@@ -4,7 +4,7 @@
 -- Kontrak:
 --   Workspace > Folder "World" > Folder "Landmasses" (semua daratan + beting; dipakai deteksi kandas)
 --     > Model "Fortress" | "Island_<q>_<r>" (Part "Ground", Part "Shoal", Part "Beacon", "Foot*")
---       Attribute Model: Q, R, Layer, Kind ("Fortress"/"Island"), IslandType, PrefabId, ChainIndex.
+--       Attribute Model: Q, R, Layer, Kind ("Fortress"/"Island"), IslandType, PrefabId, ChainId, ChainIndex.
 --   Attribute Workspace: MapSeed, MapLayerCount, HexRadius, UnlockedLayer (dikelola BeaconService).
 -- SpawnLocation dipindah ke atas Fort agar pemain tidak jatuh ke laut sebelum naik kapal.
 
@@ -121,7 +121,8 @@ local function buildMap(mode: string)
 				model:SetAttribute("Kind", cell.Kind)
 				model:SetAttribute("IslandType", cell.IslandType)
 				model:SetAttribute("PrefabId", cell.PrefabId)
-				if cell.ChainIndex then
+				if cell.ChainId then
+					model:SetAttribute("ChainId", cell.ChainId)
 					model:SetAttribute("ChainIndex", cell.ChainIndex)
 				end
 				-- Untuk kabut klien: pulau jauh belum ter-streaming, tetapi Attribute model selalu ada.
@@ -143,7 +144,7 @@ local function buildMap(mode: string)
 			islandCount += 1
 		end
 	end
-	print(`[World] Peta {mode} seed {seed}: {data.LayerCount} layer, {islandCount} pulau, rantai {#data.Chain} pulau`)
+	print(`[World] Peta {mode} seed {seed}: {data.LayerCount} layer, {islandCount} pulau, rantai {data.ChainId or "-"}`)
 	mapReadyEvent:Fire(data)
 end
 

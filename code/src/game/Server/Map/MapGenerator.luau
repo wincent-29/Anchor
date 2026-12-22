@@ -6,8 +6,9 @@
 --   1. Layer 1 = Fortress di (0, 0).
 --   2. Layer terluar: pilih Final Island acak; 2 tetangga cincinnya dipaksa laut kosong (ruang vessel penjaga).
 --   3. Tiap layer: pilih sel pulau sesuai kuota dengan acak berbobot + penalti tetangga pulau (menyebar rata).
---   4. Tipe pulau dari bobot per layer (makin luar makin bagus).
---   5. Chained Island: maks. 1 rantai, minimal 1 Tipe 3 (Tipe 3 dijamin ada bila rantai aktif).
+--   4. Chained Island: maks. 1 cerita per peta, ditentukan sebelum tipe pulau lain. Tipe & prefab pulaunya tetap
+--      menurut cerita (WorldConfig.Map.Chain), berurutan dari layer dalam ke luar.
+--   5. Tipe pulau lainnya dari satu bobot yang sama di semua layer.
 --   6. Smart Prefab: tidak sama dengan tetangga, prioritas prefab yang paling jarang dipakai.
 --   7. Geser acak pusat pulau di dalam sel + rotasi acak agar tidak tampak kaku.
 -- PENTING: semua keputusan acak hanya mengiterasi ARRAY berurutan (bukan dictionary) agar deterministik.
@@ -30,7 +31,8 @@ export type HexCell = {
 	Kind: CellKind,
 	IslandType: IslandType?,
 	PrefabId: string?,
-	ChainIndex: number?, -- urutan di Chained Island (1..n), nil bila bukan bagian rantai
+	ChainId: string?, -- cerita Chained Island pulau ini, nil bila bukan bagian rantai
+	ChainIndex: number?, -- urutan di cerita itu (1..n)
 	Offset: Vector3, -- geser pusat pulau dari pusat sel (XZ)
 	Yaw: number, -- rotasi pulau (radian)
 }
@@ -43,15 +45,26 @@ export type MapData = {
 	Cells: { HexCell }, -- urut layer lalu urutan cincin
 	ByKey: { [string]: HexCell },
 	FinalKey: string?,
+	ChainId: string?,
 	Chain: { string }, -- key sel rantai berurutan
 }
-
-type MapSettings = typeof(MapConfig)
-export type Settings = { Map: MapSettings, Modes: typeof(Config.Modes) }
 
 local ISLAND_TYPES: { IslandType } = { "Type1", "Type2", "Type3" }
 
 local MapGenerator = {}
+
+-- Semua prefab, termasuk pulau khusus cerita rantai.
+local prefabById: { [string]: any } = {}
+for _, pool in MapConfig.Prefabs do
+	for _, prefab in pool do
+		prefabById[prefab.Id] = prefab
+	end
+end
+for _, story in MapConfig.Chain.Stories do
+	for _, prefab in story.Islands do
+		prefabById[prefab.Id] = prefab
+	end
+end
 
 local function newCell(q: number, r: number, kind: CellKind): HexCell
 	return {
@@ -70,16 +83,16 @@ local function isIsland(cell: HexCell?): boolean
 end
 
 -- Bobot pilih sel: makin banyak tetangga pulau, makin kecil peluangnya.
-local function placementWeight(cell: HexCell, byKey: { [string]: HexCell }, map: MapSettings): number
+local function placementWeight(cell: HexCell, byKey: { [string]: HexCell }): number
 	local crowd = 0
 	for _, n in HexGrid.neighbors(cell.Q, cell.R) do
 		local neighbor = byKey[HexGrid.key(n.Q, n.R)]
 		if isIsland(neighbor) then
 			local neighborCell = neighbor :: HexCell
-			crowd += if neighborCell.Layer < cell.Layer then map.InnerNeighborWeight else 1
+			crowd += if neighborCell.Layer < cell.Layer then MapConfig.InnerNeighborWeight else 1
 		end
 	end
-	return 1 / (1 + crowd * map.NeighborPenalty)
+	return 1 / (1 + crowd * MapConfig.NeighborPenalty)
 end
 
 local function weightedIndex(rng: Random, weights: { number }): number
@@ -100,19 +113,8 @@ local function weightedIndex(rng: Random, weights: { number }): number
 	return #weights
 end
 
-local function typeWeightsFor(layer: number, map: MapSettings): { [string]: number }
-	local best: { [string]: number }? = nil
-	local bestLayer = -math.huge
-	for weightLayer, weights in map.TypeWeights do
-		if weightLayer <= layer and weightLayer > bestLayer then
-			best, bestLayer = weights, weightLayer
-		end
-	end
-	return best or { Type1 = 1 }
-end
-
-local function pickIslandType(rng: Random, layer: number, map: MapSettings): IslandType
-	local weights = typeWeightsFor(layer, map)
+local function pickIslandType(rng: Random): IslandType
+	local weights: { [string]: number } = MapConfig.TypeWeights
 	local list: { number } = {}
 	for _, islandType in ISLAND_TYPES do
 		table.insert(list, weights[islandType] or 0)
@@ -167,16 +169,7 @@ local function assignPrefab(rng: Random, cell: HexCell, byKey: { [string]: HexCe
 end
 
 function MapGenerator.prefabFor(cell: HexCell): any?
-	local pool = MapConfig.Prefabs[cell.IslandType :: string]
-	if not pool then
-		return nil
-	end
-	for _, prefab in pool do
-		if prefab.Id == cell.PrefabId then
-			return prefab
-		end
-	end
-	return nil
+	return if cell.PrefabId then prefabById[cell.PrefabId] else nil
 end
 
 -- Geser acak pusat pulau tetap di dalam sel (memperhitungkan ukuran pulau + beting).
@@ -196,55 +189,43 @@ local function assignPlacement(rng: Random, cell: HexCell, hexRadius: number)
 	cell.Yaw = rng:NextNumber(0, 2 * math.pi)
 end
 
-local function buildChain(rng: Random, islands: { HexCell }, chain: { string })
-	local chainCfg = MapConfig.Chain
-	if not chainCfg.Enabled or #islands < chainCfg.MinLength then
-		return
+-- Pilih satu cerita yang muat, lalu tempatkan SEMUA pulaunya. Urutannya dari layer dalam ke luar supaya cerita tidak
+-- pernah meminta kru ke layer yang masih terkunci.
+local function buildChain(rng: Random, islands: { HexCell }): (string?, { string })
+	local chain: { string } = {}
+	local stories = {}
+	for _, story in MapConfig.Chain.Stories do
+		if #story.Islands <= #islands then
+			table.insert(stories, story)
+		end
+	end
+	if not MapConfig.Chain.Enabled or #stories == 0 then
+		return nil, chain
 	end
 
-	-- Jamin ada Tipe 3: bila tidak ada, naikkan satu pulau dari layer terluar yang tersedia.
-	local type3: { HexCell } = {}
-	for _, cell in islands do
-		if cell.IslandType == "Type3" then
-			table.insert(type3, cell)
-		end
-	end
-	if #type3 == 0 then
-		local outer = 0
-		for _, cell in islands do
-			outer = math.max(outer, cell.Layer)
-		end
-		local outerCells: { HexCell } = {}
-		for _, cell in islands do
-			if cell.Layer == outer then
-				table.insert(outerCells, cell)
-			end
-		end
-		local upgraded = outerCells[rng:NextInteger(1, #outerCells)]
-		upgraded.IslandType = "Type3"
-		table.insert(type3, upgraded)
-	end
-
-	local anchor = type3[rng:NextInteger(1, #type3)]
-	local others: { HexCell } = {}
-	for _, cell in islands do
-		if cell ~= anchor then
-			table.insert(others, cell)
-		end
-	end
-	shuffle(rng, others)
-
-	local length = math.min(rng:NextInteger(chainCfg.MinLength, chainCfg.MaxLength), #islands)
-	local members: { HexCell } = { anchor }
-	for i = 1, length - 1 do
-		table.insert(members, others[i])
-	end
-	-- Urutan bebas (misal 1 -> 3 -> 2), asalkan memuat minimal 1 Tipe 3.
-	shuffle(rng, members)
+	local story = stories[rng:NextInteger(1, #stories)]
+	local picked = table.clone(islands)
+	shuffle(rng, picked)
+	local members = table.move(picked, 1, #story.Islands, 1, {} :: { HexCell })
+	local order: { [HexCell]: number } = {}
 	for index, cell in members do
+		order[cell] = index
+	end
+	table.sort(members, function(a, b)
+		if a.Layer ~= b.Layer then
+			return a.Layer < b.Layer
+		end
+		return order[a] < order[b]
+	end)
+	for index, cell in members do
+		local island = story.Islands[index]
+		cell.ChainId = story.Id
 		cell.ChainIndex = index
+		cell.IslandType = island.Type :: IslandType
+		cell.PrefabId = island.Id
 		table.insert(chain, cell.Key)
 	end
+	return story.Id, chain
 end
 
 local sizeWarned = false
@@ -255,27 +236,23 @@ local function validateCellSize(hexRadius: number)
 		return
 	end
 	local inner = HexGrid.innerRadius(hexRadius)
-	for islandType, pool in MapConfig.Prefabs do
-		for _, prefab in pool do
-			local size: Vector3 = prefab.Size
-			local shoal = Config.World.ShoalWidth * 2
-			local footprint = math.sqrt((size.X + shoal) ^ 2 + (size.Z + shoal) ^ 2) / 2 + MapConfig.IslandMargin
-			if footprint > inner then
-				sizeWarned = true
-				warn(
-					`[MapGenerator] Prefab {islandType}/{prefab.Id} (radius ~{math.ceil(footprint)}) lebih besar dari sel`
-						.. ` (radius dalam {math.floor(inner)}). Naikkan Config.World.Map.HexRadius`
-						.. ` minimal ke {math.ceil(footprint / (math.sqrt(3) / 2))}.`
-				)
-			end
+	for id, prefab in prefabById do
+		local size: Vector3 = prefab.Size
+		local shoal = Config.World.ShoalWidth * 2
+		local footprint = math.sqrt((size.X + shoal) ^ 2 + (size.Z + shoal) ^ 2) / 2 + MapConfig.IslandMargin
+		if footprint > inner then
+			sizeWarned = true
+			warn(
+				`[MapGenerator] Prefab {id} (radius ~{math.ceil(footprint)}) lebih besar dari sel`
+					.. ` (radius dalam {math.floor(inner)}). Naikkan Config.World.Map.HexRadius`
+					.. ` minimal ke {math.ceil(footprint / (math.sqrt(3) / 2))}.`
+			)
 		end
 	end
 end
 
--- `settings` hanya diisi simulasi balancing (angka percobaan).
-function MapGenerator.generate(mode: string, seed: number, settings: Settings?): MapData
-	local map = if settings then settings.Map else MapConfig
-	local modeCfg = (if settings then settings.Modes else Config.Modes).Modes[mode]
+function MapGenerator.generate(mode: string, seed: number): MapData
+	local modeCfg = Config.Modes.Modes[mode]
 	assert(modeCfg, `[MapGenerator] Mode tidak dikenal: {mode}`)
 	local layerCount: number = modeCfg.LayerCount
 	local hexRadius: number = MapConfig.HexRadius
@@ -329,22 +306,27 @@ function MapGenerator.generate(mode: string, seed: number, settings: Settings?):
 		for _ = 1, math.min(quota, #candidates) do
 			local weights: { number } = {}
 			for _, cell in candidates do
-				table.insert(weights, placementWeight(cell, byKey, map))
+				table.insert(weights, placementWeight(cell, byKey))
 			end
 			local picked = table.remove(candidates, weightedIndex(rng, weights)) :: HexCell
 			picked.Kind = "Island"
-			picked.IslandType = pickIslandType(rng, layer, map)
 			table.insert(islands, picked)
 		end
 	end
 
-	local chain: { string } = {}
-	buildChain(rng, islands, chain)
+	local chainId, chain = buildChain(rng, islands)
+	for _, cell in islands do
+		if not cell.ChainId then
+			cell.IslandType = pickIslandType(rng)
+		end
+	end
 
 	local usage: { [string]: number } = {}
 	for _, cell in cells do
 		if cell.Kind == "Island" then
-			assignPrefab(rng, cell, byKey, usage)
+			if not cell.ChainId then
+				assignPrefab(rng, cell, byKey, usage)
+			end
 			assignPlacement(rng, cell, hexRadius)
 		end
 	end
@@ -357,6 +339,7 @@ function MapGenerator.generate(mode: string, seed: number, settings: Settings?):
 		Cells = cells,
 		ByKey = byKey,
 		FinalKey = finalKey,
+		ChainId = chainId,
 		Chain = chain,
 	}
 end

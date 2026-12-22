@@ -2,7 +2,7 @@
 -- Panel developer: siapa yang boleh memakainya, serta batas & nilai awal alat uji.
 
 return {
-	-- Akun yang boleh memakai panel DEV & SIM di Team Test dan server live. Di Studio biasa semua pemain boleh.
+	-- Akun yang boleh memakai panel DEV di Team Test dan server live. Di Studio biasa semua pemain boleh.
 	AllowedUserIds = {
 		4997513896, -- BoiledSwan
 		1043733567, -- ratdeathzx

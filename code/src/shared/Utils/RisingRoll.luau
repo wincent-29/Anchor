@@ -10,7 +10,6 @@ export type Settings = { RollSeconds: number, BaseChance: number, ChancePerMiss:
 local RisingRoll = {}
 RisingRoll.__index = RisingRoll
 
--- Hitungan murni, dipakai juga oleh simulasi balancing.
 function RisingRoll.raise(chance: number, amount: number): number
 	return math.clamp(chance + amount, 0, 1)
 end

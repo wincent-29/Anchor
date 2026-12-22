@@ -1,5 +1,5 @@
 --!strict
--- Penentu aksi kru AI (hitungan murni, tanpa membaca dunia). Dipakai CrewAiService dan simulasi CrewAiSim.
+-- Penentu aksi kru AI (hitungan murni, tanpa membaca dunia). Dipakai CrewAiService.
 -- Masukan: Situation (dibuat Perception). Keluaran: nama aksi dengan skor tertinggi + semua skornya.
 -- Angka: AICrewConfig.Brain. Aksi baru = 1 nama di Order + skornya di `scores` + 1 entri ACTIONS di CrewAiService.
 

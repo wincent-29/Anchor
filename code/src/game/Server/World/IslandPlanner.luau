@@ -12,7 +12,6 @@ local ContentConfig = Config.IslandContent
 
 local FIRST_ISLAND_LAYER = Config.World.Map.FirstIslandLayer
 
-export type Settings = typeof(ContentConfig)
 export type Plan = { Containers: number, Tools: number, Marks: number, Enemies: number }
 export type Planner = { next: (islandType: string, layer: number) -> Plan }
 
@@ -39,8 +38,8 @@ function IslandPlanner.pick<K>(random: Random, weights: { [K]: number }): K
 end
 
 -- Tool terbanyak yang muat di `spots` titik (di luar titik Treasure Map).
-function IslandPlanner.toolRoom(spots: number, settings: Settings): number
-	return spots * settings.ToolDrops.ToolsPerSpot
+function IslandPlanner.toolRoom(spots: number): number
+	return spots * ContentConfig.ToolDrops.ToolsPerSpot
 end
 
 -- Undi jumlah. `bias` > 0 condong ke jumlah banyak. Hasil kedua = keberuntungan (-1 pelit .. 1 murah hati),
@@ -70,23 +69,15 @@ local function rollCount(random: Random, counts: ContentTypes.Counts, bias: numb
 end
 
 -- Satu planner untuk satu kali pembagian seluruh peta; ia mengingat seberapa murah hati pulau sebelumnya.
--- `players` = ukuran kru. `settings` & `scaling` hanya diisi simulasi balancing (angka percobaan).
-function IslandPlanner.new(
-	random: Random,
-	mode: string?,
-	players: number,
-	settings: Settings?,
-	scaling: CrewScaling.Settings?
-): Planner
-	local scalingConfig = scaling or Config.CrewScaling
-	local contentConfig = settings or ContentConfig
-	local biasConfig = contentConfig.Bias
+-- `players` = ukuran kru.
+function IslandPlanner.new(random: Random, mode: string?, players: number): Planner
+	local biasConfig = ContentConfig.Bias
 	local sessionLuck = 0
 	local modeBias = if mode then biasConfig.Mode[mode] or 0 else 0
 
 	local planner = {}
 	function planner.next(islandType: string, layer: number): Plan
-		local content = contentConfig.Types[islandType]
+		local content = ContentConfig.Types[islandType]
 		local base = modeBias + (layer - FIRST_ISLAND_LAYER) * biasConfig.PerLayer - sessionLuck * biasConfig.Session
 		local containers, containerLuck = rollCount(random, content.Containers, base)
 		local rewardBias = base - containerLuck * biasConfig.Island
@@ -97,8 +88,8 @@ function IslandPlanner.new(
 		local enemies, _, averageEnemies =
 			rollCount(random, content.Enemies, (layer - FIRST_ISLAND_LAYER) * biasConfig.PerLayer - modeBias)
 		-- Setelah keberuntungan sesi dihitung, supaya tambahan karena ukuran kru tidak dianggap beruntung.
-		tools += CrewScaling.extraTools(random, averageTools, players, scalingConfig)
-		enemies += CrewScaling.extraEnemies(random, averageEnemies, players, scalingConfig)
+		tools += CrewScaling.extraTools(random, averageTools, players, Config.CrewScaling)
+		enemies += CrewScaling.extraEnemies(random, averageEnemies, players, Config.CrewScaling)
 		return { Containers = containers, Tools = tools, Marks = marks, Enemies = enemies }
 	end
 	return planner

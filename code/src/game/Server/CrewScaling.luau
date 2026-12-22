@@ -1,7 +1,7 @@
 --!strict
 -- Rumus Multiplayer Scaling (hitungan murni). Angka: CrewScalingConfig.
--- Dipakai pengisi pulau, container, Treasure, musuh, Aggressive Wave, dan simulasi balancing.
--- `settings` = Config.CrewScaling, atau angka percobaan dari simulasi.
+-- Dipakai pengisi pulau, container, Treasure, musuh, dan Aggressive Wave.
+-- `settings` = Config.CrewScaling.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 

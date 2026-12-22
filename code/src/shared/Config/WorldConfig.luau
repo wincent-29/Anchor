@@ -81,18 +81,85 @@ return {
 		IslandMargin = 30, -- jarak aman tepi beting ke tepi sel saat digeser acak (studs)
 		MaxJitterRatio = 0.25, -- geser acak pusat pulau maks. (fraksi HexRadius), tetap dibatasi ukuran sel
 
-		-- Bobot tipe pulau per layer (makin luar makin bagus & berbahaya). Layer tanpa entri memakai entri terakhir.
-		TypeWeights = {
-			[2] = { Type1 = 75, Type2 = 25, Type3 = 0 },
-			[3] = { Type1 = 35, Type2 = 40, Type3 = 25 },
-			[4] = { Type1 = 10, Type2 = 45, Type3 = 45 },
-		},
+		-- Peluang tipe pulau dalam persen, sama di semua layer (keputusan user 2026-12-22). Tidak berlaku untuk
+		-- Final Island dan pulau Chained Island, yang tipenya sudah tetap.
+		TypeWeights = { Type1 = 50, Type2 = 30, Type3 = 20 },
 
-		-- Chained Island: maksimal 1 rantai per sesi, wajib berisi minimal 1 pulau Tipe 3.
+		-- Chained Island: satu cerita per peta. Semua pulaunya muncul bersama, urut dari layer dalam ke luar, dan tidak
+		-- pernah muncul di luar ceritanya. Cerita baru = 1 entri di sini + titik spawn tiap Id di IslandLayoutsConfig.
 		Chain = {
 			Enabled = true,
-			MinLength = 2,
-			MaxLength = 3,
+			Stories = {
+				{
+					Id = "BrokenCompass",
+					Islands = {
+						{
+							Id = "C1_NeedleRock",
+							Type = "Type1",
+							Size = Vector3.new(80, 12, 70),
+							Color = Color3.fromRGB(150, 160, 175),
+						},
+						{
+							Id = "C1_StarObservatory",
+							Type = "Type3",
+							Size = Vector3.new(135, 16, 150),
+							Color = Color3.fromRGB(125, 135, 155),
+						},
+						{
+							Id = "C1_LastBearing",
+							Type = "Type2",
+							Size = Vector3.new(95, 14, 115),
+							Color = Color3.fromRGB(205, 195, 165),
+						},
+					},
+				},
+				{
+					Id = "LostConvoy",
+					Islands = {
+						{
+							Id = "C2_WreckShoals",
+							Type = "Type1",
+							Size = Vector3.new(60, 10, 80),
+							Color = Color3.fromRGB(215, 205, 170),
+						},
+						{
+							Id = "C2_SalvageCamp",
+							Type = "Type2",
+							Size = Vector3.new(120, 14, 100),
+							Color = Color3.fromRGB(165, 125, 90),
+						},
+						{
+							Id = "C2_BlackmastHold",
+							Type = "Type3",
+							Size = Vector3.new(150, 16, 130),
+							Color = Color3.fromRGB(95, 90, 90),
+						},
+					},
+				},
+				{
+					Id = "RivalCaptain",
+					Islands = {
+						{
+							Id = "C3_TradersRest",
+							Type = "Type2",
+							Size = Vector3.new(110, 14, 95),
+							Color = Color3.fromRGB(150, 190, 115),
+						},
+						{
+							Id = "C3_DecoyIsle",
+							Type = "Type1",
+							Size = Vector3.new(70, 12, 60),
+							Color = Color3.fromRGB(105, 130, 95),
+						},
+						{
+							Id = "C3_CrimsonBay",
+							Type = "Type3",
+							Size = Vector3.new(160, 18, 140),
+							Color = Color3.fromRGB(165, 95, 75),
+						},
+					},
+				},
+			},
 		},
 
 		-- Pool prefab GREYBOX per tipe (Smart Prefab Placement). Id = kontrak nama prefab final

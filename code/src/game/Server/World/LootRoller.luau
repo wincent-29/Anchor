@@ -1,6 +1,6 @@
 --!strict
 -- Undian isi satu container atau jatuhan musuh (hitungan murni). Tabelnya: ResourcesConfig.Loot.
--- Dipakai ContainerService dan simulasi balancing.
+-- Dipakai ContainerService.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 

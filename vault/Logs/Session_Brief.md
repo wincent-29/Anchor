@@ -6,7 +6,7 @@
 Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar dengan satu kapal menaklukkan lautan hexagonal berlapis sambil mempertahankan Fortress sampai **Final Siege**. Arsitektur **2-Place**: **Lobby** (16 pemain) → **Main Game** (private server per kru). Indeks GDD: [[00_Start_Here]].
 
 ## 2. Posisi Sekarang
-- **Pulau (2026-12-22):** peluang tipe 50/30/20 di semua layer dan 1 Chained Island per peta (paket pulau khusus) **sudah jalan greybox**. 6 Tipe 1, 6 Tipe 2, 4 Tipe 3, dan 3 cerita rantai **terpilih & dirinci** di [[World_and_Enemies]] 2; menunggu penilaian user, belum ada layout, misi, musuh baru, atau guard-nya.
+- **Pulau (2026-12-22):** peluang tipe 50/30/20 di semua layer dan 1 Chained Island per peta (paket pulau khusus) **sudah jalan greybox**. 6 Tipe 1, 6 Tipe 2, 4 Tipe 3, dan cerita rantai `LostConvoy` **terpilih & dirinci** di [[World_and_Enemies]] 2; belum ada layout, misi, atau guard-nya. Jumlah musuh & galian baru **belum di Config**. Jenis musuh ditunda user.
 - **25 tool baru disetujui** ([[Ship_Components_and_Tools]] 6.2): dicatat saja dulu; formulir & sketsa menunggu permintaan user.
 - Tools fantasi sejak Mode Easy ([[Systems_and_UX]] 1.1) & aturan baku animasi, VFX, SFX ([[Combat_Feel_Rules]]): **ketiganya baru di vault, belum ada kodenya**. Pola kode wajib (`ActionServer`, `Interaction`, `Safe`, `WalkSpeed`, `OnMember`): [[Code_Map]].
 - **Dasar laut & pesisir** terpasang di Main Game ([[System_Notes]] "Dasar laut & pesisir"), dan **Terrain Water Roblox dihapus di kedua place** (BUG-006; jangan diisi lagi). Menunggu penilaian user; Main Game perlu **Save Place** (`IslandFoot` rev 3).

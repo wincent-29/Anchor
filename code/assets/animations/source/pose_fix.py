@@ -39,7 +39,8 @@ def d2(n, loop):
 def edge_roll(H, tip, tool, fps, loop, pinned=0):   # H = putar tangan (dunia); hasil: putaran tambahan (rad) di sumbu senjata
     n = len(H); v = np.gradient(tip, axis=0) * fps; spd = np.linalg.norm(v, axis=1); L = np.einsum('nji,nj->ni', H, v); cross = np.hypot(L[:, 0], L[:, 1]); phi = np.arctan2(-L[:, 0], -L[:, 1])*-1   # putar -Y ke arah gerak
     if EDGE[tool] == 'both': phi = (phi + np.pi / 2) % np.pi - np.pi / 2
-    w = np.clip((cross - 12) / 16, 0, 1) ** 2 * 120; D = d2(n, loop); base = np.zeros(n)
+    strike = np.clip((spd / spd.max() - .4) / .2, 0, 1)   # mata bilah hanya mengikuti gerak saat MENEBAS; di jalan pulang ia membuat senjata berputar-putar
+    w = np.clip((cross - 12) / 16, 0, 1) ** 2 * 120 * strike * (np.abs(phi) < 1.3); D = d2(n, loop); base = np.zeros(n)
     for _ in range(4):   # bila dua sisi / putaran penuh: pilih cabang terdekat dengan hasil halus
         A = sp.diags(w + .8 + 200 * pinned) + 60 * D.T @ D; base = spl.spsolve(A.tocsc(), w * phi); step_ = np.pi if EDGE[tool] == 'both' else 2 * np.pi; phi = phi + np.round((base - phi) / step_) * step_
     return base
@@ -50,7 +51,7 @@ def solve(F, tool, two, off, fps=60, loop=False, roll=True, iters=26, talk=False
     n = len(F); off = np.array(off, float); two = np.array(two, float); dag = tool == 'DualDagger'; C = R.from_matrix
     ut = np.array([f['W']['UpperTorso'][0] for f in F]), np.array([f['W']['UpperTorso'][1] for f in F]); inv = np.swapaxes(ut[0], -1, -2)
     loc = lambda p: (inv @ np.array([f['W'][p][0] for f in F]), mv(inv, np.array([f['W'][p][1] for f in F]) - ut[1]))
-    body = {p: loc(p) for p in F[0]['W'] if 'Arm' not in p and 'Hand' not in p}; hr, hl = loc('RightHand'), loc('LeftHand'); P = points(tool); z = P[:, 2].min(); tipl = np.array([0, 0, -3.4 if tool == 'BoardingAxe' else z * .8])
+    body = {p: loc(p) for p in F[0]['W'] if 'Arm' not in p and 'Hand' not in p}; hr, hl = loc('RightHand'), loc('LeftHand'); P = points(tool); z = P[:, 2].min(); tipl = np.array([0, 0, -2.5 if tool == 'BoardingAxe' else z * .8])
     if roll and tool in EDGE:
         for H, side in ((hr, 'r'), (hl, 'l')) if dag else ((hr, 'r'),):
             W = ut[0] @ H[0]; b = edge_roll(W, ut[1] + mv(ut[0], H[1] + mv(H[0], tipl)), tool, fps, loop, pinned); g = H[1] + mv(H[0], off); H[0][:] = H[0] @ rot(np.c_[0 * b, 0 * b, b]); H[1][:] = g - mv(H[0], off)
@@ -68,6 +69,7 @@ def solve(F, tool, two, off, fps=60, loop=False, roll=True, iters=26, talk=False
         Hl = np.where((kk > .999)[..., None, None], Ho, np.where((kk < .001)[..., None, None], free, free @ rot(C((np.swapaxes(free, -1, -2) @ Ho).reshape(-1, 3, 3)).as_rotvec().reshape(*p.shape[:-1], 3) * k)))
         a, Ll, wl = ik('Left', Gl, Hl, off, p[..., 13]); W.update({('Left' + k): v for k, v in a.items()}); return W, Lr, Ll, wr, wl
     RC = [0, 1, 2, 3, 4, 5, 6, NP]   # tangan kanan hanya bergantung pada 7 angka pertama (kolom NP = tanpa geser)
+    e_two = two[:, None] * (tool != 'BoardingPike')   # batang tombak panjang: boleh meluncur
     def res(p):
         W, Lr, Ll, wr, wl = pose(p); full = p.shape[1] == NP + 1; one = lambda w: (w[0][:, RC], w[1][:, RC]) if full else w
         def grow(v):
@@ -88,6 +90,7 @@ def solve(F, tool, two, off, fps=60, loop=False, roll=True, iters=26, talk=False
         add(2.6, pen(surf('RightLowerArm'), W['RightLowerArm'], SIZE['LeftLowerArm'], W['LeftLowerArm'])); add(2.6, pen(surf('RightHand'), W['RightHand'], SIZE['LeftLowerArm'], W['LeftLowerArm'])); add(2.6, pen(surf('LeftHand'), W['LeftHand'], SIZE['RightLowerArm'], W['RightLowerArm']))
         for L, w, s, x in ((Lr, wr, 'Right', 1), (Ll, wl, 'Left', -1)):
             add(9, np.maximum(L - 1.64, 0)); add(9, np.maximum(.8 - L, 0)); wa = np.arccos(np.clip((np.trace(w, axis1=-2, axis2=-1) - 1) / 2, -1, 1 - 1e-7)); add(.9, np.maximum(wa - 1.75, 0)); add(.07, wa)
+            if s == 'Left': add(14, e_two * np.maximum(np.abs(p[..., 7]) - .1, 0))   # tangan kiri tidak boleh meluncur melewati ujung gagang
             eb = W[s + 'LowerArm'][1]; add(.13, eb[..., 1] + 1); add(.5, np.maximum(.75 - eb[..., 0] * x, 0) * (np.abs(eb[..., 2]) < .8)); add(.6 if loop else .10, 1 - W[s + 'UpperArm'][0][..., 1, 1])   # diam & jalan: siku harus turun
         return np.concatenate(r, -1)
     w0 = P @ np.swapaxes(ut[0] @ hr[0], -1, -2)[:, :, :]; low = (np.einsum('nij,pj->npi', ut[0] @ hr[0], P) + (ut[1] + mv(ut[0], hr[1]))[:, None])[..., 1].min(1); allow = np.clip(-low, 0, .45)   # bilah menancap boleh masuk tanah sebanyak rancangannya

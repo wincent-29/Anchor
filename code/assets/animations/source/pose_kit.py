@@ -82,6 +82,8 @@ def clip(name, K, off=(0, -.158, 0), lead=False, warp=None, loop=False, tool=Non
             q = eul(v['flip'][0], 0, 0); c = np.array([0, HIP_Y - .3 + v['pel'][1], v['pel'][2]]); W = {n: (q @ r_, c + q @ (p_ - c)) for n, (r_, p_) in W.items()}; T['LowerTorso'] = W['LowerTorso'][0]
             _, c0, c1 = J['LowerTorso']; v['pel'] = W['LowerTorso'][1] - np.array([0, HIP_Y, 0]) - c0 + W['LowerTorso'][0] @ c1
         twos.append(k); F.append(dict(t=round(t, 4), pelvis=[round(float(x), 4) for x in v['pel']], T=T, W=W))
+    if carry:
+        for f, k in zip(F, [k for k in twos if k is not None]): f['two'] = float(k)
     if carry:   # senjata dua tangan yang dibawa: lengan + senjata satu kesatuan yang menempel di dada, hanya berayun di sumbu kedua bahu (tidak mungkin bergetar)
         arms, swing = carry; s = J['RightUpperArm'][1] * [0, 1, 1]
         for f in F:
@@ -89,6 +91,7 @@ def clip(name, K, off=(0, -.158, 0), lead=False, warp=None, loop=False, tool=Non
             for n, (r, c) in arms.items(): f['W'][n] = ur @ q @ r, uc + ur @ (s + q @ (c - s))
             for n in arms: f['T'][n] = f['W'][J[n][0]][0].T @ f['W'][n][0]
         print(name, 'dibawa'); save(name, F, loop); return F
+    for f, k in zip(F, [k for k in twos if k is not None]): f['two'] = float(k)
     drift = solve(F, tool, [k for k in twos if k is not None], off, FPS, loop, roll and lead, pin=pin, elbow=elbow)   # keluarkan senjata & lengan dari badan, putar mata bilah
     turn = 0
     for a, b in zip(F, F[1:]):
@@ -104,7 +107,7 @@ def put(path, text):   # tulis utuh lalu ganti nama; diulang bila berkas sedang 
 KIDS = {'HumanoidRootPart': ['LowerTorso'], 'LowerTorso': ['UpperTorso', 'LeftUpperLeg', 'RightUpperLeg'], 'UpperTorso': ['Head', 'LeftUpperArm', 'RightUpperArm']}
 for s in ('Left', 'Right'): KIDS.update({s + 'UpperArm': [s + 'LowerArm'], s + 'LowerArm': [s + 'Hand'], s + 'UpperLeg': [s + 'LowerLeg'], s + 'LowerLeg': [s + 'Foot']})
 def save(name, F, loop, only=None, prio=None):   # .json (untuk lembar cek) + .rbxmx (untuk diunggah). only = sendi yang digerakkan
-    if only is None: put(f'{HERE}/../{name}.json', json.dumps(dict(name=name, fps=FPS, size=SIZE, frames=[dict(t=f['t'], pelvis=[float(x) for x in f['pelvis']], W={n: [[round(float(x), 4) for x in (*w[0][k], w[1][k])] for k in range(3)] for n, w in f['W'].items()}) for f in F])))
+    if only is None: put(f'{HERE}/../{name}.json', json.dumps(dict(name=name, fps=FPS, size=SIZE, frames=[dict(t=f['t'], two=round(f.get('two', 0), 3), pelvis=[float(x) for x in f['pelvis']], W={n: [[round(float(x), 4) for x in (*w[0][k], w[1][k])] for k in range(3)] for n, w in f['W'].items()}) for f in F])))
     uid = 0
     def item(cls, props, kids=''): nonlocal uid; uid += 1; return f'<Item class="{cls}" referent="R{uid}"><Properties>{props}</Properties>{kids}</Item>'
     def pose(f, n):

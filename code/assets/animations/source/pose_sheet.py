@@ -5,6 +5,9 @@ HERE = os.path.dirname(os.path.abspath(__file__)); BLENDER = r'C:\Program Files\
 if 'bpy' not in sys.modules and not any('blender' in a.lower() for a in sys.argv[:1]):
     try: import bpy
     except ImportError:
+        if os.environ.get('RIG') == 'avatar':   # RIG=avatar python pose_sheet.py ... : badan avatar pemain, seperti yang terlihat di game
+            import tempfile; from rigs import retarget; D = tempfile.mkdtemp(); os.environ['CLIPDIR'] = D
+            for n in {a.partition(':')[0] for a in sys.argv[4:]}: json.dump(retarget(json.load(open(f'{HERE}/../{n}.json'))), open(f'{D}/{n}.json', 'w'))
         r = subprocess.run([BLENDER, '--background', '--python-exit-code', '1', '--python', os.path.abspath(__file__), '--', *sys.argv[1:]], capture_output=True, text=True); sys.exit(r.returncode and r.stderr[-1500:] or 0)
 import bpy, math
 from mathutils import Matrix, Vector as V
@@ -13,10 +16,10 @@ fm = lambda M: C @ Matrix((*M, (0, 0, 0, 1))) @ C.inverted()
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; bpy.ops.import_scene.gltf(filepath=f'{HERE}/../../models/{tool}.glb'); gun = [o for o in bpy.data.objects if o.type == 'MESH']; base = [o.matrix_world.copy() for o in gun]
 def mat(c): m = bpy.data.materials.new('m'); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs[0].default_value = (*c, 1); m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .8; return m
 M = dict(R=mat((.75, .72, .62)), L=mat((.42, .55, .42)), leg=mat((.12, .2, .42)), lleg=mat((.2, .32, .55)), skin=mat((.75, .48, .32)), boot=mat((.09, .06, .04)), body=mat((.62, .3, .24))); cube = {}
-off = V((0, 0, 0)) if tool == 'BoardingAxe' else V((0, -.158, 0)); cw, ch = 8.2, 8.6; cols = 0
+off = V({'BoardingAxe': (0, 0, .9), 'CaptainsGreatsword': (0, -.158, -.7)}.get(tool, (0, -.158, 0))); cw, ch = 8.2, 8.6; cols = 0   # off = pose_check.HOLD
 rot = Matrix.Rotation(math.radians(-float(yaw)), 4, 'Z'); f_ = bpy.data.curves
 for r, a in enumerate(rows):
-    n, _, ts = a.partition(':'); d = json.load(open(f'{HERE}/../{n}.json')); F = d['frames']; ts = [float(x) for x in ts.split(',')] if ts else [F[-1]['t'] * i / 9 for i in range(10)]; cols = max(cols, len(ts))
+    n, _, ts = a.partition(':'); d = json.load(open(f"{os.environ.get('CLIPDIR', HERE + '/..')}/{n}.json")); F = d['frames']; ts = [float(x) for x in ts.split(',')] if ts else [F[-1]['t'] * i / 9 for i in range(10)]; cols = max(cols, len(ts))
     for c, t in enumerate(ts):
         f = min(F, key=lambda f: abs(f['t'] - t)); P = Matrix.Translation((c * cw, 0, -r * ch)) @ rot
         for p, m in f['W'].items():

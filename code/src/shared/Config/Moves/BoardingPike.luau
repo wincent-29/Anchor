@@ -6,9 +6,9 @@ local RUN = { From = 0.45, To = 1.07 }
 local SHOVE = 0.97
 
 return {
-	Idle = "rbxassetid://119890407655951",
-	Walk = "rbxassetid://78849640382164",
-	Air = "rbxassetid://103603738603335",
+	Idle = "rbxassetid://77724032332806",
+	Walk = "rbxassetid://113785470408335",
+	Air = "rbxassetid://132781489517212",
 	Combo = { "Thrust" },
 	ComboReset = 0.6,
 
@@ -21,7 +21,7 @@ return {
 
 	Moves = {
 		Thrust = {
-			Animation = "rbxassetid://89003470931710",
+			Animation = "rbxassetid://104175407560705",
 			Length = 1.15,
 			Walk = false,
 			LockAt = 0.35,

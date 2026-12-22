@@ -12,6 +12,7 @@ def fix(n):
         a, b = (W[s + 'Hand'][1] + W[s + 'Hand'][0] @ off for s in ('Right', 'Left')); x = a - b; z = W['RightHand'][0][:, 2]; two.append(1. if tool != 'DualDagger' and np.linalg.norm(x - z * (x @ z)) < .22 and abs(x @ z) < 3 else 0.)
         F.append(dict(t=f['t'], pelvis=f['pelvis'], W=W))
     k = np.ones(9) / 9; two = np.clip(np.convolve(np.pad(two, 4, 'edge'), k, 'valid') * 2 - 1, 0, 1)   # hanya "memegang" bila mantap
+    for f, k_ in zip(F, two): f['two'] = float(k_)
     drift = solve(F, tool, two, off, FPS, False, True); save(n, F, False); print(n, 'memegang', round(float(two.mean()), 2), drift)
 if __name__ == '__main__':
     from multiprocessing import Pool

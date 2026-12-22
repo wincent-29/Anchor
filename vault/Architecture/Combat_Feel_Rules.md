@@ -3,7 +3,7 @@
 > **Status:** aturan baku sejak 2026-12-22 (permintaan user: ketiganya mengikuti Elden Ring & Nightreign, terutama VFX yang terasa dan menerangi sekitarnya).
 > **Wajib dibaca** sebelum membuat animasi, VFX, atau SFX apa pun. File ini = **seperti apa hasilnya**. Cara mengerjakannya: [[Animation_VFX_SFX_Workflow]]. Bila bertentangan, urutannya: Log Gaya user → file ini → bagian lain workflow.
 > **Tanda sumber:** `[D]` data game yang diekstrak komunitas · `[R]` pernyataan resmi FromSoftware / Bandai Namco · `[K]` pengamatan komunitas · *(AI)* = usulan kita, belum diuji dan boleh diubah. Daftar sumber: bagian 9.
-> **Lihat gambarnya langsung** sebelum membuat: [[Ref_VFX_13_Layers]] (semua VFX) dan [[Ref_AI_Knight_Combat]] (pukulan, tangkisan, hindaran, AI). Tanda `[V]` = diukur dari video itu.
+> **Lihat gambarnya langsung** sebelum membuat: [[Ref_Nightreign_Attacks]] (**setiap animasi & VFX tool**), [[Ref_VFX_13_Layers]] (semua VFX), dan [[Ref_AI_Knight_Combat]] (pukulan, tangkisan, hindaran, AI). Tanda `[V]` = diukur dari video-video itu.
 > Yang ditiru adalah **cara kerjanya**. Aset, suara, dan simbol dari game mereka dilarang dipakai.
 
 ## 1. Sepuluh Aturan Inti
@@ -68,12 +68,21 @@ Siapkan klip bertingkat: **tersentak pendek → sedang → panjang → tersungku
 - Aksi tim yang besar tidak bisa dipatahkan setelah dimulai; patch resmi bergerak ke arah ini `[R]`.
 - Menolong kawan memakai **aksi yang paling sering dilakukan** (memukul) `[R]`. Ini hanya bahan ide untuk revive kita, bukan perubahan desain.
 
+### 2.6 Yang terlihat di Nightreign `[V]`
+Acuan: [[Ref_Nightreign_Attacks]] 2. Waktu per senjata ada di tabelnya; angka 2.1 tetap patokan awal kita.
+- **Tahan pose, lalu ayun ≤ 0,15 dtk**, juga untuk senjata terberat. Yang membedakan berat adalah lama menahan (belati ±0; halberd & palu 0,3–0,5; kapak raksasa 0,5–1,4), bukan ayunan yang lambat.
+- **Senjata berat menancap** 0,2–0,45 dtk sesudah kena, lalu dicabut dengan percikan kedua.
+- **Kuda-kuda = tingkat kekuatan:** ringan berdiri, sedang setengah jongkok, charge jongkok lebar.
+- **Badan mendahului senjata**, kain/tali mengikuti ±0,1–0,2 dtk terlambat.
+- **Penembak:** kilat kecil di ujung senjata ±0,5 dtk sebelum tembakan besar lepas. Cocok dengan batas 0,45 dtk di 2.4.
+
 ## 3. Cahaya Efek (prioritas user)
 ### 3.1 Cara kerja di Elden Ring
 - Lampu adalah **komponen resmi di dalam efek**, sejajar dengan partikelnya. Warna, terang, dan jangkauannya bisa dianimasikan; ada kedip, goyangan posisi, bayangan, dan waktu padam setelah efek selesai `[D]`.
 - Kekuatan lampu **dijaga tetap sama** di tempat gelap maupun terang `[R]`, dan lampu dunia **disetel terpisah untuk siang dan malam** `[R]`.
 - Penyatuan warna aditif **hampir ditinggalkan** karena detailnya hilang jadi putih. Mereka memakai tembus pandang biasa lalu menaikkan terang warnanya `[R]`.
 - Dari jauh, **glow dan lampu dibuang lebih dulu** `[R]`.
+- **Terukur di layar `[V]`:** lantai jadi ±2× lebih terang saat serangan menyala, ±3× untuk yang terbesar. Tangkisan: puncak 0,07 dtk, padam 0,20. Bilah yang sedang ditahan hampir tidak menerangi lantai; lonjakannya disimpan untuk saat lepas.
 - Nilai lampu jurus aslinya tidak dipublikasikan. **Semua angka lampu di bawah usulan kita *(AI)*.**
 
 ### 3.2 Tingkat cahaya *(AI)*
@@ -176,6 +185,17 @@ Acuan: [[Ref_AI_Knight_Combat]] 3. Hasil sebuah aksi terbaca tanpa bar dan tanpa
 - **Jangan seterang video siangnya:** di salju, kilatnya menutup badan musuh 2–4 frame. Batas bagian 7 tetap berlaku.
 - Merah/darah di video diganti serpihan tulang, kayu, atau debu.
 
+### 4.8 Pola serangan Nightreign `[V]`
+Acuan: [[Ref_Nightreign_Attacks]] 3 & 6.
+- **Serangan biasa hampir tanpa efek** (percikan kecil di titik kena, jejak tipis). Cahaya besar hanya untuk jurus.
+- **Yang akan menyerang menyala dulu:** lengan, retakan di badan, atau bilahnya.
+- **Tanah menjawab belakangan:** cincin +0,1 dtk, duri/tiang/batu +0,25–0,35 dtk sesudah hantaman.
+- **Cahaya mati duluan, benda tertinggal** ≥ 1 dtk (batu, retakan, bara).
+- **Warna berubah selama hidupnya:** putih kecil 1–2 frame → warna utama → versi gelapnya → asap.
+- **Jejak bilah jurus** boleh meneteskan bara atau meledak ±0,6 dtk kemudian.
+- **Jurus area memberi peringatan bertahap:** tanda jauh → hening → garis/tiang di tempat jatuh → ±0,6 dtk → ledakan.
+- **Jangan tiru** putih satu layar (terukur sampai 53% layar); batas bagian 7 menang.
+
 ## 5. SFX
 > FromSoftware belum pernah menjelaskan cara membuat SFX-nya di sumber yang ditemukan. Yang pasti hanya **sistemnya** (dari data game). Lapisan dan ukuran suara tetap memakai [[Animation_VFX_SFX_Workflow]] 5.
 
@@ -248,6 +268,7 @@ Belum ada kodenya: kolam lampu bersama, tingkat L0–L4, `VfxConfig`, pengali si
 | Keterlihatan & kilat | [Patch 1.14](https://en.bandainamcoent.eu/elden-ring/news/elden-ring-patch-notes-version-114), [XAG 118](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/118) |
 | Suara vs gambar | [ITU-R BT.1359](https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.1359-1-199811-I!!PDF-E.pdf) |
 | VFX berlapis & AI ksatria `[V]` | [[Ref_VFX_13_Layers]], [[Ref_AI_Knight_Combat]] (video kiriman user) |
+| Serangan Nightreign `[V]` | [[Ref_Nightreign_Attacks]] (9 video, daftar di bagian 7-nya) |
 | Roblox | [Lampu](https://create.roblox.com/docs/effects/light-sources), [Partikel](https://create.roblox.com/docs/effects/particle-emitters), [Performa](https://create.roblox.com/docs/performance-optimization/improve), [AudioCompressor](https://create.roblox.com/docs/reference/engine/classes/AudioCompressor) |
 
-**Tidak ditemukan sumbernya, jangan dikarang:** nilai lampu jurus asli, waktu serangan bos, bentuk suara tiap jurus, durasi jejak bilah, dan warna/waktu jurus Nightreign. Riset ini juga **tidak** membedah video permainan. Bila satu jurus mau ditiru persis, minta videonya ke user lalu ikuti [[Animation_VFX_SFX_Workflow]] 9.1.
+**Tidak ditemukan sumbernya, jangan dikarang:** nilai lampu jurus asli, waktu serangan bos, bentuk suara tiap jurus, durasi jejak bilah, dan warna/waktu jurus Nightreign. Waktu dan terang di layar dari video permainan sudah dibedah di [[Ref_Nightreign_Attacks]]; angka di sana dibaca dari frame (±0,1 dtk), bukan dari data game. Serangan yang belum ada: tonton videonya dengan cara di bagian 7 catatan itu.

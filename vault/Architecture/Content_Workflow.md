@@ -135,6 +135,7 @@ Kemampuan khusus:
 Drop:
 ```
 ### 4.5 Tool & Senjata
+> Sebelum animasi & VFX: buka [[Ref_Nightreign_Attacks]] beserta lembar framenya, lalu sebutkan ke user serangan mana yang jadi acuan.
 > **Bentuk tabel (permintaan user 2026-12-22):** satu baris = satu tool, kolomnya sama dengan daftar di [[Ship_Components_and_Tools]] 6.2, jadi isian langsung bisa dipindah. Formulir Umum (bagian 3) **tidak dipakai** untuk tool. Kirim hanya tabel jenis yang diminta.
 
 **Melee**

@@ -5,6 +5,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-22 — Referensi Serangan Nightreign untuk Semua Tool
+- **Tipe:** desain & aturan, tanpa perubahan kode (baru: [[Ref_Nightreign_Attacks]]; diubah: [[Combat_Feel_Rules]] 2.6, 3.1, 4.8, [[Animation_VFX_SFX_Workflow]] 2, [[Ship_Components_and_Tools]] 6.2, [[Entities_and_AI]] 3.1, [[Dynamic_Algorithms]] 4.23).
+- **Permintaan user:** cari & pelajari video serangan Nightreign, jadikan referensi setiap kali membuat animasi & VFX tool. Algoritma AI berkelompok tetap seperti yang sudah disetujui; tambahan agen dari bedah video ksatria **dihapus** dari desain.
+- **Isi:** 9 video ditonton per frame di browser (tidak diunduh): waktu 11 serangan senjata, urutan VFX ±25 jurus, reaksi korban, terang lantai terukur, dan tabel tool kita → serangan acuan *(AI)*.
+- **Belum:** suara; Scholar; sebagian senjata & gerak bos hanya dilihat sekilas. Lembar frame hanya ada di PC user.
+
 ## 2026-12-22 — Referensi Wajib Dilihat Langsung + Bedah 3 Video (VFX 13 Lapisan, AI Ksatria)
 - **Tipe:** desain & aturan, tanpa perubahan kode (baru: [[Ref_VFX_13_Layers]], [[Ref_AI_Knight_Combat]], `References/Videos/`, `.gitignore`; diubah: `AGENTS.md` 1, [[Combat_Feel_Rules]] 4.6, 4.7, 5, 8, [[Animation_VFX_SFX_Workflow]] 2, 9.1, 9.6, [[Entities_and_AI]] 3.1, [[Dynamic_Algorithms]] 4.23).
 - **Keputusan user:** gambar referensi di vault boleh dipakai lagi; setiap desain (VFX, SFX, dan lainnya) wajib melihat referensinya langsung.
@@ -32,10 +38,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - ***(AI)*:** rantai urut dari layer dalam ke luar; rincian isi pulau; peluang galian; guard 1 di Tipe 2 dan 2 di Tipe 3.
 - **Perbaikan catatan:** Medium = 12 pulau (sebelumnya tertulis 11).
 - **Teruji:** 8.000 peta (2.000 per mode): 0 pelanggaran, hasil undian ±50/30/20, ketiga cerita muncul merata; Play 1 pemain di Easy tanpa error skrip. **Belum:** 2+ pemain, mode lain di Play. Pulau terpilih, misi, musuh baru, dan guard belum ada kodenya.
-
-## 2026-12-22 — Cutlass Jadi Senjata Bawaan, Shovel Hanya Menggali
-- **Tipe:** fitur + desain (diubah: `ToolsConfig`, `AICrewConfig`, `CrewAiSim`; desain: [[Systems_and_UX]] 1, [[Ship_Components_and_Tools]] 6, [[Entities_and_AI]]).
-- **Keputusan user:** semua pemain mulai dengan Cutlass T1; Shovel masuk utility dan tidak bisa menyerang; Mastery Siren Trident = durasi skill lebih lama; formulir tool berbentuk tabel ([[Content_Workflow]] 4.5), kolomnya sama dengan daftar 6.2 (Tier, jenis & jumlah peluru, Inspirasi).
-- ***(AI)*:** Cutlass di slot 1, Shovel di slot 2; Cutlass di pulau mulai T2; kru AI ikut memakai Cutlass (damage per detik jarak dekat 12,5 → 18); Siren Trident 5 dtk.
-- **Teruji (Play 1 pemain):** isi Hotbar awal, Shovel ditolak menyerang & tetap bisa menggali, Cutlass 18 damage, T1 kedua ditolak, T2 menggantikan T1, reset tool; 0 error skrip. **Belum:** kru AI bertarung dengan Cutlass, HP, 2+ pemain.
-

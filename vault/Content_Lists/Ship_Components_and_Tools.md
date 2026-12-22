@@ -55,7 +55,7 @@
 | Cutlass | 18 damage *(AI)* | 24 damage *(AI)* | 31 damage *(AI)* | 40 damage *(AI)* | **Slash Dash** (nama *(AI)*; keputusan user 2026-12-20, gaya Sea of Thieves): tahan min. 0,7 dtk → lepas → melesat lurus 28 stud *(AI)* sambil menebas; **menembus dan mengenai semua musuh di jalurnya**, lebar jalur ±7 stud *(AI)*, tiap musuh kena sekali. Sesudahnya membungkuk ±0,5 dtk *(AI)* dan tidak bisa menyerang. 40 / 54 / 70 / 90 damage per musuh menurut tier, cooldown 8 dtk *(AI)*. Tombol `R` / `L2` / tombol layar | Usul *(AI)*: mengalahkan musuh dengan Slash Dash = langsung bisa dash lagi | `[/] Greybox`: skill, animasi, & SFX jalan; Mastery belum; model pedang masih balok |
 
 ### 6.2 Tool Baru yang Disetujui (keputusan user 2026-12-22)
-> **Status semua baris:** `[ ] Draft`, belum ada kode, model, atau animasinya. Sebelum dikerjakan: damage per tier → sketsa ([[Content_Workflow]] 2). Kolomnya sama dengan formulir [[Content_Workflow]] 4.5. Aturan umum (skill, stack, peluru): [[Systems_and_UX]] 1 dan 1.1.
+> **Status semua baris:** `[ ] Draft`, belum ada kode, model, atau animasinya. Sebelum dikerjakan: damage per tier → sketsa ([[Content_Workflow]] 2). Kolomnya sama dengan formulir [[Content_Workflow]] 4.5. Aturan umum (skill, stack, peluru): [[Systems_and_UX]] 1 dan 1.1. **Acuan animasi & VFX tiap tool: [[Ref_Nightreign_Attacks]] 1** (wajib dibuka).
 > **Tier** = tier dasar. ✦ = fantasi. **Cooldown skill *(AI)*:** S ±6 dtk, M ±10, L ±18. Damage per tier ditentukan saat formulir, setara dengan tool lain setier. Nama bertanda *(AI)* boleh diganti user.
 
 **Melee**

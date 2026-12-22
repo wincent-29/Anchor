@@ -88,7 +88,8 @@ Kilat kuning terukur: naik 0,07–0,10 dtk, turun ±0,17 dtk (tengah dari 46 + 5
 | | |
 |---|---|
 | **Sudah ada di desain kita** | Bergiliran, menutup teman, jepitan, balon teks, tekanan tersembunyi |
-| **Tambahan dari bedah ini *(AI)*** | Jeda ganti 0,4–1,4 dtk, pengganti masuk dari samping, balon berpasangan, peringatan sebelum bertarung, warna status, efek di dua tempat |
+| **Dipakai untuk VFX & SFX** | Warna status, efek di dua tempat, beda suara tangkisan dan pukulan |
+| **Hanya catatan pengamatan** | Jeda ganti, arah masuk, lama istirahat, peringatan sebelum bertarung. Algoritma kita tetap [[Entities_and_AI]] 3.1 (ditegaskan user 2026-12-22) |
 | **Tidak dipakai (keputusan user)** | Posture bar, tangkisan, peran kapten |
 | **Tidak dipakai (ramah anak)** | Kotak & semburan merah → serpihan tulang, kayu, atau debu |
 

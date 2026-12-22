@@ -188,12 +188,4 @@ Pemicu dan angkanya dari user; angka kekuatan *(AI)*. Semua di `Config.Aggressiv
 - Paling banyak separuh kelompok mundur bersamaan, dan satu AI paling sering mundur tiap 8 detik, supaya pertarungan tidak berlarut-larut.
 - Balon teks pendek memberi tahu taktiknya: `"Switch!"`, `"Cover me!"`, `"I got you!"`, `"Get behind them!"`. Skeleton memakai bunyi tulang dan ikon, bukan kata. Paling sering satu balon tiap 3 detik per kelompok.
 
-**Tambahan dari pengukuran video *(AI)*:**
-- **Pengganti masuk dari samping**, bukan menembus temannya, dan pukulan pertamanya datang 0,4–1,4 detik setelah permintaan. Pemain mendapat jeda pendek, tetapi tidak sempat lengah.
-- **Balon selalu berpasangan:** yang mundur meminta, penggantinya menjawab ±0,6–1 detik kemudian. Pasangan dihitung satu balon untuk batas 3 detik.
-- **Yang mundur tetap terlihat:** menghadap pemain, senjata siaga, tidak menyerang.
-- **Menutup teman itu memperlambat, bukan mengunci.** Pemain yang nekat mengejar tetap bisa menghabisi yang mundur.
-- **Guard memperingatkan dulu** (dua kalimat, senjata diam) hanya bila nanti ada guard atau manusia yang netral. Skeleton langsung menyerang.
-- **Kejelasan:** efek pukulan di dua tempat dan tanda serangan besar memakai [[Combat_Feel_Rules]] 4.7.
-
 **Batas:** hanya pertarungan darat. Kapal musuh tetap memakai jalurnya sendiri ([[Dynamic_Algorithms]] 2.2).

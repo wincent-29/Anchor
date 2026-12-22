@@ -16,7 +16,7 @@
 ## 2. Alur Kerja
 | # | Langkah | Hasil | Berhenti? |
 |---|---|---|---|
-| 0 | **Lihat referensinya langsung** (user, 2026-12-22): buka catatan `Ref_*` terkait, lembar frame di `References/Videos/Frames/`, dan gambarnya. VFX → [[Ref_VFX_13_Layers]]; pukulan & AI → [[Ref_AI_Knight_Combat]] | Sebutkan ke user: referensi mana, apa yang diambil | — |
+| 0 | **Lihat referensinya langsung** (user, 2026-12-22): buka catatan `Ref_*` terkait, lembar frame di `References/Videos/Frames/`, dan gambarnya. **Tool apa pun → [[Ref_Nightreign_Attacks]]**: cari tool-nya di tabel bagian 1, buka lembarnya, pakai waktunya sebagai awal `BEAT`. VFX → [[Ref_VFX_13_Layers]]; pukulan & AI → [[Ref_AI_Knight_Combat]] | Sebutkan ke user: referensi mana, apa yang diambil | — |
 | 1 | **Interview** (maks 4 pertanyaan): bentuk aksi, keramaian VFX, karakter suara, momen yang paling besar | Brief singkat | **Tunggu jawaban** |
 | 2 | **Lembar ketukan** (bagian 3) | `BEAT` + tabel momen | — |
 | 3 | **Animasi** di skrip Python (pose + IK R15), cek lembar frame | `animations/<Nama>.json` | — |
@@ -141,6 +141,7 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 2026-12-20 | Arcane Staff (interview) | 1 item 5 jurus; SFX kupu-kupu "gelap & berat"; kilat layar "persis seperti video"; dipasang di Place Design | Sihir gelap = ledakan bernada rendah + sayap + api, bukan denting manis. Petir = retakan tajam + dengung Tesla |
 | 2026-12-22 | Umum | "design ketiga komponen kita akan mengikuti secara baku" Elden Ring & Nightreign, "terutama bagian vfxnya yang setiap efek terasa dan memberikan lighting" | [[Combat_Feel_Rules]] jadi aturan baku. Efek menyala wajib membawa lampu; VFX bukan lagi sekadar pendukung, tetapi tetap tidak menutupi musuh dan ringan di HP |
 | 2026-12-22 | Umum | "setiap design vfx, sfx, dan sesuatu harus lihat referensinya secara langsung" + 3 video (VFX 13 lapisan, AI ksatria) | Langkah 0 di bagian 2. VFX L2 ke atas dibuat bervolume dan berlapis ([[Combat_Feel_Rules]] 4.6), satu warna satu arti (4.7) |
+| 2026-12-22 | Semua tool | "cari video serangan2 pada elden ring nightreign dan pelajari animasi serta visual efek tiap serangannya" untuk "digunakan setiap kali mendesign vfx dan animasi tools" | [[Ref_Nightreign_Attacks]] wajib dibuka di langkah 0; polanya jadi [[Combat_Feel_Rules]] 2.6 & 4.8 |
 | 2026-12-22 | Model 5 tool (batch 1) | "terlalu cartoony, kalo bisa agak lebih realistis dikit dan ukuran senjata dipanjangin" | Senjata memakai proporsi asli: ramping, panjang, segi halus, logam & kulit usang berwarna redup, tanpa hiasan gemuk. Tekstur tetap lembut |
 
 **Versi yang dikirim**

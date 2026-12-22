@@ -23,6 +23,7 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Tipe:** fitur (baru: `LobbyBorderService`, `lobby/Server/Border/{Outline,ShipRing}`; diubah: `LobbyConfig`, `CrewService`, `PlotService`, `LobbyCameraController`).
 - **Keputusan user:** border pulau cukup persegi sederhana (pojok daratan boleh tidak terjangkau); dermaga wajib mulus; tiap kapal punya border sendiri saat berkumpul sebelum berlayar.
 - **Isi:** dinding tak terlihat; dermaga dibaca dari lantainya sendiri; pintu di papan titian tertutup saat Staging. Yang tetap jatuh ke air, atau respawn saat Staging, dikembalikan otomatis.
+- **Tambalan:** celah di bukit timur (pemain jatuh menembus pulau) ditutup collider + 3 batu karang; pindaian per 1 stud di area pulau tidak menemukan lubang lagi. Tampilannya belum dilihat.
 - ***(AI)*:** kapal tetap bisa dinaiki dari dermaga di luar Staging; orang luar di kapal yang ditutup dipindah ke dermaga; tepi pantai barat & timur di luar X ±130 tidak terjangkau.
 - **Teruji (Play 1 pemain):** penelusuran 79 ribu titik dari dermaga tidak menemukan celah keluar; lompat ke 12 arah di kapal tetap di dek; respawn saat Staging kembali ke dek; 0 error skrip. **Belum:** 2+ pemain, HP, dinilai user.
 

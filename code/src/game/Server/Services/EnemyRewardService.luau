@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Net = require(ReplicatedStorage.Shared.Net)
 local TradeMath = require(ReplicatedStorage.GameShared.TradeMath)
+local GameSessionService = require(script.Parent.GameSessionService)
 local GoldService = require(script.Parent.GoldService)
 
 local EnemyRewardService = {}
@@ -14,7 +15,7 @@ function EnemyRewardService:Defeated(displayName: string, gold: number, attacker
 	if not (attacker or byCrewAi) or gold <= 0 then
 		return
 	end
-	local receivers = GoldService:GetReceivers()
+	local receivers = GameSessionService:GetMembers()
 	if #receivers == 0 then
 		return
 	end

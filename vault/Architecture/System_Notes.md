@@ -110,7 +110,7 @@
 - **Undo Studio:** pemasangan Crew Hall pertama pernah hilang karena undo. Setelah perubahan besar, cek lagi objeknya sesudah Play dan segera **Save Place**.
 - **Bangunan berinterior:** pakai inti pejal terlihat + `CastShadow` hanya di inti ([[World_Art_Rules]] 5.6). Sisi `Paper` hanya terlihat dari depan (satu muka).
 - **Generator dermaga:** jangan mengedit isi `Generated` dengan tangan. Setelah mengubah **Source** generator, modul pernah dobel (32 slip); ubah satu Attribute lalu kembalikan, dan pastikan `BoatSlip` tetap 16.
-- **Hemat Konteks (`AGENTS.md` 1 & 4):** Jangan buka `vault/References/` sama sekali kecuali user memberi filenya; gaya dunia 3D sudah lengkap di [[World_Art_Rules]]. Update rutin per-milestone cukup [[Changelog]] (maks 5 entri) + [[Session_Brief]].
+- **Hemat Konteks (`AGENTS.md` 1 & 4):** Di `vault/References/` buka hanya referensi yang terkait tugas, lengkap dengan gambarnya; aturan dunia 3D ada di [[World_Art_Rules]]. Update rutin per-milestone cukup [[Changelog]] (maks 5 entri) + [[Session_Brief]].
 - **`UIScale`:** Roblox hanya memakai satu per objek; jangan tambah `UIScale` sendiri pada objek yang dianimasikan `HudMotion` (pakai `setLayoutScale`).
 - **UI Place 1:** Jangan sentuh `StarterGui` & `ReplicatedStorage.HudPreviewStyle`; ingatkan user **Save Place** setelah edit 3D Studio.
 - **[[Inbox]] kosong (2026-12-18):** semua pertanyaan sudah dijawab. Global Timer per mode ada di [[World_and_Enemies]] 1, angkanya di `ModesConfig.GlobalTimerMinutes` (belum dibaca kode, menunggu Final Siege).

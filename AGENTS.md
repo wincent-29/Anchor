@@ -17,8 +17,8 @@ Satu-satunya sumber aturan AI di workspace ini (`CLAUDE.md` hanya mengimpor `@AG
   - UI & impor aset → `vault/Architecture/Asset_Pipeline.md`
   - Mekanik & konten → `vault/Design/` dan `vault/Content_Lists/` terkait
   - Kontrak greybox/aset atau bug → `vault/Logs/Design_Backlog.md`, `vault/Logs/Bugs.md`, `vault/Logs/Inbox.md`
-- **Dilarang membuka `vault/References/`** (catatan `Ref_*` maupun `Archive/`) kecuali user melampirkan atau menyebut file itu. Isinya yang disetujui sudah ada di `World_Art_Rules.md`, `Design/`, dan `Design_Backlog.md`; bila ada yang kurang, tanya user.
-- **Dilarang membuka `vault/References/Images/`** (termasuk lewat skrip/thumbnail). Gambar kiriman user di chat cukup dilihat sekali → simpan ke `References/Images/`, buat catatan `References/Ref_*` (`_Reference_Template.md`) dengan blok **Deskripsi gambar** lengkap di bawah `![[file]]`.
+- **Referensi wajib dilihat langsung (keputusan user 2026-12-22):** sebelum merancang atau membuat apa pun yang punya referensi (VFX, SFX, animasi, AI musuh, model 3D, UI), baca catatan `vault/References/Ref_*` yang terkait **dan buka gambar/lembar frame-nya**, bukan hanya teksnya. Daftarnya di `vault/00_Start_Here.md`. Buka yang terkait saja; `Archive/` tetap tidak perlu kecuali diminta. Sebutkan ke user referensi mana yang dilihat.
+- **Menyimpan referensi baru:** gambar kiriman user → `References/Images/`; video → `References/Videos/` + lembar frame di `Videos/Frames/` (cara: `Animation_VFX_SFX_Workflow.md` 9.1). Buat catatan `Ref_*` (`_Reference_Template.md`) dengan **Deskripsi gambar** di bawah tiap `![[file]]`. **`References/Videos/` tidak di-commit** (repo GitHub-nya publik, videonya milik orang lain), jadi hanya ada di PC user. Bila `Images/` ditolak oleh izin `.claude/settings.json`, jangan dicari jalan lain: beri tahu user.
 - Batasi output log & ambil screenshot verifikasi secukupnya (cek angka/posisi lewat data).
 
 ## 2. Cara Kerja & Single Source of Truth

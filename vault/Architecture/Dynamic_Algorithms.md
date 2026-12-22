@@ -604,6 +604,16 @@ Setiap sasaran yang terjangkau mendapat minimal 1 lawan sebelum ada yang mendapa
 - Memukul gerbang tidak butuh izin, tetapi paling banyak 4 musuh per gerbang; sisanya menunggu di lingkaran atau mencari gerbang lain.
 - Mundur tidak dipakai bila anggota yang masih bertarung hanya 1, dan paling banyak separuh kelompok (dibulatkan ke bawah) mundur bersamaan.
 
+**7. Pembanding dari video** ([[Ref_AI_Knight_Combat]], diukur; **lihat lembar framenya sebelum menulis kode**):
+
+| | Video | Rencana kita |
+| :--- | :--- | :--- |
+| Jeda antar benturan | tengahnya 0,83–0,85 dtk | 1,0 / 0,8 / 0,6 / 0,45 dtk: Medium paling mirip video |
+| Permintaan ganti → pukulan pertama pengganti | 0,4–1,4 dtk | penggantinya maju bersamaan; targetkan rentang ini |
+| Lama istirahat | 8,5–13 dtk (2 ksatria, HP tebal) | maks 5 dtk, karena Skeleton hanya kuat 4 pukulan. Musuh ber-HP besar: coba 8 dtk *(AI)* |
+| Penyerang aktif | hampir selalu 1 | 1–4 menurut mode (keputusan user) |
+| Arah masuk pengganti | dari samping | titik masuk digeser 40–70° dari garis sasaran ke yang mundur *(AI)* |
+
 **Rencana kode:** `game/Server/Squad/`: `Pressure`, `Targeting`, `Tokens`, `Formation` (hitungan murni, tanpa membaca dunia) + `SquadService` (membentuk kelompok). Dipakai `Enemies/LandBrain`, `CrewAi/Actions/Fight`, dan guard. Angka di `SquadConfig`, teks di `Text.Squad`.
 
 **Urutan yang disarankan:** (1) musuh, (2) Crew AI, (3) guard memakainya sejak awal. Karena guard belum dibuat, langkah 1 sebaiknya sebelum tahap 2 Fortress supaya cara bertarung guard tidak ditulis dua kali.

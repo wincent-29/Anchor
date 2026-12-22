@@ -16,6 +16,7 @@
 ## 2. Alur Kerja
 | # | Langkah | Hasil | Berhenti? |
 |---|---|---|---|
+| 0 | **Lihat referensinya langsung** (user, 2026-12-22): buka catatan `Ref_*` terkait, lembar frame di `References/Videos/Frames/`, dan gambarnya. VFX → [[Ref_VFX_13_Layers]]; pukulan & AI → [[Ref_AI_Knight_Combat]] | Sebutkan ke user: referensi mana, apa yang diambil | — |
 | 1 | **Interview** (maks 4 pertanyaan): bentuk aksi, keramaian VFX, karakter suara, momen yang paling besar | Brief singkat | **Tunggu jawaban** |
 | 2 | **Lembar ketukan** (bagian 3) | `BEAT` + tabel momen | — |
 | 3 | **Animasi** di skrip Python (pose + IK R15), cek lembar frame | `animations/<Nama>.json` | — |
@@ -139,6 +140,7 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 2026-12-20 | Arcane Staff (showcase) | "sekeren2nya dan selebay2nya persis efeknya dan sfxnya sama dengan video"; "buat showcase kemampuanmu doang" | Untuk showcase boleh sangat ramai (bagian 9). **Tidak mengubah** aturan VFX ringan di game |
 | 2026-12-20 | Arcane Staff (interview) | 1 item 5 jurus; SFX kupu-kupu "gelap & berat"; kilat layar "persis seperti video"; dipasang di Place Design | Sihir gelap = ledakan bernada rendah + sayap + api, bukan denting manis. Petir = retakan tajam + dengung Tesla |
 | 2026-12-22 | Umum | "design ketiga komponen kita akan mengikuti secara baku" Elden Ring & Nightreign, "terutama bagian vfxnya yang setiap efek terasa dan memberikan lighting" | [[Combat_Feel_Rules]] jadi aturan baku. Efek menyala wajib membawa lampu; VFX bukan lagi sekadar pendukung, tetapi tetap tidak menutupi musuh dan ringan di HP |
+| 2026-12-22 | Umum | "setiap design vfx, sfx, dan sesuatu harus lihat referensinya secara langsung" + 3 video (VFX 13 lapisan, AI ksatria) | Langkah 0 di bagian 2. VFX L2 ke atas dibuat bervolume dan berlapis ([[Combat_Feel_Rules]] 4.6), satu warna satu arti (4.7) |
 | 2026-12-22 | Model 5 tool (batch 1) | "terlalu cartoony, kalo bisa agak lebih realistis dikit dan ukuran senjata dipanjangin" | Senjata memakai proporsi asli: ramping, panjang, segi halus, logam & kulit usang berwarna redup, tanpa hiasan gemuk. Tekstur tetap lembut |
 
 **Versi yang dikirim**
@@ -158,6 +160,7 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 > Showcase **Arcane Staff** di place design (tekan Play). Dua video contohnya sudah dibedah di sini, jadi tidak perlu dilampirkan lagi. **Dilarang dipindah ke Main Game** sebelum user meminta; versi gamenya wajib diringankan ikut bagian 6.
 
 ### 9.1 Meniru sebuah video
+0. Simpan videonya di `References/Videos/` dan lembar framenya di `Videos/Frames/`. Lembar: `ffmpeg -ss <mulai> -t <lama> -copyts -i <video> -vf "fps=15,scale=176:-2,drawtext=text='%{pts\:flt}':fontsize=18:fontcolor=yellow:box=1:boxcolor=black,tile=11x5" -frames:v 1 <lembar>.jpg` (di Windows tambahkan `fontfile=`). Mulai dari 1 fps untuk seluruh video, lalu 5–30 fps di momen penting.
 1. Potong frame tiap 0,05–0,1 dtk di sekitar hantaman, tulis **urutan kejadian + detiknya**, jadikan `Beat`.
 2. Dari audionya ambil **kurva keras-pelan dan spektrumnya saja**; suaranya dibuat sendiri (dilarang menyalin audio video).
 3. Bangun, rekam di Studio, jejerkan frame dengan **detik yang sama**. Perbaiki yang paling beda dulu: warna → ukuran → lama hidup → jumlah.
@@ -209,3 +212,19 @@ Tekstur putih/abu-abu + alpha di `code/assets/vfx/`, warnanya dari `ParticleEmit
 | Sayap | `Flock of small pigeons taking off at once, many soft wings flapping fast and moving away, close-mic recording` |
 | Dentum | `Deep orchestral bass drum hit once very hard in a large empty hall, huge low boom, long natural decay, recording` |
 | Desing | `Heavy thick canvas sail whipped through the air very fast, single low powerful whoosh, quick, dry close-mic foley recording` |
+
+### 9.6 VFX bervolume & berlapis *(AI, belum diuji)*
+Cara membuat aturan [[Combat_Feel_Rules]] 4.6 di Roblox. Video acuannya tidak memperlihatkan caranya, jadi ini usulan; uji satu efek dulu di place design.
+
+| Lapisan | Cara |
+|---|---|
+| Cahaya lantai | Partikel mendatar (`VelocityPerpendicular`) + `PointLight` dari kolam lampu |
+| Bayangan lantai | Partikel mendatar gelap, `LightEmission` 0, umur paling panjang |
+| Debu bergumpal | 6–10 `MeshPart` gumpalan bersegi (2 nada) melingkar, atau flipbook `SmokePuff` bila L2 |
+| Duri / tiang / cincin | `MeshPart` dari Blender, ±100–400 segitiga, tumbuh lewat `TweenService` pada `Size` |
+| Terkikis | 3–4 mesh tahap (utuh → berlubang → pulau) yang ditukar cepat; tiap tahap ±0,08–0,12 dtk |
+| Garis tajam & serpihan | `ParticleEmitter` `Emit(n)`, `VelocityParallel` |
+
+- Semua `MeshPart`: `Anchored`, tanpa tabrakan, tanpa `CastShadow`, dari kolam yang dipakai ulang, `Transparency` 1 saat menganggur.
+- Tiap lapisan punya baris sendiri di Config: `delay`, `grow`, `hold`, `erode`. Awal: 0 / 0,1–0,25 / 0,1–0,35 / 0,2–0,4 dtk; debu mulai +0,1.
+- **Perlu persetujuan user:** `MeshPart` untuk VFX adalah tambahan di luar daftar VFX native di `AGENTS.md` 3 (`ParticleEmitter`, `Beam`, `Trail`, `TweenService`).

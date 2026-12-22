@@ -7,6 +7,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 
 ## 2. Posisi Sekarang
 - **Pulau (2026-12-22):** peluang tipe 50/30/20 di semua layer dan 1 Chained Island per peta (paket pulau khusus) **sudah jalan greybox**. 6 Tipe 1, 6 Tipe 2, 4 Tipe 3, dan cerita rantai `LostConvoy` **terpilih & dirinci** di [[World_and_Enemies]] 2; belum ada layout, misi, atau guard-nya. Jumlah musuh & galian baru **belum di Config**. Jenis musuh ditunda user.
+- **Referensi wajib dilihat langsung** sebelum membuat apa pun (user, 2026-12-22): [[Ref_VFX_13_Layers]] (VFX bervolume), [[Ref_AI_Knight_Combat]] (AI & efek pukulan). Video + lembar frame hanya ada di PC user (`References/Videos/`, repo publik). `References/Images/` masih ditolak izin `.claude/settings.json` sampai user membukanya.
 - **AI combat berkelompok** (giliran, mundur, menutup teman; musuh + Crew AI + guard) dirancang di [[Entities_and_AI]] 3.1 & [[Dynamic_Algorithms]] 4.23. **Belum ada kodenya.** *(AI)* Sebaiknya dibuat sebelum guard; tunggu keputusan user.
 - **Tool batch 1 jadi & terpasang** (Boarding Axe, Boarding Pike, Dual Dagger, Captain's Greatsword, Blunderbuss): [[System_Notes]] "Tool bergerak". Menunggu penilaian user (rasa, suara, malam hari). **20 tool sisanya** ([[Ship_Components_and_Tools]] 6.2) dikerjakan per 5 agen: sketsa disetujui sekali → langsung sampai jadi. Gaya: agak realistis, ramping, panjang.
 - Tools fantasi sejak Mode Easy ([[Systems_and_UX]] 1.1) & aturan baku animasi, VFX, SFX ([[Combat_Feel_Rules]]): **tools fantasi belum ada kodenya**. Pola kode wajib (`ActionServer`, `Interaction`, `Safe`, `WalkSpeed`, `OnMember`): [[Code_Map]].
@@ -28,7 +29,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 
 - **SESI BERIKUTNYA: tahap 2 Fortress (disetujui):** guard + hive mind + efek Barracks ke guard + guard menduduki meriam + pendaratan musuh otomatis saat wave ([[Entities_and_AI]] 1.2). **Tahap 3:** menyelamatkan guard di pulau.
 - **Animasi, VFX, SFX, musuh organik masih coba-coba:** setiap selera user dicatat di Log Gaya. **Cutlass** belum punya model pedang & ayunan biasa (`GM-27`).
-- **Usulan, tunggu persetujuan user:** pasang kolam lampu efek (sudah ada) di meriam, pukulan kena, dan Slash Dash ([[Combat_Feel_Rules]] 8).
+- **Usulan, tunggu persetujuan user:** `MeshPart` untuk VFX bervolume ([[Animation_VFX_SFX_Workflow]] 9.6); pasang kolam lampu efek (sudah ada) di meriam, pukulan kena, dan Slash Dash ([[Combat_Feel_Rules]] 8).
 - Revisi model Fortress: [[System_Notes]] "Model Fortress". SFX gerbang belum ada.
 - **Menunggu penilaian user** (rincian & file Config-nya di [[System_Notes]] 4): model Fortress, Shop 3D, kapal awal, laut, dunia Lobby, skala kru, kabut, combat, revive, Aggressive Wave, Crew AI, Cutlass, Arcane Staff, Beacon (suara), retakan.
 - **Butuh user:** keputusan juri AI pendengar untuk SFX (OpenRouter, berbayar); tes teleport live 1–2 pemain; batas pemain Main Game 50 → 8 di Creator Dashboard; titik spawn pulau dari `SPAWN POINTS`; pilihan Mastery Cutlass; formulir skill Flintlock, component, dan Role ([[Content_Workflow]]).

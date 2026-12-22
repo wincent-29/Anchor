@@ -7,7 +7,7 @@
 ## 1. Ringkasan Visual & Konteks
 - Deskripsi singkat apa yang ditampilkan referensi (2–3 poin padat).
 - Lampiran gambar lokal (jika ada): `![[nama_file.png]]`
-  - **Deskripsi gambar:** *(wajib di bawah tiap gambar; AI tidak boleh membuka file gambarnya, jadi tulis cukup lengkap)*
+  - **Deskripsi gambar:** *(wajib di bawah tiap gambar, supaya mudah dicari; saat membuat, gambarnya tetap harus dilihat langsung)*
     - **Komposisi:** sudut pandang, letak objek, pembagian layar.
     - **Bentuk:** siluet, proporsi, susunan bagian.
     - **Warna:** warna utama, sekunder, aksen, cahaya.

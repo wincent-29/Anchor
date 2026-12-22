@@ -3,7 +3,7 @@
 > **Status:** Aktif — alur UI Figma Style C → `StarterGui` & alur 3D Blender 5.3 lokal → `.glb` PBR → Open Cloud → Studio sudah terverifikasi.
 
 ## A. Referensi Baru (`vault/References/`)
-- Gambar kiriman user disimpan di `References/Images/` (**tidak boleh dibuka AI**) dan dibedah di `References/Ref_*` memakai [[_Reference_Template]] lengkap dengan blok **Deskripsi gambar** + tautan `[[wikilinks]]` ke file `Design/` terkait. Agen tidak membuka catatan `Ref_*` tanpa diberi user, jadi keputusan yang disetujui **wajib** di-merge (gaya dunia → [[World_Art_Rules]]; mekanik & ukuran → `Design/`). Referensi yang sudah selesai di-merge dipindahkan ke `References/Archive/`.
+- Gambar kiriman user disimpan di `References/Images/` (video di `References/Videos/`, tidak di-commit) dan dibedah di `References/Ref_*` memakai [[_Reference_Template]] lengkap dengan blok **Deskripsi gambar** + tautan `[[wikilinks]]` ke file `Design/` terkait. Agen **wajib melihat gambarnya langsung** saat membuat hal yang terkait (`AGENTS.md` 1). Keputusan yang disetujui tetap **wajib** di-merge (gaya dunia → [[World_Art_Rules]]; mekanik & ukuran → `Design/`). Referensi yang sudah selesai di-merge dipindahkan ke `References/Archive/`.
 
 ## B. UI & 2D Art (`Figma` → `StarterGui` Studio)
 - **Gaya Resmi = Style C:** Perkamen tropis cerah bertepi aus/lukisan tangan, kuningan, kayu madu, segel lilin merah, teks serif merah marun. Tengah layar selalu terbuka; tombol mobile ≥ 44 px; panel & pita memakai **9-Slice**; teks tetap `TextLabel` + `UIStroke` (bahasa Inggris).

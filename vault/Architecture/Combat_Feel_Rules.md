@@ -3,6 +3,7 @@
 > **Status:** aturan baku sejak 2026-12-22 (permintaan user: ketiganya mengikuti Elden Ring & Nightreign, terutama VFX yang terasa dan menerangi sekitarnya).
 > **Wajib dibaca** sebelum membuat animasi, VFX, atau SFX apa pun. File ini = **seperti apa hasilnya**. Cara mengerjakannya: [[Animation_VFX_SFX_Workflow]]. Bila bertentangan, urutannya: Log Gaya user → file ini → bagian lain workflow.
 > **Tanda sumber:** `[D]` data game yang diekstrak komunitas · `[R]` pernyataan resmi FromSoftware / Bandai Namco · `[K]` pengamatan komunitas · *(AI)* = usulan kita, belum diuji dan boleh diubah. Daftar sumber: bagian 9.
+> **Lihat gambarnya langsung** sebelum membuat: [[Ref_VFX_13_Layers]] (semua VFX) dan [[Ref_AI_Knight_Combat]] (pukulan, tangkisan, hindaran, AI). Tanda `[V]` = diukur dari video itu.
 > Yang ditiru adalah **cara kerjanya**. Aset, suara, dan simbol dari game mereka dilarang dipakai.
 
 ## 1. Sepuluh Aturan Inti
@@ -156,12 +157,32 @@ Main Game sekarang siang terang (`ClockTime` 15,6, `Brightness` 2,6, gaya `Soft`
 - **Tema laut:** contoh terbaik Maris, dengan gelembung besar turun pelan sebagai peringatan, ombak, dan ubur-ubur `[D]`. Di kita, ubur-ubur atau gelembung bisa sekaligus membawa cahaya *(AI)*.
 - **Efek kawan lebih tenang daripada bahaya musuh:** transparansi +0,3 dan lampu turun satu tingkat *(AI)*.
 
+### 4.6 Punya volume, bukan stiker `[V]`
+Acuan: [[Ref_VFX_13_Layers]]. Berlaku untuk efek L2 ke atas; L1 tetap sederhana.
+- **Uji putar kamera:** efek dilihat dari depan, samping (90°), dan atas. Bila dari samping jadi garis tipis, efeknya gagal.
+- **Bentuk inti = benda bervolume** (duri, tiang, cincin, gumpalan). Flipbook datar hanya untuk isian: asap, kilat, percikan.
+- **Susun dari lantai ke atas:** cahaya lantai → **bayangan lantai** → debu → bentuk utama → garis tajam → tiang/arah vertikal → serpihan. L2 cukup 4–5 lapisan, L3–L4 7–13 *(AI)*.
+- **Bayangan lantai** adalah lapisan sendiri: bercak gelap di bawah gumpalan debu, padam paling akhir.
+- **Tumbuh ≤ 0,3 dtk, lalu terkikis** (berlubang, pecah jadi pulau), bukan memudar serempak. Tiap lapisan mulai dan habis di waktu berbeda.
+- **Tidak simetris:** panjang duri tidak rata, ada celah. **Tengahnya kosong** supaya karakter tetap terlihat.
+- **Satu keluarga warna + satu abu gelap.** Kekayaan datang dari bentuk.
+
+### 4.7 Satu warna, satu arti `[V]`
+Acuan: [[Ref_AI_Knight_Combat]] 3. Hasil sebuah aksi terbaca tanpa bar dan tanpa teks.
+- **Pukulan masuk muncul di dua tempat:** badan korban **dan** senjata penyerang. Serpihan kotak/ketupat sederhana, bersih ±0,3 dtk.
+- **Kilat benturan:** naik ≤ 0,1 dtk, turun ±0,17 dtk, lalu cincin tipis dan serpihan.
+- **Warna badan sekejap** menandai status (video: ungu = menghindar, hijau = berhasil). Untuk kita *(AI)*: hanya untuk menghindar dan musuh yang mundur, tipis, ≤ 0,4 dtk. Warnanya tidak boleh sama dengan warna tier.
+- **Serangan besar musuh:** garis putih melilit badan selama ancang-ancang, lalu cincin membesar saat dilepas. Ini tanda bahaya yang jelas dan murah.
+- **Jangan seterang video siangnya:** di salju, kilatnya menutup badan musuh 2–4 frame. Batas bagian 7 tetap berlaku.
+- Merah/darah di video diganti serpihan tulang, kayu, atau debu.
+
 ## 5. SFX
 > FromSoftware belum pernah menjelaskan cara membuat SFX-nya di sumber yang ditemukan. Yang pasti hanya **sistemnya** (dari data game). Lapisan dan ukuran suara tetap memakai [[Animation_VFX_SFX_Workflow]] 5.
 
 - **Pemicu:** animasi (desiran, langkah), efek (muncul/meledak), dan status dengan **tiga slot: mulai, selama, selesai** `[D]`. Pakai pola tiga slot untuk terbakar, racun, buff, dan aura.
 - **Satu suara per ledakan partikel**, bukan per partikel `[D]`.
 - **Suara kena dirakit:** `Impact[jenis][kekuatan]` + `Surface[bahan sasaran]` + `Element` bila ada. Menangkis mengganti lapisan bahannya dengan bahan penangkis `[D]`. Bahan awal: kayu, logam, batu, pasir, air, tulang.
+- **Benturan logam `[V]`:** 60–85% tenaga di 4–12 kHz, berdenting ±0,3 dtk. **Benturan yang tertahan** (perisai, armor) lebih berat: bagian < 250 Hz 7–18%, pusat nada ±5 kHz. **Pukulan masuk** lebih tipis dan tajam: 1–5%, ±6,5–7 kHz. Pemain harus bisa membedakannya dengan mata tertutup. Tetap lulus cek speaker kecil.
 - **Langkah kaki ikut permukaan** `[D]`: kayu dek, pasir, batu, air dangkal.
 - **Jurus:** charge naik → hening ±0,06 dtk → lepas → suara yang menempel di proyektil → kena → sisa. Satu warna nada khas per keluarga dari awal sampai akhir.
 - **Suara khusus untuk momen langka** (tangkis tepat, keseimbangan musuh pecah, critical): nadanya tidak dipakai suara lain dan **harus jelas**; tanda guard counter Elden Ring dikritik terlalu halus `[K]`.
@@ -194,6 +215,8 @@ Suara boleh telat sedikit, tetapi **jangan pernah mendahului** gambar: manusia m
 ## 8. Pemeriksaan Sebelum Dikirim ke User
 - [ ] Partikel dimatikan: serangannya masih terbaca dan terasa berat.
 - [ ] Partikel dimatikan, lampu dinyalakan: lantai, dinding, dan badan di sekitarnya berubah warna.
+- [ ] Referensi terkait sudah **dilihat gambarnya** di sesi ini, dan disebutkan ke user.
+- [ ] L2 ke atas: tangkapan dari **depan, samping, dan atas**; bentuknya tetap berisi (4.6).
 - [ ] Tangkapan layar **siang dan malam**: cahaya terlihat di keduanya.
 - [ ] Bentuk inti terlihat di frame paling terang, tidak jadi gumpalan putih.
 - [ ] Lampu padam halus; tidak ada lampu tertinggal setelah efek selesai.
@@ -224,6 +247,7 @@ Belum ada kodenya: kolam lampu bersama, tingkat L0–L4, `VfxConfig`, pengali si
 | Nightreign | [Wawancara Ishizaki](https://blog.playstation.com/2025/05/07/elden-ring-nightreign-interview-reimagined-game-design-anchored-by-in-depth-combat/), [Night's Tide](https://eldenring.wiki.gg/wiki/Night%27s_Tide), [Ultimate Art](https://eldenring.wiki.gg/wiki/Nightreign:Ultimate_Art), [Maris](https://eldenring.wiki.gg/wiki/Nightreign:Maris,_Fathom_of_Night), [catatan patch](https://eldenring.wiki.gg/wiki/Nightreign:Patch_Notes) |
 | Keterlihatan & kilat | [Patch 1.14](https://en.bandainamcoent.eu/elden-ring/news/elden-ring-patch-notes-version-114), [XAG 118](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/118) |
 | Suara vs gambar | [ITU-R BT.1359](https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.1359-1-199811-I!!PDF-E.pdf) |
+| VFX berlapis & AI ksatria `[V]` | [[Ref_VFX_13_Layers]], [[Ref_AI_Knight_Combat]] (video kiriman user) |
 | Roblox | [Lampu](https://create.roblox.com/docs/effects/light-sources), [Partikel](https://create.roblox.com/docs/effects/particle-emitters), [Performa](https://create.roblox.com/docs/performance-optimization/improve), [AudioCompressor](https://create.roblox.com/docs/reference/engine/classes/AudioCompressor) |
 
 **Tidak ditemukan sumbernya, jangan dikarang:** nilai lampu jurus asli, waktu serangan bos, bentuk suara tiap jurus, durasi jejak bilah, dan warna/waktu jurus Nightreign. Riset ini juga **tidak** membedah video permainan. Bila satu jurus mau ditiru persis, minta videonya ke user lalu ikuti [[Animation_VFX_SFX_Workflow]] 9.1.

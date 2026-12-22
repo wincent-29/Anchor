@@ -4,6 +4,12 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-22 — 25 Ide Tool Baru Disetujui (Melee, Ranged, Utility)
+- **Tipe:** desain, tanpa perubahan kode (diubah: [[Ship_Components_and_Tools]] 6 & 6.2, [[Systems_and_UX]] 1 & 1.1, [[Content_Workflow]] 4.5).
+- **Keputusan user:** 11 melee, 11 ranged, 3 utility beserta skill & Mastery-nya; resource baru `Arrow` dan `Iron Jaw Trap` (stack 10, sekali pakai, semua daratan); skill bisa punya 2 stack dan tidak memakan peluru (kecuali Volley Gun); utility langsung memakai skill. 10 ide lain dibuang.
+- ***(AI)*:** nama Venom Dagger, Hunter's Bow, Siren Trident, Endless Volley, Tempest Chorus, Healing Tide; angka cooldown; isi stack Arrow.
+- **Belum ada:** angka damage per tier, formulir & sketsa, semua kodenya.
+
 ## 2026-12-22 — Laut Tanpa Air Bawaan Roblox
 - **Tipe:** perbaikan bug BUG-006 (baru: `Fog/UnderwaterFog`; diubah: `WorldService`, `LobbyBorderService`, `SwimSimulation`, `FogController`, `Seabed`, `WaveConfig`, `WorldConfig`, `source/island_foot.py`, aset `IslandFoot` rev 3).
 - **Laporan user:** tekstur laut tiba-tiba tertimpa air buatan Roblox, di Lobby dan Main Game ([[Ref_Bug_Air_Roblox]]).

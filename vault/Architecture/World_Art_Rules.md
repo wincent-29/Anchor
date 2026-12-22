@@ -1,6 +1,6 @@
 # World Art Rules — Aturan Baku 3D Dunia & Terrain
 
-> **Status: BAKU** (keputusan user 2026-12-13). Wajib dibaca sebelum memodelkan pulau, tebing, vegetasi, batu, bangunan, benteng, dermaga, atau prop dunia. **File ini sudah cukup:** jangan membuka `vault/References/` kecuali user melampirkan atau menyebut referensinya.
+> **Status: BAKU** (keputusan user 2026-12-13). Wajib dibaca sebelum memodelkan pulau, tebing, vegetasi, batu, bangunan, benteng, dermaga, atau prop dunia. **Lihat juga gambar referensi terkait** di `vault/References/` sebelum memodelkan (keputusan user 2026-12-22, `AGENTS.md` 1); bila bertentangan, file ini yang menang.
 > Cara ekspor/impor, anggaran tris & tekstur, dan ID aset → [[Asset_Pipeline]] bagian D. Hanya user yang boleh mengubah aturan di sini; usulan baru diberi tanda *(AI)*.
 
 ## 1. Rumus Utama

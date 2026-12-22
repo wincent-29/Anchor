@@ -21,7 +21,7 @@ return {
 
 	Moves = {
 		Thrust = {
-			Animation = "rbxassetid://116700833850185",
+			Animation = "rbxassetid://89003470931710",
 			Length = 1.15,
 			Walk = false,
 			LockAt = 0.35,
@@ -43,7 +43,7 @@ return {
 		},
 		-- Diketuk = ±17 studs. Ditahan = langkah larinya diulang, tiap ulangan ±8,6 studs (maks ±34).
 		ChargeForth = {
-			Animation = "rbxassetid://128071225814876",
+			Animation = "rbxassetid://73802239795203",
 			Length = 1.85,
 			Walk = false,
 			LockAt = 0.42,

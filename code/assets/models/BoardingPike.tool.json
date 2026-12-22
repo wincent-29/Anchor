@@ -15,7 +15,7 @@
     "Metal": { "PikeMetal": true }
   },
   "grip": [0, -0.158, 0],
-  "animations": { "Idle": "rbxassetid://119890407655951", "Thrust": "rbxassetid://116700833850185", "ChargeForth": "rbxassetid://128071225814876" },
+  "animations": { "Idle": "rbxassetid://119890407655951", "Thrust": "rbxassetid://89003470931710", "ChargeForth": "rbxassetid://73802239795203" },
   "weapon": {
     "DisplayName": "Boarding Pike",
     "Kind": "BoardingPike",

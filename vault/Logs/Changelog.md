@@ -5,6 +5,13 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-22 — Animasi Tool v3: Bebas Tembus, Mata Bilah Ikut Ayunan, Combo Greatsword
+- **Tipe:** revisi user (baru: `pose_fix.py`, `pose_check.py`, `fix_clips.py`; diubah: `pose_kit.py`, `tool_clips.py`, `Config/Moves/*`, `Client/Moves/CaptainsGreatsword`, `AGENTS.md` 2, [[Combat_Feel_Rules]] 2.8 & 8, [[Animation_VFX_SFX_Workflow]] 2.1, 4, 7, [[Content_Workflow]] 2.5).
+- **Kata user:** ayunan kedua kapak salah arah bilah, banyak yang menembus, greatsword tanpa ayunan lanjutan.
+- **Penyebab:** diukur, 23 dari 25 klip gagal pemeriksaan pertama, kebanyakan menembus badan (sampai 0,5 stud) dan ayunan kedua kapak memukul dengan punggungnya (177°).
+- **Hasil:** 29 klip baru, 27/27 klip yang diperiksa lulus. Greatsword 3 pukulan; Lion Leap & Sweep ditulis ulang. ***(AI)*:** damage hantaman ketiga 1,5×; sudut kena pukulan ketiga kapak 70° → 45° karena gerakannya hantaman lurus.
+- **Teruji:** `pose_check.py` semua klip; Play 1 pemain dengan tombol asli: combo & jurus kelima tool, menyerang sambil jalan, ketiga pukulan greatsword mengenai musuh (38, 38, 57). **Belum:** HP, gamepad, 2+ pemain, rasa suara.
+
 ## 2026-12-22 — Animasi 5 Tool Gaya Nightreign, Klip Jalan per Tool, Cahaya Diredupkan
 - **Tipe:** revisi user + bug (baru: `pose_kit.py`, `tool_clips.py`, `pose_sheet.py`; diubah: `MoveSimulation`, `MoveEffectController`, `LightPool`, `Fx`, `VfxConfig`, `Config/Moves/*`, `AGENTS.md` 2, [[Combat_Feel_Rules]] 2.7, 3, 8, [[Animation_VFX_SFX_Workflow]] 2.1, 7, [[Content_Workflow]] 2.5).
 - **Kata user:** idle canggung, jalan jelek, cahaya terlalu terang, nilai sendiri dulu setiap tes.
@@ -30,10 +37,4 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - ***(AI)*:** semua angka damage, jarak, waktu, dan bobot undian pulau (2 tiap tool); lampu efek diredupkan karena menyilaukan.
 - **Bug ikut diperbaiki:** kill musuh tidak memberi Gold (BUG-007).
 - **Teruji (Play 1 pemain):** gerak, damage, dorongan, Mastery Axe & Greatsword & Blunderbuss, tembus musuh Dagger, seret 3 musuh Pike, cahaya padam lagi, 40 suara termuat; 0 error skrip. **Belum:** tombol `R` & klik asli, malam hari, damage dinding Pike T4, HP, gamepad, 2+ pemain, rasa suara.
-
-## 2026-12-22 — Desain AI Combat Berkelompok (Musuh, Crew AI, Guard)
-- **Tipe:** desain, tanpa perubahan kode (diubah: [[Entities_and_AI]] 1.1, 1.2, 3.1; [[Dynamic_Algorithms]] 4.23 & 5; [[Config_Design]]).
-- **Keputusan user:** AI bergiliran menyerang, mundur supaya temannya menggantikan, dan membagi sasaran; berlaku untuk kedua pihak dan semua jenis musuh; mundur dipicu tekanan tersembunyi (tanpa posture bar); batas penyerang per pemain 1 / 2 / 3 / 4 menurut mode; tanpa peran komandan.
-- ***(AI)*:** lima peran, rumus tekanan & sasaran, jeda antar serangan, aturan keadilan, batas 2 penyerang untuk tim kita, balon teks.
-- **Belum ada:** semua kodenya; angkanya baru hitungan, belum diuji.
 

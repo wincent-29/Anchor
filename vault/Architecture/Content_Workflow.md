@@ -67,7 +67,7 @@ Untuk pulau, Fortress, dan bangunan besar, langkah 3 (sketsa gambar) diganti **l
 6. **Pasang** menggantikan balok polos, jalankan lagi cek langkah 3, lalu catat (langkah 6 di tabel).
 
 ### 2.5 Nilai Sendiri Dulu (permintaan user 2026-12-22)
-Sebelum sketsa, model, animasi, VFX, UI, atau layout apa pun dikirim ke user: **lihat hasilnya, tulis apa yang jelek, perbaiki, lihat lagi**, sampai tidak ada temuan baru. Bandingkan dengan referensinya, dan baca Log Gaya supaya hal yang pernah ditolak tidak terulang. Cara & alat: [[Animation_VFX_SFX_Workflow]] 2.1.
+Sebelum sketsa, model, animasi, VFX, UI, atau layout apa pun dikirim ke user: **lihat hasilnya, tulis apa yang jelek, perbaiki, lihat lagi**, sampai tidak ada temuan baru. Bandingkan dengan referensinya, dan baca Log Gaya supaya hal yang pernah ditolak tidak terulang. **Ukur juga dengan alat, jangan hanya dilihat:** animasi `pose_check.py` (tembus, arah bilah), model `zfight.py`. Bila ada cacat yang lolos sampai ke user, buat pemeriksanya supaya jenis cacat itu tidak bisa lolos lagi. Cara & alat: [[Animation_VFX_SFX_Workflow]] 2.1.
 
 ## 3. Formulir Umum (dipakai semua jenis)
 > **Cara isi:** tulis sesingkat mungkin. **Kosong = terserah agen.** Baris yang tidak relevan dihapus agen sebelum dikirim.

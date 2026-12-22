@@ -1,18 +1,18 @@
 --!strict
--- Captain's Greatsword: satu tebasan lebar yang berat, Lion Leap (salto lalu membanting), Mastery Tier 4 (tekan lagi =
--- sapuan mendatar). Waktu = BEAT di assets/animations/source/captains_greatsword_moves.py; bila diubah di sini, klipnya
--- harus dibuat ulang. Tinggi salto ada di animasi, jadi Motion tidak memakai Rise.
+-- Captain's Greatsword: 3 pukulan beruntun (sapuan, sapuan balik, hantaman dari atas kepala), Lion Leap (salto lalu
+-- membanting), Mastery Tier 4 (tekan lagi = sapuan mendatar). Waktu = assets/animations/source/tool_clips.py; bila diubah
+-- di sini, klipnya harus dibuat ulang. Tinggi salto ada di animasi, jadi Motion tidak memakai Rise.
 
 local function cue(id: number, volume: number)
 	return { Asset = `rbxassetid://{id}`, Volume = volume }
 end
 
 return {
-	Idle = "rbxassetid://124815716450883",
-	Walk = "rbxassetid://82964277521366",
-	Air = "rbxassetid://103548664756268",
-	Combo = { "Slash" },
-	ComboReset = 1,
+	Idle = "rbxassetid://137230628835666",
+	Walk = "rbxassetid://129775199599235",
+	Air = "rbxassetid://108588106257155",
+	Combo = { "Slash", "Slash2", "Slash3" },
+	ComboReset = 0.3,
 
 	Skill = {
 		DisplayName = "Lion Leap",
@@ -23,13 +23,13 @@ return {
 
 	Moves = {
 		Slash = {
-			Animation = "rbxassetid://133289491867530",
+			Animation = "rbxassetid://71726137506304",
 			Length = 1.4,
 			FadeIn = 0.1,
 			Walk = false,
 			LockAt = 0.44,
-			CancelAt = 1.05,
-			Motion = { { From = 0.48, To = 0.76, Distance = 3.5, Ease = 1.6 } },
+			CancelAt = 0.95,
+			Motion = { { From = 0.5, To = 0.76, Distance = 3.5, Ease = 1.6 } },
 			Hits = {
 				{
 					From = 0.62,
@@ -43,8 +43,53 @@ return {
 				},
 			},
 		},
+		-- Sapuan balik kiri ke kanan: lebih cepat keluar karena badan sudah terputar.
+		Slash2 = {
+			Animation = "rbxassetid://134617908144538",
+			Length = 1.3,
+			FadeIn = 0.08,
+			Walk = false,
+			LockAt = 0.34,
+			CancelAt = 0.86,
+			Motion = { { From = 0.4, To = 0.62, Distance = 3, Ease = 1.6 } },
+			Hits = {
+				{
+					From = 0.48,
+					To = 0.62,
+					Shape = "Cone",
+					Range = 10.5,
+					Degrees = 75,
+					Push = 5,
+					PushTime = 0.22,
+					Stagger = 0.35,
+				},
+			},
+		},
+		-- Penutup: hantaman lurus ke tanah. Lebih sempit, tetapi paling sakit dan paling lama membuat musuh terhuyung.
+		Slash3 = {
+			Animation = "rbxassetid://103438282169679",
+			Length = 1.65,
+			FadeIn = 0.08,
+			Walk = false,
+			LockAt = 0.54,
+			CancelAt = 1.3,
+			Motion = { { From = 0.58, To = 0.8, Distance = 3.5, Ease = 1.6 } },
+			Hits = {
+				{
+					From = 0.72,
+					To = 0.84,
+					Shape = "Line",
+					Range = 11,
+					Width = 3,
+					Damage = 1.5,
+					Push = 3,
+					PushTime = 0.2,
+					Stagger = 0.7,
+				},
+			},
+		},
 		Leap = {
-			Animation = "rbxassetid://98714581002599",
+			Animation = "rbxassetid://74455995395564",
 			Length = 1.95,
 			FadeIn = 0.1,
 			Walk = false,
@@ -53,8 +98,8 @@ return {
 			Motion = { { From = 0.36, To = 0.98, Distance = 14, Ease = 1.15 } },
 			Hits = {
 				{
-					From = 0.96,
-					To = 1.04,
+					From = 0.94,
+					To = 1.02,
 					Shape = "Circle",
 					Ahead = 6,
 					Range = 6.5,
@@ -67,7 +112,7 @@ return {
 			Recast = { From = 1, To = 1.5, Move = "Sweep", MinTier = 4 },
 		},
 		Sweep = {
-			Animation = "rbxassetid://76880524364464",
+			Animation = "rbxassetid://117042278317303",
 			Length = 1.35,
 			FadeIn = 0.08,
 			Walk = false,
@@ -105,22 +150,28 @@ return {
 
 		-- Detik klip. Suara ayunan dimulai 0,13 dtk sebelum tengah tebasan.
 		Beats = {
-			SlashSwing = 0.53,
+			SlashSwing = 0.54,
 			SlashStep = 0.66,
+			Slash2Swing = 0.41,
+			Slash2Step = 0.56,
+			Slash3Swing = 0.6,
+			Slash3Land = 0.78,
 			LeapPush = 0.36,
 			LeapFall = 0.74,
-			LeapLand = 0.98,
-			LeapShake = 1.02,
-			LeapDebris = 1.08,
+			LeapLand = 0.96,
+			LeapShake = 1,
+			LeapDebris = 1.06,
 			SweepDrag = 0.04,
-			SweepSwing = 0.41,
+			SweepSwing = 0.43,
 			SweepDust = 0.52,
 		},
 
 		-- Jejak bilah: hanya selama From..To. Portion = bagian bilah dari ujung.
 		Trails = {
 			Slash = { From = 0.62, To = 0.76, Portion = 0.4, Lifetime = 0.1, Transparency = 0.8 },
-			Leap = { From = 0.84, To = 1, Portion = 0.65, Lifetime = 0.15, Transparency = 0.6 },
+			Slash2 = { From = 0.47, To = 0.62, Portion = 0.4, Lifetime = 0.1, Transparency = 0.8 },
+			Slash3 = { From = 0.64, To = 0.79, Portion = 0.45, Lifetime = 0.12, Transparency = 0.75 },
+			Leap = { From = 0.84, To = 0.98, Portion = 0.65, Lifetime = 0.15, Transparency = 0.6 },
 			Sweep = { From = 0.48, To = 0.66, Portion = 0.55, Lifetime = 0.14, Transparency = 0.65 },
 		},
 		TrailTip = Color3.fromRGB(246, 242, 232),
@@ -132,6 +183,8 @@ return {
 
 		Step = { Count = 5, Speed = 6, Size = 1.6 },
 		Push = { Count = 10, Speed = 9, Size = 2.2 },
+		-- Hantaman Slash3: debu dan getar kecil saja, supaya Lion Leap tetap yang terbesar.
+		Chop = { Count = 9, Speed = 10, Size = 2.4, Ahead = 6, Volume = 0.55, Shake = { Studs = 0.12, Time = 0.18 } },
 		SweepDust = { Count = 8, Speed = 9, Size = 2.2, Ahead = 4.5, Side = 3.5 },
 
 		Slam = {

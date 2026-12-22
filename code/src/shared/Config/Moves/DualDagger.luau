@@ -35,10 +35,10 @@ local function slash(animation: string, length: number, from: number, to: number
 end
 
 return {
-	Idle = "rbxassetid://135145273669376",
-	Walk = "rbxassetid://77758416643823",
+	Idle = "rbxassetid://121442731237273",
+	Walk = "rbxassetid://114231100133152",
 	Stride = "rbxassetid://124636069151777",
-	Air = "rbxassetid://132808298579620",
+	Air = "rbxassetid://114827094760729",
 	Combo = { "SlashR", "SlashL" },
 	ComboReset = 0.1, -- sesudah klipnya habis tangan kembali siaga, jadi mulai dari kanan lagi
 
@@ -50,10 +50,10 @@ return {
 	},
 
 	Moves = {
-		SlashR = slash("rbxassetid://124276582221449", 0.85, 0.33, 0.4),
-		SlashL = slash("rbxassetid://105687388253219", 0.8, 0.26, 0.33),
+		SlashR = slash("rbxassetid://80708760621945", 0.85, 0.33, 0.4),
+		SlashL = slash("rbxassetid://130257842747462", 0.8, 0.26, 0.33),
 		CrosscutVault = {
-			Animation = "rbxassetid://75592960900866",
+			Animation = "rbxassetid://135664971517630",
 			Length = 2.3,
 			FadeIn = 0.08,
 			FadeOut = 0.2,
@@ -81,7 +81,7 @@ return {
 			Recast = { From = 1.05, To = 2, Move = "Pounce" },
 		},
 		Pounce = {
-			Animation = "rbxassetid://100006854370481",
+			Animation = "rbxassetid://83859245440356",
 			Length = 1.06,
 			FadeIn = 0.05,
 			FadeOut = 0.2,

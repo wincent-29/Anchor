@@ -85,6 +85,14 @@ User menolak versi pertama: *"awkward juga waktu idle megang senjatanya"*, *"wak
 - **Menyerang sambil berjalan:** kaki tetap melangkah (`Stride`), hanya badan atas yang menyerang.
 - Melompat, berenang, duduk: hanya lengan (`Air`), kaki memakai gerakan bawaan.
 
+### 2.8 Bersih dari cacat (wajib, revisi user 2026-12-22)
+Kata user: *"harusnya arah senjatanya juga ikut kerotate"*, *"masih ada yang nembus2 dan banyak anomali"*, *"greatsword cuma 1 jenis doang, gaada followup swing"*. Saat diukur, 23 dari 25 klip memang cacat walau gambarnya sekilas terlihat wajar.
+- **Mata bilah selalu di depan ayunan.** Ayunan balik = senjata diputar dulu di genggaman. Kapak hanya tajam di satu sisi: maks 35° dari arah gerak saat tercepat. Punggung atau sisi datar yang memukul = **ditolak**.
+- **Tidak ada yang menembus.** Senjata tidak masuk badan, kepala, kaki, atau lengan; lengan tidak masuk badan. Berlaku di **setiap bingkai**, termasuk saat kembali ke pose diam.
+- **Setiap senjata jarak dekat punya combo minimal 2 ayunan yang berbeda arah**, dan senjata berat 3 (sapuan, sapuan balik, hantaman penutup). Pukulan terakhir paling lambat, paling sakit, dan tampak paling berat.
+- **Awal & akhir serangan = pose diam yang persis sama**, supaya tidak ada lompatan saat klip berganti.
+- **Pola pose yang aman:** dada yang berputar, tangan tetap di depan dada. Pommel panjang dilewatkan dengan menegakkan senjata dulu. Tangan kiri dilepas di ayunan balik dan saat menghantam, karena lengan kotak R15 pasti bersilangan.
+
 ## 3. Cahaya Efek (prioritas user)
 > **Revisi user 2026-12-22: *"vfx lightingnya terlalu terang"*.** Efek harus *menerangi*, bukan *menyilaukan*. Patokan terukur: rata-rata terang layar saat jurus **maks ±2× keadaan sebelumnya**, serangan biasa **nyaris tidak berubah**, dan kembali normal ≤ 0,3 dtk.
 ### 3.1 Cara kerja di Elden Ring
@@ -248,6 +256,8 @@ Suara boleh telat sedikit, tetapi **jangan pernah mendahului** gambar: manusia m
 
 ## 8. Pemeriksaan Sebelum Dikirim ke User
 > Cara memeriksanya: putaran **"Nilai Sendiri Dulu"** di [[Animation_VFX_SFX_Workflow]] 2.1. Kotak di bawah dicentang dari gambar yang benar-benar dilihat, bukan dari kode.
+- [ ] `pose_check.py` **semua klip LULUS**, dan lembar posenya tetap dilihat (angka bisa lulus padahal posenya aneh).
+- [ ] Setiap ayunan combo dicek arah mata bilahnya, dan combo diputar utuh dari pukulan pertama sampai terakhir.
 - [ ] **Berdiri, jalan, mundur, lompat, dan menyerang sambil jalan** sudah direkam dan dilihat dari belakang & samping (2.7).
 - [ ] Terang layar diukur saat serangan biasa dan jurus **kena 4 musuh sekaligus** (bagian 3).
 - [ ] Partikel dimatikan: serangannya masih terbaca dan terasa berat.

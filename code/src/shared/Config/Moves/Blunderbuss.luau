@@ -124,9 +124,9 @@ table.insert(
 )
 
 return {
-	Idle = "rbxassetid://112419564794055",
-	Walk = "rbxassetid://90792168518695",
-	Air = "rbxassetid://71290663303504",
+	Idle = "rbxassetid://109665206743841",
+	Walk = "rbxassetid://86384072165788",
+	Air = "rbxassetid://92434735307790",
 	Combo = { "Shoot" },
 	ComboReset = 1,
 
@@ -142,7 +142,7 @@ return {
 	Moves = {
 		-- Tembak lalu isi ulang; hanya badan atas, jadi kaki tetap berjalan.
 		Shoot = {
-			Animation = "rbxassetid://128801881138359",
+			Animation = "rbxassetid://116262959592596",
 			Length = 1.5,
 			FadeIn = 0.04,
 			Walk = true,
@@ -171,7 +171,7 @@ return {
 			},
 		},
 		PowderKick = {
-			Animation = "rbxassetid://137004090893635",
+			Animation = "rbxassetid://80482468259421",
 			Length = 1.35,
 			FadeIn = 0.05,
 			Walk = false,

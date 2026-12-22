@@ -204,10 +204,39 @@ local function shake(context: any)
 	end
 end
 
+-- ===== Serangan biasa =====
+
+local function swing(soundAt: number, stepAt: number): { any }
+	return {
+		{
+			At = soundAt,
+			Run = function(context: any)
+				play(context, pick(Sounds.Swings))
+			end,
+		},
+		{
+			At = stepAt,
+			Run = function(context: any)
+				dust(context, context.Root.Position, Effects.Step)
+			end,
+		},
+	}
+end
+
+local function chop(context: any)
+	local look = Effects.Chop
+	local from = context.Root.Position + context.State.Direction * look.Ahead
+	play(context, { Asset = Sounds.Slam.Asset, Volume = look.Volume })
+	dust(context, from, look)
+	if not context.Calm then
+		CameraKick.shake(look.Shake.Studs, look.Shake.Time)
+	end
+end
+
 -- ===== Kena =====
 
 local function onHit(context: any, data: any)
-	local skill = data.MoveId ~= "Slash"
+	local skill = context.State.IsSkill
 	local away = data.Position - context.Root.Position
 	local direction = if away.Magnitude > 0.1 then away.Unit else UP
 	Fx.sparks(data.Position, direction, if skill then Effects.HitSparksSkill else Effects.HitSparks, context.Calm)
@@ -230,19 +259,16 @@ return {
 	Assets = assets,
 	Images = { Effects.Slam.Crack },
 	Cues = {
-		Slash = {
+		Slash = swing(Beats.SlashSwing, Beats.SlashStep),
+		Slash2 = swing(Beats.Slash2Swing, Beats.Slash2Step),
+		Slash3 = {
 			{
-				At = Beats.SlashSwing,
+				At = Beats.Slash3Swing,
 				Run = function(context: any)
 					play(context, pick(Sounds.Swings))
 				end,
 			},
-			{
-				At = Beats.SlashStep,
-				Run = function(context: any)
-					dust(context, context.Root.Position, Effects.Step)
-				end,
-			},
+			{ At = Beats.Slash3Land, Run = chop },
 		},
 		Leap = {
 			{

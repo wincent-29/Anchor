@@ -1,5 +1,5 @@
 --!strict
--- Gerak Boarding Axe: 3 pukulan beruntun (ke-3 sapuan berat), skill Cleave Down (bacokan lurus ke satu musuh).
+-- Gerak Boarding Axe: 3 pukulan beruntun (ke-3 hantaman dari atas kepala), skill Cleave Down (bacokan lurus ke satu musuh).
 -- Arti tiap isian: Moves/init. Waktu = BEAT di assets/animations/source/tool_clips.py.
 -- Length Swing3 & CleaveDown lebih pendek daripada klipnya: sisanya membaur ke pose siaga supaya kendali cepat kembali.
 
@@ -8,10 +8,10 @@ local EMBER = Color3.fromRGB(255, 196, 128)
 
 return {
 	Grip = CFrame.new(), -- gagang tepat di tengah telapak
-	Idle = "rbxassetid://80382895938875",
-	Walk = "rbxassetid://125034072441858",
+	Idle = "rbxassetid://129573391834255",
+	Walk = "rbxassetid://135183039370080",
 	Stride = "rbxassetid://124636069151777",
-	Air = "rbxassetid://106873899259667",
+	Air = "rbxassetid://102200261973392",
 	Combo = { "Swing1", "Swing2", "Swing3" },
 	ComboReset = 0.1, -- sesudah klipnya habis kapak kembali siaga, jadi mulai dari pukulan 1 lagi
 
@@ -25,7 +25,7 @@ return {
 	Moves = {
 		-- Bacokan miring, kanan atas ke kiri bawah.
 		Swing1 = {
-			Animation = "rbxassetid://118258235993893",
+			Animation = "rbxassetid://97663748574455",
 			Length = 1.25,
 			FadeIn = 0.08,
 			FadeOut = 0.2,
@@ -46,9 +46,9 @@ return {
 				},
 			},
 		},
-		-- Ayunan balik kiri ke kanan dengan duri belakang.
+		-- Ayunan balik kiri ke kanan: gagang diputar dulu di genggaman, jadi mata bilah tetap di depan.
 		Swing2 = {
-			Animation = "rbxassetid://122025954240109",
+			Animation = "rbxassetid://113759910690734",
 			Length = 1.15,
 			FadeIn = 0.08,
 			FadeOut = 0.2,
@@ -69,9 +69,9 @@ return {
 				},
 			},
 		},
-		-- Sapuan mendatar sambil melangkah: kena semua di depan.
+		-- Diangkat ke atas bahu lalu dihantam ke tanah: lebih sempit, lebih sakit.
 		Swing3 = {
-			Animation = "rbxassetid://139381047251812",
+			Animation = "rbxassetid://139707784917274",
 			Length = 1.3,
 			FadeIn = 0.08,
 			FadeOut = 0.3,
@@ -85,7 +85,7 @@ return {
 					To = 0.72,
 					Shape = "Cone",
 					Range = 9,
-					Degrees = 70,
+					Degrees = 45,
 					Damage = 1.4,
 					Push = 4,
 					PushTime = 0.2,
@@ -93,7 +93,7 @@ return {
 			},
 		},
 		CleaveDown = {
-			Animation = "rbxassetid://110034351201162",
+			Animation = "rbxassetid://88447081562181",
 			Length = 1.4,
 			FadeIn = 0.1,
 			FadeOut = 0.3,

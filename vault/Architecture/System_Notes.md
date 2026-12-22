@@ -51,6 +51,8 @@
 - **Tool bergerak (batch 1):** satu tool = `Config/Moves/<Tool>` (waktu, hit, skill, efek), `Client/Moves/<Tool>` (efek), `Server/Moves/<Tool>` (hanya bila perlu), entri `ToolsConfig.WEAPONS` + `ToolLoot` + `Icons`, dan model `ServerStorage.Assets.Tools.<Tool>` (dirakit `assets/generators/Tools.luau` dari `assets/models/<Tool>.tool.json`; **hanya ada di place**, tidak ikut Rojo). State gerak = Attribute di Humanoid, karena total Attribute per objek maksimal 1.024 byte. Selama jurus berpindah, badan menembus musuh. Cooldown menempel di **slot** Hotbar, bukan di tool.
 - **Berdiri & melangkah dengan tool:** `MoveSimulation.stanceOf` memilih `Idle` / `Walk` (cepatnya ikut `MoveDirection`, bukan kecepatan badan, supaya kapal tidak ikut terhitung) / `Air` (lengan saja) / kosong (tumbang, memanggul treasure, memanjat). `Stride` = klip kaki prioritas `Action4` di atas serangan ber-`Walk`. Klip jalan digambar untuk 16 stud/dtk (`WALK_CLIP_SPEED`).
 - **Combo:** `Combo = { ... }` di Config; pukulan berikutnya keluar bila diklik lagi sebelum `Length + ComboReset`. Klip pukulan ke-2 dimulai dari pose akhir pukulan ke-1 di sekitar `CancelAt`.
+- **Shiftlock & bidik:** `AimController` (klien) memutuskan kapan terkunci, mengunci mouse, dan menggeser kamera; `AimSimulation` mencatat `AimLocked` dan memilih klip kaki. Badan diputar **PlayerModule bawaan** lewat `UserGameSettings.RotationType = CameraRelative` (sudah mendukung Server Authority). Layar baru yang butuh kursor: `Cursor.hold(nama, true)`; panel item lewat `Ui/Panels` sudah otomatis. Angka: `AimConfig`.
+- **Tangan kiri di gagang:** `GripSimulation` + `ArmIk` (IK dua tulang sendiri) memakai `Config/GripTracks` (dibuat otomatis, jangan diedit).
 - **Belum ada di tool bergerak:** jeda kena (*hitstop*), pelatuk Blunderbuss yang bergerak, kebal dorong untuk bos.
 
 ## 3. Kedua Place
@@ -74,12 +76,15 @@
 - **Penilaian user atas Cutlass Slash Dash:** suara (agen tidak bisa mendengar), kecepatan & berat tebasan, jejak bilah, getar kamera, damage 70 & cooldown 8 dtk (`ToolSkillsConfig`). Belum dites: HP, gamepad, 2+ pemain.
 
 ## 5. Jebakan
+- **`Humanoid.AutoRotate` & arah badan pemain:** PlayerModule menulis ulang keduanya tiap langkah simulasi. Menulisnya sendiri = badan bergetar 8–16° saat jalan. Ubah `RotationType`, bukan `AutoRotate`.
+- **`IKControl` di sendi `AnimationConstraint`** meleset sampai 1 stud walau sasarannya terjangkau; pakai `ArmIk`.
+- **Menulis `AnimationConstraint.Transform`** hanya berlaku di dalam `BindToSimulation`; di `PreSimulation`, `PreAnimation`, dst. ditimpa Animator.
 - **Lampu mati tetapi cahayanya tertinggal:** `Light.Enabled = false` pada lampu di `Attachment` Terrain kadang tetap digambar Roblox berdetik-detik, walau datanya sudah mati. Lampu sekali pakai harus di **Part sendiri dan di-`Destroy`** (`Vfx/LightPool`). Cek lewat gambar, bukan data.
 - **Server Rojo mati** bila folder yang sedang dipantau dihapus; jalankan ulang `rojo serve`, tutup pesan di plugin, lalu Connect.
 - **`PreloadAsync` dengan teks menganggap isinya gambar:** suara harus lewat objek `Sound`.
 - **`UnbindFromRenderStep` lalu `BindToRenderStep` nama yang sama berulang kali** membuat lampu efek macet menyala; pakai koneksi `RenderStepped`.
 - **Jendela Studio diminimalkan = dunia 3D tidak digambar** (layar gelap, HUD tetap ada). Itu bukan bug game.
-- **Uji senjata jarak jauh:** arahnya ikut kursor, bukan tengah kamera.
+- **Uji senjata jarak jauh:** arahnya ikut kursor; hanya selama membidik arahnya tengah layar.
 - **Raycast & collision group:** raycast mengabaikan grup yang tidak bertabrakan dengan `Default`. Jangan memberi musuh atau kapal grup seperti itu; cukup `CanCollide = false`.
 - **`ProximityPrompt`:** Roblox hanya menampilkan satu prompt per tombol. Prompt baru yang bisa berdekatan dengan yang lain perlu tombol sendiri.
 - **Alat tes Studio:** `InputHoldBegin` tidak memicu prompt; pakai tombol sungguhan dengan kamera menghadap objeknya. Pindahkan karakter dari Server, bukan Client.

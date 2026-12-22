@@ -80,8 +80,9 @@ Acuan: [[Ref_Nightreign_Attacks]] 2. Waktu per senjata ada di tabelnya; angka 2.
 User menolak versi pertama: *"awkward juga waktu idle megang senjatanya"*, *"waktu jalan sambil megang senjatanya juga jelek bgt"*. Penyebabnya siku terangkat terus dan lengan beku saat kaki berayun.
 - **Berdiri = santai, bukan siaga.** Siku turun dekat badan, bahu rileks, kaki sedikit terbuka, dada naik-turun pelan (±1°). Pose siaga hanya muncul saat menyerang.
 - **Siku menentukan benar tidaknya genggaman** (revisi user 2026-12-22, tangkapan layar kapak: *"yang ini kenapa masih belum ke fix???"*). Lengan atas maks 60° dari badan saat diam & jalan. Siku setinggi bahu berarti **senjata terpuntir di genggaman**: putar gagangnya, jangan memaksa sikunya.
-- **Senjata yang dipikul:** gagang menyentuh bahu dan rebah ke belakang (bukan berdiri di samping kepala), mata bilah menghadap **atas-depan**, tidak ke punggung atau leher. Saat berjalan senjata menempel pada **dada**, bukan pada arah dunia.
-- **Letak senjata mengikuti beratnya:** belati menggantung di samping paha; kapak & pedang besar bersandar di bahu; tombak menjuntai rendah ke samping; senapan menyilang rendah di perut dengan dua tangan.
+- **Senjata berat = selalu dua tangan** (keputusan user 2026-12-23: *"senjata berat mulai sekarang harus dicarry 2hand"*): diam, jalan, dan menyerang. Berlaku untuk kapak, greatsword, tombak, dan semua senjata berat berikutnya. Senjata dipegang di depan dada, miring ke kanan atas. Memikul di bahu dengan satu tangan **tidak dipakai lagi**.
+- **Tangan kiri benar-benar di gagang**, bukan di ujung atau di udara; jarak kedua tangan ±1 stud. Di game dijaga `GripSimulation` untuk semua ukuran avatar.
+- **Letak senjata mengikuti beratnya:** belati menggantung di samping paha, simetris; kapak & pedang besar di depan dada; tombak & senapan menyilang rendah di depan perut dengan dua tangan.
 - **Setiap tool wajib punya klip jalan sendiri** (`Walk`), seluruh badan: kaki kanan maju bersama tangan kiri, pinggul dan dada berputar berlawanan, badan condong ±13°, senjata ikut bergoyang sedikit **terlambat**. Dilarang menempelkan pose lengan diam di atas jalan bawaan Roblox.
 - **Kecepatan klip = kecepatan badan** (kaki tidak meluncur), dan diputar terbalik saat mundur.
 - **Menyerang sambil berjalan:** kaki tetap melangkah (`Stride`), hanya badan atas yang menyerang.
@@ -93,7 +94,19 @@ Kata user: *"harusnya arah senjatanya juga ikut kerotate"*, *"masih ada yang nem
 - **Tidak ada yang menembus.** Senjata tidak masuk badan, kepala, kaki, atau lengan; lengan tidak masuk badan. Berlaku di **setiap bingkai**, termasuk saat kembali ke pose diam.
 - **Setiap senjata jarak dekat punya combo minimal 2 ayunan yang berbeda arah**, dan senjata berat 3 (sapuan, sapuan balik, hantaman penutup). Pukulan terakhir paling lambat, paling sakit, dan tampak paling berat.
 - **Awal & akhir serangan = pose diam yang persis sama**, supaya tidak ada lompatan saat klip berganti.
-- **Pola pose yang aman:** dada yang berputar, tangan tetap di depan dada. Pommel panjang dilewatkan dengan menegakkan senjata dulu. Tangan kiri dilepas di ayunan balik dan saat menghantam, karena lengan kotak R15 pasti bersilangan.
+- **Kembali ke pose diam lewat jalan terpendek** (revisi user 2026-12-23: *"masih twirling2 gajelas"*). Senjata tidak boleh berputar di genggaman setelah memukul; dulu kapak berputar 565–779° padahal cukup 170°.
+- **Pola pose yang aman:** dada yang berputar, tangan tetap di depan dada. Pommel panjang dilewatkan dengan menegakkan senjata dulu. Tangan kiri senjata berat tetap memegang; hanya tombak yang melepasnya sesaat di puncak tusukan.
+
+### 2.9 Arah badan & kamera (keputusan user 2026-12-23)
+- **Senjata jarak dekat (termasuk Cutlass): shiftlock otomatis** selama dipegang; badan menghadap kamera. **Senjata api: hanya selama membidik**; menembak tanpa membidik tetap bisa. Shovel tidak mengunci.
+
+| | PC | HP | Gamepad *(AI)* |
+|---|---|---|---|
+| Jarak dekat | otomatis | otomatis, geser layar untuk menoleh | otomatis |
+| Senjata api | tahan klik kanan | tombol `Aim`, ketuk nyala/mati *(AI)* | tahan `L1` |
+
+- Selama terkunci: kamera di atas bahu kanan, bidikan di tengah layar; membidik juga memajukan kamera *(AI)*. Lepas sendiri saat panel/Map terbuka, duduk, berenang, memanjat, tumbang, atau membawa treasure. PC: tahan `Left Alt` untuk kursor *(AI)*.
+- **Bergerak ke samping & serong punya klip kaki sendiri**; dada tetap menghadap bidikan.
 
 ## 3. Cahaya Efek (prioritas user)
 > **Revisi user 2026-12-22: *"vfx lightingnya terlalu terang"*.** Efek harus *menerangi*, bukan *menyilaukan*. Patokan terukur: rata-rata terang layar saat jurus **maks ±2× keadaan sebelumnya**, serangan biasa **nyaris tidak berubah**, dan kembali normal ≤ 0,3 dtk.

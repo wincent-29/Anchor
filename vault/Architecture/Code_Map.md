@@ -27,7 +27,9 @@
 | Pesan singkat, teks pemain | `Ui/Feed.push`, `Text` |
 | Panel item berslot, hanya satu panel terbuka | `Ui/SlotGrid`, `Ui/Panels` |
 | Ikon 3D, peta 2D, info di bar atas | `Ui/Icons`, `Ui/MapView`, `Ui/TopBar` |
-| Tombol keyboard, gamepad, HP | `GameInput` |
+| Tombol keyboard, gamepad, HP | `GameInput` (`onPressed`, `isHeld`, `bindButton`) |
+| Layar yang butuh kursor (melepas shiftlock) | `Ui/Cursor.hold(nama, on)`; `Ui/Panels` sudah otomatis |
+| Sedang shiftlock / membidik? | `AimState.Locked` (klien), `AimSimulation.isLocked(humanoid)` (bersama) |
 | Sembunyikan UI lain saat melakukan kegiatan | `Activity` + `GameHudConfig.Activity.List` |
 | Kamera yang tidak menembus kabut | `Fog/FogCamera.limit` |
 | Suara 3D di dunia | `SpatialAudio` (`speaker`, `sound`, `play` dengan nada acak) |
@@ -45,6 +47,7 @@
 | Ubah kecepatan jalan pemain | `World/WalkSpeed` (jangan menulis `Humanoid.WalkSpeed` langsung) |
 | Letakkan benda ringan di darat atau di dek kapal | `World/Placement` + `PropFactory.makeCarriable` |
 | Damage ke musuh / pemain / HP kapal | `CombatService` / `LifeService:Damage` / `ShipService:ChangeHealth` |
+| Tangan menempel ke benda di semua ukuran avatar | `GameShared/ArmIk.solve` (di dalam `BindToSimulation`) |
 | Tool atau senjata baru | 1 entri di `ToolsConfig.Weapons` (4 tier) + `WeaponOrder` + `ToolLoot` di `IslandContentConfig`; bentuk greybox: `ToolFactory` & `Icons` |
 | Undian tier & jenis tool | `World/ToolRoller` (`stage`, `roll`) |
 | Tool yang dipegang pemain & Active Skill-nya (server & klien) | `GameShared/EquippedTool` (`info`, `skill`) |

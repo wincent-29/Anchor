@@ -35,7 +35,7 @@
 4. **Lapor ke user:** apa yang tadinya jelek, apa yang sudah diperbaiki, dan apa yang belum bisa dinilai (suara, HP).
 
 **Alat (cepat, ±1 menit per putaran):**
-- **`pose_check.py` dulu, baru mata.** Mengukur setiap bingkai: senjata/lengan menembus (stud), arah mata bilah terhadap ayunan, siku terangkat & pose goyah saat diam, sendi menyentak, ujung di bawah tanah. Semua klip wajib LULUS sebelum diunggah.
+- **`pose_check.py` dulu, baru mata.** Setiap klip diperiksa di **dua badan**: boneka dan avatar user (`rig_avatar.json`), karena boneka saja pernah meloloskan cacat yang terlihat di game. Mengukur setiap bingkai: putaran liar saat pulang, tangan kiri lepas dari / melewati ujung gagang, senjata/lengan menembus (stud), arah mata bilah terhadap ayunan, siku terangkat & pose goyah saat diam, sendi menyentak, ujung di bawah tanah. Semua klip wajib LULUS sebelum diunggah.
 - **Lalu tetap lihat lembar posenya.** Contoh 2026-12-22: tusukan pike LULUS, tetapi tombaknya terangkat tegak karena terdorong keluar dari dada. Tanda `POSE ASALNYA SALAH` dari `tool_clips.py` = pose rancangan harus ditulis ulang, jangan diserahkan ke penyelesai.
 - `animations/source/pose_sheet.py <png> <Tool> <yaw> <Klip>:t1,t2,...`: pose dengan model asli, tanpa mengunggah apa pun. Nilai di sini dulu, baru unggah.
 - Rekam dengan `video_capture`, lalu susun lembar bingkai dengan `ffmpeg` (`fps=…,tile=…`). Terang layar: rata-rata abu-abu per bingkai (`-pix_fmt gray`).
@@ -168,6 +168,9 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 2026-12-22 | 5 tool `v2` | "ini overall masih cacat sih animasinya, masi ada yang nembus2 dan banyak anomali" | Tembus badan diukur di setiap bingkai (`pose_check.py`), tidak lagi dikira-kira dari beberapa gambar |
 | 2026-12-22 | Pose diam kapak `v3` | "yang ini kenapa masih belum ke fix???" (siku setinggi bahu, bilah menggantung ke punggung) | Agen memperbaiki ayunannya, padahal tangkapan layar user menunjukkan pose **diam**. **Tangkapan layar dari user = pose/bagian persis itu yang diperiksa dulu**, dari sudut yang sama, sebelum hal lain. Siku & goyah kini diukur |
 | 2026-12-22 | Captain's Greatsword `v2` | "greatsword juga rusak animasi serangannya cuman 1 jenis doang gaada followup swing" | Combo 3 pukulan; setiap senjata jarak dekat wajib punya ayunan lanjutan yang berbeda arah |
+| 2026-12-23 | Semua tool batch 1 `v4` | "senjata berat mulai sekarang harus dicarry 2hand. restan senjatanya masih cacat dan awkward" | Kapak, greatsword, tombak selalu dua tangan ([[Combat_Feel_Rules]] 2.7). Penyebab lolos: diuji di boneka, bukan avatar user. Kini diuji di keduanya dan **direkam di game** |
+| 2026-12-23 | Boarding Axe `v4` | "ketika dia selesai animasi: gerak tangannya juga cacat masih twirling2 gajelas" | Pulang lewat jalan terpendek, diukur (2.8) |
+| 2026-12-23 | Kontrol senjata | "posisi kamera kita shiftlock jadi arah karakter kita bergerak sesuai mouse"; ranged "harus megang tombol tambahan" | [[Combat_Feel_Rules]] 2.9 |
 
 **Versi yang dikirim**
 | Aset | Versi | Status |
@@ -177,10 +180,11 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | Arcane Staff (5 jurus) | `v1` (2026-12-20), hanya di place design | Menunggu penilaian user |
 | 5 tool batch 1 | `v1` (2026-12-22) | Ditolak: idle, jalan, terang |
 | 5 tool batch 1 | `v2` (2026-12-22), gaya Nightreign | Ditolak: mata bilah kapak terbalik, menembus badan, greatsword tanpa combo |
-| 5 tool batch 1 | `v4` (2026-12-22), bebas tembus, combo greatsword, siku turun saat diam | Menunggu penilaian user |
+| 5 tool batch 1 | `v4` (2026-12-22), bebas tembus, combo greatsword, siku turun saat diam | Ditolak: canggung, kapak berputar setelah memukul, senjata berat harus dua tangan |
+| 5 tool batch 1 | `v5` (2026-12-23), senjata berat dua tangan, pulang lurus, langkah samping | Menunggu penilaian user |
 
 ## 8. File
-- **Tool batch 1:** `animations/source/tool_clips.py` (idle, jalan, serangan biasa, Cleave Down, Lion Leap, Sweep) + `pose_kit.py` + `pose_fix.py` (penyelesai) + `pose_check.py` (pemeriksa) + `pose_sheet.py` (gambar); jurus lain di `<tool>_moves.py` lalu `fix_clips.py`.
+- **Tool batch 1:** `animations/source/tool_clips.py` (idle, jalan, serangan biasa, Cleave Down, Lion Leap, Sweep) + `pose_kit.py` + `pose_fix.py` (penyelesai) + `pose_check.py` (pemeriksa) + `pose_sheet.py` (gambar); jurus lain di `<tool>_moves.py` lalu `fix_clips.py`. Cepat: `bash run.sh <Tool|Klip>`. Gambar di badan avatar: `RIG=avatar python pose_sheet.py …`. Setelah unggah: isi `clip_ids.json` → `python grip_tracks.py` (menulis `Config/GripTracks`). Bila letak genggaman berubah, samakan `HOLD` di `pose_check.py`, `off` di `pose_sheet.py`, dan `Grip` di `Config/Moves/<Tool>`.
 - Animasi: `code/assets/animations/source/{r15,cutlass_lunge,cutlass_lunge_preview}.py` → `CutlassLunge.json`, `previews/`; `to_rbxmx.py` → `CutlassSlashDash.rbxmx` (aset `94835917112208`).
 - Suara: `code/assets/audio/weapon/source/cutlass_mix.py` (resep) → `Cutlass{Charge,Lunge1–3,Hit1–3}.wav`; bahan mentah di `raw/`. Canvas: <https://elevenlabs.io/app/flows/YjStj1FfsG5uAWv1fUvE>.
 - `ffmpeg`: pakai yang sudah ada di `%LOCALAPPDATA%\hermes\tools\ffmpeg-9.0.1-win32-x64\bin\`, beri lewat variabel `FFMPEG`.

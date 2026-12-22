@@ -6,6 +6,14 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 ---
 
 
+## 2026-12-22 — Tool 4 Tier (+N), Skill Sejak Awal, & Jumlah Tool per Pemain
+- **Tipe:** fitur + desain (baru: `ToolDropService`, `World/ToolRoller`; ditulis ulang: `ToolsConfig`; diubah: `ToolSkillsConfig`, `IslandContentConfig`, `CrewScalingConfig`, `CrewScaling`, `IslandContentService`, `IslandPlanner`, `HotbarService`, `ToolFactory`, `ToolPickupService`, `ToolSkillService`, `PropFactory`, `InventoryHudController`, `LootSim`, `MapSampler`).
+- **Keputusan user:** 4 tier (putih, biru, ungu, emas) dengan tier dasar per senjata dan +N per upgrade; skill sejak senjata didapat; Mastery di T4; T4 hanya dari upgrade; biaya T1 → T4 10 material + 575 Gold; jumlah tool = rata-rata pulau × (1 + 0,5 × (pemain − 1)).
+- **Isi:** Cutlass kini ditemukan di pulau; tier tool diundi menurut urutan pulau yang dikunjungi; Hotbar berbingkai warna tier dan +N.
+- ***(AI)*:** damage Cutlass 18 / 24 / 31 / 40, Slash Dash 40 / 54 / 70 / 90, Flintlock 35 / 46 / 60 / 78, Shovel 15 / 22 / 29 / 37; 2 tool per titik; jarak kunjungan 60 stud; senjata di tier dasarnya 3x lebih sering.
+- **Belum ada:** Blacksmith (jadi emas hanya dari panel DEV), Mastery, skill Flintlock.
+- **Teruji (Play 1 pemain):** `SIM` Easy: 13 / 19 / 33 / 59 tool untuk 1 / 2 / 4 / 8 pemain; 9 pulau dikunjungi berurutan dan tier-nya mengikuti tahap; kru 8 (lewat panel DEV) memunculkan semua 51 tool; ambil Flintlock +1 dari tanah; tier lebih rendah ditolak; Slash Dash Cutlass T1 = 40 damage; 0 error skrip. **Belum:** HP & gamepad, 2+ pemain sungguhan, dinilai user.
+
 ## 2026-12-22 — Audit Kode: Ketahanan, Bug Kecil, & Perapihan
 - **Tipe:** perbaikan + refactor, tanpa mengubah angka balancing atau tampilan (baru: `ServerBoot`, `ActionServer`, `Interaction`, `Utils/Safe`, `World/{Placement,WalkSpeed}`, `InteractionConfig`; pindah: `AssetStore` ke `Shared/Utils`; dihapus: `code/legacy`).
 - **Keputusan user:** pemain yang terputus menjatuhkan tool temuannya supaya bisa diambil kru. *(AI)*: di laut jatuh di dek kapal; tool bawaan tidak ikut jatuh; tool jatuhan tidak memberi amunisi bonus lagi.
@@ -32,11 +40,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Keputusan user:** animasi & SFX diutamakan, VFX ringan; Active Skill Cutlass Tier 3 = slash dash gaya Sea of Thieves yang menembus semua musuh di jalurnya (`v1` berupa tusukan ditolak), baja + debu + percikan tanpa air, suara tajam & cepat; ElevenLabs paket gratis hanya untuk mencari gaya; setiap revisi dicatat di Log Gaya.
 - **Isi:** animasi R15 dari pose + IK, suara dirakit dari rekaman ElevenLabs lalu diukur, video pratinjau `CutlassLunge_v2.mp4` (3 boneka, 28 stud, dua sudut kamera).
 - **Teruji:** 22 pemeriksaan suara lulus, lembar frame dilihat. **Belum:** `v2` dinilai user, dipasang di Roblox.
-
-## 2026-12-20 — Fortress Terbengkalai Sebelum Beacon Menyala
-- **Tipe:** fitur + model (baru: `World/FortRestore`, `source/fortress_ruin.py`; diubah: `FortressService`, `FortGateService`, `FortBuildService`, `MerchantService`, `DevService`, `Compartments`, `FortMath`, `FortressSim`, `FortressConfig`, `FortGatesConfig`, `source/fortress*.py`, `generators/Fortress.luau`).
-- **Keputusan user:** Fortress dimulai terbengkalai (lumut tebal, bendera jatuh, debris, gerbang hancur, tembok retak). Beacon menyala = langsung berganti ke versi bersih **tanpa transisi** (user akan menambah cinematic). HP tembok & gerbang tidak ikut pulih.
-- **Isi:** HP awal 1200 / 3000 (`StartLevel` per bagian), 4 gerbang 0 HP; Merchant Fortress & tiang bangunan baru muncul setelah Beacon menyala. Tombol DEV `Reset to Abandoned`, 3 baris baru di SIM Fortress.
-- **Perbaikan:** bagian yang hancur tidak lagi pulih gratis saat Workshop dibeli.
-- **Terpasang di Main Game** (`FortressKit` `91822365178312`), sekaligus tekstur hutan yang dulu belum terunggah (`assets/models/textures_fortress/`).
-- **Teruji (Play 1 pemain):** tahan `E` di Beacon → versi bersih, Layer 2 terbuka, HP tetap 1200; gerbang depan dibangun lagi dengan 10 Wood; 60 FPS di PC; 0 permukaan bertumpuk. **Belum:** HP, 2+ pemain, place design.

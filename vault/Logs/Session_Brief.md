@@ -8,7 +8,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 ## 2. Posisi Sekarang
 - **Terakhir:** audit & perapihan kode ([[Changelog]] 2026-12-22). Pola baru yang wajib dipakai (`ActionServer`, `Interaction`, `Safe`, `WalkSpeed`, `OnMember`): [[Code_Map]]. Pemain terputus menjatuhkan tool temuannya.
 - Showcase sihir **Arcane Staff** di place design (`src/magiclab`), menunggu penilaian user. **Jangan dipasang ke Main Game.** Resep: [[Animation_VFX_SFX_Workflow]] 9.
-- **Cutlass T1–T3 + Slash Dash** (skill T3, tombol `R`) terpasang di Main Game, menunggu penilaian user. Pedangnya dari panel DEV; angka di `ToolSkillsConfig`.
+- **Cutlass + Slash Dash** (tombol `R`, semua tier) ditemukan di pulau; menunggu penilaian user. Angka di `ToolsConfig` & `ToolSkillsConfig`.
 - Fortress mulai **terbengkalai** dan berganti ke versi bersih saat Beacon-nya menyala ([[System_Notes]] "Fortress terbengkalai"). Terpasang di Main Game; menunggu penilaian user. **Contoh di place design masih model lama:** `pull` dulu, lalu `push(true)` + pasang ulang aset + `preview`.
 - **Monolith Beacon** terpasang di Fortress (halaman bawah) & semua pulau ([[System_Notes]] "Beacon / monolith"); menunggu penilaian user, terutama suaranya. **Place design belum tahu letak Beacon yang baru:** sebelum dipakai lagi, `push(true)` dulu (bila `pull` menolak karena ada editan user, tanya user).
 - **Retakan universal** (`World/DamageMark`) terpasang; menunggu penilaian user soal ukurannya.
@@ -23,13 +23,13 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 > Lapor prompt yang diperjelas + pendekatan, lalu tunggu persetujuan (`AGENTS.md` bagian 2).
 
 - **SESI BERIKUTNYA: tahap 2 Fortress (disetujui):** guard + hive mind + efek Barracks ke guard + guard menduduki meriam + pendaratan musuh otomatis saat wave ([[Entities_and_AI]] 1.2). **Tahap 3:** menyelamatkan guard di pulau.
-- **Animasi, VFX, SFX, musuh organik masih coba-coba:** setiap selera user dicatat di Log Gaya. **Cutlass:** Belum ada: model pedang, ayunan biasa (`GM-27`), sumber di pulau.
+- **Animasi, VFX, SFX, musuh organik masih coba-coba:** setiap selera user dicatat di Log Gaya. **Cutlass** belum punya model pedang & ayunan biasa (`GM-27`).
 - Revisi model Fortress: [[System_Notes]] "Model Fortress". SFX gerbang belum ada.
 - **Menunggu penilaian user** (rincian & file Config-nya di [[System_Notes]] 4): model Fortress, Shop 3D, kapal awal, laut, dunia Lobby, skala kru, kabut, combat, revive, Aggressive Wave, Crew AI, Cutlass, Arcane Staff.
-- **Butuh user:** keputusan juri AI pendengar untuk SFX (OpenRouter, berbayar); tes teleport live 1–2 pemain; batas pemain Main Game 50 → 8 di Creator Dashboard; titik spawn pulau dari `SPAWN POINTS`; formulir Shovel, Flintlock, component, dan Role ([[Content_Workflow]]).
+- **Butuh user:** keputusan juri AI pendengar untuk SFX (OpenRouter, berbayar); tes teleport live 1–2 pemain; batas pemain Main Game 50 → 8 di Creator Dashboard; titik spawn pulau dari `SPAWN POINTS`; pilihan Mastery Cutlass; formulir skill Flintlock, component, dan Role ([[Content_Workflow]]).
 - **Belum dites:** simpan data & teleport di server live setelah audit, 3+ pemain, HP & gamepad, mode selain Easy.
 - **Antrian agen:** `LB-18`, UI Hall of Fame (Figma, Style C), NPC Lobby, `LobbyStation` & `LB-19`. Urutan yang disepakati: guard → Final Siege → layout pulau Tipe 1 (dibuat di place design).
-- **Desain siap, belum ada kode:** Blacksmith & tier tool ([[Systems_and_UX]] 1.1), Shipwright Fortress ([[Ship_and_Fortress]] 5.1–5.2), tier tool menurut urutan pulau ([[Dynamic_Algorithms]] 3.4).
+- **Desain siap, belum ada kode:** Blacksmith + Upgrade Material ([[Systems_and_UX]] 1.1), Shipwright Fortress ([[Ship_and_Fortress]] 5.1–5.2).
 
 ## 4. Cara Kerja Praktis
 - **Rojo (dari `code/`):** Lobby `rojo serve lobby.project.json --port 34872`; Main Game `rojo serve game.project.json --port 34873`; Design `rojo serve design.project.json --port 34874`. Lint: `stylua src`, `selene src`.

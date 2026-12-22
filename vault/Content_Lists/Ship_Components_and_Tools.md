@@ -37,23 +37,22 @@
 ## 6. Tools (Hotbar In-Game — Tidak Bisa Disimpan di Barrel Kapal)
 > Tier tool yang ditemukan mengikuti urutan pulau yang dikunjungi ([[Map_and_Exploration]] 4.2) dan bisa dinaikkan di Blacksmith ([[Systems_and_UX]] 1.1). Tool dari Starter Bundle diperlakukan sama dengan tool lain (hanya langsung didapat di spawn). *(Paid Courier ditunda pasca-MVP.)*
 
-| ID | Nama Tool | Kategori | Tier / Layer Muncul | Damage / Fungsi | Starter Bundle? | Status |
+| ID | Nama Tool | Kategori | Tier Dasar / Sumber | Damage / Fungsi | Starter Bundle? | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `ShovelT1` | Shovel | Utility | Tier 1 | Menggali tanda X (5 galian *(AI)*) + senjata jarak dekat 15 damage *(AI)* | **Bawaan semua pemain** | `[/] Greybox` |
-| `ShovelT2` | Iron Shovel *(AI)* | Utility | Tier 2 / titik tool di pulau | 2x lebih cepat menggali + 22 damage *(AI)* | Tidak | `[/] Greybox` |
-| `CutlassT1`–`T3` *(AI)* | Cutlass | Melee | Tier 1–3 | 18 / 24 / 31 damage, jeda 0,5 dtk, jarak 9 stud *(AI)*; baru bisa didapat dari panel DEV | TBD | `[/] Greybox` |
-| `FlintlockT1` | Flintlock | Ranged | Tier 1 / titik tool di pulau | 35 damage, jarak 150 stud, 1 `Bullet` per tembakan; bonus 8 Bullet saat diambil *(AI)* | Tidak | `[/] Greybox` |
+| `Shovel` | Shovel | Utility | Dasar 1; di pulau mulai T2 | Menggali tanda X + senjata jarak dekat, jeda 0,6 dtk, jarak 8 stud *(AI)* | **Bawaan semua pemain (T1)** | `[/] Greybox` |
+| `Cutlass` | Cutlass | Melee | Dasar 1 / titik tool di pulau | Jeda 0,5 dtk, jarak 9 stud *(AI)*, skill **Slash Dash** | TBD | `[/] Greybox` |
+| `Flintlock` | Flintlock | Ranged | Dasar 1 / titik tool di pulau | Jarak 150 stud, 1 `Bullet` per tembakan; bonus 8 Bullet saat diambil *(AI)* | Tidak | `[/] Greybox` |
 | `TBD` | *(Contoh GDD: Shotgun)* | Ranged | Mid | Pakai `Bullet` | Tidak | `[ ] Draft` |
 | `TBD` | *(Contoh GDD: Compass / Map)* | Utility | Utility | Navigasi | Tidak | `[ ] Draft` |
 
-### 6.1 Isi Tiap Tier (Keputusan user 2026-12-15, Planned)
-> Satu baris = satu jenis tool. Active Skill opsional dan hanya di Tier 3; tulis `Tidak ada` bila tool-nya tidak punya. Formulir: [[Content_Workflow]] 4.5 (tool baru) & 4.11 (tier tool yang sudah ada).
+### 6.1 Isi Tiap Tier (keputusan user 2026-12-22)
+> Satu baris = satu jenis tool, 4 tier, satu nama + `+N` ([[Systems_and_UX]] 1.1). ID di kode = nama + tier, mis. `CutlassT2`. Tool tanpa skill ditulis `Tidak ada`. Formulir: [[Content_Workflow]] 4.5 (tool baru) & 4.11 (tool yang sudah ada).
 
-| Tool | Tier 1 | Tier 2 menambah | Tier 3 menambah | Active Skill (Tier 3) | Status |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Shovel | 15 damage, 5 galian *(AI)* | 2x lebih cepat menggali, 22 damage *(AI)* | TBD | TBD | Tier 1–2 `[/] Greybox` |
-| Flintlock | 35 damage, jarak 150 stud *(AI)* | TBD | TBD | TBD | Tier 1 `[/] Greybox` |
-| Cutlass | 18 damage *(AI)* | 24 damage *(AI)* | 31 damage *(AI)* | **Slash Dash** (nama *(AI)*; keputusan user 2026-12-20, gaya Sea of Thieves): tahan min. 0,7 dtk → lepas → melesat lurus 28 stud *(AI)* sambil menebas; **menembus dan mengenai semua musuh di jalurnya**, lebar jalur ±7 stud *(AI)*, tiap musuh kena sekali. Sesudahnya membungkuk ±0,5 dtk *(AI)* dan tidak bisa menyerang. 70 damage per musuh, cooldown 8 dtk *(AI)*. Tombol `R` / `L2` / tombol layar | `[/] Greybox`: skill, animasi, & SFX jalan di Main Game; model pedang masih balok |
+| Tool | Tier 1 | Tier 2 | Tier 3 | Tier 4 | Active Skill (sejak didapat) | Mastery (Tier 4) | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Shovel | 15 damage, 5 galian *(AI)* | 22 damage, 3 galian *(AI)* | 29 damage, 2 galian *(AI)* | 37 damage, 1 galian *(AI)* | Tidak ada | TBD | `[/] Greybox` |
+| Flintlock | 35 damage *(AI)* | 46 damage *(AI)* | 60 damage *(AI)* | 78 damage *(AI)* | TBD (menunggu formulir) | TBD | `[/] Greybox` |
+| Cutlass | 18 damage *(AI)* | 24 damage *(AI)* | 31 damage *(AI)* | 40 damage *(AI)* | **Slash Dash** (nama *(AI)*; keputusan user 2026-12-20, gaya Sea of Thieves): tahan min. 0,7 dtk → lepas → melesat lurus 28 stud *(AI)* sambil menebas; **menembus dan mengenai semua musuh di jalurnya**, lebar jalur ±7 stud *(AI)*, tiap musuh kena sekali. Sesudahnya membungkuk ±0,5 dtk *(AI)* dan tidak bisa menyerang. 40 / 54 / 70 / 90 damage per musuh menurut tier, cooldown 8 dtk *(AI)*. Tombol `R` / `L2` / tombol layar | Usul *(AI)*: mengalahkan musuh dengan Slash Dash = langsung bisa dash lagi | `[/] Greybox`: skill, animasi, & SFX jalan; Mastery belum; model pedang masih balok |
 
 ## 7. Ship Component Sesi (Ditemukan di Pulau, Dipasang di Shipwright Fortress)
 > Hanya berlaku selama sesi, berbeda dari komponen permanen di bagian 1–5. Dibawa seperti Treasure, efeknya sudah tertentu, dan tidak mengubah tampilan kapal. Aturan: [[Ship_and_Fortress]] 5.2. Formulir: [[Content_Workflow]] 4.12.

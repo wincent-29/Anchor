@@ -71,20 +71,37 @@
   - Letaknya klasik di **tengah bawah layar** (keputusan user 2026-12-13).
   - **Slot tetap terbatas** (keputusan user 2026-12-13; jumlah awal 4 *(AI)*, `Config.Tools.HotbarSlots`). Khusus senjata, shovel, compass, key item quest. **Tidak bisa** disimpan di storage kapal.
   - **Tool bawaan:** setiap pemain selalu punya **Shovel Tier 1**, yang sekaligus menjadi **senjata jarak dekat** (keputusan user 2026-12-13): mengayun ke musuh memakai tombol yang sama dengan menggali. Tool bawaan tidak jatuh saat mati *(AI)*.
-  - *(AI)* Tool yang ditemukan menggantikan tool sejenis yang tier-nya lebih rendah di slot yang sama; tool setara atau lebih rendah ditolak.
+  - *(AI)* Tool yang ditemukan menggantikan tool **yang sama** dengan tier lebih rendah di slotnya; tool sama yang setara atau lebih rendah ditolak. Senjata berbeda memakai slot sendiri.
   - Jika Hotbar penuh: harus drop salah satu tool atau tinggalkan tool baru *(opsional Paid Courier ditunda dulu untuk pasca-MVP)*.
   - **Tool dari Starter Bundle (Robux):** Diperlakukan **sama persis** dengan tool lainnya (tetap jatuh saat mati); bedanya hanya langsung dimiliki saat spawn.
-  - **Level Tools:** tiap tool punya Tier 1–3. Tier yang ditemukan mengikuti **urutan pulau yang dikunjungi**, bukan layer ([[Map_and_Exploration]] bagian 4.2). Tier juga bisa dinaikkan di Blacksmith (bagian 1.1).
+  - **Level Tools:** tiap tool punya Tier 1–4 dengan warna dan +N (bagian 1.1). Tier yang ditemukan mengikuti **urutan pulau yang dikunjungi**, bukan layer ([[Map_and_Exploration]] bagian 4.2), dan bisa dinaikkan di Blacksmith.
 - **Paid Courier** *(Deferred / Diabaikan dulu untuk MVP — nama final TBD)*: Jasa mengirim tool dari Hotbar langsung kembali ke Fortress tanpa membuangnya; tarif **Gold** dihitung berdasarkan value tool tersebut.
 
-### 1.1 Tier & Upgrade Tool (keputusan user 2026-12-15, Planned)
-- Semua tool punya **maksimal 3 tier**. Tier naik satu per satu di **Blacksmith** (NPC, [[Ship_and_Fortress]] bagian 5.1) dengan membayar **Upgrade Material + Gold**.
-- **Upgrade Material** (nama in-game `Iron Ingot` *(AI)*): **satu jenis untuk semua tool**. Perilakunya sama seperti resource lain: masuk Backpack, bisa ditumpuk, dan disimpan di stok kapal/Fort. Tier 3 butuh lebih banyak.
-  - *(AI)* Isi 1 stack: Backpack 5, stok kapal 20. Sumber: container pulau (jarang), jatuhan musuh, dan makin sering di tahap pulau akhir. Tidak dijual Merchant, supaya penjelajahan tetap berarti.
-- **Tiap tier menambah stat.** Isinya ditentukan per tool lewat formulir ([[Content_Workflow]] 4.5 & 4.11), daftarnya di [[Ship_Components_and_Tools]] bagian 6.1.
-- **Active Skill tool bersifat opsional dan hanya ada di Tier 3.** Tidak semua tool Tier 3 punya Active Skill.
+### 1.1 Tier & Upgrade Tool (keputusan user 2026-12-22)
+> Menggantikan aturan 3 tier (2026-12-15), yang membuat semua pedang terasa sama sampai skill-nya terbuka di Tier 3. **Status:** tier, warna, +N, dan skill sudah jalan di Main Game; upgrade di Blacksmith masih `Planned`.
+
+| Tier | Warna | Contoh `Greatsword` (tier dasar 1) | Contoh `Moonlight Sword` (tier dasar 3) |
+| :---: | :--- | :--- | :--- |
+| 1 | Putih | Greatsword | - |
+| 2 | Biru | Greatsword +1 | - |
+| 3 | Ungu | Greatsword +2 | Moonlight Sword |
+| 4 | Emas | Greatsword +3 | Moonlight Sword +1 |
+
+*(Kedua nama hanya contoh, belum masuk daftar konten.)*
+- **Warna = kekuatan, +N = jumlah upgrade.** Warna lebih menonjol daripada +N di Hotbar, papan nama di pulau, dan pesan.
+- **Tier dasar:** tiap tool punya tier dasar dan tidak pernah muncul di bawahnya, tapi bisa ditemukan sebagai versi +N.
+- **Tier 4 (emas) hanya dari upgrade**, tidak pernah ditemukan.
+- **Satu nama & satu model per tool.** Tier dibedakan warna/kilau.
+- **Damage per detik kurang lebih setara di tier yang sama.** Senjata langka unggul di skill unik dan hemat upgrade, bukan di angka.
+- **Serangan biasa tiap senjata juga harus beda** (kecepatan, jangkauan, lebar, atau satu sifat kecil), karena skill punya cooldown.
+- **Active Skill ada sejak senjata didapat**, dan damage-nya ikut naik bersama tier. Shovel bawaan tanpa skill.
   - *(AI)* Hanya bisa dipakai selama tool itu dipegang, dibatasi cooldown, dan tombolnya terpisah dari Active Skill Class. Di HP tombolnya muncul di samping tombol serang hanya bila tool-nya punya skill.
-- *(AI)* **Biaya awal:** Tier 1 → 2 = 3 material + 150 Gold; Tier 2 → 3 = 6 material + 400 Gold. Dibayar pemilik tool, karena Gold terpisah per pemain. Material boleh diambil dari Backpack dan stok kapal yang bersandar di dekat Blacksmith.
+- **Mastery (Tier 4):** satu bonus per senjata yang mengubah cara skill dipakai, bukan sekadar angka. Isinya dipilih user per senjata ([[Ship_Components_and_Tools]] 6.1).
+- **Upgrade:** naik satu tier setiap kali di **Blacksmith** ([[Ship_and_Fortress]] bagian 5.1) dengan **Upgrade Material + Gold**.
+- **Upgrade Material** (nama in-game `Iron Ingot` *(AI)*): **satu jenis untuk semua tool**. Perilakunya sama seperti resource lain: masuk Backpack, bisa ditumpuk, dan disimpan di stok kapal/Fort.
+  - *(AI)* Isi 1 stack: Backpack 5, stok kapal 20. Sumber: container pulau (jarang), jatuhan musuh, dan makin sering di tahap pulau akhir. Tidak dijual Merchant, supaya penjelajahan tetap berarti.
+  - Jumlah per pulau diatur supaya tiap pemain realistis punya satu senjata emas sebelum Final Siege, juga di Easy yang hanya 9 pulau. Periksa di `SIM` saat Blacksmith dibuat.
+- **Biaya awal:** T1 → T2 = 2 material + 100 Gold; T2 → T3 = 3 + 175; T3 → T4 = 5 + 300 (total 10 material + 575 Gold). *(AI)* Dibayar pemilik tool, karena Gold terpisah per pemain. Material boleh diambil dari Backpack dan stok kapal yang bersandar di dekat Blacksmith.
 - *(AI)* Tool hasil upgrade mengikuti aturan yang sama dengan tool temuan bertier sama, termasuk jatuh saat mati. Shovel bawaan boleh di-upgrade; bila jatuh, pemain tetap punya Shovel Tier 1.
 - *(AI)* Tool temuan yang tier-nya sama atau lebih rendah bisa dilebur menjadi 1 Upgrade Material, jadi tidak ada temuan yang sia-sia.
 

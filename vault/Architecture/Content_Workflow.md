@@ -140,15 +140,17 @@ Kuat dibanding tool sejenis:
 Amunisi / batas pakai:
 Cepat / lambat dipakai:
 Efek khusus:
-Tier 1 (kemampuan dasar):
-Tier 2 menambah:
-Tier 3 menambah:
-Active skill di Tier 3 (tulis "tidak ada" kalau tanpa skill):
+Tier dasar (1 putih / 2 biru / 3 ungu):
+Beda serangan biasanya dari senjata lain:
+Kemampuan di tier dasar:
+Tiap upgrade menambah:
+Active skill, ada sejak didapat (tulis "tidak ada" kalau tanpa skill):
+Mastery di Tier 4 (yang berubah dari skill-nya):
 Cooldown skill (singkat / sedang / lama):
 Perubahan tampilan tiap tier:
 Gaya gerak, efek, & suara (contoh: tajam & cepat, tanpa air):
 ```
-> Tier maksimal 3. Active skill opsional dan hanya di Tier 3 ([[Systems_and_UX]] 1.1). Biaya upgrade memakai angka umum di Config, kecuali user menulis lain di catatan.
+> Tier maksimal 4, dan Tier 4 hanya dari upgrade ([[Systems_and_UX]] 1.1). Satu nama untuk semua tier; kode menambah `+N` sendiri. Biaya upgrade memakai angka umum di Config, kecuali user menulis lain di catatan.
 ### 4.6 Event Laut
 ```
 Pemicu (acak / kondisi):
@@ -195,16 +197,16 @@ Syarat buka:
 Pengali hadiah:
 ```
 ### 4.11 Tier Tool yang Sudah Ada (Upgrade di Blacksmith)
-Dipakai untuk melengkapi tool yang sudah jadi. Dikirim tanpa Formulir Umum; kolom Tier 1 diisi agen dari Config.
+Dipakai untuk melengkapi tool yang sudah jadi. Dikirim tanpa Formulir Umum; kolom tier dasar diisi agen dari Config.
 ```
 Nama tool:
-Tier 1 sekarang (diisi agen):
-Tier 2 menambah:
-Tier 3 menambah:
-Active skill di Tier 3 (tulis "tidak ada" kalau tanpa skill):
+Tier dasar & isinya sekarang (diisi agen):
+Tiap upgrade menambah:
+Active skill, ada sejak didapat (tulis "tidak ada" kalau tanpa skill):
   Yang terjadi saat dipakai:
   Cooldown (singkat / sedang / lama):
   Efek visual / suara:
+Mastery di Tier 4 (yang berubah dari skill-nya):
 Perubahan tampilan tiap tier:
 Biaya khusus (kosong = biaya umum):
 ```
@@ -227,6 +229,7 @@ Bentuk saat dibawa (peti / gulungan / balok, dll.):
 |---|---|---|
 | 2026-12-14 | Semua | Versi pertama |
 | 2026-12-14 | Kapal | `Jumlah layar` dan `Jumlah barrel` ditanya sejak awal, karena sketsa `StarterShip` direvisi soal itu |
+| 2026-12-22 | Tool & Senjata, Tier Tool | Sistem 4 tier +N: tier dasar, skill sejak didapat, dan Mastery di Tier 4. Isian "beda serangan biasa" ditambah supaya senjata tidak hanya beda di skill |
 | 2026-12-20 | Tool & Senjata | Isian gaya gerak, efek, & suara ditambah karena terpaksa ditanyakan terpisah untuk Cutlass |
 | 2026-12-15 | Tool, Tier Tool (baru), Ship Component Sesi (baru) | Tool punya 3 tier dengan active skill opsional di Tier 3, dan kapal bisa diperkuat selama sesi. Isian "Tier & layer ditemukan" dihapus karena tier mengikuti urutan pulau |
 | 2026-12-19 | Pulau | Sketsa gambar diganti layout polos di dalam game (2.4) |

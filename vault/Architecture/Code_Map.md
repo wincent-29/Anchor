@@ -45,6 +45,8 @@
 | Ubah kecepatan jalan pemain | `World/WalkSpeed` (jangan menulis `Humanoid.WalkSpeed` langsung) |
 | Letakkan benda ringan di darat atau di dek kapal | `World/Placement` + `PropFactory.makeCarriable` |
 | Damage ke musuh / pemain / HP kapal | `CombatService` / `LifeService:Damage` / `ShipService:ChangeHealth` |
+| Tool atau senjata baru | 1 entri di `ToolsConfig.Weapons` (4 tier) + `WeaponOrder` + `ToolLoot` di `IslandContentConfig`; bentuk greybox: `ToolFactory` & `Icons` |
+| Undian tier & jenis tool | `World/ToolRoller` (`stage`, `roll`) |
 | Tool yang dipegang pemain & Active Skill-nya (server & klien) | `GameShared/EquippedTool` (`info`, `skill`) |
 | Skill dash baru (tahan → lepas → melesat) | 1 entri di `ToolSkillsConfig` + `Skill = "<Nama>"` di `ToolsConfig`; gerak: `GameShared/DashSkillSimulation`, damage: `ToolSkillService` |
 | Pindahkan kapal | `ShipService:MoveShip` |

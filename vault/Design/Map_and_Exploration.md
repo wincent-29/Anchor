@@ -94,10 +94,11 @@ Struktur Layer (3 Layer):        Contoh Hasil Generate:
 3. **Isinya dibagi acak** ke titik-titik itu. **Treasure Map diperlakukan seperti tool** dan memakai titik yang sama; titik yang tidak terisi = zonk.
 - *(AI)* Penggeser bobot: layer luar dan mode mudah condong ke jumlah banyak; pulau sebelumnya pelit membuat pulau berikutnya lebih murah hati; container sedikit membuat tool & X di pulau itu condong banyak.
 - *(AI)* Setiap pulau tetap punya tepat 1 Treasure Map, yang membuka semua X di pulau itu (1–3).
-- *(AI)* Tool yang ditemukan menggantikan tool sejenis yang tier-nya lebih rendah di Hotbar. Isi saat ini: **Flintlock** (keputusan user) dan Iron Shovel (T2), dengan bobot di `ToolLoot`.
+- *(AI)* Isi saat ini: **Flintlock** (keputusan user), **Cutlass**, dan Shovel mulai T2, dengan bobot di `ToolLoot`.
+- **Jumlah tool ikut jumlah pemain (keputusan user 2026-12-22):** `rata-rata pulau × (1 + 0,5 × (pemain − 1))`. *(AI)* Bila titik tool habis, satu titik boleh dipakai dua tool berjajar.
 - **Mengatur jumlah & peluang:** `IslandContentConfig`. **Mengatur letak:** `IslandLayoutsConfig`, paling mudah lewat panel DEV bagian `SPAWN POINTS`. Prefab 3D final bisa memakai Attachment `ToolSpot`, `ContainerSpot`, `MarkSpot`, `MerchantSpot`, `EnemySpot`.
 
-### 4.2 Tier Tool Menurut Urutan Pulau (keputusan user 2026-12-15, Planned)
+### 4.2 Tier Tool Menurut Urutan Pulau (keputusan user 2026-12-15, sudah jalan)
 Peluang tier tool dibagi menurut **urutan pulau yang dikunjungi kru**, bukan layer. Pulau pertama yang didatangi = nomor 1.
 
 | Tahap | Porsi pulau | Contoh 15 pulau | Tier 1 | Tier 2 | Tier 3 |
@@ -118,8 +119,9 @@ Peluang tier tool dibagi menurut **urutan pulau yang dikunjungi kru**, bukan lay
   | Extreme | 23 | 9 / 9 / 5 |
 
 - *(AI)* Nomor pulau dikunci saat kru pertama kali mendekatinya, lalu tier tool-nya diundi saat itu juga. Kembali ke pulau lama atau kru yang berpencar tidak mengubah nomor yang sudah dikunci.
-- *(AI)* Urutannya: undi tier dulu, baru jenis tool di tier itu. Jumlah tool tetap mengikuti tipe pulau dan ukuran kru; ukuran kru tidak lagi mengubah tier supaya persentase di atas tetap pasti.
-- **Di kode** tier masih mengikuti layer dan ukuran kru ([[Dynamic_Algorithms]] 3.4).
+- *(AI)* Urutannya: undi tier dulu, baru jenis tool yang tier dasarnya sama atau lebih rendah; yang tier dasarnya sama 3x lebih sering. Ukuran kru tidak mengubah tier, supaya persentase di atas tetap pasti.
+- Tier 4 tidak pernah ditemukan ([[Systems_and_UX]] 1.1).
+- *(AI)* Pulau dihitung dikunjungi saat pemain berjarak 60 stud dari tepinya; tool-nya baru muncul saat itu. Angka: `IslandContentConfig.ToolDrops`.
 
 ### 4.3 Ship Component di Pulau (keputusan user 2026-12-15, Planned)
 - Component bisa ditemukan di sepanjang pulau, selain Treasure dan tool. Cara kerja dan pemasangannya: [[Ship_and_Fortress]] bagian 5.2.

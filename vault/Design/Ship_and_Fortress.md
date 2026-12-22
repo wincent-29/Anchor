@@ -135,7 +135,7 @@ Mirip *mermaid* di *Sea of Thieves*, tetapi pemain masuk ke portal.
 ### 5.1 Blacksmith (keputusan user 2026-12-15, Planned)
 - NPC untuk menaikkan tier tool dengan Upgrade Material + Gold. Aturan tier dan biayanya: [[Systems_and_UX]] bagian 1.1.
 - **Letak:** di Fortress dan di **beberapa pulau besar**. *(AI)* Memakai cara yang sama dengan Merchant pulau: Pulau Tipe 3, 1–2 per peta, tidak di pulau yang sudah ada Merchant-nya bila masih ada pulau lain.
-- *(AI)* **Panel:** pilih tool di Hotbar → terlihat stat sekarang dan stat tier berikutnya, Active Skill bila ada, dan biayanya. Satu tombol `Upgrade`; bila kurang, tombolnya menyebut apa yang kurang.
+- *(AI)* **Panel:** pilih tool di Hotbar → terlihat stat sekarang dan stat tier berikutnya, Active Skill, Mastery di Tier 4, dan biayanya. Satu tombol `Upgrade`; bila kurang, tombolnya menyebut apa yang kurang.
 - *(AI)* Upgrade selalu berhasil (tanpa peluang gagal) dan langsung jadi, dengan suara palu dan percikan api sebagai hadiah.
 
 ### 5.2 Shipwright Fortress & Ship Component (keputusan user 2026-12-15, Planned)

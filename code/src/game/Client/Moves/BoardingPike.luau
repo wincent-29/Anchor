@@ -120,7 +120,7 @@ local function streak(context: any)
 		Lifetime = NumberRange.new(0.12, 0.22),
 		Speed = NumberRange.new(E.Streak.Speed * 0.6, E.Streak.Speed),
 		SpreadAngle = Vector2.new(E.Streak.Spread, E.Streak.Spread),
-		LightEmission = 0.4,
+		LightEmission = 0.2,
 		LightInfluence = 0,
 	}, context.Calm)
 end

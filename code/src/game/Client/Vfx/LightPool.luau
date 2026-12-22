@@ -1,6 +1,8 @@
 --!strict
 -- Kolam lampu efek bersama: setiap efek yang menyala menerangi sekitarnya (vault Combat_Feel_Rules bagian 3).
 -- Tingkat L1-L4 & anggarannya di Config.Vfx. Bila penuh, lampu yang tingkatnya terendah lalu terjauh dipakai ulang.
+-- Kilat yang berdekatan di saat yang sama digabung (memukul 4 musuh = 1 lampu), supaya terangnya tidak bertumpuk.
+-- Lampu yang padam DIBUANG, tidak cukup Enabled = false: Roblox bisa tetap menggambar cahayanya berdetik-detik.
 --   LightPool.flash(posisi, tingkat, warna)                 menyala cepat lalu padam melengkung
 --   local lamp = LightPool.hold(posisi, tingkat, warna)      menyala terus: lamp.move(p), lamp.level(0..1), lamp.stop()
 
@@ -13,7 +15,7 @@ local Workspace = game:GetService("Workspace")
 local VfxConfig = require(ReplicatedStorage.Shared.Config).Vfx
 
 type Slot = {
-	Anchor: Attachment,
+	Anchor: BasePart,
 	Light: PointLight,
 	Level: number,
 	Peak: number,
@@ -48,39 +50,39 @@ end
 
 local function step()
 	local now = os.clock()
-	local lit = false
-	for _, slot in slots do
-		if slot.Level == 0 then
-			continue
-		end
+	for index = #slots, 1, -1 do
+		local slot = slots[index]
 		local age = now - slot.Born
 		local strength = slot.Strength
 		if not slot.Held then
 			if age >= slot.Life then
 				slot.Level = 0
-				slot.Light.Enabled = false
+				slot.Anchor:Destroy()
+				table.remove(slots, index)
 				continue
 			end
 			local fade = math.clamp((age - VfxConfig.Attack) / math.max(slot.Life - VfxConfig.Attack, 1e-3), 0, 1)
 			strength *= math.min(age / VfxConfig.Attack, 1) * (1 - fade) ^ 2
 		end
 		slot.Light.Brightness = slot.Peak * strength
-		lit = true
 	end
-	if not lit and running then
+	if #slots == 0 and running then
 		running:Disconnect()
 		running = nil
 	end
 end
 
 local function newSlot(): Slot
-	local anchor = Instance.new("Attachment")
+	local anchor = Instance.new("Part")
 	anchor.Name = "VfxLight"
+	anchor.Size = Vector3.one * 0.05
+	anchor.Transparency = 1
+	anchor.Anchored = true
+	anchor.CanCollide, anchor.CanTouch, anchor.CanQuery = false, false, false
 	local light = Instance.new("PointLight")
 	light.Shadows = false
-	light.Enabled = false
+	light.Brightness = 0
 	light.Parent = anchor
-	anchor.Parent = Workspace.Terrain
 	local slot: Slot = {
 		Anchor = anchor,
 		Light = light,
@@ -96,33 +98,36 @@ local function newSlot(): Slot
 	return slot
 end
 
+-- Lampu yang baru menyala (atau sedang ditahan) di dekat titik ini dan sama kuat atau lebih kuat.
+local function covered(level: number, position: Vector3): boolean
+	local now = os.clock()
+	for _, slot in slots do
+		local near = (slot.Anchor.Position - position).Magnitude <= VfxConfig.Merge.Distance
+		if near and slot.Level >= level and (slot.Held or now - slot.Born <= VfxConfig.Merge.Time) then
+			return true
+		end
+	end
+	return false
+end
+
 local function claim(level: number, position: Vector3): Slot?
-	local active = 0
-	local free: Slot? = nil
+	if #slots < capacity() then
+		return newSlot()
+	end
 	local weakest: Slot? = nil
 	for _, slot in slots do
-		if slot.Level == 0 then
-			free = free or slot
-			continue
-		end
-		active += 1
 		if
 			not weakest
 			or slot.Level < weakest.Level
 			or (
 				slot.Level == weakest.Level
-				and cameraDistance(slot.Anchor.WorldPosition) > cameraDistance(weakest.Anchor.WorldPosition)
+				and cameraDistance(slot.Anchor.Position) > cameraDistance(weakest.Anchor.Position)
 			)
 		then
 			weakest = slot
 		end
 	end
-	if active < capacity() then
-		return free or newSlot()
-	end
-	if
-		weakest and (weakest.Level < level or cameraDistance(position) < cameraDistance(weakest.Anchor.WorldPosition))
-	then
+	if weakest and (weakest.Level < level or cameraDistance(position) < cameraDistance(weakest.Anchor.Position)) then
 		return weakest
 	end
 	return nil
@@ -130,7 +135,7 @@ end
 
 local function light(position: Vector3, level: number, color: Color3, life: number?, held: boolean): Slot?
 	local info = VfxConfig.Levels[level]
-	if not info or cameraDistance(position) > info.MaxDistance then
+	if not info or cameraDistance(position) > info.MaxDistance or (not held and covered(level, position)) then
 		return nil
 	end
 	local slot = claim(level, position)
@@ -141,11 +146,11 @@ local function light(position: Vector3, level: number, color: Color3, life: numb
 	slot.Level, slot.Held, slot.Strength = level, held, 1
 	slot.Born, slot.Life = os.clock(), life or info.Life
 	slot.Peak = info.Brightness * (if isDay() then VfxConfig.DayBrightness else 1)
-	slot.Anchor.WorldPosition = position
+	slot.Anchor.Position = position
 	slot.Light.Range = info.Range
 	slot.Light.Color = color:Lerp(Color3.new(1, 1, 1), VfxConfig.Pale)
 	slot.Light.Brightness = 0
-	slot.Light.Enabled = true
+	slot.Anchor.Parent = Workspace
 	if not running then
 		running = RunService.RenderStepped:Connect(step)
 	end
@@ -167,7 +172,7 @@ function LightPool.hold(position: Vector3, level: number, color: Color3): Lamp
 		move = function(to)
 			local own = mine()
 			if own then
-				own.Anchor.WorldPosition = to
+				own.Anchor.Position = to
 			end
 		end,
 		level = function(strength)

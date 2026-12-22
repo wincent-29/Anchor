@@ -1,6 +1,6 @@
 --!strict
 -- Gerak Dual Dagger: kanan-kiri tercepat, bonus dari belakang; Crosscut Vault (tebas silang + salto mundur) lalu tekan
--- lagi untuk Pounce. Arti tiap isian: Moves/init. Waktu = BEATS di assets/animations/source/dual_dagger_moves.py.
+-- lagi untuk Pounce. Arti tiap isian: Moves/init. Waktu = BEATS di assets/animations/source/dual_dagger_moves.py (jurus) & tool_clips.py.
 -- Pose siap Crosscut Vault ada di dalam klipnya (1,10-2,00): tidak ditekan = berdiri lagi sampai 2,30.
 
 local BEHIND = 1.75 -- pengali tebasan biasa dari belakang musuh
@@ -35,7 +35,10 @@ local function slash(animation: string, length: number, from: number, to: number
 end
 
 return {
-	Idle = "rbxassetid://120408448071081",
+	Idle = "rbxassetid://135145273669376",
+	Walk = "rbxassetid://77758416643823",
+	Stride = "rbxassetid://124636069151777",
+	Air = "rbxassetid://132808298579620",
 	Combo = { "SlashR", "SlashL" },
 	ComboReset = 0.1, -- sesudah klipnya habis tangan kembali siaga, jadi mulai dari kanan lagi
 
@@ -47,8 +50,8 @@ return {
 	},
 
 	Moves = {
-		SlashR = slash("rbxassetid://90450011470496", 0.85, 0.33, 0.4),
-		SlashL = slash("rbxassetid://90463274724448", 0.8, 0.26, 0.33),
+		SlashR = slash("rbxassetid://124276582221449", 0.85, 0.33, 0.4),
+		SlashL = slash("rbxassetid://105687388253219", 0.8, 0.26, 0.33),
 		CrosscutVault = {
 			Animation = "rbxassetid://75592960900866",
 			Length = 2.3,
@@ -143,27 +146,27 @@ return {
 			Portion = 0.7, -- bagian bilah dari ujung yang meninggalkan jejak
 			Basic = {
 				Color = ColorSequence.new(BONE),
-				Transparency = NumberSequence.new(0.6, 1),
+				Transparency = NumberSequence.new(0.8, 1),
 				WidthScale = NumberSequence.new(1, 0.4),
 				Lifetime = 0.09,
-				LightEmission = 0.2,
+				LightEmission = 0.05,
 				Brightness = 1,
 			},
 			Skill = {
 				Color = ColorSequence.new(STEEL, EMBER),
-				Transparency = NumberSequence.new(0.3, 1),
+				Transparency = NumberSequence.new(0.55, 1),
 				WidthScale = NumberSequence.new(1, 0.25),
 				Lifetime = 0.15,
-				LightEmission = 0.45,
-				Brightness = 2,
+				LightEmission = 0.2,
+				Brightness = 1,
 			},
 		},
 		Light = { Color = STEEL, Level = 2, Lift = 0.5 }, -- lampu yang mengikuti kedua bilah saat jurus
-		Glow = { Color = EMBER, Size = 9, Life = 0.28 }, -- cap cahaya di tanah
+		Glow = { Color = EMBER, Size = 6, Life = 0.22 }, -- cap cahaya di tanah
 		-- Garis sayatan miring sesaat: X di depan badan saat menyilang, satu garis di tiap musuh yang kena jurus.
-		Cut = { Color = STEEL, Size = 5.5, HitSize = 4, Squash = 2.6, Life = 0.1, Ahead = 3, Tilt = 48 },
-		Glint = { Color = BONE, Size = 1.6, Life = 0.16 }, -- kilau di ujung bilah = tanda boleh tekan lagi
-		Sparks = { Basic = 7, Skill = 18 },
+		Cut = { Color = STEEL, Size = 1.6, HitSize = 1.2, Squash = 2.6, Life = 0.1, Ahead = 3, Tilt = 48 },
+		Glint = { Color = BONE, Size = 0.6, Life = 0.12 }, -- kilau di ujung bilah = tanda boleh tekan lagi
+		Sparks = { Basic = 4, Skill = 12 },
 		Dust = {
 			Leap = { Count = 10, Speed = 9, Size = 2.2 },
 			Land = { Count = 14, Speed = 11, Size = 2.6 },

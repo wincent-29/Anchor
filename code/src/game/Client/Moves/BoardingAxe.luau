@@ -92,7 +92,7 @@ local function glint(context: any)
 		}),
 		Lifetime = NumberRange.new(info.Life),
 		Speed = NumberRange.new(0),
-		LightEmission = 0.6,
+		LightEmission = 0.3,
 		LightInfluence = 0,
 	}, context.Calm)
 	Fx.flash(at, 1, info.Color, context.Calm, info.Life)
@@ -106,10 +106,10 @@ local function cut(context: any, position: Vector3)
 		Color = ColorSequence.new(info.Color),
 		Size = NumberSequence.new(info.Size, info.Size * 0.6),
 		Squash = NumberSequence.new(info.Squash),
-		Transparency = NumberSequence.new(0.1, 1),
+		Transparency = NumberSequence.new(0.4, 1),
 		Lifetime = NumberRange.new(info.Life),
 		Speed = NumberRange.new(0),
-		LightEmission = 0.6,
+		LightEmission = 0.3,
 		LightInfluence = 0,
 	}, context.Calm)
 end
@@ -126,7 +126,7 @@ local function embers(context: any, position: Vector3)
 		EmissionDirection = Enum.NormalId.Top,
 		Acceleration = Vector3.new(0, -40, 0),
 		Drag = 2,
-		LightEmission = 0.5,
+		LightEmission = 0.3,
 		LightInfluence = 0,
 	}, context.Calm)
 end

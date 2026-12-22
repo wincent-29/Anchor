@@ -23,8 +23,21 @@
 | 4 | **SFX per lapisan** di ElevenLabs / Creator Store, lalu ukur tiap variasi | `audio/<domain>/raw/` | — |
 | 5 | **Campur** lewat resep, ukur, perbaiki sampai semua lulus (bagian 5.4) | `.wav` per momen | — |
 | 6 | **Tempel suara ke video**: 2x kecepatan asli + 1x gerak lambat | `animations/previews/<Nama>_v<n>.mp4` | **Tunggu penilaian user** |
+| 6b | **Nilai sendiri dulu** (2.1) sampai tidak ada lagi yang jelek, baru kirim ke user | Lembar bingkai + daftar yang diperbaiki | — |
 | 7 | **Catat revisi** di Log Gaya, ulangi langkah yang perlu saja | Baris baru di bagian 7 | — |
 | 8 | **Pasang di Roblox** setelah disetujui (bagian 6) | Aksi jalan di game | — |
+
+### 2.1 Putaran "Nilai Sendiri Dulu" (wajib, permintaan user 2026-12-22)
+> *"next time setiap kamu test kamu liat dulu ini jelek atau ga baru improve terus menerus"*. Berlaku untuk **semua desain**: animasi, VFX, model, UI, pulau.
+1. **Rekam yang dilihat pemain**, dari kamera belakang dan samping: diam, jalan, mundur, lompat, serang diam, serang sambil jalan, jurus kena banyak musuh, siang dan malam. "Kode jalan" dan "0 error" bukan penilaian.
+2. **Lihat gambarnya berdampingan dengan referensi**, lalu tulis minimal 3 hal yang paling jelek. Pertanyaannya: siluetnya terbaca? sikunya santai? beratnya terasa? ada yang menembus, meluncur, tersentak, atau menyilaukan?
+3. **Perbaiki yang paling jelek, rekam lagi.** Ulangi sampai putaran terakhir tidak menemukan apa-apa lagi.
+4. **Lapor ke user:** apa yang tadinya jelek, apa yang sudah diperbaiki, dan apa yang belum bisa dinilai (suara, HP).
+
+**Alat (cepat, ±1 menit per putaran):**
+- `animations/source/pose_sheet.py <png> <Tool> <yaw> <Klip>:t1,t2,...`: pose dengan model asli, tanpa mengunggah apa pun. Nilai di sini dulu, baru unggah.
+- Rekam dengan `video_capture`, lalu susun lembar bingkai dengan `ffmpeg` (`fps=…,tile=…`). Terang layar: rata-rata abu-abu per bingkai (`-pix_fmt gray`).
+- Gambar 3D hitam = jendela Studio sedang diminimalkan. Arah serangan ikut kamera, jadi kamera uji ditaruh di belakang badan. Nyalakan `No Cooldown` di panel DEV.
 
 ## 3. Lembar Ketukan
 Susunan dasar semua serangan: **Ancang-ancang → Hentakan → Kena → Jeda → Pulih**.
@@ -51,6 +64,7 @@ Di game, lama menahan ditentukan pemain. Cukup **satu klip utuh**: kode membekuk
 - **Tangan kosong ikut bekerja:** ikut memegang gagang saat mengisi, terlempar ke belakang saat menebas.
 - **Tebasan = busur penuh:** belakang bahu → lewat atas kepala → depan → sisi seberang. Arah bilah ditulis per pose, dan di antara pose tebasan kecepatannya rata supaya tidak tersendat.
 - **Animasi diam di tempat;** perpindahan badan dilakukan kode supaya server tetap memegang kendali.
+- **Tool baru:** tulis pose di `tool_clips.py` (memakai `pose_kit.py`: IK pasti, siku & lutut tidak bisa terbalik, siklus langkah `gait` siap pakai). Satu tool = `IDLE` + serangan; `Idle`, `Walk`, `Air` dibuat otomatis. Pinggul mendahului senjata lewat `LEAD`.
 - **Pemeriksaan skrip:** meleset IK ≤ 0,2 stud, telapak tidak tembus tanah > 0,15 stud, tidak ada sendi yang berputar > 60° per frame selain saat hentakan.
 - **Cek mata:** susun 12–24 frame jadi satu lembar. Siluet tiap momen harus terbaca tanpa VFX.
 
@@ -143,6 +157,11 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 2026-12-22 | Umum | "setiap design vfx, sfx, dan sesuatu harus lihat referensinya secara langsung" + 3 video (VFX 13 lapisan, AI ksatria) | Langkah 0 di bagian 2. VFX L2 ke atas dibuat bervolume dan berlapis ([[Combat_Feel_Rules]] 4.6), satu warna satu arti (4.7) |
 | 2026-12-22 | Semua tool | "cari video serangan2 pada elden ring nightreign dan pelajari animasi serta visual efek tiap serangannya" untuk "digunakan setiap kali mendesign vfx dan animasi tools" | [[Ref_Nightreign_Attacks]] wajib dibuka di langkah 0; polanya jadi [[Combat_Feel_Rules]] 2.6 & 4.8 |
 | 2026-12-22 | Model 5 tool (batch 1) | "terlalu cartoony, kalo bisa agak lebih realistis dikit dan ukuran senjata dipanjangin" | Senjata memakai proporsi asli: ramping, panjang, segi halus, logam & kulit usang berwarna redup, tanpa hiasan gemuk. Tekstur tetap lembut |
+| 2026-12-22 | 5 tool batch 1 | "coba animasinya diperbaiki lagi" (sesudah referensi Nightreign ditambahkan) | Pola: **ditarik → ditahan → sapuan ≤ 0,15 dtk → berat menahan badan**; kuda-kuda lebar dan rendah; kapak menancap lalu dicabut; pike menusuk satu tangan dengan badan penuh |
+| 2026-12-22 | 5 tool batch 1 | "awkward juga waktu idle megang senjatanya" | Berdiri santai, senjata ditaruh sesuai beratnya ([[Combat_Feel_Rules]] 2.7). Pose siaga dengan siku terangkat **ditolak** |
+| 2026-12-22 | 5 tool batch 1 | "waktu jalan sambil megang senjatanya juga jelek bgt animasi jalannya" | Setiap tool punya klip jalan seluruh badan; lengan beku di atas jalan bawaan **ditolak** (2.7) |
+| 2026-12-22 | VFX tool | "vfx lightingnya terlalu terang" | Lampu, cap cahaya, partikel, dan jejak diredupkan; maks ±2× terang sekitarnya, kilat berdekatan digabung ([[Combat_Feel_Rules]] 3) |
+| 2026-12-22 | Cara kerja | "setiap kamu test kamu liat dulu ini jelek atau ga baru improve terus menerus" | Putaran "Nilai Sendiri Dulu" (2.1), berlaku untuk semua desain |
 
 **Versi yang dikirim**
 | Aset | Versi | Status |
@@ -150,8 +169,11 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | Cutlass Lunge | `v1` (2026-12-20), tusukan lurus | Diganti `v2`; videonya hanya ada di riwayat Git |
 | Cutlass Lunge | `v2` (2026-12-20), slash dash menembus 3 boneka, sabetan dari rekaman asli | **Disetujui user 2026-12-20**; terpasang di Main Game, rasanya di game menunggu penilaian |
 | Arcane Staff (5 jurus) | `v1` (2026-12-20), hanya di place design | Menunggu penilaian user |
+| 5 tool batch 1 | `v1` (2026-12-22) | Ditolak: idle, jalan, terang |
+| 5 tool batch 1 | `v2` (2026-12-22), gaya Nightreign | Menunggu penilaian user |
 
 ## 8. File
+- **Tool batch 1:** `animations/source/tool_clips.py` (idle, jalan, serangan biasa, Cleave Down) + `pose_kit.py` + `pose_sheet.py`; jurus lain tetap di `<tool>_moves.py`.
 - Animasi: `code/assets/animations/source/{r15,cutlass_lunge,cutlass_lunge_preview}.py` → `CutlassLunge.json`, `previews/`; `to_rbxmx.py` → `CutlassSlashDash.rbxmx` (aset `94835917112208`).
 - Suara: `code/assets/audio/weapon/source/cutlass_mix.py` (resep) → `Cutlass{Charge,Lunge1–3,Hit1–3}.wav`; bahan mentah di `raw/`. Canvas: <https://elevenlabs.io/app/flows/YjStj1FfsG5uAWv1fUvE>.
 - `ffmpeg`: pakai yang sudah ada di `%LOCALAPPDATA%\hermes\tools\ffmpeg-9.0.1-win32-x64\bin\`, beri lewat variabel `FFMPEG`.

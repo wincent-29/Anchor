@@ -122,7 +122,7 @@ if __name__ == '__main__':
     else:
         R = moves()
         if 'cek' not in sys.argv:
-            for n, fast in (('Idle', (9, 9)), ('Thrust', (.30, .60)), ('Charge', (.42, 1.20))): D = R['BoardingPike' + n]; json.dump(D, open(f'{HERE}/../BoardingPike{n}.json', 'w')); rbxmx('BoardingPike' + n, D, fast, n == 'Idle')
+            for n, fast in (('Charge', (.42, 1.20)),): D = R['BoardingPike' + n]; json.dump(D, open(f'{HERE}/../BoardingPike{n}.json', 'w')); rbxmx('BoardingPike' + n, D, fast, n == 'Idle')
             from PIL import Image, ImageDraw
             with tempfile.TemporaryDirectory() as D:
                 r = subprocess.run([BLENDER, '--background', '--python-exit-code', '1', '--python', os.path.abspath(__file__), '--', D], capture_output=True, text=True, errors='replace')

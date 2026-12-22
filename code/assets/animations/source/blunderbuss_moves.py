@@ -103,7 +103,7 @@ def export(name, F, parts, loop):   # KeyframeSequence; sama dengan to_rbxmx.py 
         return item('Pose', f'<string name="Name">{n}</string><CoordinateFrame name="CFrame">{cf}</CoordinateFrame><token name="EasingStyle">0</token><token name="EasingDirection">0</token><float name="Weight">{int(on)}</float>', ''.join(pose(f, k) for k in KIDS.get(n, [])))
     keep = [f for i, f in enumerate(F) if i % (6 if loop else 2) == 0 or not loop and f['t'] < .8 or i == len(F) - 1]; seq = item('KeyframeSequence', f'<string name="Name">Blunderbuss{name}</string><bool name="Loop">{str(loop).lower()}</bool><token name="Priority">{2 if loop else 4}</token>', ''.join(item('Keyframe', f'<string name="Name">Keyframe</string><float name="Time">{f["t"]:.5f}</float>', pose(f, 'HumanoidRootPart')) for f in keep))
     open(f'{HERE}/../Blunderbuss{name}.rbxmx', 'w').write(f'<roblox version="4">{seq}</roblox>')
-SHOW = dict(Idle=(0, 1.4), Shoot=(0, .067, .1, .15, .25, .38, .5, .62, .75, .9, 1.02, 1.12, 1.27, 1.4), PowderKick=(0, .12, .22, .34, .367, .42, .5, .6, .68, .77, .94, 1.1, 1.22, 1.35))
+SHOW = dict(Shoot=(0, .067, .1, .15, .25, .38, .5, .62, .75, .9, 1.02, 1.12, 1.27, 1.4), PowderKick=(0, .12, .22, .34, .367, .42, .5, .6, .68, .77, .94, 1.1, 1.22, 1.35))
 def render(tmp):   # di Blender: bingkai pilihan dengan model asli, dari samping-depan
     import bpy; from mathutils import Matrix, Vector as V
     SIZE = json.load(open(f'{HERE}/../BlunderbussShoot.json'))['size']; bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=f'{MODELS}/Blunderbuss.glb'); gun = [o for o in bpy.data.objects if o.type == 'MESH']; sc = bpy.context.scene; C = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1))); fm = lambda M: C @ Matrix((*M, (0, 0, 0, 1))) @ C.inverted()
@@ -122,7 +122,7 @@ def sheet():
     with tempfile.TemporaryDirectory() as tmp:
         r = subprocess.run([shape.BLENDER, '--background', '--python-exit-code', '1', '--python', __file__, '--', tmp], capture_output=True, text=True)
         if r.returncode: sys.exit(r.stdout[-800:] + r.stderr[-2500:])
-        cells = [(c, i, t) for c, ts in SHOW.items() for i, t in enumerate(ts)]; cells = cells[2:] + cells[:2]; W = Image.new('RGB', (7 * 280, -(-len(cells) // 7) * 280)); D = ImageDraw.Draw(W); ft = ImageFont.truetype('C:/Windows/Fonts/segoeuib.ttf', 20)
+        cells = [(c, i, t) for c, ts in SHOW.items() for i, t in enumerate(ts)]; W = Image.new('RGB', (7 * 280, -(-len(cells) // 7) * 280)); D = ImageDraw.Draw(W); ft = ImageFont.truetype('C:/Windows/Fonts/segoeuib.ttf', 20)
         for k, (c, i, t) in enumerate(cells): p = (k % 7 * 280, k // 7 * 280); W.paste(Image.open(f'{tmp}/{c}{i:02d}.png').convert('RGB').resize((280, 280)), p); D.text((p[0] + 6, p[1] + 4), f'{c} {t:.2f}', (255, 240, 120), ft)
         os.makedirs(f'{HERE}/../previews', exist_ok=True); W.save(f'{HERE}/../previews/Blunderbuss_sheet.png')
 def dump(tmp, names=None):
@@ -144,5 +144,5 @@ if __name__ == '__main__':
         with tempfile.TemporaryDirectory() as t: dump(t)
     elif '--background' in a: a = a[a.index('--') + 1:]; render(a[0])
     else:
-        [build(n) for n in CLIPS]
+        [build(n) for n in CLIPS if n != 'Idle']   # Idle & jalan: tool_clips.py
         if a == ['lembar']: sheet()

@@ -66,6 +66,9 @@ Untuk pulau, Fortress, dan bangunan besar, langkah 3 (sketsa gambar) diganti **l
 5. **Model Blender skala 1:1** dari layout yang disetujui: posisi, ukuran, dan jalur tidak berubah; hanya bentuk, bahan, dan detail. Aturan bentuk: [[World_Art_Rules]] 5–6.
 6. **Pasang** menggantikan balok polos, jalankan lagi cek langkah 3, lalu catat (langkah 6 di tabel).
 
+### 2.5 Nilai Sendiri Dulu (permintaan user 2026-12-22)
+Sebelum sketsa, model, animasi, VFX, UI, atau layout apa pun dikirim ke user: **lihat hasilnya, tulis apa yang jelek, perbaiki, lihat lagi**, sampai tidak ada temuan baru. Bandingkan dengan referensinya, dan baca Log Gaya supaya hal yang pernah ditolak tidak terulang. Cara & alat: [[Animation_VFX_SFX_Workflow]] 2.1.
+
 ## 3. Formulir Umum (dipakai semua jenis)
 > **Cara isi:** tulis sesingkat mungkin. **Kosong = terserah agen.** Baris yang tidak relevan dihapus agen sebelum dikirim.
 

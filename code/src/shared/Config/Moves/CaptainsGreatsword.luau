@@ -8,7 +8,9 @@ local function cue(id: number, volume: number)
 end
 
 return {
-	Idle = "rbxassetid://83303178814877",
+	Idle = "rbxassetid://124815716450883",
+	Walk = "rbxassetid://82964277521366",
+	Air = "rbxassetid://103548664756268",
 	Combo = { "Slash" },
 	ComboReset = 1,
 
@@ -21,7 +23,7 @@ return {
 
 	Moves = {
 		Slash = {
-			Animation = "rbxassetid://75308729877472",
+			Animation = "rbxassetid://133289491867530",
 			Length = 1.4,
 			FadeIn = 0.1,
 			Walk = false,
@@ -117,16 +119,16 @@ return {
 
 		-- Jejak bilah: hanya selama From..To. Portion = bagian bilah dari ujung.
 		Trails = {
-			Slash = { From = 0.62, To = 0.76, Portion = 0.4, Lifetime = 0.12, Transparency = 0.6 },
-			Leap = { From = 0.84, To = 1, Portion = 0.65, Lifetime = 0.15, Transparency = 0.35 },
-			Sweep = { From = 0.48, To = 0.66, Portion = 0.55, Lifetime = 0.14, Transparency = 0.45 },
+			Slash = { From = 0.62, To = 0.76, Portion = 0.4, Lifetime = 0.1, Transparency = 0.8 },
+			Leap = { From = 0.84, To = 1, Portion = 0.65, Lifetime = 0.15, Transparency = 0.6 },
+			Sweep = { From = 0.48, To = 0.66, Portion = 0.55, Lifetime = 0.14, Transparency = 0.65 },
 		},
 		TrailTip = Color3.fromRGB(246, 242, 232),
 		TrailEnd = Color3.fromRGB(196, 190, 176),
-		TrailGlow = 0.3,
+		TrailGlow = 0.1,
 
 		-- Kilau baja yang mengikuti bilah selama jejak jurus (bukan tebasan biasa).
-		BladeLight = { Level = 2, Strength = 0.45, Color = Color3.fromRGB(255, 226, 184) },
+		BladeLight = { Level = 2, Strength = 0.25, Color = Color3.fromRGB(255, 226, 184) },
 
 		Step = { Count = 5, Speed = 6, Size = 1.6 },
 		Push = { Count = 10, Speed = 9, Size = 2.2 },
@@ -139,7 +141,7 @@ return {
 			LightHeight = 1.6,
 			LightLife = 0.5,
 			Color = Color3.fromRGB(255, 214, 158),
-			GlowSize = 13,
+			GlowSize = 8,
 			GlowLife = 0.35,
 			SparkCount = 14,
 			Dust = Color3.fromRGB(206, 190, 160), -- dicampur dengan warna permukaan
@@ -160,7 +162,7 @@ return {
 			Fov = { Degrees = 5, Time = 0.16 },
 		},
 
-		HitSparks = 8,
+		HitSparks = 6,
 		HitSparksSkill = 12,
 	},
 }

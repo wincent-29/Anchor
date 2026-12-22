@@ -30,6 +30,10 @@ local CLIP_DRIFT = 0.06 -- selisih waktu klip (dtk) yang masih dibiarkan
 local TURN_EPSILON = 0.9999
 local INPUT_BUFFER = 0.3 -- tombol yang ditekan lebih awal diingat selama ini (dtk)
 local DEFAULT_FADE_IN = 0.06
+local WALK_CLIP_SPEED = 16 -- studs/dtk yang digambar klip jalan (CYCLE di assets/animations/source/pose_kit.py)
+local WALK_MIN = 1 -- studs/dtk; di bawah ini dianggap diam
+local BACKWARD = -0.5 -- arah gerak terhadap arah badan; di bawah ini klip jalan diputar mundur
+local SPEED_STEP = 0.02 -- perubahan kecepatan klip yang diabaikan
 local DEFAULT_FADE_OUT = 0.2
 local AIM_MIN, AIM_MAX = 0.5, 1.5 -- panjang vektor bidik yang masih masuk akal
 
@@ -232,8 +236,44 @@ local function stopClip(humanoid: Humanoid, move: MoveTypes.Move, fade: number?)
 	end
 end
 
--- Animasi memegang: ganti saat tool-nya berganti.
-local function updateIdle(root: BasePart, humanoid: Humanoid, wanted: string)
+-- Animasi memegang yang cocok dengan keadaan badan: diam, melangkah (kecepatan klip ikut badan), atau hanya lengan
+-- (melompat, berenang, duduk). Arah jalan dari MoveDirection, supaya kecepatan kapal tidak ikut terhitung.
+local function stanceOf(
+	player: Player,
+	set: MoveTypes.MoveSet,
+	character: Model,
+	root: BasePart,
+	humanoid: Humanoid
+): (string, number)
+	local idle = set.Idle or ""
+	local state = humanoid:GetState()
+	if
+		humanoid.Health <= 0
+		or player:GetAttribute("LifeState") ~= nil
+		or player:GetAttribute("CarryingTreasure") ~= nil
+		or state == Enum.HumanoidStateType.Climbing
+	then
+		return "", 1
+	end
+	if
+		humanoid.Sit
+		or root:GetAttribute("SurfaceSwim") == true
+		or humanoid.FloorMaterial == Enum.Material.Air
+		or FlySimulation.isFlying(character)
+	then
+		return set.Air or idle, 1
+	end
+	local direction = humanoid.MoveDirection
+	local speed = direction.Magnitude * humanoid.WalkSpeed
+	if set.Walk and speed > WALK_MIN then
+		local back = direction:Dot(root.CFrame.LookVector) < BACKWARD * direction.Magnitude
+		return set.Walk, speed / WALK_CLIP_SPEED * (if back then -1 else 1)
+	end
+	return idle, 1
+end
+
+-- Ganti klip saat tool atau keadaan badan berganti.
+local function updateIdle(root: BasePart, humanoid: Humanoid, wanted: string, speed: number)
 	local animator = humanoid:FindFirstChildOfClass("Animator")
 	if not animator then
 		return
@@ -256,6 +296,33 @@ local function updateIdle(root: BasePart, humanoid: Humanoid, wanted: string)
 		track.Priority = Enum.AnimationPriority.Action
 		track.Looped = true
 		track:Play(DEFAULT_FADE_OUT)
+	end
+	if math.abs(track.Speed - speed) > SPEED_STEP then
+		track:AdjustSpeed(speed)
+	end
+end
+
+-- Menyerang sambil berjalan: kaki & pinggul mengikuti langkah, badan atas tetap menyerang (tanpa ini kaki meluncur).
+local function updateStride(humanoid: Humanoid, set: MoveTypes.MoveSet, on: boolean, speed: number)
+	local animator = humanoid:FindFirstChildOfClass("Animator")
+	if not animator or not set.Stride then
+		return
+	end
+	local track = animator:GetTrackByAnimationId(set.Stride)
+	if not on then
+		if track and track.IsPlaying then
+			track:Stop(DEFAULT_FADE_OUT)
+		end
+		return
+	end
+	track = track or animator:LoadAnimation(MoveSimulation.animationOf(set.Stride))
+	if not track.IsPlaying then
+		track.Priority = Enum.AnimationPriority.Action4
+		track.Looped = true
+		track:Play(DEFAULT_FADE_IN)
+	end
+	if math.abs(track.Speed - speed) > SPEED_STEP then
+		track:AdjustSpeed(speed)
 	end
 end
 
@@ -406,16 +473,22 @@ local function step(player: Player, dt: number)
 		end
 	end
 
-	updateIdle(root, humanoid, if set and humanoid.Health > 0 then set.Idle or "" else "")
+	local stance, stanceSpeed = "", 1
+	if set then
+		stance, stanceSpeed = stanceOf(player, set, character, root, humanoid)
+	end
+	updateIdle(root, humanoid, stance, stanceSpeed)
 
 	local state = MoveSimulation.read(root)
 	if state and (state.Set ~= setName or not canAct(player, character, root, humanoid)) then
+		updateStride(humanoid, (Config.Moves :: any)[state.Set], false, 1)
 		finish(root, humanoid, force, state.Move)
 		return
 	end
 	if not set or not setName or not tool then
 		return
 	end
+	updateStride(humanoid, set, state ~= nil and state.Move.Walk == true and stance == set.Walk, stanceSpeed)
 
 	if attackPressed then
 		put(root, "MoveQueuedAt", now)

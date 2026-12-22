@@ -70,7 +70,10 @@ export type Skill = {
 
 export type MoveSet = {
 	Grip: CFrame?, -- letak Handle terhadap tangan (kosong = CFrame.new(0, -0.158, 0))
-	Idle: string?, -- animasi memegang (berulang, hanya sendi badan atas), diputar selama tool dipegang
+	Idle: string?, -- berdiri santai sambil memegang (berulang, seluruh badan)
+	Walk: string?, -- melangkah sambil memegang (berulang, digambar untuk 16 studs/dtk); kosong = jalan bawaan Roblox
+	Stride: string?, -- hanya kaki: dipakai saat gerak yang ber-Walk dilakukan sambil berjalan
+	Air: string?, -- hanya lengan: melompat, berenang, duduk
 	Combo: { string }, -- urutan ayunan biasa
 	ComboReset: number, -- dtk tanpa menyerang sebelum kembali ke ayunan pertama
 	Skill: Skill,

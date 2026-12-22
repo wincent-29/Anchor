@@ -46,6 +46,21 @@ local modules: { [string]: ToolEffects } = {}
 local tracks: { [Player]: Track } = {}
 local loaded: { [string]: boolean } = {}
 
+-- Cara berdiri & melangkah semua tool dimuat sejak awal, supaya lengan tidak sempat kaku saat tool pertama dipegang.
+local function preloadStances()
+	local assets: { any } = {}
+	for _, set in Config.Moves :: any do
+		for _, stance in { "Idle", "Walk", "Stride", "Air" } do
+			if set[stance] then
+				table.insert(assets, MoveSimulation.animationOf(set[stance]))
+			end
+		end
+	end
+	task.spawn(function()
+		ContentProvider:PreloadAsync(assets)
+	end)
+end
+
 -- Klip & suara dimuat saat tool-nya mulai dipegang; tanpa itu pemakaian pertama terlambat.
 local function preload(setName: string)
 	if loaded[setName] then
@@ -57,10 +72,6 @@ local function preload(setName: string)
 		if move.Animation ~= "" then
 			table.insert(assets, MoveSimulation.animationOf(move.Animation))
 		end
-	end
-	local idle = (Config.Moves :: any)[setName].Idle
-	if idle then
-		table.insert(assets, MoveSimulation.animationOf(idle))
 	end
 	local module = modules[setName]
 	for _, asset in if module and module.Assets then module.Assets else {} do
@@ -154,6 +165,7 @@ function MoveEffectController:Start()
 		end
 	end
 	MoveSimulation.initialize()
+	preloadStances()
 	Players.PlayerRemoving:Connect(function(owner)
 		tracks[owner] = nil
 	end)

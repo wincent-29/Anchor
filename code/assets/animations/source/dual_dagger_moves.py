@@ -171,7 +171,6 @@ def sheet(path, clips, S=270):   # lembar bingkai untuk dicek mata: atas = sampi
     im.save(path)
 if __name__ == '__main__':
     import math
-    i_ = make('Idle', [(0, idle, smooth), (1.3, breath, smooth), (2.6, idle, smooth)], only=UPPER, loop=True)
-    a = make('SlashR', SLASHR, fast=(.15, .45), only=UPPER + ['Head']); b = make('SlashL', SLASHL, fast=(.05, .38), only=UPPER + ['Head'])
+    # Idle, jalan, SlashR/L sekarang dibuat tool_clips.py
     c = make('CrosscutVault', VAULT, hop, fast=(.18, 1.0)); d = make('Pounce', POUNCE, fast=(0, .4))
-    if len(sys.argv) > 1: sheet(sys.argv[1], [(a, (0, .1, .19, .25, .3, .33, .37, .4, .5, .6, .7, .85)), (b, (0, .05, .09, .17, .22, .26, .3, .33, .42, .52, .65, .8)), (c, (0, .22, .3, .36, .43, .5, .6, .71, .83, .92, 1.1, 2.4)), (d, (0, .05, .08, .11, .14, .17, .2, .27, .34, .5, .8, 1.06))])
+    if len(sys.argv) > 1: sheet(sys.argv[1], [(c, (0, .22, .3, .36, .43, .5, .6, .71, .83, .92, 1.1, 2.4)), (d, (0, .05, .08, .11, .14, .17, .2, .27, .34, .5, .8, 1.06))])

@@ -6,7 +6,9 @@ local RUN = { From = 0.45, To = 1.07 }
 local SHOVE = 0.97
 
 return {
-	Idle = "rbxassetid://77029747983142",
+	Idle = "rbxassetid://119890407655951",
+	Walk = "rbxassetid://78849640382164",
+	Air = "rbxassetid://103603738603335",
 	Combo = { "Thrust" },
 	ComboReset = 0.6,
 
@@ -19,7 +21,7 @@ return {
 
 	Moves = {
 		Thrust = {
-			Animation = "rbxassetid://134222244667569",
+			Animation = "rbxassetid://116700833850185",
 			Length = 1.15,
 			Walk = false,
 			LockAt = 0.35,
@@ -125,8 +127,8 @@ return {
 		Steel = Color3.fromRGB(232, 236, 240),
 		Warm = Color3.fromRGB(255, 226, 184),
 		-- Jejak melebar ke samping mata tombak, karena tusukan bergerak searah bilahnya.
-		ThrustTrail = { HalfWidth = 0.22, Lifetime = 0.12, Transparency = 0.55 },
-		RunTrail = { HalfWidth = 0.6, Lifetime = 0.2, Transparency = 0.45 },
+		ThrustTrail = { HalfWidth = 0.22, Lifetime = 0.1, Transparency = 0.8 },
+		RunTrail = { HalfWidth = 0.6, Lifetime = 0.18, Transparency = 0.7 },
 		StepDust = { Every = 0.16, Count = 5, Speed = 7, Size = 1.8 }, -- Every = jarak antar langkah (dtk)
 		Streak = { Every = 0.05, Count = 2, Speed = 26, Spread = 9 }, -- garis angin dari ujung tombak
 		SmallDust = { Count = 5, Speed = 6, Size = 1.6 },
@@ -134,9 +136,9 @@ return {
 		BrakeDust = { Count = 10, Speed = 9, Size = 2.4 },
 		WallDust = { Count = 16, Speed = 14, Size = 3 },
 		Sparks = { Thrust = 6, Carry = 8, Shove = 20, Wall = 24 },
-		RunLight = { Level = 2, Strength = 0.45, Lift = 1 }, -- lampu yang ikut ujung tombak
+		RunLight = { Level = 2, Strength = 0.25, Lift = 1 }, -- lampu yang ikut ujung tombak
 		HitLightLevel = 2,
-		Glow = { Size = 9, Life = 0.35 },
+		Glow = { Size = 6.5, Life = 0.35 },
 		Fov = { Degrees = 6, Seconds = 0.45 },
 		Shake = { Delay = 0.07, Shove = 0.22, Wall = 0.3, Seconds = 0.25 },
 	},

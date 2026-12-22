@@ -90,7 +90,7 @@ function Fx.glow(position: Vector3, size: number, color: Color3, life: number, c
 		Speed = NumberRange.new(0.01),
 		EmissionDirection = Enum.NormalId.Top,
 		Orientation = Enum.ParticleOrientation.VelocityPerpendicular,
-		LightEmission = 0.6,
+		LightEmission = VfxConfig.Glow.LightEmission,
 		LightInfluence = 0,
 	}, calm):Emit(1)
 end
@@ -131,7 +131,7 @@ function Fx.sparks(position: Vector3, direction: Vector3, count: number, calm: b
 		SpreadAngle = Vector2.new(55, 55),
 		Acceleration = Vector3.new(0, -60, 0),
 		Drag = 4,
-		LightEmission = 0.6,
+		LightEmission = VfxConfig.SparkEmission,
 		LightInfluence = 0,
 	}, calm)
 	Fx.flash(position, 1, color, calm)

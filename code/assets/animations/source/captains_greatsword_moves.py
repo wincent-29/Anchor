@@ -221,6 +221,7 @@ if __name__ == '__main__':
         if n == 'Sweep': start = (np.array(done['Leap'][round(1.2 * FPS)]['q']), SIGN)   # lanjutan pose menancap di Leap
         done[n], _ = build(n, KEYS[n], start, done['Leap'][round(1.2 * FPS)] if n == 'Sweep' else None, dict(Slash=.98, Leap=1.58, Sweep=.86).get(n), done['Idle'][0] if n != 'Idle' else None)
         fast = dict(Idle=(9, 9), Slash=(0.5, .95), Leap=(.36, 1.05), Sweep=(.36, .85))[n]; name = f'CaptainsGreatsword{n}'
+        if n in ('Idle', 'Slash'): continue   # klip ini sekarang dibuat tool_clips.py; di sini hanya jadi pose awal
         rbxmx(name, done[n], fast, ('RightUpperArm', 'RightLowerArm', 'RightHand') if n == 'Idle' else None, n == 'Idle')
         json.dump(dict(name=name, fps=FPS, beats=BEAT.get(n, {}), size=SIZE, frames=[{k: f[k] for k in ('t', 'travel', 'pelvis', 'T', 'W')} for f in done[n]]), open(f'{HERE}/../{name}.json', 'w'))
         if len(sys.argv) > 1: sheet(name, done[n], sys.argv[1])

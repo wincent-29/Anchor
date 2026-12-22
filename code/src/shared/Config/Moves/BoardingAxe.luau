@@ -1,6 +1,6 @@
 --!strict
 -- Gerak Boarding Axe: 3 pukulan beruntun (ke-3 sapuan berat), skill Cleave Down (bacokan lurus ke satu musuh).
--- Arti tiap isian: Moves/init. Waktu = BEAT di assets/animations/source/boarding_axe_moves.py.
+-- Arti tiap isian: Moves/init. Waktu = BEAT di assets/animations/source/tool_clips.py.
 -- Length Swing3 & CleaveDown lebih pendek daripada klipnya: sisanya membaur ke pose siaga supaya kendali cepat kembali.
 
 local STEEL = Color3.fromRGB(226, 230, 234)
@@ -8,7 +8,10 @@ local EMBER = Color3.fromRGB(255, 196, 128)
 
 return {
 	Grip = CFrame.new(), -- gagang tepat di tengah telapak
-	Idle = "rbxassetid://75547003620500",
+	Idle = "rbxassetid://80382895938875",
+	Walk = "rbxassetid://125034072441858",
+	Stride = "rbxassetid://124636069151777",
+	Air = "rbxassetid://106873899259667",
 	Combo = { "Swing1", "Swing2", "Swing3" },
 	ComboReset = 0.1, -- sesudah klipnya habis kapak kembali siaga, jadi mulai dari pukulan 1 lagi
 
@@ -22,7 +25,7 @@ return {
 	Moves = {
 		-- Bacokan miring, kanan atas ke kiri bawah.
 		Swing1 = {
-			Animation = "rbxassetid://129651312091767",
+			Animation = "rbxassetid://118258235993893",
 			Length = 1.25,
 			FadeIn = 0.08,
 			FadeOut = 0.2,
@@ -45,7 +48,7 @@ return {
 		},
 		-- Ayunan balik kiri ke kanan dengan duri belakang.
 		Swing2 = {
-			Animation = "rbxassetid://122285046993978",
+			Animation = "rbxassetid://122025954240109",
 			Length = 1.15,
 			FadeIn = 0.08,
 			FadeOut = 0.2,
@@ -68,7 +71,7 @@ return {
 		},
 		-- Sapuan mendatar sambil melangkah: kena semua di depan.
 		Swing3 = {
-			Animation = "rbxassetid://127786924120298",
+			Animation = "rbxassetid://139381047251812",
 			Length = 1.3,
 			FadeIn = 0.08,
 			FadeOut = 0.3,
@@ -90,7 +93,7 @@ return {
 			},
 		},
 		CleaveDown = {
-			Animation = "rbxassetid://75555283924935",
+			Animation = "rbxassetid://110034351201162",
 			Length = 1.4,
 			FadeIn = 0.1,
 			FadeOut = 0.3,
@@ -155,29 +158,29 @@ return {
 			Portion = 1, -- seluruh mata kapak
 			Basic = {
 				Color = ColorSequence.new(STEEL),
-				Transparency = NumberSequence.new(0.65, 1),
+				Transparency = NumberSequence.new(0.8, 1),
 				Lifetime = 0.1,
-				LightEmission = 0.25,
+				LightEmission = 0.05,
 			},
 			Heavy = {
 				Color = ColorSequence.new(STEEL),
-				Transparency = NumberSequence.new(0.5, 1),
+				Transparency = NumberSequence.new(0.7, 1),
 				Lifetime = 0.14,
-				LightEmission = 0.3,
+				LightEmission = 0.1,
 			},
 			Skill = {
 				Color = ColorSequence.new(Color3.fromRGB(255, 244, 224), EMBER),
-				Transparency = NumberSequence.new(0.25, 1),
+				Transparency = NumberSequence.new(0.5, 1),
 				Lifetime = 0.15,
-				LightEmission = 0.5,
+				LightEmission = 0.2,
 			},
 		},
-		Light = { Level = 2, Color = EMBER, Lift = 1, Charge = 0.4, Dip = 0.1 }, -- Charge/Dip: 0..1 dari puncak
-		Glint = { Color = Color3.fromRGB(255, 240, 214), Size = 2.2, Life = 0.16 },
-		Glow = { Color = EMBER, Size = 8, Life = 0.4 },
-		Cut = { Color = Color3.fromRGB(255, 248, 232), Size = 5, Squash = 2.6, Life = 0.1 },
+		Light = { Level = 2, Color = EMBER, Lift = 1, Charge = 0.2, Dip = 0.1 }, -- Charge/Dip: 0..1 dari puncak
+		Glint = { Color = Color3.fromRGB(255, 240, 214), Size = 0.6, Life = 0.12 },
+		Glow = { Color = EMBER, Size = 6, Life = 0.3 },
+		Cut = { Color = Color3.fromRGB(255, 248, 232), Size = 1.5, Squash = 2.6, Life = 0.1 },
 		Embers = { Color = EMBER, Count = 14, Speed = 16, Size = 0.3, Life = 0.55 },
-		Sparks = { Basic = 7, Heavy = 10, Skill = 16 },
+		Sparks = { Basic = 5, Heavy = 9, Skill = 14 },
 		Dust = {
 			Step = { Count = 6, Speed = 6, Size = 1.6 },
 			Cleave = { Count = 14, Speed = 11, Size = 2.6 },

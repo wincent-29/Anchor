@@ -17,11 +17,11 @@
   },
   "grip": [0, 0, 0],
   "animations": {
-    "Idle": "rbxassetid://75547003620500",
-    "Swing1": "rbxassetid://129651312091767",
-    "Swing2": "rbxassetid://122285046993978",
-    "Swing3": "rbxassetid://127786924120298",
-    "CleaveDown": "rbxassetid://75555283924935"
+    "Idle": "rbxassetid://80382895938875",
+    "Swing1": "rbxassetid://118258235993893",
+    "Swing2": "rbxassetid://122025954240109",
+    "Swing3": "rbxassetid://139381047251812",
+    "CleaveDown": "rbxassetid://110034351201162"
   },
   "weapon": {
     "DisplayName": "Boarding Axe",

@@ -35,12 +35,12 @@ local function blast(power: number, spread: number, counts: { [string]: number }
 			Props = {
 				Texture = SPARK,
 				Color = ColorSequence.new(PALE),
-				Size = keys({ { 0, 1.2 * power }, { 0.3, 2.6 * power }, { 1, 0.6 * power } }),
-				Transparency = keys({ { 0, 0 }, { 1, 0.6 } }),
+				Size = keys({ { 0, 0.9 * power }, { 0.3, 1.8 * power }, { 1, 0.5 * power } }),
+				Transparency = keys({ { 0, 0.25 }, { 1, 0.8 } }),
 				Lifetime = NumberRange.new(0.07),
 				Speed = NumberRange.new(4),
 				Rotation = NumberRange.new(0, 360),
-				LightEmission = 1,
+				LightEmission = 0.6,
 				LightInfluence = 0,
 			},
 		},
@@ -50,14 +50,14 @@ local function blast(power: number, spread: number, counts: { [string]: number }
 			Props = {
 				Texture = SMOKE,
 				Color = FIRE_COLOR,
-				Size = keys({ { 0, 0.5 * power }, { 0.5, 1.7 * power }, { 1, 0.7 * power } }),
+				Size = keys({ { 0, 0.4 * power }, { 0.5, 1.15 * power }, { 1, 0.5 * power } }),
 				Transparency = keys({ { 0, 0.1 }, { 0.6, 0.35 }, { 1, 1 } }),
 				Lifetime = NumberRange.new(0.09, 0.2),
 				Speed = NumberRange.new(22 * power, 58 * power),
 				SpreadAngle = Vector2.new(spread * 0.6, spread * 0.6),
 				Rotation = NumberRange.new(0, 360),
 				Drag = 7,
-				Brightness = 3,
+				Brightness = 1.6,
 				LightEmission = 0.5,
 				LightInfluence = 0,
 			},
@@ -124,7 +124,9 @@ table.insert(
 )
 
 return {
-	Idle = "rbxassetid://129382274414741",
+	Idle = "rbxassetid://112419564794055",
+	Walk = "rbxassetid://90792168518695",
+	Air = "rbxassetid://71290663303504",
 	Combo = { "Shoot" },
 	ComboReset = 1,
 
@@ -206,7 +208,7 @@ return {
 			Shoot = {
 				Layers = blast(1, 15, { Core = 1, Flame = 10, Smoke = 11, Pellets = 15 }),
 				Light = 2,
-				Glow = { Size = 9, Life = 0.28 },
+				Glow = { Size = 6, Life = 0.2 },
 				Shake = { 0.09, 0.14 },
 				Sound = "Fire",
 				Range = 220, -- jarak dengar (studs)
@@ -214,7 +216,7 @@ return {
 			PowderKick = {
 				Layers = kickLayers,
 				Light = 3,
-				Glow = { Size = 20, Life = 0.55 },
+				Glow = { Size = 11, Life = 0.35 },
 				Shake = { 0.28, 0.25 },
 				Fov = { 6, 0.22 },
 				Sound = "Kick",

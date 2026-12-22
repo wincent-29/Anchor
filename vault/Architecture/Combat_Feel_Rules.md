@@ -76,7 +76,17 @@ Acuan: [[Ref_Nightreign_Attacks]] 2. Waktu per senjata ada di tabelnya; angka 2.
 - **Badan mendahului senjata**, kain/tali mengikuti ±0,1–0,2 dtk terlambat.
 - **Penembak:** kilat kecil di ujung senjata ±0,5 dtk sebelum tembakan besar lepas. Cocok dengan batas 0,45 dtk di 2.4.
 
+### 2.7 Berdiri & melangkah sambil memegang tool (wajib, revisi user 2026-12-22)
+User menolak versi pertama: *"awkward juga waktu idle megang senjatanya"*, *"waktu jalan sambil megang senjatanya juga jelek bgt"*. Penyebabnya siku terangkat terus dan lengan beku saat kaki berayun.
+- **Berdiri = santai, bukan siaga.** Siku turun dekat badan, bahu rileks, kaki sedikit terbuka, dada naik-turun pelan (±1°). Pose siaga hanya muncul saat menyerang.
+- **Letak senjata mengikuti beratnya:** belati menggantung di samping paha; kapak & pedang besar bersandar di bahu; tombak menjuntai rendah ke samping; senapan menyilang rendah di perut dengan dua tangan.
+- **Setiap tool wajib punya klip jalan sendiri** (`Walk`), seluruh badan: kaki kanan maju bersama tangan kiri, pinggul dan dada berputar berlawanan, badan condong ±13°, senjata ikut bergoyang sedikit **terlambat**. Dilarang menempelkan pose lengan diam di atas jalan bawaan Roblox.
+- **Kecepatan klip = kecepatan badan** (kaki tidak meluncur), dan diputar terbalik saat mundur.
+- **Menyerang sambil berjalan:** kaki tetap melangkah (`Stride`), hanya badan atas yang menyerang.
+- Melompat, berenang, duduk: hanya lengan (`Air`), kaki memakai gerakan bawaan.
+
 ## 3. Cahaya Efek (prioritas user)
+> **Revisi user 2026-12-22: *"vfx lightingnya terlalu terang"*.** Efek harus *menerangi*, bukan *menyilaukan*. Patokan terukur: rata-rata terang layar saat jurus **maks ±2× keadaan sebelumnya**, serangan biasa **nyaris tidak berubah**, dan kembali normal ≤ 0,3 dtk.
 ### 3.1 Cara kerja di Elden Ring
 - Lampu adalah **komponen resmi di dalam efek**, sejajar dengan partikelnya. Warna, terang, dan jangkauannya bisa dianimasikan; ada kedip, goyangan posisi, bayangan, dan waktu padam setelah efek selesai `[D]`.
 - Kekuatan lampu **dijaga tetap sama** di tempat gelap maupun terang `[R]`, dan lampu dunia **disetel terpisah untuk siang dan malam** `[R]`.
@@ -89,18 +99,22 @@ Acuan: [[Ref_Nightreign_Attacks]] 2. Waktu per senjata ada di tabelnya; angka 2.
 | Tingkat | Dipakai untuk | `Range` (stud) | `Brightness` | Lama hidup |
 |---|---|---|---|---|
 | **L0** | Debu, asap, air, kain, darah pengganti | tanpa lampu; `LightInfluence` 1 supaya **ikut terkena** cahaya efek lain | – | – |
-| **L1** | Percikan logam, tangkisan, pukulan kena | 8 | 1,2 | 0,12 |
-| **L2** | Jurus pemain, tembakan flintlock, bilah menyala | 16 | 2 | 0,35 |
-| **L3** | Meriam, ledakan, serangan besar musuh | 30 | 3 | 0,6 |
-| **L4** | Bos, jurus pamungkas, Beacon menyala | 50–60 | 4 | 1,2 |
+| **L1** | Percikan logam, tangkisan, pukulan kena | 6 | 0,35 | 0,1 |
+| **L2** | Jurus pemain, tembakan flintlock, bilah menyala | 13 | 0,8 | 0,25 |
+| **L3** | Meriam, ledakan, serangan besar musuh | 22 | 1,2 | 0,45 |
+| **L4** | Bos, jurus pamungkas, Beacon menyala | 45 | 2,5 | 1 |
 
 Batas `Range` di Roblox = 120 (diukur di Studio). `Brightness` tinggi **tidak** memperluas jangkauan.
+
+**Terang datang dari 4 sumber, redupkan semuanya:** lampu, cap cahaya di tanah (`Glow.Transparency` 0,8), partikel (`LightEmission` ≤ 0,35), dan jejak bilah (serangan biasa transparan ≥ 0,8). Angkanya di `VfxConfig`.
+**Kilat berdekatan digabung** (`VfxConfig.Merge`): memukul 4 musuh = 1 lampu, bukan 9.
+**Kilau/garis `Squash` 2,6 memanjang ±3,6×:** `Size` 1,5 sudah ±5 stud. Jangan lebih besar dari badan.
 
 ### 3.3 Bentuk lampu
 - **Kurva:** menyala ≤ 0,03 dtk → puncak ±0,05 dtk → padam melengkung (cepat dulu, lalu pelan). **Dilarang padam mendadak**; sisa redup 10–20% ikut hidup selama bara/sisa efek masih ada.
 - **Saat menahan (charge):** lampu tumbuh pelan 0 → 40% dari puncak, meredup sekejap ±0,06 dtk, lalu melonjak saat dilepas.
 - **Warna:** ±40% lebih pucat dari warna efeknya (perbandingan di contoh obor pustaka `fxr`). Lampu berwarna pekat membuat dunia tampak kotor.
-- **Letak:** `PointLight` di `Attachment`, sedikit **di atas inti** dan ≥ 1 stud dari permukaan supaya lantai dan dinding ikut terang. Moncong meriam: `SpotLight` searah tembakan.
+- **Letak:** `PointLight` di Part kecil tak terlihat (dibuang saat padam, lihat [[System_Notes]] 5), sedikit **di atas inti** dan ≥ 1 stud dari permukaan supaya lantai dan dinding ikut terang. Moncong meriam: `SpotLight` searah tembakan.
 - **Kedip api:** acak, turun paling jauh ke 70%, bukan berkedip mati-nyala. Listrik boleh sampai 30%, tetap ikut batas bagian 7.
 - **`Shadows`:** mati, kecuali L4 dan obor utama.
 - **Proyektil menyala membawa lampunya sendiri**, jadi laut, dek, dan tebing yang dilewati ikut terang.
@@ -109,7 +123,7 @@ Batas `Range` di Roblox = 120 (diukur di Studio). `Brightness` tinggi **tidak** 
 Main Game sekarang siang terang (`ClockTime` 15,6, `Brightness` 2,6, gaya `Soft`), jadi lampu saja mudah tenggelam. Urutannya *(AI)*:
 1. **Kontras:** taruh asap/debu gelap di belakang inti yang terang.
 2. **Cap cahaya di permukaan:** satu partikel lembut mendatar (`VelocityPerpendicular`) sewarna lampu di tanah, dek, atau air. Tetap terlihat saat lampunya kalah oleh matahari, dan murah untuk HP.
-3. **Pengali siang:** `Brightness` lampu efek × 2 saat siang, × 1 saat malam, kabut tebal, dan gua.
+3. **Pengali siang:** `Brightness` lampu efek × 1,2 saat siang (`DayBrightness`), × 1 saat malam, kabut tebal, dan gua.
 4. **Hanya L4:** gelapkan dunia sedikit (`ExposureCompensation` −0,3 sampai −0,5, turun dan naik ≥ 0,25 dtk), jadi efeknya satu-satunya yang terang.
 
 ### 3.5 Anggaran *(AI)*
@@ -233,6 +247,9 @@ Suara boleh telat sedikit, tetapi **jangan pernah mendahului** gambar: manusia m
 - **Tumpukan pemain:** cek dengan jurus dari 4 pemain sekaligus; jika musuhnya hilang, turunkan efek kawan.
 
 ## 8. Pemeriksaan Sebelum Dikirim ke User
+> Cara memeriksanya: putaran **"Nilai Sendiri Dulu"** di [[Animation_VFX_SFX_Workflow]] 2.1. Kotak di bawah dicentang dari gambar yang benar-benar dilihat, bukan dari kode.
+- [ ] **Berdiri, jalan, mundur, lompat, dan menyerang sambil jalan** sudah direkam dan dilihat dari belakang & samping (2.7).
+- [ ] Terang layar diukur saat serangan biasa dan jurus **kena 4 musuh sekaligus** (bagian 3).
 - [ ] Partikel dimatikan: serangannya masih terbaca dan terasa berat.
 - [ ] Partikel dimatikan, lampu dinyalakan: lantai, dinding, dan badan di sekitarnya berubah warna.
 - [ ] Referensi terkait sudah **dilihat gambarnya** di sesi ini, dan disebutkan ke user.
@@ -248,11 +265,11 @@ Suara boleh telat sedikit, tetapi **jangan pernah mendahului** gambar: manusia m
 | Efek | Kekurangan |
 |---|---|
 | Tembakan & hantaman meriam (`CannonballController`) | Tanpa lampu (harus L3) |
-| Pukulan kena (`CombatFeedbackController`) | Tanpa lampu (L1); semua bahan sama |
+| Pukulan kena (`CombatFeedbackController`) | Semua bahan sama |
 | Slash Dash (`SkillRig`) | Tanpa lampu (L2). Gerak dan suaranya sudah disetujui user, **jangan diubah** |
 | Beacon (`BeaconEffect`) | Sudah berlampu; kurva dan tingkatnya belum dicocokkan |
 
-Belum ada kodenya: kolam lampu bersama, tingkat L0–L4, `VfxConfig`, pengali siang, dan tabel suara per bahan. Semua angka bagian 3 nanti tinggal di `VfxConfig`.
+Sudah ada: kolam lampu (`Vfx/LightPool`), tingkat L1–L4 & pengali siang (`VfxConfig`), dipakai semua tool batch 1. Belum ada: tabel suara per bahan.
 
 ## 9. Sumber & Batas Riset
 | Topik | Sumber |

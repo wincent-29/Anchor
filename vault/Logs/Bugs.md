@@ -6,6 +6,13 @@ Catat bug implementasi, edge-case exploit, atau masalah performa mobile di sini.
 
 ## Open Bugs
 <!-- Template Entri Bug:
+### [BUG-008] Cahaya jurus tertinggal dan menerangi seluruh halaman
+- **Severity:** `Medium`
+- **Area:** `Main Game`
+- **Reproduksi:** Crosscut Vault mengenai 4 musuh; lantai & dinding tetap terang 1–3 dtk sesudah semua lampu mati.
+- **Dampak / Root Cause:** Roblox tetap menggambar lampu yang hanya di-`Enabled = false`, ditambah 2 lampu per musuh yang bertumpuk.
+- **Status:** `[x] Fixed` (2026-12-22, `LightPool`: lampu dibuang saat padam, kilat berdekatan digabung), diuji: 3 kali jurus, 4 musuh, terang kembali normal, 0 lampu tersisa.
+
 ### [BUG-007] Mengalahkan musuh tidak memberi Gold
 - **Severity:** `High`
 - **Area:** `Main Game`

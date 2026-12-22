@@ -49,6 +49,7 @@
 - **Panel developer (Studio, atau akun di `DevConfig.AllowedUserIds` saat Team Test & live; izin di `Server/DevAccess`; `F2` / tombol `DEV`):** terbang, `No Cooldown` (skill tool, isi ulang meriam, jeda makan; tempo serangan biasa tetap), lompat layer maju/mundur, teleport, item, tool, Treasure, panggil kapal, HP & lubang kapal, munculkan/bekukan/bunuh musuh, sisa waktu aman & peluang wave + `Force Wave`/`Reset Wave`/`Skip Wave Safe Time`, HP Fortress. Pakai ini untuk menguji, jangan menulis skrip sementara. Tambah alat = 1 entri `HANDLERS` di `DevService` + 1 tombol di `DevPanelController`; batas angka di `DevConfig`. Layer 4: ganti `SessionConfig.StudioTestSession.Mode` ke `Hard` sebelum Play.
 - **Belum dibuat:** sinematik layer terbuka (desain siap di [[Map_and_Exploration]] 3.1, ditunda user), suara peringatan & Treasure dari Aggressive Wave, Final Siege & boss, Instant Revive (Robux), Garrison NPC & upgrade Fort dengan Gold, Black Pearl Chest ([[Map_and_Exploration]] 5; Server Boost dibatalkan), puing di laut, animasi & suara gali, menukar tool saat Hotbar penuh, tool jatuh saat mati (sekarang semua tool tetap ada).
 - **Tool bergerak (batch 1):** satu tool = `Config/Moves/<Tool>` (waktu, hit, skill, efek), `Client/Moves/<Tool>` (efek), `Server/Moves/<Tool>` (hanya bila perlu), entri `ToolsConfig.WEAPONS` + `ToolLoot` + `Icons`, dan model `ServerStorage.Assets.Tools.<Tool>` (dirakit `assets/generators/Tools.luau` dari `assets/models/<Tool>.tool.json`; **hanya ada di place**, tidak ikut Rojo). State gerak = Attribute di Humanoid, karena total Attribute per objek maksimal 1.024 byte. Selama jurus berpindah, badan menembus musuh. Cooldown menempel di **slot** Hotbar, bukan di tool.
+- **Berdiri & melangkah dengan tool:** `MoveSimulation.stanceOf` memilih `Idle` / `Walk` (cepatnya ikut `MoveDirection`, bukan kecepatan badan, supaya kapal tidak ikut terhitung) / `Air` (lengan saja) / kosong (tumbang, memanggul treasure, memanjat). `Stride` = klip kaki prioritas `Action4` di atas serangan ber-`Walk`. Klip jalan digambar untuk 16 stud/dtk (`WALK_CLIP_SPEED`).
 - **Belum ada di tool bergerak:** jeda kena (*hitstop*), pelatuk Blunderbuss yang bergerak, kebal dorong untuk bos.
 
 ## 3. Kedua Place
@@ -72,6 +73,8 @@
 - **Penilaian user atas Cutlass Slash Dash:** suara (agen tidak bisa mendengar), kecepatan & berat tebasan, jejak bilah, getar kamera, damage 70 & cooldown 8 dtk (`ToolSkillsConfig`). Belum dites: HP, gamepad, 2+ pemain.
 
 ## 5. Jebakan
+- **Lampu mati tetapi cahayanya tertinggal:** `Light.Enabled = false` pada lampu di `Attachment` Terrain kadang tetap digambar Roblox berdetik-detik, walau datanya sudah mati. Lampu sekali pakai harus di **Part sendiri dan di-`Destroy`** (`Vfx/LightPool`). Cek lewat gambar, bukan data.
+- **Server Rojo mati** bila folder yang sedang dipantau dihapus; jalankan ulang `rojo serve`, tutup pesan di plugin, lalu Connect.
 - **`PreloadAsync` dengan teks menganggap isinya gambar:** suara harus lewat objek `Sound`.
 - **`UnbindFromRenderStep` lalu `BindToRenderStep` nama yang sama berulang kali** membuat lampu efek macet menyala; pakai koneksi `RenderStepped`.
 - **Jendela Studio diminimalkan = dunia 3D tidak digambar** (layar gelap, HUD tetap ada). Itu bukan bug game.

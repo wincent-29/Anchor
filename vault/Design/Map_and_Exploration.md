@@ -94,7 +94,7 @@ Struktur Layer (3 Layer):        Contoh Hasil Generate:
 3. **Isinya dibagi acak** ke titik-titik itu. **Treasure Map diperlakukan seperti tool** dan memakai titik yang sama; titik yang tidak terisi = zonk.
 - *(AI)* Penggeser bobot: layer luar dan mode mudah condong ke jumlah banyak; pulau sebelumnya pelit membuat pulau berikutnya lebih murah hati; container sedikit membuat tool & X di pulau itu condong banyak.
 - *(AI)* Setiap pulau tetap punya tepat 1 Treasure Map, yang membuka semua X di pulau itu (1–3).
-- *(AI)* Isi saat ini: **Flintlock** (keputusan user), **Cutlass**, dan Shovel mulai T2, dengan bobot di `ToolLoot`.
+- *(AI)* Isi saat ini: **Flintlock** (keputusan user), lalu Cutlass dan Shovel mulai T2 (T1-nya bawaan pemain), dengan bobot di `ToolLoot`.
 - **Jumlah tool ikut jumlah pemain (keputusan user 2026-12-22):** `rata-rata pulau × (1 + 0,5 × (pemain − 1))`. *(AI)* Bila titik tool habis, satu titik boleh dipakai dua tool berjajar.
 - **Mengatur jumlah & peluang:** `IslandContentConfig`. **Mengatur letak:** `IslandLayoutsConfig`, paling mudah lewat panel DEV bagian `SPAWN POINTS`. Prefab 3D final bisa memakai Attachment `ToolSpot`, `ContainerSpot`, `MarkSpot`, `MerchantSpot`, `EnemySpot`.
 

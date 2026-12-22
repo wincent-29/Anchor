@@ -331,7 +331,7 @@ i ≤ bulat(N × 0,8)  → Tengah  T1 15% / T2 60% / T3 25%
 selain itu          → Akhir   T1  0% / T2 45% / T3 55%
 Final Island        → selalu Akhir
 ```
-- **Lalu jenis tool-nya:** calon = tool yang tier dasarnya ≤ tier terundi. Bobot = `ToolLoot` tipe pulau, ×3 bila tier dasarnya sama persis *(AI)*. Tier tanpa calon = naik ke tier berikutnya. Shovel baru bisa muncul mulai T2 (`FoundFrom`).
+- **Lalu jenis tool-nya:** calon = tool yang tier dasarnya ≤ tier terundi. Bobot = `ToolLoot` tipe pulau, ×3 bila tier dasarnya sama persis *(AI)*. Tier tanpa calon = naik ke tier berikutnya. Cutlass & Shovel baru bisa muncul mulai T2 (`FoundFrom`), jadi undian T1 sekarang selalu Flintlock sampai ada tool T1 lain.
 - **Tier 4 tidak ada di tabel**, karena hanya dari upgrade (keputusan user 2026-12-22).
 - **Kapan diundi:** saat pemain pertama kali berjarak 60 stud dari tepi pulau (`ToolDropService`, Attribute pulau `VisitOrder`). Pulau zonk tetap dihitung sebagai kunjungan. C19 bisa memakai titik yang sama.
 - **Config:** `IslandContentConfig.ToolDrops`. **Simulasi:** tab `Loot`, bagian `Tool Tiers`; mengandaikan pulau dikunjungi layer demi layer dan Final Island terakhir.
@@ -421,7 +421,7 @@ MVP            = rating tertinggi
   - **Simulasi:** tab `Crew AI` di `SIM` (aksi yang dipilih & skornya untuk satu situasi contoh). Memakai `Brain` yang sama dengan game.
 
 #### Status & sisa pekerjaan C7 (baca ini dulu sebelum melanjutkan)
-**Sudah jalan (greybox, 2026-12-18):** ikut turun, kerja dek, tambal lubang, **menembak meriam**, lawan musuh darat (Shovel & Flintlock), revive dua arah, mundur, `Loot` isi container → `ShipStorage`, 4 perintah + `All Aboard`, muncul lagi di dek, **tas sendiri + resource sungguhan, `Open Bag`, `Feed`, regen 5 menit, kelebihan per Role**. Cara mencoba: panel DEV bagian `CREW AI`. AI belum muncul sendiri: isi `AICrewConfig.StartingCrew = { "Deckhand" }`.
+**Sudah jalan (greybox, 2026-12-18):** ikut turun, kerja dek, tambal lubang, **menembak meriam**, lawan musuh darat (Cutlass & Flintlock), revive dua arah, mundur, `Loot` isi container → `ShipStorage`, 4 perintah + `All Aboard`, muncul lagi di dek, **tas sendiri + resource sungguhan, `Open Bag`, `Feed`, regen 5 menit, kelebihan per Role**. Cara mencoba: panel DEV bagian `CREW AI`. AI belum muncul sendiri: isi `AICrewConfig.StartingCrew = { "Deckhand" }`.
 
 **Alur:** tiap `ThinkInterval`: `Perception` (lihat) → `Brain` (pilih aksi) → `Actions/*` (kerjakan) → `Body` (bergerak tiap frame).
 
@@ -434,7 +434,7 @@ MVP            = rating tertinggi
 | `Vitals` | HP, regen di luar pertarungan, diberi makan, tumbang, revive, muncul lagi |
 | `Strength` | Rumus murni kelebihan Role, regen, tambal, damage (dipakai juga oleh `SIM`) |
 | `Bag`, `Supply` | Tas AI (Attribute `Item_<Res>`, `Slots`) & isi ulang dari Barrel. `Haul` = hasil loot, satu-satunya yang disetor |
-| `Weapons` | Memilih Shovel atau Flintlock, dan mengecek garis tembak |
+| `Weapons` | Memilih Cutlass atau Flintlock, dan mengecek garis tembak |
 | `Deck`, `Places`, `Types` | Petak dek yang bisa dipijak; letak (dek/darat/laut); bentuk data |
 | `Actions/` | `Fight` (+ Protect), `Revive`, `Survive`, `Order` (Follow/Guard/Return), `DeckWork` (urutan kerja dek), `Repair`, `Gunnery`, `Loot` |
 

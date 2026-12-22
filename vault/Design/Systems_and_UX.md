@@ -49,11 +49,15 @@
   - **Konsistensi World-to-UI & Optimasi Mobile:** Interaksi zona fisik Lobby memicu animasi 100% sama dengan tombol HUD; wajib batalkan tween aktif (`tween:Cancel()`) saat klik cepat, dan hindari *nested* `CanvasGroup` demi memori mobile.
 
 ## 1. Resource, Inventory (Bag), Hotbar & Storage
-- **4 Resource Utama (Terbatas & Respawn) — keputusan user 2026-12-13:**
+- **6 Resource Utama (Terbatas & Respawn) — keputusan user 2026-12-13, ditambah 2026-12-22:** *(Arrow & Iron Jaw Trap masih `Planned`)*
   - **Food:** Memulihkan HP pemain (atau force-feed teman). Cukup satu angka `Food`; bentuknya di dunia boleh beragam (pisang, mangga, kelapa). Tanpa sistem lapar. HP tidak pulih sendiri, supaya Food berguna *(AI)*.
   - **Wood:** Memperbaiki lubang kapal, Fort, & struktur (juga dipakai Repair AI).
   - **Cannonball:** Amunisi meriam kapal & Fort.
-  - **Bullet:** Amunisi senjata genggam. **Terpisah** dari Cannonball dan **tidak boleh unlimited**; diperlakukan sama seperti resource lain.
+  - **Bullet:** Amunisi senjata api genggam. **Terpisah** dari Cannonball dan **tidak boleh unlimited**; diperlakukan sama seperti resource lain.
+  - **Arrow** (keputusan user 2026-12-22): Amunisi busur dan crossbow. Aturannya sama dengan Bullet. *(AI)* Isi 1 stack: Backpack 24, stok kapal 100.
+  - **Iron Jaw Trap** (keputusan user 2026-12-22): Jebakan untuk pertahanan, terutama Fortress. Didapat dari barrel, **maksimal 10 per stack**.
+    - **Sekali pakai:** hilang setelah menjepit satu musuh. Bisa dipasang di **semua daratan** (Fortress & pulau), tidak di dek kapal.
+    - *(AI)* Dipasang dari Backpack dengan mengetuk slotnya, dan hanya menjepit musuh. Jumlah yang terpasang bersamaan dibatasi demi HP; batas, lama jepit, dan damage ditentukan saat dibuat.
 - **Panel item ala *Sea of Thieves* (keputusan user 2026-12-13):**
   - Backpack, container, barrel kapal, dan memberi item ke teman memakai **bentuk panel yang sama**: kiri = sumber, kanan = Backpack. Banyak slot kosong yang bisa **digulir**.
   - Slot baru terisi (ikon + `jumlah/max`) setelah itemnya didapat. **Jenis resource tidak pernah dibocorkan** ke pemain lewat slot kosong, teks error, atau daftar; jumlah slot tidak mengikuti jumlah jenis resource.
@@ -70,7 +74,7 @@
 - **Hotbar (Tools):**
   - Letaknya klasik di **tengah bawah layar** (keputusan user 2026-12-13).
   - **Slot tetap terbatas** (keputusan user 2026-12-13; jumlah awal 4 *(AI)*, `Config.Tools.HotbarSlots`). Khusus senjata, shovel, compass, key item quest. **Tidak bisa** disimpan di storage kapal.
-  - **Tool bawaan:** setiap pemain selalu punya **Shovel Tier 1**, yang sekaligus menjadi **senjata jarak dekat** (keputusan user 2026-12-13): mengayun ke musuh memakai tombol yang sama dengan menggali. Tool bawaan tidak jatuh saat mati *(AI)*.
+  - **Tool bawaan:** setiap pemain selalu punya **Cutlass Tier 1** (senjata) dan **Shovel Tier 1** (utility, hanya menggali, **tidak bisa menyerang**) — keputusan user 2026-12-22, menggantikan Shovel sebagai senjata jarak dekat. Tool bawaan tidak jatuh saat mati *(AI)*.
   - *(AI)* Tool yang ditemukan menggantikan tool **yang sama** dengan tier lebih rendah di slotnya; tool sama yang setara atau lebih rendah ditolak. Senjata berbeda memakai slot sendiri.
   - Jika Hotbar penuh: harus drop salah satu tool atau tinggalkan tool baru *(opsional Paid Courier ditunda dulu untuk pasca-MVP)*.
   - **Tool dari Starter Bundle (Robux):** Diperlakukan **sama persis** dengan tool lainnya (tetap jatuh saat mati); bedanya hanya langsung dimiliki saat spawn.
@@ -98,15 +102,18 @@
 - **Satu nama & satu model per tool.** Tier dibedakan warna/kilau.
 - **Damage per detik kurang lebih setara di tier yang sama.** Senjata langka unggul di skill unik dan hemat upgrade, bukan di angka.
 - **Serangan biasa tiap senjata juga harus beda** (kecepatan, jangkauan, lebar, atau satu sifat kecil), karena skill punya cooldown.
-- **Active Skill ada sejak senjata didapat**, dan damage-nya ikut naik bersama tier. Shovel bawaan tanpa skill.
+- **Active Skill ada sejak senjata didapat**, dan damage-nya ikut naik bersama tier. Shovel tanpa skill; Cutlass bawaan sudah membawa Slash Dash.
   - *(AI)* Hanya bisa dipakai selama tool itu dipegang, dibatasi cooldown, dan tombolnya terpisah dari Active Skill Class. Di HP tombolnya muncul di samping tombol serang hanya bila tool-nya punya skill.
+- **Stack skill (keputusan user 2026-12-22):** skill tertentu bisa menyimpan 2 pemakaian. Bila cooldown selesai dan skill belum dipakai, cooldown berikutnya langsung berjalan untuk stack kedua. Dengan 2 stack, skill bisa dipakai dua kali berturut-turut.
+- **Skill tidak memakan peluru (keputusan user 2026-12-22)**, kecuali ditulis lain di [[Ship_Components_and_Tools]] 6.2 (Volley Gun).
+- **Utility tanpa fungsi dasar (keputusan user 2026-12-22):** menekan tombol serang langsung memakai Active Skill. Shovel juga utility, tapi tanpa skill: tombolnya langsung menggali.
 - **Mastery (Tier 4):** satu bonus per senjata yang mengubah cara skill dipakai, bukan sekadar angka. Isinya dipilih user per senjata ([[Ship_Components_and_Tools]] 6.1).
 - **Upgrade:** naik satu tier setiap kali di **Blacksmith** ([[Ship_and_Fortress]] bagian 5.1) dengan **Upgrade Material + Gold**.
 - **Upgrade Material** (nama in-game `Iron Ingot` *(AI)*): **satu jenis untuk semua tool**. Perilakunya sama seperti resource lain: masuk Backpack, bisa ditumpuk, dan disimpan di stok kapal/Fort.
   - *(AI)* Isi 1 stack: Backpack 5, stok kapal 20. Sumber: container pulau (jarang), jatuhan musuh, dan makin sering di tahap pulau akhir. Tidak dijual Merchant, supaya penjelajahan tetap berarti.
   - Jumlah per pulau diatur supaya tiap pemain realistis punya satu senjata emas sebelum Final Siege, juga di Easy yang hanya 9 pulau. Periksa di `SIM` saat Blacksmith dibuat.
 - **Biaya awal:** T1 → T2 = 2 material + 100 Gold; T2 → T3 = 3 + 175; T3 → T4 = 5 + 300 (total 10 material + 575 Gold). *(AI)* Dibayar pemilik tool, karena Gold terpisah per pemain. Material boleh diambil dari Backpack dan stok kapal yang bersandar di dekat Blacksmith.
-- *(AI)* Tool hasil upgrade mengikuti aturan yang sama dengan tool temuan bertier sama, termasuk jatuh saat mati. Shovel bawaan boleh di-upgrade; bila jatuh, pemain tetap punya Shovel Tier 1.
+- *(AI)* Tool hasil upgrade mengikuti aturan yang sama dengan tool temuan bertier sama, termasuk jatuh saat mati. Tool bawaan (Cutlass, Shovel) boleh di-upgrade; bila jatuh, pemain tetap punya versi Tier 1-nya.
 - *(AI)* Tool temuan yang tier-nya sama atau lebih rendah bisa dilebur menjadi 1 Upgrade Material, jadi tidak ada temuan yang sia-sia.
 
 - **Layout HUD Main Game (keputusan user 2026-12-18, tema Style C):** HP pemain kiri bawah, Hotbar tengah bawah + kapasitas Bag, tombol buka Bag kanan bawah. Tengah layar tetap lega. *(AI)* Di HP, HP pemain naik di atas area thumbstick dan tombol Bag di atas tombol lompat.

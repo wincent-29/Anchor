@@ -47,7 +47,7 @@ Kedua sistem ini **terpisah sepenuhnya** (beda ModuleScript, beda perilaku AI, b
 - Semua Crew AI boleh ikut turun ke pulau, membantu bertarung, dan me-revive.
 - Ada **1 Crew AI starter gratis**, supaya pemain solo dan pemain baru tidak tertinggal.
 - **Crew AI tidak mengubah dynamic difficulty.** `CrewScaling` dan Aggressive Wave hanya menghitung pemain asli: 1 pemain + 4 AI = 1 pemain tanpa AI.
-- AI **tidak bisa mengambil tool**. Semua AI memakai **paket tool tetap yang sama** (Shovel + Flintlock).
+- AI **tidak bisa mengambil tool**. Semua AI memakai **paket tool tetap yang sama** (Cutlass + Flintlock; Shovel tidak bisa menyerang lagi).
 - **Role tidak membatasi tugas (revisi user 2026-12-18).** Semua AI bisa menembak meriam, menambal, bertarung, me-revive, dan loot. Role hanya memberi **satu kelebihan**, misalnya Cannoneer kadang tidak menghabiskan Cannonball, atau Repairman menambal lebih cepat. Daftar: [[Classes_and_Buffs]] 2.
 - **AI memakai resource sungguhan.** Setiap AI punya tas sendiri: Wood untuk menambal, Cannonball untuk meriam, Bullet untuk Flintlock. Pemain bisa membuka tas itu, mengambil, dan menaruh isinya.
 - **AI tidak pernah makan sendiri.** HP pulih pelan di luar pertarungan; **0 sampai 100% = 5 menit, sama untuk semua jenis AI.** Pemain bisa memberi makan AI (`Feed`).
@@ -137,7 +137,7 @@ Pemicu dan angkanya dari user; angka kekuatan *(AI)*. Semua di `Config.Aggressiv
 - *(AI)* Penyesuaian kekuatan ini terpisah dari Dynamic Difficulty; batas 10% di sana tidak berlaku di sini.
 
 ## 3. Gambaran Sistem Combat
-- **Combat Jarak Dekat / Darat (Tools):** Senjata genggam di Hotbar pemain (Cutlass, Flintlock, Shotgun, dll.) untuk melawan musuh individual di darat atau boarding. **Di pulau pertama, Shovel bawaan sekaligus menjadi senjata jarak dekat; Flintlock ditemukan sebagai tool di pulau** (keputusan user 2026-12-13). **Kapal musuh kebal serangan jarak dekat** (keputusan user 2026-12-14).
+- **Combat Jarak Dekat / Darat (Tools):** Senjata genggam di Hotbar pemain (Cutlass, Flintlock, Shotgun, dll.) untuk melawan musuh individual di darat atau boarding. **Cutlass Tier 1 adalah senjata bawaan semua pemain** (keputusan user 2026-12-22); **Flintlock ditemukan sebagai tool di pulau** (keputusan user 2026-12-13). **Kapal musuh kebal serangan jarak dekat** (keputusan user 2026-12-14).
 - **Combat Kapal & Siege (Meriam):**
   - **Manual:** Minigame akurasi bird's-eye di [[Ship_and_Fortress]].
   - **Otomatis:** Didelegasikan ke Cannoneer AI (kapal) atau Garrison NPC (Fort).

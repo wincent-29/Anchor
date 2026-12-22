@@ -138,7 +138,7 @@ Tema (pirate / fantasi, keduanya boleh sejak Mode Easy):
 Jenis (melee / ranged / utility):
 Fungsi utama:
 Kuat dibanding tool sejenis:
-Amunisi / batas pakai:
+Amunisi / batas pakai (Bullet / Arrow / charge / tanpa):
 Cepat / lambat dipakai:
 Efek khusus:
 Tier dasar (1 putih / 2 biru / 3 ungu):
@@ -147,7 +147,7 @@ Kemampuan di tier dasar:
 Tiap upgrade menambah:
 Active skill, ada sejak didapat (tulis "tidak ada" kalau tanpa skill):
 Mastery di Tier 4 (yang berubah dari skill-nya):
-Cooldown skill (singkat / sedang / lama):
+Cooldown skill (singkat / sedang / lama) & jumlah stack:
 Perubahan tampilan tiap tier:
 Gaya gerak, efek, & suara (contoh: tajam & cepat, tanpa air):
 ```
@@ -231,6 +231,7 @@ Bentuk saat dibawa (peti / gulungan / balok, dll.):
 | 2026-12-14 | Semua | Versi pertama |
 | 2026-12-14 | Kapal | `Jumlah layar` dan `Jumlah barrel` ditanya sejak awal, karena sketsa `StarterShip` direvisi soal itu |
 | 2026-12-22 | Tool & Senjata, Tier Tool | Sistem 4 tier +N: tier dasar, skill sejak didapat, dan Mastery di Tier 4. Isian "beda serangan biasa" ditambah supaya senjata tidak hanya beda di skill |
+| 2026-12-22 | Tool & Senjata | Pilihan amunisi (`Arrow`, charge) dan jumlah stack skill, dari catatan user untuk 25 tool baru |
 | 2026-12-20 | Tool & Senjata | Isian gaya gerak, efek, & suara ditambah karena terpaksa ditanyakan terpisah untuk Cutlass |
 | 2026-12-15 | Tool, Tier Tool (baru), Ship Component Sesi (baru) | Tool punya 3 tier dengan active skill opsional di Tier 3, dan kapal bisa diperkuat selama sesi. Isian "Tier & layer ditemukan" dihapus karena tier mengikuti urutan pulau |
 | 2026-12-19 | Pulau | Sketsa gambar diganti layout polos di dalam game (2.4) |

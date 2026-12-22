@@ -5,6 +5,17 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-22 — Cutlass Jadi Senjata Bawaan, Shovel Hanya Menggali
+- **Tipe:** fitur + desain (diubah: `ToolsConfig`, `AICrewConfig`, `CrewAiSim`; desain: [[Systems_and_UX]] 1, [[Ship_Components_and_Tools]] 6, [[Entities_and_AI]]).
+- **Keputusan user:** semua pemain mulai dengan Cutlass T1; Shovel masuk utility dan tidak bisa menyerang; Mastery Siren Trident = durasi skill lebih lama.
+- ***(AI)*:** Cutlass di slot 1, Shovel di slot 2; Cutlass di pulau mulai T2; kru AI ikut memakai Cutlass (damage per detik jarak dekat 12,5 → 18); Siren Trident 5 dtk.
+- **Teruji (Play 1 pemain):** isi Hotbar awal, Shovel ditolak menyerang & tetap bisa menggali, Cutlass 18 damage, T1 kedua ditolak, T2 menggantikan T1, reset tool; 0 error skrip. **Belum:** kru AI bertarung dengan Cutlass, HP, 2+ pemain.
+
+## 2026-12-22 — 25 Ide Tool Baru Disetujui (Melee, Ranged, Utility)
+- **Tipe:** desain, tanpa perubahan kode (diubah: [[Ship_Components_and_Tools]] 6 & 6.2, [[Systems_and_UX]] 1 & 1.1, [[Content_Workflow]] 4.5).
+- **Keputusan user:** 11 melee, 11 ranged, 3 utility beserta skill & Mastery-nya; resource baru `Arrow` dan `Iron Jaw Trap` (stack 10, sekali pakai, semua daratan); skill bisa punya 2 stack dan tidak memakan peluru (kecuali Volley Gun); utility langsung memakai skill. 10 ide lain dibuang.
+- ***(AI)*:** nama Venom Dagger, Hunter's Bow, Siren Trident, Endless Volley, Tempest Chorus, Healing Tide; angka cooldown; isi stack Arrow.
+- **Belum ada:** angka damage per tier, formulir & sketsa, semua kodenya.
 
 ## 2026-12-22 — Laut Tanpa Air Bawaan Roblox
 - **Tipe:** perbaikan bug BUG-006 (baru: `Fog/UnderwaterFog`; diubah: `WorldService`, `LobbyBorderService`, `SwimSimulation`, `FogController`, `Seabed`, `WaveConfig`, `WorldConfig`, `source/island_foot.py`, aset `IslandFoot` rev 3).
@@ -25,19 +36,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Keputusan user:** tools boleh bertema fantasi sejak Mode Easy supaya pemain langsung merasakan serunya; kapal, komponen, musuh, class, dan Crew AI tetap terkunci sampai `UnlockedLateGame`.
 - **Isi (usul AI, disetujui user):** bentuk tool tetap cocok di dunia bajak laut, kekuatannya ikut tier yang sama, dan tool pirate biasa tetap ada.
 - **Belum ada:** tool fantasi apa pun di Main Game.
-
-## 2026-12-22 — Border Lobby & Kapal (pemain tidak bisa masuk ke air)
-- **Tipe:** fitur (baru: `LobbyBorderService`, `lobby/Server/Border/{Outline,ShipRing}`; diubah: `LobbyConfig`, `CrewService`, `PlotService`, `LobbyCameraController`).
-- **Keputusan user:** border pulau cukup persegi sederhana (pojok daratan boleh tidak terjangkau); dermaga wajib mulus; tiap kapal punya border sendiri saat berkumpul sebelum berlayar.
-- **Isi:** dinding tak terlihat; dermaga dibaca dari lantainya sendiri; pintu di papan titian tertutup saat Staging. Yang tetap jatuh ke air, atau respawn saat Staging, dikembalikan otomatis.
-- **Tambalan:** celah di bukit timur (pemain jatuh menembus pulau) ditutup collider + 3 batu karang; pindaian per 1 stud di area pulau tidak menemukan lubang lagi. Tampilannya belum dilihat.
-- ***(AI)*:** kapal tetap bisa dinaiki dari dermaga di luar Staging; orang luar di kapal yang ditutup dipindah ke dermaga; tepi pantai barat & timur di luar X ±130 tidak terjangkau.
-- **Teruji (Play 1 pemain):** penelusuran 79 ribu titik dari dermaga tidak menemukan celah keluar; lompat ke 12 arah di kapal tetap di dek; respawn saat Staging kembali ke dek; 0 error skrip. **Belum:** 2+ pemain, HP, dinilai user.
-
-## 2026-12-22 — Aturan Baku Animasi, VFX, Cahaya, & SFX (acuan Elden Ring + Nightreign)
-- **Tipe:** desain, belum ada kode (baru: [[Combat_Feel_Rules]]; diubah: [[Animation_VFX_SFX_Workflow]], `AGENTS.md`, [[00_Start_Here]]).
-- **Keputusan user:** animasi, VFX, dan SFX mengikuti Elden Ring & Nightreign secara baku; setiap efek harus terasa dan menerangi sekitarnya. Menggantikan aturan lama "tanpa `PointLight`" dan "VFX hanya pendukung".
-- **Isi:** waktu serangan & jeda kena dari data game, tingkat cahaya L0–L4, lapisan & fase efek, palet, sistem suara per bahan, tabel serempak, batas kilat, daftar periksa, dan efek lama yang belum patuh.
-- ***(AI)*:** semua angka lampu, anggaran partikel, pengali siang, dan palet; nilai lampu asli Elden Ring tidak dipublikasikan.
-- **Diperiksa:** wawancara tim efek FromSoftware dibaca langsung; jeda kena & waktu serangan dihitung ulang dari datanya; batas `Range` 120 diukur di Studio. **Belum:** angka lampu dicoba di game, siang/malam, dan HP.
-

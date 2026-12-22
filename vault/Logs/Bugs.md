@@ -6,6 +6,13 @@ Catat bug implementasi, edge-case exploit, atau masalah performa mobile di sini.
 
 ## Open Bugs
 <!-- Template Entri Bug:
+### [BUG-007] Mengalahkan musuh tidak memberi Gold
+- **Severity:** `High`
+- **Area:** `Main Game`
+- **Reproduksi:** kalahkan musuh dengan senjata apa pun; Gold tidak bertambah.
+- **Dampak / Root Cause:** `EnemyRewardService` memanggil `GoldService:GetReceivers`, yang dihapus saat refactor 2026-12-22. Errornya juga memotong langkah setelah kill.
+- **Status:** `[x] Fixed` (2026-12-22, memakai `GameSessionService:GetMembers`), diuji: +10 Gold per Skeleton.
+
 ### [BUG-001] Judul Singkat Bug
 - **Severity:** `Critical` | `High` | `Medium` | `Low`
 - **Area:** `Lobby` | `Game` | `Shared` | `UI` | `Physics` | `Security`

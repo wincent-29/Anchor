@@ -79,10 +79,10 @@ Siapkan klip bertingkat: **tersentak pendek → sedang → panjang → tersungku
 | Tingkat | Dipakai untuk | `Range` (stud) | `Brightness` | Lama hidup |
 |---|---|---|---|---|
 | **L0** | Debu, asap, air, kain, darah pengganti | tanpa lampu; `LightInfluence` 1 supaya **ikut terkena** cahaya efek lain | – | – |
-| **L1** | Percikan logam, tangkisan, pukulan kena | 8 | 2 | 0,12 |
-| **L2** | Jurus pemain, tembakan flintlock, bilah menyala | 16 | 4 | 0,35 |
-| **L3** | Meriam, ledakan, serangan besar musuh | 30 | 8 | 0,6 |
-| **L4** | Bos, jurus pamungkas, Beacon menyala | 50–60 | 12 | 1,2 |
+| **L1** | Percikan logam, tangkisan, pukulan kena | 8 | 1,2 | 0,12 |
+| **L2** | Jurus pemain, tembakan flintlock, bilah menyala | 16 | 2 | 0,35 |
+| **L3** | Meriam, ledakan, serangan besar musuh | 30 | 3 | 0,6 |
+| **L4** | Bos, jurus pamungkas, Beacon menyala | 50–60 | 4 | 1,2 |
 
 Batas `Range` di Roblox = 120 (diukur di Studio). `Brightness` tinggi **tidak** memperluas jangkauan.
 

@@ -4,7 +4,13 @@
 
 local Icons = {}
 
-local IMAGES: { [string]: string } = {}
+local IMAGES: { [string]: string } = {
+	Blunderbuss = "rbxassetid://74035769490344",
+	BoardingAxe = "rbxassetid://104431362504807",
+	BoardingPike = "rbxassetid://102651854038151",
+	CaptainsGreatsword = "rbxassetid://134946439844075",
+	DualDagger = "rbxassetid://122976632868350",
+}
 
 local WOOD = Color3.fromRGB(176, 122, 72)
 local DARK_WOOD = Color3.fromRGB(120, 82, 52)

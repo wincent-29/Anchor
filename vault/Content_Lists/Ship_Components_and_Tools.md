@@ -62,10 +62,10 @@
 
 | Tool | Tier | Serangan biasa | Active Skill (cooldown) | Mastery (Tier 4) | Inspirasi |
 | :--- | :---: | :--- | :--- | :--- | :--- |
-| Boarding Axe | 1 | Sedang; pukulan ke-3 lebih berat | **Cleave Down** (M *(AI)*): angkat kapak ±0,6 dtk dengan gerak melambat, lalu bacok lurus ke bawah. Kena 1 musuh, ±2× damage pukulan biasa, musuh kecil tersentak | Mengalahkan musuh dengan Cleave Down langsung mengisi penuh cooldown-nya | Ide user |
-| Boarding Pike | 1 | Tusukan terjauh, tapi sempit | **Charge Forth** (M): lari menusuk, musuh terdorong di ujung tombak. Tahan = lebih jauh | Musuh yang menabrak dinding kena damage tambahan | Charge Forth (Elden Ring) |
-| Dual Dagger | 1 | Tercepat dan terpendek; bonus damage dari belakang | **Crosscut Vault** (M): menebas silang sambil salto ke belakang, lalu tekan lagi untuk menerjang masuk kembali | Terjangan kedua mengenai semua musuh di jalurnya | Ide user |
-| Captain's Greatsword | 1 | Lambat, tebasan lebar | **Lion Leap** (M): salto ke depan lalu membanting pedang | Tekan lagi saat mendarat untuk **sapuan mendatar** (sweep), bukan bantingan kedua | Lion's Claw (Elden Ring) + ide user |
+| Boarding Axe ✅ | 1 | Sedang; pukulan ke-3 lebih berat | **Cleave Down** (M *(AI)*): angkat kapak ±0,6 dtk dengan gerak melambat, lalu bacok lurus ke bawah. Kena 1 musuh, ±2× damage pukulan biasa, musuh kecil tersentak | Mengalahkan musuh dengan Cleave Down langsung mengisi penuh cooldown-nya | Ide user |
+| Boarding Pike ✅ | 1 | Tusukan terjauh, tapi sempit | **Charge Forth** (M): lari menusuk, musuh terdorong di ujung tombak. Tahan = lebih jauh | Musuh yang menabrak dinding kena damage tambahan | Charge Forth (Elden Ring) |
+| Dual Dagger ✅ | 1 | Tercepat dan terpendek; bonus damage dari belakang | **Crosscut Vault** (M): menebas silang sambil salto ke belakang, lalu tekan lagi untuk menerjang masuk kembali | Terjangan kedua mengenai semua musuh di jalurnya | Ide user |
+| Captain's Greatsword ✅ | 1 | Lambat, tebasan lebar | **Lion Leap** (M): salto ke depan lalu membanting pedang | Tekan lagi saat mendarat untuk **sapuan mendatar** (sweep), bukan bantingan kedua | Lion's Claw (Elden Ring) + ide user |
 | Broken Anchor | 2 | Paling lambat; dorongan terbesar | **Anchor Drop** (L): putar jangkar, lempar, seret kembali bersama musuh, lalu **langsung disusul hantaman yang melempar musuh menjauh** | Jangkar menancap 2 dtk dan menahan musuh di sekitarnya sebelum ditarik | Obsidiron Hammer (99 Nights) + ide user |
 | Venom Dagger *(AI)* ✦ | 2 | Sangat cepat; racun menumpuk | **Venom Burst** (M): ledakkan semua racun sekaligus | Racun menular ke musuh terdekat | Poison Claws (99 Nights) |
 | Tidecaller Trident ✦ | 3 | Tusukan dengan cipratan kecil di ujung | **Riptide Throw** (M): lempar trident sampai menancap. Tekan lagi = meluncur ke sana di atas arus air dan menabrak semua musuh di jalur | Saat tiba, air meledak di sekitar pemain | Ide user |
@@ -78,7 +78,7 @@
 
 | Tool | Tier | Jenis peluru | Jumlah per tembakan | Serangan biasa | Active Skill (cooldown) | Mastery (Tier 4) | Inspirasi |
 | :--- | :---: | :--- | :--- | :--- | :--- | :--- | :--- |
-| Blunderbuss | 1 | `Bullet` | 2 | Area **kerucut**: makin jauh makin lebar, damage makin kecil. Tidak menghitung peluru satu per satu | **Powder Kick** (M): tembakan yang melempar musuh dan mendorong pemain mundur | Bisa dipakai di udara sebagai lompatan kedua, dan punya **2 stack** | Blunderbuss (Sea of Thieves), Tactical Shotgun (99 Nights) |
+| Blunderbuss ✅ | 1 | `Bullet` | 2 | Area **kerucut**: makin jauh makin lebar, damage makin kecil. Tidak menghitung peluru satu per satu | **Powder Kick** (M): tembakan yang melempar musuh dan mendorong pemain mundur | **2 stack** (keputusan user 2026-12-22; pemakaian di udara dihapus) | Blunderbuss (Sea of Thieves), Tactical Shotgun (99 Nights) |
 | Marksman Musket | 1 | `Bullet` | 1 | Sangat jauh, isi ulang lama | **Hunter's Mark** (M): tandai titik lemah; seluruh kru +10% damage ke sasaran | Tanda pindah ke musuh berikutnya saat sasaran mati | Ironeye (Nightreign), Eye of Reach (Sea of Thieves) |
 | Throwing Knives | 1 | Tanpa (pisau sendiri) | 1 pisau; bawaan 1, Mastery 3 | Pisau **menembus musuh** dan baru berhenti saat kena lingkungan. Kembali otomatis ±1 dtk *(AI)* setelah semua pisau habis dilempar | **Recall** (S): tarik pisau lebih awal. Saat kembali pisau menebas musuh di jalurnya dan **menembus lingkungan**. Cooldown baru dimulai setelah pisau kembali (juga yang otomatis); selama itu pisau belum bisa dilempar | Membawa **3 pisau** | Throwing Knives (Sea of Thieves) + ide user |
 | Hunter's Bow *(AI)* | 1 | `Arrow` | 1 | Tembakan cepat, racun ringan | **Lure Arrow** *(AI)* (M): musuh menyerbu titik panah, bukan kru | Panah meledak saat waktunya habis | Lure Dart (Sea of Thieves) |
@@ -89,6 +89,8 @@
 | Tempest Pistol ✦ | 3 | `Bullet` | 1 | Listrik menyambar 1 musuh di dekat sasaran | **Lightning Rod** (L): tembakkan tiang yang menyambar musuh di sekitarnya | Menembak tiang memicu sambaran besar | Electrocutioner (Dead Rails) |
 | Wraith Rifle ✦ | 3 | `Bullet` | 2 | Peluru roh menembus semua musuh | **Phantom Line** (M): peluru meninggalkan garis roh yang meledak setelah 1 dtk | **2 stack** | Ghost Crossbow (99 Nights) |
 | Siren Trident *(AI)* ✦ | 3 | Charge (terisi sendiri) | 1 kecil, 2 sedang, 3 besar *(AI)* | Gelembung sihir; tahan = besar tapi lambat | **Tempest Chorus** *(AI)* (L): angkat trident ke atas; selama 3,5 dtk menembakkan **15 proyektil sihir** beruntun ke musuh **acak** di sekitar | Skill berlangsung **lebih lama**: 5 dtk *(AI)*, irama tembakan sama, jadi ±21 proyektil | Trident of Dark Tides (Sea of Thieves) + ide user |
+
+✅ = sudah jadi di Main Game (model, animasi, VFX, SFX, skill). Angkanya di `Config/Moves/<Tool>` & `ToolsConfig`.
 
 **Utility** (tanpa fungsi dasar: menekan tombol serang = langsung memakai Active Skill)
 

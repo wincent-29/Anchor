@@ -5,7 +5,7 @@
 --   Update = function(context, dt) end   tiap frame selama gerak berjalan
 --   Stop   = function(context) end       gerak selesai / batal (matikan jejak, lampu, suara panjang)
 --   Hit    = function(context, data) end data = siaran "MoveHit" (Position, Order, HitIndex, MoveId, Killed)
---   Assets = { "rbxassetid://..." }      suara & gambar yang dimuat lebih awal
+--   Assets = { "rbxassetid://..." }      suara yang dimuat lebih awal; Images = { ... } untuk gambar
 
 local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
@@ -35,6 +35,7 @@ export type ToolEffects = {
 	Stop: ((context: Context) -> ())?,
 	Hit: ((context: Context, data: any) -> ())?,
 	Assets: { string }?,
+	Images: { string }?,
 }
 type Track = { Serial: number, Time: number, Context: Context }
 
@@ -63,7 +64,13 @@ local function preload(setName: string)
 	end
 	local module = modules[setName]
 	for _, asset in if module and module.Assets then module.Assets else {} do
-		table.insert(assets, asset)
+		-- PreloadAsync menganggap teks sebagai gambar, jadi suara harus lewat objek Sound.
+		local sound = Instance.new("Sound")
+		sound.SoundId = asset
+		table.insert(assets, sound)
+	end
+	for _, image in if module and module.Images then module.Images else {} do
+		table.insert(assets, image)
 	end
 	task.spawn(function()
 		ContentProvider:PreloadAsync(assets)

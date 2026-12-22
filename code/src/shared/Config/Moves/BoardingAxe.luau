@@ -1,0 +1,188 @@
+--!strict
+-- Gerak Boarding Axe: 3 pukulan beruntun (ke-3 sapuan berat), skill Cleave Down (bacokan lurus ke satu musuh).
+-- Arti tiap isian: Moves/init. Waktu = BEAT di assets/animations/source/boarding_axe_moves.py.
+-- Length Swing3 & CleaveDown lebih pendek daripada klipnya: sisanya membaur ke pose siaga supaya kendali cepat kembali.
+
+local STEEL = Color3.fromRGB(226, 230, 234)
+local EMBER = Color3.fromRGB(255, 196, 128)
+
+return {
+	Grip = CFrame.new(), -- gagang tepat di tengah telapak
+	Idle = "rbxassetid://75547003620500",
+	Combo = { "Swing1", "Swing2", "Swing3" },
+	ComboReset = 0.1, -- sesudah klipnya habis kapak kembali siaga, jadi mulai dari pukulan 1 lagi
+
+	Skill = {
+		DisplayName = "Cleave Down",
+		Move = "CleaveDown",
+		Cooldown = 8,
+		Damage = { [1] = 56, [2] = 74, [3] = 96, [4] = 124 }, -- 2x pukulan biasa
+	},
+
+	Moves = {
+		-- Bacokan miring, kanan atas ke kiri bawah.
+		Swing1 = {
+			Animation = "rbxassetid://129651312091767",
+			Length = 1.25,
+			FadeIn = 0.08,
+			FadeOut = 0.2,
+			Walk = true,
+			LockAt = 0.37,
+			CancelAt = 0.8,
+			Motion = { { From = 0.38, To = 0.58, Distance = 2, Ease = 2 } },
+			Hits = {
+				{
+					From = 0.5,
+					To = 0.6,
+					Shape = "Cone",
+					Range = 8,
+					Degrees = 60,
+					MaxTargets = 3,
+					Push = 1.5,
+					PushTime = 0.12,
+				},
+			},
+		},
+		-- Ayunan balik kiri ke kanan dengan duri belakang.
+		Swing2 = {
+			Animation = "rbxassetid://122285046993978",
+			Length = 1.15,
+			FadeIn = 0.08,
+			FadeOut = 0.2,
+			Walk = true,
+			LockAt = 0.27,
+			CancelAt = 0.7,
+			Motion = { { From = 0.28, To = 0.48, Distance = 1.5, Ease = 2 } },
+			Hits = {
+				{
+					From = 0.4,
+					To = 0.5,
+					Shape = "Cone",
+					Range = 8,
+					Degrees = 60,
+					MaxTargets = 3,
+					Push = 1.5,
+					PushTime = 0.12,
+				},
+			},
+		},
+		-- Sapuan mendatar sambil melangkah: kena semua di depan.
+		Swing3 = {
+			Animation = "rbxassetid://127786924120298",
+			Length = 1.3,
+			FadeIn = 0.08,
+			FadeOut = 0.3,
+			Walk = false,
+			LockAt = 0.4,
+			CancelAt = 1.15,
+			Motion = { { From = 0.46, To = 0.7, Distance = 3.5, Ease = 2 } },
+			Hits = {
+				{
+					From = 0.6,
+					To = 0.72,
+					Shape = "Cone",
+					Range = 9,
+					Degrees = 70,
+					Damage = 1.4,
+					Push = 4,
+					PushTime = 0.2,
+				},
+			},
+		},
+		CleaveDown = {
+			Animation = "rbxassetid://75555283924935",
+			Length = 1.4,
+			FadeIn = 0.1,
+			FadeOut = 0.3,
+			Walk = false,
+			LockAt = 0.6,
+			CancelAt = 1.3,
+			Motion = { { From = 0.7, To = 0.84, Distance = 3, Ease = 1.5 } },
+			Hits = {
+				{
+					From = 0.78, -- kapak sudah turun setinggi kepala
+					To = 0.88,
+					Shape = "Line",
+					Range = 9,
+					Width = 1.6,
+					MaxTargets = 1,
+					Push = 2,
+					PushTime = 0.15,
+					Stagger = 0.8,
+				},
+			},
+		},
+	},
+
+	Extra = {
+		RefillTier = 4, -- Mastery: Cleave Down yang membunuh mengisi penuh skill sejak tier ini
+	},
+
+	Effects = {
+		-- Detik klip untuk efek.
+		Times = {
+			Swing1 = { Swish = 0.42, On = 0.5, Off = 0.6 },
+			Swing2 = { Swish = 0.32, On = 0.4, Off = 0.5 },
+			Swing3 = { Swish = 0.5, On = 0.6, Off = 0.72, Dust = 0.63, Shake = 0.7 },
+			CleaveDown = {
+				Lift = 0.04,
+				Lamp = 0.25,
+				Glint = 0.6,
+				Release = 0.7,
+				Swish = 0.68,
+				On = 0.77,
+				Land = 0.84,
+				Off = 0.89,
+				Shake = 0.9,
+			},
+		},
+		Range = { Basic = 60, Skill = 110 }, -- jarak suara (studs)
+		Pitch = 0.06,
+		Sounds = {
+			Swing1 = { { Asset = "rbxassetid://124225518096608", Volume = 0.5 } },
+			Swing2 = { { Asset = "rbxassetid://125675663952435", Volume = 0.5 } },
+			Swing3 = { { Asset = "rbxassetid://83514320707324", Volume = 0.6 } },
+			Lift = { { Asset = "rbxassetid://104207377911525", Volume = 0.6 } },
+			Cleave = { { Asset = "rbxassetid://83514320707324", Volume = 0.8 } },
+			Hit = {
+				{ Asset = "rbxassetid://87861704246608", Volume = 0.75 },
+				{ Asset = "rbxassetid://95091526212179", Volume = 0.75 },
+			},
+			HeavyHit = { { Asset = "rbxassetid://111968259233838", Volume = 0.9 } },
+			CleaveHit = { { Asset = "rbxassetid://115490497785315", Volume = 1 } },
+		},
+		Trail = {
+			Portion = 1, -- seluruh mata kapak
+			Basic = {
+				Color = ColorSequence.new(STEEL),
+				Transparency = NumberSequence.new(0.65, 1),
+				Lifetime = 0.1,
+				LightEmission = 0.25,
+			},
+			Heavy = {
+				Color = ColorSequence.new(STEEL),
+				Transparency = NumberSequence.new(0.5, 1),
+				Lifetime = 0.14,
+				LightEmission = 0.3,
+			},
+			Skill = {
+				Color = ColorSequence.new(Color3.fromRGB(255, 244, 224), EMBER),
+				Transparency = NumberSequence.new(0.25, 1),
+				Lifetime = 0.15,
+				LightEmission = 0.5,
+			},
+		},
+		Light = { Level = 2, Color = EMBER, Lift = 1, Charge = 0.4, Dip = 0.1 }, -- Charge/Dip: 0..1 dari puncak
+		Glint = { Color = Color3.fromRGB(255, 240, 214), Size = 2.2, Life = 0.16 },
+		Glow = { Color = EMBER, Size = 8, Life = 0.4 },
+		Cut = { Color = Color3.fromRGB(255, 248, 232), Size = 5, Squash = 2.6, Life = 0.1 },
+		Embers = { Color = EMBER, Count = 14, Speed = 16, Size = 0.3, Life = 0.55 },
+		Sparks = { Basic = 7, Heavy = 10, Skill = 16 },
+		Dust = {
+			Step = { Count = 6, Speed = 6, Size = 1.6 },
+			Cleave = { Count = 14, Speed = 11, Size = 2.6 },
+		},
+		Shake = { Swing3 = { 0.1, 0.16 }, CleaveDown = { 0.28, 0.25 } }, -- studs, dtk
+		Fov = { Degrees = 5, Time = 0.16 },
+	},
+}

@@ -28,7 +28,8 @@ export type Lamp = { move: (position: Vector3) -> (), level: (strength: number) 
 local LightPool = {}
 
 local slots: { Slot } = {}
-local running = false
+-- Koneksi biasa, bukan BindToRenderStep: melepas & memasang nama yang sama berulang kali membuat lampu macet menyala.
+local running: RBXScriptConnection? = nil
 
 local function capacity(): number
 	local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
@@ -66,9 +67,9 @@ local function step()
 		slot.Light.Brightness = slot.Peak * strength
 		lit = true
 	end
-	if not lit then
-		running = false
-		RunService:UnbindFromRenderStep("VfxLights")
+	if not lit and running then
+		running:Disconnect()
+		running = nil
 	end
 end
 
@@ -146,8 +147,7 @@ local function light(position: Vector3, level: number, color: Color3, life: numb
 	slot.Light.Brightness = 0
 	slot.Light.Enabled = true
 	if not running then
-		running = true
-		RunService:BindToRenderStep("VfxLights", Enum.RenderPriority.Last.Value, step)
+		running = RunService.RenderStepped:Connect(step)
 	end
 	return slot
 end

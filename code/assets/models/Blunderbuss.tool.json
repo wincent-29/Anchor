@@ -1,0 +1,33 @@
+{
+  "tool": "Blunderbuss",
+  "modelAsset": "rbxassetid://91953552407803",
+  "iconAsset": "rbxassetid://74035769490344",
+  "space": "Handle: x kanan, y atas, -Z = moncong; titik asal = pusat genggaman tangan kanan. Mesh hasil impor terputar 180 derajat di Y",
+  "meshes": [
+    { "name": "BlunderbussBody", "metal": true, "tris": 3406, "center": [0, 0.0363, -1.248], "size": [0.7773, 1.3846, 5.004] },
+    { "name": "BlunderbussHammer", "metal": true, "tris": 576, "center": [0.2665, 0.3562, -0.4988], "size": [0.103, 0.5675, 0.3275] }
+  ],
+  "textures": { "folder": "assets/models/textures_blunderbuss", "files": ["Blunderbuss_Color.png", "Blunderbuss_Normal.png", "Blunderbuss_Roughness.png", "Blunderbuss_Metallic.png"], "note": "satu atlas 1024 untuk kedua mesh (kayu & logam), tertanam di glb, tidak diunggah terpisah. MetalnessMap WAJIB dipertahankan: bagian kayunya sudah hitam di peta" },
+  "spec": {
+    "Name": "Blunderbuss",
+    "Blade": { "Size": [0.3, 0.3, 3.2], "Position": [0, 0.34, -2.15] },
+    "Attachments": { "Muzzle": [0, 0.34, -3.8], "Pan": [0.235, 0.28, -0.71] },
+    "Metal": { "BlunderbussBody": true, "BlunderbussHammer": true }
+  },
+  "grip": [0, -0.158, 0],
+  "hammerPivot": [0.26, 0.135, -0.455],
+  "animations": { "Idle": "rbxassetid://129382274414741", "Shoot": "rbxassetid://128801881138359", "PowderKick": "rbxassetid://137004090893635" },
+  "weapon": {
+    "DisplayName": "Blunderbuss",
+    "Kind": "Blunderbuss",
+    "BaseTier": 1,
+    "UseCooldown": 1.4,
+    "Moves": "Blunderbuss",
+    "Tiers": {
+      "1": { "Ranged": { "Damage": 52, "Range": 45, "Ammo": "Bullet", "AmmoPerShot": 2, "PickupAmmo": 12 } },
+      "2": { "Ranged": { "Damage": 68, "Range": 45, "Ammo": "Bullet", "AmmoPerShot": 2, "PickupAmmo": 12 } },
+      "3": { "Ranged": { "Damage": 89, "Range": 45, "Ammo": "Bullet", "AmmoPerShot": 2, "PickupAmmo": 12 } },
+      "4": { "Ranged": { "Damage": 116, "Range": 45, "Ammo": "Bullet", "AmmoPerShot": 2, "PickupAmmo": 12 } }
+    }
+  }
+}

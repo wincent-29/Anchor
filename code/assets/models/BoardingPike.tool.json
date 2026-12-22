@@ -1,0 +1,32 @@
+{
+  "tool": "BoardingPike",
+  "modelAsset": "rbxassetid://124173866302678",
+  "iconAsset": "rbxassetid://102651854038151",
+  "space": "Handle: x kanan, y atas, -Z = ujung mata; titik asal = pusat genggaman",
+  "meshes": [
+    { "name": "PikeShaft", "metal": false, "tris": 1128, "center": [-0.0059, -0.3627, -2.21], "size": [0.5143, 1.0529, 6.7] },
+    { "name": "PikeMetal", "metal": true, "tris": 1448, "center": [0, 0, -3.25], "size": [1.104, 0.312, 9.5] }
+  ],
+  "textures": { "folder": "assets/models/textures_boarding_pike", "files": ["Color.png", "Normal.png", "ORM.png"], "note": "tertanam di glb, tidak diunggah terpisah" },
+  "spec": {
+    "Name": "BoardingPike",
+    "Blade": { "Size": [0.6, 0.2, 1.6], "Position": [0, 0, -7.2] },
+    "Attachments": {},
+    "Metal": { "PikeMetal": true }
+  },
+  "grip": [0, -0.158, 0],
+  "animations": { "Idle": "rbxassetid://77029747983142", "Thrust": "rbxassetid://134222244667569", "ChargeForth": "rbxassetid://128071225814876" },
+  "weapon": {
+    "DisplayName": "Boarding Pike",
+    "Kind": "BoardingPike",
+    "BaseTier": 1,
+    "UseCooldown": 0.85,
+    "Moves": "BoardingPike",
+    "Tiers": {
+      "1": { "Melee": { "Damage": 28, "Range": 12.5 } },
+      "2": { "Melee": { "Damage": 37, "Range": 12.5 } },
+      "3": { "Melee": { "Damage": 48, "Range": 12.5 } },
+      "4": { "Melee": { "Damage": 62, "Range": 12.5 } }
+    }
+  }
+}

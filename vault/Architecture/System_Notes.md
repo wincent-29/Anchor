@@ -48,6 +48,8 @@
 - **Layout Fortress:** `Config/Plans/FortressPlan`, diedit di place design ([[Rojo_and_MCP_Workflow]] 5); tanaman di `Decor` file yang sama. `Position` = tengah alas balok dari tengah permukaan tanah, `Shape` `Ramp` / `Corner`. Beri celah pagar di depan meriam. Pusat Fortress ada di dalam teras: untuk posisi pakai `WorldService:GetFortressTop()`, pijakan `World/Surface`, dan spawn pemain di `WorldConfig.Fortress.SpawnOffset`. Aturan kerja: [[Content_Workflow]] 2.4.
 - **Panel developer (Studio, atau akun di `DevConfig.AllowedUserIds` saat Team Test & live; izin di `Server/DevAccess`; `F2` / tombol `DEV`):** terbang, lompat layer maju/mundur, teleport, item, tool, Treasure, panggil kapal, HP & lubang kapal, munculkan/bekukan/bunuh musuh, sisa waktu aman & peluang wave + `Force Wave`/`Reset Wave`/`Skip Wave Safe Time`, HP Fortress. Pakai ini untuk menguji, jangan menulis skrip sementara. Tambah alat = 1 entri `HANDLERS` di `DevService` + 1 tombol di `DevPanelController`; batas angka di `DevConfig`. Layer 4: ganti `SessionConfig.StudioTestSession.Mode` ke `Hard` sebelum Play.
 - **Belum dibuat:** sinematik layer terbuka (desain siap di [[Map_and_Exploration]] 3.1, ditunda user), suara peringatan & Treasure dari Aggressive Wave, Final Siege & boss, Instant Revive (Robux), Garrison NPC & upgrade Fort dengan Gold, Black Pearl Chest ([[Map_and_Exploration]] 5; Server Boost dibatalkan), puing di laut, animasi & suara gali, menukar tool saat Hotbar penuh, tool jatuh saat mati (sekarang semua tool tetap ada).
+- **Tool bergerak (batch 1):** satu tool = `Config/Moves/<Tool>` (waktu, hit, skill, efek), `Client/Moves/<Tool>` (efek), `Server/Moves/<Tool>` (hanya bila perlu), entri `ToolsConfig.WEAPONS` + `ToolLoot` + `Icons`, dan model `ServerStorage.Assets.Tools.<Tool>` (dirakit `assets/generators/Tools.luau` dari `assets/models/<Tool>.tool.json`; **hanya ada di place**, tidak ikut Rojo). State gerak = Attribute di Humanoid, karena total Attribute per objek maksimal 1.024 byte. Selama jurus berpindah, badan menembus musuh. Cooldown menempel di **slot** Hotbar, bukan di tool.
+- **Belum ada di tool bergerak:** jeda kena (*hitstop*), pelatuk Blunderbuss yang bergerak, kebal dorong untuk bos.
 
 ## 3. Kedua Place
 - **Kapal awal (kedua place):** `ServerStorage.Assets.Ships.StarterShip`, dirakit oleh `code/assets/generators/StarterShip.luau` dari aset `StarterShipKit` (jangan mengedit hasilnya dengan tangan; ubah generator lalu jalankan lagi di kedua place). Mesh tanpa kolisi + `Collider_*`. Haluan **−Z** di kedua place. Meriam Main Game dari `ServerStorage.Assets.ShipComponents.<CannonId>` lewat `World/CannonFactory`.
@@ -70,6 +72,10 @@
 - **Penilaian user atas Cutlass Slash Dash:** suara (agen tidak bisa mendengar), kecepatan & berat tebasan, jejak bilah, getar kamera, damage 70 & cooldown 8 dtk (`ToolSkillsConfig`). Belum dites: HP, gamepad, 2+ pemain.
 
 ## 5. Jebakan
+- **`PreloadAsync` dengan teks menganggap isinya gambar:** suara harus lewat objek `Sound`.
+- **`UnbindFromRenderStep` lalu `BindToRenderStep` nama yang sama berulang kali** membuat lampu efek macet menyala; pakai koneksi `RenderStepped`.
+- **Jendela Studio diminimalkan = dunia 3D tidak digambar** (layar gelap, HUD tetap ada). Itu bukan bug game.
+- **Uji senjata jarak jauh:** arahnya ikut kursor, bukan tengah kamera.
 - **Raycast & collision group:** raycast mengabaikan grup yang tidak bertabrakan dengan `Default`. Jangan memberi musuh atau kapal grup seperti itu; cukup `CanCollide = false`.
 - **`ProximityPrompt`:** Roblox hanya menampilkan satu prompt per tombol. Prompt baru yang bisa berdekatan dengan yang lain perlu tombol sendiri.
 - **Alat tes Studio:** `InputHoldBegin` tidak memicu prompt; pakai tombol sungguhan dengan kamera menghadap objeknya. Pindahkan karakter dari Server, bukan Client.

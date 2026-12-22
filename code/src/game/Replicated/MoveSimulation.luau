@@ -311,6 +311,7 @@ end
 
 local function finish(root: BasePart, humanoid: Humanoid, force: LinearVelocity, move: MoveTypes.Move?)
 	put(root, "MoveId", "")
+	DashSkillSimulation.passEnemies(root.Parent :: Model, false)
 	put(root, "MoveHolding", false)
 	force.Enabled = false
 	humanoid.AutoRotate = true
@@ -506,6 +507,7 @@ local function step(player: Player, dt: number)
 		put(root, "MoveAim", aim)
 		put(root, "MoveDirection", direction)
 	end
+	DashSkillSimulation.passEnemies(character, state.IsSkill and #move.Motion > 0)
 	humanoid.AutoRotate = false
 	face(root, direction)
 	playClip(humanoid, move, at, state.Holding)

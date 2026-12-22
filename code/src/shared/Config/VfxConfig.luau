@@ -6,15 +6,15 @@ export type LightLevel = { Range: number, Brightness: number, Life: number, MaxD
 return {
 	-- L1 percikan & pukulan kena, L2 jurus & tembakan genggam, L3 meriam & ledakan, L4 bos & jurus pamungkas.
 	Levels = {
-		[1] = { Range = 8, Brightness = 2, Life = 0.12, MaxDistance = 60 },
-		[2] = { Range = 16, Brightness = 4, Life = 0.35, MaxDistance = 120 },
-		[3] = { Range = 30, Brightness = 8, Life = 0.6, MaxDistance = 300 },
-		[4] = { Range = 55, Brightness = 12, Life = 1.2, MaxDistance = 600 },
+		[1] = { Range = 8, Brightness = 1.2, Life = 0.12, MaxDistance = 60 },
+		[2] = { Range = 16, Brightness = 2, Life = 0.35, MaxDistance = 120 },
+		[3] = { Range = 30, Brightness = 3, Life = 0.6, MaxDistance = 300 },
+		[4] = { Range = 55, Brightness = 4, Life = 1.2, MaxDistance = 600 },
 	} :: { [number]: LightLevel },
 
 	MaxLights = { Desktop = 8, Touch = 4 },
 	TouchParticleScale = 0.5, -- jumlah partikel di layar sentuh
-	DayBrightness = 2, -- pengali terang lampu saat siang
+	DayBrightness = 1.5, -- pengali terang lampu saat siang
 	Day = { From = 6.5, To = 17.5 }, -- ClockTime yang dihitung siang
 	Attack = 0.03, -- dtk sampai puncak terang
 	Pale = 0.4, -- warna lampu lebih pucat dari efeknya (0..1)

@@ -1,0 +1,87 @@
+{
+  "tool": "DualDagger",
+  "modelAsset": 71978588818814,
+  "meshes": [
+    "DualDagger"
+  ],
+  "textures": "tertanam di .glb (Color, Normal, ORM); salinan di assets/models/textures_tools/DualDagger_*.png",
+  "metal": [
+    "DualDagger"
+  ],
+  "iconAsset": 122976632868350,
+  "pair": true,
+  "axes": "mesh .glb sudah di ruang Handle: -Z ujung bilah, +Y atas, asal = pusat genggaman; ukuran 0.301 x 1.274 x 4.538 stud (dengan tali)",
+  "boundsCenter": [
+    0.0,
+    -0.0,
+    -1.051
+  ],
+  "blade": {
+    "size": [
+      0.1,
+      0.4,
+      2.62
+    ],
+    "position": [
+      0,
+      0,
+      -2.01
+    ]
+  },
+  "attachments": {},
+  "grip": [
+    0,
+    -0.158,
+    0
+  ],
+  "animations": {
+    "Idle": 120408448071081,
+    "SlashR": 90450011470496,
+    "SlashL": 90463274724448,
+    "CrosscutVault": 75592960900866,
+    "Pounce": 100006854370481
+  },
+  "audio": {
+    "Swish1": 85851635271000,
+    "Swish2": 108919765215591,
+    "Hit1": 97174874951458,
+    "Hit2": 87007696411666,
+    "Hit3": 101960500313687,
+    "Cross": 111357464764914,
+    "Vault": 75551458948254,
+    "Pounce": 122370636803346
+  },
+  "toolsConfig": {
+    "DisplayName": "Dual Dagger",
+    "Kind": "DualDagger",
+    "BaseTier": 1,
+    "UseCooldown": 0.37,
+    "Moves": "DualDagger",
+    "Tiers": {
+      "1": {
+        "Melee": {
+          "Damage": 12,
+          "Range": 8
+        }
+      },
+      "2": {
+        "Melee": {
+          "Damage": 16,
+          "Range": 8
+        }
+      },
+      "3": {
+        "Melee": {
+          "Damage": 21,
+          "Range": 8
+        }
+      },
+      "4": {
+        "Melee": {
+          "Damage": 27,
+          "Range": 8
+        }
+      }
+    }
+  }
+}

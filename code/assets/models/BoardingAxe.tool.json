@@ -1,0 +1,39 @@
+{
+  "tool": "BoardingAxe",
+  "modelAsset": "rbxassetid://79765963415804",
+  "iconAsset": "rbxassetid://104431362504807",
+  "space": "Handle: x kanan, +Y = duri, -Y = mata kapak, -Z = kepala; titik asal = pusat genggaman. Mesh hasil impor terputar 180 derajat di Y",
+  "meshes": [
+    { "name": "BoardingAxe_Head", "metal": true, "tris": 1356, "center": [0, -0.155, -3.25], "size": [0.392, 2.5599, 1.78] },
+    { "name": "BoardingAxe_Haft", "metal": false, "tris": 468, "center": [0, -0.0045, -1.65], "size": [0.2788, 0.5035, 4.74] },
+    { "name": "BoardingAxe_Grip", "metal": false, "tris": 1492, "center": [0, 0.0343, -0.9065], "size": [0.2691, 0.4515, 2.829] }
+  ],
+  "textures": { "folder": "assets/models/textures_tools", "files": ["BoardingAxe_Color.png", "BoardingAxe_Normal.png", "BoardingAxe_Roughness.png", "BoardingAxe_Metallic.png", "BoardingAxe_ORM.png"], "note": "satu atlas 1024, tertanam di glb (ORM), tidak diunggah terpisah" },
+  "spec": {
+    "Name": "BoardingAxe",
+    "Blade": { "Size": [0.1, 0.3, 1.46], "Position": [0, -1.32, -3.41] },
+    "Attachments": {},
+    "Metal": { "BoardingAxe_Head": true }
+  },
+  "grip": [0, 0, 0],
+  "animations": {
+    "Idle": "rbxassetid://75547003620500",
+    "Swing1": "rbxassetid://129651312091767",
+    "Swing2": "rbxassetid://122285046993978",
+    "Swing3": "rbxassetid://127786924120298",
+    "CleaveDown": "rbxassetid://75555283924935"
+  },
+  "weapon": {
+    "DisplayName": "Boarding Axe",
+    "Kind": "BoardingAxe",
+    "BaseTier": 1,
+    "UseCooldown": 0.8,
+    "Moves": "BoardingAxe",
+    "Tiers": {
+      "1": { "Melee": { "Damage": 28, "Range": 8 } },
+      "2": { "Melee": { "Damage": 37, "Range": 8 } },
+      "3": { "Melee": { "Damage": 48, "Range": 8 } },
+      "4": { "Melee": { "Damage": 62, "Range": 8 } }
+    }
+  }
+}

@@ -7,6 +7,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local MoveTypes = require(ReplicatedStorage.Shared.Config.Moves)
@@ -120,6 +121,20 @@ local function falloff(hit: MoveTypes.Hit, distance: number): number
 	return if previous then previous.Scale else 1
 end
 
+-- Tembakan tertahan dinding dan tanah.
+local function isCovered(from: Vector3, point: Vector3): boolean
+	local world = Workspace:FindFirstChild("World")
+	local landmasses = world and world:FindFirstChild("Landmasses")
+	if not landmasses then
+		return false
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { landmasses }
+	params.RespectCanCollide = true
+	return Workspace:Raycast(from, point - from, params) ~= nil
+end
+
 -- Titik kena & pengali damage bila musuh berada di dalam bentuk serangan.
 local function reachOf(track: Track, hit: MoveTypes.Hit, model: Model, from: Vector3): (Vector3?, number)
 	local context = track.Context
@@ -134,6 +149,9 @@ local function reachOf(track: Track, hit: MoveTypes.Hit, model: Model, from: Vec
 		local offset = if hit.Pitched then point - origin else Flat.vector(point - origin)
 		local limit = math.cos(math.rad(hit.Degrees or 60))
 		if offset.Magnitude > POINT_BLANK and offset.Unit:Dot(axis) < limit then
+			return nil, 0
+		end
+		if hit.Pitched and isCovered(origin, point) then
 			return nil, 0
 		end
 		return point, falloff(hit, distance)

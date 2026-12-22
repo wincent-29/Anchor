@@ -4,6 +4,13 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-22 — Laut Tanpa Air Bawaan Roblox
+- **Tipe:** perbaikan bug BUG-006 (baru: `Fog/UnderwaterFog`; diubah: `WorldService`, `LobbyBorderService`, `SwimSimulation`, `FogController`, `Seabed`, `WaveConfig`, `WorldConfig`, `source/island_foot.py`, aset `IslandFoot` rev 3).
+- **Laporan user:** tekstur laut tiba-tiba tertimpa air buatan Roblox, di Lobby dan Main Game ([[Ref_Bug_Air_Roblox]]).
+- **Isi:** Terrain Water dihapus di kedua place. Karena air itu dulu juga menopang renang & kabut, keduanya kini dibuat sendiri: menyelam menahan kedalaman, berhenti saat tombol dilepas, kabut bawah air menutup kejauhan. Tepi kaki pulau di dasar laut tidak lagi terlihat sebagai garis dari atas.
+- ***(AI)*:** kecepatan menyelam 16, hambatan air 3,5, warna & jarak kabut bawah air.
+- **Teruji (Play 1 pemain):** rekaman 11 detik laut Lobby tanpa petak; jatuh ke air Lobby tetap dikembalikan ke spawn; renang, menyelam, naik, dan keluar lewat pantai di Main Game; 0 error skrip. **Belum:** HP, 2+ pemain, dinilai user.
+
 ## 2026-12-22 — Dasar Laut, Kaki Pulau, & Air Dangkal yang Terlihat
 - **Tipe:** fitur (baru: `World/Seabed`, `ShoreController`, `Shore/ShoreFoam`, `source/island_foot.py`, `generators/IslandFoot.luau`; diubah: `WorldConfig`, `WaveConfig`, `ShipsConfig`, `WorldService`, `ShipService`, `ShipSimulation`, `SwimSimulation`, `CannonballService`, `OceanRenderer`, `FogController`, `IslandFog`).
 - **Keputusan user:** pulau tidak boleh terlihat mengapung; siluet dasar laut dekat pesisir harus terlihat dari atas air ([[Ref_Shallow_Water_Coast]]).

@@ -51,6 +51,15 @@ local function flintlock(damage: number): TierInfo
 	return { Ranged = { Damage = damage, Range = 150, Ammo = "Bullet", AmmoPerShot = 1, PickupAmmo = 8 } }
 end
 
+-- 4 tier senjata jarak dekat dengan jangkauan yang sama.
+local function melee(range: number, damage: { number }): { [number]: TierInfo }
+	local tiers = {}
+	for tier, amount in damage do
+		tiers[tier] = { Melee = { Damage = amount, Range = range } }
+	end
+	return tiers
+end
+
 local WEAPONS: { [string]: Weapon } = {
 	-- Tool bawaan, utility: hanya menggali tanda X, tidak bisa menyerang (keputusan user 2026-12-22).
 	Shovel = {
@@ -88,9 +97,64 @@ local WEAPONS: { [string]: Weapon } = {
 			[4] = { Melee = { Damage = 40, Range = 9 } },
 		},
 	},
+	-- Gerak, skill, dan efeknya di Config/Moves/<nama>. Range di sini hanya untuk bantuan bidik; jangkauan asli di Hits.
+	BoardingAxe = {
+		DisplayName = "Boarding Axe",
+		Kind = "BoardingAxe",
+		BaseTier = 1,
+		UseCooldown = 0.8,
+		Moves = "BoardingAxe",
+		Tiers = melee(8, { 28, 37, 48, 62 }),
+	},
+	BoardingPike = {
+		DisplayName = "Boarding Pike",
+		Kind = "BoardingPike",
+		BaseTier = 1,
+		UseCooldown = 0.85,
+		Moves = "BoardingPike",
+		Tiers = melee(12.5, { 28, 37, 48, 62 }),
+	},
+	Blunderbuss = {
+		DisplayName = "Blunderbuss",
+		Kind = "Blunderbuss",
+		BaseTier = 1,
+		UseCooldown = 1.4,
+		Moves = "Blunderbuss",
+		Tiers = {
+			[1] = { Ranged = { Damage = 52, Range = 45, Ammo = "Bullet", AmmoPerShot = 2, PickupAmmo = 12 } },
+			[2] = { Ranged = { Damage = 68, Range = 45, Ammo = "Bullet", AmmoPerShot = 2, PickupAmmo = 12 } },
+			[3] = { Ranged = { Damage = 89, Range = 45, Ammo = "Bullet", AmmoPerShot = 2, PickupAmmo = 12 } },
+			[4] = { Ranged = { Damage = 116, Range = 45, Ammo = "Bullet", AmmoPerShot = 2, PickupAmmo = 12 } },
+		},
+	},
+	CaptainsGreatsword = {
+		DisplayName = "Captain's Greatsword",
+		Kind = "CaptainsGreatsword",
+		BaseTier = 1,
+		UseCooldown = 1.05,
+		Moves = "CaptainsGreatsword",
+		Tiers = melee(10.5, { 38, 50, 65, 84 }),
+	},
+	DualDagger = {
+		DisplayName = "Dual Dagger",
+		Kind = "DualDagger",
+		BaseTier = 1,
+		UseCooldown = 0.37,
+		Moves = "DualDagger",
+		Tiers = melee(8, { 12, 16, 21, 27 }),
+	},
 }
 
-local WEAPON_ORDER = { "Shovel", "Flintlock", "Cutlass" }
+local WEAPON_ORDER = {
+	"Shovel",
+	"Flintlock",
+	"Cutlass",
+	"BoardingAxe",
+	"BoardingPike",
+	"DualDagger",
+	"CaptainsGreatsword",
+	"Blunderbuss",
+}
 
 -- { [ToolId] = ToolInfo } + urutan ToolId (tool, lalu tier).
 local function expand(): ({ [string]: ToolInfo }, { string })

@@ -139,6 +139,7 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 2026-12-20 | Arcane Staff (showcase) | "sekeren2nya dan selebay2nya persis efeknya dan sfxnya sama dengan video"; "buat showcase kemampuanmu doang" | Untuk showcase boleh sangat ramai (bagian 9). **Tidak mengubah** aturan VFX ringan di game |
 | 2026-12-20 | Arcane Staff (interview) | 1 item 5 jurus; SFX kupu-kupu "gelap & berat"; kilat layar "persis seperti video"; dipasang di Place Design | Sihir gelap = ledakan bernada rendah + sayap + api, bukan denting manis. Petir = retakan tajam + dengung Tesla |
 | 2026-12-22 | Umum | "design ketiga komponen kita akan mengikuti secara baku" Elden Ring & Nightreign, "terutama bagian vfxnya yang setiap efek terasa dan memberikan lighting" | [[Combat_Feel_Rules]] jadi aturan baku. Efek menyala wajib membawa lampu; VFX bukan lagi sekadar pendukung, tetapi tetap tidak menutupi musuh dan ringan di HP |
+| 2026-12-22 | Model 5 tool (batch 1) | "terlalu cartoony, kalo bisa agak lebih realistis dikit dan ukuran senjata dipanjangin" | Senjata memakai proporsi asli: ramping, panjang, segi halus, logam & kulit usang berwarna redup, tanpa hiasan gemuk. Tekstur tetap lembut |
 
 **Versi yang dikirim**
 | Aset | Versi | Status |

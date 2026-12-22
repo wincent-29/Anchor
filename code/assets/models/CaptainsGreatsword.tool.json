@@ -1,0 +1,32 @@
+{
+  "Name": "CaptainsGreatsword",
+  "modelAsset": 129626939183258,
+  "iconAsset": 134946439844075,
+  "space": "Handle: -Z = ujung bilah, +Y/-Y = lebar bilah, X = tebal; asal = pusat genggaman tangan kanan",
+  "meshes": {
+    "Blade": { "tris": 986, "size": [0.165, 1.0, 6.28], "center": [0, 0, -3.76] },
+    "Hilt": { "tris": 1576, "size": [0.41, 2.876, 3.158], "center": [0, 0, 0.546] },
+    "Grip": { "tris": 308, "size": [0.3, 0.311, 2.14], "center": [0, 0, 0.57] }
+  },
+  "metal": { "Blade": true, "Hilt": true },
+  "textures": {
+    "files": ["textures_tools/CaptainsGreatsword_Color.png", "textures_tools/CaptainsGreatsword_Normal.png", "textures_tools/CaptainsGreatsword_ORM.png"],
+    "ids": "tertanam di model"
+  },
+  "Blade": { "Size": [0.1, 0.6, 5.9], "Position": [0, 0, -3.95] },
+  "Attachments": {},
+  "Grip": { "position": [0, -0.158, 0], "note": "sama dengan bawaan, jadi tidak ditulis di MoveSet" },
+  "animations": { "Idle": 83303178814877, "Slash": 75308729877472, "Leap": 98714581002599, "Sweep": 76880524364464 },
+  "sounds": {
+    "Swing1": 133742985705103, "Swing2": 110954304444444, "Leap": 103873250016874, "Fall": 123505308915220,
+    "Slam": 100521049002940, "Drag": 116056439768891, "Hit1": 84255715460401, "Hit2": 127886983604881
+  },
+  "images": { "Crack": 132361721487933 },
+  "weapon": {
+    "DisplayName": "Captain's Greatsword", "Kind": "CaptainsGreatsword", "BaseTier": 1, "UseCooldown": 1.05, "Moves": "CaptainsGreatsword",
+    "Tiers": {
+      "1": { "Melee": { "Damage": 38, "Range": 10.5 } }, "2": { "Melee": { "Damage": 50, "Range": 10.5 } },
+      "3": { "Melee": { "Damage": 65, "Range": 10.5 } }, "4": { "Melee": { "Damage": 84, "Range": 10.5 } }
+    }
+  }
+}

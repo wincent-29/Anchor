@@ -97,6 +97,15 @@ local function setGroup(character: Model, from: string, to: string)
 	end
 end
 
+-- Dipakai juga oleh MoveSimulation: selama jurus berpindah, badan menembus musuh.
+function DashSkillSimulation.passEnemies(character: Model, on: boolean)
+	if on then
+		setGroup(character, "Default", DashSkillSimulation.DashGroup)
+	else
+		setGroup(character, DashSkillSimulation.DashGroup, "Default")
+	end
+end
+
 local function canUse(player: Player, character: Model, root: BasePart, humanoid: Humanoid): boolean
 	return humanoid.Health > 0
 		and not humanoid.Sit

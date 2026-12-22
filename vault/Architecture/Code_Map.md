@@ -79,6 +79,8 @@
 | Sesuatu yang baru ada setelah Beacon Fortress menyala | `World/FortRestore.observe(fortress, function(restored) ... end)` |
 | Data ↔ Part yang bisa digeser user | `src/design/{PlanParts,PlanDiff}`, penulis file `tools/design_plan.py` ([[Rojo_and_MCP_Workflow]] 5) |
 | Memperlambat kapal musuh di suatu tempat | `EnemyShipService:AddSpeedModifier` |
+| Menyambung daratan baru ke dasar laut | `World/Seabed.addFoot(model, pivot, ukuran)`; kapal baru yang bertabrakan fisik: `.ignoreShip` |
+| Kamera sedang di bawah air | `OceanRenderer.isUnderwater()` |
 | Turun dari kursi di kapal bergerak | `World/SeatExit.leave`; lepas paksa: `.eject` |
 | Sasaran baru untuk musuh darat | `Enemies/Targets.addSource` |
 | Dinding mengelilingi gabungan persegi (tanpa sekat di sambungan) | `lobby/Server/Border/Outline.walls` |

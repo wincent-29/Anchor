@@ -6,6 +6,13 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 ---
 
 
+## 2026-12-22 — Dasar Laut, Kaki Pulau, & Air Dangkal yang Terlihat
+- **Tipe:** fitur (baru: `World/Seabed`, `ShoreController`, `Shore/ShoreFoam`, `source/island_foot.py`, `generators/IslandFoot.luau`; diubah: `WorldConfig`, `WaveConfig`, `ShipsConfig`, `WorldService`, `ShipService`, `ShipSimulation`, `SwimSimulation`, `CannonballService`, `OceanRenderer`, `FogController`, `IslandFog`).
+- **Keputusan user:** pulau tidak boleh terlihat mengapung; siluet dasar laut dekat pesisir harus terlihat dari atas air ([[Ref_Shallow_Water_Coast]]).
+- **Isi:** lantai laut di kedalaman 40, lereng pasir + batu + karang di Fortress & semua pulau, paparan dangkal, air jernih hanya di sekitar pemain saat dekat daratan, buih di garis air, kabut saat menyelam. Pemain berjalan keluar-masuk air lewat pantai; kapal berhenti saat haluan menyentuh pasir.
+- ***(AI)*:** semua angka kejernihan, lebar buih, dan kedalaman; air tetap solid selama kubah kabut pulau masih terlihat.
+- **Teruji (Play 1 pemain):** renang keluar-masuk pantai, kapal keluar dermaga & kandas di pantai, kubah kabut, 60 FPS di PC, 0 error skrip. **Belum:** tembakan meriam ke pantai, kapal musuh di dekat pulau, HP, 2+ pemain, dinilai user.
+
 ## 2026-12-22 — Tools Bebas dari Kunci Tema
 - **Tipe:** desain, tanpa perubahan kode (diubah: `AGENTS.md`, [[00_Start_Here]], [[Core_Loop_and_Progression]] 5, [[Systems_and_UX]] 1.1, [[Ship_Components_and_Tools]] 6, [[Content_Workflow]] 4.5).
 - **Keputusan user:** tools boleh bertema fantasi sejak Mode Easy supaya pemain langsung merasakan serunya; kapal, komponen, musuh, class, dan Crew AI tetap terkunci sampai `UnlockedLateGame`.
@@ -33,12 +40,4 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - ***(AI)*:** damage Cutlass 18 / 24 / 31 / 40, Slash Dash 40 / 54 / 70 / 90, Flintlock 35 / 46 / 60 / 78, Shovel 15 / 22 / 29 / 37; 2 tool per titik; jarak kunjungan 60 stud; senjata di tier dasarnya 3x lebih sering.
 - **Belum ada:** Blacksmith (jadi emas hanya dari panel DEV), Mastery, skill Flintlock.
 - **Teruji (Play 1 pemain):** `SIM` Easy: 13 / 19 / 33 / 59 tool untuk 1 / 2 / 4 / 8 pemain; 9 pulau dikunjungi berurutan dan tier-nya mengikuti tahap; kru 8 (lewat panel DEV) memunculkan semua 51 tool; ambil Flintlock +1 dari tanah; tier lebih rendah ditolak; Slash Dash Cutlass T1 = 40 damage; 0 error skrip. **Belum:** HP & gamepad, 2+ pemain sungguhan, dinilai user.
-
-## 2026-12-22 — Audit Kode: Ketahanan, Bug Kecil, & Perapihan
-- **Tipe:** perbaikan + refactor, tanpa mengubah angka balancing atau tampilan (baru: `ServerBoot`, `ActionServer`, `Interaction`, `Utils/Safe`, `World/{Placement,WalkSpeed}`, `InteractionConfig`; pindah: `AssetStore` ke `Shared/Utils`; dihapus: `code/legacy`).
-- **Keputusan user:** pemain yang terputus menjatuhkan tool temuannya supaya bisa diambil kru. *(AI)*: di laut jatuh di dek kapal; tool bawaan tidak ikut jatuh; tool jatuhan tidak memberi amunisi bonus lagi.
-- **Data & sesi:** server menunggu simpan yang masih berjalan sebelum tutup; profil yang diambil server lain = pemain dikeluarkan; server live menolak pemain bila sistem wajibnya gagal dimuat; teleport balik ke Lobby yang gagal = kick.
-- **Ketahanan:** satu musuh, kapal, atau kru AI yang error tidak lagi mematikan loop semuanya.
-- **Bug:** Beacon tetap menyala bertahap selama masih ada yang menahan; statistik damage tidak menghitung kelebihan damage; timer isi ulang container lama tidak berlaku lagi; kapal wave boleh mundur lewat layer terkunci; kecepatan jalan (bawa peti, tumbang, panel DEV) tidak saling menimpa.
-- **Teruji (Play 1 pemain, Lobby & Main Game, 0 error skrip):** kemudi, meriam, tambal, ambil tool, container, Beacon, tumbang & bangkit, kapal tenggelam, wave, kru AI, tool jatuh di dek (ikut bergerak) dan saat pemain di laut. **Belum:** data & teleport di server live, 2+ pemain, kapal wave mundur di tepi layer, damage kandas, statistik damage, place design.
 

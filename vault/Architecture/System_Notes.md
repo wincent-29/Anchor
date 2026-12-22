@@ -53,6 +53,7 @@
 ## 3. Kedua Place
 - **Kapal awal (kedua place):** `ServerStorage.Assets.Ships.StarterShip`, dirakit oleh `code/assets/generators/StarterShip.luau` dari aset `StarterShipKit` (jangan mengedit hasilnya dengan tangan; ubah generator lalu jalankan lagi di kedua place). Mesh tanpa kolisi + `Collider_*`. Haluan **−Z** di kedua place. Meriam Main Game dari `ServerStorage.Assets.ShipComponents.<CannonId>` lewat `World/CannonFactory`.
 - **Laut (kedua place):** `Shared/Ocean/OceanRenderer` + `WaveMath`, template `ReplicatedStorage.Assets.OceanPatch` v2. Warna, kejernihan, arus, dan ombak Lobby di `WaveConfig` (`Ocean`, `LobbyIntensity`).
+- **Dasar laut & pesisir (Main Game):** `World/Seabed` memasang lantai laut dan mesh `ServerStorage.Assets.IslandFoot` (lebar 100, ditarik mengikuti ukuran pulau) sebagai Part `Foot`, `FootRock`, `FootCoral` di Model daratannya. `ShoreController` mengatur kejernihan 2×2 ubin ombak terdekat dan `Shore/ShoreFoam`. Angka: `WorldConfig.Seabed`, `.Shore`, `.Fog.Underwater`; kandas di pasir: `ShipsConfig.Grounding.BeachDepth`; berdiri di air dangkal: `WaveConfig.Swim`. Warna `Seabed.Color` harus sama dengan `DEEP` di `source/island_foot.py`. `Shoal` kini tak terlihat, hanya dibaca kapal musuh.
 - **Kamera pemain (kedua place):** angka di `CameraConfig` (zoom maksimal 64). Lobby punya `LobbyCameraController` yang menahan kamera di `Collider_*` transparan; kamera bawaan Roblox mengabaikannya. Bangunan Main Game nanti yang memakai mesh + collider terpisah perlu hal yang sama.
 - **Suara UI:** `Shared/Ui/UiSound`, dipanggil otomatis oleh `HudMotion` (hover, klik, buka/tutup). ID & volume di `UiConfig.Sound`. Suara cadangan + Asset ID: `code/assets/audio/README.md` (cek dulu sebelum membuat suara baru). Selera user: klik kering pendek, hover sangat pelan, tanpa kuningan nyaring.
 
@@ -94,7 +95,9 @@
 - **Klik lewat alat tes Studio:** koordinat `user_mouse_input` = posisi di screenshot dikurangi 58 px (topbar).
 - **Las objek yang baru dipindah:** pakai `Weld` + `C0`, bukan `WeldConstraint` sesudah `PivotTo` (mengunci letak lama).
 - **Rojo Main Game:** perlu plugin Rojo **7.7.0** (bukan 7.7.1) di port `34873`, lalu Accept di jendela konfirmasi.
-- **Laut:** Main Game wajib solid (`SurfaceTransparency = 0`); air tembus pandang memotong dinding kabut. `TextureRepeat` harus kelipatan ukuran sel ubin (24), kalau tidak tekstur melompat lagi. Modul terakhir ditulis langsung ke Studio dengan isi sama seperti repo (Rojo belum tersambung).
+- **Laut:** Main Game wajib solid (`SurfaceTransparency = 0`); air tembus pandang memotong dinding kabut. Pengecualian: ubin ombak dekat pemain di pesisir, setelah kubah kabut larut. Benda di bawah Terrain Water (`-3.8`) terlihat bergerigi dari atas, jadi siluet yang harus jelas diletakkan lebih dangkal dari itu.
+- **SurfaceAppearance pasir `IslandFoot`:** tidak tampil selama `RoughnessMap` terisi; cukup Color + Normal.
+- **Laut (lain):** `TextureRepeat` harus kelipatan ukuran sel ubin (24), kalau tidak tekstur melompat lagi. Modul terakhir ditulis langsung ke Studio dengan isi sama seperti repo (Rojo belum tersambung).
 - **Audio:** 3 SFX UI masih `Reviewing` di moderasi Roblox saat dipasang (2026-12-13). Dibuat dengan ElevenLabs paket Free; cek lisensi komersial sebelum monetisasi.
 - **Batas server:** Lobby sudah 16; Main Game masih 50 (dicek 2026-12-13), ubah ke 8 di Creator Dashboard.
 - **Screenshot Studio hitam (hanya UI):** jendela Studio sedang diminimalkan; 3D baru dirender setelah ditampilkan.

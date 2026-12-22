@@ -7,6 +7,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 
 ## 2. Posisi Sekarang
 - **Terakhir:** tools boleh fantasi sejak Mode Easy ([[Systems_and_UX]] 1.1), dan aturan baku animasi, VFX, cahaya, SFX ([[Combat_Feel_Rules]]). **Keduanya baru di vault, belum ada kodenya**. Pola kode wajib (`ActionServer`, `Interaction`, `Safe`, `WalkSpeed`, `OnMember`): [[Code_Map]].
+- **Dasar laut & pesisir** terpasang di Main Game (kaki pulau, air dangkal jernih, buih; [[System_Notes]] "Dasar laut & pesisir"); menunggu penilaian user.
 - Showcase sihir **Arcane Staff** di place design (`src/magiclab`), menunggu penilaian user. **Jangan dipasang ke Main Game.** Resep: [[Animation_VFX_SFX_Workflow]] 9.
 - **Cutlass + Slash Dash** (tombol `R`, semua tier) ditemukan di pulau; menunggu penilaian user. Angka di `ToolsConfig` & `ToolSkillsConfig`.
 - Fortress mulai **terbengkalai** dan berganti ke versi bersih saat Beacon-nya menyala ([[System_Notes]] "Fortress terbengkalai"). Terpasang di Main Game; menunggu penilaian user. **Contoh di place design masih model lama:** `pull` dulu, lalu `push(true)` + pasang ulang aset + `preview`.

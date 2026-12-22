@@ -192,17 +192,21 @@ local function returnToLobby(player: Player)
 	end
 end
 
+local function placeOnDeck(member: Player, index: number, spawns: { CFrame })
+	local character = member.Character
+	if character then
+		local spot = spawns[(index - 1) % #spawns + 1]
+		character:PivotTo(spot * CFrame.new(0, 3, 0))
+	end
+end
+
 local function boardHostShip(crew: Crew): boolean
 	local spawns = PlotService:GetDeckSpawns(crew.Host)
 	if #spawns == 0 then
 		return false
 	end
 	for index, member in crew.Members do
-		local character = member.Character
-		if character then
-			local spot = spawns[(index - 1) % #spawns + 1]
-			character:PivotTo(spot * CFrame.new(0, 3, 0))
-		end
+		placeOnDeck(member, index, spawns)
 	end
 	return true
 end
@@ -735,6 +739,30 @@ function Actions.SetSail(player, _payload)
 		end)
 	end)
 	return ok()
+end
+
+-- ===== Untuk LobbyBorderService =====
+
+-- Host yang kapalnya sedang ditempati pemain ini (Staging atau berangkat); nil bila pemain bebas di Lobby.
+function CrewService:GetBoardedHost(player: Player): Player?
+	local crew = crewOf[player]
+	if crew and crew.Status ~= "Open" then
+		return crew.Host
+	end
+	return nil
+end
+
+-- Mengembalikan anggota yang keluar dari kapal (jatuh, respawn) ke dek kapal host.
+function CrewService:ReturnAboard(player: Player)
+	local crew = crewOf[player]
+	local index = crew and table.find(crew.Members, player)
+	if not crew or not index then
+		return
+	end
+	local spawns = PlotService:GetDeckSpawns(crew.Host)
+	if #spawns > 0 then
+		placeOnDeck(player, index, spawns)
+	end
 end
 
 -- ===== Siklus Hidup =====

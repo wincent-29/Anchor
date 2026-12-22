@@ -35,6 +35,10 @@ end
 -- Jarak bebas terjauh dari titik fokus ke arah kamera.
 local function getFreeDistance(origin: Vector3, direction: Vector3, distance: number): number
 	local ignored: { Instance } = {}
+	local border = Workspace:FindFirstChild(Config.Lobby.Border.FolderName)
+	if border then
+		table.insert(ignored, border) -- dinding tak terlihat hanya menahan pemain, bukan kamera
+	end
 	for _, player in Players:GetPlayers() do
 		if player.Character then
 			table.insert(ignored, player.Character)

@@ -103,6 +103,11 @@ function PlotService:GetSlip(player: Player): BasePart?
 	return slipOf[player]
 end
 
+-- Kapal pemain yang sedang bersandar di slipnya.
+function PlotService:GetShip(player: Player): Model?
+	return shipOf[player]
+end
+
 -- Posisi berdiri di dek kapal pemain (dari Attachment "DeckSpawn*"), diurutkan.
 function PlotService:GetDeckSpawns(player: Player): { CFrame }
 	local ship = shipOf[player]

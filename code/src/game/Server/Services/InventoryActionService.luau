@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Guard = require(ReplicatedStorage.Shared.Utils.Guard)
+local EquippedTool = require(ReplicatedStorage.GameShared.EquippedTool)
 local ActionServer = require(script.Parent.Parent.ActionServer)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local FoodService = require(script.Parent.FoodService)
@@ -33,7 +34,7 @@ end
 
 local HANDLERS: { [string]: Handler } = {
 	Equip = function(player, slot)
-		if not Guard.isIntegerInRange(slot, 0, Config.Tools.HotbarSlots) then
+		if not Guard.isIntegerInRange(slot, 0, EquippedTool.slotCount(player)) then
 			return false, "Invalid"
 		end
 		return HotbarService:Equip(player, slot)

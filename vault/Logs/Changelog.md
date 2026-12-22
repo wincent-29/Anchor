@@ -5,6 +5,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-23 — Mode Unlimited Slots di Panel DEV
+- **Tipe:** alat uji (diubah: `HotbarService`, `DevService`, `InventoryActionService`, `EquippedTool`, `MoveSimulation`, `DevPanelController`, `InventoryHudController`, `ToolSkillController`, `GameHudConfig`).
+- **Permintaan user:** slot tanpa batas di panel DEV supaya bisa langsung mencoba tool tanpa `Reset Tools`.
+- **Isi:** tombol `Unlimited Slots` (bagian `TOOLS`): slot bertambah sesuai kebutuhan, semua tier boleh bersamaan, tool yang sudah dimiliki langsung dipegang. Dimatikan = slot 5 ke atas dibuang. Pemain biasa tetap 4 slot.
+- **Teruji (Play 1 pemain):** 32 tool sekaligus, pilih lagi, Reset, ON/OFF, slot tambahan, skill & cooldown slot 5, respawn; 0 error skrip. **Belum:** klik mouse asli, HP, gamepad, 2+ pemain.
+
 ## 2026-12-22 — Animasi Tool v3: Bebas Tembus, Mata Bilah Ikut Ayunan, Combo Greatsword
 - **Tipe:** revisi user (baru: `pose_fix.py`, `pose_check.py`, `fix_clips.py`; diubah: `pose_kit.py`, `tool_clips.py`, `Config/Moves/*`, `Client/Moves/CaptainsGreatsword`, `AGENTS.md` 2, [[Combat_Feel_Rules]] 2.8 & 8, [[Animation_VFX_SFX_Workflow]] 2.1, 4, 7, [[Content_Workflow]] 2.5).
 - **Kata user:** ayunan kedua kapak salah arah bilah, banyak yang menembus, greatsword tanpa ayunan lanjutan.
@@ -30,12 +36,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Keputusan user:** gambar referensi di vault boleh dipakai lagi; setiap desain (VFX, SFX, dan lainnya) wajib melihat referensinya langsung.
 - ***(AI)*:** VFX L2 ke atas bervolume & berlapis, uji putar kamera, warna status, suara tangkisan beda dari pukulan masuk, pengganti masuk dari samping, balon berpasangan. Angka video diukur; resep Roblox-nya belum diuji.
 - **Catatan:** `References/Videos/` tidak di-commit karena repo GitHub publik. Izin `.claude/settings.json` masih menolak `References/Images/`; hanya user yang bisa membukanya.
-
-## 2026-12-22 — 5 Tool Baru Jadi & Terpasang (Batch 1)
-- **Tipe:** fitur (baru: `Config/Moves/<Tool>`, `Client/Moves/<Tool>`, `Server/Moves/{BoardingAxe,BoardingPike}`, `generators/Tools.luau`, model + tekstur + ikon + 17 animasi + 40 suara; diubah: `MoveSimulation`, `MoveHitService`, `LightPool`, `VfxConfig`, `ToolsConfig`, `IslandContentConfig`, `Icons`).
-- **Isi:** Boarding Axe, Boarding Pike, Dual Dagger, Captain's Greatsword, Blunderbuss: 4 tier, Active Skill, Mastery Tier 4, ada di undian pulau & panel DEV. Detail: [[System_Notes]] "Tool bergerak".
-- **Keputusan user:** bentuk lebih realistis (sketsa pertama terlalu kartun), senjata dipanjangkan, Mastery Blunderbuss hanya 2 stack tanpa lompatan, langsung sampai jadi.
-- ***(AI)*:** semua angka damage, jarak, waktu, dan bobot undian pulau (2 tiap tool); lampu efek diredupkan karena menyilaukan.
-- **Bug ikut diperbaiki:** kill musuh tidak memberi Gold (BUG-007).
-- **Teruji (Play 1 pemain):** gerak, damage, dorongan, Mastery Axe & Greatsword & Blunderbuss, tembus musuh Dagger, seret 3 musuh Pike, cahaya padam lagi, 40 suara termuat; 0 error skrip. **Belum:** tombol `R` & klik asli, malam hari, damage dinding Pike T4, HP, gamepad, 2+ pemain, rasa suara.
-

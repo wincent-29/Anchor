@@ -43,7 +43,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 - **Studio:** Lobby `98497258283953`, Main Game `119005176932345`, Design `91576221974804`, universe `9933626870`, creator `4997513896`. Buka Main Game di jendela kedua: jalankan `RobloxStudioBeta.exe -task EditPlace -placeId <id> -universeId 9933626870`.
 - **Menyambung Rojo:** di `PluginGuiService`, set `Enabled = true` pada widget `Rojo 7.7.0` (bukan 7.7.1), klik Connect lewat `plugin_gui_id`, cek daftar perubahan, lalu Accept. Jendela Accept bisa punya id sendiri (`list_plugin_guis`). Setelah itu cocokkan jumlah & panjang skrip dengan repo.
 - **Blender:** `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe --background --python ...` (1 unit = 1 stud). Aturan ekspor: [[Asset_Pipeline]] D.
-- **Menguji:** pakai panel DEV (Remote `DevAction`), jangan menulis skrip sementara. Tes 2 pemain: [[System_Notes]] 5.
+- **Menguji:** pakai panel DEV (Remote `DevAction`); mencoba banyak tool: nyalakan `Unlimited Slots`, jangan menulis skrip sementara. Tes 2 pemain: [[System_Notes]] 5.
 
 ## 5. Jebakan Paling Sering
 - Studio sedang Play: user mungkin sedang bermain. Minta izin sebelum menghentikannya. Rojo hanya menyinkronkan saat mode Edit.

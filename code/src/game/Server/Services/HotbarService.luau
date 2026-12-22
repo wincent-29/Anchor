@@ -1,29 +1,54 @@
 --!strict
 -- HotbarService: slot tool pemain (terbatas) & tool yang sedang dipegang.
--- Kontrak: Attribute Player "Slot1".."SlotN" = ToolId ("" bila kosong), "EquippedSlot" = nomor slot (0 = tangan
+-- Kontrak: Attribute Player "Slot1".."SlotN" = ToolId ("" bila kosong), "SlotCount" = N, "EquippedSlot" = nomor slot (0 = tangan
 --   kosong). Karakter > Model "EquippedTool" (dibuat ToolFactory).
+-- Slot di atas HotbarSlots (alat uji Unlimited Slots) = StringValue di folder EquippedTool.ExtraFolder.
 -- Semua pemain selalu punya Config.Tools.StarterTools; tool bawaan tidak hilang saat mati.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local ToolsTypes = require(ReplicatedStorage.Shared.Config.ToolsConfig)
+local EquippedTool = require(ReplicatedStorage.GameShared.EquippedTool)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local ToolFactory = require(script.Parent.Parent.World.ToolFactory)
 local GameSessionService = require(script.Parent.GameSessionService)
 
 local ToolsConfig = Config.Tools
 
-type Hotbar = { Slots: { string }, Equipped: number, Model: Model? }
+type Hotbar = { Slots: { string }, Equipped: number, Model: Model?, Unlimited: boolean }
 
 local HotbarService = {}
 
 local hotbars: { [Player]: Hotbar } = {}
 
-local function publish(player: Player, hotbar: Hotbar)
-	for index, toolId in hotbar.Slots do
-		player:SetAttribute(`Slot{index}`, toolId)
+-- Slot tambahan: buat/isi StringValue sebanyak slot yang ada, buang sisanya.
+local function publishExtra(player: Player, hotbar: Hotbar)
+	local folder = player:FindFirstChild(EquippedTool.ExtraFolder)
+	if #hotbar.Slots <= ToolsConfig.HotbarSlots then
+		if folder then
+			folder:Destroy()
+		end
+		return
 	end
+	local parent = folder or Instance.new("Folder")
+	parent.Name = EquippedTool.ExtraFolder
+	for index = ToolsConfig.HotbarSlots + 1, #hotbar.Slots do
+		local name = `Slot{index}`
+		local value = (parent:FindFirstChild(name) or Instance.new("StringValue")) :: StringValue
+		value.Name = name
+		value.Value = hotbar.Slots[index]
+		value.Parent = parent
+	end
+	parent.Parent = player
+end
+
+local function publish(player: Player, hotbar: Hotbar)
+	for index = 1, ToolsConfig.HotbarSlots do
+		player:SetAttribute(`Slot{index}`, hotbar.Slots[index])
+	end
+	publishExtra(player, hotbar)
+	player:SetAttribute("SlotCount", #hotbar.Slots)
 	player:SetAttribute("EquippedSlot", hotbar.Equipped)
 end
 
@@ -35,8 +60,23 @@ local function unequip(hotbar: Hotbar)
 	end
 end
 
+-- Buang slot tambahan (Unlimited Slots), sisakan slot biasa.
+local function trim(hotbar: Hotbar)
+	if hotbar.Equipped > ToolsConfig.HotbarSlots then
+		unequip(hotbar)
+	end
+	for index = #hotbar.Slots, ToolsConfig.HotbarSlots + 1, -1 do
+		hotbar.Slots[index] = nil
+	end
+end
+
 local function onMember(player: Player)
-	local hotbar: Hotbar = { Slots = table.create(ToolsConfig.HotbarSlots, ""), Equipped = 0, Model = nil }
+	local hotbar: Hotbar = {
+		Slots = table.create(ToolsConfig.HotbarSlots, ""),
+		Equipped = 0,
+		Model = nil,
+		Unlimited = false,
+	}
 	hotbars[player] = hotbar
 	for _, toolId in ToolsConfig.StarterTools do
 		HotbarService:GiveTool(player, toolId)
@@ -60,7 +100,7 @@ function HotbarService:GiveTool(player: Player, toolId: string): boolean
 	if not hotbar or not ToolsConfig.Tools[toolId] then
 		return false
 	end
-	local free = table.find(hotbar.Slots, "")
+	local free = table.find(hotbar.Slots, "") or (if hotbar.Unlimited then #hotbar.Slots + 1 else nil)
 	if not free then
 		return false
 	end
@@ -76,6 +116,13 @@ function HotbarService:PickUp(player: Player, toolId: string): (boolean, string?
 	local found = ToolsConfig.Tools[toolId]
 	if not hotbar or not found then
 		return false, "Unavailable"
+	end
+	-- Unlimited Slots: semua tier boleh dimiliki bersamaan, hanya salinan persis yang ditolak.
+	if hotbar.Unlimited then
+		if table.find(hotbar.Slots, toolId) then
+			return false, "AlreadyOwned"
+		end
+		return HotbarService:GiveTool(player, toolId), nil
 	end
 	for index, ownedId in hotbar.Slots do
 		local owned = ToolsConfig.Tools[ownedId]
@@ -104,6 +151,7 @@ function HotbarService:Release(player: Player): { string }
 	if hotbar then
 		hotbars[player] = nil
 		unequip(hotbar)
+		trim(hotbar) -- tool uji di slot tambahan tidak ikut jatuh
 		for _, toolId in hotbar.Slots do
 			if toolId ~= "" and not table.find(ToolsConfig.StarterTools, toolId) then
 				table.insert(found, toolId)
@@ -120,10 +168,31 @@ function HotbarService:Reset(player: Player)
 		return
 	end
 	unequip(hotbar)
+	trim(hotbar)
 	for index in hotbar.Slots do
 		hotbar.Slots[index] = ToolsConfig.StarterTools[index] or ""
 	end
 	publish(player, hotbar)
+end
+
+-- Alat uji (DevService): slot bertambah sesuai kebutuhan. Dimatikan = slot tambahan dibuang.
+function HotbarService:SetUnlimited(player: Player, on: boolean)
+	local hotbar = hotbars[player]
+	if not hotbar then
+		return
+	end
+	hotbar.Unlimited = on
+	player:SetAttribute(EquippedTool.UnlimitedAttribute, on)
+	if not on then
+		trim(hotbar)
+	end
+	publish(player, hotbar)
+end
+
+-- Nomor slot yang berisi tool ini; nil bila tidak punya.
+function HotbarService:FindSlot(player: Player, toolId: string): number?
+	local hotbar = hotbars[player]
+	return if hotbar then table.find(hotbar.Slots, toolId) else nil
 end
 
 -- Pegang tool di `slot`; slot yang sama atau 0 = simpan tool.

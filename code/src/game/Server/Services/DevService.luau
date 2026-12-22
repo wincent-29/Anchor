@@ -9,7 +9,9 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Guard = require(ReplicatedStorage.Shared.Utils.Guard)
 local Stacks = require(ReplicatedStorage.Shared.Utils.Stacks)
+local EquippedTool = require(ReplicatedStorage.GameShared.EquippedTool)
 local FlySimulation = require(ReplicatedStorage.GameShared.FlySimulation)
+local MoveSimulation = require(ReplicatedStorage.GameShared.MoveSimulation)
 local NoCooldown = require(ReplicatedStorage.GameShared.NoCooldown)
 local ActionServer = require(script.Parent.Parent.ActionServer)
 local DevAccess = require(script.Parent.Parent.DevAccess)
@@ -417,20 +419,35 @@ local HANDLERS: { [string]: ActionServer.Handler } = {
 		return true, nil
 	end,
 
-	-- Tool langsung masuk Hotbar dan dipegang.
+	-- Tool langsung masuk Hotbar dan dipegang. Unlimited Slots: tool yang sudah dimiliki cukup dipegang, dan
+	-- cooldown skill dikosongkan karena slot tambahan berbagi cooldown.
 	GiveTool = function(player, toolId)
 		if type(toolId) ~= "string" or not Config.Tools.Tools[toolId] then
 			return false, "Invalid"
 		end
-		local ok, err = ToolPickupService:Give(player, toolId)
-		if not ok then
-			return false, err
-		end
-		for slot = 1, Config.Tools.HotbarSlots do
-			if player:GetAttribute(`Slot{slot}`) == toolId and player:GetAttribute("EquippedSlot") ~= slot then
-				HotbarService:Equip(player, slot)
+		local unlimited = player:GetAttribute(EquippedTool.UnlimitedAttribute) == true
+		if not unlimited or not HotbarService:FindSlot(player, toolId) then
+			local ok, err = ToolPickupService:Give(player, toolId)
+			if not ok then
+				return false, err
 			end
 		end
+		local slot = HotbarService:FindSlot(player, toolId)
+		if slot and player:GetAttribute("EquippedSlot") ~= slot then
+			HotbarService:Equip(player, slot)
+		end
+		local root = CharacterCheck.aliveRoot(player)
+		if unlimited and root then
+			MoveSimulation.refill(root, EquippedTool.cooldownSlot(player))
+			root:SetAttribute("SkillReadyAt", 0) -- Slash Dash (DashSkillSimulation)
+		end
+		return true, nil
+	end,
+	UnlimitedSlots = function(player, on)
+		if type(on) ~= "boolean" then
+			return false, "Invalid"
+		end
+		HotbarService:SetUnlimited(player, on)
 		return true, nil
 	end,
 	ResetTools = function(player)

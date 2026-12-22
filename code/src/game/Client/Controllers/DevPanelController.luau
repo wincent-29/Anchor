@@ -8,6 +8,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
+local EquippedTool = require(ReplicatedStorage.GameShared.EquippedTool)
 local FlySimulation = require(ReplicatedStorage.GameShared.FlySimulation)
 local NoCooldown = require(ReplicatedStorage.GameShared.NoCooldown)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -36,8 +37,8 @@ local TEXT = {
 		NotOnIsland = "Stand on an island first.",
 		NoSpot = "No spawn point of that kind here.",
 		SpotsInModel = "These points come from the island model. Move them there.",
-		AlreadyOwned = "You already hold that tool or a better one. Press Reset Tools.",
-		HotbarFull = "Hotbar is full. Press Reset Tools.",
+		AlreadyOwned = "You already hold that tool or a better one. Turn on Unlimited Slots.",
+		HotbarFull = "Hotbar is full. Turn on Unlimited Slots.",
 		HandsFull = "Stand up with empty hands first.",
 		CrewFull = "No crew slots left. Press Clear Crew AI.",
 		WaveRunning = "A wave is already running. Press Reset Wave first.",
@@ -301,6 +302,16 @@ end
 
 local function buildTools()
 	header("TOOLS")
+	local function isUnlimited(): boolean
+		return player:GetAttribute(EquippedTool.UnlimitedAttribute) == true
+	end
+	local unlimited = button("Unlimited Slots", function()
+		run("UnlimitedSlots", not isUnlimited())
+	end)
+	player:GetAttributeChangedSignal(EquippedTool.UnlimitedAttribute):Connect(function()
+		setOn(unlimited, isUnlimited())
+	end)
+	row({ unlimited })
 	local entries: { { any } } = {}
 	for _, toolId in Config.Tools.Order do
 		table.insert(entries, { Config.Tools.Tools[toolId].DisplayName, "GiveTool", toolId })

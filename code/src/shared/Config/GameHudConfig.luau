@@ -20,7 +20,16 @@ return {
 		MinIslandSize = 14, -- piksel; pulau kecil tetap terlihat
 	},
 
-	Hotbar = { SlotSize = 56, CompactSlotSize = 44, Gap = 6, BottomMargin = 8, RarityThickness = 2 }, -- piksel
+	Hotbar = {
+		SlotSize = 56, -- piksel
+		CompactSlotSize = 44,
+		Gap = 6,
+		BottomMargin = 8,
+		RarityThickness = 2,
+		-- Slot tambahan di atas Hotbar (alat uji Unlimited Slots di panel DEV).
+		ExtraSlotSize = 38,
+		ExtraColumns = 10,
+	},
 
 	-- Panel item (Backpack, container, barrel kapal, teman kru).
 	Panel = {

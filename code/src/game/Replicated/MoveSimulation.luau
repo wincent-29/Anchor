@@ -464,7 +464,7 @@ local function step(player: Player, dt: number)
 	put(root, "MoveSkillHeld", skillHeld)
 
 	local setName, set, tool = MoveSimulation.setOf(player)
-	local slot = (player:GetAttribute("EquippedSlot") or 1) :: number
+	local slot = EquippedTool.cooldownSlot(player)
 	if set then
 		if NoCooldown.isOn(player) then
 			MoveSimulation.refill(root, slot)

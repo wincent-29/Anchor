@@ -13,6 +13,8 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
+local EquippedTool = require(ReplicatedStorage.GameShared.EquippedTool)
+local Activity = require(script.Parent.Parent.Activity)
 local GameInput = require(script.Parent.Parent.GameInput)
 local InventoryClient = require(script.Parent.Parent.InventoryClient)
 local Text = require(script.Parent.Parent.Text)
@@ -31,6 +33,8 @@ local InventoryHudController = {}
 
 local hotbarFrame: Frame
 local slots: { TextButton } = {}
+local extraFrame: Frame
+local extraSlots: { TextButton } = {} -- slot ke HotbarSlots + 1 dst. (alat uji Unlimited Slots)
 local bagButton: TextButton
 
 local function watch(attribute: string, callback: () -> ())
@@ -38,8 +42,8 @@ local function watch(attribute: string, callback: () -> ())
 	callback()
 end
 
-local function createSlot(name: string, key: string, order: number): TextButton
-	local button = Greybox.button(name, "", function() end, { LayoutOrder = order }, hotbarFrame)
+local function createSlot(name: string, key: string, order: number, parent: Frame, onClick: () -> ()): TextButton
+	local button = Greybox.button(name, "", onClick, { LayoutOrder = order }, parent)
 	local padding = button:FindFirstChildOfClass("UIPadding")
 	if padding then
 		padding:Destroy()
@@ -48,6 +52,32 @@ local function createSlot(name: string, key: string, order: number): TextButton
 		Position = UDim2.fromOffset(4, 2),
 		Size = UDim2.fromOffset(14, 14),
 		TextTransparency = 0.2,
+		ZIndex = 3,
+	}, button)
+	return button
+end
+
+-- Slot berisi tool: bingkai tier, jumlah upgrade, dan amunisi.
+local function createToolSlot(slot: number, key: string, parent: Frame, onClick: () -> ()): TextButton
+	local button = createSlot(`Slot{slot}`, key, slot, parent, onClick)
+	local rarity = Instance.new("UIStroke")
+	rarity.Name = "Rarity"
+	rarity.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	rarity.Thickness = HudConfig.Hotbar.RarityThickness
+	rarity.Enabled = false
+	rarity.Parent = button
+	Greybox.label("Tier", "", {
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -4, 0, 2),
+		Size = UDim2.fromOffset(20, 14),
+		TextXAlignment = Enum.TextXAlignment.Right,
+		ZIndex = 3,
+	}, button)
+	Greybox.label("Ammo", "", {
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -4, 1, -2),
+		Size = UDim2.fromOffset(30, 14),
+		TextXAlignment = Enum.TextXAlignment.Right,
 		ZIndex = 3,
 	}, button)
 	return button
@@ -72,31 +102,39 @@ local function setIcon(button: TextButton, kind: string?)
 	end
 end
 
+local function renderSlot(index: number, button: TextButton, equipped: boolean, carrying: boolean)
+	local toolId = EquippedTool.toolId(player, index)
+	local tool = if toolId then ToolsConfig.Tools[toolId] else nil
+	setIcon(button, if tool then tool.Kind else nil)
+	local tier = button:FindFirstChild("Tier") :: TextLabel
+	local ammo = button:FindFirstChild("Ammo") :: TextLabel
+	local ranged = if tool then tool.Ranged else nil
+	-- Bingkai berwarna = tier (kekuatan), +N kecil di pojok atas = jumlah upgrade.
+	local rarity = button:FindFirstChild("Rarity") :: UIStroke
+	rarity.Enabled = tool ~= nil
+	tier.Text = if tool and tool.Upgrades > 0 then Text.ToolUpgrades:format(tool.Upgrades) else ""
+	if tool then
+		rarity.Color = ToolsConfig.TierColors[tool.Tier]
+		tier.TextColor3 = rarity.Color
+	end
+	-- Senjata api menampilkan sisa amunisi di pojok bawah; merah bila habis.
+	local count = if ranged then (player:GetAttribute(`Bag_{ranged.Ammo}`) or 0) :: number else 0
+	ammo.Text = if ranged then Text.Weapon.Ammo:format(count) else ""
+	ammo.TextColor3 = if count > 0 then Greybox.Colors.Text else AMMO_EMPTY_COLOR
+	button.BackgroundColor3 = if equipped then Greybox.Colors.Primary else Greybox.Colors.Panel
+	button.BackgroundTransparency = if tool and not carrying then 0.1 else 0.5
+end
+
 local function renderHotbar()
 	local equipped = player:GetAttribute("EquippedSlot")
 	local showKeys = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
 	local carrying = player:GetAttribute("CarryingTreasure") ~= nil
 	for index, button in slots do
-		local toolId = player:GetAttribute(`Slot{index}`)
-		local tool = if type(toolId) == "string" then ToolsConfig.Tools[toolId] else nil
-		setIcon(button, if tool then tool.Kind else nil)
-		local tier = button:FindFirstChild("Tier") :: TextLabel
-		local ammo = button:FindFirstChild("Ammo") :: TextLabel
-		local ranged = if tool then tool.Ranged else nil
-		-- Bingkai berwarna = tier (kekuatan), +N kecil di pojok atas = jumlah upgrade.
-		local rarity = button:FindFirstChild("Rarity") :: UIStroke
-		rarity.Enabled = tool ~= nil
-		tier.Text = if tool and tool.Upgrades > 0 then Text.ToolUpgrades:format(tool.Upgrades) else ""
-		if tool then
-			rarity.Color = ToolsConfig.TierColors[tool.Tier]
-			tier.TextColor3 = rarity.Color
-		end
-		-- Senjata api menampilkan sisa amunisi di pojok bawah; merah bila habis.
-		local count = if ranged then (player:GetAttribute(`Bag_{ranged.Ammo}`) or 0) :: number else 0
-		ammo.Text = if ranged then Text.Weapon.Ammo:format(count) else ""
-		ammo.TextColor3 = if count > 0 then Greybox.Colors.Text else AMMO_EMPTY_COLOR
-		button.BackgroundColor3 = if equipped == index then Greybox.Colors.Primary else Greybox.Colors.Panel
-		button.BackgroundTransparency = if tool and not carrying then 0.1 else 0.5
+		renderSlot(index, button, equipped == index, carrying)
+	end
+	for offset, button in extraSlots do
+		local index = ToolsConfig.HotbarSlots + offset
+		renderSlot(index, button, equipped == index, carrying)
 	end
 	for _, button in { bagButton, table.unpack(slots) } do
 		(button:FindFirstChild("Key") :: TextLabel).Visible = showKeys
@@ -104,8 +142,8 @@ local function renderHotbar()
 end
 
 local function equip(slot: number)
-	local toolId = player:GetAttribute(`Slot{slot}`)
-	if type(toolId) == "string" and toolId ~= "" then
+	local toolId = EquippedTool.toolId(player, slot)
+	if toolId and toolId ~= "" then
 		InventoryClient.request("Equip", slot)
 	end
 end
@@ -113,9 +151,9 @@ end
 -- Gamepad: slot terisi berikutnya, lalu tangan kosong.
 local function nextSlot()
 	local equipped = (player:GetAttribute("EquippedSlot") or 0) :: number
-	for slot = equipped + 1, ToolsConfig.HotbarSlots do
-		local toolId = player:GetAttribute(`Slot{slot}`)
-		if type(toolId) == "string" and toolId ~= "" then
+	for slot = equipped + 1, EquippedTool.slotCount(player) do
+		local toolId = EquippedTool.toolId(player, slot)
+		if toolId and toolId ~= "" then
 			InventoryClient.request("Equip", slot)
 			return
 		end
@@ -123,6 +161,43 @@ local function nextSlot()
 	if equipped ~= 0 then
 		InventoryClient.request("Equip", 0)
 	end
+end
+
+-- Samakan jumlah tombol tambahan dengan "SlotCount". Tanpa tombol keyboard: dipilih dengan klik.
+local function syncExtraSlots()
+	local wanted = EquippedTool.slotCount(player) - ToolsConfig.HotbarSlots
+	for offset = #extraSlots, math.max(wanted, 0) + 1, -1 do
+		extraSlots[offset]:Destroy()
+		extraSlots[offset] = nil
+	end
+	for offset = #extraSlots + 1, wanted do
+		local slot = ToolsConfig.HotbarSlots + offset
+		extraSlots[offset] = createToolSlot(slot, "", extraFrame, function()
+			if Activity.allowsInput("ExtraSlot") then
+				equip(slot)
+			end
+		end)
+	end
+	renderHotbar()
+end
+
+local function buildExtraSlots(gui: ScreenGui)
+	local size, gap, columns = HudConfig.Hotbar.ExtraSlotSize, HudConfig.Hotbar.Gap, HudConfig.Hotbar.ExtraColumns
+	extraFrame = Greybox.frame("ExtraSlots", {
+		AnchorPoint = Vector2.new(0.5, 1),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		Size = UDim2.fromOffset(columns * (size + gap) - gap, 0),
+		BackgroundTransparency = 1,
+		Active = false,
+	}, gui)
+	local grid = Instance.new("UIGridLayout")
+	grid.CellSize = UDim2.fromOffset(size, size)
+	grid.CellPadding = UDim2.fromOffset(gap, gap)
+	grid.FillDirectionMaxCells = columns
+	grid.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	grid.SortOrder = Enum.SortOrder.LayoutOrder
+	grid.Parent = extraFrame
+	watch("SlotCount", syncExtraSlots)
 end
 
 local function buildHotbar(gui: ScreenGui)
@@ -137,34 +212,14 @@ local function buildHotbar(gui: ScreenGui)
 	list.SortOrder = Enum.SortOrder.LayoutOrder
 	list.Parent = hotbarFrame
 
-	bagButton = createSlot("BagButton", "Q", ToolsConfig.HotbarSlots + 1)
+	bagButton = createSlot("BagButton", "Q", ToolsConfig.HotbarSlots + 1, hotbarFrame, function() end)
 	bagButton.BackgroundColor3 = Greybox.Colors.Button
 	setIcon(bagButton, "Backpack")
 	GameInput.bindButton("ToggleBag", bagButton)
 
 	for slot = 1, ToolsConfig.HotbarSlots do
-		local button = createSlot(`Slot{slot}`, tostring(slot), slot)
+		local button = createToolSlot(slot, tostring(slot), hotbarFrame, function() end)
 		slots[slot] = button
-		local rarity = Instance.new("UIStroke")
-		rarity.Name = "Rarity"
-		rarity.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		rarity.Thickness = HudConfig.Hotbar.RarityThickness
-		rarity.Enabled = false
-		rarity.Parent = button
-		Greybox.label("Tier", "", {
-			AnchorPoint = Vector2.new(1, 0),
-			Position = UDim2.new(1, -4, 0, 2),
-			Size = UDim2.fromOffset(20, 14),
-			TextXAlignment = Enum.TextXAlignment.Right,
-			ZIndex = 3,
-		}, button)
-		Greybox.label("Ammo", "", {
-			AnchorPoint = Vector2.new(1, 1),
-			Position = UDim2.new(1, -4, 1, -2),
-			Size = UDim2.fromOffset(30, 14),
-			TextXAlignment = Enum.TextXAlignment.Right,
-			ZIndex = 3,
-		}, button)
 		GameInput.bindButton(`Slot{slot}`, button)
 		GameInput.onPressed(`Slot{slot}`, function()
 			equip(slot)
@@ -191,6 +246,7 @@ local function layout()
 		button.Size = UDim2.fromOffset(size, size)
 	end
 	hotbarFrame.Size = UDim2.fromOffset(count * (size + HudConfig.Hotbar.Gap) - HudConfig.Hotbar.Gap, size)
+	extraFrame.Position = UDim2.new(0.5, 0, 1, -(HudConfig.Hotbar.BottomMargin + size + HudConfig.Hotbar.Gap))
 end
 
 local function onNotify(data: any)
@@ -223,6 +279,7 @@ function InventoryHudController:Start()
 
 	local gui = Greybox.screen("InventoryHud")
 	buildHotbar(gui)
+	buildExtraSlots(gui)
 	layout()
 	gui.Parent = player:WaitForChild("PlayerGui")
 

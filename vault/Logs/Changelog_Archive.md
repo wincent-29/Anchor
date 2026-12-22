@@ -4,6 +4,12 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-20 — Showcase Sihir "Arcane Staff" di Place Design
+- **Tipe:** showcase, **bukan** fitur game (baru: `src/magiclab/`, `assets/vfx/`, `assets/audio/magic/`, `assets/audio/mixkit.py`, `assets/animations/Magic*`, `source/{animate,magic_moves}.py`; diubah: `design.project.json`, `cutlass_lunge.py`, `cutlass_mix.py`, `to_rbxmx.py`).
+- **Keputusan user:** tiru efek & SFX dua video selebay mungkin; 1 tongkat 5 jurus, suara gelap & berat, kilat layar persis video, di place design saja. Animasi, VFX, SFX, dan musuh organik masih tahap coba-coba; selera wajib dicatat di vault.
+- **Isi:** tombol `1`–`5`, arena + 8 boneka yang hanya dibuat saat Play, 19 tekstur, 5 animasi, 5 suara. Resep & jebakannya: [[Animation_VFX_SFX_Workflow]] 9.
+- **Teruji (Play 1 pemain, lewat rekaman):** 5 jurus tampil & melukai boneka, 60 FPS di PC, 0 error skrip, frame dibandingkan dengan video. Hasil animasi & suara Cutlass tetap sama persis. **Belum:** didengar langsung, HP, 2+ pemain, dinilai user.
+
 ## 2026-12-20 — Cutlass T1–T3 & Slash Dash di Main Game
 - **Tipe:** fitur (baru: `ToolSkillsConfig`, `DashSkillSimulation`, `EquippedTool`, `ToolSkillService`, `ToolSkillController`, `Skills/SkillRig`, `SpatialAudio`, `source/to_rbxmx.py`; diubah: `ToolsConfig`, `ToolFactory`, `WeaponService`, `WeaponController`, `BeaconEffect`, `TreasureController`, `Icons`, `ShipSimulation.deckVelocity`).
 - **Keputusan user:** gaya `v2` disetujui ("oke sudah cocok") dan dipasang.

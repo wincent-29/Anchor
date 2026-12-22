@@ -81,6 +81,7 @@
 | Memperlambat kapal musuh di suatu tempat | `EnemyShipService:AddSpeedModifier` |
 | Turun dari kursi di kapal bergerak | `World/SeatExit.leave`; lepas paksa: `.eject` |
 | Sasaran baru untuk musuh darat | `Enemies/Targets.addSource` |
+| Dinding mengelilingi gabungan persegi (tanpa sekat di sambungan) | `lobby/Server/Border/Outline.walls` |
 | Skala menurut ukuran kru | `CrewScaling` |
 | Persediaan seluruh kru | `Waves/CrewSupplies` |
 | Lintasan peluru & bidikan meriam | `GameShared/Ballistics`, `CannonAim`, `CannonTiming` |

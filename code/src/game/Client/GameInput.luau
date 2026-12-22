@@ -21,6 +21,7 @@ local SLOT_KEYS = {
 }
 local BINDINGS: { [string]: { Enum.KeyCode } } = {
 	UseTool = { Enum.KeyCode.MouseLeftButton, Enum.KeyCode.ButtonR2 },
+	Aim = { Enum.KeyCode.MouseRightButton, Enum.KeyCode.ButtonL1 }, -- tahan: membidik senjata api (AimController)
 	NextSlot = { Enum.KeyCode.DPadUp }, -- gamepad: berpindah slot
 	Eat = { Enum.KeyCode.F, Enum.KeyCode.DPadDown },
 	ToggleBag = { Enum.KeyCode.Q, Enum.KeyCode.DPadLeft },
@@ -66,6 +67,10 @@ function GameInput.onPressed(name: string, callback: () -> ())
 			callback()
 		end
 	end)
+end
+
+function GameInput.isHeld(name: string): boolean
+	return Activity.allowsInput(name) and (context:FindFirstChild(name) :: InputAction):GetState() == true
 end
 
 function GameInput.bindButton(name: string, button: GuiButton)

@@ -236,6 +236,18 @@ local function stopClip(humanoid: Humanoid, move: MoveTypes.Move, fade: number?)
 	end
 end
 
+-- Arah gerak terhadap arah badan (derajat, 0 = depan, + = kanan).
+function MoveSimulation.moveAngle(root: BasePart, humanoid: Humanoid): number
+	local offset = root.CFrame:VectorToObjectSpace(humanoid.MoveDirection)
+	return math.deg(math.atan2(offset.X, -offset.Z))
+end
+
+-- Melangkah ke samping: kakinya diurus AimSimulation (Shuffle), bukan Stride.
+function MoveSimulation.isSideways(root: BasePart, humanoid: Humanoid): boolean
+	local side = math.abs(MoveSimulation.moveAngle(root, humanoid))
+	return side >= Config.Aim.Legs.SideFrom and side <= 180 - Config.Aim.Legs.SideFrom
+end
+
 -- Animasi memegang yang cocok dengan keadaan badan: diam, melangkah (kecepatan klip ikut badan), atau hanya lengan
 -- (melompat, berenang, duduk). Arah jalan dari MoveDirection, supaya kecepatan kapal tidak ikut terhitung.
 local function stanceOf(
@@ -382,7 +394,7 @@ local function finish(root: BasePart, humanoid: Humanoid, force: LinearVelocity,
 	DashSkillSimulation.passEnemies(root.Parent :: Model, false)
 	put(root, "MoveHolding", false)
 	force.Enabled = false
-	humanoid.AutoRotate = true
+	-- AutoRotate dikembalikan PlayerModule sendiri di langkah berikutnya (sesuai RotationType).
 	if move then
 		stopClip(humanoid, move)
 	end
@@ -488,7 +500,11 @@ local function step(player: Player, dt: number)
 	if not set or not setName or not tool then
 		return
 	end
-	updateStride(humanoid, set, state ~= nil and state.Move.Walk == true and stance == set.Walk, stanceSpeed)
+	local striding = state ~= nil
+		and state.Move.Walk == true
+		and stance == set.Walk
+		and not MoveSimulation.isSideways(root, humanoid)
+	updateStride(humanoid, set, striding, stanceSpeed)
 
 	if attackPressed then
 		put(root, "MoveQueuedAt", now)

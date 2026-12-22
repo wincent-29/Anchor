@@ -50,11 +50,14 @@ local loaded: { [string]: boolean } = {}
 local function preloadStances()
 	local assets: { any } = {}
 	for _, set in Config.Moves :: any do
-		for _, stance in { "Idle", "Walk", "Stride", "Air" } do
+		for _, stance in { "Idle", "Walk", "Stride", "Air", "Aim" } do
 			if set[stance] then
 				table.insert(assets, MoveSimulation.animationOf(set[stance]))
 			end
 		end
+	end
+	for _, name in { "StrafeRight", "StrafeLeft", "DiagRight", "DiagLeft", "Shuffle" } do
+		table.insert(assets, MoveSimulation.animationOf((Config.Aim.Legs :: any)[name]))
 	end
 	task.spawn(function()
 		ContentProvider:PreloadAsync(assets)

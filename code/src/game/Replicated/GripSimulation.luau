@@ -1,0 +1,112 @@
+--!strict
+-- Tangan kiri menempel di gagang senjata dua tangan, BERSAMA (Server Authority). Klip animasi hanya menyimpan putaran
+-- sendi, jadi di avatar yang ukurannya lain tangan kiri akan lepas dari gagang; ArmIk menariknya kembali.
+-- Letak & kapan memegang: Config/GripTracks (dibuat assets/animations/source/grip_tracks.py).
+-- LeftHand > Attribute GripWeight (0..1) & GripOffset (terhadap tangan kanan), hanya ditulis di sini.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local GripTracks = require(ReplicatedStorage.Shared.Config.GripTracks)
+local Safe = require(ReplicatedStorage.Shared.Utils.Safe)
+local AimSimulation = require(script.Parent.AimSimulation)
+local ArmIk = require(script.Parent.ArmIk)
+local MoveSimulation = require(script.Parent.MoveSimulation)
+
+local STEP_PRIORITY = 2530 -- setelah AimSimulation
+local FOLLOW = 18 -- seberapa cepat bobot & letak berpindah antar klip (per detik)
+local OFF = 0.01
+
+local GripSimulation = {}
+
+local arms: { [Player]: ArmIk.Arm } = {} -- hanya simpanan rujukan sendi, bukan keadaan
+
+local function weightAt(keys: { { number } }, at: number): number
+	local previous = keys[1]
+	for _, key in keys do
+		if at < key[1] then
+			local span = key[1] - previous[1]
+			return if span > 0 then previous[2] + (key[2] - previous[2]) * (at - previous[1]) / span else key[2]
+		end
+		previous = key
+	end
+	return previous[2]
+end
+
+-- (track, bobot) klip yang sedang menggerakkan lengan pemain ini.
+local function current(owner: Player, root: BasePart, humanoid: Humanoid): (GripTracks.Track?, number)
+	local state = MoveSimulation.read(root)
+	if state then
+		local track = GripTracks[state.Move.Animation]
+		return track, if track then weightAt(track.Keys, state.Time) else 0
+	end
+	local _, set = MoveSimulation.setOf(owner)
+	local stance = (humanoid:GetAttribute("MoveIdle") or "") :: string
+	local asset = if set and set.Aim and stance ~= "" and AimSimulation.isLocked(humanoid) then set.Aim else stance
+	local track = GripTracks[asset]
+	return track, if track then track.Keys[1][2] else 0
+end
+
+local function armOf(owner: Player, character: Model): ArmIk.Arm?
+	local arm: ArmIk.Arm? = arms[owner]
+	if not arm or arm.Character ~= character then
+		arm = ArmIk.new(character)
+		arms[owner] = arm :: any
+	end
+	return arm
+end
+
+local function step(owner: Player, dt: number)
+	local character = owner.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local hand = character and character:FindFirstChild("LeftHand")
+	if not character or not humanoid or not root or not root:IsA("BasePart") or not hand then
+		return
+	end
+	local track, wanted = current(owner, root, humanoid)
+	local weight = (hand:GetAttribute("GripWeight") or 0) :: number
+	if not track and weight == 0 then
+		return
+	end
+	local blend = 1 - math.exp(-FOLLOW * dt)
+	local offset = (hand:GetAttribute("GripOffset") or CFrame.identity) :: CFrame
+	if track then
+		offset = if weight == 0 then track.Offset else offset:Lerp(track.Offset, blend)
+		hand:SetAttribute("GripOffset", offset)
+	end
+	weight += (wanted - weight) * blend
+	if weight < OFF and wanted == 0 then
+		weight = 0
+	end
+	hand:SetAttribute("GripWeight", weight)
+	local arm = if weight > 0 then armOf(owner, character) else nil
+	if arm then
+		ArmIk.solve(arm, offset, weight)
+	end
+end
+
+local initialized = false
+
+-- Panggil sekali di server dan sekali di klien.
+function GripSimulation.initialize()
+	if initialized then
+		return
+	end
+	initialized = true
+	Players.PlayerRemoving:Connect(function(owner)
+		arms[owner] = nil
+	end)
+	RunService:BindToSimulation(function(dt)
+		if RunService:IsServer() then
+			for _, owner in Players:GetPlayers() do
+				Safe.call("Grip", step, owner, dt)
+			end
+		else
+			step(Players.LocalPlayer, dt)
+		end
+	end, Enum.StepFrequency.Hz60, STEP_PRIORITY)
+end
+
+return GripSimulation

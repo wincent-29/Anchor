@@ -17,6 +17,7 @@ local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
 local EquippedTool = require(ReplicatedStorage.GameShared.EquippedTool)
 local MoveSimulation = require(ReplicatedStorage.GameShared.MoveSimulation)
 local ModelReach = require(ReplicatedStorage.GameShared.ModelReach)
+local AimState = require(script.Parent.Parent.AimState)
 local CombatClient = require(script.Parent.Parent.CombatClient)
 local GameInput = require(script.Parent.Parent.GameInput)
 local Text = require(script.Parent.Parent.Text)
@@ -54,8 +55,16 @@ local function keyboardMouse(): boolean
 	return UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
 end
 
+-- Bidikan mengikuti pointer mouse; selain itu (sentuh, gamepad, shiftlock) selalu tengah layar.
+local function aimsWithPointer(): boolean
+	return keyboardMouse() and not AimState.Locked
+end
+
 -- Pointer mouse di atas tombol / panel yang menangkap input (mis. DEV, Hotbar).
 local function pointerOverGui(): boolean
+	if not aimsWithPointer() then
+		return false
+	end
 	local location = UserInputService:GetMouseLocation() - GuiService:GetGuiInset()
 	for _, object in player:WaitForChild("PlayerGui"):GetGuiObjectsAtPosition(location.X, location.Y) do
 		if object.Active or object:IsA("GuiButton") then
@@ -87,9 +96,9 @@ local function anyMeleeTargetWithin(position: Vector3, distance: number): boolea
 	return false
 end
 
--- Sinar bidik dari kamera: dari pointer mouse, atau tengah layar untuk sentuh & gamepad.
+-- Sinar bidik dari kamera: dari pointer mouse atau tengah layar.
 local function aimRay(camera: Camera): Ray
-	if keyboardMouse() then
+	if aimsWithPointer() then
 		local location = UserInputService:GetMouseLocation()
 		return camera:ViewportPointToRay(location.X, location.Y)
 	end
@@ -154,13 +163,13 @@ local function onUse()
 	local tool = EquippedTool.info(player)
 	if tool and tool.Moves then
 		local alive = LocalCharacter.alive()
-		if alive and Panels.isFree() and not (keyboardMouse() and pointerOverGui()) then
+		if alive and Panels.isFree() and not pointerOverGui() then
 			pressAttack() -- boleh saat gerak sebelumnya belum selesai: simulasi mengingatnya sebentar
 		end
 		return
 	end
 	local root = canAct()
-	if not tool or not root or not Panels.isFree() or (keyboardMouse() and pointerOverGui()) then
+	if not tool or not root or not Panels.isFree() or pointerOverGui() then
 		return
 	end
 	if not (tool.Melee or tool.Ranged) then
@@ -204,7 +213,6 @@ local function update()
 	local armed = tool ~= nil and (tool.Melee ~= nil or tool.Ranged ~= nil)
 	local _, humanoid = LocalCharacter.alive()
 	local seated = humanoid == nil or humanoid.SeatPart ~= nil
-	local touch = not keyboardMouse()
 	attackButton.Visible = armed and not seated and UserInputService.PreferredInput == Enum.PreferredInput.Touch
 	if tool then
 		attackButton.Text = if tool.Ranged then Text.Weapon.Shoot else Text.Weapon.Attack
@@ -213,11 +221,11 @@ local function update()
 	local showCrosshair = tool ~= nil and tool.Ranged ~= nil and not seated
 	crosshair.Visible = showCrosshair
 	if showCrosshair then
-		if touch then
-			crosshair.Position = UDim2.fromScale(0.5, 0.5)
-		else
+		if aimsWithPointer() then
 			local location = UserInputService:GetMouseLocation()
 			crosshair.Position = UDim2.fromOffset(location.X, location.Y)
+		else
+			crosshair.Position = UDim2.fromScale(0.5, 0.5)
 		end
 	end
 end

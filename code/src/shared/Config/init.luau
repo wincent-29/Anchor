@@ -7,6 +7,7 @@ local Freeze = require(script.Parent.Utils.Freeze)
 return Freeze.deep({
 	AggressiveWave = require(script.AggressiveWaveConfig),
 	AICrew = require(script.AICrewConfig),
+	Aim = require(script.AimConfig),
 	Balancing = require(script.BalancingConfig),
 	Beacon = require(script.BeaconConfig),
 	Camera = require(script.CameraConfig),

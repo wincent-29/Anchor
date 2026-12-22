@@ -28,7 +28,7 @@ function CameraController:Init()
 end
 
 function CameraController:Start()
-	RunService:BindToRenderStep("FogCamera", Enum.RenderPriority.Camera.Value + 1, step)
+	RunService:BindToRenderStep("FogCamera", Enum.RenderPriority.Camera.Value + 2, step)
 end
 
 return CameraController

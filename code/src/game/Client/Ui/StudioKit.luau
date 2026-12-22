@@ -3,6 +3,7 @@
 -- Hanya satu panel alat yang terbuka pada satu waktu.
 
 local GameInput = require(script.Parent.Parent.GameInput)
+local Cursor = require(script.Parent.Cursor)
 
 export type Limits = { Default: number, Min: number, Max: number }
 
@@ -96,6 +97,7 @@ function StudioKit.opener(gui: ScreenGui, panel: GuiObject, text: string, row: n
 			other.Visible = false
 		end
 		panel.Visible = show
+		Cursor.hold("StudioKit", show)
 	end
 	local open = StudioKit.button(text, toggle)
 	open.AnchorPoint = Vector2.new(1, 0.5)

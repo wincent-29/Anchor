@@ -16,6 +16,7 @@ local Activity = require(script.Parent.Parent.Activity)
 local GameInput = require(script.Parent.Parent.GameInput)
 local Text = require(script.Parent.Parent.Text)
 local MapView = require(script.Parent.Parent.Ui.MapView)
+local Cursor = require(script.Parent.Parent.Ui.Cursor)
 
 local HudConfig = Config.GameHud
 local MinimapConfig = HudConfig.Minimap
@@ -108,6 +109,7 @@ end
 
 local function setOpen(open: boolean)
 	fullMap.Visible = open
+	Cursor.hold("Map", open)
 	if open then
 		drawGrid()
 	end

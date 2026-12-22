@@ -121,7 +121,7 @@ local function finish(character: Model, root: BasePart, humanoid: Humanoid, forc
 	local skill = ToolSkillsConfig[root:GetAttribute("SkillId") :: string]
 	root:SetAttribute("SkillPhase", "")
 	force.Enabled = false
-	humanoid.AutoRotate = true
+	-- AutoRotate dikembalikan PlayerModule sendiri di langkah berikutnya (sesuai RotationType).
 	setGroup(character, DashSkillSimulation.DashGroup, "Default")
 	local track = if skill then trackOf(humanoid, skill) else nil
 	if track and track.IsPlaying then

@@ -127,6 +127,7 @@ return {
 	Idle = "rbxassetid://91830471344160",
 	Walk = "rbxassetid://134903522138573",
 	Air = "rbxassetid://91357210896470",
+	Aim = "rbxassetid://102165389594524", -- lengan saja: selama membidik (tombol Aim)
 	Combo = { "Shoot" },
 	ComboReset = 1,
 

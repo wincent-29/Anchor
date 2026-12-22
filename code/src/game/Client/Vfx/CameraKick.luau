@@ -49,7 +49,7 @@ end
 local function ensure()
 	if not bound then
 		bound = true
-		RunService:BindToRenderStep("CameraKick", Enum.RenderPriority.Camera.Value + 3, step)
+		RunService:BindToRenderStep("CameraKick", Enum.RenderPriority.Camera.Value + 4, step)
 	end
 end
 

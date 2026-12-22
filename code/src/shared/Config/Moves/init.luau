@@ -74,6 +74,7 @@ export type MoveSet = {
 	Walk: string?, -- melangkah sambil memegang (berulang, digambar untuk 16 studs/dtk); kosong = jalan bawaan Roblox
 	Stride: string?, -- hanya kaki: dipakai saat gerak yang ber-Walk dilakukan sambil berjalan
 	Air: string?, -- hanya lengan: melompat, berenang, duduk
+	Aim: string?, -- hanya lengan & dada: senjata api selama membidik (shiftlock)
 	Combo: { string }, -- urutan ayunan biasa
 	ComboReset: number, -- dtk tanpa menyerang sebelum kembali ke ayunan pertama
 	Skill: Skill,

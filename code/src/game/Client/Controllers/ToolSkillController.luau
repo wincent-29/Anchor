@@ -208,7 +208,7 @@ function ToolSkillController:Start()
 		end
 		updateButton()
 	end)
-	RunService:BindToRenderStep("ToolSkillCamera", Enum.RenderPriority.Camera.Value + 2, stepCamera)
+	RunService:BindToRenderStep("ToolSkillCamera", Enum.RenderPriority.Camera.Value + 3, stepCamera)
 end
 
 return ToolSkillController

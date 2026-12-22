@@ -66,6 +66,8 @@ return {
 	Weapon = {
 		Attack = "Attack",
 		Shoot = "Shoot",
+		Aim = "Aim",
+		StopAim = "Lower",
 		Ammo = "%d",
 		SkillKey = "%s [%s]", -- nama skill, tombol keyboard / gamepad
 		SkillCooldown = "%.1f",

@@ -4,6 +4,13 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-20 — Monolith Beacon & Kabut Terdorong Keluar
+- **Tipe:** model + fitur + refactor (baru: `BeaconConfig`, `World/Monolith`, `Client/Beacons/{BeaconEffect,BeaconWave}`, `BeaconController`, `source/monolith.py`, `generators/Monolith.luau`, `assets/audio/world/`; diubah: `BeaconService`, `WorldService`, `IslandFog`, `WorldConfig`, `FortressPlan`).
+- **Keputusan user:** Beacon = menara suar batu polos tanpa ukiran, jangkar, atau kuningan; magis hanya saat menyala supaya terasa benar-benar mengusir kabut; Beacon Fortress pindah dari atap ke halaman bawah.
+- **Isi:** celah antar balok menyala bertahap selama tombol ditahan → hening 0,35 dtk → api, pilar cahaya, dan cincin yang melebar; kubah kabut kini terdorong keluar, bukan menyusut. Tampilan sepenuhnya di klien.
+- ***(AI)*:** Final Island 1,3× dan ungu; letak di Fortress `(-20, -32)`, kiri tangga besar; suara dibuat dari rumus.
+- **Teruji (Play 1 pemain):** tahan 3 dtk di Fortress sampai Layer 2 terbuka; nyala di pulau dilihat dari dalam dan dari laut; naik ke undakannya; 0 tumpukan. **Belum:** suara didengar langsung, tampilan Final Island, HP, 2+ pemain.
+
 ## 2026-12-19 — Retakan Universal Tingkat 1–5
 - **Tipe:** model + refactor (baru: `World/DamageMark`, `World/GateMarks`, `source/damage_mark{,_sheet}.py`, `generators/DamageMarks.luau`; dihapus: `World/HoleDisc`; diubah: `HullService`, `FortressService`, `FortGateService`, `HullConfig`, `FortressConfig`, `FortGatesConfig`).
 - **Keputusan user:** lubang bulat diganti satu desain retakan yang cocok di semua bahan dan dipakai di semua yang bisa di-repair; ukurannya mengikuti komponen (kapal kecil, tembok besar).

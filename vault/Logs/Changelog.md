@@ -6,6 +6,14 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 ---
 
 
+## 2026-12-22 — Audit Kode: Ketahanan, Bug Kecil, & Perapihan
+- **Tipe:** perbaikan + refactor, tanpa mengubah angka balancing atau tampilan (baru: `ServerBoot`, `ActionServer`, `Interaction`, `Utils/Safe`, `World/{Placement,WalkSpeed}`, `InteractionConfig`; pindah: `AssetStore` ke `Shared/Utils`; dihapus: `code/legacy`).
+- **Keputusan user:** pemain yang terputus menjatuhkan tool temuannya supaya bisa diambil kru. *(AI)*: di laut jatuh di dek kapal; tool bawaan tidak ikut jatuh; tool jatuhan tidak memberi amunisi bonus lagi.
+- **Data & sesi:** server menunggu simpan yang masih berjalan sebelum tutup; profil yang diambil server lain = pemain dikeluarkan; server live menolak pemain bila sistem wajibnya gagal dimuat; teleport balik ke Lobby yang gagal = kick.
+- **Ketahanan:** satu musuh, kapal, atau kru AI yang error tidak lagi mematikan loop semuanya.
+- **Bug:** Beacon tetap menyala bertahap selama masih ada yang menahan; statistik damage tidak menghitung kelebihan damage; timer isi ulang container lama tidak berlaku lagi; kapal wave boleh mundur lewat layer terkunci; kecepatan jalan (bawa peti, tumbang, panel DEV) tidak saling menimpa.
+- **Teruji (Play 1 pemain, Lobby & Main Game, 0 error skrip):** kemudi, meriam, tambal, ambil tool, container, Beacon, tumbang & bangkit, kapal tenggelam, wave, kru AI, tool jatuh di dek (ikut bergerak) dan saat pemain di laut. **Belum:** data & teleport di server live, 2+ pemain, kapal wave mundur di tepi layer, damage kandas, statistik damage, place design.
+
 ## 2026-12-20 — Showcase Sihir "Arcane Staff" di Place Design
 - **Tipe:** showcase, **bukan** fitur game (baru: `src/magiclab/`, `assets/vfx/`, `assets/audio/magic/`, `assets/audio/mixkit.py`, `assets/animations/Magic*`, `source/{animate,magic_moves}.py`; diubah: `design.project.json`, `cutlass_lunge.py`, `cutlass_mix.py`, `to_rbxmx.py`).
 - **Keputusan user:** tiru efek & SFX dua video selebay mungkin; 1 tongkat 5 jurus, suara gelap & berat, kilat layar persis video, di place design saja. Animasi, VFX, SFX, dan musuh organik masih tahap coba-coba; selera wajib dicatat di vault.
@@ -32,10 +40,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Perbaikan:** bagian yang hancur tidak lagi pulih gratis saat Workshop dibeli.
 - **Terpasang di Main Game** (`FortressKit` `91822365178312`), sekaligus tekstur hutan yang dulu belum terunggah (`assets/models/textures_fortress/`).
 - **Teruji (Play 1 pemain):** tahan `E` di Beacon → versi bersih, Layer 2 terbuka, HP tetap 1200; gerbang depan dibangun lagi dengan 10 Wood; 60 FPS di PC; 0 permukaan bertumpuk. **Belum:** HP, 2+ pemain, place design.
-
-## 2026-12-20 — Monolith Beacon & Kabut Terdorong Keluar
-- **Tipe:** model + fitur + refactor (baru: `BeaconConfig`, `World/Monolith`, `Client/Beacons/{BeaconEffect,BeaconWave}`, `BeaconController`, `source/monolith.py`, `generators/Monolith.luau`, `assets/audio/world/`; diubah: `BeaconService`, `WorldService`, `IslandFog`, `WorldConfig`, `FortressPlan`).
-- **Keputusan user:** Beacon = menara suar batu polos tanpa ukiran, jangkar, atau kuningan; magis hanya saat menyala supaya terasa benar-benar mengusir kabut; Beacon Fortress pindah dari atap ke halaman bawah.
-- **Isi:** celah antar balok menyala bertahap selama tombol ditahan → hening 0,35 dtk → api, pilar cahaya, dan cincin yang melebar; kubah kabut kini terdorong keluar, bukan menyusut. Tampilan sepenuhnya di klien.
-- ***(AI)*:** Final Island 1,3× dan ungu; letak di Fortress `(-20, -32)`, kiri tangga besar; suara dibuat dari rumus.
-- **Teruji (Play 1 pemain):** tahan 3 dtk di Fortress sampai Layer 2 terbuka; nyala di pulau dilihat dari dalam dan dari laut; naik ke undakannya; 0 tumpukan. **Belum:** suara didengar langsung, tampilan Final Island, HP, 2+ pemain.

@@ -1,16 +1,17 @@
 # Session Brief — Tour Guide untuk Agen Berikutnya
 
-> **Ditulis ulang:** 2026-12-20. Dimuat di setiap sesi, jadi **maksimal ±6 KB**. Detail sistem & jebakan: [[System_Notes]] (cari, jangan baca utuh). Modul siap pakai: [[Code_Map]]. Riwayat: [[Changelog]]. Aturan kerja: `AGENTS.md`.
+> **Ditulis ulang:** 2026-12-22. Dimuat di setiap sesi, jadi **maksimal ±6 KB**. Detail sistem & jebakan: [[System_Notes]] (cari, jangan baca utuh). Modul siap pakai: [[Code_Map]]. Riwayat: [[Changelog]].
 
 ## 1. Game Ini Apa
 Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar dengan satu kapal menaklukkan lautan hexagonal berlapis sambil mempertahankan Fortress sampai **Final Siege**. Arsitektur **2-Place**: **Lobby** (16 pemain) → **Main Game** (private server per kru). Indeks GDD: [[00_Start_Here]].
 
 ## 2. Posisi Sekarang
-- **Terakhir:** showcase sihir **Arcane Staff** di place design (`src/magiclab`, tekan Play lalu `1`–`5`), menunggu penilaian user. **Jangan dipasang ke Main Game.** Resep VFX/SFX-nya: [[Animation_VFX_SFX_Workflow]] 9.
+- **Terakhir:** audit & perapihan kode ([[Changelog]] 2026-12-22). Pola baru yang wajib dipakai (`ActionServer`, `Interaction`, `Safe`, `WalkSpeed`, `OnMember`): [[Code_Map]]. Pemain terputus menjatuhkan tool temuannya.
+- Showcase sihir **Arcane Staff** di place design (`src/magiclab`), menunggu penilaian user. **Jangan dipasang ke Main Game.** Resep: [[Animation_VFX_SFX_Workflow]] 9.
 - **Cutlass T1–T3 + Slash Dash** (skill T3, tombol `R`) terpasang di Main Game, menunggu penilaian user. Pedangnya dari panel DEV; angka di `ToolSkillsConfig`.
-- Fortress mulai **terbengkalai** (HP 40%, 4 gerbang hancur) dan langsung berganti ke versi bersih saat Beacon-nya menyala ([[Ship_and_Fortress]] 5, [[System_Notes]] "Fortress terbengkalai"). Model & tekstur hutan **sudah terpasang di Main Game**; menunggu penilaian user. **Contoh di place design masih model lama:** `pull` dulu, lalu `push(true)` + pasang ulang aset + `preview`.
+- Fortress mulai **terbengkalai** dan berganti ke versi bersih saat Beacon-nya menyala ([[System_Notes]] "Fortress terbengkalai"). Terpasang di Main Game; menunggu penilaian user. **Contoh di place design masih model lama:** `pull` dulu, lalu `push(true)` + pasang ulang aset + `preview`.
 - **Monolith Beacon** terpasang di Fortress (halaman bawah) & semua pulau ([[System_Notes]] "Beacon / monolith"); menunggu penilaian user, terutama suaranya. **Place design belum tahu letak Beacon yang baru:** sebelum dipakai lagi, `push(true)` dulu (bila `pull` menolak karena ada editan user, tanya user).
-- **Retakan universal** sudah terpasang di kapal, tembok, & gerbang (`World/DamageMark`, [[System_Notes]] "Tanda kerusakan"); menunggu penilaian user soal ukurannya.
+- **Retakan universal** (`World/DamageMark`) terpasang; menunggu penilaian user soal ukurannya.
 - Semua model wajib lolos `source/zfight.py` ([[World_Art_Rules]] 1.1); model Lobby & kapal belum diperiksa. Place ketiga `design` berisi Fortress yang bisa digeser user; bila user bilang **"sync"**, ikuti [[Rojo_and_MCP_Workflow]] 5. Meriam, Merchant, dan tiang bangunan masih greybox.
 - **Lobby, sudah jalan:** pulau & bangunan 3D, dermaga 16 slip, Play Menu + Staging + teleport ke Main Game, HUD, Shop 3D tab Ship (pembelian belum ada), Sprint.
 - **Lobby, belum ada:** NPC, data leaderboard & patung (`LB-17`), Training Dummy (`LB-18`), teleport `My Ship`/`Main Hub` (`LB-19`), pembelian di Shop.
@@ -23,10 +24,10 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 
 - **SESI BERIKUTNYA: tahap 2 Fortress (disetujui):** guard + hive mind + efek Barracks ke guard + guard menduduki meriam + pendaratan musuh otomatis saat wave ([[Entities_and_AI]] 1.2). **Tahap 3:** menyelamatkan guard di pulau.
 - **Animasi, VFX, SFX, musuh organik masih coba-coba:** setiap selera user dicatat di Log Gaya. **Cutlass:** Belum ada: model pedang, ayunan biasa (`GM-27`), sumber di pulau.
-- **Bila user minta revisi model Fortress:** cara & jebakannya di [[System_Notes]] (cari "Model Fortress"). SFX gerbang belum ada.
+- Revisi model Fortress: [[System_Notes]] "Model Fortress". SFX gerbang belum ada.
 - **Menunggu penilaian user** (rincian & file Config-nya di [[System_Notes]] 4): model Fortress, Shop 3D, kapal awal, laut, dunia Lobby, skala kru, kabut, combat, revive, Aggressive Wave, Crew AI, Cutlass, Arcane Staff.
 - **Butuh user:** keputusan juri AI pendengar untuk SFX (OpenRouter, berbayar); tes teleport live 1–2 pemain; batas pemain Main Game 50 → 8 di Creator Dashboard; titik spawn pulau dari `SPAWN POINTS`; formulir Shovel, Flintlock, component, dan Role ([[Content_Workflow]]).
-- **Belum dites:** 3+ pemain, HP & gamepad, mode selain Easy.
+- **Belum dites:** simpan data & teleport di server live setelah audit, 3+ pemain, HP & gamepad, mode selain Easy.
 - **Antrian agen:** `LB-18`, UI Hall of Fame (Figma, Style C), NPC Lobby, `LobbyStation` & `LB-19`. Urutan yang disepakati: guard → Final Siege → layout pulau Tipe 1 (dibuat di place design).
 - **Desain siap, belum ada kode:** Blacksmith & tier tool ([[Systems_and_UX]] 1.1), Shipwright Fortress ([[Ship_and_Fortress]] 5.1–5.2), tier tool menurut urutan pulau ([[Dynamic_Algorithms]] 3.4).
 

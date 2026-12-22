@@ -13,6 +13,8 @@
 | Animasi & modal UI final, suara UI | `Ui/HudMotion`, `Ui/UiSound` (otomatis) |
 | Remote baru | Daftar di `Net/Definitions`, ambil lewat `Net.event` / `Net.func` |
 | Validasi argumen klien, batasi spam | `Utils/Guard`, `Utils/RateLimiter` |
+| Loop panjang yang tidak boleh mati karena satu error | `Utils/Safe.call(label, fungsi, ...)`, panggil per benda |
+| Model final dari `ServerStorage.Assets` (server; nil = pakai greybox) | `Utils/AssetStore.find(folder, nama)` |
 | Tumpukan item & kapasitas slot | `Utils/Stacks` |
 | Zoom kamera, ombak, laut | `Utils/CameraZoom`, `Ocean/WaveMath`, `Ocean/OceanRenderer` |
 | Angka tuning | `Config/<Domain>Config` ([[Config_Design]]) |
@@ -35,7 +37,13 @@
 ## 3. Main Game, server & bersama (`src/game/Server/`, `src/game/Replicated/`)
 | Mau | Pakai |
 | :--- | :--- |
+| Boleh memakai benda ini? (setiap `ProximityPrompt.Triggered`) | `Interaction.canUse(player, posisi, jarakPrompt)` |
 | Cek pemain hidup, dekat, atau duduk | `World/CharacterCheck` |
+| RemoteFunction aksi pemain (batas spam, cek anggota, aman dari error) | `ActionServer.bind(namaRemote, HANDLERS)`; batas spam: `InteractionConfig.RateLimits` |
+| Siapkan sesuatu untuk setiap anggota kru | `GameSessionService:OnMember(callback)`; daftarnya: `GetMembers()` |
+| Tunggu kapal sesi muncul / kapal tenggelam | `ShipService:WaitForShip()` / sinyal `ShipService.Sunk` |
+| Ubah kecepatan jalan pemain | `World/WalkSpeed` (jangan menulis `Humanoid.WalkSpeed` langsung) |
+| Letakkan benda ringan di darat atau di dek kapal | `World/Placement` + `PropFactory.makeCarriable` |
 | Damage ke musuh / pemain / HP kapal | `CombatService` / `LifeService:Damage` / `ShipService:ChangeHealth` |
 | Tool yang dipegang pemain & Active Skill-nya (server & klien) | `GameShared/EquippedTool` (`info`, `skill`) |
 | Skill dash baru (tahan → lepas → melesat) | 1 entri di `ToolSkillsConfig` + `Skill = "<Nama>"` di `ToolsConfig`; gerak: `GameShared/DashSkillSimulation`, damage: `ToolSkillService` |
@@ -50,7 +58,6 @@
 | Titik spawn pulau, laut kosong | `World/IslandSpots`, `World/SeaFinder` |
 | Model benda, tool, meriam, musuh | `World/PropFactory`, `World/ToolFactory`, `World/CannonFactory`, `Enemies/EnemyFactory` |
 | Tulisan melayang di atas benda | `World/WorldLabel.create` |
-| Model final dari `ServerStorage.Assets` (nil = pakai greybox) | `World/AssetStore.find(folder, nama)` |
 | Area terbuka yang dibeli di Fortress, isinya bertambah tiap level | `World/BuildArea.create(nama, level, titik, ukuran, warna)` |
 | Bonus damage senjata kru | `Fort/CrewTraining.apply(damage)` (dipanggil setiap senjata baru) |
 | Cek permukaan bertumpuk (z-fighting) sebelum ekspor | `code/assets/models/source/zfight.py` `zcheck(mesh, balok)`, `game_box()` untuk Part yang hanya ada di game |
@@ -70,7 +77,7 @@
 | Sesuatu yang baru ada setelah Beacon Fortress menyala | `World/FortRestore.observe(fortress, function(restored) ... end)` |
 | Data ↔ Part yang bisa digeser user | `src/design/{PlanParts,PlanDiff}`, penulis file `tools/design_plan.py` ([[Rojo_and_MCP_Workflow]] 5) |
 | Memperlambat kapal musuh di suatu tempat | `EnemyShipService:AddSpeedModifier` |
-| Turun dari kursi di kapal bergerak | `World/SeatExit` |
+| Turun dari kursi di kapal bergerak | `World/SeatExit.leave`; lepas paksa: `.eject` |
 | Sasaran baru untuk musuh darat | `Enemies/Targets.addSource` |
 | Skala menurut ukuran kru | `CrewScaling` |
 | Persediaan seluruh kru | `Waves/CrewSupplies` |
@@ -85,7 +92,7 @@
 | Barang Shop Lobby | 1 entri `ShopConfig.Catalog` |
 | Alat di panel DEV | 1 entri `HANDLERS` di `DevService` + 1 tombol di `DevPanelController` |
 | Tab di panel SIM | 1 modul di `Simulations/` (kotak angka: `SimInput.number`) + `TABS` di `SimService` |
-| Sistem baru | 1 ModuleScript di `Services/` atau `Controllers/` dengan `Init`/`Start`; dimuat otomatis |
+| Sistem baru | 1 ModuleScript di `Services/` atau `Controllers/` dengan `Init`/`Start`; dimuat otomatis. Server tidak layak jalan tanpanya: `Critical = true` (`ServerShared/ServerBoot`) |
 
 ## 5. File Besar (pecah saat memang perlu diubah)
 `HudMotion`, `CrewService`, `CannonController`, `DevService`. **`ShipSimulation` jangan dipecah:** fisika kapal sensitif.

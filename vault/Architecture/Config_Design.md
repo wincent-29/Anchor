@@ -36,7 +36,8 @@ Setiap domain memiliki ModuleScript sendiri yang bisa dibaca Server (sumber otor
 | `MerchantConfig.luau`, `GoldConfig.luau` *(ada)* | Barang, harga, stok, letak merchant; aturan kirim Gold |
 | `EconomyAndBuffsConfig.luau` | Formula Pearl/EXP (`30/40/30`), Merchant reset (`300s`), Buffs, Monetisasi & Instant Revive (`10 Robux`) |
 | `DataConfig.luau` *(AI)* | DataStore: `StoreName`, `KeyPrefix` (`User_`), `SchemaVersion`, autosave, session lock & retry |
-| `LobbyConfig.luau` *(AI)* | Pengaturan Place Lobby (`MaxPlayers = 15`) |
+| `LobbyConfig.luau` *(AI)* | Pengaturan Place Lobby (`MaxPlayers = 16`) |
+| `InteractionConfig.luau` *(ada)* | Toleransi jarak server untuk semua tombol dunia & batas spam Remote |
 | `LifeConfig.luau` *(ada)* | Tumbang, revive, dan respawn pemain (durasi, jarak, HP setelah bangkit) |
 | `BalancingConfig.luau` | DDA cap (maks `10%`), Friendship Buff diminishing return, Cannon timing zones (`0.5–1.0x`, `1.1–1.3x`), `AggressiveWaveProximityRadius` |
 

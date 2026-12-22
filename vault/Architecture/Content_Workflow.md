@@ -9,7 +9,7 @@ Begitu user mengajak membuat atau melanjutkan konten (contoh: *"ayo lanjutkan pe
 ## 2. Alur Kerja
 | # | Langkah | Hasil | Berhenti? |
 |---|---|---|---|
-| 1 | **Formulir.** Gabungkan Formulir Umum + formulir jenisnya jadi satu blok siap salin. Isi dulu yang sudah diketahui dari vault, sisanya kosong. | Formulir di chat | **Tunggu isian user** |
+| 1 | **Formulir.** Gabungkan Formulir Umum + formulir jenisnya jadi satu blok siap salin. (Tool: cukup tabel 4.5.) Isi dulu yang sudah diketahui dari vault, sisanya kosong. | Formulir di chat | **Tunggu isian user** |
 | 2 | **Olah isian.** Baca `Catatan tambahan` (aturan di 2.1), lalu tulis ringkasan singkat: yang dipahami + pilihan *(AI)* untuk isian kosong. | Baris di `Content_Lists/` + aturan di `Design/` | Hanya bila ada yang saling bertentangan |
 | 3 | **Sketsa.** Lihat 2.2. Ukuran diambil dari Config & greybox yang sudah ada. | Lembar sketsa berlabel | **Tunggu persetujuan user** |
 | 4 | **Model final** di Blender ([[Asset_Pipeline]] D), memakai ukuran dari sketsa. | `.blend` + `.glb` + render | **Tunggu persetujuan user** |
@@ -133,25 +133,35 @@ Kemampuan khusus:
 Drop:
 ```
 ### 4.5 Tool & Senjata
-```
-Tema (pirate / fantasi, keduanya boleh sejak Mode Easy):
-Jenis (melee / ranged / utility):
-Fungsi utama:
-Kuat dibanding tool sejenis:
-Amunisi / batas pakai (Bullet / Arrow / charge / tanpa):
-Cepat / lambat dipakai:
-Efek khusus:
-Tier dasar (1 putih / 2 biru / 3 ungu):
-Beda serangan biasanya dari senjata lain:
-Kemampuan di tier dasar:
-Tiap upgrade menambah:
-Active skill, ada sejak didapat (tulis "tidak ada" kalau tanpa skill):
-Mastery di Tier 4 (yang berubah dari skill-nya):
-Cooldown skill (singkat / sedang / lama) & jumlah stack:
-Perubahan tampilan tiap tier:
-Gaya gerak, efek, & suara (contoh: tajam & cepat, tanpa air):
-```
-> Tool fantasi: bentuknya tetap cocok di dunia bajak laut dan tidak lebih kuat dari tool pirate setier. Baris `Fase` di Formulir Umum dihapus untuk tool. Tier maksimal 4, dan Tier 4 hanya dari upgrade ([[Systems_and_UX]] 1.1). Satu nama untuk semua tier; kode menambah `+N` sendiri. Biaya upgrade memakai angka umum di Config, kecuali user menulis lain di catatan.
+> **Bentuk tabel (permintaan user 2026-12-22):** satu baris = satu tool, kolomnya sama dengan daftar di [[Ship_Components_and_Tools]] 6.2, jadi isian langsung bisa dipindah. Formulir Umum (bagian 3) **tidak dipakai** untuk tool. Kirim hanya tabel jenis yang diminta.
+
+**Melee**
+
+| Tool | Tier | Serangan biasa | Active Skill (cooldown) | Mastery (Tier 4) | Inspirasi | Catatan |
+| :--- | :---: | :--- | :--- | :--- | :--- | :--- |
+| | | | | | | |
+
+**Ranged**
+
+| Tool | Tier | Jenis peluru | Jumlah per tembakan | Serangan biasa | Active Skill (cooldown) | Mastery (Tier 4) | Inspirasi | Catatan |
+| :--- | :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| | | | | | | | | |
+
+**Utility** (tanpa serangan biasa)
+
+| Tool | Tier | Active Skill (cooldown) | Tiap upgrade menambah | Mastery (Tier 4) | Inspirasi | Catatan |
+| :--- | :---: | :--- | :--- | :--- | :--- | :--- |
+| | | | | | | |
+
+**Cara isi** (kosong = terserah agen):
+- **Tier** = tier dasar: 1 putih, 2 biru, 3 ungu. Tier 4 hanya dari upgrade ([[Systems_and_UX]] 1.1). Tambah ✦ di nama bila fantasi.
+- **Jenis peluru** = `Bullet`, `Arrow`, `Cannonball`, charge (terisi sendiri), atau tanpa. **Jumlah** = yang terpakai sekali tembak. Skill tidak memakan peluru, kecuali ditulis.
+- **Serangan biasa** = cepat/lambat, jangkauan, dan satu sifat yang membedakannya dari senjata lain.
+- **Active Skill** = nama, yang terjadi, dan cooldown S / M / L. Tulis "2 stack" bila bisa disimpan dua kali, atau "tidak ada" bila tanpa skill.
+- **Mastery** = yang berubah dari skill-nya di Tier 4.
+- **Catatan** = bebas: gambar referensi, larangan, perubahan tampilan tiap tier, gaya gerak, efek, dan suara.
+
+**Bawaan tanpa ditanya:** damage naik tiap tier dan setara tool lain setier; satu model & satu nama untuk semua tier (`+N` otomatis); biaya upgrade memakai angka umum di Config; tool fantasi bentuknya cocok di dunia bajak laut dan tidak lebih kuat.
 ### 4.6 Event Laut
 ```
 Pemicu (acak / kondisi):
@@ -231,6 +241,7 @@ Bentuk saat dibawa (peti / gulungan / balok, dll.):
 | 2026-12-14 | Semua | Versi pertama |
 | 2026-12-14 | Kapal | `Jumlah layar` dan `Jumlah barrel` ditanya sejak awal, karena sketsa `StarterShip` direvisi soal itu |
 | 2026-12-22 | Tool & Senjata, Tier Tool | Sistem 4 tier +N: tier dasar, skill sejak didapat, dan Mastery di Tier 4. Isian "beda serangan biasa" ditambah supaya senjata tidak hanya beda di skill |
+| 2026-12-22 | Tool & Senjata | Diubah jadi tabel per jenis (Melee, Ranged, Utility) dengan kolom Tier, jenis & jumlah peluru, dan Inspirasi, atas permintaan user. Isian gaya gerak, efek, suara, dan tampilan pindah ke `Catatan` |
 | 2026-12-22 | Tool & Senjata | Pilihan amunisi (`Arrow`, charge) dan jumlah stack skill, dari catatan user untuk 25 tool baru |
 | 2026-12-20 | Tool & Senjata | Isian gaya gerak, efek, & suara ditambah karena terpaksa ditanyakan terpisah untuk Cutlass |
 | 2026-12-15 | Tool, Tier Tool (baru), Ship Component Sesi (baru) | Tool punya 3 tier dengan active skill opsional di Tier 3, dan kapal bisa diperkuat selama sesi. Isian "Tier & layer ditemukan" dihapus karena tier mengikuti urutan pulau |

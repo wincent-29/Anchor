@@ -55,48 +55,48 @@
 | Cutlass | 18 damage *(AI)* | 24 damage *(AI)* | 31 damage *(AI)* | 40 damage *(AI)* | **Slash Dash** (nama *(AI)*; keputusan user 2026-12-20, gaya Sea of Thieves): tahan min. 0,7 dtk → lepas → melesat lurus 28 stud *(AI)* sambil menebas; **menembus dan mengenai semua musuh di jalurnya**, lebar jalur ±7 stud *(AI)*, tiap musuh kena sekali. Sesudahnya membungkuk ±0,5 dtk *(AI)* dan tidak bisa menyerang. 40 / 54 / 70 / 90 damage per musuh menurut tier, cooldown 8 dtk *(AI)*. Tombol `R` / `L2` / tombol layar | Usul *(AI)*: mengalahkan musuh dengan Slash Dash = langsung bisa dash lagi | `[/] Greybox`: skill, animasi, & SFX jalan; Mastery belum; model pedang masih balok |
 
 ### 6.2 Tool Baru yang Disetujui (keputusan user 2026-12-22)
-> **Status semua baris:** `[ ] Draft`, belum ada kode, model, atau animasinya. Sebelum dikerjakan: formulir lengkap → sketsa ([[Content_Workflow]] 2). Aturan umum (skill, stack, peluru): [[Systems_and_UX]] 1 dan 1.1.
+> **Status semua baris:** `[ ] Draft`, belum ada kode, model, atau animasinya. Sebelum dikerjakan: damage per tier → sketsa ([[Content_Workflow]] 2). Kolomnya sama dengan formulir [[Content_Workflow]] 4.5. Aturan umum (skill, stack, peluru): [[Systems_and_UX]] 1 dan 1.1.
 > **Tier** = tier dasar. ✦ = fantasi. **Cooldown skill *(AI)*:** S ±6 dtk, M ±10, L ±18. Damage per tier ditentukan saat formulir, setara dengan tool lain setier. Nama bertanda *(AI)* boleh diganti user.
 
 **Melee**
 
-| Tool | Tier | Serangan biasa | Active Skill | Mastery (Tier 4) |
-| :--- | :---: | :--- | :--- | :--- |
-| Boarding Axe | 1 | Sedang; pukulan ke-3 lebih berat | **Cleave Down** (M *(AI)*): angkat kapak ±0,6 dtk dengan gerak melambat, lalu bacok lurus ke bawah. Kena 1 musuh, ±2× damage pukulan biasa, musuh kecil tersentak | Mengalahkan musuh dengan Cleave Down langsung mengisi penuh cooldown-nya |
-| Boarding Pike | 1 | Tusukan terjauh, tapi sempit | **Charge Forth** (M): lari menusuk, musuh terdorong di ujung tombak. Tahan = lebih jauh | Musuh yang menabrak dinding kena damage tambahan |
-| Dual Dagger | 1 | Tercepat dan terpendek; bonus damage dari belakang | **Crosscut Vault** (M): menebas silang sambil salto ke belakang, lalu tekan lagi untuk menerjang masuk kembali | Terjangan kedua mengenai semua musuh di jalurnya |
-| Captain's Greatsword | 1 | Lambat, tebasan lebar | **Lion Leap** (M): salto ke depan lalu membanting pedang | Tekan lagi saat mendarat untuk **sapuan mendatar** (sweep), bukan bantingan kedua |
-| Broken Anchor | 2 | Paling lambat; dorongan terbesar | **Anchor Drop** (L): putar jangkar, lempar, seret kembali bersama musuh, lalu **langsung disusul hantaman yang melempar musuh menjauh** | Jangkar menancap 2 dtk dan menahan musuh di sekitarnya sebelum ditarik |
-| Venom Dagger *(AI)* ✦ | 2 | Sangat cepat; racun menumpuk | **Venom Burst** (M): ledakkan semua racun sekaligus | Racun menular ke musuh terdekat |
-| Tidecaller Trident ✦ | 3 | Tusukan dengan cipratan kecil di ujung | **Riptide Throw** (M): lempar trident sampai menancap. Tekan lagi = meluncur ke sana di atas arus air dan menabrak semua musuh di jalur | Saat tiba, air meledak di sekitar pemain |
-| Emberbrand ✦ | 3 | Kecepatan sedang; pukulan ke-3 membakar | **Kindle** (L): bilah menyala 8 dtk dan tiap tebasan meninggalkan api | Tekan lagi untuk menghabiskan api dalam satu tebasan besar |
-| Glacier Maul ✦ | 3 | Berat; musuh melambat | **Frostquake** (L): **ayunkan palu ke bawah** (bukan hentakan kaki), jalur es merambat ke depan. Musuh yang kena **melambat gerak dan serangannya**, tidak membeku diam | Musuh yang terkena es pecah saat mati dan melukai sekitarnya |
-| Stormcleaver Halberd ✦ | 3 | Ayunan melingkar lebar | **Thunder Vault** (L): lompat, hilang dalam kilat, lalu jatuh di titik bidikan | Petir kedua menyusul di titik yang sama |
-| Soul Lantern Flail ✦ | 3 | Bola lentera berayun, arahnya melengkung | **Call the Drowned** (L): lepaskan isi lentera jadi roh awak yang bertarung 12 dtk. **Kekuatannya mengikuti meteran lentera (5 bar)**; tiap bar membuat lentera lebih terang dan efeknya lebih kuat. *(AI)* 1 musuh dikalahkan = 1 bar | Dua roh sekaligus |
+| Tool | Tier | Serangan biasa | Active Skill (cooldown) | Mastery (Tier 4) | Inspirasi |
+| :--- | :---: | :--- | :--- | :--- | :--- |
+| Boarding Axe | 1 | Sedang; pukulan ke-3 lebih berat | **Cleave Down** (M *(AI)*): angkat kapak ±0,6 dtk dengan gerak melambat, lalu bacok lurus ke bawah. Kena 1 musuh, ±2× damage pukulan biasa, musuh kecil tersentak | Mengalahkan musuh dengan Cleave Down langsung mengisi penuh cooldown-nya | Ide user |
+| Boarding Pike | 1 | Tusukan terjauh, tapi sempit | **Charge Forth** (M): lari menusuk, musuh terdorong di ujung tombak. Tahan = lebih jauh | Musuh yang menabrak dinding kena damage tambahan | Charge Forth (Elden Ring) |
+| Dual Dagger | 1 | Tercepat dan terpendek; bonus damage dari belakang | **Crosscut Vault** (M): menebas silang sambil salto ke belakang, lalu tekan lagi untuk menerjang masuk kembali | Terjangan kedua mengenai semua musuh di jalurnya | Ide user |
+| Captain's Greatsword | 1 | Lambat, tebasan lebar | **Lion Leap** (M): salto ke depan lalu membanting pedang | Tekan lagi saat mendarat untuk **sapuan mendatar** (sweep), bukan bantingan kedua | Lion's Claw (Elden Ring) + ide user |
+| Broken Anchor | 2 | Paling lambat; dorongan terbesar | **Anchor Drop** (L): putar jangkar, lempar, seret kembali bersama musuh, lalu **langsung disusul hantaman yang melempar musuh menjauh** | Jangkar menancap 2 dtk dan menahan musuh di sekitarnya sebelum ditarik | Obsidiron Hammer (99 Nights) + ide user |
+| Venom Dagger *(AI)* ✦ | 2 | Sangat cepat; racun menumpuk | **Venom Burst** (M): ledakkan semua racun sekaligus | Racun menular ke musuh terdekat | Poison Claws (99 Nights) |
+| Tidecaller Trident ✦ | 3 | Tusukan dengan cipratan kecil di ujung | **Riptide Throw** (M): lempar trident sampai menancap. Tekan lagi = meluncur ke sana di atas arus air dan menabrak semua musuh di jalur | Saat tiba, air meledak di sekitar pemain | Ide user |
+| Emberbrand ✦ | 3 | Kecepatan sedang; pukulan ke-3 membakar | **Kindle** (L): bilah menyala 8 dtk dan tiap tebasan meninggalkan api | Tekan lagi untuk menghabiskan api dalam satu tebasan besar | Infernal Sword (99 Nights) |
+| Glacier Maul ✦ | 3 | Berat; musuh melambat | **Frostquake** (L): **ayunkan palu ke bawah** (bukan hentakan kaki), jalur es merambat ke depan. Musuh yang kena **melambat gerak dan serangannya**, tidak membeku diam | Musuh yang terkena es pecah saat mati dan melukai sekitarnya | Hoarfrost Stomp (Elden Ring) + ide user |
+| Stormcleaver Halberd ✦ | 3 | Ayunan melingkar lebar | **Thunder Vault** (L): lompat, hilang dalam kilat, lalu jatuh di titik bidikan | Petir kedua menyusul di titik yang sama | Electrocutioner (Dead Rails) |
+| Soul Lantern Flail ✦ | 3 | Bola lentera berayun, arahnya melengkung | **Call the Drowned** (L): lepaskan isi lentera jadi roh awak yang bertarung 12 dtk. **Kekuatannya mengikuti meteran lentera (5 bar)**; tiap bar membuat lentera lebih terang dan efeknya lebih kuat. *(AI)* 1 musuh dikalahkan = 1 bar | Dua roh sekaligus | Jade Sword (Dead Rails), Revenant (Nightreign) + ide user |
 
 **Ranged** (tidak memakan peluru saat skill, kecuali Volley Gun)
 
-| Tool | Tier | Peluru | Serangan biasa | Active Skill | Mastery (Tier 4) |
-| :--- | :---: | :--- | :--- | :--- | :--- |
-| Blunderbuss | 1 | 2 `Bullet` | Area **kerucut**: makin jauh makin lebar, damage makin kecil. Tidak menghitung peluru satu per satu | **Powder Kick** (M): tembakan yang melempar musuh dan mendorong pemain mundur | Bisa dipakai di udara sebagai lompatan kedua, dan punya **2 stack** |
-| Marksman Musket | 1 | 1 `Bullet` | Sangat jauh, isi ulang lama | **Hunter's Mark** (M): tandai titik lemah; seluruh kru +10% damage ke sasaran | Tanda pindah ke musuh berikutnya saat sasaran mati |
-| Throwing Knives | 1 | 1 pisau, tanpa resource | Pisau **menembus musuh** dan baru berhenti saat kena lingkungan. Kembali otomatis ±1 dtk *(AI)* setelah semua pisau habis dilempar | **Recall** (S): tarik pisau lebih awal. Saat kembali pisau menebas musuh di jalurnya dan **menembus lingkungan**. Cooldown baru dimulai setelah pisau kembali (juga yang otomatis); selama itu pisau belum bisa dilempar | Membawa **3 pisau** |
-| Hunter's Bow *(AI)* | 1 | 1 `Arrow` | Tembakan cepat, racun ringan | **Lure Arrow** *(AI)* (M): musuh menyerbu titik panah, bukan kru | Panah meledak saat waktunya habis |
-| Twin Pistols | 2 | 1 `Bullet` per tembakan | Dua tembakan cepat | **Deadeye Roll** (S): berguling lalu menembak dua musuh terdekat | **2 stack** |
-| Siege Crossbow | 2 | 1 `Arrow` | Baut melengkung berat, isi ulang lambat | **Powder Bolt** (M): baut menancap lalu meledak setelah 1,5 dtk | **2 stack** |
-| Storm Petrel Bow | 2 | 1 `Arrow` | Tahan untuk lebih kuat | **Falling Rain** (L): hujan panah di satu area | Hujan mengikuti bidikan |
-| Volley Gun | 2 | `Bullet`, sesuai laras yang dilepas | Tujuh laras; tahan untuk melepas lebih banyak | **Endless Volley** *(AI)* (L): **7 detik tanpa isi ulang**. Tetap memakan `Bullet` | Selama skill, tembakan lebih cepat (tetap memakan `Bullet`) |
-| Tempest Pistol ✦ | 3 | 1 `Bullet` | Listrik menyambar 1 musuh di dekat sasaran | **Lightning Rod** (L): tembakkan tiang yang menyambar musuh di sekitarnya | Menembak tiang memicu sambaran besar |
-| Wraith Rifle ✦ | 3 | 2 `Bullet` | Peluru roh menembus semua musuh | **Phantom Line** (M): peluru meninggalkan garis roh yang meledak setelah 1 dtk | **2 stack** |
-| Siren Trident *(AI)* ✦ | 3 | Charge, terisi sendiri pelan-pelan | Gelembung sihir; tahan = besar tapi lambat | **Tempest Chorus** *(AI)* (L): angkat trident ke atas; selama 3,5 dtk menembakkan **15 proyektil sihir** beruntun ke musuh **acak** di sekitar | Skill berlangsung **lebih lama**: 5 dtk *(AI)*, irama tembakan sama, jadi ±21 proyektil |
+| Tool | Tier | Jenis peluru | Jumlah per tembakan | Serangan biasa | Active Skill (cooldown) | Mastery (Tier 4) | Inspirasi |
+| :--- | :---: | :--- | :--- | :--- | :--- | :--- | :--- |
+| Blunderbuss | 1 | `Bullet` | 2 | Area **kerucut**: makin jauh makin lebar, damage makin kecil. Tidak menghitung peluru satu per satu | **Powder Kick** (M): tembakan yang melempar musuh dan mendorong pemain mundur | Bisa dipakai di udara sebagai lompatan kedua, dan punya **2 stack** | Blunderbuss (Sea of Thieves), Tactical Shotgun (99 Nights) |
+| Marksman Musket | 1 | `Bullet` | 1 | Sangat jauh, isi ulang lama | **Hunter's Mark** (M): tandai titik lemah; seluruh kru +10% damage ke sasaran | Tanda pindah ke musuh berikutnya saat sasaran mati | Ironeye (Nightreign), Eye of Reach (Sea of Thieves) |
+| Throwing Knives | 1 | Tanpa (pisau sendiri) | 1 pisau; bawaan 1, Mastery 3 | Pisau **menembus musuh** dan baru berhenti saat kena lingkungan. Kembali otomatis ±1 dtk *(AI)* setelah semua pisau habis dilempar | **Recall** (S): tarik pisau lebih awal. Saat kembali pisau menebas musuh di jalurnya dan **menembus lingkungan**. Cooldown baru dimulai setelah pisau kembali (juga yang otomatis); selama itu pisau belum bisa dilempar | Membawa **3 pisau** | Throwing Knives (Sea of Thieves) + ide user |
+| Hunter's Bow *(AI)* | 1 | `Arrow` | 1 | Tembakan cepat, racun ringan | **Lure Arrow** *(AI)* (M): musuh menyerbu titik panah, bukan kru | Panah meledak saat waktunya habis | Lure Dart (Sea of Thieves) |
+| Twin Pistols | 2 | `Bullet` | 1 | Dua tembakan cepat | **Deadeye Roll** (S): berguling lalu menembak dua musuh terdekat | **2 stack** | Double Barrel Pistol (Sea of Thieves) |
+| Siege Crossbow | 2 | `Arrow` | 1 | Baut melengkung berat, isi ulang lambat | **Powder Bolt** (M): baut menancap lalu meledak setelah 1,5 dtk | **2 stack** | Crossbow (99 Nights), Black Powder Dart (Sea of Thieves) |
+| Storm Petrel Bow | 2 | `Arrow` | 1 | Tahan untuk lebih kuat | **Falling Rain** (L): hujan panah di satu area | Hujan mengikuti bidikan | Rain of Arrows (Elden Ring) |
+| Volley Gun | 2 | `Bullet` | 1 per laras, 1–7 *(AI)* | Tujuh laras; tahan untuk melepas lebih banyak | **Endless Volley** *(AI)* (L): **7 detik tanpa isi ulang**. Tetap memakan `Bullet` | Selama skill, tembakan lebih cepat (tetap memakan `Bullet`) | Maxim Gun (Dead Rails) + ide user |
+| Tempest Pistol ✦ | 3 | `Bullet` | 1 | Listrik menyambar 1 musuh di dekat sasaran | **Lightning Rod** (L): tembakkan tiang yang menyambar musuh di sekitarnya | Menembak tiang memicu sambaran besar | Electrocutioner (Dead Rails) |
+| Wraith Rifle ✦ | 3 | `Bullet` | 2 | Peluru roh menembus semua musuh | **Phantom Line** (M): peluru meninggalkan garis roh yang meledak setelah 1 dtk | **2 stack** | Ghost Crossbow (99 Nights) |
+| Siren Trident *(AI)* ✦ | 3 | Charge (terisi sendiri) | 1 kecil, 2 sedang, 3 besar *(AI)* | Gelembung sihir; tahan = besar tapi lambat | **Tempest Chorus** *(AI)* (L): angkat trident ke atas; selama 3,5 dtk menembakkan **15 proyektil sihir** beruntun ke musuh **acak** di sekitar | Skill berlangsung **lebih lama**: 5 dtk *(AI)*, irama tembakan sama, jadi ±21 proyektil | Trident of Dark Tides (Sea of Thieves) + ide user |
 
 **Utility** (tanpa fungsi dasar: menekan tombol serang = langsung memakai Active Skill)
 
-| Tool | Tier | Active Skill | Tiap upgrade *(AI)* | Mastery (Tier 4) |
-| :--- | :---: | :--- | :--- | :--- |
-| War Horn | 1 | **Rally** (L): kru di sekitar bergerak lebih **cepat** dan **defense naik** selama 8 dtk | Radius dan lama | Rally juga mempercepat revive |
-| Storm Lantern ✦ | 3 | **Flare** (L): semua musuh dalam radius jadi **lebih rapuh** (menerima damage lebih besar dari seluruh kru) | Radius | Menyala otomatis walau lentera tidak dipegang, selama ada di Hotbar |
-| Mermaid's Harp ✦ | 3 | **Healing Tide** *(AI)* (L): gelombang air bercahaya menyebar dan memulihkan semua kru yang dilewati | Jumlah pulih | Kru tumbang yang dilewati gelombang **langsung bangkit** |
+| Tool | Tier | Active Skill (cooldown) | Tiap upgrade *(AI)* | Mastery (Tier 4) | Inspirasi |
+| :--- | :---: | :--- | :--- | :--- | :--- |
+| War Horn | 1 | **Rally** (L): kru di sekitar bergerak lebih **cepat** dan **defense naik** selama 8 dtk | Radius dan lama | Rally juga mempercepat revive | Ide AI |
+| Storm Lantern ✦ | 3 | **Flare** (L): semua musuh dalam radius jadi **lebih rapuh** (menerima damage lebih besar dari seluruh kru) | Radius | Menyala otomatis walau lentera tidak dipegang, selama ada di Hotbar | Ide AI + ide user |
+| Mermaid's Harp ✦ | 3 | **Healing Tide** *(AI)* (L): gelombang air bercahaya menyebar dan memulihkan semua kru yang dilewati | Jumlah pulih | Kru tumbang yang dilewati gelombang **langsung bangkit** | Ide user |
 
 - **Iron Jaw Trap bukan tool**, melainkan resource ([[Systems_and_UX]] 1).
 - *(AI)* Kedua trident wajib beda siluet dan warna supaya tidak tertukar.

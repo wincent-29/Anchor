@@ -6,7 +6,7 @@
 Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar dengan satu kapal menaklukkan lautan hexagonal berlapis sambil mempertahankan Fortress sampai **Final Siege**. Arsitektur **2-Place**: **Lobby** (16 pemain) → **Main Game** (private server per kru). Indeks GDD: [[00_Start_Here]].
 
 ## 2. Posisi Sekarang
-- **Terakhir:** audit & perapihan kode ([[Changelog]] 2026-12-22). Pola baru yang wajib dipakai (`ActionServer`, `Interaction`, `Safe`, `WalkSpeed`, `OnMember`): [[Code_Map]]. Pemain terputus menjatuhkan tool temuannya.
+- **Terakhir:** aturan baku animasi, VFX, cahaya, SFX gaya Elden Ring & Nightreign ([[Combat_Feel_Rules]]), **baru di vault, belum ada kodenya**. Pola kode wajib (`ActionServer`, `Interaction`, `Safe`, `WalkSpeed`, `OnMember`): [[Code_Map]].
 - Showcase sihir **Arcane Staff** di place design (`src/magiclab`), menunggu penilaian user. **Jangan dipasang ke Main Game.** Resep: [[Animation_VFX_SFX_Workflow]] 9.
 - **Cutlass + Slash Dash** (tombol `R`, semua tier) ditemukan di pulau; menunggu penilaian user. Angka di `ToolsConfig` & `ToolSkillsConfig`.
 - Fortress mulai **terbengkalai** dan berganti ke versi bersih saat Beacon-nya menyala ([[System_Notes]] "Fortress terbengkalai"). Terpasang di Main Game; menunggu penilaian user. **Contoh di place design masih model lama:** `pull` dulu, lalu `push(true)` + pasang ulang aset + `preview`.
@@ -24,6 +24,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 
 - **SESI BERIKUTNYA: tahap 2 Fortress (disetujui):** guard + hive mind + efek Barracks ke guard + guard menduduki meriam + pendaratan musuh otomatis saat wave ([[Entities_and_AI]] 1.2). **Tahap 3:** menyelamatkan guard di pulau.
 - **Animasi, VFX, SFX, musuh organik masih coba-coba:** setiap selera user dicatat di Log Gaya. **Cutlass** belum punya model pedang & ayunan biasa (`GM-27`).
+- **Usulan, tunggu persetujuan user:** kolam lampu efek + `VfxConfig`, lalu pasang di meriam, pukulan kena, dan Slash Dash ([[Combat_Feel_Rules]] 8).
 - Revisi model Fortress: [[System_Notes]] "Model Fortress". SFX gerbang belum ada.
 - **Menunggu penilaian user** (rincian & file Config-nya di [[System_Notes]] 4): model Fortress, Shop 3D, kapal awal, laut, dunia Lobby, skala kru, kabut, combat, revive, Aggressive Wave, Crew AI, Cutlass, Arcane Staff.
 - **Butuh user:** keputusan juri AI pendengar untuk SFX (OpenRouter, berbayar); tes teleport live 1–2 pemain; batas pemain Main Game 50 → 8 di Creator Dashboard; titik spawn pulau dari `SPAWN POINTS`; pilihan Mastery Cutlass; formulir skill Flintlock, component, dan Role ([[Content_Workflow]]).

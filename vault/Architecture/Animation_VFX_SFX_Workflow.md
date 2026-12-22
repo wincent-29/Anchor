@@ -2,11 +2,12 @@
 
 > **Status:** dipakai mulai 2026-12-20 (permintaan user), terus diperbaiki lewat **Log Gaya** di bagian 7.
 > **Wajib dibaca** sebelum membuat animasi karakter/senjata, VFX serangan, atau SFX apa pun di dunia game.
+> **Seperti apa hasil akhirnya (waktu, cahaya, warna, lapisan): [[Combat_Feel_Rules]]**, aturan baku bergaya Elden Ring & Nightreign. Baca dulu; file ini hanya cara mengerjakannya.
 > **Masih tahap coba-coba** (user, 2026-12-20): animasi, VFX, SFX, dan model musuh organik (bukan kapal). Setiap selera baru user wajib masuk Log Gaya (bagian 7), supaya agen berikutnya tidak mulai dari nol atau meminta referensi lagi.
 > Terkait: [[Asset_Pipeline]] C | [[Content_Workflow]] | [[Ship_Components_and_Tools]] 6.1 | bedah video sumbernya: [[Ref_Combat_VFX_and_SFX_Videos]] (untuk user)
 
 ## 1. Prinsip
-1. **Animasi dan SFX tidak boleh gagal; VFX hanya pendukung** (keputusan user). Aksi harus sudah enak dilihat dan didengar saat semua partikel dimatikan.
+1. **Animasi dan SFX tidak boleh gagal** (keputusan user): aksi harus sudah enak dilihat dan didengar saat semua partikel dimatikan. **VFX juga wajib terasa dan menerangi sekitarnya** (user, 2026-12-22), tetap dalam batas [[Combat_Feel_Rules]] 3.5 & 7.
 2. **Satu sumber waktu.** Semua momen ditulis sekali di `BEAT`. Animasi, VFX, SFX, dan damage memakai angka yang sama.
 3. **Agen tidak bisa mendengar, jadi suara diukur, bukan ditebak.** Telinga user adalah penilai terakhir.
 4. **Suara = lapisan rekaman, bukan satu suara jadi.** Suara dari rumus (sinus + derau) dilarang untuk aksi: user menilainya terlalu kelihatan buatan.
@@ -32,7 +33,7 @@ Susunan dasar semua serangan: **Ancang-ancang → Hentakan → Kena → Jeda →
 | Ancang-ancang | 0,2–0,8 dtk | Bersiap; badan bergerak **berlawanan** arah serangan |
 | Hentakan | 0,05–0,2 dtk | Secepat mungkin; tubuh memanjang ke arah serangan |
 | Kena | 1 frame | Suara paling keras, kilat maks 3–5 frame |
-| Jeda kena (*hitstop*) | 0,04–0,08 dtk | Semua diam, pukulan terasa berat |
+| Jeda kena (*hitstop*) | 0,08 dtk; beruntun 0,03–0,04 | Semua diam, pukulan terasa berat. Sama untuk semua berat senjata ([[Combat_Feel_Rules]] 2.2) |
 | Pulih | 0,3–0,6 dtk | Badan lewat sedikit, melambat, baru kembali siaga |
 
 **Contoh jadi: `CutlassLunge` v2** (detik): `ChargeStart 0,20` → `Charged 0,85` → `Release 0,95` → `Hit 1,08` / `Hit2 1,15` / `Hit3 1,22` → `DashEnd 1,32` → `Recover 1,48` → `Rise 1,85` → `End 2,35`. Jarak 28 stud.
@@ -114,8 +115,8 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 ## 6. VFX & Pemasangan di Roblox
 **Urutan satu hantaman:** kilat putih 2–5 frame → warna utama mengembang → cincin / percikan keluar → asap atau debu gelap yang paling lama hilang.
 
-- **Ringan untuk HP *(AI)*:** maks 1 `Trail` + 3 `ParticleEmitter` per serangan, `Emit(n)` sekali (bukan `Rate`), total ≤ 40 partikel, tekstur ≤ 256 px, tanpa `PointLight`. Pemain jauh > 80 stud cukup trail dan suara.
-- **Kamera *(AI)*:** getar ≤ 0,3 stud selama ±0,25 dtk dan `FieldOfView` +6, hanya untuk pelaku. Tanpa kilat satu layar penuh (mata anak-anak). Pengecualian hanya showcase Magic Lab (bagian 9).
+- **Cahaya & anggaran:** tingkat lampu L0–L4, jumlah partikel, dan jarak ada di [[Combat_Feel_Rules]] 3 (menggantikan aturan lama "tanpa `PointLight`"). Tetap berlaku: `Emit(n)` sekali (bukan `Rate`), maks 1 `Trail`, tekstur ≤ 256 px.
+- **Kamera *(AI)*:** getar ≤ 0,3 stud selama ±0,25 dtk dan `FieldOfView` +6, hanya untuk pelaku; tebasan biasa tanpa getar. Tanpa kilat satu layar penuh (mata anak-anak). Pengecualian hanya showcase Magic Lab (bagian 9).
 - **Animasi ke Roblox:** `source/to_rbxmx.py <json> <out.rbxmx>` → unggah lewat Open Cloud (`assetType: Animation`, `contentType: model/x-rbxm`; `model/x-rbxmx` ditolak walau filenya `.rbxmx`). Terbukti sama persis dengan pratinjau Blender.
 - **Waktu dari simulasi, bukan penanda klip:** posisi klip, suara, dan efek dihitung dari Attribute `SkillPhase` + `SkillStartAt`, jadi semuanya tetap serempak walau ada koreksi server.
 - **Muat klip & suara saat senjatanya mulai dipegang;** tanpa itu animasi pertama terlambat ±0,4 dtk.
@@ -137,6 +138,7 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 2026-12-20 | Cutlass Lunge `v2` | "oke sudah cocok" | **Gaya ini jadi patokan serangan jarak dekat berikutnya:** ancang-ancang jelas, hentakan sangat cepat, sabetan beruntun makin tinggi, jeda berat di akhir |
 | 2026-12-20 | Arcane Staff (showcase) | "sekeren2nya dan selebay2nya persis efeknya dan sfxnya sama dengan video"; "buat showcase kemampuanmu doang" | Untuk showcase boleh sangat ramai (bagian 9). **Tidak mengubah** aturan VFX ringan di game |
 | 2026-12-20 | Arcane Staff (interview) | 1 item 5 jurus; SFX kupu-kupu "gelap & berat"; kilat layar "persis seperti video"; dipasang di Place Design | Sihir gelap = ledakan bernada rendah + sayap + api, bukan denting manis. Petir = retakan tajam + dengung Tesla |
+| 2026-12-22 | Umum | "design ketiga komponen kita akan mengikuti secara baku" Elden Ring & Nightreign, "terutama bagian vfxnya yang setiap efek terasa dan memberikan lighting" | [[Combat_Feel_Rules]] jadi aturan baku. Efek menyala wajib membawa lampu; VFX bukan lagi sekadar pendukung, tetapi tetap tidak menutupi musuh dan ringan di HP |
 
 **Versi yang dikirim**
 | Aset | Versi | Status |

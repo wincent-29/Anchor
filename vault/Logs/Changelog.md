@@ -6,6 +6,13 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 ---
 
 
+## 2026-12-22 — Aturan Baku Animasi, VFX, Cahaya, & SFX (acuan Elden Ring + Nightreign)
+- **Tipe:** desain, belum ada kode (baru: [[Combat_Feel_Rules]]; diubah: [[Animation_VFX_SFX_Workflow]], `AGENTS.md`, [[00_Start_Here]]).
+- **Keputusan user:** animasi, VFX, dan SFX mengikuti Elden Ring & Nightreign secara baku; setiap efek harus terasa dan menerangi sekitarnya. Menggantikan aturan lama "tanpa `PointLight`" dan "VFX hanya pendukung".
+- **Isi:** waktu serangan & jeda kena dari data game, tingkat cahaya L0–L4, lapisan & fase efek, palet, sistem suara per bahan, tabel serempak, batas kilat, daftar periksa, dan efek lama yang belum patuh.
+- ***(AI)*:** semua angka lampu, anggaran partikel, pengali siang, dan palet; nilai lampu asli Elden Ring tidak dipublikasikan.
+- **Diperiksa:** wawancara tim efek FromSoftware dibaca langsung; jeda kena & waktu serangan dihitung ulang dari datanya; batas `Range` 120 diukur di Studio. **Belum:** angka lampu dicoba di game, siang/malam, dan HP.
+
 ## 2026-12-22 — Tool 4 Tier (+N), Skill Sejak Awal, & Jumlah Tool per Pemain
 - **Tipe:** fitur + desain (baru: `ToolDropService`, `World/ToolRoller`; ditulis ulang: `ToolsConfig`; diubah: `ToolSkillsConfig`, `IslandContentConfig`, `CrewScalingConfig`, `CrewScaling`, `IslandContentService`, `IslandPlanner`, `HotbarService`, `ToolFactory`, `ToolPickupService`, `ToolSkillService`, `PropFactory`, `InventoryHudController`, `LootSim`, `MapSampler`).
 - **Keputusan user:** 4 tier (putih, biru, ungu, emas) dengan tier dasar per senjata dan +N per upgrade; skill sejak senjata didapat; Mastery di T4; T4 hanya dari upgrade; biaya T1 → T4 10 material + 575 Gold; jumlah tool = rata-rata pulau × (1 + 0,5 × (pemain − 1)).
@@ -34,9 +41,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Isi:** tahan `R` / `L2` / tombol layar → lepas → melesat 28 stud menembus semua musuh. 1 animasi + 7 suara diunggah; jejak bilah, debu, percikan, getar & FOV ringan; tombol dengan cooldown.
 - ***(AI)*:** 70 damage, cooldown 8 dtk, damage Cutlass 18 / 24 / 31; dilepas terlalu cepat = tetap menebas begitu penuh; pedang baru bisa didapat dari panel DEV.
 - **Teruji (Play 1 pemain):** menempuh 27,9 stud, 3 Skeleton kena dalam satu dash dengan 3 suara, cooldown menolak, ganti tool membatalkan, jalan di kapal diam & melaju. **Belum:** didengar langsung, HP & gamepad, 2+ pemain.
-
-## 2026-12-20 — Workflow Animasi, VFX, & SFX + Pratinjau Cutlass Lunge
-- **Tipe:** desain + aset, belum ada kode game (baru: [[Animation_VFX_SFX_Workflow]], [[Ref_Combat_VFX_and_SFX_Videos]], `assets/animations/`, `assets/audio/weapon/`).
-- **Keputusan user:** animasi & SFX diutamakan, VFX ringan; Active Skill Cutlass Tier 3 = slash dash gaya Sea of Thieves yang menembus semua musuh di jalurnya (`v1` berupa tusukan ditolak), baja + debu + percikan tanpa air, suara tajam & cepat; ElevenLabs paket gratis hanya untuk mencari gaya; setiap revisi dicatat di Log Gaya.
-- **Isi:** animasi R15 dari pose + IK, suara dirakit dari rekaman ElevenLabs lalu diukur, video pratinjau `CutlassLunge_v2.mp4` (3 boneka, 28 stud, dua sudut kamera).
-- **Teruji:** 22 pemeriksaan suara lulus, lembar frame dilihat. **Belum:** `v2` dinilai user, dipasang di Roblox.

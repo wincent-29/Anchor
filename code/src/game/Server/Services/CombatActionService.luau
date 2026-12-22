@@ -3,23 +3,14 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Net = require(ReplicatedStorage.Shared.Net)
 local Guard = require(ReplicatedStorage.Shared.Utils.Guard)
-local RateLimiter = require(ReplicatedStorage.Shared.Utils.RateLimiter)
+local ActionServer = require(script.Parent.Parent.ActionServer)
 local CannonService = require(script.Parent.CannonService)
-local GameSessionService = require(script.Parent.GameSessionService)
 local WeaponService = require(script.Parent.WeaponService)
-
-local RATE_BURST = 10
-local RATE_PER_SECOND = 6
-
-type Handler = (player: Player, value: any) -> (boolean, string?)
 
 local CombatActionService = {}
 
-local limiter = RateLimiter.new(RATE_BURST, RATE_PER_SECOND)
-
-local HANDLERS: { [string]: Handler } = {
+local HANDLERS: { [string]: ActionServer.Handler } = {
 	-- value = { Target: Vector3 (titik bidik), At: number (time() saat tombol ditekan) }.
 	FireCannon = function(player, request)
 		if
@@ -50,17 +41,7 @@ local HANDLERS: { [string]: Handler } = {
 }
 
 function CombatActionService:Start()
-	Net.func("CombatAction").OnServerInvoke = function(player: Player, action: unknown, value: unknown)
-		if not limiter:check(player) then
-			return { Ok = false, Error = "Cooldown" }
-		end
-		local handler = if type(action) == "string" then HANDLERS[action] else nil
-		if not handler or not GameSessionService:IsMember(player) then
-			return { Ok = false, Error = "Invalid" }
-		end
-		local ok, err = handler(player, value)
-		return { Ok = ok, Error = err }
-	end
+	ActionServer.bind("CombatAction", HANDLERS)
 end
 
 return CombatActionService

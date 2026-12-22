@@ -15,8 +15,9 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
-local RateLimiter = require(ReplicatedStorage.Shared.Utils.RateLimiter)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
+local Safe = require(ReplicatedStorage.Shared.Utils.Safe)
+local ActionServer = require(script.Parent.Parent.ActionServer)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local SeatExit = require(script.Parent.Parent.World.SeatExit)
 local GameSessionService = require(script.Parent.GameSessionService)
@@ -28,8 +29,6 @@ local LifeConfig = Config.Life
 local ReviveConfig = LifeConfig.Revive
 
 local DISTANCE_TOLERANCE = 6 -- toleransi latensi di atas jarak prompt (studs)
-local RATE_BURST = 4
-local RATE_PER_SECOND = 2
 
 -- Penolong: pemain, atau kru AI (cukup punya DisplayName).
 export type Helper = Player | { DisplayName: string }
@@ -50,7 +49,6 @@ local LifeService = {}
 
 local downed: { [Player]: Downed } = {}
 local protectedUntil: { [Player]: number } = {}
-local limiter = RateLimiter.new(RATE_BURST, RATE_PER_SECOND)
 
 local function now(): number
 	return Workspace:GetServerTimeNow()
@@ -155,15 +153,13 @@ local function onPlayer(player: Player)
 	end
 end
 
-local function tick()
+local function stepDowned(player: Player, state: Downed)
 	local time = now()
-	for player, state in downed do
-		if state.Helper and time >= state.HelpUntil then
-			setHelper(player, state, nil) -- penolong keluar atau tahanannya terputus tanpa kabar
-		end
-		if time >= state.EndsAt and not state.Helper then
-			LifeService:Kill(player)
-		end
+	if state.Helper and time >= state.HelpUntil then
+		setHelper(player, state, nil) -- penolong keluar atau tahanannya terputus tanpa kabar
+	end
+	if time >= state.EndsAt and not state.Helper then
+		LifeService:Kill(player)
 	end
 end
 
@@ -278,18 +274,16 @@ function LifeService:Init()
 end
 
 function LifeService:Start()
-	Net.func("LifeAction").OnServerInvoke = function(player: Player, action: unknown)
-		if not limiter:check(player) then
-			return { Ok = false, Error = "Cooldown" }
-		end
-		if action ~= "GiveUp" then
-			return { Ok = false, Error = "Invalid" }
-		end
-		return { Ok = LifeService:Kill(player) }
-	end
+	ActionServer.bind("LifeAction", {
+		GiveUp = function(player)
+			return LifeService:Kill(player), "Invalid"
+		end,
+	})
 	while true do
 		task.wait(LifeConfig.TickInterval)
-		tick()
+		for player, state in downed do
+			Safe.call("Life", stepDowned, player, state)
+		end
 	end
 end
 

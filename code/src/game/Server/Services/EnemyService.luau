@@ -12,6 +12,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Safe = require(ReplicatedStorage.Shared.Utils.Safe)
 local CrewScaling = require(script.Parent.Parent.CrewScaling)
 local EnemyFactory = require(script.Parent.Parent.Enemies.EnemyFactory)
 local LandBrain = require(script.Parent.Parent.Enemies.LandBrain)
@@ -213,10 +214,10 @@ local function think()
 		elseif frozen or nearestDistance(list, enemy.Root.Position) > LandSpawn.ActiveDistance then
 			LandBrain.sleep(enemy)
 		else
-			LandBrain.think(enemy, list, now)
+			Safe.call("Enemy", LandBrain.think, enemy, list, now)
 		end
 	end
-	processRespawns(list, now)
+	Safe.call("Enemy", processRespawns, list, now)
 end
 
 function EnemyService:Init()

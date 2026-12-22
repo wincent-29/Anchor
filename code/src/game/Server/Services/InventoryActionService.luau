@@ -5,9 +5,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local Net = require(ReplicatedStorage.Shared.Net)
 local Guard = require(ReplicatedStorage.Shared.Utils.Guard)
-local RateLimiter = require(ReplicatedStorage.Shared.Utils.RateLimiter)
+local ActionServer = require(script.Parent.Parent.ActionServer)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local FoodService = require(script.Parent.FoodService)
 local GameSessionService = require(script.Parent.GameSessionService)
@@ -18,14 +17,9 @@ local TransferService = require(script.Parent.TransferService)
 local TreasureItemService = require(script.Parent.TreasureItemService)
 local TreasureService = require(script.Parent.TreasureService)
 
-local RATE_BURST = 12
-local RATE_PER_SECOND = 8
-
-type Handler = (player: Player, value: any) -> (boolean, string?)
+type Handler = ActionServer.Handler
 
 local InventoryActionService = {}
-
-local limiter = RateLimiter.new(RATE_BURST, RATE_PER_SECOND)
 
 local TOOL_ACTIONS: { [string]: Handler } = {
 	Shovel = function(player, tool)
@@ -107,20 +101,12 @@ local HANDLERS: { [string]: Handler } = {
 }
 
 function InventoryActionService:Start()
-	Net.func("InventoryAction").OnServerInvoke = function(player: Player, action: unknown, value: unknown)
-		if not limiter:check(player) then
-			return { Ok = false, Error = "Cooldown" }
+	ActionServer.bind("InventoryAction", HANDLERS, function(player)
+		if not GameSessionService:IsMember(player) then
+			return "Invalid"
 		end
-		local handler = if type(action) == "string" then HANDLERS[action] else nil
-		if not handler or not GameSessionService:IsMember(player) then
-			return { Ok = false, Error = "Invalid" }
-		end
-		if CharacterCheck.isSeated(player) then
-			return { Ok = false, Error = "Busy" }
-		end
-		local ok, err = handler(player, value)
-		return { Ok = ok, Error = err }
-	end
+		return if CharacterCheck.isSeated(player) then "Busy" else nil
+	end)
 end
 
 return InventoryActionService

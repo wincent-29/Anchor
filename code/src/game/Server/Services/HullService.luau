@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
+local Safe = require(ReplicatedStorage.Shared.Utils.Safe)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local Compartments = require(script.Parent.Parent.World.Compartments)
 local DamageMark = require(script.Parent.Parent.World.DamageMark)
@@ -336,7 +337,7 @@ function HullService:Start()
 	while ship.Parent do
 		task.wait(HullConfig.TickInterval)
 		local now = os.clock()
-		tick(now - last)
+		Safe.call("Hull", tick, now - last)
 		last = now
 	end
 end

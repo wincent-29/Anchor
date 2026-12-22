@@ -15,10 +15,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local Net = require(ReplicatedStorage.Shared.Net)
-local Guard = require(ReplicatedStorage.Shared.Utils.Guard)
-local RateLimiter = require(ReplicatedStorage.Shared.Utils.RateLimiter)
+local Safe = require(ReplicatedStorage.Shared.Utils.Safe)
 local Stacks = require(ReplicatedStorage.Shared.Utils.Stacks)
+local ActionServer = require(script.Parent.Parent.ActionServer)
 local CrewAi = script.Parent.Parent.CrewAi
 local Bag = require(CrewAi.Bag)
 local Body = require(CrewAi.Body)
@@ -36,12 +35,9 @@ local Revive = require(CrewAi.Actions.Revive)
 local Survive = require(CrewAi.Actions.Survive)
 local Targets = require(script.Parent.Parent.Enemies.Targets)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
-local GameSessionService = require(script.Parent.GameSessionService)
 
 local CrewConfig = Config.AICrew
-local ORDERS = { "Follow", "Guard", "Loot", "Return" }
-local RATE_BURST = 6
-local RATE_PER_SECOND = 3
+local ORDERS: { Types.Order } = { "Follow", "Guard", "Loot", "Return" }
 
 -- Nama dari Brain.Order -> modul aksi.
 local ACTIONS: { [string]: Types.Action } = {
@@ -58,7 +54,6 @@ local folder: Folder
 local crews: { Types.Crew } = {}
 local spawned = 0
 local accumulator = 0
-local limiter = RateLimiter.new(RATE_BURST, RATE_PER_SECOND)
 
 local function stopAction(crew: Types.Crew)
 	local action = if crew.Action then ACTIONS[crew.Action] else nil
@@ -82,12 +77,16 @@ local function think(crew: Types.Crew, scene: Perception.Scene)
 	ACTIONS[chosen].step(crew, view)
 end
 
+local function stepMind(crew: Types.Crew, scene: Perception.Scene, dt: number)
+	Vitals.step(crew, dt)
+	think(crew, scene)
+	crew.Status:SetAttribute("Mode", crew.Body.Mode)
+end
+
 local function thinkAll(dt: number)
 	local scene = Perception.scan(crews)
 	for _, crew in crews do
-		Vitals.step(crew, dt)
-		think(crew, scene)
-		crew.Status:SetAttribute("Mode", crew.Body.Mode)
+		Safe.call("CrewAi", stepMind, crew, scene, dt)
 	end
 end
 
@@ -257,20 +256,16 @@ function CrewAiService:Init()
 end
 
 function CrewAiService:Start()
-	Net.func("CrewAiAction").OnServerInvoke = function(player: Player, order: unknown, id: unknown)
-		if not limiter:check(player) then
-			return { Ok = false, Error = "Cooldown" }
+	local handlers: { [string]: ActionServer.Handler } = {}
+	for _, order in ORDERS do
+		handlers[order] = function(player, id)
+			if id ~= nil and type(id) ~= "string" then
+				return false, "Invalid"
+			end
+			return CrewAiService:Command(player, order, id)
 		end
-		if
-			not Guard.isOneOf(order, ORDERS)
-			or (id ~= nil and type(id) ~= "string")
-			or not GameSessionService:IsMember(player)
-		then
-			return { Ok = false, Error = "Invalid" }
-		end
-		local ok, err = CrewAiService:Command(player, order :: Types.Order, id :: string?)
-		return { Ok = ok, Error = if ok then nil else err }
 	end
+	ActionServer.bind("CrewAiAction", handlers)
 	Players.PlayerRemoving:Connect(function(player)
 		for _, crew in crews do
 			if crew.Leader == player then
@@ -281,14 +276,14 @@ function CrewAiService:Start()
 
 	RunService.Heartbeat:Connect(function(dt)
 		for _, crew in crews do
-			Body.step(crew.Body, dt)
+			Safe.call("CrewAi", Body.step, crew.Body, dt)
 		end
 		accumulator += dt
 		if accumulator >= CrewConfig.ThinkInterval then
 			local elapsed = accumulator
 			accumulator = 0
 			if #crews > 0 then
-				thinkAll(elapsed)
+				Safe.call("CrewAi", thinkAll, elapsed)
 			end
 		end
 	end)

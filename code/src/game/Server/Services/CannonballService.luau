@@ -11,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Safe = require(ReplicatedStorage.Shared.Utils.Safe)
 local Ballistics = require(ReplicatedStorage.GameShared.Ballistics)
 local CombatService = require(script.Parent.CombatService)
 
@@ -84,47 +85,53 @@ local function castSegment(from: Vector3, to: Vector3, params: RaycastParams): R
 	return nil
 end
 
+local function stepBall(ball: Ball, cache: { [string]: RaycastParams }, dt: number)
+	local shot = ball.Shot
+	ball.Elapsed += dt
+	local newPosition = Ballistics.positionAt(shot.Origin, shot.Velocity, ball.Elapsed)
+	local params = cache[shot.Team]
+	if not params then
+		params = paramsFor(shot.Team)
+		cache[shot.Team] = params
+	end
+
+	local result = castSegment(ball.Last, newPosition, params)
+	if result then
+		local model = CombatService:FindModel(result.Instance)
+		local surface = "Ground"
+		-- Peluru kru yang jatuh di Fortress sendiri tidak merusaknya.
+		if model and CombatService:IsTarget(model, if shot.Team == "Crew" then "Enemy" else "Crew") then
+			local damage = if shot.LandDamage and CombatService:IsKind(model, "Land")
+				then shot.LandDamage
+				else shot.Damage
+			CombatService:Damage(
+				model,
+				damage,
+				{ Position = result.Position, Attacker = shot.Shooter, ByCrewAi = shot.ByCrewAi }
+			)
+			surface = if shot.Team == "Crew" then "Enemy" else "Ship"
+		end
+		finish(ball, result.Position, surface)
+	elseif newPosition.Y <= SeaLevel then
+		local drop = ball.Last.Y - newPosition.Y
+		local fraction = if drop > 1e-4 then math.clamp((ball.Last.Y - SeaLevel) / drop, 0, 1) else 1
+		local point = ball.Last:Lerp(newPosition, fraction)
+		finish(ball, Vector3.new(point.X, SeaLevel, point.Z), "Water")
+	elseif ball.Elapsed >= BallConfig.MaxFlightTime then
+		finish(ball, newPosition, "Water")
+	else
+		ball.Last = newPosition
+	end
+end
+
 local function step(dt: number)
 	if next(balls) == nil then
 		return
 	end
 	local cache: { [string]: RaycastParams } = {}
 	for _, ball in balls do
-		local shot = ball.Shot
-		ball.Elapsed += dt
-		local newPosition = Ballistics.positionAt(shot.Origin, shot.Velocity, ball.Elapsed)
-		local params = cache[shot.Team]
-		if not params then
-			params = paramsFor(shot.Team)
-			cache[shot.Team] = params
-		end
-
-		local result = castSegment(ball.Last, newPosition, params)
-		if result then
-			local model = CombatService:FindModel(result.Instance)
-			local surface = "Ground"
-			-- Peluru kru yang jatuh di Fortress sendiri tidak merusaknya.
-			if model and CombatService:IsTarget(model, if shot.Team == "Crew" then "Enemy" else "Crew") then
-				local damage = if shot.LandDamage and CombatService:IsKind(model, "Land")
-					then shot.LandDamage
-					else shot.Damage
-				CombatService:Damage(
-					model,
-					damage,
-					{ Position = result.Position, Attacker = shot.Shooter, ByCrewAi = shot.ByCrewAi }
-				)
-				surface = if shot.Team == "Crew" then "Enemy" else "Ship"
-			end
-			finish(ball, result.Position, surface)
-		elseif newPosition.Y <= SeaLevel then
-			local drop = ball.Last.Y - newPosition.Y
-			local fraction = if drop > 1e-4 then math.clamp((ball.Last.Y - SeaLevel) / drop, 0, 1) else 1
-			local point = ball.Last:Lerp(newPosition, fraction)
-			finish(ball, Vector3.new(point.X, SeaLevel, point.Z), "Water")
-		elseif ball.Elapsed >= BallConfig.MaxFlightTime then
-			finish(ball, newPosition, "Water")
-		else
-			ball.Last = newPosition
+		if not Safe.call("Cannonball", stepBall, ball, cache, dt) then
+			balls[ball.Id] = nil -- peluru yang error jangan melukai berulang tiap frame
 		end
 	end
 end

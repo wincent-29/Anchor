@@ -7,10 +7,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local Net = require(ReplicatedStorage.Shared.Net)
 local Guard = require(ReplicatedStorage.Shared.Utils.Guard)
 local Stacks = require(ReplicatedStorage.Shared.Utils.Stacks)
 local FlySimulation = require(ReplicatedStorage.GameShared.FlySimulation)
+local ActionServer = require(script.Parent.Parent.ActionServer)
 local DevAccess = require(script.Parent.Parent.DevAccess)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local IslandSpots = require(script.Parent.Parent.World.IslandSpots)
@@ -50,8 +50,6 @@ local MERCHANT_OFFSET = CFrame.new(0, 0, -6) -- berdiri di samping merchant, buk
 local FORT_RAIDER_DISTANCE = 420 -- kapal uji muncul sejauh ini dari pusat Fortress (studs)
 local ENEMY_OFFSET = CFrame.new(0, 0, -20) -- musuh uji muncul di depan pemain
 local RAY_HEIGHT = 200 -- awal raycast pencari pijakan (studs)
-
-type Handler = (player: Player, value: any) -> (boolean, string?)
 
 local DevService = {}
 
@@ -265,7 +263,7 @@ end
 
 -- ===== Daftar perintah =====
 
-local HANDLERS: { [string]: Handler } = {
+local HANDLERS: { [string]: ActionServer.Handler } = {
 	-- value = kecepatan; 0 = berhenti terbang.
 	Fly = function(player, speed)
 		local limits = DevConfig.FlySpeed
@@ -631,17 +629,9 @@ function DevService:Start()
 		onPlayer(player)
 	end
 
-	Net.func("DevAction").OnServerInvoke = function(player: Player, action: unknown, value: unknown)
-		if not DevAccess.isAllowed(player) then
-			return { Ok = false, Error = "NoAccess" }
-		end
-		local handler = if type(action) == "string" then HANDLERS[action] else nil
-		if not handler then
-			return { Ok = false, Error = "Invalid" }
-		end
-		local ok, err = handler(player, value)
-		return { Ok = ok, Error = if ok then nil else err }
-	end
+	ActionServer.bind("DevAction", HANDLERS, function(player)
+		return if DevAccess.isAllowed(player) then nil else "NoAccess"
+	end)
 end
 
 return DevService

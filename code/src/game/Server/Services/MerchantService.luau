@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local MerchantTypes = require(ReplicatedStorage.Shared.Config.MerchantConfig)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Safe = require(ReplicatedStorage.Shared.Utils.Safe)
 local TradeMath = require(ReplicatedStorage.GameShared.TradeMath)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local FortRestore = require(script.Parent.Parent.World.FortRestore)
@@ -249,6 +250,17 @@ end
 
 -- ===== Siklus hidup =====
 
+local function step()
+	if Workspace:GetServerTimeNow() >= restockAt then
+		MerchantService:RestockAll()
+	end
+	for _, merchant in merchants do
+		if MerchantConfig.Merchants[merchant.Id].BuysTreasure then
+			merchant.Model:SetAttribute("ShipNear", isShipNear(merchant))
+		end
+	end
+end
+
 function MerchantService:Init()
 	WorldService.MapReady:Connect(populateIslands)
 end
@@ -260,14 +272,7 @@ function MerchantService:Start()
 		populateIslands()
 	end
 	while true do
-		if Workspace:GetServerTimeNow() >= restockAt then
-			MerchantService:RestockAll()
-		end
-		for _, merchant in merchants do
-			if MerchantConfig.Merchants[merchant.Id].BuysTreasure then
-				merchant.Model:SetAttribute("ShipNear", isShipNear(merchant))
-			end
-		end
+		Safe.call("Merchant", step)
 		task.wait(MerchantConfig.ShipCheckInterval)
 	end
 end

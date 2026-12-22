@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Safe = require(ReplicatedStorage.Shared.Utils.Safe)
 local Net = require(ReplicatedStorage.Shared.Net)
 local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
@@ -288,7 +289,7 @@ function AggressiveWaveService:Start()
 		end
 	end)
 	while true do
-		step()
+		Safe.call("Wave", step)
 		task.wait(WaveConfig.UpdateInterval)
 	end
 end

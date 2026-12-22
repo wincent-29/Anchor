@@ -16,6 +16,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
 local Flat = require(ReplicatedStorage.Shared.Utils.Flat)
+local Safe = require(ReplicatedStorage.Shared.Utils.Safe)
 local WorldProgress = require(ReplicatedStorage.GameShared.WorldProgress)
 local CrewScaling = require(script.Parent.Parent.CrewScaling)
 local EnemyFactory = require(script.Parent.Parent.Enemies.EnemyFactory)
@@ -393,6 +394,20 @@ local function processRespawns(hull: BasePart?, now: number)
 	end
 end
 
+local function stepShip(ship: ShipBrain.Ship, context: ShipBrain.Context, frozen: boolean, now: number, dt: number)
+	if now >= ship.NextThink then
+		ship.NextThink = now + ShipSpawn.ThinkInterval
+		local hull = context.PlayerHull
+		local far = hull == nil or flat(hull.Position - ship.Hull.Position).Magnitude > ShipSpawn.ActiveDistance
+		if frozen or (far and not ship.Wave) then
+			ShipBrain.sleep(ship)
+		else
+			ShipBrain.think(ship, context, now)
+		end
+	end
+	ShipBrain.move(ship, dt)
+end
+
 local function step(dt: number)
 	local now = os.clock()
 	local hull = playerHull()
@@ -418,22 +433,13 @@ local function step(dt: number)
 		Fire = fire,
 	}
 	for _, ship in list do
-		if now >= ship.NextThink then
-			ship.NextThink = now + ShipSpawn.ThinkInterval
-			local far = hull == nil or flat(hull.Position - ship.Hull.Position).Magnitude > ShipSpawn.ActiveDistance
-			if frozen or (far and not ship.Wave) then
-				ShipBrain.sleep(ship)
-			else
-				ShipBrain.think(ship, context, now)
-			end
-		end
-		ShipBrain.move(ship, dt)
+		Safe.call("EnemyShip", stepShip, ship, context, frozen, now, dt)
 	end
 
 	respawnClock += dt
 	if respawnClock >= 1 then
 		respawnClock = 0
-		processRespawns(hull, now)
+		Safe.call("EnemyShip", processRespawns, hull, now)
 	end
 end
 

@@ -90,38 +90,6 @@ local function oceanHalf(layerCount: number): number
 	return HexGrid.mapExtent(layerCount, WorldConfig.Map.HexRadius) + WorldConfig.OceanMargin
 end
 
-local function fillOcean(layerCount: number)
-	-- Dunia dibangun kode: buang sisa terrain lama di file place.
-	-- Terrain Water dipakai sebagai lapisan fisika berenang tak terlihat di bawah Skinned Mesh ombak klien
-	-- (OceanController) agar permukaan Terrain tidak menembus palung ombak Gerstner.
-	local terrain = Workspace.Terrain
-	terrain:Clear()
-	terrain.WaterTransparency = 1
-	terrain.WaterReflectance = 0
-	terrain.WaterWaveSize = 0 -- riaknya membengkokkan siluet dasar laut
-	terrain.WaterColor = WorldConfig.Seabed.Color -- kabut air saat menyelam (FogController)
-	local half = oceanHalf(layerCount)
-	local depth = WorldConfig.OceanDepth
-	local swimSurface = WorldConfig.SeaLevel + Config.Waves.Ocean.SwimWaterOffset
-	-- Isi per blok agar tidak satu panggilan raksasa.
-	local chunk = 1024
-	local x = -half
-	while x < half do
-		local sizeX = math.min(chunk, half - x)
-		local z = -half
-		while z < half do
-			local sizeZ = math.min(chunk, half - z)
-			terrain:FillBlock(
-				CFrame.new(x + sizeX / 2, swimSurface - depth / 2, z + sizeZ / 2),
-				Vector3.new(sizeX, depth, sizeZ),
-				Enum.Material.Water
-			)
-			z += sizeZ
-		end
-		x += sizeX
-	end
-end
-
 local function newSeed(): number
 	local debugSeed = WorldConfig.Map.DebugSeed
 	if debugSeed then
@@ -219,13 +187,15 @@ end
 
 function WorldService:Start()
 	SwimSimulation.initialize()
-	-- Laut diisi sekali seluas peta mode terbesar (sesi baru terikat saat pemain pertama masuk;
+	-- Dasar laut dibangun sekali seluas peta mode terbesar (sesi baru terikat saat pemain pertama masuk;
 	-- laut di luar peta mode kecil tertutup Boundary Fog).
 	local maxLayers = 1
 	for _, mode in Config.Modes.Modes do
 		maxLayers = math.max(maxLayers, mode.LayerCount)
 	end
-	fillOcean(maxLayers)
+	-- Tanpa Terrain Water: permukaannya pernah menembus lembah ombak dan membengkokkan siluet dasar laut.
+	-- Renang & menyelam sepenuhnya dari GameShared/SwimSimulation.
+	Workspace.Terrain:Clear()
 	Seabed.build(oceanHalf(maxLayers), Workspace:FindFirstChild("World") :: Folder)
 	local mode = GameSessionService:GetMode()
 	if mode then

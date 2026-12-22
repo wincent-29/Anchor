@@ -2,13 +2,12 @@
 -- Renang di permukaan ombak BERSAMA (Server Authority): dijalankan di server (semua karakter) DAN klien
 -- (karakter lokal) lewat RunService:BindToSimulation.
 --
--- Masalah: Terrain Water renang sengaja disembunyikan di SeaLevel - 3.8 (di bawah palung ombak terdalam) agar
--- permukaannya tidak menembus visual Skinned Mesh, dan supaya dek kapal tidak "kebanjiran". Akibatnya renang
--- native terjadi jauh di bawah permukaan ombak yang terlihat.
--- Solusi: begitu root karakter turun di bawah permukaan ombak (WaveMath, time() tersinkron), karakter dipaksa ke
--- state Swimming (state darat dinonaktifkan agar tidak berkedip), lalu AlignPosition Y "SwimFloat" menahan root
--- di tinggi ombak - FloatDepth. Gerak horizontal tetap dari kontrol renang bawaan Humanoid.
---   * Menyelam (kamera/stik ke bawah) atau sudah dalam -> SwimFloat dilepas, renang bebas.
+-- Game tidak memakai Terrain Water: permukaannya bisa menembus lembah ombak Skinned Mesh dan membengkokkan dasar laut.
+-- Begitu root karakter turun di bawah permukaan ombak (WaveMath, time() tersinkron), karakter dipaksa ke state
+-- Swimming (state darat dinonaktifkan agar tidak berkedip), lalu AlignPosition Y "SwimFloat" menahan root di tinggi
+-- ombak - FloatDepth. Gerak horizontal tetap dari kontrol renang bawaan Humanoid.
+--   * Menyelam (kamera/stik ke bawah) atau sudah dalam -> SwimFloat menahan kedalaman; naik-turun ikut arah gerak
+--     (tombol lompat = naik), dan diam di tempat bila tidak bergerak.
 --   * Dasar yang dangkal (pantai) -> berdiri & berjalan seperti biasa.
 --   * Lompat di dekat permukaan -> keluar air dengan dorongan naik (bisa naik ke tepi pulau / kapal).
 -- State (Attribute di HumanoidRootPart, hanya ditulis DI DALAM simulasi): SurfaceSwim, SwimExitUntil.
@@ -74,7 +73,7 @@ local function wadeDepth(position: Vector3, waveY: number): number
 	return if hit then waveY - hit.Position.Y else math.huge
 end
 
-local function stepCharacter(character: Model)
+local function stepCharacter(character: Model, dt: number)
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	local root = character:FindFirstChild("HumanoidRootPart")
 	if not humanoid or not root or not root:IsA("BasePart") then
@@ -140,11 +139,19 @@ local function stepCharacter(character: Model)
 	end
 
 	local diving = humanoid.MoveDirection.Y < -SwimConfig.DiveThreshold or pos.Y < targetY - SwimConfig.CaptureDepth
+	local goalY = targetY
 	if diving then
-		float.Enabled = false
-	else
-		float.Position = Vector3.new(pos.X, targetY, pos.Z)
-		float.Enabled = true
+		local climb = if humanoid.Jump then 1 else humanoid.MoveDirection.Y
+		goalY = math.min(pos.Y + climb * SwimConfig.DiveSpeed / SwimConfig.FloatResponsiveness, targetY)
+	end
+	float.Position = Vector3.new(pos.X, goalY, pos.Z)
+	float.Enabled = true
+
+	-- Hambatan air: tanpa ini pemain terus meluncur setelah tombol dilepas.
+	if humanoid.MoveDirection.Magnitude < 0.1 then
+		local v = root.AssemblyLinearVelocity
+		local keep = math.exp(-SwimConfig.WaterDrag * dt)
+		root.AssemblyLinearVelocity = Vector3.new(v.X * keep, v.Y, v.Z * keep)
 	end
 end
 
@@ -169,6 +176,7 @@ local function ensureFloat(character: Model)
 	float.ForceLimitMode = Enum.ForceLimitMode.PerAxis
 	float.MaxAxesForce = Vector3.new(0, SwimConfig.FloatMaxForce, 0)
 	float.Responsiveness = SwimConfig.FloatResponsiveness
+	float.MaxVelocity = SwimConfig.RiseSpeed
 	float.Enabled = false
 	float.Parent = root
 	root:SetAttribute("SurfaceSwim", false)
@@ -198,18 +206,18 @@ function SwimSimulation.initialize()
 		Players.PlayerAdded:Connect(trackPlayer)
 	end
 
-	RunService:BindToSimulation(function()
+	RunService:BindToSimulation(function(dt: number)
 		if RunService:IsServer() then
 			for _, player in Players:GetPlayers() do
 				local character = player.Character
 				if character and character.Parent then
-					stepCharacter(character)
+					stepCharacter(character, dt)
 				end
 			end
 		else
 			local character = Players.LocalPlayer.Character
 			if character and character.Parent then
-				stepCharacter(character)
+				stepCharacter(character, dt)
 			end
 		end
 	end)

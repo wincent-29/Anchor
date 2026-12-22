@@ -62,11 +62,10 @@ return {
 		StaticRings = 1, -- cincin ubin datar bertekstur di luar ubin ombak
 		HorizonSize = 4096, -- lebar laut sampai horizon (maks 4096: batas Part Roblox 2048 stud x 2)
 		FadeStartRatio = 0.62, -- mulai meredam ombak ke 0 mendekati tepi ubin ombak
-		SwimWaterOffset = -3.8, -- di bawah palung ombak terdalam agar Terrain Water tidak menembus visual ombak
 	},
 
 	-- Renang di permukaan ombak (GameShared/SwimSimulation): karakter dipaksa state Swimming & ditahan
-	-- AlignPosition Y ke tinggi ombak Gerstner, bukan ke permukaan Terrain Water yang tersembunyi.
+	-- AlignPosition Y ke tinggi ombak Gerstner. Game tidak memakai Terrain Water.
 	Swim = {
 		FloatDepth = 1.1, -- pusat HumanoidRootPart di bawah permukaan ombak (kepala & bahu di atas air)
 		EnterDepth = 0.4, -- masuk mode renang saat root lebih rendah dari permukaan - angka ini
@@ -75,6 +74,9 @@ return {
 		StandReach = 5, -- jarak cek pijakan di bawah pusat badan (studs)
 		ExitHeight = 2.5, -- keluar mode renang bila root terangkat > angka ini di atas permukaan
 		CaptureDepth = 6, -- lebih dalam dari ini = sedang menyelam, tidak ditarik ke permukaan
+		DiveSpeed = 16, -- kecepatan naik-turun saat menyelam (studs/detik)
+		RiseSpeed = 22, -- batas kecepatan ditarik ke permukaan (studs/detik)
+		WaterDrag = 3.5, -- hambatan air saat tidak bergerak; makin besar makin cepat berhenti
 		DiveThreshold = 0.45, -- MoveDirection.Y < -angka ini = pemain sengaja menyelam
 		JumpOutDepth = 1.5, -- lompat keluar air hanya bila dekat permukaan
 		JumpOutSpeed = 42, -- kecepatan naik saat lompat keluar air (cukup untuk naik ke tepi pulau)

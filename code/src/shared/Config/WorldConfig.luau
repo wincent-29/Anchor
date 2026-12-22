@@ -7,8 +7,7 @@ local Plan = require(script.Parent.Plans.FortressPlan)
 
 return {
 	SeaLevel = 0, -- tinggi permukaan air (Y)
-	OceanDepth = 40,
-	OceanMargin = 600, -- laut tambahan di luar sel terluar (studs) untuk Terrain Water renang
+	OceanMargin = 600, -- dasar laut tambahan di luar sel terluar (studs)
 
 	Fortress = {
 		Size = Vector3.new(200, 14, 200), -- pulau Fort (puncak = SeaLevel + GroundHeight); isinya di FortressLayoutConfig
@@ -28,6 +27,13 @@ return {
 		Depth = 40, -- kedalaman lantai laut di bawah SeaLevel; kaki pulau (mesh) dibuat untuk angka ini
 		Thickness = 4,
 		TileSize = 2000, -- lebar maksimal satu Part lantai (batas Roblox 2048)
+		-- Butiran pasir. Tint x warna rata-rata tekstur = Color di bawah; ubah keduanya bersama.
+		Texture = {
+			Id = "rbxassetid://87541085824770",
+			Size = 48,
+			Transparency = 0.2,
+			Tint = Color3.fromRGB(25, 130, 200),
+		},
 		Color = Color3.fromRGB(22, 104, 132), -- = warna air, supaya tepi area jernih tidak terlihat (DEEP di source/island_foot.py)
 		Foot = {
 			MeshWidth = 100, -- lebar pulau pada mesh IslandFoot
@@ -179,7 +185,7 @@ return {
 		Sea = { Density = 0.45, Haze = 2.2 },
 		InsideIsland = { Density = 0.5, Haze = 2.4 },
 		-- Kamera di bawah permukaan air: dasar laut memudar di kejauhan.
-		Underwater = { Density = 0.6, Haze = 0, Color = Color3.fromRGB(38, 128, 156), WaterTransparency = 0.35 },
+		Underwater = { Color = Color3.fromRGB(12, 92, 128), Start = 10, End = 260, CurtainDistance = 700 },
 		AirBlendSeconds = 2.5, -- transisi dari bening ke penuh
 	},
 }

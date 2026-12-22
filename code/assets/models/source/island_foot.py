@@ -83,6 +83,9 @@ for a, b in zip(rings, rings[1:]):
     for i in range(SEG): j = (i + 1) % SEG; bm.faces.new((a[i], b[i], b[j], a[j]))
 bm.faces.new(rings[-1][::-1])
 slope = finish('FootSand', bm, lambda v, n: (v.x / SPAN + .5, v.y / SPAN + .5), sand, True)
+# Normal di bagian bawah dibuat makin tegak supaya cahayanya sama dengan lantai laut: tepinya tidak terlihat sebagai garis.
+flat = lambda z: min(max((-14 - z) / 22, 0), 1)
+slope.data.normals_split_custom_set_from_vertices([tuple(v.normal.lerp(Vector((0, 0, 1)), flat(v.co.z)).normalized()) for v in slope.data.vertices])
 
 # ===== Batu: balok besar yang tertanam, beberapa muncul di atas air =====
 bm = bmesh.new()

@@ -70,6 +70,14 @@ function Seabed.build(half: number, parent: Instance)
 			local part =
 				block("SeabedTile", Vector3.new(size, SeabedConfig.Thickness, size), CFrame.new(position), folder)
 			part.CollisionGroup = SEABED_GROUP
+			part.Material = Enum.Material.SmoothPlastic -- Material.Sand memucatkan warna, tidak menyatu dengan kaki pulau
+			local grain = Instance.new("Texture")
+			grain.Face = Enum.NormalId.Top
+			grain.Texture = SeabedConfig.Texture.Id
+			grain.StudsPerTileU, grain.StudsPerTileV = SeabedConfig.Texture.Size, SeabedConfig.Texture.Size
+			grain.Transparency = SeabedConfig.Texture.Transparency
+			grain.Color3 = SeabedConfig.Texture.Tint
+			grain.Parent = part
 		end
 	end
 	folder.Parent = parent

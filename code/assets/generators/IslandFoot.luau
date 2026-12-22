@@ -1,4 +1,4 @@
--- Perakit kaki pulau (GM-28). Dijalankan di mode Edit pada Main Game, sesudah aset "IslandFoot" (127662699548005)
+-- Perakit kaki pulau (GM-28). Dijalankan di mode Edit pada Main Game, sesudah aset "IslandFoot" (115491836361318)
 -- dimasukkan ke Workspace. Bukan skrip game. Hasil:
 --   ServerStorage.Assets.IslandFoot (Model, PrimaryPart "Root" = pusat pulau di permukaan laut) -> Server/World/Seabed
 --     anak: Foot (pasir), FootRock (batu), FootCoral (karang)

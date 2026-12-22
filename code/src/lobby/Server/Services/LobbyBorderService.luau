@@ -223,6 +223,8 @@ local function step()
 end
 
 function LobbyBorderService:Init()
+	-- Air Roblox di file place setinggi lembah ombak, jadi menembus laut kita. Pemain tidak bisa berenang di Lobby.
+	workspace.Terrain:Clear()
 	folder = Instance.new("Folder")
 	folder.Name = BorderConfig.FolderName
 	folder.Parent = workspace

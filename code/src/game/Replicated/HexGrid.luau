@@ -92,7 +92,7 @@ function HexGrid.innerRadius(hexRadius: number): number
 	return hexRadius * SQRT3 / 2
 end
 
--- Jarak terjauh tepi peta dari pusat untuk `layerCount` layer (dipakai ukuran Terrain Water).
+-- Jarak terjauh tepi peta dari pusat untuk `layerCount` layer (dipakai ukuran dasar laut).
 function HexGrid.mapExtent(layerCount: number, hexRadius: number): number
 	return (layerCount - 1) * SQRT3 * hexRadius + hexRadius
 end

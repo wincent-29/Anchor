@@ -2,7 +2,7 @@
 -- IslandContentService: mengisi setiap pulau saat peta siap (vault Design/Map_and_Exploration bagian 4.1).
 -- 1. Titik spawn tiap prefab sudah ditentukan lebih dulu (IslandLayoutsConfig).
 -- 2. Jumlah container, tool, X, dan musuh darat diundi berbobot (IslandPlanner, angka di IslandContentConfig).
---    Tool bertambah & tier-nya naik menurut ukuran kru dan layer (CrewScaling).
+--    Tool bertambah menurut ukuran kru (CrewScaling); jenis & tier-nya baru diundi saat pulau dikunjungi (ToolDropService).
 -- 3. Isinya dibagi acak ke titik. Treasure Map memakai titik yang sama dengan tool; titik sisa = zonk.
 -- 4. Musuh hanya dicatat dulu; modelnya baru dibuat saat layernya terbuka (Attribute Workspace UnlockedLayer).
 
@@ -11,12 +11,12 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local WorldProgress = require(ReplicatedStorage.GameShared.WorldProgress)
-local CrewScaling = require(script.Parent.Parent.CrewScaling)
 local IslandPlanner = require(script.Parent.Parent.World.IslandPlanner)
 local IslandSpots = require(script.Parent.Parent.World.IslandSpots)
 local ContainerService = require(script.Parent.ContainerService)
 local EnemyService = require(script.Parent.EnemyService)
 local GameSessionService = require(script.Parent.GameSessionService)
+local ToolDropService = require(script.Parent.ToolDropService)
 local ToolPickupService = require(script.Parent.ToolPickupService)
 local TreasureService = require(script.Parent.TreasureService)
 local WorldService = require(script.Parent.WorldService)
@@ -80,6 +80,16 @@ local function fit(island: Model, kind: string, wanted: number, available: numbe
 	return math.min(wanted, available)
 end
 
+-- Tempat untuk `count` tool. Titik yang sudah terpakai diisi lagi dengan tool berjajar di sampingnya.
+local function toolPlaces(spots: { CFrame }, count: number): { CFrame }
+	local places: { CFrame } = {}
+	for index = 0, count - 1 do
+		local row = index // #spots
+		places[index + 1] = spots[index % #spots + 1] * CFrame.new(row * Config.Tools.Drop.Spacing, 0, 0)
+	end
+	return places
+end
+
 local function fill(island: Model, plan: IslandPlanner.Plan): IslandPlanner.Plan
 	local content = ContentConfig.Types[island:GetAttribute("IslandType") :: string]
 
@@ -100,13 +110,9 @@ local function fill(island: Model, plan: IslandPlanner.Plan): IslandPlanner.Plan
 	else
 		warn(`[IslandContent] {island:GetAttribute("PrefabId")}: tidak ada titik Tool / Mark, jadi tanpa Treasure Map`)
 	end
-	local tools = fit(island, "Tool", plan.Tools, #toolSpots)
+	local tools = fit(island, "Tool", plan.Tools, IslandPlanner.toolRoom(#toolSpots, ContentConfig))
+	ToolDropService:Plan(island, toolPlaces(toolSpots, tools))
 	local layer = island:GetAttribute("Layer") :: number
-	local toolLoot =
-		CrewScaling.toolWeights(content.ToolLoot, layer, GameSessionService:GetCrewSize(), Config.CrewScaling)
-	for index = 1, tools do
-		ToolPickupService:Spawn(IslandPlanner.pick(random, toolLoot), toolSpots[index])
-	end
 	local enemySpots = IslandSpots.shuffled(island, "Enemy")
 	local enemies = fit(island, "Enemy", plan.Enemies, #enemySpots)
 	for index = 1, enemies do
@@ -125,6 +131,7 @@ end
 function IslandContentService:Populate()
 	populated = true
 	ContainerService:Clear()
+	ToolDropService:Clear()
 	ToolPickupService:Clear()
 	TreasureService:Clear()
 	EnemyService:Clear()

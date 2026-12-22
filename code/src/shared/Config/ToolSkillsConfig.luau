@@ -6,7 +6,7 @@
 export type Cue = { Asset: string, Volume: number }
 export type DashSkill = {
 	DisplayName: string,
-	Damage: number,
+	Damage: { [number]: number }, -- per tier tool
 	Cooldown: number,
 	ChargeTime: number,
 	Distance: number,
@@ -42,10 +42,10 @@ export type DashSkill = {
 }
 
 return {
-	-- Cutlass Tier 3: tahan untuk mengangkat pedang, lepas untuk menebas lurus menembus semua musuh di jalur.
+	-- Cutlass: tahan untuk mengangkat pedang, lepas untuk menebas lurus menembus semua musuh di jalur.
 	SlashDash = {
 		DisplayName = "Slash Dash",
-		Damage = 70, -- ke tiap musuh, sekali per dash
+		Damage = { [1] = 40, [2] = 54, [3] = 70, [4] = 90 }, -- ke tiap musuh, sekali per dash
 		Cooldown = 8, -- dtk sejak dilepas
 		ChargeTime = 0.7, -- dtk minimal menahan; dilepas lebih cepat = tetap menebas begitu penuh
 		Distance = 28, -- studs

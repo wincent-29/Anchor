@@ -1,9 +1,12 @@
 --!strict
 -- Pembuat model tool yang dipegang pemain, GREYBOX (Design Backlog GM-10). Model final diletakkan di
--- ServerStorage.Assets.Tools.<ToolId> (Model, PrimaryPart "Handle" = titik genggam); kode tidak perlu berubah.
+-- ServerStorage.Assets.Tools.<Weapon> (Model, PrimaryPart "Handle" = titik genggam); kode tidak perlu berubah.
 -- Bukan objek Tool bawaan Roblox: Tool belum didukung penuh oleh Server Authority, jadi model dilas ke tangan.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
+
+local ToolsTypes = require(ReplicatedStorage.Shared.Config.ToolsConfig)
 
 local ToolFactory = {}
 
@@ -55,10 +58,10 @@ local BUILDERS: { [string]: () -> { Part } } = {
 	end,
 }
 
-local function build(toolId: string, kind: string): Model
+local function build(weapon: string, kind: string): Model
 	local assets = ServerStorage:FindFirstChild("Assets")
 	local tools = assets and assets:FindFirstChild("Tools")
-	local template = tools and tools:FindFirstChild(toolId)
+	local template = tools and tools:FindFirstChild(weapon)
 	if template and template:IsA("Model") and template.PrimaryPart then
 		return template:Clone()
 	end
@@ -82,12 +85,12 @@ local function build(toolId: string, kind: string): Model
 end
 
 -- Pasang tool ke tangan kanan karakter. nil bila karakter belum lengkap.
-function ToolFactory.attach(character: Model, toolId: string, kind: string): Model?
+function ToolFactory.attach(character: Model, tool: ToolsTypes.ToolInfo): Model?
 	local hand = character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm")
 	if not hand or not hand:IsA("BasePart") then
 		return nil
 	end
-	local model = build(toolId, kind)
+	local model = build(tool.Weapon, tool.Kind)
 	model.Name = "EquippedTool"
 	for _, child in model:GetDescendants() do
 		if child:IsA("BasePart") then
@@ -99,7 +102,7 @@ function ToolFactory.attach(character: Model, toolId: string, kind: string): Mod
 		end
 	end
 	local handle = model.PrimaryPart :: BasePart
-	local offset = HOLD_OFFSETS[kind] or HOLD_OFFSET
+	local offset = HOLD_OFFSETS[tool.Kind] or HOLD_OFFSET
 	model:PivotTo(hand.CFrame * offset)
 	local weld = Instance.new("Weld")
 	weld.Name = "HandWeld"

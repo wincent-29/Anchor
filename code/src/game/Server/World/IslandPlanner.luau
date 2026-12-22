@@ -38,6 +38,11 @@ function IslandPlanner.pick<K>(random: Random, weights: { [K]: number }): K
 	return last
 end
 
+-- Tool terbanyak yang muat di `spots` titik (di luar titik Treasure Map).
+function IslandPlanner.toolRoom(spots: number, settings: Settings): number
+	return spots * settings.ToolDrops.ToolsPerSpot
+end
+
 -- Undi jumlah. `bias` > 0 condong ke jumlah banyak. Hasil kedua = keberuntungan (-1 pelit .. 1 murah hati),
 -- ketiga = jumlah rata-rata dengan bias itu.
 local function rollCount(random: Random, counts: ContentTypes.Counts, bias: number): (number, number, number)

@@ -1,5 +1,5 @@
 --!strict
--- ToolSkillService: Active Skill tool (Cutlass T3 "Slash Dash"). Menyiapkan input & constraint untuk
+-- ToolSkillService: Active Skill tool (Cutlass "Slash Dash"). Menyiapkan input & constraint untuk
 -- DashSkillSimulation, lalu memukul semua musuh yang dilewati badan pemain selama dash, sekali per musuh.
 -- Siaran: Remote "CombatEvent" { Type = "SkillHit", Attacker, SkillId, Order, Position } ke semua klien (suara & percikan);
 --   angka damage tetap dari CombatService. `Order` = musuh ke berapa dalam dash itu.
@@ -11,6 +11,7 @@ local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local DashSkillSimulation = require(ReplicatedStorage.GameShared.DashSkillSimulation)
+local EquippedTool = require(ReplicatedStorage.GameShared.EquippedTool)
 local ModelReach = require(ReplicatedStorage.GameShared.ModelReach)
 local Net = require(ReplicatedStorage.Shared.Net)
 local EnemyFactory = require(script.Parent.Parent.Enemies.EnemyFactory)
@@ -21,8 +22,8 @@ local KEYS = { Enum.KeyCode.R, Enum.KeyCode.ButtonL2 }
 local ToolSkillsConfig = Config.ToolSkills
 local MeleeConfig = Config.Combat.Melee
 
--- `StartAt` = dash yang sedang dihitung; `Last` = posisi badan saat terakhir diperiksa.
-type Sweep = { StartAt: number, Last: Vector3, Struck: { [Model]: boolean }, Count: number }
+-- `StartAt` = dash yang sedang dihitung; `Last` = posisi badan saat terakhir diperiksa; `Damage` ikut tier tool.
+type Sweep = { StartAt: number, Last: Vector3, Damage: number, Struck: { [Model]: boolean }, Count: number }
 
 local ToolSkillService = {}
 
@@ -94,7 +95,7 @@ local function strike(player: Player, sweep: Sweep, skillId: string, skill: any,
 		end
 		sweep.Struck[model] = true
 		sweep.Count += 1
-		CombatService:Damage(model, CrewTraining.apply(skill.Damage), { Position = point, Attacker = player })
+		CombatService:Damage(model, CrewTraining.apply(sweep.Damage), { Position = point, Attacker = player })
 		Net.event("CombatEvent"):FireAllClients({
 			Type = "SkillHit",
 			Attacker = player,
@@ -119,7 +120,9 @@ local function sweepPlayer(player: Player)
 	local elapsed = time() - startAt
 	local sweep = sweeps[player]
 	if not sweep or sweep.StartAt ~= startAt then
-		sweep = { StartAt = startAt, Last = root.Position, Struck = {}, Count = 0 }
+		local tool = EquippedTool.info(player)
+		local damage = if tool then skill.Damage[tool.Tier] else 0
+		sweep = { StartAt = startAt, Last = root.Position, Damage = damage, Struck = {}, Count = 0 }
 		sweeps[player] = sweep
 	end
 	local from = sweep.Last

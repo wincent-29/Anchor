@@ -1,5 +1,5 @@
 --!strict
--- ToolPickupService: tool yang tergeletak di pulau (jumlah & letaknya ditentukan IslandContentService) dan tool yang
+-- ToolPickupService: tool yang tergeletak di pulau (jumlah & letaknya ditentukan IslandContentService, dimunculkan ToolDropService) dan tool yang
 -- jatuh dari pemain yang terputus.
 -- Kontrak: Workspace.World.Props > Model "ToolPickup" (Attribute "ToolId", ProximityPrompt "TakeToolPrompt").
 
@@ -46,7 +46,7 @@ end
 function ToolPickupService:Spawn(toolId: string, cframe: CFrame, used: boolean?): Model
 	local info = ToolsConfig.Tools[toolId]
 	assert(info, `[ToolPickup] Tool tidak dikenal: {toolId}`)
-	local model = PropFactory.toolPickup(info.DisplayName, cframe)
+	local model = PropFactory.toolPickup(info.DisplayName, ToolsConfig.TierColors[info.Tier], cframe)
 	model:SetAttribute("ToolId", toolId)
 
 	local prompt = Prompts.create(model.PrimaryPart, {

@@ -69,7 +69,7 @@ function HotbarService:GiveTool(player: Player, toolId: string): boolean
 	return true
 end
 
--- Ambil tool yang ditemukan di pulau. Tool sejenis yang tier-nya lebih rendah langsung digantikan di slotnya,
+-- Ambil tool yang ditemukan di pulau. Tool yang sama dengan tier lebih rendah langsung digantikan di slotnya,
 -- supaya Hotbar tidak penuh barang lama.
 function HotbarService:PickUp(player: Player, toolId: string): (boolean, string?)
 	local hotbar = hotbars[player]
@@ -79,7 +79,7 @@ function HotbarService:PickUp(player: Player, toolId: string): (boolean, string?
 	end
 	for index, ownedId in hotbar.Slots do
 		local owned = ToolsConfig.Tools[ownedId]
-		if owned and owned.Kind == found.Kind then
+		if owned and owned.Weapon == found.Weapon then
 			if owned.Tier >= found.Tier then
 				return false, "AlreadyOwned"
 			end
@@ -140,7 +140,7 @@ function HotbarService:Equip(player: Player, slot: number): (boolean, string?)
 	unequip(hotbar)
 	local toolId = hotbar.Slots[slot]
 	if slot ~= previous and toolId and toolId ~= "" then
-		local model = ToolFactory.attach(character, toolId, ToolsConfig.Tools[toolId].Kind)
+		local model = ToolFactory.attach(character, ToolsConfig.Tools[toolId])
 		if model then
 			hotbar.Equipped = slot
 			hotbar.Model = model

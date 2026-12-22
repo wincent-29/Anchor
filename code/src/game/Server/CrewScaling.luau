@@ -5,9 +5,8 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Config = require(ReplicatedStorage.Shared.Config)
-
-local FIRST_ISLAND_LAYER = Config.World.Map.FirstIslandLayer
+-- selene: allow(unused_variable)
+local Config = require(ReplicatedStorage.Shared.Config) -- hanya untuk tipe Settings
 
 export type ShipSpawn = { ChancePerCell: { [number]: number }, MaxPerLayer: { [number]: number } }
 
@@ -75,22 +74,6 @@ function CrewScaling.treasure(
 	local base = table.find(order, baseId) or 1
 	local tiers = roundRandom(random, bonus(players, settings.PerExtraPlayer.TreasureTier))
 	return order[math.min(base + tiers, #order)]
-end
-
--- Bobot jenis tool: makin dalam layernya (dan sedikit dari jumlah pemain), makin condong ke tier tinggi.
-function CrewScaling.toolWeights(
-	loot: { [string]: number },
-	layer: number,
-	players: number,
-	settings: Settings
-): { [string]: number }
-	local push = math.max(layer - FIRST_ISLAND_LAYER, 0) * settings.ToolTierPerLayer
-		+ bonus(players, settings.PerExtraPlayer.ToolTier)
-	local weights: { [string]: number } = {}
-	for toolId, weight in loot do
-		weights[toolId] = weight * math.exp((Config.Tools.Tools[toolId].Tier - 1) * push)
-	end
-	return weights
 end
 
 -- AggressiveWaveConfig.Strength: persediaan yang lebih banyak karena ukuran kru tidak dihitung sebagai kekuatan tambahan.

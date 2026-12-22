@@ -155,7 +155,7 @@ return {
 	},
 	Dig = "Dig %d/%d",
 	Place = "Place",
-	ToolTier = "T%d",
+	ToolUpgrades = "+%d",
 	PlaceKey = "Place (G)",
 
 	Feed = {

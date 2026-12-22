@@ -2,7 +2,7 @@
 -- Hotbar klasik di tengah bawah layar + tombol Backpack di ujung kanannya. GREYBOX (Design Backlog GM-11).
 -- Data dari Attribute Player (HotbarService). Isi Backpack ditangani InventoryPanelController.
 -- Kontrak UI final: ScreenGui "InventoryHud" > Frame "Hotbar" > TextButton "Slot1".."SlotN", "BagButton"
---   (TextLabel "Key").
+--   (TextLabel "Key", "Tier", "Ammo"; UIStroke "Rarity" = warna tier).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -83,8 +83,15 @@ local function renderHotbar()
 		local tier = button:FindFirstChild("Tier") :: TextLabel
 		local ammo = button:FindFirstChild("Ammo") :: TextLabel
 		local ranged = if tool then tool.Ranged else nil
-		-- Senjata api menampilkan sisa amunisi di pojok tier; merah bila habis.
-		tier.Text = if tool and tool.Tier > 1 and not ranged then Text.ToolTier:format(tool.Tier) else ""
+		-- Bingkai berwarna = tier (kekuatan), +N kecil di pojok atas = jumlah upgrade.
+		local rarity = button:FindFirstChild("Rarity") :: UIStroke
+		rarity.Enabled = tool ~= nil
+		tier.Text = if tool and tool.Upgrades > 0 then Text.ToolUpgrades:format(tool.Upgrades) else ""
+		if tool then
+			rarity.Color = ToolsConfig.TierColors[tool.Tier]
+			tier.TextColor3 = rarity.Color
+		end
+		-- Senjata api menampilkan sisa amunisi di pojok bawah; merah bila habis.
 		local count = if ranged then (player:GetAttribute(`Bag_{ranged.Ammo}`) or 0) :: number else 0
 		ammo.Text = if ranged then Text.Weapon.Ammo:format(count) else ""
 		ammo.TextColor3 = if count > 0 then Greybox.Colors.Text else AMMO_EMPTY_COLOR
@@ -138,10 +145,17 @@ local function buildHotbar(gui: ScreenGui)
 	for slot = 1, ToolsConfig.HotbarSlots do
 		local button = createSlot(`Slot{slot}`, tostring(slot), slot)
 		slots[slot] = button
+		local rarity = Instance.new("UIStroke")
+		rarity.Name = "Rarity"
+		rarity.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		rarity.Thickness = HudConfig.Hotbar.RarityThickness
+		rarity.Enabled = false
+		rarity.Parent = button
 		Greybox.label("Tier", "", {
-			AnchorPoint = Vector2.new(1, 1),
-			Position = UDim2.new(1, -4, 1, -2),
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.new(1, -4, 0, 2),
 			Size = UDim2.fromOffset(20, 14),
+			TextXAlignment = Enum.TextXAlignment.Right,
 			ZIndex = 3,
 		}, button)
 		Greybox.label("Ammo", "", {
@@ -181,11 +195,12 @@ end
 
 local function onNotify(data: any)
 	if data.Type == "ToolPickup" then
-		Feed.push(
-			if data.Error
-				then Text.Errors[data.Error] or data.Error
-				else Text.Feed.ToolFound:format(ToolsConfig.Tools[data.ToolId].DisplayName)
-		)
+		local tool = ToolsConfig.Tools[data.ToolId]
+		if data.Error then
+			Feed.push(Text.Errors[data.Error] or data.Error)
+		else
+			Feed.push(Text.Feed.ToolFound:format(tool.DisplayName), ToolsConfig.TierColors[tool.Tier])
+		end
 		return
 	elseif data.Type == "ToolsDropped" then
 		Feed.push(Text.Feed.ToolsDropped:format(data.Name))

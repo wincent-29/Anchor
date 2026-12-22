@@ -90,7 +90,7 @@ local function treasureMark(): { Part }
 end
 
 -- Tulisan melayang di atas benda.
-local function sign(text: string, style: SignStyle): BillboardGui
+local function sign(text: string, style: SignStyle, color: Color3?): BillboardGui
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "Sign"
 	gui.Size = style.Size
@@ -100,7 +100,7 @@ local function sign(text: string, style: SignStyle): BillboardGui
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundTransparency = 1
 	label.Text = text
-	label.TextColor3 = GOLD
+	label.TextColor3 = color or GOLD
 	label.TextStrokeTransparency = 0.3
 	label.Font = Enum.Font.GothamBold
 	label.TextScaled = true
@@ -178,10 +178,10 @@ function PropFactory.build(kind: string, cframe: CFrame): Model
 end
 
 -- Tool tergeletak: kotak kecil + nama tool. Model final: ServerStorage.Assets.Props.ToolPickup.
-function PropFactory.toolPickup(text: string, cframe: CFrame): Model
+function PropFactory.toolPickup(text: string, color: Color3, cframe: CFrame): Model
 	local model = PropFactory.build("ToolPickup", cframe)
 	local root = model.PrimaryPart :: BasePart
-	sign(text, TOOL_SIGN).Parent = root
+	sign(text, TOOL_SIGN, color).Parent = root
 	return model
 end
 

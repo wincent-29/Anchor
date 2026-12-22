@@ -12,7 +12,13 @@ local SimConfig = Config.Sim
 local MAPS = SimConfig.Inputs.Maps
 local PLAYERS = SimConfig.Inputs.Players
 
-export type Island = { Type: string, Layer: number, Plan: IslandPlanner.Plan, Random: Random }
+export type Island = {
+	Type: string,
+	Layer: number,
+	Plan: IslandPlanner.Plan,
+	Random: Random,
+	Visit: number, -- urutan kunjungan yang diandaikan: layer demi layer, acak di dalam layer, Final Island terakhir
+}
 export type Sample = {
 	Islands: { Island },
 	EmptyCells: { [number]: { any } }, -- sel laut kosong per layer
@@ -54,14 +60,29 @@ MapSampler.Sections = {
 } :: { SimTypes.Section }
 
 -- Jumlah tidak boleh melebihi titik spawn prefab pulau itu; satu titik tool dipakai Treasure Map.
-local function fit(plan: IslandPlanner.Plan, layout: any)
+local function fit(plan: IslandPlanner.Plan, layout: any, content: any)
 	local function spots(kind: string): number
 		return if layout and layout[kind] then #layout[kind] else 0
 	end
 	plan.Containers = math.min(plan.Containers, spots("Container"))
 	plan.Marks = if spots("Tool") > 0 then math.min(plan.Marks, spots("Mark")) else 0
-	plan.Tools = math.min(plan.Tools, math.max(spots("Tool") - 1, 0))
+	plan.Tools = math.min(plan.Tools, IslandPlanner.toolRoom(math.max(spots("Tool") - 1, 0), content))
 	plan.Enemies = math.min(plan.Enemies, spots("Enemy"))
+end
+
+local function markVisits(islands: { Island })
+	local route = table.clone(islands)
+	table.sort(route, function(a, b)
+		if (a.Type == "Final") ~= (b.Type == "Final") then
+			return b.Type == "Final"
+		elseif a.Layer ~= b.Layer then
+			return a.Layer < b.Layer
+		end
+		return a.Visit < b.Visit
+	end)
+	for visit, island in route do
+		island.Visit = visit
+	end
 end
 
 local function sampleMap(config: any, mode: string, players: number, seed: number): Sample
@@ -83,15 +104,17 @@ local function sampleMap(config: any, mode: string, players: number, seed: numbe
 	local islands: { Island } = {}
 	for order, cell in cells do
 		local plan = planner.next(cell.IslandType :: string, cell.Layer)
-		fit(plan, config.IslandLayouts[cell.PrefabId :: string])
+		fit(plan, config.IslandLayouts[cell.PrefabId :: string], config.IslandContent)
 		table.insert(islands, {
 			Type = cell.IslandType :: string,
 			Layer = cell.Layer,
 			Plan = plan,
 			-- Undian isi terpisah per pulau, supaya mengubah satu pulau tidak mengacak pulau lain.
 			Random = Random.new(seed * 100 + order),
+			Visit = order,
 		})
 	end
+	markVisits(islands)
 	return { Islands = islands, EmptyCells = emptyCells, Seed = seed }
 end
 

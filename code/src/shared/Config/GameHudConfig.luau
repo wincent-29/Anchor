@@ -20,7 +20,7 @@ return {
 		MinIslandSize = 14, -- piksel; pulau kecil tetap terlihat
 	},
 
-	Hotbar = { SlotSize = 56, CompactSlotSize = 44, Gap = 4, BottomMargin = 8 }, -- piksel
+	Hotbar = { SlotSize = 56, CompactSlotSize = 44, Gap = 6, BottomMargin = 8, RarityThickness = 2 }, -- piksel
 
 	-- Panel item (Backpack, container, barrel kapal, teman kru).
 	Panel = {

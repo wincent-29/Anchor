@@ -12,7 +12,7 @@ export type IslandContent = {
 	Containers: Counts,
 	LootMultiplier: number, -- pengali isi tiap container
 	Tools: Counts, -- di luar Treasure Map, yang selalu 1 dan memakai titik tool juga
-	ToolLoot: { [string]: number }, -- { [ToolId] = bobot } di Layer 2; layer dalam condong ke tier tinggi (CrewScalingConfig)
+	ToolLoot: { [string]: number }, -- { [nama di ToolsConfig.Weapons] = bobot }; tier-nya diundi ToolDrops
 	Marks: Counts, -- jumlah X yang dibuka satu Treasure Map
 	Enemies: Counts, -- musuh darat
 	EnemyKinds: { [string]: number }, -- { [EnemyId] = bobot }, lihat EnemiesConfig.Land
@@ -25,7 +25,7 @@ return {
 			Containers = { [5] = 1, [6] = 2, [7] = 3, [8] = 2, [9] = 1 },
 			LootMultiplier = 1,
 			Tools = { [0] = 6, [1] = 3, [2] = 1 },
-			ToolLoot = { FlintlockT1 = 3, ShovelT2 = 1 },
+			ToolLoot = { Flintlock = 3, Cutlass = 3, Shovel = 1 },
 			Marks = { [1] = 5, [2] = 1 },
 			Enemies = { [1] = 2, [2] = 3, [3] = 1 },
 			EnemyKinds = { Skeleton = 1 },
@@ -34,7 +34,7 @@ return {
 			Containers = { [9] = 1, [10] = 2, [11] = 3, [12] = 2, [13] = 1 },
 			LootMultiplier = 1.25,
 			Tools = { [0] = 2, [1] = 5, [2] = 3, [3] = 1 },
-			ToolLoot = { FlintlockT1 = 2, ShovelT2 = 1 },
+			ToolLoot = { Flintlock = 2, Cutlass = 2, Shovel = 1 },
 			Marks = { [1] = 3, [2] = 2 },
 			Enemies = { [2] = 1, [3] = 3, [4] = 2 },
 			EnemyKinds = { Skeleton = 1 },
@@ -43,7 +43,7 @@ return {
 			Containers = { [13] = 1, [15] = 2, [16] = 3, [17] = 2, [19] = 1 },
 			LootMultiplier = 1.5,
 			Tools = { [1] = 3, [2] = 4, [3] = 2, [4] = 1 },
-			ToolLoot = { FlintlockT1 = 2, ShovelT2 = 1 },
+			ToolLoot = { Flintlock = 2, Cutlass = 2, Shovel = 1 },
 			Marks = { [1] = 2, [2] = 4, [3] = 1 },
 			Enemies = { [4] = 2, [5] = 3, [6] = 2 },
 			EnemyKinds = { Skeleton = 1 },
@@ -52,12 +52,27 @@ return {
 			Containers = { [18] = 1, [20] = 3, [22] = 1 },
 			LootMultiplier = 2,
 			Tools = { [3] = 2, [4] = 3, [5] = 2 },
-			ToolLoot = { FlintlockT1 = 2, ShovelT2 = 1 },
+			ToolLoot = { Flintlock = 2, Cutlass = 2, Shovel = 1 },
 			Marks = { [2] = 3, [3] = 2 },
 			Enemies = { [7] = 2, [8] = 3, [9] = 2 },
 			EnemyKinds = { Skeleton = 1 },
 		},
 	} :: { [string]: IslandContent },
+
+	-- Tier tool menurut URUTAN pulau yang dikunjungi kru (keputusan user 2026-12-15), bukan layer.
+	-- Tier 4 tidak pernah ditemukan: hanya dari upgrade (keputusan user 2026-12-22).
+	ToolDrops = {
+		StageEnds = { Early = 0.4, Middle = 0.8 }, -- batas tahap (fraksi jumlah pulau); sisanya & Final Island = Late
+		TierWeights = {
+			Early = { [1] = 65, [2] = 25, [3] = 10 },
+			Middle = { [1] = 15, [2] = 60, [3] = 25 },
+			Late = { [1] = 0, [2] = 45, [3] = 55 },
+		},
+		BaseTierBonus = 3, -- pengali bobot tool yang tier dasarnya sama dengan tier terundi
+		ToolsPerSpot = 2, -- kru besar: titik tool yang habis dipakai lagi, tool-nya berjajar
+		VisitDistance = 60, -- pulau dihitung dikunjungi sejauh ini dari tepinya (studs); tool-nya baru muncul saat itu
+		CheckInterval = 0.5, -- detik
+	},
 
 	-- Jenis container untuk tiap titik (bobot).
 	ContainerKinds = { Barrel = 4, Crate = 4, FruitTree = 2 } :: { [string]: number },

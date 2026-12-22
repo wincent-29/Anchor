@@ -2,6 +2,7 @@
 -- WeaponService: pukulan jarak dekat (Cutlass) dan senjata api genggam (Flintlock). Dipanggil CombatActionService.
 -- Server menentukan segalanya: tool yang dipegang, cooldown, amunisi (Backpack), asal tembakan (tangan karakter),
 -- dan sasaran. Klien hanya memberi arah bidik + musuh yang dibidik (menutup latensi, divalidasi di sini).
+-- Tool yang punya `Moves` (Config.Moves) tidak lewat sini: serangannya dijalankan MoveSimulation + MoveHitService.
 -- Siaran: Remote "CombatEvent" { Type = "Shot", Shooter, Origin, Position }. Damage lewat CombatService.
 
 local CollectionService = game:GetService("CollectionService")
@@ -11,7 +12,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
-local DashSkillSimulation = require(ReplicatedStorage.GameShared.DashSkillSimulation)
+local MoveSimulation = require(ReplicatedStorage.GameShared.MoveSimulation)
 local ModelReach = require(ReplicatedStorage.GameShared.ModelReach)
 local Flat = require(ReplicatedStorage.Shared.Utils.Flat)
 local CrewTraining = require(script.Parent.Parent.Fort.CrewTraining)
@@ -38,7 +39,7 @@ local function readyRoot(player: Player): BasePart?
 	if not root or not humanoid or humanoid.SeatPart ~= nil or player:GetAttribute("CarryingTreasure") ~= nil then
 		return nil
 	end
-	return if DashSkillSimulation.isActive(root) then nil else root
+	return if MoveSimulation.busy(root) then nil else root
 end
 
 -- Cooldown per pemain; true bila boleh dan langsung dicatat.
@@ -112,7 +113,7 @@ function WeaponService:Swing(player: Player): (boolean, string?)
 	local tool = HotbarService:GetEquipped(player)
 	local melee = if tool then tool.Melee else nil
 	local root = readyRoot(player)
-	if not tool or not melee or not root then
+	if not tool or tool.Moves or not melee or not root then
 		return false, "Invalid"
 	end
 	if not consumeCooldown(player, tool.UseCooldown, MeleeConfig.CooldownSlack) then
@@ -147,7 +148,7 @@ function WeaponService:Fire(player: Player, request: Request): (boolean, string?
 	local tool = HotbarService:GetEquipped(player)
 	local ranged = if tool then tool.Ranged else nil
 	local root = readyRoot(player)
-	if not tool or not ranged or not root then
+	if not tool or tool.Moves or not ranged or not root then
 		return false, "Invalid"
 	end
 	local character = player.Character :: Model

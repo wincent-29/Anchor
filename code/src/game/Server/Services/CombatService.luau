@@ -8,6 +8,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Net = require(ReplicatedStorage.Shared.Net)
 local Types = require(ReplicatedStorage.Shared.Types)
+local Knock = require(script.Parent.Parent.Enemies.Knock)
 local PlayerDataService = require(ServerScriptService.ServerShared.Services.PlayerDataService)
 
 export type Team = "Crew" | "Enemy"
@@ -23,6 +24,7 @@ export type Target = {
 	-- Terapkan damage; kembalikan true bila sasaran mati / tenggelam karena serangan ini, dan HP yang benar-benar
 	-- hilang (kosong = sebesar damage).
 	Damage: (amount: number, hit: Hit) -> (boolean, number?),
+	Push: ((push: Knock.Push) -> ())?, -- dorong / sentakkan sasaran (kosong = tidak bisa didorong)
 	DamageStat: Types.TotalStatName?, -- statistik penyerang yang bertambah sebesar HP yang hilang
 }
 
@@ -71,11 +73,18 @@ function CombatService:IsKind(model: Model, kind: Kind): boolean
 	return target ~= nil and target.Kind == kind
 end
 
--- false bila `model` bukan sasaran lagi.
-function CombatService:Damage(model: Model, amount: number, hit: Hit): boolean
+function CombatService:Push(model: Model, push: Knock.Push)
+	local target = targets[model]
+	if target and target.Push then
+		target.Push(push)
+	end
+end
+
+-- (false bila `model` bukan sasaran lagi, true bila mati karena serangan ini).
+function CombatService:Damage(model: Model, amount: number, hit: Hit): (boolean, boolean)
 	local target = targets[model]
 	if not target or amount <= 0 then
-		return false
+		return false, false
 	end
 	local killed, dealt = target.Damage(amount, hit)
 	local attacker = hit.Attacker
@@ -93,7 +102,7 @@ function CombatService:Damage(model: Model, amount: number, hit: Hit): boolean
 			Killed = killed,
 		})
 	end
-	return true
+	return true, killed
 end
 
 return CombatService

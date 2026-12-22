@@ -1,6 +1,7 @@
 --!strict
 -- Pembuat model tool yang dipegang pemain, GREYBOX (Design Backlog GM-10). Model final diletakkan di
 -- ServerStorage.Assets.Tools.<Weapon> (Model, PrimaryPart "Handle" = titik genggam); kode tidak perlu berubah.
+-- Senjata dua tangan terpisah (Dual Dagger): Model "OffHand" di dalamnya (PrimaryPart "OffHandle") dilas ke tangan kiri.
 -- Bukan objek Tool bawaan Roblox: Tool belum didukung penuh oleh Server Authority, jadi model dilas ke tangan.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,7 +13,8 @@ local ToolFactory = {}
 
 local HOLD_OFFSET = CFrame.new(0, -0.2, 0) * CFrame.Angles(math.rad(-15), 0, 0)
 -- Jenis yang animasinya butuh letak genggam persis (Cutlass: bilah lurus ke -Z tangan, sama dengan rig di Blender).
-local HOLD_OFFSETS: { [string]: CFrame } = { Cutlass = CFrame.new(0, -0.158, 0) }
+local STRAIGHT = CFrame.new(0, -0.158, 0)
+local HOLD_OFFSETS: { [string]: CFrame } = { Cutlass = STRAIGHT }
 
 local function part(name: string, size: Vector3, position: Vector3, color: Color3, material: Enum.Material): Part
 	local p = Instance.new("Part")
@@ -58,6 +60,15 @@ local BUILDERS: { [string]: () -> { Part } } = {
 	end,
 }
 
+-- Tool berbasis data (Config.Moves) yang modelnya belum dipasang: tongkat polos.
+local function placeholder(): { Part }
+	local color = Color3.fromRGB(150, 150, 155)
+	return {
+		part("Handle", Vector3.new(0.3, 0.3, 1), Vector3.zero, color, Enum.Material.SmoothPlastic),
+		part("Blade", Vector3.new(0.2, 0.6, 2.5), Vector3.new(0, 0, -1.75), color, Enum.Material.SmoothPlastic),
+	}
+end
+
 local function build(weapon: string, kind: string): Model
 	local assets = ServerStorage:FindFirstChild("Assets")
 	local tools = assets and assets:FindFirstChild("Tools")
@@ -66,8 +77,7 @@ local function build(weapon: string, kind: string): Model
 		return template:Clone()
 	end
 
-	local builder = BUILDERS[kind]
-	assert(builder, `[ToolFactory] Jenis tool tidak dikenal: {kind}`)
+	local builder = BUILDERS[kind] or placeholder
 	local model = Instance.new("Model")
 	local parts = builder()
 	local handle = parts[1]
@@ -102,7 +112,7 @@ function ToolFactory.attach(character: Model, tool: ToolsTypes.ToolInfo): Model?
 		end
 	end
 	local handle = model.PrimaryPart :: BasePart
-	local offset = HOLD_OFFSETS[tool.Kind] or HOLD_OFFSET
+	local offset = HOLD_OFFSETS[tool.Kind] or (if tool.Moves then STRAIGHT else HOLD_OFFSET)
 	model:PivotTo(hand.CFrame * offset)
 	local weld = Instance.new("Weld")
 	weld.Name = "HandWeld"
@@ -110,6 +120,17 @@ function ToolFactory.attach(character: Model, tool: ToolsTypes.ToolInfo): Model?
 	weld.Part1 = handle
 	weld.C0 = offset
 	weld.Parent = handle
+	local offHand = model:FindFirstChild("OffHand")
+	local leftHand = character:FindFirstChild("LeftHand")
+	if offHand and offHand:IsA("Model") and offHand.PrimaryPart and leftHand and leftHand:IsA("BasePart") then
+		offHand:PivotTo(leftHand.CFrame * offset)
+		local offWeld = Instance.new("Weld")
+		offWeld.Name = "OffHandWeld"
+		offWeld.Part0 = leftHand
+		offWeld.Part1 = offHand.PrimaryPart
+		offWeld.C0 = offset
+		offWeld.Parent = offHand.PrimaryPart
+	end
 	model.Parent = character
 	return model
 end

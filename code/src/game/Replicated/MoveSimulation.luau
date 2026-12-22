@@ -1,0 +1,508 @@
+--!strict
+-- Gerak tool berbasis data (ayunan berantai, skill, tahan, tekan lagi), BERSAMA (Server Authority). Data: Config.Moves.
+-- Slash Dash milik Cutlass tetap memakai DashSkillSimulation.
+-- Damage, suara, dan efek TIDAK di sini: dibaca dari Attribute oleh MoveHitService & MoveEffectController.
+-- Kontrak (dibuat server, MoveHitService):
+--   Player > InputContext "ToolMove" > InputAction "Attack" (Bool), "Aim" (Direction3D; klien mengisi arah bidik).
+--   Tombol skill memakai aksi "UseSkill" milik DashSkillSimulation.
+--   HumanoidRootPart > LinearVelocity "ToolMove" (Plane). Humanoid > Attribute, hanya ditulis DI DALAM simulasi:
+--     MoveSet, MoveId ("" = tidak ada), MoveStartAt (time()), MoveSerial (naik tiap gerak baru), MoveDirection (datar),
+--     MoveAim (arah bidik penuh), MoveScale (0..1 lama menahan), MoveHolding, MoveTier, MoveSlot, MoveCombo,
+--     MoveComboUntil, MoveQueuedAt, MoveAttackHeld, MoveSkillHeld, MoveRecast,
+--     MoveSpent<slot> & MoveReady<slot> (stack skill terpakai & kapan satu kembali), per slot Hotbar.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local MoveTypes = require(ReplicatedStorage.Shared.Config.Moves)
+local Flat = require(ReplicatedStorage.Shared.Utils.Flat)
+local DashSkillSimulation = require(script.Parent.DashSkillSimulation)
+local EquippedTool = require(script.Parent.EquippedTool)
+local FlySimulation = require(script.Parent.FlySimulation)
+local ShipSimulation = require(script.Parent.ShipSimulation)
+
+local STEP_PRIORITY = 2510 -- tepat setelah DashSkillSimulation
+local CLIP_DRIFT = 0.06 -- selisih waktu klip (dtk) yang masih dibiarkan
+local TURN_EPSILON = 0.9999
+local INPUT_BUFFER = 0.3 -- tombol yang ditekan lebih awal diingat selama ini (dtk)
+local DEFAULT_FADE_IN = 0.06
+local DEFAULT_FADE_OUT = 0.2
+local AIM_MIN, AIM_MAX = 0.5, 1.5 -- panjang vektor bidik yang masih masuk akal
+
+local MoveSimulation = {}
+
+MoveSimulation.Name = "ToolMove"
+MoveSimulation.AttackName = "Attack"
+MoveSimulation.AimName = "Aim"
+
+export type State = {
+	Set: string,
+	Id: string,
+	Move: MoveTypes.Move,
+	Time: number, -- detik di dalam klip
+	Serial: number,
+	Scale: number,
+	Tier: number,
+	Slot: number,
+	Direction: Vector3,
+	Aim: Vector3,
+	Holding: boolean,
+	IsSkill: boolean,
+}
+
+-- Nilai awal semua Attribute (server menulisnya saat karakter muncul supaya tipenya tetap).
+function MoveSimulation.defaults(): { [string]: any }
+	local list: { [string]: any } = {
+		MoveSet = "",
+		MoveId = "",
+		MoveStartAt = 0,
+		MoveSerial = 0,
+		MoveDirection = Vector3.zero,
+		MoveAim = Vector3.zero,
+		MoveScale = 1,
+		MoveHolding = false,
+		MoveTier = 1,
+		MoveSlot = 1,
+		MoveCombo = 0,
+		MoveComboUntil = 0,
+		MoveQueuedAt = 0,
+		MoveAttackHeld = false,
+		MoveSkillHeld = false,
+		MoveRecast = false,
+	}
+	for slot = 1, Config.Tools.HotbarSlots do
+		list[`MoveSpent{slot}`] = 0
+		list[`MoveReady{slot}`] = 0
+	end
+	return list
+end
+
+-- Tempat Attribute: Humanoid (selalu ikut diprediksi). Bukan HumanoidRootPart: total Attribute satu objek dibatasi
+-- 1024 byte, dan HumanoidRootPart sudah hampir penuh oleh kapal, renang, dan Slash Dash.
+function MoveSimulation.host(root: BasePart): Instance
+	local character = root.Parent
+	return character and character:FindFirstChildOfClass("Humanoid") or root
+end
+
+local function get(root: BasePart, name: string): any
+	return MoveSimulation.host(root):GetAttribute(name)
+end
+
+local function put(root: BasePart, name: string, value: any)
+	MoveSimulation.host(root):SetAttribute(name, value)
+end
+
+local function number(root: BasePart, name: string): number
+	return (get(root, name) or 0) :: number
+end
+
+function MoveSimulation.isActive(root: BasePart): boolean
+	return (get(root, "MoveId") or "") ~= ""
+end
+
+-- Gerakan apa pun sedang berjalan (termasuk Slash Dash): tidak boleh menyerang / memakai benda.
+function MoveSimulation.busy(root: BasePart): boolean
+	return MoveSimulation.isActive(root) or DashSkillSimulation.isActive(root)
+end
+
+-- (nama set, set) tool yang dipegang.
+function MoveSimulation.setOf(player: Player): (string?, MoveTypes.MoveSet?, any?)
+	local tool = EquippedTool.info(player)
+	local name = if tool then tool.Moves else nil
+	if not name then
+		return nil, nil, tool
+	end
+	return name, (Config.Moves :: any)[name], tool
+end
+
+function MoveSimulation.stacks(skill: MoveTypes.Skill, tier: number): number
+	return if skill.Stacks then skill.Stacks[tier] or 1 else 1
+end
+
+-- (stack siap, sisa detik sampai satu stack kembali) untuk HUD.
+function MoveSimulation.charge(root: BasePart, skill: MoveTypes.Skill, slot: number, tier: number): (number, number)
+	local spent = number(root, `MoveSpent{slot}`)
+	local ready = math.max(MoveSimulation.stacks(skill, tier) - spent, 0)
+	return ready, if spent > 0 then math.max(number(root, `MoveReady{slot}`) - time(), 0) else 0
+end
+
+-- Server, di luar simulasi (PostSimulation): isi penuh lagi skill di slot ini.
+function MoveSimulation.refill(root: BasePart, slot: number)
+	put(root, `MoveSpent{slot}`, 0)
+end
+
+-- Bagian klip yang dilompati karena tombol dilepas sebelum penuh.
+local function skipped(move: MoveTypes.Move, scale: number): (number, number)
+	for _, motion in move.Motion do
+		if motion.Scaled then
+			local full = motion.To - motion.From
+			return motion.From + full * scale, full * (1 - scale)
+		end
+	end
+	return math.huge, 0
+end
+
+local function clipTime(move: MoveTypes.Move, elapsed: number, scale: number): number
+	local cut, skip = skipped(move, scale)
+	return if elapsed > cut then elapsed + skip else elapsed
+end
+
+-- Keadaan sekarang; nil bila tidak ada gerak yang berjalan. Dipakai damage & efek.
+function MoveSimulation.read(root: BasePart): State?
+	local id = (get(root, "MoveId") or "") :: string
+	if id == "" then
+		return nil
+	end
+	local setName = get(root, "MoveSet") :: string
+	local set = (Config.Moves :: any)[setName] :: MoveTypes.MoveSet?
+	local move = if set then set.Moves[id] else nil
+	if not set or not move then
+		return nil
+	end
+	local holding = get(root, "MoveHolding") == true
+	local scale = number(root, "MoveScale")
+	local elapsed = time() - number(root, "MoveStartAt")
+	return {
+		Set = setName,
+		Id = id,
+		Move = move,
+		Time = if holding and move.Hold then math.min(elapsed, move.Hold.At) else clipTime(move, elapsed, scale),
+		Serial = number(root, "MoveSerial"),
+		Scale = scale,
+		Tier = number(root, "MoveTier"),
+		Slot = number(root, "MoveSlot"),
+		Direction = get(root, "MoveDirection") :: Vector3,
+		Aim = get(root, "MoveAim") :: Vector3,
+		Holding = holding,
+		IsSkill = table.find(set.Combo, id) == nil,
+	}
+end
+
+-- ===== Klip =====
+
+local animations: { [string]: Animation } = {}
+
+function MoveSimulation.animationOf(asset: string): Animation
+	local animation = animations[asset]
+	if not animation then
+		animation = Instance.new("Animation")
+		animation.AnimationId = asset
+		animations[asset] = animation
+	end
+	return animation
+end
+
+local function playClip(humanoid: Humanoid, move: MoveTypes.Move, position: number, frozen: boolean)
+	local animator = humanoid:FindFirstChildOfClass("Animator")
+	if not animator or move.Animation == "" then
+		return
+	end
+	local track = animator:GetTrackByAnimationId(move.Animation)
+		or animator:LoadAnimation(MoveSimulation.animationOf(move.Animation))
+	if not track.IsPlaying then
+		track:Play(move.FadeIn or DEFAULT_FADE_IN)
+		track.TimePosition = position
+	elseif math.abs(track.TimePosition - position) > CLIP_DRIFT then
+		track.TimePosition = position
+	end
+	local speed = if frozen then 0 else 1
+	if track.Speed ~= speed then
+		track:AdjustSpeed(speed)
+	end
+end
+
+local function stopClip(humanoid: Humanoid, move: MoveTypes.Move, fade: number?)
+	local animator = humanoid:FindFirstChildOfClass("Animator")
+	local track = if animator and move.Animation ~= "" then animator:GetTrackByAnimationId(move.Animation) else nil
+	if track and track.IsPlaying then
+		track:Stop(fade or move.FadeOut or DEFAULT_FADE_OUT)
+	end
+end
+
+-- ===== Gerak =====
+
+local function canAct(player: Player, character: Model, root: BasePart, humanoid: Humanoid): boolean
+	return humanoid.Health > 0
+		and not humanoid.Sit
+		and humanoid:GetState() ~= Enum.HumanoidStateType.Climbing
+		and player:GetAttribute("LifeState") == nil
+		and player:GetAttribute("CarryingTreasure") == nil
+		and root:GetAttribute("SurfaceSwim") ~= true
+		and not DashSkillSimulation.isActive(root)
+		and not FlySimulation.isFlying(character)
+end
+
+-- Arah bidik penuh dari klien (divalidasi); arah kamera bila belum ada.
+local function aimOf(player: Player, root: BasePart, context: Instance): Vector3
+	local action = context:FindFirstChild(MoveSimulation.AimName)
+	local value = if action and action:IsA("InputAction") then action:GetState() else nil
+	if typeof(value) == "Vector3" then
+		local magnitude = value.Magnitude
+		if magnitude == magnitude and magnitude >= AIM_MIN and magnitude <= AIM_MAX then
+			return value.Unit
+		end
+	end
+	local camera = player:GetCameraState()
+	return if camera and camera.CFrame then camera.CFrame.LookVector else root.CFrame.LookVector
+end
+
+local function face(root: BasePart, direction: Vector3)
+	if Flat.unit(root.CFrame.LookVector):Dot(direction) < TURN_EPSILON then
+		root.CFrame = CFrame.lookAlong(root.Position, direction)
+	end
+end
+
+-- Bagian jarak yang sudah ditempuh (0..1) pada detik klip `at`.
+local function progress(motion: MoveTypes.Motion, at: number): number
+	local ratio = math.clamp((at - motion.From) / (motion.To - motion.From), 0, 1)
+	return 1 - (1 - ratio) ^ (motion.Ease or 1)
+end
+
+local function begin(root: BasePart, id: string, now: number)
+	put(root, "MoveId", id)
+	put(root, "MoveStartAt", now)
+	put(root, "MoveSerial", number(root, "MoveSerial") + 1)
+	put(root, "MoveScale", 1)
+	put(root, "MoveHolding", false)
+	put(root, "MoveQueuedAt", 0)
+	put(root, "MoveRecast", false)
+end
+
+local function finish(root: BasePart, humanoid: Humanoid, force: LinearVelocity, move: MoveTypes.Move?)
+	put(root, "MoveId", "")
+	put(root, "MoveHolding", false)
+	force.Enabled = false
+	humanoid.AutoRotate = true
+	if move then
+		stopClip(humanoid, move)
+	end
+end
+
+local function hasAmmo(player: Player, tool: any): boolean
+	local ranged = tool.Ranged
+	return not ranged or ((player:GetAttribute(`Bag_{ranged.Ammo}`) or 0) :: number) >= ranged.AmmoPerShot
+end
+
+-- Gerak skill yang bisa dimulai sekarang; nil bila tidak boleh.
+local function skillMove(
+	player: Player,
+	root: BasePart,
+	set: MoveTypes.MoveSet,
+	tool: any,
+	slot: number,
+	grounded: boolean
+): string?
+	local skill = set.Skill
+	if number(root, `MoveSpent{slot}`) >= MoveSimulation.stacks(skill, tool.Tier) then
+		return nil
+	end
+	if not skill.FreeAmmo and not hasAmmo(player, tool) then
+		return nil
+	end
+	if grounded then
+		return skill.Move
+	end
+	return if skill.AirMove and tool.Tier >= (skill.AirMinTier or 1) then skill.AirMove else nil
+end
+
+local function spend(root: BasePart, skill: MoveTypes.Skill, slot: number, now: number)
+	local spent = number(root, `MoveSpent{slot}`)
+	if spent == 0 then
+		put(root, `MoveReady{slot}`, now + skill.Cooldown)
+	end
+	put(root, `MoveSpent{slot}`, spent + 1)
+end
+
+local function recover(root: BasePart, skill: MoveTypes.Skill, slot: number, now: number)
+	local spent = number(root, `MoveSpent{slot}`)
+	local ready = number(root, `MoveReady{slot}`)
+	if spent > 0 and now >= ready then
+		put(root, `MoveSpent{slot}`, spent - 1)
+		put(root, `MoveReady{slot}`, ready + skill.Cooldown)
+	end
+end
+
+local function step(player: Player, dt: number)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local force = root and root:FindFirstChild(MoveSimulation.Name)
+	local context = player:FindFirstChild(MoveSimulation.Name)
+	local attack = context and context:FindFirstChild(MoveSimulation.AttackName)
+	local skillContext = player:FindFirstChild(DashSkillSimulation.Name)
+	local useSkill = skillContext and skillContext:FindFirstChild(DashSkillSimulation.ActionName)
+	if
+		not character
+		or not humanoid
+		or not root
+		or not root:IsA("BasePart")
+		or not force
+		or not force:IsA("LinearVelocity")
+		or not context
+		or not attack
+		or not useSkill
+	then
+		return
+	end
+
+	local now = time()
+	local attackHeld = (attack :: InputAction):GetState() == true
+	local skillHeld = (useSkill :: InputAction):GetState() == true
+	local attackPressed = attackHeld and get(root, "MoveAttackHeld") ~= true
+	local skillPressed = skillHeld and get(root, "MoveSkillHeld") ~= true
+	put(root, "MoveAttackHeld", attackHeld)
+	put(root, "MoveSkillHeld", skillHeld)
+
+	local setName, set, tool = MoveSimulation.setOf(player)
+	local slot = (player:GetAttribute("EquippedSlot") or 1) :: number
+	if set then
+		recover(root, set.Skill, slot, now)
+	end
+
+	local state = MoveSimulation.read(root)
+	if state and (state.Set ~= setName or not canAct(player, character, root, humanoid)) then
+		finish(root, humanoid, force, state.Move)
+		return
+	end
+	if not set or not setName or not tool then
+		return
+	end
+
+	if attackPressed then
+		put(root, "MoveQueuedAt", now)
+	end
+	local queuedAt = number(root, "MoveQueuedAt")
+	local attackQueued = queuedAt > 0 and now - queuedAt <= INPUT_BUFFER
+
+	-- Tekan lagi (Mastery / terjangan kedua) diingat sampai jendelanya terbuka.
+	local recast = if state then state.Move.Recast else nil
+	if state and recast and skillPressed and state.Time <= recast.To and state.Tier >= (recast.MinTier or 1) then
+		put(root, "MoveRecast", true)
+	end
+
+	-- Gerak berikutnya.
+	local nextId: string? = nil
+	local grounded = humanoid.FloorMaterial ~= Enum.Material.Air
+	if state and recast and get(root, "MoveRecast") == true and state.Time >= recast.From then
+		nextId = recast.Move
+	elseif not state or (state.Time >= state.Move.CancelAt and not state.Holding) then
+		if canAct(player, character, root, humanoid) then
+			local skillId = if skillPressed then skillMove(player, root, set, tool, slot, grounded) else nil
+			if skillId then
+				nextId = skillId
+				spend(root, set.Skill, slot, now)
+				put(root, "MoveCombo", 0)
+			elseif attackQueued and #set.Combo > 0 and hasAmmo(player, tool) then
+				local index = if now <= number(root, "MoveComboUntil") then number(root, "MoveCombo") else 0
+				index = index % #set.Combo + 1
+				nextId = set.Combo[index]
+				put(root, "MoveCombo", index)
+				put(root, "MoveComboUntil", now + set.Moves[nextId :: string].Length + set.ComboReset)
+			end
+		end
+	end
+	if nextId then
+		if state and state.Move.Animation ~= set.Moves[nextId].Animation then
+			stopClip(humanoid, state.Move, set.Moves[nextId].FadeIn or DEFAULT_FADE_IN)
+		end
+		begin(root, nextId, now)
+		put(root, "MoveSet", setName)
+		put(root, "MoveTier", tool.Tier)
+		put(root, "MoveSlot", slot)
+		local aim = aimOf(player, root, context)
+		put(root, "MoveAim", aim)
+		put(root, "MoveDirection", Flat.unit(aim, Flat.unit(root.CFrame.LookVector)))
+		if set.Moves[nextId].Hold then
+			put(root, "MoveHolding", true)
+		end
+		state = MoveSimulation.read(root)
+	end
+	if not state then
+		return
+	end
+
+	local move = state.Move
+	local at = state.Time
+
+	-- Menahan: klip berhenti di `At`; dilepas = lanjut dengan kekuatan sesuai lama menahan.
+	local hold = move.Hold
+	if hold and state.Holding then
+		local held = now - number(root, "MoveStartAt") - hold.At
+		if held >= hold.Max or (held >= hold.Min and not skillHeld) then
+			local ratio = math.clamp((held - hold.Min) / math.max(hold.Max - hold.Min, 1e-3), 0, 1)
+			put(root, "MoveScale", hold.MinScale + (1 - hold.MinScale) * ratio)
+			put(root, "MoveHolding", false)
+			put(root, "MoveStartAt", now - hold.At)
+			state = MoveSimulation.read(root) :: State
+			at = state.Time
+		end
+	end
+	if at >= move.Length then
+		finish(root, humanoid, force, move)
+		return
+	end
+
+	-- Arah: ikut bidikan sampai LockAt.
+	local direction = state.Direction
+	if at < move.LockAt then
+		local aim = aimOf(player, root, context)
+		direction = Flat.unit(aim, direction)
+		put(root, "MoveAim", aim)
+		put(root, "MoveDirection", direction)
+	end
+	humanoid.AutoRotate = false
+	face(root, direction)
+	playClip(humanoid, move, at, state.Holding)
+
+	-- Perpindahan.
+	local speed: number? = nil
+	for _, motion in move.Motion do
+		if at >= motion.From and at < motion.To and not state.Holding then
+			local ahead = math.min(at + dt, motion.To)
+			speed = motion.Distance * (progress(motion, ahead) - progress(motion, at)) / dt
+			if motion.Rise then
+				local span = motion.To - motion.From
+				local ratio = (at - motion.From) / span
+				local velocity = root.AssemblyLinearVelocity
+				root.AssemblyLinearVelocity =
+					Vector3.new(velocity.X, 4 * motion.Rise * (1 - 2 * ratio) / span, velocity.Z)
+			end
+		end
+	end
+	if speed == nil and move.Walk then
+		force.Enabled = false
+		return
+	end
+	humanoid.Jump = false
+	-- Dek kapal punya constraint sendiri saat pemain terangkat; selama gerak ini, gerak yang berkuasa.
+	local carry = root:FindFirstChild(ShipSimulation.DeckCarryName)
+	if carry and carry:IsA("LinearVelocity") then
+		carry.Enabled = false
+	end
+	local velocity = ShipSimulation.deckVelocity(root) + direction * (speed or 0)
+	force.PlaneVelocity = Vector2.new(velocity.X, velocity.Z)
+	force.Enabled = true
+end
+
+local initialized = false
+
+-- Panggil sekali di server dan sekali di klien.
+function MoveSimulation.initialize()
+	if initialized then
+		return
+	end
+	initialized = true
+	RunService:BindToSimulation(function(dt)
+		if RunService:IsServer() then
+			for _, player in Players:GetPlayers() do
+				step(player, dt)
+			end
+		else
+			step(Players.LocalPlayer, dt)
+		end
+	end, Enum.StepFrequency.Hz60, STEP_PRIORITY)
+end
+
+return MoveSimulation

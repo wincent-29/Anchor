@@ -14,6 +14,7 @@ local EnemiesTypes = require(ReplicatedStorage.Shared.Config.EnemiesConfig)
 local Flat = require(ReplicatedStorage.Shared.Utils.Flat)
 
 local Barriers = require(script.Parent.Barriers)
+local Knock = require(script.Parent.Knock)
 local Route = require(script.Parent.Route)
 local Targets = require(script.Parent.Targets)
 
@@ -50,6 +51,8 @@ export type Enemy = {
 	Asleep: boolean,
 	Route: Route.Route?, -- hanya di Fortress
 	AlertUntil: number, -- baru diserang: mengejar walau di luar DetectRange (tetap dibatasi LeashRange)
+	StaggerUntil: number, -- tersentak: diam & serangannya batal
+	Knock: Knock.Active?, -- sedang terdorong
 }
 
 local flat = Flat.vector
@@ -80,6 +83,8 @@ local function onIsland(enemy: Enemy, candidate: Candidate): boolean
 	local humanoid = candidate.Humanoid
 	return humanoid.SeatPart == nil and humanoid:GetState() ~= Enum.HumanoidStateType.Swimming
 end
+
+LandBrain.clamp = clampToGround
 
 local function setAttacking(enemy: Enemy, value: boolean)
 	enemy.Model:SetAttribute("Attacking", value)
@@ -233,6 +238,14 @@ function LandBrain.think(enemy: Enemy, candidates: { Candidate }, now: number)
 
 	if position.Y < enemy.Top - LandSpawn.FallBelow then
 		resetToHome(enemy)
+		return
+	end
+
+	if now < enemy.StaggerUntil then
+		setAttacking(enemy, false)
+		if enemy.MoveGoal then
+			LandBrain.stop(enemy)
+		end
 		return
 	end
 

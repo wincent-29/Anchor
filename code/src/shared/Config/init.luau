@@ -32,6 +32,7 @@ return Freeze.deep({
 	Lobby = require(script.LobbyConfig),
 	Merchant = require(script.MerchantConfig),
 	Modes = require(script.ModesConfig),
+	Moves = require(script.Moves),
 	Resources = require(script.ResourcesConfig),
 	Session = require(script.SessionConfig),
 	Ships = require(script.ShipsConfig),
@@ -40,6 +41,7 @@ return Freeze.deep({
 	ToolSkills = require(script.ToolSkillsConfig),
 	Treasure = require(script.TreasureConfig),
 	Ui = require(script.UiConfig),
+	Vfx = require(script.VfxConfig),
 	Waves = require(script.WaveConfig),
 	World = require(script.WorldConfig),
 })

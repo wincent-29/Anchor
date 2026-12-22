@@ -1,6 +1,7 @@
 --!strict
 -- Klien senjata: Cutlass (pukul) dan Flintlock (tembak) lewat aksi UseTool. Menghitung bidikan; server yang menentukan
--- kena atau tidak. Aksi gali (TreasureController) memakai input yang sama dan jalan bersamaan.
+-- kena atau tidak. Tool berbasis data (Config.Moves) tidak memakai Remote: tombol & arah bidiknya diteruskan ke
+-- MoveSimulation lewat InputBinding "Client". Aksi gali (TreasureController) memakai input yang sama dan jalan bersamaan.
 -- Kontrak UI final: ScreenGui "WeaponHud" > TextButton "AttackButton" (hanya layar sentuh), Frame "Crosshair".
 
 local CollectionService = game:GetService("CollectionService")
@@ -13,8 +14,8 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
-local DashSkillSimulation = require(ReplicatedStorage.GameShared.DashSkillSimulation)
 local EquippedTool = require(ReplicatedStorage.GameShared.EquippedTool)
+local MoveSimulation = require(ReplicatedStorage.GameShared.MoveSimulation)
 local ModelReach = require(ReplicatedStorage.GameShared.ModelReach)
 local CombatClient = require(script.Parent.Parent.CombatClient)
 local GameInput = require(script.Parent.Parent.GameInput)
@@ -28,6 +29,7 @@ local MeleeConfig = Config.Combat.Melee
 local ENEMY_TAGS = { "Enemy", "EnemyShip" }
 local MELEE_TAGS = if MeleeConfig.HitsShips then ENEMY_TAGS else { "Enemy" }
 local CROSSHAIR_SIZE = 6
+local PRESS_TIME = 0.05 -- dtk
 
 local player = Players.LocalPlayer
 
@@ -36,6 +38,8 @@ local WeaponController = {}
 local attackButton: TextButton
 local crosshair: Frame
 local lastUse = 0
+local attackBinding: InputBinding? = nil -- tombol serang untuk MoveSimulation
+local aimBinding: InputBinding? = nil
 
 -- Boleh menyerang: hidup, tidak duduk, tangan kosong dari Treasure, tidak sedang memakai Active Skill.
 local function canAct(): BasePart?
@@ -43,7 +47,7 @@ local function canAct(): BasePart?
 	if not root or not humanoid or humanoid.SeatPart ~= nil or player:GetAttribute("CarryingTreasure") ~= nil then
 		return nil
 	end
-	return if DashSkillSimulation.isActive(root) then nil else root
+	return if MoveSimulation.busy(root) then nil else root
 end
 
 local function keyboardMouse(): boolean
@@ -135,8 +139,26 @@ local function aimPoint(ranged: any, root: BasePart): (Vector3, Model?)
 	return if result then result.Position else ray.Origin + ray.Direction * RangedConfig.AimSense, nil
 end
 
+-- Satu ketukan serang ke MoveSimulation (dilepas lagi setelah sempat terbaca simulasi).
+local function pressAttack()
+	local binding = attackBinding
+	if binding then
+		binding:Fire(true)
+		task.delay(PRESS_TIME, function()
+			binding:Fire(false)
+		end)
+	end
+end
+
 local function onUse()
 	local tool = EquippedTool.info(player)
+	if tool and tool.Moves then
+		local alive = LocalCharacter.alive()
+		if alive and Panels.isFree() and not (keyboardMouse() and pointerOverGui()) then
+			pressAttack() -- boleh saat gerak sebelumnya belum selesai: simulasi mengingatnya sebentar
+		end
+		return
+	end
 	local root = canAct()
 	if not tool or not root or not Panels.isFree() or (keyboardMouse() and pointerOverGui()) then
 		return
@@ -159,8 +181,26 @@ local function onUse()
 	end
 end
 
+-- Arah bidik senjata api berbasis data; senjata jarak dekat memakai arah kamera.
+local function sendAim(tool: any)
+	local binding = aimBinding
+	local root = LocalCharacter.alive()
+	if not binding or not root or not tool or not tool.Moves then
+		return
+	end
+	local direction = Vector3.zero -- nol = pakai arah kamera
+	if tool.Ranged then
+		local offset = aimPoint(tool.Ranged, root) - root.Position
+		if offset.Magnitude > 1 then
+			direction = offset.Unit
+		end
+	end
+	binding:Fire(direction)
+end
+
 local function update()
 	local tool = EquippedTool.info(player)
+	sendAim(tool)
 	local armed = tool ~= nil and (tool.Melee ~= nil or tool.Ranged ~= nil)
 	local _, humanoid = LocalCharacter.alive()
 	local seated = humanoid == nil or humanoid.SeatPart ~= nil
@@ -206,6 +246,13 @@ function WeaponController:Start()
 	stroke.Parent = crosshair
 	gui.Parent = player:WaitForChild("PlayerGui")
 
+	task.spawn(function()
+		local context = player:WaitForChild(MoveSimulation.Name, 30)
+		if context then
+			attackBinding = context:WaitForChild(MoveSimulation.AttackName):WaitForChild("Client") :: InputBinding
+			aimBinding = context:WaitForChild(MoveSimulation.AimName):WaitForChild("Client") :: InputBinding
+		end
+	end)
 	GameInput.bindButton("UseTool", attackButton)
 	GameInput.onPressed("UseTool", onUse)
 	RunService.RenderStepped:Connect(update)

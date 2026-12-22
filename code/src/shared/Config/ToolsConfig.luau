@@ -27,6 +27,7 @@ export type Weapon = {
 	FoundFrom: number?, -- tier terendah yang bisa ditemukan di pulau; kosong = BaseTier
 	UseCooldown: number, -- detik antar pemakaian
 	Skill: string?, -- Active Skill (ToolSkillsConfig), ada sejak tool didapat
+	Moves: string?, -- serangan & skill berbasis data (Config.Moves.<nama>); menggantikan Skill & UseCooldown
 	Tiers: { [number]: TierInfo }, -- wajib lengkap dari BaseTier sampai MAX_TIER
 }
 -- Satu tool pada satu tier, bentuk yang dipakai seluruh kode.
@@ -38,6 +39,7 @@ export type ToolInfo = {
 	Upgrades: number, -- N pada +N
 	UseCooldown: number,
 	Skill: string?,
+	Moves: string?,
 	DigPower: number?,
 	Melee: MeleeInfo?,
 	Ranged: RangedInfo?,
@@ -109,6 +111,7 @@ local function expand(): ({ [string]: ToolInfo }, { string })
 				Upgrades = upgrades,
 				UseCooldown = weapon.UseCooldown,
 				Skill = weapon.Skill,
+				Moves = weapon.Moves,
 				DigPower = stats.DigPower,
 				Melee = stats.Melee,
 				Ranged = stats.Ranged,

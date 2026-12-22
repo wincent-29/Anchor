@@ -15,6 +15,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Safe = require(ReplicatedStorage.Shared.Utils.Safe)
 local CrewScaling = require(script.Parent.Parent.CrewScaling)
 local EnemyFactory = require(script.Parent.Parent.Enemies.EnemyFactory)
+local Knock = require(script.Parent.Parent.Enemies.Knock)
 local LandBrain = require(script.Parent.Parent.Enemies.LandBrain)
 local Route = require(script.Parent.Parent.Enemies.Route)
 local Targets = require(script.Parent.Parent.Enemies.Targets)
@@ -126,6 +127,8 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model)
 		StuckTime = os.clock(),
 		Asleep = true,
 		AlertUntil = 0,
+		StaggerUntil = 0,
+		Knock = nil,
 	}
 	enemies[model] = enemy
 
@@ -133,6 +136,11 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model)
 		Team = "Enemy",
 		Kind = "Land",
 		DamageStat = "EnemyDamage",
+		Push = function(push)
+			if not enemy.Dead then
+				Knock.push(enemy, push, os.clock())
+			end
+		end,
 		Damage = function(amount, hit)
 			if enemy.Dead then
 				return false, 0
@@ -227,6 +235,14 @@ end
 
 function EnemyService:Start()
 	RunService.Heartbeat:Connect(function(dt)
+		local now = os.clock()
+		for _, enemy in enemies do
+			if enemy.Knock then
+				Knock.step(enemy, now, function(point)
+					return LandBrain.clamp(enemy, point)
+				end)
+			end
+		end
 		accumulator += dt
 		if accumulator < LandSpawn.ThinkInterval then
 			return

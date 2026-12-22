@@ -14,6 +14,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
 local DashSkillSimulation = require(ReplicatedStorage.GameShared.DashSkillSimulation)
+local MoveSimulation = require(ReplicatedStorage.GameShared.MoveSimulation)
 local EquippedTool = require(ReplicatedStorage.GameShared.EquippedTool)
 local LocalCharacter = require(script.Parent.Parent.LocalCharacter)
 local SkillRig = require(script.Parent.Parent.Skills.SkillRig)
@@ -123,7 +124,9 @@ end
 
 local function updateButton()
 	local root, humanoid = LocalCharacter.alive()
-	local _, skill = EquippedTool.skill(player)
+	local _, dash = EquippedTool.skill(player)
+	local _, set, tool = MoveSimulation.setOf(player)
+	local skill: any = dash or (set and set.Skill)
 	button.Visible = root ~= nil
 		and humanoid ~= nil
 		and humanoid.SeatPart == nil
@@ -132,10 +135,16 @@ local function updateButton()
 	if not button.Visible or not root or not skill then
 		return
 	end
-	local remaining = math.max(((root:GetAttribute("SkillReadyAt") or 0) :: number) - time(), 0)
+	local remaining, ready = 0, 0
+	if set then
+		local slot = (player:GetAttribute("EquippedSlot") or 1) :: number
+		ready, remaining = MoveSimulation.charge(root, set.Skill, slot, tool.Tier)
+	else
+		remaining = math.max(((root:GetAttribute("SkillReadyAt") or 0) :: number) - time(), 0)
+	end
 	cooldown.Size = UDim2.new(math.min(remaining / skill.Cooldown, 1), 0, 0, COOLDOWN_BAR_HEIGHT)
 	local key = KEY_LABELS[UserInputService.PreferredInput]
-	button.Text = if remaining > 0
+	button.Text = if remaining > 0 and ready == 0
 		then Text.Weapon.SkillCooldown:format(remaining)
 		elseif key then Text.Weapon.SkillKey:format(skill.DisplayName, key)
 		else skill.DisplayName

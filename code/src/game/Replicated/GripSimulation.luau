@@ -87,6 +87,21 @@ local function step(owner: Player, dt: number)
 	end
 end
 
+-- Pemain lain di layar klien: badannya tidak diprediksi, jadi hanya memasang bobot & letak yang sudah dihitung server.
+local function mirror(owner: Player)
+	local character = owner.Character
+	local hand = character and character:FindFirstChild("LeftHand")
+	local weight = hand and hand:GetAttribute("GripWeight")
+	local offset = hand and hand:GetAttribute("GripOffset")
+	if not character or type(weight) ~= "number" or weight <= 0 or typeof(offset) ~= "CFrame" then
+		return
+	end
+	local arm = armOf(owner, character)
+	if arm then
+		ArmIk.solve(arm, offset, weight)
+	end
+end
+
 local initialized = false
 
 -- Panggil sekali di server dan sekali di klien.
@@ -104,7 +119,9 @@ function GripSimulation.initialize()
 				Safe.call("Grip", step, owner, dt)
 			end
 		else
-			step(Players.LocalPlayer, dt)
+			for _, owner in Players:GetPlayers() do
+				Safe.call("Grip", if owner == Players.LocalPlayer then step else mirror, owner, dt)
+			end
 		end
 	end, Enum.StepFrequency.Hz60, STEP_PRIORITY)
 end

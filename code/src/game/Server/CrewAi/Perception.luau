@@ -100,13 +100,7 @@ end
 local function leaderPosition(crew: Types.Crew): Vector3?
 	local leader = crew.Leader
 	if not leader or not leader.Parent then
-		leader = nil
-		for _, player in Players:GetPlayers() do
-			if GameSessionService:IsMember(player) then
-				leader = player
-				break
-			end
-		end
+		leader = GameSessionService:GetMembers()[1]
 		crew.Leader = leader
 	end
 	local character = leader and leader.Character

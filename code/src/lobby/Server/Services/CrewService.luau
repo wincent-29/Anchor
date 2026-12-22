@@ -44,6 +44,7 @@ type Crew = {
 type Result = { Ok: boolean, Error: string? }
 
 local CrewService = {}
+CrewService.Critical = true
 
 local crews: { [string]: Crew } = {}
 local crewOf: { [Player]: Crew } = {}

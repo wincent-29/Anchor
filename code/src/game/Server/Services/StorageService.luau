@@ -29,8 +29,6 @@ local PROMPT_MARGIN = 3 -- prompt muncul sedikit lebih dekat dari batas validasi
 
 local StorageService = {}
 
-local handled: { [Player]: boolean } = {}
-
 local function slotCount(): number
 	local ship = ShipService:GetSessionShip()
 	local shipId = ship and ship:GetAttribute("ShipId")
@@ -93,10 +91,6 @@ local function watchCharacter(player: Player, character: Model)
 end
 
 local function onMember(player: Player)
-	if handled[player] then
-		return
-	end
-	handled[player] = true
 	player.CharacterAdded:Connect(function(character)
 		watchCharacter(player, character)
 	end)
@@ -106,20 +100,11 @@ local function onMember(player: Player)
 end
 
 function StorageService:Init()
-	GameSessionService.MemberJoined:Connect(onMember)
-	Players.PlayerRemoving:Connect(function(player)
-		emptyBag(player)
-		handled[player] = nil
-	end)
+	GameSessionService:OnMember(onMember)
+	Players.PlayerRemoving:Connect(emptyBag)
 end
 
 function StorageService:Start()
-	for _, player in Players:GetPlayers() do
-		if GameSessionService:IsMember(player) then
-			onMember(player)
-		end
-	end
-
 	local ship = ShipService:GetSessionShip()
 	while not ship do
 		task.wait(0.5)

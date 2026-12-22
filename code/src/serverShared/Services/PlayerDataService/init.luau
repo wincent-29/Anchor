@@ -24,15 +24,18 @@ type Session = {
 	userId: number,
 	released: boolean,
 	playtimeSince: number, -- os.time() terakhir playtime dicatat ke profil
+	pushQueued: boolean, -- snapshot statistik sudah dijadwalkan ke klien
 }
 
 local PlayerDataService = {}
+PlayerDataService.Critical = true -- gagal dimuat = server tidak layak dipakai (ServerBoot)
 
 local store: DataStore
 local sessions: { [Player]: Session } = {}
 local loadedEvent = Instance.new("BindableEvent")
 local updatedEvent = Instance.new("BindableEvent")
 local mockMode = false
+local savesInFlight = 0 -- simpan yang belum selesai; server menunggunya sebelum tutup
 local profileChanged: RemoteEvent
 
 -- Dipanggil (player) setelah profil siap dipakai.
@@ -51,7 +54,7 @@ local function isStudioApiDenied(err: unknown): boolean
 end
 
 local function newSession(player: Player, profile: Types.PlayerProfile): Session
-	return { profile = profile, userId = player.UserId, released = false, playtimeSince = os.time() }
+	return { profile = profile, userId = player.UserId, released = false, playtimeSince = os.time(), pushQueued = false }
 end
 
 -- Kirim snapshot ke klien pemilik + beri tahu sistem server lain.
@@ -61,6 +64,19 @@ local function pushToClient(player: Player)
 		profileChanged:FireClient(player, Profile.deepCopy(session.profile))
 		updatedEvent:Fire(player)
 	end
+end
+
+-- Statistik berubah tiap pukulan; kirim gabungan sekali per StatPushInterval, bukan seluruh profil tiap kali.
+local function queuePush(player: Player)
+	local session = sessions[player]
+	if not session or session.pushQueued then
+		return
+	end
+	session.pushQueued = true
+	task.delay(DataConfig.StatPushInterval, function()
+		session.pushQueued = false
+		pushToClient(player)
+	end)
 end
 
 -- Pindahkan waktu bermain sejak pencatatan terakhir ke Stats.Totals.PlaytimeSeconds.
@@ -128,12 +144,16 @@ local function loadAsync(player: Player): Types.PlayerProfile?
 	return nil
 end
 
--- Simpan profil. release = true melepas session lock (saat pemain keluar / server tutup).
-local function saveAsync(player: Player, release: boolean): boolean
-	local session = sessions[player]
-	if not session or session.released then
-		return true
+-- Profil sedang dipegang server lain: apa pun yang dikumpulkan di sini tidak akan tersimpan, jadi pemain dikeluarkan.
+local function endSession(player: Player, session: Session)
+	if session.released then
+		return
 	end
+	session.released = true
+	player:Kick("Your progress is open on another server. Please rejoin.")
+end
+
+local function writeAsync(player: Player, session: Session, release: boolean): boolean
 	accruePlaytime(session)
 	if mockMode then
 		return true
@@ -161,7 +181,11 @@ local function saveAsync(player: Player, release: boolean): boolean
 
 		if ok then
 			if lostLock then
-				warn(`[PlayerData] Lock profil {key} hilang; simpan dibatalkan agar tidak menimpa data`)
+				-- Autosave yang tersusul simpan terakhir juga sampai di sini; itu wajar (released).
+				if release or not session.released then
+					warn(`[PlayerData] Lock profil {key} hilang; simpan dibatalkan agar tidak menimpa data`)
+				end
+				endSession(player, session)
 				return false
 			end
 			return true
@@ -170,6 +194,21 @@ local function saveAsync(player: Player, release: boolean): boolean
 		task.wait(DataConfig.SaveRetryDelay)
 	end
 	return false
+end
+
+-- Simpan profil. release = true melepas session lock (saat pemain keluar / server tutup).
+local function saveAsync(player: Player, release: boolean): boolean
+	local session = sessions[player]
+	if not session or session.released then
+		return true
+	end
+	savesInFlight += 1
+	local ok, result = pcall(writeAsync, player, session, release)
+	savesInFlight -= 1
+	if not ok then
+		warn(`[PlayerData] Save {player.Name} error: {result}`)
+	end
+	return ok and result
 end
 
 local function onPlayerAdded(player: Player)
@@ -232,15 +271,11 @@ function PlayerDataService:Start()
 	end
 
 	game:BindToClose(function()
-		local pending = 0
 		for player in sessions do
-			pending += 1
-			task.spawn(function()
-				saveAsync(player, true)
-				pending -= 1
-			end)
+			task.spawn(saveAsync, player, true)
 		end
-		while pending > 0 do
+		-- Termasuk simpan milik pemain yang keluar tepat sebelum server tutup (PlayerRemoving).
+		while savesInFlight > 0 do
 			task.wait()
 		end
 	end)
@@ -309,7 +344,7 @@ function PlayerDataService:IncrementStat(player: Player, statName: Types.TotalSt
 	end
 	local totals = session.profile.Stats.Totals
 	totals[statName] = math.min(totals[statName] + amount, DataConfig.MaxStatValue)
-	pushToClient(player)
+	queuePush(player)
 	return true
 end
 

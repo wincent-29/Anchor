@@ -22,19 +22,19 @@ local CrewSession = require(ServerScriptService.ServerShared.CrewSession)
 local SessionConfig = Config.Session
 
 local GameSessionService = {}
+GameSessionService.Critical = true
 
 local session: Types.CrewSession? = nil
 local isTestSession = false
 local crewSizeOverride: number? = nil
 local loading = false
 local members: { [Player]: boolean } = {}
+local memberObservers: { (player: Player) -> () } = {}
+local rejected: { [Player]: boolean } = {} -- sedang dikembalikan ke Lobby
 local readyEvent = Instance.new("BindableEvent")
-local memberJoinedEvent = Instance.new("BindableEvent")
 
 -- (session) sekali saat sesi berhasil diikat ke server ini.
 GameSessionService.SessionReady = readyEvent.Event
--- (player) setiap anggota sah masuk (sistem lain menunggu ini sebelum memberi kapal/inventory, dll.).
-GameSessionService.MemberJoined = memberJoinedEvent.Event
 
 local function publish(current: Types.CrewSession)
 	workspace:SetAttribute("SessionMode", current.Mode)
@@ -106,15 +106,31 @@ local function ensureSession(player: Player)
 	loading = false
 end
 
+local function kickRejected(player: Player)
+	if rejected[player] and player.Parent then
+		player:Kick("No active voyage found. Please set sail from the Lobby.")
+	end
+end
+
+-- Kembalikan ke Lobby. Teleport bisa gagal saat itu juga, belakangan (TeleportInitFailed), atau tanpa kabar;
+-- ketiganya berakhir dengan kick supaya orang luar tidak tertinggal di sesi kru ini.
 local function reject(player: Player, reason: string)
 	warn(`[Session] Menolak {player.Name}: {reason}`)
 	task.wait(SessionConfig.RejectDelay)
 	if not player.Parent then
 		return
 	end
-	local ok = pcall(TeleportService.TeleportAsync, TeleportService, SessionConfig.LobbyPlaceId, { player })
-	if not ok and player.Parent then
-		player:Kick("No active voyage found. Please set sail from the Lobby.")
+	rejected[player] = true
+	if pcall(TeleportService.TeleportAsync, TeleportService, SessionConfig.LobbyPlaceId, { player }) then
+		task.wait(SessionConfig.RejectTimeout)
+	end
+	kickRejected(player)
+end
+
+local function admit(player: Player)
+	members[player] = true
+	for _, observer in memberObservers do
+		task.spawn(observer, player)
 	end
 end
 
@@ -129,13 +145,12 @@ local function onPlayerAdded(player: Player)
 		return
 	end
 	if isTestSession then
-		members[player] = true
 		local current = session :: Types.CrewSession
 		if not table.find(current.Members, player.UserId) then
 			table.insert(current.Members, player.UserId)
 			publish(current)
 		end
-		memberJoinedEvent:Fire(player)
+		admit(player)
 		return
 	end
 
@@ -143,15 +158,16 @@ local function onPlayerAdded(player: Player)
 		reject(player, "bukan anggota sesi")
 		return
 	end
-	members[player] = true
-	memberJoinedEvent:Fire(player)
+	admit(player)
 end
 
 function GameSessionService:Start()
 	Players.PlayerAdded:Connect(onPlayerAdded)
 	Players.PlayerRemoving:Connect(function(player)
 		members[player] = nil
+		rejected[player] = nil
 	end)
+	TeleportService.TeleportInitFailed:Connect(kickRejected)
 	for _, player in Players:GetPlayers() do
 		task.spawn(onPlayerAdded, player)
 	end
@@ -175,6 +191,25 @@ end
 -- Alat uji (DevService): anggap kru berisi sekian orang. nil = kembali ke ukuran asli.
 function GameSessionService:SetCrewSizeOverride(size: number?)
 	crewSizeOverride = size
+end
+
+-- Panggil `callback` tepat satu kali untuk setiap anggota sah: yang sudah masuk dan yang masuk nanti.
+function GameSessionService:OnMember(callback: (player: Player) -> ())
+	table.insert(memberObservers, callback)
+	for player in members do
+		task.spawn(callback, player)
+	end
+end
+
+-- Anggota kru yang sedang ada di server.
+function GameSessionService:GetMembers(): { Player }
+	local list: { Player } = {}
+	for _, player in Players:GetPlayers() do
+		if members[player] then
+			table.insert(list, player)
+		end
+	end
+	return list
 end
 
 -- true jika pemain sudah diverifikasi sebagai anggota kru sesi ini.

@@ -41,12 +41,12 @@ local BINDINGS: { [string]: { Enum.KeyCode } } = {
 local MOVE_TIMEOUT = 2 -- detik menunggu simulasi memindahkan kapal
 
 local ShipService = {}
+ShipService.Critical = true
 
 local shipsFolder: Folder
 local controlsFolder: Folder
 local sessionShip: Model? = nil
 local shipCount = 0
-local handledMembers: { [Player]: boolean } = {}
 local lastPush: { [Model]: number } = {}
 local handledLeave: { [Model]: number } = {}
 
@@ -309,10 +309,6 @@ local function placeOnDeck(player: Player, character: Model)
 end
 
 local function onMember(player: Player)
-	if handledMembers[player] then
-		return
-	end
-	handledMembers[player] = true
 	buildInputContext(player)
 	player.CharacterAdded:Connect(function(character)
 		task.defer(placeOnDeck, player, character)
@@ -342,15 +338,7 @@ function ShipService:Start()
 	end
 	sessionShip = spawnShip(ShipsConfig.DefaultShipId)
 
-	GameSessionService.MemberJoined:Connect(onMember)
-	for _, player in Players:GetPlayers() do
-		if GameSessionService:IsMember(player) then
-			onMember(player)
-		end
-	end
-	Players.PlayerRemoving:Connect(function(player)
-		handledMembers[player] = nil
-	end)
+	GameSessionService:OnMember(onMember)
 
 	-- Aksi non-prediksi pasca-simulasi: lepas kemudi mulus & kerusakan karena memaksa berlayar saat kandas.
 	RunService.PostSimulation:Connect(function(dt: number)

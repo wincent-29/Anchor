@@ -18,6 +18,7 @@ local FortRestore = require(script.Parent.Parent.World.FortRestore)
 local IslandSpots = require(script.Parent.Parent.World.IslandSpots)
 local PropFactory = require(script.Parent.Parent.World.PropFactory)
 local ContainerService = require(script.Parent.ContainerService)
+local GameSessionService = require(script.Parent.GameSessionService)
 local GoldService = require(script.Parent.GoldService)
 local InventoryService = require(script.Parent.InventoryService)
 local ShipService = require(script.Parent.ShipService)
@@ -170,7 +171,7 @@ function MerchantService:SellTreasure(player: Player, request: any): (boolean, s
 	if not MerchantConfig.Merchants[merchant.Id].BuysTreasure then
 		return false, "Invalid"
 	end
-	local receivers = GoldService:GetReceivers()
+	local receivers = GameSessionService:GetMembers()
 	local shipNear = isShipNear(merchant)
 	local share, count = 0, 0
 	local problemFound: string? = nil

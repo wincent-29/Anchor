@@ -83,18 +83,16 @@ end
 -- Semua pemain aktif di dekat kapal. Pemain mati dihitung dari letak badannya; yang keluar diabaikan.
 local function crewAboard(hull: BasePart): boolean
 	local count = 0
-	for _, player in Players:GetPlayers() do
-		if GameSessionService:IsMember(player) then
-			local character = player.Character
-			local root = character and character:FindFirstChild("HumanoidRootPart")
-			if not root or not root:IsA("BasePart") then
-				return false
-			end
-			if (root.Position - hull.Position).Magnitude > Config.Balancing.AggressiveWaveProximityRadius then
-				return false
-			end
-			count += 1
+	for _, player in GameSessionService:GetMembers() do
+		local character = player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		if not root or not root:IsA("BasePart") then
+			return false
 		end
+		if (root.Position - hull.Position).Magnitude > Config.Balancing.AggressiveWaveProximityRadius then
+			return false
+		end
+		count += 1
 	end
 	return count > 0
 end

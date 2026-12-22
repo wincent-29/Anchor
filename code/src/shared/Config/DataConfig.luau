@@ -13,4 +13,5 @@ return {
 	LoadRetryDelay = 3, -- detik antar percobaan load
 	SaveMaxAttempts = 3,
 	SaveRetryDelay = 2,
+	StatPushInterval = 5, -- detik; perubahan statistik dikirim ke klien paling sering sekian
 }

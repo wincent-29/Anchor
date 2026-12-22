@@ -11,6 +11,7 @@ return {
 
 	-- Waktu tunggu sebelum pemain tanpa sesi valid dikembalikan ke Lobby (agar pesan sempat terbaca).
 	RejectDelay = 3,
+	RejectTimeout = 20, -- detik; teleport ke Lobby tidak kunjung jalan = kick
 
 	-- Keberangkatan (Set Sail): percobaan ulang selalu menuju server yang sama.
 	Departure = {

@@ -24,6 +24,7 @@ local WorldConfig = Config.World
 local BeaconConfig = Config.Beacon
 
 local WorldService = {}
+WorldService.Critical = true
 
 WorldService.BeaconTag = "Beacon"
 

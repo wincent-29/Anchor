@@ -3,7 +3,6 @@
 -- Kontrak: Attribute Player "Bag_<Resource>" (jumlah) & "BagMax_<Resource>" (isi 1 slot) untuk tampilan klien.
 -- Status asli disimpan di server; Attribute hanya salinan untuk dibaca.
 
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -42,9 +41,6 @@ local function publish(player: Player)
 end
 
 local function onMember(player: Player)
-	if bags[player] then
-		return
-	end
 	local bag: { [string]: number } = {}
 	for _, resource in ResourcesConfig.Order do
 		bag[resource] = 0
@@ -61,15 +57,7 @@ local function onMember(player: Player)
 end
 
 function InventoryService:Init()
-	GameSessionService.MemberJoined:Connect(onMember)
-end
-
-function InventoryService:Start()
-	for _, player in Players:GetPlayers() do
-		if GameSessionService:IsMember(player) then
-			task.spawn(onMember, player)
-		end
-	end
+	GameSessionService:OnMember(onMember)
 end
 
 -- ===== API Publik (server) =====

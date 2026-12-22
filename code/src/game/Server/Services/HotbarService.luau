@@ -37,9 +37,6 @@ local function unequip(hotbar: Hotbar)
 end
 
 local function onMember(player: Player)
-	if hotbars[player] then
-		return
-	end
 	local hotbar: Hotbar = { Slots = table.create(ToolsConfig.HotbarSlots, ""), Equipped = 0, Model = nil }
 	hotbars[player] = hotbar
 	for _, toolId in ToolsConfig.StarterTools do
@@ -53,18 +50,10 @@ local function onMember(player: Player)
 end
 
 function HotbarService:Init()
-	GameSessionService.MemberJoined:Connect(onMember)
+	GameSessionService:OnMember(onMember)
 	Players.PlayerRemoving:Connect(function(player)
 		hotbars[player] = nil
 	end)
-end
-
-function HotbarService:Start()
-	for _, player in Players:GetPlayers() do
-		if GameSessionService:IsMember(player) then
-			onMember(player)
-		end
-	end
 end
 
 -- ===== API Publik (server) =====

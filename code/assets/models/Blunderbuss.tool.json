@@ -16,7 +16,7 @@
   },
   "grip": [0, -0.158, 0],
   "hammerPivot": [0.26, 0.135, -0.455],
-  "animations": { "Idle": "rbxassetid://109665206743841", "Shoot": "rbxassetid://116262959592596", "PowderKick": "rbxassetid://80482468259421" },
+  "animations": { "Idle": "rbxassetid://91830471344160", "Shoot": "rbxassetid://116262959592596", "PowderKick": "rbxassetid://80482468259421" },
   "weapon": {
     "DisplayName": "Blunderbuss",
     "Kind": "Blunderbuss",

@@ -8,9 +8,9 @@ local function cue(id: number, volume: number)
 end
 
 return {
-	Idle = "rbxassetid://137230628835666",
-	Walk = "rbxassetid://129775199599235",
-	Air = "rbxassetid://108588106257155",
+	Idle = "rbxassetid://126429608799999",
+	Walk = "rbxassetid://99690613999925",
+	Air = "rbxassetid://118433287107592",
 	Combo = { "Slash", "Slash2", "Slash3" },
 	ComboReset = 0.3,
 
@@ -23,7 +23,7 @@ return {
 
 	Moves = {
 		Slash = {
-			Animation = "rbxassetid://71726137506304",
+			Animation = "rbxassetid://84150198858660",
 			Length = 1.4,
 			FadeIn = 0.1,
 			Walk = false,
@@ -45,7 +45,7 @@ return {
 		},
 		-- Sapuan balik kiri ke kanan: lebih cepat keluar karena badan sudah terputar.
 		Slash2 = {
-			Animation = "rbxassetid://134617908144538",
+			Animation = "rbxassetid://95086759124410",
 			Length = 1.3,
 			FadeIn = 0.08,
 			Walk = false,
@@ -67,7 +67,7 @@ return {
 		},
 		-- Penutup: hantaman lurus ke tanah. Lebih sempit, tetapi paling sakit dan paling lama membuat musuh terhuyung.
 		Slash3 = {
-			Animation = "rbxassetid://103438282169679",
+			Animation = "rbxassetid://105849638868304",
 			Length = 1.65,
 			FadeIn = 0.08,
 			Walk = false,
@@ -89,7 +89,7 @@ return {
 			},
 		},
 		Leap = {
-			Animation = "rbxassetid://74455995395564",
+			Animation = "rbxassetid://106897608284112",
 			Length = 1.95,
 			FadeIn = 0.1,
 			Walk = false,
@@ -112,7 +112,7 @@ return {
 			Recast = { From = 1, To = 1.5, Move = "Sweep", MinTier = 4 },
 		},
 		Sweep = {
-			Animation = "rbxassetid://117042278317303",
+			Animation = "rbxassetid://136150148959880",
 			Length = 1.35,
 			FadeIn = 0.08,
 			Walk = false,

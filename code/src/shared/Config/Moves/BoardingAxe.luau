@@ -8,10 +8,10 @@ local EMBER = Color3.fromRGB(255, 196, 128)
 
 return {
 	Grip = CFrame.new(), -- gagang tepat di tengah telapak
-	Idle = "rbxassetid://129573391834255",
-	Walk = "rbxassetid://135183039370080",
+	Idle = "rbxassetid://103956583312458",
+	Walk = "rbxassetid://114013580421278",
 	Stride = "rbxassetid://124636069151777",
-	Air = "rbxassetid://102200261973392",
+	Air = "rbxassetid://81409121170978",
 	Combo = { "Swing1", "Swing2", "Swing3" },
 	ComboReset = 0.1, -- sesudah klipnya habis kapak kembali siaga, jadi mulai dari pukulan 1 lagi
 
@@ -25,7 +25,7 @@ return {
 	Moves = {
 		-- Bacokan miring, kanan atas ke kiri bawah.
 		Swing1 = {
-			Animation = "rbxassetid://97663748574455",
+			Animation = "rbxassetid://126881916619782",
 			Length = 1.25,
 			FadeIn = 0.08,
 			FadeOut = 0.2,
@@ -48,7 +48,7 @@ return {
 		},
 		-- Ayunan balik kiri ke kanan: gagang diputar dulu di genggaman, jadi mata bilah tetap di depan.
 		Swing2 = {
-			Animation = "rbxassetid://113759910690734",
+			Animation = "rbxassetid://107144067996170",
 			Length = 1.15,
 			FadeIn = 0.08,
 			FadeOut = 0.2,
@@ -71,7 +71,7 @@ return {
 		},
 		-- Diangkat ke atas bahu lalu dihantam ke tanah: lebih sempit, lebih sakit.
 		Swing3 = {
-			Animation = "rbxassetid://139707784917274",
+			Animation = "rbxassetid://82960210979882",
 			Length = 1.3,
 			FadeIn = 0.08,
 			FadeOut = 0.3,
@@ -93,7 +93,7 @@ return {
 			},
 		},
 		CleaveDown = {
-			Animation = "rbxassetid://88447081562181",
+			Animation = "rbxassetid://79945556829538",
 			Length = 1.4,
 			FadeIn = 0.1,
 			FadeOut = 0.3,

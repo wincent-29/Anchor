@@ -7,10 +7,10 @@ STAND = dict(pel=(.04, -.09, 0), hip=(0, -10, 0), wst=(-2, 4, 0), head=(-1, 0), 
 P = lambda b, **k: {**b, **k}
 IDLE = dict(
     DualDagger=P(STAND, rh=(1.55, -.86, -.42), wd=(-6, -40, 90), lh=(-1.55, -.9, -.3), ld=(8, -46, 90)),
-    BoardingAxe=P(STAND, rh=(1.3, .02, -.95), wd=(-158, 46, 0)),
-    CaptainsGreatsword=P(STAND, rh=(1.5, .3, -1.0), wd=(-174, 45, 90)),
+    BoardingAxe=P(STAND, rh=(1.05, .3, -1.15), wd=(-165, 20, 180)),
+    CaptainsGreatsword=P(STAND, rh=(1.3, .3, -.95), wd=(-165, 20, 180)),
     BoardingPike=P(STAND, wst=(-2, -2, 0), rh=(1.52, -.84, -.12), wd=(-14, -19, 0)),
-    Blunderbuss=P(STAND, wst=(-3, -8, 0), rh=(1.12, -.62, -.8), wd=(48, -14, 0), two=(1,), grip=(.95,)))
+    Blunderbuss=P(STAND, wst=(-3, -8, 0), rh=(1.2, -.95, -.75), wd=(48, 10, 0), two=(1,), grip=(1.0,)))
 def breathe(t, v, T=3.2):
     b = np.sin(2 * np.pi * t / T); v['wst'] = v['wst'] + np.array([1.3 * b, 0, 0]); v['pel'] = v['pel'] + np.array([0, .018 * b, 0]); v['rh'] = v['rh'] + np.array([0, .025 * b, 0]); v['lh'] = v['lh'] + np.array([0, .025 * b, 0]); v['wd'] = v['wd'] + np.array([0, 1.2 * np.sin(2 * np.pi * t / T - .7), 0])
 def stroll(tool):
@@ -21,7 +21,8 @@ def stroll(tool):
         if tool == 'DualDagger': v['rh'] = np.array([1.42 - .2 * (1 - c) / 2, -.72 - .26 * c, -.35 + .7 * c]); v['wd'] = np.array([12, -14 - 22 * lag, 90]); v['ld'] = np.array([-12, -14 + 22 * lag, 90])
         elif tool == 'Blunderbuss': v['rh'] = v['rh'] + np.array([.05 * c, .05 * fall, .05 * c]); v['wd'] = v['wd'] + np.array([4 * lag, 2.5 * fall, 0])
         elif tool == 'BoardingPike': v['rh'] = np.array([1.5, -.78, -.12 + .3 * c]); v['wd'] = np.array([-3, 7 + 2.5 * fall, 0])
-        else: v['rh'] = v['rh'] + np.array([0, .03 * fall, .03 * c]); v['wd'] = v['wd'] + np.array([2.5 * lag, 3 * fall, 0])
+        else:   # dipikul di bahu: senjata menempel pada DADA (bukan dunia), jadi bahu, siku, dan gagang bergerak bersama
+            q = rest(tool); d0 = eul(*q['hip']) @ eul(*q['wst']); v['rh'] = q['rh'] + np.array([0, .02 * fall, .02 * c]); v['wd'] = eul(*v['hip']) @ eul(*v['wst']) @ eul(1.5 * fall, 1.5 * lag, 0) @ d0.T @ q['wd']
     return f
 ARMS = ('UpperTorso', 'Head', *(s + p for s in ('Right', 'Left') for p in ('UpperArm', 'LowerArm', 'Hand')))
 LEGS = ('LowerTorso', *(s + p for s in ('Right', 'Left') for p in ('UpperLeg', 'LowerLeg', 'Foot')))   # ToolStride: kaki saja, menimpa serangan sambil berjalan
@@ -38,7 +39,7 @@ def elbows(t): W = json.load(open(f'{HERE}/../{t}Idle.json'))['frames'][0]['W'];
 
 def attacks():
     A = {}; i = rest('BoardingAxe')
-    HOME = lambda q: P(q, pel=(.04, -.25, -.05), hip=(-2, -6, 0), wst=(-4, 2, 0), rh=(1.2, -.15, -1.3), wd=cut((-24, 66), frm=(-10, 20)), lh=(-1.6, -.6, -.5))   # jalan pulang: senjata tegak di depan, baru ke bahu
+    HOME = lambda q: P(q, pel=(.04, -.25, -.05), hip=(-2, -6, 0), wst=(-4, 2, 0), rh=(1.2, -.15, -1.3), wd=cut((-24, 66), (-10, 20)), lh=(-1.6, -.6, -.5))   # jalan pulang: senjata tegak di depan (mata bilah ke depan, sama seperti di bahu), baru ke bahu
     # Kapak 1: bacokan miring kanan atas -> kiri bawah.
     a, m, h, e, s = (-138, 42), (-70, 20), (0, -8), (78, -24), (96, -28)
     w1 = P(i, **COIL, pel=(.14, -.42, .28), hip=(0, -34, 0), wst=(3, -36, 3), rh=(1.5, .85, -.6), wd=cut(a, m), lh=FWD); w1b = P(w1, pel=(.16, -.5, .34), wst=(4, -42, 3), wd=cut((-146, 44), m))
@@ -48,17 +49,17 @@ def attacks():
     a, h, e, s = (138, 4), (4, 2), (-88, 12), (-106, 16)
     w2 = P(s1, **{**COIL, 'lf': (-.5, 0, -1.0, 4, 0)}, pel=(-.12, -.5, -.1), hip=(-2, 40, 0), wst=(-8, 44, 0), rh=(.42, .1, -1.35), wd=cut(a, h), lh=(-1.7, -.35, .1))
     h2 = P(h1, hip=(-3, 4, 0), wst=(-12, 6, 2), rh=(.8, .05, -1.5), wd=cut(h, e), lh=(-1.6, -.2, -.6)); e2 = P(h2, pel=(.08, -.55, -.35), hip=(-2, -22, 0), wst=(-6, -30, 4), rh=(1.35, .1, -1.15), wd=cut(e, frm=h), lh=(-1.6, .1, -.8)); s2 = P(e2, wst=(-4, -38, 4), wd=cut(s, frm=h))
-    A['BoardingAxeSwing2'] = [(0, s1, smooth), (.22, w2, out(1.6)), (.35, P(w2, wst=(-6, 49, 0), wd=cut((146, 6), h)), smooth), (.45, h2, inn(1.6)), (.51, e2, line), (.7, s2, out(3)), (1.2, i, smooth)]
+    A['BoardingAxeSwing2'] = [(0, s1, smooth), (.22, w2, out(1.6)), (.35, P(w2, wst=(-6, 49, 0), wd=cut((146, 6), h)), smooth), (.45, h2, inn(1.6)), (.51, e2, line), (.7, s2, out(3)), (.95, HOME(i), smooth), (1.2, i, smooth)]
     # Kapak 3: diangkat ke atas bahu, dihantam lurus ke tanah, menancap, dicabut.
     up, top, low = (-172, 44), (-6, 66), (0, -14)
     w3 = P(i, rf=(.6, 0, .7, -30, 0), lf=(-.5, 0, -.5, 4, 0), pel=(.05, -.05, .3), hip=(3, -16, 0), wst=(11, -14, 0), rh=(1.3, 1.45, -.7), wd=cut(up, top), lh=(-1.4, .35, -1.05)); w3b = P(w3, pel=(.05, -.02, .36), wst=(15, -17, 0), wd=cut((-172, 36), top))
     dn = dict(rf=(.62, .25, 1.05, -22, -40), lf=(-.52, 0, -1.25, 4, 0)); m3 = P(i, **dn, pel=(.02, -.4, -.1), hip=(-3, 0, 0), wst=(-6, 2, 0), head=(-4, 0), rh=(1.05, .85, -1.4), wd=cut(top, low), lh=(-1.6, -.1, -.5))
     h3 = P(m3, pel=(0, -.98, -.4), hip=(-12, 8, 0), wst=(-30, 10, 0), head=(-10, 0), rh=(.8, .1, -1.55), wd=cut(low, frm=top), lh=(-1.75, -.2, .45)); st3 = P(h3, pel=(0, -1.04, -.5), wst=(-32, 10, 0)); pull = P(h3, pel=(.06, -.6, -.1), hip=(-6, 0, 0), wst=(-10, -4, 0), rh=(1.1, -.1, -1.25), wd=cut((-8, 14), frm=top), lh=(-1.6, -.4, -.4))
-    A['BoardingAxeSwing3'] = [(0, s2, smooth), (.3, w3, out(1.6)), (.5, w3b, smooth), (.58, m3, inn(1.5)), (.64, h3, line), (.70, st3, out(2)), (.98, st3, line), (1.16, pull, inn(1.4)), (1.6, i, smooth)]
+    A['BoardingAxeSwing3'] = [(0, s2, smooth), (.3, w3, out(1.6)), (.5, w3b, smooth), (.58, m3, inn(1.5)), (.64, h3, line), (.70, st3, out(2)), (.98, st3, line), (1.16, pull, inn(1.4)), (1.38, HOME(i), smooth), (1.6, i, smooth)]
     # Cleave Down: sama, dua tangan dan lebih dalam.
     T = dict(two=(1,), grip=(-.62,)); cu = P(w3, **T, pel=(.05, .02, .3), wst=(14, -10, 0), rh=(.5, 1.45, -1.2), wd=cut((-160, 50), top)); cb = P(cu, pel=(.05, -.12, .46), wst=(20, -12, 0), hip=(5, -18, 0), wd=cut((-160, 36), top))
     hc = P(h3, **T, pel=(0, -1.12, -.62), wst=(-34, 22, 0), rh=(.45, .5, -1.6), wd=cut((0, -16), frm=top)); hs = P(hc, pel=(0, -1.17, -.62))
-    A['BoardingAxeCleaveDown'] = [(0, P(i, grip=(-.62,)), smooth), (.3, cu, out(1.8)), (.7, cb, smooth), (.78, P(m3, **T, rh=(.45, .75, -1.6), pel=(.02, -.35, -.1)), inn(1.6)), (.84, hc, line), (.88, hs, line), (1.14, hs, line), (1.24, P(hs, two=(0,), lh=(-1.55, -.2, -1.1), pel=(.03, -.95, -.4)), smooth), (1.38, P(pull, grip=(-.62,)), inn(1.3)), (1.7, P(i, grip=(-.62,)), smooth)]
+    A['BoardingAxeCleaveDown'] = [(0, P(i, grip=(-.62,)), smooth), (.3, cu, out(1.8)), (.7, cb, smooth), (.78, P(m3, **T, rh=(.45, .75, -1.6), pel=(.02, -.35, -.1)), inn(1.6)), (.84, hc, line), (.88, hs, line), (1.14, hs, line), (1.24, P(hs, two=(0,), lh=(-1.55, -.2, -1.1), pel=(.03, -.95, -.4)), smooth), (1.36, P(pull, grip=(-.62,)), inn(1.3)), (1.54, P(HOME(i), grip=(-.62,)), smooth), (1.75, P(i, grip=(-.62,)), smooth)]
     # Belati: badan turun dulu, tangan terus terbawa.
     d = rest('DualDagger'); low = dict(rf=(.62, .1, 1.0, -26, -22), lf=(-.55, 0, -.95, 6, 0)); a, h, e, s = (-118, 12), (0, 0), (84, -14), (100, -16); M = lambda q: (-q[0], q[1])
     g = dict(lh=(-1.35, -.15, -1.1), ld=(25, 20, 90)); g2 = dict(rh=(1.35, -.15, -1.1), wd=(-25, 20, 90))
@@ -103,11 +104,14 @@ def attacks():
 
 NAMES = ('BoardingAxeSwing1', 'BoardingAxeSwing2', 'BoardingAxeSwing3', 'BoardingAxeCleaveDown', 'DualDaggerSlashR', 'DualDaggerSlashL', 'BoardingPikeThrust', 'CaptainsGreatswordSlash', 'CaptainsGreatswordSlash2', 'CaptainsGreatswordSlash3', 'CaptainsGreatswordLeap', 'CaptainsGreatswordSweep')
 
+def held(t):   # satu pose bersih (tanpa gerak) -> lengan di ruang dada
+    import pose_kit as k; keep, k.save = k.save, lambda *a, **b: None; W = clip(t + 'Held', [(0, IDLE[t], line), (.2, IDLE[t], line)], OFF(t), tool=t, loop=t != 'Blunderbuss')[5]['W']; k.save = keep; r, c = W['UpperTorso']
+    return {n: (r.T @ W[n][0], r.T @ (W[n][1] - c)) for n in ARMS if n not in ('UpperTorso', 'Head')}
 def make(job):
-    t, n = job; p = IDLE[t]
-    if n == 'Idle': F = clip(t + n, [(0, p, line), (3.2, p, line)], OFF(t), warp=breathe, loop=True, tool=t); save(t + 'Air', F, True, ARMS)
+    t, n = job; p = IDLE[t]; gun = (t == 'Blunderbuss' and n in ('Idle', 'Walk') or t in ('BoardingAxe', 'CaptainsGreatsword') and n == 'Idle') and held(t)
+    if n == 'Idle': F = clip(t + n, [(0, p, line), (3.2, p, line)], OFF(t), warp=breathe, loop=True, tool=t, carry=gun and (gun, lambda x: (1.2 if t == 'Blunderbuss' else .5) * np.sin(2 * np.pi * x / 3.2 - .7))); save(t + 'Air', F, True, ARMS)
     elif n == 'Walk':
-        F = clip(t + n, [(0, p, line), (CYCLE, p, line)], OFF(t), warp=stroll(t), loop=True, tool=t)
+        F = clip(t + n, [(0, p, line), (CYCLE, p, line)], OFF(t), warp=stroll(t), loop=True, tool=t, carry=gun and (gun, lambda x: (16 + 2.5 * -np.cos(4 * np.pi * (x / CYCLE - .2)))))
         if t == 'DualDagger': save('ToolStride', F, True, LEGS, prio=5)
     else: K = attacks()[n]; same = lambda p: np.allclose(p['rh'], rest(t)['rh']); clip(n, K, OFF(t), lead=True, tool=t, pin=(same(K[0][1]), same(K[-1][1])), elbow=elbows(t))
 
@@ -115,5 +119,5 @@ if __name__ == '__main__':   # python tool_clips.py [Tool | Klip ...]: tiap klip
     from multiprocessing import Pool
     jobs = [(t, n) for t in IDLE for n in ('Walk', 'Idle', *(n for n in NAMES if n.startswith(t)))]; want = sys.argv[1:]
     jobs = [(t, n) for t, n in jobs if not want or t in want or n in want or t + n in want]
-    first = [j for j in jobs if j[1] in ('Walk', 'Idle')]; later = [j for j in jobs if j not in first]
-    with Pool(min(8, len(jobs))) as pool: pool.map(make, first, 1); pool.map(make, later, 1)   # serangan memakai hasil Idle
+    first = [j for j in jobs if j[1] == 'Idle']; later = [j for j in jobs if j not in first]
+    with Pool(min(8, len(jobs))) as pool: pool.map(make, first, 1); pool.map(make, later, 1)   # jalan & serangan memakai hasil Idle

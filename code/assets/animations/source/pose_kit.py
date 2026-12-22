@@ -52,7 +52,7 @@ def same_side(K):   # bilah dua sisi: pilih sisi terdekat dengan pose sebelumnya
         o.append((t, p, e))
     return o
 
-def clip(name, K, off=(0, -.158, 0), lead=False, warp=None, loop=False, tool=None, roll=True, pin=(False, False), elbow=None):
+def clip(name, K, off=(0, -.158, 0), lead=False, warp=None, loop=False, tool=None, roll=True, pin=(False, False), elbow=None, carry=None):
     off = np.array(off, float); F = []; twos = []; bad = dict(kaki=0, tanah=9); end = K[-1][0]; n = round(end * FPS) + 1
     if lead and tool in ('CaptainsGreatsword', 'DualDagger'): K = same_side(K)
     V = [at(K, i / FPS, lead) for i in range(n)]
@@ -82,6 +82,13 @@ def clip(name, K, off=(0, -.158, 0), lead=False, warp=None, loop=False, tool=Non
             q = eul(v['flip'][0], 0, 0); c = np.array([0, HIP_Y - .3 + v['pel'][1], v['pel'][2]]); W = {n: (q @ r_, c + q @ (p_ - c)) for n, (r_, p_) in W.items()}; T['LowerTorso'] = W['LowerTorso'][0]
             _, c0, c1 = J['LowerTorso']; v['pel'] = W['LowerTorso'][1] - np.array([0, HIP_Y, 0]) - c0 + W['LowerTorso'][0] @ c1
         twos.append(k); F.append(dict(t=round(t, 4), pelvis=[round(float(x), 4) for x in v['pel']], T=T, W=W))
+    if carry:   # senjata dua tangan yang dibawa: lengan + senjata satu kesatuan yang menempel di dada, hanya berayun di sumbu kedua bahu (tidak mungkin bergetar)
+        arms, swing = carry; s = J['RightUpperArm'][1] * [0, 1, 1]
+        for f in F:
+            q = eul(swing(f['t']), 0, 0); ur, uc = f['W']['UpperTorso']
+            for n, (r, c) in arms.items(): f['W'][n] = ur @ q @ r, uc + ur @ (s + q @ (c - s))
+            for n in arms: f['T'][n] = f['W'][J[n][0]][0].T @ f['W'][n][0]
+        print(name, 'dibawa'); save(name, F, loop); return F
     drift = solve(F, tool, [k for k in twos if k is not None], off, FPS, loop, roll and lead, pin=pin, elbow=elbow)   # keluarkan senjata & lengan dari badan, putar mata bilah
     turn = 0
     for a, b in zip(F, F[1:]):

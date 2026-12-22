@@ -88,7 +88,7 @@ def solve(F, tool, two, off, fps=60, loop=False, roll=True, iters=26, talk=False
         add(2.6, pen(surf('RightLowerArm'), W['RightLowerArm'], SIZE['LeftLowerArm'], W['LeftLowerArm'])); add(2.6, pen(surf('RightHand'), W['RightHand'], SIZE['LeftLowerArm'], W['LeftLowerArm'])); add(2.6, pen(surf('LeftHand'), W['LeftHand'], SIZE['RightLowerArm'], W['RightLowerArm']))
         for L, w, s, x in ((Lr, wr, 'Right', 1), (Ll, wl, 'Left', -1)):
             add(9, np.maximum(L - 1.64, 0)); add(9, np.maximum(.8 - L, 0)); wa = np.arccos(np.clip((np.trace(w, axis1=-2, axis2=-1) - 1) / 2, -1, 1 - 1e-7)); add(.9, np.maximum(wa - 1.75, 0)); add(.07, wa)
-            eb = W[s + 'LowerArm'][1]; add(.13, eb[..., 1] + 1); add(.5, np.maximum(.75 - eb[..., 0] * x, 0) * (np.abs(eb[..., 2]) < .8)); add(.10, 1 - W[s + 'UpperArm'][0][..., 1, 1])
+            eb = W[s + 'LowerArm'][1]; add(.13, eb[..., 1] + 1); add(.5, np.maximum(.75 - eb[..., 0] * x, 0) * (np.abs(eb[..., 2]) < .8)); add(.6 if loop else .10, 1 - W[s + 'UpperArm'][0][..., 1, 1])   # diam & jalan: siku harus turun
         return np.concatenate(r, -1)
     w0 = P @ np.swapaxes(ut[0] @ hr[0], -1, -2)[:, :, :]; low = (np.einsum('nij,pj->npi', ut[0] @ hr[0], P) + (ut[1] + mv(ut[0], hr[1]))[:, None])[..., 1].min(1); allow = np.clip(-low, 0, .45)   # bilah menancap boleh masuk tanah sebanyak rancangannya
     # siku awal: 48 pilihan per bingkai, jalur termurah
@@ -97,7 +97,7 @@ def solve(F, tool, two, off, fps=60, loop=False, roll=True, iters=26, talk=False
         c = np.zeros((n, 48)); eb = W[s + 'LowerArm'][1]; x = 1 if s == 'Right' else -1; B = {k: bx(k, 1) for k in X}
         for a in ('LowerArm', 'UpperArm'):
             for k in ('UpperTorso', 'Head'): c += 14 * np.maximum(pen(surf(s + a), W[s + a], SIZE[k], B[k])[..., 0] - .1, 0) ** 2
-        c += .35 * (eb[..., 1] + 1) + 3 * np.maximum(.8 - eb[..., 0] * x, 0) ** 2 + .35 * (1 - W[s + 'UpperArm'][0][..., 1, 1]); wa = np.arccos(np.clip((np.trace(w, axis1=-2, axis2=-1) - 1) / 2, -1, 1)); c += .15 * wa + 2 * np.maximum(wa - 1.7, 0) ** 2
+        c += .35 * (eb[..., 1] + 1) + 3 * np.maximum(.8 - eb[..., 0] * x, 0) ** 2 + (3 if loop else .35) * (1 - W[s + 'UpperArm'][0][..., 1, 1]); wa = np.arccos(np.clip((np.trace(w, axis1=-2, axis2=-1) - 1) / 2, -1, 1)); c += .15 * wa + 2 * np.maximum(wa - 1.7, 0) ** 2
         c += 6 * np.maximum(pen(P, W['RightHand'], SIZE[s + 'UpperArm'], W[s + 'UpperArm'])[..., 0], 0) ** 2
         if elbow is not None:
             for i in np.nonzero(pinned)[0]: c[i] += 40 * (3 - np.einsum('kij,ij->k', W[s + 'UpperArm'][0][i], elbow[s]))   # mulai dari siku pose diam

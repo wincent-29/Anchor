@@ -79,6 +79,8 @@ Acuan: [[Ref_Nightreign_Attacks]] 2. Waktu per senjata ada di tabelnya; angka 2.
 ### 2.7 Berdiri & melangkah sambil memegang tool (wajib, revisi user 2026-12-22)
 User menolak versi pertama: *"awkward juga waktu idle megang senjatanya"*, *"waktu jalan sambil megang senjatanya juga jelek bgt"*. Penyebabnya siku terangkat terus dan lengan beku saat kaki berayun.
 - **Berdiri = santai, bukan siaga.** Siku turun dekat badan, bahu rileks, kaki sedikit terbuka, dada naik-turun pelan (±1°). Pose siaga hanya muncul saat menyerang.
+- **Siku menentukan benar tidaknya genggaman** (revisi user 2026-12-22, tangkapan layar kapak: *"yang ini kenapa masih belum ke fix???"*). Lengan atas maks 60° dari badan saat diam & jalan. Siku setinggi bahu berarti **senjata terpuntir di genggaman**: putar gagangnya, jangan memaksa sikunya.
+- **Senjata yang dipikul:** gagang menyentuh bahu dan rebah ke belakang (bukan berdiri di samping kepala), mata bilah menghadap **atas-depan**, tidak ke punggung atau leher. Saat berjalan senjata menempel pada **dada**, bukan pada arah dunia.
 - **Letak senjata mengikuti beratnya:** belati menggantung di samping paha; kapak & pedang besar bersandar di bahu; tombak menjuntai rendah ke samping; senapan menyilang rendah di perut dengan dua tangan.
 - **Setiap tool wajib punya klip jalan sendiri** (`Walk`), seluruh badan: kaki kanan maju bersama tangan kiri, pinggul dan dada berputar berlawanan, badan condong ±13°, senjata ikut bergoyang sedikit **terlambat**. Dilarang menempelkan pose lengan diam di atas jalan bawaan Roblox.
 - **Kecepatan klip = kecepatan badan** (kaki tidak meluncur), dan diputar terbalik saat mundur.

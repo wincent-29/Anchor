@@ -16,7 +16,7 @@
   "Blade": { "Size": [0.1, 0.6, 5.9], "Position": [0, 0, -3.95] },
   "Attachments": {},
   "Grip": { "position": [0, -0.158, 0], "note": "sama dengan bawaan, jadi tidak ditulis di MoveSet" },
-  "animations": { "Idle": 137230628835666, "Slash": 71726137506304, "Leap": 74455995395564, "Sweep": 117042278317303 },
+  "animations": { "Idle": 126429608799999, "Slash": 84150198858660, "Leap": 106897608284112, "Sweep": 136150148959880 },
   "sounds": {
     "Swing1": 133742985705103, "Swing2": 110954304444444, "Leap": 103873250016874, "Fall": 123505308915220,
     "Slam": 100521049002940, "Drag": 116056439768891, "Hit1": 84255715460401, "Hit2": 127886983604881

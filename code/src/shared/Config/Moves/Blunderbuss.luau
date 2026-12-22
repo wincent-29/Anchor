@@ -124,9 +124,9 @@ table.insert(
 )
 
 return {
-	Idle = "rbxassetid://109665206743841",
-	Walk = "rbxassetid://86384072165788",
-	Air = "rbxassetid://92434735307790",
+	Idle = "rbxassetid://91830471344160",
+	Walk = "rbxassetid://134903522138573",
+	Air = "rbxassetid://91357210896470",
 	Combo = { "Shoot" },
 	ComboReset = 1,
 

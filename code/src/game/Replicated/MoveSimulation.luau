@@ -8,6 +8,7 @@
 --   HumanoidRootPart > LinearVelocity "ToolMove" (Plane). Humanoid > Attribute, hanya ditulis DI DALAM simulasi:
 --     MoveSet, MoveId ("" = tidak ada), MoveStartAt (time()), MoveSerial (naik tiap gerak baru), MoveDirection (datar),
 --     MoveAim (arah bidik penuh), MoveScale (0..1 lama menahan), MoveHolding, MoveTier, MoveSlot, MoveCombo,
+--     MoveExtra (dtk yang dipakai mengulang Loop), MoveHalt (perpindahan dihentikan server), MoveIdle (animasi memegang),
 --     MoveComboUntil, MoveQueuedAt, MoveAttackHeld, MoveSkillHeld, MoveRecast,
 --     MoveSpent<slot> & MoveReady<slot> (stack skill terpakai & kapan satu kembali), per slot Hotbar.
 
@@ -62,6 +63,9 @@ function MoveSimulation.defaults(): { [string]: any }
 		MoveDirection = Vector3.zero,
 		MoveAim = Vector3.zero,
 		MoveScale = 1,
+		MoveExtra = 0,
+		MoveHalt = false,
+		MoveIdle = "",
 		MoveHolding = false,
 		MoveTier = 1,
 		MoveSlot = 1,
@@ -133,6 +137,11 @@ function MoveSimulation.refill(root: BasePart, slot: number)
 	put(root, `MoveSpent{slot}`, 0)
 end
 
+-- Server, di luar simulasi: hentikan perpindahan gerak yang sedang berjalan (terjangan kena musuh pertama).
+function MoveSimulation.halt(root: BasePart)
+	put(root, "MoveHalt", true)
+end
+
 -- Bagian klip yang dilompati karena tombol dilepas sebelum penuh.
 local function skipped(move: MoveTypes.Move, scale: number): (number, number)
 	for _, motion in move.Motion do
@@ -163,7 +172,7 @@ function MoveSimulation.read(root: BasePart): State?
 	end
 	local holding = get(root, "MoveHolding") == true
 	local scale = number(root, "MoveScale")
-	local elapsed = time() - number(root, "MoveStartAt")
+	local elapsed = time() - number(root, "MoveStartAt") - number(root, "MoveExtra")
 	return {
 		Set = setName,
 		Id = id,
@@ -202,6 +211,7 @@ local function playClip(humanoid: Humanoid, move: MoveTypes.Move, position: numb
 	local track = animator:GetTrackByAnimationId(move.Animation)
 		or animator:LoadAnimation(MoveSimulation.animationOf(move.Animation))
 	if not track.IsPlaying then
+		track.Priority = Enum.AnimationPriority.Action3
 		track:Play(move.FadeIn or DEFAULT_FADE_IN)
 		track.TimePosition = position
 	elseif math.abs(track.TimePosition - position) > CLIP_DRIFT then
@@ -218,6 +228,33 @@ local function stopClip(humanoid: Humanoid, move: MoveTypes.Move, fade: number?)
 	local track = if animator and move.Animation ~= "" then animator:GetTrackByAnimationId(move.Animation) else nil
 	if track and track.IsPlaying then
 		track:Stop(fade or move.FadeOut or DEFAULT_FADE_OUT)
+	end
+end
+
+-- Animasi memegang: ganti saat tool-nya berganti.
+local function updateIdle(root: BasePart, humanoid: Humanoid, wanted: string)
+	local animator = humanoid:FindFirstChildOfClass("Animator")
+	if not animator then
+		return
+	end
+	local current = get(root, "MoveIdle")
+	if current ~= wanted then
+		if current and current ~= "" then
+			local old = animator:GetTrackByAnimationId(current)
+			if old then
+				old:Stop(DEFAULT_FADE_OUT)
+			end
+		end
+		put(root, "MoveIdle", wanted)
+	end
+	if wanted == "" then
+		return
+	end
+	local track = animator:GetTrackByAnimationId(wanted) or animator:LoadAnimation(MoveSimulation.animationOf(wanted))
+	if not track.IsPlaying then
+		track.Priority = Enum.AnimationPriority.Action
+		track.Looped = true
+		track:Play(DEFAULT_FADE_OUT)
 	end
 end
 
@@ -265,6 +302,8 @@ local function begin(root: BasePart, id: string, now: number)
 	put(root, "MoveStartAt", now)
 	put(root, "MoveSerial", number(root, "MoveSerial") + 1)
 	put(root, "MoveScale", 1)
+	put(root, "MoveExtra", 0)
+	put(root, "MoveHalt", false)
 	put(root, "MoveHolding", false)
 	put(root, "MoveQueuedAt", 0)
 	put(root, "MoveRecast", false)
@@ -361,6 +400,8 @@ local function step(player: Player, dt: number)
 		recover(root, set.Skill, slot, now)
 	end
 
+	updateIdle(root, humanoid, if set and humanoid.Health > 0 then set.Idle or "" else "")
+
 	local state = MoveSimulation.read(root)
 	if state and (state.Set ~= setName or not canAct(player, character, root, humanoid)) then
 		finish(root, humanoid, force, state.Move)
@@ -387,14 +428,18 @@ local function step(player: Player, dt: number)
 	local grounded = humanoid.FloorMaterial ~= Enum.Material.Air
 	if state and recast and get(root, "MoveRecast") == true and state.Time >= recast.From then
 		nextId = recast.Move
-	elseif not state or (state.Time >= state.Move.CancelAt and not state.Holding) then
-		if canAct(player, character, root, humanoid) then
-			local skillId = if skillPressed then skillMove(player, root, set, tool, slot, grounded) else nil
+	elseif not state or not state.Holding then
+		local attackFree = not state or state.Time >= state.Move.CancelAt
+		local skillFree = not state or state.Time >= (state.Move.SkillCancelAt or state.Move.CancelAt)
+		if (attackFree or skillFree) and canAct(player, character, root, humanoid) then
+			local skillId = if skillPressed and skillFree
+				then skillMove(player, root, set, tool, slot, grounded)
+				else nil
 			if skillId then
 				nextId = skillId
 				spend(root, set.Skill, slot, now)
 				put(root, "MoveCombo", 0)
-			elseif attackQueued and #set.Combo > 0 and hasAmmo(player, tool) then
+			elseif attackFree and attackQueued and #set.Combo > 0 and hasAmmo(player, tool) then
 				local index = if now <= number(root, "MoveComboUntil") then number(root, "MoveCombo") else 0
 				index = index % #set.Combo + 1
 				nextId = set.Combo[index]
@@ -439,6 +484,15 @@ local function step(player: Player, dt: number)
 			at = state.Time
 		end
 	end
+	local loop = move.Loop
+	if loop and skillHeld and not state.Holding and at >= loop.To and at < loop.To + dt * 2 then
+		local span = loop.To - loop.From
+		local extra = number(root, "MoveExtra")
+		if extra < span * (loop.MaxLoops - 0.5) then
+			put(root, "MoveExtra", extra + span)
+			at -= span
+		end
+	end
 	if at >= move.Length then
 		finish(root, humanoid, force, move)
 		return
@@ -461,7 +515,8 @@ local function step(player: Player, dt: number)
 	for _, motion in move.Motion do
 		if at >= motion.From and at < motion.To and not state.Holding then
 			local ahead = math.min(at + dt, motion.To)
-			speed = motion.Distance * (progress(motion, ahead) - progress(motion, at)) / dt
+			local halted = get(root, "MoveHalt") == true
+			speed = if halted then 0 else motion.Distance * (progress(motion, ahead) - progress(motion, at)) / dt
 			if motion.Rise then
 				local span = motion.To - motion.From
 				local ratio = (at - motion.From) / span

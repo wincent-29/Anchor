@@ -9,18 +9,22 @@
 export type Hit = {
 	From: number,
 	To: number,
-	Shape: string, -- "Cone" (kipas di depan badan) | "Circle" (sekeliling titik di depan) | "Path" (jalur yang dilewati badan)
-	Range: number, -- Cone: jangkauan; Circle & Path: jari-jari (studs)
+	-- "Cone" (kipas di depan badan) | "Line" (lurus ke depan) | "Circle" (sekeliling titik di depan) | "Path" (jalur
+	-- yang dilewati badan)
+	Shape: string,
+	Range: number, -- Cone & Line: jangkauan; Circle & Path: jari-jari (studs)
+	Width: number?, -- Line: setengah lebar jalur (studs)
 	Degrees: number?, -- Cone: ke kiri & kanan arah serangan
 	Ahead: number?, -- Circle & Path: titik pusat sejauh ini di depan badan
 	Pitched: boolean?, -- Cone: ikut arah bidik naik-turun (senjata api)
 	MaxTargets: number?, -- kosong = semua
 	Damage: number?, -- pengali damage gerak ini (kosong = 1)
-	Falloff: number?, -- Cone: pengali damage di ujung jangkauan (kosong = 1, tidak berkurang)
+	Falloff: { { At: number, Scale: number } }?, -- Cone: pengali damage per jarak (studs), lurus di antaranya
 	BehindBonus: number?, -- pengali damage dari belakang musuh
 	Push: number?, -- dorongan ke musuh (studs)
 	PushTime: number?, -- lama terdorong (dtk)
 	Lift: number?, -- kecepatan terlempar ke atas (studs/dtk)
+	SingleBelowTier: number?, -- di bawah tier ini: hanya 1 musuh, dan perpindahan badan berhenti saat kena
 	Stagger: number?, -- musuh diam sekian dtk & serangannya batal
 }
 
@@ -42,10 +46,13 @@ export type Move = {
 	Walk: boolean, -- boleh berjalan selama gerak ini
 	LockAt: number, -- arah serangan terkunci sejak detik ini
 	CancelAt: number, -- mulai detik ini serangan / skill berikutnya diterima
+	SkillCancelAt: number?, -- skill boleh memotong mulai detik ini (kosong = CancelAt)
 	Motion: { Motion },
 	Hits: { Hit },
 	-- Tombol ditahan: klip berhenti di `At`, paling cepat dilepas setelah menahan Min, penuh setelah Max.
 	Hold: { At: number, Min: number, Max: number, MinScale: number }?,
+	-- Bagian klip yang diulang selama tombol skill ditahan (berlari menusuk).
+	Loop: { From: number, To: number, MaxLoops: number }?,
 	-- Tekan skill lagi di From..To = lanjut ke gerak lain (tanpa cooldown tambahan).
 	Recast: { From: number, To: number, Move: string, MinTier: number? }?,
 }
@@ -62,6 +69,8 @@ export type Skill = {
 }
 
 export type MoveSet = {
+	Grip: CFrame?, -- letak Handle terhadap tangan (kosong = CFrame.new(0, -0.158, 0))
+	Idle: string?, -- animasi memegang (berulang, hanya sendi badan atas), diputar selama tool dipegang
 	Combo: { string }, -- urutan ayunan biasa
 	ComboReset: number, -- dtk tanpa menyerang sebelum kembali ke ayunan pertama
 	Skill: Skill,

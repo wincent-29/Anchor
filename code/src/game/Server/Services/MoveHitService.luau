@@ -105,6 +105,21 @@ end
 
 -- ===== Kena =====
 
+local function falloff(hit: MoveTypes.Hit, distance: number): number
+	local previous: { At: number, Scale: number }? = nil
+	for _, point in hit.Falloff or {} do
+		if distance <= point.At then
+			if not previous then
+				return point.Scale
+			end
+			local ratio = (distance - previous.At) / (point.At - previous.At)
+			return previous.Scale + (point.Scale - previous.Scale) * ratio
+		end
+		previous = point
+	end
+	return if previous then previous.Scale else 1
+end
+
 -- Titik kena & pengali damage bila musuh berada di dalam bentuk serangan.
 local function reachOf(track: Track, hit: MoveTypes.Hit, model: Model, from: Vector3): (Vector3?, number)
 	local context = track.Context
@@ -121,8 +136,10 @@ local function reachOf(track: Track, hit: MoveTypes.Hit, model: Model, from: Vec
 		if offset.Magnitude > POINT_BLANK and offset.Unit:Dot(axis) < limit then
 			return nil, 0
 		end
-		local far = math.clamp(distance / hit.Range, 0, 1)
-		return point, 1 + ((hit.Falloff or 1) - 1) * far
+		return point, falloff(hit, distance)
+	elseif hit.Shape == "Line" then
+		local point, gap = ModelReach.closestToSegment(model, origin, origin + direction * hit.Range)
+		return if point and gap <= (hit.Width or RANGE_SLACK) then point else nil, 1
 	end
 	local ahead = direction * (hit.Ahead or 0)
 	local center = origin + ahead
@@ -153,13 +170,18 @@ local function strike(track: Track, index: number, hit: MoveTypes.Hit, from: Vec
 	table.sort(found, function(a, b)
 		return a.Distance < b.Distance
 	end)
+	local single = hit.SingleBelowTier ~= nil and context.State.Tier < hit.SingleBelowTier
+	local limit = if single then 1 else hit.MaxTargets
 	local used = 0
 	for _ in struck do
 		used += 1
 	end
 	for _, entry in found do
-		if hit.MaxTargets and used >= hit.MaxTargets then
+		if limit and used >= limit then
 			break
+		end
+		if single then
+			MoveSimulation.halt(context.Root)
 		end
 		used += 1
 		struck[entry.Model] = true

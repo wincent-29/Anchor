@@ -7,6 +7,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
+local MoveSets = require(ReplicatedStorage.Shared.Config.Moves)
 local ToolsTypes = require(ReplicatedStorage.Shared.Config.ToolsConfig)
 
 local ToolFactory = {}
@@ -112,7 +113,8 @@ function ToolFactory.attach(character: Model, tool: ToolsTypes.ToolInfo): Model?
 		end
 	end
 	local handle = model.PrimaryPart :: BasePart
-	local offset = HOLD_OFFSETS[tool.Kind] or (if tool.Moves then STRAIGHT else HOLD_OFFSET)
+	local moves = if tool.Moves then (MoveSets :: any)[tool.Moves] else nil
+	local offset = HOLD_OFFSETS[tool.Kind] or (if moves then moves.Grip or STRAIGHT else HOLD_OFFSET)
 	model:PivotTo(hand.CFrame * offset)
 	local weld = Instance.new("Weld")
 	weld.Name = "HandWeld"

@@ -57,6 +57,10 @@ local function preload(setName: string)
 			table.insert(assets, MoveSimulation.animationOf(move.Animation))
 		end
 	end
+	local idle = (Config.Moves :: any)[setName].Idle
+	if idle then
+		table.insert(assets, MoveSimulation.animationOf(idle))
+	end
 	local module = modules[setName]
 	for _, asset in if module and module.Assets then module.Assets else {} do
 		table.insert(assets, asset)

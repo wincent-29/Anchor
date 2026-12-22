@@ -65,7 +65,7 @@ local function paramsFor(team: CombatService.Team): RaycastParams
 	return params
 end
 
--- Sapuan bola satu langkah (mengenai sedikit lebih mudah dari sinar); beting (Shoal) ditembus.
+-- Sapuan bola satu langkah (mengenai sedikit lebih mudah dari sinar); beting (Shoal) & lereng di bawah air (Foot) ditembus.
 local function castSegment(from: Vector3, to: Vector3, params: RaycastParams): RaycastResult?
 	local start = from
 	for _ = 1, MAX_SKIPS + 1 do
@@ -77,7 +77,9 @@ local function castSegment(from: Vector3, to: Vector3, params: RaycastParams): R
 		if not result then
 			return nil
 		end
-		if result.Instance.Name ~= "Shoal" then
+		local name = result.Instance.Name
+		local sunken = (name == "Foot" or name == "FootRock") and result.Position.Y <= SeaLevel
+		if name ~= "Shoal" and not sunken then
 			return result
 		end
 		start = result.Position + direction.Unit * SKIP_STEP

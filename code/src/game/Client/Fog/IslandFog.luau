@@ -157,6 +157,12 @@ function IslandFog.domesOutside(viewer: Vector3): { { Center: Vector3, Radius: n
 	return list
 end
 
+-- Seberapa pekat kubah pulau ini terlihat oleh pemain (0 = tidak ada atau sudah larut).
+function IslandFog.visibility(island: Model): number
+	local dome = domes[island]
+	return if dome then dome.Alpha * math.max(dome.Near, 0) else 0
+end
+
 -- Pulau berkabut yang memuat titik ini.
 function IslandFog.covers(position: Vector3): boolean
 	for island, dome in domes do

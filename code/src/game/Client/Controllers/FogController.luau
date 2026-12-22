@@ -16,6 +16,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
+local OceanRenderer = require(ReplicatedStorage.Shared.Ocean.OceanRenderer)
 local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
 local WorldProgress = require(ReplicatedStorage.GameShared.WorldProgress)
@@ -32,6 +33,7 @@ local FogController = {}
 local atmosphere: Atmosphere
 local baseDensity = 0.3
 local baseHaze = 1
+local baseColor = Color3.new(1, 1, 1)
 local density = 0.3
 local haze = 1
 local toastLabel: TextLabel
@@ -142,8 +144,12 @@ local function onRender(dt: number)
 	local step = dt / FogConfig.AirBlendSeconds
 	density = approach(density, targetDensity, step * math.abs(FogConfig.Sea.Density - baseDensity))
 	haze = approach(haze, targetHaze, step * math.abs(FogConfig.Sea.Haze - baseHaze))
-	atmosphere.Density = density
-	atmosphere.Haze = haze
+	local underwater = OceanRenderer.isUnderwater()
+	atmosphere.Density = if underwater then FogConfig.Underwater.Density else density
+	atmosphere.Haze = if underwater then FogConfig.Underwater.Haze else haze
+	-- Terrain Water memberi kabut air bawaan Roblox bila tidak bening penuh; dari atas harus tetap tak terlihat.
+	Workspace.Terrain.WaterTransparency = if underwater then FogConfig.Underwater.WaterTransparency else 1
+	atmosphere.Color = if underwater then FogConfig.Underwater.Color else baseColor
 
 	local hull = localHelmShip()
 	local atBoundary = hull ~= nil and hull:GetAttribute("AtBoundary") == true
@@ -173,6 +179,7 @@ function FogController:Start()
 	end
 	baseDensity = atmosphere.Density
 	baseHaze = atmosphere.Haze
+	baseColor = atmosphere.Color
 	density, haze = baseDensity, baseHaze
 
 	local fogFolder = Instance.new("Folder")

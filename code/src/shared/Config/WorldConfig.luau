@@ -17,12 +17,47 @@ return {
 		SpawnOffset = Plan.Places.Spawn.Position, -- di balik gerbang utama, menghadap tangga besar
 	},
 
-	-- Daratan & pantai dangkal (beting) di sekeliling pulau greybox.
+	-- Daratan & beting (Part tak terlihat: batas aman kapal musuh) di sekeliling pulau greybox.
 	GroundHeight = 4, -- puncak daratan di atas SeaLevel
 	ShoalWidth = 18,
 	ShoalThickness = 2,
-	ShoalColor = Color3.fromRGB(214, 196, 140),
 	ShoalDepth = 3, -- kedalaman beting di bawah SeaLevel (lebih dangkal dari Draft kapal)
+
+	-- ===== Dasar laut & kaki pulau (Server/World/Seabed) =====
+	Seabed = {
+		Depth = 40, -- kedalaman lantai laut di bawah SeaLevel; kaki pulau (mesh) dibuat untuk angka ini
+		Thickness = 4,
+		TileSize = 2000, -- lebar maksimal satu Part lantai (batas Roblox 2048)
+		Color = Color3.fromRGB(22, 104, 132), -- = warna air, supaya tepi area jernih tidak terlihat (DEEP di source/island_foot.py)
+		Foot = {
+			MeshWidth = 100, -- lebar pulau pada mesh IslandFoot
+			FortressWidth = 170, -- lebih kecil dari Fortress: lerengnya menyambung di ujung pantai landai (FortressPlan "BeachSlope")
+			GreyboxTop = 5, -- puncak balok pengganti di bawah SeaLevel bila mesh belum dipasang
+		},
+	},
+
+	-- ===== Pesisir di klien (Client/Controllers/ShoreController) =====
+	Shore = {
+		-- Air di sekitar pemain menjadi jernih saat dekat pantai, sehingga dasar dangkal terlihat dari atas.
+		WaterTransparency = 0.5, -- 0 = solid, makin besar makin jernih
+		ClearDistance = 110, -- jernih penuh sampai sejauh ini dari tepi daratan (studs)
+		SolidDistance = 220, -- kembali solid mulai jarak ini
+		-- Buih yang mengikuti garis air di pantai.
+		Foam = {
+			Points = 120, -- titik keliling pulau
+			PointsPerFrame = 6, -- titik yang dipindai tiap frame saat mendekati pulau baru
+			ScanInside = 3, -- pemindaian lereng mulai sejauh ini di dalam tepi daratan (studs)
+			ScanOutside = 27,
+			ScanStep = 1.5,
+			ShowDistance = 260,
+			MaxFog = 0.2, -- buih baru tampil saat kubah kabut pulau tinggal setipis ini (0..1)
+			Width = 2.4,
+			WidthJitter = 0.35, -- beda lebar antar titik
+			Lift = 0.15, -- di atas permukaan air
+			Color = Color3.fromRGB(240, 250, 250),
+			Transparency = 0.4,
+		},
+	},
 
 	-- ===== Map Generator hex (Tahap 2) =====
 	Map = {
@@ -143,6 +178,8 @@ return {
 		-- Tipe 1 & bagian dalam pulau berkabut: Lighting.Atmosphere, berlaku untuk seluruh pandangan pemain.
 		Sea = { Density = 0.45, Haze = 2.2 },
 		InsideIsland = { Density = 0.5, Haze = 2.4 },
+		-- Kamera di bawah permukaan air: dasar laut memudar di kejauhan.
+		Underwater = { Density = 0.6, Haze = 0, Color = Color3.fromRGB(38, 128, 156), WaterTransparency = 0.35 },
 		AirBlendSeconds = 2.5, -- transisi dari bening ke penuh
 	},
 }

@@ -166,7 +166,8 @@ local function readableContext(helmUserId: number): InputContext?
 	return contexts[helmUserId]
 end
 
--- Titik ini daratan (Part "Ground") yang lebih tinggi dari dasar lambung? Beting ("Shoal") hanya dihitung
+-- Titik ini daratan (Part "Ground") yang lebih tinggi dari dasar lambung? Kaki pulau ("Foot*") dihitung bila hampir
+-- muncul di permukaan (Grounding.BeachDepth). Beting ("Shoal") hanya dihitung
 -- bila Grounding.ShoalGrounds = true; Terrain Water diabaikan.
 local function isLand(point: Vector3, draft: number): boolean
 	local origin = Vector3.new(point.X, SeaLevel + 30, point.Z)
@@ -176,6 +177,9 @@ local function isLand(point: Vector3, draft: number): boolean
 	end
 	if result.Instance.Name == "Shoal" then
 		return ShipsConfig.Grounding.ShoalGrounds
+	end
+	if result.Instance.Name == "Foot" or result.Instance.Name == "FootRock" then
+		return result.Position.Y > SeaLevel - ShipsConfig.Grounding.BeachDepth
 	end
 	return true
 end

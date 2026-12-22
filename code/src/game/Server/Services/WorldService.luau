@@ -3,7 +3,7 @@
 -- terikat karena jumlah layer bergantung Game Mode). Pulau masih GREYBOX (Design Backlog GM-02 / GM-05).
 -- Kontrak:
 --   Workspace > Folder "World" > Folder "Landmasses" (semua daratan + beting; dipakai deteksi kandas)
---     > Model "Fortress" | "Island_<q>_<r>" (Part "Ground", Part "Shoal", Part "Beacon")
+--     > Model "Fortress" | "Island_<q>_<r>" (Part "Ground", Part "Shoal", Part "Beacon", "Foot*")
 --       Attribute Model: Q, R, Layer, Kind ("Fortress"/"Island"), IslandType, PrefabId, ChainIndex.
 --   Attribute Workspace: MapSeed, MapLayerCount, HexRadius, UnlockedLayer (dikelola BeaconService).
 -- SpawnLocation dipindah ke atas Fort agar pemain tidak jatuh ke laut sebelum naik kapal.
@@ -17,6 +17,7 @@ local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
 local MapGenerator = require(script.Parent.Parent.Map.MapGenerator)
 local FortressLayout = require(script.Parent.Parent.World.FortressLayout)
 local Monolith = require(script.Parent.Parent.World.Monolith)
+local Seabed = require(script.Parent.Parent.World.Seabed)
 local SwimSimulation = require(ReplicatedStorage.GameShared.SwimSimulation)
 local GameSessionService = require(script.Parent.GameSessionService)
 
@@ -51,8 +52,7 @@ local function landmass(name: string, pivot: CFrame, size: Vector3, color: Color
 	ground.TopSurface = Enum.SurfaceType.Smooth
 	ground.Parent = model
 
-	-- Beting: cincin dangkal di bawah permukaan (lebih dangkal dari Draft kapal) agar kapal kandas
-	-- sebelum menabrak daratan.
+	-- Beting: batas aman yang dibaca kapal musuh. Lereng yang terlihat dibuat World/Seabed.
 	local shoal = Instance.new("Part")
 	shoal.Name = "Shoal"
 	shoal.Anchored = true
@@ -61,8 +61,8 @@ local function landmass(name: string, pivot: CFrame, size: Vector3, color: Color
 	shoal.Size = Vector3.new(size.X + margin, WorldConfig.ShoalThickness, size.Z + margin)
 	shoal.CFrame = pivot
 		* CFrame.new(0, WorldConfig.SeaLevel - WorldConfig.ShoalDepth - WorldConfig.ShoalThickness / 2, 0)
-	shoal.Color = WorldConfig.ShoalColor
-	shoal.Material = Enum.Material.Sand
+	shoal.Transparency = 1
+	shoal.CastShadow = false
 	shoal.Parent = model
 
 	model.PrimaryPart = ground
@@ -86,6 +86,10 @@ local function addBeacon(model: Model, layer: number, isFinal: boolean, offset: 
 	CollectionService:AddTag(beacon, WorldService.BeaconTag)
 end
 
+local function oceanHalf(layerCount: number): number
+	return HexGrid.mapExtent(layerCount, WorldConfig.Map.HexRadius) + WorldConfig.OceanMargin
+end
+
 local function fillOcean(layerCount: number)
 	-- Dunia dibangun kode: buang sisa terrain lama di file place.
 	-- Terrain Water dipakai sebagai lapisan fisika berenang tak terlihat di bawah Skinned Mesh ombak klien
@@ -94,8 +98,9 @@ local function fillOcean(layerCount: number)
 	terrain:Clear()
 	terrain.WaterTransparency = 1
 	terrain.WaterReflectance = 0
-	terrain.WaterColor = Config.Waves.Ocean.SurfaceColor
-	local half = HexGrid.mapExtent(layerCount, WorldConfig.Map.HexRadius) + WorldConfig.OceanMargin
+	terrain.WaterWaveSize = 0 -- riaknya membengkokkan siluet dasar laut
+	terrain.WaterColor = WorldConfig.Seabed.Color -- kabut air saat menyelam (FogController)
+	local half = oceanHalf(layerCount)
 	local depth = WorldConfig.OceanDepth
 	local swimSurface = WorldConfig.SeaLevel + Config.Waves.Ocean.SwimWaterOffset
 	-- Isi per blok agar tidak satu panggilan raksasa.
@@ -155,6 +160,7 @@ local function buildMap(mode: string)
 				model:SetAttribute("Center", Vector3.new(center.X, WorldConfig.SeaLevel, center.Z))
 				model:SetAttribute("Size", prefab.Size)
 				addBeacon(model, cell.Layer, cell.IslandType == "Final")
+				Seabed.addFoot(model, pivot, prefab.Size)
 				model.Parent = landmasses
 			end
 		end
@@ -190,6 +196,9 @@ function WorldService:Init()
 	fortress:SetAttribute("Kind", "Fortress")
 	addBeacon(fortress, 1, false, WorldConfig.Fortress.BeaconOffset)
 	FortressLayout.build(fortress)
+	local footConfig = WorldConfig.Seabed.Foot
+	local footSize = Vector3.new(footConfig.FortressWidth, 0, footConfig.FortressWidth)
+	Seabed.addFoot(fortress, CFrame.identity, footSize)
 	fortress.Parent = landmasses
 	world.Parent = Workspace
 
@@ -217,6 +226,7 @@ function WorldService:Start()
 		maxLayers = math.max(maxLayers, mode.LayerCount)
 	end
 	fillOcean(maxLayers)
+	Seabed.build(oceanHalf(maxLayers), Workspace:FindFirstChild("World") :: Folder)
 	local mode = GameSessionService:GetMode()
 	if mode then
 		buildMap(mode)

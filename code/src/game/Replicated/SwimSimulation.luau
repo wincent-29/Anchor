@@ -9,6 +9,7 @@
 -- state Swimming (state darat dinonaktifkan agar tidak berkedip), lalu AlignPosition Y "SwimFloat" menahan root
 -- di tinggi ombak - FloatDepth. Gerak horizontal tetap dari kontrol renang bawaan Humanoid.
 --   * Menyelam (kamera/stik ke bawah) atau sudah dalam -> SwimFloat dilepas, renang bebas.
+--   * Dasar yang dangkal (pantai) -> berdiri & berjalan seperti biasa.
 --   * Lompat di dekat permukaan -> keluar air dengan dorongan naik (bisa naik ke tepi pulau / kapal).
 -- State (Attribute di HumanoidRootPart, hanya ditulis DI DALAM simulasi): SurfaceSwim, SwimExitUntil.
 -- Constraint "SwimFloat" dibuat server di luar simulasi (CharacterAdded).
@@ -16,6 +17,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local FlySimulation = require(script.Parent.FlySimulation)
@@ -40,6 +42,9 @@ local LAND_STATES = {
 }
 
 local initialized = false
+local shoreParams = RaycastParams.new()
+shoreParams.FilterType = Enum.RaycastFilterType.Include
+shoreParams.RespectCanCollide = true
 
 local function setLandStates(humanoid: Humanoid, enabled: boolean)
 	for _, state in LAND_STATES do
@@ -55,6 +60,18 @@ local function exitSwim(humanoid: Humanoid, root: BasePart, float: AlignPosition
 	if root:GetAttribute("SurfaceSwim") == true then
 		root:SetAttribute("SurfaceSwim", false)
 	end
+end
+
+-- Kedalaman air di pijakan daratan tepat di bawah badan; math.huge = tidak ada pijakan yang terjangkau.
+local function wadeDepth(position: Vector3, waveY: number): number
+	local world = Workspace:FindFirstChild("World")
+	local landmasses = world and world:FindFirstChild("Landmasses")
+	if not landmasses then
+		return math.huge
+	end
+	shoreParams.FilterDescendantsInstances = { landmasses }
+	local hit = Workspace:Raycast(position, Vector3.new(0, -SwimConfig.StandReach, 0), shoreParams)
+	return if hit then waveY - hit.Position.Y else math.huge
 end
 
 local function stepCharacter(character: Model)
@@ -93,14 +110,17 @@ local function stepCharacter(character: Model)
 		if now < exitUntil or pos.Y > waveY - SwimConfig.EnterDepth then
 			return
 		end
+		if wadeDepth(pos, waveY) < SwimConfig.StandDepth then
+			return
+		end
 		-- Masuk air dari atas (jatuh dari kapal / pulau) atau naik dari renang dalam.
 		swimming = true
 		root:SetAttribute("SurfaceSwim", true)
 		setLandStates(humanoid, false)
 	end
 
-	-- Keluar: terangkat jauh di atas air (mis. naik ke sesuatu).
-	if pos.Y > waveY + SwimConfig.ExitHeight then
+	-- Keluar: terangkat jauh di atas air (mis. naik ke sesuatu) atau sampai di air dangkal.
+	if pos.Y > waveY + SwimConfig.ExitHeight or wadeDepth(pos, waveY) < SwimConfig.WadeDepth then
 		exitSwim(humanoid, root, float)
 		return
 	end

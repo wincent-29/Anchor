@@ -79,6 +79,7 @@ return {
 	Grounding = {
 		ContactDistance = 2, -- jarak cek di depan ujung haluan (studs); kecil = kapal bisa merapat ke pantai
 		ProbeAheadTime = 0.06, -- + kecepatan x waktu ini agar kapal cepat tidak menembus daratan dalam 1 frame
+		BeachDepth = 1.5, -- dasar laut di depan haluan lebih dangkal dari ini = kapal menyentuh pantai (studs)
 		ShoalGrounds = false, -- true = beting dangkal (Part "Shoal") ikut membuat kandas
 		Deceleration = 80, -- studs/dtk² saat haluan menabrak daratan (berhenti cepat, terasa "nabrak")
 		GroundedTurnMultiplier = 0.6, -- kemudi tetap bisa dibelokkan saat kandas agar bisa lepas sendiri

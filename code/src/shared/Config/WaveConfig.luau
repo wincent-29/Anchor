@@ -70,6 +70,9 @@ return {
 	Swim = {
 		FloatDepth = 1.1, -- pusat HumanoidRootPart di bawah permukaan ombak (kepala & bahu di atas air)
 		EnterDepth = 0.4, -- masuk mode renang saat root lebih rendah dari permukaan - angka ini
+		StandDepth = 3.4, -- berdiri di dasar yang lebih dangkal dari ini: tidak mulai berenang
+		WadeDepth = 2, -- berenang ke tempat lebih dangkal dari ini: berdiri lagi
+		StandReach = 5, -- jarak cek pijakan di bawah pusat badan (studs)
 		ExitHeight = 2.5, -- keluar mode renang bila root terangkat > angka ini di atas permukaan
 		CaptureDepth = 6, -- lebih dalam dari ini = sedang menyelam, tidak ditarik ke permukaan
 		DiveThreshold = 0.45, -- MoveDirection.Y < -angka ini = pemain sengaja menyelam

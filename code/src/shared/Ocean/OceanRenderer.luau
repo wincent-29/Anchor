@@ -36,6 +36,7 @@ type BoneEntry = {
 }
 
 type WaveTile = {
+	Mesh: MeshPart,
 	OffsetX: number,
 	OffsetZ: number,
 	Bones: { BoneEntry },
@@ -56,6 +57,8 @@ local followers: { Follower } = {}
 local parts: { BasePart } = {}
 local cframes: { CFrame } = {}
 local underwaterEffect: ColorCorrectionEffect? = nil
+local underwater = false
+local nearTransparency: number? = nil
 local lastBaseX = math.huge
 local lastBaseZ = math.huge
 
@@ -131,7 +134,10 @@ local function buildTiles(template: MeshPart, folder: Folder): number
 			local isWave = ix > rings and ix <= perSide - rings and iz > rings and iz <= perSide - rings
 			local mesh = cloneSurface(template, if isWave then "WaveTile" else "FlatTile")
 			if isWave then
-				table.insert(waveTiles, { OffsetX = offsetX, OffsetZ = offsetZ, Bones = collectBones(mesh) })
+				table.insert(
+					waveTiles,
+					{ Mesh = mesh, OffsetX = offsetX, OffsetZ = offsetZ, Bones = collectBones(mesh) }
+				)
 			else
 				removeBones(mesh)
 			end
@@ -298,7 +304,21 @@ local function step()
 	if underwaterEffect and camera then
 		local position = camera.CFrame.Position
 		local waterY = WaveMath.getHeight(position.X, position.Z, now, intensity)
-		underwaterEffect.Enabled = position.Y < waterY - UNDERWATER_MARGIN
+		underwater = position.Y < waterY - UNDERWATER_MARGIN
+		underwaterEffect.Enabled = underwater
+	end
+end
+
+-- Kamera sedang di bawah permukaan ombak.
+function OceanRenderer.isUnderwater(): boolean
+	return underwater
+end
+
+-- Kejernihan ubin ombak di sekitar pemain saja; ubin jauh tetap solid supaya tidak merusak urutan gambar kabut.
+function OceanRenderer.setNearTransparency(transparency: number)
+	nearTransparency = transparency -- dipakai juga bila lautnya baru selesai dibangun nanti
+	for _, tile in waveTiles do
+		tile.Mesh.Transparency = transparency
 	end
 end
 
@@ -313,6 +333,9 @@ function OceanRenderer.start(transparency: number?, color: Color3?): boolean
 		return false
 	end
 	started = true
+	if nearTransparency then
+		OceanRenderer.setNearTransparency(nearTransparency)
+	end
 	RunService.RenderStepped:Connect(step)
 	return true
 end

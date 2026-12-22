@@ -6,11 +6,11 @@
 Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar dengan satu kapal menaklukkan lautan hexagonal berlapis sambil mempertahankan Fortress sampai **Final Siege**. Arsitektur **2-Place**: **Lobby** (16 pemain) → **Main Game** (private server per kru). Indeks GDD: [[00_Start_Here]].
 
 ## 2. Posisi Sekarang
-- **Terakhir:** tools boleh fantasi sejak Mode Easy ([[Systems_and_UX]] 1.1), dan aturan baku animasi, VFX, cahaya, SFX ([[Combat_Feel_Rules]]). **Keduanya baru di vault, belum ada kodenya**. Pola kode wajib (`ActionServer`, `Interaction`, `Safe`, `WalkSpeed`, `OnMember`): [[Code_Map]].
-- **Dasar laut & pesisir** terpasang di Main Game (kaki pulau, air dangkal jernih, buih; [[System_Notes]] "Dasar laut & pesisir"); menunggu penilaian user.
+- Tools fantasi sejak Mode Easy ([[Systems_and_UX]] 1.1) & aturan baku animasi, VFX, SFX ([[Combat_Feel_Rules]]): **baru di vault, belum ada kodenya**. Pola kode wajib (`ActionServer`, `Interaction`, `Safe`, `WalkSpeed`, `OnMember`): [[Code_Map]].
+- **Dasar laut & pesisir** terpasang di Main Game ([[System_Notes]] "Dasar laut & pesisir"), dan **Terrain Water Roblox dihapus di kedua place** (BUG-006; jangan diisi lagi). Menunggu penilaian user; Main Game perlu **Save Place** (`IslandFoot` rev 3).
 - Showcase sihir **Arcane Staff** di place design (`src/magiclab`), menunggu penilaian user. **Jangan dipasang ke Main Game.** Resep: [[Animation_VFX_SFX_Workflow]] 9.
 - **Cutlass + Slash Dash** (tombol `R`, semua tier) ditemukan di pulau; menunggu penilaian user. Angka di `ToolsConfig` & `ToolSkillsConfig`.
-- Fortress mulai **terbengkalai** dan berganti ke versi bersih saat Beacon-nya menyala ([[System_Notes]] "Fortress terbengkalai"). Terpasang di Main Game; menunggu penilaian user. **Contoh di place design masih model lama:** `pull` dulu, lalu `push(true)` + pasang ulang aset + `preview`.
+- Fortress mulai **terbengkalai** dan berganti ke versi bersih saat Beacon-nya menyala ([[System_Notes]] "Fortress terbengkalai"). Menunggu penilaian user. **Contoh di place design masih model lama:** `pull` dulu, lalu `push(true)` + pasang ulang aset + `preview`.
 - **Monolith Beacon** terpasang di Fortress (halaman bawah) & semua pulau ([[System_Notes]] "Beacon / monolith"); menunggu penilaian user, terutama suaranya. **Place design belum tahu letak Beacon yang baru:** sebelum dipakai lagi, `push(true)` dulu (bila `pull` menolak karena ada editan user, tanya user).
 - **Retakan universal** (`World/DamageMark`) terpasang; menunggu penilaian user soal ukurannya.
 - Semua model wajib lolos `source/zfight.py` ([[World_Art_Rules]] 1.1); model Lobby & kapal belum diperiksa. Place ketiga `design` berisi Fortress yang bisa digeser user; bila user bilang **"sync"**, ikuti [[Rojo_and_MCP_Workflow]] 5. Meriam, Merchant, dan tiang bangunan masih greybox.

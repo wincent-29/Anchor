@@ -70,11 +70,11 @@
   - **Server Authority:** simulasi kapal dijalankan bersama di server & klien (prediksi), jadi kemudi terasa instan tanpa memberi klien kuasa atas posisi kapal.
 
 ### 3.1 Renang di Permukaan Ombak *(AI)* (permintaan user 2026-12-11)
-- Pemain yang jatuh/terjun ke laut berenang **di permukaan ombak yang terlihat** (bukan di Terrain Water tersembunyi di `SeaLevel - 3.8`), ikut naik-turun ombak Gerstner (`GameShared/SwimSimulation`, Server Authority + `time()`).
+- Pemain yang jatuh/terjun ke laut berenang **di permukaan ombak yang terlihat**, ikut naik-turun ombak Gerstner (`GameShared/SwimSimulation`, Server Authority + `time()`).
 - Cara kerja: root di bawah permukaan ombak → state `Swimming` dipaksa (state darat dimatikan sementara) + AlignPosition Y `SwimFloat` menahan root `1.1` stud di bawah permukaan; gerak horizontal tetap kontrol renang bawaan.
-- **Menyelam:** arahkan kamera/stik ke bawah (atau sudah > 6 stud di bawah) → tarikan permukaan dilepas.
+- **Menyelam:** arahkan kamera/stik ke bawah (atau sudah > 6 stud di bawah) → pemain menahan kedalamannya, naik-turun ikut arah gerak (Jump = naik), dan diam di tempat bila tombol dilepas *(AI)*.
 - **Keluar air:** tekan Jump di dekat permukaan → dorongan naik `42` stud/dtk, cukup untuk naik ke tepi pulau/Fort. Angka di `Config.Waves.Swim`.
-- Terrain Water sengaja tetap di bawah palung ombak agar visualnya tidak menembus ombak dan dek kapal tidak "kebanjiran" saat kapal turun di palung.
+- Game tidak memakai Terrain Water bawaan Roblox, supaya tidak ada air lain yang menembus ombak atau "membanjiri" dek kapal.
 
 ### 3.2 Portal Kembali ke Kapal (keputusan user 2026-12-15, Planned)
 Mirip *mermaid* di *Sea of Thieves*, tetapi pemain masuk ke portal.

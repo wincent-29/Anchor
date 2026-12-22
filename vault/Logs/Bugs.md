@@ -16,6 +16,13 @@ Catat bug implementasi, edge-case exploit, atau masalah performa mobile di sini.
 *Tidak ada bug terbuka (2026-12-18).*
 
 ## Fixed Bugs
+### [BUG-006] Air bawaan Roblox menembus laut kita
+- **Severity:** `Medium`
+- **Area:** `Lobby` / `Game` (visual)
+- **Reproduksi:** Lobby Play → lihat laut di dekat dermaga: petak biru tua/pucat berkilau berpindah-pindah.
+- **Dampak / Root Cause:** Terrain Water di file place Lobby setinggi Y -0,39, padahal lembah ombaknya bisa sampai ±-0,45, jadi air Roblox muncul di setiap lembah. Main Game memakai lapisan yang sama di Y -3,8 (tidak pernah tertangkap menembus, tapi membengkokkan siluet dasar laut).
+- **Status:** `[x] Fixed` (2026-12-22: Terrain Water dihapus di kedua place; menyelam & kabut bawah air dibuat sendiri)
+
 ### [BUG-005] Tekstur laut melompat saat pemain berpindah
 - **Severity:** `Medium`
 - **Area:** `Game` (visual)

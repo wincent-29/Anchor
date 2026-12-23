@@ -5,7 +5,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation as R
 import scipy.sparse as sp, scipy.sparse.linalg as spl
 from r15 import J, SIZE
-from pose_check import points, EDGE
+from pose_check import points, EDGE, PAIRED
 NP = 14; PAD = .05   # jarak aman (stud)
 rot = lambda v: R.from_rotvec(v.reshape(-1, 3)).as_matrix().reshape(*v.shape[:-1], 3, 3)
 mv = lambda M, v: np.einsum('...ij,...j->...i', M, v)
@@ -48,7 +48,7 @@ def edge_roll(H, tip, tool, fps, loop, pinned=0):   # H = putar tangan (dunia); 
 def solve(F, tool, two, off, fps=60, loop=False, roll=True, iters=26, talk=False, pin=(False, False), elbow=None):
     pinned = np.zeros(len(F)); pinned[0], pinned[-1] = pin   # pin: ujung klip = pose diam, tidak boleh digeser
     """F: daftar dict(W=...). two: 0..1 per bingkai (kiri menempel di senjata). Mengisi ulang W & T lengan di tempat."""
-    n = len(F); off = np.array(off, float); two = np.array(two, float); dag = tool == 'DualDagger'; C = R.from_matrix
+    n = len(F); off = np.array(off, float); two = np.array(two, float); dag = tool in PAIRED; C = R.from_matrix
     ut = np.array([f['W']['UpperTorso'][0] for f in F]), np.array([f['W']['UpperTorso'][1] for f in F]); inv = np.swapaxes(ut[0], -1, -2)
     loc = lambda p: (inv @ np.array([f['W'][p][0] for f in F]), mv(inv, np.array([f['W'][p][1] for f in F]) - ut[1]))
     body = {p: loc(p) for p in F[0]['W'] if 'Arm' not in p and 'Hand' not in p}; hr, hl = loc('RightHand'), loc('LeftHand'); P = points(tool); z = P[:, 2].min(); tipl = np.array([0, 0, -2.5 if tool == 'BoardingAxe' else z * .8])

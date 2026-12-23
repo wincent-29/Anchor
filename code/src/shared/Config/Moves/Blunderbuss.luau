@@ -1,6 +1,6 @@
 --!strict
 -- Blunderbuss (ranged, Tier dasar 1). Tembakan kerucut: makin jauh makin lebar & makin lemah. Tipe: Config/Moves/init.
--- Waktu = BEAT di assets/animations/stage/clips/Blunderbuss*_v6.py. Damage tembakan biasa: ToolsConfig (Ranged.Damage).
+-- Waktu = BEAT di assets/animations/stage/clips/LongGun/Blunderbuss*_v6.py. Damage tembakan biasa: ToolsConfig (Ranged.Damage).
 -- Mastery (Tier 4) = 2 stack Powder Kick. Semua angka usulan *(AI)*.
 
 local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
@@ -127,7 +127,6 @@ return {
 	Idle = "rbxassetid://91830471344160",
 	Walk = "rbxassetid://132485680619761",
 	Sprint = "rbxassetid://91639662618380",
-	Stride = "rbxassetid://127474154769989",
 	Air = "rbxassetid://91357210896470",
 	Aim = "rbxassetid://71813410524767", -- lengan saja: selama membidik (tombol Aim)
 	Combo = { "Shoot" },

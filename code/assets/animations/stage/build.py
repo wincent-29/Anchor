@@ -1,12 +1,11 @@
-# Panggung animasi: rancangan (clips/<Klip>.py) atau klip lama (<Klip>.json) -> blend/<Klip>.blend yang bisa diputar & diubah di Blender.
+# Panggung animasi: rancangan (clips/<Archetype>/<Klip>.py) atau klip lama (<Klip>.json) -> blend/<Archetype>/<Klip>.blend yang bisa diputar & diubah di Blender.
 #   bash stage/run.sh <Klip>            buat .blend + ekspor + video preview + pemeriksaan
 #   bash stage/run.sh --export <Klip>   sesudah .blend diubah tangan: ekspor lagi TANPA membuat ulang (ubahan user aman)
 import importlib.util, json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 from rig import *
-BLEND = f'{ANIM}/blend'
-EDGE = dict(BoardingAxe=((0, 1.55, -1.15), (0, 3.15, -1.3)), CaptainsGreatsword=((0, 1.6, 0), (0, 5.2, 0)), BoardingPike=((0, 3.4, 0), (0, 4.6, 0)), DualDagger=((0, 1.3, -.16), (0, 3.3, -.16)))   # garis mata bilah di ruang tangan (Blender), untuk jejak
+from weapons import TRAIL, blend, design, tool_of
 def way(yaw, pitch): y, p = math.radians(yaw), math.radians(pitch); return V((-math.sin(y) * math.cos(p), math.cos(y) * math.cos(p), math.sin(p)))   # yaw + = kiri, pitch + = naik
 def curves(idb):
     a = idb.animation_data; return [f for l in a.action.layers for st in l.strips for cb in st.channelbags if cb.slot == a.action_slot for f in cb.fcurves]
@@ -82,8 +81,8 @@ def scene(rig, end, beats):
 def trail(rig, beats, life=9, side=''):   # jejak tebasan untuk PREVIEW saja; di game tetap Trail/Partikel Roblox
     if rig.dual and not side: trail(rig, beats, life, 'L')   # belati kiri: penanda SwishL & OffL
     on, off = ('Swish' + side, 'Off' + side)
-    if rig.tool not in EDGE or on not in beats: return
-    sc = rig.sc; k = bpy.data.collections.get('VFX_PREVIEW') or coll('VFX_PREVIEW'); a, b_ = map(V, EDGE[rig.tool]); step = .125; n = round((beats[off] - beats[on]) / step) + 1; vs, uv = [], []; hand = 'WEAPON_L' if side else 'WEAPON'; hc = Matrix.Translation(rig.rest['LeftHand' if side else 'RightHand'].translation)
+    if rig.tool not in TRAIL or on not in beats: return
+    sc = rig.sc; k = bpy.data.collections.get('VFX_PREVIEW') or coll('VFX_PREVIEW'); a, b_ = map(V, TRAIL[rig.tool]); step = .125; n = round((beats[off] - beats[on]) / step) + 1; vs, uv = [], []; hand = 'WEAPON_L' if side else 'WEAPON'; hc = Matrix.Translation(rig.rest['LeftHand' if side else 'RightHand'].translation)
     bone = rig.o.data.bones[hand].matrix_local.inverted() @ hc
     for i in range(n):
         f = beats[on] + i * step; sc.frame_set(int(f), subframe=f % 1); M = rig.pb[hand].matrix @ bone
@@ -142,22 +141,22 @@ def render(out, cam, step):   # satu kamera per proses (run.sh menjalankan ketig
     sc = bpy.context.scene; sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 92; sc.eevee.taa_render_samples = 8; sc.frame_step = int(step); sc.camera = bpy.data.objects['Kamera' + cam]; sc.render.filepath = f'{out}/{cam}_'; bpy.ops.render.render(animation=True)
 
 if __name__ == '__main__':
-    mode, name, *rest = sys.argv[sys.argv.index('--') + 1:]; path = f'{BLEND}/{name}.blend'
+    mode, name, *rest = sys.argv[sys.argv.index('--') + 1:]; path = blend(name)
     if mode == 'build':
         bpy.ops.wm.read_factory_settings(use_empty=False)
         for o in list(bpy.data.objects): bpy.data.objects.remove(o)
         for c in list(bpy.data.collections): bpy.data.collections.remove(c)
-        src = f'{HERE}/clips/{name}.py'
+        src = design(name)
         if os.path.exists(src):
             sp = importlib.util.spec_from_file_location('klip', src); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); r = Rig(m.TOOL); K = Keys(r, m.END); r.from_parts(json.load(open(f'{ANIM}/{m.TOOL}Idle.json'))['frames'][0]['W']); K.idle(()); home, rot, hsh = K.home, K.home_rot, K.home_sh
             if getattr(m, 'START', None):   # sambungan combo: mulai dari pose klip sebelumnya di detik CancelAt-nya
                 F = json.load(open(f'{ANIM}/{m.START[0]}.json'))['frames']; r.from_parts(min(F, key=lambda f: abs(f['t'] - m.START[1]))['W'])
             K.idle((0,)); K.home, K.home_rot, K.home_sh = home, rot, hsh; K.start = {n: tuple(x) for n, x in (('R', r.pb['FOOT_R'].matrix.translation), ('L', r.pb['FOOT_L'].matrix.translation))}; m.motion(K); K.finish(); from relax import Relax, RelaxDual; (RelaxDual if r.dual else Relax)(r, getattr(m, 'GROUND', .08)).run(K.wf, m.END, **(dict(exact=m.EXACT) if hasattr(m, 'EXACT') else {})); beats, end = m.BEATS, m.END
         else:   # klip lama: ditonton apa adanya (satu kunci per bingkai)
-            d = json.load(open(f'{ANIM}/{name}.json')); tool = next(t for t in ('BoardingAxe', 'BoardingPike', 'Blunderbuss', 'CaptainsGreatsword', 'DualDagger', 'Cutlass') if name.startswith(t)); r = Rig(tool); K = Keys(r, len(d['frames']) - 1); end = K.end; beats = {}
+            d = json.load(open(f'{ANIM}/{name}.json')); tool = tool_of(name); r = Rig(tool); K = Keys(r, len(d['frames']) - 1); end = K.end; beats = {}
             for f, fr in enumerate(d['frames']): r.from_parts(fr['W'], fr.get('two', 1)); K.home = {n: r.pb[n].matrix_basis.copy() for n in r.controls}; K.rest(f); K.left_free(f, 1 - fr.get('two', 1))
             K.finish()
-        scene(r, end, beats); trail(r, beats); layout(r); r.sc.frame_set(0); os.makedirs(BLEND, exist_ok=True); bpy.context.preferences.filepaths.save_version = 0; bpy.ops.wm.save_as_mainfile(filepath=path)
+        scene(r, end, beats); trail(r, beats); layout(r); r.sc.frame_set(0); os.makedirs(os.path.dirname(path), exist_ok=True); bpy.context.preferences.filepaths.save_version = 0; bpy.ops.wm.save_as_mainfile(filepath=path)
         if os.path.exists(src): export(r.o, name)
     else:
         bpy.ops.wm.open_mainfile(filepath=path)

@@ -5,6 +5,7 @@ import json,sys,math,os
 import numpy as np
 from PIL import Image,ImageDraw
 A=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
+sys.path.append(A+'source'); from weapons import PAIRED, tool_of
 CAM=dict(P=((2.6,-9.5,6.3),(.3,3.5,2.7)),S=((12,1.6,3.6),(0,1.2,3.1)),D=((-6.5,9.8,4.8),(0,1.,3.)))
 def bl(v): v=np.asarray(v,float); return np.stack([v[...,0],-v[...,2],v[...,1]],-1)
 def sheet(d,cams,out,step=3,a=0,b=9999,cols=9,w=300,h=230,travel=None):
@@ -29,7 +30,7 @@ def sheet(d,cams,out,step=3,a=0,b=9999,cols=9,w=300,h=230,travel=None):
             for m,M in f['W'].items():
                 M=np.array(M); col=(190,150,125) if m=='Head' or 'Hand' in m else (70,70,85) if 'Foot' in m else ((110,125,175) if 'Right' in m else (95,105,140)) if 'Leg' in m or m=='LowerTorso' else (235,200,190) if 'RightU' in m or 'RightL' in m else (190,215,240) if 'Left' in m else (205,205,212)
                 box(M,np.zeros(3),np.array(S[m])/2,col)
-                if m=='RightHand' or (m=='LeftHand' and 'DualDagger' in str(d.get('name',''))):
+                if m=='RightHand' or (m=='LeftHand' and tool_of(str(d.get('name',''))) in PAIRED):
                     c0=np.array([0,-.158,0]); e=(255,240,120) if m[0]=='R' else (120,255,230)
                     for z0,z1 in ((-.75,-1.4),(-1.4,-2),(-2,-2.7),(-2.7,-3.3)): box(M,c0+[0,0,(z0+z1)/2],np.array([.04,.13,(z0-z1)/2]),e)
                     box(M,c0+[0,0,-.68],np.array([.08,.55,.06]),(150,100,40)); box(M,c0+[0,0,.35],np.array([.08,.08,.8]),(150,100,40))

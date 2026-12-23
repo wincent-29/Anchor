@@ -9,6 +9,7 @@ import clip_io
 import numpy as np
 from scipy.spatial.transform import Rotation as R
 from pose_fix import solve
+from weapons import PAIRED
 from r15 import J, SIZE, HIP_Y, step, eul, rv
 from gait import gait_of, joints
 HERE = os.path.dirname(os.path.abspath(__file__)); FPS = 60
@@ -70,7 +71,7 @@ def clip(name, K, off=(0, -.158, 0), lead=False, warp=None, loop=False, tool=Non
         Rh = mat(v['wd']); g = to[1] + to[0] @ v['rh']; W['RightHand'] = Rh, g - Rh @ off; k = float(v['two'][0]); lg = to[1] + to[0] @ v['lh']; on = g - Rh[:, 2] * v['grip'][0]
         def palm(p):   # telapak searah lengan bawah, jari ke depan
             d = p - to[1] - to[0] @ J['LeftUpperArm'][1] + to[0] @ [.2, .3, .45]; d /= np.linalg.norm(d); x = to[0][:, 0] - d * (d @ to[0][:, 0]); x /= np.linalg.norm(x); return np.stack([x, -d, np.cross(x, -d)], 1)
-        lr = mat(v['ld']) if tool == 'DualDagger' else palm(lg)
+        lr = mat(v['ld']) if tool in PAIRED else palm(lg)
         if k > 0:   # tangan kiri menempel di batang: putaran terhadap batang dipilih sekali, lalu tetap
             if rel is None: rel = max((rv([0, 0, np.radians(a)]) for a in range(0, 360, 10)), key=lambda m: np.trace(palm(on).T @ Rh @ m))
             lr = lr @ rv(R.from_matrix(lr.T @ Rh @ rel).as_rotvec() * k); lg = lg * (1 - k) + on * k

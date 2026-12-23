@@ -5,6 +5,10 @@
 -- ToolId = "<Weapon>T<tier>" (mis. "CutlassT2"), dibuat otomatis ke `Tools` di bawah.
 -- Model final: ServerStorage.Assets.Tools.<Weapon> (satu model untuk semua tier); bila belum ada dipakai greybox
 --   dari Server/World/ToolFactory.
+-- `Archetype` = kerangka serangan biasanya (ArchetypesConfig); salah isi = game berhenti saat dimuat dengan pesan jelas.
+
+local Archetypes = require(script.Parent.ArchetypesConfig)
+local MoveSets = require(script.Parent.Moves)
 
 export type MeleeInfo = { Damage: number, Range: number } -- bisa memukul musuh
 export type RangedInfo = {
@@ -23,6 +27,8 @@ export type TierInfo = {
 export type Weapon = {
 	DisplayName: string,
 	Kind: string, -- menentukan bentuk & ikon ("Shovel" juga bisa menggali tanda X)
+	Archetype: string?, -- ArchetypesConfig; kosong = tidak menyerang, atau senjata yang berdiri sendiri
+	OwnCombo: boolean?, -- true = urutan pukulannya sengaja berbeda dari archetype-nya
 	BaseTier: number,
 	FoundFrom: number?, -- tier terendah yang bisa ditemukan di pulau; kosong = BaseTier
 	UseCooldown: number, -- detik antar pemakaian
@@ -78,6 +84,7 @@ local WEAPONS: { [string]: Weapon } = {
 	Flintlock = {
 		DisplayName = "Flintlock",
 		Kind = "Flintlock",
+		Archetype = "Pistol",
 		BaseTier = 1,
 		UseCooldown = 1.1,
 		Tiers = { [1] = flintlock(35), [2] = flintlock(46), [3] = flintlock(60), [4] = flintlock(78) },
@@ -86,6 +93,7 @@ local WEAPONS: { [string]: Weapon } = {
 	Cutlass = {
 		DisplayName = "Cutlass",
 		Kind = "Cutlass",
+		Archetype = "Blade",
 		BaseTier = 1,
 		FoundFrom = 2, -- semua pemain sudah punya yang T1
 		UseCooldown = 0.5,
@@ -101,6 +109,7 @@ local WEAPONS: { [string]: Weapon } = {
 	BoardingAxe = {
 		DisplayName = "Boarding Axe",
 		Kind = "BoardingAxe",
+		Archetype = "Heavy",
 		BaseTier = 1,
 		UseCooldown = 0.8,
 		Moves = "BoardingAxe",
@@ -109,6 +118,8 @@ local WEAPONS: { [string]: Weapon } = {
 	BoardingPike = {
 		DisplayName = "Boarding Pike",
 		Kind = "BoardingPike",
+		Archetype = "Spear",
+		OwnCombo = true, -- satu tusukan diulang (keputusan user 2026-12-23)
 		BaseTier = 1,
 		UseCooldown = 0.85,
 		Moves = "BoardingPike",
@@ -117,6 +128,7 @@ local WEAPONS: { [string]: Weapon } = {
 	Blunderbuss = {
 		DisplayName = "Blunderbuss",
 		Kind = "Blunderbuss",
+		Archetype = "LongGun",
 		BaseTier = 1,
 		UseCooldown = 1.4,
 		Moves = "Blunderbuss",
@@ -130,6 +142,7 @@ local WEAPONS: { [string]: Weapon } = {
 	CaptainsGreatsword = {
 		DisplayName = "Captain's Greatsword",
 		Kind = "CaptainsGreatsword",
+		Archetype = "Heavy",
 		BaseTier = 1,
 		UseCooldown = 1.05,
 		Moves = "CaptainsGreatsword",
@@ -138,6 +151,8 @@ local WEAPONS: { [string]: Weapon } = {
 	DualDagger = {
 		DisplayName = "Dual Dagger",
 		Kind = "DualDagger",
+		Archetype = "TwinBlades",
+		OwnCombo = true, -- dua tebasan diulang (keputusan user 2026-12-23)
 		BaseTier = 1,
 		UseCooldown = 0.37,
 		Moves = "DualDagger",
@@ -156,12 +171,32 @@ local WEAPON_ORDER = {
 	"Blunderbuss",
 }
 
+-- Senjata harus cocok dengan archetype-nya: jenisnya, dan jumlah pukulan combo-nya (kecuali OwnCombo).
+local function checkArchetype(name: string, weapon: Weapon)
+	if not weapon.Archetype then
+		return
+	end
+	local archetype = Archetypes[weapon.Archetype]
+	assert(archetype, `[ToolsConfig] {name}: archetype "{weapon.Archetype}" tidak ada di ArchetypesConfig`)
+	local stats = weapon.Tiers[weapon.BaseTier]
+	local fits = if archetype.Kind == "Melee" then stats.Melee else stats.Ranged
+	assert(fits, `[ToolsConfig] {name}: archetype {weapon.Archetype} hanya untuk senjata {archetype.Kind}`)
+	local set = if weapon.Moves then MoveSets[weapon.Moves] else nil
+	if set and not weapon.OwnCombo then
+		assert(
+			#set.Combo == #archetype.Swings,
+			`[ToolsConfig] {name}: combo {#set.Combo} pukulan, archetype {weapon.Archetype} {#archetype.Swings}`
+		)
+	end
+end
+
 -- { [ToolId] = ToolInfo } + urutan ToolId (tool, lalu tier).
 local function expand(): ({ [string]: ToolInfo }, { string })
 	local tools: { [string]: ToolInfo } = {}
 	local order: { string } = {}
 	for _, name in WEAPON_ORDER do
 		local weapon = WEAPONS[name]
+		checkArchetype(name, weapon)
 		for tier = weapon.BaseTier, MAX_TIER do
 			local stats = weapon.Tiers[tier]
 			assert(stats, `[ToolsConfig] {name} belum punya isi Tier {tier}`)

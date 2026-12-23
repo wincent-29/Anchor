@@ -1,17 +1,16 @@
 --!strict
 -- Gerak Boarding Axe: 3 pukulan beruntun (ke-3 hantaman dari atas kepala), skill Cleave Down (bacokan lurus ke satu musuh).
--- Arti tiap isian: Moves/init. Waktu = BEATS di assets/animations/stage/clips/BoardingAxe*_v6.py & *_v7.py (kaki terkunci).
+-- Arti tiap isian: Moves/init. Waktu = BEATS di assets/animations/stage/clips/Heavy/BoardingAxe*_v6.py & *_v7.py (kaki terkunci).
 -- Length Swing3 & CleaveDown lebih pendek daripada klipnya: sisanya membaur ke pose siaga supaya kendali cepat kembali.
 
 local STEEL = Color3.fromRGB(226, 230, 234)
 local EMBER = Color3.fromRGB(255, 196, 128)
 
 return {
-	Grip = CFrame.new(0, 0, 0.9), -- tangan kanan di bawah kepala kapak, tangan kiri di pangkal gagang (= HOLD di pose_check.py)
+	Grip = CFrame.new(0, 0, 0.9), -- tangan kanan di bawah kepala kapak, tangan kiri di pangkal gagang (dibaca juga oleh weapons.py)
 	Idle = "rbxassetid://107204988776154",
 	Walk = "rbxassetid://88085553865579",
 	Sprint = "rbxassetid://131612300800750",
-	Stride = "rbxassetid://127474154769989",
 	Air = "rbxassetid://119547998102546",
 	Combo = { "Swing1", "Swing2", "Swing3" },
 	ComboReset = 0.1, -- sesudah klipnya habis kapak kembali siaga, jadi mulai dari pukulan 1 lagi

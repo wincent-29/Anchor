@@ -107,7 +107,7 @@
 | Alat di panel DEV | 1 entri `HANDLERS` di `DevService` + 1 tombol di `DevPanelController` |
 | Cerita Chained Island | 1 entri `WorldConfig.Map.Chain.Stories` + titik tiap Id di `IslandLayoutsConfig` |
 | Sistem baru | 1 ModuleScript di `Services/` atau `Controllers/` dengan `Init`/`Start`; dimuat otomatis. Server tidak layak jalan tanpanya: `Critical = true` (`ServerShared/ServerBoot`) |
-- **Tool/senjata baru dengan animasi & skill:** ikuti [[System_Notes]] "Tool bergerak"; tipe isiannya di `Config/Moves/init`. Mesin: `MoveSimulation` + `MoveHitService` (jangan dibuat ulang). Cara berdiri & melangkah: isi `Idle`, `Walk`, `Stride`, `Air` di Config, mesinnya memilih sendiri. Dorong musuh: `CombatService:Push`. Lampu efek: `Vfx/LightPool`; partikel & suara: `Vfx/Fx`; getar kamera: `Vfx/CameraKick`.
+- **Tool/senjata baru dengan animasi & skill:** ikuti [[System_Notes]] "Tool bergerak"; tipe isiannya di `Config/Moves/init`. Mesin: `MoveSimulation` + `MoveHitService` (jangan dibuat ulang). **Pilih archetype-nya dulu** ([[Ship_Components_and_Tools]] 6.3, `ArchetypesConfig`). Cara berdiri & melangkah: isi `Idle`, `Walk`, `Air` di Config, mesinnya memilih sendiri. Dorong musuh: `CombatService:Push`. Lampu efek: `Vfx/LightPool`; partikel & suara: `Vfx/Fx`; getar kamera: `Vfx/CameraKick`.
 
 ## 5. File Besar (pecah saat memang perlu diubah)
 `HudMotion`, `CrewService`, `CannonController`, `DevService`. **`ShipSimulation` jangan dipecah:** fisika kapal sensitif.

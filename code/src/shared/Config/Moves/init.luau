@@ -77,7 +77,7 @@ export type MoveSet = {
 	Idle: string?, -- berdiri santai sambil memegang (berulang, seluruh badan)
 	Walk: string?, -- melangkah sambil memegang (berulang, digambar untuk 16 studs/dtk); kosong = jalan bawaan Roblox
 	Sprint: string?, -- lari (berulang, digambar untuk 26 studs/dtk); kosong = Walk dipercepat
-	Stride: string?, -- hanya kaki: melangkah lagi sesudah LegsFreeAt, selama klip serangannya belum habis
+	Stride: string?, -- hanya kaki: melangkah lagi sesudah LegsFreeAt, selama klip serangannya belum habis; kosong = STRIDE
 	Air: string?, -- hanya lengan: melompat, berenang, duduk
 	Legs: { [string]: string }?, -- StrafeRight/StrafeLeft/DiagRight/DiagLeft khusus tool ini (dada menyerong); kosong = AimConfig.Legs
 	Aim: string?, -- hanya lengan & dada: senjata api selama membidik (shiftlock)
@@ -89,10 +89,15 @@ export type MoveSet = {
 	Effects: { [string]: any }?, -- suara & efek, dibaca Client/Moves/<Tool>
 }
 
+-- Langkah kaki bersama semua tool (ToolStride).
+local STRIDE = "rbxassetid://127474154769989"
+
 local sets: { [string]: MoveSet } = {}
 for _, module in script:GetChildren() do
 	if module:IsA("ModuleScript") then
-		sets[module.Name] = require(module) :: any
+		local set = require(module) :: any
+		set.Stride = set.Stride or STRIDE
+		sets[module.Name] = set
 	end
 end
 

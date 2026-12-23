@@ -1,6 +1,6 @@
 --!strict
 -- Captain's Greatsword: 3 pukulan beruntun (sapuan, sapuan balik, hantaman dari atas kepala), Lion Leap (salto lalu
--- membanting), Mastery Tier 4 (tekan lagi = sapuan mendatar). Waktu = assets/animations/stage/clips/; bila diubah
+-- membanting), Mastery Tier 4 (tekan lagi = sapuan mendatar). Waktu = assets/animations/stage/clips/Heavy/; bila diubah
 -- di sini, klipnya harus dibuat ulang. Tinggi salto ada di animasi, jadi Motion tidak memakai Rise.
 
 local function cue(id: number, volume: number)
@@ -8,11 +8,10 @@ local function cue(id: number, volume: number)
 end
 
 return {
-	Grip = CFrame.new(0, -0.158, -0.7), -- digenggam di tengah gagang (= HOLD di pose_check.py), supaya pommel tidak menembus perut
+	Grip = CFrame.new(0, -0.158, -0.7), -- digenggam di tengah gagang (dibaca juga oleh weapons.py), supaya pommel tidak menembus perut
 	Idle = "rbxassetid://99322238228504",
 	Walk = "rbxassetid://101848752413507",
 	Sprint = "rbxassetid://94913220860773",
-	Stride = "rbxassetid://127474154769989",
 	Air = "rbxassetid://85885399977450",
 	Legs = { -- dada tetap menyerong, supaya bilah di bahu tetap lurus ke belakang saat melangkah menyamping
 		StrafeRight = "rbxassetid://81572753035472",

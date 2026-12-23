@@ -5,6 +5,13 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-23 — Archetype Senjata (8 Kelompok)
+- **Tipe:** desain + perapihan kode, rasa senjata tidak berubah (baru: `Config/ArchetypesConfig`, `source/weapons.py`; diubah: `ToolsConfig`, `Config/Moves/*`, skrip `source/` & `stage/`; `.blend` dan rancangan klip dipindah ke folder per archetype).
+- **Keputusan user:** serangan biasa mengikuti archetype, Active Skill unik per senjata, senjata yang tidak cocok tidak dipaksakan. Soul Lantern Flail jadi gada lentera tanpa rantai (`Soul Lantern Mace` *(AI)*); Throwing Knives = archetype baru `Thrown`; Siren Trident berdiri sendiri; combo Boarding Pike & Dual Dagger tetap seperti sekarang. Daftar: [[Ship_Components_and_Tools]] 6.3.
+- ***(AI)*:** Venom Dagger jadi sepasang (`Venom Daggers`); urutan Spear & Twin Blades untuk senjata baru; Twin Pistols = Pistol yang dicerminkan.
+- **Penjaga:** jenis senjata atau jumlah pukulan yang tidak cocok dengan archetype-nya = Config menolak dimuat.
+- **Teruji:** pemeriksa klip sama persis sebelum & sesudah (76/76 lulus); 2 klip kapak dibuat ulang di Blender, selisih 0; Config dimuat di Studio Lobby. **Belum:** Play di Main Game (sedang dipakai user).
+
 ## 2026-12-23 — Workflow Animasi: Combo Berlanjut, Kartu Gerak, Kontrak Genggaman
 - **Tipe:** aturan & cara kerja, tanpa perubahan game (diubah: [[Combat_Feel_Rules]] 2.12, [[Animation_VFX_SFX_Workflow]] 2, 3.1, 4, 4.1, [[Content_Workflow]] 4.5).
 - **Keputusan user:** tujuan animasi = tidak monoton dan terbaca, tidak harus mulus/dramatis; kerangka combo dipakai ulang per kelompok senjata lalu disesuaikan; Gemini tidak dipakai lagi di alur animasi.
@@ -30,11 +37,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Diubah:** lengan tangan kosong & dagger dibuat dari sendi (`arm`, `SWING`); pantulan, miring, dan anggukan badan (`GAIT`); senjata berat turun setelah kaki mendarat (`SETTLE`); 18 klip diunggah ulang (jalan, sprint, langkah samping, `ToolStride`). Alat baru: `pro_clips.py`, `pose_curves.py`, batas pergelangan di `pose_check.py`.
 - **Teruji:** semua klip jalan & sprint lulus di boneka dan avatar; di Studio, avatar asli user: pergelangan 62–76° → 1–8°. Play Main Game (1 pemain): laju 16 & 26, pergelangan tangan kosong ≤ 9°, dagger ≤ 31°, selip telapak ±0,2 stud per langkah, peralihan jalan–sprint–berhenti mulus. **Temuan:** ujung jari masuk lantai ±0,2 stud saat menolak. **Belum:** 2+ pemain, HP, gamepad.
 - **Dagger (lanjutan, disetujui user):** pose diam & udara dibuat ulang (`hanging`), pergelangan 88° → 35°. Empat serangan jadi `_v7`: tebasannya sama, hanya ujungnya dibaurkan ke pose baru (`rejoin.py`). Teruji di Play: diam → jalan → SlashR/SlashL, Crosscut Vault, dan Pounce kembali ke pose diam tanpa lompatan.
-
-## 2026-12-23 — Kuda-kuda Ditegakkan + Jalan Custom & Sprint Main Game
-- **Tipe:** revisi user + fitur (baru: `SprintSimulation`, `SprintService`, `SprintController`, `MovementConfig`, `Vfx/Fov`, `ShiftLockKey`, 6 klip `Sprint`, `BareWalk`; dibuat ulang: 5 klip `Walk`, `ToolStride`, 5 klip langkah samping/serong; diubah: `AttackStepSimulation`, `MoveSimulation`, `World/WalkSpeed`, `CameraKick`, `ToolSkillController`, `CombatConfig.AttackWalk`, `pose_kit.py`, `pose_check.py`).
-- **Kata user:** langkah serangan terlalu cepat, banyak, dan kurang lambat; kaki menekuk konyol; sekalian lanjut jalan custom & sprint.
-- **Hasil:** serangan (diam maupun bergerak) berdiri tegak; laju saat menyerang 55% → 24% *(AI)*, 6 → 4 langkah/dtk. Jalan baru tegak (lutut terbesar 124° → 87°). Sprint 26 stud/dtk: `Shift` / `L3` / tombol HP, untuk 5 tool + tangan kosong. Damage, jarak, dan waktu combo tidak berubah.
-- **Kenapa versi lama lolos:** dinilai dari boneka kotak kecil, dan yang diukur hanya sentakan lutut. Sekarang tekukan lutut & turunnya pinggul diperiksa `pose_check.py`.
-- **Teruji (Play 1 pemain, avatar asli):** jalan, sprint, serang sambil maju di 5 tool; serong, menyerang di tengah sprint, menyerang ke samping & mundur dengan kapak, dengan lag ±120 ms: tanpa hentakan. **Belum:** 2+ pemain, kapal bergerak, HP, gamepad, avatar berbentuk lain.
-

@@ -68,7 +68,8 @@
 
 - **Memori (2026-12-23, PC user sempat mati):** satu render membuka 3 Blender (±2 GB RAM + memori kartu grafis). **Maks 1 render sekaligus** di seluruh sesi & agen, lewat antrean yang mengecek RAM bebas ≥ 6 GB, prioritas rendah. Agen paralel hanya aman bila antreannya dipakai bersama.
 
-- **Rancangan** = `stage/clips/<Klip>.py`: pose kunci pinggul, dada, kepala, kaki, senjata **dengan waktu sendiri-sendiri** (pinggul mulai & berhenti duluan, senjata terakhir). Di antaranya memakai kurva Bezier asli Blender, bukan garis lurus per pose.
+- **Folder per archetype:** `stage/clips/<Archetype>/<Klip>.py` dan `blend/<Archetype>/<Klip>.blend`. Perintah di atas tetap memakai nama klip saja; foldernya dicari sendiri.
+- **Rancangan** = `stage/clips/<Archetype>/<Klip>.py`: pose kunci pinggul, dada, kepala, kaki, senjata **dengan waktu sendiri-sendiri** (pinggul mulai & berhenti duluan, senjata terakhir). Di antaranya memakai kurva Bezier asli Blender, bukan garis lurus per pose.
 - **Kaki terkunci** ([[Combat_Feel_Rules]] 2.10, letak kaki siap pakai di `stage/stance.py`): kuda-kuda lebar ≤ 0,15 dtk, lalu diam. Kaki yang banyak melangkah terlihat aneh karena badan juga digeser pemain.
 - **Kaki ditulis di dunia**, jadi benar-benar melangkah dan menapak saat badan melaju (`k.travel` = `Motion` di Config, tidak diekspor).
 - **Dada mendahului senjata** juga di pose akhir (dada ±95°, kapak ±45°). Kalau senjata lurus dengan dada, pangkal gagang dan tangan kiri pasti masuk badan.
@@ -118,7 +119,7 @@ Kartu berisi gerak dalam kata-kata, **tanpa sudut sendi**. Revisi di sini hanya 
 | **Harus terbaca** | satu kalimat yang bisa dijawab ya/tidak dari gambar |
 | Kena (dtk) | dari [[Combat_Feel_Rules]] 2.1 & 2.6 |
 
-Tulis juga kelompok kerangkanya (2.12) dan apa yang khas dari senjata ini. Contoh kerangka satu tangan *(AI)*:
+Tulis juga archetype-nya ([[Ship_Components_and_Tools]] 6.3) dan apa yang khas dari senjata ini. Contoh archetype Blade *(AI)*:
 
 | Pukulan | Arah | Mulai dari | Berakhir di | Harus terbaca |
 |---|---|---|---|---|
@@ -129,7 +130,7 @@ Tulis juga kelompok kerangkanya (2.12) dan apa yang khas dari senjata ini. Conto
 Kalimat **Harus terbaca** dipakai lagi sebagai soal lulus/gagal di tes siluet (2.1 nomor 8).
 
 ## 4. Animasi
-- **Kontrak genggaman (semua senjata):** gagang/bilah memanjang ke **-Z** tangan kanan, sisi tajam ke **-Y**. Letak model terhadap tangan = `Grip` di `Config/Moves/<Tool>`, wajib sama dengan `HOLD` di `pose_check.py`. Cek ini **saat modelnya baru jadi**, sebelum animasi: salah hadap di model terlihat seperti animasi yang rusak.
+- **Kontrak genggaman (semua senjata):** gagang/bilah memanjang ke **-Z** tangan kanan, sisi tajam ke **-Y**. Letak model terhadap tangan = `Grip` di `Config/Moves/<Tool>`; skrip Blender membacanya dari sana. Cek ini **saat modelnya baru jadi**, sebelum animasi: salah hadap di model terlihat seperti animasi yang rusak.
 - **Senjata makin cepat sampai titik kena, baru mengerem sesudahnya.** Melambat tepat sebelum kena membuat pukulan terasa lembek.
 - **Rig:** R15 bawaan, ukuran & sendi di `code/assets/animations/source/r15.py` (dibaca dari Studio). Sendinya `AnimationConstraint`, bukan `Motor6D`; kode dilarang menyentuh `C0`/`C1`.
 - **Tulis pose, bukan sudut tiap sendi.** Tentukan letak pinggul, tangan, arah bilah, dan telapak kaki; IK menghitung sisanya. Hasilnya bisa diubah dengan satu angka.
@@ -139,7 +140,7 @@ Kalimat **Harus terbaca** dipakai lagi sebagai soal lulus/gagal di tes siluet (2
 - **Tebasan = busur penuh:** belakang bahu → lewat atas kepala → depan → sisi seberang. Arah bilah ditulis per pose, dan di antara pose tebasan kecepatannya rata supaya tidak tersendat.
 - **Animasi diam di tempat;** perpindahan badan dilakukan kode supaya server tetap memegang kendali.
 - **Serangan baru: panggung Blender (2.2).** Cara lama di bawah masih dipakai untuk `Idle`, `Walk`, `Air`, dan langkah samping.
-- **Cara lama:** tulis pose di `tool_clips.py` (memakai `pose_kit.py`: IK pasti, siku & lutut tidak bisa terbalik, siklus langkah `gait` siap pakai). Satu tool = `IDLE` + serangan; `Idle`, `Walk`, `Air` dibuat otomatis. Pinggul mendahului senjata lewat `LEAD`. **Arah senjata ditulis `cut(arah, tujuan)`**, bukan sudut putar manual, jadi mata bilah selalu menghadap ayunan. `pose_fix.py` lalu mengeluarkan senjata & lengan dari badan di tiap bingkai. Klip lama dari `<tool>_moves.py` dibersihkan dengan `fix_clips.py`. Bentuk senjata baru dibaca otomatis dari `.glb`; daftarkan sisi tajamnya di `pose_check.EDGE`.
+- **Cara lama:** tulis pose di `tool_clips.py` (memakai `pose_kit.py`: IK pasti, siku & lutut tidak bisa terbalik, siklus langkah `gait` siap pakai). Satu tool = `IDLE` + serangan; `Idle`, `Walk`, `Air` dibuat otomatis. Pinggul mendahului senjata lewat `LEAD`. **Arah senjata ditulis `cut(arah, tujuan)`**, bukan sudut putar manual, jadi mata bilah selalu menghadap ayunan. `pose_fix.py` lalu mengeluarkan senjata & lengan dari badan di tiap bingkai. Klip lama dari `<tool>_moves.py` dibersihkan dengan `fix_clips.py`. Bentuk senjata baru dibaca otomatis dari `.glb`; daftarkan sisi tajamnya di `weapons.py` (`edge`).
 - **Pemeriksaan skrip:** meleset IK ≤ 0,2 stud, telapak tidak tembus tanah > 0,15 stud, tidak ada sendi yang berputar > 60° per frame selain saat hentakan.
 - **Cek mata:** susun 12–24 frame jadi satu lembar. Siluet tiap momen harus terbaca tanpa VFX.
 
@@ -294,9 +295,10 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | Captain's Greatsword (pukulan ke-3, Lion Leap, Sweep) | `v9` (2026-12-23), dari `stage/`: hantaman tegak lurus, bahu maju (`k.shoulder`), pulang ke bahu lewat atas (`k.over`), arah pose dikunci (`EXACT`) | **Terpasang**, menunggu penilaian user |
 
 ## 8. File
-- **Senjata yang dipikul:** `source/carry_fit.py <Tool> [benih] [keluaran]` mencari pose yang muat di boneka **dan** avatar → `carry.json` → `tool_clips.py`. Di klip serangan, jalan pulangnya memakai `k.carry(...)`. `pose_check` memeriksa `pelindung` (pelindung tangan ke belakang bahu) dan `melayang` (bilah > 0,4 stud dari bahu). Mencoba arah lain: `AIM=-150,24 ELBOW=45 python carry_fit.py …`. Lalu `aim_clear.py <Klip>`: apakah senjata menutupi tengah layar dari kamera pemain. Pose diam berubah = `rejoin.py <Tool>`. Senjata baru: isi `AIM`, `TURN`, `pose_check.GUARD`.
+- **Data senjata: `source/weapons.py`** (satu tempat untuk semua skrip). Archetype, jumlah tangan, dan genggaman dibaca dari `ArchetypesConfig`, `ToolsConfig`, dan `Config/Moves`; yang ditulis di sana hanya bentuk model (`SHAPE`: sisi tajam, garis jejak, pelindung tangan, klip hantaman). `python weapons.py` = daftar + cek salah folder. **Senjata baru: isi `Archetype` di `ToolsConfig`, lalu tambah barisnya di `SHAPE`.**
+- **Senjata yang dipikul:** `source/carry_fit.py <Tool> [benih] [keluaran]` mencari pose yang muat di boneka **dan** avatar → `carry.json` → `tool_clips.py`. Di klip serangan, jalan pulangnya memakai `k.carry(...)`. `pose_check` memeriksa `pelindung` (pelindung tangan ke belakang bahu) dan `melayang` (bilah > 0,4 stud dari bahu). Mencoba arah lain: `AIM=-150,24 ELBOW=45 python carry_fit.py …`. Lalu `aim_clear.py <Klip>`: apakah senjata menutupi tengah layar dari kamera pemain. Pose diam berubah = `rejoin.py <Tool>`. Senjata baru: isi `AIM`, `TURN`, `guard` di `weapons.py`.
 - **Panggung Blender:** `animations/stage/` = `rig.py` (badan, kendali, IK), `build.py` (kunci, panggung, ekspor), `relax.py` (asisten pose), `motion_check.py` (ukur rasa), `stance.py` (kuda-kuda), `relegs.py` (ganti kaki saja), `sketch.py` & `chain.py` (tanpa Blender), `run.sh`, `clips/`. Hasil: `blend/`, `previews/`. Penyimpan klip bersama: `source/clip_io.py`.
-- **Tool batch 1:** `animations/source/tool_clips.py` (idle, jalan, serangan biasa, Cleave Down, Lion Leap, Sweep) + `pose_kit.py` + `pose_fix.py` (penyelesai) + `pose_check.py` (pemeriksa) + `pose_sheet.py` (gambar); jurus lain di `<tool>_moves.py` lalu `fix_clips.py`. Cepat: `bash run.sh <Tool|Klip>`. Gambar di badan avatar: `RIG=avatar python pose_sheet.py …`. Setelah unggah: isi `clip_ids.json` → `python grip_tracks.py` (menulis `Config/GripTracks`). Bila letak genggaman berubah, samakan `HOLD` di `pose_check.py`, `off` di `pose_sheet.py`, dan `Grip` di `Config/Moves/<Tool>`.
+- **Tool batch 1:** `animations/source/tool_clips.py` (idle, jalan, serangan biasa, Cleave Down, Lion Leap, Sweep) + `pose_kit.py` + `pose_fix.py` (penyelesai) + `pose_check.py` (pemeriksa) + `pose_sheet.py` (gambar); jurus lain di `<tool>_moves.py` lalu `fix_clips.py`. Cepat: `bash run.sh <Tool|Klip>`. Gambar di badan avatar: `RIG=avatar python pose_sheet.py …`. Setelah unggah: isi `clip_ids.json` → `python grip_tracks.py` (menulis `Config/GripTracks`). Bila letak genggaman berubah, ubah `Grip` di `Config/Moves/<Tool>` saja.
 - Animasi: `code/assets/animations/source/{r15,cutlass_lunge,cutlass_lunge_preview}.py` → `CutlassLunge.json`, `previews/`; `to_rbxmx.py` → `CutlassSlashDash.rbxmx` (aset `94835917112208`).
 - Suara: `code/assets/audio/weapon/source/cutlass_mix.py` (resep) → `Cutlass{Charge,Lunge1–3,Hit1–3}.wav`; bahan mentah di `raw/`. Canvas: <https://elevenlabs.io/app/flows/YjStj1FfsG5uAWv1fUvE>.
 - `ffmpeg`: pakai yang sudah ada di `%LOCALAPPDATA%\hermes\tools\ffmpeg-9.0.1-win32-x64\bin\`, beri lewat variabel `FFMPEG`.

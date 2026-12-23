@@ -144,15 +144,15 @@ Drop:
 
 **Melee**
 
-| Tool | Tier | Serangan biasa | Active Skill (cooldown) | Mastery (Tier 4) | Inspirasi | Catatan |
-| :--- | :---: | :--- | :--- | :--- | :--- | :--- |
-| | | | | | | |
+| Tool | Archetype | Tier | Serangan biasa | Active Skill (cooldown) | Mastery (Tier 4) | Inspirasi | Catatan |
+| :--- | :--- | :---: | :--- | :--- | :--- | :--- | :--- |
+| | | | | | | | |
 
 **Ranged**
 
-| Tool | Tier | Jenis peluru | Jumlah per tembakan | Serangan biasa | Active Skill (cooldown) | Mastery (Tier 4) | Inspirasi | Catatan |
-| :--- | :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| | | | | | | | | |
+| Tool | Archetype | Tier | Jenis peluru | Jumlah per tembakan | Serangan biasa | Active Skill (cooldown) | Mastery (Tier 4) | Inspirasi | Catatan |
+| :--- | :--- | :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| | | | | | | | | | |
 
 **Utility** (tanpa serangan biasa)
 
@@ -161,9 +161,10 @@ Drop:
 | | | | | | | |
 
 **Cara isi** (kosong = terserah agen):
+- **Archetype** = pilih dari daftar di [[Ship_Components_and_Tools]] 6.3 (`Blade`, `Heavy`, `Spear`, `Twin Blades`, `Pistol`, `Long Gun`, `Bow`, `Thrown`). Kosong = agen yang memilih. Tidak cocok di mana pun = agen memberi tahu dulu, tidak memaksakan.
 - **Tier** = tier dasar: 1 putih, 2 biru, 3 ungu. Tier 4 hanya dari upgrade ([[Systems_and_UX]] 1.1). Tambah ✦ di nama bila fantasi.
 - **Jenis peluru** = `Bullet`, `Arrow`, `Cannonball`, charge (terisi sendiri), atau tanpa. **Jumlah** = yang terpakai sekali tembak. Skill tidak memakan peluru, kecuali ditulis.
-- **Serangan biasa** = cepat/lambat, jangkauan, dan satu sifat yang membedakannya dari senjata lain.
+- **Serangan biasa** = cepat/lambat, jangkauan, dan satu sifat yang membedakannya dari senjata lain. Arah pukulannya sudah ditentukan archetype.
 - **Active Skill** = nama, yang terjadi, dan cooldown S / M / L. Tulis "2 stack" bila bisa disimpan dua kali, atau "tidak ada" bila tanpa skill.
 - **Mastery** = yang berubah dari skill-nya di Tier 4.
 - **Catatan** = bebas: gambar referensi, larangan, perubahan tampilan tiap tier, gaya gerak, efek, dan suara.

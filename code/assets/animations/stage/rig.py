@@ -2,12 +2,12 @@
 # Dipakai build.py. 1 unit = 1 stud. Di Blender: X = kanan, Y = depan, Z = atas (Roblox: -Z depan, Y atas).
 # Dual Dagger saja: WEAPON_L = belati & tangan kiri sendiri; FLIP = badan + telapak diputar bersama (salto) & diangkat, jadi letak telapak ditulis terhadap BADAN, bukan dunia.
 # Kendali: HIPS, CHEST, HEAD, WEAPON (induk kedua tangan), HAND_L (geser di gagang), HAND_L_FREE (tangan kiri lepas), ELBOW_R/L, FOOT_R/L, KNEE_R/L.
-import json, math, os
+import json, math, os, sys
 import bpy
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector as V
 HERE = os.path.dirname(os.path.abspath(__file__)); ANIM = os.path.dirname(HERE); MODELS = f'{ANIM}/../models'; FPS = 60
-HOLD = dict(BoardingAxe=(0, 0, .9), CaptainsGreatsword=(0, -.158, -.7))   # letak model terhadap tangan kanan (= pose_check.HOLD)
+sys.path.append(f'{ANIM}/source'); from weapons import GRIP, PAIRED   # genggaman & jumlah senjata: satu tempat, source/weapons.py
 S = dict(Head=(1.159, 1.182, 1.161), UpperTorso=(1.943, 1.698, 1.004), LowerTorso=(1.991, .401, 1.004)); HIP_Y = 3.192
 J = dict(LowerTorso=('HumanoidRootPart', (0, -1, 0), (0, -.2, 0)), UpperTorso=('LowerTorso', (0, .2, 0), (0, -.849, 0)), Head=('UpperTorso', (0, .849, 0), (0, -.576, 0)))   # sama dengan source/r15.py
 for s, x in (('Right', 1), ('Left', -1)):
@@ -37,7 +37,7 @@ def move(o, c):
 
 class Rig:
     def __init__(self, tool):
-        self.tool = tool; self.dual = tool == 'DualDagger'; self.sc = bpy.context.scene; self.sc.render.fps = FPS; self.body = coll('BADAN'); self.weap = coll('SENJATA'); self.ctl = coll('KENDALI'); self._bones(); self._meshes()
+        self.tool = tool; self.dual = tool in PAIRED; self.sc = bpy.context.scene; self.sc.render.fps = FPS; self.body = coll('BADAN'); self.weap = coll('SENJATA'); self.ctl = coll('KENDALI'); self._bones(); self._meshes()
     def _bones(self):
         W, P = rest_parts(); self.rest = W; arm = bpy.data.armatures.new('R15'); o = self.o = bpy.data.objects.new('R15', arm); self.ctl.objects.link(o); bpy.context.view_layer.objects.active = o; bpy.ops.object.mode_set(mode='EDIT'); E = arm.edit_bones
         def bone(n, head, parent=None, tail=None, size=.4):
@@ -92,7 +92,7 @@ class Rig:
             bpy.ops.mesh.primitive_cube_add(size=1); o = bpy.context.object; o.name = n; move(o, self.body); o.data.transform(Matrix.Diagonal((z[0], z[2], z[1], 1))); m = o.modifiers.new('b', 'BEVEL'); m.width = .16 if n == 'Head' else .06; m.segments = 3
             o.data.materials.append(skin if n == 'Head' or 'Hand' in n else boot if 'Foot' in n else pants if 'Leg' in n or n == 'LowerTorso' else shirt); src = {'LowerTorso': 'HIPS', 'UpperTorso': 'CHEST', 'Head': 'HEAD'}.get(n, n)
             self._child(o, src, self.rest[n]); o.hide_select = True; self.parts[n] = o
-        old = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{MODELS}/{self.tool}.glb'); self.weapon = [o for o in bpy.data.objects if o not in old and o.type == 'MESH']; off = Matrix.Translation(b(HOLD.get(self.tool, (0, -.158, 0)))); hand = Matrix.Translation(self.rest['RightHand'].translation)
+        old = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{MODELS}/{self.tool}.glb'); self.weapon = [o for o in bpy.data.objects if o not in old and o.type == 'MESH']; off = Matrix.Translation(b(GRIP[self.tool])); hand = Matrix.Translation(self.rest['RightHand'].translation)
         self.glb = {o.name: o.matrix_world.copy() for o in self.weapon} if self.dual else {}
         for o in self.weapon: w = o.matrix_world.copy(); move(o, self.weap); self._child(o, 'WEAPON', hand @ off @ w); o.hide_select = True
         if self.dual:   # belati kiri = salinan yang ikut tangan kiri (di game: Model OffHand dilas ke LeftHand dengan offset yang sama)

@@ -1,6 +1,6 @@
 --!strict
 -- Boarding Pike: tusukan terjauh tapi sempit + skill Charge Forth (lari menusuk, musuh terbawa di ujung tombak).
--- Waktu = BEAT di assets/animations/stage/clips/BoardingPike*_v6.py. Perilaku khusus: Server/Moves/BoardingPike.
+-- Waktu = BEAT di assets/animations/stage/clips/Spear/BoardingPike*_v6.py. Perilaku khusus: Server/Moves/BoardingPike.
 
 local RUN = { From = 0.45, To = 1.07 }
 local SHOVE = 0.97
@@ -9,7 +9,6 @@ return {
 	Idle = "rbxassetid://77724032332806",
 	Walk = "rbxassetid://122135003156729",
 	Sprint = "rbxassetid://120639953555293",
-	Stride = "rbxassetid://127474154769989",
 	Air = "rbxassetid://132781489517212",
 	Combo = { "Thrust" },
 	ComboReset = 0.6,

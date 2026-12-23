@@ -1,0 +1,52 @@
+# Data senjata untuk semua skrip animasi (pose_check, pose_sheet, stage/...). Tanpa numpy, jadi bisa dipakai di dalam Blender.
+# Archetype, jumlah tangan, dan genggaman (Grip) DIBACA dari src/shared/Config, jadi game & Blender tidak bisa berbeda.
+# Yang ditulis di sini hanya bentuk model yang tidak dibutuhkan game. Senjata baru: tambah barisnya di SHAPE.
+#   python weapons.py                 -> daftar senjata + pemeriksaan
+#   python weapons.py folder <Klip>   -> folder klip itu (= archetype-nya), dipakai run.sh
+import glob, os, re, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); CONFIG = f'{HERE}/../../../src/shared/Config'; ANIM = os.path.dirname(HERE)
+PALM = (0, -.158, 0)   # Grip kosong di Config
+# edge  = sisi tajam: 'one' (-Y saja) | 'both'; kosong = tidak diperiksa
+# trail = garis mata bilah di ruang tangan (sumbu Blender), untuk jejak pratinjau
+# guard = letak pelindung tangan di sepanjang senjata (hanya senjata yang dipikul)
+# mid   = titik yang diukur sebagai ujung (kosong = 80% panjang)
+# slam  = klip hantaman dari atas kepala: wajib jatuh tegak lurus
+SHAPE = dict(
+    BoardingAxe=dict(edge='one', trail=((0, 1.55, -1.15), (0, 3.15, -1.3)), mid=-2.4, slam=('CleaveDown', 'Swing3')),
+    BoardingPike=dict(trail=((0, 3.4, 0), (0, 4.6, 0))),
+    Blunderbuss=dict(),
+    CaptainsGreatsword=dict(edge='both', trail=((0, 1.6, 0), (0, 5.2, 0)), guard=(-1.15, -1.75), slam=('Slash3', 'Leap')),
+    DualDagger=dict(edge='both', trail=((0, 1.3, -.16), (0, 3.3, -.16))))
+def _read(p): return open(f'{CONFIG}/{p}', encoding='utf8').read()
+def _archetypes():
+    out = {}
+    for n, body in re.findall(r'^\t(\w+) = \{(.*?\}),?\s*\},?$', _read('ArchetypesConfig.luau'), re.M | re.S):
+        out[n] = dict(kind=re.search(r'Kind = "(\w+)"', body)[1], hands=int(re.search(r'Hands = (\d)', body)[1]), paired='Paired = true' in body, swings=re.findall(r'"(\w+)"', re.search(r'Swings = \{(.*?)\}', body, re.S)[1]))
+    return out
+def _tools():
+    out = {}
+    for n, body in re.findall(r'^\t(\w+) = \{\n(.*?)^\t\},', _read('ToolsConfig.luau').split('local WEAPONS')[1].split('local WEAPON_ORDER')[0], re.M | re.S):
+        a = re.search(r'Archetype = "(\w+)"', body)
+        if a: out[n] = dict(archetype=a[1], own='OwnCombo = true' in body)
+    return out
+def _grip(tool):
+    p = f'{CONFIG}/Moves/{tool}.luau'; m = os.path.exists(p) and re.search(r'^\tGrip = CFrame\.new\(([^)]*)\)', open(p, encoding='utf8').read(), re.M)
+    return tuple(float(x) for x in m[1].split(',')) if m else PALM
+ARCHETYPES = _archetypes(); WEAPONS = _tools(); TOOLS = tuple(SHAPE)
+GRIP = {t: _grip(t) for t in TOOLS}
+pick = lambda k: {t: s[k] for t, s in SHAPE.items() if k in s}
+EDGE, TRAIL, GUARD, MID = pick('edge'), pick('trail'), pick('guard'), pick('mid')
+of = lambda t: ARCHETYPES[WEAPONS[t]['archetype']]
+TWO = tuple(t for t in TOOLS if of(t)['kind'] == 'Melee' and of(t)['hands'] == 2)   # jarak dekat dua tangan
+PAIRED = tuple(t for t in TOOLS if of(t)['paired'])
+SLAM = tuple(t + c for t, s in SHAPE.items() for c in s.get('slam', ()))
+def tool_of(clip): return next((t for t in (*TOOLS, *WEAPONS) if clip.startswith(t)), None)
+def folder(clip): t = tool_of(clip); return WEAPONS[t]['archetype'] if t else 'Other'   # Other = tanpa archetype (Magic Lab, langkah tanpa senjata)
+def design(clip): return f'{ANIM}/stage/clips/{folder(clip)}/{clip}.py'
+def blend(clip): return f'{ANIM}/blend/{folder(clip)}/{clip}.blend'
+if __name__ == '__main__':
+    if sys.argv[1:2] == ['folder']: print(folder(sys.argv[2])); sys.exit()
+    for a, d in ARCHETYPES.items(): print(f"{a:11} {d['kind']:7} {d['hands']} tangan  {' > '.join(d['swings']):38}", *(t + ('*' if w['own'] else '') for t, w in WEAPONS.items() if w['archetype'] == a))
+    print('* = urutan pukulan sendiri'); print('Grip:', GRIP)
+    lost = [os.path.basename(p) for p in glob.glob(f'{ANIM}/stage/clips/*/*.py') + glob.glob(f'{ANIM}/blend/*/*.blend') if os.path.basename(os.path.dirname(p)) != folder(os.path.basename(p))]
+    print('Salah folder:', lost or 'tidak ada')

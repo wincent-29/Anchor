@@ -1,6 +1,6 @@
 --!strict
 -- Gerak Dual Dagger: kanan-kiri tercepat, bonus dari belakang; Crosscut Vault (tebas silang + salto mundur) lalu tekan
--- lagi untuk Pounce. Arti tiap isian: Moves/init. Waktu = assets/animations/stage/clips/DualDagger*_v6.py.
+-- lagi untuk Pounce. Arti tiap isian: Moves/init. Waktu = assets/animations/stage/clips/TwinBlades/DualDagger*_v6.py.
 -- Pose siap Crosscut Vault ada di dalam klipnya (1,10-2,00): tidak ditekan = berdiri lagi sampai 2,30.
 
 local BEHIND = 1.75 -- pengali tebasan biasa dari belakang musuh
@@ -38,7 +38,6 @@ return {
 	Idle = "rbxassetid://73434225974857",
 	Walk = "rbxassetid://78741695342609",
 	Sprint = "rbxassetid://81575558789936",
-	Stride = "rbxassetid://127474154769989",
 	Air = "rbxassetid://101637796094619",
 	Combo = { "SlashR", "SlashL" },
 	ComboReset = 0.1, -- sesudah klipnya habis tangan kembali siaga, jadi mulai dari kanan lagi

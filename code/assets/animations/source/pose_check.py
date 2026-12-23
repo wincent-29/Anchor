@@ -14,14 +14,10 @@
 import glob, json, os, subprocess, sys, tempfile
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); MODEL = f'{HERE}/../../models'; BLENDER = r'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe'
-TOOLS = ('BoardingAxe', 'BoardingPike', 'Blunderbuss', 'CaptainsGreatsword', 'DualDagger')
-HOLD = dict(BoardingAxe=(0, 0, .9), CaptainsGreatsword=(0, -.158, -.7))   # letak model terhadap tangan kanan = MoveSet.Grip di Config. Pedang besar digenggam di tengah gagang: pommel panjang dulu masuk ke perut
-EDGE = dict(BoardingAxe='one', CaptainsGreatsword='both', DualDagger='both')   # sisi tajam: -Y saja, atau dua sisi
-TWO = ('BoardingAxe', 'BoardingPike', 'CaptainsGreatsword')   # tangan kiri menjangkau gagang di depan badan: sikunya boleh sedikit lebih naik
+from weapons import TOOLS, GRIP, EDGE, TWO, GUARD, MID, PAIRED, SLAM   # bentuk & genggaman senjata: satu tempat, weapons.py
 BACK = 15   # senjata yang dipikul: bilah maks menyerong sejauh ini (derajat, dilihat dari ATAS) dari lurus ke belakang. User 2026-12-23: "terlalu menyamping, kalo secara realistis pasti gaenak"
 # Hantaman dari atas kepala: bilah jatuh TEGAK LURUS di tengah badan (user 2026-12-23: "miring, ga sesuai dengan orang waktu ngayun kebawah"; klip lama 20-28 derajat ke kanan)
-SLAM = ('CaptainsGreatswordSlash3', 'CaptainsGreatswordLeap', 'BoardingAxeCleaveDown', 'BoardingAxeSwing3'); STRAIGHT = dict(arah=8, ujung=1., jalur=2.2, dada=30)   # arah bilah & letak ujung saat menghantam, simpangan ujung selama turun (stud), puntiran dada (derajat)
-GUARD = dict(CaptainsGreatsword=(-1.15, -1.75))   # letak pelindung tangan di sepanjang senjata
+STRAIGHT = dict(arah=8, ujung=1., jalur=2.2, dada=30)   # arah bilah & letak ujung saat menghantam, simpangan ujung selama turun (stud), puntiran dada (derajat)
 LIMIT = dict(diam=.13, rapat=.2, serang=.17, bahu=.26, lengan=.32, bilah=35, sentak=50, tanah=-.7, siku=60, goyah=12)   # siku = lengan atas terangkat dari badan (derajat) saat Idle/Walk; diam = Idle/Walk; bahu = tempat senjata bersandar; lengan = lengan/tangan ke badan saat menyerang (rapat seperti ketiak)
 if 'bpy' in sys.modules or '--dump' in sys.argv:
     import bpy
@@ -35,21 +31,21 @@ def points(tool):
     if tool == 'Bare': return np.array([(x, y - .158, z) for x in (-.08, .08) for y in (-.08, .08) for z in (.3, 0, -.4, -.8)])   # tanpa senjata: gagang pendek saja
     glb = f'{MODEL}/{tool}.glb'; dst = f'{tempfile.gettempdir()}/tool_points_{tool}_{int(os.path.getmtime(glb))}.npy'
     if not os.path.exists(dst): subprocess.run([BLENDER, '--background', '--python', os.path.abspath(__file__), '--', '--dump', glb, dst], capture_output=True)
-    return np.load(dst) + HOLD.get(tool, (0, -.158, 0))
+    return np.load(dst) + GRIP[tool]
 _u = np.linspace(-1, 1, 5); _B = np.array([(a, b, c) for a in _u for b in _u for c in _u if max(abs(a), abs(b), abs(c)) == 1])
 def depth(P, M, size): q = np.abs((P - M[:, 3]) @ M[:, :3]); return float(np.max(np.min(np.array(size) / 2 - q, axis=1), initial=0))
 def check(d, tool):
     size = d['size']; P = points(tool); F = d['frames']; per = {}; low = (9, 0); edge = []; prev = None; mid = P[:, 2].min() * .8; dt = 1 / d.get('fps', 60)
-    if tool == 'BoardingAxe': mid = -2.4
+    mid = MID.get(tool, mid)
     for f in F:
         W = {n: np.array(m if len(m) == 3 else [[*m[0][k], m[1][k]] for k in range(3)]) for n, m in f['W'].items()}; t = f['t']
         def hit(k, v):
             if v > .02: per.setdefault(k, []).append((t, v))
         now = {}
-        for s in ('Right', 'Left') if tool == 'DualDagger' else ('Right',):
+        for s in ('Right', 'Left') if tool in PAIRED else ('Right',):
             H = W[s + 'Hand']; w = P @ H[:, :3].T + H[:, 3]; z = w[:, 1].min(); low = min(low, (z, t))
             for n in W:
-                if n in (s + 'Hand', s + 'LowerArm') or 'Hand' in n and tool != 'DualDagger': continue
+                if n in (s + 'Hand', s + 'LowerArm') or 'Hand' in n and tool not in PAIRED: continue
                 hit(f'senjata>{n}', depth(w if n != 'LeftLowerArm' else w[P[:, 2] < -.6], W[n], size[n]))
             tip = H[:, :3] @ [0, 0, mid] + H[:, 3]; now[s] = tip
             if prev and tool in EDGE:

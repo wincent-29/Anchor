@@ -11,7 +11,7 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Cara pakai & batasan:** [[Rojo_and_MCP_Workflow]] 5. Titik musuh, tool, container, dan X kini boleh digandakan & dihapus.
 - **Teruji (Play 1 pemain, 0 error skrip):** geser musuh, spawn, Beacon, dan pohon; gandakan tool; hapus container; geser, tambah, dan hapus balok (pulau jadi polos, Fortress tetap); Lobby tetap normal. **Belum:** server live, 2+ pemain.
 - **Pulau per potongan (disetujui user):** user mengira tempat tinggal di-clone, jadi model Three Palms dipecah 1 balok = 1 potongan (`World/PieceParts`, `tools/plan_pieces.py`, aset `102951644686600`). Batu, teras, tangga, dan palem raksasa bisa digeser tanpa menjadi polos; kolisi palem kecil ikut pohonnya; satu klik memilih satu potongan. Fortress tetap menyatu.
-  - **Ukuran (PC, satu sudut):** 60 FPS keduanya, draw call 88 → 155, segitiga sama. Jangkauan AI: sisa hanya batang palem & Beacon. **Belum:** HP. Menunggu pilihan user; model lama masih di `Assets.Island_T1_Palms_Merged`.
+  - **Ukuran (PC, satu sudut):** 60 FPS keduanya, draw call 88 → 155, segitiga sama. Jangkauan AI: sisa hanya batang palem & Beacon. **Belum:** HP. **Dipilih user**; model menyatu yang lama dihapus dari place (asetnya tetap ada di Roblox: `126693942125669`).
 
 ## 2026-12-24 — Layout Polos Three Palms + Musuh Greybox 3 Spesies
 - **Tipe:** fitur greybox, disetujui user (baru: `Plans/ThreePalmsPlan`, `IslandPlansConfig`, `World/IslandLayout`, `World/PlanBlocks`; diubah: `EnemiesConfig`, `IslandContentConfig.Islands`, `LandBrain`, `EnemyService`, `IslandSpots`, `src/design`).

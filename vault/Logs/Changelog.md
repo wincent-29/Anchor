@@ -16,6 +16,7 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Tipe:** desain, tanpa perubahan game (diubah: [[World_and_Enemies]] 2 & 4, [[Entities_and_AI]] 2, [[Core_Loop_and_Progression]] 5, aturan tema di `AGENTS.md`).
 - **Keputusan user:** cerita = memulihkan dunia dari kabut; musuh utama Skeleton + Drowned (satu faksi), Pirate hanya perampok; musuh laut 3 kelas kapal untuk semua faksi; monster menyusul setelah rilis.
 - **Aturan yang berganti:** mayat hidup boleh sejak Mode Easy, satu faksi per pulau, pengali HP per layer dihapus (di kode nanti, bersama subspesies).
+- **Isi pulau disesuaikan (2026-12-24, *(AI)*, belum dinilai user):** tiap pulau di [[World_and_Enemies]] 2 kini punya spesies dan jumlah melee/ranged sesuai faksinya; jumlah total tetap. Alasan kemunculan yang tidak cocok ditulis ulang (mis. Skeleton bangkit dari akar, bukan berkemah).
 
 ## 2026-12-23 — Satu Tombol `E` untuk Semua Aksi Benda
 - **Keputusan user:** semua tombol aksi jadi `E`; pemain cukup mendekat, dan jaraknya dikecilkan supaya tidak salah aksi.

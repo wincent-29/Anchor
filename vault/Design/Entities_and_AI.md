@@ -95,7 +95,7 @@ Kedua sistem ini **terpisah sepenuhnya** (beda ModuleScript, beda perilaku AI, b
 
 | Kategori Musuh | Target & Waktu Aktif | Bentuk & Perilaku |
 | :--- | :--- | :--- |
-| **Roaming** | Aktif sepanjang waktu di lautan & sekitar pulau. **Tidak pernah menyerang Fort.** | Penghambat perjalanan antar pulau. Terdiri dari **kapal musuh (vessel)** yang harus ditenggelamkan & **musuh darat** (skeleton, zombie, bajak laut lain, dll.). Drop resource & treasure. |
+| **Roaming** | Aktif sepanjang waktu di lautan & sekitar pulau. **Tidak pernah menyerang Fort.** | Penghambat perjalanan antar pulau. Terdiri dari **kapal musuh (vessel)** yang harus ditenggelamkan & **musuh darat** (Skeleton, Drowned, Pirate). Drop resource & treasure. |
 | **Aggressive Wave** | Datang **acak setelah waktu aman habis** (bagian 2.1). **WAJIB hanya terpicu ketika SEMUA pemain aktif berada di dekat kapal.** Menyerang **kapal pemain dan Fortress**. | Gelombang kapal cepat yang mencegat dari arah Fortress, dengan peringatan jelas sebelum datang. Drop resource; Treasure menyusul. |
 | **Final Siege** *(Bossfight + Ultimate Attack)* | Serangan terbesar ke **Fortress** dan satu-satunya yang bisa menghancurkannya *(AI)*. Dimulai saat **Global Timer = 0**, atau dipanggil kru lewat voting `Summon Siege` setelah Beacon Final Island menyala (keputusan user 2026-12-18). | Serangan akhir berskala besar + Boss melawan Fort & seluruh kru. Boss dan armada kapalnya **lebih lemah** (HP & damage turun) bila Beacon Final Island sudah dinyalakan; kru tidak mendapat buff tambahan ([[Map_and_Exploration]] bagian 5). Dilengkapi indikator jumlah musuh tersisa + highlight target ([[Systems_and_UX]]). |
 

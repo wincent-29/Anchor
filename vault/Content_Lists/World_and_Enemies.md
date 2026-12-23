@@ -20,7 +20,8 @@
 **Cara baca tabel isi**
 - **Container** = Barrel / Crate / pohon buah. **Tool** = jumlah yang muncul (titik yang disiapkan); 1 titik selalu dipakai Treasure Map. **X** = titik galian.
 - Semua angka untuk **1 pemain**. Tambahan tool & musuh menurut ukuran kru tetap dari `CrewScalingConfig`.
-- **Musuh = jumlah total saja (keputusan user 2026-12-22):** jenisnya mengikuti **faksi pulau** (keputusan user 2026-12-23, menggantikan "disebar merata"; bagian 4.1). Angkanya sudah 2× usulan awal dan termasuk penjaga Beacon. **Kapten** = satu musuh yang ditandai dan membawa kunci atau memimpin.
+- **Musuh:** jumlah totalnya keputusan user 2026-12-22 (sudah 2× usulan awal, termasuk penjaga Beacon); jenisnya mengikuti **faksi pulau** (keputusan user 2026-12-23, bagian 4.1). Pembagian spesies & role *(AI, 2026-12-24)*: **M** = melee, **R** = ranged (sekitar 17–40%). Ranged ditaruh di tempat tinggi atau di belakang, supaya pemain punya alasan mendekat.
+- **Subspesies tidak ditulis per pulau:** mengikuti layer tempat pulaunya muncul (bagian 4.4), jadi pulau yang sama lebih berat di layer luar. **Kapten** dan pemimpin lain = selalu subspesies sulit di semua layer, ditandai, dan sudah dihitung di M.
 - *(AI)* Musuh sebanyak ini muncul per kelompok saat kru mendekat, tidak sekaligus, supaya tetap adil untuk solo dan ringan di HP.
 - **Galian (keputusan user 2026-12-22):** Tipe 2 selalu lebih dari 1, Tipe 3 selalu lebih dari 2. Peluang *(AI)*:
 
@@ -50,59 +51,59 @@ Tidak ada guard di Tipe 1.
 
 | ID Prefab | Nama | Suasana · Landmark | Kunci Beacon | Ciri khas | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `T1_Palms` | **Three Palms** | Tropis Cerah · 3 palem raksasa | Guarded: 6 musuh berjaga, 4 lagi muncul saat didekati | X selalu di bawah salah satu palem; bayangan palem menunjuk yang benar | `[ ] Draft` |
-| `T1_CrabRock` | **Crab Rock** | Karang Kapur · batu mirip kepiting | Guarded: musuh mengepung monolith | Musuh bersembunyi di pasir, terlihat dari gelembungnya | `[ ] Draft` |
-| `T1_MossyHollow` | **Mossy Hollow** | Hutan Berkabut · batang pohon raksasa berongga | Guarded: musuh berkemah di monolith | Batang berongga = jalan memutar untuk menyergap dari belakang | `[ ] Draft` |
-| `T1_GullsPerch` | **Gull's Perch** | Tebing Dingin · pilar penuh sarang camar | Guarded: monolith di puncak, jalur naiknya dijaga | Camar beterbangan bila ada musuh di dekatnya | `[ ] Draft` |
-| `T1_OldCampsite` | **Old Campsite** | Hutan Berkabut · tenda kru yang hilang | Guarded: monolith tampak kosong, penyergap keluar saat disentuh | Buku harian kru memberi petunjuk letak X | `[ ] Draft` |
-| `T1_PowderRock` | **Powder Rock** | Ngarai Kering · tumpukan barrel mesiu | Guarded: musuh menjaga mesiu di sekitar monolith | Barrel mesiu merah bisa ditembak untuk melukai musuh; ledakannya tidak merusak monolith | `[ ] Draft` |
+| `T1_Palms` | **Three Palms** | Tropis Cerah · 3 palem raksasa | Guarded: 6 Pirate berjaga, 4 lagi keluar dari balik batu saat didekati | X selalu di bawah salah satu palem; bayangan palem menunjuk yang benar | `[ ] Draft` |
+| `T1_CrabRock` | **Crab Rock** | Karang Kapur · batu mirip kepiting | Guarded: Drowned mengepung monolith | Drowned bersembunyi di pasir basah, terlihat dari gelembungnya | `[ ] Draft` |
+| `T1_MossyHollow` | **Mossy Hollow** | Hutan Berkabut · batang pohon raksasa berongga | Guarded: Skeleton bangkit dari sela akar di sekitar monolith | Batang berongga = jalan memutar untuk menyergap dari belakang | `[ ] Draft` |
+| `T1_GullsPerch` | **Gull's Perch** | Tebing Dingin · pilar penuh sarang camar | Guarded: monolith di puncak, jalur naiknya dijaga | Camar beterbangan bila ada Pirate di dekatnya; penembaknya di langkan | `[ ] Draft` |
+| `T1_OldCampsite` | **Old Campsite** | Hutan Berkabut · tenda kru yang hilang | Guarded: monolith tampak kosong, Skeleton bangkit dari tanah saat disentuh | Buku harian kru memberi petunjuk letak X | `[ ] Draft` |
+| `T1_PowderRock` | **Powder Rock** | Ngarai Kering · tumpukan barrel mesiu | Guarded: Pirate menimbun mesiu curian di sekitar monolith | Barrel mesiu merah bisa ditembak untuk melukai musuh; ledakannya tidak merusak monolith | `[ ] Draft` |
 
 | Nama | Container | Tool (titik) | X | Musuh | NPC |
 | :--- | :--- | :---: | :---: | :--- | :---: |
-| **Three Palms** | 3 / 2 / 3 = 8 | 0–2 (5) | 1–2 | 10 | – |
-| **Crab Rock** | 3 / 3 / 1 = 7 | 0–2 (5) | 1–2 | 6 | – |
-| **Mossy Hollow** | 3 / 2 / 2 = 7 | 0–2 (5) | 1–2 | 8 | – |
-| **Gull's Perch** | 2 / 4 / 0 = 6 | 0–2 (5) | 1–2 | 8 | – |
-| **Old Campsite** | 3 / 4 / 1 = 8 | 0–2 (5) | 1–2 | 10 | – |
-| **Powder Rock** | 6 / 3 / 0 = 9 (lebih banyak Cannonball) | 0–2 (5) | 1–2 | 10 | – |
+| **Three Palms** | 3 / 2 / 3 = 8 | 0–2 (5) | 1–2 | **10** Pirate: 7 M, 3 R | – |
+| **Crab Rock** | 3 / 3 / 1 = 7 | 0–2 (5) | 1–2 | **6** Drowned: 5 M, 1 R | – |
+| **Mossy Hollow** | 3 / 2 / 2 = 7 | 0–2 (5) | 1–2 | **8** Skeleton: 6 M, 2 R | – |
+| **Gull's Perch** | 2 / 4 / 0 = 6 | 0–2 (5) | 1–2 | **8** Pirate: 5 M, 3 R | – |
+| **Old Campsite** | 3 / 4 / 1 = 8 | 0–2 (5) | 1–2 | **10** Skeleton: 8 M, 2 R | – |
+| **Powder Rock** | 6 / 3 / 0 = 9 (lebih banyak Cannonball) | 0–2 (5) | 1–2 | **10** Pirate: 6 M, 4 R | – |
 
 ### Pulau Tipe 2 (Quest & Bangunan Man-Made)
 Selalu ada **1 guard** untuk Fortress ([[Entities_and_AI]] 1.2).
 
 | ID Prefab | Nama | Suasana · Landmark | Quest & Kunci Beacon | Guard | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `T2_Outpost` | **Raider Outpost** | Ngarai Kering · menara kayu | **Blocked Path:** monolith di halaman markas yang gerbangnya terkunci; kuncinya dibawa Kapten. Lonceng alarm yang sempat berbunyi memanggil 6 musuh tambahan, jadi menyelinap ada untungnya | **Selamatkan:** tahanan di kurungan | `[ ] Draft` |
+| `T2_Outpost` | **Raider Outpost** | Ngarai Kering · menara kayu | **Blocked Path:** monolith di halaman markas yang gerbangnya terkunci; kuncinya dibawa Kapten. Lonceng alarm yang sempat berbunyi memanggil 6 Pirate tambahan, jadi menyelinap ada untungnya | **Selamatkan:** tahanan di kurungan | `[ ] Draft` |
 | `T2_SunkenRuins` | **Sunken Ruins** | Hutan Berkabut · gerbang batu miring | **Missing Gem:** Gem ada di balik pintu batu. Putar 3 patung sesuai petunjuk di lantai, lalu bawa Gem ke monolith | **Interact:** penjelajah yang terkurung di balik pintu itu | `[ ] Draft` |
-| `T2_Harbor` | **Abandoned Harbor** | Tropis Cerah · derek pelabuhan | **Missing Gem:** Harbormaster diserang. (1) Kalahkan musuh di sekitarnya. (2) Ia minta derek diperbaiki: 15 Wood. (3) Derek mengangkat peti karam **berisi Gem**, dan suaranya memancing 6 musuh terakhir. (4) Bawa Gem ke monolith | **Quest:** Harbormaster ikut setelah derek jalan | `[ ] Draft` |
-| `T2_Lighthouse` | **Lighthouse Point** | Tebing Dingin · mercusuar mati | **Blocked Path:** monolith di pilar laut, hanya terhubung jembatan dari puncak mercusuar. Naik lantai demi lantai, bebaskan penjaga mercusuar, ia menurunkan jembatan. **Opsional:** bawa minyak ke lampu → kapal musuh terlihat di peta 5 menit | **Selamatkan:** penjaga mercusuar | `[ ] Draft` |
+| `T2_Harbor` | **Abandoned Harbor** | Tropis Cerah · derek pelabuhan | **Missing Gem:** Harbormaster dikepung Drowned dari dermaga. (1) Kalahkan musuh di sekitarnya. (2) Ia minta derek diperbaiki: 15 Wood. (3) Derek mengangkat peti karam **berisi Gem**, dan suaranya memancing 6 Drowned terakhir dari air. (4) Bawa Gem ke monolith | **Quest:** Harbormaster ikut setelah derek jalan | `[ ] Draft` |
+| `T2_Lighthouse` | **Lighthouse Point** | Tebing Dingin · mercusuar mati | **Blocked Path:** monolith di pilar laut, hanya terhubung jembatan dari puncak mercusuar. Naik lantai demi lantai melawan Skeleton, bebaskan penjaga mercusuar yang terkurung di puncak, ia menurunkan jembatan. **Opsional:** bawa minyak ke lampu → kapal musuh terlihat di peta 5 menit | **Selamatkan:** penjaga mercusuar | `[ ] Draft` |
 | `T2_SmugglersDen` | **Smuggler's Den** | Karang Kapur · rumah di mulut gua | **Blocked Path:** monolith di dasar lubang gua yang terbuka ke langit. Masuk lewat pintu rahasia di rumah **atau** gua laut | **Interact:** mantan penyelundup; memberi petunjuk pintu rahasia, lalu ikut setelah Beacon menyala | `[ ] Draft` |
 | `T2_ShipbreakerYard` | **Shipbreaker Yard** | Tebing Dingin · kapal setengah dibongkar | **Blocked Path:** lambung kapal bekas menutupi monolith. Kumpulkan 3 bagian mesin derek yang dijaga musuh, lalu tarik lambungnya | **Selamatkan:** tukang kapal yang ditawan | `[ ] Draft` |
 
 | Nama | Container | Tool (titik) | X | Musuh | NPC lain |
 | :--- | :--- | :---: | :---: | :--- | :--- |
-| **Raider Outpost** | 5 / 5 / 1 = 11 | 0–3 (8) | 2–3 | 18, termasuk Kapten (+6 bila alarm) | – |
-| **Sunken Ruins** | 4 / 4 / 3 = 11 | 0–3 (8) | 2–3 | 14 | – |
-| **Abandoned Harbor** | 4 / 6 / 2 = 12 | 0–3 (8) | 2–3 | 20 | – |
-| **Lighthouse Point** | 4 / 5 / 0 = 9 | 0–3 (8) | 2–3 | 16 | – |
-| **Smuggler's Den** | 5 / 8 / 0 = 13 | 0–3 (8) | 2–3 | 16 | – |
-| **Shipbreaker Yard** | 5 / 7 / 0 = 12 | 0–3 (8) | 2–3 | 18 | – |
+| **Raider Outpost** | 5 / 5 / 1 = 11 | 0–3 (8) | 2–3 | **18** Pirate: 12 M (termasuk Kapten), 6 R. Alarm: +6 (4 M, 2 R) | – |
+| **Sunken Ruins** | 4 / 4 / 3 = 11 | 0–3 (8) | 2–3 | **14**: 8 Skeleton (6 M, 2 R) di reruntuhan, 6 Drowned (5 M, 1 R) di bagian yang terendam | – |
+| **Abandoned Harbor** | 4 / 6 / 2 = 12 | 0–3 (8) | 2–3 | **20**: 14 Drowned (10 M, 4 R) di dermaga & air, 6 Skeleton (4 M, 2 R) di gudang | – |
+| **Lighthouse Point** | 4 / 5 / 0 = 9 | 0–3 (8) | 2–3 | **16**: 10 Skeleton (7 M, 3 R) di dalam mercusuar, 6 Drowned (5 M, 1 R) di pantai | – |
+| **Smuggler's Den** | 5 / 8 / 0 = 13 | 0–3 (8) | 2–3 | **16** Pirate: 11 M, 5 R | – |
+| **Shipbreaker Yard** | 5 / 7 / 0 = 12 | 0–3 (8) | 2–3 | **18** Pirate: 12 M, 6 R | – |
 
 ### Pulau Tipe 3 (Cerita / Event Besar, Berdiri Sendiri)
 **Tipe 3 bukan berarti Chained Island** (keputusan user 2026-12-22). Empat pulau ini ceritanya selesai di satu pulau. Selalu ada **2 guard**.
 
 | ID Prefab | Nama | Suasana · Landmark | Alur & Kunci Beacon | Guard | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `T3_Village` | **Village Under Siege** | Tropis Cerah · balai desa | **Blocked Path:** monolith di halaman balai yang dikunci warga. (1) Usir perusuh di pasar. (2) Pasang 4 barikade, 5 Wood per barikade. (3) Tahan 3 gelombang dari pantai; gelombang terakhir dipimpin Kapten. (4) Kepala desa membuka halaman | **Quest:** 2 warga ikut setelah desa aman | `[ ] Draft` |
-| `T3_Temple` | **Forgotten Temple** | Hutan Berkabut · kuil bertingkat | **Blocked Path:** monolith di atap kuil. (1) Cari 3 kunci batu di 3 ruang. (2) Lewati lorong jebakan. (3) Kalahkan penjaga, tangga ke atap terbuka. (4) Setelah Beacon menyala, ruang bawah runtuh: keluar lewat perosotan batu dalam 90 detik. Terlambat = dipindah ke pantai, tanpa hukuman lain | **Selamatkan:** 2 penjelajah di ruang jebakan | `[ ] Draft` |
+| `T3_Village` | **Village Under Siege** | Tropis Cerah · balai desa | **Blocked Path:** monolith di halaman balai yang dikunci warga. (1) Usir Pirate dari pasar. (2) Pasang 4 barikade, 5 Wood per barikade. (3) Tahan 3 gelombang dari pantai; gelombang terakhir dipimpin Kapten. (4) Kepala desa membuka halaman | **Quest:** 2 warga ikut setelah desa aman | `[ ] Draft` |
+| `T3_Temple` | **Forgotten Temple** | Hutan Berkabut · kuil bertingkat | **Blocked Path:** monolith di atap kuil. (1) Cari 3 kunci batu di 3 ruang. (2) Lewati lorong jebakan. (3) Kalahkan Skeleton penjaga kuil, tangga ke atap terbuka. (4) Setelah Beacon menyala, ruang bawah runtuh: keluar lewat perosotan batu dalam 90 detik. Terlambat = dipindah ke pantai, tanpa hukuman lain | **Selamatkan:** 2 penjelajah di ruang jebakan | `[ ] Draft` |
 | `T3_PrisonRock` | **Prison Rock** | Tebing Dingin · penjara di tebing | **Blocked Path:** monolith di halaman dalam; kuncinya dibawa kepala penjara. (1) Ambil kunci sel. (2) Bebaskan 4 tahanan, mereka ikut bertarung. (3) Kalahkan kepala penjara bersama-sama | **Selamatkan:** 2 dari 4 tahanan ikut, sisanya pulang | `[ ] Draft` |
-| `T3_KingsTomb` | **Pirate King's Tomb** | Karang Kapur · makam berbentuk kapal | **Missing Gem:** (1) Rebut 3 potongan peta dari musuh. (2) Susun peta, buka 3 ruang. (3) Ambil Gem dari singgasana: pengawal raja bangkit. (4) Bawa Gem keluar ke monolith di geladak makam | **Quest + Selamatkan:** peneliti di kemah (minta peta disusun) dan asistennya yang terkurung | `[ ] Draft` |
+| `T3_KingsTomb` | **Pirate King's Tomb** | Karang Kapur · makam berbentuk kapal | **Missing Gem:** (1) Rebut 3 potongan peta dari musuh. (2) Susun peta, buka 3 ruang. (3) Ambil Gem dari singgasana: pengawal raja (Skeleton) bangkit. (4) Bawa Gem keluar ke monolith di geladak makam | **Quest + Selamatkan:** peneliti di kemah (minta peta disusun) dan asistennya yang terkurung | `[ ] Draft` |
 
 | Nama | Container | Tool (titik) | X | Musuh | NPC lain |
 | :--- | :--- | :---: | :---: | :--- | :--- |
-| **Village Under Siege** | 6 / 6 / 5 = 17 | 1–4 (10) | 3–5 | 38: 12 di pasar, lalu gelombang 6 / 8 / 12 (termasuk Kapten) | Kepala desa, 4 warga; boleh ada Merchant |
-| **Forgotten Temple** | 5 / 6 / 4 = 15 | 1–4 (10) | 3–5 | 26, termasuk Kapten | – ; boleh ada Merchant |
-| **Prison Rock** | 6 / 8 / 0 = 14 | 1–4 (10) | 3–5 | 30, termasuk kepala penjara | 2 tahanan lain; tanpa Merchant |
-| **Pirate King's Tomb** | 5 / 8 / 2 = 15 | 1–4 (10) | 3–5 | 30, termasuk kepala pengawal | – ; boleh ada Merchant |
+| **Village Under Siege** | 6 / 6 / 5 = 17 | 1–4 (10) | 3–5 | **38** Pirate: pasar 12 (9 M, 3 R), gelombang 6 (5 M, 1 R) / 8 (6 M, 2 R) / 12 (9 M termasuk Kapten, 3 R) | Kepala desa, 4 warga; boleh ada Merchant |
+| **Forgotten Temple** | 5 / 6 / 4 = 15 | 1–4 (10) | 3–5 | **26**: 18 Skeleton (13 M termasuk Kapten, 5 R), 8 Drowned (6 M, 2 R) di ruang bawah yang tergenang | – ; boleh ada Merchant |
+| **Prison Rock** | 6 / 8 / 0 = 14 | 1–4 (10) | 3–5 | **30** Pirate: 20 M (termasuk kepala penjara), 10 R | 2 tahanan lain; tanpa Merchant |
+| **Pirate King's Tomb** | 5 / 8 / 2 = 15 | 1–4 (10) | 3–5 | **30**: 22 Skeleton (16 M termasuk kepala pengawal, 6 R), 8 Drowned (6 M, 2 R) di ruang yang terendam | – ; boleh ada Merchant |
 
 ### Chained Island (Maksimal 1 Cerita per Sesi)
 > **Aturan (keputusan user 2026-12-22):** satu cerita = **satu paket pulau yang tidak bisa dipisah**. Pulaunya tidak pernah muncul sendiri dan tidak masuk undian pulau biasa. Ceritanya ditentukan paling awal saat peta dibuat, sebelum tipe pulau lain diundi. **Kerangkanya sudah ada di kode (greybox)**, misi dan ceritanya belum.
@@ -121,12 +122,12 @@ Selalu ada **1 guard** untuk Fortress ([[Entities_and_AI]] 1.2).
 | | **1. Wreck Shoals** (`C2_WreckShoals`, Tipe 1) | **2. Salvage Camp** (`C2_SalvageCamp`, Tipe 2) | **3. Blackmast Hold** (`C2_BlackmastHold`, Tipe 3) |
 | :--- | :--- | :--- | :--- |
 | **Suasana · Landmark** | Karang Kapur · 3 bangkai kapal | Ngarai Kering · gunungan muatan curian | Vulkanik · benteng bertiang hitam |
-| **Yang terjadi** | Pelaut selamat bersembunyi dari musuh. Ia menitipkan cap rombongan | Tunjukkan cap: tawanan percaya dan membuka pintu belakang kamp | Kibarkan bendera curian, gerbang laut terbuka. Bebaskan awak, rusak 3 mortir, lawan komandan |
+| **Yang terjadi** | Pelaut selamat bersembunyi dari Pirate. Ia menitipkan cap rombongan | Tunjukkan cap: tawanan percaya dan membuka pintu belakang kamp | Kibarkan bendera curian, gerbang laut terbuka. Bebaskan awak, rusak 3 mortir, lawan komandan |
 | **Kunci Beacon** | Guarded | Blocked Path: monolith di dalam kamp berpagar | Blocked Path: halaman dalam terbuka setelah komandan kalah |
 | **Butuh → Dapat** | – → **Convoy Seal** | Convoy Seal → **Blackmast Flag** | Blackmast Flag → hadiah akhir |
 | **Container** | 4 / 4 / 0 = 8 | 4 / 9 / 0 = 13 | 7 / 10 / 0 = 17 |
 | **Tool (titik) · X** | 0–2 (5) · 1–2 | 0–3 (8) · 2–3 | 2–4 (10) · 3–5 |
-| **Musuh** | 6 | 16 | 32, termasuk komandan |
+| **Musuh** | **6** Pirate: 4 M, 2 R | **16** Pirate: 11 M, 5 R | **32** Pirate: 21 M (termasuk komandan), 11 R |
 | **NPC** | Pelaut selamat (memberi quest) | 1 guard: tawanan (Selamatkan) | 2 guard: awak rombongan (Selamatkan) |
 
 **Hadiah akhir:** 1 Royal Chest + muatan rombongan (banyak Wood & Cannonball).
@@ -134,7 +135,7 @@ Selalu ada **1 guard** untuk Fortress ([[Entities_and_AI]] 1.2).
 ### Final Island (Layer Terluar — Terkunci Sampai Semua Pulau Selesai)
 | ID Prefab | Nama Final Island | Penjaga (Vessel/Darat) | Hadiah | Mode | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TBD` | — | Banyak Vessel | Tools Tier Tinggi (tanpa buff kru; Beacon-nya melemahkan boss & armadanya) | Semua / Per Mode | `[ ] Draft` |
+| `TBD` | — | The Fog *(AI)*: armada Fog Brigantine & Galleon; Skeleton + Drowned subspesies sedang & sulit di darat | Tools Tier Tinggi (tanpa buff kru; Beacon-nya melemahkan boss & armadanya) | Semua / Per Mode | `[ ] Draft` |
 
 ### Cadangan Ide (belum dipilih)
 - **Tipe 1:** Hidden Cove, Broken Reef, Driftwood Bay, Echo Cave, Dusty Bluff, Cinder Rock, Tidepool Flats, Lone Lookout, Orchard Isle.
@@ -167,7 +168,7 @@ Selalu ada **1 guard** untuk Fortress ([[Entities_and_AI]] 1.2).
 
 - **Satu pulau = satu faksi** (keputusan user). Pulau The Fog boleh mencampur Skeleton dan Drowned.
 - *(AI)* **Beacon menyala → musuh The Fog di pulau itu tidak muncul lagi**, jadi pemain melihat dunianya pulih.
-- *(AI)* Pembagian pulau:
+- *(AI)* Pembagian pulau (jumlah & role tiap pulau: bagian 2):
   - **The Fog:** Crab Rock, Mossy Hollow, Old Campsite, Sunken Ruins, Abandoned Harbor, Lighthouse Point, Forgotten Temple, Pirate King's Tomb, Final Island.
   - **Raiders:** Three Palms, Gull's Perch, Powder Rock, Raider Outpost, Smuggler's Den, Shipbreaker Yard, Village Under Siege, Prison Rock, seluruh `LostConvoy`.
 

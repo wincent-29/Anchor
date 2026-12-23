@@ -40,6 +40,9 @@ class Keys:   # menulis kunci. t = bingkai (60 fps). Tiap kendali boleh punya wa
     def weapon(self, f, hand, dir, edge=None, plane=None, roll=0):   # hand = letak tangan kanan dari pusat dada; dir = (yaw, pitch) DUNIA; mata bilah menghadap arah maju di bidang ayunan `plane`
         self.wf.append(f); bpy.context.scene.frame_set(f); r = self.r; T = r.parts['UpperTorso'].matrix_world; y = way(*dir); e = plane.cross(y) if plane else V(edge); e = (e - y * e.dot(y)).normalized(); z = -e; x = y.cross(z)
         m = Matrix((x, y, z)).transposed() @ Matrix.Rotation(math.radians(roll), 3, 'Y'); r.pb['WEAPON'].matrix = Matrix.Translation(T @ V(hand)) @ m.to_4x4(); l, q, _ = r.pb['WEAPON'].matrix_basis.decompose(); self._rot('WEAPON', f, q); self._put('WEAPON', f, location=l)
+    def keep(self, f):   # senjata & lengan tetap seperti di bingkai 0 terhadap dada (sambungan combo: hanya badan yang mengumpul tenaga)
+        bpy.context.scene.frame_set(0)
+        for n in ('WEAPON', 'HAND_L', 'ELBOW_R', 'ELBOW_L'): l, q, _ = self.r.pb[n].matrix_basis.decompose(); self._rot(n, f, q); self._put(n, f, location=l)
     def grip(self, f, back): l = self.home['HAND_L'].translation; self._put('HAND_L', f, location=(l.x, -back, l.z))   # tangan kiri bergeser di gagang
     def elbow(self, side, f, pos): n = 'ELBOW_' + side; h = self.r.o.data.bones[n].matrix_local.translation - self.r.rest['UpperTorso'].translation; self._put(n, f, location=V(pos) - h)   # siku mengarah ke titik ini (ruang dada)
     def left_free(self, f, on): c = self.r.pb['HAND_L'].constraints['LEPAS']; c.influence = on; c.keyframe_insert('influence', frame=f)
@@ -59,7 +62,9 @@ def scene(rig, end, beats):
         for ax in (0, 1): bpy.ops.mesh.primitive_plane_add(size=1, location=(i, 0, .004) if ax else (0, i, .004)); o = bpy.context.object; o.scale = (.03, 20, 1) if ax else (20, .03, 1); move(o, k); o.data.materials.append(gm); o.hide_select = True; o.name = 'Garis'
     w = bpy.data.worlds.new('Langit'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.17, .19, .22, 1)
     for n, e, r, c in (('Matahari', 3, (.7, .25, .5), (1, .96, .9)), ('Tepi', 2.2, (-1.0, .2, -.5), (.7, .8, 1))): l = bpy.data.objects.new(n, bpy.data.lights.new(n, 'SUN')); l.data.energy = e; l.data.color = c; l.rotation_euler = r; k.objects.link(l); l.hide_select = True
-    cams = [look('KameraPemain', (2.6, -9.5, 6.3), (.3, 3.5, 2.7), 32, k), look('KameraSamping', (12, 2.2, 3.4), (0, 1.4, 2.7), 40, k), look('KameraSerong', (-6.5, 9.5, 4.8), (0, 1.2, 2.6), 38, k)]; sc.camera = cams[0]
+    cams = [look('KameraPemain', (2.6, -9.5, 6.3), (.3, 3.5, 2.7), 30, k), look('KameraSamping', (12, 1.6, 3.6), (0, 1.2, 3.1), 30, k), look('KameraSerong', (-6.5, 9.8, 4.8), (0, 1.0, 3.0), 30, k)]; sc.camera = cams[0]
+    ikut = bpy.data.objects.new('IkutBadan', None); k.objects.link(ikut); ikut.hide_select = True; c = ikut.constraints.new('COPY_LOCATION'); c.target = rig.o; c.subtarget = 'ROOT'   # kamera ikut maju seperti di game
+    for q in cams: q.parent = ikut
     for n, f in beats.items(): sc.timeline_markers.new(n, frame=f)
     return cams
 
@@ -131,7 +136,10 @@ if __name__ == '__main__':
         for c in list(bpy.data.collections): bpy.data.collections.remove(c)
         src = f'{HERE}/clips/{name}.py'
         if os.path.exists(src):
-            sp = importlib.util.spec_from_file_location('klip', src); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); r = Rig(m.TOOL); K = Keys(r, m.END); r.from_parts(json.load(open(f'{ANIM}/{m.TOOL}Idle.json'))['frames'][0]['W']); K.idle((0,)); m.motion(K); K.finish(); from relax import Relax; Relax(r).run(K.wf, m.END); beats, end = m.BEATS, m.END
+            sp = importlib.util.spec_from_file_location('klip', src); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); r = Rig(m.TOOL); K = Keys(r, m.END); r.from_parts(json.load(open(f'{ANIM}/{m.TOOL}Idle.json'))['frames'][0]['W']); K.idle(()); home = K.home
+            if getattr(m, 'START', None):   # sambungan combo: mulai dari pose klip sebelumnya di detik CancelAt-nya
+                F = json.load(open(f'{ANIM}/{m.START[0]}.json'))['frames']; r.from_parts(min(F, key=lambda f: abs(f['t'] - m.START[1]))['W'])
+            K.idle((0,)); K.home = home; K.start = {n: tuple(x) for n, x in (('R', r.pb['FOOT_R'].matrix.translation), ('L', r.pb['FOOT_L'].matrix.translation))}; m.motion(K); K.finish(); from relax import Relax; Relax(r, getattr(m, 'GROUND', .08)).run(K.wf, m.END); beats, end = m.BEATS, m.END
         else:   # klip lama: ditonton apa adanya (satu kunci per bingkai)
             d = json.load(open(f'{ANIM}/{name}.json')); tool = next(t for t in ('BoardingAxe', 'BoardingPike', 'Blunderbuss', 'CaptainsGreatsword', 'DualDagger', 'Cutlass') if name.startswith(t)); r = Rig(tool); K = Keys(r, len(d['frames']) - 1); end = K.end; beats = {}
             for f, fr in enumerate(d['frames']): r.from_parts(fr['W'], fr.get('two', 1)); K.home = {n: r.pb[n].matrix_basis.copy() for n in r.controls}; K.rest(f); K.left_free(f, 1 - fr.get('two', 1))

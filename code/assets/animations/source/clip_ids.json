@@ -11,10 +11,6 @@
  "BoardingAxeIdle": 107204988776154,
  "BoardingAxeWalk": 114084205315668,
  "BoardingAxeAir": 119547998102546,
- "BoardingAxeSwing1": 124022300015907,
- "BoardingAxeSwing2": 139306195625844,
- "BoardingAxeSwing3": 103894686613581,
- "BoardingAxeCleaveDown": 135659939000629,
  "CaptainsGreatswordIdle": 86992317292744,
  "CaptainsGreatswordWalk": 118888381980237,
  "CaptainsGreatswordAir": 129539122245403,
@@ -37,5 +33,9 @@
  "ToolDiagRight": 126877905881030,
  "ToolDiagLeft": 78504234940553,
  "ToolShuffle": 140617019035450,
- "BlunderbussAim": 102165389594524
+ "BlunderbussAim": 102165389594524,
+ "BoardingAxeSwing1_v6": 121028234841444,
+ "BoardingAxeSwing2_v6": 86008009147428,
+ "BoardingAxeSwing3_v6": 74600918181443,
+ "BoardingAxeCleaveDown_v6": 90558415678083
 }

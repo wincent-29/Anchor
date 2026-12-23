@@ -42,24 +42,24 @@ local tracks: { [string]: Track } = {
 		Offset = CFrame.new(-0, 0, 1.003, 0.311, -0.951, 0, 0.951, 0.311, 0, -0, 0, 1),
 		Keys = { { 0, 1 }, { 3.2, 1 } },
 	},
-	["rbxassetid://135659939000629"] = { -- BoardingAxeCleaveDown
-		Offset = CFrame.new(-0, 0, 1.003, 0.706, -0.708, 0, 0.708, 0.706, -0, -0, 0, 1),
+	["rbxassetid://90558415678083"] = { -- BoardingAxeCleaveDown_v6
+		Offset = CFrame.new(0, -0, 1.004, 0.311, -0.95, -0, 0.95, 0.311, -0, 0, 0, 1),
 		Keys = { { 0, 1 }, { 1.75, 1 } },
 	},
 	["rbxassetid://107204988776154"] = { -- BoardingAxeIdle
 		Offset = CFrame.new(-0, 0, 1.003, 0.311, -0.951, 0, 0.951, 0.311, 0, -0, 0, 1),
 		Keys = { { 0, 1 }, { 3.2, 1 } },
 	},
-	["rbxassetid://124022300015907"] = { -- BoardingAxeSwing1
-		Offset = CFrame.new(-0, 0, 1.002, 0.733, -0.68, -0, 0.68, 0.733, 0, 0, -0, 1),
+	["rbxassetid://121028234841444"] = { -- BoardingAxeSwing1_v6
+		Offset = CFrame.new(-0, -0, 1.003, 0.311, -0.95, -0, 0.95, 0.311, -0, 0, -0, 1),
 		Keys = { { 0, 1 }, { 1.3, 1 } },
 	},
-	["rbxassetid://139306195625844"] = { -- BoardingAxeSwing2
-		Offset = CFrame.new(0, 0, 1.003, -0.915, -0.402, 0, 0.402, -0.915, -0, 0, -0, 1),
-		Keys = { { 0, 1 }, { 1.2, 1 } },
+	["rbxassetid://86008009147428"] = { -- BoardingAxeSwing2_v6
+		Offset = CFrame.new(-0, -0, 1.012, 0.311, -0.95, -0, 0.95, 0.311, -0, 0, -0, 1),
+		Keys = { { 0, 1 }, { 1.15, 1 } },
 	},
-	["rbxassetid://103894686613581"] = { -- BoardingAxeSwing3
-		Offset = CFrame.new(-0, 0, 1.003, 0.991, 0.136, 0, -0.136, 0.991, -0, -0, 0, 1),
+	["rbxassetid://74600918181443"] = { -- BoardingAxeSwing3_v6
+		Offset = CFrame.new(0, -0, 1.056, 0.311, -0.951, 0, 0.951, 0.311, -0, 0, 0, 1),
 		Keys = { { 0, 1 }, { 1.6, 1 } },
 	},
 	["rbxassetid://114084205315668"] = { -- BoardingAxeWalk

@@ -1,6 +1,6 @@
 --!strict
 -- Gerak Boarding Axe: 3 pukulan beruntun (ke-3 hantaman dari atas kepala), skill Cleave Down (bacokan lurus ke satu musuh).
--- Arti tiap isian: Moves/init. Waktu = BEAT di assets/animations/source/tool_clips.py.
+-- Arti tiap isian: Moves/init. Waktu = BEATS di assets/animations/stage/clips/BoardingAxe*_v6.py.
 -- Length Swing3 & CleaveDown lebih pendek daripada klipnya: sisanya membaur ke pose siaga supaya kendali cepat kembali.
 
 local STEEL = Color3.fromRGB(226, 230, 234)
@@ -25,8 +25,8 @@ return {
 	Moves = {
 		-- Bacokan miring, kanan atas ke kiri bawah.
 		Swing1 = {
-			Animation = "rbxassetid://124022300015907",
-			Length = 1.25,
+			Animation = "rbxassetid://121028234841444",
+			Length = 1.3,
 			FadeIn = 0.08,
 			FadeOut = 0.2,
 			Walk = true,
@@ -46,11 +46,11 @@ return {
 				},
 			},
 		},
-		-- Ayunan balik kiri ke kanan: gagang diputar dulu di genggaman, jadi mata bilah tetap di depan.
+		-- Ayunan balik naik, kiri bawah ke bahu kanan; ujungnya langsung menjadi ancang-ancang Swing3.
 		Swing2 = {
-			Animation = "rbxassetid://139306195625844",
+			Animation = "rbxassetid://86008009147428",
 			Length = 1.15,
-			FadeIn = 0.08,
+			FadeIn = 0.14, -- klik telat: kapak yang sudah mulai pulang membaur lembut ke sambungan
 			FadeOut = 0.2,
 			Walk = true,
 			LockAt = 0.27,
@@ -71,9 +71,9 @@ return {
 		},
 		-- Diangkat ke atas bahu lalu dihantam ke tanah: lebih sempit, lebih sakit.
 		Swing3 = {
-			Animation = "rbxassetid://103894686613581",
+			Animation = "rbxassetid://74600918181443",
 			Length = 1.3,
-			FadeIn = 0.08,
+			FadeIn = 0.16,
 			FadeOut = 0.3,
 			Walk = false,
 			LockAt = 0.4,
@@ -93,7 +93,7 @@ return {
 			},
 		},
 		CleaveDown = {
-			Animation = "rbxassetid://135659939000629",
+			Animation = "rbxassetid://90558415678083",
 			Length = 1.4,
 			FadeIn = 0.1,
 			FadeOut = 0.3,
@@ -124,16 +124,16 @@ return {
 	Effects = {
 		-- Detik klip untuk efek.
 		Times = {
-			Swing1 = { Swish = 0.42, On = 0.5, Off = 0.6 },
-			Swing2 = { Swish = 0.32, On = 0.4, Off = 0.5 },
-			Swing3 = { Swish = 0.5, On = 0.6, Off = 0.72, Dust = 0.63, Shake = 0.7 },
+			Swing1 = { Swish = 0.42, On = 0.47, Off = 0.63 },
+			Swing2 = { Swish = 0.32, On = 0.36, Off = 0.55 },
+			Swing3 = { Swish = 0.5, On = 0.53, Off = 0.7, Dust = 0.66, Shake = 0.67 },
 			CleaveDown = {
 				Lift = 0.04,
 				Lamp = 0.25,
 				Glint = 0.6,
 				Release = 0.7,
 				Swish = 0.68,
-				On = 0.77,
+				On = 0.74,
 				Land = 0.84,
 				Off = 0.89,
 				Shake = 0.9,

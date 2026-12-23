@@ -5,6 +5,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-23 — Jalan & Sprint Dibuat Ulang + Pergelangan Tidak Lemas Lagi
+- **Kata user:** cara jalan 2/10; pergelangan tiba-tiba lemas saat berjalan.
+- **Sebab:** arah tangan ditulis terhadap dunia, terpisah dari lengan bawah, jadi pergelangan tertekuk 62–77° begitu klip jalan mulai. Pemeriksa tidak pernah mengukur pergelangan.
+- **Diubah:** lengan tangan kosong & dagger dibuat dari sendi (`arm`, `SWING`); pantulan, miring, dan anggukan badan (`GAIT`); senjata berat turun setelah kaki mendarat (`SETTLE`); 18 klip diunggah ulang (jalan, sprint, langkah samping, `ToolStride`). Alat baru: `pro_clips.py`, `pose_curves.py`, batas pergelangan di `pose_check.py`.
+- **Teruji:** semua klip jalan & sprint lulus di boneka dan avatar; di Studio, avatar asli user: pergelangan 62–76° → 1–8°. **Belum:** dicoba bergerak di Play Main Game.
+
 ## 2026-12-23 — Kuda-kuda Ditegakkan + Jalan Custom & Sprint Main Game
 - **Tipe:** revisi user + fitur (baru: `SprintSimulation`, `SprintService`, `SprintController`, `MovementConfig`, `Vfx/Fov`, `ShiftLockKey`, 6 klip `Sprint`, `BareWalk`; dibuat ulang: 5 klip `Walk`, `ToolStride`, 5 klip langkah samping/serong; diubah: `AttackStepSimulation`, `MoveSimulation`, `World/WalkSpeed`, `CameraKick`, `ToolSkillController`, `CombatConfig.AttackWalk`, `pose_kit.py`, `pose_check.py`).
 - **Kata user:** langkah serangan terlalu cepat, banyak, dan kurang lambat; kaki menekuk konyol; sekalian lanjut jalan custom & sprint.
@@ -34,11 +40,4 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Cacat yang ditemukan saat uji Play:** tangan kiri tombak lepas dari batang karena letak genggaman dianggap tetap; kini geserannya ikut klip (`GripTracks.Keys` angka ketiga). Mundur sambil menyerang tidak lagi tersentak maju.
 - **Teruji:** 17 klip lulus `pose_check` di boneka & avatar; Play 1 pemain, direkam: kelima tool, combo sambil jalan, semua skill + tekan lagi (Pounce, Sweep), bidik & isi ulang. Tangan kiri rata-rata 0,01–0,02 stud dari gagang (kapak, tombak, greatsword). **Belum:** kena musuh sungguhan, HP, gamepad, 2+ pemain, di atas kapal yang bergerak.
 - **Diketahui:** ujung tombak kini sampai 9,4 stud, padahal jarak kenanya 12,5 (angka balancing, tunggu user). Skill `R` tertelan di dekat gerbang rusak: BUG-009. PC user sempat kehabisan RAM karena render paralel; batasnya di [[Animation_VFX_SFX_Workflow]] 2.2.
-
-## 2026-12-23 — Boarding Axe `v6`: Semua Serangan Dibuat Ulang di Blender & Terpasang
-- **Tipe:** revisi user (baru: `stage/clips/BoardingAxe{Swing2,Swing3,CleaveDown}_v6.py` + klip & `.blend`-nya; diubah: `stage/build.py`, `relax.py`, `run.sh`, `Config/Moves/BoardingAxe`, `Config/GripTracks`, `clip_ids.json`).
-- **Kata user:** impor ke Studio, fokus perbaiki satu tool (Boarding Axe) dengan alur kerja baru.
-- **Isi:** pukulan 1 miring turun → 2 berbalik naik ke bahu → 3 dihantam sampai menancap; Cleave Down kini melompat lebih tinggi. Tiap pukulan mulai dari pose akhir pukulan sebelumnya. Damage, jarak, dan waktu kena tidak berubah; jejak bilah menyala sedikit lebih lama mengikuti ayunan baru.
-- **Alat diperbaiki:** putaran senjata bisa terbalik antar kunci (kapak berputar liar), siku melompat di antara dua kunci rapat, kamera preview tidak ikut maju.
-- **Teruji:** 4 klip lulus `pose_check` di boneka & avatar; direkam di Play dari belakang, samping, depan: combo diam, combo sambil jalan, skill, klik telat; isi skrip Studio = repo. **Belum:** kena musuh sungguhan, HP, gamepad, 2+ pemain. Klik sangat telat (≥ 0,2 dtk sesudah boleh lanjut) masih membuat kapak terangkat dulu lalu turun lagi.
 

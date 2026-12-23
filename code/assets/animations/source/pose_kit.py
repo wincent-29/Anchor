@@ -88,7 +88,8 @@ def clip(name, K, off=(0, -.158, 0), lead=False, warp=None, loop=False, tool=Non
     if carry:   # senjata dua tangan yang dibawa: lengan + senjata satu kesatuan yang menempel di dada, hanya berayun di sumbu kedua bahu (tidak mungkin bergetar)
         arms, swing = carry; s = J['RightUpperArm'][1] * [0, 1, 1]
         for f in F:
-            q = eul(swing(f['t']), 0, 0); ur, uc = f['W']['UpperTorso']
+            q = eul(swing(f['t']), 0, 0) if swing else np.eye(3); ur, uc = f['W']['UpperTorso']
+            if callable(carry[0]): arms = carry[0](f['t'])
             for n, (r, c) in arms.items(): f['W'][n] = ur @ q @ r, uc + ur @ (s + q @ (c - s))
             for n in arms: f['T'][n] = f['W'][J[n][0]][0].T @ f['W'][n][0]
         print(name, 'dibawa'); save(name, F, loop); return F
@@ -102,13 +103,16 @@ def clip(name, K, off=(0, -.158, 0), lead=False, warp=None, loop=False, tool=Non
 def save(name, F, loop, only=None, prio=None): clip_io.save(name, F, loop, only, prio, SIZE)
 
 # ===== Siklus kaki: jalan 16 stud/dtk (WalkSpeed bawaan) & sprint 26 stud/dtk (MovementConfig.Sprint) =====
+# Besarannya diukur dari animasi asli animator Roblox (source/pro_clips.py), bukan ditebak.
 # Acuan: vault Ref_Locomotion_and_Attack_Steps. Jalan = hampir tegak, langkah rendah, lutut ayun <= 95 derajat.
 # Sprint = condong, melayang, paha depan naik, kaki belakang lurus. Revisi user 2026-12-23: lutut jangan menekuk seperti orang jongkok.
 #   T siklus (dtk)  v laju telapak menapak (sedikit di atas laju badan: kaki avatar lebih pendek dari boneka)  z0/z1 telapak mendarat/lepas
 #   kick, drive tinggi tumit di belakang / telapak saat lutut ke depan  off sudut telapak saat lepas  low/bob pinggul  lean condong  yaw/twist ayunan pinggul & dada
+#   low/bob = tengah & besar pantulan pinggul (animasi asli Roblox +-0,3; dulu +-0,05 dan terlihat seperti robot melayang)
+#   roll/side = pinggul miring & bergeser ke kaki tumpu   nod = dada mengangguk saat mendarat
 GAIT = dict(
-    walk=dict(T=.6, v=17.5, z0=-.85, z1=1.2, kick=.36, drive=.16, off=42, tuck=48, low=-.07, bob=.045, lean=-7, yaw=7, twist=15, wide=.34),
-    sprint=dict(T=.5, v=28, z0=-.95, z1=1.4, kick=.62, drive=.72, off=55, tuck=66, low=-.07, bob=.1, lean=-25, yaw=11, twist=20, wide=.26))
+    walk=dict(T=.64, v=17.5, z0=-.9, z1=1.25, kick=.38, drive=.2, off=46, tuck=66, low=-.05, bob=.19, lean=-9, yaw=8, twist=15, roll=4.5, side=.09, nod=3.5, wide=.3),
+    sprint=dict(T=.5, v=28, z0=-.95, z1=1.45, kick=.58, drive=.62, off=55, tuck=78, low=-.05, bob=.22, lean=-24, yaw=11, twist=20, roll=4, side=.06, nod=4, wide=.24))
 CYCLE = GAIT['walk']['T']
 from scipy.interpolate import PchipInterpolator
 def _tread(g):
@@ -124,7 +128,14 @@ def _tread(g):
     return f, d
 _TREAD = {k: _tread(g) for k, g in GAIT.items()}
 def gait(t, v, kind='walk', sway=1.0):   # menimpa kaki & pinggul; dada mengayun berlawanan. Fase 0 = telapak kanan mendarat
-    g = GAIT[kind]; S, d = _TREAD[kind]; p = t / g['T'] % 1; c, s = np.cos(2 * np.pi * (p - d * .3)), np.sin(2 * np.pi * (p - d * .3))
+    g = GAIT[kind]; S, d = _TREAD[kind]; p = t / g['T'] % 1; w = lambda k, lag=0.: np.cos(2 * np.pi * k * (p - d * .3 - lag)); c, s = w(1), np.sin(2 * np.pi * (p - d * .3))
     for n, o, x in (('rf', 0, g['wide']), ('lf', .5, -g['wide'])): z, y, a = S((p + o) % 1); v[n] = np.array([x, max(y, 0), z, 0, a])
-    b = -np.cos(4 * np.pi * (p - d * .5)); v['pel'] = np.array([.05 * np.sin(2 * np.pi * (p + .1)), g['low'] + g['bob'] * b, 0]); v['hip'] = np.array([g['lean'] * .45, g['yaw'] * c, 2.5 * s])
-    v['wst'] = v['wst'] + np.array([g['lean'] * .55, -(g['yaw'] + g['twist']) * c * sway, -2.5 * s]); v['head'] = np.array([-2., 0]); return c, s, b
+    b = -np.cos(4 * np.pi * (p - d * .55)); st = np.sin(2 * np.pi * (p - d * .5 + .25))   # b: -1 = titik terendah, sesaat sesudah mendarat; st: 1 = bertumpu di kaki kanan
+    v['pel'] = np.array([g['side'] * st, g['low'] + g['bob'] * b, 0]); v['hip'] = np.array([g['lean'] * .4, g['yaw'] * c, g['roll'] * st])
+    late = -np.cos(4 * np.pi * (p - d * .55 - .07))   # dada & kepala menyusul pinggul
+    v['wst'] = v['wst'] + np.array([g['lean'] * .6 + g['nod'] * late, -(g['yaw'] * c + g['twist'] * w(1, .04)) * sway, -g['roll'] * 1.3 * st])
+    v['head'] = np.array([-2. - 1.5 * late, 2.5 * w(1, .1) * sway]); return c, s, b
+def arm(side, pitch, out, elbow, inward=0., wrist=0., tilt=0.):   # lengan dari SENDI (derajat, di ruang dada): pitch + = ayun ke depan. Tangan selalu menyambung lengan bawah,
+    x = 1 if side == 'Right' else -1; W = {}; w = (np.eye(3), np.zeros(3))   # jadi pergelangan tidak bisa terkulai; wrist = ayunan susulan, tilt = condong senjata di genggaman
+    for n, r in (('UpperArm', eul(pitch, 0, out * x) @ eul(0, inward * x, 0)), ('LowerArm', eul(elbow, 0, 0)), ('Hand', eul(wrist + tilt, 0, 0))): w = step(w, side + n, r); W[side + n] = w
+    return W

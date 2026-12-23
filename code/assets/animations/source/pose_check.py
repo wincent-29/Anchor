@@ -67,6 +67,9 @@ def is_calm(n): return any(k in n for k in ('Idle', 'Walk', 'Sprint'))
 def bend(f, s): U, A = (np.array(f['W'][s + n])[:, 1] for n in ('UpperLeg', 'LowerLeg')); return float(np.degrees(np.arccos(np.clip(U @ A, -1, 1))))
 # lutut = tekukan (0 = lurus): (rata-rata, terbesar). Revisi user 2026-12-23: kaki yang terlalu menekuk terlihat seperti orang jongkok, dan lolos
 #   karena tidak pernah diukur. pinggul = turunnya pinggul dari pose berdiri (stud). Serangan ber-Walk ditegakkan kode (AttackStepSimulation).
+# lengan yang mengayun bebas: tangan harus menyambung lengan bawah (animasi asli Roblox 0-40 derajat; BareWalk lama 77 = terkulai)
+SWUNG = tuple(t + k for t in ('Bare', 'DualDagger') for k in ('Walk', 'Sprint')); WRIST = 40
+def wrist(f, s): A, H = (np.array(f['W'][s + n])[:, :3] for n in ('LowerArm', 'Hand')); return float(np.degrees(np.arccos(np.clip((np.trace(A.T @ H) - 1) / 2, -1, 1))))
 KNEE = dict(Idle=(35, 45, .2), Walk=(62, 105, .35), Sprint=(75, 130, .4))
 def lift(f, s): U, A = (np.array(f['W'][n])[:, 1] for n in ('UpperTorso', s + 'UpperArm')); return float(np.degrees(np.arccos(np.clip(U @ A, -1, 1))))
 def grip(f): A, B = np.array(f['W']['RightHand']), np.array(f['W']['LeftHand']); o = np.array([0, -.158, 0]); return float((A[:, :3].T @ (B[:, 3] + B[:, :3] @ o - A[:, 3]))[2])   # jarak tangan kiri di belakang tangan kanan
@@ -91,6 +94,9 @@ def report(path, tool, rig='boneka'):
         m = max(v, key=lambda x: x[1])
         if m[1] > LIMIT['bahu' if tool in GUARD and k in ('senjata>RightUpperArm', 'RightLowerArm>UpperTorso') and (is_calm(name)) else 'diam' if (is_calm(name)) and k[0] == 's' else 'rapat' if is_calm(name) else 'bahu' if k == 'senjata>RightUpperArm' else 'serang' if k[0] == 's' else 'lengan'] + more: bad.append(f'{k} {m[1]:.2f} @{m[0]:.2f} ({v[0][0]:.2f}-{v[-1][0]:.2f})')
     calm = is_calm(name)
+    if name in SWUNG:
+        m = max((wrist(f, s), f['t'], s) for f in d['frames'] for s in ('Right', 'Left'))
+        if m[0] > WRIST: bad.append(f'pergelangan {m[2]} terkulai {m[0]:.0f} (maks {WRIST}) @{m[1]:.2f}')
     for k, (mean, most, drop) in KNEE.items():
         if name.endswith(k):
             B = [(bend(f, s), f['t']) for f in d['frames'] for s in ('Right', 'Left')]; m = max(B); a = np.mean([b for b, _ in B]); h = -min(f['pelvis'][1] for f in d['frames'])

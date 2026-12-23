@@ -23,14 +23,22 @@ def stroll(tool, kind='walk'):
         T = GAIT[kind]['T']; run = kind == 'sprint'
         c, s, b = gait(t, v, kind, sway=dict(DualDagger=1, Bare=1, Blunderbuss=.45, CaptainsGreatsword=.5).get(tool, .6)); lag = np.cos(2 * np.pi * (t / T - .1)); fall = -np.cos(4 * np.pi * (t / T - .2))
         # fase 0 = kaki kanan di depan, jadi tangan kiri di depan
-        if tool in ('DualDagger', 'Bare'):   # siku menekuk, tangan mengayun dekat badan (sprint: lebih tinggi di depan, lebih jauh di belakang)
-            A, up, y0 = (1.05, .62, -.5) if run else (.62, .24, -.82)
-            hand = lambda k, x: np.array([x * (1.3 - .16 * max(k, 0)), y0 + up * k * (1 if k > 0 else .35), -.38 - A * k])
-            v['lh'], v['rh'] = hand(c, -1), hand(-c, 1)
-            if tool == 'DualDagger': v['wd'], v['ld'] = np.array([8, -8 - 26 * lag, 90]), np.array([-8, -8 + 26 * lag, 90])
-            else: v['wd'], v['ld'] = np.array([4, (30 if run else -30) - 28 * lag, 0]), np.array([-4, (30 if run else -30) + 28 * lag, 0])
+        if tool in ('DualDagger', 'Bare'): pass   # lengannya dari swinging()
         else:   # dibawa dua tangan: senjata menempel pada DADA (bukan dunia), jadi bahu, siku, dan gagang bergerak bersama
             q = rest(tool); d0 = eul(*q['hip']) @ eul(*q['wst']); v['rh'] = q['rh'] + np.array([0, .02 * fall, .02 * c]); v['wd'] = eul(*v['hip']) @ eul(*v['wst']) @ eul(1.5 * fall, 1.5 * lag, 0) @ d0.T @ q['wd']
+    return f
+# Ayunan lengan dari sendi: bahu dulu, siku menyusul (0,07 siklus), pergelangan menyusul sedikit lagi (maks +-10 derajat).
+#   mid/amp = tengah & besar ayunan bahu terhadap DUNIA; e0/e1 = siku terlurus & tertekuk; tilt = condong bilah di genggaman
+SWING = dict(BareWalk=dict(mid=-4, amp=33, e0=12, e1=52, out=9, tilt=0), BareSprint=dict(mid=2, amp=33, e0=58, e1=102, out=11, tilt=0),
+    DualDaggerWalk=dict(mid=-10, amp=20, e0=24, e1=48, out=15, tilt=-22), DualDaggerSprint=dict(mid=-14, amp=28, e0=40, e1=66, out=17, tilt=-14))
+def swinging(name, kind):
+    g, k = GAIT[kind], SWING[name]
+    def f(t):
+        A = {}; p = t / g['T']
+        for s, o in (('Right', .5), ('Left', 0.)):   # kaki kanan di depan = tangan kiri di depan
+            w = lambda lag: np.cos(2 * np.pi * (p + o - .05 - lag)); lead = (w(0) + 1) / 2
+            A.update(arm(s, k['mid'] + k['amp'] * w(0) - g['lean'], k['out'], k['e0'] + (k['e1'] - k['e0']) * (w(.07) + 1) / 2, inward=16 * lead, wrist=9 * np.sin(2 * np.pi * (p + o - .1)), tilt=k['tilt']))
+        return A
     return f
 def sidle(angle, hips, scale=1., sway=1.):   # melangkah ke arah `angle` (derajat, - = kanan) sambil dada tetap menghadap depan. Pinggul berputar sebagian supaya kaki tidak bersilangan
     def f(t, v):
@@ -133,18 +141,19 @@ def held(t):   # satu pose bersih (tanpa gerak) -> lengan di ruang dada
 def resting(t):   # lengan dari pose diam yang sudah jadi (<Tool>Idle.json), supaya jalan & sprint memegang persis sama
     W = json.load(open(f'{HERE}/../{t}Idle.json'))['frames'][0]['W']; W = {n: np.array(m) for n, m in W.items()}; U = W['UpperTorso']
     return {n: (U[:, :3].T @ W[n][:, :3], U[:, :3].T @ (W[n][:, 3] - U[:, 3])) for n in ARMS if n not in ('UpperTorso', 'Head')}
+SETTLE = dict(BoardingAxe=3.4, BoardingPike=3, Blunderbuss=2.6, CaptainsGreatsword=1, DualDagger=0)   # derajat: senjata turun sesaat sesudah kaki mendarat, supaya beratnya terasa
 def make(job):
     t, n = job; p = IDLE[t]
     if n in SIDLE: F = clip(n, [(0, STAND, line), (CYCLE, STAND, line)], OFF(t), warp=sidle(*SIDLE[n]), loop=True, tool=t); save(n, F, True, LEGS if n == 'ToolShuffle' else LEGS + ('UpperTorso',), prio=5 if n == 'ToolShuffle' else 3); return
     if n == 'Aim': return aim_pose()
     if t == 'Bare':   # tangan kosong & alat satu tangan: hanya jalan & sprint
-        T = GAIT[n.lower()]['T']; clip(t + n, [(0, p, line), (T, p, line)], OFF(t), warp=stroll(t, n.lower()), loop=True, tool=t); return
+        T = GAIT[n.lower()]['T']; clip(t + n, [(0, p, line), (T, p, line)], OFF(t), warp=stroll(t, n.lower()), loop=True, tool=t, carry=(swinging(t + n, n.lower()), None)); return
     gun = t != 'DualDagger' and n in ('Idle', 'Walk', 'Sprint') and (held(t) if n == 'Idle' or t in CARRY else resting(t))
     if n == 'Idle': F = clip(t + n, [(0, p, line), (3.2, p, line)], OFF(t), warp=heave if t in CARRY else breathe, loop=True, tool=t, carry=gun and (gun, lambda x: (1.2 if t == 'Blunderbuss' else 0 if t in CARRY else .5) * np.sin(2 * np.pi * x / 3.2 - .7))); save(t + 'Air', F, True, ARMS)
     elif n in ('Walk', 'Sprint'):
         T = GAIT[n.lower()]['T']; tilt = dict(Blunderbuss=14, BoardingAxe=2, CaptainsGreatsword=0, BoardingPike=11).get(t, 0)
         if t == 'BoardingPike' and n == 'Sprint': tilt = 20   # badan condong: mata tombak diangkat supaya tidak menunduk ke tanah
-        F = clip(t + n, [(0, p, line), (T, p, line)], OFF(t), warp=stroll(t, n.lower()), loop=True, tool=t, carry=gun and (gun, lambda x: tilt + (1 if t in CARRY else 2.5) * -np.cos(4 * np.pi * (x / T - .2))))
+        F = clip(t + n, [(0, p, line), (T, p, line)], OFF(t), warp=stroll(t, n.lower()), loop=True, tool=t, carry=(swinging(t + n, n.lower()), None) if t == 'DualDagger' else gun and (gun, lambda x: tilt + SETTLE[t] * -np.cos(4 * np.pi * (x / T - .2))))
         if t == 'DualDagger' and n == 'Walk': save('ToolStride', F, True, LEGS, prio=5)
     else: K = attacks()[n]; same = lambda p: np.allclose(p['rh'], rest(t)['rh']); clip(n, K, OFF(t), lead=True, tool=t, pin=(same(K[0][1]), same(K[-1][1])), elbow=elbows(t))
 

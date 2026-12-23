@@ -123,6 +123,9 @@ Berlaku untuk **semua serangan semua tool**, seperti [[Ref_Locked_Leg_Attacks]].
 ### 2.11 Jalan & sprint (keputusan user 2026-12-23)
 Acuan: [[Ref_Locomotion_and_Attack_Steps]]. Berlaku untuk tangan kosong dan semua tool; klip: `tool_clips.py <Tool>Walk/Sprint`, siklus kaki `GAIT` di `pose_kit.py`.
 - **Jalan:** hampir tegak, langkah rendah, pinggul nyaris tidak turun. **Sprint:** condong ±25°, ada saat melayang, paha depan naik, kaki belakang lurus. Dari siluet saja keduanya harus langsung terbeda.
+- **Pergelangan menyambung lengan bawah** (user: *"bagian wrist karakter juga kenapa tiba tiba jadi lemes"*). Lengan yang mengayun dibuat dari **sendi** (`arm()`: bahu → siku → tangan), **dilarang** mengatur arah tangan terhadap dunia: pergelangan lalu menanggung seluruh selisihnya. Batas `pose_check.py`: 40° (animasi asli Roblox 0–42°, versi lama kita 77°).
+- **Besaran gerak diukur dari animasi asli Roblox**, bukan ditebak: pinggul naik-turun ±0,2 stud (dulu ±0,05, terlihat melayang), badan miring ke kaki tumpu, siku menyusul bahu, dada mengangguk saat mendarat. Alat: `pro_clips.py` + `pose_curves.py`.
+- **Senjata dua tangan turun sesaat setelah kaki mendarat** (`SETTLE`, 1–3,4°) supaya beratnya terasa.
 - **Lutut diukur** `pose_check.py`: jalan rata-rata ≤ 62° & terbesar ≤ 105°; sprint ≤ 75° & ≤ 130°; pinggul turun ≤ 0,35 / 0,4 stud.
 - **Senjata tetap di tempat bawanya**, sama dengan pose diam (greatsword di bahu, kapak & senapan di depan dada, tombak sejajar pinggang dengan mata tidak menunduk ke tanah, dagger mengayun berlawanan kaki).
 - **Kontrol:** tahan `Shift` / `L3` / tombol `Run` di HP; 26 stud/dtk, tanpa stamina *(AI)*; hanya ke depan & serong. Menyerang, membidik, memanggul treasure, berenang, dan tumbang menghentikannya. Angka: `MovementConfig`.

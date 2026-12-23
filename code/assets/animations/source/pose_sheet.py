@@ -13,7 +13,7 @@ import bpy, math
 from mathutils import Matrix, Vector as V
 dest, tool, yaw, *rows = sys.argv[sys.argv.index('--') + 1:]; C = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 fm = lambda M: C @ Matrix((*M, (0, 0, 0, 1))) @ C.inverted()
-bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; bpy.ops.import_scene.gltf(filepath=f'{HERE}/../../models/{tool}.glb'); gun = [o for o in bpy.data.objects if o.type == 'MESH']; base = [o.matrix_world.copy() for o in gun]
+bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; tool == 'Bare' or bpy.ops.import_scene.gltf(filepath=f'{HERE}/../../models/{tool}.glb'); gun = [o for o in bpy.data.objects if o.type == 'MESH']; base = [o.matrix_world.copy() for o in gun]
 def mat(c): m = bpy.data.materials.new('m'); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs[0].default_value = (*c, 1); m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .8; return m
 M = dict(R=mat((.75, .72, .62)), L=mat((.42, .55, .42)), leg=mat((.12, .2, .42)), lleg=mat((.2, .32, .55)), skin=mat((.75, .48, .32)), boot=mat((.09, .06, .04)), body=mat((.62, .3, .24))); cube = {}
 off = V({'BoardingAxe': (0, 0, .9), 'CaptainsGreatsword': (0, -.158, -.7)}.get(tool, (0, -.158, 0))); cw, ch = 8.2, 8.6; cols = 0   # off = pose_check.HOLD

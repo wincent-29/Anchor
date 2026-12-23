@@ -63,3 +63,14 @@ Waktu di bawah dibaca dari lembar frame, jadi ketelitiannya ±0,05–0,1 dtk.
 | Roblox: [Weapon Animations, joggor](https://www.youtube.com/watch?v=soA4M7Xx4LA) | Langkah di sela ayunan senjata berat |
 | Roblox: [Arcane Odyssey, semua pack](https://www.youtube.com/watch?v=6GR8G8uV11o), [Fighter Pack](https://www.youtube.com/watch?v=zAvS-U6fz_g) | Gaya jalan yang berbeda (Fighter baru sekilas) |
 | Roblox: [Deepwoken](https://www.youtube.com/watch?v=zmKZXBS4AWc), [100 Crimson Nights](https://www.youtube.com/watch?v=FxRUez6s-sA), [Greatsword Knight R15](https://www.youtube.com/watch?v=0wfUYRKAWNk), [RPG Pack R15](https://www.youtube.com/watch?v=GUCNJ5P5bqY) | Ditonton sekilas; karakternya terlalu kecil, gelap, atau kakinya terpotong untuk diukur |
+
+## 6. Animasi Asli Roblox & Video Saran (2026-12-23)
+- **Video kiriman user:** `Luxite7_Claude_R15_Animation.mp4` (TikTok, 94 dtk, hanya di PC user). Orang berbicara ke kamera menjawab "cara terbaik membuat animasi R6/R15 dengan Claude"; **tidak ada contoh gerak**. Suaranya ditranskrip alat bawaan Windows yang hasilnya kasar, jadi intinya saja: ikuti **12 prinsip animasi**, dan pakai **paket animasi yang sudah jadi sebagai acuan yang dibongkar** (bagaimana tiap bagian badan bergerak terhadap yang lain).
+- **Dipraktikkan:** 14 klip jalan/lari resmi Roblox dibaca dari Studio dan diukur per bingkai.
+
+| | Resmi Roblox | Kita dulu | Kita sekarang |
+|---|---|---|---|
+| Pergelangan saat jalan | 0–29° | 62–77° | 0–9° (dagger ±31°) |
+| Pinggul naik-turun saat jalan | 0,11–0,66 stud | 0,08 | 0,38 |
+| Siku saat jalan | 1–82°, beda tiap gaya | 35–78° | 12–52° |
+| Lutut terbesar saat jalan | 0–120° (Pirate lurus terus) | 87° | 104° |

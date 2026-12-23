@@ -42,13 +42,13 @@ local tracks: { [string]: Track } = {
 			{ 1.5, 1, -0.355 },
 		},
 	},
-	["rbxassetid://111519597832163"] = { -- BlunderbussSprint
+	["rbxassetid://102300253795091"] = { -- BlunderbussSprint
 		Offset = CFrame.new(-0.148, -0.103, -2.301, 0.351, -0.936, 0, 0.936, 0.351, 0, -0, 0, 1),
 		Keys = { { 0, 1 }, { 0.5, 1 } },
 	},
-	["rbxassetid://126623088425909"] = { -- BlunderbussWalk
+	["rbxassetid://103350956560231"] = { -- BlunderbussWalk
 		Offset = CFrame.new(-0.148, -0.103, -2.301, 0.351, -0.936, 0, 0.936, 0.351, 0, -0, 0, 1),
-		Keys = { { 0, 1 }, { 0.6, 1 } },
+		Keys = { { 0, 1 }, { 0.633, 1 } },
 	},
 	["rbxassetid://119547998102546"] = { -- BoardingAxeAir
 		Offset = CFrame.new(-0, 0, 1.003, 0.311, -0.951, 0, 0.951, 0.311, 0, -0, 0, 1),
@@ -75,7 +75,7 @@ local tracks: { [string]: Track } = {
 		Offset = CFrame.new(-0, 0, 1.003, 0.311, -0.951, 0, 0.951, 0.311, 0, -0, 0, 1),
 		Keys = { { 0, 1 }, { 3.2, 1 } },
 	},
-	["rbxassetid://79585478496859"] = { -- BoardingAxeSprint
+	["rbxassetid://83966165832689"] = { -- BoardingAxeSprint
 		Offset = CFrame.new(-0, -0, 1.003, 0.311, -0.95, -0, 0.95, 0.311, -0, 0, -0, 1),
 		Keys = { { 0, 1 }, { 0.5, 1 } },
 	},
@@ -136,9 +136,9 @@ local tracks: { [string]: Track } = {
 			{ 1.6, 1, -0.053 },
 		},
 	},
-	["rbxassetid://129835915592403"] = { -- BoardingAxeWalk
+	["rbxassetid://92359449845333"] = { -- BoardingAxeWalk
 		Offset = CFrame.new(-0, -0, 1.003, 0.311, -0.95, -0, 0.95, 0.311, -0, 0, -0, 1),
-		Keys = { { 0, 1 }, { 0.6, 1 } },
+		Keys = { { 0, 1 }, { 0.633, 1 } },
 	},
 	["rbxassetid://132781489517212"] = { -- BoardingPikeAir
 		Offset = CFrame.new(-0.156, -0.088, -1.813, 0.393, -0.919, -0, 0.919, 0.393, -0, 0, -0, 1),
@@ -163,8 +163,8 @@ local tracks: { [string]: Track } = {
 		Offset = CFrame.new(-0.156, -0.088, -1.813, 0.393, -0.919, -0, 0.919, 0.393, -0, 0, -0, 1),
 		Keys = { { 0, 1 }, { 3.2, 1 } },
 	},
-	["rbxassetid://89608375645171"] = { -- BoardingPikeSprint
-		Offset = CFrame.new(-0.156, -0.088, -1.813, 0.393, -0.919, -0, 0.919, 0.393, -0, 0, 0, 1),
+	["rbxassetid://119604413488352"] = { -- BoardingPikeSprint
+		Offset = CFrame.new(-0.156, -0.088, -1.813, 0.393, -0.919, -0, 0.919, 0.393, -0, 0, -0, 1),
 		Keys = { { 0, 1 }, { 0.5, 1 } },
 	},
 	["rbxassetid://82688402934344"] = { -- BoardingPikeThrust_v6
@@ -182,9 +182,9 @@ local tracks: { [string]: Track } = {
 			{ 1.15, 1 },
 		},
 	},
-	["rbxassetid://93914412732586"] = { -- BoardingPikeWalk
+	["rbxassetid://128679576730715"] = { -- BoardingPikeWalk
 		Offset = CFrame.new(-0.156, -0.088, -1.813, 0.393, -0.919, -0, 0.919, 0.393, -0, 0, 0, 1),
-		Keys = { { 0, 1 }, { 0.6, 1 } },
+		Keys = { { 0, 1 }, { 0.633, 1 } },
 	},
 	["rbxassetid://100151167003404"] = { -- CaptainsGreatswordAir
 		Offset = CFrame.new(-0.097, -0.033, 0.913, 0.788, -0.616, 0, 0.616, 0.788, -0, 0, 0, 1),
@@ -246,8 +246,8 @@ local tracks: { [string]: Track } = {
 			{ 1.533, 1, 0.097 },
 		},
 	},
-	["rbxassetid://124029055171882"] = { -- CaptainsGreatswordSprint
-		Offset = CFrame.new(-0.097, -0.034, 0.913, 0.788, -0.616, 0, 0.616, 0.788, -0, -0, 0, 1),
+	["rbxassetid://76941057142856"] = { -- CaptainsGreatswordSprint
+		Offset = CFrame.new(-0.097, -0.033, 0.913, 0.788, -0.616, -0, 0.616, 0.788, -0, 0, -0, 1),
 		Keys = { { 0, 1 }, { 0.5, 1 } },
 		Hold = CFrame.new(-0.028, 0.324, -1.135, 0.421, 0.505, -0.754, 0.055, -0.844, -0.534, -0.905, 0.183, -0.383),
 	},
@@ -255,9 +255,9 @@ local tracks: { [string]: Track } = {
 		Offset = CFrame.new(-0.097, -0.033, 0.809, 0.788, -0.616, 0, 0.616, 0.788, -0, -0, 0, 1),
 		Keys = { { 0, 1, 0.25 }, { 0.15, 1, 0.011 }, { 1.067, 1, -0.029 }, { 1.5, 1, 0.104 } },
 	},
-	["rbxassetid://78524486710287"] = { -- CaptainsGreatswordWalk
-		Offset = CFrame.new(-0.097, -0.033, 0.913, 0.788, -0.616, 0, 0.616, 0.788, -0, 0, 0, 1),
-		Keys = { { 0, 1 }, { 0.6, 1 } },
+	["rbxassetid://136816997432669"] = { -- CaptainsGreatswordWalk
+		Offset = CFrame.new(-0.097, -0.033, 0.913, 0.788, -0.616, 0, 0.616, 0.788, 0, -0, -0, 1),
+		Keys = { { 0, 1 }, { 0.633, 1 } },
 		Hold = CFrame.new(-0.028, 0.324, -1.135, 0.421, 0.505, -0.754, 0.055, -0.844, -0.534, -0.905, 0.183, -0.383),
 	},
 }

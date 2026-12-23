@@ -221,6 +221,7 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 2026-12-23 | Semua tool, menyerang sambil bergerak | "daripada di lock mendingan dibuat langkah kecil yang mempertahankan kuda-kuda" | Kaki beku yang meluncur diganti langkah kecil di atas kuda-kuda yang sama; diam tetap terkunci ([[Combat_Feel_Rules]] 2.10) |
 | 2026-12-23 | Semua tool, langkah serangan | "langkahnya terlalu cepat dan banyak", "kurang lambat"; "kakinya menekuk banget kayak konyol jadi seperti orang yang ingin berak. kenapa yang ini masih lolos produksi?" | Kuda-kuda ditegakkan, langkah lebih sedikit & pelan (2.10). **Kenapa lolos:** dinilai dari boneka kotak kecil dan hanya *sentakan* lutut yang diukur, bukan *dalamnya* tekukan. Sekarang wajib lihat avatar asli besar dari samping, dan tekukan lutut masuk `pose_check.py` |
 | 2026-12-23 | Umum | Video tebasan TikTok: "ini adalah ekspektasiku", "bukan berarti semua gerakan mengikuti ini" | [[Ref_Expectation_Slash]] = patokan mutu + kartu nilai |
+| 2026-12-23 | Jalan & sprint | "cara jalan saat ini masih 2/10. bagian wrist karakter juga kenapa tiba tiba jadi lemes pada saat berjalan" | Tangan selalu menyambung lengan bawah; besar gerak disamakan dengan animasi asli Roblox yang diukur; pergelangan diperiksa alat |
 
 **Versi yang dikirim**
 | Aset | Versi | Status |

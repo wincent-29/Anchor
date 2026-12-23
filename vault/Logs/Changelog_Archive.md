@@ -4,6 +4,15 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-23 — Senjata Berat Dua Tangan (`v5`), Shiftlock Melee, Bidik Senjata Api
+- **Tipe:** revisi user + fitur (baru: `AimConfig`, `GripTracks`, `AimSimulation`, `GripSimulation`, `ArmIk`, `AimLockService`, `AimController`, `AimState`, `Ui/Cursor`, `rigs.py`, `grip_tracks.py`, `run.sh`; diubah: `tool_clips.py`, `pose_fix.py`, `pose_check.py`, `Config/Moves/*`, `MoveSimulation`, `WeaponController`, `GameInput`).
+- **Kata user:** senjata berat dua tangan, pose lain masih awkward, tangan kapak "twirling" setelah memukul; kamera shiftlock untuk melee, tombol tahan untuk ranged.
+- **Penyebab cacat:** klip diuji di boneka, bukan di badan avatar user; pemeriksa tidak mengukur putaran saat pulang (kapak 565–779°, padahal cukup ±170°).
+- **Hasil:** 30 klip (kapak, greatsword, tombak dua tangan; dagger dirapikan; langkah samping & serong; pose bidik). Tangan kiri dikunci ke gagang di semua ukuran avatar. Kontrol: [[Combat_Feel_Rules]] 2.9. Ikut hilang: badan bergetar saat menyerang sambil jalan.
+- ***(AI)*:** kamera bahu & maju saat membidik, tombol `Aim` ketuk nyala/mati, `L1`, `Left Alt` untuk kursor.
+- **Batas pemeriksa dilonggarkan** (diketahui): putaran pulang +110°, lengan–lengan 0,32 stud, arah bilah pedang dua sisi 42°, ujung bilah di tanah untuk badan avatar −0,84 stud.
+- **Teruji:** 54/54 pemeriksaan (27 klip × 2 badan); direkam di Play: diam, 3 pukulan, langkah 8 arah, skill, kemudi, renang, Alt/Map/tas; tombol `Aim` di simulator iPhone 13; 2 pemain (tangan teman ±0,02 stud dari gagang). **Belum:** HP asli, gamepad, ping tinggi.
+
 ## 2026-12-23 — Mode Unlimited Slots di Panel DEV
 - **Tipe:** alat uji (diubah: `HotbarService`, `DevService`, `InventoryActionService`, `EquippedTool`, `MoveSimulation`, `DevPanelController`, `InventoryHudController`, `ToolSkillController`, `GameHudConfig`).
 - **Permintaan user:** slot tanpa batas di panel DEV supaya bisa langsung mencoba tool tanpa `Reset Tools`.

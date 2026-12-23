@@ -217,6 +217,7 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 2026-12-23 | Alur animasi | "workflow kita tentang animasi sangat jelek banget, semuanya masih cacat"; "jangan menggunakan video mocap dariku tapi lebih ke blendernya yang jelek" | Animasi dirancang & ditonton di Blender dulu (2.2), satu serangan per persetujuan |
 | 2026-12-23 | Semua tool | "agak aneh terutama pada strike pertama saat jalan"; "dikunci aja, dan kayaknya berlaku untuk semua animasi ketika menyerang"; "agak slow dikit aja jalannya" | Kaki terkunci di satu kuda-kuda selama menyerang, badan melambat ke 75% ([[Combat_Feel_Rules]] 2.10, [[Ref_Locked_Leg_Attacks]]) |
 | 2026-12-23 | Captain's Greatsword, diam | "waktu megangnya masi cacat, harusnya jangan disamain axe"; "jangan langsung menebak bagusnya gimana, riset game lain"; "apakah ini jika dilihat oleh player itu terlihat normal?" | Dipikul di bahu kanan, dua tangan ([[Ref_Greatsword_Carry]]). Riset & patokan jadi langkah wajib (2, 0c); pose tidak disalin antar senjata |
+| 2026-12-23 | Semua tool, menyerang sambil bergerak | "daripada di lock mendingan dibuat langkah kecil yang mempertahankan kuda-kuda" | Kaki beku yang meluncur diganti langkah kecil di atas kuda-kuda yang sama; diam tetap terkunci ([[Combat_Feel_Rules]] 2.10) |
 | 2026-12-23 | Umum | Video tebasan TikTok: "ini adalah ekspektasiku", "bukan berarti semua gerakan mengikuti ini" | [[Ref_Expectation_Slash]] = patokan mutu + kartu nilai |
 
 **Versi yang dikirim**

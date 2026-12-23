@@ -43,8 +43,8 @@ export type Move = {
 	Length: number,
 	FadeIn: number?,
 	FadeOut: number?,
-	-- true = badan tetap bisa digeser pemain, sedikit lebih pelan (CombatConfig.AttackWalk), dengan kaki TERKUNCI di
-	-- kuda-kuda klip ini. false = badan hanya digerakkan Motion.
+	-- true = badan tetap bisa digeser pemain, lebih pelan (CombatConfig.AttackWalk): kuda-kuda klip ini ditahan dan
+	-- kaki melangkah kecil-kecil (AttackStepSimulation). false = badan hanya digerakkan Motion.
 	Walk: boolean,
 	WalkScale: number?, -- pengali kecepatan jalan khusus gerak ini (kosong = CombatConfig.AttackWalk.Scale)
 	LegsFreeAt: number?, -- sejak detik ini kaki melangkah lagi & kecepatan kembali penuh (kosong = CancelAt + AttackWalk.LegsDelay)

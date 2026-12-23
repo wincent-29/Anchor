@@ -5,6 +5,14 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-23 — Langkah Kecil Saat Menyerang Sambil Bergerak + Riset Jalan & Sprint
+- **Tipe:** revisi user (baru: `AttackStepSimulation`, `LimbIk`, [[Ref_Locomotion_and_Attack_Steps]]; diubah: `ArmIk` (memakai `LimbIk`), `CombatConfig.AttackWalk`, `AimLockService`, `AimController`).
+- **Kata user:** daripada kaki dikunci dan meluncur, buat langkah kecil yang mempertahankan kuda-kuda.
+- **Hasil:** semua serangan ber-`Walk` di kelima tool: bergerak = kaki bergantian melangkah pendek di sekitar kuda-kudanya; diam = tetap terkunci. Laju saat menyerang 75% → 55% *(AI)*. Damage, jarak, dan waktu combo tidak berubah.
+- **Cacat yang ditemukan sendiri:** kaki depan terentang melayang (langkah melebihi jangkauan kaki) dan lutut menyentak 64° per bingkai; kini maks 37° di kapak & greatsword (menyerang diam: 32°).
+- **Teruji (Play 1 pemain, avatar asli):** versi akhir: kapak & greatsword maju. Versi sebelum penyetelan terakhir: kapak ke samping & mundur, dagger, tombak, Blunderbuss. **Belum:** 2+ pemain (kaki pemain lain), di kapal bergerak, lag, HP, gamepad.
+- **Riset saja, belum dibuat:** klip jalan baru & sprint Main Game.
+
 ## 2026-12-23 — Captain's Greatsword Dipikul di Bahu (`v7`) + Riset Pose Jadi Langkah Wajib
 - **Tipe:** revisi user (baru: [[Ref_Greatsword_Carry]], `source/carry_fit.py`, `carry.json`, 5 klip serangan `v7`; diubah: klip diam/jalan/udara greatsword, `ArmIk`, `GripSimulation`, `GripTracks`, `Config/Moves/CaptainsGreatsword`, `pose_check.py`, `rigs.py`, `grip_tracks.py`, `stage/build.py`).
 - **Kata user:** pose diam greatsword masih cacat, jangan disamakan dengan kapak; riset game lain dulu, jangan menebak; tanyakan "apakah normal dilihat pemain?" berulang kali.
@@ -32,13 +40,4 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Kata user:** alur animasi jelek dan semuanya masih cacat; video TikTok = ekspektasi; ingin preview di Blender sebelum masuk Studio; tanpa mocap.
 - **Hasil:** badan R15 dengan kendali yang bisa ditarik, senjata asli, 3 kamera, jejak tebasan, ekspor balik ke `.rbxmx`. Contoh: `BoardingAxeSwing1_v6`.
 - **Teruji:** klip lama terbaca sama persis di Blender; ekspor ulang identik; `v6` lulus `pose_check` di boneka & avatar; keluaran `tool_clips.py` tidak berubah. **Belum:** diunggah atau dicoba di Studio, dinilai user, tool selain kapak. "Gerak saat ditahan" 7,1 (patokan sementara maks 6).
-
-## 2026-12-23 — Senjata Berat Dua Tangan (`v5`), Shiftlock Melee, Bidik Senjata Api
-- **Tipe:** revisi user + fitur (baru: `AimConfig`, `GripTracks`, `AimSimulation`, `GripSimulation`, `ArmIk`, `AimLockService`, `AimController`, `AimState`, `Ui/Cursor`, `rigs.py`, `grip_tracks.py`, `run.sh`; diubah: `tool_clips.py`, `pose_fix.py`, `pose_check.py`, `Config/Moves/*`, `MoveSimulation`, `WeaponController`, `GameInput`).
-- **Kata user:** senjata berat dua tangan, pose lain masih awkward, tangan kapak "twirling" setelah memukul; kamera shiftlock untuk melee, tombol tahan untuk ranged.
-- **Penyebab cacat:** klip diuji di boneka, bukan di badan avatar user; pemeriksa tidak mengukur putaran saat pulang (kapak 565–779°, padahal cukup ±170°).
-- **Hasil:** 30 klip (kapak, greatsword, tombak dua tangan; dagger dirapikan; langkah samping & serong; pose bidik). Tangan kiri dikunci ke gagang di semua ukuran avatar. Kontrol: [[Combat_Feel_Rules]] 2.9. Ikut hilang: badan bergetar saat menyerang sambil jalan.
-- ***(AI)*:** kamera bahu & maju saat membidik, tombol `Aim` ketuk nyala/mati, `L1`, `Left Alt` untuk kursor.
-- **Batas pemeriksa dilonggarkan** (diketahui): putaran pulang +110°, lengan–lengan 0,32 stud, arah bilah pedang dua sisi 42°, ujung bilah di tanah untuk badan avatar −0,84 stud.
-- **Teruji:** 54/54 pemeriksaan (27 klip × 2 badan); direkam di Play: diam, 3 pukulan, langkah 8 arah, skill, kemudi, renang, Alt/Map/tas; tombol `Aim` di simulator iPhone 13; 2 pemain (tangan teman ±0,02 stud dari gagang). **Belum:** HP asli, gamepad, ping tinggi.
 

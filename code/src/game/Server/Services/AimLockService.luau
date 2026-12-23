@@ -1,11 +1,12 @@
 --!strict
 -- Shiftlock senjata di server: menyiapkan input & Attribute untuk GameShared/AimSimulation, lalu menjalankannya bersama
--- GripSimulation (tangan kiri di gagang).
+-- AttackStepSimulation (langkah kecil saat menyerang) & GripSimulation (tangan kiri di gagang).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local AimSimulation = require(ReplicatedStorage.GameShared.AimSimulation)
+local AttackStepSimulation = require(ReplicatedStorage.GameShared.AttackStepSimulation)
 local GripSimulation = require(ReplicatedStorage.GameShared.GripSimulation)
 
 local AimLockService = {}
@@ -15,6 +16,7 @@ local function onCharacter(character: Model)
 	if humanoid then
 		humanoid:SetAttribute("AimLocked", false)
 		humanoid:SetAttribute("AimLegs", "")
+		humanoid:SetAttribute("AttackStep", Vector3.zero)
 	end
 	local hand = character:WaitForChild("LeftHand", 10)
 	if hand then
@@ -44,6 +46,7 @@ end
 
 function AimLockService:Start()
 	AimSimulation.initialize()
+	AttackStepSimulation.initialize()
 	GripSimulation.initialize()
 	for _, player in Players:GetPlayers() do
 		task.spawn(onPlayer, player)

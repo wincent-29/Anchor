@@ -107,7 +107,7 @@ local function number(root: BasePart, name: string): number
 	return (get(root, name) or 0) :: number
 end
 
--- Kaki terkunci di kuda-kuda klip serangan sampai saat ini; sesudahnya boleh melangkah lagi.
+-- Kuda-kuda klip serangan ditahan sampai saat ini (hanya langkah kecil, AttackStepSimulation); sesudahnya boleh berjalan lagi.
 function MoveSimulation.legsFree(state: State): boolean
 	local move = state.Move
 	local freeAt = move.LegsFreeAt or move.CancelAt + Config.Combat.AttackWalk.LegsDelay
@@ -633,7 +633,7 @@ local function step(player: Player, dt: number)
 		force.Enabled = false
 		return
 	end
-	-- Kaki terkunci, badan tetap digeser pemain sedikit lebih pelan. Lewat LinearVelocity, bukan Humanoid.WalkSpeed:
+	-- Kuda-kuda ditahan, badan tetap digeser pemain lebih pelan. Lewat LinearVelocity, bukan Humanoid.WalkSpeed:
 	-- WalkSpeed milik server, jadi mengubahnya di sini membuat prediksi klien meleset.
 	local walk = Vector3.zero
 	if move.Walk then

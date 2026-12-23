@@ -13,6 +13,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
 local AimSimulation = require(ReplicatedStorage.GameShared.AimSimulation)
+local AttackStepSimulation = require(ReplicatedStorage.GameShared.AttackStepSimulation)
 local EquippedTool = require(ReplicatedStorage.GameShared.EquippedTool)
 local GripSimulation = require(ReplicatedStorage.GameShared.GripSimulation)
 local MoveSimulation = require(ReplicatedStorage.GameShared.MoveSimulation)
@@ -142,6 +143,7 @@ end
 
 function AimController:Start()
 	AimSimulation.initialize()
+	AttackStepSimulation.initialize()
 	GripSimulation.initialize()
 	local gui = Greybox.screen("AimHud")
 	gui.IgnoreGuiInset = true -- sebaris dengan WeaponHud

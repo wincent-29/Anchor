@@ -110,10 +110,11 @@ Kata user: *"harusnya arah senjatanya juga ikut kerotate"*, *"masih ada yang nem
 - Selama terkunci: kamera di atas bahu kanan, bidikan di tengah layar; membidik juga memajukan kamera *(AI)*. Lepas sendiri saat panel/Map terbuka, duduk, berenang, memanjat, tumbang, atau membawa treasure. PC: tahan `Left Alt` untuk kursor *(AI)*.
 - **Bergerak ke samping & serong punya klip kaki sendiri**; dada tetap menghadap bidikan.
 
-### 2.10 Kaki terkunci selama menyerang (wajib, keputusan user 2026-12-23)
+### 2.10 Kuda-kuda ditahan selama menyerang, langkah kecil bila bergerak (wajib, keputusan user 2026-12-23)
 Berlaku untuk **semua serangan semua tool**, seperti [[Ref_Locked_Leg_Attacks]]. Kata user: *"kakinya juga ikut diam agar tidak aneh"*, *"kasi agak slow dikit aja jalannya ketika menyerang"*.
 - **Satu kuda-kuda lebar dan rendah**, tercapai ≤ 0,15 dtk sejak klik, ditahan sampai pukulan selesai. Pinggul ikut berputar bersama dada. Maks satu langkah pendek searah hantaman; tanpa langkah jalan, kaki bersilang, atau lutut memompa.
-- **Pemain tetap bisa bergerak**, dengan kecepatan 75% (`CombatConfig.AttackWalk.Scale`). Per gerak: `WalkScale`.
+- **Diam = kaki terkunci penuh. Bergerak = langkah kecil bergantian yang mempertahankan kuda-kuda** (revisi user 2026-12-23: *"daripada di lock mendingan dibuat langkah kecil yang mempertahankan kuda-kuda"*). Telapak menapak diam di tanah, jadi tidak meluncur; kaki tidak bersilang ke arah mana pun. Bukan klip: dihitung `AttackStepSimulation`, jadi berlaku otomatis untuk tool baru. Angka: `CombatConfig.AttackWalk.Steps`.
+- **Kecepatan saat menyerang 55%** *(AI)* (`CombatConfig.AttackWalk.Scale`, dulu 75%), supaya langkahnya tetap kecil dan pas dengan laju badan. Per gerak: `WalkScale`.
 - **Kaki bebas lagi 0,15 dtk sesudah `CancelAt`** (`AttackWalk.LegsDelay`, atau `LegsFreeAt` per gerak), supaya combo tidak diselingi langkah: bila pemain masih berjalan, kaki membaur ke langkah dan kecepatannya kembali penuh, sementara badan atas menyelesaikan klip.
 - **Isi ulang senapan bukan serangan:** kaki hanya terkunci saat menembak, lalu boleh melangkah selama mengisi *(AI)*.
 - **Jurus yang berlari/melompat** boleh menggerakkan kaki selama lari/lompatnya, tetapi mulai dan mendarat di kuda-kuda terkunci.

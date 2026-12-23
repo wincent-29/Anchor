@@ -3,11 +3,22 @@
 -- Design/Entities_and_AI bagian 3). Damage per tool ada di ToolsConfig; musuh di EnemiesConfig. Angka awal *(AI)*.
 
 return {
-	-- Semua serangan yang boleh sambil jalan: kaki terkunci di kuda-kuda klipnya, badan sedikit melambat (user 2026-12-23).
+	-- Semua serangan yang boleh sambil jalan: kuda-kuda klipnya ditahan, badan melambat, dan kaki melangkah
+	-- kecil-kecil searah gerak (user 2026-12-23). Diam = kaki benar-benar terkunci. Pelaksana: GameShared/AttackStepSimulation.
 	-- Per gerak bisa diganti: WalkScale & LegsFreeAt di Config/Moves/<Tool>.
 	AttackWalk = {
-		Scale = 0.75, -- bagian kecepatan jalan biasa (1 = tidak melambat, 0 = berhenti)
+		Scale = 0.55, -- bagian kecepatan jalan biasa (1 = tidak melambat, 0 = berhenti)
 		LegsDelay = 0.15, -- dtk sesudah CancelAt sebelum kaki melangkah lagi, supaya combo tidak terputus langkah
+		Steps = {
+			CycleTime = 0.32, -- dtk untuk satu langkah kanan + kiri; makin kecil makin cepat
+			GroundShare = 0.5, -- bagian waktu telapak menapak. Tidak meluncur bila 2 x Along = laju badan x CycleTime x ini
+			Reach = { Along = 0.7, Side = 0.5 }, -- setengah panjang langkah (studs): maju-mundur & ke samping
+			Gather = 0.2, -- kuda-kuda dirapatkan sebanyak ini (0..1) selama melangkah, supaya kaki depan tidak terentang lurus
+			Lift = 0.2, -- tinggi telapak terangkat (studs)
+			HipDrop = 0.08, -- pinggul turun sedikit supaya kaki depan tetap sampai ke tanah (studs)
+			MaxStretch = 0.95, -- kaki paling lurus (1 = lurus penuh); makin besar makin mudah lututnya menyentak
+			Follow = 14, -- seberapa cepat langkah mulai, berhenti, & berganti arah (per detik)
+		},
 	},
 
 	-- Peluru meriam (pemain & kapal musuh): melengkung, dihitung server, digambar klien.

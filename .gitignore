@@ -1,2 +1,6 @@
 # Video referensi milik kreator lain: hanya disimpan di PC (repo ini publik)
 /vault/References/Videos/
+# Lembar bingkai sementara (dibuat ulang oleh stage/run.sh)
+/code/assets/animations/previews/sheets/
+__pycache__/
+*.blend1

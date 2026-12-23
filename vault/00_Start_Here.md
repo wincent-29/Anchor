@@ -32,6 +32,7 @@
   - [[Ref_Ship_Beginner_Hull]] — Beginner Ship Hull (Tier 1 Flat-Deck Modular)
   - [[Ref_World_MoodyForest_Survival_HUD]] — Hutan berkabut bertekstur padat & layout HUD survival (gaya dunia sudah di-merge ke [[World_Art_Rules]]; layout HUD masih usulan)
   - [[Ref_Combat_VFX_and_SFX_Videos]] — Bedah 3 video VFX & SFX serangan (aturannya sudah di [[Animation_VFX_SFX_Workflow]])
+  - [[Ref_Expectation_Slash]] — **Patokan mutu animasi & VFX** (video ekspektasi user) + kartu nilai
   - [[Ref_Nightreign_Attacks]] — **Animasi & VFX semua tool:** waktu, pose, efek, dan cahaya tiap serangan Nightreign + tabel tool kita → serangan acuannya
   - [[Ref_VFX_13_Layers]] — **Semua VFX baru:** 13 lapisan 3D supaya efek tidak gepeng
   - [[Ref_AI_Knight_Combat]] — **AI musuh, guard, Crew AI & efek pukulan:** bergiliran, menutup teman, warna status, suara benturan

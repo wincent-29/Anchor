@@ -17,15 +17,19 @@
 | # | Langkah | Hasil | Berhenti? |
 |---|---|---|---|
 | 0 | **Lihat referensinya langsung** (user, 2026-12-22): buka catatan `Ref_*` terkait, lembar frame di `References/Videos/Frames/`, dan gambarnya. **Tool apa pun → [[Ref_Nightreign_Attacks]]**: cari tool-nya di tabel bagian 1, buka lembarnya, pakai waktunya sebagai awal `BEAT`. VFX → [[Ref_VFX_13_Layers]]; pukulan & AI → [[Ref_AI_Knight_Combat]] | Sebutkan ke user: referensi mana, apa yang diambil | — |
+| 0b | **Buka video ekspektasi** user: [[Ref_Expectation_Slash]] (patokan mutu, bukan gerakan yang ditiru) | Kartu nilai bagian 3-nya dipakai di langkah 6b | — |
 | 1 | **Interview** (maks 4 pertanyaan): bentuk aksi, keramaian VFX, karakter suara, momen yang paling besar | Brief singkat | **Tunggu jawaban** |
 | 2 | **Lembar ketukan** (bagian 3) | `BEAT` + tabel momen | — |
-| 3 | **Animasi** di skrip Python (pose + IK R15), cek lembar frame | `animations/<Nama>.json` | — |
+| 3 | **Animasi di Blender** (2.2): satu serangan dulu, tanpa SFX dan VFX jadi | `blend/<Klip>.blend` + video 3 kamera | — |
+| 3b | **Nilai sendiri dulu** (2.1) + kartu nilai [[Ref_Expectation_Slash]] 3, ulangi sampai bersih | Video lama vs baru | — |
+| 3c | **User memutar & menilai di Blender** | `.blend` dibuka, SPASI = putar | **Tunggu penilaian user** |
 | 4 | **SFX per lapisan** di ElevenLabs / Creator Store, lalu ukur tiap variasi | `audio/<domain>/raw/` | — |
 | 5 | **Campur** lewat resep, ukur, perbaiki sampai semua lulus (bagian 5.4) | `.wav` per momen | — |
 | 6 | **Tempel suara ke video**: 2x kecepatan asli + 1x gerak lambat | `animations/previews/<Nama>_v<n>.mp4` | **Tunggu penilaian user** |
-| 6b | **Nilai sendiri dulu** (2.1) sampai tidak ada lagi yang jelek, baru kirim ke user | Lembar bingkai + daftar yang diperbaiki | — |
 | 7 | **Catat revisi** di Log Gaya, ulangi langkah yang perlu saja | Baris baru di bagian 7 | — |
-| 8 | **Pasang di Roblox** setelah disetujui (bagian 6) | Aksi jalan di game | — |
+| 8 | **Pasang di Roblox** (bagian 6), baru VFX asli dibuat dan dinilai dengan kartu nilai baris 7–9 | Aksi jalan di game | **Tunggu penilaian user** |
+
+**Satu serangan disetujui dulu, baru serangan berikutnya.** Lima tool sekaligus (`v1`–`v5`) membuat satu kesalahan gaya terulang di semua tool.
 
 ### 2.1 Putaran "Nilai Sendiri Dulu" (wajib, permintaan user 2026-12-22)
 > *"next time setiap kamu test kamu liat dulu ini jelek atau ga baru improve terus menerus"*. Berlaku untuk **semua desain**: animasi, VFX, model, UI, pulau.
@@ -40,6 +44,26 @@
 - `animations/source/pose_sheet.py <png> <Tool> <yaw> <Klip>:t1,t2,...`: pose dengan model asli, tanpa mengunggah apa pun. Nilai di sini dulu, baru unggah.
 - Rekam dengan `video_capture`, lalu susun lembar bingkai dengan `ffmpeg` (`fps=…,tile=…`). Terang layar: rata-rata abu-abu per bingkai (`-pix_fmt gray`).
 - Gambar 3D hitam = jendela Studio sedang diminimalkan. Arah serangan ikut kamera, jadi kamera uji ditaruh di belakang badan. Nyalakan `No Cooldown` di panel DEV.
+
+### 2.2 Panggung Blender (dipakai mulai 2026-12-23, permintaan user)
+> *"aku mau bisa mengakses preview itu juga di dalam blender sebelum di import ke roblox studio"*. Folder: `code/assets/animations/stage/`. Masih tahap uji: baru satu klip (`BoardingAxeSwing1_v6`).
+
+| Perintah (dari `code/assets/animations/`) | Hasil |
+|---|---|
+| `bash stage/run.sh --quick <Klip>` | Lembar 3 kamera + dua pemeriksa, ±15 dtk. Untuk iterasi |
+| `bash stage/run.sh <Klip>` | Sama + video `previews/<Klip>_blender.mp4`, ±25 dtk |
+| `bash stage/run.sh --export <Klip>` | **Sesudah user mengubah `.blend`**: ekspor + periksa, tanpa membuat ulang |
+| `bash stage/run.sh --blend <Klip lama>` | Klip `.json` lama dibuka di Blender |
+
+- **Rancangan** = `stage/clips/<Klip>.py`: pose kunci pinggul, dada, kepala, kaki, senjata **dengan waktu sendiri-sendiri** (pinggul mulai & berhenti duluan, senjata terakhir). Di antaranya memakai kurva Bezier asli Blender, bukan garis lurus per pose.
+- **Kaki ditulis di dunia**, jadi benar-benar melangkah dan menapak saat badan melaju (`k.travel` = `Motion` di Config, tidak diekspor).
+- **Dada mendahului senjata** juga di pose akhir (dada ±95°, kapak ±45°). Kalau senjata lurus dengan dada, pangkal gagang dan tangan kiri pasti masuk badan.
+- **Asisten pose** (`relax.py`) menggeser tangan, siku, dan sudut senjata sesedikit mungkin, **hanya di pose kunci**, jadi kurvanya tetap bisa diubah tangan.
+- **Editan user aman:** `run.sh` berhenti bila `.blend` lebih baru dari ekspornya. `FORCE=1` menimpanya; jangan dipakai tanpa bertanya.
+- **Nama `_v<n>` selama belum disetujui**, supaya klip yang dipakai game tidak tertimpa.
+- **Koleksi `VFX_PREVIEW`** (jejak tebasan) hanya gambaran. VFX sebenarnya tetap native Roblox.
+- **Mencoba beberapa angka sekaligus:** salin klip ke nama sementara dan jalankan bersamaan; jangan menebak satu per satu.
+- **Jebakan:** lihat ketiga kamera. Siku yang melompat hanya tampak dari kamera pemain. Bidang ayunan dilandaikan supaya busurnya lebar = hantamannya hilang tenaga (sudah dicoba, ditolak).
 
 ## 3. Lembar Ketukan
 Susunan dasar semua serangan: **Ancang-ancang → Hentakan → Kena → Jeda → Pulih**.
@@ -66,7 +90,8 @@ Di game, lama menahan ditentukan pemain. Cukup **satu klip utuh**: kode membekuk
 - **Tangan kosong ikut bekerja:** ikut memegang gagang saat mengisi, terlempar ke belakang saat menebas.
 - **Tebasan = busur penuh:** belakang bahu → lewat atas kepala → depan → sisi seberang. Arah bilah ditulis per pose, dan di antara pose tebasan kecepatannya rata supaya tidak tersendat.
 - **Animasi diam di tempat;** perpindahan badan dilakukan kode supaya server tetap memegang kendali.
-- **Tool baru:** tulis pose di `tool_clips.py` (memakai `pose_kit.py`: IK pasti, siku & lutut tidak bisa terbalik, siklus langkah `gait` siap pakai). Satu tool = `IDLE` + serangan; `Idle`, `Walk`, `Air` dibuat otomatis. Pinggul mendahului senjata lewat `LEAD`. **Arah senjata ditulis `cut(arah, tujuan)`**, bukan sudut putar manual, jadi mata bilah selalu menghadap ayunan. `pose_fix.py` lalu mengeluarkan senjata & lengan dari badan di tiap bingkai. Klip lama dari `<tool>_moves.py` dibersihkan dengan `fix_clips.py`. Bentuk senjata baru dibaca otomatis dari `.glb`; daftarkan sisi tajamnya di `pose_check.EDGE`.
+- **Serangan baru: panggung Blender (2.2).** Cara lama di bawah masih dipakai untuk `Idle`, `Walk`, `Air`, dan langkah samping.
+- **Cara lama:** tulis pose di `tool_clips.py` (memakai `pose_kit.py`: IK pasti, siku & lutut tidak bisa terbalik, siklus langkah `gait` siap pakai). Satu tool = `IDLE` + serangan; `Idle`, `Walk`, `Air` dibuat otomatis. Pinggul mendahului senjata lewat `LEAD`. **Arah senjata ditulis `cut(arah, tujuan)`**, bukan sudut putar manual, jadi mata bilah selalu menghadap ayunan. `pose_fix.py` lalu mengeluarkan senjata & lengan dari badan di tiap bingkai. Klip lama dari `<tool>_moves.py` dibersihkan dengan `fix_clips.py`. Bentuk senjata baru dibaca otomatis dari `.glb`; daftarkan sisi tajamnya di `pose_check.EDGE`.
 - **Pemeriksaan skrip:** meleset IK ≤ 0,2 stud, telapak tidak tembus tanah > 0,15 stud, tidak ada sendi yang berputar > 60° per frame selain saat hentakan.
 - **Cek mata:** susun 12–24 frame jadi satu lembar. Siluet tiap momen harus terbaca tanpa VFX.
 
@@ -171,6 +196,8 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 2026-12-23 | Semua tool batch 1 `v4` | "senjata berat mulai sekarang harus dicarry 2hand. restan senjatanya masih cacat dan awkward" | Kapak, greatsword, tombak selalu dua tangan ([[Combat_Feel_Rules]] 2.7). Penyebab lolos: diuji di boneka, bukan avatar user. Kini diuji di keduanya dan **direkam di game** |
 | 2026-12-23 | Boarding Axe `v4` | "ketika dia selesai animasi: gerak tangannya juga cacat masih twirling2 gajelas" | Pulang lewat jalan terpendek, diukur (2.8) |
 | 2026-12-23 | Kontrol senjata | "posisi kamera kita shiftlock jadi arah karakter kita bergerak sesuai mouse"; ranged "harus megang tombol tambahan" | [[Combat_Feel_Rules]] 2.9 |
+| 2026-12-23 | Alur animasi | "workflow kita tentang animasi sangat jelek banget, semuanya masih cacat"; "jangan menggunakan video mocap dariku tapi lebih ke blendernya yang jelek" | Animasi dirancang & ditonton di Blender dulu (2.2), satu serangan per persetujuan |
+| 2026-12-23 | Umum | Video tebasan TikTok: "ini adalah ekspektasiku", "bukan berarti semua gerakan mengikuti ini" | [[Ref_Expectation_Slash]] = patokan mutu + kartu nilai |
 
 **Versi yang dikirim**
 | Aset | Versi | Status |
@@ -181,9 +208,11 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 5 tool batch 1 | `v1` (2026-12-22) | Ditolak: idle, jalan, terang |
 | 5 tool batch 1 | `v2` (2026-12-22), gaya Nightreign | Ditolak: mata bilah kapak terbalik, menembus badan, greatsword tanpa combo |
 | 5 tool batch 1 | `v4` (2026-12-22), bebas tembus, combo greatsword, siku turun saat diam | Ditolak: canggung, kapak berputar setelah memukul, senjata berat harus dua tangan |
-| 5 tool batch 1 | `v5` (2026-12-23), senjata berat dua tangan, pulang lurus, langkah samping | Menunggu penilaian user |
+| 5 tool batch 1 | `v5` (2026-12-23), senjata berat dua tangan, pulang lurus, langkah samping | Ditolak: "semuanya masih cacat" |
+| Boarding Axe Swing1 | `v6` (2026-12-23), dibuat di panggung Blender | Menunggu penilaian user di Blender; **belum diunggah & belum dipasang** |
 
 ## 8. File
+- **Panggung Blender:** `animations/stage/` = `rig.py` (badan, kendali, IK), `build.py` (kunci, panggung, ekspor), `relax.py` (asisten pose), `motion_check.py` (ukur rasa), `run.sh`, `clips/`. Hasil: `blend/`, `previews/`. Penyimpan klip bersama: `source/clip_io.py`.
 - **Tool batch 1:** `animations/source/tool_clips.py` (idle, jalan, serangan biasa, Cleave Down, Lion Leap, Sweep) + `pose_kit.py` + `pose_fix.py` (penyelesai) + `pose_check.py` (pemeriksa) + `pose_sheet.py` (gambar); jurus lain di `<tool>_moves.py` lalu `fix_clips.py`. Cepat: `bash run.sh <Tool|Klip>`. Gambar di badan avatar: `RIG=avatar python pose_sheet.py …`. Setelah unggah: isi `clip_ids.json` → `python grip_tracks.py` (menulis `Config/GripTracks`). Bila letak genggaman berubah, samakan `HOLD` di `pose_check.py`, `off` di `pose_sheet.py`, dan `Grip` di `Config/Moves/<Tool>`.
 - Animasi: `code/assets/animations/source/{r15,cutlass_lunge,cutlass_lunge_preview}.py` → `CutlassLunge.json`, `previews/`; `to_rbxmx.py` → `CutlassSlashDash.rbxmx` (aset `94835917112208`).
 - Suara: `code/assets/audio/weapon/source/cutlass_mix.py` (resep) → `Cutlass{Charge,Lunge1–3,Hit1–3}.wav`; bahan mentah di `raw/`. Canvas: <https://elevenlabs.io/app/flows/YjStj1FfsG5uAWv1fUvE>.

@@ -8,17 +8,8 @@
 Waktu di bawah dibaca dari lembar frame, jadi ketelitiannya ±0,05–0,1 dtk.
 
 ## 1. Yang Terlihat
-![[ER_Heavy_2H_Walk.jpg]]
-- **Deskripsi gambar:** Elden Ring, greatsword dua tangan di bahu, dari samping, tiap 0,12 dtk. Badan hampir tegak, langkah panjang, lutut belakang menekuk. Pedang tetap di bahu. Satu langkah ±0,6 dtk.
-
-![[ER_Heavy_2H_Run_Sprint.jpg]]
-- **Deskripsi gambar:** dua baris pertama lari, dua baris berikutnya sprint dari samping, dua terakhir sprint dari belakang. Sprint lebih condong dan rentang kakinya lebih lebar; ada saat kedua kaki di udara. Pedang tidak pindah dari bahu.
-
 ![[R15_Arczi_Walk_Sprint.jpg]]
 - **Deskripsi gambar:** karakter **R15 Roblox**. Baris 1 jalan dari belakang: bahu dan pinggul berputar berlawanan, lengan menjauh dari badan. Baris 2, 3, 5 sprint: badan condong jauh, paha depan naik tinggi, kaki belakang terentang lurus, siku menekuk. Baris 4 mulai sprint: **badan condong duluan**, kaki menyusul.
-
-![[ER_Axe_2H_Attack_Steps.jpg]]
-- **Deskripsi gambar:** Elden Ring, kapak dua tangan, tiap 0,1 dtk. Kaki mendekat saat ancang-ancang (906,1–906,3), **satu langkah lebar mendarat bersamaan dengan pukulan** (906,4), diam (906,5–906,7), lalu kaki ditarik pulang (907,0–907,3). Di pukulan kedua, kaki belakang maju melewati kaki depan (909,1–909,6).
 
 ![[R6_Joggor_Greataxe_Steps.jpg]]
 - **Deskripsi gambar:** animator Roblox (joggor), senjata raksasa, R6, tiap 0,12 dtk. Kaki berganti pijakan **di sela** ayunan; saat senjata menghantam, kaki diam dan lebar.
@@ -56,8 +47,6 @@ Waktu di bawah dibaca dari lembar frame, jadi ketelitiannya ±0,05–0,1 dtk.
 ## 5. Sumber
 | Video | Dipakai untuk |
 |---|---|
-| Elden Ring: [Heavy](https://www.youtube.com/watch?v=UBxqHGD4NGY) & [Light Weapon Movements](https://www.youtube.com/watch?v=aRRBR4JKEBA) | Jalan, lari, sprint per berat senjata; daftar detik di deskripsinya |
-| Elden Ring: [Axe Attacks](https://www.youtube.com/watch?v=GxKXHkTH7ZU), [Greatsword Attacks](https://www.youtube.com/watch?v=V6O_sMDWxDQ) | Langkah serangan (Axe dibedah; Greatsword baru sekilas) |
 | [Ghost of Tsushima](https://www.youtube.com/watch?v=x349AuiCrCA) | Sprint & langkah tebasan pedang |
 | Roblox: [Movement System, Arczi](https://www.youtube.com/watch?v=Z4DXHUX37aA) | Jalan & sprint R15 (acuan utama bentuk R15) |
 | Roblox: [Weapon Animations, joggor](https://www.youtube.com/watch?v=soA4M7Xx4LA) | Langkah di sela ayunan senjata berat |

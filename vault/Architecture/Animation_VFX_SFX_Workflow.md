@@ -2,7 +2,7 @@
 
 > **Status:** dipakai mulai 2026-12-20 (permintaan user), terus diperbaiki lewat **Log Gaya** di bagian 7.
 > **Wajib dibaca** sebelum membuat animasi karakter/senjata, VFX serangan, atau SFX apa pun di dunia game.
-> **Seperti apa hasil akhirnya (waktu, cahaya, warna, lapisan): [[Combat_Feel_Rules]]**, aturan baku bergaya Elden Ring & Nightreign. Baca dulu; file ini hanya cara mengerjakannya.
+> **Seperti apa hasil akhirnya (waktu, cahaya, warna, lapisan): [[Combat_Feel_Rules]]**, aturan baku kita. Baca dulu; file ini hanya cara mengerjakannya.
 > **Masih tahap coba-coba** (user, 2026-12-20): animasi, VFX, SFX, dan model musuh organik (bukan kapal). Setiap selera baru user wajib masuk Log Gaya (bagian 7), supaya agen berikutnya tidak mulai dari nol atau meminta referensi lagi.
 > Terkait: [[Asset_Pipeline]] C | [[Content_Workflow]] | [[Ship_Components_and_Tools]] 6.1 | bedah video sumbernya: [[Ref_Combat_VFX_and_SFX_Videos]] (untuk user)
 
@@ -16,9 +16,9 @@
 ## 2. Alur Kerja
 | # | Langkah | Hasil | Berhenti? |
 |---|---|---|---|
-| 0 | **Lihat referensinya langsung** (user, 2026-12-22): buka catatan `Ref_*` terkait, lembar frame di `References/Videos/Frames/`, dan gambarnya. **Tool apa pun → [[Ref_Nightreign_Attacks]]**: cari tool-nya di tabel bagian 1, buka lembarnya, pakai waktunya sebagai awal `BEAT`. VFX → [[Ref_VFX_13_Layers]]; pukulan & AI → [[Ref_AI_Knight_Combat]] | Sebutkan ke user: referensi mana, apa yang diambil | — |
+| 0 | **Lihat referensinya langsung** (user, 2026-12-22): buka catatan `Ref_*` terkait, lembar frame di `References/Videos/Frames/`, dan gambarnya. **Tool apa pun:** catatan `Ref_*` senjatanya (belum ada = buat lewat langkah 0c), dan waktu di [[Combat_Feel_Rules]] 2.1 & 2.6 sebagai awal `BEAT`. VFX → [[Ref_VFX_13_Layers]]; pukulan & AI → [[Ref_AI_Knight_Combat]] | Sebutkan ke user: referensi mana, apa yang diambil | — |
 | 0b | **Buka video ekspektasi** user: [[Ref_Expectation_Slash]] (patokan mutu, bukan gerakan yang ditiru) | Kartu nilai bagian 3-nya dipakai di langkah 6b | — |
-| 0c | **Riset senjata yang sama di game lain** (wajib, user 2026-12-23): Nightreign / Elden Ring + game Roblox yang animasinya serius (100 Crimson Nights, Arcane Odyssey, Deepwoken; **bukan** Dead Rails). Tonton per frame: diam, jalan, serang | `Ref_*` berisi tabel perbandingan + **Patokan Lolos** (contoh: [[Ref_Greatsword_Carry]] 3) | Tidak boleh merancang sebelum patokannya ada |
+| 0c | **Riset senjata yang sama di game lain** (wajib, user 2026-12-23): game Roblox yang animasinya serius (100 Crimson Nights, Arcane Odyssey, Deepwoken) + game lain bila perlu; **bukan** Dead Rails, Elden Ring, atau Nightreign. Tonton per frame: diam, jalan, serang | `Ref_*` berisi tabel perbandingan + **Patokan Lolos** (contoh: [[Ref_Greatsword_Carry]] 3) | Tidak boleh merancang sebelum patokannya ada |
 | 1 | **Interview** (maks 4 pertanyaan): bentuk aksi, keramaian VFX, karakter suara, momen yang paling besar | Brief singkat | **Tunggu jawaban** |
 | 2 | **Lembar ketukan** (bagian 3) | `BEAT` + tabel momen | — |
 | 3 | **Animasi di Blender** (2.2): satu serangan dulu, tanpa SFX dan VFX jadi | `blend/<Klip>.blend` + video 3 kamera | — |
@@ -157,7 +157,7 @@ first, close-mic, dry, no music, no visual words.
 - Turunkan nada satu rekaman untuk mendapat *body*, jangan tambahkan gelombang sinus.
 - Buat **3 variasi** per momen dari rekaman yang berbeda, lalu acak `PlaybackSpeed` 0,94–1,06 di game.
 - **Redam lapisan lain tepat saat kena** (±8 dB, pulih dalam ±0,1 dtk) supaya hantaman bersih.
-- **Sumber terbaik untuk lapisan utama:** rekaman Pro Sound Effects di Creator Store (gratis untuk game Roblox; cari pembuat `ProSoundEffects`). Hindari unggahan acak bernama game lain (Warframe, Elden Ring): kemungkinan bukan milik pengunggahnya. Rekaman Creator Store hanya bisa dilapis di dalam Roblox, tidak bisa diunduh ke skrip campur.
+- **Sumber terbaik untuk lapisan utama:** rekaman Pro Sound Effects di Creator Store (gratis untuk game Roblox; cari pembuat `ProSoundEffects`). Hindari unggahan acak bernama game lain (mis. Warframe): kemungkinan bukan milik pengunggahnya. Rekaman Creator Store hanya bisa dilapis di dalam Roblox, tidak bisa diunduh ke skrip campur.
 
 ### 5.4 Pemeriksaan (skrip `cutlass_mix.py` mencetak LULUS/GAGAL)
 - [ ] Hantaman mencapai puncak < 15 ms dan luruh 20 dB dalam 60–260 ms.
@@ -199,9 +199,9 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 2026-12-20 | Cutlass Lunge `v2` | "oke sudah cocok" | **Gaya ini jadi patokan serangan jarak dekat berikutnya:** ancang-ancang jelas, hentakan sangat cepat, sabetan beruntun makin tinggi, jeda berat di akhir |
 | 2026-12-20 | Arcane Staff (showcase) | "sekeren2nya dan selebay2nya persis efeknya dan sfxnya sama dengan video"; "buat showcase kemampuanmu doang" | Untuk showcase boleh sangat ramai (bagian 9). **Tidak mengubah** aturan VFX ringan di game |
 | 2026-12-20 | Arcane Staff (interview) | 1 item 5 jurus; SFX kupu-kupu "gelap & berat"; kilat layar "persis seperti video"; dipasang di Place Design | Sihir gelap = ledakan bernada rendah + sayap + api, bukan denting manis. Petir = retakan tajam + dengung Tesla |
-| 2026-12-22 | Umum | "design ketiga komponen kita akan mengikuti secara baku" Elden Ring & Nightreign, "terutama bagian vfxnya yang setiap efek terasa dan memberikan lighting" | [[Combat_Feel_Rules]] jadi aturan baku. Efek menyala wajib membawa lampu; VFX bukan lagi sekadar pendukung, tetapi tetap tidak menutupi musuh dan ringan di HP |
+| 2026-12-22 | Umum | "design ketiga komponen kita akan mengikuti secara baku" Elden Ring & Nightreign, "terutama bagian vfxnya yang setiap efek terasa dan memberikan lighting" | **Acuannya dicabut 2026-12-23**, aturannya tetap. [[Combat_Feel_Rules]] jadi aturan baku. Efek menyala wajib membawa lampu; VFX bukan lagi sekadar pendukung, tetapi tetap tidak menutupi musuh dan ringan di HP |
 | 2026-12-22 | Umum | "setiap design vfx, sfx, dan sesuatu harus lihat referensinya secara langsung" + 3 video (VFX 13 lapisan, AI ksatria) | Langkah 0 di bagian 2. VFX L2 ke atas dibuat bervolume dan berlapis ([[Combat_Feel_Rules]] 4.6), satu warna satu arti (4.7) |
-| 2026-12-22 | Semua tool | "cari video serangan2 pada elden ring nightreign dan pelajari animasi serta visual efek tiap serangannya" untuk "digunakan setiap kali mendesign vfx dan animasi tools" | [[Ref_Nightreign_Attacks]] wajib dibuka di langkah 0; polanya jadi [[Combat_Feel_Rules]] 2.6 & 4.8 |
+| 2026-12-22 | Semua tool | "cari video serangan2 pada elden ring nightreign dan pelajari animasi serta visual efek tiap serangannya" untuk "digunakan setiap kali mendesign vfx dan animasi tools" | Polanya jadi [[Combat_Feel_Rules]] 2.6 & 4.8. **Acuannya dicabut 2026-12-23** |
 | 2026-12-22 | Model 5 tool (batch 1) | "terlalu cartoony, kalo bisa agak lebih realistis dikit dan ukuran senjata dipanjangin" | Senjata memakai proporsi asli: ramping, panjang, segi halus, logam & kulit usang berwarna redup, tanpa hiasan gemuk. Tekstur tetap lembut |
 | 2026-12-22 | 5 tool batch 1 | "coba animasinya diperbaiki lagi" (sesudah referensi Nightreign ditambahkan) | Pola: **ditarik → ditahan → sapuan ≤ 0,15 dtk → berat menahan badan**; kuda-kuda lebar dan rendah; kapak menancap lalu dicabut; pike menusuk satu tangan dengan badan penuh |
 | 2026-12-22 | 5 tool batch 1 | "awkward juga waktu idle megang senjatanya" | Berdiri santai, senjata ditaruh sesuai beratnya ([[Combat_Feel_Rules]] 2.7). Pose siaga dengan siku terangkat **ditolak** |
@@ -222,6 +222,7 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 2026-12-23 | Semua tool, langkah serangan | "langkahnya terlalu cepat dan banyak", "kurang lambat"; "kakinya menekuk banget kayak konyol jadi seperti orang yang ingin berak. kenapa yang ini masih lolos produksi?" | Kuda-kuda ditegakkan, langkah lebih sedikit & pelan (2.10). **Kenapa lolos:** dinilai dari boneka kotak kecil dan hanya *sentakan* lutut yang diukur, bukan *dalamnya* tekukan. Sekarang wajib lihat avatar asli besar dari samping, dan tekukan lutut masuk `pose_check.py` |
 | 2026-12-23 | Umum | Video tebasan TikTok: "ini adalah ekspektasiku", "bukan berarti semua gerakan mengikuti ini" | [[Ref_Expectation_Slash]] = patokan mutu + kartu nilai |
 | 2026-12-23 | Jalan & sprint | "cara jalan saat ini masih 2/10. bagian wrist karakter juga kenapa tiba tiba jadi lemes pada saat berjalan" | Tangan selalu menyambung lengan bawah; besar gerak disamakan dengan animasi asli Roblox yang diukur; pergelangan diperiksa alat |
+| 2026-12-23 | Umum | "discard semua referensi dari elden ring nightreign dan elden ring", lalu "Simpan aturannya" | Kedua game **bukan acuan lagi**: jangan dicari, dibuka, atau disebut sebagai contoh. Aturan & angka di [[Combat_Feel_Rules]] tetap berlaku sebagai patokan kita sendiri |
 
 **Versi yang dikirim**
 | Aset | Versi | Status |

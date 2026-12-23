@@ -1,5 +1,5 @@
 # Mengukur RASA gerak (bukan cacat; cacat = source/pose_check.py). python stage/motion_check.py <Klip|berkas.json> ...
-# Patokan: video ekspektasi user (vault Ref_Expectation_Slash) + Ref_Nightreign_Attacks. Angka lulus tetap harus dilihat videonya.
+# Patokan: video ekspektasi user (vault Ref_Expectation_Slash) + Combat_Feel_Rules 2. Angka lulus tetap harus dilihat videonya.
 import json, os, sys
 import numpy as np
 A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')

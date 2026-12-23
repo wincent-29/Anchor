@@ -2,7 +2,7 @@
 
 > **Sumber:** video TikTok @bbstudios4, dikirim user 2026-12-23. Salinan: `Videos/Ref_Expectation_Slash_bbstudios4.mp4` (hanya di PC user).
 > **Kata user:** *"ini adalah ekspektasiku ketika masuk ke roblox studio, dari segi vfx dan animasi"*, dipakai sebagai patokan *"apakah sudah bagus seperti video ini?"*, *"tapi bukan berarti semua gerakan mengikuti ini"*.
-> **Terkait:** [[Animation_VFX_SFX_Workflow]] 2 & 2.2 | [[Combat_Feel_Rules]] 2 & 4 | [[Ref_Nightreign_Attacks]]
+> **Terkait:** [[Animation_VFX_SFX_Workflow]] 2 & 2.2 | [[Combat_Feel_Rules]] 2 & 4
 > **Cara pakai:** patokan **mutu**, bukan gerakan yang ditiru. Jejerkan hasil kita dengan lembar di bawah, lalu isi kartu nilai bagian 3.
 
 ## 1. Yang Terlihat

@@ -1,4 +1,4 @@
-# Klip Idle, Walk, Air semua tool + serangan biasa (acuan: vault Ref_Nightreign_Attacks). python tool_clips.py [Tool ...]
+# Klip Idle, Walk, Air semua tool + serangan biasa (patokan: vault Combat_Feel_Rules 2). python tool_clips.py [Tool ...]
 # Skill (Cleave, Charge, Vault, Pounce, Leap, Sweep) & tembakan Blunderbuss tetap di <tool>_moves.py.
 import json, os, sys
 for k in ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS', 'MKL_NUM_THREADS'): os.environ[k] = '1'   # satu klip satu inti
@@ -40,7 +40,7 @@ def swinging(name, kind):
             A.update(arm(s, k['mid'] + k['amp'] * w(0) - g['lean'], k['out'], k['e0'] + (k['e1'] - k['e0']) * (w(.07) + 1) / 2, inward=16 * lead, wrist=9 * np.sin(2 * np.pi * (p + o - .1)), tilt=k['tilt']))
         return A
     return f
-def hanging(t, T=3.2):   # pose diam dagger: lengan menggantung agak menjauh, siku lembut, bilah meneruskan lengan ke depan-bawah (Nightreign Duchess, Elden Ring, Deepwoken). Dari sendi, seperti swinging()
+def hanging(t, T=3.2):   # pose diam dagger: lengan menggantung agak menjauh, siku lembut, bilah meneruskan lengan ke depan-bawah (seperti Deepwoken). Dari sendi, seperti swinging()
     A = {}; b = lambda lag: np.sin(2 * np.pi * t / T - lag)
     for s, fwd in (('Right', -13.), ('Left', -5.)): A.update(arm(s, fwd + 1.2 * b(.5), 15 + .8 * b(.3), 29 + 2 * b(.9), inward=8, wrist=1.5 * b(1.4), tilt=-36))   # tangan kiri sedikit di depan, seperti kaki kirinya
     return A

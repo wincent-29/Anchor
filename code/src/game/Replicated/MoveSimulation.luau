@@ -107,6 +107,13 @@ local function number(root: BasePart, name: string): number
 	return (get(root, name) or 0) :: number
 end
 
+-- Kaki terkunci di kuda-kuda klip serangan sampai saat ini; sesudahnya boleh melangkah lagi.
+function MoveSimulation.legsFree(state: State): boolean
+	local move = state.Move
+	local freeAt = move.LegsFreeAt or move.CancelAt + Config.Combat.AttackWalk.LegsDelay
+	return move.Walk and not state.Holding and state.Time >= freeAt
+end
+
 function MoveSimulation.isActive(root: BasePart): boolean
 	return (get(root, "MoveId") or "") ~= ""
 end
@@ -314,7 +321,7 @@ local function updateIdle(root: BasePart, humanoid: Humanoid, wanted: string, sp
 	end
 end
 
--- Menyerang sambil berjalan: kaki & pinggul mengikuti langkah, badan atas tetap menyerang (tanpa ini kaki meluncur).
+-- Sesudah pukulannya selesai (legsFree) dan pemain masih berjalan: kaki melangkah lagi, badan atas menyelesaikan klip.
 local function updateStride(humanoid: Humanoid, set: MoveTypes.MoveSet, on: boolean, speed: number)
 	local animator = humanoid:FindFirstChildOfClass("Animator")
 	if not animator or not set.Stride then
@@ -501,7 +508,7 @@ local function step(player: Player, dt: number)
 		return
 	end
 	local striding = state ~= nil
-		and state.Move.Walk == true
+		and MoveSimulation.legsFree(state)
 		and stance == set.Walk
 		and not MoveSimulation.isSideways(root, humanoid)
 	updateStride(humanoid, set, striding, stanceSpeed)
@@ -622,17 +629,32 @@ local function step(player: Player, dt: number)
 			end
 		end
 	end
-	if speed == nil and move.Walk then
+	if speed == nil and MoveSimulation.legsFree(state) then
 		force.Enabled = false
 		return
 	end
-	humanoid.Jump = false
+	-- Kaki terkunci, badan tetap digeser pemain sedikit lebih pelan. Lewat LinearVelocity, bukan Humanoid.WalkSpeed:
+	-- WalkSpeed milik server, jadi mengubahnya di sini membuat prediksi klien meleset.
+	local walk = Vector3.zero
+	if move.Walk then
+		walk = humanoid.MoveDirection * humanoid.WalkSpeed * (move.WalkScale or Config.Combat.AttackWalk.Scale)
+	end
+	if speed ~= nil or not move.Walk then
+		humanoid.Jump = false
+	end
 	-- Dek kapal punya constraint sendiri saat pemain terangkat; selama gerak ini, gerak yang berkuasa.
 	local carry = root:FindFirstChild(ShipSimulation.DeckCarryName)
 	if carry and carry:IsA("LinearVelocity") then
 		carry.Enabled = false
 	end
-	local velocity = ShipSimulation.deckVelocity(root) + direction * (speed or 0)
+	-- Langkah serangan (Motion) mengisi kekurangannya saja, supaya tidak melesat bila pemain memang sedang maju, dan
+	-- dilewati bila pemain sedang mundur, supaya badan tidak tersentak ke depan.
+	local lunge = speed or 0
+	if move.Walk then
+		local ahead = walk:Dot(direction)
+		lunge = if ahead < -WALK_MIN then 0 else math.max(lunge - ahead, 0)
+	end
+	local velocity = ShipSimulation.deckVelocity(root) + walk + direction * lunge
 	force.PlaneVelocity = Vector2.new(velocity.X, velocity.Z)
 	force.Enabled = true
 end

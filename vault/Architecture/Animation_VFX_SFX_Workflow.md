@@ -57,6 +57,7 @@
 | `bash stage/run.sh --blend <Klip lama>` | Klip `.json` lama dibuka di Blender |
 
 - **Rancangan** = `stage/clips/<Klip>.py`: pose kunci pinggul, dada, kepala, kaki, senjata **dengan waktu sendiri-sendiri** (pinggul mulai & berhenti duluan, senjata terakhir). Di antaranya memakai kurva Bezier asli Blender, bukan garis lurus per pose.
+- **Kaki terkunci** ([[Combat_Feel_Rules]] 2.10): kuda-kuda lebar ≤ 0,15 dtk, lalu diam. Kaki yang banyak melangkah terlihat aneh karena badan juga digeser pemain.
 - **Kaki ditulis di dunia**, jadi benar-benar melangkah dan menapak saat badan melaju (`k.travel` = `Motion` di Config, tidak diekspor).
 - **Dada mendahului senjata** juga di pose akhir (dada ±95°, kapak ±45°). Kalau senjata lurus dengan dada, pangkal gagang dan tangan kiri pasti masuk badan.
 - **Asisten pose** (`relax.py`) menggeser tangan, siku, dan sudut senjata sesedikit mungkin, **hanya di pose kunci**, jadi kurvanya tetap bisa diubah tangan.
@@ -202,6 +203,7 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 2026-12-23 | Boarding Axe `v4` | "ketika dia selesai animasi: gerak tangannya juga cacat masih twirling2 gajelas" | Pulang lewat jalan terpendek, diukur (2.8) |
 | 2026-12-23 | Kontrol senjata | "posisi kamera kita shiftlock jadi arah karakter kita bergerak sesuai mouse"; ranged "harus megang tombol tambahan" | [[Combat_Feel_Rules]] 2.9 |
 | 2026-12-23 | Alur animasi | "workflow kita tentang animasi sangat jelek banget, semuanya masih cacat"; "jangan menggunakan video mocap dariku tapi lebih ke blendernya yang jelek" | Animasi dirancang & ditonton di Blender dulu (2.2), satu serangan per persetujuan |
+| 2026-12-23 | Semua tool | "agak aneh terutama pada strike pertama saat jalan"; "dikunci aja, dan kayaknya berlaku untuk semua animasi ketika menyerang"; "agak slow dikit aja jalannya" | Kaki terkunci di satu kuda-kuda selama menyerang, badan melambat ke 75% ([[Combat_Feel_Rules]] 2.10, [[Ref_Locked_Leg_Attacks]]) |
 | 2026-12-23 | Umum | Video tebasan TikTok: "ini adalah ekspektasiku", "bukan berarti semua gerakan mengikuti ini" | [[Ref_Expectation_Slash]] = patokan mutu + kartu nilai |
 
 **Versi yang dikirim**

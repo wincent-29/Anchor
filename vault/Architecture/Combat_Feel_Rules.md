@@ -85,7 +85,7 @@ User menolak versi pertama: *"awkward juga waktu idle megang senjatanya"*, *"wak
 - **Letak senjata mengikuti beratnya:** belati menggantung di samping paha, simetris; kapak & pedang besar di depan dada; tombak & senapan menyilang rendah di depan perut dengan dua tangan.
 - **Setiap tool wajib punya klip jalan sendiri** (`Walk`), seluruh badan: kaki kanan maju bersama tangan kiri, pinggul dan dada berputar berlawanan, badan condong ±13°, senjata ikut bergoyang sedikit **terlambat**. Dilarang menempelkan pose lengan diam di atas jalan bawaan Roblox.
 - **Kecepatan klip = kecepatan badan** (kaki tidak meluncur), dan diputar terbalik saat mundur.
-- **Menyerang sambil berjalan:** kaki tetap melangkah (`Stride`), hanya badan atas yang menyerang.
+- **Menyerang sambil berjalan:** kaki terkunci di kuda-kuda serangan (2.10). Aturan lama "kaki tetap melangkah" **ditolak user**.
 - Melompat, berenang, duduk: hanya lengan (`Air`), kaki memakai gerakan bawaan.
 
 ### 2.8 Bersih dari cacat (wajib, revisi user 2026-12-22)
@@ -107,6 +107,15 @@ Kata user: *"harusnya arah senjatanya juga ikut kerotate"*, *"masih ada yang nem
 
 - Selama terkunci: kamera di atas bahu kanan, bidikan di tengah layar; membidik juga memajukan kamera *(AI)*. Lepas sendiri saat panel/Map terbuka, duduk, berenang, memanjat, tumbang, atau membawa treasure. PC: tahan `Left Alt` untuk kursor *(AI)*.
 - **Bergerak ke samping & serong punya klip kaki sendiri**; dada tetap menghadap bidikan.
+
+### 2.10 Kaki terkunci selama menyerang (wajib, keputusan user 2026-12-23)
+Berlaku untuk **semua serangan semua tool**, seperti [[Ref_Locked_Leg_Attacks]]. Kata user: *"kakinya juga ikut diam agar tidak aneh"*, *"kasi agak slow dikit aja jalannya ketika menyerang"*.
+- **Satu kuda-kuda lebar dan rendah**, tercapai ≤ 0,15 dtk sejak klik, ditahan sampai pukulan selesai. Pinggul ikut berputar bersama dada. Maks satu langkah pendek searah hantaman; tanpa langkah jalan, kaki bersilang, atau lutut memompa.
+- **Pemain tetap bisa bergerak**, dengan kecepatan 75% (`CombatConfig.AttackWalk.Scale`). Per gerak: `WalkScale`.
+- **Kaki bebas lagi 0,15 dtk sesudah `CancelAt`** (`AttackWalk.LegsDelay`, atau `LegsFreeAt` per gerak), supaya combo tidak diselingi langkah: bila pemain masih berjalan, kaki membaur ke langkah dan kecepatannya kembali penuh, sementara badan atas menyelesaikan klip.
+- **Isi ulang senapan bukan serangan:** kaki hanya terkunci saat menembak, lalu boleh melangkah selama mengisi *(AI)*.
+- **Jurus yang berlari/melompat** boleh menggerakkan kaki selama lari/lompatnya, tetapi mulai dan mendarat di kuda-kuda terkunci.
+- Pukulan combo berikutnya mulai dari kuda-kuda akhir pukulan sebelumnya, jadi kaki tidak bolak-balik berdiri.
 
 ## 3. Cahaya Efek (prioritas user)
 > **Revisi user 2026-12-22: *"vfx lightingnya terlalu terang"*.** Efek harus *menerangi*, bukan *menyilaukan*. Patokan terukur: rata-rata terang layar saat jurus **maks ±2× keadaan sebelumnya**, serangan biasa **nyaris tidak berubah**, dan kembali normal ≤ 0,3 dtk.

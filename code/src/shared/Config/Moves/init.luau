@@ -43,7 +43,11 @@ export type Move = {
 	Length: number,
 	FadeIn: number?,
 	FadeOut: number?,
-	Walk: boolean, -- boleh berjalan selama gerak ini
+	-- true = badan tetap bisa digeser pemain, sedikit lebih pelan (CombatConfig.AttackWalk), dengan kaki TERKUNCI di
+	-- kuda-kuda klip ini. false = badan hanya digerakkan Motion.
+	Walk: boolean,
+	WalkScale: number?, -- pengali kecepatan jalan khusus gerak ini (kosong = CombatConfig.AttackWalk.Scale)
+	LegsFreeAt: number?, -- sejak detik ini kaki melangkah lagi & kecepatan kembali penuh (kosong = CancelAt + AttackWalk.LegsDelay)
 	LockAt: number, -- arah serangan terkunci sejak detik ini
 	CancelAt: number, -- mulai detik ini serangan / skill berikutnya diterima
 	SkillCancelAt: number?, -- skill boleh memotong mulai detik ini (kosong = CancelAt)
@@ -72,7 +76,7 @@ export type MoveSet = {
 	Grip: CFrame?, -- letak Handle terhadap tangan (kosong = CFrame.new(0, -0.158, 0))
 	Idle: string?, -- berdiri santai sambil memegang (berulang, seluruh badan)
 	Walk: string?, -- melangkah sambil memegang (berulang, digambar untuk 16 studs/dtk); kosong = jalan bawaan Roblox
-	Stride: string?, -- hanya kaki: dipakai saat gerak yang ber-Walk dilakukan sambil berjalan
+	Stride: string?, -- hanya kaki: melangkah lagi sesudah LegsFreeAt, selama klip serangannya belum habis
 	Air: string?, -- hanya lengan: melompat, berenang, duduk
 	Aim: string?, -- hanya lengan & dada: senjata api selama membidik (shiftlock)
 	Combo: { string }, -- urutan ayunan biasa

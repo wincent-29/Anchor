@@ -1,6 +1,6 @@
 --!strict
 -- Gerak Boarding Axe: 3 pukulan beruntun (ke-3 hantaman dari atas kepala), skill Cleave Down (bacokan lurus ke satu musuh).
--- Arti tiap isian: Moves/init. Waktu = BEATS di assets/animations/stage/clips/BoardingAxe*_v6.py.
+-- Arti tiap isian: Moves/init. Waktu = BEATS di assets/animations/stage/clips/BoardingAxe*_v6.py & *_v7.py (kaki terkunci).
 -- Length Swing3 & CleaveDown lebih pendek daripada klipnya: sisanya membaur ke pose siaga supaya kendali cepat kembali.
 
 local STEEL = Color3.fromRGB(226, 230, 234)
@@ -25,7 +25,7 @@ return {
 	Moves = {
 		-- Bacokan miring, kanan atas ke kiri bawah.
 		Swing1 = {
-			Animation = "rbxassetid://121028234841444",
+			Animation = "rbxassetid://119562343035539",
 			Length = 1.3,
 			FadeIn = 0.08,
 			FadeOut = 0.2,
@@ -48,7 +48,7 @@ return {
 		},
 		-- Ayunan balik naik, kiri bawah ke bahu kanan; ujungnya langsung menjadi ancang-ancang Swing3.
 		Swing2 = {
-			Animation = "rbxassetid://86008009147428",
+			Animation = "rbxassetid://138434150788156",
 			Length = 1.15,
 			FadeIn = 0.14, -- klik telat: kapak yang sudah mulai pulang membaur lembut ke sambungan
 			FadeOut = 0.2,
@@ -71,11 +71,11 @@ return {
 		},
 		-- Diangkat ke atas bahu lalu dihantam ke tanah: lebih sempit, lebih sakit.
 		Swing3 = {
-			Animation = "rbxassetid://74600918181443",
+			Animation = "rbxassetid://118189660504043",
 			Length = 1.3,
 			FadeIn = 0.16,
 			FadeOut = 0.3,
-			Walk = false,
+			Walk = true,
 			LockAt = 0.4,
 			CancelAt = 1.15,
 			Motion = { { From = 0.46, To = 0.7, Distance = 3.5, Ease = 2 } },

@@ -111,7 +111,7 @@ local function updateClips(player: Player, root: BasePart, humanoid: Humanoid, l
 	end
 
 	local wanted, speed = "", 1
-	local attacking = state ~= nil and state.Move.Walk
+	local attacking = state ~= nil and MoveSimulation.legsFree(state) -- sebelum itu kakinya terkunci di klip serangan
 	if not DashSkillSimulation.isActive(root) and (attacking or (locked and not state)) then
 		wanted, speed = legsOf(root, humanoid, attacking or aim ~= nil)
 	end

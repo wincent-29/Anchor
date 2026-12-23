@@ -3,6 +3,13 @@
 -- Design/Entities_and_AI bagian 3). Damage per tool ada di ToolsConfig; musuh di EnemiesConfig. Angka awal *(AI)*.
 
 return {
+	-- Semua serangan yang boleh sambil jalan: kaki terkunci di kuda-kuda klipnya, badan sedikit melambat (user 2026-12-23).
+	-- Per gerak bisa diganti: WalkScale & LegsFreeAt di Config/Moves/<Tool>.
+	AttackWalk = {
+		Scale = 0.75, -- bagian kecepatan jalan biasa (1 = tidak melambat, 0 = berhenti)
+		LegsDelay = 0.15, -- dtk sesudah CancelAt sebelum kaki melangkah lagi, supaya combo tidak terputus langkah
+	},
+
 	-- Peluru meriam (pemain & kapal musuh): melengkung, dihitung server, digambar klien.
 	Cannonball = {
 		Speed = 130, -- kecepatan datar (studs/dtk)

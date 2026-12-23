@@ -50,15 +50,15 @@ local tracks: { [string]: Track } = {
 		Offset = CFrame.new(-0, 0, 1.003, 0.311, -0.951, 0, 0.951, 0.311, 0, -0, 0, 1),
 		Keys = { { 0, 1 }, { 3.2, 1 } },
 	},
-	["rbxassetid://121028234841444"] = { -- BoardingAxeSwing1_v6
+	["rbxassetid://119562343035539"] = { -- BoardingAxeSwing1_v7
 		Offset = CFrame.new(-0, -0, 1.003, 0.311, -0.95, -0, 0.95, 0.311, -0, 0, -0, 1),
 		Keys = { { 0, 1 }, { 1.3, 1 } },
 	},
-	["rbxassetid://86008009147428"] = { -- BoardingAxeSwing2_v6
+	["rbxassetid://138434150788156"] = { -- BoardingAxeSwing2_v7
 		Offset = CFrame.new(-0, -0, 1.012, 0.311, -0.95, -0, 0.95, 0.311, -0, 0, -0, 1),
 		Keys = { { 0, 1 }, { 1.15, 1 } },
 	},
-	["rbxassetid://74600918181443"] = { -- BoardingAxeSwing3_v6
+	["rbxassetid://118189660504043"] = { -- BoardingAxeSwing3_v7
 		Offset = CFrame.new(0, -0, 1.056, 0.311, -0.951, 0, 0.951, 0.311, -0, 0, 0, 1),
 		Keys = { { 0, 1 }, { 1.6, 1 } },
 	},

@@ -1,10 +1,11 @@
 --!strict
--- Meletakkan tangan kiri tepat di gagang senjata: IK dua tulang (bahu, siku, pergelangan) dari pose animasi.
+-- Meletakkan tangan tepat di tempatnya (kiri di gagang, kanan di letak pedang yang dipikul): IK dua tulang (bahu, siku, pergelangan) dari pose animasi.
 -- IKControl bawaan tidak dipakai: di sendi AnimationConstraint ia meleset sampai 1 stud walau gagangnya terjangkau.
 --   local arm = ArmIk.new(character)        nil bila badannya bukan R15 lengkap
 --   ArmIk.solve(arm, offset, weight)        HANYA di dalam BindToSimulation (setelah Animator). Di PreSimulation, dst.
 --                                           tulisannya ditimpa Animator.
 -- `offset` = letak tangan kiri terhadap tangan kanan.
+--   ArmIk.hold(arm, target, weight)         tangan KANAN ke `target` (ruang UpperTorso). Panggil sebelum solve.
 
 local REACH = 0.999 -- lengan tidak pernah lurus sempurna (siku tidak tersentak)
 local EPSILON = 1e-4
@@ -59,16 +60,12 @@ local function swing(part: CFrame, pivot: Vector3, tip: Vector3, goal: Vector3):
 	return CFrame.new(pivot) * rotation(tip - pivot, goal - pivot) * CFrame.new(-pivot) * part
 end
 
-function ArmIk.solve(arm: Arm, offset: CFrame, weight: number)
-	-- Semua di ruang UpperTorso.
-	local rightHand = CFrame.identity
-	for _, joint in arm.Right do
-		rightHand = forward(rightHand, joint)
-	end
-	local shoulderJoint, elbowJoint, wristJoint = arm.Left[1], arm.Left[2], arm.Left[3]
+-- Satu lengan: tangannya ke `target`, sebanyak `weight`. Semua di ruang UpperTorso.
+local function place(joints: { Joint }, target: CFrame, weight: number)
+	local shoulderJoint, elbowJoint, wristJoint = joints[1], joints[2], joints[3]
 	local upper = forward(CFrame.identity, shoulderJoint)
 	local lower = forward(upper, elbowJoint)
-	local hand = forward(lower, wristJoint):Lerp(rightHand * offset, weight)
+	local hand = forward(lower, wristJoint):Lerp(target, weight)
 
 	local shoulder = shoulderJoint.From.CFrame.Position
 	local elbow = (upper * elbowJoint.From.CFrame).Position
@@ -98,6 +95,18 @@ function ArmIk.solve(arm: Arm, offset: CFrame, weight: number)
 	aim(elbowJoint, newUpper, newLower)
 	-- Bila gagangnya di luar jangkauan, tangan berhenti di ujung lengan.
 	aim(wristJoint, newLower, hand + (newWrist - goal))
+end
+
+function ArmIk.hold(arm: Arm, target: CFrame, weight: number)
+	place(arm.Right, target, weight)
+end
+
+function ArmIk.solve(arm: Arm, offset: CFrame, weight: number)
+	local rightHand = CFrame.identity
+	for _, joint in arm.Right do
+		rightHand = forward(rightHand, joint)
+	end
+	place(arm.Left, rightHand * offset, weight)
 end
 
 return ArmIk

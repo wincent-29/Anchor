@@ -34,6 +34,7 @@
   - [[Ref_Combat_VFX_and_SFX_Videos]] — Bedah 3 video VFX & SFX serangan (aturannya sudah di [[Animation_VFX_SFX_Workflow]])
   - [[Ref_Expectation_Slash]] — **Patokan mutu animasi & VFX** (video ekspektasi user) + kartu nilai
   - [[Ref_Locked_Leg_Attacks]] — **Kaki saat menyerang:** terkunci di satu kuda-kuda sementara badan tetap bisa bergerak
+  - [[Ref_Greatsword_Carry]] — **Pose memegang pedang besar:** perbandingan 6 game + patokan lolos (contoh cara riset pose)
   - [[Ref_Nightreign_Attacks]] — **Animasi & VFX semua tool:** waktu, pose, efek, dan cahaya tiap serangan Nightreign + tabel tool kita → serangan acuannya
   - [[Ref_VFX_13_Layers]] — **Semua VFX baru:** 13 lapisan 3D supaya efek tidak gepeng
   - [[Ref_AI_Knight_Combat]] — **AI musuh, guard, Crew AI & efek pukulan:** bergiliran, menutup teman, warna status, suara benturan

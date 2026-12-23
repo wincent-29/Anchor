@@ -47,7 +47,7 @@
 | Ubah kecepatan jalan pemain | `World/WalkSpeed` (jangan menulis `Humanoid.WalkSpeed` langsung) |
 | Letakkan benda ringan di darat atau di dek kapal | `World/Placement` + `PropFactory.makeCarriable` |
 | Damage ke musuh / pemain / HP kapal | `CombatService` / `LifeService:Damage` / `ShipService:ChangeHealth` |
-| Tangan menempel ke benda di semua ukuran avatar | `GameShared/ArmIk.solve` (di dalam `BindToSimulation`) |
+| Tangan menempel ke benda di semua ukuran avatar | `GameShared/ArmIk.solve` (tangan kiri) & `.hold` (tangan kanan) (di dalam `BindToSimulation`) |
 | Tool atau senjata baru | 1 entri di `ToolsConfig.Weapons` (4 tier) + `WeaponOrder` + `ToolLoot` di `IslandContentConfig`; bentuk greybox: `ToolFactory` & `Icons` |
 | Undian tier & jenis tool | `World/ToolRoller` (`stage`, `roll`) |
 | Tool yang dipegang pemain & Active Skill-nya (server & klien) | `GameShared/EquippedTool` (`info`, `skill`) |

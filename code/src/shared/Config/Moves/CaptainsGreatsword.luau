@@ -9,10 +9,10 @@ end
 
 return {
 	Grip = CFrame.new(0, -0.158, -0.7), -- digenggam di tengah gagang (= HOLD di pose_check.py), supaya pommel tidak menembus perut
-	Idle = "rbxassetid://86992317292744",
-	Walk = "rbxassetid://118888381980237",
+	Idle = "rbxassetid://115874879888082",
+	Walk = "rbxassetid://119721023475684",
 	Stride = "rbxassetid://124636069151777",
-	Air = "rbxassetid://129539122245403",
+	Air = "rbxassetid://100151167003404",
 	Combo = { "Slash", "Slash2", "Slash3" },
 	ComboReset = 0.3,
 
@@ -25,8 +25,8 @@ return {
 
 	Moves = {
 		Slash = {
-			Animation = "rbxassetid://77682894761660",
-			Length = 1.4,
+			Animation = "rbxassetid://84115314027202",
+			Length = 1.53,
 			FadeIn = 0.1,
 			Walk = true,
 			LockAt = 0.44,
@@ -47,7 +47,7 @@ return {
 		},
 		-- Sapuan balik kiri ke kanan: lebih cepat keluar karena badan sudah terputar.
 		Slash2 = {
-			Animation = "rbxassetid://130547002471441",
+			Animation = "rbxassetid://95753285088058",
 			Length = 1.3,
 			FadeIn = 0.08,
 			Walk = true,
@@ -69,8 +69,8 @@ return {
 		},
 		-- Penutup: hantaman lurus ke tanah. Lebih sempit, tetapi paling sakit dan paling lama membuat musuh terhuyung.
 		Slash3 = {
-			Animation = "rbxassetid://112454862579234",
-			Length = 1.65,
+			Animation = "rbxassetid://86116515374005",
+			Length = 1.85,
 			FadeIn = 0.08,
 			Walk = true,
 			LockAt = 0.54,
@@ -91,8 +91,8 @@ return {
 			},
 		},
 		Leap = {
-			Animation = "rbxassetid://107870331921633",
-			Length = 1.95,
+			Animation = "rbxassetid://87643260885198",
+			Length = 2.03,
 			FadeIn = 0.1,
 			Walk = false,
 			LockAt = 0.36,
@@ -114,8 +114,8 @@ return {
 			Recast = { From = 1, To = 1.5, Move = "Sweep", MinTier = 4 },
 		},
 		Sweep = {
-			Animation = "rbxassetid://136645332289873",
-			Length = 1.35,
+			Animation = "rbxassetid://131314543645672",
+			Length = 1.5,
 			FadeIn = 0.12,
 			Walk = false,
 			LockAt = 0.36,

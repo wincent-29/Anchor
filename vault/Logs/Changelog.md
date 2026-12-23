@@ -5,6 +5,13 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-23 — Captain's Greatsword Dipikul di Bahu (`v7`) + Riset Pose Jadi Langkah Wajib
+- **Tipe:** revisi user (baru: [[Ref_Greatsword_Carry]], `source/carry_fit.py`, `carry.json`, 5 klip serangan `v7`; diubah: klip diam/jalan/udara greatsword, `ArmIk`, `GripSimulation`, `GripTracks`, `Config/Moves/CaptainsGreatsword`, `pose_check.py`, `rigs.py`, `grip_tracks.py`, `stage/build.py`).
+- **Kata user:** pose diam greatsword masih cacat, jangan disamakan dengan kapak; riset game lain dulu, jangan menebak; tanyakan "apakah normal dilihat pemain?" berulang kali.
+- **Hasil:** pedang bersandar di bahu kanan dengan dua tangan (seperti Nightreign, Elden Ring, Deepwoken). Serangan berangkat dari bahu dan pulang ke bahu. `Length` 4 serangan sedikit lebih panjang untuk jalan pulang; damage, jarak, waktu kena, dan `CancelAt` tidak berubah.
+- **Cacat yang ditemukan sendiri saat uji Play:** pedang melayang 0,84 stud di avatar asli walau pas di boneka; kini tangan kanan ikut ditaruh kode (0,32). Lengan melompat ±20° saat kembali ke bahu dan saat combo bersambung; sudah hilang.
+- **Teruji:** 7 klip lulus `pose_check` di boneka & avatar; Play 1 pemain: diam, jalan, samping, lompat, combo 3, Lion Leap → Sweep. **Belum:** kena musuh sungguhan, 2+ pemain (tangan pemain lain), HP, gamepad, avatar berbentuk lain.
+
 ## 2026-12-23 — Kaki Terkunci Saat Menyerang + Semua Serangan Tool Batch 1 Dibuat Ulang (`v6`/`v7`)
 - **Tipe:** revisi user (baru: `stage/{stance,relegs,sketch,chain}.py`, 14 klip `v6` + 3 klip kapak `v7`, [[Ref_Locked_Leg_Attacks]]; diubah: `MoveSimulation`, `AimSimulation`, `GripSimulation`, `CombatConfig`, `GripTracks`, `Config/Moves/*`, `stage/{build,relax,rig}.py`, `tool_clips.py`, `grip_tracks.py`).
 - **Kata user:** kaki dikunci di semua serangan, jalannya agak lambat, terapkan ke semua tool.
@@ -35,8 +42,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Batas pemeriksa dilonggarkan** (diketahui): putaran pulang +110°, lengan–lengan 0,32 stud, arah bilah pedang dua sisi 42°, ujung bilah di tanah untuk badan avatar −0,84 stud.
 - **Teruji:** 54/54 pemeriksaan (27 klip × 2 badan); direkam di Play: diam, 3 pukulan, langkah 8 arah, skill, kemudi, renang, Alt/Map/tas; tombol `Aim` di simulator iPhone 13; 2 pemain (tangan teman ±0,02 stud dari gagang). **Belum:** HP asli, gamepad, ping tinggi.
 
-## 2026-12-23 — Mode Unlimited Slots di Panel DEV
-- **Tipe:** alat uji (diubah: `HotbarService`, `DevService`, `InventoryActionService`, `EquippedTool`, `MoveSimulation`, `DevPanelController`, `InventoryHudController`, `ToolSkillController`, `GameHudConfig`).
-- **Permintaan user:** slot tanpa batas di panel DEV supaya bisa langsung mencoba tool tanpa `Reset Tools`.
-- **Isi:** tombol `Unlimited Slots` (bagian `TOOLS`): slot bertambah sesuai kebutuhan, semua tier boleh bersamaan, tool yang sudah dimiliki langsung dipegang. Dimatikan = slot 5 ke atas dibuang. Pemain biasa tetap 4 slot.
-- **Teruji (Play 1 pemain):** 32 tool sekaligus, pilih lagi, Reset, ON/OFF, slot tambahan, skill & cooldown slot 5, respawn; 0 error skrip. **Belum:** klik mouse asli, HP, gamepad, 2+ pemain.

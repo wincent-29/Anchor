@@ -77,12 +77,14 @@ Acuan: [[Ref_Nightreign_Attacks]] 2. Waktu per senjata ada di tabelnya; angka 2.
 - **Penembak:** kilat kecil di ujung senjata ±0,5 dtk sebelum tembakan besar lepas. Cocok dengan batas 0,45 dtk di 2.4.
 
 ### 2.7 Berdiri & melangkah sambil memegang tool (wajib, revisi user 2026-12-22)
+> **Pose memegang tidak boleh disalin antar senjata, dan tidak boleh ditebak** (user, 2026-12-23: *"harusnya jangan disamain axe"*, *"jangan langsung menebak bagusnya gimana, riset game lain"*). Lihat dulu cara 3+ game memegang senjata yang sama, tulis patokan lolos, baru rancang ([[Animation_VFX_SFX_Workflow]] 2, langkah 0c). Contoh: [[Ref_Greatsword_Carry]].
+
 User menolak versi pertama: *"awkward juga waktu idle megang senjatanya"*, *"waktu jalan sambil megang senjatanya juga jelek bgt"*. Penyebabnya siku terangkat terus dan lengan beku saat kaki berayun.
 - **Berdiri = santai, bukan siaga.** Siku turun dekat badan, bahu rileks, kaki sedikit terbuka, dada naik-turun pelan (±1°). Pose siaga hanya muncul saat menyerang.
 - **Siku menentukan benar tidaknya genggaman** (revisi user 2026-12-22, tangkapan layar kapak: *"yang ini kenapa masih belum ke fix???"*). Lengan atas maks 60° dari badan saat diam & jalan. Siku setinggi bahu berarti **senjata terpuntir di genggaman**: putar gagangnya, jangan memaksa sikunya.
-- **Senjata berat = selalu dua tangan** (keputusan user 2026-12-23: *"senjata berat mulai sekarang harus dicarry 2hand"*): diam, jalan, dan menyerang. Berlaku untuk kapak, greatsword, tombak, dan semua senjata berat berikutnya. Senjata dipegang di depan dada, miring ke kanan atas. Memikul di bahu dengan satu tangan **tidak dipakai lagi**.
+- **Senjata berat = selalu dua tangan** (keputusan user 2026-12-23: *"senjata berat mulai sekarang harus dicarry 2hand"*): diam, jalan, dan menyerang. Berlaku untuk kapak, greatsword, tombak, dan semua senjata berat berikutnya. Memikul dengan **satu** tangan tidak dipakai lagi.
 - **Tangan kiri benar-benar di gagang**, bukan di ujung atau di udara; jarak kedua tangan ±1 stud. Di game dijaga `GripSimulation` untuk semua ukuran avatar.
-- **Letak senjata mengikuti beratnya:** belati menggantung di samping paha, simetris; kapak & pedang besar di depan dada; tombak & senapan menyilang rendah di depan perut dengan dua tangan.
+- **Letak senjata mengikuti beratnya:** belati menggantung di samping paha, simetris; kapak di depan dada, miring ke kanan atas; **pedang besar bersandar di bahu kanan dengan dua tangan**, ujung ke belakang atas ±33°, pelindung tangan di depan bahu; tombak & senapan menyilang rendah di depan perut dengan dua tangan.
 - **Setiap tool wajib punya klip jalan sendiri** (`Walk`), seluruh badan: kaki kanan maju bersama tangan kiri, pinggul dan dada berputar berlawanan, badan condong ±13°, senjata ikut bergoyang sedikit **terlambat**. Dilarang menempelkan pose lengan diam di atas jalan bawaan Roblox.
 - **Kecepatan klip = kecepatan badan** (kaki tidak meluncur), dan diputar terbalik saat mundur.
 - **Menyerang sambil berjalan:** kaki terkunci di kuda-kuda serangan (2.10). Aturan lama "kaki tetap melangkah" **ditolak user**.

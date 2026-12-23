@@ -3,6 +3,7 @@
 -- sendi, jadi di avatar yang ukurannya lain tangan kiri akan lepas dari gagang; ArmIk menariknya kembali.
 -- Letak & kapan memegang: Config/GripTracks (dibuat assets/animations/source/grip_tracks.py).
 -- LeftHand > Attribute GripWeight (0..1) & GripOffset (terhadap tangan kanan), hanya ditulis di sini.
+-- RightHand > Attribute HoldWeight (0..1) & HoldAt (terhadap UpperTorso): pedang yang dipikul tetap menempel di bahu.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -69,6 +70,51 @@ local function armOf(owner: Player, character: Model): ArmIk.Arm?
 	return arm
 end
 
+-- Senjata yang disandarkan di bahu (GripTracks.Hold): letak & bobot tangan kanan. Bobotnya dihitung ulang tiap langkah dari
+-- pudar klip (bukan disimpan), supaya koreksi server tidak membuat lengan melompat: klip memikul masuk, klip serangan keluar.
+local function holdStep(character: Model, humanoid: Humanoid): Instance?
+	local right = character:FindFirstChild("RightHand")
+	local torso = character:FindFirstChild("UpperTorso")
+	local animator = humanoid:FindFirstChildOfClass("Animator")
+	if not right or not torso or not torso:IsA("BasePart") or not animator then
+		return nil
+	end
+	local carried, attack = 0, 0
+	local hold: CFrame? = nil
+	for _, playing in animator:GetPlayingAnimationTracks() do
+		local animation = playing.Animation
+		local track = animation and GripTracks[animation.AnimationId]
+		if track and track.Hold then
+			carried += playing.WeightCurrent
+			hold = track.Hold
+		elseif playing.Priority == Enum.AnimationPriority.Action3 then
+			attack += playing.WeightCurrent -- dijumlah: di sambungan combo dua klip serangan sedang bergantian
+		end
+	end
+	if hold then
+		right:SetAttribute("HoldAt", hold.Rotation + hold.Position * torso.Size)
+	end
+	right:SetAttribute("HoldWeight", math.min(carried, 1) * (1 - math.min(attack, 1)))
+	return right
+end
+
+-- Pasang bobot & letak yang tersimpan di Attribute kedua tangan ke sendi lengan.
+local function pose(owner: Player, character: Model, left: Instance, right: Instance?)
+	local weight, offset = left:GetAttribute("GripWeight"), left:GetAttribute("GripOffset")
+	if type(weight) ~= "number" or weight <= 0 or typeof(offset) ~= "CFrame" then
+		return
+	end
+	local arm = armOf(owner, character)
+	if not arm then
+		return
+	end
+	local holdWeight, holdAt = right and right:GetAttribute("HoldWeight"), right and right:GetAttribute("HoldAt")
+	if type(holdWeight) == "number" and holdWeight > 0 and typeof(holdAt) == "CFrame" then
+		ArmIk.hold(arm, holdAt, holdWeight)
+	end
+	ArmIk.solve(arm, offset, weight)
+end
+
 local function step(owner: Player, dt: number)
 	local character = owner.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -93,24 +139,16 @@ local function step(owner: Player, dt: number)
 		weight = 0
 	end
 	hand:SetAttribute("GripWeight", weight)
-	local arm = if weight > 0 then armOf(owner, character) else nil
-	if arm then
-		ArmIk.solve(arm, offset, weight)
-	end
+	pose(owner, character, hand, holdStep(character, humanoid))
 end
 
 -- Pemain lain di layar klien: badannya tidak diprediksi, jadi hanya memasang bobot & letak yang sudah dihitung server.
 local function mirror(owner: Player)
 	local character = owner.Character
 	local hand = character and character:FindFirstChild("LeftHand")
-	local weight = hand and hand:GetAttribute("GripWeight")
-	local offset = hand and hand:GetAttribute("GripOffset")
-	if not character or type(weight) ~= "number" or weight <= 0 or typeof(offset) ~= "CFrame" then
-		return
-	end
-	local arm = armOf(owner, character)
-	if arm then
-		ArmIk.solve(arm, offset, weight)
+	local right = character and character:FindFirstChild("RightHand")
+	if character and hand and right then
+		pose(owner, character, hand, right)
 	end
 end
 

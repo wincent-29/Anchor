@@ -4,6 +4,12 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-23 — Mode Unlimited Slots di Panel DEV
+- **Tipe:** alat uji (diubah: `HotbarService`, `DevService`, `InventoryActionService`, `EquippedTool`, `MoveSimulation`, `DevPanelController`, `InventoryHudController`, `ToolSkillController`, `GameHudConfig`).
+- **Permintaan user:** slot tanpa batas di panel DEV supaya bisa langsung mencoba tool tanpa `Reset Tools`.
+- **Isi:** tombol `Unlimited Slots` (bagian `TOOLS`): slot bertambah sesuai kebutuhan, semua tier boleh bersamaan, tool yang sudah dimiliki langsung dipegang. Dimatikan = slot 5 ke atas dibuang. Pemain biasa tetap 4 slot.
+- **Teruji (Play 1 pemain):** 32 tool sekaligus, pilih lagi, Reset, ON/OFF, slot tambahan, skill & cooldown slot 5, respawn; 0 error skrip. **Belum:** klik mouse asli, HP, gamepad, 2+ pemain.
+
 ## 2026-12-22 — Animasi Tool v3: Bebas Tembus, Mata Bilah Ikut Ayunan, Combo Greatsword
 - **Tipe:** revisi user (baru: `pose_fix.py`, `pose_check.py`, `fix_clips.py`; diubah: `pose_kit.py`, `tool_clips.py`, `Config/Moves/*`, `Client/Moves/CaptainsGreatsword`, `AGENTS.md` 2, [[Combat_Feel_Rules]] 2.8 & 8, [[Animation_VFX_SFX_Workflow]] 2.1, 4, 7, [[Content_Workflow]] 2.5).
 - **Kata user:** ayunan kedua kapak salah arah bilah, banyak yang menembus, greatsword tanpa ayunan lanjutan.

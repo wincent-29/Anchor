@@ -18,6 +18,7 @@
 |---|---|---|---|
 | 0 | **Lihat referensinya langsung** (user, 2026-12-22): buka catatan `Ref_*` terkait, lembar frame di `References/Videos/Frames/`, dan gambarnya. **Tool apa pun → [[Ref_Nightreign_Attacks]]**: cari tool-nya di tabel bagian 1, buka lembarnya, pakai waktunya sebagai awal `BEAT`. VFX → [[Ref_VFX_13_Layers]]; pukulan & AI → [[Ref_AI_Knight_Combat]] | Sebutkan ke user: referensi mana, apa yang diambil | — |
 | 0b | **Buka video ekspektasi** user: [[Ref_Expectation_Slash]] (patokan mutu, bukan gerakan yang ditiru) | Kartu nilai bagian 3-nya dipakai di langkah 6b | — |
+| 0c | **Riset senjata yang sama di game lain** (wajib, user 2026-12-23): Nightreign / Elden Ring + game Roblox yang animasinya serius (100 Crimson Nights, Arcane Odyssey, Deepwoken; **bukan** Dead Rails). Tonton per frame: diam, jalan, serang | `Ref_*` berisi tabel perbandingan + **Patokan Lolos** (contoh: [[Ref_Greatsword_Carry]] 3) | Tidak boleh merancang sebelum patokannya ada |
 | 1 | **Interview** (maks 4 pertanyaan): bentuk aksi, keramaian VFX, karakter suara, momen yang paling besar | Brief singkat | **Tunggu jawaban** |
 | 2 | **Lembar ketukan** (bagian 3) | `BEAT` + tabel momen | — |
 | 3 | **Animasi di Blender** (2.2): satu serangan dulu, tanpa SFX dan VFX jadi | `blend/<Klip>.blend` + video 3 kamera | — |
@@ -37,6 +38,8 @@
 2. **Lihat gambarnya berdampingan dengan referensi**, lalu tulis minimal 3 hal yang paling jelek. Pertanyaannya: siluetnya terbaca? sikunya santai? beratnya terasa? ada yang menembus, meluncur, tersentak, atau menyilaukan?
 3. **Perbaiki yang paling jelek, rekam lagi.** Ulangi sampai putaran terakhir tidak menemukan apa-apa lagi.
 4. **Lapor ke user:** apa yang tadinya jelek, apa yang sudah diperbaiki, dan apa yang belum bisa dinilai (suara, HP).
+
+5. **Pertanyaan penutup: "kalau dilihat pemain, apakah ini terlihat normal?"** (user, 2026-12-23). Dijawab dari **Play dengan avatar asli dan kamera pemain**, bukan dari Blender saja, lalu dicocokkan dengan Patokan Lolos. Ada satu "tidak" = belum layak produksi, perbaiki lagi.
 
 **Alat (cepat, ±1 menit per putaran):**
 - **`pose_check.py` dulu, baru mata.** Setiap klip diperiksa di **dua badan**: boneka dan avatar user (`rig_avatar.json`), karena boneka saja pernah meloloskan cacat yang terlihat di game. Mengukur setiap bingkai: putaran liar saat pulang, tangan kiri lepas dari / melewati ujung gagang, senjata/lengan menembus (stud), arah mata bilah terhadap ayunan, siku terangkat & pose goyah saat diam, sendi menyentak, ujung di bawah tanah. Semua klip wajib LULUS sebelum diunggah.
@@ -213,6 +216,7 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 2026-12-23 | Kontrol senjata | "posisi kamera kita shiftlock jadi arah karakter kita bergerak sesuai mouse"; ranged "harus megang tombol tambahan" | [[Combat_Feel_Rules]] 2.9 |
 | 2026-12-23 | Alur animasi | "workflow kita tentang animasi sangat jelek banget, semuanya masih cacat"; "jangan menggunakan video mocap dariku tapi lebih ke blendernya yang jelek" | Animasi dirancang & ditonton di Blender dulu (2.2), satu serangan per persetujuan |
 | 2026-12-23 | Semua tool | "agak aneh terutama pada strike pertama saat jalan"; "dikunci aja, dan kayaknya berlaku untuk semua animasi ketika menyerang"; "agak slow dikit aja jalannya" | Kaki terkunci di satu kuda-kuda selama menyerang, badan melambat ke 75% ([[Combat_Feel_Rules]] 2.10, [[Ref_Locked_Leg_Attacks]]) |
+| 2026-12-23 | Captain's Greatsword, diam | "waktu megangnya masi cacat, harusnya jangan disamain axe"; "jangan langsung menebak bagusnya gimana, riset game lain"; "apakah ini jika dilihat oleh player itu terlihat normal?" | Dipikul di bahu kanan, dua tangan ([[Ref_Greatsword_Carry]]). Riset & patokan jadi langkah wajib (2, 0c); pose tidak disalin antar senjata |
 | 2026-12-23 | Umum | Video tebasan TikTok: "ini adalah ekspektasiku", "bukan berarti semua gerakan mengikuti ini" | [[Ref_Expectation_Slash]] = patokan mutu + kartu nilai |
 
 **Versi yang dikirim**
@@ -227,9 +231,11 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 5 tool batch 1 | `v5` (2026-12-23), senjata berat dua tangan, pulang lurus, langkah samping | Ditolak: "semuanya masih cacat" |
 | Boarding Axe (3 pukulan + Cleave Down) | `v6` (2026-12-23), dibuat di panggung Blender | **Terpasang di Main Game**, menunggu penilaian user. `v5` disimpan sampai `v6` disetujui |
 | Boarding Axe (3 pukulan) | `v7` (2026-12-23), kuda-kuda lebar terkunci, badan atas = `v6` | **Terpasang**, menunggu penilaian user |
-| Dual Dagger, Boarding Pike, Captain's Greatsword, Blunderbuss (semua serangan) | `v6` (2026-12-23), panggung Blender + kaki terkunci | **Terpasang**, menunggu penilaian user |
+| Dual Dagger, Boarding Pike, Blunderbuss (semua serangan) | `v6` (2026-12-23), panggung Blender + kaki terkunci | **Terpasang**, menunggu penilaian user |
+| Captain's Greatsword (diam, jalan, udara, semua serangan) | `v7` (2026-12-23), dipikul di bahu kanan; serangan berangkat dari & pulang ke bahu | **Terpasang**, menunggu penilaian user |
 
 ## 8. File
+- **Senjata yang dipikul:** `source/carry_fit.py <Tool> [benih] [keluaran]` mencari pose yang muat di boneka **dan** avatar → `carry.json` → `tool_clips.py`. Di klip serangan, jalan pulangnya memakai `k.carry(...)`. `pose_check` memeriksa `pelindung` (pelindung tangan ke belakang bahu) dan `melayang` (bilah > 0,4 stud dari bahu). Senjata baru: isi `AIM`, `TURN`, `pose_check.GUARD`.
 - **Panggung Blender:** `animations/stage/` = `rig.py` (badan, kendali, IK), `build.py` (kunci, panggung, ekspor), `relax.py` (asisten pose), `motion_check.py` (ukur rasa), `stance.py` (kuda-kuda), `relegs.py` (ganti kaki saja), `sketch.py` & `chain.py` (tanpa Blender), `run.sh`, `clips/`. Hasil: `blend/`, `previews/`. Penyimpan klip bersama: `source/clip_io.py`.
 - **Tool batch 1:** `animations/source/tool_clips.py` (idle, jalan, serangan biasa, Cleave Down, Lion Leap, Sweep) + `pose_kit.py` + `pose_fix.py` (penyelesai) + `pose_check.py` (pemeriksa) + `pose_sheet.py` (gambar); jurus lain di `<tool>_moves.py` lalu `fix_clips.py`. Cepat: `bash run.sh <Tool|Klip>`. Gambar di badan avatar: `RIG=avatar python pose_sheet.py …`. Setelah unggah: isi `clip_ids.json` → `python grip_tracks.py` (menulis `Config/GripTracks`). Bila letak genggaman berubah, samakan `HOLD` di `pose_check.py`, `off` di `pose_sheet.py`, dan `Grip` di `Config/Moves/<Tool>`.
 - Animasi: `code/assets/animations/source/{r15,cutlass_lunge,cutlass_lunge_preview}.py` → `CutlassLunge.json`, `previews/`; `to_rbxmx.py` → `CutlassSlashDash.rbxmx` (aset `94835917112208`).

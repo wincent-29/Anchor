@@ -2,6 +2,8 @@
 #   tembus  = senjata masuk ke badan/kepala/kaki/lengan, atau tangan masuk ke badan/kepala (stud)
 #   bilah   = saat ujung bergerak cepat: sudut mata bilah terhadap arah ayunan (0 = memotong, 90 = menampar, 180 = punggung duluan)
 #   siku    = saat diam/jalan: lengan atas terangkat dari badan (0 = menggantung, 90 = setinggi bahu)
+#   pelindung = pelindung tangan pedang yang disandarkan ikut lewat ke belakang bahu
+#   melayang = bilah yang disandarkan tidak menyentuh bahu
 #   goyah   = saat diam: putaran tangan terhadap dada dibanding bingkai pertama (napas boleh, berpindah pose tidak)
 #   sentak  = perubahan kecepatan putar sendi antar bingkai (derajat);  tanah = ujung senjata terdalam di bawah tanah
 #   gagang  = tangan kiri melewati ujung gagang (memegang udara) atau menumpuk di tangan kanan
@@ -15,6 +17,7 @@ TOOLS = ('BoardingAxe', 'BoardingPike', 'Blunderbuss', 'CaptainsGreatsword', 'Du
 HOLD = dict(BoardingAxe=(0, 0, .9), CaptainsGreatsword=(0, -.158, -.7))   # letak model terhadap tangan kanan = MoveSet.Grip di Config. Pedang besar digenggam di tengah gagang: pommel panjang dulu masuk ke perut
 EDGE = dict(BoardingAxe='one', CaptainsGreatsword='both', DualDagger='both')   # sisi tajam: -Y saja, atau dua sisi
 TWO = ('BoardingAxe', 'BoardingPike', 'CaptainsGreatsword')   # tangan kiri menjangkau gagang di depan badan: sikunya boleh sedikit lebih naik
+GUARD = dict(CaptainsGreatsword=(-1.15, -1.75))   # letak pelindung tangan di sepanjang senjata
 LIMIT = dict(diam=.13, rapat=.2, serang=.17, bahu=.26, lengan=.32, bilah=35, sentak=50, tanah=-.7, siku=60, goyah=12)   # siku = lengan atas terangkat dari badan (derajat) saat Idle/Walk; diam = Idle/Walk; bahu = tempat senjata bersandar; lengan = lengan/tangan ke badan saat menyerang (rapat seperti ketiak)
 if 'bpy' in sys.modules or '--dump' in sys.argv:
     import bpy
@@ -80,14 +83,21 @@ def report(path, tool, rig='boneka'):
         if a > 1.35 * b + 110: bad.append(f'pulang: senjata berputar {a:.0f} derajat, terpendek {b:.0f}')
     for k, v in sorted(per.items(), key=lambda x: -max(b for _, b in x[1])):
         m = max(v, key=lambda x: x[1])
-        if m[1] > LIMIT['diam' if ('Idle' in name or 'Walk' in name) and k[0] == 's' else 'rapat' if 'Idle' in name or 'Walk' in name else 'bahu' if k == 'senjata>RightUpperArm' else 'serang' if k[0] == 's' else 'lengan'] + more: bad.append(f'{k} {m[1]:.2f} @{m[0]:.2f} ({v[0][0]:.2f}-{v[-1][0]:.2f})')
+        if m[1] > LIMIT['bahu' if tool in GUARD and k in ('senjata>RightUpperArm', 'RightLowerArm>UpperTorso') and ('Idle' in name or 'Walk' in name) else 'diam' if ('Idle' in name or 'Walk' in name) and k[0] == 's' else 'rapat' if 'Idle' in name or 'Walk' in name else 'bahu' if k == 'senjata>RightUpperArm' else 'serang' if k[0] == 's' else 'lengan'] + more: bad.append(f'{k} {m[1]:.2f} @{m[0]:.2f} ({v[0][0]:.2f}-{v[-1][0]:.2f})')
     calm = 'Idle' in name or 'Walk' in name
     if calm:
+        if tool in GUARD:   # senjata yang bersandar di bahu: pelindung tangannya di depan bahu, bukan melintang di tengkuk
+            P = points(tool); P = P[(P[:, 2] < GUARD[tool][0]) & (P[:, 2] > GUARD[tool][1])]; Q = lambda f: ((P @ np.array(f['W']['RightHand'])[:, :3].T + np.array(f['W']['RightHand'])[:, 3]) - np.array(f['W']['UpperTorso'])[:, 3]) @ np.array(f['W']['UpperTorso'])[:, :3]; m = max((float(max((z for x, _, z in Q(f) if x < .85), default=-1)), f['t']) for f in d['frames'])   # hanya di sekitar leher; ujung di luar bahu tidak mengganggu
+            if m[0] > -.3 + 1.3 * more: bad.append(f'pelindung {m[0] + .5:.2f} stud melewati dada depan @{m[1]:.2f}: harus di depan bahu')
+            B = points(tool); B = B[B[:, 2] < GUARD[tool][1] + .05]; w = (0, 0)   # bilahnya bersandar, bukan melayang di atas bahu
+            for f in d['frames'][::6]:
+                H = np.array(f['W']['RightHand']); p = B @ H[:, :3].T + H[:, 3]; g = min(float(np.linalg.norm(np.maximum(np.abs((p - np.array(f['W'][n])[:, 3]) @ np.array(f['W'][n])[:, :3]) - np.array(d['size'][n]) / 2, 0), axis=1).min()) for n in ('UpperTorso', 'RightUpperArm')); w = max(w, (g, f['t']))
+            if w[0] > .4: bad.append(f'melayang: bilah {w[0]:.2f} stud dari bahu @{w[1]:.2f}')
         for s in ('Right', 'Left'):
             m = max((lift(f, s), f['t']) for f in d['frames'])
             G = [np.array(f['W']['UpperTorso'])[:, :3].T @ np.array(f['W'][s + 'Hand'])[:, :3] for f in d['frames']]; g = max(float(np.degrees(np.arccos(np.clip((np.trace(G[0].T @ x) - 1) / 2, -1, 1)))) for x in G)
             if 'Idle' in name and g > LIMIT['goyah']: bad.append(f'goyah {s}: tangan berpindah {g:.0f} derajat saat diam')
-            if m[0] > LIMIT['siku'] + (5 if s == 'Left' and tool in TWO else 0): bad.append(f'siku {s} terangkat {m[0]:.0f} @{m[1]:.2f}')
+            if m[0] > LIMIT['siku'] + (5 if (s == 'Left' and tool in TWO) or tool in GUARD else 0): bad.append(f'siku {s} terangkat {m[0]:.0f} @{m[1]:.2f}')
     if edge and not calm:
         fast = max(edge, key=lambda x: x[2]); m = max((x for x in edge if x[2] > .7 * fast[2]), key=lambda x: x[1])   # hanya saat menebas, bukan saat kembali siaga
         if fast[1] > LIMIT['bilah'] + (7 if EDGE[tool] == 'both' else 0) or m[1] > 55: bad.append(f'BILAH saat tercepat {fast[1]:.0f} @{fast[0]:.2f}; terburuk {m[1]:.0f} @{m[0]:.2f}')

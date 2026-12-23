@@ -17,6 +17,12 @@ export type IslandContent = {
 	Enemies: Counts, -- musuh darat
 	EnemyKinds: { [string]: number }, -- { [EnemyId] = bobot }, lihat EnemiesConfig.Land
 }
+-- Pengganti isi tipe untuk satu prefab pulau; yang kosong memakai angka tipenya.
+export type IslandOverride = {
+	Enemies: Counts?,
+	EnemyKinds: { [string]: number }?,
+	OrderedEnemies: boolean?, -- titik Enemy diisi berurutan (penjaga Beacon dulu), bukan acak
+}
 
 return {
 	-- Aturan Kumulatif: makin tinggi tipenya, makin banyak isinya.
@@ -94,6 +100,22 @@ return {
 			EnemyKinds = { Skeleton = 1 },
 		},
 	} :: { [string]: IslandContent },
+
+	-- Faksi tiap pulau: satu pulau = satu faksi (vault Content_Lists/World_and_Enemies 2 & 4.1). Bobot = jumlah tiap
+	-- spesies di vault. JUMLAH musuh baru dipakai pulau yang layout-nya sudah dibuat; sisanya masih angka tipenya.
+	Islands = {
+		T1_Palms = { Enemies = { [10] = 1 }, EnemyKinds = { Pirate = 1 }, OrderedEnemies = true },
+		T1_Reef = { EnemyKinds = { Drowned = 1 } },
+		T2_Outpost = { EnemyKinds = { Pirate = 1 } },
+		T2_Ruins = { EnemyKinds = { Skeleton = 8, Drowned = 6 } },
+		T2_Harbor = { EnemyKinds = { Drowned = 14, Skeleton = 6 } },
+		T3_Village = { EnemyKinds = { Pirate = 1 } },
+		T3_Temple = { EnemyKinds = { Skeleton = 18, Drowned = 8 } },
+		C2_WreckShoals = { EnemyKinds = { Pirate = 1 } },
+		C2_SalvageCamp = { EnemyKinds = { Pirate = 1 } },
+		C2_BlackmastHold = { EnemyKinds = { Pirate = 1 } },
+		Final_Citadel = { EnemyKinds = { Skeleton = 1, Drowned = 1 } },
+	} :: { [string]: IslandOverride },
 
 	-- Tier tool menurut URUTAN pulau yang dikunjungi kru (keputusan user 2026-12-15), bukan layer.
 	-- Tier 4 tidak pernah ditemukan: hanya dari upgrade (keputusan user 2026-12-22).

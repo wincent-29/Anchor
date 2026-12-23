@@ -168,7 +168,7 @@ return {
 			Type1 = {
 				{ Id = "T1_Cove", Size = Vector3.new(70, 12, 60), Color = Color3.fromRGB(226, 205, 150) },
 				{ Id = "T1_Reef", Size = Vector3.new(60, 10, 80), Color = Color3.fromRGB(216, 200, 140) },
-				{ Id = "T1_Palms", Size = Vector3.new(80, 12, 70), Color = Color3.fromRGB(206, 196, 130) },
+				{ Id = "T1_Palms", Size = Vector3.new(160, 12, 140), Color = Color3.fromRGB(206, 196, 130) },
 			},
 			Type2 = {
 				{ Id = "T2_Outpost", Size = Vector3.new(110, 14, 95), Color = Color3.fromRGB(170, 190, 120) },

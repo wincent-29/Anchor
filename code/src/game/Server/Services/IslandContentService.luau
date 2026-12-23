@@ -113,13 +113,16 @@ local function fill(island: Model, plan: IslandPlanner.Plan): IslandPlanner.Plan
 	local tools = fit(island, "Tool", plan.Tools, IslandPlanner.toolRoom(#toolSpots))
 	ToolDropService:Plan(island, toolPlaces(toolSpots, tools))
 	local layer = island:GetAttribute("Layer") :: number
-	local enemySpots = IslandSpots.shuffled(island, "Enemy")
+	local override = IslandPlanner.override(island:GetAttribute("PrefabId") :: string)
+	local enemySpots = if override.OrderedEnemies
+		then IslandSpots.list(island, "Enemy")
+		else IslandSpots.shuffled(island, "Enemy")
 	local enemies = fit(island, "Enemy", plan.Enemies, #enemySpots)
 	for index = 1, enemies do
 		table.insert(guards, {
 			Island = island,
 			Layer = layer,
-			EnemyId = IslandPlanner.pick(random, content.EnemyKinds),
+			EnemyId = IslandPlanner.pick(random, override.EnemyKinds or content.EnemyKinds),
 			Spot = enemySpots[index],
 			Spawned = false,
 		})
@@ -143,7 +146,9 @@ function IslandContentService:Populate()
 	local total: IslandPlanner.Plan = { Containers = 0, Tools = 0, Marks = 0, Enemies = 0 }
 	for _, island in islands do
 		local layer = island:GetAttribute("Layer") :: number
-		local result = fill(island, planner.next(island:GetAttribute("IslandType") :: string, layer))
+		local islandType = island:GetAttribute("IslandType") :: string
+		local prefabId = island:GetAttribute("PrefabId") :: string
+		local result = fill(island, planner.next(islandType, layer, prefabId))
 		for key, amount in result :: any do
 			(total :: any)[key] += amount
 		end

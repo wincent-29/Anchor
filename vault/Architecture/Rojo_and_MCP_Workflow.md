@@ -69,6 +69,7 @@ Place `design` (`91576221974804`, hanya untuk pengembangan) berisi layout yang *
 |---|---|
 | Data bentuk & letak | `Shared/Config/Plans/FortressPlan` (`Blocks`, `Gates`, `Sites`, `Walls`, `Cracks`, `Places`, `Decor`); Config lain membacanya |
 | Yang diedit user | `Workspace.Design.Fortress`: pusatnya di `(0, 0, 0)`, jadi angka Studio = angka data |
+| Layout pulau | `Workspace.Design.<Nama>` (sekarang `ThreePalms`, di Z -420), data `Plans/<Nama>Plan`. Bola merah = musuh, biru = tool, cokelat = container, kuning = X, hijau = Beacon |
 | Contoh jadi | `Workspace.Design.FortressPreview`: terkunci, hanya untuk dilihat |
 | Alat | `code/src/design` (`push` / `pull` / `preview`) + `code/tools/design_plan.py` |
 
@@ -78,10 +79,12 @@ Place `design` (`91576221974804`, hanya untuk pengembangan) berisi layout yang *
 
 **Saat user bilang "sync":**
 1. Rojo place design harus tersambung: `rojo serve design.project.json --port 34874` (isi port di widget, lalu Connect & Accept).
-2. Di place design: `return require(game.ServerStorage.DesignTools.Fresh)().pull()`. **Tunjukkan daftar perubahan & peringatannya ke user dulu**, kecuali user sudah bilang langsung.
+2. Di place design: `return require(game.ServerStorage.DesignTools.Fresh)().pull("Fortress")` (atau `"ThreePalms"`). **Tunjukkan daftar perubahan & peringatannya ke user dulu**, kecuali user sudah bilang langsung.
 3. Baris JSON-nya → `python tools/design_plan.py Fortress < perubahan.json` (dari `code/`) → `stylua src` → cek `git diff`.
-4. Di place design: `local T = require(game.ServerStorage.DesignTools.Fresh)() T.push(true) T.preview()`, lalu simpan place.
+4. Di place design: `local T = require(game.ServerStorage.DesignTools.Fresh)() T.push("Fortress", true) T.preview()` (pulau: `T.push("ThreePalms", true)` saja), lalu simpan place.
 5. Cek di Main Game: jalur jalan kaki, gerbang, dan meriam ([[Content_Workflow]] 2.4 langkah 3). Bila balok yang dibungkus model berubah, buat ulang modelnya ([[System_Notes]] "Model Fortress").
+
+**Pulau baru:** `Plans/<Nama>Plan` + 1 baris di `IslandPlansConfig` + 1 baris di `TARGETS` (`src/design`). Nama penanda bebas asal unik; titik `Enemy` diisi urut nama (E01 dulu).
 
 **Batasan:** hanya Part kotak, Wedge, dan CornerWedge yang tersimpan; putaran hanya mendatar; warna ikut Attribute `Tone`. Penanda baru perlu didaftarkan di Config-nya. Tanaman bisa digeser, diputar, diubah ukuran, dan digandakan; jenis baru perlu masuk generator.
 **Jangan** mengubah `FortressPlan` dengan tangan selagi ada editan yang belum ditarik: `pull()` akan menolak.

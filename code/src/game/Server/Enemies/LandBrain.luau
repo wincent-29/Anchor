@@ -3,8 +3,8 @@
 -- Sasaran = pemain & kru AI (Enemies/Targets).
 -- Alur: berkeliaran dekat titik asal -> sasaran di pulau yang sama dalam DetectRange -> kejar -> ancang-ancang
 -- (Attribute Model "Attacking") -> pukul bila pemain masih dalam jangkauan -> cooldown. Pulang bila lewat LeashRange.
--- Di Fortress (enemy.Route terisi) musuh menyerbu: tanpa batas jarak pulang, mengejar lewat jalur Enemies/Route, dan
--- menghancurkan gerbang tertutup yang menghalangi (Enemies/Barriers). Tanpa sasaran, ia menjebol gerbang terdekat.
+-- Di medan bertingkat (enemy.Route terisi) musuh mengejar & pulang lewat jalur Enemies/Route.
+-- Di Fortress (enemy.Siege) musuh menyerbu: tanpa batas jarak pulang, dan menghancurkan gerbang tertutup yang menghalangi (Enemies/Barriers). Tanpa sasaran, ia menjebol gerbang terdekat.
 -- Semua tujuan gerak dijepit di dalam Part "Ground" pulau dikurangi EdgeMargin (tidak jatuh ke laut).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -49,7 +49,8 @@ export type Enemy = {
 	StuckPos: Vector3,
 	StuckTime: number,
 	Asleep: boolean,
-	Route: Route.Route?, -- hanya di Fortress
+	Route: Route.Route?, -- hanya di medan bertingkat (Fortress, pulau ber-layout)
+	Siege: boolean, -- di Fortress: menyerbu tanpa pulang & menjebol gerbang
 	AlertUntil: number, -- baru diserang: mengejar walau di luar DetectRange (tetap dibatasi LeashRange)
 	StaggerUntil: number, -- tersentak: diam & serangannya batal
 	Knock: Knock.Active?, -- sedang terdorong
@@ -166,7 +167,7 @@ end
 
 local function pickTarget(enemy: Enemy, candidates: { Candidate }, now: number): Candidate?
 	local definition = enemy.Definition
-	local sieging = enemy.Route ~= nil
+	local sieging = enemy.Siege
 	local detectRange = if sieging or now < enemy.AlertUntil then math.huge else definition.DetectRange
 	local position = enemy.Root.Position
 	local keep: Candidate? = nil
@@ -200,6 +201,16 @@ local function wander(enemy: Enemy, now: number)
 		enemy.WanderUntil = now + random:NextNumber(LandSpawn.WanderPause.Min, LandSpawn.WanderPause.Max)
 	end
 	local point = enemy.WanderPoint
+	-- Terpisah dari tempat asalnya (habis mengejar / jatuh dari teras): pulang lewat jalur, bukan lurus ke dinding.
+	local route, position = enemy.Route, enemy.Root.Position
+	if route and not enemy.Siege then
+		local home = enemy.Home
+		local drop = math.abs(position.Y - enemy.Definition.BodySize.Y / 2 - home.Y)
+		if flatDistance(position, home) > LandSpawn.WanderRadius * 1.5 or drop > LandSpawn.HomeHeight then
+			moveTo(enemy, Route.follow(route, position, home, now) or home, definition.WalkSpeed, now)
+			return
+		end
+	end
 	if point and flatDistance(point, enemy.Root.Position) > 1.5 then
 		moveTo(enemy, point, definition.WalkSpeed * LandSpawn.WanderSpeedRatio, now)
 	else
@@ -213,7 +224,7 @@ type Strike = { Position: Vector3, Damage: (amount: number) -> () }
 -- Yang bisa dipukul sekarang: gerbang tertutup di depan, atau sasaran dalam jangkauan.
 local function findStrike(enemy: Enemy, target: Candidate?, heading: Vector3?, reach: number): Strike?
 	local position = enemy.Root.Position
-	if enemy.Route and heading then
+	if enemy.Siege and heading then
 		local barrier = Barriers.ahead(position, heading, reach)
 		if barrier then
 			return { Position = barrier.Part.Position, Damage = barrier.Damage }
@@ -251,7 +262,7 @@ function LandBrain.think(enemy: Enemy, candidates: { Candidate }, now: number)
 
 	-- Pulang: lewat LeashRange dari titik asal.
 	local route = enemy.Route
-	if not route and not enemy.Returning and flatDistance(position, enemy.Home) > definition.LeashRange then
+	if not enemy.Siege and not enemy.Returning and flatDistance(position, enemy.Home) > definition.LeashRange then
 		enemy.Returning = true
 		enemy.Target = nil
 		setAttacking(enemy, false)
@@ -261,7 +272,8 @@ function LandBrain.think(enemy: Enemy, candidates: { Candidate }, now: number)
 			enemy.Returning = false
 			enemy.MoveGoal = nil
 		else
-			moveTo(enemy, enemy.Home, definition.WalkSpeed, now)
+			local step = if route then Route.follow(route, position, enemy.Home, now) else nil
+			moveTo(enemy, step or enemy.Home, definition.WalkSpeed, now)
 			checkStuck(enemy, now)
 			return
 		end
@@ -270,10 +282,10 @@ function LandBrain.think(enemy: Enemy, candidates: { Candidate }, now: number)
 	local target = pickTarget(enemy, candidates, now)
 	enemy.Target = if target then target.Key else nil
 
-	-- Arah yang dituju: sasaran, atau titik jalur berikutnya di Fortress.
+	-- Arah yang dituju: sasaran, atau titik jalur berikutnya di medan bertingkat.
 	local heading: Vector3? = if target then target.Root.Position else nil
 	if route then
-		local nearest = if heading then nil else Barriers.nearest(position)
+		local nearest = if heading or not enemy.Siege then nil else Barriers.nearest(position)
 		local goal = heading or (nearest and nearest.Part.Position)
 		heading = if goal then Route.follow(route, position, goal, now) or goal else nil
 	end

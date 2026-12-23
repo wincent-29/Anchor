@@ -14,8 +14,28 @@
 -- "EnemySpot",
 -- Attachment itu yang dipakai untuk jenis tersebut dan daftar di sini diabaikan.
 
+local IslandPlans = require(script.Parent.IslandPlansConfig)
+
 export type Spot = { number }
 export type Layout = { [string]: { Spot } }
+
+-- Pulau yang punya layout (IslandPlansConfig): titiknya ikut penanda di place design, urut menurut nama.
+local function fromPlan(plan: any): Layout
+	local layout: Layout = {}
+	for _, kind in { "Tool", "Container", "Mark", "Enemy" } do
+		local ids = {}
+		for id in plan[kind] do
+			table.insert(ids, id)
+		end
+		table.sort(ids)
+		layout[kind] = {}
+		for _, id in ids do
+			local position = plan[kind][id].Position
+			table.insert(layout[kind], { position.X, position.Z })
+		end
+	end
+	return layout
+end
 
 local layouts: { [string]: Layout } = {
 	T1_Cove = {
@@ -80,38 +100,6 @@ local layouts: { [string]: Layout } = {
 			{ -13, 21 },
 			{ 10, -29 },
 			{ -21, 0 },
-		},
-	},
-	T1_Palms = {
-		Tool = {
-			{ 31, -15 },
-			{ -32, 6 },
-			{ 6, 26 },
-			{ -11, -15 },
-			{ 26, 9 },
-		},
-		Container = {
-			{ 30, -27 },
-			{ -12, 2 },
-			{ 2, -23 },
-			{ -6, 26 },
-			{ 8, 0 },
-			{ 17, -16 },
-			{ -24, -8 },
-			{ -19, 17 },
-			{ 31, 23 },
-			{ 2, 13 },
-		},
-		Mark = {
-			{ 30, -3 },
-			{ -31, 27 },
-			{ -28, -25 },
-		},
-		Enemy = {
-			{ 1, -10 },
-			{ 16, 7 },
-			{ -9, 14 },
-			{ -17, -25 },
 		},
 	},
 	T2_Outpost = {
@@ -483,7 +471,11 @@ local layouts: { [string]: Layout } = {
 }
 
 -- Pulau Chained Island masih greybox: memakai titik pulau biasa yang ukurannya sama.
-layouts.C1_NeedleRock = layouts.T1_Palms
+for prefabId, plan in IslandPlans.Plans do
+	layouts[prefabId] = fromPlan(plan)
+end
+
+layouts.C1_NeedleRock = layouts.T1_Cove
 layouts.C1_StarObservatory = layouts.T3_Temple
 layouts.C1_LastBearing = layouts.T2_Ruins
 layouts.C2_WreckShoals = layouts.T1_Reef

@@ -13,9 +13,14 @@ local ContentConfig = Config.IslandContent
 local FIRST_ISLAND_LAYER = Config.World.Map.FirstIslandLayer
 
 export type Plan = { Containers: number, Tools: number, Marks: number, Enemies: number }
-export type Planner = { next: (islandType: string, layer: number) -> Plan }
+export type Planner = { next: (islandType: string, layer: number, prefabId: string) -> Plan }
 
 local IslandPlanner = {}
+
+-- Isi khusus satu prefab pulau (kosong bila mengikuti tipenya).
+function IslandPlanner.override(prefabId: string): ContentTypes.IslandOverride
+	return ContentConfig.Islands[prefabId] or {}
+end
 
 -- Undi satu kunci dari { [kunci] = bobot }.
 function IslandPlanner.pick<K>(random: Random, weights: { [K]: number }): K
@@ -76,7 +81,7 @@ function IslandPlanner.new(random: Random, mode: string?, players: number): Plan
 	local modeBias = if mode then biasConfig.Mode[mode] or 0 else 0
 
 	local planner = {}
-	function planner.next(islandType: string, layer: number): Plan
+	function planner.next(islandType: string, layer: number, prefabId: string): Plan
 		local content = ContentConfig.Types[islandType]
 		local base = modeBias + (layer - FIRST_ISLAND_LAYER) * biasConfig.PerLayer - sessionLuck * biasConfig.Session
 		local containers, containerLuck = rollCount(random, content.Containers, base)
@@ -85,8 +90,9 @@ function IslandPlanner.new(random: Random, mode: string?, players: number): Plan
 		local marks, markLuck = rollCount(random, content.Marks, rewardBias)
 		sessionLuck = math.clamp(sessionLuck + (containerLuck + toolLuck + markLuck) / 3, -1, 1)
 		-- Musuh: mode sulit & layer luar condong banyak; tidak dipengaruhi keberuntungan sesi.
+		local enemyCounts = IslandPlanner.override(prefabId).Enemies or content.Enemies
 		local enemies, _, averageEnemies =
-			rollCount(random, content.Enemies, (layer - FIRST_ISLAND_LAYER) * biasConfig.PerLayer - modeBias)
+			rollCount(random, enemyCounts, (layer - FIRST_ISLAND_LAYER) * biasConfig.PerLayer - modeBias)
 		-- Setelah keberuntungan sesi dihitung, supaya tambahan karena ukuran kru tidak dianggap beruntung.
 		tools += CrewScaling.extraTools(random, averageTools, players, Config.CrewScaling)
 		enemies += CrewScaling.extraEnemies(random, averageEnemies, players, Config.CrewScaling)

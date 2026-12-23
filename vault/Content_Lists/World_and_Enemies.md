@@ -51,7 +51,7 @@ Tidak ada guard di Tipe 1.
 
 | ID Prefab | Nama | Suasana · Landmark | Kunci Beacon | Ciri khas | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `T1_Palms` | **Three Palms** | Tropis Cerah · 3 palem raksasa | Guarded: 6 Pirate berjaga, 4 lagi keluar dari balik batu saat didekati | X selalu di bawah salah satu palem; bayangan palem menunjuk yang benar | `[ ] Draft` |
+| `T1_Palms` | **Three Palms** | Tropis Cerah · 3 palem raksasa | Guarded: 6 Pirate berjaga, 4 lagi keluar dari balik batu saat didekati | X selalu di bawah salah satu palem; bayangan palem menunjuk yang benar | `[/] Greybox` (layout polos) |
 | `T1_CrabRock` | **Crab Rock** | Karang Kapur · batu mirip kepiting | Guarded: Drowned mengepung monolith | Drowned bersembunyi di pasir basah, terlihat dari gelembungnya | `[ ] Draft` |
 | `T1_MossyHollow` | **Mossy Hollow** | Hutan Berkabut · batang pohon raksasa berongga | Guarded: Skeleton bangkit dari sela akar di sekitar monolith | Batang berongga = jalan memutar untuk menyergap dari belakang | `[ ] Draft` |
 | `T1_GullsPerch` | **Gull's Perch** | Tebing Dingin · pilar penuh sarang camar | Guarded: monolith di puncak, jalur naiknya dijaga | Camar beterbangan bila ada Pirate di dekatnya; penembaknya di langkan | `[ ] Draft` |
@@ -176,8 +176,8 @@ Selalu ada **1 guard** untuk Fortress ([[Entities_and_AI]] 1.2).
 | Spesies | Ciri khas | Mudah (60 HP) | Sedang (110 HP) | Sulit (180 HP) | Melee | Ranged | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Skeleton** | Seimbang, musuh dasar | `Skeleton` | Armored Skeleton | Ancient Skeleton | Pedang berkarat | Musket tua, jarak jauh | `[/] Greybox` (hanya `Skeleton` melee) |
-| **Drowned** | Lambat, sulit dipentalkan | Drowned | Barnacled Drowned | Abyssal Drowned | Jangkar, hantaman berat | Lemparan harpun | `[ ] Draft` |
-| **Pirate** | Cepat, menerjang lalu mundur | Deckhand | Marauder | Corsair | Cutlass | Flintlock sambil bergerak | `[ ] Draft` |
+| **Drowned** | Lambat, sulit dipentalkan | Drowned | Barnacled Drowned | Abyssal Drowned | Jangkar, hantaman berat | Lemparan harpun | `[/] Greybox` (melee, subspesies mudah) |
+| **Pirate** | Cepat, menerjang lalu mundur | Deckhand | Marauder | Corsair | Cutlass | Flintlock sambil bergerak | `[/] Greybox` (melee, subspesies mudah) |
 
 - **Subspesies harus terbaca dari jauh:** mudah = polos; sedang = zirah sebagian, combo lebih panjang atau isi ulang lebih cepat; sulit = zirah penuh berwarna mencolok + satu serangan khusus.
 - **Drowned ramah anak:** kulit kebiruan, rumput laut, teritip, mata menyala; tanpa luka atau darah.

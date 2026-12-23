@@ -19,6 +19,7 @@ export type LandEnemy = {
 	Color: Color3,
 	HeadColor: Color3,
 	BodySize: Vector3,
+	KnockTaken: number?, -- pengali jarak dorongan yang diterima (bawaan 1)
 }
 
 export type ShipEnemy = {
@@ -56,9 +57,44 @@ return {
 			LeashRange = 70,
 			Gold = 10,
 			LootChance = 0.5,
-			Color = Color3.fromRGB(232, 228, 212),
+			Color = Color3.fromRGB(240, 240, 236), -- greybox: putih = Skeleton, hijau = Drowned, merah = Pirate (user)
 			BodySize = Vector3.new(2, 3, 1),
-			HeadColor = Color3.fromRGB(246, 242, 226),
+			HeadColor = Color3.fromRGB(255, 255, 252),
+		},
+		-- Lambat, pukulan berat, sulit dipentalkan.
+		Drowned = {
+			DisplayName = "Drowned",
+			Health = 60,
+			WalkSpeed = 9,
+			Damage = 16,
+			AttackRange = 5,
+			AttackWindup = 0.65,
+			AttackCooldown = 1.8,
+			DetectRange = 34,
+			LeashRange = 70,
+			Gold = 10,
+			LootChance = 0.5,
+			Color = Color3.fromRGB(58, 150, 84),
+			BodySize = Vector3.new(2.3, 3, 1.2),
+			HeadColor = Color3.fromRGB(96, 190, 118),
+			KnockTaken = 0.4,
+		},
+		-- Cepat, pukulan ringan dengan jeda lebih pendek.
+		Pirate = {
+			DisplayName = "Pirate",
+			Health = 60,
+			WalkSpeed = 14,
+			Damage = 10,
+			AttackRange = 5,
+			AttackWindup = 0.4,
+			AttackCooldown = 1.2,
+			DetectRange = 42,
+			LeashRange = 70,
+			Gold = 10,
+			LootChance = 0.5,
+			Color = Color3.fromRGB(184, 40, 40),
+			BodySize = Vector3.new(2, 3, 1),
+			HeadColor = Color3.fromRGB(224, 92, 84),
 		},
 	} :: { [string]: LandEnemy },
 
@@ -103,7 +139,8 @@ return {
 	-- Musuh baru dibuat saat layernya terbuka, dicicil satu per satu supaya server tidak tersendat.
 	LayerRelease = { Interval = 0.05 }, -- dtk antar musuh
 
-	-- Musuh darat di Fortress: mencari jalur sendiri dan menghancurkan gerbang yang menghalangi.
+	-- Pencarian jalur musuh darat di medan bertingkat (Fortress & pulau yang punya layout). Di Fortress musuh juga
+	-- menyerbu: tanpa batas jarak pulang dan menghancurkan gerbang yang menghalangi.
 	Siege = {
 		AgentRadius = 1.5,
 		AgentHeight = 5,
@@ -111,7 +148,7 @@ return {
 		RepathDistance = 6, -- sasaran bergeser sejauh ini = cari jalur lagi
 		RefreshSeconds = 4, -- cari ulang walau sasaran diam (gerbang bisa dibuka / hancur)
 		WaypointReach = 2,
-		WaypointHeight = 3,
+		WaypointHeight = 4.5, -- jalur di bibir tanjakan bisa 2 stud di bawah lantai; harus tetap < beda tinggi dua teras
 		BeachRaid = { EnemyId = "Skeleton", Count = 4, Distance = 88, Spread = 5 }, -- tombol uji di panel DEV
 	},
 
@@ -123,6 +160,7 @@ return {
 		EdgeMargin = 4, -- tidak berjalan lebih dekat dari ini ke tepi pulau (studs)
 		WanderRadius = 8, -- berkeliaran sejauh ini dari titik asal (studs)
 		WanderSpeedRatio = 0.4, -- kecepatan berkeliaran (fraksi WalkSpeed)
+		HomeHeight = 3, -- beda tinggi dari titik asal yang dianggap teras lain: pulang dulu lewat jalur (studs)
 		WanderPause = { Min = 2, Max = 5 }, -- jeda antar titik keliaran (dtk)
 		StuckSeconds = 1, -- dianggap macet bila tidak maju sejauh StuckDistance selama ini
 		StuckDistance = 1,

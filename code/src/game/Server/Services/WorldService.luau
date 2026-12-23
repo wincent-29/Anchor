@@ -16,6 +16,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
 local MapGenerator = require(script.Parent.Parent.Map.MapGenerator)
 local FortressLayout = require(script.Parent.Parent.World.FortressLayout)
+local IslandLayout = require(script.Parent.Parent.World.IslandLayout)
 local Monolith = require(script.Parent.Parent.World.Monolith)
 local Seabed = require(script.Parent.Parent.World.Seabed)
 local SwimSimulation = require(ReplicatedStorage.GameShared.SwimSimulation)
@@ -70,14 +71,14 @@ local function landmass(name: string, pivot: CFrame, size: Vector3, color: Color
 end
 
 -- Monolith Beacon (World/Monolith). Logika menyalakannya di BeaconService (Tag "Beacon").
-local function addBeacon(model: Model, layer: number, isFinal: boolean, offset: Vector3?)
+local function addBeacon(model: Model, layer: number, isFinal: boolean, offset: Vector3?, tint: Color3?)
 	local ground = model.PrimaryPart :: BasePart
 	-- Agak ke pinggir agar tidak menutupi tengah pulau.
 	local inset = math.min(ground.Size.X, ground.Size.Z) * 0.25
 	local foot = offset or Vector3.new(inset, 0, inset)
 	local beacon = Monolith.build(model, ground.CFrame * CFrame.new(foot + Vector3.new(0, ground.Size.Y / 2, 0)), {
 		Scale = if isFinal then BeaconConfig.FinalScale else 1,
-		Tint = if offset then BeaconConfig.FortressTint else BeaconConfig.StoneTint,
+		Tint = tint or BeaconConfig.StoneTint,
 		IsFinal = isFinal,
 	})
 	beacon:SetAttribute("Layer", layer)
@@ -128,7 +129,8 @@ local function buildMap(mode: string)
 				-- Untuk kabut klien: pulau jauh belum ter-streaming, tetapi Attribute model selalu ada.
 				model:SetAttribute("Center", Vector3.new(center.X, WorldConfig.SeaLevel, center.Z))
 				model:SetAttribute("Size", prefab.Size)
-				addBeacon(model, cell.Layer, cell.IslandType == "Final")
+				addBeacon(model, cell.Layer, cell.IslandType == "Final", IslandLayout.beaconOffset(prefab.Id))
+				IslandLayout.build(model, prefab.Id)
 				Seabed.addFoot(model, pivot, prefab.Size)
 				model.Parent = landmasses
 			end
@@ -163,7 +165,7 @@ function WorldService:Init()
 	fortress:SetAttribute("R", 0)
 	fortress:SetAttribute("Layer", 1)
 	fortress:SetAttribute("Kind", "Fortress")
-	addBeacon(fortress, 1, false, WorldConfig.Fortress.BeaconOffset)
+	addBeacon(fortress, 1, false, WorldConfig.Fortress.BeaconOffset, BeaconConfig.FortressTint)
 	FortressLayout.build(fortress)
 	local footConfig = WorldConfig.Seabed.Foot
 	local footSize = Vector3.new(footConfig.FortressWidth, 0, footConfig.FortressWidth)

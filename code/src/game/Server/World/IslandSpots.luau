@@ -7,6 +7,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local LayoutTypes = require(ReplicatedStorage.Shared.Config.IslandLayoutsConfig)
 
+local Surface = require(script.Parent.Surface)
+
 local IslandSpots = {}
 
 IslandSpots.Kinds = { "Tool", "Container", "Mark", "Merchant", "Enemy" }
@@ -66,8 +68,13 @@ function IslandSpots.list(island: Model, kind: string): { CFrame }
 		return result
 	end
 	local ground = island.PrimaryPart :: BasePart
+	local layered = island:FindFirstChild("Layout") ~= nil
 	for _, spot in IslandSpots.layout(island)[kind] do
-		table.insert(result, ground.CFrame * CFrame.new(spot[1], ground.Size.Y / 2, spot[2]))
+		local cframe = ground.CFrame * CFrame.new(spot[1], ground.Size.Y / 2, spot[2])
+		if layered then -- naik ke teras di titik itu
+			cframe = cframe.Rotation + Surface.find(ground, cframe.Position)
+		end
+		table.insert(result, cframe)
 	end
 	return result
 end

@@ -1,9 +1,10 @@
 --!strict
 -- Alat place "design" (mode Edit, dijalankan agen). Cara pakai: vault Rojo_and_MCP_Workflow bagian 5.
---   push(force?) : Config/Plans -> Workspace.Design.<Nama>. Menolak bila ada editan yang belum disinkronkan.
---   pull()       : editan -> daftar perubahan yang terbaca + JSON untuk tools/design_plan.py.
---   preview()    : susun ulang Fortress jadi (model 3D) di sebelahnya, terkunci, hanya untuk dilihat.
--- Kontrak: Workspace.Design.Fortress > Folder "Blocks", "Decor", dan satu Folder per jenis penanda (Gates, Sites, ...).
+--   push(nama, force?) : Config/Plans -> Workspace.Design.<nama>. Menolak bila ada editan yang belum disinkronkan.
+--   pull(nama)         : editan -> daftar perubahan yang terbaca + JSON untuk tools/design_plan.py <nama>.
+--   preview()          : susun ulang Fortress jadi (model 3D) di sebelahnya, terkunci, hanya untuk dilihat.
+-- `nama` = kunci TARGETS di bawah ("Fortress", "ThreePalms", ...). Push satu layout tidak menyentuh layout lain.
+-- Kontrak: Workspace.Design.<nama> > Folder "Blocks", "Decor", dan satu Folder per jenis penanda (Gates, Enemy, ...).
 
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,20 +12,19 @@ local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local Plan = require(ReplicatedStorage.Shared.Config.Plans.FortressPlan) :: any
 local FortressLayout = require(ServerStorage.DesignWorld.FortressLayout)
 local GateLeaves = require(ServerStorage.DesignWorld.GateLeaves)
 local PlanDiff = require(script.PlanDiff)
 local PlanParts = require(script.PlanParts)
 
-local TOP = CFrame.identity -- pusat permukaan tanah = titik (0, 0, 0): angka di Studio sama dengan angka di data
 local PREVIEW_TOP = CFrame.new(340, 0, 0)
 local SEA_LEVEL = -4
-local SEA_SIZE = Vector3.new(1100, 1, 700)
+local SEA_SIZE = Vector3.new(1100, 1, 1100)
+local SEA_CENTER = Vector3.new(170, 0, -200)
 local SEA_COLOR = Color3.fromRGB(92, 168, 190)
 local TITLE = { Height = 95, MaxDistance = 2000, Lines = 4 }
 
-local MARKERS: { [string]: Color3 } = {
+local FORTRESS_MARKERS: { [string]: Color3 } = {
 	Gates = Color3.fromRGB(255, 150, 60),
 	Sites = Color3.fromRGB(255, 215, 80),
 	Walls = Color3.fromRGB(120, 200, 255),
@@ -32,6 +32,64 @@ local MARKERS: { [string]: Color3 } = {
 	Places = Color3.fromRGB(120, 230, 130),
 	Barrels = Color3.fromRGB(150, 90, 50),
 }
+local ISLAND_MARKERS: { [string]: Color3 } = {
+	Places = Color3.fromRGB(120, 230, 130), -- Beacon
+	Enemy = Color3.fromRGB(255, 90, 90),
+	Tool = Color3.fromRGB(80, 170, 255),
+	Container = Color3.fromRGB(150, 90, 50),
+	Mark = Color3.fromRGB(255, 215, 80),
+}
+
+type Target = {
+	Name: string,
+	Module: ModuleScript,
+	Top: CFrame, -- pusat permukaan tanah. Fortress di (0, 0, 0): angka di Studio sama dengan angka di data
+	Size: Vector3,
+	Tones: { [string]: Color3 },
+	Markers: { [string]: Color3 },
+}
+
+local Plans = ReplicatedStorage.Shared.Config.Plans
+
+local function prefabSize(prefabId: string): Vector3
+	for _, pool in Config.World.Map.Prefabs do
+		for _, prefab in pool do
+			if prefab.Id == prefabId then
+				return prefab.Size
+			end
+		end
+	end
+	error(`Prefab {prefabId} tidak ada di WorldConfig`)
+end
+
+local function island(name: string, prefabId: string, top: CFrame): Target
+	return {
+		Name = name,
+		Module = Plans:FindFirstChild(`{name}Plan`) :: ModuleScript,
+		Top = top,
+		Size = prefabSize(prefabId),
+		Tones = Config.IslandPlans.Tones,
+		Markers = ISLAND_MARKERS,
+	}
+end
+
+-- Pulau baru: satu baris di sini (deret Z -420) + IslandPlansConfig.
+local TARGETS: { [string]: Target } = {
+	Fortress = {
+		Name = "Fortress",
+		Module = Plans.FortressPlan,
+		Top = CFrame.identity,
+		Size = Config.World.Fortress.Size,
+		Tones = Config.FortressLayout.Tones,
+		Markers = FORTRESS_MARKERS,
+	},
+	ThreePalms = island("ThreePalms", "T1_Palms", CFrame.new(0, 0, -420)),
+}
+
+local function targetOf(name: string): (Target, any)
+	local target = assert(TARGETS[name], `Layout "{name}" tidak dikenal`)
+	return target, require(target.Module) :: any
+end
 
 local DesignTools = {}
 
@@ -67,8 +125,8 @@ local function slab(name: string, size: Vector3, topAt: CFrame, color: Color3, p
 	return part
 end
 
-local function ground(top: CFrame, title: string, parent: Instance): Part
-	local part = slab("Ground", Config.World.Fortress.Size, top, Config.FortressLayout.Tones.Beach, parent)
+local function ground(top: CFrame, size: Vector3, title: string, parent: Instance): Part
+	local part = slab("Ground", size, top, Config.FortressLayout.Tones.Beach, parent)
 	local WorldLabel = require(ServerStorage.DesignWorld.WorldLabel)
 	WorldLabel.create(part, title, TITLE)
 	return part
@@ -94,8 +152,10 @@ local function show(value: any): string
 end
 
 -- { data untuk JSON, baris yang terbaca, peringatan }
-local function compare(): ({ [string]: any }, { string }, { string })
-	local design = assert(root():FindFirstChild("Fortress"), "Fortress belum ada: jalankan push() dulu")
+local function compare(name: string): ({ [string]: any }, { string }, { string })
+	local target, Plan = targetOf(name)
+	local TOP = target.Top
+	local design = assert(root():FindFirstChild(name), `{name} belum ada: jalankan push() dulu`)
 	local change: { [string]: any } = {}
 	local lines: { string }, warnings: { string } = {}, {}
 
@@ -163,7 +223,7 @@ local function compare(): ({ [string]: any }, { string }, { string })
 		list("Decor", decor)
 	end
 
-	for group in MARKERS do
+	for group in target.Markers do
 		local holder = design:FindFirstChild(group)
 		for id, old in Plan[group] do
 			local part = holder and holder:FindFirstChild(id) :: BasePart?
@@ -195,8 +255,8 @@ local function compare(): ({ [string]: any }, { string }, { string })
 end
 
 -- Sidik isi Plan saat push: pull menolak bila file Plan sudah berubah sesudahnya.
-local function planStamp(): string
-	local source = (ReplicatedStorage.Shared.Config.Plans.FortressPlan :: any).Source
+local function planStamp(name: string): string
+	local source = ((targetOf(name)).Module :: any).Source
 	local sum = 0
 	for index = 1, #source do
 		sum = (sum * 31 + string.byte(source, index)) % 2147483647
@@ -217,30 +277,35 @@ local function decorTemplates(): { [string]: Model }
 	return templates
 end
 
-function DesignTools.push(force: boolean?)
-	local existing = root():FindFirstChild("Fortress")
+function DesignTools.push(name: string, force: boolean?)
+	local target, Plan = targetOf(name)
+	local TOP = target.Top
+	local existing = root():FindFirstChild(name)
 	if existing and not force then
-		local _, lines = compare()
-		assert(#lines == 0, `Ada {#lines} editan yang belum disinkronkan. Jalankan pull() dulu, atau push(true).`)
+		local _, lines = compare(name)
+		assert(
+			#lines == 0,
+			`Ada {#lines} editan yang belum disinkronkan. Jalankan pull() dulu, atau push("{name}", true).`
+		)
 	end
-	clear("Fortress")
+	clear(name)
 	clear("Sea")
-	slab("Sea", SEA_SIZE, PREVIEW_TOP:Lerp(TOP, 0.5) * CFrame.new(0, SEA_LEVEL, 0), SEA_COLOR, root())
+	slab("Sea", SEA_SIZE, CFrame.new(SEA_CENTER + Vector3.new(0, SEA_LEVEL, 0)), SEA_COLOR, root())
 
 	local design = Instance.new("Model")
-	design.Name = "Fortress"
-	ground(TOP, "Fortress Layout (edit here)", design)
+	design.Name = name
+	ground(TOP, target.Size, `{name} Layout (edit here)`, design)
 	local blocks = folder("Blocks", design)
 	for index, entry in Plan.Blocks do
-		PlanParts.block(TOP, entry, index, Config.FortressLayout.Tones).Parent = blocks
+		PlanParts.block(TOP, entry, index, target.Tones).Parent = blocks
 	end
-	for group, color in MARKERS do
+	for group, color in target.Markers do
 		local holder = folder(group, design)
 		for id, entry in Plan[group] do
 			PlanParts.marker(TOP, group, id, entry, color).Parent = holder
 		end
 	end
-	local templates = decorTemplates()
+	local templates = if name == "Fortress" then decorTemplates() else {}
 	local decor = folder("Decor", design)
 	for index, entry in Plan.Decor do
 		local template = templates[entry.Name]
@@ -253,17 +318,17 @@ function DesignTools.push(force: boolean?)
 		end
 	end
 	design:SetAttribute("HasDecor", next(templates) ~= nil)
-	design:SetAttribute("PlanStamp", planStamp())
+	design:SetAttribute("PlanStamp", planStamp(name))
 	design.Parent = root()
 end
 
-function DesignTools.pull(): string
-	local design = root():FindFirstChild("Fortress")
+function DesignTools.pull(name: string): string
+	local design = root():FindFirstChild(name)
 	assert(
-		design and design:GetAttribute("PlanStamp") == planStamp(),
-		"FortressPlan berubah sejak push terakhir: cocokkan dulu sebelum menarik editan"
+		design and design:GetAttribute("PlanStamp") == planStamp(name),
+		`{name}Plan berubah sejak push terakhir: cocokkan dulu sebelum menarik editan`
 	)
-	local change, lines, warnings = compare()
+	local change, lines, warnings = compare(name)
 	return table.concat({
 		`PERUBAHAN ({#lines})`,
 		table.concat(lines, "\n"),
@@ -278,7 +343,7 @@ function DesignTools.preview()
 	clear("FortressPreview")
 	local model = Instance.new("Model")
 	model.Name = "FortressPreview"
-	model.PrimaryPart = ground(PREVIEW_TOP, "Fortress Finished (view only)", model)
+	model.PrimaryPart = ground(PREVIEW_TOP, Config.World.Fortress.Size, "Fortress Finished (view only)", model)
 	FortressLayout.build(model)
 	local gates = folder("Gates", model)
 	for _, info in Config.FortGates.Gates do

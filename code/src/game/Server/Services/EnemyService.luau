@@ -1,5 +1,5 @@
 --!strict
--- EnemyService: musuh darat (Skeleton). Satu loop untuk semua musuh; keputusan AI ada di Enemies/LandBrain.
+-- EnemyService: musuh darat (jenisnya di EnemiesConfig.Land). Satu loop untuk semua musuh; keputusan AI ada di Enemies/LandBrain.
 -- API: Spawn(enemyId, cframe, island) (cframe = titik di permukaan tanah pulau), Clear(),
 --   ClearAbove(layer) (hapus musuh di layer yang lebih jauh dari itu).
 -- Kontrak: Model di Workspace.World.Enemies, Tag "Enemy", Attribute EnemyId/DisplayName/Health/MaxHealth/Attacking.
@@ -110,7 +110,8 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model)
 		Humanoid = humanoid,
 		Ground = ground,
 		Top = ground.Position.Y + ground.Size.Y / 2,
-		Route = if island:GetAttribute("Kind") == "Fortress" then Route.new() else nil,
+		Route = if island:FindFirstChild("Layout") then Route.new() else nil,
+		Siege = island:GetAttribute("Kind") == "Fortress",
 		Home = point,
 		Health = maxHealth,
 		MaxHealth = maxHealth,
@@ -137,9 +138,16 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model)
 		Kind = "Land",
 		DamageStat = "EnemyDamage",
 		Push = function(push)
-			if not enemy.Dead then
-				Knock.push(enemy, push, os.clock())
+			if enemy.Dead then
+				return
 			end
+			local taken = definition.KnockTaken
+			if taken then
+				push = table.clone(push)
+				push.Distance = (push.Distance or 0) * taken
+				push.Lift = (push.Lift or 0) * taken
+			end
+			Knock.push(enemy, push, os.clock())
 		end,
 		Damage = function(amount, hit)
 			if enemy.Dead then

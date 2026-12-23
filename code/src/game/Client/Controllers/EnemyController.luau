@@ -14,7 +14,7 @@ local Feed = require(script.Parent.Parent.Ui.Feed)
 
 local LAND_TAG = "Enemy"
 local SHIP_TAG = "EnemyShip"
-local WARN_COLOR = Color3.fromRGB(214, 64, 56)
+local WARN_COLOR = Color3.fromRGB(255, 196, 40) -- kuning: harus beda dari warna semua jenis musuh (Pirate merah)
 local GAIN_COLOR = Color3.fromRGB(255, 214, 110)
 
 local EnemyController = {}

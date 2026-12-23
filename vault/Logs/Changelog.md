@@ -5,6 +5,13 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-23 — Boarding Axe `v6`: Semua Serangan Dibuat Ulang di Blender & Terpasang
+- **Tipe:** revisi user (baru: `stage/clips/BoardingAxe{Swing2,Swing3,CleaveDown}_v6.py` + klip & `.blend`-nya; diubah: `stage/build.py`, `relax.py`, `run.sh`, `Config/Moves/BoardingAxe`, `Config/GripTracks`, `clip_ids.json`).
+- **Kata user:** impor ke Studio, fokus perbaiki satu tool (Boarding Axe) dengan alur kerja baru.
+- **Isi:** pukulan 1 miring turun → 2 berbalik naik ke bahu → 3 dihantam sampai menancap; Cleave Down kini melompat lebih tinggi. Tiap pukulan mulai dari pose akhir pukulan sebelumnya. Damage, jarak, dan waktu kena tidak berubah; jejak bilah menyala sedikit lebih lama mengikuti ayunan baru.
+- **Alat diperbaiki:** putaran senjata bisa terbalik antar kunci (kapak berputar liar), siku melompat di antara dua kunci rapat, kamera preview tidak ikut maju.
+- **Teruji:** 4 klip lulus `pose_check` di boneka & avatar; direkam di Play dari belakang, samping, depan: combo diam, combo sambil jalan, skill, klik telat; isi skrip Studio = repo. **Belum:** kena musuh sungguhan, HP, gamepad, 2+ pemain. Klik sangat telat (≥ 0,2 dtk sesudah boleh lanjut) masih membuat kapak terangkat dulu lalu turun lagi.
+
 ## 2026-12-23 — Panggung Animasi di Blender + Video Ekspektasi User
 - **Tipe:** alat & alur kerja, **tanpa perubahan di game** (baru: `animations/stage/`, `source/clip_io.py`, [[Ref_Expectation_Slash]]; diubah: `pose_kit.py`, [[Animation_VFX_SFX_Workflow]] 2, 2.2, 4, 7, 8).
 - **Kata user:** alur animasi jelek dan semuanya masih cacat; video TikTok = ekspektasi; ingin preview di Blender sebelum masuk Studio; tanpa mocap.
@@ -34,8 +41,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Teruji:** `pose_check.py` semua klip; Play 1 pemain dengan tombol asli: combo & jurus kelima tool, menyerang sambil jalan, ketiga pukulan greatsword mengenai musuh (38, 38, 57). **Belum:** HP, gamepad, 2+ pemain, rasa suara.
 - **Susulan `v4` (user: "yang ini kenapa masih belum ke fix???"):** pose diam kapak masih cacat: gagang terpuntir 180° sehingga siku naik 115°. Pose diam & jalan kapak, greatsword (85°), dan blunderbuss (76°) dibuat ulang (kini maks 41° saat diam, 52° saat jalan), serangan kapak & greatsword mengikuti. `pose_check.py` kini mengukur siku & goyah; 27/27 lulus. Dilihat di Play: diam, jalan, combo kapak; diam greatsword; diam, jalan, tembak blunderbuss. Combo greatsword `v4` baru dicek lewat gambar pose.
 
-## 2026-12-22 — Animasi 5 Tool Gaya Nightreign, Klip Jalan per Tool, Cahaya Diredupkan
-- **Tipe:** revisi user + bug (baru: `pose_kit.py`, `tool_clips.py`, `pose_sheet.py`; diubah: `MoveSimulation`, `MoveEffectController`, `LightPool`, `Fx`, `VfxConfig`, `Config/Moves/*`, `AGENTS.md` 2, [[Combat_Feel_Rules]] 2.7, 3, 8, [[Animation_VFX_SFX_Workflow]] 2.1, 7, [[Content_Workflow]] 2.5).
-- **Kata user:** idle canggung, jalan jelek, cahaya terlalu terang, nilai sendiri dulu setiap tes.
-- **Hasil:** 24 klip baru (berdiri santai, jalan seirama langkah, lengan saat melompat, kaki saat menyerang sambil jalan, 8 serangan). Lampu L1–L4, cap cahaya, percikan, dan jejak diredupkan. BUG-008 (cahaya tertinggal) diperbaiki.
-- **Teruji (Play 1 pemain):** diam, maju, mundur, lompat, serang diam & sambil jalan, ganti tool, siang & malam, jurus ke 4 musuh; terang siang 77 → 94 lalu kembali. **Belum:** HP, gamepad, 2+ pemain, di atas kapal bergerak, rasa suara.

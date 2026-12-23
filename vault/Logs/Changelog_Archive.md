@@ -4,6 +4,12 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-22 — Animasi 5 Tool Gaya Nightreign, Klip Jalan per Tool, Cahaya Diredupkan
+- **Tipe:** revisi user + bug (baru: `pose_kit.py`, `tool_clips.py`, `pose_sheet.py`; diubah: `MoveSimulation`, `MoveEffectController`, `LightPool`, `Fx`, `VfxConfig`, `Config/Moves/*`, `AGENTS.md` 2, [[Combat_Feel_Rules]] 2.7, 3, 8, [[Animation_VFX_SFX_Workflow]] 2.1, 7, [[Content_Workflow]] 2.5).
+- **Kata user:** idle canggung, jalan jelek, cahaya terlalu terang, nilai sendiri dulu setiap tes.
+- **Hasil:** 24 klip baru (berdiri santai, jalan seirama langkah, lengan saat melompat, kaki saat menyerang sambil jalan, 8 serangan). Lampu L1–L4, cap cahaya, percikan, dan jejak diredupkan. BUG-008 (cahaya tertinggal) diperbaiki.
+- **Teruji (Play 1 pemain):** diam, maju, mundur, lompat, serang diam & sambil jalan, ganti tool, siang & malam, jurus ke 4 musuh; terang siang 77 → 94 lalu kembali. **Belum:** HP, gamepad, 2+ pemain, di atas kapal bergerak, rasa suara.
+
 ## 2026-12-22 — Referensi Serangan Nightreign untuk Semua Tool
 - **Tipe:** desain & aturan, tanpa perubahan kode (baru: [[Ref_Nightreign_Attacks]]; diubah: [[Combat_Feel_Rules]] 2.6, 3.1, 4.8, [[Animation_VFX_SFX_Workflow]] 2, [[Ship_Components_and_Tools]] 6.2, [[Entities_and_AI]] 3.1, [[Dynamic_Algorithms]] 4.23).
 - **Permintaan user:** cari & pelajari video serangan Nightreign, jadikan referensi setiap kali membuat animasi & VFX tool. Algoritma AI berkelompok tetap seperti yang sudah disetujui; tambahan agen dari bedah video ksatria **dihapus** dari desain.

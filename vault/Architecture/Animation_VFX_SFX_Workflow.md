@@ -46,10 +46,11 @@
 - Gambar 3D hitam = jendela Studio sedang diminimalkan. Arah serangan ikut kamera, jadi kamera uji ditaruh di belakang badan. Nyalakan `No Cooldown` di panel DEV.
 
 ### 2.2 Panggung Blender (dipakai mulai 2026-12-23, permintaan user)
-> *"aku mau bisa mengakses preview itu juga di dalam blender sebelum di import ke roblox studio"*. Folder: `code/assets/animations/stage/`. Masih tahap uji: baru satu klip (`BoardingAxeSwing1_v6`).
+> *"aku mau bisa mengakses preview itu juga di dalam blender sebelum di import ke roblox studio"*. Folder: `code/assets/animations/stage/`. Dipakai untuk semua serangan Boarding Axe (`v6`).
 
 | Perintah (dari `code/assets/animations/`) | Hasil |
 |---|---|
+| `bash stage/run.sh --check <Klip>` | Hanya dua pemeriksa, tanpa gambar. Untuk mencoba 3–4 varian bersamaan |
 | `bash stage/run.sh --quick <Klip>` | Lembar 3 kamera + dua pemeriksa, ±15 dtk. Untuk iterasi |
 | `bash stage/run.sh <Klip>` | Sama + video `previews/<Klip>_blender.mp4`, ±25 dtk |
 | `bash stage/run.sh --export <Klip>` | **Sesudah user mengubah `.blend`**: ekspor + periksa, tanpa membuat ulang |
@@ -63,6 +64,10 @@
 - **Nama `_v<n>` selama belum disetujui**, supaya klip yang dipakai game tidak tertimpa.
 - **Koleksi `VFX_PREVIEW`** (jejak tebasan) hanya gambaran. VFX sebenarnya tetap native Roblox.
 - **Mencoba beberapa angka sekaligus:** salin klip ke nama sementara dan jalankan bersamaan; jangan menebak satu per satu.
+- **Klip combo:** `START = ('<klip sebelumnya>', <CancelAt>)` membuat klip mulai dari pose akhir pukulan sebelumnya; `k.keep(f)` menahan senjata di situ selama badan mengumpul tenaga. Pukulan sebelumnya berubah = klip sesudahnya wajib dibuat ulang.
+- **Hantaman ke tanah:** `GROUND = .4` mengizinkan mata bilah menancap sedalam itu.
+- **Lengan R15 setebal 1 stud:** tangan kiri minimal 1 stud di depan dada. Di ayunan mendatar, senjata selalu ±50° dari arah dada; kalau sejajar, lengan kiri pasti masuk badan.
+- **Hasil asisten pose dicetak dalam satuan rancangan** (`tangan (…) arah (…)`). Geseran > 0,5 stud = salin angkanya ke rancangan, jangan dibiarkan digeser alat.
 - **Jebakan:** lihat ketiga kamera. Siku yang melompat hanya tampak dari kamera pemain. Bidang ayunan dilandaikan supaya busurnya lebar = hantamannya hilang tenaga (sudah dicoba, ditolak).
 
 ## 3. Lembar Ketukan
@@ -209,7 +214,7 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 5 tool batch 1 | `v2` (2026-12-22), gaya Nightreign | Ditolak: mata bilah kapak terbalik, menembus badan, greatsword tanpa combo |
 | 5 tool batch 1 | `v4` (2026-12-22), bebas tembus, combo greatsword, siku turun saat diam | Ditolak: canggung, kapak berputar setelah memukul, senjata berat harus dua tangan |
 | 5 tool batch 1 | `v5` (2026-12-23), senjata berat dua tangan, pulang lurus, langkah samping | Ditolak: "semuanya masih cacat" |
-| Boarding Axe Swing1 | `v6` (2026-12-23), dibuat di panggung Blender | Menunggu penilaian user di Blender; **belum diunggah & belum dipasang** |
+| Boarding Axe (3 pukulan + Cleave Down) | `v6` (2026-12-23), dibuat di panggung Blender | **Terpasang di Main Game**, menunggu penilaian user. `v5` disimpan sampai `v6` disetujui |
 
 ## 8. File
 - **Panggung Blender:** `animations/stage/` = `rig.py` (badan, kendali, IK), `build.py` (kunci, panggung, ekspor), `relax.py` (asisten pose), `motion_check.py` (ukur rasa), `run.sh`, `clips/`. Hasil: `blend/`, `previews/`. Penyimpan klip bersama: `source/clip_io.py`.

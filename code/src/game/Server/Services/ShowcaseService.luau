@@ -1,0 +1,143 @@
+--!strict
+-- Tempat melihat pulau hasil desain tanpa mencarinya di peta: satu contoh tiap Plan (IslandPlansConfig), berjajar jauh
+-- di bawah dasar laut. Dibuat saat pertama kali dibuka dari panel DEV, jadi server biasa tidak pernah memuatnya.
+-- Musuh & container memakai sistem asli; titik Tool dan X hanya tiang bertulisan. Beacon-nya hanya bentuk.
+-- Kontrak: Workspace.World.Showcase > Model prefabId (Attribute Kind = "Showcase", Layer 1). Angka: WorldConfig.Showcase.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local ContainerService = require(script.Parent.ContainerService)
+local EnemyService = require(script.Parent.EnemyService)
+local IslandLayout = require(script.Parent.Parent.World.IslandLayout)
+local IslandPlanner = require(script.Parent.Parent.World.IslandPlanner)
+local IslandSpots = require(script.Parent.Parent.World.IslandSpots)
+local Monolith = require(script.Parent.Parent.World.Monolith)
+local WorldLabel = require(script.Parent.Parent.World.WorldLabel)
+local WorldService = require(script.Parent.WorldService)
+
+local ShowcaseConfig = Config.World.Showcase
+
+local ShowcaseService = {}
+
+local random = Random.new()
+local islands: { [string]: Model } = {}
+
+local function folder(): Instance
+	local world = Workspace:WaitForChild("World")
+	local existing = world:FindFirstChild("Showcase")
+	if existing then
+		return existing
+	end
+	local created = Instance.new("Folder")
+	created.Name = "Showcase"
+	created.Parent = world
+	return created
+end
+
+-- Laut pura-pura: padat, supaya tepi air bisa dilihat dari bawah & pemain tidak jatuh.
+local function addSea(model: Model, pivot: CFrame)
+	local sea = Instance.new("Part")
+	sea.Name = "Sea"
+	sea.Anchored = true
+	sea.Size = Vector3.new(ShowcaseConfig.SeaSize, 2, ShowcaseConfig.SeaSize)
+	sea.CFrame = pivot * CFrame.new(0, Config.World.SeaLevel - 1, 0)
+	sea.Color = ShowcaseConfig.SeaColor
+	sea.Material = Enum.Material.SmoothPlastic
+	sea.TopSurface = Enum.SurfaceType.Smooth
+	sea.Parent = model
+end
+
+local function addPole(spot: CFrame, text: string, color: Color3, parent: Instance)
+	local pole = Instance.new("Part")
+	pole.Name = `{text}Spot`
+	pole.Anchored = true
+	pole.CanCollide = false
+	pole.CastShadow = false
+	pole.Material = Enum.Material.Neon
+	pole.Color = color
+	pole.Size = ShowcaseConfig.PoleSize
+	pole.CFrame = spot * CFrame.new(0, pole.Size.Y / 2, 0)
+	WorldLabel.create(pole, text, { Height = pole.Size.Y / 2 + 1, MaxDistance = 90 })
+	pole.Parent = parent
+end
+
+local function fill(model: Model, prefabId: string)
+	local override = IslandPlanner.override(prefabId)
+	local content = Config.IslandContent.Types[model:GetAttribute("IslandType") :: string]
+	local kinds = override.EnemyKinds or content.EnemyKinds
+	local count = IslandPlanner.pick(random, override.Enemies or content.Enemies)
+	for index, spot in IslandSpots.list(model, "Enemy") do
+		if index <= count then
+			EnemyService:Spawn(IslandPlanner.pick(random, kinds), spot, model)
+		end
+	end
+	for _, spot in IslandSpots.list(model, "Container") do
+		ContainerService:Spawn(IslandPlanner.pick(random, Config.IslandContent.ContainerKinds), spot, 1)
+	end
+	for kind, color in ShowcaseConfig.PoleColors do
+		for _, spot in IslandSpots.list(model, kind) do
+			addPole(spot, if kind == "Mark" then "X" else kind, color, model)
+		end
+	end
+end
+
+local function build(prefabId: string, index: number): Model?
+	local prefab, islandType = nil, nil
+	for poolType, pool in Config.World.Map.Prefabs do
+		for _, entry in pool do
+			if entry.Id == prefabId then
+				prefab, islandType = entry, poolType
+			end
+		end
+	end
+	if not prefab then
+		return nil
+	end
+	local origin = ShowcaseConfig.Origin
+	local pivot = CFrame.new(origin + Vector3.new((index - 1) * ShowcaseConfig.Spacing, 0, 0))
+	local model = WorldService.newLand(prefabId, pivot, prefab.Size, prefab.Color)
+	model:SetAttribute("Kind", "Showcase")
+	model:SetAttribute("Layer", 1)
+	model:SetAttribute("IslandType", islandType)
+	model:SetAttribute("PrefabId", prefabId)
+	local ground = model.PrimaryPart :: BasePart
+	local foot = (IslandLayout.beaconOffset(prefabId) or Vector3.zero) + Vector3.new(0, ground.Size.Y / 2, 0)
+	Monolith.build(model, ground.CFrame * CFrame.new(foot), {
+		Scale = 1,
+		Tint = Config.Beacon.StoneTint,
+		IsFinal = false,
+	})
+	IslandLayout.build(model, prefabId)
+	addSea(model, pivot)
+	model.Parent = folder()
+	fill(model, prefabId)
+	return model
+end
+
+-- Titik datang di contoh pulau itu (dibuat bila belum ada); nil bila Id tidak dikenal.
+function ShowcaseService:Open(prefabId: string): Vector3?
+	local index = table.find(IslandLayout.ids(), prefabId)
+	if not index then
+		return nil
+	end
+	local model = islands[prefabId] or build(prefabId, index)
+	if not model then
+		return nil
+	end
+	islands[prefabId] = model
+	local ground = model.PrimaryPart :: BasePart
+	local arrival = IslandLayout.arrivalOffset(prefabId) or Vector3.zero
+	return (ground.CFrame * CFrame.new(arrival + Vector3.new(0, ground.Size.Y / 2, 0))).Position
+end
+
+function ShowcaseService:GetIslands(): { Model }
+	local list = {}
+	for _, model in islands do
+		table.insert(list, model)
+	end
+	return list
+end
+
+return ShowcaseService

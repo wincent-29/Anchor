@@ -69,7 +69,7 @@ Place `design` (`91576221974804`, hanya untuk pengembangan) berisi layout yang *
 |---|---|
 | Data bentuk & letak | `Shared/Config/Plans/FortressPlan` (`Blocks`, `Gates`, `Sites`, `Walls`, `Cracks`, `Places`, `Decor`); Config lain membacanya |
 | Yang diedit user | `Workspace.Design.Fortress`: pusatnya di `(0, 0, 0)`, jadi angka Studio = angka data |
-| Layout pulau | `Workspace.Design.<Nama>` (sekarang `ThreePalms`, di Z -420), data `Plans/<Nama>Plan`. Bola merah = musuh, biru = tool, cokelat = container, kuning = X, hijau = Beacon |
+| Layout pulau | `Workspace.Design.<Nama>` (sekarang `ThreePalms`, di Z -420), data `Plans/<Nama>Plan`. Bola merah = musuh, biru = tool, cokelat = container, kuning = X, hijau = Beacon & tempat datang. Balok hijau tebal = teras; di game otomatis jadi batu + pelat rumput |
 | Contoh jadi | `Workspace.Design.FortressPreview`: terkunci, hanya untuk dilihat |
 | Alat | `code/src/design` (`push` / `pull` / `preview`) + `code/tools/design_plan.py` |
 

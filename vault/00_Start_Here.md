@@ -26,7 +26,7 @@
 - **Kondisi Terkini & Langkah Berikutnya:** [[Session_Brief]]
 - **Design (Blueprint GDD):** [[Core_Loop_and_Progression]] | [[Map_and_Exploration]] | [[Ship_and_Fortress]] | [[Entities_and_AI]] | [[Systems_and_UX]]
 - **Content Lists:** [[Classes_and_Buffs]] | [[Ship_Components_and_Tools]] | [[World_and_Enemies]]
-- **Architecture:** [[Content_Workflow]] (formulir & alur membuat konten baru) | [[World_Art_Rules]] (aturan baku 3D dunia & terrain) | [[Asset_Pipeline]] | [[Combat_Feel_Rules]] (aturan baku animasi, VFX, cahaya, SFX) | [[Animation_VFX_SFX_Workflow]] (cara membuatnya + log gaya user) | [[Rojo_and_MCP_Workflow]] | [[Config_Design]] | [[Dynamic_Algorithms]] (semua algoritma dinamis: yang sudah jalan & rencana)
+- **Architecture:** [[Content_Workflow]] (formulir & alur membuat konten baru) | [[World_Art_Rules]] (aturan baku 3D dunia & terrain) | [[Island_SOP]] (langkah baku membuat pulau) | [[Asset_Pipeline]] | [[Combat_Feel_Rules]] (aturan baku animasi, VFX, cahaya, SFX) | [[Animation_VFX_SFX_Workflow]] (cara membuatnya + log gaya user) | [[Rojo_and_MCP_Workflow]] | [[Config_Design]] | [[Dynamic_Algorithms]] (semua algoritma dinamis: yang sudah jalan & rencana)
 - **Referensi Aktif (`References/` — wajib dilihat langsung, termasuk gambarnya, sebelum membuat hal yang terkait):**
   - [[Ref_Lobby_Hub_and_Fishbone_Dock]] — Tata ruang 3-tingkat Lobby & Dermaga Tulang Ikan 16 plot
   - [[Ref_Ship_Beginner_Hull]] — Beginner Ship Hull (Tier 1 Flat-Deck Modular)

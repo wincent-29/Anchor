@@ -300,6 +300,21 @@ local function grid(entries: { { any } })
 	end
 end
 
+-- Contoh pulau yang sudah punya layout, di bawah laut (server: ShowcaseService).
+local function buildShowcase()
+	header("ISLAND SHOWCASE")
+	local ids: { string } = {}
+	for id in Config.IslandPlans.Plans do
+		table.insert(ids, id)
+	end
+	table.sort(ids)
+	local entries = {}
+	for _, id in ids do
+		table.insert(entries, { Config.IslandPlans.Names[id] or id, "Showcase", id })
+	end
+	grid(entries)
+end
+
 local function buildTools()
 	header("TOOLS")
 	local function isUnlimited(): boolean
@@ -512,6 +527,7 @@ function DevPanelController:Start()
 	local progressOrder = order
 	order += 10 -- tempat untuk bagian Game Progress
 	buildTeleport()
+	buildShowcase()
 	buildItems()
 	buildTools()
 	buildCombat()

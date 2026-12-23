@@ -23,6 +23,16 @@ return {
 	ShoalDepth = 3, -- kedalaman beting di bawah SeaLevel (lebih dangkal dari Draft kapal)
 
 	-- ===== Dasar laut & kaki pulau (Server/World/Seabed) =====
+	-- Contoh pulau untuk panel DEV, jauh di bawah dasar laut (ShowcaseService).
+	Showcase = {
+		Origin = Vector3.new(-300, -320, 480), -- pulau pertama; berikutnya berjajar ke +X. Batas jatuh dunia = Y -500
+		Spacing = 520,
+		SeaSize = 420,
+		SeaColor = Color3.fromRGB(64, 140, 170),
+		PoleSize = Vector3.new(0.6, 6, 0.6),
+		PoleColors = { Tool = Color3.fromRGB(80, 170, 255), Mark = Color3.fromRGB(230, 60, 60) } :: { [string]: Color3 },
+	},
+
 	Seabed = {
 		Depth = 40, -- kedalaman lantai laut di bawah SeaLevel; kaki pulau (mesh) dibuat untuk angka ini
 		Thickness = 4,
@@ -168,7 +178,7 @@ return {
 			Type1 = {
 				{ Id = "T1_Cove", Size = Vector3.new(70, 12, 60), Color = Color3.fromRGB(226, 205, 150) },
 				{ Id = "T1_Reef", Size = Vector3.new(60, 10, 80), Color = Color3.fromRGB(216, 200, 140) },
-				{ Id = "T1_Palms", Size = Vector3.new(160, 12, 140), Color = Color3.fromRGB(206, 196, 130) },
+				{ Id = "T1_Palms", Size = Vector3.new(150, 12, 130), Color = Color3.fromRGB(206, 196, 130) },
 			},
 			Type2 = {
 				{ Id = "T2_Outpost", Size = Vector3.new(110, 14, 95), Color = Color3.fromRGB(170, 190, 120) },

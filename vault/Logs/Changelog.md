@@ -7,11 +7,15 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ## 2026-12-24 — Layout Polos Three Palms + Musuh Greybox 3 Spesies
 - **Tipe:** fitur greybox, disetujui user (baru: `Plans/ThreePalmsPlan`, `IslandPlansConfig`, `World/IslandLayout`, `World/PlanBlocks`; diubah: `EnemiesConfig`, `IslandContentConfig.Islands`, `LandBrain`, `EnemyService`, `IslandSpots`, `src/design`).
-- **Three Palms** 80 × 70 → **160 × 140 stud**: dermaga, batu belokan, teras tengah + Beacon (Y 6), Palm Hill (Y 12), West Ledge (Y 5), teluk belakang. 10 Pirate: 6 di Beacon, 4 di teluk. Titik isi pulau ikut penanda di place design.
+- **Three Palms** 80 × 70 → 150 × 130 stud (+ batu tepi air). Denah pertama yang persegi & berdermaga **diganti** (lihat Revisi).
 - **Musuh:** putih = Skeleton, merah = Pirate, hijau = Drowned (user). Drowned lambat & sulit dipentalkan, Pirate cepat *(AI)*. Tiap pulau memakai faksinya; jumlah baru hanya di Three Palms. Tanda menyerang jadi kuning, karena merah tidak terbaca di Pirate.
 - **Medan bertingkat:** musuh di pulau ber-layout mengejar dan pulang lewat jalur. Diperbaiki saat uji: musuh berhenti di bibir tanjakan, dan menempel di dinding teras saat pulang.
 - **Place design:** `push` / `pull` kini memakai nama (`push("ThreePalms")`).
 - **Teruji:** Play Main Game 1 pemain, 0 error skrip: semua titik musuh, tool, X, dan Beacon terjangkau dari dermaga (terjauh 12 detik jalan), tanjakan ≤ 29°, kejar & pulang di 3 ketinggian, kapal bersandar tanpa kandas, serbuan pantai Fortress tetap jalan, geser + `pull` + kembali = 0 selisih. **Belum:** musuh ranged, 4 musuh yang baru muncul saat didekati, 2+ pemain, HP, gamepad.
+- **Revisi user (2026-12-24):** pulau tidak wajib punya dermaga; semua pulau mengikuti gaya pulau Lobby; akses cepat dari panel DEV dengan contoh di bawah laut; aturan pulau dijadikan SOP → [[Island_SOP]].
+  - **Denah baru:** pelat batu rendah patah-patah di tepi air, teras rumput bertingkat Y 6 / 9 / 12 / 17 yang naik ke belakang, puncak batu, tiga palem raksasa di punggung bukit, jalur memutar. Dermaga dihapus.
+  - **Baru:** `ShowcaseService`, bagian `ISLAND SHOWCASE` di panel DEV, `tools/island_kit.py` + `island_three_palms.py`, `Waves.DryBelow`.
+  - **Teruji (Play 1 pemain, 0 error skrip):** semua titik terjangkau, naik dari laut di 16 arah, kapal bersandar di 4 sisi tanpa kandas, musuh mengejar sampai Y 17 & batu tepi air lalu pulang, tidak berenang di showcase. **Belum:** klik tombolnya dengan mouse, 2+ pemain, HP, gamepad.
 
 ## 2026-12-23 — Kesimpulan Semua Revisi Animasi Jadi Instruksi
 - **Tipe:** aturan + alat, tanpa perubahan game (diubah: [[Animation_VFX_SFX_Workflow]] 0, 2, 3.2, 7, [[Combat_Feel_Rules]] 2.6, 2.10, 8, `AGENTS.md`, `source/pose_check.py`, `source/weapons.py`).

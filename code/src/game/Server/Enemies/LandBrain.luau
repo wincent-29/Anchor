@@ -59,12 +59,18 @@ export type Enemy = {
 local flat = Flat.vector
 local flatDistance = Flat.distance
 
+-- Pulau ber-layout: balok batu tepi air menjorok sejauh ini melewati Ground.
+local function coastOf(enemy: Enemy): number
+	return if enemy.Route and not enemy.Siege then LandSpawn.CoastMargin else 0
+end
+
 -- Jepit titik ke dalam Ground (dikurangi EdgeMargin); Y = permukaan pulau.
 local function clampToGround(enemy: Enemy, point: Vector3): Vector3
 	local ground = enemy.Ground
 	local localPoint = ground.CFrame:PointToObjectSpace(point)
-	local halfX = math.max(ground.Size.X / 2 - LandSpawn.EdgeMargin, 0)
-	local halfZ = math.max(ground.Size.Z / 2 - LandSpawn.EdgeMargin, 0)
+	local margin = LandSpawn.EdgeMargin - coastOf(enemy)
+	local halfX = math.max(ground.Size.X / 2 - margin, 0)
+	local halfZ = math.max(ground.Size.Z / 2 - margin, 0)
 	local clamped = Vector3.new(math.clamp(localPoint.X, -halfX, halfX), 0, math.clamp(localPoint.Z, -halfZ, halfZ))
 	local world = ground.CFrame:PointToWorldSpace(clamped)
 	return Vector3.new(world.X, enemy.Top, world.Z)
@@ -75,10 +81,11 @@ local function onIsland(enemy: Enemy, candidate: Candidate): boolean
 	local position = candidate.Root.Position
 	local localPoint = enemy.Ground.CFrame:PointToObjectSpace(position)
 	local size = enemy.Ground.Size
-	if math.abs(localPoint.X) > size.X / 2 or math.abs(localPoint.Z) > size.Z / 2 then
+	local coast = coastOf(enemy)
+	if math.abs(localPoint.X) > size.X / 2 + coast or math.abs(localPoint.Z) > size.Z / 2 + coast then
 		return false
 	end
-	if position.Y < enemy.Top - LandSpawn.FallBelow / 2 then
+	if position.Y < enemy.Top - LandSpawn.FallBelow / 2 or position.Y > enemy.Top + LandSpawn.CeilingHeight then
 		return false
 	end
 	local humanoid = candidate.Humanoid
@@ -247,7 +254,8 @@ function LandBrain.think(enemy: Enemy, candidates: { Candidate }, now: number)
 	local root = enemy.Root
 	local position = root.Position
 
-	if position.Y < enemy.Top - LandSpawn.FallBelow then
+	local fall = if coastOf(enemy) > 0 then LandSpawn.CoastFall else LandSpawn.FallBelow
+	if position.Y < enemy.Top - fall then
 		resetToHome(enemy)
 		return
 	end

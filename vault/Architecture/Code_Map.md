@@ -85,6 +85,8 @@
 | Meriam di luar kapal | `CannonService:Install(model, posisi, stats)` |
 | Layout polos Fortress | data `Config/Plans/FortressPlan` (diedit di place design), pembuat `World/FortressLayout` |
 | Layout polos pulau | `Plans/<Nama>Plan` + `IslandPlansConfig`, pembuat `World/IslandLayout`; satu balok: `World/PlanBlocks.create` |
+| Menulis & memeriksa denah pulau | `code/tools/island_kit.py`; contoh `island_three_palms.py` ([[Island_SOP]]) |
+| Melihat pulau tanpa mencarinya di peta | `ShowcaseService:Open(prefabId)`, panel DEV "ISLAND SHOWCASE" |
 | Isi khusus satu pulau (jumlah & jenis musuh) | `IslandContentConfig.Islands[prefabId]`, dibaca `IslandPlanner.override` |
 | Sesuatu yang baru ada setelah Beacon Fortress menyala | `World/FortRestore.observe(fortress, function(restored) ... end)` |
 | Data ↔ Part yang bisa digeser user | `src/design/{PlanParts,PlanDiff}`, penulis file `tools/design_plan.py` ([[Rojo_and_MCP_Workflow]] 5) |

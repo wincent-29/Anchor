@@ -23,6 +23,7 @@ local FlySimulation = require(script.Parent.FlySimulation)
 local WaveMath = require(ReplicatedStorage.Shared.Ocean.WaveMath)
 
 local SwimConfig = Config.Waves.Swim
+local DRY_BELOW = Config.Waves.DryBelow
 local State = Enum.HumanoidStateType
 
 local SwimSimulation = {}
@@ -92,6 +93,7 @@ local function stepCharacter(character: Model, dt: number)
 		or state == State.Climbing
 		or humanoid.Sit
 		or FlySimulation.isFlying(character)
+		or root.Position.Y < DRY_BELOW
 	then
 		if swimming then
 			exitSwim(humanoid, root, float)

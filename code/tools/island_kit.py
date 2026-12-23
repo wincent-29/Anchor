@@ -1,0 +1,103 @@
+# Kit menulis layout polos pulau (Config/Plans/<Nama>Plan.luau) menurut SOP pulau (vault Architecture/Island_SOP.md).
+# Dipakai skrip denah pertama kali saja; setelah itu user menggeser di place design (tools/design_plan.py).
+# Sumbu: X kanan, Z- = depan. Y 0 = tanah terendah (4 stud di atas laut). Yaw derajat, sama dengan Studio.
+import math, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import design_plan
+BOTTOM = -14          # kaki balok, jauh di bawah garis air
+SLOPE = 2.0           # panjang tanjakan = tinggi x ini (26,6 derajat)
+GAP = 0.1             # permukaan sebidang yang saling menumpuk (World_Art_Rules 1.1)
+
+class Island:
+    def __init__(s, width, depth): s.w, s.d, s.blocks, s.groups = width, depth, [], {}
+    def add(s, name, size, pos, shape=None, yaw=0, tone=None, label=None):
+        r = dict(Name=name, Size=tuple(round(v, 3) for v in size), Position=tuple(round(v, 3) for v in pos))
+        if shape: r['Shape'] = shape
+        if yaw: r['Yaw'] = yaw
+        if tone: r['Tone'] = tone
+        if label: r['Label'] = label
+        s.blocks.append(r); return r
+    def rock(s, x, z, w, d, top, yaw=0, tone='Rock', name='Rock', base=BOTTOM): return s.add(name, (w, top-base, d), (x, base, z), None, yaw, tone)
+    def terrace(s, x, z, w, d, top, yaw=0, label=None, name='Terrace'): return s.add(name, (w, top-BOTTOM, d), (x, BOTTOM, z), None, yaw, 'Grass', label)
+    def pad(s, x, z, w, d, top, yaw=0, tone='Grass', label=None, name='Pad'): return s.add(name, (w, top, d), (x, 0, z), None, yaw, tone, label)
+    def ramp(s, block, side, offset, width, bottom, tone='Path'):
+        """Tanjakan menempel di sisi `side` ('-z','+z','-x','+x') balok, dari `bottom` naik ke puncaknya."""
+        a = math.radians(block.get('Yaw', 0)); hx, hz = block['Size'][0]/2, block['Size'][2]/2
+        rise = block['Position'][1]+block['Size'][1]-bottom; run = rise*SLOPE
+        lx, lz, turn = {'-z': (offset, -hz-run/2, 0), '+z': (offset, hz+run/2, 180), '-x': (-hx-run/2, offset, 90), '+x': (hx+run/2, offset, -90)}[side]
+        x = block['Position'][0]+lx*math.cos(a)+lz*math.sin(a); z = block['Position'][2]-lx*math.sin(a)+lz*math.cos(a)
+        return s.add('Ramp', (width, rise, run), (x, bottom, z), 'Ramp', block.get('Yaw', 0)+turn, tone)
+    def palm(s, x, y, z, height, width, lean, yaw=0, label=None, name='Palm'):
+        """Batang melengkung dari 5 ruas, tajuk 3 pelepah silang."""
+        t = width; dx, dz = lean
+        n = 5
+        for i in range(n):   # tiap ruas bergeser kurang dari setengah lebarnya, supaya batangnya tidak putus
+            k = (i/(n-1))**1.5; w = t*(1-.09*i)
+            s.add(name+('TrunkTop' if i else 'Trunk'), (w, height/n+(.6 if i < n-1 else 0), w), (x+dx*k, y+height*i/n, z+dz*k), None, yaw+i*5, 'Trunk')
+        for i in range(3): s.add(name+'Leaves', (height*.62, 2.4-.5*i, height*.2), (x+dx, y+height-1+.15*i, z+dz), None, yaw+60*i, 'Leaves', label if i == 0 else None)
+    def points(s, group, prefix, spots): s.groups[group] = {f'{prefix}{i+1:02d}': dict(Position=p) for i, p in enumerate(spots)}
+    # --- pemeriksaan
+    @staticmethod
+    def inside(x, z, r, pad=0):
+        a = math.radians(r.get('Yaw', 0)); dx, dz = x-r['Position'][0], z-r['Position'][2]
+        return abs(dx*math.cos(a)-dz*math.sin(a)) < r['Size'][0]/2+pad and abs(dx*math.sin(a)+dz*math.cos(a)) < r['Size'][2]/2+pad
+    def solid(s): return [r for r in s.blocks if not r['Name'].endswith(('Leaves', 'TrunkTop'))]
+    def height(s, x, z):
+        top = 0 if abs(x) < s.w/2 and abs(z) < s.d/2 else -99
+        for r in s.solid():
+            if s.inside(x, z, r):
+                y = r['Position'][1]+r['Size'][1]
+                if r.get('Shape'):
+                    a = math.radians(r.get('Yaw', 0)); lz = (x-r['Position'][0])*math.sin(a)+(z-r['Position'][2])*math.cos(a)
+                    y = r['Position'][1]+r['Size'][1]*(lz/r['Size'][2]+.5)
+                top = max(top, y)
+        return top
+    def check(s):
+        bad = []
+        for g, items in s.groups.items():
+            for k, v in items.items():
+                x, y, z = v['Position']; h = s.height(x, z)
+                if abs(h-y) > .05: bad.append(f'{g}.{k}: tinggi data {y}, lantai {h:.2f}'); v['Position'] = (x, round(h, 3), z)
+                if g != 'Places' and any(s.height(x+dx, z+dz) > h+1.2 for dx in (-2.5, 0, 2.5) for dz in (-2.5, 0, 2.5)): bad.append(f'{g}.{k}: mepet balok')
+                if abs(x) > s.w/2-5 or abs(z) > s.d/2-5: bad.append(f'{g}.{k}: di luar daratan')
+        flat = [r for r in s.solid() if not r.get('Shape')]
+        for i, a in enumerate(flat):
+            for b in flat[i+1:]:
+                ya, yb = a['Position'][1]+a['Size'][1], b['Position'][1]+b['Size'][1]
+                if abs(ya-yb) < GAP and s.overlap(a, b): bad.append(f"sebidang: {a['Name']} {a['Position']} & {b['Name']} {b['Position']} (Y {ya:.2f})")
+        # tepi air: sisi yang bisa dinaiki dari laut (puncak pertama <= 2,5 stud di atas air)
+        easy = total = 0
+        for i in range(120):
+            a = 2*math.pi*i/120; prev = -99
+            for k in range(400, 0, -1):
+                rr = k*.35; x, z = math.cos(a)*rr*s.w/s.d, math.sin(a)*rr; h = s.height(x, z)
+                if h > -50: easy += h <= -1.5; total += 1; break
+        bad += s.traps()
+        area = [(x, z) for x in range(-int(s.w/2), int(s.w/2), 2) for z in range(-int(s.d/2), int(s.d/2), 2)]
+        hs = [s.height(x, z) for x, z in area]; low = sum(h < 2 for h in hs)/len(hs); high = sum(h > 8 for h in hs)/len(hs)
+        print(f'balok {len(s.blocks)} | rendah {low:.0%} sedang {1-low-high:.0%} tinggi {high:.0%} | tepi air yang mudah dinaiki {easy/total:.0%}')
+        print('\n'.join(bad) or 'BERSIH'); return bad
+    def traps(s, step=2, jump=6.5):
+        """Tempat yang bisa dimasuki pemain tetapi tidak bisa ditinggalkan (lompat setinggi `jump`)."""
+        nx, nz = int((s.w/2+25)/step), int((s.d/2+25)/step)
+        h = {(i, j): max(s.height(i*step, j*step), -4) for i in range(-nx, nx+1) for j in range(-nz, nz+1)}
+        start = s.groups['Places']['Arrival']['Position']; start = (round(start[0]/step), round(start[2]/step))
+        def spread(ok):
+            seen, todo = {start}, [start]
+            while todo:
+                i, j = todo.pop()
+                for c in ((i+1, j), (i-1, j), (i, j+1), (i, j-1)):
+                    if c in h and c not in seen and ok(h[(i, j)], h[c]): seen.add(c); todo.append(c)
+            return seen
+        into = spread(lambda a, b: b-a <= jump); back = spread(lambda a, b: a-b <= jump)
+        return [f'terjebak di sekitar ({i*step}, {j*step}), lantai {h[(i, j)]:.1f}' for i, j in sorted(into-back)]
+    def overlap(s, a, b):
+        for n in range(-9, 10):
+            for m in range(-9, 10):
+                t = math.radians(a.get('Yaw', 0)); lx, lz = a['Size'][0]/2*n/9.01, a['Size'][2]/2*m/9.01
+                x = a['Position'][0]+lx*math.cos(t)+lz*math.sin(t); z = a['Position'][2]-lx*math.sin(t)+lz*math.cos(t)
+                if s.inside(x, z, b):
+                    y = a['Position'][1]+a['Size'][1]
+                    if s.height(x, z) < y+.02: return True   # benar-benar terlihat, tidak tertutup balok lain
+        return False
+    def write(s, name): design_plan.write(name, dict(Blocks=s.blocks, **s.groups, Decor=[]))

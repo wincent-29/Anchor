@@ -54,14 +54,16 @@ Agen langsung menambahkannya di file ini, memberi tanda **(baru)** saat formulir
 ### 2.4 Pulau & Fortress: Layout Polos Dulu (keputusan user 2026-12-19)
 Untuk pulau, Fortress, dan bangunan besar, langkah 3 (sketsa gambar) diganti **layout polos yang bisa dijalani di dalam game**. Ukuran dan serunya tempat hanya bisa dinilai dengan berjalan di sana.
 
+> **Pulau: ikuti [[Island_SOP]]** (resep bentuk, ukuran, urutan kerja, showcase). Bagian ini berlaku umum.
+
 1. **Formulir** (3 + 4.3), lalu ringkasan singkat denah: zona, jalur, landmark, titik spawn, titik bangun.
 2. **Layout polos di Main Game:** balok dan tanjakan polos **tanpa tekstur & tanpa model**, ditulis sebagai data di `Config/Plans` (contoh: `FortressPlan` + `World/FortressLayout`) dan ditampilkan di place design supaya user bisa menggesernya sendiri ([[Rojo_and_MCP_Workflow]] 5). Warna abu-abu hanya untuk membedakan lantai, tembok, dan tanjakan. Bagian penting diberi tulisan.
 3. **Cek agen sebelum diserahkan:**
    - [ ] semua tempat bisa dicapai jalan kaki, tanjakan ≤ 35°, dan tidak ada celah tempat pemain terjebak;
    - [ ] pintu & lorong ≥ 12 stud, lantai berjalan ≥ 8 stud;
-   - [ ] kapal bisa berlabuh tanpa menabrak, dan pemain bisa naik-turun;
+   - [ ] kapal bisa bersandar di tiap sisi tanpa kandas, dan pemain bisa naik dari air (pulau **tanpa** dermaga khusus kapal, keputusan user 2026-12-24);
    - [ ] fitur yang sudah ada (Beacon, Merchant, peti, musuh, titik bangun) berfungsi di letak barunya;
-   - [ ] waktu jalan dari dermaga ke titik terjauh dicatat.
+   - [ ] waktu jalan dari tepi air (Fortress: dermaga) ke titik terjauh dicatat.
 4. **User berjalan di sana** lalu menilai ukuran, jarak, dan serunya. Ulangi 2–4 sampai user bilang setuju. **Dilarang membuat model sebelum itu.**
 5. **Model Blender skala 1:1** dari layout yang disetujui: posisi, ukuran, dan jalur tidak berubah; hanya bentuk, bahan, dan detail. Aturan bentuk: [[World_Art_Rules]] 5–6.
 6. **Pasang** menggantikan balok polos, jalankan lagi cek langkah 3, lalu catat (langkah 6 di tabel).

@@ -34,6 +34,8 @@ Dua permukaan searah yang hampir setinggi akan berkedip dan saling tembus di gam
 6. Model rakitan tanpa skrip (Part di Studio) diperiksa dengan aturan yang sama: cek selisih posisi mukanya lewat data, lalu gerakkan kamera pelan dari dekat dan jauh.
 
 ## 2. Pulau = Teras Balok Batu (modul mesh Blender)
+> Semua pulau mengikuti gaya pulau Lobby (keputusan user 2026-12-24). Langkah membuatnya: [[Island_SOP]].
+
 1. **Teras balok (`CliffTerrain`):** balok batu besar bertumpuk, sisi tegak dan tepi lurus, tinggi undakan `3–8` stud. Tiap balok diputar sedikit (`±5–20°`) supaya garis pantai patah-patah, bukan melengkung. Beberapa balok kecil diletakkan di sudut dan di atas teras.
 2. **Garis air (`Shoreline`):** tepi pulau berupa balok batu yang langsung turun ke air sampai `Y = -10`, dengan **undakan batu rendah** sebagai tempat naik dari air. Pasir hanya kantong kecil di atas batu, bukan lereng landai yang mengelilingi pulau.
 3. **Pelat rumput (`TopSurface`):** slab tebal `1–1.5` stud dengan tepi lurus, menjorok `±0.5` stud dari batu. Batu tanpa rumput tetap terlihat di jalur, undakan, dan tepi air.
@@ -126,6 +128,8 @@ Pulau & Fortress: layout polos di game harus disetujui user dulu ([[Content_Work
 Blok kasar sesuai grid → **cek skala & kamera dengan karakter di Studio** → bingkai & bevel → trim sheet → interior → prop & lampu → kolisi → cek di ukuran HP. Jangan masuk ke detail sebelum cek skala lolos.
 
 ## 6. Dermaga & Jalan Kayu
+> **Pulau di Main Game tidak wajib punya dermaga (keputusan user 2026-12-24):** kapal bebas bersandar di mana saja. Dermaga hanya bagian lingkungan yang masuk akal, mis. pulau berpenghuni.
+
 ### 6.1 Bentuk
 - **Papan** melintang arah jalan, lurus, rapat, lebar seragam `±1.5` stud, celah tipis.
 - **Tiang balok besar** (`±2` stud persegi, puncak datar) menembus lantai setinggi lutut–pinggang, berjarak teratur di kedua tepi. Di ujung dan sudut boleh berpasangan. Ini ciri utama dermaga, pengganti pagar tali dan tudung runcing.

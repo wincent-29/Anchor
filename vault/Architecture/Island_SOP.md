@@ -1,0 +1,53 @@
+# Island SOP — Langkah Baku Membuat Pulau
+
+> **Status:** Wajib dibaca sebelum membuat atau merevisi pulau mana pun (permintaan user 2026-12-24). Merangkum aturan pulau yang tersebar di vault dan semua revisi user.
+> Bentuk, bahan, tema, dan warna lengkap: [[World_Art_Rules]] (menang bila bertentangan). Isi tiap pulau: [[World_and_Enemies]] 2. Alur persetujuan: [[Content_Workflow]] 2.4. Place design: [[Rojo_and_MCP_Workflow]] 5.
+> Angka bertanda *(AI)* belum dinilai user.
+
+## 1. Kata User (jangan diulang salahnya)
+| Tanggal | Keputusan | Akibatnya |
+|---|---|---|
+| 2026-12-24 | **Pulau tidak wajib punya dermaga.** Kapal bebas bersandar di mana saja | Jangan membuat dermaga sebagai tempat kapal. Dermaga hanya hiasan yang masuk akal: ada peradaban (mis. Tipe 3), pelabuhan, atau kemah kapal |
+| 2026-12-24 | **Semua pulau mengikuti gaya pulau Lobby** | Bagian 2 |
+| 2026-12-24 | Pulau harus cepat dibuka dari panel DEV, contohnya di bawah laut | Bagian 5 |
+| 2026-12-22 | Pulau tidak boleh terlihat mengapung; dasar dangkal terlihat dari atas air | Kaki pulau otomatis dari `World/Seabed.addFoot` |
+| 2026-12-22 | Syarat Beacon harus masuk akal; Tipe 1 hanya pertarungan; guard mulai Tipe 2 | [[World_and_Enemies]] 2.0 |
+| 2026-12-23 | Satu pulau satu faksi. Greybox: putih Skeleton, merah Pirate, hijau Drowned | `IslandContentConfig.Islands` |
+| 2026-12-19 | Layout polos disetujui dulu, baru model. Permukaan bertumpuk dilarang sebidang. Tanpa rongga | Bagian 4 |
+| 2026-12-19 | Fortress pernah dinilai "mirip desert" karena batu krem + pasir luas | Rumput harus dominan di atas; pasir hanya kantong kecil |
+| 2026-12-13 | Bukan pulau `Part` 3 lapis, bukan voxel terrain, bukan foto-realistis; suasana beda tiap pulau | [[World_Art_Rules]] 1 & 3 |
+
+## 2. Resep Bentuk (dari pulau Lobby)
+Lihat dulu pulau Lobby di Studio dan [[Ref_Lobby_Dock_and_BlockIsland]]. Skrip aslinya: `code/assets/models/source/island.py`.
+
+1. **Tepi air = pelat batu pucat, lebar dan rendah.** Panjang `20–38`, dua lapis: lapis dalam puncaknya `2–3,5` stud di atas laut, lapis luar `±1`. Tiap pelat diputar `±4–13°` dan tingginya beda-beda, supaya garis pantai patah-patah. Tidak boleh ada sisi persegi lurus yang terlihat.
+2. **Naik dari laut di semua arah.** Sebagian sisi boleh tebing, tetapi selalu ada undakan rendah di dekatnya *(AI: ≥ 40% tepi mudah dinaiki)*.
+3. **Teras bertingkat.** Undakan `3–8` stud. Tiap teras = batu + **pelat rumput tebal yang menjorok**, satu balok besar, diputar sedikit. Sela batu antar-pelat rumput = jalan.
+4. **Naik ke satu sisi.** Rendah di depan, tinggi di belakang atau samping. Acuan luas *(AI)*: ±50% rendah, 25% sedang, 25% tinggi. Puncaknya balok batu yang mengecil ke atas.
+5. **Satu landmark** di sisi tinggi, terbaca sebagai siluet dari laut. Beberapa benda boleh jadi satu landmark bila berkelompok (tiga palem di punggung bukit).
+6. **Jalan berkelok dan memutar.** Batu besar menutupi penjaga dari tempat datang. Tiap teras penting punya **minimal 2 jalan masuk**, dan jalurnya membentuk putaran, bukan buntu.
+7. **Balok tinggi di beberapa sudut**, batu kecil di atas teras, tanaman berkelompok bersama batu. Jangan ditebar merata.
+8. **Tema** menentukan warna & tanaman ([[World_Art_Rules]] 3). Greybox memakai warna dasarnya (batu, rumput, pasir, jalan), bukan abu-abu semua.
+
+## 3. Ukuran *(AI)*
+| | Daratan (`Prefabs.Size`) | Teras Beacon | Dari pantai ke Beacon |
+|---|---|---|---|
+| Tipe 1 | 140–170 | ±60 × 50 | 5–10 detik jalan |
+| Tipe 2 | 220–260 | ±70 | 10–18 detik |
+| Tipe 3 | 320–380 | beberapa arena | 20+ detik |
+
+Pembanding: Fortress 200 × 200. Pelat tepi air menjorok paling jauh ±20 stud di luar daratan. Tanjakan ≤ 35° (kit: 26,6°), lebar ≥ 10; lorong ≥ 12.
+
+## 4. Urutan Kerja
+1. **Baca** baris pulaunya di [[World_and_Enemies]] 2 dan temanya. Lihat referensi `Ref_*` terkait. Sampaikan ringkasan denah, tunggu persetujuan.
+2. **Denah** ditulis dengan `code/tools/island_kit.py` (contoh: `island_three_palms.py`) → `Config/Plans/<Nama>Plan`. Pemeriksanya wajib `BERSIH`: titik isi berdiri di lantai, tidak sebidang, tidak ada tempat terjebak.
+3. **Daftarkan:** `IslandPlansConfig` (`Plans` + `Names`), ukuran di `WorldConfig.Map.Prefabs`, faksi & jumlah musuh di `IslandContentConfig.Islands`, dan `TARGETS` di `src/design`. Penanda wajib: `Places.Beacon`, `Places.Arrival` (hanya tempat datang panel DEV), `Enemy`, `Tool`, `Container`, `Mark`. Enam titik `Enemy` pertama = penjaga Beacon.
+4. **Uji di Play:** buka lewat panel DEV. Semua titik terjangkau tanpa lompat, naik dari laut di segala arah, musuh mengejar dan pulang antar teras, kapal bisa bersandar di tiap sisi (di peta asli).
+5. **Nilai gambarnya sendiri** dari depan, belakang, setinggi laut, dan mata pemain, dibandingkan dengan Lobby. Perbaiki sampai bersih.
+6. **User berjalan dan menggeser** di place design, lalu "sync". Setelah itu skrip denah **tidak boleh** dijalankan ulang.
+7. **Setelah disetujui:** model Blender 1:1, `zfight.py`, pasang, ulangi langkah 4–5. Catat revisi user di bagian 1.
+
+## 5. Showcase Bawah Laut
+- Panel DEV (`F2`) → **ISLAND SHOWCASE** → nama pulau. Contohnya dibuat saat pertama dibuka, di `Y -320`; kembali dengan `Fortress` atau `Ship Deck`.
+- Musuh & container asli (musuh yang mati muncul lagi setelah 4 menit). Tiang biru = titik tool, tiang merah = X. Beacon di sini hanya bentuk, dan lautnya lantai padat.
+- Pulau baru muncul otomatis di sana setelah terdaftar di `IslandPlansConfig`. Kode: `ShowcaseService`, angka: `WorldConfig.Showcase`.

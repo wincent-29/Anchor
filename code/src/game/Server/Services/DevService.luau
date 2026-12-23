@@ -40,6 +40,7 @@ local IslandContentService = require(script.Parent.IslandContentService)
 local LifeService = require(script.Parent.LifeService)
 local MerchantService = require(script.Parent.MerchantService)
 local ShipService = require(script.Parent.ShipService)
+local ShowcaseService = require(script.Parent.ShowcaseService)
 local StorageService = require(script.Parent.StorageService)
 local ToolPickupService = require(script.Parent.ToolPickupService)
 local TreasureItemService = require(script.Parent.TreasureItemService)
@@ -219,6 +220,17 @@ local function islandUnder(position: Vector3, fortress: boolean?): Model?
 		end
 	end
 	return nil
+end
+
+-- Contoh pulau di bawah laut: XZ-nya bisa sama dengan pulau di peta, jadi diperiksa lewat ketinggian dulu.
+local function landUnder(position: Vector3): Model?
+	for _, model in ShowcaseService:GetIslands() do
+		local ground = model.PrimaryPart :: BasePart
+		if (ground.Position - position).Magnitude < ground.Size.Magnitude then
+			return model
+		end
+	end
+	return islandUnder(position, true)
 end
 
 local TELEPORTS: { [string]: (player: Player) -> (boolean, string?) } = {
@@ -455,9 +467,19 @@ local HANDLERS: { [string]: ActionServer.Handler } = {
 		return true, nil
 	end,
 
+	Showcase = function(player, prefabId)
+		if type(prefabId) ~= "string" then
+			return false, "Invalid"
+		end
+		local arrival = ShowcaseService:Open(prefabId)
+		if not arrival then
+			return false, "Invalid"
+		end
+		return teleport(player, arrival)
+	end,
 	SpawnEnemy = function(player, enemyId)
 		local root = CharacterCheck.aliveRoot(player)
-		local island = root and islandUnder(root.Position, true)
+		local island = root and landUnder(root.Position)
 		if not root or not island then
 			return false, "NotOnIsland"
 		end
@@ -466,7 +488,7 @@ local HANDLERS: { [string]: ActionServer.Handler } = {
 		end
 		local ground = island.PrimaryPart :: BasePart
 		local point = (root.CFrame * ENEMY_OFFSET).Position
-		if not islandUnder(point, true) then
+		if not landUnder(point) then
 			point = ground.Position -- di depan pemain sudah laut
 		end
 		EnemyService:Spawn(enemyId, CFrame.new(point), island)

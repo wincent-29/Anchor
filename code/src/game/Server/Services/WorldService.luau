@@ -70,6 +70,9 @@ local function landmass(name: string, pivot: CFrame, size: Vector3, color: Color
 	return model
 end
 
+-- Daratan polos di `pivot`, juga dipakai ShowcaseService. Belum diberi Parent.
+WorldService.newLand = landmass
+
 -- Monolith Beacon (World/Monolith). Logika menyalakannya di BeaconService (Tag "Beacon").
 local function addBeacon(model: Model, layer: number, isFinal: boolean, offset: Vector3?, tint: Color3?)
 	local ground = model.PrimaryPart :: BasePart

@@ -5,6 +5,13 @@
 local Tones = require(script.Parent.FortressLayoutConfig).Tones
 
 local tones = table.clone(Tones)
+-- Pulau memakai warna dasar Lobby (World_Art_Rules 1), supaya batu, rumput, pasir, dan jalan langsung terbedakan.
+tones.Rock = Color3.fromRGB(190, 171, 140)
+tones.RockLight = Color3.fromRGB(202, 185, 156)
+tones.RockDark = Color3.fromRGB(166, 149, 122)
+tones.Path = Color3.fromRGB(214, 200, 174)
+tones.Sand = Color3.fromRGB(232, 214, 168)
+tones.Grass = Color3.fromRGB(72, 134, 54)
 tones.Trunk = Color3.fromRGB(138, 98, 62)
 tones.Leaves = Color3.fromRGB(86, 156, 72)
 
@@ -12,6 +19,9 @@ return {
 	Plans = {
 		T1_Palms = require(script.Parent.Plans.ThreePalmsPlan),
 	} :: { [string]: any },
+	Names = { T1_Palms = "Three Palms" } :: { [string]: string }, -- nama tombol di panel DEV
 	Tones = tones,
-	NoCollide = { PalmLeaves = true } :: { [string]: boolean }, -- hanya tampilan
+	NoCollide = { PalmLeaves = true, SmallPalmLeaves = true } :: { [string]: boolean }, -- hanya tampilan
+	-- Balok ber-Tone "Grass" setebal > MinHeight dibangun sebagai batu + pelat rumput menjorok.
+	Cap = { Thickness = 1.4, Overhang = 0.55, MinHeight = 2 },
 }

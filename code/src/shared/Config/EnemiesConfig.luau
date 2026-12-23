@@ -160,6 +160,9 @@ return {
 		EdgeMargin = 4, -- tidak berjalan lebih dekat dari ini ke tepi pulau (studs)
 		WanderRadius = 8, -- berkeliaran sejauh ini dari titik asal (studs)
 		WanderSpeedRatio = 0.4, -- kecepatan berkeliaran (fraksi WalkSpeed)
+		CoastFall = 4, -- pengganti FallBelow di pulau ber-layout: di bawah undakan terendah = tercebur
+		CoastMargin = 14, -- pemain di batu tepi air sejauh ini dari Ground masih dianggap di pulau (studs)
+		CeilingHeight = 80, -- pemain setinggi ini di atas pulau diabaikan (showcase ada di bawah Fortress)
 		HomeHeight = 3, -- beda tinggi dari titik asal yang dianggap teras lain: pulang dulu lewat jalur (studs)
 		WanderPause = { Min = 2, Max = 5 }, -- jeda antar titik keliaran (dtk)
 		StuckSeconds = 1, -- dianggap macet bila tidak maju sejauh StuckDistance selama ini

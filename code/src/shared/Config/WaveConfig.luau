@@ -66,6 +66,7 @@ return {
 
 	-- Renang di permukaan ombak (GameShared/SwimSimulation): karakter dipaksa state Swimming & ditahan
 	-- AlignPosition Y ke tinggi ombak Gerstner. Game tidak memakai Terrain Water.
+	DryBelow = -100, -- di bawah Y ini bukan laut lagi (tempat showcase pulau): tidak berenang & tanpa kabut air
 	Swim = {
 		FloatDepth = 1.1, -- pusat HumanoidRootPart di bawah permukaan ombak (kepala & bahu di atas air)
 		EnterDepth = 0.4, -- masuk mode renang saat root lebih rendah dari permukaan - angka ini

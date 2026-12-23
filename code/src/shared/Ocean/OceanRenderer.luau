@@ -24,6 +24,7 @@ local SeaLevel = Config.World.SeaLevel
 
 local TEMPLATE_TIMEOUT = 15
 local DEEP_THICKNESS = 1
+local DRY_BELOW = Config.Waves.DryBelow
 local UNDERWATER_MARGIN = 0.35
 local MAX_PART_SIZE = 2048 -- batas ukuran Part Roblox
 
@@ -304,7 +305,7 @@ local function step()
 	if underwaterEffect and camera then
 		local position = camera.CFrame.Position
 		local waterY = WaveMath.getHeight(position.X, position.Z, now, intensity)
-		underwater = position.Y < waterY - UNDERWATER_MARGIN
+		underwater = position.Y < waterY - UNDERWATER_MARGIN and position.Y > DRY_BELOW
 		underwaterEffect.Enabled = underwater
 	end
 end

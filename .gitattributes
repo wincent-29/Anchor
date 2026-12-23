@@ -1,0 +1,2 @@
+# Skrip bash rusak bila akhir barisnya CRLF
+*.sh text eol=lf

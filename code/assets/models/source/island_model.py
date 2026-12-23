@@ -55,14 +55,14 @@ def covered(x,z):   # tertutup balok lain yang lebih tinggi
         p=rot(-(b.get('Yaw') or 0))@V((x-b['Position'][0],0,z-b['Position'][2]))
         if abs(p.x)<b['Size'][0]/2-.6 and abs(p.z)<b['Size'][2]/2-.6:return True
     return False
-def pave(k):   # lantai batu Y 0: pelat besar tak beraturan
+def pave(k):   # lantai pasir Y 0: lempengan besar tak beraturan
     r=k.r;W,D=GR[0],GR[2];nz=round(D/12)
     for j in range(nz):
         z0,z1=-D/2+D*j/nz,-D/2+D*(j+1)/nz;x=-W/2
         while x<W/2-1:
             q=min(x+r.uniform(12,21),W/2);q=W/2 if W/2-q<6 else q
             P=[(x+(q-x)*u/6,z0+(z1-z0)*w/6) for u in range(7) for w in range(7)]
-            if not all(covered(*p) for p in P):stone(ks('Ground'),((x+q)/2,-.29,(z0+z1)/2),0,((q-x)/2-.05,.31,(z1-z0)/2-.05),.16)
+            if not all(covered(*p) for p in P):stone(ks('Ground'),((x+q)/2,-.29,(z0+z1)/2),0,((q-x)/2-.05,.31,(z1-z0)/2-.05),.16,'Sand')
             x=q
 def trunk(k,P):   # P = ruas plan; batang palem raksasa bergelang, pangkal melebar
     base=V(P[0]['Position']);pts=[base-V((0,1,0))]+[V(b['Position'])+V((0,b['Size'][1]/2,0)) for b in P];e=P[-1];pts.append(V(e['Position'])+V((0,e['Size'][1]+.4,0)));rad=[b['Size'][0]*.53 for b in P]
@@ -106,6 +106,7 @@ while i<len(BL):
     elif n=='Pad':grass(k,b,top,b['Size'][1]+.4,.3)
     elif t=='Grass':
         q=dict(b);strata(k,q,top-1.38,'Rock');grass(k,b,top,1.42,.62)
+    elif t=='Sand':strata(k,b,top,'Sand')   # pantai: lempengan pasir, bukan batu (Island_SOP 1)
     elif t in('Rock','RockLight','RockDark'):
         tall=n in('Peak','Corner','BendRock','Boulder') and b['Size'][1]>2.5;q=ks('Peak') if n=='Peak' else k;green=tall and n!='Boulder' and top>5
         strata(q,b,top-(1.2 if green else 0),'RockDark' if t=='RockDark' else 'Rock',not tall)

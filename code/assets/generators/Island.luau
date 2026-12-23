@@ -8,15 +8,15 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local PREFAB = "T1_Palms"
 local FLIP = CFrame.Angles(0, math.pi, 0) -- mesh hasil impor terputar 180 derajat
--- Lantai batu berpusat di titik asal pulau: letak mesh lain mengikutinya.
-local ANCHOR, ANCHOR_CENTER = "Ground_Rock", Vector3.new(0, -0.29, 0)
+-- Lantai pasir berpusat di titik asal pulau: letak mesh lain mengikutinya.
+local ANCHOR, ANCHOR_CENTER = "Ground_Sand", Vector3.new(0, -0.29, 0)
 
 -- { Color, Normal, Roughness, Tint }
 local TEXTURES = {
-	Rock = { 100250709840703, 94969937811970, 114637141570340 },
-	RockDark = { 100250709840703, 94969937811970, 114637141570340, Color3.fromRGB(214, 214, 210) },
+	Rock = { 100250709840703, 94969937811970, 114637141570340, Color3.fromRGB(255, 248, 234) }, -- hangat, sama dengan Lobby
+	RockDark = { 100250709840703, 94969937811970, 114637141570340, Color3.fromRGB(214, 208, 196) },
 	Grass = { 96724590523996, 108198770368489, 102565049097012 },
-	Sand = { 87541085824770, 100047097317076, 126387264551243 },
+	Sand = { 107473163571743, 85268349853635, 118798683037709 }, -- Beach_*: pasir tanpa riak (riak di sisi tegak terbaca kayu)
 	Bark = { 108308676190901, 75960553778234, 119303606450232 },
 	Fronds = { 84604243429934, 117159273647315, 123081844929184 },
 }
@@ -55,7 +55,6 @@ for _, source in kit:GetDescendants() do
 	part.Color = Color3.new(1, 1, 1)
 	part.CollisionFidelity = Enum.CollisionFidelity.Box
 	part.RenderFidelity = Enum.RenderFidelity.Precise -- penyederhanaan jarak jauh menembus intinya
-	part.CastShadow = material ~= "Sand"
 	part.DoubleSided = material == "Fronds"
 	local surface = Instance.new("SurfaceAppearance")
 	surface.ColorMap = `rbxassetid://{maps[1]}`

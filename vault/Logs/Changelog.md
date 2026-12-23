@@ -30,6 +30,8 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
   - **Teruji (Play 1 pemain, 0 error skrip):** sapuan jalur seluruh pulau, dikejar & dipukul di 8 tempat termasuk pelat terluar depan & belakang, musuh pulang, Fortress tetap utuh. **Belum:** 2+ pemain, HP, performa di HP, gamepad. Gambar `Ref_World` tidak bisa dibuka agen (izin), hanya deskripsinya.
 - **Perbaikan sesudahnya (2026-12-24):** user bisa melompat ke puncak batu yang tidak terjangkau AI. Puncak 14 batu tinggi kini ditutup penghalang (`NoStand`): 84 lemparan pemain, 0 berhasil berdiri di atasnya; di atas peti & barrel tetap dipukul. Pohon wadah (`FruitTree`) memakai `AO_CanopyTree` yang dikecilkan + buah. Versi tanpa tebing dibuat lalu dibatalkan user, kembali ke model `126693942125669`. Sisa versi itu (3 skrip di Studio) disamakan lagi dengan repo dan modelnya dipasang ulang (2026-12-24, Play: 14 penghalang, 7 musuh, 0 error skrip).
 
+- **Revisi user: pantai pasir (2026-12-24):** 36 lempengan rendah + lantai terendah Three Palms diganti dari batu (terlihat marmer) ke pasir, bentuk & kolisi tetap; batu diberi warna hangat seperti Lobby. Model baru `74745498578505`, dites di Play 1 pemain. Aturannya: [[Island_SOP]] 1 & 2, [[World_Art_Rules]] 2.
+
 ## 2026-12-23 — Kesimpulan Semua Revisi Animasi Jadi Instruksi
 - **Tipe:** aturan + alat, tanpa perubahan game (diubah: [[Animation_VFX_SFX_Workflow]] 0, 2, 3.2, 7, [[Combat_Feel_Rules]] 2.6, 2.10, 8, `AGENTS.md`, `source/pose_check.py`, `source/weapons.py`).
 - **Permintaan user:** simpulkan semua revisi animasi supaya tidak terulang. Hasil: bagian 0 "Baca Ini Dulu" (6 akar masalah, daftar "pasti ditolak", syarat sebelum lapor).

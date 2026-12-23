@@ -100,7 +100,7 @@ function IslandLayout.build(island: Model, prefabId: string, named: boolean?)
 	local top = ground.CFrame * CFrame.new(0, ground.Size.Y / 2, 0)
 	local folder = Instance.new("Folder")
 	folder.Name = "Layout"
-	ground.Color = PlansConfig.Tones.Rock
+	ground.Color = PlansConfig.Tones.Sand
 	ground.Material = Enum.Material.SmoothPlastic
 	-- Balok digeser user sejak modelnya dibuat: tampilkan layout polosnya (Shared/Design/LivePlans).
 	local model = if plan.Edited then nil else AssetStore.find(`Island_{prefabId}`)

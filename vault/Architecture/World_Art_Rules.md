@@ -37,8 +37,8 @@ Dua permukaan searah yang hampir setinggi akan berkedip dan saling tembus di gam
 > Semua pulau mengikuti gaya pulau Lobby (keputusan user 2026-12-24). Langkah membuatnya: [[Island_SOP]].
 
 1. **Teras balok (`CliffTerrain`):** balok batu besar bertumpuk, sisi tegak dan tepi lurus, tinggi undakan `3–8` stud. Tiap balok diputar sedikit (`±5–20°`) supaya garis pantai patah-patah, bukan melengkung. Beberapa balok kecil diletakkan di sudut dan di atas teras.
-2. **Garis air (`Shoreline`):** tepi pulau berupa balok batu yang langsung turun ke air sampai `Y = -10`, dengan **undakan batu rendah** sebagai tempat naik dari air. Pasir hanya kantong kecil di atas batu, bukan lereng landai yang mengelilingi pulau.
-3. **Pelat rumput (`TopSurface`):** slab tebal `1–1.5` stud dengan tepi lurus, menjorok `±0.5` stud dari batu. Batu tanpa rumput tetap terlihat di jalur, undakan, dan tepi air.
+2. **Garis air (`Shoreline`):** tepi pulau berupa **lempengan pasir** rendah bertepi lurus yang langsung turun ke air sampai `Y = -10`, bertingkat supaya bisa dinaiki dari air (keputusan user 2026-12-24: bahannya pasir, **bukan batu/marmer**; bentuknya tetap lempengan, bukan lereng landai). Rincian: [[Island_SOP]] 2.
+3. **Pelat rumput (`TopSurface`):** slab tebal `1–1.5` stud dengan tepi lurus, menjorok `±0.5` stud dari batu. Batu tanpa rumput tetap terlihat di sisi teras & undakan; jalur dan tepi air berupa pasir.
 4. **Puncak:** satu kelompok balok/pilar batu tinggi di belakang sebagai siluet (landmark), makin ke atas makin kecil.
 
 - **Komposisi:** ±70% teras datar untuk aktivitas, ±20% ketinggian dramatis di **satu sisi**, ±10% jalur naik yang jelas (ramp, tangga batu, jalan papan).

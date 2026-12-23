@@ -18,6 +18,7 @@ class Island:
         if label: r['Label'] = label
         s.blocks.append(r); return r
     def rock(s, x, z, w, d, top, yaw=0, tone='Rock', name='Rock', base=BOTTOM): return s.add(name, (w, top-base, d), (x, base, z), None, yaw, tone)
+    def shore(s, x, z, w, d, top, yaw=0, name='Shore'): return s.rock(x, z, w, d, top, yaw, 'Sand', name)   # lempengan tepi air SELALU pasir (Island_SOP 1)
     def terrace(s, x, z, w, d, top, yaw=0, label=None, name='Terrace'): return s.add(name, (w, top-BOTTOM, d), (x, BOTTOM, z), None, yaw, 'Grass', label)
     def pad(s, x, z, w, d, top, yaw=0, tone='Grass', label=None, name='Pad'): return s.add(name, (w, top, d), (x, 0, z), None, yaw, tone, label)
     def turf(s, x, z, w, d, base, yaw=0, tone='Grass'): return s.add('Pad', (w, .85, d), (x, base-.5, z), None, yaw, tone)   # rumput di atas batu setinggi `base`

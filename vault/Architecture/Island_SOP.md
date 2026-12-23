@@ -35,9 +35,13 @@ Lihat dulu pulau Lobby di Studio dan [[Ref_Lobby_Dock_and_BlockIsland]]. Skrip a
 Denah pertama Three Palms punya 566 dari 3.027 titik yang aman dari musuh. Aturannya sejak itu:
 - **Undakan yang harus dijalani ≤ `1,15` stud.** Di mesin jalur Roblox, `1,5` sudah tidak dijalani; tanpa tanjakan, teras itu terputus.
 - **Batu hiasan: `≤ 1` stud, atau `≥ 8` stud di atas semua pijakan di sekitarnya** (lompatan pemain `7,2`). Tinggi di antaranya = tempat aman yang curang.
+- **Puncak batu tinggi ditutup penghalang tak terlihat** (`IslandPlansConfig.NoStand`). User bisa naik ke batu yang "cukup tinggi" dengan melompat; barrel di dekatnya sudah cukup jadi pijakan, jadi tinggi saja tidak menjamin. Periksa semua permukaan, jangan menebak apakah pemain bisa sampai.
 - **Celah antar-balok `≥ 6` stud, atau ditutup** (`Fill`). Lorong `3–5` stud bisa dimasuki pemain tetapi tidak oleh musuh.
 - Teras di sisi belakang tetap harus tersambung dari laut sampai daratan.
 - Diperiksa dua kali: `island_kit.py` (cepat), lalu `tools/island_reach.luau` di Play (mesin jalur asli). Sesudah itu uji kejar sungguhan ke titik terjauh.
+
+### 2.2 Lereng kotak kecil (dicoba, dibatalkan untuk Three Palms)
+2026-12-24: user meminta tanpa tebing dan naik lewat pelat kecil bertumpuk acak, untuk semua pulau. Versi Three Palms-nya dibuat, lalu user meminta **kembali ke model sebelumnya**. Kodenya ada di `git stash` PC user ("lereng kotak kecil"). Tanyakan user apakah cara ini tetap dipakai di pulau lain sebelum mengerjakan denahnya.
 
 ## 3. Ukuran *(AI)*
 | | Daratan (`Prefabs.Size`) | Teras Beacon | Dari pantai ke Beacon |

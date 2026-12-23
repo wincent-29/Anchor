@@ -66,6 +66,26 @@ local function addModel(model: Model, plan: any, top: CFrame, island: Model)
 	clone.Parent = island
 end
 
+-- Menutup puncak batu tinggi: cara naik apa pun (barrel, lompat jauh, dash, kepala musuh) tidak memberi tempat aman.
+-- Tidak terkena raycast, jadi peluru dan kamera tetap lewat.
+local function addBarrier(part: BasePart, block: any, parent: Instance)
+	local noStand = PlansConfig.NoStand
+	local rise = math.min(block.Size.Y, block.Position.Y + block.Size.Y)
+	if not noStand.Names[block.Name] or rise < noStand.MinHeight then
+		return
+	end
+	local barrier = Instance.new("Part")
+	barrier.Name = "Barrier"
+	barrier.Anchored = true
+	barrier.Transparency = 1
+	barrier.CastShadow = false
+	barrier.CanQuery = false
+	barrier.CanTouch = false
+	barrier.Size = Vector3.new(part.Size.X, noStand.Height, part.Size.Z)
+	barrier.CFrame = part.CFrame * CFrame.new(0, (part.Size.Y + noStand.Height) / 2, 0)
+	barrier.Parent = parent
+end
+
 -- `named` = tampilkan nama area (hanya showcase; di permainan namanya tidak terlihat).
 function IslandLayout.build(island: Model, prefabId: string, named: boolean?)
 	local plan = PlansConfig.Plans[prefabId]
@@ -98,6 +118,7 @@ function IslandLayout.build(island: Model, prefabId: string, named: boolean?)
 		elseif block.Tone == "Grass" and block.Size.Y > PlansConfig.Cap.MinHeight then
 			addCap(part, folder)
 		end
+		addBarrier(part, block, folder)
 		part.Parent = folder
 	end
 	folder.Parent = island

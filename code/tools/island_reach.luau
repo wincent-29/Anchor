@@ -1,8 +1,8 @@
 -- Pemeriksa jangkauan AI satu pulau. Jalankan di Server saat Play, sesudah showcase-nya dibuka (Island_SOP bagian 4).
--- Menyapu semua tempat yang bisa dipijak pemain (jalan, lompat, naik dari laut), lalu meminta jalur musuh yang asli
--- (tanpa lompat) ke sana. Hasil: titik yang bisa dipijak pemain tetapi tidak bisa dicapai musuh, diurut menurut tinggi. Wajar bersisa hanya
--- di dalam tiang Beacon dan di puncak batang palem.
-local PREFAB, STEP, JUMP = "T1_Palms", 3, 7.4
+-- Menyapu SEMUA permukaan pulau lalu meminta jalur musuh yang asli (tanpa lompat) ke sana. Tidak menebak apakah pemain
+-- bisa naik: barrel, lompatan jauh, dan dash selalu menemukan cara. Yang dikecualikan hanya puncak berpenghalang.
+-- Wajar bersisa hanya di dalam tiang Beacon dan di puncak batang palem.
+local PREFAB, STEP = "T1_Palms", 3
 local island = workspace.World.Showcase[PREFAB]
 local ground = island.PrimaryPart
 local top = ground.CFrame * CFrame.new(0, ground.Size.Y / 2, 0)
@@ -22,20 +22,22 @@ for i = -nx, nx do
 		height[key(i, j)] = if hit then hit.Position.Y - top.Y else -4
 	end
 end
--- Tempat yang bisa didatangi pemain, mulai dari laut.
-local seen, todo = {}, { { -nx, -nz } }
-seen[key(-nx, -nz)] = true
-while #todo > 0 do
-	local cell = table.remove(todo)
-	local h = height[key(cell[1], cell[2])]
-	for _, d in { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } do
-		local i, j = cell[1] + d[1], cell[2] + d[2]
-		local k = key(i, j)
-		if height[k] and not seen[k] and height[k] - h <= JUMP then
-			seen[k] = true
-			table.insert(todo, { i, j })
+-- Puncak batu yang ditutup penghalang (IslandPlansConfig.NoStand): tidak bisa dipijak siapa pun.
+local barriers = {}
+for _, part in island.Layout:GetChildren() do
+	if part.Name == "Barrier" then
+		table.insert(barriers, part)
+	end
+end
+local function covered(i, j)
+	local point = (top * CFrame.new(i * STEP, 0, j * STEP)).Position
+	for _, part in barriers do
+		local at = part.CFrame:PointToObjectSpace(point)
+		if math.abs(at.X) <= part.Size.X / 2 and math.abs(at.Z) <= part.Size.Z / 2 then
+			return true
 		end
 	end
+	return false
 end
 -- Lantai laut showcase tidak ada di peta asli: jangan sampai ikut menyambung jalur.
 island.Sea.CanCollide = false
@@ -49,7 +51,7 @@ for i = -nx, nx do
 	for j = -nz, nz do
 		local k = key(i, j)
 		local h = height[k]
-		if h > -3.9 and not seen[k] then
+		if h > -3.9 and covered(i, j) then
 			high += 1
 		elseif h > -3.9 then
 			land += 1
@@ -94,5 +96,4 @@ local lines = {}
 for _, b in bad do
 	table.insert(lines, string.format("%d,%d,%.1f", b[1], b[2], b[3]))
 end
-return `bisa dipijak {land}, tak terjangkau AI {#bad}, puncak yang tak bisa dipijak siapa pun {high}\n`
-	.. table.concat(lines, " ")
+return `bisa dipijak {land}, tak terjangkau AI {#bad}, puncak berpenghalang {high}\n` .. table.concat(lines, " ")

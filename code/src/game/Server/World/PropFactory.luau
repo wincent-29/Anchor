@@ -47,8 +47,51 @@ local function cylinder(name: string, height: number, width: number, y: number, 
 	return p
 end
 
-local function fruitTree(): { Part }
-	local parts = {
+-- Pohon rindang (cetakan ServerStorage.Assets.Fortress.Decor) yang dikecilkan; hanya batangnya yang berkolisi.
+local TREE = { Template = "AO_CanopyTree", Height = 15, TrunkWidth = 1.8, TrunkHeight = 7, FruitSize = 0.9 }
+local FRUITS = { -- letak buah di bawah tajuk, terbagi tinggi pohon
+	Vector3.new(0.2, 0.5, 0.1),
+	Vector3.new(-0.17, 0.47, 0.18),
+	Vector3.new(-0.1, 0.52, -0.22),
+	Vector3.new(0.12, 0.46, -0.16),
+	Vector3.new(0.02, 0.5, 0.26),
+}
+
+local function leafyTree(): { Instance }?
+	local fortress = AssetStore.find("Fortress")
+	local decor = fortress and fortress:FindFirstChild("Decor")
+	local template = decor and decor:FindFirstChild(TREE.Template)
+	if not template or not template:IsA("Model") then
+		return nil
+	end
+	local look = template:Clone()
+	look.Name = "Look"
+	look:ScaleTo(look:GetScale() * TREE.Height / look:GetExtentsSize().Y)
+	look:PivotTo(CFrame.identity)
+	for _, child in look:GetDescendants() do
+		if child:IsA("BasePart") then
+			child.CanCollide = false
+		end
+	end
+	local size = Vector3.new(TREE.TrunkWidth, TREE.TrunkHeight, TREE.TrunkWidth)
+	local trunk = part("Trunk", size, CFrame.new(0, TREE.TrunkHeight / 2, 0), DARK_WOOD, Material.Wood)
+	trunk.Transparency = 1
+	local parts: { Instance } = { look, trunk }
+	for _, offset in FRUITS do
+		local fruit =
+			part("Loot", Vector3.one * TREE.FruitSize, CFrame.new(offset * TREE.Height), FRUIT, Material.SmoothPlastic)
+		fruit.Shape = Enum.PartType.Ball
+		table.insert(parts, fruit)
+	end
+	return parts
+end
+
+local function fruitTree(): { Instance }
+	local leafy = leafyTree()
+	if leafy then
+		return leafy
+	end
+	local parts: { Instance } = {
 		part("Trunk", Vector3.new(1.4, 9, 1.4), CFrame.new(0, 4.5, 0), DARK_WOOD, Material.Wood),
 		part("Leaves", Vector3.new(8, 4, 8), CFrame.new(0, 10, 0), LEAF, Material.Grass),
 	}
@@ -115,7 +158,7 @@ local function merchant(): { Part }
 	return { body }
 end
 
-local BUILDERS: { [string]: () -> { Part } } = {
+local BUILDERS: { [string]: () -> { any } } = {
 	Barrel = function()
 		return {
 			cylinder("Body", 3.4, 2.6, 1.7, WOOD),

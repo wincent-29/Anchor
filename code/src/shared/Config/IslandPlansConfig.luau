@@ -22,6 +22,13 @@ return {
 	Names = { T1_Palms = "Three Palms" } :: { [string]: string }, -- nama tombol di panel DEV
 	Tones = tones,
 	NoCollide = { PalmLeaves = true, SmallPalmLeaves = true } :: { [string]: boolean }, -- hanya tampilan
+	-- Batu yang tidak boleh dipijak: AI tidak bisa ke sana, jadi puncaknya ditutup penghalang tak terlihat.
+	-- Hanya batu yang menonjol >= MinHeight (studs); batu serendah langkah tetap bisa diinjak.
+	NoStand = {
+		Names = { Peak = true, Corner = true, BendRock = true, Boulder = true } :: { [string]: boolean },
+		MinHeight = 5,
+		Height = 40, -- tinggi penghalang di atas puncak (studs)
+	},
 	-- Setelah model pulau terpasang: balok menjadi kolisi tak terlihat + inti yang lebih kecil di dalam mesh (PlanCore).
 	Core = {
 		Color = Color3.fromRGB(150, 134, 110),

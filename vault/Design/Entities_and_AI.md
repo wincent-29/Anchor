@@ -103,14 +103,15 @@ Kedua sistem ini **terpisah sepenuhnya** (beda ModuleScript, beda perilaku AI, b
   - Radius *"dekat kapal"* dibuat modular di `BalancingConfig.luau` agar mudah diubah (default awal: `80 studs` dari pusat kapal `*(AI)*`).
   - **Pemain Mati / Incapacitate:** Tetap dihitung berdasarkan **lokasi badan/karakter** saat itu (jika jatuh/mati jauh di pulau, dianggap tidak dekat kapal).
   - **Pemain Disconnect (DC):** **Diabaikan** dari pengecekan.
-- **Tema Musuh:** Mode Easy/Medium/Hard mengunci seluruh musuh pada tema **Pirate Murni**. Mode Extreme (`UnlockedLateGame = true`) membuka musuh & boss **Ekspansi Fantasi** ([[Core_Loop_and_Progression]]).
+- **Tema & faksi musuh (keputusan user 2026-12-23):** musuh utama adalah **The Fog** (Skeleton & Drowned), lawan sampingan adalah **Raiders** (bajak laut perampok). Keduanya ada sejak Mode Easy. Monster fantasi besar tetap untuk Extreme dan menyusul sebagai update setelah rilis. Daftar lengkap: [[World_and_Enemies]] 4.
+- **Peran faksi *(AI)*:** Aggressive Wave = Raiders (cahaya Beacon menarik perompak), Final Siege = The Fog. Setelah Beacon pulau menyala, musuh The Fog di pulau itu tidak muncul lagi.
 
 - **Prototipe musuh Roaming** *(AI)* (greybox 2026-12-13; angka di `Config.Enemies`):
   - **Skeleton:** berkeliaran di titik musuh pulau, mengejar pemain dalam 38 stud, dan memberi ancang-ancang 0,45 detik sebelum memukul supaya bisa dihindari. Bila ditembak dari jauh, ia mengejar selama 8 detik. Muncul lagi setelah 240 detik bila tidak ada pemain di dekatnya.
   - **Pirate Sloop:** berpatroli di hex laut kosong Layer 2 ke atas, menghindari daratan, menjaga jarak ±110 stud, lalu menembak dari sisi kapal. Tidak pernah masuk Layer 1. Tembakannya melubangi bagian hull yang benar-benar terkena.
   - **Jalur kapal musuh:** dua kapal yang mengejar memakai jarak berbeda, mengitari ke arah yang sama, saling menjauh bila kurang dari 90 stud, dan melambat bila ada kapal di depannya. Jadi mereka tidak menumpuk di satu jalur.
   - **Jumlah per layer:** musuh hanya dibuat di layer yang sudah terbuka (keputusan user 2026-12-13). Batas kapal musuh: 3 / 5 / 6 di Layer 2 / 3 / 4.
-  - HP musuh dikali `1 / 1.3 / 1.6` di Layer 2 / 3 / 4. Gold hasil membunuh dibagi rata ke kru seperti hasil jual Treasure.
+  - HP musuh dikali `1 / 1.3 / 1.6` di Layer 2 / 3 / 4. **Akan dihapus** (keputusan user 2026-12-23) begitu subspesies & kelas kapal terpasang; sampai saat itu tetap dipakai supaya layer luar tidak jadi terlalu mudah. Gold hasil membunuh dibagi rata ke kru seperti hasil jual Treasure.
 
 ### 2.1 Aggressive Wave: Waktu Aman, Undian, & Kekuatan (user 2026-12-19, greybox)
 Pemicu dan angkanya dari user; angka kekuatan *(AI)*. Semua di `Config.AggressiveWave`.

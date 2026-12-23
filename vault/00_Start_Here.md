@@ -12,7 +12,7 @@
 3. **5 Menit Pertama Krusial:** Onboarding *on-the-go* cepat tanpa mengunci main bareng teman.
 4. **Mudah Di-*Balance*:** Semua angka berada di modul `Config` (`ReplicatedStorage`).
 5. **Progres Permanen:** Menang maupun kalah tetap memberi hadiah (**Pearl & EXP**).
-6. **Tema Bertahap:** Early–Mid = **Pirate Murni**; Late–Endgame = **Ekspansi Fantasi** hanya setelah `UnlockedLateGame = true` (menang Mode Hard ≥ 1x). **Pengecualian: tools** boleh bertema fantasi sejak Mode Easy ([[Systems_and_UX]] 1.1).
+6. **Tema Bertahap:** Early–Mid = **Pirate Murni**; Late–Endgame = **Ekspansi Fantasi** hanya setelah `UnlockedLateGame = true` (menang Mode Hard ≥ 1x). **Pengecualian: tools** boleh bertema fantasi sejak Mode Easy ([[Systems_and_UX]] 1.1). **Pengecualian: mayat hidup** (faksi The Fog: Skeleton, Drowned, dan kapalnya) boleh sejak Mode Easy ([[World_and_Enemies]] 4).
 
 ## Perjalanan Pemain (Player Journey)
 1. **Lobby:** Spawn di Crew Hall (rekrut Crew AI, Daily Quest, Map Table), belanja di Outpost Plaza (Shipwright, Mystic, Black Market, Hall of Fame, Training Dummy), pamer kapal di **Fishbone Dock (16 plot)**.

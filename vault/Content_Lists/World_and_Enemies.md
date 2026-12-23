@@ -20,7 +20,7 @@
 **Cara baca tabel isi**
 - **Container** = Barrel / Crate / pohon buah. **Tool** = jumlah yang muncul (titik yang disiapkan); 1 titik selalu dipakai Treasure Map. **X** = titik galian.
 - Semua angka untuk **1 pemain**. Tambahan tool & musuh menurut ukuran kru tetap dari `CrewScalingConfig`.
-- **Musuh = jumlah total saja (keputusan user 2026-12-22):** jenisnya belum ditentukan. Nanti dibuat beberapa jenis dan disebar merata, tidak perlu cocok dengan tema pulau. Angkanya sudah 2× usulan awal dan termasuk penjaga Beacon. **Kapten** = satu musuh yang ditandai dan membawa kunci atau memimpin.
+- **Musuh = jumlah total saja (keputusan user 2026-12-22):** jenisnya mengikuti **faksi pulau** (keputusan user 2026-12-23, menggantikan "disebar merata"; bagian 4.1). Angkanya sudah 2× usulan awal dan termasuk penjaga Beacon. **Kapten** = satu musuh yang ditandai dan membawa kunci atau memimpin.
 - *(AI)* Musuh sebanyak ini muncul per kelompok saat kru mendekat, tidak sekaligus, supaya tetap adil untuk solo dan ringan di HP.
 - **Galian (keputusan user 2026-12-22):** Tipe 2 selalu lebih dari 1, Tipe 3 selalu lebih dari 2. Peluang *(AI)*:
 
@@ -152,13 +152,63 @@ Selalu ada **1 guard** untuk Fortress ([[Entities_and_AI]] 1.2).
 | `AggressiveWave` | **Aggressive Wave** | Combat Kapal | Acak setelah waktu aman 7/7/5/5 menit + **semua player dekat kapal** ([[Entities_and_AI]] 2.1) | 1–6 Raider Sloop menyerang kapal pemain & Fortress | Gold + puing per kapal; Treasure belum | `[/] Greybox` |
 | `TBD` | *(Contoh GDD: Badai)* | Cuaca | Acak saat berlayar | TBD | — | `[ ] Draft` |
 | `TBD` | *(Contoh GDD: Kabut Tebal)* | Cuaca | Acak saat berlayar | TBD | — | `[ ] Draft` |
-| `TBD` | *(Contoh GDD: Kraken)* | Monster Laut | Acak saat berlayar | TBD | TBD | `[ ] Draft` |
+| `TBD` | *(Contoh GDD: Kraken)* | Monster Laut | Acak saat berlayar | TBD | TBD | Ditunda sampai setelah rilis |
 
 ## 4. Daftar Musuh & Vessel
-| ID | Nama | Kategori (`Roaming` / `Wave` / `Final Siege` / `Boss`) | Tipe (`Darat` / `Vessel`) | Fase Tema | Base HP / Damage | Drop | Status |
+> **Keputusan user 2026-12-23:** cerita game = memulihkan dunia dari kabut. Musuh utamanya makhluk yang bangkit bersama kabut; bajak laut hanya perampok yang memanfaatkan kekacauan. Susunannya ala Sea of Thieves: **spesies** (gaya bertarung) × **subspesies** (tingkat kesulitan) × **role** (jenis serangan). Musuh darat fokus ke humanoid, musuh laut fokus ke kapal. Hiu, Kraken, dan monster lain **ditunda sampai update setelah rilis**.
+>
+> Semua angka, senjata, dan nama subspesies *(AI)* sampai formulirnya diisi user.
+
+### 4.1 Faksi
+| Faksi | Spesies | Tujuan | Muncul di *(AI)* |
+| :--- | :--- | :--- | :--- |
+| **The Fog** (musuh utama) | Skeleton, Drowned | Menjaga dunia tetap tertutup kabut | Pulau, laut, **Final Siege** |
+| **Raiders** | Pirate | Merampok selagi tatanan belum ditegakkan | Pulau, laut, **Aggressive Wave** |
+
+- **Satu pulau = satu faksi** (keputusan user). Pulau The Fog boleh mencampur Skeleton dan Drowned.
+- *(AI)* **Beacon menyala → musuh The Fog di pulau itu tidak muncul lagi**, jadi pemain melihat dunianya pulih.
+- *(AI)* Pembagian pulau:
+  - **The Fog:** Crab Rock, Mossy Hollow, Old Campsite, Sunken Ruins, Abandoned Harbor, Lighthouse Point, Forgotten Temple, Pirate King's Tomb, Final Island.
+  - **Raiders:** Three Palms, Gull's Perch, Powder Rock, Raider Outpost, Smuggler's Den, Shipbreaker Yard, Village Under Siege, Prison Rock, seluruh `LostConvoy`.
+
+### 4.2 Musuh Darat (3 spesies × 3 subspesies × 2 role = 18)
+| Spesies | Ciri khas | Mudah (60 HP) | Sedang (110 HP) | Sulit (180 HP) | Melee | Ranged | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `Skeleton` | Skeleton | Roaming | Darat | Pirate | 60 HP / 12 damage *(AI)* | 10 Gold untuk kru; 50% menjatuhkan Bullet/Food *(AI)* | `[/] Greybox` |
-| `TBD` | Jenis musuh darat lain (dibuat nanti, disebar merata ke semua pulau) | Roaming | Darat | Pirate | TBD | Resource/Treasure | `[ ] Draft` |
-| `PirateSloop` | Pirate Sloop | Roaming | Vessel | Pirate | 300 HP / 35 damage per peluru *(AI)* | 60 Gold untuk kru + puing berisi Wood, Cannonball, Bullet *(AI)* | `[/] Greybox` |
-| `RaiderSloop` | Raider Sloop | Wave | Vessel | Pirate | 300 HP (×0,6–1,4) / 35 damage per peluru *(AI)* | 90 Gold untuk kru + puing seperti Pirate Sloop *(AI)* | `[/] Greybox` |
-| `TBD` | *(Contoh GDD: Final Boss)* | Final Siege | Boss | Pirate / Fantasy | TBD | Win Condition | `[ ] Draft` |
+| **Skeleton** | Seimbang, musuh dasar | `Skeleton` | Armored Skeleton | Ancient Skeleton | Pedang berkarat | Musket tua, jarak jauh | `[/] Greybox` (hanya `Skeleton` melee) |
+| **Drowned** | Lambat, sulit dipentalkan | Drowned | Barnacled Drowned | Abyssal Drowned | Jangkar, hantaman berat | Lemparan harpun | `[ ] Draft` |
+| **Pirate** | Cepat, menerjang lalu mundur | Deckhand | Marauder | Corsair | Cutlass | Flintlock sambil bergerak | `[ ] Draft` |
+
+- **Subspesies harus terbaca dari jauh:** mudah = polos; sedang = zirah sebagian, combo lebih panjang atau isi ulang lebih cepat; sulit = zirah penuh berwarna mencolok + satu serangan khusus.
+- **Drowned ramah anak:** kulit kebiruan, rumput laut, teritip, mata menyala; tanpa luka atau darah.
+- **Kapten, kepala penjara, komandan, kepala pengawal** = subspesies sulit dengan topi khusus dan HP lebih besar, bukan jenis baru.
+- `Skeleton` di game sekarang: 12 damage; drop 10 Gold untuk kru, 50% menjatuhkan Bullet/Food.
+
+### 4.3 Musuh Laut (2 faksi × 3 kelas = 6)
+Tiga kelas kapal ini berlaku untuk semua faksi (keputusan user).
+
+| Faksi | Ciri khas | Sloop (300 HP) | Brigantine (600 HP) | Galleon (1.000 HP) | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **The Fog** | Lambat, tebal, berani mendekat | Fog Sloop | Fog Brigantine | Fog Galleon | `[ ] Draft` |
+| **Raiders** | Cepat, tipis, menjaga jarak | `PirateSloop` | Pirate Brigantine | Pirate Galleon | `[/] Greybox` (hanya Sloop) |
+
+- HP di atas adalah dasar kelas; faksi menggesernya sedikit.
+- **Hanya 3 bentuk hull.** The Fog = layar robek, lumut, lentera biru pucat; Raiders = layar merah tua. Skeleton dan Drowned berbagi kapal.
+- `RaiderSloop` (greybox) = Pirate Sloop versi Aggressive Wave, bukan kelas baru: 300 HP (×0,6–1,4), 90 Gold.
+- `PirateSloop` di game sekarang: 35 damage per peluru; 60 Gold untuk kru + puing berisi Wood, Cannonball, Bullet.
+
+### 4.4 Kemunculan per Layer *(AI)*
+| Layer | Darat | Laut |
+| :--- | :--- | :--- |
+| 2 | Mudah, sedikit sedang | Sloop |
+| 3 | Sedang, sedikit sulit | Sloop, Brigantine |
+| 4 | Sedang & sulit | Brigantine, Galleon |
+
+Pengali HP per layer (`EnemiesConfig.LayerHealth`) **dihapus** saat subspesies & kelas kapal terpasang (keputusan user), supaya musuh yang lebih kuat selalu terlihat lebih kuat.
+
+### 4.5 Urutan Pembuatan *(AI)*
+1. Skeleton lengkap (3 subspesies, 2 role) → 2. Pirate + Brigantine → 3. Drowned + kapal The Fog → 4. Galleon.
+
+**Final Boss:** `TBD`, dari The Fog *(AI)*; mengalahkannya = menang.
+
+### 4.6 Ditunda sampai Setelah Rilis
+Hiu, Megalodon, Kraken, hewan (kepiting, babi hutan), Siren, Ghost Ship, Leviathan, dan monster fantasi untuk Mode Extreme.

@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 from rig import *
 BLEND = f'{ANIM}/blend'
-EDGE = dict(BoardingAxe=((0, 1.55, -1.15), (0, 3.15, -1.3)), CaptainsGreatsword=((0, 1.6, 0), (0, 5.2, 0)), BoardingPike=((0, 3.4, 0), (0, 4.6, 0)), DualDagger=((0, .5, 0), (0, 1.9, 0)))   # garis mata bilah di ruang tangan (Blender), untuk jejak
+EDGE = dict(BoardingAxe=((0, 1.55, -1.15), (0, 3.15, -1.3)), CaptainsGreatsword=((0, 1.6, 0), (0, 5.2, 0)), BoardingPike=((0, 3.4, 0), (0, 4.6, 0)), DualDagger=((0, 1.3, -.16), (0, 3.3, -.16)))   # garis mata bilah di ruang tangan (Blender), untuk jejak
 def way(yaw, pitch): y, p = math.radians(yaw), math.radians(pitch); return V((-math.sin(y) * math.cos(p), math.cos(y) * math.cos(p), math.sin(p)))   # yaw + = kiri, pitch + = naik
 def curves(idb):
     a = idb.animation_data; return [f for l in a.action.layers for st in l.strips for cb in st.channelbags if cb.slot == a.action_slot for f in cb.fcurves]
@@ -21,7 +21,7 @@ class Keys:   # menulis kunci. t = bingkai (60 fps). Tiap kendali boleh punya wa
         for f in frames: self.rest(f)
     def rest(self, f, only=None, shift=(0, 0, 0)):
         for n in only or self.r.controls:
-            if n == 'ROOT': continue
+            if n in ('ROOT', 'FLIP'): continue
             l, q, _ = self.home[n].decompose(); l = l + V(shift) if n[:4] == 'FOOT' else l; self._rot(n, f, q); self._put(n, f, location=l)
     def _rot(self, n, f, q):
         p = self.r.pb[n]
@@ -37,12 +37,15 @@ class Keys:   # menulis kunci. t = bingkai (60 fps). Tiap kendali boleh punya wa
         self._put(n, f, location=(pos[0] - h.x, pos[1] - h.y, pos[2] + up), rotation_euler=(math.radians(pitch), 0, math.radians(yaw)))
     def travel(self, a, b_, dist, power=2):   # laju badan = Motion di Config (dikerjakan kode game, tidak ikut diekspor)
         for f in range(a, b_ + 1): self._put('ROOT', f, location=(0, dist * (1 - (1 - (f - a) / (b_ - a)) ** power), 0))
-    def weapon(self, f, hand, dir, edge=None, plane=None, roll=0):   # hand = letak tangan kanan dari pusat dada; dir = (yaw, pitch) DUNIA; mata bilah menghadap arah maju di bidang ayunan `plane`
-        self.wf.append(f); bpy.context.scene.frame_set(f); r = self.r; T = r.parts['UpperTorso'].matrix_world; y = way(*dir); e = plane.cross(y) if plane else V(edge); e = (e - y * e.dot(y)).normalized(); z = -e; x = y.cross(z)
-        m = Matrix((x, y, z)).transposed() @ Matrix.Rotation(math.radians(roll), 3, 'Y'); r.pb['WEAPON'].matrix = Matrix.Translation(T @ V(hand)) @ m.to_4x4(); l, q, _ = r.pb['WEAPON'].matrix_basis.decompose(); self._rot('WEAPON', f, q); self._put('WEAPON', f, location=l)
+    def weapon(self, f, hand, dir, edge=None, plane=None, roll=0, n='WEAPON'):   # hand = letak tangan kanan dari pusat dada; dir = (yaw, pitch) DUNIA; mata bilah menghadap arah maju di bidang ayunan `plane`
+        self.wf.append((f, n) if self.r.dual else f); bpy.context.scene.frame_set(f); r = self.r; T = r.parts['UpperTorso'].matrix_world; y = way(*dir); e = plane.cross(y) if plane else V(edge); e = (e - y * e.dot(y)).normalized(); z = -e; x = y.cross(z)
+        m = Matrix((x, y, z)).transposed() @ Matrix.Rotation(math.radians(roll), 3, 'Y'); m = r.pb['FLIP'].matrix.to_3x3() @ m if r.dual else m; r.pb[n].matrix = Matrix.Translation(T @ V(hand)) @ m.to_4x4(); l, q, _ = r.pb[n].matrix_basis.decompose(); self._rot(n, f, q); self._put(n, f, location=l)
+    def left(self, f, hand, dir, **kw): self.weapon(f, hand, dir, n='WEAPON_L', **kw)   # Dual Dagger: belati kiri; arah = terhadap badan tegak (ikut salto)
+    def flip(self, f, deg, up=0, fwd=0): self._put('FLIP', f, rotation_euler=(math.radians(deg), 0, 0), location=(0, fwd, up))   # Dual Dagger: salto (+ = ke belakang) & tinggi lompatan
+    def knee(self, side, f, pos): n = 'KNEE_' + side; self._put(n, f, location=V(pos) - self.r.o.data.bones[n].matrix_local.translation)   # lutut mengarah ke titik ini
     def keep(self, f):   # senjata & lengan tetap seperti di bingkai 0 terhadap dada (sambungan combo: hanya badan yang mengumpul tenaga)
         bpy.context.scene.frame_set(0)
-        for n in ('WEAPON', 'HAND_L', 'ELBOW_R', 'ELBOW_L'): l, q, _ = self.r.pb[n].matrix_basis.decompose(); self._rot(n, f, q); self._put(n, f, location=l)
+        for n in ('WEAPON', 'HAND_L', 'ELBOW_R', 'ELBOW_L') + (('WEAPON_L',) if self.r.dual else ()): l, q, _ = self.r.pb[n].matrix_basis.decompose(); self._rot(n, f, q); self._put(n, f, location=l)
     def grip(self, f, back): l = self.home['HAND_L'].translation; self._put('HAND_L', f, location=(l.x, -back, l.z))   # tangan kiri bergeser di gagang
     def elbow(self, side, f, pos): n = 'ELBOW_' + side; h = self.r.o.data.bones[n].matrix_local.translation - self.r.rest['UpperTorso'].translation; self._put(n, f, location=V(pos) - h)   # siku mengarah ke titik ini (ruang dada)
     def left_free(self, f, on): c = self.r.pb['HAND_L'].constraints['LEPAS']; c.influence = on; c.keyframe_insert('influence', frame=f)
@@ -68,12 +71,14 @@ def scene(rig, end, beats):
     for n, f in beats.items(): sc.timeline_markers.new(n, frame=f)
     return cams
 
-def trail(rig, beats, life=9):   # jejak tebasan untuk PREVIEW saja; di game tetap Trail/Partikel Roblox
-    if rig.tool not in EDGE or 'Swish' not in beats: return
-    sc = rig.sc; k = coll('VFX_PREVIEW'); a, b_ = map(V, EDGE[rig.tool]); step = .125; n = round((beats['Off'] - beats['Swish']) / step) + 1; vs, uv = [], []; hc = Matrix.Translation(rig.rest['RightHand'].translation)
-    bone = rig.o.data.bones['WEAPON'].matrix_local.inverted() @ hc
+def trail(rig, beats, life=9, side=''):   # jejak tebasan untuk PREVIEW saja; di game tetap Trail/Partikel Roblox
+    if rig.dual and not side: trail(rig, beats, life, 'L')   # belati kiri: penanda SwishL & OffL
+    on, off = ('Swish' + side, 'Off' + side)
+    if rig.tool not in EDGE or on not in beats: return
+    sc = rig.sc; k = bpy.data.collections.get('VFX_PREVIEW') or coll('VFX_PREVIEW'); a, b_ = map(V, EDGE[rig.tool]); step = .125; n = round((beats[off] - beats[on]) / step) + 1; vs, uv = [], []; hand = 'WEAPON_L' if side else 'WEAPON'; hc = Matrix.Translation(rig.rest['LeftHand' if side else 'RightHand'].translation)
+    bone = rig.o.data.bones[hand].matrix_local.inverted() @ hc
     for i in range(n):
-        f = beats['Swish'] + i * step; sc.frame_set(int(f), subframe=f % 1); M = rig.pb['WEAPON'].matrix @ bone
+        f = beats[on] + i * step; sc.frame_set(int(f), subframe=f % 1); M = rig.pb[hand].matrix @ bone
         for j in range(7): vs.append(M @ a.lerp(b_, j / 6)); uv.append((f, j / 6))
     m = bpy.data.meshes.new('Jejak'); m.from_pydata(vs, [], [(i * 7 + j, i * 7 + j + 1, i * 7 + j + 8, i * 7 + j + 7) for i in range(n - 1) for j in range(6)]); l = m.uv_layers.new(name='UVMap')
     for p in m.polygons:
@@ -139,7 +144,7 @@ if __name__ == '__main__':
             sp = importlib.util.spec_from_file_location('klip', src); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); r = Rig(m.TOOL); K = Keys(r, m.END); r.from_parts(json.load(open(f'{ANIM}/{m.TOOL}Idle.json'))['frames'][0]['W']); K.idle(()); home = K.home
             if getattr(m, 'START', None):   # sambungan combo: mulai dari pose klip sebelumnya di detik CancelAt-nya
                 F = json.load(open(f'{ANIM}/{m.START[0]}.json'))['frames']; r.from_parts(min(F, key=lambda f: abs(f['t'] - m.START[1]))['W'])
-            K.idle((0,)); K.home = home; K.start = {n: tuple(x) for n, x in (('R', r.pb['FOOT_R'].matrix.translation), ('L', r.pb['FOOT_L'].matrix.translation))}; m.motion(K); K.finish(); from relax import Relax; Relax(r, getattr(m, 'GROUND', .08)).run(K.wf, m.END); beats, end = m.BEATS, m.END
+            K.idle((0,)); K.home = home; K.start = {n: tuple(x) for n, x in (('R', r.pb['FOOT_R'].matrix.translation), ('L', r.pb['FOOT_L'].matrix.translation))}; m.motion(K); K.finish(); from relax import Relax, RelaxDual; (RelaxDual if r.dual else Relax)(r, getattr(m, 'GROUND', .08)).run(K.wf, m.END); beats, end = m.BEATS, m.END
         else:   # klip lama: ditonton apa adanya (satu kunci per bingkai)
             d = json.load(open(f'{ANIM}/{name}.json')); tool = next(t for t in ('BoardingAxe', 'BoardingPike', 'Blunderbuss', 'CaptainsGreatsword', 'DualDagger', 'Cutlass') if name.startswith(t)); r = Rig(tool); K = Keys(r, len(d['frames']) - 1); end = K.end; beats = {}
             for f, fr in enumerate(d['frames']): r.from_parts(fr['W'], fr.get('two', 1)); K.home = {n: r.pb[n].matrix_basis.copy() for n in r.controls}; K.rest(f); K.left_free(f, 1 - fr.get('two', 1))

@@ -1,6 +1,6 @@
 --!strict
 -- Gerak Dual Dagger: kanan-kiri tercepat, bonus dari belakang; Crosscut Vault (tebas silang + salto mundur) lalu tekan
--- lagi untuk Pounce. Arti tiap isian: Moves/init. Waktu = BEATS di assets/animations/source/dual_dagger_moves.py (jurus) & tool_clips.py.
+-- lagi untuk Pounce. Arti tiap isian: Moves/init. Waktu = assets/animations/stage/clips/DualDagger*_v6.py.
 -- Pose siap Crosscut Vault ada di dalam klipnya (1,10-2,00): tidak ditekan = berdiri lagi sampai 2,30.
 
 local BEHIND = 1.75 -- pengali tebasan biasa dari belakang musuh
@@ -50,10 +50,10 @@ return {
 	},
 
 	Moves = {
-		SlashR = slash("rbxassetid://111279943908010", 0.85, 0.33, 0.4),
-		SlashL = slash("rbxassetid://89865012784676", 0.8, 0.26, 0.33),
+		SlashR = slash("rbxassetid://86918665980690", 0.85, 0.33, 0.4),
+		SlashL = slash("rbxassetid://84767170459602", 0.8, 0.26, 0.33),
 		CrosscutVault = {
-			Animation = "rbxassetid://135664971517630",
+			Animation = "rbxassetid://96326031883331",
 			Length = 2.3,
 			FadeIn = 0.08,
 			FadeOut = 0.2,
@@ -81,7 +81,7 @@ return {
 			Recast = { From = 1.05, To = 2, Move = "Pounce" },
 		},
 		Pounce = {
-			Animation = "rbxassetid://83859245440356",
+			Animation = "rbxassetid://112249005851052",
 			Length = 1.06,
 			FadeIn = 0.05,
 			FadeOut = 0.2,
@@ -131,8 +131,8 @@ return {
 			SlashR = { Swish = 0.29, On = 0.33, Off = 0.41 },
 			SlashL = { Swish = 0.22, On = 0.26, Off = 0.34 },
 			CrosscutVault = {
-				Swish = 0.28,
-				On = 0.34,
+				Swish = 0.3,
+				On = 0.32,
 				Hit = 0.37,
 				Off = 0.44,
 				Shake = 0.45,
@@ -140,7 +140,7 @@ return {
 				Land = 0.92,
 				Ready = 1.1,
 			},
-			Pounce = { Start = 0, Leap = 0.05, On = 0.1, Rip = 0.18, Shake = 0.27, Off = 0.36, Skid = 0.38 },
+			Pounce = { Start = 0, Leap = 0.05, On = 0.17, Rip = 0.18, Shake = 0.27, Off = 0.29, Skid = 0.38 },
 		},
 		Trail = {
 			Portion = 0.7, -- bagian bilah dari ujung yang meninggalkan jejak

@@ -1,5 +1,6 @@
 # Panggung animasi di Blender: badan R15 dengan kendali yang bisa ditarik, senjata asli, kamera pemain, penanda waktu, jejak tebasan.
 # Dipakai build.py. 1 unit = 1 stud. Di Blender: X = kanan, Y = depan, Z = atas (Roblox: -Z depan, Y atas).
+# Dual Dagger saja: WEAPON_L = belati & tangan kiri sendiri; FLIP = badan + telapak diputar bersama (salto) & diangkat, jadi letak telapak ditulis terhadap BADAN, bukan dunia.
 # Kendali: HIPS, CHEST, HEAD, WEAPON (induk kedua tangan), HAND_L (geser di gagang), HAND_L_FREE (tangan kiri lepas), ELBOW_R/L, FOOT_R/L, KNEE_R/L.
 import json, math, os
 import bpy
@@ -36,7 +37,7 @@ def move(o, c):
 
 class Rig:
     def __init__(self, tool):
-        self.tool = tool; self.sc = bpy.context.scene; self.sc.render.fps = FPS; self.body = coll('BADAN'); self.weap = coll('SENJATA'); self.ctl = coll('KENDALI'); self._bones(); self._meshes()
+        self.tool = tool; self.dual = tool == 'DualDagger'; self.sc = bpy.context.scene; self.sc.render.fps = FPS; self.body = coll('BADAN'); self.weap = coll('SENJATA'); self.ctl = coll('KENDALI'); self._bones(); self._meshes()
     def _bones(self):
         W, P = rest_parts(); self.rest = W; arm = bpy.data.armatures.new('R15'); o = self.o = bpy.data.objects.new('R15', arm); self.ctl.objects.link(o); bpy.context.view_layer.objects.active = o; bpy.ops.object.mode_set(mode='EDIT'); E = arm.edit_bones
         def bone(n, head, parent=None, tail=None, size=.4):
@@ -44,24 +45,25 @@ class Rig:
             if tail is None: e.roll = 0
             else: e.align_roll(V((1, 0, 0)).cross(e.tail - e.head))   # sumbu X bone = engsel siku/lutut
             return e
-        bone('ROOT', (0, 0, 0), size=1); bone('HIPS', P['LowerTorso'], 'ROOT', size=.9); bone('CHEST', P['UpperTorso'], 'HIPS', size=.9); bone('HEAD', P['Head'], 'CHEST', size=.7).use_inherit_rotation = False
-        hr = W['RightHand'].translation; bone('WEAPON', hr, 'CHEST', size=1.2); bone('HAND_R', P['RightHand'], 'WEAPON', size=.3); bone('HAND_L', P['RightHand'], 'WEAPON', size=.5); bone('HAND_L_FREE', P['LeftHand'], 'CHEST', size=.5)
+        bone('ROOT', (0, 0, 0), size=1); self.dual and bone('FLIP', (0, 0, 2.75), 'ROOT', size=.8); bone('HIPS', P['LowerTorso'], 'FLIP' if self.dual else 'ROOT', size=.9); bone('CHEST', P['UpperTorso'], 'HIPS', size=.9); bone('HEAD', P['Head'], 'CHEST', size=.7).use_inherit_rotation = False
+        hr = W['RightHand'].translation; bone('WEAPON', hr, 'CHEST', size=1.2); bone('HAND_R', P['RightHand'], 'WEAPON', size=.3); bone('HAND_L', P['RightHand'], 'WEAPON', size=.5); self.dual and bone('WEAPON_L', W['LeftHand'].translation, 'CHEST', size=1.2); bone('HAND_L_FREE', P['LeftHand'], 'WEAPON_L' if self.dual else 'CHEST', size=.5)
         for s, k, x in (('Right', '_R', 1), ('Left', '_L', -1)):
             wrist, ankle = P[s + 'Hand'], P[s + 'Foot']; elbow, knee = P[s + 'LowerArm'], P[s + 'LowerLeg']; sh, hip = P[s + 'UpperArm'], P[s + 'UpperLeg']
             bone(s + 'UpperArm', sh, 'CHEST', elbow); bone(s + 'LowerArm', elbow, s + 'UpperArm', wrist); bone(s + 'Hand', wrist, s + 'LowerArm', size=.3)
             bone(s + 'UpperLeg', hip, 'HIPS', knee); bone(s + 'LowerLeg', knee, s + 'UpperLeg', ankle); bone(s + 'Foot', ankle, s + 'LowerLeg', size=.3)
             def out(a, m, c, l): u = (c - a).normalized(); d = (m - a) - u * (m - a).dot(u); return m + d.normalized() * l
             self.__dict__['pole' + k] = out(sh, elbow, wrist, 1.6), out(hip, knee, ankle, 2.2)
-            bone('ELBOW' + k, out(sh, elbow, wrist, 1.6), 'CHEST', size=.3); bone('FOOT' + k, ankle, size=.9); bone('KNEE' + k, out(hip, knee, ankle, 2.2), 'ROOT', size=.3)
+            bone('ELBOW' + k, out(sh, elbow, wrist, 1.6), 'CHEST', size=.3); bone('FOOT' + k, ankle, 'FLIP' if self.dual else None, size=.9); bone('KNEE' + k, out(hip, knee, ankle, 2.2), 'FLIP' if self.dual else 'ROOT', size=.3)
         bpy.ops.object.mode_set(mode='POSE'); pb = self.pb = o.pose.bones
         for n in pb: n.rotation_mode = 'XYZ' if n.name in ('HIPS', 'CHEST', 'HEAD', 'FOOT_R', 'FOOT_L') else 'QUATERNION'
         for n in ('HIPS', 'CHEST', 'HEAD', 'FOOT_R', 'FOOT_L'): pb[n].rotation_mode = 'YXZ' if n == 'HEAD' else 'XYZ'
         c = pb['HAND_L'].constraints.new('COPY_TRANSFORMS'); c.name = 'LEPAS'; c.target = o; c.subtarget = 'HAND_L_FREE'; c.influence = 0
+        if self.dual: pb['FLIP'].rotation_mode = 'XYZ'; c = pb['HEAD'].constraints.new('COPY_ROTATION'); c.name = 'SALTO'; c.target = o; c.subtarget = 'FLIP'; c.mix_mode = 'BEFORE'; c.owner_space = c.target_space = 'POSE'   # kepala tidak mewarisi putaran, jadi salto diberikan lewat sini
         for s, k in (('Right', '_R'), ('Left', '_L')):
             for low, end, goal, pole in (('LowerArm', 'Hand', 'HAND', 'ELBOW'), ('LowerLeg', 'Foot', 'FOOT', 'KNEE')):
                 b_ = pb[s + low]; b_.lock_ik_y = b_.lock_ik_z = True; q = b_.constraints.new('IK'); q.target = q.pole_target = o; q.subtarget, q.pole_subtarget = goal + k, pole + k; q.chain_count = 2; q.iterations = 400; q.use_stretch = False
                 r = pb[s + end].constraints.new('COPY_ROTATION'); r.target = o; r.subtarget = goal + k
-        self._pole_angles(); groups = dict(KENDALI=('HIPS', 'CHEST', 'HEAD', 'WEAPON', 'HAND_L', 'HAND_L_FREE', 'ELBOW_R', 'ELBOW_L', 'FOOT_R', 'FOOT_L', 'KNEE_R', 'KNEE_L', 'ROOT'))
+        self._pole_angles(); groups = dict(KENDALI=('HIPS', 'CHEST', 'HEAD', 'WEAPON', 'HAND_L', 'HAND_L_FREE', 'ELBOW_R', 'ELBOW_L', 'FOOT_R', 'FOOT_L', 'KNEE_R', 'KNEE_L', 'ROOT') + (('WEAPON_L', 'FLIP') if self.dual else ()))
         a = arm.collections.new('KENDALI'); m = arm.collections.new('MESIN (jangan disentuh)'); m.is_visible = False
         for n in arm.bones: (a if n.name in groups['KENDALI'] else m).assign(n)
         self.controls = groups['KENDALI']; arm.display_type = 'OCTAHEDRAL'; o.show_in_front = True; shapes = {}
@@ -69,7 +71,7 @@ class Rig:
             if kind not in shapes:
                 bpy.ops.object.mode_set(mode='OBJECT'); {'ring': lambda: bpy.ops.mesh.primitive_circle_add(vertices=32, radius=1), 'box': lambda: bpy.ops.mesh.primitive_cube_add(size=1), 'ball': lambda: bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=6, radius=1)}[kind](); w = bpy.context.object; w.name = 'bentuk_' + kind; move(w, self.ctl); w.hide_render = True; w.hide_set(True); w.display_type = 'WIRE'; shapes[kind] = w
             return shapes[kind]
-        for n, kind, size, col in (('HIPS', 'ring', 1.5, 'THEME09'), ('CHEST', 'ring', 1.35, 'THEME09'), ('HEAD', 'ring', .95, 'THEME09'), ('WEAPON', 'ball', .32, 'THEME01'), ('HAND_L', 'ball', .26, 'THEME03'), ('HAND_L_FREE', 'ball', .2, 'THEME03'), ('ELBOW_R', 'ball', .14, 'THEME04'), ('ELBOW_L', 'ball', .14, 'THEME04'), ('KNEE_R', 'ball', .14, 'THEME04'), ('KNEE_L', 'ball', .14, 'THEME04'), ('FOOT_R', 'box', 1.25, 'THEME03'), ('FOOT_L', 'box', 1.25, 'THEME03')):
+        for n, kind, size, col in (('HIPS', 'ring', 1.5, 'THEME09'), ('CHEST', 'ring', 1.35, 'THEME09'), ('HEAD', 'ring', .95, 'THEME09'), ('WEAPON', 'ball', .32, 'THEME01'), ('HAND_L', 'ball', .26, 'THEME03'), ('HAND_L_FREE', 'ball', .2, 'THEME03'), ('ELBOW_R', 'ball', .14, 'THEME04'), ('ELBOW_L', 'ball', .14, 'THEME04'), ('KNEE_R', 'ball', .14, 'THEME04'), ('KNEE_L', 'ball', .14, 'THEME04'), ('FOOT_R', 'box', 1.25, 'THEME03'), ('FOOT_L', 'box', 1.25, 'THEME03')) + ((('WEAPON_L', 'ball', .32, 'THEME01'), ('FLIP', 'ring', 1.9, 'THEME09')) if self.dual else ()):
             w = shape(kind); pb = self.pb = o.pose.bones; pb[n].custom_shape = w; pb[n].use_custom_shape_bone_size = False; pb[n].custom_shape_scale_xyz = (size,) * 3; pb[n].color.palette = col; self.o.data.bones[n].show_wire = True
         bpy.context.view_layer.objects.active = o; bpy.ops.object.mode_set(mode='OBJECT'); self.pb = o.pose.bones
     def _pole_angles(self):   # cari sudut kutub yang membiarkan pose awal tidak berubah
@@ -83,7 +85,7 @@ class Rig:
                 for st in (3, .5, .1): best = min((best + st * i for i in range(-5, 6)), key=err)
                 q.pole_angle = math.radians(best); bpy.context.view_layer.update()
                 if err(best) > .02: print('KUTUB', s + low, round(err(best), 3))
-        self.pb['HAND_L'].constraints['LEPAS'].influence = 0
+        self.pb['HAND_L'].constraints['LEPAS'].influence = 1 if self.dual else 0
     def _meshes(self):
         skin, shirt, pants, boot = material('Kulit', (.66, .5, .4)), material('Baju', (.62, .63, .68)), material('Celana', (.3, .33, .42)), material('Sepatu', (.12, .12, .15)); self.parts = {}
         for n, z in S.items():
@@ -91,7 +93,11 @@ class Rig:
             o.data.materials.append(skin if n == 'Head' or 'Hand' in n else boot if 'Foot' in n else pants if 'Leg' in n or n == 'LowerTorso' else shirt); src = {'LowerTorso': 'HIPS', 'UpperTorso': 'CHEST', 'Head': 'HEAD'}.get(n, n)
             self._child(o, src, self.rest[n]); o.hide_select = True; self.parts[n] = o
         old = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{MODELS}/{self.tool}.glb'); self.weapon = [o for o in bpy.data.objects if o not in old and o.type == 'MESH']; off = Matrix.Translation(b(HOLD.get(self.tool, (0, -.158, 0)))); hand = Matrix.Translation(self.rest['RightHand'].translation)
+        self.glb = {o.name: o.matrix_world.copy() for o in self.weapon} if self.dual else {}
         for o in self.weapon: w = o.matrix_world.copy(); move(o, self.weap); self._child(o, 'WEAPON', hand @ off @ w); o.hide_select = True
+        if self.dual:   # belati kiri = salinan yang ikut tangan kiri (di game: Model OffHand dilas ke LeftHand dengan offset yang sama)
+            self.weapon_l = []; hl = self.rest['LeftHand'].translation - self.rest['RightHand'].translation
+            for o in self.weapon: c = o.copy(); c.name = o.name + '_Kiri'; self.weap.objects.link(c); self._child(c, 'WEAPON_L', Matrix.Translation(hl) @ hand @ off @ self.glb[o.name]); c.hide_select = True; self.weapon_l.append(c)
         face = bpy.data.meshes.new('Mata'); v = [(x + dx, .595, z) for x in (-.22, .22) for dx, z in ((-.06, .0), (.06, .0), (.06, .2), (-.06, .2))]; face.from_pydata(v, [], [(0, 1, 2, 3), (4, 5, 6, 7)]); e = bpy.data.objects.new('Mata', face); self.body.objects.link(e); face.materials.append(boot); self._child(e, 'HEAD', self.rest['Head']); e.hide_select = True   # tanda arah hadap
     def _child(self, o, bone, world):
         o.parent = self.o; o.parent_type = 'BONE'; o.parent_bone = bone; r = self.o.data.bones[bone]; o.matrix_parent_inverse = Matrix.Identity(4); o.matrix_basis = (r.matrix_local @ Matrix.Translation((0, r.length, 0))).inverted() @ world
@@ -102,6 +108,7 @@ class Rig:
         W = {n: to_bl(mat4(m if len(m) == 3 else [[*m[0][k], m[1][k]] for k in range(3)])) for n, m in W.items()}; piv = lambda n: W[n] @ b(J[n][2])
         at = lambda n, p: Matrix.Translation(p) @ W[n].to_3x3().to_4x4()
         self.world('HIPS', at('LowerTorso', piv('LowerTorso'))); self.world('CHEST', at('UpperTorso', piv('UpperTorso'))); self.world('HEAD', at('Head', piv('Head'))); self.world('WEAPON', W['RightHand'])
+        if self.dual: two = 0; self.world('WEAPON_L', W['LeftHand'])
         self.pb['HAND_L'].constraints['LEPAS'].influence = 0; self.world('HAND_L', at('LeftHand', piv('LeftHand'))); self.world('HAND_L_FREE', at('LeftHand', piv('LeftHand'))); self.pb['HAND_L'].constraints['LEPAS'].influence = 1 - two
         for s, k in (('Right', '_R'), ('Left', '_L')):
             self.world('FOOT' + k, at(s + 'Foot', piv(s + 'Foot')))

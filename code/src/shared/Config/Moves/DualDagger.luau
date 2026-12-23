@@ -36,9 +36,9 @@ end
 
 return {
 	Idle = "rbxassetid://73434225974857",
-	Walk = "rbxassetid://133543071470183",
-	Sprint = "rbxassetid://76104230547181",
-	Stride = "rbxassetid://140339260415682",
+	Walk = "rbxassetid://78741695342609",
+	Sprint = "rbxassetid://81575558789936",
+	Stride = "rbxassetid://127474154769989",
 	Air = "rbxassetid://101637796094619",
 	Combo = { "SlashR", "SlashL" },
 	ComboReset = 0.1, -- sesudah klipnya habis tangan kembali siaga, jadi mulai dari kanan lagi

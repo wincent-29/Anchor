@@ -9,9 +9,9 @@ local EMBER = Color3.fromRGB(255, 196, 128)
 return {
 	Grip = CFrame.new(0, 0, 0.9), -- tangan kanan di bawah kepala kapak, tangan kiri di pangkal gagang (= HOLD di pose_check.py)
 	Idle = "rbxassetid://107204988776154",
-	Walk = "rbxassetid://92359449845333",
-	Sprint = "rbxassetid://83966165832689",
-	Stride = "rbxassetid://140339260415682",
+	Walk = "rbxassetid://88085553865579",
+	Sprint = "rbxassetid://131612300800750",
+	Stride = "rbxassetid://127474154769989",
 	Air = "rbxassetid://119547998102546",
 	Combo = { "Swing1", "Swing2", "Swing3" },
 	ComboReset = 0.1, -- sesudah klipnya habis kapak kembali siaga, jadi mulai dari pukulan 1 lagi

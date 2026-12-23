@@ -36,5 +36,5 @@ for g in gun: g.location = (0, 0, 999)
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.72, .78, .84, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .8
 l = bpy.data.objects.new('s', bpy.data.lights.new('s', 'SUN')); l.data.energy = 2.6; l.rotation_euler = (.75, .35, -.3); sc.collection.objects.link(l)
 cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); sc.collection.objects.link(cam); sc.camera = cam; cam.data.type = 'ORTHO'; W, H = cols * cw, len(rows) * ch; cam.data.ortho_scale = max(W, H)
-cam.location = (W / 2 - cw / 2, -60, 3.4 - (len(rows) - 1) * ch / 2 + 9); cam.rotation_euler = (math.pi / 2 - .15, 0, 0); px = min(205, 2000 / cols)
+cam.location = (W / 2 - cw / 2, -60, 3.4 - (len(rows) - 1) * ch / 2 + 9); cam.rotation_euler = (math.pi / 2 - .15, 0, 0); px = min(int(os.environ.get('PX', 205)), 2000 / cols)
 sc.render.engine = 'BLENDER_EEVEE'; sc.view_settings.view_transform = 'Standard'; sc.render.resolution_x, sc.render.resolution_y = int(cols * px), int(len(rows) * px * ch / cw); sc.render.filepath = os.path.abspath(dest); bpy.ops.render.render(write_still=True)

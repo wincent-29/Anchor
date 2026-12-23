@@ -7,9 +7,9 @@ local SHOVE = 0.97
 
 return {
 	Idle = "rbxassetid://77724032332806",
-	Walk = "rbxassetid://128679576730715",
-	Sprint = "rbxassetid://119604413488352",
-	Stride = "rbxassetid://140339260415682",
+	Walk = "rbxassetid://122135003156729",
+	Sprint = "rbxassetid://120639953555293",
+	Stride = "rbxassetid://127474154769989",
 	Air = "rbxassetid://132781489517212",
 	Combo = { "Thrust" },
 	ComboReset = 0.6,

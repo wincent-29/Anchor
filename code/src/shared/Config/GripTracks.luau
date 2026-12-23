@@ -42,13 +42,13 @@ local tracks: { [string]: Track } = {
 			{ 1.5, 1, -0.355 },
 		},
 	},
-	["rbxassetid://102300253795091"] = { -- BlunderbussSprint
+	["rbxassetid://91639662618380"] = { -- BlunderbussSprint
 		Offset = CFrame.new(-0.148, -0.103, -2.301, 0.351, -0.936, 0, 0.936, 0.351, 0, -0, 0, 1),
-		Keys = { { 0, 1 }, { 0.5, 1 } },
+		Keys = { { 0, 1 }, { 0.467, 1 } },
 	},
-	["rbxassetid://103350956560231"] = { -- BlunderbussWalk
+	["rbxassetid://132485680619761"] = { -- BlunderbussWalk
 		Offset = CFrame.new(-0.148, -0.103, -2.301, 0.351, -0.936, 0, 0.936, 0.351, 0, -0, 0, 1),
-		Keys = { { 0, 1 }, { 0.633, 1 } },
+		Keys = { { 0, 1 }, { 0.6, 1 } },
 	},
 	["rbxassetid://119547998102546"] = { -- BoardingAxeAir
 		Offset = CFrame.new(-0, 0, 1.003, 0.311, -0.951, 0, 0.951, 0.311, 0, -0, 0, 1),
@@ -75,9 +75,9 @@ local tracks: { [string]: Track } = {
 		Offset = CFrame.new(-0, 0, 1.003, 0.311, -0.951, 0, 0.951, 0.311, 0, -0, 0, 1),
 		Keys = { { 0, 1 }, { 3.2, 1 } },
 	},
-	["rbxassetid://83966165832689"] = { -- BoardingAxeSprint
+	["rbxassetid://131612300800750"] = { -- BoardingAxeSprint
 		Offset = CFrame.new(-0, -0, 1.003, 0.311, -0.95, -0, 0.95, 0.311, -0, 0, -0, 1),
-		Keys = { { 0, 1 }, { 0.5, 1 } },
+		Keys = { { 0, 1 }, { 0.467, 1 } },
 	},
 	["rbxassetid://119562343035539"] = { -- BoardingAxeSwing1_v7
 		Offset = CFrame.new(-0, -0, 1.003, 0.311, -0.95, -0, 0.95, 0.311, -0, 0, -0, 1),
@@ -136,9 +136,9 @@ local tracks: { [string]: Track } = {
 			{ 1.6, 1, -0.053 },
 		},
 	},
-	["rbxassetid://92359449845333"] = { -- BoardingAxeWalk
+	["rbxassetid://88085553865579"] = { -- BoardingAxeWalk
 		Offset = CFrame.new(-0, -0, 1.003, 0.311, -0.95, -0, 0.95, 0.311, -0, 0, -0, 1),
-		Keys = { { 0, 1 }, { 0.633, 1 } },
+		Keys = { { 0, 1 }, { 0.6, 1 } },
 	},
 	["rbxassetid://132781489517212"] = { -- BoardingPikeAir
 		Offset = CFrame.new(-0.156, -0.088, -1.813, 0.393, -0.919, -0, 0.919, 0.393, -0, 0, -0, 1),
@@ -163,9 +163,9 @@ local tracks: { [string]: Track } = {
 		Offset = CFrame.new(-0.156, -0.088, -1.813, 0.393, -0.919, -0, 0.919, 0.393, -0, 0, -0, 1),
 		Keys = { { 0, 1 }, { 3.2, 1 } },
 	},
-	["rbxassetid://119604413488352"] = { -- BoardingPikeSprint
+	["rbxassetid://120639953555293"] = { -- BoardingPikeSprint
 		Offset = CFrame.new(-0.156, -0.088, -1.813, 0.393, -0.919, -0, 0.919, 0.393, -0, 0, -0, 1),
-		Keys = { { 0, 1 }, { 0.5, 1 } },
+		Keys = { { 0, 1 }, { 0.467, 1 } },
 	},
 	["rbxassetid://82688402934344"] = { -- BoardingPikeThrust_v6
 		Offset = CFrame.new(-0.157, -0.087, -1.813, 0.393, -0.919, -0, 0.919, 0.393, -0, 0, -0, 1),
@@ -182,9 +182,9 @@ local tracks: { [string]: Track } = {
 			{ 1.15, 1 },
 		},
 	},
-	["rbxassetid://128679576730715"] = { -- BoardingPikeWalk
-		Offset = CFrame.new(-0.156, -0.088, -1.813, 0.393, -0.919, -0, 0.919, 0.393, -0, 0, 0, 1),
-		Keys = { { 0, 1 }, { 0.633, 1 } },
+	["rbxassetid://122135003156729"] = { -- BoardingPikeWalk
+		Offset = CFrame.new(-0.156, -0.088, -1.813, 0.393, -0.919, 0, 0.919, 0.393, -0, 0, 0, 1),
+		Keys = { { 0, 1 }, { 0.6, 1 } },
 	},
 	["rbxassetid://100151167003404"] = { -- CaptainsGreatswordAir
 		Offset = CFrame.new(-0.097, -0.033, 0.913, 0.788, -0.616, 0, 0.616, 0.788, -0, 0, 0, 1),
@@ -246,18 +246,18 @@ local tracks: { [string]: Track } = {
 			{ 1.533, 1, 0.097 },
 		},
 	},
-	["rbxassetid://76941057142856"] = { -- CaptainsGreatswordSprint
-		Offset = CFrame.new(-0.097, -0.033, 0.913, 0.788, -0.616, -0, 0.616, 0.788, -0, 0, -0, 1),
-		Keys = { { 0, 1 }, { 0.5, 1 } },
+	["rbxassetid://122875740962218"] = { -- CaptainsGreatswordSprint
+		Offset = CFrame.new(-0.097, -0.033, 0.913, 0.788, -0.616, -0, 0.616, 0.788, -0, 0, 0, 1),
+		Keys = { { 0, 1 }, { 0.467, 1 } },
 		Hold = CFrame.new(-0.028, 0.324, -1.135, 0.421, 0.505, -0.754, 0.055, -0.844, -0.534, -0.905, 0.183, -0.383),
 	},
 	["rbxassetid://131314543645672"] = { -- CaptainsGreatswordSweep_v7
 		Offset = CFrame.new(-0.097, -0.033, 0.809, 0.788, -0.616, 0, 0.616, 0.788, -0, -0, 0, 1),
 		Keys = { { 0, 1, 0.25 }, { 0.15, 1, 0.011 }, { 1.067, 1, -0.029 }, { 1.5, 1, 0.104 } },
 	},
-	["rbxassetid://136816997432669"] = { -- CaptainsGreatswordWalk
-		Offset = CFrame.new(-0.097, -0.033, 0.913, 0.788, -0.616, 0, 0.616, 0.788, 0, -0, -0, 1),
-		Keys = { { 0, 1 }, { 0.633, 1 } },
+	["rbxassetid://89358632869061"] = { -- CaptainsGreatswordWalk
+		Offset = CFrame.new(-0.097, -0.033, 0.913, 0.788, -0.616, 0, 0.616, 0.788, 0, -0, 0, 1),
+		Keys = { { 0, 1 }, { 0.6, 1 } },
 		Hold = CFrame.new(-0.028, 0.324, -1.135, 0.421, 0.505, -0.754, 0.055, -0.844, -0.534, -0.905, 0.183, -0.383),
 	},
 }

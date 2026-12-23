@@ -206,6 +206,8 @@ Tiga kelas kapal ini berlaku untuk semua faksi (keputusan user).
 Pengali HP per layer (`EnemiesConfig.LayerHealth`) **dihapus** saat subspesies & kelas kapal terpasang (keputusan user), supaya musuh yang lebih kuat selalu terlihat lebih kuat.
 
 ### 4.5 Urutan Pembuatan *(AI)*
+> **Ditunda ke sesi lain (user 2026-12-23).** Yang masih kosong: tampilan tiap subspesies, serangan khusus subspesies sulit, dan drop. Tanpa formulir rinci: agen mengusulkan, user menyetujui.
+
 1. Skeleton lengkap (3 subspesies, 2 role) → 2. Pirate + Brigantine → 3. Drowned + kapal The Fog → 4. Galleon.
 
 **Final Boss:** `TBD`, dari The Fog *(AI)*; mengalahkannya = menang.

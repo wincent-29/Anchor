@@ -235,7 +235,7 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 5 tool batch 1 | `v5` (2026-12-23), senjata berat dua tangan, pulang lurus, langkah samping | Ditolak: "semuanya masih cacat" |
 | Boarding Axe (3 pukulan + Cleave Down) | `v6` (2026-12-23), dibuat di panggung Blender | **Terpasang di Main Game**, menunggu penilaian user. `v5` disimpan sampai `v6` disetujui |
 | Boarding Axe (3 pukulan) | `v7` (2026-12-23), kuda-kuda lebar terkunci, badan atas = `v6` | **Terpasang**, menunggu penilaian user |
-| Dual Dagger, Boarding Pike, Blunderbuss (semua serangan) | `v6` (2026-12-23), panggung Blender + kaki terkunci | **Terpasang**, menunggu penilaian user |
+| Boarding Pike, Blunderbuss (semua serangan: `v6`), Dual Dagger (`v7` = `v6` + ujung disambung ke pose diam baru) | 2026-12-23, panggung Blender + kaki terkunci | **Terpasang**, menunggu penilaian user |
 | Captain's Greatsword (diam, jalan, udara, semua serangan) | `v7` (2026-12-23), dipikul di bahu kanan; serangan berangkat dari & pulang ke bahu | **Terpasang**, menunggu penilaian user |
 
 ## 8. File

@@ -40,6 +40,10 @@ def swinging(name, kind):
             A.update(arm(s, k['mid'] + k['amp'] * w(0) - g['lean'], k['out'], k['e0'] + (k['e1'] - k['e0']) * (w(.07) + 1) / 2, inward=16 * lead, wrist=9 * np.sin(2 * np.pi * (p + o - .1)), tilt=k['tilt']))
         return A
     return f
+def hanging(t, T=3.2):   # pose diam dagger: lengan menggantung agak menjauh, siku lembut, bilah meneruskan lengan ke depan-bawah (Nightreign Duchess, Elden Ring, Deepwoken). Dari sendi, seperti swinging()
+    A = {}; b = lambda lag: np.sin(2 * np.pi * t / T - lag)
+    for s, fwd in (('Right', -13.), ('Left', -5.)): A.update(arm(s, fwd + 1.2 * b(.5), 15 + .8 * b(.3), 29 + 2 * b(.9), inward=8, wrist=1.5 * b(1.4), tilt=-36))   # tangan kiri sedikit di depan, seperti kaki kirinya
+    return A
 def sidle(angle, hips, scale=1., sway=1.):   # melangkah ke arah `angle` (derajat, - = kanan) sambil dada tetap menghadap depan. Pinggul berputar sebagian supaya kaki tidak bersilangan
     def f(t, v):
         c, s, b = gait(t, v); a, h = np.radians([angle, hips])
@@ -149,7 +153,8 @@ def make(job):
     if t == 'Bare':   # tangan kosong & alat satu tangan: hanya jalan & sprint
         T = GAIT[n.lower()]['T']; clip(t + n, [(0, p, line), (T, p, line)], OFF(t), warp=stroll(t, n.lower()), loop=True, tool=t, carry=(swinging(t + n, n.lower()), None)); return
     gun = t != 'DualDagger' and n in ('Idle', 'Walk', 'Sprint') and (held(t) if n == 'Idle' or t in CARRY else resting(t))
-    if n == 'Idle': F = clip(t + n, [(0, p, line), (3.2, p, line)], OFF(t), warp=heave if t in CARRY else breathe, loop=True, tool=t, carry=gun and (gun, lambda x: (1.2 if t == 'Blunderbuss' else 0 if t in CARRY else .5) * np.sin(2 * np.pi * x / 3.2 - .7))); save(t + 'Air', F, True, ARMS)
+    if n == 'Idle' and t == 'DualDagger': F = clip(t + n, [(0, p, line), (3.2, p, line)], OFF(t), warp=breathe, loop=True, tool=t, carry=(hanging, None)); save(t + 'Air', F, True, ARMS)
+    elif n == 'Idle': F = clip(t + n, [(0, p, line), (3.2, p, line)], OFF(t), warp=heave if t in CARRY else breathe, loop=True, tool=t, carry=gun and (gun, lambda x: (1.2 if t == 'Blunderbuss' else 0 if t in CARRY else .5) * np.sin(2 * np.pi * x / 3.2 - .7))); save(t + 'Air', F, True, ARMS)
     elif n in ('Walk', 'Sprint'):
         T = GAIT[n.lower()]['T']; tilt = dict(Blunderbuss=14, BoardingAxe=2, CaptainsGreatsword=0, BoardingPike=11).get(t, 0)
         if t == 'BoardingPike' and n == 'Sprint': tilt = 20   # badan condong: mata tombak diangkat supaya tidak menunduk ke tanah

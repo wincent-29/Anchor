@@ -68,7 +68,7 @@ def bend(f, s): U, A = (np.array(f['W'][s + n])[:, 1] for n in ('UpperLeg', 'Low
 # lutut = tekukan (0 = lurus): (rata-rata, terbesar). Revisi user 2026-12-23: kaki yang terlalu menekuk terlihat seperti orang jongkok, dan lolos
 #   karena tidak pernah diukur. pinggul = turunnya pinggul dari pose berdiri (stud). Serangan ber-Walk ditegakkan kode (AttackStepSimulation).
 # lengan yang mengayun bebas: tangan harus menyambung lengan bawah (animasi asli Roblox 0-40 derajat; BareWalk lama 77 = terkulai)
-SWUNG = tuple(t + k for t in ('Bare', 'DualDagger') for k in ('Walk', 'Sprint')); WRIST = 40
+SWUNG = tuple(t + k for t in ('Bare', 'DualDagger') for k in ('Walk', 'Sprint')) + ('DualDaggerIdle',); WRIST = 40
 def wrist(f, s): A, H = (np.array(f['W'][s + n])[:, :3] for n in ('LowerArm', 'Hand')); return float(np.degrees(np.arccos(np.clip((np.trace(A.T @ H) - 1) / 2, -1, 1))))
 KNEE = dict(Idle=(35, 45, .2), Walk=(62, 105, .35), Sprint=(75, 130, .4))
 def lift(f, s): U, A = (np.array(f['W'][n])[:, 1] for n in ('UpperTorso', s + 'UpperArm')); return float(np.degrees(np.arccos(np.clip(U @ A, -1, 1))))

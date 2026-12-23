@@ -42,6 +42,12 @@ function IslandPlanner.pick<K>(random: Random, weights: { [K]: number }): K
 	return last
 end
 
+-- Jenis musuh di titik ke-`index`: susunan tetap pulau itu (EnemyOrder), sisanya diundi dari `kinds`.
+function IslandPlanner.enemyAt(random: Random, prefabId: string, kinds: { [string]: number }, index: number): string
+	local order = IslandPlanner.override(prefabId).EnemyOrder
+	return order and order[index] or IslandPlanner.pick(random, kinds)
+end
+
 -- Tool terbanyak yang muat di `spots` titik (di luar titik Treasure Map).
 function IslandPlanner.toolRoom(spots: number): number
 	return spots * ContentConfig.ToolDrops.ToolsPerSpot
@@ -90,7 +96,10 @@ function IslandPlanner.new(random: Random, mode: string?, players: number): Plan
 		local marks, markLuck = rollCount(random, content.Marks, rewardBias)
 		sessionLuck = math.clamp(sessionLuck + (containerLuck + toolLuck + markLuck) / 3, -1, 1)
 		-- Musuh: mode sulit & layer luar condong banyak; tidak dipengaruhi keberuntungan sesi.
-		local enemyCounts = IslandPlanner.override(prefabId).Enemies or content.Enemies
+		local override = IslandPlanner.override(prefabId)
+		local enemyCounts = if override.EnemyOrder
+			then { [#override.EnemyOrder] = 1 }
+			else override.Enemies or content.Enemies
 		local enemies, _, averageEnemies =
 			rollCount(random, enemyCounts, (layer - FIRST_ISLAND_LAYER) * biasConfig.PerLayer - modeBias)
 		-- Setelah keberuntungan sesi dihitung, supaya tambahan karena ukuran kru tidak dianggap beruntung.

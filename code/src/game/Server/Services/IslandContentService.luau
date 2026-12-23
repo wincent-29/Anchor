@@ -113,8 +113,9 @@ local function fill(island: Model, plan: IslandPlanner.Plan): IslandPlanner.Plan
 	local tools = fit(island, "Tool", plan.Tools, IslandPlanner.toolRoom(#toolSpots))
 	ToolDropService:Plan(island, toolPlaces(toolSpots, tools))
 	local layer = island:GetAttribute("Layer") :: number
-	local override = IslandPlanner.override(island:GetAttribute("PrefabId") :: string)
-	local enemySpots = if override.OrderedEnemies
+	local prefabId = island:GetAttribute("PrefabId") :: string
+	local override = IslandPlanner.override(prefabId)
+	local enemySpots = if override.EnemyOrder
 		then IslandSpots.list(island, "Enemy")
 		else IslandSpots.shuffled(island, "Enemy")
 	local enemies = fit(island, "Enemy", plan.Enemies, #enemySpots)
@@ -122,7 +123,7 @@ local function fill(island: Model, plan: IslandPlanner.Plan): IslandPlanner.Plan
 		table.insert(guards, {
 			Island = island,
 			Layer = layer,
-			EnemyId = IslandPlanner.pick(random, override.EnemyKinds or content.EnemyKinds),
+			EnemyId = IslandPlanner.enemyAt(random, prefabId, override.EnemyKinds or content.EnemyKinds, index),
 			Spot = enemySpots[index],
 			Spawned = false,
 		})

@@ -13,6 +13,14 @@ local Siege = Config.Enemies.Siege
 
 export type Route = { Points: { Vector3 }, Goal: Vector3?, Time: number, Busy: boolean }
 
+local NUDGES = {
+	Vector3.zero,
+	Vector3.new(1, 0, 0),
+	Vector3.new(-1, 0, 0),
+	Vector3.new(0, 0, 1),
+	Vector3.new(0, 0, -1),
+}
+
 local Route = {}
 
 -- Label PathfindingModifier untuk gerbang yang tertutup.
@@ -32,17 +40,25 @@ local function request(route: Route, from: Vector3, goal: Vector3, now: number)
 	route.Time = now
 	route.Goal = goal
 	task.spawn(function()
-		local path = PathfindingService:CreatePath({
+		local path: Path = PathfindingService:CreatePath({
 			AgentRadius = Siege.AgentRadius,
 			AgentHeight = Siege.AgentHeight,
 			AgentCanJump = false,
 			Costs = { [Route.ClosedLabel] = Config.FortGates.ClosedPathCost },
 		})
-		local ok = pcall(function()
-			path:ComputeAsync(from, goal)
-		end)
+		-- Sasaran yang menempel dinding tidak punya jalur persis ke sana: coba titik di sekelilingnya.
+		local found = false
+		for _, nudge in NUDGES do
+			local ok = pcall(function()
+				path:ComputeAsync(from, goal + nudge * Siege.NudgeDistance)
+			end)
+			found = ok and path.Status == Enum.PathStatus.Success
+			if found then
+				break
+			end
+		end
 		route.Busy = false
-		if not ok or path.Status ~= Enum.PathStatus.Success then
+		if not found then
 			return -- tetap memakai jalur lama
 		end
 		local points: { Vector3 } = {}

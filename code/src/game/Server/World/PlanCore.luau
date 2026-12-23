@@ -1,0 +1,50 @@
+--!strict
+-- Bagian bersama tempat yang punya layout (Config/Plans) DAN model final: Fortress & pulau.
+--   addCore(part, ramp, core, parent) : balok jadi kolisi tak terlihat + inti kecil yang terlihat di dalam mesh, supaya
+--     kamera tidak menembusnya. Inti tidak boleh sebidang dengan mesh (dicek source/*.py saat ekspor).
+--   decorate(entries, templates, top, parent) : menyebar tanaman dari Plan.Decor.
+
+export type Core = { Color: Color3, Inset: number, MinSize: number, RampDrop: number, Hidden: { [string]: boolean } }
+export type Decor = { Name: string, Position: Vector3, Yaw: number?, Scale: number? }
+
+local PlanCore = {}
+
+function PlanCore.hide(part: BasePart)
+	part.Transparency = 1
+	part.CastShadow = false
+end
+
+function PlanCore.addCore(part: BasePart, ramp: boolean, core: Core, parent: Instance)
+	PlanCore.hide(part)
+	local size = part.Size
+	if math.min(size.X, size.Y, size.Z) < core.MinSize then
+		return
+	end
+	local copy = part:Clone()
+	copy:ClearAllChildren()
+	copy.Name = "Core"
+	copy.Color = core.Color
+	copy.Transparency = 0
+	local inset = Vector3.one * core.Inset * 2
+	if ramp then -- undakan mesh berongga: intinya diturunkan, bukan dipendekkan
+		copy.Size = size - Vector3.new(inset.X, 0, 0)
+		copy.CFrame -= Vector3.yAxis * core.RampDrop
+	else
+		copy.Size = size - inset
+	end
+	copy.Parent = parent
+end
+
+function PlanCore.decorate(entries: { Decor }, templates: Instance, top: CFrame, parent: Instance)
+	for _, entry in entries do
+		local template = templates:FindFirstChild(entry.Name)
+		if template and template:IsA("Model") then
+			local copy = template:Clone()
+			copy:ScaleTo(entry.Scale or 1)
+			copy:PivotTo(top * CFrame.new(entry.Position) * CFrame.Angles(0, math.rad(entry.Yaw or 0), 0))
+			copy.Parent = parent
+		end
+	end
+end
+
+return PlanCore

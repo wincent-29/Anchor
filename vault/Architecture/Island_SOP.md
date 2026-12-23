@@ -9,6 +9,8 @@
 |---|---|---|
 | 2026-12-24 | **Pulau tidak wajib punya dermaga.** Kapal bebas bersandar di mana saja | Jangan membuat dermaga sebagai tempat kapal. Dermaga hanya hiasan yang masuk akal: ada peradaban (mis. Tipe 3), pelabuhan, atau kemah kapal |
 | 2026-12-24 | **Semua pulau mengikuti gaya pulau Lobby** | Bagian 2 |
+| 2026-12-24 | **Tidak boleh ada tempat yang bisa dipijak pemain tetapi tidak bisa dijangkau AI** | Bagian 2.1 |
+| 2026-12-24 | Nama area hanya alat bantu bicara: tampil di showcase, **tidak** di permainan | `Label` di Plan; `IslandLayout.build(..., true)` hanya dari showcase |
 | 2026-12-24 | Pulau harus cepat dibuka dari panel DEV, contohnya di bawah laut | Bagian 5 |
 | 2026-12-22 | Pulau tidak boleh terlihat mengapung; dasar dangkal terlihat dari atas air | Kaki pulau otomatis dari `World/Seabed.addFoot` |
 | 2026-12-22 | Syarat Beacon harus masuk akal; Tipe 1 hanya pertarungan; guard mulai Tipe 2 | [[World_and_Enemies]] 2.0 |
@@ -29,6 +31,14 @@ Lihat dulu pulau Lobby di Studio dan [[Ref_Lobby_Dock_and_BlockIsland]]. Skrip a
 7. **Balok tinggi di beberapa sudut**, batu kecil di atas teras, tanaman berkelompok bersama batu. Jangan ditebar merata.
 8. **Tema** menentukan warna & tanaman ([[World_Art_Rules]] 3). Greybox memakai warna dasarnya (batu, rumput, pasir, jalan), bukan abu-abu semua.
 
+### 2.1 Terjangkau AI (wajib)
+Denah pertama Three Palms punya 566 dari 3.027 titik yang aman dari musuh. Aturannya sejak itu:
+- **Undakan yang harus dijalani ≤ `1,15` stud.** Di mesin jalur Roblox, `1,5` sudah tidak dijalani; tanpa tanjakan, teras itu terputus.
+- **Batu hiasan: `≤ 1` stud, atau `≥ 8` stud di atas semua pijakan di sekitarnya** (lompatan pemain `7,2`). Tinggi di antaranya = tempat aman yang curang.
+- **Celah antar-balok `≥ 6` stud, atau ditutup** (`Fill`). Lorong `3–5` stud bisa dimasuki pemain tetapi tidak oleh musuh.
+- Teras di sisi belakang tetap harus tersambung dari laut sampai daratan.
+- Diperiksa dua kali: `island_kit.py` (cepat), lalu `tools/island_reach.luau` di Play (mesin jalur asli). Sesudah itu uji kejar sungguhan ke titik terjauh.
+
 ## 3. Ukuran *(AI)*
 | | Daratan (`Prefabs.Size`) | Teras Beacon | Dari pantai ke Beacon |
 |---|---|---|---|
@@ -45,7 +55,8 @@ Pembanding: Fortress 200 × 200. Pelat tepi air menjorok paling jauh ±20 stud d
 4. **Uji di Play:** buka lewat panel DEV. Semua titik terjangkau tanpa lompat, naik dari laut di segala arah, musuh mengejar dan pulang antar teras, kapal bisa bersandar di tiap sisi (di peta asli).
 5. **Nilai gambarnya sendiri** dari depan, belakang, setinggi laut, dan mata pemain, dibandingkan dengan Lobby. Perbaiki sampai bersih.
 6. **User berjalan dan menggeser** di place design, lalu "sync". Setelah itu skrip denah **tidak boleh** dijalankan ulang.
-7. **Setelah disetujui:** model Blender 1:1, `zfight.py`, pasang, ulangi langkah 4–5. Catat revisi user di bagian 1.
+7. **Setelah disetujui:** model dibuat otomatis dari Plan oleh `source/island_model.py` (`shot 012` = render, `check` = permukaan bertumpuk), unggah, pasang dengan `generators/Island.luau` (nama aset `Island_<Id>`), ulangi langkah 4–5. Tanaman = `Plan.Decor` (`I.cluster`), cetakannya dari Fortress. Catat revisi user di bagian 1.
+8. **Gaya model *(AI)*:** batu berlapis tebal **tidak seragam** dengan bevel besar ([[Ref_World_MoodyForest_Survival_HUD]] 03). Lapisan yang rata dan terpotong-potong terbaca sebagai tembok bata buatan. Puncak batu berumput, dan sisi belakang diberi petak rumput supaya tidak gersang. Tema tetap menentukan warna: Tropis Cerah tidak ikut palet gelap `Ref_World`.
 
 ## 5. Showcase Bawah Laut
 - Panel DEV (`F2`) → **ISLAND SHOWCASE** → nama pulau. Contohnya dibuat saat pertama dibuka, di `Y -320`; kembali dengan `Fortress` atau `Ship Deck`.

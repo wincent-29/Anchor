@@ -1,7 +1,7 @@
 # Kit menulis layout polos pulau (Config/Plans/<Nama>Plan.luau) menurut SOP pulau (vault Architecture/Island_SOP.md).
 # Dipakai skrip denah pertama kali saja; setelah itu user menggeser di place design (tools/design_plan.py).
 # Sumbu: X kanan, Z- = depan. Y 0 = tanah terendah (4 stud di atas laut). Yaw derajat, sama dengan Studio.
-import math, os, sys
+import math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import design_plan
 BOTTOM = -14          # kaki balok, jauh di bawah garis air
@@ -9,7 +9,7 @@ SLOPE = 2.0           # panjang tanjakan = tinggi x ini (26,6 derajat)
 GAP = 0.1             # permukaan sebidang yang saling menumpuk (World_Art_Rules 1.1)
 
 class Island:
-    def __init__(s, width, depth): s.w, s.d, s.blocks, s.groups = width, depth, [], {}
+    def __init__(s, width, depth): s.w, s.d, s.blocks, s.groups, s.decor = width, depth, [], {}, []; s.rng = random.Random(7)
     def add(s, name, size, pos, shape=None, yaw=0, tone=None, label=None):
         r = dict(Name=name, Size=tuple(round(v, 3) for v in size), Position=tuple(round(v, 3) for v in pos))
         if shape: r['Shape'] = shape
@@ -20,6 +20,7 @@ class Island:
     def rock(s, x, z, w, d, top, yaw=0, tone='Rock', name='Rock', base=BOTTOM): return s.add(name, (w, top-base, d), (x, base, z), None, yaw, tone)
     def terrace(s, x, z, w, d, top, yaw=0, label=None, name='Terrace'): return s.add(name, (w, top-BOTTOM, d), (x, BOTTOM, z), None, yaw, 'Grass', label)
     def pad(s, x, z, w, d, top, yaw=0, tone='Grass', label=None, name='Pad'): return s.add(name, (w, top, d), (x, 0, z), None, yaw, tone, label)
+    def turf(s, x, z, w, d, base, yaw=0, tone='Grass'): return s.add('Pad', (w, .85, d), (x, base-.5, z), None, yaw, tone)   # rumput di atas batu setinggi `base`
     def ramp(s, block, side, offset, width, bottom, tone='Path'):
         """Tanjakan menempel di sisi `side` ('-z','+z','-x','+x') balok, dari `bottom` naik ke puncaknya."""
         a = math.radians(block.get('Yaw', 0)); hx, hz = block['Size'][0]/2, block['Size'][2]/2
@@ -36,6 +37,19 @@ class Island:
             s.add(name+('TrunkTop' if i else 'Trunk'), (w, height/n+(.6 if i < n-1 else 0), w), (x+dx*k, y+height*i/n, z+dz*k), None, yaw+i*5, 'Trunk')
         for i in range(3): s.add(name+'Leaves', (height*.62, 2.4-.5*i, height*.2), (x+dx, y+height-1+.15*i, z+dz), None, yaw+60*i, 'Leaves', label if i == 0 else None)
     def points(s, group, prefix, spots): s.groups[group] = {f'{prefix}{i+1:02d}': dict(Position=p) for i, p in enumerate(spots)}
+    # --- tanaman (cetakan ServerStorage.Assets.Fortress.Decor): panggil sesudah titik isi, supaya tidak menutupinya
+    def plant(s, name, x, z, scale, yaw=None): s.decor.append(dict(Name=name, Position=(round(x, 2), round(s.height(x, z), 2)-.05, round(z, 2)), Yaw=round(s.rng.uniform(0, 360) if yaw is None else yaw), Scale=round(scale, 2)))
+    def cluster(s, x, z, r, n, names=('AO_TropicalBush', 'PlantFern', 'AO_TropicalBush')):
+        """n tanaman di sekitar (x, z): hanya di rumput, tidak di jalan, tanjakan, atau titik isi."""
+        spots = [v['Position'] for g in s.groups.values() for v in g.values()]; done = 0
+        for _ in range(80):
+            if done == n: break
+            a, q = s.rng.uniform(0, 2*math.pi), r*math.sqrt(s.rng.uniform(.15, 1)); px, pz = x+math.cos(a)*q, z+math.sin(a)*q
+            on = [b for b in s.solid() if s.inside(px, pz, b, -1.5)]; h = s.height(px, pz)
+            if not on or max(on, key=lambda b: b['Position'][1]+b['Size'][1]).get('Tone') != 'Grass' or any(b.get('Shape') and s.inside(px, pz, b, 5) for b in s.blocks): continue
+            if any(s.inside(px, pz, b, 1.2) and b['Position'][1]+b['Size'][1] > h+.6 for b in s.solid()): continue   # tidak tumbuh di dalam batu
+            if any(math.dist((px, pz), (v[0], v[2])) < 4.5 for v in spots) or any(math.dist((px, pz), (d['Position'][0], d['Position'][2])) < 2.6 for d in s.decor if not d['Name'].startswith('AO_Palm')): continue
+            name = names[done % len(names)]; s.plant(name, px, pz, s.rng.uniform(.7, 1.2) if name == 'AO_TropicalBush' else s.rng.uniform(1, 1.5)); done += 1
     # --- pemeriksaan
     @staticmethod
     def inside(x, z, r, pad=0):
@@ -72,7 +86,7 @@ class Island:
             for k in range(400, 0, -1):
                 rr = k*.35; x, z = math.cos(a)*rr*s.w/s.d, math.sin(a)*rr; h = s.height(x, z)
                 if h > -50: easy += h <= -1.5; total += 1; break
-        bad += s.traps()
+        bad += s.traps() + s.unreachable()
         area = [(x, z) for x in range(-int(s.w/2), int(s.w/2), 2) for z in range(-int(s.d/2), int(s.d/2), 2)]
         hs = [s.height(x, z) for x, z in area]; low = sum(h < 2 for h in hs)/len(hs); high = sum(h > 8 for h in hs)/len(hs)
         print(f'balok {len(s.blocks)} | rendah {low:.0%} sedang {1-low-high:.0%} tinggi {high:.0%} | tepi air yang mudah dinaiki {easy/total:.0%}')
@@ -91,6 +105,31 @@ class Island:
             return seen
         into = spread(lambda a, b: b-a <= jump); back = spread(lambda a, b: a-b <= jump)
         return [f'terjebak di sekitar ({i*step}, {j*step}), lantai {h[(i, j)]:.1f}' for i, j in sorted(into-back)]
+    def unreachable(s, step=2, jump=7.4, walk=1.15):   # mesin Roblox: undakan 1,5 stud sudah tidak dijalani
+        """Tempat yang bisa diinjak pemain (lompat) tetapi tidak bisa dijalani musuh (langkah <= `walk`, tanpa lompat)."""
+        nx, nz = int((s.w/2+25)/step), int((s.d/2+25)/step)
+        h = {(i, j): max(s.height(i*step, j*step), -4) for i in range(-nx, nx+1) for j in range(-nz, nz+1)}
+        a = s.groups['Places']['Arrival']['Position']
+        def spread(start, up, down, sea):
+            seen, todo = {start}, [start]
+            while todo:
+                i, j = todo.pop()
+                for c in ((i+1, j), (i-1, j), (i, j+1), (i, j-1)):
+                    if c in h and c not in seen and (sea or h[c] > -3.9) and -down <= h[c]-h[(i, j)] <= up: seen.add(c); todo.append(c)
+            return seen
+        player = spread((-nx, -nz), jump, 99, True); enemy = spread((round(a[0]/step), round(a[2]/step)), walk, walk, False)
+        lost = {c for c in player-enemy if h[c] > -3.9 and not any((c[0]+u, c[1]+v) in enemy and abs(h[(c[0]+u, c[1]+v)]-h[c]) < 1 for u in (-1, 0, 1) for v in (-1, 0, 1))}
+        out = []
+        trunks = [r for r in s.blocks if r['Name'].endswith('Trunk')]   # puncak batang tertutup tajuk: tidak bisa dipijak
+        lost = {c for c in lost if not any(s.inside(c[0]*step, c[1]*step, r) for r in trunks)}
+        while lost:   # satu baris per kelompok
+            todo = [lost.pop()]; group = list(todo)
+            while todo:
+                i, j = todo.pop()
+                for c in ((i+1, j), (i-1, j), (i, j+1), (i, j-1)):
+                    if c in lost and abs(h[c]-h[(i, j)]) < 1: lost.discard(c); todo.append(c); group.append(c)
+            i, j = group[len(group)//2]; out.append(f'AI tidak bisa ke sekitar ({i*step}, {j*step}), lantai {h[(i, j)]:.1f}, {len(group)*step*step} stud persegi')
+        return out
     def overlap(s, a, b):
         for n in range(-9, 10):
             for m in range(-9, 10):
@@ -100,4 +139,4 @@ class Island:
                     y = a['Position'][1]+a['Size'][1]
                     if s.height(x, z) < y+.02: return True   # benar-benar terlihat, tidak tertutup balok lain
         return False
-    def write(s, name): design_plan.write(name, dict(Blocks=s.blocks, **s.groups, Decor=[]))
+    def write(s, name): design_plan.write(name, dict(Blocks=s.blocks, **s.groups, Decor=s.decor))

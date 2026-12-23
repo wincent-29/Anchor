@@ -16,6 +16,11 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
   - **Denah baru:** pelat batu rendah patah-patah di tepi air, teras rumput bertingkat Y 6 / 9 / 12 / 17 yang naik ke belakang, puncak batu, tiga palem raksasa di punggung bukit, jalur memutar. Dermaga dihapus.
   - **Baru:** `ShowcaseService`, bagian `ISLAND SHOWCASE` di panel DEV, `tools/island_kit.py` + `island_three_palms.py`, `Waves.DryBelow`.
   - **Teruji (Play 1 pemain, 0 error skrip):** semua titik terjangkau, naik dari laut di 16 arah, kapal bersandar di 4 sisi tanpa kandas, musuh mengejar sampai Y 17 & batu tepi air lalu pulang, tidak berenang di showcase. **Belum:** klik tombolnya dengan mouse, 2+ pemain, HP, gamepad.
+- **Revisi user ke-2 & model jadi (2026-12-24):**
+  - **Jangkauan AI:** titik yang tidak terjangkau 566 → 0. Undakan ≤ 1,15 stud, batu hiasan rendah atau terlalu tinggi untuk dilompati, celah sempit ditutup. `Route` mencari titik di sekitar sasaran yang menempel dinding; di pulau bertingkat musuh tidak menyerah saat jalurnya memutar (`LayoutLeash` 130) dan mengejar sampai pelat terluar (`CoastMargin` 22).
+  - **Nama area** hanya di showcase. **Musuh:** 5 Pirate + 2 `Marauder` (baru, 110 HP), susunan tetap lewat `EnemyOrder`.
+  - **Model Blender** terpasang (`Island_T1_Palms`, 21 ribu tris, lolos `zfight.py`). Kode bersama Fortress & pulau: `World/PlanCore`.
+  - **Teruji (Play 1 pemain, 0 error skrip):** sapuan jalur seluruh pulau, dikejar & dipukul di 8 tempat termasuk pelat terluar depan & belakang, musuh pulang, Fortress tetap utuh. **Belum:** 2+ pemain, HP, performa di HP, gamepad. Gambar `Ref_World` tidak bisa dibuka agen (izin), hanya deskripsinya.
 
 ## 2026-12-23 — Kesimpulan Semua Revisi Animasi Jadi Instruksi
 - **Tipe:** aturan + alat, tanpa perubahan game (diubah: [[Animation_VFX_SFX_Workflow]] 0, 2, 3.2, 7, [[Combat_Feel_Rules]] 2.6, 2.10, 8, `AGENTS.md`, `source/pose_check.py`, `source/weapons.py`).

@@ -22,6 +22,23 @@ return {
 	Names = { T1_Palms = "Three Palms" } :: { [string]: string }, -- nama tombol di panel DEV
 	Tones = tones,
 	NoCollide = { PalmLeaves = true, SmallPalmLeaves = true } :: { [string]: boolean }, -- hanya tampilan
+	-- Setelah model pulau terpasang: balok menjadi kolisi tak terlihat + inti yang lebih kecil di dalam mesh (PlanCore).
+	Core = {
+		Color = Color3.fromRGB(150, 134, 110),
+		Inset = 0.2,
+		MinSize = 1,
+		RampDrop = 1.2,
+		-- Tidak dibungkus mesh padat: pelat tipis & batang palem.
+		Hidden = {
+			Pad = true,
+			PalmTrunk = true,
+			PalmTrunkTop = true,
+			PalmLeaves = true,
+			SmallPalmTrunk = true,
+			SmallPalmTrunkTop = true,
+			SmallPalmLeaves = true,
+		} :: { [string]: boolean },
+	},
 	-- Balok ber-Tone "Grass" setebal > MinHeight dibangun sebagai batu + pelat rumput menjorok.
 	Cap = { Thickness = 1.4, Overhang = 0.55, MinHeight = 2 },
 }

@@ -51,7 +51,7 @@ Tidak ada guard di Tipe 1.
 
 | ID Prefab | Nama | Suasana · Landmark | Kunci Beacon | Ciri khas | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `T1_Palms` | **Three Palms** | Tropis Cerah · 3 palem raksasa | Guarded: 6 Pirate berjaga, 4 lagi keluar dari balik batu saat didekati | X selalu di bawah salah satu palem; bayangan palem menunjuk yang benar | `[/] Greybox` (layout polos) |
+| `T1_Palms` | **Three Palms** | Tropis Cerah · 3 palem raksasa | Guarded: 2 Marauder + 3 Pirate di Beacon, 2 Pirate bersembunyi di Hidden Cove (jumlah: user 2026-12-24) | X selalu di bawah salah satu palem; bayangan palem menunjuk yang benar | `[/]` Model terpasang, menunggu penilaian user |
 | `T1_CrabRock` | **Crab Rock** | Karang Kapur · batu mirip kepiting | Guarded: Drowned mengepung monolith | Drowned bersembunyi di pasir basah, terlihat dari gelembungnya | `[ ] Draft` |
 | `T1_MossyHollow` | **Mossy Hollow** | Hutan Berkabut · batang pohon raksasa berongga | Guarded: Skeleton bangkit dari sela akar di sekitar monolith | Batang berongga = jalan memutar untuk menyergap dari belakang | `[ ] Draft` |
 | `T1_GullsPerch` | **Gull's Perch** | Tebing Dingin · pilar penuh sarang camar | Guarded: monolith di puncak, jalur naiknya dijaga | Camar beterbangan bila ada Pirate di dekatnya; penembaknya di langkan | `[ ] Draft` |
@@ -60,7 +60,7 @@ Tidak ada guard di Tipe 1.
 
 | Nama | Container | Tool (titik) | X | Musuh | NPC |
 | :--- | :--- | :---: | :---: | :--- | :---: |
-| **Three Palms** | 3 / 2 / 3 = 8 | 0–2 (5) | 1–2 | **10** Pirate: 7 M, 3 R | – |
+| **Three Palms** | 3 / 2 / 3 = 8 | 0–2 (5) | 1–2 | **7** Raiders: 5 Pirate + 2 Marauder (user), semua M | – |
 | **Crab Rock** | 3 / 3 / 1 = 7 | 0–2 (5) | 1–2 | **6** Drowned: 5 M, 1 R | – |
 | **Mossy Hollow** | 3 / 2 / 2 = 7 | 0–2 (5) | 1–2 | **8** Skeleton: 6 M, 2 R | – |
 | **Gull's Perch** | 2 / 4 / 0 = 6 | 0–2 (5) | 1–2 | **8** Pirate: 5 M, 3 R | – |
@@ -177,7 +177,7 @@ Selalu ada **1 guard** untuk Fortress ([[Entities_and_AI]] 1.2).
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Skeleton** | Seimbang, musuh dasar | `Skeleton` | Armored Skeleton | Ancient Skeleton | Pedang berkarat | Musket tua, jarak jauh | `[/] Greybox` (hanya `Skeleton` melee) |
 | **Drowned** | Lambat, sulit dipentalkan | Drowned | Barnacled Drowned | Abyssal Drowned | Jangkar, hantaman berat | Lemparan harpun | `[/] Greybox` (melee, subspesies mudah) |
-| **Pirate** | Cepat, menerjang lalu mundur | Deckhand | Marauder | Corsair | Cutlass | Flintlock sambil bergerak | `[/] Greybox` (melee, subspesies mudah) |
+| **Pirate** | Cepat, menerjang lalu mundur | Deckhand | Marauder | Corsair | Cutlass | Flintlock sambil bergerak | `[/] Greybox` (melee, mudah & sedang; `Marauder` = merah tua + pelat besi, 14 damage, 18 Gold *(AI)*) |
 
 - **Subspesies harus terbaca dari jauh:** mudah = polos; sedang = zirah sebagian, combo lebih panjang atau isi ulang lebih cepat; sulit = zirah penuh berwarna mencolok + satu serangan khusus.
 - **Drowned ramah anak:** kulit kebiruan, rumput laut, teritip, mata menyala; tanpa luka atau darah.

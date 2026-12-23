@@ -64,6 +64,12 @@ local function coastOf(enemy: Enemy): number
 	return if enemy.Route and not enemy.Siege then LandSpawn.CoastMargin else 0
 end
 
+-- Jarak pulang. Di pulau ber-layout jalurnya memutar, jadi batasnya lebih jauh.
+local function leashOf(enemy: Enemy): number
+	local range = enemy.Definition.LeashRange
+	return if enemy.Route then math.max(range, LandSpawn.LayoutLeash) else range
+end
+
 -- Jepit titik ke dalam Ground (dikurangi EdgeMargin); Y = permukaan pulau.
 local function clampToGround(enemy: Enemy, point: Vector3): Vector3
 	local ground = enemy.Ground
@@ -180,11 +186,15 @@ local function pickTarget(enemy: Enemy, candidates: { Candidate }, now: number):
 	local keep: Candidate? = nil
 	local best: Candidate? = nil
 	local bestDistance = detectRange
+	-- Yang memakai jalur bisa harus memutar menjauh dulu: sasaran lamanya hanya dilepas lewat LeashRange.
 	for _, candidate in candidates do
 		local distance = flatDistance(candidate.Root.Position, position)
 		if
-			distance <= detectRange * LandSpawn.LeashKeepRatio
-			and (sieging or flatDistance(candidate.Root.Position, enemy.Home) <= definition.LeashRange)
+			distance
+				<= (if enemy.Route and candidate.Key == enemy.Target
+					then math.huge
+					else detectRange * LandSpawn.LeashKeepRatio)
+			and (sieging or flatDistance(candidate.Root.Position, enemy.Home) <= leashOf(enemy))
 			and onIsland(enemy, candidate)
 		then
 			if candidate.Key == enemy.Target then
@@ -270,7 +280,7 @@ function LandBrain.think(enemy: Enemy, candidates: { Candidate }, now: number)
 
 	-- Pulang: lewat LeashRange dari titik asal.
 	local route = enemy.Route
-	if not enemy.Siege and not enemy.Returning and flatDistance(position, enemy.Home) > definition.LeashRange then
+	if not enemy.Siege and not enemy.Returning and flatDistance(position, enemy.Home) > leashOf(enemy) then
 		enemy.Returning = true
 		enemy.Target = nil
 		setAttacking(enemy, false)

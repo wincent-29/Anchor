@@ -1,11 +1,14 @@
 --!strict
 -- Layout polos sebuah pulau dari Config/Plans (daftarnya: IslandPlansConfig). Pulau tanpa Plan tetap balok polos.
+-- Bila model final ada (ServerStorage.Assets["Island_<Id>"], dirakit generators/Island.luau), balok jadi kolisi tak terlihat.
 -- Hasilnya Folder "Layout" di Model pulau: dibaca World/Surface (pijakan) dan membuat musuh memakai jalur Enemies/Route.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local AssetStore = require(ReplicatedStorage.Shared.Utils.AssetStore)
 local PlanBlocks = require(script.Parent.PlanBlocks)
+local PlanCore = require(script.Parent.PlanCore)
 
 local PlansConfig = Config.IslandPlans
 
@@ -51,7 +54,20 @@ function IslandLayout.arrivalOffset(prefabId: string): Vector3?
 	return placeOf(prefabId, "Arrival")
 end
 
-function IslandLayout.build(island: Model, prefabId: string)
+local function addModel(model: Model, plan: any, top: CFrame, island: Model)
+	local clone = model:Clone()
+	clone.Name = "Model"
+	clone:PivotTo(top)
+	local nature = AssetStore.find("Fortress") -- cetakan tanaman bersama
+	local templates = nature and nature:FindFirstChild("Decor")
+	if templates then
+		PlanCore.decorate(plan.Decor, templates, top, clone)
+	end
+	clone.Parent = island
+end
+
+-- `named` = tampilkan nama area (hanya showcase; di permainan namanya tidak terlihat).
+function IslandLayout.build(island: Model, prefabId: string, named: boolean?)
 	local plan = PlansConfig.Plans[prefabId]
 	if not plan then
 		return
@@ -62,17 +78,33 @@ function IslandLayout.build(island: Model, prefabId: string)
 	folder.Name = "Layout"
 	ground.Color = PlansConfig.Tones.Rock
 	ground.Material = Enum.Material.SmoothPlastic
+	local model = AssetStore.find(`Island_{prefabId}`)
+	local cores = Instance.new("Folder")
+	cores.Name = "Core"
+	if model then
+		PlanCore.addCore(ground, false, PlansConfig.Core, cores)
+	end
 	for _, block in plan.Blocks do
-		local part = PlanBlocks.create(block, top, PlansConfig.Tones)
+		local part = PlanBlocks.create(block, top, PlansConfig.Tones, named ~= true)
 		if PlansConfig.NoCollide[block.Name] then
 			part.CanCollide = false
 		end
-		if block.Tone == "Grass" and block.Size.Y > PlansConfig.Cap.MinHeight then
+		if model then
+			if PlansConfig.Core.Hidden[block.Name] then
+				PlanCore.hide(part)
+			else
+				PlanCore.addCore(part, block.Shape == "Ramp", PlansConfig.Core, cores)
+			end
+		elseif block.Tone == "Grass" and block.Size.Y > PlansConfig.Cap.MinHeight then
 			addCap(part, folder)
 		end
 		part.Parent = folder
 	end
 	folder.Parent = island
+	if model then
+		cores.Parent = island
+		addModel(model, plan, top, island)
+	end
 end
 
 return IslandLayout

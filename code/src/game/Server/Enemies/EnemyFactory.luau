@@ -130,6 +130,16 @@ function EnemyFactory.land(
 	root.Parent = model
 	body.Parent = model
 	head.Parent = model
+	if definition.ArmorColor then
+		local plate = LandSpawn.ArmorPlate
+		local size =
+			Vector3.new(bodySize.X + plate.Outset * 2, bodySize.Y * plate.Height, bodySize.Z + plate.Outset * 2)
+		local chest = part("Armor", size, definition.ArmorColor, group)
+		local offset = CFrame.new(0, (bodySize.Y - size.Y) / 2 + plate.Outset, 0)
+		chest.CFrame = rootCFrame * offset
+		weld(root, chest, offset)
+		chest.Parent = model
+	end
 	model.PrimaryPart = root
 
 	local humanoid = Instance.new("Humanoid")

@@ -21,7 +21,9 @@ export type IslandContent = {
 export type IslandOverride = {
 	Enemies: Counts?,
 	EnemyKinds: { [string]: number }?,
-	OrderedEnemies: boolean?, -- titik Enemy diisi berurutan (penjaga Beacon dulu), bukan acak
+	-- Susunan tetap, menggantikan Enemies: entri ke-n berdiri di titik Enemy ke-n (penjaga Beacon dulu). Tambahan karena
+	-- ukuran kru memakai titik berikutnya dan jenis dari EnemyKinds.
+	EnemyOrder: { string }?,
 }
 
 return {
@@ -104,7 +106,11 @@ return {
 	-- Faksi tiap pulau: satu pulau = satu faksi (vault Content_Lists/World_and_Enemies 2 & 4.1). Bobot = jumlah tiap
 	-- spesies di vault. JUMLAH musuh baru dipakai pulau yang layout-nya sudah dibuat; sisanya masih angka tipenya.
 	Islands = {
-		T1_Palms = { Enemies = { [10] = 1 }, EnemyKinds = { Pirate = 1 }, OrderedEnemies = true },
+		-- 5 Pirate + 2 Marauder (keputusan user 2026-12-24): lima di Beacon, dua bersembunyi di Hidden Cove.
+		T1_Palms = {
+			EnemyOrder = { "Marauder", "Marauder", "Pirate", "Pirate", "Pirate", "Pirate", "Pirate" },
+			EnemyKinds = { Pirate = 1 },
+		},
 		T1_Reef = { EnemyKinds = { Drowned = 1 } },
 		T2_Outpost = { EnemyKinds = { Pirate = 1 } },
 		T2_Ruins = { EnemyKinds = { Skeleton = 8, Drowned = 6 } },

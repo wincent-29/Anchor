@@ -67,10 +67,12 @@ local function fill(model: Model, prefabId: string)
 	local override = IslandPlanner.override(prefabId)
 	local content = Config.IslandContent.Types[model:GetAttribute("IslandType") :: string]
 	local kinds = override.EnemyKinds or content.EnemyKinds
-	local count = IslandPlanner.pick(random, override.Enemies or content.Enemies)
+	local count = if override.EnemyOrder
+		then #override.EnemyOrder
+		else IslandPlanner.pick(random, override.Enemies or content.Enemies)
 	for index, spot in IslandSpots.list(model, "Enemy") do
 		if index <= count then
-			EnemyService:Spawn(IslandPlanner.pick(random, kinds), spot, model)
+			EnemyService:Spawn(IslandPlanner.enemyAt(random, prefabId, kinds, index), spot, model)
 		end
 	end
 	for _, spot in IslandSpots.list(model, "Container") do
@@ -109,7 +111,7 @@ local function build(prefabId: string, index: number): Model?
 		Tint = Config.Beacon.StoneTint,
 		IsFinal = false,
 	})
-	IslandLayout.build(model, prefabId)
+	IslandLayout.build(model, prefabId, true)
 	addSea(model, pivot)
 	model.Parent = folder()
 	fill(model, prefabId)

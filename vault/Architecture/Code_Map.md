@@ -86,6 +86,8 @@
 | Layout polos Fortress | data `Config/Plans/FortressPlan` (diedit di place design), pembuat `World/FortressLayout` |
 | Layout polos pulau | `Plans/<Nama>Plan` + `IslandPlansConfig`, pembuat `World/IslandLayout`; satu balok: `World/PlanBlocks.create` |
 | Menulis & memeriksa denah pulau | `code/tools/island_kit.py`; contoh `island_three_palms.py` ([[Island_SOP]]) |
+| Model pulau dari Plan & pasang | `source/island_model.py` → `generators/Island.luau`; inti kamera & tanaman: `World/PlanCore` |
+| Memeriksa jangkauan AI satu pulau | `code/tools/island_reach.luau` (Server, saat Play) |
 | Melihat pulau tanpa mencarinya di peta | `ShowcaseService:Open(prefabId)`, panel DEV "ISLAND SHOWCASE" |
 | Isi khusus satu pulau (jumlah & jenis musuh) | `IslandContentConfig.Islands[prefabId]`, dibaca `IslandPlanner.override` |
 | Sesuatu yang baru ada setelah Beacon Fortress menyala | `World/FortRestore.observe(fortress, function(restored) ... end)` |

@@ -1,6 +1,6 @@
 --!strict
 -- Membuat satu balok polos dari data Config/Plans (dipakai FortressLayout & IslandLayout).
---   PlanBlocks.create(block, top, tones) ; `top` = pusat permukaan tanah. Hasilnya belum diberi Parent.
+--   PlanBlocks.create(block, top, tones, unnamed?) ; `unnamed` = tanpa tulisan; `top` = pusat permukaan tanah. Hasilnya belum diberi Parent.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -13,7 +13,7 @@ local SHAPES = { Block = "Part", Ramp = "WedgePart", Corner = "CornerWedgePart" 
 
 local PlanBlocks = {}
 
-function PlanBlocks.create(block: Plan.Block, top: CFrame, tones: { [string]: Color3 }): BasePart
+function PlanBlocks.create(block: Plan.Block, top: CFrame, tones: { [string]: Color3 }, unnamed: boolean?): BasePart
 	local part = Instance.new(SHAPES[block.Shape or "Block"]) :: BasePart
 	part.Name = block.Name
 	part.Anchored = true
@@ -25,7 +25,7 @@ function PlanBlocks.create(block: Plan.Block, top: CFrame, tones: { [string]: Co
 	part.CFrame = top
 		* CFrame.new(block.Position + Vector3.new(0, block.Size.Y / 2, 0))
 		* CFrame.Angles(0, math.rad(block.Yaw or 0), 0)
-	if block.Label then
+	if block.Label and not unnamed then
 		WorldLabel.create(part, block.Label, {
 			Height = block.Size.Y / 2 + LayoutConfig.LabelHeight,
 			MaxDistance = LayoutConfig.LabelDistance,

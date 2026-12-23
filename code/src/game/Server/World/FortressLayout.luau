@@ -10,34 +10,11 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Plan = require(ReplicatedStorage.Shared.Config.Plans.FortressPlan)
 local AssetStore = require(ReplicatedStorage.Shared.Utils.AssetStore)
 local PlanBlocks = require(script.Parent.PlanBlocks)
+local PlanCore = require(script.Parent.PlanCore)
 
 local LayoutConfig = Config.FortressLayout
 
 local FortressLayout = {}
-
--- Balok asli jadi kolisi tak terlihat; intinya dikecilkan di tiap sisi.
-local function addCore(part: BasePart, ramp: boolean, parent: Instance)
-	local core = LayoutConfig.Core
-	part.Transparency = 1
-	part.CastShadow = false
-	local size = part.Size
-	if math.min(size.X, size.Y, size.Z) < core.MinSize then
-		return
-	end
-	local copy = part:Clone()
-	copy:ClearAllChildren()
-	copy.Name = "Core"
-	copy.Color = core.Color
-	copy.Transparency = 0
-	local inset = Vector3.one * core.Inset * 2
-	if ramp then -- undakan mesh berongga: intinya diturunkan, bukan dipendekkan
-		copy.Size = size - Vector3.new(inset.X, 0, 0)
-		copy.CFrame -= Vector3.yAxis * core.RampDrop
-	else
-		copy.Size = size - inset
-	end
-	copy.Parent = parent
-end
 
 local function place(block: Plan.Block, top: CFrame, cores: Instance?, parent: Instance)
 	local part = PlanBlocks.create(block, top, LayoutConfig.Tones)
@@ -46,10 +23,9 @@ local function place(block: Plan.Block, top: CFrame, cores: Instance?, parent: I
 		return
 	end
 	if block.Shape == "Corner" or LayoutConfig.Core.Hidden[block.Name] then
-		part.Transparency = 1
-		part.CastShadow = false
+		PlanCore.hide(part)
 	else
-		addCore(part, block.Shape == "Ramp", cores)
+		PlanCore.addCore(part, block.Shape == "Ramp", LayoutConfig.Core, cores)
 	end
 end
 
@@ -59,20 +35,12 @@ local function decorate(model: Instance, top: CFrame)
 	if not decor then
 		return
 	end
-	local templates: { [string]: Model } = {}
+	local templates = Instance.new("Folder")
 	for _, child in decor:GetChildren() do
-		templates[child.Name] = child :: Model
-		child.Parent = nil -- bukan Destroy: isinya masih disalin di bawah
+		child.Parent = templates
 	end
-	for _, entry in Plan.Decor do
-		local template = templates[entry.Name]
-		if template then
-			local copy = template:Clone()
-			copy:ScaleTo(entry.Scale or 1)
-			copy:PivotTo(top * CFrame.new(entry.Position) * CFrame.Angles(0, math.rad(entry.Yaw or 0), 0))
-			copy.Parent = decor
-		end
-	end
+	PlanCore.decorate(Plan.Decor, templates, top, decor)
+	templates:Destroy()
 end
 
 function FortressLayout.build(fortress: Model)
@@ -85,7 +53,7 @@ function FortressLayout.build(fortress: Model)
 	if model then
 		cores = Instance.new("Folder")
 		cores.Name = "Core"
-		addCore(ground, false, cores)
+		PlanCore.addCore(ground, false, LayoutConfig.Core, cores)
 	end
 	for _, block in LayoutConfig.Blocks do
 		place(block, top, cores, folder)

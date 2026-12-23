@@ -19,6 +19,7 @@ export type LandEnemy = {
 	Color: Color3,
 	HeadColor: Color3,
 	BodySize: Vector3,
+	ArmorColor: Color3?, -- zirah sebagian: tanda tingkat sedang (greybox)
 	KnockTaken: number?, -- pengali jarak dorongan yang diterima (bawaan 1)
 }
 
@@ -96,6 +97,24 @@ return {
 			BodySize = Vector3.new(2, 3, 1),
 			HeadColor = Color3.fromRGB(224, 92, 84),
 		},
+		-- Pirate tingkat sedang (vault World_and_Enemies 4.2). Greybox: merah tua + pelat besi di badan & kepala.
+		Marauder = {
+			DisplayName = "Marauder",
+			Health = 110,
+			WalkSpeed = 14,
+			Damage = 14,
+			AttackRange = 5,
+			AttackWindup = 0.4,
+			AttackCooldown = 1.1,
+			DetectRange = 42,
+			LeashRange = 70,
+			Gold = 18,
+			LootChance = 0.7,
+			Color = Color3.fromRGB(112, 20, 28),
+			BodySize = Vector3.new(2.4, 3.4, 1.3),
+			HeadColor = Color3.fromRGB(224, 92, 84),
+			ArmorColor = Color3.fromRGB(92, 96, 104),
+		},
 	} :: { [string]: LandEnemy },
 
 	Ships = {
@@ -147,6 +166,7 @@ return {
 		RepathSeconds = 1, -- jeda mencari jalur saat sasaran berpindah
 		RepathDistance = 6, -- sasaran bergeser sejauh ini = cari jalur lagi
 		RefreshSeconds = 4, -- cari ulang walau sasaran diam (gerbang bisa dibuka / hancur)
+		NudgeDistance = 3, -- sasaran menempel dinding: jalur dicari ke titik sejauh ini di sekelilingnya (studs)
 		WaypointReach = 2,
 		WaypointHeight = 4.5, -- jalur di bibir tanjakan bisa 2 stud di bawah lantai; harus tetap < beda tinggi dua teras
 		BeachRaid = { EnemyId = "Skeleton", Count = 4, Distance = 88, Spread = 5 }, -- tombol uji di panel DEV
@@ -160,8 +180,9 @@ return {
 		EdgeMargin = 4, -- tidak berjalan lebih dekat dari ini ke tepi pulau (studs)
 		WanderRadius = 8, -- berkeliaran sejauh ini dari titik asal (studs)
 		WanderSpeedRatio = 0.4, -- kecepatan berkeliaran (fraksi WalkSpeed)
+		LayoutLeash = 130, -- pengganti LeashRange di pulau bertingkat (studs): mengejar ke seluruh pulau Tipe 1
 		CoastFall = 4, -- pengganti FallBelow di pulau ber-layout: di bawah undakan terendah = tercebur
-		CoastMargin = 14, -- pemain di batu tepi air sejauh ini dari Ground masih dianggap di pulau (studs)
+		CoastMargin = 22, -- pemain di batu tepi air sejauh ini dari Ground masih dianggap di pulau (studs)
 		CeilingHeight = 80, -- pemain setinggi ini di atas pulau diabaikan (showcase ada di bawah Fortress)
 		HomeHeight = 3, -- beda tinggi dari titik asal yang dianggap teras lain: pulang dulu lewat jalur (studs)
 		WanderPause = { Min = 2, Max = 5 }, -- jeda antar titik keliaran (dtk)
@@ -174,6 +195,7 @@ return {
 		LeashKeepRatio = 1.3, -- target lama tetap dikejar sampai DetectRange x ini
 		DeathLinger = 0.4, -- dtk model memudar sebelum dihapus
 		HeadSize = 1.2,
+		ArmorPlate = { Height = 0.45, Outset = 0.15 }, -- pelat dada: tinggi (fraksi badan) & tonjolan (studs)
 		RootSize = Vector3.new(2, 2, 1),
 		SpawnLift = 0.3, -- angkat sedikit saat muncul (studs)
 		StopReissueDistance = 1.5, -- MoveTo diulang bila tujuan bergeser lebih dari ini

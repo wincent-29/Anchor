@@ -115,6 +115,7 @@
 - **Lantai laut:** `SmoothPlastic` + `Texture` pasir; `Material.Sand` memucatkan warna sehingga tepi kaki pulau terlihat sebagai garis. Pesan "No asset content representation" untuk teksturnya hanya sementara.
 - **SurfaceAppearance pasir `IslandFoot`:** tidak tampil selama `RoughnessMap` terisi; cukup Color + Normal.
 - **Laut (lain):** `TextureRepeat` harus kelipatan ukuran sel ubin (24), kalau tidak tekstur melompat lagi. Modul terakhir ditulis langsung ke Studio dengan isi sama seperti repo (Rojo belum tersambung).
+- **Error 279 / macet di "Connecting to server" (Team Create):** cek jaringan dulu, bukan place-nya. Server Team Create dihubungi lewat IPv4; hotspot iPhone pernah hanya meneruskan IPv6, jadi internet terasa normal. Cek: `Test-NetConnection 1.1.1.1 -Port 443`. Perbaikan: Mode Pesawat 15 detik lalu nyalakan ulang hotspot, atau ganti WiFi (2026-12-24).
 - **Audio:** 3 SFX UI masih `Reviewing` di moderasi Roblox saat dipasang (2026-12-13). Dibuat dengan ElevenLabs paket Free; cek lisensi komersial sebelum monetisasi.
 - **Batas server:** Lobby sudah 16; Main Game masih 50 (dicek 2026-12-13), ubah ke 8 di Creator Dashboard.
 - **Screenshot Studio hitam (hanya UI):** jendela Studio sedang diminimalkan; 3D baru dirender setelah ditampilkan.

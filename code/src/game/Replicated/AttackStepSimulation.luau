@@ -1,9 +1,10 @@
 --!strict
--- Langkah kecil saat menyerang sambil bergerak, BERSAMA (Server Authority). Klip serangan menahan kaki di satu kuda-kuda;
--- di sini kedua telapak bergantian bergeser sedikit di sekitar letaknya, searah gerak pemain, jadi kuda-kudanya tetap
--- dan kaki tidak meluncur. Berlaku untuk semua tool tanpa klip tambahan. Angka: CombatConfig.AttackWalk.Steps.
+-- Kaki saat menyerang, BERSAMA (Server Authority), untuk semua gerak ber-`Walk` tanpa klip tambahan:
+--   1. Kuda-kuda klip ditegakkan & dirapatkan (Stance), supaya lutut tidak menekuk seperti orang jongkok.
+--   2. Sambil bergerak, kedua telapak bergantian melangkah pendek searah gerak pemain (Steps), jadi kaki tidak meluncur.
+-- Badan atas & senjata tidak disentuh, hanya ikut naik bersama pinggul. Angka: CombatConfig.AttackWalk.
 -- Kontrak: Humanoid > Attribute AttackStep (Vector3, setengah panjang langkah di ruang HumanoidRootPart; nol = diam),
---   hanya ditulis di sini. Ketukan langkah dibaca dari time(), jadi tidak perlu disimpan.
+--   hanya ditulis di sini. Ketukan langkah dibaca dari time() dan bobotnya dari pudar klip, jadi tidak perlu disimpan.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,14 +16,25 @@ local LimbIk = require(script.Parent.LimbIk)
 local MoveSimulation = require(script.Parent.MoveSimulation)
 
 local Steps = Config.Combat.AttackWalk.Steps
+local Stance = Config.Combat.AttackWalk.Stance
 
 local STEP_PRIORITY = 2525 -- setelah klip serangan & kaki dipilih, sebelum tangan (GripSimulation)
-local OFF = 0.02 -- studs; langkah lebih kecil dari ini dianggap diam
+local OFF = 0.02 -- selisih langkah (studs) & bobot yang diabaikan
 local MOVE_MIN = 0.1
 
 type Legs = { Character: Model, Hips: LimbIk.Joint, Right: LimbIk.Limb, Left: LimbIk.Limb }
 
 local AttackStepSimulation = {}
+
+-- Klip serangan yang kakinya diatur di sini. Gerak yang melesat (Walk = false) & pose bidik memakai kakinya sendiri.
+local STANCED: { [string]: boolean } = {}
+for _, set in Config.Moves :: any do
+	for _, move in if type(set) == "table" and set.Moves then set.Moves else {} do
+		if move.Walk then
+			STANCED[move.Animation] = true
+		end
+	end
+end
 
 local cache: { [Player]: Legs } = {} -- hanya simpanan rujukan sendi, bukan keadaan
 
@@ -54,29 +66,66 @@ local function footAt(phase: number): (number, number)
 	return -math.cos(math.pi * ratio), math.sin(math.pi * ratio)
 end
 
-local function pose(owner: Player, character: Model, humanoid: Humanoid)
+-- Seberapa besar klip serangan sedang menggerakkan kaki (0..1). Klip kaki sesudah serangan (Stride) mengambil alih.
+local function attackWeight(animator: Animator): number
+	local attack, stride = 0, 0
+	for _, track in animator:GetPlayingAnimationTracks() do
+		if track.Priority == Enum.AnimationPriority.Action4 then
+			stride += track.WeightCurrent
+		elseif track.Animation and STANCED[track.Animation.AnimationId] then
+			attack += track.WeightCurrent
+		end
+	end
+	return math.min(attack, 1) * (1 - math.min(stride, 1))
+end
+
+local function pose(owner: Player, character: Model, humanoid: Humanoid, root: BasePart)
 	local reach = humanoid:GetAttribute("AttackStep")
 	local animator = humanoid:FindFirstChildOfClass("Animator")
-	if typeof(reach) ~= "Vector3" or reach.Magnitude < OFF or not animator or animator.EvaluationThrottled then
+	if typeof(reach) ~= "Vector3" or not animator or animator.EvaluationThrottled then
 		return
 	end
+	local weight = attackWeight(animator)
 	local legs = legsOf(owner, character)
-	if not legs then
+	if weight < OFF or not legs then
 		return
 	end
-
-	local hips = LimbIk.forward(CFrame.identity, legs.Hips)
-	local full = math.min(reach.Magnitude / Steps.Reach.Along, 1)
-	local lowered = hips - Vector3.yAxis * Steps.HipDrop * full
+	local clip = LimbIk.forward(CFrame.identity, legs.Hips)
+	local shift = legs.Hips.Constraint.Transform.Position -- geseran pinggul dari pose berdiri
+	local lunge = shift * Vector3.new(1, 0, 1) * (1 - Stance.KeepLunge)
+	local hips = clip - lunge * weight
+	local moving = math.min(reach.Magnitude / Steps.Reach.Along, 1)
+	local spread = math.lerp(Stance.Spread, Steps.Spread, moving)
+	local ground = -humanoid.HipHeight - root.Size.Y / 2
 	local beat = time() / Steps.CycleTime
+
+	local tips = { clip * LimbIk.tip(legs.Right), clip * LimbIk.tip(legs.Left) }
+	local ankles = {}
 	for index, limb in { legs.Right, legs.Left } do
-		local along, lift = footAt((beat + index * 0.5) % 1)
-		local stance = hips * LimbIk.tip(limb)
-		local gathered = stance - Vector3.zAxis * stance.Z * Steps.Gather * full
-		local foot = gathered + reach * along + Vector3.yAxis * Steps.Lift * lift * full
-		LimbIk.place(limb, lowered:ToObjectSpace(foot), 1, math.lerp(0.999, Steps.MaxStretch, full))
+		ankles[index] = (LimbIk.measure(limb, tips[index], hips)).Z
 	end
-	LimbIk.aim(legs.Hips, CFrame.identity, lowered)
+	local half = math.clamp((ankles[1] - ankles[2]) / 2, -spread, spread)
+	local rise = math.max(-shift.Y, 0) * (1 - Stance.KeepCrouch)
+	local feet = {}
+	for index, limb in { legs.Right, legs.Left } do
+		-- Pergelangan dipusatkan di bawah badan, jarak depan-belakangnya dibatasi, dan telapak tidak masuk ke lantai.
+		local depth = if index == 1 then half else -half
+		local sink = math.max(ground + (limb[3].Constraint.Parent :: BasePart).Size.Y / 2 - tips[index].Y, 0)
+		local foot = tips[index] + Vector3.new(0, sink, depth - ankles[index]) * weight
+		local along, lift = footAt((beat + index * 0.5) % 1)
+		-- Batas naik: kaki sampai ke tanah di ujung langkahnya, dan pinggul hanya mengayun separuh naik-turunnya.
+		local ankle, hip, length = LimbIk.measure(limb, foot, hips)
+		local stretch = length * Stance.MaxStretch
+		local far = (ankle - hip) * Vector3.new(1, 0, 1) + reach * math.sign(along) * (1 + math.abs(along)) / 2
+		local height = math.sqrt(math.max(stretch * stretch - far:Dot(far), 0))
+		rise = math.min(rise, math.max(ankle.Y + height - hip.Y, 0))
+		feet[index] = foot + (reach * along + Vector3.yAxis * Steps.Lift * lift * moving) * weight
+	end
+	local raised = hips + Vector3.yAxis * rise * weight
+	for index, limb in { legs.Right, legs.Left } do
+		LimbIk.place(limb, raised:ToObjectSpace(feet[index]), 1)
+	end
+	LimbIk.aim(legs.Hips, CFrame.identity, raised)
 end
 
 -- Setengah panjang langkah yang diinginkan (ruang badan): lebih pendek ke samping supaya kaki tidak bersilang.
@@ -106,23 +155,20 @@ local function step(owner: Player, dt: number)
 	end
 	local current = (humanoid:GetAttribute("AttackStep") or Vector3.zero) :: Vector3
 	local wanted = wantedReach(root, humanoid)
-	if current == Vector3.zero and wanted == Vector3.zero then
-		return
+	if current ~= wanted then
+		local reach = current:Lerp(wanted, 1 - math.exp(-Steps.Follow * dt))
+		humanoid:SetAttribute("AttackStep", if (reach - wanted).Magnitude < OFF then wanted else reach)
 	end
-	local reach = current:Lerp(wanted, 1 - math.exp(-Steps.Follow * dt))
-	if wanted == Vector3.zero and reach.Magnitude < OFF then
-		reach = Vector3.zero
-	end
-	humanoid:SetAttribute("AttackStep", reach)
-	pose(owner, character, humanoid)
+	pose(owner, character, humanoid, root)
 end
 
 -- Pemain lain di layar klien: badannya tidak diprediksi, jadi hanya memasang langkah yang sudah dihitung server.
 local function mirror(owner: Player)
 	local character = owner.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if character and humanoid then
-		pose(owner, character, humanoid)
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if character and humanoid and root and root:IsA("BasePart") then
+		pose(owner, character, humanoid, root)
 	end
 end
 

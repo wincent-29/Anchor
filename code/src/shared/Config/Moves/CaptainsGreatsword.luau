@@ -10,8 +10,9 @@ end
 return {
 	Grip = CFrame.new(0, -0.158, -0.7), -- digenggam di tengah gagang (= HOLD di pose_check.py), supaya pommel tidak menembus perut
 	Idle = "rbxassetid://115874879888082",
-	Walk = "rbxassetid://119721023475684",
-	Stride = "rbxassetid://124636069151777",
+	Walk = "rbxassetid://78524486710287",
+	Sprint = "rbxassetid://124029055171882",
+	Stride = "rbxassetid://131981170618246",
 	Air = "rbxassetid://100151167003404",
 	Combo = { "Slash", "Slash2", "Slash3" },
 	ComboReset = 0.3,

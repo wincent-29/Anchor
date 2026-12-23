@@ -6,33 +6,26 @@
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local Fov = require(script.Parent.Fov)
+
 local SHAKE_FREQUENCY = 34
 local FOV_SPEED = 10
-local FOV_EPSILON = 0.05
 
 local CameraKick = {}
 
 local shakeStuds, shakeTime, shakeUntil = 0, 1, 0
-local fovKick, fovUntil = 0, 0
-local baseFov: number? = nil
+local fovUntil, fovActive = 0, false
 local bound = false
 
-local function step(dt: number)
+local function step()
 	local camera = Workspace.CurrentCamera
 	if not camera then
 		return
 	end
 	local now = os.clock()
-	if now < fovUntil and not baseFov then
-		baseFov = camera.FieldOfView
-	end
-	if baseFov then
-		local goal = baseFov + (if now < fovUntil then fovKick else 0)
-		camera.FieldOfView += (goal - camera.FieldOfView) * math.min(FOV_SPEED * dt, 1)
-		if now >= fovUntil and math.abs(camera.FieldOfView - baseFov) < FOV_EPSILON then
-			camera.FieldOfView = baseFov
-			baseFov = nil
-		end
+	if fovActive and now >= fovUntil then
+		fovActive = false
+		Fov.set("Kick", 0, FOV_SPEED)
 	end
 	local remaining = shakeUntil - now
 	if remaining > 0 and camera.CameraType == Enum.CameraType.Custom then
@@ -40,7 +33,7 @@ local function step(dt: number)
 		local phase = now * SHAKE_FREQUENCY
 		camera.CFrame *= CFrame.new(math.sin(phase) * strength, math.cos(phase * 1.3) * strength, 0)
 	end
-	if remaining <= 0 and not baseFov then
+	if remaining <= 0 and not fovActive then
 		bound = false
 		RunService:UnbindFromRenderStep("CameraKick")
 	end
@@ -59,7 +52,8 @@ function CameraKick.shake(studs: number, seconds: number)
 end
 
 function CameraKick.fov(degrees: number, seconds: number)
-	fovKick, fovUntil = degrees, os.clock() + seconds
+	fovUntil, fovActive = os.clock() + seconds, true
+	Fov.set("Kick", degrees, FOV_SPEED)
 	ensure()
 end
 

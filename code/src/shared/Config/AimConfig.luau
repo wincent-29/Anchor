@@ -17,11 +17,11 @@ return {
 
 	-- Langkah kaki saat bergerak tidak lurus ke depan (dada tetap menghadap kamera). Digambar untuk 16 studs/dtk.
 	Legs = {
-		StrafeRight = "rbxassetid://91818832490466",
-		StrafeLeft = "rbxassetid://140495513159932",
-		DiagRight = "rbxassetid://126877905881030",
-		DiagLeft = "rbxassetid://78504234940553",
-		Shuffle = "rbxassetid://140617019035450", -- pinggul lurus: sambil menyerang / membidik; dibalik untuk ke kiri
+		StrafeRight = "rbxassetid://95966036721975",
+		StrafeLeft = "rbxassetid://103257428778163",
+		DiagRight = "rbxassetid://125635644288995",
+		DiagLeft = "rbxassetid://74538436133369",
+		Shuffle = "rbxassetid://96223350026325", -- pinggul lurus: sambil menyerang / membidik; dibalik untuk ke kiri
 		DiagonalFrom = 22.5, -- derajat dari depan
 		SideFrom = 67.5,
 		ShuffleRate = 1.6, -- langkahnya pendek, jadi diputar lebih cepat

@@ -27,11 +27,11 @@ from r15 import SIZE
 rows = []
 for n, i in sorted(IDS.items()):
     src = n[:-3] + 'Idle' if n.endswith('Air') else n
-    if src.startswith(('DualDagger', 'Tool')): continue
+    if src.startswith(('DualDagger', 'Tool', 'Bare')): continue
     r = track('BlunderbussShoot_v6' if n == 'BlunderbussAim' else src)
     if r and n == 'BlunderbussAim': r = (r[0], r[1], [min(r[2], key=lambda k: abs(k[0] - AIM_AT))], r[3]); r = (*r[:2], [(0, 1, r[2][0][2])], r[3])   # pose siap tembak, ditahan
     if r is None: continue
-    hold = CARRY.get(src[:-4], '') if src.endswith(('Idle', 'Walk')) else ''
+    hold = CARRY.get(src.removesuffix('Idle').removesuffix('Walk').removesuffix('Sprint'), '') if src.endswith(('Idle', 'Walk', 'Sprint')) else ''
     if hold: h = np.array(hold['arms']['RightHand']); hold = f'Hold = CFrame.new({", ".join(f"{v:.3f}" for v in (*(h[:, 3] / SIZE["UpperTorso"]), *h[:, :3].ravel()))}),'
     p, q, keys, slip = r; print(f'{n:28} geser {slip:.2f}', len(keys), 'titik'); num = lambda v: f'{v:.3f}'.rstrip('0').rstrip('.').replace('-0', '-0') or '0'
     rows.append(f'\t["rbxassetid://{i}"] = {{ -- {n}\n\t\tOffset = CFrame.new({", ".join(num(v) for v in (*p, *q.ravel()))}),\n\t\tKeys = {{ {", ".join("{ " + ", ".join(num(v) for v in ((a, b, c) if abs(c) > .004 else (a, b))) + " }" for a, b, c in keys)} }},{hold and chr(10) + chr(9) * 2 + hold}\n\t}},')

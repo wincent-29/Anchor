@@ -4,6 +4,12 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-23 — Panggung Animasi di Blender + Video Ekspektasi User
+- **Tipe:** alat & alur kerja, **tanpa perubahan di game** (baru: `animations/stage/`, `source/clip_io.py`, [[Ref_Expectation_Slash]]; diubah: `pose_kit.py`, [[Animation_VFX_SFX_Workflow]] 2, 2.2, 4, 7, 8).
+- **Kata user:** alur animasi jelek dan semuanya masih cacat; video TikTok = ekspektasi; ingin preview di Blender sebelum masuk Studio; tanpa mocap.
+- **Hasil:** badan R15 dengan kendali yang bisa ditarik, senjata asli, 3 kamera, jejak tebasan, ekspor balik ke `.rbxmx`. Contoh: `BoardingAxeSwing1_v6`.
+- **Teruji:** klip lama terbaca sama persis di Blender; ekspor ulang identik; `v6` lulus `pose_check` di boneka & avatar; keluaran `tool_clips.py` tidak berubah. **Belum:** diunggah atau dicoba di Studio, dinilai user, tool selain kapak. "Gerak saat ditahan" 7,1 (patokan sementara maks 6).
+
 ## 2026-12-23 — Senjata Berat Dua Tangan (`v5`), Shiftlock Melee, Bidik Senjata Api
 - **Tipe:** revisi user + fitur (baru: `AimConfig`, `GripTracks`, `AimSimulation`, `GripSimulation`, `ArmIk`, `AimLockService`, `AimController`, `AimState`, `Ui/Cursor`, `rigs.py`, `grip_tracks.py`, `run.sh`; diubah: `tool_clips.py`, `pose_fix.py`, `pose_check.py`, `Config/Moves/*`, `MoveSimulation`, `WeaponController`, `GameInput`).
 - **Kata user:** senjata berat dua tangan, pose lain masih awkward, tangan kapak "twirling" setelah memukul; kamera shiftlock untuk melee, tombol tahan untuk ranged.

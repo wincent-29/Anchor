@@ -44,12 +44,15 @@
 | RemoteFunction aksi pemain (batas spam, cek anggota, aman dari error) | `ActionServer.bind(namaRemote, HANDLERS)`; batas spam: `InteractionConfig.RateLimits` |
 | Siapkan sesuatu untuk setiap anggota kru | `GameSessionService:OnMember(callback)`; daftarnya: `GetMembers()` |
 | Tunggu kapal sesi muncul / kapal tenggelam | `ShipService:WaitForShip()` / sinyal `ShipService.Sunk` |
-| Ubah kecepatan jalan pemain | `World/WalkSpeed` (jangan menulis `Humanoid.WalkSpeed` langsung) |
+| Ubah kecepatan jalan pemain | `World/WalkSpeed` (server; jangan menulis `Humanoid.WalkSpeed` langsung, itu milik `SprintSimulation`) |
 | Letakkan benda ringan di darat atau di dek kapal | `World/Placement` + `PropFactory.makeCarriable` |
 | Damage ke musuh / pemain / HP kapal | `CombatService` / `LifeService:Damage` / `ShipService:ChangeHealth` |
 | Tangan menempel ke benda di semua ukuran avatar | `GameShared/ArmIk.solve` (tangan kiri) & `.hold` (tangan kanan) (di dalam `BindToSimulation`) |
 | IK lengan / kaki R15 dari pose animasi | `GameShared/LimbIk` (`chain`, `tip`, `place`); lengan senjata sudah ada di `ArmIk` |
-| Langkah kecil saat menyerang sambil bergerak | Otomatis untuk gerak ber-`Walk = true` (`GameShared/AttackStepSimulation`) |
+| Kuda-kuda tegak & langkah kecil saat menyerang | Otomatis untuk gerak ber-`Walk = true` (`GameShared/AttackStepSimulation`) |
+| Tahu pemain sedang lari | Attribute `Humanoid.SprintBlend` (0..1), `GameShared/SprintSimulation` |
+| Melebarkan FOV kamera | `Client/Vfx/Fov.set(nama, derajat, kecepatan)` (jangan menulis `FieldOfView` langsung) |
+| Memindah tombol Shift Lock bawaan | `Shared/Utils/ShiftLockKey` |
 | Tool atau senjata baru | 1 entri di `ToolsConfig.Weapons` (4 tier) + `WeaponOrder` + `ToolLoot` di `IslandContentConfig`; bentuk greybox: `ToolFactory` & `Icons` |
 | Undian tier & jenis tool | `World/ToolRoller` (`stage`, `roll`) |
 | Tool yang dipegang pemain & Active Skill-nya (server & klien) | `GameShared/EquippedTool` (`info`, `skill`) |

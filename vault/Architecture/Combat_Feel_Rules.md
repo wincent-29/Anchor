@@ -112,13 +112,20 @@ Kata user: *"harusnya arah senjatanya juga ikut kerotate"*, *"masih ada yang nem
 
 ### 2.10 Kuda-kuda ditahan selama menyerang, langkah kecil bila bergerak (wajib, keputusan user 2026-12-23)
 Berlaku untuk **semua serangan semua tool**, seperti [[Ref_Locked_Leg_Attacks]]. Kata user: *"kakinya juga ikut diam agar tidak aneh"*, *"kasi agak slow dikit aja jalannya ketika menyerang"*.
-- **Satu kuda-kuda lebar dan rendah**, tercapai ≤ 0,15 dtk sejak klik, ditahan sampai pukulan selesai. Pinggul ikut berputar bersama dada. Maks satu langkah pendek searah hantaman; tanpa langkah jalan, kaki bersilang, atau lutut memompa.
+- **Satu kuda-kuda yang mantap dan TEGAK**, tercapai ≤ 0,15 dtk sejak klik, ditahan sampai pukulan selesai. Pinggul ikut berputar bersama dada. Tanpa kaki bersilang atau lutut memompa. **Lutut tidak boleh menekuk dalam** (revisi user 2026-12-23: *"kakinya menekuk banget kayak konyol, seperti orang yang ingin berak"*). Klip lama jongkok terlalu dalam, jadi ditegakkan kode (`CombatConfig.AttackWalk.Stance`); klip baru dirancang tegak sejak awal.
 - **Diam = kaki terkunci penuh. Bergerak = langkah kecil bergantian yang mempertahankan kuda-kuda** (revisi user 2026-12-23: *"daripada di lock mendingan dibuat langkah kecil yang mempertahankan kuda-kuda"*). Telapak menapak diam di tanah, jadi tidak meluncur; kaki tidak bersilang ke arah mana pun. Bukan klip: dihitung `AttackStepSimulation`, jadi berlaku otomatis untuk tool baru. Angka: `CombatConfig.AttackWalk.Steps`.
-- **Kecepatan saat menyerang 55%** *(AI)* (`CombatConfig.AttackWalk.Scale`, dulu 75%), supaya langkahnya tetap kecil dan pas dengan laju badan. Per gerak: `WalkScale`.
+- **Sedikit langkah, pelan** (revisi user 2026-12-23: *"langkahnya terlalu cepat dan banyak"*, *"kurang lambat"*): ±4 langkah/dtk (dulu 6), laju 24% dari jalan biasa *(AI)* (`AttackWalk.Scale` & `Steps.CycleTime`). Per gerak: `WalkScale`. Patokan: `2 × Along = laju × CycleTime × GroundShare`, supaya telapak tidak meluncur.
 - **Kaki bebas lagi 0,15 dtk sesudah `CancelAt`** (`AttackWalk.LegsDelay`, atau `LegsFreeAt` per gerak), supaya combo tidak diselingi langkah: bila pemain masih berjalan, kaki membaur ke langkah dan kecepatannya kembali penuh, sementara badan atas menyelesaikan klip.
 - **Isi ulang senapan bukan serangan:** kaki hanya terkunci saat menembak, lalu boleh melangkah selama mengisi *(AI)*.
 - **Jurus yang berlari/melompat** boleh menggerakkan kaki selama lari/lompatnya, tetapi mulai dan mendarat di kuda-kuda terkunci.
 - Pukulan combo berikutnya mulai dari kuda-kuda akhir pukulan sebelumnya, jadi kaki tidak bolak-balik berdiri.
+
+### 2.11 Jalan & sprint (keputusan user 2026-12-23)
+Acuan: [[Ref_Locomotion_and_Attack_Steps]]. Berlaku untuk tangan kosong dan semua tool; klip: `tool_clips.py <Tool>Walk/Sprint`, siklus kaki `GAIT` di `pose_kit.py`.
+- **Jalan:** hampir tegak, langkah rendah, pinggul nyaris tidak turun. **Sprint:** condong ±25°, ada saat melayang, paha depan naik, kaki belakang lurus. Dari siluet saja keduanya harus langsung terbeda.
+- **Lutut diukur** `pose_check.py`: jalan rata-rata ≤ 62° & terbesar ≤ 105°; sprint ≤ 75° & ≤ 130°; pinggul turun ≤ 0,35 / 0,4 stud.
+- **Senjata tetap di tempat bawanya**, sama dengan pose diam (greatsword di bahu, kapak & senapan di depan dada, tombak sejajar pinggang dengan mata tidak menunduk ke tanah, dagger mengayun berlawanan kaki).
+- **Kontrol:** tahan `Shift` / `L3` / tombol `Run` di HP; 26 stud/dtk, tanpa stamina *(AI)*; hanya ke depan & serong. Menyerang, membidik, memanggul treasure, berenang, dan tumbang menghentikannya. Angka: `MovementConfig`.
 
 ## 3. Cahaya Efek (prioritas user)
 > **Revisi user 2026-12-22: *"vfx lightingnya terlalu terang"*.** Efek harus *menerangi*, bukan *menyilaukan*. Patokan terukur: rata-rata terang layar saat jurus **maks ±2× keadaan sebelumnya**, serangan biasa **nyaris tidak berubah**, dan kembali normal ≤ 0,3 dtk.

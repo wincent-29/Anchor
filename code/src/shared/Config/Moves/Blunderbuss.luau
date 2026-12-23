@@ -125,8 +125,9 @@ table.insert(
 
 return {
 	Idle = "rbxassetid://91830471344160",
-	Walk = "rbxassetid://134903522138573",
-	Stride = "rbxassetid://124636069151777",
+	Walk = "rbxassetid://126623088425909",
+	Sprint = "rbxassetid://111519597832163",
+	Stride = "rbxassetid://131981170618246",
 	Air = "rbxassetid://91357210896470",
 	Aim = "rbxassetid://71813410524767", -- lengan saja: selama membidik (tombol Aim)
 	Combo = { "Shoot" },

@@ -2,11 +2,11 @@
 -- IK dua tulang untuk lengan & kaki R15 (sendi AnimationConstraint), dari pose animasi yang sedang berjalan.
 --   LimbIk.chain(character, { { part, sendi } x3 })   pangkal -> ujung; nil bila tidak lengkap
 --   LimbIk.tip(limb)                                  letak ujungnya (tangan / telapak) di ruang induk
---   LimbIk.place(limb, target, weight, reach?)        ujungnya ke `target` (ruang induk); reach = batas terentang (0..1).
---                                                     Gerak cepat butuh < 0.97: tungkai hampir lurus membuat sendinya menyentak
+--   LimbIk.measure(limb, tip, parent)                 letak pergelangan & pangkal, panjang tungkai
+--   LimbIk.place(limb, target, weight)                ujungnya ke `target` (ruang induk)
 -- Ruang induk = UpperTorso untuk lengan, LowerTorso untuk kaki. HANYA di dalam BindToSimulation (setelah Animator).
 
-local REACH = 0.999 -- bagian panjang tungkai yang boleh terentang bila `reach` kosong; tidak pernah lurus sempurna
+local REACH = 0.999 -- tidak pernah lurus sempurna (siku & lutut tidak tersentak)
 local EPSILON = 1e-4
 
 export type Joint = { Constraint: AnimationConstraint, From: Attachment, To: Attachment }
@@ -69,8 +69,16 @@ function LimbIk.tip(limb: Limb): CFrame
 	return tip
 end
 
+-- (pergelangan, pangkal, panjang tungkai) bila ujungnya berada di `tip`; keduanya di ruang yang sama dengan `parent`.
+function LimbIk.measure(limb: Limb, tip: CFrame, parent: CFrame): (Vector3, Vector3, number)
+	local root, middle, last = limb[1], limb[2], limb[3]
+	local length = (middle.From.Position - root.To.Position).Magnitude
+		+ (last.From.Position - middle.To.Position).Magnitude
+	return (tip * last.To.CFrame).Position, (parent * root.From.CFrame).Position, length
+end
+
 -- Nama di bawah memakai lengan; untuk kaki: bahu = pangkal paha, siku = lutut, tangan = telapak.
-function LimbIk.place(joints: Limb, target: CFrame, weight: number, reach: number?)
+function LimbIk.place(joints: Limb, target: CFrame, weight: number)
 	local shoulderJoint, elbowJoint, wristJoint = joints[1], joints[2], joints[3]
 	local upper = forward(CFrame.identity, shoulderJoint)
 	local lower = forward(upper, elbowJoint)
@@ -82,7 +90,7 @@ function LimbIk.place(joints: Limb, target: CFrame, weight: number, reach: numbe
 	local goal = (hand * wristJoint.To.CFrame).Position
 	local a, b = (elbow - shoulder).Magnitude, (wrist - elbow).Magnitude
 	local path = goal - shoulder
-	local span = math.clamp(path.Magnitude, math.abs(a - b) + EPSILON, (a + b) * (reach or REACH))
+	local span = math.clamp(path.Magnitude, math.abs(a - b) + EPSILON, (a + b) * REACH)
 	if path.Magnitude < EPSILON then
 		return
 	end

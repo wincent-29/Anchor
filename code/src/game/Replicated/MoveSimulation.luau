@@ -31,6 +31,8 @@ local TURN_EPSILON = 0.9999
 local INPUT_BUFFER = 0.3 -- tombol yang ditekan lebih awal diingat selama ini (dtk)
 local DEFAULT_FADE_IN = 0.06
 local WALK_CLIP_SPEED = 16 -- studs/dtk yang digambar klip jalan (CYCLE di assets/animations/source/pose_kit.py)
+local SPRINT_CLIP_SPEED = 26 -- studs/dtk yang digambar klip lari (GAIT di pose_kit.py)
+local SPRINT_FROM = 0.5 -- SprintBlend sejak klip lari dipakai
 local WALK_MIN = 1 -- studs/dtk; di bawah ini dianggap diam
 local BACKWARD = -0.5 -- arah gerak terhadap arah badan; di bawah ini klip jalan diputar mundur
 local SPEED_STEP = 0.02 -- perubahan kecepatan klip yang diabaikan
@@ -259,7 +261,7 @@ end
 -- (melompat, berenang, duduk). Arah jalan dari MoveDirection, supaya kecepatan kapal tidak ikut terhitung.
 local function stanceOf(
 	player: Player,
-	set: MoveTypes.MoveSet,
+	set: { Idle: string?, Walk: string?, Sprint: string?, Air: string? },
 	character: Model,
 	root: BasePart,
 	humanoid: Humanoid
@@ -286,6 +288,9 @@ local function stanceOf(
 	local speed = direction.Magnitude * humanoid.WalkSpeed
 	if set.Walk and speed > WALK_MIN then
 		local back = direction:Dot(root.CFrame.LookVector) < BACKWARD * direction.Magnitude
+		if set.Sprint and not back and (humanoid:GetAttribute("SprintBlend") or 0) :: number >= SPRINT_FROM then
+			return set.Sprint, speed / SPRINT_CLIP_SPEED
+		end
 		return set.Walk, speed / WALK_CLIP_SPEED * (if back then -1 else 1)
 	end
 	return idle, 1
@@ -298,10 +303,12 @@ local function updateIdle(root: BasePart, humanoid: Humanoid, wanted: string, sp
 		return
 	end
 	local current = get(root, "MoveIdle")
+	local phase = 0 -- jalan <-> lari menyambung di langkah yang sama, supaya kaki tidak tersandung
 	if current ~= wanted then
 		if current and current ~= "" then
 			local old = animator:GetTrackByAnimationId(current)
 			if old then
+				phase = if old.Length > 0 then old.TimePosition / old.Length % 1 else 0
 				old:Stop(DEFAULT_FADE_OUT)
 			end
 		end
@@ -315,6 +322,7 @@ local function updateIdle(root: BasePart, humanoid: Humanoid, wanted: string, sp
 		track.Priority = Enum.AnimationPriority.Action
 		track.Looped = true
 		track:Play(DEFAULT_FADE_OUT)
+		track.TimePosition = phase * track.Length
 	end
 	if math.abs(track.Speed - speed) > SPEED_STEP then
 		track:AdjustSpeed(speed)
@@ -492,10 +500,7 @@ local function step(player: Player, dt: number)
 		end
 	end
 
-	local stance, stanceSpeed = "", 1
-	if set then
-		stance, stanceSpeed = stanceOf(player, set, character, root, humanoid)
-	end
+	local stance, stanceSpeed = stanceOf(player, set or Config.Movement.Bare, character, root, humanoid)
 	updateIdle(root, humanoid, stance, stanceSpeed)
 
 	local state = MoveSimulation.read(root)

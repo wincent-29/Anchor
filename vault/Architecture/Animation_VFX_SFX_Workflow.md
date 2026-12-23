@@ -40,6 +40,7 @@
 4. **Lapor ke user:** apa yang tadinya jelek, apa yang sudah diperbaiki, dan apa yang belum bisa dinilai (suara, HP).
 
 5. **Pertanyaan penutup: "kalau dilihat pemain, apakah ini terlihat normal?"** (user, 2026-12-23). Dijawab dari **Play dengan avatar asli dan kamera pemain**, bukan dari Blender saja, lalu dicocokkan dengan Patokan Lolos. Ada satu "tidak" = belum layak produksi, perbaiki lagi.
+6. **Lihat avatar asli, BESAR, dari samping** (sejak 2026-12-23): rekam `CFrame` semua bagian di Play, lalu jejerkan klon avatar 6–8 pose per baris di depan kamera. Boneka kotak atau bingkai kecil dari belakang pernah meloloskan pose jongkok. Klon: cocokkan bagian lewat Attribute nomor, bukan urutan `GetDescendants`.
 
 **Alat (cepat, ±1 menit per putaran):**
 - **`pose_check.py` dulu, baru mata.** Setiap klip diperiksa di **dua badan**: boneka dan avatar user (`rig_avatar.json`), karena boneka saja pernah meloloskan cacat yang terlihat di game. Mengukur setiap bingkai: putaran liar saat pulang, tangan kiri lepas dari / melewati ujung gagang, senjata/lengan menembus (stud), arah mata bilah terhadap ayunan, siku terangkat & pose goyah saat diam, sendi menyentak, ujung di bawah tanah. Semua klip wajib LULUS sebelum diunggah.
@@ -218,6 +219,7 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 2026-12-23 | Semua tool | "agak aneh terutama pada strike pertama saat jalan"; "dikunci aja, dan kayaknya berlaku untuk semua animasi ketika menyerang"; "agak slow dikit aja jalannya" | Kaki terkunci di satu kuda-kuda selama menyerang, badan melambat ke 75% ([[Combat_Feel_Rules]] 2.10, [[Ref_Locked_Leg_Attacks]]) |
 | 2026-12-23 | Captain's Greatsword, diam | "waktu megangnya masi cacat, harusnya jangan disamain axe"; "jangan langsung menebak bagusnya gimana, riset game lain"; "apakah ini jika dilihat oleh player itu terlihat normal?" | Dipikul di bahu kanan, dua tangan ([[Ref_Greatsword_Carry]]). Riset & patokan jadi langkah wajib (2, 0c); pose tidak disalin antar senjata |
 | 2026-12-23 | Semua tool, menyerang sambil bergerak | "daripada di lock mendingan dibuat langkah kecil yang mempertahankan kuda-kuda" | Kaki beku yang meluncur diganti langkah kecil di atas kuda-kuda yang sama; diam tetap terkunci ([[Combat_Feel_Rules]] 2.10) |
+| 2026-12-23 | Semua tool, langkah serangan | "langkahnya terlalu cepat dan banyak", "kurang lambat"; "kakinya menekuk banget kayak konyol jadi seperti orang yang ingin berak. kenapa yang ini masih lolos produksi?" | Kuda-kuda ditegakkan, langkah lebih sedikit & pelan (2.10). **Kenapa lolos:** dinilai dari boneka kotak kecil dan hanya *sentakan* lutut yang diukur, bukan *dalamnya* tekukan. Sekarang wajib lihat avatar asli besar dari samping, dan tekukan lutut masuk `pose_check.py` |
 | 2026-12-23 | Umum | Video tebasan TikTok: "ini adalah ekspektasiku", "bukan berarti semua gerakan mengikuti ini" | [[Ref_Expectation_Slash]] = patokan mutu + kartu nilai |
 
 **Versi yang dikirim**

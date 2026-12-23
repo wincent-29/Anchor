@@ -12,7 +12,7 @@ ORDER = ['LowerTorso', 'UpperTorso', 'Head', *(s + p for s in ('Left', 'Right') 
 OLD_HIP = 3.192
 RATIO = np.array(SIZE['UpperTorso']) / np.array(_R15['UpperTorso'])   # pose memikul: tangan kanan di letak rancangan terhadap dada, ikut besar dada (GripTracks.Hold)
 CARRY = json.load(open(f'{HERE}/carry.json'))
-def holds(d): return d['name'][:-4] in CARRY and d['name'].endswith(('Idle', 'Walk'))
+def holds(d): return d['name'].replace('Sprint', 'Walk')[:-4] in CARRY and d['name'].endswith(('Idle', 'Walk', 'Sprint'))
 
 def reach(W, side, goal, Rh):   # dua ruas: pergelangan ke tujuan, siku tetap sebidang
     U, L, H = (side + p for p in ('UpperArm', 'LowerArm', 'Hand')); ut = W['UpperTorso']; S = ut[1] + ut[0] @ J[U][1]

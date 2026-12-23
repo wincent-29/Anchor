@@ -76,6 +76,7 @@ export type MoveSet = {
 	Grip: CFrame?, -- letak Handle terhadap tangan (kosong = CFrame.new(0, -0.158, 0))
 	Idle: string?, -- berdiri santai sambil memegang (berulang, seluruh badan)
 	Walk: string?, -- melangkah sambil memegang (berulang, digambar untuk 16 studs/dtk); kosong = jalan bawaan Roblox
+	Sprint: string?, -- lari (berulang, digambar untuk 26 studs/dtk); kosong = Walk dipercepat
 	Stride: string?, -- hanya kaki: melangkah lagi sesudah LegsFreeAt, selama klip serangannya belum habis
 	Air: string?, -- hanya lengan: melompat, berenang, duduk
 	Aim: string?, -- hanya lengan & dada: senjata api selama membidik (shiftlock)

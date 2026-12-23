@@ -28,6 +28,7 @@ if 'bpy' in sys.modules or '--dump' in sys.argv:
         k = g.choice(len(t), 700, p=a / a.sum()); r = np.sort(g.random((700, 2)), 1); w = np.c_[r[:, 0], r[:, 1] - r[:, 0], 1 - r[:, 1]]; P.append((t[k] * w[:, :, None]).sum(1)); P.append(v[::max(1, len(v) // 300)])
     P = np.vstack(P); np.save(dst, np.c_[P[:, 0], P[:, 2], -P[:, 1]]); sys.exit()
 def points(tool):
+    if tool == 'Bare': return np.array([(x, y - .158, z) for x in (-.08, .08) for y in (-.08, .08) for z in (.3, 0, -.4, -.8)])   # tanpa senjata: gagang pendek saja
     glb = f'{MODEL}/{tool}.glb'; dst = f'{tempfile.gettempdir()}/tool_points_{tool}_{int(os.path.getmtime(glb))}.npy'
     if not os.path.exists(dst): subprocess.run([BLENDER, '--background', '--python', os.path.abspath(__file__), '--', '--dump', glb, dst], capture_output=True)
     return np.load(dst) + HOLD.get(tool, (0, -.158, 0))
@@ -62,6 +63,11 @@ def check(d, tool):
         w = np.array([R.from_matrix(a[n].T @ b[n]).as_rotvec(degrees=True) for a, b in zip(G, G[1:])])
         if len(w) > 2: j = np.linalg.norm(np.diff(w, axis=0), axis=1); k = int(j.argmax()); jerk = max(jerk, (float(j[k]), n, F[k + 1]['t']))
     return per, low, edge, jerk
+def is_calm(n): return any(k in n for k in ('Idle', 'Walk', 'Sprint'))
+def bend(f, s): U, A = (np.array(f['W'][s + n])[:, 1] for n in ('UpperLeg', 'LowerLeg')); return float(np.degrees(np.arccos(np.clip(U @ A, -1, 1))))
+# lutut = tekukan (0 = lurus): (rata-rata, terbesar). Revisi user 2026-12-23: kaki yang terlalu menekuk terlihat seperti orang jongkok, dan lolos
+#   karena tidak pernah diukur. pinggul = turunnya pinggul dari pose berdiri (stud). Serangan ber-Walk ditegakkan kode (AttackStepSimulation).
+KNEE = dict(Idle=(35, 45, .2), Walk=(62, 105, .35), Sprint=(75, 130, .4))
 def lift(f, s): U, A = (np.array(f['W'][n])[:, 1] for n in ('UpperTorso', s + 'UpperArm')); return float(np.degrees(np.arccos(np.clip(U @ A, -1, 1))))
 def grip(f): A, B = np.array(f['W']['RightHand']), np.array(f['W']['LeftHand']); o = np.array([0, -.158, 0]); return float((A[:, :3].T @ (B[:, 3] + B[:, :3] @ o - A[:, 3]))[2])   # jarak tangan kiri di belakang tangan kanan
 def spin(d):   # sesudah tebasan: total putaran senjata (terhadap dada) sampai kembali diam vs putaran paling pendek
@@ -83,8 +89,13 @@ def report(path, tool, rig='boneka'):
         if a > 1.35 * b + 110: bad.append(f'pulang: senjata berputar {a:.0f} derajat, terpendek {b:.0f}')
     for k, v in sorted(per.items(), key=lambda x: -max(b for _, b in x[1])):
         m = max(v, key=lambda x: x[1])
-        if m[1] > LIMIT['bahu' if tool in GUARD and k in ('senjata>RightUpperArm', 'RightLowerArm>UpperTorso') and ('Idle' in name or 'Walk' in name) else 'diam' if ('Idle' in name or 'Walk' in name) and k[0] == 's' else 'rapat' if 'Idle' in name or 'Walk' in name else 'bahu' if k == 'senjata>RightUpperArm' else 'serang' if k[0] == 's' else 'lengan'] + more: bad.append(f'{k} {m[1]:.2f} @{m[0]:.2f} ({v[0][0]:.2f}-{v[-1][0]:.2f})')
-    calm = 'Idle' in name or 'Walk' in name
+        if m[1] > LIMIT['bahu' if tool in GUARD and k in ('senjata>RightUpperArm', 'RightLowerArm>UpperTorso') and (is_calm(name)) else 'diam' if (is_calm(name)) and k[0] == 's' else 'rapat' if is_calm(name) else 'bahu' if k == 'senjata>RightUpperArm' else 'serang' if k[0] == 's' else 'lengan'] + more: bad.append(f'{k} {m[1]:.2f} @{m[0]:.2f} ({v[0][0]:.2f}-{v[-1][0]:.2f})')
+    calm = is_calm(name)
+    for k, (mean, most, drop) in KNEE.items():
+        if name.endswith(k):
+            B = [(bend(f, s), f['t']) for f in d['frames'] for s in ('Right', 'Left')]; m = max(B); a = np.mean([b for b, _ in B]); h = -min(f['pelvis'][1] for f in d['frames'])
+            if a > mean or m[0] > most: bad.append(f'lutut rata-rata {a:.0f} (maks {mean}), terbesar {m[0]:.0f} (maks {most}) @{m[1]:.2f}')
+            if h > drop: bad.append(f'pinggul turun {h:.2f} stud (maks {drop})')
     if calm:
         if tool in GUARD:   # senjata yang bersandar di bahu: pelindung tangannya di depan bahu, bukan melintang di tengkuk
             P = points(tool); P = P[(P[:, 2] < GUARD[tool][0]) & (P[:, 2] > GUARD[tool][1])]; Q = lambda f: ((P @ np.array(f['W']['RightHand'])[:, :3].T + np.array(f['W']['RightHand'])[:, 3]) - np.array(f['W']['UpperTorso'])[:, 3]) @ np.array(f['W']['UpperTorso'])[:, :3]; m = max((float(max((z for x, _, z in Q(f) if x < .85), default=-1)), f['t']) for f in d['frames'])   # hanya di sekitar leher; ujung di luar bahu tidak mengganggu
@@ -107,6 +118,6 @@ def report(path, tool, rig='boneka'):
 if __name__ == '__main__':
     want = sys.argv[1:]; ok = []
     for p in sorted(glob.glob(f'{HERE}/../*.json')):
-        n = os.path.basename(p)[:-5]; t = next((t for t in TOOLS if n.startswith(t)), None)
+        n = os.path.basename(p)[:-5]; t = next((t for t in (*TOOLS, 'Bare') if n.startswith(t)), None)
         if t and (not want or n in want or t in want): ok += [report(p, t), report(p, t, 'avatar')]
     print(f'{sum(ok)}/{len(ok)} lulus')

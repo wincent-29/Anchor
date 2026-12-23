@@ -1,9 +1,13 @@
 --!strict
--- Satu-satunya penulis Humanoid.WalkSpeed pemain. Tiap sistem hanya mengatur bagiannya, jadi urutan mulai & selesainya
+-- Kecepatan pemain sebelum lari: ditulis ke Attribute BaseSpeed, lalu SprintSimulation mengubahnya menjadi
+-- Humanoid.WalkSpeed di dalam simulasi (jangan menulis WalkSpeed langsung). Tiap sistem hanya mengatur bagiannya, jadi urutan mulai & selesainya
 -- bebas (membawa peti, lalu tumbang, lalu kecepatannya diganti dari panel DEV).
+--   WalkSpeed.start(humanoid)                     karakter baru: mulai dari kecepatan bawaan
 --   WalkSpeed.setBase(humanoid, 16)               kecepatan dasar
 --   WalkSpeed.setFactor(humanoid, "Carry", 0.7)   pengali; nil = hapus
 --   WalkSpeed.setFixed(humanoid, 4)               kecepatan paksa (tumbang), mengabaikan pengali; nil = hapus
+
+local StarterPlayer = game:GetService("StarterPlayer")
 
 type Record = { Base: number, Factors: { [string]: number }, Fixed: number? }
 
@@ -14,7 +18,7 @@ local records: { [Humanoid]: Record } = {}
 local function recordOf(humanoid: Humanoid): Record
 	local record = records[humanoid]
 	if not record then
-		record = { Base = humanoid.WalkSpeed, Factors = {}, Fixed = nil }
+		record = { Base = StarterPlayer.CharacterWalkSpeed, Factors = {}, Fixed = nil }
 		records[humanoid] = record
 		humanoid.Destroying:Once(function()
 			records[humanoid] = nil
@@ -28,7 +32,11 @@ local function apply(humanoid: Humanoid, record: Record)
 	for _, factor in record.Factors do
 		speed *= factor
 	end
-	humanoid.WalkSpeed = record.Fixed or speed
+	humanoid:SetAttribute("BaseSpeed", record.Fixed or speed)
+end
+
+function WalkSpeed.start(humanoid: Humanoid)
+	apply(humanoid, recordOf(humanoid))
 end
 
 function WalkSpeed.setBase(humanoid: Humanoid, speed: number)

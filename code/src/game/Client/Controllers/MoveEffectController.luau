@@ -49,8 +49,11 @@ local loaded: { [string]: boolean } = {}
 -- Cara berdiri & melangkah semua tool dimuat sejak awal, supaya lengan tidak sempat kaku saat tool pertama dipegang.
 local function preloadStances()
 	local assets: { any } = {}
+	for _, asset in Config.Movement.Bare do
+		table.insert(assets, MoveSimulation.animationOf(asset))
+	end
 	for _, set in Config.Moves :: any do
-		for _, stance in { "Idle", "Walk", "Stride", "Air", "Aim" } do
+		for _, stance in { "Idle", "Walk", "Sprint", "Stride", "Air", "Aim" } do
 			if set[stance] then
 				table.insert(assets, MoveSimulation.animationOf(set[stance]))
 			end

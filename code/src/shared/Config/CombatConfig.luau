@@ -7,16 +7,23 @@ return {
 	-- kecil-kecil searah gerak (user 2026-12-23). Diam = kaki benar-benar terkunci. Pelaksana: GameShared/AttackStepSimulation.
 	-- Per gerak bisa diganti: WalkScale & LegsFreeAt di Config/Moves/<Tool>.
 	AttackWalk = {
-		Scale = 0.55, -- bagian kecepatan jalan biasa (1 = tidak melambat, 0 = berhenti)
-		LegsDelay = 0.15, -- dtk sesudah CancelAt sebelum kaki melangkah lagi, supaya combo tidak terputus langkah
+		Scale = 0.24, -- bagian kecepatan jalan biasa (1 = tidak melambat, 0 = berhenti)
+		LegsDelay = 0.15, -- dtk sesudah CancelAt sebelum kaki berjalan lagi, supaya combo tidak terputus langkah
+		-- Kuda-kuda semua serangan (juga saat diam): ditegakkan dari klipnya supaya lutut tidak terlalu menekuk.
+		Stance = {
+			KeepCrouch = 0.2, -- bagian jongkok klip yang dipertahankan (0 = berdiri tegak, 1 = sedalam klip)
+			KeepLunge = 0.3, -- bagian dorongan pinggul ke depan/samping yang dipertahankan
+			Spread = 0.45, -- setengah jarak kaki depan-belakang saat diam (studs)
+			MaxStretch = 0.98, -- kaki paling lurus (1 = lurus penuh)
+		},
+		-- Langkah kecil saat menyerang sambil bergerak. Telapak tidak meluncur bila
+		-- 2 x Along = kecepatan x CycleTime x GroundShare (kecepatan = 16 x Scale).
 		Steps = {
-			CycleTime = 0.32, -- dtk untuk satu langkah kanan + kiri; makin kecil makin cepat
-			GroundShare = 0.5, -- bagian waktu telapak menapak. Tidak meluncur bila 2 x Along = laju badan x CycleTime x ini
-			Reach = { Along = 0.7, Side = 0.5 }, -- setengah panjang langkah (studs): maju-mundur & ke samping
-			Gather = 0.2, -- kuda-kuda dirapatkan sebanyak ini (0..1) selama melangkah, supaya kaki depan tidak terentang lurus
-			Lift = 0.2, -- tinggi telapak terangkat (studs)
-			HipDrop = 0.08, -- pinggul turun sedikit supaya kaki depan tetap sampai ke tanah (studs)
-			MaxStretch = 0.95, -- kaki paling lurus (1 = lurus penuh); makin besar makin mudah lututnya menyentak
+			CycleTime = 0.52, -- dtk untuk satu langkah kanan + kiri; makin besar makin pelan & sedikit langkahnya
+			GroundShare = 0.5, -- bagian waktu telapak menapak
+			Reach = { Along = 0.5, Side = 0.4 }, -- setengah panjang langkah (studs): maju-mundur & ke samping
+			Spread = 0.08, -- setengah jarak kaki depan-belakang selama melangkah (studs)
+			Lift = 0.14, -- tinggi telapak terangkat (studs)
 			Follow = 14, -- seberapa cepat langkah mulai, berhenti, & berganti arah (per detik)
 		},
 	},

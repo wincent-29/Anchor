@@ -101,13 +101,30 @@ def clip(name, K, off=(0, -.158, 0), lead=False, warp=None, loop=False, tool=Non
 
 def save(name, F, loop, only=None, prio=None): clip_io.save(name, F, loop, only, prio, SIZE)
 
-# ===== Siklus lari 16 stud/dtk (WalkSpeed bawaan) =====
-CYCLE = .62
-_K = np.array([(0, -1.25, .05, 14), (.12, -.2, 0, 0), (.27, 1.2, .16, -28), (.36, 1.4, .6, -66), (.52, .55, .82, -56), (.70, -.95, .58, -14), (.86, -1.6, .42, 14)])   # fase, z, y, pitch telapak
-from scipy.interpolate import CubicSpline
-_P = np.vstack([_K, [1, *_K[0, 1:]]]); _S = CubicSpline(_P[:, 0], _P[:, 1:], bc_type='periodic')
-def gait(t, v, lean=-13, arm=.55, sway=1.0):   # menimpa kaki & pinggul; dada mengayun berlawanan. arm = besar ayunan tangan kiri/kanan
-    p = t / CYCLE % 1; c, s = np.cos(2 * np.pi * p), np.sin(2 * np.pi * p)
-    for n, o, x in (('rf', 0, .36), ('lf', .5, -.36)): z, y, a = _S((p + o) % 1); v[n] = np.array([x, max(y, 0), z, 0, a])
-    b = -np.cos(4 * np.pi * (p - .12)); v['pel'] = np.array([.05 * np.sin(2 * np.pi * (p + .1)), -.42 + .14 * b, 0]); v['hip'] = np.array([lean * .45, 9 * c, 3 * s])
-    v['wst'] = v['wst'] + np.array([lean * .55, -20 * c * sway, -3 * s]); v['head'] = np.array([-2., 0]); return c, s, b
+# ===== Siklus kaki: jalan 16 stud/dtk (WalkSpeed bawaan) & sprint 26 stud/dtk (MovementConfig.Sprint) =====
+# Acuan: vault Ref_Locomotion_and_Attack_Steps. Jalan = hampir tegak, langkah rendah, lutut ayun <= 95 derajat.
+# Sprint = condong, melayang, paha depan naik, kaki belakang lurus. Revisi user 2026-12-23: lutut jangan menekuk seperti orang jongkok.
+#   T siklus (dtk)  v laju telapak menapak (sedikit di atas laju badan: kaki avatar lebih pendek dari boneka)  z0/z1 telapak mendarat/lepas
+#   kick, drive tinggi tumit di belakang / telapak saat lutut ke depan  off sudut telapak saat lepas  low/bob pinggul  lean condong  yaw/twist ayunan pinggul & dada
+GAIT = dict(
+    walk=dict(T=.6, v=17.5, z0=-.85, z1=1.2, kick=.36, drive=.16, off=42, tuck=48, low=-.07, bob=.045, lean=-7, yaw=7, twist=15, wide=.34),
+    sprint=dict(T=.5, v=28, z0=-.95, z1=1.4, kick=.62, drive=.72, off=55, tuck=66, low=-.07, bob=.1, lean=-25, yaw=11, twist=20, wide=.26))
+CYCLE = GAIT['walk']['T']
+from scipy.interpolate import PchipInterpolator
+def _tread(g):
+    d = (g['z1'] - g['z0']) / g['v'] / g['T']; w = 1 - d; q = lambda k: d + w * k
+    pitch = PchipInterpolator([0, d * .3, d * .55, d, q(.22), q(.5), q(.8), 1], [-12, 0, 2, g['off'], g['tuck'], g['tuck'] * .45, -6, -12])   # + = tumit naik
+    lift = PchipInterpolator([0, d, q(.3), q(.62), q(.88), 1], [0, 0, g['kick'], g['drive'], .1, 0])
+    def f(p):
+        if p < d: z = g['z0'] + (g['z1'] - g['z0']) * p / d
+        else:   # melayang: kecepatan di kedua ujung sama dengan saat menapak, jadi tidak tersentak
+            u = (p - d) / w; m = g['v'] * w * g['T'] * .55; z = (2*u**3 - 3*u**2 + 1) * g['z1'] + (u**3 - 2*u**2 + u) * m + (3*u**2 - 2*u**3) * g['z0'] + (u**3 - u**2) * m
+        a = float(pitch(p)); r = np.radians(a); toe = .42 if a > 0 else .5   # telapak berputar di ujung jari / tumit yang menapak
+        return z + (toe * (np.cos(r) - 1) - .262 * np.sin(r) if a > 0 else 0), .262 * (np.cos(r) - 1) + toe * abs(np.sin(r)) + float(lift(p)), -a
+    return f, d
+_TREAD = {k: _tread(g) for k, g in GAIT.items()}
+def gait(t, v, kind='walk', sway=1.0):   # menimpa kaki & pinggul; dada mengayun berlawanan. Fase 0 = telapak kanan mendarat
+    g = GAIT[kind]; S, d = _TREAD[kind]; p = t / g['T'] % 1; c, s = np.cos(2 * np.pi * (p - d * .3)), np.sin(2 * np.pi * (p - d * .3))
+    for n, o, x in (('rf', 0, g['wide']), ('lf', .5, -g['wide'])): z, y, a = S((p + o) % 1); v[n] = np.array([x, max(y, 0), z, 0, a])
+    b = -np.cos(4 * np.pi * (p - d * .5)); v['pel'] = np.array([.05 * np.sin(2 * np.pi * (p + .1)), g['low'] + g['bob'] * b, 0]); v['hip'] = np.array([g['lean'] * .45, g['yaw'] * c, 2.5 * s])
+    v['wst'] = v['wst'] + np.array([g['lean'] * .55, -(g['yaw'] + g['twist']) * c * sway, -2.5 * s]); v['head'] = np.array([-2., 0]); return c, s, b

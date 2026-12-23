@@ -33,6 +33,7 @@ return Freeze.deep({
 	Lobby = require(script.LobbyConfig),
 	Merchant = require(script.MerchantConfig),
 	Modes = require(script.ModesConfig),
+	Movement = require(script.MovementConfig),
 	Moves = require(script.Moves),
 	Resources = require(script.ResourcesConfig),
 	Session = require(script.SessionConfig),

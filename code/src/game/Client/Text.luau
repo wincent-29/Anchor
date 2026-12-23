@@ -63,6 +63,10 @@ return {
 		Ammo = "Cannonballs: %d",
 		Zones = { Miss = "Missed!", Normal = "Fired!", Perfect = "Perfect!" } :: { [string]: string },
 	},
+	Movement = {
+		Run = "Run",
+		Walk = "Walk",
+	},
 	Weapon = {
 		Attack = "Attack",
 		Shoot = "Shoot",

@@ -49,7 +49,7 @@ Waktu di bawah dibaca dari lembar frame, jadi ketelitiannya ±0,05–0,1 dtk.
 3. Jalan: pinggul turun saat menapak dan naik saat kaki berpapasan; bahu berlawanan dengan pinggul.
 4. Sprint: badan condong ±20–25°, ada saat melayang, kepala tetap menatap depan.
 5. Senjata tetap di tempat bawanya, bergoyang sedikit terlambat, tidak menembus apa pun di boneka **dan** avatar user.
-6. Menyerang sambil bergerak: kuda-kuda tetap lebar, tidak ada kaki bersilang, lutut tidak menyentak > 40° per bingkai.
+6. Menyerang sambil bergerak: kuda-kuda tetap lebar, tidak ada kaki bersilang, lutut tidak menyentak > 40° per bingkai, **dan tidak menekuk dalam** (rata-rata ≤ 60°; badan tidak terlihat jongkok).
 7. Mulai, berhenti, dan jalan ↔ sprint membaur ≤ 0,2 dtk tanpa sentakan.
 8. Combo tetap tersambung seperti sekarang; waktu dan damage tidak berubah.
 

@@ -17,6 +17,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local HudMotion = require(ReplicatedStorage.Shared.Ui.HudMotion)
+local ShiftLockKey = require(ReplicatedStorage.Shared.Utils.ShiftLockKey)
 
 local SprintConfig = Config.Lobby.Sprint
 local localPlayer = Players.LocalPlayer
@@ -125,25 +126,6 @@ local function createInputs()
 	end)
 end
 
--- Shift dipakai lari, jadi tombol Shift Lock bawaan dipindah (PlayerModule membaca StringValue "BoundKeys").
-local function moveShiftLock()
-	local playerScripts = localPlayer:WaitForChild("PlayerScripts")
-	local playerModule = playerScripts:WaitForChild("PlayerModule", 10)
-	local cameraModule = playerModule and playerModule:WaitForChild("CameraModule", 10)
-	local controller = cameraModule and cameraModule:WaitForChild("MouseLockController", 10)
-	if not controller then
-		warn("[Sprint] MouseLockController tidak ditemukan; Shift Lock tetap di Shift")
-		return
-	end
-	local bound = controller:FindFirstChild("BoundKeys")
-	if not bound then
-		bound = Instance.new("StringValue")
-		bound.Name = "BoundKeys"
-		bound.Parent = controller
-	end
-	(bound :: StringValue).Value = SprintConfig.ShiftLockKeys
-end
-
 -- ===== Tombol HP =====
 
 -- Letakkan tombol tepat di kiri tombol Jump bawaan (ukurannya berbeda di HP kecil & tablet).
@@ -209,7 +191,7 @@ end
 
 function SprintController:Start()
 	createInputs()
-	task.spawn(moveShiftLock)
+	task.spawn(ShiftLockKey.set, SprintConfig.ShiftLockKeys)
 	task.spawn(wireButton)
 
 	-- Kamera kembali ke pemain (mis. keluar Shop): kembalikan FOV sesuai keadaan sekarang.

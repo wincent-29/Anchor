@@ -19,9 +19,11 @@ local EquippedTool = require(ReplicatedStorage.GameShared.EquippedTool)
 local LocalCharacter = require(script.Parent.Parent.LocalCharacter)
 local SkillRig = require(script.Parent.Parent.Skills.SkillRig)
 local Text = require(script.Parent.Parent.Text)
+local Fov = require(script.Parent.Parent.Vfx.Fov)
 
 local ToolSkillsConfig = Config.ToolSkills
 
+local FOV_RETURN_SPEED = 10
 local COOLDOWN_BAR_HEIGHT = 6 -- piksel
 local KEY_LABELS: { [Enum.PreferredInput]: string } = {
 	[Enum.PreferredInput.KeyboardAndMouse] = "R",
@@ -38,7 +40,6 @@ local rigs: { [Player]: Entry } = {}
 local effects: Folder
 local button: TextButton
 local cooldown: Frame
-local baseFov: number? = nil
 local shakeUntil = 0
 
 local function removeRig(owner: Player)
@@ -81,26 +82,16 @@ end
 
 -- ===== Kamera =====
 
-local function stepCamera(dt: number)
+local function stepCamera()
 	local camera = Workspace.CurrentCamera
 	local root = LocalCharacter.alive()
 	local skill = if root then ToolSkillsConfig[(root:GetAttribute("SkillId") or "") :: string] else nil
 	if not camera or not root or not skill then
+		Fov.set("Skill", 0, FOV_RETURN_SPEED)
 		return
 	end
 	local settings = skill.Camera
-	local rush = SkillRig.rush(skill, root)
-	if rush > 0 and not baseFov then
-		baseFov = camera.FieldOfView
-	end
-	if baseFov then
-		local goal = baseFov + settings.FovKick * rush
-		camera.FieldOfView += (goal - camera.FieldOfView) * math.min(settings.FovSpeed * dt, 1)
-		if rush == 0 and math.abs(camera.FieldOfView - baseFov) < 0.05 then
-			camera.FieldOfView = baseFov
-			baseFov = nil
-		end
-	end
+	Fov.set("Skill", settings.FovKick * SkillRig.rush(skill, root), settings.FovSpeed)
 	local remaining = shakeUntil - os.clock()
 	if remaining > 0 and camera.CameraType == Enum.CameraType.Custom then
 		local strength = settings.ShakeStuds * remaining / settings.ShakeTime

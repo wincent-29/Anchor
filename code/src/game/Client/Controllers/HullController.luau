@@ -18,7 +18,7 @@ local HullController = {}
 local tracked: { [BasePart]: { RBXScriptConnection } } = {}
 
 local function render(hole: BasePart)
-	local prompt = hole:FindFirstChild("RepairPrompt")
+	local prompt = hole:FindFirstChild("RepairPrompt", true) -- gerbang: di dalam Attachment
 	if not prompt or not prompt:IsA("ProximityPrompt") then
 		return
 	end
@@ -63,7 +63,7 @@ local function track(instance: Instance)
 			render(hole)
 		end),
 		-- Prompt bisa tiba sedikit setelah Part lewat streaming.
-		hole.ChildAdded:Connect(function(child)
+		hole.DescendantAdded:Connect(function(child)
 			if child.Name == "RepairPrompt" then
 				render(hole)
 			end

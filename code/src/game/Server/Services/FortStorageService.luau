@@ -34,7 +34,7 @@ function FortStorageService:Start()
 			Name = "StoragePrompt",
 			ActionText = "Open Storage",
 			ObjectText = "Fort Barrel",
-			MaxActivationDistance = Config.Resources.ShipStorageDistance - Config.Interaction.PromptMargin,
+			MaxActivationDistance = Config.Resources.StoragePromptDistance,
 		})
 		CollectionService:AddTag(barrel, FortStorageService.Tag)
 		barrel.Parent = ContainerService:GetPropsFolder()

@@ -8,7 +8,17 @@ return {
 	-- Studs tambahan yang diterima server di atas jarak tombol: pemain & kapal bergerak, jadi posisi di klien dan
 	-- server sedikit berbeda.
 	DistanceTolerance = 6,
-	PromptMargin = 3, -- tombol panel muncul sedikit lebih dekat dari batas validasi server (studs)
+
+	-- Satu tombol untuk semua aksi benda: hanya prompt terdekat yang terlihat di layar yang aktif (PromptFocusController).
+	Focus = {
+		Interval = 0.1, -- dtk antar pemilihan
+		Stickiness = 0.75, -- studs; prompt lain harus sedekat ini lebih dekat untuk merebut
+		-- Nama prompt -> prioritas (kosong = 0). Lebih tinggi menang walau lebih jauh.
+		Priority = {
+			RevivePrompt = 1, -- menolong teman tidak boleh kalah oleh barang di sekitarnya
+			OrderPrompt = -1, -- kru AI mengikuti pemain, jadi mengalah pada semua benda
+		} :: { [string]: number },
+	},
 
 	-- Token bucket per pemain untuk tiap RemoteFunction (Server/ActionServer).
 	RateLimits = {

@@ -9,7 +9,7 @@ local Crew = require(script.Parent.Parent.Crew)
 local Types = require(script.Parent.Parent.Types)
 
 local ReviveConfig = Config.Life.Revive
-local REACH = ReviveConfig.ActivationDistance / 2
+local REACH = ReviveConfig.AiReach
 
 local helping: { [Types.Crew]: Types.DownedTarget } = {}
 

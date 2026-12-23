@@ -12,6 +12,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 - **Referensi wajib dilihat langsung** sebelum membuat apa pun (user, 2026-12-22): catatan `Ref_*` senjatanya, [[Ref_VFX_13_Layers]] (VFX bervolume), [[Ref_AI_Knight_Combat]] (AI & efek pukulan). Video + lembar frame hanya ada di PC user (`References/Videos/`, repo publik). `References/Images/` masih ditolak izin `.claude/settings.json` sampai user membukanya. **Elden Ring & Nightreign bukan acuan lagi** (user, 2026-12-23); aturan & angkanya tetap sebagai patokan kita.
 - **AI combat berkelompok** (giliran, mundur, menutup teman; musuh + Crew AI + guard) dirancang di [[Entities_and_AI]] 3.1 & [[Dynamic_Algorithms]] 4.23. **Belum ada kodenya.** *(AI)* Sebaiknya dibuat sebelum guard; tunggu keputusan user.
 - **Tool batch 1 terpasang** (Boarding Axe, Boarding Pike, Dual Dagger, Captain's Greatsword, Blunderbuss), **semua serangannya dibuat ulang (2026-12-23)** di **panggung Blender** ([[Animation_VFX_SFX_Workflow]] 2.2) dengan **kuda-kuda tegak; bergerak = langkah kecil & pelan, laju 24%** (`AttackStepSimulation`) ([[Combat_Feel_Rules]] 2.10), terpasang di Main Game, **menunggu penilaian user** ([[Ref_Expectation_Slash]]). **Greatsword `v8`**: satu pose santai, dua tangan, bilah rebah di bahu & **lurus ke belakang** (maks 15° dari atas; sebelum lapor pose wajib lihat `pose_views.py`); hantamannya `v9` tegak lurus, sudah dites di Play, menunggu penilaian user; hantaman kapak (`v8`/`v7`) juga sudah tegak lurus & dites di Play, menunggu penilaian user ([[Ref_Greatsword_Carry]]); senjata berat **selalu** dua tangan, jangan diusulkan lagi satu tangan. Pose diam dagger dibuat ulang 2026-12-23 (serangan `_v7`); kapak, tombak, senapan masih `v5`, belum diriset seperti greatsword. **20 tool sisanya ditahan** sampai disetujui. Render Blender: **maks 1 sekaligus** (RAM PC user pernah habis).
+- **Satu tombol `E` untuk semua aksi benda + jarak lebih kecil (2026-12-23):** terpasang di Main Game, **belum dites di Play** (BUG-009 ditutup setelah lolos).
 - **Jalan & sprint Main Game dibuat ulang (2026-12-23, user menilai versi lama 2/10)**, 5 tool + tangan kosong: sudah dites di Play, menunggu penilaian user ([[Combat_Feel_Rules]] 2.11).
 - **Nilai animasi dari avatar asli, besar, dari samping;** tekukan lutut wajib lolos `pose_check.py` (pose jongkok pernah lolos).
 - **Shiftlock senjata (2026-12-23):** melee otomatis, senjata api saat membidik (klik kanan / `Aim` / `L1`): [[Combat_Feel_Rules]] 2.9, angka `AimConfig`. Layar baru yang butuh kursor wajib `Cursor.hold`.
@@ -34,7 +35,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 
 - **SESI BERIKUTNYA: tahap 2 Fortress (disetujui):** guard + hive mind + efek Barracks ke guard + guard menduduki meriam + pendaratan musuh otomatis saat wave ([[Entities_and_AI]] 1.2). **Tahap 3:** menyelamatkan guard di pulau.
 - **Cutlass & Shovel:** masih memakai jalan/sprint tangan kosong (belum ada pose memegang).
-- **Keputusan user:** tombol tambal vs skill `R` (BUG-009); jarak kena tombak 12,5 vs ujungnya 9,4 stud.
+- **Keputusan user:** jarak kena tombak 12,5 vs ujungnya 9,4 stud.
 - **Animasi, VFX, SFX, musuh organik masih coba-coba:** setiap selera user dicatat di Log Gaya. **Cutlass** belum punya model pedang & ayunan biasa (`GM-27`).
 - **Usulan, tunggu persetujuan user:** `MeshPart` untuk VFX bervolume ([[Animation_VFX_SFX_Workflow]] 9.6); pasang kolam lampu efek (sudah ada) di meriam, pukulan kena, dan Slash Dash ([[Combat_Feel_Rules]] 8).
 - Revisi model Fortress: [[System_Notes]] "Model Fortress". SFX gerbang belum ada.
@@ -54,7 +55,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 ## 5. Jebakan Paling Sering
 - Studio sedang Play: user mungkin sedang bermain. Minta izin sebelum menghentikannya. Rojo hanya menyinkronkan saat mode Edit.
 - Pindahkan karakter dari **Server**, bukan Client (Server Authority). Lepas `SeatWeld` dulu bila sedang duduk.
-- Satu tombol hanya menampilkan satu `ProximityPrompt`; yang bisa berdekatan perlu tombol sendiri.
+- Semua tombol aksi benda = `E` (user, 2026-12-23), jangan beri tombol sendiri; `PromptFocusController` memilih yang terdekat ([[System_Notes]] "Tombol aksi").
 - Attribute teks maksimal 50 huruf.
 - Jangan menyentuh `StarterGui` Lobby lewat kode; ingatkan user **Save Place** setelah edit Studio.
 - Jebakan lain (fisika, kabut, UI, audio, impor, teleport): [[System_Notes]] 5.

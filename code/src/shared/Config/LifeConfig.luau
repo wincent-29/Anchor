@@ -9,8 +9,8 @@ return {
 
 	Revive = {
 		HoldDuration = 4, -- detik menahan tombol *(AI)*
-		ActivationDistance = 8, -- studs
-		Key = Enum.KeyCode.H, -- tombol sendiri supaya tidak berebut dengan prompt lain (E, R)
+		ActivationDistance = 5.5, -- studs
+		AiReach = 4, -- kru AI menolong dari sedekat ini (studs)
 		HealthRatio = 0.5, -- bagian dari HP maksimum setelah bangkit *(AI)*
 		ProtectSeconds = 2, -- kebal sebentar setelah bangkit *(AI)*
 		-- Timer habis saat teman masih menahan tombol: pemain tidak mati sampai tahanan itu selesai, ditambah

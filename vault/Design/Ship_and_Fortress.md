@@ -39,7 +39,7 @@
   - **Water Leak DOT:** Lubang yang dibiarkan bocor menghasilkan *Damage Over Time* yang besarnya mengikuti **jumlah + tingkat** lubang aktif. *(AI)* Angka awal `0.4` HP/dtk per tingkat.
   - **Boleh menambal sebagian (keputusan user 2026-12-13):** kayu kurang tetap bisa dipakai; tiap 1 Kayu menurunkan lubang 1 tingkat. Satu prompt saja yang menjelaskannya: `Repair (2 Wood)` bila cukup, `Patch (3 of 5 Wood)` bila sebagian, `Needs 5 Wood` bila tidak punya Kayu.
   - **HP kapal pulih perlahan setelah semua lubang tertutup (keputusan user 2026-12-13).** Selama masih ada satu lubang, HP tidak pulih. *(AI)* Mulai 4 detik sejak kerusakan terakhir, 6 HP/dtk.
-  - *(AI)* Tombol tambal `R`, bukan `E`, supaya tidak tertutup prompt meriam, kemudi, atau barrel di dekatnya. Di bawah angka HP kapal hanya muncul satu tulisan kecil: `Leaks: 4` atau `Recovering`.
+  - **Satu tombol `E` untuk semua aksi benda (keputusan user 2026-12-23):** pemain cukup mendekat; jarak tombolnya kecil dan hanya benda terdekat yang terlihat di layar yang aktif ([[System_Notes]] "Tombol aksi"). Di bawah angka HP kapal hanya muncul satu tulisan kecil: `Leaks: 4` atau `Recovering`.
   - *(AI)* Kandas mengurangi HP kapal tanpa membuat lubang. Angka di `Config.Hull` dan `Config.Ships`.
 - Dapat diperbaiki manual oleh pemain (interaksi langsung dengan lubang menggunakan Kayu di Bag) atau oleh **Repair AI** ([[Entities_and_AI]]).
 
@@ -151,7 +151,7 @@ Versi di dalam sesi dari Shipwright Lobby: memperkuat kapal dengan temuan dari p
 - *(AI)* Component yang tidak dipakai bisa dijual ke Merchant dengan harga rendah, jadi temuan kembar tetap berguna.
 
 ### 5.3 Meriam & Bangunan Fortress (revisi user 2026-12-19, greybox)
-Bayar dengan **Gold** di tiang kuning: **tahan `C`** untuk menuang sedikit demi sedikit. Boleh dilepas, dilanjutkan, dan **patungan**. Angka: `FortBuildsConfig`.
+Bayar dengan **Gold** di tiang kuning: **tahan `E`** untuk menuang sedikit demi sedikit. Boleh dilepas, dilanjutkan, dan **patungan**. Angka: `FortBuildsConfig`.
 
 | Bangunan | Letak | Fungsi per level |
 | :--- | :--- | :--- |
@@ -168,6 +168,6 @@ Bayar dengan **Gold** di tiang kuning: **tahan `C`** untuk menuang sedikit demi 
 - **4 gerbang:** `Front` (dermaga), `East`, `West`, dan `Inner` (tangga besar ke teras 2, lapis pertahanan kedua). Angka & letak: `FortGatesConfig`.
 - **Pemain membuka & menutup** dengan `E`. Semua gerbang **mulai dalam keadaan hancur**, dengan sisa papan di ambangnya, dan harus dibangun lagi (keputusan user 2026-12-20).
 - **Musuh darat wajib menghancurkan gerbang tertutup** sebelum bisa masuk. *(AI)* Bila ada gerbang lain yang terbuka dan tidak terlalu jauh, mereka memutar ke sana.
-- *(AI)* 400 HP per gerbang (4 Skeleton ± 15 detik). Gerbang hancur = terbuka sampai ditambal dengan `R`: 2 Wood per tingkat, 10 Wood dari hancur. Semua kru diberi tahu saat gerbang hancur.
+- *(AI)* 400 HP per gerbang (4 Skeleton ± 15 detik). Gerbang hancur = terbuka sampai ditambal dengan `E`: 2 Wood per tingkat, 10 Wood dari hancur. Semua kru diberi tahu saat gerbang hancur.
 - *(AI)* Kru AI (nanti juga guard) menembus gerbang tertutup, supaya tidak tertinggal di luar.
 

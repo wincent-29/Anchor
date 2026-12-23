@@ -8,7 +8,7 @@ export type TreasureInfo = { DisplayName: string, Gold: number }
 return {
 	MapItem = {
 		HoldDuration = 0.5,
-		ActivationDistance = 8,
+		ActivationDistance = 5,
 	},
 
 	Dig = {
@@ -38,7 +38,7 @@ return {
 
 	Carry = {
 		HoldDuration = 0.25,
-		ActivationDistance = 8,
+		ActivationDistance = 5.5,
 		SpeedMultiplier = 0.7, -- kecepatan jalan selama membawa
 		HoldOffset = CFrame.new(0, -0.9, -2.2), -- posisi peti relatif badan pemain
 		PlaceForward = 3.5, -- jarak peletakan di depan pemain (studs)

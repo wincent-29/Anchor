@@ -82,8 +82,8 @@ return {
 	-- Aggressive Wave tidak bisa menurunkan HP di bawah bagian ini, jadi Fortress hanya bisa hancur di Final Siege.
 	RaidHealthFloor = 0.2,
 
-	-- Tombol & lama menahan sama dengan lubang kapal (HullConfig.Repair).
-	Repair = { WoodPerLevel = 1, ActivationDistance = 11 },
+	-- Lama menahan sama dengan lubang kapal (HullConfig.Repair).
+	Repair = { WoodPerLevel = 1, ActivationDistance = 6 },
 
 	Crack = {
 		Lift = 0.25, -- jarak retakan dari balok tembok, lebih tebal daripada kulit mesh-nya

@@ -213,8 +213,6 @@ local function createSite(info: ConfigTypes.Site, top: CFrame): Site
 		Prompt = Prompts.create(post, {
 			Name = "SitePrompt",
 			ObjectText = info.DisplayName,
-			KeyboardKeyCode = PostConfig.Key,
-			GamepadKeyCode = PostConfig.GamepadKey,
 			MaxActivationDistance = PostConfig.ActivationDistance,
 		}),
 		Level = 0,

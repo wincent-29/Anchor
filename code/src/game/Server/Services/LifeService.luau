@@ -85,7 +85,6 @@ local function buildPrompt(player: Player, root: BasePart): ProximityPrompt
 		Name = "RevivePrompt",
 		ActionText = "Revive",
 		ObjectText = player.DisplayName,
-		KeyboardKeyCode = ReviveConfig.Key,
 		HoldDuration = ReviveConfig.HoldDuration,
 		MaxActivationDistance = ReviveConfig.ActivationDistance,
 	})

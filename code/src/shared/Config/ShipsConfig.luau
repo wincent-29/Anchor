@@ -33,7 +33,7 @@ return {
 		Sailing = "Sailing",
 	},
 
-	PromptDistance = 10, -- jarak tombol kemudi & Push Ship (studs)
+	HelmPromptDistance = 5, -- studs
 	JumpRestoreDelay = 0.15, -- dtk; lompat aktif lagi setelah lepas kemudi, supaya Space-nya tidak ikut melompat
 
 	-- Kontrol kecepatan via W / S: tekan = ±Step dan tetap bertahan saat dilepas; tahan = auto-repeat.
@@ -92,6 +92,7 @@ return {
 		Speed = 8,
 		Duration = 1.6,
 		HoldDuration = 1, -- lama menahan tombol (dtk)
+		ActivationDistance = 8, -- lebih jauh dari yang lain: ditekan dari pasir di samping lambung (studs)
 		Cooldown = 2,
 	},
 

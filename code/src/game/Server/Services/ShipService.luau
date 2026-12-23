@@ -107,13 +107,20 @@ end
 
 -- ===== Spawn kapal =====
 
-local function addPrompt(parent: Instance, name: string, action: string, object: string, hold: number): ProximityPrompt
+local function addPrompt(
+	parent: Instance,
+	name: string,
+	action: string,
+	object: string,
+	reach: number,
+	hold: number?
+): ProximityPrompt
 	return Prompts.create(parent, {
 		Name = name,
 		ActionText = action,
 		ObjectText = object,
-		HoldDuration = hold,
-		MaxActivationDistance = ShipsConfig.PromptDistance,
+		HoldDuration = hold or 0,
+		MaxActivationDistance = reach,
 	})
 end
 
@@ -164,13 +171,13 @@ local function wireShip(model: Model, control: Configuration)
 	seat.CanCollide = false
 	handledLeave[model] = 0
 
-	local helmPrompt = addPrompt(seat, "HelmPrompt", "Take the Helm", "Helm", 0)
+	local helmPrompt = addPrompt(seat, "HelmPrompt", "Take the Helm", "Helm", ShipsConfig.HelmPromptDistance)
 	helmPrompt.Triggered:Connect(function(player)
 		local _, humanoid = CharacterCheck.aliveRoot(player)
 		if
 			seat.Occupant
 			or not humanoid
-			or not Interaction.canUse(player, seat.Position, ShipsConfig.PromptDistance)
+			or not Interaction.canUse(player, seat.Position, ShipsConfig.HelmPromptDistance)
 		then
 			return
 		end
@@ -185,12 +192,19 @@ local function wireShip(model: Model, control: Configuration)
 	for _, name in { "PushPort", "PushStarboard" } do
 		local attachment = hull:FindFirstChild(name)
 		if attachment and attachment:IsA("Attachment") then
-			local prompt = addPrompt(attachment, "PushPrompt", "Push Ship", "Stranded", ShipsConfig.Push.HoldDuration)
+			local prompt = addPrompt(
+				attachment,
+				"PushPrompt",
+				"Push Ship",
+				"Stranded",
+				ShipsConfig.Push.ActivationDistance,
+				ShipsConfig.Push.HoldDuration
+			)
 			prompt.Enabled = false
 			prompt.Triggered:Connect(function(player)
 				local now = os.clock()
 				if
-					not Interaction.canUse(player, attachment.WorldPosition, ShipsConfig.PromptDistance)
+					not Interaction.canUse(player, attachment.WorldPosition, ShipsConfig.Push.ActivationDistance)
 					or hull:GetAttribute("Grounded") ~= true
 					or now - (lastPush[model] or 0) < ShipsConfig.Push.Cooldown
 				then

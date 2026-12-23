@@ -34,10 +34,7 @@ return {
 	Post = {
 		Size = Vector3.new(1.5, 4, 1.5),
 		Color = Color3.fromRGB(230, 190, 90),
-		ActivationDistance = 8,
-		-- Bukan E: tiang berdekatan dengan meriam yang memakai E.
-		Key = Enum.KeyCode.C,
-		GamepadKey = Enum.KeyCode.ButtonL1,
+		ActivationDistance = 5,
 		LabelDistance = 90,
 	},
 

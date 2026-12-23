@@ -3,7 +3,7 @@
 -- kapal musuh bisa menghancurkannya. Gerbang hancur = terbuka sampai ditambal. Letak & angka: FortGatesConfig.
 -- Kontrak: Workspace.World.Landmasses.Fortress > Folder "Gates" > Model "<Id>" (Attribute Open, Broken, Health,
 --   MaxHealth) > Part "Door" (Tag "HullHole": teks tambal diurus HullController; Attribute Level, Place, WoodPerLevel)
---   > ProximityPrompt "GatePrompt", "RepairPrompt", PathfindingModifier. Daun bermodel: World/GateLeaves.
+--   > Attachment "OpenSpot" > "GatePrompt", "RepairSpot" > "RepairPrompt", PathfindingModifier. Daun bermodel: World/GateLeaves.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -46,6 +46,8 @@ type Gate = {
 	Label: TextLabel,
 	OpenPrompt: ProximityPrompt,
 	RepairPrompt: ProximityPrompt,
+	OpenSpot: Attachment,
+	RepairSpot: Attachment,
 	Modifier: PathfindingModifier,
 	HasLeaves: boolean, -- daun gerbang sudah bermodel, jadi Door tidak terlihat
 }
@@ -56,6 +58,19 @@ local gates: { Gate } = {}
 
 local function isBlocking(gate: Gate): boolean
 	return not gate.Open and gate.Parts:health() > 0
+end
+
+-- Titik tombol relatif tengah Door, `side` studs ke samping.
+local function promptSpot(info: ConfigTypes.Gate, side: number): Vector3
+	return Vector3.new(side, GatesConfig.PromptHeight - info.Size.Y / 2, 0)
+end
+
+local function addSpot(door: BasePart, name: string, position: Vector3): Attachment
+	local spot = Instance.new("Attachment")
+	spot.Name = name
+	spot.Position = position
+	spot.Parent = door
+	return spot
 end
 
 local function refresh(gate: Gate)
@@ -76,18 +91,19 @@ local function refresh(gate: Gate)
 	GateMarks.update(model, gate.Info, if broken then 0 else level)
 	gate.RepairPrompt.Enabled = level > 0
 	gate.OpenPrompt.Enabled = not broken
+	gate.RepairSpot.Position = promptSpot(gate.Info, if broken then 0 else GatesConfig.RepairSide)
 	gate.OpenPrompt.ActionText = if gate.Open then TEXT.Close else TEXT.Open
 	local text = if broken then TEXT.Broken elseif gate.Open then TEXT.Opened else TEXT.Closed
 	gate.Label.Text = text:format(gate.Info.DisplayName, health, maxHealth)
 end
 
-local function canUse(player: Player, gate: Gate): boolean
-	return Interaction.canUse(player, gate.Door.Position, GatesConfig.ActivationDistance)
+local function canUse(player: Player, spot: Attachment): boolean
+	return Interaction.canUse(player, spot.WorldPosition, GatesConfig.ActivationDistance)
 end
 
 local function toggle(player: Player, gate: Gate)
 	local now = os.clock()
-	if now < gate.NextToggle or gate.Parts:health() <= 0 or not canUse(player, gate) then
+	if now < gate.NextToggle or gate.Parts:health() <= 0 or not canUse(player, gate.OpenSpot) then
 		return
 	end
 	gate.NextToggle = now + GatesConfig.ToggleCooldown
@@ -98,7 +114,7 @@ end
 -- Gerbang hancur yang ditambal langsung berdiri lagi dalam keadaan tertutup.
 local function repair(player: Player, gate: Gate)
 	local level = gate.Parts:level(1)
-	if level <= 0 or not canUse(player, gate) then
+	if level <= 0 or not canUse(player, gate.RepairSpot) then
 		return
 	end
 	local fixed = WoodRepair.pay(player, level, GatesConfig.WoodPerLevel)
@@ -139,6 +155,8 @@ local function createGate(info: ConfigTypes.Gate, top: CFrame, parent: Instance)
 	modifier.PassThrough = true
 	modifier.Parent = door
 
+	local openSpot = addSpot(door, "OpenSpot", promptSpot(info, 0))
+	local repairSpot = addSpot(door, "RepairSpot", promptSpot(info, GatesConfig.RepairSide))
 	local gate: Gate = {
 		Info = info,
 		Model = model,
@@ -151,20 +169,19 @@ local function createGate(info: ConfigTypes.Gate, top: CFrame, parent: Instance)
 			MaxDistance = GatesConfig.LabelDistance,
 			Lines = 2,
 		}),
-		OpenPrompt = Prompts.create(door, {
+		OpenSpot = openSpot,
+		RepairSpot = repairSpot,
+		OpenPrompt = Prompts.create(openSpot, {
 			Name = "GatePrompt",
 			ObjectText = info.DisplayName,
-			KeyboardKeyCode = GatesConfig.OpenKey,
 			MaxActivationDistance = GatesConfig.ActivationDistance,
 		}),
-		RepairPrompt = Prompts.create(door, {
+		RepairPrompt = Prompts.create(repairSpot, {
 			Name = "RepairPrompt",
 			ObjectText = info.DisplayName,
 			ActionText = "Repair",
-			KeyboardKeyCode = RepairConfig.Key,
 			HoldDuration = RepairConfig.HoldDuration,
 			MaxActivationDistance = GatesConfig.ActivationDistance,
-			UIOffset = Vector2.new(0, 80), -- di bawah tombol buka/tutup
 		}),
 		Modifier = modifier,
 		HasLeaves = GateLeaves.attach(model, info, top),

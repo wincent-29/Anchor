@@ -12,10 +12,7 @@ return {
 	Repair = {
 		WoodPerLevel = 1, -- 1 Wood menurunkan lubang 1 tingkat (keputusan user: biaya = tingkat lubang)
 		HoldDuration = 1.2, -- dtk
-		ActivationDistance = 7,
-		-- Tombol sendiri (bukan E): Roblox hanya menampilkan satu prompt per tombol, jadi tambal tidak boleh kalah
-		-- oleh prompt meriam, kemudi, atau barrel di dekatnya.
-		Key = Enum.KeyCode.R,
+		ActivationDistance = 5,
 	},
 
 	-- Tampilan retakan (World/DamageMark). Skala 1 = tingkat 5 selebar 6,1 x 7,3 stud; tiap komponen punya skalanya:

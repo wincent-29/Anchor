@@ -30,7 +30,8 @@ return {
 
 	-- Isi stok kapal saat sesi baru dimulai. Stok menjadi 0 bila kapal tenggelam.
 	ShipStartingStock = { Wood = 10, Food = 5 },
-	ShipStorageDistance = 12, -- jarak maksimum pemain ke barrel kapal (studs)
+	ShipStorageDistance = 12, -- panel barrel kapal & Fort tertutup di luar jarak ini (studs)
+	StoragePromptDistance = 6, -- jarak tombol membukanya
 	-- Posisi barrel greybox relatif Part "Hull" (dipakai bila model kapal belum punya Part "StorageBarrel").
 	ShipBarrelOffset = Vector3.new(3.5, 5.25, -10),
 
@@ -42,7 +43,7 @@ return {
 
 	Container = {
 		HoldDuration = 0.35,
-		ActivationDistance = 9,
+		ActivationDistance = 6,
 		PanelDistance = 14, -- panel tertutup & transfer ditolak di luar jarak ini (studs)
 		Slots = 12,
 		RespawnSeconds = 180, -- container kosong terisi lagi setelah ini

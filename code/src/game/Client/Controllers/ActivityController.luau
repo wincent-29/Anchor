@@ -27,23 +27,6 @@ local bySeat: { [string]: string } = {}
 local byPrompt: { [string]: string } = {}
 local lifeActivity: string? = nil
 local heldPrompt: ProximityPrompt? = nil
-local shownPrompts: { [ProximityPrompt]: boolean } = {}
-local mutedPrompts: { [ProximityPrompt]: number } = {} -- prompt -> jarak aslinya
-
--- Prompt lain dibisukan lewat jaraknya, bukan Enabled: Enabled diatur server dan bisa berubah di tengah jalan.
-local function mute(prompt: ProximityPrompt)
-	if prompt ~= heldPrompt and not mutedPrompts[prompt] then
-		mutedPrompts[prompt] = prompt.MaxActivationDistance
-		prompt.MaxActivationDistance = 0
-	end
-end
-
-local function unmuteAll()
-	for prompt, distance in mutedPrompts do
-		prompt.MaxActivationDistance = distance
-	end
-	table.clear(mutedPrompts)
-end
 
 local function applyGui(gui: Instance)
 	if gui:IsA("ScreenGui") and table.find(ActivityConfig.SecondaryHud, gui.Name) then
@@ -59,14 +42,9 @@ local function apply()
 	for _, gui in playerGui:GetChildren() do
 		applyGui(gui)
 	end
-	-- Prompt yang sedang ditahan harus tetap hidup, jadi layanannya hanya dimatikan untuk aktivitas duduk.
+	-- Prompt yang sedang ditahan harus tetap hidup (yang lain dibisukan PromptFocusController), jadi layanannya hanya
+	-- dimatikan untuk aktivitas duduk.
 	ProximityPromptService.Enabled = not active or heldPrompt ~= nil
-	unmuteAll()
-	if active and heldPrompt then
-		for prompt in shownPrompts do
-			mute(prompt)
-		end
-	end
 end
 
 local function seatActivity(): string?
@@ -110,16 +88,7 @@ function ActivityController:Start()
 
 	Activity.Changed:Connect(apply)
 	playerGui.ChildAdded:Connect(applyGui)
-	ProximityPromptService.PromptShown:Connect(function(prompt)
-		shownPrompts[prompt] = true
-		if heldPrompt then
-			mute(prompt)
-		end
-	end)
-	ProximityPromptService.PromptHidden:Connect(function(prompt)
-		shownPrompts[prompt] = nil
-		release(prompt)
-	end)
+	ProximityPromptService.PromptHidden:Connect(release)
 	ProximityPromptService.PromptButtonHoldBegan:Connect(function(prompt)
 		if byPrompt[prompt.Name] then
 			heldPrompt = prompt

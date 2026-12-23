@@ -236,7 +236,7 @@ return {
 	} :: { [number]: Color3 },
 
 	-- Tool yang tergeletak di pulau (jumlah, jenis, & peluang tier: IslandContentConfig).
-	Pickup = { HoldDuration = 0.35, ActivationDistance = 8 },
+	Pickup = { HoldDuration = 0.35, ActivationDistance = 5 },
 	-- Pemain terputus: tool hasil temuannya jatuh di tempatnya berdiri supaya bisa diambil kru (keputusan user
 	-- 2026-12-22). Tool bawaan tidak ikut jatuh. Tidak ada pijakan (di laut) = jatuh di dek kapal.
 	Drop = {

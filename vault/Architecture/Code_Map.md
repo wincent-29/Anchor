@@ -6,7 +6,7 @@
 ## 1. Bersama (`src/shared/`, kedua place)
 | Mau | Pakai |
 | :--- | :--- |
-| Tombol interaksi di dunia (`ProximityPrompt`) | `Utils/Prompts.create(part, props, onTriggered)` |
+| Tombol interaksi di dunia (`ProximityPrompt`) | `Utils/Prompts.create(part, props, onTriggered)`; tombolnya selalu `E`, yang berdekatan dipilih `PromptFocusController` (`InteractionConfig.Focus`) |
 | Kejadian acak berkala yang peluangnya naik (wave, badai, Kraken) | `Utils/RisingRoll` |
 | Arah & jarak datar (abaikan Y) | `Utils/Flat` (`vector`, `distance`, `unit`) |
 | Layar, label, tombol, daftar UI greybox | `Ui/Greybox` (`screen`, `frame`, `label`, `button`, `list`, `row`) |

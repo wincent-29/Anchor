@@ -3,9 +3,14 @@
 --   Prompts.create(part, { Name = "OpenPrompt", ActionText = "Open", ObjectText = "Crate",
 --     HoldDuration = 0.35, MaxActivationDistance = 9 }, function(player) ... end)
 -- Bawaan: tanpa ditahan, tembus halangan, tombol E / ButtonX. Server tetap wajib memvalidasi pemain & jaraknya
--- (game: CharacterCheck). Prompt yang bisa berdekatan perlu KeyboardKeyCode berbeda: hanya satu yang tampil per tombol.
+-- (game: Interaction.canUse). Semua aksi memakai tombol yang sama (keputusan user 2026-12-23): jangan mengisi
+-- KeyboardKeyCode. Yang berdekatan dipilih PromptFocusController (Main Game) lewat Tag di bawah.
+
+local CollectionService = game:GetService("CollectionService")
 
 local Prompts = {}
+
+Prompts.Tag = "ActionPrompt"
 
 function Prompts.create(
 	parent: Instance,
@@ -20,6 +25,7 @@ function Prompts.create(
 	if onTriggered then
 		prompt.Triggered:Connect(onTriggered)
 	end
+	CollectionService:AddTag(prompt, Prompts.Tag)
 	prompt.Parent = parent
 	return prompt
 end

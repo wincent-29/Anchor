@@ -21,8 +21,10 @@ return {
 	StartsOpen = false,
 	StartLevel = 5, -- kerusakan semua gerbang saat sesi mulai: 0 = utuh, DamageLevels = hancur
 
-	OpenKey = Enum.KeyCode.E, -- menambal memakai tombol HullConfig.Repair
-	ActivationDistance = 12,
+	ActivationDistance = 6,
+	-- Titik tombol di ambang gerbang: buka/tutup di tengah, tambal di sisi (gerbang hancur: tambal di tengah).
+	PromptHeight = 3,
+	RepairSide = 5, -- studs dari tengah
 	ToggleCooldown = 0.6, -- dtk antara buka & tutup
 
 	-- Musuh memilih gerbang terbuka bila memutarnya lebih murah daripada menjebol yang tertutup.

@@ -146,7 +146,6 @@ local function buildHole(index: number, level: number)
 		Name = "RepairPrompt",
 		ActionText = "Repair",
 		ObjectText = "Hole",
-		KeyboardKeyCode = HullConfig.Repair.Key,
 		HoldDuration = HullConfig.Repair.HoldDuration,
 		MaxActivationDistance = HullConfig.Repair.ActivationDistance,
 	})

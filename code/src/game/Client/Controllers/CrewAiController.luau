@@ -328,8 +328,6 @@ local function onModel(instance: Instance)
 		Name = "OrderPrompt",
 		ActionText = CrewText.Prompt,
 		ObjectText = tostring(status:GetAttribute("DisplayName")),
-		KeyboardKeyCode = UiConfig.PromptKey,
-		GamepadKeyCode = UiConfig.PromptGamepadKey,
 		MaxActivationDistance = UiConfig.PromptDistance,
 	})
 	prompt.Triggered:Connect(function()

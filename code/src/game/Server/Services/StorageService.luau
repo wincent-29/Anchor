@@ -57,7 +57,7 @@ local function setupBarrels(ship: Model)
 			Name = "StoragePrompt",
 			ActionText = "Open Storage",
 			ObjectText = "Ship Supplies",
-			MaxActivationDistance = ResourcesConfig.ShipStorageDistance - Config.Interaction.PromptMargin,
+			MaxActivationDistance = ResourcesConfig.StoragePromptDistance,
 		})
 		CollectionService:AddTag(barrel, STORAGE_TAG)
 	end

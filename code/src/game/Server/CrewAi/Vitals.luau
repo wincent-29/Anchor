@@ -69,7 +69,6 @@ local function addPrompt(crew: Types.Crew, record: Record)
 		Name = "RevivePrompt",
 		ActionText = "Revive",
 		ObjectText = crew.DisplayName,
-		KeyboardKeyCode = ReviveConfig.Key,
 		HoldDuration = ReviveConfig.HoldDuration,
 		MaxActivationDistance = ReviveConfig.ActivationDistance,
 	})

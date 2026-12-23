@@ -69,7 +69,6 @@ local function createCrack(index: number): Crack
 		Name = "RepairPrompt",
 		ActionText = "Repair",
 		ObjectText = section.DisplayName,
-		KeyboardKeyCode = RepairConfig.Key,
 		HoldDuration = RepairConfig.HoldDuration,
 		MaxActivationDistance = FortressConfig.Repair.ActivationDistance,
 	})

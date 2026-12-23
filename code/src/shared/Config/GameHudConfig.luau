@@ -93,9 +93,7 @@ return {
 		MarkerDistance = 70,
 		SaySeconds = 2.5, -- lama ucapan tampil
 		UpdateInterval = 0.25,
-		PromptKey = Enum.KeyCode.T, -- buka perintah AI di dekat pemain
-		PromptGamepadKey = Enum.KeyCode.DPadRight,
-		PromptDistance = 8,
+		PromptDistance = 5, -- buka perintah AI di dekat pemain (studs)
 	},
 
 	Feed = { MaxEntries = 3, Lifetime = 2.6 },

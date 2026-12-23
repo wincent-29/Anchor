@@ -10,7 +10,7 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Keputusan user:** serangan biasa mengikuti archetype, Active Skill unik per senjata, senjata yang tidak cocok tidak dipaksakan. Soul Lantern Flail jadi gada lentera tanpa rantai (`Soul Lantern Mace` *(AI)*); Throwing Knives = archetype baru `Thrown`; Siren Trident berdiri sendiri; combo Boarding Pike & Dual Dagger tetap seperti sekarang. Daftar: [[Ship_Components_and_Tools]] 6.3.
 - ***(AI)*:** Venom Dagger jadi sepasang (`Venom Daggers`); urutan Spear & Twin Blades untuk senjata baru; Twin Pistols = Pistol yang dicerminkan.
 - **Penjaga:** jenis senjata atau jumlah pukulan yang tidak cocok dengan archetype-nya = Config menolak dimuat.
-- **Teruji:** pemeriksa klip sama persis sebelum & sesudah (76/76 lulus); 2 klip kapak dibuat ulang di Blender, selisih 0; Config dimuat di Studio Lobby. **Belum:** Play di Main Game (sedang dipakai user).
+- **Teruji:** pemeriksa klip sama persis sebelum & sesudah (76/76 lulus); 2 klip kapak dibuat ulang di Blender, selisih 0; Config dimuat di Studio Lobby; Play Main Game 1 pemain: combo & skill 5 tool batch 1 keluar sesuai urutan (termasuk Sweep & Pounce), 0 error. **Belum:** Cutlass & Flintlock di Play, 2+ pemain, HP, gamepad. **Temuan:** BUG-009 masih terjadi di gerbang rusak (skill `R` tertelan tombol tambal).
 
 ## 2026-12-23 — Workflow Animasi: Combo Berlanjut, Kartu Gerak, Kontrak Genggaman
 - **Tipe:** aturan & cara kerja, tanpa perubahan game (diubah: [[Combat_Feel_Rules]] 2.12, [[Animation_VFX_SFX_Workflow]] 2, 3.1, 4, 4.1, [[Content_Workflow]] 4.5).

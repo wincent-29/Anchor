@@ -76,7 +76,7 @@ return {
 		},
 		-- Penutup: hantaman lurus ke tanah. Lebih sempit, tetapi paling sakit dan paling lama membuat musuh terhuyung.
 		Slash3 = {
-			Animation = "rbxassetid://125042566866461",
+			Animation = "rbxassetid://119700724118493",
 			Length = 1.85,
 			FadeIn = 0.08,
 			Walk = true,
@@ -98,7 +98,7 @@ return {
 			},
 		},
 		Leap = {
-			Animation = "rbxassetid://86633213388313",
+			Animation = "rbxassetid://134447833146432",
 			Length = 2.03,
 			FadeIn = 0.1,
 			Walk = false,
@@ -121,7 +121,7 @@ return {
 			Recast = { From = 1, To = 1.5, Move = "Sweep", MinTier = 4 },
 		},
 		Sweep = {
-			Animation = "rbxassetid://104998197832987",
+			Animation = "rbxassetid://77075237919461",
 			Length = 1.5,
 			FadeIn = 0.12,
 			Walk = false,

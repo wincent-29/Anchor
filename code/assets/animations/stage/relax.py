@@ -59,9 +59,10 @@ class Relax:
                         if c < best - 1e-5: best, x, moved = c, y, True; break
             step = step / 2
         return x, best
-    def run(self, frames, end, extra=8, talk=True):
+    def run(self, frames, end, extra=8, talk=True, exact=()):   # exact = pose yang tidak mewarisi geseran pose sebelumnya (arah bilahnya harus persis seperti rancangan)
         x, last = None, -99
         for f in frames:
+            if f in exact: x = None
             b, a, x = self.pose(f, near=None if x is None else x * max(0, 1 - max(f - last - 4, 0) / 30), tight=1 if x is None else max(1, 12 / (f - last))); last = f
             T = self.r.parts['UpperTorso'].matrix_world; m = self.r.pb['WEAPON'].matrix; h = T.inverted() @ m.translation; y = m.to_3x3() @ V((0, 1, 0))   # hasil dalam satuan rancangan, supaya bisa disalin balik ke k.weapon
             talk and print(f'EKSPOR-POSE {f:3d}: tembus {b[1]:.2f} {b[2]} -> {a[1]:.2f} {a[2] if a[1] > .02 else ""}, geser {np.linalg.norm(x[:3]):.2f}, putar {math.degrees(np.linalg.norm(x[3:5])):.0f} | tangan ({h.x:.2f}, {h.y:.2f}, {h.z:.2f}) arah ({math.degrees(math.atan2(-y.x, y.y)):.0f}, {math.degrees(math.asin(max(-1, min(1, y.z)))):.0f})')

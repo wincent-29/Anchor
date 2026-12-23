@@ -19,6 +19,8 @@ HOLD = dict(BoardingAxe=(0, 0, .9), CaptainsGreatsword=(0, -.158, -.7))   # leta
 EDGE = dict(BoardingAxe='one', CaptainsGreatsword='both', DualDagger='both')   # sisi tajam: -Y saja, atau dua sisi
 TWO = ('BoardingAxe', 'BoardingPike', 'CaptainsGreatsword')   # tangan kiri menjangkau gagang di depan badan: sikunya boleh sedikit lebih naik
 BACK = 15   # senjata yang dipikul: bilah maks menyerong sejauh ini (derajat, dilihat dari ATAS) dari lurus ke belakang. User 2026-12-23: "terlalu menyamping, kalo secara realistis pasti gaenak"
+# Hantaman dari atas kepala: bilah jatuh TEGAK LURUS di tengah badan (user 2026-12-23: "miring, ga sesuai dengan orang waktu ngayun kebawah"; klip lama 20-28 derajat ke kanan)
+SLAM = ('CaptainsGreatswordSlash3', 'CaptainsGreatswordLeap', 'BoardingAxeCleaveDown'); STRAIGHT = dict(arah=8, ujung=1., jalur=2.2, dada=30)   # arah bilah & letak ujung saat menghantam, simpangan ujung selama turun (stud), puntiran dada (derajat)
 GUARD = dict(CaptainsGreatsword=(-1.15, -1.75))   # letak pelindung tangan di sepanjang senjata
 LIMIT = dict(diam=.13, rapat=.2, serang=.17, bahu=.26, lengan=.32, bilah=35, sentak=50, tanah=-.7, siku=60, goyah=12)   # siku = lengan atas terangkat dari badan (derajat) saat Idle/Walk; diam = Idle/Walk; bahu = tempat senjata bersandar; lengan = lengan/tangan ke badan saat menyerang (rapat seperti ketiak)
 if 'bpy' in sys.modules or '--dump' in sys.argv:
@@ -79,6 +81,12 @@ def spin(d):   # sesudah tebasan: total putaran senjata (terhadap dada) sampai k
     A = [np.array(f['W']['UpperTorso'])[:, :3].T @ np.array(f['W']['RightHand'])[:, :3] for f in d['frames']]; ang = lambda a, b: float(np.degrees(np.arccos(np.clip((np.trace(a.T @ b) - 1) / 2, -1, 1))))
     w = [ang(np.array(a['W']['RightHand'])[:, :3], np.array(b['W']['RightHand'])[:, :3]) for a, b in zip(d['frames'], d['frames'][1:])]; k = int(np.argmax(w)) + 4; return (sum(ang(a, b) for a, b in zip(A[k:], A[k + 1:])), ang(A[k], A[-1])) if k < len(A) - 2 else (0, 0)
 SPIN = ('Swing', 'Cleave', 'Slash', 'Thrust', 'Sweep')   # klip yang jalan pulangnya diperiksa
+def slam(d, reach):   # -> (arah, ujung, jalur, dada) terburuk; hantaman = bilah pertama kali mendatar sesudah ayunan tercepat
+    H = np.array([np.array(f['W']['RightHand']) for f in d['frames']]); D = -H[:, :3, 2]; tip = H[:, :3, 3] + D * reach; v = np.linalg.norm(np.diff(tip, axis=0), axis=1); down = np.r_[0, -np.diff(tip[:, 1])]; k = int(down.argmax())
+    while k < len(D) - 1 and D[k, 1] > .1: k += 1
+    n = round(.25 * d.get('fps', 60)); a = k
+    while a > 0 and D[a, 1] < .85 and D[a, 2] < 0: a -= 1
+    big = lambda x: float(x[np.abs(x).argmax()]); T = np.array([np.array(f['W']['UpperTorso']) for f in d['frames'][k:k + n]]); return big(np.degrees(np.arctan2(D[k:k + n, 0], -D[k:k + n, 2]))), big(tip[k:k + n, 0]), big(tip[a:k + 1, 0]), big(np.degrees(np.arctan2(T[:, 0, 2], T[:, 2, 2])))
 def report(path, tool, rig='boneka'):
     d = json.load(open(path)); avatar = rig == 'avatar'
     if avatar: from rigs import retarget; d = retarget(d)
@@ -96,6 +104,9 @@ def report(path, tool, rig='boneka'):
         m = max(v, key=lambda x: x[1])
         if m[1] > LIMIT['bahu' if tool in GUARD and k in ('senjata>RightUpperArm', 'RightLowerArm>UpperTorso') and (is_calm(name)) else 'diam' if (is_calm(name)) and k[0] == 's' else 'rapat' if is_calm(name) else 'bahu' if k == 'senjata>RightUpperArm' else 'serang' if k[0] == 's' else 'lengan'] + more: bad.append(f'{k} {m[1]:.2f} @{m[0]:.2f} ({v[0][0]:.2f}-{v[-1][0]:.2f})')
     calm = is_calm(name)
+    if name.startswith(SLAM):
+        for k, x in zip(STRAIGHT, slam(d, -points(tool)[:, 2].min())):
+            if abs(x) > STRAIGHT[k]: bad.append(f'hantaman miring: {k} {x:.1f} (maks {STRAIGHT[k]}, + = kanan)')
     if name in SWUNG:
         m = max((wrist(f, s), f['t'], s) for f in d['frames'] for s in ('Right', 'Left'))
         if m[0] > WRIST: bad.append(f'pergelangan {m[2]} terkulai {m[0]:.0f} (maks {WRIST}) @{m[1]:.2f}')

@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ARMS = [s + k for s in ('Righ
 # Pedang besar: seluruh badan dibaurkan (kuda-kuda diamnya ikut berubah); kedua tangan tetap di gagang.
 JOBS = dict(
     DualDagger=('_v6', '_v7', dict(SlashR=(0, .34), SlashL=(0, .24), CrosscutVault=(.22, .24), Pounce=(0, .24))),   # SlashR: FadeIn 0,07 di game sudah menutup awalnya; dibaurkan malah jadi sentakan
-    CaptainsGreatsword=('_v7', '_v8', dict(Slash=(.40, .42), Slash2=(0, .26), Slash3=(0, .42), Leap=(.34, .42), Sweep=(0, .38))))
+    CaptainsGreatsword=('_v7', '_v8', dict(Slash=(.40, .42), Slash2=(0, .26))))   # Slash3, Leap, Sweep v9 dibuat di stage/ langsung dari & ke pose diam ini, jadi tidak dibaurkan
 def local(W): return {n: (W[J[n][0]][0].T if J[n][0] in W else np.eye(3)) @ W[n][0] for n in W}
 def load(n): d = json.load(open(f'{HERE}/../{n}.json')); return d, [{k: (np.array(m)[:, :3], np.array(m)[:, 3]) for k, m in f['W'].items()} for f in d['frames']]
 def ease(x): x = np.clip(x, 0, 1); return x * x * x * (x * (6 * x - 15) + 10)

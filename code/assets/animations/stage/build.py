@@ -18,11 +18,15 @@ class Keys:   # menulis kunci. t = bingkai (60 fps). Tiap kendali boleh punya wa
         for k, x in v.items(): setattr(p, k, x); p.keyframe_insert(k, frame=f, group=n)
     def idle(self, frames):   # semua kendali = pose diam yang sekarang terpasang
         r = self.r; self.home = {n: r.pb[n].matrix_basis.copy() for n in r.controls}; self.home_chest = r.parts['UpperTorso'].matrix_world.inverted() @ r.pb['WEAPON'].matrix; self.home_rot = r.pb['WEAPON'].matrix.to_3x3().normalized()
+        self.home_sh = {s: r.pb[s + 'UpperArm'].location.copy() for s in ('Right', 'Left')}; self.sh = getattr(self, 'sh', False) or any(v.length > .02 for v in self.home_sh.values())
         for f in frames: self.rest(f)
     def rest(self, f, only=None, shift=(0, 0, 0)):
         for n in only or self.r.controls:
             if n in ('ROOT', 'FLIP'): continue
             l, q, _ = self.home[n].decompose(); l = l + V(shift) if n[:4] == 'FOOT' else l; self._rot(n, f, q); self._put(n, f, location=l)
+        if self.sh and not only:
+            for s, l in self.home_sh.items(): self._put(s + 'UpperArm', f, location=l)
+    def shoulder(self, f, right, left): self.r.shoulder('Right', right); self.r.shoulder('Left', left); [self._put(s + 'UpperArm', f, location=self.r.pb[s + 'UpperArm'].location.copy()) for s in ('Right', 'Left')]   # geser bahu (kanan, depan, atas), maks +-0,4 stud
     def _rot(self, n, f, q):
         p = self.r.pb[n]
         if p.rotation_mode == 'QUATERNION':
@@ -42,6 +46,8 @@ class Keys:   # menulis kunci. t = bingkai (60 fps). Tiap kendali boleh punya wa
         m = Matrix((x, y, z)).transposed() @ Matrix.Rotation(math.radians(roll), 3, 'Y'); m = r.pb['FLIP'].matrix.to_3x3() @ m if r.dual else m; r.pb[n].matrix = Matrix.Translation(T @ V(hand)) @ m.to_4x4(); l, q, _ = r.pb[n].matrix_basis.decompose(); self._rot(n, f, q); self._put(n, f, location=l)
     def carry(self, f, hand, dir):   # jalan pulang: genggaman sudah seperti pose diam, hanya arahnya yang belum (tidak ada putaran percuma di gagang)
         self.wf.append(f); bpy.context.scene.frame_set(f); r = self.r; T = r.parts['UpperTorso'].matrix_world; m = self.home_rot.col[1].rotation_difference(way(*dir)).to_matrix() @ self.home_rot; r.pb['WEAPON'].matrix = Matrix.Translation(T @ V(hand)) @ m.to_4x4(); l, q, _ = r.pb['WEAPON'].matrix_basis.decompose(); self._rot('WEAPON', f, q); self._put('WEAPON', f, location=l)
+    def over(self, f, hand, deg, yaw=0):   # jalan pulang lewat ATAS kepala: pose diam diputar maju `deg` derajat di bidang tegak (0 = di bahu, 180 = kebalikannya), lalu `yaw` (+ = kiri)
+        self.wf.append(f); bpy.context.scene.frame_set(f); r = self.r; T = r.parts['UpperTorso'].matrix_world; m = Matrix.Rotation(math.radians(yaw), 3, 'Z') @ Matrix.Rotation(math.radians(-deg), 3, 'X') @ self.home_rot; r.pb['WEAPON'].matrix = Matrix.Translation(T @ V(hand)) @ m.to_4x4(); l, q, _ = r.pb['WEAPON'].matrix_basis.decompose(); self._rot('WEAPON', f, q); self._put('WEAPON', f, location=l)
     def left(self, f, hand, dir, **kw): self.weapon(f, hand, dir, n='WEAPON_L', **kw)   # Dual Dagger: belati kiri; arah = terhadap badan tegak (ikut salto)
     def flip(self, f, deg, up=0, fwd=0): self._put('FLIP', f, rotation_euler=(math.radians(deg), 0, 0), location=(0, fwd, up))   # Dual Dagger: salto (+ = ke belakang) & tinggi lompatan
     def knee(self, side, f, pos): n = 'KNEE_' + side; self._put(n, f, location=V(pos) - self.r.o.data.bones[n].matrix_local.translation)   # lutut mengarah ke titik ini
@@ -143,10 +149,10 @@ if __name__ == '__main__':
         for c in list(bpy.data.collections): bpy.data.collections.remove(c)
         src = f'{HERE}/clips/{name}.py'
         if os.path.exists(src):
-            sp = importlib.util.spec_from_file_location('klip', src); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); r = Rig(m.TOOL); K = Keys(r, m.END); r.from_parts(json.load(open(f'{ANIM}/{m.TOOL}Idle.json'))['frames'][0]['W']); K.idle(()); home, rot = K.home, K.home_rot
+            sp = importlib.util.spec_from_file_location('klip', src); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); r = Rig(m.TOOL); K = Keys(r, m.END); r.from_parts(json.load(open(f'{ANIM}/{m.TOOL}Idle.json'))['frames'][0]['W']); K.idle(()); home, rot, hsh = K.home, K.home_rot, K.home_sh
             if getattr(m, 'START', None):   # sambungan combo: mulai dari pose klip sebelumnya di detik CancelAt-nya
                 F = json.load(open(f'{ANIM}/{m.START[0]}.json'))['frames']; r.from_parts(min(F, key=lambda f: abs(f['t'] - m.START[1]))['W'])
-            K.idle((0,)); K.home, K.home_rot = home, rot; K.start = {n: tuple(x) for n, x in (('R', r.pb['FOOT_R'].matrix.translation), ('L', r.pb['FOOT_L'].matrix.translation))}; m.motion(K); K.finish(); from relax import Relax, RelaxDual; (RelaxDual if r.dual else Relax)(r, getattr(m, 'GROUND', .08)).run(K.wf, m.END); beats, end = m.BEATS, m.END
+            K.idle((0,)); K.home, K.home_rot, K.home_sh = home, rot, hsh; K.start = {n: tuple(x) for n, x in (('R', r.pb['FOOT_R'].matrix.translation), ('L', r.pb['FOOT_L'].matrix.translation))}; m.motion(K); K.finish(); from relax import Relax, RelaxDual; (RelaxDual if r.dual else Relax)(r, getattr(m, 'GROUND', .08)).run(K.wf, m.END, **(dict(exact=m.EXACT) if hasattr(m, 'EXACT') else {})); beats, end = m.BEATS, m.END
         else:   # klip lama: ditonton apa adanya (satu kunci per bingkai)
             d = json.load(open(f'{ANIM}/{name}.json')); tool = next(t for t in ('BoardingAxe', 'BoardingPike', 'Blunderbuss', 'CaptainsGreatsword', 'DualDagger', 'Cutlass') if name.startswith(t)); r = Rig(tool); K = Keys(r, len(d['frames']) - 1); end = K.end; beats = {}
             for f, fr in enumerate(d['frames']): r.from_parts(fr['W'], fr.get('two', 1)); K.home = {n: r.pb[n].matrix_basis.copy() for n in r.controls}; K.rest(f); K.left_free(f, 1 - fr.get('two', 1))

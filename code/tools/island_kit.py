@@ -18,7 +18,7 @@ class Island:
         if label: r['Label'] = label
         s.blocks.append(r); return r
     def rock(s, x, z, w, d, top, yaw=0, tone='Rock', name='Rock', base=BOTTOM): return s.add(name, (w, top-base, d), (x, base, z), None, yaw, tone)
-    def shore(s, x, z, w, d, top, yaw=0, name='Shore'): return s.rock(x, z, w, d, top, yaw, 'Sand', name)   # lempengan tepi air SELALU pasir (Island_SOP 1)
+    def shore(s, x, z, w, d, top, yaw=0, name='Shore'): return s.rock(x, z, w, d, top, yaw, 'Sand', name)   # pantai SELALU pasir; pakai sedikit tingkat tinggi saja, yang setingkat menyatu (Island_SOP 1)
     def terrace(s, x, z, w, d, top, yaw=0, label=None, name='Terrace'): return s.add(name, (w, top-BOTTOM, d), (x, BOTTOM, z), None, yaw, 'Grass', label)
     def pad(s, x, z, w, d, top, yaw=0, tone='Grass', label=None, name='Pad'): return s.add(name, (w, top, d), (x, 0, z), None, yaw, tone, label)
     def turf(s, x, z, w, d, base, yaw=0, tone='Grass'): return s.add('Pad', (w, .85, d), (x, base-.5, z), None, yaw, tone)   # rumput di atas batu setinggi `base`
@@ -78,6 +78,7 @@ class Island:
         flat = [r for r in s.solid() if not r.get('Shape')]
         for i, a in enumerate(flat):
             for b in flat[i+1:]:
+                if a.get('Tone') == b.get('Tone') == 'Sand': continue   # pasir setingkat menyatu jadi satu hamparan
                 ya, yb = a['Position'][1]+a['Size'][1], b['Position'][1]+b['Size'][1]
                 if abs(ya-yb) < GAP and s.overlap(a, b): bad.append(f"sebidang: {a['Name']} {a['Position']} & {b['Name']} {b['Position']} (Y {ya:.2f})")
         # tepi air: sisi yang bisa dinaiki dari laut (puncak pertama <= 2,5 stud di atas air)

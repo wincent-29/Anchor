@@ -8,8 +8,8 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local PREFAB = "T1_Palms"
 local FLIP = CFrame.Angles(0, math.pi, 0) -- mesh hasil impor terputar 180 derajat
--- Lantai pasir berpusat di titik asal pulau: letak mesh lain mengikutinya.
-local ANCHOR, ANCHOR_CENTER = "Ground_Sand", Vector3.new(0, -0.29, 0)
+-- Pusat mesh lantai pasir dari titik asal pulau (angka ANCHOR_CENTER yang dicetak island_model.py); mesh lain mengikutinya.
+local ANCHOR, ANCHOR_CENTER = "Ground_Sand", Vector3.new(5.968, -0.59, 4.827)
 
 -- { Color, Normal, Roughness, Tint }
 local TEXTURES = {

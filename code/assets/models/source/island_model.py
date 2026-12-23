@@ -5,6 +5,8 @@
 import sys; AV=sys.argv[sys.argv.index('--')+1:]; sys.path.insert(0,AV[1])
 exec(open(f'{AV[1]}/common.py',encoding='utf8').read())
 import luau_config
+from mathutils import Vector
+from mathutils.geometry import delaunay_2d_cdt
 CONF,ID,NAME=AV[2:5];MODE=AV[5] if len(AV)>5 else ''
 def lib(blend,names):
     with bpy.data.libraries.load(f'{OUT}/{blend}.blend') as (a,b):b.objects=[n for n in a.objects if n in names]
@@ -29,11 +31,13 @@ def area(p):   # satu mesh per wilayah, supaya yang jauh tidak ikut digambar
     if abs(p.x)<34 and abs(p.z)<34:return 'Center'
     return ('Back' if p.z>0 else 'Front')+('Right' if p.x>0 else 'Left')
 # batu: pelat besar berlapis dengan bevel tebal (Ref_World 03). Lapisan atas tidak boleh lebih kecil dari inti (0,2).
+LEVELS={0.}|{round(b['Position'][1]+b['Size'][1],2) for b in BL if b.get('Tone')=='Sand'}
 def strata(k,b,top,g,flat=True):   # flat = bisa dipijak (tepi air, teras); selain itu batu tinggi bebas
     r=k.r;p=V(b['Position']);W,_,D=b['Size'];yaw=b.get('Yaw') or 0;R=rot(yaw);base=p.y;y1=top;long=max(W,D);ax=0 if W>=D else 2;first=True
     while y1>base+.1:
         t=(r.uniform(2.2,3.6) if first else r.uniform(4.5,8.5)) if top>5.2 or not flat else 99   # lapisan tak seragam: batu alam, bukan tembok bata
         y0=y1-t
+        if any(abs(y0-l-.02)<.15 for l in LEVELS):y0-=.3   # sambungan batu tidak menempel di permukaan pasir
         if y0<max(base,-3.5)+2.2:y0=base
         e=r.uniform(.02,.1) if first and flat else r.uniform(.3,.95);turn=0 if flat or first else r.uniform(-2.2,2.2)
         n=1 if long<(24 if flat else 99) else 2;cuts=[0]+sorted((i+r.uniform(-.22,.22))/n for i in range(1,n))+[1]
@@ -49,21 +53,72 @@ def stairs(k,b):   # undakan batu; rata-rata tingginya sama dengan tanjakan koli
     for i in range(n):
         y=(i+.5)*r+.02;z0=-L/2+i*d;w=W/2+(.12 if i%2 else .34)
         stone(k,R@V((0,(y-1.5)/2,z0+d*.5+.45))+o,b.get('Yaw'),(w,(y+1.5)/2,d/2+.65),.13)
-def covered(x,z):   # tertutup balok lain yang lebih tinggi
+def merged(rects,out,cut=1.3):   # gabungan persegi (x,z,w,d,yaw) -> garis tepi; sudutnya dipotong sedikit
+    co=[];ed=[]
+    for x,z,w,d,yaw in rects:
+        R=rot(yaw);n=len(co)
+        for a,c in((-1,-1),(1,-1),(1,1),(-1,1)):
+            q=R@V((a*(w/2+out),0,c*(d/2+out)));co.append(Vector((q.x+x,q.z+z)))
+        ed+=[(n+i,n+(i+1)%4) for i in range(4)]
+    def inside(p):
+        for x,z,w,d,yaw in rects:
+            q=rot(yaw).transposed()@V((p.x-x,0,p.y-z))
+            if abs(q.x)<w/2+out and abs(q.z)<d/2+out:return True
+    P,_,F,*_=delaunay_2d_cdt(co,ed,[],0,1e-4);E={}
+    for f in F:
+        if not inside(sum((P[i] for i in f),Vector((0,0)))/len(f)):continue
+        for a,b in zip(f,f[1:]+f[:1]):
+            if (b,a) in E:del E[b,a]
+            else:E[a,b]=1
+    nxt={};loops=[]
+    for a,b in E:nxt.setdefault(a,[]).append(b)
+    while nxt:
+        s=next(iter(nxt));L=[];c=s
+        while c in nxt:
+            L.append(P[c]);t=nxt[c].pop()
+            if not nxt[c]:del nxt[c]
+            c=t
+            if c==s:break
+        area=sum(a.x*b.y-b.x*a.y for a,b in zip(L,L[1:]+L[:1]))/2
+        if abs(area)<14 and area<0:continue   # lubang sempit di antara pelat ditutup
+        L=[p for i,p in enumerate(L) if (p-L[i-1]).length>.05]
+        L=[p for i,p in enumerate(L) if abs((p-L[i-1]).normalized().cross((L[(i+1)%len(L)]-p).normalized()))>.02]
+        R_=[]
+        for i,p in enumerate(L):
+            for q in(L[i-1],L[(i+1)%len(L)]):d=q-p;R_.append(p+d.normalized()*min(cut,d.length*.4))
+        loops.append(R_)
+    return loops
+def inset(L,e):   # geser garis tepi ke dalam sejauh e (wilayah di kiri arah garis)
+    r=[]
+    for i,p in enumerate(L):
+        a=(p-L[i-1]).normalized();b=(L[(i+1)%len(L)]-p).normalized();n=Vector((-a.y,a.x))+Vector((-b.y,b.x));r.append(p+n*(e*2/max(n.length_squared,1)))
+    return r
+def sheet(k,g,loops,y0,y1,ch):   # hamparan utuh: atas rata tanpa sambungan, tepi tebal berbevel
+    sc=SCALE[g];top=[inset(L,ch) for L in loops]
+    def cap(LS,y,n):
+        co=[p for L in LS for p in L];ed=[];s=0
+        for L in LS:ed+=[(s+i,s+(i+1)%len(L)) for i in range(len(L))];s+=len(L)
+        def inside(p):return sum((co[a].y>p.y)!=(co[b].y>p.y) and p.x<(co[b].x-co[a].x)*(p.y-co[a].y)/(co[b].y-co[a].y)+co[a].x for a,b in ed)%2
+        P,_,F,*_=delaunay_2d_cdt(co,ed,[],0,1e-4)
+        for f in F:
+            if inside(sum((P[i] for i in f),Vector((0,0)))/len(f)):k.face(g,[V((P[i].x,y,P[i].y)) for i in f],[(P[i].x/sc,P[i].y/sc) for i in f],V((0,n,0)))
+    cap(top,y1,1)
+    if y0>-13:cap(loops,y0,-1)
+    for L,T in zip(loops,top):
+        u=0
+        for i in range(len(L)):
+            j=(i+1)%len(L);d=L[j]-L[i];n=V((d.y,0,-d.x)).normalized();w=u+d.length
+            at=lambda q,y:V((q.x,y,q.y))
+            k.face(g,[at(L[i],y0),at(L[j],y0),at(L[j],y1-ch),at(L[i],y1-ch)],[(u/sc,y0/sc),(w/sc,y0/sc),(w/sc,(y1-ch)/sc),(u/sc,(y1-ch)/sc)],n)
+            k.face(g,[at(L[i],y1-ch),at(L[j],y1-ch),at(T[j],y1),at(T[i],y1)],[(u/sc,(y1-ch)/sc),(w/sc,(y1-ch)/sc),(w/sc,(y1+ch*.4)/sc),(u/sc,(y1+ch*.4)/sc)],n+V((0,1,0)));u=w
+def beach():   # pasir = hamparan seperti rumput (Island_SOP 1): semua balok pasir setinggi sama menyatu, di atas kaki batu
+    lv={0.:[(0,0,GR[0],GR[2],0)]}
     for b in BL:
-        if b.get('Shape') or 'Palm' in b['Name'] or b['Position'][1]+b['Size'][1]<.25:continue
-        p=rot(-(b.get('Yaw') or 0))@V((x-b['Position'][0],0,z-b['Position'][2]))
-        if abs(p.x)<b['Size'][0]/2-.6 and abs(p.z)<b['Size'][2]/2-.6:return True
-    return False
-def pave(k):   # lantai pasir Y 0: lempengan besar tak beraturan
-    r=k.r;W,D=GR[0],GR[2];nz=round(D/12)
-    for j in range(nz):
-        z0,z1=-D/2+D*j/nz,-D/2+D*(j+1)/nz;x=-W/2
-        while x<W/2-1:
-            q=min(x+r.uniform(12,21),W/2);q=W/2 if W/2-q<6 else q
-            P=[(x+(q-x)*u/6,z0+(z1-z0)*w/6) for u in range(7) for w in range(7)]
-            if not all(covered(*p) for p in P):stone(ks('Ground'),((x+q)/2,-.29,(z0+z1)/2),0,((q-x)/2-.05,.31,(z1-z0)/2-.05),.16,'Sand')
-            x=q
+        if b.get('Tone')=='Sand':lv.setdefault(round(b['Position'][1]+b['Size'][1],2),[]).append((b['Position'][0],b['Position'][2],b['Size'][0],b['Size'][2],b.get('Yaw') or 0))
+    for y,r in lv.items():
+        k=ks('Ground' if y==0 else 'Shore')
+        sheet(k,'Sand',merged(r,.5),y-1.2,y+.02,.24);sheet(k,'Rock',merged(r,.06),-14,y-1.1,.1)
+    q=[p for f in ks('Ground').f['Sand'] for p in f[0]];print('ANCHOR_CENTER',[round((min(p[i] for p in q)+max(p[i] for p in q))/2,3) for i in range(3)])
 def trunk(k,P):   # P = ruas plan; batang palem raksasa bergelang, pangkal melebar
     base=V(P[0]['Position']);pts=[base-V((0,1,0))]+[V(b['Position'])+V((0,b['Size'][1]/2,0)) for b in P];e=P[-1];pts.append(V(e['Position'])+V((0,e['Size'][1]+.4,0)));rad=[b['Size'][0]*.53 for b in P]
     H=pts[-1].y-pts[0].y
@@ -97,16 +152,16 @@ def crown(name,c,size,yaw):   # tajuk: dua lapis pelepah kit AO
                 if v==3:P=P[:3]
                 m=sum(P,V())/len(P)-q;k.face('Bark',P,[(.86+.05*math.sin(j),.75+.05*math.cos(j)) for j in range(len(P))],m,True)
 # ---------- susun ----------
-pave(ks('Ground'));i=0;palms=0
+beach();i=0;palms=0
 while i<len(BL):
     b=BL[i];n=b['Name'];p=V(b['Position']);top=p.y+b['Size'][1]+.02;t=b.get('Tone');k=ks(area(p))
     if n=='PalmTrunk':
         P=[b]+[q for q in BL[i+1:i+5]];palms+=1;name=f'Palm{palms}';c=trunk(ks(name),P);crown(name,c,1.35+P[0]['Size'][0]*.16,palms*50)
     elif b.get('Shape')=='Ramp':stairs(k,b)
+    elif t=='Sand':pass   # sudah jadi satu di beach()
     elif n=='Pad':grass(k,b,top,b['Size'][1]+.4,.3)
     elif t=='Grass':
         q=dict(b);strata(k,q,top-1.38,'Rock');grass(k,b,top,1.42,.62)
-    elif t=='Sand':strata(k,b,top,'Sand')   # pantai: lempengan pasir, bukan batu (Island_SOP 1)
     elif t in('Rock','RockLight','RockDark'):
         tall=n in('Peak','Corner','BendRock','Boulder') and b['Size'][1]>2.5;q=ks('Peak') if n=='Peak' else k;green=tall and n!='Boulder' and top>5
         strata(q,b,top-(1.2 if green else 0),'RockDark' if t=='RockDark' else 'Rock',not tall)
@@ -122,7 +177,7 @@ for b in BL:
         if any(x['Name']=='Boulder' and math.hypot(x['Position'][0]-q.x,x['Position'][2]-q.z)<5 for x in BL):continue
         stone(k,q+V((0,-.12,0)),math.degrees(math.atan2(d.x,d.z))+k.r.uniform(-12,12),(k.r.uniform(1.5,2.1),.28+.04*(j%2),k.r.uniform(1.1,1.4)),.1)
 for k in KS.values():   # alas yang tidak pernah terlihat dibuang
-    for g in k.f:k.f[g]=[f for f in k.f[g] if max(p.y for p in f[0])>(-13.6 if k.n!='Ground' else -.55)]
+    for g in k.f:k.f[g]=[f for f in k.f[g] if max(p.y for p in f[0])>-13.6]
     k.done()
 # ---------- pemeriksaan: mesh + inti (sama dengan World/IslandLayout) ----------
 exec(open(f'{AV[1]}/zfight.py',encoding='utf8').read())

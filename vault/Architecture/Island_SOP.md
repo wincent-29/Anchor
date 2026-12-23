@@ -9,7 +9,7 @@
 |---|---|---|
 | 2026-12-24 | **Pulau tidak wajib punya dermaga.** Kapal bebas bersandar di mana saja | Jangan membuat dermaga sebagai tempat kapal. Dermaga hanya hiasan yang masuk akal: ada peradaban (mis. Tipe 3), pelabuhan, atau kemah kapal |
 | 2026-12-24 | **Semua pulau mengikuti gaya pulau Lobby** | Bagian 2 |
-| 2026-12-24 | **Pantai = lempengan PASIR, bukan batu/marmer.** Three Palms pertama memakai tekstur batu berurat karena referensi salah dibaca ("batu krem pucat" di tepi air sebenarnya pasir) | Bentuk tetap lempengan patah-patah, bahannya pasir: bagian 2 nomor 1 |
+| 2026-12-24 | **Pantai = hamparan pasir menyatu, diperlakukan sama seperti rumput** (bukan batu/marmer, dan bukan papan/ubin pasir). Revisi 1: teksturnya terbaca marmer. Revisi 2: pasirnya masih terbaca balok-balok yang disusun | Satu lapisan utuh tanpa sambungan, bibir tebal menjorok di atas kaki batu: bagian 2 nomor 1 |
 | 2026-12-24 | **Tidak boleh ada tempat yang bisa dipijak pemain tetapi tidak bisa dijangkau AI** | Bagian 2.1 |
 | 2026-12-24 | Nama area hanya alat bantu bicara: tampil di showcase, **tidak** di permainan | `Label` di Plan; `IslandLayout.build(..., true)` hanya dari showcase |
 | 2026-12-24 | Pulau harus cepat dibuka dari panel DEV, contohnya di bawah laut | Bagian 5 |
@@ -17,13 +17,13 @@
 | 2026-12-22 | Syarat Beacon harus masuk akal; Tipe 1 hanya pertarungan; guard mulai Tipe 2 | [[World_and_Enemies]] 2.0 |
 | 2026-12-23 | Satu pulau satu faksi. Greybox: putih Skeleton, merah Pirate, hijau Drowned | `IslandContentConfig.Islands` |
 | 2026-12-19 | Layout polos disetujui dulu, baru model. Permukaan bertumpuk dilarang sebidang. Tanpa rongga | Bagian 4 |
-| 2026-12-19 | Fortress pernah dinilai "mirip desert" karena batu krem + pasir luas | Rumput harus dominan di atas; pasir hanya di lempengan tepi air & lantai terendah |
+| 2026-12-19 | Fortress pernah dinilai "mirip desert" karena batu krem + pasir luas | Rumput harus dominan di atas; pasir hanya di pantai & lantai terendah |
 | 2026-12-13 | Bukan pulau `Part` 3 lapis, bukan voxel terrain, bukan foto-realistis; suasana beda tiap pulau | [[World_Art_Rules]] 1 & 3 |
 
 ## 2. Resep Bentuk (dari pulau Lobby)
 Lihat dulu pulau Lobby di Studio dan [[Ref_Lobby_Dock_and_BlockIsland]]. Skrip aslinya: `code/assets/models/source/island.py`.
 
-1. **Tepi air = lempengan pasir krem, lebar dan rendah** (`Tone = "Sand"`, `I.shore(...)` di `island_kit.py`). Lantai terendah juga pasir. Batu (`Rock`) hanya untuk yang tegak dan tinggi: sisi teras, sudut, puncak, batu besar, tangga. Tekstur pasirnya `Beach_*` (tanpa urat dan tanpa garis searah: urat terbaca marmer, garis terbaca kayu), batunya diberi warna hangat yang sama dengan Lobby. **Sebelum lapor:** lihat pantainya di Studio dari depan, belakang, dan dekat, di samping gambar pulau Lobby. Panjang `20–38`, dua lapis: lapis dalam puncaknya `2–3,5` stud di atas laut, lapis luar `±1`. Tiap pelat diputar `±4–13°` dan tingginya beda-beda, supaya garis pantai patah-patah. Tidak boleh ada sisi persegi lurus yang terlihat.
+1. **Pantai = hamparan pasir krem yang menyatu, dibuat seperti rumput** (`Tone = "Sand"`, `I.shore(...)` di `island_kit.py`). Lantai terendah juga pasir. **Hanya pakai sedikit tingkat tinggi** (Three Palms: `-2`, `-1`, `0`, `1,1`; beda antar-tingkat ≤ 1,15 supaya musuh bisa lewat): semua balok setingkat otomatis digabung `beach()` di `island_model.py` jadi satu permukaan tanpa sambungan, bibir tebal 1,2 stud menjorok di atas kaki batu. Jangan memberi tiap pelat tinggi sendiri (terbaca papan ditumpuk), jangan menaruh pelat pasir kecil di tengah pulau (terbaca ubin). Garis pantainya tetap patah-patah: balok panjang `20–38` diputar `±4–13°`, menurun ke air. Batu (`Rock`) hanya untuk yang tegak dan tinggi: sisi teras, sudut, puncak, batu besar, tangga. Tekstur pasir `Beach_*` (urat terbaca marmer, garis searah terbaca kayu); batunya diberi warna hangat yang sama dengan Lobby. **Sebelum lapor:** lihat pantainya di Play dari depan, belakang, dan dekat. Tidak boleh ada sisi persegi lurus yang terlihat.
 2. **Naik dari laut di semua arah.** Sebagian sisi boleh tebing, tetapi selalu ada undakan rendah di dekatnya *(AI: ≥ 40% tepi mudah dinaiki)*.
 3. **Teras bertingkat.** Undakan `3–8` stud. Tiap teras = batu + **pelat rumput tebal yang menjorok**, satu balok besar, diputar sedikit. Sela pasir antar-pelat rumput = jalan.
 4. **Naik ke satu sisi.** Rendah di depan, tinggi di belakang atau samping. Acuan luas *(AI)*: ±50% rendah, 25% sedang, 25% tinggi. Puncaknya balok batu yang mengecil ke atas.

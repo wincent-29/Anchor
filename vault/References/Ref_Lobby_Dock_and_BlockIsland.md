@@ -38,7 +38,7 @@
   - **Warna:** batu krem pucat, rumput hijau tua-segar, langit pastel biru-merah muda.
   - **Detail:** retak batu tipis kontras rendah, rumput liar tipis di tepi slab, patung di alas batu.
   - **Yang dipakai:** garis air balok, undakan naik dari air, warna krem.
-  - **Koreksi user (2026-12-24):** pelat krem rendah di tepi air itu **pasir**, bukan batu. Yang batu hanya balok tegak yang tinggi.
+  - **Koreksi user (2026-12-24):** pelat krem rendah di tepi air itu **pasir**, bukan batu, dan dibuat menyatu seperti lapisan rumput (bukan papan yang disusun). Yang batu hanya balok tegak yang tinggi.
 
 ## 2. Contoh Gaya yang Dibuat AI
 ![[Contoh_Gaya_Dermaga_Pulau_2026-12-13.jpg]]

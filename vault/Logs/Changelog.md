@@ -9,7 +9,7 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Keputusan user:** semua tombol aksi jadi `E`; pemain cukup mendekat, dan jaraknya dikecilkan supaya tidak salah aksi.
 - **Diubah:** tombol `R` (tambal), `H` (revive), `C` (menuang Gold), `T` (perintah kru AI) dihapus. Baru: `PromptFocusController` (Main Game) mengaktifkan satu tombol saja, yaitu benda terdekat yang terlihat di layar; menolong teman menang atas benda lain, perintah kru AI mengalah *(AI)*. Gerbang: buka/tutup di tengah, tambal di sisi; gerbang hancur ditambal di tengah.
 - **Jarak (stud):** gerbang 12 → 6, retakan tembok 11 → 6, lubang kapal 7 → 5, revive 8 → 5,5, tiang bangunan 8 → 5, kru AI 8 → 5, barrel stok 9 → 6, container 9 → 6, kemudi 10 → 5, dorong kapal 10 → 8, meriam 7 → 5,5, tool & peta 8 → 5, treasure 8 → 5,5, Beacon 14 → 12.
-- **Teruji:** lint bersih, isi skrip di Studio Main Game sama dengan repo. **Belum:** Play (Main Game sedang dipakai user), gamepad, HP, 2+ pemain.
+- **Teruji:** Play Main Game 1 pemain, 0 error: gerbang (hancur, rusak sebagian, buka), 3 retakan, lubang kapal di sebelah meriam, kemudi (naik & turun dengan `E`), barrel, Beacon, tiang meriam, revive & perintah kru AI; skill `R` keluar di depan gerbang hancur (BUG-009 selesai). **Belum:** revive antar pemain, dorong kapal, container, tool, treasure, gamepad, HP, 2+ pemain.
 
 ## 2026-12-23 — Archetype Senjata (8 Kelompok)
 - **Tipe:** desain + perapihan kode, rasa senjata tidak berubah (baru: `Config/ArchetypesConfig`, `source/weapons.py`; diubah: `ToolsConfig`, `Config/Moves/*`, skrip `source/` & `stage/`; `.blend` dan rancangan klip dipindah ke folder per archetype).

@@ -76,7 +76,8 @@ Place `design` yang lama **tidak dipakai lagi**. Layout yang boleh digeser user 
 **Penanda Fortress:** kotak oranye = gerbang (ukurannya ikut), baji kuning = titik bangun (ujung rendah = depan), bola biru = pusat bagian HP, baji merah = retakan, bola hijau = spawn, kapal, Beacon, Merchant; baji cokelat = barrel stok. **Pulau:** merah = musuh, biru = tool, cokelat = container, kuning = X, hijau = Beacon & tempat datang.
 
 **Yang bisa dilakukan user:** menggeser & memutar (mendatar) semuanya; menggandakan dan menghapus tanaman, balok, serta titik `Enemy`, `Tool`, `Container`, `Mark` (nama baru diberi otomatis). Penanda lain hanya bisa digeser.
-- **Balok digeser = tampil polos:** model 3D-nya tidak cocok lagi, jadi tempat itu memakai layout polos (`plan.Edited`) sampai modelnya dibuat ulang ([[System_Notes]] "Model Fortress", [[Island_SOP]]). Penanda & tanaman tidak memicu ini.
+- **Pulau = potongan (2026-12-24):** satu balok = satu potongan model (`Piece` di Plan, mesh di `Assets.Island_<Id>.Pieces`, ditempel `World/PieceParts`). Digeser, diputar, diubah ukuran, digandakan, atau dihapus tetap tampil dengan model 3D-nya. Mengubah ukuran jauh = tekstur melar. Yang diam hanya lantai (`Ground`) dan batu pijakan (`Path`); Part baru buatan user tampil polos.
+- **Fortress = model menyatu:** baloknya digeser → tampil polos (`plan.Edited`) sampai modelnya dibuat ulang ([[System_Notes]] "Model Fortress"). Penanda & tanaman tidak memicu ini.
 - `Workspace.Design` dibuang dari dunia saat server mulai, juga di server live. **Place yang di-publish membawa geserannya**, walau belum masuk repo.
 - Data di repo berubah setelah `push` → layout diabaikan dengan peringatan `[Design]` di Output. Jadi agen yang mengubah Plan wajib `pull` dulu, lalu `push` lagi.
 
@@ -84,7 +85,7 @@ Place `design` yang lama **tidak dipakai lagi**. Layout yang boleh digeser user 
 1. `return require(game.ServerScriptService.GameServer.Design.Fresh)().pull("Fortress")` (atau `"ThreePalms"`). Tunjukkan daftar perubahannya ke user dulu, kecuali user sudah bilang langsung.
 2. Baris JSON-nya → `python tools/design_plan.py Fortress < perubahan.json` (dari `code/`) → `stylua src` → cek `git diff`.
 3. Setelah Rojo menyinkronkan: `require(game.ServerScriptService.GameServer.Design.Fresh)().push("Fortress", true)`, lalu simpan place.
-4. Cek jalur jalan kaki, gerbang, dan meriam ([[Content_Workflow]] 2.4 langkah 3). Bila balok berubah, buat ulang modelnya.
+4. Cek jalur jalan kaki, gerbang, dan meriam ([[Content_Workflow]] 2.4 langkah 3). Bila balok **Fortress** berubah, buat ulang modelnya.
 
 **Pulau baru:** `Plans/<Nama>Plan` + 1 baris di `IslandPlansConfig` + 1 baris di `TARGETS` (`src/game/Server/Design`), lalu `push`. Titik `Enemy` diisi urut nama (E01 dulu).
 **Batasan:** hanya Part kotak, Wedge, dan CornerWedge; warna ikut Attribute `Tone`; jenis tanaman baru perlu masuk generator.

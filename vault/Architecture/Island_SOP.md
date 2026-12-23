@@ -59,7 +59,7 @@ Pembanding: Fortress 200 × 200. Pelat tepi air menjorok paling jauh ±20 stud d
 4. **Uji di Play:** buka lewat panel DEV. Semua titik terjangkau tanpa lompat, naik dari laut di segala arah, musuh mengejar dan pulang antar teras, kapal bisa bersandar di tiap sisi (di peta asli).
 5. **Nilai gambarnya sendiri** dari depan, belakang, setinggi laut, dan mata pemain, dibandingkan dengan Lobby. Perbaiki sampai bersih.
 6. **User berjalan dan menggeser** di `Workspace.Design` Main Game (langsung terpakai saat Play), lalu "sync". Setelah itu skrip denah **tidak boleh** dijalankan ulang.
-7. **Setelah disetujui:** model dibuat otomatis dari Plan oleh `source/island_model.py` (`shot 012` = render, `check` = permukaan bertumpuk), unggah, pasang dengan `generators/Island.luau` (nama aset `Island_<Id>`), ulangi langkah 4–5. Tanaman = `Plan.Decor` (`I.cluster`), cetakannya dari Fortress. Catat revisi user di bagian 1.
+7. **Setelah disetujui:** jalankan `tools/plan_pieces.py <Nama>` (memberi kunci `Piece` per balok), lalu model per potongan dibuat otomatis dari Plan oleh `source/island_model.py` (`shot 012` = render, `check` = permukaan bertumpuk), unggah, pasang dengan `generators/Island.luau` (nama aset `Island_<Id>`), ulangi langkah 4–5. Tanaman = `Plan.Decor` (`I.cluster`), cetakannya dari Fortress. Catat revisi user di bagian 1.
 8. **Gaya model *(AI)*:** batu berlapis tebal **tidak seragam** dengan bevel besar ([[Ref_World_MoodyForest_Survival_HUD]] 03). Lapisan yang rata dan terpotong-potong terbaca sebagai tembok bata buatan. Puncak batu berumput, dan sisi belakang diberi petak rumput supaya tidak gersang. Tema tetap menentukan warna: Tropis Cerah tidak ikut palet gelap `Ref_World`.
 
 ## 5. Showcase Bawah Laut

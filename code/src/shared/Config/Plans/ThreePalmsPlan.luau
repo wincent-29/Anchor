@@ -11,6 +11,7 @@ export type Block = {
 	Yaw: number?,
 	Tone: string?, -- kunci Tones di LayoutConfig (bawaan "Wall")
 	Label: string?, -- tulisan di atas blok
+	Piece: string?, -- potongan model 3D-nya (Assets.Island_<Id>.Pieces); ruas satu pohon berbagi potongan
 }
 export type Decor = { Name: string, Position: Vector3, Yaw: number?, Scale: number? }
 
@@ -22,6 +23,7 @@ return {
 			Position = Vector3.new(-50, -14, -67),
 			Yaw = 6,
 			Tone = "Rock",
+			Piece = "P001",
 		},
 		{
 			Name = "Shore",
@@ -29,6 +31,7 @@ return {
 			Position = Vector3.new(-14, -14, -69),
 			Yaw = -5,
 			Tone = "RockLight",
+			Piece = "P002",
 		},
 		{
 			Name = "Shore",
@@ -36,6 +39,7 @@ return {
 			Position = Vector3.new(20, -14, -67),
 			Yaw = 4,
 			Tone = "Rock",
+			Piece = "P003",
 		},
 		{
 			Name = "Shore",
@@ -43,6 +47,7 @@ return {
 			Position = Vector3.new(52, -14, -68),
 			Yaw = -8,
 			Tone = "RockLight",
+			Piece = "P004",
 		},
 		{
 			Name = "Shore",
@@ -50,6 +55,7 @@ return {
 			Position = Vector3.new(-34, -14, -80),
 			Yaw = -11,
 			Tone = "RockLight",
+			Piece = "P005",
 		},
 		{
 			Name = "Shore",
@@ -57,6 +63,7 @@ return {
 			Position = Vector3.new(4, -14, -79),
 			Yaw = 8,
 			Tone = "Rock",
+			Piece = "P006",
 		},
 		{
 			Name = "Shore",
@@ -64,6 +71,7 @@ return {
 			Position = Vector3.new(38, -14, -79),
 			Yaw = -4,
 			Tone = "Rock",
+			Piece = "P007",
 		},
 		{
 			Name = "Shore",
@@ -71,6 +79,7 @@ return {
 			Position = Vector3.new(77, -14, -38),
 			Yaw = 5,
 			Tone = "Rock",
+			Piece = "P008",
 		},
 		{
 			Name = "Shore",
@@ -78,6 +87,7 @@ return {
 			Position = Vector3.new(79, -14, -6),
 			Yaw = -7,
 			Tone = "RockLight",
+			Piece = "P009",
 		},
 		{
 			Name = "Shore",
@@ -85,6 +95,7 @@ return {
 			Position = Vector3.new(79, -14, 24),
 			Yaw = 8,
 			Tone = "Rock",
+			Piece = "P010",
 		},
 		{
 			Name = "Shore",
@@ -92,6 +103,7 @@ return {
 			Position = Vector3.new(75, -14, 50),
 			Yaw = -9,
 			Tone = "RockLight",
+			Piece = "P011",
 		},
 		{
 			Name = "Shore",
@@ -99,6 +111,7 @@ return {
 			Position = Vector3.new(89, -14, -24),
 			Yaw = -13,
 			Tone = "Rock",
+			Piece = "P012",
 		},
 		{
 			Name = "Shore",
@@ -106,6 +119,7 @@ return {
 			Position = Vector3.new(89, -14, 8),
 			Yaw = 11,
 			Tone = "Rock",
+			Piece = "P013",
 		},
 		{
 			Name = "Shore",
@@ -113,6 +127,7 @@ return {
 			Position = Vector3.new(52, -14, 69),
 			Yaw = 6,
 			Tone = "Rock",
+			Piece = "P014",
 		},
 		{
 			Name = "Shore",
@@ -120,6 +135,7 @@ return {
 			Position = Vector3.new(14, -14, 70),
 			Yaw = -4,
 			Tone = "RockLight",
+			Piece = "P015",
 		},
 		{
 			Name = "Shore",
@@ -127,6 +143,7 @@ return {
 			Position = Vector3.new(-20, -14, 68),
 			Yaw = 7,
 			Tone = "Rock",
+			Piece = "P016",
 		},
 		{
 			Name = "Shore",
@@ -134,6 +151,7 @@ return {
 			Position = Vector3.new(-52, -14, 69),
 			Yaw = -5,
 			Tone = "RockLight",
+			Piece = "P017",
 		},
 		{
 			Name = "Shore",
@@ -141,6 +159,7 @@ return {
 			Position = Vector3.new(-64, -14, 78),
 			Yaw = 10,
 			Tone = "Rock",
+			Piece = "P018",
 		},
 		{
 			Name = "Shore",
@@ -148,6 +167,7 @@ return {
 			Position = Vector3.new(-46, -14, 81),
 			Yaw = -6,
 			Tone = "Rock",
+			Piece = "P019",
 		},
 		{
 			Name = "Shore",
@@ -155,6 +175,7 @@ return {
 			Position = Vector3.new(-30, -14, 83),
 			Yaw = 8,
 			Tone = "RockLight",
+			Piece = "P020",
 		},
 		{
 			Name = "Shore",
@@ -162,6 +183,7 @@ return {
 			Position = Vector3.new(60, -14, 79),
 			Yaw = 9,
 			Tone = "RockLight",
+			Piece = "P021",
 		},
 		{
 			Name = "Shore",
@@ -169,6 +191,7 @@ return {
 			Position = Vector3.new(42, -14, 81),
 			Yaw = -7,
 			Tone = "Rock",
+			Piece = "P022",
 		},
 		{
 			Name = "Shore",
@@ -176,6 +199,7 @@ return {
 			Position = Vector3.new(25, -14, 82),
 			Yaw = 8,
 			Tone = "RockLight",
+			Piece = "P023",
 		},
 		{
 			Name = "Shore",
@@ -183,6 +207,7 @@ return {
 			Position = Vector3.new(-77, -14, -38),
 			Yaw = -6,
 			Tone = "RockLight",
+			Piece = "P024",
 		},
 		{
 			Name = "Shore",
@@ -190,6 +215,7 @@ return {
 			Position = Vector3.new(-79, -14, -6),
 			Yaw = 7,
 			Tone = "Rock",
+			Piece = "P025",
 		},
 		{
 			Name = "Shore",
@@ -197,6 +223,7 @@ return {
 			Position = Vector3.new(-78, -14, 24),
 			Yaw = -8,
 			Tone = "RockLight",
+			Piece = "P026",
 		},
 		{
 			Name = "Shore",
@@ -204,6 +231,7 @@ return {
 			Position = Vector3.new(-78, -14, 50),
 			Yaw = 5,
 			Tone = "Rock",
+			Piece = "P027",
 		},
 		{
 			Name = "Shore",
@@ -211,6 +239,7 @@ return {
 			Position = Vector3.new(-89, -14, -22),
 			Yaw = 13,
 			Tone = "Rock",
+			Piece = "P028",
 		},
 		{
 			Name = "Shore",
@@ -218,6 +247,7 @@ return {
 			Position = Vector3.new(-90, -14, 34),
 			Yaw = -10,
 			Tone = "Rock",
+			Piece = "P029",
 		},
 		{
 			Name = "Corner",
@@ -225,6 +255,7 @@ return {
 			Position = Vector3.new(-76, -14, -62),
 			Yaw = 19,
 			Tone = "RockDark",
+			Piece = "P030",
 		},
 		{
 			Name = "Corner",
@@ -232,6 +263,7 @@ return {
 			Position = Vector3.new(-68, -14, -71),
 			Yaw = -14,
 			Tone = "RockDark",
+			Piece = "P031",
 		},
 		{
 			Name = "Corner",
@@ -239,6 +271,7 @@ return {
 			Position = Vector3.new(74.5, -14, -61.5),
 			Yaw = -16,
 			Tone = "RockDark",
+			Piece = "P032",
 		},
 		{
 			Name = "Corner",
@@ -246,6 +279,7 @@ return {
 			Position = Vector3.new(66, -14, -70),
 			Yaw = 22,
 			Tone = "RockDark",
+			Piece = "P033",
 		},
 		{
 			Name = "Corner",
@@ -253,11 +287,40 @@ return {
 			Position = Vector3.new(-78, -14, 66),
 			Yaw = -21,
 			Tone = "RockDark",
+			Piece = "P034",
 		},
-		{ Name = "Pad", Size = Vector3.new(48, 0.6, 40), Position = Vector3.new(-45, 0, -37), Yaw = 5, Tone = "Grass" },
-		{ Name = "Pad", Size = Vector3.new(46, 0.7, 34), Position = Vector3.new(44, 0, -40), Yaw = -6, Tone = "Grass" },
-		{ Name = "Pad", Size = Vector3.new(24, 0.5, 36), Position = Vector3.new(-60, 0, 8), Yaw = -4, Tone = "Grass" },
-		{ Name = "Pad", Size = Vector3.new(24, 0.55, 26), Position = Vector3.new(61, 0, -8), Yaw = 4, Tone = "Grass" },
+		{
+			Name = "Pad",
+			Size = Vector3.new(48, 0.6, 40),
+			Position = Vector3.new(-45, 0, -37),
+			Yaw = 5,
+			Tone = "Grass",
+			Piece = "P035",
+		},
+		{
+			Name = "Pad",
+			Size = Vector3.new(46, 0.7, 34),
+			Position = Vector3.new(44, 0, -40),
+			Yaw = -6,
+			Tone = "Grass",
+			Piece = "P036",
+		},
+		{
+			Name = "Pad",
+			Size = Vector3.new(24, 0.5, 36),
+			Position = Vector3.new(-60, 0, 8),
+			Yaw = -4,
+			Tone = "Grass",
+			Piece = "P037",
+		},
+		{
+			Name = "Pad",
+			Size = Vector3.new(24, 0.55, 26),
+			Position = Vector3.new(61, 0, -8),
+			Yaw = 4,
+			Tone = "Grass",
+			Piece = "P038",
+		},
 		{
 			Name = "Pad",
 			Size = Vector3.new(26, 0.35, 28),
@@ -265,6 +328,7 @@ return {
 			Yaw = 7,
 			Tone = "Sand",
 			Label = "Hidden Cove",
+			Piece = "P039",
 		},
 		{
 			Name = "Pad",
@@ -273,6 +337,7 @@ return {
 			Yaw = -3,
 			Tone = "Sand",
 			Label = "Beach",
+			Piece = "P040",
 		},
 		{
 			Name = "Terrace",
@@ -281,6 +346,7 @@ return {
 			Yaw = 4,
 			Tone = "Grass",
 			Label = "Beacon Terrace",
+			Piece = "P041",
 		},
 		{
 			Name = "Rock",
@@ -288,6 +354,7 @@ return {
 			Position = Vector3.new(-37, -14, -8),
 			Yaw = -9,
 			Tone = "RockLight",
+			Piece = "P042",
 		},
 		{
 			Name = "Rock",
@@ -295,6 +362,7 @@ return {
 			Position = Vector3.new(36, -14, -13),
 			Yaw = 14,
 			Tone = "Rock",
+			Piece = "P043",
 		},
 		{
 			Name = "Rock",
@@ -302,6 +370,7 @@ return {
 			Position = Vector3.new(-29, -14, -21),
 			Yaw = -17,
 			Tone = "RockLight",
+			Piece = "P044",
 		},
 		{
 			Name = "Ramp",
@@ -310,6 +379,7 @@ return {
 			Position = Vector3.new(16.652, 0, -25.245),
 			Yaw = 4,
 			Tone = "Path",
+			Piece = "P045",
 		},
 		{
 			Name = "Ramp",
@@ -318,6 +388,7 @@ return {
 			Position = Vector3.new(-37.817, 0, -1.387),
 			Yaw = 94,
 			Tone = "Path",
+			Piece = "P046",
 		},
 		{
 			Name = "BendRock",
@@ -325,6 +396,7 @@ return {
 			Position = Vector3.new(-5, -14, -34),
 			Yaw = 9,
 			Tone = "RockDark",
+			Piece = "P047",
 		},
 		{
 			Name = "BendRock",
@@ -332,6 +404,7 @@ return {
 			Position = Vector3.new(7, -14, -42),
 			Yaw = -18,
 			Tone = "RockLight",
+			Piece = "P048",
 		},
 		{
 			Name = "Terrace",
@@ -340,6 +413,7 @@ return {
 			Yaw = -4,
 			Tone = "Grass",
 			Label = "Palm 3",
+			Piece = "P049",
 		},
 		{
 			Name = "Terrace",
@@ -348,6 +422,7 @@ return {
 			Yaw = 5,
 			Tone = "Grass",
 			Label = "Palm 2",
+			Piece = "P050",
 		},
 		{
 			Name = "Terrace",
@@ -356,6 +431,7 @@ return {
 			Yaw = -5,
 			Tone = "Grass",
 			Label = "Palm 1",
+			Piece = "P051",
 		},
 		{
 			Name = "Ramp",
@@ -364,6 +440,7 @@ return {
 			Position = Vector3.new(-13.834, 6, 32.599),
 			Yaw = -4,
 			Tone = "Path",
+			Piece = "P052",
 		},
 		{
 			Name = "Ramp",
@@ -372,6 +449,7 @@ return {
 			Position = Vector3.new(-36.359, 0, 25.01),
 			Yaw = -4,
 			Tone = "Path",
+			Piece = "P053",
 		},
 		{
 			Name = "Ramp",
@@ -380,6 +458,7 @@ return {
 			Position = Vector3.new(-11.886, 9, 53.615),
 			Yaw = 95,
 			Tone = "Path",
+			Piece = "P054",
 		},
 		{
 			Name = "Ramp",
@@ -388,6 +467,7 @@ return {
 			Position = Vector3.new(44.113, 12, 39.681),
 			Yaw = -85,
 			Tone = "Path",
+			Piece = "P055",
 		},
 		{
 			Name = "Ramp",
@@ -396,6 +476,7 @@ return {
 			Position = Vector3.new(26.622, 6, 17.757),
 			Yaw = 85,
 			Tone = "Path",
+			Piece = "P056",
 		},
 		{
 			Name = "BackPath",
@@ -403,6 +484,7 @@ return {
 			Position = Vector3.new(52, -14, 54),
 			Yaw = -5,
 			Tone = "RockLight",
+			Piece = "P057",
 		},
 		{
 			Name = "Pad",
@@ -410,15 +492,31 @@ return {
 			Position = Vector3.new(75, 0.3, 51),
 			Yaw = -9,
 			Tone = "Grass",
+			Piece = "P058",
 		},
-		{ Name = "Pad", Size = Vector3.new(25, 0.85, 14), Position = Vector3.new(51, 1, 53), Yaw = -5, Tone = "Grass" },
-		{ Name = "Pad", Size = Vector3.new(24, 0.85, 9), Position = Vector3.new(52, 1.2, 70), Yaw = 6, Tone = "Grass" },
+		{
+			Name = "Pad",
+			Size = Vector3.new(25, 0.85, 14),
+			Position = Vector3.new(51, 1, 53),
+			Yaw = -5,
+			Tone = "Grass",
+			Piece = "P059",
+		},
+		{
+			Name = "Pad",
+			Size = Vector3.new(24, 0.85, 9),
+			Position = Vector3.new(52, 1.2, 70),
+			Yaw = 6,
+			Tone = "Grass",
+			Piece = "P060",
+		},
 		{
 			Name = "Pad",
 			Size = Vector3.new(27, 0.85, 8),
 			Position = Vector3.new(13, 2.1, 71),
 			Yaw = -4,
 			Tone = "Grass",
+			Piece = "P061",
 		},
 		{
 			Name = "Pad",
@@ -426,6 +524,7 @@ return {
 			Position = Vector3.new(-21, 1.5, 69),
 			Yaw = 7,
 			Tone = "Grass",
+			Piece = "P062",
 		},
 		{
 			Name = "Pad",
@@ -433,6 +532,7 @@ return {
 			Position = Vector3.new(-54, 0.4, 69),
 			Yaw = -5,
 			Tone = "Grass",
+			Piece = "P063",
 		},
 		{
 			Name = "Pad",
@@ -440,6 +540,7 @@ return {
 			Position = Vector3.new(81.6, -0.7, 24),
 			Yaw = 8,
 			Tone = "Grass",
+			Piece = "P064",
 		},
 		{
 			Name = "Pad",
@@ -447,14 +548,23 @@ return {
 			Position = Vector3.new(-77, -1.8, -37),
 			Yaw = -6,
 			Tone = "Grass",
+			Piece = "P065",
 		},
-		{ Name = "Peak", Size = Vector3.new(20, 40, 14), Position = Vector3.new(36, -14, 63), Yaw = -8, Tone = "Rock" },
+		{
+			Name = "Peak",
+			Size = Vector3.new(20, 40, 14),
+			Position = Vector3.new(36, -14, 63),
+			Yaw = -8,
+			Tone = "Rock",
+			Piece = "P066",
+		},
 		{
 			Name = "Peak",
 			Size = Vector3.new(12, 49.4, 10),
 			Position = Vector3.new(42, -14, 65),
 			Yaw = 13,
 			Tone = "RockLight",
+			Piece = "P067",
 		},
 		{
 			Name = "Peak",
@@ -462,6 +572,7 @@ return {
 			Position = Vector3.new(8, -14, 66),
 			Yaw = 10,
 			Tone = "RockLight",
+			Piece = "P068",
 		},
 		{
 			Name = "Peak",
@@ -469,6 +580,7 @@ return {
 			Position = Vector3.new(66, -14, 48),
 			Yaw = 16,
 			Tone = "Rock",
+			Piece = "P069",
 		},
 		{
 			Name = "Peak",
@@ -476,6 +588,7 @@ return {
 			Position = Vector3.new(-42, -14, 62),
 			Yaw = -15,
 			Tone = "Rock",
+			Piece = "P070",
 		},
 		{
 			Name = "Fill",
@@ -483,6 +596,7 @@ return {
 			Position = Vector3.new(5, -14, 37),
 			Yaw = 3,
 			Tone = "RockLight",
+			Piece = "P071",
 		},
 		{
 			Name = "Fill",
@@ -490,6 +604,7 @@ return {
 			Position = Vector3.new(31, -14, 35),
 			Yaw = -6,
 			Tone = "Rock",
+			Piece = "P072",
 		},
 		{
 			Name = "Fill",
@@ -497,6 +612,7 @@ return {
 			Position = Vector3.new(-30, -14, 29),
 			Yaw = 5,
 			Tone = "RockLight",
+			Piece = "P073",
 		},
 		{
 			Name = "PalmTrunk",
@@ -504,6 +620,7 @@ return {
 			Position = Vector3.new(57, 12, 30),
 			Yaw = 10,
 			Tone = "Trunk",
+			Piece = "P074",
 		},
 		{
 			Name = "PalmTrunkTop",
@@ -511,6 +628,7 @@ return {
 			Position = Vector3.new(57.625, 20, 29.625),
 			Yaw = 15,
 			Tone = "Trunk",
+			Piece = "P074",
 		},
 		{
 			Name = "PalmTrunkTop",
@@ -518,6 +636,7 @@ return {
 			Position = Vector3.new(58.768, 28, 28.939),
 			Yaw = 20,
 			Tone = "Trunk",
+			Piece = "P074",
 		},
 		{
 			Name = "PalmTrunkTop",
@@ -525,6 +644,7 @@ return {
 			Position = Vector3.new(60.248, 36, 28.051),
 			Yaw = 25,
 			Tone = "Trunk",
+			Piece = "P074",
 		},
 		{
 			Name = "PalmTrunkTop",
@@ -532,6 +652,7 @@ return {
 			Position = Vector3.new(62, 44, 27),
 			Yaw = 30,
 			Tone = "Trunk",
+			Piece = "P074",
 		},
 		{
 			Name = "PalmLeaves",
@@ -539,6 +660,7 @@ return {
 			Position = Vector3.new(62, 51, 27),
 			Yaw = 10,
 			Tone = "Leaves",
+			Piece = "P074",
 		},
 		{
 			Name = "PalmLeaves",
@@ -546,6 +668,7 @@ return {
 			Position = Vector3.new(62, 51.15, 27),
 			Yaw = 70,
 			Tone = "Leaves",
+			Piece = "P074",
 		},
 		{
 			Name = "PalmLeaves",
@@ -553,6 +676,7 @@ return {
 			Position = Vector3.new(62, 51.3, 27),
 			Yaw = 130,
 			Tone = "Leaves",
+			Piece = "P074",
 		},
 		{
 			Name = "PalmTrunk",
@@ -560,6 +684,7 @@ return {
 			Position = Vector3.new(20, 17, 55),
 			Yaw = 35,
 			Tone = "Trunk",
+			Piece = "P075",
 		},
 		{
 			Name = "PalmTrunkTop",
@@ -567,6 +692,7 @@ return {
 			Position = Vector3.new(19.5, 26.2, 54.25),
 			Yaw = 40,
 			Tone = "Trunk",
+			Piece = "P075",
 		},
 		{
 			Name = "PalmTrunkTop",
@@ -574,6 +700,7 @@ return {
 			Position = Vector3.new(18.586, 35.4, 52.879),
 			Yaw = 45,
 			Tone = "Trunk",
+			Piece = "P075",
 		},
 		{
 			Name = "PalmTrunkTop",
@@ -581,6 +708,7 @@ return {
 			Position = Vector3.new(17.402, 44.6, 51.103),
 			Yaw = 50,
 			Tone = "Trunk",
+			Piece = "P075",
 		},
 		{
 			Name = "PalmTrunkTop",
@@ -588,6 +716,7 @@ return {
 			Position = Vector3.new(16, 53.8, 49),
 			Yaw = 55,
 			Tone = "Trunk",
+			Piece = "P075",
 		},
 		{
 			Name = "PalmLeaves",
@@ -595,6 +724,7 @@ return {
 			Position = Vector3.new(16, 62, 49),
 			Yaw = 35,
 			Tone = "Leaves",
+			Piece = "P075",
 		},
 		{
 			Name = "PalmLeaves",
@@ -602,6 +732,7 @@ return {
 			Position = Vector3.new(16, 62.15, 49),
 			Yaw = 95,
 			Tone = "Leaves",
+			Piece = "P075",
 		},
 		{
 			Name = "PalmLeaves",
@@ -609,6 +740,7 @@ return {
 			Position = Vector3.new(16, 62.3, 49),
 			Yaw = 155,
 			Tone = "Leaves",
+			Piece = "P075",
 		},
 		{
 			Name = "PalmTrunk",
@@ -616,6 +748,7 @@ return {
 			Position = Vector3.new(-29, 9, 54),
 			Yaw = 70,
 			Tone = "Trunk",
+			Piece = "P076",
 		},
 		{
 			Name = "PalmTrunkTop",
@@ -623,6 +756,7 @@ return {
 			Position = Vector3.new(-29.75, 16.2, 53.75),
 			Yaw = 75,
 			Tone = "Trunk",
+			Piece = "P076",
 		},
 		{
 			Name = "PalmTrunkTop",
@@ -630,6 +764,7 @@ return {
 			Position = Vector3.new(-31.121, 23.4, 53.293),
 			Yaw = 80,
 			Tone = "Trunk",
+			Piece = "P076",
 		},
 		{
 			Name = "PalmTrunkTop",
@@ -637,6 +772,7 @@ return {
 			Position = Vector3.new(-32.897, 30.6, 52.701),
 			Yaw = 85,
 			Tone = "Trunk",
+			Piece = "P076",
 		},
 		{
 			Name = "PalmTrunkTop",
@@ -644,6 +780,7 @@ return {
 			Position = Vector3.new(-35, 37.8, 52),
 			Yaw = 90,
 			Tone = "Trunk",
+			Piece = "P076",
 		},
 		{
 			Name = "PalmLeaves",
@@ -651,6 +788,7 @@ return {
 			Position = Vector3.new(-35, 44, 52),
 			Yaw = 70,
 			Tone = "Leaves",
+			Piece = "P076",
 		},
 		{
 			Name = "PalmLeaves",
@@ -658,6 +796,7 @@ return {
 			Position = Vector3.new(-35, 44.15, 52),
 			Yaw = 130,
 			Tone = "Leaves",
+			Piece = "P076",
 		},
 		{
 			Name = "PalmLeaves",
@@ -665,6 +804,7 @@ return {
 			Position = Vector3.new(-35, 44.3, 52),
 			Yaw = 190,
 			Tone = "Leaves",
+			Piece = "P076",
 		},
 		{
 			Name = "Boulder",
@@ -672,6 +812,7 @@ return {
 			Position = Vector3.new(-15, 5.5, -5),
 			Yaw = 20,
 			Tone = "RockDark",
+			Piece = "P077",
 		},
 		{
 			Name = "Boulder",
@@ -679,6 +820,7 @@ return {
 			Position = Vector3.new(10, 5.5, -7),
 			Yaw = -15,
 			Tone = "RockDark",
+			Piece = "P078",
 		},
 		{
 			Name = "Boulder",
@@ -686,6 +828,7 @@ return {
 			Position = Vector3.new(16, 5.5, 24),
 			Yaw = 35,
 			Tone = "RockDark",
+			Piece = "P079",
 		},
 		{
 			Name = "Boulder",
@@ -693,6 +836,7 @@ return {
 			Position = Vector3.new(-19, 5.5, 24),
 			Yaw = -25,
 			Tone = "RockDark",
+			Piece = "P080",
 		},
 		{
 			Name = "Boulder",
@@ -700,6 +844,7 @@ return {
 			Position = Vector3.new(43, 11.5, 14),
 			Yaw = 20,
 			Tone = "RockDark",
+			Piece = "P081",
 		},
 		{
 			Name = "Boulder",
@@ -707,6 +852,7 @@ return {
 			Position = Vector3.new(-52, 0.1, -44),
 			Yaw = 15,
 			Tone = "RockDark",
+			Piece = "P082",
 		},
 		{
 			Name = "Boulder",
@@ -714,6 +860,7 @@ return {
 			Position = Vector3.new(50, 0.2, -46),
 			Yaw = -20,
 			Tone = "RockDark",
+			Piece = "P083",
 		},
 		{
 			Name = "Boulder",
@@ -721,6 +868,7 @@ return {
 			Position = Vector3.new(56, 0.2, -40),
 			Yaw = 30,
 			Tone = "RockDark",
+			Piece = "P084",
 		},
 		{
 			Name = "Boulder",
@@ -728,6 +876,7 @@ return {
 			Position = Vector3.new(-64, 0, 0),
 			Yaw = 25,
 			Tone = "RockDark",
+			Piece = "P085",
 		},
 		{
 			Name = "SmallPalmTrunk",

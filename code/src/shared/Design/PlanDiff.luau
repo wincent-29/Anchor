@@ -23,7 +23,7 @@ local function sameValue(key: string, a: any, b: any): boolean
 	return a == b
 end
 
-local KEYS = { "Name", "Shape", "Size", "Position", "Yaw", "Scale", "Tone", "Label" }
+local KEYS = { "Name", "Shape", "Size", "Position", "Yaw", "Scale", "Tone", "Label", "Piece" }
 
 -- Kunci yang nilainya berbeda.
 function PlanDiff.changed(old: Record, new: Record): { string }

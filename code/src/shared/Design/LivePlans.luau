@@ -2,8 +2,8 @@
 -- Membuat geseran user di Workspace.Design langsung terpakai saat bermain, tanpa menunggu ditulis ke repo.
 -- Dipanggil Config sebelum Config lain dibaca. Server: baca Workspace.Design, ubah tabel Plan, lalu buang layout-nya dari
 -- dunia. Klien: menerapkan selisih yang sama lewat StringValue ReplicatedStorage.LivePlans.
--- Balok yang berubah membuat `plan.Edited = true`: model 3D-nya sudah tidak cocok, jadi layout polos yang tampil sampai
--- modelnya dibuat ulang (FortressLayout & IslandLayout). Tanpa Workspace.Design (mis. Lobby) tidak ada yang berubah.
+-- Balok yang berubah membuat `plan.Edited = true`. Pulau berpotongan (Pieces) tetap memakai modelnya; Fortress & model yang
+-- menyatu tampil polos sampai modelnya dibuat ulang (FortressLayout & IslandLayout). Tanpa Workspace.Design (mis. Lobby) tidak ada yang berubah.
 
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

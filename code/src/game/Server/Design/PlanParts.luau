@@ -40,6 +40,7 @@ function PlanParts.block(top: CFrame, entry: Record, index: number, tones: { [st
 	part.CFrame = PlanParts.place(top, entry, entry.Size.Y)
 	part:SetAttribute("Index", index)
 	part:SetAttribute("Tone", entry.Tone or PlanRead.DefaultTone)
+	part:SetAttribute("Piece", entry.Piece)
 	if entry.Label then
 		part:SetAttribute("Label", entry.Label)
 		WorldLabel.create(part, entry.Label, {

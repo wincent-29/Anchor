@@ -16,7 +16,7 @@ local TILT_LIMIT = 0.5 -- derajat
 local LISTS = { Blocks = true, Decor = true }
 -- Titik isi pulau: boleh digandakan dan dihapus bebas. Penanda lain (gerbang, retakan, ...) terdaftar di Config.
 local FREE = { Enemy = true, Tool = true, Container = true, Mark = true }
-local KEYS = { "Name", "Shape", "Size", "Position", "Yaw", "Scale", "Tone", "Label" }
+local KEYS = { "Name", "Shape", "Size", "Position", "Yaw", "Scale", "Tone", "Label", "Piece" }
 
 local PlanRead = {}
 
@@ -51,6 +51,7 @@ local function readBlock(top: CFrame, part: BasePart): (Record, boolean)
 		Yaw = if yaw ~= 0 then yaw else nil,
 		Tone = if tone ~= PlanRead.DefaultTone then tone else nil,
 		Label = part:GetAttribute("Label"),
+		Piece = part:GetAttribute("Piece"),
 	},
 		tilt
 end
@@ -89,8 +90,14 @@ end
 
 local function readBlocks(design: Instance, top: CFrame, warnings: { string }): { any }
 	local blocks = {}
-	for _, part in (design:FindFirstChild("Blocks") :: Instance):GetDescendants() do
-		if not part:IsA("BasePart") then
+	local parts = (design:FindFirstChild("Blocks") :: Instance):GetDescendants()
+	for _, part in (design:FindFirstChild("Decor") :: Instance):GetDescendants() do
+		if part:GetAttribute("Tone") then -- batang palem kecil dititipkan di pohonnya supaya ikut bergeser
+			table.insert(parts, part)
+		end
+	end
+	for _, part in parts do
+		if not part:IsA("BasePart") or part:GetAttribute("Skin") then
 			continue
 		end
 		local isBlock = part:IsA("Part") and part.Shape == Enum.PartType.Block

@@ -5,7 +5,8 @@
 -- `nama` = kunci TARGETS di bawah ("Fortress", "ThreePalms", ...). Push satu layout tidak menyentuh layout lain.
 -- Saat Play geserannya langsung dipakai tanpa pull (Shared/Design/LivePlans); pull hanya supaya masuk repo & git.
 -- Kontrak: Workspace.Design.<nama> > Part "Ground" (acuan letak), Folder "Blocks", "Decor", satu Folder per jenis penanda
---   (Gates, Enemy, ...), dan "Look" = model jadi yang terkunci, hanya untuk dilihat.
+--   (Gates, Enemy, ...), dan "Look" = model jadi yang terkunci, hanya untuk dilihat. <nama> berupa Folder, bukan Model, supaya
+--   satu klik memilih satu benda. Pulau berpotongan: isi Blocks = Model per potongan (balok tembus pandang + mesh "Skin").
 
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,6 +16,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local PlanRead = require(ReplicatedStorage.Shared.Design.PlanRead)
+local PieceParts = require(ServerScriptService.GameServer.World.PieceParts)
 local WorldLabel = require(ServerScriptService.GameServer.World.WorldLabel)
 local PlanParts = require(script.PlanParts)
 
@@ -152,7 +154,8 @@ local function addLook(target: Target, parent: Instance, hidden: { Instance })
 	end
 	local look = source:Clone()
 	look.Name = "Look"
-	for _, name in { "Decor", "Tidy" } do -- tanaman punya Folder sendiri; Tidy baru tampil setelah Beacon menyala
+	-- Tanaman & potongan punya Folder sendiri; Tidy baru tampil setelah Beacon menyala.
+	for _, name in { "Decor", "Tidy", "Pieces" } do
 		local extra = look:FindFirstChild(name)
 		if extra then
 			extra:Destroy()
@@ -174,6 +177,67 @@ local function addLook(target: Target, parent: Instance, hidden: { Instance })
 	end
 end
 
+local function flatDistance(a: BasePart, b: Vector3): number
+	return ((a.Position - b) * Vector3.new(1, 0, 1)).Magnitude
+end
+
+-- Balok + meshnya dalam satu Model, jadi satu klik menggeser keduanya. Ruas pohon ikut balok utamanya yang terdekat.
+local function groupPieces(plan: any, parts: { BasePart }, pieces: Instance, parent: Instance)
+	local groups: { [string]: { Model } } = {}
+	for index, entry in plan.Blocks do
+		local piece = entry.Piece and pieces:FindFirstChild(entry.Piece)
+		if piece and piece:GetAttribute("Anchor") == entry.Name then
+			local group = Instance.new("Model")
+			group.Name = entry.Name
+			parts[index].Parent = group
+			group.PrimaryPart = parts[index]
+			PieceParts.attach(pieces, entry, parts[index], group)
+			for _, mesh in group:GetChildren() do
+				if mesh:IsA("MeshPart") then
+					mesh:SetAttribute("Skin", true)
+				end
+			end
+			group.Parent = parent
+			groups[entry.Piece] = groups[entry.Piece] or {}
+			table.insert(groups[entry.Piece], group)
+		end
+	end
+	for index, entry in plan.Blocks do
+		local part = parts[index]
+		local best, distance = nil, math.huge
+		for _, group in groups[entry.Piece or ""] or {} do
+			local away = flatDistance(part, (group.PrimaryPart :: BasePart).Position)
+			if away < distance then
+				best, distance = group, away
+			end
+		end
+		if best then
+			part.Parent = best
+		end
+	end
+end
+
+-- Kolisi palem kecil (balok "SmallPalm*") dititipkan di pohon terdekat, supaya ikut saat pohonnya digeser.
+local function hostSmallPalms(plan: any, parts: { BasePart }, decor: Instance)
+	local host: Instance? = nil
+	for index, entry in plan.Blocks do
+		if entry.Name == "SmallPalmTrunk" then
+			local distance = math.huge
+			for _, tree in decor:GetChildren() do
+				if tree:IsA("Model") and tree.Name:find("Palm") then
+					local away = flatDistance(parts[index], tree:GetPivot().Position)
+					if away < distance then
+						host, distance = tree, away
+					end
+				end
+			end
+		end
+		if host and entry.Name:find("^SmallPalm") then
+			parts[index].Parent = host
+		end
+	end
+end
+
 function DesignTools.push(name: string, force: boolean?)
 	local target, plan = targetOf(name)
 	local top = target.Top
@@ -189,13 +253,15 @@ function DesignTools.push(name: string, force: boolean?)
 	clear("Sea")
 	slab("Sea", SEA_SIZE, CFrame.new(SEA_CENTER + Vector3.new(0, SEA_LEVEL, 0)), SEA_COLOR, root())
 
-	local design = Instance.new("Model")
+	local design = Instance.new("Folder")
 	design.Name = name
 	local ground = slab("Ground", target.Size, top, Config.FortressLayout.Tones.Beach, design)
 	WorldLabel.create(ground, `{name} Layout (edit here)`, TITLE)
 	local blocks = folder("Blocks", design)
+	local parts: { BasePart } = {}
 	for index, entry in plan.Blocks do
-		PlanParts.block(top, entry, index, target.Tones).Parent = blocks
+		parts[index] = PlanParts.block(top, entry, index, target.Tones)
+		parts[index].Parent = blocks
 	end
 	for group, color in target.Markers do
 		local holder = folder(group, design)
@@ -215,8 +281,19 @@ function DesignTools.push(name: string, force: boolean?)
 			copy.Parent = decor
 		end
 	end
-	local hidden = blocks:GetChildren()
-	table.insert(hidden, ground)
+	local source = asset(target.Asset)
+	local pieces = source and source:FindFirstChild("Pieces")
+	local hidden: { Instance } = { ground }
+	for index, entry in plan.Blocks do
+		-- Balok tambahan user tidak punya potongan: tetap terlihat polos.
+		if not pieces or entry.Piece or Config.IslandPlans.Core.Hidden[entry.Name] then
+			table.insert(hidden, parts[index])
+		end
+	end
+	if pieces then
+		groupPieces(plan, parts, pieces, blocks)
+		hostSmallPalms(plan, parts, decor)
+	end
 	addLook(target, design, hidden)
 	design:SetAttribute("HasDecor", next(templates) ~= nil)
 	design:SetAttribute("PlanStamp", PlanRead.stamp(plan))

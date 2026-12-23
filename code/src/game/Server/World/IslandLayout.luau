@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local AssetStore = require(ReplicatedStorage.Shared.Utils.AssetStore)
+local PieceParts = require(script.Parent.PieceParts)
 local PlanBlocks = require(script.Parent.PlanBlocks)
 local PlanCore = require(script.Parent.PlanCore)
 
@@ -62,10 +63,15 @@ local function addPlants(plan: any, top: CFrame, parent: Instance)
 	end
 end
 
-local function addModel(model: Model, plan: any, top: CFrame, island: Model)
+local function addModel(model: Model, plan: any, top: CFrame, skins: Instance, island: Model)
 	local clone = model:Clone()
 	clone.Name = "Model"
+	local pieces = clone:FindFirstChild("Pieces")
+	if pieces then
+		pieces:Destroy()
+	end
 	clone:PivotTo(top)
+	skins.Parent = clone
 	addPlants(plan, top, clone)
 	clone.Parent = island
 end
@@ -102,8 +108,13 @@ function IslandLayout.build(island: Model, prefabId: string, named: boolean?)
 	folder.Name = "Layout"
 	ground.Color = PlansConfig.Tones.Rock
 	ground.Material = Enum.Material.SmoothPlastic
-	-- Balok digeser user sejak modelnya dibuat: tampilkan layout polosnya (Shared/Design/LivePlans).
-	local model = if plan.Edited then nil else AssetStore.find(`Island_{prefabId}`)
+	local model = AssetStore.find(`Island_{prefabId}`)
+	local pieces = model and model:FindFirstChild("Pieces")
+	if plan.Edited and not pieces then
+		model = nil -- model menyatu tidak bisa mengikuti balok yang digeser user: tampilkan layout polosnya
+	end
+	local skins = Instance.new("Folder")
+	skins.Name = "Skins"
 	local cores = Instance.new("Folder")
 	cores.Name = "Core"
 	if model then
@@ -115,9 +126,10 @@ function IslandLayout.build(island: Model, prefabId: string, named: boolean?)
 			part.CanCollide = false
 		end
 		if model then
+			local covered = not pieces or PieceParts.attach(pieces, block, part, skins)
 			if PlansConfig.Core.Hidden[block.Name] then
 				PlanCore.hide(part)
-			else
+			elseif covered then -- balok baru tanpa potongan tetap tampil polos
 				PlanCore.addCore(part, block.Shape == "Ramp", PlansConfig.Core, cores)
 			end
 		elseif block.Tone == "Grass" and block.Size.Y > PlansConfig.Cap.MinHeight then
@@ -129,7 +141,7 @@ function IslandLayout.build(island: Model, prefabId: string, named: boolean?)
 	folder.Parent = island
 	if model then
 		cores.Parent = island
-		addModel(model, plan, top, island)
+		addModel(model, plan, top, skins, island)
 	else
 		local plants = Instance.new("Folder")
 		plants.Name = "Plants"

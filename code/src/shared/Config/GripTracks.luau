@@ -96,25 +96,25 @@ local tracks: { [string]: Track } = {
 		Offset = CFrame.new(-0.098, -0.034, 0.952, 0.785, -0.619, 0, 0.619, 0.785, -0, -0, 0, 1),
 		Keys = { { 0, 1 }, { 3.2, 1 } },
 	},
-	["rbxassetid://137472151705904"] = { -- CaptainsGreatswordLeap
-		Offset = CFrame.new(0.15, -0.088, 0.954, 0.62, 0.785, 0, -0.785, 0.62, -0, -0, -0, 1),
-		Keys = { { 0, 1 }, { 2.05, 1 } },
+	["rbxassetid://107870331921633"] = { -- CaptainsGreatswordLeap_v6
+		Offset = CFrame.new(-0.098, -0.034, 0.998, 0.785, -0.619, -0, 0.619, 0.785, -0, 0, 0, 1),
+		Keys = { { 0, 1 }, { 1.95, 1 } },
 	},
-	["rbxassetid://96987292716279"] = { -- CaptainsGreatswordSlash
-		Offset = CFrame.new(-0.115, -0.042, 0.956, 0.731, -0.682, 0, 0.682, 0.731, -0, 0, 0, 1),
+	["rbxassetid://130547002471441"] = { -- CaptainsGreatswordSlash2_v6
+		Offset = CFrame.new(-0.098, -0.033, 0.817, 0.785, -0.619, -0, 0.619, 0.785, -0, 0, 0, 1),
+		Keys = { { 0, 1 }, { 1.3, 1 } },
+	},
+	["rbxassetid://112454862579234"] = { -- CaptainsGreatswordSlash3_v6
+		Offset = CFrame.new(-0.098, -0.034, 0.954, 0.785, -0.619, 0, 0.619, 0.785, -0, -0, 0, 1),
 		Keys = { { 0, 1 }, { 1.65, 1 } },
 	},
-	["rbxassetid://77967444297682"] = { -- CaptainsGreatswordSlash2
-		Offset = CFrame.new(-0.074, -0.296, 0.952, -0.831, -0.556, -0, 0.556, -0.831, 0, -0, -0, 1),
-		Keys = { { 0, 1 }, { 1.5, 1 } },
+	["rbxassetid://77682894761660"] = { -- CaptainsGreatswordSlash_v6
+		Offset = CFrame.new(-0.098, -0.034, 0.809, 0.785, -0.619, -0, 0.619, 0.785, -0, 0, 0, 1),
+		Keys = { { 0, 1 }, { 1.4, 1 } },
 	},
-	["rbxassetid://92656785067388"] = { -- CaptainsGreatswordSlash3
-		Offset = CFrame.new(0.155, -0.132, 0.953, 0.282, 0.959, 0, -0.959, 0.282, -0, -0, -0, 1),
-		Keys = { { 0, 1 }, { 1.8, 1 } },
-	},
-	["rbxassetid://88892538979439"] = { -- CaptainsGreatswordSweep
-		Offset = CFrame.new(-0.142, -0.222, 0.952, -0.317, -0.948, 0, 0.948, -0.317, 0, 0, 0, 1),
-		Keys = { { 0, 1 }, { 1.55, 1 } },
+	["rbxassetid://136645332289873"] = { -- CaptainsGreatswordSweep_v6
+		Offset = CFrame.new(-0.098, -0.034, 0.886, 0.785, -0.619, -0, 0.619, 0.785, -0, 0, 0, 1),
+		Keys = { { 0, 1 }, { 1.35, 1 } },
 	},
 	["rbxassetid://118888381980237"] = { -- CaptainsGreatswordWalk
 		Offset = CFrame.new(-0.098, -0.034, 0.952, 0.785, -0.619, -0, 0.619, 0.785, -0, 0, 0, 1),

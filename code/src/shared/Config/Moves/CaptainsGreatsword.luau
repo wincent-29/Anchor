@@ -1,6 +1,6 @@
 --!strict
 -- Captain's Greatsword: 3 pukulan beruntun (sapuan, sapuan balik, hantaman dari atas kepala), Lion Leap (salto lalu
--- membanting), Mastery Tier 4 (tekan lagi = sapuan mendatar). Waktu = assets/animations/source/tool_clips.py; bila diubah
+-- membanting), Mastery Tier 4 (tekan lagi = sapuan mendatar). Waktu = assets/animations/stage/clips/; bila diubah
 -- di sini, klipnya harus dibuat ulang. Tinggi salto ada di animasi, jadi Motion tidak memakai Rise.
 
 local function cue(id: number, volume: number)
@@ -11,6 +11,7 @@ return {
 	Grip = CFrame.new(0, -0.158, -0.7), -- digenggam di tengah gagang (= HOLD di pose_check.py), supaya pommel tidak menembus perut
 	Idle = "rbxassetid://86992317292744",
 	Walk = "rbxassetid://118888381980237",
+	Stride = "rbxassetid://124636069151777",
 	Air = "rbxassetid://129539122245403",
 	Combo = { "Slash", "Slash2", "Slash3" },
 	ComboReset = 0.3,
@@ -24,10 +25,10 @@ return {
 
 	Moves = {
 		Slash = {
-			Animation = "rbxassetid://96987292716279",
+			Animation = "rbxassetid://77682894761660",
 			Length = 1.4,
 			FadeIn = 0.1,
-			Walk = false,
+			Walk = true,
 			LockAt = 0.44,
 			CancelAt = 0.95,
 			Motion = { { From = 0.5, To = 0.76, Distance = 3.5, Ease = 1.6 } },
@@ -46,10 +47,10 @@ return {
 		},
 		-- Sapuan balik kiri ke kanan: lebih cepat keluar karena badan sudah terputar.
 		Slash2 = {
-			Animation = "rbxassetid://77967444297682",
+			Animation = "rbxassetid://130547002471441",
 			Length = 1.3,
 			FadeIn = 0.08,
-			Walk = false,
+			Walk = true,
 			LockAt = 0.34,
 			CancelAt = 0.86,
 			Motion = { { From = 0.4, To = 0.62, Distance = 3, Ease = 1.6 } },
@@ -68,10 +69,10 @@ return {
 		},
 		-- Penutup: hantaman lurus ke tanah. Lebih sempit, tetapi paling sakit dan paling lama membuat musuh terhuyung.
 		Slash3 = {
-			Animation = "rbxassetid://92656785067388",
+			Animation = "rbxassetid://112454862579234",
 			Length = 1.65,
 			FadeIn = 0.08,
-			Walk = false,
+			Walk = true,
 			LockAt = 0.54,
 			CancelAt = 1.3,
 			Motion = { { From = 0.58, To = 0.8, Distance = 3.5, Ease = 1.6 } },
@@ -90,7 +91,7 @@ return {
 			},
 		},
 		Leap = {
-			Animation = "rbxassetid://137472151705904",
+			Animation = "rbxassetid://107870331921633",
 			Length = 1.95,
 			FadeIn = 0.1,
 			Walk = false,
@@ -113,9 +114,9 @@ return {
 			Recast = { From = 1, To = 1.5, Move = "Sweep", MinTier = 4 },
 		},
 		Sweep = {
-			Animation = "rbxassetid://88892538979439",
+			Animation = "rbxassetid://136645332289873",
 			Length = 1.35,
-			FadeIn = 0.08,
+			FadeIn = 0.12,
 			Walk = false,
 			LockAt = 0.36,
 			CancelAt = 1,
@@ -156,10 +157,10 @@ return {
 			Slash2Swing = 0.41,
 			Slash2Step = 0.56,
 			Slash3Swing = 0.6,
-			Slash3Land = 0.78,
+			Slash3Land = 0.81,
 			LeapPush = 0.36,
 			LeapFall = 0.74,
-			LeapLand = 0.96,
+			LeapLand = 0.98,
 			LeapShake = 1,
 			LeapDebris = 1.06,
 			SweepDrag = 0.04,

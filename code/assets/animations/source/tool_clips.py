@@ -115,9 +115,9 @@ def attacks():
 NAMES = ('BoardingAxeSwing1', 'BoardingAxeSwing2', 'BoardingAxeSwing3', 'BoardingAxeCleaveDown', 'DualDaggerSlashR', 'DualDaggerSlashL', 'BoardingPikeThrust', 'CaptainsGreatswordSlash', 'CaptainsGreatswordSlash2', 'CaptainsGreatswordSlash3', 'CaptainsGreatswordLeap', 'CaptainsGreatswordSweep')
 
 def aim_pose():   # membidik (Blunderbuss): lengan & dada dari pose siap tembak klip Shoot, ditahan
-    d = json.load(open(f'{HERE}/../BlunderbussShoot.json')); f = min(d['frames'], key=lambda f: abs(f['t'] - AIM_AT)); W = {n: (np.array(m)[:, :3], np.array(m)[:, 3]) for n, m in f['W'].items()}; I = (np.eye(3), np.zeros(3))
+    d = json.load(open(f'{HERE}/../BlunderbussShoot_v6.json')); f = min(d['frames'], key=lambda f: abs(f['t'] - AIM_AT)); W = {n: (np.array(m)[:, :3], np.array(m)[:, 3]) for n, m in f['W'].items()}; I = (np.eye(3), np.zeros(3))
     T = {n: W.get(J[n][0], I)[0].T @ W[n][0] for n in W}; save('BlunderbussAim', [dict(t=t, pelvis=f['pelvis'], W=W, T=T, two=1.) for t in (0, .5, 1.)], True, ARMS, prio=3)
-AIM_AT = .0
+AIM_AT = 1.2   # detik klip Shoot yang pinggulnya sama dengan Idle
 def held(t):   # satu pose bersih (tanpa gerak) -> lengan di ruang dada
     import pose_kit as k; keep, k.save = k.save, lambda *a, **b: None; W = clip(t + 'Held', [(0, IDLE[t], line), (.2, IDLE[t], line)], OFF(t), tool=t, loop=t != 'Blunderbuss')[5]['W']; k.save = keep; r, c = W['UpperTorso']
     return {n: (r.T @ W[n][0], r.T @ (W[n][1] - c)) for n in ARMS if n not in ('UpperTorso', 'Head')}

@@ -23,7 +23,7 @@ rows = []
 for n, i in sorted(IDS.items()):
     src = n[:-3] + 'Idle' if n.endswith('Air') else n
     if src.startswith(('DualDagger', 'Tool')): continue
-    r = track('BlunderbussShoot' if n == 'BlunderbussAim' else src)
+    r = track('BlunderbussShoot_v6' if n == 'BlunderbussAim' else src)
     if r and n == 'BlunderbussAim': r = (r[0], r[1], [(0, 1)], r[3])   # pose siap tembak, ditahan
     if r is None: continue
     p, q, keys, slip = r; print(f'{n:28} geser {slip:.2f}', len(keys), 'titik'); num = lambda v: f'{v:.3f}'.rstrip('0').rstrip('.').replace('-0', '-0') or '0'

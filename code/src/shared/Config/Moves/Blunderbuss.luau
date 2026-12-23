@@ -1,6 +1,6 @@
 --!strict
 -- Blunderbuss (ranged, Tier dasar 1). Tembakan kerucut: makin jauh makin lebar & makin lemah. Tipe: Config/Moves/init.
--- Waktu = BEAT di assets/animations/source/blunderbuss_moves.py. Damage tembakan biasa: ToolsConfig (Ranged.Damage).
+-- Waktu = BEAT di assets/animations/stage/clips/Blunderbuss*_v6.py. Damage tembakan biasa: ToolsConfig (Ranged.Damage).
 -- Mastery (Tier 4) = 2 stack Powder Kick. Semua angka usulan *(AI)*.
 
 local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
@@ -126,8 +126,9 @@ table.insert(
 return {
 	Idle = "rbxassetid://91830471344160",
 	Walk = "rbxassetid://134903522138573",
+	Stride = "rbxassetid://124636069151777",
 	Air = "rbxassetid://91357210896470",
-	Aim = "rbxassetid://102165389594524", -- lengan saja: selama membidik (tombol Aim)
+	Aim = "rbxassetid://71813410524767", -- lengan saja: selama membidik (tombol Aim)
 	Combo = { "Shoot" },
 	ComboReset = 1,
 
@@ -141,14 +142,15 @@ return {
 	},
 
 	Moves = {
-		-- Tembak lalu isi ulang; hanya badan atas, jadi kaki tetap berjalan.
+		-- Kaki terkunci selama menembak & hentakan, lalu boleh melangkah lagi sambil mengisi ulang.
 		Shoot = {
-			Animation = "rbxassetid://116262959592596",
+			Animation = "rbxassetid://75835091595707",
 			Length = 1.5,
 			FadeIn = 0.04,
 			Walk = true,
 			LockAt = 1.5, -- badan terus mengikuti bidikan selama mengisi ulang
 			CancelAt = 1.4,
+			LegsFreeAt = 0.55,
 			SkillCancelAt = 0.38, -- Powder Kick boleh memotong isi ulang
 			Motion = {},
 			Hits = {
@@ -172,7 +174,7 @@ return {
 			},
 		},
 		PowderKick = {
-			Animation = "rbxassetid://80482468259421",
+			Animation = "rbxassetid://139110097163660",
 			Length = 1.35,
 			FadeIn = 0.05,
 			Walk = false,
@@ -201,8 +203,8 @@ return {
 
 	Effects = {
 		Times = {
-			Shoot = { Pan = 0.01, Fire = 0.06, Shake = 0.13, Wisp = 0.2, Reload = 0.52 },
-			PowderKick = { Dig = 0.16, Pan = 0.26, Fire = 0.34, Shake = 0.42, Wisp = 0.5, Land = 0.76 },
+			Shoot = { Pan = 0.01, Fire = 0.06, Shake = 0.13, Wisp = 0.2, Reload = 0.6 },
+			PowderKick = { Dig = 0.12, Pan = 0.26, Fire = 0.34, Shake = 0.42, Wisp = 0.5, Land = 0.9 },
 		},
 		Color = ORANGE, -- lampu & cap cahaya
 		Shots = {

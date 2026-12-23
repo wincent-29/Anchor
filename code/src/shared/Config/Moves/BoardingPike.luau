@@ -1,6 +1,6 @@
 --!strict
 -- Boarding Pike: tusukan terjauh tapi sempit + skill Charge Forth (lari menusuk, musuh terbawa di ujung tombak).
--- Waktu = BEAT di assets/animations/source/boarding_pike_moves.py. Perilaku khusus: Server/Moves/BoardingPike.
+-- Waktu = BEAT di assets/animations/stage/clips/BoardingPike*_v6.py. Perilaku khusus: Server/Moves/BoardingPike.
 
 local RUN = { From = 0.45, To = 1.07 }
 local SHOVE = 0.97
@@ -8,6 +8,7 @@ local SHOVE = 0.97
 return {
 	Idle = "rbxassetid://77724032332806",
 	Walk = "rbxassetid://113785470408335",
+	Stride = "rbxassetid://124636069151777",
 	Air = "rbxassetid://132781489517212",
 	Combo = { "Thrust" },
 	ComboReset = 0.6,
@@ -21,9 +22,10 @@ return {
 
 	Moves = {
 		Thrust = {
-			Animation = "rbxassetid://104175407560705",
+			Animation = "rbxassetid://82688402934344",
 			Length = 1.15,
-			Walk = false,
+			FadeIn = 0.12, -- tusukan beruntun: tombak tidak menoleh jauh ke pose siaga
+			Walk = true,
 			LockAt = 0.35,
 			CancelAt = 0.85,
 			SkillCancelAt = 0.8,
@@ -43,7 +45,7 @@ return {
 		},
 		-- Diketuk = ±17 studs. Ditahan = langkah larinya diulang, tiap ulangan ±8,6 studs (maks ±34).
 		ChargeForth = {
-			Animation = "rbxassetid://73802239795203",
+			Animation = "rbxassetid://113646684122049",
 			Length = 1.85,
 			Walk = false,
 			LockAt = 0.42,
@@ -113,15 +115,15 @@ return {
 		-- Kapan (detik klip). Desiran dimulai sedikit lebih awal: puncaknya jatuh di saat kena.
 		At = {
 			ThrustSound = 0.36,
-			ThrustTrailOn = 0.44,
-			ThrustTrailOff = 0.57,
+			ThrustTrailOn = 0.4,
+			ThrustTrailOff = 0.52,
 			ThrustDust = 0.47,
 			Brace = 0.28,
 			Run = RUN.From,
 			ShoveSound = 0.88,
 			Shove = SHOVE,
 			ShoveEnd = 1.1,
-			Brake = 1.17,
+			Brake = 1.08,
 		},
 
 		Steel = Color3.fromRGB(232, 236, 240),

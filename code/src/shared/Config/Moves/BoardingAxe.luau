@@ -72,7 +72,7 @@ return {
 		},
 		-- Diangkat ke atas bahu lalu dihantam ke tanah: lebih sempit, lebih sakit.
 		Swing3 = {
-			Animation = "rbxassetid://118189660504043",
+			Animation = "rbxassetid://133984670361114",
 			Length = 1.3,
 			FadeIn = 0.16,
 			FadeOut = 0.3,
@@ -94,7 +94,7 @@ return {
 			},
 		},
 		CleaveDown = {
-			Animation = "rbxassetid://90558415678083",
+			Animation = "rbxassetid://91413058262109",
 			Length = 1.4,
 			FadeIn = 0.1,
 			FadeOut = 0.3,

@@ -20,7 +20,7 @@ EDGE = dict(BoardingAxe='one', CaptainsGreatsword='both', DualDagger='both')   #
 TWO = ('BoardingAxe', 'BoardingPike', 'CaptainsGreatsword')   # tangan kiri menjangkau gagang di depan badan: sikunya boleh sedikit lebih naik
 BACK = 15   # senjata yang dipikul: bilah maks menyerong sejauh ini (derajat, dilihat dari ATAS) dari lurus ke belakang. User 2026-12-23: "terlalu menyamping, kalo secara realistis pasti gaenak"
 # Hantaman dari atas kepala: bilah jatuh TEGAK LURUS di tengah badan (user 2026-12-23: "miring, ga sesuai dengan orang waktu ngayun kebawah"; klip lama 20-28 derajat ke kanan)
-SLAM = ('CaptainsGreatswordSlash3', 'CaptainsGreatswordLeap', 'BoardingAxeCleaveDown'); STRAIGHT = dict(arah=8, ujung=1., jalur=2.2, dada=30)   # arah bilah & letak ujung saat menghantam, simpangan ujung selama turun (stud), puntiran dada (derajat)
+SLAM = ('CaptainsGreatswordSlash3', 'CaptainsGreatswordLeap', 'BoardingAxeCleaveDown', 'BoardingAxeSwing3'); STRAIGHT = dict(arah=8, ujung=1., jalur=2.2, dada=30)   # arah bilah & letak ujung saat menghantam, simpangan ujung selama turun (stud), puntiran dada (derajat)
 GUARD = dict(CaptainsGreatsword=(-1.15, -1.75))   # letak pelindung tangan di sepanjang senjata
 LIMIT = dict(diam=.13, rapat=.2, serang=.17, bahu=.26, lengan=.32, bilah=35, sentak=50, tanah=-.7, siku=60, goyah=12)   # siku = lengan atas terangkat dari badan (derajat) saat Idle/Walk; diam = Idle/Walk; bahu = tempat senjata bersandar; lengan = lengan/tangan ke badan saat menyerang (rapat seperti ketiak)
 if 'bpy' in sys.modules or '--dump' in sys.argv:

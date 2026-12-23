@@ -1,8 +1,7 @@
 # Model pulau Main Game dari Config/Plans/<Nama>Plan (dipakai semua pulau; aturan: vault Island_SOP bagian 4).
 # Jalankan: blender --background --python island_model.py -- <folder keluar> <folder kerja: *.py + tex2/> <folder Config> <Id prefab> <Nama plan> [shot|check]
 # Koordinat = relatif pusat permukaan tanah pulau. Balok plan tetap menjadi kolisi & inti yang terlihat (World/PlanCore);
-# mesh membungkusnya. Satu balok = satu potongan (kunci `Piece`, diisi tools/plan_pieces.py) supaya user bisa menggesernya;
-# hanya Ground & Path yang diam. Pasang di Studio: assets/generators/Island.luau.
+# mesh membungkusnya. Pasang di Studio: assets/generators/Island.luau.
 import sys; AV=sys.argv[sys.argv.index('--')+1:]; sys.path.insert(0,AV[1])
 exec(open(f'{AV[1]}/common.py',encoding='utf8').read())
 import luau_config
@@ -26,6 +25,9 @@ SCALE=dict(Rock=26.,RockDark=26.,Grass=14.,Sand=16.)
 def stone(k,c,yaw,h,ch=.3,g='Rock'):
     n=len(k.f[g]);block(k,g,-h[0],h[0],-h[1],h[1],-h[2],h[2],0,min(ch,min(h)*.6),SCALE[g]);R=rot(yaw);c=V(c)
     k.f[g][n:]=[([R@p+c for p in q],u,s) for q,u,s in k.f[g][n:]]
+def area(p):   # satu mesh per wilayah, supaya yang jauh tidak ikut digambar
+    if abs(p.x)<34 and abs(p.z)<34:return 'Center'
+    return ('Back' if p.z>0 else 'Front')+('Right' if p.x>0 else 'Left')
 # batu: pelat besar berlapis dengan bevel tebal (Ref_World 03). Lapisan atas tidak boleh lebih kecil dari inti (0,2).
 def strata(k,b,top,g,flat=True):   # flat = bisa dipijak (tepi air, teras); selain itu batu tinggi bebas
     r=k.r;p=V(b['Position']);W,_,D=b['Size'];yaw=b.get('Yaw') or 0;R=rot(yaw);base=p.y;y1=top;long=max(W,D);ax=0 if W>=D else 2;first=True
@@ -47,13 +49,20 @@ def stairs(k,b):   # undakan batu; rata-rata tingginya sama dengan tanjakan koli
     for i in range(n):
         y=(i+.5)*r+.02;z0=-L/2+i*d;w=W/2+(.12 if i%2 else .34)
         stone(k,R@V((0,(y-1.5)/2,z0+d*.5+.45))+o,b.get('Yaw'),(w,(y+1.5)/2,d/2+.65),.13)
+def covered(x,z):   # tertutup balok lain yang lebih tinggi
+    for b in BL:
+        if b.get('Shape') or 'Palm' in b['Name'] or b['Position'][1]+b['Size'][1]<.25:continue
+        p=rot(-(b.get('Yaw') or 0))@V((x-b['Position'][0],0,z-b['Position'][2]))
+        if abs(p.x)<b['Size'][0]/2-.6 and abs(p.z)<b['Size'][2]/2-.6:return True
+    return False
 def pave(k):   # lantai batu Y 0: pelat besar tak beraturan
     r=k.r;W,D=GR[0],GR[2];nz=round(D/12)
     for j in range(nz):
         z0,z1=-D/2+D*j/nz,-D/2+D*(j+1)/nz;x=-W/2
         while x<W/2-1:
             q=min(x+r.uniform(12,21),W/2);q=W/2 if W/2-q<6 else q
-            stone(ks('Ground'),((x+q)/2,-.29,(z0+z1)/2),0,((q-x)/2-.05,.31,(z1-z0)/2-.05),.16)   # penuh: balok di atasnya bisa digeser
+            P=[(x+(q-x)*u/6,z0+(z1-z0)*w/6) for u in range(7) for w in range(7)]
+            if not all(covered(*p) for p in P):stone(ks('Ground'),((x+q)/2,-.29,(z0+z1)/2),0,((q-x)/2-.05,.31,(z1-z0)/2-.05),.16)
             x=q
 def trunk(k,P):   # P = ruas plan; batang palem raksasa bergelang, pangkal melebar
     base=V(P[0]['Position']);pts=[base-V((0,1,0))]+[V(b['Position'])+V((0,b['Size'][1]/2,0)) for b in P];e=P[-1];pts.append(V(e['Position'])+V((0,e['Size'][1]+.4,0)));rad=[b['Size'][0]*.53 for b in P]
@@ -88,21 +97,20 @@ def crown(name,c,size,yaw):   # tajuk: dua lapis pelepah kit AO
                 if v==3:P=P[:3]
                 m=sum(P,V())/len(P)-q;k.face('Bark',P,[(.86+.05*math.sin(j),.75+.05*math.cos(j)) for j in range(len(P))],m,True)
 # ---------- susun ----------
-pave(ks('Ground'));palms=0;ANCHOR={}
-for i,b in enumerate(BL):
-    n=b['Name'];p=V(b['Position']);top=p.y+b['Size'][1]+.02;t=b.get('Tone');ID_=b.get('Piece')
-    if not ID_ or ID_ in ANCHOR:continue   # ruas palem & salinan memakai potongan yang sama
-    ANCHOR[ID_]=b;k=ks(ID_)
+pave(ks('Ground'));i=0;palms=0
+while i<len(BL):
+    b=BL[i];n=b['Name'];p=V(b['Position']);top=p.y+b['Size'][1]+.02;t=b.get('Tone');k=ks(area(p))
     if n=='PalmTrunk':
-        P=[b]+[q for q in BL[i+1:i+5]];palms+=1;name=ID_;c=trunk(ks(name),P);crown(name,c,1.35+P[0]['Size'][0]*.16,palms*50)
+        P=[b]+[q for q in BL[i+1:i+5]];palms+=1;name=f'Palm{palms}';c=trunk(ks(name),P);crown(name,c,1.35+P[0]['Size'][0]*.16,palms*50)
     elif b.get('Shape')=='Ramp':stairs(k,b)
     elif n=='Pad':grass(k,b,top,b['Size'][1]+.4,.3)
     elif t=='Grass':
         q=dict(b);strata(k,q,top-1.38,'Rock');grass(k,b,top,1.42,.62)
     elif t in('Rock','RockLight','RockDark'):
-        tall=n in('Peak','Corner','BendRock','Boulder') and b['Size'][1]>2.5;q=k;green=tall and n!='Boulder' and top>5
+        tall=n in('Peak','Corner','BendRock','Boulder') and b['Size'][1]>2.5;q=ks('Peak') if n=='Peak' else k;green=tall and n!='Boulder' and top>5
         strata(q,b,top-(1.2 if green else 0),'RockDark' if t=='RockDark' else 'Rock',not tall)
         if green:grass(q,dict(b,Tone='Grass',Yaw=(b.get('Yaw') or 0)+1),top+.05,1.3,.75)   # puncak berumput
+    i+=1
 # batu pijakan dari ujung tangga ke Beacon
 k=ks('Path')
 for b in BL:
@@ -112,7 +120,7 @@ for b in BL:
         q=a+d.normalized()*(j*3.3)+V((k.r.uniform(-.5,.5),0,k.r.uniform(-.5,.5)))
         if any(x['Name']=='Boulder' and math.hypot(x['Position'][0]-q.x,x['Position'][2]-q.z)<5 for x in BL):continue
         stone(k,q+V((0,-.12,0)),math.degrees(math.atan2(d.x,d.z))+k.r.uniform(-12,12),(k.r.uniform(1.5,2.1),.28+.04*(j%2),k.r.uniform(1.1,1.4)),.1)
-for k in KS.values():   # alas lantai & kaki batu di dasar laut tidak pernah terlihat
+for k in KS.values():   # alas yang tidak pernah terlihat dibuang
     for g in k.f:k.f[g]=[f for f in k.f[g] if max(p.y for p in f[0])>(-13.6 if k.n!='Ground' else -.55)]
     k.done()
 # ---------- pemeriksaan: mesh + inti (sama dengan World/IslandLayout) ----------
@@ -139,15 +147,6 @@ if MODE=='shot':   # pratinjau dengan tanaman, Beacon, dan laut
     print('TRIS',sum(len(o.data.polygons) for o in mine),{o.name:len(o.data.polygons) for o in mine})
     V_=[((-105,48,-150),(0,8,5),24),((-14,6,-66),(-4,12,10),20),((135,60,120),(0,8,15),24),((-22,13,-12),(8,14,34),18)]
     shots(NAME+'_',V_ if len(AV)<7 else [V_[int(i)] for i in AV[6]],water=-4,res=(1000,560));sys.exit()
-# Tiap potongan dipindah ke titik asal: pusat baloknya = (0, 0, 0), tanpa putaran.
-pieces={}
-for o in mine:
-    b=ANCHOR.get(o.name.split('_')[0].rstrip('AB'))
-    if not b:continue
-    c=V(b['Position'])+V((0,b['Size'][1]/2,0));o.data.transform(Matrix.Rotation(-math.radians(b.get('Yaw') or 0),4,'Z')@Matrix.Translation((-c.x,c.z,-c.y)))
-    pieces[b['Piece']]=dict(Anchor=b['Name'],Size=b['Size'] if isinstance(b['Size'],(list,tuple)) else list(b['Size']))
-json.dump(pieces,open(f'{SCR}/{NAME}_pieces.json','w'))
-print('POTONGAN',len(pieces),'{ '+', '.join(f'{k} = {{ "{v["Anchor"]}", {v["Size"][0]}, {v["Size"][1]}, {v["Size"][2]} }}' for k,v in pieces.items())+' }')
 info_=info(mine);json.dump(info_,open(f'{SCR}/{NAME}.json','w'));print('PULAU',sum(q['tris'] for q in info_.values()),len(info_),{a:b['tris'] for a,b in info_.items()})
 for o in list(bpy.data.objects):
     if o not in mine:bpy.data.objects.remove(o)

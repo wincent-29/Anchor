@@ -19,13 +19,12 @@ export type Block = {{
 	Yaw: number?,
 	Tone: string?, -- kunci Tones di LayoutConfig (bawaan "Wall")
 	Label: string?, -- tulisan di atas blok
-	Piece: string?, -- potongan model 3D-nya (Assets.Island_<Id>.Pieces); ruas satu pohon berbagi potongan
 }}
 export type Decor = {{ Name: string, Position: Vector3, Yaw: number?, Scale: number? }}
 
 return {{
 '''
-KEYS = ('Name', 'Shape', 'Size', 'Position', 'Yaw', 'Scale', 'Tone', 'Label', 'Piece')
+KEYS = ('Name', 'Shape', 'Size', 'Position', 'Yaw', 'Scale', 'Tone', 'Label')
 LISTS = {'Blocks': 'Block', 'Decor': 'Decor'}
 
 def num(v):

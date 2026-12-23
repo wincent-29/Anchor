@@ -1,13 +1,12 @@
 -- Perakit model pulau (semua pulau ber-Plan). Dijalankan di mode Edit pada Main Game, sesudah aset hasil
 -- source/island_model.py dimasukkan ke Workspace dengan nama "IslandKit". Ganti PREFAB dulu.
 -- Bukan skrip game. Hasil: ServerStorage.Assets["Island_<PREFAB>"] (titik asal = pusat permukaan tanah pulau) -> World/IslandLayout.
--- Mesh "P<nomor>_<bahan>" = potongan satu balok, masuk Folder "Pieces" (World/PieceParts); sisanya (Ground, Path) diam.
 -- Mesh hanya tampilan; kolisi tetap balok Plan. Tekstur: ID yang sudah diunggah (Asset_Pipeline bagian D).
 
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
 local ServerStorage = game:GetService("ServerStorage")
 
-local PREFAB, PLAN = "T1_Palms", "ThreePalmsPlan"
+local PREFAB = "T1_Palms"
 local FLIP = CFrame.Angles(0, math.pi, 0) -- mesh hasil impor terputar 180 derajat
 -- Lantai batu berpusat di titik asal pulau: letak mesh lain mengikutinya.
 local ANCHOR, ANCHOR_CENTER = "Ground_Rock", Vector3.new(0, -0.29, 0)
@@ -42,38 +41,6 @@ passive(origin)
 origin.Parent = model
 model.PrimaryPart = origin
 
--- Balok asal tiap potongan (yang pertama di Plan = tempat meshnya menempel).
-local plan = (require :: any)(game.ReplicatedStorage.Shared.Config.Plans[PLAN]:Clone())
-local anchors = {}
-for _, block in plan.Blocks do
-	if block.Piece and not anchors[block.Piece] then
-		anchors[block.Piece] = block
-	end
-end
-local pieces = Instance.new("Folder")
-pieces.Name = "Pieces"
-pieces.Parent = model
-local function pieceOf(id: string): Instance
-	local found = pieces:FindFirstChild(id)
-	if found then
-		return found
-	end
-	local block = assert(anchors[id], `Potongan {id} tidak ada di {PLAN}`)
-	local piece = Instance.new("Model")
-	piece.Name = id
-	piece:SetAttribute("Anchor", block.Name)
-	local base = Instance.new("Part")
-	base.Name = "Block"
-	base.Size = block.Size
-	base.Transparency = 1
-	base.CFrame = CFrame.identity
-	passive(base)
-	base.Parent = piece
-	piece.PrimaryPart = base
-	piece.Parent = pieces
-	return piece
-end
-
 for _, source in kit:GetDescendants() do
 	if not source:IsA("MeshPart") then
 		continue
@@ -101,8 +68,7 @@ for _, source in kit:GetDescendants() do
 		surface.AlphaMode = Enum.AlphaMode.Transparency
 	end
 	surface.Parent = part
-	local id = source.Name:match("^(P%d+)")
-	part.Parent = if id then pieceOf(id) else model
+	part.Parent = model
 end
 
 local old = ServerStorage.Assets:FindFirstChild(model.Name)

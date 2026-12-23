@@ -22,30 +22,42 @@ local GripSimulation = {}
 
 local arms: { [Player]: ArmIk.Arm } = {} -- hanya simpanan rujukan sendi, bukan keadaan
 
-local function weightAt(keys: { { number } }, at: number): number
+-- (bobot, geseran di sepanjang gagang) pada satu detik klip.
+local function keyAt(keys: { { number } }, at: number): (number, number)
 	local previous = keys[1]
 	for _, key in keys do
 		if at < key[1] then
 			local span = key[1] - previous[1]
-			return if span > 0 then previous[2] + (key[2] - previous[2]) * (at - previous[1]) / span else key[2]
+			local alpha = if span > 0 then (at - previous[1]) / span else 1
+			return math.lerp(previous[2], key[2], alpha), math.lerp(previous[3] or 0, key[3] or 0, alpha)
 		end
 		previous = key
 	end
-	return previous[2]
+	return previous[2], previous[3] or 0
 end
 
--- (track, bobot) klip yang sedang menggerakkan lengan pemain ini.
-local function current(owner: Player, root: BasePart, humanoid: Humanoid): (GripTracks.Track?, number)
+-- (track, bobot, letak) klip yang sedang menggerakkan lengan pemain ini. Letak dibaca sedikit di depan waktu klip karena
+-- `step` membuatnya menyusul pelan (FOLLOW).
+local function current(owner: Player, root: BasePart, humanoid: Humanoid): (GripTracks.Track?, number, CFrame)
 	local state = MoveSimulation.read(root)
 	if state then
 		local track = GripTracks[state.Move.Animation]
-		return track, if track then weightAt(track.Keys, state.Time) else 0
+		if not track then
+			return nil, 0, CFrame.identity
+		end
+		local weight = keyAt(track.Keys, state.Time)
+		local _, slide = keyAt(track.Keys, state.Time + 1 / FOLLOW)
+		return track, weight, track.Offset + Vector3.zAxis * slide
 	end
 	local _, set = MoveSimulation.setOf(owner)
 	local stance = (humanoid:GetAttribute("MoveIdle") or "") :: string
 	local asset = if set and set.Aim and stance ~= "" and AimSimulation.isLocked(humanoid) then set.Aim else stance
 	local track = GripTracks[asset]
-	return track, if track then track.Keys[1][2] else 0
+	if not track then
+		return nil, 0, CFrame.identity
+	end
+	local weight, slide = keyAt(track.Keys, 0)
+	return track, weight, track.Offset + Vector3.zAxis * slide
 end
 
 local function armOf(owner: Player, character: Model): ArmIk.Arm?
@@ -65,7 +77,7 @@ local function step(owner: Player, dt: number)
 	if not character or not humanoid or not root or not root:IsA("BasePart") or not hand then
 		return
 	end
-	local track, wanted = current(owner, root, humanoid)
+	local track, wanted, target = current(owner, root, humanoid)
 	local weight = (hand:GetAttribute("GripWeight") or 0) :: number
 	if not track and weight == 0 then
 		return
@@ -73,7 +85,7 @@ local function step(owner: Player, dt: number)
 	local blend = 1 - math.exp(-FOLLOW * dt)
 	local offset = (hand:GetAttribute("GripOffset") or CFrame.identity) :: CFrame
 	if track then
-		offset = if weight == 0 then track.Offset else offset:Lerp(track.Offset, blend)
+		offset = if weight == 0 then target else offset:Lerp(target, blend)
 		hand:SetAttribute("GripOffset", offset)
 	end
 	weight += (wanted - weight) * blend

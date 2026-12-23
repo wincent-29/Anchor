@@ -27,7 +27,13 @@ Catat bug implementasi, edge-case exploit, atau masalah performa mobile di sini.
 - **Dampak / Root Cause:** ...
 - **Status:** `[ ] Open` | `[/] Fixing` | `[x] Fixed` (Tanggal & Commit/File)
 -->
-*Tidak ada bug terbuka (2026-12-18).*
+### [BUG-009] Skill `R` tidak keluar di dekat gerbang atau lambung yang rusak
+- **Severity:** `Medium`
+- **Area:** `Main Game`
+- **Reproduksi:** berdiri ≤ 12 stud dari gerbang rusak sambil memegang senjata, tekan `R` → skill tidak keluar, walau kayu untuk menambal pun tidak punya.
+- **Dampak / Root Cause:** `RepairPrompt` (`ProximityPrompt`, tombol `R` dari `HullConfig.Key`) menelan tombolnya sebelum `UseSkill`. Dulu tambal hanya saat tenang; kini gerbang rusak justru muncul di tengah pertempuran.
+- **Usulan Fix *(AI)*:** tombol tambal dipindah ke tombol lain, atau prompt-nya disembunyikan selama memegang senjata. Perlu keputusan user.
+- **Status:** `[ ] Open` (2026-12-23)
 
 ## Fixed Bugs
 ### [BUG-006] Air bawaan Roblox menembus laut kita

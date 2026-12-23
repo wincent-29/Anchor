@@ -5,6 +5,14 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-23 — Kaki Terkunci Saat Menyerang + Semua Serangan Tool Batch 1 Dibuat Ulang (`v6`/`v7`)
+- **Tipe:** revisi user (baru: `stage/{stance,relegs,sketch,chain}.py`, 14 klip `v6` + 3 klip kapak `v7`, [[Ref_Locked_Leg_Attacks]]; diubah: `MoveSimulation`, `AimSimulation`, `GripSimulation`, `CombatConfig`, `GripTracks`, `Config/Moves/*`, `stage/{build,relax,rig}.py`, `tool_clips.py`, `grip_tracks.py`).
+- **Kata user:** kaki dikunci di semua serangan, jalannya agak lambat, terapkan ke semua tool.
+- **Hasil:** satu kuda-kuda lebar selama menyerang, badan melaju 75% (16 → ±12,6 stud/dtk), kaki bebas 0,15 dtk sesudah `CancelAt`. Kapak, dagger, tombak, greatsword, blunderbuss memakai klip baru; pose bidik Blunderbuss ikut dibuat ulang. Damage, jarak, dan waktu kena tidak berubah.
+- **Cacat yang ditemukan saat uji Play:** tangan kiri tombak lepas dari batang karena letak genggaman dianggap tetap; kini geserannya ikut klip (`GripTracks.Keys` angka ketiga). Mundur sambil menyerang tidak lagi tersentak maju.
+- **Teruji:** 17 klip lulus `pose_check` di boneka & avatar; Play 1 pemain, direkam: kelima tool, combo sambil jalan, semua skill + tekan lagi (Pounce, Sweep), bidik & isi ulang. Tangan kiri rata-rata 0,01–0,02 stud dari gagang (kapak, tombak, greatsword). **Belum:** kena musuh sungguhan, HP, gamepad, 2+ pemain, di atas kapal yang bergerak.
+- **Diketahui:** ujung tombak kini sampai 9,4 stud, padahal jarak kenanya 12,5 (angka balancing, tunggu user). Skill `R` tertelan di dekat gerbang rusak: BUG-009. PC user sempat kehabisan RAM karena render paralel; batasnya di [[Animation_VFX_SFX_Workflow]] 2.2.
+
 ## 2026-12-23 — Boarding Axe `v6`: Semua Serangan Dibuat Ulang di Blender & Terpasang
 - **Tipe:** revisi user (baru: `stage/clips/BoardingAxe{Swing2,Swing3,CleaveDown}_v6.py` + klip & `.blend`-nya; diubah: `stage/build.py`, `relax.py`, `run.sh`, `Config/Moves/BoardingAxe`, `Config/GripTracks`, `clip_ids.json`).
 - **Kata user:** impor ke Studio, fokus perbaiki satu tool (Boarding Axe) dengan alur kerja baru.
@@ -32,12 +40,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Permintaan user:** slot tanpa batas di panel DEV supaya bisa langsung mencoba tool tanpa `Reset Tools`.
 - **Isi:** tombol `Unlimited Slots` (bagian `TOOLS`): slot bertambah sesuai kebutuhan, semua tier boleh bersamaan, tool yang sudah dimiliki langsung dipegang. Dimatikan = slot 5 ke atas dibuang. Pemain biasa tetap 4 slot.
 - **Teruji (Play 1 pemain):** 32 tool sekaligus, pilih lagi, Reset, ON/OFF, slot tambahan, skill & cooldown slot 5, respawn; 0 error skrip. **Belum:** klik mouse asli, HP, gamepad, 2+ pemain.
-
-## 2026-12-22 — Animasi Tool v3: Bebas Tembus, Mata Bilah Ikut Ayunan, Combo Greatsword
-- **Tipe:** revisi user (baru: `pose_fix.py`, `pose_check.py`, `fix_clips.py`; diubah: `pose_kit.py`, `tool_clips.py`, `Config/Moves/*`, `Client/Moves/CaptainsGreatsword`, `AGENTS.md` 2, [[Combat_Feel_Rules]] 2.8 & 8, [[Animation_VFX_SFX_Workflow]] 2.1, 4, 7, [[Content_Workflow]] 2.5).
-- **Kata user:** ayunan kedua kapak salah arah bilah, banyak yang menembus, greatsword tanpa ayunan lanjutan.
-- **Penyebab:** diukur, 23 dari 25 klip gagal pemeriksaan pertama, kebanyakan menembus badan (sampai 0,5 stud) dan ayunan kedua kapak memukul dengan punggungnya (177°).
-- **Hasil:** 29 klip baru, 27/27 klip yang diperiksa lulus. Greatsword 3 pukulan; Lion Leap & Sweep ditulis ulang. ***(AI)*:** damage hantaman ketiga 1,5×; sudut kena pukulan ketiga kapak 70° → 45° karena gerakannya hantaman lurus.
-- **Teruji:** `pose_check.py` semua klip; Play 1 pemain dengan tombol asli: combo & jurus kelima tool, menyerang sambil jalan, ketiga pukulan greatsword mengenai musuh (38, 38, 57). **Belum:** HP, gamepad, 2+ pemain, rasa suara.
-- **Susulan `v4` (user: "yang ini kenapa masih belum ke fix???"):** pose diam kapak masih cacat: gagang terpuntir 180° sehingga siku naik 115°. Pose diam & jalan kapak, greatsword (85°), dan blunderbuss (76°) dibuat ulang (kini maks 41° saat diam, 52° saat jalan), serangan kapak & greatsword mengikuti. `pose_check.py` kini mengukur siku & goyah; 27/27 lulus. Dilihat di Play: diam, jalan, combo kapak; diam greatsword; diam, jalan, tembak blunderbuss. Combo greatsword `v4` baru dicek lewat gambar pose.
-

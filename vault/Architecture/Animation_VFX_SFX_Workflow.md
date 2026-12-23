@@ -46,7 +46,7 @@
 - Gambar 3D hitam = jendela Studio sedang diminimalkan. Arah serangan ikut kamera, jadi kamera uji ditaruh di belakang badan. Nyalakan `No Cooldown` di panel DEV.
 
 ### 2.2 Panggung Blender (dipakai mulai 2026-12-23, permintaan user)
-> *"aku mau bisa mengakses preview itu juga di dalam blender sebelum di import ke roblox studio"*. Folder: `code/assets/animations/stage/`. Dipakai untuk semua serangan Boarding Axe (`v6`).
+> *"aku mau bisa mengakses preview itu juga di dalam blender sebelum di import ke roblox studio"*. Folder: `code/assets/animations/stage/`. Dipakai untuk semua serangan tool batch 1.
 
 | Perintah (dari `code/assets/animations/`) | Hasil |
 |---|---|
@@ -55,9 +55,14 @@
 | `bash stage/run.sh <Klip>` | Sama + video `previews/<Klip>_blender.mp4`, ±25 dtk |
 | `bash stage/run.sh --export <Klip>` | **Sesudah user mengubah `.blend`**: ekspor + periksa, tanpa membuat ulang |
 | `bash stage/run.sh --blend <Klip lama>` | Klip `.json` lama dibuka di Blender |
+| `python stage/sketch.py <Klip> <lembar.jpg> PSD 3` | **Lembar pose tanpa Blender**, ±1 dtk, 3 kamera. Pakai ini untuk iterasi, render hanya untuk calon akhir |
+| `python stage/chain.py <keluaran.json> <Klip:CancelAt[:FadeIn]> …` | Meniru sambungan combo seperti di game; lihat hasilnya dengan `sketch.py` |
+| `blender --background --python stage/relegs.py …` | Hanya mengganti kaki & pinggul klip yang sudah ada; badan atas tetap |
+
+- **Memori (2026-12-23, PC user sempat mati):** satu render membuka 3 Blender (±2 GB RAM + memori kartu grafis). **Maks 1 render sekaligus** di seluruh sesi & agen, lewat antrean yang mengecek RAM bebas ≥ 6 GB, prioritas rendah. Agen paralel hanya aman bila antreannya dipakai bersama.
 
 - **Rancangan** = `stage/clips/<Klip>.py`: pose kunci pinggul, dada, kepala, kaki, senjata **dengan waktu sendiri-sendiri** (pinggul mulai & berhenti duluan, senjata terakhir). Di antaranya memakai kurva Bezier asli Blender, bukan garis lurus per pose.
-- **Kaki terkunci** ([[Combat_Feel_Rules]] 2.10): kuda-kuda lebar ≤ 0,15 dtk, lalu diam. Kaki yang banyak melangkah terlihat aneh karena badan juga digeser pemain.
+- **Kaki terkunci** ([[Combat_Feel_Rules]] 2.10, letak kaki siap pakai di `stage/stance.py`): kuda-kuda lebar ≤ 0,15 dtk, lalu diam. Kaki yang banyak melangkah terlihat aneh karena badan juga digeser pemain.
 - **Kaki ditulis di dunia**, jadi benar-benar melangkah dan menapak saat badan melaju (`k.travel` = `Motion` di Config, tidak diekspor).
 - **Dada mendahului senjata** juga di pose akhir (dada ±95°, kapak ±45°). Kalau senjata lurus dengan dada, pangkal gagang dan tangan kiri pasti masuk badan.
 - **Asisten pose** (`relax.py`) menggeser tangan, siku, dan sudut senjata sesedikit mungkin, **hanya di pose kunci**, jadi kurvanya tetap bisa diubah tangan.
@@ -66,6 +71,10 @@
 - **Koleksi `VFX_PREVIEW`** (jejak tebasan) hanya gambaran. VFX sebenarnya tetap native Roblox.
 - **Mencoba beberapa angka sekaligus:** salin klip ke nama sementara dan jalankan bersamaan; jangan menebak satu per satu.
 - **Klip combo:** `START = ('<klip sebelumnya>', <CancelAt>)` membuat klip mulai dari pose akhir pukulan sebelumnya; `k.keep(f)` menahan senjata di situ selama badan mengumpul tenaga. Pukulan sebelumnya berubah = klip sesudahnya wajib dibuat ulang.
+- **Klip yang diulang dari `Idle`** (tombak, dagger): kuda-kuda tercapai ≤ 4 bingkai dan `FadeIn` ±0,12, supaya badan tidak terangkat di sela pukulan.
+- **Tombak:** dada menyamping 60–85° dari arah tusukan. Dada menghadap depan = pangkal batang masuk badan.
+- **Dua belati** (`DualDagger` saja): kendali kedua lewat `k.left`, `k.flip`, `k.knee`. Arah kedua bilah ditulis dengan `plane(kiri, tengah, kanan)`; kalau tidak, belati berputar ±360° saat pulang. Jarak bahu–tangan ≤ 1,5 stud supaya siku tidak tersentak. `motion_check` baru membaca tangan kanan.
+- **Senjata yang dibidik:** klip tembak punya satu pose siap dengan pinggul seperti `Idle` (Blunderbuss: detik 1,2), sumber klip `Aim` (`AIM_AT` di `tool_clips.py`).
 - **Hantaman ke tanah:** `GROUND = .4` mengizinkan mata bilah menancap sedalam itu.
 - **Lengan R15 setebal 1 stud:** tangan kiri minimal 1 stud di depan dada. Di ayunan mendatar, senjata selalu ±50° dari arah dada; kalau sejajar, lengan kiri pasti masuk badan.
 - **Hasil asisten pose dicetak dalam satuan rancangan** (`tangan (…) arah (…)`). Geseran > 0,5 stud = salin angkanya ke rancangan, jangan dibiarkan digeser alat.
@@ -217,9 +226,11 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 5 tool batch 1 | `v4` (2026-12-22), bebas tembus, combo greatsword, siku turun saat diam | Ditolak: canggung, kapak berputar setelah memukul, senjata berat harus dua tangan |
 | 5 tool batch 1 | `v5` (2026-12-23), senjata berat dua tangan, pulang lurus, langkah samping | Ditolak: "semuanya masih cacat" |
 | Boarding Axe (3 pukulan + Cleave Down) | `v6` (2026-12-23), dibuat di panggung Blender | **Terpasang di Main Game**, menunggu penilaian user. `v5` disimpan sampai `v6` disetujui |
+| Boarding Axe (3 pukulan) | `v7` (2026-12-23), kuda-kuda lebar terkunci, badan atas = `v6` | **Terpasang**, menunggu penilaian user |
+| Dual Dagger, Boarding Pike, Captain's Greatsword, Blunderbuss (semua serangan) | `v6` (2026-12-23), panggung Blender + kaki terkunci | **Terpasang**, menunggu penilaian user |
 
 ## 8. File
-- **Panggung Blender:** `animations/stage/` = `rig.py` (badan, kendali, IK), `build.py` (kunci, panggung, ekspor), `relax.py` (asisten pose), `motion_check.py` (ukur rasa), `run.sh`, `clips/`. Hasil: `blend/`, `previews/`. Penyimpan klip bersama: `source/clip_io.py`.
+- **Panggung Blender:** `animations/stage/` = `rig.py` (badan, kendali, IK), `build.py` (kunci, panggung, ekspor), `relax.py` (asisten pose), `motion_check.py` (ukur rasa), `stance.py` (kuda-kuda), `relegs.py` (ganti kaki saja), `sketch.py` & `chain.py` (tanpa Blender), `run.sh`, `clips/`. Hasil: `blend/`, `previews/`. Penyimpan klip bersama: `source/clip_io.py`.
 - **Tool batch 1:** `animations/source/tool_clips.py` (idle, jalan, serangan biasa, Cleave Down, Lion Leap, Sweep) + `pose_kit.py` + `pose_fix.py` (penyelesai) + `pose_check.py` (pemeriksa) + `pose_sheet.py` (gambar); jurus lain di `<tool>_moves.py` lalu `fix_clips.py`. Cepat: `bash run.sh <Tool|Klip>`. Gambar di badan avatar: `RIG=avatar python pose_sheet.py …`. Setelah unggah: isi `clip_ids.json` → `python grip_tracks.py` (menulis `Config/GripTracks`). Bila letak genggaman berubah, samakan `HOLD` di `pose_check.py`, `off` di `pose_sheet.py`, dan `Grip` di `Config/Moves/<Tool>`.
 - Animasi: `code/assets/animations/source/{r15,cutlass_lunge,cutlass_lunge_preview}.py` → `CutlassLunge.json`, `previews/`; `to_rbxmx.py` → `CutlassSlashDash.rbxmx` (aset `94835917112208`).
 - Suara: `code/assets/audio/weapon/source/cutlass_mix.py` (resep) → `Cutlass{Charge,Lunge1–3,Hit1–3}.wav`; bahan mentah di `raw/`. Canvas: <https://elevenlabs.io/app/flows/YjStj1FfsG5uAWv1fUvE>.

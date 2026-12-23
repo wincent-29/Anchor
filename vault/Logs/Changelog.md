@@ -5,6 +5,13 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-23 — Kesimpulan Semua Revisi Animasi Jadi Instruksi
+- **Tipe:** aturan + alat, tanpa perubahan game (diubah: [[Animation_VFX_SFX_Workflow]] 0, 2, 3.2, 7, [[Combat_Feel_Rules]] 2.6, 2.10, 8, `AGENTS.md`, `source/pose_check.py`, `source/weapons.py`).
+- **Permintaan user:** simpulkan semua revisi animasi supaya tidak terulang. Hasil: bagian 0 "Baca Ini Dulu" (6 akar masalah, daftar "pasti ditolak", syarat sebelum lapor).
+- **Keputusan user:** semua serangan tegak termasuk skill & charge (aturan "charge jongkok lebar" dihapus); 3 titik cek: kartu gerak, gambar pose, hasil jadi; patokan = Cutlass Slash Dash & Captain's Greatsword terbaru.
+- **Alat:** `pose_check.py` mengukur jongkok saat menyerang seperti yang terlihat di game, dan memberi tanda LIHAT untuk pergelangan > 100°.
+- **Temuan, belum diperbaiki:** 10 serangan biasa terpasang lulus, **7 skill gagal** (Cleave Down, Charge Forth, Powder Kick, Lion Leap, Sweep, Crosscut Vault, Pounce), karena penegak kaki di game hanya untuk serangan biasa. **Belum:** hitungan tegaknya belum dicocokkan dengan Play.
+
 ## 2026-12-23 — Desain Musuh: Faksi, Spesies, Subspesies, Role
 - **Tipe:** desain, tanpa perubahan game (diubah: [[World_and_Enemies]] 2 & 4, [[Entities_and_AI]] 2, [[Core_Loop_and_Progression]] 5, aturan tema di `AGENTS.md`).
 - **Keputusan user:** cerita = memulihkan dunia dari kabut; musuh utama Skeleton + Drowned (satu faksi), Pirate hanya perampok; musuh laut 3 kelas kapal untuk semua faksi; monster menyusul setelah rilis.
@@ -28,12 +35,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Keputusan user:** tujuan animasi = tidak monoton dan terbaca, tidak harus mulus/dramatis; kerangka combo dipakai ulang per kelompok senjata lalu disesuaikan; Gemini tidak dipakai lagi di alur animasi.
 - **Riset Gemini disaring:** angka Cleave Down-nya diuji di rig kita dan tidak lolos (miring 24–41°, tangan kiri lepas dari gagang).
 - **Temuan:** Boarding Pike hanya mengulang 1 tusukan; pergelangan di klip serangan belum diperiksa alat.
-
-## 2026-12-23 — Captain's Greatsword: Pose Diam Santai (`v8`)
-- **Hantaman lurus (`v9`):** pukulan ke-3 & Lion Leap kini jatuh tegak lurus di tengah badan (28° → ≤ 1°, puntiran dada 57° → 19°), Sweep disesuaikan karena berangkat dari pose itu. Waktu & damage tetap. Alat: panggung Blender bisa menggeser bahu, `pose_check.py` menolak hantaman miring. **Teruji:** pemeriksa di boneka & avatar, gambar 5 sudut, dan Play 1 pemain (bilah 0-1° saat menghantam, tangan tidak lepas). **Belum:** 2+ pemain, HP, gamepad. **Temuan:** dari kamera pemain bilah yang tertancap lurus di depan tertutup badan.
-- **Kapak ikut lurus:** pukulan ke-3 (`v8`, 34° → 2°) dan Cleave Down (`v7`, 28° → 2°), dada 57–62° → 20°. Waktu & damage tetap. `pose_check.py` kini juga menjaga pukulan ke-3 kapak. **Teruji:** pemeriksa di boneka & avatar, gambar 5 sudut, dan Play 1 pemain (combo 3 + Cleave Down: 0-2° saat menancap, tangan tidak lepas). **Belum:** 2+ pemain, HP, gamepad.
-- **Revisi 2 (bilah terlalu menyamping, kata user):** bilah kini lurus ke belakang (47° → -3..4°; sprint maks 13°), badan menyerong, bahu digeser sedikit dari torso (ide user), klip langkah samping khusus greatsword (`Legs` di Config, `AimSimulation`), `LimbIk` mempertahankan geseran bahu. 13 klip diunggah. Pencegahan: `pose_check.py` mengukur arah bilah, `pose_views.py` menggambar 5 sudut termasuk dari atas. **Teruji:** 42 klip semua senjata lolos; Play 1 pemain: diam, 4 arah, sprint, combo 3, Lion Leap + Sweep. **Sisa:** saat sprint tepi bilah menyentuh titik bidik.
-- **Kata user:** pose diam tidak rileks; cukup satu pose santai; tetap dua tangan.
-- **Diubah:** bilah rebah (38° → ±20°), siku turun, lutut hampir lurus, berat badan di kaki kanan; jalan, sprint, dan udara memakai pegangan yang sama; ujung lima serangan dibaurkan ke pose baru (`rejoin.py`, tebasannya tetap). 9 klip diunggah, `GripTracks` dibuat ulang. Alat baru: `aim_clear.py`; `carry_fit.py` bisa mencoba arah & batas siku lain.
-- **Teruji:** 16/16 pemeriksaan `pose_check` (boneka & avatar). Play Main Game 1 pemain: diam, jalan, mundur, sprint, combo 3, Lion Leap + Sweep; tangan tidak pernah lepas dari gagang, titik bidik bersih saat diam. **Belum:** 2+ pemain, HP, gamepad.
-

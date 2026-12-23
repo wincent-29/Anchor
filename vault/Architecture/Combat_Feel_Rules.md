@@ -2,6 +2,7 @@
 
 > **Status:** aturan baku sejak 2026-12-22 (permintaan user: VFX harus terasa dan menerangi sekitarnya). Sejak 2026-12-23 semua angka di sini adalah **patokan kita sendiri**; acuan game awalnya dicabut user ([[Animation_VFX_SFX_Workflow]] 7).
 > **Wajib dibaca** sebelum membuat animasi, VFX, atau SFX apa pun. File ini = **seperti apa hasilnya**. Cara mengerjakannya: [[Animation_VFX_SFX_Workflow]]. Bila bertentangan, urutannya: Log Gaya user → file ini → bagian lain workflow.
+> **Mulai dari ringkasannya:** [[Animation_VFX_SFX_Workflow]] 0 (daftar "pasti ditolak user" & syarat sebelum lapor).
 > **Tanda:** `[V]` = diukur dari video kiriman user · *(AI)* = usulan kita, belum diuji dan boleh diubah. Daftar sumber: bagian 9.
 > **Lihat gambarnya langsung** sebelum membuat: [[Ref_VFX_13_Layers]] (semua VFX), [[Ref_AI_Knight_Combat]] (pukulan, tangkisan, hindaran, AI), dan catatan `Ref_*` senjata yang dikerjakan.
 > Yang ditiru dari referensi adalah **cara kerjanya**. Aset, suara, dan simbol dari game lain dilarang dipakai.
@@ -77,11 +78,11 @@ Angka 2.1 tetap patokan awal; tabel ini untuk serangan yang ditahan. Detik dari 
 | Palu | 0,40 | – | 0,4–0,8 → 1,00 |
 | Halberd & tombak | 0,50 | – | 0,3–0,8 → 1,15 |
 | Kapak raksasa | 0,85 | 0,95 | dua kali tarik → 1,65 |
-| Busur (lepas) | 0,5 | 0,6 | jongkok lebar → ±1,7 |
+| Busur (lepas) | 0,5 | 0,6 | tahan → ±1,7 |
 
 - **Tahan pose, lalu ayun ≤ 0,15 dtk**, juga untuk senjata terberat. Yang membedakan berat adalah lama menahan (belati ±0; halberd & palu 0,3–0,5; kapak raksasa 0,5–1,4), bukan ayunan yang lambat.
 - **Senjata berat menancap** 0,2–0,45 dtk sesudah kena, lalu dicabut dengan percikan kedua.
-- **Kuda-kuda = tingkat kekuatan:** ringan berdiri, sedang setengah jongkok, charge jongkok lebar.
+- **Kekuatan dibaca dari lama menahan, putaran badan, dan jauhnya senjata ditarik**, bukan dari jongkok: semua serangan tegak, termasuk charge & skill (keputusan user 2026-12-23, 2.10).
 - **Badan mendahului senjata**, kain/tali mengikuti ±0,1–0,2 dtk terlambat.
 - **Penembak:** kilat kecil di ujung senjata ±0,5 dtk sebelum tembakan besar lepas. Cocok dengan batas 0,45 dtk di 2.4.
 
@@ -130,6 +131,7 @@ Berlaku untuk **semua serangan semua tool**, seperti [[Ref_Locked_Leg_Attacks]].
 - **Kaki bebas lagi 0,15 dtk sesudah `CancelAt`** (`AttackWalk.LegsDelay`, atau `LegsFreeAt` per gerak), supaya combo tidak diselingi langkah: bila pemain masih berjalan, kaki membaur ke langkah dan kecepatannya kembali penuh, sementara badan atas menyelesaikan klip.
 - **Isi ulang senapan bukan serangan:** kaki hanya terkunci saat menembak, lalu boleh melangkah selama mengisi *(AI)*.
 - **Jurus yang berlari/melompat** boleh menggerakkan kaki selama lari/lompatnya, tetapi mulai dan mendarat di kuda-kuda terkunci.
+- **Skill & charge juga selalu tegak** (keputusan user 2026-12-23). Skill ber-`Walk = false` tidak ditegakkan kode, jadi klipnya sendiri yang harus tegak. Diukur `pose_check.py` ("tumpu"): lutut kaki tumpu rata-rata ≤ 50°, 90% waktu ≤ 65°, pinggul turun rata-rata ≤ 0,3 stud. Redaman sesaat waktu mendarat boleh lebih dalam. Batasnya diambil dari combo greatsword pilihan user. Pengecualian: Cutlass Slash Dash, yang gerakannya sudah disetujui.
 - Pukulan combo berikutnya mulai dari kuda-kuda akhir pukulan sebelumnya, jadi kaki tidak bolak-balik berdiri.
 
 ### 2.11 Jalan & sprint (keputusan user 2026-12-23)
@@ -315,6 +317,7 @@ Suara boleh telat sedikit, tetapi **jangan pernah mendahului** gambar: manusia m
 
 ## 8. Pemeriksaan Sebelum Dikirim ke User
 > Cara memeriksanya: putaran **"Nilai Sendiri Dulu"** di [[Animation_VFX_SFX_Workflow]] 2.1. Kotak di bawah dicentang dari gambar yang benar-benar dilihat, bukan dari kode.
+- [ ] [[Animation_VFX_SFX_Workflow]] 0.4 sudah dicentang semua.
 - [ ] `pose_check.py` **semua klip LULUS**, dan lembar posenya tetap dilihat (angka bisa lulus padahal posenya aneh).
 - [ ] Setiap ayunan combo dicek arah mata bilahnya, dan combo diputar utuh dari pukulan pertama sampai terakhir.
 - [ ] **Berdiri, jalan, mundur, lompat, dan menyerang sambil jalan** sudah direkam dan dilihat dari belakang & samping (2.7).

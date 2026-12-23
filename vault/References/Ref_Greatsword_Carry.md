@@ -27,8 +27,8 @@
 1. Sekali lihat siluetnya beda dari kapak: ujung bilah di **belakang** badan, bukan di depan.
 2. Dari kamera pemain, bilah terbaca panjang dan **tidak menutupi kepala, titik bidik, atau badan**.
 3. Beratnya masuk akal: bilah lewat **tepat di atas bahu** (celah ≤ 0,4 stud), tidak melayang dan tidak menembus.
-4. Kedua tangan di gagang, siku turun (lengan atas ≤ 60° dari badan), tidak ada lengan yang menyilang muka.
-5. Kaki selebar bahu, lutut sedikit menekuk; badan tidak kaku lurus.
+4. Kedua tangan di gagang, siku turun (lengan atas ≤ 50° dari badan), tidak ada lengan yang menyilang muka.
+5. Kaki selebar bahu, lutut hampir lurus, berat di satu kaki; badan tidak kaku lurus.
 6. Bernapas pelan: bilah ikut bahu, bukan bergerak sendiri.
 7. Jalan: bilah tetap di bahu. Serangan berangkat dari bahu dan pulang ke bahu lewat jalan terpendek.
 

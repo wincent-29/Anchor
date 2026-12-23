@@ -3,7 +3,7 @@
 # Yang ditulis di sini hanya bentuk model yang tidak dibutuhkan game. Senjata baru: tambah barisnya di SHAPE.
 #   python weapons.py                 -> daftar senjata + pemeriksaan
 #   python weapons.py folder <Klip>   -> folder klip itu (= archetype-nya), dipakai run.sh
-import glob, os, re, sys
+import glob, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); CONFIG = f'{HERE}/../../../src/shared/Config'; ANIM = os.path.dirname(HERE)
 PALM = (0, -.158, 0)   # Grip kosong di Config
 # edge  = sisi tajam: 'one' (-Y saja) | 'both'; kosong = tidak diperiksa
@@ -40,6 +40,19 @@ of = lambda t: ARCHETYPES[WEAPONS[t]['archetype']]
 TWO = tuple(t for t in TOOLS if of(t)['kind'] == 'Melee' and of(t)['hands'] == 2)   # jarak dekat dua tangan
 PAIRED = tuple(t for t in TOOLS if of(t)['paired'])
 SLAM = tuple(t + c for t, s in SHAPE.items() for c in s.get('slam', ()))
+STANCE = {k: float(v) for k, v in re.findall(r'(\w+) = ([\d.]+)', re.search(r'Stance = \{(.*?)\n\t\t\}', _read('CombatConfig.luau'), re.S)[1])}   # penegak kaki di game (AttackStepSimulation)
+_walks = {}
+def walks():   # nama klip tanpa versi -> gerak ber-Walk (kakinya ditegakkan kode)? Klip baru yang belum di Config tidak ada di sini = dinilai apa adanya
+    if not _walks:
+        ids = {str(v): k.split('_v')[0] for k, v in json.load(open(f'{HERE}/clip_ids.json')).items()}
+        for t in TOOLS:
+            text = _read(f'Moves/{t}.luau'); helper = re.search(r'local function (\w+)\(', text)   # mis. slash(...) di DualDagger
+            for i, body in re.findall(r'Animation = "rbxassetid://(\d+)"((?:(?!Animation = ).)*?Walk = (?:true|false))', text, re.S):
+                if i in ids: _walks[ids[i]] = body.endswith('true')
+            if helper and 'Walk = true' in text:
+                for i in re.findall(helper[1] + r'\("rbxassetid://(\d+)"', text):
+                    if i in ids: _walks[ids[i]] = True
+    return _walks
 def tool_of(clip): return next((t for t in (*TOOLS, *WEAPONS) if clip.startswith(t)), None)
 def folder(clip): t = tool_of(clip); return WEAPONS[t]['archetype'] if t else 'Other'   # Other = tanpa archetype (Magic Lab, langkah tanpa senjata)
 def design(clip): return f'{ANIM}/stage/clips/{folder(clip)}/{clip}.py'

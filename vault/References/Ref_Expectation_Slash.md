@@ -35,7 +35,7 @@ Satu klip ±3,3 dtk yang diulang tiga kali. Badan balok polos abu-abu, tanpa baj
 5. **Efek menyisakan ruang di tengah:** karakter tetap terlihat di bingkai paling ramai.
 6. **Sisa kecil hidup paling lama:** serpihan kotak putih, garis abu, retakan gelap di lantai.
 
-**Tidak ditiru:** kilat bintang yang menutup badan untuk serangan biasa (batas kilat [[Combat_Feel_Rules]] 7; pakai untuk jurus saja), pedang yang muncul dan hilang, tangan yang jauh dari badan untuk senjata berat (kita dua tangan).
+**Tidak ditiru:** badan yang merendah (user, 2026-12-23: semua serangan tegak), kilat bintang yang menutup badan untuk serangan biasa (batas kilat [[Combat_Feel_Rules]] 7; pakai untuk jurus saja), pedang yang muncul dan hilang, tangan yang jauh dari badan untuk senjata berat (kita dua tangan).
 
 ## 3. Kartu Nilai "Apakah Sudah Sebagus Video Ini?"
 Beri 0 (kalah jauh), 1 (mendekati), 2 (setara) per baris, **dari video yang diputar**, bukan dari gambar diam saja. Ada angka 0, atau total animasi < 8 dari 12 = belum dikirim ke user.
@@ -44,7 +44,7 @@ Beri 0 (kalah jauh), 1 (mendekati), 2 (setara) per baris, **dari video yang dipu
 |---|---|---|
 | 1 | Ancang-ancang | Arah serangan sudah tertebak sebelum lepas |
 | 2 | Tempo | Pelan → meledak → ditahan; bukan satu kecepatan |
-| 3 | Badan ikut | Pinggul → dada → senjata berurutan; kaki melangkah, bukan meluncur |
+| 3 | Badan ikut | Pinggul → dada → senjata berurutan; kaki mantap di kuda-kuda tegak, tidak meluncur ([[Combat_Feel_Rules]] 2.10) |
 | 4 | Pose akhir | Siluetnya jelas dalam 1 bingkai tanpa efek |
 | 5 | Pose ditahan | Masih hidup, tidak beku dan tidak goyang |
 | 6 | Pulang | Satu gerak mengalir, tanpa putaran atau sentakan |

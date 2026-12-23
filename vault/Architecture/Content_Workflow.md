@@ -139,7 +139,7 @@ Drop:
 ```
 ### 4.5 Tool & Senjata
 > Sebelum animasi & VFX: buka catatan `Ref_*` senjata itu beserta lembar framenya (belum ada = riset dulu, [[Animation_VFX_SFX_Workflow]] 2 langkah 0c), lalu sebutkan ke user mana yang jadi acuan.
-> **Sesudah tabel diisi:** agen menyusun **kartu gerak** (urutan arah pukulan dan apa yang harus terbaca, [[Animation_VFX_SFX_Workflow]] 3.1) dan menunggu persetujuan user sebelum membuat animasi.
+> **Sesudah tabel diisi:** agen menyusun **kartu gerak** (urutan arah pukulan dan apa yang harus terbaca, [[Animation_VFX_SFX_Workflow]] 3.1), lalu **gambar pose** (3.2), masing-masing menunggu persetujuan user sebelum membuat animasi.
 > **Bentuk tabel (permintaan user 2026-12-22):** satu baris = satu tool, kolomnya sama dengan daftar di [[Ship_Components_and_Tools]] 6.2, jadi isian langsung bisa dipindah. Formulir Umum (bagian 3) **tidak dipakai** untuk tool. Kirim hanya tabel jenis yang diminta.
 
 **Melee**

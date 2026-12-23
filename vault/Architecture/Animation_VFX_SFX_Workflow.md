@@ -6,6 +6,62 @@
 > **Masih tahap coba-coba** (user, 2026-12-20): animasi, VFX, SFX, dan model musuh organik (bukan kapal). Setiap selera baru user wajib masuk Log Gaya (bagian 7), supaya agen berikutnya tidak mulai dari nol atau meminta referensi lagi.
 > Terkait: [[Asset_Pipeline]] C | [[Content_Workflow]] | [[Ship_Components_and_Tools]] 6.1 | bedah video sumbernya: [[Ref_Combat_VFX_and_SFX_Videos]] (untuk user)
 
+## 0. Baca Ini Dulu (kesimpulan semua revisi user, 2026-12-23)
+> Dibuat dari seluruh Log Gaya (bagian 7) dan changelog atas permintaan user, supaya revisinya tidak berulang. **Setiap sesi animasi mulai dari sini.** Rinciannya ada di bagian yang ditunjuk.
+
+### 0.1 Kenapa revisinya dulu banyak
+| Akar masalah | Contoh nyata | Pencegahnya |
+|---|---|---|
+| **Dinilai dari tempat yang salah:** boneka kotak, gambar kecil, satu sudut | Kaki jongkok, bilah greatsword menyamping, siku setinggi bahu | Avatar asli, besar, 5 sudut termasuk atas, lalu Play dari kamera pemain |
+| **"Lulus alat" dianggap "bagus"** | Boarding Axe `v5` lolos semua angka, tetap ditolak | Alat hanya menyaring cacat yang sudah dikenal. Tanya dulu "orang ini terlihat normal?", baru lihat angka |
+| **Banyak dikerjakan sekaligus** | 5 tool, `v1`–`v5`: satu salah gaya terulang di semuanya | Satu senjata per putaran |
+| **Pose ditebak atau disalin** | Greatsword memakai pegangan kapak | Riset + Patokan Lolos (2, langkah 0c), lalu gambar pose disetujui user |
+| **Perbaikan sempit** | Hantaman greatsword dibetulkan, kapak dengan cacat yang sama menunggu ditegur | Satu cacat ditemukan = periksa semua senjata & gerakan lain saat itu juga |
+| **Kelemahan ditulis sebagai "keterbatasan"**, atau keputusan lama diganti lewat usulan | Bilah menyamping 47°; usulan satu tangan | Bereskan dulu, baru lapor. Keputusan user yang tercatat tidak diusulkan ulang |
+
+### 0.2 Tiga titik cek user (keputusan user 2026-12-23)
+1. **Kartu gerak** (3.1): teks saja, arah dan apa yang harus terbaca.
+2. **Gambar pose** (3.2): pose diam + pose kena tiap pukulan. **Belum ada animasi yang dibuat sebelum ini disetujui.**
+3. **Hasil jadi di game**, setelah lolos 0.4.
+
+Di antara ketiganya agen bekerja sendiri, tidak bertanya. Bila titik 3 ditolak karena **arah atau pose**, berarti titik 1–2 kurang jelas: perbaiki kartunya, jangan menambal klipnya.
+
+### 0.3 Pasti ditolak user
+| Jangan | Yang benar | Penjaga |
+|---|---|---|
+| Kaki jongkok saat menyerang, **termasuk skill & charge** | Selalu tegak ([[Combat_Feel_Rules]] 2.10) | `pose_check` "tumpu" |
+| Kaki berlari, bersilang, atau meluncur saat menyerang | Diam = terkunci; bergerak = langkah kecil & pelan | kode (serangan ber-`Walk`) |
+| Pose diam yang siaga, siku terangkat | Santai: siku turun, berat senjata ditopang badan (2.7) | "siku", lalu mata |
+| Senjata berat satu tangan | Selalu dua tangan, juga saat santai | "gagang", "lepas" |
+| Senjata yang dipikul menyamping | Lurus ke belakang, sejajar punggung | "arah" |
+| Hantaman dari atas kepala jatuh miring | Tegak lurus di tengah badan | "hantaman miring" (**daftarkan di `slam`**, `weapons.py`) |
+| Punggung atau sisi datar bilah yang memukul | Mata bilah memimpin ayunan (2.8) | "bilah" |
+| Senjata berputar-putar sesudah memukul | Pulang lewat jalan terpendek | "pulang" |
+| Senjata atau lengan menembus badan | Bersih di setiap bingkai | "tembus" |
+| Pergelangan terkulai atau patah | Tangan meneruskan lengan bawah | jalan & diam: gagal > 40°; serangan: "LIHAT" > 100° |
+| Combo mengulang arah yang sama | Tiap pukulan beda arah dan menyambung (2.12). Dikecualikan user: Boarding Pike & Dual Dagger | kartu gerak |
+| Lengan beku di atas jalan bawaan Roblox | Klip jalan & sprint sendiri per tool (2.11) | mata |
+| Cahaya menyilaukan | Maks ±2× terang sekitarnya | ukur terang layar |
+
+**Tidak perlu dikejar:** gerak super mulus atau dramatis. Beda arah + terbaca + tanpa cacat = selesai.
+
+**Contoh patokan pilihan user:** **Cutlass Slash Dash** (tempo: ancang-ancang jelas → hentakan sangat cepat → jeda berat) dan **Captain's Greatsword** terbaru (dipikul santai, combo 3 pukulan, hantaman lurus). Jejerkan hasil baru dengan keduanya. Yang ditiru tempo dan kejelasannya, **bukan posenya**; kakinya tetap ikut aturan tegak.
+
+### 0.4 Syarat sebelum lapor (ada satu "belum" = belum dikirim)
+- [ ] `pose_check.py` LULUS di boneka & avatar; tiap baris **LIHAT** sudah dibuka gambarnya.
+- [ ] Pose diam & pose kena dilihat di `pose_views.py` (5 sudut termasuk **atas**).
+- [ ] Direkam di **Play dengan avatar asli**: diam, jalan, mundur, sprint, combo utuh, menyerang sambil jalan, skill.
+- [ ] Tiap kalimat "Harus terbaca" di kartu gerak dijawab **ya** dari gambar.
+- [ ] Dijejerkan dengan contoh patokan dan tidak kalah.
+- [ ] 3 hal terjelek sudah ditulis **dan dibereskan**. Yang tersisa hanya hal yang memang tidak bisa dinilai agen (suara, HP).
+- [ ] Cacat yang ditemukan sudah dicek juga di senjata lain.
+
+### 0.5 Saat user merevisi
+1. Bila ada tangkapan layar: periksa **pose persis itu, dari sudut itu**, sebelum yang lain.
+2. Cari kenapa lolos, lalu perbaiki **penyaringnya** (alat atau 0.4), bukan hanya klipnya.
+3. Periksa cacat yang sama di semua senjata.
+4. Catat di Log Gaya (7). Bila berlaku umum, tambahkan baris di 0.3. **Aturan lama yang bertentangan dihapus saat itu juga**, supaya tidak ada dua aturan yang bentrok.
+
 ## 1. Prinsip
 1. **Animasi dan SFX tidak boleh gagal** (keputusan user): aksi harus sudah enak dilihat dan didengar saat semua partikel dimatikan. **VFX juga wajib terasa dan menerangi sekitarnya** (user, 2026-12-22), tetap dalam batas [[Combat_Feel_Rules]] 3.5 & 7.
 2. **Satu sumber waktu.** Semua momen ditulis sekali di `BEAT`. Animasi, VFX, SFX, dan damage memakai angka yang sama.
@@ -19,18 +75,19 @@
 | 0 | **Lihat referensinya langsung** (user, 2026-12-22): buka catatan `Ref_*` terkait, lembar frame di `References/Videos/Frames/`, dan gambarnya. **Tool apa pun:** catatan `Ref_*` senjatanya (belum ada = buat lewat langkah 0c), dan waktu di [[Combat_Feel_Rules]] 2.1 & 2.6 sebagai awal `BEAT`. VFX → [[Ref_VFX_13_Layers]]; pukulan & AI → [[Ref_AI_Knight_Combat]] | Sebutkan ke user: referensi mana, apa yang diambil | — |
 | 0b | **Buka video ekspektasi** user: [[Ref_Expectation_Slash]] (patokan mutu, bukan gerakan yang ditiru) | Kartu nilai bagian 3-nya dipakai di langkah 6b | — |
 | 0c | **Riset senjata yang sama di game lain** (wajib, user 2026-12-23): game Roblox yang animasinya serius (100 Crimson Nights, Arcane Odyssey, Deepwoken) + game lain bila perlu; **bukan** Dead Rails, Elden Ring, atau Nightreign. Tonton per frame: diam, jalan, serang | `Ref_*` berisi tabel perbandingan + **Patokan Lolos** (contoh: [[Ref_Greatsword_Carry]] 3) | Tidak boleh merancang sebelum patokannya ada |
-| 1 | **Interview** (maks 4 pertanyaan): bentuk aksi, keramaian VFX, karakter suara, momen yang paling besar | Brief singkat | **Tunggu jawaban** |
-| 2 | **Kartu gerak** (3.1) dari baris tabel senjata user, lalu **lembar ketukan** (bagian 3) | Kartu gerak + `BEAT` | **Tunggu persetujuan kartu gerak** |
-| 3 | **Animasi di Blender** (2.2): satu serangan dulu, tanpa SFX dan VFX jadi | `blend/<Klip>.blend` + video 3 kamera | — |
+| 1 | **Interview**, hanya bila ada yang belum jelas (maks 4 pertanyaan): bentuk aksi, keramaian VFX, karakter suara, momen yang paling besar | Brief singkat | Tunggu jawaban bila bertanya |
+| 2 | **Kartu gerak** (3.1) dari baris tabel senjata user, lalu **lembar ketukan** (bagian 3) | Kartu gerak + `BEAT` | **Titik cek 1: kartu gerak** |
+| 2b | **Gambar pose** (3.2): pose diam + pose kena tiap pukulan, di badan avatar | Satu lembar gambar | **Titik cek 2: pose** |
+| 3 | **Animasi di Blender** (2.2): mulai dari satu serangan, tanpa SFX dan VFX jadi | `blend/<Klip>.blend` + video 3 kamera | — |
 | 3b | **Nilai sendiri dulu** (2.1) + kartu nilai [[Ref_Expectation_Slash]] 3, ulangi sampai bersih | Video lama vs baru | — |
-| 3c | **User memutar & menilai di Blender** | `.blend` dibuka, SPASI = putar | **Tunggu penilaian user** |
+| 3c | `.blend` tersedia bila user ingin memutar & mengubahnya di Blender | — | Tidak ditunggu |
 | 4 | **SFX per lapisan** di ElevenLabs / Creator Store, lalu ukur tiap variasi | `audio/<domain>/raw/` | — |
 | 5 | **Campur** lewat resep, ukur, perbaiki sampai semua lulus (bagian 5.4) | `.wav` per momen | — |
-| 6 | **Tempel suara ke video**: 2x kecepatan asli + 1x gerak lambat | `animations/previews/<Nama>_v<n>.mp4` | **Tunggu penilaian user** |
+| 6 | **Tempel suara ke video**: 2x kecepatan asli + 1x gerak lambat | `animations/previews/<Nama>_v<n>.mp4` | Tidak ditunggu; dikirim bersama hasil jadi |
 | 7 | **Catat revisi** di Log Gaya, ulangi langkah yang perlu saja | Baris baru di bagian 7 | — |
-| 8 | **Pasang di Roblox** (bagian 6), baru VFX asli dibuat dan dinilai dengan kartu nilai baris 7–9 | Aksi jalan di game | **Tunggu penilaian user** |
+| 8 | **Pasang di Roblox** (bagian 6), baru VFX asli dibuat dan dinilai dengan kartu nilai baris 7–9 | Aksi jalan di game, lolos 0.4 | **Titik cek 3: hasil jadi** |
 
-**Satu serangan disetujui dulu, baru serangan berikutnya.** Lima tool sekaligus (`v1`–`v5`) membuat satu kesalahan gaya terulang di semua tool.
+**Satu senjata per putaran, dan satu serangan dibersihkan dulu sampai lolos 0.4 sebelum serangan berikutnya.** Lima tool sekaligus (`v1`–`v5`) membuat satu kesalahan gaya terulang di semua tool. Titik cek user ada tiga (0.2); aturan lama "tiap serangan ditunggu persetujuannya" tidak dipakai lagi.
 
 ### 2.1 Putaran "Nilai Sendiri Dulu" (wajib, permintaan user 2026-12-22)
 > *"next time setiap kamu test kamu liat dulu ini jelek atau ga baru improve terus menerus"*. Berlaku untuk **semua desain**: animasi, VFX, model, UI, pulau.
@@ -70,7 +127,7 @@
 
 - **Folder per archetype:** `stage/clips/<Archetype>/<Klip>.py` dan `blend/<Archetype>/<Klip>.blend`. Perintah di atas tetap memakai nama klip saja; foldernya dicari sendiri.
 - **Rancangan** = `stage/clips/<Archetype>/<Klip>.py`: pose kunci pinggul, dada, kepala, kaki, senjata **dengan waktu sendiri-sendiri** (pinggul mulai & berhenti duluan, senjata terakhir). Di antaranya memakai kurva Bezier asli Blender, bukan garis lurus per pose.
-- **Kaki terkunci** ([[Combat_Feel_Rules]] 2.10, letak kaki siap pakai di `stage/stance.py`): kuda-kuda lebar ≤ 0,15 dtk, lalu diam. Kaki yang banyak melangkah terlihat aneh karena badan juga digeser pemain.
+- **Kaki terkunci** ([[Combat_Feel_Rules]] 2.10, letak kaki siap pakai di `stage/stance.py`): kuda-kuda **tegak** tercapai ≤ 0,15 dtk, lalu diam. **Skill (`Walk = false`) tidak ditegakkan kode**, jadi jongkok di klipnya tampil apa adanya. Kaki yang banyak melangkah terlihat aneh karena badan juga digeser pemain.
 - **Kaki ditulis di dunia**, jadi benar-benar melangkah dan menapak saat badan melaju (`k.travel` = `Motion` di Config, tidak diekspor).
 - **Dada mendahului senjata** juga di pose akhir (dada ±95°, kapak ±45°). Kalau senjata lurus dengan dada, pangkal gagang dan tangan kiri pasti masuk badan.
 - **Asisten pose** (`relax.py`) menggeser tangan, siku, dan sudut senjata sesedikit mungkin, **hanya di pose kunci**, jadi kurvanya tetap bisa diubah tangan.
@@ -129,6 +186,14 @@ Tulis juga archetype-nya ([[Ship_Components_and_Tools]] 6.3) dan apa yang khas d
 
 Kalimat **Harus terbaca** dipakai lagi sebagai soal lulus/gagal di tes siluet (2.1 nomor 8).
 
+### 3.2 Gambar Pose (titik cek 2, sebelum animasi)
+> Keputusan user 2026-12-23. Pose yang salah ketahuan saat masih berupa gambar.
+
+1. Buat **hanya pose kuncinya**: diam, lalu kena tiap pukulan & skill (+ ancang-ancang bila arahnya belum tertebak).
+2. Gambar di badan avatar: `python source/pose_views.py <keluaran.png> <piksel> <Klip>@<detik> …`, satu baris per pose, 5 sudut.
+3. Nilai sendiri dulu dengan tabel 0.3 dan Patokan Lolos senjatanya; perbaiki sampai bersih.
+4. Kirim satu lembar ke user. Di bawah tiap pose tulis kalimat "Harus terbaca"-nya.
+
 ## 4. Animasi
 - **Kontrak genggaman (semua senjata):** gagang/bilah memanjang ke **-Z** tangan kanan, sisi tajam ke **-Y**. Letak model terhadap tangan = `Grip` di `Config/Moves/<Tool>`; skrip Blender membacanya dari sana. Cek ini **saat modelnya baru jadi**, sebelum animasi: salah hadap di model terlihat seperti animasi yang rusak.
 - **Senjata makin cepat sampai titik kena, baru mengerem sesudahnya.** Melambat tepat sebelum kena membuat pukulan terasa lembek.
@@ -159,7 +224,7 @@ Kalimat **Harus terbaca** dipakai lagi sebagai soal lulus/gagal di tes siluet (2
 
 **Layak dicoba, belum diuji *(AI)*:** alat Studio `generate_animation` untuk gerak yang tidak butuh waktu persis, misalnya musuh tersentak ([[Combat_Feel_Rules]] 2.3). Tidak untuk serangan: menurut riset itu, hasilnya lemah untuk ayunan alat dan minimal 1 dtk per aksi.
 
-**Celah pemeriksa kita (ditemukan saat mengecek riset ini):** pergelangan hanya dibatasi (40°) di klip jalan, sprint, dan pose diam dagger, **tidak di serangan**. Di klip serangan yang diukur, putaran tangan kanan terhadap lengan bawah memuncak 87–179° (termasuk puntiran). Belum tentu semuanya terlihat jelek; lihat dulu gambarnya, baru tentukan batas.
+**Pergelangan saat menyerang (ditutup 2026-12-23):** diukur tekukannya saja, tanpa puntiran. Greatsword patokan ≤ 96°, kapak & dagger sampai 142–168°. Dari samping kapaknya tidak terlihat patah, jadi `pose_check.py` hanya mencetak **LIHAT** (> 100°), bukan gagal.
 
 ## 5. SFX
 ### 5.1 Lapisan
@@ -275,6 +340,7 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 2026-12-23 | Captain's Greatsword, pukulan ke-3 & Lion Leap `v8` | "waktu ground slam, si pedang malah miring, ga realistis, ga sesuai dengan orang waktu ngayun kebawah" | Bilah mendarat 28° ke kanan, dada terpuntir 57°, dan ayunannya lewat samping. Dibuat ulang (`v9`) di bidang tegak. Penyebab lolos: hantaman hanya diukur dari tembus & kecepatannya, tidak dari **arah jatuhnya**. Kini ada pemeriksanya |
 | 2026-12-23 | Boarding Axe, pukulan ke-3 `v7` & Cleave Down `v6` | "Luruskan kapak" | Cacat yang sama (34° & 28° ke kanan, dada 57–62°). Dibuat ulang tegak lurus (≤ 2°, dada 20°). Tangan kiri avatar sempat renggang karena harus menyeberang dada: bahu kiri digeser sedikit ke dalam |
 | 2026-12-23 | Semua serangan | "goal utamaku dari animasi sih biar ga bland aja", "ada kelanjutan seperti dari kanan ke kiri trus ke kanan dan swing keatas baru restart dari awal", "ga harus crazily good animasi smooth dan dramatis keren tapi yang penting user tau itu karakternya lagi ngapain" | Tujuan utama = arah berlanjut + terbaca ([[Combat_Feel_Rules]] 2.12). Kerangka combo dipakai ulang per kelompok, disesuaikan per senjata. Kartu gerak disetujui dulu (3.1). Gemini tidak dipakai lagi di alur ini |
+| 2026-12-23 | Semua animasi | "bisa menemukan kesimpulannya dan memberikan instruksi di dalam vault agar konsisten"; interview: kaki skill "Selalu tegak"; persetujuan "Kartu, pose, hasil"; patokan = Cutlass Slash Dash & Greatsword terbaru | Bagian 0. Aturan "charge = jongkok lebar" **dihapus**. Tekukan lutut saat menyerang kini diperiksa: serangan biasa lulus, **7 skill terpasang gagal** (belum diperbaiki) |
 
 **Versi yang dikirim**
 | Aset | Versi | Status |

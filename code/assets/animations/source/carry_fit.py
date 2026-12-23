@@ -9,10 +9,12 @@ from pose_check import points, GUARD as GUARDS
 from pose_fix import ik, pen, surf, thin, rot
 from r15 import SIZE, J
 import rigs   # avatar pemain asli: lengannya lebih ramping, jadi pose yang pas di boneka bisa melayang di sana
-HERE = os.path.dirname(os.path.abspath(__file__)); AIM = dict(CaptainsGreatsword=(-150, 38)); T = sys.argv[1]
+HERE = os.path.dirname(os.path.abspath(__file__)); AIM = dict(CaptainsGreatsword=(-150, 24)); T = sys.argv[1]
+if os.environ.get('AIM'): AIM[T] = tuple(map(float, os.environ['AIM'].split(',')))   # mencoba arah lain tanpa mengubah berkas
+ELBOW = float(os.environ.get('ELBOW', 45))   # lengan atas maks sejauh ini dari badan: santai = siku turun
 TURN = dict(CaptainsGreatsword=38)   # putaran telapak kiri di gagang = yang dipakai klip serangan (GripTracks hanya mengenal satu putaran per klip)
 # GUARD = letak pelindung tangan di sepanjang senjata: harus di DEPAN bahu, yang bersandar bilahnya
-SEED = int(sys.argv[2]) if len(sys.argv) > 2 else 1   # beberapa benih sejajar: bash -c 'for s in 1 2 3; do python carry_fit.py <Tool> $s & done; wait' lalu pakai biaya terkecil
+SEED = int(sys.argv[2]) if len(sys.argv) > 2 else 2   # beberapa benih sejajar: bash -c 'for s in 1 2 3; do python carry_fit.py <Tool> $s & done; wait' lalu pakai biaya terkecil
 rng = np.random.default_rng(SEED); GUARD = GUARDS[T]; PT = points(T); PP = thin(PT, 150); GD = thin(PT[(PT[:, 2] < GUARD[0]) & (PT[:, 2] > GUARD[1])], 24); off = np.array([0, -.158, 0]); hc = np.array(J['Head'][1]) - np.array(J['Head'][2])
 def ev(X,full=False):
     n=len(X); yaw,pit,roll,sx,sy,sz,dist,gr,sr,sl,cy=X.T   # yaw/pitch terhadap DADA
@@ -44,7 +46,7 @@ def ev(X,full=False):
     w=np.einsum('nij,kj->nki',gun[0],PP[PP[:,2]<GUARD[1]+.05])+gun[1][:,None]; gap=9
     for s,Q in (('UpperTorso',B['UpperTorso']),('RightUpperArm',W['RightUpperArm'])): q=np.abs(np.einsum('nki,nij->nkj',w-Q[1][:,None],Q[0]))-np.array(SIZE[s])/2; gap=np.minimum(gap,np.linalg.norm(np.maximum(q,0),axis=-1).min(1))
     up=[np.degrees(np.arccos(np.clip(W[s+'UpperArm'][0][:,1,1],-1,1))) for s in ('Right','Left')]
-    cost=sum((9*v)**2 for v in t.values())+(np.maximum(gap-.15,0)*6)**2+(np.maximum(Lr-1.62,0)*20)**2+(np.maximum(Ll-1.62,0)*20)**2+(np.maximum(.8-Lr,0)*9)**2+(np.maximum(.8-Ll,0)*9)**2+sum((np.maximum(u-lim,0)/12)**2 for u,lim in zip(up,(56,56)))+.25*(np.maximum(wa_r-1.2,0)*2)**2+.25*(np.maximum(wa_l-1.2,0)*2)**2
+    cost=sum((9*v)**2 for v in t.values())+(np.maximum(gap-.08,0)*8)**2+(np.maximum(Lr-1.62,0)*20)**2+(np.maximum(Ll-1.62,0)*20)**2+(np.maximum(.8-Lr,0)*9)**2+(np.maximum(.8-Ll,0)*9)**2+sum((np.maximum(u-lim,0)/12)**2 for u,lim in zip(up,(ELBOW,ELBOW)))+.25*(np.maximum(wa_r-1.2,0)*2)**2+.25*(np.maximum(wa_l-1.2,0)*2)**2
     gz=(np.einsum('nij,kj->nki',gun[0],GD)+gun[1][:,None])[...,2].max(1); t['pelindung']=np.maximum(gz+.5,0)*.35; cost=cost+(9*t['pelindung'])**2
     A={'UpperTorso':B['UpperTorso']}   # letak yang sama di badan avatar: panjang ruas berbeda
     for s in ('Right','Left'):
@@ -62,12 +64,13 @@ def ev(X,full=False):
     for v in [k for k in t if k.startswith('avatar')]: cost=cost+(9*t[v])**2
     w=np.einsum('nij,kj->nki',ga[0],PP[PP[:,2]<GUARD[1]+.05])+ga[1][:,None]; gapa=9
     for k in ('UpperTorso','RightUpperArm'): q=np.abs(np.einsum('nki,nij->nkj',w-A[k][1][:,None],A[k][0]))-np.array(rigs.SIZE[k])/2; gapa=np.minimum(gapa,np.linalg.norm(np.maximum(q,0),axis=-1).min(1))
-    t['celah avatar']=gapa*0; cost=cost+(np.maximum(gapa-.1,0)*10)**2; gz=(np.einsum('nij,kj->nki',ga[0],GD)+ga[1][:,None])[...,2].max(1); cost=cost+(np.maximum(gz+.35,0)*3)**2
+    t['celah avatar']=gapa*0; cost=cost+(np.maximum(gapa-.06,0)*11)**2; gz=(np.einsum('nij,kj->nki',ga[0],GD)+ga[1][:,None])[...,2].max(1); cost=cost+(np.maximum(gz+.35,0)*3)**2
     lg=ga[1]+np.einsum('nij,nj->ni',H,np.einsum('nji,nj->ni',H,W['LeftHand'][1]-gun[1])); JL=[rigs.J['Left'+k] for k in ('UpperArm','LowerArm','Hand')]; rl=np.linalg.norm(lg+np.einsum('nij,j->ni',W['LeftHand'][0],JL[2][2])-JL[0][1],axis=1)-np.linalg.norm(JL[1][1]-JL[0][2])-np.linalg.norm(JL[2][1]-JL[1][2]); t['avatar kiri lepas']=np.maximum(rl,0); cost=cost+(np.maximum(rl+.05,0)*14)**2
+    cost=cost+(np.maximum(t['s>RUA']-.165,0)*90)**2   # pelindung tangan tidak menancap ke lengan atas badan kotak
     wy=yaw+cy  # arah dunia kira-kira
     cost=cost+((wy-AIM[T][0])/22)**2*.4+(np.maximum(np.abs(pit-AIM[T][1])-3,0)/2)**2+(np.maximum(.8-gr,0)*9)**2
     return (cost,W,t,np.stack([gap,gapa]),up,(wa_r,wa_l),g) if full else cost
-lo=np.array([-178,22,-180,.5,.8,-.9,.7,.74,-.35,-3.14,-24]); hi=np.array([-95,72,180,1.4,1.5,.4,2.4,.95,3.14,3.14,0])   # terakhir = putaran dada, maks 24 derajat ke kanan
+lo=np.array([-178,12,-180,.1,.8,-1.3,.5,.74,-1.2,-3.14,-24]); hi=np.array([-95,72,180,1.4,1.5,.4,2.4,1.15,3.14,3.14,0])   # terakhir = putaran dada, maks 24 derajat ke kanan
 if __name__=='__main__':
     n=500; X=lo+(hi-lo)*rng.random((n,11)); c=ev(X)
     for g in range(110):   # evolusi diferensial

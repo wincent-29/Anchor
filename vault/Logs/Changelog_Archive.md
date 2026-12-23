@@ -4,6 +4,13 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-23 — Captain's Greatsword Dipikul di Bahu (`v7`) + Riset Pose Jadi Langkah Wajib
+- **Tipe:** revisi user (baru: [[Ref_Greatsword_Carry]], `source/carry_fit.py`, `carry.json`, 5 klip serangan `v7`; diubah: klip diam/jalan/udara greatsword, `ArmIk`, `GripSimulation`, `GripTracks`, `Config/Moves/CaptainsGreatsword`, `pose_check.py`, `rigs.py`, `grip_tracks.py`, `stage/build.py`).
+- **Kata user:** pose diam greatsword masih cacat, jangan disamakan dengan kapak; riset game lain dulu, jangan menebak; tanyakan "apakah normal dilihat pemain?" berulang kali.
+- **Hasil:** pedang bersandar di bahu kanan dengan dua tangan (seperti Nightreign, Elden Ring, Deepwoken). Serangan berangkat dari bahu dan pulang ke bahu. `Length` 4 serangan sedikit lebih panjang untuk jalan pulang; damage, jarak, waktu kena, dan `CancelAt` tidak berubah.
+- **Cacat yang ditemukan sendiri saat uji Play:** pedang melayang 0,84 stud di avatar asli walau pas di boneka; kini tangan kanan ikut ditaruh kode (0,32). Lengan melompat ±20° saat kembali ke bahu dan saat combo bersambung; sudah hilang.
+- **Teruji:** 7 klip lulus `pose_check` di boneka & avatar; Play 1 pemain: diam, jalan, samping, lompat, combo 3, Lion Leap → Sweep. **Belum:** kena musuh sungguhan, 2+ pemain (tangan pemain lain), HP, gamepad, avatar berbentuk lain.
+
 ## 2026-12-23 — Kaki Terkunci Saat Menyerang + Semua Serangan Tool Batch 1 Dibuat Ulang (`v6`/`v7`)
 - **Tipe:** revisi user (baru: `stage/{stance,relegs,sketch,chain}.py`, 14 klip `v6` + 3 klip kapak `v7`, [[Ref_Locked_Leg_Attacks]]; diubah: `MoveSimulation`, `AimSimulation`, `GripSimulation`, `CombatConfig`, `GripTracks`, `Config/Moves/*`, `stage/{build,relax,rig}.py`, `tool_clips.py`, `grip_tracks.py`).
 - **Kata user:** kaki dikunci di semua serangan, jalannya agak lambat, terapkan ke semua tool.

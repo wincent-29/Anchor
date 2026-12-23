@@ -32,6 +32,15 @@
 6. Bernapas pelan: bilah ikut bahu, bukan bergerak sendiri.
 7. Jalan: bilah tetap di bahu. Serangan berangkat dari bahu dan pulang ke bahu lewat jalan terpendek.
 
-## 4. Hasil `v7` (diukur di Play, avatar user)
+8. **Terbaca santai, bukan siaga** (user, 2026-12-23): bilah naik ≤ 25°, siku ≤ 50° dari badan, lutut hampir lurus, berat di satu kaki.
+9. Tidak menutupi titik bidik saat diam (`aim_clear.py`).
+
+## 4. Hasil `v8` (terpasang)
+- Dua tangan, kemiringan bilah 38° → ±20°, siku kanan/kiri 33°/46°, lolos di boneka & avatar. Di Play, jarak kedua tangan di gagang 0,79–1,09 stud selama jalan, sprint, dan lima serangan.
+- **Batas badan kotak:** karena tangan kiri harus sampai ke gagang, bilah selalu agak menyerong ke kanan (±45° dari lurus belakang). Celah ke bahu ±0,35 stud; lebih rapat = pelindung tangan menancap ke lengan atas.
+- Bilah yang lurus ke belakang menunjuk ke kamera pemain (di atas bahu kanan), jadi tampak raksasa dan menutupi layar di tempat sempit. Jangan dikejar.
+- **Satu tangan dicoba lalu ditolak user** ("two handed bukan one handed").
+
+## 5. Hasil `v7` (diganti)
 - Celah bilah ke bahu 0,32 stud (sebelum tangan kanannya ditaruh kode: 0,84), tangan kiri 0,05 stud dari letaknya di gagang.
 - Batas badan kotak: lengan bawah menempel ke dada (≤ 0,26 stud) dan bilah belum benar-benar menyentuh bahu. Ditekan lebih rendah = lengan masuk ke dada atau tangan kiri lepas.

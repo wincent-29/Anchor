@@ -10,7 +10,7 @@ IDLE = dict(
     # Senjata berat (keputusan user 2026-12-23): selalu dua tangan. Kapak di depan badan, bilah naik ke kanan, tidak dipikul:
     # jalan pulang dari ayunan jadi pendek (dulu 565-779 derajat berputar-putar).
     BoardingAxe=P(STAND, wst=(-3, 0, 0), rh=(.8, 0, -1.25), wd=(0, 40, 0), two=(1,), grip=(-.9,)),
-    CaptainsGreatsword=P(STAND, pel=(.03, -.16, 0), hip=(-1, -12, 0), wst=(-2, -8, 0), rf=(.62, 0, .45, -28, 0), lf=(-.56, 0, -.42, 8, 0), rh=(.38, .7, -.95), wd=(-138, 34, 0), two=(1,), grip=(-.95,)),   # bersandar di bahu kanan, bukan tegak seperti kapak (Ref_Greatsword_Carry); lengannya dari carry.json
+    CaptainsGreatsword=P(STAND, pel=(.1, -.05, 0), hip=(-1, -14, 3), wst=(0, -10, -5), head=(-1, 3), rf=(.5, 0, .1, -16, 0), lf=(-.6, 0, -.12, 20, 0), rh=(.38, .7, -.95), wd=(-138, 34, 0), two=(1,), grip=(-.95,)),   # rileks, tetap DUA tangan (user 2026-12-23): bilah rebah di bahu kanan, berat badan di kaki kanan, lutut hampir lurus (Ref_Greatsword_Carry); lengannya dari carry.json
     BoardingPike=P(STAND, wst=(-3, -14, 0), rh=(1.15, -.85, -.35), wd=(22, 4, 0), two=(1,), grip=(1.25,)),
     Blunderbuss=P(STAND, wst=(-3, -8, 0), rh=(1.2, -.95, -.75), wd=(48, 10, 0), two=(1,), grip=(1.0,)))
 IDLE['Bare'] = STAND
@@ -137,7 +137,7 @@ def aim_pose():   # membidik (Blunderbuss): lengan & dada dari pose siap tembak 
     d = json.load(open(f'{HERE}/../BlunderbussShoot_v6.json')); f = min(d['frames'], key=lambda f: abs(f['t'] - AIM_AT)); W = {n: (np.array(m)[:, :3], np.array(m)[:, 3]) for n, m in f['W'].items()}; I = (np.eye(3), np.zeros(3))
     T = {n: W.get(J[n][0], I)[0].T @ W[n][0] for n in W}; save('BlunderbussAim', [dict(t=t, pelvis=f['pelvis'], W=W, T=T, two=1.) for t in (0, .5, 1.)], True, ARMS, prio=3)
 AIM_AT = 1.2   # detik klip Shoot yang pinggulnya sama dengan Idle
-CARRY = json.load(open(f'{HERE}/carry.json'))   # lengan hasil carry_fit.py
+CARRY = json.load(open(os.environ.get('CARRY', f'{HERE}/carry.json')))   # lengan hasil carry_fit.py
 def held(t):   # satu pose bersih (tanpa gerak) -> lengan di ruang dada
     if t in CARRY: return {n: (np.array(m)[:, :3], np.array(m)[:, 3]) for n, m in CARRY[t]['arms'].items()}
     import pose_kit as k; keep, k.save = k.save, lambda *a, **b: None; W = clip(t + 'Held', [(0, IDLE[t], line), (.2, IDLE[t], line)], OFF(t), tool=t, loop=t != 'Blunderbuss')[5]['W']; k.save = keep; r, c = W['UpperTorso']

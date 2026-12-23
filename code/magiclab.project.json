@@ -1,5 +1,5 @@
 {
-  "name": "Design",
+  "name": "MagicLab",
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
@@ -8,17 +8,6 @@
       },
       "MagicLab": {
         "$path": "src/magiclab/Shared"
-      }
-    },
-    "ServerStorage": {
-      "DesignTools": {
-        "$path": "src/design"
-      },
-      "DesignWorld": {
-        "$path": "src/game/Server/World"
-      },
-      "DesignGenerators": {
-        "$path": "assets/generators"
       }
     },
     "ServerScriptService": {

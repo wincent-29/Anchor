@@ -46,7 +46,8 @@ end
 function FortressLayout.build(fortress: Model)
 	local ground = fortress.PrimaryPart :: BasePart
 	local top = ground.CFrame * CFrame.new(0, ground.Size.Y / 2, 0)
-	local model = AssetStore.find("Fortress")
+	-- Balok digeser user sejak modelnya dibuat: tampilkan layout polosnya (Shared/Design/LivePlans).
+	local model = if (Plan :: any).Edited then nil else AssetStore.find("Fortress")
 	local folder = Instance.new("Folder")
 	folder.Name = "Layout"
 	local cores: Folder? = nil

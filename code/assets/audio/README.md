@@ -31,7 +31,7 @@ Dirakit dari rekaman ElevenLabs di `weapon/raw/` lewat `weapon/source/cutlass_mi
 | `CutlassHit1`–`3` | `77288892692365`, `84822575878113`, `131650013022362` | Musuh ke-1, 2, 3 dalam satu dash (nada & kerasnya naik; musuh ke-4 dst. pakai `3`) |
 | `preview_mix` | tidak di-upload | Hanya untuk video pratinjau |
 
-## Sihir (`magic/`), hanya showcase di place design
+## Sihir (`magic/`), hanya showcase (magiclab.project.json)
 Satu trek utuh per jurus, dirakit dari `magic/raw/` (ElevenLabs paket gratis) lewat `magic/source/magic_mix.py`; waktunya dari `MagicConfig`. Dilapis juga dengan `weapon/raw/Clink2`.
 
 | Nama | Asset ID |

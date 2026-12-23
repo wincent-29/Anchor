@@ -11,7 +11,7 @@ Karena game memakai arsitektur **2-Place** (Lobby & Main Game), repo `code/` aka
 code/
 ├── lobby.project.json       # Build/Sync untuk Place 1 (Lobby) -> mount shared + lobby
 ├── game.project.json        # Build/Sync untuk Place 2 (Main Game) -> mount shared + game
-├── design.project.json      # Place design (bagian 5) -> mount shared + alat sinkron
+├── magiclab.project.json    # Showcase Arcane Staff, hanya untuk baseplate kosong
 ├── rokit.toml               # Toolchain: rojo@7.7.0, StyLua@2.6.0, selene@0.33.0
 ├── selene.toml              # Linter std = "roblox"
 ├── stylua.toml              # Formatter standar tim (tabs, 120 kolom)
@@ -62,29 +62,31 @@ code/
 2. Buat `lobby.project.json` & `game.project.json` serta folder `src/shared`, `src/lobby`, `src/game` (**target MVP mencakup Place 1 Lobby & Place 2 Main Game sekaligus**).
 3. Validasi `rojo sourcemap` dan `selene src/` berjalan bersih tanpa error.
 
-## 5. Place Design: Mengedit Pulau & Fortress Langsung di Studio (keputusan user 2026-12-19)
-Place `design` (`91576221974804`, hanya untuk pengembangan) berisi layout yang **boleh digeser user**. Bentuk & letak diubah di sana; angka balancing tetap di `Config`.
+## 5. Menggeser Fortress & Pulau Langsung di Main Game (keputusan user 2026-12-24)
+Place `design` yang lama **tidak dipakai lagi**. Layout yang boleh digeser user ada di `Workspace.Design` Main Game (mode Edit). **Saat Play geserannya langsung terpakai**, tanpa sync. Angka balancing tetap di `Config`.
 
 | Bagian | Letak |
 |---|---|
-| Data bentuk & letak | `Shared/Config/Plans/FortressPlan` (`Blocks`, `Gates`, `Sites`, `Walls`, `Cracks`, `Places`, `Decor`); Config lain membacanya |
-| Yang diedit user | `Workspace.Design.Fortress`: pusatnya di `(0, 0, 0)`, jadi angka Studio = angka data |
-| Layout pulau | `Workspace.Design.<Nama>` (sekarang `ThreePalms`, di Z -420), data `Plans/<Nama>Plan`. Bola merah = musuh, biru = tool, cokelat = container, kuning = X, hijau = Beacon & tempat datang. Balok hijau tebal = teras; di game otomatis jadi batu + pelat rumput |
-| Contoh jadi | `Workspace.Design.FortressPreview`: terkunci, hanya untuk dilihat |
-| Alat | `code/src/design` (`push` / `pull` / `preview`) + `code/tools/design_plan.py` |
+| Data bentuk & letak | `Shared/Config/Plans/<Nama>Plan`; Config lain membacanya |
+| Yang digeser user | `Workspace.Design.Fortress` (pusat `(0, 0, 0)`) dan `Workspace.Design.ThreePalms` (Z -420) |
+| Model jadi | Folder `Look` di dalamnya: terkunci, hanya untuk dilihat. Balok di bawahnya tembus pandang tapi bisa diklik (menampilkan: pilih isi `Blocks`, `Transparency` = 0) |
+| Membaca geseran | `Shared/Design/PlanRead`; saat Play: `Shared/Design/LivePlans` (dipanggil `Config` sebelum Config lain) |
+| Alat agen | `GameServer.Design` (`push` / `pull`) + `code/tools/design_plan.py` |
 
-**Penanda:** kotak oranye = gerbang (ukurannya ikut), baji kuning = titik bangun (ujung rendah = depan), bola biru = pusat bagian HP, baji merah = retakan, bola hijau = spawn, kapal, Beacon, Merchant; baji cokelat = barrel stok (ujung rendah = sisi jangkar).
+**Penanda Fortress:** kotak oranye = gerbang (ukurannya ikut), baji kuning = titik bangun (ujung rendah = depan), bola biru = pusat bagian HP, baji merah = retakan, bola hijau = spawn, kapal, Beacon, Merchant; baji cokelat = barrel stok. **Pulau:** merah = musuh, biru = tool, cokelat = container, kuning = X, hijau = Beacon & tempat datang.
 
-> **Magic Lab** juga tinggal di place ini (`src/magiclab`). Arenanya hanya dibuat saat Play di `(0, 60, 1600)`, jadi tidak pernah ikut `pull`/`push`. Saat Play, pemain langsung dipindah ke arena.
+**Yang bisa dilakukan user:** menggeser & memutar (mendatar) semuanya; menggandakan dan menghapus tanaman, balok, serta titik `Enemy`, `Tool`, `Container`, `Mark` (nama baru diberi otomatis). Penanda lain hanya bisa digeser.
+- **Balok digeser = tampil polos:** model 3D-nya tidak cocok lagi, jadi tempat itu memakai layout polos (`plan.Edited`) sampai modelnya dibuat ulang ([[System_Notes]] "Model Fortress", [[Island_SOP]]). Penanda & tanaman tidak memicu ini.
+- `Workspace.Design` dibuang dari dunia saat server mulai, juga di server live. **Place yang di-publish membawa geserannya**, walau belum masuk repo.
+- Data di repo berubah setelah `push` → layout diabaikan dengan peringatan `[Design]` di Output. Jadi agen yang mengubah Plan wajib `pull` dulu, lalu `push` lagi.
 
-**Saat user bilang "sync":**
-1. Rojo place design harus tersambung: `rojo serve design.project.json --port 34874` (isi port di widget, lalu Connect & Accept).
-2. Di place design: `return require(game.ServerStorage.DesignTools.Fresh)().pull("Fortress")` (atau `"ThreePalms"`). **Tunjukkan daftar perubahan & peringatannya ke user dulu**, kecuali user sudah bilang langsung.
-3. Baris JSON-nya → `python tools/design_plan.py Fortress < perubahan.json` (dari `code/`) → `stylua src` → cek `git diff`.
-4. Di place design: `local T = require(game.ServerStorage.DesignTools.Fresh)() T.push("Fortress", true) T.preview()` (pulau: `T.push("ThreePalms", true)` saja), lalu simpan place.
-5. Cek di Main Game: jalur jalan kaki, gerbang, dan meriam ([[Content_Workflow]] 2.4 langkah 3). Bila balok yang dibungkus model berubah, buat ulang modelnya ([[System_Notes]] "Model Fortress").
+**Saat user bilang "sync"** (menulis geseran ke repo & git), di Main Game mode Edit:
+1. `return require(game.ServerScriptService.GameServer.Design.Fresh)().pull("Fortress")` (atau `"ThreePalms"`). Tunjukkan daftar perubahannya ke user dulu, kecuali user sudah bilang langsung.
+2. Baris JSON-nya → `python tools/design_plan.py Fortress < perubahan.json` (dari `code/`) → `stylua src` → cek `git diff`.
+3. Setelah Rojo menyinkronkan: `require(game.ServerScriptService.GameServer.Design.Fresh)().push("Fortress", true)`, lalu simpan place.
+4. Cek jalur jalan kaki, gerbang, dan meriam ([[Content_Workflow]] 2.4 langkah 3). Bila balok berubah, buat ulang modelnya.
 
-**Pulau baru:** `Plans/<Nama>Plan` + 1 baris di `IslandPlansConfig` + 1 baris di `TARGETS` (`src/design`). Nama penanda bebas asal unik; titik `Enemy` diisi urut nama (E01 dulu).
+**Pulau baru:** `Plans/<Nama>Plan` + 1 baris di `IslandPlansConfig` + 1 baris di `TARGETS` (`src/game/Server/Design`), lalu `push`. Titik `Enemy` diisi urut nama (E01 dulu).
+**Batasan:** hanya Part kotak, Wedge, dan CornerWedge; warna ikut Attribute `Tone`; jenis tanaman baru perlu masuk generator.
 
-**Batasan:** hanya Part kotak, Wedge, dan CornerWedge yang tersimpan; putaran hanya mendatar; warna ikut Attribute `Tone`. Penanda baru perlu didaftarkan di Config-nya. Tanaman bisa digeser, diputar, diubah ukuran, dan digandakan; jenis baru perlu masuk generator.
-**Jangan** mengubah `FortressPlan` dengan tangan selagi ada editan yang belum ditarik: `pull()` akan menolak.
+> **Magic Lab** (Arcane Staff) tidak ikut Main Game karena langsung memindahkan pemain ke arenanya. Kodenya tetap di `src/magiclab`; melihatnya: baseplate kosong + `rojo serve magiclab.project.json --port 34874`.

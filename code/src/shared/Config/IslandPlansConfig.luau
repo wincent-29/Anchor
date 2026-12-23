@@ -1,5 +1,5 @@
 --!strict
--- Pulau yang sudah punya layout polos (Plans/<Nama>Plan, bisa digeser user di place design). Kunci = Id prefab.
+-- Pulau yang sudah punya layout polos (Plans/<Nama>Plan, bisa digeser user di Workspace.Design). Kunci = Id prefab.
 -- Ukuran daratannya tetap di WorldConfig.Map.Prefabs. Titik isi pulau (Tool, Container, Mark, Enemy) ikut dari Plan ini.
 
 local Tones = require(script.Parent.FortressLayoutConfig).Tones

@@ -1,14 +1,14 @@
-# Menulis & memperbarui Config/Plans/<Nama>Plan.luau (bentuk dan letak yang diedit user di place "design").
+# Menulis & memperbarui Config/Plans/<Nama>Plan.luau (bentuk dan letak yang digeser user di Workspace.Design Main Game).
 # Pakai (dari folder code/): python tools/design_plan.py Fortress < perubahan.json
-#   perubahan.json = teks JSON dari DesignTools.pull() di place design. Lalu jalankan stylua.
+#   perubahan.json = teks JSON dari DesignTools.pull() di Main Game. Lalu jalankan stylua.
 import sys, os, json
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '../assets/models/source'))
 import luau_config
 
 HEAD = '''--!strict
--- BENTUK & LETAK {name}. Sumbernya place "design": user menggeser di Studio, lalu tools/design_plan.py menulis file ini.
--- Jangan mengubahnya selagi ada editan di place design yang belum disinkronkan. Cara: vault Rojo_and_MCP_Workflow bagian 5.
+-- BENTUK & LETAK {name}. Sumbernya Workspace.Design di Main Game: user menggeser di Studio, lalu tools/design_plan.py menulis file ini.
+-- Jangan mengubahnya selagi ada geseran di Workspace.Design yang belum disinkronkan. Cara: vault Rojo_and_MCP_Workflow bagian 5.
 -- Position = titik tengah ALAS, relatif pusat permukaan tanah. Satuan studs; Yaw derajat (0 = menghadap -Z).
 
 export type Block = {{
@@ -57,7 +57,7 @@ def patch(plan, change):
     for key, c in change.items():
         if key in LISTS:
             old = plan[key]
-            for i, r in c.get('Set', {}).items(): old[int(i) - 1] = r
+            for i, r in (c['Set'] or {}).items(): old[int(i) - 1] = r
             gone = {int(i) - 1 for i in c.get('Del', [])}
             # Salinan disisipkan sesudah benda bernama sama supaya file tetap berkelompok.
             kept = [r for i, r in enumerate(old) if i not in gone]
@@ -66,9 +66,8 @@ def patch(plan, change):
                 kept.insert(at + 1, r)
             plan[key] = kept
         else:
-            for i, r in c.items():
-                if i not in plan[key]: raise SystemExit(f'{key}.{i} tidak dikenal')
-                plan[key][i].update(r)
+            for i, r in (c['Set'] or {}).items(): plan[key].setdefault(i, {}).update(r)
+            for i in c['Del']: del plan[key][i]
     return plan
 
 if __name__ == '__main__':

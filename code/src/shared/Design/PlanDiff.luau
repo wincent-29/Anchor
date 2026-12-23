@@ -1,5 +1,5 @@
 --!strict
--- Membandingkan data Plan lama dengan hasil edit di place "design".
+-- Membandingkan data Plan lama dengan hasil edit di Workspace.Design.
 
 export type Record = { [string]: any }
 

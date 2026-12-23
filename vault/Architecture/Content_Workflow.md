@@ -57,7 +57,7 @@ Untuk pulau, Fortress, dan bangunan besar, langkah 3 (sketsa gambar) diganti **l
 > **Pulau: ikuti [[Island_SOP]]** (resep bentuk, ukuran, urutan kerja, showcase). Bagian ini berlaku umum.
 
 1. **Formulir** (3 + 4.3), lalu ringkasan singkat denah: zona, jalur, landmark, titik spawn, titik bangun.
-2. **Layout polos di Main Game:** balok dan tanjakan polos **tanpa tekstur & tanpa model**, ditulis sebagai data di `Config/Plans` (contoh: `FortressPlan` + `World/FortressLayout`) dan ditampilkan di place design supaya user bisa menggesernya sendiri ([[Rojo_and_MCP_Workflow]] 5). Warna abu-abu hanya untuk membedakan lantai, tembok, dan tanjakan. Bagian penting diberi tulisan.
+2. **Layout polos di Main Game:** balok dan tanjakan polos **tanpa tekstur & tanpa model**, ditulis sebagai data di `Config/Plans` (contoh: `FortressPlan` + `World/FortressLayout`) dan ditampilkan di `Workspace.Design` Main Game supaya user bisa menggesernya sendiri ([[Rojo_and_MCP_Workflow]] 5). Warna abu-abu hanya untuk membedakan lantai, tembok, dan tanjakan. Bagian penting diberi tulisan.
 3. **Cek agen sebelum diserahkan:**
    - [ ] semua tempat bisa dicapai jalan kaki, tanjakan ≤ 35°, dan tidak ada celah tempat pemain terjebak;
    - [ ] pintu & lorong ≥ 12 stud, lantai berjalan ≥ 8 stud;

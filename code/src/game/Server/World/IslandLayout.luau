@@ -54,15 +54,19 @@ function IslandLayout.arrivalOffset(prefabId: string): Vector3?
 	return placeOf(prefabId, "Arrival")
 end
 
+local function addPlants(plan: any, top: CFrame, parent: Instance)
+	local nature = AssetStore.find("Fortress") -- cetakan tanaman bersama
+	local templates = nature and nature:FindFirstChild("Decor")
+	if templates then
+		PlanCore.decorate(plan.Decor, templates, top, parent)
+	end
+end
+
 local function addModel(model: Model, plan: any, top: CFrame, island: Model)
 	local clone = model:Clone()
 	clone.Name = "Model"
 	clone:PivotTo(top)
-	local nature = AssetStore.find("Fortress") -- cetakan tanaman bersama
-	local templates = nature and nature:FindFirstChild("Decor")
-	if templates then
-		PlanCore.decorate(plan.Decor, templates, top, clone)
-	end
+	addPlants(plan, top, clone)
 	clone.Parent = island
 end
 
@@ -98,7 +102,8 @@ function IslandLayout.build(island: Model, prefabId: string, named: boolean?)
 	folder.Name = "Layout"
 	ground.Color = PlansConfig.Tones.Rock
 	ground.Material = Enum.Material.SmoothPlastic
-	local model = AssetStore.find(`Island_{prefabId}`)
+	-- Balok digeser user sejak modelnya dibuat: tampilkan layout polosnya (Shared/Design/LivePlans).
+	local model = if plan.Edited then nil else AssetStore.find(`Island_{prefabId}`)
 	local cores = Instance.new("Folder")
 	cores.Name = "Core"
 	if model then
@@ -125,6 +130,11 @@ function IslandLayout.build(island: Model, prefabId: string, named: boolean?)
 	if model then
 		cores.Parent = island
 		addModel(model, plan, top, island)
+	else
+		local plants = Instance.new("Folder")
+		plants.Name = "Plants"
+		addPlants(plan, top, plants)
+		plants.Parent = island
 	end
 end
 

@@ -1,5 +1,5 @@
 # Denah awal Three Palms (contoh pakai island_kit). Dari code/: python tools/island_three_palms.py --write
-# Tanpa --write hanya memeriksa. JANGAN menulis ulang setelah user menggeser pulau di place design: editannya hilang.
+# Tanpa --write hanya memeriksa. JANGAN menulis ulang setelah user menggeser pulau di Workspace.Design: editannya hilang.
 import sys; sys.path.insert(0,'tools')
 from island_kit import Island
 I=Island(150,130); L='RockLight'

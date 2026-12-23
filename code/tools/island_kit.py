@@ -1,5 +1,5 @@
 # Kit menulis layout polos pulau (Config/Plans/<Nama>Plan.luau) menurut SOP pulau (vault Architecture/Island_SOP.md).
-# Dipakai skrip denah pertama kali saja; setelah itu user menggeser di place design (tools/design_plan.py).
+# Dipakai skrip denah pertama kali saja; setelah itu user menggeser di Workspace.Design (tools/design_plan.py).
 # Sumbu: X kanan, Z- = depan. Y 0 = tanah terendah (4 stud di atas laut). Yaw derajat, sama dengan Studio.
 import math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

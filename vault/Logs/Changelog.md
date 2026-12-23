@@ -5,6 +5,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-24 — Layout Digeser Langsung di Main Game, Place Design Dipensiunkan
+- **Tipe:** alat + sinkron otomatis, cara main tidak berubah (baru: `Shared/Design/{LivePlans,PlanRead}`; dipindah: `src/design` → `game/Server/Design`, `design.project.json` → `magiclab.project.json`; diubah: `Config/init`, `FortressLayout`, `IslandLayout`, `tools/design_plan.py`).
+- **Keputusan user:** aset place design pindah ke Main Game supaya bisa digeser manual dan langsung terpakai saat bermain. Place design diperiksa dulu: 0 geseran yang belum masuk repo, asetnya versi lama.
+- **Cara pakai & batasan:** [[Rojo_and_MCP_Workflow]] 5. Titik musuh, tool, container, dan X kini boleh digandakan & dihapus.
+- **Teruji (Play 1 pemain, 0 error skrip):** geser musuh, spawn, Beacon, dan pohon; gandakan tool; hapus container; geser, tambah, dan hapus balok (pulau jadi polos, Fortress tetap); Lobby tetap normal. **Belum:** server live, 2+ pemain.
+
 ## 2026-12-24 — Layout Polos Three Palms + Musuh Greybox 3 Spesies
 - **Tipe:** fitur greybox, disetujui user (baru: `Plans/ThreePalmsPlan`, `IslandPlansConfig`, `World/IslandLayout`, `World/PlanBlocks`; diubah: `EnemiesConfig`, `IslandContentConfig.Islands`, `LandBrain`, `EnemyService`, `IslandSpots`, `src/design`).
 - **Three Palms** 80 × 70 → 150 × 130 stud (+ batu tepi air). Denah pertama yang persegi & berdermaga **diganti** (lihat Revisi).
@@ -41,11 +47,4 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Diubah:** tombol `R` (tambal), `H` (revive), `C` (menuang Gold), `T` (perintah kru AI) dihapus. Baru: `PromptFocusController` (Main Game) mengaktifkan satu tombol saja, yaitu benda terdekat yang terlihat di layar; menolong teman menang atas benda lain, perintah kru AI mengalah *(AI)*. Gerbang: buka/tutup di tengah, tambal di sisi; gerbang hancur ditambal di tengah.
 - **Jarak (stud):** gerbang 12 → 6, retakan tembok 11 → 6, lubang kapal 7 → 5, revive 8 → 5,5, tiang bangunan 8 → 5, kru AI 8 → 5, barrel stok 9 → 6, container 9 → 6, kemudi 10 → 5, dorong kapal 10 → 8, meriam 7 → 5,5, tool & peta 8 → 5, treasure 8 → 5,5, Beacon 14 → 12.
 - **Teruji:** Play Main Game 1 pemain, 0 error: gerbang (hancur, rusak sebagian, buka), 3 retakan, lubang kapal di sebelah meriam, kemudi (naik & turun dengan `E`), barrel, Beacon, tiang meriam, revive & perintah kru AI; skill `R` keluar di depan gerbang hancur (BUG-009 selesai). **Belum:** revive antar pemain, dorong kapal, container, tool, treasure, gamepad, HP, 2+ pemain.
-
-## 2026-12-23 — Archetype Senjata (8 Kelompok)
-- **Tipe:** desain + perapihan kode, rasa senjata tidak berubah (baru: `Config/ArchetypesConfig`, `source/weapons.py`; diubah: `ToolsConfig`, `Config/Moves/*`, skrip `source/` & `stage/`; `.blend` dan rancangan klip dipindah ke folder per archetype).
-- **Keputusan user:** serangan biasa mengikuti archetype, Active Skill unik per senjata, senjata yang tidak cocok tidak dipaksakan. Soul Lantern Flail jadi gada lentera tanpa rantai (`Soul Lantern Mace` *(AI)*); Throwing Knives = archetype baru `Thrown`; Siren Trident berdiri sendiri; combo Boarding Pike & Dual Dagger tetap seperti sekarang. Daftar: [[Ship_Components_and_Tools]] 6.3.
-- ***(AI)*:** Venom Dagger jadi sepasang (`Venom Daggers`); urutan Spear & Twin Blades untuk senjata baru; Twin Pistols = Pistol yang dicerminkan.
-- **Penjaga:** jenis senjata atau jumlah pukulan yang tidak cocok dengan archetype-nya = Config menolak dimuat.
-- **Teruji:** pemeriksa klip sama persis sebelum & sesudah (76/76 lulus); 2 klip kapak dibuat ulang di Blender, selisih 0; Config dimuat di Studio Lobby; Play Main Game 1 pemain: combo & skill 5 tool batch 1 keluar sesuai urutan (termasuk Sweep & Pounce), 0 error. **Belum:** Cutlass & Flintlock di Play, 2+ pemain, HP, gamepad. **Temuan:** BUG-009 masih terjadi di gerbang rusak (skill `R` tertelan tombol tambal).
 

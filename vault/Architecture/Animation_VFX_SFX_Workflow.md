@@ -347,7 +347,7 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 |---|---|---|
 | Cutlass Lunge | `v1` (2026-12-20), tusukan lurus | Diganti `v2`; videonya hanya ada di riwayat Git |
 | Cutlass Lunge | `v2` (2026-12-20), slash dash menembus 3 boneka, sabetan dari rekaman asli | **Disetujui user 2026-12-20**; terpasang di Main Game, rasanya di game menunggu penilaian |
-| Arcane Staff (5 jurus) | `v1` (2026-12-20), hanya di place design | Menunggu penilaian user |
+| Arcane Staff (5 jurus) | `v1` (2026-12-20), hanya di Magic Lab | Menunggu penilaian user |
 | 5 tool batch 1 | `v1` (2026-12-22) | Ditolak: idle, jalan, terang |
 | 5 tool batch 1 | `v2` (2026-12-22), gaya Nightreign | Ditolak: mata bilah kapak terbalik, menembus badan, greatsword tanpa combo |
 | 5 tool batch 1 | `v4` (2026-12-22), bebas tembus, combo greatsword, siku turun saat diam | Ditolak: canggung, kapak berputar setelah memukul, senjata berat harus dua tangan |
@@ -371,7 +371,7 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 - Magic Lab: `code/src/magiclab/` (kode), `animations/source/{animate,magic_moves}.py`, `audio/magic/source/magic_mix.py`, `vfx/source/magic_textures.py`. Alat bersama: `animate.py` (pose → klip), `audio/mixkit.py` (potong, campur, ukur).
 
 ## 9. VFX Besar: Resep dari Magic Lab
-> Showcase **Arcane Staff** di place design (tekan Play). Dua video contohnya sudah dibedah di sini, jadi tidak perlu dilampirkan lagi. **Dilarang dipindah ke Main Game** sebelum user meminta; versi gamenya wajib diringankan ikut bagian 6.
+> Showcase **Arcane Staff** di Magic Lab (`magiclab.project.json`, [[Rojo_and_MCP_Workflow]] 5; tekan Play). Dua video contohnya sudah dibedah di sini, jadi tidak perlu dilampirkan lagi. **Dilarang dipindah ke Main Game** sebelum user meminta; versi gamenya wajib diringankan ikut bagian 6.
 
 ### 9.1 Meniru sebuah video
 0. Simpan videonya di `References/Videos/` dan lembar framenya di `Videos/Frames/`. Lembar: `ffmpeg -ss <mulai> -t <lama> -copyts -i <video> -vf "fps=15,scale=176:-2,drawtext=text='%{pts\:flt}':fontsize=18:fontcolor=yellow:box=1:boxcolor=black,tile=11x5" -frames:v 1 <lembar>.jpg` (di Windows tambahkan `fontfile=`). Mulai dari 1 fps untuk seluruh video, lalu 5–30 fps di momen penting.
@@ -428,7 +428,7 @@ Tekstur putih/abu-abu + alpha di `code/assets/vfx/`, warnanya dari `ParticleEmit
 | Desing | `Heavy thick canvas sail whipped through the air very fast, single low powerful whoosh, quick, dry close-mic foley recording` |
 
 ### 9.6 VFX bervolume & berlapis *(AI, belum diuji)*
-Cara membuat aturan [[Combat_Feel_Rules]] 4.6 di Roblox. Video acuannya tidak memperlihatkan caranya, jadi ini usulan; uji satu efek dulu di place design.
+Cara membuat aturan [[Combat_Feel_Rules]] 4.6 di Roblox. Video acuannya tidak memperlihatkan caranya, jadi ini usulan; uji satu efek dulu di Magic Lab.
 
 | Lapisan | Cara |
 |---|---|

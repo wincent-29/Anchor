@@ -19,7 +19,7 @@ local IslandPlans = require(script.Parent.IslandPlansConfig)
 export type Spot = { number }
 export type Layout = { [string]: { Spot } }
 
--- Pulau yang punya layout (IslandPlansConfig): titiknya ikut penanda di place design, urut menurut nama.
+-- Pulau yang punya layout (IslandPlansConfig): titiknya ikut penanda di Workspace.Design, urut menurut nama.
 local function fromPlan(plan: any): Layout
 	local layout: Layout = {}
 	for _, kind in { "Tool", "Container", "Mark", "Enemy" } do

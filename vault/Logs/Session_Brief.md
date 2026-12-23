@@ -18,11 +18,11 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 - **Shiftlock senjata (2026-12-23):** melee otomatis, senjata api saat membidik (klik kanan / `Aim` / `L1`): [[Combat_Feel_Rules]] 2.9, angka `AimConfig`. Layar baru yang butuh kursor wajib `Cursor.hold`.
 - Tools fantasi sejak Mode Easy ([[Systems_and_UX]] 1.1) & aturan baku animasi, VFX, SFX ([[Combat_Feel_Rules]]): **tools fantasi belum ada kodenya**. Pola kode wajib (`ActionServer`, `Interaction`, `Safe`, `WalkSpeed`, `OnMember`): [[Code_Map]].
 - **Dasar laut & pesisir** terpasang di Main Game ([[System_Notes]] "Dasar laut & pesisir"), dan **Terrain Water Roblox dihapus di kedua place** (BUG-006; jangan diisi lagi). Menunggu penilaian user; Main Game perlu **Save Place** (`IslandFoot` rev 3).
-- **Arcane Staff** hanya di place design (`src/magiclab`), jangan dipasang ke Main Game. Resep: [[Animation_VFX_SFX_Workflow]] 9.
+- **Arcane Staff** hanya di Magic Lab (`src/magiclab`, `magiclab.project.json`), jangan dipasang ke Main Game. Resep: [[Animation_VFX_SFX_Workflow]] 9.
 - **Cutlass + Slash Dash** (tombol `R`) = senjata bawaan T1; di pulau mulai T2. **Shovel hanya menggali.**
-- Fortress mulai **terbengkalai** dan berganti ke versi bersih saat Beacon-nya menyala ([[System_Notes]] "Fortress terbengkalai"). Menunggu penilaian user. **Contoh di place design masih model lama:** `pull` dulu, lalu `push("Fortress", true)` + pasang ulang aset + `preview`.
-- **Monolith Beacon** terpasang ([[System_Notes]] "Beacon / monolith"). **Place design belum tahu letaknya:** `push("Fortress", true)` dulu sebelum dipakai (bila `pull` menolak karena ada editan user, tanya user).
-- Semua model wajib lolos `source/zfight.py` ([[World_Art_Rules]] 1.1); model Lobby & kapal belum diperiksa. Place ketiga `design` berisi Fortress yang bisa digeser user; bila user bilang **"sync"**, ikuti [[Rojo_and_MCP_Workflow]] 5. Meriam, Merchant, dan tiang bangunan masih greybox.
+- Fortress mulai **terbengkalai** dan berganti ke versi bersih saat Beacon-nya menyala ([[System_Notes]] "Fortress terbengkalai"). Menunggu penilaian user.
+- **Monolith Beacon** terpasang ([[System_Notes]] "Beacon / monolith").
+- Semua model wajib lolos `source/zfight.py` ([[World_Art_Rules]] 1.1); model Lobby & kapal belum diperiksa. **Fortress & Three Palms digeser user di `Workspace.Design` Main Game dan langsung terpakai saat Play** (2026-12-24, place `design` tidak dipakai lagi); bila user bilang **"sync"** atau agen mau mengubah `Config/Plans`, ikuti [[Rojo_and_MCP_Workflow]] 5. Meriam, Merchant, dan tiang bangunan masih greybox.
 - **Border Lobby & kapal** terpasang ([[System_Notes]] 1), menunggu penilaian user. Tambalan celah bukit timur hanya ada di Studio: user perlu **Save Place**.
 - **Lobby, sudah jalan:** pulau & bangunan 3D, dermaga 16 slip, Play Menu + Staging + teleport ke Main Game, HUD, Shop 3D tab Ship (pembelian belum ada), Sprint.
 - **Lobby, belum ada:** NPC, data leaderboard & patung (`LB-17`), Training Dummy (`LB-18`), teleport `My Ship`/`Main Hub` (`LB-19`), pembelian di Shop.
@@ -42,12 +42,12 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 - **Menunggu penilaian user** (rincian & file Config-nya di [[System_Notes]] 4): model Fortress, Shop 3D, kapal awal, laut, dunia Lobby, skala kru, kabut, combat, revive, Aggressive Wave, Crew AI, Cutlass, Arcane Staff, Beacon (suara), retakan.
 - **Butuh user:** keputusan juri AI pendengar untuk SFX (OpenRouter, berbayar); tes teleport live 1–2 pemain; batas pemain Main Game 50 → 8 di Creator Dashboard; titik spawn pulau dari `SPAWN POINTS`; pilihan Mastery Cutlass; formulir skill Flintlock, component, dan Role ([[Content_Workflow]]).
 - **Belum dites:** simpan data & teleport di server live setelah audit, 3+ pemain, HP & gamepad, mode selain Easy.
-- **Antrian agen:** `LB-18`, UI Hall of Fame (Figma, Style C), NPC Lobby, `LobbyStation` & `LB-19`. Urutan yang disepakati: guard → Final Siege → layout polos pulau terpilih, mulai Tipe 1 (di place design, [[Content_Workflow]] 2.4).
+- **Antrian agen:** `LB-18`, UI Hall of Fame (Figma, Style C), NPC Lobby, `LobbyStation` & `LB-19`. Urutan yang disepakati: guard → Final Siege → layout polos pulau terpilih, mulai Tipe 1 (di `Workspace.Design`, [[Content_Workflow]] 2.4).
 - **Desain siap, belum ada kode:** Blacksmith + Upgrade Material ([[Systems_and_UX]] 1.1), Shipwright Fortress ([[Ship_and_Fortress]] 5.1–5.2).
 
 ## 4. Cara Kerja Praktis
-- **Rojo (dari `code/`):** Lobby `rojo serve lobby.project.json --port 34872`; Main Game `rojo serve game.project.json --port 34873`; Design `rojo serve design.project.json --port 34874`. Lint: `stylua src`, `selene src`.
-- **Studio:** Lobby `98497258283953`, Main Game `119005176932345`, Design `91576221974804`, universe `9933626870`, creator `4997513896`. Buka Main Game di jendela kedua: jalankan `RobloxStudioBeta.exe -task EditPlace -placeId <id> -universeId 9933626870`.
+- **Rojo (dari `code/`):** Lobby `rojo serve lobby.project.json --port 34872`; Main Game `rojo serve game.project.json --port 34873`. Lint: `stylua src`, `selene src`.
+- **Studio:** Lobby `98497258283953`, Main Game `119005176932345`, universe `9933626870`, creator `4997513896`. Buka Main Game di jendela kedua: jalankan `RobloxStudioBeta.exe -task EditPlace -placeId <id> -universeId 9933626870`.
 - **Menyambung Rojo:** di `PluginGuiService`, set `Enabled = true` pada widget `Rojo 7.7.0` (bukan 7.7.1), klik Connect lewat `plugin_gui_id`, cek daftar perubahan, lalu Accept. Jendela Accept bisa punya id sendiri (`list_plugin_guis`). Setelah itu cocokkan jumlah & panjang skrip dengan repo.
 - **Blender:** `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe --background --python ...` (1 unit = 1 stud). Aturan ekspor: [[Asset_Pipeline]] D.
 - **Menguji:** pakai panel DEV (Remote `DevAction`); mencoba banyak tool: nyalakan `Unlimited Slots`, jangan menulis skrip sementara. Tes 2 pemain: [[System_Notes]] 5.

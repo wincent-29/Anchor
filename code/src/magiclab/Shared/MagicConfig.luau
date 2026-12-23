@@ -1,5 +1,5 @@
 --!strict
--- Item pamer "Arcane Staff" (hanya place Design, tidak ikut Main Game). Semua angka jurus ada di sini.
+-- Item pamer "Arcane Staff" (magiclab.project.json, tidak ikut Main Game). Semua angka jurus ada di sini.
 -- `Beat` (detik sejak tombol ditekan) dibaca juga oleh skrip animasi & suara di `code/assets`, jadi ketiganya selalu serempak.
 -- Mengubah Beat = jalankan ulang `assets/animations/source/magic_moves.py` dan `assets/audio/magic/source/magic_mix.py`.
 

@@ -1,6 +1,6 @@
 --!strict
--- BENTUK & LETAK ThreePalms. Sumbernya place "design": user menggeser di Studio, lalu tools/design_plan.py menulis file ini.
--- Jangan mengubahnya selagi ada editan di place design yang belum disinkronkan. Cara: vault Rojo_and_MCP_Workflow bagian 5.
+-- BENTUK & LETAK ThreePalms. Sumbernya Workspace.Design di Main Game: user menggeser di Studio, lalu tools/design_plan.py menulis file ini.
+-- Jangan mengubahnya selagi ada geseran di Workspace.Design yang belum disinkronkan. Cara: vault Rojo_and_MCP_Workflow bagian 5.
 -- Position = titik tengah ALAS, relatif pusat permukaan tanah. Satuan studs; Yaw derajat (0 = menghadap -Z).
 
 export type Block = {

@@ -2,7 +2,10 @@
 -- Titik masuk tunggal semua Config. Seluruh tabel dibekukan rekursif (read-only).
 -- Klien boleh membaca untuk tampilan UI, tapi server tetap satu-satunya sumber validasi.
 
+local LivePlans = require(script.Parent.Design.LivePlans)
 local Freeze = require(script.Parent.Utils.Freeze)
+
+LivePlans.apply(script.Plans) -- wajib sebelum Config lain dibaca
 
 return Freeze.deep({
 	AggressiveWave = require(script.AggressiveWaveConfig),

@@ -1,5 +1,5 @@
 --!strict
--- Arena uji jurus: dibuat saat Play saja, jadi tidak ada yang tersimpan di place Design dan tidak mengganggu Fortress.
+-- Arena uji jurus: dibuat saat Play saja, jadi tidak ada yang tersimpan di place.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")

@@ -8,6 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 _d = json.load(open(f'{HERE}/rig_avatar.json')); SIZE = {k: tuple(v) for k, v in _d['S'].items() if k != 'HumanoidRootPart'}; HIP_Y = _d['hip'] + 1
 J = {j['n']: (j['p'], np.array(j['a'][:3]), np.array(j['b'][:3])) for j in _d['J']}
 from r15 import SIZE as _R15
+from clip_io import SHOULDER, detach
 ORDER = ['LowerTorso', 'UpperTorso', 'Head', *(s + p for s in ('Left', 'Right') for p in ('UpperArm', 'LowerArm', 'Hand', 'UpperLeg', 'LowerLeg', 'Foot'))]
 OLD_HIP = 3.192
 RATIO = np.array(SIZE['UpperTorso']) / np.array(_R15['UpperTorso'])   # pose memikul: tangan kanan di letak rancangan terhadap dada, ikut besar dada (GripTracks.Hold)
@@ -15,7 +16,7 @@ CARRY = json.load(open(f'{HERE}/carry.json'))
 def holds(d): return d['name'].replace('Sprint', 'Walk')[:-4] in CARRY and d['name'].endswith(('Idle', 'Walk', 'Sprint'))
 
 def reach(W, side, goal, Rh):   # dua ruas: pergelangan ke tujuan, siku tetap sebidang
-    U, L, H = (side + p for p in ('UpperArm', 'LowerArm', 'Hand')); ut = W['UpperTorso']; S = ut[1] + ut[0] @ J[U][1]
+    U, L, H = (side + p for p in ('UpperArm', 'LowerArm', 'Hand')); ut = W['UpperTorso']; S = W[U][1] + W[U][0] @ J[U][2]   # bahu, termasuk geserannya
     wrist = goal + Rh @ J[H][2]; e0 = W[U][1] + W[U][0] @ J[L][1]; w0 = W[L][1] + W[L][0] @ J[H][1]
     a = np.linalg.norm(e0 - S); b = np.linalg.norm(w0 - e0); d = wrist - S; D = np.linalg.norm(d); miss = max(D - (a + b) * .999, 0); D = min(D, (a + b) * .999); u = d / np.linalg.norm(d)
     n = e0 - S; n = n - u * (n @ u); n /= np.linalg.norm(n) + 1e-9; c = (a * a + D * D - b * b) / (2 * a * D); e = S + u * a * c + n * a * np.sqrt(max(1 - c * c, 0)); w = S + u * D
@@ -29,7 +30,7 @@ def retarget(d):   # isi .json klip -> isi yang sama di badan avatar; 'miss' = j
     for f in d['frames']:
         A = {n: np.array(m if len(m) == 3 else [[*m[0][k], m[1][k]] for k in range(3)], float) for n, m in f['W'].items()}; W = {'HumanoidRootPart': (np.eye(3), np.array([0, HIP_Y, 0]))}
         for n in ORDER:
-            p, a, b = J[n]; T = (A[p][:, :3].T if p in A else np.eye(3)) @ A[n][:, :3]; c = a + (np.array(f['pelvis'], float) * HIP_Y / OLD_HIP if n == 'LowerTorso' else 0)
+            p, a, b = J[n]; T = (A[p][:, :3].T if p in A else np.eye(3)) @ A[n][:, :3]; c = a + (np.array(f['pelvis'], float) * HIP_Y / OLD_HIP if n == 'LowerTorso' else detach({k: (A[k][:, :3], A[k][:, 3]) for k in ('UpperTorso', n)}, n) if n in SHOULDER else 0)
             r = W[p][0] @ T; W[n] = r, W[p][1] + W[p][0] @ c - r @ b
         if holds(d): U, u = A['UpperTorso'][:, :3], A['UpperTorso'][:, 3]; V, v = W['UpperTorso']; r = V @ U.T @ A['RightHand'][:, :3]; m = reach(W, 'Right', v + V @ (U.T @ (A['RightHand'][:, 3] - u) * RATIO), r); worst = max(worst, (m, f['t']))
         k = f.get('two', 0)

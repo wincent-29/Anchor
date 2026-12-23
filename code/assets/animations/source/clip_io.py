@@ -9,12 +9,17 @@ def put(path, text):   # tulis utuh lalu ganti nama; diulang bila berkas sedang 
     raise OSError(path)
 KIDS = {'HumanoidRootPart': ['LowerTorso'], 'LowerTorso': ['UpperTorso', 'LeftUpperLeg', 'RightUpperLeg'], 'UpperTorso': ['Head', 'LeftUpperArm', 'RightUpperArm']}
 for s in ('Left', 'Right'): KIDS.update({s + 'UpperArm': [s + 'LowerArm'], s + 'LowerArm': [s + 'Hand'], s + 'UpperLeg': [s + 'LowerLeg'], s + 'LowerLeg': [s + 'Foot']})
+# Bahu yang digeser sedikit dari badan (ide user 2026-12-23, lazim di game Roblox lain): lengan tidak masuk ke torso. Tidak disimpan terpisah,
+# dibaca dari letak lengan atas terhadap sendinya. Klip tanpa geseran = 0.
+SHOULDER = {s + 'UpperArm': (np.array([.972 * x, .598, 0]), np.array([-.501 * x, .419, 0])) for s, x in (('Left', -1), ('Right', 1))}   # = r15.J
+def detach(W, n):   # W = {bagian: (putar, pusat)} -> geseran bahu di ruang dada (stud)
+    a, b = SHOULDER[n]; U, A = W['UpperTorso'], W[n]; o = U[0].T @ (A[1] + A[0] @ b - U[1]) - a; return o if np.abs(o).max() > .004 else np.zeros(3)
 def save(name, F, loop, only=None, prio=None, size=None):   # .json (untuk lembar cek) + .rbxmx (untuk diunggah). only = sendi yang digerakkan
     if only is None: put(f'{HERE}/../{name}.json', json.dumps(dict(name=name, fps=FPS, size=size, frames=[dict(t=f['t'], two=round(f.get('two', 0), 3), pelvis=[float(x) for x in f['pelvis']], W={n: [[round(float(x), 4) for x in (*w[0][k], w[1][k])] for k in range(3)] for n, w in f['W'].items()}) for f in F])))
     uid = 0
     def item(cls, props, kids=''): nonlocal uid; uid += 1; return f'<Item class="{cls}" referent="R{uid}"><Properties>{props}</Properties>{kids}</Item>'
     def pose(f, n):
-        on = n != 'HumanoidRootPart' and (only is None or n in only); m = (f['T'][n] if on else np.eye(3)).ravel(); p = f['pelvis'] if on and n == 'LowerTorso' else (0, 0, 0)
+        on = n != 'HumanoidRootPart' and (only is None or n in only); m = (f['T'][n] if on else np.eye(3)).ravel(); p = f['pelvis'] if on and n == 'LowerTorso' else detach(f['W'], n) if on and n in SHOULDER else (0, 0, 0)
         cf = ''.join(f'<{k}>{v:.5f}</{k}>' for k, v in zip(('X', 'Y', 'Z', *(f'R{i}{j}' for i in range(3) for j in range(3))), (*p, *m)))
         return item('Pose', f'<string name="Name">{n}</string><CoordinateFrame name="CFrame">{cf}</CoordinateFrame><token name="EasingStyle">0</token><token name="EasingDirection">0</token><float name="Weight">{int(on)}</float>', ''.join(pose(f, k) for k in KIDS.get(n, [])))
     gap = 2 if not loop or F[-1]['t'] < 1 else 6; keep = [f for i, f in enumerate(F) if i % gap == 0 or i == len(F) - 1 or not loop and .2 < f['t'] < .95]

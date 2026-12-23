@@ -49,11 +49,12 @@ function AimSimulation.canLock(player: Player, character: Model, root: BasePart,
 end
 
 -- (klip kaki, kecepatannya) untuk arah gerak ini; "" = langkah biasa sudah cocok. `steady` = pinggul harus lurus.
-local function legsOf(root: BasePart, humanoid: Humanoid, steady: boolean): (string, number)
+local function legsOf(root: BasePart, humanoid: Humanoid, steady: boolean, own: { [string]: string }?): (string, number)
 	local speed = humanoid.MoveDirection.Magnitude * humanoid.WalkSpeed
 	if speed <= WALK_MIN or humanoid.FloorMaterial == Enum.Material.Air then
 		return "", 1
 	end
+	local clips = own or Legs :: any
 	local rate = speed / CLIP_SPEED
 	local angle = MoveSimulation.moveAngle(root, humanoid)
 	local side = math.abs(angle)
@@ -64,14 +65,14 @@ local function legsOf(root: BasePart, humanoid: Humanoid, steady: boolean): (str
 		if steady then
 			return Legs.Shuffle, rate * Legs.ShuffleRate * (if right then 1 else -1)
 		end
-		return if right then Legs.StrafeRight else Legs.StrafeLeft, rate
+		return if right then clips.StrafeRight else clips.StrafeLeft, rate
 	elseif steady then
 		return "", 1
 	elseif side < 90 then
-		return if right then Legs.DiagRight else Legs.DiagLeft, rate
+		return if right then clips.DiagRight else clips.DiagLeft, rate
 	end
 	-- Serong mundur = serong maju ke sisi seberang, diputar terbalik.
-	return if right then Legs.DiagLeft else Legs.DiagRight, -rate
+	return if right then clips.DiagLeft else clips.DiagRight, -rate
 end
 
 local function clip(animator: Animator, asset: string, priority: Enum.AnimationPriority, speed: number)
@@ -113,7 +114,7 @@ local function updateClips(player: Player, root: BasePart, humanoid: Humanoid, l
 	local wanted, speed = "", 1
 	local attacking = state ~= nil and MoveSimulation.legsFree(state) -- sebelum itu kakinya terkunci di klip serangan
 	if not DashSkillSimulation.isActive(root) and (attacking or (locked and not state)) then
-		wanted, speed = legsOf(root, humanoid, attacking or aim ~= nil)
+		wanted, speed = legsOf(root, humanoid, attacking or aim ~= nil, if set then set.Legs else nil)
 	end
 	local current = (humanoid:GetAttribute("AimLegs") or "") :: string
 	if current ~= wanted then

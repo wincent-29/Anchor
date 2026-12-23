@@ -10,7 +10,7 @@ IDLE = dict(
     # Senjata berat (keputusan user 2026-12-23): selalu dua tangan. Kapak di depan badan, bilah naik ke kanan, tidak dipikul:
     # jalan pulang dari ayunan jadi pendek (dulu 565-779 derajat berputar-putar).
     BoardingAxe=P(STAND, wst=(-3, 0, 0), rh=(.8, 0, -1.25), wd=(0, 40, 0), two=(1,), grip=(-.9,)),
-    CaptainsGreatsword=P(STAND, pel=(.1, -.05, 0), hip=(-1, -14, 3), wst=(0, -10, -5), head=(-1, 3), rf=(.5, 0, .1, -16, 0), lf=(-.6, 0, -.12, 20, 0), rh=(.38, .7, -.95), wd=(-138, 34, 0), two=(1,), grip=(-.95,)),   # rileks, tetap DUA tangan (user 2026-12-23): bilah rebah di bahu kanan, berat badan di kaki kanan, lutut hampir lurus (Ref_Greatsword_Carry); lengannya dari carry.json
+    CaptainsGreatsword=P(STAND, pel=(.1, -.05, 0), hip=(-1, -27, 3), wst=(0, -27, -5), head=(-1, 0), rf=(.52, 0, .3, -36, 0), lf=(-.5, 0, -.24, 0, 0), rh=(.38, .7, -.95), wd=(-138, 34, 0), two=(1,), grip=(-.95,)),   # rileks, tetap DUA tangan (user 2026-12-23): bilah rebah di bahu kanan, LURUS ke belakang karena badan menyerong (bahu kiri maju) & bahu digeser sedikit dari torso, berat badan di kaki kanan, lutut hampir lurus (Ref_Greatsword_Carry); lengannya dari carry.json
     BoardingPike=P(STAND, wst=(-3, -14, 0), rh=(1.15, -.85, -.35), wd=(22, 4, 0), two=(1,), grip=(1.25,)),
     Blunderbuss=P(STAND, wst=(-3, -8, 0), rh=(1.2, -.95, -.75), wd=(48, 10, 0), two=(1,), grip=(1.0,)))
 IDLE['Bare'] = STAND
@@ -18,9 +18,12 @@ def breathe(t, v, T=3.2):
     b = np.sin(2 * np.pi * t / T); v['wst'] = v['wst'] + np.array([1.3 * b, 0, 0]); v['pel'] = v['pel'] + np.array([0, .018 * b, 0]); v['rh'] = v['rh'] + np.array([0, .025 * b, 0]); v['lh'] = v['lh'] + np.array([0, .025 * b, 0]); v['wd'] = v['wd'] + np.array([0, 1.2 * np.sin(2 * np.pi * t / T - .7), 0])
 def heave(t, v, T=3.2):   # senjata berat di bahu: napas lebih dalam, beban berpindah sedikit dari kaki ke kaki
     b, s = np.sin(2 * np.pi * t / T), np.sin(2 * np.pi * t / T - .9) + np.sin(.9); v['wst'] = v['wst'] + np.array([2.2 * b, 1.4 * s, .8 * s]); v['pel'] = v['pel'] + np.array([.025 * s, .03 * b, 0]); v['hip'] = v['hip'] + np.array([0, .8 * s, 0])
+TWIST = dict(CaptainsGreatsword=-20)   # pinggul ikut menyerong saat jalan & sprint (derajat); sisanya dari pinggang
 def stroll(tool, kind='walk'):
     def f(t, v):
-        T = gait_of(kind).T; v['wst'] = v['wst'] * 0 if tool in ('DualDagger', 'Bare') else v['wst']; c, s = gait(t, v, kind, sway=dict(DualDagger=1, Bare=1, Blunderbuss=.45, CaptainsGreatsword=.5).get(tool, .6)); lag = np.cos(2 * np.pi * (t / T - .1)); fall = -np.cos(4 * np.pi * (t / T - .2))
+        T = gait_of(kind).T; v['wst'] = v['wst'] * 0 if tool in ('DualDagger', 'Bare') else v['wst']; c, s = gait(t, v, kind, sway=dict(DualDagger=1, Bare=1, Blunderbuss=.45, CaptainsGreatsword=.5).get(tool, .6))
+        if tool in TWIST: h = TWIST[tool]; v['hip'] = v['hip'] + np.array([0, h, 0]); v['fk']['aim'] = v['fk'].get('aim', 0) - h; v['wst'] = v['wst'] + np.array([0, sum(IDLE[tool][k][1] for k in ('hip', 'wst')) - h - IDLE[tool]['wst'][1], 0])   # dada tetap menyerong seperti saat diam, kaki tetap melangkah lurus
+        lag = np.cos(2 * np.pi * (t / T - .1)); fall = -np.cos(4 * np.pi * (t / T - .2))
         # fase 0 = kaki kanan di depan, jadi tangan kiri di depan
         if tool in ('DualDagger', 'Bare'): pass   # lengannya dari swinging()
         else:   # dibawa dua tangan: senjata menempel pada DADA (bukan dunia), jadi bahu, siku, dan gagang bergerak bersama
@@ -43,14 +46,17 @@ def hanging(t, T=3.2):   # pose diam dagger: lengan menggantung agak menjauh, si
     A = {}; b = lambda lag: np.sin(2 * np.pi * t / T - lag)
     for s, fwd in (('Right', -13.), ('Left', -5.)): A.update(arm(s, fwd + 1.2 * b(.5), 15 + .8 * b(.3), 29 + 2 * b(.9), inward=8, wrist=1.5 * b(1.4), tilt=-36))   # tangan kiri sedikit di depan, seperti kaki kirinya
     return A
-def sidle(angle, hips, scale=1., sway=1.):   # melangkah ke arah `angle` (derajat, - = kanan) sambil dada tetap menghadap depan. Pinggul berputar sebagian supaya kaki tidak bersilangan
+def sidle(angle, hips, scale=1., sway=1., chest=0.):   # melangkah ke arah `angle` (derajat, - = kanan) sambil dada tetap menghadap depan. Pinggul berputar sebagian supaya kaki tidak bersilangan
     def f(t, v):
         if scale < 1:   # langkah kecil saat menyerang
             c = shuffle(t, v); a = np.radians(angle)
             for n in ('rf', 'lf'): x, y, z, _, p = v[n]; z *= scale; v[n] = np.array([x + z * np.sin(a), y, z * np.cos(a), 0, p])
             v['hip'] = np.array([-4., 7 * c * sway, 0]); v['wst'] = np.array([-3., -12 * c * sway, 0]); return
-        c, s = gait(t, v); q = v['fk']; q['aim'] = angle - hips; q['wide'] = 8; q['left'], q['right'] = q['left'] * [.85, 1, 1], q['right'] * [.85, 1, 1]; turn = q['hip'][1] * .6; v['hip'] = np.array([-2., hips + turn, 0]); v['wst'] = np.array([-3., -hips - turn * 1.6, 0])
+        c, s = gait(t, v); q = v['fk']; q['aim'] = angle - hips; q['wide'] = 8; q['left'], q['right'] = q['left'] * [.85, 1, 1], q['right'] * [.85, 1, 1]; turn = q['hip'][1] * .6; v['hip'] = np.array([-2., hips + turn, 0]); v['wst'] = np.array([-3., chest - hips - turn * 1.6, 0])
     return f
+# Senjata yang dipikul dengan badan menyerong (TWIST): dada harus tetap menyerong, kalau tidak bilahnya ikut berputar ke samping.
+# Ke kiri = klip ke kanan yang diputar terbalik (berjalan mundur-serong), supaya pinggang tidak terpuntir.
+CARRIED_SIDLE = dict(StrafeRight=(-90, -48), DiagRight=(-45, -34), DiagLeft=(45, -18))
 SIDLE = dict(ToolStrafeRight=(-90, -52), ToolStrafeLeft=(90, 52), ToolDiagRight=(-45, -34), ToolDiagLeft=(45, 34), ToolShuffle=(-90, 0, .42, .4))
 ARMS = ('UpperTorso', 'Head', *(s + p for s in ('Right', 'Left') for p in ('UpperArm', 'LowerArm', 'Hand')))
 LEGS = ('LowerTorso', *(s + p for s in ('Right', 'Left') for p in ('UpperLeg', 'LowerLeg', 'Foot')))   # ToolStride: kaki saja, menimpa serangan sambil berjalan
@@ -149,6 +155,10 @@ SETTLE = dict(BoardingAxe=3.4, BoardingPike=3, Blunderbuss=2.6, CaptainsGreatswo
 def make(job):
     t, n = job; p = IDLE[t]
     if n in SIDLE: L = CYCLE if n == 'ToolShuffle' else gait_of('walk').T; F = clip(n, [(0, STAND, line), (L, STAND, line)], OFF(t), warp=sidle(*SIDLE[n]), loop=True, tool=t); save(n, F, True, LEGS if n == 'ToolShuffle' else LEGS + ('UpperTorso',), prio=5 if n == 'ToolShuffle' else 3); return
+    if n in ('StrafeLeft', *CARRIED_SIDLE):
+        L = gait_of('walk').T; a = CARRIED_SIDLE['StrafeRight' if n == 'StrafeLeft' else n]; F = clip(t + n, [(0, p, line), (L, p, line)], OFF(t), warp=sidle(*a, chest=sum(p[k][1] for k in ('hip', 'wst'))), loop=True, tool=t, carry=(held(t), None))
+        if n == 'StrafeLeft': F = [{**f, 't': round(L - f['t'], 4)} for f in F[::-1]]; save(t + n, F, True)
+        save(t + n, F, True, LEGS + ('UpperTorso',), prio=3); return
     if n == 'Aim': return aim_pose()
     if t == 'Bare':   # tangan kosong & alat satu tangan: hanya jalan & sprint
         T = gait_of(n.lower()).T; clip(t + n, [(0, p, line), (T, p, line)], OFF(t), warp=stroll(t, n.lower()), loop=True, tool=t, carry=(swinging(t + n, n.lower()), None)); return
@@ -164,7 +174,7 @@ def make(job):
 
 if __name__ == '__main__':   # python tool_clips.py [Tool | Klip ...]: tiap klip dikerjakan terpisah, sejajar
     from multiprocessing import Pool
-    jobs = [(t, n) for t in IDLE for n in ('Walk', 'Sprint') + (() if t == 'Bare' else ('Idle',)) + (*(n for n in NAMES if n.startswith(t)), *(('Aim',) if t == 'Blunderbuss' else SIDLE if t == 'DualDagger' else ()))]; want = sys.argv[1:]
+    jobs = [(t, n) for t in IDLE for n in ('Walk', 'Sprint') + (() if t == 'Bare' else ('Idle',)) + (*(n for n in NAMES if n.startswith(t)), *(('StrafeLeft', *CARRIED_SIDLE) if t in TWIST else ()), *(('Aim',) if t == 'Blunderbuss' else SIDLE if t == 'DualDagger' else ()))]; want = sys.argv[1:]
     jobs = [(t, n) for t, n in jobs if not want or t in want or n in want or t + n in want]
     first = [j for j in jobs if j[1] == 'Idle']; later = [j for j in jobs if j not in first]
     with Pool(min(8, len(jobs))) as pool: pool.map(make, first, 1); pool.map(make, later, 1)   # jalan & serangan memakai hasil Idle

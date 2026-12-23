@@ -58,6 +58,9 @@ local function preloadStances()
 				table.insert(assets, MoveSimulation.animationOf(set[stance]))
 			end
 		end
+		for _, asset in set.Legs or {} do
+			table.insert(assets, MoveSimulation.animationOf(asset))
+		end
 	end
 	for _, name in { "StrafeRight", "StrafeLeft", "DiagRight", "DiagLeft", "Shuffle" } do
 		table.insert(assets, MoveSimulation.animationOf((Config.Aim.Legs :: any)[name]))

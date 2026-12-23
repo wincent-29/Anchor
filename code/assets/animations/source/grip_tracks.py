@@ -27,7 +27,7 @@ from r15 import SIZE
 rows = []
 for n, i in sorted(IDS.items()):
     src = n[:-3] + 'Idle' if n.endswith('Air') else n
-    if src.startswith(('DualDagger', 'Tool', 'Bare')): continue
+    if src.startswith(('DualDagger', 'Tool', 'Bare')) or 'Strafe' in src or 'Diag' in src: continue   # klip kaki saja
     r = track('BlunderbussShoot_v6' if n == 'BlunderbussAim' else src)
     if r and n == 'BlunderbussAim': r = (r[0], r[1], [min(r[2], key=lambda k: abs(k[0] - AIM_AT))], r[3]); r = (*r[:2], [(0, 1, r[2][0][2])], r[3])   # pose siap tembak, ditahan
     if r is None: continue

@@ -84,7 +84,8 @@ function LimbIk.place(joints: Limb, target: CFrame, weight: number)
 	local lower = forward(upper, elbowJoint)
 	local hand = forward(lower, wristJoint):Lerp(target, weight)
 
-	local shoulder = shoulderJoint.From.CFrame.Position
+	-- Dari sisi lengannya, bukan dari badan: klip boleh menggeser bahu sedikit keluar dari torso, dan geseran itu dipertahankan.
+	local shoulder = (upper * shoulderJoint.To.CFrame).Position
 	local elbow = (upper * elbowJoint.From.CFrame).Position
 	local wrist = (lower * wristJoint.From.CFrame).Position
 	local goal = (hand * wristJoint.To.CFrame).Position

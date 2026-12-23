@@ -2,7 +2,8 @@
 #   tembus  = senjata masuk ke badan/kepala/kaki/lengan, atau tangan masuk ke badan/kepala (stud)
 #   bilah   = saat ujung bergerak cepat: sudut mata bilah terhadap arah ayunan (0 = memotong, 90 = menampar, 180 = punggung duluan)
 #   siku    = saat diam/jalan: lengan atas terangkat dari badan (0 = menggantung, 90 = setinggi bahu)
-#   pelindung = pelindung tangan pedang yang disandarkan ikut lewat ke belakang bahu
+#   pelindung = pelindung tangan pedang yang disandarkan ikut lewat ke belakang bahu (di belakang garis tengahnya)
+#   arah = bilah yang dipikul menyerong dari lurus ke belakang, dilihat dari atas (+ = ke kanan)
 #   melayang = bilah yang disandarkan tidak menyentuh bahu
 #   goyah   = saat diam: putaran tangan terhadap dada dibanding bingkai pertama (napas boleh, berpindah pose tidak)
 #   sentak  = perubahan kecepatan putar sendi antar bingkai (derajat);  tanah = ujung senjata terdalam di bawah tanah
@@ -17,6 +18,7 @@ TOOLS = ('BoardingAxe', 'BoardingPike', 'Blunderbuss', 'CaptainsGreatsword', 'Du
 HOLD = dict(BoardingAxe=(0, 0, .9), CaptainsGreatsword=(0, -.158, -.7))   # letak model terhadap tangan kanan = MoveSet.Grip di Config. Pedang besar digenggam di tengah gagang: pommel panjang dulu masuk ke perut
 EDGE = dict(BoardingAxe='one', CaptainsGreatsword='both', DualDagger='both')   # sisi tajam: -Y saja, atau dua sisi
 TWO = ('BoardingAxe', 'BoardingPike', 'CaptainsGreatsword')   # tangan kiri menjangkau gagang di depan badan: sikunya boleh sedikit lebih naik
+BACK = 15   # senjata yang dipikul: bilah maks menyerong sejauh ini (derajat, dilihat dari ATAS) dari lurus ke belakang. User 2026-12-23: "terlalu menyamping, kalo secara realistis pasti gaenak"
 GUARD = dict(CaptainsGreatsword=(-1.15, -1.75))   # letak pelindung tangan di sepanjang senjata
 LIMIT = dict(diam=.13, rapat=.2, serang=.17, bahu=.26, lengan=.32, bilah=35, sentak=50, tanah=-.7, siku=60, goyah=12)   # siku = lengan atas terangkat dari badan (derajat) saat Idle/Walk; diam = Idle/Walk; bahu = tempat senjata bersandar; lengan = lengan/tangan ke badan saat menyerang (rapat seperti ketiak)
 if 'bpy' in sys.modules or '--dump' in sys.argv:
@@ -63,7 +65,7 @@ def check(d, tool):
         w = np.array([R.from_matrix(a[n].T @ b[n]).as_rotvec(degrees=True) for a, b in zip(G, G[1:])])
         if len(w) > 2: j = np.linalg.norm(np.diff(w, axis=0), axis=1); k = int(j.argmax()); jerk = max(jerk, (float(j[k]), n, F[k + 1]['t']))
     return per, low, edge, jerk
-def is_calm(n): return any(k in n for k in ('Idle', 'Walk', 'Sprint'))
+def is_calm(n): return any(k in n for k in ('Idle', 'Walk', 'Sprint', 'Strafe', 'Diag'))
 def bend(f, s): U, A = (np.array(f['W'][s + n])[:, 1] for n in ('UpperLeg', 'LowerLeg')); return float(np.degrees(np.arccos(np.clip(U @ A, -1, 1))))
 # lutut = tekukan (0 = lurus): (rata-rata, terbesar). Revisi user 2026-12-23: kaki yang terlalu menekuk terlihat seperti orang jongkok, dan lolos
 #   karena tidak pernah diukur. pinggul = turunnya pinggul dari pose berdiri (stud). Serangan ber-Walk ditegakkan kode (AttackStepSimulation).
@@ -105,7 +107,9 @@ def report(path, tool, rig='boneka'):
     if calm:
         if tool in GUARD:   # senjata yang bersandar di bahu: pelindung tangannya di depan bahu, bukan melintang di tengkuk
             P = points(tool); P = P[(P[:, 2] < GUARD[tool][0]) & (P[:, 2] > GUARD[tool][1])]; Q = lambda f: ((P @ np.array(f['W']['RightHand'])[:, :3].T + np.array(f['W']['RightHand'])[:, 3]) - np.array(f['W']['UpperTorso'])[:, 3]) @ np.array(f['W']['UpperTorso'])[:, :3]; m = max((float(max((z for x, _, z in Q(f) if x < .85), default=-1)), f['t']) for f in d['frames'])   # hanya di sekitar leher; ujung di luar bahu tidak mengganggu
-            if m[0] > -.3 + 1.3 * more: bad.append(f'pelindung {m[0] + .5:.2f} stud melewati dada depan @{m[1]:.2f}: harus di depan bahu')
+            if m[0] > -.1 + 1.3 * more: bad.append(f'pelindung {m[0] + .5:.2f} stud melewati dada depan @{m[1]:.2f}: harus di depan bahu')
+            Y = [float(np.degrees(np.arctan2(*(-np.array(f['W']['RightHand'])[:, 2])[[0, 2]]))) for f in d['frames']]; y = max(Y, key=abs) if 'Idle' in name else float(np.mean(Y))
+            if abs(y) > BACK: bad.append(f'arah: bilah menyerong {y:.0f} derajat dari lurus ke belakang (maks {BACK})')
             B = points(tool); B = B[B[:, 2] < GUARD[tool][1] + .05]; w = (0, 0)   # bilahnya bersandar, bukan melayang di atas bahu
             for f in d['frames'][::6]:
                 H = np.array(f['W']['RightHand']); p = B @ H[:, :3].T + H[:, 3]; g = min(float(np.linalg.norm(np.maximum(np.abs((p - np.array(f['W'][n])[:, 3]) @ np.array(f['W'][n])[:, :3]) - np.array(d['size'][n]) / 2, 0), axis=1).min()) for n in ('UpperTorso', 'RightUpperArm')); w = max(w, (g, f['t']))

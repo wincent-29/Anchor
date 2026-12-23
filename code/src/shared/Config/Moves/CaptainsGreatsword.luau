@@ -9,11 +9,17 @@ end
 
 return {
 	Grip = CFrame.new(0, -0.158, -0.7), -- digenggam di tengah gagang (= HOLD di pose_check.py), supaya pommel tidak menembus perut
-	Idle = "rbxassetid://106614585830210",
-	Walk = "rbxassetid://86137610075434",
-	Sprint = "rbxassetid://87704840657140",
+	Idle = "rbxassetid://99322238228504",
+	Walk = "rbxassetid://101848752413507",
+	Sprint = "rbxassetid://94913220860773",
 	Stride = "rbxassetid://127474154769989",
-	Air = "rbxassetid://76765385684835",
+	Air = "rbxassetid://85885399977450",
+	Legs = { -- dada tetap menyerong, supaya bilah di bahu tetap lurus ke belakang saat melangkah menyamping
+		StrafeRight = "rbxassetid://81572753035472",
+		StrafeLeft = "rbxassetid://140120136325720",
+		DiagRight = "rbxassetid://136581074328802",
+		DiagLeft = "rbxassetid://101794880424019",
+	},
 	Combo = { "Slash", "Slash2", "Slash3" },
 	ComboReset = 0.3,
 
@@ -26,7 +32,7 @@ return {
 
 	Moves = {
 		Slash = {
-			Animation = "rbxassetid://76045339059414",
+			Animation = "rbxassetid://80815284841729",
 			Length = 1.53,
 			FadeIn = 0.1,
 			Walk = true,
@@ -48,7 +54,7 @@ return {
 		},
 		-- Sapuan balik kiri ke kanan: lebih cepat keluar karena badan sudah terputar.
 		Slash2 = {
-			Animation = "rbxassetid://112528084648558",
+			Animation = "rbxassetid://108160229044969",
 			Length = 1.3,
 			FadeIn = 0.08,
 			Walk = true,
@@ -70,7 +76,7 @@ return {
 		},
 		-- Penutup: hantaman lurus ke tanah. Lebih sempit, tetapi paling sakit dan paling lama membuat musuh terhuyung.
 		Slash3 = {
-			Animation = "rbxassetid://140358613267231",
+			Animation = "rbxassetid://125042566866461",
 			Length = 1.85,
 			FadeIn = 0.08,
 			Walk = true,
@@ -92,7 +98,7 @@ return {
 			},
 		},
 		Leap = {
-			Animation = "rbxassetid://91541446854458",
+			Animation = "rbxassetid://86633213388313",
 			Length = 2.03,
 			FadeIn = 0.1,
 			Walk = false,
@@ -115,7 +121,7 @@ return {
 			Recast = { From = 1, To = 1.5, Move = "Sweep", MinTier = 4 },
 		},
 		Sweep = {
-			Animation = "rbxassetid://109767179559777",
+			Animation = "rbxassetid://104998197832987",
 			Length = 1.5,
 			FadeIn = 0.12,
 			Walk = false,

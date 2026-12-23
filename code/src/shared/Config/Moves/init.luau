@@ -79,6 +79,7 @@ export type MoveSet = {
 	Sprint: string?, -- lari (berulang, digambar untuk 26 studs/dtk); kosong = Walk dipercepat
 	Stride: string?, -- hanya kaki: melangkah lagi sesudah LegsFreeAt, selama klip serangannya belum habis
 	Air: string?, -- hanya lengan: melompat, berenang, duduk
+	Legs: { [string]: string }?, -- StrafeRight/StrafeLeft/DiagRight/DiagLeft khusus tool ini (dada menyerong); kosong = AimConfig.Legs
 	Aim: string?, -- hanya lengan & dada: senjata api selama membidik (shiftlock)
 	Combo: { string }, -- urutan ayunan biasa
 	ComboReset: number, -- dtk tanpa menyerang sebelum kembali ke ayunan pertama

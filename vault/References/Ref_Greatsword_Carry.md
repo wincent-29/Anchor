@@ -35,10 +35,14 @@
 8. **Terbaca santai, bukan siaga** (user, 2026-12-23): bilah naik ≤ 25°, siku ≤ 50° dari badan, lutut hampir lurus, berat di satu kaki.
 9. Tidak menutupi titik bidik saat diam (`aim_clear.py`).
 
-## 4. Hasil `v8` (terpasang)
-- Dua tangan, kemiringan bilah 38° → ±20°, siku kanan/kiri 33°/46°, lolos di boneka & avatar. Di Play, jarak kedua tangan di gagang 0,79–1,09 stud selama jalan, sprint, dan lima serangan.
-- **Batas badan kotak:** karena tangan kiri harus sampai ke gagang, bilah selalu agak menyerong ke kanan (±45° dari lurus belakang). Celah ke bahu ±0,35 stud; lebih rapat = pelindung tangan menancap ke lengan atas.
-- Bilah yang lurus ke belakang menunjuk ke kamera pemain (di atas bahu kanan), jadi tampak raksasa dan menutupi layar di tempat sempit. Jangan dikejar.
+10. **Dilihat dari atas, bilah lurus ke belakang, sejajar arah punggung** (user, 2026-12-23: *"terlalu menyamping, kalo secara realistis pasti gaenak"*): maks 15° dari lurus, saat diam, jalan, sprint, dan melangkah menyamping. Diukur `pose_check.py` ("arah"), dilihat lewat `pose_views.py` (kolom terakhir = dari atas).
+
+## 4. Hasil `v8` revisi 2 (terpasang)
+- Di Play: bilah -3° s/d 4° dari lurus belakang (sprint maks 13°; sebelumnya 47° ke kanan), naik 22°, jarak kedua tangan 0,79–1,07 stud selama semua gerakan & serangan.
+- **Kuncinya badan, bukan bilahnya:** dada menyerong 54° ke kanan (bahu kiri maju, kepala tetap ke depan), jadi gagang yang menyilang dada tetap membuat bilah lurus ke belakang.
+- **Bahu digeser sedikit dari torso** (ide user, lazim di game Roblox lain; maks 0,4 stud): celah bilah ke bahu 0,34 → 0,17 stud dan lengan tidak masuk ke dada.
+- Langkah menyamping & serong memakai klip kaki sendiri (`Legs` di Config senjatanya), karena klip umum memutar dada ke depan dan bilahnya ikut menyamping.
+- Sisa: saat sprint tepi bilah masih menyentuh titik bidik; saat diam & jalan bersih.
 - **Satu tangan dicoba lalu ditolak user** ("two handed bukan one handed").
 
 ## 5. Hasil `v7` (diganti)

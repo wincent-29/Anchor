@@ -6,9 +6,10 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 ---
 
 ## 2026-12-23 — Captain's Greatsword: Pose Diam Santai (`v8`)
+- **Revisi 2 (bilah terlalu menyamping, kata user):** bilah kini lurus ke belakang (47° → -3..4°; sprint maks 13°), badan menyerong, bahu digeser sedikit dari torso (ide user), klip langkah samping khusus greatsword (`Legs` di Config, `AimSimulation`), `LimbIk` mempertahankan geseran bahu. 13 klip diunggah. Pencegahan: `pose_check.py` mengukur arah bilah, `pose_views.py` menggambar 5 sudut termasuk dari atas. **Teruji:** 42 klip semua senjata lolos; Play 1 pemain: diam, 4 arah, sprint, combo 3, Lion Leap + Sweep. **Sisa:** saat sprint tepi bilah menyentuh titik bidik.
 - **Kata user:** pose diam tidak rileks; cukup satu pose santai; tetap dua tangan.
 - **Diubah:** bilah rebah (38° → ±20°), siku turun, lutut hampir lurus, berat badan di kaki kanan; jalan, sprint, dan udara memakai pegangan yang sama; ujung lima serangan dibaurkan ke pose baru (`rejoin.py`, tebasannya tetap). 9 klip diunggah, `GripTracks` dibuat ulang. Alat baru: `aim_clear.py`; `carry_fit.py` bisa mencoba arah & batas siku lain.
-- **Teruji:** 16/16 pemeriksaan `pose_check` (boneka & avatar). Play Main Game 1 pemain: diam, jalan, mundur, sprint, combo 3, Lion Leap + Sweep; tangan tidak pernah lepas dari gagang, titik bidik bersih saat diam. **Temuan:** saat jalan & sprint tepi bilah menyentuh titik bidik. **Belum:** 2+ pemain, HP, gamepad.
+- **Teruji:** 16/16 pemeriksaan `pose_check` (boneka & avatar). Play Main Game 1 pemain: diam, jalan, mundur, sprint, combo 3, Lion Leap + Sweep; tangan tidak pernah lepas dari gagang, titik bidik bersih saat diam. **Belum:** 2+ pemain, HP, gamepad.
 
 ## 2026-12-23 — Acuan Elden Ring & Nightreign Dicabut
 - **Tipe:** desain & aturan, tanpa perubahan game (dihapus: `Ref_Nightreign_Attacks` + 33 lembar frame, ada di Recycle Bin PC user; diubah: [[Combat_Feel_Rules]], [[Animation_VFX_SFX_Workflow]], [[Content_Workflow]], [[Ship_Components_and_Tools]] 6.2, [[Ref_Greatsword_Carry]], [[Ref_Locomotion_and_Attack_Steps]], `AGENTS.md`, 3 komentar skrip animasi).

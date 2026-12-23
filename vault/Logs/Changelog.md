@@ -5,6 +5,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-23 — Workflow Animasi: Combo Berlanjut, Kartu Gerak, Kontrak Genggaman
+- **Tipe:** aturan & cara kerja, tanpa perubahan game (diubah: [[Combat_Feel_Rules]] 2.12, [[Animation_VFX_SFX_Workflow]] 2, 3.1, 4, 4.1, [[Content_Workflow]] 4.5).
+- **Keputusan user:** tujuan animasi = tidak monoton dan terbaca, tidak harus mulus/dramatis; kerangka combo dipakai ulang per kelompok senjata lalu disesuaikan; Gemini tidak dipakai lagi di alur animasi.
+- **Riset Gemini disaring:** angka Cleave Down-nya diuji di rig kita dan tidak lolos (miring 24–41°, tangan kiri lepas dari gagang).
+- **Temuan:** Boarding Pike hanya mengulang 1 tusukan; pergelangan di klip serangan belum diperiksa alat.
+
 ## 2026-12-23 — Captain's Greatsword: Pose Diam Santai (`v8`)
 - **Hantaman lurus (`v9`):** pukulan ke-3 & Lion Leap kini jatuh tegak lurus di tengah badan (28° → ≤ 1°, puntiran dada 57° → 19°), Sweep disesuaikan karena berangkat dari pose itu. Waktu & damage tetap. Alat: panggung Blender bisa menggeser bahu, `pose_check.py` menolak hantaman miring. **Teruji:** pemeriksa di boneka & avatar, gambar 5 sudut, dan Play 1 pemain (bilah 0-1° saat menghantam, tangan tidak lepas). **Belum:** 2+ pemain, HP, gamepad. **Temuan:** dari kamera pemain bilah yang tertancap lurus di depan tertutup badan.
 - **Kapak ikut lurus:** pukulan ke-3 (`v8`, 34° → 2°) dan Cleave Down (`v7`, 28° → 2°), dada 57–62° → 20°. Waktu & damage tetap. `pose_check.py` kini juga menjaga pukulan ke-3 kapak. **Teruji:** pemeriksa di boneka & avatar, gambar 5 sudut, dan Play 1 pemain (combo 3 + Cleave Down: 0-2° saat menancap, tangan tidak lepas). **Belum:** 2+ pemain, HP, gamepad.
@@ -31,12 +37,4 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Hasil:** serangan (diam maupun bergerak) berdiri tegak; laju saat menyerang 55% → 24% *(AI)*, 6 → 4 langkah/dtk. Jalan baru tegak (lutut terbesar 124° → 87°). Sprint 26 stud/dtk: `Shift` / `L3` / tombol HP, untuk 5 tool + tangan kosong. Damage, jarak, dan waktu combo tidak berubah.
 - **Kenapa versi lama lolos:** dinilai dari boneka kotak kecil, dan yang diukur hanya sentakan lutut. Sekarang tekukan lutut & turunnya pinggul diperiksa `pose_check.py`.
 - **Teruji (Play 1 pemain, avatar asli):** jalan, sprint, serang sambil maju di 5 tool; serong, menyerang di tengah sprint, menyerang ke samping & mundur dengan kapak, dengan lag ±120 ms: tanpa hentakan. **Belum:** 2+ pemain, kapal bergerak, HP, gamepad, avatar berbentuk lain.
-
-## 2026-12-23 — Langkah Kecil Saat Menyerang Sambil Bergerak + Riset Jalan & Sprint
-- **Tipe:** revisi user (baru: `AttackStepSimulation`, `LimbIk`, [[Ref_Locomotion_and_Attack_Steps]]; diubah: `ArmIk` (memakai `LimbIk`), `CombatConfig.AttackWalk`, `AimLockService`, `AimController`).
-- **Kata user:** daripada kaki dikunci dan meluncur, buat langkah kecil yang mempertahankan kuda-kuda.
-- **Hasil:** semua serangan ber-`Walk` di kelima tool: bergerak = kaki bergantian melangkah pendek di sekitar kuda-kudanya; diam = tetap terkunci. Laju saat menyerang 75% → 55% *(AI)*. Damage, jarak, dan waktu combo tidak berubah.
-- **Cacat yang ditemukan sendiri:** kaki depan terentang melayang (langkah melebihi jangkauan kaki) dan lutut menyentak 64° per bingkai; kini maks 37° di kapak & greatsword (menyerang diam: 32°).
-- **Teruji (Play 1 pemain, avatar asli):** versi akhir: kapak & greatsword maju. Versi sebelum penyetelan terakhir: kapak ke samping & mundur, dagger, tombak, Blunderbuss. **Belum:** 2+ pemain (kaki pemain lain), di kapal bergerak, lag, HP, gamepad.
-- **Riset saja, belum dibuat:** klip jalan baru & sprint Main Game.
 

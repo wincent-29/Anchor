@@ -106,7 +106,7 @@ User menolak versi pertama: *"awkward juga waktu idle megang senjatanya"*, *"wak
 Kata user: *"harusnya arah senjatanya juga ikut kerotate"*, *"masih ada yang nembus2 dan banyak anomali"*, *"greatsword cuma 1 jenis doang, gaada followup swing"*. Saat diukur, 23 dari 25 klip memang cacat walau gambarnya sekilas terlihat wajar.
 - **Mata bilah selalu di depan ayunan.** Ayunan balik = senjata diputar dulu di genggaman. Kapak hanya tajam di satu sisi: maks 35° dari arah gerak saat tercepat. Punggung atau sisi datar yang memukul = **ditolak**.
 - **Tidak ada yang menembus.** Senjata tidak masuk badan, kepala, kaki, atau lengan; lengan tidak masuk badan. Berlaku di **setiap bingkai**, termasuk saat kembali ke pose diam.
-- **Setiap senjata jarak dekat punya combo minimal 2 ayunan yang berbeda arah**, dan senjata berat 3 (sapuan, sapuan balik, hantaman penutup). Pukulan terakhir paling lambat, paling sakit, dan tampak paling berat.
+- **Setiap senjata jarak dekat punya combo minimal 2 ayunan yang berbeda arah**, dan senjata berat 3 (sapuan, sapuan balik, hantaman penutup). Target sekarang 3 untuk semua, urutannya di 2.12. Pukulan terakhir paling lambat, paling sakit, dan tampak paling berat.
 - **Awal & akhir serangan = pose diam yang persis sama**, supaya tidak ada lompatan saat klip berganti.
 - **Kembali ke pose diam lewat jalan terpendek** (revisi user 2026-12-23: *"masih twirling2 gajelas"*). Senjata tidak boleh berputar di genggaman setelah memukul; dulu kapak berputar 565–779° padahal cukup 170°.
 - **Pola pose yang aman:** dada yang berputar, tangan tetap di depan dada. Pommel panjang dilewatkan dengan menegakkan senjata dulu. Tangan kiri senjata berat tetap memegang; hanya tombak yang melepasnya sesaat di puncak tusukan.
@@ -142,6 +142,23 @@ Acuan: [[Ref_Locomotion_and_Attack_Steps]]. Berlaku untuk tangan kosong dan semu
 - **Lutut diukur** `pose_check.py`: jalan rata-rata ≤ 62° & terbesar ≤ 105°; sprint ≤ 75° & ≤ 130°; pinggul turun ≤ 0,35 / 0,4 stud.
 - **Senjata tetap di tempat bawanya**, sama dengan pose diam (greatsword di bahu, kapak & senapan di depan dada, tombak sejajar pinggang dengan mata tidak menunduk ke tanah, dagger mengayun berlawanan kaki).
 - **Kontrol:** tahan `Shift` / `L3` / tombol `Run` di HP; 26 stud/dtk, tanpa stamina *(AI)*; hanya ke depan & serong. Menyerang, membidik, memanggul treasure, berenang, dan tumbang menghentikannya. Angka: `MovementConfig`.
+
+### 2.12 Combo berlanjut & langsung terbaca (tujuan utama animasi, keputusan user 2026-12-23)
+> *"goal utamaku dari animasi sih biar ga bland aja. Biar waktu mukul ga cuman swing kanan ke kiri berulang2 tapi ada kelanjutan"* ... *"ga harus crazily good animasi smooth dan dramatis keren tapi yang penting user tau itu karakternya lagi ngapain"*.
+
+- **Dua ukuran utama:** (1) tiap pukulan beda arah dan menyambung dari akhir pukulan sebelumnya, (2) dari siluet saja orang tahu karakternya sedang apa. Mulus dan dramatis itu bonus, bukan syarat. Cacat (menembus, miring, sendi aneh) tetap ditolak (2.8).
+- **Contoh dari user:** kanan → kiri, lanjut kiri → kanan, lalu ayun ke atas, baru mulai lagi dari pukulan 1.
+- **Kerangka combo dipakai ulang per kelompok senjata** (keputusan user 2026-12-23): urutan arah dan waktunya sama, supaya revisinya sedikit. **Per senjata tetap dibuat sendiri:** cara memegang (2.7), tempo & berat (2.6), dan satu pukulan khas. Klip yang persis sama untuk dua senjata tidak dipakai.
+
+| Kelompok | Pukulan 1 → 2 → 3 | Senjata |
+|---|---|---|
+| Satu tangan | kanan → kiri; kiri → kanan bawah; naik dari bawah ke atas | Cutlass, Emberbrand *(AI)* |
+| Berat dua tangan | kanan → kiri; kiri → kanan; hantaman lurus ke bawah | Boarding Axe & Captain's Greatsword (sudah begini); Broken Anchor, Glacier Maul, Stormcleaver Halberd *(AI)* |
+| Tombak *(AI)* | tusuk; sapuan batang ke samping; tusukan panjang | Boarding Pike, Tidecaller Trident |
+| Belati *(AI)* | kanan; kiri; silang dua bilah | Dual Dagger, Venom Dagger |
+| Berayun di rantai *(AI)* | dirancang sendiri | Soul Lantern Flail |
+
+- **Belum sesuai (dicek dari Config, 2026-12-23):** Boarding Pike hanya punya **1 tusukan yang diulang**, Dual Dagger baru 2 tebasan, Cutlass belum punya ayunan biasa (`GM-27`).
 
 ## 3. Cahaya Efek (prioritas user)
 > **Revisi user 2026-12-22: *"vfx lightingnya terlalu terang"*.** Efek harus *menerangi*, bukan *menyilaukan*. Patokan terukur: rata-rata terang layar saat jurus **maks ±2× keadaan sebelumnya**, serangan biasa **nyaris tidak berubah**, dan kembali normal ≤ 0,3 dtk.

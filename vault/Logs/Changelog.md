@@ -5,6 +5,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-24 — Riset Rancangan Arena & Aturan Pulau Tipe 2 ke Atas
+- **Tipe:** riset + rancangan, tanpa perubahan game (baru: [[Ref_Island_Arena_Design]]; diubah: [[Island_SOP]] 6, [[World_and_Enemies]] 2 "Alur Tipe 2", [[Inbox]] #11).
+- **Permintaan user:** riset cara desainer profesional merancang arena dan membuat pemain betah, lalu disesuaikan dengan pulau kita.
+- **Hasil *(AI)*, menunggu penilaian user:** satu ide per pulau dalam 4 babak, 3–5 kelompok musuh berjarak ≥ 60 stud, ukuran arena, kartu alur, dan alur untuk 6 pulau Tipe 2. Angkanya dihitung dari Config, belum diuji di game.
+- **Temuan:** musuh melihat menembus dinding & lantai (`LandBrain` hanya jarak mendatar); timer Hard & Extreme kemungkinan kurang; tema Raider Outpost & Salvage Camp bertentangan dengan larangan gurun.
+
 ## 2026-12-24 — Model Old Campsite & Verdant Gorge
 - **Tipe:** model 3D, menunggu penilaian user (baru: `IslandOldCampsite`, `IslandVerdantGorge`, set tanaman `GorgeForest`, `source/island_extra_*.py`; diubah: `Plans/VerdantGorgePlan` (tanaman), `Design` (`HOSTED`), `generators/Island.luau`; `MistForest.luau` menjadi `ThemePlants.luau`). ID aset: [[Asset_Pipeline]].
 - **Diperbaiki sesudah dilihat di Studio:** retakan tebing yang tampak seperti tambalan kotak diruncingkan; kaki tebing diratakan karena badan pemain tenggelam di dalamnya.
@@ -31,25 +37,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Cara pakai & batasan:** [[Rojo_and_MCP_Workflow]] 5. Titik musuh, tool, container, dan X kini boleh digandakan & dihapus.
 - **Teruji (Play 1 pemain, 0 error skrip):** geser musuh, spawn, Beacon, dan pohon; gandakan tool; hapus container; geser, tambah, dan hapus balok (pulau jadi polos, Fortress tetap); Lobby tetap normal. **Belum:** server live, 2+ pemain.
 - **Pulau per potongan: dicoba, dibatalkan user demi performa.** Three Palms sempat dipecah 1 balok = 1 potongan (draw call 88 → 155, 60 FPS di PC, HP belum dites), lalu kembali ke model menyatu `126693942125669`. Kodenya ada di git `3b6efb8`, asetnya `102951644686600`. Yang dipertahankan: satu klik memilih satu benda, kolisi palem kecil ikut pohonnya.
-
-## 2026-12-24 — Layout Polos Three Palms + Musuh Greybox 3 Spesies
-- **Tipe:** fitur greybox, disetujui user (baru: `Plans/ThreePalmsPlan`, `IslandPlansConfig`, `World/IslandLayout`, `World/PlanBlocks`; diubah: `EnemiesConfig`, `IslandContentConfig.Islands`, `LandBrain`, `EnemyService`, `IslandSpots`, `src/design`).
-- **Three Palms** 80 × 70 → 150 × 130 stud (+ batu tepi air). Denah pertama yang persegi & berdermaga **diganti** (lihat Revisi).
-- **Musuh:** putih = Skeleton, merah = Pirate, hijau = Drowned (user). Drowned lambat & sulit dipentalkan, Pirate cepat *(AI)*. Tiap pulau memakai faksinya; jumlah baru hanya di Three Palms. Tanda menyerang jadi kuning, karena merah tidak terbaca di Pirate.
-- **Medan bertingkat:** musuh di pulau ber-layout mengejar dan pulang lewat jalur. Diperbaiki saat uji: musuh berhenti di bibir tanjakan, dan menempel di dinding teras saat pulang.
-- **Place design:** `push` / `pull` kini memakai nama (`push("ThreePalms")`).
-- **Teruji:** Play Main Game 1 pemain, 0 error skrip: semua titik musuh, tool, X, dan Beacon terjangkau dari dermaga (terjauh 12 detik jalan), tanjakan ≤ 29°, kejar & pulang di 3 ketinggian, kapal bersandar tanpa kandas, serbuan pantai Fortress tetap jalan, geser + `pull` + kembali = 0 selisih. **Belum:** musuh ranged, 4 musuh yang baru muncul saat didekati, 2+ pemain, HP, gamepad.
-- **Revisi user (2026-12-24):** pulau tidak wajib punya dermaga; semua pulau mengikuti gaya pulau Lobby; akses cepat dari panel DEV dengan contoh di bawah laut; aturan pulau dijadikan SOP → [[Island_SOP]].
-  - **Denah baru:** pelat batu rendah patah-patah di tepi air, teras rumput bertingkat Y 6 / 9 / 12 / 17 yang naik ke belakang, puncak batu, tiga palem raksasa di punggung bukit, jalur memutar. Dermaga dihapus.
-  - **Baru:** `ShowcaseService`, bagian `ISLAND SHOWCASE` di panel DEV, `tools/island_kit.py` + `island_three_palms.py`, `Waves.DryBelow`.
-  - **Teruji (Play 1 pemain, 0 error skrip):** semua titik terjangkau, naik dari laut di 16 arah, kapal bersandar di 4 sisi tanpa kandas, musuh mengejar sampai Y 17 & batu tepi air lalu pulang, tidak berenang di showcase. **Belum:** klik tombolnya dengan mouse, 2+ pemain, HP, gamepad.
-- **Revisi user ke-2 & model jadi (2026-12-24):**
-  - **Jangkauan AI:** titik yang tidak terjangkau 566 → 0. Undakan ≤ 1,15 stud, batu hiasan rendah atau terlalu tinggi untuk dilompati, celah sempit ditutup. `Route` mencari titik di sekitar sasaran yang menempel dinding; di pulau bertingkat musuh tidak menyerah saat jalurnya memutar (`LayoutLeash` 130) dan mengejar sampai pelat terluar (`CoastMargin` 22).
-  - **Nama area** hanya di showcase. **Musuh:** 5 Pirate + 2 `Marauder` (baru, 110 HP), susunan tetap lewat `EnemyOrder`.
-  - **Model Blender** terpasang (`Island_T1_Palms`, 21 ribu tris, lolos `zfight.py`). Kode bersama Fortress & pulau: `World/PlanCore`.
-  - **Teruji (Play 1 pemain, 0 error skrip):** sapuan jalur seluruh pulau, dikejar & dipukul di 8 tempat termasuk pelat terluar depan & belakang, musuh pulang, Fortress tetap utuh. **Belum:** 2+ pemain, HP, performa di HP, gamepad. Gambar `Ref_World` tidak bisa dibuka agen (izin), hanya deskripsinya.
-- **Perbaikan sesudahnya (2026-12-24):** user bisa melompat ke puncak batu yang tidak terjangkau AI. Puncak 14 batu tinggi kini ditutup penghalang (`NoStand`): 84 lemparan pemain, 0 berhasil berdiri di atasnya; di atas peti & barrel tetap dipukul. Pohon wadah (`FruitTree`) memakai `AO_CanopyTree` yang dikecilkan + buah. Versi tanpa tebing dibuat lalu dibatalkan user, kembali ke model `126693942125669`. Sisa versi itu (3 skrip di Studio) disamakan lagi dengan repo dan modelnya dipasang ulang (2026-12-24, Play: 14 penghalang, 7 musuh, 0 error skrip).
-
-- **Revisi user: pantai pasir (2026-12-24):** 36 lempengan rendah + lantai terendah Three Palms diganti dari batu (terlihat marmer) ke pasir, bentuk & kolisi tetap; batu diberi warna hangat seperti Lobby. Model baru `74745498578505`, dites di Play 1 pemain. Aturannya: [[Island_SOP]] 1 & 2, [[World_Art_Rules]] 2.
-- **Revisi user: pasir menyatu seperti rumput (2026-12-24):** 29 pelat bertinggi beda-beda jadi 4 tingkat yang masing-masing satu hamparan tanpa sambungan; 6 pelat kecil di tengah pulau dihapus (tulisan `Hidden Cove` & `Beach` ikut hilang). Kolisi ikut berubah. Model `132201540252420`. **Teruji:** semua tempat terjangkau AI menurut pemeriksa denah, 41% tepi mudah dinaiki, 0 permukaan bertumpuk, Play 1 pemain 0 error skrip. **Belum:** berjalan & naik dari laut langsung di Play, 2+ pemain, HP.
-

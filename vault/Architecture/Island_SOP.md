@@ -59,7 +59,7 @@ Denah pertama Three Palms punya 566 dari 3.027 titik yang aman dari musuh. Atura
 Pembanding: Fortress 200 × 200. Pelat tepi air menjorok paling jauh ±20 stud di luar daratan. Tanjakan ≤ 35° (kit: 26,6°), lebar ≥ 10; lorong ≥ 12.
 
 ## 4. Urutan Kerja
-1. **Baca** baris pulaunya di [[World_and_Enemies]] 2 dan temanya. Lihat referensi `Ref_*` terkait. Sampaikan ringkasan denah, tunggu persetujuan.
+1. **Baca** baris pulaunya di [[World_and_Enemies]] 2 dan temanya. **Tipe 2 ke atas:** isi dulu kartu alur (bagian 6.3). Lihat referensi `Ref_*` terkait. Sampaikan ringkasan denah, tunggu persetujuan.
 2. **Denah** ditulis dengan `code/tools/island_kit.py` (contoh: `island_three_palms.py`) → `Config/Plans/<Nama>Plan`. Pemeriksanya wajib `BERSIH`: titik isi berdiri di lantai, tidak sebidang, tidak ada tempat terjebak.
 3. **Daftarkan:** `IslandPlansConfig` (`Plans` + `Names`, warna tema di `IslandTones`), ukuran di `WorldConfig.Map.Prefabs`, faksi & jumlah musuh di `IslandContentConfig.Islands`, dan `TARGETS` di `src/game/Server/Design`. Penanda wajib: `Places.Beacon`, `Places.Arrival` (hanya tempat datang panel DEV), `Enemy`, `Tool`, `Container`, `Mark`. Enam titik `Enemy` pertama = penjaga Beacon.
 4. **Uji di Play:** buka lewat panel DEV. Semua titik terjangkau tanpa lompat, naik dari laut di segala arah, musuh mengejar dan pulang antar teras, kapal bisa bersandar di tiap sisi (di peta asli).
@@ -74,3 +74,66 @@ Pembanding: Fortress 200 × 200. Pelat tepi air menjorok paling jauh ±20 stud d
 - Panel DEV (`F2`) → **ISLAND SHOWCASE** → nama pulau. Contohnya dibuat saat pertama dibuka, di `Y -320`; kembali dengan `Fortress` atau `Ship Deck`.
 - Musuh & container asli (musuh yang mati muncul lagi setelah 4 menit). Tiang biru = titik tool, tiang merah = X. Beacon di sini hanya bentuk, dan lautnya lantai padat.
 - Pulau baru muncul otomatis di sana setelah terdaftar di `IslandPlansConfig`. Kode: `ShowcaseService`, angka: `WorldConfig.Showcase`.
+
+## 6. Rancangan Permainan Pulau, Tipe 2 ke Atas *(AI)*
+> Dari riset yang diminta user 2026-12-24, alasan & sumber: [[Ref_Island_Arena_Design]]. Semua angka di sini usulan agen: belum dinilai user dan belum diuji di game. Bagian 1–5 tetap menang bila bertentangan.
+
+### 6.1 Alur
+1. **Satu ide utama per pulau,** bisa ditulis dalam satu kalimat ("lonceng memanggil bantuan"). Muncul empat kali: **Kenal** (aman, 2–3 musuh) → **Uji** (lebih sulit) → **Puncak** (ide yang sama dengan kejutan) → **Lega** (menyalakan Beacon, tanpa musuh baru).
+2. **Pecah musuh jadi 3–5 kelompok,** masing-masing 3–6; Puncak boleh sampai 9, atau cukup 2 bila pemain sedang membawa barang. Jumlah total tetap keputusan user di [[World_and_Enemies]] 2.
+3. **Jarak antar kelompok `≥ 60` stud** (jarak lihat 42 + berkeliaran 8 + cadangan). Lebih dekat = dua kelompok terpancing sekaligus.
+4. **Jeda 15–25 detik** di antara kelompok, diisi hal yang menyenangkan: container, tuas, pemandangan, tahanan. Bukan jalan kosong.
+5. **Tanda dulu, bahaya kemudian:** suara, gelembung, atau gerak `≥ 1,5` detik sebelum musuh tambahan muncul, dan tidak pernah muncul `< 25` stud dari pemain.
+6. **Target lama, 1 pemain:** Tipe 1 ±1,5 menit, Tipe 2 ±3, Tipe 3 ±5.
+
+### 6.2 Bentuk Arena
+| Bagian | Aturan | Kenapa |
+|---|---|---|
+| Lantai bertarung utama | Datar & lapang `≥ 45 × 45`, ideal 55–70 | Musuh mengitari di 11–15 dan mundur ke 18–22 stud ([[Dynamic_Algorithms]] 4.23) |
+| Kelompok kecil | `≥ 32 × 32` | Cukup untuk 3–4 musuh |
+| Tengah arena | Kosong. Batu, peti, dan hiasan di pinggir | Kamera HP dan combo tidak terpotong |
+| Pelindung dari penembak | 2–4 kelompok batu `≥ 8` stud, sela `≥ 12` | Memutus tembakan tanpa jadi pijakan aman |
+| Jalan masuk arena utama | `≥ 3`: depan, samping, dan atas atau rahasia | Kru bisa menjepit; solo bisa memilih |
+| Pijakan awal | Tempat terlindung 12–20 stud di dalam jalan masuk | Pemain bertarung di dalam, bukan di ambang |
+| Tempat mengintip | Lebih tinggi, `≥ 50` stud dari musuh terdekat | Melihat dan merencanakan sebelum ketahuan |
+| Penembak | 6–12 stud di atas lantai, tanjakannya terlihat & tercapai `≤ 5` detik | Ada alasan menyerbu, bukan ditembaki tanpa jawaban |
+| Sesudah Beacon | Jalan pulang pendek `≤ 10` detik, boleh lompatan satu arah | Tidak mengulang jalan yang sudah kosong |
+
+- **Tiga ukuran benda:** besar = landmark dari laut; sedang (8–20 stud) = menutupi yang di baliknya; kecil (`≤ 1`) = irama langkah.
+- **Beacon diperlihatkan, lalu hilang, lalu tampak lagi** sebelum tercapai. Pemain selalu tahu tujuannya, tetapi jalannya tetap ditemukan sendiri.
+- **Di tiap persimpangan terlihat `≥ 2` hal menarik** (peti, asap, bangunan). Tiap jalan buntu wajib ada isinya.
+- **Hadiah terbaik terlihat di awal, didapat di akhir.** Sekitar separuh container dijaga musuh, sisanya hadiah menjelajah.
+- **Untuk kru:** pekerjaan dibagi ke 2–3 tempat berjarak 60–90 stud. Solo mengerjakannya berurutan; dilarang mewajibkan dua orang bersamaan.
+- **Dilarang:** mengunci pemain di arena, pelindung setinggi pinggang, dan kelompok musuh kedua yang bisa terpancing dari pertarungan pertama.
+
+### 6.3 Kartu Alur (diisi sebelum denah, dikirim ke user)
+```
+Ide utama (1 kalimat):
+Bentuk (lingkar / pusat / mendaki / dua jalan / tepi air / tiga titik):
+Kenal | Uji | Puncak | Lega: tempat, musuh, yang dipelajari
+Terlihat dari laut:
+Tempat mengintip:
+Jalan masuk arena utama (3) & bedanya:
+Isi di sela pertarungan:
+Kerja yang bisa dibagi kru:
+Jalan pulang:
+Beda dari pulau sebelumnya:
+```
+
+### 6.4 Syarat Tambahan Sebelum Lapor
+- [ ] Memancing satu kelompok tidak membangunkan kelompok lain.
+- [ ] Bertarung di arena utama tanpa kamera terhalang dinding, di ukuran layar HP.
+- [ ] Dari tempat mengintip, semua musuh terlihat dan tidak ada yang mengejar.
+- [ ] Lama dari mendarat sampai Beacon menyala dicatat (solo), dibandingkan target 6.1.
+- [ ] Bentuknya berbeda dari dua pulau yang dibuat terakhir.
+
+### 6.5 Kode yang Belum Ada
+| Kebutuhan | Kenapa penting |
+|---|---|
+| Penglihatan musuh terhalang dinding & beda lantai | Sekarang hanya jarak mendatar: menyelinap tidak berarti, bangunan bertingkat terpancing semua |
+| Musuh muncul karena pemicu (alarm, Gem diambil) | Dibutuhkan hampir semua Puncak |
+| Gerbang & kunci pulau, Beacon Gem, tahanan | Kunci Beacon Tipe 2 |
+| Musuh jarak jauh | Tanpa ini pelindung dan tempat tinggi belum berguna |
+| Jumlah musuh Tipe 2 & 3 | Config masih 2–4 dan 4–6 |
+
+Layout polos tetap bisa dibuat dan dijalani sebelum kode ini ada.

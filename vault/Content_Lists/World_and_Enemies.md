@@ -101,6 +101,22 @@ Selalu ada **1 guard** untuk Fortress ([[Entities_and_AI]] 1.2).
 | **Smuggler's Den** | **5** | 8 | 0 | 13 | 0–3 (8) | 2–3 | **16** Pirate: 11 M, 5 R | – |
 | **Shipbreaker Yard** | **5** | 7 | 0 | 12 | 0–3 (8) | 2–3 | **18** Pirate: 12 M, 6 R | – |
 
+#### Alur Tipe 2 *(AI, 2026-12-24, menunggu penilaian user)*
+Aturannya di [[Island_SOP]] 6. Jumlah musuh sama dengan tabel di atas, hanya dibagi per kelompok. Tiap pulau bentuknya berbeda.
+
+| Pulau | Ide utama · Bentuk | Kenal | Uji | Puncak | Lega |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Raider Outpost** | Lonceng memanggil bantuan · **pusat** | Pos luar: 3 M, lonceng kecil yang mudah diputus | Kurungan tahanan: 4 M, 2 R | Lapangan di depan gerbang: Kapten + 4 M, 4 R. Lonceng berbunyi = 6 lagi dari arah berlawanan | Gerbang terbuka, halaman Beacon sunyi |
+| **Sunken Ruins** | Petunjuk di lantai memberi arah patung · **lingkar** | Patung 1 di sebelah petunjuknya: 3 Skeleton M | Patung 2 di genangan: 3 M, 1 R Drowned. Patung 3 di atas: 3 M, 2 R Skeleton | Gem diangkat: 2 Drowned M bangkit di jalan pulang saat tangan penuh | Gem dipasang |
+| **Abandoned Harbor** | Musuh datang dari air, gelembung = tanda · **tepi air** | Ujung dermaga: 3 Drowned M | Harbormaster terkepung: 3 M, 2 R Drowned. Gudang berisi Wood untuk derek: 4 M, 2 R Skeleton | Derek berbunyi: 4 M, 2 R Drowned naik dari dua sisi | Bawa Gem lewat dermaga yang sudah aman |
+| **Lighthouse Point** | Selalu naik, laut makin luas · **mendaki** | Pantai: 3 Drowned M | Kaki tebing: 2 M, 1 R Drowned. Dua tingkat berikutnya: 3 M, lalu 2 M, 1 R Skeleton | Puncak mercusuar: 2 M, 2 R Skeleton | Jembatan turun, Beacon, lalu lompat ke laut |
+| **Smuggler's Den** | Dua jalan masuk, satu lubang · **dua jalan** | Teras rumah: 3 M | Lorong rahasia: 3 M, 1 R **atau** gua laut: 2 M, 2 R | Dasar gua: 3 M, 2 R. Bisa diintip dari bibir lubang, atau langsung terjun | Tali naik ke bibir lubang |
+| **Shipbreaker Yard** | Derek mengubah bentuk pulau · **tiga titik** | Bagian mesin 1: 3 M, 1 R | Bagian 2: 3 M, 1 R. Bagian 3: 3 M, 2 R | Lambung kapal terangkat dan membuka ruang baru: 3 M, 2 R | Lambung yang tergantung jadi jalan pintas ke pantai |
+
+- **Lighthouse Point:** sebagian "lantai" sebaiknya berupa teras tebing di luar, hanya puncaknya di dalam mercusuar. Ruang bundar sempit bertumpuk buruk untuk kamera HP, dan musuh sekarang melihat menembus lantai.
+- **Raider Outpost** bertema Ngarai Kering, padahal pulau tanpa vegetasi dihindari dulu (user 2026-12-24). Usulan: Ngarai Hijau. `Salvage Camp` (`LostConvoy`) punya masalah yang sama.
+- **Tipe 3:** tiap babak = satu kartu alur kecil, dan pemain melewati tempat pusat yang sama berulang kali dalam keadaan yang sudah berubah.
+
 ### Pulau Tipe 3 (Cerita / Event Besar, Berdiri Sendiri)
 **Tipe 3 bukan berarti Chained Island** (keputusan user 2026-12-22). Empat pulau ini ceritanya selesai di satu pulau. Selalu ada **2 guard**.
 

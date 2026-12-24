@@ -105,26 +105,31 @@ for s in(-1,1):
 house('Blacksmith',-90,smith,awning=True);house('Shipwright',90,wright,awning=True)
 b=BL['Blacksmith'][0]['Position'];k=ks('Blacksmith');rb(k,b[0]-5.2,b[0]-2.4,7,13.4,b[2]-1.4,b[2]+1.4,.2);rb(k,b[0]-5.6,b[0]-2,13.4,14.2,b[2]-1.8,b[2]+1.8,.15)   # cerobong tungku
 # ---------- pantai ----------
-b=BL['BeachSlope'][0];edge,drop,slope=b['Size'][0]/2,b['Size'][1],b['Size'][2];rr=random.Random(4);HT={}
-def ground(x,z):return -drop*max(0,max(abs(x),abs(z))-edge)/slope
-def sand(x,z):
-    q=(round(x,2),round(z,2));m=max(abs(x),abs(z))
-    if q not in HT:HT[q]=ground(x,z)+(-.1 if abs(x)<14 and z<-85 else .05+(rr.uniform(0,.12) if 66<m<edge+10 else 0))-(.6 if m>edge+slope+1 else 0)
-    return V((x,HT[q],z))
-R_=[58,68,78,89,edge,edge+6,edge+12,edge+slope,edge+slope+9];M=16
-for c,yaw in(('BeachFront',0),('BeachWest',90),('BeachBack',180),('BeachEast',270)):
-    k=ks(c);R=rot(yaw)
-    for r0,r1 in zip(R_,R_[1:]):
-        for i in range(M):
-            q=[R@V((r*(2*j/M-1),0,-r)) for r,j in((r0,i),(r0,i+1),(r1,i+1),(r1,i))];q=[sand(p.x,p.z) for p in q];g='Grass' if r1<=edge else 'Sand';k.face(g,q,[(p.x/18,p.z/18) for p in q],V((0,1,0)),True)
+# sama dengan pulau lain: tiap tingkat pasir menyatu jadi satu hamparan bertepi patah, di atas kaki batu (tools/fortress_beach.py)
+SCALE=dict(Rock=26.,Grass=18.,Sand=16.);exec(open(f'{AV[1]}/shore_kit.py',encoding='utf8').read())
+def ground(x,z):
+    top=0 if max(abs(x),abs(z))<100 else -99
+    for b in BL['Shore']:
+        q=rot(b.get('Yaw')).transposed()@V((x-b['Position'][0],0,z-b['Position'][2]))
+        if abs(q.x)<b['Size'][0]/2 and abs(q.z)<b['Size'][2]/2:top=max(top,b['Position'][1]+b['Size'][1])
+    return top if top>-50 else -3
+PW=BL['Pier'][0]['Size'][0]/2+1.4;PZ=BL['Pier'][0]['Position'][2]+BL['Pier'][0]['Size'][2]/2   # celah untuk pangkal dermaga
+lv={0.:[(0,(100+PZ+.9)/2,200,100-PZ-.9,0),(-(100+PW)/2,-90,100-PW,20,0),((100+PW)/2,-90,100-PW,20,0)]}
+for b in BL['Shore']:lv.setdefault(round(b['Position'][1]+b['Size'][1],2),[]).append((b['Position'][0],b['Position'][2],b['Size'][0],b['Size'][2],b.get('Yaw') or 0))
+k=ks('Beach')
+for y,r in lv.items():sheet(k,'Sand',merged(r,.5),y-1.2,y+.02,.24);sheet(k,'Rock',merged(r,.06),-14,y-1.1,.1)
+k.f['Rock']=[f for f in k.f['Rock'] if max(p.y for p in f[0])>-13.6]
+SOIL=[(0,-71,182,26,0),(0,75,182,34,0),(-74.5,0,33,140,0),(74.5,0,33,140,0)]   # tanah hutan: tepi patah-patah di atas pasir; jalan dari dermaga dibiarkan pasir
+for x,z,w,d,y in((-56,-86,74,18,4),(54,-85,72,19,-5),(-90,-62,16,50,-5),(-91,-8,15,52,4),(-90,54,17,58,-4),(91,-50,15,56,5),(90,8,18,50,-4),(91,62,16,48,5),(-58,91,56,17,-4),(2,92,62,14,3),(60,91,54,17,-5),(-88,86,24,20,12),(88,87,22,20,-10),(-84,-84,26,20,-12),(85,-80,24,22,10)):SOIL.append((x,z,w,d,y))
+sheet(k,'Grass',merged(SOIL,0),-.6,.14,.1)
 jungle()
 k=ks('Rocks')
 for i,b in enumerate(BL['Rock']):
     p,s,R=V(b['Position']),V(b['Size']),rot(b.get('Yaw'));r=k.r
     stone(k,p+V((0,s.y/2,0)),R,(s.x*.47,s.y/2,s.z*.45),1.0,sc=30.)
     stone(k,p+R@V((s.x*.24,s.y*.36,-s.z*.18)),R@rot(r.uniform(10,22)),(s.x*.3,s.y*.37,s.z*.36),.8,sc=30.)
-    stone(k,p+R@V((-s.x*.27,s.y*.29,s.z*.14)),R@rot(-r.uniform(10,22)),(s.x*.27,s.y*.31,s.z*.4),.8,sc=30.)
-    o=p+R@V((s.x*.62,0,s.z*.2));stone(k,(o.x,ground(o.x,o.z)+.5,o.z),R@rot(30),(1.9,1.3,1.6),.45,sc=30.)
+    stone(k,p+R@V((-s.x*.27,s.y*.325,s.z*.14)),R@rot(-r.uniform(10,22)),(s.x*.27,s.y*.31,s.z*.4),.8,sc=30.)
+    o=p+R@V((s.x*.62,0,s.z*.2));stone(k,(o.x,ground(o.x,o.z)+.66,o.z),R@rot(30),(1.9,1.3,1.6),.45,sc=30.)
 for b in BL['Barricade']:
     k=ks('Barricades');w,h,l=b['Size']
     def draw():
@@ -199,7 +204,7 @@ if len(AV)>3:
             if ('Inner' in o.name)!=(g['Id']=='Inner'):continue
             for s in(0,180):
                 q=bpy.data.objects.new('t',o.data);bpy.context.scene.collection.objects.link(q);c=rot(g['Yaw']+s)@V((-g['Size'][0]/2,0,0))+V(g['Position']);m=Matrix.Rotation(math.radians(g['Yaw']+s),4,'Z');m.translation=V((c.x,-c.z,c.y));q.matrix_world=m
-    C=[((95,62,-235),(0,14,-30),32),((0,11,-54),(0,20,0),20),((175,120,190),(0,8,0),36),((4,34,-34),(8,16,10),20),((0,27,-10),(0,30,30),20),((31,22,3),(33,13,26),18),((-29,22,3),(-33,13,26),18),((0,9,-96),(0,11,-60),24),((-4,28,19),(6,29,36),16),((-14,7,-52),(-38,6,-46),28),((-100,14,-90),(-60,8,-40),22),((-18,14.5,-17),(-17,14,-12),24),((0,8,-54),(6,3,-34),20),((6,6.5,-92),(0,6,-62),26),((45,22,-58),(5,4,-34),22),((-40,20,-2),(-20,12,20),20)]
+    C=[((95,62,-235),(0,14,-30),32),((0,11,-54),(0,20,0),20),((175,120,190),(0,8,0),36),((4,34,-34),(8,16,10),20),((0,27,-10),(0,30,30),20),((31,22,3),(33,13,26),18),((-29,22,3),(-33,13,26),18),((0,9,-96),(0,11,-60),24),((-4,28,19),(6,29,36),16),((-14,7,-52),(-38,6,-46),28),((-100,14,-90),(-60,8,-40),22),((-18,14.5,-17),(-17,14,-12),24),((0,8,-54),(6,3,-34),20),((6,6.5,-92),(0,6,-62),26),((45,22,-58),(5,4,-34),22),((-40,20,-2),(-20,12,20),20),((-150,75,-215),(0,2,-10),28),((175,14,-120),(0,6,-20),24),((-170,14,150),(0,6,20),24),((24,9,-128),(-6,3,-70),20)]
     print('TRIS',sum(len(o.data.polygons) for o in bpy.data.objects if o.type=='MESH' and o.name!='t'));shots('fort',[C[int(i)] for i in AV[4].split(',')] if len(AV)>4 else C,water=-4);sys.exit()
 json.dump(dict(Lamps=[[round(q,3) for q in L] for L in LAMP],Blockers=BLOCK),open(f'{SCR}/FortressExtras.json','w'))
 i=info([o for o in bpy.data.objects if o.type=='MESH']);json.dump(i,open(f'{SCR}/Fortress.json','w'));print('FORT',sum(q['tris'] for q in i.values()),len(i),{a:b['tris'] for a,b in i.items()})

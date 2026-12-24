@@ -53,7 +53,7 @@ return {
 		Color = Color3.fromRGB(22, 104, 132), -- = warna air, supaya tepi area jernih tidak terlihat (DEEP di source/island_foot.py)
 		Foot = {
 			MeshWidth = 100, -- lebar pulau pada mesh IslandFoot
-			FortressWidth = 170, -- lebih kecil dari Fortress: lerengnya menyambung di ujung pantai landai (FortressPlan "BeachSlope")
+			FortressWidth = 172, -- lebih kecil dari Fortress: air di samping dermaga cukup dalam untuk kapal, dan batunya tidak menembus pelat pasir
 			GreyboxTop = 5, -- puncak balok pengganti di bawah SeaLevel bila mesh belum dipasang
 		},
 	},

@@ -1,5 +1,5 @@
 -- Perakit Fortress (GM-25) & gerbangnya (GM-26). Dijalankan di mode Edit pada Main Game (dan design), sesudah aset
--- "FortressKit" (91822365178312) dan tanaman AO_* di PLANTS dimasukkan ke Workspace.
+-- "FortressKit" (112861529914888) dan tanaman AO_* di PLANTS dimasukkan ke Workspace.
 -- Bukan skrip game. Hasil: ServerStorage.Assets.Fortress (titik asal = pusat permukaan tanah Fort) dan
 -- ServerStorage.Assets.FortAreas.<Barracks|Workshop>.<L1..L3>, ServerStorage.Assets.FortBarrel, dan
 -- ServerStorage.Assets.FortGates.<Outer|Inner>.<Leaf|Broken> (titik asal = engsel bawah, daun membentang ke +X).
@@ -24,7 +24,7 @@ local TEXTURES = {
 	Rock = { 121569109222259, 94969937811970, 114637141570340 },
 	Grass = { 114219759570640, 108198770368489, 102565049097012 },
 	Foliage = { 76332342726409, 103939311042935, 90308220855825 },
-	Sand = { 87541085824770, 100047097317076, 126387264551243 },
+	Sand = { 107473163571743, 85268349853635, 118798683037709 }, -- Beach_*: sama dengan pantai pulau (generators/Island.luau)
 	Wood = { 91833775971644, 129307630817672, 93618611629057 },
 	Metal = { 100679689115460, 77580491013174, 110872778202878, 121465050589533 },
 	Plaster = { 132706073220568, 118442746912471, 86030120682443 },

@@ -14,7 +14,7 @@ local SAMPLES = math.floor((FoamConfig.ScanInside + FoamConfig.ScanOutside) / Fo
 local SCAN_TOP = 12 -- awal sinar pemindai di atas permukaan laut (studs)
 local SCAN_DEPTH = 24
 -- Hanya lereng pantai; batu, dermaga, dan bangunan diabaikan.
-local BEACH = { Ground = true, Foot = true, BeachSlope = true, BeachCorner = true }
+local BEACH = { Ground = true, Foot = true }
 local MAX_LAYERS = 4 -- benda bertumpuk yang ditembus satu sinar
 
 type Point = {

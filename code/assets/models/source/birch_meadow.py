@@ -63,7 +63,7 @@ def tall():
     plume(k,C,9.6,22.4,4.5,23,.06,1.95,.5);k.done()
 # ---------- 2. birch berumpun: tiga batang membuka dari satu pangkal ----------
 def clump():
-    k=K('BirchClump',14)
+    k=K('BirchClump',15)
     for j,(P,w,y0,q,n,g) in enumerate((([(.35,-.9,.1),(.75,1.2,.15),(2.3,6.5,.5),(4.1,12.2,.7),(5.2,18.0,.5)],.62,8.2,3.1,11,.22),([(-.35,-.9,-.1),(-.7,1.1,-.35),(-2.2,5.6,-1.4),(-4.1,10.2,-2.2),(-5.4,14.6,-2.3)],.54,6.8,2.8,9,.34),([(0,-.9,.35),(-.05,1.0,.85),(-.4,4.6,2.7),(-.5,8.2,4.6),(-.2,11.6,5.7)],.46,5.6,2.4,8,.46))):
         C=spline(P,2);wood(k,C,[w*(1-.80*(i/(len(C)-1))) for i in range(len(C))],8,su=8);plume(k,C,y0,C[-1].y-.8,q,n,g,1.75,j*1.7,16,3,.17,1.7)
     wood(k,[(0,-.9,.05),(0,.35,.08),(.02,1.0,.12)],(1.30,1.10,.55),9,su=7,ridge=.10);roots(k,4,2.0,.42,False,1.0,.8);k.done()
@@ -105,7 +105,18 @@ def shrub():
     s=V((-3.3,0,.8));wood(k,[s+V((0,-.6,0)),s+V((0,.15,0)),s+V((.03,.7,0)),s+V((.10,1.45,.05))],(1.05,.88,.76,.74),10,su=6,ridge=.05,end=RING)
     for i in range(4):a=1.57*i+.6;wood(k,[s+pol(a,.45,.55),s+pol(a,1.0,.12),s+pol(a+.1,1.5,-.35)],(.30,.24,.13),6,su=6,cap=False)
     k.done()
-tall();clump();oak();grass();flower();shrub()
+# Pohon versi ringan (user 2026-12-25): separuh segitiga, lembar daun lebih sedikit tetapi lebih besar. Hanya berlaku untuk 3 pohon.
+_t0=tuft
+def tuft(k,c,h,g='Y',n=26,s=1.8,spray=0,L=(1.8,2.6),low=-.85,core=.74,ax=UP,mix=('Y',0),sprig=4):   # versi ringan: lembar daun lebih sedikit tetapi lebih besar
+    _t0(k,c,h,g,max(6,round(n*NF)),s*SF,max(0,round(spray*.6)),tuple(q*1.12 for q in L),low,core,ax,mix,max(1,round(sprig*.4)))
+NF,SF=.46,1.40
+_b0,_l0,_p0=blob,limb,plume
+def blob(k,c,h,R,seg=16,yaw=0,pw=.42,prof=(),su=5.,wob=.05):_b0(k,c,h,R,5,yaw,1,((.48,-1),(1.02,-.1),(.42,1)),su,.12)   # inti: 2 lingkar, bukan 3
+def limb(k,P,w0,w1,n=6,oak=False,m=3,su=5):return _l0(k,P,w0,w1,3 if n<=5 else 5,oak,1 if n<=5 else 2,su)
+def plume(k,C,y0,y1,q0,n,mix,s,turn=0,n_=18,spray=4,w=.22,up=1.9):_p0(k,C,y0,y1,q0*1.02,max(5,round(n*.78)),mix,s*1.08,turn,round(n_*1.12),spray,w,up)
+tall();clump();oak()
+tuft=_t0;blob,limb,plume=_b0,_l0,_p0
+grass();flower();shrub()
 exec(SRC[SRC.index('def shade('):SRC.index('for o in bpy.data.objects:\n')])   # arah cahaya tajuk
 def crown(P):   # arah keluar tajuk, condong ke atas: terang antar-lembar seragam, sisi teduh tidak menghitam
     def f(p):

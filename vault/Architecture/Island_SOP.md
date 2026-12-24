@@ -237,7 +237,7 @@ Layout polos tetap bisa dibuat dan dijalani sebelum kode ini ada.
 
 ### 7.5 Biaya & Batas
 - Corsair's Hollow: 104 ribu segitiga + 20 ribu dasar laut; bukitnya saja ±21 ribu. **Belum dites di HP**, dan Tipe 2 yang ada sudah 83–97 ribu, jadi tambahan bentuk harus dibayar dengan pengurangan di tempat lain *(AI: target tidak melebihi 100 ribu)*.
-- **Tanaman lebih berat daripada pulaunya** (dihitung 2026-12-25): Shipbreaker Yard 144 ribu, Lighthouse Point 326 ribu, Raider Outpost 424 ribu segitiga tanaman, melawan 83–97 ribu pulau. Satu pohon Birch/Pine 2,6–4,7 ribu, pohon Hutan Berkabut 0,9–1,4 ribu. Untuk HP, ringankan pohonnya dulu.
+- **Tanaman lebih berat daripada pulaunya** (dihitung 2026-12-25): Shipbreaker Yard 144 ribu, Lighthouse Point 326 ribu (159 ribu setelah pohon ringan), Raider Outpost 424 ribu segitiga tanaman, melawan 83–97 ribu pulau. Satu pohon Pine 2,6–4,7 ribu, Birch ringan 1,6–2,2 ribu, Hutan Berkabut 0,9–1,4 ribu. Untuk HP, ringankan pohonnya dulu.
 - **Tebing dibayar dengan batu lepas:** revisi kedua pulau Tipe 2 tetap ≤ jumlah segitiga lamanya (kulit batu ±10 ribu, menggantikan `Peak` 11–13 ribu).
 - Bangunan, titik isi, misi, dan quest pulau lama punya kontrak letak ([[Island_Quests]]). Mengubah bentuk berarti memeriksa ulang semua titiknya.
 

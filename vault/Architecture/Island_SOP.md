@@ -66,7 +66,7 @@ Kapal bisa datang dari mana saja, jadi **tiap arah harus terasa seperti arah dep
 | | Daratan (`Prefabs.Size`) | Teras Beacon | Dari pantai ke Beacon |
 |---|---|---|---|
 | Tipe 1 | 140–170 | ±60 × 50 | 5–10 detik jalan |
-| Tipe 2 | 220–260 | ±70 | 10–18 detik |
+| Tipe 2 | 280 × 240 = ±3x luas Tipe 1 (user 2026-12-24, sedang dites) | ±70 | 10–18 detik |
 | Tipe 3 | 320–380 | beberapa arena | 20+ detik |
 
 Pembanding: Fortress 200 × 200. Pelat tepi air menjorok paling jauh ±20 stud di luar daratan. Tanjakan ≤ 35° (kit: 26,6°), lebar ≥ 10; lorong ≥ 12.
@@ -74,7 +74,7 @@ Pembanding: Fortress 200 × 200. Pelat tepi air menjorok paling jauh ±20 stud d
 ## 4. Urutan Kerja
 1. **Baca** baris pulaunya di [[World_and_Enemies]] 2 dan temanya. **Tipe 2 ke atas:** isi dulu kartu alur (bagian 6.3). Lihat referensi `Ref_*` terkait. Sampaikan ringkasan denah, tunggu persetujuan.
 2. **Denah** ditulis dengan `code/tools/island_kit.py` (contoh: `island_three_palms.py`) → `Config/Plans/<Nama>Plan`. Pemeriksanya wajib `BERSIH`: titik isi berdiri di lantai, tidak sebidang, tidak ada tempat terjebak.
-3. **Daftarkan:** `IslandPlansConfig` (`Plans` + `Names`, warna tema di `IslandTones`), ukuran di `WorldConfig.Map.Prefabs`, faksi & jumlah musuh di `IslandContentConfig.Islands`, dan `TARGETS` di `src/game/Server/Design`. Penanda wajib: `Places.Beacon`, `Places.Arrival` (hanya tempat datang panel DEV), `Enemy`, `Tool`, `Container`, `Mark`. Enam titik `Enemy` pertama = penjaga Beacon.
+3. **Daftarkan:** `IslandPlansConfig` (`Plans` + `Names`, warna tema di `IslandTones`), ukuran di `WorldConfig.Map.Prefabs`, faksi & jumlah musuh di `IslandContentConfig.Islands`, dan `TARGETS` di `src/game/Server/Design`. Penanda wajib: `Places.Beacon`, `Places.Arrival` (hanya tempat datang panel DEV), `Enemy`, `Tool`, `Container`, `Mark`; Tipe 2 ke atas juga `Guard` & `FogSpawn` (musuh misi). Batas detik pantai → Beacon: `I.far`. Enam titik `Enemy` pertama = penjaga Beacon.
 4. **Uji di Play:** buka lewat panel DEV. Semua titik terjangkau tanpa lompat, naik dari laut di segala arah, musuh mengejar dan pulang antar teras, kapal bisa bersandar di tiap sisi (di peta asli).
 5. **Nilai gambarnya sendiri** dari **8 arah** (bagian 2.3), setinggi laut, dan mata pemain, dibandingkan dengan Lobby. Perbaiki sampai bersih.
 6. **User berjalan dan menggeser** di `Workspace.Design` Main Game (langsung terpakai saat Play), lalu "sync". Setelah itu skrip denah **tidak boleh** dijalankan ulang.

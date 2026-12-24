@@ -125,7 +125,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | ID Prefab | Nama | Tema · Landmark | Misi Beacon | Guard pertama (tanpa quest) | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `T2_Harbor` | **Abandoned Harbor** | Tropis Cerah · derek pelabuhan | **Broken Monolith:** monolith di ujung dermaga padam. Nyalakan ulang, lalu jaga selagi musuh datang dari kabut di laut dan di sela gudang | Harbormaster, bersembunyi di kantornya | `[ ] Draft` |
-| `T2_ShipbreakerYard` | **Shipbreaker Yard** | Hutan Berkabut · kapal setengah dibongkar | **Broken Monolith:** monolith berdiri di tengah galangan yang terbuka ke banyak arah. Musuh datang dari kabut di antara rangka kapal | Tukang kapal di bengkelnya | `[ ] Draft` |
+| `T2_ShipbreakerYard` | **Shipbreaker Yard** | Hutan Berkabut · kapal setengah dibongkar | **Broken Monolith:** monolith berdiri di tengah galangan yang terbuka ke banyak arah. Musuh datang dari kabut di antara rangka kapal | Tukang kapal di bengkelnya | `[/]` Layout polos 280 × 240 terpasang (2026-12-24), menunggu penilaian user |
 | `T2_Outpost` | **Raider Outpost** | Pine Forest · menara kayu | **Missing Gem:** Gem disimpan di markas utama yang dijaga Kapten. Rebut, lalu bawa ke monolith di luar markas | Tahanan di kurungan | `[ ] Draft` |
 | `T2_SmugglersDen` | **Smuggler's Den** | Ngarai Hijau · rumah di mulut gua | **Missing Gem:** Gem ada di gudang rahasia di dasar gua. Masuk lewat pintu rahasia di rumah **atau** gua laut | Mantan penyelundup, memberi petunjuk pintu rahasia | `[ ] Draft` |
 | `T2_SunkenRuins` | **Sunken Ruins** | Bog · gerbang batu miring | **Flame Carrier:** kuil api di reruntuhan yang setengah tenggelam. Bawa lentera melewati jalan batu di antara genangan | Penjelajah yang berteduh di kuil | `[ ] Draft` |
@@ -134,7 +134,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | Nama | Barrel | Crate | Pohon buah | Total | Tool (titik) | X | Musuh yang sudah ada *(AI)* | Musuh misi, solo *(AI)* |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :--- |
 | **Abandoned Harbor** | **4** | 6 | 2 | 12 | 0–3 (8) | 2–3 | **12**: 8 Drowned (6 M, 2 R), 4 Skeleton (3 M, 1 R) | ±15 |
-| **Shipbreaker Yard** | **5** | 7 | 0 | 12 | 0–3 (8) | 2–3 | **12** Skeleton: 8 M, 4 R | ±15 |
+| **Shipbreaker Yard** | **5** | 7 | 0 | 12 | 0–3 (8) | 2–3 | Ditentukan user setelah musuhnya jadi (2026-12-24); 25 titik disiapkan | ±15 |
 | **Raider Outpost** | **5** | 5 | 1 | 11 | 0–3 (8) | 2–3 | **28** Pirate: 19 M (termasuk Kapten), 9 R; 16 di markas utama, separuhnya subspesies sedang | – |
 | **Smuggler's Den** | **5** | 8 | 0 | 13 | 0–3 (8) | 2–3 | **26** Pirate: 18 M, 8 R; 14 di dalam gua, separuhnya subspesies sedang | – |
 | **Sunken Ruins** | **4** | 4 | 3 | 11 | 0–3 (8) | 2–3 | **14**: 8 Skeleton (6 M, 2 R), 6 Drowned (5 M, 1 R) | ±10 |

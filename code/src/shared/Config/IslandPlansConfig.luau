@@ -45,12 +45,16 @@ return {
 		T1_MossyHollow = require(script.Parent.Plans.MossyHollowPlan),
 		T1_OldCampsite = require(script.Parent.Plans.OldCampsitePlan),
 		T1_VerdantGorge = require(script.Parent.Plans.VerdantGorgePlan),
+		T1_MistyPines = require(script.Parent.Plans.MistyPinesPlan),
+		T1_AmberMeadow = require(script.Parent.Plans.AmberMeadowPlan),
 	} :: { [string]: any },
 	Names = {
 		T1_Palms = "Three Palms",
 		T1_MossyHollow = "Mossy Hollow",
 		T1_OldCampsite = "Old Campsite",
 		T1_VerdantGorge = "Verdant Gorge",
+		T1_MistyPines = "Misty Pines",
+		T1_AmberMeadow = "Amber Meadow",
 	} :: { [string]: string }, -- nama tombol di panel DEV
 	Tones = tones, -- bawaan semua pulau
 	IslandTones = {
@@ -67,6 +71,28 @@ return {
 			Trunk = Color3.fromRGB(112, 86, 62),
 			Leaves = Color3.fromRGB(78, 146, 54),
 			Water = Color3.fromRGB(120, 168, 176),
+		}),
+		-- Pine Forest: batu abu kebiruan, hutan hijau tua. *(AI)*
+		T1_MistyPines = themed({
+			Rock = Color3.fromRGB(132, 142, 152),
+			RockLight = Color3.fromRGB(154, 164, 172),
+			RockDark = Color3.fromRGB(100, 110, 122),
+			Path = Color3.fromRGB(150, 134, 108),
+			Sand = Color3.fromRGB(206, 192, 158),
+			Grass = Color3.fromRGB(78, 116, 74),
+			Trunk = Color3.fromRGB(92, 70, 54),
+			Leaves = Color3.fromRGB(44, 84, 70),
+		}),
+		-- Birch Meadow: padang keemasan, daun kuning-oranye, batang putih. *(AI)*
+		T1_AmberMeadow = themed({
+			Rock = Color3.fromRGB(176, 162, 142),
+			RockLight = Color3.fromRGB(196, 182, 160),
+			RockDark = Color3.fromRGB(146, 130, 112),
+			Path = Color3.fromRGB(186, 160, 118),
+			Sand = Color3.fromRGB(226, 206, 160),
+			Grass = Color3.fromRGB(168, 150, 72),
+			Trunk = Color3.fromRGB(212, 204, 190),
+			Leaves = Color3.fromRGB(214, 146, 52),
 		}),
 	} :: { [string]: { [string]: Color3 } },
 	NoCollide = {

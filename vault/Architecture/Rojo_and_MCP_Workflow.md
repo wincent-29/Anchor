@@ -68,7 +68,7 @@ Place `design` yang lama **tidak dipakai lagi**. Layout yang boleh digeser user 
 | Bagian | Letak |
 |---|---|
 | Data bentuk & letak | `Shared/Config/Plans/<Nama>Plan`; Config lain membacanya |
-| Yang digeser user | `Workspace.Design.Fortress` (pusat `(0, 0, 0)`) `Workspace.Design.ThreePalms` (Z -420), `Workspace.Design.MossyHollow` (X 230, Z -420), `Workspace.Design.VerdantGorge` (X -230, Z -420), dan `Workspace.Design.OldCampsite` (Z -620) |
+| Yang digeser user | `Workspace.Design.Fortress` (pusat `(0, 0, 0)`) `Workspace.Design.ThreePalms` (Z -420), `Workspace.Design.MossyHollow` (X 230, Z -420), `Workspace.Design.VerdantGorge` (X -230, Z -420), `Workspace.Design.OldCampsite` (Z -620), `Workspace.Design.MistyPines` (X 230, Z -620), dan `Workspace.Design.AmberMeadow` (X -230, Z -620) |
 | Model jadi | Folder `Look` di dalamnya: terkunci, hanya untuk dilihat. Balok di bawahnya tembus pandang tapi bisa diklik (menampilkan: pilih isi `Blocks`, `Transparency` = 0) |
 | Membaca geseran | `Shared/Design/PlanRead`; saat Play: `Shared/Design/LivePlans` (dipanggil `Config` sebelum Config lain) |
 | Alat agen | `GameServer.Design` (`push` / `pull`) + `code/tools/design_plan.py` |

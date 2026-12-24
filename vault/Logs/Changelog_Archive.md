@@ -4,6 +4,14 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-24 — Mossy Hollow: Layout + Model
+- **Vegetasi Hutan Berkabut (gambar disetujui user):** semua tanaman daur ulang diganti set baru `MistForest` `140680684419679` (lolos `zfight.py`): 9 pohon (3 jenis) + 77 tanaman bawah (3 jenis), diputar & diskalakan berbeda; pohon buah tetap. Kolisi batang disesuaikan. **Teruji (Play 1 pemain, sudah dilihat di Studio):** 1.037 titik (jarak 5 stud), hanya 1 di dalam tiang Beacon tak terjangkau; 9 batang menahan pemain; 60 FPS di PC, 0 error. Sesudah tes itu helai daun & lumut yang sebidang digeser (kolisi tidak berubah; hasilnya sudah dilihat di Studio, belum diulang di Play). **Belum:** HP, 2+ pemain.
+- **Model (layout disetujui user):** `IslandMossyHollow` `89544529803636`, batu & rumput gelap berlumut, batang berongga, tunggul patah, akar melilit, 9 pohon gelap; lolos `zfight.py`. **Teruji (Play 1 pemain):** 734 titik, hanya 1 di dalam tiang Beacon yang tak terjangkau AI; dikejar & dipukul di batang, puncak bukit, dan pantai. **Belum:** tampilan & tekstur di Studio belum dilihat (jendela diminimalkan), performa, HP, 2+ pemain.
+- **Tipe:** fitur greybox, denah disetujui user (baru: `Plans/MossyHollowPlan`, `tools/island_mossy_hollow.py`; diubah: `IslandPlansConfig.IslandTones`, `IslandLayout.tones`, `IslandContentConfig`, `WorldConfig`, `Design`, `tools/island_reach.luau`).
+- **Isi:** 150 × 140 stud; cekungan Beacon Y 3, punggung bukit tapal kuda Y 7 / 11 / 15, batang rebah berongga (lorong 13 × 12,5) ke belakang monolith, tunggul raksasa Y 56, 8 Skeleton melee. Menggantikan `T1_Cove` di undian pulau.
+- **Warna per pulau:** `IslandTones`; pulau tanpa entri memakai warna bawaan.
+- **Teruji (Play 1 pemain):** 2.873 titik pijak disapu, hanya 4 di dalam tiang Beacon yang tak terjangkau AI; dikejar & dipukul di 10 tempat termasuk dalam batang; kapal merapat di 4 sisi tanpa tersangkut. **Belum:** pulang diukur angka (hanya terlihat di gambar), naik dari laut langsung di Play (pemeriksa: 41% tepi mudah), ranged, bangkit dari akar, kabut, 2+ pemain, HP.
+
 ## 2026-12-24 — Layout Digeser Langsung di Main Game, Place Design Dipensiunkan
 - **Tipe:** alat + sinkron otomatis, cara main tidak berubah (baru: `Shared/Design/{LivePlans,PlanRead}`; dipindah: `src/design` → `game/Server/Design`, `design.project.json` → `magiclab.project.json`; diubah: `Config/init`, `FortressLayout`, `IslandLayout`, `tools/design_plan.py`).
 - **Keputusan user:** aset place design pindah ke Main Game supaya bisa digeser manual dan langsung terpakai saat bermain. Place design diperiksa dulu: 0 geseran yang belum masuk repo, asetnya versi lama.

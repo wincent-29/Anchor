@@ -89,6 +89,8 @@ local TARGETS: { [string]: Target } = {
 	MossyHollow = island("MossyHollow", "T1_MossyHollow", CFrame.new(230, 0, -420)),
 	OldCampsite = island("OldCampsite", "T1_OldCampsite", CFrame.new(0, 0, -620)),
 	VerdantGorge = island("VerdantGorge", "T1_VerdantGorge", CFrame.new(-230, 0, -420)),
+	MistyPines = island("MistyPines", "T1_MistyPines", CFrame.new(230, 0, -620)),
+	AmberMeadow = island("AmberMeadow", "T1_AmberMeadow", CFrame.new(-230, 0, -620)),
 }
 
 local function targetOf(name: string): (Target, any)

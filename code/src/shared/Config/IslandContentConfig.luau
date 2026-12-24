@@ -135,7 +135,16 @@ return {
 			EnemyOrder = { "BarnacledDrowned", "BarnacledDrowned", "Drowned", "Drowned", "Drowned", "Drowned" },
 			EnemyKinds = { Drowned = 1 },
 		},
-		T1_Reef = { EnemyKinds = { Drowned = 1 } },
+		-- 8 Pirate: enam di puncak Beacon, dua di jalur naik. Tiga di antaranya jadi ranged setelah ranged ada (vault).
+		T1_MistyPines = {
+			EnemyOrder = { "Pirate", "Pirate", "Pirate", "Pirate", "Pirate", "Pirate", "Pirate", "Pirate" },
+			EnemyKinds = { Pirate = 1 },
+		},
+		-- 6 Drowned, semua mengepung Beacon.
+		T1_AmberMeadow = {
+			EnemyOrder = { "Drowned", "Drowned", "Drowned", "Drowned", "Drowned", "Drowned" },
+			EnemyKinds = { Drowned = 1 },
+		},
 		T2_Outpost = { EnemyKinds = { Pirate = 1 } },
 		T2_Ruins = { EnemyKinds = { Skeleton = 8, Drowned = 6 } },
 		T2_Harbor = { EnemyKinds = { Drowned = 14, Skeleton = 6 } },

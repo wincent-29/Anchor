@@ -99,8 +99,8 @@ def small(b,seed):
     for z in(-6.35,6.35):tube(k,[W((.1,-.8,z)),W((0,6,z)),W((.05,ridge+.5,z))],[.27,.25,.2],7,cap=1)
     for s in(-1,1):
         for z in(-1,0,1):guy(k,W,(s*6.3,ridge-6.75,z*6.2),(s*8.1,0,z*7.2),y)
-def big(o,yaw):
-    y=15.;R=rot(yaw);W=lambda p:R@V(p)+V((o.x,y,o.z));k=ks('Tent');ridge=24.6;hw,hd=15.2,9.75
+def big(o,yaw,y):   # tembus: bukaan dan tirai di kedua ujung, jadi tidak punya punggung
+    R=rot(yaw);W=lambda p:R@V(p)+V((o.x,y,o.z));k=ks('Tent');ridge=24.6;hw,hd=15.2,9.75
     hole={(4,4),(4,5),(5,4),(14,8),(15,8),(15,7),(0,2),(19,5),(19,6)}
     at=roof(k,W,hw,hd,ridge,13.3,.9,1.0,12,20,hole,.24,2.2)
     under=lambda x,z:at(z/hd,x/hw).y-.2
@@ -110,21 +110,18 @@ def big(o,yaw):
         for x,n,a in((13.3,1,s),(11.75,-1,s+2)):
             P=[[W((s*(x+(.25*(1-h) if n>0 else 0)+f(z,a)*.8),-.12+(under(s*x,z)+.12)*h,z)) for z in[-8.3+16.6*j/12 for j in range(13)]] for h in(0,.1,.4,.75,1)]
             cloth(k,P,.16,R@V((s*n,0,0)))
-        # tirai depan yang diikat ke tiang
-        P=[]
-        for h in(0,.12,.3,.42,.55,.78,1):
-            w=1.5+1.1*abs(h-.42)*2.0;P.append([W((s*(12.9-w*j/4),.15+(under(s*12,-8.9)-.3)*h,-8.95-.22*math.sin(j*2.4+h))) for j in range(5)])
-        cloth(k,P,.16,R@V((0,0,-1)),strip=2)
-        tube(k,[W((s*(13.15-q*.65),4.9-.5*math.sin(q*math.pi/3),-9.35)) for q in range(4)],[.12]*4,6,'Canvas',band=OCHRE)
-    for z,n,a in((8.95,1,0),(7.25,-1,3)):   # dinding belakang sampai bubungan
-        cols=[-12.9+25.8*j/18 for j in range(19)]
-        cloth(k,[[W((x,-.12+(under(x,z)+.12)*h,z+f(x,a)*(1-h*.6))) for x in cols] for h in(0,.1,.35,.65,1)],.16,R@V((0,0,n)))
-    cols=[-12.6+25.2*j/18 for j in range(19)]   # kain segitiga di atas bukaan depan, tepinya bergelombang dan sobek
-    P=[[W((x,(lambda a,b:a+(b-a)*h)(max(11.6-.5*abs(math.sin(j*1.05))+(1.6 if j in(12,13) else 0)-.2,0),max(under(x,-9.1),11.9)),-9.0+f(x)*.7*(1-h))) for j,x in enumerate(cols)] for h in(0,.3,.65,1)]
-    cloth(k,P,.16,R@V((0,0,-1)))
-    cloth(k,[[W((x,q,8.95+f(x,1)*(1-q/24*.6)+.26)) for x in(-7,-5.8,-4.6,-3.4)] for q in(7.2,8.6,10,11.2)],.16,R@V((0,0,1)),OCHRE)   # tambalan belakang
+        for e in(-1,1):   # tirai yang diikat ke tiang, di tiap ujung
+            P=[]
+            for h in(0,.12,.3,.42,.55,.78,1):
+                w=1.5+1.1*abs(h-.42)*2.0;P.append([W((s*(12.9-w*j/4),.15+(under(s*12,e*8.9)-.3)*h,e*(8.95+.22*math.sin(j*2.4+h+e)))) for j in range(5)])
+            cloth(k,P,.16,R@V((0,0,e)),strip=2)
+            tube(k,[W((s*(13.15-q*.65),4.9-.5*math.sin(q*math.pi/3),e*9.35)) for q in range(4)],[.12]*4,6,'Canvas',band=OCHRE)
+    cols=[-12.6+25.2*j/18 for j in range(19)]   # kain segitiga di atas bukaan, tepinya bergelombang dan sobek (sobekannya beda tiap ujung)
+    for e,torn in((-1,(12,13)),(1,(4,5))):
+        P=[[W((x,(lambda a,b:a+(b-a)*h)(max(11.6-.5*abs(math.sin(j*1.05))+(1.6 if j in torn else 0)-.2,0),max(under(x,e*9.1),11.9)),e*(9.0 if e<0 else 9.22)+f(x,1+e)*.7*(1-h))) for j,x in enumerate(cols)] for h in(0,.3,.65,1)]
+        cloth(k,P,.16,R@V((0,0,e)))
     # rangka: tiang sudut, kuda-kuda, bubungan, dan palang sisi
-    for z in(-8.35,7.75):
+    for z in(-8.35,8.35):
         for s in(-1,1):
             tube(k,[W((s*12.5,-.8,z)),W((s*12.45,6,z)),W((s*12.5,under(s*12.5,z)-.1,z))],[.5,.44,.4],8,cap=1,wob=.05)
             tube(k,[W((s*(12.6-12.5*q/4),under(s*(12.6-12.5*q/4),z)-.5,z)) for q in range(5)],[.32]*5,7,cap=1)
@@ -132,10 +129,10 @@ def big(o,yaw):
     for s in(-1,1):tube(k,[W((s*7,at(q/hd,s*7/hw).y-.55,q)) for q in(-9,-3,3,9)],[.24]*4,6,cap=1)
     for s in(-1,1):
         for z in(-1,-.33,.33,1):guy(k,W,(s*15,ridge-13.45,z*9.3),(s*17.2,0,z*10.4),y)
-    # gulungan alas tidur kru yang hilang, rapat ke dinding belakang
-    for x,b_,l in((-9.3,RED,3.4),(-5.4,OCHRE,3.0),(9.2,CREAM,3.4)):
-        tube(k,[W((x-l/2+l*q/3,.62,6.1+.05*q)) for q in range(4)],[.66,.7,.7,.64],9,'Canvas',band=b_)
-        for q in(-.9,.9):tube(k,[W((x+q-.14,.62,6.13)),W((x+q+.14,.62,6.13))],[.93,.93],9,cap=1)
+    # gulungan alas tidur kru yang hilang, rapat ke dinding samping
+    for x,z,b_,l in((-10.4,-3.2,RED,3.4),(-10.4,2.6,OCHRE,3.0),(10.4,1.4,CREAM,3.4)):
+        tube(k,[W((x+.05*q,.62,z-l/2+l*q/3)) for q in range(4)],[.66,.7,.7,.64],9,'Canvas',band=b_)
+        for q in(-.9,.9):tube(k,[W((x+.07,.62,z+q-.14)),W((x+.07,.62,z+q+.14))],[.93,.93],9,cap=1)
 def flag(b):
     k=ks('Tent');R=rot(b.get('Yaw'));o=V(b['Position']);w,h,_=b['Size'];P=[];N=11
     for i in range(N+1):
@@ -154,23 +151,23 @@ def camplog(k,b):   # kayu gelondong yang puncaknya setinggi balok kolisinya
     p=C[4];tube(k,[p+sd*.5+V((0,.25,0)),p+sd*1.25+V((0,.55,0))],[.3,.24],7,cap=1)
 def firepit(k,b):
     if b['Tone']!='RockDark':return
-    o=V(b['Position']);g=15.;r=k.r;N=10
+    o=V(b['Position']);g=o.y+.5;r=k.r;N=10
     for i in range(N):
         a=2*math.pi*i/N;h=.42+.1*(i%3);stone(k,(o.x+2.25*math.cos(a),g+h-.32,o.z+2.25*math.sin(a)),-math.degrees(a)+r.uniform(-14,14),(.5+.06*(i%2),h,.62),.16,'Rock' if i%3 else 'RockDark')
     d=[V((o.x+1.75*math.cos(2*math.pi*i/12),g+.16,o.z+1.75*math.sin(2*math.pi*i/12))) for i in range(12)];k.face('RockDark',d,[(p.x/26,p.z/26) for p in d],V((0,1,0)))   # abu
     for i,a in enumerate((.3,1.9,3.3,4.9)):   # sisa kayu, saling bersandar
         e=V((math.cos(a),0,math.sin(a)));tube(k,[V((o.x,g,o.z))+e*1.6+V((0,.25,0)),V((o.x,g+.95+.1*i,o.z))-e*.25],[.24,.17],7)
 for n_ in('TentWall','TentRoof','TentBody'):SPECIAL[n_]=lambda k,b:None
-SPECIAL['TentDoor']=lambda k,b:flag(b) if b['Position'][1]>30 else None
+SPECIAL['TentDoor']=lambda k,b:flag(b) if b['Size'][0]>6 else None
 SPECIAL['TentPole']=pole;SPECIAL['CampLog']=camplog;SPECIAL['FirePit']=firepit
 def tents():
     for i,b in enumerate([b for b in BL if b['Name']=='TentBody']):small(b,i)
-    q=[b for b in BL if b['Name']=='TentRoof' and b['Size'][1]>10];big((V(q[0]['Position'])+V(q[1]['Position']))/2,q[0]['Yaw']-90)
+    q=[b for b in BL if b['Name']=='TentRoof' and b['Size'][1]>10];big((V(q[0]['Position'])+V(q[1]['Position']))/2,q[0]['Yaw']-90,next(b['Position'][1] for b in BL if b['Name']=='TentWall')+.5)
 def pad(k,b):   # pelat rumput yang hampir setinggi tetangganya digeser sedikit di mesh saja (kolisi tetap)
-    x,y,z=b['Position'];d=-.03 if (x,z)==(50,-49) else .03 if (x,z)==(72,-28) else -.08 if (x,z)==(-60,70) else 0
+    x,y,z=b['Position'];d=0
     grass(k,b,y+b['Size'][1]+.02+d,b['Size'][1]+.4,.3)
 SPECIAL['Pad']=pad;FINISH+=[tents,lambda:ks('Path').r.seed(12)]
 # sudut pratinjau khusus pulau ini (bawaan: semua; pilih dengan CAMS=03)
-VIEWS=[((-95,46,-140),(0,8,5),24),((0,1,-165),(6,14,0),26),((95,40,135),(5,10,10),24),((14,42,-8),(29,22,46),24),((17,20.5,13),(34,23,50),18),((38,20.3,56),(27,18.5,26),18),((-31,8.5,-38),(-54,9,-29),22),((13,19.5,21),(25,15.4,31),24),((2,24,24),(22,30,50),20)]
+VIEWS=[((-95,46,-140),(0,8,5),24),((-5,17,-22),(26,16,10),20),((95,44,130),(5,8,5),24),((58,22,40),(24,17,8),22),((-6,12.5,-20),(14,13,0),20),((-30,10,-32),(-2,14,10),20)]
 _shots=shots
-def shots(name,cams,**kw):_shots(name,[VIEWS[int(i)] for i in os.environ.get('CAMS','012345678')],**kw)
+def shots(name,cams,**kw):_shots(name,cams if name.endswith('_arah') else [VIEWS[int(i)] for i in os.environ.get('CAMS','012345')],**kw)

@@ -38,7 +38,7 @@ def cliff(k,B,seed,amp=1,cap=True,vines=True):   # satu tebing utuh dari balok-b
         f=2*math.pi/s[-1];cy=lambda per:f*round(s[-1]/per)   # gelombang yang menyambung di ujung lingkaran
         c1,c2,c3=cy(17),cy(7.3),cy(3.7)
         b0=0 if len(B)>1 else max(top(B[0])-11,0)
-        near=[min([abs(p.x-c['Position'][0]) for c in crack] or [99]) for p in P]
+        near=[min([abs((rot(c.get('Yaw')).transposed()@V((p.x-c['Position'][0],0,p.y-c['Position'][2]))).x) for c in crack] or [99]) for p in P]   # jarak mendatar ke garis retakan, menurut arah tebingnya
         def floor_at(p):   # lantai yang bisa dipijak tepat di depan dinding
             return max([0]+[b['Position'][1]+b['Size'][1] for b in BL if b['Name']=='Terrace' and dist(p,b)==0])
         foot=[floor_at(P[i]+out[i]*2.2) for i in range(N)]
@@ -134,7 +134,7 @@ def cliffs():
     SCALE['Cliff']=20.
     for b in BL:   # batu pelindung & sudut: bahan yang sama dengan tebingnya
         if b['Name'] in TALL[1:]:crag(ks(area(V(b['Position']))),b,b['Position'][1]+b['Size'][1]+.02,'Cliff',b['Name']!='Boulder')
-def river():   # dua cabang aliran dangkal di atas hamparan pasir; hanya tampilan
+def river():   # dua aliran dangkal di atas hamparan pasir; hanya tampilan
     k=ks('Stream');r=k.r;sand=[(0,0,GR[0],GR[2],0,0.)]+[(b['Position'][0],b['Position'][2],b['Size'][0],b['Size'][2],b.get('Yaw') or 0,b['Position'][1]+b['Size'][1]) for b in BL if b.get('Tone')=='Sand']
     def floor(x,z):
         y=-9
@@ -142,7 +142,9 @@ def river():   # dua cabang aliran dangkal di atas hamparan pasir; hanya tampila
             q=rot(a).transposed()@V((x-cx,0,z-cz))
             if abs(q.x)<w/2+.95 and abs(q.z)<d/2+.95:y=max(y,t)
         return y
-    for c,(PT,W) in enumerate((([(12,-92),(11,-82),(14,-72),(17,-57),(13.5,-43),(17,-29),(30,-19),(35.3,-9),(35,4),(33.4,21),(29,37),(29.6,51)],2.5),([(-9,-96),(-13,-84),(-13.5,-71),(-14,-55),(-11,-38),(-11,-26),(-25,-15.5),(-31,0),(-31.5,16),(-29.5,31),(-30.8,51)],2.05))):
+    for c,(PT,W) in enumerate((   # sama dengan RIVER di tools/island_verdant_gorge.py
+        ([(-24,-97),(-17,-82),(-19,-67),(-9,-55),(-7,-42),(-18,-33),(-26,-23),(-38,-14),(-35,0),(-40,10),(-30,21),(-19,29),(-5,29),(3,39),(15,49),(13,64),(5,75),(9,87),(7,97)],2.3),
+        ([(-7,-43),(6,-39),(20,-34),(34.5,-22.5),(44,-9),(43,3),(54,12),(67,8),(79,14),(98,15)],1.75))):
         C=[];n=len(PT)
         for i in range(n-1):
             p=[Vector(PT[max(min(j,n-1),0)]) for j in(i-1,i,i+1,i+2)];m=max(2,round((p[2]-p[1]).length/1.5))
@@ -150,11 +152,11 @@ def river():   # dua cabang aliran dangkal di atas hamparan pasir; hanya tampila
         C.append(Vector(PT[-1]));rows=[];u=0;ph=[r.uniform(0,6) for _ in range(4)]
         for i,p in enumerate(C):
             d=(C[min(i+1,len(C)-1)]-C[max(i-1,0)]).normalized();n_=Vector((-d.y,d.x));u+=(p-C[i-1]).length if i else 0
-            end=sst(0,9,sum(1 for _ in C[i:])*1.5);l=W*(1+.22*math.sin(u*.21+ph[0])+.12*math.sin(u*.53+ph[1]))*(.35+.65*end);q=W*(1+.22*math.sin(u*.19+ph[2])+.12*math.sin(u*.47+ph[3]))*(.35+.65*end)
-            row=[]
-            for e,h in((-l-.35,-.16),(-l,.17),(0,.20),(q,.17),(q+.35,-.16)):z=p+n_*e;row.append((z,h,e))
+            end=sst(0,9,sum(1 for _ in C[i:])*1.5);wide=1+.3*math.sin(u*.075+ph[0]+c);l=W*wide*(1+.24*math.sin(u*.21+ph[0])+.12*math.sin(u*.53+ph[1]))*(.35+.65*end);q=W*wide*(1+.24*math.sin(u*.19+ph[2])+.12*math.sin(u*.47+ph[3]))*(.35+.65*end)
+            row=[];cap=c>0 and i==0   # pangkal cabang tenggelam di aliran utama
+            for e,h in((-l-.35,-.16),(-l,.17),(0,.20),(q,.17),(q+.35,-.16)):z=p+n_*e;row.append((z,-.16 if cap else h,e))
             rows.append((row,u))
-        def lay(row,y):return [V((z.x,y+h,z.y)) for z,h,_ in row]
+        def lay(row,y):return [V((z.x,y+h+(.14*c if h>0 else 0),z.y)) for z,h,_ in row]   # tiap aliran berbeda tinggi supaya pertemuannya tidak sebidang
         fl=[floor(C[i].x,C[i].y) for i in range(len(C))]
         for i in range(len(C)-1):
             (A,a),(B,b)=rows[i],rows[i+1]
@@ -164,12 +166,14 @@ def river():   # dua cabang aliran dangkal di atas hamparan pasir; hanya tampila
             for j in range(4):k.face('Water',[X[j],X[j+1],Y[j+1],Y[j]],[(A[j][2]/9,a/9),(A[j+1][2]/9,a/9),(B[j+1][2]/9,b/9),(B[j][2]/9,b/9)],V((0,1,0)) if abs(X[2].y-Y[2].y)<.6 else V((0,.3,0))+(Vector((C[i].x,0,C[i].y))-Vector((C[i+1].x,0,C[i+1].y))),True)
         kb=ks('Pebble')   # batu kali kecil di tepi aliran
         for i in range(5,len(C)-4,3):
-            if fl[i]<-.5 or r.random()<.45:continue
-            row=rows[i][0];z=row[r.choice((0,4))][0]
+            if fl[i]<-.5 or r.random()<.45 or math.hypot(C[i].x+7,C[i].y+43)<10:continue   # tidak di percabangan
+            row=rows[i][0];e=r.choice((0,4));o=(row[e][0]-row[2][0]).normalized();z=row[e][0]
             if any(b['Name']=='Pad' and dist(z,b)<1.4 for b in BL) or any(b.get('Shape')=='Ramp' and dist(z,b)<1.5 for b in BL):continue
-            s=r.uniform(.4,1.0);stone(kb,(z.x+r.uniform(-.3,.3),.05+s*.18,z.y+r.uniform(-.3,.3)),r.uniform(0,90),(s*1.2,s*.42,s*.85),.16,r.choice(('Rock','RockDark')))
+            s=r.uniform(.4,1.0);z=z+o*(s*1.2+.15)   # di luar garis air, supaya tidak sebidang dengannya
+            if any(b['Name']in('Pad','Terrace') and dist(z,b)<1.4 for b in BL):continue
+            stone(kb,(z.x+r.uniform(-.3,.3),.05+s*.18,z.y+r.uniform(-.3,.3)),r.uniform(0,90),(s*1.2,s*.42,s*.85),.16,r.choice(('Rock','RockDark')))
 FINISH+=[cliffs,river]
 _shots=shots
-def shots(pre,v,**kw):   # sudut pandang khusus pulau ini (bawaannya masuk ke batang pohon)
-    W=[((-95,58,-165),(0,12,5),24),((8,4.8,-60),(3,17,40),24),((30,3,-190),(0,14,0),24),((105,62,150),(0,10,15),24),((-14,8,-6),(9,20,56),20),((-52,17,34),(20,10,0),20),((52,14,22),(-20,14,30),20),((0,215,-60),(0,0,0),26)]
-    _shots(pre,W,**kw)
+def shots(pre,v,**kw):   # sudut pandang khusus pulau ini (bawaannya masuk ke batang pohon); mode 8 arah tetap bawaan
+    W=[((-95,58,-165),(0,8,0),24),((3,5.5,-66),(5,14,-3),20),((14,4,-34),(40,17,-26),18),((105,62,150),(0,8,0),24),((-16,9,-6),(38,16,-28),20),((-34,8,-14),(8,10,16),20),((66,13,-62),(20,8,0),20),((0,215,-60),(0,0,0),26)]
+    _shots(pre,v if pre.endswith('_arah') else W,**kw)

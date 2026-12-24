@@ -11,10 +11,10 @@ local FLIP = CFrame.Angles(0, math.pi, 0) -- mesh hasil impor terputar 180 deraj
 -- Pusat mesh lantai pasir dari titik asal pulau (angka ANCHOR_CENTER yang dicetak island_model.py); mesh lain mengikutinya.
 local ANCHOR = "Ground_Sand"
 local ANCHOR_CENTERS = {
-	T1_Palms = Vector3.new(5.968, -0.59, 4.827),
+	T1_Palms = Vector3.new(0.014, -0.59, -0.322),
 	T1_MossyHollow = Vector3.new(-0.621, -0.59, 0.636),
-	T1_OldCampsite = Vector3.new(0.798, -0.59, -0.731),
-	T1_VerdantGorge = Vector3.new(0.014, -0.59, 7.19),
+	T1_OldCampsite = Vector3.new(-0.5, -0.59, 0),
+	T1_VerdantGorge = Vector3.new(-0.069, -0.59, -0.162),
 	T1_AmberMeadow = Vector3.new(-0.002, -0.59, -0.353),
 	T1_MistyPines = Vector3.new(-0.5, -0.59, 0.045),
 }

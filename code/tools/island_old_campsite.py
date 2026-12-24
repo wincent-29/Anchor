@@ -1,35 +1,30 @@
 # Denah awal Old Campsite (T1_OldCampsite). Dari code/: python tools/island_old_campsite.py --write
 # Tanpa --write hanya memeriksa. JANGAN menulis ulang setelah user menggeser pulau di Workspace.Design: editannya hilang.
-# Bentuk: dua bukit yang dipisah parit pasir. Kiri rendah = tanah lapang Beacon (Y 3); kanan-belakang tinggi = kemah kru
-# yang hilang (Y 15) dengan tenda besar sebagai landmark. Naiknya memutar lewat langkan kiri (Y 8), rak bekal (Y 7,5),
-# atau langkan timur (Y 6,5).
+# Bentuk (Island_SOP 2.3, tanpa depan & belakang): kemah kru yang hilang di bukit tengah (Y 9), tanah lapang Beacon (Y 5,5)
+# menempel di sisi baratnya, dikelilingi empat langkan rendah (Y 2,6-3,4) yang turun ke pantai di segala arah. Tenda besar
+# tembus dari dua ujung, jadi tidak punya punggung. Tenda kecil dan sisa kemah tersebar di tiap sisi.
 import math, sys; sys.path.insert(0,'tools')
 from island_kit import Island
 OPEN=('TentRoof','TentDoor')   # atap di atas kepala & kain pintu: bukan lantai
 class Camp(Island):
     def solid(s): return [b for b in super().solid() if b['Name'] not in OPEN]
 I=Camp(165,135); D='RockDark'
-# --- pantai: 4 tingkat pasir; depan-tengah menjorok ke dalam (muara parit)
-LOW,MID,BACK=-2.0,-1.0,1.1
+# --- pantai: 3 tingkat pasir, beda 1
+LOW,MID=-2.0,-1.0
 for x,z,w,d,t,y in (
- (-62,-69,34,18,0,6),(-30,-72,36,18,MID,-5),(-46,-83,24,13,LOW,-8),(-16,-82,20,12,LOW,7),
- (14,-65,26,12,MID,4),(44,-71,34,18,0,6),(70,-66,26,18,MID,-7),(56,-83,26,13,LOW,-5),
- (-84,-46,18,30,0,7),(-87,-16,16,34,MID,-6),(-85,16,18,32,0,5),(-86,46,17,30,MID,-8),(-96,-30,12,22,LOW,12),(-96,30,12,24,LOW,-9),
- (86,-42,18,30,0,-6),(88,-12,16,34,MID,7),(90,20,16,30,LOW,-5),(86,50,18,30,0,8),(98,-26,12,20,LOW,-12),(97,42,12,20,LOW,10),
- (-62,70,32,16,0,-6),(-30,72,36,17,MID,5),(4,71,36,16,0,-4),(38,73,34,17,MID,6),(68,70,30,16,0,-7),(-46,83,24,12,LOW,8),(18,83,26,12,LOW,-7),(54,84,22,12,LOW,5)):
+ (-60,-68,38,20,MID,8),(-24,-71,40,20,0,-5),(14,-69,40,20,MID,5),(52,-68,38,20,0,-8),(-42,-81,34,14,LOW,-7),(2,-83,36,13,LOW,6),(42,-81,32,13,LOW,-9),
+ (83,-48,20,30,MID,-8),(86,-16,18,38,0,6),(85,20,20,38,MID,-6),(82,50,20,30,0,9),(97,-32,12,30,LOW,9),(98,8,12,34,LOW,-7),(94,42,13,24,LOW,10),
+ (56,69,38,20,MID,-7),(20,71,40,20,0,5),(-18,70,40,20,MID,-6),(-56,68,38,20,0,7),(38,83,32,13,LOW,-6),(-4,84,36,13,LOW,6),(-42,81,30,12,LOW,-9),
+ (-84,48,20,32,MID,-8),(-87,16,18,38,0,6),(-85,-18,20,38,MID,-6),(-82,-50,20,28,0,8),(-97,32,12,30,LOW,8),(-98,-6,12,36,LOW,-7),(-94,-42,13,24,LOW,9)):
     I.shore(x,z,w,d,t,y)
-for x,z,w,d,t,y,c in ((-79,-62,15,14,9.6,18,D),(80,-60,14,13,11.4,-16,'Rock'),(-78,62,16,15,13.2,-14,D)): I.rock(x,z,w,d,t,y,c,'Corner')
-# --- teras
-G=I.terrace(-30,-13,62,56,3,-3,'Quiet Clearing')
-W=I.terrace(-29.5,36,62,42,8,3,'West Ledge')
-S=I.terrace(46,-3.5,40,39,7.5,3,'Supply Shelf')
-C=I.terrace(30,37,60,46,15,-2,'Lost Camp')
-E=I.terrace(71,33,24,42,6.5,-2,'East Ledge')
-I.ramp(G,'-z',-10,18,0); I.ramp(G,'+x',-9,13,0); I.ramp(G,'-x',6,12,0)
-I.ramp(W,'-z',-12,12,3); I.ramp(W,'-x',4,12,0)
-I.ramp(S,'-z',-4,13,0); I.ramp(S,'-x',-4,12,0)
-I.ramp(C,'-x',-8,12,8); I.ramp(C,'-z',22,12,7.5); I.ramp(C,'+x',2,12,6.5)
-I.ramp(E,'+z',4,11,0)
+# --- langkan rendah, tanah lapang, bukit kemah
+Sh=I.terrace(2,-34,72,30,3,-3,'Lookout Shelf'); Ea=I.terrace(56,3,36,66,3.4,3,'Supply Shelf')
+No=I.terrace(-1,38,90,35,2.6,2,'North Shelf'); We=I.terrace(-56,7,26,50,3.2,-4,'West Shelf')
+G=I.terrace(-27,-4,52,54,5.5,-3,'Quiet Clearing')
+C=I.terrace(21,5,52,50,9,3,'Lost Camp')
+I.ramp(Sh,'-z',-16,14,0); I.ramp(Sh,'-z',8,12,0); I.ramp(Ea,'+x',-8,14,0); I.ramp(No,'+z',-15,14,0); I.ramp(We,'-x',4,14,0)
+I.ramp(G,'-z',-4,13,3); I.ramp(G,'-x',6,12,3.2); I.ramp(G,'+z',9,12,2.6)
+I.ramp(C,'-x',-9,13,5.5); I.ramp(C,'-z',-13,15,3); I.ramp(C,'+x',9,13,3.4); I.ramp(C,'+z',-7,12,2.6)
 # --- tenda
 def turn(x,z,y,lx,lz): a=math.radians(y); return x+lx*math.cos(a)+lz*math.sin(a), z-lx*math.sin(a)+lz*math.cos(a)
 def roof(x,z,y,w,d,base,rise):
@@ -38,46 +33,55 @@ def roof(x,z,y,w,d,base,rise):
 def tent(x,z,b,y,w=11,d=12):   # tenda kecil: pejal, pintunya menghadap -Z lokal
     I.add('TentBody',(w,9.1,d),(x,b-.5,z),None,y,'Canvas'); roof(x,z,y,w+1.4,d+1.4,b+8.5,5.3)   # >= NoStand.MinHeight: atapnya ikut berpenghalang
     px,pz=turn(x,z,y,0,-d/2); I.add('TentDoor',(4.4,6.6,.6),(px,b,pz),None,y,'CanvasDark')
-TX,TZ,TB,TY=37,50.6,15,-4    # tenda besar: bisa dimasuki, bukaan depan 23 stud
-for s in (-1,1):
-    px,pz=turn(TX,TZ,TY,s*12.5,0); I.add('TentWall',(2,12.5,17),(px,TB-.5,pz),None,TY,'Canvas')
-px,pz=turn(TX,TZ,TY,0,8.2); I.add('TentWall',(23,12.2,2.6),(px,TB-.5,pz),None,TY,'CanvasDark')
+TX,TZ,TB,TY=25,9,9,53    # tenda besar: tembus dari dua ujung, bukaan 23 stud
+for q in (-1,1):
+    px,pz=turn(TX,TZ,TY,q*12.5,0); I.add('TentWall',(2,12.5,17),(px,TB-.5,pz),None,TY,'Canvas')
 roof(TX,TZ,TY,30,19.5,TB+11.7,13)
 I.blocks[-1]['Label']='Captain\'s Tent'
-for x,z,b,y in ((12.5,53,15,-24),(-49,46,8,-62),(-55,-30,3,-118),(60.6,-17.3,7.5,93)): tent(x,z,b,y)
+for x,z,b,y in ((38.95,-15.62,9,93),(-62.8,-12.3,3.2,-94),(29,-36,3,12),(-16,42,2.6,182)): tent(x,z,b,y)
 # tiang bendera kemah + kain robek
-I.add('TentPole',(1.4,31,1.4),(20.6,14.5,51),None,12,'Trunk'); I.add('TentDoor',(8,5,.5),(25,38,51.6),None,-8,'CanvasDark')
+I.add('TentPole',(1.4,31,1.4),(12,8.5,14),None,12,'Trunk'); I.add('TentDoor',(8,5,.5),(16.4,32,14.6),None,-8,'CanvasDark')
 # --- bekas api unggun & balok duduk (setinggi langkah)
-FX,FZ=24,29
-I.rock(FX,FZ,5,5,15.7,20,D,'FirePit',14.5); I.rock(FX,FZ,2.6,2.6,16.05,50,'Trunk','FirePit',14.5)
-for x,z,w,d,y in ((15.5,30,2,8,8),(25,37,8,2,-6),(31.5,25,2,7,-24)): I.rock(x,z,w,d,15.95,y,'Trunk','CampLog',14.5)
-# --- rumput di lantai terendah
-for x,z,w,d,h,y in ((-62,-52,28,18,.5,6),(-12,-55,24,14,.6,-5),(50,-49,36,20,.55,4),(-72,-8,12,30,.5,-4),(72,-28,14,30,.6,6)): I.pad(x,z,w,d,h,y)
-for x,z,w,d,b,y in ((-84,17,9,20,0,5),(-60,70,22,8,0,-6),(3,71,26,8,0,-4),(87,-42,9,18,0,-6),(-30,-73,22,8,MID,-5),(40,74,20,8,MID,6)): I.turf(x,z,w,d,b,y)
-# --- batu: puncak di pinggir belakang (lebih rendah dari tenda), batu persembunyian
-for x,z,w,d,t,y,c in ((57.2,55.2,12,12,26,6,D),(-6,54,12,12,24.5,-8,'Rock'),(-55,24,10,11,18,12,D)): I.rock(x,z,w,d,t,y,c,'Peak')
-for x,z,b,w,h,d,y in ((20.2,56.4,15,8,8.8,9,0),(-18,-31,3,8,8.6,6,18),(-51,-6,3,6,8.8,8,-14),(-10,4,3,8,8.7,6,-22),(14,-34,0,8,9.2,7,28),(31,8,7.5,6,8.6,6,-15),(-24,24,8,8,8.6,6,14),(74,17,6.5,7,8.6,6,-20),(-36,-56,0,8,9,6,-12),(38,-46,.55,8,8.8,7,22)):
+FX,FZ=8,-5
+I.rock(FX,FZ,5,5,9.7,20,D,'FirePit',8.5); I.rock(FX,FZ,2.6,2.6,10.05,50,'Trunk','FirePit',8.5)
+for x,z,w,d,y in ((-.5,-3,2,8,8),(9,4,8,2,-6),(16,-7.5,2,7,-24)): I.rock(x,z,w,d,9.95,y,'Trunk','CampLog',8.5)
+# sisa kemah di langkan utara & timur
+for x,z,t,w,d,y in ((18,51,2.6,8,2,14),(66,-14,3.4,2,8,-18)): I.rock(x,z,w,d,t+.95,y,'Trunk','CampLog',t-.5)
+# --- hamparan lantai hutan
+for x,z,w,d,h,y in ((-56,-42,46,36,.7,7),(-70,-20,20,26,.5,-6),(-30,-57,30,14,.9,-5),(58,-46,42,30,.8,-6),(74,-24,14,28,.55,7),(24,-57,28,12,.5,6),
+                    (66,51,28,26,.7,6),(36,59,30,14,.5,-5),(-58,50,42,28,.8,-5),(-76,34,12,30,.55,7),(-37,60,24,11,.5,4)): I.pad(x,z,w,d,h,y)
+for x,z,w,d,y in ((52,-68,24,12,-8),(82,50,12,20,9),(-56,69,24,12,7),(-82,-50,12,18,8),(20,71,22,10,5),(-86,16,9,20,6)): I.turf(x,z,w,d,0,y)
+# --- batu: puncak lepas dengan sela pandang, batu persembunyian
+for x,z,w,d,t,y,c in ((-70,-48,9,9,14,18,D),(72,34,9,11,17,-16,'Rock'),(-34,32,8,9,19,24,D),(0,25,8,8,20,-14,'Rock')): I.rock(x,z,w,d,t,y,c,'Peak')
+for x,z,b,w,h,d,y in ((-44,-24,5.5,7,8.6,6,18),(-12,14,5.5,8,8.7,6,-22),(-37,17,5.5,6,8.8,7,-14),(-24,-40,3,8,8.8,6,-12),(68,11,3.4,7,8.7,6,-15),(31,46,2.6,8,8.6,6,14),(-60,24,3.2,7,8.8,6,28),(66,-60,0,8,9.2,7,22)):
     I.rock(x,z,w,d,b+h,y,D,'Boulder',b-.6)
 # --- pohon
 def tree(x,z,b,h,y):
     I.add('TreeTrunk',(4,h,4),(x,b-.5,z),None,y,'Trunk'); c=h*.62
     I.add('TreeLeaves',(c,h*.34,c*.86),(x,b+h*.72,z),None,y+12,'Leaves'); I.add('TreeLeaves',(c*.66,h*.24,c*.7),(x+1.5,b+h*1.03,z-1),None,y+40,'Leaves')
 KIND=[]
-for x,z,b,h,y,name,scale,yaw in ((-69,-48,.5,28,30,'MistGiant',1.06,75),(-55,12,3,26,10,'MistStilt',.9,310),(-20,49,8,28,45,'MistGiant',.9,160),(-41,29,8,24,20,'MistSnag',.86,20),
-    (60,-57,0,29,15,'MistStilt',1.08,215),(62,3,7.5,24,60,'MistGiant',.85,280),(77,46,6.5,24,35,'MistStilt',.98,60),(72,-22,.6,25,5,'MistSnag',1.06,130),(-73,-14,.5,24,25,'MistSnag',.95,240)):
+for x,z,h,y,name,scale,yaw in ((-36,-61,28,30,'MistGiant',1.06,75),(-77,-34,26,10,'MistStilt',.95,310),(-73,-16,24,25,'MistSnag',.95,240),
+    (47,-55,29,15,'MistGiant',1.0,215),(58,-52,24,5,'MistSnag',1.0,130),(73,-26,24,40,'MistStilt',.9,20),
+    (76,42,26,35,'MistStilt',1.02,60),(29,63,28,45,'MistGiant',.95,160),(62,50,24,60,'MistSnag',.86,280),
+    (-62,60,26,20,'MistGiant',1.0,20),(-44,46,24,12,'MistSnag',.9,95),(-27,63,24,50,'MistStilt',.92,190),(-50,30,24,33,'MistGiant',.78,130)):
+    b=I.height(x,z)
     tree(x,z,b,h,y); KIND.append((name,scale,yaw))
 # --- titik isi: di tempat terbuka saja, atap tenda dianggap lantai oleh World/Surface
-I.groups['Places']={'Beacon':dict(Position=(-28,3,-10)),'Arrival':dict(Position=(-24,0,-62))}
-I.points('Enemy','E',[(-42,3,-24),(-19,3,-23),(-50,3,1),(-13,3,-3),(-30,3,4),(-7,3,-17), (38,15,34),(-37,8,41),(46,7.5,-12),(20,15,42)])
-I.points('Tool','T',[(48,15,33),(-10,8,40),(60,7.5,-4),(68,6.5,24),(-54,3,-13)])
-I.points('Container','C',[(14,15,40),(45,15,21),(32,7.5,0),(51,7.5,-7),(40,7.5,4),(-50,8,32),(-34,8,50),(-6,3,-34),(-44,3,-36),(67,6.5,51),(52,.55,-52),(-66,.5,-54)])
-I.points('Mark','M',[(9,15,26),(-26,8,33),(-18,3,7)])
+I.groups['Places']={'Beacon':dict(Position=(-30,5.5,-13)),'Arrival':dict(Position=(-12,0,-60))}
+I.points('Enemy','E',[(-40,5.5,-14),(-20,5.5,-22),(-19,5.5,-4),(-38,5.5,2),(-28,5.5,-25),(-27,5.5,6), (33,9,14),(58,3.4,-13),(10,2.6,50),(6,3,-33)])
+I.points('Tool','T',[(22,9,3),(-60,3.2,14),(54,3.4,26),(-4,2.6,38),(56,.8,-42)])
+I.points('Container','C',[(-1,9,8),(12,9,-15),(43,9,3),(-48,5.5,-6),(-8,5.5,-26),(-3.5,3,-43),(15,3,-45),(64,3.4,-2),(60,3.4,31),(4,2.6,44),(-60,3.2,2),(-50,.8,56)])
+I.points('Mark','M',[(28,9,-14),(-34,2.6,46),(68,3.4,24)])
 PLANTS=(('MistMushroom','MistMoss','MistFern'),('MistFern','MistMoss','MistFern','MistMushroom'),('MistMoss','MistFern'),('MistFern','MistFern','MistMoss'))
-for x,z,r,n in ((-14,-30,6,4),(-47,-4,6,4),(-50,8,7,5),(-14,8,6,4),(-56,-21,5,3),(-22,28,6,4),(-22,51,7,5),(-52,38,6,4),(-8,46,5,3),(4,46,6,4),(16,56,5,3),(50,45,6,4),(54,18,5,3),(33,-20,5,3),(60,4,6,4),(56,-20,5,3),(76,20,6,4),(78,46,6,4),
-    (-66,-50,9,6),(-10,-56,7,4),(46,-52,9,6),(62,-46,6,3),(-72,-10,8,5),(72,-28,8,5),(-84,17,6,3),(-60,70,8,4),(3,71,8,4),(87,-42,6,3),(-30,-73,7,3),(40,74,6,3)):
+for x,z,r,n in ((-66,-40,10,6),(-46,-48,8,5),(-70,-20,8,4),(-30,-58,7,4),(60,-42,10,6),(50,-52,7,4),(74,-24,7,4),(24,-57,7,4),(66,52,10,6),(38,60,8,4),(-60,52,10,6),(-76,34,6,4),(-32,60,7,3),
+    (52,-68,7,3),(82,50,6,4),(-56,69,7,3),(-82,-50,6,3),(20,71,6,3),(-86,16,5,3),
+    (-14,-42,7,4),(8,-42,6,4),(36,-28,6,3),(68,-10,6,4),(66,14,6,4),(44,-22,5,3),(50,42,7,5),(60,28,5,3),(28,48,7,4),(-12,52,7,4),(-40,40,7,4),(-20,30,6,3),(-62,16,6,4),(-62,-10,6,3),
+    (-46,-20,6,4),(-10,16,6,4),(-46,8,5,3),(-10,-26,5,3),(46,-14,6,4),(-1,18,5,3),(20,28,6,4),(44,8,5,3),(30,-16,5,3)):
     I.cluster(x,z,r,n,PLANTS[int(abs(x*5+z*3))%len(PLANTS)])
 KEEP=[b for b in I.blocks if b['Name'].startswith('Tent') or b['Name'] in('CampLog','FirePit','Boulder','Peak','Corner')]
-I.decor[:]=[d for d in I.decor if not any(I.inside(d['Position'][0],d['Position'][2],b,1.6) for b in KEEP) and not(TX-13<d['Position'][0]<TX+13 and TZ-14<d['Position'][2]<TZ+9)]
+I.decor[:]=[d for d in I.decor if not any(I.inside(d['Position'][0],d['Position'][2],b,1.6) for b in KEEP) and not I.inside(d['Position'][0],d['Position'][2],dict(Position=(TX,0,TZ),Size=(26,1,30),Yaw=TY))]
+# rumpun yang menjorok dari bibir teras akan tampak melayang: dibuang
+I.decor[:]=[d for d in I.decor if all(I.height(d['Position'][0]+u,d['Position'][2]+v)>d['Position'][1]-.35 for u,v in ((2.2,0),(-2.2,0),(0,2.2),(0,-2.2)))]
 # kolisi batang mengikuti model pohonnya (sama dengan Mossy Hollow)
 TRUNKS=[b for b in I.blocks if b['Name']=='TreeTrunk']; assert len(TRUNKS)==len(KIND)
 for b,(name,scale,yaw) in zip(TRUNKS,KIND):

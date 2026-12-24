@@ -9,7 +9,7 @@
 |---|---|---|
 | 2026-12-24 | **Pulau tidak wajib punya dermaga.** Kapal bebas bersandar di mana saja | Jangan membuat dermaga sebagai tempat kapal. Dermaga hanya hiasan yang masuk akal: ada peradaban (mis. Tipe 3), pelabuhan, atau kemah kapal |
 | 2026-12-24 | **Semua pulau mengikuti gaya pulau Lobby** | Bagian 2 |
-| 2026-12-24 | **Pulau tidak punya depan & belakang.** Pemain datang dari segala arah; dulu sisi belakang & samping hanya tembok tebing yang menutup pemandangan | Bagian 2.3, berlaku untuk **semua pulau baru**. Pulau yang sudah bermodel (Three Palms, Mossy Hollow, Old Campsite, Verdant Gorge) dibiarkan (user) |
+| 2026-12-24 | **Pulau tidak punya depan & belakang.** Pemain datang dari segala arah; dulu sisi belakang & samping hanya tembok tebing yang menutup pemandangan | Bagian 2.3, berlaku untuk **semua pulau**. Empat pulau lama (Three Palms, Mossy Hollow, Old Campsite, Verdant Gorge) semula dibiarkan, lalu user berubah pikiran dan keempatnya didenah ulang (2026-12-24) |
 | 2026-12-24 | **Pantai = hamparan pasir menyatu, diperlakukan sama seperti rumput** (bukan batu/marmer, dan bukan papan/ubin pasir). Revisi 1: teksturnya terbaca marmer. Revisi 2: pasirnya masih terbaca balok-balok yang disusun | Satu lapisan utuh tanpa sambungan, bibir tebal menjorok di atas kaki batu: bagian 2 nomor 1 |
 | 2026-12-24 | **Tanaman tiap tema harus berbeda dan punya varian**, bukan daur ulang yang diganti warna | [[World_Art_Rules]] 4: buat set tanaman temanya dulu, kirim gambarnya, baru pasang |
 | 2026-12-24 | **Tidak boleh ada tempat yang bisa dipijak pemain tetapi tidak bisa dijangkau AI** | Bagian 2.1 |
@@ -43,7 +43,8 @@ Denah pertama Three Palms punya 566 dari 3.027 titik yang aman dari musuh. Atura
 - **Puncak batu tinggi ditutup penghalang tak terlihat** (`IslandPlansConfig.NoStand`). User bisa naik ke batu yang "cukup tinggi" dengan melompat; barrel di dekatnya sudah cukup jadi pijakan, jadi tinggi saja tidak menjamin. Periksa semua permukaan, jangan menebak apakah pemain bisa sampai.
 - **Celah antar-balok `≥ 6` stud, atau ditutup** (`Fill`). Lorong `3–5` stud bisa dimasuki pemain tetapi tidak oleh musuh.
 - Teras di sisi belakang tetap harus tersambung dari laut sampai daratan.
-- **Benda besar di pinggir teras** (tenda, puncak batu) rapat ke bibir teras. Sisa strip `1–5` stud di belakangnya lolos `BERSIH` tetapi gagal di mesin jalur asli (Old Campsite & Verdant Gorge).
+- **Benda besar di pinggir teras** (tenda, puncak batu) rapat ke bibir teras. Sisa strip `1–5` stud di belakangnya lolos `BERSIH` tetapi gagal di mesin jalur asli (Old Campsite dua kali & Verdant Gorge).
+- **Jangan simetris *(AI)*:** sungai yang melingkar bulat atau empat teras kembar di sudut terbaca buatan manusia. Lihat juga denahnya dari atas. Akar harus jelas menjalar dari pohonnya, bukan gundukan lepas.
 - **Batu tampak buatan manusia** (dua balok bertumpuk; ditolak user 2026-12-24 di Old Campsite). Semua `Boulder`, `Peak`, `Corner`, `BendRock` memakai `crag()`: [[World_Art_Rules]] 4. Sebelum lapor, potret tiap batu dari dekat: `ROCKS=0,1,2 run.sh shot`.
 - **Mesh dinding menonjol melewati kolisinya** membuat badan pemain tenggelam di dinding. Setinggi pemain (`0–7` stud dari lantai) mesh harus hampir rata dengan kolisi; tonjolan besar mulai di atas kepala (Verdant Gorge). Periksa dengan karakter yang menempel dinding di Play.
 - **Warna gelap yang berganti per petak** di dinding tampak seperti tambalan kotak dari dekat. Retakan wajib meruncing di ujungnya (Verdant Gorge).

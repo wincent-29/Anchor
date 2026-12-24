@@ -4,6 +4,13 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-24 — Model Old Campsite & Verdant Gorge
+- **Tipe:** model 3D, menunggu penilaian user (baru: `IslandOldCampsite`, `IslandVerdantGorge`, set tanaman `GorgeForest`, `source/island_extra_*.py`; diubah: `Plans/VerdantGorgePlan` (tanaman), `Design` (`HOSTED`), `generators/Island.luau`; `MistForest.luau` menjadi `ThemePlants.luau`). ID aset: [[Asset_Pipeline]].
+- **Diperbaiki sesudah dilihat di Studio:** retakan tebing yang tampak seperti tambalan kotak diruncingkan; kaki tebing diratakan karena badan pemain tenggelam di dalamnya.
+- **Teruji (Play 1 pemain, 0 error skrip):** sapuan jalur AI per 4 stud, Old Campsite 1.789 titik & Verdant Gorge 1.817 titik, tak terjangkau hanya 2 titik per pulau, di tiang Beacon; dikejar di 2 tempat per pulau (ngarai: pada rev 1); 60 FPS di PC; semua mesh lolos `zfight.py`. **Belum:** kapal merapat, musuh pulang ke pos, naik dari laut di Play, HP, 2+ pemain.
+- **Batu alami (user: batu bertumpuk tampak buatan manusia):** semua batu berdiri di Old Campsite, Mossy Hollow, dan Verdant Gorge diganti pahatan alami (`source/natural_rock.py`: `crag()` + pemeriksa `rock_check()`); `strata()` kini hanya untuk teras; inti `Boulder/Peak/Corner/BendRock` disembunyikan (`IslandPlansConfig.Core.Hidden`). Aturan: [[World_Art_Rules]] 4. **Teruji (Play 1 pemain, 0 error skrip):** sapuan jalur 1.592 / 1.759 / 1.817 titik, tak terjangkau hanya 2 per pulau di tiang Beacon; 60 FPS di PC. Segitiga kini 27–33 ribu per pulau (semula 19–26 ribu); **HP belum dites**.
+- **Three Palms juga diganti (keputusan user)**, termasuk batu pijakan rendah; pecahan batu yang melayang di bibir teras dihapus di keempat pulau. **Bug lama ditemukan & diperbaiki:** pantai belakang Three Palms setinggi 1,1 stud (sejak `ff25a2e`) tidak bisa dijalani musuh, jadi diturunkan ke 1,0; batas undakan di `island_kit.py` 1,15 → 1,05. **Teruji (Play 1 pemain):** 2.909 titik (jarak 3 stud), sisa hanya tiang Beacon, pucuk palem, dan celah selebar 2 stud di antara dua teras (33, 0, 10); dikejar di dua tempat di pantai belakang; 60 FPS di PC.
+
 ## 2026-12-24 — Layout Polos Old Campsite & Verdant Gorge
 - **Tipe:** fitur greybox, menunggu penilaian user (baru: `Plans/OldCampsitePlan`, `Plans/VerdantGorgePlan`, `tools/island_old_campsite.py`, `tools/island_verdant_gorge.py`, draf tanaman `GorgeForest`; diubah: `IslandPlansConfig`, `IslandContentConfig`, `WorldConfig`, `Design`).
 - **Keputusan user:** Powder Rock diganti nama & tema mengikuti foto ngarai berhutan; pulau tanpa vegetasi dihindari dulu; Old Campsite 10 Pirate, ngarai 10 Skeleton.

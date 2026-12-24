@@ -104,10 +104,11 @@ class Rig:
 
     # ---- menaruh kendali ----
     def shoulder(self, s, d): self.pb[s + 'UpperArm'].location = self.o.data.bones[s + 'UpperArm'].matrix_local.to_3x3().inverted() @ V(d)   # geser bahu dari torso (kanan, depan, atas; stud): lengan bisa ke depan dada tanpa masuk ke badan
+    def hip(self, s, d): self.pb[s + 'UpperLeg'].location = self.o.data.bones[s + 'UpperLeg'].matrix_local.to_3x3().inverted() @ V(d)   # geser pangkal kaki dari pinggul (kanan, depan, atas; stud): pinggul tidak perlu turun atau miring supaya kaki sampai
     def world(self, n, m): self.pb[n].matrix = m; bpy.context.view_layer.update()
     def from_parts(self, W, two=1):   # W = isi "W" di berkas .json klip (Roblox) -> semua kendali
         W = {n: to_bl(mat4(m if len(m) == 3 else [[*m[0][k], m[1][k]] for k in range(3)])) for n, m in W.items()}; piv = lambda n: W[n] @ b(J[n][2])
-        for s in ('Right', 'Left'): n = s + 'UpperArm'; d = W['UpperTorso'].inverted() @ piv(n) - b(J[n][1]); self.shoulder(s, d if d.length > .02 else (0, 0, 0))
+        for s in ('Right', 'Left'): n = s + 'UpperArm'; d = W['UpperTorso'].inverted() @ piv(n) - b(J[n][1]); self.shoulder(s, d if d.length > .02 else (0, 0, 0)); n = s + 'UpperLeg'; d = W['LowerTorso'].inverted() @ piv(n) - b(J[n][1]); self.hip(s, d if d.length > .02 else (0, 0, 0))
         at = lambda n, p: Matrix.Translation(p) @ W[n].to_3x3().to_4x4()
         self.world('HIPS', at('LowerTorso', piv('LowerTorso'))); self.world('CHEST', at('UpperTorso', piv('UpperTorso'))); self.world('HEAD', at('Head', piv('Head'))); self.world('WEAPON', W['RightHand'])
         if self.dual: two = 0; self.world('WEAPON_L', W['LeftHand'])

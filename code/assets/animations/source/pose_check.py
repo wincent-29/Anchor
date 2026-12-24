@@ -16,7 +16,7 @@
 import glob, json, os, subprocess, sys, tempfile
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); MODEL = f'{HERE}/../../models'; BLENDER = r'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe'
-from weapons import TOOLS, GRIP, EDGE, TWO, GUARD, MID, PAIRED, SLAM, STANCE, walks   # bentuk & genggaman senjata: satu tempat, weapons.py
+from weapons import TOOLS, GRIP, EDGE, TWO, GUARD, MID, PAIRED, SLAM, STANCE, walks, LED   # bentuk & genggaman senjata: satu tempat, weapons.py
 BACK = 15   # senjata yang dipikul: bilah maks menyerong sejauh ini (derajat, dilihat dari ATAS) dari lurus ke belakang. User 2026-12-23: "terlalu menyamping, kalo secara realistis pasti gaenak"
 # Hantaman dari atas kepala: bilah jatuh TEGAK LURUS di tengah badan (user 2026-12-23: "miring, ga sesuai dengan orang waktu ngayun kebawah"; klip lama 20-28 derajat ke kanan)
 STRAIGHT = dict(arah=8, ujung=1., jalur=2.2, dada=30)   # arah bilah & letak ujung saat menghantam, simpangan ujung selama turun (stud), puntiran dada (derajat)
@@ -103,6 +103,21 @@ def slam(d, reach):   # -> (arah, ujung, jalur, dada) terburuk; hantaman = bilah
     n = round(.25 * d.get('fps', 60)); a = k
     while a > 0 and D[a, 1] < .85 and D[a, 2] < 0: a -= 1
     big = lambda x: float(x[np.abs(x).argmax()]); T = np.array([np.array(f['W']['UpperTorso']) for f in d['frames'][k:k + n]]); return big(np.degrees(np.arctan2(D[k:k + n, 0], -D[k:k + n, 2]))), big(tip[k:k + n, 0]), big(tip[a:k + 1, 0]), big(np.degrees(np.arctan2(T[:, 0, 2], T[:, 2, 2])))
+# Badan memimpin, limb lepas (user 2026-12-24). condong = miringnya dada dari tegak; copot = geseran pangkal lengan/kaki; tertinggal = tebasan sudah selesai tetapi
+#   senjata belum melewati arah dada (badan berputar mengikuti senjata, bukan sebaliknya: kapak v7 tertinggal 77 derajat)
+BODY = dict(condong=18, hantam=26, copot=.5, tertinggal=0)
+def body(d, slam_):   # -> daftar cacat
+    from clip_io import LOOSE, detach
+    out = []; W = [{n: (np.array(m)[:, :3], np.array(m)[:, 3]) for n, m in f['W'].items()} for f in d['frames']]; T = [f['t'] for f in d['frames']]; lean = [float(np.degrees(np.arccos(np.clip(w['UpperTorso'][0][1, 1], -1, 1)))) for w in W]; k = int(np.argmax(lean)); most = BODY['hantam' if slam_ else 'condong']
+    if lean[k] > most: out.append(f'torso condong {lean[k]:.0f} (maks {most}) @{T[k]:.2f}')
+    g = max((float(np.linalg.norm(detach(w, n))), n, t) for w, t in zip(W, T) for n in LOOSE)
+    if g[0] > BODY['copot']: out.append(f"limb copot: {g[1]} bergeser {g[0]:.2f} (maks {BODY['copot']}) @{g[2]:.2f}")
+    if not slam_ and 'Thrust' not in d['name']:   # tusukan lurus tidak punya busur
+        yaw = lambda v: np.degrees(np.arctan2(-v[0], -v[2])); A = np.unwrap([yaw(-w['RightHand'][0][:, 2]) for w in W], period=360); C = np.unwrap([yaw(-w['UpperTorso'][0][:, 2]) for w in W], period=360); v = np.gradient(A); i = int(np.abs(v).argmax()); s = np.sign(v[i]); j = i
+        while j < len(v) - 1 and v[j] * s > .15 * abs(v[i]): j += 1
+        lag = float(((A[j] - C[j]) * s + 180) % 360 - 180)
+        if lag < BODY['tertinggal']: out.append(f'badan tidak memimpin: senjata tertinggal {-lag:.0f} derajat dari dada di akhir ayunan @{T[j]:.2f}')
+    return out
 def report(path, tool, rig='boneka'):
     d = json.load(open(path)); avatar = rig == 'avatar'
     if avatar: from rigs import retarget; d = retarget(d)
@@ -133,6 +148,7 @@ def report(path, tool, rig='boneka'):
             if h > drop: bad.append(f'pinggul turun {h:.2f} stud (maks {drop})')
     look = []
     if not avatar and not calm and 'Air' not in name and 'Aim' not in name and tool != 'Bare':
+        if any(k in name for k in SPIN + ('Leap',)): (bad if tool in LED else look).extend(('' if tool in LED else 'LIHAT ') + x for x in body(d, name.startswith(SLAM)))
         X = stand(d, walks().get(name.split('_v')[0], False))
         if len(X):
             got = dict(rata=X[:, 0].mean(), p90=np.percentile(X[:, 0], 90), turun=X[:, 1].mean()); top = X[X[:, 0].argmax()]

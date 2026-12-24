@@ -155,6 +155,15 @@ Acuan: [[Ref_Locomotion_and_Attack_Steps]]. Berlaku untuk tangan kosong dan semu
 - **Daftar archetype, senjatanya, dan ujian senjata baru: [[Ship_Components_and_Tools]] 6.3.** Active Skill selalu dirancang sendiri per senjata.
 - **Boarding Pike & Dual Dagger dikecualikan** (user, 2026-12-23): urutan pukulannya boleh tetap berulang. Cutlass belum punya ayunan biasa (`GM-27`) dan nanti memakai urutan Blade.
 
+### 2.13 Badan memimpin, senjata mengikuti; lengan & kaki boleh lepas (wajib, keputusan user 2026-12-24)
+> *"mulai sekarang weapon harus bergerak sesuai gerakan badan player bukan sebaliknya"* ... *"detach limb kaki dan tangan jadi ga harus nempel banget ama badan, agar si torso tetap terjaga proporsinya"*.
+
+- **Urutan:** pinggul → dada → lengan → senjata. Senjata tertinggal di belakang dada selama ayunan, lalu terbawa melewatinya.
+- **Jalurnya melengkung mengelilingi badan**, bukan garis lurus di depan dada. Tebasan menyamping berakhir dengan bilah **di samping pinggul**. Hantaman dari atas kepala tetap tegak lurus (2.8).
+- **Torso dijaga dulu:** condong ≤ 18° (hantaman ≤ 26°) *(AI)*. Kurang jangkauan = geser pangkal lengan atau kaki, jangan memiringkan torso atau menurunkan pinggul.
+- **Batas lepas ±0,5 stud** *(AI)*, supaya tidak terlihat copot.
+- Diukur `pose_check.py`. Wajib untuk senjata ber-`led` di `weapons.py`; senjata lama baru ditandai LIHAT sampai gilirannya dibuat ulang.
+
 ## 3. Cahaya Efek (prioritas user)
 > **Revisi user 2026-12-22: *"vfx lightingnya terlalu terang"*.** Efek harus *menerangi*, bukan *menyilaukan*. Patokan terukur: rata-rata terang layar saat jurus **maks ±2× keadaan sebelumnya**, serangan biasa **nyaris tidak berubah**, dan kembali normal ≤ 0,3 dtk.
 ### 3.1 Prinsip

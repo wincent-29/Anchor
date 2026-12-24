@@ -10,9 +10,10 @@ PALM = (0, -.158, 0)   # Grip kosong di Config
 # trail = garis mata bilah di ruang tangan (sumbu Blender), untuk jejak pratinjau
 # guard = letak pelindung tangan di sepanjang senjata (hanya senjata yang dipikul)
 # mid   = titik yang diukur sebagai ujung (kosong = 80% panjang)
+# led   = True: sudah dibuat dengan badan memimpin & limb lepas (user 2026-12-24), jadi aturan itu WAJIB lulus; senjata lama baru ditandai LIHAT
 # slam  = klip hantaman dari atas kepala: wajib jatuh tegak lurus
 SHAPE = dict(
-    BoardingAxe=dict(edge='one', trail=((0, 1.55, -1.15), (0, 3.15, -1.3)), mid=-2.4, slam=('CleaveDown', 'Swing3')),
+    BoardingAxe=dict(edge='one', trail=((0, 1.55, -1.15), (0, 3.15, -1.3)), mid=-2.4, slam=('CleaveDown', 'Swing3'), led=True),
     BoardingPike=dict(trail=((0, 3.4, 0), (0, 4.6, 0))),
     Blunderbuss=dict(),
     CaptainsGreatsword=dict(edge='both', trail=((0, 1.6, 0), (0, 5.2, 0)), guard=(-1.15, -1.75), slam=('Slash3', 'Leap')),
@@ -35,7 +36,7 @@ def _grip(tool):
 ARCHETYPES = _archetypes(); WEAPONS = _tools(); TOOLS = tuple(SHAPE)
 GRIP = {t: _grip(t) for t in TOOLS}
 pick = lambda k: {t: s[k] for t, s in SHAPE.items() if k in s}
-EDGE, TRAIL, GUARD, MID = pick('edge'), pick('trail'), pick('guard'), pick('mid')
+EDGE, TRAIL, GUARD, MID, LED = pick('edge'), pick('trail'), pick('guard'), pick('mid'), tuple(pick('led'))
 of = lambda t: ARCHETYPES[WEAPONS[t]['archetype']]
 TWO = tuple(t for t in TOOLS if of(t)['kind'] == 'Melee' and of(t)['hands'] == 2)   # jarak dekat dua tangan
 PAIRED = tuple(t for t in TOOLS if of(t)['paired'])

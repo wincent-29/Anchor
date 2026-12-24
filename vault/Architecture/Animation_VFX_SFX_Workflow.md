@@ -33,6 +33,8 @@ Di antara ketiganya agen bekerja sendiri, tidak bertanya. Bila titik 3 ditolak k
 | Kaki berlari, bersilang, atau meluncur saat menyerang | Diam = terkunci; bergerak = langkah kecil & pelan | kode (serangan ber-`Walk`) |
 | Pose diam yang siaga, siku terangkat | Santai: siku turun, berat senjata ditopang badan (2.7) | "siku", lalu mata |
 | Senjata berat satu tangan | Selalu dua tangan, juga saat santai | "gagang", "lepas" |
+| **Badan mengikuti senjata:** torso dimiringkan atau dipuntir supaya tangan sampai, senjata lurus & tertinggal di depan dada | Badan berputar dulu, senjata menyusul melengkung sampai ke **samping pinggul** ([[Combat_Feel_Rules]] 2.13) | "badan tidak memimpin", "torso condong" |
+| Lengan & kaki yang harus menempel di badan | Pangkalnya boleh lepas sampai ±0,5 stud; torso yang dijaga (2.13) | "limb copot" |
 | Senjata yang dipikul menyamping | Lurus ke belakang, sejajar punggung | "arah" |
 | Hantaman dari atas kepala jatuh miring | Tegak lurus di tengah badan | "hantaman miring" (**daftarkan di `slam`**, `weapons.py`) |
 | Punggung atau sisi datar bilah yang memukul | Mata bilah memimpin ayunan (2.8) | "bilah" |
@@ -128,8 +130,9 @@ Di antara ketiganya agen bekerja sendiri, tidak bertanya. Bila titik 3 ditolak k
 - **Folder per archetype:** `stage/clips/<Archetype>/<Klip>.py` dan `blend/<Archetype>/<Klip>.blend`. Perintah di atas tetap memakai nama klip saja; foldernya dicari sendiri.
 - **Rancangan** = `stage/clips/<Archetype>/<Klip>.py`: pose kunci pinggul, dada, kepala, kaki, senjata **dengan waktu sendiri-sendiri** (pinggul mulai & berhenti duluan, senjata terakhir). Di antaranya memakai kurva Bezier asli Blender, bukan garis lurus per pose.
 - **Kaki terkunci** ([[Combat_Feel_Rules]] 2.10, letak kaki siap pakai di `stage/stance.py`): kuda-kuda **tegak** tercapai ≤ 0,15 dtk, lalu diam. **Skill (`Walk = false`) tidak ditegakkan kode**, jadi jongkok di klipnya tampil apa adanya. Kaki yang banyak melangkah terlihat aneh karena badan juga digeser pemain.
+- **Limb lepas & badan memimpin** (user 2026-12-24, wajib untuk klip baru; contoh `BoardingAxeSwing1_v8.py`): tulis putaran `HIPS`/`CHEST` dulu, lalu busur senjata dengan `arc(k, [...])` (`stage/arc.py`), jalan pulang dengan `k.glide(f, tangan)`, tutup dengan `k.loose(END, home=END)`. Letak tangan, siku, dan geseran bahu dicari `stage/led.py` tanpa mengubah arah senjata; `ANCHOR` = pose tersulit. Pose diam baru: `HOME = '<Klip Idle>'`. Kuda-kudanya `tall_*` di `stance.py`. Akhir ayunan yang terlalu menunduk (> 28°) mendorong pangkal gagang ke dada atau dagu.
 - **Kaki ditulis di dunia**, jadi benar-benar melangkah dan menapak saat badan melaju (`k.travel` = `Motion` di Config, tidak diekspor).
-- **Dada mendahului senjata** juga di pose akhir (dada ±95°, kapak ±45°). Kalau senjata lurus dengan dada, pangkal gagang dan tangan kiri pasti masuk badan.
+- **Dada mendahului senjata hanya selama ayunan.** Di pose akhir senjata sudah melewati dada (dada ±64°, kapak ±84–90°). Aturan lama "dada ±95°, kapak ±45°" dihapus: itulah yang membuat kapak terlihat kaku.
 - **Asisten pose** (`relax.py`) menggeser tangan, siku, dan sudut senjata sesedikit mungkin, **hanya di pose kunci**, jadi kurvanya tetap bisa diubah tangan.
 - **Editan user aman:** `run.sh` berhenti bila `.blend` lebih baru dari ekspornya. `FORCE=1` menimpanya; jangan dipakai tanpa bertanya.
 - **Nama `_v<n>` selama belum disetujui**, supaya klip yang dipakai game tidak tertimpa.
@@ -341,6 +344,7 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 2026-12-23 | Boarding Axe, pukulan ke-3 `v7` & Cleave Down `v6` | "Luruskan kapak" | Cacat yang sama (34° & 28° ke kanan, dada 57–62°). Dibuat ulang tegak lurus (≤ 2°, dada 20°). Tangan kiri avatar sempat renggang karena harus menyeberang dada: bahu kiri digeser sedikit ke dalam |
 | 2026-12-23 | Semua serangan | "goal utamaku dari animasi sih biar ga bland aja", "ada kelanjutan seperti dari kanan ke kiri trus ke kanan dan swing keatas baru restart dari awal", "ga harus crazily good animasi smooth dan dramatis keren tapi yang penting user tau itu karakternya lagi ngapain" | Tujuan utama = arah berlanjut + terbaca ([[Combat_Feel_Rules]] 2.12). Kerangka combo dipakai ulang per kelompok, disesuaikan per senjata. Kartu gerak disetujui dulu (3.1). Gemini tidak dipakai lagi di alur ini |
 | 2026-12-23 | Semua animasi | "bisa menemukan kesimpulannya dan memberikan instruksi di dalam vault agar konsisten"; interview: kaki skill "Selalu tegak"; persetujuan "Kartu, pose, hasil"; patokan = Cutlass Slash Dash & Greatsword terbaru | Bagian 0. Aturan "charge = jongkok lebar" **dihapus**. Tekukan lutut saat menyerang kini diperiksa: serangan biasa lulus, **7 skill terpasang gagal** (belum diperbaiki) |
+| 2026-12-24 | Boarding Axe `v7`, akhir pukulan 1 | "masih terlalu kaku", "detach limb kaki dan tangan jadi ga harus nempel banget ama badan, agar si torso tetap terjaga proporsinya"; "arah swing axe ini senjatanya benar2 kaku, benar2 lurus", "weapon harus bergerak sesuai gerakan badan player bukan sebaliknya" | Diukur: dada 98° ke kiri, kapak baru 21°, torso miring 27°. Dirancang ulang: badan memimpin, busur melengkung sampai samping pinggul, lengan & kaki lepas ([[Combat_Feel_Rules]] 2.13). **Kenapa lolos:** aturan lama kita sendiri menyuruh dada jauh melewati senjata, dan miringnya torso tidak pernah diukur. Greatsword punya cacat yang sama (tertinggal ±70°), belum diperbaiki |
 
 **Versi yang dikirim**
 | Aset | Versi | Status |

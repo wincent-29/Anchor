@@ -21,7 +21,7 @@ def rejoin(tool):
         for f, W in zip(d['frames'], Ws):
             t = f['t']; w = max(ease(1 - t / start) if start else 0, ease(1 - (end - t) / stop)); T = local(W); pel = np.array(f['pelvis'], float)
             if w > 0 and whole:
-                pel = pel * (1 - w) + rest * w; off = {n: clip_io.detach(W, n) * (1 - w) + clip_io.detach(G[0], n) * w for n in clip_io.SHOULDER}; T = {n: Slerp([0, 1], R.from_matrix([T[n], goal[n]]))(w).as_matrix() for n in T}; W = {'HumanoidRootPart': (np.eye(3), np.array([0, HIP_Y, 0]))}
+                pel = pel * (1 - w) + rest * w; off = {n: clip_io.detach(W, n) * (1 - w) + clip_io.detach(G[0], n) * w for n in clip_io.LOOSE}; T = {n: Slerp([0, 1], R.from_matrix([T[n], goal[n]]))(w).as_matrix() for n in T}; W = {'HumanoidRootPart': (np.eye(3), np.array([0, HIP_Y, 0]))}
                 for n in J: W[n] = step(W[J[n][0]], n, T[n], pel if n == 'LowerTorso' else off.get(n, np.zeros(3)))
                 W.pop('HumanoidRootPart')
             elif w > 0:

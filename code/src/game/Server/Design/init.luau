@@ -181,7 +181,20 @@ local function addLook(target: Target, parent: Instance, hidden: { Instance })
 end
 
 -- Kolisi pohon kecil (balok "SmallPalm*" & "Tree*") dititipkan di pohon terdekat, supaya ikut saat pohonnya digeser.
-local HOSTED = { SmallPalm = "Palm", Tree = "^Mist[GS]" } -- awalan balok -> potongan nama tanamannya
+-- awalan balok -> pola nama tanamannya (pohon tema baru: tambah di Tree)
+local HOSTED = {
+	SmallPalm = { "Palm" },
+	Tree = { "^Mist[GS]", "^GorgeCanopy", "^GorgeSpire", "^GorgeVine" },
+}
+local function hosts(prefix: string, treeName: string): boolean
+	for _, pattern in HOSTED[prefix] do
+		if treeName:find(pattern) then
+			return true
+		end
+	end
+	return false
+end
+
 local function hostTrees(plan: any, parts: { BasePart }, decor: Instance)
 	local host: Instance? = nil
 	for index, entry in plan.Blocks do
@@ -193,7 +206,7 @@ local function hostTrees(plan: any, parts: { BasePart }, decor: Instance)
 			host = nil
 			local distance = math.huge
 			for _, tree in decor:GetChildren() do
-				if tree:IsA("Model") and tree.Name:find(HOSTED[prefix]) then
+				if tree:IsA("Model") and hosts(prefix, tree.Name) then
 					local offset = parts[index].Position - tree:GetPivot().Position
 					local away = Vector2.new(offset.X, offset.Z).Magnitude
 					if away < distance then

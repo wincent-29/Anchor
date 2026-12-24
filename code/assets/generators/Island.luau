@@ -6,11 +6,16 @@
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
 local ServerStorage = game:GetService("ServerStorage")
 
-local PREFAB = "T1_MossyHollow"
+local PREFAB = "T1_VerdantGorge"
 local FLIP = CFrame.Angles(0, math.pi, 0) -- mesh hasil impor terputar 180 derajat
--- Angka ANCHOR_CENTER tiap pulau: T1_Palms (5.968, -0.59, 4.827), T1_MossyHollow (-0.621, -0.59, 0.636).
 -- Pusat mesh lantai pasir dari titik asal pulau (angka ANCHOR_CENTER yang dicetak island_model.py); mesh lain mengikutinya.
-local ANCHOR, ANCHOR_CENTER = "Ground_Sand", Vector3.new(-0.621, -0.59, 0.636)
+local ANCHOR = "Ground_Sand"
+local ANCHOR_CENTERS = {
+	T1_Palms = Vector3.new(5.968, -0.59, 4.827),
+	T1_MossyHollow = Vector3.new(-0.621, -0.59, 0.636),
+	T1_OldCampsite = Vector3.new(0.798, -0.59, -0.731),
+	T1_VerdantGorge = Vector3.new(0.014, -0.59, 7.19),
+}
 
 -- { Color, Normal, Roughness, Tint }
 local TEXTURES = {
@@ -22,22 +27,38 @@ local TEXTURES = {
 	Fronds = { 84604243429934, 117159273647315, 123081844929184 },
 }
 -- Tema pulau; sama dengan THEMES di source/island_model.py. Yang tidak ditulis memakai TEXTURES.
+local MISTY_FOREST = {
+	-- Hutan Berkabut: batu berlumut (Fortress), kulit kayu AO_CanopyTree, semuanya lebih gelap
+	Rock = { 93553574792889, 94969937811970, 114637141570340, Color3.fromRGB(250, 255, 255) },
+	RockDark = { 93553574792889, 94969937811970, 114637141570340, Color3.fromRGB(194, 204, 204) },
+	Grass = { 96724590523996, 108198770368489, 102565049097012, Color3.fromRGB(204, 204, 184) },
+	Sand = { 107473163571743, 85268349853635, 118798683037709, Color3.fromRGB(214, 209, 199) },
+	Bark = { 99688564306332, 77187807015695, 85844579319027, Color3.fromRGB(158, 153, 148) },
+	-- Kain tenda (Cloth milik Crew Hall), hanya dipakai Old Campsite
+	Canvas = { 138852876533107, 89139362194766, 70922601298277, Color3.fromRGB(204, 199, 179) },
+}
 local THEMES = {
-	T1_MossyHollow = { -- Hutan Berkabut: batu berlumut (Fortress), kulit kayu AO_CanopyTree, semuanya lebih gelap
-		Rock = { 93553574792889, 94969937811970, 114637141570340, Color3.fromRGB(250, 255, 255) },
-		RockDark = { 93553574792889, 94969937811970, 114637141570340, Color3.fromRGB(194, 204, 204) },
-		Grass = { 96724590523996, 108198770368489, 102565049097012, Color3.fromRGB(204, 204, 184) },
-		Sand = { 107473163571743, 85268349853635, 118798683037709, Color3.fromRGB(214, 209, 199) },
-		Bark = { 99688564306332, 77187807015695, 85844579319027, Color3.fromRGB(158, 153, 148) },
+	T1_MossyHollow = MISTY_FOREST,
+	T1_OldCampsite = MISTY_FOREST,
+	T1_VerdantGorge = { -- Ngarai Hijau: tebing pucat; Water = tekstur laut, GorgeLeaf = daun set GorgeForest
+		Rock = { 100250709840703, 94969937811970, 114637141570340, Color3.fromRGB(250, 237, 230) },
+		RockDark = { 100250709840703, 94969937811970, 114637141570340, Color3.fromRGB(189, 176, 168) },
+		Grass = { 96724590523996, 108198770368489, 102565049097012, Color3.fromRGB(255, 255, 219) },
+		Sand = { 107473163571743, 85268349853635, 118798683037709, Color3.fromRGB(237, 237, 245) },
+		Cliff = { 137391863075190, 104044498725857, 114637141570340 },
+		CliffDark = { 137391863075190, 104044498725857, 114637141570340, Color3.fromRGB(219, 204, 194) },
+		Water = { 75189364254085, 111904985487310, 80966154659108, Color3.fromRGB(148, 179, 173) },
+		GorgeLeaf = { 90838497689267, 131538109594834, 73985897427091 },
 	},
 }
+local CUTOUT = { Fronds = true, GorgeLeaf = true } -- daun: dua sisi & beralpha
 for material, maps in THEMES[PREFAB] or {} do
 	TEXTURES[material] = maps
 end
 
 local kit = assert(workspace:FindFirstChild("IslandKit"), "Masukkan aset IslandKit ke Workspace dulu")
 local anchor = kit:FindFirstChild(ANCHOR, true) :: MeshPart
-local toIsland = CFrame.new(ANCHOR_CENTER) * FLIP * anchor.CFrame:Inverse()
+local toIsland = CFrame.new(ANCHOR_CENTERS[PREFAB]) * FLIP * anchor.CFrame:Inverse()
 
 local function passive(part: BasePart)
 	part.Anchored = true
@@ -69,7 +90,7 @@ for _, source in kit:GetDescendants() do
 	part.Color = Color3.new(1, 1, 1)
 	part.CollisionFidelity = Enum.CollisionFidelity.Box
 	part.RenderFidelity = Enum.RenderFidelity.Precise -- penyederhanaan jarak jauh menembus intinya
-	part.DoubleSided = material == "Fronds"
+	part.DoubleSided = CUTOUT[material] == true
 	local surface = Instance.new("SurfaceAppearance")
 	surface.ColorMap = `rbxassetid://{maps[1]}`
 	surface.NormalMap = `rbxassetid://{maps[2]}`
@@ -77,7 +98,7 @@ for _, source in kit:GetDescendants() do
 	if maps[4] then
 		surface.Color = maps[4]
 	end
-	if material == "Fronds" then
+	if CUTOUT[material] then
 		surface.AlphaMode = Enum.AlphaMode.Transparency
 	end
 	surface.Parent = part

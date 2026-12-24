@@ -4,6 +4,13 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-23 — Kesimpulan Semua Revisi Animasi Jadi Instruksi
+- **Tipe:** aturan + alat, tanpa perubahan game (diubah: [[Animation_VFX_SFX_Workflow]] 0, 2, 3.2, 7, [[Combat_Feel_Rules]] 2.6, 2.10, 8, `AGENTS.md`, `source/pose_check.py`, `source/weapons.py`).
+- **Permintaan user:** simpulkan semua revisi animasi supaya tidak terulang. Hasil: bagian 0 "Baca Ini Dulu" (6 akar masalah, daftar "pasti ditolak", syarat sebelum lapor).
+- **Keputusan user:** semua serangan tegak termasuk skill & charge (aturan "charge jongkok lebar" dihapus); 3 titik cek: kartu gerak, gambar pose, hasil jadi; patokan = Cutlass Slash Dash & Captain's Greatsword terbaru.
+- **Alat:** `pose_check.py` mengukur jongkok saat menyerang seperti yang terlihat di game, dan memberi tanda LIHAT untuk pergelangan > 100°.
+- **Temuan, belum diperbaiki:** 10 serangan biasa terpasang lulus, **7 skill gagal** (Cleave Down, Charge Forth, Powder Kick, Lion Leap, Sweep, Crosscut Vault, Pounce), karena penegak kaki di game hanya untuk serangan biasa. **Belum:** hitungan tegaknya belum dicocokkan dengan Play.
+
 ## 2026-12-23 — Desain Musuh: Faksi, Spesies, Subspesies, Role
 - **Tipe:** desain, tanpa perubahan game (diubah: [[World_and_Enemies]] 2 & 4, [[Entities_and_AI]] 2, [[Core_Loop_and_Progression]] 5, aturan tema di `AGENTS.md`).
 - **Keputusan user:** cerita = memulihkan dunia dari kabut; musuh utama Skeleton + Drowned (satu faksi), Pirate hanya perampok; musuh laut 3 kelas kapal untuk semua faksi; monster menyusul setelah rilis.

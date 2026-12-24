@@ -5,6 +5,11 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-24 — Model Old Campsite & Verdant Gorge
+- **Tipe:** model 3D, menunggu penilaian user (baru: `IslandOldCampsite`, `IslandVerdantGorge`, set tanaman `GorgeForest`, `source/island_extra_*.py`; diubah: `Plans/VerdantGorgePlan` (tanaman), `Design` (`HOSTED`), `generators/Island.luau`; `MistForest.luau` menjadi `ThemePlants.luau`). ID aset: [[Asset_Pipeline]].
+- **Diperbaiki sesudah dilihat di Studio:** retakan tebing yang tampak seperti tambalan kotak diruncingkan; kaki tebing diratakan karena badan pemain tenggelam di dalamnya.
+- **Teruji (Play 1 pemain, 0 error skrip):** sapuan jalur AI per 4 stud, Old Campsite 1.789 titik & Verdant Gorge 1.817 titik, tak terjangkau hanya 2 titik per pulau, di tiang Beacon; dikejar di 2 tempat per pulau (ngarai: pada rev 1); 60 FPS di PC; semua mesh lolos `zfight.py`. **Belum:** kapal merapat, musuh pulang ke pos, naik dari laut di Play, HP, 2+ pemain.
+
 ## 2026-12-24 — Layout Polos Old Campsite & Verdant Gorge
 - **Tipe:** fitur greybox, menunggu penilaian user (baru: `Plans/OldCampsitePlan`, `Plans/VerdantGorgePlan`, `tools/island_old_campsite.py`, `tools/island_verdant_gorge.py`, draf tanaman `GorgeForest`; diubah: `IslandPlansConfig`, `IslandContentConfig`, `WorldConfig`, `Design`).
 - **Keputusan user:** Powder Rock diganti nama & tema mengikuti foto ngarai berhutan; pulau tanpa vegetasi dihindari dulu; Old Campsite 10 Pirate, ngarai 10 Skeleton.
@@ -47,11 +52,4 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 - **Revisi user: pantai pasir (2026-12-24):** 36 lempengan rendah + lantai terendah Three Palms diganti dari batu (terlihat marmer) ke pasir, bentuk & kolisi tetap; batu diberi warna hangat seperti Lobby. Model baru `74745498578505`, dites di Play 1 pemain. Aturannya: [[Island_SOP]] 1 & 2, [[World_Art_Rules]] 2.
 - **Revisi user: pasir menyatu seperti rumput (2026-12-24):** 29 pelat bertinggi beda-beda jadi 4 tingkat yang masing-masing satu hamparan tanpa sambungan; 6 pelat kecil di tengah pulau dihapus (tulisan `Hidden Cove` & `Beach` ikut hilang). Kolisi ikut berubah. Model `132201540252420`. **Teruji:** semua tempat terjangkau AI menurut pemeriksa denah, 41% tepi mudah dinaiki, 0 permukaan bertumpuk, Play 1 pemain 0 error skrip. **Belum:** berjalan & naik dari laut langsung di Play, 2+ pemain, HP.
-
-## 2026-12-23 — Kesimpulan Semua Revisi Animasi Jadi Instruksi
-- **Tipe:** aturan + alat, tanpa perubahan game (diubah: [[Animation_VFX_SFX_Workflow]] 0, 2, 3.2, 7, [[Combat_Feel_Rules]] 2.6, 2.10, 8, `AGENTS.md`, `source/pose_check.py`, `source/weapons.py`).
-- **Permintaan user:** simpulkan semua revisi animasi supaya tidak terulang. Hasil: bagian 0 "Baca Ini Dulu" (6 akar masalah, daftar "pasti ditolak", syarat sebelum lapor).
-- **Keputusan user:** semua serangan tegak termasuk skill & charge (aturan "charge jongkok lebar" dihapus); 3 titik cek: kartu gerak, gambar pose, hasil jadi; patokan = Cutlass Slash Dash & Captain's Greatsword terbaru.
-- **Alat:** `pose_check.py` mengukur jongkok saat menyerang seperti yang terlihat di game, dan memberi tanda LIHAT untuk pergelangan > 100°.
-- **Temuan, belum diperbaiki:** 10 serangan biasa terpasang lulus, **7 skill gagal** (Cleave Down, Charge Forth, Powder Kick, Lion Leap, Sweep, Crosscut Vault, Pounce), karena penegak kaki di game hanya untuk serangan biasa. **Belum:** hitungan tegaknya belum dicocokkan dengan Play.
 

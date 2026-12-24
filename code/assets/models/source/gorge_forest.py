@@ -54,7 +54,7 @@ def vine():
         tube(k,P,[.23-.006*i for i in range(19)],5,g='GorgeLeaf',R=STEM,ridge=0)
         for i in range(2,18,3):o=(P[i]-V((C[min(i//5+1,4)][0],P[i].y,C[min(i//5+1,4)][2]))).normalized();card(k,P[i]+o*.22-UP*.55,V((-o.z,0,o.x)),UP,.75,1.5,HANG,o,i%2>0)
     k.done()
-# ---------- 4. pakis pohon ----------
+# ---------- 4. pakis raksasa berbentuk corong ----------
 def fronds(k,top,n,L,e0,bend,w,seed=0,S=6):   # pelepah melengkung, dua belah daun membentuk huruf V
     r=k.r
     for i in range(n):
@@ -63,11 +63,12 @@ def fronds(k,top,n,L,e0,bend,w,seed=0,S=6):   # pelepah melengkung, dua belah da
         for j in range(S):
             for sg in(-1,1):
                 P=[rows[j],rows[j+1],rows[j+1]+t*W_*sg+UP*.25*W_,rows[j]+t*W_*sg+UP*.25*W_];k.face('GorgeLeaf',P,[at(FERN,.5,1-j/S),at(FERN,.5,1-(j+1)/S),at(FERN,.5+.5*sg,1-(j+1)/S),at(FERN,.5+.5*sg,1-j/S)],UP-pol(a)*.4)
-def tree_fern():
-    k=K('GorgeTreeFern',23);C=[(0,-.6,0),(.05,1.0,0),(.3,2.4,.1),(.2,3.9,.15)];tube(k,C,(.55,.36,.30,.40),8,su=3,ridge=.14)
-    fronds(k,(.2,3.75,.15),8,4.3,.35,.27,.85);fronds(k,(.2,3.95,.15),9,4.9,.98,.36,.85,1.1)
+def tree_fern():   # corong pakis raksasa: pelepah tegak dari tanah lalu membuka, tanpa batang tinggi (batang + tajuk terbaca palem kecil)
+    k=K('GorgeTreeFern',23)
+    for C,w in(([(0,-.6,0),(0,.35,0),(.05,.95,.05)],(.85,.75,.5)),([(1.75,-.6,1.1),(1.8,.2,1.1),(1.85,.6,1.15)],(.55,.48,.32))):tube(k,C,w,8,su=3,ridge=.16)
+    fronds(k,(.05,.75,.05),9,5.6,1.30,.24,.95);fronds(k,(.05,.65,.05),8,4.9,.85,.27,.95,.9);fronds(k,(1.85,.45,1.15),7,3.3,1.15,.30,.62,.5,5)
     for i in range(3):   # pucuk yang masih menggulung
-        a=2.1*i+.4;q=V((.2,3.9,.15))+pol(a,.15);h=(1.5,1.1,1.9)[i];P=[q,q+UP*h*.6+pol(a,.1),q+UP*h+pol(a,.25)]+[q+UP*(h+.08+.24*math.sin(b))+pol(a,.48-.24*math.cos(b)) for b in(.7,1.6,2.5,3.4,4.3,5.2)];tube(k,P,(.09,.08,.075,.07,.068,.06,.055,.05,.04),5,g='GorgeLeaf',R=STEM,ridge=0)
+        a=2.1*i+.4;q=V((.05,.8,.05))+pol(a,.15);h=(2.6,1.9,3.1)[i];P=[q,q+UP*h*.6+pol(a,.1),q+UP*h+pol(a,.25)]+[q+UP*(h+.08+.24*math.sin(b))+pol(a,.48-.24*math.cos(b)) for b in(.7,1.6,2.5,3.4,4.3,5.2)];tube(k,P,(.11,.10,.09,.08,.075,.07,.06,.055,.045),5,g='GorgeLeaf',R=STEM,ridge=0)
     k.done()
 # ---------- 5. talas raksasa ----------
 def taro():

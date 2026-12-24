@@ -4,7 +4,6 @@
 # teras hutan di barat (Y 6 -> 12) dan timur (Y 5 -> 9); dinding tebing pucat bercelah tegak di belakang = landmark.
 import sys, math; sys.path.insert(0,'tools')
 from island_kit import Island, SCALES
-NEW_PLANTS='--plants' in sys.argv   # mati sampai set GorgeForest disetujui user & terpasang di Assets.ThemePlants
 I=Island(160,150); D='RockDark'
 # --- pantai: 4 tingkat pasir (Island_SOP 2 nomor 1)
 LOW,MID,BACK=-2.0,-1.0,1.1
@@ -55,13 +54,23 @@ I.points('Enemy','E',[(-7,4,13),(13,4,14),(3,4,6),(-4,4,24),(11,4,25),(-8,4,3),(
 I.points('Tool','T',[(12,4,31),(-59,12,41),(-70,6,-20),(56,9,41),(47,.6,-44)])
 I.points('Container','C',[(-57,.55,-61),(-30,.7,-36),(50,.6,-60),(60,.6,-36),(-60,6,-32),(-50,6,-10),(-50,12,18),(-58,12,33),(58,5,-7),(63,5,12),(56,9,34),(-12,4,21),(12,4,-2),(0,0,44)])
 I.points('Mark','M',[(-34,0,30),(58,9,47),(-45,.55,-62)])
-# --- tanaman bawah: kosong sampai set temanya terpasang
-if NEW_PLANTS:
-    SCALES.update(GorgeTreeFern=(.7,1.1),GorgeTaro=(.6,1.05),GorgeBush=(.7,1.15))
-    P=(('GorgeTaro','GorgeBush','GorgeTaro'),('GorgeBush','GorgeTreeFern','GorgeBush'),('GorgeTaro','GorgeTreeFern','GorgeBush'),('GorgeBush','GorgeBush','GorgeTaro'))
-    for x,z,r,n in ((-52,-58,10,6),(-27,-42,8,5),(48,-52,11,7),(30,-33,7,4),(-1,-50,6,3),(-57,-14,11,7),(-56,26,11,6),(60,4,11,7),(57,38,10,6),(-16,20,6,3),(20,24,6,3),(-82,-44,8,4),(84,-12,8,4),(-83,20,7,4),(80,56,8,4),(16,80,9,5),(-20,80,8,4),(-54,81,8,4),(52,81,8,4)): I.cluster(x,z,r,n,P[int(abs(x*7+z))%len(P)])
-    TR=[b for b in I.blocks if b['Name']=='TreeTrunk']
-    for n,(b,a) in enumerate(zip(TR,TREES)):
-        x,y,z=b['Position']; name='GorgeSpire' if a[7] else ('GorgeCanopy','GorgeVine')[n%2]
-        I.decor=[d for d in I.decor if (d['Position'][0]-x)**2+(d['Position'][2]-z)**2>3.4**2]; I.decor.append(dict(Name=name,Position=(x,y+.45,z),Yaw=(n*77)%360,Scale=round(.86+.07*(n*3%5),2)))
+# --- tanaman set GorgeForest (Assets.ThemePlants)
+SCALES.update(GorgeTreeFern=(.7,1.1),GorgeTaro=(.6,1.05),GorgeBush=(.7,1.15))
+P=(('GorgeTaro','GorgeBush','GorgeTaro'),('GorgeBush','GorgeTreeFern','GorgeBush'),('GorgeTaro','GorgeTreeFern','GorgeBush'),('GorgeBush','GorgeBush','GorgeTaro'))
+for x,z,r,n in ((-52,-58,10,6),(-27,-42,8,5),(48,-52,11,7),(30,-33,7,4),(-1,-50,6,3),(-57,-14,11,7),(-56,26,11,6),(60,4,11,7),(57,38,10,6),(-16,20,6,3),(20,24,6,3),(-82,-44,8,4),(84,-12,8,4),(-83,20,7,4),(80,56,8,4),(16,80,9,5),(-20,80,8,4),(-54,81,8,4),(52,81,8,4)): I.cluster(x,z,r,n,P[int(abs(x*7+z))%len(P)])
+# pohon jadi berdiri di batang TreeTrunk (urut TREES); kotak daunnya hanya tampil di layout polos. Tujuh terakhir di puncak tebing
+C,S,V='GorgeCanopy','GorgeSpire','GorgeVine'
+KIND=((C,1.0,20),(S,1.05,140),(V,.96,75),(C,.92,200),(S,.95,310),(C,1.06,95),(S,1.0,30),(V,.9,250),
+      (C,.98,160),(S,1.0,265),(V,.88,10),(C,.9,330),(V,1.05,190),(S,1.08,80),(C,.86,45),(V,.84,120),(C,.88,285),(C,.94,130),(V,.92,350),
+      (C,.58,15),(V,.62,100),(C,.66,220),(C,.55,300),(V,.6,40),(C,.56,170),(C,.6,75))
+TR=[b for b in I.blocks if b['Name']=='TreeTrunk']; assert len(TR)==len(KIND)
+for b,(name,scale,yaw) in zip(TR,KIND):
+    x,y,z=b['Position']; w=round({C:2.7,S:1.8,V:3.0}[name]*scale,2)
+    b['Size']=(w,round(12*min(scale,1),2) if name==V else b['Size'][1],w)   # GorgeVine condong: kolisi tegaknya hanya sampai setinggi pemain
+    I.decor=[d for d in I.decor if (d['Position'][0]-x)**2+(d['Position'][2]-z)**2>((5 if name==V else 3.6)*scale)**2]   # tidak tumbuh di dalam akar
+    I.decor.append(dict(Name=name,Position=(x,round(y+.45,2),z),Yaw=yaw,Scale=scale))
+# semak di puncak & bibir tebing: tidak terjangkau siapa pun, jadi tanpa kolisi
+for x,z,n,scale,yaw in ((-40,51,'GorgeBush',1.3,20),(-33,63,'GorgeBush',1.15,110),(-26,54,'GorgeTreeFern',1.1,60),(-20,66,'GorgeBush',1.2,200),(-12,55,'GorgeBush',1.35,300),(-4,67,'GorgeTreeFern',1.15,150),(3,55,'GorgeBush',1.2,80),(12,67,'GorgeBush',1.3,240),(19,55,'GorgeBush',1.15,330),(26,66,'GorgeTreeFern',1.05,10),(33,52,'GorgeBush',1.25,170),(40,64,'GorgeBush',1.1,45),
+    (-71,43,'GorgeBush',1.2,90),(-66,30,'GorgeTreeFern',1.05,210),(-72,20,'GorgeBush',1.3,15),(-68,11,'GorgeBush',1.1,260),(74,48,'GorgeBush',1.2,130),(68,36,'GorgeTreeFern',1.1,290),(69,-2,'GorgeBush',1.25,70)):
+    I.plant(n,x,z,scale,yaw); I.decor[-1]['Position']=(x,round(I.decor[-1]['Position'][1]+.7,2),z)   # +0,7: tudung rumput tebing lebih tebal
 if __name__=='__main__' and not I.check() and '--write' in sys.argv: I.write('VerdantGorge')

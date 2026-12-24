@@ -17,6 +17,7 @@
 | 2026-12-24 | Pulau harus cepat dibuka dari panel DEV, contohnya di bawah laut | Bagian 5 |
 | 2026-12-24 | **Hindari dulu pulau tanpa vegetasi (gurun).** Ngarai tetap boleh asal berhutan | Tema Ngarai Hijau ([[World_Art_Rules]] 3) |
 | 2026-12-24 | **Tidak ada sistem menyelinap di game ini** | Jangan merancang pulau, quest, atau AI yang bergantung pada sembunyi atau tidak ketahuan. Semua pertemuan = pertarungan terbuka |
+| 2026-12-24 | **Ukuran Tipe 2 = 370 × 318** (Shipbreaker Yard, "sudah pas"). Versi 280 × 240 dinilai kurang besar | Bagian 3. Saat memperbesar denah, perbesar kawasan & jaraknya; tinggi undakan & pohon tetap, lalu isi sela yang jadi kosong |
 | 2026-12-22 | Pulau tidak boleh terlihat mengapung; dasar dangkal terlihat dari atas air | Kaki pulau otomatis dari `World/Seabed.addFoot` |
 | 2026-12-22 | Syarat Beacon harus masuk akal; Tipe 1 hanya pertarungan; guard mulai Tipe 2 | [[World_and_Enemies]] 2.0 |
 | 2026-12-23 | Satu pulau satu faksi. Greybox: putih Skeleton, merah Pirate, hijau Drowned | `IslandContentConfig.Islands` |
@@ -66,8 +67,8 @@ Kapal bisa datang dari mana saja, jadi **tiap arah harus terasa seperti arah dep
 | | Daratan (`Prefabs.Size`) | Teras Beacon | Dari pantai ke Beacon |
 |---|---|---|---|
 | Tipe 1 | 140–170 | ±60 × 50 | 5–10 detik jalan |
-| Tipe 2 | 370 × 318 = ±5x luas Tipe 1 (user 2026-12-24, sedang dites; kini sebesar Tipe 3, jadi ukuran Tipe 3 perlu dibahas ulang) | ±70 | 10–18 detik |
-| Tipe 3 | 320–380 | beberapa arena | 20+ detik |
+| Tipe 2 | 370 × 318 = ±5x luas Tipe 1 (**disetujui user 2026-12-24**, dari Shipbreaker Yard) | ±114 × 98 | 10–18 detik |
+| Tipe 3 | **perlu dibahas ulang dengan user** (rencana lama 320–380 kini sama besar dengan Tipe 2) | beberapa arena | 20+ detik |
 
 Pembanding: Fortress 200 × 200. Pelat tepi air menjorok paling jauh ±20 stud di luar daratan. Tanjakan ≤ 35° (kit: 26,6°), lebar ≥ 10; lorong ≥ 12.
 

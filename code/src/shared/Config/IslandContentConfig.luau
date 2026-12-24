@@ -125,37 +125,15 @@ return {
 			},
 			EnemyKinds = { Skeleton = 1 },
 		},
-		-- 10 Pirate (user 2026-12-24): 6 di Beacon, 1 di tiap teras samping, 2 di kemah atas.
+		-- 6 Pirate + 1 Marauder (user 2026-12-24): enam di Beacon, satu Pirate menjaga tenda besar.
 		T1_OldCampsite = {
-			EnemyOrder = {
-				"Pirate",
-				"Pirate",
-				"Pirate",
-				"Pirate",
-				"Pirate",
-				"Pirate",
-				"Pirate",
-				"Pirate",
-				"Pirate",
-				"Pirate",
-			},
+			EnemyOrder = { "Marauder", "Pirate", "Pirate", "Pirate", "Pirate", "Pirate", "Pirate" },
 			EnemyKinds = { Pirate = 1 },
 		},
-		-- 10 Skeleton (user 2026-12-24): 6 di Beacon, sisanya di teras hutan, Overlook, dan dasar sungai.
+		-- 4 Drowned + 2 Barnacled Drowned (user 2026-12-24), semua di Beacon.
 		T1_VerdantGorge = {
-			EnemyOrder = {
-				"Skeleton",
-				"Skeleton",
-				"Skeleton",
-				"Skeleton",
-				"Skeleton",
-				"Skeleton",
-				"Skeleton",
-				"Skeleton",
-				"Skeleton",
-				"Skeleton",
-			},
-			EnemyKinds = { Skeleton = 1 },
+			EnemyOrder = { "BarnacledDrowned", "BarnacledDrowned", "Drowned", "Drowned", "Drowned", "Drowned" },
+			EnemyKinds = { Drowned = 1 },
 		},
 		T1_Reef = { EnemyKinds = { Drowned = 1 } },
 		T2_Outpost = { EnemyKinds = { Pirate = 1 } },

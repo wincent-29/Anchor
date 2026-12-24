@@ -67,8 +67,6 @@ return {
 			Trunk = Color3.fromRGB(112, 86, 62),
 			Leaves = Color3.fromRGB(78, 146, 54),
 			Water = Color3.fromRGB(120, 168, 176),
-			Keg = Color3.fromRGB(168, 58, 44), -- barrel mesiu
-			Tarp = Color3.fromRGB(120, 104, 78),
 		}),
 	} :: { [string]: { [string]: Color3 } },
 	NoCollide = {
@@ -77,7 +75,6 @@ return {
 		TreeLeaves = true,
 		Stream = true,
 		TentDoor = true,
-		KegBand = true,
 	} :: { [string]: boolean }, -- hanya tampilan
 	-- Batu yang tidak boleh dipijak: AI tidak bisa ke sana, jadi puncaknya ditutup penghalang tak terlihat.
 	-- Hanya batu yang menonjol >= MinHeight (studs); batu serendah langkah tetap bisa diinjak.
@@ -92,8 +89,6 @@ return {
 			LogRoof = true,
 			LogWall = true,
 			TreeTrunk = true,
-			Keg = true,
-			KegStack = true,
 			TentBody = true,
 			TentWall = true,
 			TentRoof = true,
@@ -123,9 +118,6 @@ return {
 			TreeTrunk = true,
 			TreeLeaves = true,
 			Stream = true,
-			Keg = true,
-			KegBand = true,
-			KegStack = true,
 			TentBody = true,
 			TentWall = true,
 			TentRoof = true,

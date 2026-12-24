@@ -80,6 +80,25 @@ return {
 			HeadColor = Color3.fromRGB(96, 190, 118),
 			KnockTaken = 0.4,
 		},
+		-- Drowned tingkat sedang (vault World_and_Enemies 4.2). Greybox: hijau tua + pelat teritip pucat. Angka *(AI)*.
+		BarnacledDrowned = {
+			DisplayName = "Barnacled Drowned",
+			Health = 110,
+			WalkSpeed = 9,
+			Damage = 22,
+			AttackRange = 5,
+			AttackWindup = 0.65,
+			AttackCooldown = 1.7,
+			DetectRange = 34,
+			LeashRange = 70,
+			Gold = 18,
+			LootChance = 0.7,
+			Color = Color3.fromRGB(28, 84, 52),
+			BodySize = Vector3.new(2.7, 3.4, 1.5),
+			HeadColor = Color3.fromRGB(96, 190, 118),
+			ArmorColor = Color3.fromRGB(176, 170, 150),
+			KnockTaken = 0.3,
+		},
 		-- Cepat, pukulan ringan dengan jeda lebih pendek.
 		Pirate = {
 			DisplayName = "Pirate",

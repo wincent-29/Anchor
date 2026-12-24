@@ -5,9 +5,7 @@
 import sys, math; sys.path.insert(0,'tools')
 from island_kit import Island, SCALES
 NEW_PLANTS='--plants' in sys.argv   # mati sampai set GorgeForest disetujui user & terpasang di Assets.ThemePlants
-class Gorge(Island):
-    def solid(s): return [b for b in super().solid() if b['Name']!='KegBand']   # pita barrel hanya tampilan
-I=Gorge(160,150); D='RockDark'
+I=Island(160,150); D='RockDark'
 # --- pantai: 4 tingkat pasir (Island_SOP 2 nomor 1)
 LOW,MID,BACK=-2.0,-1.0,1.1
 for x,z,w,d,t,y in (
@@ -43,18 +41,6 @@ for x,z,w,d,t,y,c in ((-69,36,12,20,27,6,'Rock'),(-70,16.5,13,20,21.5,2,D),(71.4
 # --- batu pelindung
 I.rock(3,-23,17,9,11,-12,D,'BendRock')
 for x,z,b,w,h,d,y in ((-62,-54,.55,8,8.8,6,20),(57,-58,.6,8,9,7,-15),(-43,3,6,8,14.8,9,-4),(47,-2,5,6,8.7,6,-20),(-20,31,4,7,8.6,5,15),(20,28,4,6,8.8,6,-25),(47,46,9,6,8.6,5,10)): I.rock(x,z,w,d,b+h,y,D,'Boulder',b-.6)
-# --- barrel mesiu: tumpukan >= 8,6 stud (tidak bisa dipanjat); KegStack = inti berterpal yang puncaknya berpenghalang
-def kegs(x,z,b,nx,nz,yaw):
-    a=math.radians(yaw); s=3.1   # inti lebih kecil dari barrelnya
-    I.add('KegStack',(nx*3.45-1.2,9.4,nz*3.45-1.2),(x,b-.4,z),None,yaw,'Tarp')
-    for i in range(nx):
-        for j in range(nz):
-            lx,lz=(i-(nx-1)/2)*(s+.35),(j-(nz-1)/2)*(s+.35)
-            g=2.85-.24*((i+j)%2); px,pz=x+lx*math.cos(a)+lz*math.sin(a),z-lx*math.sin(a)+lz*math.cos(a)
-            I.add('Keg',(g,8.4,g),(px,b,pz),None,yaw,'Keg')   # satu balok = tiga barrel bertumpuk, supaya puncaknya berpenghalang
-            for q in (1,2): I.add('KegBand',(g+.3,.3,g+.3),(px,b+q*2.8-.15,pz),None,yaw,'Tarp')
-KEGS=((-17,1,4,2,1,20),(19,10,4,1,2,-12),(-48,-29,6,2,1,-8),(47,12,5,2,1,30),(33,-41,.75,1,2,12))
-for k in KEGS: kegs(*k)
 # --- pohon polos: tajuk lebar bertumpuk (hutan hujan) & pohon tinggi ramping
 def tree(x,z,b,h,t,c,y,tall=False):
     I.add('TreeTrunk',(t,h,t),(x,b-.5,z),None,y,'Trunk')

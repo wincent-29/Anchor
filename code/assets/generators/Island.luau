@@ -85,6 +85,7 @@ LIGHTHOUSE.Canvas = { 138852876533107, 89139362194766, 70922601298277, Color3.fr
 LIGHTHOUSE.Plaster = { 132706073220568, 118442746912471, 86030120682443, Color3.fromRGB(237, 232, 219) }
 LIGHTHOUSE.Band = { 132706073220568, 118442746912471, 86030120682443, Color3.fromRGB(158, 78, 58) }
 LIGHTHOUSE.Stone = { 117434601844679, 130460157238761, 76207623297561, Color3.fromRGB(235, 227, 212) }
+LIGHTHOUSE.Bronze = { 83976892562476, 132283017273721, 89475162174147, Color3.fromRGB(150, 98, 48) }
 LIGHTHOUSE.Soil = { 107473163571743, 85268349853635, 118798683037709, Color3.fromRGB(102, 82, 64) }
 local THEMES = {
 	T2_ShipbreakerYard = SHIPBREAKER,
@@ -121,14 +122,18 @@ local LIGHTS = {
 	},
 	T2_Lighthouse = {
 		{ -61.6, 11.4, 11.9 }, -- tungku pondok penjaga
-		{ 119.6, 12.6, 98.6 }, -- api Fire Shrine
-		{ -20.8, 23.6, 21.6 }, -- ruang bawah mercusuar
+		{ -14, 21.4, 25.2 }, -- tangga mercusuar
+		{ -26.3, 34.9, 17.9 },
+		{ -12.5, 45.9, 9.3 },
 		{ -66.1, 16, 17.5 }, -- dalam pondok
 		{ -77.4, 15.8, 17.6 }, -- depan pondok
 		{ -148, 12, 10 }, -- Boathouse
 	},
 }
--- Titik api { x, y, z }: baris "ANCHOR api". ParticleEmitter native di Part "Fire<n>".
+-- Titik api { x, y, z }: baris "ANCHOR api". Part "Fire<n>" berisi ParticleEmitter "Flame" & PointLight. Warnanya, juga mesh
+-- "_Ember" (Neon), disamakan dengan BeaconConfig.Color saat game berjalan (Server/World/BeaconTint).
+local BEACON = Color3.fromRGB(60, 225, 235)
+local GLOWING = { Ember = true }
 local FIRES = { T2_Lighthouse = { { 119.6, 12.2, 98.6 } } }
 local CUTOUT = { Fronds = true, GorgeLeaf = true, BogLeaf = true } -- daun: dua sisi & beralpha
 for material, maps in THEMES[PREFAB] or {} do
@@ -160,7 +165,7 @@ for _, source in kit:GetDescendants() do
 		continue
 	end
 	local material = source.Name:match("_(%a+)%.?%d*$")
-	local maps = assert(TEXTURES[material], `Bahan tidak dikenal: {source.Name}`)
+	local maps = assert(TEXTURES[material] or GLOWING[material], `Bahan tidak dikenal: {source.Name}`)
 	local part = source:Clone()
 	part:ClearAllChildren()
 	part.CFrame = toIsland * source.CFrame
@@ -170,6 +175,12 @@ for _, source in kit:GetDescendants() do
 	part.CollisionFidelity = Enum.CollisionFidelity.Box
 	part.RenderFidelity = Enum.RenderFidelity.Precise -- penyederhanaan jarak jauh menembus intinya
 	part.DoubleSided = CUTOUT[material] == true
+	if GLOWING[material] then
+		part.Material = Enum.Material.Neon
+		part.Color = BEACON
+		part.Parent = model
+		continue
+	end
 	local surface = Instance.new("SurfaceAppearance")
 	surface.ColorMap = `rbxassetid://{maps[1]}`
 	surface.NormalMap = `rbxassetid://{maps[2]}`
@@ -201,23 +212,29 @@ for index, spot in FIRES[PREFAB] or {} do
 	hearth.CFrame = CFrame.new(spot[1], spot[2], spot[3])
 	local flame = Instance.new("ParticleEmitter")
 	flame.Name = "Flame"
-	flame.Texture = "rbxasset://textures/particles/fire_main.dds"
-	flame.Color = ColorSequence.new(Color3.fromRGB(255, 205, 120), Color3.fromRGB(226, 84, 30))
-	flame.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 4.4), NumberSequenceKeypoint.new(1, 0.8) })
+	flame.Texture = "rbxasset://textures/particles/smoke_main.dds" -- tekstur api bawaan oranye, jadi kusam bila diwarnai
+	flame.Color = ColorSequence.new(BEACON:Lerp(Color3.new(1, 1, 1), 0.6), BEACON)
+	flame.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 3),
+		NumberSequenceKeypoint.new(0.25, 3.6),
+		NumberSequenceKeypoint.new(1, 0.4),
+	})
 	flame.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.05),
-		NumberSequenceKeypoint.new(0.6, 0.35),
-		NumberSequenceKeypoint.new(1, 1),
+		NumberSequenceKeypoint.new(0, 0.7),
+		NumberSequenceKeypoint.new(0.15, 0.3),
+		NumberSequenceKeypoint.new(1, 0.95),
 	})
 	flame.Lifetime = NumberRange.new(0.6, 1.1)
-	flame.Speed = NumberRange.new(5, 8)
-	flame.SpreadAngle = Vector2.new(9, 9)
+	flame.Speed = NumberRange.new(5, 9)
+	flame.SpreadAngle = Vector2.new(5, 5)
 	flame.Rotation = NumberRange.new(0, 360)
-	flame.RotSpeed = NumberRange.new(-60, 60)
+	flame.RotSpeed = NumberRange.new(-90, 90)
 	flame.Rate = 45
-	flame.Brightness = 2.5
-	flame.LightEmission = 0.6
+	flame.LightEmission = 0.8
 	flame.LightInfluence = 0
+	local glow = Instance.new("PointLight")
+	glow.Color, glow.Range, glow.Brightness = BEACON, 24, 0.7
+	glow.Parent = hearth
 	flame.Parent = hearth
 	hearth.Parent = model
 end

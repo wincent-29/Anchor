@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local AssetStore = require(ReplicatedStorage.Shared.Utils.AssetStore)
+local BeaconTint = require(script.Parent.BeaconTint)
 local PlanBlocks = require(script.Parent.PlanBlocks)
 local PlanCore = require(script.Parent.PlanCore)
 
@@ -78,6 +79,7 @@ local function addModel(model: Model, plan: any, top: CFrame, island: Model)
 	local clone = model:Clone()
 	clone.Name = "Model"
 	clone:PivotTo(top)
+	BeaconTint.apply(clone)
 	addPlants(plan, top, clone)
 	clone.Parent = island
 end

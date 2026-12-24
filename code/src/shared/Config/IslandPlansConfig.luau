@@ -170,8 +170,9 @@ return {
 			FishRack = true,
 			Cannon = true,
 			-- Lighthouse Point
-			TowerWall = true,
-			TowerBody = true,
+			Railing = true, -- balkon mercusuar: pemain tidak bisa melompat keluar
+			LampStand = true,
+			BellPost = true,
 			Pillar = true,
 			FirePedestal = true,
 			RuinWall = true,
@@ -254,6 +255,14 @@ return {
 			RuinWall = true,
 			LampPost = true,
 			GardenBed = true,
+			SpiralStep = true,
+			TowerFloor = true,
+			Gallery = true,
+			Railing = true,
+			DomePost = true,
+			LampStand = true,
+			BellBase = true,
+			BellPost = true,
 		} :: { [string]: boolean },
 	},
 	-- Balok ber-Tone "Grass" setebal > MinHeight dibangun sebagai batu + pelat rumput menjorok.

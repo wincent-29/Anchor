@@ -14,7 +14,7 @@ SCALES = dict(MistFern=(.5, .9), MistMushroom=(.45, .95), MistMoss=(.6, 1.15),
               BogFern=(.6, 1.0), BogMoss=(.6, 1.0), BogReed=(.7, 1.05), BogPitcher=(.7, 1.0))
 
 class Island:
-    def __init__(s, width, depth): s.w, s.d, s.blocks, s.groups, s.decor = width, depth, [], {}, []; s.far = 13; s.memo = None; s.rng = random.Random(7)
+    def __init__(s, width, depth): s.w, s.d, s.blocks, s.groups, s.decor = width, depth, [], {}, []; s.far = 13; s.see = 10; s.memo = None; s.rng = random.Random(7)
     def add(s, name, size, pos, shape=None, yaw=0, tone=None, label=None):
         r = dict(Name=name, Size=tuple(round(v, 3) for v in size), Position=tuple(round(v, 3) for v in pos))
         if shape: r['Shape'] = shape
@@ -167,7 +167,7 @@ class Island:
             if easy/rays < .45: bad.append(f'arah {mid:.0f}: tepi yang mudah dinaiki hanya {easy/rays:.0%}')
             if blocked/rays > .45: bad.append(f'arah {mid:.0f}: {blocked/rays:.0%} tertutup dinding, terasa seperti sisi belakang')
             if sec > s.far: bad.append(f'arah {mid:.0f}: {sec:.1f} detik jalan ke Beacon')
-        if seen < sides-2: bad.append(f'Beacon hanya terlihat dari {seen} dari {sides} arah laut')
+        if seen < s.see: bad.append(f'Beacon hanya terlihat dari {seen} dari {sides} arah laut')
         print('ARAH (0 = -Z, 90 = +X) '+' | '.join(table)); return bad
     def walk_from(s, x, z, step=2, up=1.05):
         """Jarak jalan kaki (stud) dari tiap titik kisi ke (x, z), aturan langkah sama dengan unreachable()."""

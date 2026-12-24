@@ -88,8 +88,9 @@ Daftar aset 3D, UI, ikon, VFX, dan SFX beserta **kontrak kode** (`Nama Instance`
 | SC-14 | **Raider Outpost, War Table:** menandai satu Treasure atau pulau terdekat | `Places.WarTable` | [[World_and_Enemies]] 2 "Raider Outpost" | `[ ]` |
 | SC-15 | **Raider Outpost, Alarm Bell:** seorang pelari membunyikan lonceng, kelompok lain datang | `Places.Bell`, `Model.AlarmBell_Metal`. Hanya memanggil musuh yang sudah ada | [[World_and_Enemies]] 2 "Raider Outpost" | `[ ]` |
 | SC-16 | **Lighthouse Point, misi Flame Carrier:** ambil lentera → musuh kabut muncul selama dibawa → ditaruh = berhenti → pasang di monolith | `Places.LanternStand`, `Places.Beacon`, `FogSpawn` (8), `Model.FlameLantern_*`. Butuh `SC-02` | [[World_and_Enemies]] 2.0 & "Lighthouse Point" | `[ ]` |
-| SC-17 | **Lighthouse Point, 14 musuh & guard:** jumlah, susunan, penjaga mercusuar langsung ikut | `IslandContentConfig.Islands.T2_Lighthouse.EnemyOrder` (`E01`–`E14`), `Guard.G01`. Butuh `SC-03` | [[World_and_Enemies]] 2 "Lighthouse Point" | `[ ]` |
-| SC-18 | **Lighthouse Point, mercusuar menyala** saat Beacon menyala | `Model.LighthouseLamp_Metal` (wajib menerangi sekitarnya) | [[Combat_Feel_Rules]] 3 | `[ ]` |
+| SC-17 | **Lighthouse Point, 14 musuh:** jumlah & susunan | `IslandContentConfig.Islands.T2_Lighthouse.EnemyOrder` (`E01`–`E14`) | [[World_and_Enemies]] 2 "Lighthouse Point" | `[ ]` |
+| SC-18 | **Lighthouse Point, quest "Relight the Lighthouse"** → Lighthouse Keeper ikut, mercusuar menyala | `Guard.G01`, `Places.LanternStand`, `Model.LighthouseLamp_*` (apinya sewarna Beacon & menerangi sekitar). Butuh `SC-03`, `SC-16` | [[World_and_Enemies]] 2 "Lighthouse Point", [[Combat_Feel_Rules]] 3 | `[ ]` |
+| SC-19 | **Lighthouse Point, quest "The Silent Bell"** *(AI, menunggu persetujuan user)* → Bell Ringer ikut | `Guard.G02`, `Places.BellClapper`, `Places.FogBell`, `Model.FogBell_Bronze` | [[World_and_Enemies]] 2 "Lighthouse Point" | `[ ]` |
 
 ## Shared / Lintas Place
 

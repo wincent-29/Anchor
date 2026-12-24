@@ -66,6 +66,7 @@
 | Angka per layer | `World/LayerValue` |
 | Undian isi container atau jatuhan | `World/LootRoller` |
 | Titik spawn pulau, laut kosong | `World/IslandSpots` (`containerKinds` = jenis container yang boleh di titik itu; di bawah atap tanpa pohon buah), `World/SeaFinder` |
+| Api di pulau yang warnanya harus sama dengan Beacon | `World/BeaconTint` (mesh `_Ember`, Part `Fire<n>`; dipanggil `World/IslandLayout`) |
 | Model benda, tool, meriam, musuh | `World/PropFactory`, `World/ToolFactory`, `World/CannonFactory`, `Enemies/EnemyFactory` |
 | Tulisan melayang di atas benda | `World/WorldLabel.create` |
 | Area terbuka yang dibeli di Fortress, isinya bertambah tiap level | `World/BuildArea.create(nama, level, titik, ukuran, warna)` |

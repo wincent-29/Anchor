@@ -1,18 +1,18 @@
 # Bentuk khas Lighthouse Point (tema Birch Meadow): mercusuar tua yang mati, pondok penjaga, kuil api, Boathouse, lonceng kabut, Oil House.
 # Tanpa kemewahan (Tipe 2, user 2026-12-24): plester kusam & mengelupas, kayu pucat, besi. Dijalankan oleh island_model.py. Tanpa tekstur baru.
-# Kontrak nama mesh yang digerakkan script (vault World_and_Enemies 2 "Lighthouse Point"): FlameLantern_*, LighthouseLamp_Metal, AlarmBell_Metal.
+# Kontrak nama mesh yang digerakkan script (vault World_and_Enemies 2 "Lighthouse Point"): FlameLantern_*, LighthouseLamp_*, FogBell_Bronze. Bahan Ember = bagian yang menyala; di game Neon sewarna BeaconConfig.Color (World/BeaconTint).
 CELL=(62,53)
 def tex_(n,g):MATS[n]=mat(g,0);MATS[n].name=n
-for n_,g_ in(('Metal','ShipTrim'),('Canvas','Cloth'),('Hull','ShipWood'),('Plaster','Plaster'),('Band','Plaster'),('Stone','FortStone'),('Soil','Sand')):tex_(n_,g_)
+for n_,g_ in(('Metal','ShipTrim'),('Canvas','Cloth'),('Hull','ShipWood'),('Plaster','Plaster'),('Band','Plaster'),('Stone','FortStone'),('Soil','Sand'),('Bronze','ShipTrim'),('Ember','Cloth')):tex_(n_,g_)
 EXTRA_SCALE.update(Plaster=9.,Band=9.,Stone=13.,Soil=12.)   # panjang satu ubin tekstur (stud)
-THEMES[ID]=dict(Rock='Rock',tint=dict(Rock=(.93,.93,.94),RockDark=(.70,.68,.68),Grass=(1,1,1),Sand=(.96,.95,.95),Bark=(.86,.82,.76),Wood=(.80,.78,.74),Hull=(.78,.75,.70),Canvas=(.80,.80,.80),Plaster=(.93,.91,.86),Band=(.62,.36,.29),Stone=(.92,.89,.83),Soil=(.40,.32,.25)))
+THEMES[ID]=dict(Rock='Rock',tint=dict(Rock=(.93,.93,.94),RockDark=(.70,.68,.68),Grass=(1,1,1),Sand=(.96,.95,.95),Bark=(.86,.82,.76),Wood=(.80,.78,.74),Hull=(.78,.75,.70),Canvas=(.80,.80,.80),Plaster=(.93,.91,.86),Band=(.62,.36,.29),Stone=(.92,.89,.83),Soil=(.40,.32,.25),Bronze=(.59,.38,.19),Ember=(.24,.88,.92)))
 i_=bpy.data.images.load(f'{TX}AmberGrass_Color.png');i_.colorspace_settings.name='sRGB'
 for n_ in MATS['Grass'].node_tree.nodes:
     if n_.type=='TEX_IMAGE' and n_.image.colorspace_settings.name=='sRGB':n_.image=i_
 DECOR_LIBS['BirchMeadow']=['Birch%s_Birch%s'%(n,g) for n in('Tall','Clump','Oak','Grass','Flower','Shrub') for g in('Bark','Leaf')]
 exec(open(f'{AV[1]}/wood_kit.py',encoding='utf8').read())
 exec(open(f'{AV[1]}/camp_kit.py',encoding='utf8').read())
-HIDDEN_EXTRA|={'Post','ShedRoof','LogPile','CampLog','BellFrame','Hearth','Crates','WarTable','Bunks','BoatRack','FishRack','Dais','Pillar','FirePedestal','RuinWall','LampPost','GardenBed'}   # sama dengan Core.Hidden; TowerWall, TowerBody, Lintel, HallWall, HallRoof punya inti terlihat
+HIDDEN_EXTRA|={'Post','ShedRoof','LogPile','CampLog','BellFrame','Hearth','Crates','WarTable','Bunks','BoatRack','FishRack','Dais','Pillar','FirePedestal','RuinWall','LampPost','GardenBed','SpiralStep','TowerFloor','Gallery','Railing','DomePost','LampStand','BellBase','BellPost'}   # sama dengan Core.Hidden; TowerWall, TowerColumn, TowerRoof, Lintel, HallWall, HallRoof punya inti terlihat
 FIRES=[]   # api native (ParticleEmitter): dicetak, disalin ke FIRES di generators/Island.luau
 def first(n):return next(b for b in BL if b['Name']==n)
 def masonry(k,W,ax,u0,u1,y0,y1,v0,v1,yaw,g='Stone',course=2.1,wide=4.0,ragged=0):   # tembok batu potong tak seragam; ax=0 sepanjang x lokal
@@ -31,84 +31,108 @@ def slab(k,g,P,d,s=None):   # poligon datar ditebalkan sejauh d
     P=[V(p) for p in P];Q=[p+d for p in P];c=sum(P,V())/len(P);quad(k,g,P,-d,s);quad(k,g,Q,d,s)
     for a,b,e,f in zip(P,P[1:]+P[:1],Q,Q[1:]+Q[:1]):quad(k,g,[a,b,f,e],(a+b)/2-c,s)
 # ---------- mercusuar ----------
-N_=16
-def tower():
-    B_=[b for b in BL if b['Name']=='TowerBody'];b=B_[0];o=V(b['Position']);R=rot(b['Yaw']);fl=next(q for q in BL if q.get('Label')=='Beacon Summit');fl=fl['Position'][1]+fl['Size'][1];o.y=fl
-    P=lambda a,r,y:o+R@V((math.sin(a)*r,y,-math.cos(a)*r));k=ks('TowerBase');r_=k.r   # a = 0: arah pintu
-    dO,dI=math.asin(3.0/12.4),math.asin(3.0/7.95);ang=lambda d:[d+(2*math.pi-2*d)*i/(N_-1) for i in range(N_)]
-    AO_,AI=ang(dO),ang(dI)   # titik 0 = tepi kanan pintu, titik N-1 = tepi kiri
+N_=20
+HT,STEP,RISE,TURN,START,LAND=43.2,72,.6,16,50,8   # sama dengan tools/island_lighthouse_point.py
+def tower():   # mercusuar yang bisa dinaiki: selubung meruncing, tangga putar batu mengelilingi kolom, balkon & ruang lampu terbuka
+    b=first('TowerColumn');o=V(b['Position']);R=rot(b['Yaw']);o.y+=.5;r_=random.Random(3)
+    P=lambda a,r,y:o+R@V((math.sin(a)*r,y,-math.cos(a)*r))   # a = 0: arah pintu
     out=lambda a:R@V((math.sin(a),0,-math.cos(a)))
+    ang=lambda d:[d+(2*math.pi-2*d)*i/(N_-1) for i in range(N_)]
+    AO_,AI=ang(math.asin(3.0/14.7)),ang(math.asin(3.0/10.0));RAD=lambda y:15.0-1.7*max(y,0)/HT
     def band(k,g,r0,r1,y0,y1,A,sign=1,door=False,flat=False):
         for i in range(N_):
             j=(i+1)%N_
             if i==N_-1 and door:continue
-            a,c=A[i],A[j]+(2*math.pi if j==0 else 0);m=(a+c)/2;s=SCALE[g];L0=a*11/s;L1=c*11/s
-            k.face(g,[P(a,r0,y0),P(c,r0,y0),P(c,r1,y1),P(a,r1,y1)],[(L0,y0/s),(L1,y0/s),(L1,(y1+abs(r1-r0)*(flat))/s),(L0,(y1+abs(r1-r0)*(flat))/s)],(UP*(1 if sign>0 else -1) if flat else out(m)*sign))
-    OUT_=[(-1.2,13.5,'Stone'),(2.7,13.25,'Stone'),(3.1,12.65,'Stone'),(9.6,12.35,'Plaster'),(15,12.05,'Plaster')]
+            a,c=A[i],A[j]+(2*math.pi if j==0 else 0);m=(a+c)/2;s=SCALE[g];q=max(r0,r1);e=abs(r1-r0) if flat else 0
+            k.face(g,[P(a,r0,y0),P(c,r0,y0),P(c,r1,y1),P(a,r1,y1)],[(a*q/s,y0/s),(c*q/s,y0/s),(c*q/s,(y1+e)/s),(a*q/s,(y1+e)/s)],(UP*sign if flat else out(m)*sign))
+    k=ks('TowerBase');OUT_=[(-1.2,16.1,'Stone'),(2.7,15.85,'Stone'),(3.1,RAD(3.1),'Stone'),(9.6,RAD(9.6),'Plaster'),(14,RAD(14),'Plaster')]
     for (y0,r0,_),(y1,r1,g) in zip(OUT_,OUT_[1:]):band(k,g,r0,r1,y0,y1,AO_,1,y1<=9.6)
-    IN_=[(-1.2,7.95),(9.6,7.95),(14.6,7.95)]
-    for (y0,r0),(y1,r1) in zip(IN_,IN_[1:]):band(k,'Stone',r0,r1,y0,y1,AI,-1,y1<=9.6)
-    for e,i in((1,0),(-1,N_-1)):   # kusen batu di tebal tembok
-        for (y0,r0,_),(y1,r1,_) in zip(OUT_[:3],OUT_[1:4]):quad(k,'Stone',[P(AO_[i],r0,y0),P(AO_[i],r1,y1),P(AI[i],7.95,y1),P(AI[i],7.95,y0)],R@V((-e,0,0)))
-        for y0,y1 in((-.4,2.2),(2.25,4.6),(4.65,7.2),(7.25,9.6)):w=1.5+.5*(round(y0)%2);stone(k,o+R@V((e*(2.84+w/2),(y0+y1)/2,-12.7)),b['Yaw'],(w/2,(y1-y0)/2,.95),.18,'Stone')
-    quad(k,'Stone',[P(AO_[0],12.35,9.6),P(AO_[-1],12.35,9.6),P(AI[-1],7.95,9.6),P(AI[0],7.95,9.6)],-UP)
-    stone(k,o+R@V((0,10.55,-12.6)),b['Yaw'],(5.2,.95,1.0),.2,'Stone')
-    stone(k,o+R@V((0,-.05,-13.4)),b['Yaw'],(3.9,.32,2.0),.1,'Stone')
-    # ruang bawah: lantai batu, langit-langit papan, tangga putar yang runtuh (mulai di atas kepala)
-    disc=[P(2*math.pi*i/N_+.2,8.3,.14) for i in range(N_)];quad(k,'Stone',disc,UP)
-    k=ks('TowerRoom');n=8
-    for i in range(n):
-        x=-7.9+15.8*(i+.5)/n;l=2*math.sqrt(max(8.15**2-max(abs(x)-1,0)**2,1));k.box(o+R@V((x,14.55,0)),R@V((0,0,1)),R@V((1,0,0)),l,15.8/n-.06,.4,r_.choice((0,1,5,6)),'Wood',ch=.05)
-    for x in(-4,0,4):k.beam(o+R@V((x,13.8,-math.sqrt(63-x*x))),o+R@V((x,13.8,math.sqrt(63-x*x))),1.0,1.1,6,'Wood',ch=.1)
-    for i in range(7):   # anak tangga batu yang tersisa
-        a=1.5+i*.36;y=8.9+i*.62;p=o+R@V((math.sin(a)*6.4,y,-math.cos(a)*6.4));stone(k,p,b['Yaw']-math.degrees(a),(1.15,.3,1.75-.35*(i==0)),.1,'Stone')
-    for a,q in((1.2,.6),(1.55,.45),(1.05,.35)):p=o+R@V((math.sin(a)*6.7,.14+q*.5,-math.cos(a)*6.7));stone(k,p,q*100,(q*1.2,q*.6,q),.12,'Stone')   # bongkah tangga yang jatuh
-    lantern(k,o+R@V((0,11.2,0)))
-    # badan: plester kusam, satu pita merah pudar (tanda siang hari), kaki & jendela batu
-    k=ks('TowerShaft');A=[2*math.pi*i/N_+AO_[0] for i in range(N_)];rad=lambda y:12.05-4.4*((y-15)/35)**.82
-    # sambungan ruang bawah -> badan: titiknya sama (AO_ hampir rata), ditutup pita batu
-    Y=[15,20,25.5,31,36.5,40,45,50.6]
-    for y0,y1 in zip(Y,Y[1:]):band(k,'Band' if 25<y0<36 else 'Plaster',rad(y0),rad(y1),y0,y1,A)
-    def hoop(k,g,y,r,h,d):   # pita menonjol
+    for y0,y1 in zip((-1.2,9.6,18,27,35),(9.6,18,27,35,HT)):band(ks('TowerBase' if y1<10 else 'TowerInside'),'Stone',10.0,10.0,y0,y1,AI,-1,y1<=9.6)
+    for e,i in((1,0),(-1,N_-1)):   # kusen batu
+        for (y0,r0,_),(y1,r1,_) in zip(OUT_[:3],OUT_[1:4]):quad(k,'Stone',[P(AO_[i],r0,y0),P(AO_[i],r1,y1),P(AI[i],10.0,y1),P(AI[i],10.0,y0)],R@V((-e,0,0)))
+        for y0,y1 in((-.4,2.2),(2.25,4.6),(4.65,7.2),(7.25,9.6)):w=1.5+.5*(round(y0)%2);stone(k,o+R@V((e*(2.84+w/2),(y0+y1)/2,-15.0)),b['Yaw'],(w/2,(y1-y0)/2,.95),.18,'Stone')
+    quad(k,'Stone',[P(AO_[0],RAD(9.6),9.6),P(AO_[-1],RAD(9.6),9.6),P(AI[-1],10.0,9.6),P(AI[0],10.0,9.6)],-UP)
+    stone(k,o+R@V((0,10.55,-15.0)),b['Yaw'],(5.2,.95,1.05),.2,'Stone');stone(k,o+R@V((0,-.05,-15.7)),b['Yaw'],(3.9,.32,2.0),.1,'Stone')
+    quad(k,'Stone',[P(2*math.pi*i/N_+.2,10.3,.14) for i in range(N_)],UP)
+    # ---- dalam: kolom, tangga putar, lampu
+    k=ks('TowerInside');n=12;C_=[2*math.pi*i/n for i in range(n)]
+    for y0,y1 in((-.5,11),(11,22),(22,33),(33,HT+.02)):
+        for i in range(n):
+            a,c=C_[i],C_[i]+2*math.pi/n;s=SCALE['Stone'];k.face('Stone',[P(a,4.15,y0),P(c,4.15,y0),P(c,4.15,y1),P(a,4.15,y1)],[(a*4.15/s,y0/s),(c*4.15/s,y0/s),(c*4.15/s,y1/s),(a*4.15/s,y1/s)],out((a+c)/2))
+    quad(k,'Stone',[P(a,4.15,HT+.02) for a in C_],UP)
+    def sector(k,g,a0,a1,r0,r1,y0,y1,nosing=0):   # anak tangga / lantai berbentuk juring
+        m=(a0+a1)/2;A=[a0,m,a1];s=SCALE[g];uv=lambda a,r:((math.sin(a)*r)/s,(math.cos(a)*r)/s)
+        for (a,c) in zip(A,A[1:]):
+            k.face(g,[P(a,r0,y1),P(c,r0,y1),P(c,r1,y1),P(a,r1,y1)],[uv(a,r0),uv(c,r0),uv(c,r1),uv(a,r1)],UP)
+            k.face(g,[P(a,r0,y0),P(c,r0,y0),P(c,r1,y0),P(a,r1,y0)],[uv(a,r0),uv(c,r0),uv(c,r1),uv(a,r1)],-UP)
+        for a,e in((a0,-1),(a1,1)):k.face(g,[P(a,r0,y0),P(a,r1,y0),P(a,r1,y1),P(a,r0,y1)],[(r0/s,y0/s),(r1/s,y0/s),(r1/s,y1/s),(r0/s,y1/s)],R@V((math.cos(a)*e,0,math.sin(a)*e)))
+    rad_=math.radians
+    for i in range(1,STEP+1):
+        c=START+TURN*(i-1);top=RISE*i;low=top<6.5;sector(ks('TowerStairs'+'ABCD'[(i-1)*4//STEP]),'Stone',rad_(c-8),rad_(c+8),4.12,10.12,-.3 if low else top-1.0,top+.02)
+    for i in range(0,LAND,2):c=START+TURN*(STEP+i);sector(ks('TowerTop'),'Stone',rad_(c-8),rad_(c+24),4.12,10.12,HT-1.0,HT+.02)
+    for a,y in((95,9.0),(200,22.5),(330,33.5)):   # lentera di dinding, setinggi 8 di atas anak tangganya
+        p=P(rad_(a),9.0,y);k=ks('TowerInside');k.beam(P(rad_(a),10.1,y+1.6),P(rad_(a),8.9,y+1.6),.3,.3,IRON,'Metal');lantern(k,p)
+    # ---- selubung luar: plester kusam, pita merah pudar, jendela celah
+    k=ks('TowerShaft');A=AO_;Y=[14,19,24,30,36,HT-.02]
+    for y0,y1 in zip(Y,Y[1:]):band(k,'Band' if 23<y0<33 else 'Plaster',RAD(y0),RAD(y1),y0,y1,A)
+    def hoop(k,g,y,r,h,d):
         band(k,g,r+d,r+d,y,y+h,A);band(k,g,r+d,r-.6,y+h,y+h,A,1,False,True);band(k,g,r-.6,r+d,y,y,A,-1,False,True)
-    hoop(k,'Stone',14.6,12.05,1.0,.5);hoop(k,'Stone',45.6,rad(46),.9,.32)
-    patches=((.9,18.6,1.7,1.5),(2.4,22.3,1.3,1.2),(4.1,17.6,2.0,1.3),(5.2,27.5,1.2,1.6),(3.2,33.6,1.3,1.1),(1.8,38.6,1.2,1.5),(1.0,43.2,1.1,1.1),(4.8,41.2,1.2,1.3),(2.9,7.2,1.5,1.4),(4.6,6.0,1.8,1.6),(1.6,11.6,1.4,1.2))   # plester mengelupas: batu di baliknya
-    for a,y,w,h in patches:
-        i=round((a-A[0])/(2*math.pi/N_)-.5);m=A[0]+(i+.5)*2*math.pi/N_;R0=rad(y) if y>15 else 12.65-(y-3.1)*.05;q=R0*math.cos(math.pi/N_);n=out(m);t=n.cross(UP);c=o+n*(q+.02)+UP*y;tilt=(UP-n*(.09 if y>15 else .04)).normalized();r=k.r
-        n_=k.r.choice((3,4,5));q_=k.r.uniform(1.5,2.1)   # bata tampak di balik plester: baris selang-seling, tepinya tak beraturan
+    hoop(k,'Stone',13.5,RAD(13.5),1.0,.5);hoop(k,'Stone',38.4,RAD(38.4),.9,.34)
+    face=lambda a:min(range(N_-1),key=lambda i:abs((A[i]+A[i+1])/2-a%(2*math.pi)))
+    def wall(a,y):i=face(a);m=(A[i]+A[i+1])/2;n=out(m);return m,n,n.cross(UP),o+n*(RAD(y)*math.cos((A[i+1]-A[i])/2))+UP*y
+    for a,y in((.9,18.0),(2.5,20.6),(4.2,16.8),(5.3,26.5),(3.3,31.8),(1.7,34.8),(4.8,36.0),(2.9,7.4),(4.6,6.2),(1.6,11.4)):   # plester mengelupas: bata di baliknya
+        m,n,t,c=wall(a,y);tilt=(UP-n*.04).normalized();n_=k.r.choice((3,4,5));q_=k.r.uniform(1.4,1.9)
         for e in range(n_):
             v=(e-(n_-1)/2)*.82;half=q_*math.sqrt(max(1-(v/(n_*.5))**2,.12))*k.r.uniform(.8,1.1);u=-half+k.r.uniform(0,.3)
             while u<half-.35:
                 ww=min(k.r.uniform(.9,1.6),half-u+.2);stone(k,c+t*(u+ww/2)+tilt*v,-math.degrees(m)+b['Yaw'],(ww/2-.04,.38,.24+.06*((e+int(u*3))%2)),.1,'Stone');u+=ww
-    for i,(a,y) in enumerate(((.35,19.5),(3.4,24.2),(5.6,31.2),(1.9,29.6),(0,40.4),(3.7,42.0))):   # jendela celah
-        j=round((a-A[0])/(2*math.pi/N_)-.5);m=A[0]+(j+.5)*2*math.pi/N_;q=rad(y)*math.cos(math.pi/N_);n=out(m);t=n.cross(UP);tilt=(UP-n*.1).normalized();c=o+n*q+UP*y
-        k.box(c+n*.1,tilt,t,3.4,1.5,.7,IRON,'Metal',ch=.03)
-        for s in(-1,1):k.box(c+t*s*1.05+n*.12,tilt,t,4.0,.65,1.3,5,'Wood',ch=.08)
-        for s in(-1,1):stone(k,c+tilt*s*2.15+n*.1,-math.degrees(m)+b['Yaw'],(1.7,.36,.85),.12,'Stone')
-    # balkon
-    k=ks('Gallery');y=50.6
-    for i in range(N_):
-        a=A[i]+math.pi/N_;n=out(a);k.beam(o+n*7.0+UP*(y-2.7),o+n*10.0+UP*(y-.1),.9,.95,6,'Wood',ch=.1)
-    band(k,'Stone',10.9,10.9,y,y+.9,A);band(k,'Stone',10.9,4.6,y+.9,y+.9,A,1,False,True);band(k,'Stone',7.0,10.9,y,y,A,-1,False,True)
-    for i in range(N_):   # pagar besi, dua ruas sudah copot
-        a,c=A[i],A[(i+1)%N_];p,q=P(a,10.35,y+.8),P(c,10.35,y+.8);k.beam(p,p+UP*3.95,.32,.32,IRON,'Metal')
-        if i in(4,5):
-            if i==4:k.beam(p+UP*3.4,p.lerp(q,.8)+UP*1.6,.2,.2,IRON,'Metal')
-            continue
-        for h in(1.9,3.6):k.beam(p.lerp(q,.02)+UP*h,p.lerp(q,.98)+UP*h,.24,.24,IRON,'Metal')
-    # ruang lampu: dinding rendah, rangka besi, sebagian kaca hilang, atap kubah
-    y=51.5;band(k,'Plaster',5.7,5.6,y-.1,y+2.6,A);band(k,'Stone',5.95,5.95,y+2.6,y+3.1,A);band(k,'Stone',5.95,0.01,y+3.1,y+3.1,A,1,False,True);band(k,'Stone',5.6,5.95,y+2.6,y+2.6,A,-1,False,True)
-    G=[A[i] for i in range(0,N_,2)];t0,t1=y+3.0,y+11.2
-    for i,a in enumerate(G):
-        c=G[(i+1)%8];p,q=P(a,5.35,0),P(c,5.35,0);k.beam(p+UP*t0,p+UP*t1,.46,.46,IRON,'Metal')
-        for h in(t0+.35,(t0+t1)/2,t1-.25):k.beam(p.lerp(q,.04)+UP*h,p.lerp(q,.96)+UP*h,.3 if h<t1-1 else .6,.3,IRON,'Metal')
-        if i in(1,3,4,6):   # kaca buram yang masih utuh, dua sisi
-            n=((p+q)/2-V((o.x,0,o.z)));n.y=0;n=n.normalized();lo,hi=(t0+.4,t1-.4) if i!=3 else (t0+.4,(t0+t1)/2)
-            u,w=p.lerp(q,.05),p.lerp(q,.95)
-            for e in(-1,1):k.face('Canvas',[v+n*e*.05 for v in(u+UP*lo,w+UP*lo,w+UP*hi,u+UP*hi)],[cuv(BLUE,0,.1),cuv(BLUE,3,.1),cuv(BLUE,3,.9),cuv(BLUE,0,.9)],n*e)
-    pr=[(0,t1-.3),(6.7,t1-.3),(6.9,t1+.15),(6.0,t1+.8),(4.9,t1+2.4),(3.2,t1+3.9),(1.2,t1+4.7),(1.1,t1+5.8),(1.5,t1+6.0),(1.2,t1+7.0),(0,t1+7.3)]
-    k.lathe(tuple(o),pr,N_,IRON,smooth=False);top=o+UP*(t1+7.0);k.beam(top,top+UP*5,.28,.28,IRON,'Metal');X=(R@V((1,0,0)));k.beam(top+UP*3.4-X*2.2,top+UP*3.4+X*2.2,.24,.24,IRON,'Metal');k.box(top+UP*3.4+X*2.4,X,UP,1.4,1.3,.48,IRON,'Metal',ch=.02,taper=.3);k.box(top+UP*3.4-X*2.3,X,UP,1.2,1.0,.48,IRON,'Metal',ch=.02)
-    k=ks('LighthouseLamp');k.lathe(tuple(o+UP*(t0+.05)),[(0,0),(1.5,0),(1.5,.3),(.5,.7),(.45,2.4),(1.7,2.9),(2.2,3.7),(1.9,3.7),(1.4,3.2),(0,3.1)],10,1)
+    for a,y in((.45,20.5),(3.7,24.6),(5.8,30.5),(2.0,28.0),(3.1,40.6-3.4)):
+        m,n,t,c=wall(a,y);tilt=(UP-n*.04).normalized();k.box(c+n*.1,tilt,t,3.4,1.5,.7,IRON,'Metal',ch=.03)
+        for s in(-1,1):k.box(c+t*s*1.05+n*.12,tilt,t,4.0,.65,1.3,5,'Wood',ch=.08);stone(k,c+tilt*s*2.15+n*.1,-math.degrees(m)+b['Yaw'],(1.7,.36,.85),.12,'Stone')
+    # ---- balkon
+    k=ks('Gallery');y=HT;E=[2*math.pi*(i+.5)/20 for i in range(20)]
+    for i in range(20):n=out(2*math.pi*i/20);k.beam(o+n*12.6+UP*(y-4.2),o+n*16.6+UP*(y-1.1),1.0,1.05,6,'Wood',ch=.1)
+    G=[2*math.pi*(i-.5)/20 for i in range(20)]
+    band(k,'Stone',17.6,17.6,y-1.0,y-.1,G);band(k,'Stone',17.6,9.95,y-.1,y-.1,G,1,False,True);band(k,'Stone',12.8,17.6,y-1.0,y-1.0,G,-1,False,True)
+    for i in range(20):   # pagar besi; kolisinya balok Railing + penghalang tak terlihat
+        p,q=P(G[i],17.0,y),P(G[(i+1)%20],17.0,y);k.beam(p,p+UP*4.35,.34,.34,IRON,'Metal')
+        for h in(2.1,4.0):k.beam(p.lerp(q,.02)+UP*h,p.lerp(q,.98)+UP*h,.24,.24,IRON,'Metal')
+    # ---- ruang lampu terbuka: tiang & kubah
+    D_=[math.radians(36*i+18) for i in range(10)]
+    for a in D_:
+        p=P(a,11.6,0);k.beam(p+UP*(y-.2),p+UP*(y+11.4),.95,.95,IRON,'Metal',w=out(a));k.box(p+UP*(y+.45),UP,out(a),.9,1.5,1.5,IRON,'Metal',ch=.1)
+    for i in range(10):p,q=P(D_[i],11.6,y+11.0),P(D_[(i+1)%10],11.6,y+11.0);k.beam(p.lerp(q,.03),p.lerp(q,.97),.8,.5,IRON,'Metal')
+    t1=y+11.4;c=V((o.x,o.y,o.z))
+    k.lathe(tuple(c),[(0,t1),(13.6,t1),(13.8,t1+.55),(12.4,t1+1.5),(10.6,t1+3.9),(7.6,t1+6.2),(3.4,t1+7.7),(2.2,t1+7.9),(2.1,t1+9.6),(2.7,t1+9.8),(2.0,t1+11.2),(0,t1+11.7)],20,IRON,smooth=False)
+    top=o+UP*(t1+11.4);k.beam(top,top+UP*5.4,.32,.32,IRON,'Metal');X=R@V((1,0,0));q=top+UP*3.6;k.beam(q-X*2.6,q+X*2.6,.26,.26,IRON,'Metal');k.box(q+X*2.8,X,UP,1.6,1.4,.5,IRON,'Metal',ch=.02,taper=.3);k.box(q-X*2.7,X,UP,1.4,1.1,.5,IRON,'Metal',ch=.02)
+    # ---- lampu: mangkuk api di atas kolom, padam sampai quest selesai (Ember = bara; script yang menyalakan)
+    k=ks('LighthouseLamp');stone(k,o+UP*(y+.5),b['Yaw'],(2.25,.6,2.25),.2,'Stone');stone(k,o+UP*(y+1.9),b['Yaw'],(1.5,.95,1.5),.25,'Stone');z=y+2.8
+    k.lathe(tuple(o+UP*z),[(0,0),(1.4,0),(2.4,.7),(2.9,1.8),(3.05,1.9),(2.65,1.9),(2.3,1.4),(0,1.3)],12,IRON,smooth=False)
+    for i in range(8):e=out(i*.785);k.beam(o+e*2.8+UP*(z+1.6),o+e*3.1+UP*(z+3.2),.3,.3,IRON,'Metal')
+    for i in range(7):a=i*2.4;q=.6*math.sqrt(i);k.box(o+out(a)*q+UP*(z+1.6+.2*(1.6-q)),out(a*1.7)+UP*.2,UP,1.1,.8,.75,6,'Wood',ch=.14)
+    PLACES['LampFire']=o+UP*(z+2.0)
+PLACES={}
+def fogbell():   # lonceng kabut besar di pusat pulau
+    b=first('BellBase');W=local(b);o=W(0,0,0);y=.5;R=rot(b['Yaw']);X,Z_=R@V((1,0,0)),R@V((0,0,1));k=ks('FogBellHouse');w=b['Size'][0]
+    for i in range(4):
+        for j in range(4):c=w/4;stone(k,W(-w/2+c*(i+.5),.42,-w/2+c*(j+.5)),b['Yaw'],(c/2-.05,.88,c/2-.05),.16,'Stone')
+    P_=[q for q in BL if q['Name']=='BellPost']
+    for q in P_:
+        p=V(q['Position']);h=q['Size'][1];k.beam(p+UP*.6,p+UP*(h+.4),1.9,1.9,5,'Wood',w=X,ch=.25);k.box(p+UP*1.6,UP,X,1.7,2.7,2.7,6,'Wood',ch=.25)
+        for d in(X if (o-p).dot(X)>0 else -X,Z_ if (o-p).dot(Z_)>0 else -Z_):k.beam(p+UP*(h-4.6)+d*.6,p+UP*(h-.6)+d*4.4,.85,.8,6,'Wood')
+    for s in(-1,1):k.beam(W(-7.4,y+15.1,s*6),W(7.4,y+15.1,s*6),1.4,1.4,5,'Wood',w=UP,ch=.15);k.beam(W(s*6,y+13.95,-7.2),W(s*6,y+13.95,7.2),1.3,1.2,6,'Wood',w=UP,ch=.15)
+    k.beam(W(-7.0,y+14.0,0),W(7.0,y+14.0,0),1.9,1.9,6,'Wood',w=UP,ch=.3)
+    for s in(-1,1):k.box(W(s*1.5,y+13.6,0),UP,X,2.9,.6,2.3,IRON,'Metal',ch=.1)
+    q=min(roofs('ShedRoof'),key=lambda q:(q[0]-V((o.x,0,o.z))).length);slope(k,*q,'shingle')
+    _,_,_,hx,hz,ye,yr=q;u=V((o.x,0,o.z))
+    k.beam(u-X*(hx-.4)+UP*(yr-.55),u+X*(hx-.4)+UP*(yr-.55),.8,.9,6,'Wood')
+    k.box(q[0]+UP*(yr+.72),X,Z_,2*hx+1.0,2.4,1.5,6,'Wood',ch=.35)
+    for x in(-hx+1.7,hx-1.7):k.beam(u+X*x-Z_*(hz-.9)+UP*(ye+1.0),u+X*x+Z_*(hz-.9)+UP*(ye+1.0),.9,.8,6,'Wood');k.beam(u+X*x+UP*(ye+1.4),u+X*x+UP*(yr-.6),.7,.7,5,'Wood')
+    k=ks('FogBell');c=W(0,y+7.4,0)
+    k.lathe(tuple(c),[(0,4.4),(1.5,4.2),(2.0,2.6),(2.5,1.0),(3.0,0),(3.35,0),(3.45,.35),(3.0,1.1),(2.6,2.4),(2.35,3.9),(1.9,4.7),(1.0,5.1),(0,5.15)],16,1,'Bronze')
+    for yy,rr in((.95,3.12),(3.5,2.48)):k.lathe(tuple(c+UP*yy),[(rr-.35,0),(rr+.12,0),(rr+.12,.34),(rr-.35,.34)],16,1,'Bronze',False)
+    k.box(c+UP*5.5,UP,X,1.1,1.3,.7,1,'Bronze',ch=.15)   # tanpa pemukul: BellClapper dicari di quest
+    k=ks('FogBellHouse');rope(k,W(4.5,y+13.2,-4.3),W(4.5,y+3.2,-4.3),0,.16);k.box(W(4.5,y+2.8,-4.3),UP,X,1.0,.42,.42,CREAM,'Canvas',ch=.1)
 # ---------- pondok penjaga ----------
 def cottage():
     H_=[b for b in BL if b['Name']=='HallWall'];o_,X,Z_,hx,hz,ye,yr=roofs('HallRoof')[0];f=ye-13.2;o=V((o_.x,f,o_.z));yaw=H_[0]['Yaw'];W=lambda x,y,z:o+X*x+Z_*z+UP*y;k=ks('Cottage');r=k.r
@@ -191,10 +215,10 @@ def pedestal(k,b):   # tungku api abadi: undakan batu, mangkuk besi, bara; lente
     stone(k,W(0,y+1.5,0),yaw,(1.55,1.55,1.55),.3,'Stone');y+=3.0;stone(k,W(0,y+.3,0),yaw,(2.1,.35,2.1),.16,'Stone');y+=.6
     c=W(0,y,0);k.lathe(tuple(c),[(0,0),(1.5,0),(2.5,.7),(3.0,1.9),(3.15,2.0),(2.75,2.0),(2.4,1.5),(0,1.4)],12,IRON,smooth=False)
     for i in range(8):a=i*.785;e=V((math.cos(a),0,math.sin(a)));k.beam(c+e*2.95+UP*1.7,c+e*3.3+UP*3.4,.3,.3,IRON,'Metal')
-    for i in range(11):a=i*2.4;q=.55*math.sqrt(i);k.box(c+V((math.cos(a)*q,1.75+.35*(1.9-q),math.sin(a)*q)),V((math.cos(i),.2,math.sin(i))),UP,1.0,.75,.7,(RED,OCHRE,OCHRE)[i%3],'Canvas',ch=.14)
-    LAMPS.append(c+UP*3.4);FIRES.append(c+UP*3.0)
+    for i in range(11):a=i*2.4;q=.55*math.sqrt(i);k.box(c+V((math.cos(a)*q,1.75+.35*(1.9-q),math.sin(a)*q)),V((math.cos(i),.2,math.sin(i))),UP,1.0,.75,.7,0,'Ember',ch=.14)
+    FIRES.append(c+UP*3.0)
     for s in(-1,1):k.beam(W(0,y-.6,s*1.4),W(0,y-.2,s*4.3),.32,.32,IRON,'Metal')
-    k=ks('FlameLantern');p=W(0,y-2.2,-4.1);lantern(k,p,False);k.box(p,UP,X,.8,.9,.9,OCHRE,'Canvas',ch=.05)
+    k=ks('FlameLantern');p=W(0,y-2.2,-4.1);lantern(k,p,False);k.box(p,UP,X,.95,.94,.94,0,'Ember',ch=.05)
 # ---------- kawasan ----------
 def ruin(k,b):
     W,X,Z_,w,h,d=frame(b);ax=0 if w>d else 1;L,D=max(w,d),min(w,d);masonry(ks('OilHouse'),W,ax,-L/2+.02,L/2-.02,.1,h,-D/2,D/2,b.get('Yaw'),'Stone',2.0,3.6,3.2)
@@ -230,8 +254,10 @@ def ground():   # tinggi lantai bila seluruh lingkaran jari-jari q datar; None d
         return H_[0]
     return f
 def works():   # atap gubuk, jalan setapak kuil -> puncak, api, cetak titik lampu
-    for q in roofs('ShedRoof'):shed(ks('BoatShed'),q,'shingle',near(q,'Post',20));lantern(ks('BoatShed'),q[0]+UP*(q[5]-3.4))
-    k=ks('Trail');G=ground();r=random.Random(8);P_=[(113,79),(112,46),(106,16),(102,-9),(89,-13),(78,-28),(62,-31),(59,-12),(61,20)];n=0;last=[]
+    for q in roofs('ShedRoof'):
+        if q[3]<12:continue   # atap lonceng: fogbell()
+        shed(ks('BoatShed'),q,'shingle',near(q,'Post',20));lantern(ks('BoatShed'),q[0]+UP*(q[5]-3.4))
+    k=ks('Trail');G=ground();r=random.Random(8);P_=[(113,79),(112,46),(106,16),(102,-9),(89,-13),(78,-28),(62,-31),(59,-12),(61,20),(50,18),(40,8),(6,-18),(-28,-23),(-50,-20),(-57,-9),(-60,-30),(-82,-38),(-104,-40),(-102,-50),(-86,-60)];n=0;last=[]
     for (x0,z0),(x1,z1) in zip(P_,P_[1:]):
         L=math.dist((x0,z0),(x1,z1));m=int(L/3.7)
         for i in range(m):
@@ -239,14 +265,14 @@ def works():   # atap gubuk, jalan setapak kuil -> puncak, api, cetak titik lamp
             if y is None or any(math.dist((x,z),q)<3.7 for q in last):continue
             last.append((x,z))
             stone(k,(x,y+.02,z),math.degrees(math.atan2(x1-x0,z1-z0))+r.uniform(-20,20),(r.uniform(1.4,2.0),.17+.04*(i%2),r.uniform(1.0,1.4)),.1,'Rock');n+=1
-    print('SETAPAK',n);f=lambda Q:[tuple(round(q,1) for q in p) for p in Q];print('ANCHOR lampu',f(LAMPS));print('ANCHOR api',f(FIRES))
+    print('SETAPAK',n);f=lambda Q:[tuple(round(q,1) for q in p) for p in Q];print('ANCHOR lampu',f(LAMPS));print('ANCHOR api',f(FIRES),'lampu mercusuar',f([PLACES['LampFire']]))
 def bare(k,b):crag(ks('Peak') if b['Name']=='Peak' else k,b,b['Position'][1]+b['Size'][1]+.02,'RockDark' if b['Tone']=='RockDark' else 'Rock',False)
 none=lambda k,b:None
-for n_ in('Post','ShedRoof','HallWall','HallRoof','TowerWall','TowerBody','Lintel'):SPECIAL[n_]=none
-SPECIAL.update(Ramp=slip,Peak=bare,Boulder=bare,BellFrame=bell,Hearth=hearth,WarTable=wartable,Bunks=bed,Crates=crates,BoatRack=boatrack,FishRack=fishrack,LogPile=lambda k,b:logpile(ks('Piles'+area(V(b['Position']))),b),CampLog=camplog,Dais=dais,Pillar=pillar,FirePedestal=pedestal,RuinWall=ruin,GardenBed=garden,LampPost=lamppost)
-FINISH[:0]=[tower,cottage,shrine,works]
-VIEWS=[((150,62,-190),(5,18,10),24),((60,24,-40),(-10,30,12),20),((160,22,150),(110,8,92),20),((84,13,70),(120,8,98),17),((-98,20,-6),(-62,14,20),20),((-20,22,-34),(-22,40,22),18),((-190,22,-20),(-140,8,14),22),((-150,18,150),(-100,8,108),22),
-    ((108,20,-124),(138,6,-78),20),((-140,20,-130),(-100,4,-96),20),((-15.5,18.5,18.6),(-26,18,24.5),14),((-60.5,15,11),(-70,12,23),14),((112,16,30),(40,26,0),20),((0,250,-40),(0,0,0),22),((-40,74,-14),(-21,66,22),20),((-190,70,190),(0,14,0),24)]
+for n_ in('Post','ShedRoof','HallWall','HallRoof','TowerWall','TowerColumn','TowerRoof','Lintel','SpiralStep','TowerFloor','Gallery','Railing','DomePost','LampStand','BellBase','BellPost'):SPECIAL[n_]=none
+SPECIAL.update(Ramp=slip,Peak=bare,Boulder=bare,Hearth=hearth,WarTable=wartable,Bunks=bed,Crates=crates,BoatRack=boatrack,FishRack=fishrack,LogPile=lambda k,b:logpile(ks('Piles'+area(V(b['Position']))),b),CampLog=camplog,Dais=dais,Pillar=pillar,FirePedestal=pedestal,RuinWall=ruin,GardenBed=garden,LampPost=lamppost)
+FINISH[:0]=[tower,fogbell,cottage,shrine,works]
+VIEWS=[((150,62,-190),(5,18,10),24),((58,24,-34),(-6,28,10),18),((160,22,150),(110,8,92),20),((84,13,70),(120,8,98),17),((-98,20,-6),(-62,14,20),20),((52,18,-22),(24,18,-7),18),((-60,24,-150),(-112,12,-97),20),((-168,24,-40),(-112,12,-97),20),
+    ((-13,19,18),(-22,22,24),13),((-22,40,12),(-14,34,20),13),((-28,58.5,9),(-14,60,24),13),((-45,75,-20),(-16,62,18),20),((-104,30,-104),(120,14,98),24),((0,250,-40),(0,0,0),22),((40,58,60),(-15,58,18),20),((-190,70,190),(0,14,0),24)]
 _shots=shots
 def shots(name,cams,**kw):   # CAMS = nomor sudut (heksadesimal)
     for i,p in enumerate(LAMPS):   # perkiraan PointLight di game

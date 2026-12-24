@@ -103,6 +103,7 @@ Pembanding: Fortress 200 × 200. Pelat tepi air menjorok paling jauh ±20 stud d
 - **Pagar rapat ke bibir teras** (menutup sampai `0,1` di luarnya), supaya tidak ada strip sempit di belakangnya.
 - **Bangunan yang dimasuki:** dinding & atap jangan masuk `Core.Hidden`, langit-langit mesh di bawah inti atap (`RampDrop` 1,2), dan beri lampu lewat `LIGHTS` di `generators/Island.luau`.
 - Kayu, tali, dan tumpukan gelondong: pakai `source/wood_kit.py`. Atap, gubuk, tungku, meja, peti, lentera, perahu: `source/camp_kit.py`.
+- **Tangga putar yang terbukti bisa dijalani pemain & musuh** (Lighthouse Point): anak setinggi 0,6 stud tiap 16°, lebar 6 stud, ruang kepala ≥ 7 stud. Dua lantai tidak terbaca `check()`, jadi uji di Play dengan jalur asli.
 - **Titik di bawah atap** (BUG-010): titik isi membawa tinggi lantainya dari Plan. Sesudah memasang pulau berbangunan, bandingkan `IslandSpots.list` dengan `Position.Y` Plan di Play: selisih wajib 0.
 
 ## 5. Showcase Bawah Laut

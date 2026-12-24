@@ -25,7 +25,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 - **Dasar laut & pesisir** terpasang di Main Game ([[System_Notes]] "Dasar laut & pesisir"), dan **Terrain Water Roblox dihapus di kedua place** (BUG-006; jangan diisi lagi). Menunggu penilaian user; Main Game perlu **Save Place** (`IslandFoot` rev 3).
 - **Arcane Staff** hanya di Magic Lab (`src/magiclab`, `magiclab.project.json`), jangan dipasang ke Main Game. Resep: [[Animation_VFX_SFX_Workflow]] 9.
 - **Cutlass + Slash Dash** (tombol `R`) = senjata bawaan T1; di pulau mulai T2. **Shovel hanya menggali.**
-- **Pantai Fortress & Lobby = pelat pasir bertingkat seperti pulau**, batu Fortress = batu alam (2026-12-24), menunggu penilaian user & **Save Place di kedua place**.
+- **Pantai Fortress & Lobby = pelat pasir bertingkat seperti pulau**, batu Fortress & Lobby = batu alam (2026-12-24), menunggu penilaian user & **Save Place di kedua place**.
 - Fortress mulai **terbengkalai** dan berganti ke versi bersih saat Beacon-nya menyala ([[System_Notes]] "Fortress terbengkalai"). Menunggu penilaian user.
 - **Monolith Beacon** terpasang ([[System_Notes]] "Beacon / monolith").
 - Semua model wajib lolos `source/zfight.py` ([[World_Art_Rules]] 1.1); model Lobby & kapal belum diperiksa. **Fortress & Three Palms digeser user di `Workspace.Design` Main Game dan langsung terpakai saat Play** (2026-12-24, place `design` tidak dipakai lagi); bila user bilang **"sync"** atau agen mau mengubah `Config/Plans`, ikuti [[Rojo_and_MCP_Workflow]] 5. Meriam, Merchant, dan tiang bangunan masih greybox.

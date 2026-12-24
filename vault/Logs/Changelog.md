@@ -9,6 +9,7 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Tipe:** revisi model 3D di kedua place, menunggu penilaian user (diubah: `source/island.py`, `source/fortress.py`, `generators/Fortress.luau`). ID aset: [[Asset_Pipeline]].
 - **Keputusan user:** pantai Lobby masih terbaca marmer, disamakan dengan pantai pulau; enam batu kotak Fortress diganti batu alam.
 - **Lobby:** 28 lempeng batu rendah di tepi laut jadi satu hamparan pasir bertingkat (3,2 / 2,7 / 2,0 / 1,0). **Hanya ada di Studio (perlu Save Place):** 28 `Collider_Rock` menjadi `Collider_Sand` dengan tinggi baru, 3 kolisi petak pasir lama dibuang. Dermaga batu, plaza, dan tangga tetap.
+- **Susulan (user):** 27 batu kotak Lobby jadi batu alam bertudung rumput (`N()`/`rocks()`); kolisinya tetap kotak. Pipi tangga & plaza tetap, karena bangunan. Model Lobby 11 → 35 ribu segitiga, 60 FPS di PC.
 - **Teruji (Play 1 pemain):** Lobby: 0 error skrip, berjalan di pantai timur & barat, tidak ada tanaman melayang. Fortress: 0 permukaan bertumpuk, batunya dilihat di dua sudut. **Belum:** HP, tumpukan lama di model Lobby selain pantai.
 
 ## 2026-12-24 — Pantai Fortress Disamakan dengan Pulau Lain

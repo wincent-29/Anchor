@@ -24,28 +24,61 @@ local function themed(changes: { [string]: Color3 }): { [string]: Color3 }
 	return result
 end
 
+-- Hutan Berkabut: batu tulis gelap, rumput lumut, pasir lembap.
+local MISTY_FOREST = themed({
+	Rock = Color3.fromRGB(108, 114, 110),
+	RockLight = Color3.fromRGB(126, 132, 126),
+	RockDark = Color3.fromRGB(82, 88, 87),
+	Path = Color3.fromRGB(150, 134, 108),
+	Sand = Color3.fromRGB(196, 180, 144),
+	Grass = Color3.fromRGB(74, 108, 58),
+	Trunk = Color3.fromRGB(86, 64, 48),
+	TrunkMoss = Color3.fromRGB(84, 104, 58),
+	Leaves = Color3.fromRGB(48, 86, 56),
+	Canvas = Color3.fromRGB(188, 176, 146), -- kain tenda
+	CanvasDark = Color3.fromRGB(120, 104, 82),
+})
+
 return {
 	Plans = {
 		T1_Palms = require(script.Parent.Plans.ThreePalmsPlan),
 		T1_MossyHollow = require(script.Parent.Plans.MossyHollowPlan),
+		T1_OldCampsite = require(script.Parent.Plans.OldCampsitePlan),
+		T1_VerdantGorge = require(script.Parent.Plans.VerdantGorgePlan),
 	} :: { [string]: any },
-	Names = { T1_Palms = "Three Palms", T1_MossyHollow = "Mossy Hollow" } :: { [string]: string }, -- nama tombol di panel DEV
+	Names = {
+		T1_Palms = "Three Palms",
+		T1_MossyHollow = "Mossy Hollow",
+		T1_OldCampsite = "Old Campsite",
+		T1_VerdantGorge = "Verdant Gorge",
+	} :: { [string]: string }, -- nama tombol di panel DEV
 	Tones = tones, -- bawaan semua pulau
 	IslandTones = {
-		-- Hutan Berkabut: batu tulis gelap, rumput lumut, pasir lembap.
-		T1_MossyHollow = themed({
-			Rock = Color3.fromRGB(108, 114, 110),
-			RockLight = Color3.fromRGB(126, 132, 126),
-			RockDark = Color3.fromRGB(82, 88, 87),
-			Path = Color3.fromRGB(150, 134, 108),
-			Sand = Color3.fromRGB(196, 180, 144),
-			Grass = Color3.fromRGB(74, 108, 58),
-			Trunk = Color3.fromRGB(86, 64, 48),
-			TrunkMoss = Color3.fromRGB(84, 104, 58),
-			Leaves = Color3.fromRGB(48, 86, 56),
+		T1_MossyHollow = MISTY_FOREST,
+		T1_OldCampsite = MISTY_FOREST,
+		-- Ngarai Hijau: tebing pucat, dasar sungai terang, hutan hijau cerah. *(AI)*
+		T1_VerdantGorge = themed({
+			Rock = Color3.fromRGB(196, 176, 156),
+			RockLight = Color3.fromRGB(214, 196, 178),
+			RockDark = Color3.fromRGB(142, 122, 108),
+			Path = Color3.fromRGB(176, 158, 124),
+			Sand = Color3.fromRGB(212, 200, 178),
+			Grass = Color3.fromRGB(92, 150, 58),
+			Trunk = Color3.fromRGB(112, 86, 62),
+			Leaves = Color3.fromRGB(78, 146, 54),
+			Water = Color3.fromRGB(120, 168, 176),
+			Keg = Color3.fromRGB(168, 58, 44), -- barrel mesiu
+			Tarp = Color3.fromRGB(120, 104, 78),
 		}),
 	} :: { [string]: { [string]: Color3 } },
-	NoCollide = { PalmLeaves = true, SmallPalmLeaves = true, TreeLeaves = true } :: { [string]: boolean }, -- hanya tampilan
+	NoCollide = {
+		PalmLeaves = true,
+		SmallPalmLeaves = true,
+		TreeLeaves = true,
+		Stream = true,
+		TentDoor = true,
+		KegBand = true,
+	} :: { [string]: boolean }, -- hanya tampilan
 	-- Batu yang tidak boleh dipijak: AI tidak bisa ke sana, jadi puncaknya ditutup penghalang tak terlihat.
 	-- Hanya batu yang menonjol >= MinHeight (studs); batu serendah langkah tetap bisa diinjak.
 	NoStand = {
@@ -59,6 +92,11 @@ return {
 			LogRoof = true,
 			LogWall = true,
 			TreeTrunk = true,
+			Keg = true,
+			KegStack = true,
+			TentBody = true,
+			TentWall = true,
+			TentRoof = true,
 		} :: { [string]: boolean },
 		MinHeight = 5,
 		Height = 40, -- tinggi penghalang di atas puncak (studs)
@@ -84,6 +122,17 @@ return {
 			Stump = true,
 			TreeTrunk = true,
 			TreeLeaves = true,
+			Stream = true,
+			Keg = true,
+			KegBand = true,
+			KegStack = true,
+			TentBody = true,
+			TentWall = true,
+			TentRoof = true,
+			TentDoor = true,
+			TentPole = true,
+			CampLog = true,
+			FirePit = true,
 		} :: { [string]: boolean },
 	},
 	-- Balok ber-Tone "Grass" setebal > MinHeight dibangun sebagai batu + pelat rumput menjorok.

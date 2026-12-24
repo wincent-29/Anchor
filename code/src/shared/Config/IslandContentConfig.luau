@@ -125,6 +125,38 @@ return {
 			},
 			EnemyKinds = { Skeleton = 1 },
 		},
+		-- 10 Pirate (user 2026-12-24): 6 di Beacon, 1 di tiap teras samping, 2 di kemah atas.
+		T1_OldCampsite = {
+			EnemyOrder = {
+				"Pirate",
+				"Pirate",
+				"Pirate",
+				"Pirate",
+				"Pirate",
+				"Pirate",
+				"Pirate",
+				"Pirate",
+				"Pirate",
+				"Pirate",
+			},
+			EnemyKinds = { Pirate = 1 },
+		},
+		-- 10 Skeleton (user 2026-12-24): 6 di Beacon, sisanya di teras hutan, Overlook, dan dasar sungai.
+		T1_VerdantGorge = {
+			EnemyOrder = {
+				"Skeleton",
+				"Skeleton",
+				"Skeleton",
+				"Skeleton",
+				"Skeleton",
+				"Skeleton",
+				"Skeleton",
+				"Skeleton",
+				"Skeleton",
+				"Skeleton",
+			},
+			EnemyKinds = { Skeleton = 1 },
+		},
 		T1_Reef = { EnemyKinds = { Drowned = 1 } },
 		T2_Outpost = { EnemyKinds = { Pirate = 1 } },
 		T2_Ruins = { EnemyKinds = { Skeleton = 8, Drowned = 6 } },

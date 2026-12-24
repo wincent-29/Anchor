@@ -53,10 +53,12 @@ Aturan bentuk balok & tekstur lembut selalu sama; yang berganti adalah **bahan, 
 | **Tropis Cerah** | Krem/abu hangat, pasir krem, rumput hijau segar | Palem, kanopi rindang, semak berbunga | Tipis, **siang cerah: langit biru, awan putih** | Plester putih/krem/kuning pucat · kayu cokelat · atap biru, merah bata, atau hijau |
 | **Hutan Berkabut** | Batu tulis gelap berlumut, tanah lembap | Pohon raksasa berkulit kayu tebal, tajuk masif gelap, pakis | Tebal berlapis, hijau-abu kebiruan, teduh | Batu tulis gelap · kayu hampir hitam berlumut · sirap kayu |
 | **Karang Kapur** | Pelat kapur krem bertingkat sampai ke air, rumput hanya di bibir | Palem jarang, pohon gelap berbatang tebal | Bening, silau matahari | Batu kapur krem · kayu pucat lapuk · jerami |
+| **Ngarai Hijau** (user 2026-12-24, dari foto ngarai; rincian *(AI)*) | Tebing pucat krem-merah muda bercelah tegak, dasar sungai terang, rumput hijau cerah | Hutan hujan lebat di lembah dan di puncak tebing, sulur | Tipis, cerah lembap | Batu pucat · kayu cokelat · sirap kayu |
 | **Ngarai Kering** | Terakota/merah bata, rumput zaitun-kuning | Pohon tajuk payung, jarang | Debu hangat tipis | Bata terakota · kayu tua kering · genteng tanah liat pudar |
 | **Tebing Dingin** | Abu-biru pucat, pilar vertikal tinggi, langkan | Cemara gelap bertingkat | Dingin, berkabut sedang | Balok batu abu-biru · kayu gelap · sirap batu tulis |
 | **Vulkanik** | Basal hitam, abu, retakan menyala | Pohon mati, semak kering | Asap, cahaya oranye rendah | Basal kasar · kayu hangus & besi · pelat batu gelap |
 
+- **Tema tanpa vegetasi (gurun, Ngarai Kering) dihindari dulu (user 2026-12-24).** Raider Outpost & pulau `LostConvoy` bertema Ngarai Kering ditahan sampai user memilih temanya.
 - Kepadatan pohon mengikuti tema, tetapi teras pertarungan & garis pandang ke landmark harus tetap terbuka.
 - Kabut memakai `Atmosphere` per pulau dan harus selaras dengan kabut tipe 1 & 2 ([[Map_and_Exploration]] bagian 3). Musuh, jalur, dan Beacon wajib tetap terbaca di HP.
 
@@ -71,6 +73,7 @@ Aturan bentuk balok & tekstur lembut selalu sama; yang berganti adalah **bahan, 
   | Tropis Cerah | Kit `AO_*` (palem, kanopi) | Semak berbunga, pakis, pisang |
   | Hutan Berkabut | Raksasa bertajuk kotak berlapis; miring berakar tinggi; mati berlumut | Pakis besar, jamur besar (tanpa cahaya), rumpun lumut |
   | Karang Kapur | Pendek berbatang tebal, condong tertiup angin | Rumput pantai, semak bulat rendah, sukulen |
+  | Ngarai Hijau | Tajuk payung lebar berakar papan; tinggi ramping; condong bersulur (`GorgeForest`, gambar menunggu persetujuan user) | Pakis pohon, talas raksasa, semak lebat |
   | Ngarai Kering | Tajuk payung; kering bercabang | Kaktus, semak duri, rumput kuning |
   | Tebing Dingin | Cemara bertingkat; cemara bengkok | Semak beri, rumput tinggi pucat |
   | Vulkanik | Hangus; tunggul terbakar | Semak kering, tunas di sela abu |

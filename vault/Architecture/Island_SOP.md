@@ -14,6 +14,7 @@
 | 2026-12-24 | **Tidak boleh ada tempat yang bisa dipijak pemain tetapi tidak bisa dijangkau AI** | Bagian 2.1 |
 | 2026-12-24 | Nama area hanya alat bantu bicara: tampil di showcase, **tidak** di permainan | `Label` di Plan; `IslandLayout.build(..., true)` hanya dari showcase |
 | 2026-12-24 | Pulau harus cepat dibuka dari panel DEV, contohnya di bawah laut | Bagian 5 |
+| 2026-12-24 | **Hindari dulu pulau tanpa vegetasi (gurun).** Ngarai tetap boleh asal berhutan | Tema Ngarai Hijau ([[World_Art_Rules]] 3) |
 | 2026-12-22 | Pulau tidak boleh terlihat mengapung; dasar dangkal terlihat dari atas air | Kaki pulau otomatis dari `World/Seabed.addFoot` |
 | 2026-12-22 | Syarat Beacon harus masuk akal; Tipe 1 hanya pertarungan; guard mulai Tipe 2 | [[World_and_Enemies]] 2.0 |
 | 2026-12-23 | Satu pulau satu faksi. Greybox: putih Skeleton, merah Pirate, hijau Drowned | `IslandContentConfig.Islands` |
@@ -40,6 +41,7 @@ Denah pertama Three Palms punya 566 dari 3.027 titik yang aman dari musuh. Atura
 - **Puncak batu tinggi ditutup penghalang tak terlihat** (`IslandPlansConfig.NoStand`). User bisa naik ke batu yang "cukup tinggi" dengan melompat; barrel di dekatnya sudah cukup jadi pijakan, jadi tinggi saja tidak menjamin. Periksa semua permukaan, jangan menebak apakah pemain bisa sampai.
 - **Celah antar-balok `≥ 6` stud, atau ditutup** (`Fill`). Lorong `3–5` stud bisa dimasuki pemain tetapi tidak oleh musuh.
 - Teras di sisi belakang tetap harus tersambung dari laut sampai daratan.
+- **Benda besar di pinggir teras** (tenda, puncak batu) rapat ke bibir teras. Sisa strip `1–5` stud di belakangnya lolos `BERSIH` tetapi gagal di mesin jalur asli (Old Campsite & Verdant Gorge).
 - Diperiksa dua kali: `island_kit.py` (cepat), lalu `tools/island_reach.luau` di Play (mesin jalur asli). Sesudah itu uji kejar sungguhan ke titik terjauh.
 
 ### 2.2 Lereng kotak kecil (dicoba, dibatalkan untuk Three Palms)

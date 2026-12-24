@@ -177,6 +177,8 @@ return {
 		Prefabs = {
 			Type1 = {
 				{ Id = "T1_MossyHollow", Size = Vector3.new(150, 12, 140), Color = Color3.fromRGB(196, 180, 144) },
+				{ Id = "T1_OldCampsite", Size = Vector3.new(165, 12, 135), Color = Color3.fromRGB(196, 180, 144) },
+				{ Id = "T1_VerdantGorge", Size = Vector3.new(160, 12, 150), Color = Color3.fromRGB(212, 200, 178) },
 				{ Id = "T1_Reef", Size = Vector3.new(60, 10, 80), Color = Color3.fromRGB(216, 200, 140) },
 				{ Id = "T1_Palms", Size = Vector3.new(150, 12, 130), Color = Color3.fromRGB(206, 196, 130) },
 			},

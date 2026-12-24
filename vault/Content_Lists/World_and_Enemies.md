@@ -55,8 +55,8 @@ Tidak ada guard di Tipe 1.
 | `T1_CrabRock` | **Crab Rock** | Karang Kapur · batu mirip kepiting | Guarded: Drowned mengepung monolith | Drowned bersembunyi di pasir basah, terlihat dari gelembungnya | `[ ] Draft` |
 | `T1_MossyHollow` | **Mossy Hollow** | Hutan Berkabut · batang pohon raksasa berongga | Guarded: Skeleton bangkit dari sela akar di sekitar monolith | Batang berongga = jalan memutar untuk menyergap dari belakang | `[/]` Model terpasang (layout disetujui user 2026-12-24), menunggu penilaian user |
 | `T1_GullsPerch` | **Gull's Perch** | Tebing Dingin · pilar penuh sarang camar | Guarded: monolith di puncak, jalur naiknya dijaga | Camar beterbangan bila ada Pirate di dekatnya; penembaknya di langkan | `[ ] Draft` |
-| `T1_OldCampsite` | **Old Campsite** | Hutan Berkabut · tenda kru yang hilang | Guarded: monolith tampak kosong, Skeleton bangkit dari tanah saat disentuh | Buku harian kru memberi petunjuk letak X | `[ ] Draft` |
-| `T1_PowderRock` | **Powder Rock** | Ngarai Kering · tumpukan barrel mesiu | Guarded: Pirate menimbun mesiu curian di sekitar monolith | Barrel mesiu merah bisa ditembak untuk melukai musuh; ledakannya tidak merusak monolith | `[ ] Draft` |
+| `T1_OldCampsite` | **Old Campsite** | Hutan Berkabut · kemah kru yang hilang, tenda besar di bukit | Guarded: monolith tampak kosong, Pirate menyergap dari balik tenda & batu *(AI, faksi: user 2026-12-24)* | Buku harian kru memberi petunjuk letak X | `[/]` Layout polos terpasang, menunggu penilaian user |
+| `T1_VerdantGorge` | **Verdant Gorge** *(AI: nama; pengganti Powder Rock, user 2026-12-24)* | Ngarai Hijau · dinding tebing pucat bercelah, berhutan | Guarded: Skeleton menjaga monolith di tengah lembah, di antara mesiu yang ditinggalkan *(AI, faksi: user)* | Barrel mesiu merah bisa ditembak untuk melukai musuh; ledakannya tidak merusak monolith (belum ada kodenya) | `[/]` Layout polos terpasang, menunggu penilaian user |
 
 | Nama | Container | Tool (titik) | X | Musuh | NPC |
 | :--- | :--- | :---: | :---: | :--- | :---: |
@@ -64,8 +64,8 @@ Tidak ada guard di Tipe 1.
 | **Crab Rock** | 3 / 3 / 1 = 7 | 0–2 (5) | 1–2 | **6** Drowned: 5 M, 1 R | – |
 | **Mossy Hollow** | 3 / 2 / 2 = 7 | 0–2 (5) | 1–2 | **8** Skeleton: 6 M, 2 R | – |
 | **Gull's Perch** | 2 / 4 / 0 = 6 | 0–2 (5) | 1–2 | **8** Pirate: 5 M, 3 R | – |
-| **Old Campsite** | 3 / 4 / 1 = 8 | 0–2 (5) | 1–2 | **10** Skeleton: 8 M, 2 R | – |
-| **Powder Rock** | 6 / 3 / 0 = 9 (lebih banyak Cannonball) | 0–2 (5) | 1–2 | **10** Pirate: 6 M, 4 R | – |
+| **Old Campsite** | 3 / 4 / 1 = 8 | 0–2 (5) | 1–2 | **10** Pirate (user 2026-12-24) | – |
+| **Verdant Gorge** | 6 / 3 / 0 = 9 (lebih banyak Cannonball) | 0–2 (5) | 1–2 | **10** Skeleton (user 2026-12-24) | – |
 
 ### Pulau Tipe 2 (Quest & Bangunan Man-Made)
 Selalu ada **1 guard** untuk Fortress ([[Entities_and_AI]] 1.2).
@@ -169,8 +169,8 @@ Selalu ada **1 guard** untuk Fortress ([[Entities_and_AI]] 1.2).
 - **Satu pulau = satu faksi** (keputusan user). Pulau The Fog boleh mencampur Skeleton dan Drowned.
 - *(AI)* **Beacon menyala → musuh The Fog di pulau itu tidak muncul lagi**, jadi pemain melihat dunianya pulih.
 - *(AI)* Pembagian pulau (jumlah & role tiap pulau: bagian 2):
-  - **The Fog:** Crab Rock, Mossy Hollow, Old Campsite, Sunken Ruins, Abandoned Harbor, Lighthouse Point, Forgotten Temple, Pirate King's Tomb, Final Island.
-  - **Raiders:** Three Palms, Gull's Perch, Powder Rock, Raider Outpost, Smuggler's Den, Shipbreaker Yard, Village Under Siege, Prison Rock, seluruh `LostConvoy`.
+  - **The Fog:** Crab Rock, Mossy Hollow, Verdant Gorge, Sunken Ruins, Abandoned Harbor, Lighthouse Point, Forgotten Temple, Pirate King's Tomb, Final Island.
+  - **Raiders:** Three Palms, Gull's Perch, Old Campsite, Raider Outpost, Smuggler's Den, Shipbreaker Yard, Village Under Siege, Prison Rock, seluruh `LostConvoy`.
 
 ### 4.2 Musuh Darat (3 spesies × 3 subspesies × 2 role = 18)
 | Spesies | Ciri khas | Mudah (60 HP) | Sedang (110 HP) | Sulit (180 HP) | Melee | Ranged | Status |

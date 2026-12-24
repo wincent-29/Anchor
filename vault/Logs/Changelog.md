@@ -5,6 +5,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-24 — Layout Polos Old Campsite & Verdant Gorge
+- **Tipe:** fitur greybox, menunggu penilaian user (baru: `Plans/OldCampsitePlan`, `Plans/VerdantGorgePlan`, `tools/island_old_campsite.py`, `tools/island_verdant_gorge.py`, draf tanaman `GorgeForest`; diubah: `IslandPlansConfig`, `IslandContentConfig`, `WorldConfig`, `Design`).
+- **Keputusan user:** Powder Rock diganti nama & tema mengikuti foto ngarai berhutan; pulau tanpa vegetasi dihindari dulu; Old Campsite 10 Pirate, ngarai 10 Skeleton.
+- **Old Campsite** 165 × 135: Beacon Y 3, dua langkan samping, kemah Y 15 dengan tenda besar yang bisa dimasuki. Tanaman set Mist. **Verdant Gorge** 160 × 150: sungai bercabang mengitari Beacon Y 4, teras hutan Y 5–12, dinding tebing Y 27–46, 5 tumpukan barrel mesiu (belum bisa meledak).
+- **Teruji (Play 1 pemain, 0 error skrip):** sapuan jalur AI per 3 stud: tersisa hanya di dalam tiang Beacon & puncak tiang bendera (celah belakang kemah ditutup sesudahnya dan dicek berpenghalang); semua titik isi terjangkau; dikejar di 6 tempat per pulau; 60 FPS di PC; Verdant Gorge terundi di peta asli. **Belum:** kapal merapat, pulang ke pos, naik dari laut di Play (pemeriksa: 44% & 43% tepi mudah), HP, 2+ pemain. Pirate belum benar-benar bersembunyi (perlu kode).
+
 ## 2026-12-24 — Mossy Hollow: Layout + Model
 - **Vegetasi Hutan Berkabut (gambar disetujui user):** semua tanaman daur ulang diganti set baru `MistForest` `140680684419679` (lolos `zfight.py`): 9 pohon (3 jenis) + 77 tanaman bawah (3 jenis), diputar & diskalakan berbeda; pohon buah tetap. Kolisi batang disesuaikan. **Teruji (Play 1 pemain, sudah dilihat di Studio):** 1.037 titik (jarak 5 stud), hanya 1 di dalam tiang Beacon tak terjangkau; 9 batang menahan pemain; 60 FPS di PC, 0 error. Sesudah tes itu helai daun & lumut yang sebidang digeser (kolisi tidak berubah; hasilnya sudah dilihat di Studio, belum diulang di Play). **Belum:** HP, 2+ pemain.
 - **Model (layout disetujui user):** `IslandMossyHollow` `89544529803636`, batu & rumput gelap berlumut, batang berongga, tunggul patah, akar melilit, 9 pohon gelap; lolos `zfight.py`. **Teruji (Play 1 pemain):** 734 titik, hanya 1 di dalam tiang Beacon yang tak terjangkau AI; dikejar & dipukul di batang, puncak bukit, dan pantai. **Belum:** tampilan & tekstur di Studio belum dilihat (jendela diminimalkan), performa, HP, 2+ pemain.
@@ -48,8 +54,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Alat:** `pose_check.py` mengukur jongkok saat menyerang seperti yang terlihat di game, dan memberi tanda LIHAT untuk pergelangan > 100°.
 - **Temuan, belum diperbaiki:** 10 serangan biasa terpasang lulus, **7 skill gagal** (Cleave Down, Charge Forth, Powder Kick, Lion Leap, Sweep, Crosscut Vault, Pounce), karena penegak kaki di game hanya untuk serangan biasa. **Belum:** hitungan tegaknya belum dicocokkan dengan Play.
 
-## 2026-12-23 — Desain Musuh: Faksi, Spesies, Subspesies, Role
-- **Tipe:** desain, tanpa perubahan game (diubah: [[World_and_Enemies]] 2 & 4, [[Entities_and_AI]] 2, [[Core_Loop_and_Progression]] 5, aturan tema di `AGENTS.md`).
-- **Keputusan user:** cerita = memulihkan dunia dari kabut; musuh utama Skeleton + Drowned (satu faksi), Pirate hanya perampok; musuh laut 3 kelas kapal untuk semua faksi; monster menyusul setelah rilis.
-- **Aturan yang berganti:** mayat hidup boleh sejak Mode Easy, satu faksi per pulau, pengali HP per layer dihapus (di kode nanti, bersama subspesies).
-- **Isi pulau disesuaikan (2026-12-24, *(AI)*, belum dinilai user):** tiap pulau di [[World_and_Enemies]] 2 kini punya spesies dan jumlah melee/ranged sesuai faksinya; jumlah total tetap. Alasan kemunculan yang tidak cocok ditulis ulang (mis. Skeleton bangkit dari akar, bukan berkemah).

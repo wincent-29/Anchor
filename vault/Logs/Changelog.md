@@ -9,7 +9,8 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Tipe:** riset + rancangan, tanpa perubahan game (baru: [[Ref_Island_Arena_Design]]; diubah: [[Island_SOP]] 6, [[World_and_Enemies]] 2 "Alur Tipe 2", [[Inbox]] #11).
 - **Permintaan user:** riset cara desainer profesional merancang arena dan membuat pemain betah, lalu disesuaikan dengan pulau kita.
 - **Hasil *(AI)*, menunggu penilaian user:** satu ide per pulau dalam 4 babak, 3–5 kelompok musuh berjarak ≥ 60 stud, ukuran arena, kartu alur, dan alur untuk 6 pulau Tipe 2. Angkanya dihitung dari Config, belum diuji di game.
-- **Temuan:** musuh melihat menembus dinding & lantai (`LandBrain` hanya jarak mendatar); timer Hard & Extreme kemungkinan kurang; tema Raider Outpost & Salvage Camp bertentangan dengan larangan gurun.
+- **Temuan:** di bangunan bertingkat semua lantai terpancing bersamaan (`LandBrain` hanya jarak mendatar); timer Hard & Extreme kemungkinan kurang; tema Raider Outpost & Salvage Camp bertentangan dengan larangan gurun.
+- **Koreksi user:** tidak ada sistem menyelinap; semua yang menyiratkannya dihapus, lonceng Raider Outpost jadi pelari yang harus dihentikan saat bertarung *(AI)*.
 
 ## 2026-12-24 — Model Old Campsite & Verdant Gorge
 - **Tipe:** model 3D, menunggu penilaian user (baru: `IslandOldCampsite`, `IslandVerdantGorge`, set tanaman `GorgeForest`, `source/island_extra_*.py`; diubah: `Plans/VerdantGorgePlan` (tanaman), `Design` (`HOSTED`), `generators/Island.luau`; `MistForest.luau` menjadi `ThemePlants.luau`). ID aset: [[Asset_Pipeline]].

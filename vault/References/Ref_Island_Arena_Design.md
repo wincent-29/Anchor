@@ -12,7 +12,7 @@
 | 3 | **Satu ide per level:** kenalkan dengan aman → kembangkan → putar balik → tutup dengan puas (Mario 3D). Versi lain: ajari, uji, beri kejutan | S4, S5 |
 | 4 | **Arena pertarungan jarak dekat = lapang dan datar.** Dinding setinggi pinggang yang memotong combo sangat mengganggu. Hiasan ditaruh di luar area bertarung | S6, S7 |
 | 5 | **Masalah pintu:** pemain cenderung bertarung dari ambang pintu. Obatnya pijakan aman tepat **di dalam** arena, bukan pintu yang lebih lebar | S8 |
-| 6 | **Beri kesempatan merencanakan:** musuh terlihat lebih dulu, atau ada tempat mengintip sebelum turun | S9 |
+| 6 | **Beri kesempatan merencanakan:** musuh terlihat lebih dulu, atau ada tempat tinggi untuk melihat arena sebelum turun | S9 |
 | 7 | **Beberapa jalan masuk** dengan akibat berbeda, dan putaran supaya tidak buntu | S7, S10 |
 | 8 | **Jenis musuh sedikit:** 1 = santai, 2 = saling melengkapi, 3 = rumit; lebih dari itu kacau. Musuh baru dikenalkan sendiri dulu | S6, S9 |
 | 9 | **Segitiga (Zelda BotW):** bentuk mengerucut memberi pilihan lewat atas atau memutar, dan menutupi kejutan di baliknya. Tiga ukuran: besar = penunjuk arah, sedang = penutup pandangan, kecil = irama langkah | S11 |
@@ -41,7 +41,7 @@
 | Verdant Gorge | 83 (±5 dtk) | 6 |
 
 - **Polanya sama di keempatnya:** satu pertarungan besar di Beacon, lalu memungut isi. Pas untuk Tipe 1 yang singkat, tetapi 14–20 musuh Tipe 2 yang ditaruh dengan cara ini hanya jadi satu kerumunan.
-- **Musuh melihat menembus dinding dan lantai:** `LandBrain` hanya menghitung jarak mendatar (34–42 stud), tanpa garis pandang atau beda tinggi. Bersembunyi belum berarti, dan semua lantai bangunan bertingkat akan terpancing bersamaan.
+- **Musuh melihat menembus dinding dan lantai:** `LandBrain` hanya menghitung jarak mendatar (34–42 stud), tanpa garis pandang atau beda tinggi. Tidak masalah selama kelompok musuh berjauhan; hanya bangunan bertingkat yang semua lantainya akan terpancing bersamaan. Game ini tidak punya sistem menyelinap (user 2026-12-24).
 - **Semua musuh lebih pelan dari jalan biasa** (9–14 lawan 16 stud/dtk). Pemain selalu bisa pergi, jadi tekanan harus datang dari tujuan, penembak, dan arah datang musuh.
 
 ## 4. Sumber & Tingkat Kepercayaan

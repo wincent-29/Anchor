@@ -85,7 +85,7 @@ Selalu ada **1 guard** untuk Fortress ([[Entities_and_AI]] 1.2).
 
 | ID Prefab | Nama | Suasana · Landmark | Quest & Kunci Beacon | Guard | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `T2_Outpost` | **Raider Outpost** | Ngarai Kering · menara kayu | **Blocked Path:** monolith di halaman markas yang gerbangnya terkunci; kuncinya dibawa Kapten. Lonceng alarm yang sempat berbunyi memanggil 6 Pirate tambahan, jadi menyelinap ada untungnya | **Selamatkan:** tahanan di kurungan | `[ ] Draft` |
+| `T2_Outpost` | **Raider Outpost** | Ngarai Kering · menara kayu | **Blocked Path:** monolith di halaman markas yang gerbangnya terkunci; kuncinya dibawa Kapten. Saat bertarung, satu Pirate lari ke lonceng *(AI)*: kalahkan sebelum sampai, atau 6 Pirate tambahan datang | **Selamatkan:** tahanan di kurungan | `[ ] Draft` |
 | `T2_SunkenRuins` | **Sunken Ruins** | Hutan Berkabut · gerbang batu miring | **Missing Gem:** Gem ada di balik pintu batu. Putar 3 patung sesuai petunjuk di lantai, lalu bawa Gem ke monolith | **Interact:** penjelajah yang terkurung di balik pintu itu | `[ ] Draft` |
 | `T2_Harbor` | **Abandoned Harbor** | Tropis Cerah · derek pelabuhan | **Missing Gem:** Harbormaster dikepung Drowned dari dermaga. (1) Kalahkan musuh di sekitarnya. (2) Ia minta derek diperbaiki: 15 Wood. (3) Derek mengangkat peti karam **berisi Gem**, dan suaranya memancing 6 Drowned terakhir dari air. (4) Bawa Gem ke monolith | **Quest:** Harbormaster ikut setelah derek jalan | `[ ] Draft` |
 | `T2_Lighthouse` | **Lighthouse Point** | Tebing Dingin · mercusuar mati | **Blocked Path:** monolith di pilar laut, hanya terhubung jembatan dari puncak mercusuar. Naik lantai demi lantai melawan Skeleton, bebaskan penjaga mercusuar yang terkurung di puncak, ia menurunkan jembatan. **Opsional:** bawa minyak ke lampu → kapal musuh terlihat di peta 5 menit | **Selamatkan:** penjaga mercusuar | `[ ] Draft` |
@@ -106,11 +106,11 @@ Aturannya di [[Island_SOP]] 6. Jumlah musuh sama dengan tabel di atas, hanya dib
 
 | Pulau | Ide utama · Bentuk | Kenal | Uji | Puncak | Lega |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Raider Outpost** | Lonceng memanggil bantuan · **pusat** | Pos luar: 3 M, lonceng kecil yang mudah diputus | Kurungan tahanan: 4 M, 2 R | Lapangan di depan gerbang: Kapten + 4 M, 4 R. Lonceng berbunyi = 6 lagi dari arah berlawanan | Gerbang terbuka, halaman Beacon sunyi |
+| **Raider Outpost** | Lonceng memanggil bantuan · **pusat** | Pos luar: 3 M, satu lari ke lonceng kecil (bantuan hanya datang di Puncak) | Kurungan tahanan: 4 M, 2 R | Lapangan di depan gerbang: Kapten + 4 M, 4 R. Pelari tidak dihentikan = 6 lagi dari arah berlawanan | Gerbang terbuka, halaman Beacon sunyi |
 | **Sunken Ruins** | Petunjuk di lantai memberi arah patung · **lingkar** | Patung 1 di sebelah petunjuknya: 3 Skeleton M | Patung 2 di genangan: 3 M, 1 R Drowned. Patung 3 di atas: 3 M, 2 R Skeleton | Gem diangkat: 2 Drowned M bangkit di jalan pulang saat tangan penuh | Gem dipasang |
 | **Abandoned Harbor** | Musuh datang dari air, gelembung = tanda · **tepi air** | Ujung dermaga: 3 Drowned M | Harbormaster terkepung: 3 M, 2 R Drowned. Gudang berisi Wood untuk derek: 4 M, 2 R Skeleton | Derek berbunyi: 4 M, 2 R Drowned naik dari dua sisi | Bawa Gem lewat dermaga yang sudah aman |
 | **Lighthouse Point** | Selalu naik, laut makin luas · **mendaki** | Pantai: 3 Drowned M | Kaki tebing: 2 M, 1 R Drowned. Dua tingkat berikutnya: 3 M, lalu 2 M, 1 R Skeleton | Puncak mercusuar: 2 M, 2 R Skeleton | Jembatan turun, Beacon, lalu lompat ke laut |
-| **Smuggler's Den** | Dua jalan masuk, satu lubang · **dua jalan** | Teras rumah: 3 M | Lorong rahasia: 3 M, 1 R **atau** gua laut: 2 M, 2 R | Dasar gua: 3 M, 2 R. Bisa diintip dari bibir lubang, atau langsung terjun | Tali naik ke bibir lubang |
+| **Smuggler's Den** | Dua jalan masuk, satu lubang · **dua jalan** | Teras rumah: 3 M | Lorong rahasia: 3 M, 1 R **atau** gua laut: 2 M, 2 R | Dasar gua: 3 M, 2 R. Terlihat dari bibir lubang; boleh langsung terjun | Tali naik ke bibir lubang |
 | **Shipbreaker Yard** | Derek mengubah bentuk pulau · **tiga titik** | Bagian mesin 1: 3 M, 1 R | Bagian 2: 3 M, 1 R. Bagian 3: 3 M, 2 R | Lambung kapal terangkat dan membuka ruang baru: 3 M, 2 R | Lambung yang tergantung jadi jalan pintas ke pantai |
 
 - **Lighthouse Point:** sebagian "lantai" sebaiknya berupa teras tebing di luar, hanya puncaknya di dalam mercusuar. Ruang bundar sempit bertumpuk buruk untuk kamera HP, dan musuh sekarang melihat menembus lantai.

@@ -15,6 +15,7 @@
 | 2026-12-24 | Nama area hanya alat bantu bicara: tampil di showcase, **tidak** di permainan | `Label` di Plan; `IslandLayout.build(..., true)` hanya dari showcase |
 | 2026-12-24 | Pulau harus cepat dibuka dari panel DEV, contohnya di bawah laut | Bagian 5 |
 | 2026-12-24 | **Hindari dulu pulau tanpa vegetasi (gurun).** Ngarai tetap boleh asal berhutan | Tema Ngarai Hijau ([[World_Art_Rules]] 3) |
+| 2026-12-24 | **Tidak ada sistem menyelinap di game ini** | Jangan merancang pulau, quest, atau AI yang bergantung pada sembunyi atau tidak ketahuan. Semua pertemuan = pertarungan terbuka |
 | 2026-12-22 | Pulau tidak boleh terlihat mengapung; dasar dangkal terlihat dari atas air | Kaki pulau otomatis dari `World/Seabed.addFoot` |
 | 2026-12-22 | Syarat Beacon harus masuk akal; Tipe 1 hanya pertarungan; guard mulai Tipe 2 | [[World_and_Enemies]] 2.0 |
 | 2026-12-23 | Satu pulau satu faksi. Greybox: putih Skeleton, merah Pirate, hijau Drowned | `IslandContentConfig.Islands` |
@@ -95,7 +96,7 @@ Pembanding: Fortress 200 × 200. Pelat tepi air menjorok paling jauh ±20 stud d
 | Pelindung dari penembak | 2–4 kelompok batu `≥ 8` stud, sela `≥ 12` | Memutus tembakan tanpa jadi pijakan aman |
 | Jalan masuk arena utama | `≥ 3`: depan, samping, dan atas atau rahasia | Kru bisa menjepit; solo bisa memilih |
 | Pijakan awal | Tempat terlindung 12–20 stud di dalam jalan masuk | Pemain bertarung di dalam, bukan di ambang |
-| Tempat mengintip | Lebih tinggi, `≥ 50` stud dari musuh terdekat | Melihat dan merencanakan sebelum ketahuan |
+| Tempat melihat arena | Lebih tinggi, `≥ 50` stud dari musuh terdekat | Kru melihat medan dan memilih jalan masuk sebelum bertarung |
 | Penembak | 6–12 stud di atas lantai, tanjakannya terlihat & tercapai `≤ 5` detik | Ada alasan menyerbu, bukan ditembaki tanpa jawaban |
 | Sesudah Beacon | Jalan pulang pendek `≤ 10` detik, boleh lompatan satu arah | Tidak mengulang jalan yang sudah kosong |
 
@@ -112,7 +113,7 @@ Ide utama (1 kalimat):
 Bentuk (lingkar / pusat / mendaki / dua jalan / tepi air / tiga titik):
 Kenal | Uji | Puncak | Lega: tempat, musuh, yang dipelajari
 Terlihat dari laut:
-Tempat mengintip:
+Tempat melihat arena:
 Jalan masuk arena utama (3) & bedanya:
 Isi di sela pertarungan:
 Kerja yang bisa dibagi kru:
@@ -123,14 +124,14 @@ Beda dari pulau sebelumnya:
 ### 6.4 Syarat Tambahan Sebelum Lapor
 - [ ] Memancing satu kelompok tidak membangunkan kelompok lain.
 - [ ] Bertarung di arena utama tanpa kamera terhalang dinding, di ukuran layar HP.
-- [ ] Dari tempat mengintip, semua musuh terlihat dan tidak ada yang mengejar.
+- [ ] Dari tempat melihat arena, musuhnya terlihat dan belum mengejar.
 - [ ] Lama dari mendarat sampai Beacon menyala dicatat (solo), dibandingkan target 6.1.
 - [ ] Bentuknya berbeda dari dua pulau yang dibuat terakhir.
 
 ### 6.5 Kode yang Belum Ada
 | Kebutuhan | Kenapa penting |
 |---|---|
-| Penglihatan musuh terhalang dinding & beda lantai | Sekarang hanya jarak mendatar: menyelinap tidak berarti, bangunan bertingkat terpancing semua |
+| Beda lantai saat musuh memilih sasaran | Hanya untuk bangunan bertingkat (Lighthouse Point): sekarang jaraknya mendatar saja, jadi semua lantai terpancing bersamaan. Pulau lain cukup dengan jarak antar kelompok |
 | Musuh muncul karena pemicu (alarm, Gem diambil) | Dibutuhkan hampir semua Puncak |
 | Gerbang & kunci pulau, Beacon Gem, tahanan | Kunci Beacon Tipe 2 |
 | Musuh jarak jauh | Tanpa ini pelindung dan tempat tinggi belum berguna |

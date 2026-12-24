@@ -37,6 +37,8 @@ local MISTY_FOREST = themed({
 	Leaves = Color3.fromRGB(48, 86, 56),
 	Canvas = Color3.fromRGB(188, 176, 146), -- kain tenda
 	CanvasDark = Color3.fromRGB(120, 104, 82),
+	Hull = Color3.fromRGB(150, 102, 62), -- bangkai kapal Shipbreaker Yard
+	HullDark = Color3.fromRGB(104, 70, 44),
 })
 
 return {
@@ -47,6 +49,7 @@ return {
 		T1_VerdantGorge = require(script.Parent.Plans.VerdantGorgePlan),
 		T1_MistyPines = require(script.Parent.Plans.MistyPinesPlan),
 		T1_AmberMeadow = require(script.Parent.Plans.AmberMeadowPlan),
+		T2_ShipbreakerYard = require(script.Parent.Plans.ShipbreakerYardPlan),
 	} :: { [string]: any },
 	Names = {
 		T1_Palms = "Three Palms",
@@ -55,11 +58,13 @@ return {
 		T1_VerdantGorge = "Verdant Gorge",
 		T1_MistyPines = "Misty Pines",
 		T1_AmberMeadow = "Amber Meadow",
+		T2_ShipbreakerYard = "Shipbreaker Yard",
 	} :: { [string]: string }, -- nama tombol di panel DEV
 	Tones = tones, -- bawaan semua pulau
 	IslandTones = {
 		T1_MossyHollow = MISTY_FOREST,
 		T1_OldCampsite = MISTY_FOREST,
+		T2_ShipbreakerYard = MISTY_FOREST,
 		-- Ngarai Hijau: tebing pucat, dasar sungai terang, hutan hijau cerah. *(AI)*
 		T1_VerdantGorge = themed({
 			Rock = Color3.fromRGB(196, 176, 156),
@@ -118,6 +123,16 @@ return {
 			TentBody = true,
 			TentWall = true,
 			TentRoof = true,
+			Hull = true,
+			HullWall = true,
+			HullRib = true,
+			Mast = true,
+			Post = true,
+			ShedRoof = true,
+			Palisade = true,
+			Armory = true,
+			Crane = true,
+			LogPile = true,
 		} :: { [string]: boolean },
 		MinHeight = 5,
 		Height = 40, -- tinggi penghalang di atas puncak (studs)

@@ -30,7 +30,13 @@ return {
 		SeaSize = 420,
 		SeaColor = Color3.fromRGB(64, 140, 170),
 		PoleSize = Vector3.new(0.6, 6, 0.6),
-		PoleColors = { Tool = Color3.fromRGB(80, 170, 255), Mark = Color3.fromRGB(230, 60, 60) } :: { [string]: Color3 },
+		PoleColors = {
+			Tool = Color3.fromRGB(80, 170, 255),
+			Mark = Color3.fromRGB(230, 60, 60),
+			Guard = Color3.fromRGB(110, 230, 110), -- NPC yang bisa diajak
+			FogSpawn = Color3.fromRGB(240, 240, 240), -- tempat musuh misi keluar dari kabut
+		} :: { [string]: Color3 },
+		EnemyPoleColor = Color3.fromRGB(255, 140, 40), -- titik Enemy kosong di pulau yang susunan musuhnya belum diputuskan
 	},
 
 	Seabed = {
@@ -184,6 +190,7 @@ return {
 				{ Id = "T1_Palms", Size = Vector3.new(150, 12, 130), Color = Color3.fromRGB(206, 196, 130) },
 			},
 			Type2 = {
+				{ Id = "T2_ShipbreakerYard", Size = Vector3.new(280, 12, 240), Color = Color3.fromRGB(196, 180, 144) },
 				{ Id = "T2_Outpost", Size = Vector3.new(110, 14, 95), Color = Color3.fromRGB(170, 190, 120) },
 				{ Id = "T2_Ruins", Size = Vector3.new(95, 14, 115), Color = Color3.fromRGB(160, 170, 130) },
 				{ Id = "T2_Harbor", Size = Vector3.new(120, 14, 100), Color = Color3.fromRGB(150, 185, 110) },

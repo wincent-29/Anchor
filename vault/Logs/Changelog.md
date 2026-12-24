@@ -5,6 +5,13 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-24 — Layout Polos Shipbreaker Yard (Pulau Tipe 2 Pertama)
+- **Tipe:** fitur greybox, menunggu user berjalan & menilai (baru: `Plans/ShipbreakerYardPlan`, `tools/island_shipbreaker_yard.py`; diubah: `IslandPlansConfig`, `IslandContentConfig`, `IslandLayoutsConfig`, `WorldConfig`, `Design`, `PlanRead`, `IslandSpots`, `SpotEditor`, `ShowcaseService`, `island_kit.py`).
+- **Keputusan user:** pulau Tipe 2 pertama = Shipbreaker Yard; luasnya ±3x pulau Tipe 1 (dites dulu); jumlah & jenis musuh ditentukan user setelah musuhnya selesai dibuat.
+- **Bentuk *(AI)*:** 280 × 240 (3x luas Old Campsite). Galangan 86 × 74 (Y 5) dengan monolith di tengah, diapit kapal yang terbelah dua (haluan timur laut, buritan barat daya, palkanya terbuka). Sekelilingnya: Timber Yard, Lookout Hill, Slipway, Shipwright's Workshop, Watch Post, Salvage Heap, Cargo Flats.
+- **Titik:** 25 Enemy (6 kelompok berjarak ≥ 60 stud), 8 Tool, 20 Container, 6 Mark. Jenis titik baru **`Guard`** (2) & **`FogSpawn`** (8, tempat musuh misi muncul): baru tiang di showcase, belum ada kodenya. Titik Enemy yang kosong tampil sebagai tiang oranye.
+- **Teruji (Play 1 pemain):** sapuan jalur AI per 4 stud (4.985 titik), sisa hanya tiang Beacon & lengan derek; musuh mengejar sampai ke palka buritan; terundi di peta asli. Pantai → Beacon 9–11 detik, Beacon terlihat dari 10 dari 12 arah. **Belum:** misi Broken Monolith, kapal bersandar, HP, 2+ pemain.
+
 ## 2026-12-24 — Set Tanaman Bog (Gambar Menunggu Persetujuan)
 - **Tipe:** model 3D di Blender, **belum diunggah & belum dipasang di game** (baru: `source/bog_plants_tex.py`, `source/bog_plants.py`, `BogPlants.blend/.glb`, `textures_bog/`, gambar `previews/BogPlants.png`).
 - **Isi:** `BogDwarf` (kerdil bengkok, bantalan daun tipis), `BogSpar` (kurus tinggi, dahan jarang), `BogDead` (mati, kayu perak, dahan seperti tanduk), `BogReed` (alang-alang bertongkol), `BogCotton` (rumput kapas), `BogMoss` (hamparan lumut hijau & merah + semak rawa). 510–3.302 tris per tanaman, dua set tekstur `1024`, lolos `zfight.py`.
@@ -30,11 +37,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Misty Pines:** puncak Beacon Y 9 di tengah, teras lingkar, 10 tanjakan, tiga pilar camar di dekat tengah. **Amber Meadow:** teras Beacon Y 7,8 di tengah, 9 tangga, batu kepiting pahatan. `PineWind` diganti `PineTwin` (bercabang dua), `PineTall` ±36 stud.
 - **Teruji (Play 1 pemain, 0 error skrip):** `around()` 12 arah lolos (Beacon terlihat dari 11 & 12 arah); sapuan jalur AI per 3 stud (3.723 & 3.573 titik), sisa hanya di tiang Beacon; semua titik isi terjangkau; musuh mengejar di kedua pulau. Warna batu Misty Pines dinetralkan karena jadi biru tua di cahaya game. **Belum:** kapal bersandar, naik dari laut di Play, HP, kabut tema.
 - **Pembuatan model dipercepat (user: terlalu lama):** satu putaran 8 arah 53 → 10 detik. Pahatan batu yang lolos disimpan (`crag_cache.json` di folder kerja, dulu dicari ulang tiap dijalankan) dan render memakai GPU.
-
-## 2026-12-24 — Greybox Misty Pines & Amber Meadow
-- **Tipe:** fitur greybox, menunggu penilaian user (baru: `Plans/MistyPinesPlan`, `Plans/AmberMeadowPlan`, `tools/island_misty_pines.py`, `tools/island_amber_meadow.py`; diubah: `IslandPlansConfig`, `IslandContentConfig`, `WorldConfig`, `Design`). `T1_Reef` keluar dari undian pulau; titiknya masih dipakai `C2_WreckShoals`.
-- **Keputusan user:** nama pulau mengikuti tema (Gull's Perch → Misty Pines, Crab Rock → Amber Meadow; nama *(AI)*); set `PineForest` & `BirchMeadow` disetujui, kecuali `PineWind` (game tidak punya angin, varian kedua dibuat ulang) dan `PineTall` ditinggikan sedikit; render Blender boleh 2 sekaligus.
-- **Misty Pines** 160 × 150: didaki dari dua sisi (Y 5–6 → 10–11) ke Beacon di puncak Y 15,5, Gull Pillar Y 64, 8 Pirate. **Amber Meadow** 164 × 146: padang landai (undakan ≤ 1), teluk pasir sampai kaki teras Beacon Y 2,7, bukit batu kepiting Y 9,5, 6 Drowned.
-- **Teruji (Play 1 pemain, 0 error skrip):** sapuan jalur AI per 3 stud (±3.500 titik per pulau), sisa hanya di tiang Beacon dan titik mepet dinding yang ujung jalur AI-nya ±2 stud; kantong di balik batu ditutup sesudah sapuan pertama; semua titik isi terjangkau; dikejar di 4 tempat per pulau; keduanya terundi di peta. **Belum:** kapal bersandar, naik dari laut langsung di Play, HP, kabut tema.
-- **Untuk model nanti:** batu kepiting perlu dipahat khusus sebagai satu kelompok (`crag()` otomatis menghilangkan bentuk kepitingnya); balok `Nest` belum dikenal `island_model.py`; jenis tiap pohon ada di `KIND` skrip denahnya.
-

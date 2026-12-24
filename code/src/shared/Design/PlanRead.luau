@@ -15,7 +15,7 @@ local SHAPES = { WedgePart = "Ramp", CornerWedgePart = "Corner" }
 local TILT_LIMIT = 0.5 -- derajat
 local LISTS = { Blocks = true, Decor = true }
 -- Titik isi pulau: boleh digandakan dan dihapus bebas. Penanda lain (gerbang, retakan, ...) terdaftar di Config.
-local FREE = { Enemy = true, Tool = true, Container = true, Mark = true }
+local FREE = { Enemy = true, Tool = true, Container = true, Mark = true, Guard = true, FogSpawn = true }
 local KEYS = { "Name", "Shape", "Size", "Position", "Yaw", "Scale", "Tone", "Label" }
 
 local PlanRead = {}

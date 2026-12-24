@@ -4,6 +4,13 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-24 — Greybox Misty Pines & Amber Meadow
+- **Tipe:** fitur greybox, menunggu penilaian user (baru: `Plans/MistyPinesPlan`, `Plans/AmberMeadowPlan`, `tools/island_misty_pines.py`, `tools/island_amber_meadow.py`; diubah: `IslandPlansConfig`, `IslandContentConfig`, `WorldConfig`, `Design`). `T1_Reef` keluar dari undian pulau; titiknya masih dipakai `C2_WreckShoals`.
+- **Keputusan user:** nama pulau mengikuti tema (Gull's Perch → Misty Pines, Crab Rock → Amber Meadow; nama *(AI)*); set `PineForest` & `BirchMeadow` disetujui, kecuali `PineWind` (game tidak punya angin, varian kedua dibuat ulang) dan `PineTall` ditinggikan sedikit; render Blender boleh 2 sekaligus.
+- **Misty Pines** 160 × 150: didaki dari dua sisi (Y 5–6 → 10–11) ke Beacon di puncak Y 15,5, Gull Pillar Y 64, 8 Pirate. **Amber Meadow** 164 × 146: padang landai (undakan ≤ 1), teluk pasir sampai kaki teras Beacon Y 2,7, bukit batu kepiting Y 9,5, 6 Drowned.
+- **Teruji (Play 1 pemain, 0 error skrip):** sapuan jalur AI per 3 stud (±3.500 titik per pulau), sisa hanya di tiang Beacon dan titik mepet dinding yang ujung jalur AI-nya ±2 stud; kantong di balik batu ditutup sesudah sapuan pertama; semua titik isi terjangkau; dikejar di 4 tempat per pulau; keduanya terundi di peta. **Belum:** kapal bersandar, naik dari laut langsung di Play, HP, kabut tema.
+- **Untuk model nanti:** batu kepiting perlu dipahat khusus sebagai satu kelompok (`crag()` otomatis menghilangkan bentuk kepitingnya); balok `Nest` belum dikenal `island_model.py`; jenis tiap pohon ada di `KIND` skrip denahnya.
+
 ## 2026-12-24 — Tema Pine Forest, Birch Meadow & Bog + 2 Set Tanaman
 - **Tipe:** keputusan desain + model 3D, gambar menunggu persetujuan user, **belum diunggah atau dipasang** (baru: `PineForest`, `BirchMeadow`, `source/{pine_forest,birch_meadow}{,_tex}.py`, `textures_pine/`, `textures_birch/`).
 - **Keputusan user:** Gull's Perch = Pine Forest (pinus biasa, kabut kebiruan); Crab Rock = Birch Meadow (musim gugur, kuning-oranye); Mossy Hollow = Bog, bukan swamp (modelnya belum diubah); Karang Kapur & Tebing Dingin dicoret; redwood disimpan untuk Tipe 2 atau 3.

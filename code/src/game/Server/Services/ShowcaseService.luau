@@ -73,6 +73,8 @@ local function fill(model: Model, prefabId: string)
 	for index, spot in IslandSpots.list(model, "Enemy") do
 		if index <= count then
 			EnemyService:Spawn(IslandPlanner.enemyAt(random, prefabId, kinds, index), spot, model)
+		elseif not (override.EnemyOrder or override.Enemies) then
+			addPole(spot, "Enemy", ShowcaseConfig.EnemyPoleColor, model)
 		end
 	end
 	for _, spot in IslandSpots.list(model, "Container") do

@@ -145,6 +145,8 @@ return {
 			EnemyOrder = { "Drowned", "Drowned", "Drowned", "Drowned", "Drowned", "Drowned" },
 			EnemyKinds = { Drowned = 1 },
 		},
+		-- Jumlah & jenis musuh menunggu keputusan user (2026-12-24); sementara angka tipenya, semua Skeleton.
+		T2_ShipbreakerYard = { EnemyKinds = { Skeleton = 1 } },
 		T2_Outpost = { EnemyKinds = { Pirate = 1 } },
 		T2_Ruins = { EnemyKinds = { Skeleton = 8, Drowned = 6 } },
 		T2_Harbor = { EnemyKinds = { Drowned = 14, Skeleton = 6 } },

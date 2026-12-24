@@ -13,7 +13,7 @@ SCALES = dict(MistFern=(.5, .9), MistMushroom=(.45, .95), MistMoss=(.6, 1.15),
               PineBerry=(.75, 1.2), PineGrass=(.7, 1.15), PineLog=(.8, 1.05), BirchGrass=(.75, 1.2), BirchFlower=(.7, 1.1), BirchShrub=(.7, 1.05))
 
 class Island:
-    def __init__(s, width, depth): s.w, s.d, s.blocks, s.groups, s.decor = width, depth, [], {}, []; s.rng = random.Random(7)
+    def __init__(s, width, depth): s.w, s.d, s.blocks, s.groups, s.decor = width, depth, [], {}, []; s.far = 13; s.memo = None; s.rng = random.Random(7)
     def add(s, name, size, pos, shape=None, yaw=0, tone=None, label=None):
         r = dict(Name=name, Size=tuple(round(v, 3) for v in size), Position=tuple(round(v, 3) for v in pos))
         if shape: r['Shape'] = shape
@@ -62,6 +62,10 @@ class Island:
         return abs(dx*math.cos(a)-dz*math.sin(a)) < r['Size'][0]/2+pad and abs(dx*math.sin(a)+dz*math.cos(a)) < r['Size'][2]/2+pad
     def solid(s): return [r for r in s.blocks if not r['Name'].endswith(('Leaves', 'TrunkTop'))]
     def height(s, x, z):
+        if s.memo is None: return s._height(x, z)
+        if (x, z) not in s.memo: s.memo[(x, z)] = s._height(x, z)
+        return s.memo[(x, z)]
+    def _height(s, x, z):
         top = 0 if abs(x) < s.w/2 and abs(z) < s.d/2 else -99
         for r in s.solid():
             if s.inside(x, z, r):
@@ -72,7 +76,7 @@ class Island:
                 top = max(top, y)
         return top
     def check(s):
-        bad = []
+        bad = []; s.memo = {}   # balok tidak berubah selama pemeriksaan
         for g, items in s.groups.items():
             for k, v in items.items():
                 x, y, z = v['Position']; h = s.height(x, z)
@@ -138,20 +142,20 @@ class Island:
         return out
     # --- tanpa sisi belakang (user 2026-12-24, Island_SOP 2.3): kapal datang dari segala arah, jadi tiap arah diperiksa sama
     def around(s, sides=12, wall=4, deck=12, off=45, monolith=22):
-        """Tiap arah datang: tepi mudah dinaiki >= 45%, tertutup dinding <= 45%, Beacon <= 13 detik; Beacon terlihat dari >= 10 arah."""
-        bx, by, bz = s.groups['Places']['Beacon']['Position']; bad, table, seen = [], [], 0
+        """Tiap arah datang: tepi mudah dinaiki >= 45%, tertutup dinding <= 45%, Beacon <= `far` detik (Tipe 1: 13); Beacon terlihat dari >= 10 arah."""
+        bx, by, bz = s.groups['Places']['Beacon']['Position']; bad, table, seen = [], [], 0; out = max(150, .62*math.hypot(s.w, s.d))
         step = 2; walk = s.walk_from(bx, bz, step)
         for k in range(sides):
             mid = 360*k/sides; easy = blocked = rays = 0; best = 1e9
             for t in range(-6, 7):   # 13 garis dari laut ke tengah pulau
-                a = math.radians(mid+t*360/sides/13); dx, dz = math.sin(a), -math.cos(a); r = 150; h = -99   # 0 = depan (-Z), 90 = +X
+                a = math.radians(mid+t*360/sides/13); dx, dz = math.sin(a), -math.cos(a); r = out; h = -99   # 0 = depan (-Z), 90 = +X
                 while r > 20 and s.height(dx*r, dz*r) < -50: r -= .5
                 rays += 1; edge = r; prev = s.height(dx*r, dz*r); easy += prev <= -1.5+1.6; stop = prev > .5
                 while r > edge-45 and not stop:   # dinding = naik > `wall` dalam 1,5 stud sebelum 45 stud ke dalam
                     r -= 1.5; now = s.height(dx*r, dz*r); stop = now-prev > wall; prev = now
                 blocked += stop
                 for q in range(0, 16, 2): best = min(best, walk.get((round(dx*(edge-q)/step), round(dz*(edge-q)/step)), 1e9)+q)
-            a = math.radians(mid); r = 150; dx, dz = math.sin(a), -math.cos(a)
+            a = math.radians(mid); r = out; dx, dz = math.sin(a), -math.cos(a)
             while r > 20 and s.height(dx*r, dz*r) < -50: r -= .5
             ex, ez = dx*(r+off), dz*(r+off); clear = True; n = 160; ty = by+monolith*.6
             for i in range(1, n-4):
@@ -161,7 +165,7 @@ class Island:
             table.append(f'{mid:.0f}:naik {easy/rays:.0%} dinding {blocked/rays:.0%} {sec:.1f}dtk {"lihat" if clear else "TERTUTUP"}')
             if easy/rays < .45: bad.append(f'arah {mid:.0f}: tepi yang mudah dinaiki hanya {easy/rays:.0%}')
             if blocked/rays > .45: bad.append(f'arah {mid:.0f}: {blocked/rays:.0%} tertutup dinding, terasa seperti sisi belakang')
-            if sec > 13: bad.append(f'arah {mid:.0f}: {sec:.1f} detik jalan ke Beacon')
+            if sec > s.far: bad.append(f'arah {mid:.0f}: {sec:.1f} detik jalan ke Beacon')
         if seen < sides-2: bad.append(f'Beacon hanya terlihat dari {seen} dari {sides} arah laut')
         print('ARAH (0 = -Z, 90 = +X) '+' | '.join(table)); return bad
     def walk_from(s, x, z, step=2, up=1.05):

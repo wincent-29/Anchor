@@ -11,7 +11,7 @@ local Surface = require(script.Parent.Surface)
 
 local IslandSpots = {}
 
-IslandSpots.Kinds = { "Tool", "Container", "Mark", "Merchant", "Enemy" }
+IslandSpots.Kinds = { "Tool", "Container", "Mark", "Merchant", "Enemy", "Guard", "FogSpawn" }
 
 local random = Random.new()
 local layouts: { [string]: LayoutTypes.Layout } = {} -- salinan yang boleh diubah, per PrefabId

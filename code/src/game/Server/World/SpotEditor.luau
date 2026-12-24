@@ -12,6 +12,8 @@ local COLORS: { [string]: Color3 } = {
 	Mark = Color3.fromRGB(230, 60, 60),
 	Merchant = Color3.fromRGB(180, 100, 220),
 	Enemy = Color3.fromRGB(240, 240, 230),
+	Guard = Color3.fromRGB(110, 230, 110),
+	FogSpawn = Color3.fromRGB(170, 200, 255),
 }
 local MARKER_SIZE = Vector3.new(0.6, 12, 0.6)
 

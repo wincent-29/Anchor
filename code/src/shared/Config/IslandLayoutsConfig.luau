@@ -6,6 +6,8 @@
 --   Mark      = tempat tanda X.
 --   Merchant  = tempat merchant pulau (hanya prefab yang bisa didatangi merchant).
 --   Enemy     = tempat musuh darat muncul.
+--   Guard     = tempat NPC yang bisa diajak (belum ada kodenya, baru tiang di showcase).
+--   FogSpawn  = tempat musuh misi Beacon keluar dari kabut (belum ada kodenya, baru tiang di showcase).
 --
 -- Cara termudah mengubahnya (Studio): Play -> panel DEV (F2) -> bagian SPAWN POINTS. Tampilkan titik, tambah /
 -- hapus di tempat kamu berdiri, acak ulang isinya, lalu "Print Layout" dan tempel hasilnya dari Output ke sini.
@@ -22,9 +24,9 @@ export type Layout = { [string]: { Spot } }
 -- Pulau yang punya layout (IslandPlansConfig): titiknya ikut penanda di Workspace.Design, urut menurut nama.
 local function fromPlan(plan: any): Layout
 	local layout: Layout = {}
-	for _, kind in { "Tool", "Container", "Mark", "Enemy" } do
+	for _, kind in { "Tool", "Container", "Mark", "Enemy", "Guard", "FogSpawn" } do
 		local ids = {}
-		for id in plan[kind] do
+		for id in plan[kind] or {} do -- Guard & FogSpawn hanya ada di pulau Tipe 2 ke atas
 			table.insert(ids, id)
 		end
 		table.sort(ids)

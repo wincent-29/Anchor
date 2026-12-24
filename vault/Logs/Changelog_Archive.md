@@ -4,6 +4,12 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-24 — Tema Pine Forest, Birch Meadow & Bog + 2 Set Tanaman
+- **Tipe:** keputusan desain + model 3D, gambar menunggu persetujuan user, **belum diunggah atau dipasang** (baru: `PineForest`, `BirchMeadow`, `source/{pine_forest,birch_meadow}{,_tex}.py`, `textures_pine/`, `textures_birch/`).
+- **Keputusan user:** Gull's Perch = Pine Forest (pinus biasa, kabut kebiruan); Crab Rock = Birch Meadow (musim gugur, kuning-oranye); Mossy Hollow = Bog, bukan swamp (modelnya belum diubah); Karang Kapur & Tebing Dingin dicoret; redwood disimpan untuk Tipe 2 atau 3.
+- **Isi *(AI)*:** Pine 12.180 tris (`PineTall`, `PineWind`, `PineYoung`, `PineBerry`, `PineGrass`, `PineLog`); Birch 14.882 tris (`BirchTall`, `BirchClump`, `BirchOak`, `BirchGrass`, `BirchFlower`, `BirchShrub`). Semua lolos `zfight.py`.
+- **Belum:** dilihat di Studio, HP, dan kabut temanya; kolisi `PineLog`; denah kedua pulau. Sisi balik daun masih gelap di Blender, cek ini dulu saat dipasang.
+
 ## 2026-12-24 — Riset Rancangan Arena & Aturan Pulau Tipe 2 ke Atas
 - **Tipe:** riset + rancangan, tanpa perubahan game (baru: [[Ref_Island_Arena_Design]]; diubah: [[Island_SOP]] 6, [[World_and_Enemies]] 2 "Alur Tipe 2", [[Inbox]] #11).
 - **Permintaan user:** riset cara desainer profesional merancang arena dan membuat pemain betah, lalu disesuaikan dengan pulau kita.

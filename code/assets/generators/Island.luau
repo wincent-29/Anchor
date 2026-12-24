@@ -60,11 +60,13 @@ local PINE_FOREST = {
 	Sand = { 107473163571743, 85268349853635, 118798683037709, Color3.fromRGB(230, 235, 240) },
 	Bark = { 99688564306332, 77187807015695, 85844579319027, Color3.fromRGB(219, 204, 189) },
 }
--- Pine Forest + bangunan Raider Outpost: kayu DockWood, besi ShipTrim, kain Cloth
+-- Pine Forest + bangunan Raider Outpost: kayu DockWood, papan lambung ShipWood, besi ShipTrim, kain Cloth (putih kotor; hitam = bendera)
 local OUTPOST = table.clone(PINE_FOREST) :: any
-OUTPOST.Wood = { 91833775971644, 129307630817672, 93618611629057, Color3.fromRGB(204, 194, 184) }
+OUTPOST.Wood = { 91833775971644, 129307630817672, 93618611629057, Color3.fromRGB(189, 184, 179) }
+OUTPOST.Hull = { 115498328995728, 129307630817672, 93618611629057, Color3.fromRGB(179, 173, 168) }
 OUTPOST.Metal = { 83976892562476, 132283017273721, 89475162174147 }
-OUTPOST.Canvas = { 138852876533107, 89139362194766, 70922601298277, Color3.fromRGB(219, 204, 194) }
+OUTPOST.Canvas = { 138852876533107, 89139362194766, 70922601298277, Color3.fromRGB(189, 196, 224) }
+OUTPOST.Black = { 138852876533107, 89139362194766, 70922601298277, Color3.fromRGB(51, 51, 59) }
 local THEMES = {
 	T2_ShipbreakerYard = SHIPBREAKER,
 	T1_MossyHollow = BOG,
@@ -94,11 +96,9 @@ local LIGHTS = {
 	T2_Outpost = {
 		{ 23.5, 9.7, -10.7 }, -- tungku bengkel
 		{ 121.6, 6.6, 82.8 }, -- tungku Smokehouse
-		{ 41.8, 14.4, 57.3 }, -- teras balai Kapten
-		{ 60.8, 14.4, 59.7 },
-		{ 37.6, 15, 72 }, -- dalam balai Kapten
-		{ 49.5, 15, 73.5 },
-		{ 61.4, 15, 74.9 },
+		{ 60.9, 14.4, 59.4 }, -- teras balai Kapten
+		{ 38.6, 15, 72.1 }, -- dalam balai Kapten
+		{ 60.4, 15, 74.8 },
 		{ 153, 48.8, -6 }, -- pos atas menara
 		{ 90.9, 15, 31.2 }, -- barak
 		{ -122, 4.9, 106.5 }, -- api unggun Beach Post & Timber Camp

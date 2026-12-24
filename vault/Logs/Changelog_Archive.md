@@ -4,6 +4,13 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-24 — Misi Beacon Tipe 2, Musuh Misi, & Legendary Keluar dari Undian
+- **Tipe:** keputusan desain + perubahan kecil kode (`IslandContentConfig.ToolDrops`, `ToolRoller`), lolos lint, **belum dites di Play**.
+- **Keputusan user:** syarat Beacon Tipe 2 = Broken Monolith, Missing Gem, Flame Carrier, 1 misi = 2 pulau, tema diambil dari Tipe 1; guard pertama Tipe 2 tanpa quest, Tipe 3 selalu lewat quest dengan bonus legendary; legendary (T3) dihapus dari undian pulau biasa (Final Island tetap 45/55 *(AI)*).
+- **Musuh misi (draft, belum ada kodenya):** terus muncul dari kabut sampai batas waktu atau tujuan tercapai; berhenti saat lentera ditaruh. Missing Gem tidak memunculkan musuh, jadi penjaganya lebih banyak & berat.
+- **Isi:** [[World_and_Enemies]] 2 (pembagian 6 pulau, jumlah musuh *(AI)*). Alur Tipe 2 versi lama dihapus.
+- **Tanaman Bog:** dibuat baru, dipakai Sunken Ruins dan menggantikan `MistForest` di Mossy Hollow (belum dibuat).
+
 ## 2026-12-24 — Empat Pulau Lama Didenah Ulang Tanpa Depan/Belakang
 - **Tipe:** revisi denah + model 3D, menunggu penilaian user (diubah: Plan, skrip denah, dan model Three Palms, Mossy Hollow, Old Campsite, Verdant Gorge; `source/island_extra_{OldCampsite,VerdantGorge}.py`; `generators/Island.luau`). ID aset: [[Asset_Pipeline]]. Dikerjakan 4 agen paralel.
 - **Keputusan user:** empat pulau bermodel yang tadinya dibiarkan kini ikut aturan [[Island_SOP]] 2.3.

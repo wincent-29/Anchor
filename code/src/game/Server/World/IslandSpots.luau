@@ -72,7 +72,8 @@ function IslandSpots.list(island: Model, kind: string): { CFrame }
 	for _, spot in IslandSpots.layout(island)[kind] do
 		local cframe = ground.CFrame * CFrame.new(spot[1], ground.Size.Y / 2, spot[2])
 		if layered then -- naik ke teras di titik itu
-			cframe = cframe.Rotation + Surface.find(ground, cframe.Position)
+			local height = spot[3] or 0 -- hanya titik dari Plan yang tahu tinggi lantainya
+			cframe = cframe.Rotation + Surface.find(ground, (cframe * CFrame.new(0, height, 0)).Position)
 		end
 		table.insert(result, cframe)
 	end

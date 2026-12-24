@@ -53,13 +53,13 @@ def wall(ax,at,*spans):
             m=a+(b-a)*(i+.5)/n; l=(b-a)/n
             hq('Palisade',*((m,at) if ax=='x' else (at,m)),*((l,2) if ax=='x' else (2,l)),PH+.12*(i%2))
 wall('x',-V,(-48.8,-4.5),(12.5,48.8)); wall('x',V,(-48.8,48.8))
-wall('z',-E,(-89.8,-39),(-29,22),(38,89.8)); wall('z',E,(-89.8,-20),(-5,89.8))
+wall('z',-E,(-89.8,-39),(-29,22),(38,89.8)); wall('z',E,(-89.8,-20),(-2.9,89.8))
 wall('x',-2,(-46.8,-10),(9,46.8))                         # pagar dalam: halaman | pelataran
 # --- jembatan
 hx,hz=H(-48.4,30); rx=-58+43*math.cos(math.radians(5))+14*math.sin(math.radians(5))
 I.add('Bridge',(hx-rx+3.4,.9,13),((hx+rx)/2,F-.55,hz),None,0,'HullDark')                    # gerbang belakang -> Beacon Hill (Y 6,35)
 ex,ez=H(47.6,-12.5); I.add('Bridge',(124.6-ex+2.4,.9,12),((124.6+ex)/2,7.05,ez),None,0,'HullDark')   # Watchtower Hill -> panggung (Y 7,95)
-pf=hq('Platform',40.5,-11.5,17,17,1.8,'HullDark'); I.ramp(pf,'-x',0,14,F)
+pf=hq('Platform',40.6,-11.4,18,17.2,1.8,'HullDark'); I.ramp(pf,'-x',0,14,F)
 # --- halaman: bengkel, armory, lonceng, peti
 def shed(name_y,lx,lz,w,d,eave,rise,posts):
     for px in (-w/2+1.6,w/2-1.6):
@@ -73,7 +73,8 @@ AX,AZ=38.8,-81.8
 hq('Armory',AX,AZ-7,16,2,11.5,'HullDark')['Label']='Locked Armory'; hq('Armory',AX,AZ+7,16,2,11.5,'HullDark'); hq('Armory',AX+7,AZ,2,12,11.5,'HullDark')
 for q in (-1,1): hq('Armory',AX-7,AZ+q*4.4,2,3.2,11.5,'HullDark')
 hq('ArmoryDoor',AX-7,AZ,1,5.6,8.6,'Rock'); over('ArmoryRoof',AX,AZ,17.4,1,17.4,F+11.6,ramp=False)
-hq('BellFrame',14.5,-5.6,6,5.2,9.4); hq('LogPile',-38.8,-84.6,16,10.4,9.2); hq('Crates',-31,-60,7.5,7.5,8.9,'HullDark',yaw=14); hq('Crates',30,-42,7,8,8.9,'HullDark',yaw=-20)
+hq('BellFrame',14.5,-5.6,6,5.2,9.4); hq('LogPile',-38.8,-84.2,16,9.6,9.2); hq('Crates',-31,-60,7.5,7.5,8.9,'HullDark',yaw=14); hq('Crates',30,-42,7,8,8.9,'HullDark',yaw=-20)
+for lx,lz,yaw in ((-15,-86.4,0),(21,-86.4,0),(-43.4,-70,90),(43.4,-52,-90),(43.4,54,-90)): hq('Cannon',lx,lz,4.4,7,8.9,'HullDark',yaw=yaw)   # moncong menembus pagar
 # --- pelataran: balai Kapten, barak, rak senjata
 WH=14
 for a,b in ((-26,-7),(7,26)): hq('HallWall',(a+b)/2,57,b-a,2,WH,'Trunk')
@@ -132,9 +133,9 @@ FL=lambda lx,lz: dict(Position=(round(H(lx,lz)[0],2),F,round(H(lx,lz)[1],2)))   
 cd=turn(TX,TZ,TY,-10.5,0)
 I.groups['Places']={'Beacon':dict(Position=(-60,11.6,16)),'Arrival':one(-30,-148),'GemStand':FL(0,80),'WarTable':FL(-15.5,79),'ArmoryDoor':FL(AX-11,AZ),'ArmoryHammer':FL(AX+3,AZ-3),'ArmoryTool':FL(AX+3,AZ+3),'Bell':FL(14.5,-10.5),'CageDoor':one(*cd),'Flag':one(*turn(TX,TZ,TY,-3,-11.5))}
 I.points('Enemy','E',at(*[H(*p) for p in ((-9,-54),(9,-56),(0,-45),(-13,-40),(13,-44),(-5,-65),(5,-34), (0,75),(-9,70),(9,70),(0,64),(-10,44),(10,44),(0,36),(-20,48),(20,48))],
-    (137,-14),(138,4),(146,14),(158,14),(145,-26), (-122,-98),(-104,-92),(-114,-106),(-98,-102), (-116,112),(-97,99),(-122,104)))
+    (137,-14),(138,4),(146,14),(158,14),(145,-26), (-122,-98),(-104,-92),(-114,-106),(-98,-102), (-116,112),(-97,99),(-126,101)))
 I.points('Tool','T',at((-16,-120),(-124,-82),(-76,34),(164,-22),(110,98),(120,-114),(-118,118),(22,132),H(-20,30)))
-I.points('Container','C',at(H(-40,-52),H(22,-80),H(-14,-84),H(-38,12),H(20,68),H(-38,72),(162,10),(140,-44),(-100,-112),(-134,-98),(-92,98),(-128,96),(102,-120),(124,-104),(136,98),(112,118),(-78,2),(-40,36),(8,126),(-30,-122)))
+I.points('Container','C',at(H(-40,-52),H(22,-80),H(-4,-78),H(-38,12),H(20,68),H(-38,72),(162,10),(140,-44),(-100,-112),(-134,-98),(-92,98),(-128,96),(102,-120),(124,-104),(136,98),(112,118),(-78,2),(-40,36),(8,126),(-30,-122)))
 I.points('Mark','M',at((-152,-20),(-54,92),(66,132),(160,-80),(36,-122),(-144,62)))
 I.points('Guard','G',at((TX,TZ),H(-33,-17)))
 # --- tanaman bawah: di kaki pohon & batu, lalu di pinggir kawasan
@@ -143,7 +144,7 @@ TR=[b for b in I.blocks if b['Name']=='TreeTrunk']
 SPOTS=[(b['Position'][0]+u,b['Position'][2]+v,5,3) for i,b in enumerate(TR) if i%4!=3 for u,v in (((6,3),(-4,-6),(3,7))[i%3],)]+[(-136,-118,6,3),(-84,-92,6,3),(-140,-100,5,3),(-40,-116,5,3),(10,-124,5,3),(86,-112,5,3),(136,-122,6,3),(142,-108,5,3),(94,98,6,3),(150,104,6,3),(140,78,5,3),(-12,136,5,3),(40,126,5,3),(-136,92,5,3),(-80,112,6,3),(-114,128,5,3),
     (-98,34,6,3),(-100,-2,5,3),(-88,30,5,3),(-26,30,5,3),(-30,2,5,3),(-84,-10,5,3),(-48,48,5,3),(-74,44,5,3),(-40,-30,5,3),(130,-30,5,3),(166,18,5,3),(128,14,4,2),(174,8,5,3),(172,-20,5,3)]+[(*H(*p),4,2) for p in ((-42,-70),(42,-56),(-20,-86),(44,48),(-42,46),(42,62),(-34,60))]
 for x,z,r,n in SPOTS: I.cluster(x,z,r,n,MIX[int(abs(x*5+z*3))%3])
-KEEP=[b for b in I.blocks if b['Name'] in ('Peak','Boulder','Palisade','Post','Armory','HallWall','LogPile','CampLog','Crates','Hearth','Workbench','BellFrame','Bunks','WeaponRack','SawRack','BoatRack','FishRack','Bridge','Platform','Cage')]
+KEEP=[b for b in I.blocks if b['Name'] in ('Peak','Boulder','Palisade','Post','Armory','HallWall','LogPile','CampLog','Crates','Hearth','Workbench','BellFrame','Bunks','WeaponRack','SawRack','BoatRack','FishRack','Bridge','Platform','Cage','Cannon')]
 near=lambda x,z:[I.height(x+u,z+v) for u,v in ((2.4,0),(-2.4,0),(0,2.4),(0,-2.4))]
 I.decor[:]=[d for d in I.decor for x,y,z in (d['Position'],) if not any(I.inside(x,z,b,1.9) for b in KEEP) and min(near(x,z))>y-.35]
 I.decor[:]=[d for d in I.decor if all((d['Position'][0]-b['Position'][0])**2+(d['Position'][2]-b['Position'][2])**2>(2.2 if k[0]==TYG else 3.4)**2 for b,k in zip(TR,KIND))]

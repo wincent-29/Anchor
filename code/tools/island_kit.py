@@ -82,7 +82,7 @@ class Island:
             for k, v in items.items():
                 x, y, z = v['Position']; h = s.height(x, z)
                 if abs(h-y) > .05: bad.append(f'{g}.{k}: tinggi data {y}, lantai {h:.2f}'); v['Position'] = (x, round(h, 3), z)
-                if g != 'Places' and any(s.height(x+dx, z+dz) > h+1.2 for dx in (-2.5, 0, 2.5) for dz in (-2.5, 0, 2.5)): bad.append(f'{g}.{k}: mepet balok')
+                if g != 'Places' and any(s.height(x+dx, z+dz) > h+1.2 for dx in (-2.5, -1.2, 0, 1.2, 2.5) for dz in (-2.5, -1.2, 0, 1.2, 2.5)): bad.append(f'{g}.{k}: mepet balok')
                 if abs(x) > s.w/2-5 or abs(z) > s.d/2-5: bad.append(f'{g}.{k}: di luar daratan')
         flat = [r for r in s.solid() if not r.get('Shape')]
         for i, a in enumerate(flat):

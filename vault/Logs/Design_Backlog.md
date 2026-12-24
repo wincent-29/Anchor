@@ -84,7 +84,7 @@ Daftar aset 3D, UI, ikon, VFX, dan SFX beserta **kontrak kode** (`Nama Instance`
 | SC-10 | **Raider Outpost, 28 musuh:** jumlah, Kapten, subspesies | `IslandContentConfig.Islands.T2_Outpost.EnemyOrder` (urutannya = `E01`–`E28`). Pertimbangkan muncul per kelompok saat kru mendekat | [[World_and_Enemies]] 2 "Raider Outpost" | `[ ]` |
 | SC-11 | **Raider Outpost, guard pertama (Lookout):** buka kurungan, langsung ikut | `Guard.G01`, `Places.CageDoor`, `Layout.CageDoor`, `Model.CageDoor_Metal`. Butuh `SC-03` | [[World_and_Enemies]] 2 "Raider Outpost" | `[ ]` |
 | SC-12 | **Raider Outpost, quest "Tools of the Trade"** → guard ke-2 | `Guard.G02`, `Enemy.E03` (kunci), `Places.ArmoryDoor` / `ArmoryHammer` / `ArmoryTool`, `Layout.ArmoryDoor`, `Model.ArmoryDoor_Metal`. Sekaligus menyelesaikan Locked Armory (`SC-05`) pulau ini | [[World_and_Enemies]] 2 "Raider Outpost" | `[ ]` |
-| SC-13 | **Raider Outpost, Claim the Outpost:** ganti bendera, lalu muncul peti hadiah | `Places.Flag` (kaki menara), `Model.OutpostFlag_Canvas` | [[World_and_Enemies]] 2 "Raider Outpost" | `[ ]` |
+| SC-13 | **Raider Outpost, Claim the Outpost:** ganti bendera, lalu muncul peti hadiah | `Places.Flag` (kaki menara), `Model.OutpostFlag_Black` | [[World_and_Enemies]] 2 "Raider Outpost" | `[ ]` |
 | SC-14 | **Raider Outpost, War Table:** menandai satu Treasure atau pulau terdekat | `Places.WarTable` | [[World_and_Enemies]] 2 "Raider Outpost" | `[ ]` |
 | SC-15 | **Raider Outpost, Alarm Bell:** seorang pelari membunyikan lonceng, kelompok lain datang | `Places.Bell`, `Model.AlarmBell_Metal`. Hanya memanggil musuh yang sudah ada | [[World_and_Enemies]] 2 "Raider Outpost" | `[ ]` |
 

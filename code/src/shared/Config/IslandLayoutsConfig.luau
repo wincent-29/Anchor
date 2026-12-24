@@ -33,7 +33,7 @@ local function fromPlan(plan: any): Layout
 		layout[kind] = {}
 		for _, id in ids do
 			local position = plan[kind][id].Position
-			table.insert(layout[kind], { position.X, position.Z })
+			table.insert(layout[kind], { position.X, position.Z, position.Y }) -- Y = lantainya: wajib untuk titik di bawah atap
 		end
 	end
 	return layout

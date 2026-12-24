@@ -158,6 +158,8 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | **Kerja yang bisa dibagi kru** | Satu merebut Gem, satu mencari palu, satu membebaskan pengintai |
 | **Beda dari Shipbreaker Yard** | Menyerbu dan membawa barang, bukan bertahan di satu tempat |
 
+**Gaya (user 2026-12-24):** markas kumuh dari bangkai kapal, **tanpa kemewahan apa pun** (berlaku untuk semua pulau Tipe 2): tanpa panji atau bendera merah dan karpet; kain = putih kotor. Balai Kapten beratap lambung kapal terbalik. Riset: [[Ref_World_Pirate_Outpost]].
+
 **Titik di `Config/Plans/RaiderOutpostPlan`**
 
 | Titik | Isi |
@@ -180,7 +182,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | :--- | :--- | :--- |
 | Pintu kurungan | `CageDoor` | `CageDoor_Metal` |
 | Pintu armory | `ArmoryDoor` | `ArmoryDoor_Metal` |
-| Bendera di puncak menara | – | `OutpostFlag_Canvas` |
+| Bendera di puncak menara | – | `OutpostFlag_Black` |
 | Lonceng alarm | – | `AlarmBell_Metal` |
 
 **Guard 1: Lookout** (tanpa quest). Pengintai kapal yang tertangkap. Tahan `E` di `CageDoor`, pintu terbuka, ia langsung ikut dan tiba di Fortress. Musuh di sekitarnya tidak harus dikalahkan dulu *(AI)*.

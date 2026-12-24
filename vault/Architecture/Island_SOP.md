@@ -18,6 +18,7 @@
 | 2026-12-24 | **Hindari dulu pulau tanpa vegetasi (gurun).** Ngarai tetap boleh asal berhutan | Tema Ngarai Hijau ([[World_Art_Rules]] 3) |
 | 2026-12-24 | **Tidak ada sistem menyelinap di game ini** | Jangan merancang pulau, quest, atau AI yang bergantung pada sembunyi atau tidak ketahuan. Semua pertemuan = pertarungan terbuka |
 | 2026-12-24 | **Ukuran Tipe 2 = 370 × 318** (Shipbreaker Yard, "sudah pas"). Versi 280 × 240 dinilai kurang besar | Bagian 3. Saat memperbesar denah, perbesar kawasan & jaraknya; tinggi undakan & pohon tetap, lalu isi sela yang jadi kosong |
+| 2026-12-24 | **Pulau Tipe 2 tanpa kemewahan.** Panji & bendera merah dan karpet di Raider Outpost ditolak, "tidak make sense"; kain boleh putih yang agak kotor | Bangunan Raiders = barang bekas kapal, reyot, kain putih kotor. Riset dulu tempat aslinya sebelum menghias: [[Ref_World_Pirate_Outpost]] |
 | 2026-12-22 | Pulau tidak boleh terlihat mengapung; dasar dangkal terlihat dari atas air | Kaki pulau otomatis dari `World/Seabed.addFoot` |
 | 2026-12-22 | Syarat Beacon harus masuk akal; Tipe 1 hanya pertarungan; guard mulai Tipe 2 | [[World_and_Enemies]] 2.0 |
 | 2026-12-23 | Satu pulau satu faksi. Greybox: putih Skeleton, merah Pirate, hijau Drowned | `IslandContentConfig.Islands` |
@@ -94,6 +95,7 @@ Pembanding: Fortress 200 × 200. Pelat tepi air menjorok paling jauh ±20 stud d
 - **Pagar rapat ke bibir teras** (menutup sampai `0,1` di luarnya), supaya tidak ada strip sempit di belakangnya.
 - **Bangunan yang dimasuki:** dinding & atap jangan masuk `Core.Hidden`, langit-langit mesh di bawah inti atap (`RampDrop` 1,2), dan beri lampu lewat `LIGHTS` di `generators/Island.luau`.
 - Kayu, tali, dan tumpukan gelondong: pakai `source/wood_kit.py`.
+- **Titik di bawah atap** (BUG-009): titik isi membawa tinggi lantainya dari Plan. Sesudah memasang pulau berbangunan, bandingkan `IslandSpots.list` dengan `Position.Y` Plan di Play: selisih wajib 0.
 
 ## 5. Showcase Bawah Laut
 - Panel DEV (`F2`) → **ISLAND SHOWCASE** → nama pulau. Contohnya dibuat saat pertama dibuka, di `Y -320`; kembali dengan `Fortress` atau `Ship Deck`.

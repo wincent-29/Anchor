@@ -159,6 +159,7 @@ return {
 			SawRack = true,
 			BoatRack = true,
 			FishRack = true,
+			Cannon = true,
 		} :: { [string]: boolean },
 		MinHeight = 5,
 		Height = 40, -- tinggi penghalang di atas puncak (studs)
@@ -229,6 +230,7 @@ return {
 			SawRack = true,
 			BoatRack = true,
 			FishRack = true,
+			Cannon = true,
 		} :: { [string]: boolean },
 	},
 	-- Balok ber-Tone "Grass" setebal > MinHeight dibangun sebagai batu + pelat rumput menjorok.

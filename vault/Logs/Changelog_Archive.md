@@ -4,6 +4,12 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-24 — Raider Outpost: Rancangan, Denah, & Model
+- **Tipe:** model 3D + denah, menunggu penilaian user (baru: `Plans/RaiderOutpostPlan`, `tools/island_raider_outpost.py`, `IslandRaiderOutpost`, `source/island_extra_RaiderOutpost.py`, `source/wood_kit.py`; diubah: `IslandPlansConfig`, `IslandLayoutsConfig`, `WorldConfig`, `Design`, `generators/Island.luau` (kini bisa memasang lampu lewat `LIGHTS`), `island_extra_ShipbreakerYard.py` (kit kayunya dipindah ke `wood_kit.py`)). ID aset: [[Asset_Pipeline]].
+- **Keputusan user:** pulau Tipe 2 berikutnya = Raider Outpost, **2 guard** (Lookout tanpa quest, Blacksmith's Apprentice lewat quest "Tools of the Trade"), ukuran Tipe 2 yang sudah disetujui, langsung dibuat modelnya. Rancangan & kontrak script: [[World_and_Enemies]] 2; daftar kerja: [[Design_Backlog]] `SC-09`–`SC-15`. **Diralat user di hari yang sama:** pulau dengan lebih dari 1 guard = semuanya lewat quest, jadi Lookout juga perlu quest; **Shipbreaker Yard jadi 1 guard** tanpa quest (titik `G02` dihapus dari `ShipbreakerYardPlan`).
+- **Isi *(AI)*:** markas berpagar pancang 98 × 184 (halaman, bengkel, armory, lonceng, barak, balai Kapten yang bisa dimasuki), 4 jalan masuk, menara berbendera dengan kurungan di kakinya, Beacon Hill, Timber Camp, Beach Post, Smokehouse, Supply Cove, Lookout Rise, Pine Grove. 28 titik Enemy (5 kelompok berjarak ≥ 60 stud), 9 Tool, 20 Container, 6 Mark, 2 Guard.
+- **Teruji (Play 1 pemain):** 0 permukaan bertumpuk; sapuan jalur AI per 6 stud (3.734 titik), sisa hanya tempat terkunci, tiang Beacon, dan celah 0,3 stud; musuh mengejar sampai ke dalam balai & bengkel; 60 FPS di PC; ikut terundi di peta asli. Pantai → Beacon 9–20 detik (sisi timur memutari markas), Beacon terlihat dari 10 dari 12 arah. **82.563 segitiga**, jadi HP wajib dites. **Belum:** misi, quest, 28 musuh (masih angka tipenya), HP, 2+ pemain, kapal bersandar.
+
 ## 2026-12-24 — Model Shipbreaker Yard + Daftar Script Pulau
 - **Tipe:** model 3D, menunggu penilaian user (baru: `IslandShipbreakerYard`, `source/island_extra_ShipbreakerYard.py`, `source/shipbreaker_hull.py`; diubah: `ShipbreakerYardPlan` & skrip denahnya, `island_model.py` (wilayah mesh 3 × 3 lewat `CELL`), `IslandPlansConfig`, `generators/Island.luau`). ID aset: [[Asset_Pipeline]]. Tanpa tekstur baru.
 - **Keputusan user:** misi & musuh diprogram di sesi terpisah; daftarnya di [[Design_Backlog]] "Daftar Script Pulau" (`SC-01`–`SC-08`). Sesi desain fokus ke model.

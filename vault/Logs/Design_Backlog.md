@@ -79,7 +79,7 @@ Daftar aset 3D, UI, ikon, VFX, dan SFX beserta **kontrak kode** (`Nama Instance`
 | SC-05 | **Locked Armory:** tool di balik jeruji, kuncinya dibawa satu musuh bertanda | Balok `Armory` di Watch Post (sekarang pejal; ruang dalam & pintunya dibuat saat scripting) | [[World_and_Enemies]] 2 "Isi Outpost" | `[ ]` |
 | SC-06 | **War Table & Claim the Outpost** | Belum ada titiknya | [[World_and_Enemies]] 2 "Isi Outpost" | `[ ]` |
 | SC-07 | **Jumlah X Tipe 2** (2–3) & jumlah musuh Tipe 2–3 | `IslandContentConfig.Types` masih angka lama | [[World_and_Enemies]] 2 | `[ ]` |
-| SC-08 | **Missing Gem** & **Flame Carrier** (pulau Tipe 2 lain) | Missing Gem: Raider Outpost (`SC-09`). Flame Carrier: belum ada pulaunya | [[World_and_Enemies]] 2.0 | `[ ]` |
+| SC-08 | **Missing Gem** & **Flame Carrier** (pulau Tipe 2 lain) | Missing Gem: Raider Outpost (`SC-09`). Flame Carrier: Lighthouse Point (`SC-16`) | [[World_and_Enemies]] 2.0 | `[ ]` |
 | SC-09 | **Raider Outpost, misi Missing Gem:** ambil Gem → bawa (tangan penuh) → pasang di monolith → Beacon bisa dinyalakan | `Places.GemStand`, `Places.Beacon`. Cara membawa: tiru Treasure | [[World_and_Enemies]] 2 "Raider Outpost" | `[ ]` |
 | SC-10 | **Raider Outpost, 28 musuh:** jumlah, Kapten, subspesies | `IslandContentConfig.Islands.T2_Outpost.EnemyOrder` (urutannya = `E01`–`E28`). Pertimbangkan muncul per kelompok saat kru mendekat | [[World_and_Enemies]] 2 "Raider Outpost" | `[ ]` |
 | SC-11 | **Raider Outpost, Lookout:** selesaikan quest-nya (isi menunggu keputusan user), buka kurungan, ia ikut | `Guard.G01`, `Places.CageDoor`, `Layout.CageDoor`, `Model.CageDoor_Metal`. Butuh `SC-03` | [[World_and_Enemies]] 2 "Raider Outpost" | `[ ]` |
@@ -87,6 +87,9 @@ Daftar aset 3D, UI, ikon, VFX, dan SFX beserta **kontrak kode** (`Nama Instance`
 | SC-13 | **Raider Outpost, Claim the Outpost:** ganti bendera, lalu muncul peti hadiah | `Places.Flag` (kaki menara), `Model.OutpostFlag_Black` | [[World_and_Enemies]] 2 "Raider Outpost" | `[ ]` |
 | SC-14 | **Raider Outpost, War Table:** menandai satu Treasure atau pulau terdekat | `Places.WarTable` | [[World_and_Enemies]] 2 "Raider Outpost" | `[ ]` |
 | SC-15 | **Raider Outpost, Alarm Bell:** seorang pelari membunyikan lonceng, kelompok lain datang | `Places.Bell`, `Model.AlarmBell_Metal`. Hanya memanggil musuh yang sudah ada | [[World_and_Enemies]] 2 "Raider Outpost" | `[ ]` |
+| SC-16 | **Lighthouse Point, misi Flame Carrier:** ambil lentera → musuh kabut muncul selama dibawa → ditaruh = berhenti → pasang di monolith | `Places.LanternStand`, `Places.Beacon`, `FogSpawn` (8), `Model.FlameLantern_*`. Butuh `SC-02` | [[World_and_Enemies]] 2.0 & "Lighthouse Point" | `[ ]` |
+| SC-17 | **Lighthouse Point, 14 musuh & guard:** jumlah, susunan, penjaga mercusuar langsung ikut | `IslandContentConfig.Islands.T2_Lighthouse.EnemyOrder` (`E01`–`E14`), `Guard.G01`. Butuh `SC-03` | [[World_and_Enemies]] 2 "Lighthouse Point" | `[ ]` |
+| SC-18 | **Lighthouse Point, mercusuar menyala** saat Beacon menyala | `Model.LighthouseLamp_Metal` (wajib menerangi sekitarnya) | [[Combat_Feel_Rules]] 3 | `[ ]` |
 
 ## Shared / Lintas Place
 

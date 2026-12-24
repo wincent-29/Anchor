@@ -23,7 +23,7 @@ exec(open(f'{AV[1]}/natural_rock.py',encoding='utf8').read())   # crag(): semua 
 # FINISH = f() sesudah semua balok; HIDDEN_EXTRA = balok tanpa inti (samakan dengan Core.Hidden di IslandPlansConfig);
 # DECOR_LIBS[nama .blend] = nama objek tanaman untuk pratinjau; boleh mengisi THEMES[ID] dan MATS (bahan baru).
 import os
-SPECIAL={};FINISH=[];HIDDEN_EXTRA=set();DECOR_LIBS={};EXTRA=f'{AV[1]}/island_extra_{NAME}.py'
+SPECIAL={};FINISH=[];HIDDEN_EXTRA=set();EXTRA_SCALE={};DECOR_LIBS={};EXTRA=f'{AV[1]}/island_extra_{NAME}.py'
 if os.path.exists(EXTRA):exec(compile(open(EXTRA,encoding='utf8').read(),EXTRA,'exec'))
 TH=THEMES.get(ID)
 if TH:
@@ -47,7 +47,7 @@ def ks(c):
     if c not in KS:KS[c]=K(c,sum(map(ord,c)))
     return KS[c]
 def rot(y):return Matrix.Rotation(math.radians(y or 0),3,'Y')
-SCALE=dict(Rock=26.,RockDark=26.,Grass=14.,Sand=16.)
+SCALE=dict(Rock=26.,RockDark=26.,Grass=14.,Sand=16.,**EXTRA_SCALE)
 def stone(k,c,yaw,h,ch=.3,g='Rock'):
     n=len(k.f[g]);block(k,g,-h[0],h[0],-h[1],h[1],-h[2],h[2],0,min(ch,min(h)*.6),SCALE[g]);R=rot(yaw);c=V(c)
     k.f[g][n:]=[([R@p+c for p in q],u,s) for q,u,s in k.f[g][n:]]

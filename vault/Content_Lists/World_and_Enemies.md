@@ -129,7 +129,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | `T2_Outpost` | **Raider Outpost** | Pine Forest · menara kayu | **Missing Gem:** Gem disimpan di markas utama yang dijaga Kapten. Rebut, lalu bawa ke monolith di luar markas | 2 guard, jadi keduanya lewat quest: pengintai di kurungan bawah menara dan murid pandai besi (rincian di bawah tabel) | `[/]` 370 × 318; alur, 2 guard, & quest disetujui user; model terpasang (2026-12-24), menunggu penilaian user; script: [[Design_Backlog]] `SC-09`–`SC-15` |
 | `T2_SmugglersDen` | **Smuggler's Den** | Ngarai Hijau · rumah di mulut gua | **Missing Gem:** Gem ada di gudang rahasia di dasar gua. Masuk lewat pintu rahasia di rumah **atau** gua laut | Mantan penyelundup, memberi petunjuk pintu rahasia | `[ ] Draft` |
 | `T2_SunkenRuins` | **Sunken Ruins** | **Tema belum dipilih** (Bog dibatalkan, user 2026-12-24) · gerbang batu miring | **Flame Carrier:** kuil api di reruntuhan yang setengah tenggelam. Bawa lentera melewati jalan batu di antara genangan | Penjelajah yang berteduh di kuil | `[ ] Draft` |
-| `T2_Lighthouse` | **Lighthouse Point** | Birch Meadow · mercusuar mati | **Flame Carrier:** kuil api di kaki bukit, monolith di puncak dekat mercusuar. Bawa lentera mendaki | Penjaga mercusuar | `[ ] Draft` |
+| `T2_Lighthouse` | **Lighthouse Point** | Birch Meadow · mercusuar mati | **Flame Carrier:** kuil api di kaki bukit, monolith di puncak dekat mercusuar. Bawa lentera mendaki | Penjaga mercusuar di pondoknya, satu-satunya guard (tanpa quest) | `[/]` 370 × 318; langsung dimodelkan atas permintaan user, terpasang (2026-12-24), menunggu penilaian user; rincian di bawah tabel; script: [[Design_Backlog]] `SC-16`–`SC-18` |
 
 | Nama | Barrel | Crate | Pohon buah | Total | Tool (titik) | X | Musuh yang sudah ada *(AI)* | Musuh misi, solo *(AI)* |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :--- |
@@ -138,11 +138,42 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | **Raider Outpost** | **5** | 5 | 1 | 11 | 0–3 (8) | 2–3 | **28** Pirate: 19 M (termasuk Kapten), 9 R; 16 di markas utama, separuhnya subspesies sedang | – |
 | **Smuggler's Den** | **5** | 8 | 0 | 13 | 0–3 (8) | 2–3 | **26** Pirate: 18 M, 8 R; 14 di dalam gua, separuhnya subspesies sedang | – |
 | **Sunken Ruins** | **4** | 4 | 3 | 11 | 0–3 (8) | 2–3 | **14**: 8 Skeleton (6 M, 2 R), 6 Drowned (5 M, 1 R) | ±10 |
-| **Lighthouse Point** | **4** | 5 | 0 | 9 | 0–3 (8) | 2–3 | **14**: 8 Skeleton (6 M, 2 R), 6 Drowned (5 M, 1 R) | ±10 |
+| **Lighthouse Point** | **4** | 5 | 0 | 9 | 0–3 (8) | 2–3 | **14**: 8 Skeleton (6 M, 2 R), 6 Drowned (5 M, 1 R); letak: puncak 3, Fire Shrine 5, Boathouse 3, Oil House 3 | ±10 |
 
 - **Alur per pulau** (Kenal → Uji → Puncak → Lega) versi lama dihapus karena misinya berubah. Dibuat ulang lewat kartu alur [[Island_SOP]] 6.3 sebelum denah.
 - **Shipbreaker Yard** pindah dari Raiders ke The Fog *(AI)*, supaya musuh misinya keluar dari kabut.
 - **Tema Bog hanya untuk Mossy Hollow** (user 2026-12-24): model buatan kita belum bisa menangkap suasananya dengan akurat, jadi jangan dipakai di pulau lain. Sunken Ruins perlu tema baru. `MistForest` tetap untuk Old Campsite & Shipbreaker Yard.
+#### Lighthouse Point: Kartu Alur & Kontrak *(AI, menunggu penilaian user 2026-12-24)*
+> Nama titik & mesh di bawah = kontrak script. Riset bentuk: menara batu meruncing berbalkon besi, pondok penjaga terpisah, dan api terbuka memang ciri mercusuar abad 17–18.
+
+| Kartu alur | Isi |
+| :--- | :--- |
+| **Ide utama** | Bawa api dari kuil di kaki bukit ke monolith di puncak, selagi musuh kabut berdatangan |
+| **Bentuk** | Mendaki: bukit tiga tingkat (Y 4 → 8 → 12,6). Tanjakan tiap tingkat menghadap arah berbeda, jadi jalannya berkelok |
+| **Kenal** | Boathouse atau Oil House: 3 musuh |
+| **Uji** | Fire Shrine: 5 musuh di sekitar api, lalu ambil lentera |
+| **Puncak** | Mendaki sambil membawa lentera; musuh kabut dari 8 titik di sisi bukit; 3 penjaga di Beacon Summit |
+| **Lega** | Monolith menyala, mercusuarnya ikut menyala |
+| **Penuntun jalan** | Batu pijakan & 6 tiang lentera padam dari kuil sampai puncak |
+| **Kerja yang bisa dibagi kru** | Satu membawa lentera, sisanya mengawal atau membersihkan jalur lebih dulu |
+| **Beda dari dua pulau sebelumnya** | Mendaki sambil membawa barang, bukan bertahan atau menyerbu |
+
+| Titik di `Config/Plans/LighthousePointPlan` | Isi |
+| :--- | :--- |
+| `Enemy` `E01`–`E03` / `E04`–`E08` / `E09`–`E11` / `E12`–`E14` | Puncak / Fire Shrine / Boathouse / Oil House |
+| `Guard` `G01` | Penjaga mercusuar, di dalam pondok; langsung bisa diajak |
+| `FogSpawn` `F01`–`F08` | Musuh misi, di sekeliling bukit |
+| `Places` | `Beacon`, `LanternStand` (ambil lentera), `KeeperDesk`, `FogBell`, `TowerDoor` |
+
+| Mesh di `<pulau>.Model` yang digerakkan script | Guna |
+| :--- | :--- |
+| `FlameLantern_Metal`, `FlameLantern_Canvas` | Lentera pembawa api: disembunyikan saat diambil |
+| `LighthouseLamp_Metal` | Lampu mercusuar: diberi cahaya saat Beacon menyala |
+| `AlarmBell_Metal` | Lonceng kabut (belum ada gunanya) |
+| `Fire1` (Part) › `Flame` | Api kuil (`ParticleEmitter`), selalu menyala |
+
+- **Ruang yang bisa dimasuki:** pondok penjaga dan lantai bawah mercusuar (tangga putarnya runtuh, jadi atasnya tidak bisa dinaiki dan AI tidak perlu beda lantai).
+
 #### Raider Outpost: Kartu Alur, Guard, & Quest (disetujui user 2026-12-24)
 > Usulan agen yang disetujui user. **Bahan untuk sesi scripting:** nama titik & mesh di bawah adalah kontrak, jangan diganti. Urutan pengerjaannya di [[Design_Backlog]] `SC-09`–`SC-15`.
 

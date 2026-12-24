@@ -78,7 +78,7 @@ local function fill(model: Model, prefabId: string)
 		end
 	end
 	for _, spot in IslandSpots.list(model, "Container") do
-		ContainerService:Spawn(IslandPlanner.pick(random, Config.IslandContent.ContainerKinds), spot, 1)
+		ContainerService:Spawn(IslandPlanner.pick(random, IslandSpots.containerKinds(model, spot)), spot, 1)
 	end
 	for kind, color in ShowcaseConfig.PoleColors do
 		for _, spot in IslandSpots.list(model, kind) do

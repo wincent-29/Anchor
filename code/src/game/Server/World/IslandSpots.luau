@@ -3,6 +3,7 @@
 -- "<Kind>Spot" di model pulau bila ada. Titik diubah sementara oleh SpotEditor (panel developer).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local LayoutTypes = require(ReplicatedStorage.Shared.Config.IslandLayoutsConfig)
@@ -78,6 +79,21 @@ function IslandSpots.list(island: Model, kind: string): { CFrame }
 		table.insert(result, cframe)
 	end
 	return result
+end
+
+-- Bobot jenis container untuk satu titik: di bawah atap tidak ada pohon buah, supaya tajuknya tidak menembus bangunan.
+function IslandSpots.containerKinds(island: Model, spot: CFrame): { [string]: number }
+	local content = Config.IslandContent
+	local layout = island:FindFirstChild("Layout")
+	if not layout then
+		return content.ContainerKinds
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { layout }
+	params.RespectCanCollide = true
+	local roof = Workspace:Raycast(spot.Position + Vector3.yAxis, Vector3.yAxis * content.RoofCheckHeight, params)
+	return if roof then content.CoveredContainerKinds else content.ContainerKinds
 end
 
 -- Sama seperti `list`, tetapi urutan dan arah hadapnya diacak.

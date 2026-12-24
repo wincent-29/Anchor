@@ -96,8 +96,9 @@ local function fill(island: Model, plan: IslandPlanner.Plan): IslandPlanner.Plan
 	local containerSpots = IslandSpots.shuffled(island, "Container")
 	local containers = fit(island, "Container", plan.Containers, #containerSpots)
 	for index = 1, containers do
-		local kind = IslandPlanner.pick(random, ContentConfig.ContainerKinds)
-		ContainerService:Spawn(kind, containerSpots[index], content.LootMultiplier)
+		local spot = containerSpots[index]
+		local kind = IslandPlanner.pick(random, IslandSpots.containerKinds(island, spot))
+		ContainerService:Spawn(kind, spot, content.LootMultiplier)
 	end
 
 	-- Satu titik tool dipakai Treasure Map, sisanya untuk tool.

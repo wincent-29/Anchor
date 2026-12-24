@@ -57,6 +57,21 @@ local PINE_FOREST = themed({
 	HullDark = Color3.fromRGB(104, 76, 54),
 })
 
+-- Birch Meadow: padang keemasan, daun kuning-oranye, batang putih. *(AI)*
+local BIRCH_MEADOW = themed({
+	Rock = Color3.fromRGB(176, 162, 142),
+	RockLight = Color3.fromRGB(196, 182, 160),
+	RockDark = Color3.fromRGB(146, 130, 112),
+	Path = Color3.fromRGB(186, 160, 118),
+	Sand = Color3.fromRGB(226, 206, 160),
+	Grass = Color3.fromRGB(168, 150, 72),
+	Trunk = Color3.fromRGB(212, 204, 190),
+	Leaves = Color3.fromRGB(214, 146, 52),
+	-- bangunan Lighthouse Point
+	CanvasDark = Color3.fromRGB(128, 112, 94),
+	HullDark = Color3.fromRGB(112, 88, 66),
+})
+
 return {
 	Plans = {
 		T1_Palms = require(script.Parent.Plans.ThreePalmsPlan),
@@ -67,6 +82,7 @@ return {
 		T1_AmberMeadow = require(script.Parent.Plans.AmberMeadowPlan),
 		T2_ShipbreakerYard = require(script.Parent.Plans.ShipbreakerYardPlan),
 		T2_Outpost = require(script.Parent.Plans.RaiderOutpostPlan),
+		T2_Lighthouse = require(script.Parent.Plans.LighthousePointPlan),
 	} :: { [string]: any },
 	Names = {
 		T1_Palms = "Three Palms",
@@ -77,6 +93,7 @@ return {
 		T1_AmberMeadow = "Amber Meadow",
 		T2_ShipbreakerYard = "Shipbreaker Yard",
 		T2_Outpost = "Raider Outpost",
+		T2_Lighthouse = "Lighthouse Point",
 	} :: { [string]: string }, -- nama tombol di panel DEV
 	Tones = tones, -- bawaan semua pulau
 	IslandTones = {
@@ -97,17 +114,8 @@ return {
 		}),
 		T1_MistyPines = PINE_FOREST,
 		T2_Outpost = PINE_FOREST,
-		-- Birch Meadow: padang keemasan, daun kuning-oranye, batang putih. *(AI)*
-		T1_AmberMeadow = themed({
-			Rock = Color3.fromRGB(176, 162, 142),
-			RockLight = Color3.fromRGB(196, 182, 160),
-			RockDark = Color3.fromRGB(146, 130, 112),
-			Path = Color3.fromRGB(186, 160, 118),
-			Sand = Color3.fromRGB(226, 206, 160),
-			Grass = Color3.fromRGB(168, 150, 72),
-			Trunk = Color3.fromRGB(212, 204, 190),
-			Leaves = Color3.fromRGB(214, 146, 52),
-		}),
+		T1_AmberMeadow = BIRCH_MEADOW,
+		T2_Lighthouse = BIRCH_MEADOW,
 	} :: { [string]: { [string]: Color3 } },
 	NoCollide = {
 		PalmLeaves = true,
@@ -161,6 +169,13 @@ return {
 			BoatRack = true,
 			FishRack = true,
 			Cannon = true,
+			-- Lighthouse Point
+			TowerWall = true,
+			TowerBody = true,
+			Pillar = true,
+			FirePedestal = true,
+			RuinWall = true,
+			LampPost = true,
 		} :: { [string]: boolean },
 		MinHeight = 5,
 		Height = 40, -- tinggi penghalang di atas puncak (studs)
@@ -232,6 +247,13 @@ return {
 			BoatRack = true,
 			FishRack = true,
 			Cannon = true,
+			-- Lighthouse Point (source/island_extra_LighthousePoint.py)
+			Dais = true,
+			Pillar = true,
+			FirePedestal = true,
+			RuinWall = true,
+			LampPost = true,
+			GardenBed = true,
 		} :: { [string]: boolean },
 	},
 	-- Balok ber-Tone "Grass" setebal > MinHeight dibangun sebagai batu + pelat rumput menjorok.

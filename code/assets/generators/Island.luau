@@ -6,7 +6,7 @@
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
 local ServerStorage = game:GetService("ServerStorage")
 
-local PREFAB = "T2_Outpost"
+local PREFAB = "T2_Lighthouse"
 local FLIP = CFrame.Angles(0, math.pi, 0) -- mesh hasil impor terputar 180 derajat
 -- Pusat mesh lantai pasir dari titik asal pulau (angka ANCHOR_CENTER yang dicetak island_model.py); mesh lain mengikutinya.
 local ANCHOR = "Ground_Sand"
@@ -19,6 +19,7 @@ local ANCHOR_CENTERS = {
 	T1_MistyPines = Vector3.new(-0.5, -0.59, 0.045),
 	T2_ShipbreakerYard = Vector3.new(0, -0.59, 0),
 	T2_Outpost = Vector3.new(0, -0.59, -0.293),
+	T2_Lighthouse = Vector3.new(0, -0.59, 0),
 }
 
 -- { Color, Normal, Roughness, Tint }
@@ -67,6 +68,24 @@ OUTPOST.Hull = { 115498328995728, 129307630817672, 93618611629057, Color3.fromRG
 OUTPOST.Metal = { 83976892562476, 132283017273721, 89475162174147 }
 OUTPOST.Canvas = { 138852876533107, 89139362194766, 70922601298277, Color3.fromRGB(189, 196, 224) }
 OUTPOST.Black = { 138852876533107, 89139362194766, 70922601298277, Color3.fromRGB(51, 51, 59) }
+-- Birch Meadow: rumput keemasan (AmberGrass), batu abu hangat
+local BIRCH_MEADOW = {
+	Rock = { 100250709840703, 94969937811970, 114637141570340, Color3.fromRGB(237, 237, 240) },
+	RockDark = { 100250709840703, 94969937811970, 114637141570340, Color3.fromRGB(217, 214, 214) },
+	Grass = { 140581251853530, 108198770368489, 102565049097012 },
+	Sand = { 107473163571743, 85268349853635, 118798683037709, Color3.fromRGB(245, 242, 242) },
+}
+-- Birch Meadow + bangunan Lighthouse Point: plester kusam, pita merah pudar, batu potong FortStone bersih, kayu pucat, tanah kebun
+local LIGHTHOUSE = table.clone(BIRCH_MEADOW) :: any
+LIGHTHOUSE.Bark = { 99688564306332, 77187807015695, 85844579319027, Color3.fromRGB(219, 209, 194) }
+LIGHTHOUSE.Wood = { 91833775971644, 129307630817672, 93618611629057, Color3.fromRGB(204, 199, 189) }
+LIGHTHOUSE.Hull = { 115498328995728, 129307630817672, 93618611629057, Color3.fromRGB(199, 191, 179) }
+LIGHTHOUSE.Metal = { 83976892562476, 132283017273721, 89475162174147 }
+LIGHTHOUSE.Canvas = { 138852876533107, 89139362194766, 70922601298277, Color3.fromRGB(204, 204, 204) }
+LIGHTHOUSE.Plaster = { 132706073220568, 118442746912471, 86030120682443, Color3.fromRGB(237, 232, 219) }
+LIGHTHOUSE.Band = { 132706073220568, 118442746912471, 86030120682443, Color3.fromRGB(158, 78, 58) }
+LIGHTHOUSE.Stone = { 117434601844679, 130460157238761, 76207623297561, Color3.fromRGB(235, 227, 212) }
+LIGHTHOUSE.Soil = { 107473163571743, 85268349853635, 118798683037709, Color3.fromRGB(102, 82, 64) }
 local THEMES = {
 	T2_ShipbreakerYard = SHIPBREAKER,
 	T1_MossyHollow = BOG,
@@ -83,12 +102,8 @@ local THEMES = {
 	},
 	T1_MistyPines = PINE_FOREST,
 	T2_Outpost = OUTPOST,
-	T1_AmberMeadow = { -- Birch Meadow: rumput keemasan (AmberGrass), batu abu hangat
-		Rock = { 100250709840703, 94969937811970, 114637141570340, Color3.fromRGB(237, 237, 240) },
-		RockDark = { 100250709840703, 94969937811970, 114637141570340, Color3.fromRGB(217, 214, 214) },
-		Grass = { 140581251853530, 108198770368489, 102565049097012 },
-		Sand = { 107473163571743, 85268349853635, 118798683037709, Color3.fromRGB(245, 242, 242) },
-	},
+	T1_AmberMeadow = BIRCH_MEADOW,
+	T2_Lighthouse = LIGHTHOUSE,
 }
 -- Titik lampu { x, y, z } dari titik asal pulau: baris "ANCHOR lampu" yang dicetak island_model.py. *(AI)*
 local LIGHT = { Color = Color3.fromRGB(255, 175, 95), Range = 20, Brightness = 0.5 }
@@ -104,7 +119,17 @@ local LIGHTS = {
 		{ -122, 4.9, 106.5 }, -- api unggun Beach Post & Timber Camp
 		{ -103, 5.3, -103 },
 	},
+	T2_Lighthouse = {
+		{ -61.6, 11.4, 11.9 }, -- tungku pondok penjaga
+		{ 119.6, 12.6, 98.6 }, -- api Fire Shrine
+		{ -20.8, 23.6, 21.6 }, -- ruang bawah mercusuar
+		{ -66.1, 16, 17.5 }, -- dalam pondok
+		{ -77.4, 15.8, 17.6 }, -- depan pondok
+		{ -148, 12, 10 }, -- Boathouse
+	},
 }
+-- Titik api { x, y, z }: baris "ANCHOR api". ParticleEmitter native di Part "Fire<n>".
+local FIRES = { T2_Lighthouse = { { 119.6, 12.2, 98.6 } } }
 local CUTOUT = { Fronds = true, GorgeLeaf = true, BogLeaf = true } -- daun: dua sisi & beralpha
 for material, maps in THEMES[PREFAB] or {} do
 	TEXTURES[material] = maps
@@ -167,6 +192,34 @@ for index, spot in LIGHTS[PREFAB] or {} do
 	light.Color, light.Range, light.Brightness = LIGHT.Color, LIGHT.Range, LIGHT.Brightness
 	light.Parent = lamp
 	lamp.Parent = model
+end
+
+for index, spot in FIRES[PREFAB] or {} do
+	local hearth = origin:Clone()
+	hearth.Name = `Fire{index}`
+	hearth.Size = Vector3.new(2.6, 0.2, 2.6)
+	hearth.CFrame = CFrame.new(spot[1], spot[2], spot[3])
+	local flame = Instance.new("ParticleEmitter")
+	flame.Name = "Flame"
+	flame.Texture = "rbxasset://textures/particles/fire_main.dds"
+	flame.Color = ColorSequence.new(Color3.fromRGB(255, 205, 120), Color3.fromRGB(226, 84, 30))
+	flame.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 4.4), NumberSequenceKeypoint.new(1, 0.8) })
+	flame.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.05),
+		NumberSequenceKeypoint.new(0.6, 0.35),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	flame.Lifetime = NumberRange.new(0.6, 1.1)
+	flame.Speed = NumberRange.new(5, 8)
+	flame.SpreadAngle = Vector2.new(9, 9)
+	flame.Rotation = NumberRange.new(0, 360)
+	flame.RotSpeed = NumberRange.new(-60, 60)
+	flame.Rate = 45
+	flame.Brightness = 2.5
+	flame.LightEmission = 0.6
+	flame.LightInfluence = 0
+	flame.Parent = hearth
+	hearth.Parent = model
 end
 
 local old = ServerStorage.Assets:FindFirstChild(model.Name)

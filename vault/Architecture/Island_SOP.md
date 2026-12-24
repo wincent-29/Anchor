@@ -102,7 +102,7 @@ Pembanding: Fortress 200 × 200. Pelat tepi air menjorok paling jauh ±20 stud d
 - **`Tone` baru wajib ada di warna tema pulau itu** (`IslandPlansConfig.IslandTones`). Satu saja yang hilang menghentikan pembuatan **seluruh peta**, dan `check()` tidak menangkapnya: buka di Play sebelum push.
 - **Pagar rapat ke bibir teras** (menutup sampai `0,1` di luarnya), supaya tidak ada strip sempit di belakangnya.
 - **Bangunan yang dimasuki:** dinding & atap jangan masuk `Core.Hidden`, langit-langit mesh di bawah inti atap (`RampDrop` 1,2), dan beri lampu lewat `LIGHTS` di `generators/Island.luau`.
-- Kayu, tali, dan tumpukan gelondong: pakai `source/wood_kit.py`.
+- Kayu, tali, dan tumpukan gelondong: pakai `source/wood_kit.py`. Atap, gubuk, tungku, meja, peti, lentera, perahu: `source/camp_kit.py`.
 - **Titik di bawah atap** (BUG-010): titik isi membawa tinggi lantainya dari Plan. Sesudah memasang pulau berbangunan, bandingkan `IslandSpots.list` dengan `Position.Y` Plan di Play: selisih wajib 0.
 
 ## 5. Showcase Bawah Laut

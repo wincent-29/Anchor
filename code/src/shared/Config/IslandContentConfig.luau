@@ -149,6 +149,8 @@ return {
 		T2_ShipbreakerYard = { EnemyKinds = { Skeleton = 1 } },
 		-- Rancangan 28 musuh (E01-E28, vault World_and_Enemies 2) dipasang di sesi scripting; sementara angka tipenya.
 		T2_Outpost = { EnemyKinds = { Pirate = 1 } },
+		-- Rancangan 14 musuh (E01-E14, vault World_and_Enemies 2) dipasang di sesi scripting; sementara angka tipenya.
+		T2_Lighthouse = { EnemyKinds = { Skeleton = 8, Drowned = 6 } },
 		T2_Ruins = { EnemyKinds = { Skeleton = 8, Drowned = 6 } },
 		T2_Harbor = { EnemyKinds = { Drowned = 14, Skeleton = 6 } },
 		T3_Village = { EnemyKinds = { Pirate = 1 } },
@@ -178,6 +180,8 @@ return {
 
 	-- Jenis container untuk tiap titik (bobot).
 	ContainerKinds = { Barrel = 4, Crate = 4, FruitTree = 2 } :: { [string]: number },
+	CoveredContainerKinds = { Barrel = 1, Crate = 1 } :: { [string]: number }, -- titik di bawah atap: tanpa pohon
+	RoofCheckHeight = 40, -- atap dicari setinggi ini di atas titik (studs)
 
 	-- Penggeser bobot supaya kesulitan terasa dinamis. Positif = condong ke jumlah banyak, negatif = sedikit,
 	-- 0 = matikan. Nilai 1 membuat jumlah terbanyak +-2,7x lebih mungkin dibanding jumlah tersedikit.

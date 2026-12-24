@@ -50,11 +50,15 @@ for x,z,w,d,b,y in ((-46,75,24,8,0,5),(16,75,26,8,0,4),(-77,-40,10,20,0,6),(78,2
 # --- batu berdiri: satu-dua per sisi, ramping dan berjauhan, supaya pandangan ke dalam tetap terbuka
 for x,z,w,d,t,y,c in ((71,-50,10,9,13,15,D),(-57,-61,9,8,11.5,-18,D),(-68,56,9,8,10.5,30,D)): I.rock(x,z,w,d,t,y,c,'Peak')
 for x,z,b,w,h,d,t in ((-58,-18,3,7,8.6,6,20),(6,-60,0,6,8.8,6,25)): I.rock(x,z,w,d,b+h,t,D,'Boulder',b-.6)
-# --- pohon jarang (Bog): sendiri atau berdua, tidak pernah berderet
-def tree(x,z,b,h,t,c,y):
-    I.add('TreeTrunk',(t,h,t),(x,b-.5,z),None,y,'Trunk')
-    I.add('TreeLeaves',(c,h*.34,c*.86),(x,b+h*.72,z),None,y+12,'Leaves'); I.add('TreeLeaves',(c*.66,h*.24,c*.7),(x+1.5,b+h*1.03,z-1),None,y+40,'Leaves')
-for a in ((-40,-60,.5,30,4,20,10),(45,-55,.6,25,3.4,16,35),(62,-18,2.7,26,3.4,15,60),(-33,64,.6,28,3.8,18,20),(-14,50,2.4,24,3.4,15,25),(-66,41,.5,27,3.6,17,50),(-60,8,3,24,3.4,15,25)): tree(*a)
+# --- pohon set Bog (rimbun, acuan Ref_World_Bog_ARK): pohon tua di tiga sudut, pohon payung di sela-selanya. Batangnya kurus &
+# tajuknya di atas kepala, jadi pandangan ke Beacon tetap terbuka
+TREES=(('BogElder',-40,-60,.95,20),('BogElder',45,-55,.85,215),('BogElder',-33,64,.9,130),
+       ('BogUmbrella',62,-18,1.0,60),('BogUmbrella',-14,50,.95,25),('BogUmbrella',-61,37,1.0,50),('BogTwin',-60,8,1.1,25),
+       ('BogUmbrella',-64,-46,1.0,100),('BogTwin',-8,-50,1.1,200),('BogUmbrella',22,-60,1.05,310),('BogTwin',57,-38,1.05,80),('BogTwin',66,24,1.1,10),
+       ('BogUmbrella',66,52,1.1,150),('BogUmbrella',42,56,.95,240),('BogTwin',12,60,1.05,330),('BogUmbrella',-50,50,1.0,280))
+for name,x,z,s_,y in TREES:
+    b=round(I.height(x,z),2);w,h,c=dict(BogElder=(4.4,11,30),BogUmbrella=(1.9,5.6,15),BogTwin=(2.6,5.6,15))[name];top=dict(BogElder=14,BogUmbrella=9.6,BogTwin=6.6)[name]*s_
+    I.add('TreeTrunk',(round(w*s_,2),h,round(w*s_,2)),(x,b-.5,z),None,y,'Trunk');I.add('TreeLeaves',(c*s_,3.5,c*s_*.86),(x,b+top,z),None,y+12,'Leaves')
 # --- titik isi: enam pertama bangkit dari sela akar di sekeliling Beacon
 I.groups['Places']={'Beacon':dict(Position=(-3,5,2)),'Arrival':dict(Position=(-14,0,-62))}
 I.points('Enemy','E',[(-11,5,-6),(7,5,-7),(17,5,-2),(4,5,23),(-14,5,17),(-26,5,6), (33,0,-29.5),(37,0,20), (-12,2.5,-38),(-41,6.4,-3),(-1,2.4,38),(55,2.7,-6),(62,.55,30),(-50,.5,-44)])
@@ -62,7 +66,7 @@ I.points('Tool','T',[(8,5,-18),(-46,6.4,2),(49,.55,25),(-54,.5,42),(56,.6,-46)])
 I.points('Container','C',[(-60,.5,-46),(-26,2.5,-40),(34,.6,-46),(52,2.7,-14),(21,5,1),(-22,5,24),(-52,3,-24),(-60,3,-4),(-52,.5,58),(4,2.4,51),(66,.55,36),(38,.7,63)])
 I.points('Mark','M',[(-28,5,-19),(58,.55,50),(-36,.5,38)])
 # susunan tanaman bawah berganti tiap kelompok, supaya tidak berulang
-PLANTS=(('MistFern','MistMoss','MistFern'),('MistMushroom','MistFern','MistMoss'),('MistFern','MistFern','MistMushroom'),('MistMoss','MistFern','MistMoss','MistMushroom'))
+PLANTS=(('BogFern','BogMoss','BogFern'),('BogMoss','BogFern','BogReed'),('BogFern','BogReed','BogMoss'),('BogMoss','BogFern','BogPitcher','BogMoss'),('BogReed','BogFern','BogReed','BogMoss'))
 for x,z,r,n in (   # hamparan tengah, lalu tiap seperempat pulau; sela antarkelompok tetap kosong untuk bertarung
  (-29,-6,4,5),(-28,-16,6,5),(-14,-19,6,5),(19,-16,5,4),(20,12,5,5),(-16,12,5,4),(-27,16,5,4),(12,24,5,4),
  (-36,-34,7,7),(-20,-47,6,5),(6,-34,6,6),(-4,-46,5,4),(-60,-50,9,9),(-44,-56,8,8),(-68,-22,6,5),(-54,-8,6,5),(-57,-24,5,4),(-38,-26,5,4),(-77,-40,7,5),
@@ -72,13 +76,16 @@ for x,z,r,n in (   # hamparan tengah, lalu tiap seperempat pulau; sela antarkelo
     I.cluster(x,z,r,n,PLANTS[int(abs(x*7+z))%len(PLANTS)])
 WOOD=[b for b in I.blocks if b['Name'] in('Root','LowRoot','Stump','LogRoof','LogWall')]   # tanaman tidak tumbuh di atas kayu (mesh-nya bulat: tanamannya melayang)
 I.decor[:]=[d for d in I.decor if not any(I.inside(d['Position'][0],d['Position'][2],b,1.2) for b in WOOD)]
-# pohon jadi berdiri di batang TreeTrunk (urut seperti daftar pohon di atas); kotak daunnya hanya tampil di layout polos
-KIND=(('MistGiant',.92,20),('MistSnag',1.05,40),('MistStilt',.9,200),('MistGiant',.86,130),('MistSnag',.84,290),('MistStilt',.95,330),('MistSnag',.95,170))
-TRUNKS=[b for b in I.blocks if b['Name']=='TreeTrunk']; assert len(TRUNKS)==len(KIND)
-for b,(name,scale,yaw) in zip(TRUNKS,KIND):
-    x,y,z=b['Position']; w=dict(MistGiant=4.2,MistStilt=3.4,MistSnag=3)[name]*scale
-    if name=='MistStilt': b['Size']=(round(w,2),12,round(w,2))   # batangnya condong: kolisi tegaknya hanya sampai setinggi pemain
-    else: b['Size']=(round(w,2),b['Size'][1],round(w,2))
-    I.decor=[d for d in I.decor if (d['Position'][0]-x)**2+(d['Position'][2]-z)**2>(3.2 if name!='MistStilt' else 6)**2]   # tidak tumbuh di dalam akar
-    I.decor.append(dict(Name=name,Position=(x,y+.45,z),Yaw=yaw,Scale=scale))
+# pohon jadi berdiri di batang TreeTrunk; kotak daunnya hanya tampil di layout polos
+SPOTS=[v['Position'] for g in I.groups.values() for v in g.values()]
+for (name,x,z,s_,yaw),b in zip(TREES,[b for b in I.blocks if b['Name']=='TreeTrunk']):
+    near=min(((v[0]-x)**2+(v[2]-z)**2)**.5 for v in SPOTS); assert near>b['Size'][0]/2+3,(name,x,z,near)
+    # tajuk pohon payung setinggi batu berdiri: tidak boleh menembusnya (tajuk pohon tua lebih tinggi, cukup batangnya)
+    for r in I.blocks:
+        if r['Name'] in('Peak','Boulder','Stump','LogWall') and (name!='BogElder' or r['Name'] in('Stump','LogWall')):
+            dx,dz=x-r['Position'][0],z-r['Position'][2];gx,gz=max(0,abs(dx)-r['Size'][0]/2),max(0,abs(dz)-r['Size'][2]/2);reach=dict(BogElder=14,BogUmbrella=8.4,BogTwin=9)[name]*s_
+            if (gx*gx+gz*gz)**.5<reach: print('TAJUK MENEMBUS',name,(x,z),r['Name'],r['Position'][::2],round((gx*gx+gz*gz)**.5,1),'<',round(reach,1))
+    I.decor=[d for d in I.decor if (d['Position'][0]-x)**2+(d['Position'][2]-z)**2>(4.6 if name=='BogElder' else 2.8)**2]   # tidak tumbuh di dalam akar
+    I.decor.append(dict(Name=name,Position=(x,round(b['Position'][1]+.45,2),z),Yaw=yaw,Scale=s_))
+from collections import Counter; print(Counter(d['Name'] for d in I.decor))
 if not I.check() and '--write' in sys.argv: I.write('MossyHollow')

@@ -10,7 +10,8 @@ GAP = 0.1             # permukaan sebidang yang saling menumpuk (World_Art_Rules
 
 # Rentang ukuran tanaman tema (cetakannya sudah besar); selain ini memakai bawaan di cluster()
 SCALES = dict(MistFern=(.5, .9), MistMushroom=(.45, .95), MistMoss=(.6, 1.15),
-              PineBerry=(.75, 1.2), PineGrass=(.7, 1.15), PineLog=(.8, 1.05), BirchGrass=(.75, 1.2), BirchFlower=(.7, 1.1), BirchShrub=(.7, 1.05))
+              PineBerry=(.75, 1.2), PineGrass=(.7, 1.15), PineLog=(.8, 1.05), BirchGrass=(.75, 1.2), BirchFlower=(.7, 1.1), BirchShrub=(.7, 1.05),
+              BogFern=(.6, 1.0), BogMoss=(.6, 1.0), BogReed=(.7, 1.05), BogPitcher=(.7, 1.0))
 
 class Island:
     def __init__(s, width, depth): s.w, s.d, s.blocks, s.groups, s.decor = width, depth, [], {}, []; s.far = 13; s.memo = None; s.rng = random.Random(7)

@@ -320,12 +320,13 @@ Cannonball per kapal = angka dasar × pengali resource;  HP per Wood = 30 ÷ pen
 ```text
 i = nomor kunjungan pulau, N = jumlah pulau (tanpa Fortress, termasuk Final Island)
 
-i ≤ bulat(N × 0,4)  → Awal    T1 65% / T2 25% / T3 10%
-i ≤ bulat(N × 0,8)  → Tengah  T1 15% / T2 60% / T3 25%
-selain itu          → Akhir   T1  0% / T2 45% / T3 55%
-Final Island        → selalu Akhir
+i ≤ bulat(N × 0,4)  → Awal    T1 72% / T2 28%
+i ≤ bulat(N × 0,8)  → Tengah  T1 20% / T2 80%
+selain itu          → Akhir   T2 100%
+Final Island        → T2 45% / T3 55%
 ```
 - **Lalu jenis tool-nya:** calon = tool yang tier dasarnya ≤ tier terundi. Bobot = `ToolLoot` tipe pulau, ×3 bila tier dasarnya sama persis *(AI)*. Tier tanpa calon = naik ke tier berikutnya. Cutlass & Shovel baru bisa muncul mulai T2 (`FoundFrom`), jadi undian T1 sekarang selalu Flintlock sampai ada tool T1 lain.
+- **Tier 3 hanya di Final Island** (user 2026-12-24); di pulau biasa hanya dari quest Tipe 3 (belum ada kodenya).
 - **Tier 4 tidak ada di tabel**, karena hanya dari upgrade (keputusan user 2026-12-22).
 - **Kapan diundi:** saat pemain pertama kali berjarak 60 stud dari tepi pulau (`ToolDropService`, Attribute pulau `VisitOrder`). Pulau zonk tetap dihitung sebagai kunjungan. C19 bisa memakai titik yang sama.
 - **Config:** `IslandContentConfig.ToolDrops`.
@@ -491,7 +492,7 @@ Di luar folder itu: `Services/CrewAiService` (kontrak Attribute & Remote), `Enem
 - **Saran *(AI)*:** tiap petunjuk punya syarat muncul, syarat selesai, dan batas waktu. Hanya satu yang tampil pada satu waktu.
 
 ### 4.16 Misi Beacon Menurut Tipe Pulau (C16)
-- **Desain:** Beacon menyala setelah kuncinya terbuka: `Guarded`, `Missing Gem`, atau `Blocked Path` ([[World_and_Enemies]] 2.0). Tiap pulau punya misi tetap. Panel misi hanya tampil untuk pulau yang sedang dipijak.
+- **Desain:** Beacon menyala setelah kuncinya terbuka: `Guarded`, `Broken Monolith`, `Missing Gem`, `Flame Carrier`, atau `Blocked Path`; dua di antaranya memunculkan musuh misi dari kabut ([[World_and_Enemies]] 2.0). Tiap pulau punya misi tetap. Panel misi hanya tampil untuk pulau yang sedang dipijak.
 - **Sekarang:** cukup menahan tombol 3 detik.
 
 ### 4.17 Tarif Paid Courier (C17)

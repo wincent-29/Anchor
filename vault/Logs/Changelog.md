@@ -5,6 +5,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-24 — Misi Beacon Tipe 2, Musuh Misi, & Legendary Keluar dari Undian
+- **Tipe:** keputusan desain + perubahan kecil kode (`IslandContentConfig.ToolDrops`, `ToolRoller`), lolos lint, **belum dites di Play**.
+- **Keputusan user:** syarat Beacon Tipe 2 = Broken Monolith, Missing Gem, Flame Carrier, 1 misi = 2 pulau, tema diambil dari Tipe 1; guard pertama Tipe 2 tanpa quest, Tipe 3 selalu lewat quest dengan bonus legendary; legendary (T3) dihapus dari undian pulau biasa (Final Island tetap 45/55 *(AI)*).
+- **Musuh misi (draft, belum ada kodenya):** terus muncul dari kabut sampai batas waktu atau tujuan tercapai; berhenti saat lentera ditaruh. Missing Gem tidak memunculkan musuh, jadi penjaganya lebih banyak & berat.
+- **Isi:** [[World_and_Enemies]] 2 (pembagian 6 pulau, jumlah musuh *(AI)*). Alur Tipe 2 versi lama dihapus.
+
 ## 2026-12-24 — Empat Pulau Lama Didenah Ulang Tanpa Depan/Belakang
 - **Tipe:** revisi denah + model 3D, menunggu penilaian user (diubah: Plan, skrip denah, dan model Three Palms, Mossy Hollow, Old Campsite, Verdant Gorge; `source/island_extra_{OldCampsite,VerdantGorge}.py`; `generators/Island.luau`). ID aset: [[Asset_Pipeline]]. Dikerjakan 4 agen paralel.
 - **Keputusan user:** empat pulau bermodel yang tadinya dibiarkan kini ikut aturan [[Island_SOP]] 2.3.
@@ -31,11 +37,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Keputusan user:** Gull's Perch = Pine Forest (pinus biasa, kabut kebiruan); Crab Rock = Birch Meadow (musim gugur, kuning-oranye); Mossy Hollow = Bog, bukan swamp (modelnya belum diubah); Karang Kapur & Tebing Dingin dicoret; redwood disimpan untuk Tipe 2 atau 3.
 - **Isi *(AI)*:** Pine 12.180 tris (`PineTall`, `PineWind`, `PineYoung`, `PineBerry`, `PineGrass`, `PineLog`); Birch 14.882 tris (`BirchTall`, `BirchClump`, `BirchOak`, `BirchGrass`, `BirchFlower`, `BirchShrub`). Semua lolos `zfight.py`.
 - **Belum:** dilihat di Studio, HP, dan kabut temanya; kolisi `PineLog`; denah kedua pulau. Sisi balik daun masih gelap di Blender, cek ini dulu saat dipasang.
-
-## 2026-12-24 — Riset Rancangan Arena & Aturan Pulau Tipe 2 ke Atas
-- **Tipe:** riset + rancangan, tanpa perubahan game (baru: [[Ref_Island_Arena_Design]]; diubah: [[Island_SOP]] 6, [[World_and_Enemies]] 2 "Alur Tipe 2", [[Inbox]] #11).
-- **Permintaan user:** riset cara desainer profesional merancang arena dan membuat pemain betah, lalu disesuaikan dengan pulau kita.
-- **Hasil *(AI)*, menunggu penilaian user:** satu ide per pulau dalam 4 babak, 3–5 kelompok musuh berjarak ≥ 60 stud, ukuran arena, kartu alur, dan alur untuk 6 pulau Tipe 2. Angkanya dihitung dari Config, belum diuji di game.
-- **Temuan:** di bangunan bertingkat semua lantai terpancing bersamaan (`LandBrain` hanya jarak mendatar); timer Hard & Extreme kemungkinan kurang; tema Raider Outpost & Salvage Camp bertentangan dengan larangan gurun.
-- **Koreksi user:** tidak ada sistem menyelinap; semua yang menyiratkannya dihapus, lonceng Raider Outpost jadi pelari yang harus dihentikan saat bertarung *(AI)*.
-

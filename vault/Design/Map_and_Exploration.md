@@ -76,7 +76,7 @@ Struktur Layer (3 Layer):        Contoh Hasil Generate:
 ## 4. Klasifikasi Pulau & Aturan Kumulatif
 - **Isi Dasar Pulau:**
   - **Wajib ada:** Container resource (Wood, Food, Cannonball, Bullet), **1 Treasure Map tersembunyi**, & musuh darat.
-  - **Wajib di Tipe 2 ke atas (keputusan user 2026-12-22):** [[Entities_and_AI|Fortress Garrison NPC]] (guard), didapat lewat Interact, diselamatkan, atau quest. *(AI)* Tipe 2 = 1, Tipe 3 = 2.
+  - **Wajib di Tipe 2 ke atas (keputusan user 2026-12-22):** [[Entities_and_AI|Fortress Garrison NPC]] (guard), minimal 1. Tipe 2: guard pertama tanpa quest, ke-2 dan seterusnya lewat quest; Tipe 3 selalu quest (user 2026-12-24). *(AI)* Tipe 2 = 1, Tipe 3 = 2.
   - **Opsional/Acak:** Tools (di *fixed spawn spots* yang bisa zonk atau berisi tool acak; tier-nya menurut urutan pulau, bagian 4.2), Treasure, dan musuh laut (vessel).
 - **Aturan Kumulatif (Wajib):** Pulau dengan tipe/angka lebih tinggi **harus** memiliki area, resource, treasure, musuh, dan peluang spawn lebih besar **serta** mewarisi mekanik/gimmick dari tipe pulau di bawahnya.
 
@@ -104,12 +104,15 @@ Peluang tier tool dibagi menurut **urutan pulau yang dikunjungi kru**, bukan lay
 
 | Tahap | Porsi pulau | Contoh 15 pulau | Tier 1 | Tier 2 | Tier 3 |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Awal** | 40% | 1–6 | 65% | 25% | 10% |
-| **Tengah** | 40% | 7–12 | 15% | 60% | 25% |
-| **Akhir** | 20% | 13–15, termasuk Final Island | 0% | 45% | 55% |
+| **Awal** | 40% | 1–6 | 72% | 28% | – |
+| **Tengah** | 40% | 7–12 | 20% | 80% | – |
+| **Akhir** | 20% | 13–15 | – | 100% | – |
+| **Final Island** | – | Selalu terakhir | – | 45% | 55% |
+
+- **Legendary (tier 3) dihapus dari undian pulau biasa (keputusan user 2026-12-24).** Sumbernya quest pulau Tipe 3 (belum ada kodenya) dan Final Island. Bobot T1 & T2 tidak diubah, jadi persentasenya naik sebanding. User berencana merombak tier senjata lagi.
 
 - Porsi tahap akhir dicatat 20% (bukan 10%), supaya jumlahnya 100% dan cocok dengan contoh 6 + 6 + 3.
-- Fortress tidak dihitung. Final Island selalu menjadi pulau terakhir, jadi selalu tahap Akhir.
+- Fortress tidak dihitung. Final Island selalu menjadi pulau terakhir dan punya bobot sendiri.
 - **Pembulatan *(AI)*:** batas tahap = 40% dan 80% dari jumlah pulau, dibulatkan ke terdekat. Dengan kuota pulau sekarang:
 
   | Mode | Jumlah pulau | Awal / Tengah / Akhir |
@@ -131,8 +134,8 @@ Peluang tier tool dibagi menurut **urutan pulau yang dikunjungi kru**, bukan lay
 ## 5. Beacon, Panel Misi Pulau & Hex Map UI
 - **Beacon Pulau:** Penanda progres; menyala setelah requirement pulau selesai (bervariasi dari membersihkan musuh hingga mengalahkan armada). *(AI)* Sementara requirement = tahan `ProximityPrompt` 3 detik (divalidasi server: layer terbuka, jarak, status) sampai misi pulau dibuat.
 - **Syarat Beacon harus masuk akal (keputusan user 2026-12-22):** harus ada alasan fisik kenapa monolith belum bisa dinyalakan; misi yang tidak berhubungan (misal sekadar memperbaiki pelabuhan) bukan syarat.
-  - **Tipe 1:** selalu pertarungan. **Tipe 2:** pertarungan, boleh ditambah syarat yang masuk akal, misalnya mencari Gem yang hilang lalu membawanya ke monolith. **Tipe 3:** Beacon lebih sulit dicapai dan baru terbuka lewat quest.
-  - *(AI)* Tiga jenis kunci: `Guarded`, `Missing Gem`, `Blocked Path` ([[World_and_Enemies]] 2.0).
+  - **Tipe 1:** selalu pertarungan. **Tipe 2:** selalu pertarungan + satu misi (`Broken Monolith`, `Missing Gem`, atau `Flame Carrier`; user 2026-12-24). **Tipe 3:** Beacon lebih sulit dicapai dan baru terbuka lewat quest.
+  - Daftar kunci & musuh misi yang muncul dari kabut: [[World_and_Enemies]] 2.0.
 - **Bentuk Beacon (keputusan user 2026-12-19):** monolith menara suar dari balok batu polos, tanpa ukiran atau hiasan. Magis hanya saat menyala: celah antar balok bercahaya, api biru kehijauan, pilar cahaya ke langit, dan gelombang yang mendorong kabut keluar. Ini pengecualian dari tema Pirate Murni; musuh, kapal, & bangunan tetap mengikuti tema.
   - *(AI)* Warna batu bisa mengikuti tema pulau; Final Island 1,3× lebih besar dan apinya ungu. Angka: `BeaconConfig`.
 - **Beacon Final Island (keputusan user 2026-12-15, Planned):** menyalakannya **melemahkan boss di Final Siege** sekaligus **membuka opsi bagi kru untuk memanggil Final Siege sendiri** (`Summon Siege` *(AI)*) tanpa menunggu Global Timer habis (keputusan user 2026-12-18). Menyalakan Beacon tidak langsung memulai Final Siege.

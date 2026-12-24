@@ -148,9 +148,9 @@ Beda dari pulau sebelumnya:
 ### 6.5 Kode yang Belum Ada
 | Kebutuhan | Kenapa penting |
 |---|---|
-| Beda lantai saat musuh memilih sasaran | Hanya untuk bangunan bertingkat (Lighthouse Point): sekarang jaraknya mendatar saja, jadi semua lantai terpancing bersamaan. Pulau lain cukup dengan jarak antar kelompok |
-| Musuh muncul karena pemicu (alarm, Gem diambil) | Dibutuhkan hampir semua Puncak |
-| Gerbang & kunci pulau, Beacon Gem, tahanan | Kunci Beacon Tipe 2 |
+| Beda lantai saat musuh memilih sasaran | Hanya untuk bangunan bertingkat (misalnya bila mercusuar Lighthouse Point bisa dinaiki): sekarang jaraknya mendatar saja, jadi semua lantai terpancing bersamaan. Pulau lain cukup dengan jarak antar kelompok |
+| Musuh misi yang terus muncul dari kabut ([[World_and_Enemies]] 2.0) | Broken Monolith & Flame Carrier |
+| Pengisian monolith, Beacon Gem, lentera, guard yang bisa diajak | Misi Beacon Tipe 2 |
 | Musuh jarak jauh | Tanpa ini pelindung dan tempat tinggi belum berguna |
 | Jumlah musuh Tipe 2 & 3 | Config masih 2–4 dan 4–6 |
 

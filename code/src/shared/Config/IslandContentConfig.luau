@@ -159,11 +159,13 @@ return {
 	-- Tier tool menurut URUTAN pulau yang dikunjungi kru (keputusan user 2026-12-15), bukan layer.
 	-- Tier 4 tidak pernah ditemukan: hanya dari upgrade (keputusan user 2026-12-22).
 	ToolDrops = {
-		StageEnds = { Early = 0.4, Middle = 0.8 }, -- batas tahap (fraksi jumlah pulau); sisanya & Final Island = Late
+		StageEnds = { Early = 0.4, Middle = 0.8 }, -- batas tahap (fraksi jumlah pulau); sisanya = Late; Final Island = Final
+		-- Bobot. Legendary (tier 3) hanya di Final Island; di pulau biasa dari quest Tipe 3 (keputusan user 2026-12-24).
 		TierWeights = {
-			Early = { [1] = 65, [2] = 25, [3] = 10 },
-			Middle = { [1] = 15, [2] = 60, [3] = 25 },
-			Late = { [1] = 0, [2] = 45, [3] = 55 },
+			Early = { [1] = 65, [2] = 25, [3] = 0 },
+			Middle = { [1] = 15, [2] = 60, [3] = 0 },
+			Late = { [1] = 0, [2] = 100, [3] = 0 },
+			Final = { [1] = 0, [2] = 45, [3] = 55 },
 		},
 		BaseTierBonus = 3, -- pengali bobot tool yang tier dasarnya sama dengan tier terundi
 		ToolsPerSpot = 2, -- kru besar: titik tool yang habis dipakai lagi, tool-nya berjajar

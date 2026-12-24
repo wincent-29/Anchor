@@ -118,11 +118,12 @@ Tipe (1 resource / 2 quest & bangunan / 3 cerita / final):
 Suasana (pilih dari World_Art_Rules bagian 3):
 Landmark (1 saja):
 Besar (kecil / sedang / besar):
-Kunci Beacon (Guarded / Missing Gem / Blocked Path) & alasannya:
+Kunci Beacon (Guarded / Broken Monolith / Missing Gem / Flame Carrier / Blocked Path) & alasannya:
 Musuh & jumlah:
 Barrel / Crate / pohon buah:
 Jumlah tool & titik galian (X):
 Guard & cara didapat (wajib di Tipe 2+), NPC lain:
+Isi outpost musuh (Tipe 2, daftar di World_and_Enemies 2):
 Isi / hadiah khusus:
 Bangunan:
 Kejutan / rahasia:

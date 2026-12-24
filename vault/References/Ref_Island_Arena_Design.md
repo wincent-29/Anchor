@@ -2,7 +2,7 @@
 
 > **Sumber:** artikel, slide, dan buku desainer level, dibaca 2026-12-24 atas permintaan user (daftar & tingkat kepercayaan di bagian 4). Tidak ada gambar.
 > **Kata user:** *"riset secara mendalam tentang bagaimana profesional game designer ngedesign arena game dan ngebuat player engaged, nanti kamu tailor sesuai dengan pulau kita"*.
-> **Terkait:** hasil yang sudah disesuaikan = [[Island_SOP]] 6 (aturan) & [[World_and_Enemies]] 2 "Alur Tipe 2". File ini hanya alasan dan sumbernya.
+> **Terkait:** hasil yang sudah disesuaikan = [[Island_SOP]] 6 (aturan) & [[World_and_Enemies]] 2. File ini hanya alasan dan sumbernya.
 
 ## 1. Yang Dikatakan Para Desainer
 | # | Prinsip | Sumber |

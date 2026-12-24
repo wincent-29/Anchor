@@ -59,8 +59,8 @@ Aturan bentuk balok & tekstur lembut selalu sama; yang berganti adalah **bahan, 
 | **Ngarai Kering** | Terakota/merah bata, rumput zaitun-kuning | Pohon tajuk payung, jarang | Debu hangat tipis | Bata terakota · kayu tua kering · genteng tanah liat pudar |
 | **Vulkanik** | Basal hitam, abu, retakan menyala | Pohon mati, semak kering | Asap, cahaya oranye rendah | Basal kasar · kayu hangus & besi · pelat batu gelap |
 
-- **Karang Kapur & Tebing Dingin dicoret (user 2026-12-24).** Pulau yang tadinya memakainya menunggu tema baru ([[World_and_Enemies]] 2). **Redwood / pohon raksasa disimpan untuk Tipe 2 atau 3** (acuan user: bioma redwood ARK), pulaunya belum dipilih.
-- **Tema tanpa vegetasi (gurun, Ngarai Kering) dihindari dulu (user 2026-12-24).** Raider Outpost & pulau `LostConvoy` bertema Ngarai Kering ditahan sampai user memilih temanya.
+- **Karang Kapur & Tebing Dingin dicoret (user 2026-12-24).** Pulau yang tadinya memakainya menunggu tema baru ([[World_and_Enemies]] 2). **Pulau Tipe 2 memakai ulang tema Tipe 1** (user 2026-12-24; tema = *archetype*). **Redwood / pohon raksasa disimpan untuk Tipe 3** (acuan user: bioma redwood ARK), pulaunya belum dipilih.
+- **Tema tanpa vegetasi (gurun, Ngarai Kering) dihindari dulu (user 2026-12-24).** Pulau `LostConvoy` bertema Ngarai Kering ditahan sampai user memilih temanya.
 - Kepadatan pohon mengikuti tema, tetapi teras pertarungan & garis pandang ke landmark harus tetap terbuka.
 - Kabut memakai `Atmosphere` per pulau dan harus selaras dengan kabut tipe 1 & 2 ([[Map_and_Exploration]] bagian 3). Musuh, jalur, dan Beacon wajib tetap terbaca di HP.
 

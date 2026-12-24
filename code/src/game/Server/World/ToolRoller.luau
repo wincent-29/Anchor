@@ -14,10 +14,10 @@ export type Drops = typeof(Config.IslandContent.ToolDrops)
 
 local ToolRoller = {}
 
--- Tahap pulau ke-`visit` dari `total` pulau (tanpa Fortress). Final Island selalu tahap akhir.
+-- Tahap pulau ke-`visit` dari `total` pulau (tanpa Fortress). Final Island punya tahap sendiri.
 function ToolRoller.stage(visit: number, total: number, isFinal: boolean, drops: Drops): string
 	if isFinal then
-		return "Late"
+		return "Final"
 	elseif visit <= math.round(total * drops.StageEnds.Early) then
 		return "Early"
 	elseif visit <= math.round(total * drops.StageEnds.Middle) then

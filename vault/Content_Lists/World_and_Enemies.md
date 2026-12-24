@@ -53,11 +53,34 @@ Syarat menyalakan Beacon **harus masuk akal**: ada alasan fisik kenapa monolith 
 | Kunci | Alasan fisik | Dipakai di |
 | :--- | :--- | :--- |
 | **Guarded** | Musuh berjaga di monolith. Kalahkan semuanya | Semua Tipe 1 |
-| **Missing Gem** *(AI: nama)* | Batu inti monolith hilang. Temukan **Beacon Gem**, bawa, lalu pasang. Dibawa seperti Treasure, jadi tangan penuh | Tipe 2, Tipe 3 |
-| **Blocked Path** | Monolith terlihat, tetapi jalannya tertutup. Buka lewat quest | Tipe 2, Tipe 3 |
+| **Broken Monolith** (user 2026-12-24) | Monolith rusak dan harus dinyalakan ulang seperti generator. Selama mengisi daya, gelombang musuh menyerbu; jaga supaya monolith tidak dirusak sampai Beacon menyala | Tipe 2 |
+| **Missing Gem** *(AI: nama)* | Batu inti monolith hilang dan disimpan di dalam **outpost musuh** (user 2026-12-24). Rebut **Beacon Gem**, bawa kembali, lalu pasang sebagai pengisi daya lampunya. Dibawa seperti Treasure, jadi tangan penuh | Tipe 2, Tipe 3 |
+| **Flame Carrier** (user 2026-12-24) | Lampu monolith padam. Ambil api dari kuil di pulau itu dalam bentuk **lentera** dan bawa ke Beacon. Pembawanya tidak bisa menyerang dan harus dilindungi; saat solo, api bisa ditaruh dulu untuk bertarung | Tipe 2 |
+| **Blocked Path** | Monolith terlihat, tetapi jalannya tertutup. Buka lewat quest | Tipe 3, `LostConvoy` |
 
-- **Tipe 1 selalu pertarungan saja.** Tipe 2 = pertarungan + paling banyak satu syarat tambahan. Tipe 3 = dibuka lewat beberapa babak cerita.
+- **Tipe 1 selalu pertarungan saja.** Tipe 2 = pertarungan + satu syarat tambahan. Tipe 3 = dibuka lewat beberapa babak cerita.
+- **Syarat Tipe 2 selalu campuran, tidak pernah murni pertarungan (user 2026-12-24).** Tiga syaratnya: **Broken Monolith, Missing Gem, Flame Carrier**. **1 syarat = 2 pulau** untuk sekarang (user).
+- **Pulau Missing Gem (user 2026-12-24):** musuhnya padat, outpost-nya lebih besar & lebih bagus, dan musuh di outpost lebih banyak **dan lebih berat** daripada di pulau tanpa Missing Gem, karena misi ini tidak memunculkan musuh baru sama sekali.
+- *(AI)* Broken Monolith yang HP-nya habis tidak gagal permanen: pengisian berhenti dan sebagian daya hilang, lalu bisa dinyalakan ulang.
 - *(AI)* Beacon Gem yang jatuh ke laut atau ditinggal pembawanya kembali ke tempat asalnya, supaya pulau tidak pernah buntu.
+
+#### Musuh Misi / *Spawning Enemies* (Draft, user 2026-12-24, belum ada kodenya)
+Musuh yang terus bermunculan selama misi Beacon berjalan. **Berbeda dari musuh penjaga / *roaming* seperti di Tipe 1**, yang sudah ada di pulau dan tidak bertambah.
+
+| Misi | Mulai muncul | Berhenti muncul | Musuh yang sudah ada di pulau |
+| :--- | :--- | :--- | :--- |
+| **Broken Monolith** | Monolith dinyalakan ulang | Batas waktu habis = daya penuh | Sedikit |
+| **Flame Carrier** | Lentera **diangkat** | Lentera **ditaruh** (jeda), atau sampai di Beacon (selesai) | Sedikit |
+| **Missing Gem** | Tidak ada | – | **Banyak & berat**, penyeimbang dua misi lain |
+
+- **Muncul terus-menerus** dari pemicu sampai batas waktu atau tujuannya tercapai (user), bukan sejumlah gelombang tetap.
+- **Lentera ditaruh = tidak ada musuh baru** (user), supaya pertarungannya bisa selesai. Musuh yang sudah muncul tetap menyerang; diangkat lagi = mulai muncul lagi.
+- **Animasi muncul: musuh keluar dari kabut** (user).
+- *(AI)* Kabut mengepul `≥ 1,5` detik sebelum musuh keluar, `≥ 25` stud dari pemain ([[Island_SOP]] 6.1).
+- *(AI)* Angka awal solo: Broken Monolith 90 detik, 1 musuh tiap 6 detik, paling banyak 4 hidup bersamaan (±15 musuh). Flame Carrier 1 musuh tiap 6 detik saat dibawa, paling banyak 3 hidup (±10 musuh untuk ±60 detik jalan). Batas hidup ikut skala kru.
+- *(AI)* Musuh misi tidak menjatuhkan Gold atau item, supaya lentera tidak dipakai untuk mencari Gold tanpa batas.
+- *(AI)* Lentera yang jatuh ke laut kembali ke kuil. Lentera yang ditaruh tidak bisa dirusak musuh.
+- *(AI)* Dua misi ini memakai faksi The Fog, supaya "keluar dari kabut" masuk akal. Missing Gem memakai Raiders, pembuat outpost.
 
 ### Pulau Tipe 1 (Kecil: Fokus Resource)
 Tidak ada guard di Tipe 1.
@@ -81,44 +104,49 @@ Tidak ada guard di Tipe 1.
 | **Verdant Gorge** | **3** | 3 | 1 | 7 *(AI)* | 0–2 (5) | 1–2 | **6** The Fog: 4 Drowned + 2 Barnacled Drowned (user 2026-12-24) | – |
 
 ### Pulau Tipe 2 (Quest & Bangunan Man-Made)
-Selalu ada **1 guard** untuk Fortress ([[Entities_and_AI]] 1.2).
+**Guard (user 2026-12-24):** selalu ada minimal 1 yang bisa diajak **tanpa quest**; guard ke-2 dan seterusnya lewat quest di pulau itu ([[Entities_and_AI]] 1.2). **Hadiah lain:** kadang Treasure, tidak pernah senjata legendary (tier 3).
 
-| ID Prefab | Nama | Suasana · Landmark | Quest & Kunci Beacon | Guard | Status |
+#### Isi Outpost Musuh (user 2026-12-24)
+Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya. **Pakai daftar ini saat merancang atau mencari ide pulau.** Ide di tabel *(AI)*, diminta user untuk dicatat.
+
+| Isi | Cara main | Pemakaian *(AI)* |
+| :--- | :--- | :--- |
+| **Locked Armory** | Tool terlihat di balik jeruji. Kuncinya dibawa satu musuh bertanda, atau masuk lewat lubang di dinding belakang | Tetap |
+| **War Table** | Peta di meja komandan menandai satu Treasure atau pulau terdekat | Tetap |
+| **Claim the Outpost** | Ganti bendera musuh dengan bendera kru, lalu muncul peti hadiah | Tetap |
+| **Hidden Stash** | Tool di balik lukisan, bawah lantai papan, atau atas menara; selalu ada petunjuk visual | Variasi |
+| **Alarm Bell** | Hentikan pelari sebelum ia membunyikan lonceng. Lonceng memanggil kelompok musuh lain yang **sudah ada** di pulau, tidak memunculkan musuh baru *(AI)* | Variasi |
+| **Mounted Cannon** | Rebut meriam outpost, pakai melawan musuh atau untuk membuka jalan | Variasi |
+| **Zipline / Cargo Lift** | Jalan cepat antar menara, terbuka setelah outpost direbut | Variasi |
+| **Supply Sabotage** | Rusak gudang musuh, Aggressive Wave berikutnya lebih lemah | Variasi |
+
+**Pembagian (user 2026-12-24):** 1 misi = 2 pulau, dan temanya diambil dari tema Tipe 1 (tema = *archetype*, dipakai ulang beserta set tanamannya). Pilihan pulau, tema, dan rincian di bawah *(AI)*, diserahkan user ke agen; tiap tema dipakai sekali.
+
+| ID Prefab | Nama | Tema · Landmark | Misi Beacon | Guard pertama (tanpa quest) | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `T2_Outpost` | **Raider Outpost** | **Tema belum dipilih** (bekas Ngarai Kering; usulan Redwood Forest *(AI)*) · menara kayu | **Blocked Path:** monolith di halaman markas yang gerbangnya terkunci; kuncinya dibawa Kapten. Saat bertarung, satu Pirate lari ke lonceng *(AI)*: kalahkan sebelum sampai, atau 6 Pirate tambahan datang | **Selamatkan:** tahanan di kurungan | `[ ] Draft` |
-| `T2_SunkenRuins` | **Sunken Ruins** | Hutan Berkabut · gerbang batu miring | **Missing Gem:** Gem ada di balik pintu batu. Putar 3 patung sesuai petunjuk di lantai, lalu bawa Gem ke monolith | **Interact:** penjelajah yang terkurung di balik pintu itu | `[ ] Draft` |
-| `T2_Harbor` | **Abandoned Harbor** | Tropis Cerah · derek pelabuhan | **Missing Gem:** Harbormaster dikepung Drowned dari dermaga. (1) Kalahkan musuh di sekitarnya. (2) Ia minta derek diperbaiki: 15 Wood. (3) Derek mengangkat peti karam **berisi Gem**, dan suaranya memancing 6 Drowned terakhir dari air. (4) Bawa Gem ke monolith | **Quest:** Harbormaster ikut setelah derek jalan | `[ ] Draft` |
-| `T2_Lighthouse` | **Lighthouse Point** | **Tema belum dipilih** (bekas Tebing Dingin) · mercusuar mati | **Blocked Path:** monolith di pilar laut, hanya terhubung jembatan dari puncak mercusuar. Naik lantai demi lantai melawan Skeleton, bebaskan penjaga mercusuar yang terkurung di puncak, ia menurunkan jembatan. **Opsional:** bawa minyak ke lampu → kapal musuh terlihat di peta 5 menit | **Selamatkan:** penjaga mercusuar | `[ ] Draft` |
-| `T2_SmugglersDen` | **Smuggler's Den** | **Tema belum dipilih** (bekas Karang Kapur) · rumah di mulut gua | **Blocked Path:** monolith di dasar lubang gua yang terbuka ke langit. Masuk lewat pintu rahasia di rumah **atau** gua laut | **Interact:** mantan penyelundup; memberi petunjuk pintu rahasia, lalu ikut setelah Beacon menyala | `[ ] Draft` |
-| `T2_ShipbreakerYard` | **Shipbreaker Yard** | **Tema belum dipilih** (bekas Tebing Dingin) · kapal setengah dibongkar | **Blocked Path:** lambung kapal bekas menutupi monolith. Kumpulkan 3 bagian mesin derek yang dijaga musuh, lalu tarik lambungnya | **Selamatkan:** tukang kapal yang ditawan | `[ ] Draft` |
+| `T2_Harbor` | **Abandoned Harbor** | Tropis Cerah · derek pelabuhan | **Broken Monolith:** monolith di ujung dermaga padam. Nyalakan ulang, lalu jaga selagi musuh datang dari kabut di laut dan di sela gudang | Harbormaster, bersembunyi di kantornya | `[ ] Draft` |
+| `T2_ShipbreakerYard` | **Shipbreaker Yard** | Hutan Berkabut · kapal setengah dibongkar | **Broken Monolith:** monolith berdiri di tengah galangan yang terbuka ke banyak arah. Musuh datang dari kabut di antara rangka kapal | Tukang kapal di bengkelnya | `[ ] Draft` |
+| `T2_Outpost` | **Raider Outpost** | Pine Forest · menara kayu | **Missing Gem:** Gem disimpan di markas utama yang dijaga Kapten. Rebut, lalu bawa ke monolith di luar markas | Tahanan di kurungan | `[ ] Draft` |
+| `T2_SmugglersDen` | **Smuggler's Den** | Ngarai Hijau · rumah di mulut gua | **Missing Gem:** Gem ada di gudang rahasia di dasar gua. Masuk lewat pintu rahasia di rumah **atau** gua laut | Mantan penyelundup, memberi petunjuk pintu rahasia | `[ ] Draft` |
+| `T2_SunkenRuins` | **Sunken Ruins** | Bog · gerbang batu miring | **Flame Carrier:** kuil api di reruntuhan yang setengah tenggelam. Bawa lentera melewati jalan batu di antara genangan | Penjelajah yang berteduh di kuil | `[ ] Draft` |
+| `T2_Lighthouse` | **Lighthouse Point** | Birch Meadow · mercusuar mati | **Flame Carrier:** kuil api di kaki bukit, monolith di puncak dekat mercusuar. Bawa lentera mendaki | Penjaga mercusuar | `[ ] Draft` |
 
-| Nama | Barrel | Crate | Pohon buah | Total | Tool (titik) | X | Musuh | NPC lain |
+| Nama | Barrel | Crate | Pohon buah | Total | Tool (titik) | X | Musuh yang sudah ada *(AI)* | Musuh misi, solo *(AI)* |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :--- |
-| **Raider Outpost** | **5** | 5 | 1 | 11 | 0–3 (8) | 2–3 | **18** Pirate: 12 M (termasuk Kapten), 6 R. Alarm: +6 (4 M, 2 R) | – |
-| **Sunken Ruins** | **4** | 4 | 3 | 11 | 0–3 (8) | 2–3 | **14**: 8 Skeleton (6 M, 2 R) di reruntuhan, 6 Drowned (5 M, 1 R) di bagian yang terendam | – |
-| **Abandoned Harbor** | **4** | 6 | 2 | 12 | 0–3 (8) | 2–3 | **20**: 14 Drowned (10 M, 4 R) di dermaga & air, 6 Skeleton (4 M, 2 R) di gudang | – |
-| **Lighthouse Point** | **4** | 5 | 0 | 9 | 0–3 (8) | 2–3 | **16**: 10 Skeleton (7 M, 3 R) di dalam mercusuar, 6 Drowned (5 M, 1 R) di pantai | – |
-| **Smuggler's Den** | **5** | 8 | 0 | 13 | 0–3 (8) | 2–3 | **16** Pirate: 11 M, 5 R | – |
-| **Shipbreaker Yard** | **5** | 7 | 0 | 12 | 0–3 (8) | 2–3 | **18** Pirate: 12 M, 6 R | – |
+| **Abandoned Harbor** | **4** | 6 | 2 | 12 | 0–3 (8) | 2–3 | **12**: 8 Drowned (6 M, 2 R), 4 Skeleton (3 M, 1 R) | ±15 |
+| **Shipbreaker Yard** | **5** | 7 | 0 | 12 | 0–3 (8) | 2–3 | **12** Skeleton: 8 M, 4 R | ±15 |
+| **Raider Outpost** | **5** | 5 | 1 | 11 | 0–3 (8) | 2–3 | **28** Pirate: 19 M (termasuk Kapten), 9 R; 16 di markas utama, separuhnya subspesies sedang | – |
+| **Smuggler's Den** | **5** | 8 | 0 | 13 | 0–3 (8) | 2–3 | **26** Pirate: 18 M, 8 R; 14 di dalam gua, separuhnya subspesies sedang | – |
+| **Sunken Ruins** | **4** | 4 | 3 | 11 | 0–3 (8) | 2–3 | **14**: 8 Skeleton (6 M, 2 R), 6 Drowned (5 M, 1 R) | ±10 |
+| **Lighthouse Point** | **4** | 5 | 0 | 9 | 0–3 (8) | 2–3 | **14**: 8 Skeleton (6 M, 2 R), 6 Drowned (5 M, 1 R) | ±10 |
 
-#### Alur Tipe 2 *(AI, 2026-12-24, menunggu penilaian user)*
-Aturannya di [[Island_SOP]] 6. Jumlah musuh sama dengan tabel di atas, hanya dibagi per kelompok. Tiap pulau bentuknya berbeda.
-
-| Pulau | Ide utama · Bentuk | Kenal | Uji | Puncak | Lega |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Raider Outpost** | Lonceng memanggil bantuan · **pusat** | Pos luar: 3 M, satu lari ke lonceng kecil (bantuan hanya datang di Puncak) | Kurungan tahanan: 4 M, 2 R | Lapangan di depan gerbang: Kapten + 4 M, 4 R. Pelari tidak dihentikan = 6 lagi dari arah berlawanan | Gerbang terbuka, halaman Beacon sunyi |
-| **Sunken Ruins** | Petunjuk di lantai memberi arah patung · **lingkar** | Patung 1 di sebelah petunjuknya: 3 Skeleton M | Patung 2 di genangan: 3 M, 1 R Drowned. Patung 3 di atas: 3 M, 2 R Skeleton | Gem diangkat: 2 Drowned M bangkit di jalan pulang saat tangan penuh | Gem dipasang |
-| **Abandoned Harbor** | Musuh datang dari air, gelembung = tanda · **tepi air** | Ujung dermaga: 3 Drowned M | Harbormaster terkepung: 3 M, 2 R Drowned. Gudang berisi Wood untuk derek: 4 M, 2 R Skeleton | Derek berbunyi: 4 M, 2 R Drowned naik dari dua sisi | Bawa Gem lewat dermaga yang sudah aman |
-| **Lighthouse Point** | Selalu naik, laut makin luas · **mendaki** | Pantai: 3 Drowned M | Kaki tebing: 2 M, 1 R Drowned. Dua tingkat berikutnya: 3 M, lalu 2 M, 1 R Skeleton | Puncak mercusuar: 2 M, 2 R Skeleton | Jembatan turun, Beacon, lalu lompat ke laut |
-| **Smuggler's Den** | Dua jalan masuk, satu lubang · **dua jalan** | Teras rumah: 3 M | Lorong rahasia: 3 M, 1 R **atau** gua laut: 2 M, 2 R | Dasar gua: 3 M, 2 R. Terlihat dari bibir lubang; boleh langsung terjun | Tali naik ke bibir lubang |
-| **Shipbreaker Yard** | Derek mengubah bentuk pulau · **tiga titik** | Bagian mesin 1: 3 M, 1 R | Bagian 2: 3 M, 1 R. Bagian 3: 3 M, 2 R | Lambung kapal terangkat dan membuka ruang baru: 3 M, 2 R | Lambung yang tergantung jadi jalan pintas ke pantai |
-
-- **Lighthouse Point:** sebagian "lantai" sebaiknya berupa teras tebing di luar, hanya puncaknya di dalam mercusuar. Ruang bundar sempit bertumpuk buruk untuk kamera HP, dan musuh sekarang melihat menembus lantai.
-- **Raider Outpost** bertema Ngarai Kering, padahal pulau tanpa vegetasi dihindari dulu (user 2026-12-24). Usulan: Redwood Forest. `Salvage Camp` (`LostConvoy`) punya masalah yang sama.
+- **Alur per pulau** (Kenal → Uji → Puncak → Lega) versi lama dihapus karena misinya berubah. Dibuat ulang lewat kartu alur [[Island_SOP]] 6.3 sebelum denah.
+- **Shipbreaker Yard** pindah dari Raiders ke The Fog *(AI)*, supaya musuh misinya keluar dari kabut.
+- **Bog** belum punya set tanaman, jadi Sunken Ruins menunggu set itu ([[World_Art_Rules]] 4).
 - **Tipe 3:** tiap babak = satu kartu alur kecil, dan pemain melewati tempat pusat yang sama berulang kali dalam keadaan yang sudah berubah.
 
 ### Pulau Tipe 3 (Cerita / Event Besar, Berdiri Sendiri)
-**Tipe 3 bukan berarti Chained Island** (keputusan user 2026-12-22). Empat pulau ini ceritanya selesai di satu pulau. Selalu ada **2 guard**.
+**Tipe 3 bukan berarti Chained Island** (keputusan user 2026-12-22). Empat pulau ini ceritanya selesai di satu pulau. Selalu ada **2 guard**. **Hadiah (user 2026-12-24):** guard selalu lewat quest, dan quest-nya juga memberi bonus senjata legendary (tier 3). *(AI)* 1 senjata per pulau.
 
 | ID Prefab | Nama | Suasana · Landmark | Alur & Kunci Beacon | Guard | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -201,8 +229,8 @@ Aturannya di [[Island_SOP]] 6. Jumlah musuh sama dengan tabel di atas, hanya dib
 - **Satu pulau = satu faksi** (keputusan user). Pulau The Fog boleh mencampur Skeleton dan Drowned.
 - *(AI)* **Beacon menyala → musuh The Fog di pulau itu tidak muncul lagi**, jadi pemain melihat dunianya pulih.
 - *(AI)* Pembagian pulau (jumlah & role tiap pulau: bagian 2):
-  - **The Fog:** Amber Meadow, Mossy Hollow, Verdant Gorge, Sunken Ruins, Abandoned Harbor, Lighthouse Point, Forgotten Temple, Pirate King's Tomb, Final Island.
-  - **Raiders:** Three Palms, Misty Pines, Old Campsite, Raider Outpost, Smuggler's Den, Shipbreaker Yard, Village Under Siege, Prison Rock, seluruh `LostConvoy`.
+  - **The Fog:** Amber Meadow, Mossy Hollow, Verdant Gorge, Sunken Ruins, Abandoned Harbor, Lighthouse Point, Shipbreaker Yard, Forgotten Temple, Pirate King's Tomb, Final Island.
+  - **Raiders:** Three Palms, Misty Pines, Old Campsite, Raider Outpost, Smuggler's Den, Village Under Siege, Prison Rock, seluruh `LostConvoy`.
 
 ### 4.2 Musuh Darat (3 spesies × 3 subspesies × 2 role = 18)
 | Spesies | Ciri khas | Mudah (60 HP) | Sedang (110 HP) | Sulit (180 HP) | Melee | Ranged | Status |

@@ -16,6 +16,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local PlanRead = require(ReplicatedStorage.Shared.Design.PlanRead)
+local IslandLayout = require(ServerScriptService.GameServer.World.IslandLayout)
 local WorldLabel = require(ServerScriptService.GameServer.World.WorldLabel)
 local PlanParts = require(script.PlanParts)
 
@@ -69,7 +70,7 @@ local function island(name: string, prefabId: string, top: CFrame): Target
 		Asset = `Island_{prefabId}`,
 		Top = top,
 		Size = prefabSize(prefabId),
-		Tones = Config.IslandPlans.Tones,
+		Tones = IslandLayout.tones(prefabId),
 		Markers = ISLAND_MARKERS,
 	}
 end
@@ -85,6 +86,7 @@ local TARGETS: { [string]: Target } = {
 		Markers = FORTRESS_MARKERS,
 	},
 	ThreePalms = island("ThreePalms", "T1_Palms", CFrame.new(0, 0, -420)),
+	MossyHollow = island("MossyHollow", "T1_MossyHollow", CFrame.new(230, 0, -420)),
 }
 
 local function targetOf(name: string): (Target, any)

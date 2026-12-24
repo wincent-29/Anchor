@@ -53,7 +53,7 @@ Tidak ada guard di Tipe 1.
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `T1_Palms` | **Three Palms** | Tropis Cerah · 3 palem raksasa | Guarded: 2 Marauder + 3 Pirate di Beacon, 2 Pirate bersembunyi di Hidden Cove (jumlah: user 2026-12-24) | X selalu di bawah salah satu palem; bayangan palem menunjuk yang benar | `[x]` Selesai (user 2026-12-24) |
 | `T1_CrabRock` | **Crab Rock** | Karang Kapur · batu mirip kepiting | Guarded: Drowned mengepung monolith | Drowned bersembunyi di pasir basah, terlihat dari gelembungnya | `[ ] Draft` |
-| `T1_MossyHollow` | **Mossy Hollow** | Hutan Berkabut · batang pohon raksasa berongga | Guarded: Skeleton bangkit dari sela akar di sekitar monolith | Batang berongga = jalan memutar untuk menyergap dari belakang | `[ ] Draft` |
+| `T1_MossyHollow` | **Mossy Hollow** | Hutan Berkabut · batang pohon raksasa berongga | Guarded: Skeleton bangkit dari sela akar di sekitar monolith | Batang berongga = jalan memutar untuk menyergap dari belakang | `[/]` Layout polos terpasang, menunggu penilaian user |
 | `T1_GullsPerch` | **Gull's Perch** | Tebing Dingin · pilar penuh sarang camar | Guarded: monolith di puncak, jalur naiknya dijaga | Camar beterbangan bila ada Pirate di dekatnya; penembaknya di langkan | `[ ] Draft` |
 | `T1_OldCampsite` | **Old Campsite** | Hutan Berkabut · tenda kru yang hilang | Guarded: monolith tampak kosong, Skeleton bangkit dari tanah saat disentuh | Buku harian kru memberi petunjuk letak X | `[ ] Draft` |
 | `T1_PowderRock` | **Powder Rock** | Ngarai Kering · tumpukan barrel mesiu | Guarded: Pirate menimbun mesiu curian di sekitar monolith | Barrel mesiu merah bisa ditembak untuk melukai musuh; ledakannya tidak merusak monolith | `[ ] Draft` |

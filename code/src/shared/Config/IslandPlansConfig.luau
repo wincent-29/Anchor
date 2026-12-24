@@ -15,17 +15,51 @@ tones.Grass = Color3.fromRGB(72, 134, 54)
 tones.Trunk = Color3.fromRGB(138, 98, 62)
 tones.Leaves = Color3.fromRGB(86, 156, 72)
 
+-- Warna khas tema pulau (World_Art_Rules 3); yang tidak ditulis memakai warna dasar di atas.
+local function themed(changes: { [string]: Color3 }): { [string]: Color3 }
+	local result = table.clone(tones)
+	for name, color in changes do
+		result[name] = color
+	end
+	return result
+end
+
 return {
 	Plans = {
 		T1_Palms = require(script.Parent.Plans.ThreePalmsPlan),
+		T1_MossyHollow = require(script.Parent.Plans.MossyHollowPlan),
 	} :: { [string]: any },
-	Names = { T1_Palms = "Three Palms" } :: { [string]: string }, -- nama tombol di panel DEV
-	Tones = tones,
-	NoCollide = { PalmLeaves = true, SmallPalmLeaves = true } :: { [string]: boolean }, -- hanya tampilan
+	Names = { T1_Palms = "Three Palms", T1_MossyHollow = "Mossy Hollow" } :: { [string]: string }, -- nama tombol di panel DEV
+	Tones = tones, -- bawaan semua pulau
+	IslandTones = {
+		-- Hutan Berkabut: batu tulis gelap, rumput lumut, pasir lembap.
+		T1_MossyHollow = themed({
+			Rock = Color3.fromRGB(108, 114, 110),
+			RockLight = Color3.fromRGB(126, 132, 126),
+			RockDark = Color3.fromRGB(82, 88, 87),
+			Path = Color3.fromRGB(150, 134, 108),
+			Sand = Color3.fromRGB(196, 180, 144),
+			Grass = Color3.fromRGB(74, 108, 58),
+			Trunk = Color3.fromRGB(86, 64, 48),
+			TrunkMoss = Color3.fromRGB(84, 104, 58),
+			Leaves = Color3.fromRGB(48, 86, 56),
+		}),
+	} :: { [string]: { [string]: Color3 } },
+	NoCollide = { PalmLeaves = true, SmallPalmLeaves = true, TreeLeaves = true } :: { [string]: boolean }, -- hanya tampilan
 	-- Batu yang tidak boleh dipijak: AI tidak bisa ke sana, jadi puncaknya ditutup penghalang tak terlihat.
 	-- Hanya batu yang menonjol >= MinHeight (studs); batu serendah langkah tetap bisa diinjak.
 	NoStand = {
-		Names = { Peak = true, Corner = true, BendRock = true, Boulder = true } :: { [string]: boolean },
+		Names = {
+			Peak = true,
+			Corner = true,
+			BendRock = true,
+			Boulder = true,
+			Root = true,
+			Stump = true,
+			LogRoof = true,
+			LogWall = true,
+			TreeTrunk = true,
+		} :: { [string]: boolean },
 		MinHeight = 5,
 		Height = 40, -- tinggi penghalang di atas puncak (studs)
 	},

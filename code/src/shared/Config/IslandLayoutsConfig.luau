@@ -38,7 +38,7 @@ local function fromPlan(plan: any): Layout
 end
 
 local layouts: { [string]: Layout } = {
-	T1_Cove = {
+	T1_Cove = { -- tidak diundi lagi; titiknya masih dipakai pulau cerita (akhir file)
 		Tool = {
 			{ -7, 0 },
 			{ 26, -21 },

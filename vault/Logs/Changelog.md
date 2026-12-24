@@ -5,6 +5,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-24 — Layout Polos Mossy Hollow
+- **Tipe:** fitur greybox, denah disetujui user, layoutnya belum dinilai (baru: `Plans/MossyHollowPlan`, `tools/island_mossy_hollow.py`; diubah: `IslandPlansConfig.IslandTones`, `IslandLayout.tones`, `IslandContentConfig`, `WorldConfig`, `Design`, `tools/island_reach.luau`).
+- **Isi:** 150 × 140 stud; cekungan Beacon Y 3, punggung bukit tapal kuda Y 7 / 11 / 15, batang rebah berongga (lorong 13 × 12,5) ke belakang monolith, tunggul raksasa Y 56, 8 Skeleton melee. Menggantikan `T1_Cove` di undian pulau.
+- **Warna per pulau:** `IslandTones`; pulau tanpa entri memakai warna bawaan.
+- **Teruji (Play 1 pemain):** 2.873 titik pijak disapu, hanya 4 di dalam tiang Beacon yang tak terjangkau AI; dikejar & dipukul di 10 tempat termasuk dalam batang; kapal merapat di 4 sisi tanpa tersangkut. **Belum:** pulang diukur angka (hanya terlihat di gambar), naik dari laut langsung di Play (pemeriksa: 41% tepi mudah), ranged, bangkit dari akar, kabut, 2+ pemain, HP.
+
 ## 2026-12-24 — Layout Digeser Langsung di Main Game, Place Design Dipensiunkan
 - **Tipe:** alat + sinkron otomatis, cara main tidak berubah (baru: `Shared/Design/{LivePlans,PlanRead}`; dipindah: `src/design` → `game/Server/Design`, `design.project.json` → `magiclab.project.json`; diubah: `Config/init`, `FortressLayout`, `IslandLayout`, `tools/design_plan.py`).
 - **Keputusan user:** aset place design pindah ke Main Game supaya bisa digeser manual dan langsung terpakai saat bermain. Place design diperiksa dulu: 0 geseran yang belum masuk repo, asetnya versi lama.
@@ -45,10 +51,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Keputusan user:** cerita = memulihkan dunia dari kabut; musuh utama Skeleton + Drowned (satu faksi), Pirate hanya perampok; musuh laut 3 kelas kapal untuk semua faksi; monster menyusul setelah rilis.
 - **Aturan yang berganti:** mayat hidup boleh sejak Mode Easy, satu faksi per pulau, pengali HP per layer dihapus (di kode nanti, bersama subspesies).
 - **Isi pulau disesuaikan (2026-12-24, *(AI)*, belum dinilai user):** tiap pulau di [[World_and_Enemies]] 2 kini punya spesies dan jumlah melee/ranged sesuai faksinya; jumlah total tetap. Alasan kemunculan yang tidak cocok ditulis ulang (mis. Skeleton bangkit dari akar, bukan berkemah).
-
-## 2026-12-23 — Satu Tombol `E` untuk Semua Aksi Benda
-- **Keputusan user:** semua tombol aksi jadi `E`; pemain cukup mendekat, dan jaraknya dikecilkan supaya tidak salah aksi.
-- **Diubah:** tombol `R` (tambal), `H` (revive), `C` (menuang Gold), `T` (perintah kru AI) dihapus. Baru: `PromptFocusController` (Main Game) mengaktifkan satu tombol saja, yaitu benda terdekat yang terlihat di layar; menolong teman menang atas benda lain, perintah kru AI mengalah *(AI)*. Gerbang: buka/tutup di tengah, tambal di sisi; gerbang hancur ditambal di tengah.
-- **Jarak (stud):** gerbang 12 → 6, retakan tembok 11 → 6, lubang kapal 7 → 5, revive 8 → 5,5, tiang bangunan 8 → 5, kru AI 8 → 5, barrel stok 9 → 6, container 9 → 6, kemudi 10 → 5, dorong kapal 10 → 8, meriam 7 → 5,5, tool & peta 8 → 5, treasure 8 → 5,5, Beacon 14 → 12.
-- **Teruji:** Play Main Game 1 pemain, 0 error: gerbang (hancur, rusak sebagian, buka), 3 retakan, lubang kapal di sebelah meriam, kemudi (naik & turun dengan `E`), barrel, Beacon, tiang meriam, revive & perintah kru AI; skill `R` keluar di depan gerbang hancur (BUG-009 selesai). **Belum:** revive antar pemain, dorong kapal, container, tool, treasure, gamepad, HP, 2+ pemain.
-

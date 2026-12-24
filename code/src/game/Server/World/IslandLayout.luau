@@ -31,7 +31,7 @@ function IslandLayout.ids(): { string }
 end
 
 -- Balok rumput tebal = batu + pelat rumput yang menjorok, seperti pulau Lobby.
-local function addCap(part: BasePart, parent: Instance)
+local function addCap(part: BasePart, tones: { [string]: Color3 }, parent: Instance)
 	local cap = PlansConfig.Cap
 	local grass = part:Clone()
 	grass:ClearAllChildren()
@@ -41,7 +41,12 @@ local function addCap(part: BasePart, parent: Instance)
 	grass.Parent = parent
 	part.CFrame *= CFrame.new(0, -cap.Thickness / 2, 0)
 	part.Size -= Vector3.new(0, cap.Thickness, 0)
-	part.Color = PlansConfig.Tones.Rock
+	part.Color = tones.Rock
+end
+
+-- Warna pulau ini: temanya sendiri bila ada, selain itu warna bawaan.
+function IslandLayout.tones(prefabId: string): { [string]: Color3 }
+	return PlansConfig.IslandTones[prefabId] or PlansConfig.Tones
 end
 
 -- Letak Beacon relatif pusat permukaan tanah; nil bila pulau ini belum punya Plan.
@@ -100,7 +105,8 @@ function IslandLayout.build(island: Model, prefabId: string, named: boolean?)
 	local top = ground.CFrame * CFrame.new(0, ground.Size.Y / 2, 0)
 	local folder = Instance.new("Folder")
 	folder.Name = "Layout"
-	ground.Color = PlansConfig.Tones.Sand
+	local tones = IslandLayout.tones(prefabId)
+	ground.Color = tones.Sand
 	ground.Material = Enum.Material.SmoothPlastic
 	-- Balok digeser user sejak modelnya dibuat: tampilkan layout polosnya (Shared/Design/LivePlans).
 	local model = if plan.Edited then nil else AssetStore.find(`Island_{prefabId}`)
@@ -110,7 +116,7 @@ function IslandLayout.build(island: Model, prefabId: string, named: boolean?)
 		PlanCore.addCore(ground, false, PlansConfig.Core, cores)
 	end
 	for _, block in plan.Blocks do
-		local part = PlanBlocks.create(block, top, PlansConfig.Tones, named ~= true)
+		local part = PlanBlocks.create(block, top, tones, named ~= true)
 		if PlansConfig.NoCollide[block.Name] then
 			part.CanCollide = false
 		end
@@ -121,7 +127,7 @@ function IslandLayout.build(island: Model, prefabId: string, named: boolean?)
 				PlanCore.addCore(part, block.Shape == "Ramp", PlansConfig.Core, cores)
 			end
 		elseif block.Tone == "Grass" and block.Size.Y > PlansConfig.Cap.MinHeight then
-			addCap(part, folder)
+			addCap(part, tones, folder)
 		end
 		addBarrier(part, block, folder)
 		part.Parent = folder

@@ -56,7 +56,7 @@ Pembanding: Fortress 200 × 200. Pelat tepi air menjorok paling jauh ±20 stud d
 ## 4. Urutan Kerja
 1. **Baca** baris pulaunya di [[World_and_Enemies]] 2 dan temanya. Lihat referensi `Ref_*` terkait. Sampaikan ringkasan denah, tunggu persetujuan.
 2. **Denah** ditulis dengan `code/tools/island_kit.py` (contoh: `island_three_palms.py`) → `Config/Plans/<Nama>Plan`. Pemeriksanya wajib `BERSIH`: titik isi berdiri di lantai, tidak sebidang, tidak ada tempat terjebak.
-3. **Daftarkan:** `IslandPlansConfig` (`Plans` + `Names`), ukuran di `WorldConfig.Map.Prefabs`, faksi & jumlah musuh di `IslandContentConfig.Islands`, dan `TARGETS` di `src/game/Server/Design`. Penanda wajib: `Places.Beacon`, `Places.Arrival` (hanya tempat datang panel DEV), `Enemy`, `Tool`, `Container`, `Mark`. Enam titik `Enemy` pertama = penjaga Beacon.
+3. **Daftarkan:** `IslandPlansConfig` (`Plans` + `Names`, warna tema di `IslandTones`), ukuran di `WorldConfig.Map.Prefabs`, faksi & jumlah musuh di `IslandContentConfig.Islands`, dan `TARGETS` di `src/game/Server/Design`. Penanda wajib: `Places.Beacon`, `Places.Arrival` (hanya tempat datang panel DEV), `Enemy`, `Tool`, `Container`, `Mark`. Enam titik `Enemy` pertama = penjaga Beacon.
 4. **Uji di Play:** buka lewat panel DEV. Semua titik terjangkau tanpa lompat, naik dari laut di segala arah, musuh mengejar dan pulang antar teras, kapal bisa bersandar di tiap sisi (di peta asli).
 5. **Nilai gambarnya sendiri** dari depan, belakang, setinggi laut, dan mata pemain, dibandingkan dengan Lobby. Perbaiki sampai bersih.
 6. **User berjalan dan menggeser** di `Workspace.Design` Main Game (langsung terpakai saat Play), lalu "sync". Setelah itu skrip denah **tidak boleh** dijalankan ulang.

@@ -2,7 +2,7 @@
 -- Menyapu SEMUA permukaan pulau lalu meminta jalur musuh yang asli (tanpa lompat) ke sana. Tidak menebak apakah pemain
 -- bisa naik: barrel, lompatan jauh, dan dash selalu menemukan cara. Yang dikecualikan hanya puncak berpenghalang.
 -- Wajar bersisa hanya di dalam tiang Beacon dan di puncak batang palem.
-local PREFAB, STEP = "T1_Palms", 3
+local PREFAB, STEP = "T1_MossyHollow", 3
 local island = workspace.World.Showcase[PREFAB]
 local ground = island.PrimaryPart
 local top = ground.CFrame * CFrame.new(0, ground.Size.Y / 2, 0)
@@ -45,7 +45,8 @@ task.wait(2)
 -- Titik yang menempel dinding dicoba dari sekelilingnya, sama dengan Enemies/Route.
 local NUDGES =
 	{ Vector3.zero, Vector3.new(3, 0, 0), Vector3.new(-3, 0, 0), Vector3.new(0, 0, 3), Vector3.new(0, 0, -3) }
-local start = (top * CFrame.new(-14, 1, -55)).Position
+local arrival = require(game.ReplicatedStorage.Shared.Config).IslandPlans.Plans[PREFAB].Places.Arrival.Position
+local start = (top * CFrame.new(arrival + Vector3.yAxis)).Position
 local bad, land, high, running = {}, 0, 0, 0
 for i = -nx, nx do
 	for j = -nz, nz do

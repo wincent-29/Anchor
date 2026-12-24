@@ -176,7 +176,7 @@ return {
 		-- di ServerStorage.Assets.Islands.<Id> nanti (Design Backlog GM-05).
 		Prefabs = {
 			Type1 = {
-				{ Id = "T1_Cove", Size = Vector3.new(70, 12, 60), Color = Color3.fromRGB(226, 205, 150) },
+				{ Id = "T1_MossyHollow", Size = Vector3.new(150, 12, 140), Color = Color3.fromRGB(196, 180, 144) },
 				{ Id = "T1_Reef", Size = Vector3.new(60, 10, 80), Color = Color3.fromRGB(216, 200, 140) },
 				{ Id = "T1_Palms", Size = Vector3.new(150, 12, 130), Color = Color3.fromRGB(206, 196, 130) },
 			},

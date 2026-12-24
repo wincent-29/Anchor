@@ -85,7 +85,7 @@
 | Meriam di luar kapal | `CannonService:Install(model, posisi, stats)` |
 | Layout polos Fortress | data `Config/Plans/FortressPlan` (digeser di `Workspace.Design`), pembuat `World/FortressLayout` |
 | Geseran user di Studio → langsung terpakai saat Play | `Shared/Design/LivePlans`, pembacanya `Shared/Design/PlanRead` ([[Rojo_and_MCP_Workflow]] 5) |
-| Layout polos pulau | `Plans/<Nama>Plan` + `IslandPlansConfig`, pembuat `World/IslandLayout`; satu balok: `World/PlanBlocks.create` |
+| Layout polos pulau | `Plans/<Nama>Plan` + `IslandPlansConfig`, pembuat `World/IslandLayout`; warna tema per pulau `IslandPlansConfig.IslandTones` (`IslandLayout.tones(id)`); satu balok: `World/PlanBlocks.create` |
 | Menulis & memeriksa denah pulau | `code/tools/island_kit.py`; contoh `island_three_palms.py` ([[Island_SOP]]) |
 | Model pulau dari Plan & pasang | `source/island_model.py` → `generators/Island.luau`; inti kamera & tanaman: `World/PlanCore` |
 | Memeriksa jangkauan AI satu pulau | `code/tools/island_reach.luau` (Server, saat Play) |

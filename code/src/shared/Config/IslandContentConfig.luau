@@ -111,6 +111,20 @@ return {
 			EnemyOrder = { "Marauder", "Marauder", "Pirate", "Pirate", "Pirate", "Pirate", "Pirate" },
 			EnemyKinds = { Pirate = 1 },
 		},
+		-- 6 mengepung Beacon, 2 di ujung batang berongga. Dua di antaranya jadi ranged setelah ranged ada (vault).
+		T1_MossyHollow = {
+			EnemyOrder = {
+				"Skeleton",
+				"Skeleton",
+				"Skeleton",
+				"Skeleton",
+				"Skeleton",
+				"Skeleton",
+				"Skeleton",
+				"Skeleton",
+			},
+			EnemyKinds = { Skeleton = 1 },
+		},
 		T1_Reef = { EnemyKinds = { Drowned = 1 } },
 		T2_Outpost = { EnemyKinds = { Pirate = 1 } },
 		T2_Ruins = { EnemyKinds = { Skeleton = 8, Drowned = 6 } },

@@ -28,6 +28,13 @@ Catat bug implementasi, edge-case exploit, atau masalah performa mobile di sini.
 - **Status:** `[ ] Open` | `[/] Fixing` | `[x] Fixed` (Tanggal & Commit/File)
 -->
 ## Fixed Bugs
+### [BUG-011] Atap balai Raider Outpost tembus pandang di pojok buritan
+- **Severity:** `Medium`
+- **Area:** `Main Game`
+- **Reproduksi:** lihat pojok atap balai dari samping atas (rekaman user 2026-12-24): langit terlihat menembus atap, dan kamera bisa masuk ke dalamnya.
+- **Dampak / Root Cause:** kulit lambung hanya satu sisi (Roblox tidak menggambar sisi belakang muka), papan buritan tidak mengikuti lengkungnya, dan inti padatnya lebih kecil dari lambungnya. `zfight.py` hanya mencari tumpukan, bukan lubang.
+- **Status:** `[x] Fixed` (2026-12-24: kulit dua sisi, penutup buritan pejal, balok inti `HallCore`), diuji di Play dari sudut yang sama. Pagar geladak Shipbreaker Yard yang cacatnya sama ikut diperbaiki. Pemeriksa baru: `source/see_through.py`.
+
 ### [BUG-010] Musuh, peti, dan jarahan muncul melayang di atas atap
 - **Severity:** `High`
 - **Area:** `Main Game`

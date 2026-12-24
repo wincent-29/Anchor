@@ -33,6 +33,8 @@ Dua permukaan searah yang hampir setinggi akan berkedip dan saling tembus di gam
 5. **Jangan dinilai dengan mata saja.** Skrip Blender wajib memanggil `source/zfight.py` (`zcheck(mesh, balok_dari_game)`) sebelum ekspor. Selama ada tumpukan, ekspor **dibatalkan**; yang boleh diunggah hanya model dengan `PEMERIKSAAN LOLOS`. Dilarang memperlonggar `GAP` supaya lolos.
 6. Model rakitan tanpa skrip (Part di Studio) diperiksa dengan aturan yang sama: cek selisih posisi mukanya lewat data, lalu gerakkan kamera pelan dari dekat dan jauh.
 
+7. **Dilarang tembus pandang (2026-12-24, BUG-011).** Roblox tidak menggambar sisi belakang muka, jadi atap, lambung, atau kain yang hanya satu sisi tampak bolong. Kulit melengkung wajib punya sisi luar **dan** dalam, dan inti padatnya mengisi bentuknya supaya kamera tidak masuk. `source/see_through.py` memeriksanya otomatis di `island_model.py`; ekspor batal bila gagal.
+
 ## 2. Pulau = Teras Balok Batu (modul mesh Blender)
 > Semua pulau mengikuti gaya pulau Lobby (keputusan user 2026-12-24). Langkah membuatnya: [[Island_SOP]].
 

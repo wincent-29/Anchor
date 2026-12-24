@@ -5,7 +5,7 @@
 # panggung di halaman. Sekelilingnya enam kawasan rendah. Tanaman = set PineForest. Nama titik & balok = kontrak script (World_and_Enemies 2).
 import math, sys; sys.path.insert(0,'tools')
 from island_kit import Island
-OPEN=('ShedRoof','HallRoof','ArmoryRoof','TowerDeck')   # di atas kepala: bukan lantai
+OPEN=('ShedRoof','HallRoof','HallCore','ArmoryRoof','TowerDeck')   # di atas kepala: bukan lantai
 class Outpost(Island):
     def solid(s): return [b for b in super().solid() if b['Name'] not in OPEN]
 W,Z=370,318; I=Outpost(W,Z); D='RockDark'
@@ -82,6 +82,8 @@ for s in (-1,1):
     for a,b in ((58,65.5),(74.5,89.8)): hq('HallWall',s*25,(a+b)/2,2,b-a,WH,'Trunk')
 hq('HallWall',0,88.8,48,2,WH,'Trunk')['Label']="Captain's Hall"
 for q in (-1,1): over('HallRoof',0,72.8+q*9.5,57,9,19,F+WH+.2,0 if q<0 else 180)
+for l,w,h in ((56.2,34.8,4.1),(55.4,26.8,7.3),(54.6,16,9.4)): over('HallCore',0,72.8,l,h,w,F+WH+.2,ramp=False)   # isi pejal lambung: kamera & pemain tidak masuk ke atap
+over('HallCore',32.8,72.8,7,6,20,F+WH+.2,ramp=False)   # haluan
 hq('GemShrine',0,85.2,7,5.2,9.4,'HullDark'); hq('WarTable',-15.5,84.4,10,6.8,8.8,'HullDark'); hq('Crates',17.5,84.0,12,6.4,8.9,'HullDark')
 shed('barrack',36.3,23,21,32,12,6,{(False,True),(False,False)}); hq('Bunks',44,23,5.6,28,8.9,'HullDark')
 hq('WeaponRack',-28,.7,16,3.4,8.8); hq('LogPile',-41.6,83.6,10.4,12.4,9.2)

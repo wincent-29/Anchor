@@ -14,7 +14,7 @@ def tube(k,C,rad,n=8,g='Bark',su=5,band=OCHRE,cap=True,wob=0):   # batang / tali
             U=[cuv(band,a,.1),cuv(band,a,.9),cuv(band,b,.9),cuv(band,b,.1)] if g=='Canvas' else [(q*w/su,a/su),((q+1)*w/su,a/su),((q+1)*w/su,b/su),(q*w/su,b/su)]
             k.face(g,F,U,sum(F,V())/4-(ca+cb)/2,True)
     if cap:
-        for (R_,_,c),d in((rings[0],C[0]-C[1]),(rings[-1],C[-1]-C[-2])):k.face('Canvas',R_,[cuv(CREAM if g!='Canvas' else band,.9*math.cos(q),.5+.4*math.sin(2*math.pi*q/n)) for q in range(n)],d)
+        for (R_,_,c),d in((rings[0],C[0]-C[1]),(rings[-1],C[-1]-C[-2])):wood=g=='Bark' and globals().get('LOG_END');k.face('Wood' if wood else 'Canvas',R_,[k.uv('Wood',.8*math.cos(6.2832*q/n)+3,.5+.42*math.sin(6.2832*q/n),3) for q in range(n)] if wood else [cuv(CREAM if g!='Canvas' else band,.9*math.cos(q),.5+.4*math.sin(2*math.pi*q/n)) for q in range(n)],d)   # LOG_END=True: ujung gelondong = kayu terang, bukan kain
 def rope(k,p,q,sag=.6,r=.13):tube(k,[p.lerp(q,i/6)-V((0,sag*4*(i/6)*(1-i/6),0)) for i in range(7)],[r]*7,5,'Canvas',cap=False,band=CREAM)
 def local(b):R=rot(b.get('Yaw'));o=V(b['Position']);return lambda x,y,z:R@V((x,y,z))+V((o.x,o.y,o.z))
 def logpile(k,b):

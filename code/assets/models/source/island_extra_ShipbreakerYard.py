@@ -21,6 +21,7 @@ def hullp(t,s,y,out=.12):   # titik kulit lambung; haluan condong ke depan makin
     u=max((t-SH.CUT)/(SH.TIP-SH.CUT),0);return P(t+u**3*max(y-6,0)*.2,s*(breadth(t,y)+out),y)
 def ends(q,j,y,r):   # ujung papan yang sudah dibongkar, menganga ke galangan; makin tinggi makin banyak yang hilang
     e=70.9+r.uniform(-1.2,.8)+max(y-15,0)*.55+(r.uniform(2,8) if j%4==3 else 0);return q*e
+def inn(t,y):return -min(1.0,.8*breadth(t,y))   # sisi dalam papan; di ujung haluan menipis supaya kiri & kanan tidak bersilangan
 def strakes(k,q):   # papan lambung bertumpuk (lapstrake) dari ujung bongkaran sampai haluan / buritan
     r=k.r;T=[70.9,76,83,90,97]+([103,109,115,121,127,133,138,143,147,150.5,152.4,153.2] if q>0 else [103,109,114.8,122,130,137]);n=17 if q>0 else 21
     for s in(-1,1):
@@ -36,9 +37,9 @@ def strakes(k,q):   # papan lambung bertumpuk (lapstrake) dari ujung bongkaran s
                 e0,e1=((.32 if j in(8,11) and t<150 else 0) for t in(a,b));A=[hullp(q*a,s,y0,.3+e0),hullp(q*b,s,y0,.3+e1),hullp(q*b,s,yb,.12+e1),hullp(q*a,s,ya,.12+e0)]
                 U=[k.uv('Hull',u0+a,.05,band),k.uv('Hull',u0+b,.05,band),k.uv('Hull',u0+b,.95,band),k.uv('Hull',u0+a,.95,band)];o=SIDE*s
                 k.face(g,A,U,o)
-                k.face('Hull',[hullp(q*a,s,y0,.3+e0),hullp(q*b,s,y0,.3+e1),hullp(q*b,s,y0,0),hullp(q*a,s,y0,0)],[k.uv('Hull',a,.0,5),k.uv('Hull',b,.0,5),k.uv('Hull',b,.1,5),k.uv('Hull',a,.1,5)],-UP)
-                if a<97:   # di palka papannya berupa lembar tebal yang punya sisi dalam
-                    I_=[hullp(q*a,s,y0,-1.0),hullp(q*b,s,y0,-1.0),hullp(q*b,s,yb,-1.0),hullp(q*a,s,ya,-1.0)];k.face('Hull',I_,[k.uv('Hull',u0+a,.05,6),k.uv('Hull',u0+b,.05,6),k.uv('Hull',u0+b,.95,6),k.uv('Hull',u0+a,.95,6)],-o)
+                k.face('Hull',[hullp(q*a,s,y0,.3+e0),hullp(q*b,s,y0,.3+e1),hullp(q*b,s,y0,inn(q*b,y0)),hullp(q*a,s,y0,inn(q*a,y0))],[k.uv('Hull',a,.0,5),k.uv('Hull',b,.0,5),k.uv('Hull',b,.1,5),k.uv('Hull',a,.1,5)],-UP)
+                if True:   # papannya lembar tebal yang punya sisi dalam di seluruh badan kapal (dulu hanya di palka: pagar geladak tembus pandang)
+                    I_=[hullp(q*a,s,y0,inn(q*a,y0)),hullp(q*b,s,y0,inn(q*b,y0)),hullp(q*b,s,yb,inn(q*b,yb)),hullp(q*a,s,ya,inn(q*a,ya))];k.face('Hull',I_,[k.uv('Hull',u0+a,.05,6),k.uv('Hull',u0+b,.05,6),k.uv('Hull',u0+b,.95,6),k.uv('Hull',u0+a,.95,6)],-o)
                     k.face('Hull',[A[3],A[2],I_[2],I_[3]],[k.uv('Hull',a,.1,5),k.uv('Hull',b,.1,5),k.uv('Hull',b,.4,5),k.uv('Hull',a,.4,5)],UP)
                     if a==L[0]:k.face('Hull',[A[0],I_[0],I_[3],A[3]],[k.uv('Hull',0,.1,3),k.uv('Hull',1,.1,3),k.uv('Hull',1,.9,3),k.uv('Hull',0,.9,3)],-ALONG*q)
     for s in(-1,1):   # rusuk di dalam palka & rusuk telanjang di galangan
@@ -195,7 +196,7 @@ def palisade(k,b):   # pancang runcing; lebar & tinggi mengikuti balok
     W=local(b);w,h,d=b['Size'];ax=0 if w>d else 2;L=max(w,d);n=max(round(L/1.75),1);k=ks('Post')
     for i in range(n):
         u=-L/2+L*(i+.5)/n;p=W(u if ax==0 else 0,0,u if ax==2 else 0);t=h+k.r.uniform(-.2,.7);r=L/n*.54
-        tube(k,[p,p+UP*t*.5,p+UP*t],[r*1.04,r,r*.97],7,'Bark',5,cap=False,wob=.05);R_=[p+UP*t+V((math.cos(a*.8976),0,math.sin(a*.8976)))*r*.97 for a in range(7)]
+        tube(k,[p,p+UP*t*.5,p+UP*t],[r*1.04,r,r*.97],7,'Bark',5,wob=.05);R_=[p+UP*t+V((math.cos(a*.8976),0,math.sin(a*.8976)))*r*.97 for a in range(7)]
         for a in range(7):k.face('Bark',[R_[a],R_[(a+1)%7],p+UP*(t+1.7)],[(.1,.1),(.3,.1),(.2,.4)],R_[a]-p-UP*t+UP*.5)
     for y in(3.4,7.6):
         for e in(-1,1):

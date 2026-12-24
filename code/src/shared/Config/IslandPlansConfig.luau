@@ -145,6 +145,7 @@ return {
 			-- Raider Outpost
 			HallWall = true,
 			HallRoof = true,
+			HallCore = true,
 			Cage = true,
 			CageDoor = true,
 			ArmoryDoor = true,

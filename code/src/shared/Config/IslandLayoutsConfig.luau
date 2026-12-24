@@ -104,7 +104,7 @@ local layouts: { [string]: Layout } = {
 			{ -21, 0 },
 		},
 	},
-	T2_Outpost = {
+	C3_TradersRest = { -- pulau cerita kecil; titiknya dulu milik T2_Outpost versi balok polos
 		Tool = {
 			{ -46, -16 },
 			{ 42, 15 },
@@ -483,7 +483,6 @@ layouts.C1_LastBearing = layouts.T2_Ruins
 layouts.C2_WreckShoals = layouts.T1_Reef
 layouts.C2_SalvageCamp = layouts.T2_Harbor
 layouts.C2_BlackmastHold = layouts.T3_Village
-layouts.C3_TradersRest = layouts.T2_Outpost
 layouts.C3_DecoyIsle = layouts.T1_Cove
 layouts.C3_CrimsonBay = layouts.T3_Volcano
 

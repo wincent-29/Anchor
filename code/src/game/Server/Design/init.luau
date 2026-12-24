@@ -94,6 +94,7 @@ local TARGETS: { [string]: Target } = {
 	MistyPines = island("MistyPines", "T1_MistyPines", CFrame.new(230, 0, -620)),
 	AmberMeadow = island("AmberMeadow", "T1_AmberMeadow", CFrame.new(-230, 0, -620)),
 	ShipbreakerYard = island("ShipbreakerYard", "T2_ShipbreakerYard", CFrame.new(0, 0, -930)),
+	RaiderOutpost = island("RaiderOutpost", "T2_Outpost", CFrame.new(420, 0, -930)),
 }
 
 local function targetOf(name: string): (Target, any)

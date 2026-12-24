@@ -76,7 +76,7 @@ Struktur Layer (3 Layer):        Contoh Hasil Generate:
 ## 4. Klasifikasi Pulau & Aturan Kumulatif
 - **Isi Dasar Pulau:**
   - **Wajib ada:** Container resource (Wood, Food, Cannonball, Bullet), **1 Treasure Map tersembunyi**, & musuh darat.
-  - **Wajib di Tipe 2 ke atas (keputusan user 2026-12-22):** [[Entities_and_AI|Fortress Garrison NPC]] (guard), minimal 1. Tipe 2: guard pertama tanpa quest, ke-2 dan seterusnya lewat quest; Tipe 3 selalu quest (user 2026-12-24). *(AI)* Tipe 2 = 1, Tipe 3 = 2.
+  - **Wajib di Tipe 2 ke atas (keputusan user 2026-12-22):** [[Entities_and_AI|Fortress Garrison NPC]] (guard), minimal 1. Tipe 2: guard pertama tanpa quest, ke-2 dan seterusnya lewat quest; Tipe 3 selalu quest (user 2026-12-24). *(AI)* Tipe 2 paling banyak 2, Tipe 3 = 2.
   - **Opsional/Acak:** Tools (di *fixed spawn spots* yang bisa zonk atau berisi tool acak; tier-nya menurut urutan pulau, bagian 4.2), Treasure, dan musuh laut (vessel).
 - **Aturan Kumulatif (Wajib):** Pulau dengan tipe/angka lebih tinggi **harus** memiliki area, resource, treasure, musuh, dan peluang spawn lebih besar **serta** mewarisi mekanik/gimmick dari tipe pulau di bawahnya.
 

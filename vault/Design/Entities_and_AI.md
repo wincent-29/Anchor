@@ -27,7 +27,7 @@ Kedua sistem ini **terpisah sepenuhnya** (beda ModuleScript, beda perilaku AI, b
 
 ### 1.2 Guard Fortress & Hive Mind (keputusan user 2026-12-19, Planned, dikerjakan setelah layout disetujui)
 - Guard adalah NPC sungguhan, **bukan bagian dari bangunan**. Yang diselamatkan di pulau **langsung tiba di Fortress**.
-- **Sumber guard (keputusan user 2026-12-22):** paling rendah dari pulau **Tipe 2**, lewat Interact, diselamatkan, atau quest. **Syarat (user 2026-12-24):** di Tipe 2 guard pertama ikut tanpa quest, guard ke-2 dan seterusnya lewat quest; di Tipe 3 selalu lewat quest. *(AI)* Tipe 2 = 1, Tipe 3 = 2, jadi rata-rata ±7 guard per sesi di Easy dan ±15 di Hard. Batas jumlah guard di Fortress belum ditentukan.
+- **Sumber guard (keputusan user 2026-12-22):** paling rendah dari pulau **Tipe 2**, lewat Interact, diselamatkan, atau quest. **Syarat (user 2026-12-24):** di Tipe 2 guard pertama ikut tanpa quest, guard ke-2 dan seterusnya lewat quest; di Tipe 3 selalu lewat quest. Raider Outpost = 2 guard (user 2026-12-24, quest-nya: [[World_and_Enemies]] 2). *(AI)* Tipe 2 biasa paling banyak 2, Tipe 3 = 2, `LostConvoy` 1 + 2. Bila semuanya didapat, rata-rata ±9 guard per sesi di Easy dan ±21 di Hard. Batas jumlah guard di Fortress belum ditentukan.
 - **Barracks** menaikkan stat & senjata semua guard. Damage senjata kru juga ikut naik ([[Ship_and_Fortress]] 5.3).
 - **Satu otak untuk semua guard** membagi tugas kira-kira tiap detik. Jatah penambal menurut HP Fortress:
 

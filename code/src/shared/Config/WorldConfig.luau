@@ -191,7 +191,7 @@ return {
 			},
 			Type2 = {
 				{ Id = "T2_ShipbreakerYard", Size = Vector3.new(370, 12, 318), Color = Color3.fromRGB(196, 180, 144) },
-				{ Id = "T2_Outpost", Size = Vector3.new(110, 14, 95), Color = Color3.fromRGB(170, 190, 120) },
+				{ Id = "T2_Outpost", Size = Vector3.new(370, 12, 318), Color = Color3.fromRGB(206, 192, 158) },
 				{ Id = "T2_Ruins", Size = Vector3.new(95, 14, 115), Color = Color3.fromRGB(160, 170, 130) },
 				{ Id = "T2_Harbor", Size = Vector3.new(120, 14, 100), Color = Color3.fromRGB(150, 185, 110) },
 			},

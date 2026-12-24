@@ -147,6 +147,7 @@ return {
 		},
 		-- Jumlah & jenis musuh menunggu keputusan user (2026-12-24); sementara angka tipenya, semua Skeleton.
 		T2_ShipbreakerYard = { EnemyKinds = { Skeleton = 1 } },
+		-- Rancangan 28 musuh (E01-E28, vault World_and_Enemies 2) dipasang di sesi scripting; sementara angka tipenya.
 		T2_Outpost = { EnemyKinds = { Pirate = 1 } },
 		T2_Ruins = { EnemyKinds = { Skeleton = 8, Drowned = 6 } },
 		T2_Harbor = { EnemyKinds = { Drowned = 14, Skeleton = 6 } },

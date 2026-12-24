@@ -42,6 +42,18 @@ local MISTY_FOREST = themed({
 	HullDark = Color3.fromRGB(104, 70, 44),
 })
 
+-- Pine Forest: batu abu kebiruan, hutan hijau tua. *(AI)*
+local PINE_FOREST = themed({
+	Rock = Color3.fromRGB(132, 142, 152),
+	RockLight = Color3.fromRGB(154, 164, 172),
+	RockDark = Color3.fromRGB(100, 110, 122),
+	Path = Color3.fromRGB(150, 134, 108),
+	Sand = Color3.fromRGB(206, 192, 158),
+	Grass = Color3.fromRGB(78, 116, 74),
+	Trunk = Color3.fromRGB(92, 70, 54),
+	Leaves = Color3.fromRGB(44, 84, 70),
+})
+
 return {
 	Plans = {
 		T1_Palms = require(script.Parent.Plans.ThreePalmsPlan),
@@ -51,6 +63,7 @@ return {
 		T1_MistyPines = require(script.Parent.Plans.MistyPinesPlan),
 		T1_AmberMeadow = require(script.Parent.Plans.AmberMeadowPlan),
 		T2_ShipbreakerYard = require(script.Parent.Plans.ShipbreakerYardPlan),
+		T2_Outpost = require(script.Parent.Plans.RaiderOutpostPlan),
 	} :: { [string]: any },
 	Names = {
 		T1_Palms = "Three Palms",
@@ -60,6 +73,7 @@ return {
 		T1_MistyPines = "Misty Pines",
 		T1_AmberMeadow = "Amber Meadow",
 		T2_ShipbreakerYard = "Shipbreaker Yard",
+		T2_Outpost = "Raider Outpost",
 	} :: { [string]: string }, -- nama tombol di panel DEV
 	Tones = tones, -- bawaan semua pulau
 	IslandTones = {
@@ -78,17 +92,8 @@ return {
 			Leaves = Color3.fromRGB(78, 146, 54),
 			Water = Color3.fromRGB(120, 168, 176),
 		}),
-		-- Pine Forest: batu abu kebiruan, hutan hijau tua. *(AI)*
-		T1_MistyPines = themed({
-			Rock = Color3.fromRGB(132, 142, 152),
-			RockLight = Color3.fromRGB(154, 164, 172),
-			RockDark = Color3.fromRGB(100, 110, 122),
-			Path = Color3.fromRGB(150, 134, 108),
-			Sand = Color3.fromRGB(206, 192, 158),
-			Grass = Color3.fromRGB(78, 116, 74),
-			Trunk = Color3.fromRGB(92, 70, 54),
-			Leaves = Color3.fromRGB(44, 84, 70),
-		}),
+		T1_MistyPines = PINE_FOREST,
+		T2_Outpost = PINE_FOREST,
 		-- Birch Meadow: padang keemasan, daun kuning-oranye, batang putih. *(AI)*
 		T1_AmberMeadow = themed({
 			Rock = Color3.fromRGB(176, 162, 142),
@@ -134,6 +139,23 @@ return {
 			Armory = true,
 			Crane = true,
 			LogPile = true,
+			-- Raider Outpost
+			HallWall = true,
+			HallRoof = true,
+			Cage = true,
+			CageDoor = true,
+			ArmoryDoor = true,
+			BellFrame = true,
+			Hearth = true,
+			Workbench = true,
+			Crates = true,
+			GemShrine = true,
+			WarTable = true,
+			Bunks = true,
+			WeaponRack = true,
+			SawRack = true,
+			BoatRack = true,
+			FishRack = true,
 		} :: { [string]: boolean },
 		MinHeight = 5,
 		Height = 40, -- tinggi penghalang di atas puncak (studs)
@@ -185,6 +207,25 @@ return {
 			Crane = true,
 			CraneArm = true,
 			LogPile = true,
+			-- Raider Outpost (source/island_extra_RaiderOutpost.py)
+			Bridge = true,
+			Platform = true,
+			ArmoryRoof = true,
+			TowerDeck = true,
+			Cage = true,
+			CageDoor = true,
+			ArmoryDoor = true,
+			BellFrame = true,
+			Hearth = true,
+			Workbench = true,
+			Crates = true,
+			GemShrine = true,
+			WarTable = true,
+			Bunks = true,
+			WeaponRack = true,
+			SawRack = true,
+			BoatRack = true,
+			FishRack = true,
 		} :: { [string]: boolean },
 	},
 	-- Balok ber-Tone "Grass" setebal > MinHeight dibangun sebagai batu + pelat rumput menjorok.

@@ -6,7 +6,7 @@
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
 local ServerStorage = game:GetService("ServerStorage")
 
-local PREFAB = "T2_ShipbreakerYard"
+local PREFAB = "T2_Outpost"
 local FLIP = CFrame.Angles(0, math.pi, 0) -- mesh hasil impor terputar 180 derajat
 -- Pusat mesh lantai pasir dari titik asal pulau (angka ANCHOR_CENTER yang dicetak island_model.py); mesh lain mengikutinya.
 local ANCHOR = "Ground_Sand"
@@ -18,6 +18,7 @@ local ANCHOR_CENTERS = {
 	T1_AmberMeadow = Vector3.new(-0.002, -0.59, -0.353),
 	T1_MistyPines = Vector3.new(-0.5, -0.59, 0.045),
 	T2_ShipbreakerYard = Vector3.new(0, -0.59, 0),
+	T2_Outpost = Vector3.new(0, -0.59, -0.293),
 }
 
 -- { Color, Normal, Roughness, Tint }
@@ -51,6 +52,19 @@ local SHIPBREAKER = table.clone(MISTY_FOREST) :: any
 SHIPBREAKER.Hull = { 115498328995728, 129307630817672, 93618611629057, Color3.fromRGB(153, 148, 140) }
 SHIPBREAKER.Wood = { 91833775971644, 129307630817672, 93618611629057, Color3.fromRGB(184, 184, 173) }
 SHIPBREAKER.Metal = { 83976892562476, 132283017273721, 89475162174147 }
+-- Pine Forest: batu abu netral (tint biru dari Blender jadi biru tua di cahaya game), rumput hijau dingin; Bark = ranting sarang camar
+local PINE_FOREST = {
+	Rock = { 100250709840703, 94969937811970, 114637141570340, Color3.fromRGB(222, 222, 228) },
+	RockDark = { 100250709840703, 94969937811970, 114637141570340, Color3.fromRGB(186, 186, 192) },
+	Grass = { 96724590523996, 108198770368489, 102565049097012, Color3.fromRGB(219, 204, 250) },
+	Sand = { 107473163571743, 85268349853635, 118798683037709, Color3.fromRGB(230, 235, 240) },
+	Bark = { 99688564306332, 77187807015695, 85844579319027, Color3.fromRGB(219, 204, 189) },
+}
+-- Pine Forest + bangunan Raider Outpost: kayu DockWood, besi ShipTrim, kain Cloth
+local OUTPOST = table.clone(PINE_FOREST) :: any
+OUTPOST.Wood = { 91833775971644, 129307630817672, 93618611629057, Color3.fromRGB(204, 194, 184) }
+OUTPOST.Metal = { 83976892562476, 132283017273721, 89475162174147 }
+OUTPOST.Canvas = { 138852876533107, 89139362194766, 70922601298277, Color3.fromRGB(219, 204, 194) }
 local THEMES = {
 	T2_ShipbreakerYard = SHIPBREAKER,
 	T1_MossyHollow = BOG,
@@ -65,18 +79,30 @@ local THEMES = {
 		Water = { 75189364254085, 111904985487310, 80966154659108, Color3.fromRGB(148, 179, 173) },
 		GorgeLeaf = { 90838497689267, 131538109594834, 73985897427091 },
 	},
-	T1_MistyPines = { -- Pine Forest: batu abu netral (tint biru dari Blender jadi biru tua di cahaya game), rumput hijau dingin; Bark = ranting sarang camar
-		Rock = { 100250709840703, 94969937811970, 114637141570340, Color3.fromRGB(222, 222, 228) },
-		RockDark = { 100250709840703, 94969937811970, 114637141570340, Color3.fromRGB(186, 186, 192) },
-		Grass = { 96724590523996, 108198770368489, 102565049097012, Color3.fromRGB(219, 204, 250) },
-		Sand = { 107473163571743, 85268349853635, 118798683037709, Color3.fromRGB(230, 235, 240) },
-		Bark = { 99688564306332, 77187807015695, 85844579319027, Color3.fromRGB(219, 204, 189) },
-	},
+	T1_MistyPines = PINE_FOREST,
+	T2_Outpost = OUTPOST,
 	T1_AmberMeadow = { -- Birch Meadow: rumput keemasan (AmberGrass), batu abu hangat
 		Rock = { 100250709840703, 94969937811970, 114637141570340, Color3.fromRGB(237, 237, 240) },
 		RockDark = { 100250709840703, 94969937811970, 114637141570340, Color3.fromRGB(217, 214, 214) },
 		Grass = { 140581251853530, 108198770368489, 102565049097012 },
 		Sand = { 107473163571743, 85268349853635, 118798683037709, Color3.fromRGB(245, 242, 242) },
+	},
+}
+-- Titik lampu { x, y, z } dari titik asal pulau: baris "ANCHOR lampu" yang dicetak island_model.py. *(AI)*
+local LIGHT = { Color = Color3.fromRGB(255, 175, 95), Range = 20, Brightness = 0.8 }
+local LIGHTS = {
+	T2_Outpost = {
+		{ 23.5, 9.7, -10.7 }, -- tungku bengkel
+		{ 121.6, 6.6, 82.8 }, -- tungku Smokehouse
+		{ 41.8, 14.4, 57.3 }, -- teras balai Kapten
+		{ 60.8, 14.4, 59.7 },
+		{ 37.6, 15, 72 }, -- dalam balai Kapten
+		{ 49.5, 15, 73.5 },
+		{ 61.4, 15, 74.9 },
+		{ 153, 48.8, -6 }, -- pos atas menara
+		{ 90.9, 15, 31.2 }, -- barak
+		{ -122, 4.9, 106.5 }, -- api unggun Beach Post & Timber Camp
+		{ -103, 5.3, -103 },
 	},
 }
 local CUTOUT = { Fronds = true, GorgeLeaf = true, BogLeaf = true } -- daun: dua sisi & beralpha
@@ -131,6 +157,16 @@ for _, source in kit:GetDescendants() do
 	end
 	surface.Parent = part
 	part.Parent = model
+end
+
+for index, spot in LIGHTS[PREFAB] or {} do
+	local lamp = origin:Clone()
+	lamp.Name = `Lamp{index}`
+	lamp.CFrame = CFrame.new(spot[1], spot[2], spot[3])
+	local light = Instance.new("PointLight")
+	light.Color, light.Range, light.Brightness = LIGHT.Color, LIGHT.Range, LIGHT.Brightness
+	light.Parent = lamp
+	lamp.Parent = model
 end
 
 local old = ServerStorage.Assets:FindFirstChild(model.Name)

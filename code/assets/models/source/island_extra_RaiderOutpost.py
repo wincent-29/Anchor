@@ -405,6 +405,11 @@ def camps():
     k=ks('Breach')   # celah pagar: pancang patah & rebah di kedua sisi bukaan, di atas tanah luar
     for lz,t in((-38.6,3.4),(-29.4,4.6)):spike(k,HQ(-47.6,-.4,lz),t,.95)
     campfire(-122,106.5);campfire(-103,-103)
+def gangway(k,b):   # tanjakan ke panggung kayu = titian papan; selain itu lereng alami
+    if b['Size'][1]>2.2:return incline(k,b)
+    W,X,Z_,w,h,l=frame(b);k=ks('Bridges');n=round(w/1.8);r=k.r
+    for i in range(n):
+        x=-w/2+w*(i+.5)/n;e=r.uniform(0,.5);k.beam(W(x,-e*h/l+.02,-l/2-e),W(x,h-.1,l/2-.1),w/n-.09,.42,r.choice(SALVAGE),'Hull',w=X,ch=.07,plank=True)
 def roads():   # jalan papan di dalam markas: gerbang depan -> gerbang dalam -> balai, bercabang ke armory, bengkel, gerbang belakang
     k=ks('Roads');r=k.r
     def lane(P_,w,step=1.95):
@@ -420,7 +425,7 @@ def bare(k,b):   # batu telanjang tanpa tutup rumput, sama dengan Misty Pines
     crag(ks('Peak') if b['Name']=='Peak' else k,b,b['Position'][1]+b['Size'][1]+.02,'RockDark' if b['Tone']=='RockDark' else 'Rock',False)
 none=lambda k,b:None;SPECIAL['HallCore']=none
 for n_ in('Post','ShedRoof','HallWall','HallRoof','TowerDeck'):SPECIAL[n_]=none
-SPECIAL.update(Cannon=cannon,Peak=bare,Boulder=bare,Palisade=palisade,Armory=armory,ArmoryRoof=armoryroof,ArmoryDoor=irondoor('ArmoryDoor'),CageDoor=irondoor('CageDoor'),Cage=cage,GemShrine=shrine,WarTable=wartable,Workbench=workbench,WeaponRack=weaponrack,BellFrame=bell,Crates=crates,Bunks=bunks,Platform=platform,Bridge=bridge,Hearth=hearth,BoatRack=boatrack,FishRack=fishrack,SawRack=sawrack,LogPile=lambda k,b:logpile(ks('Piles'+area(V(b['Position']))),b),CampLog=camplog)
+SPECIAL.update(Cannon=cannon,Ramp=gangway,Peak=bare,Boulder=bare,Palisade=palisade,Armory=armory,ArmoryRoof=armoryroof,ArmoryDoor=irondoor('ArmoryDoor'),CageDoor=irondoor('CageDoor'),Cage=cage,GemShrine=shrine,WarTable=wartable,Workbench=workbench,WeaponRack=weaponrack,BellFrame=bell,Crates=crates,Bunks=bunks,Platform=platform,Bridge=bridge,Hearth=hearth,BoatRack=boatrack,FishRack=fishrack,SawRack=sawrack,LogPile=lambda k,b:logpile(ks('Piles'+area(V(b['Position']))),b),CampLog=camplog)
 FINISH+=[hall,forge,tower,camps,roads]
 _h=lambda x,y,z:tuple(HQ(x,y,z))
 VIEWS=[(_h(6,34,-150),_h(0,4,-20),24),(_h(0,13,-84),_h(0,5,0),18),(_h(-24,16,4),_h(2,7,60),17),(_h(3,8,58.5),_h(-3,4,88),13),((116,22,-52),(153,24,-6),17),((-104,30,-30),(-40,10,20),20),((-150,24,-140),(-112,6,-94),20),((-150,24,140),(-108,5,102),20),

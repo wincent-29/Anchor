@@ -233,8 +233,8 @@ def crane(k,b):
     for s in(-1,1):rope(k,hook-UP*12,c+X*s*3.6+UP*1.2,0,.14)
     for i in range(3):k.box(c+UP*(i-1)*1.9+d*.12*i,X,UP,9.6-1.6*i+k.r.uniform(-.8,.8),1.8,.5,k.r.choice(PLANK),'Hull',ch=.1)
     for s in(-1,1):k.beam(c+X*s*2.8-UP*3-d*.5,c+X*s*2.8+UP*2.9-d*.5,.9,.8,6,'Hull',w=X)
-def ramp(k,b):   # tanjakan lebar ke laut di Slipway = peluncur kapal dari kayu; lainnya undakan batu biasa
-    if b['Size'][0]<28:return stairs(k,b)
+def ramp(k,b):   # tanjakan lebar ke laut di Slipway = peluncur kapal dari kayu; lainnya lereng alami
+    if b['Size'][0]<28:return incline(k,b)
     W=local(b);w,h,l=b['Size'];n=round(w/2.5);k=ks('Slip');X=rot(b.get('Yaw'))@V((1,0,0))
     for i in range(n):
         x=-w/2+w*(i+.5)/n;e=k.r.uniform(0,.8);k.beam(W(x,-e*h/l+.0,-l/2-e),W(x,h+.02,l/2+.5),w/n-.08,.6,k.r.choice((0,1,2,5)),'Wood',w=X,ch=.08)

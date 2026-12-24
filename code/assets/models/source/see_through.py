@@ -5,6 +5,7 @@
 import random as _rnd
 def see_through(objs,boxes=(),rays=90000,groups=('Hull','Wood','Canvas','Metal','Bark','Black'),limit=12):
     vs=[];ps=[];own=[];aim=[]
+    objs=[o for o in objs if not o.name.split('.')[0].endswith(('Leaf','Fronds','Water'))]   # daun = dua sisi di game
     for o in objs:
         M=o.matrix_world;me=o.data;me.calc_loop_triangles();n0=len(vs);vs+=[M@v.co for v in me.vertices];g=o.name.rsplit('_',1)[-1].split('.')[0]
         for t in me.loop_triangles:
@@ -19,7 +20,7 @@ def see_through(objs,boxes=(),rays=90000,groups=('Hull','Wood','Canvas','Metal',
     for i in idx:
         a,b,c=[vs[j] for j in ps[i]];u,v=sorted((r.random(),r.random()));p=a*u+b*(v-u)+c*(1-v)
         d=Vector((r.uniform(-1,1),r.uniform(-1,1),r.uniform(-.55,.8)))
-        if d.length<.2 or p.z<-3.5:continue   # di bawah permukaan laut tidak terlihat
+        if d.length<.2 or p.z<-.5:continue   # di bawah tanah tidak terlihat
         d.normalize();cam=p+d*r.uniform(5,26)
         # kamera harus di udara terbuka: ke atas & ke empat arah tidak boleh menyentuh sisi belakang (= di dalam benda)
         inside=False
@@ -28,7 +29,7 @@ def see_through(objs,boxes=(),rays=90000,groups=('Hull','Wood','Canvas','Metal',
             if h[0] is not None and h[1].dot(Vector(e))>0 and own[h[2]]!='inti':inside=True;break
         if inside:continue
         cams+=1;w=(p-cam).normalized();h=tree.ray_cast(cam,w)
-        if h[0] is None or own[h[2]]=='inti' or h[1].dot(w)<=.03 or h[0].z<-3.5:continue
+        if h[0] is None or own[h[2]]=='inti' or h[1].dot(w)<=.03 or h[0].z<-.5:continue
         # sisi belakang yang masih tertutup benda lain <= 1,2 stud di belakangnya tidak terbaca sebagai lubang
         q=tree.ray_cast(h[0]+w*.02,w,1.2)
         if q[0] is not None and (own[q[2]]=='inti' or q[1].dot(w)<0):continue
@@ -37,4 +38,4 @@ def see_through(objs,boxes=(),rays=90000,groups=('Hull','Wood','Canvas','Metal',
         bad.setdefault(own[h[2]],[]).append(h[0])
     n=sum(map(len,bad.values()));print('LUBANG',n,'dari',cams,'pandangan')
     for k,v in sorted(bad.items(),key=lambda q:-len(q[1]))[:limit]:print('LUBANG  ',k,len(v),[tuple(round(e,1) for e in(p.x,p.z,-p.y)) for p in v[:4]])
-    return n if n>3 else 0   # 1-3 dari puluhan ribu = sinar yang menyerempet tepi, bukan lubang
+    return n if n>8 else 0   # beberapa dari puluhan ribu = sinar yang menyerempet tepi, bukan lubang

@@ -19,6 +19,7 @@
 | 2026-12-24 | **Tidak ada sistem menyelinap di game ini** | Jangan merancang pulau, quest, atau AI yang bergantung pada sembunyi atau tidak ketahuan. Semua pertemuan = pertarungan terbuka |
 | 2026-12-24 | **Ukuran Tipe 2 = 370 × 318** (Shipbreaker Yard, "sudah pas"). Versi 280 × 240 dinilai kurang besar | Bagian 3. Saat memperbesar denah, perbesar kawasan & jaraknya; tinggi undakan & pohon tetap, lalu isi sela yang jadi kosong |
 | 2026-12-24 | **Pulau Tipe 2 tanpa kemewahan.** Panji & bendera merah dan karpet di Raider Outpost ditolak, "tidak make sense"; kain boleh putih yang agak kotor | Bangunan Raiders = barang bekas kapal, reyot, kain putih kotor. Riset dulu tempat aslinya sebelum menghias: [[Ref_World_Pirate_Outpost]] |
+| 2026-12-24 | **Tanjakan antar-teras bukan tangga batu buatan manusia.** Lereng halus juga ditolak ("ngerusak style building kita"): dibuat undakan kecil yang tidak rata, tetap bisa dijalani seperti tangga. Berlaku untuk semua pulau | Bagian 2.2 |
 | 2026-12-22 | Pulau tidak boleh terlihat mengapung; dasar dangkal terlihat dari atas air | Kaki pulau otomatis dari `World/Seabed.addFoot` |
 | 2026-12-22 | Syarat Beacon harus masuk akal; Tipe 1 hanya pertarungan; guard mulai Tipe 2 | [[World_and_Enemies]] 2.0 |
 | 2026-12-23 | Satu pulau satu faksi. Greybox: putih Skeleton, merah Pirate, hijau Drowned | `IslandContentConfig.Islands` |
@@ -61,8 +62,13 @@ Kapal bisa datang dari mana saja, jadi **tiap arah harus terasa seperti arah dep
 - **Diukur otomatis** oleh `around()` di `island_kit.py` *(angkanya AI)*, 12 arah: tepi mudah dinaiki `≥ 45%`, garis yang tertutup dinding (`> 4` stud dalam 45 stud pertama) `≤ 45%`, jalan ke Beacon `≤ 13` detik, dan Beacon terlihat dari `≥ 10` arah. Pembanding yang ditolak: Misty Pines pertama, 9 arah tertutup dan Beacon terlihat dari 5 arah.
 - **Dinilai dari 8 arah** setinggi mata di geladak kapal (`island_model.py ... around`), bukan hanya dari depan. Bila satu gambar bisa ditebak sebagai "belakang", belum lolos.
 
-### 2.2 Lereng kotak kecil (dicoba, dibatalkan untuk Three Palms)
-2026-12-24: user meminta tanpa tebing dan naik lewat pelat kecil bertumpuk acak, untuk semua pulau. Versi Three Palms-nya dibuat, lalu user meminta **kembali ke model sebelumnya**. Kodenya ada di `git stash` PC user ("lereng kotak kecil"). Tanyakan user apakah cara ini tetap dipakai di pulau lain sebelum mengerjakan denahnya.
+### 2.2 Tanjakan: Undakan Alami Tak Rata (user 2026-12-24, wajib)
+- **Bentuk:** pijakan pendek bergaya balok teras, tinggi ±0,8 stud, sudutnya patah, atasnya sedikit miring. Lebar, arah, dan maju-mundurnya berbeda-beda. Bahannya campur: rumput dan batu; di kaki yang mulai dari pantai juga pasir.
+- **Ditolak user:** tangga batu lurus berjajar, dan lereng rumput/pasir yang halus.
+- **Otomatis:** balok `Ramp` di Plan digambar oleh `incline()` di `source/natural_slope.py`. Kolisi & jalur AI tetap baji polos, jadi denah tidak perlu diubah. Bila `ZFIGHT` menunjuk tanjakan: `python slope_fix.py <nama plan> <log check>`, lalu periksa lagi (angkanya tersimpan di `slope_seed.json`).
+- **Potret dari dekat:** `RAMPS=0,3,5 run.sh shot`.
+- **Pengecualian:** tanjakan milik benda kayu (panggung Raider Outpost, peluncur Shipbreaker Yard) tetap papan.
+- Versi denah lama ("lereng kotak kecil" sebagai balok Plan) tidak dipakai.
 
 ## 3. Ukuran *(AI)*
 | | Daratan (`Prefabs.Size`) | Teras Beacon | Dari pantai ke Beacon |

@@ -43,7 +43,7 @@ Dua permukaan searah yang hampir setinggi akan berkedip dan saling tembus di gam
 3. **Pelat rumput (`TopSurface`):** slab tebal `1–1.5` stud dengan tepi lurus, menjorok `±0.5` stud dari batu. Batu tanpa rumput tetap terlihat di sisi teras & undakan; jalur dan tepi air berupa pasir.
 4. **Puncak:** satu kelompok pilar batu tinggi di dekat tengah sebagai siluet (landmark) yang terbaca dari semua arah, makin ke atas makin kecil.
 
-- **Komposisi:** ±70% teras datar untuk aktivitas, ±20% ketinggian dramatis **di tengah, turun ke segala arah** (user 2026-12-24: pulau tidak punya depan & belakang, [[Island_SOP]] 2.3), ±10% jalur naik yang jelas (ramp, tangga batu, jalan papan).
+- **Komposisi:** ±70% teras datar untuk aktivitas, ±20% ketinggian dramatis **di tengah, turun ke segala arah** (user 2026-12-24: pulau tidak punya depan & belakang, [[Island_SOP]] 2.3), ±10% jalur naik yang jelas (undakan alami tak rata, bukan tangga batu; [[Island_SOP]] 2.2).
 - **Tepat 1 landmark per pulau:** pohon raksasa, puncak balok, atau bangunan/menara. Jalan berkelok menuntun mata ke sana.
 - Kontrak Part `Ground` & `Shoal` tetap ada ([[Design_Backlog]] `GM-05`).
 

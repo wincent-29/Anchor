@@ -40,6 +40,7 @@ def nest(k,c,floor,R):   # mangkuk ranting: tiga lapis melingkar, tepi bawahnya 
     for j,(A,B) in enumerate(zip(ring,ring[1:])):
         for i in range(N):
             m=(i+1)%N;F=[A[i],A[m],B[m],B[i]];o=sum(F,V())/4-c;o.y=0;k.face('Bark',F,[(j*.3,i*.22),(j*.3,i*.22+.22),(j*.3+.28,i*.22+.22),(j*.3+.28,i*.22)],o.normalized()*(1 if j<2 else -.6)+V((0,.1 if j<2 else 1,0)))
+    k.face('Bark',ring[0],[(p.x/6,p.z/6) for p in ring[0]],V((0,-1,0)))   # alas: sarangnya menjorok dari batu
     k.face('Bark',ring[-1],[(p.x/6,p.z/6) for p in ring[-1]],V((0,1,0)))
     for i in range(24):   # ranting panjang menyilang di dinding luar & bibir, ujungnya mencuat
         a=2*math.pi*i/24+r.uniform(-.1,.1);da=r.uniform(.55,.95)*r.choice((-1,1));y=(.18,.62,1.02)[i%3];q=R*(1.10 if i%3<2 else 1.0)

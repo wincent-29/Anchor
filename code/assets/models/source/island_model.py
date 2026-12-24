@@ -74,11 +74,7 @@ def strata(k,b,top,g):   # HANYA dinding teras & tepi air; batu yang berdiri waj
         y1=y0;first=False
 def grass(k,b,top,thick,out):
     p=V(b['Position']);W,_,D=b['Size'];stone(k,(p.x,top-thick/2,p.z),b.get('Yaw'),(W/2+out,thick/2,D/2+out),.24,b.get('Tone') if b.get('Tone') in('Grass','Sand') else 'Rock')
-def stairs(k,b):   # undakan batu; rata-rata tingginya sama dengan tanjakan kolisinya
-    R=rot(b.get('Yaw'));o=V(b['Position']);W,H,L=b['Size'];n=round(H/.75);r,d=H/n,L/n
-    for i in range(n):
-        y=(i+.5)*r+.02;z0=-L/2+i*d;w=W/2+(.12 if i%2 else .34)
-        stone(k,R@V((0,(y-1.5)/2,z0+d*.5+.45))+o,b.get('Yaw'),(w,(y+1.5)/2,d/2+.65),.13)
+exec(open(f'{AV[1]}/natural_slope.py',encoding='utf8').read())   # incline(): tanjakan alami, bukan tangga
 def merged(rects,out,cut=1.3):   # gabungan persegi (x,z,w,d,yaw) -> garis tepi; sudutnya dipotong sedikit
     co=[];ed=[]
     for x,z,w,d,yaw in rects:
@@ -249,13 +245,16 @@ def root(k,b):   # akar: melengkung, menipis dan menyelam ke tanah di ujungnya
             for i in range(n):
                 a=math.pi*i/(n-1);x,y=math.cos(a),math.sin(a);P.append(R@V((math.copysign(abs(x)**.5,x)*w+math.sin(z*.28+ph)*.12,y**.5*h if y>0 else 0,z))+p)
             rings.append((P,z))
-        skin(k,'Bark',rings,8,False,lambda q:q-p-R@V((0,H*.25,(R.transposed()@(q-p)).z)));return
+        skin(k,'Bark',rings,8,False,lambda q:q-p-R@V((0,H*.25,(R.transposed()@(q-p)).z)))
+        for (A,_),(B,_) in zip(rings,rings[1:]):k.face('Bark',[A[0],A[-1],B[-1],B[0]],[(0,0),(.3,0),(.3,.3),(0,.3)],V((0,-1,0)))   # alas: terlihat bila akarnya melewati bibir teras
+        return
     def tube(C,rad,n=8,su=6):   # untai bulat beralur menyusuri titik C
         rings=[];v=0;ph=r.uniform(0,6)
         for i,c in enumerate(C):
             d=(C[min(i+1,len(C)-1)]-C[max(i-1,0)]).normalized();a=d.cross(V((0,1,0)));a=a.normalized() if a.length>.05 else V((1,0,0));b=a.cross(d);v+=(c-C[i-1]).length if i else 0
             rings.append(([c+(a*math.cos(2*math.pi*q/n)+b*math.sin(2*math.pi*q/n))*rad[i]*(1+.09*math.cos(3*2*math.pi*q/n+ph+i*.25)) for q in range(n)],v))
         cs=[(sum(x[0],V())/n) for x in rings];skin(k,'Bark',rings,su,True,lambda q:q-min(cs,key=lambda c:(c-q).length))
+        for (Q,_),d in((rings[0],C[0]-C[1]),(rings[-1],C[-1]-C[-2])):k.face('Bark',Q,[(q.x/su,q.z/su) for q in Q],d)
         return rings
     M=13;top=None
     # untai: (geser x, tinggi puncak, jari-jari, panjang ekor, arah ekor, letak puncak)
@@ -282,7 +281,7 @@ while i<len(BL):
     elif n=='PalmTrunk':
         P=[b]+[q for q in BL[i+1:i+5]];palms+=1;name=f'Palm{palms}';c=trunk(ks(name),P);crown(name,c,1.35+P[0]['Size'][0]*.16,palms*50)
     elif n in('Root','LowRoot'):root(ks('Roots'),b)
-    elif b.get('Shape')=='Ramp':stairs(k,b)
+    elif b.get('Shape')=='Ramp':incline(k,b)
     elif t=='Sand':pass   # sudah jadi satu di beach()
     elif n=='Pad':grass(k,b,top,b['Size'][1]+.4,.3)
     elif t=='Grass':
@@ -338,6 +337,11 @@ if MODE in('shot','around'):   # pratinjau dengan tanaman, Beacon, dan laut
         for i in os.environ['ROCKS'].split(','):
             _,b,FL,top,*_f=ROCKS[int(i)];c=V((b['Position'][0],FL,b['Position'][2]));h=top-FL;d=V((-c.x,0,-c.z)).normalized() if c.length>30 else V((.7,0,-.7));d=Matrix.Rotation(.5,3,'Y')@d;q=c+d*(h*1.25+max(b['Size'][0],b['Size'][2])*.9);cam_.append(((q.x,FL+h*.62+1,q.z),(c.x,FL+h*.42,c.z),24))
         globals().get('_shots',shots)(NAME+'_rock',cam_,water=-4,res=(640,420));sys.exit()
+    if os.environ.get('RAMPS'):   # potret dekat tiap tanjakan: RAMPS=0,3,5
+        cam_=[];Q_=[b for b in BL if b['Name']=='Ramp']
+        for i in os.environ['RAMPS'].split(','):
+            b=Q_[int(i)];M_=rot(b.get('Yaw'));c=V(b['Position'])+V((0,b['Size'][1]/2,0));q=c+M_@V((b['Size'][0]*.75,0,-b['Size'][2]/2-15));cam_.append(((q.x,c.y+6,q.z),tuple(c),24))
+        globals().get('_shots',shots)(NAME+'_ramp',cam_,water=-4,res=(640,400));sys.exit()
     if MODE=='around':   # 0 = -Z, 90 = +X, ...; kamera 12 stud di atas tanah, 55 stud dari tepi
         A_=[]
         for a in range(0,360,45):

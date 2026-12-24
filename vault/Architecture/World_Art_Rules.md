@@ -78,7 +78,10 @@ Aturan bentuk balok & tekstur lembut selalu sama; yang berganti adalah **bahan, 
   | Tebing Dingin | Cemara bertingkat; cemara bengkok | Semak beri, rumput tinggi pucat |
   | Vulkanik | Hangus; tunggul terbakar | Semak kering, tunas di sela abu |
 - **Pohon raksasa (landmark):** pangkal melebar, akar merambat ke batu, kulit kayu beralur besar dan dalam.
-- **Batu:** balok batu kecil bertekstur sama dengan teras di pulau itu, tertanam sebagian di tanah.
+- **Batu yang berdiri wajib tampak alami, tidak boleh seperti buatan manusia (user 2026-12-24, wajib).** Berlaku untuk batu besar, puncak, dan batu sudut di semua pulau:
+  - **Dilarang:** balok bertumpuk, sambungan mendatar, sisi lurus sejajar, puncak datar seperti tutup kotak, rumput setebal atap di atasnya.
+  - **Wajib:** satu massa yang dipahat miring tak beraturan, kaki lebih lebar daripada puncak, satu bahu rompal besar, ada bongkah pendamping dan pecahan kecil di kaki, tertanam di tanah. Tekstur sama dengan teras pulaunya. Rumput hanya di bidang yang hampir datar.
+  - **Cara:** `crag()` di `source/natural_rock.py`. `rock_check()` menggagalkan ekspor bila batu masih berbentuk kotak, terlalu jauh dari kolisinya, atau tanaman puncaknya menggantung. `strata()` (berlapis) hanya untuk dinding teras & tepi air.
 - **Anti-repetisi (arahan user):** tiap instance wajib beda rotasi Y dan ukuran (`Model:ScaleTo()`), tetap proporsional. Acuan *(AI)*: pohon/palem `0.85–1.18×`, semak `0.75–1.25×`, batu `0.70–1.35×`; tetangga sejenis beda `≥ 0.10×`; pivot dasar tetap tertanam.
 - **Kelompokkan** semak–batu–pohon di tepi jalan/tebing; jangan ditebar merata.
 

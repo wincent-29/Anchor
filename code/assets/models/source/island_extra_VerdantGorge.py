@@ -131,8 +131,9 @@ def cliffs():
         while grow:
             m=[b for b in left if any(touch(b,q) for q in g)];grow=bool(m);g+=m;left=[b for b in left if b not in m]
         n+=1;cliff(ks('CliffWall' if len(g)>3 else 'CliffWing'),g,50+n)
-    for q,b in enumerate(b for b in BL if b['Name'] in TALL[1:]):   # batu pelindung & sudut: bahan yang sama, supaya sebahasa dengan tebingnya
-        cliff(ks(area(V(b['Position']))),[b],70+q,.75 if b['Name']!='Boulder' else .6,b['Name']!='Boulder',False)
+    SCALE['Cliff']=20.
+    for b in BL:   # batu pelindung & sudut: bahan yang sama dengan tebingnya
+        if b['Name'] in TALL[1:]:crag(ks(area(V(b['Position']))),b,b['Position'][1]+b['Size'][1]+.02,'Cliff',b['Name']!='Boulder')
 def river():   # dua cabang aliran dangkal di atas hamparan pasir; hanya tampilan
     k=ks('Stream');r=k.r;sand=[(0,0,GR[0],GR[2],0,0.)]+[(b['Position'][0],b['Position'][2],b['Size'][0],b['Size'][2],b.get('Yaw') or 0,b['Position'][1]+b['Size'][1]) for b in BL if b.get('Tone')=='Sand']
     def floor(x,z):

@@ -43,6 +43,7 @@ Denah pertama Three Palms punya 566 dari 3.027 titik yang aman dari musuh. Atura
 - **Celah antar-balok `≥ 6` stud, atau ditutup** (`Fill`). Lorong `3–5` stud bisa dimasuki pemain tetapi tidak oleh musuh.
 - Teras di sisi belakang tetap harus tersambung dari laut sampai daratan.
 - **Benda besar di pinggir teras** (tenda, puncak batu) rapat ke bibir teras. Sisa strip `1–5` stud di belakangnya lolos `BERSIH` tetapi gagal di mesin jalur asli (Old Campsite & Verdant Gorge).
+- **Batu tampak buatan manusia** (dua balok bertumpuk; ditolak user 2026-12-24 di Old Campsite). Semua `Boulder`, `Peak`, `Corner`, `BendRock` memakai `crag()`: [[World_Art_Rules]] 4. Sebelum lapor, potret tiap batu dari dekat: `ROCKS=0,1,2 run.sh shot`.
 - **Mesh dinding menonjol melewati kolisinya** membuat badan pemain tenggelam di dinding. Setinggi pemain (`0–7` stud dari lantai) mesh harus hampir rata dengan kolisi; tonjolan besar mulai di atas kepala (Verdant Gorge). Periksa dengan karakter yang menempel dinding di Play.
 - **Warna gelap yang berganti per petak** di dinding tampak seperti tambalan kotak dari dekat. Retakan wajib meruncing di ujungnya (Verdant Gorge).
 - Diperiksa dua kali: `island_kit.py` (cepat), lalu `tools/island_reach.luau` di Play (mesin jalur asli). Sesudah itu uji kejar sungguhan ke titik terjauh.

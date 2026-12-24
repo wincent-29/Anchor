@@ -116,6 +116,11 @@ return {
 			LowRoot = true,
 			Stump = true,
 			TreeTrunk = true,
+			-- Batu alam (source/natural_rock.py): sudut & puncaknya terpahat, lebih kecil dari baloknya.
+			Peak = true,
+			Corner = true,
+			BendRock = true,
+			Boulder = true,
 			TreeLeaves = true,
 			Stream = true,
 			TentBody = true,

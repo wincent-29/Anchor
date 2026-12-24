@@ -18,6 +18,7 @@ MATS.update(RockDark=dark,Bark=AO['Palm_TrunkAndCoconuts'].data.materials[0])
 # tema: tekstur batu pengganti (hanya warnanya) + warna pengali; harus sama dengan THEMES di generators/Island.luau
 THEMES=dict(T1_MossyHollow=dict(Rock='FortMossRock',tint=dict(Rock=(.98,1,1),RockDark=(.76,.80,.80),Grass=(.80,.80,.72),Sand=(.84,.82,.78),Bark=(.62,.60,.58))))
 THEMES['T1_OldCampsite']=THEMES['T1_MossyHollow']
+exec(open(f'{AV[1]}/natural_rock.py',encoding='utf8').read())   # crag(): semua batu yang berdiri
 # bentuk khas satu pulau: source/island_extra_<Nama plan>.py (dijalankan di ruang nama ini). SPECIAL[nama balok] = f(k, b);
 # FINISH = f() sesudah semua balok; HIDDEN_EXTRA = balok tanpa inti (samakan dengan Core.Hidden di IslandPlansConfig);
 # DECOR_LIBS[nama .blend] = nama objek tanaman untuk pratinjau; boleh mengisi THEMES[ID] dan MATS (bahan baru).
@@ -54,20 +55,20 @@ def area(p):   # satu mesh per wilayah, supaya yang jauh tidak ikut digambar
     if abs(p.x)<34 and abs(p.z)<34:return 'Center'
     return ('Back' if p.z>0 else 'Front')+('Right' if p.x>0 else 'Left')
 # batu: pelat besar berlapis dengan bevel tebal (Ref_World 03). Lapisan atas tidak boleh lebih kecil dari inti (0,2).
-LEVELS={0.}|{round(b['Position'][1]+b['Size'][1],2) for b in BL if b.get('Tone')=='Sand'}
-def strata(k,b,top,g,flat=True):   # flat = bisa dipijak (tepi air, teras); selain itu batu tinggi bebas
+LEVELS={0.}|{round(b['Position'][1]+b['Size'][1],2) for b in BL if b.get('Tone') in('Sand','Grass')}
+def strata(k,b,top,g):   # HANYA dinding teras & tepi air; batu yang berdiri wajib crag() (natural_rock.py)
     r=k.r;p=V(b['Position']);W,_,D=b['Size'];yaw=b.get('Yaw') or 0;R=rot(yaw);base=p.y;y1=top;long=max(W,D);ax=0 if W>=D else 2;first=True
     while y1>base+.1:
-        t=(r.uniform(2.2,3.6) if first else r.uniform(4.5,8.5)) if top>5.2 or not flat else 99   # lapisan tak seragam: batu alam, bukan tembok bata
+        t=(r.uniform(2.2,3.6) if first else r.uniform(4.5,8.5)) if top>5.2 else 99   # lapisan tak seragam: batu alam, bukan tembok bata
         y0=y1-t
         while any(abs(y0-l-q)<.15 for l in LEVELS for q in(.02,-1.2)):y0-=.3   # sambungan batu tidak menempel di permukaan pasir
         if y0<max(base,-3.5)+2.2:y0=base
-        e=r.uniform(.02,.1) if first and flat else r.uniform(.3,.95);turn=0 if flat or first else r.uniform(-2.2,2.2)
-        n=1 if long<(24 if flat else 99) else 2;cuts=[0]+sorted((i+r.uniform(-.22,.22))/n for i in range(1,n))+[1]
+        e=r.uniform(.02,.1) if first else r.uniform(.3,.95)
+        n=1 if long<24 else 2;cuts=[0]+sorted((i+r.uniform(-.22,.22))/n for i in range(1,n))+[1]
         for a,q in zip(cuts,cuts[1:]):
             L=(W,D)[ax//2]+2*e;lo,hi=-L/2+L*a+(.05 if a else 0),-L/2+L*q-(.05 if q<1 else 0);o=V((0,0,0));o[ax]=(lo+hi)/2;s=e+r.uniform(-.0,.12)
             h=[W/2+s,(y1-y0)/2,D/2+s];h[ax]=(hi-lo)/2
-            stone(k,R@o+V((p.x,(y0+y1)/2,p.z)),yaw+turn,h,.34 if flat else .6,g)
+            stone(k,R@o+V((p.x,(y0+y1)/2,p.z)),yaw,h,.34,g)
         y1=y0;first=False
 def grass(k,b,top,thick,out):
     p=V(b['Position']);W,_,D=b['Size'];stone(k,(p.x,top-thick/2,p.z),b.get('Yaw'),(W/2+out,thick/2,D/2+out),.24,b.get('Tone') if b.get('Tone') in('Grass','Sand') else 'Rock')
@@ -286,8 +287,9 @@ while i<len(BL):
         q=dict(b);strata(k,q,top-1.38,'Rock');grass(k,b,top,1.42,.62)
     elif t in('Rock','RockLight','RockDark'):
         tall=n in('Peak','Corner','BendRock','Boulder') and b['Size'][1]>2.5;q=ks('Peak') if n=='Peak' else k;green=tall and n!='Boulder' and top>5
-        strata(q,b,top-(1.2 if green else 0),'RockDark' if t=='RockDark' else 'Rock',not tall)
-        if green:grass(q,dict(b,Tone='Grass',Yaw=(b.get('Yaw') or 0)+1),top+.05,1.3,.75)   # puncak berumput
+        g='RockDark' if t=='RockDark' else 'Rock'
+        if tall:crag(q,b,top,g,green)
+        else:strata(q,b,top,g)
     i+=1
 for f in FINISH:f()
 # batu pijakan dari ujung tangga ke Beacon
@@ -304,7 +306,7 @@ for k in KS.values():   # alas yang tidak pernah terlihat dibuang
     k.done()
 # ---------- pemeriksaan: mesh + inti (sama dengan World/IslandLayout) ----------
 exec(open(f'{AV[1]}/zfight.py',encoding='utf8').read())
-C=luau_config.load(CONF+'/IslandPlansConfig.luau')['Core'] if False else dict(Inset=.2,MinSize=1,RampDrop=1.2,Hidden=('Pad','PalmTrunk','PalmTrunkTop','PalmLeaves','SmallPalmTrunk','SmallPalmTrunkTop','SmallPalmLeaves','Root','LowRoot','Stump','TreeTrunk','TreeLeaves',*HIDDEN_EXTRA))
+C=luau_config.load(CONF+'/IslandPlansConfig.luau')['Core'] if False else dict(Inset=.2,MinSize=1,RampDrop=1.2,Hidden=('Pad','PalmTrunk','PalmTrunkTop','PalmLeaves','SmallPalmTrunk','SmallPalmTrunkTop','SmallPalmLeaves','Root','LowRoot','Stump','TreeTrunk','TreeLeaves','Peak','Corner','BendRock','Boulder',*HIDDEN_EXTRA))
 IN=C['Inset'];BOX=[game_box('inti:Ground',(0,-GR[1]/2,0),[q-2*IN for q in GR])]
 for b in BL:
     p,q=b['Position'],b['Size'];sh=b.get('Shape')
@@ -313,7 +315,7 @@ for b in BL:
 bpy.context.view_layer.update()
 hard=[o for o in bpy.data.objects if o.type=='MESH' and o.name in bpy.context.scene.objects and not o.name.endswith('_Fronds') and not (o.name.endswith('_Bark') and o.name.startswith('Palm'))]
 if MODE!='shot':
-    bad=zcheck(hard,BOX,stop=False)
+    bad=zcheck(hard,BOX,stop=False);bad=rock_check() or bad
     if bad or MODE=='check':sys.exit('PEMERIKSAAN '+('GAGAL' if bad else 'LOLOS'))
 mine=[o for o in bpy.context.scene.objects if o.type=='MESH']
 if MODE=='shot':   # pratinjau dengan tanaman, Beacon, dan laut
@@ -328,6 +330,11 @@ if MODE=='shot':   # pratinjau dengan tanaman, Beacon, dan laut
     put(lib('Monolith',('MonolithStone',)).values(),BEACON,0,1)
     print('TRIS',sum(len(o.data.polygons) for o in mine),{o.name:len(o.data.polygons) for o in mine})
     V_=[((-105,48,-150),(0,8,5),24),((-14,6,-66),(-4,12,10),20),((135,60,120),(0,8,15),24),((-22,13,-12),(8,14,34),18),((40,6,-62),(40,7,0),20),((-40,22,34),(6,6,-4),20)]
+    if os.environ.get('ROCKS'):   # potret dekat tiap batu: ROCKS=0,3,5
+        cam_=[]
+        for i in os.environ['ROCKS'].split(','):
+            _,b,FL,top,*_f=ROCKS[int(i)];c=V((b['Position'][0],FL,b['Position'][2]));h=top-FL;d=V((-c.x,0,-c.z)).normalized() if c.length>30 else V((.7,0,-.7));d=Matrix.Rotation(.5,3,'Y')@d;q=c+d*(h*1.25+max(b['Size'][0],b['Size'][2])*.9);cam_.append(((q.x,FL+h*.62+1,q.z),(c.x,FL+h*.42,c.z),24))
+        globals().get('_shots',shots)(NAME+'_rock',cam_,water=-4,res=(640,420));sys.exit()
     shots(NAME+'_',V_ if len(AV)<7 else [V_[int(i)] for i in AV[6]],water=-4,res=(760,430));sys.exit()
 info_=info(mine);json.dump(info_,open(f'{SCR}/{NAME}.json','w'));print('PULAU',sum(q['tris'] for q in info_.values()),len(info_),{a:b['tris'] for a,b in info_.items()})
 for o in list(bpy.data.objects):

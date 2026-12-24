@@ -5,6 +5,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-24 — Pantai Lobby Jadi Pasir + Batu Alam di Fortress
+- **Tipe:** revisi model 3D di kedua place, menunggu penilaian user (diubah: `source/island.py`, `source/fortress.py`, `generators/Fortress.luau`). ID aset: [[Asset_Pipeline]].
+- **Keputusan user:** pantai Lobby masih terbaca marmer, disamakan dengan pantai pulau; enam batu kotak Fortress diganti batu alam.
+- **Lobby:** 28 lempeng batu rendah di tepi laut jadi satu hamparan pasir bertingkat (3,2 / 2,7 / 2,0 / 1,0). **Hanya ada di Studio (perlu Save Place):** 28 `Collider_Rock` menjadi `Collider_Sand` dengan tinggi baru, 3 kolisi petak pasir lama dibuang. Dermaga batu, plaza, dan tangga tetap.
+- **Teruji (Play 1 pemain):** Lobby: 0 error skrip, berjalan di pantai timur & barat, tidak ada tanaman melayang. Fortress: 0 permukaan bertumpuk, batunya dilihat di dua sudut. **Belum:** HP, tumpukan lama di model Lobby selain pantai.
+
 ## 2026-12-24 — Pantai Fortress Disamakan dengan Pulau Lain
 - **Tipe:** revisi denah + model 3D, menunggu penilaian user (baru: `tools/fortress_beach.py`, `source/shore_kit.py`; diubah: `FortressPlan`, `WorldConfig` (`FortressWidth` 172), `ShoreFoam`, `source/fortress.py`, `island_model.py`, `generators/Fortress.luau`). ID aset: [[Asset_Pipeline]].
 - **Isi:** 8 balok `BeachSlope`/`BeachCorner` diganti 39 pelat pasir `Shore` (tingkat 0 / -1 / -2), tekstur pasir sama dengan pulau, tepi tanah hutan patah-patah, jalan pasir dari dermaga ke gerbang. Tembok, gerbang, titik bangun, dan penanda lain tetap.
@@ -27,9 +33,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Keputusan user:** pulau Tipe 2 berikutnya = Raider Outpost, **2 guard** (Lookout tanpa quest, Blacksmith's Apprentice lewat quest "Tools of the Trade"), ukuran Tipe 2 yang sudah disetujui, langsung dibuat modelnya. Rancangan & kontrak script: [[World_and_Enemies]] 2; daftar kerja: [[Design_Backlog]] `SC-09`–`SC-15`.
 - **Isi *(AI)*:** markas berpagar pancang 98 × 184 (halaman, bengkel, armory, lonceng, barak, balai Kapten yang bisa dimasuki), 4 jalan masuk, menara berbendera dengan kurungan di kakinya, Beacon Hill, Timber Camp, Beach Post, Smokehouse, Supply Cove, Lookout Rise, Pine Grove. 28 titik Enemy (5 kelompok berjarak ≥ 60 stud), 9 Tool, 20 Container, 6 Mark, 2 Guard.
 - **Teruji (Play 1 pemain):** 0 permukaan bertumpuk; sapuan jalur AI per 6 stud (3.734 titik), sisa hanya tempat terkunci, tiang Beacon, dan celah 0,3 stud; musuh mengejar sampai ke dalam balai & bengkel; 60 FPS di PC; ikut terundi di peta asli. Pantai → Beacon 9–20 detik (sisi timur memutari markas), Beacon terlihat dari 10 dari 12 arah. **82.563 segitiga**, jadi HP wajib dites. **Belum:** misi, quest, 28 musuh (masih angka tipenya), HP, 2+ pemain, kapal bersandar.
-
-## 2026-12-24 — Model Shipbreaker Yard + Daftar Script Pulau
-- **Tipe:** model 3D, menunggu penilaian user (baru: `IslandShipbreakerYard`, `source/island_extra_ShipbreakerYard.py`, `source/shipbreaker_hull.py`; diubah: `ShipbreakerYardPlan` & skrip denahnya, `island_model.py` (wilayah mesh 3 × 3 lewat `CELL`), `IslandPlansConfig`, `generators/Island.luau`). ID aset: [[Asset_Pipeline]]. Tanpa tekstur baru.
-- **Keputusan user:** misi & musuh diprogram di sesi terpisah; daftarnya di [[Design_Backlog]] "Daftar Script Pulau" (`SC-01`–`SC-08`). Sesi desain fokus ke model.
-- **Isi *(AI)*:** kapal terbelah (papan lambung, rusuk, palka terbuka, layar sobek, anjungan berjendela), bengkel, pos jaga berpancang + gudang senjata berjeruji, dua derek, tumpukan kayu, peluncur ke laut, 204 tanaman `MistForest`. Kolisi lambung kini mengikuti lengkung kapal; denah lain tetap.
-- **Teruji (Play 1 pemain):** 0 permukaan bertumpuk; sapuan jalur AI per 4 stud (8.316 titik), sisa hanya tiang Beacon & bagian tinggi yang tidak bisa dicapai pemain; musuh mengejar sampai palka; 59 FPS di PC. **75.302 segitiga** (pulau Tipe 1: 16–29 ribu), jadi HP wajib dites. **Belum:** HP, 2+ pemain, kapal bersandar.

@@ -21,6 +21,7 @@
 | 2026-12-24 | **Pulau Tipe 2 tanpa kemewahan.** Panji & bendera merah dan karpet di Raider Outpost ditolak, "tidak make sense"; kain boleh putih yang agak kotor | Bangunan Raiders = barang bekas kapal, reyot, kain putih kotor. Riset dulu tempat aslinya sebelum menghias: [[Ref_World_Pirate_Outpost]] |
 | 2026-12-24 | **Tanjakan antar-teras bukan tangga batu buatan manusia.** Lereng halus juga ditolak ("ngerusak style building kita"): dibuat undakan kecil yang tidak rata, tetap bisa dijalani seperti tangga. Berlaku untuk semua pulau | Bagian 2.2 |
 | 2026-12-24 | **Pantai Fortress sama dengan pantai pulau lain** (dulu lereng persegi, "kurang cocok") | `tools/fortress_beach.py` (pelat `Shore`) + `source/shore_kit.py`; sisi dermaga dibuat pendek & rendah supaya kapal tidak kandas |
+| 2026-12-24 | **Pantai Lobby juga pasir** (dulu lempeng batu berurat, "masih marmer"), dan batu besar Fortress = batu alam `crag()` | Lobby: `S()` & `beach()` di `source/island.py`; kolisinya Part `Lobby.Island.Colliders.Collider_Sand` di Studio, tingginya wajib sama dengan `LEVELS` |
 | 2026-12-22 | Pulau tidak boleh terlihat mengapung; dasar dangkal terlihat dari atas air | Kaki pulau otomatis dari `World/Seabed.addFoot` |
 | 2026-12-22 | Syarat Beacon harus masuk akal; Tipe 1 hanya pertarungan; guard mulai Tipe 2 | [[World_and_Enemies]] 2.0 |
 | 2026-12-23 | Satu pulau satu faksi. Greybox: putih Skeleton, merah Pirate, hijau Drowned | `IslandContentConfig.Islands` |

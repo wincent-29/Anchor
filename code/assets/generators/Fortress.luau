@@ -1,5 +1,5 @@
 -- Perakit Fortress (GM-25) & gerbangnya (GM-26). Dijalankan di mode Edit pada Main Game (dan design), sesudah aset
--- "FortressKit" (112861529914888) dan tanaman AO_* di PLANTS dimasukkan ke Workspace.
+-- "FortressKit" (88299704938358) dan tanaman AO_* di PLANTS dimasukkan ke Workspace.
 -- Bukan skrip game. Hasil: ServerStorage.Assets.Fortress (titik asal = pusat permukaan tanah Fort) dan
 -- ServerStorage.Assets.FortAreas.<Barracks|Workshop>.<L1..L3>, ServerStorage.Assets.FortBarrel, dan
 -- ServerStorage.Assets.FortGates.<Outer|Inner>.<Leaf|Broken> (titik asal = engsel bawah, daun membentang ke +X).

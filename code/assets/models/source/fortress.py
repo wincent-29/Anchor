@@ -123,13 +123,11 @@ SOIL=[(0,-71,182,26,0),(0,75,182,34,0),(-74.5,0,33,140,0),(74.5,0,33,140,0)]   #
 for x,z,w,d,y in((-56,-86,74,18,4),(54,-85,72,19,-5),(-90,-62,16,50,-5),(-91,-8,15,52,4),(-90,54,17,58,-4),(91,-50,15,56,5),(90,8,18,50,-4),(91,62,16,48,5),(-58,91,56,17,-4),(2,92,62,14,3),(60,91,54,17,-5),(-88,86,24,20,12),(88,87,22,20,-10),(-84,-84,26,20,-12),(85,-80,24,22,10)):SOIL.append((x,z,w,d,y))
 sheet(k,'Grass',merged(SOIL,0),-.6,.14,.1)
 jungle()
-k=ks('Rocks')
-for i,b in enumerate(BL['Rock']):
-    p,s,R=V(b['Position']),V(b['Size']),rot(b.get('Yaw'));r=k.r
-    stone(k,p+V((0,s.y/2,0)),R,(s.x*.47,s.y/2,s.z*.45),1.0,sc=30.)
-    stone(k,p+R@V((s.x*.24,s.y*.36,-s.z*.18)),R@rot(r.uniform(10,22)),(s.x*.3,s.y*.37,s.z*.36),.8,sc=30.)
-    stone(k,p+R@V((-s.x*.27,s.y*.325,s.z*.14)),R@rot(-r.uniform(10,22)),(s.x*.27,s.y*.31,s.z*.4),.8,sc=30.)
-    o=p+R@V((s.x*.62,0,s.z*.2));stone(k,(o.x,ground(o.x,o.z)+.66,o.z),R@rot(30),(1.9,1.3,1.6),.45,sc=30.)
+# batu besar = batu alam yang sama dengan pulau (natural_rock.py), bukan balok bertumpuk (user 2026-12-24); kolisinya tetap balok Rock
+exec(open(f'{AV[1]}/natural_rock.py',encoding='utf8').read())
+ID='Fortress';GR=luau_config.load(AV[2]+'/WorldConfig.luau')['Fortress']['Size'];BD,BL=BL,PLAN['Blocks'];SCALE['RockDark']=26.
+for b in BD['Rock']:crag(ks('Rocks'),b,b['Position'][1]+b['Size'][1]+.02,'Rock',True)
+rocks_bad=rock_check();BL=BD
 for b in BL['Barricade']:
     k=ks('Barricades');w,h,l=b['Size']
     def draw():
@@ -181,6 +179,7 @@ bad=[]
 for broken,open_,hide in((False,0,'Ruin'),(True,0,'Ruin'),(True,0,'Tidy'),(False,0,'Tidy')):   # versi bersih & terbengkalai
     L=leaves(broken,open_);bad+=zcheck([o for o in base if not o.name.startswith(hide)]+L,BOX,stop=False)
     for o in L:bpy.data.objects.remove(o)
+bad+=[1]*rocks_bad
 TB=[b for b in BOX if b[0]=='inti:MiddleTerrace'];floor=[o for o in base if o.name.startswith('Terrace_')]
 for b in('Barracks','Workshop'):   # area terbuka lengkap di tempatnya, lalu barrel di teras
     L=props('Yard'+b,SITES[b]['Position'],SITES[b].get('Yaw'));bad+=zcheck(floor+L,TB,stop=False);[bpy.data.objects.remove(o) for o in L]

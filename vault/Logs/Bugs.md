@@ -27,14 +27,14 @@ Catat bug implementasi, edge-case exploit, atau masalah performa mobile di sini.
 - **Dampak / Root Cause:** ...
 - **Status:** `[ ] Open` | `[/] Fixing` | `[x] Fixed` (Tanggal & Commit/File)
 -->
+## Fixed Bugs
 ### [BUG-012] Rumput & daun Birch Meadow tampil putih kebiruan di Studio
 - **Severity:** `Medium`
 - **Area:** `Main Game`
 - **Reproduksi:** buka Amber Meadow atau Lighthouse Point (lama maupun baru) pada 2026-12-25; rumput `AmberGrass` & semua tanaman Birch putih, juga di mode Edit.
 - **Dampak / Root Cause:** dugaan di sisi Roblox. Gambarnya `Approved` dan bisa dibaca (`CreateEditableImageAsync`), tetapi Output menulis `No asset content representation found`. Mengganti `SurfaceAppearance` atau membuang Normal/Roughness tidak menolong. Tekstur Hutan Berkabut sempat sama lalu pulih sendiri ±15 menit kemudian.
-- **Status:** `[ ] Open`: buka lagi nanti; bila sesudah sehari masih putih, unggah ulang gambar `textures_birch` & `AmberGrass` dengan ID baru.
+- **Status:** `[x] Fixed` (2026-12-25): `AmberGrass`, `BirchLeaf`, `BirchBark` (warna, dan untuk daun & kulit pohon juga Normal & Roughness) disimpan ulang dengan satu piksel diubah lalu diunggah dengan ID baru. **Cara cepat bila tekstur lain putih/kelabu:** unggah ulang **semua** gambar dari unggahan yang bermasalah; satu saja yang rusak membuat seluruh bahannya putih. Tunggu `Approved`, lalu ganti `SurfaceAppearance` dengan salinan ber-ID baru.
 
-## Fixed Bugs
 ### [BUG-011] Atap balai Raider Outpost tembus pandang di pojok buritan
 - **Severity:** `Medium`
 - **Area:** `Main Game`

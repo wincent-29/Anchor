@@ -5,6 +5,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-24 — Model Shipbreaker Yard + Daftar Script Pulau
+- **Tipe:** model 3D, menunggu penilaian user (baru: `IslandShipbreakerYard`, `source/island_extra_ShipbreakerYard.py`, `source/shipbreaker_hull.py`; diubah: `ShipbreakerYardPlan` & skrip denahnya, `island_model.py` (wilayah mesh 3 × 3 lewat `CELL`), `IslandPlansConfig`, `generators/Island.luau`). ID aset: [[Asset_Pipeline]]. Tanpa tekstur baru.
+- **Keputusan user:** misi & musuh diprogram di sesi terpisah; daftarnya di [[Design_Backlog]] "Daftar Script Pulau" (`SC-01`–`SC-08`). Sesi desain fokus ke model.
+- **Isi *(AI)*:** kapal terbelah (papan lambung, rusuk, palka terbuka, layar sobek, anjungan berjendela), bengkel, pos jaga berpancang + gudang senjata berjeruji, dua derek, tumpukan kayu, peluncur ke laut, 204 tanaman `MistForest`. Kolisi lambung kini mengikuti lengkung kapal; denah lain tetap.
+- **Teruji (Play 1 pemain):** 0 permukaan bertumpuk; sapuan jalur AI per 4 stud (8.316 titik), sisa hanya tiang Beacon & bagian tinggi yang tidak bisa dicapai pemain; musuh mengejar sampai palka; 59 FPS di PC. **75.302 segitiga** (pulau Tipe 1: 16–29 ribu), jadi HP wajib dites. **Belum:** HP, 2+ pemain, kapal bersandar.
+
 ## 2026-12-24 — Layout Polos Shipbreaker Yard (Pulau Tipe 2 Pertama)
 - **Tipe:** fitur greybox, **ukurannya disetujui user ("sudah pas", 2026-12-24)** (baru: `Plans/ShipbreakerYardPlan`, `tools/island_shipbreaker_yard.py`; diubah: `IslandPlansConfig`, `IslandContentConfig`, `IslandLayoutsConfig`, `WorldConfig`, `Design`, `PlanRead`, `IslandSpots`, `SpotEditor`, `ShowcaseService`, `island_kit.py`).
 - **Keputusan user:** pulau Tipe 2 pertama = Shipbreaker Yard; luasnya ±3x pulau Tipe 1, lalu di hari yang sama diminta **1,5–1,8x lebih besar lagi** (dipakai 1,75x luas = ±5x Tipe 1); jumlah & jenis musuh ditentukan user setelah musuhnya selesai dibuat.
@@ -33,10 +39,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Sebelum → sesudah** (12 arah; tertutup dinding / Beacon terlihat): Three Palms 6 / 8 → 0 / 11; Mossy Hollow 10 / 5 → 0 / 10; Old Campsite 10 / 8 → 0 / 11; Verdant Gorge 8 / 5 → 0 / 10.
 - **Three Palms:** bintang tiga lengan, satu palem raksasa di tiap ujung, tiga teluk pasir. **Mossy Hollow:** rendah & terbuka ke arah Bog, batang berongga dan tunggul berdampingan; tanamannya masih `MistForest`. **Old Campsite:** kemah di bukit tengah, tenda besar tembus dua ujung. **Verdant Gorge:** empat tebing lepas, sungai tapal kuda. Jumlah musuh, tool, container, dan X tetap.
 - **Teruji (Play 1 pemain, 0 error skrip):** sapuan jalur AI per 3 stud termasuk di dalam batang berongga (3.073 / 3.149 / 3.336 / 3.457 titik), sisa hanya kaki Beacon dan pucuk palem; dikejar di 2–4 arah per pulau; badan tidak tenggelam di tebing ngarai; 60 FPS di PC. Strip aman 1 stud di belakang tenda Old Campsite ditemukan dan ditutup. Segitiga 23–29 ribu per pulau (semula 27–33 ribu). **Belum:** HP, 2+ pemain, kapal bersandar, naik dari laut.
-
-## 2026-12-24 — Model Misty Pines & Amber Meadow Tanpa Depan/Belakang
-- **Tipe:** revisi denah + model 3D, menunggu penilaian user (baru: `IslandMistyPines`, `IslandAmberMeadow`, `source/island_extra_{MistyPines,AmberMeadow}.py`, `AmberGrass_Color`; diubah: kedua Plan & skrip denahnya, `PineForest`, `island_kit.py`, `island_model.py`, `common.py`, `natural_rock.py`, `Design` (`HOSTED`), kedua generator). ID aset: [[Asset_Pipeline]].
-- **Keputusan user:** pulau tidak boleh punya depan & belakang ([[Island_SOP]] 2.3), berlaku untuk kedua pulau ini dan semua pulau baru; empat pulau yang sudah dimodel dibiarkan; langsung model Blender tanpa greybox ulang.
-- **Misty Pines:** puncak Beacon Y 9 di tengah, teras lingkar, 10 tanjakan, tiga pilar camar di dekat tengah. **Amber Meadow:** teras Beacon Y 7,8 di tengah, 9 tangga, batu kepiting pahatan. `PineWind` diganti `PineTwin` (bercabang dua), `PineTall` ±36 stud.
-- **Teruji (Play 1 pemain, 0 error skrip):** `around()` 12 arah lolos (Beacon terlihat dari 11 & 12 arah); sapuan jalur AI per 3 stud (3.723 & 3.573 titik), sisa hanya di tiang Beacon; semua titik isi terjangkau; musuh mengejar di kedua pulau. Warna batu Misty Pines dinetralkan karena jadi biru tua di cahaya game. **Belum:** kapal bersandar, naik dari laut di Play, HP, kabut tema.
-- **Pembuatan model dipercepat (user: terlalu lama):** satu putaran 8 arah 53 → 10 detik. Pahatan batu yang lolos disimpan (`crag_cache.json` di folder kerja, dulu dicari ulang tiap dijalankan) dan render memakai GPU.

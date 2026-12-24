@@ -67,6 +67,20 @@ Daftar aset 3D, UI, ikon, VFX, dan SFX beserta **kontrak kode** (`Nama Instance`
 | GM-29 | SFX 5 tool batch 1: buat ulang sebelum rilis (rekaman ElevenLabs paket gratis tidak boleh komersial) | SFX | `Config/Moves/<Tool>.Effects` (ID suara); racikan di `assets/audio/weapon/source/*_mix.py` | ElevenLabs berbayar / rekaman bebas | Sementara |
 | GM-28 | Kaki pulau: lereng pasir, batu, karang sampai dasar laut | Model 3D | `ServerStorage.Assets.IslandFoot` (PrimaryPart `Root` = pusat pulau di permukaan laut; anak `Foot`, `FootRock`, `FootCoral`), dipasang `World/Seabed` | Blender | Terpasang, menunggu penilaian user |
 
+## Daftar Script Pulau (Dikerjakan di Sesi Programming Terpisah)
+> **Keputusan user 2026-12-24:** misi dan musuh diprogram di sesi terpisah; sesi desain pulau fokus ke model. Kerjakan dari daftar ini, tandai `[x]` bila sudah dites di Play. Titik & nama sudah tetap, jadi programming tidak perlu menunggu model.
+
+| ID | Yang di-script | Bahan yang sudah siap | Aturan | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| SC-01 | **Broken Monolith:** nyalakan ulang → mengisi daya → bertahan sampai penuh; monolith bisa dirusak musuh | `Places.Beacon` tiap Plan | [[World_and_Enemies]] 2.0 | `[ ]` |
+| SC-02 | **Musuh misi dari kabut:** muncul terus sampai misi selesai, kabut mengepul dulu | Titik `FogSpawn` (Shipbreaker Yard: 8), `IslandSpots.list(island, "FogSpawn")` | [[World_and_Enemies]] 2.0 | `[ ]` |
+| SC-03 | **Guard yang bisa diajak:** 1 tanpa quest, berikutnya lewat quest | Titik `Guard` (Shipbreaker Yard: 2) | [[Entities_and_AI]] 1.2 | `[ ]` |
+| SC-04 | **Jumlah & jenis musuh Shipbreaker Yard** (menunggu user setelah musuhnya selesai dibuat) | 25 titik `Enemy`: `E01–06` galangan, `E07–10` Timber Yard, `E11–14` Slipway, `E15–19` Watch Post, `E20–23` Salvage Heap, `E24–25` Cargo Flats; isi `IslandContentConfig.Islands.T2_ShipbreakerYard.EnemyOrder` | [[World_and_Enemies]] 2 | `[ ]` |
+| SC-05 | **Locked Armory:** tool di balik jeruji, kuncinya dibawa satu musuh bertanda | Balok `Armory` di Watch Post (sekarang pejal; ruang dalam & pintunya dibuat saat scripting) | [[World_and_Enemies]] 2 "Isi Outpost" | `[ ]` |
+| SC-06 | **War Table & Claim the Outpost** | Belum ada titiknya | [[World_and_Enemies]] 2 "Isi Outpost" | `[ ]` |
+| SC-07 | **Jumlah X Tipe 2** (2–3) & jumlah musuh Tipe 2–3 | `IslandContentConfig.Types` masih angka lama | [[World_and_Enemies]] 2 | `[ ]` |
+| SC-08 | **Missing Gem** & **Flame Carrier** (pulau Tipe 2 lain) | Belum ada pulaunya | [[World_and_Enemies]] 2.0 | `[ ]` |
+
 ## Shared / Lintas Place
 
 | ID | Item | Kategori | Kontrak (Path / Nama / Tag / Attribute) | Tool | Status |

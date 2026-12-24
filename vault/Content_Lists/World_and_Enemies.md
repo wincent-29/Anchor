@@ -125,10 +125,10 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | ID Prefab | Nama | Tema · Landmark | Misi Beacon | Guard pertama (tanpa quest) | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `T2_Harbor` | **Abandoned Harbor** | Tropis Cerah · derek pelabuhan | **Broken Monolith:** monolith di ujung dermaga padam. Nyalakan ulang, lalu jaga selagi musuh datang dari kabut di laut dan di sela gudang | Harbormaster, bersembunyi di kantornya | `[ ] Draft` |
-| `T2_ShipbreakerYard` | **Shipbreaker Yard** | Hutan Berkabut · kapal setengah dibongkar | **Broken Monolith:** monolith berdiri di tengah galangan yang terbuka ke banyak arah. Musuh datang dari kabut di antara rangka kapal | Tukang kapal di bengkelnya | `[/]` Layout polos 370 × 318 terpasang, ukurannya disetujui user (2026-12-24); misi & model belum |
+| `T2_ShipbreakerYard` | **Shipbreaker Yard** | Hutan Berkabut · kapal setengah dibongkar | **Broken Monolith:** monolith berdiri di tengah galangan yang terbuka ke banyak arah. Musuh datang dari kabut di antara rangka kapal | Tukang kapal di bengkelnya | `[/]` 370 × 318, ukuran disetujui; model terpasang (2026-12-24), menunggu penilaian user; script: [[Design_Backlog]] `SC-*` |
 | `T2_Outpost` | **Raider Outpost** | Pine Forest · menara kayu | **Missing Gem:** Gem disimpan di markas utama yang dijaga Kapten. Rebut, lalu bawa ke monolith di luar markas | Tahanan di kurungan | `[ ] Draft` |
 | `T2_SmugglersDen` | **Smuggler's Den** | Ngarai Hijau · rumah di mulut gua | **Missing Gem:** Gem ada di gudang rahasia di dasar gua. Masuk lewat pintu rahasia di rumah **atau** gua laut | Mantan penyelundup, memberi petunjuk pintu rahasia | `[ ] Draft` |
-| `T2_SunkenRuins` | **Sunken Ruins** | Bog · gerbang batu miring | **Flame Carrier:** kuil api di reruntuhan yang setengah tenggelam. Bawa lentera melewati jalan batu di antara genangan | Penjelajah yang berteduh di kuil | `[ ] Draft` |
+| `T2_SunkenRuins` | **Sunken Ruins** | **Tema belum dipilih** (Bog dibatalkan, user 2026-12-24) · gerbang batu miring | **Flame Carrier:** kuil api di reruntuhan yang setengah tenggelam. Bawa lentera melewati jalan batu di antara genangan | Penjelajah yang berteduh di kuil | `[ ] Draft` |
 | `T2_Lighthouse` | **Lighthouse Point** | Birch Meadow · mercusuar mati | **Flame Carrier:** kuil api di kaki bukit, monolith di puncak dekat mercusuar. Bawa lentera mendaki | Penjaga mercusuar | `[ ] Draft` |
 
 | Nama | Barrel | Crate | Pohon buah | Total | Tool (titik) | X | Musuh yang sudah ada *(AI)* | Musuh misi, solo *(AI)* |
@@ -142,7 +142,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 
 - **Alur per pulau** (Kenal → Uji → Puncak → Lega) versi lama dihapus karena misinya berubah. Dibuat ulang lewat kartu alur [[Island_SOP]] 6.3 sebelum denah.
 - **Shipbreaker Yard** pindah dari Raiders ke The Fog *(AI)*, supaya musuh misinya keluar dari kabut.
-- **Set tanaman Bog** dibuat baru, dipakai Sunken Ruins **dan** menggantikan `MistForest` di Mossy Hollow (user 2026-12-24, [[World_Art_Rules]] 4). `MistForest` tetap untuk Old Campsite & Shipbreaker Yard. Gambar set dikirim ke user dulu.
+- **Tema Bog hanya untuk Mossy Hollow** (user 2026-12-24): model buatan kita belum bisa menangkap suasananya dengan akurat, jadi jangan dipakai di pulau lain. Sunken Ruins perlu tema baru. `MistForest` tetap untuk Old Campsite & Shipbreaker Yard.
 - **Tipe 3:** tiap babak = satu kartu alur kecil, dan pemain melewati tempat pusat yang sama berulang kali dalam keadaan yang sudah berubah.
 
 ### Pulau Tipe 3 (Cerita / Event Besar, Berdiri Sendiri)

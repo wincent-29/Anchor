@@ -52,6 +52,8 @@ def stone(k,c,yaw,h,ch=.3,g='Rock'):
     n=len(k.f[g]);block(k,g,-h[0],h[0],-h[1],h[1],-h[2],h[2],0,min(ch,min(h)*.6),SCALE[g]);R=rot(yaw);c=V(c)
     k.f[g][n:]=[([R@p+c for p in q],u,s) for q,u,s in k.f[g][n:]]
 def area(p):   # satu mesh per wilayah, supaya yang jauh tidak ikut digambar
+    if 'CELL' in globals():   # pulau besar (Tipe 2 ke atas): kisi 3 x 3, batasnya CELL di island_extra
+        return ('Front','Mid','Back')[(p.z>-CELL[1])+(p.z>CELL[1])]+('Left','Center','Right')[(p.x>-CELL[0])+(p.x>CELL[0])]
     if abs(p.x)<34 and abs(p.z)<34:return 'Center'
     return ('Back' if p.z>0 else 'Front')+('Right' if p.x>0 else 'Left')
 # batu: pelat besar berlapis dengan bevel tebal (Ref_World 03). Lapisan atas tidak boleh lebih kecil dari inti (0,2).

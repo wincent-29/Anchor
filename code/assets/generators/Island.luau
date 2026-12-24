@@ -6,7 +6,7 @@
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
 local ServerStorage = game:GetService("ServerStorage")
 
-local PREFAB = "T1_MossyHollow"
+local PREFAB = "T2_ShipbreakerYard"
 local FLIP = CFrame.Angles(0, math.pi, 0) -- mesh hasil impor terputar 180 derajat
 -- Pusat mesh lantai pasir dari titik asal pulau (angka ANCHOR_CENTER yang dicetak island_model.py); mesh lain mengikutinya.
 local ANCHOR = "Ground_Sand"
@@ -17,6 +17,7 @@ local ANCHOR_CENTERS = {
 	T1_VerdantGorge = Vector3.new(-0.069, -0.59, -0.162),
 	T1_AmberMeadow = Vector3.new(-0.002, -0.59, -0.353),
 	T1_MistyPines = Vector3.new(-0.5, -0.59, 0.045),
+	T2_ShipbreakerYard = Vector3.new(0, -0.59, 0),
 }
 
 -- { Color, Normal, Roughness, Tint }
@@ -45,7 +46,13 @@ BOG.Bark = { 73177418420307, 89434926120843, 129717197700287 }
 BOG.Moss = BOG.Bark -- tekstur Moss sendiri (117500217081305) tetap putih di Studio 2026-12-24
 BOG.Water = { 75189364254085, 111904985487310, 80966154659108, Color3.fromRGB(77, 112, 92) }
 BOG.BogLeaf = { 117785113964859, 81853902825484, 86118941646802 }
+-- Hutan Berkabut + kayu kapal bekas: lambung ShipWood, bangunan DockWood, besi ShipTrim
+local SHIPBREAKER = table.clone(MISTY_FOREST) :: any
+SHIPBREAKER.Hull = { 115498328995728, 129307630817672, 93618611629057, Color3.fromRGB(153, 148, 140) }
+SHIPBREAKER.Wood = { 91833775971644, 129307630817672, 93618611629057, Color3.fromRGB(184, 184, 173) }
+SHIPBREAKER.Metal = { 83976892562476, 132283017273721, 89475162174147 }
 local THEMES = {
+	T2_ShipbreakerYard = SHIPBREAKER,
 	T1_MossyHollow = BOG,
 	T1_OldCampsite = MISTY_FOREST,
 	T1_VerdantGorge = { -- Ngarai Hijau: tebing pucat; Water = tekstur laut, GorgeLeaf = daun set GorgeForest

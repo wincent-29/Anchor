@@ -3,8 +3,8 @@
 # Bentuk (Island_SOP 2.3 & 6): galangan datar di tengah (Y 5) dengan monolith rusak. Satu kapal besar terbelah dua:
 # haluan di timur laut, buritan di barat daya, ujung potongannya sama-sama menganga ke galangan. Di sela dan di luarnya
 # enam kawasan rendah (Y 2,4-3,5) yang turun ke pantai di segala arah. Musuh misi datang dari kabut di sela kawasan itu.
-# Layout polos: pohon masih balok; set MistForest dipasang bersama modelnya.
-import math, sys; sys.path.insert(0,'tools')
+# Tanaman = set MistForest (Assets.ThemePlants); kotak daun hanya tampil di layout polos.
+import math, sys; sys.path[:0]=['tools','assets/models/source']
 from island_kit import Island
 OPEN=('ShedRoof','CraneArm')   # di atas kepala: bukan lantai
 K=1.32   # user 2026-12-24: luas 1,75x denah pertama (280 x 240). Angka letak di bawah = denah pertama, dikali K di sini
@@ -27,7 +27,7 @@ for side in range(4):
             I.shore(x,z,*((w,d) if side%2==0 else (d,w)),top,k)
         far=(0,6,3,8,1)[(i*2+side)%5]; put(far,38,20,MID if low else 0)
         if low: put(far+12,28,14,LOW)
-for x,z,w,d,y in ((184,-158,38,28,-38),(185,157,40,26,40),(-184,158,36,30,-44),(-185,-157,40,26,36)): I.shore(x,z,w,d,MID,y)   # sudut
+for x,z,w,d,y in ((184,-158,38,28,-38),(183,158,40,26,37),(-184,158,36,30,-44),(-185,-157,40,26,36)): I.rock(x,z,w,d,MID,y,'Sand','Shore',-14.4)   # sudut
 # --- galangan & kawasan
 G=I.terrace(0,0,86,74,5,-6,'Breaking Yard')
 T=I.terrace(-76,-66,70,50,3.2,11,'Timber Yard'); L=I.terrace(8,-84,62,40,3.5,-8,'Lookout Hill'); N=I.terrace(8,-85,30,23,7,-3)
@@ -42,18 +42,24 @@ I.ramp(H,'+z',-12,14,0); I.ramp(H,'+x',4,14,0); I.ramp(H,'-z',6,14,0); I.ramp(H,
 I.ramp(O,'+z',10,14,0); I.ramp(O,'-x',4,12,0); I.ramp(O,'-z',4,14,0); I.ramp(O,'+x',-10,10,0)
 I.ramp(V,'-x',4,14,0); I.ramp(V,'-z',4,14,0); I.ramp(V,'+x',4,14,0); I.ramp(V,'+z',-10,12,0)
 I.ramp(F,'-z',-4,12,0); I.ramp(F,'+x',6,12,0); I.ramp(F,'+z',4,12,0)
-# --- kapal terbelah. t = jarak sepanjang badan kapal dari pusat galangan (+ = haluan), s = ke samping
-YAW=-50; A=math.radians(YAW); UX,UZ=-math.sin(A),-math.cos(A); VX,VZ=math.cos(A),-math.sin(A)
-def ship(name,t,s,w,l,top,tone='Hull'):
-    thin=name in('HullRib','Mast'); q,h=(1.15 if thin else K),(1 if name=='Hold' else 1.2); return I.rock(t*K*UX+s*K*VX,t*K*UZ+s*K*VZ,w*q,l*q,top*h,YAW,tone,name)
+# --- kapal terbelah: bentuknya di source/shipbreaker_hull.py. t = sepanjang badan kapal dari pusat galangan (+ = haluan), s = ke samping
+import shipbreaker_hull as SH
+from shipbreaker_hull import YAW,UX,UZ,VX,VZ
+def ship(name,t,s,w,l,top,tone='Hull'): x,z=SH.xz(t,s); return I.rock(x,z,w,l,top,YAW,tone,name)
 for q in (1,-1):   # ruang palka terbuka di tiap potongan: lantai, dua dinding, sekat belakang = badan pejal
-    ship('Hold',q*60,0,24,28,5.12,'HullDark')
-    for s in (-1,1): ship('HullWall',q*63.5,s*12.4,3.2,20,(21,24)[q<0],'Hull')
-    for t,h in ((49.5,19),(40.5,13.5)):   # rusuk: sela 6,6 stud, bisa dilewati pemain & musuh
-        for s in (-1,1): ship('HullRib',q*t,s*12.6,2.6,2.4,5+h,'HullDark')
-ship('Hull',86,0,28,26,23); ship('Hull',101.5,0,21,9,25.5); ship('Hull',109,0,12,10,28)
-ship('Hull',-87,0,28,28,25); ship('Hull',-95,0,24,16,34); ship('Mast',92,0,3,3,58,'Trunk'); ship('Mast',-82,0,3,3,46,'Trunk')
-I.blocks[-6]['Label']='Bow Wreck'; I.blocks[-4]['Label']='Stern Wreck'
+    ship('Hold',q*74.85,0,31.7,45.7,5.12,'HullDark')   # menjorok ke galangan supaya tidak ada kantong di sudutnya
+    for s in (-1,1): ship('HullWall',q*83.8,s*16.4,4.2,26.4,SH.rail(q*90),'Hull')
+    for t,h in ((65.3,28.8),(53.5,22.2)):   # rusuk: sela 9 stud, bisa dilewati pemain & musuh
+        for s in (-1,1): ship('HullRib',q*t,s*16.6,3,2.8,h,'HullDark')
+    E=SH.BOW if q>0 else SH.STERN
+    for i,(t0,t1) in enumerate(zip(E,E[1:])):   # badan: inti di tengah + panel samping yang mengikuti lengkung lambung
+        m=(t0+t1)/2; h0,h1=SH.half(t0),SH.half(t1); top=SH.rail(m)+.14*(i%3); w=2*min(h0,h1)-3
+        ship('Hull',m,0,w,abs(t1-t0)+.4,top-3)
+        for s in (-1,1):
+            (x0,z0),(x1,z1)=SH.xz(t0,s*(h0-1.5)),SH.xz(t1,s*(h1-1.5))
+            I.rock((x0+x1)/2,(z0+z1)/2,3,math.dist((x0,z0),(x1,z1))+1,top+(.06 if s>0 else -.02)*2,math.degrees(math.atan2(x1-x0,z1-z0)),'Hull','Hull')
+ship('Hull',150.4,0,8,4,33.9); ship('Hull',-135.6,0,2*SH.half(-137)-1,3,41.5)
+ship('Mast',121.4,0,3.4,3.4,69.6,'Trunk')['Label']='Bow Wreck'; ship('Mast',-108.2,0,3.4,3.4,55.2,'Trunk')['Label']='Stern Wreck'
 # --- bengkel tukang kapal: atap di atas tiang, terbuka di semua sisi
 def turn(x,z,y,lx,lz): a=math.radians(y); return x+lx*math.cos(a)+lz*math.sin(a), z-lx*math.sin(a)+lz*math.cos(a)
 BX,BZ,BY=70*K,79*K,-11
@@ -74,7 +80,7 @@ for x,z,w,d,y in ((-98,-74,20,8,5),(-70,-52,18,8,-12),(-54,-78,8,16,8),(-112,24,
 for x,z,w,d,y in ((-86,-56,14,2,24),(-62,-64,2,12,14),(-96,6,12,2,-20),(84,22,2,12,18),(-8,66,2,9,0),(46,66,12,2,10),(-54,-46,12,2,30),(30,-58,2,10,-25),(66,30,11,2,15),(-70,42,2,10,20),(86,-34,10,2,-35),(-122,80,2,11,40),(20,104,12,2,-18)):
     x,z=x*K,z*K; b=I.height(x,z); I.rock(x,z,w,d,b+.95,y,'Trunk','CampLog',b-.5)
 # --- lantai hutan di sela kawasan
-for x,z,w,d,h,y in ((-28,-60,24,28,.7,6),(-62,-24,26,22,.6,-7),(62,-2,16,30,.55,5),(-114,-34,34,22,.7,-6),(-116,54,34,28,.8,7),(-78,96,30,28,.65,-5),(20,58,26,18,.5,6),(112,60,30,30,.75,-6),(74,-102,30,20,.6,6),(120,-44,26,28,.55,-5),(-40,-104,26,18,.5,5),(-58,20,18,26,.5,4),(-118,98,28,24,.6,14),(40,-118,34,14,.5,-4),(-26,116,30,10,.55,5),(100,104,34,22,.65,-8),(-128,-104,18,20,.55,9),(42,-46,14,18,.5,-7),(-34,48,14,12,.5,9)): I.pad(x,z,w,d,h,y)
+for x,z,w,d,h,y in ((-28,-60,24,28,.7,6),(-62,-24,26,22,.6,-7),(62,-2,16,30,.55,5),(-114,-34,34,22,.7,-6),(-116,54,34,28,.8,7),(-78,96,30,28,.65,-5),(20,58,26,18,.66,6),(112,60,30,30,.75,-6),(74,-102,30,20,.6,6),(120,-44,26,28,.55,-5),(-40,-104,26,18,.5,5),(-58,20,18,26,.5,4),(-118,98,28,24,.6,14),(40,-118,34,14,.5,-4),(-26,116,30,10,.55,5),(100,104,34,22,.65,-8),(-128,-104,18,20,.55,9),(42,-46,14,18,.5,-7),(-34,48,14,12,.5,9)): I.pad(x,z,w,d,h,y)
 # --- batu: puncak lepas dengan sela pandang
 for x,z,w,d,t,y,c in ((-128,-48,11,13,19,18,D),(38,-110,8,8,17,22,'Rock'),(126,-34,11,10,18,-18,D),(134,60,10,11,20,14,'Rock'),(-124,44,10,13,16,-12,D),(66,-22,8,9,14,16,'Rock'),(-62,26,8,9,15,-22,'Rock'),(-114,-108,10,11,17,20,'Rock'),(82,112,9,10,15,-15,D),(96,-52,9,8,15,12,D)): I.rock(x*K,z*K,w*1.15,d*1.15,t*1.1,y,c,'Peak')
 # --- pohon (balok polos)
@@ -94,6 +100,22 @@ I.points('Container','C',at((63*UX+7*VX,63*UZ+7*VZ),(-63*UX+7*VX,-63*UZ+7*VZ),(-
 I.points('Mark','M',at((-37,-80),(118,-54),(-78,104),(114,84),(-124,-29),(34,108)))
 I.points('Guard','G',at((65.4,60.8),(50.5,69.1)))
 I.points('FogSpawn','F',at((-54,-34),(20,-52),(72,-34),(60,38),(-6,54),(-68,34),(-64,4),(52,-10)))
+# --- pohon & semak MistForest: jenis pohon bergilir, tingginya mengikuti balok batangnya
+TRUNKS=[b for b in I.blocks if b['Name']=='TreeTrunk']; KINDS=('MistGiant','MistStilt','MistGiant','MistSnag')
+P=(('MistMushroom','MistMoss','MistFern'),('MistFern','MistMoss','MistFern','MistMushroom'),('MistMoss','MistFern'),('MistFern','MistFern','MistMoss'))
+SPOTS=[(b['Position'][0]/K+u,b['Position'][2]/K+v,5,3) for i,b in enumerate(TRUNKS) for u,v in (((7,3),(-4,-6),(3,7))[i%3],)]+[   # semak di kaki pohon, lalu di pinggir kawasan
+    (-100,-84,7,4),(-50,-50,6,4),(-60,-84,6,4),(-100,-52,6,3),(28,-98,6,4),(-16,-72,6,3),(30,-72,6,3),(74,-12,6,4),(116,30,6,4),(114,-10,6,3),(78,34,6,4),
+    (94,96,6,4),(36,64,6,4),(34,90,6,3),(88,62,6,3),(-50,102,6,4),(4,102,6,3),(6,66,5,3),(-118,-14,6,4),(-82,-14,6,3),(-120,30,6,3),(-84,34,6,4),(126,-96,5,3),(100,-68,5,3),(98,-98,5,3),
+    (-38,-34,5,3),(36,-32,5,2),(-38,30,4,2),(38,32,5,3),(-34,48,6,4),(42,-46,5,3),(-58,20,6,4),(-116,54,7,4),(112,60,7,4),(74,-102,7,4),(-40,-104,6,4),(100,104,7,4)]
+for x,z,q,n in SPOTS: I.cluster(x*K,z*K,q*K,n,P[int(abs(x*5+z*3))%4])
+KEEP=[b for b in I.blocks if b['Name'] in ('Hull','HullWall','HullRib','Hold','Post','Palisade','Armory','Crane','LogPile','CampLog','Peak')]
+near=lambda x,z:[I.height(x+u,z+v) for u,v in ((2.2,0),(-2.2,0),(0,2.2),(0,-2.2))]
+I.decor[:]=[d for d in I.decor for x,y,z in (d['Position'],) if not any(I.inside(x,z,b,1.8) for b in KEEP) and min(near(x,z))>y-.35]
+for i,b in enumerate(TRUNKS):   # kolisi batang mengikuti model pohonnya (sama dengan Old Campsite)
+    name=KINDS[i%4]; x,y,z=b['Position']; scale=round(b['Size'][1]/(27 if name=='MistGiant' else 26),2); w=dict(MistGiant=4.2,MistStilt=3.4,MistSnag=3)[name]*scale
+    b['Size']=(round(w,2),12 if name=='MistStilt' else b['Size'][1],round(w,2))
+    I.decor=[d for d in I.decor if (d['Position'][0]-x)**2+(d['Position'][2]-z)**2>(3.2 if name!='MistStilt' else 6)**2]
+    I.decor.append(dict(Name=name,Position=(x,round(y+.45,2),z),Yaw=(i*137)%360,Scale=scale))
 def report():
     bad=[]; P=lambda g:[(k,v['Position']) for k,v in I.groups[g].items()]; E=P('Enemy')
     zone=lambda i:next(n for n,k in enumerate((6,10,14,19,23,25)) if i<k)
@@ -106,7 +128,7 @@ def report():
     far=I.walk_from(0,0); c=lambda p:far.get((round(p[0]/2),round(p[2]/2)),1e9)
     print('jalan dari monolith (detik):',' '.join(f'{g[0]}{k[1:]}={c(p)/16:.1f}' for g in ('FogSpawn','Tool','Guard') for k,p in P(g)))
     clear=[r for r in range(4,70) if all(abs(I.height(math.cos(t/30*math.pi)*r,math.sin(t/30*math.pi)*r)-5)<.2 for t in range(60))]
-    print('arena datar & kosong sampai jari-jari',next((r-1 for r in range(4,70) if r not in clear),69)); print('\n'.join(bad)); return bad
+    print('tanaman',len(I.decor)); print('arena datar & kosong sampai jari-jari',next((r-1 for r in range(4,70) if r not in clear),69)); print('\n'.join(bad)); return bad
 if __name__=='__main__':
     I.far=18   # Tipe 2: pantai -> Beacon 10-18 detik (Island_SOP 3)
     bad=I.check()+report()

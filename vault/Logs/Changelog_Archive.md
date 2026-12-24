@@ -4,6 +4,13 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-24 — Model Misty Pines & Amber Meadow Tanpa Depan/Belakang
+- **Tipe:** revisi denah + model 3D, menunggu penilaian user (baru: `IslandMistyPines`, `IslandAmberMeadow`, `source/island_extra_{MistyPines,AmberMeadow}.py`, `AmberGrass_Color`; diubah: kedua Plan & skrip denahnya, `PineForest`, `island_kit.py`, `island_model.py`, `common.py`, `natural_rock.py`, `Design` (`HOSTED`), kedua generator). ID aset: [[Asset_Pipeline]].
+- **Keputusan user:** pulau tidak boleh punya depan & belakang ([[Island_SOP]] 2.3), berlaku untuk kedua pulau ini dan semua pulau baru; empat pulau yang sudah dimodel dibiarkan; langsung model Blender tanpa greybox ulang.
+- **Misty Pines:** puncak Beacon Y 9 di tengah, teras lingkar, 10 tanjakan, tiga pilar camar di dekat tengah. **Amber Meadow:** teras Beacon Y 7,8 di tengah, 9 tangga, batu kepiting pahatan. `PineWind` diganti `PineTwin` (bercabang dua), `PineTall` ±36 stud.
+- **Teruji (Play 1 pemain, 0 error skrip):** `around()` 12 arah lolos (Beacon terlihat dari 11 & 12 arah); sapuan jalur AI per 3 stud (3.723 & 3.573 titik), sisa hanya di tiang Beacon; semua titik isi terjangkau; musuh mengejar di kedua pulau. Warna batu Misty Pines dinetralkan karena jadi biru tua di cahaya game. **Belum:** kapal bersandar, naik dari laut di Play, HP, kabut tema.
+- **Pembuatan model dipercepat (user: terlalu lama):** satu putaran 8 arah 53 → 10 detik. Pahatan batu yang lolos disimpan (`crag_cache.json` di folder kerja, dulu dicari ulang tiap dijalankan) dan render memakai GPU.
+
 ## 2026-12-24 — Greybox Misty Pines & Amber Meadow
 - **Tipe:** fitur greybox, menunggu penilaian user (baru: `Plans/MistyPinesPlan`, `Plans/AmberMeadowPlan`, `tools/island_misty_pines.py`, `tools/island_amber_meadow.py`; diubah: `IslandPlansConfig`, `IslandContentConfig`, `WorldConfig`, `Design`). `T1_Reef` keluar dari undian pulau; titiknya masih dipakai `C2_WreckShoals`.
 - **Keputusan user:** nama pulau mengikuti tema (Gull's Perch → Misty Pines, Crab Rock → Amber Meadow; nama *(AI)*); set `PineForest` & `BirchMeadow` disetujui, kecuali `PineWind` (game tidak punya angin, varian kedua dibuat ulang) dan `PineTall` ditinggikan sedikit; render Blender boleh 2 sekaligus.

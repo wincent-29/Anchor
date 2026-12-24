@@ -177,14 +177,20 @@ local function addLook(target: Target, parent: Instance, hidden: { Instance })
 	end
 end
 
--- Kolisi palem kecil (balok "SmallPalm*") dititipkan di pohon terdekat, supaya ikut saat pohonnya digeser.
-local function hostSmallPalms(plan: any, parts: { BasePart }, decor: Instance)
+-- Kolisi pohon kecil (balok "SmallPalm*" & "Tree*") dititipkan di pohon terdekat, supaya ikut saat pohonnya digeser.
+local HOSTED = { SmallPalm = "Palm", Tree = "Tree" } -- awalan balok -> potongan nama tanamannya
+local function hostTrees(plan: any, parts: { BasePart }, decor: Instance)
 	local host: Instance? = nil
 	for index, entry in plan.Blocks do
-		if entry.Name == "SmallPalmTrunk" then
+		local prefix = entry.Name:match("^(SmallPalm)") or entry.Name:match("^(Tree)")
+		if not prefix then
+			continue
+		end
+		if entry.Name == `{prefix}Trunk` then
+			host = nil
 			local distance = math.huge
 			for _, tree in decor:GetChildren() do
-				if tree:IsA("Model") and tree.Name:find("Palm") then
+				if tree:IsA("Model") and tree.Name:find(HOSTED[prefix]) then
 					local offset = parts[index].Position - tree:GetPivot().Position
 					local away = Vector2.new(offset.X, offset.Z).Magnitude
 					if away < distance then
@@ -193,7 +199,7 @@ local function hostSmallPalms(plan: any, parts: { BasePart }, decor: Instance)
 				end
 			end
 		end
-		if host and entry.Name:find("^SmallPalm") then
+		if host then
 			parts[index].Parent = host
 		end
 	end
@@ -245,7 +251,7 @@ function DesignTools.push(name: string, force: boolean?)
 	local hidden = blocks:GetChildren()
 	table.insert(hidden, ground)
 	addLook(target, design, hidden)
-	hostSmallPalms(plan, parts, decor)
+	hostTrees(plan, parts, decor)
 	design:SetAttribute("HasDecor", next(templates) ~= nil)
 	design:SetAttribute("PlanStamp", PlanRead.stamp(plan))
 	design.Parent = root()

@@ -78,6 +78,12 @@ return {
 			SmallPalmTrunk = true,
 			SmallPalmTrunkTop = true,
 			SmallPalmLeaves = true,
+			-- Kayu Mossy Hollow: mesh-nya bulat, lebih kecil dari sudut baloknya.
+			Root = true,
+			LowRoot = true,
+			Stump = true,
+			TreeTrunk = true,
+			TreeLeaves = true,
 		} :: { [string]: boolean },
 	},
 	-- Balok ber-Tone "Grass" setebal > MinHeight dibangun sebagai batu + pelat rumput menjorok.

@@ -5,8 +5,9 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
-## 2026-12-24 — Layout Polos Mossy Hollow
-- **Tipe:** fitur greybox, denah disetujui user, layoutnya belum dinilai (baru: `Plans/MossyHollowPlan`, `tools/island_mossy_hollow.py`; diubah: `IslandPlansConfig.IslandTones`, `IslandLayout.tones`, `IslandContentConfig`, `WorldConfig`, `Design`, `tools/island_reach.luau`).
+## 2026-12-24 — Mossy Hollow: Layout + Model
+- **Model (layout disetujui user):** `IslandMossyHollow` `89544529803636`, batu & rumput gelap berlumut, batang berongga, tunggul patah, akar melilit, 9 pohon gelap; lolos `zfight.py`. **Teruji (Play 1 pemain):** 734 titik, hanya 1 di dalam tiang Beacon yang tak terjangkau AI; dikejar & dipukul di batang, puncak bukit, dan pantai. **Belum:** tampilan & tekstur di Studio belum dilihat (jendela diminimalkan), performa, HP, 2+ pemain.
+- **Tipe:** fitur greybox, denah disetujui user (baru: `Plans/MossyHollowPlan`, `tools/island_mossy_hollow.py`; diubah: `IslandPlansConfig.IslandTones`, `IslandLayout.tones`, `IslandContentConfig`, `WorldConfig`, `Design`, `tools/island_reach.luau`).
 - **Isi:** 150 × 140 stud; cekungan Beacon Y 3, punggung bukit tapal kuda Y 7 / 11 / 15, batang rebah berongga (lorong 13 × 12,5) ke belakang monolith, tunggul raksasa Y 56, 8 Skeleton melee. Menggantikan `T1_Cove` di undian pulau.
 - **Warna per pulau:** `IslandTones`; pulau tanpa entri memakai warna bawaan.
 - **Teruji (Play 1 pemain):** 2.873 titik pijak disapu, hanya 4 di dalam tiang Beacon yang tak terjangkau AI; dikejar & dipukul di 10 tempat termasuk dalam batang; kapal merapat di 4 sisi tanpa tersangkut. **Belum:** pulang diukur angka (hanya terlihat di gambar), naik dari laut langsung di Play (pemeriksa: 41% tepi mudah), ranged, bangkit dari akar, kabut, 2+ pemain, HP.

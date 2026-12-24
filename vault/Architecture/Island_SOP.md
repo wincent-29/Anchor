@@ -61,7 +61,9 @@ Pembanding: Fortress 200 × 200. Pelat tepi air menjorok paling jauh ±20 stud d
 5. **Nilai gambarnya sendiri** dari depan, belakang, setinggi laut, dan mata pemain, dibandingkan dengan Lobby. Perbaiki sampai bersih.
 6. **User berjalan dan menggeser** di `Workspace.Design` Main Game (langsung terpakai saat Play), lalu "sync". Setelah itu skrip denah **tidak boleh** dijalankan ulang.
 7. **Setelah disetujui:** model dibuat otomatis dari Plan oleh `source/island_model.py` (`shot 012` = render, `check` = permukaan bertumpuk), unggah, pasang dengan `generators/Island.luau` (nama aset `Island_<Id>`), ulangi langkah 4–5. Tanaman = `Plan.Decor` (`I.cluster`), cetakannya dari Fortress. Catat revisi user di bagian 1.
-8. **Gaya model *(AI)*:** batu berlapis tebal **tidak seragam** dengan bevel besar ([[Ref_World_MoodyForest_Survival_HUD]] 03). Lapisan yang rata dan terpotong-potong terbaca sebagai tembok bata buatan. Puncak batu berumput, dan sisi belakang diberi petak rumput supaya tidak gersang. Tema tetap menentukan warna: Tropis Cerah tidak ikut palet gelap `Ref_World`.
+8. **Kayu raksasa** (`Root`, `LowRoot`, `Stump`, `LogWall` + `LogRoof`, `TreeTrunk` + `TreeLeaves`) otomatis jadi mesh organik; akar = untaian yang melilit, bukan balok berkulit kayu (terbaca gundukan tanah). Tanaman jangan di atasnya.
+   **`TexturePack` 429 di Output** = tekstur tidak muncul di game: tunggu ±1 menit, ganti `SurfaceAppearance` dengan salinannya satu per satu. Potret Studio kosong = jendelanya diminimalkan.
+9. **Gaya model *(AI)*:** batu berlapis tebal **tidak seragam** dengan bevel besar ([[Ref_World_MoodyForest_Survival_HUD]] 03). Lapisan yang rata dan terpotong-potong terbaca sebagai tembok bata buatan. Puncak batu berumput, dan sisi belakang diberi petak rumput supaya tidak gersang. Tema tetap menentukan warna: Tropis Cerah tidak ikut palet gelap `Ref_World`.
 
 ## 5. Showcase Bawah Laut
 - Panel DEV (`F2`) → **ISLAND SHOWCASE** → nama pulau. Contohnya dibuat saat pertama dibuka, di `Y -320`; kembali dengan `Fortress` atau `Ship Deck`.

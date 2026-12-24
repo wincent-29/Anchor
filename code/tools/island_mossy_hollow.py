@@ -26,7 +26,7 @@ E=I.terrace(62,-6,27,32,6,-6,'East Bank'); I.ramp(E,'-z',3,11,0); I.ramp(E,'+z',
 # --- batang rebah: lorong 13 lebar x 12,5 tinggi, lantainya tanah
 LX,LZ,LL=40,-7,58
 for side in (-1,1): I.add('LogWall',(3,15,LL),(LX+side*8,-1,LZ),None,0,'Trunk')
-I.add('LogRoof',(17.6,5.4,LL-1.6),(LX,12.5,LZ),None,0,'TrunkMoss','Hollow Trunk')
+I.add('LogRoof',(14,5.4,LL-1.6),(LX,12.5,LZ),None,0,'TrunkMoss','Hollow Trunk')
 I.ramp(H,'+x',25,8,0)     # keluar dari batang -> belakang monolith
 # --- tunggul raksasa, makin ke atas makin kecil, puncaknya patah
 for x,z,w,d,t,y in ((47,43,21,20,27,8),(47,43,17,16,42,14),(45,42,9,12,56,20),(51.5,45,7,9,49,5)): I.rock(x,z,w,d,t,y,'Trunk','Stump')
@@ -55,4 +55,9 @@ I.points('Container','C',[(-38,.5,-56),(8,.7,-60),(44,.6,-60),(26,3,-20),(-26,3,
 I.points('Mark','M',[(-27,3,-20),(27,3,14),(67,.55,25)])
 for x,z,r,n in ((-22,-4,7,4),(20,-14,6,4),(22,22,6,3),(-20,20,7,3),(-60,-8,7,5),(-57,15,6,4),(-40,-10,5,2),(-38,54,8,5),(-20,58,6,3),(16,52,8,5),(34,54,5,3),(-54,-56,9,6),(50,-54,9,6),(8,-58,7,3),(64,-10,7,5),(64,29,7,4),(-64,50,8,6),(-22,72,8,4),(16,74,8,4),(-77,-40,7,4),(52,74,7,3)):
     I.cluster(x,z,r,n,('PlantFern','PlantFern','AO_TropicalBush'))
+WOOD=[b for b in I.blocks if b['Name'] in('Root','LowRoot','Stump','LogRoof','LogWall')]   # tanaman tidak tumbuh di atas kayu (mesh-nya bulat: tanamannya melayang)
+I.decor[:]=[d for d in I.decor if not any(I.inside(d['Position'][0],d['Position'][2],b,1.2) for b in WOOD)]
+# pohon jadi (kanopi gelap) berdiri di batang TreeTrunk; kotak daunnya hanya tampil di layout polos
+for b in [b for b in I.blocks if b['Name']=='TreeTrunk']:
+    x,y,z=b['Position']; I.decor.append(dict(Name='AO_MistTree',Position=(x,y+.45,z),Yaw=(b.get('Yaw',0)*7)%360,Scale=round(b['Size'][1]*1.12/30,2)))
 if not I.check() and '--write' in sys.argv: I.write('MossyHollow')

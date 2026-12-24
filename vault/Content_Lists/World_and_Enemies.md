@@ -65,9 +65,9 @@ Tidak ada guard di Tipe 1.
 | ID Prefab | Nama | Suasana · Landmark | Kunci Beacon | Ciri khas | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `T1_Palms` | **Three Palms** | Tropis Cerah · 3 palem raksasa | Guarded: 2 Marauder + 3 Pirate di Beacon, 2 Pirate bersembunyi di Hidden Cove (jumlah: user 2026-12-24) | X selalu di bawah salah satu palem; bayangan palem menunjuk yang benar | `[x]` Selesai (user 2026-12-24) |
-| `T1_CrabRock` | **Crab Rock** | Karang Kapur · batu mirip kepiting | Guarded: Drowned mengepung monolith | Drowned bersembunyi di pasir basah, terlihat dari gelembungnya | `[ ] Draft` |
-| `T1_MossyHollow` | **Mossy Hollow** | Hutan Berkabut · batang pohon raksasa berongga | Guarded: Skeleton bangkit dari sela akar di sekitar monolith | Batang berongga = jalan memutar untuk menyergap dari belakang | `[/]` Model terpasang (layout disetujui user 2026-12-24), menunggu penilaian user |
-| `T1_GullsPerch` | **Gull's Perch** | Tebing Dingin · pilar penuh sarang camar | Guarded: monolith di puncak, jalur naiknya dijaga | Camar beterbangan bila ada Pirate di dekatnya; penembaknya di langkan | `[ ] Draft` |
+| `T1_CrabRock` | **Crab Rock** | **Birch Meadow** (user 2026-12-24) · batu mirip kepiting | Guarded: Drowned mengepung monolith | Drowned bersembunyi di pasir basah, terlihat dari gelembungnya | `[ ] Draft` |
+| `T1_MossyHollow` | **Mossy Hollow** | **Bog** (user 2026-12-24; model terpasang masih Hutan Berkabut) · batang pohon raksasa berongga | Guarded: Skeleton bangkit dari sela akar di sekitar monolith | Batang berongga = jalan memutar untuk menyergap dari belakang | `[/]` Model terpasang (layout disetujui user 2026-12-24), menunggu penilaian user |
+| `T1_GullsPerch` | **Gull's Perch** | **Pine Forest** (user 2026-12-24) · pilar penuh sarang camar | Guarded: monolith di puncak, jalur naiknya dijaga | Camar beterbangan bila ada Pirate di dekatnya; penembaknya di langkan | `[ ] Draft` |
 | `T1_OldCampsite` | **Old Campsite** | Hutan Berkabut · kemah kru yang hilang, tenda besar di bukit | Guarded: monolith tampak kosong, Pirate menyergap dari balik tenda & batu *(AI, faksi: user 2026-12-24)* | Buku harian kru memberi petunjuk letak X | `[/]` Model terpasang (2026-12-24), menunggu penilaian user |
 | `T1_VerdantGorge` | **Verdant Gorge** *(AI: nama; pengganti Powder Rock, user 2026-12-24)* | Ngarai Hijau · dinding tebing pucat bercelah, berhutan | Guarded: Drowned mengepung monolith di tengah lembah sungai (faksi: user) | Sungai bercabang mengitari Beacon. Mesiu dihapus (user 2026-12-24) | `[/]` Model terpasang (2026-12-24), menunggu penilaian user |
 
@@ -85,12 +85,12 @@ Selalu ada **1 guard** untuk Fortress ([[Entities_and_AI]] 1.2).
 
 | ID Prefab | Nama | Suasana · Landmark | Quest & Kunci Beacon | Guard | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `T2_Outpost` | **Raider Outpost** | Ngarai Kering · menara kayu | **Blocked Path:** monolith di halaman markas yang gerbangnya terkunci; kuncinya dibawa Kapten. Saat bertarung, satu Pirate lari ke lonceng *(AI)*: kalahkan sebelum sampai, atau 6 Pirate tambahan datang | **Selamatkan:** tahanan di kurungan | `[ ] Draft` |
+| `T2_Outpost` | **Raider Outpost** | **Tema belum dipilih** (bekas Ngarai Kering; usulan Redwood Forest *(AI)*) · menara kayu | **Blocked Path:** monolith di halaman markas yang gerbangnya terkunci; kuncinya dibawa Kapten. Saat bertarung, satu Pirate lari ke lonceng *(AI)*: kalahkan sebelum sampai, atau 6 Pirate tambahan datang | **Selamatkan:** tahanan di kurungan | `[ ] Draft` |
 | `T2_SunkenRuins` | **Sunken Ruins** | Hutan Berkabut · gerbang batu miring | **Missing Gem:** Gem ada di balik pintu batu. Putar 3 patung sesuai petunjuk di lantai, lalu bawa Gem ke monolith | **Interact:** penjelajah yang terkurung di balik pintu itu | `[ ] Draft` |
 | `T2_Harbor` | **Abandoned Harbor** | Tropis Cerah · derek pelabuhan | **Missing Gem:** Harbormaster dikepung Drowned dari dermaga. (1) Kalahkan musuh di sekitarnya. (2) Ia minta derek diperbaiki: 15 Wood. (3) Derek mengangkat peti karam **berisi Gem**, dan suaranya memancing 6 Drowned terakhir dari air. (4) Bawa Gem ke monolith | **Quest:** Harbormaster ikut setelah derek jalan | `[ ] Draft` |
-| `T2_Lighthouse` | **Lighthouse Point** | Tebing Dingin · mercusuar mati | **Blocked Path:** monolith di pilar laut, hanya terhubung jembatan dari puncak mercusuar. Naik lantai demi lantai melawan Skeleton, bebaskan penjaga mercusuar yang terkurung di puncak, ia menurunkan jembatan. **Opsional:** bawa minyak ke lampu → kapal musuh terlihat di peta 5 menit | **Selamatkan:** penjaga mercusuar | `[ ] Draft` |
-| `T2_SmugglersDen` | **Smuggler's Den** | Karang Kapur · rumah di mulut gua | **Blocked Path:** monolith di dasar lubang gua yang terbuka ke langit. Masuk lewat pintu rahasia di rumah **atau** gua laut | **Interact:** mantan penyelundup; memberi petunjuk pintu rahasia, lalu ikut setelah Beacon menyala | `[ ] Draft` |
-| `T2_ShipbreakerYard` | **Shipbreaker Yard** | Tebing Dingin · kapal setengah dibongkar | **Blocked Path:** lambung kapal bekas menutupi monolith. Kumpulkan 3 bagian mesin derek yang dijaga musuh, lalu tarik lambungnya | **Selamatkan:** tukang kapal yang ditawan | `[ ] Draft` |
+| `T2_Lighthouse` | **Lighthouse Point** | **Tema belum dipilih** (bekas Tebing Dingin) · mercusuar mati | **Blocked Path:** monolith di pilar laut, hanya terhubung jembatan dari puncak mercusuar. Naik lantai demi lantai melawan Skeleton, bebaskan penjaga mercusuar yang terkurung di puncak, ia menurunkan jembatan. **Opsional:** bawa minyak ke lampu → kapal musuh terlihat di peta 5 menit | **Selamatkan:** penjaga mercusuar | `[ ] Draft` |
+| `T2_SmugglersDen` | **Smuggler's Den** | **Tema belum dipilih** (bekas Karang Kapur) · rumah di mulut gua | **Blocked Path:** monolith di dasar lubang gua yang terbuka ke langit. Masuk lewat pintu rahasia di rumah **atau** gua laut | **Interact:** mantan penyelundup; memberi petunjuk pintu rahasia, lalu ikut setelah Beacon menyala | `[ ] Draft` |
+| `T2_ShipbreakerYard` | **Shipbreaker Yard** | **Tema belum dipilih** (bekas Tebing Dingin) · kapal setengah dibongkar | **Blocked Path:** lambung kapal bekas menutupi monolith. Kumpulkan 3 bagian mesin derek yang dijaga musuh, lalu tarik lambungnya | **Selamatkan:** tukang kapal yang ditawan | `[ ] Draft` |
 
 | Nama | Barrel | Crate | Pohon buah | Total | Tool (titik) | X | Musuh | NPC lain |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :--- |
@@ -114,7 +114,7 @@ Aturannya di [[Island_SOP]] 6. Jumlah musuh sama dengan tabel di atas, hanya dib
 | **Shipbreaker Yard** | Derek mengubah bentuk pulau · **tiga titik** | Bagian mesin 1: 3 M, 1 R | Bagian 2: 3 M, 1 R. Bagian 3: 3 M, 2 R | Lambung kapal terangkat dan membuka ruang baru: 3 M, 2 R | Lambung yang tergantung jadi jalan pintas ke pantai |
 
 - **Lighthouse Point:** sebagian "lantai" sebaiknya berupa teras tebing di luar, hanya puncaknya di dalam mercusuar. Ruang bundar sempit bertumpuk buruk untuk kamera HP, dan musuh sekarang melihat menembus lantai.
-- **Raider Outpost** bertema Ngarai Kering, padahal pulau tanpa vegetasi dihindari dulu (user 2026-12-24). Usulan: Ngarai Hijau. `Salvage Camp` (`LostConvoy`) punya masalah yang sama.
+- **Raider Outpost** bertema Ngarai Kering, padahal pulau tanpa vegetasi dihindari dulu (user 2026-12-24). Usulan: Redwood Forest. `Salvage Camp` (`LostConvoy`) punya masalah yang sama.
 - **Tipe 3:** tiap babak = satu kartu alur kecil, dan pemain melewati tempat pusat yang sama berulang kali dalam keadaan yang sudah berubah.
 
 ### Pulau Tipe 3 (Cerita / Event Besar, Berdiri Sendiri)
@@ -124,8 +124,8 @@ Aturannya di [[Island_SOP]] 6. Jumlah musuh sama dengan tabel di atas, hanya dib
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `T3_Village` | **Village Under Siege** | Tropis Cerah · balai desa | **Blocked Path:** monolith di halaman balai yang dikunci warga. (1) Usir Pirate dari pasar. (2) Pasang 4 barikade, 5 Wood per barikade. (3) Tahan 3 gelombang dari pantai; gelombang terakhir dipimpin Kapten. (4) Kepala desa membuka halaman | **Quest:** 2 warga ikut setelah desa aman | `[ ] Draft` |
 | `T3_Temple` | **Forgotten Temple** | Hutan Berkabut · kuil bertingkat | **Blocked Path:** monolith di atap kuil. (1) Cari 3 kunci batu di 3 ruang. (2) Lewati lorong jebakan. (3) Kalahkan Skeleton penjaga kuil, tangga ke atap terbuka. (4) Setelah Beacon menyala, ruang bawah runtuh: keluar lewat perosotan batu dalam 90 detik. Terlambat = dipindah ke pantai, tanpa hukuman lain | **Selamatkan:** 2 penjelajah di ruang jebakan | `[ ] Draft` |
-| `T3_PrisonRock` | **Prison Rock** | Tebing Dingin · penjara di tebing | **Blocked Path:** monolith di halaman dalam; kuncinya dibawa kepala penjara. (1) Ambil kunci sel. (2) Bebaskan 4 tahanan, mereka ikut bertarung. (3) Kalahkan kepala penjara bersama-sama | **Selamatkan:** 2 dari 4 tahanan ikut, sisanya pulang | `[ ] Draft` |
-| `T3_KingsTomb` | **Pirate King's Tomb** | Karang Kapur · makam berbentuk kapal | **Missing Gem:** (1) Rebut 3 potongan peta dari musuh. (2) Susun peta, buka 3 ruang. (3) Ambil Gem dari singgasana: pengawal raja (Skeleton) bangkit. (4) Bawa Gem keluar ke monolith di geladak makam | **Quest + Selamatkan:** peneliti di kemah (minta peta disusun) dan asistennya yang terkurung | `[ ] Draft` |
+| `T3_PrisonRock` | **Prison Rock** | **Tema belum dipilih** (bekas Tebing Dingin) · penjara di tebing | **Blocked Path:** monolith di halaman dalam; kuncinya dibawa kepala penjara. (1) Ambil kunci sel. (2) Bebaskan 4 tahanan, mereka ikut bertarung. (3) Kalahkan kepala penjara bersama-sama | **Selamatkan:** 2 dari 4 tahanan ikut, sisanya pulang | `[ ] Draft` |
+| `T3_KingsTomb` | **Pirate King's Tomb** | **Tema belum dipilih** (bekas Karang Kapur) · makam berbentuk kapal | **Missing Gem:** (1) Rebut 3 potongan peta dari musuh. (2) Susun peta, buka 3 ruang. (3) Ambil Gem dari singgasana: pengawal raja (Skeleton) bangkit. (4) Bawa Gem keluar ke monolith di geladak makam | **Quest + Selamatkan:** peneliti di kemah (minta peta disusun) dan asistennya yang terkurung | `[ ] Draft` |
 
 | Nama | Barrel | Crate | Pohon buah | Total | Tool (titik) | X | Musuh | NPC lain |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :--- |
@@ -150,7 +150,7 @@ Aturannya di [[Island_SOP]] 6. Jumlah musuh sama dengan tabel di atas, hanya dib
 
 | | **1. Wreck Shoals** (`C2_WreckShoals`, Tipe 1) | **2. Salvage Camp** (`C2_SalvageCamp`, Tipe 2) | **3. Blackmast Hold** (`C2_BlackmastHold`, Tipe 3) |
 | :--- | :--- | :--- | :--- |
-| **Suasana · Landmark** | Karang Kapur · 3 bangkai kapal | Ngarai Kering · gunungan muatan curian | Vulkanik · benteng bertiang hitam |
+| **Suasana · Landmark** | **Tema belum dipilih** (bekas Karang Kapur) · 3 bangkai kapal | **Tema belum dipilih** (bekas Ngarai Kering) · gunungan muatan curian | Vulkanik · benteng bertiang hitam |
 | **Yang terjadi** | Pelaut selamat bersembunyi dari Pirate. Ia menitipkan cap rombongan | Tunjukkan cap: tawanan percaya dan membuka pintu belakang kamp | Kibarkan bendera curian, gerbang laut terbuka. Bebaskan awak, rusak 3 mortir, lawan komandan |
 | **Kunci Beacon** | Guarded | Blocked Path: monolith di dalam kamp berpagar | Blocked Path: halaman dalam terbuka setelah komandan kalah |
 | **Butuh → Dapat** | – → **Convoy Seal** | Convoy Seal → **Blackmast Flag** | Blackmast Flag → hadiah akhir |

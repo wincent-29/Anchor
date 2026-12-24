@@ -46,18 +46,20 @@ Dua permukaan searah yang hampir setinggi akan berkedip dan saling tembus di gam
 - Kontrak Part `Ground` & `Shoal` tetap ada ([[Design_Backlog]] `GM-05`).
 
 ## 3. Suasana per Pulau (tidak semuanya tropis)
-Aturan bentuk balok & tekstur lembut selalu sama; yang berganti adalah **bahan, vegetasi, kabut, dan cahaya**. Tentukan tema **sebelum** modelling, lalu samakan semua isinya. Lobby = Tropis Cerah. Keenam tema di bawah sudah disetujui user; tema lain boleh diusulkan asal tetap Pirate Murni (fantasi hanya setelah `UnlockedLateGame`).
+Aturan bentuk balok & tekstur lembut selalu sama; yang berganti adalah **bahan, vegetasi, kabut, dan cahaya**. Tentukan tema **sebelum** modelling, lalu samakan semua isinya. Lobby = Tropis Cerah. Tema di bawah sudah disetujui user; tema lain boleh diusulkan asal tetap Pirate Murni (fantasi hanya setelah `UnlockedLateGame`).
 
 | Tema | Batu & tanah | Vegetasi | Kabut & cahaya | Bangunan: dinding · rangka · atap *(AI)* |
 |---|---|---|---|---|
 | **Tropis Cerah** | Krem/abu hangat, pasir krem, rumput hijau segar | Palem, kanopi rindang, semak berbunga | Tipis, **siang cerah: langit biru, awan putih** | Plester putih/krem/kuning pucat · kayu cokelat · atap biru, merah bata, atau hijau |
 | **Hutan Berkabut** | Batu tulis gelap berlumut, tanah lembap | Pohon raksasa berkulit kayu tebal, tajuk masif gelap, pakis | Tebal berlapis, hijau-abu kebiruan, teduh | Batu tulis gelap · kayu hampir hitam berlumut · sirap kayu |
-| **Karang Kapur** | Pelat kapur krem bertingkat sampai ke air, rumput hanya di bibir | Palem jarang, pohon gelap berbatang tebal | Bening, silau matahari | Batu kapur krem · kayu pucat lapuk · jerami |
+| **Pine Forest** (user 2026-12-24; rincian *(AI)*) | Batu abu kebiruan, tanah hutan berjarum | Pinus biasa, bukan redwood | Berkabut kebiruan (user), teduh | Batu abu kebiruan · kayu gelap · sirap kayu |
+| **Birch Meadow** (user 2026-12-24; rincian *(AI)*) | Batu abu hangat, padang rumput keemasan | Birch batang putih, sedikit oak, daun kuning-oranye (musim gugur, user) | Tipis, hangat, matahari rendah | Batu hangat · kayu pucat · jerami |
+| **Bog** (user 2026-12-24, **bukan swamp**; rincian *(AI)*) | Tanah gambut gelap, hamparan lumut, genangan dangkal | Pohon kerdil & mati yang jarang, lumut, alang-alang; bukan hutan yang terendam | Hijau berkabut (user) | Batu berlumut · kayu lapuk · alang-alang |
 | **Ngarai Hijau** (user 2026-12-24, dari foto ngarai; rincian *(AI)*) | Tebing pucat krem-merah muda bercelah tegak, dasar sungai terang, rumput hijau cerah | Hutan hujan lebat di lembah dan di puncak tebing, sulur | Tipis, cerah lembap | Batu pucat · kayu cokelat · sirap kayu |
 | **Ngarai Kering** | Terakota/merah bata, rumput zaitun-kuning | Pohon tajuk payung, jarang | Debu hangat tipis | Bata terakota · kayu tua kering · genteng tanah liat pudar |
-| **Tebing Dingin** | Abu-biru pucat, pilar vertikal tinggi, langkan | Cemara gelap bertingkat | Dingin, berkabut sedang | Balok batu abu-biru · kayu gelap · sirap batu tulis |
 | **Vulkanik** | Basal hitam, abu, retakan menyala | Pohon mati, semak kering | Asap, cahaya oranye rendah | Basal kasar · kayu hangus & besi · pelat batu gelap |
 
+- **Karang Kapur & Tebing Dingin dicoret (user 2026-12-24).** Pulau yang tadinya memakainya menunggu tema baru ([[World_and_Enemies]] 2). **Redwood / pohon raksasa disimpan untuk Tipe 2 atau 3** (acuan user: bioma redwood ARK), pulaunya belum dipilih.
 - **Tema tanpa vegetasi (gurun, Ngarai Kering) dihindari dulu (user 2026-12-24).** Raider Outpost & pulau `LostConvoy` bertema Ngarai Kering ditahan sampai user memilih temanya.
 - Kepadatan pohon mengikuti tema, tetapi teras pertarungan & garis pandang ke landmark harus tetap terbuka.
 - Kabut memakai `Atmosphere` per pulau dan harus selaras dengan kabut tipe 1 & 2 ([[Map_and_Exploration]] bagian 3). Musuh, jalur, dan Beacon wajib tetap terbaca di HP.
@@ -72,10 +74,11 @@ Aturan bentuk balok & tekstur lembut selalu sama; yang berganti adalah **bahan, 
   |---|---|---|
   | Tropis Cerah | Kit `AO_*` (palem, kanopi) | Semak berbunga, pakis, pisang |
   | Hutan Berkabut | Raksasa bertajuk kotak berlapis; miring berakar tinggi; mati berlumut | Pakis besar, jamur besar (tanpa cahaya), rumpun lumut |
-  | Karang Kapur | Pendek berbatang tebal, condong tertiup angin | Rumput pantai, semak bulat rendah, sukulen |
+  | Pine Forest | Pinus tegak; pinus bengkok tertiup angin; pinus muda kerucut (`PineForest`, sedang dibuat) | Semak beri, rumput pucat kebiruan, pakis |
+  | Birch Meadow | Birch ramping; birch berumpun; oak lebar (`BirchMeadow`, sedang dibuat) | Rumput keemasan, bunga padang, semak jingga |
+  | Bog | Belum dirancang (Mossy Hollow masih memakai `MistForest`) | Belum dirancang |
   | Ngarai Hijau | Tajuk payung lebar berakar papan; tinggi ramping; condong bersulur (`GorgeForest`, gambar menunggu persetujuan user) | Pakis pohon, talas raksasa, semak lebat |
   | Ngarai Kering | Tajuk payung; kering bercabang | Kaktus, semak duri, rumput kuning |
-  | Tebing Dingin | Cemara bertingkat; cemara bengkok | Semak beri, rumput tinggi pucat |
   | Vulkanik | Hangus; tunggul terbakar | Semak kering, tunas di sela abu |
 - **Pohon raksasa (landmark):** pangkal melebar, akar merambat ke batu, kulit kayu beralur besar dan dalam.
 - **Batu yang berdiri wajib tampak alami, tidak boleh seperti buatan manusia (user 2026-12-24, wajib).** Berlaku untuk batu besar, puncak, dan batu sudut di semua pulau:

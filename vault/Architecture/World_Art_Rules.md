@@ -63,6 +63,17 @@ Aturan bentuk balok & tekstur lembut selalu sama; yang berganti adalah **bahan, 
 ## 4. Vegetasi & Batu
 - **Daun (semua tema):** lembar *alpha cutout* di atas inti daun, seperti kit `AO_*` (sudah disetujui user, tetap dipakai). Siluet tajuk bulat-lebar dan padat. Jangan daun kartun atau bola mulus.
 - **Batang & bentuk tajuk mengikuti tema:** palem melengkung, kanopi lebar, tajuk payung, cemara bertingkat, atau **massa besar agak kotak untuk Hutan Berkabut** (tetap dibungkus lembar daun). Jangan memakai palem di pulau non-tropis.
+- **Tiap tema punya set tanaman sendiri (keputusan user 2026-12-24):** Mossy Hollow pertama hanya memakai ulang tanaman Lobby yang digelapkan, dan user menilai beda tema jadi tidak terasa. Mengganti warna atau ukuran **bukan** tanaman baru. Pakai ulang lintas tema hanya bila tanamannya memang cocok. Pengecualian: pohon buah (wadah makanan) sama di semua pulau supaya langsung dikenali.
+  - Tiap set = 2–3 varian pohon + 2–3 varian tanaman bawah yang **siluetnya** berbeda; satu set dipakai semua pulau setema. Gambar set disetujui user dulu, baru dipasang. Pohon ≤ ±5 ribu tris.
+
+  | Tema | Pohon *(AI)* | Tanaman bawah *(AI)* |
+  |---|---|---|
+  | Tropis Cerah | Kit `AO_*` (palem, kanopi) | Semak berbunga, pakis, pisang |
+  | Hutan Berkabut | Raksasa bertajuk kotak berlapis; miring berakar tinggi; mati berlumut | Pakis besar, jamur besar (tanpa cahaya), rumpun lumut |
+  | Karang Kapur | Pendek berbatang tebal, condong tertiup angin | Rumput pantai, semak bulat rendah, sukulen |
+  | Ngarai Kering | Tajuk payung; kering bercabang | Kaktus, semak duri, rumput kuning |
+  | Tebing Dingin | Cemara bertingkat; cemara bengkok | Semak beri, rumput tinggi pucat |
+  | Vulkanik | Hangus; tunggul terbakar | Semak kering, tunas di sela abu |
 - **Pohon raksasa (landmark):** pangkal melebar, akar merambat ke batu, kulit kayu beralur besar dan dalam.
 - **Batu:** balok batu kecil bertekstur sama dengan teras di pulau itu, tertanam sebagian di tanah.
 - **Anti-repetisi (arahan user):** tiap instance wajib beda rotasi Y dan ukuran (`Model:ScaleTo()`), tetap proporsional. Acuan *(AI)*: pohon/palem `0.85–1.18×`, semak `0.75–1.25×`, batu `0.70–1.35×`; tetangga sejenis beda `≥ 0.10×`; pivot dasar tetap tertanam.

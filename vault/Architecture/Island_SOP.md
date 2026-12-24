@@ -10,6 +10,7 @@
 | 2026-12-24 | **Pulau tidak wajib punya dermaga.** Kapal bebas bersandar di mana saja | Jangan membuat dermaga sebagai tempat kapal. Dermaga hanya hiasan yang masuk akal: ada peradaban (mis. Tipe 3), pelabuhan, atau kemah kapal |
 | 2026-12-24 | **Semua pulau mengikuti gaya pulau Lobby** | Bagian 2 |
 | 2026-12-24 | **Pantai = hamparan pasir menyatu, diperlakukan sama seperti rumput** (bukan batu/marmer, dan bukan papan/ubin pasir). Revisi 1: teksturnya terbaca marmer. Revisi 2: pasirnya masih terbaca balok-balok yang disusun | Satu lapisan utuh tanpa sambungan, bibir tebal menjorok di atas kaki batu: bagian 2 nomor 1 |
+| 2026-12-24 | **Tanaman tiap tema harus berbeda dan punya varian**, bukan daur ulang yang diganti warna | [[World_Art_Rules]] 4: buat set tanaman temanya dulu, kirim gambarnya, baru pasang |
 | 2026-12-24 | **Tidak boleh ada tempat yang bisa dipijak pemain tetapi tidak bisa dijangkau AI** | Bagian 2.1 |
 | 2026-12-24 | Nama area hanya alat bantu bicara: tampil di showcase, **tidak** di permainan | `Label` di Plan; `IslandLayout.build(..., true)` hanya dari showcase |
 | 2026-12-24 | Pulau harus cepat dibuka dari panel DEV, contohnya di bawah laut | Bagian 5 |

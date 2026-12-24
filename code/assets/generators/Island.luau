@@ -6,7 +6,7 @@
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
 local ServerStorage = game:GetService("ServerStorage")
 
-local PREFAB = "T1_VerdantGorge"
+local PREFAB = "T1_MistyPines"
 local FLIP = CFrame.Angles(0, math.pi, 0) -- mesh hasil impor terputar 180 derajat
 -- Pusat mesh lantai pasir dari titik asal pulau (angka ANCHOR_CENTER yang dicetak island_model.py); mesh lain mengikutinya.
 local ANCHOR = "Ground_Sand"
@@ -15,6 +15,8 @@ local ANCHOR_CENTERS = {
 	T1_MossyHollow = Vector3.new(-0.621, -0.59, 0.636),
 	T1_OldCampsite = Vector3.new(0.798, -0.59, -0.731),
 	T1_VerdantGorge = Vector3.new(0.014, -0.59, 7.19),
+	T1_AmberMeadow = Vector3.new(-0.002, -0.59, -0.353),
+	T1_MistyPines = Vector3.new(-0.5, -0.59, 0.045),
 }
 
 -- { Color, Normal, Roughness, Tint }
@@ -49,6 +51,19 @@ local THEMES = {
 		CliffDark = { 137391863075190, 104044498725857, 114637141570340, Color3.fromRGB(219, 204, 194) },
 		Water = { 75189364254085, 111904985487310, 80966154659108, Color3.fromRGB(148, 179, 173) },
 		GorgeLeaf = { 90838497689267, 131538109594834, 73985897427091 },
+	},
+	T1_MistyPines = { -- Pine Forest: batu abu netral (tint biru dari Blender jadi biru tua di cahaya game), rumput hijau dingin; Bark = ranting sarang camar
+		Rock = { 100250709840703, 94969937811970, 114637141570340, Color3.fromRGB(222, 222, 228) },
+		RockDark = { 100250709840703, 94969937811970, 114637141570340, Color3.fromRGB(186, 186, 192) },
+		Grass = { 96724590523996, 108198770368489, 102565049097012, Color3.fromRGB(219, 204, 250) },
+		Sand = { 107473163571743, 85268349853635, 118798683037709, Color3.fromRGB(230, 235, 240) },
+		Bark = { 99688564306332, 77187807015695, 85844579319027, Color3.fromRGB(219, 204, 189) },
+	},
+	T1_AmberMeadow = { -- Birch Meadow: rumput keemasan (AmberGrass), batu abu hangat
+		Rock = { 100250709840703, 94969937811970, 114637141570340, Color3.fromRGB(237, 237, 240) },
+		RockDark = { 100250709840703, 94969937811970, 114637141570340, Color3.fromRGB(217, 214, 214) },
+		Grass = { 140581251853530, 108198770368489, 102565049097012 },
+		Sand = { 107473163571743, 85268349853635, 118798683037709, Color3.fromRGB(245, 242, 242) },
 	},
 }
 local CUTOUT = { Fronds = true, GorgeLeaf = true } -- daun: dua sisi & beralpha

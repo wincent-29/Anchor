@@ -9,6 +9,7 @@
 |---|---|---|
 | 2026-12-24 | **Pulau tidak wajib punya dermaga.** Kapal bebas bersandar di mana saja | Jangan membuat dermaga sebagai tempat kapal. Dermaga hanya hiasan yang masuk akal: ada peradaban (mis. Tipe 3), pelabuhan, atau kemah kapal |
 | 2026-12-24 | **Semua pulau mengikuti gaya pulau Lobby** | Bagian 2 |
+| 2026-12-24 | **Pulau tidak punya depan & belakang.** Pemain datang dari segala arah; dulu sisi belakang & samping hanya tembok tebing yang menutup pemandangan | Bagian 2.3, berlaku untuk **semua pulau baru**. Pulau yang sudah bermodel (Three Palms, Mossy Hollow, Old Campsite, Verdant Gorge) dibiarkan (user) |
 | 2026-12-24 | **Pantai = hamparan pasir menyatu, diperlakukan sama seperti rumput** (bukan batu/marmer, dan bukan papan/ubin pasir). Revisi 1: teksturnya terbaca marmer. Revisi 2: pasirnya masih terbaca balok-balok yang disusun | Satu lapisan utuh tanpa sambungan, bibir tebal menjorok di atas kaki batu: bagian 2 nomor 1 |
 | 2026-12-24 | **Tanaman tiap tema harus berbeda dan punya varian**, bukan daur ulang yang diganti warna | [[World_Art_Rules]] 4: buat set tanaman temanya dulu, kirim gambarnya, baru pasang |
 | 2026-12-24 | **Tidak boleh ada tempat yang bisa dipijak pemain tetapi tidak bisa dijangkau AI** | Bagian 2.1 |
@@ -29,8 +30,8 @@ Lihat dulu pulau Lobby di Studio dan [[Ref_Lobby_Dock_and_BlockIsland]]. Skrip a
 1. **Pantai = hamparan pasir krem yang menyatu, dibuat seperti rumput** (`Tone = "Sand"`, `I.shore(...)` di `island_kit.py`). Lantai terendah juga pasir. **Hanya pakai sedikit tingkat tinggi** (Three Palms: `-2`, `-1`, `0`, `1`; beda antar-tingkat ≤ 1,05 supaya musuh bisa lewat): semua balok setingkat otomatis digabung `beach()` di `island_model.py` jadi satu permukaan tanpa sambungan, bibir tebal 1,2 stud menjorok di atas kaki batu. Jangan memberi tiap pelat tinggi sendiri (terbaca papan ditumpuk), jangan menaruh pelat pasir kecil di tengah pulau (terbaca ubin). Garis pantainya tetap patah-patah: balok panjang `20–38` diputar `±4–13°`, menurun ke air. Batu (`Rock`) hanya untuk yang tegak dan tinggi: sisi teras, sudut, puncak, batu besar, tangga. Tekstur pasir `Beach_*` (urat terbaca marmer, garis searah terbaca kayu); batunya diberi warna hangat yang sama dengan Lobby. **Sebelum lapor:** lihat pantainya di Play dari depan, belakang, dan dekat. Tidak boleh ada sisi persegi lurus yang terlihat.
 2. **Naik dari laut di semua arah.** Sebagian sisi boleh tebing, tetapi selalu ada undakan rendah di dekatnya *(AI: ≥ 40% tepi mudah dinaiki)*.
 3. **Teras bertingkat.** Undakan `3–8` stud. Tiap teras = batu + **pelat rumput tebal yang menjorok**, satu balok besar, diputar sedikit. Sela pasir antar-pelat rumput = jalan.
-4. **Naik ke satu sisi.** Rendah di depan, tinggi di belakang atau samping. Acuan luas *(AI)*: ±50% rendah, 25% sedang, 25% tinggi. Puncaknya balok batu yang mengecil ke atas.
-5. **Satu landmark** di sisi tinggi, terbaca sebagai siluet dari laut. Beberapa benda boleh jadi satu landmark bila berkelompok (tiga palem di punggung bukit).
+4. **Tinggi di tengah, turun ke segala arah** (user 2026-12-24, menggantikan "naik ke satu sisi"). Jangan menaruh teras tinggi, tebing, atau deretan batu di tepi pulau sebagai dinding. Acuan luas *(AI)*: ±50% rendah, 25% sedang, 25% tinggi. Puncaknya batu yang mengecil ke atas.
+5. **Satu landmark** di dekat tengah atau berdiri sendiri, terbaca sebagai siluet **dari semua arah laut** dan bentuknya menarik dari tiap sisi. Beberapa benda boleh jadi satu landmark bila berkelompok (tiga palem di punggung bukit).
 6. **Jalan berkelok dan memutar.** Batu besar menutupi penjaga dari tempat datang. Tiap teras penting punya **minimal 2 jalan masuk**, dan jalurnya membentuk putaran, bukan buntu.
 7. **Balok tinggi di beberapa sudut**, batu kecil di atas teras, tanaman berkelompok bersama batu. Jangan ditebar merata.
 8. **Tema** menentukan warna & tanaman ([[World_Art_Rules]] 3). Greybox memakai warna dasarnya (batu, rumput, pasir, jalan), bukan abu-abu semua.
@@ -47,6 +48,15 @@ Denah pertama Three Palms punya 566 dari 3.027 titik yang aman dari musuh. Atura
 - **Mesh dinding menonjol melewati kolisinya** membuat badan pemain tenggelam di dinding. Setinggi pemain (`0–7` stud dari lantai) mesh harus hampir rata dengan kolisi; tonjolan besar mulai di atas kepala (Verdant Gorge). Periksa dengan karakter yang menempel dinding di Play.
 - **Warna gelap yang berganti per petak** di dinding tampak seperti tambalan kotak dari dekat. Retakan wajib meruncing di ujungnya (Verdant Gorge).
 - Diperiksa dua kali: `island_kit.py` (cepat), lalu `tools/island_reach.luau` di Play (mesin jalur asli). Sesudah itu uji kejar sungguhan ke titik terjauh.
+
+### 2.3 Tanpa Depan & Belakang (WAJIB, user 2026-12-24)
+Kapal bisa datang dari mana saja, jadi **tiap arah harus terasa seperti arah depan**: ada pantai, jalan naik, isi yang menarik, dan pemandangan ke dalam pulau.
+- **Tinggi ditaruh di tengah,** teras turun bertahap ke semua sisi. Undakan besar dipecah jadi `2–4` stud dengan sela tanjakan, bukan satu tembok `8–15` stud di tepi.
+- **Tebing boleh, tetapi sempit:** potongan lepas dengan sela pandang, bukan dinding sepanjang satu sisi. Batu besar dan pohon juga dikelompokkan dengan celah.
+- **Isi dibagi rata:** container, titik musuh, dan tanaman ada di tiap seperempat pulau. Hal terbaik jangan semuanya menghadap `-Z`.
+- **`-Z` hanya nama sumbu.** `Places.Arrival` hanya titik panel DEV, bukan "pintu depan".
+- **Diukur otomatis** oleh `around()` di `island_kit.py` *(angkanya AI)*, 12 arah: tepi mudah dinaiki `≥ 45%`, garis yang tertutup dinding (`> 4` stud dalam 45 stud pertama) `≤ 45%`, jalan ke Beacon `≤ 13` detik, dan Beacon terlihat dari `≥ 10` arah. Pembanding yang ditolak: Misty Pines pertama, 9 arah tertutup dan Beacon terlihat dari 5 arah.
+- **Dinilai dari 8 arah** setinggi mata di geladak kapal (`island_model.py ... around`), bukan hanya dari depan. Bila satu gambar bisa ditebak sebagai "belakang", belum lolos.
 
 ### 2.2 Lereng kotak kecil (dicoba, dibatalkan untuk Three Palms)
 2026-12-24: user meminta tanpa tebing dan naik lewat pelat kecil bertumpuk acak, untuk semua pulau. Versi Three Palms-nya dibuat, lalu user meminta **kembali ke model sebelumnya**. Kodenya ada di `git stash` PC user ("lereng kotak kecil"). Tanyakan user apakah cara ini tetap dipakai di pulau lain sebelum mengerjakan denahnya.
@@ -65,12 +75,17 @@ Pembanding: Fortress 200 × 200. Pelat tepi air menjorok paling jauh ±20 stud d
 2. **Denah** ditulis dengan `code/tools/island_kit.py` (contoh: `island_three_palms.py`) → `Config/Plans/<Nama>Plan`. Pemeriksanya wajib `BERSIH`: titik isi berdiri di lantai, tidak sebidang, tidak ada tempat terjebak.
 3. **Daftarkan:** `IslandPlansConfig` (`Plans` + `Names`, warna tema di `IslandTones`), ukuran di `WorldConfig.Map.Prefabs`, faksi & jumlah musuh di `IslandContentConfig.Islands`, dan `TARGETS` di `src/game/Server/Design`. Penanda wajib: `Places.Beacon`, `Places.Arrival` (hanya tempat datang panel DEV), `Enemy`, `Tool`, `Container`, `Mark`. Enam titik `Enemy` pertama = penjaga Beacon.
 4. **Uji di Play:** buka lewat panel DEV. Semua titik terjangkau tanpa lompat, naik dari laut di segala arah, musuh mengejar dan pulang antar teras, kapal bisa bersandar di tiap sisi (di peta asli).
-5. **Nilai gambarnya sendiri** dari depan, belakang, setinggi laut, dan mata pemain, dibandingkan dengan Lobby. Perbaiki sampai bersih.
+5. **Nilai gambarnya sendiri** dari **8 arah** (bagian 2.3), setinggi laut, dan mata pemain, dibandingkan dengan Lobby. Perbaiki sampai bersih.
 6. **User berjalan dan menggeser** di `Workspace.Design` Main Game (langsung terpakai saat Play), lalu "sync". Setelah itu skrip denah **tidak boleh** dijalankan ulang.
 7. **Setelah disetujui:** model dibuat otomatis dari Plan oleh `source/island_model.py` (`shot 012` = render, `check` = permukaan bertumpuk), unggah, pasang dengan `generators/Island.luau` (nama aset `Island_<Id>`), ulangi langkah 4–5. Tanaman = `Plan.Decor` (`I.cluster`), cetakannya dari `Fortress.Decor` (tropis) atau `Assets.ThemePlants` (set khusus tema; contoh: `source/mist_forest.py` → `generators/ThemePlants.luau`; pohon baru didaftarkan di `HOSTED` `Design/init.luau`; rentang ukurannya di `SCALES` `island_kit.py`). Catat revisi user di bagian 1.
 8. **Kayu raksasa** (`Root`, `LowRoot`, `Stump`, `LogWall` + `LogRoof`, `TreeTrunk` + `TreeLeaves`) otomatis jadi mesh organik; akar = untaian yang melilit, bukan balok berkulit kayu (terbaca gundukan tanah). Tanaman jangan di atasnya.
    **`TexturePack` 429 di Output** = tekstur tidak muncul di game: tunggu ±1 menit, ganti `SurfaceAppearance` dengan salinannya satu per satu. Tanaman putih + pesan `No asset content representation found` = tekstur baru masih diproses Roblox: tunggu ±1 menit, lalu cara yang sama. Daun dan lumut tampak **lebih terang di Studio** daripada render Blender, jadi gelapkan warnanya. Potret Studio kosong = jendelanya diminimalkan.
 9. **Gaya model *(AI)*:** batu berlapis tebal **tidak seragam** dengan bevel besar ([[Ref_World_MoodyForest_Survival_HUD]] 03). Lapisan yang rata dan terpotong-potong terbaca sebagai tembok bata buatan. Puncak batu berumput, dan sisi belakang diberi petak rumput supaya tidak gersang. Tema tetap menentukan warna: Tropis Cerah tidak ikut palet gelap `Ref_World`.
+
+### 4.1 Hemat Waktu (user 2026-12-24: membuat dua pulau terlalu lama)
+- Penyebabnya dulu: 14–26 putaran render/cek panjang per pulau, dan tiap putaran memahat ulang semua batu. Sekarang satu putaran 8 arah ±10 detik (`crag_cache.json` + GPU). Pakai folder kerja yang **sama** terus supaya simpanan batunya terpakai.
+- *(AI)* **Kumpulkan** semua temuan dari satu set gambar, perbaiki sekaligus, baru render lagi: target ≤ 4 putaran per pulau. Jangan render ulang untuk satu pohon atau satu batu.
+- *(AI)* Bereskan `check()` denah dulu (±4 detik, tanpa Blender), baru membuka Blender. Lihat gambar gabungan, bukan satu per satu.
 
 ## 5. Showcase Bawah Laut
 - Panel DEV (`F2`) → **ISLAND SHOWCASE** → nama pulau. Contohnya dibuat saat pertama dibuka, di `Y -320`; kembali dengan `Fortress` atau `Ship Deck`.

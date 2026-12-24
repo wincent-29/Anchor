@@ -45,14 +45,22 @@ def weather(bm,seed,edge=3.1,amp=.34):   # permukaan pecah tak beraturan: jaring
     for v,n in [(v,v.normal.copy()) for v in bm.verts]:
         q=v.co*.27+S_;d=NOISE.noise(q)*amp*1.5+NOISE.noise(v.co*.75+S_)*amp*.7;v.co+=n*d+V((NOISE.noise(q+V((9,0,0))),NOISE.noise(q+V((0,9,0)))*.6,NOISE.noise(q+V((0,0,9)))))*amp*.6
     bm.normal_update()
+# Nomor pahatan yang lolos disimpan di folder kerja (crag_cache.json): batu yang tidak berubah tidak dicari ulang dari nol.
+# Hasil simpanan tetap diukur ulang; bila tidak lolos lagi, pencarian penuh diulang.
+import json as _json,hashlib as _hash
+_CRAG=f'{SCR}/crag_cache.json'
+try:CRAG_T=_json.load(open(_CRAG))
+except Exception:CRAG_T={}
 def crag(k,b,top,g,green=False):   # coba beberapa pahatan (tetap sama tiap dijalankan), ambil yang pertama lolos rock_measure
-    best=None
-    for t in range(400):
+    best=None;key=_hash.md5(repr((ID,b,top,g,green)).encode()).hexdigest();hit=CRAG_T.get(key)
+    for t in ([hit] if hit is not None else [])+list(range(400)):
         n={q:len(f) for q,f in k.f.items()};R_=carve_crag(k,b,top,g,green,t);m=rock_measure(R_);new={q:f[n[q]:] for q,f in k.f.items()}
         for q in k.f:del k.f[q][n[q]:]
         s=max(m[0]/BOXY,m[1]/OUTMAX,m[2]/GAPMAX);z=hanging(R_) if s<=1 else 0;z=z*3 if z else stacked(R_[5]) if s<=1 else 0;s=s if not z else 1.02+.05*z
         if best is None or s<best[0]:best=(s,R_,new)
-        if s<=1:break
+        if s<=1:
+            if hit!=t:CRAG_T[key]=t;_json.dump(CRAG_T,open(_CRAG,'w'))
+            break
     for q,f in best[2].items():k.f[q]+=f
     for _ in range(4):   # wajah tersembunyi yang ternyata masih terlihat dikembalikan
         z=holes(best[1])

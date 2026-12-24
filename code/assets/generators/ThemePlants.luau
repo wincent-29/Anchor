@@ -1,4 +1,5 @@
--- Perakit set tanaman tema (Hutan Berkabut: source/mist_forest.py, Ngarai Hijau: source/gorge_forest.py). Dijalankan di
+-- Perakit set tanaman tema (Hutan Berkabut: source/mist_forest.py, Ngarai Hijau: source/gorge_forest.py,
+-- Pine Forest: source/pine_forest.py, Birch Meadow: source/birch_meadow.py). Dijalankan di
 -- mode Edit pada Main Game, sesudah aset satu set
 -- dimasukkan ke Workspace dengan nama "PlantKit". Bukan skrip game.
 -- Hasil: ServerStorage.Assets.ThemePlants.<MistGiant, GorgeCanopy, ...>, pangkal tiap tanaman di titik asalnya.
@@ -27,6 +28,26 @@ local CENTERS = {
 	GorgeTreeFern_GorgeLeaf = Vector3.new(0.063, 2.6326, 0.0736),
 	GorgeTaro_GorgeLeaf = Vector3.new(0.1389, 1.9256, -0.158),
 	GorgeBush_GorgeLeaf = Vector3.new(0.0703, 1.8639, -0.2503),
+	PineTall_PineBark = Vector3.new(0.4509, 16.3117, -0.1015),
+	PineTall_PineLeaf = Vector3.new(0.1059, 24.4168, -0.05),
+	PineTwin_PineBark = Vector3.new(-0.2486, 13.055, -0.0862),
+	PineTwin_PineLeaf = Vector3.new(-0.1667, 19.3777, 0.1405),
+	PineYoung_PineBark = Vector3.new(0.0119, 8.0861, 0.2114),
+	PineYoung_PineLeaf = Vector3.new(0.0572, 9.3593, 0.1504),
+	PineBerry_PineLeaf = Vector3.new(0.2704, 0.6908, -0.3658),
+	PineGrass_PineLeaf = Vector3.new(0.3438, 1.7435, -0.5499),
+	PineLog_PineBark = Vector3.new(0.307, 1.811, -0.5096),
+	PineLog_PineLeaf = Vector3.new(0.307, 1.1708, 0.2288),
+	BirchClump_BirchBark = Vector3.new(0.0526, 8.5148, 0.8706),
+	BirchClump_BirchLeaf = Vector3.new(0.011, 11.5288, 0.9614),
+	BirchFlower_BirchLeaf = Vector3.new(-0.1853, 1.348, 0.0993),
+	BirchGrass_BirchLeaf = Vector3.new(0.4933, 1.6965, 0.122),
+	BirchOak_BirchBark = Vector3.new(0.553, 6.3921, -0.2196),
+	BirchOak_BirchLeaf = Vector3.new(0.6865, 10.4245, -0.1895),
+	BirchShrub_BirchBark = Vector3.new(-1.113, 1.1949, 0.2751),
+	BirchShrub_BirchLeaf = Vector3.new(-0.3096, 2.2389, -0.0106),
+	BirchTall_BirchBark = Vector3.new(0.1659, 11.3397, 0.3244),
+	BirchTall_BirchLeaf = Vector3.new(0.2262, 16.4028, 0.1073),
 }
 
 local kit = assert(workspace:FindFirstChild("PlantKit"), "Masukkan aset PlantKit ke Workspace dulu")

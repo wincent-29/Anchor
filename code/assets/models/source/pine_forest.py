@@ -52,25 +52,28 @@ def roots(k,n,q,w,seed=0,y=1.1):
     for i in range(n):a=2*math.pi*i/n+seed+k.r.uniform(-.25,.25);R=q*k.r.uniform(.8,1.2);tube(k,[pol(a,w*.6,y),pol(a,R*.48,y*.42),pol(a+.12,R*.8,.02),pol(a+.2,R,-.7)],(w,w*.8,w*.55,w*.35),6,cap=False)
 def stub(k,p,a,L,w,up=.25,bend=.2):   # dahan mati yang patah: tipis, berbelok, ujungnya tumpul
     d=pol(a);e=pol(a+1.5);p=V(p);tube(k,[p-d*.2,p+d*L*.38+UP*L*up*.18+e*L*bend*.12,p+d*L*.72+e*L*bend*.5+UP*L*up*.62,p+d*L+e*L*bend+UP*L*up*1.05],(w,w*.72,w*.55,w*.38),6)
-# ---------- 1. pinus tegak: batang bawah terbuka, lapisan dahan renggang yang menyempit ----------
+# ---------- 1. pinus tegak (+-36 stud): batang bawah terbuka, lapisan dahan renggang yang menyempit ----------
 def tall():
-    k=K('PineTall',13);r=k.r;ax=lambda y:V((.35*math.sin(y*.13),y,.30*math.sin(y*.10+.8)-.21));Y=(-.9,.6,2.2,6,11,17,23,28.6)
-    tube(k,[ax(y) for y in Y],(1.75,1.35,1.08,.96,.84,.62,.38,.12),10,ridge=.05);roots(k,5,2.7,.62,.3)
-    T=((12.4,5.8,1.5,.55,5),(15.8,6.5,1.7,.60,6),(19.2,5.6,1.6,.55,5),(22.3,4.5,1.5,.50,5),(25.0,3.4,1.3,.42,5),(27.2,2.2,1.0,.3,5))
-    for i,(y,R,h,d,n) in enumerate(T):tier(k,ax(y)+pol(i*2.1,.28),R,h,d,n,i*.83,.75,.78,limb=(.36,.38,.32,.26,.20,0)[i],vary=.22,mix=.55,tuft=.50,root=ax(y-2.0))
-    crown(k,ax(28.2),2.1,5,.6,.5)
-    for y,a,L in((5.6,.7,1.5),(7.6,3.4,2.4),(9.4,5.1,1.7),(10.6,1.9,2.6)):stub(k,ax(y)+pol(a,.75),a,L,.20)
+    k=K('PineTall',13);r=k.r;ax=lambda y:V((.35*math.sin(y*.11),y,.30*math.sin(y*.085+.8)-.21));Y=(-.9,.6,2.4,7,13,20,27,33.6)
+    tube(k,[ax(y) for y in Y],(1.90,1.48,1.20,1.07,.94,.70,.42,.13),10,ridge=.05);roots(k,5,2.9,.67,.3)
+    T=((14.4,6.2,1.6,.60,5),(17.9,7.0,1.85,.65,6),(21.4,6.2,1.75,.60,6),(24.7,5.2,1.65,.55,5),(27.7,4.1,1.5,.48,5),(30.3,3.0,1.3,.40,5),(32.4,1.95,1.0,.3,5))
+    for i,(y,R,h,d,n) in enumerate(T):tier(k,ax(y)+pol(i*2.1,.28),R,h,d,n,i*.83,.75,.78,limb=(.40,.42,.36,.30,.24,.16,0)[i],vary=.22,mix=.55,tuft=.50,root=ax(y-2.2))
+    crown(k,ax(33.2),2.2,5,.6,.5)
+    for y,a,L in((6.2,.7,1.6),(8.6,3.4,2.5),(10.8,5.1,1.8),(12.2,1.9,2.7)):stub(k,ax(y)+pol(a,.82),a,L,.21)
     k.done()
-# ---------- 2. pinus bengkok angin laut: batang menyapu ke +X, tajuk pipih berlapis di sisi bawah angin ----------
-def wind():
-    k=K('PineWind',28);r=k.r;C=[(0,-.9,0),(-.15,.8,0),(.2,3.2,.1),(1.3,6.4,.3),(3.4,9.6,.3),(6.2,12.4,.0),(8.5,14.5,-.3),(9.7,18.0,-.9)];tube(k,C,(1.95,1.45,1.22,1.08,.92,.72,.52,.28),10,ridge=.08)
-    for a,q in((2.5,4.2),(3.6,4.4),(3.05,3.0),(.6,2.5),(5.5,2.6)):tube(k,[pol(a,.7,1.5),pol(a,q*.45,.75),pol(a+.1,q*.8,.08),pol(a+.15,q,-.8)],(.72,.58,.42,.28),6,cap=False)   # akar penahan di sisi datangnya angin
-    W_=V((.62,.02,0));flat=lambda R:(lambda a:R*(1+.30*math.cos(a)))
-    for c,R,h,d,n in(((5.4,10.2,3.8),3.7,1.0,.45,6),((7.4,11.8,-3.7),3.9,1.0,.45,6),((3.9,14.6,.6),3.7,1.15,.50,7),((10.6,14.4,2.9),3.9,1.05,.45,6),((9.6,18.0,-.9),4.4,1.2,.55,7)):
-        tier(k,c,flat(R),h,d,n,r.uniform(0,1),.22,.80,sweep=W_,vary=.14,mix=.60,reach=1.08,tuft=.44)
-    for A,B,w in(((2.6,8.4,.3),(6.4,10.0,4.2),.50),((4.4,10.6,.2),(8.6,11.6,-4.0),.50),((3.1,9.2,.3),(3.8,14.5,.6),.50),((7.4,13.4,-.1),(11.6,14.2,3.2),.42)):
-        A,B=V(A),V(B);tube(k,[A,A.lerp(B,.5)+V((-.25,-.35,0)),B],(w,w*.8,w*.5),7,cap=False)
-    for p,a,L,up in(((-.1,4.8,.2),3.3,2.2,.30),((.9,7.4,.6),2.7,3.0,.42),((2.2,9.4,.1),3.6,1.6,.75)):stub(k,p,a,L,.24,up,-.3)   # dahan mati di sisi angin
+# ---------- 2. pinus kembar: satu pangkal bercabang dua, tiap batang tegak dengan tajuk membulat berongga ----------
+def twin():
+    k=K('PineTwin',28);r=k.r
+    A=[(0,-.9,0),(0,.7,0),(-.05,3.2,0),(-.75,6.4,.1),(-2.9,10.2,.5),(-4.6,15.0,.7),(-4.95,20.5,.6),(-4.7,27.0,.4)]
+    B=[(.15,2.6,0),(1.0,6.2,-.15),(3.1,9.4,-.6),(4.9,13.2,-.9),(5.25,17.6,-.8),(5.0,21.8,-.5)]
+    tube(k,A,(2.15,1.70,1.45,1.12,.94,.80,.62,.20),10,ridge=.07);tube(k,B,(1.05,1.02,.88,.74,.56,.18),9,ridge=.06,cap=False);roots(k,6,3.2,.72,.2)
+    # tajuk = kubah: lapisan tengah paling lebar, puncaknya tumpul (pinus tegak meruncing)
+    for q,((x,y,z),S,L) in enumerate((((-4.9,18.9,.6),1.0,((0,3.9,1.3),(2.3,5.8,1.7),(4.8,5.3,1.9),(7.1,3.3,1.7))),((5.2,14.7,-.8),.92,((0,3.7,1.3),(2.3,5.5,1.7),(4.7,5.0,1.9),(6.9,3.1,1.7))))):
+        for i,(dy,R,h) in enumerate(L):tier(k,(x+.1*math.sin(i*2),y+dy*S,z+.1*math.cos(i*2)),R*S,h*S,.35 if i else .1,6 if i in(1,2) else 5,i*.9+q,.35,.80,limb=(.30,.30,.24,0)[i],vary=.18,mix=.60,reach=1.08,tuft=.52,root=(x,y+dy*S-1.9,z))
+    # dua gumpal rendah di dahan samping, berlawanan arah supaya pohonnya seimbang dan ada rongga di tengah
+    for P,c,R,w in((((-3.3,11.6,.6),(-5.3,13.0,2.8),(-6.6,14.2,4.6)),(-6.7,14.4,4.7),2.7,.42),(((3.6,10.4,-.7),(5.6,10.7,-3.0),(6.9,11.3,-4.8)),(7.0,11.5,-4.9),2.5,.40)):
+        tube(k,[V(p) for p in P],(w,w*.78,w*.45),7,cap=False);tier(k,c,R,1.35,.3,5,R,.30,.82,vary=.16,mix=.6,reach=1.08,tuft=.54)
+    for p,a,L in(((-1.9,8.8,.4),3.3,1.9),((3.3,10.0,-.7),.3,1.7),((-4.65,16.2,.7),.9,1.5)):stub(k,p,a,L,.22)
     k.done()
 # ---------- 3. pinus muda: kerucut rapat sampai dekat tanah ----------
 def young():
@@ -139,7 +142,7 @@ def log():
     for x,z,n in((-2.9,1.5,4),(.2,-1.5,4)):
         for i in range(n):a=1.57*i+x;h=1.5*r.uniform(.8,1.1);p=V((x,-.12,z))+pol(a,.12);bough(k,[p,p+pol(a,h*.16)+UP*h*.55,p+pol(a,h*.5)+UP*h*.95],h*.5,pol(a+math.pi/2),.22,GRASS,pol(a),.105)
     k.done()
-tall();wind();young();berry();tussock();log()
+tall();twin();young();berry();tussock();log()
 exec(SRC[SRC.index('def shade('):SRC.index('for o in bpy.data.objects:\n')])   # arah cahaya tajuk
 def layers(P):   # terang di atas & luar tiap lapisan, teduh di bawahnya
     def f(p):c=min(P,key=lambda q:abs(p.y-q.y)*2.2+((p.x-q.x)**2+(p.z-q.z)**2)**.5*.5);d=p-c;y=d.y+.9;d.y=0;return (d.normalized()*.62+UP*max(.12,.40+.45*y)).normalized()
@@ -156,9 +159,9 @@ if MODE in('shot','side'):
     S0=SRC[SRC.index("    def put("):SRC.index("    put('PineGiant'")];exec('if 1:\n'+S0)
     bpy.context.scene.cycles.transparent_max_bounces=64   # bawaan 8: lembar alpha yang menumpuk dirender hitam pekat
     if MODE=='shot':
-        put('PineTall',-22,0,.3);put('PineWind',-5,0,.0);put('PineYoung',22,0,.1);man(-15,-6);man(15,-6)
+        put('PineTall',-23,0,.3);put('PineTwin',-3,0,.0);put('PineYoung',22,0,.1);man(-15,-6);man(15,-6)
         put('PineBerry',-9,-70,.4);put('PineGrass',-.6,-70);put('PineLog',9,-70,.35);man(3.4,-67)
-        shots('pine_',[((0,13,-92),(0,14.5,0),42),((1.6,8.0,-97),(1.6,2.2,-70),35),((-12,6,-38),(-21,18,0),26),((10,6,-32),(3,12,0),30)],res=(1100,620),sun=(.75,-.35,3.3))
+        shots('pine_',[((0,15,-104),(0,17,0),42),((1.6,8.0,-97),(1.6,2.2,-70),35),((-12,6,-44),(-22,20,0),26),((12,6,-40),(-3,16,0),28)],res=(1100,620),sun=(.75,-.35,3.3))
     else:   # satu tanaman dari empat arah + bawah tajuk + dekat
         n=AV[3];put(n,0,0);lo=min(v.co.z for o in O[n] for v in o.data.vertices);H=max(v.co.z for o in O[n] for v in o.data.vertices);X=max(abs(v.co.x)+abs(v.co.y) for o in O[n] for v in o.data.vertices);S=max(H,X*.9);man(S*.42,S*.42);cx=sum(i_[o.name]['center'][0] for o in O[n])/len(O[n]);d=S*1.55
         C=[((cx+d*math.sin(a),H*.55,-d*math.cos(a)),(cx,H*.48,0),34) for a in(0,1.571,3.142,4.712)]+[((cx+S*.16,min(4.5,H*1.3),-S*.30),(cx,H*.62 if H>8 else H*.3,0),24),((cx-S*.5,H*.8,-S*.5),(cx,H*.62,0),36)]

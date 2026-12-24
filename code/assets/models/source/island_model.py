@@ -1,5 +1,5 @@
 # Model pulau Main Game dari Config/Plans/<Nama>Plan (dipakai semua pulau; aturan: vault Island_SOP bagian 4).
-# Jalankan: blender --background --python island_model.py -- <folder keluar> <folder kerja: *.py + tex2/> <folder Config> <Id prefab> <Nama plan> [shot|check]
+# Jalankan: blender --background --python island_model.py -- <folder keluar> <folder kerja: *.py + tex2/> <folder Config> <Id prefab> <Nama plan> [shot|check|around] (around = 8 arah dari geladak kapal, Island_SOP 2.3)
 # Koordinat = relatif pusat permukaan tanah pulau. Balok plan tetap menjadi kolisi & inti yang terlihat (World/PlanCore);
 # mesh membungkusnya. Pasang di Studio: assets/generators/Island.luau.
 import sys; AV=sys.argv[sys.argv.index('--')+1:]; sys.path.insert(0,AV[1])
@@ -314,11 +314,11 @@ for b in BL:
     BOX.append(game_box('inti:'+b['Name'],[p[0],p[1]+q[1]/2-(C['RampDrop'] if sh else 0),p[2]],(q[0]-2*IN,q[1],q[2]) if sh else [t-2*IN for t in q],b.get('Yaw'),bool(sh)))
 bpy.context.view_layer.update()
 hard=[o for o in bpy.data.objects if o.type=='MESH' and o.name in bpy.context.scene.objects and not o.name.endswith('_Fronds') and not (o.name.endswith('_Bark') and o.name.startswith('Palm'))]
-if MODE!='shot':
+if MODE not in('shot','around'):
     bad=zcheck(hard,BOX,stop=False);bad=rock_check() or bad
     if bad or MODE=='check':sys.exit('PEMERIKSAAN '+('GAGAL' if bad else 'LOLOS'))
 mine=[o for o in bpy.context.scene.objects if o.type=='MESH']
-if MODE=='shot':   # pratinjau dengan tanaman, Beacon, dan laut
+if MODE in('shot','around'):   # pratinjau dengan tanaman, Beacon, dan laut
     def put(objs,p,yaw,s):
         for o in objs:
             c=bpy.data.objects.new('t',o.data);bpy.context.scene.collection.objects.link(c);c.matrix_world=Matrix.Translation((p[0],-p[2],p[1]))@Matrix.Rotation(math.radians(yaw or 0),4,'Z')@Matrix.Scale(s or 1,4)@o.matrix_world
@@ -335,6 +335,12 @@ if MODE=='shot':   # pratinjau dengan tanaman, Beacon, dan laut
         for i in os.environ['ROCKS'].split(','):
             _,b,FL,top,*_f=ROCKS[int(i)];c=V((b['Position'][0],FL,b['Position'][2]));h=top-FL;d=V((-c.x,0,-c.z)).normalized() if c.length>30 else V((.7,0,-.7));d=Matrix.Rotation(.5,3,'Y')@d;q=c+d*(h*1.25+max(b['Size'][0],b['Size'][2])*.9);cam_.append(((q.x,FL+h*.62+1,q.z),(c.x,FL+h*.42,c.z),24))
         globals().get('_shots',shots)(NAME+'_rock',cam_,water=-4,res=(640,420));sys.exit()
+    if MODE=='around':   # 0 = -Z, 90 = +X, ...; kamera 12 stud di atas tanah, 55 stud dari tepi
+        A_=[]
+        for a in range(0,360,45):
+            q=math.radians(a);d=V((math.sin(q),0,-math.cos(q)));e=min(GR[0]/2/max(abs(d.x),1e-6),GR[2]/2/max(abs(d.z),1e-6))+20;c=d*(e+55);A_.append(((c.x,12,c.z),(0,12,0),22))
+        shots(NAME+'_arah',A_,water=-4,res=(760,360))   # urut 0, 45, ... 315; sekali panggil supaya laut & matahari tidak menumpuk
+        sys.exit()
     shots(NAME+'_',V_ if len(AV)<7 else [V_[int(i)] for i in AV[6]],water=-4,res=(760,430));sys.exit()
 info_=info(mine);json.dump(info_,open(f'{SCR}/{NAME}.json','w'));print('PULAU',sum(q['tris'] for q in info_.values()),len(info_),{a:b['tris'] for a,b in info_.items()})
 for o in list(bpy.data.objects):

@@ -9,7 +9,8 @@ SLOPE = 2.0           # panjang tanjakan = tinggi x ini (26,6 derajat)
 GAP = 0.1             # permukaan sebidang yang saling menumpuk (World_Art_Rules 1.1)
 
 # Rentang ukuran tanaman tema (cetakannya sudah besar); selain ini memakai bawaan di cluster()
-SCALES = dict(MistFern=(.5, .9), MistMushroom=(.45, .95), MistMoss=(.6, 1.15))
+SCALES = dict(MistFern=(.5, .9), MistMushroom=(.45, .95), MistMoss=(.6, 1.15),
+              PineBerry=(.75, 1.2), PineGrass=(.7, 1.15), PineLog=(.8, 1.05), BirchGrass=(.75, 1.2), BirchFlower=(.7, 1.1), BirchShrub=(.7, 1.05))
 
 class Island:
     def __init__(s, width, depth): s.w, s.d, s.blocks, s.groups, s.decor = width, depth, [], {}, []; s.rng = random.Random(7)
@@ -91,7 +92,7 @@ class Island:
             for k in range(400, 0, -1):
                 rr = k*.35; x, z = math.cos(a)*rr*s.w/s.d, math.sin(a)*rr; h = s.height(x, z)
                 if h > -50: easy += h <= -1.5; total += 1; break
-        bad += s.traps() + s.unreachable()
+        bad += s.traps() + s.unreachable() + s.around()
         area = [(x, z) for x in range(-int(s.w/2), int(s.w/2), 2) for z in range(-int(s.d/2), int(s.d/2), 2)]
         hs = [s.height(x, z) for x, z in area]; low = sum(h < 2 for h in hs)/len(hs); high = sum(h > 8 for h in hs)/len(hs)
         print(f'balok {len(s.blocks)} | rendah {low:.0%} sedang {1-low-high:.0%} tinggi {high:.0%} | tepi air yang mudah dinaiki {easy/total:.0%}')
@@ -135,6 +136,47 @@ class Island:
                     if c in lost and abs(h[c]-h[(i, j)]) < 1: lost.discard(c); todo.append(c); group.append(c)
             i, j = group[len(group)//2]; out.append(f'AI tidak bisa ke sekitar ({i*step}, {j*step}), lantai {h[(i, j)]:.1f}, {len(group)*step*step} stud persegi')
         return out
+    # --- tanpa sisi belakang (user 2026-12-24, Island_SOP 2.3): kapal datang dari segala arah, jadi tiap arah diperiksa sama
+    def around(s, sides=12, wall=4, deck=12, off=45, monolith=22):
+        """Tiap arah datang: tepi mudah dinaiki >= 45%, tertutup dinding <= 45%, Beacon <= 13 detik; Beacon terlihat dari >= 10 arah."""
+        bx, by, bz = s.groups['Places']['Beacon']['Position']; bad, table, seen = [], [], 0
+        step = 2; walk = s.walk_from(bx, bz, step)
+        for k in range(sides):
+            mid = 360*k/sides; easy = blocked = rays = 0; best = 1e9
+            for t in range(-6, 7):   # 13 garis dari laut ke tengah pulau
+                a = math.radians(mid+t*360/sides/13); dx, dz = math.sin(a), -math.cos(a); r = 150; h = -99   # 0 = depan (-Z), 90 = +X
+                while r > 20 and s.height(dx*r, dz*r) < -50: r -= .5
+                rays += 1; edge = r; prev = s.height(dx*r, dz*r); easy += prev <= -1.5+1.6; stop = prev > .5
+                while r > edge-45 and not stop:   # dinding = naik > `wall` dalam 1,5 stud sebelum 45 stud ke dalam
+                    r -= 1.5; now = s.height(dx*r, dz*r); stop = now-prev > wall; prev = now
+                blocked += stop
+                for q in range(0, 16, 2): best = min(best, walk.get((round(dx*(edge-q)/step), round(dz*(edge-q)/step)), 1e9)+q)
+            a = math.radians(mid); r = 150; dx, dz = math.sin(a), -math.cos(a)
+            while r > 20 and s.height(dx*r, dz*r) < -50: r -= .5
+            ex, ez = dx*(r+off), dz*(r+off); clear = True; n = 160; ty = by+monolith*.6
+            for i in range(1, n-4):
+                u = i/n
+                if s.height(ex+(bx-ex)*u, ez+(bz-ez)*u) > deck+(ty-deck)*u: clear = False; break
+            seen += clear; sec = best/16
+            table.append(f'{mid:.0f}:naik {easy/rays:.0%} dinding {blocked/rays:.0%} {sec:.1f}dtk {"lihat" if clear else "TERTUTUP"}')
+            if easy/rays < .45: bad.append(f'arah {mid:.0f}: tepi yang mudah dinaiki hanya {easy/rays:.0%}')
+            if blocked/rays > .45: bad.append(f'arah {mid:.0f}: {blocked/rays:.0%} tertutup dinding, terasa seperti sisi belakang')
+            if sec > 13: bad.append(f'arah {mid:.0f}: {sec:.1f} detik jalan ke Beacon')
+        if seen < sides-2: bad.append(f'Beacon hanya terlihat dari {seen} dari {sides} arah laut')
+        print('ARAH (0 = -Z, 90 = +X) '+' | '.join(table)); return bad
+    def walk_from(s, x, z, step=2, up=1.05):
+        """Jarak jalan kaki (stud) dari tiap titik kisi ke (x, z), aturan langkah sama dengan unreachable()."""
+        import heapq
+        nx, nz = int((s.w/2+25)/step), int((s.d/2+25)/step)
+        h = {(i, j): s.height(i*step, j*step) for i in range(-nx, nx+1) for j in range(-nz, nz+1)}
+        o = (round(x/step), round(z/step)); far = {o: 0}; todo = [(0, o)]
+        while todo:
+            d, (i, j) = heapq.heappop(todo)
+            if d > far[(i, j)]: continue
+            for u, v in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+                c = (i+u, j+v); e = d+step*math.hypot(u, v)
+                if h.get(c, -99) > -50 and abs(h[c]-h[(i, j)]) <= up*math.hypot(u, v) and e < far.get(c, 1e9): far[c] = e; heapq.heappush(todo, (e, c))
+        return far
     def overlap(s, a, b):
         for n in range(-9, 10):
             for m in range(-9, 10):

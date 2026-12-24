@@ -70,7 +70,7 @@ Kapal bisa datang dari mana saja, jadi **tiap arah harus terasa seperti arah dep
 - **Ukuran untuk kapal awal:** bawah lengkungan `≥ 35` stud di atas laut (tiang 29,5), alur `≥ 40` stud dengan dasar `< -4,5`, laguna `≥ 110 × 130`. **Hitung ulang bila ada kapal pemain yang lebih besar.** Lebar alur dicetak `island_foot_hollow.py`.
 - **Pantainya satu tingkat (0)** lalu melandai ke air lewat dasar lautnya. Lempeng -1 / -2 di pulau sebesar ini terbaca ubin.
 - **Dua lantai** (atap batu, lorong, jembatan) bernama `Overhead`; pemeriksanya di `tools/island_corsairs_hollow.py` (`report`), bukan `check()`.
-- **Tebing besar:** bongkah pahat disatukan dengan remesh voxel lalu disusutkan (`cliffs()`). Boolean + susut melipat permukaan (terukur 26%), jangan dipakai.
+- **Tebing besar & teknik lainnya:** bagian 7.
 
 ### 2.2 Tanjakan: Undakan Alami Tak Rata (user 2026-12-24, wajib)
 - **Bentuk:** pijakan pendek bergaya balok teras, tinggi ±0,8 stud, sudutnya patah, atasnya sedikit miring. Lebar, arah, dan maju-mundurnya berbeda-beda. Bahannya campur: rumput dan batu; di kaki yang mulai dari pantai juga pasir.
@@ -186,3 +186,57 @@ Beda dari pulau sebelumnya:
 | Jumlah musuh Tipe 2 & 3 | Config masih 2–4 dan 4–6 |
 
 Layout polos tetap bisa dibuat dan dijalani sebelum kode ini ada.
+
+## 7. Teknik Denah Rumit (dari Corsair's Hollow, 2026-12-24)
+> Dicatat atas permintaan user untuk merevisi pulau lain jadi lebih kompleks. Hasil pulau contohnya dinilai user "sudah sangat bagus". Contoh jadi: panel DEV → ISLAND SHOWCASE → Corsair's Hollow. Aturan laguna: 2.4. Tanjakan bukit: 2.2. Rasa acuannya: [[Ref_World_Hidden_Lagoon]].
+
+### 7.1 Yang Membuatnya Terasa Kompleks
+1. **Ruang yang ditemukan, bukan langsung terlihat.** Dari laut tampak gunung batu; ruang utamanya baru terbuka setelah lewat celah, lorong, atau lengkungan.
+2. **Lantai bertumpuk.** Orang bisa berada di bawah dan di atas tempat yang sama: atap batu, jembatan, lorong.
+3. **Beberapa massa besar dengan ruang di antaranya,** bukan satu bukit utuh. Tiap massa punya jalan naik sendiri, dan semuanya bertemu di atas.
+4. **Tujuan terlihat sejak masuk,** tetapi jalannya memutar.
+5. **Beda tinggi berani:** 3,6 / 17 / 29,5 / 42 / 58. Teras rendah dulu di dekat pantai, tebing tinggi baru sesudahnya, jadi dari laut tidak terasa seperti tembok.
+6. **Simetri dipecah:** tiap massa digeser sendiri, susunan terasnya bergiliran, ditambah semenanjung.
+
+### 7.2 Teknik & Letak Kodenya
+| Teknik | Cara | Kode | Bisa dipakai pulau lain? |
+|---|---|---|---|
+| Tanjakan jadi bukit | `I.flank(b)`, lalu `I.shrub()` di akhir | `island_kit.py`, `natural_slope.py` | **Ya, sudah bersama** |
+| Tinggi bongkah bukit tidak berkedip | otomatis saat bongkah ditaruh | `settle()` di `natural_slope.py` | **Ya, sudah bersama** |
+| Denah kutub (arah + jarak dari pusat) | `ring(az, r0, r1, lebar, tinggi)` | `tools/island_corsairs_hollow.py` | Pindahkan dulu |
+| Titik isi mencari tempat datar terdekat | `at(...)` | sama | Pindahkan dulu |
+| Pemeriksa dua lantai (jalur musuh, tempat terjebak, 12 arah laut) & peta gambar | `report()`, `draw()` lewat `--map` | sama | Pindahkan dulu |
+| Tebing utuh dari bongkah condong | `cliffs()` | `source/island_extra_CorsairsHollow.py` | Pindahkan dulu |
+| Lengkungan & atap batu yang menebal ke dinding | bagian `over` di `cliffs()`; balok bernama `Overhead` | sama | Pindahkan dulu |
+| Rumput setingkat menyatu | `lawns()` | sama | Pindahkan dulu |
+| Sulur mengikuti lekuk tebing | `vines()`, bahan `Foliage` (tekstur Fortress, hanya untuk tema tropis) | sama | Pindahkan dulu |
+| Pantai melandai tanpa lempeng, buih mengikuti garis pantai | `island_foot_hollow.py` + `IslandPlansConfig.Coasts` | sama | Baru untuk pulau `Hollow` |
+
+**"Pindahkan dulu"** *(AI)*: saat dipakai pulau kedua, jadikan modul bersama (`source/cliff_kit.py`, dan ke `island_kit.py`), jangan disalin. Sesudahnya Corsair's Hollow wajib tetap lolos `check`.
+
+### 7.3 Resep Tebing
+1. Balok `Terrace` & `Overhead` setinggi `≥ 17` dianggap satu massa; balok kolisinya ikut jadi inti, jadi mesh tidak pernah lebih kecil daripada kolisi.
+2. Di sepanjang tepinya ditaruh bongkah pahat selebar 16–29 stud, condong 4–9° di tebing tinggi dan 1–4° di tebing rendah.
+3. Tebing `> 15` stud mendapat "alis": bongkah kedua yang menonjol di atas kepala. Setinggi pemain muka batunya tetap hampir rata dengan kolisi.
+4. Puncak bongkah dipotong 1,2 stud di bawah rumput supaya batu tidak menyembul di lantai.
+5. Semuanya disatukan: **remesh voxel 0,8 → decimate ke anggaran segitiga** (30 ribu untuk pulau 540 × 520). Hasilnya disimpan, jadi render berikutnya cepat.
+
+### 7.4 Jebakan
+- **Boolean lalu decimate melipat permukaan** (terukur 26% sampel); gambarnya tampak bagus tetapi berkedip di game. Remesh voxel: 0%.
+- **Penghalang `NoStand`** setinggi 40 stud bisa menembus lantai di atasnya; `IslandLayout.headroom` sudah memotongnya.
+- **Tekstur `GorgeLeaf` tampil kelabu** di seluruh Studio pada 2026-12-24, termasuk di Verdant Gorge. Cek lagi sebelum memakainya.
+- **Tekstur baru dari dalam `.glb`** sempat kelabu. Unggah gambarnya sebagai Image, lalu tunggu statusnya `Approved`.
+- **`check()` di `island_kit.py` belum mengenal lereng `Flank`** yang curam, jadi bisa melaporkannya tak terjangkau. `report()` sudah mengecualikannya; buktinya tetap jalur asli di Play.
+- **Titik uji di balik dinding** terbaca gagal. Periksa letaknya sebelum mengubah denah.
+
+### 7.5 Biaya & Batas
+- Corsair's Hollow: 104 ribu segitiga + 20 ribu dasar laut; bukitnya saja ±21 ribu. **Belum dites di HP**, dan Tipe 2 yang ada sudah 83–97 ribu, jadi tambahan bentuk harus dibayar dengan pengurangan di tempat lain *(AI: target tidak melebihi 100 ribu)*.
+- Bangunan, titik isi, misi, dan quest pulau lama punya kontrak letak ([[Island_Quests]]). Mengubah bentuk berarti memeriksa ulang semua titiknya.
+
+### 7.6 Merevisi Pulau Lama & Membandingkan *(AI)*
+1. **Baca dulu geseran user** di `Workspace.Design` ([[Rojo_and_MCP_Workflow]] 5). Menjalankan ulang skrip denah menghapusnya.
+2. **Simpan versi lamanya** sebagai entri `WorldConfig.Map.References` dengan Id & nama sendiri (mis. `..._Old`): Plan, model, dan warnanya. Dua versi lalu bisa dibuka bergantian di showcase, tanpa ikut diundi.
+3. Pertahankan tema, ukuran, bangunan utama, dan ide permainannya; yang diubah bentuk tanahnya. Pilih **1–2 teknik per pulau** supaya "sedikit lebih kompleks", dan tiap pulau mendapat teknik berbeda.
+4. Kirim ringkasan denah ke user, tunggu persetujuan, baru dibuat.
+5. Bandingkan dengan gambar dari sudut yang sama (8 arah + setinggi mata), jumlah segitiga, detik pantai → Beacon, dan persen tertutup dinding.
+6. Setelah user memilih, hapus versi yang tidak dipakai.

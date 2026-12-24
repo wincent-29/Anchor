@@ -8,6 +8,9 @@ BOTTOM = -14          # kaki balok, jauh di bawah garis air
 SLOPE = 2.0           # panjang tanjakan = tinggi x ini (26,6 derajat)
 GAP = 0.1             # permukaan sebidang yang saling menumpuk (World_Art_Rules 1.1)
 
+# Rentang ukuran tanaman tema (cetakannya sudah besar); selain ini memakai bawaan di cluster()
+SCALES = dict(MistFern=(.5, .9), MistMushroom=(.45, .95), MistMoss=(.6, 1.15))
+
 class Island:
     def __init__(s, width, depth): s.w, s.d, s.blocks, s.groups, s.decor = width, depth, [], {}, []; s.rng = random.Random(7)
     def add(s, name, size, pos, shape=None, yaw=0, tone=None, label=None):
@@ -50,7 +53,7 @@ class Island:
             if not on or max(on, key=lambda b: b['Position'][1]+b['Size'][1]).get('Tone') != 'Grass' or any(b.get('Shape') and s.inside(px, pz, b, 5) for b in s.blocks): continue
             if any(s.inside(px, pz, b, 1.2) and b['Position'][1]+b['Size'][1] > h+.6 for b in s.solid()): continue   # tidak tumbuh di dalam batu
             if any(math.dist((px, pz), (v[0], v[2])) < 4.5 for v in spots) or any(math.dist((px, pz), (d['Position'][0], d['Position'][2])) < 2.6 for d in s.decor if not d['Name'].startswith('AO_Palm')): continue
-            name = names[done % len(names)]; s.plant(name, px, pz, s.rng.uniform(.7, 1.2) if name == 'AO_TropicalBush' else s.rng.uniform(1, 1.5)); done += 1
+            name = names[done % len(names)]; s.plant(name, px, pz, s.rng.uniform(*SCALES.get(name, (.7, 1.2) if name == 'AO_TropicalBush' else (1, 1.5)))); done += 1
     # --- pemeriksaan
     @staticmethod
     def inside(x, z, r, pad=0):

@@ -312,12 +312,7 @@ if MODE=='shot':   # pratinjau dengan tanaman, Beacon, dan laut
         for o in objs:
             c=bpy.data.objects.new('t',o.data);bpy.context.scene.collection.objects.link(c);c.matrix_world=Matrix.Translation((p[0],-p[2],p[1]))@Matrix.Rotation(math.radians(yaw or 0),4,'Z')@Matrix.Scale(s or 1,4)@o.matrix_world
     T={n:[o for o in lib(n,{f for f in ('Palm_Fronds','Palm_TrunkAndCoconuts','Bush_LeavesAndFlowers','Bush_FoliageCore')}).values()] for n in('AO_PalmTall','AO_TropicalBush')};T['PlantFern']=list(lib('Fortress',('PlantFern_Foliage',)).values())
-    if TH:   # AO_MistTree = AO_CanopyTree yang lebih tinggi & gelap (generators/Island.luau)
-        T['AO_MistTree']=list(lib('AO_CanopyTree',('Tree_FoliageCore','Tree_LeafBranches','Tree_TrunkAndBranches')).values())
-        for o in T['AO_MistTree']:
-            o.data.transform(Matrix.Diagonal((.95,.95,1.13,1)))
-            for m in o.data.materials:
-                nt=m.node_tree;b=nt.nodes['Principled BSDF'];l=b.inputs['Base Color'].links[0].from_socket;mx=nt.nodes.new('ShaderNodeMix');mx.data_type='RGBA';mx.blend_type='MULTIPLY';mx.inputs[0].default_value=1;mx.inputs[7].default_value=(.36,.42,.38,1);nt.links.new(l,mx.inputs[6]);nt.links.new(mx.outputs[2],b.inputs['Base Color'])
+    for o in lib('MistForest',[f'Mist{n}_Mist{g}' for n in('Giant','Stilt','Snag','Fern','Mushroom','Moss') for g in('Bark','Leaf')]).values():T.setdefault(o.name.split('_')[0],[]).append(o)
     for d in PLAN['Decor']:put(T[d['Name']],d['Position'],d.get('Yaw'),d.get('Scale'))
     put(lib('Monolith',('MonolithStone',)).values(),BEACON,0,1)
     print('TRIS',sum(len(o.data.polygons) for o in mine),{o.name:len(o.data.polygons) for o in mine})

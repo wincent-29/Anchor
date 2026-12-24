@@ -53,11 +53,19 @@ I.points('Enemy','E',[(-10,3,2),(9,3,4),(-1,3,-7),(6,3,-6),(9,3,12),(-7,3,13), (
 I.points('Tool','T',[(26,3,24),(-60,7,-22),(-36,11,60),(32,15,40),(66,6,6)])
 I.points('Container','C',[(-38,.5,-56),(8,.7,-60),(44,.6,-60),(26,3,-20),(-26,3,18),(-44,7,16),(-62,7,0),(-50,11,48),(2,15,42),(54,6,-14),(60,.55,25),(-62,.5,42)])
 I.points('Mark','M',[(-27,3,-20),(27,3,14),(67,.55,25)])
+# susunan tanaman bawah berganti tiap kelompok, supaya tidak berulang
+PLANTS=(('MistFern','MistMoss','MistFern'),('MistMushroom','MistFern','MistMoss'),('MistFern','MistFern','MistMushroom'),('MistMoss','MistFern','MistMoss','MistMushroom'))
 for x,z,r,n in ((-22,-4,7,4),(20,-14,6,4),(22,22,6,3),(-20,20,7,3),(-60,-8,7,5),(-57,15,6,4),(-40,-10,5,2),(-38,54,8,5),(-20,58,6,3),(16,52,8,5),(34,54,5,3),(-54,-56,9,6),(50,-54,9,6),(8,-58,7,3),(64,-10,7,5),(64,29,7,4),(-64,50,8,6),(-22,72,8,4),(16,74,8,4),(-77,-40,7,4),(52,74,7,3)):
-    I.cluster(x,z,r,n,('PlantFern','PlantFern','AO_TropicalBush'))
+    I.cluster(x,z,r,n,PLANTS[int(abs(x*7+z))%len(PLANTS)])
 WOOD=[b for b in I.blocks if b['Name'] in('Root','LowRoot','Stump','LogRoof','LogWall')]   # tanaman tidak tumbuh di atas kayu (mesh-nya bulat: tanamannya melayang)
 I.decor[:]=[d for d in I.decor if not any(I.inside(d['Position'][0],d['Position'][2],b,1.2) for b in WOOD)]
-# pohon jadi (kanopi gelap) berdiri di batang TreeTrunk; kotak daunnya hanya tampil di layout polos
-for b in [b for b in I.blocks if b['Name']=='TreeTrunk']:
-    x,y,z=b['Position']; I.decor.append(dict(Name='AO_MistTree',Position=(x,y+.45,z),Yaw=(b.get('Yaw',0)*7)%360,Scale=round(b['Size'][1]*1.12/30,2)))
+# pohon jadi berdiri di batang TreeTrunk (urut seperti daftar pohon di atas); kotak daunnya hanya tampil di layout polos
+KIND=(('MistGiant',.92,20),('MistStilt',.95,200),('MistGiant',.86,130),('MistSnag',1.05,40),('MistGiant',1.0,250),('MistStilt',.88,330),('MistSnag',.92,170),('MistStilt',1.04,100),('MistSnag',.84,290))
+TRUNKS=[b for b in I.blocks if b['Name']=='TreeTrunk']; assert len(TRUNKS)==len(KIND)
+for b,(name,scale,yaw) in zip(TRUNKS,KIND):
+    x,y,z=b['Position']; w=dict(MistGiant=4.2,MistStilt=3.4,MistSnag=3)[name]*scale
+    if name=='MistStilt': b['Size']=(round(w,2),12,round(w,2))   # batangnya condong: kolisi tegaknya hanya sampai setinggi pemain
+    else: b['Size']=(round(w,2),b['Size'][1],round(w,2))
+    I.decor=[d for d in I.decor if (d['Position'][0]-x)**2+(d['Position'][2]-z)**2>(3.2 if name!='MistStilt' else 6)**2]   # tidak tumbuh di dalam akar
+    I.decor.append(dict(Name=name,Position=(x,y+.45,z),Yaw=yaw,Scale=scale))
 if not I.check() and '--write' in sys.argv: I.write('MossyHollow')

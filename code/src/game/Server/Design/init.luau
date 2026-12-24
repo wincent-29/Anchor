@@ -133,14 +133,15 @@ local function asset(name: string): Instance?
 	return assets and assets:FindFirstChild(name)
 end
 
--- Cetakan tanaman bersama (dipakai Fortress & semua pulau).
+-- Cetakan tanaman: kit bersama (Fortress.Decor) + set khusus tema (ThemePlants).
 local function decorTemplates(): { [string]: Model }
 	local templates = {}
 	local fortress = asset("Fortress")
-	local decor = fortress and fortress:FindFirstChild("Decor")
-	if decor then
-		for _, child in decor:GetChildren() do
-			templates[child.Name] = child :: Model
+	for _, holder in { fortress and fortress:FindFirstChild("Decor") or false, asset("ThemePlants") or false } do
+		for _, child in if holder then (holder :: Instance):GetChildren() else {} do
+			if child:IsA("Model") then
+				templates[child.Name] = child
+			end
 		end
 	end
 	return templates
@@ -178,7 +179,7 @@ local function addLook(target: Target, parent: Instance, hidden: { Instance })
 end
 
 -- Kolisi pohon kecil (balok "SmallPalm*" & "Tree*") dititipkan di pohon terdekat, supaya ikut saat pohonnya digeser.
-local HOSTED = { SmallPalm = "Palm", Tree = "Tree" } -- awalan balok -> potongan nama tanamannya
+local HOSTED = { SmallPalm = "Palm", Tree = "^Mist[GS]" } -- awalan balok -> potongan nama tanamannya
 local function hostTrees(plan: any, parts: { BasePart }, decor: Instance)
 	local host: Instance? = nil
 	for index, entry in plan.Blocks do

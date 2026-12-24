@@ -2,7 +2,7 @@
 -- Bagian bersama tempat yang punya layout (Config/Plans) DAN model final: Fortress & pulau.
 --   addCore(part, ramp, core, parent) : balok jadi kolisi tak terlihat + inti kecil yang terlihat di dalam mesh, supaya
 --     kamera tidak menembusnya. Inti tidak boleh sebidang dengan mesh (dicek source/*.py saat ekspor).
---   decorate(entries, templates, top, parent) : menyebar tanaman dari Plan.Decor.
+--   decorate(entries, holders, top, parent) : menyebar tanaman dari Plan.Decor; `holders` = tempat mencari cetakannya.
 
 export type Core = { Color: Color3, Inset: number, MinSize: number, RampDrop: number, Hidden: { [string]: boolean } }
 export type Decor = { Name: string, Position: Vector3, Yaw: number?, Scale: number? }
@@ -35,9 +35,12 @@ function PlanCore.addCore(part: BasePart, ramp: boolean, core: Core, parent: Ins
 	copy.Parent = parent
 end
 
-function PlanCore.decorate(entries: { Decor }, templates: Instance, top: CFrame, parent: Instance)
+function PlanCore.decorate(entries: { Decor }, holders: { Instance }, top: CFrame, parent: Instance)
 	for _, entry in entries do
-		local template = templates:FindFirstChild(entry.Name)
+		local template: Instance? = nil
+		for _, holder in holders do
+			template = template or holder:FindFirstChild(entry.Name)
+		end
 		if template and template:IsA("Model") then
 			local copy = template:Clone()
 			copy:ScaleTo(entry.Scale or 1)

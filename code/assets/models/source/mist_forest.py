@@ -59,10 +59,10 @@ def canopy(k,c,h,yaw,fringe=.62):   # satu lapis tajuk: inti padat + lembar daun
     gx,gz=max(2,round(h[0]*2/4.2)),max(2,round(h[2]*2/4.2));M=Matrix.Rotation(yaw,3,'Y')
     for i in range(gx):
         for j in range(gz):
-            q=V((((i+.5)/gx*2-1)*h[0]*.70+r.uniform(-.5,.5),h[1]+r.uniform(.12,.34),((j+.5)/gz*2-1)*h[2]*.70+r.uniform(-.5,.5)));a=r.uniform(0,6.3);d=pol(a);n_=(UP+pol(r.uniform(0,6.3),r.uniform(.03,.12))).normalized();e=n_.cross(d).normalized();card(k,c+M@q,e,n_.cross(e),5.2,5.2,MAT,UP)
+            q=V((((i+.5)/gx*2-1)*h[0]*.62+r.uniform(-.5,.5),h[1]+r.uniform(.24,.28)+.13*((i+j)%2),((j+.5)/gz*2-1)*h[2]*.62+r.uniform(-.5,.5)));a=r.uniform(0,6.3);d=pol(a);n_=(UP+pol(r.uniform(0,6.3),r.uniform(.03,.12))).normalized();e=n_.cross(d).normalized();card(k,c+M@q,e,n_.cross(e),5.2,5.2,MAT,UP)
 def moss(k,C,rad,n,L=(3,5.5)):   # lumut menggantung dari bawah dahan
     for i in range(n):
-        t=(i+.5)/n*(len(C)-1);j=min(int(t),len(C)-2);p=V(C[j]).lerp(V(C[j+1]),t-j);d=(V(C[j+1])-V(C[j]));d.y=0;d=(d if d.length>.1 else pol(k.r.uniform(0,6))).normalized();l=k.r.uniform(*L);card(k,p-UP*(l/2+rad*.4),d,UP,min(2.6,l*.62),l,HANG,d.cross(UP),k.r.random()<.5)
+        t=(i+.5)/n*(len(C)-1);j=min(int(t),len(C)-2);p=V(C[j]).lerp(V(C[j+1]),t-j);d=(V(C[j+1])-V(C[j]));d.y=0;d=(d if d.length>.1 else pol(k.r.uniform(0,6))).normalized();l=k.r.uniform(*L);card(k,p-UP*(l/2+rad*.4)+d.cross(UP)*(i%3-1)*.17,d,UP,min(2.6,l*.62),l,HANG,d.cross(UP),k.r.random()<.5)
 def cap_(k,c,rr,hh,tilt=0,ta=0,seg=12):   # topi jamur + bilah di bawahnya
     M=Matrix.Rotation(tilt,3,pol(ta));P=((0,hh),(.38,hh*.93),(.72,hh*.66),(.94,hh*.28),(1,0),(.90,-hh*.10));rows=[[V(c)+M@pol(2*math.pi*i/seg,q*rr,y) for i in range(seg)] for q,y in P[1:]];top=V(c)+M@V((0,hh,0))
     def u(q,i):return at(CAP,.5+.48*q*math.cos(2*math.pi*i/seg),.5+.48*q*math.sin(2*math.pi*i/seg))
@@ -156,6 +156,8 @@ if MODE=='shot':
     put('MistGiant',-27,0,.3);put('MistStilt',-2,0,.0);put('MistSnag',25,0,.2);man(-14,-5);man(12,-5)
     put('MistFern',-8.5,-70);put('MistMushroom',.5,-70);put('MistMoss',8.5,-70);man(4.6,-68)
     shots('mist_',[((0,13,-78),(0,15.5,0),32),((0,7,-95),(0,1.6,-70),36),((-14,6,-40),(-20,17,0),26)],res=(1100,620));sys.exit()
+exec(compile(open(f'{AV[1]}/zfight.py',encoding='utf8').read(),'zfight.py','exec'),globals())
+for q in O.values():zcheck(q)   # berhenti sebelum ekspor bila ada permukaan bertumpuk
 for n,q in O.items():   # satu kit; belum dipasang di game
     for o in q:o.data.name=o.name
 export('MistForest')

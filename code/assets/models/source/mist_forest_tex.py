@@ -26,7 +26,7 @@ out('MistBark_Color',C);normal('MistBark_Normal',soft(h+.10*fib,1.4),2.2);out('M
 # ---------- atlas daun ----------
 Q=2;N=1024*Q;F=Image.new('RGBA',(N,N),(0,0,0,0));D=ImageDraw.Draw(F)
 def col_(c,t):return tuple(int(min(255,max(0,q*t))) for q in c)+(255,)
-LEAF=[(64,104,66),(76,120,68),(56,92,64),(88,132,72),(70,112,58)];MOSS=[(92,128,54),(78,114,48),(112,144,64)];GREY=[(124,138,104),(108,124,92),(138,150,116)]
+LEAF=[(50,84,54),(59,96,55),(44,74,52),(69,106,57),(55,90,46)];MOSS=[(92,128,54),(78,114,48),(112,144,64)];GREY=[(84,98,66),(72,87,58),(97,109,74)]
 def leaf(x,y,a,s,c,w=.9):   # daun membulat, dua sisi beda terang
     ux,uy=math.cos(a),math.sin(a);P=lambda t,o:(x+ux*t*s-uy*o*s,y+uy*t*s+ux*o*s);sh=[(0,0),(.12,.62),(.35,.98),(.62,1),(.86,.66),(1,0)]
     for sg,t in((1,1.10),(-1,.86)):D.polygon([P(q,sg*o*w/2) for q,o in sh],fill=col_(c,t))
@@ -48,11 +48,12 @@ for i in range(n):
         a=-math.pi/2+sg*(1.32-.45*t);m_=8
         for j in range(m_):
             q=(j+.5)/m_;X=cx+math.cos(a)*s*q;Y=yy+math.sin(a)*s*q
-            for b in(-1,1):leaf(X,Y,a+b*.8,s*.17*(1-.6*q)+5*Q,(92,136,74) if b>0 else (76,118,68),.55)
+            for b in(-1,1):leaf(X,Y,a+b*.8,s*.17*(1-.6*q)+5*Q,(78,118,62) if b>0 else (63,100,57),.55)
         D.line([(cx,yy),(cx+math.cos(a)*s,yy+math.sin(a)*s)],fill=(96,118,70,255),width=2*Q)
 D.line([(cx,y0+20*Q),(cx,y1)],fill=(104,112,66,255),width=6*Q)
-for i in range(150):   # lumut gantung
-    X=(262+r.uniform(.05,.95)*244)*Q;L=r.uniform(.35,.97)*(1-.5*abs((X/Q-384)/122)**2)*490*Q;p=r.uniform(0,6);am=r.uniform(3,9)*Q;c=col_(r.choice(GREY),r.uniform(.7,1.1));W=r.uniform(3,7)*Q
+TUFT=[(.09,.55),(.21,.86),(.33,.62),(.45,.97),(.58,.70),(.70,.92),(.81,.52),(.92,.74)]   # berkas terpisah; kalau rata terbaca seperti kain
+for i in range(120):   # lumut gantung
+    tx,tl=TUFT[i%8];o=r.gauss(0,.022);X=(262+(tx+o)*244)*Q;L=tl*r.uniform(.55,1)*(1-min(.5,abs(o)*9))*490*Q;p=r.uniform(0,6);am=r.uniform(2,6)*Q;c=col_(r.choice(GREY),r.uniform(.65,1.12));W=r.uniform(3,6)*Q
     P=[(X+am*math.sin(j*.5+p),518*Q+L*j/16) for j in range(17)]
     for j in range(16):D.line(P[j:j+2],fill=c,width=max(2,int(W*(1-j/18))))
 D.rectangle([512*Q,512*Q,1024*Q,1024*Q],fill=(38,60,42,255))

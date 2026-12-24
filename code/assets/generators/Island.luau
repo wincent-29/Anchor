@@ -84,27 +84,6 @@ for _, source in kit:GetDescendants() do
 	part.Parent = model
 end
 
--- Pohon tema gelap = AO_CanopyTree yang lebih tinggi & gelap; mesh & teksturnya sama, jadi tidak ada unggahan baru.
-local templates = ServerStorage.Assets.Fortress.Decor
-if not templates:FindFirstChild("AO_MistTree") then
-	local STRETCH, TINT = Vector3.new(0.95, 1.13, 0.95), Color3.fromRGB(160, 172, 164)
-	local tree = templates.AO_CanopyTree:Clone()
-	tree.Name = "AO_MistTree"
-	local base = tree:GetPivot()
-	for _, part in tree:GetDescendants() do
-		if part:IsA("MeshPart") then
-			local offset = base:ToObjectSpace(part.CFrame)
-			part.Size *= STRETCH
-			part.CFrame = base * CFrame.new(offset.Position * STRETCH) * offset.Rotation
-			local surface = part:FindFirstChildOfClass("SurfaceAppearance")
-			if surface then
-				surface.Color = TINT
-			end
-		end
-	end
-	tree.Parent = templates
-end
-
 local old = ServerStorage.Assets:FindFirstChild(model.Name)
 if old then
 	old:Destroy()

@@ -39,7 +39,7 @@ local function decorate(model: Instance, top: CFrame)
 	for _, child in decor:GetChildren() do
 		child.Parent = templates
 	end
-	PlanCore.decorate(Plan.Decor, templates, top, decor)
+	PlanCore.decorate(Plan.Decor, { templates }, top, decor)
 	templates:Destroy()
 end
 

@@ -59,12 +59,19 @@ function IslandLayout.arrivalOffset(prefabId: string): Vector3?
 	return placeOf(prefabId, "Arrival")
 end
 
+-- Cetakan tanaman: kit tropis bersama (Fortress.Decor) + set khusus tema (ThemePlants, World_Art_Rules 4).
 local function addPlants(plan: any, top: CFrame, parent: Instance)
-	local nature = AssetStore.find("Fortress") -- cetakan tanaman bersama
-	local templates = nature and nature:FindFirstChild("Decor")
-	if templates then
-		PlanCore.decorate(plan.Decor, templates, top, parent)
+	local holders: { Instance } = {}
+	local shared = AssetStore.find("Fortress")
+	local decor = shared and shared:FindFirstChild("Decor")
+	if decor then
+		table.insert(holders, decor)
 	end
+	local themed = AssetStore.find("ThemePlants")
+	if themed then
+		table.insert(holders, themed)
+	end
+	PlanCore.decorate(plan.Decor, holders, top, parent)
 end
 
 local function addModel(model: Model, plan: any, top: CFrame, island: Model)

@@ -3,9 +3,9 @@
 import sys; sys.path.insert(0,'tools')
 from island_kit import Island
 I=Island(150,130); L='RockLight'
-# --- pantai: HANYA 4 tingkat pasir (LOW dekat air, MID, 0 = lantai pulau, BACK jalan belakang; beda <= 1,15 supaya musuh bisa lewat). Pelat setingkat
+# --- pantai: HANYA 4 tingkat pasir (LOW dekat air, MID, 0 = lantai pulau, BACK jalan belakang; beda <= 1,0 supaya musuh bisa lewat). Pelat setingkat
 # menyatu jadi satu hamparan di model, jadi jangan memberi tinggi sendiri-sendiri: hasilnya terbaca papan/ubin.
-LOW,MID,BACK=-2.0,-1.0,1.1
+LOW,MID,BACK=-2.0,-1.0,1.0
 for x,z,w,d,t,y in (
  (-50,-67,38,18,-1.0,6),(-14,-69,34,16,-2.1,-5),(20,-67,34,18,-.6,4),(52,-68,32,18,-1.7,-8),
  (-34,-80,24,13,-3.0,-11),(4,-79,22,12,-3.1,8),(38,-79,22,11,-2.8,-4),

@@ -4,6 +4,7 @@
 # terpotong, puncak menyempit), ditemani bongkah pendamping yang menembusnya & pecahan kecil di kaki.
 # Kolisinya tetap balok plan, jadi setinggi pemain mesh harus dekat dengan balok itu: rock_check() memeriksa keduanya.
 BOXY,OUTMAX,GAPMAX=.12,1.35,1.7   # bagian wajah lurus-sejajar balok; mesh menonjol / kurang dari kolisi (stud), setinggi pemain
+SKIP=[0]
 ROCKS=[]   # (nama, balok, wajah batu [(titik, normal)])
 def carve(planes,lim):   # irisan setengah-ruang (normal, titik) -> bmesh cembung
     bm=bmesh.new();bmesh.ops.create_cube(bm,size=2*lim)
@@ -24,7 +25,7 @@ def mass(r,hw,hd,y0,y1,head,flat,keep=()):   # bidang pahat satu bongkah; head =
         a=math.degrees(math.atan2((1,1,-1,-1)[i]*hd,(1,-1,-1,1)[i]*hw))+r.uniform(-12,12);P.append((dirv(a,r.uniform(4,20)),dirv(a,0)*(sup(a)*r.uniform(.88,.97))+V((0,piv,0))))
     n=4 if H<16 else 6;o=r.uniform(0,360)
     for i in range(n):   # bahu miring
-        a=o+360*i/n+r.uniform(-25,25);d=min(H*r.uniform(.12,.38),6) if not flat else r.uniform(.8,2.6);P.append((dirv(a,r.uniform(25,55)),dirv(a,0)*sup(a)*r.uniform(.74,.95)+V((0,y1-d,0))))
+        a=o+360*i/n+r.uniform(-25,25);d=min(H*r.uniform(.12,.38),6) if not flat else min(r.uniform(.8,2.6),H*.45);P.append((dirv(a,r.uniform(25,55)),dirv(a,0)*sup(a)*r.uniform(.74,.95)+V((0,y1-d,0))))
     a=r.uniform(0,360)   # satu rompalan besar: siluet tidak pernah simetris
     P.append((dirv(a,r.uniform(36,50)),dirv(a,0)*sup(a)*r.uniform(.72,.86)+V((0,y1-(min(H*r.uniform(.42,.55),9) if not flat else min(H*.3,4)),0))))
     P.append((dirv(a+r.uniform(130,230),90-(r.uniform(2,4) if flat else r.uniform(9,18))),V((0,y1,0))))
@@ -136,13 +137,20 @@ def carve_crag(k,b,top,g,green,attempt):   # satu balok plan -> satu gugus batu 
     for i in range(n):
         lo,hi=(cut[i]-.5)*L-(.9 if i else 0),(cut[i+1]-.5)*L+(.9 if i<n-1 else 0);c=V((0,0,0));c[ax]=(lo+hi)/2;h=[W/2,D/2];h[ax//2]=(hi-lo)/2
         full=i==keep or any(lo<=d[ax]<=hi for d in deco);cols.append((c,h[0],h[1],H if full else H*r.uniform(.78,.9)))
+    def grounded(c,s):   # pecahan harus menapak lantai yang sama; di bibir teras ia akan melayang
+        def on(w):return any(abs(q['Position'][1]+q['Size'][1]-FL)<.7 and all(abs(v)<e/2 for v,e in zip((rot(q.get('Yaw')).transposed()@(w-V(q['Position'])))[::2],q['Size'][::2])) for q in BL if q['Name'] in('Terrace','Fill','Pad','Shore')) or (abs(FL)<.7 and abs(w.x)<GR[0]/2 and abs(w.z)<GR[2]/2)
+        return all(on(R@c+o+V((x*s,0,z*s))) for x,z in((1,0),(-1,0),(0,1),(0,-1)))
+    low=H<2.5   # batu pijakan rendah: satu lempeng alami, puncaknya tetap bisa diinjak
+    if low:cols=[(V((0,0,0)),W/2,D/2,H)]
     J=[(mass(r,hw,hd,base-FL,h,min(H,7),green or bool(deco),[d+V((x,h+FL-o.y-d.y-.45,z))-c-V((0,FL-o.y,0)) for d in deco if abs(d.x-c.x)<=hw+.1 and abs(d.z-c.z)<=hd+.1 for x in(-1.1,1.1) for z in(-1.1,1.1)]),c,0,g,False,green or bool(deco)) for c,hw,hd,h in cols]
-    for q_ in range(1 if L<9 else 2):   # bongkah pendamping: lebih rendah, bersandar & menyembul dari sisi
+    if low:J=[(mass(r,W/2,D/2,base-FL,H,H,True),V((0,0,0)),0,g,True)]
+    for q_ in range(0 if low else 1 if L<9 else 2):   # bongkah pendamping: lebih rendah, bersandar & menyembul dari sisi
         a=r.uniform(0,360);q=dirv(a,0);h=H*r.uniform(.3,.58);s=S*r.uniform(.27,.38);m=1/max(abs(q.x)/(W/2),abs(q.z)/(D/2));J.append((mass(r,s,s*r.uniform(.75,1.1),base-FL,h,min(h,5),False),q*max(m-max(s*.7,s-.6),0),r.uniform(0,90),g))
     solid+=[(j[0],j[1],rot(j[2])) for j in J]
     for i,j in enumerate(J):emit(*j,me=i)
     for _ in range(3 if L<11 else 5):   # pecahan di kaki, setengah tertanam
         a=r.uniform(0,360);q=dirv(a,0);s=r.uniform(.6,1.2);m=1/max(abs(q.x)/(W/2),abs(q.z)/(D/2));c=q*(m+s*.45);w=R@c+o
+        if not grounded(c,s):SKIP[0]+=1;continue
         if any(z.get('Shape')=='Ramp' and all(abs(v)<=e/2+1.2 for v,e in zip((rot(z.get('Yaw')).transposed()@(w-V(z['Position'])))[::2],z['Size'][::2])) for z in BL):continue
         emit(mass(r,s,s*r.uniform(.7,1),-.7,s*r.uniform(.55,.9),.5,False),c,r.uniform(0,90),g,True)
     return f"{b['Name']} {b['Position'][0]:g},{b['Position'][2]:g}",b,FL,top,faces,drawn,gone

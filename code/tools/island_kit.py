@@ -110,7 +110,7 @@ class Island:
             return seen
         into = spread(lambda a, b: b-a <= jump); back = spread(lambda a, b: a-b <= jump)
         return [f'terjebak di sekitar ({i*step}, {j*step}), lantai {h[(i, j)]:.1f}' for i, j in sorted(into-back)]
-    def unreachable(s, step=2, jump=7.4, walk=1.15):   # mesin Roblox: undakan 1,5 stud sudah tidak dijalani
+    def unreachable(s, step=2, jump=7.4, walk=1.05):   # mesin jalur Roblox: undakan 1,0 dijalani, 1,1 sudah tidak (terukur di Three Palms)
         """Tempat yang bisa diinjak pemain (lompat) tetapi tidak bisa dijalani musuh (langkah <= `walk`, tanpa lompat)."""
         nx, nz = int((s.w/2+25)/step), int((s.d/2+25)/step)
         h = {(i, j): max(s.height(i*step, j*step), -4) for i in range(-nx, nx+1) for j in range(-nz, nz+1)}

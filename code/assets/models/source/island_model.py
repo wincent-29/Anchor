@@ -286,7 +286,7 @@ while i<len(BL):
     elif t=='Grass':
         q=dict(b);strata(k,q,top-1.38,'Rock');grass(k,b,top,1.42,.62)
     elif t in('Rock','RockLight','RockDark'):
-        tall=n in('Peak','Corner','BendRock','Boulder') and b['Size'][1]>2.5;q=ks('Peak') if n=='Peak' else k;green=tall and n!='Boulder' and top>5
+        tall=n in('Peak','Corner','BendRock','Boulder');q=ks('Peak') if n=='Peak' else k;green=tall and n!='Boulder' and top>5
         g='RockDark' if t=='RockDark' else 'Rock'
         if tall:crag(q,b,top,g,green)
         else:strata(q,b,top,g)

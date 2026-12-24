@@ -91,21 +91,21 @@ return {
 		{ Name = "Shore", Size = Vector3.new(11, 12, 20), Position = Vector3.new(89, -14, 8), Yaw = 11, Tone = "Sand" },
 		{
 			Name = "Shore",
-			Size = Vector3.new(36, 15.1, 16),
+			Size = Vector3.new(36, 15, 16),
 			Position = Vector3.new(52, -14, 69),
 			Yaw = 6,
 			Tone = "Sand",
 		},
 		{
 			Name = "Shore",
-			Size = Vector3.new(38, 15.1, 14),
+			Size = Vector3.new(38, 15, 14),
 			Position = Vector3.new(14, -14, 70),
 			Yaw = -4,
 			Tone = "Sand",
 		},
 		{
 			Name = "Shore",
-			Size = Vector3.new(30, 15.1, 16),
+			Size = Vector3.new(30, 15, 16),
 			Position = Vector3.new(-20, -14, 68),
 			Yaw = 7,
 			Tone = "Sand",
@@ -319,7 +319,7 @@ return {
 		},
 		{
 			Name = "BackPath",
-			Size = Vector3.new(34, 15.1, 26),
+			Size = Vector3.new(34, 15, 26),
 			Position = Vector3.new(52, -14, 54),
 			Yaw = -5,
 			Tone = "Sand",

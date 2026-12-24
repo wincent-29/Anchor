@@ -158,5 +158,5 @@ if __name__=='__main__':
     I.see=7   # Beacon di balik bukit dari sisi tenggara; penandanya dari sana = mercusuar, lalu pilar cahaya setelah menyala
     loft=I.groups['Tool'].pop('T01')
     bad=I.check()+report()
-    x,z=turn(TX,TZ,TY-(START+TURN*(STEP+4)),0,-14.6); loft['Position']=(round(x,2),round(F+HT,2),round(z,2)); I.groups['Tool']={'T01':loft,**I.groups['Tool']}   # hadiah di balkon mercusuar; dua lantai, jadi diuji di Play
+    x,z=turn(TX,TZ,TY-(START+TURN*(STEP+4)),0,-14.6); loft['Position']=(round(x,2),round(F+HT,2),round(z,2)); I.groups['Tool']={'T01':loft,**I.groups['Tool']}; I.groups['Places']['LighthouseLamp']=dict(Position=(round(TX,2),round(F+HT+4,2),round(TZ,2)))   # hadiah di balkon mercusuar; dua lantai, jadi diuji di Play
     if '--write' in sys.argv and (not bad or '--force' in sys.argv): I.write('LighthousePoint')

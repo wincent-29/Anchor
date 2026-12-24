@@ -3008,6 +3008,7 @@ return {
 		FogBell = { Position = Vector3.new(25.51, 13.4, -9.48) },
 		BellClapper = { Position = Vector3.new(134.16, 2.8, -78.73) },
 		TowerDoor = { Position = Vector3.new(-2.69, 12.6, 9.35) },
+		LighthouseLamp = { Position = Vector3.new(-17.39, 59.8, 16.84) },
 	},
 	Enemy = {
 		E01 = { Position = Vector3.new(-128, 8.6, -86) },

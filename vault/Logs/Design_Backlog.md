@@ -68,29 +68,32 @@ Daftar aset 3D, UI, ikon, VFX, dan SFX beserta **kontrak kode** (`Nama Instance`
 | GM-28 | Kaki pulau: lereng pasir, batu, karang sampai dasar laut | Model 3D | `ServerStorage.Assets.IslandFoot` (PrimaryPart `Root` = pusat pulau di permukaan laut; anak `Foot`, `FootRock`, `FootCoral`), dipasang `World/Seabed` | Blender | Terpasang, menunggu penilaian user |
 
 ## Daftar Script Pulau (Dikerjakan di Sesi Programming Terpisah)
-> **Keputusan user 2026-12-24:** misi dan musuh diprogram di sesi terpisah; sesi desain pulau fokus ke model. Kerjakan dari daftar ini, tandai `[x]` bila sudah dites di Play. Titik & nama sudah tetap, jadi programming tidak perlu menunggu model.
+> **Keputusan user 2026-12-24:** misi dan musuh diprogram di sesi terpisah; sesi desain pulau fokus ke model. **Spesifikasi lengkap (state, langkah, teks, titik, angka, jebakan kode, urutan kerja, syarat lolos): [[Island_Quests]].** Di sini hanya statusnya; tandai `[x]` bila sudah dites di Play.
 
-| ID | Yang di-script | Bahan yang sudah siap | Aturan | Status |
-| :--- | :--- | :--- | :--- | :--- |
-| SC-01 | **Broken Monolith:** nyalakan ulang → mengisi daya → bertahan sampai penuh; monolith bisa dirusak musuh | `Places.Beacon` tiap Plan | [[World_and_Enemies]] 2.0 | `[ ]` |
-| SC-02 | **Musuh misi dari kabut:** muncul terus sampai misi selesai, kabut mengepul dulu | Titik `FogSpawn` (Shipbreaker Yard: 8), `IslandSpots.list(island, "FogSpawn")` | [[World_and_Enemies]] 2.0 | `[ ]` |
-| SC-03 | **Guard yang bisa diajak:** pulau 1 guard = langsung ikut, lebih dari 1 = semuanya lewat quest | Titik `Guard` (Shipbreaker Yard: 1) | [[Entities_and_AI]] 1.2 | `[ ]` |
-| SC-04 | **Jumlah & jenis musuh Shipbreaker Yard** (menunggu user setelah musuhnya selesai dibuat) | 25 titik `Enemy`: `E01–06` galangan, `E07–10` Timber Yard, `E11–14` Slipway, `E15–19` Watch Post, `E20–23` Salvage Heap, `E24–25` Cargo Flats; isi `IslandContentConfig.Islands.T2_ShipbreakerYard.EnemyOrder` | [[World_and_Enemies]] 2 | `[ ]` |
-| SC-05 | **Locked Armory:** tool di balik jeruji, kuncinya dibawa satu musuh bertanda | Balok `Armory` di Watch Post (sekarang pejal; ruang dalam & pintunya dibuat saat scripting) | [[World_and_Enemies]] 2 "Isi Outpost" | `[ ]` |
-| SC-06 | **War Table & Claim the Outpost** | Belum ada titiknya | [[World_and_Enemies]] 2 "Isi Outpost" | `[ ]` |
-| SC-07 | **Jumlah X Tipe 2** (2–3) & jumlah musuh Tipe 2–3 | `IslandContentConfig.Types` masih angka lama | [[World_and_Enemies]] 2 | `[ ]` |
-| SC-08 | **Missing Gem** & **Flame Carrier** (pulau Tipe 2 lain) | Missing Gem: Raider Outpost (`SC-09`). Flame Carrier: Lighthouse Point (`SC-16`) | [[World_and_Enemies]] 2.0 | `[ ]` |
-| SC-09 | **Raider Outpost, misi Missing Gem:** ambil Gem → bawa (tangan penuh) → pasang di monolith → Beacon bisa dinyalakan | `Places.GemStand`, `Places.Beacon`. Cara membawa: tiru Treasure | [[World_and_Enemies]] 2 "Raider Outpost" | `[ ]` |
-| SC-10 | **Raider Outpost, 28 musuh:** jumlah, Kapten, subspesies | `IslandContentConfig.Islands.T2_Outpost.EnemyOrder` (urutannya = `E01`–`E28`). Pertimbangkan muncul per kelompok saat kru mendekat | [[World_and_Enemies]] 2 "Raider Outpost" | `[ ]` |
-| SC-11 | **Raider Outpost, Lookout:** selesaikan quest-nya (isi menunggu keputusan user), buka kurungan, ia ikut | `Guard.G01`, `Places.CageDoor`, `Layout.CageDoor`, `Model.CageDoor_Metal`. Butuh `SC-03` | [[World_and_Enemies]] 2 "Raider Outpost" | `[ ]` |
-| SC-12 | **Raider Outpost, quest "Tools of the Trade"** → guard ke-2 | `Guard.G02`, `Enemy.E03` (kunci), `Places.ArmoryDoor` / `ArmoryHammer` / `ArmoryTool`, `Layout.ArmoryDoor`, `Model.ArmoryDoor_Metal`. Sekaligus menyelesaikan Locked Armory (`SC-05`) pulau ini | [[World_and_Enemies]] 2 "Raider Outpost" | `[ ]` |
-| SC-13 | **Raider Outpost, Claim the Outpost:** ganti bendera, lalu muncul peti hadiah | `Places.Flag` (kaki menara), `Model.OutpostFlag_Black` | [[World_and_Enemies]] 2 "Raider Outpost" | `[ ]` |
-| SC-14 | **Raider Outpost, War Table:** menandai satu Treasure atau pulau terdekat | `Places.WarTable` | [[World_and_Enemies]] 2 "Raider Outpost" | `[ ]` |
-| SC-15 | **Raider Outpost, Alarm Bell:** seorang pelari membunyikan lonceng, kelompok lain datang | `Places.Bell`, `Model.AlarmBell_Metal`. Hanya memanggil musuh yang sudah ada | [[World_and_Enemies]] 2 "Raider Outpost" | `[ ]` |
-| SC-16 | **Lighthouse Point, misi Flame Carrier:** ambil lentera → musuh kabut muncul selama dibawa → ditaruh = berhenti → pasang di monolith | `Places.LanternStand`, `Places.Beacon`, `FogSpawn` (8), `Model.FlameLantern_*`. Butuh `SC-02` | [[World_and_Enemies]] 2.0 & "Lighthouse Point" | `[ ]` |
-| SC-17 | **Lighthouse Point, 14 musuh:** jumlah & susunan | `IslandContentConfig.Islands.T2_Lighthouse.EnemyOrder` (`E01`–`E14`) | [[World_and_Enemies]] 2 "Lighthouse Point" | `[ ]` |
-| SC-18 | **Lighthouse Point, quest "Relight the Lighthouse"** → Lighthouse Keeper ikut, mercusuar menyala | `Guard.G01`, `Places.LanternStand`, `Model.LighthouseLamp_*` (apinya sewarna Beacon & menerangi sekitar). Butuh `SC-03`, `SC-16` | [[World_and_Enemies]] 2 "Lighthouse Point", [[Combat_Feel_Rules]] 3 | `[ ]` |
-| SC-19 | **Lighthouse Point, quest "The Silent Bell"** *(AI, menunggu persetujuan user)* → Bell Ringer ikut | `Guard.G02`, `Places.BellClapper`, `Places.FogBell`, `Model.FogBell_Bronze` | [[World_and_Enemies]] 2 "Lighthouse Point" | `[ ]` |
+| ID | Yang di-script | Rincian di [[Island_Quests]] | Status |
+| :--- | :--- | :--- | :--- |
+| SC-20 | **Fondasi:** kunci misi Beacon (`MissionLocked`), argumen di `BeaconService.Lit` | 2.1 | `[ ]` |
+| SC-21 | **Fondasi:** opsi `EnemyService:Spawn`, sinyal `Died`, susunan musuh per titik (`EnemySpots`) | 2.2, 2.3 | `[ ]` |
+| SC-22 | **Fondasi:** `CarryService` untuk Treasure, Gem, dan lentera | 2.4 | `[ ]` |
+| SC-23 | **Fondasi:** `IslandQuestService`, `IslandQuestsConfig`, kartu `Tracked Quest` greybox | 2.5 | `[ ]` |
+| SC-01 | **Shipbreaker Yard, misi Broken Monolith** | 3.2 | `[ ]` |
+| SC-02 | **Musuh misi dari kabut** (`FogSpawner`) | 2.7 | `[ ]` |
+| SC-03 | **Guard yang bisa diajak** (NPC greybox, dicatat sampai service Fortress ada) | 2.6, 3.3 | `[ ]` |
+| SC-04 | **Musuh Shipbreaker Yard:** usulan 15; angka akhirnya menunggu user | 3.1 | `[ ]` |
+| SC-05 | **Locked Armory Shipbreaker Yard:** baloknya masih pejal, butuh denah ruang & pintu | 3.4 | `[ ]` |
+| SC-06 | **War Table & Claim the Outpost** di pulau selain Raider Outpost: belum ada titiknya | 4.6 | `[ ]` |
+| SC-07 | **Jumlah X Tipe 2** (2–3) & jumlah musuh Tipe 2–3 di `IslandContentConfig.Types` (masih angka lama) | [[World_and_Enemies]] 2 | `[ ]` |
+| SC-09 | **Raider Outpost, misi Missing Gem** | 4.2 | `[ ]` |
+| SC-10 | **Raider Outpost, 28 musuh** | 4.1, 2.3 | `[ ]` |
+| SC-11 | **Raider Outpost, quest Lookout** "Clear the Watchtower" *(AI)* | 4.3 | `[ ]` |
+| SC-12 | **Raider Outpost, quest** "Tools of the Trade" | 4.4 | `[ ]` |
+| SC-13 | **Raider Outpost, Claim the Outpost** | 4.6 | `[ ]` |
+| SC-14 | **Raider Outpost, War Table** | 4.6 | `[ ]` |
+| SC-15 | **Raider Outpost, Alarm Bell** | 4.6 | `[ ]` |
+| SC-16 | **Lighthouse Point, misi Flame Carrier** | 5.2 | `[ ]` |
+| SC-17 | **Lighthouse Point, 14 musuh** | 5.1, 2.3 | `[ ]` |
+| SC-18 | **Lighthouse Point, quest** "Relight the Lighthouse" | 5.3 | `[ ]` |
+| SC-19 | **Lighthouse Point, quest** "The Silent Bell" *(AI)* | 5.4 | `[ ]` |
 
 ## Shared / Lintas Place
 

@@ -14,7 +14,7 @@
 | **Extreme** | Ekspansi Fantasi | **4** (37 hex) | L2 `4/2`, L3 `8/4`, L4 `11/7` | **70 menit** *(AI)* | `UnlockedLateGame = true` | TBD | `[ ] Draft` |
 
 ## 2. Daftar Pulau per Klasifikasi
-> **Dipilih user 2026-12-22:** 6 Tipe 1 (diundi), 6 Tipe 2 (3 pilihan user + 3 diundi), 4 Tipe 3. Semua rincian di bawah *(AI)* sampai dinilai user. Belum ada layout, model, atau kodenya; langkah berikutnya [[Content_Workflow]] 2.4.
+> **Dipilih user 2026-12-22:** 6 Tipe 1 (diundi), 6 Tipe 2 (3 pilihan user + 3 diundi), 4 Tipe 3. Semua rincian di bawah *(AI)* sampai dinilai user. Three Palms selesai; pulau lain belum punya layout atau model, langkahnya [[Island_SOP]] 4.
 > **Aturan Kumulatif:** tipe lebih tinggi punya area, resource, treasure, dan musuh lebih besar.
 
 **Cara baca tabel isi**
@@ -51,7 +51,7 @@ Tidak ada guard di Tipe 1.
 
 | ID Prefab | Nama | Suasana · Landmark | Kunci Beacon | Ciri khas | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `T1_Palms` | **Three Palms** | Tropis Cerah · 3 palem raksasa | Guarded: 2 Marauder + 3 Pirate di Beacon, 2 Pirate bersembunyi di Hidden Cove (jumlah: user 2026-12-24) | X selalu di bawah salah satu palem; bayangan palem menunjuk yang benar | `[/]` Model terpasang, menunggu penilaian user |
+| `T1_Palms` | **Three Palms** | Tropis Cerah · 3 palem raksasa | Guarded: 2 Marauder + 3 Pirate di Beacon, 2 Pirate bersembunyi di Hidden Cove (jumlah: user 2026-12-24) | X selalu di bawah salah satu palem; bayangan palem menunjuk yang benar | `[x]` Selesai (user 2026-12-24) |
 | `T1_CrabRock` | **Crab Rock** | Karang Kapur · batu mirip kepiting | Guarded: Drowned mengepung monolith | Drowned bersembunyi di pasir basah, terlihat dari gelembungnya | `[ ] Draft` |
 | `T1_MossyHollow` | **Mossy Hollow** | Hutan Berkabut · batang pohon raksasa berongga | Guarded: Skeleton bangkit dari sela akar di sekitar monolith | Batang berongga = jalan memutar untuk menyergap dari belakang | `[ ] Draft` |
 | `T1_GullsPerch` | **Gull's Perch** | Tebing Dingin · pilar penuh sarang camar | Guarded: monolith di puncak, jalur naiknya dijaga | Camar beterbangan bila ada Pirate di dekatnya; penembaknya di langkan | `[ ] Draft` |

@@ -45,7 +45,16 @@ for x,z,w,d,b,h,y in ((14,20,2.8,18,5,.9,42),(-20,2,2.2,16,5,.8,24),(15,-12,2.8,
                       (5,44,2.4,16,2.4,.9,80),(22,57,3,18,.7,.8,-20),(55,45,2.6,18,.55,.8,60),(23,-33,2.4,13,0,.9,-20),(47,-41,2.4,18,.6,.8,20)):
     I.rock(x,z,w,d,b+h,y,'Trunk','LowRoot',b-.5)
 # --- rumput lumut di lantai terendah; selanya jadi jalan
-for x,z,w,d,h,y in ((-53,-52,38,26,.5,5),(38,-50,48,26,.6,-5),(56,38,34,34,.55,6),(-54,45,38,34,.5,-5),(30,58,30,16,.7,-4),(-24,63,22,14,.6,3),(-68,-20,10,26,.7,4)): I.pad(x,z,w,d,h,y)
+# petak rumput berlubang + genangan (Ref_World_Bog_ARK): cekungnya setebal rumput (±0,5), jadi pemain & AI tetap berjalan lewat.
+# 4 'PondPad' + 1 'Stream' (air, tanpa kolisi) per genangan; source/island_extra_MossyHollow.py menyatukannya & memberi tepi lumut.
+import math
+PONDS=((-53,-52,38,26,.5,5,-48,-53,8,7),(38,-50,48,26,.6,-5,24.5,-50,13.5,10),(-54,45,38,34,.5,-5,-45,47,12,9))   # petak (x,z,w,d,tebal,yaw), lubang (x,z,w,d)
+for x,z,w,d,h,y,cx,cz,a,b in PONDS:
+    t=math.radians(y);lx=(cx-x)*math.cos(t)-(cz-z)*math.sin(t);lz=(cx-x)*math.sin(t)+(cz-z)*math.cos(t);X0,X1,Z0,Z1=lx-a/2,lx+a/2,lz-b/2,lz+b/2
+    for x0,x1,z0,z1 in((-w/2,X0,-d/2,d/2),(X1,w/2,-d/2,d/2),(X0,X1,-d/2,Z0),(X0,X1,Z1,d/2)):
+        u,v=(x0+x1)/2,(z0+z1)/2;I.pad(x+u*math.cos(t)+v*math.sin(t),z-u*math.sin(t)+v*math.cos(t),x1-x0,z1-z0,h,y,name='PondPad')
+    I.add('Stream',(a,.2,b),(cx,0,cz),None,y,'Water')
+for x,z,w,d,h,y in ((56,38,34,34,.55,6),(30,58,30,16,.7,-4),(-24,63,22,14,.6,3),(-68,-20,10,26,.7,4)): I.pad(x,z,w,d,h,y)
 for x,z,w,d,b,y in ((-46,75,24,8,0,5),(16,75,26,8,0,4),(-77,-40,10,20,0,6),(78,25,9,16,MID,-7),(48,-74,22,9,LOW,8),(18,-72,22,9,0,-4)): I.turf(x,z,w,d,b,y)
 # --- batu berdiri: satu-dua per sisi, ramping dan berjauhan, supaya pandangan ke dalam tetap terbuka
 for x,z,w,d,t,y,c in ((71,-50,10,9,13,15,D),(-57,-61,9,8,11.5,-18,D),(-68,56,9,8,10.5,30,D)): I.rock(x,z,w,d,t,y,c,'Peak')
@@ -55,7 +64,7 @@ for x,z,b,w,h,d,t in ((-58,-18,3,7,8.6,6,20),(6,-60,0,6,8.8,6,25)): I.rock(x,z,w
 TREES=(('BogElder',-40,-60,.95,20),('BogElder',45,-55,.85,215),('BogElder',-33,64,.9,130),
        ('BogUmbrella',62,-18,1.0,60),('BogUmbrella',-14,50,.95,25),('BogUmbrella',-61,37,1.0,50),('BogTwin',-60,8,1.1,25),
        ('BogUmbrella',-64,-46,1.0,100),('BogTwin',-8,-50,1.1,200),('BogUmbrella',22,-60,1.05,310),('BogTwin',57,-38,1.05,80),('BogTwin',66,24,1.1,10),
-       ('BogUmbrella',66,52,1.1,150),('BogUmbrella',42,56,.95,240),('BogTwin',12,60,1.05,330),('BogUmbrella',-50,50,1.0,280))
+       ('BogUmbrella',66,52,1.1,150),('BogUmbrella',42,56,.95,240),('BogTwin',12,60,1.05,330),('BogUmbrella',-46,60,1.0,280))
 for name,x,z,s_,y in TREES:
     b=round(I.height(x,z),2);w,h,c=dict(BogElder=(4.4,11,30),BogUmbrella=(1.9,5.6,15),BogTwin=(2.6,5.6,15))[name];top=dict(BogElder=14,BogUmbrella=9.6,BogTwin=6.6)[name]*s_
     I.add('TreeTrunk',(round(w*s_,2),h,round(w*s_,2)),(x,b-.5,z),None,y,'Trunk');I.add('TreeLeaves',(c*s_,3.5,c*s_*.86),(x,b+top,z),None,y+12,'Leaves')
@@ -87,5 +96,15 @@ for (name,x,z,s_,yaw),b in zip(TREES,[b for b in I.blocks if b['Name']=='TreeTru
             if (gx*gx+gz*gz)**.5<reach: print('TAJUK MENEMBUS',name,(x,z),r['Name'],r['Position'][::2],round((gx*gx+gz*gz)**.5,1),'<',round(reach,1))
     I.decor=[d for d in I.decor if (d['Position'][0]-x)**2+(d['Position'][2]-z)**2>(4.6 if name=='BogElder' else 2.8)**2]   # tidak tumbuh di dalam akar
     I.decor.append(dict(Name=name,Position=(x,round(b['Position'][1]+.45,2),z),Yaw=yaw,Scale=s_))
+# teratai di air, lalu alang-alang, pakis, dan kantong semar mengitari tepinya (sela dibiarkan terbuka untuk lewat)
+for n,(_,_,_,_,h,y,cx,cz,a,b) in enumerate(PONDS):
+    I.decor=[d for d in I.decor if d['Name'].startswith(('BogE','BogU','BogT')) or max(abs(d['Position'][0]-cx)-a/2,abs(d['Position'][2]-cz)-b/2)>2.6]
+    for u,v,s_,yaw in(((-.17,.08,1.0,40),(.30,-.22,.62,200)) if a>9 else ((0,0,.78,120),)):I.decor.append(dict(Name='BogLily',Position=(round(cx+u*a,2),.28,round(cz+v*b,2)),Yaw=yaw+n*70,Scale=s_))
+    for i in range(11):
+        q=2*math.pi*(i+.3*(i%2))/11+n
+        if i in(2,3,7,8):continue
+        px,pz=cx+math.cos(q)*(a/2+2.3),cz+math.sin(q)*(b/2+2.3)
+        if min(math.dist((px,pz),(v[0],v[2])) for v in SPOTS)<4.2 or any(I.inside(px,pz,r,1.4) for r in WOOD+[r for r in I.blocks if r['Name'] in('Peak','Boulder','TreeTrunk')]) or abs(I.height(px,pz)-h)>.02:continue
+        name=('BogReed','BogMoss','BogFern','BogReed','BogPitcher','BogMoss','BogFern')[(i+n)%7];I.plant(name,px,pz,dict(BogReed=.85,BogFern=.7,BogPitcher=.85,BogMoss=.7)[name]*I.rng.uniform(.9,1.12))
 from collections import Counter; print(Counter(d['Name'] for d in I.decor))
 if not I.check() and '--write' in sys.argv: I.write('MossyHollow')

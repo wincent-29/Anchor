@@ -6,7 +6,7 @@
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
 local ServerStorage = game:GetService("ServerStorage")
 
-local PREFAB = "T1_MistyPines"
+local PREFAB = "T1_MossyHollow"
 local FLIP = CFrame.Angles(0, math.pi, 0) -- mesh hasil impor terputar 180 derajat
 -- Pusat mesh lantai pasir dari titik asal pulau (angka ANCHOR_CENTER yang dicetak island_model.py); mesh lain mengikutinya.
 local ANCHOR = "Ground_Sand"
@@ -39,8 +39,14 @@ local MISTY_FOREST = {
 	-- Kain tenda (Cloth milik Crew Hall), hanya dipakai Old Campsite
 	Canvas = { 138852876533107, 89139362194766, 70922601298277, Color3.fromRGB(204, 199, 179) },
 }
+-- Bog: Hutan Berkabut + kayu raksasa berlumut, genangan, dan tirai lumut (source/island_extra_MossyHollow.py)
+local BOG = table.clone(MISTY_FOREST) :: any
+BOG.Bark = { 73177418420307, 89434926120843, 129717197700287 }
+BOG.Moss = { 117500217081305, 72867182090878, 129717197700287 }
+BOG.Water = { 75189364254085, 111904985487310, 80966154659108, Color3.fromRGB(77, 112, 92) }
+BOG.BogLeaf = { 117785113964859, 81853902825484, 86118941646802 }
 local THEMES = {
-	T1_MossyHollow = MISTY_FOREST,
+	T1_MossyHollow = BOG,
 	T1_OldCampsite = MISTY_FOREST,
 	T1_VerdantGorge = { -- Ngarai Hijau: tebing pucat; Water = tekstur laut, GorgeLeaf = daun set GorgeForest
 		Rock = { 100250709840703, 94969937811970, 114637141570340, Color3.fromRGB(250, 237, 230) },
@@ -66,7 +72,7 @@ local THEMES = {
 		Sand = { 107473163571743, 85268349853635, 118798683037709, Color3.fromRGB(245, 242, 242) },
 	},
 }
-local CUTOUT = { Fronds = true, GorgeLeaf = true } -- daun: dua sisi & beralpha
+local CUTOUT = { Fronds = true, GorgeLeaf = true, BogLeaf = true } -- daun: dua sisi & beralpha
 for material, maps in THEMES[PREFAB] or {} do
 	TEXTURES[material] = maps
 end

@@ -31,7 +31,7 @@ if TH:
         i=bpy.data.images.load(f'{TX}{n}.png');i.colorspace_settings.name='sRGB' if n.endswith('Color') else 'Non-Color';return i
     MATS['Bark']=MATS['Rock'].copy();MATS['Bark'].name='Bark'
     for n in MATS['Bark'].node_tree.nodes:
-        if n.type=='TEX_IMAGE':n.image=tex('AO_CoastalBark_'+n.image.filepath.replace('\\','/').split('_')[-1][:-4].split('.')[0])
+        if n.type=='TEX_IMAGE':n.image=tex(TH.get('Bark','AO_CoastalBark')+'_'+n.image.filepath.replace('\\','/').split('_')[-1][:-4].split('.')[0])
     for g,c in TH['tint'].items():
         m=MATS[g];nt=m.node_tree;b=nt.nodes['Principled BSDF'];l=b.inputs['Base Color'].links[0].from_node
         if g=='RockDark':l.inputs[7].default_value=(*c,1);l=l.inputs[6].links[0].from_node
@@ -42,7 +42,7 @@ if TH:
 PLAN=luau_config.load(f'{CONF}/Plans/{NAME}Plan.luau');BL=PLAN['Blocks'];CFG=luau_config.load(CONF+'/WorldConfig.luau')
 GR=next(p['Size'] for pool in CFG['Map']['Prefabs'].values() for p in pool if p['Id']==ID)
 BEACON=V(PLAN['Places']['Beacon']['Position'])
-KS={}
+KS={};WOODTOP=(TH or {}).get('WoodTop','Grass')   # selimut di punggung kayu raksasa
 def ks(c):
     if c not in KS:KS[c]=K(c,sum(map(ord,c)))
     return KS[c]
@@ -213,7 +213,7 @@ def log(walls,roof):   # batang rebah berongga sepanjang sumbu Z
         for i in range(N//2-13,N//2+14):
             inside=min(i-lo,hi-i);p=o[i];n=V((p.x-cx,(p.y-8)*.9,0)).normalized();row.append(p+n*(.45 if inside>=1 and 1<m<M-1 else -.35))
         G.append((row,v))
-    skin(k,'Grass',G,14,False,flat(1))
+    skin(k,WOODTOP,G,14,False,flat(1))
 def stump(B):   # tunggul raksasa yang patah
     k=ks('Stump');b=B[0];c=V((b['Position'][0],0,b['Position'][2]));N=36;r=k.r;ph=[r.uniform(0,6) for _ in range(4)];yaw=math.radians(b.get('Yaw') or 0);peaks=[(q['Position'][0]-c.x,q['Position'][2]-c.z,q['Position'][1]+q['Size'][1]) for q in B[2:]]
     A=[2*math.pi*i/N for i in range(N)];low=B[1]['Position'][1]+B[1]['Size'][1]
@@ -227,11 +227,11 @@ def stump(B):   # tunggul raksasa yang patah
         return R_+.45*math.sin(9*a+ph[0]+y*.02)+.3*math.sin(17*a+ph[1])+max(0,1.1+1.3*math.cos(6*a+ph[2]))*math.exp(-max(y,0)/3.4)
     rows=[];M=16
     for m in range(M+1):
-        t=(m/M)**1.25;rows.append(([c+V((math.cos(a)*rad(a,y),y,math.sin(a)*rad(a,y))) for a in A for y in [-1.5+(rim(a)+1.5)*t]],58*t))
+        t=(m/M)**1.25;rows.append(([c+V((math.cos(a)*rad(a,y),y,math.sin(a)*rad(a,y))) for a in A for y in [-1.5+(rim(a)+1.5)*t]],(TH or {}).get('StumpV',58)*t))
     ax=lambda s:(lambda p:V((p.x-c.x,0,p.z-c.z))*s)
     skin(k,'Bark',rows,10,True,ax(1))
     top=rows[-1][0];q=[c+V(((p.x-c.x)*.74,p.y-.9,(p.z-c.z)*.74)) for p in top];d=[c+V(((p.x-c.x)*.62,low-7,(p.z-c.z)*.62)) for p in top]
-    skin(k,'Bark',[(top,0),(q,2.4)],10,True,lambda p:V((0,1,0)),False);skin(k,'Bark',[(q,0),(d,9)],10,True,ax(-1));k.face('Grass',d,[(p.x/14,p.z/14) for p in d],V((0,1,0)))
+    skin(k,'Bark',[(top,0),(q,2.4)],10,True,lambda p:V((0,1,0)),False);skin(k,'Bark',[(q,0),(d,9)],10,True,ax(-1));k.face(WOODTOP,d,[(p.x/14,p.z/14) for p in d],V((0,1,0)))
     for a,y,L,w in((2.6,31,8,1.7),(5.4,24,6.5,1.5),(1.2,36,5,1.2)):   # pangkal dahan yang patah
         o=c+V((math.cos(a)*7.5,y,math.sin(a)*7.5));dr=V((math.cos(a),.55,math.sin(a))).normalized();s=dr.cross(V((0,1,0))).normalized();u=s.cross(dr);R_=[]
         for i in range(5):
@@ -269,7 +269,7 @@ def root(k,b):   # akar: melengkung, menipis dan menyelam ke tanah di ujungnya
     for m in range(3,M-2):
         a=(C[m+1]-C[m-1]).cross(V((0,1,0))).normalized();w=rad[m]*(.62+.2*math.sin(m*1.7));edge=m in(3,M-3);at=C[m].lerp(C[m+(1 if m==3 else -1)],.75) if edge else C[m]
         G.append(([at+a*(w*o)+V((0,math.sqrt(max(rad[m]**2-(w*o)**2,0))+(-.55 if edge or abs(o)==1 else .32),0)) for o in(-1,-.86,-.4,.4,.86,1)],m*1.4))
-    skin(k,'Grass',G,14,False,lambda q:V((0,1,0)))
+    skin(k,WOODTOP,G,14,False,lambda q:V((0,1,0)))
 # ---------- susun ----------
 if any(b['Name']=='LogRoof' for b in BL):log([b for b in BL if b['Name']=='LogWall'],next(b for b in BL if b['Name']=='LogRoof'))
 if any(b['Name']=='Stump' for b in BL):stump([b for b in BL if b['Name']=='Stump'])

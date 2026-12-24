@@ -35,6 +35,7 @@ local MISTY_FOREST = themed({
 	Trunk = Color3.fromRGB(86, 64, 48),
 	TrunkMoss = Color3.fromRGB(84, 104, 58),
 	Leaves = Color3.fromRGB(48, 86, 56),
+	Water = Color3.fromRGB(48, 78, 68), -- genangan Bog
 	Canvas = Color3.fromRGB(188, 176, 146), -- kain tenda
 	CanvasDark = Color3.fromRGB(120, 104, 82),
 	Hull = Color3.fromRGB(150, 102, 62), -- bangkai kapal Shipbreaker Yard

@@ -204,15 +204,15 @@ Layout polos tetap bisa dibuat dan dijalani sebelum kode ini ada.
 | Tanjakan jadi bukit | `I.flank(b)`, lalu `I.shrub()` di akhir | `island_kit.py`, `natural_slope.py` | **Ya, sudah bersama** |
 | Tinggi bongkah bukit tidak berkedip | otomatis saat bongkah ditaruh | `settle()` di `natural_slope.py` | **Ya, sudah bersama** |
 | Denah kutub (arah + jarak dari pusat) | `ring(az, r0, r1, lebar, tinggi)` | `tools/island_corsairs_hollow.py` | Pindahkan dulu |
-| Titik isi mencari tempat datar terdekat | `at(...)` | sama | Pindahkan dulu |
-| Pemeriksa dua lantai (jalur musuh, tempat terjebak, 12 arah laut) & peta gambar | `report()`, `draw()` lewat `--map` | sama | Pindahkan dulu |
-| Tebing utuh dari bongkah condong | `cliffs()` | `source/island_extra_CorsairsHollow.py` | Pindahkan dulu |
-| Lengkungan & atap batu yang menebal ke dinding | bagian `over` di `cliffs()`; balok bernama `Overhead` | sama | Pindahkan dulu |
-| Rumput setingkat menyatu | `lawns()` | sama | Pindahkan dulu |
-| Sulur mengikuti lekuk tebing | `vines()`, bahan `Foliage` (tekstur Fortress, hanya untuk tema tropis) | sama | Pindahkan dulu |
+| Titik isi mencari tempat datar terdekat | `I.snap(x, z)` | `tools/island_floors.py` | **Ya, sudah bersama** |
+| Pemeriksa dua lantai (jalur musuh, tempat terjebak) & peta gambar | `class Pulau(Floors)`: `grid()`, `lost()`, `flood()`, `draw()`. Pulau berdaratan persegi: `ground = 0` | `tools/island_floors.py` | **Ya, sudah bersama** |
+| Tebing utuh dari bongkah condong | `cliffs()`; isi dulu `CLIFF_FROM`, `RIM`, `CLIFF_BUDGET`, `CLIFF_VOXEL`, `CLIFF_SEED`, `VINES` | `source/cliff_kit.py` | **Ya, sudah bersama** |
+| Lengkungan & atap batu yang menebal ke dinding | bagian `over` di `cliffs()`; balok bernama `Overhead` | sama | **Ya, sudah bersama** |
+| Rumput setingkat menyatu | `lawns()` | sama | **Ya, sudah bersama** |
+| Sulur mengikuti lekuk tebing | `vines()`, bahan `Foliage` (tekstur Fortress, hanya untuk tema tropis) | sama | **Ya, sudah bersama** |
 | Pantai melandai tanpa lempeng, buih mengikuti garis pantai | `island_foot_hollow.py` + `IslandPlansConfig.Coasts` | sama | Baru untuk pulau `Hollow` |
 
-**"Pindahkan dulu"** *(AI)*: saat dipakai pulau kedua, jadikan modul bersama (`source/cliff_kit.py`, dan ke `island_kit.py`), jangan disalin. Sesudahnya Corsair's Hollow wajib tetap lolos `check`.
+**Dipisah 2026-12-24** saat merevisi Shipbreaker Yard & Lighthouse Point; Corsair's Hollow tetap lolos `check` dan kulit batunya identik. "Pindahkan dulu" = jadikan modul bersama saat dipakai pulau kedua, jangan disalin.
 
 ### 7.3 Resep Tebing
 1. Balok `Terrace` & `Overhead` setinggi `≥ 17` dianggap satu massa; balok kolisinya ikut jadi inti, jadi mesh tidak pernah lebih kecil daripada kolisi.

@@ -151,6 +151,8 @@ return {
 		T2_Outpost = { EnemyKinds = { Pirate = 1 } },
 		-- Rancangan 14 musuh (E01-E14, vault World_and_Enemies 2) dipasang di sesi scripting; sementara angka tipenya.
 		T2_Lighthouse = { EnemyKinds = { Skeleton = 8, Drowned = 6 } },
+		T2_ShipbreakerYard_Old = { EnemyKinds = { Skeleton = 1 } },
+		T2_Lighthouse_Old = { EnemyKinds = { Skeleton = 8, Drowned = 6 } },
 		T2_Ruins = { EnemyKinds = { Skeleton = 8, Drowned = 6 } },
 		T2_Harbor = { EnemyKinds = { Drowned = 14, Skeleton = 6 } },
 		-- Jumlah & jenis musuh belum diputuskan user; sementara angka tipenya, semua Pirate.

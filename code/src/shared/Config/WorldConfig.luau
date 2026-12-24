@@ -210,6 +210,15 @@ return {
 			Type3 = {
 				{ Id = "T3_CorsairsHollow", Size = Vector3.new(540, 12, 520), Color = Color3.fromRGB(206, 196, 130) },
 			},
+			-- Versi lama, hanya pembanding (dihapus sesudah user memilih).
+			Type2 = {
+				{
+					Id = "T2_ShipbreakerYard_Old",
+					Size = Vector3.new(370, 12, 318),
+					Color = Color3.fromRGB(196, 180, 144),
+				},
+				{ Id = "T2_Lighthouse_Old", Size = Vector3.new(370, 12, 318), Color = Color3.fromRGB(226, 206, 160) },
+			},
 		},
 	},
 

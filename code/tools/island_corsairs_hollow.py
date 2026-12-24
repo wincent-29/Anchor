@@ -5,20 +5,15 @@
 # Pulau ini tidak punya lantai persegi: Part Ground hanya acuan (IslandPlansConfig.Hollow); semua pijakan = balok di sini.
 # Letak dalam kutub: az = arah kompas (0 = -Z, 90 = +X), r = jarak dari tengah laguna.
 import math, sys; sys.path[:0]=['tools','assets/models/source']
-from island_kit import Island, BOTTOM
+from island_kit import BOTTOM
+from island_floors import Floors, flood, node
 W,Z=540,520; RIM,UP,MID,LOW,TOP=42,29.5,17,3.6,58
 GAPS=(175,290,52)   # arah tiga celah kapal
 ARCH=31             # bawah lengkungan: 35 stud di atas laut, tiang kapal 29,5
 OPEN=('Overhead',)  # lantai atas yang punya lantai lain (atau laut) di bawahnya
-class Hollow(Island):
-    upper=True
-    def solid(s): return [b for b in super().solid() if s.upper or b['Name'] not in OPEN]
-    def _height(s,x,z):
-        top=-99
-        for r in s.solid():
-            if s.inside(x,z,r):
-                top=max(top,s.surface(r,x,z))
-        return top
+class Hollow(Floors):
+    open=OPEN
+    def _height(s,x,z): return max([-99]+[s.surface(r,x,z) for r in s.solid() if s.inside(x,z,r)])   # tanpa lantai persegi
 I=Hollow(W,Z)
 # tiap daratan digeser & dilonggarkan sendiri supaya tidak terbaca lingkaran sempurna
 SHIFT={'A':(-14,16),'B':(8,-14),'C':(14,2)}
@@ -83,18 +78,7 @@ for q in ((206,92,17,15,17,12),(262,84,15,14,11,-18,'RockDark'),(243,112,10,9,10
 for b,t,q,w,d,h,y in ((N1,-9,10,15,10,10.5,8),(N2,12,-10.5,17,11,12.5,-6)):   # bongkah di pinggir lengkungan: punggungnya tidak rata, jalannya tetap lapang
     a=math.radians(b['Yaw']); x,z=b['Position'][0]+t*math.cos(a)+q*math.sin(a),b['Position'][2]-t*math.sin(a)+q*math.cos(a); I.rock(x,z,w,d,RIM+h,b['Yaw']+y,'Rock','Peak',RIM-3)
 # --- titik isi. Penjaga Beacon dulu (E01-E06), lalu per kawasan
-def at(*q):
-    out=[]
-    for az,r in q:
-        best=None
-        for d in range(0,16,2):   # geser ke tempat datar terdekat
-            for k in range(1 if d==0 else 12):
-                x,z=xz(az,r); x,z=round(x+d*math.sin(k*math.pi/6),2),round(z+d*math.cos(k*math.pi/6),2); h=I.height(x,z)
-                if h>-3 and all(abs(I.height(x+u,z+v)-h)<.6 for u in (-3,0,3) for v in (-3,0,3)): best=(x,round(h,3),z); break
-            if best: break
-        else: print('titik tanpa tempat',az,r); best=(x,round(h,3),z)
-        out.append(best)
-    return out
+at=lambda *q: [I.snap(*xz(az,r),(az,r)) for az,r in q]   # digeser ke tempat datar terdekat
 bx,by,bz=at((351,104))[0]
 I.groups['Places']={'Beacon':dict(Position=(bx,by,bz)),'Arrival':dict(Position=at((228,210))[0])}
 I.points('Enemy','E',at((344,97),(358,97),(344,113),(358,113),(351,88),(351,120), (222,180),(230,190),(234,176),(224,196)))
@@ -130,34 +114,6 @@ I.upper=True
 I.decor[:]=[d for d in I.decor if min(abs(d['Position'][1]+.05-h) for h in (0,LOW,MID,UP,RIM,TOP))<.1 and min(I.height(d['Position'][0]+u,d['Position'][2]+v) for u,v in ((1.8,0),(-1.8,0),(0,1.8),(0,-1.8)))>d['Position'][1]-1]   # tidak di puncak batu, tidak menjorok dari bibir
 I.shrub()
 # --- pemeriksaan dua lantai (atap batu, jembatan, lengkungan): simpul = (i, j, tinggi)
-import numpy as np
-def raster(blocks,step=1):   # tinggi lantai seluruh pulau sekaligus
-    N,M=int((W/2+30)/step),int((Z/2+30)/step); X,Y=np.meshgrid(np.arange(-N,N+1)*step,np.arange(-M,M+1)*step,indexing='ij'); H=np.full(X.shape,-99.)
-    for r in blocks:
-        a=math.radians(r.get('Yaw',0)); dx,dz=X-r['Position'][0],Y-r['Position'][2]; lx=dx*math.cos(a)-dz*math.sin(a); lz=dx*math.sin(a)+dz*math.cos(a)
-        y=r['Position'][1]+r['Size'][1]*(np.minimum(lx/r['Size'][0]+.5,.5-lz/r['Size'][2]) if r.get('Shape')=='Corner' else (lz/r['Size'][2]+.5) if r.get('Shape') else 1); H=np.where((abs(lx)<r['Size'][0]/2+.02)&(abs(lz)<r['Size'][2]/2+.02),np.maximum(H,y),H)
-    return H
-def grid(step=2):
-    I.upper=True; A=raster(I.solid(),step); I.upper=False; B=raster(I.solid(),step); I.upper=True; N,M=A.shape[0]//2,A.shape[1]//2
-    for b in OVER: B=np.where((raster([b],step)>-50)&(B+6>b['Position'][1]),-99,B)   # tanpa ruang kepala
-    G={}
-    for i in range(A.shape[0]):
-        for j in range(A.shape[1]):
-            h,l=max(float(A[i,j]),-4.),max(float(B[i,j]),-4.); G[(i-N,j-M)]=[h] if abs(h-l)<.3 else [h,l]
-    return G
-OVER=[b for b in I.blocks if b['Name'] in OPEN]
-def flood(G,start,ok,dist=False,step=2):
-    import heapq
-    seen={start:0}; todo=[(0,start)]
-    while todo:
-        d,(i,j,h)=heapq.heappop(todo)
-        if d>seen[(i,j,h)]: continue
-        for u,v in ((1,0),(-1,0),(0,1),(0,-1),(1,1),(1,-1),(-1,1),(-1,-1)):
-            for k in G.get((i+u,j+v),()):
-                c=(i+u,j+v,k); e=d+step*math.hypot(u,v)
-                if ok(h,k,math.hypot(u,v)) and e<seen.get(c,1e9): seen[c]=e; heapq.heappush(todo,(e,c))
-    return seen
-def node(G,p,step=2): i,j=round(p[0]/step),round(p[2]/step); return (i,j,min(G[(i,j)],key=lambda h:abs(h-p[1])))
 def report():
     bad=[]
     for g,items in I.groups.items():
@@ -168,25 +124,15 @@ def report():
             I.upper=abs(hs[1]-y)>.1
             if y<-3: bad.append(f'{g}.{k}: di laut')
             if g!='Places' and any(I.height(x+u,z+w)>y+1.2 for u in (-2.5,0,2.5) for w in (-2.5,0,2.5)): bad.append(f'{g}.{k}: mepet balok')
-    I.upper=True; H=raster(I.solid()); hh=lambda x,z:H[min(max(int(round(x+H.shape[0]//2)),0),H.shape[0]-1),min(max(int(round(z+H.shape[1]//2)),0),H.shape[1]-1)]
+    I.upper=True; H=I.floor(); hh=lambda x,z:H[min(max(int(round(x+H.shape[0]//2)),0),H.shape[0]-1),min(max(int(round(z+H.shape[1]//2)),0),H.shape[1]-1)]
     flat=[r for r in I.blocks if not r.get('Shape')]
     for i,a in enumerate(flat):
         for b in flat[i+1:]:
             if a.get('Tone')==b.get('Tone') and a.get('Tone') in ('Sand','Grass') : continue   # setingkat = satu hamparan (sheet)
             if abs(a['Position'][1]+a['Size'][1]-b['Position'][1]-b['Size'][1])<.1 and I.overlap(a,b): bad.append(f"sebidang {a['Name']} {a['Position']} & {b['Name']} {b['Position']}")
-    G=grid(); s=node(G,I.groups['Places']['Arrival']['Position'])
-    walk=lambda a,b,q:b>-3.9 and abs(b-a)<=1.05*q; enemy=flood(G,s,walk)
-    N=min(k[0] for k in G); player=flood(G,(N,min(k[1] for k in G),-4),lambda a,b,q:b-a<=7.4)
-    lost={c for c in player if c[2]>-3.9 and c not in enemy and not any((c[0]+u,c[1]+v,k) in enemy and abs(k-c[2])<1.05 for u in (-1,0,1) for v in (-1,0,1) for k in G.get((c[0]+u,c[1]+v),()))}
-    PK=[b for b in I.blocks if b['Name'] in ('Peak','Hull','Flank')]; lost={c for c in lost if not any(I.inside(c[0]*2,c[1]*2,b,1) for b in PK)}   # puncaknya berpenghalang
-    while lost:
-        todo=[lost.pop()]; grp=list(todo)
-        while todo:
-            i,j,h=todo.pop()
-            for c in [c for c in lost if abs(c[0]-i)<=1 and abs(c[1]-j)<=1 and abs(c[2]-h)<1.5]: lost.discard(c); todo.append(c); grp.append(c)
-        i,j,h=grp[len(grp)//2]; len(grp)>6 and bad.append(f'AI tidak bisa ke ({i*2}, {j*2}) lantai {h:.1f}, {len(grp)*4} stud2')
-    back=flood(G,(N,min(k[1] for k in G),-4),lambda a,b,q:a-b<=7.4)   # dari mana saja bisa kembali ke laut
-    stuck=[c for c in player if c not in back]; print('terjebak',len(stuck),stuck[:3])
+    G=I.grid(); s=node(G,I.groups['Places']['Arrival']['Position'])
+    walk=lambda a,b,q:b>-3.9 and abs(b-a)<=1.05*q
+    bad+=I.lost(G,s)
     far=flood(G,node(G,(bx,by,bz)),walk); sec=lambda p:far.get(node(G,p),1e9)/16
     print('ke Beacon (detik):',' '.join(f'{g[0]}{k[1:]}={sec(v["Position"]):.0f}' for g in ('Tool','Guard','Enemy') for k,v in I.groups[g].items()))
     # tiap arah datang setara: tepi mudah dinaiki, tidak tertutup dinding, Beacon terlihat; celah laut dihitung terbuka
@@ -208,24 +154,10 @@ def report():
     if seen<8: bad.append('Beacon kurang terlihat')
     print(' | '.join(table)); print('Beacon terlihat dari',seen,'arah; balok',len(I.blocks),'tanaman',len(I.decor))
     print('\n'.join(bad) or 'BERSIH'); return bad
-def draw(path):
-    from PIL import Image
-    def shade(h): return (40,110,150) if h<-50 else (232,214,168) if h<3 else tuple(int(c*(.45+.55*min(h/58,1))) for c in (120,200,90))
-    out=[]
-    for up in (True,False):
-        I.upper=up; H=raster(I.solid(),2); im=Image.new('RGB',H.shape); im.putdata([shade(h) for h in H.T.ravel()])
-        for g,c in (('Enemy',(230,40,40)),('Container',(120,70,20)),('Tool',(40,90,255)),('Mark',(255,220,0)),('Guard',(0,255,120)),('Places',(255,0,255))):
-            for v in I.groups[g].values():
-                if abs(I.height(v['Position'][0],v['Position'][2])-v['Position'][1])<.2:
-                    for u in (0,1):
-                        for w in (0,1): im.putpixel((int(v['Position'][0]/2+im.width/2)+u,int(v['Position'][2]/2+im.height/2)+w),c)
-        for d in I.decor: im.putpixel((int(d['Position'][0]/2+im.width/2),int(d['Position'][2]/2+im.height/2)),(10,60,20))
-        out.append(im.resize((im.width*2,im.height*2),0))
-    s=Image.new('RGB',(out[0].width*2,out[0].height)); s.paste(out[0],(0,0)); s.paste(out[1],(out[0].width,0)); s.save(path); I.upper=True
 if __name__=='__main__':
     if '--debug' in sys.argv:
-        G=grid(); f=flood(G,node(G,(bx,by,bz)),lambda a,b,q:b>-3.9 and abs(b-a)<=1.05*q)
+        G=I.grid(); f=flood(G,node(G,(bx,by,bz)),lambda a,b,q:b>-3.9 and abs(b-a)<=1.05*q)
         for t in range(0,21): x=N2['Position'][0]+(t-10)*5.2*math.cos(math.radians(-N2['Yaw'])); z=N2['Position'][2]+(t-10)*5.2*math.sin(math.radians(-N2['Yaw'])); print(round(x),round(z),G[(round(x/2),round(z/2))],node(G,(x,42,z)) in f)
     bad=report()
-    if '--map' in sys.argv: draw(sys.argv[sys.argv.index('--map')+1])
+    if '--map' in sys.argv: I.draw(sys.argv[sys.argv.index('--map')+1])
     if '--write' in sys.argv and not bad: I.write('CorsairsHollow')

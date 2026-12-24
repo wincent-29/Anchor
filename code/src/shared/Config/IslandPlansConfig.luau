@@ -85,6 +85,9 @@ return {
 		T2_Outpost = require(script.Parent.Plans.RaiderOutpostPlan),
 		T2_Lighthouse = require(script.Parent.Plans.LighthousePointPlan),
 		T3_CorsairsHollow = require(script.Parent.Plans.CorsairsHollowPlan),
+		-- Versi lama untuk dibandingkan di showcase; dihapus sesudah user memilih (Island_SOP 7.6).
+		T2_ShipbreakerYard_Old = require(script.Parent.Plans.ShipbreakerYardOldPlan),
+		T2_Lighthouse_Old = require(script.Parent.Plans.LighthousePointOldPlan),
 	} :: { [string]: any },
 	Names = {
 		T1_Palms = "Three Palms",
@@ -97,6 +100,8 @@ return {
 		T2_Outpost = "Raider Outpost",
 		T2_Lighthouse = "Lighthouse Point",
 		T3_CorsairsHollow = "Corsair's Hollow",
+		T2_ShipbreakerYard_Old = "Shipbreaker Yard (old)",
+		T2_Lighthouse_Old = "Lighthouse Point (old)",
 	} :: { [string]: string }, -- nama tombol di panel DEV
 	Tones = tones, -- bawaan semua pulau
 	-- Pulau berlubang (laguna di tengah): Part Ground hanya acuan letak & ukuran, tidak padat. Semua pijakan = balok Plan,
@@ -126,6 +131,8 @@ return {
 		T2_Outpost = PINE_FOREST,
 		T1_AmberMeadow = BIRCH_MEADOW,
 		T2_Lighthouse = BIRCH_MEADOW,
+		T2_ShipbreakerYard_Old = MISTY_FOREST,
+		T2_Lighthouse_Old = BIRCH_MEADOW,
 	} :: { [string]: { [string]: Color3 } },
 	NoCollide = {
 		PalmLeaves = true,

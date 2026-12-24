@@ -163,6 +163,8 @@ class Island:
         out = []
         trunks = [r for r in s.blocks if r['Name'].endswith('Trunk')]   # puncak batang tertutup tajuk: tidak bisa dipijak
         lost = {c for c in lost if not any(s.inside(c[0]*step, c[1]*step, r) for r in trunks)}
+        flanks = [r for r in s.blocks if r['Name'] == 'Flank']   # lereng curam bukit: pemain merosot, bukan tempat aman
+        lost = {c for c in lost if not any(s.inside(c[0]*step, c[1]*step, r, 1) for r in flanks)}
         while lost:   # satu baris per kelompok
             todo = [lost.pop()]; group = list(todo)
             while todo:

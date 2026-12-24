@@ -200,6 +200,7 @@ return {
 		-- Tidak dibungkus mesh padat: pelat tipis & batang palem.
 		Hidden = {
 			Pad = true,
+			Flank = true, -- bukit di samping tanjakan (source/natural_slope.py mound)
 			PalmTrunk = true,
 			PalmTrunkTop = true,
 			PalmLeaves = true,

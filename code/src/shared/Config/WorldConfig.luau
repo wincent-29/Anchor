@@ -197,13 +197,18 @@ return {
 				{ Id = "T2_Harbor", Size = Vector3.new(120, 14, 100), Color = Color3.fromRGB(150, 185, 110) },
 			},
 			Type3 = {
-				{ Id = "T3_CorsairsHollow", Size = Vector3.new(540, 12, 520), Color = Color3.fromRGB(206, 196, 130) },
 				{ Id = "T3_Village", Size = Vector3.new(150, 16, 130), Color = Color3.fromRGB(120, 160, 90) },
 				{ Id = "T3_Temple", Size = Vector3.new(135, 16, 150), Color = Color3.fromRGB(110, 140, 100) },
 				{ Id = "T3_Volcano", Size = Vector3.new(160, 18, 140), Color = Color3.fromRGB(130, 110, 100) },
 			},
 			Final = {
 				{ Id = "Final_Citadel", Size = Vector3.new(180, 20, 180), Color = Color3.fromRGB(90, 80, 95) },
+			},
+		},
+		-- Pulau percobaan gaya: hanya ada di showcase (panel DEV), tidak pernah diundi ke peta (keputusan user 2026-12-24).
+		References = {
+			Type3 = {
+				{ Id = "T3_CorsairsHollow", Size = Vector3.new(540, 12, 520), Color = Color3.fromRGB(206, 196, 130) },
 			},
 		},
 	},

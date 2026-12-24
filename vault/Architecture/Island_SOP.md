@@ -74,6 +74,11 @@ Kapal bisa datang dari mana saja, jadi **tiap arah harus terasa seperti arah dep
 
 ### 2.2 Tanjakan: Undakan Alami Tak Rata (user 2026-12-24, wajib)
 - **Bentuk:** pijakan pendek bergaya balok teras, tinggi ±0,8 stud, sudutnya patah, atasnya sedikit miring. Lebar, arah, dan maju-mundurnya berbeda-beda. Bahannya campur: rumput dan batu; di kaki yang mulai dari pantai juga pasir.
+- **Tanjakan membentuk bukit, bukan tangga yang berdiri sendiri (user 2026-12-24, dari Corsair's Hollow; berlaku untuk pulau berikutnya).** Sisi yang terbuka diisi undakan yang melebar dan membungkus ke samping sampai ke tanah, dengan batu tertanam dan semak di lerengnya.
+  - **Cara:** di skrip denah, sesudah semua teras & tanjakan dan sebelum batu, titik isi, & tanaman, panggil `I.flank(b)` untuk tiap `Ramp`; di akhir panggil `I.shrub()`. Hasilnya balok `Flank` (baji sudut, ikut jadi kolisi); mesh-nya digambar `mound()` di `source/natural_slope.py`.
+  - Sisi yang menempel dinding dilewati, sisi di atas jurang diberi teras tambahan otomatis. Skrip mencetak sisi yang tidak muat.
+  - Undakan yang dijalani tetap rapat supaya kaki pas dengan kolisi; undakan samping dua kali lebih tinggi. Tinggi antar-bongkah diatur `settle()` supaya tidak berkedip.
+  - Pulau yang sudah jadi belum diubah *(AI: tawarkan saat pulaunya direvisi)*.
 - **Ditolak user:** tangga batu lurus berjajar, dan lereng rumput/pasir yang halus.
 - **Otomatis:** balok `Ramp` di Plan digambar oleh `incline()` di `source/natural_slope.py`. Kolisi & jalur AI tetap baji polos, jadi denah tidak perlu diubah. Bila `ZFIGHT` menunjuk tanjakan: `python slope_fix.py <nama plan> <log check>`, lalu periksa lagi (angkanya tersimpan di `slope_seed.json`).
 - **Potret dari dekat:** `RAMPS=0,3,5 run.sh shot`.

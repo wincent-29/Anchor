@@ -14,7 +14,7 @@ def tmat(n,tex_,alpha=False):
 MATS.update(Metal=tmat('Metal','ShipTrim'),Canvas=tmat('Canvas','Cloth'),Hull=tmat('Hull','ShipWood'),Water=tmat('Water','Water'),Foliage=tmat('Foliage','FortFoliage',True))
 EXTRA_SCALE.update(Hull=16.,Water=9.)
 exec(open(f'{AV[1]}/wood_kit.py',encoding='utf8').read())
-BUDGET=int(os.environ.get("BUDGET","34000"))   # segitiga kulit batu
+BUDGET=int(os.environ.get("BUDGET","30000"))   # segitiga kulit batu
 VOXEL=.8
 RIM,UPPER,MIDH,TOPH=42.,29.5,17.,58.
 tops=lambda b:b['Position'][1]+b['Size'][1]
@@ -31,6 +31,7 @@ SPECIAL['Terrace']=_terrace
 rect=lambda b:(b['Position'][0],b['Position'][2],b['Size'][0],b['Size'][2],b.get('Yaw') or 0)
 def within(b,x,z,pad=0):q=rot(b.get('Yaw')).transposed()@V((x-b['Position'][0],0,z-b['Position'][2]));return abs(q.x)<b['Size'][0]/2+pad and abs(q.z)<b['Size'][2]/2+pad
 def floor(x,z,over=False):return max([-99]+[tops(b) for b in BL if b['Name'] in('Terrace','Shore') and within(b,x,z)]+([tops(b) for b in BL if b['Name']=='Overhead' and within(b,x,z)] if over else []))
+def hill(m,x,z):q=rot(m.get('Yaw')).transposed()@V((x-m['Position'][0],0,z-m['Position'][2]));return m['Position'][1]+m['Size'][1]*min(q.x/m['Size'][0]+.5,.5-q.z/m['Size'][2])
 def lawns():   # rumput setingkat = satu hamparan bertepi patah
     lv={}
     for b in BL:
@@ -87,7 +88,7 @@ def cliffs():
                 i=0;u=at
                 while u>L[i]:u-=L[i];i+=1
                 a,b=loop[i],loop[(i+1)%len(loop)];d=(b-a).normalized();n=Vector((d.y,-d.x));p=a+d*u;hw=r.uniform(8,14.5) if T>30 else r.uniform(6,10);step=hw*r.uniform(1.05,1.35)
-                q=p+n*4;fl=floor(q.x,q.y,T<RIM-.1);back=p-n*3
+                q=p+n*4;fl=max([floor(q.x,q.y,T<RIM-.1)]+[hill(m,q.x,q.y) for m in BL if m['Name']=='Flank' and within(m,q.x,q.y)]);back=p-n*3
                 if fl>=T-2 or any(within(m,q.x,q.y,1) and tops(m)>T-3 for m in ramps):at+=4;continue   # ada tanjakan / tertutup massa lain
                 roof=[m for m in over if within(m,back.x,back.y,.5) and abs(tops(m)-T)<.1] if not any(within(m,back.x,back.y,.5) and abs(tops(m)-T)<.1 for m in solid_) else []
                 sea=fl<-3;dark=r.random()<.3
@@ -133,9 +134,17 @@ def cliffs():
     me=bpy.data.meshes.new('kulit2');me.from_pydata(co,[],fa);bm=bmesh.new();bm.from_mesh(me);bm.faces.ensure_lookup_table()
     for f,i in zip(bm.faces,mi):f.material_index=i
     bmesh.ops.triangulate(bm,faces=[f for f in bm.faces if len(f.verts)>3]);bm.normal_update()
-    vs=[];ps=[];names=0
+    vs=[];ps=[];names=0;memo={}
+    def LOWER(c):   # batu yang hampir setinggi rumput diturunkan ke bawahnya
+        k=(c.x,c.y,c.z)
+        if k not in memo:
+            y=c.z
+            for m in R_:
+                if -.45<y-tops(m)<.4 and within(m,c.x,-c.y,1.2):y=tops(m)-.7
+            memo[k]=y
+        return memo[k]
     for f in bm.faces:
-        P=[V((v.co.x,v.co.z,-v.co.y)) for v in f.verts];n=V((f.normal.x,f.normal.z,-f.normal.y));c=sum(P,V())/len(P)
+        P=[V((v.co.x,LOWER(v.co),-v.co.y)) for v in f.verts];n=V((f.normal.x,f.normal.z,-f.normal.y));c=sum(P,V())/len(P)
         if f.calc_area()<1e-4 or max(p.y for p in P)<-12.5:continue
         ps.append(range(len(vs),len(vs)+len(P)));vs+=P;g='RockDark' if f.material_index else 'Rock';s=SCALE['Rock'];names+=1
         a=max(range(3),key=lambda i:abs(n[i])*(1.15 if i==1 else 1));u,v=((2,1),(0,2),(0,1))[a]

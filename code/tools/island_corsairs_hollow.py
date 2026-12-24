@@ -17,10 +17,7 @@ class Hollow(Island):
         top=-99
         for r in s.solid():
             if s.inside(x,z,r):
-                y=r['Position'][1]+r['Size'][1]
-                if r.get('Shape'):
-                    a=math.radians(r.get('Yaw',0)); lz=(x-r['Position'][0])*math.sin(a)+(z-r['Position'][2])*math.cos(a); y=r['Position'][1]+r['Size'][1]*(lz/r['Size'][2]+.5)
-                top=max(top,y)
+                top=max(top,s.surface(r,x,z))
         return top
 I=Hollow(W,Z)
 # tiap daratan digeser & dilonggarkan sendiri supaya tidak terbaca lingkaran sempurna
@@ -69,6 +66,10 @@ for b,o in ((LA[0],-4),(LA[1],6),(LA[2],-8),(LA[2],22),(LB[0],0),(LB[1],8),(LB[2
 # ngarai A: pantai dalam -> teras 17; lorong C: pantai dalam -> Pantai Timur
 x,z=xz(232.5,87); I.add('Ramp',(36,MID,34),(x,0,z),'Ramp',-232.5+180,'Path')
 x,z=xz(115,117.8); I.add('Ramp',(36,LOW,8.4),(x,0,z),'Ramp',-115+180,'Path')
+# --- tanjakan membaur jadi bukit (user 2026-12-24)
+for b in [b for b in I.blocks if b['Name']=='Ramp'][:-2]:   # dua terakhir ada di dalam ngarai & lorong
+    q=I.flank(b)
+    if q: print('sisi tanpa bukit',b['Position'],q)
 # --- kapal setengah jadi di pantai dalam C, dermaga kecil, derek di bibir atap (bentuknya: source/island_extra_CorsairsHollow.py)
 SHIP=(103,73); SX,SZ=xz(*SHIP); SYAW=-103+4
 def aboard(t,q): a=math.radians(SYAW); return SX+t*math.cos(a)+q*math.sin(a),SZ-t*math.sin(a)+q*math.cos(a)   # t = sepanjang kapal, q = ke darat
@@ -103,9 +104,9 @@ EN=at((92,58),(108,57),(122,58),(126,70),(116,86))   # pantai dalam C, di bawah 
 CL=at((88,80),(134,76),(116,54),(104,87)); TL=at((94,88),(130,84)); GL=at((122,82)); ML=at((121,68))
 I.upper=True
 add=lambda g,p,L:[I.groups.setdefault(g,{}).__setitem__(f'{p}{len(I.groups[g])+1:02d}',dict(Position=q)) for q in L]
-add('Enemy','E',EN); add('Enemy','E',at((114,170),(122,184),(108,186),(120,200), (340,184),(348,194),(4,192),(12,180), (250,146),(240,140)))
+add('Enemy','E',EN); add('Enemy','E',at((114,170),(122,184),(108,186),(120,200), (340,184),(348,194),(4,192),(12,180), (252,148),(243,132)))
 I.points('Tool','T',TL+low[:1]+at((254,86),(140,112),(256,182),(74,170),(328,150),(16,150),(200,170)))
-I.points('Container','C',CL+low[1:]+at((213,112),(262,100),(336,96),(14,96),(88,108),(212,150),(226,152),(246,196),(196,176),(262,236),(324,176),(338,196),(24,176),(8,164),(352,234),(80,186),(98,176),(146,184),(128,232),(138,146)))
+I.points('Container','C',CL+low[1:]+at((213,112),(262,100),(336,96),(22,108),(88,108),(212,150),(226,152),(246,196),(196,176),(262,236),(324,176),(338,196),(24,176),(8,164),(352,234),(86,198),(98,176),(146,184),(128,232),(138,146)))
 I.points('Mark','M',ML+at((206,220),(258,214),(326,212),(16,214),(94,214),(140,212)))
 I.points('Guard','G',GL+at((138,100)))
 # --- tanaman tropis (kit AO, sama dengan Lobby & Three Palms): palem di pantai & bibir, semak berkelompok di kaki tebing
@@ -127,13 +128,14 @@ for az,r,q,n in ((200,150,8,5),(212,186,9,5),(222,166,7,4),(236,186,9,5),(248,17
     x,z=xz(az,r); I.cluster(x,z,q,n)
 I.upper=True
 I.decor[:]=[d for d in I.decor if min(abs(d['Position'][1]+.05-h) for h in (0,LOW,MID,UP,RIM,TOP))<.1 and min(I.height(d['Position'][0]+u,d['Position'][2]+v) for u,v in ((1.8,0),(-1.8,0),(0,1.8),(0,-1.8)))>d['Position'][1]-1]   # tidak di puncak batu, tidak menjorok dari bibir
+I.shrub()
 # --- pemeriksaan dua lantai (atap batu, jembatan, lengkungan): simpul = (i, j, tinggi)
 import numpy as np
 def raster(blocks,step=1):   # tinggi lantai seluruh pulau sekaligus
     N,M=int((W/2+30)/step),int((Z/2+30)/step); X,Y=np.meshgrid(np.arange(-N,N+1)*step,np.arange(-M,M+1)*step,indexing='ij'); H=np.full(X.shape,-99.)
     for r in blocks:
         a=math.radians(r.get('Yaw',0)); dx,dz=X-r['Position'][0],Y-r['Position'][2]; lx=dx*math.cos(a)-dz*math.sin(a); lz=dx*math.sin(a)+dz*math.cos(a)
-        y=r['Position'][1]+r['Size'][1]*((lz/r['Size'][2]+.5) if r.get('Shape') else 1); H=np.where((abs(lx)<r['Size'][0]/2+.02)&(abs(lz)<r['Size'][2]/2+.02),np.maximum(H,y),H)
+        y=r['Position'][1]+r['Size'][1]*(np.minimum(lx/r['Size'][0]+.5,.5-lz/r['Size'][2]) if r.get('Shape')=='Corner' else (lz/r['Size'][2]+.5) if r.get('Shape') else 1); H=np.where((abs(lx)<r['Size'][0]/2+.02)&(abs(lz)<r['Size'][2]/2+.02),np.maximum(H,y),H)
     return H
 def grid(step=2):
     I.upper=True; A=raster(I.solid(),step); I.upper=False; B=raster(I.solid(),step); I.upper=True; N,M=A.shape[0]//2,A.shape[1]//2
@@ -176,7 +178,7 @@ def report():
     walk=lambda a,b,q:b>-3.9 and abs(b-a)<=1.05*q; enemy=flood(G,s,walk)
     N=min(k[0] for k in G); player=flood(G,(N,min(k[1] for k in G),-4),lambda a,b,q:b-a<=7.4)
     lost={c for c in player if c[2]>-3.9 and c not in enemy and not any((c[0]+u,c[1]+v,k) in enemy and abs(k-c[2])<1.05 for u in (-1,0,1) for v in (-1,0,1) for k in G.get((c[0]+u,c[1]+v),()))}
-    PK=[b for b in I.blocks if b['Name'] in ('Peak','Hull')]; lost={c for c in lost if not any(I.inside(c[0]*2,c[1]*2,b,1) for b in PK)}   # puncaknya berpenghalang
+    PK=[b for b in I.blocks if b['Name'] in ('Peak','Hull','Flank')]; lost={c for c in lost if not any(I.inside(c[0]*2,c[1]*2,b,1) for b in PK)}   # puncaknya berpenghalang
     while lost:
         todo=[lost.pop()]; grp=list(todo)
         while todo:

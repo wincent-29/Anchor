@@ -34,6 +34,40 @@ class Island:
         lx, lz, turn = {'-z': (offset, -hz-run/2, 0), '+z': (offset, hz+run/2, 180), '-x': (-hx-run/2, offset, 90), '+x': (hx+run/2, offset, -90)}[side]
         x = block['Position'][0]+lx*math.cos(a)+lz*math.sin(a); z = block['Position'][2]-lx*math.sin(a)+lz*math.cos(a)
         return s.add('Ramp', (width, rise, run), (x, bottom, z), 'Ramp', block.get('Yaw', 0)+turn, tone)
+    def flank(s, ramp, lo=1.05, hi=1.75, ledge=True):
+        """Bukit di samping tanjakan (Island_SOP 2.2): baji sudut di sisi yang terbuka, supaya tanjakan membaur jadi bukit, bukan tangga
+        yang berdiri sendiri. Panggil sesudah semua teras & tanjakan, sebelum batu, titik isi, dan tanaman. `ledge` = teras diperlebar
+        bila sisinya langsung jurang."""
+        W, H, L = ramp['Size']; cx, y0, cz = ramp['Position']; a = math.radians(ramp.get('Yaw', 0)); out = []
+        at = lambda lx, lz: (cx+lx*math.cos(a)+lz*math.sin(a), cz-lx*math.sin(a)+lz*math.cos(a)); others = [b for b in s.blocks if b.get('Shape') and b is not ramp]
+        for side in (-1, 1):
+            edge = [s.height(*at(side*(W/2+1.2), L*t)) - (y0+H*(t+.5)) for t in (-.3, -.1, .1, .3)]
+            if sum(e > -.6 for e in edge) >= 3: continue   # sudah menempel dinding
+            def fits(w):
+                pts = [at(side*(W/2+w*u), L*(v-.5)) for u in (.08, .35, .65, 1) for v in (.03, .3, .6, .95) if min(1-u, v) > .02 or u == 1]
+                if any(s.inside(x, z, b, .6) for x, z in pts for b in others): return 'tanjakan'
+                return 'jurang' if any(s.height(x, z) < y0-.15 for x, z in pts) else ''
+            w = H*s.rng.uniform(.86, 1)*hi; why = fits(w)
+            while why and w > H*lo: w = max(w-1, H*lo); why = fits(w)
+            if why == 'jurang' and ledge and y0 > 2:
+                w = H*lo*1.05; x, z = at(side*(W/2+w/2-1), 1.5); s.add('Terrace', (w+9, y0-BOTTOM, L+9), (x, BOTTOM, z), None, ramp.get('Yaw', 0)+s.rng.uniform(-6, 6), 'Grass'); why = fits(w)
+            while why and w > H*.4: w = max(w-1, H*.4); why = fits(w)   # sela sempit: lereng curam masih lebih baik daripada dinding tegak
+            if why: out.append((side, why)); continue
+            x, z = at(side*(W/2+w/2), 0); size, turn = ((w, H, L), 180) if side > 0 else ((L, H, w), -90)   # baji sudut tertinggi di +X -Z
+            s.add('Flank', size, (x, y0, z), 'Corner', ramp.get('Yaw', 0)+turn, ramp.get('Tone', 'Path'))
+        return out
+    def shrub(s, names=('AO_TropicalBush', 'PlantFern', 'PlantFern')):   # tanaman di lereng bukit samping tanjakan
+        for b in [b for b in s.blocks if b['Name'] == 'Flank' and b['Size'][1] > 6]:
+            a = math.radians(b.get('Yaw', 0)); w, h, d = b['Size']
+            for u, v in ((s.rng.uniform(-.1, .1), s.rng.uniform(-.1, .1)), (s.rng.uniform(.12, .3), s.rng.uniform(.0, .3)))[:1 if min(w, d) < 9 else 2]:
+                x, z = b['Position'][0]+u*w*math.cos(a)+v*d*math.sin(a), b['Position'][2]-u*w*math.sin(a)+v*d*math.cos(a); y = s.surface(b, x, z); n = names[len(s.decor) % len(names)]
+                if abs(s.height(x, z)-y) < .05: s.decor.append(dict(Name=n, Position=(round(x, 2), round(y-.35, 2), round(z, 2)), Yaw=round(s.rng.uniform(0, 360)), Scale=round(s.rng.uniform(.75, 1.1) if n[0] == 'A' else s.rng.uniform(1.1, 1.6), 2)))
+    @staticmethod
+    def surface(r, x, z):   # tinggi permukaan satu balok di (x, z)
+        y, h = r['Position'][1], r['Size'][1]
+        if not r.get('Shape'): return y+h
+        a = math.radians(r.get('Yaw', 0)); dx, dz = x-r['Position'][0], z-r['Position'][2]; u, v = (dx*math.cos(a)-dz*math.sin(a))/r['Size'][0], (dx*math.sin(a)+dz*math.cos(a))/r['Size'][2]
+        return y+h*(min(u+.5, .5-v) if r['Shape'] == 'Corner' else v+.5)
     def palm(s, x, y, z, height, width, lean, yaw=0, label=None, name='Palm'):
         """Batang melengkung dari 5 ruas, tajuk 3 pelepah silang."""
         t = width; dx, dz = lean
@@ -52,7 +86,7 @@ class Island:
             if done == n: break
             a, q = s.rng.uniform(0, 2*math.pi), r*math.sqrt(s.rng.uniform(.15, 1)); px, pz = x+math.cos(a)*q, z+math.sin(a)*q
             on = [b for b in s.solid() if s.inside(px, pz, b, -1.5)]; h = s.height(px, pz)
-            if not on or max(on, key=lambda b: b['Position'][1]+b['Size'][1]).get('Tone') != 'Grass' or any(b.get('Shape') and s.inside(px, pz, b, 5) for b in s.blocks): continue
+            if not on or max(on, key=lambda b: b['Position'][1]+b['Size'][1]).get('Tone') != 'Grass' or any(b.get('Shape') and s.inside(px, pz, b, 1.2 if b['Shape'] == 'Corner' else 5) for b in s.blocks): continue
             if any(s.inside(px, pz, b, 1.2) and b['Position'][1]+b['Size'][1] > h+.6 for b in s.solid()): continue   # tidak tumbuh di dalam batu
             if any(math.dist((px, pz), (v[0], v[2])) < 4.5 for v in spots) or any(math.dist((px, pz), (d['Position'][0], d['Position'][2])) < 2.6 for d in s.decor if not d['Name'].startswith('AO_Palm')): continue
             name = names[done % len(names)]; s.plant(name, px, pz, s.rng.uniform(*SCALES.get(name, (.7, 1.2) if name == 'AO_TropicalBush' else (1, 1.5)))); done += 1
@@ -70,11 +104,7 @@ class Island:
         top = 0 if abs(x) < s.w/2 and abs(z) < s.d/2 else -99
         for r in s.solid():
             if s.inside(x, z, r):
-                y = r['Position'][1]+r['Size'][1]
-                if r.get('Shape'):
-                    a = math.radians(r.get('Yaw', 0)); lz = (x-r['Position'][0])*math.sin(a)+(z-r['Position'][2])*math.cos(a)
-                    y = r['Position'][1]+r['Size'][1]*(lz/r['Size'][2]+.5)
-                top = max(top, y)
+                top = max(top, s.surface(r, x, z))
         return top
     def check(s):
         bad = []; s.memo = {}   # balok tidak berubah selama pemeriksaan

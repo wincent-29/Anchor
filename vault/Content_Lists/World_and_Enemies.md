@@ -190,7 +190,6 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | `T3_Temple` | **Forgotten Temple** | Hutan Berkabut · kuil bertingkat | **Blocked Path:** monolith di atap kuil. (1) Cari 3 kunci batu di 3 ruang. (2) Lewati lorong jebakan. (3) Kalahkan Skeleton penjaga kuil, tangga ke atap terbuka. (4) Setelah Beacon menyala, ruang bawah runtuh: keluar lewat perosotan batu dalam 90 detik. Terlambat = dipindah ke pantai, tanpa hukuman lain | **Selamatkan:** 2 penjelajah di ruang jebakan | `[ ] Draft` |
 | `T3_PrisonRock` | **Prison Rock** | **Tema belum dipilih** (bekas Tebing Dingin) · penjara di tebing | **Blocked Path:** monolith di halaman dalam; kuncinya dibawa kepala penjara. (1) Ambil kunci sel. (2) Bebaskan 4 tahanan, mereka ikut bertarung. (3) Kalahkan kepala penjara bersama-sama | **Selamatkan:** 2 dari 4 tahanan ikut, sisanya pulang | `[ ] Draft` |
 | `T3_KingsTomb` | **Pirate King's Tomb** | **Tema belum dipilih** (bekas Karang Kapur) · makam berbentuk kapal | **Missing Gem:** (1) Rebut 3 potongan peta dari musuh. (2) Susun peta, buka 3 ruang. (3) Ambil Gem dari singgasana: pengawal raja (Skeleton) bangkit. (4) Bawa Gem keluar ke monolith di geladak makam | **Quest + Selamatkan:** peneliti di kemah (minta peta disusun) dan asistennya yang terkurung | `[ ] Draft` |
-| `T3_CorsairsHollow` | **Corsair's Hollow** *(AI: nama)* | Tropis Cerah · laguna tersembunyi di balik lengkungan batu ([[Ref_World_Hidden_Lagoon]]) | Belum dirancang. Bentuknya: 3 celah kapal, pantai dalam beratap batu dengan kapal setengah jadi, Beacon di puncak utara | Belum diputuskan (2 titik tersedia) | `[/]` Denah & model terpasang (2026-12-24), menunggu penilaian user. Misi, jumlah musuh, guard belum ada |
 
 | Nama | Barrel | Crate | Pohon buah | Total | Tool (titik) | X | Musuh | NPC lain |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :--- |
@@ -198,6 +197,8 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | **Forgotten Temple** | **5** | 6 | 4 | 15 | 1–4 (10) | 3–5 | **26**: 18 Skeleton (13 M termasuk Kapten, 5 R), 8 Drowned (6 M, 2 R) di ruang bawah yang tergenang | – ; boleh ada Merchant |
 | **Prison Rock** | **6** | 8 | 0 | 14 | 1–4 (10) | 3–5 | **30** Pirate: 20 M (termasuk kepala penjara), 10 R | 2 tahanan lain; tanpa Merchant |
 | **Pirate King's Tomb** | **5** | 8 | 2 | 15 | 1–4 (10) | 3–5 | **30**: 22 Skeleton (16 M termasuk kepala pengawal, 6 R), 8 Drowned (6 M, 2 R) di ruang yang terendam | – ; boleh ada Merchant |
+
+> **Corsair's Hollow (`T3_CorsairsHollow`) = pulau referensi, bukan isi game (keputusan user 2026-12-24).** Dibuat untuk menguji apakah gaya kita cocok untuk denah rumit berlaguna ([[Ref_World_Hidden_Lagoon]]); hasilnya cocok. Hanya ada di showcase panel DEV (`WorldConfig.Map.References`), tidak diundi, tanpa misi, guard, atau jumlah musuh.
 
 ### Chained Island (Maksimal 1 Cerita per Sesi)
 > **Aturan (keputusan user 2026-12-22):** satu cerita = **satu paket pulau yang tidak bisa dipisah**. Pulaunya tidak pernah muncul sendiri dan tidak masuk undian pulau biasa. Ceritanya ditentukan paling awal saat peta dibuat, sebelum tipe pulau lain diundi. **Kerangkanya sudah ada di kode (greybox)**, misi dan ceritanya belum.

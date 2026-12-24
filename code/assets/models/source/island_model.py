@@ -41,7 +41,7 @@ if TH:
             nt.links.new(l.outputs[0],mx.inputs[6]);nt.links.new(mx.outputs[2],b.inputs['Base Color'])
         if g.startswith('Rock'):l.image=tex(TH['Rock']+'_Color')
 PLAN=luau_config.load(f'{CONF}/Plans/{NAME}Plan.luau');BL=PLAN['Blocks'];CFG=luau_config.load(CONF+'/WorldConfig.luau')
-GR=next(p['Size'] for pool in CFG['Map']['Prefabs'].values() for p in pool if p['Id']==ID)
+GR=next(p['Size'] for pools in (CFG['Map']['Prefabs'],CFG['Map'].get('References',{})) for pool in pools.values() for p in pool if p['Id']==ID)
 BEACON=V(PLAN['Places']['Beacon']['Position'])
 KS={};WOODTOP=(TH or {}).get('WoodTop','Grass')   # selimut di punggung kayu raksasa
 def ks(c):
@@ -225,6 +225,7 @@ while i<len(BL):
     elif n=='PalmTrunk':
         P=[b]+[q for q in BL[i+1:i+5]];palms+=1;name=f'Palm{palms}';c=trunk(ks(name),P);crown(name,c,1.35+P[0]['Size'][0]*.16,palms*50)
     elif n in('Root','LowRoot'):root(ks('Roots'),b)
+    elif n=='Flank':pass   # bukit di samping tanjakan: digambar mound() bersama tanjakannya
     elif b.get('Shape')=='Ramp':incline(k,b)
     elif t=='Sand':pass   # sudah jadi satu di beach()
     elif n=='Pad':grass(k,b,top,b['Size'][1]+.4,.3)
@@ -251,7 +252,7 @@ for k in KS.values():   # alas yang tidak pernah terlihat dibuang
     k.done()
 # ---------- pemeriksaan: mesh + inti (sama dengan World/IslandLayout) ----------
 exec(open(f'{AV[1]}/zfight.py',encoding='utf8').read())
-C=luau_config.load(CONF+'/IslandPlansConfig.luau')['Core'] if False else dict(Inset=.2,MinSize=1,RampDrop=1.2,Hidden=('Pad','PalmTrunk','PalmTrunkTop','PalmLeaves','SmallPalmTrunk','SmallPalmTrunkTop','SmallPalmLeaves','Root','LowRoot','Stump','TreeTrunk','TreeLeaves','Peak','Corner','BendRock','Boulder',*HIDDEN_EXTRA))
+C=luau_config.load(CONF+'/IslandPlansConfig.luau')['Core'] if False else dict(Inset=.2,MinSize=1,RampDrop=1.2,Hidden=('Pad','PalmTrunk','PalmTrunkTop','PalmLeaves','SmallPalmTrunk','SmallPalmTrunkTop','SmallPalmLeaves','Root','LowRoot','Stump','TreeTrunk','TreeLeaves','Peak','Corner','BendRock','Boulder','Flank',*HIDDEN_EXTRA))
 IN=C['Inset'];BOX=[] if HOLLOW else [game_box('inti:Ground',(0,-GR[1]/2,0),[q-2*IN for q in GR])]
 for b in BL:
     p,q=b['Position'],b['Size'];sh=b.get('Shape')
@@ -284,7 +285,7 @@ if MODE in('shot','around'):   # pratinjau dengan tanaman, Beacon, dan laut
     if os.environ.get('RAMPS'):   # potret dekat tiap tanjakan: RAMPS=0,3,5
         cam_=[];Q_=[b for b in BL if b['Name']=='Ramp']
         for i in os.environ['RAMPS'].split(','):
-            b=Q_[int(i)];M_=rot(b.get('Yaw'));c=V(b['Position'])+V((0,b['Size'][1]/2,0));q=c+M_@V((b['Size'][0]*.75,0,-b['Size'][2]/2-15));cam_.append(((q.x,c.y+6,q.z),tuple(c),24))
+            b=Q_[int(i)];M_=rot(b.get('Yaw'));c=V(b['Position'])+V((0,b['Size'][1]/2,0));E_=float(os.environ.get('RSIDE','.75'));q=c+M_@V((b['Size'][0]*E_,0,-b['Size'][2]/2-15-6*abs(E_)));cam_.append(((q.x,c.y+6+3*abs(E_),q.z),tuple(c),24))
         globals().get('_shots',shots)(NAME+'_ramp',cam_,water=-4,res=(640,400));sys.exit()
     if MODE=='around':   # 0 = -Z, 90 = +X, ...; kamera 12 stud di atas tanah, 55 stud dari tepi
         A_=[]

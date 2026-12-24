@@ -90,10 +90,12 @@ end
 
 local function build(prefabId: string, index: number): Model?
 	local prefab, islandType = nil, nil
-	for poolType, pool in Config.World.Map.Prefabs do
-		for _, entry in pool do
-			if entry.Id == prefabId then
-				prefab, islandType = entry, poolType
+	for _, pools in { Config.World.Map.Prefabs, Config.World.Map.References } do
+		for poolType, pool in pools do
+			for _, entry in pool do
+				if entry.Id == prefabId then
+					prefab, islandType = entry, poolType
+				end
 			end
 		end
 	end

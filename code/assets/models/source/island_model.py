@@ -17,6 +17,13 @@ mx=nt.nodes.new('ShaderNodeMix');mx.data_type='RGBA';mx.blend_type='MULTIPLY';mx
 MATS.update(RockDark=dark,Bark=AO['Palm_TrunkAndCoconuts'].data.materials[0])
 # tema: tekstur batu pengganti (hanya warnanya) + warna pengali; harus sama dengan THEMES di generators/Island.luau
 THEMES=dict(T1_MossyHollow=dict(Rock='FortMossRock',tint=dict(Rock=(.98,1,1),RockDark=(.76,.80,.80),Grass=(.80,.80,.72),Sand=(.84,.82,.78),Bark=(.62,.60,.58))))
+THEMES['T1_OldCampsite']=THEMES['T1_MossyHollow']
+# bentuk khas satu pulau: source/island_extra_<Nama plan>.py (dijalankan di ruang nama ini). SPECIAL[nama balok] = f(k, b);
+# FINISH = f() sesudah semua balok; HIDDEN_EXTRA = balok tanpa inti (samakan dengan Core.Hidden di IslandPlansConfig);
+# DECOR_LIBS[nama .blend] = nama objek tanaman untuk pratinjau; boleh mengisi THEMES[ID] dan MATS (bahan baru).
+import os
+SPECIAL={};FINISH=[];HIDDEN_EXTRA=set();DECOR_LIBS={};EXTRA=f'{AV[1]}/island_extra_{NAME}.py'
+if os.path.exists(EXTRA):exec(compile(open(EXTRA,encoding='utf8').read(),EXTRA,'exec'))
 TH=THEMES.get(ID)
 if TH:
     def tex(n):
@@ -268,7 +275,8 @@ if any(b['Name']=='Stump' for b in BL):stump([b for b in BL if b['Name']=='Stump
 beach();i=0;palms=0
 while i<len(BL):
     b=BL[i];n=b['Name'];p=V(b['Position']);top=p.y+b['Size'][1]+.02;t=b.get('Tone');k=ks(area(p))
-    if n=='PalmTrunk':
+    if n in SPECIAL:SPECIAL[n](k,b)
+    elif n=='PalmTrunk':
         P=[b]+[q for q in BL[i+1:i+5]];palms+=1;name=f'Palm{palms}';c=trunk(ks(name),P);crown(name,c,1.35+P[0]['Size'][0]*.16,palms*50)
     elif n in('Root','LowRoot'):root(ks('Roots'),b)
     elif b.get('Shape')=='Ramp':stairs(k,b)
@@ -281,6 +289,7 @@ while i<len(BL):
         strata(q,b,top-(1.2 if green else 0),'RockDark' if t=='RockDark' else 'Rock',not tall)
         if green:grass(q,dict(b,Tone='Grass',Yaw=(b.get('Yaw') or 0)+1),top+.05,1.3,.75)   # puncak berumput
     i+=1
+for f in FINISH:f()
 # batu pijakan dari ujung tangga ke Beacon
 k=ks('Path')
 for b in BL:
@@ -295,7 +304,7 @@ for k in KS.values():   # alas yang tidak pernah terlihat dibuang
     k.done()
 # ---------- pemeriksaan: mesh + inti (sama dengan World/IslandLayout) ----------
 exec(open(f'{AV[1]}/zfight.py',encoding='utf8').read())
-C=luau_config.load(CONF+'/IslandPlansConfig.luau')['Core'] if False else dict(Inset=.2,MinSize=1,RampDrop=1.2,Hidden=('Pad','PalmTrunk','PalmTrunkTop','PalmLeaves','SmallPalmTrunk','SmallPalmTrunkTop','SmallPalmLeaves','Root','LowRoot','Stump','TreeTrunk','TreeLeaves'))
+C=luau_config.load(CONF+'/IslandPlansConfig.luau')['Core'] if False else dict(Inset=.2,MinSize=1,RampDrop=1.2,Hidden=('Pad','PalmTrunk','PalmTrunkTop','PalmLeaves','SmallPalmTrunk','SmallPalmTrunkTop','SmallPalmLeaves','Root','LowRoot','Stump','TreeTrunk','TreeLeaves',*HIDDEN_EXTRA))
 IN=C['Inset'];BOX=[game_box('inti:Ground',(0,-GR[1]/2,0),[q-2*IN for q in GR])]
 for b in BL:
     p,q=b['Position'],b['Size'];sh=b.get('Shape')
@@ -313,6 +322,8 @@ if MODE=='shot':   # pratinjau dengan tanaman, Beacon, dan laut
             c=bpy.data.objects.new('t',o.data);bpy.context.scene.collection.objects.link(c);c.matrix_world=Matrix.Translation((p[0],-p[2],p[1]))@Matrix.Rotation(math.radians(yaw or 0),4,'Z')@Matrix.Scale(s or 1,4)@o.matrix_world
     T={n:[o for o in lib(n,{f for f in ('Palm_Fronds','Palm_TrunkAndCoconuts','Bush_LeavesAndFlowers','Bush_FoliageCore')}).values()] for n in('AO_PalmTall','AO_TropicalBush')};T['PlantFern']=list(lib('Fortress',('PlantFern_Foliage',)).values())
     for o in lib('MistForest',[f'Mist{n}_Mist{g}' for n in('Giant','Stilt','Snag','Fern','Mushroom','Moss') for g in('Bark','Leaf')]).values():T.setdefault(o.name.split('_')[0],[]).append(o)
+    for blend,names in DECOR_LIBS.items():
+        for o in lib(blend,names).values():T.setdefault(o.name.split('_')[0],[]).append(o)
     for d in PLAN['Decor']:put(T[d['Name']],d['Position'],d.get('Yaw'),d.get('Scale'))
     put(lib('Monolith',('MonolithStone',)).values(),BEACON,0,1)
     print('TRIS',sum(len(o.data.polygons) for o in mine),{o.name:len(o.data.polygons) for o in mine})

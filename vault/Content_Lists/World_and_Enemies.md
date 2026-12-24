@@ -18,7 +18,7 @@
 > **Aturan Kumulatif:** tipe lebih tinggi punya area, resource, treasure, dan musuh lebih besar.
 
 **Cara baca tabel isi**
-- **Container** = Barrel / Crate / pohon buah. **Tool** = jumlah yang muncul (titik yang disiapkan); 1 titik selalu dipakai Treasure Map. **X** = titik galian.
+- **Barrel / Crate / Pohon buah** = jumlah per jenis, **Total** = jumlahnya. Tiga jenis ini wadah resource; barrel ditebalkan supaya mudah di-buff atau di-nerf. **Tool** = jumlah yang muncul (titik yang disiapkan); 1 titik selalu dipakai Treasure Map. **X** = titik galian.
 - Semua angka untuk **1 pemain**. Tambahan tool & musuh menurut ukuran kru tetap dari `CrewScalingConfig`.
 - **Musuh:** jumlah totalnya keputusan user 2026-12-22 (sudah 2× usulan awal, termasuk penjaga Beacon); jenisnya mengikuti **faksi pulau** (keputusan user 2026-12-23, bagian 4.1). Pembagian spesies & role *(AI, 2026-12-24)*: **M** = melee, **R** = ranged (sekitar 17–40%). Ranged ditaruh di tempat tinggi atau di belakang, supaya pemain punya alasan mendekat.
 - **Subspesies tidak ditulis per pulau:** mengikuti layer tempat pulaunya muncul (bagian 4.4), jadi pulau yang sama lebih berat di layer luar. **Kapten** dan pemimpin lain = selalu subspesies sulit di semua layer, ditandai, dan sudah dihitung di M.
@@ -33,6 +33,19 @@
 | Final *(AI, supaya tidak kalah dari Tipe 3)* | – | – | – | 60% | 40% |
 
 - Jumlah musuh & galian di game masih angka lama (`IslandContentConfig`).
+
+### Jumlah Barrel: Rancangan vs Game (permintaan user 2026-12-24)
+Tabel pulau di bawah = **rancangan** per pulau, bahan untuk buff / nerf. **Di game belum per pulau:** jumlah container diundi menurut tipe, lalu tiap container diundi jenisnya (Barrel 4 : Crate 4 : Pohon buah 2).
+
+| Tipe | Container di game (rata-rata) | Barrel di game (rata-rata) | Barrel di rancangan |
+| :--- | :---: | :---: | :---: |
+| 1 | 5–9 (7) | ±2,8 | 2–3 |
+| 2 | 9–13 (11) | ±4,4 | 4–5 |
+| 3 | 13–19 (16) | ±6,4 | 5–6 |
+| Final | 18–22 (20) | ±8 | belum dirancang |
+
+- Untuk 1 pemain, sebelum pengaruh `Bias` & ukuran kru. Angkanya di `IslandContentConfig`: `Types.<Tipe>.Containers`, `ContainerKinds`, dan `LootMultiplier` (isi tiap container).
+- Tabel ini hanya pulau biasa; `LostConvoy` 4 / 4 / 7 barrel. Barrel per pulau yang pasti butuh kode kecil di `IslandPlanner` (belum ada).
 
 ### 2.0 Kunci Beacon (arahan user 2026-12-22)
 Syarat menyalakan Beacon **harus masuk akal**: ada alasan fisik kenapa monolith belum bisa dinyalakan. Setelah kuncinya terbuka, Beacon dinyalakan seperti biasa (tahan `E`).
@@ -58,14 +71,14 @@ Tidak ada guard di Tipe 1.
 | `T1_OldCampsite` | **Old Campsite** | Hutan Berkabut · kemah kru yang hilang, tenda besar di bukit | Guarded: monolith tampak kosong, Pirate menyergap dari balik tenda & batu *(AI, faksi: user 2026-12-24)* | Buku harian kru memberi petunjuk letak X | `[/]` Layout polos terpasang, menunggu penilaian user |
 | `T1_VerdantGorge` | **Verdant Gorge** *(AI: nama; pengganti Powder Rock, user 2026-12-24)* | Ngarai Hijau · dinding tebing pucat bercelah, berhutan | Guarded: Drowned mengepung monolith di tengah lembah sungai (faksi: user) | Sungai bercabang mengitari Beacon. Mesiu dihapus (user 2026-12-24) | `[/]` Layout polos terpasang, menunggu penilaian user |
 
-| Nama | Container | Tool (titik) | X | Musuh | NPC |
-| :--- | :--- | :---: | :---: | :--- | :---: |
-| **Three Palms** | 3 / 2 / 3 = 8 | 0–2 (5) | 1–2 | **7** Raiders: 5 Pirate + 2 Marauder (user), semua M | – |
-| **Crab Rock** | 3 / 3 / 1 = 7 | 0–2 (5) | 1–2 | **6** Drowned: 5 M, 1 R | – |
-| **Mossy Hollow** | 3 / 2 / 2 = 7 | 0–2 (5) | 1–2 | **8** Skeleton: 6 M, 2 R | – |
-| **Gull's Perch** | 2 / 4 / 0 = 6 | 0–2 (5) | 1–2 | **8** Pirate: 5 M, 3 R | – |
-| **Old Campsite** | 3 / 4 / 1 = 8 | 0–2 (5) | 1–2 | **7** Raiders: 6 Pirate + 1 Marauder (user 2026-12-24) | – |
-| **Verdant Gorge** | 3 / 3 / 1 = 7 *(AI)* | 0–2 (5) | 1–2 | **6** The Fog: 4 Drowned + 2 Barnacled Drowned (user 2026-12-24) | – |
+| Nama | Barrel | Crate | Pohon buah | Total | Tool (titik) | X | Musuh | NPC |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: |
+| **Three Palms** | **3** | 2 | 3 | 8 | 0–2 (5) | 1–2 | **7** Raiders: 5 Pirate + 2 Marauder (user), semua M | – |
+| **Crab Rock** | **3** | 3 | 1 | 7 | 0–2 (5) | 1–2 | **6** Drowned: 5 M, 1 R | – |
+| **Mossy Hollow** | **3** | 2 | 2 | 7 | 0–2 (5) | 1–2 | **8** Skeleton: 6 M, 2 R | – |
+| **Gull's Perch** | **2** | 4 | 0 | 6 | 0–2 (5) | 1–2 | **8** Pirate: 5 M, 3 R | – |
+| **Old Campsite** | **3** | 4 | 1 | 8 | 0–2 (5) | 1–2 | **7** Raiders: 6 Pirate + 1 Marauder (user 2026-12-24) | – |
+| **Verdant Gorge** | **3** | 3 | 1 | 7 *(AI)* | 0–2 (5) | 1–2 | **6** The Fog: 4 Drowned + 2 Barnacled Drowned (user 2026-12-24) | – |
 
 ### Pulau Tipe 2 (Quest & Bangunan Man-Made)
 Selalu ada **1 guard** untuk Fortress ([[Entities_and_AI]] 1.2).
@@ -79,14 +92,14 @@ Selalu ada **1 guard** untuk Fortress ([[Entities_and_AI]] 1.2).
 | `T2_SmugglersDen` | **Smuggler's Den** | Karang Kapur · rumah di mulut gua | **Blocked Path:** monolith di dasar lubang gua yang terbuka ke langit. Masuk lewat pintu rahasia di rumah **atau** gua laut | **Interact:** mantan penyelundup; memberi petunjuk pintu rahasia, lalu ikut setelah Beacon menyala | `[ ] Draft` |
 | `T2_ShipbreakerYard` | **Shipbreaker Yard** | Tebing Dingin · kapal setengah dibongkar | **Blocked Path:** lambung kapal bekas menutupi monolith. Kumpulkan 3 bagian mesin derek yang dijaga musuh, lalu tarik lambungnya | **Selamatkan:** tukang kapal yang ditawan | `[ ] Draft` |
 
-| Nama | Container | Tool (titik) | X | Musuh | NPC lain |
-| :--- | :--- | :---: | :---: | :--- | :--- |
-| **Raider Outpost** | 5 / 5 / 1 = 11 | 0–3 (8) | 2–3 | **18** Pirate: 12 M (termasuk Kapten), 6 R. Alarm: +6 (4 M, 2 R) | – |
-| **Sunken Ruins** | 4 / 4 / 3 = 11 | 0–3 (8) | 2–3 | **14**: 8 Skeleton (6 M, 2 R) di reruntuhan, 6 Drowned (5 M, 1 R) di bagian yang terendam | – |
-| **Abandoned Harbor** | 4 / 6 / 2 = 12 | 0–3 (8) | 2–3 | **20**: 14 Drowned (10 M, 4 R) di dermaga & air, 6 Skeleton (4 M, 2 R) di gudang | – |
-| **Lighthouse Point** | 4 / 5 / 0 = 9 | 0–3 (8) | 2–3 | **16**: 10 Skeleton (7 M, 3 R) di dalam mercusuar, 6 Drowned (5 M, 1 R) di pantai | – |
-| **Smuggler's Den** | 5 / 8 / 0 = 13 | 0–3 (8) | 2–3 | **16** Pirate: 11 M, 5 R | – |
-| **Shipbreaker Yard** | 5 / 7 / 0 = 12 | 0–3 (8) | 2–3 | **18** Pirate: 12 M, 6 R | – |
+| Nama | Barrel | Crate | Pohon buah | Total | Tool (titik) | X | Musuh | NPC lain |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :--- |
+| **Raider Outpost** | **5** | 5 | 1 | 11 | 0–3 (8) | 2–3 | **18** Pirate: 12 M (termasuk Kapten), 6 R. Alarm: +6 (4 M, 2 R) | – |
+| **Sunken Ruins** | **4** | 4 | 3 | 11 | 0–3 (8) | 2–3 | **14**: 8 Skeleton (6 M, 2 R) di reruntuhan, 6 Drowned (5 M, 1 R) di bagian yang terendam | – |
+| **Abandoned Harbor** | **4** | 6 | 2 | 12 | 0–3 (8) | 2–3 | **20**: 14 Drowned (10 M, 4 R) di dermaga & air, 6 Skeleton (4 M, 2 R) di gudang | – |
+| **Lighthouse Point** | **4** | 5 | 0 | 9 | 0–3 (8) | 2–3 | **16**: 10 Skeleton (7 M, 3 R) di dalam mercusuar, 6 Drowned (5 M, 1 R) di pantai | – |
+| **Smuggler's Den** | **5** | 8 | 0 | 13 | 0–3 (8) | 2–3 | **16** Pirate: 11 M, 5 R | – |
+| **Shipbreaker Yard** | **5** | 7 | 0 | 12 | 0–3 (8) | 2–3 | **18** Pirate: 12 M, 6 R | – |
 
 ### Pulau Tipe 3 (Cerita / Event Besar, Berdiri Sendiri)
 **Tipe 3 bukan berarti Chained Island** (keputusan user 2026-12-22). Empat pulau ini ceritanya selesai di satu pulau. Selalu ada **2 guard**.
@@ -98,12 +111,12 @@ Selalu ada **1 guard** untuk Fortress ([[Entities_and_AI]] 1.2).
 | `T3_PrisonRock` | **Prison Rock** | Tebing Dingin · penjara di tebing | **Blocked Path:** monolith di halaman dalam; kuncinya dibawa kepala penjara. (1) Ambil kunci sel. (2) Bebaskan 4 tahanan, mereka ikut bertarung. (3) Kalahkan kepala penjara bersama-sama | **Selamatkan:** 2 dari 4 tahanan ikut, sisanya pulang | `[ ] Draft` |
 | `T3_KingsTomb` | **Pirate King's Tomb** | Karang Kapur · makam berbentuk kapal | **Missing Gem:** (1) Rebut 3 potongan peta dari musuh. (2) Susun peta, buka 3 ruang. (3) Ambil Gem dari singgasana: pengawal raja (Skeleton) bangkit. (4) Bawa Gem keluar ke monolith di geladak makam | **Quest + Selamatkan:** peneliti di kemah (minta peta disusun) dan asistennya yang terkurung | `[ ] Draft` |
 
-| Nama | Container | Tool (titik) | X | Musuh | NPC lain |
-| :--- | :--- | :---: | :---: | :--- | :--- |
-| **Village Under Siege** | 6 / 6 / 5 = 17 | 1–4 (10) | 3–5 | **38** Pirate: pasar 12 (9 M, 3 R), gelombang 6 (5 M, 1 R) / 8 (6 M, 2 R) / 12 (9 M termasuk Kapten, 3 R) | Kepala desa, 4 warga; boleh ada Merchant |
-| **Forgotten Temple** | 5 / 6 / 4 = 15 | 1–4 (10) | 3–5 | **26**: 18 Skeleton (13 M termasuk Kapten, 5 R), 8 Drowned (6 M, 2 R) di ruang bawah yang tergenang | – ; boleh ada Merchant |
-| **Prison Rock** | 6 / 8 / 0 = 14 | 1–4 (10) | 3–5 | **30** Pirate: 20 M (termasuk kepala penjara), 10 R | 2 tahanan lain; tanpa Merchant |
-| **Pirate King's Tomb** | 5 / 8 / 2 = 15 | 1–4 (10) | 3–5 | **30**: 22 Skeleton (16 M termasuk kepala pengawal, 6 R), 8 Drowned (6 M, 2 R) di ruang yang terendam | – ; boleh ada Merchant |
+| Nama | Barrel | Crate | Pohon buah | Total | Tool (titik) | X | Musuh | NPC lain |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :--- |
+| **Village Under Siege** | **6** | 6 | 5 | 17 | 1–4 (10) | 3–5 | **38** Pirate: pasar 12 (9 M, 3 R), gelombang 6 (5 M, 1 R) / 8 (6 M, 2 R) / 12 (9 M termasuk Kapten, 3 R) | Kepala desa, 4 warga; boleh ada Merchant |
+| **Forgotten Temple** | **5** | 6 | 4 | 15 | 1–4 (10) | 3–5 | **26**: 18 Skeleton (13 M termasuk Kapten, 5 R), 8 Drowned (6 M, 2 R) di ruang bawah yang tergenang | – ; boleh ada Merchant |
+| **Prison Rock** | **6** | 8 | 0 | 14 | 1–4 (10) | 3–5 | **30** Pirate: 20 M (termasuk kepala penjara), 10 R | 2 tahanan lain; tanpa Merchant |
+| **Pirate King's Tomb** | **5** | 8 | 2 | 15 | 1–4 (10) | 3–5 | **30**: 22 Skeleton (16 M termasuk kepala pengawal, 6 R), 8 Drowned (6 M, 2 R) di ruang yang terendam | – ; boleh ada Merchant |
 
 ### Chained Island (Maksimal 1 Cerita per Sesi)
 > **Aturan (keputusan user 2026-12-22):** satu cerita = **satu paket pulau yang tidak bisa dipisah**. Pulaunya tidak pernah muncul sendiri dan tidak masuk undian pulau biasa. Ceritanya ditentukan paling awal saat peta dibuat, sebelum tipe pulau lain diundi. **Kerangkanya sudah ada di kode (greybox)**, misi dan ceritanya belum.
@@ -125,7 +138,10 @@ Selalu ada **1 guard** untuk Fortress ([[Entities_and_AI]] 1.2).
 | **Yang terjadi** | Pelaut selamat bersembunyi dari Pirate. Ia menitipkan cap rombongan | Tunjukkan cap: tawanan percaya dan membuka pintu belakang kamp | Kibarkan bendera curian, gerbang laut terbuka. Bebaskan awak, rusak 3 mortir, lawan komandan |
 | **Kunci Beacon** | Guarded | Blocked Path: monolith di dalam kamp berpagar | Blocked Path: halaman dalam terbuka setelah komandan kalah |
 | **Butuh → Dapat** | – → **Convoy Seal** | Convoy Seal → **Blackmast Flag** | Blackmast Flag → hadiah akhir |
-| **Container** | 4 / 4 / 0 = 8 | 4 / 9 / 0 = 13 | 7 / 10 / 0 = 17 |
+| **Barrel** | **4** | **4** | **7** |
+| **Crate** | 4 | 9 | 10 |
+| **Pohon buah** | 0 | 0 | 0 |
+| **Total container** | 8 | 13 | 17 |
 | **Tool (titik) · X** | 0–2 (5) · 1–2 | 0–3 (8) · 2–3 | 2–4 (10) · 3–5 |
 | **Musuh** | **6** Pirate: 4 M, 2 R | **16** Pirate: 11 M, 5 R | **32** Pirate: 21 M (termasuk komandan), 11 R |
 | **NPC** | Pelaut selamat (memberi quest) | 1 guard: tawanan (Selamatkan) | 2 guard: awak rombongan (Selamatkan) |

@@ -76,7 +76,7 @@ Aturan bentuk balok & tekstur lembut selalu sama; yang berganti adalah **bahan, 
   | Hutan Berkabut | Raksasa bertajuk kotak berlapis; miring berakar tinggi; mati berlumut | Pakis besar, jamur besar (tanpa cahaya), rumpun lumut |
   | Pine Forest | Pinus tegak (dibuat sedikit lebih tinggi, ±36 stud *(AI)*); varian kedua **dibuat ulang**; pinus muda kerucut (`PineForest`, disetujui user kecuali dua catatan ini) | Semak beri, rumput pucat kebiruan, batang tumbang |
   | Birch Meadow | Birch ramping; birch berumpun; oak lebar (`BirchMeadow`, gambar disetujui user 2026-12-24) | Rumput keemasan, bunga padang, semak jingga |
-  | Bog | Belum dirancang (Mossy Hollow masih memakai `MistForest`) | Belum dirancang |
+  | Bog | **Dibuat baru** (user 2026-12-24: pakai set Mossy Hollow, atau model ulang bila tidak cocok lalu ganti juga di Mossy Hollow). *(AI)* `MistForest` dinilai tidak cocok: raksasa bertajuk masif, sedangkan Bog = pohon kerdil & mati yang jarang | Alang-alang, hamparan lumut; `MistSnag` & `MistMoss` boleh dipakai ulang bila cocok *(AI)* |
   | Ngarai Hijau | Tajuk payung lebar berakar papan; tinggi ramping; condong bersulur (`GorgeForest`, gambar menunggu persetujuan user) | Pakis pohon, talas raksasa, semak lebat |
   | Ngarai Kering | Tajuk payung; kering bercabang | Kaktus, semak duri, rumput kuning |
   | Vulkanik | Hangus; tunggul terbakar | Semak kering, tunas di sela abu |

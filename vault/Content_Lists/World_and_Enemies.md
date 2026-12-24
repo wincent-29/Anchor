@@ -142,7 +142,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 
 - **Alur per pulau** (Kenal → Uji → Puncak → Lega) versi lama dihapus karena misinya berubah. Dibuat ulang lewat kartu alur [[Island_SOP]] 6.3 sebelum denah.
 - **Shipbreaker Yard** pindah dari Raiders ke The Fog *(AI)*, supaya musuh misinya keluar dari kabut.
-- **Bog** belum punya set tanaman, jadi Sunken Ruins menunggu set itu ([[World_Art_Rules]] 4).
+- **Set tanaman Bog** dibuat baru, dipakai Sunken Ruins **dan** menggantikan `MistForest` di Mossy Hollow (user 2026-12-24, [[World_Art_Rules]] 4). `MistForest` tetap untuk Old Campsite & Shipbreaker Yard. Gambar set dikirim ke user dulu.
 - **Tipe 3:** tiap babak = satu kartu alur kecil, dan pemain melewati tempat pusat yang sama berulang kali dalam keadaan yang sudah berubah.
 
 ### Pulau Tipe 3 (Cerita / Event Besar, Berdiri Sendiri)

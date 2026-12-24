@@ -89,6 +89,12 @@ Pembanding: Fortress 200 × 200. Pelat tepi air menjorok paling jauh ±20 stud d
 - *(AI)* **Kumpulkan** semua temuan dari satu set gambar, perbaiki sekaligus, baru render lagi: target ≤ 4 putaran per pulau. Jangan render ulang untuk satu pohon atau satu batu.
 - *(AI)* Bereskan `check()` denah dulu (±4 detik, tanpa Blender), baru membuka Blender. Lihat gambar gabungan, bukan satu per satu.
 
+### 4.2 Jebakan dari Raider Outpost (2026-12-24)
+- **`Tone` baru wajib ada di warna tema pulau itu** (`IslandPlansConfig.IslandTones`). Satu saja yang hilang menghentikan pembuatan **seluruh peta**, dan `check()` tidak menangkapnya: buka di Play sebelum push.
+- **Pagar rapat ke bibir teras** (menutup sampai `0,1` di luarnya), supaya tidak ada strip sempit di belakangnya.
+- **Bangunan yang dimasuki:** dinding & atap jangan masuk `Core.Hidden`, langit-langit mesh di bawah inti atap (`RampDrop` 1,2), dan beri lampu lewat `LIGHTS` di `generators/Island.luau`.
+- Kayu, tali, dan tumpukan gelondong: pakai `source/wood_kit.py`.
+
 ## 5. Showcase Bawah Laut
 - Panel DEV (`F2`) → **ISLAND SHOWCASE** → nama pulau. Contohnya dibuat saat pertama dibuka, di `Y -320`; kembali dengan `Fortress` atau `Ship Deck`.
 - Musuh & container asli (musuh yang mati muncul lagi setelah 4 menit). Tiang biru = titik tool, tiang merah = X. Beacon di sini hanya bentuk, dan lautnya lantai padat.

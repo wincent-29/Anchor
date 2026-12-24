@@ -52,6 +52,9 @@ local PINE_FOREST = themed({
 	Grass = Color3.fromRGB(78, 116, 74),
 	Trunk = Color3.fromRGB(92, 70, 54),
 	Leaves = Color3.fromRGB(44, 84, 70),
+	-- bangunan Raider Outpost
+	CanvasDark = Color3.fromRGB(112, 88, 72),
+	HullDark = Color3.fromRGB(104, 76, 54),
 })
 
 return {

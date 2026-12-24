@@ -89,7 +89,7 @@ local THEMES = {
 	},
 }
 -- Titik lampu { x, y, z } dari titik asal pulau: baris "ANCHOR lampu" yang dicetak island_model.py. *(AI)*
-local LIGHT = { Color = Color3.fromRGB(255, 175, 95), Range = 20, Brightness = 0.8 }
+local LIGHT = { Color = Color3.fromRGB(255, 175, 95), Range = 20, Brightness = 0.5 }
 local LIGHTS = {
 	T2_Outpost = {
 		{ 23.5, 9.7, -10.7 }, -- tungku bengkel

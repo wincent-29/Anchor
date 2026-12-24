@@ -74,7 +74,7 @@ Daftar aset 3D, UI, ikon, VFX, dan SFX beserta **kontrak kode** (`Nama Instance`
 | :--- | :--- | :--- | :--- | :--- |
 | SC-01 | **Broken Monolith:** nyalakan ulang → mengisi daya → bertahan sampai penuh; monolith bisa dirusak musuh | `Places.Beacon` tiap Plan | [[World_and_Enemies]] 2.0 | `[ ]` |
 | SC-02 | **Musuh misi dari kabut:** muncul terus sampai misi selesai, kabut mengepul dulu | Titik `FogSpawn` (Shipbreaker Yard: 8), `IslandSpots.list(island, "FogSpawn")` | [[World_and_Enemies]] 2.0 | `[ ]` |
-| SC-03 | **Guard yang bisa diajak:** 1 tanpa quest, berikutnya lewat quest | Titik `Guard` (Shipbreaker Yard: 2) | [[Entities_and_AI]] 1.2 | `[ ]` |
+| SC-03 | **Guard yang bisa diajak:** pulau 1 guard = langsung ikut, lebih dari 1 = semuanya lewat quest | Titik `Guard` (Shipbreaker Yard: 1) | [[Entities_and_AI]] 1.2 | `[ ]` |
 | SC-04 | **Jumlah & jenis musuh Shipbreaker Yard** (menunggu user setelah musuhnya selesai dibuat) | 25 titik `Enemy`: `E01–06` galangan, `E07–10` Timber Yard, `E11–14` Slipway, `E15–19` Watch Post, `E20–23` Salvage Heap, `E24–25` Cargo Flats; isi `IslandContentConfig.Islands.T2_ShipbreakerYard.EnemyOrder` | [[World_and_Enemies]] 2 | `[ ]` |
 | SC-05 | **Locked Armory:** tool di balik jeruji, kuncinya dibawa satu musuh bertanda | Balok `Armory` di Watch Post (sekarang pejal; ruang dalam & pintunya dibuat saat scripting) | [[World_and_Enemies]] 2 "Isi Outpost" | `[ ]` |
 | SC-06 | **War Table & Claim the Outpost** | Belum ada titiknya | [[World_and_Enemies]] 2 "Isi Outpost" | `[ ]` |
@@ -82,7 +82,7 @@ Daftar aset 3D, UI, ikon, VFX, dan SFX beserta **kontrak kode** (`Nama Instance`
 | SC-08 | **Missing Gem** & **Flame Carrier** (pulau Tipe 2 lain) | Missing Gem: Raider Outpost (`SC-09`). Flame Carrier: belum ada pulaunya | [[World_and_Enemies]] 2.0 | `[ ]` |
 | SC-09 | **Raider Outpost, misi Missing Gem:** ambil Gem → bawa (tangan penuh) → pasang di monolith → Beacon bisa dinyalakan | `Places.GemStand`, `Places.Beacon`. Cara membawa: tiru Treasure | [[World_and_Enemies]] 2 "Raider Outpost" | `[ ]` |
 | SC-10 | **Raider Outpost, 28 musuh:** jumlah, Kapten, subspesies | `IslandContentConfig.Islands.T2_Outpost.EnemyOrder` (urutannya = `E01`–`E28`). Pertimbangkan muncul per kelompok saat kru mendekat | [[World_and_Enemies]] 2 "Raider Outpost" | `[ ]` |
-| SC-11 | **Raider Outpost, guard pertama (Lookout):** buka kurungan, langsung ikut | `Guard.G01`, `Places.CageDoor`, `Layout.CageDoor`, `Model.CageDoor_Metal`. Butuh `SC-03` | [[World_and_Enemies]] 2 "Raider Outpost" | `[ ]` |
+| SC-11 | **Raider Outpost, Lookout:** selesaikan quest-nya (isi menunggu keputusan user), buka kurungan, ia ikut | `Guard.G01`, `Places.CageDoor`, `Layout.CageDoor`, `Model.CageDoor_Metal`. Butuh `SC-03` | [[World_and_Enemies]] 2 "Raider Outpost" | `[ ]` |
 | SC-12 | **Raider Outpost, quest "Tools of the Trade"** → guard ke-2 | `Guard.G02`, `Enemy.E03` (kunci), `Places.ArmoryDoor` / `ArmoryHammer` / `ArmoryTool`, `Layout.ArmoryDoor`, `Model.ArmoryDoor_Metal`. Sekaligus menyelesaikan Locked Armory (`SC-05`) pulau ini | [[World_and_Enemies]] 2 "Raider Outpost" | `[ ]` |
 | SC-13 | **Raider Outpost, Claim the Outpost:** ganti bendera, lalu muncul peti hadiah | `Places.Flag` (kaki menara), `Model.OutpostFlag_Black` | [[World_and_Enemies]] 2 "Raider Outpost" | `[ ]` |
 | SC-14 | **Raider Outpost, War Table:** menandai satu Treasure atau pulau terdekat | `Places.WarTable` | [[World_and_Enemies]] 2 "Raider Outpost" | `[ ]` |

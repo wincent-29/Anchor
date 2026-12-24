@@ -2405,7 +2405,6 @@ return {
 	},
 	Guard = {
 		G01 = { Position = Vector3.new(86.33, 3.4, 80.26) },
-		G02 = { Position = Vector3.new(66.66, 3.4, 91.21) },
 	},
 	FogSpawn = {
 		F01 = { Position = Vector3.new(-71.28, 0.6, -44.88) },

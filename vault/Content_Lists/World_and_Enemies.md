@@ -104,7 +104,7 @@ Tidak ada guard di Tipe 1.
 | **Verdant Gorge** | **3** | 3 | 1 | 7 *(AI)* | 0–2 (5) | 1–2 | **6** The Fog: 4 Drowned + 2 Barnacled Drowned (user 2026-12-24) | – |
 
 ### Pulau Tipe 2 (Quest & Bangunan Man-Made)
-**Guard (user 2026-12-24):** selalu ada minimal 1 yang bisa diajak **tanpa quest**; guard ke-2 dan seterusnya lewat quest di pulau itu ([[Entities_and_AI]] 1.2). **Raider Outpost = 2** (user); *(AI)* pulau Tipe 2 biasa lainnya juga paling banyak 2, supaya Tipe 3 (2 guard + legendary) tidak kalah. **Hadiah lain:** kadang Treasure, tidak pernah senjata legendary (tier 3).
+**Guard (user 2026-12-24):** pulau dengan **1 guard** = langsung bisa diajak tanpa quest; pulau dengan **lebih dari 1 guard** = **semuanya lewat quest**, tidak ada yang langsung ikut ([[Entities_and_AI]] 1.2). **Raider Outpost = 2, Shipbreaker Yard = 1** (user); *(AI)* pulau Tipe 2 biasa lainnya juga paling banyak 2, supaya Tipe 3 (2 guard + legendary) tidak kalah. **Hadiah lain:** kadang Treasure, tidak pernah senjata legendary (tier 3).
 
 #### Isi Outpost Musuh (user 2026-12-24)
 Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya. **Pakai daftar ini saat merancang atau mencari ide pulau.** Ide di tabel *(AI)*, diminta user untuk dicatat.
@@ -122,11 +122,11 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 
 **Pembagian (user 2026-12-24):** 1 misi = 2 pulau, dan temanya diambil dari tema Tipe 1 (tema = *archetype*, dipakai ulang beserta set tanamannya). Pilihan pulau, tema, dan rincian di bawah *(AI)*, diserahkan user ke agen; tiap tema dipakai sekali.
 
-| ID Prefab | Nama | Tema · Landmark | Misi Beacon | Guard pertama (tanpa quest) | Status |
+| ID Prefab | Nama | Tema · Landmark | Misi Beacon | Guard | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `T2_Harbor` | **Abandoned Harbor** | Tropis Cerah · derek pelabuhan | **Broken Monolith:** monolith di ujung dermaga padam. Nyalakan ulang, lalu jaga selagi musuh datang dari kabut di laut dan di sela gudang | Harbormaster, bersembunyi di kantornya | `[ ] Draft` |
-| `T2_ShipbreakerYard` | **Shipbreaker Yard** | Hutan Berkabut · kapal setengah dibongkar | **Broken Monolith:** monolith berdiri di tengah galangan yang terbuka ke banyak arah. Musuh datang dari kabut di antara rangka kapal | Tukang kapal di bengkelnya | `[/]` 370 × 318, ukuran disetujui; model terpasang (2026-12-24), menunggu penilaian user; script: [[Design_Backlog]] `SC-*` |
-| `T2_Outpost` | **Raider Outpost** | Pine Forest · menara kayu | **Missing Gem:** Gem disimpan di markas utama yang dijaga Kapten. Rebut, lalu bawa ke monolith di luar markas | Pengintai di kurungan bawah menara; guard ke-2 lewat quest (rincian di bawah tabel) | `[/]` 370 × 318; alur, 2 guard, & quest disetujui user; model terpasang (2026-12-24), menunggu penilaian user; script: [[Design_Backlog]] `SC-09`–`SC-15` |
+| `T2_ShipbreakerYard` | **Shipbreaker Yard** | Hutan Berkabut · kapal setengah dibongkar | **Broken Monolith:** monolith berdiri di tengah galangan yang terbuka ke banyak arah. Musuh datang dari kabut di antara rangka kapal | Tukang kapal di bengkelnya, satu-satunya guard di sini (user 2026-12-24) | `[/]` 370 × 318, ukuran disetujui; model terpasang (2026-12-24), menunggu penilaian user; script: [[Design_Backlog]] `SC-*` |
+| `T2_Outpost` | **Raider Outpost** | Pine Forest · menara kayu | **Missing Gem:** Gem disimpan di markas utama yang dijaga Kapten. Rebut, lalu bawa ke monolith di luar markas | 2 guard, jadi keduanya lewat quest: pengintai di kurungan bawah menara dan murid pandai besi (rincian di bawah tabel) | `[/]` 370 × 318; alur, 2 guard, & quest disetujui user; model terpasang (2026-12-24), menunggu penilaian user; script: [[Design_Backlog]] `SC-09`–`SC-15` |
 | `T2_SmugglersDen` | **Smuggler's Den** | Ngarai Hijau · rumah di mulut gua | **Missing Gem:** Gem ada di gudang rahasia di dasar gua. Masuk lewat pintu rahasia di rumah **atau** gua laut | Mantan penyelundup, memberi petunjuk pintu rahasia | `[ ] Draft` |
 | `T2_SunkenRuins` | **Sunken Ruins** | **Tema belum dipilih** (Bog dibatalkan, user 2026-12-24) · gerbang batu miring | **Flame Carrier:** kuil api di reruntuhan yang setengah tenggelam. Bawa lentera melewati jalan batu di antara genangan | Penjelajah yang berteduh di kuil | `[ ] Draft` |
 | `T2_Lighthouse` | **Lighthouse Point** | Birch Meadow · mercusuar mati | **Flame Carrier:** kuil api di kaki bukit, monolith di puncak dekat mercusuar. Bawa lentera mendaki | Penjaga mercusuar | `[ ] Draft` |
@@ -185,7 +185,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | Bendera di puncak menara | – | `OutpostFlag_Black` |
 | Lonceng alarm | – | `AlarmBell_Metal` |
 
-**Guard 1: Lookout** (tanpa quest). Pengintai kapal yang tertangkap. Tahan `E` di `CageDoor`, pintu terbuka, ia langsung ikut dan tiba di Fortress. Musuh di sekitarnya tidak harus dikalahkan dulu *(AI)*.
+**Guard 1: Lookout** (wajib lewat quest, karena pulau ini punya 2 guard: user 2026-12-24). Pengintai kapal yang tertangkap di kurungan. **Isi quest-nya belum diputuskan.** *(AI)* Usulan "Clear the Watchtower": kalahkan 5 Pirate di Watchtower Hill (`E17`–`E21`), baru `CageDoor` bisa dibuka (`E`), lalu ia ikut dan tiba di Fortress.
 
 **Guard 2: Blacksmith's Apprentice, quest "Tools of the Trade"** (opsional; Beacon tetap bisa dinyalakan tanpanya):
 

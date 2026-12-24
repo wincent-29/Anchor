@@ -98,7 +98,7 @@ I.points('Enemy','E',at((-13,-9),(13,-9),(-13,10),(13,10),(0,-18),(0,18), (-84,-
 I.points('Tool','T',at((66*UX,66*UZ),(-66*UX,-66*UZ),(-38,88),(8,-86),(-104,-60),(79,63.4),(112,18),(-116,-4)))
 I.points('Container','C',at((63*UX+7*VX,63*UZ+7*VZ),(-63*UX+7*VX,-63*UZ+7*VZ),(-28,2),(28,4),(-56,-52),(-84,-82),(4,-74),(-10,-70),(80,-8),(92,34),(76.6,97.6),(47.6,78.7),(-2,96),(-26,70),(-88,30),(-116,30),(120,-90),(98,-80),(-114,60),(110,66)))
 I.points('Mark','M',at((-37,-80),(118,-54),(-78,104),(114,84),(-124,-29),(34,108)))
-I.points('Guard','G',at((65.4,60.8),(50.5,69.1)))
+I.points('Guard','G',at((65.4,60.8)))
 I.points('FogSpawn','F',at((-54,-34),(20,-52),(72,-34),(60,38),(-6,54),(-68,34),(-64,4),(52,-10)))
 # --- pohon & semak MistForest: jenis pohon bergilir, tingginya mengikuti balok batangnya
 TRUNKS=[b for b in I.blocks if b['Name']=='TreeTrunk']; KINDS=('MistGiant','MistStilt','MistGiant','MistSnag')

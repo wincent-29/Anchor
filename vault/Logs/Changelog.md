@@ -12,9 +12,10 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Titik:** 25 Enemy (6 kelompok berjarak ≥ 60 stud), 8 Tool, 20 Container, 6 Mark. Jenis titik baru **`Guard`** (2) & **`FogSpawn`** (8, tempat musuh misi muncul): baru tiang di showcase, belum ada kodenya. Titik Enemy yang kosong tampil sebagai tiang oranye.
 - **Teruji (Play 1 pemain):** sapuan jalur AI per 4 stud (4.985 titik), sisa hanya tiang Beacon & lengan derek; musuh mengejar sampai ke palka buritan; terundi di peta asli. Pantai → Beacon 9–11 detik, Beacon terlihat dari 10 dari 12 arah. **Belum:** misi Broken Monolith, kapal bersandar, HP, 2+ pemain.
 
-## 2026-12-24 — Set Tanaman Bog (Gambar Menunggu Persetujuan)
+## 2026-12-24 — Set Tanaman Bog, Versi Rimbun (Gambar Menunggu Persetujuan)
 - **Tipe:** model 3D di Blender, **belum diunggah & belum dipasang di game** (baru: `source/bog_plants_tex.py`, `source/bog_plants.py`, `BogPlants.blend/.glb`, `textures_bog/`, gambar `previews/BogPlants.png`).
-- **Isi:** `BogDwarf` (kerdil bengkok, bantalan daun tipis), `BogSpar` (kurus tinggi, dahan jarang), `BogDead` (mati, kayu perak, dahan seperti tanduk), `BogReed` (alang-alang bertongkol), `BogCotton` (rumput kapas), `BogMoss` (hamparan lumut hijau & merah + semak rawa). 510–3.302 tris per tanaman, dua set tekstur `1024`, lolos `zfight.py`.
+- **Keputusan user:** versi pertama (pohon kerdil & mati yang jarang) ditolak, "kurang lebat dan mossy"; acuannya bioma bog ARK ([[Ref_World_Bog_ARK]]). Model versi pertama dihapus.
+- **Isi:** `BogUmbrella` & `BogTwin` (pohon payung rapat), `BogElder` (pohon tua, dahan berkelok berlumut, tirai lumut), `BogLog` (kayu melengkung berlumut), `BogFern`, `BogReed`, `BogLily` (teratai, untuk genangan), `BogPitcher` (kantong semar jingga), `BogMoss`. 17.497 tris (terberat `BogElder` 5.513), dua set tekstur `1024`, lolos `zfight.py`.
 - **Tanpa pakai ulang `MistForest`.** Setelah disetujui: unggah, `generators/ThemePlants.luau` (`CENTERS`), `HOSTED` `Design/init.luau`, `SCALES` `island_kit.py`, lalu ganti tanaman Mossy Hollow.
 
 ## 2026-12-24 — Misi Beacon Tipe 2, Musuh Misi, & Legendary Keluar dari Undian

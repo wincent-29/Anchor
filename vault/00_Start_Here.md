@@ -38,6 +38,7 @@
   - [[Ref_Greatsword_Carry]] — **Pose memegang pedang besar:** perbandingan 6 game + patokan lolos (contoh cara riset pose)
   - [[Ref_VFX_13_Layers]] — **Semua VFX baru:** 13 lapisan 3D supaya efek tidak gepeng
   - [[Ref_AI_Knight_Combat]] — **AI musuh, guard, Crew AI & efek pukulan:** bergiliran, menutup teman, warna status, suara benturan
+  - [[Ref_World_Bog_ARK]] — **Tema Bog:** rimbun, serba berlumut, kabut hijau kebiruan (acuan user)
   - [[Ref_Island_Arena_Design]] — **Pulau Tipe 2 ke atas:** cara desainer profesional merancang arena, irama, dan rasa penasaran
   - [[_Reference_Template]] — Template bedah referensi baru
   - *Arsip Referensi (`References/Archive/` — sudah di-merge, tidak perlu dibaca AI):* [[Ref_World_Arcane_Odyssey_Terrain_and_Buildings]], [[Ref_World_Deepwoken_and_WorldZero_Polish]], [[Ref_UI_Animation_System]], [[Ref_UI_Thematic_Layout_and_Lobby]], [[Ref_UI_Concept_Pirate_Styles]], [[Ref_UI_Pirate_Sailing_HUD]]

@@ -54,7 +54,7 @@ Aturan bentuk balok & tekstur lembut selalu sama; yang berganti adalah **bahan, 
 | **Hutan Berkabut** | Batu tulis gelap berlumut, tanah lembap | Pohon raksasa berkulit kayu tebal, tajuk masif gelap, pakis | Tebal berlapis, hijau-abu kebiruan, teduh | Batu tulis gelap · kayu hampir hitam berlumut · sirap kayu |
 | **Pine Forest** (user 2026-12-24; rincian *(AI)*) | Batu abu kebiruan, tanah hutan berjarum | Pinus biasa, bukan redwood | Berkabut kebiruan (user), teduh | Batu abu kebiruan · kayu gelap · sirap kayu |
 | **Birch Meadow** (user 2026-12-24; rincian *(AI)*) | Batu abu hangat, padang rumput keemasan | Birch batang putih, sedikit oak, daun kuning-oranye (musim gugur, user) | Tipis, hangat, matahari rendah | Batu hangat · kayu pucat · jerami |
-| **Bog** (user 2026-12-24, **bukan swamp**; rincian *(AI)*) | Tanah gambut gelap, hamparan lumut, genangan dangkal | Pohon kerdil & mati yang jarang, lumut, alang-alang; bukan hutan yang terendam | Hijau berkabut (user) | Batu berlumut · kayu lapuk · alang-alang |
+| **Bog** (user 2026-12-24, **bukan swamp**; rincian *(AI)*) | Tanah gelap, hamparan lumut, genangan dangkal | **Rimbun & serba berlumut (user, acuan [[Ref_World_Bog_ARK]])**: pohon payung rapat, pohon tua bertirai lumut, teratai, alang-alang, pakis | Hijau berkabut (user), kebiruan & tebal | Batu berlumut · kayu lapuk · alang-alang |
 | **Ngarai Hijau** (user 2026-12-24, dari foto ngarai; rincian *(AI)*) | Tebing pucat krem-merah muda bercelah tegak, dasar sungai terang, rumput hijau cerah | Hutan hujan lebat di lembah dan di puncak tebing, sulur | Tipis, cerah lembap | Batu pucat · kayu cokelat · sirap kayu |
 | **Ngarai Kering** | Terakota/merah bata, rumput zaitun-kuning | Pohon tajuk payung, jarang | Debu hangat tipis | Bata terakota · kayu tua kering · genteng tanah liat pudar |
 | **Vulkanik** | Basal hitam, abu, retakan menyala | Pohon mati, semak kering | Asap, cahaya oranye rendah | Basal kasar · kayu hangus & besi · pelat batu gelap |
@@ -76,7 +76,7 @@ Aturan bentuk balok & tekstur lembut selalu sama; yang berganti adalah **bahan, 
   | Hutan Berkabut | Raksasa bertajuk kotak berlapis; miring berakar tinggi; mati berlumut | Pakis besar, jamur besar (tanpa cahaya), rumpun lumut |
   | Pine Forest | Pinus tegak (dibuat sedikit lebih tinggi, ±36 stud *(AI)*); varian kedua **dibuat ulang**; pinus muda kerucut (`PineForest`, disetujui user kecuali dua catatan ini) | Semak beri, rumput pucat kebiruan, batang tumbang |
   | Birch Meadow | Birch ramping; birch berumpun; oak lebar (`BirchMeadow`, gambar disetujui user 2026-12-24) | Rumput keemasan, bunga padang, semak jingga |
-  | Bog | Kerdil bengkok; kurus tinggi berdahan jarang; mati perak bercabang tanduk (`BogPlants`, dibuat baru, gambar menunggu persetujuan user; juga untuk Mossy Hollow, user 2026-12-24) | Alang-alang bertongkol, rumput kapas, hamparan lumut hijau & merah |
+  | Bog | Payung rapat; payung kembar; pohon tua berdahan berkelok berlumut (`BogPlants`, gambar versi rimbun menunggu persetujuan user; juga untuk Mossy Hollow, user 2026-12-24) | Kayu melengkung berlumut, pakis, alang-alang, teratai, kantong semar jingga, hamparan lumut |
   | Ngarai Hijau | Tajuk payung lebar berakar papan; tinggi ramping; condong bersulur (`GorgeForest`, gambar menunggu persetujuan user) | Pakis pohon, talas raksasa, semak lebat |
   | Ngarai Kering | Tajuk payung; kering bercabang | Kaktus, semak duri, rumput kuning |
   | Vulkanik | Hangus; tunggul terbakar | Semak kering, tunas di sela abu |

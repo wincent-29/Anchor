@@ -6,7 +6,7 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 ---
 
 ## 2026-12-24 — Raider Outpost Jadi Markas Bangkai Kapal + Titik Melayang Diperbaiki
-- **Tipe:** revisi model 3D (menunggu penilaian user) + bug fix ([[Bugs]] BUG-009; diubah: `World/Surface`, `World/IslandSpots`, `IslandLayoutsConfig`, `IslandPlansConfig`, `RaiderOutpostPlan` & skrip denahnya, `island_kit.py`, `island_extra_RaiderOutpost.py`, `generators/Island.luau`).
+- **Tipe:** revisi model 3D (menunggu penilaian user) + bug fix ([[Bugs]] BUG-010; diubah: `World/Surface`, `World/IslandSpots`, `IslandLayoutsConfig`, `IslandPlansConfig`, `RaiderOutpostPlan` & skrip denahnya, `island_kit.py`, `island_extra_RaiderOutpost.py`, `generators/Island.luau`).
 - **Keputusan user:** tanpa panji/bendera merah & karpet, tanpa kemewahan apa pun di Tipe 2, kain boleh putih kotor. Riset: [[Ref_World_Pirate_Outpost]].
 - **Isi *(AI)*:** balai beratap lambung kapal terbalik, pagar tambal sulam (pancang, papan lambung, lubang meriam), atap layar bekas, jangkar di gerbang, 5 meriam menembus pagar, hammock, jaring, roda kemudi, peti laut untuk Gem, bendera hitam polos yang robek. Letak musuh & misi tetap; nama mesh bendera kini `OutpostFlag_Black`.
 - **Teruji (Play 1 pemain):** 389 titik isi di 8 pulau: 388 tepat di lantainya; 1 sisanya (`E28`, menempel tiang gubuk) digeser di denah sesudahnya dan lolos `check()`, **letak barunya belum dilihat di Play**. 0 lantai kosong di balai yang terbaca sebagai atap; musuh mengejar ke halaman, pelataran, balai, bengkel; 0 permukaan bertumpuk; 60 FPS di PC. 87.331 segitiga. **Belum:** HP, 2+ pemain.

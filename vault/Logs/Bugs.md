@@ -6,13 +6,6 @@ Catat bug implementasi, edge-case exploit, atau masalah performa mobile di sini.
 
 ## Open Bugs
 <!-- Template Entri Bug:
-### [BUG-009] Musuh, peti, dan jarahan muncul melayang di atas atap
-- **Severity:** `High`
-- **Area:** `Main Game`
-- **Reproduksi:** titik isi di dalam balai Kapten Raider Outpost muncul ±40 stud di atas atapnya (laporan user 2026-12-24). Juga terjadi di permainan asli, bukan hanya di showcase.
-- **Dampak / Root Cause:** `Surface.find` mencari lantai dari langit bila titiknya di dalam bangunan atau mepet dinding, lalu berhenti di penghalang tak terlihat (`Barrier`) di atas atap. Jarahan musuh yang mati di dekat dinding terkena masalah yang sama.
-- **Status:** `[x] Fixed` (2026-12-24: titik Plan membawa tinggi lantainya, `Surface.find` hanya naik ke langit bila acuannya terkubur di dalam balok, dan `Barrier` ditembus), diuji: 389 titik di 8 pulau berlayout + pulau yang terundi di peta asli.
-
 ### [BUG-008] Cahaya jurus tertinggal dan menerangi seluruh halaman
 - **Severity:** `Medium`
 - **Area:** `Main Game`
@@ -35,6 +28,13 @@ Catat bug implementasi, edge-case exploit, atau masalah performa mobile di sini.
 - **Status:** `[ ] Open` | `[/] Fixing` | `[x] Fixed` (Tanggal & Commit/File)
 -->
 ## Fixed Bugs
+### [BUG-010] Musuh, peti, dan jarahan muncul melayang di atas atap
+- **Severity:** `High`
+- **Area:** `Main Game`
+- **Reproduksi:** titik isi di dalam balai Kapten Raider Outpost muncul ±40 stud di atas atapnya (laporan user 2026-12-24). Juga terjadi di permainan asli, bukan hanya di showcase.
+- **Dampak / Root Cause:** `Surface.find` mencari lantai dari langit bila titiknya di dalam bangunan atau mepet dinding, lalu berhenti di penghalang tak terlihat (`Barrier`) di atas atap. Jarahan musuh yang mati di dekat dinding terkena masalah yang sama.
+- **Status:** `[x] Fixed` (2026-12-24: titik Plan membawa tinggi lantainya, `Surface.find` hanya naik ke langit bila acuannya terkubur di dalam balok, dan `Barrier` ditembus), diuji: 389 titik di 8 pulau berlayout + pulau yang terundi di peta asli.
+
 ### [BUG-009] Skill `R` tidak keluar di dekat gerbang atau lambung yang rusak
 - **Severity:** `Medium`
 - **Area:** `Main Game`

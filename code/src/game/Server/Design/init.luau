@@ -21,8 +21,8 @@ local WorldLabel = require(ServerScriptService.GameServer.World.WorldLabel)
 local PlanParts = require(script.PlanParts)
 
 local SEA_LEVEL = -4
-local SEA_SIZE = Vector3.new(700, 1, 1400)
-local SEA_CENTER = Vector3.new(0, 0, -400)
+local SEA_SIZE = Vector3.new(700, 1, 1500)
+local SEA_CENTER = Vector3.new(0, 0, -450)
 local SEA_COLOR = Color3.fromRGB(92, 168, 190)
 local TITLE = { Height = 95, MaxDistance = 2000, Lines = 4 }
 
@@ -93,7 +93,7 @@ local TARGETS: { [string]: Target } = {
 	VerdantGorge = island("VerdantGorge", "T1_VerdantGorge", CFrame.new(-230, 0, -420)),
 	MistyPines = island("MistyPines", "T1_MistyPines", CFrame.new(230, 0, -620)),
 	AmberMeadow = island("AmberMeadow", "T1_AmberMeadow", CFrame.new(-230, 0, -620)),
-	ShipbreakerYard = island("ShipbreakerYard", "T2_ShipbreakerYard", CFrame.new(0, 0, -880)),
+	ShipbreakerYard = island("ShipbreakerYard", "T2_ShipbreakerYard", CFrame.new(0, 0, -930)),
 }
 
 local function targetOf(name: string): (Target, any)

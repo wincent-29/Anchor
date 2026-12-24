@@ -93,7 +93,7 @@ class Island:
         easy = total = 0
         for i in range(120):
             a = 2*math.pi*i/120; prev = -99
-            for k in range(400, 0, -1):
+            for k in range(700, 0, -1):
                 rr = k*.35; x, z = math.cos(a)*rr*s.w/s.d, math.sin(a)*rr; h = s.height(x, z)
                 if h > -50: easy += h <= -1.5; total += 1; break
         bad += s.traps() + s.unreachable() + s.around()

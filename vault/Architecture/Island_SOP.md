@@ -66,7 +66,7 @@ Kapal bisa datang dari mana saja, jadi **tiap arah harus terasa seperti arah dep
 | | Daratan (`Prefabs.Size`) | Teras Beacon | Dari pantai ke Beacon |
 |---|---|---|---|
 | Tipe 1 | 140–170 | ±60 × 50 | 5–10 detik jalan |
-| Tipe 2 | 280 × 240 = ±3x luas Tipe 1 (user 2026-12-24, sedang dites) | ±70 | 10–18 detik |
+| Tipe 2 | 370 × 318 = ±5x luas Tipe 1 (user 2026-12-24, sedang dites; kini sebesar Tipe 3, jadi ukuran Tipe 3 perlu dibahas ulang) | ±70 | 10–18 detik |
 | Tipe 3 | 320–380 | beberapa arena | 20+ detik |
 
 Pembanding: Fortress 200 × 200. Pelat tepi air menjorok paling jauh ±20 stud di luar daratan. Tanjakan ≤ 35° (kit: 26,6°), lebar ≥ 10; lorong ≥ 12.

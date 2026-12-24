@@ -27,7 +27,7 @@ return {
 	Showcase = {
 		Origin = Vector3.new(-300, -320, 480), -- pulau pertama; berikutnya berjajar ke +X. Batas jatuh dunia = Y -500
 		Spacing = 520,
-		SeaSize = 420,
+		SeaSize = 500,
 		SeaColor = Color3.fromRGB(64, 140, 170),
 		PoleSize = Vector3.new(0.6, 6, 0.6),
 		PoleColors = {
@@ -190,7 +190,7 @@ return {
 				{ Id = "T1_Palms", Size = Vector3.new(150, 12, 130), Color = Color3.fromRGB(206, 196, 130) },
 			},
 			Type2 = {
-				{ Id = "T2_ShipbreakerYard", Size = Vector3.new(280, 12, 240), Color = Color3.fromRGB(196, 180, 144) },
+				{ Id = "T2_ShipbreakerYard", Size = Vector3.new(370, 12, 318), Color = Color3.fromRGB(196, 180, 144) },
 				{ Id = "T2_Outpost", Size = Vector3.new(110, 14, 95), Color = Color3.fromRGB(170, 190, 120) },
 				{ Id = "T2_Ruins", Size = Vector3.new(95, 14, 115), Color = Color3.fromRGB(160, 170, 130) },
 				{ Id = "T2_Harbor", Size = Vector3.new(120, 14, 100), Color = Color3.fromRGB(150, 185, 110) },

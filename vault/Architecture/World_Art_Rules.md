@@ -74,8 +74,8 @@ Aturan bentuk balok & tekstur lembut selalu sama; yang berganti adalah **bahan, 
   |---|---|---|
   | Tropis Cerah | Kit `AO_*` (palem, kanopi) | Semak berbunga, pakis, pisang |
   | Hutan Berkabut | Raksasa bertajuk kotak berlapis; miring berakar tinggi; mati berlumut | Pakis besar, jamur besar (tanpa cahaya), rumpun lumut |
-  | Pine Forest | Pinus tegak; pinus bengkok tertiup angin; pinus muda kerucut (`PineForest`, sedang dibuat) | Semak beri, rumput pucat kebiruan, pakis |
-  | Birch Meadow | Birch ramping; birch berumpun; oak lebar (`BirchMeadow`, sedang dibuat) | Rumput keemasan, bunga padang, semak jingga |
+  | Pine Forest | Pinus tegak; pinus bengkok tertiup angin; pinus muda kerucut (`PineForest`, gambar menunggu persetujuan user) | Semak beri, rumput pucat kebiruan, batang tumbang |
+  | Birch Meadow | Birch ramping; birch berumpun; oak lebar (`BirchMeadow`, gambar menunggu persetujuan user) | Rumput keemasan, bunga padang, semak jingga |
   | Bog | Belum dirancang (Mossy Hollow masih memakai `MistForest`) | Belum dirancang |
   | Ngarai Hijau | Tajuk payung lebar berakar papan; tinggi ramping; condong bersulur (`GorgeForest`, gambar menunggu persetujuan user) | Pakis pohon, talas raksasa, semak lebat |
   | Ngarai Kering | Tajuk payung; kering bercabang | Kaktus, semak duri, rumput kuning |

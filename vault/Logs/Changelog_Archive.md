@@ -4,6 +4,13 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-24 — Layout Digeser Langsung di Main Game, Place Design Dipensiunkan
+- **Tipe:** alat + sinkron otomatis, cara main tidak berubah (baru: `Shared/Design/{LivePlans,PlanRead}`; dipindah: `src/design` → `game/Server/Design`, `design.project.json` → `magiclab.project.json`; diubah: `Config/init`, `FortressLayout`, `IslandLayout`, `tools/design_plan.py`).
+- **Keputusan user:** aset place design pindah ke Main Game supaya bisa digeser manual dan langsung terpakai saat bermain. Place design diperiksa dulu: 0 geseran yang belum masuk repo, asetnya versi lama.
+- **Cara pakai & batasan:** [[Rojo_and_MCP_Workflow]] 5. Titik musuh, tool, container, dan X kini boleh digandakan & dihapus.
+- **Teruji (Play 1 pemain, 0 error skrip):** geser musuh, spawn, Beacon, dan pohon; gandakan tool; hapus container; geser, tambah, dan hapus balok (pulau jadi polos, Fortress tetap); Lobby tetap normal. **Belum:** server live, 2+ pemain.
+- **Pulau per potongan: dicoba, dibatalkan user demi performa.** Three Palms sempat dipecah 1 balok = 1 potongan (draw call 88 → 155, 60 FPS di PC, HP belum dites), lalu kembali ke model menyatu `126693942125669`. Kodenya ada di git `3b6efb8`, asetnya `102951644686600`. Yang dipertahankan: satu klik memilih satu benda, kolisi palem kecil ikut pohonnya.
+
 ## 2026-12-24 — Layout Polos Three Palms + Musuh Greybox 3 Spesies
 - **Tipe:** fitur greybox, disetujui user (baru: `Plans/ThreePalmsPlan`, `IslandPlansConfig`, `World/IslandLayout`, `World/PlanBlocks`; diubah: `EnemiesConfig`, `IslandContentConfig.Islands`, `LandBrain`, `EnemyService`, `IslandSpots`, `src/design`).
 - **Three Palms** 80 × 70 → 150 × 130 stud (+ batu tepi air). Denah pertama yang persegi & berdermaga **diganti** (lihat Revisi).

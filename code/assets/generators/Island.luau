@@ -42,7 +42,7 @@ local MISTY_FOREST = {
 -- Bog: Hutan Berkabut + kayu raksasa berlumut, genangan, dan tirai lumut (source/island_extra_MossyHollow.py)
 local BOG = table.clone(MISTY_FOREST) :: any
 BOG.Bark = { 73177418420307, 89434926120843, 129717197700287 }
-BOG.Moss = { 117500217081305, 72867182090878, 129717197700287 }
+BOG.Moss = BOG.Bark -- tekstur Moss sendiri (117500217081305) tetap putih di Studio 2026-12-24
 BOG.Water = { 75189364254085, 111904985487310, 80966154659108, Color3.fromRGB(77, 112, 92) }
 BOG.BogLeaf = { 117785113964859, 81853902825484, 86118941646802 }
 local THEMES = {

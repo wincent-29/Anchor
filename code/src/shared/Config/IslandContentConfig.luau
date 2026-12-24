@@ -153,6 +153,8 @@ return {
 		T2_Lighthouse = { EnemyKinds = { Skeleton = 8, Drowned = 6 } },
 		T2_Ruins = { EnemyKinds = { Skeleton = 8, Drowned = 6 } },
 		T2_Harbor = { EnemyKinds = { Drowned = 14, Skeleton = 6 } },
+		-- Jumlah & jenis musuh belum diputuskan user; sementara angka tipenya, semua Pirate.
+		T3_CorsairsHollow = { EnemyKinds = { Pirate = 1 } },
 		T3_Village = { EnemyKinds = { Pirate = 1 } },
 		T3_Temple = { EnemyKinds = { Skeleton = 18, Drowned = 8 } },
 		C2_WreckShoals = { EnemyKinds = { Pirate = 1 } },

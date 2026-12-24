@@ -26,8 +26,8 @@ return {
 	-- Contoh pulau untuk panel DEV, jauh di bawah dasar laut (ShowcaseService).
 	Showcase = {
 		Origin = Vector3.new(-300, -320, 480), -- pulau pertama; berikutnya berjajar ke +X. Batas jatuh dunia = Y -500
-		Spacing = 520,
-		SeaSize = 500,
+		Spacing = 660,
+		SeaSize = 640,
 		SeaColor = Color3.fromRGB(64, 140, 170),
 		PoleSize = Vector3.new(0.6, 6, 0.6),
 		PoleColors = {
@@ -197,6 +197,7 @@ return {
 				{ Id = "T2_Harbor", Size = Vector3.new(120, 14, 100), Color = Color3.fromRGB(150, 185, 110) },
 			},
 			Type3 = {
+				{ Id = "T3_CorsairsHollow", Size = Vector3.new(540, 12, 520), Color = Color3.fromRGB(206, 196, 130) },
 				{ Id = "T3_Village", Size = Vector3.new(150, 16, 130), Color = Color3.fromRGB(120, 160, 90) },
 				{ Id = "T3_Temple", Size = Vector3.new(135, 16, 150), Color = Color3.fromRGB(110, 140, 100) },
 				{ Id = "T3_Volcano", Size = Vector3.new(160, 18, 140), Color = Color3.fromRGB(130, 110, 100) },

@@ -6,7 +6,7 @@
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
 local ServerStorage = game:GetService("ServerStorage")
 
-local PREFAB = "T2_Lighthouse"
+local PREFAB = "T3_CorsairsHollow"
 local FLIP = CFrame.Angles(0, math.pi, 0) -- mesh hasil impor terputar 180 derajat
 -- Pusat mesh lantai pasir dari titik asal pulau (angka ANCHOR_CENTER yang dicetak island_model.py); mesh lain mengikutinya.
 local ANCHOR = "Ground_Sand"
@@ -20,6 +20,7 @@ local ANCHOR_CENTERS = {
 	T2_ShipbreakerYard = Vector3.new(0, -0.59, 0),
 	T2_Outpost = Vector3.new(0, -0.59, -0.293),
 	T2_Lighthouse = Vector3.new(0, -0.59, 0),
+	T3_CorsairsHollow = Vector3.new(-13.292, -0.59, 2.577),
 }
 
 -- { Color, Normal, Roughness, Tint }
@@ -87,7 +88,17 @@ LIGHTHOUSE.Band = { 132706073220568, 118442746912471, 86030120682443, Color3.fro
 LIGHTHOUSE.Stone = { 117434601844679, 130460157238761, 76207623297561, Color3.fromRGB(235, 227, 212) }
 LIGHTHOUSE.Bronze = { 83976892562476, 132283017273721, 89475162174147, Color3.fromRGB(150, 98, 48) }
 LIGHTHOUSE.Soil = { 107473163571743, 85268349853635, 118798683037709, Color3.fromRGB(102, 82, 64) }
+-- Tropis Cerah (batu, rumput, pasir bawaan) + kapal setengah jadi, derek, sulur tebing, dan air terjun Corsair's Hollow
+local HOLLOW = {
+	Hull = { 115498328995728, 129307630817672, 93618611629057 },
+	Wood = { 91833775971644, 129307630817672, 93618611629057 },
+	Metal = { 83976892562476, 132283017273721, 89475162174147 },
+	Canvas = { 138852876533107, 89139362194766, 70922601298277 },
+	Water = { 75189364254085, 111904985487310, 80966154659108, Color3.fromRGB(190, 225, 235) },
+	Foliage = { 76332342726409, 103939311042935, 90308220855825 }, -- sulur Fortress (FortFoliage)
+}
 local THEMES = {
+	T3_CorsairsHollow = HOLLOW,
 	T2_ShipbreakerYard = SHIPBREAKER,
 	T1_MossyHollow = BOG,
 	T1_OldCampsite = MISTY_FOREST,
@@ -106,7 +117,7 @@ local THEMES = {
 	T1_AmberMeadow = BIRCH_MEADOW,
 	T2_Lighthouse = LIGHTHOUSE,
 }
--- Titik lampu { x, y, z } dari titik asal pulau: baris "ANCHOR lampu" yang dicetak island_model.py. *(AI)*
+-- Titik lampu { x, y, z, jangkauan? } dari titik asal pulau: baris "ANCHOR lampu" yang dicetak island_model.py. *(AI)*
 local LIGHT = { Color = Color3.fromRGB(255, 175, 95), Range = 20, Brightness = 0.5 }
 local LIGHTS = {
 	T2_Outpost = {
@@ -119,6 +130,11 @@ local LIGHTS = {
 		{ 90.9, 15, 31.2 }, -- barak
 		{ -122, 4.9, 106.5 }, -- api unggun Beach Post & Timber Camp
 		{ -103, 5.3, -103 },
+	},
+	T3_CorsairsHollow = { -- lentera: atap pantai dalam (2) & lorong
+		{ 72, 5, 6, 13 },
+		{ 86, 5, 44, 13 },
+		{ 116, 6, 42, 13 },
 	},
 	T2_Lighthouse = {
 		{ -61.6, 11.4, 11.9 }, -- tungku pondok penjaga
@@ -135,7 +151,7 @@ local LIGHTS = {
 local BEACON = Color3.fromRGB(60, 225, 235)
 local GLOWING = { Ember = true }
 local FIRES = { T2_Lighthouse = { { 119.6, 12.2, 98.6 } } }
-local CUTOUT = { Fronds = true, GorgeLeaf = true, BogLeaf = true } -- daun: dua sisi & beralpha
+local CUTOUT = { Fronds = true, Foliage = true, GorgeLeaf = true, BogLeaf = true } -- daun: dua sisi & beralpha
 for material, maps in THEMES[PREFAB] or {} do
 	TEXTURES[material] = maps
 end
@@ -200,7 +216,7 @@ for index, spot in LIGHTS[PREFAB] or {} do
 	lamp.Name = `Lamp{index}`
 	lamp.CFrame = CFrame.new(spot[1], spot[2], spot[3])
 	local light = Instance.new("PointLight")
-	light.Color, light.Range, light.Brightness = LIGHT.Color, LIGHT.Range, LIGHT.Brightness
+	light.Color, light.Range, light.Brightness = LIGHT.Color, spot[4] or LIGHT.Range, LIGHT.Brightness
 	light.Parent = lamp
 	lamp.Parent = model
 end

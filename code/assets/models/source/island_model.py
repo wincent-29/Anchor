@@ -23,6 +23,7 @@ exec(open(f'{AV[1]}/natural_rock.py',encoding='utf8').read())   # crag(): semua 
 # FINISH = f() sesudah semua balok; HIDDEN_EXTRA = balok tanpa inti (samakan dengan Core.Hidden di IslandPlansConfig);
 # DECOR_LIBS[nama .blend] = nama objek tanaman untuk pratinjau; boleh mengisi THEMES[ID] dan MATS (bahan baru).
 import os
+HOLLOW=False   # True = pulau tanpa lantai persegi (IslandPlansConfig.Hollow): semua pijakan dari balok Plan
 SPECIAL={};FINISH=[];HIDDEN_EXTRA=set();EXTRA_SCALE={};DECOR_LIBS={};EXTRA=f'{AV[1]}/island_extra_{NAME}.py'
 if os.path.exists(EXTRA):exec(compile(open(EXTRA,encoding='utf8').read(),EXTRA,'exec'))
 TH=THEMES.get(ID)
@@ -77,7 +78,7 @@ def grass(k,b,top,thick,out):
 exec(open(f'{AV[1]}/natural_slope.py',encoding='utf8').read())   # incline(): tanjakan alami, bukan tangga
 exec(open(f'{AV[1]}/shore_kit.py',encoding='utf8').read())   # merged, inset, sheet: hamparan pasir utuh (dipakai Fortress juga)
 def beach():   # pasir = hamparan seperti rumput (Island_SOP 1): semua balok pasir setinggi sama menyatu, di atas kaki batu
-    lv={0.:[(0,0,GR[0],GR[2],0)]}
+    lv={} if HOLLOW else {0.:[(0,0,GR[0],GR[2],0)]}
     for b in BL:
         if b.get('Tone')=='Sand':lv.setdefault(round(b['Position'][1]+b['Size'][1],2),[]).append((b['Position'][0],b['Position'][2],b['Size'][0],b['Size'][2],b.get('Yaw') or 0))
     for y,r in lv.items():
@@ -251,7 +252,7 @@ for k in KS.values():   # alas yang tidak pernah terlihat dibuang
 # ---------- pemeriksaan: mesh + inti (sama dengan World/IslandLayout) ----------
 exec(open(f'{AV[1]}/zfight.py',encoding='utf8').read())
 C=luau_config.load(CONF+'/IslandPlansConfig.luau')['Core'] if False else dict(Inset=.2,MinSize=1,RampDrop=1.2,Hidden=('Pad','PalmTrunk','PalmTrunkTop','PalmLeaves','SmallPalmTrunk','SmallPalmTrunkTop','SmallPalmLeaves','Root','LowRoot','Stump','TreeTrunk','TreeLeaves','Peak','Corner','BendRock','Boulder',*HIDDEN_EXTRA))
-IN=C['Inset'];BOX=[game_box('inti:Ground',(0,-GR[1]/2,0),[q-2*IN for q in GR])]
+IN=C['Inset'];BOX=[] if HOLLOW else [game_box('inti:Ground',(0,-GR[1]/2,0),[q-2*IN for q in GR])]
 for b in BL:
     p,q=b['Position'],b['Size'];sh=b.get('Shape')
     if b['Name'] in C['Hidden'] or min(q)<C['MinSize']:continue
@@ -267,7 +268,7 @@ if MODE in('shot','around'):   # pratinjau dengan tanaman, Beacon, dan laut
     def put(objs,p,yaw,s):
         for o in objs:
             c=bpy.data.objects.new('t',o.data);bpy.context.scene.collection.objects.link(c);c.matrix_world=Matrix.Translation((p[0],-p[2],p[1]))@Matrix.Rotation(math.radians(yaw or 0),4,'Z')@Matrix.Scale(s or 1,4)@o.matrix_world
-    T={n:[o for o in lib(n,{f for f in ('Palm_Fronds','Palm_TrunkAndCoconuts','Bush_LeavesAndFlowers','Bush_FoliageCore')}).values()] for n in('AO_PalmTall','AO_TropicalBush')};T['PlantFern']=list(lib('Fortress',('PlantFern_Foliage',)).values())
+    T={n:[o for o in lib(n,{f for f in ('Palm_Fronds','Palm_TrunkAndCoconuts','PalmTwin_Fronds','PalmTwin_Trunks','Bush_LeavesAndFlowers','Bush_FoliageCore')}).values()] for n in('AO_PalmTall','AO_PalmTwin','AO_TropicalBush')};T['PlantFern']=list(lib('Fortress',('PlantFern_Foliage',)).values())
     for o in lib('MistForest',[f'Mist{n}_Mist{g}' for n in('Giant','Stilt','Snag','Fern','Mushroom','Moss') for g in('Bark','Leaf')]).values():T.setdefault(o.name.split('_')[0],[]).append(o)
     for blend,names in DECOR_LIBS.items():
         for o in lib(blend,names).values():T.setdefault(o.name.split('_')[0],[]).append(o)
@@ -291,7 +292,7 @@ if MODE in('shot','around'):   # pratinjau dengan tanaman, Beacon, dan laut
             q=math.radians(a);d=V((math.sin(q),0,-math.cos(q)));e=min(GR[0]/2/max(abs(d.x),1e-6),GR[2]/2/max(abs(d.z),1e-6))+20;c=d*(e+55);A_.append(((c.x,12,c.z),(0,12,0),22))
         shots(NAME+'_arah',A_,water=-4,res=(760,360))   # urut 0, 45, ... 315; sekali panggil supaya laut & matahari tidak menumpuk
         sys.exit()
-    shots(NAME+'_',V_ if len(AV)<7 else [V_[int(i)] for i in AV[6]],water=-4,res=(760,430));sys.exit()
+    shots(NAME+'_',V_ if len(AV)<7 or HOLLOW else [V_[int(i)] for i in AV[6]],water=-4,res=(760,430));sys.exit()
 info_=info(mine);json.dump(info_,open(f'{SCR}/{NAME}.json','w'));print('PULAU',sum(q['tris'] for q in info_.values()),len(info_),{a:b['tris'] for a,b in info_.items()})
 for o in list(bpy.data.objects):
     if o not in mine:bpy.data.objects.remove(o)

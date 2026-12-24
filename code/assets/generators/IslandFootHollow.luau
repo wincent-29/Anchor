@@ -1,0 +1,64 @@
+-- Perakit dasar laut pulau berlubang (IslandPlansConfig.Hollow). Mode Edit di Main Game, sesudah aset hasil
+-- source/island_foot_hollow.py dimasukkan ke Workspace dengan nama "FootKit". Bukan skrip game.
+-- Hasil: ServerStorage.Assets["IslandFoot_<PREFAB>"], pusatnya = pusat pulau di permukaan laut -> Server/World/Seabed.
+-- Lerengnya berupa ubin supaya kolisinya mengikuti cekungan laguna; semuanya bernama "Foot" (kontrak Seabed & ShoreFoam).
+
+local ChangeHistoryService = game:GetService("ChangeHistoryService")
+local ServerStorage = game:GetService("ServerStorage")
+
+local PREFAB = "T3_CorsairsHollow"
+-- textures_island/Foot<Nama>_{Color,Normal}.png, diunggah terpisah sebagai Image: salinan dari .glb pernah tampil kelabu.
+local COLOR, NORMAL = 80405167852756, 111226428753198
+-- Pusat mesh "FootRocks" (baris terakhir yang dicetak island_foot_hollow.py); ubin lain mengikutinya.
+local ANCHOR_CENTER = Vector3.new(18.486, -19.153, 0.403)
+local FLIP = CFrame.Angles(0, math.pi, 0) -- mesh hasil impor terputar 180 derajat
+
+local kit = assert(workspace:FindFirstChild("FootKit"), "Masukkan aset FootKit ke Workspace dulu")
+local model = Instance.new("Model")
+model.Name = `IslandFoot_{PREFAB}`
+local root = Instance.new("Part") -- AssetStore hanya mengenal Model ber-PrimaryPart
+root.Name = "Root"
+root.Size = Vector3.one * 0.1
+root.Transparency = 1
+root.Anchored = true
+root.CanCollide, root.CanQuery, root.CanTouch = false, false, false
+root.CFrame = CFrame.identity
+root.Parent = model
+model.PrimaryPart = root
+
+local anchor = kit:FindFirstChild("FootRocks", true) :: MeshPart
+local toIsland = CFrame.new(ANCHOR_CENTER) * FLIP * anchor.CFrame:Inverse()
+for _, source in kit:GetDescendants() do
+	if not source:IsA("MeshPart") then
+		continue
+	end
+	local isRock = source == anchor
+	local part = source:Clone()
+	part.Name = if isRock then "FootRock" else "Foot"
+	part.Anchored = true
+	part.CanCollide, part.CanQuery, part.CanTouch = true, true, false
+	part.CollisionFidelity = Enum.CollisionFidelity.PreciseConvexDecomposition
+	part.CastShadow = false
+	part.TextureID = ""
+	part.Material = if isRock then Enum.Material.Slate else Enum.Material.Sand
+	local surface = part:FindFirstChildOfClass("SurfaceAppearance")
+	if surface and not isRock then
+		-- Pasir hanya tampil benar tanpa RoughnessMap (sama dengan generators/IslandFoot.luau).
+		surface:Destroy()
+		surface = Instance.new("SurfaceAppearance")
+		surface.ColorMap, surface.NormalMap = `rbxassetid://{COLOR}`, `rbxassetid://{NORMAL}`
+		surface.Parent = part
+	elseif surface then
+		surface.MetalnessMap = ""
+	end
+	part.CFrame = toIsland * source.CFrame
+	part.Parent = model
+end
+
+local old = ServerStorage.Assets:FindFirstChild(model.Name)
+if old then
+	old:Destroy()
+end
+model.Parent = ServerStorage.Assets
+kit:Destroy()
+ChangeHistoryService:SetWaypoint(`Pasang dasar laut {PREFAB}`)

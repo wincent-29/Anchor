@@ -5,7 +5,7 @@
 import random as _rnd
 def see_through(objs,boxes=(),rays=90000,groups=('Hull','Wood','Canvas','Metal','Bark','Black'),limit=12):
     vs=[];ps=[];own=[];aim=[]
-    objs=[o for o in objs if not o.name.split('.')[0].endswith(('Leaf','Fronds','Water'))]   # daun = dua sisi di game
+    objs=[o for o in objs if not o.name.split('.')[0].endswith(('Leaf','Foliage','Fronds','Water'))]   # daun = dua sisi di game
     for o in objs:
         M=o.matrix_world;me=o.data;me.calc_loop_triangles();n0=len(vs);vs+=[M@v.co for v in me.vertices];g=o.name.rsplit('_',1)[-1].split('.')[0]
         for t in me.loop_triangles:

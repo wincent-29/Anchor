@@ -14,6 +14,7 @@ tones.Sand = Color3.fromRGB(232, 214, 168)
 tones.Grass = Color3.fromRGB(72, 134, 54)
 tones.Trunk = Color3.fromRGB(138, 98, 62)
 tones.Leaves = Color3.fromRGB(86, 156, 72)
+tones.Hull = Color3.fromRGB(150, 102, 62)
 
 -- Warna khas tema pulau (World_Art_Rules 3); yang tidak ditulis memakai warna dasar di atas.
 local function themed(changes: { [string]: Color3 }): { [string]: Color3 }
@@ -83,6 +84,7 @@ return {
 		T2_ShipbreakerYard = require(script.Parent.Plans.ShipbreakerYardPlan),
 		T2_Outpost = require(script.Parent.Plans.RaiderOutpostPlan),
 		T2_Lighthouse = require(script.Parent.Plans.LighthousePointPlan),
+		T3_CorsairsHollow = require(script.Parent.Plans.CorsairsHollowPlan),
 	} :: { [string]: any },
 	Names = {
 		T1_Palms = "Three Palms",
@@ -94,8 +96,16 @@ return {
 		T2_ShipbreakerYard = "Shipbreaker Yard",
 		T2_Outpost = "Raider Outpost",
 		T2_Lighthouse = "Lighthouse Point",
+		T3_CorsairsHollow = "Corsair's Hollow",
 	} :: { [string]: string }, -- nama tombol di panel DEV
 	Tones = tones, -- bawaan semua pulau
+	-- Pulau berlubang (laguna di tengah): Part Ground hanya acuan letak & ukuran, tidak padat. Semua pijakan = balok Plan,
+	-- dan dasar lautnya cetakan sendiri: ServerStorage.Assets["IslandFoot_<Id>"].
+	Hollow = { T3_CorsairsHollow = true } :: { [string]: boolean },
+	-- Garis pantainya untuk buih (Client/Shore/ShoreFoam): satu daftar per lingkaran.
+	Coasts = {
+		T3_CorsairsHollow = require(script.Parent.Plans.CorsairsHollowCoast),
+	} :: { [string]: { { { number } } } },
 	IslandTones = {
 		T1_MossyHollow = MISTY_FOREST,
 		T1_OldCampsite = MISTY_FOREST,

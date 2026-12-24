@@ -5,6 +5,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-24 — Corsair's Hollow: Pulau Berlaguna Pertama
+- **Tipe:** denah + model 3D + fondasi kode, menunggu penilaian user (baru: `Plans/CorsairsHollowPlan`, `Plans/CorsairsHollowCoast`, `tools/island_corsairs_hollow.py`, `source/island_extra_CorsairsHollow.py`, `source/island_foot_hollow.py`, `generators/IslandFootHollow.luau`; diubah: `IslandPlansConfig` (`Hollow`, `Coasts`), `WorldConfig`, `IslandContentConfig`, `IslandLayout`, `Seabed`, `WorldService`, `ShowcaseService`, `LandBrain`, `ShoreFoam`, `island_model.py`). ID aset: [[Asset_Pipeline]].
+- **Keputusan user:** meniru rasa Thieves' Haven dengan gaya pulau kita, langsung dimodelkan. "Tanpa depan & belakang" = tidak boleh terasa ada sisi yang benar untuk didatangi; laguna boleh ([[Island_SOP]] 1 & 2.4).
+- **Isi *(AI)*:** 540 × 520, tiga daratan melingkari laguna, 3 celah kapal (satu terbuka, dua di bawah lengkungan), pantai dalam beratap batu dengan kapal setengah jadi & derek, air terjun, ngarai, lorong, Beacon di puncak utara. Masuk undian Tipe 3 biasa. 82.693 segitiga + dasar laut 18 ribu.
+- **Teruji (Play 1 pemain, peta asli):** kapal masuk laguna lewat ketiga celah tanpa kandas; 69 titik isi terjangkau musuh sampai Beacon; musuh mengejar lewat lorong dan tidak menyerang pemain di dek; 0 permukaan bertumpuk. **Belum:** HP, 2+ pemain, sapuan jalur seluruh permukaan, misi, jumlah musuh, tampilan akhir pasir landai di game sesudah teksturnya diganti.
+
 ## 2026-12-24 — Lighthouse Point (Pulau Tipe 2, Flame Carrier) + Spesifikasi Quest 3 Pulau
 - **Tipe:** model 3D + denah, menunggu penilaian user (baru: `Plans/LighthousePointPlan`, `tools/island_lighthouse_point.py`, `IslandLighthousePoint`, `source/island_extra_LighthousePoint.py`, `source/camp_kit.py` (kit bangunan yang dipisah dari Raider Outpost); diubah: `IslandPlansConfig`, `IslandContentConfig`, `WorldConfig`, `Design`, `island_model.py` (`EXTRA_SCALE`), `generators/Island.luau` (`FIRES`)). ID aset: [[Asset_Pipeline]].
 - **Keputusan user:** pulau berikutnya = Lighthouse Point, langsung dimodelkan tanpa tahap layout polos.
@@ -31,9 +37,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Keputusan user:** tangga batu terlihat buatan manusia; lereng halus ditolak karena merusak gaya; jadinya undakan kecil tak rata ([[Island_SOP]] 2.2).
 - **Teruji (Play 1 pemain):** jalur AI naik 158 dari 158 tanjakan di 8 pulau; dilihat dekat di 4 pulau; 0 permukaan bertumpuk; 60 FPS di PC (Raider Outpost). **Segitiga naik:** pulau Tipe 1 17–32 ribu, Shipbreaker Yard 83 ribu, Raider Outpost 97 ribu, jadi HP makin wajib dites. **Belum:** HP, Fortress & Lobby (tangganya tidak diubah).
 
-## 2026-12-24 — Raider Outpost Jadi Markas Bangkai Kapal + Titik Melayang Diperbaiki
-- **Tipe:** revisi model 3D (menunggu penilaian user) + bug fix ([[Bugs]] BUG-010; diubah: `World/Surface`, `World/IslandSpots`, `IslandLayoutsConfig`, `IslandPlansConfig`, `RaiderOutpostPlan` & skrip denahnya, `island_kit.py`, `island_extra_RaiderOutpost.py`, `generators/Island.luau`).
-- **Keputusan user:** tanpa panji/bendera merah & karpet, tanpa kemewahan apa pun di Tipe 2, kain boleh putih kotor. Riset: [[Ref_World_Pirate_Outpost]].
-- **Isi *(AI)*:** balai beratap lambung kapal terbalik, pagar tambal sulam (pancang, papan lambung, lubang meriam), atap layar bekas, jangkar di gerbang, 5 meriam menembus pagar, hammock, jaring, roda kemudi, peti laut untuk Gem, bendera hitam polos yang robek. Letak musuh & misi tetap; nama mesh bendera kini `OutpostFlag_Black`.
-- **Teruji (Play 1 pemain):** 389 titik isi di 8 pulau: 388 tepat di lantainya; 1 sisanya (`E28`, menempel tiang gubuk) digeser di denah sesudahnya dan lolos `check()`, **letak barunya belum dilihat di Play**. 0 lantai kosong di balai yang terbaca sebagai atap; musuh mengejar ke halaman, pelataran, balai, bengkel; 0 permukaan bertumpuk; 60 FPS di PC. **Belum:** HP, 2+ pemain.
-- **Susulan hari yang sama:** atap balai tembus pandang diperbaiki ([[Bugs]] BUG-011; baru: `source/see_through.py`, balok `HallCore`), ujung gelondong jadi kayu, dan pagar geladak Shipbreaker Yard ditutup (78.254 segitiga). Raider Outpost kini 88.372 segitiga. Teruji di Play dari sudut rekaman user: 65 titik isi tepat di lantainya, musuh mengejar ke balai & pojok buritan.

@@ -82,8 +82,11 @@ local function clampToGround(enemy: Enemy, point: Vector3): Vector3
 	return Vector3.new(world.X, enemy.Top, world.Z)
 end
 
--- Pemain berdiri di atas pulau ini (bukan berenang / duduk di kapal / di bawah permukaan).
+-- Pemain berdiri di atas pulau ini (bukan berenang / di kapal, termasuk kapal di dalam laguna / di bawah permukaan).
 local function onIsland(enemy: Enemy, candidate: Candidate): boolean
+	if (candidate.Root:GetAttribute("DeckShip") or "") ~= "" then
+		return false
+	end
 	local position = candidate.Root.Position
 	local localPoint = enemy.Ground.CFrame:PointToObjectSpace(position)
 	local size = enemy.Ground.Size

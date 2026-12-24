@@ -14,6 +14,7 @@ local IslandLayout = require(script.Parent.Parent.World.IslandLayout)
 local IslandPlanner = require(script.Parent.Parent.World.IslandPlanner)
 local IslandSpots = require(script.Parent.Parent.World.IslandSpots)
 local Monolith = require(script.Parent.Parent.World.Monolith)
+local Seabed = require(script.Parent.Parent.World.Seabed)
 local WorldLabel = require(script.Parent.Parent.World.WorldLabel)
 local WorldService = require(script.Parent.WorldService)
 
@@ -115,6 +116,9 @@ local function build(prefabId: string, index: number): Model?
 	})
 	IslandLayout.build(model, prefabId, true)
 	addSea(model, pivot)
+	if Config.IslandPlans.Hollow[prefabId] then -- pantainya melandai lewat dasar lautnya sendiri
+		Seabed.addFoot(model, pivot, prefab.Size, prefabId)
+	end
 	model.Parent = folder()
 	fill(model, prefabId)
 	return model

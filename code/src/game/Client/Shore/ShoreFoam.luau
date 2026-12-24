@@ -22,6 +22,7 @@ type Point = {
 	Beam: Beam,
 	Edge: Vector3, -- titik di tepi daratan
 	Outward: Vector3,
+	Next: number, -- titik berikutnya di garis pantai yang sama
 	Heights: { number },
 	Distance: number, -- letak garis air terakhir dari tepi daratan
 }
@@ -42,6 +43,31 @@ local function edgeAt(ground: BasePart, fraction: number): (Vector3, Vector3)
 	return Vector3.new(position.X, WorldConfig.SeaLevel, position.Z), ground.CFrame:VectorToWorldSpace(outward)
 end
 
+-- { titik tepi, arah keluar, nomor titik berikutnya }. Pulau berlubang membaca garis pantainya dari Config.
+local function outline(land: Model, ground: BasePart): { { Edge: Vector3, Outward: Vector3, Next: number } }
+	local result = {}
+	local coast = Config.IslandPlans.Coasts[(land:GetAttribute("PrefabId") or "") :: string]
+	if coast then
+		for _, loop in coast do
+			local first = #result + 1
+			for index, entry in loop do
+				local position = ground.CFrame:PointToWorldSpace(Vector3.new(entry[1], 0, entry[2]))
+				table.insert(result, {
+					Edge = Vector3.new(position.X, WorldConfig.SeaLevel, position.Z),
+					Outward = ground.CFrame:VectorToWorldSpace(Vector3.new(entry[3], 0, entry[4])),
+					Next = if index < #loop then #result + 2 else first,
+				})
+			end
+		end
+		return result
+	end
+	for index = 1, FoamConfig.Points do
+		local edge, outward = edgeAt(ground, index / FoamConfig.Points)
+		table.insert(result, { Edge = edge, Outward = outward, Next = index % FoamConfig.Points + 1 })
+	end
+	return result
+end
+
 function ShoreFoam.create(land: Model, ground: BasePart, parent: Instance): Foam
 	local folder = Instance.new("Folder")
 	folder.Name = `Foam_{land.Name}`
@@ -56,8 +82,7 @@ function ShoreFoam.create(land: Model, ground: BasePart, parent: Instance): Foam
 
 	local points: { Point } = {}
 	local rng = Random.new(1)
-	for index = 1, FoamConfig.Points do
-		local edge, outward = edgeAt(ground, index / FoamConfig.Points)
+	for index, spot in outline(land, ground) do
 		local attachment = Instance.new("Attachment")
 		attachment.Parent = anchor
 		local beam = Instance.new("Beam")
@@ -71,11 +96,18 @@ function ShoreFoam.create(land: Model, ground: BasePart, parent: Instance): Foam
 		beam.Width0 = FoamConfig.Width * (1 + rng:NextNumber(-1, 1) * FoamConfig.WidthJitter)
 		beam.Attachment0 = attachment
 		beam.Parent = anchor
-		points[index] =
-			{ Attachment = attachment, Beam = beam, Edge = edge, Outward = outward, Heights = {}, Distance = 0 }
+		points[index] = {
+			Attachment = attachment,
+			Beam = beam,
+			Edge = spot.Edge,
+			Outward = spot.Outward,
+			Next = spot.Next,
+			Heights = {},
+			Distance = 0,
+		}
 	end
-	for index, point in points do
-		local following = points[index % #points + 1]
+	for _, point in points do
+		local following = points[point.Next]
 		point.Beam.Attachment1 = following.Attachment
 		point.Beam.Width1 = following.Beam.Width0
 	end
@@ -152,7 +184,7 @@ function ShoreFoam.step(foam: Foam, now: number)
 		end
 	end
 	for index, point in points do
-		point.Beam.Enabled = visible[index] and visible[index % #points + 1]
+		point.Beam.Enabled = visible[index] and visible[point.Next]
 	end
 end
 

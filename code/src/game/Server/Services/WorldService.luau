@@ -134,7 +134,7 @@ local function buildMap(mode: string)
 				model:SetAttribute("Size", prefab.Size)
 				addBeacon(model, cell.Layer, cell.IslandType == "Final", IslandLayout.beaconOffset(prefab.Id))
 				IslandLayout.build(model, prefab.Id)
-				Seabed.addFoot(model, pivot, prefab.Size)
+				Seabed.addFoot(model, pivot, prefab.Size, prefab.Id)
 				model.Parent = landmasses
 			end
 		end

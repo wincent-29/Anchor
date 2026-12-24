@@ -83,10 +83,25 @@ function Seabed.build(half: number, parent: Instance)
 	folder.Parent = parent
 end
 
--- `size` = lebar daratan yang disambung.
-function Seabed.addFoot(land: Model, pivot: CFrame, size: Vector3)
+-- `size` = lebar daratan yang disambung. `prefabId`: pulau berlubang memakai cetakannya sendiri ("IslandFoot_<Id>",
+-- generators/IslandFootHollow.luau), sudah seukuran aslinya, karena laguna & celahnya punya dasar sendiri.
+function Seabed.addFoot(land: Model, pivot: CFrame, size: Vector3, prefabId: string?)
 	ensureCollisionGroups()
 	local base = pivot * CFrame.new(0, WorldConfig.SeaLevel, 0)
+	if prefabId and Config.IslandPlans.Hollow[prefabId] then
+		local own = AssetStore.find(`IslandFoot_{prefabId}`)
+		if own then
+			for _, source in own:GetChildren() do
+				if source:IsA("MeshPart") then
+					local part = source:Clone()
+					part.CFrame = base * source.CFrame
+					part.CollisionGroup = SEABED_GROUP
+					part.Parent = land
+				end
+			end
+		end
+		return
+	end
 	local template = AssetStore.find("IslandFoot")
 	if not template then
 		local height = SeabedConfig.Depth - FootConfig.GreyboxTop

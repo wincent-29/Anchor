@@ -10,6 +10,7 @@
 | 2026-12-24 | **Pulau tidak wajib punya dermaga.** Kapal bebas bersandar di mana saja | Jangan membuat dermaga sebagai tempat kapal. Dermaga hanya hiasan yang masuk akal: ada peradaban (mis. Tipe 3), pelabuhan, atau kemah kapal |
 | 2026-12-24 | **Semua pulau mengikuti gaya pulau Lobby** | Bagian 2 |
 | 2026-12-24 | **Pulau tidak punya depan & belakang.** Pemain datang dari segala arah; dulu sisi belakang & samping hanya tembok tebing yang menutup pemandangan | Bagian 2.3, berlaku untuk **semua pulau**. Empat pulau lama (Three Palms, Mossy Hollow, Old Campsite, Verdant Gorge) semula dibiarkan, lalu user berubah pikiran dan keempatnya didenah ulang (2026-12-24) |
+| 2026-12-24 | **Maksud "tanpa depan & belakang" diperjelas:** yang dilarang adalah pulau yang hanya cantik dari satu arah, sehingga terasa punya **sisi yang benar untuk didatangi**. Bila semua arahnya setara, bentuk apa pun boleh, termasuk rendah di tengah (laguna) | Bagian 2.3 & 2.4 |
 | 2026-12-24 | **Pantai = hamparan pasir menyatu, diperlakukan sama seperti rumput** (bukan batu/marmer, dan bukan papan/ubin pasir). Revisi 1: teksturnya terbaca marmer. Revisi 2: pasirnya masih terbaca balok-balok yang disusun | Satu lapisan utuh tanpa sambungan, bibir tebal menjorok di atas kaki batu: bagian 2 nomor 1 |
 | 2026-12-24 | **Tanaman tiap tema harus berbeda dan punya varian**, bukan daur ulang yang diganti warna | [[World_Art_Rules]] 4: buat set tanaman temanya dulu, kirim gambarnya, baru pasang |
 | 2026-12-24 | **Tidak boleh ada tempat yang bisa dipijak pemain tetapi tidak bisa dijangkau AI** | Bagian 2.1 |
@@ -35,7 +36,7 @@ Lihat dulu pulau Lobby di Studio dan [[Ref_Lobby_Dock_and_BlockIsland]]. Skrip a
 1. **Pantai = hamparan pasir krem yang menyatu, dibuat seperti rumput** (`Tone = "Sand"`, `I.shore(...)` di `island_kit.py`). Lantai terendah juga pasir. **Hanya pakai sedikit tingkat tinggi** (Three Palms: `-2`, `-1`, `0`, `1`; beda antar-tingkat ≤ 1,05 supaya musuh bisa lewat): semua balok setingkat otomatis digabung `beach()` di `island_model.py` jadi satu permukaan tanpa sambungan, bibir tebal 1,2 stud menjorok di atas kaki batu. Jangan memberi tiap pelat tinggi sendiri (terbaca papan ditumpuk), jangan menaruh pelat pasir kecil di tengah pulau (terbaca ubin). Garis pantainya tetap patah-patah: balok panjang `20–38` diputar `±4–13°`, menurun ke air. Batu (`Rock`) hanya untuk yang tegak dan tinggi: sisi teras, sudut, puncak, batu besar, tangga. Tekstur pasir `Beach_*` (urat terbaca marmer, garis searah terbaca kayu); batunya diberi warna hangat yang sama dengan Lobby. **Sebelum lapor:** lihat pantainya di Play dari depan, belakang, dan dekat. Tidak boleh ada sisi persegi lurus yang terlihat.
 2. **Naik dari laut di semua arah.** Sebagian sisi boleh tebing, tetapi selalu ada undakan rendah di dekatnya *(AI: ≥ 40% tepi mudah dinaiki)*.
 3. **Teras bertingkat.** Undakan `3–8` stud. Tiap teras = batu + **pelat rumput tebal yang menjorok**, satu balok besar, diputar sedikit. Sela pasir antar-pelat rumput = jalan.
-4. **Tinggi di tengah, turun ke segala arah** (user 2026-12-24, menggantikan "naik ke satu sisi"). Jangan menaruh teras tinggi, tebing, atau deretan batu di tepi pulau sebagai dinding. Acuan luas *(AI)*: ±50% rendah, 25% sedang, 25% tinggi. Puncaknya batu yang mengecil ke atas.
+4. **Tinggi di tengah, turun ke segala arah** (user 2026-12-24, menggantikan "naik ke satu sisi"); pengecualian: pulau berlaguna (2.4). Jangan menaruh teras tinggi, tebing, atau deretan batu di tepi pulau sebagai dinding. Acuan luas *(AI)*: ±50% rendah, 25% sedang, 25% tinggi. Puncaknya batu yang mengecil ke atas.
 5. **Satu landmark** di dekat tengah atau berdiri sendiri, terbaca sebagai siluet **dari semua arah laut** dan bentuknya menarik dari tiap sisi. Beberapa benda boleh jadi satu landmark bila berkelompok (tiga palem di punggung bukit).
 6. **Jalan berkelok dan memutar.** Batu besar menutupi penjaga dari tempat datang. Tiap teras penting punya **minimal 2 jalan masuk**, dan jalurnya membentuk putaran, bukan buntu.
 7. **Balok tinggi di beberapa sudut**, batu kecil di atas teras, tanaman berkelompok bersama batu. Jangan ditebar merata.
@@ -63,6 +64,13 @@ Kapal bisa datang dari mana saja, jadi **tiap arah harus terasa seperti arah dep
 - **`-Z` hanya nama sumbu.** `Places.Arrival` hanya titik panel DEV, bukan "pintu depan".
 - **Diukur otomatis** oleh `around()` di `island_kit.py` *(angkanya AI)*, 12 arah: tepi mudah dinaiki `≥ 45%`, garis yang tertutup dinding (`> 4` stud dalam 45 stud pertama) `≤ 45%`, jalan ke Beacon `≤ 13` detik, dan Beacon terlihat dari `≥ 10` arah. Pembanding yang ditolak: Misty Pines pertama, 9 arah tertutup dan Beacon terlihat dari 5 arah.
 - **Dinilai dari 8 arah** setinggi mata di geladak kapal (`island_model.py ... around`), bukan hanya dari depan. Bila satu gambar bisa ditebak sebagai "belakang", belum lolos.
+
+### 2.4 Pulau Berlaguna *(AI, dari Corsair's Hollow 2026-12-24)*
+- **Setara ke segala arah:** celah kapal dibagi rata (±120°), dan tiap daratan punya pantai, jalan naik, serta jalan ke laguna (ngarai, lorong). `around()` menghitung celah laut sebagai arah terbuka.
+- **Ukuran untuk kapal awal:** bawah lengkungan `≥ 35` stud di atas laut (tiang 29,5), alur `≥ 40` stud dengan dasar `< -4,5`, laguna `≥ 110 × 130`. **Hitung ulang bila ada kapal pemain yang lebih besar.** Lebar alur dicetak `island_foot_hollow.py`.
+- **Pantainya satu tingkat (0)** lalu melandai ke air lewat dasar lautnya. Lempeng -1 / -2 di pulau sebesar ini terbaca ubin.
+- **Dua lantai** (atap batu, lorong, jembatan) bernama `Overhead`; pemeriksanya di `tools/island_corsairs_hollow.py` (`report`), bukan `check()`.
+- **Tebing besar:** bongkah pahat disatukan dengan remesh voxel lalu disusutkan (`cliffs()`). Boolean + susut melipat permukaan (terukur 26%), jangan dipakai.
 
 ### 2.2 Tanjakan: Undakan Alami Tak Rata (user 2026-12-24, wajib)
 - **Bentuk:** pijakan pendek bergaya balok teras, tinggi ±0,8 stud, sudutnya patah, atasnya sedikit miring. Lebar, arah, dan maju-mundurnya berbeda-beda. Bahannya campur: rumput dan batu; di kaki yang mulai dari pantai juga pasir.

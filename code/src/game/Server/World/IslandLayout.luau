@@ -21,6 +21,13 @@ local function placeOf(prefabId: string, name: string): Vector3?
 	return if place then place.Position else nil
 end
 
+-- Pulau berlubang: Ground hanya acuan letak & ukuran (dibaca banyak sistem), tidak padat dan tidak terlihat.
+local function hollowOut(ground: BasePart)
+	ground.Transparency = 1
+	ground.CastShadow = false
+	ground.CanCollide, ground.CanQuery, ground.CanTouch = false, false, false
+end
+
 -- Id semua pulau yang sudah punya Plan, urut nama.
 function IslandLayout.ids(): { string }
 	local ids = {}
@@ -84,14 +91,31 @@ local function addModel(model: Model, plan: any, top: CFrame, island: Model)
 	clone.Parent = island
 end
 
+-- Ruang kosong di atas balok sampai lantai di atasnya (atap batu, jembatan): penghalang tidak boleh menembus lantai itu.
+local function headroom(block: any, blocks: { any }): number
+	local top = block.Position.Y + block.Size.Y
+	local reach = math.max(block.Size.X, block.Size.Z) / 2
+	local room = math.huge
+	for _, other in blocks do
+		if other.Position.Y > top then
+			local offset = CFrame.Angles(0, math.rad(other.Yaw or 0), 0):Inverse() * (block.Position - other.Position)
+			if math.abs(offset.X) < other.Size.X / 2 + reach and math.abs(offset.Z) < other.Size.Z / 2 + reach then
+				room = math.min(room, other.Position.Y - top)
+			end
+		end
+	end
+	return room
+end
+
 -- Menutup puncak batu tinggi: cara naik apa pun (barrel, lompat jauh, dash, kepala musuh) tidak memberi tempat aman.
 -- Tidak terkena raycast, jadi peluru dan kamera tetap lewat.
-local function addBarrier(part: BasePart, block: any, parent: Instance)
+local function addBarrier(part: BasePart, block: any, blocks: { any }, parent: Instance)
 	local noStand = PlansConfig.NoStand
 	local rise = math.min(block.Size.Y, block.Position.Y + block.Size.Y)
 	if not noStand.Names[block.Name] or rise < noStand.MinHeight then
 		return
 	end
+	local height = math.min(noStand.Height, headroom(block, blocks))
 	local barrier = Instance.new("Part")
 	barrier.Name = "Barrier"
 	barrier.Anchored = true
@@ -99,8 +123,8 @@ local function addBarrier(part: BasePart, block: any, parent: Instance)
 	barrier.CastShadow = false
 	barrier.CanQuery = false
 	barrier.CanTouch = false
-	barrier.Size = Vector3.new(part.Size.X, noStand.Height, part.Size.Z)
-	barrier.CFrame = part.CFrame * CFrame.new(0, (part.Size.Y + noStand.Height) / 2, 0)
+	barrier.Size = Vector3.new(part.Size.X, height, part.Size.Z)
+	barrier.CFrame = part.CFrame * CFrame.new(0, (part.Size.Y + height) / 2, 0)
 	barrier.Parent = parent
 end
 
@@ -117,11 +141,15 @@ function IslandLayout.build(island: Model, prefabId: string, named: boolean?)
 	local tones = IslandLayout.tones(prefabId)
 	ground.Color = tones.Sand
 	ground.Material = Enum.Material.SmoothPlastic
+	local hollow = PlansConfig.Hollow[prefabId] == true
+	if hollow then
+		hollowOut(ground)
+	end
 	-- Balok digeser user sejak modelnya dibuat: tampilkan layout polosnya (Shared/Design/LivePlans).
 	local model = if plan.Edited then nil else AssetStore.find(`Island_{prefabId}`)
 	local cores = Instance.new("Folder")
 	cores.Name = "Core"
-	if model then
+	if model and not hollow then
 		PlanCore.addCore(ground, false, PlansConfig.Core, cores)
 	end
 	for _, block in plan.Blocks do
@@ -138,7 +166,7 @@ function IslandLayout.build(island: Model, prefabId: string, named: boolean?)
 		elseif block.Tone == "Grass" and block.Size.Y > PlansConfig.Cap.MinHeight then
 			addCap(part, tones, folder)
 		end
-		addBarrier(part, block, folder)
+		addBarrier(part, block, plan.Blocks, folder)
 		part.Parent = folder
 	end
 	folder.Parent = island

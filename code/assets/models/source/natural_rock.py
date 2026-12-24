@@ -53,10 +53,26 @@ def crag(k,b,top,g,green=False):   # coba beberapa pahatan (tetap sama tiap dija
         if best is None or s<best[0]:best=(s,R_,new)
         if s<=1:break
     for q,f in best[2].items():k.f[q]+=f
+    for _ in range(4):   # wajah tersembunyi yang ternyata masih terlihat dikembalikan
+        z=holes(best[1])
+        for g_ in z:k.f[g_[2]].append(g_[3]);best[1][5].append(g_[4]);best[1][6].remove(g_)
+        if not z:break
     ROCKS.append(best[1])
+def holes(rock):   # wajah yang dibuang tetapi masih terlihat dari luar = lubang hitam
+    from mathutils.bvhtree import BVHTree
+    vs=[];ps=[];bad=[]
+    for p,*_ in rock[5]:ps.append(range(len(vs),len(vs)+len(p)));vs+=p
+    for q in BL:
+        if q['Name']!='Terrace':continue
+        c=V(q['Position']);R=rot(q.get('Yaw'));w,h,d=q['Size'];n=len(vs);vs+=[c+R@V((x*w/2,y*h,z*d/2)) for y in(0,1) for x,z in((-1,-1),(1,-1),(1,1),(-1,1))];ps+=[[n+i for i in f] for f in((0,1,2,3),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7))]
+    T=BVHTree.FromPolygons(vs,ps)
+    for g in rock[6]:
+        c,n=g[:2];t=n.cross(V((0,1,0)));t=t.normalized() if t.length>.1 else V((1,0,0))
+        if c.y>-3 and any(T.ray_cast(c+n*.05,(n+e).normalized(),60)[0] is None for e in(V((0,0,0)),t*.7,-t*.7,V((0,.7,0)))):bad.append(g)
+    return bad
 def hanging(rock):   # tanaman di puncak yang tidak punya batu di bawahnya
     from mathutils.bvhtree import BVHTree
-    _,b,FL,top,F,_d=rock;o=V(b['Position']);Rt=rot(b.get('Yaw')).transposed();vs=[];ps=[];bad=0
+    _,b,FL,top,F,*_d=rock;o=V(b['Position']);Rt=rot(b.get('Yaw')).transposed();vs=[];ps=[];bad=0
     for p,_ in F:ps.append(range(len(vs),len(vs)+len(p)));vs+=p
     T=BVHTree.FromPolygons(vs,ps)
     for d in PLAN['Decor']:
@@ -83,7 +99,7 @@ def stacked(F):   # jumlah wajah bongkah berbeda yang searah & hampir sebidang (
 def carve_crag(k,b,top,g,green,attempt):   # satu balok plan -> satu gugus batu alam
     seed=attempt*1009+sum(map(ord,b['Name']))+int(abs(b['Position'][0])*31+abs(b['Position'][2])*17);r=random.Random(seed)
     W,_,D=b['Size'];o=V(b['Position']);base=o.y-.5;R=rot(b.get('Yaw'));Rt=R.transposed();FL=max([0]+[q['Position'][1]+q['Size'][1] for q in BL if q['Name'] in('Terrace','Fill') and all(abs(v)<=s/2+.5 for v,s in zip((rot(q.get('Yaw')).transposed()@(o-V(q['Position'])))[::2],q['Size'][::2]))])
-    H=top-FL;faces=[];solid=[];drawn=[];tag=[0]
+    H=top-FL;faces=[];solid=[];drawn=[];gone=[];tag=[0]
     deco=[Rt@(V(d['Position'])-o) for d in PLAN['Decor'] if abs(d['Position'][1]-top)<2.5]
     deco=[d for d in deco if abs(d.x)<W/2 and abs(d.z)<D/2]
     def emit(P,c,yaw,mat_,small=False,grass_=False,me=-1):
@@ -99,7 +115,8 @@ def carve_crag(k,b,top,g,green,attempt):   # satu balok plan -> satu gugus batu 
             n=(R@(M@f.normal)).normalized()
             if f.calc_area()<.003 or (n.y<-.95):continue
             p=[W_(v.co) for v in f.verts]
-            if not(max(q.y for q in p)<FL-.8 and any(all(abs(x)<z/2-.3 for x,z in zip((Rt@(q-o))[::2],(W,D))) for q in p) and FL>1) and not buried(p,me):put(mat_,p,n)
+            put(mat_,p,n)
+            if covered(p) or buried(p,me):gone.append((sum(p,V())/len(p),n,mat_,k.f[mat_].pop(),drawn.pop()))
             faces.append((p,n))
             if f in turf:put('Grass',[W_(lift[v]) for v in f.verts],n)
         for e in {e for f in turf for e in f.edges}:   # tepi rumput setebal dedaunan, mengikuti pecahan batunya
@@ -107,9 +124,12 @@ def carve_crag(k,b,top,g,green,attempt):   # satu balok plan -> satu gugus batu 
                 u,v=e.verts;f=next(f for f in e.link_faces if f in turf);m=(u.co+v.co)/2-f.calc_center_median();m.y=0
                 x=[lift[u],lift[v],lift[v]-V((0,.75,0)),lift[u]-V((0,.75,0))];put('Grass',[W_(q) for q in x],(R@(M@m)).normalized(),'tepi')
         bm.free()
+    slabs=[(V(q['Position']),rot(q.get('Yaw')).transposed(),q['Size']) for q in BL if q['Name']=='Terrace']
+    def covered(p):   # seluruh wajah ada di dalam satu teras
+        return any(all(q.y<c.y+S_[1]-.5 and abs((M@(q-c)).x)<S_[0]/2-.4 and abs((M@(q-c)).z)<S_[2]/2-.4 for q in p) for c,M,S_ in slabs)
     def buried(p,me):   # wajah yang seluruhnya di dalam bongkah lain tidak pernah terlihat
         for i,(P,c,M) in enumerate(solid):
-            if i!=me and all((M.transposed()@(Rt@(q-V((o.x,FL,o.z)))-c)-a).dot(n)<-.75 for q in p for n,a in P):return True
+            if i!=me and all((M.transposed()@(Rt@(q-V((o.x,FL,o.z)))-c)-a).dot(n)<-1 for q in p for n,a in P):return True
     # bongkah utama: batu lebar dibagi beberapa bongkah berbeda tinggi yang saling menembus
     L=max(W,D);S=min(W,D);ax=0 if W>=D else 2;n=1 if L<11 or (H<12 and L/S<1.5) else 2 if L<17 else 3;cols=[]
     cut=[0]+sorted((i+r.uniform(-.14,.14))/n for i in range(1,n))+[1];keep=r.randrange(n)
@@ -125,10 +145,10 @@ def carve_crag(k,b,top,g,green,attempt):   # satu balok plan -> satu gugus batu 
         a=r.uniform(0,360);q=dirv(a,0);s=r.uniform(.6,1.2);m=1/max(abs(q.x)/(W/2),abs(q.z)/(D/2));c=q*(m+s*.45);w=R@c+o
         if any(z.get('Shape')=='Ramp' and all(abs(v)<=e/2+1.2 for v,e in zip((rot(z.get('Yaw')).transposed()@(w-V(z['Position'])))[::2],z['Size'][::2])) for z in BL):continue
         emit(mass(r,s,s*r.uniform(.7,1),-.7,s*r.uniform(.55,.9),.5,False),c,r.uniform(0,90),g,True)
-    return f"{b['Name']} {b['Position'][0]:g},{b['Position'][2]:g}",b,FL,top,faces,drawn
+    return f"{b['Name']} {b['Position'][0]:g},{b['Position'][2]:g}",b,FL,top,faces,drawn,gone
 def rock_measure(rock):
     from mathutils.bvhtree import BVHTree
-    _,b,FL,top,F,_d=rock;R=rot(b.get('Yaw'));Rt=R.transposed();o=V(b['Position']);W,_,D=b['Size'];tot=box=0;vs=[];ps=[]
+    _,b,FL,top,F,*_d=rock;R=rot(b.get('Yaw'));Rt=R.transposed();o=V(b['Position']);W,_,D=b['Size'];tot=box=0;vs=[];ps=[]
     for p,n in F:
         a=sum(((p[i]-p[0]).cross(p[i+1]-p[0]) for i in range(1,len(p)-1)),V()).length/2;m=Rt@n;tot+=a
         if max(abs(m.x),abs(m.y),abs(m.z))>math.cos(math.radians(4)):box+=a
@@ -146,6 +166,9 @@ def rock_check():   # gagal bila tampak seperti kotak, atau terlalu jauh dari ko
     for q in ROCKS:
         z=hanging(q)
         if z:bad+=1;print('BATU gagal',q[0],'tanaman menggantung',z)
+    for q in ROCKS:
+        z=holes(q)
+        if z:bad+=1;print('BATU gagal',q[0],'berlubang',len(z))
     for n,(f,o,g) in M:
         if f>BOXY or o>OUTMAX or g>GAPMAX:bad+=1;print('BATU gagal',n,f'kotak {f:.0%} menonjol {o:.2f} celah {g:.2f}')
     w=[max([m[1][i] for m in M] or [0]) for i in range(3)];print('BATU',len(M),f'gagal {bad}; terburuk: kotak {w[0]:.0%}, menonjol {w[1]:.2f}, celah {w[2]:.2f} stud');return bad

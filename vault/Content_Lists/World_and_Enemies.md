@@ -65,18 +65,18 @@ Tidak ada guard di Tipe 1.
 | ID Prefab | Nama | Suasana · Landmark | Kunci Beacon | Ciri khas | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `T1_Palms` | **Three Palms** | Tropis Cerah · 3 palem raksasa | Guarded: 2 Marauder + 3 Pirate di Beacon, 2 Pirate bersembunyi di Hidden Cove (jumlah: user 2026-12-24) | X selalu di bawah salah satu palem; bayangan palem menunjuk yang benar | `[x]` Selesai (user 2026-12-24) |
-| `T1_CrabRock` | **Crab Rock** | **Birch Meadow** (user 2026-12-24) · batu mirip kepiting | Guarded: Drowned mengepung monolith | Drowned bersembunyi di pasir basah, terlihat dari gelembungnya | `[ ] Draft` |
+| `T1_AmberMeadow` | **Amber Meadow** *(AI: nama; dulu Crab Rock, ganti nama sesuai tema: user 2026-12-24)* | **Birch Meadow** (user 2026-12-24) · batu mirip kepiting | Guarded: Drowned mengepung monolith | Drowned bersembunyi di pasir basah, terlihat dari gelembungnya | `[ ] Draft` |
 | `T1_MossyHollow` | **Mossy Hollow** | **Bog** (user 2026-12-24; model terpasang masih Hutan Berkabut) · batang pohon raksasa berongga | Guarded: Skeleton bangkit dari sela akar di sekitar monolith | Batang berongga = jalan memutar untuk menyergap dari belakang | `[/]` Model terpasang (layout disetujui user 2026-12-24), menunggu penilaian user |
-| `T1_GullsPerch` | **Gull's Perch** | **Pine Forest** (user 2026-12-24) · pilar penuh sarang camar | Guarded: monolith di puncak, jalur naiknya dijaga | Camar beterbangan bila ada Pirate di dekatnya; penembaknya di langkan | `[ ] Draft` |
+| `T1_MistyPines` | **Misty Pines** *(AI: nama; dulu Gull's Perch, ganti nama sesuai tema: user 2026-12-24)* | **Pine Forest** (user 2026-12-24) · pilar penuh sarang camar | Guarded: monolith di puncak, jalur naiknya dijaga | Camar beterbangan bila ada Pirate di dekatnya; penembaknya di langkan | `[ ] Draft` |
 | `T1_OldCampsite` | **Old Campsite** | Hutan Berkabut · kemah kru yang hilang, tenda besar di bukit | Guarded: monolith tampak kosong, Pirate menyergap dari balik tenda & batu *(AI, faksi: user 2026-12-24)* | Buku harian kru memberi petunjuk letak X | `[/]` Model terpasang (2026-12-24), menunggu penilaian user |
 | `T1_VerdantGorge` | **Verdant Gorge** *(AI: nama; pengganti Powder Rock, user 2026-12-24)* | Ngarai Hijau · dinding tebing pucat bercelah, berhutan | Guarded: Drowned mengepung monolith di tengah lembah sungai (faksi: user) | Sungai bercabang mengitari Beacon. Mesiu dihapus (user 2026-12-24) | `[/]` Model terpasang (2026-12-24), menunggu penilaian user |
 
 | Nama | Barrel | Crate | Pohon buah | Total | Tool (titik) | X | Musuh | NPC |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: |
 | **Three Palms** | **3** | 2 | 3 | 8 | 0–2 (5) | 1–2 | **7** Raiders: 5 Pirate + 2 Marauder (user), semua M | – |
-| **Crab Rock** | **3** | 3 | 1 | 7 | 0–2 (5) | 1–2 | **6** Drowned: 5 M, 1 R | – |
+| **Amber Meadow** | **3** | 3 | 1 | 7 | 0–2 (5) | 1–2 | **6** Drowned: 5 M, 1 R | – |
 | **Mossy Hollow** | **3** | 2 | 2 | 7 | 0–2 (5) | 1–2 | **8** Skeleton: 6 M, 2 R | – |
-| **Gull's Perch** | **2** | 4 | 0 | 6 | 0–2 (5) | 1–2 | **8** Pirate: 5 M, 3 R | – |
+| **Misty Pines** | **2** | 4 | 0 | 6 | 0–2 (5) | 1–2 | **8** Pirate: 5 M, 3 R | – |
 | **Old Campsite** | **3** | 4 | 1 | 8 | 0–2 (5) | 1–2 | **7** Raiders: 6 Pirate + 1 Marauder (user 2026-12-24) | – |
 | **Verdant Gorge** | **3** | 3 | 1 | 7 *(AI)* | 0–2 (5) | 1–2 | **6** The Fog: 4 Drowned + 2 Barnacled Drowned (user 2026-12-24) | – |
 
@@ -201,8 +201,8 @@ Aturannya di [[Island_SOP]] 6. Jumlah musuh sama dengan tabel di atas, hanya dib
 - **Satu pulau = satu faksi** (keputusan user). Pulau The Fog boleh mencampur Skeleton dan Drowned.
 - *(AI)* **Beacon menyala → musuh The Fog di pulau itu tidak muncul lagi**, jadi pemain melihat dunianya pulih.
 - *(AI)* Pembagian pulau (jumlah & role tiap pulau: bagian 2):
-  - **The Fog:** Crab Rock, Mossy Hollow, Verdant Gorge, Sunken Ruins, Abandoned Harbor, Lighthouse Point, Forgotten Temple, Pirate King's Tomb, Final Island.
-  - **Raiders:** Three Palms, Gull's Perch, Old Campsite, Raider Outpost, Smuggler's Den, Shipbreaker Yard, Village Under Siege, Prison Rock, seluruh `LostConvoy`.
+  - **The Fog:** Amber Meadow, Mossy Hollow, Verdant Gorge, Sunken Ruins, Abandoned Harbor, Lighthouse Point, Forgotten Temple, Pirate King's Tomb, Final Island.
+  - **Raiders:** Three Palms, Misty Pines, Old Campsite, Raider Outpost, Smuggler's Den, Shipbreaker Yard, Village Under Siege, Prison Rock, seluruh `LostConvoy`.
 
 ### 4.2 Musuh Darat (3 spesies × 3 subspesies × 2 role = 18)
 | Spesies | Ciri khas | Mudah (60 HP) | Sedang (110 HP) | Sulit (180 HP) | Melee | Ranged | Status |

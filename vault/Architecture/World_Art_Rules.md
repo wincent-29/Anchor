@@ -74,8 +74,8 @@ Aturan bentuk balok & tekstur lembut selalu sama; yang berganti adalah **bahan, 
   |---|---|---|
   | Tropis Cerah | Kit `AO_*` (palem, kanopi) | Semak berbunga, pakis, pisang |
   | Hutan Berkabut | Raksasa bertajuk kotak berlapis; miring berakar tinggi; mati berlumut | Pakis besar, jamur besar (tanpa cahaya), rumpun lumut |
-  | Pine Forest | Pinus tegak; pinus bengkok tertiup angin; pinus muda kerucut (`PineForest`, gambar menunggu persetujuan user) | Semak beri, rumput pucat kebiruan, batang tumbang |
-  | Birch Meadow | Birch ramping; birch berumpun; oak lebar (`BirchMeadow`, gambar menunggu persetujuan user) | Rumput keemasan, bunga padang, semak jingga |
+  | Pine Forest | Pinus tegak (dibuat sedikit lebih tinggi, ±36 stud *(AI)*); varian kedua **dibuat ulang**; pinus muda kerucut (`PineForest`, disetujui user kecuali dua catatan ini) | Semak beri, rumput pucat kebiruan, batang tumbang |
+  | Birch Meadow | Birch ramping; birch berumpun; oak lebar (`BirchMeadow`, gambar disetujui user 2026-12-24) | Rumput keemasan, bunga padang, semak jingga |
   | Bog | Belum dirancang (Mossy Hollow masih memakai `MistForest`) | Belum dirancang |
   | Ngarai Hijau | Tajuk payung lebar berakar papan; tinggi ramping; condong bersulur (`GorgeForest`, gambar menunggu persetujuan user) | Pakis pohon, talas raksasa, semak lebat |
   | Ngarai Kering | Tajuk payung; kering bercabang | Kaktus, semak duri, rumput kuning |
@@ -85,6 +85,7 @@ Aturan bentuk balok & tekstur lembut selalu sama; yang berganti adalah **bahan, 
   - **Dilarang:** balok bertumpuk, sambungan mendatar, sisi lurus sejajar, puncak datar seperti tutup kotak, rumput setebal atap di atasnya.
   - **Wajib:** satu massa yang dipahat miring tak beraturan, kaki lebih lebar daripada puncak, satu bahu rompal besar, ada bongkah pendamping dan pecahan kecil di kaki, tertanam di tanah. Tekstur sama dengan teras pulaunya. Rumput hanya di bidang yang hampir datar.
   - **Cara:** `crag()` di `source/natural_rock.py`. `rock_check()` menggagalkan ekspor bila batu masih berbentuk kotak, terlalu jauh dari kolisinya, berlubang, atau tanaman puncaknya menggantung. `strata()` (berlapis) hanya untuk dinding teras & tepi air.
+- **Tanpa pohon tertiup angin (user 2026-12-24).** Game ini tidak punya angin, jadi pohon yang badannya tersapu ke satu sisi tidak masuk akal (`PineWind` ditolak). Pohon condong hanya bila sebabnya terlihat, mis. tumbuh di lereng atau akar terangkat *(AI)*.
 - **Anti-repetisi (arahan user):** tiap instance wajib beda rotasi Y dan ukuran (`Model:ScaleTo()`), tetap proporsional. Acuan *(AI)*: pohon/palem `0.85–1.18×`, semak `0.75–1.25×`, batu `0.70–1.35×`; tetangga sejenis beda `≥ 0.10×`; pivot dasar tetap tertanam.
 - **Kelompokkan** semak–batu–pohon di tepi jalan/tebing; jangan ditebar merata.
 

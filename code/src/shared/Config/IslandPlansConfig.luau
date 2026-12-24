@@ -198,12 +198,21 @@ return {
 		MinHeight = 5,
 		Height = 40, -- tinggi penghalang di atas puncak (studs)
 	},
+	-- Terrace & Overhead setinggi ini ke atas = kulit batu cliff_kit; sama dengan CLIFF_FROM di source/island_extra_<Nama>.py.
+	CliffFrom = {
+		T2_ShipbreakerYard = 5.6,
+		T2_Lighthouse = 13,
+		T3_CorsairsHollow = 17,
+	} :: { [string]: number },
 	-- Setelah model pulau terpasang: balok menjadi kolisi tak terlihat + inti yang lebih kecil di dalam mesh (PlanCore).
 	Core = {
 		Color = Color3.fromRGB(150, 134, 110),
 		Inset = 0.2,
 		MinSize = 1,
 		RampDrop = 1.2,
+		-- Tebing cliff_kit: kulit batunya membulat di bawah bibir rumput & di sudut, jadi intinya lebih kecil dan lebih rendah.
+		-- Leher gelap yang lebih menjorok ke dalam menutup sela di antaranya.
+		Cliff = { Inset = 0.6, Drop = 2.4, NeckInset = 1.6, NeckColor = Color3.fromRGB(70, 66, 58) },
 		-- Tidak dibungkus mesh padat: pelat tipis & batang palem.
 		Hidden = {
 			Pad = true,

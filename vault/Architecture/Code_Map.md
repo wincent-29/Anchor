@@ -88,7 +88,7 @@
 | Geseran user di Studio → langsung terpakai saat Play | `Shared/Design/LivePlans`, pembacanya `Shared/Design/PlanRead` ([[Rojo_and_MCP_Workflow]] 5) |
 | Layout polos pulau | `Plans/<Nama>Plan` + `IslandPlansConfig`, pembuat `World/IslandLayout`; warna tema per pulau `IslandPlansConfig.IslandTones` (`IslandLayout.tones(id)`); satu balok: `World/PlanBlocks.create` |
 | Menulis & memeriksa denah pulau | `code/tools/island_kit.py`; contoh `island_three_palms.py` ([[Island_SOP]]) |
-| Denah rumit: dua lantai, tebing condong, lengkungan, tanjakan bukit, laguna | Daftar teknik & letak kodenya: [[Island_SOP]] 7.2 |
+| Denah rumit: dua lantai, tebing condong, lengkungan, tanjakan bukit, laguna | `tools/island_floors.py` (`Floors`), `source/cliff_kit.py` (`cliffs`, `lawns`, `vines`); daftar teknik: [[Island_SOP]] 7.2 |
 | Model pulau dari Plan & pasang | `source/island_model.py` → `generators/Island.luau`; inti kamera & tanaman: `World/PlanCore` (`decorate` mencari cetakan di beberapa tempat: `Fortress.Decor`, `Assets.ThemePlants`) |
 | Memeriksa jangkauan AI satu pulau | `code/tools/island_reach.luau` (Server, saat Play) |
 | Melihat pulau tanpa mencarinya di peta | `ShowcaseService:Open(prefabId)`, panel DEV "ISLAND SHOWCASE" |

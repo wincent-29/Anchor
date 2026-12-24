@@ -128,6 +128,14 @@ local function addBarrier(part: BasePart, block: any, blocks: { any }, parent: I
 	barrier.Parent = parent
 end
 
+-- Balok yang mesh-nya kulit tebing utuh (source/cliff_kit.py), bukan dinding berlapis.
+local function isCliff(block: any, prefabId: string): boolean
+	local from = PlansConfig.CliffFrom[prefabId]
+	return from ~= nil
+		and (block.Name == "Terrace" or block.Name == "Overhead")
+		and block.Position.Y + block.Size.Y >= from - 0.1
+end
+
 -- `named` = tampilkan nama area (hanya showcase; di permainan namanya tidak terlihat).
 function IslandLayout.build(island: Model, prefabId: string, named: boolean?)
 	local plan = PlansConfig.Plans[prefabId]
@@ -161,7 +169,8 @@ function IslandLayout.build(island: Model, prefabId: string, named: boolean?)
 			if PlansConfig.Core.Hidden[block.Name] then
 				PlanCore.hide(part)
 			else
-				PlanCore.addCore(part, block.Shape == "Ramp", PlansConfig.Core, cores)
+				local cliff = if isCliff(block, prefabId) then PlansConfig.Core.Cliff else nil
+				PlanCore.addCore(part, block.Shape == "Ramp", PlansConfig.Core, cores, cliff)
 			end
 		elseif block.Tone == "Grass" and block.Size.Y > PlansConfig.Cap.MinHeight then
 			addCap(part, tones, folder)

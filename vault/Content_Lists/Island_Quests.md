@@ -303,16 +303,16 @@ Prompt `Recruit` di `G01`, tahan 0,5 detik, kapan saja, tanpa syarat → ikut (2
 | :--- | :--- | :--- |
 | `Places.Beacon` | (-112; 8,6; -97) | Monolith di Beacon Point |
 | `Places.LanternStand` | (120,6; 4; 92,3) | Tempat mengambil lentera, di depan tungku Fire Shrine |
-| `Places.TowerDoor` | (-2,7; 12,6; 9,3) | Di luar pintu mercusuar |
-| `Places.LighthouseLamp` | (-17,4; 59,8; 16,8) | **Titik prompt**, di tengah tiang lampu pada balkon (bukan lantai). Pemain berdiri ±7 stud darinya: `ActivationDistance` 10 |
-| `Places.FogBell` | (25,5; 13,4; -9,5) | Di samping lonceng, di pusat pulau |
+| `Places.TowerDoor` | (-2,7; 24; 9,3) | Di luar pintu mercusuar |
+| `Places.LighthouseLamp` | (-17,4; 71,2; 16,8) | **Titik prompt**, di tengah tiang lampu pada balkon (bukan lantai). Pemain berdiri ±7 stud darinya: `ActivationDistance` 10 |
+| `Places.FogBell` | (25,5; 24,8; -9,5) | Di samping lonceng, di pusat pulau |
 | `Places.BellClapper` | (134,2; 2,8; -78,7) | Pemukul lonceng, di dalam reruntuhan Oil House |
 | `Places.KeeperDesk` | (-68,1; 7,8; 22,5) | Meja penjaga (hiasan, belum dipakai) |
 | `Guard.G01` | (-66,2; 7,8; 16,7) | Lighthouse Keeper, di pondok |
-| `Guard.G02` | (34,1; 12,6; -16,9) | Bell Ringer, di samping lonceng |
+| `Guard.G02` | (34,1; 24; -16,9) | Bell Ringer, di samping lonceng |
 | `FogSpawn` `F01`–`F05` | tenggara & sekeliling bukit | Untuk paruh pertama jalan |
 | `FogSpawn` `F06`–`F08` | barat laut, 58–82 stud dari Beacon | Untuk paruh kedua |
-| `Tool.T01` | (-31; 55,8; 22,1) | Hadiah di balkon |
+| `Tool.T01` | (-31; 67,2; 22,1) | Hadiah di balkon |
 
 **Susunan 14 musuh** (8 `Skeleton`, 6 `Drowned`) *(AI)*:
 
@@ -328,7 +328,7 @@ Prompt `Recruit` di `G01`, tahan 0,5 detik, kapan saja, tanpa syarat → ikut (2
 | Mesh | Saat berubah |
 | :--- | :--- |
 | `FlameLantern_Metal`, `_Canvas`, `_Ember` | Disembunyikan saat lentera diambil; tampil lagi saat lentera kembali |
-| `LighthouseLamp_Stone`, `_Metal`, `_Wood` | Diam. Saat dinyalakan: tambah api & lampu di (-17,4; 60,6; 16,8) dari pusat pulau, meniru `Fire1` (`Flame` + `PointLight`) |
+| `LighthouseLamp_Stone`, `_Metal`, `_Wood` | Diam. Saat dinyalakan: tambah api & lampu di (-17,4; 72; 16,8) dari pusat pulau, meniru `Fire1` (`Flame` + `PointLight`) |
 | `FogBell_Bronze` | Berayun saat dibunyikan |
 | `Fire1` › `Flame`, `PointLight` | Api kuil, selalu menyala |
 
@@ -340,7 +340,7 @@ Prompt `Recruit` di `G01`, tahan 0,5 detik, kapan saja, tanpa syarat → ikut (2
 | `Resting` | **Musuh baru berhenti**; yang hidup tetap menyerang (user). Lentera tetap menyala | Diangkat → `Carried`; ditinggal → kembali ke kuil, `Unlit` |
 | `Ready` | Prompt `Light the Lamp` (tahan 1 detik) di Beacon memakai lenteranya. Musuh misi memudar, `SetLocked(beacon, false)`. Objective: `Light the Beacon` | Menyala → `Done` |
 
-- **Jarak:** kuil → pintu mercusuar ±220 stud, pintu mercusuar → Beacon ±160 stud. Tanpa mampir ±360 stud = **±30 detik** sambil membawa (kecepatan 0,75×), belum termasuk bertarung. Naik ke balkon menambah ±12 detik sekali jalan.
+- **Dua jalan (rev 3, 2026-12-25):** lewat lorong di bawah bukit **±315 stud = ±26 detik** sambil membawa (kecepatan 0,75×), atau lewat puncak & pintu mercusuar ±450 stud = ±37 detik (kuil → pintu ±224 stud, terukur di Play). Belum termasuk bertarung. Naik ke balkon menambah ±13 detik sekali jalan. **Jangan taruh musuh atau titik kabut di dalam lorong** *(AI)*.
 - **Celah yang harus ditutup:** menaruh dan mengangkat lentera berulang-ulang tidak boleh mengulang hitungan musuh dari nol; jeda antar musuh tetap berjalan dari kemunculan terakhir.
 
 ### 5.3 Quest Lighthouse Keeper: "Relight the Lighthouse" (user)

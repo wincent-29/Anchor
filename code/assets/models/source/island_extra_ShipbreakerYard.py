@@ -260,12 +260,46 @@ def scraps():   # serpihan papan tipis di tanah (<= 0,3 stud, tanpa kolisi): di 
             if abs(u.dot(SIDE))<7.5 and abs(u.dot(ALONG))<53:continue   # jalur bekas lunas
             if y is None or any(math.dist((px,pz),c)<4 for c in pts) or any(math.dist((px,pz),c)<4.6 for c in seen):continue
             if any(abs(e.x)<b['Size'][0]/2+3.2 and abs(e.z)<b['Size'][2]/2+3.2 for b in busy for e in(rot(b.get('Yaw')).transposed()@V((px-b['Position'][0],0,pz-b['Position'][2])),)):continue
-            seen.append((px,pz));k=ks('Scraps'+area(V((px,0,pz))));b_=r.uniform(0,3.14);A_=V((math.cos(b_),0,math.sin(b_)));k.box(V((px,y+.06,pz)),A_,A_.cross(UP),r.uniform(2.2,5.4),r.uniform(.7,1.3),.4,r.choice((0,1,2,5)),r.choice(('Hull','Wood')),ch=.06,plank=True)
+            seen.append((px,pz));k=ks('Scraps');b_=r.uniform(0,3.14);A_=V((math.cos(b_),0,math.sin(b_)));k.box(V((px,y+.06,pz)),A_,A_.cross(UP),r.uniform(2.2,5.4),r.uniform(.7,1.3),.4,r.choice((0,1,2,5)),r.choice(('Hull','Wood')),ch=.06,plank=True)
 none=lambda k,b:None
 for n_ in('Hull','HullWall','HullRib','Hold','Mast','Post','ShedRoof','CraneArm'):SPECIAL[n_]=none
 SPECIAL.update(Palisade=palisade,Armory=armory,Crane=crane,LogPile=logpile,CampLog=camplog,Ramp=ramp)
-FINISH+=[ships,workshop,scraps]
+# ---------- tiga bukit batu (cliff_kit.py): teras setinggi >= 5,6 (galangan 5 tidak ikut) jadi satu kulit batu; rumput setingkat jadi satu hamparan ----------
+RIM=99.;CLIFF_FROM=5.6;CLIFF_BUDGET=int(os.environ.get('BUDGET','9400'));CLIFF_VOXEL=.8;CLIFF_SEED=23;VINES=()
+exec(open(f'{AV[1]}/cliff_kit.py',encoding='utf8').read())
+# kaki batu ditanam di bawah tanah: potongan bawah bongkahnya tidak jadi tonjolan setinggi kepala
+SPECIAL['Peak']=lambda k,b:PEAKS.append(dict(b,Position=(b['Position'][0],1-tops(b)*.2,b['Position'][2]),Size=(b['Size'][0],tops(b)*1.2+1.5,b['Size'][2])))
+_boulder=boulder
+def boulder(r,x,z,y0,y1,hw,hd,n,out,lean=0,slope=.15,dark=False,rough=1.):   # bongkah kaki tebing (hd 7,5) selalu sampai ke bawah tanah: di sudut teras ia menggantung di atas tanah yang lebih rendah
+    if hd==7.5 and y0>-13:out-=(y0+13)*math.tan(math.radians(lean));y0=-13
+    _boulder(r,x,z,y0,y1,hw,hd,n,out,lean,slope,dark,rough)
+_chunk=chunk_bm
+def chunk_bm(r,hw,hh,hd,top_slope,seed,rough=1.,crown=False):   # batu tegak meruncing & condong, bukan bongkah bulat; kakinya tetap rata dengan kolisi
+    bm=_chunk(r,hw,hh,hd,top_slope,seed,rough,crown)
+    if crown:
+        a=r.uniform(0,6.28);u=(math.cos(a)*hw*.26,math.sin(a)*hd*.26)
+        for v in bm.verts:t=min(max((v.co.y+hh*.35)/(1.35*hh),0),1);f=1-.52*t**1.25;v.co.x=v.co.x*f+u[0]*t*t;v.co.z=v.co.z*f+u[1]*t*t
+        bm.normal_update()
+    return bm
+def lawns():   # sama dengan cliff_kit, tetapi semua tingkat dalam satu mesh (segitiganya sedikit, menghemat draw call)
+    lv={}
+    for b in BL:
+        if b['Name']=='Terrace':lv.setdefault(round(tops(b),2),[]).append(rect(b))
+    for y,q in lv.items():sheet(ks('Lawn'),'Grass',merged(q,.62),y-1.4,y+.02,.24)
+def pavers():   # sesudah ini island_model.py hanya menaruh batu pijakan ke Beacon: balok 9 muka, bukan 26
+    global stone
+    def stone(k,c,yaw,h,ch=.1,g='Rock'):
+        R=rot(yaw);c=V(c);o=k.r.uniform(0,9);k.r.uniform(0,9);s=SCALE[g];Q=[(-1,-1),(1,-1),(1,1),(-1,1)];ring=lambda f,y:[c+R@V((x*(h[0]-f),y,z*(h[2]-f))) for x,z in Q]
+        T,M,B=ring(.14,h[1]),ring(0,h[1]-.12),ring(0,-h[1]);k.face(g,T,[(p.x/s+o,p.z/s) for p in T],V((0,1,0)))
+        for A,C,u in((T,M,1),(M,B,0)):
+            for i in range(4):j=(i+1)%4;f=[A[i],A[j],C[j],C[i]];m=sum(f,V())/4-c;k.face(g,f,[(p.x/s+o,p.z/s+p.y/s) for p in f],V((m.x,0,m.z)).normalized()+V((0,u,0)))
+def cliffs_joined():   # sisi timur & selatan hanya sedikit batu: digabung supaya jumlah mesh tidak naik
+    global area
+    old=area;area=lambda p:(lambda a:'Right' if a.endswith('Right') else 'Back' if a.startswith('Back') else a)(old(p));cliffs();area=old
+FINISH+=[cliffs_joined,lawns,ships,workshop,scraps,pavers]
 VIEWS=[((-28,17,-34),(48,20,-42),20),((20,14,20),(-70,18,58),20),((150,34,-70),(80,20,-70),22),((-40,28,130),(-90,18,70),22),((40,16,64),(95,12,104),22),((-4,18,136),(-34,8,108),22),((30,60,60),(0,5,0),20),((190,24,50),(130,4,10),24),((52,12,-46),(82,12,-66),16),((-150,30,40),(-95,18,78),22),((120,60,-20),(95,30,-80),24),((-45,10,-95),(-110,6,-78),20),((158,26,-128),(112,18,-92),22)]
+VIEWS=VIEWS[:12]+[((0,330,120),(0,0,8),26),((12,11.5,14),(14,13,-107),20),((8,11.5,22),(-100,12,-36),20),((18,23.5,-98),(0,8,4),20)]
+VIEWS[7]=((138,18,74),(20,10,8),20);VIEWS[8]=((92,9,40),(150,12,84),20);VIEWS[9]=((-52,9,-128),(14,13,-100),20);VIEWS[10]=((-36,12,-60),(-100,12,-36),20);VIEWS[11]=((205,16,96),(140,14,84),22)   # tiga bukit
 _shots=shots
 def shots(name,cams,**kw):   # CAMS = nomor sudut; nama berkas memakai nomor pertama supaya dua proses tidak bertabrakan
     pick=os.environ.get('CAMS')

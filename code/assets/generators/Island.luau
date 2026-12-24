@@ -6,7 +6,7 @@
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
 local ServerStorage = game:GetService("ServerStorage")
 
-local PREFAB = "T3_CorsairsHollow"
+local PREFAB = "T2_Lighthouse"
 local FLIP = CFrame.Angles(0, math.pi, 0) -- mesh hasil impor terputar 180 derajat
 -- Pusat mesh lantai pasir dari titik asal pulau (angka ANCHOR_CENTER yang dicetak island_model.py); mesh lain mengikutinya.
 local ANCHOR = "Ground_Sand"
@@ -138,9 +138,11 @@ local LIGHTS = {
 	},
 	T2_Lighthouse = {
 		{ -61.6, 11.4, 11.9 }, -- tungku pondok penjaga
-		{ -14, 21.4, 25.2 }, -- tangga mercusuar
-		{ -26.3, 34.9, 17.9 },
-		{ -12.5, 45.9, 9.3 },
+		{ -4, 12.6, -0.6 }, -- lorong di bawah bukit
+		{ 16.9, 12.6, 7.4 },
+		{ -14, 32.8, 25.2 }, -- tangga mercusuar
+		{ -26.3, 46.3, 17.9 },
+		{ -12.5, 57.3, 9.3 },
 		{ -66.1, 16, 17.5 }, -- dalam pondok
 		{ -77.4, 15.8, 17.6 }, -- depan pondok
 		{ -148, 12, 10 }, -- Boathouse

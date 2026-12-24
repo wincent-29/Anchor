@@ -229,8 +229,16 @@ Layout polos tetap bisa dibuat dan dijalani sebelum kode ini ada.
 - **`check()` di `island_kit.py` belum mengenal lereng `Flank`** yang curam, jadi bisa melaporkannya tak terjangkau. `report()` sudah mengecualikannya; buktinya tetap jalur asli di Play.
 - **Titik uji di balik dinding** terbaca gagal. Periksa letaknya sebelum mengubah denah.
 
+- **Garis pucat di bawah bibir rumput tebing** = balok inti mengintip, karena kulit batunya membulat. Isi `IslandPlansConfig.CliffFrom` untuk tiap pulau ber-`cliff_kit` (sama dengan `CLIFF_FROM`-nya); inti lalu diperkecil dan diberi leher gelap (`Core.Cliff`).
+- **Bongkah tebing menonjol ke jalan** di mulut lorong dan di sudut antar-teras. Contoh pembungkusnya: `put()` di `island_extra_LighthousePoint.py`, `boulder()` di `island_extra_ShipbreakerYard.py`. *(AI)* Pulau ketiga yang kena: pindahkan ke `cliff_kit.py`.
+- **Bibir teras rendah menembus muka tebing** bila tepinya sejajar dengan teras tinggi. Buat teras rendahnya lebih sempit dan hanya masuk 1,5–3 stud ke bawah teras tinggi; pemeriksa tidak menangkapnya.
+- **Bukit 10–17 stud mudah hilang di balik pohon** bila dilihat dari laut. Renggangkan pohon di depannya, dan bandingkan 8 arah lama | baru berdampingan sebelum lapor.
+- **Titik isi di atas tumpukan barang** lolos pemeriksa denah (C16 Shipbreaker Yard). Cocokkan dengan jalur asli di Play.
+
 ### 7.5 Biaya & Batas
 - Corsair's Hollow: 104 ribu segitiga + 20 ribu dasar laut; bukitnya saja ±21 ribu. **Belum dites di HP**, dan Tipe 2 yang ada sudah 83–97 ribu, jadi tambahan bentuk harus dibayar dengan pengurangan di tempat lain *(AI: target tidak melebihi 100 ribu)*.
+- **Tanaman lebih berat daripada pulaunya** (dihitung 2026-12-25): Shipbreaker Yard 144 ribu, Lighthouse Point 326 ribu, Raider Outpost 424 ribu segitiga tanaman, melawan 83–97 ribu pulau. Satu pohon Birch/Pine 2,6–4,7 ribu, pohon Hutan Berkabut 0,9–1,4 ribu. Untuk HP, ringankan pohonnya dulu.
+- **Tebing dibayar dengan batu lepas:** revisi kedua pulau Tipe 2 tetap ≤ jumlah segitiga lamanya (kulit batu ±10 ribu, menggantikan `Peak` 11–13 ribu).
 - Bangunan, titik isi, misi, dan quest pulau lama punya kontrak letak ([[Island_Quests]]). Mengubah bentuk berarti memeriksa ulang semua titiknya.
 
 ### 7.6 Merevisi Pulau Lama & Membandingkan *(AI)*

@@ -1,44 +1,90 @@
-import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pirate_kit import *
-# Broadside Captain (d4, miniboss): mantel merah bergaris kuningan, zirah lengan kiri berlapis, janggut kepang dua, kaki kayu, tiga bendera rampasan. Senjata: BroadsideLance (pilihan user).
-def outfit(f, t):
-    J = body(f, t, 'skin4', 'pantsd', 'black', torso='black', arm='red', fore='red', hand='black', puff=.03, mouth=False); k = f.fat
-    shin(f, J, 'R', 'black'); boot(f, J, 'R', 'black', 1.04, 'brass', straps=(.60,)); X = J['Lk'][0].x   # kaki kiri: tiang kayu berikat besi
-    f.lathe((X, 1.22, 0), (X, .24, 0), [(0, .30), (.05, .36), (.20, .35), (.34, .22), (.70, .175), (.98, .165)], 'wood', 'Lleg', 18); [rg(f, [(y - .055, r - .05, r - .05), (y - .045, r, r), (y + .045, r, r), (y + .055, r - .05, r - .05)], 'iron', 'Lleg', 20, 1, X) for y, r in ((1.08, .40), (.84, .26))]; f.only('LeftFoot'); f.lathe((X, .29, 0), (X, 0, 0), [(0, .16), (.03, .185), (.12, .19), (.13, .235), (.26, .245), (.29, .20)], 'iron', 'Lleg', 18); f.only(None)
-    sleeve(f, J, 'R', 0, 3.12, 'red', .04); cuff(f, J, 'R', 2.44, 3.02, .37, .47, 'redd', 'brass'); [f.lathe((J['R'][0].x + g, y, -(q * k - .02)), (J['R'][0].x + g, y, -(q * k + .06)), [(0, .05), (.05, .048), (.08, .02)], 'brass', 'Rarm', 10) for g in (-.12, .12) for y, q in ((2.72, .425),)]
-    pauldron(f, J, 'L', 'redd', 'brass', 4, .45, 4.14, .25); cuff(f, J, 'L', 2.36, 2.72, .33, .37, 'redd', 'brass'); cuff(f, J, 'L', 2.66, 3.04, .37, .43, 'redd', 'brass')
-    [button(f, 270, y, .04, 'brass', .02) for y in (3.72, 3.5, 3.28, 3.06)]
-    G = shell(f, [4.25, 4.18, 4.08, 3.9, 3.6, 3.2, 2.9, 2.62], 294, 606, .085, 'red', U, 25, .08, trim='brass', tr=.040); shell(f, [2.60, 2.4, 2.1, 1.7, 1.2, .74], 295, 605, .085, 'red', T, 27, .08, .16, .028, 5, trim='brass', tr=.040)
-    for s in (-1, 1): L = [[tp(f, 270 + s * a, y, .15) for a in A] for y, A in ((4.13, (23, 29, 36)), (3.98, (24, 34, 41)), (3.70, (24.5, 32, 38)), (3.42, (25, 27, 29)))]; sheet(f, L, 'redd', U, .06); f.tube([r[-1] for r in L] + [L[-1][0]], .030, 'brass', U, 7)
-    f.rings([[((.44 + o) * c_, y + .10 * d_, (.44 + o) * d_) for a in A for c_, d_ in [(math.cos(math.radians(a)), math.sin(math.radians(a)))]] for y, o in ((4.18, .10), (4.36, .14), (4.52, .22)) for A in [range(-40, 221, 10)]] and [[((.44 + o + g) * math.cos(math.radians(a)), y + .10 * math.sin(math.radians(a)), (.44 + o + g) * math.sin(math.radians(a))) for g, A in ((0, range(-40, 221, 10)), (-.07, range(220, -41, -10))) for a in A] for y, o in ((4.16, .10), (4.34, .14), (4.48, .22))], 'redd', U)
-    ring(f, 2.70, .18, .15, 'redd', T, .01); ring(f, 2.50, .28, .17, 'leatherd', T); buckle(f, 2.50, .44, .36, 'brass', .17, r=.045); strap(f, [(297, 3.92), (285, 3.64), (268, 3.30), (251, 2.94), (242, 2.76)], .22, 'leatherl', .115)
-    for a, y in ((262, 3.16),):   # pistol terselip di selempang
-        n_ = tn(f, a, y); A = V((-.62, -.72, 0)); A = (A - n_ * A.dot(n_)).normalized(); B = n_.cross(A); B = B if B.y > 0 else -B; c = tp(f, a, y, .27) - A * .28; pistol(f, lambda u, v, w=0, c=c, A=A, B=B, n_=n_: c + A * u * .74 + B * v * .74 + n_ * w * .74, U)
-    beard(f, 'black', [(-.38, .46), (-.27, .62), (.27, .62), (.38, .46), (0, .46)], .135)
-    for x in (-1, 1): P = smooth([(x * .11, 4.36, -.60), (x * .14, 4.12, -.70), (x * .16, 3.90, -.72), (x * .17, 3.66, -.70)], 3); f.tube(P, [.12, .15, .155, .13, .15, .15, .125, .13, .10, .03], 'black', H, 10); [f.lathe(P[i] + V((0, .05, 0)), P[i] - V((0, .05, 0)), [(0, r - .03), (.02, r), (.08, r), (.10, r - .03)], m, H, 14) for i, m, r in ((3, 'brass', .165), (7, 'redl', .155))]
-    [lock(f, a, 5.06, l, .12, 'black') for a, l in ((8, .62), (32, .74), (56, .80), (80, .82), (104, .82), (128, .80), (152, .74), (172, .62))]; rows = hat(f, 'felt', 'brass', .78, 270, .78, .46, 5.22)
-    c = rows[3][25] + V((0, .0, -.10)); [(f.rings([[c + V((x * (-.26 + .52 * q) + n * w * .7, -.26 + .52 * q - x * n * w * .7, z - .04 * (x > 0))) for n, z in ((-1, .0), (0, -.035), (1, .0), (0, .03))] for q, w in ((.18, .055), (.55, .060), (.85, .050), (.92, .006))], 'linen', H), f.beam(c + V((x * -.235, -.09, -.05 - .04 * (x > 0))), c + V((x * -.09, -.235, -.05 - .04 * (x > 0))), .06, .05, 'brass', H, (0, 0, 1)), f.beam(c + V((x * -.27, -.27, -.04 * (x > 0))), c + V((x * -.16, -.16, -.04 * (x > 0))), .06, .05, 'leather', H, (0, 0, 1))) for x in (-1, 1)]; f.lathe(c + V((0, 0, .07)), c - V((0, 0, .11)), [(0, .06), (.15, .065), (.19, .03)], 'brass', H, 12)
-    # bendera rampasan di galah serbu; kain menggantung lurus (game tanpa angin)
-    for (x0, x1, y1, z1), m, m2, q0, q1, L in (((.30, 1.75, 6.55, 1.62), 'flag2', 'flag3', .46, .93, 1.7), ((-.30, -1.95, 6.35, 1.62), 'flag1', 'redd', .46, .93, 1.6), ((0, -.22, 7.35, 1.85), 'flag3', 'flag2', .62, .95, 1.2)):
-        f.only(U); a_, b_ = V((x0, 2.62, .86)), V((x1, y1, z1)); l = (b_ - a_).length; u = (b_ - a_) / l; f.lathe(a_, b_, [(0, .05), (.03, .075), (l, .058)], 'woodd', U, 8); f.lathe(b_ - u * .08, b_ + u * .52, [(0, .06), (.02, .085), (.12, .080), (.20, .045)], 'iron', U, 8); s_ = u.cross(V((0, 0, 1))).normalized(); w_ = u.cross(s_); f.rings([[b_ + u * h + s_ * g * .12 * r, b_ + u * h + w_ * .035 * r, b_ + u * h - s_ * g * .12 * r, b_ + u * h - w_ * .035 * r] for g in (1,) for h, r in ((.10, .3), (.22, 1), (.36, .7), (.56, .03))], 'iron', U)
-        if abs(x1) < 1: arm_ = V((1, -.04, 0)); c0 = a_ + (b_ - a_) * .90; f.lathe(c0 - arm_ * .78, c0 + arm_ * .78, [(0, .03), (.04, .045), (1.52, .045), (1.56, .03)], 'woodd', U, 7); top = [c0 + arm_ * (-.66 + 1.32 * i / 10) + V((0, -.03, .075)) for i in range(11)]
-        else: top = [a_ + (b_ - a_) * mix(q0, q1, i / 10) + V((0, -.02, .085)) for i in range(11)]
-        cut = (0, .28, .08, .36, .14, .30, .02, .24, .05, .33, .10); R = [[p + V((.03 * math.sin(i * 1.4 + j), -(L - cut[i] * (j == 6)) * j / 6, .10 * math.sin(i * 1.3) * j / 6 + .02 * j)) for i, p in enumerate(top)] for j in range(7)]
-        for j0, j1, m_ in ((0, 2, m), (2, 4, m2), (4, 6, m)): sheet(f, R[j0:j1 + 1], m_, U, .045)
-        for i in (0, 5, 10): c = top[i] + V((0, 0, -.08)); d = u if abs(x1) >= 1 else V((1, -.04, 0)).normalized(); f.lathe(c - d * .06, c + d * .06, [(0, .085), (.02, .118), (.10, .118), (.12, .085)], 'rope', U, 9)
-        f.only(None)
-    f.only(U)
-    for y, w, d in ((2.98, .52, .82), (3.72, .74, .78)): f.beam((-w, y, d), (w, y, d), .20, .17, 'leatherd', U); [f.lathe((x * (w - .08), y, d + .07), (x * (w - .08), y, d + .13), [(0, .05), (.03, .05), (.06, .02)], 'brass', U, 7) for x in (-1, 1)]
-    f.only(None)
-def lance(f):   # meriam putar kapal di ujung galah; bilah di sisi bawah saat dipegang (+b = arah mata)
-    p, plate, grip, edge = tools(f); W = 'wpn'
-    f.lathe(p(-1.72), p(.98), [(0, .10), (.8, .112), (2.0, .112), (2.70, .104)], 'wood', W, 11); f.lathe(p(-1.98), p(-1.64), [(0, .04), (.08, .13), (.14, .155), (.30, .150), (.34, .115)], 'iron', W, 11); grip(-1.12, -.56, .142); grip(-.26, .28, .142); f.lathe(p(.54), p(.70), [(0, .11), (.02, .165), (.14, .165), (.16, .11)], 'iron', W, 11)
-    f.lathe(p(.66), p(3.07), [(0, .09), (.06, .15), (.14, .13), (.18, .18), (.22, .28), (.32, .36), (.40, .375), (.50, .365), (.52, .33), (1.06, .302), (1.08, .335), (1.20, .335), (1.22, .284), (1.95, .240), (1.98, .268), (2.03, .268), (2.08, .250), (2.22, .305), (2.34, .322), (2.41, .285), (2.41, .19)], 'bronze', W, 18); f.lathe(p(2.98), p(3.092), [(0, .184), (.112, .186)], 'pupil', W, 14)
-    f.lathe(p(1.62, 0, -.48), p(1.62, 0, .48), [(0, .05), (.03, .085), (.93, .085), (.96, .05)], 'bronze', W, 9)
-    for c in (-.415, .415): f.tube(smooth([p(1.70, -.06, c), p(1.55, .10, c), p(1.30, .28, c * .85), p(1.10, .40, c * .3)], 2), [.05, .052, .054, .054, .052, .05, .046], 'iron', W, 6)
-    for a, r in ((1.28, .352), (2.33, .288)): f.lathe(p(a), p(a + .15), [(0, r - .04), (.015, r), (.135, r), (.15, r - .04)], 'iron', W, 16); f.beam(p(a + .075, r - .06), p(a + .075, .53), .17, .115, 'iron', W, d_ax(p)); [f.lathe(p(a + .075, .44, c * .05), p(a + .075, .44, c * .085), [(0, .04), (.02, .036), (.035, .015)], 'steel', W, 7) for c in (-1, 1)]
-    edge([(1.02, .405, .53, .040), (1.10, .385, .585, .044), (1.7, .385, .655, .046), (2.6, .385, .725, .044), (3.35, .385, .775, .040), (3.75, .37, .73, .032), (4.05, .385, .62, .022), (4.36, .425, .445, .004)], 'iron', 'steel')
-    q = p(1.10, -.34); u = (p(0, -1) - p(0, 0)); v = p(1) - p(0); f.lathe(q - u * .03, q + u * .05, [(0, .07), (.05, .065), (.08, .045)], 'iron', W, 9); P = [q, q + u * .14 - v * .02, q + u * .25 - v * .10, q + u * .25 - v * .20]; f.tube(P, [.028, .030, .030, .026], 'rope', W, 6); f.orb_(P[-1] - v * .03, .052, 'glow', W)   # sumbu membara
-def d_ax(p): return p(1) - p(0)
-HOLDS['melee'] = dict(rh=(.86, 2.80, -1.26), d=(.80, -.17, -.52), e=(0, -1, 0), poles=dict(R=(1, -.2, .6), L=(-1, -.1, -.1)))
-run('d4', 8.0, outfit, dict(BroadsideLance=(lance, 'melee', -.80)))
+
+# Broadside Captain (d4, miniboss 8 stud): mantel kapten merah A-line terbuka berkerah tinggi + lapel tajam,
+# epaulette bahu berumbai emas (TANPA pauldron ban 4 lapis!), kaki kiri kayu, jenggot kepang dua faceted,
+# topi bicorn/tricorn miring gagah, 3 bendera rampasan di punggung, Broadside Lance (pilihan user).
+def outfit(b):
+    build_body(b, 'skin4', peg_left=True)
+    open_coat(b, 'red', 'redd', collar_h=0.44, hem_y=0.72, flare=0.30, lapel_trim='gold', use_coat_uv=True)
+    for side in ('Right', 'Left'):
+        epaulette(b, side, 'redd', 'gold')
+        # Manset mantel kapten lipat balik
+        limb_cuff(b, side, False, 2.40, 2.84, 0.062, 'redd', trim='gold')
+    limb_cuff(b, 'Right', True, 0.86, 1.02, 0.056, 'black', trim='gold')
+    belt_block(b, 2.24, 0.28, 0.125, 'leatherd', 'LowerTorso', buckle_mat='gold')
+    diagonal_strap(b, 'leatherl', out=0.125, w=0.18, dir_sign=1)
+    # Pistol flintlock terselip di selempang dada
+    c_p = V((-0.18, 3.05, -b.td / 2 - 0.20))
+    A = V((-0.62, -0.78, 0)).normalized()
+    n_ = V((0, 0, -1))
+    B = n_.cross(A).normalized()
+    if B.y < 0: B = -B
+    pistol(b, lambda u, v, w=0: c_p + A * u * 0.68 + B * v * 0.68 + n_ * w * 0.68, part='UpperTorso')
+
+    stylized_hair(b, 'haird', back_len=0.66, bangs=True, sideburns=True, y_top=5.02, has_cap=True, back_out=0.05)
+    stylized_beard(b, 'haird', length=0.52, braided=True, trim='gold')
+    M_hat, _ = pirate_hat(b, 'felt', 'gold', 'redd', brim_r=0.80, style='captain', tilt_z=5, tilt_x=4, y=5.06)
+    # Lambang pedang silang tajam di depan topi kapten
+    em = V((0, 5.44, -0.92))
+    for sx in (-1, 1):
+        b.box(M_hat @ (em + V((-sx * 0.24, -0.22, -0.02 * (sx > 0)))), M_hat @ (em + V((sx * 0.24, 0.22, -0.02 * (sx > 0)))), 0.07, 0.04, 'linen', 'Head', up=(0, 0, 1))
+        b.box(M_hat @ (em + V((-sx * 0.22, -0.09, -0.04))), M_hat @ (em + V((-sx * 0.09, -0.22, -0.04))), 0.055, 0.04, 'gold', 'Head', up=(0, 0, 1))
+    b.orb(M_hat @ (em + V((0, 0, -0.05))), 0.06, 'gold', 'Head', 8)
+
+    # 3 bendera rampasan di galah punggung (menyebar gagah seperti kipas, ujung kain sobek tajam)
+    z_rack = b.td / 2 + 0.22
+    for (x0, x1, y1, z1), m1, m2, q0, q1, L in (
+        ((0.28, 1.65, 6.25, z_rack + 0.65), 'flag2', 'flag3', 0.46, 0.94, 1.55),
+        ((-0.28, -1.75, 6.10, z_rack + 0.65), 'flag1', 'redd', 0.46, 0.94, 1.50),
+        ((0.0, -0.15, 7.05, z_rack + 0.82), 'flag3', 'flag2', 0.62, 0.95, 1.15),
+    ):
+        a_, b_ = V((x0, 2.58, z_rack)), V((x1, y1, z1))
+        l_pole = (b_ - a_).length
+        u = (b_ - a_) / l_pole
+        b.lathe(a_, b_, [(0, .05), (.04, .072), (l_pole, .054)], 'woodd', 'UpperTorso', 8)
+        # Ujung tombak besi
+        b.lathe(b_ - u * .06, b_ + u * .44, [(0, .055), (.08, .085), (.24, .055), (.44, .008)], 'iron', 'UpperTorso', 6)
+        if abs(x1) < 1:
+            arm_ = V((1, -0.03, 0)).normalized()
+            c0 = a_ + (b_ - a_) * 0.90
+            b.lathe(c0 - arm_ * 0.72, c0 + arm_ * 0.72, [(0, .03), (.04, .042), (1.40, .042), (1.44, .03)], 'woodd', 'UpperTorso', 7)
+            top = [c0 + arm_ * (-0.62 + 1.24 * i / 8) + V((0, -0.02, 0.065)) for i in range(9)]
+        else:
+            top = [a_ + (b_ - a_) * mix(q0, q1, i / 8) + V((0, -0.02, 0.07)) for i in range(9)]
+        cut = (0.0, 0.28, 0.06, 0.34, 0.10, 0.26, 0.04, 0.30, 0.08)
+        R = [[p + V((0.02 * math.sin(i * 1.4 + j), -(L - cut[i] * (j == 4)) * j / 4, 0.06 * math.sin(i * 1.2) * j / 4)) for i, p in enumerate(top)] for j in range(5)]
+        b.sheet(R[0:2], m1, 'UpperTorso', solid=0.04)
+        b.sheet(R[1:4], m2, 'UpperTorso', solid=0.04)
+        b.sheet(R[3:5], m1, 'UpperTorso', solid=0.04)
+    # Rangka ikat kayu-kulit punggung untuk galah
+    for y, w in ((2.90, 0.56), (3.58, 0.74)):
+        b.box((-w, y, z_rack - 0.02), (w, y, z_rack - 0.02), 0.16, 0.14, 'leatherd', 'UpperTorso')
+
+def lance(b):
+    # Broadside Lance (pilihan user): meriam putar kapal di ujung galah + bilah tombak di sisi bawah
+    p, grip, edge, W = weapon_tools(b)
+    d_ax = p(1) - p(0)
+    b.lathe(p(-1.72), p(.98), [(0, .098), (.8, .110), (2.0, .110), (2.70, .102)], 'wood', W, 10)
+    b.lathe(p(-1.98), p(-1.64), [(0, .04), (.08, .128), (.14, .152), (.30, .148), (.34, .112)], 'iron', W, 10)
+    grip(-1.12, -.56, .138); grip(-.26, .28, .138)
+    b.lathe(p(.54), p(.70), [(0, .108), (.02, .162), (.14, .162), (.16, .108)], 'iron', W, 10)
+    b.lathe(p(.66), p(3.07), [(0, .09), (.06, .15), (.14, .13), (.18, .18), (.22, .28), (.32, .36), (.40, .372), (.50, .362), (.52, .328), (1.06, .300), (1.08, .332), (1.20, .332), (1.22, .282), (1.95, .238), (1.98, .265), (2.03, .265), (2.08, .248), (2.22, .302), (2.34, .320), (2.41, .282), (2.41, .188)], 'bronze', W, 16)
+    b.lathe(p(2.98), p(3.092), [(0, .182), (.112, .184)], 'pupil', W, 12)
+    b.lathe(p(1.62, 0, -.46), p(1.62, 0, .46), [(0, .05), (.03, .084), (.90, .084), (.92, .05)], 'bronze', W, 8)
+    for c in (-.40, .40):
+        b.tube(smooth([p(1.70, -.06, c), p(1.55, .10, c), p(1.30, .28, c * .85), p(1.10, .40, c * .3)], 2), [.048, .050, .052, .052, .050, .048, .044], 'iron', W, 6)
+    for a, r in ((1.28, .350), (2.33, .286)):
+        b.lathe(p(a), p(a + .15), [(0, r - .04), (.015, r), (.135, r), (.15, r - .04)], 'iron', W, 14)
+        b.box(p(a + .075, r - .06), p(a + .075, .53), .16, .11, 'iron', W, d_ax)
+    edge([(1.02, .405, .53, .038), (1.10, .385, .585, .042), (1.7, .385, .655, .044), (2.6, .385, .725, .042), (3.35, .385, .775, .038), (3.75, .37, .73, .030), (4.05, .385, .62, .020), (4.36, .425, .445, .004)], 'iron', 'steel')
+    # Sumbu membara (glow)
+    q = p(1.10, -.34); u = (p(0, -1) - p(0, 0)); v = p(1) - p(0)
+    b.lathe(q - u * .03, q + u * .05, [(0, .068), (.05, .062), (.08, .042)], 'iron', W, 8)
+    P = [q, q + u * .14 - v * .02, q + u * .24 - v * .10, q + u * .24 - v * .19]
+    b.tube(P, [.026, .028, .028, .024], 'rope', W, 6)
+    b.orb(P[-1] - v * .03, .052, 'glow', W, 8)
+
+HOLDS['melee'] = dict(rh=(1.22, 2.72, -1.04), d=(.74, -.14, -.64), e=(0, -1, 0), poles=dict(R=(1, -.2, .8), L=(-1, -.2, .4)))
+run('d4', 8.0, outfit, dict(BroadsideLance=(lance, 'melee', -1.05)))

@@ -28,7 +28,7 @@ local STYLES = {
 		},
 	},
 	Pirate = {
-		ColorMap = "rbxassetid://118657386082674",
+		ColorMap = "rbxassetid://122351898705513",
 		Glow = Color3.fromRGB(255, 150, 60),
 		Lights = { d4 = { Wpn_BroadsideLance_Glow = { 8, 0.5 } } },
 	},

@@ -283,6 +283,21 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 - **Kapten, kepala penjara, komandan, kepala pengawal** = subspesies sulit dengan topi khusus dan HP lebih besar, bukan jenis baru.
 - `Skeleton` di game sekarang: 12 damage; drop 10 Gold untuk kru, 50% menjatuhkan Bullet/Food.
 
+#### Skeleton d1–d4 (user 2026-12-25)
+> Keputusan user: sampai **d4**, rig **R15**, tinggi **5 / 5,5 / 6 / 8 stud**, d4 = **miniboss pulau Tipe 3, kadang muncul di Final Siege**. Dikerjakan 3 fase: **1. model → 2. algoritma → 3. animasi**. Isi lain di tabel ini *(AI)*.
+
+| | d1 `Skeleton` | d2 `Armored Skeleton` | d3 `Ancient Skeleton` | d4 `Bone Warden` (miniboss) |
+| :--- | :--- | :--- | :--- | :--- |
+| Tinggi | 5 | 5,5 | 6 | 8 |
+| Tampilan | Tulang polos, sisa kain pelaut | Helm besi, pelat dada, satu pelindung bahu | Zirah perunggu kehijauan penuh, helm berjambul, jubah robek | Zirah gelap, roda kemudi patah di punggung, inti kabut menyala di rusuk |
+| HP | 60 | 110 | 180 | 900 (× skala kru) |
+| Melee | Pedang berkarat, 12 | Pedang lebar, 16 | Pedang besar dua tangan, 22 + `Grave Cleave` | Bilah lunas kapal dua tangan, 30 + serangan khusus (dirinci di fase 2) |
+| Ranged | Musket, 12 | Musket, 16 | Musket, 22 + `Fog Shot` | – (satu bentuk saja) |
+| Gold | 10 | 18 | 30 | 150 |
+
+- Mata menyala biru pucat = tanda semua musuh The Fog. Kalah = tulang runtuh lalu jadi kabut.
+- Apakah Drowned & Pirate juga punya d4: belum diputuskan.
+
 ### 4.3 Musuh Laut (2 faksi × 3 kelas = 6)
 Tiga kelas kapal ini berlaku untuk semua faksi (keputusan user).
 

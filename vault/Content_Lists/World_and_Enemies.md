@@ -297,7 +297,17 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 
 - **Belum ada:** tembakan (yang ranged masih memukul dari dekat), serangan khusus, animasi, dan penempatan di pulau (undian pulau masih `Skeleton` saja). Angka: `EnemiesConfig.Land`.
 - Mata menyala biru pucat = tanda semua musuh The Fog. Kalah = tulang runtuh lalu jadi kabut.
-- Apakah Drowned & Pirate juga punya d4: belum diputuskan.
+- Pirate d4: belum diputuskan. Drowned d4: diminta user (2026-12-25), lihat di bawah.
+
+#### Drowned d1–d4 (sketsa 2026-12-25, menunggu penilaian user)
+> User meminta sketsa d1–d4 dari banyak sudut. Semua isi tabel ini *(AI)*. Siluet: besar, bungkuk, membawa benda dari dasar laut (lawan dari Skeleton yang ramping & tegak). Belum ada model. Gambar: `code/assets/models/sketches/Drowned_0`–`4`; skrip: `source/drowned_sketch.py`.
+
+| | d1 `Drowned` | d2 `BarnacledDrowned` | d3 `AbyssalDrowned` | d4 `TideWarden` (miniboss) |
+| :--- | :--- | :--- | :--- | :--- |
+| Tinggi | 5 | 5,5 | 6,5 | 8 (tiang & karang menambah di atasnya) |
+| Tampilan | Kelasi: baju garis sobek, rambut rumput laut, sirip di lengan | Papan lambung kapal di dada, bahu kanan bongkah teritip, jenggot rumput laut | Penyelam: helm selam kuningan, sepatu & sabuk pemberat, selang putus, karang merah | Mahkota karang, bahu cangkang berduri, mantel laksamana, tiang patah berlentera di punggung |
+| Melee | Jangkar sekoci, satu tangan | Palu tiang tambat, dua tangan | Jangkar patah (kapak), dua tangan | Jangkar utama kapal, dua tangan |
+| Ranged | Harpun kayu | Harpun besi berkait ganda | Trisula | – (satu bentuk saja) |
 
 ### 4.3 Musuh Laut (2 faksi × 3 kelas = 6)
 Tiga kelas kapal ini berlaku untuk semua faksi (keputusan user).

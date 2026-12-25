@@ -505,12 +505,16 @@ local HANDLERS: { [string]: ActionServer.Handler } = {
 		EnemyService:Spawn(enemyId, CFrame.new(point), island)
 		return true, nil
 	end,
-	SpawnEnemyShip = function()
+	-- value = kunci EnemiesConfig.Ships.
+	SpawnEnemyShip = function(_, shipId)
+		if type(shipId) ~= "string" or not Config.Enemies.Ships[shipId] then
+			return false, "Invalid"
+		end
 		local ship = ShipService:GetSessionShip()
 		if not ship then
 			return false, "NoShip"
 		end
-		return EnemyShipService:SpawnNear(ship:GetPivot().Position), "NoSea"
+		return EnemyShipService:SpawnNear(ship:GetPivot().Position, shipId), "NoSea"
 	end,
 	KillEnemies = function()
 		for _, model in CombatService:GetModels("Enemy") do

@@ -367,9 +367,32 @@ local function buildEnemies()
 	grid(entries)
 end
 
+-- Kapal musuh, muncul di laut dekat kapal pemain. Kapal bertingkat (d1 -> d4) lebih dulu.
+local function buildEnemyShips()
+	header("ENEMY SHIPS (spawn near your ship)")
+	local ships = Config.Enemies.Ships
+	local ids: { string } = {}
+	for shipId in ships do
+		table.insert(ids, shipId)
+	end
+	table.sort(ids, function(a, b)
+		local first, second = ships[a].Level or math.huge, ships[b].Level or math.huge
+		if first ~= second then
+			return first < second
+		end
+		return a < b
+	end)
+	local entries: { { any } } = {}
+	for _, shipId in ids do
+		local info = ships[shipId]
+		local prefix = if info.Level then `d{info.Level} ` else ""
+		table.insert(entries, { prefix .. info.DisplayName, "SpawnEnemyShip", shipId })
+	end
+	grid(entries)
+end
+
 local function buildCombat()
 	header("COMBAT")
-	row({ command("+ Enemy Ship", "SpawnEnemyShip") })
 	local freeze = button("Freeze Enemies", function()
 		run("FreezeEnemies", Workspace:GetAttribute("DevEnemiesFrozen") ~= true)
 	end)
@@ -558,6 +581,7 @@ function DevPanelController:Start()
 	buildItems()
 	buildTools()
 	buildEnemies()
+	buildEnemyShips()
 	buildCombat()
 	buildFortress()
 	buildCrewAi()

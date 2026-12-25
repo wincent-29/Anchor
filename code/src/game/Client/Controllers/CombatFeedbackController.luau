@@ -206,6 +206,9 @@ local function updateBar(model: Model, bar: Bar, cameraPosition: Vector3)
 	local boxCFrame, boxSize = model:GetBoundingBox()
 	local extra = if bar.Ship then FeedbackConfig.ShipBarBaseOffset else FeedbackConfig.BarBaseOffset
 	local top = boxCFrame.Position.Y + boxSize.Y / 2 + extra
+	if bar.Ship then
+		top = math.min(top, adornee.Position.Y + FeedbackConfig.ShipBarMaxHeight)
+	end
 	bar.Gui.Adornee = adornee
 	bar.Gui.StudsOffsetWorldSpace = Vector3.new(0, top - adornee.Position.Y, 0)
 	local displayName = model:GetAttribute("DisplayName")

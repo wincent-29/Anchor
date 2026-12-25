@@ -1,7 +1,7 @@
 --!strict
--- EnemyShipService: kapal musuh (Pirate Sloop) di laut. Satu loop Heartbeat untuk semua kapal; keputusan & gerak ada
+-- EnemyShipService: kapal musuh di laut (kelas per layer: ShipSpawn.ClassWeights). Satu loop Heartbeat untuk semua kapal; keputusan & gerak ada
 -- di Enemies/ShipBrain. Muncul di sel laut kosong begitu layernya terbuka (layer >= MinLayer; peluang & batas per
--- layer di Config.Enemies.ShipSpawn) dan tidak pernah masuk layer terkunci. API: SpawnNear(position): boolean (alat uji, aktif di layer mana pun), Clear().
+-- layer di Config.Enemies.ShipSpawn) dan tidak pernah masuk layer terkunci. API: SpawnNear(position, shipId?): boolean (alat uji, aktif di layer mana pun), Clear().
 -- Kapal Aggressive Wave: IsOpenSea, SpawnRaider, CountChasing, Remove (dipakai AggressiveWaveService).
 -- Kontrak: Model di Workspace.World.Enemies, Tag "EnemyShip", PrimaryPart "Hull", Attribute EnemyId/DisplayName/
 -- Health/MaxHealth. Terdaftar di CombatService (Team "Enemy", DamageStat "ShipDamage"). Mati -> Gold, tenggelam
@@ -37,7 +37,7 @@ local TestSpawn = ShipSpawn.TestSpawn
 local WorldConfig = Config.World
 local HexRadius = WorldConfig.Map.HexRadius
 
-type Pending = { At: number, Home: Vector3 }
+type Pending = { At: number, Home: Vector3, ShipId: string }
 
 local EnemyShipService = {}
 
@@ -85,12 +85,34 @@ local function playerHull(): BasePart?
 	return if hull and hull.Parent then hull else nil
 end
 
-local function seaPointFree(point: Vector3, minLayer: number): boolean
+local function seaPointFree(point: Vector3, minLayer: number, shipId: string?): boolean
 	local layer = HexGrid.layerAt(point.X, point.Z, HexRadius)
 	if layer < minLayer or layer > maxLayer() then
 		return false
 	end
-	return not ShipBrain.onLand(getRects(), point, ShipSpawn.LandClearance)
+	local definition = shipId and EnemiesConfig.Ships[shipId]
+	local extra = definition and definition.ExtraClearance or 0
+	return not ShipBrain.onLand(getRects(), point, ShipSpawn.LandClearance + extra)
+end
+
+-- Kelas kapal untuk satu layer, diundi menurut bobot.
+local function pickClass(layer: number): string
+	local weights = ShipSpawn.ClassWeights[layer]
+	if not weights then
+		return ShipSpawn.ShipId
+	end
+	local total = 0
+	for _, weight in weights do
+		total += weight
+	end
+	local roll = random:NextNumber() * total
+	for shipId, weight in weights do
+		roll -= weight
+		if roll <= 0 then
+			return shipId
+		end
+	end
+	return ShipSpawn.ShipId
 end
 
 local function fire(origin: Vector3, velocity: Vector3, damage: number)
@@ -109,12 +131,15 @@ local function sink(ship: ShipBrain.Ship, gen: number)
 	model:RemoveTag(EnemyFactory.ShipTag)
 	local position = hull.Position
 	local tilt = math.rad(ShipSpawn.SinkTiltDegrees) * (if random:NextInteger(0, 1) == 0 then 1 else -1)
-	local goal = CFrame.new(position - Vector3.new(0, ShipSpawn.SinkDepth, 0))
-		* hull.CFrame.Rotation
-		* CFrame.Angles(0, 0, tilt)
+	local depth = ship.Definition.SinkDepth or ShipSpawn.SinkDepth
+	local goal = CFrame.new(position - Vector3.new(0, depth, 0)) * hull.CFrame.Rotation * CFrame.Angles(0, 0, tilt)
 	local tween = TweenService:Create(
 		hull,
-		TweenInfo.new(ShipSpawn.SinkSeconds, Enum.EasingStyle.Sine, Enum.EasingDirection.In),
+		TweenInfo.new(
+			ship.Definition.SinkSeconds or ShipSpawn.SinkSeconds,
+			Enum.EasingStyle.Sine,
+			Enum.EasingDirection.In
+		),
 		{
 			CFrame = goal,
 		}
@@ -142,7 +167,7 @@ local function die(ship: ShipBrain.Ship, attacker: Player?, byCrewAi: boolean?)
 	ship.Model:SetAttribute("Health", 0)
 	EnemyRewardService:Defeated(ship.Definition.DisplayName, ship.Definition.Gold, attacker, byCrewAi)
 	if not ship.Test and not ship.Wave then
-		table.insert(pending, { At = os.clock() + ShipSpawn.RespawnSeconds, Home = ship.Home })
+		table.insert(pending, { At = os.clock() + ShipSpawn.RespawnSeconds, Home = ship.Home, ShipId = ship.Id })
 	end
 	sink(ship, generation)
 end
@@ -154,7 +179,9 @@ local function spawnShip(position: Vector3, yaw: number, options: SpawnOptions):
 	local definition = EnemiesConfig.Ships[shipId]
 	local layer = HexGrid.layerAt(position.X, position.Z, HexRadius)
 	local crewMultiplier = CrewScaling.enemyHealth(GameSessionService:GetCrewSize(), Config.CrewScaling)
-	local maxHealth = options.MaxHealth or EnemyFactory.scaledHealth(definition.Health, layer, crewMultiplier)
+	local layerHealth: { [number]: number }? = if definition.Level then {} else nil -- kelas sudah membawa HP-nya sendiri
+	local maxHealth = options.MaxHealth
+		or EnemyFactory.scaledHealth(definition.Health, layer, crewMultiplier, layerHealth)
 	local cframe = CFrame.new(position.X, WorldConfig.SeaLevel + Config.Ships.Physics.FloatOffset, position.Z)
 		* CFrame.Angles(0, yaw, 0)
 	local model, hull = EnemyFactory.ship(shipId, definition, cframe, maxHealth, layer)
@@ -187,6 +214,8 @@ local function spawnShip(position: Vector3, yaw: number, options: SpawnOptions):
 		WaypointTime = 0,
 		NextThink = 0,
 		ReloadAt = 0,
+		Muzzles = ShipBrain.muzzlesOf(hull),
+		Shot = 0,
 		Asleep = true,
 	}
 	ships[model] = ship
@@ -218,14 +247,14 @@ local function spawnShip(position: Vector3, yaw: number, options: SpawnOptions):
 end
 
 -- Titik muncul di sekitar pusat sel (bebas daratan & layer valid). nil bila tidak ketemu.
-local function pointInCell(cell: any, layer: number): Vector3?
+local function pointInCell(cell: any, layer: number, shipId: string): Vector3?
 	local center = HexGrid.toWorld(cell.Q, cell.R, HexRadius)
 	local radius = HexGrid.innerRadius(HexRadius) * ShipSpawn.PlacementCellRatio
 	for _ = 1, ShipSpawn.PlacementTries do
 		local angle = random:NextNumber(0, 2 * math.pi)
 		local point = center
 			+ Vector3.new(math.cos(angle), 0, math.sin(angle)) * radius * math.sqrt(random:NextNumber())
-		if seaPointFree(point, layer) then
+		if seaPointFree(point, layer, shipId) then
 			return point
 		end
 	end
@@ -248,11 +277,12 @@ local function populate(layer: number)
 	local spawnRules = CrewScaling.shipSpawn(random, ShipSpawn, GameSessionService:GetCrewSize(), Config.CrewScaling)
 	local count = ShipPlanner.populate(random, cells, layer, spawnRules, function(cell)
 		-- Layer terkunci lagi atau dibagi ulang selagi kapal dicicil (panel developer): sisanya batal.
-		local point = if populated[layer] and batch == populateBatch then pointInCell(cell, layer) else nil
+		local shipId = pickClass(layer)
+		local point = if populated[layer] and batch == populateBatch then pointInCell(cell, layer, shipId) else nil
 		if not point then
 			return false
 		end
-		spawnShip(point, random:NextNumber(0, 2 * math.pi), {})
+		spawnShip(point, random:NextNumber(0, 2 * math.pi), { ShipId = shipId })
 		task.wait(EnemiesConfig.LayerRelease.Interval)
 		return true
 	end)
@@ -290,17 +320,31 @@ local function syncLayers()
 	end
 end
 
+-- Tidak menindih kapal musuh lain.
+local function roomyAt(point: Vector3, shipId: string?): boolean
+	local definition = shipId and EnemiesConfig.Ships[shipId]
+	local reach = ShipSpawn.AvoidShipRadius + (definition and definition.ExtraClearance or 0)
+	for _, ship in ships do
+		local distance = flat(ship.Hull.Position - point).Magnitude
+		if distance < reach + (ship.Definition.ExtraClearance or 0) then
+			return false
+		end
+	end
+	return true
+end
+
 -- Alat uji: kapal musuh di laut kosong ±100-140 stud dari `position`. false bila tidak ada tempat.
-function EnemyShipService:SpawnNear(position: Vector3): boolean
+function EnemyShipService:SpawnNear(position: Vector3, shipId: string?): boolean
 	local start = random:NextNumber(0, 2 * math.pi)
 	local count = TestSpawn.Tries
 	for index = 0, count - 1 do
 		local angle = start + 2 * math.pi * index / count
 		local distance = random:NextNumber(TestSpawn.MinDistance, TestSpawn.MaxDistance)
+			+ (if shipId then EnemiesConfig.Ships[shipId].ExtraClearance or 0 else 0)
 		local offset = Vector3.new(math.cos(angle), 0, math.sin(angle))
 		local point = Vector3.new(position.X, 0, position.Z) + offset * distance
-		if seaPointFree(point, 1) then
-			spawnShip(point, math.atan2(offset.X, offset.Z), { Test = true }) -- haluan menghadap pemain
+		if seaPointFree(point, 1, shipId) and roomyAt(point, shipId) then
+			spawnShip(point, math.atan2(offset.X, offset.Z), { Test = true, ShipId = shipId }) -- haluan menghadap pemain
 			return true
 		end
 	end
@@ -390,7 +434,7 @@ local function processRespawns(hull: BasePart?, now: number)
 			local far = hull == nil or flat(hull.Position - entry.Home).Magnitude >= ShipSpawn.RespawnClearDistance
 			if far then
 				table.remove(pending, index)
-				spawnShip(entry.Home, random:NextNumber(0, 2 * math.pi), {})
+				spawnShip(entry.Home, random:NextNumber(0, 2 * math.pi), { ShipId = entry.ShipId })
 			end
 		end
 	end

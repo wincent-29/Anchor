@@ -5,11 +5,11 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
-## 2026-12-26 — Kapal Skeleton d1–d4 Bermodel (Blender)
-- **Tipe:** model 3D, menunggu persetujuan user; **belum diunggah & belum di game** (baru: `SkeletonShip_d1..d4.{blend,glb}`, `source/skeleton_ship{,_kit,_shape,_tex}.py`, `textures_skeleton_ship/`, `previews/SkeletonShips{,_detail}.jpg`; diubah: `source/skeleton_ship_sketch.py` memakai bentuk dari `skeleton_ship_shape.py`).
-- **Keputusan user:** tingkat = jumlah tiang; kepala haluan kembali hanya di d3–d4 dengan letak jelas; satu jendela besar di buritan; inti kabut d3 redup, d4 seperti Galleon rev 1.
-- **Isi *(AI)*:** 30 / 44 / 60 / 80 stud, 16.430 / 23.082 / 33.014 / 40.514 segitiga, mesh terbesar 16.532. Kepala haluan d3 & d4 = kepala Skeleton d1 (beda skala), separuhnya terbenam di haluan (revisi user). Awak tidak ikut di `.glb`, titiknya di `_slots.json`.
-- **Teruji (Blender):** 0 permukaan bertumpuk; cek tembus pandang lolos (0–5 temuan dari ±50 ribu pandangan). **Belum:** tampilan & performa di Studio, HP, perbandingan skala dengan kapal pemain di game.
+## 2026-12-26 — Kapal Skeleton d1–d4 Terpasang di Main Game
+- **Tipe:** model 3D + kode (baru: `SkeletonShip_d1..d4.{blend,glb}`, `source/skeleton_ship{,_kit,_shape,_tex}.py`, `source/enemy_ship_luau.py`, `generators/EnemyShips.luau`; diubah: `EnemiesConfig`, `CombatConfig`, `EnemyFactory`, `ShipBrain`, `EnemyShipService`, `DevService`, `DevPanelController`, `CombatFeedbackController`). ID aset: [[Asset_Pipeline]].
+- **Keputusan user:** tingkat = jumlah tiang; kepala haluan hanya d3–d4, separuh terbenam di haluan; satu jendela besar di buritan; inti kabut d3 redup, d4 besar; dipasang ke game untuk dicoba.
+- **Isi *(AI)*:** 30 / 44 / 60 / 80 stud, 300 / 600 / 1.000 / 1.600 HP, salvo 2 / 3 / 5 / 7 peluru per sisi dari moncong meriam di model. Muncul: Layer 2 Sloop (Skeleton & Pirate), Layer 3 + Brigantine, Layer 4 Brigantine & Galleon; Man o' War hanya lewat panel DEV. Kapal bertingkat tidak memakai `LayerHealth`. Panel DEV (`F2`) bagian `ENEMY SHIPS`: tombol per kelas.
+- **Teruji (Play 1 pemain):** keempatnya muncul, mengapung, dan tenggelam; d1, d3, d4 mengejar & menembak salvo yang mengenai kapal pemain; badan bisa kena raycast peluru; Layer 2–3 terisi kelas yang benar; 60 fps di PC dengan 4 kapal. **Belum:** pertempuran sungguhan dengan meriam pemain, Layer 4 di laut, HP, 2+ pemain.
 
 ## 2026-12-25 — Drowned Rev 2 (Gaya Arcane Odyssey) + Fix Tekstur/TexturePack (Skeleton tetap Rev 1)
 - **Tipe:** perombakan model 3D + perbaikan tekstur, **disetujui user 2026-12-26** (dirombak: `source/drowned_{tex,kit,d1,d2,d3,d4}.py`, `textures_drowned/`, `generators/EnemyRigs.luau`, `previews/Drowned_models.jpg`). ID aset: [[Asset_Pipeline]].

@@ -6,7 +6,8 @@
 --   Darat: Part "HumanoidRootPart" (tak terlihat), "Body" (warna Config; memerah saat Attacking), "Head", Humanoid.
 --   Darat bermodel: cetakan ServerStorage.Assets.Enemies.<EnemyId> (perakit: assets/generators/EnemyRigs.luau) = badan R15
 --   ber-Motor6D + Model "Weapon"; tanpa "Body" (EnemyController memakai Highlight). Belum ada cetakan = greybox di atas.
---   Kapal: PrimaryPart "Hull" + Mast, Sail, Deck, Cannon (dilas, Massless).
+--   Kapal greybox: PrimaryPart "Hull" + Mast, Sail, Deck, Cannon (dilas, Massless). Kapal bermodel: cetakan
+--   ServerStorage.Assets.EnemyShips.<ShipId> (perakit: assets/generators/EnemyShips.luau), Attachment "Muzzle" di Hull.
 
 local CollectionService = game:GetService("CollectionService")
 local PhysicsService = game:GetService("PhysicsService")
@@ -99,12 +100,16 @@ local function weld(root: BasePart, other: BasePart, offset: CFrame)
 	joint.Parent = other
 end
 
+local function findTemplate(folderName: string, id: string): Model?
+	local assets = ServerStorage:FindFirstChild("Assets")
+	local folder = assets and assets:FindFirstChild(folderName)
+	local template = folder and folder:FindFirstChild(id)
+	return if template and template:IsA("Model") and template.PrimaryPart then template else nil
+end
+
 -- Cetakan model jadi; nil = masih greybox.
 function EnemyFactory.template(enemyId: string): Model?
-	local assets = ServerStorage:FindFirstChild("Assets")
-	local folder = assets and assets:FindFirstChild("Enemies")
-	local template = folder and folder:FindFirstChild(enemyId)
-	return if template and template:IsA("Model") and template.PrimaryPart then template else nil
+	return findTemplate("Enemies", enemyId)
 end
 
 -- Tinggi pusat HumanoidRootPart dari tanah.
@@ -211,14 +216,7 @@ function EnemyFactory.land(
 	return model
 end
 
--- Kapal musuh; haluan -Z. `cframe` = pose Hull awal. Fisika dipasang pemanggil (ShipPhysics.attach).
-function EnemyFactory.ship(
-	shipId: string,
-	definition: EnemiesTypes.ShipEnemy,
-	cframe: CFrame,
-	maxHealth: number,
-	layer: number
-): (Model, Part)
+local function greyboxShip(shipId: string, definition: EnemiesTypes.ShipEnemy, cframe: CFrame): Model
 	local model = Instance.new("Model")
 	model.Name = shipId
 	local group = "Default"
@@ -254,6 +252,25 @@ function EnemyFactory.ship(
 			)
 		end
 	end
+	return model
+end
+
+-- Kapal musuh; haluan -Z. `cframe` = pose Hull awal. Fisika dipasang pemanggil (ShipPhysics.attach).
+function EnemyFactory.ship(
+	shipId: string,
+	definition: EnemiesTypes.ShipEnemy,
+	cframe: CFrame,
+	maxHealth: number,
+	layer: number
+): (Model, BasePart)
+	local template = findTemplate("EnemyShips", shipId)
+	local model: Model
+	if template then
+		model = template:Clone()
+		model:PivotTo(cframe)
+	else
+		model = greyboxShip(shipId, definition, cframe)
+	end
 
 	model:SetAttribute("EnemyId", shipId)
 	model:SetAttribute("DisplayName", definition.DisplayName)
@@ -261,7 +278,7 @@ function EnemyFactory.ship(
 	model:SetAttribute("MaxHealth", maxHealth)
 	model:SetAttribute("Layer", layer)
 	CollectionService:AddTag(model, EnemyFactory.ShipTag)
-	return model, hull
+	return model, model.PrimaryPart :: BasePart
 end
 
 return EnemyFactory

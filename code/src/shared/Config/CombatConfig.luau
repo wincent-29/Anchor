@@ -127,6 +127,7 @@ return {
 		BarUpdateInterval = 0.1, -- dtk
 		BarBaseOffset = 1.5, -- jarak bar di atas puncak musuh darat (studs)
 		ShipBarBaseOffset = 4, -- di atas tiang kapal
+		ShipBarMaxHeight = 26, -- paling tinggi sekian stud di atas lambung (tiang kapal besar melewati layar)
 		NumberRise = 3.5, -- studs naik
 		NumberJitter = 1.2, -- sebaran sisi kiri/kanan
 		NumberSize = 22, -- px

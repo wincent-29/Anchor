@@ -326,7 +326,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 
 | Faksi | Ciri khas | d1 Sloop (300 HP) | d2 Brigantine (600 HP) | d3 Galleon (1.000 HP) | d4 Man o' War (1.600 HP) | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Skeleton** (The Fog) | Lambat, tebal, berani mendekat | Skeleton Sloop | Skeleton Brigantine | Skeleton Galleon | Skeleton Man o' War | `[/]` Model Blender d1–d4 selesai, menunggu persetujuan user (belum di game) |
+| **Skeleton** (The Fog) | Lambat, tebal, berani mendekat | Skeleton Sloop | Skeleton Brigantine | Skeleton Galleon | Skeleton Man o' War | `[/]` d1–d4 bermodel & terpasang di Main Game, menunggu penilaian user |
 | **Drowned** (The Fog) | Belum dirinci | Drowned Sloop | Drowned Brigantine | Drowned Galleon | Drowned Man o' War | `[ ] Draft` |
 | **Pirate** (Raiders) | Cepat, tipis, menjaga jarak | `PirateSloop` | Pirate Brigantine | Pirate Galleon | Pirate Man o' War | `[/] Greybox` (hanya Sloop) |
 
@@ -335,6 +335,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 - **Kapal Skeleton, model (2026-12-26)** *(AI)*: `code/assets/models/SkeletonShip_d1..d4.{blend,glb}`, gambar `previews/SkeletonShips.jpg` & `SkeletonShips_detail.jpg`, script `source/skeleton_ship{,_kit,_shape,_tex}.py`, 16,4 / 23,1 / 33,0 / 40,5 ribu segitiga. Sketsa rev 2: `sketches/SkeletonShip_*`. Titik awak, moncong meriam, lentera, jendela, & inti: `SkeletonShip_d*_slots.json`. Panjang × lebar **30 × 10 / 44 × 14 / 60 × 18 / 80 × 23** stud, meriam per sisi 2 / 3 / 5 / 7, awak patung 2 / 3 / 4 / 6, 1 lentera di buritan.
   - Bentuk dari [[Ref_Ship_Brig_Beam_Reach]] (revisi user: buritan melengkung, layar samping, lentera sedikit, **satu jendela besar** di buritan, kepala haluan **hanya d3–d4** dengan letak yang jelas).
   - Tulang bertambah tiap tingkat: d1 tanpa tulang luar → d2 3 pasang rusuk & gelungan haluan tulang → d3 5 pasang rusuk, kepala haluan (kepala Skeleton d1, separuh belakang terbenam di haluan & agak gepeng) di atas tulang belakang, inti kabut kecil & redup → d4 7 pasang rusuk, kepala haluan sama dengan d3 tetapi lebih besar (user: tanpa helm/mahkota), inti kabut besar di rongga lambung (seperti Galleon rev 1), dua geladak meriam, tiang belakang patah, lambang roda kemudi patah (sama dengan punggung Bone Warden).
+- **Kapal Skeleton, angka di game** *(AI)*: Gold 60 / 120 / 220 / 400, kejar 34 / 31 / 28 / 25 stud/dtk, damage per peluru 20 / 22 / 24 / 26 × jumlah meriam satu sisi per 7–9 dtk. Bobot kemunculan: `EnemiesConfig.ShipSpawn.ClassWeights` (d4 belum muncul sendiri). Kapal bertingkat tidak memakai `LayerHealth`.
 - `RaiderSloop` (greybox) = Pirate Sloop versi Aggressive Wave, bukan kelas baru: 300 HP (×0,6–1,4), 90 Gold.
 - `PirateSloop` di game sekarang: 35 damage per peluru; 60 Gold untuk kru + puing berisi Wood, Cannonball, Bullet.
 

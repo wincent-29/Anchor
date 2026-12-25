@@ -28,6 +28,7 @@ export type LandEnemy = {
 }
 
 export type ShipEnemy = {
+	Level: number?, -- tingkat 1-4; kapal bertingkat tidak memakai LayerHealth
 	DisplayName: string,
 	Health: number,
 	PatrolSpeed: number,
@@ -38,9 +39,13 @@ export type ShipEnemy = {
 	PreferredRange: number, -- jarak yang dijaga saat menembak dari samping
 	FireRange: number,
 	FireArcDegrees: number, -- menembak bila target sedekat ini dari arah samping kapal
-	ReloadTime: number,
+	ReloadTime: number, -- jeda antar salvo
+	SalvoInterval: number?, -- jeda antar peluru dalam satu salvo (jumlahnya = moncong "Muzzle" di sisi itu)
 	Damage: number, -- per peluru
 	Spread: number, -- peluru jatuh paling jauh sekian stud dari sasaran
+	ExtraClearance: number?, -- kapal besar: tambahan jarak aman dari daratan & kapal lain (studs)
+	SinkDepth: number?, -- pengganti ShipSpawn.SinkDepth (tiang tinggi harus tenggelam lebih dalam)
+	SinkSeconds: number?,
 	Gold: number,
 	Color: Color3,
 }
@@ -513,6 +518,96 @@ return {
 			Gold = 90,
 			Color = Color3.fromRGB(48, 40, 52),
 		},
+		-- Skeleton (The Fog): lambat, tebal, berani mendekat. Tingkat = jumlah tiang. Jumlah peluru per salvo = jumlah meriam
+		-- di model (2 / 3 / 5 / 7 per sisi).
+		SkeletonSloop = {
+			Level = 1,
+			DisplayName = "Skeleton Sloop",
+			Health = 300,
+			PatrolSpeed = 15,
+			ChaseSpeed = 34,
+			TurnSpeed = 0.5,
+			DetectRange = 450,
+			LoseRange = 700,
+			PreferredRange = 75,
+			FireRange = 190,
+			FireArcDegrees = 42,
+			ReloadTime = 7,
+			SalvoInterval = 0.25,
+			Damage = 20,
+			Spread = 14,
+			Gold = 60,
+			ExtraClearance = 0,
+			SinkDepth = 34,
+			SinkSeconds = 4,
+			Color = Color3.fromRGB(74, 70, 66),
+		},
+		SkeletonBrigantine = {
+			Level = 2,
+			DisplayName = "Skeleton Brigantine",
+			Health = 600,
+			PatrolSpeed = 14,
+			ChaseSpeed = 31,
+			TurnSpeed = 0.42,
+			DetectRange = 450,
+			LoseRange = 700,
+			PreferredRange = 85,
+			FireRange = 190,
+			FireArcDegrees = 42,
+			ReloadTime = 7.5,
+			SalvoInterval = 0.25,
+			Damage = 22,
+			Spread = 15,
+			Gold = 120,
+			ExtraClearance = 8,
+			SinkDepth = 46,
+			SinkSeconds = 5,
+			Color = Color3.fromRGB(74, 70, 66),
+		},
+		SkeletonGalleon = {
+			Level = 3,
+			DisplayName = "Skeleton Galleon",
+			Health = 1000,
+			PatrolSpeed = 12,
+			ChaseSpeed = 28,
+			TurnSpeed = 0.34,
+			DetectRange = 450,
+			LoseRange = 700,
+			PreferredRange = 100,
+			FireRange = 190,
+			FireArcDegrees = 42,
+			ReloadTime = 8,
+			SalvoInterval = 0.25,
+			Damage = 24,
+			Spread = 16,
+			Gold = 220,
+			ExtraClearance = 18,
+			SinkDepth = 60,
+			SinkSeconds = 6,
+			Color = Color3.fromRGB(74, 70, 66),
+		},
+		SkeletonManOWar = {
+			Level = 4,
+			DisplayName = "Skeleton Man o' War",
+			Health = 1600,
+			PatrolSpeed = 11,
+			ChaseSpeed = 25,
+			TurnSpeed = 0.26,
+			DetectRange = 450,
+			LoseRange = 700,
+			PreferredRange = 115,
+			FireRange = 190,
+			FireArcDegrees = 42,
+			ReloadTime = 9,
+			SalvoInterval = 0.25,
+			Damage = 26,
+			Spread = 17,
+			Gold = 400,
+			ExtraClearance = 30,
+			SinkDepth = 72,
+			SinkSeconds = 7,
+			Color = Color3.fromRGB(74, 70, 66),
+		},
 	} :: { [string]: ShipEnemy },
 
 	-- Musuh baru dibuat saat layernya terbuka, dicicil satu per satu supaya server tidak tersendat.
@@ -586,13 +681,19 @@ return {
 	ShipSpawn = {
 		ChancePerCell = { [2] = 0.8, [3] = 0.8, [4] = 0.85 } :: { [number]: number },
 		MaxPerLayer = { [2] = 5, [3] = 8, [4] = 10 } :: { [number]: number },
-		ShipId = "PirateSloop",
+		ShipId = "PirateSloop", -- bila layer tidak ada di ClassWeights
+		-- Bobot undian kelas kapal per layer.
+		ClassWeights = {
+			[2] = { SkeletonSloop = 3, PirateSloop = 2 },
+			[3] = { SkeletonSloop = 2, SkeletonBrigantine = 2, PirateSloop = 1 },
+			[4] = { SkeletonBrigantine = 2, SkeletonGalleon = 1 },
+		} :: { [number]: { [string]: number } },
 		RespawnSeconds = 300,
 		RespawnClearDistance = 700,
 		PatrolRadiusRatio = 0.5, -- jari-jari patroli (fraksi HexRadius)
 		ActiveDistance = 1300, -- kapal musuh diam bila kapal pemain lebih jauh dari ini
 		MinLayer = 2, -- tidak pernah masuk layer di bawah ini (Fort aman)
-		HullSize = Vector3.new(10, 5, 28),
+		HullSize = Vector3.new(10, 5, 28), -- greybox; kapal bermodel memakai ukuran Hull cetakannya
 		Acceleration = 9, -- studs/dtk²
 		ThinkInterval = 0.2,
 		PlacementTries = 8,
@@ -610,7 +711,7 @@ return {
 		WaypointReach = 60, -- titik patroli dianggap tercapai bila sedekat ini
 		WaypointTimeout = 40, -- ganti titik patroli bila belum tercapai selama ini (dtk)
 		FirstShotDelay = { Min = 1.5, Max = 3.5 }, -- jeda sebelum tembakan pertama setelah menemukan target (dtk)
-		MuzzleHeight = 3, -- tinggi moncong di atas pusat Hull (studs)
+		MuzzleHeight = 3, -- greybox: tinggi moncong di atas pusat Hull (studs)
 		MuzzleOutset = 1, -- moncong keluar dari sisi lambung (studs)
 		SinkSeconds = 2.5,
 		SinkDepth = 9,

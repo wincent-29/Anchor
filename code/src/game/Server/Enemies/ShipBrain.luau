@@ -58,6 +58,8 @@ export type Ship = {
 	WaypointTime: number,
 	NextThink: number,
 	ReloadAt: number,
+	Muzzles: { [number]: { Vector3 } }, -- [1] kanan, [-1] kiri; posisi lokal Hull, haluan dulu
+	Shot: number, -- peluru yang sudah lepas di salvo ini
 	Asleep: boolean,
 }
 
@@ -90,6 +92,32 @@ local function moveToward(current: number, target: number, maxDelta: number): nu
 		return math.min(current + maxDelta, target)
 	end
 	return math.max(current - maxDelta, target)
+end
+
+-- Moncong tiap sisi dari Attachment "Muzzle"; greybox: satu moncong di tengah lambung.
+function ShipBrain.muzzlesOf(hull: BasePart): { [number]: { Vector3 } }
+	local muzzles: { [number]: { Vector3 } } = { [1] = {}, [-1] = {} }
+	for _, child in hull:GetChildren() do
+		if child:IsA("Attachment") and child.Name == "Muzzle" then
+			table.insert(muzzles[if child.Position.X >= 0 then 1 else -1], child.Position)
+		end
+	end
+	for side, list in muzzles do
+		if #list == 0 then
+			table.insert(
+				list,
+				Vector3.new(side * (hull.Size.X / 2 + ShipSpawn.MuzzleOutset), ShipSpawn.MuzzleHeight, 0)
+			)
+		end
+		table.sort(list, function(a, b)
+			return a.Z < b.Z
+		end)
+	end
+	return muzzles
+end
+
+local function extraClearance(ship: Ship): number
+	return ship.Definition.ExtraClearance or 0
 end
 
 local function minLayerOf(ship: Ship): number
@@ -135,19 +163,20 @@ local function isFree(context: Context, ship: Ship, point: Vector3, clearance: n
 	if layer < minLayerOf(ship) or (layer > context.MaxLayer and not ship.Retreating) then
 		return false
 	end
-	if ShipBrain.onLand(context.Rects, point, clearance) then
+	if ShipBrain.onLand(context.Rects, point, clearance + extraClearance(ship)) then
 		return false
 	end
 	local position = ship.Hull.Position
-	local function crowded(other: BasePart): boolean
+	local function crowded(other: BasePart, extra: number): boolean
 		local distance = flat(point - other.Position).Magnitude
-		return distance < ShipSpawn.AvoidShipRadius and distance < flat(position - other.Position).Magnitude
+		return distance < ShipSpawn.AvoidShipRadius + extraClearance(ship) + extra
+			and distance < flat(position - other.Position).Magnitude
 	end
-	if context.PlayerHull and crowded(context.PlayerHull) then
+	if context.PlayerHull and crowded(context.PlayerHull, 0) then
 		return false
 	end
 	for _, other in context.Ships do
-		if other ~= ship and not other.Dead and crowded(other.Hull) then
+		if other ~= ship and not other.Dead and crowded(other.Hull, extraClearance(other)) then
 			return false
 		end
 	end
@@ -186,10 +215,11 @@ local function separation(context: Context, ship: Ship): (Vector3, number)
 		end
 		local away = position - flat(other.Hull.Position)
 		local distance = away.Magnitude
-		if distance >= ShipSpawn.SeparationRadius then
+		local radius = ShipSpawn.SeparationRadius + extraClearance(ship) + extraClearance(other)
+		if distance >= radius then
 			continue
 		end
-		local closeness = 1 - distance / ShipSpawn.SeparationRadius
+		local closeness = 1 - distance / radius
 		local behind: boolean
 		if distance > 1 then
 			away = away.Unit
@@ -277,16 +307,22 @@ local function aimAndFire(context: Context, ship: Ship, target: BasePart, now: n
 		return
 	end
 
-	local origin = hull.CFrame:PointToWorldSpace(
-		Vector3.new(side * (ShipSpawn.HullSize.X / 2 + ShipSpawn.MuzzleOutset), ShipSpawn.MuzzleHeight, 0)
-	)
+	-- Salvo: satu peluru per keputusan, bergiliran dari haluan ke buritan; isi ulang setelah moncong terakhir.
+	local muzzles = ship.Muzzles[side]
+	ship.Shot = math.min(ship.Shot + 1, #muzzles)
+	local origin = hull.CFrame:PointToWorldSpace(muzzles[ship.Shot])
 	local flightTime = flat(goal - origin).Magnitude / BallSpeed
 	local velocity = flat(target.AssemblyLinearVelocity)
 	local angle = random:NextNumber(0, 2 * math.pi)
 	local scatter = definition.Spread * math.sqrt(random:NextNumber())
 	local aim = goal + velocity * flightTime + Vector3.new(math.cos(angle) * scatter, 0, math.sin(angle) * scatter)
 	context.Fire(origin, Ballistics.solve(origin, aim), definition.Damage)
-	ship.ReloadAt = now + definition.ReloadTime
+	if ship.Shot < #muzzles then
+		ship.ReloadAt = now + (definition.SalvoInterval or 0)
+	else
+		ship.Shot = 0
+		ship.ReloadAt = now + definition.ReloadTime
+	end
 end
 
 -- Berhenti total (dibekukan / jauh dari kapal pemain).

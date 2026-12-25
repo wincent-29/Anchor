@@ -21,7 +21,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 ## 3. Kerjakan Berikutnya
 > Lapor prompt yang diperjelas + pendekatan, lalu tunggu persetujuan (`AGENTS.md` bagian 2). Rincian & antrian lengkap: [[System_Notes]] 7.2.
 
-1. **Penilaian user atas model Drowned & Pirate (rev 4) d1–d4.** Pirate belum dilihat & dites agen di game (Studio sedang Play): cek di Enemy Gallery.
+1. **Penilaian user atas model Drowned & Pirate (rev 4) d1–d4.** Pirate sudah dites agen di game: 7 musuh tampil benar, mengejar, menyerang, dan hilang saat kalah.
 2. **Fase 2 ketiga spesies:** tembakan & lemparan harpun, serangan khusus d3 & d4, jarak & tempo per tingkat. Kirim pendekatan dulu. Lalu fase 3 (animasi) dan penempatan di pulau.
 3. **Penilaian user atas rev 3 Shipbreaker Yard & Lighthouse Point**, lalu hapus versi lamanya (`*OldPlan`, `_Old`).
 4. **Kapal:** lingkup belum dirinci, tanyakan. Gambar baru user `ref_kapal*` belum dilihat & belum di-commit.

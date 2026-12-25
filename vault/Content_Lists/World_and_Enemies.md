@@ -297,7 +297,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 
 - **Belum ada:** tembakan (yang ranged masih memukul dari dekat), serangan khusus, animasi, dan penempatan di pulau (undian pulau masih `Skeleton` saja). Angka: `EnemiesConfig.Land`.
 - Mata menyala biru pucat = tanda semua musuh The Fog. Kalah = tulang runtuh lalu jadi kabut.
-- Pirate d4: belum diputuskan. Drowned d4: diminta user (2026-12-25), lihat di bawah.
+- Pirate d4: sketsa diminta user (2026-12-25), lihat di bawah. Drowned d4: diminta user (2026-12-25), lihat di bawah.
 
 #### Drowned d1–d4 (model terpasang 2026-12-25, menunggu penilaian user)
 > **Sketsa disetujui user (2026-12-25), senjata d4 = pedang moncong hiu gergaji (pilihan user).** Isi tabel dirancang *(AI)*. Siluet: besar, bungkuk, membawa benda dari dasar laut (lawan dari Skeleton yang ramping & tegak). **Revisi user (2026-12-25):** baju selam d3 ditolak (belum ada di zaman bajak laut), jangkar d4 ditolak (kurang kreatif), zirah pelat d3 ditolak (jangan zirah yang bulky). Gambar: `code/assets/models/sketches/Drowned_0`–`4`, model: `previews/Drowned_models.jpg`. **Belum ada:** lemparan harpun (yang ranged masih memukul dari dekat), serangan khusus, animasi; d2 ranged, d3, dan d4 belum masuk undian pulau.
@@ -309,6 +309,16 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | Melee | Jangkar sekoci, satu tangan | Palu tiang tambat, dua tangan | Sabit dari lengan jangkar patah, dua tangan | **Sawfish Greatsword** (pilihan user): pedang moncong hiu gergaji, dua tangan; usulan serangan khusus *(AI)*: tebasan berputar lebar |
 | Ranged | Harpun kayu (`DrownedHarpooner`) | Harpun besi berkait ganda (`BarnacledHarpooner`) | Trisula (`AbyssalHarpooner`) | – (satu bentuk saja) |
 | HP / damage / Gold *(AI)* | 60 / 16 / 10 | 110 / 22 / 18 | 180 / 26 / 30 | 1.000 / 34 / 150 |
+
+#### Pirate d1–d4 (sketsa 2026-12-25, menunggu persetujuan user)
+> Isi tabel dirancang *(AI)*. Siluet: **manusia ramping & sigap**, kuda-kuda terbuka, senjata ringan atau sepasang (lawan dari Drowned yang bungkuk & berat). Tanda faksi Raiders = **merah marun**. Zirah hanya kulit, tanpa pelat. Gambar: `code/assets/models/sketches/Pirate_0`–`4`, pilihan senjata d4: `Pirate_4b`. Belum ada model.
+
+| | d1 `Deckhand` | d2 `Marauder` | d3 `Corsair` | d4 `BroadsideCaptain` (miniboss) |
+| :--- | :--- | :--- | :--- | :--- |
+| Tinggi | 5 | 5,5 | 6,5 (topi & bulu menambah) | 8 (galah bendera menambah) |
+| Tampilan | Kelasi: ikat kepala & selempang merah, kemeja kebesaran, tanpa alas kaki | Penyerbu kapal: janggut, penutup mata, rompi & bahu kulit, gulungan tali + kait serbu | Pendekar pedang: topi lebar berbulu, kain penutup wajah, jubah di bahu kiri, bot tinggi | Mantel merah, topi berpinggiran depan tegak, janggut kepang dua, kaki kayu, tiga bendera rampasan di punggung |
+| Melee | Cutlass | Sepasang kapak serbu | Rapier + belati penangkis | **A (saran)** Broadside Lance: meriam putar + bilah tombak, menerjang lalu menembak dan terlontar mundur · **B** Chain-Shot Flail: peluru rantai jadi cambuk dua bola besi |
+| Ranged | Flintlock | Blunderbuss | Sepasang flintlock | – (satu bentuk saja) |
 
 ### 4.3 Musuh Laut (2 faksi × 3 kelas = 6)
 Tiga kelas kapal ini berlaku untuk semua faksi (keputusan user).

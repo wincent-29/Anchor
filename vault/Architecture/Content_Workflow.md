@@ -37,7 +37,7 @@ Bila catatan bertentangan dengan isian, **catatan yang dipakai** dan agen menyeb
 | Event, mode | Diagram alur: pemicu → kejadian → akhir → hadiah |
 | Class, kru AI, buff, NPC Fort | Kartu ringkas (kemampuan, angka per level) + contoh hitungan; tambah sketsa bentuk bila punya model baru |
 
-- **Cara membuat:** bentuk kasar berskala di Blender yang dirender jadi gambar garis. Semua tampak berasal dari satu bentuk, jadi ukurannya pasti cocok. Alatnya umum: `code/assets/models/source/sketch_kit.py` (bentuk, kamera, garis) + `sketch_sheet.py` (lembar & label). Contoh pemakaian: `starter_ship_sketch.py` + `starter_ship_sheet.py`.
+- **Cara membuat:** bentuk kasar berskala di Blender yang dirender jadi gambar garis. Semua tampak berasal dari satu bentuk, jadi ukurannya pasti cocok. Alatnya umum: `code/assets/models/source/sketch_kit.py` (bentuk, kamera, garis) + `sketch_sheet.py` (lembar & label). Contoh pemakaian: `starter_ship_sketch.py` + `starter_ship_sheet.py`. **Musuh:** `figure_kit.py` (tokoh R15) + `enemy_sheet.py` (lembar & render), contoh `pirate_sketch.py`.
 - Simpan hasilnya di `code/assets/models/sketches/<NamaKonten>_<n>_<Isi>.png`.
 - Bila ada pilihan bentuk yang penting, tampilkan **maksimal 2 versi (A/B)** dengan satu saran.
 - Gambar AI hanya untuk mencari ide (lambang, figurehead, suasana), bukan acuan ukuran. Tanyakan dulu karena memakai kredit.

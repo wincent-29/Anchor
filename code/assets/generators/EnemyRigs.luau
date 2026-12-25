@@ -28,7 +28,7 @@ local STYLES = {
 		},
 	},
 	Pirate = {
-		ColorMap = "rbxassetid://122351898705513",
+		ColorMap = nil, -- pakai ColorMap asli dari .glb (unggah Image terpisah sering kena No asset content representation found / BUG-012)
 		Glow = Color3.fromRGB(255, 150, 60),
 		Lights = { d4 = { Wpn_BroadsideLance_Glow = { 8, 0.5 } } },
 	},

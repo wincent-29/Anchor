@@ -5,6 +5,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-25 — Skeleton d1–d4 Bermodel + Enemy Gallery
+- **Tipe:** model 3D + kode, menunggu penilaian user (baru: `source/skeleton_{kit,tex,d1,d2,d3,d4,luau}.py`, `textures_skeleton/`, `generators/Skeletons.luau`, `EnemyGalleryService`; diubah: `EnemiesConfig`, `EnemyFactory`, `LandBrain`, `EnemyService`, `EnemyController`, `DevService`, `DevPanelController`). ID aset: [[Asset_Pipeline]].
+- **Keputusan user:** d3 = Fog Captain dari gambar user (6,5 stud), d2 halberd, d4 claymore menyala dua tangan, rig R15, 3 fase (ini fase 1). Rincian: [[World_and_Enemies]] 4.2.
+- **Isi:** 7 musuh (4 melee, 3 ranged), badan 5.734 / 5.976 / 7.492 / 9.972 segitiga. Panel DEV (`F2`) bagian `ENEMIES`: tombol spawn per tingkat dan `Enemy Gallery` (semua musuh jadi patung berlabel + pembanding setinggi pemain + lapangan uji).
+- **Teruji (Play 1 pemain):** ketujuhnya muncul, berdiri pas di tanah, mengejar, memberi aba-aba, dan bisa dimatikan; 0 permukaan bertumpuk. **Belum:** HP, 2+ pemain, di pulau. Ranged belum menembak dan semuanya masih diam posenya (fase 2 & 3).
+
 ## 2026-12-25 — Shipbreaker Yard & Lighthouse Point Rev 3 (Teknik Denah Rumit)
 - **Tipe:** revisi denah + model 3D, menunggu penilaian user (baru: `source/cliff_kit.py`, `tools/island_floors.py`, `Plans/{ShipbreakerYard,LighthousePoint}OldPlan`; diubah: kedua Plan, skrip denah & `island_extra_*`-nya, `IslandPlansConfig` (`CliffFrom`, `Core.Cliff`), `PlanCore`, `IslandLayout`, `WorldConfig`, `IslandContentConfig`, `island_kit.py`). ID aset: [[Asset_Pipeline]].
 - **Keputusan user:** dua pulau Tipe 2 direvisi dengan teknik Corsair's Hollow, performa diutamakan; dikerjakan dua agen paralel.
@@ -36,9 +42,4 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Lobby:** 28 lempeng batu rendah di tepi laut jadi satu hamparan pasir bertingkat (3,2 / 2,7 / 2,0 / 1,0). **Hanya ada di Studio (perlu Save Place):** 28 `Collider_Rock` menjadi `Collider_Sand` dengan tinggi baru, 3 kolisi petak pasir lama dibuang. Dermaga batu, plaza, dan tangga tetap.
 - **Susulan (user):** 27 batu kotak Lobby jadi batu alam bertudung rumput (`N()`/`rocks()`); kolisinya tetap kotak. Pipi tangga & plaza tetap, karena bangunan. Model Lobby 11 → 35 ribu segitiga, 60 FPS di PC.
 - **Teruji (Play 1 pemain):** Lobby: 0 error skrip, berjalan di pantai timur & barat, tidak ada tanaman melayang. Fortress: 0 permukaan bertumpuk, batunya dilihat di dua sudut. **Belum:** HP, tumpukan lama di model Lobby selain pantai.
-
-## 2026-12-24 — Pantai Fortress Disamakan dengan Pulau Lain
-- **Tipe:** revisi denah + model 3D, menunggu penilaian user (baru: `tools/fortress_beach.py`, `source/shore_kit.py`; diubah: `FortressPlan`, `WorldConfig` (`FortressWidth` 172), `ShoreFoam`, `source/fortress.py`, `island_model.py`, `generators/Fortress.luau`). ID aset: [[Asset_Pipeline]].
-- **Isi:** 8 balok `BeachSlope`/`BeachCorner` diganti 39 pelat pasir `Shore` (tingkat 0 / -1 / -2), tekstur pasir sama dengan pulau, tepi tanah hutan patah-patah, jalan pasir dari dermaga ke gerbang. Tembok, gerbang, titik bangun, dan penanda lain tetap.
-- **Teruji (Play 1 pemain):** naik ke depan gerbang tanpa lompat dari 72 arah; kapal awal tetap di sandarnya, air di bawahnya ≥ 3 stud (batas kandas 1,5); 0 permukaan bertumpuk. **Belum:** kapal berlayar pergi & kembali bersandar, pendaratan musuh, HP.
 

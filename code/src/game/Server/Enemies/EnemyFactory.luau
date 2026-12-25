@@ -4,11 +4,14 @@
 --   Workspace > World > Folder "Enemies" > Model musuh. Tag "Enemy" (darat) / "EnemyShip" (kapal).
 --   Attribute Model: EnemyId, DisplayName, Health, MaxHealth, Attacking (hanya darat), Layer.
 --   Darat: Part "HumanoidRootPart" (tak terlihat), "Body" (warna Config; memerah saat Attacking), "Head", Humanoid.
+--   Darat bermodel: cetakan ServerStorage.Assets.Enemies.<EnemyId> (perakit: assets/generators/Skeletons.luau) = badan R15
+--   ber-Motor6D + Model "Weapon"; tanpa "Body" (EnemyController memakai Highlight). Belum ada cetakan = greybox di atas.
 --   Kapal: PrimaryPart "Hull" + Mast, Sail, Deck, Cannon (dilas, Massless).
 
 local CollectionService = game:GetService("CollectionService")
 local PhysicsService = game:GetService("PhysicsService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -96,21 +99,29 @@ local function weld(root: BasePart, other: BasePart, offset: CFrame)
 	joint.Parent = other
 end
 
--- Musuh darat. `position` = titik tanah; hasil belum diberi Parent.
-function EnemyFactory.land(
-	enemyId: string,
-	definition: EnemiesTypes.LandEnemy,
-	position: Vector3,
-	yaw: number,
-	maxHealth: number,
-	layer: number
-): Model
+-- Cetakan model jadi; nil = masih greybox.
+function EnemyFactory.template(enemyId: string): Model?
+	local assets = ServerStorage:FindFirstChild("Assets")
+	local folder = assets and assets:FindFirstChild("Enemies")
+	local template = folder and folder:FindFirstChild(enemyId)
+	return if template and template:IsA("Model") and template.PrimaryPart then template else nil
+end
+
+-- Tinggi pusat HumanoidRootPart dari tanah.
+function EnemyFactory.rootHeight(enemyId: string, definition: EnemiesTypes.LandEnemy): number
+	if definition.Height and EnemyFactory.template(enemyId) then
+		return definition.Height * LandSpawn.RigRootRatio
+	end
+	return definition.BodySize.Y / 2
+end
+
+-- Greybox: satu balok badan + kepala.
+local function greybox(enemyId: string, definition: EnemiesTypes.LandEnemy, position: Vector3, yaw: number): Model
 	local model = Instance.new("Model")
 	model.Name = enemyId
 	local group = EnemyFactory.LandGroup
 	local bodySize = definition.BodySize
 	local rootSize = Vector3.new(LandSpawn.RootSize.X, math.min(LandSpawn.RootSize.Y, bodySize.Y), LandSpawn.RootSize.Z)
-
 	local root = part("HumanoidRootPart", rootSize, definition.Color, group)
 	root.Transparency = 1
 	root.CanCollide = true
@@ -141,6 +152,40 @@ function EnemyFactory.land(
 		chest.Parent = model
 	end
 	model.PrimaryPart = root
+	return model
+end
+
+-- Salinan cetakan, berdiri di `position`.
+local function rigged(template: Model, position: Vector3, yaw: number, height: number): Model
+	local model = template:Clone()
+	local root = model.PrimaryPart :: BasePart
+	for _, descendant in model:GetDescendants() do
+		if descendant:IsA("BasePart") then
+			descendant.CollisionGroup = EnemyFactory.LandGroup
+			descendant.Anchored = false
+			descendant.CanCollide = descendant == root
+			descendant.Massless = descendant ~= root
+		end
+	end
+	model:PivotTo(CFrame.new(position + Vector3.new(0, height + LandSpawn.SpawnLift, 0)) * CFrame.Angles(0, yaw, 0))
+	return model
+end
+
+-- Musuh darat. `position` = titik tanah; hasil belum diberi Parent.
+function EnemyFactory.land(
+	enemyId: string,
+	definition: EnemiesTypes.LandEnemy,
+	position: Vector3,
+	yaw: number,
+	maxHealth: number,
+	layer: number
+): Model
+	local template = EnemyFactory.template(enemyId)
+	local rootHeight = EnemyFactory.rootHeight(enemyId, definition)
+	local model = if template
+		then rigged(template, position, yaw, rootHeight)
+		else greybox(enemyId, definition, position, yaw)
+	local root = model.PrimaryPart :: BasePart
 
 	local humanoid = Instance.new("Humanoid")
 	humanoid.RigType = Enum.HumanoidRigType.R15
@@ -153,7 +198,7 @@ function EnemyFactory.land(
 	humanoid.MaxHealth = LandSpawn.HumanoidHealth
 	humanoid.Health = LandSpawn.HumanoidHealth
 	humanoid.WalkSpeed = definition.WalkSpeed
-	humanoid.HipHeight = bodySize.Y / 2 - rootSize.Y / 2
+	humanoid.HipHeight = rootHeight - root.Size.Y / 2
 	humanoid.Parent = model
 
 	model:SetAttribute("EnemyId", enemyId)

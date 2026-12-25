@@ -284,17 +284,18 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 - `Skeleton` di game sekarang: 12 damage; drop 10 Gold untuk kru, 50% menjatuhkan Bullet/Food.
 
 #### Skeleton d1–d4 (user 2026-12-25)
-> Keputusan user: sampai **d4**, rig **R15**, tinggi **5 / 5,5 / 6 / 8 stud**, d4 = **miniboss pulau Tipe 3, kadang muncul di Final Siege**. Dikerjakan 3 fase: **1. model → 2. algoritma → 3. animasi**. Isi lain di tabel ini *(AI)*.
+> Keputusan user: sampai **d4**, rig **R15**, tinggi **5 / 5,5 / 6,5 / 8 stud**, d4 = **miniboss pulau Tipe 3, kadang muncul di Final Siege**. d3 = **Fog Captain** dari gambar user. Senjata: d2 **halberd**, d4 **claymore menyala** (longsword ramping seperti aslinya, bukan bilah lebar), keduanya dua tangan. Dikerjakan 3 fase: **1. model (terpasang, menunggu penilaian user) → 2. algoritma → 3. animasi**. Isi lain di tabel ini *(AI)*.
 
-| | d1 `Skeleton` | d2 `Armored Skeleton` | d3 `Ancient Skeleton` | d4 `Bone Warden` (miniboss) |
+| | d1 `Skeleton` | d2 `ArmoredSkeleton` | d3 `FogCaptain` | d4 `BoneWarden` (miniboss) |
 | :--- | :--- | :--- | :--- | :--- |
-| Tinggi | 5 | 5,5 | 6 | 8 |
-| Tampilan | Tulang polos, sisa kain pelaut | Helm besi, pelat dada, satu pelindung bahu | Zirah perunggu kehijauan penuh, helm berjambul, jubah robek | Zirah gelap, roda kemudi patah di punggung, inti kabut menyala di rusuk |
+| Tinggi | 5 | 5,5 | 6,5 (ujung topi 7,2) | 8 (ujung kemudi 9,7) |
+| Tampilan | Tulang polos, sisa kain pelaut | Helm besi, pelat dada, satu pelindung bahu | Mantel perwira navy berlis emas, topi tricorn, lentera menyala | Zirah gelap, mahkota, roda kemudi patah di punggung, inti kabut menyala di rusuk |
 | HP | 60 | 110 | 180 | 900 (× skala kru) |
-| Melee | Pedang berkarat, 12 | Pedang lebar, 16 | Pedang besar dua tangan, 22 + `Grave Cleave` | Bilah lunas kapal dua tangan, 30 + serangan khusus (dirinci di fase 2) |
-| Ranged | Musket, 12 | Musket, 16 | Musket, 22 + `Fog Shot` | – (satu bentuk saja) |
+| Melee | `RustyCutlass`, 12 | `IronHalberd`, 16 | `OfficerSabre`, 22 | `GlowingClaymore`, 30 + serangan khusus (dirinci di fase 2) |
+| Ranged | `SkeletonGunner`: `OldMusket`, 12 | `ArmoredSkeletonGunner`: `SteelMusket`, 16 | `FogCaptainArbalest`: `NavalArbalest`, 22 | – (satu bentuk saja) |
 | Gold | 10 | 18 | 30 | 150 |
 
+- **Belum ada:** tembakan (yang ranged masih memukul dari dekat), serangan khusus, animasi, dan penempatan di pulau (undian pulau masih `Skeleton` saja). Angka: `EnemiesConfig.Land`.
 - Mata menyala biru pucat = tanda semua musuh The Fog. Kalah = tulang runtuh lalu jadi kabut.
 - Apakah Drowned & Pirate juga punya d4: belum diputuskan.
 

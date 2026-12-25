@@ -92,6 +92,7 @@
 | Model pulau dari Plan & pasang | `source/island_model.py` → `generators/Island.luau`; inti kamera & tanaman: `World/PlanCore` (`decorate` mencari cetakan di beberapa tempat: `Fortress.Decor`, `Assets.ThemePlants`) |
 | Memeriksa jangkauan AI satu pulau | `code/tools/island_reach.luau` (Server, saat Play) |
 | Melihat pulau tanpa mencarinya di peta | `ShowcaseService:Open(prefabId)`, panel DEV "ISLAND SHOWCASE" |
+| Melihat semua musuh sebagai patung + lapangan uji | `EnemyGalleryService:Open()`, panel DEV "ENEMIES" → `Enemy Gallery` |
 | Isi khusus satu pulau (jumlah & jenis musuh) | `IslandContentConfig.Islands[prefabId]`, dibaca `IslandPlanner.override` |
 | Sesuatu yang baru ada setelah Beacon Fortress menyala | `World/FortRestore.observe(fortress, function(restored) ... end)` |
 | Data ↔ Part yang bisa digeser user | `src/design/{PlanParts,PlanDiff}`, penulis file `tools/design_plan.py` ([[Rojo_and_MCP_Workflow]] 5) |

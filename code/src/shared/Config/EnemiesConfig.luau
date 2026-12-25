@@ -19,6 +19,10 @@ export type LandEnemy = {
 	Color: Color3,
 	HeadColor: Color3,
 	BodySize: Vector3,
+	Species: string, -- kelompok di panel DEV & galeri
+	Level: number, -- 1..4 = d1..d4 (4 = miniboss)
+	Height: number?, -- tinggi badan sampai ubun-ubun bila modelnya ada di ServerStorage.Assets.Enemies.<Id> (studs)
+	Ranged: boolean?, -- memegang senapan / busur. Belum bisa menembak: masih memukul dari dekat (fase algoritma)
 	ArmorColor: Color3?, -- zirah sebagian: tanda tingkat sedang (greybox)
 	KnockTaken: number?, -- pengali jarak dorongan yang diterima (bawaan 1)
 }
@@ -47,6 +51,9 @@ return {
 
 	Land = {
 		Skeleton = {
+			Species = "Skeleton",
+			Level = 1,
+			Height = 5,
 			DisplayName = "Skeleton",
 			Health = 60,
 			WalkSpeed = 12,
@@ -62,8 +69,130 @@ return {
 			BodySize = Vector3.new(2, 3, 1),
 			HeadColor = Color3.fromRGB(255, 255, 252),
 		},
+		-- Skeleton d1-d4 (vault World_and_Enemies 4.2, user 2026-12-25). Angka *(AI)*; jarak & tempo dirinci di fase algoritma.
+		SkeletonGunner = {
+			Species = "Skeleton",
+			Level = 1,
+			Height = 5,
+			Ranged = true,
+			DisplayName = "Skeleton Gunner",
+			Health = 60,
+			WalkSpeed = 12,
+			Damage = 12,
+			AttackRange = 5,
+			AttackWindup = 0.45,
+			AttackCooldown = 1.4,
+			DetectRange = 38,
+			LeashRange = 70,
+			Gold = 10,
+			LootChance = 0.5,
+			Color = Color3.fromRGB(240, 240, 236),
+			BodySize = Vector3.new(2, 3, 1),
+			HeadColor = Color3.fromRGB(255, 255, 252),
+		},
+		ArmoredSkeleton = {
+			Species = "Skeleton",
+			Level = 2,
+			Height = 5.5,
+			DisplayName = "Armored Skeleton",
+			Health = 110,
+			WalkSpeed = 12,
+			Damage = 16,
+			AttackRange = 7,
+			AttackWindup = 0.55,
+			AttackCooldown = 1.5,
+			DetectRange = 38,
+			LeashRange = 70,
+			Gold = 18,
+			LootChance = 0.7,
+			Color = Color3.fromRGB(240, 240, 236),
+			BodySize = Vector3.new(2.2, 3.3, 1.1),
+			HeadColor = Color3.fromRGB(255, 255, 252),
+		},
+		ArmoredSkeletonGunner = {
+			Species = "Skeleton",
+			Level = 2,
+			Height = 5.5,
+			Ranged = true,
+			DisplayName = "Armored Skeleton Gunner",
+			Health = 110,
+			WalkSpeed = 12,
+			Damage = 16,
+			AttackRange = 5,
+			AttackWindup = 0.45,
+			AttackCooldown = 1.4,
+			DetectRange = 38,
+			LeashRange = 70,
+			Gold = 18,
+			LootChance = 0.7,
+			Color = Color3.fromRGB(240, 240, 236),
+			BodySize = Vector3.new(2.2, 3.3, 1.1),
+			HeadColor = Color3.fromRGB(255, 255, 252),
+		},
+		FogCaptain = {
+			Species = "Skeleton",
+			Level = 3,
+			Height = 6.5,
+			DisplayName = "Fog Captain",
+			Health = 180,
+			WalkSpeed = 13,
+			Damage = 22,
+			AttackRange = 6,
+			AttackWindup = 0.45,
+			AttackCooldown = 1.2,
+			DetectRange = 38,
+			LeashRange = 70,
+			Gold = 30,
+			LootChance = 0.9,
+			Color = Color3.fromRGB(240, 240, 236),
+			BodySize = Vector3.new(2.6, 3.9, 1.3),
+			HeadColor = Color3.fromRGB(255, 255, 252),
+		},
+		FogCaptainArbalest = {
+			Species = "Skeleton",
+			Level = 3,
+			Height = 6.5,
+			Ranged = true,
+			DisplayName = "Fog Captain Arbalest",
+			Health = 180,
+			WalkSpeed = 12,
+			Damage = 22,
+			AttackRange = 6,
+			AttackWindup = 0.45,
+			AttackCooldown = 1.4,
+			DetectRange = 38,
+			LeashRange = 70,
+			Gold = 30,
+			LootChance = 0.9,
+			Color = Color3.fromRGB(240, 240, 236),
+			BodySize = Vector3.new(2.6, 3.9, 1.3),
+			HeadColor = Color3.fromRGB(255, 255, 252),
+		},
+		-- Miniboss: pulau Tipe 3, kadang di Final Siege (belum dipasang di pulau mana pun).
+		BoneWarden = {
+			Species = "Skeleton",
+			Level = 4,
+			Height = 8,
+			DisplayName = "Bone Warden",
+			Health = 900,
+			WalkSpeed = 11,
+			Damage = 30,
+			AttackRange = 9,
+			AttackWindup = 0.8,
+			AttackCooldown = 1.8,
+			DetectRange = 38,
+			LeashRange = 70,
+			Gold = 150,
+			LootChance = 1,
+			Color = Color3.fromRGB(240, 240, 236),
+			BodySize = Vector3.new(3.2, 4.8, 1.6),
+			HeadColor = Color3.fromRGB(255, 255, 252),
+			KnockTaken = 0.2,
+		},
 		-- Lambat, pukulan berat, sulit dipentalkan.
 		Drowned = {
+			Species = "Drowned",
+			Level = 1,
 			DisplayName = "Drowned",
 			Health = 60,
 			WalkSpeed = 9,
@@ -82,6 +211,8 @@ return {
 		},
 		-- Drowned tingkat sedang (vault World_and_Enemies 4.2). Greybox: hijau tua + pelat teritip pucat. Angka *(AI)*.
 		BarnacledDrowned = {
+			Species = "Drowned",
+			Level = 2,
 			DisplayName = "Barnacled Drowned",
 			Health = 110,
 			WalkSpeed = 9,
@@ -101,6 +232,8 @@ return {
 		},
 		-- Cepat, pukulan ringan dengan jeda lebih pendek.
 		Pirate = {
+			Species = "Pirate",
+			Level = 1,
 			DisplayName = "Pirate",
 			Health = 60,
 			WalkSpeed = 14,
@@ -118,6 +251,8 @@ return {
 		},
 		-- Pirate tingkat sedang (vault World_and_Enemies 4.2). Greybox: merah tua + pelat besi di badan & kepala.
 		Marauder = {
+			Species = "Pirate",
+			Level = 2,
 			DisplayName = "Marauder",
 			Health = 110,
 			WalkSpeed = 14,
@@ -191,7 +326,26 @@ return {
 		BeachRaid = { EnemyId = "Skeleton", Count = 4, Distance = 88, Spread = 5 }, -- tombol uji di panel DEV
 	},
 
+	-- Tempat melihat semua musuh sebagai patung + lapangan uji di sebelahnya (panel DEV "Enemy Gallery"; EnemyGalleryService).
+	Gallery = {
+		Origin = Vector3.new(-300, -320, -500), -- jauh di bawah laut, terpisah dari contoh pulau (WorldConfig.Showcase)
+		GroundSize = Vector3.new(170, 4, 150),
+		GroundColor = Color3.fromRGB(104, 112, 104),
+		PlinthColor = Color3.fromRGB(96, 92, 88),
+		PlinthSize = Vector3.new(8, 1, 8),
+		Spacing = 13, -- jarak antar patung (studs)
+		RowGap = 16, -- jarak antar baris (melee di depan, penembak di belakang)
+		RowZ = -30, -- baris terdepan dari pusat lantai; patung menghadap +Z ke titik datang
+		RowRise = 3, -- tiap baris di belakang lebih tinggi
+		ArrivalZ = 0,
+		LabelDistance = 120,
+		LabelPixels = 40, -- piksel per stud tulisan di alas
+		PlayerColor = Color3.fromRGB(140, 168, 189), -- boneka pembanding setinggi pemain
+	},
+
 	LandSpawn = {
+		-- Musuh bermodel R15: pusat HumanoidRootPart & tebalnya sebagai bagian dari Height (sendi: skeleton_kit.py).
+		RigRootRatio = 0.58494,
 		RespawnSeconds = 240, -- setelah mati
 		RespawnClearDistance = 90, -- hanya muncul lagi bila tidak ada pemain sedekat ini (studs)
 		ThinkInterval = 0.15, -- dtk antar keputusan AI

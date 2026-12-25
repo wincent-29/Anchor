@@ -113,6 +113,7 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model)
 		Route = if island:FindFirstChild("Layout") then Route.new() else nil,
 		Siege = island:GetAttribute("Kind") == "Fortress",
 		Home = point,
+		RootHeight = EnemyFactory.rootHeight(enemyId, definition),
 		Health = maxHealth,
 		MaxHealth = maxHealth,
 		Dead = false,

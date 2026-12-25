@@ -35,6 +35,7 @@ export type Enemy = {
 	Ground: BasePart,
 	Top: number, -- Y permukaan pulau
 	Home: Vector3,
+	RootHeight: number, -- tinggi pusat Root dari tanah
 	Health: number,
 	MaxHealth: number,
 	Dead: boolean,
@@ -172,9 +173,7 @@ end
 
 local function resetToHome(enemy: Enemy)
 	enemy.Root.AssemblyLinearVelocity = Vector3.zero
-	enemy.Model:PivotTo(
-		CFrame.new(enemy.Home + Vector3.new(0, enemy.Definition.BodySize.Y / 2 + LandSpawn.SpawnLift, 0))
-	)
+	enemy.Model:PivotTo(CFrame.new(enemy.Home + Vector3.new(0, enemy.RootHeight + LandSpawn.SpawnLift, 0)))
 	enemy.Target = nil
 	enemy.Returning = false
 	enemy.MoveGoal = nil
@@ -225,7 +224,7 @@ local function wander(enemy: Enemy, now: number)
 	local route, position = enemy.Route, enemy.Root.Position
 	if route and not enemy.Siege then
 		local home = enemy.Home
-		local drop = math.abs(position.Y - enemy.Definition.BodySize.Y / 2 - home.Y)
+		local drop = math.abs(position.Y - enemy.RootHeight - home.Y)
 		if flatDistance(position, home) > LandSpawn.WanderRadius * 1.5 or drop > LandSpawn.HomeHeight then
 			moveTo(enemy, Route.follow(route, position, home, now) or home, definition.WalkSpeed, now)
 			return

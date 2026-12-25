@@ -292,7 +292,13 @@ end
 local function grid(entries: { { any } })
 	local items: { GuiObject } = {}
 	for index, entry in entries do
-		table.insert(items, command(entry[1], entry[2], entry[3]))
+		local item = command(entry[1], entry[2], entry[3])
+		-- Nama panjang mengecil sendiri supaya tidak meluber ke kolom sebelah.
+		local limit = Instance.new("UITextSizeConstraint")
+		limit.MaxTextSize = item.TextSize
+		limit.Parent = item
+		item.TextScaled = true
+		table.insert(items, item)
 		if #items == 2 or index == #entries then
 			row(items)
 			items = {}
@@ -335,14 +341,35 @@ local function buildTools()
 	grid(entries)
 end
 
+-- Musuh darat per spesies, urut d1 -> d4. Muncul di depan pemain; galeri = semua musuh sebagai patung.
+local function buildEnemies()
+	header("ENEMIES (spawn in front of you)")
+	row({ command("Enemy Gallery", "EnemyGallery") })
+	local ids: { string } = {}
+	for enemyId in Config.Enemies.Land do
+		table.insert(ids, enemyId)
+	end
+	local land = Config.Enemies.Land
+	table.sort(ids, function(a, b)
+		local first, second = land[a], land[b]
+		if first.Species ~= second.Species then
+			return first.Species > second.Species -- Skeleton lebih dulu
+		elseif first.Level ~= second.Level then
+			return first.Level < second.Level
+		end
+		return a < b
+	end)
+	local entries: { { any } } = {}
+	for _, enemyId in ids do
+		local info = land[enemyId]
+		table.insert(entries, { `d{info.Level} {info.DisplayName}`, "SpawnEnemy", enemyId })
+	end
+	grid(entries)
+end
+
 local function buildCombat()
 	header("COMBAT")
-	local entries: { { any } } = {}
-	for enemyId, info in Config.Enemies.Land do
-		table.insert(entries, { `+ {info.DisplayName}`, "SpawnEnemy", enemyId })
-	end
-	table.insert(entries, { "+ Enemy Ship", "SpawnEnemyShip" })
-	grid(entries)
+	row({ command("+ Enemy Ship", "SpawnEnemyShip") })
 	local freeze = button("Freeze Enemies", function()
 		run("FreezeEnemies", Workspace:GetAttribute("DevEnemiesFrozen") ~= true)
 	end)
@@ -530,6 +557,7 @@ function DevPanelController:Start()
 	buildShowcase()
 	buildItems()
 	buildTools()
+	buildEnemies()
 	buildCombat()
 	buildFortress()
 	buildCrewAi()

@@ -26,6 +26,7 @@ local BeaconService = require(script.Parent.BeaconService)
 local CombatService = require(script.Parent.CombatService)
 local ContainerService = require(script.Parent.ContainerService)
 local CrewAiService = require(script.Parent.CrewAiService)
+local EnemyGalleryService = require(script.Parent.EnemyGalleryService)
 local EnemyService = require(script.Parent.EnemyService)
 local EnemyShipService = require(script.Parent.EnemyShipService)
 local FortBuildService = require(script.Parent.FortBuildService)
@@ -228,6 +229,13 @@ local function landUnder(position: Vector3): Model?
 		local ground = model.PrimaryPart :: BasePart
 		if (ground.Position - position).Magnitude < ground.Size.Magnitude then
 			return model
+		end
+	end
+	local gallery = EnemyGalleryService:GetLand()
+	if gallery then
+		local ground = gallery.PrimaryPart :: BasePart
+		if (ground.Position - position).Magnitude < ground.Size.Magnitude then
+			return gallery
 		end
 	end
 	return islandUnder(position, true)
@@ -476,6 +484,9 @@ local HANDLERS: { [string]: ActionServer.Handler } = {
 			return false, "Invalid"
 		end
 		return teleport(player, arrival)
+	end,
+	EnemyGallery = function(player)
+		return teleport(player, EnemyGalleryService:Open())
 	end,
 	SpawnEnemy = function(player, enemyId)
 		local root = CharacterCheck.aliveRoot(player)

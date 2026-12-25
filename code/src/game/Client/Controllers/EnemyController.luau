@@ -1,7 +1,8 @@
 --!strict
 -- EnemyController: tampilan musuh di klien.
 --  * Matikan prediksi fisika untuk model bertag "Enemy" / "EnemyShip" (server satu-satunya kebenaran; tanpa getar).
---  * Part "Body" musuh darat memerah selama Attribute "Attacking" = true (ancang-ancang pukulan).
+--  * Selama Attribute "Attacking" = true (ancang-ancang pukulan) Part "Body" greybox menguning; musuh bermodel
+--    memakai garis tepi (Highlight) sampai animasinya ada.
 --  * Pesan GameNotify { Type = "EnemyDefeated", Name, Gold } lewat Ui/Feed.
 
 local CollectionService = game:GetService("CollectionService")
@@ -15,6 +16,7 @@ local Feed = require(script.Parent.Parent.Ui.Feed)
 local LAND_TAG = "Enemy"
 local SHIP_TAG = "EnemyShip"
 local WARN_COLOR = Color3.fromRGB(255, 196, 40) -- kuning: harus beda dari warna semua jenis musuh (Pirate merah)
+local WARN_FILL = 0.65 -- tembus pandang isi Highlight
 local GAIN_COLOR = Color3.fromRGB(255, 214, 110)
 
 local EnemyController = {}
@@ -36,10 +38,33 @@ local function disablePrediction(model: Instance)
 	end
 end
 
+local function watchRig(model: Instance)
+	local mark: Highlight? = nil
+	model:GetAttributeChangedSignal("Attacking"):Connect(function()
+		if mark then
+			mark:Destroy()
+			mark = nil
+		end
+		if model:GetAttribute("Attacking") == true then
+			local highlight = Instance.new("Highlight")
+			highlight.DepthMode = Enum.HighlightDepthMode.Occluded
+			highlight.FillColor = WARN_COLOR
+			highlight.FillTransparency = WARN_FILL
+			highlight.OutlineColor = WARN_COLOR
+			highlight.Parent = model
+			mark = highlight
+		end
+	end)
+end
+
 -- Warna asli Body disimpan agar bisa dipulihkan.
 local function watchAttack(model: Instance)
-	local body = model:WaitForChild("Body", 10)
+	if not model:WaitForChild("HumanoidRootPart", 10) then
+		return
+	end
+	local body = model:FindFirstChild("Body")
 	if not body or not body:IsA("BasePart") then
+		watchRig(model)
 		return
 	end
 	local original = body.Color

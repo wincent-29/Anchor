@@ -4,6 +4,15 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-25 — Shipbreaker Yard & Lighthouse Point Rev 3 (Teknik Denah Rumit)
+- **Tipe:** revisi denah + model 3D, menunggu penilaian user (baru: `source/cliff_kit.py`, `tools/island_floors.py`, `Plans/{ShipbreakerYard,LighthousePoint}OldPlan`; diubah: kedua Plan, skrip denah & `island_extra_*`-nya, `IslandPlansConfig` (`CliffFrom`, `Core.Cliff`), `PlanCore`, `IslandLayout`, `WorldConfig`, `IslandContentConfig`, `island_kit.py`). ID aset: [[Asset_Pipeline]].
+- **Keputusan user:** dua pulau Tipe 2 direvisi dengan teknik Corsair's Hollow, performa diutamakan; dikerjakan dua agen paralel.
+- **Isi *(AI)*:** Shipbreaker Yard = tiga bukit batu (15,4–16,8 stud) menutupi galangan, musuh kabut keluar dari selanya. Lighthouse Point = puncak 12,6 → 24 stud, tebing, dan lorong berlentera di bawah bukit sebagai jalan kedua pembawa api (±315 stud, lewat puncak ±450). Titik yang berubah tinggi: [[Island_Quests]] 5.1.
+- **Beban:** 83.379 → 83.090 dan 86.297 → 86.170 segitiga; total dengan tanaman Lighthouse Point 412 → 245 ribu setelah **pohon birch ringan dipasang (disetujui user 2026-12-25**, ±separuh segitiga, `previews/BirchTreesLight_compare.jpg`); Amber Meadow ikut memakainya.
+- **Pembanding:** versi lama ada di showcase sebagai `... (old)`; gambar: `previews/Island*_compare.jpg`. Hapus Plan, entri `_Old`, dan modelnya setelah user memilih.
+- **Bug fix:** peti C16 Shipbreaker Yard muncul di atas tumpukan kayu; garis inti pucat di bawah bibir rumput tebing (juga Corsair's Hollow).
+- **Teruji (Play 1 pemain):** sapuan jalur AI per 5 stud di kedua pulau (sisa hanya atap, tiang Beacon, batang pohon, dan dua titik lereng curam); musuh mengejar menembus lorong, naik ke puncak, Lookout Hill, dan Gull Rock; 0 permukaan bertumpuk; 60 FPS di PC. **Belum:** HP, 2+ pemain, misi, kapal bersandar. Tekstur Birch yang putih diperbaiki ([[Bugs]] BUG-012).
+
 ## 2026-12-24 — Corsair's Hollow: Pulau Berlaguna Pertama
 - **Tipe:** denah + model 3D + fondasi kode, menunggu penilaian user (baru: `Plans/CorsairsHollowPlan`, `Plans/CorsairsHollowCoast`, `tools/island_corsairs_hollow.py`, `source/island_extra_CorsairsHollow.py`, `source/island_foot_hollow.py`, `generators/IslandFootHollow.luau`; diubah: `IslandPlansConfig` (`Hollow`, `Coasts`), `WorldConfig`, `IslandContentConfig`, `IslandLayout`, `Seabed`, `WorldService`, `ShowcaseService`, `LandBrain`, `ShoreFoam`, `island_model.py`). ID aset: [[Asset_Pipeline]].
 - **Keputusan user:** meniru rasa Thieves' Haven dengan gaya pulau kita, langsung dimodelkan. "Tanpa depan & belakang" = tidak boleh terasa ada sisi yang benar untuk didatangi; laguna boleh ([[Island_SOP]] 1 & 2.4).

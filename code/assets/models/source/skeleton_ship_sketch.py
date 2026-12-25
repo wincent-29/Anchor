@@ -3,37 +3,12 @@
 # y = 0 di garis air, haluan = -z. Acuan: vault/References/Ref_Ship_Brig_Beam_Reach.md (lambung & buritan melengkung, layar beam reach).
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sketch_kit import *
-import random
+from skeleton_ship_shape import *
 COL.update(wood=(.17, .125, .10), plank=(.27, .21, .16), dark=(.075, .058, .055), void=(.012, .014, .02), navy=(.075, .15, .25), glow=(.25, .80, 1.), aura=(.085, .30, .40), bone=(.74, .68, .54))
 mat('glow').node_tree.nodes['Color Ramp'].color_ramp.elements[0].color = (*COL['glow'], 1)
 
-PROF = [(0, .03), (.07, .34), (.18, .62), (.32, .84), (.46, .97), (.58, 1.), (.76, .97), (1., .88)]   # perut lambung lalu menyempit ke atas
-NB, NT = 16, 48
-clamp = lambda x: max(0., min(1., x))
-def width(b):
-    for (p, u), (q, v) in zip(PROF, PROF[1:]):
-        if b <= q: return u + (v - u) * (b - p) / (q - p)
-    return PROF[-1][1]
-class Ship:
-    def __init__(s, **k): s.__dict__.update(k); s.r = random.Random(s.seed)
-    def z(s, t): return (t - .5) * s.L
-    def half(s, t): return s.W * math.sin(min(t / .40, 1) * math.pi / 2) ** .72 * (1 - .32 * clamp((t - .55) / .45) ** 1.8)
-    def keel(s, t):   # haluan melengkung naik; buritan terangkat keluar dari air
-        return -s.draft + (s.draft + .30 * s.D) * clamp((.25 - t) / .25) ** 2.3 + (s.draft + .34 * s.D) * clamp((t - .76) / .24) ** 1.7
-    def top(s, t): return s.D + s.rail + s.rise * clamp((.42 - t) / .42) ** 1.7 + s.stern * clamp((t - .48) / .52) ** 1.9
-    def P(s, t, b, side, out=0.):
-        u = clamp((t - .70) / .30); w = s.half(t) * width(min(b, 1)) ** (1 + .9 * clamp((.3 - t) / .3) + 1.1 * u); k = s.keel(t)
-        z = s.z(t) - s.rb * clamp((.22 - t) / .22) ** 1.3 * clamp(b) ** 1.7 + s.rs * clamp((t - .80) / .20) ** 1.4 * clamp((b - .1) / .9) ** 1.2
-        return (side * (w + out), k + (s.top(t) - k) * b, z)
-    def b(s, t, y): return (y - s.keel(t)) / (s.top(t) - s.keel(t))
-    def ch(s, t):   # tinggi dinding geladak belakang: naik dalam lengkung, bukan kotak
-        return s.hq * (.18 + .82 * math.sin(clamp((t - s.tq) / (.34 * (1 - s.tq))) * math.pi / 2)) if s.hq and t >= s.tq - 1e-6 else 0
-    def C(s, t, f, side, out=0.):   # titik di dinding geladak belakang, f = 0..1
-        x, y, z = s.P(t, 1, 1); h = s.ch(t); return (side * (x * (1 - .07 * f) + out), y + h * f, z + s.hq * .42 * f * clamp((t - .80) / .20) ** 1.4)
-    def edge(s, t, y):   # (setengah lebar, z) kulit kapal pada ketinggian y
-        b = s.b(t, y)
-        if b <= 1 or not s.ch(t): x, _, z = s.P(t, clamp(b), 1); return x, z
-        x, _, z = s.C(t, clamp((y - s.top(t)) / s.ch(t)), 1); return x, z
+NT = 48
+class Ship(Shape):
     # ---- lambung
     def shell(s):
         for side in (-1, 1):
@@ -55,7 +30,7 @@ class Ship:
                 mark(mesh(vs, [(i * 3 + j, i * 3 + 3 + j, i * 3 + 4 + j, i * 3 + 1 + j) for i in range(n) for j in (0, 1)], 'plank', True, .4))
                 for i in range(n): beam(vs[i * 3 + 2], vs[i * 3 + 5], .8, .45, 'dark'); beam(vs[i * 3], vs[i * 3 + 3], .6, .4, 'dark')
         # buritan: cembung ke belakang dan miring keluar
-        rows = [s.P(1, j / NB, 1) for j in range(NB + 1)] + ([s.C(1, f, 1) for f in (.5, 1)] if s.hq else []); s.rows = rows
+        rows = s.sternrows()
         K = 8; vs = [s.S((2 * i / K - 1) * x, y) for x, y, z in rows for i in range(K + 1)]
         mesh(vs, [(j * (K + 1) + i, j * (K + 1) + i + 1, j * (K + 1) + K + 2 + i, j * (K + 1) + K + 1 + i) for j in range(len(rows) - 1) for i in range(K)], 'wood', True, .35)
         for y in s.sternlines(): s.sternbeam(y, .55, .42)
@@ -65,12 +40,6 @@ class Ship:
         for p, q in zip(pts, pts[1:]): beam(p, q, .85, .95, 'dark')
         sk = [(0, -s.draft, s.z(.74))] + [(0, s.keel(.74 + .175 * i / 8) + .2, s.z(.74 + .175 * i / 8)) for i in range(9)] + [(0, -s.draft, s.z(.915))]; mesh(sk, [tuple(range(len(sk)))], 'wood', False, .8)
         y1 = s.keel(.955) + .4; r = [(0, -s.draft, s.z(.917)), (0, y1, s.z(.917)), (0, y1, s.z(.965)), (0, -s.draft * .3, s.z(.975)), (0, -s.draft, s.z(.985))]; mesh(r, [tuple(range(5))], 'dark', False, .55)
-    def S(s, x, y, out=0.):   # titik di permukaan buritan
-        R = s.rows; y = max(R[0][1], min(R[-1][1], y))
-        for p, q in zip(R, R[1:]):
-            if y <= q[1]: f = (y - p[1]) / max(1e-6, q[1] - p[1]); w = p[0] + (q[0] - p[0]) * f; z = p[2] + (q[2] - p[2]) * f; break
-        return (x, y, z + out + w * .17 * (1 - (x / max(w, .01)) ** 2))
-    def sw(s, y): R = s.rows; return next((p[0] + (q[0] - p[0]) * (y - p[1]) / max(1e-6, q[1] - p[1]) for p, q in zip(R, R[1:]) if p[1] <= y <= q[1] + 1e-6), R[-1][0])
     def sternlines(s): return [s.rows[-1][1]] + ([s.top(1)] if s.hq else []) + [s.top(1) - s.rail - .5]
     def sternbeam(s, y, w, h):
         x = s.sw(y)
@@ -165,8 +134,6 @@ class Ship:
     def bowsprit(s, l, up, k):
         x, y, z = s.P(0, 1, 0); p = V((0, y - .2, z + l * .22)); q = V((0, y + up, z - l)); s.tip = q; s.nose = V((0, y, z)); cyl(p, q, k * .55, 'plank', 10, k * .28)
         for f in (.42, .72): c = p + (q - p) * f; d = (q - p).normalized() * .22; cyl(c - d, c + d, k * .62, 'iron', 10)
-    def stem(s, y, out=0.):   # titik di garis linggi pada ketinggian y
-        b = clamp(s.b(0, y)); return V((0, y, s.P(0, b, 0)[2] - out))
     def beak(s, k, m='dark'):   # linggi melengkung ke depan lalu bergelung, menopang tiang haluan
         y = s.nose.y; ps = [s.stem(y - 5.2 * k, .1), s.stem(y - 4. * k, .5 * k), s.stem(y - 3. * k, 1.5 * k)]; o = ps[-1]
         ps += [o + V((0, a * k, b * k)) for a, b in ((.75, -1.25), (1.6, -2.1), (2.3, -2.2), (2.45, -1.65), (2.0, -1.35))]
@@ -206,14 +173,14 @@ def jibs(s, t, tops, back, belly):   # layar segitiga depan, berjajar terpisah d
         clew = V((1.2, foot.y + (y - foot.y) * .03, foot.z + (z - foot.z) * (.72 if n > 1 else .80))); s.side(head, foot, head + V((0, -.3, .25)), clew, belly, holes=i % 2, tear=.11)
 
 # ================= d1 SLOOP: 1 tiang
-A = Ship(seed=4, L=30, W=5, D=4.4, rail=2., draft=3.4, rise=2.2, stern=2., rb=2.4, rs=2.6, hq=0, tq=1, aura=False, inner=(.30, .345, .39), holes={1: [(6, .29, .37), (7, .27, .42), (8, .31, .40)], -1: [(7, .56, .66), (8, .54, .62)]})
+A = Ship(**SPEC['A'], aura=False, inner=(.30, .345, .39), holes={1: [(6, .29, .37), (7, .27, .42), (8, .31, .40)], -1: [(7, .56, .66), (8, .54, .62)]})
 grp('A'); A.shell(); A.deck(A.D, .05, 1); [A.port(t, A.D + .55, .78) for t in (.50, .69)]; A.mast(.42, 29, .62); A.patch(1, .60, .42, 2, 1.8); A.patch(-1, .40, .46, 2, 1.8)
 A.bowsprit(8.5, 3.4, .75); A.beak(.62); A.windows(A.top(1) - 1.5, 2, 1.2, 1.1); sternlamp(A, .75); wheel(A.D, A.z(.88), .9); A.shroud(.42, 20, .04); A.flag(.42, 26.6, .7)
 grp('As'); A.square(.42, 26, 5.2, 7.5, 10, 1.3, tear=.25, holes=1); A.square(.42, 20, 9.6, 10.5, 12.5, 2.2); jibs(A, .42, (22,), .22, 2.2)
 grp('Ac'); crew(-1.2, A.D, A.z(.86)); crew(1.4, A.D, A.z(.27), .4)
 
 # ================= d2 BRIGANTINE: 2 tiang, layar samping besar di belakang
-C = Ship(seed=11, L=44, W=7, D=5.8, rail=2.4, draft=4.8, rise=3., stern=2.8, rb=3.6, rs=3.6, hq=2.6, tq=.74, aura=False, inner=(.50, .54, .58), holes={1: [(6, .51, .56), (7, .48, .60), (8, .50, .57)], -1: [(7, .52, .62), (8, .50, .58)]})
+C = Ship(**SPEC['C'], aura=False, inner=(.50, .54, .58), holes={1: [(6, .51, .56), (7, .48, .60), (8, .50, .57)], -1: [(7, .52, .62), (8, .50, .58)]})
 grp('C'); C.shell(); C.deck(C.D, .05, .74); QC = C.top(.80) + .5; C.deck(QC, .74, 1); C.bulkhead(.74, C.D, QC); [C.port(t, C.D + .5, .9) for t in (.42, .545, .67)]
 for t_, h_ in ((.17, 1.6), (.235, 1.9), (.30, 1.6)):
     for g_ in (-1, 1): C.rib(t_, g_, .12, 1.0, .42, .7, h_)
@@ -224,7 +191,7 @@ z_ = C.z(.62); C.side((0, 26.5, z_ + .9), (0, QC + 5.4, z_ + .9), (1.2, 32.5, z_
 grp('Cc'); crew(-1.5, QC, C.z(.865), 0, True); crew(2.4, C.D, C.z(.46), .5); crew(-2.6, C.D, C.z(.56), -.6)
 
 # ================= d3 GALLEON: 3 tiang, celah cahaya samar
-G = Ship(seed=23, L=60, W=9, D=7.8, rail=2.6, draft=6.2, rise=3.8, stern=4., rb=5., rs=5., hq=4.4, tq=.70, aura=True, inner=(), holes={1: [(8, .335, .40), (9, .44, .50), (7, .47, .52)], -1: [(8, .42, .48), (9, .34, .39), (7, .52, .56)]})
+G = Ship(**SPEC['G'], aura=True, inner=(), holes={1: [(8, .335, .40), (9, .44, .50), (7, .47, .52)], -1: [(8, .42, .48), (9, .34, .39), (7, .52, .56)]})
 grp('G'); G.shell(); G.deck(G.D, .05, .70); QG = G.top(.76) + 1.8; G.deck(QG, .70, 1); G.bulkhead(.70, G.D, QG); [G.port(t, G.D - 1.7, .98) for t in (.555, .635, .715, .795, .87)]
 for i_, t_ in enumerate((.16, .22, .28, .34, .40)):
     for g_ in (-1, 1): G.rib(t_, g_, .10, 1.0, .48, .85, (1.8, 2.2, 2.4, 2.2, 1.8)[i_])
@@ -238,7 +205,7 @@ jibs(G, .25, (39, 32, 25), .15, 3.2); z_, y_ = G.z(.79), G.z(.51); G.side((0, 34
 grp('Gc'); crew(-1.8, QG, G.z(.885), 0, True); crew(3.6, G.D, G.z(.43), .6); crew(-3.6, G.D, G.z(.36), -.5); crew(2.6, G.D, G.z(.6), .4)
 
 # ================= d4 MAN O' WAR: 4 tiang, dua geladak meriam
-M = Ship(seed=37, L=80, W=11.5, D=11, rail=2.8, draft=7.6, rise=5., stern=5.4, rb=6.5, rs=6.8, hq=6., tq=.68, aura=True, inner=(), holes={1: [(7, .33, .385), (8, .41, .475), (7, .50, .55), (8, .27, .31), (6, .43, .48)], -1: [(7, .40, .46), (8, .32, .37), (7, .52, .57), (8, .48, .53), (6, .35, .39)]})
+M = Ship(**SPEC['M'], aura=True, inner=(), holes={1: [(7, .33, .385), (8, .41, .475), (7, .50, .55), (8, .27, .31), (6, .43, .48)], -1: [(7, .40, .46), (8, .32, .37), (7, .52, .57), (8, .48, .53), (6, .35, .39)]})
 grp('M'); M.shell(); M.deck(M.D, .05, .68); QM = M.top(.74) + 2.8; M.deck(QM, .68, 1); M.bulkhead(.68, M.D, QM)
 for t in (.585, .655, .725, .795): M.port(t, M.D - 4.6, 1.05)
 for t in (.62, .69, .76): M.port(t, M.D - 1.1, .95)

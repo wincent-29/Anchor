@@ -12,7 +12,8 @@
 
 ## Gaya kapal musuh (revisi user 2026-12-26)
 - Tingkat = **jumlah tiang** (d1–d4 = 1–4). Layar samping & layar segitiga tidak dihitung.
-- **Kepala tengkorak ditolak:** terlalu sering dipakai, berulang, dan letaknya di haluan janggal.
+- **Kepala tengkorak hanya di haluan d3–d4**, dan letaknya harus jelas (bertumpu di linggi, di bawah tiang haluan). Dipakai di semua tingkat atau menempel janggal = ditolak.
 - **Buritan wajib melengkung**, bukan kotak tegak.
-- **Aura d3 harus samar**, bukan lubang besar bercahaya.
+- **Inti kabut:** d3 kecil & redup; d4 besar, seperti Galleon sketsa rev 1 (kristal menyala di balik rusuk).
+- **Jendela buritan = satu jendela besar**, jangan dipisah-pisah.
 - **Lentera sedikit:** 3 buah di d3 dinilai kebanyakan.

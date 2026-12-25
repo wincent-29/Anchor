@@ -5,6 +5,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-26 — Kapal Skeleton d1–d4 Bermodel (Blender)
+- **Tipe:** model 3D, menunggu persetujuan user; **belum diunggah & belum di game** (baru: `SkeletonShip_d1..d4.{blend,glb}`, `source/skeleton_ship{,_kit,_shape,_tex}.py`, `textures_skeleton_ship/`, `previews/SkeletonShips{,_detail}.jpg`; diubah: `source/skeleton_ship_sketch.py` memakai bentuk dari `skeleton_ship_shape.py`).
+- **Keputusan user:** tingkat = jumlah tiang; kepala haluan kembali hanya di d3–d4 dengan letak jelas; satu jendela besar di buritan; inti kabut d3 redup, d4 seperti Galleon rev 1.
+- **Isi *(AI)*:** 30 / 44 / 60 / 80 stud, 16.430 / 23.082 / 33.386 / 41.758 segitiga, mesh terbesar 16.532. Kepala haluan = kepala Skeleton d1 & d4 yang sudah disetujui. Awak tidak ikut di `.glb`, titiknya di `_slots.json`.
+- **Teruji (Blender):** 0 permukaan bertumpuk; cek tembus pandang lolos (0–5 temuan dari ±50 ribu pandangan). **Belum:** tampilan & performa di Studio, HP, perbandingan skala dengan kapal pemain di game.
+
 ## 2026-12-25 — Drowned Rev 2 (Gaya Arcane Odyssey) + Fix Tekstur/TexturePack (Skeleton tetap Rev 1)
 - **Tipe:** perombakan model 3D + perbaikan tekstur, **disetujui user 2026-12-26** (dirombak: `source/drowned_{tex,kit,d1,d2,d3,d4}.py`, `textures_drowned/`, `generators/EnemyRigs.luau`, `previews/Drowned_models.jpg`). ID aset: [[Asset_Pipeline]].
 - **Keputusan user (2026-12-26):** **Drowned rev 2 & Pirate rev 5 disetujui** (gaya blocky *Arcane Odyssey*), sedangkan **Skeleton dikembalikan ke rev 1** (model awal lebih cocok).
@@ -30,13 +36,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Keputusan user:** d3 = Fog Captain dari gambar user (6,5 stud), d2 halberd, d4 claymore menyala dua tangan, rig R15, 3 fase (ini fase 1). Rincian: [[World_and_Enemies]] 4.2.
 - **Isi:** 7 musuh (4 melee, 3 ranged), badan 5.734 / 5.976 / 7.492 / 9.972 segitiga. Panel DEV (`F2`) bagian `ENEMIES`: tombol spawn per tingkat dan `Enemy Gallery` (semua musuh jadi patung berlabel + pembanding setinggi pemain + lapangan uji).
 - **Teruji (Play 1 pemain):** ketujuhnya muncul, berdiri pas di tanah, mengejar, memberi aba-aba, dan bisa dimatikan; 0 permukaan bertumpuk. **Belum:** HP, 2+ pemain, di pulau. Ranged belum menembak dan semuanya masih diam posenya (fase 2 & 3).
-
-## 2026-12-25 — Shipbreaker Yard & Lighthouse Point Rev 3 (Teknik Denah Rumit)
-- **Tipe:** revisi denah + model 3D, menunggu penilaian user (baru: `source/cliff_kit.py`, `tools/island_floors.py`, `Plans/{ShipbreakerYard,LighthousePoint}OldPlan`; diubah: kedua Plan, skrip denah & `island_extra_*`-nya, `IslandPlansConfig` (`CliffFrom`, `Core.Cliff`), `PlanCore`, `IslandLayout`, `WorldConfig`, `IslandContentConfig`, `island_kit.py`). ID aset: [[Asset_Pipeline]].
-- **Keputusan user:** dua pulau Tipe 2 direvisi dengan teknik Corsair's Hollow, performa diutamakan; dikerjakan dua agen paralel.
-- **Isi *(AI)*:** Shipbreaker Yard = tiga bukit batu (15,4–16,8 stud) menutupi galangan, musuh kabut keluar dari selanya. Lighthouse Point = puncak 12,6 → 24 stud, tebing, dan lorong berlentera di bawah bukit sebagai jalan kedua pembawa api (±315 stud, lewat puncak ±450). Titik yang berubah tinggi: [[Island_Quests]] 5.1.
-- **Beban:** 83.379 → 83.090 dan 86.297 → 86.170 segitiga; total dengan tanaman Lighthouse Point 412 → 245 ribu setelah **pohon birch ringan dipasang (disetujui user 2026-12-25**, ±separuh segitiga, `previews/BirchTreesLight_compare.jpg`); Amber Meadow ikut memakainya.
-- **Pembanding:** versi lama ada di showcase sebagai `... (old)`; gambar: `previews/Island*_compare.jpg`. Hapus Plan, entri `_Old`, dan modelnya setelah user memilih.
-- **Bug fix:** peti C16 Shipbreaker Yard muncul di atas tumpukan kayu; garis inti pucat di bawah bibir rumput tebing (juga Corsair's Hollow).
-- **Teruji (Play 1 pemain):** sapuan jalur AI per 5 stud di kedua pulau (sisa hanya atap, tiang Beacon, batang pohon, dan dua titik lereng curam); musuh mengejar menembus lorong, naik ke puncak, Lookout Hill, dan Gull Rock; 0 permukaan bertumpuk; 60 FPS di PC. **Belum:** HP, 2+ pemain, misi, kapal bersandar. Tekstur Birch yang putih diperbaiki ([[Bugs]] BUG-012).
-

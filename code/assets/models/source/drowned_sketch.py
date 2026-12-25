@@ -6,9 +6,9 @@ RIG_H = 5.457
 ALT = ('serpent', 'saw', 'bell')   # pilihan senjata d4
 TIERS = dict(d1=5.0, d2=5.5, d3=6.5, d4=8.0)
 GAP = dict(man=11.4, d1=7.0, d2=1.8, d3=-5.2, d4=-14.4)
-LEAN = dict(d1=13, d2=15, d3=8, d4=15)
-FAT = dict(d1=1.0, d2=1.14, d3=1.16, d4=1.32)
-COLORS = dict(skin=(.19, .32, .36), skind=(.10, .19, .23), dark=(.02, .03, .04), glow=(.30, .80, 1), kelp=(.09, .15, .04), kelpl=(.17, .22, .06), barn=(.62, .57, .46), coral=(.52, .17, .12), corall=(.62, .33, .20),
+LEAN = dict(d1=13, d2=15, d3=14, d4=15)
+FAT = dict(d1=1.0, d2=1.14, d3=.84, d4=1.32)
+COLORS = dict(abyss=(.075, .135, .22), abyssd=(.04, .075, .135), cloak=(.17, .075, .125), skin=(.19, .32, .36), skind=(.10, .19, .23), dark=(.02, .03, .04), glow=(.30, .80, 1), kelp=(.09, .15, .04), kelpl=(.17, .22, .06), barn=(.62, .57, .46), coral=(.52, .17, .12), corall=(.62, .33, .20),
               rust=(.30, .14, .07), iron=(.12, .14, .17), steel=(.30, .35, .39), brass=(.45, .27, .07), patina=(.13, .30, .25), wood=(.20, .11, .055), woodd=(.11, .065, .04), rope=(.45, .34, .19), canvas=(.17, .15, .11), cloth=(.26, .20, .13),
               shirt=(.42, .40, .33), coat=(.045, .10, .115), sail=(.40, .37, .28), shell=(.33, .11, .08), tooth=(.75, .70, .55), man=(.55, .66, .74))
 
@@ -92,15 +92,15 @@ def build():
         f = V(pole); f = (f - u * f.dot(u)).normalized(); x = (l1 * l1 + L * L - l2 * l2) / (2 * L); return a, a + u * x + f * math.sqrt(max(l1 * l1 - x * x, 0)), c, over
     # ---------- badan
     def body(f, t, grips, poles={}, skin='skin'):
-        k = FAT[t]; U, H, T = 'UpperTorso', 'Head', 'LowerTorso'; J = {}
-        f.loft([(2.55, 0, -.02, .66 * k, .50 * k), (2.85, 0, -.10, .76 * k, .62 * k), (3.2, 0, -.10, .80 * k, .64 * k), (3.65, 0, 0, .88 * k, .56 * k), (4.0, 0, .06, .92 * k, .50 * k), (4.22, 0, .08, .62 * k, .38 * k), (4.36, 0, .06, .30, .28)], 'canvas' if t == 'd3' else skin, U)
-        f.loft([(2.15, 0, 0, .56 * k, .40 * k), (2.4, 0, 0, .68 * k, .48 * k), (2.68, 0, -.02, .68 * k, .52 * k)], 'canvas' if t == 'd3' else 'coat' if t == 'd4' else 'cloth', T)
+        k = FAT[t]; U, H, T = 'UpperTorso', 'Head', 'LowerTorso'; J = {}; slim = t == 'd3'; skin = 'abyss' if slim else skin; web = 'abyssd' if slim else 'skind'; leg = dict(d3='woodd', d4='coat').get(t, 'cloth')
+        f.loft([(2.50, 0, 0, .44, .32), (2.85, 0, -.01, .47, .34), (3.2, 0, 0, .60, .42), (3.65, 0, .03, .78, .47), (4.0, 0, .07, .82, .42), (4.22, 0, .08, .52, .32), (4.36, 0, .06, .24, .24)] if slim else [(2.55, 0, -.02, .66 * k, .50 * k), (2.85, 0, -.10, .76 * k, .62 * k), (3.2, 0, -.10, .80 * k, .64 * k), (3.65, 0, 0, .88 * k, .56 * k), (4.0, 0, .06, .92 * k, .50 * k), (4.22, 0, .08, .62 * k, .38 * k), (4.36, 0, .06, .30, .28)], skin, U)
+        f.loft([(2.15, 0, 0, .56 * k, .40 * k), (2.4, 0, 0, .68 * k, .48 * k), (2.68, 0, -.02, .68 * k, .52 * k)], leg, T)
         if True:
             f.loft([(4.26, 0, -.12, .30, .32), (4.40, 0, -.10, .45, .46), (4.68, 0, -.04, .52, .53), (5.02, 0, .02, .50, .54), (5.28, 0, .04, .42, .47), (5.457, 0, .05, .18, .22)], skin, H)
             for x in (-1, 1):
                 f.beam((x * .22, 4.92, -.40), (x * .22, 4.92, -.565), .27, .19, 'dark', H); f.beam((x * .215, 4.905, -.5), (x * .215, 4.905, -.60), .15, .11, 'glow', H)
                 f.mesh([(x * .02, 5.00, -.53), (x * .44, 5.09, -.44), (x * .44, 5.20, -.36), (x * .02, 5.12, -.50), (x * .02, 4.97, -.68), (x * .42, 5.06, -.60), (x * .42, 5.15, -.50), (x * .02, 5.09, -.62)], [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], skin, H)   # alis tebal turun ke tengah
-                f.mesh([(x * .47, 4.62, .02), (x * .74, 4.52, .16), (x * .66, 4.74, .12), (x * .88, 4.86, .22), (x * .68, 4.95, .14), (x * .76, 5.16, .20), (x * .47, 5.02, .04)], [tuple(range(7))], 'skind', H, .05)   # sirip telinga
+                if not slim: f.mesh([(x * .47, 4.62, .02), (x * .74, 4.52, .16), (x * .66, 4.74, .12), (x * .88, 4.86, .22), (x * .68, 4.95, .14), (x * .76, 5.16, .20), (x * .47, 5.02, .04)], [tuple(range(7))], web, H, .05)   # sirip telinga
             f.mesh([(-.09, 4.72, -.54), (.09, 4.72, -.54), (.05, 4.96, -.52), (-.05, 4.96, -.52), (0, 4.71, -.70), (0, 4.94, -.60)], [(0, 1, 4), (0, 4, 5, 3), (1, 2, 5, 4), (2, 3, 5), (0, 3, 2, 1)], skin, H)
             f.beam((0, 4.55, -.40), (0, 4.55, -.575), .54, .15, 'dark', H); f.beam((0, 4.44, -.30), (0, 4.44, -.62), .60, .11, skin, H)
             for x, h in ((-.18, .12), (.19, .10), (.03, .06)): f.beam((x, 4.47, -.575), (x, 4.49 + h, -.575), .09, .06, 'tooth', H)
@@ -109,8 +109,8 @@ def build():
             for _ in range(8): s0, el, wr, over = ik(sh, g - fore * .30 * k ** .5, .80, .82, pole); fore = (wr - el).normalized()
             if over > .02: print('LEPAS', t, n, round(over, 2))
             J[n] = (s0, el, wr, g); A = n + 'arm'; q = el - s0
-            f.lathe(s0 + (s0 - el).normalized() * .12, el, [(-.12, .10 * k), (-.04, .22 * k), (.08, .31 * k), (.22, .335 * k), (.42, .30 * k), (.72, .22 * k), (q.length + .12, .21 * k)], 'canvas' if t == 'd3' else skin, A, 12)
-            f.lathe(el - fore * .12, wr, [(0, .14 * k), (.10, .22 * k), (.42, .31 * k), (.72, .27 * k), ((wr - el).length + .12, .20 * k)], 'canvas' if t == 'd3' else skin, A)
+            f.lathe(s0 + (s0 - el).normalized() * .12, el, [(-.12, .10 * k), (-.04, .22 * k), (.08, .31 * k), (.22, .335 * k), (.42, .30 * k), (.72, .22 * k), (q.length + .12, .21 * k)], skin, A, 12)
+            f.lathe(el - fore * .12, wr, [(0, .14 * k), (.10, .22 * k), (.42, .31 * k), (.72, .27 * k), ((wr - el).length + .12, .20 * k)], skin, A)
             if d:   # kepalan menggenggam
                 d = V(d).normalized(); up = (fore - d * fore.dot(d)); up = up.normalized() if up.length > .1 else V((0, 0, 1)); side = d.cross(up)
                 f.beam(wr - fore * .05, g + up * .02, .34 * k, .30 * k, skin, A, d)
@@ -118,16 +118,16 @@ def build():
                 f.beam(g - up * .10 + side * x * -.22 * k + d * -.05, g + up * .12 + side * x * -.22 * k + d * .26, .13 * k, .12 * k, skin, A)
             else:   # telapak berselaput
                 f.beam(wr - fore * .05, wr + fore * .28 * k, .36 * k, .20 * k, skin, A, (1, 0, 0)); z = V((0, 0, 1)); z = (z - fore * z.dot(fore)).normalized()
-                for i in range(4): b = wr + fore * .26 * k + z * (i - 1.5) * .105 * k; m = b + fore * .17 * k; f.beam(b, m, .10 * k, .11 * k, skin, A, z); f.beam(m, m + fore * .15 * k + V((-x * .08, 0, 0)), .08 * k, .09 * k, 'skind', A, z)
+                for i in range(4): b = wr + fore * .26 * k + z * (i - 1.5) * .105 * k; m = b + fore * .17 * k; f.beam(b, m, .10 * k, .11 * k, skin, A, z); f.beam(m, m + fore * .15 * k + V((-x * .08, 0, 0)), .08 * k, .09 * k, web, A, z)
                 b = wr + fore * .10 * k - z * .20 * k; f.beam(b, b + fore * .22 * k - z * .10 * k, .10 * k, .11 * k, skin, A)
         for n, x in (('R', 1), ('L', -1)):   # kaki pendek tebal, telapak lebar
             h = V((x * .40 * k, 2.3, 0)); an = V((x * .52 * k, .30, .16 if n == 'R' else -.16)); _, kn, an, _ = ik(h, an, 1.02, 1.04, (x * .25, 0, -1)); J[n + 'k'] = (h, kn, an); A = n + 'leg'
-            f.lathe(h, kn, [(0, .36 * k), (.4, .34 * k), ((kn - h).length, .25 * k)], 'canvas' if t == 'd3' else 'coat' if t == 'd4' else 'cloth', A); f.lathe(kn, an, [(0, .23 * k), (.35, .26 * k), ((an - kn).length, .17 * k)], skin, A)
+            f.lathe(h, kn, [(0, .36 * k), (.4, .34 * k), ((kn - h).length, .25 * k)], leg, A); f.lathe(kn, an, [(0, .23 * k), (.35, .26 * k), ((an - kn).length, .17 * k)], skin, A)
             if True:
                 f.beam(an + V((0, -.12, .24)), an + V((0, -.15, -.30)), .34 * k, .26, skin, A)
                 T3 = [an + V((x * .06 + (i - 1) * .25 * k, -.24, -.72 + .07 * abs(i - 1))) for i in range(3)]
                 for i, q in enumerate(T3): f.lathe(an + V(((i - 1) * .11 * k, -.17, -.22)), q, [(0, .11 * k), ((q - an).length * .75, .085 * k)], skin, A, 6)
-                f.mesh([an + V((-.17 * k, -.22, -.2)), an + V((.17 * k, -.22, -.2)), T3[2] + V((0, -.02, .12)), (T3[1] + T3[2]) / 2 + V((0, -.02, .22)), T3[1] + V((0, -.02, .1)), (T3[0] + T3[1]) / 2 + V((0, -.02, .22)), T3[0] + V((0, -.02, .12))], [tuple(range(7))], 'skind', A, .05)
+                f.mesh([an + V((-.17 * k, -.22, -.2)), an + V((.17 * k, -.22, -.2)), T3[2] + V((0, -.02, .12)), (T3[1] + T3[2]) / 2 + V((0, -.02, .22)), T3[1] + V((0, -.02, .1)), (T3[0] + T3[1]) / 2 + V((0, -.02, .22)), T3[0] + V((0, -.02, .12))], [tuple(range(7))], web, A, .05)
         return J
     def armfin(f, J, n, m='skind', k=1):   # sirip di belakang lengan bawah
         _, el, wr, _ = J[n]; a = wr - el; b = V((0, 0, 1)) if abs(a.normalized().z) < .8 else V((0, 1, 0)); b = (b - a.normalized() * b.dot(a.normalized())).normalized()
@@ -188,8 +188,13 @@ def build():
             f.rod(p(2.2), p(2.66), .13, 'rust', W, 8)
             for b, c, r in ((.62, .44, .13), (.50, .45, .09), (.74, .43, .08), (-.58, .45, .12), (-.70, .43, .08), (-.52, -.45, .12), (.60, -.45, .13), (.70, -.43, .08)): f.cone((p(L + .05 * (r > .1), b, c), s * (1 if c > 0 else -1)), r, r, 'barn')
             for b, r in ((.6, .13), (-.62, .12), (.72, .08)): f.cone((p(L + .45, b), d), r, r, 'barn')
-        if kind == 'halfanchor':   # d3: jangkar patah, satu lengan = kapak
-            f.rod(p(-1.25), p(2.75), .115, 'patina', W, 8); ring(-1.46, .22, .06, 'brass'); grip(-1.05, .35, .15); f.rod(p(.52), p(.72), .19, 'brass', W, 8); f.rod(p(1.75), p(1.92), .17, 'brass', W, 8); anchor(2.75, 1.15, .15, 'patina', fl=.46, top=74, broken=(-1,)); crust([(1.3, .10, 0, .09), (1.45, 0, -.10, .08), (2.3, -.12, 0, .11), (2.2, 0, .12, .08)])
+        if kind == 'scythe':   # d3: lengan jangkar patah diikat ke gagang kayu apung = sabit
+            f.tube([p(-1.75, .03), p(-.9, -.03), p(0, 0), p(1.1, .05), p(2.1, 0), p(2.95, 0)], [.075, .085, .085, .085, .09, .075], 'wood', W, 8); grip(-1.0, .32, .115)
+            plate([(3.02, -.34), (3.20, .05), (3.16, .60), (2.95, 1.15), (2.58, 1.62), (2.02, 1.98), (2.30, 1.52), (2.52, 1.05), (2.64, .58), (2.62, .05), (2.70, -.34)], .13, 'rust'); plate([(3.06, .10), (3.03, .58), (2.84, 1.08), (2.50, 1.50), (2.72, 1.08), (2.84, .58), (2.84, .10)], .19, 'iron')
+            plate([(2.78, 1.36), (3.02, 1.74), (2.52, 1.66)], .12, 'rust')   # kait telapak jangkar
+            for a in (2.50, 2.62, 2.74, 2.86): f.rod(p(a - .05, -.03), p(a + .05, .03), .165, 'rope', W, 8)
+            f.tube([p(2.48, -.12), p(3.0, .16)], .05, 'rope', W, 5); f.tube([p(3.0, -.14), p(2.5, .16)], .05, 'rope', W, 5); crust([(3.02, -.02, .14, .09), (2.9, .2, -.14, .08)])
+            for a, b, l in ((2.45, -.10, .8), (2.55, .10, .55), (2.70, 1.1, .5)): f.ribbon([p(a, b) + V((.05 * math.sin(i * 1.8 + a), -l * i / 5, -.06)) for i in range(6)], [V((0, 0, -1))] * 6, .12, 'kelp')
         def sect(R, m, n=8):   # potongan sepanjang senjata: (a, b bawah, b atas, setengah lebar)
             f.rings([[p(a, (lo + hi) / 2 + (hi - lo) / 2 * math.sin(t), w * math.copysign(abs(math.cos(t)) ** .7, math.cos(t))) for t in [2 * math.pi * (i + .5) / n for i in range(n)]] for a, lo, hi, w in R], m, W)
         def spike(q, u, L, r, m): f.lathe(q - u * .04, q + u * L, [(0, r), (L * .55, r * .62), (L + .04, r * .08)], m, W, 6)
@@ -242,12 +247,12 @@ def build():
             if t < 3: f.tube([p(-1.95) + V((0, -.02, 0)), p(-2.0) + V((.1, -.35, .02)), p(-1.8) + V((.16, -.75, .05)), p(-1.5) + V((.1, -1.0, .1))], .035, 'rope', W, 5)
     def plate_(f, p, a, c, W): f.mesh([p(a + u, b, c * 1.02) for u, b in ((-.08, 0), (0, .07), (.08, 0), (0, -.07))], [(0, 1, 2, 3)], 'glow', W, .03)
     # ---------- pose
-    HOLD = dict(d1=dict(kind='kedge', rh=(1.30, 2.45, -1.05), d=(.34, .86, -.42), e=(1, -.3, .15)), d2=dict(kind='maul', rh=(.62, 3.10, -1.36), d=(.52, .80, -.20), e=(.82, -.5, 0), off=-.78, pole=(-1, -.1, -.1)), d3=dict(kind='halfanchor', rh=(.95, 2.72, -1.05), d=(.80, -.42, -.22), e=(-.4, -.9, 0), off=-.95), d4=dict(kind='serpent', rh=(1.0, 2.80, -1.22), d=(.82, -.36, -.20), e=(.4, .9, 0), off=-.90))
+    HOLD = dict(d1=dict(kind='kedge', rh=(1.30, 2.45, -1.05), d=(.34, .86, -.42), e=(1, -.3, .15)), d2=dict(kind='maul', rh=(.62, 3.10, -1.36), d=(.52, .80, -.20), e=(.82, -.5, 0), off=-.78, pole=(-1, -.1, -.1)), d3=dict(kind='scythe', rh=(.46, 3.02, -1.12), d=(.56, .80, -.20), e=(.82, -.56, 0), off=-.78, pole=(-1, -.2, .1)), d4=dict(kind='serpent', rh=(1.0, 2.80, -1.22), d=(.82, -.36, -.20), e=(.4, .9, 0), off=-.90))
     def figure(t, ox=0, mode='hold', kind=None):   # mode: hold / bare / throw
         f = Fig(TIERS[t], ox, LEAN[t]); k = FAT[t]; h = HOLD[t]; U, H, T = 'UpperTorso', 'Head', 'LowerTorso'; poles = {}; w = None
         rest = lambda x: ((x * 1.30 * k ** .7, 2.12, -.42), None)
         if mode == 'bare': g = dict(R=rest(1), L=rest(-1))
-        elif mode == 'throw': d = V((-.10, .02, -1)); g = dict(R=((1.62 * k ** .5, 5.12, .12), d), L=((-.95, 3.72, -1.75), None)); poles = dict(R=(1, -.6, .3), L=(-1, -.5, .2)); w = ('harpoon' + t[1], d, (1, .3, 0))
+        elif mode == 'throw': d = V((-.10, .02 if t != 'd3' else .20, -1)); g = dict(R=((1.62 * k ** .5, 5.12 if t != 'd3' else 5.42, .12), d), L=((-.95, 3.72, -1.75), None)); poles = dict(R=(1, -.6, .3), L=(-1, -.5, .2)); w = ('harpoon' + t[1], d, (1, .3, 0))
         else:
             d = V(h['d']).normalized(); g = dict(R=(h['rh'], d), L=(V(h['rh']) + d * h['off'], d) if 'off' in h else rest(-1)); poles = dict(L=h['pole']) if 'pole' in h else {}; w = (kind or h['kind'], d, h['e'])
         J = body(f, t, g, poles)
@@ -275,39 +280,47 @@ def build():
             f.barnacles(H, [(35, 5.22, .13), (75, 5.05, .12), (10, 4.85, .09), (330, 5.28, .09)]); f.barnacles(U, [(60, 4.0, .15), (95, 3.9, .13), (120, 3.55, .14), (70, 3.45, .12), (85, 3.05, .11)])
             beard(f, [(-.34, .62), (-.20, .85), (-.05, 1.0), (.10, .92), (.24, .8), (.36, .6)]); hair(f, [(130, .55), (155, .7), (180, .6), (205, .45)])
             f.hang(f.polar(U, 120, 3.95), 1.3, .20, 'kelp'); f.hang(f.polar(U, 55, 3.7), 1.2, .18, 'kelpl')
-        if t == 'd3':   # prajurit galleon karam: helm morion berjambul karang, zirah perunggu lapuk
-            f.loft([(2.72, 0, -.10, .84, .70), (2.95, 0, -.15, .93, .82), (3.25, 0, -.14, .97, .83), (3.7, 0, .0, 1.06, .70), (4.02, 0, .05, 1.04, .62), (4.2, 0, .06, .8, .5)], 'patina', U)
-            for y, a, b, z in ((2.78, .90, .77, -.11), (4.12, .97, .60, .05)): f.loft([(y - .07, 0, z, a, b), (y + .07, 0, z, a, b)], 'brass', U)
-            R_ = [f.polar(U, 270, y) for y in (4.0, 3.7, 3.4, 3.1, 2.88)]; f.tube([q + n * .02 for q, n in R_], .05, 'brass', 'deco')   # punggungan tengah pelat dada
-            q, n = f.polar(U, 270, 3.52); f.raw().lathe(q - n * .05, q + n * .10, [(0, .27), (.10, .27), (.15, .20)], 'brass', 'deco', 12); up = V((0, 1, 0)); up = (up - n * up.dot(n)).normalized(); sd = n.cross(up)
-            for i in range(8): a = math.pi * i / 4; u = up * math.cos(a) + sd * math.sin(a); v = n.cross(u); f.raw().mesh([q + n * .06 + u * .24 + v * .08, q + n * .06 + u * .24 - v * .08, q + n * .06 + u * (.44 if i % 2 == 0 else .36)], [(0, 1, 2)], 'brass', 'deco', .05)   # lambang matahari
-            f.loft([(4.18, 0, -.06, .56, .52), (4.30, 0, -.10, .54, .56), (4.46, 0, -.12, .57, .60)], 'patina', H); f.loft([(4.43, 0, -.12, .60, .63), (4.51, 0, -.12, .60, .63)], 'brass', H)   # pelindung leher
-            f.loft([(5.14, 0, .02, .57, .61), (5.36, 0, .03, .56, .61), (5.58, 0, .04, .44, .50), (5.74, 0, .05, .24, .34), (5.82, 0, .05, .08, .20)], 'patina', H, 16, 1)
-            N = 24; W = []   # pinggiran morion: melengkung naik & runcing di depan & belakang
-            for k_, e_ in ((.96, 0), (1.30, .02)):
-                for i in range(N): a = 2 * math.pi * i / N; c, z = math.cos(a), math.sin(a); W.append((.58 * c * (1 + (k_ - 1) * 1.15), 5.17 + (.30 if k_ > 1 else .02) * abs(z) ** 2.5 - (.05 if k_ > 1 else 0) * abs(c) ** 3, .02 + .63 * z * (k_ + (k_ - .96) * 1.0 * abs(z) ** 6)))
-            f.mesh(W, [(i, (i + 1) % N, (i + 1) % N + N, i + N) for i in range(N)], 'patina', H, .06); f.tube([W[N + i % N] for i in range(N + 1)], .042, 'brass', H, 5); f.loft([(5.13, 0, .02, .60, .65), (5.24, 0, .025, .60, .65)], 'brass', H, 16, 1)
-            C = [(math.cos(a), math.sin(a)) for a in [math.pi * (.06 + .88 * i / 10) for i in range(11)]]; f.mesh([(0, 5.22 + .56 * v, .04 + .56 * u) for u, v in C] + [(0, 5.24 + .84 * v, .06 + .66 * u) for u, v in C], [(i, i + 1, i + 12, i + 11) for i in range(10)], 'brass', H, .09)   # jengger helm
-            for z, y, L, m, d in ((.50, 5.86, .34, 'coral', (.05, .55, 1)), (.22, 6.02, .40, 'coral', (-.08, 1, .62)), (-.06, 6.06, .34, 'corall', (.10, 1, .15)), (.62, 5.62, .26, 'corall', (-.1, .1, 1))): f.coral(f.bend((0, y, z), H), d, L * .85, .10, m, 3, V((1, 0, .35 if m == 'coral' else -.35)).normalized())   # jambul karang
-            hair(f, [(35, .75), (58, .95), (80, 1.05), (100, 1.1), (122, .95), (145, .75)], cap=False, y=5.02)
+        if t == 'd3':   # pemburu palung: ramping, tudung sobek, umpan menyala di dahi, tanpa zirah
+            def cloth(rows, a0, a1, m, part, n=20, cut_=(), solid=.05):   # rows = (y, setengah lebar, setengah tebal, cz, sudut buka tambahan)
+                vs = []
+                for j, (y, a, b, cz, op) in enumerate(rows):
+                    for i in range(n + 1): q = math.radians(a0 + op + (a1 - a0 - 2 * op) * i / n); vs.append((a * math.cos(q), y + (cut_[i % len(cut_)] if cut_ and j == len(rows) - 1 else 0), cz + b * math.sin(q)))
+                f.mesh(vs, [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(len(rows) - 1) for i in range(n)], m, part, solid)
+            JAG = (.05, .42, .12, .55, .0, .30, .62, .10, .38, .02, .50, .20)
+            # tudung lancip + selendang bahu
+            cloth([(5.98, .03, .04, .52, -48), (5.90, .20, .26, .32, -44), (5.68, .46, .52, .10, -24), (5.40, .63, .70, -.02, -6), (5.05, .69, .74, -.04, 0), (4.65, .69, .70, -.02, 0), (4.30, .60, .60, .02, 2)], 318, 582, 'cloak', H, 20)
+            cloth([(4.38, .54, .46, .05, -14), (4.24, .92, .58, .06, -6), (4.02, 1.22, .66, .06, 0), (3.60, 1.34, .74, .10, 3), (2.95, 1.40, .84, .16, 6)], 330, 570, 'cloak', U, 24, JAG)
+            f.tube([f.bend(q, U) for q in ((-.52, 4.32, -.34), (-.22, 4.20, -.46), (.06, 4.14, -.50), (.30, 4.20, -.45), (.54, 4.32, -.32))], .06, 'rope', 'deco'); q = f.bend((.04, 4.10, -.55), U); f.lathe(q, q + V((0, -.02, -.10)), [(0, .16), (.06, .15), (.10, .07)], 'corall', 'deco', 9)   # tali pengikat + kerang
+            # umpan menyala di dahi
+            L = [f.bend(q, H) for q in ((0, 5.28, -.46), (0, 5.66, -.70), (.02, 6.02, -.98), (.05, 6.14, -1.32), (.07, 5.98, -1.58), (.08, 5.80, -1.64))]; f.tube(L, [.085, .07, .055, .045, .04, .035], 'abyss', 'deco', 7); o = L[-1]; f.lathe(o + V((0, .10, 0)), o - V((0, .34, 0)), [(0, .05), (.09, .14), (.22, .18), (.35, .14), (.43, .04)], 'glow', 'deco', 9)
+            for a in (0, 120, 240): q = math.radians(a); f.tube([o + V((.05 * math.cos(q), .06, .05 * math.sin(q))), o + V((.20 * math.cos(q), -.08, .20 * math.sin(q))), o + V((.17 * math.cos(q), -.30, .17 * math.sin(q)))], [.03, .035, .01], 'abyssd', 'deco', 5)
+            # sirip punggung menembus selendang
+            F_ = [(4.18, .50, .45), (3.92, .62, .92), (3.62, .62, 1.12), (3.30, .56, 1.08), (2.98, .46, .88), (2.72, .40, .60)]; B_ = [f.bend((0, y, z), U) for y, z, _ in F_]; E_ = [b + (f.bend((0, 1, 2.0), U) - f.bend((0, 0, 0), U)).normalized() * l for b, (_, _, l) in zip(B_, F_)]
+            for i in range(5): f.mesh([B_[i], E_[i], (E_[i] + E_[i + 1]) / 2 * .72 + (B_[i] + B_[i + 1]) / 2 * .28, E_[i + 1], B_[i + 1]], [tuple(range(5))], 'abyssd', 'deco', .04)
+            for b, e in zip(B_, E_): f.lathe(b, e + (e - b) * .08, [(0, .065), ((e - b).length * 1.08, .015)], 'corall', 'deco', 6)
+            # insang & titik cahaya di kulit
+            for x in (-1, 1):
+                for i in range(3): H_ = [h for h in (f.polar(U, 270 + x * a, 3.62 - i * .19 + dy) for a, dy in ((30, -.04), (42, .02), (54, .10))) if h]; f.tube([q + n * .012 for q, n in H_], [.012, .034, .012], 'glow', 'deco', 5)
+                for a, y, r_ in ((8, 3.05, .045), (11, 2.86, .035), (12, 3.95, .04), (24, 3.92, .035)): h = f.polar(U, 270 + x * a, y); h and f.raw().lathe(h[0] - h[1] * .01, h[0] + h[1] * .03, [(0, r_), (.04, r_ * .7)], 'glow', 'deco', 7)
+                for a, y in ((36, 4.70), (44, 4.60), (30, 4.60)): h = f.polar(H, 270 + x * a, y); h and f.raw().lathe(h[0] - h[1] * .01, h[0] + h[1] * .025, [(0, .035), (.035, .025)], 'glow', 'deco', 6)
             for n in 'RL':
-                s0, el, wr, _ = J[n]; a = (wr - el).normalized(); f.lathe(el + a * .16, wr + a * .02, [(0, .38), (.05, .42), (.28, .39), (.60, .29)], 'patina', n + 'arm', 12); f.lathe(wr - a * .10, wr + a * .04, [(0, .36), (.14, .39)], 'brass', n + 'arm', 12); f.lathe(el - a * .16, el + a * .20, [(0, .22), (.10, .37), (.26, .37), (.36, .30)], 'brass', n + 'arm', 10)
-                x = 1 if n == 'R' else -1; c = s0 + V((x * .06, .08, 0))
-                for y0, z in ((-.40, .82), (-.14, .80), (.12, .70)):
-                    for m, L_ in (('patina', ((-.02, .70, .03), (.10, .69, .02), (.24, .56, .0), (.34, .34, -.03))), ('brass', ((-.08, .725, .04), (-.01, .735, .04)))):
-                        f.rings([[c + V((R * z * math.cos(q) + x * o, y0 + y - .28 * x * (R * z * math.cos(q) + x * o), R * z * math.sin(q))) for q in [2 * math.pi * j / 14 for j in range(14)]] for y, R, o in L_], m, n + 'pad')
-                _, kn, an = J[n + 'k']; v = an - kn; f.lathe(kn + v * .02, kn + v * .90, [(0, .30), (.35, .36), (v.length * .88, .29)], 'patina', n + 'leg', 12); f.lathe(kn + v * .82, kn + v * .94, [(0, .32), (v.length * .12, .34)], 'brass', n + 'leg', 12); f.lathe(kn + V((0, .20, -.20)), kn + V((0, -.02, -.46)), [(0, .33), (.18, .30), (.32, .12)], 'brass', n + 'leg', 9)
-            for i, a in enumerate((196, 221, 246, 294, 319, 344)):   # rok pelat, belah di tengah
-                q = math.radians(a); u = V((math.cos(q), 0, math.sin(q))); P0, P1 = V((.80 * u.x, 2.70, .66 * u.z - .03)), V((.98 * u.x, 1.86 + (.10 if i in (0, 5) else 0), .86 * u.z - .03)); f.beam(P0, P1, .44, .09, 'patina', T, u); f.beam(P1 + (P0 - P1) * .02, P1 + (P0 - P1) * .16, .46, .13, 'brass', T, u); f.beam(P0 + (P1 - P0) * .42, P0 + (P1 - P0) * .50, .45, .12, 'brass', T, u)
-            hem(f, 2.68, 1.35, .80, .66, 'sail', T, 1, 250, 290, 5, 1.12); belt(f, 'woodd', 1.18, 2.66, .22, 'brass')
-            A = [f.polar(U, a, 4.12) for a in range(28, 153, 12)]; n = len(A) - 1; vs = []   # jubah sobek
-            for j in range(7):
-                v = j / 6; cz = .96 if v > .3 else 0
-                for i, (q, m) in enumerate(A): cut_ = (.1, .8, .25, 1.1, .35, .15, .9, .3, 1.2, .5, .1)[i % 11] * (j == 6); z = q.z + .12 + (.74 - q.z) * min(1, v * 1.9) ** .8 + .08 * v; vs.append(V((q.x * (1.0 + .30 * v), q.y + .05 - 3.15 * v + cut_, z + .08 * (i % 2) * v - .20 * v * abs(i / n * 2 - 1) ** 2)))
-            f.mesh(vs, [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(6) for i in range(n)], 'coat', 'cape', .06)
-            sh = J['L'][0]; f.coral(sh + V((-.26, .46, .02)), V((-.6, 1, .05)), .34, .11, 'coral', 3, V((1, .3, .3)).normalized()); f.coral(sh + V((-.10, .48, .26)), V((-.15, 1, .5)), .25, .085, 'corall', 3, V((1, .1, 0)).normalized())
-            f.barnacles(U, [(312, 3.15, .13), (222, 3.95, .10)]); f.barnacles(H, [(28, 5.45, .10), (152, 5.35, .09)]); f.hang(f.polar(U, 318, 4.0), 1.15, .17, 'kelp')
-            for x, l, m in ((-.35, 1.9, 'kelp'), (.45, 1.5, 'kelpl')): q = f.ray('cape', (x, 3.9, 4), (x, 3.9, 0)); q and f.ribbon([q[0] + V((.06 * math.sin(i * 1.7), -l * i / 6, .07 + .36 * min(1, i / 3.2) ** .8)) for i in range(7)], [V((0, 0, 1))] * 7, .20, m)
+                s0, el, wr, _ = J[n]; a = (wr - el).normalized(); armfin(f, J, n, 'abyssd', 1.35)
+                for i, q in enumerate((.40, .48, .56, .64, .72)): c = el + a * q; f.lathe(c - a * .045 + V((0, .01 * (i % 2), 0)), c + a * .045, [(0, .285 - .022 * i), (.09, .28 - .022 * i)], 'sail' if i != 2 else 'rope', n + 'arm', 10)   # balutan kain
+                b = (el - s0).normalized(); d_ = b.cross(V((0, 0, 1))).normalized() * (1 if n == 'L' else -1)
+                for q in (.42, .54, .66): h = f.ray(n + 'arm', s0 + b * q + V((0, 0, -2)), s0 + b * q); h and f.raw().lathe(h[0] - h[1] * .01, h[0] + h[1] * .03, [(0, .04), (.04, .028)], 'glow', 'deco', 6)
+                cuff(f, J, n, 'woodd', -.06, .40, .27); _, kn, an = J[n + 'k']; v = an - kn
+                for i, q in enumerate((.52, .60, .68, .76, .84)): c = kn + v * q; f.lathe(c - v * .036, c + v * .036, [(0, .222 - .009 * i), (v.length * .072, .218 - .009 * i)], 'sail' if i % 2 == 0 else 'rope', n + 'leg', 9)
+            # pinggang: lilitan tali, kain panjang sobek, jaring ikan berpelampung di pinggul kiri
+            for i, y in enumerate((2.52, 2.62, 2.72)): f.loft([(y - .05, 0, -.01, .60, .47), (y + .05, 0, -.01, .60, .47)], 'rope' if i != 1 else 'woodd', T)
+            hem(f, 2.60, .72, .62, .50, 'cloak', T, 1, 12, 168, 14, 1.30, .05); hem(f, 2.60, 1.15, .61, .50, 'cloak', T, 3, 252, 290, 5, 1.15, .05)
+            S_ = lambda a, v: V(((.64 + .20 * v) * math.cos(math.radians(a)), 2.60 - 1.30 * v - .18 * math.sin(math.radians((a - 130) * 1.6)) * v, (.52 + .20 * v) * math.sin(math.radians(a))))
+            for i in range(-4, 9):
+                for sg in (1, -1):
+                    Q = [(130 + (i + sg * v * 4) * 13, v) for v in (0, .25, .5, .75, 1)]; Q = [S_(*q) for q in Q if 128 <= q[0] <= 236]
+                    if len(Q) > 1: f.tube(Q, .020, 'rope', T, 4)
+            f.tube([S_(a, 1) for a in range(130, 236, 13)], .035, 'rope', T, 5); [f.lathe(S_(a, 1) + V((0, .09, 0)), S_(a, 1) - V((0, .09, 0)), [(0, .06), (.05, .10), (.13, .10), (.18, .06)], 'wood', T, 8) for a in (143, 169, 195, 221)]
+            f.barnacles(U, [(205, 3.35, .08)])
+            for x, l, m in ((-.9, 1.0, 'kelp'), (.75, 1.3, 'kelp'), (-.45, 1.2, 'kelpl')): c = f.bend((x, 3.66, (.10 + .75 * math.sqrt(max(0, 1 - (x / 1.34) ** 2)) + .25)), U); f.ribbon([c + V((.05 * math.sin(i * 1.7), -l * i / 6, max(.05, .14 * i / 6))) for i in range(7)], [V((x * .4, 0, 1)).normalized()] * 7, .15, m)
         if t == 'd4':   # raksasa karang: tiang patah berlentera, mahkota karang, bahu cangkang kepiting
             for n in 'RL':
                 armfin(f, J, n, 'skind', 1.5); _, el, wr, _ = J[n]; a = (wr - el).normalized(); f.lathe(el + a * .50, wr, [(0, .43), (.05, .45), ((wr - el).length - .5, .34)], 'brass', n + 'arm', 12)
@@ -371,7 +384,7 @@ def build():
 INFO = dict(
     d1=('d1 · Drowned', 'Kelasi yang tenggelam · 5 stud · polos, tanpa zirah', ['Kulit biru kusam, badan gembung, bungkuk', 'Rambut rumput laut menutupi tengkuk', 'Baju garis pelaut sobek, celana compang-camping', 'Tangan & kaki berselaput, sirip di lengan'], 'Jangkar sekoci berkarat, satu tangan', 'Harpun kayu, mata berkarat'),
     d2=('d2 · Barnacled Drowned', 'Ditumbuhi teritip · 5,5 stud · zirah sebagian', ['Dada dilapisi papan lambung kapal + tali', 'Bahu kanan bongkah teritip', 'Teritip menjalar ke kepala & punggung', 'Jenggot rumput laut, kain layar sobek'], 'Palu dari tiang tambat kapal, dua tangan', 'Harpun besi berkait ganda'),
-    d3=('d3 · Abyssal Drowned', 'Prajurit galleon karam · 6,5 stud · zirah penuh', ['Helm morion, jambulnya karang merah', 'Zirah perunggu lapuk bertepi kuningan', 'Lambang matahari di dada, rok pelat', 'Jubah sobek, karang di bahu kiri'], 'Jangkar patah = kapak besar, dua tangan', 'Trisula kuningan kehijauan'),
+    d3=('d3 · Abyssal Drowned', 'Pemburu dari palung laut · 6,5 stud · ramping, tanpa zirah', ['Tudung lancip sobek, umpan menyala di dahi', 'Kulit gelap, insang & titik cahaya', 'Sirip punggung, balutan kain di tangan & kaki', 'Jaring ikan berpelampung di pinggul kiri'], 'Sabit dari lengan jangkar patah, dua tangan', 'Trisula kuningan kehijauan'),
     d4=('d4 · Tide Warden', 'Miniboss · 8 stud · pasangan Bone Warden', ['Tiang kapal patah di punggung, lentera menggantung', 'Mahkota karang, jenggot rumput laut panjang', 'Bahu cangkang kepiting berduri', 'Mantel laksamana lapuk, dililit rantai'], 'Usulan A: patung haluan ular laut, dua tangan', None))
 def sheets(D, dst):
     sys.argv = ['', D, dst]; from sketch_sheet import Sheet, INK, RED, MUTE, SM, T as F, H2

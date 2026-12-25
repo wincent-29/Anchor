@@ -300,13 +300,13 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 - Pirate d4: belum diputuskan. Drowned d4: diminta user (2026-12-25), lihat di bawah.
 
 #### Drowned d1–d4 (sketsa 2026-12-25, menunggu penilaian user)
-> User meminta sketsa d1–d4 dari banyak sudut. Semua isi tabel ini *(AI)*. Siluet: besar, bungkuk, membawa benda dari dasar laut (lawan dari Skeleton yang ramping & tegak). **Revisi user (2026-12-25):** baju selam d3 ditolak (belum ada di zaman bajak laut), jangkar d4 ditolak (kurang kreatif). Belum ada model. Gambar: `code/assets/models/sketches/Drowned_0`–`4`; skrip: `source/drowned_sketch.py`.
+> User meminta sketsa d1–d4 dari banyak sudut. Semua isi tabel ini *(AI)*. Siluet: besar, bungkuk, membawa benda dari dasar laut (lawan dari Skeleton yang ramping & tegak). **Revisi user (2026-12-25):** baju selam d3 ditolak (belum ada di zaman bajak laut), jangkar d4 ditolak (kurang kreatif), zirah pelat d3 ditolak (jangan zirah yang bulky). Belum ada model. Gambar: `code/assets/models/sketches/Drowned_0`–`4`; skrip: `source/drowned_sketch.py`.
 
 | | d1 `Drowned` | d2 `BarnacledDrowned` | d3 `AbyssalDrowned` | d4 `TideWarden` (miniboss) |
 | :--- | :--- | :--- | :--- | :--- |
 | Tinggi | 5 | 5,5 | 6,5 | 8 (tiang & karang menambah di atasnya) |
-| Tampilan | Kelasi: baju garis sobek, rambut rumput laut, sirip di lengan | Papan lambung kapal di dada, bahu kanan bongkah teritip, jenggot rumput laut | Prajurit galleon karam: helm morion berjambul karang, zirah perunggu lapuk bertepi kuningan, rok pelat, jubah sobek | Mahkota karang, bahu cangkang berduri, mantel laksamana, tiang patah berlentera di punggung |
-| Melee | Jangkar sekoci, satu tangan | Palu tiang tambat, dua tangan | Jangkar patah (kapak), dua tangan | **Menunggu pilihan user:** A patung haluan ular laut, B pedang moncong hiu gergaji, C godam lonceng kapal (`Drowned_4b`) |
+| Tampilan | Kelasi: baju garis sobek, rambut rumput laut, sirip di lengan | Papan lambung kapal di dada, bahu kanan bongkah teritip, jenggot rumput laut | Pemburu palung laut, **ramping tanpa zirah**: tudung sobek, umpan menyala di dahi (seperti anglerfish), kulit gelap bertitik cahaya, sirip punggung, jaring ikan di pinggul | Mahkota karang, bahu cangkang berduri, mantel laksamana, tiang patah berlentera di punggung |
+| Melee | Jangkar sekoci, satu tangan | Palu tiang tambat, dua tangan | Sabit dari lengan jangkar patah, dua tangan | **Menunggu pilihan user:** A patung haluan ular laut, B pedang moncong hiu gergaji, C godam lonceng kapal (`Drowned_4b`) |
 | Ranged | Harpun kayu | Harpun besi berkait ganda | Trisula | – (satu bentuk saja) |
 
 ### 4.3 Musuh Laut (2 faksi × 3 kelas = 6)

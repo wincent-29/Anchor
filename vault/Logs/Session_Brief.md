@@ -8,7 +8,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 ## 2. Posisi Sekarang
 > Ringkasan. Rincian, angka, dan keputusan user per bidang: [[System_Notes]] 7.1 (cari nama bidangnya, **wajib dibaca sebelum mengerjakan bidang itu**).
 
-- **Musuh:** The Fog (Skeleton, Drowned) = musuh utama, Raiders (Pirate) = perampok. 3 fase: model → algoritma → animasi. **Semua 3 faksi sudah dirombak ke gaya blocky *Arcane Odyssey* dan terpasang di Main Game (2026-12-25), menunggu penilaian user:** Pirate rev 5 (2,5–6,9 ribu tris), Drowned rev 2 (2,4–4,3 ribu tris), Skeleton rev 2 (Opsi A blocky-faceted ramping, 2,6–4,1 ribu tris). Semua 21 prefab lolos 0 z-fight dan memakai `SurfaceAppearance` bawaan `.glb` murni (`ColorMap = nil` di `EnemyRigs.luau`, bebas error `TexturePack` / [[Bugs]] BUG-012). Yang ranged belum menembak / melempar, semua belum beranimasi. Lihat: `F2` → `ENEMIES` → `Enemy Gallery`. [[World_and_Enemies]] 4.2.
+- **Musuh:** The Fog (Skeleton, Drowned) = musuh utama, Raiders (Pirate) = perampok. 3 fase: model → algoritma → animasi. **Model fase 1 ketiga faksi sudah disetujui user (2026-12-26) & terpasang di Main Game:** Pirate rev 5 (blocky *Arcane Odyssey*, 2,5–6,9 ribu tris), Drowned rev 2 (blocky *Arcane Odyssey*, 2,4–4,3 ribu tris), dan Skeleton rev 1 (dipertahankan atas keputusan user). Pirate & Drowned memakai `SurfaceAppearance` bawaan `.glb` murni (`ColorMap = nil` di `EnemyRigs.luau`, bebas error `TexturePack` / [[Bugs]] BUG-012). Yang ranged belum menembak / melempar, semua belum beranimasi. Lihat: `F2` → `ENEMIES` → `Enemy Gallery`. [[World_and_Enemies]] 4.2.
 - **Pulau:** 6 Tipe 1 bermodel; Tipe 2: Shipbreaker Yard rev 3, Lighthouse Point rev 3, Raider Outpost rev 5. **Semuanya menunggu penilaian user.** Corsair's Hollow = referensi, hanya di showcase. Aturan: [[Island_SOP]] (gaya Lobby, pantai pasir, tanpa depan & belakang, undakan alami, tanjakan berbentuk bukit, Tipe 2 tanpa kemewahan). Misi & guard belum ada kodenya: [[Island_Quests]].
 - **Senjata & animasi:** tool batch 1 (5 senjata) terpasang, menunggu penilaian user; 20 tool sisanya ditahan. **Boarding Axe baru: gambar pose menunggu persetujuan user**, belum di game. 7 skill masih jongkok, tunggu keputusan user. Mulai dari [[Animation_VFX_SFX_Workflow]] 0 & [[Combat_Feel_Rules]]: serangan selalu tegak, senjata berat dua tangan, badan memimpin, lengan/kaki boleh lepas.
 - **AI combat berkelompok:** rancangan siap ([[Dynamic_Algorithms]] 4.23), belum ada kode.
@@ -21,12 +21,11 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 ## 3. Kerjakan Berikutnya
 > Lapor prompt yang diperjelas + pendekatan, lalu tunggu persetujuan (`AGENTS.md` bagian 2). Rincian & antrian lengkap: [[System_Notes]] 7.2.
 
-1. **Penilaian user atas ketiga faksi musuh blocky (Pirate rev 5, Drowned rev 2, Skeleton rev 2) di Play / Enemy Gallery.**
-2. **Fase 2 ketiga spesies:** tembakan & lemparan harpun, serangan khusus d3 & d4, jarak & tempo per tingkat. Kirim pendekatan dulu. Lalu fase 3 (animasi) dan penempatan di pulau.
-3. **Penilaian user atas rev 3 Shipbreaker Yard & Lighthouse Point**, lalu hapus versi lamanya (`*OldPlan`, `_Old`).
-4. **Kapal:** lingkup belum dirinci, tanyakan. Gambar baru user `ref_kapal*` belum dilihat & belum di-commit.
-5. **Raider Outpost** sesuai penilaian user, lalu Abandoned Harbor. Misi pulau di sesi terpisah.
-6. **Tahap 2 Fortress (disetujui):** guard, hive mind, pendaratan musuh saat wave.
+1. **Fase 2 ketiga spesies musuh (model fase 1 sudah disetujui):** tembakan & lemparan harpun, serangan khusus d3 & d4, jarak & tempo per tingkat. Kirim pendekatan dulu. Lalu fase 3 (animasi) dan penempatan di pulau.
+2. **Penilaian user atas rev 3 Shipbreaker Yard & Lighthouse Point**, lalu hapus versi lamanya (`*OldPlan`, `_Old`).
+3. **Kapal:** lingkup belum dirinci, tanyakan. Gambar baru user `ref_kapal*` belum dilihat & belum di-commit.
+4. **Raider Outpost** sesuai penilaian user, lalu Abandoned Harbor. Misi pulau di sesi terpisah.
+5. **Tahap 2 Fortress (disetujui):** guard, hive mind, pendaratan musuh saat wave.
 - **INGATKAN USER saat membahas tools:** lanjutkan perombakan tier senjata.
 - **Bug terbuka:** musuh naik ke kantong loot ([[Bugs]] BUG-013).
 - **Belum dites:** HP & gamepad, 2+ pemain, simpan data & teleport live, mode selain Easy.

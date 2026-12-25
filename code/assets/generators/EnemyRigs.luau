@@ -12,7 +12,7 @@ local ServerStorage = game:GetService("ServerStorage")
 -- Lights: mesh menyala yang menerangi sekitarnya = jangkauan (studs) & terang.
 local STYLES = {
 	Skeleton = {
-		ColorMap = nil, -- pakai SurfaceAppearance asli .glb tanpa mutasi (hindari TexturePack baking error)
+		ColorMap = "rbxassetid://120434242548829", -- atlas rev 1 teruji (pakai N/R/M milik Kit_d2)
 		Glow = Color3.fromRGB(45, 165, 255),
 		Lights = {
 			d3 = { LowerTorso_Glow = { 9, 0.6 } },

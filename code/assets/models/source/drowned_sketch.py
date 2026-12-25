@@ -3,6 +3,7 @@
 import math, os, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 RIG_H = 5.457
+ALT = ('serpent', 'saw', 'bell')   # pilihan senjata d4
 TIERS = dict(d1=5.0, d2=5.5, d3=6.5, d4=8.0)
 GAP = dict(man=11.4, d1=7.0, d2=1.8, d3=-5.2, d4=-14.4)
 LEAN = dict(d1=13, d2=15, d3=8, d4=15)
@@ -90,11 +91,11 @@ def build():
         a, c = V(a), V(c); d = c - a; L = min(d.length, (l1 + l2) * .998); over = d.length - L; u = d.normalized(); a = a + u * over
         f = V(pole); f = (f - u * f.dot(u)).normalized(); x = (l1 * l1 + L * L - l2 * l2) / (2 * L); return a, a + u * x + f * math.sqrt(max(l1 * l1 - x * x, 0)), c, over
     # ---------- badan
-    def body(f, t, grips, poles={}, skin='skin', helmet=False):
+    def body(f, t, grips, poles={}, skin='skin'):
         k = FAT[t]; U, H, T = 'UpperTorso', 'Head', 'LowerTorso'; J = {}
         f.loft([(2.55, 0, -.02, .66 * k, .50 * k), (2.85, 0, -.10, .76 * k, .62 * k), (3.2, 0, -.10, .80 * k, .64 * k), (3.65, 0, 0, .88 * k, .56 * k), (4.0, 0, .06, .92 * k, .50 * k), (4.22, 0, .08, .62 * k, .38 * k), (4.36, 0, .06, .30, .28)], 'canvas' if t == 'd3' else skin, U)
         f.loft([(2.15, 0, 0, .56 * k, .40 * k), (2.4, 0, 0, .68 * k, .48 * k), (2.68, 0, -.02, .68 * k, .52 * k)], 'canvas' if t == 'd3' else 'coat' if t == 'd4' else 'cloth', T)
-        if not helmet:
+        if True:
             f.loft([(4.26, 0, -.12, .30, .32), (4.40, 0, -.10, .45, .46), (4.68, 0, -.04, .52, .53), (5.02, 0, .02, .50, .54), (5.28, 0, .04, .42, .47), (5.457, 0, .05, .18, .22)], skin, H)
             for x in (-1, 1):
                 f.beam((x * .22, 4.92, -.40), (x * .22, 4.92, -.565), .27, .19, 'dark', H); f.beam((x * .215, 4.905, -.5), (x * .215, 4.905, -.60), .15, .11, 'glow', H)
@@ -122,7 +123,7 @@ def build():
         for n, x in (('R', 1), ('L', -1)):   # kaki pendek tebal, telapak lebar
             h = V((x * .40 * k, 2.3, 0)); an = V((x * .52 * k, .30, .16 if n == 'R' else -.16)); _, kn, an, _ = ik(h, an, 1.02, 1.04, (x * .25, 0, -1)); J[n + 'k'] = (h, kn, an); A = n + 'leg'
             f.lathe(h, kn, [(0, .36 * k), (.4, .34 * k), ((kn - h).length, .25 * k)], 'canvas' if t == 'd3' else 'coat' if t == 'd4' else 'cloth', A); f.lathe(kn, an, [(0, .23 * k), (.35, .26 * k), ((an - kn).length, .17 * k)], skin, A)
-            if t != 'd3':
+            if True:
                 f.beam(an + V((0, -.12, .24)), an + V((0, -.15, -.30)), .34 * k, .26, skin, A)
                 T3 = [an + V((x * .06 + (i - 1) * .25 * k, -.24, -.72 + .07 * abs(i - 1))) for i in range(3)]
                 for i, q in enumerate(T3): f.lathe(an + V(((i - 1) * .11 * k, -.17, -.22)), q, [(0, .11 * k), ((q - an).length * .75, .085 * k)], skin, A, 6)
@@ -141,11 +142,11 @@ def build():
         _, kn, an = J[n + 'k']; v = an - kn; p, q = kn + v * a, kn + v * b; N = 10
         R = [[c + V((rr * math.cos(t), (0 if j == 0 or not tears else (.18, 0, .10, .24, .03)[i % 5]), rr * math.sin(t))) for i, t in enumerate(2 * math.pi * i / N for i in range(N))] for j, (c, rr) in enumerate(((p, r), (q, r * 1.12)))]; f.rings(R, m, n + 'leg')
     def belt(f, m, k, y=2.66, h=.2, buckle='rust'): f.loft([(y - h / 2, 0, -.03, .75 * k, .60 * k), (y + h / 2, 0, -.05, .77 * k, .63 * k)], m, 'LowerTorso'); f.beam((0, y, -.60 * k), (0, y, -.76 * k), .32, .28, buckle, 'LowerTorso')
-    def hair(f, L, m2='kelpl', w=.17):   # rambut rumput laut: (sudut, panjang)
+    def hair(f, L, m2='kelpl', w=.17, cap=True, y=5.36):   # rambut rumput laut: (sudut, panjang)
         for i, (d, l) in enumerate(L):
-            h = f.polar('Head', d, 5.36)
+            h = f.polar('Head', d, y)
             if h: p, n = h; pts = [p + V((0, .06, 0)) - n * .12, p + n * .06]; a = V((n.x, 0, n.z)).normalized(); pts += [p + a * (.12 + .05 * j) + V((0, -l * j / 4, 0)) + V((-a.z, 0, a.x)) * .05 * math.sin(j * 2 + i) for j in range(1, 5)]; f.ribbon(pts, [V((0, 1, 0)), n] + [a] * 4, w, m2 if i % 3 == 0 else 'kelp')
-        f.loft([(5.30, 0, .05, .45, .50), (5.42, 0, .05, .36, .41), (5.51, 0, .05, .16, .2)], 'kelp', 'Head')
+        if cap: f.loft([(5.30, 0, .05, .45, .50), (5.42, 0, .05, .36, .41), (5.51, 0, .05, .16, .2)], 'kelp', 'Head')
     def beard(f, L, w=.15, y=4.42):
         for i, (x, l) in enumerate(L):
             p = f.bend((x, y, -.60 + .25 * x * x), 'Head'); a = V((x * .5, 0, -1)).normalized(); f.ribbon([p + a * (.05 + .10 * math.sin(j * .7)) + V((.05 * math.sin(j * 1.9 + i), -l * j / 5, 0)) for j in range(6)], [a] * 6, w, 'kelpl' if i % 3 == 1 else 'kelp')
@@ -189,6 +190,42 @@ def build():
             for b, r in ((.6, .13), (-.62, .12), (.72, .08)): f.cone((p(L + .45, b), d), r, r, 'barn')
         if kind == 'halfanchor':   # d3: jangkar patah, satu lengan = kapak
             f.rod(p(-1.25), p(2.75), .115, 'patina', W, 8); ring(-1.46, .22, .06, 'brass'); grip(-1.05, .35, .15); f.rod(p(.52), p(.72), .19, 'brass', W, 8); f.rod(p(1.75), p(1.92), .17, 'brass', W, 8); anchor(2.75, 1.15, .15, 'patina', fl=.46, top=74, broken=(-1,)); crust([(1.3, .10, 0, .09), (1.45, 0, -.10, .08), (2.3, -.12, 0, .11), (2.2, 0, .12, .08)])
+        def sect(R, m, n=8):   # potongan sepanjang senjata: (a, b bawah, b atas, setengah lebar)
+            f.rings([[p(a, (lo + hi) / 2 + (hi - lo) / 2 * math.sin(t), w * math.copysign(abs(math.cos(t)) ** .7, math.cos(t))) for t in [2 * math.pi * (i + .5) / n for i in range(n)]] for a, lo, hi, w in R], m, W)
+        def spike(q, u, L, r, m): f.lathe(q - u * .04, q + u * L, [(0, r), (L * .55, r * .62), (L + .04, r * .08)], m, W, 6)
+        if kind in ('serpent', 'saw', 'bell'): f.rod(p(-1.30), p(-1.08), .24, 'brass', W, 10); grip(-1.0, .40, .175)
+        if kind == 'serpent':   # A: patung haluan ular laut di ujung patahan tiang
+            f.rod(p(-1.1), p(1.35), .14, 'wood', W, 9); [f.rod(p(a), p(a + .13), .215, 'brass', W, 10) for a in (.46, 1.0)]
+            f.tube([p(1.10, 0), p(1.40, -.05), p(1.72, -.14), p(2.02, -.06), p(2.30, .14)], [.20, .27, .33, .37, .40], 'wood', W, 9)
+            for a, b, r_ in ((1.42, -.05, .30), (1.76, -.13, .36)): f.rod(p(a - .05, b), p(a + .05, b), r_, 'brass', W, 10)
+            sect([(2.05, -.12, .52, .36), (2.35, .04, .78, .47), (2.70, .16, .84, .46), (3.05, .22, .68, .34), (3.45, .26, .60, .28), (3.72, .30, .58, .20), (3.80, .36, .50, .10)], 'wood', 10)
+            sect([(2.05, -.42, .10, .34), (2.40, -.56, -.12, .38), (2.80, -.66, -.38, .31), (3.20, -.70, -.50, .23), (3.44, -.68, -.56, .12)], 'wood', 10)
+            f.lathe(p(2.25, -.02), p(3.0, -.10), [(0, .20), (.25, .25), (.55, .17), (.80, .04)], 'glow', W, 8)   # kabut menyala di rahang
+            for c in (-1, 1):
+                sect_ = [p(2.42, .66, c * .44), p(2.72, .74, c * .47), p(3.02, .60, c * .34)]; f.tube(sect_, [.07, .10, .05], 'brass', W, 6)   # alis
+                f.lathe(p(2.74, .56, c * .36), p(2.74, .56, c * .50), [(0, .13), (.10, .12), (.14, .06)], 'glow', W, 8); f.lathe(p(3.62, .50, c * .14), p(3.62, .54, c * .21), [(0, .05), (.07, .05)], 'dark', W, 6)
+                for a, b, L in ((3.62, .32, .20), (3.36, .27, .28), (3.10, .24, .20), (2.86, .20, .16)): spike(p(a, b, c * (.17 if a > 3.5 else .24)), -e, L, .055, 'tooth')
+                for a, b, L in ((3.30, -.54, .17), (3.04, -.46, .21), (2.78, -.38, .16)): spike(p(a, b, c * .20), e, L, .05, 'tooth')
+                f.tube([p(2.38, .66, c * .26), p(2.05, .92, c * .40), p(1.68, 1.02, c * .52), p(1.34, .94, c * .62)], [.13, .11, .08, .015], 'corall', W, 7)   # tanduk karang
+                f.mesh([p(a, b, c * w_) for a, b, w_ in ((2.30, .30, .44), (2.02, .52, .80), (2.08, .26, .72), (1.80, .22, .90), (1.98, .02, .70), (1.86, -.22, .76), (2.24, -.20, .40))], [tuple(range(7))], 'patina', W, .06)   # insang sirip
+            for a, b, h in ((2.10, .50, .40), (1.82, .22, .40), (1.52, .20, .34), (1.26, .18, .26)): f.mesh([p(a + .16, b), p(a - .16, b - .06), p(a - .26, b + h)], [(0, 1, 2)], 'patina', W, .07)
+            crust([(1.60, -.36, 0, .13), (1.48, -.28, .12, .10)])
+            for q, l in ((p(3.0, -.66), .55), (p(2.75, -.64), .8), (p(2.3, -.5), .6)): f.ribbon([q + V((.05 * math.sin(i * 1.8), -l * i / 4, 0)) for i in range(5)], [V((0, 0, -1))] * 5, .15, 'kelp')
+        if kind == 'saw':   # B: moncong hiu gergaji raksasa jadi pedang besar
+            f.rod(p(-1.1), p(.5), .13, 'wood', W, 8)
+            sect([(.62, -.30, .30, .16), (1.0, -.34, .34, .15), (3.2, -.24, .24, .11), (3.95, -.20, .20, .09), (4.12, -.10, .10, .05)], 'barn', 8); sect([(.8, -.09, .09, .19), (3.6, -.05, .05, .125)], 'woodd', 6)
+            for i in range(8):
+                a = .98 + i * .39; h = .34 - .010 * i
+                for c in (-1, 1): L = .40 - .022 * i; f.mesh([p(a - .11, c * (h - .05)), p(a + .11, c * (h - .05)), p(a + .13, c * (h + L))], [(0, 1, 2)], 'tooth', W, .11)
+            for i in range(5): [f.mesh([p(1.2 + i * .5 + u, b, c * (.195 - .013 * i)) for u, b in ((-.12, 0), (0, .075), (.12, 0), (0, -.075))], [(0, 1, 2, 3)], 'glow', W, .03) for c in (-1, 1)]
+            for c in (-1, 1): f.tube([p(.56, 0), p(.54, c * .36), p(.66, c * .66), p(.98, c * .84)], [.17, .16, .13, .02], 'shell', W, 8); f.tube([p(.66, c * .52), p(.92, c * .54), p(1.06, c * .66)], [.09, .06, .01], 'shell', W, 6)   # pelindung = capit kepiting
+            f.rod(p(.40), p(.66), .24, 'brass', W, 10); crust([(1.05, .20, .12, .10), (1.15, -.15, -.12, .11)])
+        if kind == 'bell':   # C: lonceng kapal jadi godam
+            f.rod(p(-1.1), p(2.9), .14, 'wood', W, 9); [f.rod(p(a), p(a + .13), .21, 'iron', W, 10) for a in (.46, 1.35)]; L = 2.45
+            f.lathe(p(L, .42), p(L, -1.0), [(0, .16), (.08, .40), (.22, .52), (.62, .58), (.95, .70), (1.16, .88), (1.28, .90), (1.29, .80), (1.10, .72)], 'brass', W, 16); f.lathe(p(L, .06), p(L, -1.0), [(0, .60), (.10, .605)], 'patina', W, 16); f.lathe(p(L, -.55), p(L, -1.0), [(0, .745), (.09, .80)], 'patina', W, 16)
+            f.lathe(p(L, -.66), p(L, -.73), [(0, .70), (.07, .715)], 'glow', W, 16); f.lathe(p(L, -.72), p(L, -1.16), [(0, .07), (.14, .08), (.22, .19), (.34, .17), (.40, .08)], 'iron', W, 9)
+            f.lathe(p(L, .36), p(L, 1.02), [(0, .30), (.10, .36), (.52, .40), (.60, .34)], 'wood', W, 10); [f.rod(p(L, b), p(L, b + .10), .43, 'iron', W, 10) for b in (.50, .78)]; f.beam(p(L - .24, .40), p(L + .24, .40), .30, .30, 'iron', W, e)
+            crust([(L - .50, -.20, .20, .13), (L + .38, -.10, -.42, .13)]); chain(f, [p(1.55), p(1.8, .30), p(L - .1, .72)], .09)
         if kind == 'great':   # d4: jangkar utama kapal
             f.rod(p(-1.15), p(3.05), .15, 'iron', W, 8); ring(-1.42, .28, .08, 'iron'); grip(-.98, .36, .185); f.beam(p(.72, 0, -.72), p(.72, 0, .72), .28, .28, 'wood', W, d); [f.beam(p(.72, 0, c - .05), p(.72, 0, c + .05), .33, .33, 'brass', W, d) for c in (-.52, .52)]
             anchor(3.05, 1.35, .20, 'iron', fl=.56, top=76); [f.rod(p(a), p(a + .14), .21, 'brass', W, 8) for a in (1.15, 2.15)]
@@ -205,15 +242,15 @@ def build():
             if t < 3: f.tube([p(-1.95) + V((0, -.02, 0)), p(-2.0) + V((.1, -.35, .02)), p(-1.8) + V((.16, -.75, .05)), p(-1.5) + V((.1, -1.0, .1))], .035, 'rope', W, 5)
     def plate_(f, p, a, c, W): f.mesh([p(a + u, b, c * 1.02) for u, b in ((-.08, 0), (0, .07), (.08, 0), (0, -.07))], [(0, 1, 2, 3)], 'glow', W, .03)
     # ---------- pose
-    HOLD = dict(d1=dict(kind='kedge', rh=(1.30, 2.45, -1.05), d=(.34, .86, -.42), e=(1, -.3, .15)), d2=dict(kind='maul', rh=(.62, 3.10, -1.36), d=(.52, .80, -.20), e=(.82, -.5, 0), off=-.78, pole=(-1, -.1, -.1)), d3=dict(kind='halfanchor', rh=(.95, 2.72, -1.05), d=(.80, -.42, -.22), e=(-.4, -.9, 0), off=-.95), d4=dict(kind='great', rh=(1.0, 2.80, -1.22), d=(.82, -.36, -.20), e=(.4, .9, 0), off=-.90))
-    def figure(t, ox=0, mode='hold'):   # mode: hold / bare / throw
+    HOLD = dict(d1=dict(kind='kedge', rh=(1.30, 2.45, -1.05), d=(.34, .86, -.42), e=(1, -.3, .15)), d2=dict(kind='maul', rh=(.62, 3.10, -1.36), d=(.52, .80, -.20), e=(.82, -.5, 0), off=-.78, pole=(-1, -.1, -.1)), d3=dict(kind='halfanchor', rh=(.95, 2.72, -1.05), d=(.80, -.42, -.22), e=(-.4, -.9, 0), off=-.95), d4=dict(kind='serpent', rh=(1.0, 2.80, -1.22), d=(.82, -.36, -.20), e=(.4, .9, 0), off=-.90))
+    def figure(t, ox=0, mode='hold', kind=None):   # mode: hold / bare / throw
         f = Fig(TIERS[t], ox, LEAN[t]); k = FAT[t]; h = HOLD[t]; U, H, T = 'UpperTorso', 'Head', 'LowerTorso'; poles = {}; w = None
         rest = lambda x: ((x * 1.30 * k ** .7, 2.12, -.42), None)
         if mode == 'bare': g = dict(R=rest(1), L=rest(-1))
         elif mode == 'throw': d = V((-.10, .02, -1)); g = dict(R=((1.62 * k ** .5, 5.12, .12), d), L=((-.95, 3.72, -1.75), None)); poles = dict(R=(1, -.6, .3), L=(-1, -.5, .2)); w = ('harpoon' + t[1], d, (1, .3, 0))
         else:
-            d = V(h['d']).normalized(); g = dict(R=(h['rh'], d), L=(V(h['rh']) + d * h['off'], d) if 'off' in h else rest(-1)); poles = dict(L=h['pole']) if 'pole' in h else {}; w = (h['kind'], d, h['e'])
-        J = body(f, t, g, poles, helmet=t == 'd3')
+            d = V(h['d']).normalized(); g = dict(R=(h['rh'], d), L=(V(h['rh']) + d * h['off'], d) if 'off' in h else rest(-1)); poles = dict(L=h['pole']) if 'pole' in h else {}; w = (kind or h['kind'], d, h['e'])
+        J = body(f, t, g, poles)
         if w: weapon(f, g['R'][0], w[1], w[2], w[0])
         if t == 'd1':   # kelasi yang tenggelam
             for n in 'RL': armfin(f, J, n); cuff(f, J, n, 'cloth', -.05, .55, .30)
@@ -238,30 +275,39 @@ def build():
             f.barnacles(H, [(35, 5.22, .13), (75, 5.05, .12), (10, 4.85, .09), (330, 5.28, .09)]); f.barnacles(U, [(60, 4.0, .15), (95, 3.9, .13), (120, 3.55, .14), (70, 3.45, .12), (85, 3.05, .11)])
             beard(f, [(-.34, .62), (-.20, .85), (-.05, 1.0), (.10, .92), (.24, .8), (.36, .6)]); hair(f, [(130, .55), (155, .7), (180, .6), (205, .45)])
             f.hang(f.polar(U, 120, 3.95), 1.3, .20, 'kelp'); f.hang(f.polar(U, 55, 3.7), 1.2, .18, 'kelpl')
-        if t == 'd3':   # penyelam laut dalam: helm kuningan
-            f.loft([(2.62, 0, -.03, .82, .64), (2.95, 0, -.10, .92, .76), (3.3, 0, -.09, .96, .77), (3.7, 0, .0, 1.05, .69), (4.02, 0, .05, 1.04, .62), (4.2, 0, .06, .8, .5)], 'canvas', U)
-            f.loft([(3.82, 0, .02, 1.02, .76), (4.02, 0, .03, 1.0, .74), (4.22, 0, .05, .74, .60), (4.30, 0, .05, .60, .56)], 'brass', U); f.loft([(3.74, 0, .02, 1.08, .81), (3.86, 0, .02, 1.08, .81)], 'patina', U)
-            for a in range(0, 360, 30): f.cone(f.polar(U, a + 15, 3.94), .065, .05, 'patina', False)
-            f.loft([(4.24, 0, 0, .56, .58), (4.40, 0, 0, .56, .58)], 'patina', H, 16, 1); f.loft([(4.36, 0, 0, .60, .62), (4.62, 0, 0, .74, .76), (4.95, 0, 0, .78, .80), (5.25, 0, 0, .68, .70), (5.48, 0, 0, .42, .44), (5.57, 0, 0, .14, .15)], 'brass', H, 16, 1)
-            c = V((0, 4.90, 0)); f.lathe(c + V((0, 0, -.62)), c + V((0, 0, -.96)), [(0, .50), (.24, .50), (.26, .46), (.34, .46)], 'patina', H, 14); f.lathe(c + V((0, 0, -.94)), c + V((0, 0, -.975)), [(0, .37), (.035, .37)], 'dark', H, 14)
-            for x in (-1, 1): f.beam((x * .15, 4.93, -.95), (x * .15, 4.93, -1.0), .15, .12, 'glow', H); f.mesh([(x * .03, 4.99, -.99), (x * .27, 5.09, -.99), (x * .27, 5.02, -.99)], [(0, 1, 2)], 'patina', H, .04)
-            for y in (4.72,): f.beam((-.33, y, -1.0), (.33, y, -1.0), .05, .05, 'brass', H)
-            for x in (-.17, 0, .17): f.beam((x, 4.72, -.995), (x, 4.56, -.995), .05, .05, 'brass', H)
-            for x in (-1, 1):
-                d = V((x, .12, -.12)).normalized(); f.lathe(c + d * .62, c + d * .92, [(0, .30), (.20, .30), (.22, .26), (.30, .26)], 'patina', H, 12); f.lathe(c + d * .915, c + d * .93, [(0, .19), (.02, .19)], 'glow' if x < 0 else 'dark', H, 12)
-                for i in range(4): a = math.pi * (i + .5) / 4; 
-            f.tube([f.bend(q, H) for q in ((.18, 5.15, .55), (.25, 5.12, .95), (.42, 4.6, 1.2), (.50, 3.9, 1.12), (.42, 3.2, 1.0), (.60, 2.7, 1.15))], .115, 'woodd', 'deco', 8)   # selang udara putus
+        if t == 'd3':   # prajurit galleon karam: helm morion berjambul karang, zirah perunggu lapuk
+            f.loft([(2.72, 0, -.10, .84, .70), (2.95, 0, -.15, .93, .82), (3.25, 0, -.14, .97, .83), (3.7, 0, .0, 1.06, .70), (4.02, 0, .05, 1.04, .62), (4.2, 0, .06, .8, .5)], 'patina', U)
+            for y, a, b, z in ((2.78, .90, .77, -.11), (4.12, .97, .60, .05)): f.loft([(y - .07, 0, z, a, b), (y + .07, 0, z, a, b)], 'brass', U)
+            R_ = [f.polar(U, 270, y) for y in (4.0, 3.7, 3.4, 3.1, 2.88)]; f.tube([q + n * .02 for q, n in R_], .05, 'brass', 'deco')   # punggungan tengah pelat dada
+            q, n = f.polar(U, 270, 3.52); f.raw().lathe(q - n * .05, q + n * .10, [(0, .27), (.10, .27), (.15, .20)], 'brass', 'deco', 12); up = V((0, 1, 0)); up = (up - n * up.dot(n)).normalized(); sd = n.cross(up)
+            for i in range(8): a = math.pi * i / 4; u = up * math.cos(a) + sd * math.sin(a); v = n.cross(u); f.raw().mesh([q + n * .06 + u * .24 + v * .08, q + n * .06 + u * .24 - v * .08, q + n * .06 + u * (.44 if i % 2 == 0 else .36)], [(0, 1, 2)], 'brass', 'deco', .05)   # lambang matahari
+            f.loft([(4.18, 0, -.06, .56, .52), (4.30, 0, -.10, .54, .56), (4.46, 0, -.12, .57, .60)], 'patina', H); f.loft([(4.43, 0, -.12, .60, .63), (4.51, 0, -.12, .60, .63)], 'brass', H)   # pelindung leher
+            f.loft([(5.14, 0, .02, .57, .61), (5.36, 0, .03, .56, .61), (5.58, 0, .04, .44, .50), (5.74, 0, .05, .24, .34), (5.82, 0, .05, .08, .20)], 'patina', H, 16, 1)
+            N = 24; W = []   # pinggiran morion: melengkung naik & runcing di depan & belakang
+            for k_, e_ in ((.96, 0), (1.30, .02)):
+                for i in range(N): a = 2 * math.pi * i / N; c, z = math.cos(a), math.sin(a); W.append((.58 * c * (1 + (k_ - 1) * 1.15), 5.17 + (.30 if k_ > 1 else .02) * abs(z) ** 2.5 - (.05 if k_ > 1 else 0) * abs(c) ** 3, .02 + .63 * z * (k_ + (k_ - .96) * 1.0 * abs(z) ** 6)))
+            f.mesh(W, [(i, (i + 1) % N, (i + 1) % N + N, i + N) for i in range(N)], 'patina', H, .06); f.tube([W[N + i % N] for i in range(N + 1)], .042, 'brass', H, 5); f.loft([(5.13, 0, .02, .60, .65), (5.24, 0, .025, .60, .65)], 'brass', H, 16, 1)
+            C = [(math.cos(a), math.sin(a)) for a in [math.pi * (.06 + .88 * i / 10) for i in range(11)]]; f.mesh([(0, 5.22 + .56 * v, .04 + .56 * u) for u, v in C] + [(0, 5.24 + .84 * v, .06 + .66 * u) for u, v in C], [(i, i + 1, i + 12, i + 11) for i in range(10)], 'brass', H, .09)   # jengger helm
+            for z, y, L, m, d in ((.50, 5.86, .34, 'coral', (.05, .55, 1)), (.22, 6.02, .40, 'coral', (-.08, 1, .62)), (-.06, 6.06, .34, 'corall', (.10, 1, .15)), (.62, 5.62, .26, 'corall', (-.1, .1, 1))): f.coral(f.bend((0, y, z), H), d, L * .85, .10, m, 3, V((1, 0, .35 if m == 'coral' else -.35)).normalized())   # jambul karang
+            hair(f, [(35, .75), (58, .95), (80, 1.05), (100, 1.1), (122, .95), (145, .75)], cap=False, y=5.02)
             for n in 'RL':
-                s0, el, wr, _ = J[n]; a = (wr - el).normalized(); b = (el - s0).normalized(); f.lathe(s0 - b * .12, el, [(0, .28), (.12, .42), (.4, .41), ((el - s0).length + .12, .30)], 'canvas', n + 'arm'); f.lathe(el - a * .1, wr, [(0, .24), (.1, .32), (.45, .40), ((wr - el).length + .1, .29)], 'canvas', n + 'arm'); f.lathe(el + a * .42, wr + a * .02, [(0, .42), (.06, .45), (.30, .40), (.38, .40)], 'brass', n + 'arm', 12)
-                x = 1 if n == 'R' else -1
-                for i, (y, r) in enumerate(((.16, .46), (-.10, .47), (-.34, .45))): o = s0 + V((x * (.02 + .03 * i), y, 0)); f.rings([[o + V((R * math.cos(q), yy, R * math.sin(q))) for q in [2 * math.pi * j / 12 for j in range(12)]] for yy, R in ((-.16, r), (0, r * .99), (.13, r * .84), (.23, r * .48))], 'patina' if i == 2 else 'brass', n + 'pad')
-                _, kn, an = J[n + 'k']; v = (an - kn); f.lathe(kn - v * .05, an, [(0, .33), (.4, .37), (v.length * 1.05, .30)], 'canvas', n + 'leg'); f.lathe(kn + V((0, .18, -.24)), kn + V((0, -.02, -.44)), [(0, .30), (.18, .27), (.28, .14)], 'brass', n + 'leg', 10)
-                f.lathe(an + V((0, .28, 0)), an + V((0, -.02, 0)), [(0, .38), (.3, .40)], 'woodd', n + 'leg', 12); f.beam(an + V((0, -.10, .32)), an + V((0, -.10, -.66)), .60, .28, 'woodd', n + 'leg'); f.beam(an + V((0, -.26, .38)), an + V((0, -.26, -.74)), .68, .10, 'patina', n + 'leg'); f.beam(an + V((0, -.07, -.42)), an + V((0, -.09, -.74)), .63, .27, 'brass', n + 'leg')
-            f.loft([(2.50, 0, -.02, .86, .66), (2.74, 0, -.04, .90, .71)], 'woodd', T); [f.beam((.80 * math.cos(a), 2.62, .62 * math.sin(a) - .03), (1.0 * math.cos(a), 2.60, .82 * math.sin(a) - .03), .28, .34, 'patina', T, (0, 1, 0)) for a in [math.radians(q) for q in (222, 254, 286, 318, 45, 90, 135)]]   # pemberat timah
-            chainwrap(f, U, [(205, 3.62), (240, 3.4), (275, 3.1), (310, 2.9), (340, 2.8)], .10); chainwrap(f, U, [(155, 3.62), (120, 3.4), (85, 3.1), (50, 2.9), (20, 2.8)], .10)
-            p, n = f.polar(H, 40, 5.30); f.coral(p, V((.55, 1, .3)), .34, .10, 'coral', 3, V((1, -.2, -.5)).normalized()); p, n = f.polar(H, 85, 5.35); f.coral(p, V((.05, 1, .45)), .26, .085, 'corall', 3, V((1, 0, .1)))
-            sh = J['L'][0]; f.coral(sh + V((-.22, .34, .10)), V((-.5, 1, .1)), .32, .10, 'coral', 3, V((1, .3, .3)).normalized()); f.coral(sh + V((-.05, .36, .28)), V((-.1, 1, .5)), .24, .08, 'corall', 3, V((1, .1, 0)).normalized())
-            f.barnacles(H, [(150, 4.75, .11), (110, 4.95, .09)]); f.barnacles(U, [(70, 3.45, .11), (120, 3.0, .10)]); f.hang(f.polar(U, 110, 3.75), 1.5, .20, 'kelp'); f.hang(f.polar(U, 80, 3.75), 1.1, .16, 'kelpl')
+                s0, el, wr, _ = J[n]; a = (wr - el).normalized(); f.lathe(el + a * .16, wr + a * .02, [(0, .38), (.05, .42), (.28, .39), (.60, .29)], 'patina', n + 'arm', 12); f.lathe(wr - a * .10, wr + a * .04, [(0, .36), (.14, .39)], 'brass', n + 'arm', 12); f.lathe(el - a * .16, el + a * .20, [(0, .22), (.10, .37), (.26, .37), (.36, .30)], 'brass', n + 'arm', 10)
+                x = 1 if n == 'R' else -1; c = s0 + V((x * .06, .08, 0))
+                for y0, z in ((-.40, .82), (-.14, .80), (.12, .70)):
+                    for m, L_ in (('patina', ((-.02, .70, .03), (.10, .69, .02), (.24, .56, .0), (.34, .34, -.03))), ('brass', ((-.08, .725, .04), (-.01, .735, .04)))):
+                        f.rings([[c + V((R * z * math.cos(q) + x * o, y0 + y - .28 * x * (R * z * math.cos(q) + x * o), R * z * math.sin(q))) for q in [2 * math.pi * j / 14 for j in range(14)]] for y, R, o in L_], m, n + 'pad')
+                _, kn, an = J[n + 'k']; v = an - kn; f.lathe(kn + v * .02, kn + v * .90, [(0, .30), (.35, .36), (v.length * .88, .29)], 'patina', n + 'leg', 12); f.lathe(kn + v * .82, kn + v * .94, [(0, .32), (v.length * .12, .34)], 'brass', n + 'leg', 12); f.lathe(kn + V((0, .20, -.20)), kn + V((0, -.02, -.46)), [(0, .33), (.18, .30), (.32, .12)], 'brass', n + 'leg', 9)
+            for i, a in enumerate((196, 221, 246, 294, 319, 344)):   # rok pelat, belah di tengah
+                q = math.radians(a); u = V((math.cos(q), 0, math.sin(q))); P0, P1 = V((.80 * u.x, 2.70, .66 * u.z - .03)), V((.98 * u.x, 1.86 + (.10 if i in (0, 5) else 0), .86 * u.z - .03)); f.beam(P0, P1, .44, .09, 'patina', T, u); f.beam(P1 + (P0 - P1) * .02, P1 + (P0 - P1) * .16, .46, .13, 'brass', T, u); f.beam(P0 + (P1 - P0) * .42, P0 + (P1 - P0) * .50, .45, .12, 'brass', T, u)
+            hem(f, 2.68, 1.35, .80, .66, 'sail', T, 1, 250, 290, 5, 1.12); belt(f, 'woodd', 1.18, 2.66, .22, 'brass')
+            A = [f.polar(U, a, 4.12) for a in range(28, 153, 12)]; n = len(A) - 1; vs = []   # jubah sobek
+            for j in range(7):
+                v = j / 6; cz = .96 if v > .3 else 0
+                for i, (q, m) in enumerate(A): cut_ = (.1, .8, .25, 1.1, .35, .15, .9, .3, 1.2, .5, .1)[i % 11] * (j == 6); z = q.z + .12 + (.74 - q.z) * min(1, v * 1.9) ** .8 + .08 * v; vs.append(V((q.x * (1.0 + .30 * v), q.y + .05 - 3.15 * v + cut_, z + .08 * (i % 2) * v - .20 * v * abs(i / n * 2 - 1) ** 2)))
+            f.mesh(vs, [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(6) for i in range(n)], 'coat', 'cape', .06)
+            sh = J['L'][0]; f.coral(sh + V((-.26, .46, .02)), V((-.6, 1, .05)), .34, .11, 'coral', 3, V((1, .3, .3)).normalized()); f.coral(sh + V((-.10, .48, .26)), V((-.15, 1, .5)), .25, .085, 'corall', 3, V((1, .1, 0)).normalized())
+            f.barnacles(U, [(312, 3.15, .13), (222, 3.95, .10)]); f.barnacles(H, [(28, 5.45, .10), (152, 5.35, .09)]); f.hang(f.polar(U, 318, 4.0), 1.15, .17, 'kelp')
+            for x, l, m in ((-.35, 1.9, 'kelp'), (.45, 1.5, 'kelpl')): q = f.ray('cape', (x, 3.9, 4), (x, 3.9, 0)); q and f.ribbon([q[0] + V((.06 * math.sin(i * 1.7), -l * i / 6, .07 + .36 * min(1, i / 3.2) ** .8)) for i in range(7)], [V((0, 0, 1))] * 7, .20, m)
         if t == 'd4':   # raksasa karang: tiang patah berlentera, mahkota karang, bahu cangkang kepiting
             for n in 'RL':
                 armfin(f, J, n, 'skind', 1.5); _, el, wr, _ = J[n]; a = (wr - el).normalized(); f.lathe(el + a * .50, wr, [(0, .43), (.05, .45), ((wr - el).length - .5, .34)], 'brass', n + 'arm', 12)
@@ -308,23 +354,25 @@ def build():
         if t != 'd4': K.grp(t + 'r'); figure(t, mode='throw')
         K.grp(t + 'w'); F0 = Fig(TIERS[t]); weapon(F0, (0, 0, 0), (1, 0, 0), (0, 1, 0), HOLD[t]['kind'])
         if t != 'd4': K.grp(t + 'h'); weapon(Fig(TIERS[t]), (0, 0, 0), (1, 0, 0), (0, 1, 0), 'harpoon' + t[1])
+    for q in ALT: K.grp('a_' + q); figure('d4', kind=q); K.grp('w_' + q); weapon(Fig(TIERS['d4']), (0, 0, 0), (1, 0, 0), (0, 1, 0), q)
     K.studio(PT); V_ = dict(line=(['line'], (-3.2, 5.2, -60), (-3.2, 5.2, 0), (2500, 1000), 36), back=(['line'], (-3.2, 5.2, 60), (-3.2, 5.2, 0), (2500, 1000), 36))
     for t, h in TIERS.items():
-        big = t == 'd4'; c = h * (.62 if big else .52); S = h * (1.62 if big else 1.30); sz = (900, 1000)
+        big = t == 'd4'; c = h * (.62 if big else .60 if t == 'd3' else .52); S = h * (1.62 if big else 1.50 if t == 'd3' else 1.30); sz = (900, 1000)
         for n, p in (('front', (0, c, -60)), ('left', (60, c, 0)), ('back', (0, c, 60)), ('right', (-60, c, 0))): V_[f'{t}_{n}'] = ([t + 'b'], p, (0, c, 0), sz, S)
         V_[t + '_q'] = ([t], (-h * 1.0, h * .85, -h * 2.05), (h * (.10 if t < 'd3' else .18), h * (.60 if big else .54), 0), (1200, 1100), None, 50 if not big else 42); V_[t + '_qb'] = ([t], (h * 1.25, h * 1.0, h * 1.95), (h * .06, h * (.60 if big else .52), 0), (1200, 1100), None, 50 if not big else 42)
-        V_[t + '_face'] = ([t + 'b'], (-h * .42, h * .96, -h * 1.0), (0, h * (.88 if big else .84), -h * .06), (900, 900), None, 62)
+        V_[t + '_face'] = ([t + 'b'], (-h * .42, h * .96, -h * 1.0), (0, h * (.88 if big else .93 if t == 'd3' else .84), -h * .06), (900, 900), None, 62 if t != 'd3' else 54)
         V_[t + '_w'] = ([t + 'w'], (h * .17, 0, -40), (h * .17, 0, 0), (1200, 1000), h * 1.6); V_[t + '_wt'] = ([t + 'w'], (h * .17, 40, .01), (h * .17, 0, 0), (1200, 1000), h * 1.6)
         if not big: V_[t + '_r'] = ([t + 'r'], (h * 1.95, h * .55, -h * 1.45), (0, h * .56, -h * .10), (1400, 1100), None, 42); V_[t + '_h'] = ([t + 'h'], (h * .12, 0, -40), (h * .12, 0, 0), (1200, 700), h * 1.5)
     V_['d4_hold'] = (['d4'], (0, 4.96, -60), (0, 4.96, 0), (1200, 1000), 14); V_['d4_lamp'] = (['d4b'], (-9, 9.2, -13), (-1.0, 7.9, 0), (900, 900), None, 70)
+    for q in ALT: h = 8; V_['a_' + q] = (['a_' + q], (-h * 1.0, h * .85, -h * 2.05), (h * .18, h * .60, 0), (1200, 1100), None, 42); V_['af_' + q] = (['a_' + q], (0, 4.96, -60), (0, 4.96, 0), (1200, 1000), 15); V_['aw_' + q] = (['w_' + q], (h * .17, 0, -40), (h * .17, 0, 0), (1200, 1000), h * 1.6); V_['at_' + q] = (['w_' + q], (h * 1.15, h * (.4 if q != 'bell' else -.62), -h * 1.45), (h * .20, 0, 0), (1200, 1000), None, 50)
     if sys.argv[-1] == '?': print('NAMA', list(V_)); return
     K.run(V_)
 
 INFO = dict(
     d1=('d1 · Drowned', 'Kelasi yang tenggelam · 5 stud · polos, tanpa zirah', ['Kulit biru kusam, badan gembung, bungkuk', 'Rambut rumput laut menutupi tengkuk', 'Baju garis pelaut sobek, celana compang-camping', 'Tangan & kaki berselaput, sirip di lengan'], 'Jangkar sekoci berkarat, satu tangan', 'Harpun kayu, mata berkarat'),
     d2=('d2 · Barnacled Drowned', 'Ditumbuhi teritip · 5,5 stud · zirah sebagian', ['Dada dilapisi papan lambung kapal + tali', 'Bahu kanan bongkah teritip', 'Teritip menjalar ke kepala & punggung', 'Jenggot rumput laut, kain layar sobek'], 'Palu dari tiang tambat kapal, dua tangan', 'Harpun besi berkait ganda'),
-    d3=('d3 · Abyssal Drowned', 'Penyelam laut dalam · 6,5 stud · zirah penuh', ['Helm selam kuningan, mata menyala di balik kaca', 'Bahu, manset, lutut, & sepatu berlapis logam', 'Selang udara putus, sabuk pemberat, rantai', 'Karang merah tumbuh di helm & bahu kiri'], 'Jangkar patah = kapak besar, dua tangan', 'Trisula kuningan kehijauan'),
-    d4=('d4 · Tide Warden', 'Miniboss · 8 stud · pasangan Bone Warden', ['Tiang kapal patah di punggung, lentera menggantung', 'Mahkota karang, jenggot rumput laut panjang', 'Bahu cangkang kepiting berduri', 'Mantel laksamana lapuk, dililit rantai'], 'Jangkar utama kapal, guratan kabut menyala, dua tangan', None))
+    d3=('d3 · Abyssal Drowned', 'Prajurit galleon karam · 6,5 stud · zirah penuh', ['Helm morion, jambulnya karang merah', 'Zirah perunggu lapuk bertepi kuningan', 'Lambang matahari di dada, rok pelat', 'Jubah sobek, karang di bahu kiri'], 'Jangkar patah = kapak besar, dua tangan', 'Trisula kuningan kehijauan'),
+    d4=('d4 · Tide Warden', 'Miniboss · 8 stud · pasangan Bone Warden', ['Tiang kapal patah di punggung, lentera menggantung', 'Mahkota karang, jenggot rumput laut panjang', 'Bahu cangkang kepiting berduri', 'Mantel laksamana lapuk, dililit rantai'], 'Usulan A: patung haluan ular laut, dua tangan', None))
 def sheets(D, dst):
     sys.argv = ['', D, dst]; from sketch_sheet import Sheet, INK, RED, MUTE, SM, T as F, H2
     s = Sheet(2600, 2420, 'Drowned 0 · Barisan', 'Satu skala untuk semua. Tinggi dihitung saat berdiri tegak sampai ubun-ubun; di gambar badannya membungkuk. Mahkota, karang, dan tiang menambah di atasnya.')
@@ -342,14 +390,19 @@ def sheets(D, dst):
         for i, q in enumerate(L): s.d.text((1930, 1745 + i * 38), '•  ' + q, INK, SM)
         s.cap(70, 2030, 'Senjata', w); fit(s, t + '_w', 60, 2120, 800, 450); fit(s, t + '_wt', 60, 2620, 800, 330); s.d.text((70, 2585), 'Dari atas', MUTE, SM)
         if h: s.cap(1000, 2030, 'Versi pelempar', h); fit(s, t + '_h', 960, 2280, 700, 320); fit(s, t + '_r', 1720, 2080, 840, 880)
-        else: s.cap(1000, 2030, 'Memegang jangkar, dari depan', 'Tanpa versi pelempar: miniboss hanya satu bentuk, seperti Bone Warden.'); fit(s, t + '_hold', 980, 2130, 880, 820); s.cap(1930, 2030, 'Lentera & tiang dari dekat'); fit(s, t + '_lamp', 1900, 2130, 660, 660)
+        else: s.cap(1000, 2030, 'Memegang senjata, dari depan', 'Tanpa versi pelempar: miniboss hanya satu bentuk, seperti Bone Warden.'); fit(s, t + '_hold', 980, 2130, 880, 820); s.cap(1930, 2030, 'Lentera & tiang dari dekat'); fit(s, t + '_lamp', 1900, 2130, 660, 660)
         s.im.save(f'{dst}/Drowned_{t[1]}_{dict(d1="Drowned", d2="Barnacled", d3="Abyssal", d4="TideWarden")[t]}.png')
+
+    s = Sheet(2600, 2560, 'd4 · Tide Warden: pilihan senjata', 'Badan sama, hanya senjatanya yang berbeda. Semua dipegang dua tangan.')
+    for i, (q, a, b) in enumerate((('serpent', 'A · Sea Serpent Figurehead', 'Patung haluan kapal berbentuk ular laut.\nSerangan khusus: rahangnya menyemburkan kabut.'), ('saw', 'B · Sawfish Greatsword', 'Moncong hiu gergaji raksasa, pelindungnya capit kepiting.\nSerangan khusus: tebasan memutar yang lebar.'), ('bell', 'C · Drowned Bell', 'Lonceng kapal jadi godam, ada kabut di dalamnya.\nSerangan khusus: hantaman berdentang + gelombang kejut.'))):
+        x = 50 + 850 * i; s.cap(x + 20, 175, a, b); fit(s, 'a_' + q, x, 320, 810, 800); fit(s, 'aw_' + q, x + 30, 1180, 750, 480); fit(s, 'at_' + q, x + 60, 1730, 690, 380); fit(s, 'af_' + q, x + 150, 2140, 500, 380)
+    s.im.save(f'{dst}/Drowned_4b_Pilihan_Senjata.png')
 
 if __name__ == '__main__':
     if 'bpy' in sys.modules: build()
     else:   # dua Blender sekaligus (batas user), hasilnya digabung
         import json; out = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else tempfile.mkdtemp(); os.makedirs(out, exist_ok=True); P = []
-        N = sys.argv[2:] or ['line', 'back'] + [f'{t}_{v}' for t in TIERS for v in ('front', 'left', 'back', 'right', 'q', 'qb', 'face', 'w', 'wt', 'r', 'h') if not (t == 'd4' and v in 'rh')] + ['d4_hold', 'd4_lamp']
+        N = sys.argv[2:] or ['line', 'back'] + [f'{t}_{v}' for t in TIERS for v in ('front', 'left', 'back', 'right', 'q', 'qb', 'face', 'w', 'wt', 'r', 'h') if not (t == 'd4' and v in 'rh')] + ['d4_hold', 'd4_lamp'] + [f'{v}_{q}' for q in ALT for v in ('a', 'af', 'aw', 'at')]
         for i in range(2):
             if N[i::2]: d = f'{out}/_{i}'; os.makedirs(d, exist_ok=True); P.append((d, subprocess.Popen([r'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe', '--background', '--python-exit-code', '1', '--python', os.path.abspath(__file__), '--', d] + N[i::2], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf8', errors='replace')))
         XY = json.load(open(f'{out}/xy.json')) if os.path.exists(f'{out}/xy.json') else {}

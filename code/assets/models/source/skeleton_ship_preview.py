@@ -1,0 +1,14 @@
+# Lembar pratinjau kapal Skeleton -> ../previews/SkeletonShips{,_detail}.jpg.  python skeleton_ship_preview.py <folder render dari skeleton_ship.py>
+import sys, os
+from PIL import Image, ImageDraw, ImageFont
+S = sys.argv[1]; OUT = os.path.dirname(os.path.abspath(__file__)) + '/../previews'
+f, g = ImageFont.truetype('C:/Windows/Fonts/segoeuib.ttf', 40), ImageFont.truetype('C:/Windows/Fonts/segoeui.ttf', 30)
+def sheet(out, C, h, cols=2, w=1400, b=70):
+    W = Image.new('RGB', (w * cols, (h + b) * -(-len(C) // cols)), (244, 238, 224)); d = ImageDraw.Draw(W)
+    for i, (n, v, t, u) in enumerate(C):
+        x, y = (i % cols) * w, (i // cols) * (h + b); im = Image.open(f'{S}/SkeletonShip_d{n}_{v}_0.png').convert('RGB'); k = max(w / im.width, h / im.height)
+        im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS); a, c = (im.width - w) // 2, (im.height - h) // 2
+        W.paste(im.crop((a, c, a + w, c + h)), (x, y + b)); d.text((x + 24, y + 8), t, font=f, fill=(40, 32, 24)); d.text((x + 48 + d.textlength(t, font=f), y + 16), u, font=g, fill=(110, 90, 70))
+    W.save(f'{OUT}/{out}.jpg', quality=88)
+sheet('SkeletonShips', [(1, 'hero', 'd1 · Sloop', '1 tiang · 30 stud · 2 meriam per sisi'), (2, 'hero', 'd2 · Brigantine', '2 tiang · 44 stud · 3 meriam per sisi'), (3, 'hero', 'd3 · Galleon', '3 tiang · 60 stud · 5 meriam per sisi'), (4, 'hero', "d4 · Man o' War", '4 tiang · 80 stud · 7 meriam per sisi')], 1080)
+sheet('SkeletonShips_detail', [(3, 'bow', 'd3 · Kepala haluan', 'terbenam di haluan'), (4, 'bow', 'd4 · Kepala haluan', 'sama dengan d3, lebih besar'), (3, 'face', 'd3 · Dari depan', ''), (4, 'prow', 'd4 · Dari samping', ''), (3, 'waist', 'd3 · Inti kabut', 'kecil & redup'), (4, 'waist', 'd4 · Inti kabut', ''), (2, 'stern', 'd2 · Jendela buritan', ''), (4, 'stern', 'd4 · Jendela buritan', '')], 800)

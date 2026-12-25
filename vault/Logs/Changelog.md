@@ -8,7 +8,7 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 ## 2026-12-26 — Kapal Skeleton d1–d4 Bermodel (Blender)
 - **Tipe:** model 3D, menunggu persetujuan user; **belum diunggah & belum di game** (baru: `SkeletonShip_d1..d4.{blend,glb}`, `source/skeleton_ship{,_kit,_shape,_tex}.py`, `textures_skeleton_ship/`, `previews/SkeletonShips{,_detail}.jpg`; diubah: `source/skeleton_ship_sketch.py` memakai bentuk dari `skeleton_ship_shape.py`).
 - **Keputusan user:** tingkat = jumlah tiang; kepala haluan kembali hanya di d3–d4 dengan letak jelas; satu jendela besar di buritan; inti kabut d3 redup, d4 seperti Galleon rev 1.
-- **Isi *(AI)*:** 30 / 44 / 60 / 80 stud, 16.430 / 23.082 / 33.386 / 41.758 segitiga, mesh terbesar 16.532. Kepala haluan = kepala Skeleton d1 & d4 yang sudah disetujui. Awak tidak ikut di `.glb`, titiknya di `_slots.json`.
+- **Isi *(AI)*:** 30 / 44 / 60 / 80 stud, 16.430 / 23.082 / 33.014 / 40.514 segitiga, mesh terbesar 16.532. Kepala haluan d3 & d4 = kepala Skeleton d1 (beda skala), separuhnya terbenam di haluan (revisi user). Awak tidak ikut di `.glb`, titiknya di `_slots.json`.
 - **Teruji (Blender):** 0 permukaan bertumpuk; cek tembus pandang lolos (0–5 temuan dari ±50 ribu pandangan). **Belum:** tampilan & performa di Studio, HP, perbandingan skala dengan kapal pemain di game.
 
 ## 2026-12-25 — Drowned Rev 2 (Gaya Arcane Odyssey) + Fix Tekstur/TexturePack (Skeleton tetap Rev 1)

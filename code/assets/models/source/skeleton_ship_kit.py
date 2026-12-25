@@ -179,8 +179,8 @@ class Model(Shape):
         y = s.top(0); band, g = (BONE, 'Trim') if bone else (FRAME2, 'Hull'); o = s.stem(y - 3. * c, 1.5 * c)
         ps = [s.stem(y - 5.4 * c, .1), s.stem(y - 4.2 * c, .55 * c)] + [o + V((0, a * c, b * c)) for a, b in ((0, 0), (.7, -1.15), (1.5, -2.0), (2.25, -2.35), (2.75, -2.05), (2.7, -1.5), (2.25, -1.4))]
         sweep(k, ps, max(1.5, 1.5 * c), 1.2 * c, band, g, ch=.2 * c, side=X, scale=[.85, .95, 1, .94, .86, .76, .66, .56, .42])
-    def neck(s, k, c, y0, end):   # d3-d4: tulang belakang memanjat linggi dan berakhir di tengkuk kepala haluan
-        y1 = end.y - 2.2 * c; ps = [s.stem(y0 + (y1 - y0) * i / 8, .62) for i in range(9)]; a, b = ps[-1], end; m = V((0, (a.y * .35 + b.y * .65), a.z * .75 + b.z * .25)); ps += [a.lerp(m, .5) * .5 + (a.lerp(m, .5).lerp(m.lerp(b, .5), .5)) * .5, a.lerp(m, .5).lerp(m.lerp(b, .5), .5), m.lerp(b, .5), b]
+    def neck(s, k, c, y0, y1):   # d3-d4: tulang belakang memanjat linggi lalu hilang di bawah rahang kepala haluan
+        ps = [s.stem(y0 + (y1 - y0) * i / 10, .62) for i in range(11)]
         L = [0]
         for p, q in zip(ps, ps[1:]): L.append(L[-1] + (q - p).length)
         def at(d):
@@ -193,12 +193,6 @@ class Model(Shape):
             beam(k, p - d * h, p + d * h, 1.4 * g, 1.1 * g, BONE, 'Trim', up=u, ch=.2 * g)
             bar(k, p + u * .45 * g, p + u * 1.2 * g + d * .3 * g, .3 * g, .5 * g, BONE, 'Trim', up=d, end=.45)
             for sd in (-1, 1): bar(k, p + X * sd * .5 * g, p + X * sd * 1.25 * g + d * .25 * g - u * .3 * g, .36 * g, .42 * g, BONE, 'Trim', up=d, end=.5)
-        # penopang: balok bersusun yang mengisi celah antara linggi dan tulang leher sampai ke tengkuk
-        h = .95 * c; y = y1 - 2.2 * c; pz = lambda y: next((p.z + (q.z - p.z) * (y - p.y) / max(1e-6, q.y - p.y) for p, q in zip(ps, ps[1:]) if p.y <= y <= q.y), ps[-1].z); i = 0
-        while y < end.y + .5 * c:
-            z0, z1 = s.stem(y + h / 2).z + .1, pz(y + h * .2) + .25 * c
-            if z0 - z1 > .5: beam(k, (0, y + h / 2, z0), (0, y + h / 2, z1), .76, h, (FRAME, FRAME2)[i % 2], ch=.06)
-            y += h; i += 1
     def core(s, k, sd, t0, y, c, g, n):   # inti kabut: gugusan kristal mengipas di atas ruas tulang, di dalam rongga lambung
         for dz, h, r, l in ((0, 2.6, 1.15, 0), (-1.75, 2.15, .95, -.75), (1.8, 2.05, .95, .8), (-3.5, 1.5, .8, -1.05), (3.5, 1.6, .8, 1.05), (-5.2, 1., .62, -.8), (5.3, 1.05, .62, .85))[:n]:
             t = t0 + dz * c / s.L; x = s.P(t, s.b(t, y + h * c), 1)[0] - (2.1 if n > 5 else 1.5); shard(k, (sd * x, y + h * c, s.z(t)), h * c, r * c, (0, l * c), g)
@@ -305,10 +299,10 @@ class Model(Shape):
 def shard(k, c, h, r, lean, g): c = V(c); l = V((lean[0], 0, lean[1])); cyl(k, c - UP * h - l, c + UP * h + l, [(0, 0), (r, .4), (r * .85, .66), (0, 1)], 0, g, 6, False)
 # kepala haluan = kepala Skeleton yang sudah disetujui, tekstur atlasnya dipetakan ke baris SkShipTrim
 CELL = dict(zip(range(16), (BONE, BONED, BONE, VOID, BRASS, IRON, IRON, IRON, BRASS, SAIL, SAIL, SAIL, ROPE, ROPE, SAIL, BRASS)))
-def figurehead(k, tier, at, c, tilt=0):   # `at` = titik tengah belakang kepala (tempat leher masuk)
+def figurehead(k, tier, at, c, tilt=0, flat=.72):   # `at` = tengah tengkorak; separuh belakangnya terbenam di haluan. flat = kepipihan depan-belakang
     with bpy.data.libraries.load(f'{os.path.dirname(os.path.abspath(__file__))}/../Skeleton_d{tier}.blend') as (a, b): b.objects = [n for n in a.objects if n in ('Head', 'Head_Glow')]
     obs = {o.name.split('.')[0]: o for o in b.objects}; P = [o.matrix_world @ v.co for o in (obs['Head'],) for v in o.data.vertices]; lo, hi = [[f(p[i] for p in P) for i in range(3)] for f in (min, max)]
-    T = Matrix.Rotation(math.radians(tilt), 3, 'X'); org = V((0, lo[1] * .55 + hi[1] * .45, lo[2] * .62 + hi[2] * .38)); conv = lambda q: V(at) + T @ (V((q.x, q.z - org.z, -(q.y - org.y))) * c)
+    T = Matrix.Rotation(math.radians(tilt), 3, 'X'); org = V((0, lo[1] * .55 + hi[1] * .45, lo[2] * .62 + hi[2] * .38)); conv = lambda q: V(at) + T @ (V((q.x, q.z - org.z, -(q.y - org.y) * flat)) * c)
     # bagian kecil digeser sedikit: jarak antarmukanya cukup untuk kepala 1 stud, tetapi bertumpuk setelah diperbesar
     me = obs['Head'].data; par = list(range(len(me.vertices))); mv = {}; G = {}
     def fd(i):
@@ -318,9 +312,9 @@ def figurehead(k, tier, at, c, tilt=0):   # `at` = titik tengah belakang kepala 
     for v in me.vertices: G.setdefault(fd(v.index), []).append(v.index)
     for L in G.values():
         Q = [conv(obs['Head'].matrix_world @ me.vertices[i].co) for i in L]; w, h = [max(q[a] for q in Q) - min(q[a] for q in Q) for a in (0, 1)]
-        d = V((0, 0, -.15)) if len(L) == 36 else V((0, -.07, .05)) if len(L) == 8 and h < .12 * c and w > .2 * c else None if len(L) == 8 and h > .12 * c else V((0, 0, .06)) if len(L) == 76 else V((0, 0, 0))   # rongga mata & hidung maju; alas duri mahkota turun; lis tudung mundur
-        m = sum(Q, V((0, 0, 0))) / len(Q); e = -.05 if len(L) == 36 else 0   # rongga mata juga dikecilkan sedikit dari cincinnya
-        for i, q in zip(L, Q): mv[i] = d + V(((q.x - m.x) * e, (q.y - m.y) * e, 0)) if d is not None else V((q.x * .3, 0, -.12))   # hidung dilebarkan
+        d = V((0, 0, -.15)) if len(L) == 36 else V((0, -.07, .05)) if len(L) == 8 and h < .12 * c and w > .2 * c else None if len(L) == 8 and h > .12 * c else V((0, 0, -.2)) if len(L) == 16 and w < .12 * c else V((0, 0, .06)) if len(L) == 76 else V((0, 0, 0))   # rongga mata, hidung, & gigi maju; alas duri mahkota turun; lis tudung mundur
+        m = sum(Q, V((0, 0, 0))) / len(Q); e = -.08 if len(L) == 36 else 0   # rongga mata juga dikecilkan sedikit dari cincinnya
+        for i, q in zip(L, Q): mv[i] = d + V(((q.x - m.x) * e, (q.y - m.y) * e, 0)) if d is not None else V((q.x * .15, 0, -.12))   # hidung dilebarkan
     for n, o in obs.items():
         me = o.data; ul = me.uv_layers.active
         for p in me.polygons:

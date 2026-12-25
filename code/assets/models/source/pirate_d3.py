@@ -1,29 +1,18 @@
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pirate_kit import *
-# Corsair (d3): pendekar pedang ramping; topi lebar berbulu, kain wajah, jubah bahu kiri, bot tinggi (sketsa disetujui user). Senjata: CorsairRapier (+ belati kiri), CorsairPistols (sepasang).
+# Corsair (d3): pendekar pedang; topi lebar berbulu, kain wajah, jaket merah tua bergaris, pelindung bahu berlapis di kedua sisi, jubah. Senjata: CorsairRapier (+ belati kiri), CorsairPistols (sepasang).
 def outfit(f, t):
-    J = body(f, t, 'skin3', 'pantsd', 'hair', mask=True); k = f.fat
-    for n in 'RL':
-        shin(f, J, n, 'pantsd', 1.05, -.08, .10); boot(f, J, n, 'leatherd', 1.12, 1.62); X = J[n][0].x
-        sleeve(f, J, n, 'linen', 'up', 1.46, -.33, 1.04, .022); sleeve(f, J, n, 'linen', 'fore', 1.36, -.06, .44, .014, 2); cuffed(f, J, n, 'leatherd', 2.42, 2.86, .215 * k, .345 * k, 'leatherl')
-    vest(f, [(4.22, 0, .0, .44 * k, .27 * k), (4.17, 0, .0, .82 * k, .42 * k), (4.0, 0, .0, .93 * k, .49 * k), (3.7, 0, .02, .905 * k, .545 * k), (3.3, 0, 0, .75 * k, .505 * k), (2.95, 0, 0, .62 * k, .465 * k), (2.60, 0, 0, .59 * k, .455 * k)], 'redd')
-    drape(f, [(2.56, .60 * k, .465 * k, 0, 0), (2.2, .73 * k, .55 * k, 0, 1), (1.62, .84 * k, .64 * k, 0, 3)], 293, 607, 24, 'redd', T, .045, 5, lambda i: JAG[i % 12] * .35, .055)
-    pick(f, U); line(f, U, [(0, 4.10 - .19 * i) for i in range(8)], .022, 'leatherl', .008)
-    for y in (3.95, 3.68, 3.41, 3.14, 2.87):
-        for x in (-.13, .13): h = on(f, U, x, y, 0); pick(f, U); f.lathe(h + V((0, 0, .02)), h - V((0, 0, .045)), [(0, .045), (.04, .042), (.065, .015)], 'brass', 'deco', 8)
-        pick(f, U); line(f, U, [(-.12, y), (0, y - .012), (.12, y)], .013, 'leatherl', .006, 4)
-    beltloop(f, 'leatherd', 2.53, .18, .71 * k, .56 * k); buckle(f, (0, 2.53, -.525 * k), .26, .24, 'brass')
-    strap(f, [(222, 4.02), (243, 3.72), (268, 3.36), (292, 3.02), (314, 2.72)], .17, 'leatherl', .055, 7); strap(f, [(136, 4.00), (108, 3.62), (78, 3.2), (48, 2.76)], .17, 'leatherl', .055, 7)
-    # jubah: menggantung di punggung, di belakang lengan supaya tidak tertembus, bagian badan
-    pick(f, U); G = drape(f, [(4.40, .40, .40, .05, 10), (4.36, 1.30, .52, .06, 6), (4.29, 1.62, .60, .06, 2), (3.80, 1.66, .66, .08, 0), (3.2, 1.69, .72, .11, 0), (2.4, 1.72, .80, .16, 0), (1.50, 1.76, .90, .22, 0)], 64, 157, 22, 'red', 'deco', .085, 5, lambda i: JAG[i % 12] * .95, raw=True)
-    for e in (0, -1): pick(f, U); f.tube([r[e] for r in G[:-1]] + [mix(G[-2][e], G[-1][e], .9)], [.035] * 6 + [.02], 'red', 'deco', 5)
-    h = f.polar(U, 226, 4.02); c, n_ = h[0] + h[1] * .10, h[1]; pick(f, U); f.lathe(c - n_ * .06, c + n_ * .07, [(0, .11), (.05, .125), (.09, .10), (.13, .03)], 'brass', 'deco', 12); e_ = G[2][-1]; f.tube(smooth([c, (-.72, 4.20, -.50), (-.78, 4.34, -.28), (-.95, 4.38, .10), e_], 3), .020, 'leatherl', 'deco', 5)   # bros penahan jubah
-    # kain wajah berlipat, simpul di belakang
-    f.rings([[((a + .013 * math.sin(6 * q + y * 14)) * sgn(math.cos(q), .84), y + yo * max(0, -math.sin(q)) + .02 * math.sin(3 * q), cz + (b + .013 * math.sin(6 * q + y * 14)) * sgn(math.sin(q), .84)) for q in [TAU * i / 26 for i in range(26)]] for y, a, b, cz, yo in ((4.74, .49, .51, 0, .0), (4.75, .54, .56, 0, .0), (4.62, .55, .575, 0, .0), (4.40, .55, .575, 0, .0), (4.29, .53, .55, 0, -.03), (4.23, .47, .49, 0, -.05), (4.25, .38, .40, 0, -.04))], 'red', H)
-    pick(f, H); c = V((.05, 4.62, .60)); f.orb_(c, .085, 'red', H); [(pick(f, H), tail(f, c + V((dx, 0, 0)), l, .16, 'red', V((dx, 0, 1)).normalized(), .05, s)) for dx, l, s in ((-.07, .55, 1), (.09, .42, 3))]
-    locks(f, [(22, .50), (42, .66), (60, .78), (120, .78), (138, .66), (158, .50)], 'hair', .19, 5.0, .05); hat(f, 'felt', 'leatherl', .72, 0, .60, .46)
-    plume(f, (.56, 5.32, -.12), (-.18, 0, 1), 1.60, 'redl', .30); f.lathe((.55, 5.34, -.16), (.66, 5.36, -.16), [(0, .10), (.06, .11), (.09, .08), (.11, .03)], 'brass', H, 10)
-    a_, b_ = V((-1.02 * k, 2.46, -.05)), V((-1.22, 1.02, .85)); l = (b_ - a_).length; f.lathe(a_, b_, [(0, .07), (.10, .07), (.11, .055), (l - .16, .042), (l - .15, .055), (l, .03)], 'leatherd', T, 8)
+    J = body(f, t, 'skin3', 'linen', 'hair', torso='black', arm='pantsd', fore='pantsd', hand='black', puff=.06, mouth=False); k = f.fat
+    for n in 'RL': shin(f, J, n, 'black', .33); boot(f, J, n, 'black', 1.16, 'leatherl', straps=(.62,)); cuff(f, J, n, 2.34, 2.98, .32, .43, 'black', 'leatherl'); pauldron(f, J, n, 'redd', 'leatherl', 3, .42)
+    for i, y in enumerate((2.80, 3.02, 3.24, 3.46, 3.68, 3.90)): ring(f, y, .205, .035, 'pantsd', U, .03 * (-1) ** i, .035)
+    shell(f, [4.25, 4.18, 4.08, 3.9, 3.6, 3.2, 2.9, 2.62], 304, 596, .085, 'redd', U, 24, .07, trim='leatherl'); shell(f, [2.60, 2.4, 2.1, 1.7, 1.30], 306, 594, .085, 'redd', T, 24, .07, .10, .02, 4, trim='leatherl')
+    for a, x in ((306, 1), (234, -1)): [button(f, a + x * 5, y, .045, 'brass', .12) for y in (3.80, 3.50, 3.20, 2.90)]
+    ring(f, 2.52, .22, .16, 'leatherd', T); buckle(f, 2.52, .32, .28, 'brass', .16); strap(f, [(309, 3.98), (289, 3.68), (268, 3.30), (246, 2.92), (232, 2.72)], .20, 'leatherl', .15)
+    cape(f, 4.24, 1.10, .92, 1.42, .52, .98, 'red', 'redd', 'leatherl'); [button(f, a, 4.02, .10, 'brass', .13, U, .07) for a in (312, 228)]
+    f.rings([[((HR + o) * math.cos(q), y + dy * max(0, -math.sin(q)), (HR + o) * math.sin(q)) for q in [TAU * i / 26 for i in range(26)]] for y, o, dy in sm([(4.70, -.02, .02), (4.72, .04, .02), (4.60, .055, 0), (4.42, .045, -.02), (4.26, -.01, -.06), (4.24, -.10, -.06)], 3)], 'red', H)
+    c = V((0, 4.62, HR + .06)); orb(f, c, .10, 'red', H); [ribbon(f, smooth([c + V((dx * q, -l * q, .05)) for q in (0, .35, .7, 1)], 2), (0, 0, 1), [.05, .08, .10, .105, .105, .10, .05], .035, 'red', H) for dx, l in ((-.16, .46), (.16, .38))]
+    [lock(f, a, 5.06, l, .105, 'hair') for a, l in ((16, .46), (42, .56), (68, .60), (112, .60), (138, .56), (164, .46))]; hat(f, 'felt', 'leatherl', .66, 0, .60, .44, 5.24, 'red'); plume(f, (.60, 5.42, -.10), (-.20, 0, 1), 1.55, 'redl', .19); orb(f, (.62, 5.44, -.12), .10, 'brass', H)
+    a_, b_ = tp(f, 184, 2.42, .22), V((-1.12, 1.05, .80)); l = (b_ - a_).length; f.lathe(a_, b_, [(0, .07), (.12, .075), (.13, .060), (l - .16, .048), (l - .15, .060), (l, .03)], 'leatherd', T, 10)
 def rapier(f):
     p, plate, grip, edge = tools(f); W = 'wpn'
     f.lathe(p(-.44), p(-.24), [(0, .025), (.03, .07), (.09, .088), (.15, .07), (.20, .045)], 'brass', W, 10); grip(-.25, .20, .058, 'black', .08); f.lathe(p(.17), p(.44), [(0, .255), (.015, .285), (.06, .280), (.14, .225), (.21, .13), (.27, .05)], 'steel', W, 16); f.lathe(p(.155), p(.19), [(0, .10), (.035, .10)], 'brass', W, 10)

@@ -1,34 +1,19 @@
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pirate_kit import *
-# Marauder (d2): penyerbu kapal; rompi & bahu kulit, gulungan tali, kait serbu, penutup mata (sketsa disetujui user). Senjata: TwinBoardingAxes (dua tangan terpisah), MarauderBlunderbuss.
+# Marauder (d2): penyerbu kapal bertubuh besar; rompi kulit, pelindung bahu kanan berlapis, sarung tangan, tali & kait serbu. Senjata: TwinBoardingAxes, MarauderBlunderbuss.
 def outfit(f, t):
-    J = body(f, t, 'skin2', 'pantsd', 'black', beard=True); k = f.fat
+    J = body(f, t, 'skin2', 'pantsd', 'black', hand='black', puff=.04, mouth=False); k = f.fat
     for n in 'RL':
-        shin(f, J, n, 'pantsd', 1.12, -.08, .40, .008); boot(f, J, n, 'leatherd', .98); cuffed(f, J, n, 'leather', 2.48, 3.02, .205 * k, .285 * k, 'leatherl')
-        for y, r in ((2.58, .222), (2.86, .262)): r = .395 + (r - .222) * .5; band(f, J[n][0].x, y, r * k + .025, .075, 'leatherd', n + 'arm'); f.beam((J[n][0].x, y, -(r * k + .015)), (J[n][0].x, y, -(r * k + .05)), .085, .09, 'iron', n + 'arm')
-    vest(f, [(4.22, 0, .0, .44 * k, .27 * k), (4.17, 0, .0, .77 * k, .41 * k), (4.0, 0, .0, .895 * k, .475 * k), (3.7, 0, .02, .905 * k, .54 * k), (3.3, 0, 0, .775 * k, .515 * k), (2.95, 0, 0, .65 * k, .475 * k), (2.66, 0, 0, .61 * k, .46 * k)], 'leather')
-    drape(f, [(2.52, .64 * k, .50 * k, 0, 0), (2.28, .73 * k, .53 * k, 0, 0), (1.98, .80 * k, .58 * k, 0, 1)], 292, 608, 22, 'leather', T, .03, 6, lambda i: .10 * noise(i, 2) + (.10 if i in (5, 11, 17) else 0), .07)
-    neckline(f, 'skin2', .26, .12, 2.86, 'leatherl', 'rope', .038, (3.5, 3.28, 3.06))
-    for y0, a in ((3.05, 62), (3.05, 118)): pick(f, U); P = [h[0] + h[1] * .008 for y in (2.75, 3.0, 3.3, 3.6, 3.9) for h in [f.polar(U, a, y)] if h]; pick(f, U); f.tube(P, .022, 'leatherd', 'deco', 5)   # jahitan punggung
-    # bahu kanan: tiga lapis kulit berpaku, ikut lengan atas
-    X = J['R'][0].x + .02; f.only('RightUpperArm')
-    for i, (y0, z, m) in enumerate(((3.66, 1.10, 'leatherd'), (3.84, .98, 'leather'), (4.02, .85, 'leatherd'))):
-        G = lambda y, R, dy=0: [(X + R * z * k * sgn(math.cos(q), .8) + .03, y0 + y * k - .14 * R * sgn(math.cos(q), .8) + dy, R * z * k * sgn(math.sin(q), .8)) for q in [TAU * j / 20 for j in range(20)]]
-        f.rings([G(.02, .42), G(-.005, .455), G(.03, .465), G(.14, .455), G(.22, .40), G(.24, .20)], m, 'Rarm')
-        for zz in ((-.30, -.10, .10, .30) if i < 2 else ()): R_ = .465 * z * k; c = V((X + R_ + .03, y0 + .08 * k - .065, zz * z * k)); f.lathe(c - V((.03, 0, 0)), c + V((.05, 0, 0)), [(0, .046), (.045, .040), (.08, .012)], 'steel', 'Rarm', 7)
-        for xx in ((-.25, 0, .25) if i < 2 else ()): c = V((X + .03 + xx * z * k, y0 + .08 * k - .14 * xx, -.465 * z * k)); f.lathe(c + V((0, 0, .03)), c - V((0, 0, .05)), [(0, .046), (.045, .040), (.08, .012)], 'steel', 'Rarm', 7)
-    f.only(None)
-    # gulungan tali bahu kiri -> pinggul kanan
-    for o, dy in ((0, 0), (.02, .105), (.0, .21)):
-        P = []
-        for i in range(30):
-            a = TAU * i / 30; h = f.polar(U, math.degrees(a), 3.36 - .62 * math.cos(a) + dy)
-            if h: nn = V((h[1].x, 0, h[1].z)).normalized(); P.append(h[0] + nn * (.055 + o + .012 * math.sin(i * 1.9)))
-        pick(f, U); f.tube(P + P[:1], .054, 'rope', 'deco', 6)
-    sash(f, 'red', 1.05, .92, .46, 2.50, 2.78); beltloop(f, 'leatherd', 2.42, .15, .72 * k, .56 * k); buckle(f, (0, 2.42, -.525 * k), .24, .20, 'iron')
-    o = V((-1.02 * k, 2.40, .10)); f.tube([o + V((-.02, .10, 0)), o + V((-.09, .02, 0)), o + V((-.05, -.06, 0)), o + V((.0, .02, 0))], .028, 'rope', T, 5); o += V((-.06, -.05, 0)); f.lathe(o, o - V((0, .60, 0)), [(0, .03), (.05, .05), (.55, .04), (.60, .05)], 'iron', T, 7)   # kait serbu
-    for q in range(4): u = V((math.cos(q * math.pi / 2 + .8), 0, math.sin(q * math.pi / 2 + .8))); b = o - V((0, .57, 0)); f.tube([b, b + u * .10 - V((0, .06, 0)), b + u * .20 - V((0, .01, 0)), b + u * .235 + V((0, .11, 0)), b + u * .20 + V((0, .22, 0))], [.038, .042, .038, .030, .008], 'iron', T, 6)
-    headwrap(f, 'redd', .52, -1); patch(f, -1); beard(f, 'black', [(-.37, .34), (-.26, .54), (-.13, .70), (0, .76), (.13, .70), (.26, .54), (.37, .34)], .19)
+        shin(f, J, n, 'pantsd', .34); boot(f, J, n, 'leatherd', 1.02, 'leather', straps=(.60,)); cuff(f, J, n, 2.34, 2.92, .325, .40, 'leatherd', 'leatherl'); [cyl(f, J[n][0].x, [(y - .04, .33), (y - .03, .385), (y + .03, .39), (y + .04, .33)], 'leatherl', n + 'arm') for y in (2.56,)]
+    cyl(f, J['L'][0].x, [(3.52, .33), (3.53, .385), (3.66, .385), (3.67, .33)], 'red', 'Larm'); pauldron(f, J, 'R', 'leatherd', 'leatherl', 3, .44, studs='steel')
+    shell(f, [4.25, 4.18, 4.08, 3.9, 3.6, 3.2, 2.9, 2.62], 286, 614, .05, 'leather', U, 25, .07, trim='leatherl')
+    for y in (3.78, 3.55, 3.32, 3.09, 2.86): f.tube([tp(f, 285, y + .07, .09), tp(f, 270, y, .06), tp(f, 255, y - .07, .09)], .024, 'rope', U, 5); f.tube([tp(f, 285, y - .07, .095), tp(f, 270, y, .075), tp(f, 255, y + .07, .095)], .024, 'rope', U, 5)
+    for o in (0, .12): f.tube([tp(f, a, 3.36 - .66 * math.cos(math.radians(a)) + o, .14) for a in range(0, 361, 15)], .062, 'rope', U, 6)
+    shell(f, [2.60, 2.4, 2.1, 1.82], 296, 604, .05, 'leather', T, 24, .07, .06, trim='leatherl'); ring(f, 2.68, .16, .13, 'red', T, .015); ring(f, 2.48, .20, .13, 'leatherd', T); buckle(f, 2.48, .30, .26, 'brass', .13)
+    c = tp(f, 240, 2.62, .17); orb(f, c, .12, 'red', T); [ribbon(f, smooth([c + V((dx * q, -l * q, -.03)) for q in (0, .35, .7, 1)], 2), (0, 0, 1), [.06, .10, .12, .13, .135, .13, .07], .04, 'red', T) for dx, l in ((-.14, .84), (.10, .64))]
+    o = tp(f, 186, 2.40, .20); f.lathe(o, o - V((0, .55, 0)), [(0, .03), (.04, .055), (.50, .048), (.55, .055)], 'iron', T, 9)   # kait serbu di pinggul kiri
+    for q in range(4): u = V((math.cos(q * math.pi / 2 + .8), 0, math.sin(q * math.pi / 2 + .8))); b = o - V((0, .52, 0)); f.tube(smooth([b, b + u * .11 - V((0, .07, 0)), b + u * .22 - V((0, .0, 0)), b + u * .23 + V((0, .20, 0))], 2), [.042, .046, .046, .044, .036, .022, .008], 'iron', T, 7)
+    dome(f, 'redd', L=.52); patch(f, -1); beard(f, 'black', [(-.36, .42), (-.22, .62), (-.08, .76), (.08, .76), (.22, .62), (.36, .42)], .125)
 def axe(f):
     p, plate, grip, edge = tools(f)
     f.tube(smooth([p(-.52, .07), p(-.40, .03), p(-.1, -.005), p(.6, .025), p(1.2, .0), p(1.80, 0)], 2), [.050, .072, .066, .060, .058, .056, .056, .056, .056, .058, .060], 'wood', 'wpn', 8); grip(-.24, .22, .076, 'leatherl')

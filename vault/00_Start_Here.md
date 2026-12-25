@@ -39,6 +39,7 @@
   - [[Ref_VFX_13_Layers]] — **Semua VFX baru:** 13 lapisan 3D supaya efek tidak gepeng
   - [[Ref_AI_Knight_Combat]] — **AI musuh, guard, Crew AI & efek pukulan:** bergiliran, menutup teman, warna status, suara benturan
   - [[Ref_World_Bog_ARK]] — **Tema Bog:** rimbun, serba berlumut, kabut hijau kebiruan (acuan user)
+  - [[Ref_Enemy_Roblox_Avatar_Style]] — **Gaya karakter & musuh manusia:** avatar Roblox (kepala silinder, wajah decal, aksesori tebal)
   - [[Ref_World_Pirate_Outpost]] — **Bangunan bajak laut:** markas dari bangkai kapal, tanpa kemewahan (riset & batasan user)
   - [[Ref_World_Hidden_Lagoon]] — **Pulau berlaguna:** tebing condong, lengkungan batu, kapal di pantai dalam (acuan Corsair's Hollow)
   - [[Ref_Island_Arena_Design]] — **Pulau Tipe 2 ke atas:** cara desainer profesional merancang arena, irama, dan rasa penasaran

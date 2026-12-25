@@ -311,7 +311,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | HP / damage / Gold *(AI)* | 60 / 16 / 10 | 110 / 22 / 18 | 180 / 26 / 30 | 1.000 / 34 / 150 |
 
 #### Pirate d1–d4 (model dirakit 2026-12-25, menunggu penilaian user)
-> **Senjata d4 = Broadside Lance (pilihan user, 2026-12-25); sketsa lain tidak direvisi.** Isi tabel dirancang *(AI)*. Siluet: **manusia ramping & sigap**, kuda-kuda terbuka, senjata ringan atau sepasang (lawan dari Drowned yang bungkuk & berat). Tanda faksi Raiders = **merah marun**. Zirah hanya kulit, tanpa pelat. Gambar: `code/assets/models/sketches/Pirate_0`–`4`, model: `previews/Pirate_models.jpg`. **Belum ada:** tembakan (yang ranged masih memukul dari dekat), serangan khusus, animasi; d3, d4, dan versi ranged belum dipasang di pulau.
+> **Senjata d4 = Broadside Lance (pilihan user, 2026-12-25); sketsa lain tidak direvisi. Revisi user (hari yang sama): model pertama "kurang blocky, tidak seperti Roblox", jadi badan, lengan, kaki, tangan, dan kepala kini kotak bersudut tumpul (bangun R15), wajah sederhana tanpa hidung; pakaian & senjata tetap.** Isi tabel dirancang *(AI)*. Siluet: **manusia ramping & sigap**, kuda-kuda terbuka, senjata ringan atau sepasang (lawan dari Drowned yang bungkuk & berat). Tanda faksi Raiders = **merah marun**. Zirah hanya kulit, tanpa pelat. Gambar: `code/assets/models/sketches/Pirate_0`–`4`, model: `previews/Pirate_models.jpg`. **Belum ada:** tembakan (yang ranged masih memukul dari dekat), serangan khusus, animasi; d3, d4, dan versi ranged belum dipasang di pulau.
 
 | | d1 **Deckhand** (`Pirate`) | d2 `Marauder` | d3 `Corsair` | d4 `BroadsideCaptain` (miniboss) |
 | :--- | :--- | :--- | :--- | :--- |

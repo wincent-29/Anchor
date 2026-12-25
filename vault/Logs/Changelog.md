@@ -7,8 +7,8 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ## 2026-12-25 — Pirate d1–d4 Bermodel
 - **Tipe:** model 3D + Config, menunggu penilaian user (baru: `source/pirate_{tex,kit,d1,d2,d3,d4}.py`, `textures_pirate/`; diubah: `EnemiesConfig`, `generators/EnemyRigs.luau`, `source/{enemy_luau,skeleton_kit,drowned_kit}.py` (senjata tangan kiri)). ID aset: [[Asset_Pipeline]].
-- **Keputusan user:** senjata d4 = Broadside Lance (meriam putar + bilah tombak). **Rev 2 (hari yang sama):** model pertama ditolak karena kurang blocky; badan jadi kotak, ditolak juga. **Rev 3:** gaya avatar Roblox dari 4 gambar user ([[Ref_Enemy_Roblox_Avatar_Style]]), menunggu persetujuan gambar dan **belum diunggah** (di game masih rev 2; badan 18–27 ribu segitiga, perlu diringankan saat dipasang). Rincian: [[World_and_Enemies]] 4.2.
-- **Isi:** 7 musuh (4 melee, 3 ranged), badan 7.970 / ±12.700 / 12.274 / 17.496 segitiga. ID `Pirate` & `Marauder` tetap, jadi pulau yang sudah memakainya otomatis bermodel. Angka `Corsair` & `BroadsideCaptain` *(AI)*.
+- **Keputusan user:** senjata d4 = Broadside Lance (meriam putar + bilah tombak). **Rev 2 (hari yang sama):** model pertama ditolak karena kurang blocky; badan jadi kotak, ditolak juga. **Rev 3:** gaya avatar Roblox dari 4 gambar user ([[Ref_Enemy_Roblox_Avatar_Style]]), diminta lebih balok. **Rev 4 (terpasang):** badan & anggota gerak balok R15 dan mata titik hitam, mengikuti gambar suntingan user. Rincian: [[World_and_Enemies]] 4.2.
+- **Isi:** 7 musuh (4 melee, 3 ranged), badan 10.788 / 15.126 / 19.608 / 19.790 segitiga. ID `Pirate` & `Marauder` tetap, jadi pulau yang sudah memakainya otomatis bermodel. Angka `Corsair` & `BroadsideCaptain` *(AI)*.
 - **Teruji:** 0 permukaan bertumpuk; ketujuhnya terakit di Studio (sisi Edit); Skeleton d4 & Drowned d1, d4 tidak berubah oleh kit baru. **Belum:** dilihat & dilawan di game, HP, 2+ pemain, performa di pulau. Ranged belum menembak, semuanya diam posenya (fase 2 & 3).
 
 ## 2026-12-25 — Drowned d1–d4 Bermodel

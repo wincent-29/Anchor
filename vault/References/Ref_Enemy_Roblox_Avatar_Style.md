@@ -11,7 +11,8 @@
 
 ## 2. Yang Ditiru
 - Kepala **silinder klasik Roblox**; wajah **datar seperti decal** (mata oval kecil, alis tajam, mulut segaris), tanpa hidung & telinga.
-- Badan gempal, **halus membulat**: bukan otot/jari organik (rev 1) dan bukan balok patah-patah (rev 2).
+- **Badan, lengan, tangan, kaki, bot = balok R15 bersudut tumpul** (rev 4, dari gambar suntingan user atas rev 3): lengan lurus sama lebar, tangan balok tanpa jari, bot pendek kotak. Badan membulat (rev 3) dan organik (rev 1) tidak dipakai.
+- **Mata = titik hitam polos**, tanpa pantulan putih (user).
 - Baju ketat & polos; detail dari **aksesori tebal**: pelindung bahu berlapis, sarung tangan, bot besar, jubah, topi.
 - Warna gelap kompak + satu warna aksen, **tiap tepi bergaris terang**. Kain tanpa tepi sobek dan tanpa corak ramai.
 

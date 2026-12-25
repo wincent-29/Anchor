@@ -3,12 +3,12 @@ from pirate_kit import *
 # Corsair (d3): pendekar pedang; topi lebar berbulu, kain wajah, jaket merah tua bergaris, pelindung bahu berlapis di kedua sisi, jubah. Senjata: CorsairRapier (+ belati kiri), CorsairPistols (sepasang).
 def outfit(f, t):
     J = body(f, t, 'skin3', 'linen', 'hair', torso='black', arm='pantsd', fore='pantsd', hand='black', puff=.06, mouth=False); k = f.fat
-    for n in 'RL': shin(f, J, n, 'black', .33); boot(f, J, n, 'black', 1.16, 'leatherl', straps=(.62,)); cuff(f, J, n, 2.34, 2.98, .32, .43, 'black', 'leatherl'); pauldron(f, J, n, 'redd', 'leatherl', 3, .42)
+    for n in 'RL': shin(f, J, n, 'black'); boot(f, J, n, 'black', 1.16, 'leatherl', straps=(.62,)); cuff(f, J, n, 2.34, 2.98, .32, .43, 'black', 'leatherl'); pauldron(f, J, n, 'redd', 'leatherl', 3, .42)
     for i, y in enumerate((2.80, 3.02, 3.24, 3.46, 3.68, 3.90)): ring(f, y, .205, .035, 'pantsd', U, .03 * (-1) ** i, .035)
-    shell(f, [4.25, 4.18, 4.08, 3.9, 3.6, 3.2, 2.9, 2.62], 304, 596, .085, 'redd', U, 24, .07, trim='leatherl'); shell(f, [2.60, 2.4, 2.1, 1.7, 1.30], 306, 594, .085, 'redd', T, 24, .07, .10, .02, 4, trim='leatherl')
-    for a, x in ((306, 1), (234, -1)): [button(f, a + x * 5, y, .045, 'brass', .12) for y in (3.80, 3.50, 3.20, 2.90)]
-    ring(f, 2.52, .22, .16, 'leatherd', T); buckle(f, 2.52, .32, .28, 'brass', .16); strap(f, [(309, 3.98), (289, 3.68), (268, 3.30), (246, 2.92), (232, 2.72)], .20, 'leatherl', .15)
-    cape(f, 4.24, 1.10, .92, 1.42, .52, .98, 'red', 'redd', 'leatherl'); [button(f, a, 4.02, .10, 'brass', .13, U, .07) for a in (312, 228)]
+    shell(f, [4.25, 4.18, 4.08, 3.9, 3.6, 3.2, 2.9, 2.62], 297, 603, .085, 'redd', U, 24, .07, trim='leatherl'); shell(f, [2.60, 2.4, 2.1, 1.7, 1.30], 298, 602, .085, 'redd', T, 24, .07, .10, .02, 4, trim='leatherl')
+    for a, x in ((298, 1), (242, -1)): [button(f, a + x * 5, y, .045, 'brass', .12) for y in (3.80, 3.50, 3.20, 2.90)]
+    ring(f, 2.52, .22, .16, 'leatherd', T); buckle(f, 2.52, .32, .28, 'brass', .16); strap(f, [(305, 3.98), (288, 3.66), (268, 3.28), (250, 2.92), (240, 2.72)], .20, 'leatherl', .15)
+    cape(f, 4.24, 1.10, .92, 1.42, .60, 1.02, 'red', 'redd', 'leatherl'); [button(f, a, 4.02, .10, 'brass', .13, U, .07) for a in (306, 234)]
     f.rings([[((HR + o) * math.cos(q), y + dy * max(0, -math.sin(q)), (HR + o) * math.sin(q)) for q in [TAU * i / 26 for i in range(26)]] for y, o, dy in sm([(4.70, -.02, .02), (4.72, .04, .02), (4.60, .055, 0), (4.42, .045, -.02), (4.26, -.01, -.06), (4.24, -.10, -.06)], 3)], 'red', H)
     c = V((0, 4.62, HR + .06)); orb(f, c, .10, 'red', H); [ribbon(f, smooth([c + V((dx * q, -l * q, .05)) for q in (0, .35, .7, 1)], 2), (0, 0, 1), [.05, .08, .10, .105, .105, .10, .05], .035, 'red', H) for dx, l in ((-.16, .46), (.16, .38))]
     [lock(f, a, 5.06, l, .105, 'hair') for a, l in ((16, .46), (42, .56), (68, .60), (112, .60), (138, .56), (164, .46))]; hat(f, 'felt', 'leatherl', .66, 0, .60, .44, 5.24, 'red'); plume(f, (.60, 5.42, -.10), (-.20, 0, 1), 1.55, 'redl', .19); orb(f, (.62, 5.44, -.12), .10, 'brass', H)

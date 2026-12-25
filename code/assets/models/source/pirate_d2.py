@@ -4,11 +4,11 @@ from pirate_kit import *
 def outfit(f, t):
     J = body(f, t, 'skin2', 'pantsd', 'black', hand='black', puff=.04, mouth=False); k = f.fat
     for n in 'RL':
-        shin(f, J, n, 'pantsd', .34); boot(f, J, n, 'leatherd', 1.02, 'leather', straps=(.60,)); cuff(f, J, n, 2.34, 2.92, .325, .40, 'leatherd', 'leatherl'); [cyl(f, J[n][0].x, [(y - .04, .33), (y - .03, .385), (y + .03, .39), (y + .04, .33)], 'leatherl', n + 'arm') for y in (2.56,)]
+        shin(f, J, n, 'pantsd'); boot(f, J, n, 'leatherd', 1.02, 'leather', straps=(.60,)); cuff(f, J, n, 2.34, 2.92, .325, .40, 'leatherd', 'leatherl'); [cyl(f, J[n][0].x, [(y - .04, .33), (y - .03, .405), (y + .03, .405), (y + .04, .33)], 'leatherl', n + 'arm') for y in (2.56,)]
     cyl(f, J['L'][0].x, [(3.52, .33), (3.53, .385), (3.66, .385), (3.67, .33)], 'red', 'Larm'); pauldron(f, J, 'R', 'leatherd', 'leatherl', 3, .44, studs='steel')
     shell(f, [4.25, 4.18, 4.08, 3.9, 3.6, 3.2, 2.9, 2.62], 286, 614, .05, 'leather', U, 25, .07, trim='leatherl')
     for y in (3.78, 3.55, 3.32, 3.09, 2.86): f.tube([tp(f, 285, y + .07, .09), tp(f, 270, y, .06), tp(f, 255, y - .07, .09)], .024, 'rope', U, 5); f.tube([tp(f, 285, y - .07, .095), tp(f, 270, y, .075), tp(f, 255, y + .07, .095)], .024, 'rope', U, 5)
-    for o in (0, .12): f.tube([tp(f, a, 3.36 - .66 * math.cos(math.radians(a)) + o, .14) for a in range(0, 361, 15)], .062, 'rope', U, 6)
+    for o in (0, .12): f.tube([tp(f, a, 3.36 - .54 * math.cos(math.radians(a)) + o, .14) for a in LOOP + [360]], .062, 'rope', U, 6)
     shell(f, [2.60, 2.4, 2.1, 1.82], 296, 604, .05, 'leather', T, 24, .07, .06, trim='leatherl'); ring(f, 2.68, .16, .13, 'red', T, .015); ring(f, 2.48, .20, .13, 'leatherd', T); buckle(f, 2.48, .30, .26, 'brass', .13)
     c = tp(f, 240, 2.62, .17); orb(f, c, .12, 'red', T); [ribbon(f, smooth([c + V((dx * q, -l * q, -.03)) for q in (0, .35, .7, 1)], 2), (0, 0, 1), [.06, .10, .12, .13, .135, .13, .07], .04, 'red', T) for dx, l in ((-.14, .84), (.10, .64))]
     o = tp(f, 186, 2.40, .20); f.lathe(o, o - V((0, .55, 0)), [(0, .03), (.04, .055), (.50, .048), (.55, .055)], 'iron', T, 9)   # kait serbu di pinggul kiri
@@ -30,6 +30,6 @@ def ranged(f):
     for a in (.56, 1.06): f.lathe(q(a, .185), q(a + .09, .185), [(0, .11), (.015, .138), (.075, .138), (.09, .11)], 'iron', W, 11)
     f.beam(q(.0, .14, .105), q(.42, .15, .105), .05, .13, 'iron', W, X); f.tube([q(.09, .17, .115), q(.0, .32, .115), q(.04, .42, .11), q(.14, .40, .11)], [.036, .040, .044, .032], 'iron', W, 6); f.beam(q(.25, .19, .11), q(.32, .32, .11), .06, .07, 'steel', W, X); f.tube(smooth([q(.27, .05), q(.24, -.10), q(.05, -.165), q(-.10, -.06)], 2), .022, 'brass', W, 5); f.tube([q(.11, .05), q(.12, -.05), q(.07, -.11)], .017, 'iron', W, 5)
 gd = V((-.42, .02, -1)).normalized() if bpy else 0; q0 = V((.50, 3.50, -.92)) if bpy else 0; d_, e_ = aim(gd, .80) if bpy else (0, 0)
-HOLDS['melee'] = dict(rh=(1.40, 2.72, -1.0), d=(.42, .86, -.34), lh=(-1.44, 2.42, -.88), ld=(-.46, .82, -.36), poles=dict(R=(.8, -.2, .9), L=(-.8, -.2, .9)))
+HOLDS['melee'] = dict(rh=(1.40, 2.72, -1.0), d=(.42, .86, -.34), lh=(-1.42, 2.28, -.66), ld=(-.12, .92, -.36), poles=dict(R=(.8, -.2, .9), L=(-.15, -.2, 1)))
 HOLDS['gun'] = dict(rh=tuple(q0), d=d_, e=e_, lh=tuple(q0 + gd * .84 + V((0, .13, 0))), ld=tuple(gd), le=(0, 1, 0), poles=dict(R=(1, -.5, .2), L=(-1, -.9, 0))) if bpy else {}
 run('d2', 5.5, outfit, dict(TwinBoardingAxes=(axe, 'melee', None, axe), MarauderBlunderbuss=(ranged, 'gun', None)))

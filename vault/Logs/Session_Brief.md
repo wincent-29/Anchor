@@ -8,7 +8,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 ## 2. Posisi Sekarang
 > Ringkasan. Rincian, angka, dan keputusan user per bidang: [[System_Notes]] 7.1 (cari nama bidangnya, **wajib dibaca sebelum mengerjakan bidang itu**).
 
-- **Musuh:** The Fog (Skeleton, Drowned) = musuh utama, Raiders (Pirate) = perampok. 3 fase: model → algoritma → animasi. **Model Skeleton d1–d4 disetujui user; model Drowned & Pirate d1–d4 terpasang (2026-12-25), menunggu penilaian user.** **Pirate rev 3 (gaya avatar Roblox, [[Ref_Enemy_Roblox_Avatar_Style]]) menunggu persetujuan gambar, belum diunggah; di game masih rev 2 yang ditolak.** Yang ranged belum menembak / melempar, semua belum beranimasi. Lihat: `F2` → `ENEMIES` → `Enemy Gallery`. [[World_and_Enemies]] 4.2.
+- **Musuh:** The Fog (Skeleton, Drowned) = musuh utama, Raiders (Pirate) = perampok. 3 fase: model → algoritma → animasi. **Model Skeleton d1–d4 disetujui user; model Drowned & Pirate d1–d4 terpasang (2026-12-25), menunggu penilaian user.** Pirate rev 4 = gaya avatar balok, [[Ref_Enemy_Roblox_Avatar_Style]]. Yang ranged belum menembak / melempar, semua belum beranimasi. Lihat: `F2` → `ENEMIES` → `Enemy Gallery`. [[World_and_Enemies]] 4.2.
 - **Pulau:** 6 Tipe 1 bermodel; Tipe 2: Shipbreaker Yard rev 3, Lighthouse Point rev 3, Raider Outpost rev 5. **Semuanya menunggu penilaian user.** Corsair's Hollow = referensi, hanya di showcase. Aturan: [[Island_SOP]] (gaya Lobby, pantai pasir, tanpa depan & belakang, undakan alami, tanjakan berbentuk bukit, Tipe 2 tanpa kemewahan). Misi & guard belum ada kodenya: [[Island_Quests]].
 - **Senjata & animasi:** tool batch 1 (5 senjata) terpasang, menunggu penilaian user; 20 tool sisanya ditahan. **Boarding Axe baru: gambar pose menunggu persetujuan user**, belum di game. 7 skill masih jongkok, tunggu keputusan user. Mulai dari [[Animation_VFX_SFX_Workflow]] 0 & [[Combat_Feel_Rules]]: serangan selalu tegak, senjata berat dua tangan, badan memimpin, lengan/kaki boleh lepas.
 - **AI combat berkelompok:** rancangan siap ([[Dynamic_Algorithms]] 4.23), belum ada kode.
@@ -21,7 +21,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 ## 3. Kerjakan Berikutnya
 > Lapor prompt yang diperjelas + pendekatan, lalu tunggu persetujuan (`AGENTS.md` bagian 2). Rincian & antrian lengkap: [[System_Notes]] 7.2.
 
-1. **Pirate rev 3:** setelah user setuju, ringankan segitiga, unggah (termasuk atlas warna baru), rakit, lihat di Enemy Gallery. Lalu penilaian Drowned.
+1. **Penilaian user atas model Drowned & Pirate (rev 4) d1–d4.** Pirate belum dilihat & dites agen di game (Studio sedang Play): cek di Enemy Gallery.
 2. **Fase 2 ketiga spesies:** tembakan & lemparan harpun, serangan khusus d3 & d4, jarak & tempo per tingkat. Kirim pendekatan dulu. Lalu fase 3 (animasi) dan penempatan di pulau.
 3. **Penilaian user atas rev 3 Shipbreaker Yard & Lighthouse Point**, lalu hapus versi lamanya (`*OldPlan`, `_Old`).
 4. **Kapal:** lingkup belum dirinci, tanyakan. Gambar baru user `ref_kapal*` belum dilihat & belum di-commit.

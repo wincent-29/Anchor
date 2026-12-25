@@ -99,3 +99,6 @@
 
 ### D.1 Gaya Dunia & Terrain
 Bentuk, tekstur, suasana pulau, vegetasi, bangunan, dan dermaga: lihat **[[World_Art_Rules]]** (satu-satunya sumber). Bagian D ini hanya mengatur cara produksi, anggaran, dan impor.
+
+### D.2 Gaya Karakter & NPC Manusia / Humanoid
+Semua NPC manusia & humanoid bertubuh utuh (Pirate, Drowned, NPC Lobby, Merchant, Guard, Crew AI) wajib mengikuti **[[Ref_Enemy_Roblox_Avatar_Style]]** (balok R15 Roblox tajam + kepala silinder & Face Decal 2D + pakaian UV 2D di atlas `1024×1024` + aksesori 3D faceted ringan; hindari stereotip prosedural AI). Pengecualian: kerangka non-manusia seperti Skeleton boleh memakai geometri tulang prosedural.

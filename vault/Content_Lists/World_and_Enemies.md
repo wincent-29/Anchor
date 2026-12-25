@@ -275,7 +275,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | Spesies | Ciri khas | Mudah (60 HP) | Sedang (110 HP) | Sulit (180 HP) | Melee | Ranged | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Skeleton** | Seimbang, musuh dasar | `Skeleton` | Armored Skeleton | Fog Captain | Cutlass / halberd / sabre | Musket / musket / arbalest | `[/]` Model jadi; belum ada tembakan, serangan khusus, & animasi |
-| **Drowned** | Lambat, sulit dipentalkan | Drowned | Barnacled Drowned | Abyssal Drowned | Jangkar, hantaman berat | Lemparan harpun | `[/] Greybox` (melee, mudah & sedang; `BarnacledDrowned` = hijau tua + pelat pucat, 22 damage, 18 Gold *(AI)*) |
+| **Drowned** | Lambat, sulit dipentalkan | Drowned | Barnacled Drowned | Abyssal Drowned | Jangkar, hantaman berat | Lemparan harpun | `[/] Model terpasang` (d1–d4 + 3 ranged, lihat di bawah), menunggu penilaian user |
 | **Pirate** | Cepat, menerjang lalu mundur | Deckhand | Marauder | Corsair | Cutlass | Flintlock sambil bergerak | `[/] Greybox` (melee, mudah & sedang; `Marauder` = merah tua + pelat besi, 14 damage, 18 Gold *(AI)*) |
 
 - **Subspesies harus terbaca dari jauh:** mudah = polos; sedang = zirah sebagian, combo lebih panjang atau isi ulang lebih cepat; sulit = zirah penuh berwarna mencolok + satu serangan khusus.
@@ -299,15 +299,16 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 - Mata menyala biru pucat = tanda semua musuh The Fog. Kalah = tulang runtuh lalu jadi kabut.
 - Pirate d4: belum diputuskan. Drowned d4: diminta user (2026-12-25), lihat di bawah.
 
-#### Drowned d1–d4 (sketsa 2026-12-25, menunggu penilaian user)
-> User meminta sketsa d1–d4 dari banyak sudut. Semua isi tabel ini *(AI)*. Siluet: besar, bungkuk, membawa benda dari dasar laut (lawan dari Skeleton yang ramping & tegak). **Revisi user (2026-12-25):** baju selam d3 ditolak (belum ada di zaman bajak laut), jangkar d4 ditolak (kurang kreatif), zirah pelat d3 ditolak (jangan zirah yang bulky). Belum ada model. Gambar: `code/assets/models/sketches/Drowned_0`–`4`; skrip: `source/drowned_sketch.py`.
+#### Drowned d1–d4 (model terpasang 2026-12-25, menunggu penilaian user)
+> **Sketsa disetujui user (2026-12-25), senjata d4 = pedang moncong hiu gergaji (pilihan user).** Isi tabel dirancang *(AI)*. Siluet: besar, bungkuk, membawa benda dari dasar laut (lawan dari Skeleton yang ramping & tegak). **Revisi user (2026-12-25):** baju selam d3 ditolak (belum ada di zaman bajak laut), jangkar d4 ditolak (kurang kreatif), zirah pelat d3 ditolak (jangan zirah yang bulky). Gambar: `code/assets/models/sketches/Drowned_0`–`4`, model: `previews/Drowned_models.jpg`. **Belum ada:** lemparan harpun (yang ranged masih memukul dari dekat), serangan khusus, animasi; d2 ranged, d3, dan d4 belum masuk undian pulau.
 
 | | d1 `Drowned` | d2 `BarnacledDrowned` | d3 `AbyssalDrowned` | d4 `TideWarden` (miniboss) |
 | :--- | :--- | :--- | :--- | :--- |
 | Tinggi | 5 | 5,5 | 6,5 | 8 (tiang & karang menambah di atasnya) |
 | Tampilan | Kelasi: baju garis sobek, rambut rumput laut, sirip di lengan | Papan lambung kapal di dada, bahu kanan bongkah teritip, jenggot rumput laut | Pemburu palung laut, **ramping tanpa zirah**: tudung sobek, umpan menyala di dahi (seperti anglerfish), kulit gelap bertitik cahaya, sirip punggung, jaring ikan di pinggul | Mahkota karang, bahu cangkang berduri, mantel laksamana, tiang patah berlentera di punggung |
-| Melee | Jangkar sekoci, satu tangan | Palu tiang tambat, dua tangan | Sabit dari lengan jangkar patah, dua tangan | **Menunggu pilihan user:** A patung haluan ular laut, B pedang moncong hiu gergaji, C godam lonceng kapal (`Drowned_4b`) |
-| Ranged | Harpun kayu | Harpun besi berkait ganda | Trisula | – (satu bentuk saja) |
+| Melee | Jangkar sekoci, satu tangan | Palu tiang tambat, dua tangan | Sabit dari lengan jangkar patah, dua tangan | **Sawfish Greatsword** (pilihan user): pedang moncong hiu gergaji, dua tangan; usulan serangan khusus *(AI)*: tebasan berputar lebar |
+| Ranged | Harpun kayu (`DrownedHarpooner`) | Harpun besi berkait ganda (`BarnacledHarpooner`) | Trisula (`AbyssalHarpooner`) | – (satu bentuk saja) |
+| HP / damage / Gold *(AI)* | 60 / 16 / 10 | 110 / 22 / 18 | 180 / 26 / 30 | 1.000 / 34 / 150 |
 
 ### 4.3 Musuh Laut (2 faksi × 3 kelas = 6)
 Tiga kelas kapal ini berlaku untuk semua faksi (keputusan user).

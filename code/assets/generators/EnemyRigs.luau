@@ -1,19 +1,33 @@
--- Perakit musuh Skeleton d1-d4: hasil insert_asset (mesh) + data rig -> ServerStorage.Assets.Enemies.<EnemyId>.
+-- Perakit musuh bermodel (Skeleton, Drowned) d1-d4: hasil insert_asset (mesh) + data rig -> ServerStorage.Assets.Enemies.<EnemyId>.
 -- Jalankan di Studio mode Edit pada Main Game. Baris `local DATA = ...` ditambahkan di depan oleh
--- `python assets/models/source/skeleton_luau.py d1 [d2 ...]`; aset tiap tingkat dimasukkan ke Workspace dengan nama
+-- `python assets/models/source/enemy_luau.py Skeleton|Drowned d1 [d2 ...]`; aset tiap tingkat dimasukkan ke Workspace dengan nama
 -- "Kit_d1", "Kit_d2", ... Bukan skrip game.
 -- Hasil: badan R15 (nama bagian & sendi standar) ber-Motor6D + Model "Weapon" (PrimaryPart "Handle" = genggaman kanan).
 -- Pose memegang senjata disimpan di Motor6D.C0; letak netralnya di Attribute "Rest" (dipakai lagi saat animasi dibuat).
 
 local ServerStorage = game:GetService("ServerStorage")
 
--- Warna atlas diredam setelah glb diunggah (Skeleton_Color.png terbaru); normal & roughness memakai milik kit pertama.
-local COLOR_MAP = "rbxassetid://120434242548829"
-local GLOW = Color3.fromRGB(45, 165, 255)
-local LIGHTS = { -- mesh menyala yang menerangi sekitarnya: jangkauan (studs) & terang
-	d3 = { LowerTorso_Glow = { 9, 0.6 } },
-	d4 = { UpperTorso_Glow = { 10, 0.35 }, Wpn_GlowingClaymore_Glow = { 11, 0.55 } },
+-- ColorMap: atlas yang diunggah terpisah setelah glb; nil = pakai milik kit pertama (normal & roughness selalu dari kit).
+-- Lights: mesh menyala yang menerangi sekitarnya = jangkauan (studs) & terang.
+local STYLES = {
+	Skeleton = {
+		ColorMap = "rbxassetid://120434242548829",
+		Glow = Color3.fromRGB(45, 165, 255),
+		Lights = {
+			d3 = { LowerTorso_Glow = { 9, 0.6 } },
+			d4 = { UpperTorso_Glow = { 10, 0.35 }, Wpn_GlowingClaymore_Glow = { 11, 0.55 } },
+		},
+	},
+	Drowned = {
+		ColorMap = "rbxassetid://97156287568551",
+		Glow = Color3.fromRGB(70, 205, 210),
+		Lights = {
+			d3 = { Head_Glow = { 10, 0.5 } },
+			d4 = { UpperTorso_Glow = { 14, 0.7 }, Wpn_SawfishGreatsword_Glow = { 9, 0.4 } },
+		},
+	},
 }
+local STYLE = STYLES[SPECIES]
 local NO_SHADOW = { Hand = true, Foot = true }
 
 local assets = ServerStorage.Assets
@@ -58,12 +72,12 @@ local function mesh(kit, data, tier, name, origin, surface)
 	part.TextureID = ""
 	if name:match("_Glow$") then
 		part.Material = Enum.Material.Neon
-		part.Color = GLOW
+		part.Color = STYLE.Glow
 		part.CastShadow = false
-		local light = LIGHTS[tier] and LIGHTS[tier][name]
+		local light = STYLE.Lights[tier] and STYLE.Lights[tier][name]
 		if light then
 			local point = Instance.new("PointLight")
-			point.Color, point.Range, point.Brightness = GLOW, light[1], light[2]
+			point.Color, point.Range, point.Brightness = STYLE.Glow, light[1], light[2]
 			point.Parent = part
 		end
 	else
@@ -86,7 +100,9 @@ for _, data in DATA do
 	local tier = data.tier
 	local kit = assert(workspace:FindFirstChild("Kit_" .. tier), "Kit_" .. tier .. " belum ada di Workspace")
 	shared = shared or assert(kit:FindFirstChildWhichIsA("SurfaceAppearance", true)):Clone()
-	shared.ColorMap = COLOR_MAP
+	if STYLE.ColorMap then
+		shared.ColorMap = STYLE.ColorMap
+	end
 
 	for enemyId, weaponName in data.enemies do
 		local weapon = data.weapons[weaponName]
@@ -162,5 +178,5 @@ for _, data in DATA do
 	end
 	kit:Destroy()
 end
-game:GetService("ChangeHistoryService"):SetWaypoint("Skeleton enemies")
+game:GetService("ChangeHistoryService"):SetWaypoint(SPECIES .. " enemies")
 return table.concat(report, "\n")

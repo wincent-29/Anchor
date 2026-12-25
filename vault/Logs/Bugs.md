@@ -5,6 +5,13 @@ Catat bug implementasi, edge-case exploit, atau masalah performa mobile di sini.
 ---
 
 ## Open Bugs
+### [BUG-013] Musuh naik ke atas kantong loot dan tampak mengambang
+- **Severity:** `Low`
+- **Area:** `Main Game`
+- **Reproduksi:** kalahkan musuh, lalu biarkan musuh lain mengejar melewati kantong `World.Props.EnemyDrop`; badannya terangkat 1,2–1,4 stud. Berlaku untuk semua musuh darat.
+- **Dampak / Root Cause:** `EnemyDrop.Body` ikut dianggap pijakan oleh Humanoid musuh.
+- **Status:** `[ ] Open` (ditemukan 2026-12-25)
+
 <!-- Template Entri Bug:
 ### [BUG-008] Cahaya jurus tertinggal dan menerangi seluruh halaman
 - **Severity:** `Medium`

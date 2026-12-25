@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); OUT
 try: import bpy, bmesh; from mathutils import Vector as V, Matrix
 except ImportError: bpy = None
 NAMES = ['bone', 'boned', 'boneo', 'socket', 'rust', 'steel', 'iron', 'black', 'trim', 'cloth', 'navy', 'cape', 'leather', 'wood', 'trouser', 'bronze']
-SHX, HIX = 1.06, .50
+SHX, HIX = 1.06, .50; SPECIES, GRID = 'Skeleton', 4   # diganti drowned_kit.py untuk spesies lain
 PARTS = ['Head', 'UpperTorso', 'LowerTorso'] + [s + p for s in ('Left', 'Right') for p in ('UpperArm', 'LowerArm', 'Hand', 'UpperLeg', 'LowerLeg', 'Foot')]
 JOINTS = {'LowerTorso': ('Root', 'HumanoidRootPart', (0, 2.192, 0)), 'UpperTorso': ('Waist', 'LowerTorso', (0, 2.592, 0)), 'Head': ('Neck', 'UpperTorso', (0, 4.29, 0))}   # bagian: (nama sendi, induk, letak diam)
 for _s, _x in (('Left', -1), ('Right', 1)):
@@ -134,7 +134,7 @@ def solve(w):   # -> {bagian: Matrix 4x4 dunia (satuan rig) yang memindahkan geo
 
 def _build(tier, height, fn, out):
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.unit_settings.scale_length = 1; k = height / RIG_H; M = Model(); fn(M); C = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
-    T = f'{OUT}/textures_skeleton/Skeleton_'; m = bpy.data.materials.new('Skeleton'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; ln = nt.links.new
+    T = f'{OUT}/textures_{SPECIES.lower()}/{SPECIES}_'; m = bpy.data.materials.new(SPECIES); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; ln = nt.links.new
     def img(t, nc): i = nt.nodes.new('ShaderNodeTexImage'); i.image = bpy.data.images.load(f'{T}{t}.png'); i.image.colorspace_settings.name = 'Non-Color' if nc else 'sRGB'; return i
     ln(img('Color', 0).outputs[0], b.inputs['Base Color']); q = nt.nodes.new('ShaderNodeSeparateColor'); ln(img('ORM', 1).outputs[0], q.inputs[0]); ln(q.outputs[1], b.inputs['Roughness']); ln(q.outputs[2], b.inputs['Metallic']); q = nt.nodes.new('ShaderNodeNormalMap'); ln(img('Normal', 1).outputs[0], q.inputs['Color']); ln(q.outputs[0], b.inputs['Normal'])
     gm = bpy.data.materials.new('Glow'); gm.use_nodes = True; e = gm.node_tree.nodes['Principled BSDF']; e.inputs['Base Color'].default_value = e.inputs['Emission Color'].default_value = (.12, .62, 1, 1); e.inputs['Emission Strength'].default_value = 2.2
@@ -149,7 +149,7 @@ def _build(tier, height, fn, out):
             bmesh.ops.remove_doubles(t, verts=t.verts, dist=1e-4); bmesh.ops.recalc_face_normals(t, faces=t.faces); bmesh.ops.triangulate(t, faces=[f for f in t.faces if len(f.verts) > 4]); t.faces.ensure_lookup_table(); mp = {}; cx = NAMES.index(mt) if mt != 'glow' else 0; seed = (len(mp) * .37 + sum(vs[0]) * .61) % 3
             for f in t.faces:
                 n = f.normal; ax = max(range(3), key=lambda i: abs(n[i])); u, w = [(2, 1), (0, 2), (0, 1)][ax]; nf = bm.faces.new([mp.setdefault(v.index if v.index >= 0 else id(v), bm.verts.new(v.co)) for v in f.verts] if False else [mp[v] if v in mp else mp.setdefault(v, bm.verts.new(v.co)) for v in f.verts])
-                for l in nf.loops: p = l.vert.co; l[ul].uv = ((cx % 4 + fold(p[u] + seed)) / 4, 1 - (cx // 4 + fold(p[w] + seed * .7)) / 4)
+                for l in nf.loops: p = l.vert.co; l[ul].uv = ((cx % GRID + fold(p[u] + seed)) / GRID, 1 - (cx // GRID + fold(p[w] + seed * .7)) / GRID)
             t.free()
         bmesh.ops.triangulate(bm, faces=bm.faces)
         for x in bm.edges: x.smooth = len(x.link_faces) == 2 and x.calc_face_angle(0) < math.radians(42)
@@ -169,12 +169,12 @@ def _build(tier, height, fn, out):
         for p, (jn, par, at) in JOINTS.items(): A = W[par].inverted() @ W[p]; J = Matrix.Translation(-V(at)) @ A @ Matrix.Translation(V(at)); D[jn] = [round(x, 5) for x in (*(J.translation * k), *[J[i][j] for i in range(3) for j in range(3)])]   # CFrame Roblox di kerangka sendi: C0 * ini
         poses[w] = D; tip = min((o.data.vertices[i].co[1] * -1 for n, (o, p) in objs.items() if p == 'W:' + w for i in [0]), default=0)
         low = min((C.inverted() @ (C @ S @ G @ S.inverted() @ C.inverted() @ v.co))[1] for n, (o, p) in objs.items() if p == 'W:' + w for v in o.data.vertices); print('SENJATA', w, 'lengan lepas', round(miss, 2), 'titik terendah', round(low, 2))
-    json.dump(dict(tier=tier, height=height, k=k, meshes=info, joints={p: [j, par, [round(c * k, 5) for c in at]] for p, (j, par, at) in JOINTS.items()}, root=[0, round(3.192 * k, 5), 0], grip=[round(c * k, 5) for c in (SHX, GRIP, 0)], weapons={w: dict(hold=d['hold'], off=d['off'] and round(d['off'] * k, 4), pose=poses[w]) for w, d in M.weapons.items()}), open(f'{OUT}/Skeleton_{tier}.json', 'w'), indent=1)
+    json.dump(dict(tier=tier, height=height, k=k, meshes=info, joints={p: [j, par, [round(c * k, 5) for c in at]] for p, (j, par, at) in JOINTS.items()}, root=[0, round(3.192 * k, 5), 0], grip=[round(c * k, 5) for c in (SHX, GRIP, 0)], weapons={w: dict(hold=d['hold'], off=d['off'] and round(d['off'] * k, 4), pose=poses[w]) for w, d in M.weapons.items()}), open(f'{OUT}/{SPECIES}_{tier}.json', 'w'), indent=1)
     F = Matrix.Rotation(math.pi, 4, 'Z')   # importir Roblox memutar 180 derajat: putar dulu, supaya MeshPart berorientasi nol
     for o, _ in objs.values(): o.matrix_world = F
-    bpy.context.view_layer.update(); bpy.ops.export_scene.gltf(filepath=f'{OUT}/Skeleton_{tier}.glb', export_format='GLB', export_apply=True)
+    bpy.context.view_layer.update(); bpy.ops.export_scene.gltf(filepath=f'{OUT}/{SPECIES}_{tier}.glb', export_format='GLB', export_apply=True)
     for o, _ in objs.values(): o.matrix_world = Matrix()
-    bpy.ops.file.pack_all(); bpy.context.preferences.filepaths.save_version = 0; bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/Skeleton_{tier}.blend')
+    bpy.ops.file.pack_all(); bpy.context.preferences.filepaths.save_version = 0; bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/{SPECIES}_{tier}.blend')
     # ---------- render
     sc.render.engine = 'BLENDER_EEVEE'; sc.view_settings.view_transform = 'Standard'; w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.62, .70, .80, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .75
     for rot, en, col in (((.75, .35, .5), 2.6, (1, .95, .86)), ((-.9, -.5, 0), .7, (.7, .85, 1))): l = bpy.data.lights.new('s', 'SUN'); l.energy = en; l.color = col; o = bpy.data.objects.new('s', l); o.rotation_euler = rot; sc.collection.objects.link(o)

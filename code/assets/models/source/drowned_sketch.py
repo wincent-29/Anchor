@@ -247,7 +247,7 @@ def build():
             if t < 3: f.tube([p(-1.95) + V((0, -.02, 0)), p(-2.0) + V((.1, -.35, .02)), p(-1.8) + V((.16, -.75, .05)), p(-1.5) + V((.1, -1.0, .1))], .035, 'rope', W, 5)
     def plate_(f, p, a, c, W): f.mesh([p(a + u, b, c * 1.02) for u, b in ((-.08, 0), (0, .07), (.08, 0), (0, -.07))], [(0, 1, 2, 3)], 'glow', W, .03)
     # ---------- pose
-    HOLD = dict(d1=dict(kind='kedge', rh=(1.30, 2.45, -1.05), d=(.34, .86, -.42), e=(1, -.3, .15)), d2=dict(kind='maul', rh=(.62, 3.10, -1.36), d=(.52, .80, -.20), e=(.82, -.5, 0), off=-.78, pole=(-1, -.1, -.1)), d3=dict(kind='scythe', rh=(.46, 3.02, -1.12), d=(.56, .80, -.20), e=(.82, -.56, 0), off=-.78, pole=(-1, -.2, .1)), d4=dict(kind='serpent', rh=(1.0, 2.80, -1.22), d=(.82, -.36, -.20), e=(.4, .9, 0), off=-.90))
+    HOLD = dict(d1=dict(kind='kedge', rh=(1.30, 2.45, -1.05), d=(.34, .86, -.42), e=(1, -.3, .15)), d2=dict(kind='maul', rh=(.62, 3.10, -1.36), d=(.52, .80, -.20), e=(.82, -.5, 0), off=-.78, pole=(-1, -.1, -.1)), d3=dict(kind='scythe', rh=(.46, 3.02, -1.12), d=(.56, .80, -.20), e=(.82, -.56, 0), off=-.78, pole=(-1, -.2, .1)), d4=dict(kind='saw', rh=(1.0, 2.80, -1.22), d=(.82, -.36, -.20), e=(.4, .9, 0), off=-.90))
     def figure(t, ox=0, mode='hold', kind=None):   # mode: hold / bare / throw
         f = Fig(TIERS[t], ox, LEAN[t]); k = FAT[t]; h = HOLD[t]; U, H, T = 'UpperTorso', 'Head', 'LowerTorso'; poles = {}; w = None
         rest = lambda x: ((x * 1.30 * k ** .7, 2.12, -.42), None)
@@ -385,7 +385,7 @@ INFO = dict(
     d1=('d1 · Drowned', 'Kelasi yang tenggelam · 5 stud · polos, tanpa zirah', ['Kulit biru kusam, badan gembung, bungkuk', 'Rambut rumput laut menutupi tengkuk', 'Baju garis pelaut sobek, celana compang-camping', 'Tangan & kaki berselaput, sirip di lengan'], 'Jangkar sekoci berkarat, satu tangan', 'Harpun kayu, mata berkarat'),
     d2=('d2 · Barnacled Drowned', 'Ditumbuhi teritip · 5,5 stud · zirah sebagian', ['Dada dilapisi papan lambung kapal + tali', 'Bahu kanan bongkah teritip', 'Teritip menjalar ke kepala & punggung', 'Jenggot rumput laut, kain layar sobek'], 'Palu dari tiang tambat kapal, dua tangan', 'Harpun besi berkait ganda'),
     d3=('d3 · Abyssal Drowned', 'Pemburu dari palung laut · 6,5 stud · ramping, tanpa zirah', ['Tudung lancip sobek, umpan menyala di dahi', 'Kulit gelap, insang & titik cahaya', 'Sirip punggung, balutan kain di tangan & kaki', 'Jaring ikan berpelampung di pinggul kiri'], 'Sabit dari lengan jangkar patah, dua tangan', 'Trisula kuningan kehijauan'),
-    d4=('d4 · Tide Warden', 'Miniboss · 8 stud · pasangan Bone Warden', ['Tiang kapal patah di punggung, lentera menggantung', 'Mahkota karang, jenggot rumput laut panjang', 'Bahu cangkang kepiting berduri', 'Mantel laksamana lapuk, dililit rantai'], 'Usulan A: patung haluan ular laut, dua tangan', None))
+    d4=('d4 · Tide Warden', 'Miniboss · 8 stud · pasangan Bone Warden', ['Tiang kapal patah di punggung, lentera menggantung', 'Mahkota karang, jenggot rumput laut panjang', 'Bahu cangkang kepiting berduri', 'Mantel laksamana lapuk, dililit rantai'], 'Sawfish Greatsword: moncong hiu gergaji (dipilih user), dua tangan', None))
 def sheets(D, dst):
     sys.argv = ['', D, dst]; from sketch_sheet import Sheet, INK, RED, MUTE, SM, T as F, H2
     s = Sheet(2600, 2420, 'Drowned 0 · Barisan', 'Satu skala untuk semua. Tinggi dihitung saat berdiri tegak sampai ubun-ubun; di gambar badannya membungkuk. Mahkota, karang, dan tiang menambah di atasnya.')

@@ -8,11 +8,11 @@ CELLS = dict(bone=((222, 208, 172), (176, 156, 116), .80, 0, 'bone'), boned=((15
     trim=((196, 152, 74), (138, 100, 44), .46, .55, 'metal'), cloth=((106, 122, 140), (74, 86, 102), .92, 0, 'weave'), navy=((58, 68, 88), (38, 45, 60), .90, 0, 'weave'), cape=((54, 64, 72), (35, 42, 49), .93, 0, 'weave'),
     leather=((122, 82, 52), (80, 52, 33), .76, 0, 'blotch'), wood=((126, 84, 50), (84, 54, 32), .80, 0, 'grain'), trouser=((106, 98, 84), (72, 66, 56), .93, 0, 'weave'), bronze=((92, 138, 118), (58, 94, 82), .58, .45, 'metal'))
 NAMES = list(CELLS)
-def build():
+def build(OUT=OUT, CELLS=CELLS, G=4, name='Skeleton', size=None):
     rng = np.random.default_rng(3); y, x = np.mgrid[0:C, 0:C] / C
     def noise(fy, fx):   # derau halus yang menyambung di tepi
         F = np.fft.rfft2(rng.standard_normal((C, C))); ky, kx = np.meshgrid(np.fft.fftfreq(C) * C, np.fft.rfftfreq(C) * C, indexing='ij'); n = np.fft.irfft2(F * np.exp(-(ky / fy) ** 2 - (kx / fx) ** 2), (C, C)); return n / np.abs(n).max()
-    col, nrm, orm = (np.zeros((4 * C, 4 * C, 3)) for _ in range(3))
+    col, nrm, orm = (np.zeros((G * C, G * C, 3)) for _ in range(3))
     for i, (n, (a, b, ro, me, kind)) in enumerate(CELLS.items()):
         lo, mid, fine = noise(3, 3), noise(10, 10), noise(60, 60)
         k = .42 + .45 * lo + .22 * mid; h = .35 * mid + .1 * fine
@@ -24,7 +24,7 @@ def build():
         if kind == 'flat': h *= .2
         k = np.clip(k, 0, 1)[..., None]; c = (np.array(a) * (1 - k) + np.array(b) * k) / 255
         gy, gx = [np.roll(h, -1, q) - np.roll(h, 1, q) for q in (0, 1)]; v = np.dstack([-gx * 1.6, gy * 1.6, np.ones_like(h)]); v /= np.linalg.norm(v, axis=2, keepdims=True)
-        s = (slice(i // 4 * C, (i // 4 + 1) * C), slice(i % 4 * C, (i % 4 + 1) * C)); col[s] = c; nrm[s] = v * .5 + .5; orm[s] = np.dstack([np.ones((C, C)), np.clip(ro + .07 * lo, 0, 1), np.full((C, C), me)])
+        s = (slice(i // G * C, (i // G + 1) * C), slice(i % G * C, (i % G + 1) * C)); col[s] = c; nrm[s] = v * .5 + .5; orm[s] = np.dstack([np.ones((C, C)), np.clip(ro + .07 * lo, 0, 1), np.full((C, C), me)])
     os.makedirs(OUT, exist_ok=True)
-    for n, a in (('Color', col), ('Normal', nrm), ('ORM', orm)): Image.fromarray((np.clip(a, 0, 1) * 255).astype('uint8')).save(f'{OUT}/Skeleton_{n}.png')
+    for n, a in (('Color', col), ('Normal', nrm), ('ORM', orm)): im = Image.fromarray((np.clip(a, 0, 1) * 255).astype('uint8')); (im.resize((size, size), Image.LANCZOS) if size else im).save(f'{OUT}/{name}_{n}.png')
 if __name__ == '__main__': build()

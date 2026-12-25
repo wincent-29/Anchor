@@ -4,7 +4,7 @@
 --   Workspace > World > Folder "Enemies" > Model musuh. Tag "Enemy" (darat) / "EnemyShip" (kapal).
 --   Attribute Model: EnemyId, DisplayName, Health, MaxHealth, Attacking (hanya darat), Layer.
 --   Darat: Part "HumanoidRootPart" (tak terlihat), "Body" (warna Config; memerah saat Attacking), "Head", Humanoid.
---   Darat bermodel: cetakan ServerStorage.Assets.Enemies.<EnemyId> (perakit: assets/generators/Skeletons.luau) = badan R15
+--   Darat bermodel: cetakan ServerStorage.Assets.Enemies.<EnemyId> (perakit: assets/generators/EnemyRigs.luau) = badan R15
 --   ber-Motor6D + Model "Weapon"; tanpa "Body" (EnemyController memakai Highlight). Belum ada cetakan = greybox di atas.
 --   Kapal: PrimaryPart "Hull" + Mast, Sail, Deck, Cannon (dilas, Massless).
 

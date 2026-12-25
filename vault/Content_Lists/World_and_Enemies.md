@@ -310,15 +310,16 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | Ranged | Harpun kayu (`DrownedHarpooner`) | Harpun besi berkait ganda (`BarnacledHarpooner`) | Trisula (`AbyssalHarpooner`) | – (satu bentuk saja) |
 | HP / damage / Gold *(AI)* | 60 / 16 / 10 | 110 / 22 / 18 | 180 / 26 / 30 | 1.000 / 34 / 150 |
 
-#### Pirate d1–d4 (sketsa 2026-12-25, menunggu persetujuan user)
-> Isi tabel dirancang *(AI)*. Siluet: **manusia ramping & sigap**, kuda-kuda terbuka, senjata ringan atau sepasang (lawan dari Drowned yang bungkuk & berat). Tanda faksi Raiders = **merah marun**. Zirah hanya kulit, tanpa pelat. Gambar: `code/assets/models/sketches/Pirate_0`–`4`, pilihan senjata d4: `Pirate_4b`. Belum ada model.
+#### Pirate d1–d4 (model dirakit 2026-12-25, menunggu penilaian user)
+> **Senjata d4 = Broadside Lance (pilihan user, 2026-12-25); sketsa lain tidak direvisi.** Isi tabel dirancang *(AI)*. Siluet: **manusia ramping & sigap**, kuda-kuda terbuka, senjata ringan atau sepasang (lawan dari Drowned yang bungkuk & berat). Tanda faksi Raiders = **merah marun**. Zirah hanya kulit, tanpa pelat. Gambar: `code/assets/models/sketches/Pirate_0`–`4`, model: `previews/Pirate_models.jpg`. **Belum ada:** tembakan (yang ranged masih memukul dari dekat), serangan khusus, animasi; d3, d4, dan versi ranged belum dipasang di pulau.
 
-| | d1 `Deckhand` | d2 `Marauder` | d3 `Corsair` | d4 `BroadsideCaptain` (miniboss) |
+| | d1 **Deckhand** (`Pirate`) | d2 `Marauder` | d3 `Corsair` | d4 `BroadsideCaptain` (miniboss) |
 | :--- | :--- | :--- | :--- | :--- |
 | Tinggi | 5 | 5,5 | 6,5 (topi & bulu menambah) | 8 (galah bendera menambah) |
 | Tampilan | Kelasi: ikat kepala & selempang merah, kemeja kebesaran, tanpa alas kaki | Penyerbu kapal: janggut, penutup mata, rompi & bahu kulit, gulungan tali + kait serbu | Pendekar pedang: topi lebar berbulu, kain penutup wajah, jubah di bahu kiri, bot tinggi | Mantel merah, topi berpinggiran depan tegak, janggut kepang dua, kaki kayu, tiga bendera rampasan di punggung |
-| Melee | Cutlass | Sepasang kapak serbu | Rapier + belati penangkis | **A (saran)** Broadside Lance: meriam putar + bilah tombak, menerjang lalu menembak dan terlontar mundur · **B** Chain-Shot Flail: peluru rantai jadi cambuk dua bola besi |
-| Ranged | Flintlock | Blunderbuss | Sepasang flintlock | – (satu bentuk saja) |
+| Melee | Cutlass | Sepasang kapak serbu | Rapier + belati penangkis | **Broadside Lance** (pilihan user): meriam putar + bilah tombak, dua tangan; usulan serangan khusus *(AI)*: menerjang, lalu menembak dan terlontar mundur |
+| Ranged | Flintlock (`PirateGunner`) | Blunderbuss (`MarauderGunner`) | Sepasang flintlock (`CorsairGunner`) | – (satu bentuk saja) |
+| HP / damage / Gold *(AI)* | 60 / 10 / 10 | 110 / 14 / 18 | 180 / 20 / 30 | 900 / 30 / 150 |
 
 ### 4.3 Musuh Laut (2 faksi × 3 kelas = 6)
 Tiga kelas kapal ini berlaku untuk semua faksi (keputusan user).

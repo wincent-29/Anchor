@@ -1,8 +1,9 @@
-# Data rig <Spesies>_<d>.json -> skrip Luau siap jalan (data + generators/EnemyRigs.luau).  python enemy_luau.py Skeleton|Drowned d1 d2 d3 d4 > keluaran.luau
+# Data rig <Spesies>_<d>.json -> skrip Luau siap jalan (data + generators/EnemyRigs.luau).  python enemy_luau.py Skeleton|Drowned|Pirate d1 d2 d3 d4 > keluaran.luau
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ENEMIES = dict(Skeleton=dict(d1=dict(Skeleton='RustyCutlass', SkeletonGunner='OldMusket'), d2=dict(ArmoredSkeleton='IronHalberd', ArmoredSkeletonGunner='SteelMusket'), d3=dict(FogCaptain='OfficerSabre', FogCaptainArbalest='NavalArbalest'), d4=dict(BoneWarden='GlowingClaymore')),
-    Drowned=dict(d1=dict(Drowned='SmallAnchor', DrownedHarpooner='WoodHarpoon'), d2=dict(BarnacledDrowned='BollardMaul', BarnacledHarpooner='IronHarpoon'), d3=dict(AbyssalDrowned='AnchorScythe', AbyssalHarpooner='BrassTrident'), d4=dict(TideWarden='SawfishGreatsword')))
+    Drowned=dict(d1=dict(Drowned='SmallAnchor', DrownedHarpooner='WoodHarpoon'), d2=dict(BarnacledDrowned='BollardMaul', BarnacledHarpooner='IronHarpoon'), d3=dict(AbyssalDrowned='AnchorScythe', AbyssalHarpooner='BrassTrident'), d4=dict(TideWarden='SawfishGreatsword')),
+    Pirate=dict(d1=dict(Pirate='DeckhandCutlass', PirateGunner='DeckhandPistol'), d2=dict(Marauder='TwinBoardingAxes', MarauderGunner='MarauderBlunderbuss'), d3=dict(Corsair='CorsairRapier', CorsairGunner='CorsairPistols'), d4=dict(BroadsideCaptain='BroadsideLance')))
 SPECIES = sys.argv[1]
 f = lambda a: ','.join(f'{x:.5g}' for x in a); v = lambda a: f'Vector3.new({f(a)})'
 sys.stdout.reconfigure(encoding='utf8', newline='\n'); print(f'local SPECIES = "{SPECIES}"\nlocal DATA = {{')

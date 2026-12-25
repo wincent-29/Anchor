@@ -12,7 +12,7 @@ from drowned_tex import NAMES, GRID
 if bpy: from mathutils.bvhtree import BVHTree
 SX = dict(d1=1.14, d2=1.30, d3=.98, d4=1.56); HX = dict(d1=.44, d2=.50, d3=.40, d4=.58)   # letak bahu & pinggul
 SHY, ELY, WRY = 3.98, 3.18, 2.36
-LEAN = dict(d1=13, d2=15, d3=14, d4=15); FAT = dict(d1=1.0, d2=1.14, d3=.84, d4=1.32)
+SPECIES = 'Drowned'; LEAN = dict(d1=13, d2=15, d3=14, d4=15); FAT = dict(d1=1.0, d2=1.14, d3=.84, d4=1.32)
 
 class Back:   # penerus bentuk ke Model milik skeleton_kit
     model = None; part = None; tier = 'd1'
@@ -228,11 +228,11 @@ def solver(t):
         h = HOLDS[w['hold']] if w else dict(rh=(SX[t] + .16, 2.12, -.42), d=(0, -.1, -1), lh=(-SX[t] - .16, 2.12, -.42)); d = V(h['d']).normalized(); P = h.get('poles', {})
         def frame(y, z): y = V(y).normalized(); z = V(z); z = (z - y * z.dot(y)).normalized(); x = y.cross(z); return Matrix((x, y, z)).transposed()
         def put(part, R, at): W[part] = Matrix.Translation(at) @ R.to_4x4() @ Matrix.Translation(-V(J[part][2]))
-        lh = V(h['lh']) if 'lh' in h else V(h['rh']) + d * w['off']; ld = V((0, -.1, -1)).normalized() if 'lh' in h else d
+        lh = V(h['lh']) if 'lh' in h else V(h['rh']) + d * w['off']; ld = V(h.get('ld', (0, -.1, -1))).normalized() if 'lh' in h else d   # ld / le = arah & mata senjata tangan kiri
         for S, x, g, ax in (('Right', 1, V(h['rh']), d), ('Left', -1, lh, ld)):
-            sh = W['UpperTorso'] @ V((x * SX[t], SHY, 0)); fore = V((0, -1, 0)); pole = V(P.get(S[0], (x * .7, -.2, .9))); l1, l2 = SHY - ELY, ELY - WRY
+            sh = W['UpperTorso'] @ V((x * SX[t], SHY, 0)); fore = V((0, -1, 0)); E_ = h.get('e') if S == 'Right' or 'lh' not in h else h.get('le'); pole = V(P.get(S[0], (x * .7, -.2, .9))); l1, l2 = SHY - ELY, ELY - WRY
             for _ in range(12):
-                up = -fore if not ('e' in h and 'lh' not in h or 'e' in h and S == 'Right') else -V(h['e']); up = up - ax * up.dot(ax); up = up.normalized() if up.length > .15 else V((0, 0, 1)); wr = g + up * reach
+                up = -fore if E_ is None else -V(E_); up = up - ax * up.dot(ax); up = up.normalized() if up.length > .15 else V((0, 0, 1)); wr = g + up * reach
                 s0, el, wr, over = ik(sh, wr, l1, l2, pole); fore = (wr - el).normalized()
             miss = max(miss, over); fz = lambda v: V((0, 0, 1)) if abs(v.normalized().z) < .8 else V((0, 1, 0))
             put(S + 'UpperArm', frame(s0 - el, fz(s0 - el)), s0); put(S + 'LowerArm', frame(el - wr, fz(el - wr)), el); put(S + 'Hand', frame(up, -ax), wr)
@@ -241,13 +241,15 @@ def solver(t):
         return W, W['RightHand'] @ Matrix.Translation((SK.SHX, SK.GRIP, 0)), miss
     return solve
 
-def run(t, height, outfit, weapons):   # weapons = {nama: (fungsi(f), hold, off)}
-    k = FAT[t]; SK.SPECIES = 'Drowned'; SK.NAMES = NAMES; SK.GRID = GRID; SK.SHX = SX[t]; SK.GRIP = WRY - .30 * k ** .5
+def run(t, height, outfit, weapons):   # weapons = {nama: (fungsi(f), hold, off[, fungsi senjata tangan kiri])}
+    k = FAT[t]; SK.SPECIES = SPECIES; SK.NAMES = NAMES; SK.GRID = GRID; SK.SHX = SX[t]; SK.GRIP = WRY - .30 * k ** .5
     for S, x in (('Left', -1), ('Right', 1)):
         for part, y, X in (('UpperArm', SHY, SX), ('LowerArm', ELY, SX), ('Hand', WRY, SX), ('UpperLeg', 2.20, HX), ('LowerLeg', 1.27, HX), ('Foot', .30, HX)): n, par, _ = SK.JOINTS[S + part]; SK.JOINTS[S + part] = (n, par, (x * X[t], y, 0))
     SK.solve = solver(t)
     def build(m):
         K.model = m; K.tier = t; f = Fig(RIG_H); outfit(f, t)
-        for n, (fn, hold, off) in weapons.items():
-            w = m.weapon(n, hold, off); q = Fig(RIG_H); old = K.r15; K.r15 = lambda part, c, w=w: w; fn(q); K.r15 = old
+        for n, (fn, hold, off, *left) in weapons.items():
+            w = m.weapon(n, hold, off); old = K.r15
+            for fn_, w_ in [(fn, w)] + [(q, w + '_Off') for q in left]: K.r15 = lambda part, c, w=w_: w; fn_(Fig(RIG_H))
+            K.r15 = old
     SK.run(t, height, build)

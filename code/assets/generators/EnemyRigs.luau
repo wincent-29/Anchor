@@ -1,8 +1,9 @@
--- Perakit musuh bermodel (Skeleton, Drowned) d1-d4: hasil insert_asset (mesh) + data rig -> ServerStorage.Assets.Enemies.<EnemyId>.
+-- Perakit musuh bermodel (Skeleton, Drowned, Pirate) d1-d4: hasil insert_asset (mesh) + data rig -> ServerStorage.Assets.Enemies.<EnemyId>.
 -- Jalankan di Studio mode Edit pada Main Game. Baris `local DATA = ...` ditambahkan di depan oleh
--- `python assets/models/source/enemy_luau.py Skeleton|Drowned d1 [d2 ...]`; aset tiap tingkat dimasukkan ke Workspace dengan nama
+-- `python assets/models/source/enemy_luau.py Skeleton|Drowned|Pirate d1 [d2 ...]`; aset tiap tingkat dimasukkan ke Workspace dengan nama
 -- "Kit_d1", "Kit_d2", ... Bukan skrip game.
 -- Hasil: badan R15 (nama bagian & sendi standar) ber-Motor6D + Model "Weapon" (PrimaryPart "Handle" = genggaman kanan).
+-- Mesh "Wpn_<Senjata>_Off" = senjata kedua: ikut tangan kiri lewat "OffHandle".
 -- Pose memegang senjata disimpan di Motor6D.C0; letak netralnya di Attribute "Rest" (dipakai lagi saat animasi dibuat).
 
 local ServerStorage = game:GetService("ServerStorage")
@@ -25,6 +26,11 @@ local STYLES = {
 			d3 = { Head_Glow = { 10, 0.5 } },
 			d4 = { UpperTorso_Glow = { 14, 0.7 }, Wpn_SawfishGreatsword_Glow = { 9, 0.4 } },
 		},
+	},
+	Pirate = {
+		ColorMap = "rbxassetid://77310708176303",
+		Glow = Color3.fromRGB(255, 150, 60),
+		Lights = { d4 = { Wpn_BroadsideLance_Glow = { 8, 0.5 } } },
 	},
 }
 local STYLE = STYLES[SPECIES]
@@ -141,6 +147,18 @@ for _, data in DATA do
 				part.Parent = held
 				table.insert(extras, { handle, part, part.Weld.C0 })
 			end
+		end
+		local second = "Wpn_" .. weaponName .. "_Off"
+		if data.meshes[second] then
+			local leftGrip = CFrame.new(-data.grip.X, data.grip.Y, data.grip.Z)
+			local offHandle = ghost("OffHandle", Vector3.one * 0.3, leftGrip)
+			weld(parts.LeftHand, offHandle)
+			offHandle.Parent = held
+			table.insert(extras, { parts.LeftHand, offHandle, offHandle.Weld.C0 })
+			local part = mesh(kit, data, tier, second, leftGrip, shared)
+			weld(offHandle, part)
+			part.Parent = held
+			table.insert(extras, { offHandle, part, part.Weld.C0 })
 		end
 		held.Parent = model
 

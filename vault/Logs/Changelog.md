@@ -5,6 +5,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-25 — Pirate d1–d4 Bermodel
+- **Tipe:** model 3D + Config, menunggu penilaian user (baru: `source/pirate_{tex,kit,d1,d2,d3,d4}.py`, `textures_pirate/`; diubah: `EnemiesConfig`, `generators/EnemyRigs.luau`, `source/{enemy_luau,skeleton_kit,drowned_kit}.py` (senjata tangan kiri)). ID aset: [[Asset_Pipeline]].
+- **Keputusan user:** senjata d4 = Broadside Lance (meriam putar + bilah tombak). Rincian: [[World_and_Enemies]] 4.2.
+- **Isi:** 7 musuh (4 melee, 3 ranged), badan 9.978 / 14.588 / 14.360 / 19.354 segitiga. ID `Pirate` & `Marauder` tetap, jadi pulau yang sudah memakainya otomatis bermodel. Angka `Corsair` & `BroadsideCaptain` *(AI)*.
+- **Teruji:** 0 permukaan bertumpuk; ketujuhnya terakit di Studio (sisi Edit); Skeleton d4 & Drowned d1, d4 tidak berubah oleh kit baru. **Belum:** dilihat & dilawan di game, HP, 2+ pemain, performa di pulau. Ranged belum menembak, semuanya diam posenya (fase 2 & 3).
+
 ## 2026-12-25 — Drowned d1–d4 Bermodel
 - **Tipe:** model 3D + Config, menunggu penilaian user (baru: `source/drowned_{sketch,kit,tex,d1,d2,d3,d4}.py`, `textures_drowned/`; diubah: `EnemiesConfig`, `skeleton_{kit,tex}.py` (kini bisa dipakai spesies lain); ganti nama: `skeleton_luau.py` → `enemy_luau.py`, `generators/Skeletons.luau` → `EnemyRigs.luau`). ID aset: [[Asset_Pipeline]].
 - **Keputusan user:** baju selam & zirah bulky d3 ditolak (jadi pemburu palung bertudung), senjata d4 = pedang moncong hiu gergaji, satu agen per tingkat secara paralel. Rincian: [[World_and_Enemies]] 4.2.
@@ -33,13 +39,4 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Isi *(AI)*:** 540 × 520, tiga daratan melingkari laguna, 3 celah kapal (satu terbuka, dua di bawah lengkungan), pantai dalam beratap batu dengan kapal setengah jadi & derek, air terjun, ngarai, lorong, Beacon di puncak utara. 82.693 segitiga + dasar laut 18 ribu.
 - **Rev 3 (user, hari yang sama):** pulau ini hanya referensi, jadi dikeluarkan dari undian (`WorldConfig.Map.References`, showcase saja). Tanjakannya membaur jadi bukit berundak: `flank()` & `shrub()` di `island_kit.py`, `mound()` & `settle()` di `natural_slope.py`, balok `Flank`; berlaku untuk pulau berikutnya ([[Island_SOP]] 2.2). Kini 104.248 segitiga.
 - **Teruji (Play 1 pemain, peta asli):** kapal masuk laguna lewat ketiga celah tanpa kandas; 69 titik isi terjangkau musuh sampai Beacon; musuh mengejar lewat lorong dan tidak menyerang pemain di dek; 0 permukaan bertumpuk. **Belum:** HP, 2+ pemain, sapuan jalur seluruh permukaan, misi, jumlah musuh, kapal pemain yang lebih besar. Pasir landai sudah tampil krem. Rev 3: 281 dari 285 titik uji (termasuk lereng bukit) terjangkau musuh, sisanya titik di dalam dinding; karakter naik lewat sisi bukit tanpa macet.
-
-## 2026-12-24 — Lighthouse Point (Pulau Tipe 2, Flame Carrier) + Spesifikasi Quest 3 Pulau
-- **Tipe:** model 3D + denah, menunggu penilaian user (baru: `Plans/LighthousePointPlan`, `tools/island_lighthouse_point.py`, `IslandLighthousePoint`, `source/island_extra_LighthousePoint.py`, `source/camp_kit.py` (kit bangunan yang dipisah dari Raider Outpost); diubah: `IslandPlansConfig`, `IslandContentConfig`, `WorldConfig`, `Design`, `island_model.py` (`EXTRA_SCALE`), `generators/Island.luau` (`FIRES`)). ID aset: [[Asset_Pipeline]].
-- **Keputusan user:** pulau berikutnya = Lighthouse Point, langsung dimodelkan tanpa tahap layout polos.
-- **Isi *(AI)*:** bukit tiga tingkat, mercusuar tua (lantai bawah bisa dimasuki), pondok penjaga, Fire Shrine berapi, Boathouse, lonceng kabut, Oil House, kebun labu, jalur batu & 6 tiang lentera. Kartu alur & kontrak: [[World_and_Enemies]] 2.
-- **Rev 2 (user, hari yang sama):** 2 guard (keduanya lewat quest), monolith pindah ke ujung barat laut (Beacon Point) berseberangan dengan Fire Shrine, lonceng besar di tengah, mercusuar bisa dinaiki lewat tangga putar, Eternal Flame sewarna Beacon (baru: `World/BeaconTint`; diubah: `IslandLayout`, `island_kit.py` (`see`)). Kini 86.297 segitiga. Teruji ulang: 5.432 titik jalur AI, sisa hanya tiang Beacon; pemain naik ke balkon 9 detik tanpa macet; musuh ikut naik tapi pelan (±45 detik). Beacon hanya terlihat dari 7 dari 12 arah laut karena terhalang bukit. Quest "The Silent Bell" usulan agen.
-- **Spesifikasi quest (permintaan user):** [[Island_Quests]] baru, sumber tunggal misi & quest Shipbreaker Yard, Raider Outpost, dan Lighthouse Point; rincian dobel di [[World_and_Enemies]] & [[Design_Backlog]] diganti tautan. Titik baru `Places.LighthouseLamp`. Belum ada kodenya.
-- **Bug fix:** pohon buah bisa muncul di dalam bangunan (tajuknya menembus dinding pondok; berlaku juga di Raider Outpost). Titik di bawah atap kini hanya Barrel/Crate (`IslandSpots.containerKinds`, `CoveredContainerKinds`).
-- **Teruji (Play 1 pemain):** 0 permukaan bertumpuk; sapuan jalur AI per 5 stud (5.442 titik), sisa hanya tiang Beacon; semua titik isi tepat di lantainya & terjangkau; musuh mengejar sampai ke dalam mercusuar & pondok; ±60 FPS di PC; ikut terundi di peta asli. 79.694 segitiga. Raider Outpost dengan kit bersama lolos pemeriksaan, modelnya tidak diunggah ulang. **Belum:** misi, 14 musuh, HP, 2+ pemain, kapal bersandar.
 

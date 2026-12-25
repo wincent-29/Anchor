@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); OUT
 try: import bpy, bmesh; from mathutils import Vector as V, Matrix
 except ImportError: bpy = None
 NAMES = ['bone', 'boned', 'boneo', 'socket', 'rust', 'steel', 'iron', 'black', 'trim', 'cloth', 'navy', 'cape', 'leather', 'wood', 'trouser', 'bronze']
-SHX, HIX = 1.06, .50; SPECIES, GRID = 'Skeleton', 4   # diganti drowned_kit.py untuk spesies lain
+SHX, HIX = 1.06, .50; SPECIES, GRID, GLOW = 'Skeleton', 4, (.12, .62, 1, 1)   # diganti drowned_kit.py untuk spesies lain
 PARTS = ['Head', 'UpperTorso', 'LowerTorso'] + [s + p for s in ('Left', 'Right') for p in ('UpperArm', 'LowerArm', 'Hand', 'UpperLeg', 'LowerLeg', 'Foot')]
 JOINTS = {'LowerTorso': ('Root', 'HumanoidRootPart', (0, 2.192, 0)), 'UpperTorso': ('Waist', 'LowerTorso', (0, 2.592, 0)), 'Head': ('Neck', 'UpperTorso', (0, 4.29, 0))}   # bagian: (nama sendi, induk, letak diam)
 for _s, _x in (('Left', -1), ('Right', 1)):
@@ -137,7 +137,7 @@ def _build(tier, height, fn, out):
     T = f'{OUT}/textures_{SPECIES.lower()}/{SPECIES}_'; m = bpy.data.materials.new(SPECIES); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; ln = nt.links.new
     def img(t, nc): i = nt.nodes.new('ShaderNodeTexImage'); i.image = bpy.data.images.load(f'{T}{t}.png'); i.image.colorspace_settings.name = 'Non-Color' if nc else 'sRGB'; return i
     ln(img('Color', 0).outputs[0], b.inputs['Base Color']); q = nt.nodes.new('ShaderNodeSeparateColor'); ln(img('ORM', 1).outputs[0], q.inputs[0]); ln(q.outputs[1], b.inputs['Roughness']); ln(q.outputs[2], b.inputs['Metallic']); q = nt.nodes.new('ShaderNodeNormalMap'); ln(img('Normal', 1).outputs[0], q.inputs['Color']); ln(q.outputs[0], b.inputs['Normal'])
-    gm = bpy.data.materials.new('Glow'); gm.use_nodes = True; e = gm.node_tree.nodes['Principled BSDF']; e.inputs['Base Color'].default_value = e.inputs['Emission Color'].default_value = (.12, .62, 1, 1); e.inputs['Emission Strength'].default_value = 2.2
+    gm = bpy.data.materials.new('Glow'); gm.use_nodes = True; e = gm.node_tree.nodes['Principled BSDF']; e.inputs['Base Color'].default_value = e.inputs['Emission Color'].default_value = GLOW; e.inputs['Emission Strength'].default_value = 2.2
     fold = lambda t: abs((t / 1.6) % 2 - 1) * .92 + .04; objs = {}; info = {}
     for (part, kind), L in M.g.items():   # satu mesh per bagian; geometri senjata relatif genggaman, bagian lain relatif rig
         bm = bmesh.new(); ul = bm.loops.layers.uv.new('UVMap')
@@ -161,7 +161,7 @@ def _build(tier, height, fn, out):
     S = Matrix.Scale(k, 4); poses = {}
     # periksa permukaan bertumpuk: badan bersama, lalu tiap senjata sendiri. Celah diperkecil karena lapisan pakaian tipis
     bad = 0
-    for G in [[o for n, (o, p) in objs.items() if not p.startswith('W:')]] + [[o for n, (o, p) in objs.items() if p == 'W:' + w] for w in M.weapons]:
+    for G in [[o for n, (o, p) in objs.items() if not p.startswith('W:')]] + [[o for n, (o, p) in objs.items() if p == 'W:' + w + q] for w in M.weapons for q in ('', '_Off')]:
         r = zfind(G, gap=.02); bad += len(r); [print('ZFIGHT', q) for q in r[:12]]
     print('ZFIGHT total', bad)
     for w, d in M.weapons.items():
@@ -181,10 +181,10 @@ def _build(tier, height, fn, out):
     bpy.ops.mesh.primitive_plane_add(size=200); g = bpy.context.object; gm2 = bpy.data.materials.new('g'); gm2.use_nodes = True; gm2.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.42, .40, .36, 1); gm2.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 1; gm2.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = 0; g.data.materials.append(gm2)
     cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); sc.collection.objects.link(cam); sc.camera = cam; h = height
     def shot(name, w, pos, tgt, size=(800, 1000), lens=60, only=None):
-        W, G, _ = solve(M.weapons.get(w))
+        W, G, _ = solve(M.weapons.get(w)); GL = W['LeftHand'] @ Matrix.Translation((-SHX, GRIP, 0))   # 'W:<Senjata>_Off' = senjata kedua di tangan kiri
         for n, (o, p) in objs.items():
-            wp = p.startswith('W:'); o.hide_render = (p != 'W:' + str(w)) if wp else bool(only); o.matrix_world = C @ S @ (G if wp else W[p]) @ S.inverted() @ C.inverted()
-            if only and wp: o.matrix_world = C @ Matrix.Translation((0, h * .5, 0)) @ C.inverted()
+            wp = p.startswith('W:'); o.hide_render = (p not in (f'W:{w}', f'W:{w}_Off')) if wp else bool(only); o.matrix_world = C @ S @ (GL if p.endswith('_Off') else G if wp else W[p]) @ S.inverted() @ C.inverted()
+            if only and wp: o.matrix_world = C @ Matrix.Translation((0, h * (.36 if p.endswith('_Off') else .5), 0)) @ C.inverted()
         P, Q = [C @ V(v) for v in (pos, tgt)]; cam.location = P; cam.rotation_euler = (Q - P).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = lens; sc.render.resolution_x, sc.render.resolution_y = size; sc.render.filepath = f'{out}/{tier}_{name}.png'; bpy.ops.render.render(write_still=True)
     ws = list(M.weapons); a = ws[0] if ws else None; t = (0, h * .55, 0)
     shot('front', None, (0, h * .6, -h * 2.6), t); shot('q', None, (-h * 1.3, h * .85, -h * 2.2), t); shot('side', None, (h * 2.6, h * .6, 0), t); shot('back', None, (h * .9, h * .85, h * 2.4), t); shot('face', None, (-h * .28, h * .98, -h * .75), (0, h * .88, 0), (800, 800))

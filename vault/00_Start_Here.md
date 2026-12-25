@@ -30,6 +30,7 @@
 - **Referensi Aktif (`References/` — wajib dilihat langsung, termasuk gambarnya, sebelum membuat hal yang terkait):**
   - [[Ref_Lobby_Hub_and_Fishbone_Dock]] — Tata ruang 3-tingkat Lobby & Dermaga Tulang Ikan 16 plot
   - [[Ref_Ship_Beginner_Hull]] — Beginner Ship Hull (Tier 1 Flat-Deck Modular)
+  - [[Ref_Ship_Brig_Beam_Reach]] — Gaya kapal musuh: buritan melengkung, layar beam reach (gambar belum disimpan)
   - [[Ref_World_MoodyForest_Survival_HUD]] — Hutan berkabut bertekstur padat & layout HUD survival (gaya dunia sudah di-merge ke [[World_Art_Rules]]; layout HUD masih usulan)
   - [[Ref_Combat_VFX_and_SFX_Videos]] — Bedah 3 video VFX & SFX serangan (aturannya sudah di [[Animation_VFX_SFX_Workflow]])
   - [[Ref_Expectation_Slash]] — **Patokan mutu animasi & VFX** (video ekspektasi user) + kartu nilai

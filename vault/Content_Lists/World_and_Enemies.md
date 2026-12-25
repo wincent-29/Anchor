@@ -321,20 +321,20 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | Ranged | Flintlock (`PirateGunner`) | Blunderbuss (`MarauderGunner`) | Sepasang flintlock (`CorsairGunner`) | – (satu bentuk saja) |
 | HP / damage / Gold *(AI)* | 60 / 10 / 10 | 110 / 14 / 18 | 180 / 20 / 30 | 900 / 30 / 150 |
 
-### 4.3 Musuh Laut (3 faksi × 3 kelas = 9)
-Tiga kelas kapal ini berlaku untuk semua faksi (keputusan user). **Kapal punya 3 faksi (user 2026-12-26): Skeleton, Drowned, dan Pirate**, masing-masing dengan kapalnya sendiri.
+### 4.3 Musuh Laut (3 faksi × 4 tingkat = 12)
+**Kapal punya 3 faksi (user 2026-12-26): Skeleton, Drowned, dan Pirate**, masing-masing dengan kapalnya sendiri. **Tingkatnya d1–d4 = jumlah tiang 1–4** (user 2026-12-26; layar samping tidak dihitung). Tingkat ini berlaku untuk semua faksi *(AI)*; nama & HP d4 *(AI)*.
 
-| Faksi | Ciri khas | Sloop (300 HP) | Brigantine (600 HP) | Galleon (1.000 HP) | Status |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Skeleton** (The Fog) | Lambat, tebal, berani mendekat | Skeleton Sloop | Skeleton Brigantine | Skeleton Galleon | `[/]` Sketsa menunggu persetujuan user |
-| **Drowned** (The Fog) | Belum dirinci | Drowned Sloop | Drowned Brigantine | Drowned Galleon | `[ ] Draft` |
-| **Pirate** (Raiders) | Cepat, tipis, menjaga jarak | `PirateSloop` | Pirate Brigantine | Pirate Galleon | `[/] Greybox` (hanya Sloop) |
+| Faksi | Ciri khas | d1 Sloop (300 HP) | d2 Brigantine (600 HP) | d3 Galleon (1.000 HP) | d4 Man o' War (1.600 HP) | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Skeleton** (The Fog) | Lambat, tebal, berani mendekat | Skeleton Sloop | Skeleton Brigantine | Skeleton Galleon | Skeleton Man o' War | `[/]` Sketsa rev 2 menunggu persetujuan user |
+| **Drowned** (The Fog) | Belum dirinci | Drowned Sloop | Drowned Brigantine | Drowned Galleon | Drowned Man o' War | `[ ] Draft` |
+| **Pirate** (Raiders) | Cepat, tipis, menjaga jarak | `PirateSloop` | Pirate Brigantine | Pirate Galleon | Pirate Man o' War | `[/] Greybox` (hanya Sloop) |
 
 - HP di atas adalah dasar kelas; faksi menggesernya sedikit.
 - Pirate = layar merah tua. Skeleton dan Drowned **tidak lagi berbagi kapal** (user 2026-12-26).
-- **Kapal Skeleton, sketsa 1 (2026-12-26)** *(AI)*: `code/assets/models/sketches/SkeletonShip_0..3_*.png`, script `source/skeleton_ship_{sketch,sheet}.py`. Panjang × lebar **30 × 10 / 48 × 15 / 68 × 20** stud, tiang 1 / 2 / 3 (belakang patah), meriam per sisi 2 / 3 / 5, awak patung 2 / 4 / 6.
-  - Ciri: kayu lapuk, layar biru tua sobek bertengkorak, kepala tengkorak di haluan, cucur tulang belakang, lentera & mata biru pucat. Makin besar makin jadi kerangka: Sloop papan bolong → Brigantine 4 pasang rusuk di haluan → Galleon rusuk penuh dengan inti kabut menyala. Lubang selalu di atas garis air.
-  - Acuan (user minta dari media populer): *Silent Mary* (*Pirates of the Caribbean 5*; dilihat lewat model LEGO 71042) untuk rusuk terbuka & layar berumbai; Skeleton Ship & Bone Crusher Figurehead (*Sea of Thieves*) untuk layar biru bertengkorak & rahang haluan.
+- **Kapal Skeleton, sketsa rev 2 (2026-12-26)** *(AI)*: `code/assets/models/sketches/SkeletonShip_0..4_*.png`, script `source/skeleton_ship_{sketch,sheet}.py`. Panjang × lebar **30 × 10 / 44 × 14 / 60 × 18 / 80 × 23** stud, meriam per sisi 2 / 3 / 5 / 7, awak patung 2 / 3 / 4 / 6, 1 lentera di buritan.
+  - Bentuk dari [[Ref_Ship_Brig_Beam_Reach]] (revisi user: buritan melengkung, layar samping, tanpa kepala tengkorak, aura samar, lentera sedikit).
+  - Tulang bertambah tiap tingkat: d1 tanpa tulang luar → d2 3 pasang rusuk & gelungan haluan tulang → d3 5 pasang rusuk, tulang belakang di haluan, aura samar di celah papan → d4 7 pasang rusuk, dua geladak meriam, tiang belakang patah, lambang roda kemudi patah (sama dengan punggung Bone Warden).
 - `RaiderSloop` (greybox) = Pirate Sloop versi Aggressive Wave, bukan kelas baru: 300 HP (×0,6–1,4), 90 Gold.
 - `PirateSloop` di game sekarang: 35 damage per peluru; 60 Gold untuk kru + puing berisi Wood, Cannonball, Bullet.
 

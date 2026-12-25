@@ -321,16 +321,20 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | Ranged | Flintlock (`PirateGunner`) | Blunderbuss (`MarauderGunner`) | Sepasang flintlock (`CorsairGunner`) | – (satu bentuk saja) |
 | HP / damage / Gold *(AI)* | 60 / 10 / 10 | 110 / 14 / 18 | 180 / 20 / 30 | 900 / 30 / 150 |
 
-### 4.3 Musuh Laut (2 faksi × 3 kelas = 6)
-Tiga kelas kapal ini berlaku untuk semua faksi (keputusan user).
+### 4.3 Musuh Laut (3 faksi × 3 kelas = 9)
+Tiga kelas kapal ini berlaku untuk semua faksi (keputusan user). **Kapal punya 3 faksi (user 2026-12-26): Skeleton, Drowned, dan Pirate**, masing-masing dengan kapalnya sendiri.
 
 | Faksi | Ciri khas | Sloop (300 HP) | Brigantine (600 HP) | Galleon (1.000 HP) | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **The Fog** | Lambat, tebal, berani mendekat | Fog Sloop | Fog Brigantine | Fog Galleon | `[ ] Draft` |
-| **Raiders** | Cepat, tipis, menjaga jarak | `PirateSloop` | Pirate Brigantine | Pirate Galleon | `[/] Greybox` (hanya Sloop) |
+| **Skeleton** (The Fog) | Lambat, tebal, berani mendekat | Skeleton Sloop | Skeleton Brigantine | Skeleton Galleon | `[/]` Sketsa menunggu persetujuan user |
+| **Drowned** (The Fog) | Belum dirinci | Drowned Sloop | Drowned Brigantine | Drowned Galleon | `[ ] Draft` |
+| **Pirate** (Raiders) | Cepat, tipis, menjaga jarak | `PirateSloop` | Pirate Brigantine | Pirate Galleon | `[/] Greybox` (hanya Sloop) |
 
 - HP di atas adalah dasar kelas; faksi menggesernya sedikit.
-- **Hanya 3 bentuk hull.** The Fog = layar robek, lumut, lentera biru pucat; Raiders = layar merah tua. Skeleton dan Drowned berbagi kapal.
+- Pirate = layar merah tua. Skeleton dan Drowned **tidak lagi berbagi kapal** (user 2026-12-26).
+- **Kapal Skeleton, sketsa 1 (2026-12-26)** *(AI)*: `code/assets/models/sketches/SkeletonShip_0..3_*.png`, script `source/skeleton_ship_{sketch,sheet}.py`. Panjang × lebar **30 × 10 / 48 × 15 / 68 × 20** stud, tiang 1 / 2 / 3 (belakang patah), meriam per sisi 2 / 3 / 5, awak patung 2 / 4 / 6.
+  - Ciri: kayu lapuk, layar biru tua sobek bertengkorak, kepala tengkorak di haluan, cucur tulang belakang, lentera & mata biru pucat. Makin besar makin jadi kerangka: Sloop papan bolong → Brigantine 4 pasang rusuk di haluan → Galleon rusuk penuh dengan inti kabut menyala. Lubang selalu di atas garis air.
+  - Acuan (user minta dari media populer): *Silent Mary* (*Pirates of the Caribbean 5*; dilihat lewat model LEGO 71042) untuk rusuk terbuka & layar berumbai; Skeleton Ship & Bone Crusher Figurehead (*Sea of Thieves*) untuk layar biru bertengkorak & rahang haluan.
 - `RaiderSloop` (greybox) = Pirate Sloop versi Aggressive Wave, bukan kelas baru: 300 HP (×0,6–1,4), 90 Gold.
 - `PirateSloop` di game sekarang: 35 damage per peluru; 60 Gold untuk kru + puing berisi Wood, Cannonball, Bullet.
 

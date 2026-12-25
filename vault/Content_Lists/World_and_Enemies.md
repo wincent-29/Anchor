@@ -274,7 +274,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 ### 4.2 Musuh Darat (3 spesies × 3 subspesies × 2 role = 18)
 | Spesies | Ciri khas | Mudah (60 HP) | Sedang (110 HP) | Sulit (180 HP) | Melee | Ranged | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Skeleton** | Seimbang, musuh dasar | `Skeleton` | Armored Skeleton | Ancient Skeleton | Pedang berkarat | Musket tua, jarak jauh | `[/] Greybox` (hanya `Skeleton` melee) |
+| **Skeleton** | Seimbang, musuh dasar | `Skeleton` | Armored Skeleton | Fog Captain | Cutlass / halberd / sabre | Musket / musket / arbalest | `[/]` Model jadi; belum ada tembakan, serangan khusus, & animasi |
 | **Drowned** | Lambat, sulit dipentalkan | Drowned | Barnacled Drowned | Abyssal Drowned | Jangkar, hantaman berat | Lemparan harpun | `[/] Greybox` (melee, mudah & sedang; `BarnacledDrowned` = hijau tua + pelat pucat, 22 damage, 18 Gold *(AI)*) |
 | **Pirate** | Cepat, menerjang lalu mundur | Deckhand | Marauder | Corsair | Cutlass | Flintlock sambil bergerak | `[/] Greybox` (melee, mudah & sedang; `Marauder` = merah tua + pelat besi, 14 damage, 18 Gold *(AI)*) |
 
@@ -284,7 +284,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 - `Skeleton` di game sekarang: 12 damage; drop 10 Gold untuk kru, 50% menjatuhkan Bullet/Food.
 
 #### Skeleton d1–d4 (user 2026-12-25)
-> Keputusan user: sampai **d4**, rig **R15**, tinggi **5 / 5,5 / 6,5 / 8 stud**, d4 = **miniboss pulau Tipe 3, kadang muncul di Final Siege**. d3 = **Fog Captain** dari gambar user. Senjata: d2 **halberd**, d4 **claymore menyala** (longsword ramping seperti aslinya, bukan bilah lebar), keduanya dua tangan. Dikerjakan 3 fase: **1. model (terpasang, menunggu penilaian user) → 2. algoritma → 3. animasi**. Isi lain di tabel ini *(AI)*.
+> Keputusan user: sampai **d4**, rig **R15**, tinggi **5 / 5,5 / 6,5 / 8 stud**, d4 = **miniboss pulau Tipe 3, kadang muncul di Final Siege**. d3 = **Fog Captain** dari gambar user. Senjata: d2 **halberd**, d4 **claymore menyala** (longsword ramping seperti aslinya, bukan bilah lebar), keduanya dua tangan. Dikerjakan 3 fase: **1. model (selesai, disetujui user 2026-12-25) → 2. algoritma (berikutnya) → 3. animasi**. Isi lain di tabel ini *(AI)*.
 
 | | d1 `Skeleton` | d2 `ArmoredSkeleton` | d3 `FogCaptain` | d4 `BoneWarden` (miniboss) |
 | :--- | :--- | :--- | :--- | :--- |

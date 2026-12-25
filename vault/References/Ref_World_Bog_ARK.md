@@ -1,7 +1,7 @@
 # Reference: Bog Rimbun & Berlumut (ARK: Survival Evolved)
 
 > **Sumber:** 3 tangkapan layar bioma bog ARK: Survival Evolved, dikirim user di chat · **Tanggal:** `2026-12-24` · **Status:** `Aktif`
-> **Terkait:** [[World_Art_Rules]] (3 & 4, tema Bog) · [[World_and_Enemies]] (Mossy Hollow, Sunken Ruins)
+> **Terkait:** [[World_Art_Rules]] (3 & 4, tema Bog) · [[World_and_Enemies]] (hanya Mossy Hollow)
 > **Gambarnya belum tersimpan di vault:** `References/Images/` ditolak izin `.claude/settings.json`. Sampai user menaruhnya di sana, pakai deskripsi di bawah.
 
 ## Ringkasan untuk AI

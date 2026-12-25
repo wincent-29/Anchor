@@ -274,17 +274,17 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 ### 4.2 Musuh Darat (3 spesies × 3 subspesies × 2 role = 18)
 | Spesies | Ciri khas | Mudah (60 HP) | Sedang (110 HP) | Sulit (180 HP) | Melee | Ranged | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Skeleton** | Seimbang, musuh dasar | `Skeleton` | Armored Skeleton | Fog Captain | Cutlass / halberd / sabre | Musket / musket / arbalest | `[/]` Model jadi; belum ada tembakan, serangan khusus, & animasi |
-| **Drowned** | Lambat, sulit dipentalkan | Drowned | Barnacled Drowned | Abyssal Drowned | Jangkar, hantaman berat | Lemparan harpun | `[/] Model terpasang` (d1–d4 + 3 ranged, lihat di bawah), menunggu penilaian user |
-| **Pirate** | Cepat, menerjang lalu mundur | Deckhand | Marauder | Corsair | Cutlass | Flintlock sambil bergerak | `[/] Greybox` (melee, mudah & sedang; `Marauder` = merah tua + pelat besi, 14 damage, 18 Gold *(AI)*) |
+| **Skeleton** | Seimbang, musuh dasar | `Skeleton` | Armored Skeleton | Fog Captain | Cutlass / halberd / sabre | Musket / musket / arbalest | `[/] Model rev 2 terpasang` (gaya blocky-faceted *Arcane Odyssey*, menunggu penilaian user); belum ada tembakan, serangan khusus, & animasi |
+| **Drowned** | Lambat, sulit dipentalkan | Drowned | Barnacled Drowned | Abyssal Drowned | Jangkar, hantaman berat | Lemparan harpun | `[/] Model rev 2 terpasang` (gaya blocky *Arcane Odyssey*, menunggu penilaian user) |
+| **Pirate** | Cepat, menerjang lalu mundur | Deckhand | Marauder | Corsair | Cutlass | Flintlock sambil bergerak | `[/] Model rev 5 terpasang` (gaya blocky *Arcane Odyssey*, menunggu penilaian user) |
 
 - **Subspesies harus terbaca dari jauh:** mudah = polos; sedang = zirah sebagian, combo lebih panjang atau isi ulang lebih cepat; sulit = zirah penuh berwarna mencolok + satu serangan khusus.
 - **Drowned ramah anak:** kulit kebiruan, rumput laut, teritip, mata menyala; tanpa luka atau darah.
 - **Kapten, kepala penjara, komandan, kepala pengawal** = subspesies sulit dengan topi khusus dan HP lebih besar, bukan jenis baru.
 - `Skeleton` di game sekarang: 12 damage; drop 10 Gold untuk kru, 50% menjatuhkan Bullet/Food.
 
-#### Skeleton d1–d4 (user 2026-12-25)
-> Keputusan user: sampai **d4**, rig **R15**, tinggi **5 / 5,5 / 6,5 / 8 stud**, d4 = **miniboss pulau Tipe 3, kadang muncul di Final Siege**. d3 = **Fog Captain** dari gambar user. Senjata: d2 **halberd**, d4 **claymore menyala** (longsword ramping seperti aslinya, bukan bilah lebar), keduanya dua tangan. Dikerjakan 3 fase: **1. model (selesai, disetujui user 2026-12-25) → 2. algoritma (berikutnya) → 3. animasi**. Isi lain di tabel ini *(AI)*.
+#### Skeleton d1–d4 (rev 2 gaya *Arcane Odyssey* terpasang 2026-12-25, menunggu penilaian user)
+> Keputusan user: sampai **d4**, rig **R15**, tinggi **5 / 5,5 / 6,5 / 8 stud**, d4 = **miniboss pulau Tipe 3, kadang muncul di Final Siege**. d3 = **Fog Captain** dari gambar user. Senjata: d2 **halberd**, d4 **claymore menyala**, keduanya dua tangan. **Rev 2 (2026-12-25, permintaan user menyamakan gaya dengan Pirate rev 5):** siluet tulang ramping dipertahankan (Opsi A), tetapi tengkorak, tulang, helm, topi tricorn, mantel terbuka, dan zirah dirombak jadi gaya blocky-faceted Roblox + Face Decal tengkorak 2D & pakaian/zirah UV 2D (`previews/Skeleton_models.jpg`, 2,6–4,1 ribu tris, 0 z-fight). Dikerjakan 3 fase: **1. model (terpasang, menunggu penilaian user) → 2. algoritma (berikutnya) → 3. animasi**. Isi lain di tabel ini *(AI)*.
 
 | | d1 `Skeleton` | d2 `ArmoredSkeleton` | d3 `FogCaptain` | d4 `BoneWarden` (miniboss) |
 | :--- | :--- | :--- | :--- | :--- |
@@ -299,8 +299,8 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 - Mata menyala biru pucat = tanda semua musuh The Fog. Kalah = tulang runtuh lalu jadi kabut.
 - Pirate d4: sketsa diminta user (2026-12-25), lihat di bawah. Drowned d4: diminta user (2026-12-25), lihat di bawah.
 
-#### Drowned d1–d4 (model terpasang 2026-12-25, menunggu penilaian user)
-> **Sketsa disetujui user (2026-12-25), senjata d4 = pedang moncong hiu gergaji (pilihan user).** Isi tabel dirancang *(AI)*. Siluet: besar, bungkuk, membawa benda dari dasar laut (lawan dari Skeleton yang ramping & tegak). **Revisi user (2026-12-25):** baju selam d3 ditolak (belum ada di zaman bajak laut), jangkar d4 ditolak (kurang kreatif), zirah pelat d3 ditolak (jangan zirah yang bulky). Gambar: `code/assets/models/sketches/Drowned_0`–`4`, model: `previews/Drowned_models.jpg`. **Belum ada:** lemparan harpun (yang ranged masih memukul dari dekat), serangan khusus, animasi; d2 ranged, d3, dan d4 belum masuk undian pulau.
+#### Drowned d1–d4 (rev 2 gaya *Arcane Odyssey* terpasang 2026-12-25, menunggu penilaian user)
+> **Sketsa disetujui user (2026-12-25), senjata d4 = pedang moncong hiu gergaji (pilihan user).** Isi tabel dirancang *(AI)*. **Rev 2 (2026-12-25, permintaan user menyamakan gaya dengan Pirate rev 5):** dirombak total menjadi R15 Blocky Roblox (sedikit kekar & membungkuk, d3 ramping) + kepala silinder Roblox dengan Face Decal 2D ramah anak & mata Neon biru-toska + pakaian UV 2D + aksesori faceted (2,4–4,3 ribu tris, 0 z-fight). Gambar: `code/assets/models/sketches/Drowned_0`–`4`, model: `previews/Drowned_models.jpg`. **Belum ada:** lemparan harpun (yang ranged masih memukul dari dekat), serangan khusus, animasi; d2 ranged, d3, dan d4 belum masuk undian pulau.
 
 | | d1 `Drowned` | d2 `BarnacledDrowned` | d3 `AbyssalDrowned` | d4 `TideWarden` (miniboss) |
 | :--- | :--- | :--- | :--- | :--- |

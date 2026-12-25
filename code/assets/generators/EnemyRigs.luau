@@ -12,7 +12,7 @@ local ServerStorage = game:GetService("ServerStorage")
 -- Lights: mesh menyala yang menerangi sekitarnya = jangkauan (studs) & terang.
 local STYLES = {
 	Skeleton = {
-		ColorMap = "rbxassetid://120434242548829",
+		ColorMap = nil, -- pakai SurfaceAppearance asli .glb tanpa mutasi (hindari TexturePack baking error)
 		Glow = Color3.fromRGB(45, 165, 255),
 		Lights = {
 			d3 = { LowerTorso_Glow = { 9, 0.6 } },
@@ -20,7 +20,7 @@ local STYLES = {
 		},
 	},
 	Drowned = {
-		ColorMap = "rbxassetid://97156287568551",
+		ColorMap = nil, -- pakai SurfaceAppearance asli .glb tanpa mutasi (hindari TexturePack baking error)
 		Glow = Color3.fromRGB(70, 205, 210),
 		Lights = {
 			d3 = { Head_Glow = { 10, 0.5 } },
@@ -28,7 +28,7 @@ local STYLES = {
 		},
 	},
 	Pirate = {
-		ColorMap = nil, -- pakai ColorMap asli dari .glb (unggah Image terpisah sering kena No asset content representation found / BUG-012)
+		ColorMap = nil, -- pakai SurfaceAppearance asli .glb tanpa mutasi (hindari TexturePack baking error)
 		Glow = Color3.fromRGB(255, 150, 60),
 		Lights = { d4 = { Wpn_BroadsideLance_Glow = { 8, 0.5 } } },
 	},

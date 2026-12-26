@@ -29,3 +29,13 @@ class Sheet:
         y = off; s.d.line([(a, y), (b, y)], fill=MUTE, width=2)
         for x in (a, b): s.d.line([(x, y - 10), (x, y + 10)], fill=MUTE, width=2)
         s.d.text(((a + b) / 2, y + 8), t, MUTE, SM, anchor='ma')
+class ShipSheet(Sheet):   # lembar kapal musuh
+    def fit(s, n, x, y, w, h, va='c'):   # potong tepi kosong lalu paskan ke kotak; titik label tetap cocok
+        a = Image.open(f'{D}/{n}.png').convert('RGBA'); bb = a.getbbox(); c = a.crop(bb); k = min(w / c.width, h / c.height)
+        c = c.resize((round(c.width * k), round(c.height * k)), Image.LANCZOS); px = x + (w - c.width) // 2; py = y + (h - c.height if va == 'b' else (h - c.height) // 2)
+        s.im.paste(c, (px, py), c); s.o = (n, px - bb[0] * k, py - bb[1] * k, a.width * k, a.height * k); return s.o
+    def scaled(s, n, x, base, px, span, d=None):   # 1 stud = px piksel, garis air di `base`
+        d = d or D; a = Image.open(f'{d}/{n}.png').convert('RGBA'); k = px * span / a.width; bb = a.getbbox(); v = json.load(open(f'{d}/xy.json'))[n]['sea0'][1]
+        c = a.crop(bb).resize((round((bb[2] - bb[0]) * k), round((bb[3] - bb[1]) * k)), Image.LANCZOS); y = round(base - ((1 - v) * a.height - bb[1]) * k); s.im.paste(c, (x, y), c); return c.width
+    def wave(s, y, x0, x1):
+        for x in range(int(x0), int(x1), 26): s.d.line([(x, y), (x + 15, y)], fill=SEA, width=3)

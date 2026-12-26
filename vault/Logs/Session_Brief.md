@@ -23,7 +23,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 
 1. **Fase 2 ketiga spesies musuh (model fase 1 sudah disetujui):** tembakan & lemparan harpun, serangan khusus d3 & d4, jarak & tempo per tingkat. Kirim pendekatan dulu. Lalu fase 3 (animasi) dan penempatan di pulau.
 2. **Penilaian user atas rev 3 Shipbreaker Yard & Lighthouse Point**, lalu hapus versi lamanya (`*OldPlan`, `_Old`).
-3. **Kapal musuh Drowned, lalu Pirate (d1–d4 = 1–4 tiang):** kapal Skeleton selesai (rev 3, diterima user) & terpasang (`F2` → `ENEMY SHIPS`). **Ukurannya sama untuk semua faksi** (tabel di [[World_and_Enemies]] 4.3). Mulai dari sketsa; langkah: [[System_Notes]] 7.1 "Kapal musuh". Gambar user `ref_kapal*` & `ref_image(4)` belum dilihat (izin) & belum di-commit: minta dikirim lewat chat.
+3. **Kapal musuh Drowned, lalu Pirate (d1–d4 = 1–4 tiang):** kapal Skeleton selesai (rev 3, diterima user) & terpasang (`F2` → `ENEMY SHIPS`). **Ukurannya sama untuk semua faksi** (tabel di [[World_and_Enemies]] 4.3). **Sketsa Drowned rev 1 siap (`sketches/DrownedShip_*`), menunggu persetujuan user**; model baru dibuat setelah itu. Langkah: [[System_Notes]] 7.1 "Kapal musuh". Gambar user `ref_kapal*` & `ref_image(4)` belum dilihat (izin) & belum di-commit: minta dikirim lewat chat.
 4. **Raider Outpost** sesuai penilaian user, lalu Abandoned Harbor. Misi pulau di sesi terpisah.
 5. **Tahap 2 Fortress (disetujui):** guard, hive mind, pendaratan musuh saat wave.
 - **INGATKAN USER saat membahas tools:** lanjutkan perombakan tier senjata.

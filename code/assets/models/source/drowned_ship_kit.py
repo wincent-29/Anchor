@@ -16,6 +16,7 @@ def web(k, root, tips, band, th=.07, g='Sea'):   # selaput sirip dua sisi dari p
         E = [(a, b)] + ([(root, a)] if i == 0 else []) + ([(b, root)] if i == len(tips) - 2 else [])
         for p, q in E: k.face(g, [p + n, q + n, q - n, p - n], [k.uv(g, x, y, band) for x, y in ((0, .4), (1, .4), (1, .6), (0, .6))], (p + q) / 2 - (root + a + b) / 3)
 class Drown(Model):
+    EDGE = .02   # jarak tepi rumput laut dari lambung; negatif = tepinya masuk ke papan
     # ---- kain: tepi bawah bergelombang seperti selaput sirip, sepertiga bawahnya berlumut
     def ragged(s, r, n, tear, a, b, c):
         per = 3; amp = [r.uniform(.6, 1.3) for _ in range(n // per + 2)]; low = [r.uniform(0, .45) for _ in range(n // per + 2)]
@@ -32,7 +33,7 @@ class Drown(Model):
             T = []; ph = k.r.uniform(0, 6)
             for a, b in zip(s.ts, s.ts[1:]):
                 if a >= .016 and b <= .985: T += [a, (a + b) / 2]
-            T.append(next(t for t in reversed(s.ts) if t <= .985)); C = []
+            T.append(next(t for t in reversed(s.ts) if t <= .985)); C = []; T = [t for i, t in enumerate(T) if i == 0 or t - T[i - 1] > .003]
             for i, t in enumerate(T):
                 y = y0 + amp * (.55 * math.sin(i * .37 + ph) + .35 * math.sin(i * .93) + k.r.uniform(-.3, .3)); hi = min([s.b(t, y)] + [j / NB - .012 for j, a, b in s.holes.get(sd, []) if a - .012 < t < b + .012]); lo = s.b(t, max(s.keel(t) + .3, y0 - amp - 1.7 + k.r.uniform(-.3, .3)))
                 C.append((t, lo, hi) if hi - lo > .012 else None)
@@ -43,7 +44,7 @@ class Drown(Model):
                 k.face('Sea', [at(A, 1, .17), at(B, 1, .17), at(B, 1, -.04), at(A, 1, -.04)], [u(A, .8), u(B, .8), u(B, 1), u(A, 1)], UP)
             for i, c in enumerate(C):   # ujung lumut ditutup
                 for o_, d in ((i - 1, -1), (i + 1, 1)):
-                    if c and not (0 <= o_ < len(C) and C[o_]):
+                    if c and not (0 <= o_ < len(C) and C[o_]) and 0 <= 2 * i - o_ < len(C) and C[2 * i - o_]:
                         for r in range(3): P = [s.Q(c[0], c[1] + (c[2] - c[1]) * f / 3, sd, o) for f, o in ((r, .17), (r + 1, .17), (r + 1, -.04), (r, -.04))]; k.face('Sea', P, [k.uv('Sea', x, y, MOSS) for x, y in ((0, .1), (0, .9), (1, .9), (1, .1))], V((0, 0, d)))
     def yard(s, t, y, w0, u, yaw=38):   # titik di palang layar persegi, u = -1..1
         a = math.radians(yaw); e = (w0 * YARD[s.key] / 2 + .9) * u; return V((e * math.cos(a) + .95 * math.sin(a), y + .15, s.z(t) + e * math.sin(a) - .95 * math.cos(a)))
@@ -53,7 +54,7 @@ class Drown(Model):
     def drape(s, k, t, sd, b0, w, band=None):   # helai tebal tersampir di pagar lalu menempel di lambung
         n = 7; ph = k.r.uniform(0, 6); band = k.r.choice((KELP, KELPL)) if band is None else band; R = []; top = 1 + .42 / (s.top(t) - s.keel(t)); L = 0
         for i in range(n + 1):
-            f = i / n; b = top + (b0 - top) * f; h = w / s.L * .5 * (1 - f ** 2.6 * .9); c = t + math.sin(ph + f * 4.5) * .20 * w / s.L * min(1, f * 3); q = lambda x, o: s.Q(c + h * x, b, sd, o); R.append(([q(-1, .02), q(-.86, .44), q(0, .56), q(.86, .44), q(1, .02)], (1 - f) * 0 + f * (s.top(t) - s.keel(t)) * (top - b0)))
+            f = i / n; b = top + (b0 - top) * f; h = w / s.L * .5 * (1 - f ** 2.6 * .9); c = t + math.sin(ph + f * 4.5) * .20 * w / s.L * min(1, f * 3); q = lambda x, o: s.Q(c + h * x, b, sd, o); R.append(([q(-1, s.EDGE), q(-.86, .44), q(0, .56), q(.86, .44), q(1, s.EDGE)], (1 - f) * 0 + f * (s.top(t) - s.keel(t)) * (top - b0)))
         n_ = s.N(t, .8, sd); D = [V((0, 0, -1)), n_, n_, V((0, 0, 1))]; vv = (0, .12, .5, .88, 1)
         for (A, u0), (B, u1) in zip(R, R[1:]):
             for j in range(4): k.face('Sea', [A[j], A[j + 1], B[j + 1], B[j]], [k.uv('Sea', u0, vv[j], band), k.uv('Sea', u0, vv[j + 1], band), k.uv('Sea', u1, vv[j + 1], band), k.uv('Sea', u1, vv[j], band)], D[j])

@@ -124,7 +124,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 
 | ID Prefab | Nama | Tema · Landmark | Misi Beacon | Guard | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `T2_Harbor` | **Abandoned Harbor** | Tropis Cerah · derek pelabuhan | **Broken Monolith:** monolith di ujung dermaga padam. Nyalakan ulang, lalu jaga selagi musuh datang dari kabut di laut dan di sela gudang | Harbormaster, bersembunyi di kantornya | `[ ] Draft` |
+| `T2_Harbor` | **Abandoned Harbor** | Tropis Cerah · kapal andalan Drowned di dermaga (user 2026-12-26) | **Broken Monolith:** monolith di alun-alun batu (`Harbor Square`) padam. Nyalakan ulang, lalu jaga selagi musuh datang dari air dan sela gudang. **Setelah itu kru bebas pergi** (user) | 1 guard (user): Harbormaster di kantornya, langsung bisa diajak. Pengganti guard kedua = side quest kapal (rincian di bawah tabel) | `[/]` 370 × 318; model rev 1 jadi di Blender (2026-12-26), **belum dipasang di game**, menunggu penilaian user |
 | `T2_ShipbreakerYard` | **Shipbreaker Yard** | Hutan Berkabut · kapal setengah dibongkar | **Broken Monolith:** monolith berdiri di tengah galangan yang terbuka ke banyak arah. Musuh datang dari kabut di antara rangka kapal | Tukang kapal di bengkelnya, satu-satunya guard di sini (user 2026-12-24); misi & susunan musuh: [[Island_Quests]] 3 | `[/]` 370 × 318, ukuran disetujui; model rev 3 "galangan tersembunyi" terpasang (2026-12-25: Lookout Hill 16,8, Gull Rock 15,4, Broken Tooth 15,4), menunggu penilaian user; script: [[Design_Backlog]] `SC-*` |
 | `T2_Outpost` | **Raider Outpost** | Pine Forest · menara kayu | **Missing Gem:** Gem disimpan di markas utama yang dijaga Kapten. Rebut, lalu bawa ke monolith di luar markas | 2 guard, jadi keduanya lewat quest: pengintai di kurungan bawah menara dan murid pandai besi (rincian di bawah tabel) | `[/]` 370 × 318; alur, 2 guard, & quest disetujui user; model terpasang (2026-12-24), menunggu penilaian user; script: [[Design_Backlog]] `SC-09`–`SC-15` |
 | `T2_SmugglersDen` | **Smuggler's Den** | Ngarai Hijau · rumah di mulut gua | **Missing Gem:** Gem ada di gudang rahasia di dasar gua. Masuk lewat pintu rahasia di rumah **atau** gua laut | Mantan penyelundup, memberi petunjuk pintu rahasia | `[ ] Draft` |
@@ -133,7 +133,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 
 | Nama | Barrel | Crate | Pohon buah | Total | Tool (titik) | X | Musuh yang sudah ada *(AI)* | Musuh misi, solo *(AI)* |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :--- |
-| **Abandoned Harbor** | **4** | 6 | 2 | 12 | 0–3 (8) | 2–3 | **12**: 8 Drowned (6 M, 2 R), 4 Skeleton (3 M, 1 R) | ±15 |
+| **Abandoned Harbor** | **4** | 6 | 2 | 12 | 0–3 (8) | 2–3 | Banyak **Drowned** (user 2026-12-26). *(AI)* **29** titik: 18 di dermaga, 10 di kapal, 1 kapten `Tide Warden` di kabin | ±15 |
 | **Shipbreaker Yard** | **5** | 7 | 0 | 12 | 0–3 (8) | 2–3 | Ditentukan user setelah musuhnya jadi (2026-12-24); 25 titik disiapkan | ±15 |
 | **Raider Outpost** | **5** | 5 | 1 | 11 | 0–3 (8) | 2–3 | **28** Pirate: 19 M (termasuk Kapten), 9 R; 16 di markas utama, separuhnya subspesies sedang | – |
 | **Smuggler's Den** | **5** | 8 | 0 | 13 | 0–3 (8) | 2–3 | **26** Pirate: 18 M, 8 R; 14 di dalam gua, separuhnya subspesies sedang | – |
@@ -141,6 +141,10 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | **Lighthouse Point** | **4** | 5 | 0 | 9 | 0–3 (8) | 2–3 | **14**: 8 Skeleton (6 M, 2 R), 6 Drowned (5 M, 1 R); letak: Beacon Point 3, Fire Shrine 5, Boathouse 3, Oil House 3 | ±10 |
 
 - **Alur per pulau** (Kenal → Uji → Puncak → Lega) versi lama dihapus karena misinya berubah. Dibuat ulang lewat kartu alur [[Island_SOP]] 6.3 sebelum denah.
+- **Abandoned Harbor (arahan user 2026-12-26):** pulaunya memang sebuah dermaga, daratan alami hanya sedikit. Drowned menghuninya dan sedang memanen komponen kapal: 8 bangkai kapal, tumpukan tiang, papan, meriam, layar, kemudi, dan jangkar. Ide pelabuhan yang hidup lagi ditolak user.
+  - **Side quest opsional (user):** tidak memengaruhi monolith, hanya menambah hadiah. Masuki kapal d4 Drowned yang bersandar (tidak berlayar, berinterior), basmi isinya, ambil bahan upgrade kapal lebih banyak dari biasanya. Jumlah hadiahnya **belum ditentukan**.
+  - **Kapal *(AI)*:** 2 lubang muat setinggi dermaga, jalan kedua lewat panggung muat ke geladak. Isi: gudang curian, sarang Drowned, geladak utama, kabin kapten. 7 titik loot.
+  - **Warna sebagai cerita *(AI)*:** hijau kelabu = milik Drowned; cokelat & merah = hasil curian.
 - **Shipbreaker Yard** pindah dari Raiders ke The Fog *(AI)*, supaya musuh misinya keluar dari kabut.
 - **Tema Bog hanya untuk Mossy Hollow** (user 2026-12-24): model buatan kita belum bisa menangkap suasananya dengan akurat, jadi jangan dipakai di pulau lain. Sunken Ruins perlu tema baru. `MistForest` tetap untuk Old Campsite & Shipbreaker Yard.
 #### Lighthouse Point: Kartu Alur (rev 3, 2026-12-25, menunggu penilaian user)

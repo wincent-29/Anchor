@@ -4,6 +4,12 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-25 — Pirate d1–d4 Bermodel (Rev 5: Gaya Arcane Odyssey)
+- **Tipe:** model 3D + Config, menunggu penilaian user (baru/dirombak: `source/pirate_{tex,kit,d1,d2,d3,d4}.py`, `textures_pirate/`; diubah: `EnemiesConfig`, `generators/EnemyRigs.luau`, `source/{enemy_luau,skeleton_kit,drowned_kit}.py` (senjata tangan kiri)). ID aset: [[Asset_Pipeline]].
+- **Keputusan user:** senjata d4 = Broadside Lance (meriam putar + bilah tombak). Rev 1–4 ditolak (rev 4 dinilai terlalu prosedural/AI & tidak cocok di Studio: pauldron cincin berlapis, pipa trim di semua tepi, rambut sosis, wajah 3D kaku, tekstur flat polos). **Rev 5 (terpasang):** dirombak total di Blender mengikuti gaya NPC *Arcane Odyssey* — balok R15 Roblox tajam berbevel tipis (tanpa jempol & sepatu kotak besar), **Face Decal 2D** unik per tier di UV kepala, pakaian dasar di tekstur UV 2D, aksesori 3D tajam/faceted (bahu kulit tunggal d2, tanpa zirah bahu d3, epaulette kapten d4, topi miring, rambut & jenggot faceted). Rincian: [[World_and_Enemies]] 4.2.
+- **Isi:** 7 musuh (4 melee, 3 ranged), badan jauh lebih ringan: **2.538 / 3.582 / 4.380 / 6.874 segitiga** (sebelumnya 10,7–19,8 ribu). ID `Pirate` & `Marauder` tetap, jadi pulau yang sudah memakainya otomatis memakai rev 5. Angka `Corsair` & `BroadsideCaptain` *(AI)*.
+- **Teruji:** `zfight.py` 0 tumpukan di semua 4 tier; ketujuhnya terakit di `ServerStorage.Assets.Enemies` Main Game (kaki rata `minY` 0,007–0,012). **Belum:** penilaian user di Play (user sedang mengetes sendiri), HP, 2+ pemain, performa di pulau. Ranged belum menembak, semuanya diam posenya (fase 2 & 3).
+
 ## 2026-12-25 — Drowned d1–d4 Bermodel
 - **Tipe:** model 3D + Config, menunggu penilaian user (baru: `source/drowned_{sketch,kit,tex,d1,d2,d3,d4}.py`, `textures_drowned/`; diubah: `EnemiesConfig`, `skeleton_{kit,tex}.py` (kini bisa dipakai spesies lain); ganti nama: `skeleton_luau.py` → `enemy_luau.py`, `generators/Skeletons.luau` → `EnemyRigs.luau`). ID aset: [[Asset_Pipeline]].
 - **Keputusan user:** baju selam & zirah bulky d3 ditolak (jadi pemburu palung bertudung), senjata d4 = pedang moncong hiu gergaji, satu agen per tingkat secara paralel. Rincian: [[World_and_Enemies]] 4.2.

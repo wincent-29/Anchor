@@ -262,7 +262,7 @@ bpy.context.view_layer.update()
 hard=[o for o in bpy.data.objects if o.type=='MESH' and o.name in bpy.context.scene.objects and not o.name.endswith('_Fronds') and not (o.name.endswith('_Bark') and o.name.startswith('Palm'))]
 if MODE not in('shot','around'):
     bad=zcheck(hard,BOX,stop=False);bad=rock_check() or bad
-    exec(open(f'{AV[1]}/see_through.py',encoding='utf8').read());bad=see_through(hard,BOX) or bad
+    exec(open(f'{AV[1]}/see_through.py',encoding='utf8').read());bad=see_through(hard,BOX,sealed=[game_box('ruang',*q) for q in globals().get('SEALED',())]) or bad   # SEALED = ruang tertutup rapat yang tidak bisa dimasuki pemain
     if bad or MODE=='check':sys.exit('PEMERIKSAAN '+('GAGAL' if bad else 'LOLOS'))
 mine=[o for o in bpy.context.scene.objects if o.type=='MESH']
 if MODE in('shot','around'):   # pratinjau dengan tanaman, Beacon, dan laut

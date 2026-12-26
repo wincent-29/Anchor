@@ -23,7 +23,7 @@ def _clip(P,Q):   # irisan dua poligon cembung 2D (Q berlawanan jarum jam)
 def _area(P):return sum(P[i][0]*P[(i+1)%len(P)][1]-P[(i+1)%len(P)][0]*P[i][1] for i in range(len(P)))/2
 def game_box(name,pos,size,yaw=0,wedge=False):   # dari angka Roblox: pos = pusat balok, yaw derajat
     M=Matrix.Rotation(math.radians(yaw or 0),4,'Z');M.translation=Vector((pos[0],-pos[2],pos[1]));return name,M,(size[0],size[2],size[1]),wedge
-def zfind(objs,boxes=(),gap=GAP):
+def zfind(objs,boxes=(),gap=GAP,hot=None):   # hot = daftar kotak (min,max) Blender: hanya pasangan yang salah satunya menyentuh kotak itu yang diperiksa (dipakai znudge.py)
     F=[];vs=[];ps=[]   # wajah: (nama, titik, normal, d)
     def add(name,pts):
         n=Vector((0,0,0))
@@ -43,6 +43,12 @@ def zfind(objs,boxes=(),gap=GAP):
         c=sum(P,Vector())/8 if not wedge else sum((P[i] for i in(0,1,2,3,6,7)),Vector())/6
         for q in f:
             q=[P[i] for i in q];n=(q[1]-q[0]).cross(q[2]-q[0]);add(name,q if n.dot(q[0]-c)>0 else q[::-1])
+    near=None
+    if hot is not None:
+        import numpy as np
+        L=np.array([[min(p[a] for p in f[1]) for a in range(3)] for f in F]);H=np.array([[max(p[a] for p in f[1]) for a in range(3)] for f in F]);near=np.zeros(len(F),bool)
+        for lo,hi in hot:near|=((L<=np.array(hi))&(H>=np.array(lo))).all(1)
+        near=near.tolist()
     tree=BVHTree.FromPolygons(vs,ps);G=defaultdict(list)
     for i,f in enumerate(F):   # dua kisi bergeser setengah, supaya arah di batas kisi tetap bertemu
         for o in(0,.5):G[(o,)+tuple(round(c*40+o) for c in f[2])].append(i)
@@ -75,7 +81,7 @@ def zfind(objs,boxes=(),gap=GAP):
             A=U[i]
             for j in ids[x+1:]:
                 if F[j][3]-F[i][3]>gap+3:break   # arah dalam satu kisi sedikit berbeda, jadi jarak sebenarnya dihitung di titik tumpuknya
-                if (i,j) in done:continue
+                if (i,j) in done or near and not(near[i] or near[j]):continue
                 B=U[j]
                 if A[1]>=B[2] or B[1]>=A[2] or A[3]>=B[4] or B[3]>=A[4]:continue
                 C=_clip(A[0],B[0])

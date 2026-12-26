@@ -3,7 +3,8 @@
 # Pakai: exec file ini, lalu see_through(objek, kotak) -> jumlah temuan. `kotak` = game_box() (zfight.py).
 # Lahir dari atap balai Raider Outpost yang tembus pandang (laporan user 2026-12-24).
 import random as _rnd
-def see_through(objs,boxes=(),rays=90000,groups=('Hull','Wood','Canvas','Metal','Bark','Black'),limit=12):
+def see_through(objs,boxes=(),rays=90000,groups=('Hull','Wood','Canvas','Metal','Bark','Black'),limit=12,sealed=()):   # sealed = game_box() ruang tertutup rapat: kamera di dalamnya dilewati
+    SE=[(M.inverted(),s) for _,M,s,_w in sealed]
     vs=[];ps=[];own=[];aim=[]
     objs=[o for o in objs if not o.name.split('.')[0].endswith(('Leaf','Foliage','Fronds','Water'))]   # daun = dua sisi di game
     for o in objs:
@@ -23,7 +24,7 @@ def see_through(objs,boxes=(),rays=90000,groups=('Hull','Wood','Canvas','Metal',
         if d.length<.2 or p.z<-.5:continue   # di bawah tanah tidak terlihat
         d.normalize();cam=p+d*r.uniform(5,26)
         # kamera harus di udara terbuka: ke atas & ke empat arah tidak boleh menyentuh sisi belakang (= di dalam benda)
-        inside=False
+        inside=any(all(abs(c)<h/2 for c,h in zip(I@cam,s)) for I,s in SE)
         for e in((0,0,1),(1,.1,.05),(-1,.07,.05),(.1,1,.05),(.07,-1,.05),(0,0,-1)):
             h=tree.ray_cast(cam,Vector(e))
             if h[0] is not None and h[1].dot(Vector(e))>0 and own[h[2]]!='inti':inside=True;break

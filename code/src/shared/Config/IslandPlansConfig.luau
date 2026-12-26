@@ -109,6 +109,16 @@ return {
 	-- Pulau berlubang (laguna di tengah): Part Ground hanya acuan letak & ukuran, tidak padat. Semua pijakan = balok Plan,
 	-- dan dasar lautnya cetakan sendiri: ServerStorage.Assets["IslandFoot_<Id>"].
 	Hollow = { T2_Harbor = true, T3_CorsairsHollow = true } :: { [string]: boolean },
+	-- Kolisi tambahan di batu yang menonjol melewati baloknya, dibuat source/body_check.py. Hanya dipakai bersama model.
+	Bulges = {
+		T1_MistyPines = require(script.Parent.Plans.MistyPinesBulge),
+		T1_MossyHollow = require(script.Parent.Plans.MossyHollowBulge),
+		T1_OldCampsite = require(script.Parent.Plans.OldCampsiteBulge),
+		T1_Palms = require(script.Parent.Plans.ThreePalmsBulge),
+		T1_VerdantGorge = require(script.Parent.Plans.VerdantGorgeBulge),
+		T2_Lighthouse = require(script.Parent.Plans.LighthousePointBulge),
+		T2_ShipbreakerYard = require(script.Parent.Plans.ShipbreakerYardBulge),
+	} :: { [string]: { { Size: Vector3, Position: Vector3, Yaw: number } } },
 	-- Garis pantainya untuk buih (Client/Shore/ShoreFoam): satu daftar per lingkaran.
 	Coasts = {
 		T2_Harbor = require(script.Parent.Plans.AbandonedHarborCoast),
@@ -223,6 +233,7 @@ return {
 		Cliff = { Inset = 0.6, Drop = 2.4, NeckInset = 1.6, NeckColor = Color3.fromRGB(70, 66, 58) },
 		-- Tidak dibungkus mesh padat: pelat tipis & batang palem.
 		Hidden = {
+			Bulge = true, -- tonjolan batu & kaki mercusuar
 			Pad = true,
 			Flank = true, -- bukit di samping tanjakan (source/natural_slope.py mound)
 			PalmTrunk = true,

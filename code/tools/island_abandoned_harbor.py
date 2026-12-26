@@ -93,7 +93,7 @@ def ship():
     x0, x1, z0, z1 = RM.HATCH
     for x in (x0, x1): B.box('ShipRail', (z0 + z1) / 2 * S, -x * S, (z1 - z0) * S, .8, dk + 3.6, dk - 1, 'Hull')
     B.box('ShipRail', z0 * S, 0, .8, (x1 - x0) * S - .8, dk + 3.6, dk - 1, 'Hull')
-    for t, r in ((.21, 1.2), (.43, 1.35), (.65, 1.2), (.85, 1.0)): B.box('Mast', A(t), 0, 2 * r * S, 2 * r * S, {.21: 80, .43: 90, .65: 81, .85: 57}[t], fl, 'Trunk')
+    for t, r in ((.21, 1.2), (.43, 1.35), (.65, 1.2), (.85, 1.0)): B.box('Mast', A(t), 0, 1.65 * r * S, 1.65 * r * S, {.21: 80, .43: 90, .65: 81, .85: 57}[t], fl, 'Trunk')
     B.box('ShipProp', A(.885), 0, 8.2, 22.2, fl + .9, fl - .4, 'Hull')
     B.box('Prop', A(.925), 0, 1.6, 8.6, qd + 7.6, qd, 'Trunk')   # kemudi kapal di geladak belakang
     for q in json.load(open('assets/models/source/harbor_flagship_solids.json')): x, y, z = q['c']; B.box('Prop', z, -x, *(q['s'][0], q['s'][2]), y + q['s'][1] - 4, y - 4.05, 'Trunk', yaw=q['yaw'] - B.y + 95)
@@ -160,7 +160,7 @@ I.groups['Places']['Arrival']['Position'] = spot(D, 20, 4)
 fl, dk = wy(RM.FLOOR), wy(SH.D); sh = lambda t, b, y: spot(B, SH.z(t) * S, b, y)
 I.points('Enemy', 'E', [spot(Q, *q) for q in ((-18, -8), (18, -8), (-18, 16), (18, 18), (0, -16), (0, 28))] + [spot(P, *q) for q in ((-2, -20), (2, 4), (-3, 26), (-26, 47))] + [spot(E_, *q) for q in ((-6, -28), (4, 24), (-10, 48), (18, 26))] + [spot(H, *q) for q in ((-4, 6), (18, 6), (6, -28), (18, 30))])
 I.points('ShipEnemy', 'S', [sh(.17, -8, fl), sh(.27, 8, fl), sh(.46, 14, fl), sh(.60, -12, fl), sh(.72, 5, fl), sh(.80, -6, fl), sh(.24, -9, dk), sh(.33, 10, dk), sh(.42, -15, dk), sh(.90, 10, dk)])
-I.points('ShipBoss', 'B', [sh(.79, 0, dk)]); I.points('ShipLoot', 'L', [sh(.84, -9, fl), sh(.84, 9, fl), sh(.80, 0, fl), sh(.70, -8, fl), sh(.70, 8, fl), sh(.92, -13, dk), sh(.92, 10, dk)])
+I.points('ShipBoss', 'B', [sh(.79, 0, dk)]); I.points('ShipLoot', 'L', [sh(.84, -9, fl), sh(.84, 9, fl), sh(.80, 0, fl), sh(.70, -8, fl), sh(.70, 8, fl), sh(.92, -9, dk), sh(.92, 10, dk)])
 I.points('Tool', 'T', [spot(H, 24, 6), spot(H, 2, 20), spot(E_, 24, -48), spot(P, -48, -50), spot(D, -34, -2.5), sh(.13, 10, fl), spot(O, 1, -5), spot(B, 24, 34, 17.4)])
 I.points('Container', 'C', [spot(f, a, b) for f, a, b in ((Q, -36, -8), (Q, 36, 8), (Q, -14, 32), (B, -52, 32), (B, 44, 32), (B, 0, -44), (B, 52, -36), (B, 96, 8), (P, -44, 47), (P, -18, -50), (P, 5, 56), (E_, 24, -4), (E_, -26, -30), (E_, 2, 52), (H, -22, 30), (H, -2, -10), (H, 32, 30), (D, 40, -2), (D, -44, 4), (O, 6, -5))])
 I.points('Mark', 'M', [(x, round(I.height(x, z), 3), z) for x, z in ((-108, -104), (-154, -106), (-108, 118), (-164, 101), (114, -120), (158, -118))])

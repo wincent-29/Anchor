@@ -306,7 +306,7 @@ def prune():   # muka yang tidak pernah terlihat dibuang: di bawah tanah, terkub
     print('MASSA tampak',m,'dari',n)
 def bare(k,b):crag(ks('Peak') if b['Name']=='Peak' else k,b,b['Position'][1]+b['Size'][1]+.02,'RockDark' if b['Tone']=='RockDark' else 'Rock',False)
 none=lambda k,b:None
-for n_ in('Post','ShedRoof','HallWall','HallRoof','TowerWall','TowerColumn','TowerRoof','Lintel','SpiralStep','TowerFloor','Gallery','Railing','DomePost','LampStand','BellBase','BellPost'):SPECIAL[n_]=none
+for n_ in('Bulge','Post','ShedRoof','HallWall','HallRoof','TowerWall','TowerColumn','TowerRoof','Lintel','SpiralStep','TowerFloor','Gallery','Railing','DomePost','LampStand','BellBase','BellPost'):SPECIAL[n_]=none
 SPECIAL.update(Ramp=slip,Peak=bare,Boulder=bare,Hearth=hearth,WarTable=wartable,Bunks=bed,Crates=crates,BoatRack=boatrack,FishRack=fishrack,LogPile=lambda k,b:logpile(ks('Piles'+area(V(b['Position']))),b),CampLog=camplog,Dais=dais,Pillar=pillar,FirePedestal=pedestal,RuinWall=ruin,GardenBed=garden,LampPost=lamppost)
 FINISH[:0]=[passage,tower,fogbell,cottage,shrine,works,cliffs,lawns,prune]
 VIEWS=[((150, 75, -190), (5, 22, 10), 24), ((72.1, 12, 76.2), (13.2, 12, 10.8), 20), ((26.6, 10, 25.6), (-13.6, 10, -19.0), 14), ((-36.5, 10, -41.4), (6.5, 13, 3.3), 20), ((73.4, 38, -3.1), (-10.9, 34, 10.9), 18), ((-120, 40, 60), (-20, 24, 8), 20), ((-104, 42, -104), (120, 20, 98), 24), ((0, 270, -40), (0, 0, 0), 22), ((160, 30, 150), (20, 20, 30), 20), ((2.8, 32, -33.7), (-16.8, 40, 16.3), 15), ((-98, 20, -6), (-62, 14, 20), 20), ((84, 13, 70), (120, 8, 98), 17), ((-60, 24, -150), (-112, 12, -97), 20), ((10, 60, 170), (8, 16, 0), 20), ((19.9, 30, -89.4), (15.4, 20, -4.7), 18), ((11.9, 10, 9.3), (-20.3, 9, -26.4), 14)]

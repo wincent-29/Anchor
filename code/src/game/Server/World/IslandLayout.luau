@@ -136,6 +136,23 @@ local function isCliff(block: any, prefabId: string): boolean
 		and block.Position.Y + block.Size.Y >= from - 0.1
 end
 
+-- Tonjolan batu mesh yang melewati baloknya. Tidak terkena raycast, jadi bukan pijakan bagi World/Surface.
+local function addBulges(prefabId: string, top: CFrame, parent: Instance)
+	for _, bulge in PlansConfig.Bulges[prefabId] or {} do
+		local part = Instance.new("Part")
+		part.Name = "Bulge"
+		part.Anchored = true
+		part.CanQuery = false
+		part.CanTouch = false
+		part.Size = bulge.Size
+		part.CFrame = top
+			* CFrame.new(bulge.Position + Vector3.new(0, bulge.Size.Y / 2, 0))
+			* CFrame.Angles(0, math.rad(bulge.Yaw), 0)
+		PlanCore.hide(part)
+		part.Parent = parent
+	end
+end
+
 -- `named` = tampilkan nama area (hanya showcase; di permainan namanya tidak terlihat).
 function IslandLayout.build(island: Model, prefabId: string, named: boolean?)
 	local plan = PlansConfig.Plans[prefabId]
@@ -177,6 +194,9 @@ function IslandLayout.build(island: Model, prefabId: string, named: boolean?)
 		end
 		addBarrier(part, block, plan.Blocks, folder)
 		part.Parent = folder
+	end
+	if model then
+		addBulges(prefabId, top, folder)
 	end
 	folder.Parent = island
 	if model then

@@ -1,6 +1,8 @@
 # Pemeriksa kolisi: mencoba berdiri di setiap titik yang bisa dicapai pemain (balok Plan) lalu membandingkannya dengan mesh yang terlihat.
 #   blender --background --python body_check.py -- <folder kerja> <folder Config> <NamaPlan> <berkas.blend>:x,y,z,yaw ... [semua]
-# Laporan: TENGGELAM (lantai kolisi lebih rendah / berlubang), MELAYANG (lantai kolisi lebih tinggi), TEMBUS (badan masuk ke mesh), GAIB (tertahan tanpa ada mesh).
+#   Pulau berlantai persegi: tambahkan ground=<lebar>x<dalam> (ukuran di WorldConfig.Map.Prefabs); pulau berlubang tidak perlu.
+#   `tulis` = buat balok penutup tonjolan batu (Config/Plans/<Nama>Bulge.luau, dibaca World/IslandLayout), lalu jalankan sekali lagi tanpa `tulis`.
+# Laporan: TENGGELAM (lantai kolisi lebih rendah / berlubang), MELAYANG (lantai kolisi lebih tinggi), TEMBUS (badan masuk ke mesh; angka sesudah / = berapa stud dalamnya), GAIB (tertahan tanpa ada mesh).
 # Benda lunak (rumput laut, lumut, tali) dan tangan/rambut pemain tidak dihitung. Satuan stud, y atas.
 import bpy, sys, os, math, collections, numpy as np
 from mathutils import Matrix, Vector
@@ -9,22 +11,26 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); imp
 A = sys.argv[sys.argv.index('--') + 1:]; SCR, CONF, NAME = A[:3]; ALL = 'semua' in A
 PLAN = luau_config.load(f'{CONF}/Plans/{NAME}Plan.luau')
 import re; src = open(f'{CONF}/IslandPlansConfig.luau', encoding='utf8').read(); cut = src.index('NoStand = {'); NOSTAND = set(re.findall(r'(\w+) = true', src[cut:src.index('MinHeight', cut)]))
+WRITE = 'tulis' in A; BFILE = f'{CONF}/Plans/{NAME}Bulge.luau'
+if not WRITE and os.path.exists(BFILE): PLAN['Blocks'] = PLAN['Blocks'] + [dict(b, Name='Bulge') for b in luau_config.load(BFILE)]
 STEP, RAD, TALL, SEA = 1., .95, 5., -4.
-SOFT = ('Growth', 'Rig', 'Sails')   # tidak menahan badan
+SOFT = ('Growth', 'Rig', 'Sails'); SOFT_MAT = ('Sea', 'Fronds', 'Foliage', 'GorgeLeaf', 'BogLeaf', 'Water', 'Ember', 'Moss')   # tidak menahan badan
 V_, F_, OWN = [], [], []
 for a in A[3:]:
     if '.blend' not in a: continue
-    f, p = a.split('.blend:'); f, *skip = f.split('-'); x, y, z, yaw = map(float, p.split(','));   # Berkas-Awalan-Awalan.blend = tanpa objek berawalan itu
+    f, p = a.rsplit('.blend:', 1); f, *skip = f.split('-'); x, y, z, yaw = map(float, p.split(','));   # Berkas-Awalan-Awalan.blend = tanpa objek berawalan itu
     M = Matrix.Translation((x, -z, y)) @ Matrix.Rotation(math.radians(yaw), 4, 'Z')
-    with bpy.data.libraries.load(f'{SCR}/{f}.blend') as (s, d): d.objects = list(s.objects)
+    with bpy.data.libraries.load(f'{f}.blend' if ':' in f else f'{SCR}/{f}.blend') as (s, d): d.objects = list(s.objects)
     for o in d.objects:
-        if o.type != 'MESH' or o.name.startswith(SOFT) or (skip and o.name.startswith(tuple(skip))) or (o.name.rsplit('_', 1)[-1].split('.')[0] in ('Sea',)): continue
+        if o.type != 'MESH' or o.name.startswith(SOFT) or (skip and o.name.startswith(tuple(skip))) or (o.name.rsplit('_', 1)[-1].split('.')[0] in SOFT_MAT): continue
         n = len(V_); V_ += [(q.x, q.z, -q.y) for q in ((M @ o.matrix_world) @ v.co for v in o.data.vertices)]; F_ += [[n + i for i in q.vertices] for q in o.data.polygons]; OWN += [o.name.split('.')[0]] * len(o.data.polygons)
 T = BVHTree.FromPolygons(V_, F_)
 W = max(abs(b['Position'][0]) + max(b['Size'][0], b['Size'][2]) / 2 for b in PLAN['Blocks']) + 6; D = max(abs(b['Position'][2]) + max(b['Size'][0], b['Size'][2]) / 2 for b in PLAN['Blocks']) + 6
 NX, NZ = int(W / STEP), int(D / STEP); X, Z = np.meshgrid(np.arange(-NX, NX + 1) * STEP, np.arange(-NZ, NZ + 1) * STEP, indexing='ij')
 cells = collections.defaultdict(list); solid = collections.defaultdict(list)
-BL = PLAN['Blocks']
+cut = src.index('NoCollide = {'); GHOST = set(re.findall(r'(\w+) = true', src[cut:src.index('}', cut)])); BL = [b for b in PLAN['Blocks'] if b['Name'] not in GHOST]
+for a in A[3:]:
+    if a.startswith('ground='): w, d = map(float, a[7:].split('x')); BL.append(dict(Name='Ground', Size=(w, 12, d), Position=(0, -12, 0)))
 def head(b):   # sama dengan IslandLayout.headroom
     top = b['Position'][1] + b['Size'][1]; reach = max(b['Size'][0], b['Size'][2]) / 2; room = 40
     for o in BL:
@@ -49,7 +55,7 @@ def stands(c):
         if free(c, h) and not any(0 < g - h <= 1.2 for g, _ in L): out.append((h, q))   # lantai yang tertutup lantai sedikit lebih tinggi tidak dipijak
     return out
 S = {}; get = lambda c: S.get(c) or S.setdefault(c, stands(c))
-bx, by, bz = PLAN['Places']['Beacon']['Position']; s0 = (round(bx / STEP) + NX, round((bz - 9) / STEP) + NZ); todo = [(s0, *q) for q in get(s0)[:1]]; seen = {(s0, round(todo[0][1], 2)): todo[0][2]}; walls = {}
+bx, by, bz = PLAN['Places']['Beacon']['Position']; s0 = (round(bx / STEP) + NX, round((bz - 9) / STEP) + NZ); s0 = min((c for u in range(-9, 10) for v in range(-9, 10) if get(c := (s0[0] + u, s0[1] + v))), key=lambda c: (c[0] - s0[0]) ** 2 + (c[1] - s0[1]) ** 2 + abs(get(c)[0][0] - by) * 40); todo = [(s0, *q) for q in get(s0)[:1]]; seen = {(s0, round(todo[0][1], 2)): todo[0][2]}; walls = {}
 while todo:
     c, h, _ = todo.pop()
     for u, v in ((1, 0), (-1, 0), (0, 1), (0, -1)):
@@ -77,6 +83,58 @@ for (c, h), q in seen.items():
 for (c, h), q in walls.items():
     p = P(c, h)
     if all(T.find_nearest(p + Vector((0, e, 0)), 2.3)[0] is None for e in (1.2, 2.6, 4.2)): bad['GAIB', BL[q]['Name']].append((p, 1))
+# kedalaman: berapa stud badan bisa masuk dari titik terdekat yang masih bersih (bukan sekadar tersentuh)
+hurt = {(round(p.x), round(p.z), round(p.y)) for (k, n), L in bad.items() if k == 'TEMBUS' for p, _ in L}; clean = collections.defaultdict(list)
+for (c, h), _ in seen.items():
+    p = P(c, h); q = (round(p.x), round(p.z), round(p.y))
+    if q not in hurt: clean[q[0], q[1]].append(h)
+def depth(p):
+    for r in range(1, 9):
+        if any(math.hypot(u, v) <= r and any(abs(h - p.y) < 2.5 for h in clean.get((round(p.x) + u, round(p.z) + v), ())) for u in range(-r, r + 1) for v in range(-r, r + 1)): return r
+    return 9
+for (k, n), L in bad.items():
+    if k == 'TEMBUS': bad[k, n] = [(p, float(depth(p))) for p, _ in L]
+def reach(p): i, j = round(p[0] / STEP) + NX, round(p[2] / STEP) + NZ; return any(((i + u, j + v), round(h, 2)) in seen for u in range(-2, 3) for v in range(-2, 3) for h, _ in get((i + u, j + v)) if abs(h - p[1]) < 2)
+def cover(C):   # satu kotak untuk kumpulan titik C; None bila akan menutup tempat yang bersih
+    if len(C) < 3: return
+    nr = Vector((0, 0, 0))   # arah keluar batu = menuju titik bersih terdekat
+    for p in C:
+        for u in range(-4, 5):
+            for v in range(-4, 5):
+                if (u or v) and any(abs(h - p.y) < 2.5 for h in clean.get((round(p.x) + u, round(p.z) + v), ())): nr += Vector((u, 0, v)) / (u * u + v * v)
+    if nr.length < .01: return
+    nr.normalize(); t = Vector((nr.z, 0, -nr.x)); lo = min(p.y for p in C); tops = []
+    for p in C: r = T.ray_cast(p - nr * .4 + Vector((0, 8, 0)), Vector((0, -1, 0)), 8); tops.append(r[0].y if r[0] is not None else p.y + 8)
+    top = sorted(tops)[len(tops) // 2]; top = max(p.y for p in C) + 8 if top > lo + 5 else top
+    H_ = [h for p in C for u in range(-3, 4) for v in range(-3, 4) for h in clean.get((round(p.x) + u, round(p.z) + v), ()) if h > lo + 2]; top = min([top] + [h - .1 for h in H_])   # tidak menyembul di lantai atasnya
+    if top - lo < 2: return
+    a0, a1 = min(p.dot(t) for p in C) - .3, max(p.dot(t) for p in C) + .3; b1 = max(p.dot(nr) for p in C) - .4; b0 = min(p.dot(nr) for p in C) - 1.
+    for _ in range(4):
+        over = sum(1 for (x, z), H in clean.items() if a0 - .5 < x * t.x + z * t.z < a1 + .5 and b0 - .5 < x * nr.x + z * nr.z < b1 + .5 and any(lo - 1.5 < h < top - 1.2 for h in H))
+        if over <= .3 * len(C) and b1 - b0 >= .8: c = t * (a0 + a1) / 2 + nr * (b0 + b1) / 2; return (a1 - a0, top - lo + .5, b1 - b0, c.x, lo - .5, c.z, math.degrees(math.atan2(-t.z, t.x)))
+        b1 -= .5
+if WRITE:   # tonjolan: potong tiap 6 stud, kotak searah normal batunya, muka tepat di permukaan mesh
+    pts = [(p, d) for (k, n), L in bad.items() if k == 'TEMBUS' and not n.endswith('Grass') for p, d in L]; left = list(pts); out = []
+    while left:
+        near = [left.pop()]; i = 0
+        while i < len(near):
+            a = near[i][0]; i += 1; hit = [q for q in left if abs(q[0].x - a.x) <= 1.6 and abs(q[0].z - a.z) <= 1.6 and abs(q[0].y - a.y) < 3]; near += hit; left = [q for q in left if q not in hit]
+        if len(near) < 5 or max(d for _, d in near) < 2: continue
+        for q in range(2):   # potongan 6 stud dulu; sisanya yang gagal (lengkung) dicoba lagi 3 stud
+            rest = [p for p, _ in near] if q == 0 else again; again = []
+            while rest:
+                s = max(rest, key=lambda p: (p - rest[0]).length); C = [p for p in rest if (p - s).length <= (6, 3.2)[q]]; rest = [p for p in rest if p not in C]; b = cover(C)
+                if b: out.append(b)
+                else: again += C
+    if out:
+        with open(BFILE, 'w', encoding='utf8', newline='\n') as f:
+            f.write('--!strict\n-- Dibuat source/body_check.py (jangan diubah dengan tangan): kolisi tambahan di batu yang menonjol melewati balok Plan.\n-- Position = titik tengah ALAS, relatif pusat permukaan tanah.\n\nreturn {\n')
+            for w, h, d, x, y, z, a in out: f.write(f'\t{{ Size = Vector3.new({w:.2f}, {h:.2f}, {d:.2f}), Position = Vector3.new({x:.2f}, {y:.2f}, {z:.2f}), Yaw = {a:.1f} }},\n')
+            f.write('}\n')
+    print('KOLISI TULIS', len(out), 'balok')
+for g in ('Tool', 'Container', 'Mark', 'Guard', 'Enemy', 'FogSpawn', 'ShipEnemy', 'ShipBoss', 'ShipLoot'):
+    for k, v in (PLAN.get(g) or {}).items():
+        if not reach(v['Position']): print('KOLISI TITIK', g, k, v['Position'], 'tidak terjangkau')
 tot = collections.Counter()
 for g in ('Tool', 'Container', 'Mark', 'Guard', 'Enemy', 'FogSpawn', 'ShipEnemy', 'ShipBoss', 'ShipLoot'):   # titik isi tidak boleh di dalam balok
     for k, v in (PLAN.get(g) or {}).items():

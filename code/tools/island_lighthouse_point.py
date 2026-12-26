@@ -59,6 +59,7 @@ STEP,RISE,TURN,START,LAND=72,.6,16,50,8; HT=STEP*RISE
 def at_(name,cx,cz,cy,lx,lz,w,h,d,y,yaw=0,tone='RockLight',shape=None): x,z=turn(cx,cz,cy,lx,lz); return I.add(name,(w,h,d),(x,y,z),shape,cy+yaw,tone)
 def ring(name,a,rad,w,h,d,y,tone='RockLight'): x,z=turn(TX,TZ,TY-a,0,-rad); return I.add(name,(w,h,d),(x,y,z),None,TY-a,tone)
 for i in range(1,10): ring('TowerWall',36*i,11.2,7.93,HT+.5-.13*(i%2),2,F-.5)
+for i in range(1,10): ring('Bulge',36*i,13.95,10.4,42.4,3,F-.5)   # kaki mercusuar melebar melewati dindingnya
 ring('Lintel',0,11.2,7.0,HT-9.7,1.9,F+9.7)
 at_('TowerColumn',TX,TZ,TY,0,0,5.6,HT+.3,5.6,F-.5)['Label']='Old Lighthouse'
 for i in range(1,STEP+1):   # anak tangga; yang rendah pejal sampai lantai supaya tidak ada kolong

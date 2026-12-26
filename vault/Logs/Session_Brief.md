@@ -14,7 +14,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 - **AI combat berkelompok:** rancangan siap ([[Dynamic_Algorithms]] 4.23), belum ada kode.
 - **Main Game jalan (greybox):** kapal & ombak, peta hex, kabut, Beacon, resource, Treasure, Merchant & Gold, combat, Aggressive Wave, HP, revive, bangunan & gerbang Fortress, Crew AI tahap 1, panel DEV. **Belum ada:** Final Siege & boss, kembali ke Lobby, guard, Blacksmith, Shipwright, misi Beacon, event laut.
 - **Lobby jalan:** dunia 3D, dermaga, Play Menu + teleport, HUD, Shop 3D. **Belum ada:** NPC, leaderboard (`LB-17`), Training Dummy (`LB-18`), teleport `LB-19`, pembelian.
-- **Perlu Save Place oleh user:** Main Game (kapal Skeleton, 3 faksi musuh baru, pulau, dasar laut, pantai Fortress) dan Lobby (pantai & celah bukit timur).
+- **Perlu Save Place oleh user:** Main Game (kapal Skeleton & Drowned, 3 faksi musuh baru, pulau, dasar laut, pantai Fortress) dan Lobby (pantai & celah bukit timur).
 - **Jangan:** isi lagi Terrain Water (BUG-006), buat lagi panel SIM, pasang Arcane Staff ke Main Game, buat sistem menyelinap, tandai Multiplayer Scaling selesai tanpa persetujuan user, atau menimpa properti `SurfaceAppearance` setelah impor `.glb` (memicu baking `TexturePack` / BUG-012).
 - **Referensi wajib dilihat langsung** sebelum membuat apa pun. `References/Images/` masih ditolak izin `.claude/settings.json`: beri tahu user, jangan cari jalan lain.
 
@@ -23,7 +23,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 
 1. **Fase 2 ketiga spesies musuh (model fase 1 sudah disetujui):** tembakan & lemparan harpun, serangan khusus d3 & d4, jarak & tempo per tingkat. Kirim pendekatan dulu. Lalu fase 3 (animasi) dan penempatan di pulau.
 2. **Penilaian user atas rev 3 Shipbreaker Yard & Lighthouse Point**, lalu hapus versi lamanya (`*OldPlan`, `_Old`).
-3. **Kapal musuh Drowned, lalu Pirate (d1–d4 = 1–4 tiang):** kapal Skeleton selesai (rev 3, diterima user) & terpasang (`F2` → `ENEMY SHIPS`). **Ukurannya sama untuk semua faksi** (tabel di [[World_and_Enemies]] 4.3). **Model Drowned rev 1 siap (`previews/DrownedShips*.jpg`), menunggu penilaian user**; unggah & pasang setelah itu. Langkah: [[System_Notes]] 7.1 "Kapal musuh". Gambar user `ref_kapal*` & `ref_image(4)` belum dilihat (izin) & belum di-commit: minta dikirim lewat chat.
+3. **Kapal musuh Pirate (d1–d4 = 1–4 tiang), mulai dari sketsa:** kapal Skeleton (rev 3) & Drowned (rev 1) disetujui user & terpasang (`F2` → `ENEMY SHIPS`). **Ukurannya sama untuk semua faksi** (tabel di [[World_and_Enemies]] 4.3). Langkah: [[System_Notes]] 7.1 "Kapal musuh". Gambar user `ref_kapal*` & `ref_image(4)` belum dilihat (izin) & belum di-commit: minta dikirim lewat chat.
 4. **Raider Outpost** sesuai penilaian user, lalu Abandoned Harbor. Misi pulau di sesi terpisah.
 5. **Tahap 2 Fortress (disetujui):** guard, hive mind, pendaratan musuh saat wave.
 - **INGATKAN USER saat membahas tools:** lanjutkan perombakan tier senjata.

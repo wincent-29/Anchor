@@ -1,6 +1,6 @@
--- Perakit kapal musuh bermodel (sekarang Skeleton d1-d4): hasil insert_asset (mesh) -> ServerStorage.Assets.EnemyShips.<ShipId>.
+-- Perakit kapal musuh bermodel (Skeleton & Drowned d1-d4, satu faksi per jalan): hasil insert_asset (mesh) -> ServerStorage.Assets.EnemyShips.<ShipId>.
 -- Jalankan di Studio mode Edit pada Main Game. Baris `local DATA = ...` ditambahkan di depan oleh
--- `python assets/models/source/enemy_ship_luau.py <folder kerja>`; aset tiap tingkat dimasukkan ke Workspace bernama "ShipKit_d1", ...
+-- `python assets/models/source/enemy_ship_luau.py <folder kerja> <Faksi>`; aset tiap tingkat dimasukkan ke Workspace bernama "ShipKit_d1", ...
 -- Bukan skrip game.
 -- Hasil: Model, PrimaryPart "Hull" (kotak tak terlihat = badan yang kena tembak; pusatnya FLOAT di atas garis air), mesh dilas ke Hull,
 -- Attachment "Muzzle" (moncong meriam, +X = kanan), "Crew" (tempat awak berdiri), dan cahaya di "Lantern", "Window", "Core".
@@ -9,10 +9,30 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local FLOAT = 1.8
 local TURN = CFrame.Angles(0, math.pi, 0) -- mesh hasil impor terputar 180 derajat
-local CREW = { "Skeleton", "SkeletonGunner", "ArmoredSkeleton", "ArmoredSkeletonGunner", "FogCaptain" }
+-- Awak per faksi: empat anak buah berurutan, lalu kapten.
+local CREW = {
+	Skeleton = {
+		Hands = { "Skeleton", "SkeletonGunner", "ArmoredSkeleton", "ArmoredSkeletonGunner" },
+		Captain = "FogCaptain",
+	},
+	Drowned = {
+		Hands = { "Drowned", "DrownedHarpooner", "BarnacledDrowned", "BarnacledHarpooner" },
+		Captain = "AbyssalDrowned",
+	},
+}
 -- Tinggi badan & letak pusat HumanoidRootPart: sama dengan EnemiesConfig (Land.Height, LandSpawn.RigRootRatio).
-local HEIGHT =
-	{ Skeleton = 5, SkeletonGunner = 5, ArmoredSkeleton = 5.5, ArmoredSkeletonGunner = 5.5, FogCaptain = 6.5 }
+local HEIGHT = {
+	Skeleton = 5,
+	SkeletonGunner = 5,
+	ArmoredSkeleton = 5.5,
+	ArmoredSkeletonGunner = 5.5,
+	FogCaptain = 6.5,
+	Drowned = 5,
+	DrownedHarpooner = 5,
+	BarnacledDrowned = 5.5,
+	BarnacledHarpooner = 5.5,
+	AbyssalDrowned = 6.5,
+}
 local ROOT_RATIO = 0.58494
 local GLOW = {
 	Glow = { Material = Enum.Material.Neon, Color = Color3.fromRGB(70, 190, 235) },
@@ -123,8 +143,10 @@ for _, data in DATA do
 		local captain = index == 1 and data.tier ~= "d1"
 		local rig = assets.Enemies:FindFirstChild(
 			if captain
-				then "FogCaptain"
-				else CREW[(index - 1) % (if data.tier == "d1" or data.tier == "d2" then 2 else 4) + 1]
+				then CREW[data.faction].Captain
+				else CREW[data.faction].Hands[(index - 1) % (if data.tier == "d1" or data.tier == "d2"
+					then 2
+					else 4) + 1]
 		)
 		if not rig then
 			continue

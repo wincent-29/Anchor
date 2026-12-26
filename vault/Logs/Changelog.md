@@ -5,11 +5,11 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
-## 2026-12-26 — Kapal Drowned d1–d4 Bermodel (Rev 1)
-- **Tipe:** model 3D, menunggu penilaian user, **belum diunggah / belum di game** (baru: `DrownedShip_d1..d4.{blend,glb}`, `source/drowned_ship{,_kit,_tex}.py`, `source/enemy_ship_finish.py`, `textures_drowned_ship/`; diubah: `source/skeleton_ship{,_kit}.py`; ganti nama: `skeleton_ship_preview.py` → `enemy_ship_preview.py`).
-- **Keputusan user:** sketsa rev 1 disetujui. Rincian: [[World_and_Enemies]] 4.3.
-- **Isi *(AI)*:** 19,6 / 29,0 / 35,1 / 45,7 ribu segitiga, ukuran & jumlah meriam sama dengan Skeleton.
-- **Teruji (Blender):** 0 permukaan bertumpuk; pemeriksa lubang lolos; keempat kapal Skeleton keluar identik byte demi byte setelah kit dibagi. **Sisa:** celah sempit di pagar buritan d4, juga ada di Skeleton d4 ([[System_Notes]] 7.1). **Belum:** apa pun di Roblox.
+## 2026-12-26 — Kapal Drowned d1–d4 Bermodel & Terpasang di Main Game (Rev 1)
+- **Tipe:** model 3D + Config (baru: `DrownedShip_d1..d4.{blend,glb}`, `source/drowned_ship{,_kit,_tex}.py`, `source/enemy_ship_finish.py`, `textures_drowned_ship/`; diubah: `EnemiesConfig`, `generators/EnemyShips.luau`, `source/{enemy_ship_luau,skeleton_ship,skeleton_ship_kit}.py`; ganti nama: `skeleton_ship_preview.py` → `enemy_ship_preview.py`). ID aset: [[Asset_Pipeline]].
+- **Keputusan user:** sketsa & model rev 1 disetujui, dipasang. Rincian: [[World_and_Enemies]] 4.3.
+- **Isi *(AI)*:** 19,6 / 29,0 / 35,1 / 45,7 ribu segitiga, ukuran, HP, & jumlah meriam sama dengan Skeleton; sedikit lebih cepat, menembak dari jarak menengah. Muncul di Layer 2–4 bersama Skeleton (d3 mulai Layer 4, d4 hanya lewat panel DEV).
+- **Teruji (Blender):** 0 permukaan bertumpuk; pemeriksa lubang lolos; keempat kapal Skeleton keluar identik byte demi byte setelah kit dibagi. **Sisa:** celah sempit di pagar buritan d4, juga ada di Skeleton d4 ([[System_Notes]] 7.1). **Teruji (Play 1 pemain, Easy):** keempatnya mengapung, mengejar, dan tenggelam; 54 dari 56 peluru salvo mengenai kapal pemain; Layer 2–3 terisi d1 & d2. **Belum:** kemunculan di Layer 4 (Easy hanya 3 layer), pertempuran dengan meriam pemain, HP, 2+ pemain.
 
 ## 2026-12-26 — Kapal Skeleton d1–d4 Terpasang di Main Game
 - **Tipe:** model 3D + kode (baru: `SkeletonShip_d1..d4.{blend,glb}`, `source/skeleton_ship{,_kit,_shape,_tex}.py`, `source/enemy_ship_luau.py`, `generators/EnemyShips.luau`; diubah: `EnemiesConfig`, `CombatConfig`, `EnemyFactory`, `ShipBrain`, `EnemyShipService`, `DevService`, `DevPanelController`, `CombatFeedbackController`). ID aset: [[Asset_Pipeline]].

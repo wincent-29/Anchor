@@ -25,12 +25,12 @@ PUT = []
 def pile(k, p, t, w=1.7):
     if any((p.x - x) ** 2 + (p.z - z) ** 2 < 6 for x, z in PUT): return   # tiang dua dermaga yang berdempetan
     PUT.append((p.x, p.z))
-    m = -2.4 + k.r.uniform(-.4, .4); bar(k, (p.x, -14, p.z), (p.x, m, p.z), w * 1.06, w * 1.06, 7, 'Dock', up=X)
-    if t > m: bar(k, (p.x, m, p.z), (p.x, t, p.z), w, w, k.r.choice((2, 5, 6)), 'Dock', up=X)
-    if k.r.random() < .22: barn(k, V((p.x, -2.5, p.z)) + (n := V((k.r.choice((-1, 1)), 0, 0))) * w * .5, 6, 1.0, .42, n)
+    m = -2.4 + k.r.uniform(-.4, .4); bar(k, (p.x, -14, p.z), (p.x, m, p.z), w * 1.06, w * 1.06, 7, 'Dock', up=X); del k.f['Dock'][-2]   # alasnya di dasar laut
+    if t > m: bar(k, (p.x, m, p.z), (p.x, t, p.z), w, w, k.r.choice((2, 5, 6)), 'Dock', up=X); del k.f['Dock'][-2]
+    if k.r.random() < .15: barn(k, V((p.x, -2.5, p.z)) + (n := V((k.r.choice((-1, 1)), 0, 0))) * w * .5, 4, 1.0, .42, n)
 def dock(b, stage=False):
     W, w, d, y0, y1 = fr(b); c = b['Position']; k = ks('Pier', c); along = w >= d; L, D = (w, d) if along else (d, w); at = (lambda u, y, v: W(u, y, v)) if along else (lambda u, y, v: W(v, y, u))   # u = memanjang, v = melintang
-    n = max(2, round(L / 2.55)); s = L / n; rows = max(1, round(D / 25)); e = D / rows
+    n = max(2, round(L / 2.9)); s = L / n; rows = max(1, round(D / 25)); e = D / rows
     for i in range(n):
         off = k.r.uniform(-2.2, 2.2) if rows > 1 else 0; cuts = [-D / 2] + [-D / 2 + e * j + off for j in range(1, rows)] + [D / 2]
         for j, (a, q) in enumerate(zip(cuts, cuts[1:])):
@@ -43,7 +43,7 @@ def dock(b, stage=False):
             if own or within(p, SHIPBOX, 1): continue
             if any(within(p, q, 1.2) for q in named('DockRamp', 'LoftRamp')): continue
             pile(k, p, y1 + .85 + k.r.uniform(-.25, .1))
-            if k.r.random() < .20 and not stage: a = p + V((0, y1 + .1, 0)); rope(k, [a + (W.X if along else W.Z) * 1.0 * math.cos(q) + (W.Z if along else W.X) * 1.0 * math.sin(q) + UP * .05 * q for q in [i_ * .9 for i_ in range(15)]], .16, 4)
+            if k.r.random() < .20 and not stage: a = p + V((0, y1 + .1, 0)); rope(k, [a + (W.X if along else W.Z) * 1.0 * math.cos(q) + (W.Z if along else W.X) * 1.0 * math.sin(q) + UP * .05 * q for q in [i_ * 1.25 for i_ in range(9)]], .18, 3)
         if rows > 1 and i < m:
             for v in range(1, rows): p = at(-L / 2 + 1.2 + (L - 2.4) * (i + .5) / m, 0, -D / 2 + e * v); (None if any(q is not b and within(p, q, .9) for q in FLOOR_) else pile(k, p, y1 - 1.4))
 for b in named('Dock'): dock(b)
@@ -90,7 +90,7 @@ for b in named('HouseWall'):
         n = max(1, round(L / 1.75)); s = L / n
         for i in range(n):
             g, band = wood(k); u = -L / 2 + s * (i + .5); h = y1 + (k.r.uniform(-.2, .3) if k.r.random() > .16 else -k.r.uniform(1.2, 3.4)); bar(k, at(u, y0 - .2, 0), at(u + k.r.uniform(-.03, .03), h, 0), .48, s - .09, band, g, up=(at(1, 0, 0) - at(0, 0, 0)))
-    for u in ([-L / 2 + .35, L / 2 - .35] if L > 2.4 else [0]): wi = named('HouseWall').index(b) % 3; beam(k, at(u, y0 - .08 - .12 * wi, 0), at(u, y1 + .20 + (.17 if along else -.08) + .11 * wi, 0), 1.35 if office else 1.3, 1.35 if office else 1.3, 6, 'Dock')
+    for u in ([-L / 2 + .35, L / 2 - .35] if L > 2.4 else [0]): wi = named('HouseWall').index(b) % 3; beam(k, at(u, y0 - .08 - .12 * wi, 0), at(u, y1 + .12 + (.17 if along else -.08) + .11 * wi, 0), 1.35 if office else 1.3, 1.35 if office else 1.3, 6, 'Dock')
     for y in ((.72,) if office else (.12, .62)):
         for v in (-1, 1): L > 2.4 and bar(k, at(-L / 2 + .9, y0 + H * y, v * (.56 if office else .34)), at(L / 2 - .9, y0 + H * y, v * (.56 if office else .34)), .36, .75, 5, 'Dock')
     ty = y1 - .1 + (.17 if along else -.08) + .11 * (named('HouseWall').index(b) % 3); beam(k, at(-L / 2, ty, 0), at(L / 2, ty, 0), 1.1, .9, 5, 'Dock')
@@ -159,13 +159,13 @@ def heap(kind, W, w, d, y):
     if kind in ('spars', 'crates', 'cannons'): barn(k, T(L * .42, 0, -D * .52), 6, 1.2, .5)
 for (p, kind), b in zip(KIND, named('Salvage')): W, w, d, y0, y1 = fr(b); assert math.dist(p, b['Position']) < .1; heap(kind, W, w, d, y0 + .4)
 # ---------- bangkai kapal: makin ke belakang makin tinggal gading (bagiannya sudah dipanen)
-def carcass(key, sc, M, g, strip, seed, t0=0., t1=1., masts=(), nt=13):
-    s = Shape(**SPEC[key]); q = random.Random(seed); s.sternrows(); tmp = HK('tmp', seed); T = [t0 + (t1 - t0) * i / nt for i in range(nt + 1)]; NR = 10; P = lambda t, b, sd, o=0.: V(s.P(t, b, sd, o)); mid = lambda t: V((0, s.D * .5, s.z(t)))
+def carcass(key, sc, M, g, strip, seed, t0=0., t1=1., masts=(), nt=12):
+    s = Shape(**SPEC[key]); q = random.Random(seed); s.sternrows(); tmp = HK('tmp', seed); T = [t0 + (t1 - t0) * i / nt for i in range(nt + 1)]; NR = 8; P = lambda t, b, sd, o=0.: V(s.P(t, b, sd, o)); mid = lambda t: V((0, s.D * .5, s.z(t)))
     for sd in (-1, 1):
         for i, t in enumerate(T):
             if t < .03: continue
             bt = 1.05 if strip(t, 1) < .6 else q.uniform(.55, 1.08); pts = [P(t, b, sd, -.72) for b in (.09, .26, .52, .78, 1.) if b < bt] + [P(t, min(bt, 1), sd, -.72) + UP * max(0, bt - 1) * 14]
-            pts = [p for i, p in enumerate(pts) if i == 0 or (p - pts[i - 1]).length > .25]; len(pts) > 1 and ribbon(tmp, pts, .62, .60, 5, g, (0, 0, 1))
+            pts = [p for i, p in enumerate(pts) if i == 0 or (p - pts[i - 1]).length > 1.1]; len(pts) > 1 and ribbon(tmp, [p + V((0, 0, .07 * sd)) for p in pts], .62, .60, 5, g, (0, 0, 1))
         have = {(i, j) for i, (a, c) in enumerate(zip(T, T[1:])) for j in range(NR) if q.random() >= strip((a + c) / 2, (j + .5) / NR)}
         for j in range(NR):
             for i, (a, c) in enumerate(zip(T, T[1:])):
@@ -178,11 +178,11 @@ def carcass(key, sc, M, g, strip, seed, t0=0., t1=1., masts=(), nt=13):
     if t1 > .9:   # rangka buritan: dua tiang sudut + palang
         Y = [s.keel(1) + 1.0 + (s.top(1) - s.keel(1) - 1.2) * f for f in (0, .35, .68, 1)]
         for y in Y: bar(tmp, s.S(-s.sw(y) + .1, y, -.2), s.S(s.sw(y) - .1, y, -.2), .5, .8, 5, g)
-        for sd in (-1, 1): [bar(tmp, s.S(sd * (s.sw(u) - .15), u, .1), s.S(sd * (s.sw(v) - .15), v, .1), .75, .75, 6, g, up=X) for u, v in zip(Y, Y[1:])]
+        for sd in (-1, 1): ribbon(tmp, [s.S(sd * (s.sw(u) - .15), u, .1) for u in Y], .75, .75, 6, g, (0, 0, 1))
     for i, t in enumerate(T[1:-1]):
         if i % 2 == 0: x = s.edge(t, s.D)[0] - .3; bar(tmp, (-x, s.D - .5, s.z(t)), (x if q.random() > .3 else x * q.uniform(-.2, .5), s.D - .5, s.z(t)), .55, .6, 6, g)
     for t, h, lean in masts: z = s.z(t); cyl(tmp, (0, -s.draft + .5, z), (lean, h, z + lean * .4), [(0, 0), (.85, 0), (.7, .97), (.35, 1), (0, 1)], 3, g, 9)
-    for _ in range(7): t = q.uniform(t0 + .05, t1 - .05); sd = q.choice((-1, 1)); b = q.uniform(.3, .7); n = (P(t, b, sd) - mid(t)).normalized(); strip(t, b) < .12 and barn(tmp, P(t, b, sd), 7, 1.7, .6, n)
+    for _ in range(7): t = q.uniform(t0 + .05, t1 - .05); sd = q.choice((-1, 1)); b = q.uniform(.3, .7); n = (P(t, b, sd) - mid(t)).normalized(); strip(t, b) < .12 and barn(tmp, P(t, b, sd), 5, 1.7, .6, n)
     for t in (t0 + .2, t0 + .45, t0 + .62): p = P(t, 1, q.choice((-1, 1)), .3); kelp(tmp, p, 5, 1.1); kelp(tmp, p + V((0, 0, 1.3)), 3.6, 1.)
     c = M @ V((0, 0, 0)); k = ks('Wreck', c)
     for g_, fs in tmp.f.items(): k.f[g_] += [([M @ (p * sc) for p in pts], uv, sm) for pts, uv, sm in fs]
@@ -205,20 +205,21 @@ for x, z, yaw, n in ((-66, 4, 80, 4), (-14, 20, 20, 3), (52, 24, -70, 4), (82, 2
     for i in range(n):
         for g in (-1, 1):
             if k.r.random() < .16: continue
-            a = W(i * 6 - n * 3, -14, g * 3.4); t = W(i * 6 - n * 3 + k.r.uniform(-1.4, 1.4), k.r.uniform(-1.6, 3.6), g * 3.4 + k.r.uniform(-1., 1.)); bar(k, a, a.lerp(t, .72), 1.5, 1.5, 7, 'Dock', up=X); bar(k, a.lerp(t, .72), t, 1.42, 1.42, 6, 'Dock', up=X); k.r.random() < .5 and barn(k, a.lerp(t, .80) + V((.7, 0, 0)), 6, .9, .42, (1, 0, 0))
+            a = W(i * 6 - n * 3, -14, g * 3.4); t = W(i * 6 - n * 3 + k.r.uniform(-1.4, 1.4), k.r.uniform(-1.6, 3.6), g * 3.4 + k.r.uniform(-1., 1.)); bar(k, a, a.lerp(t, .72), 1.5, 1.5, 7, 'Dock', up=X); bar(k, a.lerp(t, .72), t, 1.42, 1.42, 6, 'Dock', up=X); k.r.random() < .4 and barn(k, a.lerp(t, .80) + V((.7, 0, 0)), 4, .9, .42, (1, 0, 0))
         if i and k.r.random() < .8: bar(k, W(i * 6 - n * 3 - 6.5, k.r.uniform(-3.4, .6), k.r.uniform(-2, 2)), W(i * 6 - n * 3 + 1, k.r.uniform(-2.6, 1.6), k.r.uniform(-2, 2)), 2.2, .4, k.r.randrange(5), 'Dock')
 # ---------- jejak Drowned: rumput laut di tepi, genangan, teritip, karang
-open_ = [b for b in named('Dock') if min(b['Size'][0], b['Size'][2]) > 13]; BUSY = [b for b in BL if b['Name'] in ('Salvage', 'HouseWall', 'LampPost', 'Crane', 'Hull', 'Post', 'DockRamp', 'LoftRamp')]
+PADS = []; open_ = [b for b in named('Dock') if min(b['Size'][0], b['Size'][2]) > 13]; BUSY = [b for b in BL if b['Name'] in ('Salvage', 'HouseWall', 'LampPost', 'Crane', 'Hull', 'Post', 'DockRamp', 'LoftRamp')]
 for b in open_ + named('Quay'):
     W, w, d, y0, y1 = fr(b); k = ks('Growth', b['Position'])
-    for _ in range(round((w + d) / 11)):   # helai menggantung di tepi
+    for _ in range(round((w + d) / 13)):   # helai menggantung di tepi
         s_ = k.r.choice((-1, 1)); lng = k.r.random() < w / (w + d); u = k.r.uniform(-.47, .47); p = W(u * w, 0, s_ * (d / 2 + .5)) if lng else W(s_ * (w / 2 + .5), 0, u * d)
         if any(q is not b and within(p, q, 1) for q in FLOOR_) or within(p, SHIPBOX, 3): continue
         for i in range(k.r.choice((2, 3))): q = p + (W.X if lng else W.Z) * (i * 1.25 + k.r.uniform(-.2, .2)); kelp(k, V((q.x, y1 - .1, q.z)), k.r.uniform(2.4, 4.8), k.r.uniform(.9, 1.3))
     for i in range(round(w * d / 700)):   # genangan lumut & teritip di lantai
         p = W(k.r.uniform(-.45, .45) * w, 0, k.r.uniform(-.44, .44) * d); R = k.r.uniform(1.8, 3.6)
         if any(q is not b and within(p, q, R + .4) for q in FLOOR_ if fr(q)[4] > -1.9) or any(within(p, q, R + .5) for q in BUSY): continue
-        p.y = y1 + .02; slimepad(k, p, R, .15); i % 3 == 0 and barn(k, p + V((R * .2, .1, 0)), 6, 1.2, .6)
+        if any((p.x - x) ** 2 + (p.z - z) ** 2 < (1.3 * (R + e)) ** 2 for x, z, e in PADS): continue
+        PADS.append((p.x, p.z, R)); p.y = y1 + .02; slimepad(k, p, R, .15); i % 3 == 0 and barn(k, p + V((R * .2, .1, 0)), 6, 1.2, .6)
 for x, z in ((-58, 26), (31, 32), (-66, 88), (24, 92), (-120, -70), (-152, 34), (170, 14), (118, -86), (152, 98), (70, 40), (84, -96), (-34, -92), (-60, -22), (54, 136), (-68, 124)):   # karang di tepi & sudut
     p = V((x, top((x, 0, z)), z)); k = ks('Growth', p)
     if p.y < -3 or any(within(p, q, 2) for q in BUSY): continue

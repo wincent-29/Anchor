@@ -6,11 +6,19 @@
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
 local ServerStorage = game:GetService("ServerStorage")
 
-local PREFAB = "T3_CorsairsHollow"
+local PREFAB = "T2_Harbor"
 -- textures_island/Foot<Nama>_{Color,Normal}.png, diunggah terpisah sebagai Image: salinan dari .glb pernah tampil kelabu.
-local COLOR, NORMAL = 80405167852756, 111226428753198
+local TEXTURES = {
+	T2_Harbor = { 130027193350313, 84543308297946 },
+	T3_CorsairsHollow = { 80405167852756, 111226428753198 },
+}
+local COLOR, NORMAL = TEXTURES[PREFAB][1], TEXTURES[PREFAB][2]
 -- Pusat mesh "FootRocks" (baris terakhir yang dicetak island_foot_hollow.py); ubin lain mengikutinya.
-local ANCHOR_CENTER = Vector3.new(18.486, -19.153, 0.403)
+local ANCHOR_CENTERS = {
+	T2_Harbor = Vector3.new(-9.718, -19.529, -5.927),
+	T3_CorsairsHollow = Vector3.new(18.486, -19.153, 0.403),
+}
+local ANCHOR_CENTER = ANCHOR_CENTERS[PREFAB]
 local FLIP = CFrame.Angles(0, math.pi, 0) -- mesh hasil impor terputar 180 derajat
 
 local kit = assert(workspace:FindFirstChild("FootKit"), "Masukkan aset FootKit ke Workspace dulu")

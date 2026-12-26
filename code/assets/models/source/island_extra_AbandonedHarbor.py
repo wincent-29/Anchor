@@ -20,7 +20,23 @@ def adopt():
         for q,keep in((o,lambda x:x<cut),(c,lambda x:x>=cut)):
             bm=bmesh.new();bm.from_mesh(q.data);bmesh.ops.delete(bm,geom=[f for f in bm.faces if not keep(f.calc_center_median().x)],context='FACES');bm.to_mesh(q.data);bm.free()
         o.name=o.data.name=f'{stem}Fore_{g}';c.name=c.data.name=f'{stem}Aft_{g}'
-FINISH.append(adopt)
+def gather(small=420):   # mesh kecil disatukan ke mesh terdekat yang bahannya sama: lebih sedikit gambar, dan unggahan > 200 mesh ditolak Roblox
+    size=lambda o:sum(len(p.vertices)-2 for p in o.data.polygons);mid=lambda o:sum((v.co for v in o.data.vertices),Vector())/len(o.data.vertices)
+    for ship in(0,1):
+        L=[o for o in bpy.context.scene.objects if o.type=='MESH' and o.name.startswith('Ship')==bool(ship) and o.name.startswith(('Ship','Pier','House','Roof','Loft','Quay','Crane','Lamps','Salvage','Wreck','Ruin','Growth'))]
+        while True:
+            L.sort(key=size);hit=None
+            for o in L:
+                if size(o)>=small:break
+                T=[q for q in L if q is not o and q.name.rsplit('_',1)[-1]==o.name.rsplit('_',1)[-1] and size(q)+size(o)<9000]
+                if T:hit=(o,min(T,key=lambda q:(mid(q)-mid(o)).length));break
+            if not hit:break
+            o,t=hit;bpy.ops.object.select_all(action='DESELECT');o.select_set(True);t.select_set(True);bpy.context.view_layer.objects.active=t;L.remove(o);bpy.ops.object.join()
+    print('MESH',sum(o.type=='MESH' for o in bpy.context.scene.objects))
+FINISH+=[adopt,gather]
+def trim():   # sesudah zcheck: pemeriksa itu butuh benda yang masih utuh
+    exec(open(f'{AV[1]}/bury.py',encoding='utf8').read(),globals());bury([o for o in bpy.context.scene.objects if o.type=='MESH' and o.name.startswith(('Ship','Pier','House','Roof','Loft','Quay','Crane','Lamps','Salvage','Wreck','Ruin','Growth'))])
+LATE.append(trim)
 SEALED=[((76.2,3.5,-68),(32,17,20),95),((-59.7,3.5,-56.1),(28,17,18),95)]   # buritan & haluan kapal andalan di balik sekat
 # Kamera pulau dermaga (kamera bawaan dibuat untuk pulau kecil): VIEWS=udara,barat,... run.sh shot
 CAMS_=dict(tiang=((-60,120,60),(0,60,-62),24),udara=((-190,190,250),(0,0,-6),24),atas=((0,470,1),(0,0,0),26),alun=((-62,17,104),(-8,8,30),20),barat=((-108,14,40),(-160,2,-30),20),kapal=((-78,20,2),(20,18,-60),20),timur=((108,16,22),(160,8,-70),20),gudang=((66,14,38),(122,8,84),20),selatan=((-70,14,160),(0,6,112),22),kantor=((-98,14,78),(-142,7,104),22),utara=((70,20,-176),(-10,16,-50),22),

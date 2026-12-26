@@ -9,6 +9,44 @@ PLANKS = ('Hull', 'Dock', 'Timber', 'RedWood'); FLATS = dict(Stone=16., Paving=1
 class HK(SK):
     def uv(s, g, u, v, band):
         n, l = (8, 16.) if g in PLANKS else (8, 8.); return (u / l, 1 - (band + min(max(v, .02), .98)) / n)
+    def box(s, c, a, w, L, W, T, band, g='Wood', ch=None, plank=False, taper=1.):   # bevel hanya untuk balok besar
+        if min(W, T) >= 1.25: return SK.box(s, c, a, w, L, W, T, band, g, ch, plank, taper)
+        c, a, w = V(c), V(a).normalized(), V(w); bar(s, c - a * L / 2, c + a * L / 2, W, T, band, g, up=a.cross(w), end=taper)
+# ---------- versi ringan bentuk dasar kit kapal (pulau ini berisi ratusan benda kecil). Hanya berlaku di proses yang memuat harbor_kit.
+import skeleton_ship_kit as _sk, drowned_ship_kit as _dk
+_sweep, _cyl, _rope = sweep, cyl, rope
+def thin(path, scale, e=.05):   # buang titik jalur yang nyaris segaris
+    keep = [0]
+    for i in range(1, len(path) - 1):
+        a = path[keep[-1]]; b = path[i + 1]; d = b - a; f = lambda q: (q - a - d * ((q - a).dot(d) / max(d.dot(d), 1e-9))).length
+        if any(f(path[j]) > e for j in range(keep[-1] + 1, i + 1)) or (scale and abs(scale[i] - (scale[keep[-1]] + scale[i + 1]) / 2) > .08): keep.append(i)
+    return keep + [len(path) - 1]
+def sweep(k, path, W, H, band, g='Hull', ch=.09, side=None, scale=None, smooth=False):   # batang kecil: 4 sisi, bukan 8
+    path = [V(p) for p in path]; q = thin(path, scale); path = [path[i] for i in q]; scale = [scale[i] for i in q] if scale else None
+    if smooth or min(W, H) >= 1.25: return _sweep(k, path, W, H, band, g, ch, side, scale, smooth)
+    rings = []; L = 0; x, y = W / 2, H / 2; ring = (path[0] - path[-1]).length < .02   # ring = jalur tertutup (roda kemudi)
+    for i, p in enumerate(path):
+        t = (path[1] - path[-2] if ring and i in (0, len(path) - 1) else path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized(); w = V(side) if side else t.cross(UP).normalized(); w = (w - t * w.dot(t)).normalized(); u = w.cross(t).normalized(); L += (p - path[i - 1]).length if i else 0; e = scale[i] if scale else 1
+        rings.append((p, [p + (w * a * x + u * b * y) * e for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], L))
+    for (c, A, u0), (_, B, u1) in zip(rings, rings[1:]):
+        for i in range(4): j = (i + 1) % 4; k.face(g, [A[i], A[j], B[j], B[i]], [k.uv(g, u0, .06, band), k.uv(g, u0, .94, band), k.uv(g, u1, .94, band), k.uv(g, u1, .06, band)], (A[i] + A[j]) / 2 - c)
+    if not ring:
+        for (c, A, _), d in ((rings[0], path[0] - path[1]), (rings[-1], path[-1] - path[-2])): k.face(g, A, [k.uv(g, a, b, band) for a, b in ((0, .2), (.6, .2), (.6, .8), (0, .8))], d)
+def cyl(k, p, q, prof, band, g='Hull', n=10, smooth=True, vert=True):
+    r = max(a for a, _ in prof); _cyl(k, p, q, prof, band, g, min(n, 5 if r < .3 else 6 if r < .75 else 8 if r < 1.6 else n), smooth, vert)
+def rope(k, pts, r=.08, n=3): pts = [V(p) for p in pts]; _rope(k, [pts[i] for i in thin(pts, None, max(.04, r * .5))], r, 3)
+for _m in (_sk, _dk): _m.sweep, _m.cyl, _m.rope = sweep, cyl, rope
+def _barnacle(s, k, p, n, r):   # kerucut 5 sisi berlubang gelap: 15 segitiga
+    n = V(n).normalized(); a = n.orthogonal().normalized(); b = n.cross(a); h = r * k.r.uniform(.85, 1.2); o = V(p) - n * .22; t = V(p) + n * h; w = k.r.uniform(0, 6); d = [a * math.cos(w + i * 1.2566) + b * math.sin(w + i * 1.2566) for i in range(5)]
+    for i in range(5):
+        x, y = d[i], d[(i + 1) % 5]; k.face('Trim', [o + x * r, o + y * r, t + y * r * .46, t + x * r * .46], [k.uv('Trim', *q, BARN) for q in ((i * .5, .1), (i * .5 + .5, .1), (i * .5 + .4, .9), (i * .5 + .1, .9))], x + y)
+        k.face('Trim', [t + x * r * .46, t + y * r * .46, t - n * h * .45], [k.uv('Trim', *q, VOID) for q in ((0, .2), (.4, .2), (.2, .7))], n)
+def _branch(s, k, p, d, l, w, m, dep=2):   # karang bercabang ringan
+    p, d = V(p), V(d).normalized(); cyl(k, p, p + d * l, [(w, 0), (w * .66, .92), (0, 1)], m, 'Sea', 5)
+    if dep:
+        ax = d.cross(V((k.r.uniform(-1, 1), .15, k.r.uniform(-1, 1)))).normalized()
+        for g in (-1, 1): s.branch(k, p + d * l * (.86 if g > 0 else .58), d + ax * g * k.r.uniform(.45, .75) + UP * .18, l * k.r.uniform(.58, .76), w * .66, m, dep - 1)
+Drown.barnacle, Drown.branch = _barnacle, _branch
 G_ = Drown.__new__(Drown); G_.slots = dict(Lantern=[])   # peminjam bentuk rumput laut, teritip, karang, lentera
 pt = lambda c: c(0, 0, 0) if callable(c) else V(c)   # titik atau frame
 strand = lambda k, p, l, w=1.: G_.strand(k, p, l, w)
@@ -25,7 +63,7 @@ def barn(k, c, n, R, r, up=UP):   # gerombol teritip di bidang ber-normal `up`
         if len(put) >= n: break
         t, d = k.r.uniform(0, 6.283), k.r.random() ** .6; x, y, q = math.cos(t) * d * R, math.sin(t) * d * R, r * (1.15 - .65 * d) * k.r.uniform(.8, 1.15)
         if all((x - u) ** 2 + (y - v) ** 2 > ((q + w) * .86) ** 2 for u, v, w in put): put.append((x, y, q)); G_.barnacle(k, c + a * x + b * y, (up + a * x / R * .25 + b * y / R * .25).normalized(), q)
-def slimepad(k, c, R, h=.16, n=18, side=None):   # bercak lumut di lantai: lonjong, bercabang tidak rata, menipis di tepi (bukan cakram)
+def slimepad(k, c, R, h=.16, n=12, side=None):   # bercak lumut di lantai: lonjong, bercabang tidak rata, menipis di tepi (bukan cakram)
     c = pt(c); ph, tn = k.r.uniform(0, 6), k.r.uniform(0, 3.14); ex = side or k.r.uniform(.42, .62); P = []
     for i in range(n):
         a = 6.2832 * i / n; rr = R * (.80 + .20 * math.sin(a * 3 + ph) + .11 * math.sin(a * 5 + ph * 1.7)); x, z = math.cos(a) * rr * 1.25, math.sin(a) * rr * ex; P.append(c + V((x * math.cos(tn) - z * math.sin(tn), 0, x * math.sin(tn) + z * math.cos(tn))))
@@ -33,11 +71,10 @@ def slimepad(k, c, R, h=.16, n=18, side=None):   # bercak lumut di lantai: lonjo
     for i in range(n):
         a, b = P[i], P[(i + 1) % n]; A, B = c + (a - c) * .72 + UP * h, c + (b - c) * .72 + UP * h; k.face('Sea', [c + UP * h, A, B], [u(c), u(A), u(B)], UP); k.face('Sea', [A, a, b, B], [u(A), u(a), u(b), u(B)], UP + ((a + b) / 2 - c) * .05)
 def kelp(k, p, l, w=1.):   # helai rumput laut ringan (dua muka tipis), untuk tempat yang banyak
-    p = pt(p); n = 4; ph, a = k.r.uniform(0, 6), k.r.uniform(-.7, .7) + k.r.choice((0, 1.57)); d = V((math.cos(a), 0, math.sin(a))); m = V((-d.z, 0, d.x)); band = k.r.choice((KELP, KELPL)); w *= .55
+    p = pt(p); n = 3; ph, a = k.r.uniform(0, 6), k.r.uniform(-.7, .7) + k.r.choice((0, 1.57)); d = V((math.cos(a), 0, math.sin(a))); m = V((-d.z, 0, d.x)); band = k.r.choice((KELP, KELPL)); w *= .55
     C = [(p - UP * l * i / n + m * math.sin(ph + i * 1.4) * .34 * min(1, i), w * (1 - .75 * (i / n) ** 2 + .12 * math.sin(i * 2.4 + ph))) for i in range(n + 1)]
-    for i, ((c, e), (q, f)) in enumerate(zip(C, C[1:])):
-        for g in (-1, 1): k.face('Sea', [c - d * e, c + d * e, q + d * f, q - d * f] if 0 else [v + m * g * .06 for v in (c - d * e, c + d * e, q + d * f, q - d * f)], [k.uv('Sea', i * l / n, .06, band), k.uv('Sea', i * l / n, .94, band), k.uv('Sea', (i + 1) * l / n, .94, band), k.uv('Sea', (i + 1) * l / n, .06, band)], m * g, True)
-        for g in (-1, 1): k.face('Sea', [c + d * e * g - m * .06, c + d * e * g + m * .06, q + d * f * g + m * .06, q + d * f * g - m * .06], [k.uv('Sea', x, y, band) for x, y in ((0, .4), (0, .5), (1, .5), (1, .4))], d * g)
+    for i, ((c, e), (q, f)) in enumerate(zip(C, C[1:])):   # dua muka saling membelakangi, nyaris berimpit: tanpa sisi tipis
+        for g in (-1, 1): k.face('Sea', [v + m * g * .012 for v in (c - d * e, c + d * e, q + d * f, q - d * f)], [k.uv('Sea', i * l / n, .06, band), k.uv('Sea', i * l / n, .94, band), k.uv('Sea', (i + 1) * l / n, .94, band), k.uv('Sea', (i + 1) * l / n, .06, band)], m * g, True)
 def ribbon(k, pts, w, h, band, g, side):   # balok 4 sisi menerus tanpa sambungan bertumpuk (gading); w searah `side`
     pts = [V(p) for p in pts]; side = V(side); R = []; L = 0
     for i, p in enumerate(pts):
@@ -48,14 +85,14 @@ def ribbon(k, pts, w, h, band, g, side):   # balok 4 sisi menerus tanpa sambunga
 # ---------- komponen kapal curian
 def cannon(k, W, c=1., carriage=True, g='Timber'):   # moncong ke -z
     q = lambda *f: [(a * c, b) for a, b in f]; y = 1.55 * c if carriage else .62 * c
-    cyl(k, W(0, y, 2.1 * c), W(0, y + .1 * c, -2.9 * c), q((0, 0), (.2, 0), (.26, .04), (.60, .08), (.62, .3), (.55, .36), (.46, .84), (.62, .88), (.62, .97), (.52, 1), (.33, 1), (.33, .88), (0, .88)), IRON, 'Trim', 10, vert=False)
+    cyl(k, W(0, y, 2.1 * c), W(0, y + .1 * c, -2.9 * c), q((0, 0), (.30, .03), (.62, .08), (.62, .3), (.46, .84), (.62, .89), (.56, 1), (.33, 1), (0, .86)), IRON, 'Trim', 10, vert=False)
     if carriage:
         for d in (-1, 1): beam(k, W(d * .62 * c, .95 * c, 1.9 * c), W(d * .62 * c, .95 * c, -1.2 * c), .34 * c, 1.0 * c, 5, g)
         for z in (-.8, 1.4): cyl(k, W(-1.05 * c, .45 * c, z * c), W(1.05 * c, .45 * c, z * c), q((0, 0), (.45, 0), (.45, .2), (.16, .2), (.16, .8), (.45, .8), (.45, 1), (0, 1)), 6, g, 8, False)
 def sailroll(k, W, L, r, green=False):   # layar tergulung berikat tali, sepanjang x
-    n = 4; b = 7 if green else 3; prof = [(0, 0), (r * .72, 0)] + [(r * (1 + .10 * math.sin(i * 2.1 + L)), (i + .5) / n) for i in range(n)] + [(r * .72, 1), (0, 1)]
+    n = 2; b = 7 if green else 3; prof = [(0, 0), (r * .72, 0)] + [(r * (1 + .10 * math.sin(i * 2.1 + L)), (i + .5) / n) for i in range(n)] + [(r * .72, 1), (0, 1)]
     cyl(k, W(-L / 2, r, 0), W(L / 2, r, 0), prof, SAIL if green else BARN, 'Trim', 8)
-    for q in (-.3, 0, .3): cyl(k, W(L * q - .16, r, 0), W(L * q + .16, r, 0), [(r * .8, 0), (r * 1.24, .1), (r * 1.24, .9), (r * .8, 1)], ROPE, 'Trim', 8)
+    for q in (-.28, .28): cyl(k, W(L * q - .2, r, 0), W(L * q + .2, r, 0), [(r * .95, 0), (r * 1.24, .5), (r * .95, 1)], ROPE, 'Trim', 8)
 def wheel(k, o, n, R, g='Timber'):   # roda kemudi; o pusat, n arah poros
     o, n = V(o), V(n).normalized(); a = n.cross(UP).normalized() if abs(n.y) < .9 else X.copy(); b = n.cross(a); at = lambda t, r: o + (a * math.cos(t) + b * math.sin(t)) * r
     sweep(k, [at(6.2832 * i / 14, R) for i in range(15)], R * .24, R * .24, 3, g, side=n, ch=.05); cyl(k, o - n * R * .2, o + n * R * .2, [(0, 0), (R * .26, 0), (R * .26, 1), (0, 1)], 6, g, 8)
@@ -65,13 +102,13 @@ def anchor(k, W, c):   # berdiri di bidang xy, puncak di atas
     sweep(k, [q(0, 5.4), q(0, .62)], .34 * c, .5 * c, BONED, 'Trim', side=z); sweep(k, [q(-1.7, 4.5), q(1.7, 4.5)], .6 * c, .6 * c, 6, 'Timber', side=z)
     sweep(k, [q(2.3 * math.sin(g), 2.5 - 2.1 * math.cos(g)) for g in [-1.3 + 2.6 * i / 8 for i in range(9)]], .6 * c, .55 * c, BONED, 'Trim', side=z)
     for d in (-1, 1): sweep(k, [q(d * 1.75, 1.7), q(d * 2.2, 2.4), q(d * 2.5, 3.3)], 1.2 * c, .36 * c, BONED, 'Trim', side=z, scale=[.8, 1, .15], ch=.06)
-    sweep(k, [q(.5 * math.cos(g), 5.85 + .5 * math.sin(g)) for g in [i * math.pi / 5 for i in range(11)]], .16 * c, .16 * c, IRON, 'Trim', side=z, ch=.03)
+    sweep(k, [q(.5 * math.cos(g), 5.85 + .5 * math.sin(g)) for g in [i * math.pi / 5 for i in range(11)]], .11 * c, .17 * c, IRON, 'Trim', side=z, ch=.03)
 def crate(k, W, s, g='Timber', band=1):
     k.box(W(0, s / 2, 0), W.X, W.Z, s - .22, s - .22, s - .2, band, g, ch=.02)
     for y in (.16, s - .16):
-        for d in (-1, 1): bar(k, W(-s / 2, y, d * (s / 2 - .12)), W(s / 2, y, d * (s / 2 - .12)), .34, .34, 5, g); bar(k, W(d * (s / 2 - .12), y, -s / 2 + .29), W(d * (s / 2 - .12), y, s / 2 - .29), .34, .34, 5, g)
+        for d in (-1, 1) if y > 1 else (): bar(k, W(-s / 2, y, d * (s / 2 - .12)), W(s / 2, y, d * (s / 2 - .12)), .34, .34, 5, g); bar(k, W(d * (s / 2 - .12), y, -s / 2 + .29), W(d * (s / 2 - .12), y, s / 2 - .29), .34, .34, 5, g)
     for a in (-1, 1):
-        for b in (-1, 1): bar(k, W(a * (s / 2 - .14), .33, b * (s / 2 - .14)), W(a * (s / 2 - .14), s - .33, b * (s / 2 - .14)), .3, .3, 6, g, up=X)
+        for b in (-1, 1): bar(k, W(a * (s / 2 - .14), .04, b * (s / 2 - .14)), W(a * (s / 2 - .14), s - .33, b * (s / 2 - .14)), .3, .3, 6, g, up=X)
 def barrel(k, W, r=1.35, h=3.5, g='Timber', lying=False):
     p, q = (W(0, r, -h / 2), W(0, r, h / 2)) if lying else (W(0, 0, 0), W(0, h, 0)); cyl(k, p, q, [(0, .03), (r * .72, .03), (r * .8, 0), (r * .95, .25), (r, .5), (r * .95, .75), (r * .8, 1), (r * .72, .97), (0, .97)], 1, g, 10)
     for y in (.16, .84): cyl(k, V(p).lerp(V(q), y - .035), V(p).lerp(V(q), y + .035), [(r * .8, 0), (r * .985, .05), (r * .985, .95), (r * .8, 1)], IRON, 'Trim', 10, vert=False)

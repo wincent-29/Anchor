@@ -6,7 +6,7 @@
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
 local ServerStorage = game:GetService("ServerStorage")
 
-local PREFAB = "T2_Lighthouse"
+local PREFAB = "T2_Harbor"
 local FLIP = CFrame.Angles(0, math.pi, 0) -- mesh hasil impor terputar 180 derajat
 -- Pusat mesh lantai pasir dari titik asal pulau (angka ANCHOR_CENTER yang dicetak island_model.py); mesh lain mengikutinya.
 local ANCHOR = "Ground_Sand"
@@ -20,6 +20,7 @@ local ANCHOR_CENTERS = {
 	T2_ShipbreakerYard = Vector3.new(0, -0.59, 0),
 	T2_Outpost = Vector3.new(0, -0.59, -0.293),
 	T2_Lighthouse = Vector3.new(0, -0.59, 0),
+	T2_Harbor = Vector3.new(-9.315, -0.59, -7.675),
 	T3_CorsairsHollow = Vector3.new(-13.292, -0.59, 2.577),
 }
 
@@ -97,7 +98,20 @@ local HOLLOW = {
 	Water = { 75189364254085, 111904985487310, 80966154659108, Color3.fromRGB(190, 225, 235) },
 	Foliage = { 76332342726409, 103939311042935, 90308220855825 }, -- sulur Fortress (FortFoliage)
 }
+-- Tropis Cerah (batu, rumput, pasir bawaan) + dermaga, kapal curian (cokelat, merah), kapal & tumbuhan laut Drowned
+local HARBOR = {
+	Dock = { 91833775971644, 129307630817672, 93618611629057 },
+	Timber = { 115498328995728, 129307630817672, 93618611629057 },
+	RedWood = { 108328895161471, 129307630817672, 93618611629057 },
+	Hull = { 119585869146742, 129307630817672, 93618611629057 },
+	Trim = { 138833383718620, 138445348759309, 98385317528844 },
+	Sea = { 73355448910263, 90822357689244, 80677899081562 },
+	Stone = { 74412221876109, 130460157238761, 76207623297561 },
+	Paving = { 116708569895260, 72140779757869, 90181298755941 },
+	Plaster = { 132706073220568, 118442746912471, 86030120682443 },
+}
 local THEMES = {
+	T2_Harbor = HARBOR,
 	T3_CorsairsHollow = HOLLOW,
 	T2_ShipbreakerYard = SHIPBREAKER,
 	T1_MossyHollow = BOG,
@@ -131,6 +145,32 @@ local LIGHTS = {
 		{ -122, 4.9, 106.5 }, -- api unggun Beach Post & Timber Camp
 		{ -103, 5.3, -103 },
 	},
+	T2_Harbor = { -- lentera Drowned: tiang dermaga (HarborDocks_lamps.json), lalu dalam kapal andalan (HarborFlagship_slots.json)
+		{ -39.2, 10.8, 38.4, 18 },
+		{ 8.6, 10.8, 38.8, 18 },
+		{ -50, 10.8, 81.8, 18 },
+		{ 0.9, 10.8, 90.9, 18 },
+		{ -17.6, 9.6, -6.3, 18 },
+		{ 98.8, 9.6, -20.1, 18 },
+		{ -13.7, 9.8, -110.3, 18 },
+		{ 86.6, 9.8, -118.3, 18 },
+		{ -125.2, 9.1, -1.6, 18 },
+		{ -130, 9.1, -40, 18 },
+		{ 176.6, 8.9, -44.2, 18 },
+		{ 121.2, 9.2, -14.3, 18 },
+		{ 67, 9.8, 39.3, 18 },
+		{ 154.4, 9.8, 99.8, 18 },
+		{ -22.9, 9, 126.8, 18 },
+		{ 16.5, 10, 126, 18 },
+		{ -24, 8.6, -51.4, 24 },
+		{ -13.3, 8.6, -68, 24 },
+		{ 23, 8.6, -53.7, 24 },
+		{ 35.6, 8.6, -74, 24 },
+		{ 53.4, 8.6, -66, 24 },
+		{ 46.4, 19, -56.3, 24 },
+		{ 44.8, 19, -74.3, 24 },
+		{ 65.3, 16.8, -71.3, 24 },
+	},
 	T3_CorsairsHollow = { -- lentera: atap pantai dalam (2) & lorong
 		{ 72, 5, 6, 13 },
 		{ 86, 5, 44, 13 },
@@ -151,7 +191,12 @@ local LIGHTS = {
 -- Titik api { x, y, z }: baris "ANCHOR api". Part "Fire<n>" berisi ParticleEmitter "Flame" & PointLight. Warnanya, juga mesh
 -- "_Ember" (Neon), disamakan dengan BeaconConfig.Color saat game berjalan (Server/World/BeaconTint).
 local BEACON = Color3.fromRGB(60, 225, 235)
-local GLOWING = { Ember = true }
+local GLOWING = {
+	Ember = BEACON,
+	Glow = Color3.fromRGB(70, 190, 235), -- lentera & jendela Drowned, sama dengan generators/EnemyShips.luau
+	Core = Color3.fromRGB(38, 140, 190),
+}
+local LIGHT_COLORS = { T2_Harbor = Color3.fromRGB(90, 200, 255) } -- yang tidak ditulis memakai LIGHT.Color
 local FIRES = { T2_Lighthouse = { { 119.6, 12.2, 98.6 } } }
 local CUTOUT = { Fronds = true, Foliage = true, GorgeLeaf = true, BogLeaf = true } -- daun: dua sisi & beralpha
 for material, maps in THEMES[PREFAB] or {} do
@@ -195,7 +240,7 @@ for _, source in kit:GetDescendants() do
 	part.DoubleSided = CUTOUT[material] == true
 	if GLOWING[material] then
 		part.Material = Enum.Material.Neon
-		part.Color = BEACON
+		part.Color = GLOWING[material]
 		part.Parent = model
 		continue
 	end
@@ -218,7 +263,8 @@ for index, spot in LIGHTS[PREFAB] or {} do
 	lamp.Name = `Lamp{index}`
 	lamp.CFrame = CFrame.new(spot[1], spot[2], spot[3])
 	local light = Instance.new("PointLight")
-	light.Color, light.Range, light.Brightness = LIGHT.Color, spot[4] or LIGHT.Range, LIGHT.Brightness
+	light.Color, light.Range, light.Brightness =
+		LIGHT_COLORS[PREFAB] or LIGHT.Color, spot[4] or LIGHT.Range, LIGHT.Brightness
 	light.Parent = lamp
 	lamp.Parent = model
 end

@@ -9,6 +9,7 @@ from mathutils import Vector,Matrix
 from mathutils.bvhtree import BVHTree
 GAP=.1          # stud; jarak terkecil antarpermukaan searah yang bertumpuk
 AREA=.02        # stud persegi; tumpukan lebih kecil dari ini tidak terlihat
+SEAM=.15        # stud persegi; batas untuk dua muka yang berbagi titik (sambungan permukaan melengkung, bukan lapisan)
 REACH=1.5       # stud; celah lebih sempit dari ini tidak bisa dilihat kamera
 def _clip(P,Q):   # irisan dua poligon cembung 2D (Q berlawanan jarum jam)
     for i in range(len(Q)):
@@ -86,6 +87,7 @@ def zfind(objs,boxes=(),gap=GAP,hot=None):   # hot = daftar kotak (min,max) Blen
                 if A[1]>=B[2] or B[1]>=A[2] or A[3]>=B[4] or B[3]>=A[4]:continue
                 C=_clip(A[0],B[0])
                 if not C or _area(C)<AREA:continue
+                if _area(C)<SEAM and sum(any((p-q).length<.03 for q in F[j][1]) for p in F[i][1])>=1:continue
                 at=lambda i,q:(F[i][3]-q.dot(F[i][2]))/n.dot(F[i][2])   # tinggi bidang i di atas titik q
                 q=sum((t*p[0]+b*p[1] for p in C),Vector())/len(C);hi,hj=at(i,q),at(j,q)
                 if abs(hi-hj)>gap-.002:continue

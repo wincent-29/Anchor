@@ -24,6 +24,7 @@ exec(open(f'{AV[1]}/natural_rock.py',encoding='utf8').read())   # crag(): semua 
 # DECOR_LIBS[nama .blend] = nama objek tanaman untuk pratinjau; boleh mengisi THEMES[ID] dan MATS (bahan baru).
 import os
 HOLLOW=False   # True = pulau tanpa lantai persegi (IslandPlansConfig.Hollow): semua pijakan dari balok Plan
+LATE=[]   # LATE = f() sesudah semua pemeriksaan, sebelum ekspor
 SPECIAL={};FINISH=[];HIDDEN_EXTRA=set();EXTRA_SCALE={};DECOR_LIBS={};EXTRA=f'{AV[1]}/island_extra_{NAME}.py'
 if os.path.exists(EXTRA):exec(compile(open(EXTRA,encoding='utf8').read(),EXTRA,'exec'))
 TH=THEMES.get(ID)
@@ -263,6 +264,7 @@ hard=[o for o in bpy.data.objects if o.type=='MESH' and o.name in bpy.context.sc
 if MODE not in('shot','around'):
     bad=zcheck(hard,BOX,stop=False);bad=rock_check() or bad
     exec(open(f'{AV[1]}/see_through.py',encoding='utf8').read());bad=see_through(hard,BOX,sealed=[game_box('ruang',*q) for q in globals().get('SEALED',())]) or bad   # SEALED = ruang tertutup rapat yang tidak bisa dimasuki pemain
+    for f in LATE:f()
     if bad or MODE=='check':sys.exit('PEMERIKSAAN '+('GAGAL' if bad else 'LOLOS'))
 mine=[o for o in bpy.context.scene.objects if o.type=='MESH']
 if MODE in('shot','around'):   # pratinjau dengan tanaman, Beacon, dan laut

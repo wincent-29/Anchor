@@ -84,6 +84,7 @@ return {
 		T2_ShipbreakerYard = require(script.Parent.Plans.ShipbreakerYardPlan),
 		T2_Outpost = require(script.Parent.Plans.RaiderOutpostPlan),
 		T2_Lighthouse = require(script.Parent.Plans.LighthousePointPlan),
+		T2_Harbor = require(script.Parent.Plans.AbandonedHarborPlan),
 		T3_CorsairsHollow = require(script.Parent.Plans.CorsairsHollowPlan),
 		-- Versi lama untuk dibandingkan di showcase; dihapus sesudah user memilih (Island_SOP 7.6).
 		T2_ShipbreakerYard_Old = require(script.Parent.Plans.ShipbreakerYardOldPlan),
@@ -99,6 +100,7 @@ return {
 		T2_ShipbreakerYard = "Shipbreaker Yard",
 		T2_Outpost = "Raider Outpost",
 		T2_Lighthouse = "Lighthouse Point",
+		T2_Harbor = "Abandoned Harbor",
 		T3_CorsairsHollow = "Corsair's Hollow",
 		T2_ShipbreakerYard_Old = "Shipbreaker Yard (old)",
 		T2_Lighthouse_Old = "Lighthouse Point (old)",
@@ -106,9 +108,10 @@ return {
 	Tones = tones, -- bawaan semua pulau
 	-- Pulau berlubang (laguna di tengah): Part Ground hanya acuan letak & ukuran, tidak padat. Semua pijakan = balok Plan,
 	-- dan dasar lautnya cetakan sendiri: ServerStorage.Assets["IslandFoot_<Id>"].
-	Hollow = { T3_CorsairsHollow = true } :: { [string]: boolean },
+	Hollow = { T2_Harbor = true, T3_CorsairsHollow = true } :: { [string]: boolean },
 	-- Garis pantainya untuk buih (Client/Shore/ShoreFoam): satu daftar per lingkaran.
 	Coasts = {
+		T2_Harbor = require(script.Parent.Plans.AbandonedHarborCoast),
 		T3_CorsairsHollow = require(script.Parent.Plans.CorsairsHollowCoast),
 	} :: { [string]: { { { number } } } },
 	IslandTones = {
@@ -131,6 +134,7 @@ return {
 		T2_Outpost = PINE_FOREST,
 		T1_AmberMeadow = BIRCH_MEADOW,
 		T2_Lighthouse = BIRCH_MEADOW,
+		T2_Harbor = themed({ CanvasDark = Color3.fromRGB(112, 88, 72) }), -- atap gudang & kantor
 		T2_ShipbreakerYard_Old = MISTY_FOREST,
 		T2_Lighthouse_Old = BIRCH_MEADOW,
 	} :: { [string]: { [string]: Color3 } },
@@ -194,6 +198,9 @@ return {
 			FirePedestal = true,
 			RuinWall = true,
 			LampPost = true,
+			-- Abandoned Harbor
+			HouseWall = true,
+			Salvage = true,
 		} :: { [string]: boolean },
 		MinHeight = 5,
 		Height = 40, -- tinggi penghalang di atas puncak (studs)
@@ -290,6 +297,21 @@ return {
 			LampStand = true,
 			BellBase = true,
 			BellPost = true,
+			-- Abandoned Harbor (OURS di source/island_extra_AbandonedHarbor.py)
+			Dock = true,
+			Stage = true,
+			DockRamp = true,
+			LoftRamp = true,
+			Loft = true,
+			Quay = true,
+			HouseWall = true,
+			Salvage = true,
+			ShipHold = true,
+			ShipDeck = true,
+			ShipRail = true,
+			ShipWall = true,
+			ShipStair = true,
+			ShipProp = true,
 		} :: { [string]: boolean },
 	},
 	-- Balok ber-Tone "Grass" setebal > MinHeight dibangun sebagai batu + pelat rumput menjorok.

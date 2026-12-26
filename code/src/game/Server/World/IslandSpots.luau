@@ -81,7 +81,7 @@ function IslandSpots.list(island: Model, kind: string): { CFrame }
 	return result
 end
 
--- Bobot jenis container untuk satu titik: di bawah atap tidak ada pohon buah, supaya tajuknya tidak menembus bangunan.
+-- Bobot jenis container untuk satu titik: di bawah atap & di lantai buatan (dermaga) tidak ada pohon buah.
 function IslandSpots.containerKinds(island: Model, spot: CFrame): { [string]: number }
 	local content = Config.IslandContent
 	local layout = island:FindFirstChild("Layout")
@@ -93,7 +93,9 @@ function IslandSpots.containerKinds(island: Model, spot: CFrame): { [string]: nu
 	params.FilterDescendantsInstances = { layout }
 	params.RespectCanCollide = true
 	local roof = Workspace:Raycast(spot.Position + Vector3.yAxis, Vector3.yAxis * content.RoofCheckHeight, params)
-	return if roof then content.CoveredContainerKinds else content.ContainerKinds
+	local floor = Workspace:Raycast(spot.Position + Vector3.yAxis, Vector3.yAxis * -4, params)
+	local built = floor and content.BuiltFloors[floor.Instance.Name]
+	return if roof or built then content.CoveredContainerKinds else content.ContainerKinds
 end
 
 -- Sama seperti `list`, tetapi urutan dan arah hadapnya diacak.

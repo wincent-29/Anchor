@@ -473,6 +473,7 @@ local layouts: { [string]: Layout } = {
 }
 
 -- Pulau Chained Island masih greybox: memakai titik pulau biasa yang ukurannya sama.
+layouts.C2_SalvageCamp = layouts.T2_Harbor -- sebelum diganti Plan-nya: greybox ini masih seukuran titik lama
 for prefabId, plan in IslandPlans.Plans do
 	layouts[prefabId] = fromPlan(plan)
 end
@@ -481,7 +482,6 @@ layouts.C1_NeedleRock = layouts.T1_Cove
 layouts.C1_StarObservatory = layouts.T3_Temple
 layouts.C1_LastBearing = layouts.T2_Ruins
 layouts.C2_WreckShoals = layouts.T1_Reef
-layouts.C2_SalvageCamp = layouts.T2_Harbor
 layouts.C2_BlackmastHold = layouts.T3_Village
 layouts.C3_DecoyIsle = layouts.T1_Cove
 layouts.C3_CrimsonBay = layouts.T3_Volcano

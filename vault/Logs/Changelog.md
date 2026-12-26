@@ -5,11 +5,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
-## 2026-12-26 — Abandoned Harbor Bermodel di Blender (Rev 1, Belum Dipasang)
-- **Tipe:** denah + model 3D, menunggu penilaian user (baru: `IslandAbandonedHarbor.{blend,glb}`, `Plans/AbandonedHarborPlan`, `tools/island_abandoned_harbor.py`, `source/{harbor_ship_rooms,harbor_kit,harbor_flagship,harbor_docks,island_extra_AbandonedHarbor,znudge}.py`; diubah: `source/{zfight,see_through,island_model,drowned_ship_kit}.py`).
-- **Keputusan user:** langsung dimodelkan tanpa greybox; monolith tetap tujuan utama; 1 guard; side quest kapal d4 Drowned yang opsional. Rincian: [[World_and_Enemies]] 2.
-- **Isi:** 223 ribu segitiga, 221 mesh (kapal andalan ±73 ribu). **Lebih dari 2x target 100 ribu**: perlu dipangkas atau dites di HP sebelum dipakai.
-- **Teruji (Blender):** 0 permukaan bertumpuk, pemeriksa lubang lolos, semua titik terjangkau dari Beacon, 0 tempat terjebak. **Belum:** Studio, Play, HP, script side quest. `drowned_ship_kit.py` berubah kecil (lumut garis air); kapal Drowned yang terpasang belum diekspor ulang.
+## 2026-12-26 — Abandoned Harbor Bermodel, Dipangkas, & Terpasang di Main Game (Rev 1)
+- **Tipe:** denah + model 3D + Config, menunggu penilaian user (baru: `IslandAbandonedHarbor.{blend,glb}`, `IslandFootAbandonedHarbor.{blend,glb}`, `Plans/AbandonedHarbor{Plan,Coast}`, `tools/island_abandoned_harbor.py`, `source/{harbor_ship_rooms,harbor_kit,harbor_flagship,harbor_docks,island_extra_AbandonedHarbor,znudge,bury}.py`; diubah: `source/{zfight,see_through,island_model,island_foot_hollow,drowned_ship_kit}.py`, `generators/{Island,IslandFootHollow}.luau`, `IslandPlansConfig`, `WorldConfig`, `IslandContentConfig`, `IslandLayoutsConfig`, `IslandSpots`). ID aset: [[Asset_Pipeline]].
+- **Keputusan user:** langsung dimodelkan tanpa greybox; monolith tetap tujuan utama; 1 guard; side quest kapal d4 Drowned yang opsional; pangkas lalu pasang. Rincian: [[World_and_Enemies]] 2.
+- **Pemangkasan:** 223 → **138 ribu segitiga**, 221 → **106 mesh**, bentuk tetap. **Masih di atas target 100 ribu**, tetapi tanamannya hanya beberapa palem (pulau Tipe 2 lain 83–97 ribu + 144–424 ribu tanaman).
+- **Aturan baru:** pohon buah tidak muncul di lantai buatan (`IslandContentConfig.BuiltFloors`). `C2_SalvageCamp` (masih greybox) tetap memakai titik lama. `zfight.py` mengabaikan tumpukan < 0,15 stud persegi pada dua muka yang berbagi titik (`SEAM`).
+- **Teruji (Blender):** 0 permukaan bertumpuk, pemeriksa lubang lolos. **Teruji (Play 1 pemain, Easy):** showcase & peta sungguhan; semua titik musuh, kabin, loot kapal, guard, tool, & X terjangkau dari monolith (3 titik container tidak diberi jalur oleh alat uji; dugaan: tertutup container-nya sendiri); 2 Drowned mengejar dari alun-alun sampai ke dalam palka. **Belum:** HP, 2+ pemain, bersandar dengan kapal, script monolith/guard/side quest, 29 musuh. `drowned_ship_kit.py` berubah kecil; kapal Drowned yang terpasang belum diekspor ulang.
 
 ## 2026-12-26 — Kapal Pirate d1–d4 Bermodel & Terpasang di Main Game (Rev 3)
 - **Tipe:** model 3D + Config + kode kecil (baru: `PirateShip_d1..d4.{blend,glb}`, `source/pirate_ship{,_kit,_tex}.py`, `source/enemy_ship_tex_kit.py`, `textures_pirate_ship/`; diubah: `EnemiesConfig`, `EnemyFactory`, `generators/EnemyShips.luau`, `source/{skeleton_ship_kit,drowned_ship_kit,drowned_ship_tex,enemy_ship_finish,enemy_ship_preview}.py`). ID aset: [[Asset_Pipeline]].

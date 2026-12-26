@@ -23,12 +23,17 @@ R = np.random.default_rng(6)
 WAVES = [(R.uniform(0, 6.28), R.uniform(0, 6.28), l) for l in (70, 47, 29, 21)]
 def wob(X, Z): return sum(np.sin((X * math.cos(a) + Z * math.sin(a)) * 6.28 / l + p) * l / 70 for a, p, l in WAVES)
 def lerp(t, D): return np.interp(D, [q[0] for q in t], [q[1] for q in t])
-GAPS = (175, 290, 52)   # arah celah kapal: tepi pasirnya curam supaya alurnya lebar
+HARBOR = NAME == 'AbandonedHarbor'   # pelabuhan: tiga pulau kecil di atas dasar datar yang dikeruk; semua tiang & bangkai berdiri di sini
+GAPS = () if HARBOR else (175, 290, 52)   # arah celah kapal: tepi pasirnya curam supaya alurnya lebar
 def channel(X, Z):   # jarak ke sumbu celah terdekat
     D = np.full(X.shape, 1e9)
     for az in GAPS: a = math.radians(az); t = X * math.sin(a) - Z * math.cos(a); D = np.minimum(D, np.where(t > 0, abs(X * math.cos(a) + Z * math.sin(a)), 1e9))
     return D
+BASIN = ((-60, -9.2), (0, -9.2), (30, -9.6), (60, -13), (95, -24), (130, -39), (150, -46), (999, -46))   # kedalaman dari tepi dermaga ke laut
+def harbor(X, Z):
+    s = field(X, Z, ('Shore',)) + np.clip(wob(X, Z), -2, 2) * .6; d = field(X, Z, ('Dock', 'Stage', 'Quay', 'Shore', 'Hull', 'ShipHold')); h = np.maximum(lerp(BEACH, s * 1.7), lerp(BASIN, d)); return h + np.where(h < -4, wob(X * 1.7, Z * 1.7) * .3, 0)
 def height(X, Z):
+    if HARBOR: return harbor(X, Z)
     s = field(X, Z, ('Shore',)); s = s * np.maximum(np.interp(np.hypot(X, Z), (100, 155), (1.7, 1)), np.interp(channel(X, Z), (45, 85), (2.6, 1))) + np.clip(wob(X, Z), -2, 2) * 1.6 * np.clip(s / 8, 0, 1);   # di laguna lebih curam, supaya kapal tetap leluasa
     c = field(X, Z, ('Terrace',)); h = np.maximum(lerp(BEACH, s), lerp(CLIFF, c)); return h + np.where(h < -4, wob(X * 1.7, Z * 1.7) * .35, 0)
 # ===== tekstur dari atas =====
@@ -79,8 +84,11 @@ for ti in range(TILES):
 # ===== batu besar di dasar, tidak di jalur kapal =====
 rng = random.Random(3); bm = bmesh.new(); used = []
 hh = lambda x, z: float(height(np.array([[x]]), np.array([[z]]))[0, 0])
-while len(used) < 46:
+LAND = [b for b in BL if b['Name'] in ('Hull', 'ShipHold', 'Quay')] if HARBOR else []; tries = 0
+while len(used) < 46 and tries < 40000:
     x, z = rng.uniform(-330, 330), rng.uniform(-320, 320); y = hh(x, z); s = rng.uniform(4, 8) if y > -9 else rng.uniform(7, 15)
+    tries += 1
+    if LAND and float(field(np.array([[x]]), np.array([[z]]), ('Hull', 'ShipHold', 'Quay'))[0, 0]) < s: continue   # tidak menembus lambung & alun-alun
     if not -30 < y < -2.5 or (y > -12 and y + s * .8 > -5.5) or any(math.dist((x, z), q[:2]) < q[2] + s for q in used): continue
     used.append((x, z, s)); M = __import__('mathutils').Matrix; V = __import__('mathutils').Vector; T = M.Translation((x, -z, y + s * .1)) @ M.Rotation(rng.uniform(0, 6.28), 4, 'Z') @ M.Rotation(rng.uniform(-.3, .3), 4, 'X')
     P = [bm.verts.new(T @ V((a * s / 2 * rng.uniform(.7, 1.15) * (.75 if c > 0 else 1), b * s / 2 * rng.uniform(.6, 1) * (.75 if c > 0 else 1), c * s * .4 * rng.uniform(.8, 1.1)))) for c in (-1, 1) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
@@ -114,7 +122,7 @@ for L in loops:
     cnt += len(q); out.append('\t{\n\t\t' + ',\n\t\t'.join(row) + ',\n\t},')
 out.append('} :: { { { number } } }'); open(f'{PLANS}/{NAME}Coast.luau', 'w', encoding='utf8', newline='\n').write('--!strict\n' + '\n'.join(out) + '\n'); print('UKURAN pantai', len(loops), 'lingkaran', cnt, 'titik')
 bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/IslandFoot{NAME}.blend'); bpy.ops.export_scene.gltf(filepath=f'{OUT}/IslandFoot{NAME}.glb', export_format='GLB', export_apply=True)
-print('UKURAN dalam laguna', [round(hh(0, z), 1) for z in range(-60, 230, 20)])
+HARBOR or print('UKURAN dalam laguna', [round(hh(0, z), 1) for z in range(-60, 230, 20)])
 # lebar alur kapal (dasar < -4,5) di tiap celah, diukur tegak lurus arah celahnya; paling sempit yang menentukan
 for az in GAPS:
     a = math.radians(az); u = (math.sin(a), -math.cos(a)); worst = None

@@ -154,7 +154,8 @@ return {
 		T2_ShipbreakerYard_Old = { EnemyKinds = { Skeleton = 1 } },
 		T2_Lighthouse_Old = { EnemyKinds = { Skeleton = 8, Drowned = 6 } },
 		T2_Ruins = { EnemyKinds = { Skeleton = 8, Drowned = 6 } },
-		T2_Harbor = { EnemyKinds = { Drowned = 14, Skeleton = 6 } },
+		-- Dihuni Drowned (user 2026-12-26). Rancangan 29 musuh (vault World_and_Enemies 2) dipasang di sesi scripting.
+		T2_Harbor = { EnemyKinds = { Drowned = 1 } },
 		-- Jumlah & jenis musuh belum diputuskan user; sementara angka tipenya, semua Pirate.
 		T3_CorsairsHollow = { EnemyKinds = { Pirate = 1 } },
 		T3_Village = { EnemyKinds = { Pirate = 1 } },
@@ -185,6 +186,8 @@ return {
 	-- Jenis container untuk tiap titik (bobot).
 	ContainerKinds = { Barrel = 4, Crate = 4, FruitTree = 2 } :: { [string]: number },
 	CoveredContainerKinds = { Barrel = 1, Crate = 1 } :: { [string]: number }, -- titik di bawah atap: tanpa pohon
+	-- Lantai buatan (nama balok Plan) yang juga tanpa pohon: pohon buah tidak tumbuh di papan dermaga & batu alun-alun.
+	BuiltFloors = { Dock = true, Stage = true, Quay = true } :: { [string]: boolean },
 	RoofCheckHeight = 40, -- atap dicari setinggi ini di atas titik (studs)
 
 	-- Penggeser bobot supaya kesulitan terasa dinamis. Positif = condong ke jumlah banyak, negatif = sedikit,

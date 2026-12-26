@@ -73,6 +73,7 @@
 | Bonus damage senjata kru | `Fort/CrewTraining.apply(damage)` (dipanggil setiap senjata baru) |
 | Cek permukaan bertumpuk (z-fighting) sebelum ekspor | `code/assets/models/source/zfight.py` `zcheck(mesh, balok)`, `game_box()` untuk Part yang hanya ada di game |
 | Merapikan otomatis papan & balok yang berjarak < 0,1 stud | `code/assets/models/source/znudge.py` `settle(objek)`, setelah `zfight.py`; lembaran terbuka besar tidak digeser |
+| Membuang muka yang tidak pernah terlihat supaya model lebih ringan | `code/assets/models/source/bury.py` `bury(objek)`, **sesudah** `zfight.py` & `see_through.py` (keduanya butuh benda utuh); pulau: daftarkan di `LATE` |
 | Animasi R15 baru dari pose | `code/assets/animations/source/animate.py` `build(...)` + `to_rbxmx.py` |
 | Meracik & mengukur suara dari rekaman | `code/assets/audio/mixkit.py` (`Kit`, `mix`, `Check`) |
 | VFX bertekstur (asap kartun, petir, sapuan kuas, kilat layar, getar kamera) | contoh di `src/magiclab/Client/{Fx,View,Timeline}`, showcase saja; pindahkan bagian yang perlu ke Main Game bila diminta |

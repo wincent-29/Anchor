@@ -3,7 +3,7 @@
 import time
 LIMIT = .55; T0 = time.time()
 def settle(objs, rounds=14, fixed=()):
-    info = {}; hot = None; still = {}
+    info = {}; hot = None; still = {}; keep = None   # keep = (jumlah tumpukan, letak titik) terbaik
     for o in objs:   # potongan = pulau mesh yang tersambung
         me = o.data; par = list(range(len(me.vertices)))
         def fd(i):
@@ -22,10 +22,12 @@ def settle(objs, rounds=14, fixed=()):
                 if a != b: cnt[min(a, b), max(a, b)] += 1
         for r, L in G.items():
             C = [me.vertices[i].co for i in L]; span[r] = max(max(c[a] for c in C) - min(c[a] for c in C) for a in range(3)); size[r] = math.prod(max(max(c[a] for c in C) - min(c[a] for c in C), .05) for a in range(3))
-        still[o.name] = {q for q in {fd(a) for (a, b), n in cnt.items() if n % 2} if span[q] > 7}
+        faces = Counter(fd(p.vertices[0]) for p in me.polygons)   # papan yang sisi bawahnya dibuang (<= 6 muka) tetap boleh bergeser
+        still[o.name] = {q for q in {fd(a) for (a, b), n in cnt.items() if n % 2} if span[q] > 7 and faces[q] > 6}
         info[o.name] = (o, [fd(p.vertices[0]) for p in me.polygons], G, size, defaultdict(Vector))
     for turn in range(rounds):
         R = zfind(objs + list(fixed), hot=hot); print('RAPI', turn, len(R), f'{time.time() - T0:.0f} dtk', flush=True)
+        if keep is None or len(R) <= keep[0]: keep = (len(R), {o.name: [v.co.copy() for v in o.data.vertices] for o in objs})
         if not R: break
         best, wait = (len(R), 0) if turn == 0 or len(R) < best else (best, wait + 1)
         if wait > 2: break   # tidak ada kemajuan: sisanya perlu diperbaiki di modelnya
@@ -60,4 +62,7 @@ def settle(objs, rounds=14, fixed=()):
             for i in G[c]: o.data.vertices[i].co += m
             C = [o.data.vertices[i].co for i in G[c]]; hot.append(([min(q[a] for q in C) - .15 for a in range(3)], [max(q[a] for q in C) + .15 for a in range(3)]))
         if not want: print('RAPI macet', stuck); break
+    if keep and keep[0]:   # giliran terakhir belum tentu yang terbaik: kembali ke keadaan terbaik
+        for o in objs:
+            for v, c in zip(o.data.vertices, keep[1][o.name]): v.co = c
     for o in objs: o.data.update()

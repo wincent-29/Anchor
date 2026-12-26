@@ -5,6 +5,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-26 — Kapal Drowned d1–d4 Bermodel (Rev 1)
+- **Tipe:** model 3D, menunggu penilaian user, **belum diunggah / belum di game** (baru: `DrownedShip_d1..d4.{blend,glb}`, `source/drowned_ship{,_kit,_tex}.py`, `source/enemy_ship_finish.py`, `textures_drowned_ship/`; diubah: `source/skeleton_ship{,_kit}.py`; ganti nama: `skeleton_ship_preview.py` → `enemy_ship_preview.py`).
+- **Keputusan user:** sketsa rev 1 disetujui. Rincian: [[World_and_Enemies]] 4.3.
+- **Isi *(AI)*:** 19,6 / 29,0 / 35,1 / 45,7 ribu segitiga, ukuran & jumlah meriam sama dengan Skeleton.
+- **Teruji (Blender):** 0 permukaan bertumpuk; pemeriksa lubang lolos; keempat kapal Skeleton keluar identik byte demi byte setelah kit dibagi. **Sisa:** celah sempit di pagar buritan d4, juga ada di Skeleton d4 ([[System_Notes]] 7.1). **Belum:** apa pun di Roblox.
+
 ## 2026-12-26 — Kapal Skeleton d1–d4 Terpasang di Main Game
 - **Tipe:** model 3D + kode (baru: `SkeletonShip_d1..d4.{blend,glb}`, `source/skeleton_ship{,_kit,_shape,_tex}.py`, `source/enemy_ship_luau.py`, `generators/EnemyShips.luau`; diubah: `EnemiesConfig`, `CombatConfig`, `EnemyFactory`, `ShipBrain`, `EnemyShipService`, `DevService`, `DevPanelController`, `CombatFeedbackController`). ID aset: [[Asset_Pipeline]].
 - **Keputusan user:** tingkat = jumlah tiang; kepala haluan hanya d3–d4, separuh terbenam di haluan; satu jendela besar di buritan; inti kabut d3 redup, d4 besar; dipasang ke game untuk dicoba.
@@ -32,9 +38,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Isi:** 7 musuh (4 melee, 3 ranged): badan 9.398 / 11.960 / 10.966 / 14.872 segitiga. `Drowned` & `BarnacledDrowned` di pulau otomatis memakai model baru; angka `BarnacledDrowned` disesuaikan dengan palu dua tangan (jarak 5 → 7, ancang-ancang 0,65 → 0,75, jeda 1,7 → 1,9) *(AI)*.
 - **Teruji (Play 1 pemain):** ketujuhnya muncul, mengejar, menyerang, dan bisa dimatikan; kaki pas di lantai; 0 permukaan bertumpuk. **Belum:** warna akhir (sudah diredam) dilihat di game, HP, 2+ pemain, performa di pulau. Ranged belum melempar, semuanya diam posenya (fase 2 & 3). Sisa kecil: lengan kiri d2 sedikit menembus papan dada saat memegang palu.
 - **Ditemukan:** musuh naik ke kantong loot ([[Bugs]] BUG-013).
-
-## 2026-12-25 — Skeleton d1–d4 Bermodel + Enemy Gallery
-- **Tipe:** model 3D + kode, **model disetujui user 2026-12-25** (baru: `source/skeleton_{kit,tex,d1,d2,d3,d4,luau}.py`, `textures_skeleton/`, `generators/Skeletons.luau`, `EnemyGalleryService`; diubah: `EnemiesConfig`, `EnemyFactory`, `LandBrain`, `EnemyService`, `EnemyController`, `DevService`, `DevPanelController`). ID aset: [[Asset_Pipeline]].
-- **Keputusan user:** d3 = Fog Captain dari gambar user (6,5 stud), d2 halberd, d4 claymore menyala dua tangan, rig R15, 3 fase (ini fase 1). Rincian: [[World_and_Enemies]] 4.2.
-- **Isi:** 7 musuh (4 melee, 3 ranged), badan 5.734 / 5.976 / 7.492 / 9.972 segitiga. Panel DEV (`F2`) bagian `ENEMIES`: tombol spawn per tingkat dan `Enemy Gallery` (semua musuh jadi patung berlabel + pembanding setinggi pemain + lapangan uji).
-- **Teruji (Play 1 pemain):** ketujuhnya muncul, berdiri pas di tanah, mengejar, memberi aba-aba, dan bisa dimatikan; 0 permukaan bertumpuk. **Belum:** HP, 2+ pemain, di pulau. Ranged belum menembak dan semuanya masih diam posenya (fase 2 & 3).

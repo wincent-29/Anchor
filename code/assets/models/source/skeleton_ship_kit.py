@@ -7,7 +7,8 @@ from skeleton_ship_shape import *
 MATS.clear()
 def _lit(n, c, e):
     m = bpy.data.materials.new(n); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (*c, 1); b.inputs['Emission Color'].default_value = (*c, 1); b.inputs['Emission Strength'].default_value = e; return m
-MATS.update(Hull=mat('SkShipWood', 0), Trim=mat('SkShipTrim', 0), Glow=_lit('Glow', (.16, .62, .85), 1.05), Core=_lit('Core', (.10, .46, .66), .55), Aura=_lit('Aura', (.03, .13, .19), .3))
+WOOD_TEX, TRIM_TEX = getattr(common, 'SHIP_TEX', ('SkShipWood', 'SkShipTrim'))   # faksi lain mengisi common.SHIP_TEX sebelum mengimpor kit ini
+MATS.update(Hull=mat(WOOD_TEX, 0), Trim=mat(TRIM_TEX, 0), Glow=_lit('Glow', (.16, .62, .85), 1.05), Core=_lit('Core', (.10, .46, .66), .55), Aura=_lit('Aura', (.03, .13, .19), .3))
 IRON, SAIL, SAIL2, BONE, BONED, ROPE, VOID, BRASS = range(8)
 FRAME, FRAME2, UNDER, LIGHT, LIGHT2 = 5, 6, 7, 3, 4   # baris SkShipWood
 YARD = dict(A=1.36, C=1.42, G=1.52, M=1.56)   # layar & palang ikut lebar lambung
@@ -226,6 +227,8 @@ class Model(Shape):
             for e in E: rope(k, [a, e], .085, 4); beam(k, e - V((0, .12, 0)), e + V((0, .4, 0)), .34, .34, FRAME2, up=(0, 0, 1))
             n = max(4, round((a - E[1]).length / 2.6))
             for q in range(2, n): f = q / n; rope(k, [a + (e - a) * f for e in E], .06, 3)
+    def band(s, i, j, nx, ny): return SAIL + (j // 2) % 2
+    def ragged(s, r, n, tear, a, b, c): return [(r.uniform(tear * a, tear * b) if i % 2 else r.uniform(0, tear * c)) for i in range(n + 1)]   # tepi bawah layar
     def cloth(s, k, F, nx, ny, gone=(), flip=1):   # kain dua sisi; F(i, j) titik, panel mendatar bergantian
         G = [[V(F(i, j)) for j in range(ny + 1)] for i in range(nx + 1)]
         def nrm(i, j): a = G[min(i + 1, nx)][j] - G[max(i - 1, 0)][j]; b = G[i][min(j + 1, ny)] - G[i][max(j - 1, 0)]; n = a.cross(b); return n.normalized() * flip if n.length > 1e-6 else V((0, 0, 0))
@@ -235,7 +238,7 @@ class Model(Shape):
                 for q, T in enumerate((((i, j), (i + 1, j), (i + 1, j + 1)), ((i, j), (i + 1, j + 1), (i, j + 1)))):
                     if (i, j, q) in gone: continue
                     if (G[T[1][0]][T[1][1]] - G[T[0][0]][T[0][1]]).cross(G[T[2][0]][T[2][1]] - G[T[0][0]][T[0][1]]).length < 1e-4: continue
-                    band = SAIL + (j // 2) % 2; U = [k.uv('Trim', a / nx * W + (j // 2) * 3, .03 + .94 * (b - j // 2 * 2) / 2, band) for a, b in T]; n = sum((N[a][b] for a, b in T), V((0, 0, 0)))
+                    band = s.band(i, j, nx, ny); U = [k.uv('Trim', a / nx * W + (j // 2) * 3, .03 + .94 * (b - j // 2 * 2) / 2, band) for a, b in T]; n = sum((N[a][b] for a, b in T), V((0, 0, 0)))
                     for a, b, o in ((T[0], T[1], T[2]), (T[1], T[2], T[0]), (T[2], T[0], T[1])): E.setdefault(frozenset((a, b)), []).append((a, b, o))
                     for sg in (1, -1): k.face('Trim', [G[a][b] + N[a][b] * sg * .035 for a, b in T], U, n * sg, True)
         for L in E.values():   # tepi kain ditutup supaya celah di antara dua sisinya tidak terlihat
@@ -253,7 +256,7 @@ class Model(Shape):
         return out
     def square(s, k, rg, t, y, h, w0, w1, belly, tear=.2, holes=2, emblem=False, yaw=38):
         w0, w1, belly = w0 * YARD[s.key], w1 * YARD[s.key], belly * 1.15; nx, ny = 18, 6 if h < 9 else 8; c, n_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw)); zm = s.z(t); W = lambda x, y_, z: V((x * c - z * n_, y_, zm + x * n_ + z * c)); r = k.r
-        cut = [(r.uniform(tear * .55, tear * 1.25) if i % 2 else r.uniform(0, tear * .25)) for i in range(nx + 1)]
+        cut = s.ragged(r, nx, tear, .55, 1.25, .25)
         def Fv(u, v, off=0): a = max(0, 1 - u * u); return W(u * (w0 + (w1 - w0) * v) / 2, y - h * v + h * .10 * a * v, -.95 - off - belly * (.35 + .65 * a) * math.sin(math.pi * min(v * .72 + .04, 1)))
         def F(i, j): v = j / ny; return Fv(2 * i / nx - 1, v - cut[i] * clamp((j - ny * .5) / (ny * .5)) ** 1.5)
         s.cloth(k, F, nx, ny, s.tears(k, nx, ny, holes, (lambda i, j: abs((i + .8) / nx - .5) < .3) if emblem else None))
@@ -262,19 +265,22 @@ class Model(Shape):
         for i in range(m): x = (i / (m - 1) * 2 - 1) * w0 * .46; bar(rg, W(x - .12, y + .2, -.95), W(x + .12, y + .2, -.95), q * 2 + .3, q * 2 + .26, ROPE, 'Trim')
         for g in (-1, 1): rope(rg, [W(g * e * .85, y + .45, -.95), (0, min(y + 2.4, s.mh.get(t, 1e9) - .3), zm)], .075, 3)
         beam(rg, W(0, y + .28, -.95), W(0, y + .28, .3), .45, .45, IRON, 'Trim')
-        if emblem:   # d4: roda kemudi patah, sama dengan di punggung Bone Warden
+        if emblem:
             R = min(w0, h) * .29; pol = lambda a, r_: (r_ * math.cos(a), r_ * math.sin(a)); st = math.pi / 8; mp = lambda p, o: Fv(p[0] * R * 2 / w0, .43 - p[1] * R / h, o)
-            def quad(a, b, c_, d, o, m=3):   # dua sisi: dari samping punggungnya terlihat
-                grid(k, lambda i, j: mp(((a[0] * (1 - i / m) + b[0] * i / m) * (1 - j) + (d[0] * (1 - i / m) + c_[0] * i / m) * j, (a[1] * (1 - i / m) + b[1] * i / m) * (1 - j) + (d[1] * (1 - i / m) + c_[1] * i / m) * j), o), m, 1, BONE, 'Trim', W(0, 0, -1) - W(0, 0, 0))
-                grid(k, lambda i, j: mp(((a[0] * (1 - i / m) + b[0] * i / m) * (1 - j) + (d[0] * (1 - i / m) + c_[0] * i / m) * j, (a[1] * (1 - i / m) + b[1] * i / m) * (1 - j) + (d[1] * (1 - i / m) + c_[1] * i / m) * j), o - .06), m, 1, BONE, 'Trim', W(0, 0, 1) - W(0, 0, 0))
-            for g in range(16):
-                if g not in (1, 2, 3): quad(pol(g * st, .64), pol(g * st + st, .64), pol(g * st + st, .88), pol(g * st, .88), .30, 1)
-            for g in range(8):
-                a = g * math.pi / 4 + .39; L = .5 if g in (0, 1) else 1.18; w = .08; d = lambda r_, q_: (r_ * math.cos(a) - q_ * math.sin(a), r_ * math.sin(a) + q_ * math.cos(a)); quad(d(.1, -w), d(L, -w * 1.3), d(L, w * 1.3), d(.1, w), .44, 4)
-            for g in range(4): a = g * math.pi / 2; quad(pol(a, .28), pol(a + math.pi / 4, .28), pol(a + math.pi / 2, .28), (0, 0), .60, 1)
+            def quad(a, b, c_, d, o, m=3, band=BONE, g='Trim'):   # dua sisi: dari samping punggungnya terlihat
+                grid(k, lambda i, j: mp(((a[0] * (1 - i / m) + b[0] * i / m) * (1 - j) + (d[0] * (1 - i / m) + c_[0] * i / m) * j, (a[1] * (1 - i / m) + b[1] * i / m) * (1 - j) + (d[1] * (1 - i / m) + c_[1] * i / m) * j), o), m, 1, band, g, W(0, 0, -1) - W(0, 0, 0))
+                grid(k, lambda i, j: mp(((a[0] * (1 - i / m) + b[0] * i / m) * (1 - j) + (d[0] * (1 - i / m) + c_[0] * i / m) * j, (a[1] * (1 - i / m) + b[1] * i / m) * (1 - j) + (d[1] * (1 - i / m) + c_[1] * i / m) * j), o - .06), m, 1, band, g, W(0, 0, 1) - W(0, 0, 0))
+            s.emblem(quad, pol)
+    def emblem(s, quad, pol):   # d4: roda kemudi patah, sama dengan di punggung Bone Warden
+        st = math.pi / 8
+        for g in range(16):
+            if g not in (1, 2, 3): quad(pol(g * st, .64), pol(g * st + st, .64), pol(g * st + st, .88), pol(g * st, .88), .30, 1)
+        for g in range(8):
+            a = g * math.pi / 4 + .39; L = .5 if g in (0, 1) else 1.18; w = .08; d = lambda r_, q_: (r_ * math.cos(a) - q_ * math.sin(a), r_ * math.sin(a) + q_ * math.cos(a)); quad(d(.1, -w), d(L, -w * 1.3), d(L, w * 1.3), d(.1, w), .44, 4)
+        for g in range(4): a = g * math.pi / 2; quad(pol(a, .28), pol(a + math.pi / 4, .28), pol(a + math.pi / 2, .28), (0, 0), .60, 1)
     def side(s, k, rg, a0, a1, b0, b1, belly, tear=.14, holes=1, spar=False):
         a0, a1, b0, b1 = map(V, (a0, a1, b0, b1)); nx, ny = 10, 10; r = k.r
-        foot = [(r.uniform(tear * .5, tear * 1.2) if i % 2 else r.uniform(0, tear * .25)) for i in range(nx + 1)]; lee = [(r.uniform(tear * .4, tear) if j % 2 else 0) for j in range(ny + 1)]; foot[nx] = lee[ny] = 0; foot[nx - 1] *= .5   # sudut tempat tali tetap utuh
+        foot = s.ragged(r, nx, tear, .5, 1.2, .25); lee = [(r.uniform(tear * .4, tear) if j % 2 else 0) for j in range(ny + 1)]; foot[nx] = lee[ny] = 0; foot[nx - 1] *= .5   # sudut tempat tali tetap utuh
         def F(i, j): v = j / ny; v -= foot[i] * clamp((v - .6) / .4) ** 1.5; u = i / nx; u -= lee[j] * clamp((u - .6) / .4) ** 1.5 * v; p = (a0 + (a1 - a0) * v) * (1 - u) + (b0 + (b1 - b0) * v) * u; return p + V((belly * math.sin(math.pi * u) * math.sin(math.pi * (.12 + .78 * v)), 0, 0))
         s.cloth(k, F, nx, ny, s.tears(k, nx, ny, holes))
         if spar:
@@ -293,7 +299,9 @@ class Model(Shape):
         z = s.z(t); d = V((.5, 0, .86)); F = lambda i, j: V((0, y + 2.2 * c - 2.0 * c * j / 2 * (1 - .12 * i), z)) + d * (.25 + i * .95 * c * (1 - .28 * (j == 1) * (i == 5) - .1 * (j == 2))) + V((.86, 0, -.5)) * .3 * c * math.sin(i * 1.3)
         s.cloth(k, F, 5, 2)
     def lantern(s, k, c):   # satu lentera di tengah pagar buritan
-        a = V(s.S(0, s.rows[-1][1], -.1)) + V((0, .3, 0)); m = a + V((0, 1.5 * c, .9 * c)); beam(k, a, m, .36 * c, .36 * c, IRON, 'Trim'); o = m + V((0, .95 * c, 0)); x, y, z = o
+        a = V(s.S(0, s.rows[-1][1], -.1)) + V((0, .3, 0)); m = a + V((0, 1.5 * c, .9 * c)); beam(k, a, m, .36 * c, .36 * c, IRON, 'Trim'); s.lamp(k, m + V((0, .95 * c, 0)), c)
+    def lamp(s, k, o, c):   # badan lentera, pusat kacanya di o
+        o = V(o); x, y, z = o
         k.box((x, y, z), UP, X, 1.35 * c, 1. * c, 1. * c, 0, 'Glow', ch=.05)
         for h, w, t_ in ((-.8, 1.75, .24), (.78, 1.7, .2)): k.box((x, y + h * c, z), UP, X, t_ * c, w * c, w * c, IRON, 'Trim', ch=.05)
         for a_ in (-1, 1):

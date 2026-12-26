@@ -60,29 +60,5 @@ if KEY == 'M':
     for t, top, q in ((.21, 52, 1.), (.43, 58.6, 1.12), (.65, 53, 1.)): s.square(sa, rg, t, top, 6.6 * q, 10 * q, 13 * q, 1.6, .28, 1); s.square(sa, rg, t, top - 8 * q, 10.4 * q, 14 * q, 17 * q, 2.4); s.square(sa, rg, t, top - 20.4 * q, (13.4 if t < .6 else 10) * q, 18 * q, 20.5 * q, 3.2, holes=2, emblem=t == .43)
     s.side(sa, rg, (0, 36, z + 1.05), (0, s.QD + 6.6, z + 1.05), (1.6, 43.5, z + 13), (3.2, s.QD + 9.4, z + 20.5), 2.6, holes=2, spar=True, tear=.13); s.jibs(sa, rg, .21, (47, 39, 31), 3.8); s.side(sa, rg, (0, 37, z - 1.1), (0, 25, y + 3.4), (0, 36.6, z - .9), (1.8, 26, z - 2), 1.8); s.lantern(hu, 1.8)
     s.slots['Crew'] = [(-2.2, s.QD, s.z(.91), 0), (4.8, s.D, s.z(.16), 20), (-5, s.D, s.z(.27), -30), (5.2, s.D, s.z(.60), 90), (4, s.QD, s.z(.76), 0), (1.2, 37.9, s.z(.43) - .9, 0)]
-for k in (hu, rg, sa, bo, ca): k.done()
-obs = [o for o in bpy.data.objects if o.type == 'MESH']
-for o in list(bpy.data.objects):   # sisa kepala yang dipinjam
-    if o.name.split('.')[0] in ('Head', 'Head_Glow'): bpy.data.objects.remove(o)
-obs = [o for o in bpy.data.objects if o.type == 'MESH']; bpy.data.orphans_purge(do_recursive=True)
-print('TRIS', KEY, sum(len(o.data.polygons) for o in obs), {o.name: len(o.data.polygons) for o in obs})
-for f in ('zfight', 'see_through'): exec(open(f'{HERE}/{f}.py', encoding='utf8').read())
-TRY = 'CHECK' in sys.argv; zcheck(obs, stop=not TRY); hole = see_through(obs, groups=('Hull', 'Trim'), rays=60000)
-if hole and not TRY: sys.exit('GAGAL: ada bagian yang tembus pandang.')
-if not TRY: export(NAME)
-json.dump(s.slots, open(f'{OUT}/{NAME}_slots.json', 'w'))
-
-# ---------- pratinjau (tidak ikut diekspor): awak = model Skeleton asli, boneka krem = pemain 5 stud
-def crew(n, at, ry):
-    with bpy.data.libraries.load(f'{HERE}/../Skeleton_d{n}.blend') as (a, b): b.objects = [o for o in a.objects if not o.startswith('Wpn')]
-    for o in b.objects:
-        if o and o.type == 'MESH': o.matrix_world = Matrix.Translation((at[0], -at[2], at[1])) @ Matrix.Rotation(math.radians(ry), 4, 'Z') @ o.matrix_world; bpy.context.scene.collection.objects.link(o)
-for i, c in enumerate(s.slots['Crew']): crew(3 if i == 0 and KEY != 'A' else 2 if i % 2 and KEY in 'GM' else 1, c, -c[3])
-q = s.L / 48; h = max(s.mh.values()) / 2 - 2
-V_ = dict(hero=((60 * q, 15 * q, -66 * q), (0, h - 1, -10 * q), 38, (1500, 1250)), side=((150 * q, h + 3, -3 * q), (0, h, -4 * q), 62, (1600, 1200)), back=((44 * q, 17 * q, 74 * q), (0, h - 2, 1 * q), 44, (1400, 1200)), bow=((22 * q, 9 * q, -52 * q), (0, 6 * q, -24 * q), 50, (1200, 900)), stern=((12 * q, 11 * q, 60 * q), (0, 8 * q, 22 * q), 52, (1200, 900)), top=((0, 95 * q, 1), (0, 0, -6 * q), 50, (900, 1200)), front=((0, 12 * q, -95 * q), (0, h - 1, 0), 45, (1000, 1200)), deck=((26 * q, 26 * q, 30 * q), (0, 6 * q, 2 * q), 42, (1200, 900)), face=((5 * q, 7 * q, -62 * q), (0, 6.5 * q, -26 * q), 55, (1200, 900)), prow=((48 * q, 8 * q, -30 * q), (0, 6 * q, -27 * q), 62, (1200, 900)), waist=((34 * q, 6 * q, -12 * q), (3 * q, 4 * q, -5 * q), 46, (1200, 900)))
-only = [a for a in sys.argv if a in V_] or list(V_)
-for i, n in enumerate(only):
-    p, t, f, res = V_[n]
-    if i == 0: shots(f'{NAME}_{n}_', [(p, t, f)], 0, res, (-.85, .62, 0))
-    else:
-        sc = bpy.context.scene; cam = sc.camera; P, Q = V((p[0], -p[2], p[1])), V((t[0], -t[2], t[1])); cam.location = P; cam.rotation_euler = (Q - P).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = f; sc.render.resolution_x, sc.render.resolution_y = res; sc.render.filepath = f'{SCR}/{NAME}_{n}_0.png'; bpy.ops.render.render(write_still=True)
+from enemy_ship_finish import finish
+finish(s, (hu, rg, sa, bo, ca), NAME, KEY, 'Skeleton', [3 if i == 0 and KEY != 'A' else 2 if i % 2 and KEY in 'GM' else 1 for i in range(len(s.slots['Crew']))])

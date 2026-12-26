@@ -11,10 +11,11 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 - **Musuh:** The Fog (Skeleton, Drowned) = musuh utama, Raiders (Pirate) = perampok. 3 fase: model → algoritma → animasi. **Model fase 1 ketiga faksi disetujui user (2026-12-26) & terpasang di Main Game:** Pirate rev 5 & Drowned rev 2 (blocky *Arcane Odyssey*), Skeleton rev 1. Yang ranged belum menembak / melempar, semua belum beranimasi. Lihat: `F2` → `ENEMIES` → `Enemy Gallery`. [[World_and_Enemies]] 4.2.
 - **Pulau:** 6 Tipe 1 bermodel; Tipe 2: Shipbreaker Yard rev 3, Lighthouse Point rev 3, Raider Outpost rev 5. **Semuanya menunggu penilaian user.** Corsair's Hollow = referensi, hanya di showcase. Aturan: [[Island_SOP]] (gaya Lobby, pantai pasir, tanpa depan & belakang, undakan alami, tanjakan berbentuk bukit, Tipe 2 tanpa kemewahan). Misi & guard belum ada kodenya: [[Island_Quests]].
 - **Senjata & animasi:** tool batch 1 (5 senjata) terpasang, menunggu penilaian user; 20 tool sisanya ditahan. **Boarding Axe baru: gambar pose menunggu persetujuan user**, belum di game. 7 skill masih jongkok, tunggu keputusan user. Mulai dari [[Animation_VFX_SFX_Workflow]] 0 & [[Combat_Feel_Rules]]: serangan selalu tegak, senjata berat dua tangan, badan memimpin, lengan/kaki boleh lepas.
+- **Kapal musuh:** 3 faksi × d1–d4 (1–4 tiang) bermodel & terpasang, ukuran sama ([[World_and_Enemies]] 4.3).
 - **AI combat berkelompok:** rancangan siap ([[Dynamic_Algorithms]] 4.23), belum ada kode.
 - **Main Game jalan (greybox):** kapal & ombak, peta hex, kabut, Beacon, resource, Treasure, Merchant & Gold, combat, Aggressive Wave, HP, revive, bangunan & gerbang Fortress, Crew AI tahap 1, panel DEV. **Belum ada:** Final Siege & boss, kembali ke Lobby, guard, Blacksmith, Shipwright, misi Beacon, event laut.
 - **Lobby jalan:** dunia 3D, dermaga, Play Menu + teleport, HUD, Shop 3D. **Belum ada:** NPC, leaderboard (`LB-17`), Training Dummy (`LB-18`), teleport `LB-19`, pembelian.
-- **Perlu Save Place oleh user:** Main Game (kapal Skeleton & Drowned, 3 faksi musuh baru, pulau, dasar laut, pantai Fortress) dan Lobby (pantai & celah bukit timur).
+- **Perlu Save Place oleh user:** Main Game (12 kapal musuh 3 faksi, 3 faksi musuh baru, pulau, dasar laut, pantai Fortress) dan Lobby (pantai & celah bukit timur).
 - **Jangan:** isi lagi Terrain Water (BUG-006), buat lagi panel SIM, pasang Arcane Staff ke Main Game, buat sistem menyelinap, tandai Multiplayer Scaling selesai tanpa persetujuan user, atau menimpa properti `SurfaceAppearance` setelah impor `.glb` (memicu baking `TexturePack` / BUG-012).
 - **Referensi wajib dilihat langsung** sebelum membuat apa pun. `References/Images/` masih ditolak izin `.claude/settings.json`: beri tahu user, jangan cari jalan lain.
 
@@ -23,7 +24,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 
 1. **Fase 2 ketiga spesies musuh (model fase 1 sudah disetujui):** tembakan & lemparan harpun, serangan khusus d3 & d4, jarak & tempo per tingkat. Kirim pendekatan dulu. Lalu fase 3 (animasi) dan penempatan di pulau.
 2. **Penilaian user atas rev 3 Shipbreaker Yard & Lighthouse Point**, lalu hapus versi lamanya (`*OldPlan`, `_Old`).
-3. **Kapal musuh Pirate (d1–d4 = 1–4 tiang): sketsa rev 1 menunggu penilaian user** (`sketches/PirateShip_0`–`4`; arahan: gagah & seram, tanpa kemewahan). Setelah disetujui: model Blender. Kapal Skeleton (rev 3) & Drowned (rev 1) disetujui user & terpasang (`F2` → `ENEMY SHIPS`). **Ukurannya sama untuk semua faksi** (tabel di [[World_and_Enemies]] 4.3). Langkah: [[System_Notes]] 7.1 "Kapal musuh". Gambar user `ref_kapal*` & `ref_image(4)` belum dilihat (izin) & belum di-commit: minta dikirim lewat chat.
+3. **Penilaian user atas model kapal Pirate rev 1** (`F2` → `ENEMY SHIPS`; [[World_and_Enemies]] 4.3). Kapal Skeleton & Drowned sudah disetujui. Belum: awak kapal bertarung, Drowned muncul dari bawah air. Gambar user `ref_kapal*` & `ref_image(4)` belum dilihat (izin) & belum di-commit.
 4. **Raider Outpost** sesuai penilaian user, lalu Abandoned Harbor. Misi pulau di sesi terpisah.
 5. **Tahap 2 Fortress (disetujui):** guard, hive mind, pendaratan musuh saat wave.
 - **INGATKAN USER saat membahas tools:** lanjutkan perombakan tier senjata.

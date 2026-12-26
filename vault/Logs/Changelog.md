@@ -5,6 +5,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-26 — Kapal Pirate d1–d4 Bermodel & Terpasang di Main Game (Rev 1)
+- **Tipe:** model 3D + Config + kode kecil (baru: `PirateShip_d1..d4.{blend,glb}`, `source/pirate_ship{,_kit,_tex}.py`, `source/enemy_ship_tex_kit.py`, `textures_pirate_ship/`; diubah: `EnemiesConfig`, `EnemyFactory`, `generators/EnemyShips.luau`, `source/{skeleton_ship_kit,drowned_ship_kit,drowned_ship_tex,enemy_ship_finish,enemy_ship_preview}.py`). ID aset: [[Asset_Pipeline]].
+- **Keputusan user:** sketsa disetujui; gagah & seram tanpa kemewahan; **tanpa meriam di kepala haluan** (d4 = banteng menggeram bercincin hidung). Rincian: [[World_and_Enemies]] 4.3.
+- **Isi *(AI)*:** 17,5 / 28,5 / 30,9 / 41,5 ribu segitiga; HP & meriam sama dengan faksi lain, tetapi paling cepat dan menembak dari jarak terjauh. Brigantine muncul mulai Layer 3, Galleon Layer 4, Man o' War hanya lewat panel DEV. `PirateSloop` & `RaiderSloop` greybox diganti model; `RaiderSloop` meminjam cetakan lewat bidang Config baru `Model`, damage 1 × 35 → 2 × 18.
+- **Teruji (Blender):** 0 permukaan bertumpuk; pemeriksa lubang lolos; 8 kapal Skeleton & Drowned keluar identik byte demi byte. **Teruji (Play 1 pemain, Easy):** keempatnya mengapung, mengejar sesuai kecepatan Config, dan tenggelam bersih; salvo Brigantine + Galleon menurunkan HP kapal pemain 1.192 → 302 dalam ±40 detik; Raider Sloop muncul bermodel. **Belum:** wave penuh, Layer 4 di laut, pertempuran dengan meriam pemain, HP, 2+ pemain.
+
 ## 2026-12-26 — Kapal Drowned d1–d4 Bermodel & Terpasang di Main Game (Rev 1)
 - **Tipe:** model 3D + Config (baru: `DrownedShip_d1..d4.{blend,glb}`, `source/drowned_ship{,_kit,_tex}.py`, `source/enemy_ship_finish.py`, `textures_drowned_ship/`; diubah: `EnemiesConfig`, `generators/EnemyShips.luau`, `source/{enemy_ship_luau,skeleton_ship,skeleton_ship_kit}.py`; ganti nama: `skeleton_ship_preview.py` → `enemy_ship_preview.py`). ID aset: [[Asset_Pipeline]].
 - **Keputusan user:** sketsa & model rev 1 disetujui, dipasang. Rincian: [[World_and_Enemies]] 4.3.
@@ -31,10 +37,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Keputusan user:** senjata d4 = Broadside Lance (meriam putar + bilah tombak). Rev 1–4 ditolak (rev 4 dinilai terlalu prosedural/AI & tidak cocok di Studio: pauldron cincin berlapis, pipa trim di semua tepi, rambut sosis, wajah 3D kaku, tekstur flat polos). **Rev 5 (terpasang):** dirombak total di Blender mengikuti gaya NPC *Arcane Odyssey* — balok R15 Roblox tajam berbevel tipis (tanpa jempol & sepatu kotak besar), **Face Decal 2D** unik per tier di UV kepala, pakaian dasar di tekstur UV 2D, aksesori 3D tajam/faceted (bahu kulit tunggal d2, tanpa zirah bahu d3, epaulette kapten d4, topi miring, rambut & jenggot faceted). Rincian: [[World_and_Enemies]] 4.2.
 - **Isi:** 7 musuh (4 melee, 3 ranged), badan jauh lebih ringan: **2.538 / 3.582 / 4.380 / 6.874 segitiga** (sebelumnya 10,7–19,8 ribu). ID `Pirate` & `Marauder` tetap, jadi pulau yang sudah memakainya otomatis memakai rev 5. Angka `Corsair` & `BroadsideCaptain` *(AI)*.
 - **Teruji:** `zfight.py` 0 tumpukan di semua 4 tier; ketujuhnya terakit di `ServerStorage.Assets.Enemies` Main Game (kaki rata `minY` 0,007–0,012). **Belum:** penilaian user di Play (user sedang mengetes sendiri), HP, 2+ pemain, performa di pulau. Ranged belum menembak, semuanya diam posenya (fase 2 & 3).
-
-## 2026-12-25 — Drowned d1–d4 Bermodel
-- **Tipe:** model 3D + Config, menunggu penilaian user (baru: `source/drowned_{sketch,kit,tex,d1,d2,d3,d4}.py`, `textures_drowned/`; diubah: `EnemiesConfig`, `skeleton_{kit,tex}.py` (kini bisa dipakai spesies lain); ganti nama: `skeleton_luau.py` → `enemy_luau.py`, `generators/Skeletons.luau` → `EnemyRigs.luau`). ID aset: [[Asset_Pipeline]].
-- **Keputusan user:** baju selam & zirah bulky d3 ditolak (jadi pemburu palung bertudung), senjata d4 = pedang moncong hiu gergaji, satu agen per tingkat secara paralel. Rincian: [[World_and_Enemies]] 4.2.
-- **Isi:** 7 musuh (4 melee, 3 ranged): badan 9.398 / 11.960 / 10.966 / 14.872 segitiga. `Drowned` & `BarnacledDrowned` di pulau otomatis memakai model baru; angka `BarnacledDrowned` disesuaikan dengan palu dua tangan (jarak 5 → 7, ancang-ancang 0,65 → 0,75, jeda 1,7 → 1,9) *(AI)*.
-- **Teruji (Play 1 pemain):** ketujuhnya muncul, mengejar, menyerang, dan bisa dimatikan; kaki pas di lantai; 0 permukaan bertumpuk. **Belum:** warna akhir (sudah diredam) dilihat di game, HP, 2+ pemain, performa di pulau. Ranged belum melempar, semuanya diam posenya (fase 2 & 3). Sisa kecil: lengan kiri d2 sedikit menembus papan dada saat memegang palu.
-- **Ditemukan:** musuh naik ke kantong loot ([[Bugs]] BUG-013).

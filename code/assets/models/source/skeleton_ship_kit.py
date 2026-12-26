@@ -202,6 +202,25 @@ class Model(Shape):
             t = t0 + dz * c / s.L; x = s.P(t, s.b(t, y + h * c), 1)[0] - (2.1 if n > 5 else 1.5); shard(k, (sd * x, y + h * c, s.z(t)), h * c, r * c, (0, l * c), g)
         for i in range(-n // 2, n // 2 + 1):
             t = t0 + i * 1.55 * c / s.L; x = s.P(t, s.b(t, y), 1)[0] - (1.15 if n > 5 else .85); q = V((sd * x, y + .1 * c, s.z(t))); beam(k, q - V((0, 0, .55 * c)), q + V((0, 0, .55 * c)), .9 * c, .9 * c, BONED, 'Trim'); bar(k, q, q + V((0, 1.05 * c, .15 * c)), .34 * c, .5 * c, BONED, 'Trim', up=(0, 0, 1), end=.5)
+    # ---- hiasan lambung bersama
+    # ---- titik di kulit lambung: tepat pada muka bidang mesh, digeser sejauh o searah tegak lurusnya
+    def N(s, t, b, sd):
+        t = clamp(t); b = max(.03, min(b, .97)); p = V(s.P(min(t, .99), b, sd)); n = (V(s.P(min(t, .99) + .008, b, sd)) - p).cross(V(s.P(min(t, .99), b + .03, sd)) - p).normalized(); return n if n.x * sd > 0 else -n
+    def Q(s, t, b, sd, o=0.):
+        i = next((i for i in range(len(s.ts) - 2) if t <= s.ts[i + 1]), len(s.ts) - 2); a, c = s.ts[i], s.ts[i + 1]; j = max(0, min(int(b * NB), NB - 1)); f, g = (t - a) / (c - a), b * NB - j; P = lambda u, v: V(s.P(u, v / NB, sd))
+        return (P(a, j) * (1 - f) + P(c, j) * f) * (1 - g) + (P(a, j + 1) * (1 - f) + P(c, j + 1) * f) * g + (s.N(t, b, sd) * o if o else V((0, 0, 0)))
+    def anchor(s, k, c, a, sd):   # jangkar berkarat tergantung di haluan, bidangnya sejajar kulit lambung
+        o = s.Q(*c, sd, .95); n = s.N(*c, sd); z = V((0, 1, 0)).cross(n).normalized(); u = n.cross(z).normalized(); u = u if u.y > 0 else -u; q = lambda x, y: o + z * x * a + u * y * a
+        sweep(k, [q(0, 1.95), q(0, -1.75)], .44 * a, .44 * a, BONED, 'Trim', side=z); sweep(k, [q(-1.2, 1.25), q(1.2, 1.25)], .82 * a, .56 * a, FRAME, side=n)
+        sweep(k, [q(1.75 * math.sin(g), -.3 - 1.55 * math.cos(g)) for g in [-1.25 + 2.5 * i / 10 for i in range(11)]], .54 * a, .46 * a, BONED, 'Trim', side=n)
+        for g in (-1, 1): e = q(g * 1.66, -.72); d = z * g * .30 + u * .95; sweep(k, [e - d * .75 * a, e + d * .15 * a, e + d * .95 * a], 1.05 * a, .3 * a, BONED, 'Trim', side=n, scale=[.75, 1, .12], ch=.06)
+        rope(k, [q(.40 * math.cos(g), 2.28 + .40 * math.sin(g)) for g in [i * math.pi / 4 for i in range(9)]], .11 * a, 5); rope(k, [q(0, 2.6), s.Q(c[0], 1.04, sd, .42), s.Q(c[0], 1.05, sd, -.8)], .13, 5)
+    def embed(s, k, tmp):   # pindahkan muka dari `tmp`; yang sudah di dalam lambung dibuang supaya tidak muncul di geladak depan
+        for g, fs in tmp.f.items():
+            for pts, uv, sm in fs:
+                Z = [s.skin(p.x, p.y) for p in pts]
+                if all(p.z > z + .1 for p, z in zip(pts, Z)): continue
+                k.f[g].append(([V((p.x, p.y, min(p.z, z + .5))) for p, z in zip(pts, Z)], uv, sm))
     # ---- meriam
     def port(s, k, c, t, y, z=1.):
         for sd in (-1, 1):
@@ -229,7 +248,7 @@ class Model(Shape):
             for q in range(2, n): f = q / n; rope(k, [a + (e - a) * f for e in E], .06, 3)
     def band(s, i, j, nx, ny): return SAIL + (j // 2) % 2
     def ragged(s, r, n, tear, a, b, c): return [(r.uniform(tear * a, tear * b) if i % 2 else r.uniform(0, tear * c)) for i in range(n + 1)]   # tepi bawah layar
-    def cloth(s, k, F, nx, ny, gone=(), flip=1):   # kain dua sisi; F(i, j) titik, panel mendatar bergantian
+    def cloth(s, k, F, nx, ny, gone=(), flip=1, g='Trim', hem=SAIL):   # kain dua sisi; F(i, j) titik, panel mendatar bergantian
         G = [[V(F(i, j)) for j in range(ny + 1)] for i in range(nx + 1)]
         def nrm(i, j): a = G[min(i + 1, nx)][j] - G[max(i - 1, 0)][j]; b = G[i][min(j + 1, ny)] - G[i][max(j - 1, 0)]; n = a.cross(b); return n.normalized() * flip if n.length > 1e-6 else V((0, 0, 0))
         N = [[nrm(i, j) for j in range(ny + 1)] for i in range(nx + 1)]; W = max((G[nx][j] - G[0][j]).length for j in range(ny + 1)); E = {}
@@ -238,13 +257,13 @@ class Model(Shape):
                 for q, T in enumerate((((i, j), (i + 1, j), (i + 1, j + 1)), ((i, j), (i + 1, j + 1), (i, j + 1)))):
                     if (i, j, q) in gone: continue
                     if (G[T[1][0]][T[1][1]] - G[T[0][0]][T[0][1]]).cross(G[T[2][0]][T[2][1]] - G[T[0][0]][T[0][1]]).length < 1e-4: continue
-                    band = s.band(i, j, nx, ny); U = [k.uv('Trim', a / nx * W + (j // 2) * 3, .03 + .94 * (b - j // 2 * 2) / 2, band) for a, b in T]; n = sum((N[a][b] for a, b in T), V((0, 0, 0)))
+                    band = s.band(i, j, nx, ny); U = [k.uv(g, a / nx * W + (j // 2) * 3, .03 + .94 * (b - j // 2 * 2) / 2, band) for a, b in T]; n = sum((N[a][b] for a, b in T), V((0, 0, 0)))
                     for a, b, o in ((T[0], T[1], T[2]), (T[1], T[2], T[0]), (T[2], T[0], T[1])): E.setdefault(frozenset((a, b)), []).append((a, b, o))
-                    for sg in (1, -1): k.face('Trim', [G[a][b] + N[a][b] * sg * .035 for a, b in T], U, n * sg, True)
+                    for sg in (1, -1): k.face(g, [G[a][b] + N[a][b] * sg * .035 for a, b in T], U, n * sg, True)
         for L in E.values():   # tepi kain ditutup supaya celah di antara dua sisinya tidak terlihat
             if len(L) > 1: continue
             (a, b), (c, d), (e, f) = L[0]; p, q, m, n = G[a][b], G[c][d], N[a][b] * .035, N[c][d] * .035
-            if (p - q).length > .02 and min(m.length, n.length) > .01: k.face('Trim', [p + m, q + n, q - n, p - m], [k.uv('Trim', a, .03, SAIL), k.uv('Trim', a + .5, .03, SAIL), k.uv('Trim', a + .5, .06, SAIL), k.uv('Trim', a, .06, SAIL)], (p + q) / 2 - G[e][f])
+            if (p - q).length > .02 and min(m.length, n.length) > .01: k.face(g, [p + m, q + n, q - n, p - m], [k.uv(g, a, .03, hem), k.uv(g, a + .5, .03, hem), k.uv(g, a + .5, .06, hem), k.uv(g, a, .06, hem)], (p + q) / 2 - G[e][f])
         return G, N
     def tears(s, k, nx, ny, n, keep=None):
         out = set()
@@ -307,6 +326,16 @@ class Model(Shape):
         for a_ in (-1, 1):
             for b in (-1, 1): bar(k, (x + a_ * .56 * c, y - .75 * c, z + b * .56 * c), (x + a_ * .56 * c, y + .75 * c, z + b * .56 * c), .2 * c, .2 * c, IRON, 'Trim', up=(0, 0, 1))
         cyl(k, (x, y + .86 * c, z), (x, y + 1.6 * c, z), [(1.02 * c, 0), (.3 * c, .7), (.16 * c, 1), (0, 1)], IRON, 'Trim', 4, False, False); s.slots['Lantern'].append(tuple(o))
+def shell(k, at, R, th0, th1, tilt, band, g, nt=7, np_=20, flip=1):   # potongan bola gepeng: th = sudut dari atas, ph = dari depan (-z)
+    at = V(at); ca, sa = math.cos(math.radians(tilt)), math.sin(math.radians(tilt))
+    def f(th, ph, e=1.): a, p = math.radians(th), math.radians(ph); X_, Y, Z = R[0] * e * math.sin(a) * math.sin(p), R[1] * e * math.cos(a), -R[2] * e * math.sin(a) * math.cos(p); return at + V((X_, Y * ca + Z * sa, Z * ca - Y * sa))
+    for i in range(nt):
+        for j in range(np_):
+            P = [f(th0 + (th1 - th0) * a / nt, 360 * b / np_) for a, b in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))]; m = sum(P, V((0, 0, 0))) / 4
+            if (P[0] - P[3]).length < 1e-4: P = P[:3]
+            elif (P[1] - P[2]).length < 1e-4: P = [P[0], P[1], P[3]]
+            k.face(g, P, [k.uv(g, (j + (a in (2, 3))) * .55, (i + (a in (1, 2))) / nt, band) for a in range(len(P))], (m - at) * flip, True)
+    return f
 def shard(k, c, h, r, lean, g): c = V(c); l = V((lean[0], 0, lean[1])); cyl(k, c - UP * h - l, c + UP * h + l, [(0, 0), (r, .4), (r * .85, .66), (0, 1)], 0, g, 6, False)
 # kepala haluan = kepala Skeleton yang sudah disetujui, tekstur atlasnya dipetakan ke baris SkShipTrim
 CELL = dict(zip(range(16), (BONE, BONED, BONE, VOID, BRASS, IRON, IRON, IRON, BRASS, SAIL, SAIL, SAIL, ROPE, ROPE, SAIL, BRASS)))

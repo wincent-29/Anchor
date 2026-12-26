@@ -101,24 +101,26 @@ class Pirate(Ship):
         for i in range(7): quill(.045 + .004 * i, .89 - .052 * i, .235 - .012 * i, .92 - .062 * i, .034, .95 + .06 * (7 - i), 'featherl', .9)
         for i in range(6): quill(.035 + .003 * i, .88 - .056 * i, .135 - .006 * i, .90 - .06 * i, .036, 1.35 + .05 * (6 - i), 'feather', .5)
         ps = [V(s.P(t, b, side, o)) for t, b, o in ((.012, .60, .5), (.022, .74, 1.1), (.045, .87, 1.7), (.09, .955, 1.7), (.15, .985, 1.2))]; tube(ps, [.5, .75, .8, .6, .15], 'feather', 6)
-    def bull(s, y, k):   # kepala banteng kayu hitam berpelat besi; laras meriam besar keluar dari mulutnya
+    def bull(s, y, k):   # kepala banteng kayu gelap berpelat besi, menggeram, hidungnya bercincin besi (user: tanpa meriam di mulut)
         c = s.stem(y, -.25 * k); q = lambda x, h, z: c + V((x, h, -z)) * k; ellip(c, (1.12 * k, 1.12 * k, 1.25 * k), 0, 180, 'wood', 5)
-        lathe(q(0, -.44, -.2), q(0, -.40, 3.2), [(0, .50 * k), (1.9 * k, .47 * k), (1.95 * k, .55 * k), (2.15 * k, .55 * k), (2.2 * k, .44 * k), (2.95 * k, .41 * k), (3.0 * k, .56 * k), (3.35 * k, .59 * k)], 'iron', 14); lathe(q(0, -.40, 3.1), q(0, -.40, 3.2), [(0, .38 * k), (.09 * k, .38 * k)], 'void', 14)
         def block(R, m):   # balok bertingkat: (z, y, setengah lebar, setengah tinggi)
             vs = [q(a * w * e, h + b * t * f, z) for z, h, w, t in R for a, b, e, f in ((-1, -1, .72, 1), (1, -1, .72, 1), (1, -1, 1, .55), (1, 1, 1, .55), (1, 1, .72, 1), (-1, 1, .72, 1), (-1, 1, 1, .55), (-1, -1, 1, .55))]
             n = 8; mesh(vs, [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(len(R) - 1) for j in range(n)] + [tuple(range(n)), tuple(range((len(R) - 1) * n, len(R) * n))], m)
-        block([(.25, .62, 1.12, .66), (.95, .54, .92, .56), (1.70, .38, .68, .42), (2.05, .34, .88, .46), (2.45, .26, .80, .36)], 'beast')   # moncong atas: menyempit lalu melebar di hidung
-        block([(.25, -1.16, .96, .36), (1.2, -1.24, .74, .26), (2.05, -1.14, .72, .22), (2.3, -1.04, .54, .14)], 'beast')   # rahang bawah
-        block([(.15, 1.10, .84, .20), (.95, 1.06, .60, .14), (1.75, .80, .34, .11), (1.98, .76, .12, .06)], 'steel')   # pelat dahi meruncing ke hidung
+        block([(.25, .56, 1.12, .72), (.95, .42, .92, .66), (1.70, .16, .72, .54), (2.10, .06, .90, .56), (2.50, .00, .80, .42)], 'beast')   # moncong atas: menyempit lalu melebar di hidung
+        block([(.25, -.92, .92, .34), (1.2, -1.06, .72, .24), (1.95, -1.00, .70, .20), (2.2, -.92, .54, .13)], 'beast')   # rahang bawah
+        block([(.15, 1.10, .84, .20), (.95, 1.04, .60, .14), (1.75, .68, .34, .11), (1.98, .60, .12, .06)], 'steel')   # pelat dahi meruncing ke hidung
         for d in (-1, 1):
             for z in (.35, .75, 1.15): p = q(d * .36, 1.20 - (z - .35) * .25, z); lathe(p, p + UP * .16 * k, [(0, .09 * k), (.16 * k, .05 * k)], 'iron', 6)
             e = q(d * .90, .66, 1.0); lathe(e, e + V((d * .30, .02, -.16)) * k, [(0, .27 * k), (.30 * k, .15 * k)], 'glowless', 8)
             tube([q(d * 1.20, 1.24, .30), q(d * 1.18, 1.04, .90), q(d * .92, .74, 1.45), q(d * .66, .60, 1.72)], [.16 * k, .24 * k, .18 * k, .04 * k], 'dark', 6)   # alis menukik
-            p = q(d * .78, .36, 2.22); lathe(p, p + V((d * .16, .0, -.10)) * k, [(0, .17 * k), (.15 * k, .12 * k)], 'void', 7)   # lubang hidung di sisi
+            p = q(d * .80, .10, 2.24); lathe(p, p + V((d * .16, .0, -.10)) * k, [(0, .17 * k), (.15 * k, .12 * k)], 'void', 7)   # lubang hidung di sisi
             tube([q(d * .70, .86, .05), q(d * 1.60, 1.16, .0), q(d * 2.35, 1.16, .45), q(d * 2.70, 1.40, 1.35), q(d * 2.45, 2.00, 2.25)], [.50 * k, .47 * k, .38 * k, .25 * k, .03], 'canvas', 9)   # tanduk ke depan
             tube([q(d * .72, .87, .05), q(d * 1.25, 1.06, .02)], [.60 * k, .58 * k], 'iron', 9); tube([q(d * 2.60, 1.31, 1.05), q(d * 2.72, 1.44, 1.45), q(d * 2.42, 2.06, 2.38)], [.31 * k, .25 * k, .03], 'steel', 9)
-            for z in (.95, 1.45, 1.95): p = q(d * .60, -.98, z); tube([p, p + UP * .40 * k], [.13 * k, .02], 'canvas', 5)   # gigi bawah
-        return q(0, -.40, 3.1), q(2.7, 1.4, 1.35)
+            for z in (.95, 1.45, 1.95): p = q(d * .58, -.90, z); tube([p, p + UP * .42 * k], [.13 * k, .02], 'canvas', 5)   # gigi bawah
+        R = [q(.40 * math.sin(a), -.42 - .40 * math.cos(a), 2.46) for a in [i * math.pi / 6 for i in range(13)]]   # cincin hidung
+        for u, w in zip(R, R[1:]): beam(u, w, .13 * k, .13 * k, 'steel', (0, 0, 1))
+        lathe(q(0, -.66, .5), q(0, -.66, 1.8), [(0, .5 * k), (1.3 * k, .42 * k)], 'void', 8)
+        return q(0, -.75, 2.46), q(2.7, 1.4, 1.35)
     def trophy(s, x, l, lean, m, k):   # bendera rampasan: tiang miring di pagar buritan, kain robek
         a = V(s.S(x, s.rows[-1][1], -.2)) - UP * .6; d = V((lean, 1, .34)).normalized(); b = a + d * l; cyl(a, b, .26 * k, 'plank', 7, .16 * k); cyl(b, b + d * 1.5 * k, .3 * k, 'iron', 6, .03)
         o = b - d * .4; w = V((.42, -.10, .9)).normalized(); n = 9; L = 6.4 * k; H = 4.3 * k; wave = lambda f: V((1, 0, -.4)) * math.sin(f * 6 + x) * .45 * k * f; vs = []
@@ -181,7 +183,7 @@ grp('M'); M.shell(); M.paintband(); M.deck(M.D, .05, .68); QM = M.top(.74) + 2.8
 for t in (.60, .665, .73, .795): M.port(t, M.D - 4.6, 1.02)
 for t in (.632, .697, .762): M.port(t, M.D - 1.2, .92)
 M.mast(.21, 56, 1.2); M.mast(.43, 63, 1.35); M.mast(.65, 57, 1.2); M.mast(.85, 41, .95, QM); M.nest(.43, 37.4, 2.2); M.nest(.21, 32.4, 1.9); M.bowsprit(22, 9, 1.6); M.bigwin(16.6, 23.2, .70, 7); sternlamp(M, 1.7); wheel(QM, M.z(.925), 1.2)
-gun, horn = M.bull(10.4, 4.1)
+ring_, horn = M.bull(10.4, 4.1)
 for g_ in (-1, 1):   # haluan berlapis pelat besi berpaku, tepi belakangnya tidak rata
     for i_, (b0, b1, T) in enumerate(((.80, .985, (.035, .12, .215, .30)), (.60, .785, (.035, .11, .19, .275, .35)), (.40, .585, (.05, .13, .22, .30)))):
         for a_, b_ in zip(T, T[1:]): M.plate(g_, a_ + .002, b_ - .002, b0, b1, 'iron', .28 + .1 * (i_ % 2), 'steel', 0, 2.4)
@@ -199,7 +201,7 @@ grp('Mc'); pcrew(-2.2, QM, M.z(.90), 0, 3); pcrew(4.8, M.D, M.z(.36), .6); pcrew
 SH = dict(A=A, C=C, G=G, M=M); pts = {'sea0': (0, 0, 0)}
 for n_, q_ in SH.items(): pts.update({n_ + 'bow': q_.P(0, 1, 0), n_ + 'stern': (0, 0, q_.P(1, 1, 0)[2]), n_ + 'L': (-q_.W, 0, 0), n_ + 'R': (q_.W, 0, 0), n_ + 'win': q_.S(q_.W * .3, q_.top(1) - .5, .4), n_ + 'lamp': tuple(V(q_.S(0, q_.rows[-1][1])) + V((0, 2, 1)))})
 pts.update(Asail=(3, 15, A.z(.42) - 1), Apatch=A.P(.36, .50, 1, .5), Ajib=(1.5, A.top(0) + 6, A.z(.06)), Aanchor=tuple(p_), Caxe=tuple(axe), Chide=C.P(.16, .80, 1, .6), Chook=tuple(V(C.P(.482, clamp(C.b(.482, C.top(.482) - 5.4)), 1, .8)) - UP * 1.4), Cgang=C.P(.86, .70, 1, 1),
-           Gface=tuple(face), Gwing=G.P(.20, .78, 1, 1.5), Gtip=tuple(G.tip + d_ * 2.6), Mgun=tuple(gun), Mhorn=tuple(horn), Mplate=M.P(.23, .62, 1, .5), Mstake=tuple(V(M.P(.475, .80, 1)) + V((4, 1.6, -1.2))), Mtrophy=tuple(lamp[1]), Memb=(4, 30, M.z(.43) - 3))
+           Gface=tuple(face), Gwing=G.P(.20, .78, 1, 1.5), Gtip=tuple(G.tip + d_ * 2.6), Mring=tuple(ring_), Mhorn=tuple(horn), Mplate=M.P(.23, .62, 1, .5), Mstake=tuple(V(M.P(.475, .80, 1)) + V((4, 1.6, -1.2))), Mtrophy=tuple(lamp[1]), Memb=(4, 30, M.z(.43) - 3))
 studio(pts); sc.view_layers[0].freestyle_settings.linesets[0].linestyle.thickness = 1.7
 v = ship_views(SH)
 for n_, q_ in SH.items(): v[n_ + '_top'] = ([n_, n_ + 'c'], (0, 200, .01), (0, 0, 0), (1600, 700), q_.L * 1.6)   # hanya untuk diperiksa sendiri

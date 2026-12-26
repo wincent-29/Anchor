@@ -9,7 +9,7 @@ def finish(s, kits, NAME, KEY, race, tiers):   # race + tiers = model awak patun
         if o.name.split('.')[0] in ('Head', 'Head_Glow'): bpy.data.objects.remove(o)
     obs = [o for o in bpy.data.objects if o.type == 'MESH']; bpy.data.orphans_purge(do_recursive=True)
     print('TRIS', KEY, sum(len(o.data.polygons) for o in obs), {o.name: len(o.data.polygons) for o in obs})
-    TRY = 'CHECK' in sys.argv; zcheck(obs, stop=not TRY); hole = see_through(obs, groups=('Hull', 'Trim', 'Sea'), rays=60000)
+    TRY = 'CHECK' in sys.argv; zcheck(obs, stop=not TRY); hole = see_through(obs, groups=('Hull', 'Trim', 'Sea', 'Gear'), rays=60000)
     if hole and not TRY: sys.exit('GAGAL: ada bagian yang tembus pandang.')
     if not TRY: export(NAME); json.dump(s.slots, open(f'{OUT}/{NAME}_slots.json', 'w'))
     # pratinjau (tidak ikut diekspor)

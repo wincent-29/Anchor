@@ -1,4 +1,4 @@
--- Perakit kapal musuh bermodel (Skeleton & Drowned d1-d4, satu faksi per jalan): hasil insert_asset (mesh) -> ServerStorage.Assets.EnemyShips.<ShipId>.
+-- Perakit kapal musuh bermodel (Skeleton, Drowned, Pirate d1-d4, satu faksi per jalan): hasil insert_asset (mesh) -> ServerStorage.Assets.EnemyShips.<ShipId>.
 -- Jalankan di Studio mode Edit pada Main Game. Baris `local DATA = ...` ditambahkan di depan oleh
 -- `python assets/models/source/enemy_ship_luau.py <folder kerja> <Faksi>`; aset tiap tingkat dimasukkan ke Workspace bernama "ShipKit_d1", ...
 -- Bukan skrip game.
@@ -19,6 +19,10 @@ local CREW = {
 		Hands = { "Drowned", "DrownedHarpooner", "BarnacledDrowned", "BarnacledHarpooner" },
 		Captain = "AbyssalDrowned",
 	},
+	Pirate = {
+		Hands = { "Pirate", "PirateGunner", "Marauder", "MarauderGunner" },
+		Captain = "Corsair",
+	},
 }
 -- Tinggi badan & letak pusat HumanoidRootPart: sama dengan EnemiesConfig (Land.Height, LandSpawn.RigRootRatio).
 local HEIGHT = {
@@ -32,6 +36,11 @@ local HEIGHT = {
 	BarnacledDrowned = 5.5,
 	BarnacledHarpooner = 5.5,
 	AbyssalDrowned = 6.5,
+	Pirate = 5,
+	PirateGunner = 5,
+	Marauder = 5.5,
+	MarauderGunner = 5.5,
+	Corsair = 6.5,
 }
 local ROOT_RATIO = 0.58494
 local GLOW = {
@@ -40,6 +49,10 @@ local GLOW = {
 	Aura = { Material = Enum.Material.Neon, Color = Color3.fromRGB(18, 62, 84) },
 }
 local LIGHT_COLOR = Color3.fromRGB(90, 200, 255)
+-- Pengganti per faksi: Pirate manusia biasa, lentera & jendelanya api kuning hangat.
+local WARM = {
+	Pirate = { Glow = Color3.fromRGB(255, 170, 84), Light = Color3.fromRGB(255, 184, 110) },
+}
 -- Cahaya: jangkauan (studs) & terang per tingkat.
 local LIGHTS = {
 	Lantern = { d1 = { 12, 1 }, d2 = { 14, 1 }, d3 = { 18, 1 }, d4 = { 22, 1 } },
@@ -66,6 +79,7 @@ local surfaces = {} -- satu set tekstur (tanpa diubah, BUG-012) dipakai bersama 
 local report = {}
 for _, data in DATA do
 	local kit = assert(workspace:FindFirstChild("ShipKit_" .. data.tier), "ShipKit_" .. data.tier .. " belum ada")
+	local warm = WARM[data.faction]
 	local model = Instance.new("Model")
 	model.Name = data.id
 	local hull = Instance.new("Part")
@@ -106,7 +120,7 @@ for _, data in DATA do
 		part.CastShadow = not NO_SHADOW[name]
 		local glow = GLOW[group]
 		if glow then
-			part.Material, part.Color, part.CastShadow = glow.Material, glow.Color, false
+			part.Material, part.Color, part.CastShadow = glow.Material, warm and warm[group] or glow.Color, false
 		else
 			assert(surfaces[group], `tekstur {group} tidak ada`):Clone().Parent = part
 		end
@@ -127,7 +141,7 @@ for _, data in DATA do
 			local light = LIGHTS[name] and LIGHTS[name][data.tier]
 			if light then
 				local glow = Instance.new("PointLight")
-				glow.Color, glow.Range, glow.Brightness = LIGHT_COLOR, light[1], light[2]
+				glow.Color, glow.Range, glow.Brightness = warm and warm.Light or LIGHT_COLOR, light[1], light[2]
 				glow.Parent = attachment
 			end
 		end

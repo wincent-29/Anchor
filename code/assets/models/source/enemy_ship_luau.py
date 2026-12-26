@@ -1,5 +1,5 @@
 # Menyusun skrip perakit kapal musuh: data dari hasil ekspor + ../../generators/EnemyShips.luau.
-#   python enemy_ship_luau.py <folder kerja berisi <Faksi>Ship_d*.json (ukuran mesh)> <Skeleton|Drowned> > <hasil.luau>
+#   python enemy_ship_luau.py <folder kerja berisi <Faksi>Ship_d*.json (ukuran mesh)> <Skeleton|Drowned|Pirate> > <hasil.luau>
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 _t = open(f'{HERE}/skeleton_ship_shape.py', encoding='utf8').read(); exec(_t[_t.index('SPEC = '):_t.index('clamp = ')])   # tanpa mengimpor modulnya: ia butuh mathutils milik Blender

@@ -7,7 +7,7 @@
 --   Darat bermodel: cetakan ServerStorage.Assets.Enemies.<EnemyId> (perakit: assets/generators/EnemyRigs.luau) = badan R15
 --   ber-Motor6D + Model "Weapon"; tanpa "Body" (EnemyController memakai Highlight). Belum ada cetakan = greybox di atas.
 --   Kapal greybox: PrimaryPart "Hull" + Mast, Sail, Deck, Cannon (dilas, Massless). Kapal bermodel: cetakan
---   ServerStorage.Assets.EnemyShips.<ShipId> (perakit: assets/generators/EnemyShips.luau), Attachment "Muzzle" di Hull.
+--   ServerStorage.Assets.EnemyShips.<definition.Model atau ShipId> (perakit: assets/generators/EnemyShips.luau), Attachment "Muzzle" di Hull.
 
 local CollectionService = game:GetService("CollectionService")
 local PhysicsService = game:GetService("PhysicsService")
@@ -263,7 +263,7 @@ function EnemyFactory.ship(
 	maxHealth: number,
 	layer: number
 ): (Model, BasePart)
-	local template = findTemplate("EnemyShips", shipId)
+	local template = findTemplate("EnemyShips", definition.Model or shipId)
 	local model: Model
 	if template then
 		model = template:Clone()

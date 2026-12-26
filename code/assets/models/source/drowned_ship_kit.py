@@ -27,12 +27,6 @@ class Drown(Model):
         for i in range(8): a = math.pi * (1.08 + .84 * i / 8); b = a + math.pi * .84 / 8; quad(low(a, .74), low(b, .74), low(b, .96), low(a, .96), .44, 1)
         for d in (-1, 1): quad((d * .98, .06), (d * .56, -.20), (d * 1.0, -.44), (d * 1.0, -.44), .60, 1)
         for x, h in ((-.32, .30), (0, .44), (.32, .30)): q(x * .8 - .07, .60, x * .8 + .07, .66 + h, .56, 1, band=CORAL, g='Sea')
-    # ---- titik di kulit lambung: tepat pada muka bidang mesh, digeser sejauh o searah tegak lurusnya
-    def N(s, t, b, sd):
-        t = clamp(t); b = max(.03, min(b, .97)); p = V(s.P(min(t, .99), b, sd)); n = (V(s.P(min(t, .99) + .008, b, sd)) - p).cross(V(s.P(min(t, .99), b + .03, sd)) - p).normalized(); return n if n.x * sd > 0 else -n
-    def Q(s, t, b, sd, o=0.):
-        i = next((i for i in range(len(s.ts) - 2) if t <= s.ts[i + 1]), len(s.ts) - 2); a, c = s.ts[i], s.ts[i + 1]; j = max(0, min(int(b * NB), NB - 1)); f, g = (t - a) / (c - a), b * NB - j; P = lambda u, v: V(s.P(u, v / NB, sd))
-        return (P(a, j) * (1 - f) + P(c, j) * f) * (1 - g) + (P(a, j + 1) * (1 - f) + P(c, j + 1) * f) * g + (s.N(t, b, sd) * o if o else V((0, 0, 0)))
     def slime(s, k, y0, amp):   # lumut di garis air, tepi atasnya tidak rata; berhenti di bawah papan bolong
         for sd in (-1, 1):
             T = []; ph = k.r.uniform(0, 6)
@@ -91,12 +85,6 @@ class Drown(Model):
                 if len(pts) > 1: rope(k, pts, .07, 3)
         rope(k, [P(i / n, 1) for i in range(n + 1)], .12, 4); rope(k, [P(i / n, 0) + UP * .12 for i in range(n + 1)], .12, 4)
         for i in range(0, n + 1, 2 if n < 7 else 3): q = P(i / n, 1); cyl(k, q - UP * .5, q + UP * .5, [(0, 0), (.24, 0), (.46, .3), (.46, .7), (.24, 1), (0, 1)], CORALL, 'Sea', 8)
-    def anchor(s, k, c, a, sd):   # jangkar berkarat tergantung di haluan, bidangnya sejajar kulit lambung
-        o = s.Q(*c, sd, .95); n = s.N(*c, sd); z = V((0, 1, 0)).cross(n).normalized(); u = n.cross(z).normalized(); u = u if u.y > 0 else -u; q = lambda x, y: o + z * x * a + u * y * a
-        sweep(k, [q(0, 1.95), q(0, -1.75)], .44 * a, .44 * a, RUST, 'Trim', side=z); sweep(k, [q(-1.2, 1.25), q(1.2, 1.25)], .82 * a, .56 * a, FRAME, side=n)
-        sweep(k, [q(1.75 * math.sin(g), -.3 - 1.55 * math.cos(g)) for g in [-1.25 + 2.5 * i / 10 for i in range(11)]], .54 * a, .46 * a, RUST, 'Trim', side=n)
-        for g in (-1, 1): e = q(g * 1.66, -.72); d = z * g * .30 + u * .95; sweep(k, [e - d * .75 * a, e + d * .15 * a, e + d * .95 * a], 1.05 * a, .3 * a, RUST, 'Trim', side=n, scale=[.75, 1, .12], ch=.06)
-        rope(k, [q(.40 * math.cos(g), 2.28 + .40 * math.sin(g)) for g in [i * math.pi / 4 for i in range(9)]], .11 * a, 5); rope(k, [q(0, 2.6), s.Q(c[0], 1.04, sd, .42), s.Q(c[0], 1.05, sd, -.8)], .13, 5)
     # ---- d3: sirip
     def fan(s, k, rg, o, a0, a1, ls, belly):   # layar sirip: jari-jari menjari dari pangkal tiang; sudut dihitung dari tegak ke belakang
         o = V(o); n = len(ls) - 1; per = 4; nx, ny = n * per, 9
@@ -116,26 +104,10 @@ class Drown(Model):
             for i, t in enumerate(T):
                 r = r0 + (r1 - r0) * i / (len(T) - 1); q = s.Q(t, b(i), sd); n = s.N(t, b(i), sd); cyl(k, q - n * .1, q + n * .34, [(r * 1.55, 0), (r * 1.35, 1), (r * .95, 1), (r * .95, .4)], ABYSS, 'Sea', 8); cyl(k, q, q + n * .30, [(r * .97, .5), (r * .6, 1), (0, 1)], 0, 'Core', 8)
     # ---- d3: kepala ikan laut dalam. Separuh belakangnya terbenam di haluan
-    def embed(s, k, tmp):   # pindahkan muka dari `tmp`; yang sudah di dalam lambung dibuang supaya tidak muncul di geladak depan
-        for g, fs in tmp.f.items():
-            for pts, uv, sm in fs:
-                Z = [s.skin(p.x, p.y) for p in pts]
-                if all(p.z > z + .1 for p, z in zip(pts, Z)): continue
-                k.f[g].append(([V((p.x, p.y, min(p.z, z + .5))) for p, z in zip(pts, Z)], uv, sm))
     def angler(s, k, y, c):
         tmp = SK('tmp', 5); o = s.stem(y, -.35 * c)
-        def shell(at, R, th0, th1, tilt, band, g='Sea', nt=7, np_=20, flip=1):
-            at = V(at); ca, sa = math.cos(math.radians(tilt)), math.sin(math.radians(tilt))
-            def f(th, ph, e=1.): a, p = math.radians(th), math.radians(ph); X_, Y, Z = R[0] * e * math.sin(a) * math.sin(p), R[1] * e * math.cos(a), -R[2] * e * math.sin(a) * math.cos(p); return at + V((X_, Y * ca + Z * sa, Z * ca - Y * sa))
-            for i in range(nt):
-                for j in range(np_):
-                    P = [f(th0 + (th1 - th0) * a / nt, 360 * b / np_) for a, b in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))]; m = sum(P, V((0, 0, 0))) / 4
-                    if (P[0] - P[3]).length < 1e-4: P = P[:3]
-                    elif (P[1] - P[2]).length < 1e-4: P = [P[0], P[1], P[3]]
-                    tmp.face(g, P, [tmp.uv(g, (j + (a in (2, 3))) * .55, (i + (a in (1, 2))) / nt, band) for a in range(len(P))], (m - at) * flip, True)
-            return f
-        up, dn = (1.12 * c, 1.05 * c, 1.5 * c), (1.14 * c, .80 * c, 1.56 * c); od = o + V((0, -.40 * c, -.10 * c)); g = shell(o, up, 0, 92, 14, ABYSS); j = shell(od, dn, 97, 180, -12, ABYSS, nt=5); e = .84
-        gi = shell(o, tuple(r * e for r in up), 40, 92, 14, VOID, 'Trim', 3, 20, -1); ji = shell(od, tuple(r * e for r in dn), 97, 150, -12, VOID, 'Trim', 3, 20, -1); shell(o + V((0, -.12 * c, .35 * c)), (.80 * c, .60 * c, .95 * c), 0, 180, 0, VOID, 'Trim', 5, 12)
+        up, dn = (1.12 * c, 1.05 * c, 1.5 * c), (1.14 * c, .80 * c, 1.56 * c); od = o + V((0, -.40 * c, -.10 * c)); g = shell(tmp, o, up, 0, 92, 14, ABYSS, 'Sea'); j = shell(tmp, od, dn, 97, 180, -12, ABYSS, 'Sea', nt=5); e = .84
+        gi = shell(tmp, o, tuple(r * e for r in up), 40, 92, 14, VOID, 'Trim', 3, 20, -1); ji = shell(tmp, od, tuple(r * e for r in dn), 97, 150, -12, VOID, 'Trim', 3, 20, -1); shell(tmp, o + V((0, -.12 * c, .35 * c)), (.80 * c, .60 * c, .95 * c), 0, 180, 0, VOID, 'Trim', 5, 12)
         for f, fi, th in ((g, gi, 92), (j, ji, 97)):   # bibir tebal
             sweep(tmp, [(f(th, p) + fi(th, p)) / 2 for p in range(-110, 111, 11)], .17 * c, .13 * c, ABYSSL, 'Sea', ch=.03 * c)
         for i in range(-5, 6):   # gigi panjang tidak seragam

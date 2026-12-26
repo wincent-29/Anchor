@@ -1,6 +1,6 @@
 # Session Brief — Tour Guide untuk Agen Berikutnya
 
-> **Ditulis ulang:** 2026-12-25. Dimuat di setiap sesi, jadi **maksimal ±6 KB**. Detail sistem & jebakan: [[System_Notes]] (cari, jangan baca utuh). Modul siap pakai: [[Code_Map]]. Riwayat: [[Changelog]].
+> **Ditulis ulang:** 2026-12-26. Dimuat di setiap sesi, jadi **maksimal ±6 KB**. Detail sistem & jebakan: [[System_Notes]] (cari, jangan baca utuh). Modul siap pakai: [[Code_Map]]. Riwayat: [[Changelog]].
 
 ## 1. Game Ini Apa
 Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar dengan satu kapal menaklukkan lautan hexagonal berlapis sambil mempertahankan Fortress sampai **Final Siege**. Arsitektur **2-Place**: **Lobby** (16 pemain) → **Main Game** (private server per kru). Indeks GDD: [[00_Start_Here]].
@@ -8,7 +8,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 ## 2. Posisi Sekarang
 > Ringkasan. Rincian, angka, dan keputusan user per bidang: [[System_Notes]] 7.1 (cari nama bidangnya, **wajib dibaca sebelum mengerjakan bidang itu**).
 
-- **Musuh:** The Fog (Skeleton, Drowned) = musuh utama, Raiders (Pirate) = perampok. 3 fase: model → algoritma → animasi. **Model fase 1 ketiga faksi sudah disetujui user (2026-12-26) & terpasang di Main Game:** Pirate rev 5 (blocky *Arcane Odyssey*, 2,5–6,9 ribu tris), Drowned rev 2 (blocky *Arcane Odyssey*, 2,4–4,3 ribu tris), dan Skeleton rev 1 (dipertahankan atas keputusan user). Pirate & Drowned memakai `SurfaceAppearance` bawaan `.glb` murni (`ColorMap = nil` di `EnemyRigs.luau`, bebas error `TexturePack` / [[Bugs]] BUG-012). Yang ranged belum menembak / melempar, semua belum beranimasi. Lihat: `F2` → `ENEMIES` → `Enemy Gallery`. [[World_and_Enemies]] 4.2.
+- **Musuh:** The Fog (Skeleton, Drowned) = musuh utama, Raiders (Pirate) = perampok. 3 fase: model → algoritma → animasi. **Model fase 1 ketiga faksi disetujui user (2026-12-26) & terpasang di Main Game:** Pirate rev 5 & Drowned rev 2 (blocky *Arcane Odyssey*), Skeleton rev 1. Yang ranged belum menembak / melempar, semua belum beranimasi. Lihat: `F2` → `ENEMIES` → `Enemy Gallery`. [[World_and_Enemies]] 4.2.
 - **Pulau:** 6 Tipe 1 bermodel; Tipe 2: Shipbreaker Yard rev 3, Lighthouse Point rev 3, Raider Outpost rev 5. **Semuanya menunggu penilaian user.** Corsair's Hollow = referensi, hanya di showcase. Aturan: [[Island_SOP]] (gaya Lobby, pantai pasir, tanpa depan & belakang, undakan alami, tanjakan berbentuk bukit, Tipe 2 tanpa kemewahan). Misi & guard belum ada kodenya: [[Island_Quests]].
 - **Senjata & animasi:** tool batch 1 (5 senjata) terpasang, menunggu penilaian user; 20 tool sisanya ditahan. **Boarding Axe baru: gambar pose menunggu persetujuan user**, belum di game. 7 skill masih jongkok, tunggu keputusan user. Mulai dari [[Animation_VFX_SFX_Workflow]] 0 & [[Combat_Feel_Rules]]: serangan selalu tegak, senjata berat dua tangan, badan memimpin, lengan/kaki boleh lepas.
 - **AI combat berkelompok:** rancangan siap ([[Dynamic_Algorithms]] 4.23), belum ada kode.
@@ -23,7 +23,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 
 1. **Fase 2 ketiga spesies musuh (model fase 1 sudah disetujui):** tembakan & lemparan harpun, serangan khusus d3 & d4, jarak & tempo per tingkat. Kirim pendekatan dulu. Lalu fase 3 (animasi) dan penempatan di pulau.
 2. **Penilaian user atas rev 3 Shipbreaker Yard & Lighthouse Point**, lalu hapus versi lamanya (`*OldPlan`, `_Old`).
-3. **Kapal musuh (3 faksi; tingkat d1–d4 = 1–4 tiang):** kapal Skeleton d1–d4 rev 3 (lambung lebar & panjang) **terpasang di Main Game, menunggu penilaian user** (`F2` → `ENEMY SHIPS`). Lalu sketsa Drowned & Pirate ([[World_and_Enemies]] 4.3). Gambar baru user `ref_kapal*` belum dilihat & belum di-commit.
+3. **Kapal musuh Drowned, lalu Pirate (d1–d4 = 1–4 tiang):** kapal Skeleton selesai (rev 3, diterima user) & terpasang (`F2` → `ENEMY SHIPS`). **Ukurannya sama untuk semua faksi** (tabel di [[World_and_Enemies]] 4.3). Mulai dari sketsa; langkah: [[System_Notes]] 7.1 "Kapal musuh". Gambar user `ref_kapal*` & `ref_image(4)` belum dilihat (izin) & belum di-commit: minta dikirim lewat chat.
 4. **Raider Outpost** sesuai penilaian user, lalu Abandoned Harbor. Misi pulau di sesi terpisah.
 5. **Tahap 2 Fortress (disetujui):** guard, hive mind, pendaratan musuh saat wave.
 - **INGATKAN USER saat membahas tools:** lanjutkan perombakan tier senjata.

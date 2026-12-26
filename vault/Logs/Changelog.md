@@ -5,10 +5,11 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
-## 2026-12-26 — Kapal Pirate d1–d4 Bermodel & Terpasang di Main Game (Rev 1)
+## 2026-12-26 — Kapal Pirate d1–d4 Bermodel & Terpasang di Main Game (Rev 2)
 - **Tipe:** model 3D + Config + kode kecil (baru: `PirateShip_d1..d4.{blend,glb}`, `source/pirate_ship{,_kit,_tex}.py`, `source/enemy_ship_tex_kit.py`, `textures_pirate_ship/`; diubah: `EnemiesConfig`, `EnemyFactory`, `generators/EnemyShips.luau`, `source/{skeleton_ship_kit,drowned_ship_kit,drowned_ship_tex,enemy_ship_finish,enemy_ship_preview}.py`). ID aset: [[Asset_Pipeline]].
 - **Keputusan user:** sketsa disetujui; gagah & seram tanpa kemewahan; **tanpa meriam di kepala haluan** (d4 = banteng menggeram bercincin hidung). Rincian: [[World_and_Enemies]] 4.3.
-- **Isi *(AI)*:** 17,5 / 28,5 / 30,9 / 41,5 ribu segitiga; HP & meriam sama dengan faksi lain, tetapi paling cepat dan menembak dari jarak terjauh. Brigantine muncul mulai Layer 3, Galleon Layer 4, Man o' War hanya lewat panel DEV. `PirateSloop` & `RaiderSloop` greybox diganti model; `RaiderSloop` meminjam cetakan lewat bidang Config baru `Model`, damage 1 × 35 → 2 × 18.
+- **Rev 2 (user: "hullnya biasa aja", tanpa besi atau bahan lain):** pelat besi & pancang d4 serta kulit berpaku & mata kapak d2 dilepas; d2 berhaluan kayu seperti d1. Cek ulang: 0 permukaan bertumpuk, d2 & d4 mengapung dan tampil benar di Play.
+- **Isi *(AI)*:** 17,5 / 26,3 / 30,9 / 36,6 ribu segitiga; HP & meriam sama dengan faksi lain, tetapi paling cepat dan menembak dari jarak terjauh. Brigantine muncul mulai Layer 3, Galleon Layer 4, Man o' War hanya lewat panel DEV. `PirateSloop` & `RaiderSloop` greybox diganti model; `RaiderSloop` meminjam cetakan lewat bidang Config baru `Model`, damage 1 × 35 → 2 × 18.
 - **Teruji (Blender):** 0 permukaan bertumpuk; pemeriksa lubang lolos; 8 kapal Skeleton & Drowned keluar identik byte demi byte. **Teruji (Play 1 pemain, Easy):** keempatnya mengapung, mengejar sesuai kecepatan Config, dan tenggelam bersih; salvo Brigantine + Galleon menurunkan HP kapal pemain 1.192 → 302 dalam ±40 detik; Raider Sloop muncul bermodel. **Belum:** wave penuh, Layer 4 di laut, pertempuran dengan meriam pemain, HP, 2+ pemain.
 
 ## 2026-12-26 — Kapal Drowned d1–d4 Bermodel & Terpasang di Main Game (Rev 1)

@@ -1,6 +1,6 @@
-# Kit model kapal Pirate: tambalan layar, cat terkelupas, pelat besi & kulit berpaku, kait serbu, papan penyeberangan, mata kapak, burung pemangsa, banteng, bendera rampasan.
+# Kit model kapal Pirate: tambalan layar, cat terkelupas, kait serbu, papan penyeberangan, burung pemangsa, banteng, bendera rampasan.
 # Lambung, geladak, tiang, layar, meriam, & jangkar memakai skeleton_ship_kit.py. Dipakai pirate_ship.py.
-# Arahan user: gagah & seram, tanpa kemewahan (tanpa emas, kuningan, ukiran). Bahan tambahan: Gear = PiShipGear.
+# Arahan user: gagah & seram, tanpa kemewahan (tanpa emas, kuningan, ukiran); lambung kayu biasa, tanpa pelat besi atau lapisan bahan lain. Bahan tambahan: Gear = PiShipGear.
 import common
 common.SHIP_TEX = ('PiShipWood', 'PiShipTrim')
 from skeleton_ship_kit import *
@@ -59,16 +59,6 @@ class Pirate(Model):
                 T = sorted({a, b} | {t for t in s.ts if a + .001 < t < b - .001}); T = sorted(set(T) | {(p + q) / 2 for p, q in zip(T, T[1:])}); R = 3; at = lambda t, f: s.Q(t, s.b(t, s.top(t) - d1 + (d1 - d0) * f), sd, .15)
                 for p, q in zip(T, T[1:]):
                     for r in range(R): k.face('Gear', [at(p, r / R), at(q, r / R), at(q, (r + 1) / R), at(p, (r + 1) / R)], [k.uv('Gear', s.z(t), .04 + .92 * f, PAINT) for t, f in ((p, r / R), (q, r / R), (q, (r + 1) / R), (p, (r + 1) / R))], s.N((p + q) / 2, s.b(p, s.top(p) - d0), sd), True)
-    def plate(s, k, sd, t0, t1, b0, b1, out, band, g, wav=0., step=1.7, nu=6, nv=4, rv=.2):   # lempeng tebal mengikuti kulit lambung + paku di tepinya
-        ph = k.r.uniform(0, 6); lo = lambda u: b0 + wav * abs(math.sin(ph + u * 5)); at = lambda u, v, o=out: s.Q(t0 + (t1 - t0) * u, lo(u) + (b1 - lo(u)) * v, sd, o); nn = s.N((t0 + t1) / 2, (b0 + b1) / 2, sd); W, H = (t1 - t0) * s.L, (b1 - b0) * (s.top(t0) - s.keel(t0)); u0 = k.r.uniform(0, 6); U = lambda i, j: k.uv(g, u0 + W * i / nu, .05 + .9 * j / nv, band)
-        grid(k, lambda i, j: at(i / nu, j / nv), nu, nv, band, g, nn, U); E = [(i, 0) for i in range(nu)] + [(nu, j) for j in range(nv)] + [(nu - i, nv) for i in range(nu)] + [(0, nv - j) for j in range(nv)]; m = at(.5, .5)
-        for p, q in zip(E, E[1:] + E[:1]): A, B = [(x / nu, y / nv) for x, y in (p, q)]; k.face(g, [at(*A), at(*B), at(*B, -.05), at(*A, -.05)], [k.uv(g, x, y, band) for x, y in ((0, .3), (1, .3), (1, .6), (0, .6))], (at(*A) + at(*B)) / 2 - m)
-        if rv:
-            c, q = max(2, round(W / step)), max(1, round(H / step))
-            for u, v in {(round((i + .5) / c, 3), f) for i in range(c) for f in (.12, .88)} | {(f, round((j + .5) / q, 3)) for j in range(q) for f in (.07, .93)}: rivet(k, at(u, v), s.N(t0 + (t1 - t0) * u, lo(u) + (b1 - lo(u)) * v, sd), rv)
-    def stakes(s, k, T, b, l, w):   # pancang runcing penolak penyerbu
-        for t in T:
-            for g in (-1, 1): p = s.Q(t, b, g, -.5); d = V((g, .42, -.30)).normalized(); cyl(k, p, p + d * l * .74, [(w, 0), (w * .86, 1), (0, 1)], LIGHT2, n=7); cyl(k, p + d * l * .66, p + d * l * 1.06, [(0, 0), (w * 1.2, 0), (w * 1.02, .3), (0, 1)], IRON, 'Trim', 7, False)
     def grapple(s, k, sd, t, drop, c=1.):   # kait serbu tergantung di pagar + gulungan talinya
         y = s.top(t) - drop; P = [s.Q(t, 1.04, sd, -.75) + UP * .22, s.Q(t, 1.03, sd, .50) + UP * .12]; n = 5; P += [s.Q(t, s.b(t, s.top(t) - drop * i / n), sd, .62) for i in range(1, n + 1)]; rope(k, P, .11 * c, 4); e = P[-1]
         cyl(k, e + UP * .3 * c, e - UP * 1.5 * c, [(0, 0), (.16 * c, 0), (.27 * c, .15), (.2 * c, 1), (0, 1)], STEEL, 'Gear', 7); o = e - UP * 1.4 * c
@@ -81,20 +71,6 @@ class Pirate(Model):
         for u in (.06, .28, .5, .72, .94): sweep(k, [at(u, -.05, .26), at(u, .5, .26), at(u, 1.05, .26)], .42, .30, FRAME2, side=(0, 0, 1), ch=.05)
         for v in (.17, .83): p = at(0, v, .05); a = V((sd, 0, 0)); tube(k, [p + V((0, 0, .62)), p - V((0, 0, .5)), p - V((0, 0, 1.4)) + a * .35, p - V((0, 0, 1.75)) + a * 1.05, p - V((0, 0, 1.6)) + a * 1.75], [.23, .25, .23, .17, .02], IRON, 'Trim', side=UP)
         for u in (.17, .83): rope(k, [at(u, -.12, -.1), at(u, -.1, .5), at(u, .5, .56), at(u, 1.08, .5), s.Q(t0 + (t1 - t0) * u, .985, sd, .45), s.Q(t0 + (t1 - t0) * u, 1.02, sd, -.2) + UP * .1], .11, 4)
-    def cutter(s, k, y0, y1, c):   # mata kapak besi di linggi (seperti kapak Marauder)
-        ym, h = (y0 + y1) / 2, (y1 - y0) / 2; zm = s.stem(ym).z; f = lambda z, y: (ym + y * h, zm - z * c); E = [f(2.5, 1.18), f(3.05, .62), f(3.25, 0), f(3.0, -.62), f(2.3, -1.12)]; I = [(y + (ym - y) * .10, z + .85 * c) for y, z in E]
-        slab(k, [(y1, s.stem(y1).z + .4), f(1.1, .80)] + [(y, z - .12) for y, z in I] + [f(.95, -.80), (y0, s.stem(y0).z + .4)], .78, IRON, 'Trim')
-        T = lambda p, x: V((x, p[0], p[1])); L = 0
-        for i in range(4):
-            d = math.dist(E[i], E[i + 1])
-            for g in (-1, 1): k.face('Gear', [T(I[i], g * .54), T(I[i + 1], g * .54), T(E[i + 1], g * .05), T(E[i], g * .05)], [k.uv('Gear', *u, STEEL) for u in ((L, .1), (L + d, .1), (L + d, .9), (L, .9))], V((g, 0, 0)))
-            k.face('Gear', [T(E[i], -.05), T(E[i + 1], -.05), T(E[i + 1], .05), T(E[i], .05)], [k.uv('Gear', *u, STEEL) for u in ((L, .8), (L + d, .8), (L + d, .9), (L, .9))], V((0, 0, -1))); k.face('Gear', [T(I[i], -.54), T(I[i + 1], -.54), T(I[i + 1], .54), T(I[i], .54)], [k.uv('Gear', *u, STEEL) for u in ((L, .1), (L + d, .1), (L + d, .3), (L, .3))], V((0, 0, 1))); L += d
-        for i, d in ((0, UP), (4, -UP)): k.face('Gear', [T(I[i], -.54), T(I[i], .54), T(E[i], .05), T(E[i], -.05)], [k.uv('Gear', *u, STEEL) for u in ((0, .1), (1, .1), (1, .9), (0, .9))], d)
-        for y in (.24, -.52):   # pengikat besi memeluk haluan
-            yy = ym + y * h
-            for g in (-1, 1):
-                sweep(k, [V((g * .46, yy, s.stem(yy).z - .9 * c)), V((g * .62, yy, s.stem(yy, .15).z))] + [s.Q(t, s.b(t, yy), g, .22) for t in (.018, .03, .045, .06, .073, .085)], .84, .34, IRON, 'Trim', side=UP, ch=.07)
-                for p, n in ((V((g * .60, yy, s.stem(yy).z - .5 * c)), V((g, 0, 0))), (s.Q(.03, s.b(.03, yy), g, .36), s.N(.03, s.b(.03, yy), g)), (s.Q(.072, s.b(.072, yy), g, .38), s.N(.072, s.b(.072, yy), g))): rivet(k, p, n, .24)
     # ---- kepala haluan
     def raptor(s, k, y, c):   # burung pemangsa hitam: separuh belakang terbenam di haluan, paruh besi terbuka
         m = SK('tmp', 5); o = s.stem(y, -.30 * c); q = lambda x, h, z: o + V((x, h, -z)) * c; g = shell(m, o, (.98 * c, 1. * c, 1.35 * c), 0, 180, 8, FEATHER, 'Gear', 9, 18)

@@ -15,13 +15,12 @@ if KEY == 'A':   # Deckhand: polos, penuh tambalan
     barrel_(hu, 3.4, s.D, s.z(.29), .85); barrel_(hu, 3.7, s.D, s.z(.345), .85); crate_(hu, -3.5, s.D, s.z(.30), 1.); crate_(hu, -3.4, s.D, s.z(.365), .8)
     s.patches = 1; s.square(sa, rg, .42, 26, 5.2, 7.5, 10, 1.3, .2, 0); s.patches = 3; s.square(sa, rg, .42, 20, 9.6, 10.5, 12.5, 2.2, holes=1); s.patches = 1; s.side(sa, rg, (0, 18.6, z + .8), (0, s.D + 5.4, z + .8), (1.2, 23.6, z + 8.6), (2.2, s.D + 6.6, z + 13.6), 1.7, holes=0, spar=True); s.jibs(sa, rg, .42, (22,), 2.2)
     s.slots['Crew'] = [(-1.2, s.D, s.z(.83), 0), (1.7, s.D, s.z(.17), 20)]
-if KEY == 'C':   # Marauder: mata kapak, kulit berpaku, kait serbu
+if KEY == 'C':   # Marauder: kait serbu & papan penyeberangan
     s = Pirate('C', {}, 2.0, 40); s.mh = {.30: 39, .62: 40}; z = s.z(.62); y = s.z(.30); tiers = (2, 1, 1)
     s.hull(hu); s.deck(hu, s.D, .008, s.tq + .02); s.deck(hu, s.QD, s.tq, 1); s.bulkhead(hu); s.window(hu, 9.2, 12.5, .66, 5); s.hatch(hu, .46, 3.4, 3.4); s.wheel(hu, .88); s.patch(hu, -1, .50, 1.4, 2, 2.4)
     for t in (.42, .545, .67): s.port(hu, ca, t, s.D + .86, .9)
-    s.paintband(ar); s.cutter(ar, 1.9, 8.3, 1.5)
+    s.paintband(ar); s.beak(hu, .95, False)
     for g in (-1, 1):
-        for i, (a, b) in enumerate(((.235, .335), (.145, .25), (.05, .16))): s.plate(ar, g, a, b, .60 - .02 * i, .955 + .017 * i, .46 + .20 * i, HIDE, 'Gear', .07, 1.9)
         for t, l in ((.365, 4.2), (.482, 5.2), (.61, 4.6)): s.grapple(ar, g, t, l, 1.05)
         s.gangway(ar, g, .755, .955, .72, 2.6)
     s.mast(rg, .30, 39, .82); s.mast(rg, .62, 40, .82); s.nest(rg, .62, 28.2, 1.5); s.bowsprit(rg, 13, 5.4, 1.05); s.shroud(rg, .30, 27, .03); s.shroud(rg, .62, 28, .026); s.flag(sa, .62, 37.2, .95); s.flag(sa, .30, 36.2, .8); s.lantern(hu, 1.)
@@ -39,15 +38,12 @@ if KEY == 'G':   # Corsair: burung pemangsa hitam bersayap, tiang haluan berujun
     for t, top, q in ((.25, 43.4, .92), (.51, 48, 1.)): s.square(sa, rg, t, top, 6 * q, 9.5 * q, 12 * q, 1.4, .2, 0); s.square(sa, rg, t, top - 7.4 * q, 9.5 * q, 13 * q, 16 * q, 2.2, holes=1); s.patches = 1; s.square(sa, rg, t, top - 18.6 * q, 12.5 * q, 17 * q, 19.5 * q, 2.9, holes=1); s.patches = 0
     s.square(sa, rg, .79, 39.6, 7, 9, 11.5, 1.5, .2, 0); s.patches = 1; s.side(sa, rg, (0, 30.4, z + 1.05), (0, s.QD + 5.6, z + 1.05), (1.4, 36.5, z + 11.5), (2.8, s.QD + 7, z + 18.5), 2.2, holes=1, spar=True); s.patches = 0; s.jibs(sa, rg, .25, (39, 32, 25), 3.2); s.side(sa, rg, (0, 34, z - 1.1), (0, 19.5, y + 3), (0, 33.6, z - .9), (1.8, 20, z - 2), 1.8)
     s.slots['Crew'] = [(-1.8, s.QD, s.z(.875), 0), (3.9, s.D, s.z(.17), 20), (-4.2, s.D, s.z(.33), -30), (4.2, s.D, s.z(.60), 90)]
-if KEY == 'M':   # Broadside Captain: banteng, haluan berlapis besi, pancang, bendera rampasan
+if KEY == 'M':   # Broadside Captain: banteng, bendera rampasan
     s = Pirate('M', {}, 4.4, 48); s.mh = {.21: 56, .43: 63, .65: 57, .85: 41}; z, y = s.z(.85), s.z(.65); tiers = (3, 1, 2, 1, 2, 1)
     s.hull(hu); s.deck(hu, s.D, .008, s.tq + .02); s.deck(hu, s.QD, s.tq, 1); s.bulkhead(hu); s.window(hu, 16.6, 23.2, .70, 7); s.hatch(hu, .32, 5, 5); s.hatch(hu, .54, 5, 5); s.wheel(hu, .925, 1.2); s.patch(hu, 1, .50, 1.6, 3, 3.2); s.patch(hu, -1, .53, 1.6, 3, 3.2)
     for t in (.60, .665, .73, .795): s.port(hu, ca, t, s.D - 4.6, 1.02)
     for t in (.632, .697, .762): s.port(hu, ca, t, s.D - 1.2, .92)
-    s.paintband(ar, .27); s.bull(ar, 10.4, 4.1); s.stakes(ar, (.385, .43, .475, .52, .565), .74, 6.6, .62)
-    for g in (-1, 1):   # tiga baris pelat, tepi belakangnya tidak rata
-        for i, (b0, b1, T) in enumerate(((.80, .975, (.035, .12, .215, .30)), (.60, .785, (.035, .11, .19, .275, .35)), (.40, .585, (.05, .13, .22, .30)))):
-            for a, b in zip(T, T[1:]): s.plate(ar, g, a + .002, b - .002, b0, b1, .48 + .12 * (i % 2), IRON, 'Trim', 0, 2.3, rv=.24)
+    s.paintband(ar); s.bull(ar, 10.4, 4.1)
     s.mast(rg, .21, 56, 1.2); s.mast(rg, .43, 63, 1.35); s.mast(rg, .65, 57, 1.2); s.mast(rg, .85, 41, .95); s.nest(rg, .43, 37.4, 2.2); s.nest(rg, .21, 32.4, 1.9); s.bowsprit(rg, 22, 9, 1.65); s.lantern(hu, 1.7)
     for t, h, d in ((.21, 40, .02), (.43, 45, .02), (.65, 41, .017), (.85, 34, .016)): s.shroud(rg, t, h, d)
     s.flag(sa, .43, 59.4, 1.5); s.flag(sa, .21, 52.8, 1.2); s.flag(sa, .65, 53.8, 1.2)

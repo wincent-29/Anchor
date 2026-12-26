@@ -18,7 +18,7 @@ if KEY == 'A':
     s.slots['Crew'] = [(-1.2, s.D, s.z(.86), 0), (1.7, s.D, s.z(.17), 20)]
 if KEY == 'C':
     s = Model('C', {1: [(6, .51, .56), (7, .48, .60), (8, .50, .57)], -1: [(7, .52, .62), (8, .50, .58)]}, 2.0, 40); s.mh = {.30: 39, .62: 40}; z = s.z(.62)
-    s.hull(hu); s.deck(hu, s.D, .008, s.tq + .02); s.deck(hu, s.QD, s.tq, 1); s.bulkhead(hu); s.window(hu, 9.2, 12.5, .66, 5); s.hatch(hu, .46, 3.4, 3.4); s.wheel(hu, .88); s.patch(hu, 1, .82, 3.2, 2, 2.4); s.patch(hu, -1, .36, 1.4, 2, 2.2)
+    s.hull(hu); s.deck(hu, s.D, .008, s.tq + .02); s.deck(hu, s.QD, s.tq, 1); s.bulkhead(hu); s.window(hu, 9.2, 12.5, .66, 5); s.hatch(hu, .46, 3.4, 3.4); s.wheel(hu, .88); s.patch(hu, 1, .82, 3.2, 2, 2.4); s.patch(hu, -1, .39, 1.4, 2, 2.2)
     for t in (.42, .545, .67): s.port(hu, ca, t, s.D + .86, .9)
     for sd, T in ((1, (.51, .55, .59)), (-1, (.53, .57, .61))):
         for t in T: s.rib(bo, t, sd, .34, .5, 0, -1.1, .60, BONED)
@@ -37,7 +37,7 @@ if KEY == 'G':
         s.core(bo, sd, .367, 1., .52, 'Aura', 5)
         s.slots['Core'].append((sd * (s.P(.367, .5, 1)[0] - 1.), 2., s.z(.367)))
     s.mast(rg, .25, 47, 1.02); s.mast(rg, .51, 52, 1.12); s.mast(rg, .79, 43, .9); s.nest(rg, .51, 30.6, 1.9); s.bowsprit(rg, 17, 7., 1.35)
-    y = s.nose.y - 4.; at = s.stem(y, .05); figurehead(bo, 1, at, 4.6, -14); s.neck(bo, 1.05, s.keel(0) + .5, y - .7); y = s.z(.51)
+    y = s.nose.y - 4.7; at = s.stem(y, .05); figurehead(bo, s, 1, at, 5.7, -14); s.neck(bo, 1.28, s.keel(0) + .5, y - .7); y = s.z(.51)
     for t, h, d in ((.25, 33, .024), (.51, 36, .024), (.79, 31, .02)): s.shroud(rg, t, h, d)
     s.flag(sa, .51, 49, 1.2); s.flag(sa, .25, 44.2, 1.); s.flag(sa, .79, 40.4, .9)
     for t, top, q in ((.25, 43.4, .92), (.51, 48, 1.)): s.square(sa, rg, t, top, 6 * q, 9.5 * q, 12 * q, 1.4, .28, 1); s.square(sa, rg, t, top - 7.4 * q, 9.5 * q, 13 * q, 16 * q, 2.2); s.square(sa, rg, t, top - 18.6 * q, 12.5 * q, 17 * q, 19.5 * q, 2.9, holes=3)
@@ -54,7 +54,7 @@ if KEY == 'M':
         s.core(bo, sd, .405, .9, 1.12, 'Core', 7)
         s.slots['Core'].append((sd * (s.P(.40, .5, 1)[0] - 1.2), 4., s.z(.40)))
     s.mast(rg, .21, 56, 1.2); s.mast(rg, .43, 63, 1.35); s.mast(rg, .65, 57, 1.2); s.mast(rg, .85, 41, .95, True); s.nest(rg, .43, 37.4, 2.2); s.nest(rg, .21, 32.4, 1.9); s.bowsprit(rg, 22, 9, 1.65)
-    y = s.nose.y - 5.4; at = s.stem(y, .05); figurehead(bo, 1, at, 6.2, -14); s.neck(bo, 1.4, s.keel(0) + .6, y - 1.3); y = s.z(.65)
+    y = s.nose.y - 6.6; at = s.stem(y, .05); figurehead(bo, s, 1, at, 6.9, -14); s.neck(bo, 1.75, s.keel(0) + .6, y - 2.1); y = s.z(.65)
     for t, h, d in ((.21, 40, .02), (.43, 45, .02), (.65, 41, .017), (.85, 34, .016)): s.shroud(rg, t, h, d)
     s.flag(sa, .43, 59.4, 1.5); s.flag(sa, .21, 52.8, 1.2); s.flag(sa, .65, 53.8, 1.2)
     for t, top, q in ((.21, 52, 1.), (.43, 58.6, 1.12), (.65, 53, 1.)): s.square(sa, rg, t, top, 6.6 * q, 10 * q, 13 * q, 1.6, .28, 1); s.square(sa, rg, t, top - 8 * q, 10.4 * q, 14 * q, 17 * q, 2.4); s.square(sa, rg, t, top - 20.4 * q, (13.4 if t < .6 else 10) * q, 18 * q, 20.5 * q, 3.2, holes=2, emblem=t == .43)
@@ -79,7 +79,7 @@ def crew(n, at, ry):
         if o and o.type == 'MESH': o.matrix_world = Matrix.Translation((at[0], -at[2], at[1])) @ Matrix.Rotation(math.radians(ry), 4, 'Z') @ o.matrix_world; bpy.context.scene.collection.objects.link(o)
 for i, c in enumerate(s.slots['Crew']): crew(3 if i == 0 and KEY != 'A' else 2 if i % 2 and KEY in 'GM' else 1, c, -c[3])
 q = s.L / 48; h = max(s.mh.values()) / 2 - 2
-V_ = dict(hero=((60 * q, 15 * q, -66 * q), (0, h - 1, -10 * q), 38, (1500, 1250)), side=((150 * q, h + 3, -3 * q), (0, h, -4 * q), 62, (1600, 1200)), back=((44 * q, 17 * q, 74 * q), (0, h - 2, 1 * q), 44, (1400, 1200)), bow=((22 * q, 9 * q, -52 * q), (0, 6 * q, -24 * q), 50, (1200, 900)), stern=((12 * q, 11 * q, 60 * q), (0, 8 * q, 22 * q), 52, (1200, 900)), deck=((26 * q, 26 * q, 30 * q), (0, 6 * q, 2 * q), 42, (1200, 900)), face=((5 * q, 7 * q, -62 * q), (0, 6.5 * q, -26 * q), 55, (1200, 900)), prow=((48 * q, 8 * q, -30 * q), (0, 6 * q, -27 * q), 62, (1200, 900)), waist=((34 * q, 6 * q, -12 * q), (3 * q, 4 * q, -5 * q), 46, (1200, 900)))
+V_ = dict(hero=((60 * q, 15 * q, -66 * q), (0, h - 1, -10 * q), 38, (1500, 1250)), side=((150 * q, h + 3, -3 * q), (0, h, -4 * q), 62, (1600, 1200)), back=((44 * q, 17 * q, 74 * q), (0, h - 2, 1 * q), 44, (1400, 1200)), bow=((22 * q, 9 * q, -52 * q), (0, 6 * q, -24 * q), 50, (1200, 900)), stern=((12 * q, 11 * q, 60 * q), (0, 8 * q, 22 * q), 52, (1200, 900)), top=((0, 95 * q, 1), (0, 0, -6 * q), 50, (900, 1200)), front=((0, 12 * q, -95 * q), (0, h - 1, 0), 45, (1000, 1200)), deck=((26 * q, 26 * q, 30 * q), (0, 6 * q, 2 * q), 42, (1200, 900)), face=((5 * q, 7 * q, -62 * q), (0, 6.5 * q, -26 * q), 55, (1200, 900)), prow=((48 * q, 8 * q, -30 * q), (0, 6 * q, -27 * q), 62, (1200, 900)), waist=((34 * q, 6 * q, -12 * q), (3 * q, 4 * q, -5 * q), 46, (1200, 900)))
 only = [a for a in sys.argv if a in V_] or list(V_)
 for i, n in enumerate(only):
     p, t, f, res = V_[n]

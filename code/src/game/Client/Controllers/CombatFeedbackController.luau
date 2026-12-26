@@ -144,6 +144,7 @@ local function createBar(model: Model, ship: boolean)
 	gui.Name = "EnemyBar"
 	gui.Size = BAR_SIZE
 	gui.LightInfluence = 0
+	gui.AlwaysOnTop = ship -- jangan tertutup layar kapalnya sendiri
 	gui.Enabled = false
 	gui.ResetOnSpawn = false
 

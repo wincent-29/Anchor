@@ -10,6 +10,7 @@ def _lit(n, c, e):
 MATS.update(Hull=mat('SkShipWood', 0), Trim=mat('SkShipTrim', 0), Glow=_lit('Glow', (.16, .62, .85), 1.05), Core=_lit('Core', (.10, .46, .66), .55), Aura=_lit('Aura', (.03, .13, .19), .3))
 IRON, SAIL, SAIL2, BONE, BONED, ROPE, VOID, BRASS = range(8)
 FRAME, FRAME2, UNDER, LIGHT, LIGHT2 = 5, 6, 7, 3, 4   # baris SkShipWood
+YARD = dict(A=1.28, C=1.3, G=1.4, M=1.42)   # layar & palang ikut lebar lambung
 UP = V((0, 1, 0)); X = V((1, 0, 0))
 class SK(K):
     def uv(s, g, u, v, band): n, l = (8, 16.) if g == 'Hull' else (8, 8.); return (u / l, 1 - (band + min(max(v, .02), .98)) / n)
@@ -81,17 +82,17 @@ class Model(Shape):
                 castle = s.hq and a >= s.tq - 1e-6
                 if castle:
                     for m in range(s.nc): f, g = m / s.nc, (m + 1) / s.nc; c = ((a, f), (b, f), (b, g), (a, g)); k.face('Hull', [V(s.C(t, q, sd)) for t, q in c], [seam(s.z(t) + m * 4.3, (q - f) * s.nc, (2, 0, 1)[m % 3]) for t, q in c], V((sd, .1, 0)), True)
-                if a >= .006:   # sisi dalam pagar
+                if True:   # sisi dalam pagar; di haluan yang tumpul digeser ke belakang supaya tidak menempel kulit luar
                     y0 = (s.QD if castle else s.D) - .12
                     for r in range(2):
-                        def q(t, f): h = s.total(t, castle); lo = min(y0, h - .1); y = lo + (max(h, y0) - lo) * f; x, z = s.edge(t, y) if castle or t < s.tq - 1e-6 or y > s.top(t) else (s.P(t, s.b(t, y), 1)[0], s.P(t, s.b(t, y), 1)[2]); return V((sd * max(.02, x - .45), y, z))
+                        def q(t, f): h = s.total(t, castle); lo = min(y0, h - .1); y = lo + (max(h, y0) - lo) * f; x, z = s.edge(t, y) if castle or t < s.tq - 1e-6 or y > s.top(t) else (s.P(t, s.b(t, y), 1)[0], s.P(t, s.b(t, y), 1)[2]); return V((sd * max(0, x - .45), y, z + .4 * clamp((.03 - t) / .03)))
                         c = ((a, r / 2), (b, r / 2), (b, r / 2 + .5), (a, r / 2 + .5)); k.face('Hull', [q(*e) for e in c], [seam(s.z(t) + r * 5, (f - r / 2) * 2, (2, 0)[r]) for t, f in c], V((-sd, 0, 0)), True)
                         if min(s.total(t, castle) for t in (a, b)) < y0: k.face('Hull', [q(*e) + V((sd * .06, 0, 0)) for e in c], [seam(s.z(t) + r * 5, (f - r / 2) * 2, (2, 0)[r]) for t, f in c], V((sd, 0, 0)), True)   # lengkung depan geladak belakang lebih rendah dari lantainya: sisi luar juga terlihat
             cap = lambda F, T: [V(F(t)) + V((-sd * .2, .1, 0)) for t in T]
-            low = [t for t in ts if .006 <= t <= s.tq + 1e-6]; sweep(k, cap(lambda t: s.P(t, 1, sd), low), .95, .44, FRAME)
+            nose = [.0008, .0025]; low = nose + [t for t in ts if .006 <= t <= s.tq + 1e-6]; sweep(k, cap(lambda t: s.P(t, 1, sd), low), .95, .44, FRAME)
             if s.hq:
                 up = [t for t in ts if t >= s.tq - 1e-6]; sweep(k, cap(lambda t: s.C(t, 1, sd), up), .95, .44, FRAME); x, y, z = s.P(s.tq, 1, sd); beam(k, (x - sd * .2, s.D - .2, z), (x - sd * .2, y + s.ch(s.tq) + .55, z), 1.6, .8, FRAME2, up=(0, 0, 1))
-            for d, w, h in ((s.rail + .5, .52, .56), (s.rail + .5 + .30 * s.D - (.4 if s.key == 'M' else 0), .44, .38)): sweep(k, [s.P(t, s.b(t, s.top(t) - d), sd, .04) for t in ts if t >= .006], w, h, FRAME2)
+            for d, w, h in ((s.rail + .5, .52, .56), (s.rail + .5 + .30 * s.D - dict(M=.4, G=.55).get(s.key, 0), .44, .38)): sweep(k, [s.P(t, s.b(t, s.top(t) - d), sd, .04) for t in nose + [t for t in ts if t >= .006]], w, h, FRAME2)
             if H: s.niche(k, sd, H, gone)
         # linggi, lunas, sirip, daun kemudi
         ps = [s.stem(s.top(0) + .9, 0)] + [V(s.P(0, 1 - q / 6, 0)) for q in range(6)] + [V((0, s.keel(q / 40) - .15, s.z(q / 40))) for q in range(0, 11)] + [V((0, -s.draft - .15, s.z(.902)))]; ps[0].z = ps[1].z - .15; sweep(k, ps, 1., 1.1, FRAME, side=X)
@@ -121,6 +122,8 @@ class Model(Shape):
         y0, y1 = s.QD - .1, R[-1][1]; q = lambda u, f: V(s.S(u * (s.sw(y0 + (y1 - y0) * f) - .45), y0 + (y1 - y0) * f, -.5))
         for f in (0, .5):
             for i in range(N): a, b = 2 * i / N - 1, 2 * (i + 1) / N - 1; c = ((a, f), (b, f), (b, f + .5), (a, f + .5)); k.face('Hull', [q(*e) for e in c], [seam(e[0] * 6, (e[1] - f) * 2, 0) for e in c], V((0, 0, -1)), True)
+        ze = s.edge(1, s.QD)[1] - 1.   # buritan cembung: lantai diteruskan sampai dinding dalamnya
+        for i in range(N): A, B = q(2 * i / N - 1, 0), q(2 * (i + 1) / N - 1, 0); P = [V((p.x, s.QD - .14, z)) for p, z in ((A, ze), (B, ze), (B, B.z + .2), (A, A.z + .2))]; k.face('Hull', P, [seam(p.z, .5, LIGHT) for p in P], UP)
         w = R[-1][0] + .25; sweep(k, [V(s.S(w * i / 5, y1, -.18 if abs(i) < 5 else .1)) + V((0, .16, 0)) for i in range(-5, 6)], 1.05, .5, FRAME, side=(0, 0, 1))
         for sd in (-1, 1): sweep(k, [V((sd * (r[0] + .02), r[1], r[2] + .02)) for r in R], .62, .62 if sd < 0 else .86, FRAME2, side=X)
     def window(s, k, y0, y1, frac, nx, arch=.18):   # SATU jendela besar melengkung di buritan
@@ -131,7 +134,7 @@ class Model(Shape):
         for v in ((.36, .7) if H > 4 else (.52,)): sweep(k, [F(i / 5, v, .20) for i in range(-5, 6)], .2, .15 + H * .01, FRAME2, side=n, ch=.03)
         sweep(k, [V(s.S(hw * 1.12 * i / 5, y0 - e * .5 - .2, .28)) for i in range(-5, 6)], 1.1, .4, FRAME, side=n); s.slots['Window'].append(tuple(F(0, .5, 1.5)))
     # ---- geladak
-    def deck(s, k, y, t0, t1, w=1.25):
+    def deck(s, k, y, t0, t1, w=1.5):
         tab = []
         for i in range(61): t = t0 + (t1 - t0) * i / 60; x, z = s.edge(t, y); tab.append((z, max(0, x - .3)))
         mx = max(h for _, h in tab); n = 2 * round(mx / w); w = 2 * mx / n
@@ -201,7 +204,7 @@ class Model(Shape):
     # ---- meriam
     def port(s, k, c, t, y, z=1.):
         for sd in (-1, 1):
-            q = lambda o, h=0, d=0: V(s.P(t + d / s.L, s.b(t + d / s.L, y + h), sd, o)); w = 1.05 * z; k.face('Trim', [q(.13, a * w, b * w) for a, b in ((-1, -1), (-1, 1), (1, 1), (1, -1))], [k.uv('Trim', a, b, VOID) for a, b in ((0, .1), (1, .1), (1, .9), (0, .9))], V((sd, 0, 0)))
+            q = lambda o, h=0, d=0: V(s.P(t + d / s.L, s.b(t + d / s.L, y + h), sd, o)); w = 1.05 * z; k.face('Trim', [q(.19, a * w, b * w) for a, b in ((-1, -1), (-1, 1), (1, 1), (1, -1))], [k.uv('Trim', a, b, VOID) for a, b in ((0, .1), (1, .1), (1, .9), (0, .9))], V((sd, 0, 0)))
             for d in (-1, 1): beam(k, q(.2, -w - .02, d * (w + .12)), q(.2, w + .02, d * (w + .12)), .34, .74, FRAME, up=X, ch=.05); beam(k, q(.24, d * (w + .1), -w - .55), q(.24, d * (w + .1), w + .55), .9, .3, FRAME2, ch=.05)
             a = q(.45, w + .3); bar(k, a, a + V((sd * 1.35 * z, .6 * z, 0)), 2.1 * w, .2, LIGHT); m = q(0); p = V((m.x - sd * 1.3 * z, m.y, m.z)); e = V((m.x + sd * 2.75 * z, m.y + .05, m.z)); r = lambda *f: [(a * z, b) for a, b in f]
             cyl(c, p, e, r((0, 0), (.2, 0), (.24, .04), (.6, .08), (.62, .3), (.55, .36), (.46, .84), (.62, .88), (.62, .97), (.52, 1), (.33, 1), (.33, .86), (0, .86)), IRON, 'Trim', 12, vert=False); s.slots['Muzzle'].append(tuple(e))
@@ -249,7 +252,7 @@ class Model(Shape):
             out |= {(i, j, 0), (i, j, 1), (i + 1, j + 1, 1)} if k.r.random() < .5 else {(i, j, 1), (i, j + 1, 0), (i, j + 1, 1)} if j + 1 < ny - 1 else {(i, j, 0)}
         return out
     def square(s, k, rg, t, y, h, w0, w1, belly, tear=.2, holes=2, emblem=False, yaw=38):
-        nx, ny = 18, 6 if h < 9 else 8; c, n_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw)); zm = s.z(t); W = lambda x, y_, z: V((x * c - z * n_, y_, zm + x * n_ + z * c)); r = k.r
+        w0, w1, belly = w0 * YARD[s.key], w1 * YARD[s.key], belly * 1.15; nx, ny = 18, 6 if h < 9 else 8; c, n_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw)); zm = s.z(t); W = lambda x, y_, z: V((x * c - z * n_, y_, zm + x * n_ + z * c)); r = k.r
         cut = [(r.uniform(tear * .55, tear * 1.25) if i % 2 else r.uniform(0, tear * .25)) for i in range(nx + 1)]
         def Fv(u, v, off=0): a = max(0, 1 - u * u); return W(u * (w0 + (w1 - w0) * v) / 2, y - h * v + h * .10 * a * v, -.95 - off - belly * (.35 + .65 * a) * math.sin(math.pi * min(v * .72 + .04, 1)))
         def F(i, j): v = j / ny; return Fv(2 * i / nx - 1, v - cut[i] * clamp((j - ny * .5) / (ny * .5)) ** 1.5)
@@ -299,7 +302,7 @@ class Model(Shape):
 def shard(k, c, h, r, lean, g): c = V(c); l = V((lean[0], 0, lean[1])); cyl(k, c - UP * h - l, c + UP * h + l, [(0, 0), (r, .4), (r * .85, .66), (0, 1)], 0, g, 6, False)
 # kepala haluan = kepala Skeleton yang sudah disetujui, tekstur atlasnya dipetakan ke baris SkShipTrim
 CELL = dict(zip(range(16), (BONE, BONED, BONE, VOID, BRASS, IRON, IRON, IRON, BRASS, SAIL, SAIL, SAIL, ROPE, ROPE, SAIL, BRASS)))
-def figurehead(k, tier, at, c, tilt=0, flat=.72):   # `at` = tengah tengkorak; separuh belakangnya terbenam di haluan. flat = kepipihan depan-belakang
+def figurehead(k, s, tier, at, c, tilt=0, flat=.72):   # `at` = tengah tengkorak; separuh belakangnya terbenam di haluan. flat = kepipihan depan-belakang
     with bpy.data.libraries.load(f'{os.path.dirname(os.path.abspath(__file__))}/../Skeleton_d{tier}.blend') as (a, b): b.objects = [n for n in a.objects if n in ('Head', 'Head_Glow')]
     obs = {o.name.split('.')[0]: o for o in b.objects}; P = [o.matrix_world @ v.co for o in (obs['Head'],) for v in o.data.vertices]; lo, hi = [[f(p[i] for p in P) for i in range(3)] for f in (min, max)]
     T = Matrix.Rotation(math.radians(tilt), 3, 'X'); org = V((0, lo[1] * .55 + hi[1] * .45, lo[2] * .62 + hi[2] * .38)); conv = lambda q: V(at) + T @ (V((q.x, q.z - org.z, -(q.y - org.y) * flat)) * c)
@@ -319,6 +322,9 @@ def figurehead(k, tier, at, c, tilt=0, flat=.72):   # `at` = tengah tengkorak; s
         me = o.data; ul = me.uv_layers.active
         for p in me.polygons:
             pts = [conv(o.matrix_world @ me.vertices[i].co) + (mv[i] if n == 'Head' else V((0, 0, -.15))) for i in p.vertices]
+            Z = [s.skin(q.x, q.y) for q in pts]
+            if all(q.z > z + .1 for q, z in zip(pts, Z)): continue   # sudah di dalam lambung: tidak boleh muncul di geladak depan
+            for q, z in zip(pts, Z): q.z = min(q.z, z + .12)
             if n == 'Head':
                 U = [ul.data[l].uv for l in p.loop_indices]; cu, cv = sum(u.x for u in U) / len(U) % 1, sum(u.y for u in U) / len(U) % 1; ci, cj = int(cu * 4), int((1 - cv) * 4); band = CELL[cj * 4 + ci]
                 k.face('Trim', pts, [k.uv('Trim', (u.x * 4 - ci) * .6, (1 - u.y) * 4 - cj, band) for u in U], None, p.use_smooth)

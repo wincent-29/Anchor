@@ -136,6 +136,9 @@ beam(hu, (-hw, s.QD - .3, q0 - .12), (hw, s.QD - .3, q0 - .12), .7, .72, FRAME)
 for x in (-e, e): s.steps(hu, x, RM.QSTAIR[0], s.D, RM.QSTAIR[1], s.QD, 5.2)
 s.window(hu, 12.3, 17.3, .72, 8, .14); s.wheel(hu, .925, 1.2); s.hatch(hu, .315, 4.4, 4.4)
 for t in (.705, .765): s.port(hu, ca, t, s.D - 4.6, 1.02)
+for sd in (-1, 1):   # moncong setinggi kepala di atas dermaga
+    P_ = [p * S for f in ca.f.values() for q in f for p in q[0] if p.x * sd > 0]
+    for t in (.705, .765): note(0, [p for p in P_ if abs(p.z - s.z(t) * S) < 3], 'moncong')
 for t in (.60, .66, .735, .795): s.port(hu, ca, t, s.D - 1.4, .92)
 # hiasan buritan di atas jendela: cangkang & karang, tanpa emas
 for x in (-.5, -.4, .4, .5): s.branch(gr, V(s.S(x * s.sw(19.4), 19.4, -.1)), (x * 1.6, 1, .5), 1.5, .30, CORALL)
@@ -227,7 +230,9 @@ lv.box(W(0, 3.05, 0), X, (0, 0, 1), 11, 5, .5, 3, 'Timber', ch=.1)   # meja peta
 for a in (-1, 1):
     for b in (-1, 1): bar(lv, W(a * 4.6, 0, b * 1.8), W(a * 4.6, 2.85, b * 1.8), .7, .7, 6, 'Timber', up=X)
 lv.box(W(-.4, 3.42, .1), X, (0, 0, 1), 7.4, 3.6, .22, BARN, 'Trim', ch=.03); lv.box(W(-1.5, 3.62, .5), X, (0, 0, 1), 2.4, 1.5, .18, BRASS, 'Trim', ch=.03); lv.box(W(1.4, 3.62, -.5), X, (0, 0, 1), 1.5, 1.1, .18, BRASS, 'Trim', ch=.03); lamp(lv, W(4.3, 4.25, .9), .75)
+note(0, [W(a * 5.5, h, b * 2.5) for a in (-1, 1) for b in (-1, 1) for h in (0, 3.4)], 'table')
 T_ = D_(0, 7.2)   # singgasana cangkang
+note(0, [T_(a * 2.9, h, b) for a in (-1, 1) for b in (-1.9, 2.6) for h in (0, 6.6)], 'throne')
 lv.box(T_(0, 1.1, 0), X, (0, 0, 1), 4.4, 3.8, 1.5, FRAME, 'Hull', ch=.14)
 for i in range(7): a = math.radians(-66 + 22 * i); spike(lv, T_(math.sin(a) * .8, 1.6, 1.5), T_(math.sin(a) * 4.0, 2.2 + math.cos(a) * 5.2, 2.0), .85, SHELL if i % 2 else CORALL, n=6)
 for d in (-1, 1): coral(lv, T_(d * 2.6, 0, .4), (d * .4, 1, 0), 2.6, .5)
@@ -237,6 +242,7 @@ wheel(lt, D_(-17.4, -14)(0, 5.4, 0), (1, 0, 0), 2.1, 'RedWood'); barn(lv, D_(15,
 dk = lambda x, t, yaw=0: at(x / S, s.D, s.z(t), yaw)
 boards(lt, dk(20.5, .60, 88), 12, 4, 4); sailroll(lt, dk(16, .50, 90), 12, 1.25); sailroll(lt, dk(13.2, .505, 92), 11, 1.1); crate(lt, dk(-15, .33, 14), 3.4); barrel(lt, dk(-17.4, .375), 1.3, 3.4); cannon(lt, dk(13.5, .36, -90), 1.3); slimepad(lv, dk(7, .27), 3.4, .15); slimepad(lv, dk(-9, .55), 3, .15); barn(lv, dk(17, .30), 12, 2.2, .75)
 merge_kits((lt, lv))
+json.dump(SOLIDS, open(f'{os.path.dirname(os.path.abspath(__file__))}/harbor_flagship_solids.json', 'w'))
 OBS = [o for o in bpy.data.objects if o.type == 'MESH']; print('TRIS', sum(len(o.data.polygons) for o in OBS), {o.name: len(o.data.polygons) for o in OBS})
 TRY = 'CHECK' in sys.argv
 for f in ('znudge',): exec(open(f'{os.path.dirname(os.path.abspath(__file__))}/{f}.py', encoding='utf8').read())

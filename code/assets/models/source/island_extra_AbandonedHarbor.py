@@ -1,7 +1,7 @@
 # Abandoned Harbor di island_model.py: hanya tiga pulau kecil yang dibuat di sini (pasir, rumput, batu). Dermaga, bangunan, dan bangkai diambil dari
 # HarborDocks.blend (harbor_docks.py), kapal andalan dari HarborFlagship.blend (harbor_flagship.py); keduanya di folder kerja.
 HOLLOW=True;CELL=(62,53)
-OURS={'Dock','Stage','DockRamp','LoftRamp','Loft','Quay','Dais','HouseWall','ShedRoof','Post','LampPost','Crane','Salvage','Hull','HullWall','ShipHold','ShipDeck','ShipRail','ShipWall','ShipStair','ShipProp','Mast'}
+OURS={'Dock','Stage','DockRamp','LoftRamp','Loft','Quay','Dais','HouseWall','ShedRoof','Post','LampPost','Crane','Salvage','Hull','HullWall','ShipHold','ShipDeck','ShipRail','ShipWall','ShipStair','ShipProp','Mast','Prop'}
 HIDDEN_EXTRA|=OURS
 for _n in OURS:SPECIAL[_n]=lambda k,b:None
 def adopt():

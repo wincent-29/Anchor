@@ -76,7 +76,7 @@ for b in named('Quay'):
     for i in range(nx):
         for j in range(nz): e = k.r.uniform(-.05, .03); solid(k, W, ((X_[i] + X_[i + 1]) / 2, y1 - .7 + e, (Z_[j] + Z_[j + 1]) / 2), (w / nx - .1, 1.4, d / nz - .1), 'Paving', .16)
     for i in range(9):   # tiang tambat besi
-        for g in (-1, 1): p = W(-w / 2 + 5 + (w - 10) * i / 8, y1, g * (d / 2 - 1.8)); (cyl(k, p - UP * .2, p + UP * .9, [(.62, 0), (.5, .55), (.85, .7), (.8, 1), (0, 1)], BONED, 'Trim', 8) if i % 2 else None)
+        for g in (-1, 1): p = W(-w / 2 + 5 + (w - 10) * i / 8, y1, g * (d / 2 - 1.8)); (cyl(k, p - UP * .2, p + UP * .9, [(.62, 0), (.5, .55), (.85, .7), (.8, 1), (0, 1)], BONED, 'Trim', 8), note(W.yaw, [p + V((x, y, z)) for x in (-.7, .7) for y in (-.2, .9) for z in (-.7, .7)], 'bollard')) if i % 2 else None
     for i in range(5):   # retak & batu tepi yang lepas
         p = W(k.r.uniform(-.45, .45) * w, y1 + .22, k.r.choice((-1, 1)) * d * k.r.uniform(.36, .46)); solid(k, frame(p, k.r.uniform(0, 90)), (0, 0, 0), (k.r.uniform(1.6, 2.6), .8, k.r.uniform(1.2, 1.8)), 'Stone', .18)
 for b in named('Dais'): W, w, d, y0, y1 = fr(b); k = ks('Quay'); solid(k, W, (0, y1 - .5, 0), (w, 1.0, d), 'Paving', .2); [solid(k, W, (a * (w / 2 - 1), y1 + .1, c * (d / 2 - 1)), (1.6, 1.1, 1.6), 'Stone', .16) for a in (-1, 1) for c in (-1, 1)]
@@ -200,12 +200,12 @@ for z in (-15, -7, 1, 9, 16):
     beam(k, W(-7.5, 1.9, z), W(7.5, 1.9, z), 1.3, 1.1, 5, 'Dock')
     for x in (-1, 1): bar(k, W(x * 10.6, 1.4, z), W(x * 7.6, 9.4, z), .8, .8, 6, 'Dock', up=X)
 # ---------- sisa dermaga runtuh di sela kawasan: tiang miring & papan menggantung
-for x, z, yaw, n in ((-66, 4, 80, 4), (-14, 20, 20, 3), (52, 24, -70, 4), (82, 22, 10, 4), (-58, 116, 30, 3), (-62, -52, 60, 4), (178, -112, 20, 3), (100, 128, 60, 4), (-30, -134, 5, 5), (-176, 20, 80, 4)):
+for x, z, yaw, n in ((-66, 4, 80, 4), (-4, 8, 75, 2), (52, 24, -70, 4), (82, 22, 10, 4), (-58, 116, 30, 3), (-62, -52, 60, 4), (178, -112, 20, 3), (84, 139, 60, 4), (-20, -134, 5, 4), (-176, 20, 80, 4)):
     W = frame((x, 0, z), yaw); k = ks('Ruin', (x, 0, z))
     for i in range(n):
         for g in (-1, 1):
             if k.r.random() < .16: continue
-            a = W(i * 6 - n * 3, -14, g * 3.4); t = W(i * 6 - n * 3 + k.r.uniform(-1.4, 1.4), k.r.uniform(-1.6, 3.6), g * 3.4 + k.r.uniform(-1., 1.)); bar(k, a, a.lerp(t, .72), 1.5, 1.5, 7, 'Dock', up=X); bar(k, a.lerp(t, .72), t, 1.42, 1.42, 6, 'Dock', up=X); k.r.random() < .4 and barn(k, a.lerp(t, .80) + V((.7, 0, 0)), 4, .9, .42, (1, 0, 0))
+            a = W(i * 6 - n * 3, -14, g * 3.4); t = W(i * 6 - n * 3 + k.r.uniform(-1.4, 1.4), k.r.uniform(-1.6, 3.6), g * 3.4 + k.r.uniform(-1., 1.)); bar(k, a, a.lerp(t, .72), 1.5, 1.5, 7, 'Dock', up=X); bar(k, a.lerp(t, .72), t, 1.42, 1.42, 6, 'Dock', up=X); t.y > -2.6 and note(0, [t + V((x, y, z)) for x in (-.7, .7) for y in (-4, .1) for z in (-.7, .7)], 'ruin'); k.r.random() < .4 and barn(k, a.lerp(t, .80) + V((.7, 0, 0)), 4, .9, .42, (1, 0, 0))
         if i and k.r.random() < .8: bar(k, W(i * 6 - n * 3 - 6.5, k.r.uniform(-3.4, .6), k.r.uniform(-2, 2)), W(i * 6 - n * 3 + 1, k.r.uniform(-2.6, 1.6), k.r.uniform(-2, 2)), 2.2, .4, k.r.randrange(5), 'Dock')
 # ---------- jejak Drowned: rumput laut di tepi, genangan, teritip, karang
 PADS = []; open_ = [b for b in named('Dock') if min(b['Size'][0], b['Size'][2]) > 13]; BUSY = [b for b in BL if b['Name'] in ('Salvage', 'HouseWall', 'LampPost', 'Crane', 'Hull', 'Post', 'DockRamp', 'LoftRamp')]
@@ -225,7 +225,8 @@ for x, z in ((-58, 26), (31, 32), (-66, 88), (24, 92), (-120, -70), (-152, 34), 
     if p.y < -3 or any(within(p, q, 2) for q in BUSY): continue
     for i in range(3): a = i * 2.1 + x; coral(k, p + V((math.cos(a) * 1.1, -.2, math.sin(a) * 1.1)), (math.cos(a) * .4, 1, math.sin(a) * .4), k.r.uniform(1.8, 3.0), .48, CORAL if i % 2 else CORALL, 2)
     barn(k, p, 8, 2.4, .6)
-W = frame((-141, 0, 101), -7); k = ks('HouseBackLeft'); k.box(W(-7, 5.7, 3.8), W.X, W.Z, 7, 3.2, .4, 3, 'Timber', ch=.08); [bar(k, W(-7 + x * 3, 3, 3.8 + z * 1.2), W(-7 + x * 3, 5.5, 3.8 + z * 1.2), .4, .4, 6, 'Timber', up=X) for x in (-1, 1) for z in (-1, 1)]; k.box(W(-7, 6.02, 3.7), W.X, W.Z, 4.4, 2.2, .2, BARN, 'Trim', ch=.03); chest(k, frame(W(-8.6, 3.0, -5.2), 83), .9); barrel(k, frame(W(8.4, 3.0, 5.6)), 1.2, 3.2); crate(k, frame(W(5, 3., 5.4), 5), 2.8)
+W = frame((-141, 0, 101), -7); k = ks('HouseBackLeft'); k.box(W(-7, 5.7, 3.8), W.X, W.Z, 7, 3.2, .4, 3, 'Timber', ch=.08); [bar(k, W(-7 + x * 3, 3, 3.8 + z * 1.2), W(-7 + x * 3, 5.5, 3.8 + z * 1.2), .4, .4, 6, 'Timber', up=X) for x in (-1, 1) for z in (-1, 1)]; k.box(W(-7, 6.02, 3.7), W.X, W.Z, 4.4, 2.2, .2, BARN, 'Trim', ch=.03); note(-7, [W(-7 + a * 3.5, h, 3.8 + b * 1.6) for a in (-1, 1) for b in (-1, 1) for h in (3, 5.9)], 'table'); chest(k, frame(W(-8.6, 3.0, -5.2), 83), .9); barrel(k, frame(W(8.4, 3.0, 5.6)), 1.2, 3.2); crate(k, frame(W(5, 3., 5.4), 5), 2.8)
+SV = named('Salvage'); json.dump([q for q in SOLIDS if not any(within(q['c'], b, -.3) for b in SV) and q['c'][1] < 12], open(HERE + '/harbor_docks_solids.json', 'w'))
 for k in KS.values():   # alas tiang di dasar laut tidak pernah terlihat
     for g in k.f: k.f[g] = [f for f in k.f[g] if max(p.y for p in f[0]) > -13]
 merge_kits(list(KS.values())); OBS = [o for o in bpy.data.objects if o.type == 'MESH']; C = {}

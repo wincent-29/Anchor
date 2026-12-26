@@ -201,6 +201,7 @@ return {
 			-- Abandoned Harbor
 			HouseWall = true,
 			Salvage = true,
+			Prop = true,
 		} :: { [string]: boolean },
 		MinHeight = 5,
 		Height = 40, -- tinggi penghalang di atas puncak (studs)
@@ -312,6 +313,7 @@ return {
 			ShipWall = true,
 			ShipStair = true,
 			ShipProp = true,
+			Prop = true, -- kotak pas tiap benda (kemudi, peti, meriam, tiang), diukur dari mesh-nya
 		} :: { [string]: boolean },
 	},
 	-- Balok ber-Tone "Grass" setebal > MinHeight dibangun sebagai batu + pelat rumput menjorok.

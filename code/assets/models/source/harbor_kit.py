@@ -129,6 +129,19 @@ def spars(k, W, L, n, r, g='Timber'):   # tumpukan tiang kapal sepanjang x, bers
 def boards(k, W, L, w, n, g='Timber'):   # papan lambung bertumpuk, tidak rapi
     for j in range(n):
         for i in range(2): f = frame(W(k.r.uniform(-.5, .5), .22 + .46 * j, (i - .5) * w * .52), W.yaw + k.r.uniform(-4, 4)); bar(k, f(-L / 2, 0, 0), f(L / 2, 0, 0), w * .46, .36, k.r.choice((0, 1, 2)), g if (j * 2 + i) % 3 else 'RedWood')
+# ---------- kolisi: kotak pas tiap benda padat dicatat dari titik mesh-nya sendiri, lalu dibaca tools/island_abandoned_harbor.py (jadi balok 'Prop')
+SOLIDS = []
+def note(yaw, P, name=''):   # kotak searah yaw yang membungkus titik P
+    R = Matrix.Rotation(math.radians(-yaw), 3, 'Y'); Q = [R @ V(p) for p in P]; lo = [min(q[i] for q in Q) for i in range(3)]; hi = [max(q[i] for q in Q) for i in range(3)]; c = Matrix.Rotation(math.radians(yaw), 3, 'Y') @ V([(a + b) / 2 for a, b in zip(lo, hi)])
+    SOLIDS.append(dict(n=name, c=[round(v, 3) for v in (c.x, lo[1], c.z)], s=[round(b - a, 3) for a, b in zip(lo, hi)], yaw=round(yaw, 2)))
+def tracked(fn):
+    def run(k, W, *a, **o):
+        n = {g: len(f) for g, f in k.f.items()}; fn(k, W, *a, **o); P = [p for g, f in k.f.items() for face in f[n.get(g, 0):] for p in face[0]]
+        if callable(W): yaw = W.yaw
+        else: d = V(a[0]); yaw = math.degrees(math.atan2(d.x, d.z))   # roda: poros `n`
+        note(yaw, P, fn.__name__)
+    return run
+cannon, sailroll, wheel, anchor, crate, barrel, chest, boards = map(tracked, (cannon, sailroll, wheel, anchor, crate, barrel, chest, boards))
 def place(o, s=1., M=None):   # skala / pindahkan objek jadi (titik Blender)
     for v in o.data.vertices: v.co = v.co * s
 def merge_kits(kits, s=1.):

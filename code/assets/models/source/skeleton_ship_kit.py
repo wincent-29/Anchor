@@ -10,7 +10,7 @@ def _lit(n, c, e):
 MATS.update(Hull=mat('SkShipWood', 0), Trim=mat('SkShipTrim', 0), Glow=_lit('Glow', (.16, .62, .85), 1.05), Core=_lit('Core', (.10, .46, .66), .55), Aura=_lit('Aura', (.03, .13, .19), .3))
 IRON, SAIL, SAIL2, BONE, BONED, ROPE, VOID, BRASS = range(8)
 FRAME, FRAME2, UNDER, LIGHT, LIGHT2 = 5, 6, 7, 3, 4   # baris SkShipWood
-YARD = dict(A=1.28, C=1.3, G=1.4, M=1.42)   # layar & palang ikut lebar lambung
+YARD = dict(A=1.36, C=1.42, G=1.52, M=1.56)   # layar & palang ikut lebar lambung
 UP = V((0, 1, 0)); X = V((1, 0, 0))
 class SK(K):
     def uv(s, g, u, v, band): n, l = (8, 16.) if g == 'Hull' else (8, 8.); return (u / l, 1 - (band + min(max(v, .02), .98)) / n)

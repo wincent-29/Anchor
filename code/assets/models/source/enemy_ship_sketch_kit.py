@@ -1,4 +1,4 @@
-# Kit sketsa kapal musuh (semua faksi): lambung, geladak, tiang, layar, meriam, haluan. Dipakai skeleton_ship_sketch.py & drowned_ship_sketch.py
+# Kit sketsa kapal musuh (semua faksi): lambung, geladak, tiang, layar, meriam, haluan. Dipakai {skeleton,drowned,pirate}_ship_sketch.py
 # y = 0 di garis air, haluan = -z. Ukuran: skeleton_ship_shape.py.
 from sketch_kit import *
 from skeleton_ship_shape import *
@@ -39,7 +39,14 @@ class Ship(Shape):
         for p, q in zip(pts, pts[1:]): beam(p, q, .85, .95, 'dark')
         sk = [(0, -s.draft, s.z(.74))] + [(0, s.keel(.74 + .175 * i / 8) + .2, s.z(.74 + .175 * i / 8)) for i in range(9)] + [(0, -s.draft, s.z(.915))]; mesh(sk, [tuple(range(len(sk)))], 'wood', False, .8)
         y1 = s.keel(.955) + .4; r = [(0, -s.draft, s.z(.917)), (0, y1, s.z(.917)), (0, y1, s.z(.965)), (0, -s.draft * .3, s.z(.975)), (0, -s.draft, s.z(.985))]; mesh(r, [tuple(range(5))], 'dark', False, .55)
-    def sternlines(s): return [s.rows[-1][1]] + ([s.top(1)] if s.hq else []) + [s.top(1) - s.rail - .5]
+    win = None   # (bawah, atas) jendela besar; lis buritan tidak memotongnya
+    def sternlines(s): return [y for y in [s.rows[-1][1]] + ([s.top(1)] if s.hq else []) + [s.top(1) - s.rail - .5] if not s.win or not s.win[0] - .7 < y < s.win[1] + .5]
+    def bigwin(s, y0, y1, frac, nx):   # SATU jendela besar melengkung
+        ny = 2; w = lambda y: s.sw(y) * frac; at = lambda u, v, o: s.S(u * w(y0 + (y1 - y0) * v), y0 + (y1 - y0) * v * (1 - .16 * u * u), o); M = 12
+        mesh([at(2 * i / M - 1, j / 4, .25) for i in range(M + 1) for j in range(5)], [(i * 5 + j, i * 5 + 5 + j, i * 5 + 6 + j, i * 5 + 1 + j) for i in range(M) for j in range(4)], 'glow', True)
+        for j, t in ((0, .5), (1, .2), (ny, .5)):
+            for i in range(M): beam(at(2 * i / M - 1, j / ny, .4), at(2 * (i + 1) / M - 1, j / ny, .4), t, t, 'dark')
+        for i in range(nx + 1): u = 2 * i / nx - 1; beam(at(u, 0, .4), at(u, 1, .4), .5 if i in (0, nx) else .2, .5 if i in (0, nx) else .2, 'dark')
     def sternbeam(s, y, w, h):
         x = s.sw(y)
         for i in range(8): beam(s.S(-x + x * i / 4, y, .15), s.S(-x + x * (i + 1) / 4, y, .15), w, h, 'dark')
@@ -74,6 +81,16 @@ class Ship(Shape):
             for h in (-1.05, 1.05): beam(q(.1, h * k, -1.3 * k), q(.1, h * k, 1.3 * k), .55, .32, 'dark')
             beam(q(.25, 1.25 * k), q(1.6 * k, 1.9 * k), 2.2 * k, .25, 'plank', (0, 1, 0))
             lathe(q(-1.4 * k), q(2.7 * k), [(0, .6 * k), (3.2 * k, .48 * k), (3.3 * k, .65 * k), (3.8 * k, .65 * k), (3.85 * k, .35 * k), (4.1 * k, .3 * k)], 'iron', 12)
+    # ---- hiasan lambung bersama
+    def N(s, t, b, side):
+        p = V(s.P(t, b, side)); n = (V(s.P(min(t + .01, 1), b, side)) - p).cross(V(s.P(t, min(b + .03, 1.), side)) - V(s.P(t, min(b + .03, 1.) - .06, side))).normalized(); return n if n.x * side > 0 else -n
+    def anchor(s, c, k, side=1):   # jangkar berkarat tergantung di sisi haluan, bidangnya sejajar lambung
+        c = V(c); a = V((0, 0, 1)); q = lambda z, y, x=0: c + a * z * k + UP * y * k + V((side * x * k, 0, 0)); beam(q(0, 1.9), q(0, -1.9), .42 * k, .42 * k, 'rust'); beam(q(-1.15, 1.25), q(1.15, 1.25), .4 * k, .4 * k, 'dark')
+        A = [q(1.75 * math.sin(g), -.35 - 1.55 * math.cos(g)) for g in [-1.25 + 2.5 * i / 8 for i in range(9)]]
+        for u, v in zip(A, A[1:]): beam(u, v, .42 * k, .42 * k, 'rust')
+        for g, u in ((-1, A[0]), (1, A[-1])): mesh([u + V((side * .1, 0, 0)) + V((0, y * k, g * z * k)) for y, z in ((.75, -.05), (-.35, .55), (-.5, -.6))], [(0, 1, 2)], 'rust', False, .3 * k)
+        for i in range(8): u, v = [q(.42 * math.cos(g), 2.3 + .42 * math.sin(g)) for g in (i * .785, i * .785 + .8)]; beam(u, v, .16 * k, .16 * k, 'rust')
+        return q(0, 2.7)
     # ---- tiang & layar. Angin dari kiri (beam reach): semua kain menggembung ke kanan (+x)
     def mast(s, t, h, r, y0=None, broken=False):
         z = s.z(t); y0 = s.D if y0 is None else y0; cyl((0, y0 - .4, z), (0, h, z), r, 'plank', 10, r * .5); cyl((0, y0, z), (0, y0 + .8, z), r * 1.5, 'dark', 10)
@@ -150,6 +167,16 @@ class Ship(Shape):
             m = (a + b) / 2; beam(m, m + V((0, .25, -1.)) * k * g, .34 * k, .5 * k, 'bone')
             for side in (-1, 1): beam(m, m + V((side * 1.15, .3, .35)) * k * g, .34 * k, .42 * k, 'bone')
 
+UP = V((0, 1, 0))
+def ellip(c, R, th0, th1, m, tilt=0, nth=9, nph=16):   # setengah kepala: th = sudut dari atas (0) ke bawah (180), ph = depan (-z) memutar ke belakang
+    c = V(c); vs = []; ca, sa = math.cos(math.radians(tilt)), math.sin(math.radians(tilt))
+    for i in range(nth + 1):
+        a = math.radians(th0 + (th1 - th0) * i / nth)
+        for j in range(nph):
+            p = 2 * math.pi * j / nph; x, y, z = R[0] * math.sin(a) * math.sin(p), R[1] * math.cos(a), -R[2] * math.sin(a) * math.cos(p); vs.append(c + V((x, y * ca + z * sa, z * ca - y * sa)))
+    fs = [(i * nph + j, i * nph + (j + 1) % nph, (i + 1) * nph + (j + 1) % nph, (i + 1) * nph + j) for i in range(nth) for j in range(nph)]; mesh(vs, fs, m, False)
+    return lambda th, ph, k=1.: c + V((lambda x, y, z: (x, y * ca + z * sa, z * ca - y * sa))(R[0] * k * math.sin(math.radians(th)) * math.sin(math.radians(ph)), R[1] * k * math.cos(math.radians(th)), -R[2] * k * math.sin(math.radians(th)) * math.cos(math.radians(ph))))
+def spike(p, q, r, m, n=6): cyl(p, q, r, m, n, .03)
 def lantern(c, k=1.):
     x, y, z = c; beam((x, y - .7 * k, z), (x, y + .7 * k, z), 1.05 * k, 1.05 * k, 'glow')
     for h in (-.85, .75): beam((x, y + h * k, z), (x, y + (h + .22) * k, z), 1.4 * k, 1.4 * k, 'iron')
@@ -174,3 +201,14 @@ def jibs(s, t, tops, back, belly):   # layar segitiga depan, berjajar terpisah d
         f = 1 - i * (.72 / n if n > 1 else 0); tack = s.nose + (s.tip - s.nose) * f + V((0, .5, 0)); mastpt = V((0, y, z - .6)); beam(mastpt, tack, .13, .13, 'rope')
         head = mastpt + (tack - mastpt) * (.17 if n > 1 else .12); foot = mastpt + (tack - mastpt) * .97
         clew = V((1.2, foot.y + (y - foot.y) * .03, foot.z + (z - foot.z) * (.72 if n > 1 else .80))); s.side(head, foot, head + V((0, -.3, .25)), clew, belly, holes=i % 2, tear=.11)
+def ship_views(SH):   # tampak baku kapal d1-d4: samping, depan, perspektif, buritan, haluan
+    v = {}
+    for n_, h_ in (('A', 30), ('C', 41), ('G', 53), ('M', 64)):
+        q_ = SH[n_]
+        f_ = [n_, n_ + 's', n_ + 'c']; L_ = q_.L; m_ = (h_ - q_.draft) / 2; span = L_ * 1.75; hh = h_ + q_.draft + 3; zc = -L_ * .08; k_ = L_ / 48
+        v[n_ + '_side'] = (f_, (300, m_, zc), (0, m_, zc), (1600, round(1600 * hh / span)), span)
+        v[n_ + '_front'] = (f_, (0, m_, -300), (0, m_, 0), (900, 1200), hh)
+        v[n_ + '_hero'] = (f_, (62 * k_, 17 * k_, -64 * k_), (0, h_ / 2 - 3, -5 * k_), (1800, 1500), None, 34)
+        v[n_ + '_stern'] = ([n_, n_ + 'c'], (24 * k_, 10 * k_, 58 * k_), (0, 6.5 * k_, 17 * k_), (1300, 950), None, 46)
+        v[n_ + '_bow'] = ([n_, n_ + 'c'], (24 * k_, 9 * k_, -58 * k_), (0, 5 * k_, -23 * k_), (1300, 950), None, 48)
+    return v

@@ -5,7 +5,6 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from enemy_ship_sketch_kit import *
 COL.update(wood=(.115, .15, .135), plank=(.23, .235, .17), dark=(.05, .065, .06), sail=(.27, .34, .235), algae=(.11, .19, .10), moss=(.085, .16, .06), kelp=(.075, .15, .03), kelpl=(.16, .24, .05), barn=(.62, .57, .46),
            coral=(.52, .17, .12), corall=(.66, .33, .20), shell=(.36, .115, .085), rust=(.30, .14, .07), skin=(.19, .32, .36), abyss=(.05, .115, .155), abyssl=(.12, .20, .28), tooth=(.75, .70, .55), shirt=(.55, .53, .45))
-UP = V((0, 1, 0))
 class Drown(Ship):
     flagc = 'algae'
     # ---- kain: tepi bawah bergelombang seperti selaput sirip, bagian bawahnya hijau lumut
@@ -29,8 +28,6 @@ class Drown(Ship):
         for d in (-1, 1): patch([(d * .98, .02), (d * .60, -.22), (d * 1.02, -.42)], .6, 'barn', 3)
         for x, h in ((-.34, .30), (0, .42), (.34, .30)): patch([(x * .7 - .06, .62), (x * .7 + .06, .62), (x + .05, .66 + h), (x - .05, .66 + h)], .56, 'coral', 2)
     # ---- tumbuhan & hewan laut
-    def N(s, t, b, side):
-        p = V(s.P(t, b, side)); n = (V(s.P(min(t + .01, 1), b, side)) - p).cross(V(s.P(t, min(b + .03, 1.), side)) - V(s.P(t, min(b + .03, 1.) - .06, side))).normalized(); return n if n.x * side > 0 else -n
     def strand(s, p, l, w, m=None):   # helai rumput laut menggantung bebas
         p = V(p); n = max(4, int(l / 1.1)); ph = s.r.uniform(0, 6); a = s.r.uniform(-.5, .5); d = V((math.sin(a), 0, math.cos(a))); vs = []
         for i in range(n + 1):
@@ -70,21 +67,7 @@ class Drown(Ship):
                 a, b = i / n, (i + 1) / n; c, d = j / m, (j + 1) / m; beam(P(a, c), P(b, d), .13, .13, 'rope'); beam(P(b, c), P(a, d), .13, .13, 'rope')
         for i in range(n): beam(P(i / n, 1), P((i + 1) / n, 1), .22, .22, 'rope')
         for i in range(0, n + 1, 3): q = P(i / n, 1); lathe(q - UP * .55, q + UP * .55, [(0, .2), (.3, .5), (.8, .5), (1.1, .2)], 'corall', 8)
-    def anchor(s, c, k, side=1):   # jangkar berkarat tergantung di sisi haluan, bidangnya sejajar lambung
-        c = V(c); a = V((0, 0, 1)); q = lambda z, y, x=0: c + a * z * k + UP * y * k + V((side * x * k, 0, 0)); beam(q(0, 1.9), q(0, -1.9), .42 * k, .42 * k, 'rust'); beam(q(-1.15, 1.25), q(1.15, 1.25), .4 * k, .4 * k, 'dark')
-        A = [q(1.75 * math.sin(g), -.35 - 1.55 * math.cos(g)) for g in [-1.25 + 2.5 * i / 8 for i in range(9)]]
-        for u, v in zip(A, A[1:]): beam(u, v, .42 * k, .42 * k, 'rust')
-        for g, u in ((-1, A[0]), (1, A[-1])): mesh([u + V((side * .1, 0, 0)) + V((0, y * k, g * z * k)) for y, z in ((.75, -.05), (-.35, .55), (-.5, -.6))], [(0, 1, 2)], 'rust', False, .3 * k)
-        for i in range(8): u, v = [q(.42 * math.cos(g), 2.3 + .42 * math.sin(g)) for g in (i * .785, i * .785 + .8)]; beam(u, v, .16 * k, .16 * k, 'rust')
-        return q(0, 2.7)
-    # ---- buritan & layar sirip
-    def sternlines(s): return [y for y in super().sternlines() if not s.win[0] - .7 < y < s.win[1] + .5]   # lis tidak memotong jendela
-    def bigwin(s, y0, y1, frac, nx):   # SATU jendela besar melengkung
-        ny = 2; w = lambda y: s.sw(y) * frac; at = lambda u, v, o: s.S(u * w(y0 + (y1 - y0) * v), y0 + (y1 - y0) * v * (1 - .16 * u * u), o); M = 12
-        mesh([at(2 * i / M - 1, j / 4, .25) for i in range(M + 1) for j in range(5)], [(i * 5 + j, i * 5 + 5 + j, i * 5 + 6 + j, i * 5 + 1 + j) for i in range(M) for j in range(4)], 'glow', True)
-        for j, t in ((0, .5), (1, .2), (ny, .5)):
-            for i in range(M): beam(at(2 * i / M - 1, j / ny, .4), at(2 * (i + 1) / M - 1, j / ny, .4), t, t, 'dark')
-        for i in range(nx + 1): u = 2 * i / nx - 1; beam(at(u, 0, .4), at(u, 1, .4), .5 if i in (0, nx) else .2, .5 if i in (0, nx) else .2, 'dark')
+    # ---- layar sirip
     def fan(s, o, a0, a1, ls, belly, m='sail'):   # layar sirip: jari-jari kayu menjari dari pangkal tiang, selaput di antaranya. sudut dari tegak ke belakang
         o = V(o); n = len(ls) - 1; per = 4; NX = n * per; NY = 12; r = s.r
         def F(i, j):
@@ -101,15 +84,6 @@ def dcrew(x, y, z, face=0, t=1):   # awak patung Drowned: kulit biru, rambut rum
     beam(q(0, 2, 0), q(0, 3.95, 0), 1.95, 1., sh); beam(q(0, 4., 0), q(0, 5.1, 0), 1.15, 1.15, sk); beam(q(0, 4.95, .05), q(0, 5.3, .05), 1.3, 1.3, 'kelp'); beam(q(0, 4., .62), q(0, 5., .62), 1.2, .16, 'kelp')
     for d in (-.27, .27): beam(q(d, 4.5, -.6), q(d, 4.72, -.6), .24, .1, 'glow')
 
-def ellip(c, R, th0, th1, m, tilt=0, nth=9, nph=16):   # setengah kepala: th = sudut dari atas (0) ke bawah (180), ph = depan (-z) memutar ke belakang
-    c = V(c); vs = []; ca, sa = math.cos(math.radians(tilt)), math.sin(math.radians(tilt))
-    for i in range(nth + 1):
-        a = math.radians(th0 + (th1 - th0) * i / nth)
-        for j in range(nph):
-            p = 2 * math.pi * j / nph; x, y, z = R[0] * math.sin(a) * math.sin(p), R[1] * math.cos(a), -R[2] * math.sin(a) * math.cos(p); vs.append(c + V((x, y * ca + z * sa, z * ca - y * sa)))
-    fs = [(i * nph + j, i * nph + (j + 1) % nph, (i + 1) * nph + (j + 1) % nph, (i + 1) * nph + j) for i in range(nth) for j in range(nph)]; mesh(vs, fs, m, False)
-    return lambda th, ph, k=1.: c + V((lambda x, y, z: (x, y * ca + z * sa, z * ca - y * sa))(R[0] * k * math.sin(math.radians(th)) * math.sin(math.radians(ph)), R[1] * k * math.cos(math.radians(th)), -R[2] * k * math.sin(math.radians(th)) * math.cos(math.radians(ph))))
-def spike(p, q, r, m, n=6): cyl(p, q, r, m, n, .03)
 def angler(s, y, k):   # kepala ikan laut dalam: separuh belakang terbenam di haluan, rahang bawah maju
     c = s.stem(y, -.35 * k); g = ellip(c, (1.12 * k, 1.05 * k, 1.5 * k), 0, 92, 'abyss', 14); j = ellip(c + V((0, -.40 * k, -.10 * k)), (1.14 * k, .78 * k, 1.55 * k), 98, 180, 'abyss', -12)
     ellip(c + V((0, -.12 * k, .1 * k)), (.98 * k, .60 * k, 1.28 * k), 0, 180, 'void')
@@ -225,12 +199,4 @@ for n_, q_ in SH.items(): pts.update({n_ + 'bow': q_.P(0, 1, 0), n_ + 'stern': (
 pts.update(Aanchor=tuple(p_), Akelp=A.P(.315, .72, 1, .5), Aalgae=(2, 11.5, A.z(.42) + 1.5), Cbarn=C.P(.205, .66, 1, 1), Cbeard=tuple(V(C.nose2) - UP * 3.), Cnet=C.P(.86, .75, 1, .5), Gface=tuple(gc + V((3, .5, -2.5))), Glure=tuple(lure), Gfan=(2.4, QG + 15, G.z(.79) + 11), Gdots=G.P(.30, .64, 1, .4), Gfin=tuple(V(G.C(.95, 1, 1)) + V((.3, 3, 1.5))),
            Mram=tuple(ram), Mplate=M.P(.17, .55, 1, 1), Mcoral=tuple(V(M.C(.98, 1, 1)) + V((1, 4, 1.4))), Mlamp=tuple(o_ - UP * 4.1), Mhole=M.P(.42, .56, 1, 2), Memb=(4, 30, M.z(.43) - 3))
 studio(pts); sc.view_layers[0].freestyle_settings.linesets[0].linestyle.thickness = 1.7
-v = {}
-for n_, q_, h_ in (('A', A, 30), ('C', C, 41), ('G', G, 53), ('M', M, 64)):
-    f_ = [n_, n_ + 's', n_ + 'c']; L_ = q_.L; m_ = (h_ - q_.draft) / 2; span = L_ * 1.75; hh = h_ + q_.draft + 3; zc = -L_ * .08; k_ = L_ / 48
-    v[n_ + '_side'] = (f_, (300, m_, zc), (0, m_, zc), (1600, round(1600 * hh / span)), span)
-    v[n_ + '_front'] = (f_, (0, m_, -300), (0, m_, 0), (900, 1200), hh)
-    v[n_ + '_hero'] = (f_, (62 * k_, 17 * k_, -64 * k_), (0, h_ / 2 - 3, -5 * k_), (1800, 1500), None, 34)
-    v[n_ + '_stern'] = ([n_, n_ + 'c'], (24 * k_, 10 * k_, 58 * k_), (0, 6.5 * k_, 17 * k_), (1300, 950), None, 46)
-    v[n_ + '_bow'] = ([n_, n_ + 'c'], (24 * k_, 9 * k_, -58 * k_), (0, 5 * k_, -23 * k_), (1300, 950), None, 48)
-run(v)
+run(ship_views(SH))

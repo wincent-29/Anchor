@@ -1,0 +1,12 @@
+# Lembar sketsa kapal Pirate d1-d4: python pirate_ship_sheet.py <folder render> <folder hasil>
+# <folder render> berisi hasil pirate_ship_sketch.py; pembanding kapal pemain = side.png dari starter_ship_sketch.py di <folder render>/starter
+from sketch_sheet import *
+ship_row('Pirate', 'Kapal perampok: kayu hitam berlapis ter, besi tempa, layar merah kusam. Tanpa kemewahan. Tingkat = jumlah tiang, ukuran sama untuk semua faksi.')
+ship_page('Pirate', 1, 'A', 'Paling polos: kapal rampok kecil yang ditambal seadanya. Pasangan Deckhand.', [('Aanchor', 1240, 1262, 'Jangkar', 'lm'), ('Apatch', 640, 1262, 'Papan tambalan', 'lm'), ('Asail', 1130, 260, 'Layar merah bertambal', 'lm')],
+     'Layar: 2 persegi + 1 samping belakang + 1 segitiga depan.\nHaluan: gelungan kayu sederhana, tanpa kepala.\n1 lentera kuning di buritan. Awak patung: 2.')
+ship_page('Pirate', 2, 'C', 'Kapal penyerbu. Pasangan Marauder (sepasang kapak, bahu kulit, tali & kait serbu).', [('Caxe', 1330, 1262, 'Mata kapak besi', 'lm'), ('Chide', 1000, 1262, 'Kulit berpaku', 'lm'), ('Chook', 640, 1262, 'Kait serbu', 'lm'), ('Cgang', 90, 1262, 'Papan penyeberangan', 'lm')],
+     'Layar: 3 persegi + 1 samping belakang + 1 di antara tiang + 2 segitiga.\nHaluan: mata kapak, bukan kepala (kepala hanya d3–d4).\n1 lentera kuning di buritan. Awak patung: 3.')
+ship_page('Pirate', 3, 'G', 'Pemburu cepat. Pasangan Corsair (serba gelap, bersenjata pedang tipis).', [('Gface', 1290, 1262, 'Burung pemangsa, tertanam', 'lm'), ('Gwing', 850, 1262, 'Sayap menyapu', 'lm'), ('Gtip', 1330, 420, 'Ujung mata tombak', 'lm')],
+     'Layar: 7 persegi + 1 samping belakang + 1 di antara tiang + 3 segitiga.\nHaluan: separuh belakang kepala terbenam di lambung.\n1 lentera kuning di buritan. Awak patung: 4.')
+ship_page('Pirate', 4, 'M', 'Kapal terbesar. Pasangan Broadside Captain (meriam tombak, tiga bendera rampasan di punggung).', [('Mgun', 1370, 1262, 'Meriam haluan', 'lm'), ('Mhorn', 1370, 420, 'Banteng bertanduk', 'lm'), ('Mplate', 1040, 1262, 'Pelat besi berpaku', 'lm'), ('Mstake', 660, 1262, 'Pancang penolak', 'lm'), ('Mtrophy', 90, 330, 'Bendera rampasan', 'lm'), ('Memb', 1130, 260, 'Meriam bersilang', 'lm')],
+     'Layar: 9 persegi + 1 samping belakang + 1 di antara tiang + 3 segitiga.\nHaluan: meriam keluar dari mulut banteng (masih hiasan). Dua geladak meriam.\n1 lentera kuning di buritan. Awak patung: 6, satu di keranjang tiang.')

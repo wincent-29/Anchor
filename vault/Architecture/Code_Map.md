@@ -93,7 +93,8 @@
 | Layout polos pulau | `Plans/<Nama>Plan` + `IslandPlansConfig`, pembuat `World/IslandLayout`; warna tema per pulau `IslandPlansConfig.IslandTones` (`IslandLayout.tones(id)`); satu balok: `World/PlanBlocks.create` |
 | Menulis & memeriksa denah pulau | `code/tools/island_kit.py`; contoh `island_three_palms.py` ([[Island_SOP]]) |
 | Render layout polos dari Plan tanpa Studio (atas, 8 arah, mata pemain) | `code/tools/plan_shot.py` (Blender) |
-| Generator denah pulau besar (Tipe 3) | `code/tools/island_big.py` (`Big`) |
+| Generator denah pulau besar (Tipe 3) | `code/tools/island_big.py` (`Big`; `forest()` = pohon tersebar, `inward()` = tanjakan ke arah titik) |
+| Kapal diam di contoh pulau (menilai jarak tembak) | `WorldConfig.Showcase.Ships` |
 | Pintu air & danau surut bertahap | `Server/World/Floodgates.install(model, prefabId)`, angka di `FloodgatesConfig` |
 | Denah rumit: dua lantai, tebing condong, lengkungan, tanjakan bukit, laguna | `tools/island_floors.py` (`Floors`), `source/cliff_kit.py` (`cliffs`, `lawns`, `vines`); daftar teknik: [[Island_SOP]] 7.2 |
 | Model pulau dari Plan & pasang | `source/island_model.py` → `generators/Island.luau`; inti kamera & tanaman: `World/PlanCore` (`decorate` mencari cetakan di beberapa tempat: `Fortress.Decor`, `Assets.ThemePlants`) |

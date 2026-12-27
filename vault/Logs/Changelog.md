@@ -5,6 +5,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-27 — Layout Polos Pinewatch Fort (Tipe 3)
+- **Tipe:** denah + Config, tanpa model & misi (baru: `Plans/PinewatchFortPlan`, `tools/island_pinewatch_fort.py`; diubah: `island_big.py`, `IslandPlansConfig`, `WorldConfig`, `IslandContentConfig`, `ShowcaseService`, `Server/Design`).
+- **Isi:** benteng bertingkat 740 × 636, 4 menara meriam, 3 baterai, halaman Beacon bergerbang, pantai duel Bone Warden, 35 musuh Skeleton, 4 Man o' War diam untuk menilai jarak. Rincian: [[World_and_Enemies]] 2.
+- **Teruji (Play 1 pemain, PC):** 60 fps; semua titik isi terjangkau musuh; musuh halaman selatan mengejar.
+- **Belum:** penilaian user, Save Place, HP, 2+ pemain, semua script misi (menara & kapal menembak, meriam rebutan, hitung mundur, kapal kandas).
+
 ## 2026-12-27 — Layout Polos Floodgate Valley (Tipe 3) & Konsep Pinewatch Fort
 - **Tipe:** denah + Config + script pintu air, tanpa model (baru: `Plans/FloodgateValleyPlan`, `FloodgatesConfig`, `Server/World/Floodgates`, `tools/{island_big,island_floodgate_valley}.py`; diubah: `IslandPlansConfig`, `WorldConfig`, `IslandContentConfig`, `ShowcaseService`, `Server/Design`).
 - **Permintaan user:** Floodgate Valley langsung dibuat greybox berukuran 740 × 636; ide baterai meriam diubah jadi benteng Skeleton. Rincian keduanya: [[World_and_Enemies]] 2.
@@ -33,13 +39,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Permintaan user:** pohon jauh lebih besar, maksimal 2,3x ukuran lama, sebagian tetap kecil, berlaku untuk semua pulau, tabrakannya dibereskan. Pohon contoh user di Sailor's Rest (1,53x) dipertahankan.
 - **Isi:** ±20% pohon 1–1,25x, sisanya merata sampai ±30% di 2,05–2,3x. 75 pohon digeser (paling jauh 10 stud) supaya muat. Palem Abandoned Harbor & Corsair's Hollow sekarang berkolisi. Tidak diubah: versi lama (`*OldPlan`), dan 3 palem raksasa Three Palms (menyatu dengan mesh pulau, sudah ±45 stud).
 - **Teruji (mesh asli):** 0 batang saling tembus; tajuk paling banyak 19% masuk ke tetangganya. **Teruji (Play 1 pemain, PC):** semua batang berkolisi, semua titik isi terjangkau musuh kecuali `G01` Raider Outpost & `T08` Abandoned Harbor (sudah begitu sebelumnya), 60 fps di Smuggler's Den. **Sisa:** Beacon terlihat dari lebih sedikit arah laut (dari 12): Raider Outpost 9 → 7, Lighthouse Point 7 → 5, Verdant Gorge jadi 8 (sebelumnya minimal 10). **Belum:** penilaian user, Save Place, HP.
-
-## 2026-12-27 — Sailor's Rest & Smuggler's Den Bermodel & Terpasang di Main Game (Rev 1)
-- **Tipe:** model 3D + Config + kode kecil, menunggu penilaian user (baru: `Island{SailorsRest,SmugglersDen}.{blend,glb}`, `Plans/{SailorsRest,SmugglersDen}Bulge`, `source/{island_extra_SailorsRest,island_extra_SmugglersDen,sailors_bow,mason_kit}.py`; diubah: `generators/Island.luau`, `IslandPlansConfig`, `IslandLayout`, `SailorsRestPlan`, `body_check.py`). ID aset: [[Asset_Pipeline]].
-- **Isi:** 99.887 segitiga / 175 mesh dan 125.182 / 181. Tugu Sailor's Rest dibuat ulang jadi haluan kapal tegak.
-- **Sailor's Rest rev 2 (revisi user):** makam 29 → 116, semua nisan jadi batu alam bergores garis (jangkar, kemudi, patung dihapus). 111.285 segitiga / 147 mesh. Makam disebar otomatis di `tools/island_sailors_rest.py`, menjauh dari jalan & titik isi, minimal 100. Teruji di Play: depan ke-116 makam & semua titik terjangkau musuh, 60 fps di PC.
-- **Sailor's Rest rev 3 (revisi user):** haluan kapal raksasa dihapus; bekasnya jadi arena kapten yang dilingkari makam + satu nisan besar. 115 makam, 103.718 segitiga / 133 mesh.
-- **Smuggler's Den rev 2 (revisi user: "lembah ditinggikan"):** tebing ngarai & kapal jembatan naik 7 stud, teras tengah 3,5; teras luar dilebarkan supaya tanjakannya muat; satu rak perahu hiasan dihapus. 141.074 segitiga / 183 mesh. Pemeriksa baru `perched()` (benda berdiri di lereng). Teruji di Play: 68 titik terjangkau, jembatan bisa diseberangi, 60 fps di PC. `body_check` 540 sentuhan & 322 kaki terbenam, lebih banyak dari rev 1 (400 & 206), terutama di lereng luar.
-- **Perbaikan sesudah dipasang:** (1) penghalang tak terlihat menutup tepi selatan puncak Sailor's Rest, sekarang hanya setinggi bibir tebing (`NoStand.Flush`); (2) celah batu Smuggler's Den tempat badan masuk ke tebing ditutup.
-- **Teruji (Blender):** 0 permukaan bertumpuk, pemeriksa lubang lolos. **Teruji (Play 1 pemain, PC, 60 fps):** semua titik terjangkau & pas dengan lantai (66 & 67), turun dari puncak ke selatan. **Sisa:** `body_check` Smuggler's Den 400 sentuhan & 206 kaki terbenam (umumnya 1–2 stud). **Belum:** Save Place, HP, kapal bersandar, 2+ pemain, misi & side quest.
-

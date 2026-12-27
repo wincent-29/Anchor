@@ -98,6 +98,7 @@ local TARGETS: { [string]: Target } = {
 	RaiderOutpost = island("RaiderOutpost", "T2_Outpost", CFrame.new(420, 0, -930)),
 	LighthousePoint = island("LighthousePoint", "T2_Lighthouse", CFrame.new(0, 0, -1300)),
 	AbandonedHarbor = island("AbandonedHarbor", "T2_Harbor", CFrame.new(420, 0, -1300)),
+	SmugglersDen = island("SmugglersDen", "T2_SmugglersDen", CFrame.new(840, 0, -1300)),
 	CorsairsHollow = island("CorsairsHollow", "T3_CorsairsHollow", CFrame.new(210, 0, -1840)),
 }
 

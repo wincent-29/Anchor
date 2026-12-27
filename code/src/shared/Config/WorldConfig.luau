@@ -195,6 +195,7 @@ return {
 				{ Id = "T2_Lighthouse", Size = Vector3.new(370, 12, 318), Color = Color3.fromRGB(226, 206, 160) },
 				{ Id = "T2_Ruins", Size = Vector3.new(95, 14, 115), Color = Color3.fromRGB(160, 170, 130) },
 				{ Id = "T2_Harbor", Size = Vector3.new(370, 12, 318), Color = Color3.fromRGB(232, 214, 168) },
+				{ Id = "T2_SmugglersDen", Size = Vector3.new(370, 12, 318), Color = Color3.fromRGB(212, 200, 178) },
 			},
 			Type3 = {
 				{ Id = "T3_Village", Size = Vector3.new(150, 16, 130), Color = Color3.fromRGB(120, 160, 90) },

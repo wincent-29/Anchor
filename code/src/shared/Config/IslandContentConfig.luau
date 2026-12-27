@@ -156,6 +156,8 @@ return {
 		T2_Ruins = { EnemyKinds = { Skeleton = 8, Drowned = 6 } },
 		-- Dihuni Drowned (user 2026-12-26). Rancangan 29 musuh (vault World_and_Enemies 2) dipasang di sesi scripting.
 		T2_Harbor = { EnemyKinds = { Drowned = 1 } },
+		-- Rancangan 26 musuh (E01-E26, tools/island_smugglers_den.py) dipasang di sesi scripting; sementara angka tipenya.
+		T2_SmugglersDen = { EnemyKinds = { Pirate = 1 } },
 		-- Jumlah & jenis musuh belum diputuskan user; sementara angka tipenya, semua Pirate.
 		T3_CorsairsHollow = { EnemyKinds = { Pirate = 1 } },
 		T3_Village = { EnemyKinds = { Pirate = 1 } },

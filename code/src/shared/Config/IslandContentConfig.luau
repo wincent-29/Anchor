@@ -43,6 +43,32 @@ local function timberfallEnemies(): { string }
 	return order
 end
 
+local function floodgateEnemies(): { string }
+	local order = { "TideWarden", "AbyssalDrowned", "AbyssalDrowned", "AbyssalHarpooner", "BarnacledHarpooner" }
+	local gate = { "Drowned", "Drowned", "BarnacledDrowned", "DrownedHarpooner", "BarnacledHarpooner" }
+	local row = {
+		"Drowned",
+		"Drowned",
+		"BarnacledDrowned",
+		"BarnacledDrowned",
+		"DrownedHarpooner",
+		"Drowned",
+		"BarnacledHarpooner",
+	}
+	local groups = {
+		{ "Drowned", "Drowned", "DrownedHarpooner" }, -- lereng utara
+		{ "Drowned", "Drowned", "DrownedHarpooner" }, -- lereng selatan
+		gate, -- pintu air barat
+		gate, -- pintu air timur
+		row, -- West Row
+		row, -- East Row
+	}
+	for _, group in groups do
+		table.move(group, 1, #group, #order + 1, order)
+	end
+	return order
+end
+
 return {
 	-- Aturan Kumulatif: makin tinggi tipenya, makin banyak isinya.
 	Types = {
@@ -183,6 +209,11 @@ return {
 		T3_TimberfallChute = {
 			EnemyOrder = timberfallEnemies(),
 			EnemyKinds = { Pirate = 1 },
+		},
+		-- 35 Drowned *(AI)*, urut titik di tools/island_floodgate_valley.py: alun-alun 5, lereng 6, dua pintu air 10, dua petak 14.
+		T3_FloodgateValley = {
+			EnemyOrder = floodgateEnemies(),
+			EnemyKinds = { Drowned = 1 },
 		},
 		T3_Village = { EnemyKinds = { Pirate = 1 } },
 		T3_Temple = { EnemyKinds = { Skeleton = 18, Drowned = 8 } },

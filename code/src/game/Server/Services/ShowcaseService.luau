@@ -11,6 +11,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local IslandCatalog = require(ReplicatedStorage.GameShared.IslandCatalog)
 local ContainerService = require(script.Parent.ContainerService)
 local EnemyService = require(script.Parent.EnemyService)
+local Floodgates = require(script.Parent.Parent.World.Floodgates)
 local IslandLayout = require(script.Parent.Parent.World.IslandLayout)
 local IslandPlanner = require(script.Parent.Parent.World.IslandPlanner)
 local IslandSpots = require(script.Parent.Parent.World.IslandSpots)
@@ -135,6 +136,7 @@ local function build(prefabId: string, index: number): Model?
 	end
 	model.Parent = folder()
 	fill(model, prefabId)
+	Floodgates.install(model, prefabId)
 	return model
 end
 

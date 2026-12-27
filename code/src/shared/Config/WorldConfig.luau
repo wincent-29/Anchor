@@ -217,6 +217,12 @@ return {
 					Size = Vector3.new(740, 12, 636),
 					Color = Color3.fromRGB(214, 186, 150),
 				},
+				-- Layout polos, menunggu penilaian user.
+				{
+					Id = "T3_FloodgateValley",
+					Size = Vector3.new(740, 12, 636),
+					Color = Color3.fromRGB(212, 200, 178),
+				},
 			},
 			-- Versi lama, hanya pembanding (dihapus sesudah user memilih).
 			Type2 = {

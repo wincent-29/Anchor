@@ -73,6 +73,25 @@ local BIRCH_MEADOW = themed({
 	HullDark = Color3.fromRGB(112, 88, 66),
 })
 
+-- Ngarai Hijau: tebing pucat, dasar sungai terang, hutan hijau cerah + bangunan kayu. *(AI)*
+local GREEN_GORGE = themed({
+	Rock = Color3.fromRGB(196, 176, 156),
+	RockLight = Color3.fromRGB(214, 196, 178),
+	RockDark = Color3.fromRGB(142, 122, 108),
+	Path = Color3.fromRGB(176, 158, 124),
+	Sand = Color3.fromRGB(212, 200, 178),
+	Grass = Color3.fromRGB(92, 150, 58),
+	Trunk = Color3.fromRGB(112, 86, 62),
+	Leaves = Color3.fromRGB(78, 146, 54),
+	Water = Color3.fromRGB(120, 168, 176),
+	Canvas = Color3.fromRGB(206, 198, 176), -- layar putih kotor, plester
+	CanvasDark = Color3.fromRGB(132, 112, 88), -- atap papan
+	Hull = Color3.fromRGB(150, 102, 62),
+	HullDark = Color3.fromRGB(110, 78, 52),
+	Metal = Color3.fromRGB(70, 72, 78),
+	Signal = Color3.fromRGB(250, 196, 40), -- roda & tuas yang bisa dipakai pemain
+})
+
 -- Hutan Redwood: kulit kayu merah-cokelat, tanah merah, batu cokelat abu. *(AI)*
 local REDWOOD_FOREST = themed({
 	Rock = Color3.fromRGB(150, 134, 120),
@@ -106,6 +125,7 @@ return {
 		T2_SmugglersDen = require(script.Parent.Plans.SmugglersDenPlan),
 		T3_CorsairsHollow = require(script.Parent.Plans.CorsairsHollowPlan),
 		T3_TimberfallChute = require(script.Parent.Plans.TimberfallChutePlan),
+		T3_FloodgateValley = require(script.Parent.Plans.FloodgateValleyPlan),
 		-- Versi lama untuk dibandingkan di showcase; dihapus sesudah user memilih (Island_SOP 7.6).
 		T2_ShipbreakerYard_Old = require(script.Parent.Plans.ShipbreakerYardOldPlan),
 		T2_Lighthouse_Old = require(script.Parent.Plans.LighthousePointOldPlan),
@@ -125,13 +145,19 @@ return {
 		T2_SmugglersDen = "Smuggler's Den",
 		T3_CorsairsHollow = "Corsair's Hollow",
 		T3_TimberfallChute = "Timberfall Chute",
+		T3_FloodgateValley = "Floodgate Valley",
 		T2_ShipbreakerYard_Old = "Shipbreaker Yard (old)",
 		T2_Lighthouse_Old = "Lighthouse Point (old)",
 	} :: { [string]: string }, -- nama tombol di panel DEV
 	Tones = tones, -- bawaan semua pulau
 	-- Pulau berlubang (laguna di tengah): Part Ground hanya acuan letak & ukuran, tidak padat. Semua pijakan = balok Plan,
 	-- dan dasar lautnya cetakan sendiri: ServerStorage.Assets["IslandFoot_<Id>"].
-	Hollow = { T2_Harbor = true, T3_CorsairsHollow = true, T3_TimberfallChute = true } :: { [string]: boolean },
+	Hollow = {
+		T2_Harbor = true,
+		T3_CorsairsHollow = true,
+		T3_TimberfallChute = true,
+		T3_FloodgateValley = true,
+	} :: { [string]: boolean },
 	-- Kolisi tambahan di batu yang menonjol melewati baloknya, dibuat source/body_check.py. Hanya dipakai bersama model.
 	Bulges = {
 		T1_MistyPines = require(script.Parent.Plans.MistyPinesBulge),
@@ -156,40 +182,15 @@ return {
 		T1_OldCampsite = MISTY_FOREST,
 		T2_ShipbreakerYard = MISTY_FOREST,
 		T2_SailorsRest = MISTY_FOREST,
-		-- Ngarai Hijau: tebing pucat, dasar sungai terang, hutan hijau cerah. *(AI)*
-		T1_VerdantGorge = themed({
-			Rock = Color3.fromRGB(196, 176, 156),
-			RockLight = Color3.fromRGB(214, 196, 178),
-			RockDark = Color3.fromRGB(142, 122, 108),
-			Path = Color3.fromRGB(176, 158, 124),
-			Sand = Color3.fromRGB(212, 200, 178),
-			Grass = Color3.fromRGB(92, 150, 58),
-			Trunk = Color3.fromRGB(112, 86, 62),
-			Leaves = Color3.fromRGB(78, 146, 54),
-			Water = Color3.fromRGB(120, 168, 176),
-		}),
+		T1_VerdantGorge = GREEN_GORGE,
 		T1_MistyPines = PINE_FOREST,
 		T2_Outpost = PINE_FOREST,
 		T1_AmberMeadow = BIRCH_MEADOW,
 		T2_Lighthouse = BIRCH_MEADOW,
 		T2_Harbor = themed({ CanvasDark = Color3.fromRGB(112, 88, 72) }), -- atap gudang & kantor
-		-- Ngarai Hijau, warna alam sama dengan T1_VerdantGorge + bangunan kayu bekas kapal. *(AI)*
-		T2_SmugglersDen = themed({
-			Rock = Color3.fromRGB(196, 176, 156),
-			RockLight = Color3.fromRGB(214, 196, 178),
-			RockDark = Color3.fromRGB(142, 122, 108),
-			Path = Color3.fromRGB(176, 158, 124),
-			Sand = Color3.fromRGB(212, 200, 178),
-			Grass = Color3.fromRGB(92, 150, 58),
-			Trunk = Color3.fromRGB(112, 86, 62),
-			Leaves = Color3.fromRGB(78, 146, 54),
-			Water = Color3.fromRGB(120, 168, 176),
-			Canvas = Color3.fromRGB(206, 198, 176), -- layar putih kotor
-			CanvasDark = Color3.fromRGB(132, 112, 88), -- atap papan
-			Hull = Color3.fromRGB(150, 102, 62),
-			HullDark = Color3.fromRGB(110, 78, 52),
-		}),
+		T2_SmugglersDen = GREEN_GORGE,
 		T3_TimberfallChute = REDWOOD_FOREST,
+		T3_FloodgateValley = GREEN_GORGE,
 		T2_ShipbreakerYard_Old = MISTY_FOREST,
 		T2_Lighthouse_Old = BIRCH_MEADOW,
 	} :: { [string]: { [string]: Color3 } },
@@ -205,6 +206,10 @@ return {
 		Switch = true,
 		Cable = true,
 		ChuteRail = true,
+		-- Floodgate Valley: air (World/Floodgates)
+		Lake = true,
+		Falls = true,
+		Runoff = true,
 	} :: { [string]: boolean }, -- hanya tampilan
 	-- Batu yang tidak boleh dipijak: AI tidak bisa ke sana, jadi puncaknya ditutup penghalang tak terlihat.
 	-- Hanya batu yang menonjol >= MinHeight (studs); batu serendah langkah tetap bisa diinjak.
@@ -266,6 +271,8 @@ return {
 			-- Sailor's Rest
 			GraveMarker = true, -- nisan batu bergores garis
 			Chest = true, -- Timberfall Chute
+			Canal = true, -- Floodgate Valley: dinding kanal
+			ClockTower = true,
 		} :: { [string]: boolean },
 		MinHeight = 5,
 		Height = 40, -- tinggi penghalang di atas puncak (studs)

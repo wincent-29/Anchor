@@ -214,10 +214,16 @@ return {
 			Type2 = {
 				{
 					Id = "T2_ShipbreakerYard_Old",
+					Old = true,
 					Size = Vector3.new(370, 12, 318),
 					Color = Color3.fromRGB(196, 180, 144),
 				},
-				{ Id = "T2_Lighthouse_Old", Size = Vector3.new(370, 12, 318), Color = Color3.fromRGB(226, 206, 160) },
+				{
+					Id = "T2_Lighthouse_Old",
+					Old = true,
+					Size = Vector3.new(370, 12, 318),
+					Color = Color3.fromRGB(226, 206, 160),
+				},
 			},
 		},
 	},

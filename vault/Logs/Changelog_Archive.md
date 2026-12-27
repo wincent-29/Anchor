@@ -4,6 +4,13 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-25 — Drowned Rev 2 (Gaya Arcane Odyssey) + Fix Tekstur/TexturePack (Skeleton tetap Rev 1)
+- **Tipe:** perombakan model 3D + perbaikan tekstur, **disetujui user 2026-12-26** (dirombak: `source/drowned_{tex,kit,d1,d2,d3,d4}.py`, `textures_drowned/`, `generators/EnemyRigs.luau`, `previews/Drowned_models.jpg`). ID aset: [[Asset_Pipeline]].
+- **Keputusan user (2026-12-26):** **Drowned rev 2 & Pirate rev 5 disetujui** (gaya blocky *Arcane Odyssey*), sedangkan **Skeleton dikembalikan ke rev 1** (model awal lebih cocok).
+- **Isi:** 7 musuh Drowned rev 2 jauh lebih ringan & serasi (**2.396 / 3.252 / 2.606 / 4.344** tris, sebelumnya 9,4–14,9 ribu; 0 z-fight), semua senjata & lampu `_Glow` tetap. 7 musuh Skeleton rev 1 dikembalikan utuh di repo dan `ServerStorage.Assets.Enemies`.
+- **Fix tekstur ([[Bugs]] BUG-012):** `EnemyRigs.luau` memakai `ColorMap = nil` (klon `SurfaceAppearance` bawaan `.glb` tanpa mutasi) untuk **Pirate & Drowned** (termasuk menyegarkan 115 `SurfaceAppearance` Pirate) agar bebas baking `TexturePack` asinkron; Skeleton rev 1 tetap memakai atlas teruji `120434242548829` + N/R/M `Kit_d2`. Peringatan `203785492` dipastikan berasal dari plugin Roblox Studio pihak ketiga.
+- **Teruji:** `zfight.py` 0 tumpukan; seluruh 21 prefab musuh terpasang di `ServerStorage.Assets.Enemies` Main Game dengan kaki rata (`minY` `0,000–0,016`) dan tekstur utuh. **Belum:** HP, 2+ pemain, animasi & serangan ranged (fase 2 & 3).
+
 ## 2026-12-25 — Pirate d1–d4 Bermodel (Rev 5: Gaya Arcane Odyssey)
 - **Tipe:** model 3D + Config, menunggu penilaian user (baru/dirombak: `source/pirate_{tex,kit,d1,d2,d3,d4}.py`, `textures_pirate/`; diubah: `EnemiesConfig`, `generators/EnemyRigs.luau`, `source/{enemy_luau,skeleton_kit,drowned_kit}.py` (senjata tangan kiri)). ID aset: [[Asset_Pipeline]].
 - **Keputusan user:** senjata d4 = Broadside Lance (meriam putar + bilah tombak). Rev 1–4 ditolak (rev 4 dinilai terlalu prosedural/AI & tidak cocok di Studio: pauldron cincin berlapis, pipa trim di semua tepi, rambut sosis, wajah 3D kaku, tekstur flat polos). **Rev 5 (terpasang):** dirombak total di Blender mengikuti gaya NPC *Arcane Odyssey* — balok R15 Roblox tajam berbevel tipis (tanpa jempol & sepatu kotak besar), **Face Decal 2D** unik per tier di UV kepala, pakaian dasar di tekstur UV 2D, aksesori 3D tajam/faceted (bahu kulit tunggal d2, tanpa zirah bahu d3, epaulette kapten d4, topi miring, rambut & jenggot faceted). Rincian: [[World_and_Enemies]] 4.2.

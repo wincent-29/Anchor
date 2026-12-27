@@ -123,6 +123,7 @@ Pembanding: Fortress 200 × 200. Pelat tepi air menjorok paling jauh ±20 stud d
 ## 5. Showcase Bawah Laut
 - Panel DEV (`F2`) → **ISLAND SHOWCASE** → nama pulau. Contohnya dibuat saat pertama dibuka, di `Y -320`; kembali dengan `Fortress` atau `Ship Deck`.
 - Musuh & container asli (musuh yang mati muncul lagi setelah 4 menit). Tiang biru = titik tool, tiang merah = X. Beacon di sini hanya bentuk, dan lautnya lantai padat.
+- Dikelompokkan per tier. **Tanpa Play:** semua pulau juga ada di `Workspace.Design` Main Game mode Edit ([[Rojo_and_MCP_Workflow]] 5), jadi pulau baru wajib didaftarkan & di-`push` di sana.
 - Pulau baru muncul otomatis di sana setelah terdaftar di `IslandPlansConfig`. Kode: `ShowcaseService`, angka: `WorldConfig.Showcase`.
 
 ## 6. Rancangan Permainan Pulau, Tipe 2 ke Atas *(AI)*

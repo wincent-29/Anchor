@@ -15,16 +15,18 @@ local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local IslandCatalog = require(ReplicatedStorage.GameShared.IslandCatalog)
 local PlanRead = require(ReplicatedStorage.Shared.Design.PlanRead)
 local IslandLayout = require(ServerScriptService.GameServer.World.IslandLayout)
 local WorldLabel = require(ServerScriptService.GameServer.World.WorldLabel)
 local PlanParts = require(script.PlanParts)
 
 local SEA_LEVEL = -4
-local SEA_SIZE = Vector3.new(700, 1, 1500)
-local SEA_CENTER = Vector3.new(0, 0, -450)
+local SEA_SIZE = Vector3.new(1400, 1, 2660) -- seluruh laut; dipotong per ubin karena batas satu Part 2048
+local SEA_CENTER = Vector3.new(170, 0, -1000)
+local SEA_TILES = 2 -- ke arah Z
 local SEA_COLOR = Color3.fromRGB(92, 168, 190)
-local TITLE = { Height = 95, MaxDistance = 2000, Lines = 4 }
+local TITLE = { Height = 125, MaxDistance = 5000, Lines = 36, Width = 215 } -- terbaca dari jauh; jangan OnTop (tidak tergambar)
 
 local FORTRESS_MARKERS: { [string]: Color3 } = {
 	Gates = Color3.fromRGB(255, 150, 60),
@@ -42,10 +44,15 @@ local ISLAND_MARKERS: { [string]: Color3 } = {
 	Mark = Color3.fromRGB(255, 215, 80),
 	Guard = Color3.fromRGB(110, 230, 110),
 	FogSpawn = Color3.fromRGB(240, 240, 240),
+	ShipEnemy = Color3.fromRGB(255, 90, 90), -- isi kapal Abandoned Harbor
+	ShipBoss = Color3.fromRGB(190, 40, 40),
+	ShipLoot = Color3.fromRGB(150, 90, 50),
 }
 
 type Target = {
 	Module: ModuleScript,
+	Title: string, -- papan nama di atas layout
+	PrefabId: string?,
 	Asset: string, -- model jadi di ServerStorage.Assets
 	Top: CFrame, -- pusat permukaan tanah. Fortress di (0, 0, 0): angka di Studio sama dengan angka di data
 	Size: Vector3,
@@ -55,31 +62,25 @@ type Target = {
 
 local Plans = ReplicatedStorage.Shared.Config.Plans
 
-local function prefabSize(prefabId: string): Vector3
-	for _, pool in Config.World.Map.Prefabs do
-		for _, prefab in pool do
-			if prefab.Id == prefabId then
-				return prefab.Size
-			end
-		end
-	end
-	error(`Prefab {prefabId} tidak ada di WorldConfig`)
-end
-
 local function island(name: string, prefabId: string, top: CFrame): Target
+	local prefab = assert(IslandCatalog.find(prefabId), `Prefab {prefabId} tidak ada di WorldConfig`)
 	return {
+		Title = `{IslandCatalog.groupOf(prefab)}\n{IslandCatalog.displayName(prefabId)}`,
+		PrefabId = prefabId,
 		Module = Plans:FindFirstChild(`{name}Plan`) :: ModuleScript,
 		Asset = `Island_{prefabId}`,
 		Top = top,
-		Size = prefabSize(prefabId),
+		Size = prefab.Size,
 		Tones = IslandLayout.tones(prefabId),
 		Markers = ISLAND_MARKERS,
 	}
 end
 
--- Pulau baru: satu baris di sini (deret Z -420) + IslandPlansConfig.
+-- Pulau baru: satu baris di sini + IslandPlansConfig. Letak per tier: 1 di Z -420 & -620, 2 di Z -930 & -1300, 3 di Z -1840;
+-- lautnya (SEA_*) harus muat.
 local TARGETS: { [string]: Target } = {
 	Fortress = {
+		Title = "FORTRESS",
 		Module = Plans.FortressPlan,
 		Asset = "Fortress",
 		Top = CFrame.identity,
@@ -96,6 +97,8 @@ local TARGETS: { [string]: Target } = {
 	ShipbreakerYard = island("ShipbreakerYard", "T2_ShipbreakerYard", CFrame.new(0, 0, -930)),
 	RaiderOutpost = island("RaiderOutpost", "T2_Outpost", CFrame.new(420, 0, -930)),
 	LighthousePoint = island("LighthousePoint", "T2_Lighthouse", CFrame.new(0, 0, -1300)),
+	AbandonedHarbor = island("AbandonedHarbor", "T2_Harbor", CFrame.new(420, 0, -1300)),
+	CorsairsHollow = island("CorsairsHollow", "T3_CorsairsHollow", CFrame.new(210, 0, -1840)),
 }
 
 local function targetOf(name: string): (Target, any)
@@ -172,6 +175,17 @@ local function addLook(target: Target, parent: Instance, hidden: { Instance })
 		end
 	end
 	look:PivotTo(target.Top)
+	-- Pulau berlaguna: pantai & lagunanya melandai lewat cetakan dasar lautnya sendiri (Seabed.addFoot).
+	local foot = target.PrefabId
+		and Config.IslandPlans.Hollow[target.PrefabId]
+		and asset(`IslandFoot_{target.PrefabId}`)
+	for _, child in if foot then foot:GetChildren() else {} do
+		if child:IsA("MeshPart") then
+			local part = child:Clone()
+			part.CFrame = target.Top * CFrame.new(0, SEA_LEVEL, 0) * child.CFrame
+			part.Parent = look
+		end
+	end
 	for _, part in look:GetDescendants() do
 		if part:IsA("BasePart") then
 			part.Locked = true
@@ -228,6 +242,17 @@ local function hostTrees(plan: any, parts: { BasePart }, decor: Instance)
 	end
 end
 
+local function buildSea()
+	clear("Sea")
+	local sea = folder("Sea", root())
+	local length = SEA_SIZE.Z / SEA_TILES
+	for index = 1, SEA_TILES do
+		local z = SEA_CENTER.Z - SEA_SIZE.Z / 2 + (index - 0.5) * length
+		local size = Vector3.new(SEA_SIZE.X, SEA_SIZE.Y, length)
+		slab("SeaTile", size, CFrame.new(SEA_CENTER.X, SEA_LEVEL, z), SEA_COLOR, sea)
+	end
+end
+
 function DesignTools.push(name: string, force: boolean?)
 	local target, plan = targetOf(name)
 	local top = target.Top
@@ -240,13 +265,12 @@ function DesignTools.push(name: string, force: boolean?)
 		)
 	end
 	clear(name)
-	clear("Sea")
-	slab("Sea", SEA_SIZE, CFrame.new(SEA_CENTER + Vector3.new(0, SEA_LEVEL, 0)), SEA_COLOR, root())
+	buildSea()
 
 	local design = Instance.new("Folder")
 	design.Name = name
 	local ground = slab("Ground", target.Size, top, Config.FortressLayout.Tones.Beach, design)
-	WorldLabel.create(ground, `{name} Layout (edit here)`, TITLE)
+	WorldLabel.create(ground, target.Title, TITLE)
 	local blocks = folder("Blocks", design)
 	local parts: { BasePart } = {}
 	for index, entry in plan.Blocks do

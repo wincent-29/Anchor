@@ -5,6 +5,14 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-27 — Showcase Studio Lengkap per Tier & Panel DEV Bisa Dilipat
+- **Tipe:** alat Studio + panel DEV (baru: `game/Replicated/IslandCatalog`; diubah: `Server/Design`, `DevPanelController`, `ShowcaseService`, `WorldLabel`, `WorldConfig`, `Plans/AbandonedHarborPlan`, `tools/island_abandoned_harbor.py`).
+- **Permintaan user:** semua pulau bisa dilihat tanpa Play; bagian panel DEV bisa ditutup; tier pulau terbaca & terpisah.
+- **Showcase (`Workspace.Design`, mode Edit):** ditambah Raider Outpost, Abandoned Harbor, dan Corsair's Hollow. Papan nama besar bertuliskan tier. Versi lama Shipbreaker & Lighthouse hanya di panel DEV.
+- **Panel DEV:** tiap bagian dibuka / ditutup lewat judulnya, awalnya tertutup, ada `Close All`. Island Showcase dibagi `TIER 1`, `TIER 2`, `TIER 3 (reference only)`, `OLD VERSIONS`; Enemies dibagi per spesies.
+- **Perbaikan data:** 2 balok `ShipRail` Abandoned Harbor bertinggi negatif dihapus (lempengan 0,001 stud, terbaca sebagai geseran user sehingga modelnya akan diganti layout polos), generatornya ikut diperbaiki.
+- **Teruji:** `pull` 12 layout = 0 selisih; Play 1 pemain: buka/tutup, `Close All`, dan datang ke 4 pulau showcase (tiap kelompok satu). **Belum:** Save Place oleh user, HP & gamepad.
+
 ## 2026-12-26 — Abandoned Harbor Bermodel, Dipangkas, & Terpasang di Main Game (Rev 1)
 - **Tipe:** denah + model 3D + Config, menunggu penilaian user (baru: `IslandAbandonedHarbor.{blend,glb}`, `IslandFootAbandonedHarbor.{blend,glb}`, `Plans/AbandonedHarbor{Plan,Coast}`, `tools/island_abandoned_harbor.py`, `source/{harbor_ship_rooms,harbor_kit,harbor_flagship,harbor_docks,island_extra_AbandonedHarbor,znudge,bury}.py`; diubah: `source/{zfight,see_through,island_model,island_foot_hollow,drowned_ship_kit}.py`, `generators/{Island,IslandFootHollow}.luau`, `IslandPlansConfig`, `WorldConfig`, `IslandContentConfig`, `IslandLayoutsConfig`, `IslandSpots`). ID aset: [[Asset_Pipeline]].
 - **Keputusan user:** langsung dimodelkan tanpa greybox; monolith tetap tujuan utama; 1 guard; side quest kapal d4 Drowned yang opsional; pangkas lalu pasang. Rincian: [[World_and_Enemies]] 2.
@@ -35,11 +43,4 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Rev 3 (user: "lebih panjang lagi"):** panjang 38 / 54 / 73 / 95 stud (±2,7 : 1), lebar tetap; d1 dapat layar samping belakang, d2 layar antar tiang; `ExtraClearance` dinaikkan. **Diterima user; ukuran ini jadi standar ketiga faksi** ([[World_and_Enemies]] 4.3).
 - **Isi *(AI)*:** 300 / 600 / 1.000 / 1.600 HP, salvo 2 / 3 / 5 / 7 peluru per sisi dari moncong meriam di model. Muncul: Layer 2 Sloop (Skeleton & Pirate), Layer 3 + Brigantine, Layer 4 Brigantine & Galleon; Man o' War hanya lewat panel DEV. Kapal bertingkat tidak memakai `LayerHealth`. Panel DEV (`F2`) bagian `ENEMY SHIPS`: tombol per kelas.
 - **Teruji (Play 1 pemain):** keempatnya muncul, mengapung, dan tenggelam; d1, d3, d4 mengejar & menembak salvo yang mengenai kapal pemain; badan bisa kena raycast peluru; Layer 2–3 terisi kelas yang benar; 60 fps di PC dengan 4 kapal. **Belum:** pertempuran sungguhan dengan meriam pemain, Layer 4 di laut, HP, 2+ pemain.
-
-## 2026-12-25 — Drowned Rev 2 (Gaya Arcane Odyssey) + Fix Tekstur/TexturePack (Skeleton tetap Rev 1)
-- **Tipe:** perombakan model 3D + perbaikan tekstur, **disetujui user 2026-12-26** (dirombak: `source/drowned_{tex,kit,d1,d2,d3,d4}.py`, `textures_drowned/`, `generators/EnemyRigs.luau`, `previews/Drowned_models.jpg`). ID aset: [[Asset_Pipeline]].
-- **Keputusan user (2026-12-26):** **Drowned rev 2 & Pirate rev 5 disetujui** (gaya blocky *Arcane Odyssey*), sedangkan **Skeleton dikembalikan ke rev 1** (model awal lebih cocok).
-- **Isi:** 7 musuh Drowned rev 2 jauh lebih ringan & serasi (**2.396 / 3.252 / 2.606 / 4.344** tris, sebelumnya 9,4–14,9 ribu; 0 z-fight), semua senjata & lampu `_Glow` tetap. 7 musuh Skeleton rev 1 dikembalikan utuh di repo dan `ServerStorage.Assets.Enemies`.
-- **Fix tekstur ([[Bugs]] BUG-012):** `EnemyRigs.luau` memakai `ColorMap = nil` (klon `SurfaceAppearance` bawaan `.glb` tanpa mutasi) untuk **Pirate & Drowned** (termasuk menyegarkan 115 `SurfaceAppearance` Pirate) agar bebas baking `TexturePack` asinkron; Skeleton rev 1 tetap memakai atlas teruji `120434242548829` + N/R/M `Kit_d2`. Peringatan `203785492` dipastikan berasal dari plugin Roblox Studio pihak ketiga.
-- **Teruji:** `zfight.py` 0 tumpukan; seluruh 21 prefab musuh terpasang di `ServerStorage.Assets.Enemies` Main Game dengan kaki rata (`minY` `0,000–0,016`) dan tekstur utuh. **Belum:** HP, 2+ pemain, animasi & serangan ranged (fase 2 & 3).
 

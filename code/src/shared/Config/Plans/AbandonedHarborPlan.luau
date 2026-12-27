@@ -1317,13 +1317,6 @@ return {
 		},
 		{
 			Name = "ShipRail",
-			Size = Vector3.new(3.355, -1.15, 1.4),
-			Position = Vector3.new(36.8, 22.17, -43.464),
-			Yaw = 8.305,
-			Tone = "Hull",
-		},
-		{
-			Name = "ShipRail",
 			Size = Vector3.new(3.363, 1.137, 1.4),
 			Position = Vector3.new(39.62, 22.17, -43.932),
 			Yaw = 10.53,
@@ -1362,13 +1355,6 @@ return {
 			Size = Vector3.new(10.669, 11.122, 1.4),
 			Position = Vector3.new(85.609, 22.17, -51.752),
 			Yaw = 10.68,
-			Tone = "Hull",
-		},
-		{
-			Name = "ShipRail",
-			Size = Vector3.new(3.355, -1.15, 1.4),
-			Position = Vector3.new(33.144, 22.17, -85.255),
-			Yaw = 1.695,
 			Tone = "Hull",
 		},
 		{

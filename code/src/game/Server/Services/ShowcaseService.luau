@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local IslandCatalog = require(ReplicatedStorage.GameShared.IslandCatalog)
 local ContainerService = require(script.Parent.ContainerService)
 local EnemyService = require(script.Parent.EnemyService)
 local IslandLayout = require(script.Parent.Parent.World.IslandLayout)
@@ -89,16 +90,7 @@ local function fill(model: Model, prefabId: string)
 end
 
 local function build(prefabId: string, index: number): Model?
-	local prefab, islandType = nil, nil
-	for _, pools in { Config.World.Map.Prefabs, Config.World.Map.References } do
-		for poolType, pool in pools do
-			for _, entry in pool do
-				if entry.Id == prefabId then
-					prefab, islandType = entry, poolType
-				end
-			end
-		end
-	end
+	local prefab = IslandCatalog.find(prefabId)
 	if not prefab then
 		return nil
 	end
@@ -107,7 +99,7 @@ local function build(prefabId: string, index: number): Model?
 	local model = WorldService.newLand(prefabId, pivot, prefab.Size, prefab.Color)
 	model:SetAttribute("Kind", "Showcase")
 	model:SetAttribute("Layer", 1)
-	model:SetAttribute("IslandType", islandType)
+	model:SetAttribute("IslandType", prefab.Type)
 	model:SetAttribute("PrefabId", prefabId)
 	local ground = model.PrimaryPart :: BasePart
 	local foot = (IslandLayout.beaconOffset(prefabId) or Vector3.zero) + Vector3.new(0, ground.Size.Y / 2, 0)

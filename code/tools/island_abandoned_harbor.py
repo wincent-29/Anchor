@@ -71,6 +71,7 @@ def ship():
         for g in (-1, 1):   # g = sisi kapal (+1 = x+ = utara)
             for p, q in zip(C, C[1:]):
                 if any(g == o and p >= u - 1e-6 and q <= v + 1e-6 for o, u, v, *_ in gaps): continue
+                if (hi(p) + hi(q)) / 2 <= lo: continue   # tinggi negatif = tidak ada dinding di ruas ini
                 (ap, bp), (aq, bq) = [(A(t, yy), -g * (half(t, yy) - inn + th / 2)) for t in (p, q)]; ln = math.hypot(aq - ap, bq - bp); B.box(name, (ap + aq) / 2, (bp + bq) / 2, ln + .5, th, (hi(p) + hi(q)) / 2, lo, 'Hull', yaw=-math.degrees(math.atan2(bq - bp, aq - ap)))
     # lambung melebar ke atas: dinding dalam dibagi dua tingkat supaya muka dalamnya = kulit dalam mesh
     side('HullWall', 3.4, -9, lambda t: wy(5.6), .10, .89, 1.5, RM.PORT, .9 * S); side('HullWall', 7.4, wy(5.6), lambda t: dk - .9, .10, .89, 1.5, RM.PORT, .9 * S)

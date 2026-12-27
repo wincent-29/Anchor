@@ -68,7 +68,7 @@ Place `design` yang lama **tidak dipakai lagi**. Layout yang boleh digeser user 
 | Bagian | Letak |
 |---|---|
 | Data bentuk & letak | `Shared/Config/Plans/<Nama>Plan`; Config lain membacanya |
-| Yang digeser user | `Workspace.Design.Fortress` (pusat `(0, 0, 0)`) `Workspace.Design.ThreePalms` (Z -420), `Workspace.Design.MossyHollow` (X 230, Z -420), `Workspace.Design.VerdantGorge` (X -230, Z -420), `Workspace.Design.OldCampsite` (Z -620), `Workspace.Design.MistyPines` (X 230, Z -620), dan `Workspace.Design.AmberMeadow` (X -230, Z -620) |
+| Yang digeser user | `Workspace.Design.<Nama>`: `Fortress` di pusat `(0, 0, 0)`, pulau tier 1 di Z -420 & -620, tier 2 di Z -930 & -1300, Corsair's Hollow (tier 3, referensi) di Z -1840. Letak pastinya: `TARGETS` di `GameServer.Design` |
 | Model jadi | Folder `Look` di dalamnya: terkunci, hanya untuk dilihat. Balok di bawahnya tembus pandang tapi bisa diklik (menampilkan: pilih isi `Blocks`, `Transparency` = 0) |
 | Membaca geseran | `Shared/Design/PlanRead`; saat Play: `Shared/Design/LivePlans` (dipanggil `Config` sebelum Config lain) |
 | Alat agen | `GameServer.Design` (`push` / `pull`) + `code/tools/design_plan.py` |
@@ -86,7 +86,7 @@ Place `design` yang lama **tidak dipakai lagi**. Layout yang boleh digeser user 
 3. Setelah Rojo menyinkronkan: `require(game.ServerScriptService.GameServer.Design.Fresh)().push("Fortress", true)`, lalu simpan place.
 4. Cek jalur jalan kaki, gerbang, dan meriam ([[Content_Workflow]] 2.4 langkah 3). Bila balok berubah, buat ulang modelnya.
 
-**Pulau baru:** `Plans/<Nama>Plan` + 1 baris di `IslandPlansConfig` + 1 baris di `TARGETS` (`src/game/Server/Design`), lalu `push`. Titik `Enemy` diisi urut nama (E01 dulu).
+**Pulau baru:** `Plans/<Nama>Plan` + 1 baris di `IslandPlansConfig` + 1 baris di `TARGETS` (`src/game/Server/Design`), lalu `push` (supaya user bisa melihatnya tanpa Play). Papan tier-nya otomatis; perlebar `SEA_*` bila tidak muat. Titik `Enemy` diisi urut nama (E01 dulu).
 **Batasan:** hanya Part kotak, Wedge, dan CornerWedge; warna ikut Attribute `Tone`; jenis tanaman baru perlu masuk generator.
 
 > **Magic Lab** (Arcane Staff) tidak ikut Main Game karena langsung memindahkan pemain ke arenanya. Kodenya tetap di `src/magiclab`; melihatnya: baseplate kosong + `rojo serve magiclab.project.json --port 34874`.

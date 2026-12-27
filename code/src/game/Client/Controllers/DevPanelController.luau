@@ -9,6 +9,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
 local EquippedTool = require(ReplicatedStorage.GameShared.EquippedTool)
+local IslandCatalog = require(ReplicatedStorage.GameShared.IslandCatalog)
 local FlySimulation = require(ReplicatedStorage.GameShared.FlySimulation)
 local NoCooldown = require(ReplicatedStorage.GameShared.NoCooldown)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -22,6 +23,9 @@ local DevConfig = Config.Dev
 local WIDTH = 270
 local ROW_HEIGHT = 26
 local GAP = 4
+local SECTION_HEIGHT = 26
+local INFO_HEIGHT = 100 -- lima baris + cadangan bila teks wave terlipat
+local SUBHEADER_HEIGHT = 20
 local COLORS = StudioKit.Colors
 local style, button, numberBox, setOn = StudioKit.style, StudioKit.button, StudioKit.numberBox, StudioKit.setOn
 
@@ -48,6 +52,9 @@ local TEXT = {
 		Failed = "Command failed. Check the Output window.",
 	} :: { [string]: string },
 	Ready = "Ready",
+	Opened = "▼",
+	Closed = "▶",
+	CloseAll = "Close All",
 	Info = "Seed %s\nLayer %d / unlocked %d of %d\nPos %d, %d, %d\nShip HP %d\nWave: %s (%s)",
 }
 
@@ -55,6 +62,8 @@ local DevPanelController = {}
 
 local player = Players.LocalPlayer
 local content: ScrollingFrame
+local container: GuiObject -- tempat baris berikutnya: badan bagian yang sedang diisi
+local closers: { () -> () } = {}
 local status: TextLabel
 local order = 0
 
@@ -70,12 +79,53 @@ local function label(text: string, height: number, color: Color3): TextLabel
 	object.TextWrapped = true
 	object.LayoutOrder = order
 	object.Size = UDim2.new(1, 0, 0, height)
-	object.Parent = content
+	object.Parent = container
 	return object
 end
 
-local function header(text: string)
-	label(text, 22, COLORS.Header)
+local function subheader(text: string)
+	label(text, SUBHEADER_HEIGHT, COLORS.Header)
+end
+
+local function stack(parent: Instance)
+	local list = Instance.new("UIListLayout")
+	list.SortOrder = Enum.SortOrder.LayoutOrder
+	list.Padding = UDim.new(0, GAP)
+	list.Parent = parent
+end
+
+-- Bagian yang bisa dibuka & ditutup lewat judulnya; awalnya tertutup. Baris sesudahnya masuk ke badannya.
+local function section(title: string)
+	local body = Instance.new("Frame")
+	body.Name = `{title} Body`
+	body.BackgroundTransparency = 1
+	body.Size = UDim2.fromScale(1, 0)
+	body.AutomaticSize = Enum.AutomaticSize.Y
+	stack(body)
+
+	local toggle: TextButton
+	local function setOpen(open: boolean)
+		body.Visible = open
+		toggle.Text = `{if open then TEXT.Opened else TEXT.Closed}  {title}`
+		toggle.TextColor3 = if open then COLORS.Header else COLORS.Text
+	end
+	toggle = button(title, function()
+		setOpen(not body.Visible)
+	end)
+	toggle.TextXAlignment = Enum.TextXAlignment.Left
+	toggle.Size = UDim2.new(1, 0, 0, SECTION_HEIGHT)
+	local inset = Instance.new("UIPadding")
+	inset.PaddingLeft = UDim.new(0, 8)
+	inset.Parent = toggle
+	setOpen(false)
+	table.insert(closers, function()
+		setOpen(false)
+	end)
+
+	toggle.LayoutOrder, body.LayoutOrder = order + 1, order + 2
+	order += 2
+	toggle.Parent, body.Parent = content, content
+	container = body
 end
 
 -- Satu baris berisi beberapa elemen selebar sama.
@@ -95,7 +145,7 @@ local function row(items: { GuiObject })
 		item.Size = UDim2.new(1 / #items, -GAP * (#items - 1) / #items, 1, 0)
 		item.Parent = frame
 	end
-	frame.Parent = content
+	frame.Parent = container
 end
 
 -- ===== Perintah =====
@@ -125,7 +175,8 @@ end
 -- ===== Bagian panel =====
 
 local function buildMovement()
-	header("MOVEMENT (fly: Space up, Ctrl down)")
+	section("MOVEMENT")
+	subheader("Fly: Space up, Ctrl down")
 	local function flying(): boolean
 		return ((player:GetAttribute(FlySimulation.SpeedAttribute) or 0) :: number) > 0
 	end
@@ -169,8 +220,9 @@ local function buildMovement()
 	row({ command("Down Me", "Down"), command("Revive Me", "Revive"), command("Respawn", "Respawn") })
 end
 
-local function buildProgress()
-	header("GAME PROGRESS")
+-- Dipanggil paling akhir (menunggu peta siap); `body` = bagian yang sudah disiapkan di urutannya.
+local function buildProgress(body: GuiObject)
+	container = body
 	local travel = true
 	local travelButton: TextButton
 	travelButton = button("Travel there with ship", function()
@@ -204,14 +256,14 @@ local function buildProgress()
 end
 
 local function buildTeleport()
-	header("TELEPORT")
+	section("TELEPORT")
 	row({ command("Fortress", "Teleport", "Fortress"), command("Ship Deck", "Teleport", "Ship") })
 	row({ command("Next Island", "Teleport", "NextIsland"), command("Nearest X", "Teleport", "NearestMark") })
 	row({ command("Next Merchant", "Teleport", "NextMerchant") })
 end
 
 local function buildItems()
-	header("ITEMS")
+	section("ITEMS")
 	local target = "Bag"
 	local bagButton: TextButton, shipButton: TextButton
 	local function setTarget(choice: string)
@@ -308,21 +360,19 @@ end
 
 -- Contoh pulau yang sudah punya layout, di bawah laut (server: ShowcaseService).
 local function buildShowcase()
-	header("ISLAND SHOWCASE")
-	local ids: { string } = {}
-	for id in Config.IslandPlans.Plans do
-		table.insert(ids, id)
+	section("ISLAND SHOWCASE")
+	for _, group in IslandCatalog.groups() do
+		subheader(group.Title)
+		local entries = {}
+		for _, id in group.Ids do
+			table.insert(entries, { IslandCatalog.displayName(id), "Showcase", id })
+		end
+		grid(entries)
 	end
-	table.sort(ids)
-	local entries = {}
-	for _, id in ids do
-		table.insert(entries, { Config.IslandPlans.Names[id] or id, "Showcase", id })
-	end
-	grid(entries)
 end
 
 local function buildTools()
-	header("TOOLS")
+	section("TOOLS")
 	local function isUnlimited(): boolean
 		return player:GetAttribute(EquippedTool.UnlimitedAttribute) == true
 	end
@@ -343,7 +393,8 @@ end
 
 -- Musuh darat per spesies, urut d1 -> d4. Muncul di depan pemain; galeri = semua musuh sebagai patung.
 local function buildEnemies()
-	header("ENEMIES (spawn in front of you)")
+	section("ENEMIES")
+	subheader("Spawn in front of you")
 	row({ command("Enemy Gallery", "EnemyGallery") })
 	local ids: { string } = {}
 	for enemyId in Config.Enemies.Land do
@@ -360,8 +411,15 @@ local function buildEnemies()
 		return a < b
 	end)
 	local entries: { { any } } = {}
+	local species: string? = nil
 	for _, enemyId in ids do
 		local info = land[enemyId]
+		if info.Species ~= species then
+			grid(entries)
+			entries = {}
+			species = info.Species
+			subheader(info.Species)
+		end
 		table.insert(entries, { `d{info.Level} {info.DisplayName}`, "SpawnEnemy", enemyId })
 	end
 	grid(entries)
@@ -369,7 +427,8 @@ end
 
 -- Kapal musuh, muncul di laut dekat kapal pemain. Kapal bertingkat (d1 -> d4) lebih dulu.
 local function buildEnemyShips()
-	header("ENEMY SHIPS (spawn near your ship)")
+	section("ENEMY SHIPS")
+	subheader("Spawn near your ship")
 	local ships = Config.Enemies.Ships
 	local ids: { string } = {}
 	for shipId in ships do
@@ -392,7 +451,7 @@ local function buildEnemyShips()
 end
 
 local function buildCombat()
-	header("COMBAT")
+	section("COMBAT")
 	local freeze = button("Freeze Enemies", function()
 		run("FreezeEnemies", Workspace:GetAttribute("DevEnemiesFrozen") ~= true)
 	end)
@@ -406,7 +465,7 @@ local function buildCombat()
 end
 
 local function buildFortress()
-	header("FORTRESS")
+	section("FORTRESS")
 	row({ command("Max All Buildings", "FortSites", true), command("Reset Buildings", "FortSites", false) })
 	row({ command("Raid the Fort", "RaidFortress"), command("Beach Raid", "BeachRaid") })
 	row({ command("Open Gates", "FortGates", true), command("Close Gates", "FortGates", false) })
@@ -415,7 +474,7 @@ local function buildFortress()
 end
 
 local function buildCrewAi()
-	header("CREW AI")
+	section("CREW AI")
 	local entries: { { any } } = {}
 	for _, roleId in Config.AICrew.RoleOrder do
 		table.insert(entries, { `+ {Config.AICrew.Roles[roleId].DisplayName}`, "SpawnCrewAi", roleId })
@@ -425,7 +484,7 @@ local function buildCrewAi()
 end
 
 local function buildShip()
-	header("SHIP")
+	section("SHIP")
 	row({ command("Call Ship Here", "CallShip"), command("Return to Dock", "DockShip") })
 	row({
 		command("HP 100%", "ShipHealth", 1),
@@ -441,7 +500,7 @@ local function buildShip()
 end
 
 local function buildWorld()
-	header("WORLD")
+	section("WORLD")
 	row({ command("Reveal All X", "RevealMaps"), command("Refill Containers", "RefillContainers") })
 	row({ command("Restock Merchants", "RestockMerchants") })
 	-- Loot, musuh, & ambang wave seolah kru berisi sekian orang; isi pulau & kapal Roaming dibagi ulang.
@@ -459,7 +518,8 @@ end
 local SPOT_KINDS = { "Tool", "Container", "Mark", "Merchant", "Enemy" }
 
 local function buildSpawnPoints()
-	header("SPAWN POINTS (of this island)")
+	section("SPAWN POINTS")
+	subheader("Of this island")
 	local show = button("Show Points", function()
 		run("ShowSpawnPoints", player:GetAttribute("DevSpawnPoints") ~= true)
 	end)
@@ -558,10 +618,8 @@ function DevPanelController:Start()
 	content.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	content.ScrollBarThickness = 5
 	content.Parent = panel
-	local list = Instance.new("UIListLayout")
-	list.SortOrder = Enum.SortOrder.LayoutOrder
-	list.Padding = UDim.new(0, GAP)
-	list.Parent = content
+	stack(content)
+	container = content
 	local padding = Instance.new("UIPadding")
 	padding.PaddingLeft = UDim.new(0, 8)
 	padding.PaddingRight = UDim.new(0, 12)
@@ -572,10 +630,17 @@ function DevPanelController:Start()
 	StudioKit.opener(gui, panel, "DEV", 0, "ToggleDevPanel")
 
 	status = label(TEXT.Ready, 36, COLORS.Text)
-	local info = label("", 140, COLORS.Text)
+	local info = label("", INFO_HEIGHT, COLORS.Text)
+	row({
+		button(TEXT.CloseAll, function()
+			for _, close in closers do
+				close()
+			end
+		end),
+	})
 	buildMovement()
-	local progressOrder = order
-	order += 10 -- tempat untuk bagian Game Progress
+	section("GAME PROGRESS")
+	local progress = container
 	buildTeleport()
 	buildShowcase()
 	buildItems()
@@ -590,8 +655,7 @@ function DevPanelController:Start()
 	buildSpawnPoints()
 	gui.Parent = player:WaitForChild("PlayerGui")
 	task.spawn(watchInfo, info, panel)
-	order = progressOrder
-	buildProgress() -- menunggu peta siap, jadi dijalankan paling akhir
+	buildProgress(progress)
 end
 
 return DevPanelController

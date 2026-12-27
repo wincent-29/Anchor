@@ -4,6 +4,12 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-27 — Layout Polos Pinewatch Fort (Tipe 3)
+- **Tipe:** denah + Config, tanpa model & misi (baru: `Plans/PinewatchFortPlan`, `tools/island_pinewatch_fort.py`; diubah: `island_big.py`, `IslandPlansConfig`, `WorldConfig`, `IslandContentConfig`, `ShowcaseService`, `Server/Design`).
+- **Isi:** benteng bertingkat 740 × 636, 4 menara meriam, 3 baterai, halaman Beacon bergerbang, pantai duel Bone Warden, 35 musuh Skeleton, 4 Man o' War diam untuk menilai jarak. Rincian: [[World_and_Enemies]] 2.
+- **Teruji (Play 1 pemain, PC):** 60 fps; semua titik isi terjangkau musuh; musuh halaman selatan mengejar.
+- **Belum:** penilaian user, Save Place, HP, 2+ pemain, semua script misi (menara & kapal menembak, meriam rebutan, hitung mundur, kapal kandas).
+
 ## 2026-12-27 — Layout Polos Floodgate Valley (Tipe 3) & Konsep Pinewatch Fort
 - **Tipe:** denah + Config + script pintu air, tanpa model (baru: `Plans/FloodgateValleyPlan`, `FloodgatesConfig`, `Server/World/Floodgates`, `tools/{island_big,island_floodgate_valley}.py`; diubah: `IslandPlansConfig`, `WorldConfig`, `IslandContentConfig`, `ShowcaseService`, `Server/Design`).
 - **Permintaan user:** Floodgate Valley langsung dibuat greybox berukuran 740 × 636; ide baterai meriam diubah jadi benteng Skeleton. Rincian keduanya: [[World_and_Enemies]] 2.

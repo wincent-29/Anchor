@@ -226,7 +226,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | ID Prefab | Nama | Suasana · Landmark | Alur & Kunci Beacon | Guard | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `T3_TimberfallChute` | **Timberfall Chute** (user 2026-12-27) | Hutan Redwood · tiga menara derek & sangkar Beacon | **Blocked Path**, 4 babak; rincian di bawah | **Quest:** Sawyer Bram & Lookout Mira | `[/]` model rev 1 terpasang di showcase, menunggu penilaian user |
-| `T3_FloodgateValley` | **Floodgate Valley** (user 2026-12-27) | Tropis Lembah Hijau (tanaman Verdant Gorge) · menara jam di tengah danau & dua pintu air raksasa | **Blocked Path**: desa beserta Beacon terendam; rincian di bawah | **Quest:** Gatekeeper & Boatwright | `[/]` model rev 1 di showcase, menunggu penilaian user |
+| `T3_FloodgateValley` | **Floodgate Valley** (user 2026-12-27) | Tropis Lembah Hijau (tanaman Verdant Gorge) · menara jam di tengah danau & dua pintu air raksasa | **Blocked Path**: desa beserta Beacon terendam; rincian di bawah | **Quest:** Gatekeeper & Boatwright | `[/]` model rev 2 di showcase, menunggu penilaian user |
 | `T3_PinewatchFort` | **Pinewatch Fort** (ide user 2026-12-27) | Hutan Pinus · benteng Skeleton & empat menara meriam | **Blocked Path**: gerbang halaman Beacon; rincian di bawah | **Quest:** 2 guard *(AI)* | `[/]` model rev 1 di showcase, menunggu penilaian user |
 | `T3_Village` | **Village Under Siege** | Tropis Cerah · balai desa | **Blocked Path:** monolith di halaman balai yang dikunci warga. (1) Usir Pirate dari pasar. (2) Pasang 4 barikade, 5 Wood per barikade. (3) Tahan 3 gelombang dari pantai; gelombang terakhir dipimpin Kapten. (4) Kepala desa membuka halaman | **Quest:** 2 warga ikut setelah desa aman | Dilebur ke Havenbrook ([[Distress_Signal]]) *(AI)*; greybox lamanya masih diundi |
 | `T3_Temple` | **Forgotten Temple** | Hutan Berkabut · kuil bertingkat | **Blocked Path:** monolith di atap kuil. (1) Cari 3 kunci batu di 3 ruang. (2) Lewati lorong jebakan. (3) Kalahkan Skeleton penjaga kuil, tangga ke atap terbuka. (4) Setelah Beacon menyala, ruang bawah runtuh: keluar lewat perosotan batu dalam 90 detik. Terlambat = dipindah ke pantai, tanpa hukuman lain | **Selamatkan:** 2 penjelajah di ruang jebakan | `[ ] Draft` |
@@ -276,13 +276,14 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | 1 Kenal | `Climb the rim` | Naik dari pantai mana saja ke bibir lembah. Danau menutup desa, hanya menara jam yang muncul | 6 (utara 3, selatan 3) |
 | 2 Uji | `Open a floodgate` | Pintu Barat atau Timur, bebas pilih. Air sisi itu tumpah ke laut dan satu deret rumah muncul. Pintu kedua tidak wajib, tetapi membuka jarahan & jalan masuk kedua | 10 (5 / 5) |
 | 3 Puncak | `Open the inner sluice` → `Defeat the Tide Warden` | Pintu kecil di deret yang kering mengeringkan alun-alun. Duel biasa, tanpa gimmick arena | 14 di dua deret + Tide Warden & 4 pengawal |
-| 4 Lega | `Light the Beacon` | Beacon di alun-alun, gudang kota terbuka, dua landasan perahu jadi jalan pulang | 0 |
+| 4 Lega | `Light the Beacon` | Beacon di alun-alun, gudang kota terbuka, tangga batu & lift jadi jalan pulang | 0 |
 
+- **Kedalaman & cara turun (user 2026-12-28; bentuknya *(AI)*):** deret rumah 22 stud dan alun-alun 34 stud di bawah permukaan danau. Turun lewat 6 tangga batu tua, atau 2 lift katrol di samping pintu air besar (jalan setelah sisi itu surut).
 - **Tanpa jalan buntu:** air tidak pernah naik lagi; pemain yang tercebur dikembalikan ke pijakan kering terakhir.
 - **Sudah di greybox:** pintu air, air surut, 35 musuh Drowned. **Belum:** misi & UI tujuan, guard, hadiah legendary, Beacon terkunci sampai Tide Warden kalah.
 
 #### Pinewatch Fort (`T3_PinewatchFort`, ide user 2026-12-27; lanjutan *(AI)*, konsep disetujui user)
-> **Ide utama:** masuk ke benteng Skeleton di bawah tembakan, rebut meriamnya, lalu pakai meriam itu melawan armada yang datang menolong. Denah: `tools/island_pinewatch_fort.py`. Ukuran **740 × 636**.
+> **Ide utama:** masuk ke benteng Skeleton di bawah tembakan, rebut meriamnya, lalu pakai meriam itu melawan armada yang datang menolong. Denah: `tools/island_pinewatch_fort.py`. Ukuran **740 × 636**. Di dalam tembok: 8 pinus, 16 tunggul, 2 batang tumbang (user: tunggul lebih banyak daripada pinus, total di bawah 30).
 
 | Babak | Tujuan (teks game) | Isi |
 | :--- | :--- | :--- |

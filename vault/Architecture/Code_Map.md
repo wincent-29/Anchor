@@ -96,6 +96,7 @@
 | Generator denah pulau besar (Tipe 3) | `code/tools/island_big.py` (`Big`; `forest()` = pohon tersebar, `inward()` = tanjakan ke arah titik) |
 | Kapal diam di contoh pulau (menilai jarak tembak) | `WorldConfig.Showcase.Ships` |
 | Pintu air & danau surut bertahap | `Server/World/Floodgates.install(model, prefabId)`, angka di `FloodgatesConfig`; mesh `Floodgate*`/`Sluice*` ikut naik, roda `Wheel*` berputar, air terjun berpartikel |
+| Lift katrol (papan + pemberat, menunggu bila ada orang di bawahnya) | `Server/World/CargoLifts.install(model, layout, top, places, sideName, side)` → fungsi `start()`; angka di `FloodgatesConfig.Lift`, balok `LiftCar`/`LiftWeight`, titik `<Sisi>LiftTop/Bottom` |
 | Bangunan pulau (rumah, tembok benteng, menara, meriam, sekoci, peti besi, lantai batu) + perapi & penyatu mesh | `source/town_kit.py` (Blender); contoh `island_extra_FloodgateValley.py`, `island_extra_PinewatchFort.py` |
 | Denah rumit: dua lantai, tebing condong, lengkungan, tanjakan bukit, laguna | `tools/island_floors.py` (`Floors`), `source/cliff_kit.py` (`cliffs`, `lawns`, `vines`); daftar teknik: [[Island_SOP]] 7.2 |
 | Model pulau dari Plan & pasang | `source/island_model.py` → `generators/Island.luau`; inti kamera & tanaman: `World/PlanCore` (`decorate` mencari cetakan di beberapa tempat: `Fortress.Decor`, `Assets.ThemePlants`) |

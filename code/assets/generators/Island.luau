@@ -245,12 +245,20 @@ local LIGHTS = {
 		{ -179.6, 28.8, 117.8 },
 		{ 219.8, 6.1, -149.1 },
 		-- lentera musuh
-		{ -34.2, 20.7, 12.1, 22, SKELETON_BLUE },
-		{ 35.2, 20.7, -17.9, 22, SKELETON_BLUE },
-		{ -36.1, 20.7, -56.4, 22, SKELETON_BLUE },
-		{ 52.4, 20.7, 58.7, 22, SKELETON_BLUE },
-		{ -35.5, 20.7, 49.4, 22, SKELETON_BLUE },
-		{ 50.9, 20.7, -54.7, 22, SKELETON_BLUE },
+		{ -89.4, 21.1, -5.7, 22, SKELETON_BLUE },
+		{ -78.8, 21.1, -82.8, 22, SKELETON_BLUE },
+		{ -125.6, 20.9, 33.7, 22, SKELETON_BLUE },
+		{ -74.8, 21.1, 58.1, 22, SKELETON_BLUE },
+		{ 90.4, 21.1, -7.9, 22, SKELETON_BLUE },
+		{ 126.6, 20.9, -14.1, 22, SKELETON_BLUE },
+		{ 83.9, 21.1, 76.6, 22, SKELETON_BLUE },
+		{ 89.6, 21.1, -59.4, 22, SKELETON_BLUE },
+		{ -34.2, 8.7, 12.1, 22, SKELETON_BLUE },
+		{ 35.2, 8.7, -17.9, 22, SKELETON_BLUE },
+		{ -36.1, 8.7, -56.4, 22, SKELETON_BLUE },
+		{ 52.4, 8.7, 58.7, 22, SKELETON_BLUE },
+		{ -35.5, 8.7, 49.4, 22, SKELETON_BLUE },
+		{ 50.9, 8.7, -54.7, 22, SKELETON_BLUE },
 		{ -14, 71, -56.7, 30, SKELETON_BLUE },
 		{ -14, 71, -75.3, 30, SKELETON_BLUE },
 	},
@@ -412,7 +420,7 @@ for _, source in kit:GetDescendants() do
 		continue
 	end
 	local material = source.Name:match("_(%a+)%.?%d*$")
-	if material == "Rock" and TEXTURES.TownRock and source.Name:find("^Town") then
+	if material == "Rock" and TEXTURES.TownRock and (source.Name:find("^Town") or source.Name:find("^Stair")) then
 		material = "TownRock" -- lis & batu sudut bangunan (town_kit): lebih redup daripada tebing
 	end
 	local maps = assert(TEXTURES[material] or GLOWING[material], `Bahan tidak dikenal: {source.Name}`)

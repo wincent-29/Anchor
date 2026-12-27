@@ -49,6 +49,7 @@ def blender():
     if not J['hollow']: solid((J['size'][0],14,J['size'][1]),(0,-14,0),0,tone('Sand'))
     solid((4000,1,4000),(0,-5,0),0,mat('Sea',(92,168,190)))
     for b in P['Blocks']:
+        if b['Name']=='Lake' and os.environ.get('DRY'): continue   # DRY=1: danau Floodgate Valley sudah surut
         t=b.get('Tone') or 'Wall'; s,p=b['Size'],b['Position']
         if t=='Grass' and s[1]>2 and not b.get('Shape'):   # sama dengan IslandLayout.addCap
             solid((s[0],s[1]-1.4,s[2]),p,b.get('Yaw'),tone('Rock')); solid((s[0]+1.1,1.4,s[2]+1.1),(p[0],p[1]+s[1]-1.4,p[2]),b.get('Yaw'),tone('Grass'))

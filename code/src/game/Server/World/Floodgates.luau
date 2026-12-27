@@ -3,6 +3,7 @@
 --   Pintu air besar (barat / timur) dibuka -> petak desa di sisi itu surut & air terjunnya jalan.
 --   Pintu air kecil di petak yang sudah kering dibuka -> alun-alun Beacon surut.
 -- Danau di ketinggian tidak bisa direnangi: pemain yang tercebur dikembalikan ke tempat kering terakhirnya.
+-- Setelah satu petak kering, lift katrolnya menyala (World/CargoLifts).
 --   Floodgates.install(model, prefabId) ; tidak berbuat apa-apa bila Plan-nya tidak punya balok "Lake".
 -- Balok pintu hanya kolisi; bila modelnya terpasang, mesh bernama Floodgate<Sisi> / Sluice<Sisi> ikut naik dan roda
 -- WheelFlood<Sisi> / WheelSluice<Sisi> berputar (kontrak source/island_extra_FloodgateValley.py).
@@ -14,6 +15,7 @@ local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
+local CargoLifts = require(script.Parent.CargoLifts)
 local Interaction = require(script.Parent.Parent.Interaction)
 
 local FloodConfig = Config.Floodgates
@@ -277,11 +279,13 @@ function Floodgates.install(model: Model, prefabId: string)
 			end
 		end)
 		sluice.Enabled = false
+		local startLift = CargoLifts.install(model, layout, top, places, name, side)
 		addPrompt(model, top * CFrame.new(places[`{name}Wheel`].Position), TEXT.Gate, FloodConfig.GateHold, function()
 			lift("Floodgate", "WheelFlood", side, name, top.LookVector)
 			show(side, true)
 			drain(side, sluiceSpot.Y, FloodConfig.RowDrainTime, function()
 				sluice.Enabled = true
+				startLift()
 			end)
 		end)
 	end

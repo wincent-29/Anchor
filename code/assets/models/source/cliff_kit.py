@@ -89,7 +89,9 @@ def cliffs():
                     base=-13 if sea or fl<4 else fl-3;H=T-max(fl,-4);lean=r.uniform(4,9.5) if H>34 else r.uniform(1,4)
                     boulder(r,p.x,p.y,base,T-r.uniform(1.4,3.2),hw,7.5,n,.5-(max(fl,-4)-base)*math.tan(math.radians(lean)),lean,r.uniform(.15,.4),dark)
                     if H>15:   # alis: bongkah besar yang menonjol di atas kepala
-                        y1=T-r.uniform(1.6,7);h=min(H*r.uniform(.28,.5),19);boulder(r,p.x+d.x*r.uniform(-4,4),p.y+d.y*r.uniform(-4,4),max(y1-h,fl+9),y1,r.uniform(8,15),8,n,r.uniform(2,5.5)+H*.055,r.uniform(-3,8),r.uniform(.3,.7),r.random()<.3)
+                        y1=T-r.uniform(1.6,7);h=min(H*r.uniform(.28,.5),19);bx,bz,bw,bo,bl,bs,bd=p.x+d.x*r.uniform(-4,4),p.y+d.y*r.uniform(-4,4),r.uniform(8,15),r.uniform(2,5.5)+H*.055,r.uniform(-3,8),r.uniform(.3,.7),r.random()<.3
+                        way=[m for m in BL if m['Name'] in globals().get('CLEARWAY',())]   # jalur yang harus lega (lift, tangga): tidak ada bongkah yang menonjol di atasnya
+                        if not any(within(m,bx+d.x*bw*t/4+n.x*o_,bz+d.y*bw*t/4+n.y*o_,4) for m in way for t in range(-4,5) for o_ in(3,8,13)):boulder(r,bx,bz,max(y1-h,fl+9),y1,bw,8,n,bo,bl,bs,bd)
                     if sea and r.random()<.6:   # kaki tebing di air
                         boulder(r,p.x+d.x*r.uniform(-5,5),p.y+d.y*r.uniform(-5,5),-13,r.uniform(-1.5,8),r.uniform(5,9),7,n,r.uniform(2,5),r.uniform(-14,-5),r.uniform(.2,.5),r.random()<.5)
                 at+=step

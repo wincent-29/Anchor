@@ -298,6 +298,7 @@ return {
 			Armory = true,
 			Crane = true,
 			LogPile = true,
+			LiftPost = true,
 			-- Raider Outpost
 			HallWall = true,
 			HallRoof = true,
@@ -431,6 +432,13 @@ return {
 			Crane = true,
 			CraneArm = true,
 			LogPile = true,
+			-- Floodgate Valley: lift bergerak bersama mesh-nya (World/CargoLifts)
+			LiftCar = true,
+			LiftWeight = true,
+			LiftPost = true,
+			LiftFrame = true,
+			Culvert = true,
+			Stair = true,
 			-- Raider Outpost (source/island_extra_RaiderOutpost.py)
 			Bridge = true,
 			Platform = true,

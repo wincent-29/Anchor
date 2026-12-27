@@ -117,7 +117,7 @@ def house(b,q,wall='Plaster',roof='tile',front=None,name=None,plinth=True,chimne
             if frame_:k.beam(c+N*.2+UP*(h+.3),c+N*.2+UP*(h+rise-.6),.7,.5,6,'Wood',w=A);[k.beam(c+N*.13+A*s*L*.24+UP*(h+.3),c+N*.13+UP*(h+rise*.62),.55,.38,6,'Wood',w=A) for s in(-1,1)]
         else:k.beam(c-A*(L/2+.2)+N*.36+UP*(h-.35),c+A*(L/2+.2)+N*.36+UP*(h-.35),.8,.7,5,'Wood')
         if frame_ and h>7:
-            k.beam(c-A*L/2+N*.1+UP*(lo+.35),c+A*L/2+N*.1+UP*(lo+.35),.7,.5,6,'Wood')
+            k.beam(c-A*L/2+N*-.04+UP*(lo+.35),c+A*L/2+N*-.04+UP*(lo+.35),.7,.5,6,'Wood')   # di belakang papan pintu
         # bukaan: pintu di muka depan, jendela di sisanya
         m=max(1,round(L/8.5));sp=L/m;dy=lo+(h-lo)*.52;hh=min(3.6,(h-lo)*.46);used=[]
         for j in range(m):

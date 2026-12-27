@@ -8,7 +8,7 @@ return {
 	PromptDistance = 10,
 	WheelTurns = 1.5, -- putaran roda saat pintu dibuka
 	GateTime = 3, -- pintu terangkat (detik)
-	GateLift = 12, -- studs
+	GateLift = 14, -- studs
 	-- Air jatuh, hanya saat terlihat: butiran turun di muka air terjun + percikan & kabut di kakinya.
 	Falls = {
 		StreakRate = 60, -- butiran per detik di tiap muka
@@ -16,6 +16,18 @@ return {
 		SprayRate = 26,
 		SpraySize = 7, -- studs
 		Color = Color3.fromRGB(214, 238, 240),
+	},
+	-- Lift katrol (World/CargoLifts): baru jalan setelah petaknya kering.
+	Lift = {
+		Speed = 7, -- studs per detik
+		BoardDelay = 0.8, -- jeda setelah tombol ditekan supaya sempat naik ke papan (detik)
+		Hold = 0.2, -- detik menahan tombol
+		PromptDistance = 11, -- studs
+		FloorGap = 0.15, -- sela papan dengan lantai saat di bawah (studs)
+		RopeWidth = 0.35,
+		RopeColor = Color3.fromRGB(126, 100, 66),
+		SlingHeight = 6.5, -- tinggi cincin tali di atas papan (studs)
+		ClearCheck = 0.5, -- jeda memeriksa lagi bila ada orang di bawah papan (detik)
 	},
 	RowDrainTime = 10, -- satu sisi desa sampai kering (detik)
 	SquareDrainTime = 14, -- alun-alun

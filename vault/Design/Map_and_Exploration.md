@@ -33,7 +33,7 @@ Struktur Layer (3 Layer):        Contoh Hasil Generate:
 - **Final Island dulu:** dipilih acak di layer terluar; 2 tetangga cincinnya dipaksa `[~]` (ruang vessel penjaga). Final ikut dihitung di kuota layer terluar.
 - **Penempatan pulau menyebar:** sel dipilih satu per satu dengan bobot `1 / (1 + tetanggaPulau × 1.6)` (tetangga dari layer dalam dihitung setengah) agar pulau tidak bergerombol di satu sisi.
 - **Tipe pulau (keputusan user 2026-12-22):** T1 50% / T2 30% / T3 20%, **sama di semua layer**. Tidak berlaku untuk Final Island dan pulau Chained Island.
-- **Chained Island (keputusan user 2026-12-22):** maksimal 1 cerita per peta, **ditentukan sebelum** tipe pulau lain diundi. Satu cerita = paket pulau khusus dengan tipe tetap (misal `1→3→2`) yang tidak pernah muncul sendiri. *(AI)* Ditempatkan urut dari layer dalam ke luar. Data: `WorldConfig.Map.Chain.Stories`; ditandai Attribute `ChainId` & `ChainIndex`.
+- **Chained Island (keputusan user 2026-12-22):** maksimal 1 cerita per peta, **ditentukan sebelum** tipe pulau lain diundi. Satu cerita = paket pulau khusus dengan tipe tetap (misal `1→3→2`) yang tidak pernah muncul sendiri. **Layer tiap pulau tetap menurut ceritanya**; pulau yang layernya tidak ada di mode itu dilewati (user 2026-12-27). Data: `WorldConfig.Map.Chain.Stories`; ditandai Attribute `ChainId` & `ChainIndex`.
 - **Smart Prefab:** prefab yang sama dengan tetangga dicoret, lalu dipilih yang paling jarang dipakai. Pusat pulau digeser acak di dalam sel (tetap aman dari tepi sel) + rotasi acak agar tidak kaku.
 
 ### 2.2 Standar Visual Pulau, Terrain & Vegetasi
@@ -86,7 +86,7 @@ Struktur Layer (3 Layer):        Contoh Hasil Generate:
 | **Pulau Tipe 1** | Pulau kecil fokus resource; tools jarang, treasure minimal. |
 | **Pulau Tipe 2** | Memiliki quest untuk hadiah resource/treasure/tools dan/atau struktur bangunan *man-made*. |
 | **Pulau Tipe 3** | Event/cerita lebih panjang & seru (contoh: membantu peradaban yang sedang diserang). **Berdiri sendiri**; tidak otomatis bagian dari Chained Island (keputusan user 2026-12-22). |
-| **Chained Island** | Satu cerita melintasi beberapa pulau (**maksimal 1 per sesi**). Pulaunya khusus untuk cerita itu dan **tidak bisa berdiri sendiri**. Urutan bebas (misal `1→3→2`) asalkan memuat minimal satu Tipe 3. Daftar: [[World_and_Enemies]] 2. |
+| **Chained Island** | Satu cerita melintasi beberapa pulau (**maksimal 1 per sesi**). Pulaunya khusus untuk cerita itu dan **tidak bisa berdiri sendiri**. Urutan bebas (misal `1→3→2`) asalkan memuat minimal satu Tipe 3. Cerita pertama: [[Distress_Signal]]. |
 | **Final Island** | Di layer terluar; **terkunci** sampai seluruh pulau lain dijelajahi. Dijaga banyak musuh vessel. Tujuan: mengambil tools tier tertinggi, serta menyalakan Beacon yang **melemahkan boss Final Siege & armadanya** dan membuka opsi memanggil Final Siege (bagian 5). |
 
 ### 4.1 Pembagian Isi Pulau (keputusan user 2026-12-13)

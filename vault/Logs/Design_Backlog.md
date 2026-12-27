@@ -94,6 +94,7 @@ Daftar aset 3D, UI, ikon, VFX, dan SFX beserta **kontrak kode** (`Nama Instance`
 | SC-17 | **Lighthouse Point, 14 musuh** | 5.1, 2.3 | `[ ]` |
 | SC-18 | **Lighthouse Point, quest** "Relight the Lighthouse" | 5.3 | `[ ]` |
 | SC-19 | **Lighthouse Point, quest** "The Silent Bell" *(AI)* | 5.4 | `[ ]` |
+| SC-20–27 | **Chained Island Distress Signal:** config, state & banner, pelaut, kapal sekutu, tembok desa, pertempuran, serbuan Redtide Hold, kartu HUD | [[Distress_Signal]] 5 | `[ ]` |
 
 ## Shared / Lintas Place
 

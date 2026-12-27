@@ -131,6 +131,8 @@ Pembanding: Fortress 200 × 200. Pelat tepi air menjorok paling jauh ±20 stud d
 - **Model:** `island_extra_TimberfallChute.py` merapikan papan bertumpuk sendiri (`tidy`) dan menyatukan benda diam per wilayah (`gather`, batas 200 mesh per unggahan). `body_check.py` diberi `tanpa=Cage,Barricade` & berkas `-Cage-Barricade`, kalau tidak pemeriksa terkurung di dalam sangkar.
 - **Pohon raksasa menutup landmark:** sisakan alur pandang dari laut ke tiap menara & Beacon, lalu nilai dari geladak kapal.
 - **Pulau besar berikutnya:** pakai `tools/island_big.py` (kelas `Big` bersama); contoh `tools/island_floodgate_valley.py`.
+- **Pantai bebas bentuk untuk pulau kecil:** `I.beach(.42)` (Tipe 1) atau `I.beach(.6)` (Tipe 2), dan `I.meadow(..., .6)`. Contoh: `island_signal_cove.py`, `island_redtide_hold.py`.
+- **Menguji tembok di mode Edit:** sesudah `push`, mesin jalur bisa masih memakai peta lama dan melaporkan gerbang tertutup sebagai tembus. Geser daun gerbangnya lalu kembalikan, tunggu 3 detik, uji lagi.
 - **Gerbang terkunci** diperiksa `locked()`: tanpa celah lompat selama barikade berdiri. Sisi tanjakannya batu tinggi, bukan bukit `flank()` yang bisa dipanjat.
 
 ## 5. Showcase Bawah Laut

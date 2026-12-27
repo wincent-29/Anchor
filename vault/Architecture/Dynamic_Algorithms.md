@@ -54,6 +54,7 @@ Catatan semua algoritma yang membuat permainan menyesuaikan diri: AI musuh, pemb
 | C21 | Pemilih Daily Quest                                          | **Rencana**               | Bagian 4.21                                                                                         |
 | C22 | Deteksi AFK                                                  | **Rencana**               | Bagian 4.22                                                                                         |
 | C23 | AI combat berkelompok (musuh, Crew AI, guard)                | **Rencana**               | Bagian 4.23; [[Entities_and_AI]] 3.1                                                                |
+| C24 | Pertempuran Havenbrook & kapal sekutu (Chained Island)      | **Rencana**               | Bagian 4.24; [[Distress_Signal]] 3                                                                  |
 
 ---
 
@@ -181,7 +182,7 @@ Persediaan mengubah Easy dari 1 ke 3 kapal, sedangkan Hard tetap 2 kapal.
 
 1. Final Island dipilih acak di layer terluar; 2 sel di sebelahnya dikosongkan.
 2. Pulau lain dipilih satu per satu dengan bobot `1 ÷ (1 + tetanggaPulau × 1,6)`. Tetangga di layer dalam dihitung setengah.
-3. Satu cerita Chained Island dipilih dan pulaunya langsung ditempatkan, urut dari layer dalam ke luar. Tipe & prefab-nya tetap menurut cerita (`WorldConfig.Map.Chain.Stories`).
+3. Satu cerita Chained Island dipilih; tiap pulaunya menempati sel pulau acak **di layer yang ditentukan cerita** (`WorldConfig.Map.Chain.Stories`). Pulau yang layernya tidak ada di mode itu dilewati.
 4. Tipe pulau lainnya diundi: Tipe 1 50%, Tipe 2 30%, Tipe 3 20%, sama di semua layer.
 5. Prefab yang sama dengan tetangga dihindari, lalu dipilih yang paling jarang dipakai.
 
@@ -612,6 +613,10 @@ Setiap sasaran yang terjangkau mendapat minimal 1 lawan sebelum ada yang mendapa
 **Urutan yang disarankan:** (1) musuh, (2) Crew AI, (3) guard memakainya sejak awal. Karena guard belum dibuat, langkah 1 sebaiknya sebelum tahap 2 Fortress supaya cara bertarung guard tidak ditulis dua kali.
 
 **Lolos bila:** 1 lawan 6 tidak pernah melewati batas izin; yang tertekan benar-benar diganti; 2 pemain lawan 6 terbagi ke keduanya; tidak ada AI yang jatuh ke laut saat mundur; server tetap ringan dengan 38 musuh ([[World_and_Enemies]] 2).
+
+### 4.24 Pertempuran Havenbrook & Kapal Sekutu (C24)
+- **Rumus & angka (sumber tunggal):** [[Distress_Signal]] 3. Isinya: darah tembok → jumlah warga → jumlah guard (3.1), Raiders penjebol tembok & bala bantuan per kapal (3.2), jumlah & sasaran armada (3.3), otak kapal sekutu (3.4).
+- **Menyentuh A1, A2, A3, C8:** `LandBrain` mendapat peran `Breach`, `ShipBrain` mendapat daftar sasaran (bukan satu `PlayerHull`), Aggressive Wave ditahan selama pertempuran, dan guard Fortress bertambah 1–5.
 
 ---
 

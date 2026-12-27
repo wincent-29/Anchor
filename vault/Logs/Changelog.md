@@ -5,6 +5,13 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-27 — Chained Island `DistressSignal`: Spesifikasi & Layout Polos Tiga Pulau
+- **Tipe:** desain + denah + Config + pembuat peta, tanpa model & script quest (baru: [[Distress_Signal]], `Plans/{SignalCove,Havenbrook,RedtideHold}Plan`, `tools/island_{signal_cove,havenbrook,redtide_hold}.py`; diubah: `MapGenerator`, `WorldConfig`, `IslandPlansConfig`, `IslandContentConfig`, `IslandLayoutsConfig`, `IslandCatalog`, `Server/Design`, `island_big.py`).
+- **Keputusan user:** satu cerita dulu, menggantikan `LostConvoy`; layer 2 / 3 / 4 (pulau ketiga hanya Hard ke atas); musuh Raiders; warga hanya angka dari darah 2 lapis tembok; balai desa hancur = kalah, tetapi Beacon tetap harus direbut.
+- **Pembuat peta:** tiap pulau cerita punya `Layer` tetap. Tiga cerita lama & titik isinya dihapus dari Config.
+- **Teruji:** 1.200 peta (4 mode × 300 seed) benar; semua titik terjangkau mesin jalur Roblox; tembok luar, tembok dalam, dan pagar markas rapat saat gerbang tertutup; layout sudah di-`push` ke `Workspace.Design`.
+- **Belum:** dicoba di Play (Studio sedang dipakai sesi lain), penilaian user, Save Place, HP, semua script (`SC-20`–`SC-27`).
+
 ## 2026-12-27 — Layout Polos Pinewatch Fort (Tipe 3)
 - **Tipe:** denah + Config, tanpa model & misi (baru: `Plans/PinewatchFortPlan`, `tools/island_pinewatch_fort.py`; diubah: `island_big.py`, `IslandPlansConfig`, `WorldConfig`, `IslandContentConfig`, `ShowcaseService`, `Server/Design`).
 - **Isi:** benteng bertingkat 740 × 636, 4 menara meriam, 3 baterai, halaman Beacon bergerbang, pantai duel Bone Warden, 35 musuh Skeleton, 4 Man o' War diam untuk menilai jarak. Rincian: [[World_and_Enemies]] 2.
@@ -33,9 +40,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Alat:** balok Plan boleh miring lewat `Pitch` (hanya kabel); lebar laut showcase mengikuti ukuran pulau; Plan > 1.000 balok ditulis satu baris per balok karena batas skrip Studio 200 ribu huruf (sekarang 190 ribu).
 - **Teruji (Play 1 pemain, PC, 60 fps):** 35 musuh muncul; semua titik isi & lantai yang disampel terjangkau tanpa lompat; musuh mengejar di puncak, gerbang utara, dan menara selatan. Pemeriksa denah: selama barikade tertutup, dataran tengah tidak bisa dicapai dari pantai. **Belum:** penilaian user, Save Place, HP, kapal bersandar, semua script quest (barikade & pasak masih bisa ditembus).
 
-## 2026-12-27 — Pohon Semua Pulau & Fortress Beragam 1x–2,3x
-- **Fortress (menyusul, permintaan user):** 24 pohon di luar tembok, 6 di antaranya > 2x, 9 digeser; batangnya sekarang berkolisi setinggi 9 stud (balok `TreeTrunk` / `SmallPalmTrunk` di `FortressPlan`, `Tones` & `Core.Hidden` di `FortressLayoutConfig`). Alatnya menjaga jalur gerbang, jalan di atas tembok, dan pandangan meriam. Teruji (Play 1 pemain, PC, 60 fps): 0 garis tembak dari 6 titik meriam tertahan batang; dari pantai ke ketiga gerbang luar bisa dijalani musuh. Laut dari menara meriam lebih terbuka daripada sebelumnya (tajuk naik di atas garis tembak). **Belum:** wave sungguhan, HP.
-- **Tipe:** letak & ukuran tanaman + kolisi (baru: `tools/tree_sizes.py`; diubah: 13 `Plans/*Plan`). Mesh pulau tidak berubah.
-- **Permintaan user:** pohon jauh lebih besar, maksimal 2,3x ukuran lama, sebagian tetap kecil, berlaku untuk semua pulau, tabrakannya dibereskan. Pohon contoh user di Sailor's Rest (1,53x) dipertahankan.
-- **Isi:** ±20% pohon 1–1,25x, sisanya merata sampai ±30% di 2,05–2,3x. 75 pohon digeser (paling jauh 10 stud) supaya muat. Palem Abandoned Harbor & Corsair's Hollow sekarang berkolisi. Tidak diubah: versi lama (`*OldPlan`), dan 3 palem raksasa Three Palms (menyatu dengan mesh pulau, sudah ±45 stud).
-- **Teruji (mesh asli):** 0 batang saling tembus; tajuk paling banyak 19% masuk ke tetangganya. **Teruji (Play 1 pemain, PC):** semua batang berkolisi, semua titik isi terjangkau musuh kecuali `G01` Raider Outpost & `T08` Abandoned Harbor (sudah begitu sebelumnya), 60 fps di Smuggler's Den. **Sisa:** Beacon terlihat dari lebih sedikit arah laut (dari 12): Raider Outpost 9 → 7, Lighthouse Point 7 → 5, Verdant Gorge jadi 8 (sebelumnya minimal 10). **Belum:** penilaian user, Save Place, HP.

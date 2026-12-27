@@ -45,7 +45,7 @@ Tabel pulau di bawah = **rancangan** per pulau, bahan untuk buff / nerf. **Di ga
 | Final | 18–22 (20) | ±8 | belum dirancang |
 
 - Untuk 1 pemain, sebelum pengaruh `Bias` & ukuran kru. Angkanya di `IslandContentConfig`: `Types.<Tipe>.Containers`, `ContainerKinds`, dan `LootMultiplier` (isi tiap container).
-- Tabel ini hanya pulau biasa; `LostConvoy` 4 / 4 / 7 barrel. Barrel per pulau yang pasti butuh kode kecil di `IslandPlanner` (belum ada).
+- Tabel ini hanya pulau biasa; pulau cerita: [[Distress_Signal]]. Barrel per pulau yang pasti butuh kode kecil di `IslandPlanner` (belum ada).
 
 ### 2.0 Kunci Beacon (arahan user 2026-12-22)
 Syarat menyalakan Beacon **harus masuk akal**: ada alasan fisik kenapa monolith belum bisa dinyalakan. Setelah kuncinya terbuka, Beacon dinyalakan seperti biasa (tahan `E`).
@@ -56,7 +56,7 @@ Syarat menyalakan Beacon **harus masuk akal**: ada alasan fisik kenapa monolith 
 | **Broken Monolith** (user 2026-12-24) | Monolith rusak dan harus dinyalakan ulang seperti generator. Selama mengisi daya, gelombang musuh menyerbu; jaga supaya monolith tidak dirusak sampai Beacon menyala | Tipe 2 |
 | **Missing Gem** *(AI: nama)* | Batu inti monolith hilang dan disimpan di dalam **outpost musuh** (user 2026-12-24). Rebut **Beacon Gem**, bawa kembali, lalu pasang sebagai pengisi daya lampunya. Dibawa seperti Treasure, jadi tangan penuh | Tipe 2, Tipe 3 |
 | **Flame Carrier** (user 2026-12-24) | Lampu monolith padam. Ambil api dari kuil di pulau itu dalam bentuk **lentera** dan bawa ke Beacon. Pembawanya tidak bisa menyerang dan harus dilindungi; saat solo, api bisa ditaruh dulu untuk bertarung | Tipe 2 |
-| **Blocked Path** | Monolith terlihat, tetapi jalannya tertutup. Buka lewat quest | Tipe 3, `LostConvoy` |
+| **Blocked Path** | Monolith terlihat, tetapi jalannya tertutup. Buka lewat quest | Tipe 3, Havenbrook |
 
 - **Tipe 1 selalu pertarungan saja.** Tipe 2 = pertarungan + satu syarat tambahan. Tipe 3 = dibuka lewat beberapa babak cerita.
 - **Syarat Tipe 2 selalu campuran, tidak pernah murni pertarungan (user 2026-12-24).** Tiga syaratnya: **Broken Monolith, Missing Gem, Flame Carrier**. **1 syarat = 2 pulau** untuk sekarang (user).
@@ -228,7 +228,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | `T3_TimberfallChute` | **Timberfall Chute** (user 2026-12-27) | Hutan Redwood · tiga menara derek & sangkar Beacon | **Blocked Path**, 4 babak; rincian di bawah | **Quest:** Sawyer Bram & Lookout Mira | `[/]` model rev 1 terpasang di showcase, menunggu penilaian user |
 | `T3_FloodgateValley` | **Floodgate Valley** (user 2026-12-27) | Tropis Lembah Hijau (tanaman Verdant Gorge) · menara jam di tengah danau & dua pintu air raksasa | **Blocked Path**: desa beserta Beacon terendam; rincian di bawah | **Quest:** Gatekeeper & Boatwright | `[/]` layout polos di showcase, menunggu penilaian user |
 | `T3_PinewatchFort` | **Pinewatch Fort** (ide user 2026-12-27) | Hutan Pinus · benteng Skeleton & empat menara meriam | **Blocked Path**: gerbang halaman Beacon; rincian di bawah | **Quest:** 2 guard *(AI)* | `[/]` layout polos di showcase, menunggu penilaian user |
-| `T3_Village` | **Village Under Siege** | Tropis Cerah · balai desa | **Blocked Path:** monolith di halaman balai yang dikunci warga. (1) Usir Pirate dari pasar. (2) Pasang 4 barikade, 5 Wood per barikade. (3) Tahan 3 gelombang dari pantai; gelombang terakhir dipimpin Kapten. (4) Kepala desa membuka halaman | **Quest:** 2 warga ikut setelah desa aman | `[ ] Draft` |
+| `T3_Village` | **Village Under Siege** | Tropis Cerah · balai desa | **Blocked Path:** monolith di halaman balai yang dikunci warga. (1) Usir Pirate dari pasar. (2) Pasang 4 barikade, 5 Wood per barikade. (3) Tahan 3 gelombang dari pantai; gelombang terakhir dipimpin Kapten. (4) Kepala desa membuka halaman | **Quest:** 2 warga ikut setelah desa aman | Dilebur ke Havenbrook ([[Distress_Signal]]) *(AI)*; greybox lamanya masih diundi |
 | `T3_Temple` | **Forgotten Temple** | Hutan Berkabut · kuil bertingkat | **Blocked Path:** monolith di atap kuil. (1) Cari 3 kunci batu di 3 ruang. (2) Lewati lorong jebakan. (3) Kalahkan Skeleton penjaga kuil, tangga ke atap terbuka. (4) Setelah Beacon menyala, ruang bawah runtuh: keluar lewat perosotan batu dalam 90 detik. Terlambat = dipindah ke pantai, tanpa hukuman lain | **Selamatkan:** 2 penjelajah di ruang jebakan | `[ ] Draft` |
 | `T3_PrisonRock` | **Prison Rock** | **Tema belum dipilih** (bekas Tebing Dingin) · penjara di tebing | **Blocked Path:** monolith di halaman dalam; kuncinya dibawa kepala penjara. (1) Ambil kunci sel. (2) Bebaskan 4 tahanan, mereka ikut bertarung. (3) Kalahkan kepala penjara bersama-sama | **Selamatkan:** 2 dari 4 tahanan ikut, sisanya pulang | `[ ] Draft` |
 | `T3_KingsTomb` | **Pirate King's Tomb** | **Tema belum dipilih** (bekas Karang Kapur) · makam berbentuk kapal | **Missing Gem:** (1) Rebut 3 potongan peta dari musuh. (2) Susun peta, buka 3 ruang. (3) Ambil Gem dari singgasana: pengawal raja (Skeleton) bangkit. (4) Bawa Gem keluar ke monolith di geladak makam | **Quest + Selamatkan:** peneliti di kemah (minta peta disusun) dan asistennya yang terkurung | `[ ] Draft` |
@@ -301,34 +301,15 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 - **Sudah di greybox:** tembok & 4 menara meriam, 3 baterai (masing-masing 3 meriam), halaman Beacon dengan 2 gerbang jeruji (terbuka), pantai utara tempat kapal kandas, 35 musuh Skeleton *(AI)*, 4 Man o' War diam sebagai pembanding jarak (`WorldConfig.Showcase.Ships`). **Belum:** semua script misi; meriamnya masih balok dan belum bisa dipakai.
 
 ### Chained Island (Maksimal 1 Cerita per Sesi)
-> **Aturan (keputusan user 2026-12-22):** satu cerita = **satu paket pulau yang tidak bisa dipisah**. Pulaunya tidak pernah muncul sendiri dan tidak masuk undian pulau biasa. Ceritanya ditentukan paling awal saat peta dibuat, sebelum tipe pulau lain diundi. **Kerangkanya sudah ada di kode (greybox)**, misi dan ceritanya belum.
+> **Aturan (keputusan user 2026-12-22):** satu cerita = **satu paket pulau yang tidak bisa dipisah**. Pulaunya tidak pernah muncul sendiri dan tidak masuk undian pulau biasa. **Layer tiap pulau ditentukan ceritanya (user 2026-12-27).**
 >
-> **Dipakai dulu: `LostConvoy` (pilihan user 2026-12-22).** Dua cerita lain ada di Cadangan Ide.
->
-> *(AI)* Aturan main:
-> - Urutannya selalu dari layer dalam ke luar, dan Beacon tiap pulau hanya butuh barang dari pulau **sebelumnya**. Jadi cerita tidak pernah meminta kru ke layer yang masih terkunci.
-> - Pulau berikutnya boleh didatangi lebih dulu untuk diambil isinya, tetapi pintu ceritanya tertutup dan memberi petunjuk harus ke mana.
-> - **Barang cerita** milik seluruh kru, tidak bisa dijual atau hilang; tercatat di `Tracked Quest`.
-> - **Hadiah akhir** hanya di pulau terakhir. Guard: Tipe 2 = 1, Tipe 3 = 2, Tipe 1 = 0.
+> **Untuk sekarang hanya satu cerita: `DistressSignal` (user 2026-12-27)**, menggantikan `LostConvoy`. Alur, algoritma, titik, dan daftar script: **[[Distress_Signal]]** (sumber tunggal; jangan ditulis ulang di sini).
 
-#### `LostConvoy`: The Lost Convoy (`1 → 2 → 3`)
-*Rombongan kapal dagang hilang. Telusuri jejaknya sampai ke benteng yang menahan awaknya.*
-
-| | **1. Wreck Shoals** (`C2_WreckShoals`, Tipe 1) | **2. Salvage Camp** (`C2_SalvageCamp`, Tipe 2) | **3. Blackmast Hold** (`C2_BlackmastHold`, Tipe 3) |
-| :--- | :--- | :--- | :--- |
-| **Suasana · Landmark** | **Tema belum dipilih** (bekas Karang Kapur) · 3 bangkai kapal | **Tema belum dipilih** (bekas Ngarai Kering) · gunungan muatan curian | Vulkanik · benteng bertiang hitam |
-| **Yang terjadi** | Pelaut selamat bersembunyi dari Pirate. Ia menitipkan cap rombongan | Tunjukkan cap: tawanan percaya dan membuka pintu belakang kamp | Kibarkan bendera curian, gerbang laut terbuka. Bebaskan awak, rusak 3 mortir, lawan komandan |
-| **Kunci Beacon** | Guarded | Blocked Path: monolith di dalam kamp berpagar | Blocked Path: halaman dalam terbuka setelah komandan kalah |
-| **Butuh → Dapat** | – → **Convoy Seal** | Convoy Seal → **Blackmast Flag** | Blackmast Flag → hadiah akhir |
-| **Barrel** | **4** | **4** | **7** |
-| **Crate** | 4 | 9 | 10 |
-| **Pohon buah** | 0 | 0 | 0 |
-| **Total container** | 8 | 13 | 17 |
-| **Tool (titik) · X** | 0–2 (5) · 1–2 | 0–3 (8) · 2–3 | 2–4 (10) · 3–5 |
-| **Musuh** | **6** Pirate: 4 M, 2 R | **16** Pirate: 11 M, 5 R | **32** Pirate: 21 M (termasuk komandan), 11 R |
-| **NPC** | Pelaut selamat (memberi quest) | 1 guard: tawanan (Selamatkan) | 2 guard: awak rombongan (Selamatkan) |
-
-**Hadiah akhir:** 1 Royal Chest + muatan rombongan (banyak Wood & Cannonball).
+| Urutan | Pulau | Tipe | Layer | Mode | Status |
+| :---: | :--- | :---: | :---: | :--- | :--- |
+| 1 | **Signal Cove** (`DS1_SignalCove`) | 1 | 2 | Semua | `[/]` layout polos, menunggu penilaian user |
+| 2 | **Havenbrook** (`DS2_Havenbrook`) | 3 | 3 | Semua | `[/]` layout polos, menunggu penilaian user |
+| 3 | **Redtide Hold** (`DS3_RedtideHold`) | 2 | 4 | Hard & Extreme | `[/]` layout polos, menunggu penilaian user |
 
 ### Final Island (Layer Terluar — Terkunci Sampai Semua Pulau Selesai)
 | ID Prefab | Nama Final Island | Penjaga (Vessel/Darat) | Hadiah | Mode | Status |
@@ -339,7 +320,8 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 - **Tipe 1:** Hidden Cove, Broken Reef, Driftwood Bay, Echo Cave, Dusty Bluff, Cinder Rock, Tidepool Flats, Lone Lookout, Orchard Isle.
 - **Tipe 2:** Sawmill Isle, Stone Quarry, Windmill Farm, Ash Foundry.
 - **Tipe 3:** Volcano Refuge, Two Banners Canyon, Hidden Armada.
-- **Chained Island** (kerangkanya masih ikut diundi di `WorldConfig.Map.Chain`):
+- **Chained Island** (sudah tidak ada di kode):
+  - `LostConvoy` `1→2→3`: Wreck Shoals (pelaut selamat memberi cap rombongan) → Salvage Camp (cap membuka pintu belakang kamp, dapat bendera curian) → Blackmast Hold (bendera membuka gerbang laut, bebaskan awak, lawan komandan).
   - `BrokenCompass` `1→3→2`: Needle Rock (dapat jarum kompas) → Star Observatory (jarum membuka pintu, kompas utuh) → The Last Bearing (kompas membuka ruang harta).
   - `RivalCaptain` `2→1→3`: Trader's Rest (dapat peta saingan) → Decoy Isle (jebakan, dapat kunci) → Crimson Bay (duel, kaptennya menyerah dan jadi guard).
 
@@ -368,7 +350,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 - *(AI)* **Beacon menyala → musuh The Fog di pulau itu tidak muncul lagi**, jadi pemain melihat dunianya pulih.
 - *(AI)* Pembagian pulau (jumlah & role tiap pulau: bagian 2):
   - **The Fog:** Amber Meadow, Mossy Hollow, Verdant Gorge, Sailor's Rest, Abandoned Harbor, Lighthouse Point, Shipbreaker Yard, Forgotten Temple, Pirate King's Tomb, Final Island.
-  - **Raiders:** Three Palms, Misty Pines, Old Campsite, Raider Outpost, Smuggler's Den, Village Under Siege, Prison Rock, seluruh `LostConvoy`.
+  - **Raiders:** Three Palms, Misty Pines, Old Campsite, Raider Outpost, Smuggler's Den, Village Under Siege, Prison Rock, seluruh `DistressSignal`.
 
 ### 4.2 Musuh Darat (3 spesies × 3 subspesies × 2 role = 18)
 | Spesies | Ciri khas | Mudah (60 HP) | Sedang (110 HP) | Sulit (180 HP) | Melee | Ranged | Status |

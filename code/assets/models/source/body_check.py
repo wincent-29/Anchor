@@ -29,6 +29,7 @@ W = max(abs(b['Position'][0]) + max(b['Size'][0], b['Size'][2]) / 2 for b in PLA
 NX, NZ = int(W / STEP), int(D / STEP); X, Z = np.meshgrid(np.arange(-NX, NX + 1) * STEP, np.arange(-NZ, NZ + 1) * STEP, indexing='ij')
 cells = collections.defaultdict(list); solid = collections.defaultdict(list)
 cut = src.index('NoCollide = {'); GHOST = set(re.findall(r'(\w+) = true', src[cut:src.index('}', cut)])); BL = [b for b in PLAN['Blocks'] if b['Name'] not in GHOST]
+GONE = next((a[6:].split(',') for a in A[3:] if a.startswith('tanpa=')), ()); BL = [b for b in BL if b['Name'] not in GONE]   # tanpa=Cage,Barricade: penghalang yang hilang saat quest berjalan
 for a in A[3:]:
     if a.startswith('ground='): w, d = map(float, a[7:].split('x')); BL.append(dict(Name='Ground', Size=(w, 12, d), Position=(0, -12, 0)))
 def head(b):   # sama dengan IslandLayout.headroom

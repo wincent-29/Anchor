@@ -22,8 +22,8 @@ local WorldLabel = require(ServerScriptService.GameServer.World.WorldLabel)
 local PlanParts = require(script.PlanParts)
 
 local SEA_LEVEL = -4
-local SEA_SIZE = Vector3.new(1760, 1, 3980) -- seluruh laut; dipotong per ubin karena batas satu Part 2048
-local SEA_CENTER = Vector3.new(350, 0, -1660)
+local SEA_SIZE = Vector3.new(1760, 1, 3320) -- seluruh laut; dipotong per ubin karena batas satu Part 2048
+local SEA_CENTER = Vector3.new(350, 0, -1330)
 local SEA_TILES = 2 -- ke arah Z
 local SEA_COLOR = Color3.fromRGB(92, 168, 190)
 local TITLE = { Height = 125, MaxDistance = 5000, Lines = 36, Width = 215 } -- terbaca dari jauh; jangan OnTop (tidak tergambar)
@@ -101,7 +101,7 @@ local TARGETS: { [string]: Target } = {
 	SailorsRest = island("SailorsRest", "T2_SailorsRest", CFrame.new(840, 0, -930)),
 	SmugglersDen = island("SmugglersDen", "T2_SmugglersDen", CFrame.new(840, 0, -1300)),
 	CorsairsHollow = island("CorsairsHollow", "T3_CorsairsHollow", CFrame.new(210, 0, -1840)),
-	TimberfallChute = island("TimberfallChute", "T3_TimberfallChute", CFrame.new(350, 0, -2900)),
+	TimberfallChute = island("TimberfallChute", "T3_TimberfallChute", CFrame.new(350, 0, -2560)),
 }
 
 local function targetOf(name: string): (Target, any)
@@ -217,6 +217,7 @@ local HOSTED = {
 		"^Pine[TY]",
 		"^Birch[TCO]",
 		"^Bog[UTE]",
+		"^Redwood[GTY]",
 	},
 }
 local function hosts(prefix: string, treeName: string): boolean

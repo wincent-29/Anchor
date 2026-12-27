@@ -217,8 +217,8 @@ def root(k,b):   # akar: melengkung, menipis dan menyelam ke tanah di ujungnya
         G.append(([at+a*(w*o)+V((0,math.sqrt(max(rad[m]**2-(w*o)**2,0))+(-.55 if edge or abs(o)==1 else .32),0)) for o in(-1,-.86,-.4,.4,.86,1)],m*1.4))
     skin(k,WOODTOP,G,14,False,lambda q:V((0,1,0)))
 # ---------- susun ----------
-if any(b['Name']=='LogRoof' for b in BL):log([b for b in BL if b['Name']=='LogWall'],next(b for b in BL if b['Name']=='LogRoof'))
-if any(b['Name']=='Stump' for b in BL):stump([b for b in BL if b['Name']=='Stump'])
+if 'LogRoof' not in SPECIAL and any(b['Name']=='LogRoof' for b in BL):log([b for b in BL if b['Name']=='LogWall'],next(b for b in BL if b['Name']=='LogRoof'))
+if 'Stump' not in SPECIAL and any(b['Name']=='Stump' for b in BL):stump([b for b in BL if b['Name']=='Stump'])
 beach();i=0;palms=0
 while i<len(BL):
     b=BL[i];n=b['Name'];p=V(b['Position']);top=p.y+b['Size'][1]+.02;t=b.get('Tone');k=ks(area(p))
@@ -259,6 +259,7 @@ for b in BL:
     p,q=b['Position'],b['Size'];sh=b.get('Shape')
     if b['Name'] in C['Hidden'] or min(q)<C['MinSize']:continue
     BOX.append(game_box('inti:'+b['Name'],[p[0],p[1]+q[1]/2-(C['RampDrop'] if sh else 0),p[2]],(q[0]-2*IN,q[1],q[2]) if sh else [t-2*IN for t in q],b.get('Yaw'),bool(sh)))
+for f in globals().get('BUILT',()):f()   # sesudah mesh jadi, sebelum diperiksa (merapikan papan yang bertumpuk, menyatukan mesh)
 bpy.context.view_layer.update()
 hard=[o for o in bpy.data.objects if o.type=='MESH' and o.name in bpy.context.scene.objects and not o.name.endswith('_Fronds') and not (o.name.endswith('_Bark') and o.name.startswith('Palm'))]
 if MODE not in('shot','around'):

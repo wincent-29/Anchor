@@ -65,6 +65,7 @@ def zfind(objs,boxes=(),gap=GAP,hot=None):   # hot = daftar kotak (min,max) Blen
             ok+=n>=0
         return ok>=3
     def seen(p,n):   # terlihat bila di luar benda & kamera bisa mundur REACH stud tanpa terhalang
+        if n.z<-.9 and p.z<-13:return False   # alas balok pantai, terkubur di dasar laut
         if not outside(p):return False
         t=n.orthogonal().normalized();b=n.cross(t)
         for h,m in((1,1),(.6,8),(.25,8)):

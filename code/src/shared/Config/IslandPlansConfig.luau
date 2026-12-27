@@ -143,11 +143,13 @@ return {
 		T2_SailorsRest = require(script.Parent.Plans.SailorsRestBulge),
 		T2_ShipbreakerYard = require(script.Parent.Plans.ShipbreakerYardBulge),
 		T2_SmugglersDen = require(script.Parent.Plans.SmugglersDenBulge),
+		T3_TimberfallChute = require(script.Parent.Plans.TimberfallChuteBulge),
 	} :: { [string]: { { Size: Vector3, Position: Vector3, Yaw: number } } },
 	-- Garis pantainya untuk buih (Client/Shore/ShoreFoam): satu daftar per lingkaran.
 	Coasts = {
 		T2_Harbor = require(script.Parent.Plans.AbandonedHarborCoast),
 		T3_CorsairsHollow = require(script.Parent.Plans.CorsairsHollowCoast),
+		T3_TimberfallChute = require(script.Parent.Plans.TimberfallChuteCoast),
 	} :: { [string]: { { { number } } } },
 	IslandTones = {
 		T1_MossyHollow = MISTY_FOREST,
@@ -278,6 +280,7 @@ return {
 		T2_SailorsRest = 7.4,
 		T3_CorsairsHollow = 17,
 		T2_SmugglersDen = 6,
+		T3_TimberfallChute = 19,
 	} :: { [string]: number },
 	-- Setelah model pulau terpasang: balok menjadi kolisi tak terlihat + inti yang lebih kecil di dalam mesh (PlanCore).
 	Core = {
@@ -389,6 +392,17 @@ return {
 			-- Sailor's Rest (source/island_extra_SailorsRest.py)
 			GraveMarker = true,
 			GraveMound = true,
+			-- Timberfall Chute (source/island_extra_TimberfallChute.py)
+			LookoutDeck = true,
+			Cable = true,
+			ChuteRail = true,
+			Switch = true,
+			Buoy = true,
+			Wedge = true,
+			Barricade = true,
+			Chest = true,
+			LogWall = true,
+			LogRoof = true,
 		} :: { [string]: boolean },
 	},
 	-- Balok ber-Tone "Grass" setebal > MinHeight dibangun sebagai batu + pelat rumput menjorok.

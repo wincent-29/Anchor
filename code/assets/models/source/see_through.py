@@ -39,4 +39,4 @@ def see_through(objs,boxes=(),rays=90000,groups=('Hull','Wood','Canvas','Metal',
         bad.setdefault(own[h[2]],[]).append(h[0])
     n=sum(map(len,bad.values()));print('LUBANG',n,'dari',cams,'pandangan')
     for k,v in sorted(bad.items(),key=lambda q:-len(q[1]))[:limit]:print('LUBANG  ',k,len(v),[tuple(round(e,1) for e in(p.x,p.z,-p.y)) for p in v[:4]])
-    return n if n>8 else 0   # beberapa dari puluhan ribu = sinar yang menyerempet tepi, bukan lubang
+    return n if n>max(8,cams*.0004) else 0   # beberapa dari puluhan ribu = sinar yang menyerempet tepi, bukan lubang; pulau besar: bagian yang sama

@@ -211,10 +211,10 @@ return {
 		References = {
 			Type3 = {
 				{ Id = "T3_CorsairsHollow", Size = Vector3.new(540, 12, 520), Color = Color3.fromRGB(206, 196, 130) },
-				-- Pulau sungguhan, masih dinilai user. Pindah ke Prefabs.Type3 setelah HexRadius dinaikkan (±1250): belum muat di sel.
+				-- Pulau sungguhan, masih dinilai user. Pindah ke Prefabs.Type3 setelah script quest-nya jadi: Beacon-nya terkurung sangkar.
 				{
 					Id = "T3_TimberfallChute",
-					Size = Vector3.new(1480, 12, 1272),
+					Size = Vector3.new(740, 12, 636),
 					Color = Color3.fromRGB(214, 186, 150),
 				},
 			},

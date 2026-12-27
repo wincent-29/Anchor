@@ -8,7 +8,8 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import luau_config
 NAME = sys.argv[sys.argv.index('--') + 1]; ROOT = os.path.normpath(f'{HERE}/../../..'); OUT = f'{ROOT}/assets/models'; TEX = f'{OUT}/textures_island'; PLANS = f'{ROOT}/src/shared/Config/Plans'
 BL = luau_config.load(f'{PLANS}/{NAME}Plan.luau')['Blocks']; bpy.ops.wm.read_factory_settings(use_empty=True)
-DEEP = np.array([22, 104, 132]) / 255; HALF, CELL, TILES = 432, 8, 6; N = 1024; SPAN = HALF * 2.0
+DEEP = np.array([22, 104, 132]) / 255; BIG = NAME == 'TimberfallChute'   # pulau Tipe 3: lebih lebar, satu daratan tanpa laguna
+HALF, CELL, TILES = (560, 10, 7) if BIG else (432, 8, 6); COAST = 450 if BIG else 330; N = 1024; SPAN = HALF * 2.0
 # lereng dari tepi pasir / dari kaki tebing: (jarak keluar, tinggi)
 BEACH = ((-60, 3.0), (-3, 3.35), (1, 3.4), (9, 2.3), (19, 0), (27, -1.7), (36, -3.6), (48, -6), (60, -8.5), (95, -14), (130, -26), (165, -41), (180, -46), (999, -46))
 CLIFF = ((-60, -4), (0, -6.5), (20, -8), (60, -9), (95, -14), (130, -26), (165, -41), (180, -46), (999, -46))
@@ -24,7 +25,7 @@ WAVES = [(R.uniform(0, 6.28), R.uniform(0, 6.28), l) for l in (70, 47, 29, 21)]
 def wob(X, Z): return sum(np.sin((X * math.cos(a) + Z * math.sin(a)) * 6.28 / l + p) * l / 70 for a, p, l in WAVES)
 def lerp(t, D): return np.interp(D, [q[0] for q in t], [q[1] for q in t])
 HARBOR = NAME == 'AbandonedHarbor'   # pelabuhan: tiga pulau kecil di atas dasar datar yang dikeruk; semua tiang & bangkai berdiri di sini
-GAPS = () if HARBOR else (175, 290, 52)   # arah celah kapal: tepi pasirnya curam supaya alurnya lebar
+GAPS = () if HARBOR or BIG else (175, 290, 52)   # arah celah kapal: tepi pasirnya curam supaya alurnya lebar
 def channel(X, Z):   # jarak ke sumbu celah terdekat
     D = np.full(X.shape, 1e9)
     for az in GAPS: a = math.radians(az); t = X * math.sin(a) - Z * math.cos(a); D = np.minimum(D, np.where(t > 0, abs(X * math.cos(a) + Z * math.sin(a)), 1e9))
@@ -86,7 +87,7 @@ rng = random.Random(3); bm = bmesh.new(); used = []
 hh = lambda x, z: float(height(np.array([[x]]), np.array([[z]]))[0, 0])
 LAND = [b for b in BL if b['Name'] in ('Hull', 'ShipHold', 'Quay')] if HARBOR else []; tries = 0
 while len(used) < 46 and tries < 40000:
-    x, z = rng.uniform(-330, 330), rng.uniform(-320, 320); y = hh(x, z); s = rng.uniform(4, 8) if y > -9 else rng.uniform(7, 15)
+    x, z = rng.uniform(-COAST, COAST), rng.uniform(10 - COAST, COAST - 10); y = hh(x, z); s = rng.uniform(4, 8) if y > -9 else rng.uniform(7, 15)
     tries += 1
     if LAND and float(field(np.array([[x]]), np.array([[z]]), ('Hull', 'ShipHold', 'Quay'))[0, 0]) < s: continue   # tidak menembus lambung & alun-alun
     if not -30 < y < -2.5 or (y > -12 and y + s * .8 > -5.5) or any(math.dist((x, z), q[:2]) < q[2] + s for q in used): continue
@@ -99,7 +100,7 @@ for p in me.polygons:
     for l in p.loop_indices: q = me.vertices[me.loops[l].vertex_index].co; uv.data[l].uv = tuple(q[k] / 16 for k in range(3) if k != a)
 add('FootRocks', me, rock); print('UKURAN total', total)
 # ===== garis pantai untuk buih: tepi pasir, urut per lingkaran =====
-st = 3; ax = np.arange(-330, 331, st).astype(float); AX, AZ = np.meshgrid(ax, ax, indexing='ij'); D = 1.6 - height(AX, AZ); seg = {}
+st = 3; ax = np.arange(-COAST, COAST + 1, st).astype(float); AX, AZ = np.meshgrid(ax, ax, indexing='ij'); D = 1.6 - height(AX, AZ); seg = {}
 def cut(i, j, k, l): a, b = D[i, j], D[k, l]; t = a / (a - b); return (round(ax[i] + (ax[k] - ax[i]) * t, 3), round(ax[j] + (ax[l] - ax[j]) * t, 3))
 for i in range(len(ax) - 1):
     for j in range(len(ax) - 1):

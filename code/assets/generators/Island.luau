@@ -6,7 +6,7 @@
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
 local ServerStorage = game:GetService("ServerStorage")
 
-local PREFAB = "T2_Harbor"
+local PREFAB = "T3_TimberfallChute"
 local FLIP = CFrame.Angles(0, math.pi, 0) -- mesh hasil impor terputar 180 derajat
 -- Pusat mesh lantai pasir dari titik asal pulau (angka ANCHOR_CENTER yang dicetak island_model.py); mesh lain mengikutinya.
 local ANCHOR = "Ground_Sand"
@@ -24,6 +24,7 @@ local ANCHOR_CENTERS = {
 	T2_SailorsRest = Vector3.new(0, -0.59, 0.448),
 	T2_SmugglersDen = Vector3.new(-0.3, -0.59, 0),
 	T3_CorsairsHollow = Vector3.new(-13.292, -0.59, 2.577),
+	T3_TimberfallChute = Vector3.new(-9.358, -0.59, -9.403),
 }
 
 -- { Color, Normal, Roughness, Tint }
@@ -138,7 +139,22 @@ local SMUGGLERS = {
 	Canvas = { 138852876533107, 89139362194766, 70922601298277, Color3.fromRGB(224, 237, 255) },
 	Black = { 138852876533107, 89139362194766, 70922601298277, Color3.fromRGB(51, 51, 59) },
 }
+-- Hutan Redwood: batu cokelat kelabu hangat, jalan tanah merah; Bark = RedwoodBark, Signal = cat kuning tuas & pasak Timberfall Chute
+local REDWOOD_FOREST = {
+	Rock = { 100250709840703, 94969937811970, 114637141570340, Color3.fromRGB(245, 230, 219) },
+	RockDark = { 100250709840703, 94969937811970, 114637141570340, Color3.fromRGB(189, 171, 161) },
+	Grass = { 96724590523996, 108198770368489, 102565049097012, Color3.fromRGB(219, 214, 179) },
+	Sand = { 107473163571743, 85268349853635, 118798683037709, Color3.fromRGB(247, 237, 224) },
+	Bark = { 71737177107241, 113057998837864, 109624157247358 },
+	Wood = { 91833775971644, 129307630817672, 93618611629057, Color3.fromRGB(214, 184, 163) },
+	Hull = { 115498328995728, 129307630817672, 93618611629057, Color3.fromRGB(204, 179, 158) },
+	Metal = { 83976892562476, 132283017273721, 89475162174147 },
+	Canvas = { 138852876533107, 89139362194766, 70922601298277, Color3.fromRGB(204, 194, 173) },
+	Soil = { 107473163571743, 85268349853635, 118798683037709, Color3.fromRGB(168, 115, 87) },
+	Signal = { 138852876533107, 89139362194766, 70922601298277, Color3.fromRGB(255, 204, 77) },
+}
 local THEMES = {
+	T3_TimberfallChute = REDWOOD_FOREST,
 	T2_SmugglersDen = SMUGGLERS,
 	T2_Harbor = HARBOR,
 	T3_CorsairsHollow = HOLLOW,
@@ -164,6 +180,18 @@ local THEMES = {
 -- Titik lampu { x, y, z, jangkauan? } dari titik asal pulau: baris "ANCHOR lampu" yang dicetak island_model.py. *(AI)*
 local LIGHT = { Color = Color3.fromRGB(255, 175, 95), Range = 20, Brightness = 0.5 }
 local LIGHTS = {
+	T3_TimberfallChute = {
+		{ 135.5, 76.7, -81.4, 30 }, -- puncak tiga menara derek
+		{ 20.5, 76.7, 144.7, 30 },
+		{ -114.5, 76.7, -92.1, 30 },
+		{ 226.8, 16.7, -30.5 }, -- Sawmill Yard
+		{ 248.6, 16.7, -33.4 },
+		{ 284, 11.5, -47.3 }, -- rumah Bram
+		{ -243.9, 8.9, 26.5 }, -- lapak pedagang kayu
+		{ -127.5, 43.9, 217.9 }, -- menara Mira
+		{ -0.1, 12.8, 256.6 }, -- papan peta
+		{ 137.5, 6, 216.3 }, -- kemah
+	},
 	T2_SmugglersDen = {
 		{ -44.5, 44.2, -20.5 }, -- lentera buritan
 		{ 71.1, 8.2, 13.6 }, -- pintu Gem Warehouse

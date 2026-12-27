@@ -309,7 +309,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | :---: | :--- | :---: | :---: | :--- | :--- |
 | 1 | **Signal Cove** (`DS1_SignalCove`) · Pine Forest | 1 | 2 | Semua | `[/]` layout polos rev 2, menunggu penilaian user |
 | 2 | **Havenbrook** (`DS2_Havenbrook`) · Tropis Cerah, dua wujud | 3 | 3 | Semua | `[/]` layout polos rev 2, menunggu penilaian user |
-| 3 | **Redtide Hold** (`DS3_RedtideHold`) · Hutan Berkabut, satu benteng | 2 | 4 | Hard & Extreme | `[/]` layout polos rev 2, menunggu penilaian user |
+| 3 | **Redtide Hold** (`DS3_RedtideHold`) · Hutan Berkabut, satu benteng tiga lantai | 2 | 4 | Hard & Extreme | `[/]` layout polos rev 3, menunggu penilaian user |
 
 ### Final Island (Layer Terluar — Terkunci Sampai Semua Pulau Selesai)
 | ID Prefab | Nama Final Island | Penjaga (Vessel/Darat) | Hadiah | Mode | Status |

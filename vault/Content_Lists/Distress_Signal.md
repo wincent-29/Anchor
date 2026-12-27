@@ -13,7 +13,7 @@
 | Tipe · ukuran | 1 · 176 × 156 | 3 · 740 × 636 | 2 · 370 × 318 |
 | Layer (user) | 2 | **3** | 4 |
 | Ada di mode (user) | Semua | Semua | **Hard & Extreme saja** (4 layer) |
-| Tema (user) | **Pine Forest** | **Tropis Cerah**, desa bertembok ganda, dua wujud | **Hutan Berkabut**: satu benteng batu tulis gelap *(AI: pilihan temanya)* |
+| Tema (user) | **Pine Forest** | **Tropis Cerah**, desa bertembok ganda, dua wujud | **Hutan Berkabut**: satu benteng batu tulis gelap tiga lantai *(AI: pilihan temanya)* |
 | Inti | Bicara dengan 2 pelaut | Pertahankan desa, tenggelamkan armada | Hancurkan markas bersama armada sekutu |
 | Hadiah | Kapal sekutu ikut bertempur di pulau 2 | Guard sebanyak warga ÷ 10 + 1 senjata legendary | 1 guard (tawanan) + Royal Chest *(AI)* |
 | Denah | `tools/island_signal_cove.py` | `tools/island_havenbrook.py` | `tools/island_redtide_hold.py` |
@@ -99,7 +99,12 @@ Satu state milik **seluruh kru**, disimpan di server. `ReplicatedStorage.IslandQ
 ### 2.4 Pulau 3: Redtide Hold (Hard & Extreme)
 User menetapkan idenya: menghancurkan markas Raiders bersama armada. Langkah rincinya *(AI)*.
 
-**Denah (rev 2):** dermaga utara → `Main Gate` → halaman depan → aula besar → tangga kembar → teras laksamana & Beacon. Sayap barat: barak → penjara → tangga sempit ke teras. Sayap timur: gudang mesiu → dapur. `Postern` di sisi barat = pintu belakang ke penjara. Empat menara di sudut.
+**Denah (rev 3, tiga lantai: user 2026-12-27):**
+- **Lantai 1 (Y 4):** dermaga utara → `Main Gate` → halaman depan → aula besar. Sayap barat: barak → penjara. Sayap timur: gudang mesiu → dapur. `Postern` di barat = pintu belakang ke penjara.
+- **Lantai 2 (Y 18):** tangga kembar aula → galeri → sayap atas barat & timur. Tangga sempit dari penjara juga sampai ke galeri.
+- **Lantai 3 (Y 34):** dua tangga di ujung galeri → teras laksamana & Beacon, terbuka ke langit.
+- Empat menara di sudut, puncak ±Y 66 (hampir dua kali tinggi teras). Dermaga → teras ±20 detik jalan.
+- **Script:** posisi lantai 2 & 3 bertumpuk di atas lantai 1, jadi jangan mencari lantai dengan raycast dari atas; pakai `Position.Y` dari Plan.
 
 | Langkah | Objective | Yang terjadi |
 | :--- | :--- | :--- |
@@ -230,9 +235,9 @@ Posisi dunia dihitung seperti [[Island_Quests]] 2.5. `Berth` berada **di laut** 
 | | `Berth` | `R01`–`R06`, pasangan `L01`–`L06` |
 | | Balok | `WallOuter`, `WallInner`, `WallTower`; daun `GateOuter` (`Outer Gate A–C`), `GateInner` (`Inner Gate A–C`); `TownHall` |
 | Redtide Hold | `Places` | `Beacon`, `Arrival`, `Gate` (depan gerbang utama), `Postern` (depan pintu belakang) |
-| | `Enemy` | `E01` laksamana, `E02`–`05` pengawal (teras); `E06`–`13` halaman; `E14`–`17` aula; `E18`–`22` barak & gudang; `E23`–`26` penjara & dapur |
+| | `Enemy` | `E01` laksamana, `E02`–`05` pengawal (teras L3); `E06`–`11` halaman; `E12`–`15` aula; `E16`–`19` barak, gudang, penjara; `E20`–`23` galeri L2; `E24`–`26` sayap atas L2 |
 | | `Berth` / `Guard` | `F01`–`F03` armada / `G01` tawanan |
-| | Balok | `Watchtower` (`Cannon Tower A–D`), daun `GateHold` (`Main Gate`, `Postern`), `FortWall`, `FortRoof` |
+| | Balok | `Watchtower` (`Cannon Tower A–D`), daun `GateHold` (`Main Gate`, `Postern`), `FortWall`, `FortBase` (tembok L1), `FortUpper` (tembok L2), `UpperDeck` (lantai atas), `FortRoof`, `Lantern` (menyala) |
 
 ## 5. Yang Harus Di-script
 Urutan pengerjaan. Tiap baris bisa diuji sendiri.

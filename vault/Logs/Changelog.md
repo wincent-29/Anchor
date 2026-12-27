@@ -9,7 +9,8 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Tipe:** denah + Config + kode kecil, tanpa model & quest (baru: `World/IslandDress`, `Plans/Havenbrook{Ruin,Rebuilt}Plan`; diubah: `IslandLayout`, `PropFactory`, `DevService`, `DevPanelController`, `IslandPlansConfig`, ketiga `tools/island_*.py` & Plan-nya).
 - **Keputusan user:** palem hanya di pulau 2; Vulkanik tidak dipakai; pulau 3 = satu benteng besar berdermaga dengan menara yang menembak terus dan hanya bisa dihancurkan meriam; pulau 2 punya wujud rusak & dibangun lagi beserta NPC warga.
 - **Isi:** Redtide Hold jadi benteng 4 menara (halaman, aula, 2 sayap, teras). Signal Cove bertema Pine Forest. Havenbrook berganti wujud saat Beacon menyala; panel DEV `Ruined / Rebuilt`. Rincian: [[Distress_Signal]] 2.4, 3.5, 3.6.
-- **Teruji (Play 1 pemain, PC):** 60 fps; semua titik Redtide Hold (68) & Signal Cove (30) terjangkau; musuh mengejar di aula, teras, & barak; 22 warga = 5 NPC; kalah = tetap rusak walau Beacon menyala. Pemeriksa denah: pintu tertutup = benteng tidak bisa dimasuki.
+- **Redtide Hold rev 3 (user: bertingkat, menara lebih tinggi):** tiga lantai (Y 4 / 18 / 34), menara naik dari ±45 ke ±66, 30 lentera menyala (`IslandPlansConfig.Lantern`, balok `Lantern`).
+- **Teruji (Play 1 pemain, PC):** 60 fps; semua titik Redtide Hold (73, tiga lantai) & Signal Cove (30) terjangkau; musuh mengejar di galeri, sayap atas, & teras; 22 warga = 5 NPC; kalah = tetap rusak walau Beacon menyala. Pemeriksa denah: pintu tertutup = benteng tidak bisa dimasuki.
 - **Belum:** penilaian user, Save Place, HP, 2+ pemain, semua script (`SC-20`–`SC-27`); menara belum menembak.
 
 ## 2026-12-27 — Chained Island `DistressSignal`: Spesifikasi & Layout Polos Tiga Pulau

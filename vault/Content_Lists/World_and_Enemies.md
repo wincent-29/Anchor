@@ -151,7 +151,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 #### Sailor's Rest (ide disetujui user 2026-12-27; rincian *(AI)*)
 > **Ide utama:** makam pelaut di bukit berkabut, dan penghuninya bangun saat apinya dibawa pergi.
 
-- **Cerita:** rumah api menyimpan api peringatan untuk pelaut yang hilang di laut. Nisannya jangkar, kemudi, dan patung haluan, **tanpa simbol agama**.
+- **Cerita:** rumah api menyimpan api peringatan untuk pelaut yang hilang di laut. Pulaunya penuh makam (116). Nisannya **batu alam bergores garis**; jangkar, kemudi, dan patung **ditolak user (2026-12-27)**. **Tanpa simbol agama**.
 - **Bentuk:** jalan makam melingkari bukit dengan beberapa jalan potong. Beda dari Lighthouse Point yang menyeberang lurus. Musuh misi keluar dari kabut di antara nisan.
 - **Faksi:** The Fog, semuanya Skeleton.
 - **Side quest opsional "Restless Captains" (dari Gravekeeper, tidak menyentuh monolith):** 2 dari 6 makam menyala, diundi tiap kunjungan. Kalahkan Skeleton d2 di tiap makam, loot langsung keluar; lalu Fog Captain (d3) bangkit di tugu.

@@ -7,7 +7,8 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ## 2026-12-27 — Sailor's Rest & Smuggler's Den Bermodel & Terpasang di Main Game (Rev 1)
 - **Tipe:** model 3D + Config + kode kecil, menunggu penilaian user (baru: `Island{SailorsRest,SmugglersDen}.{blend,glb}`, `Plans/{SailorsRest,SmugglersDen}Bulge`, `source/{island_extra_SailorsRest,island_extra_SmugglersDen,sailors_bow,mason_kit}.py`; diubah: `generators/Island.luau`, `IslandPlansConfig`, `IslandLayout`, `SailorsRestPlan`, `body_check.py`). ID aset: [[Asset_Pipeline]].
-- **Isi:** 99.887 segitiga / 175 mesh dan 125.182 / 181. Tugu Sailor's Rest dibuat ulang jadi haluan kapal tegak; nisan = jangkar, kemudi, patung haluan.
+- **Isi:** 99.887 segitiga / 175 mesh dan 125.182 / 181. Tugu Sailor's Rest dibuat ulang jadi haluan kapal tegak.
+- **Sailor's Rest rev 2 (revisi user):** makam 29 → 116, semua nisan jadi batu alam bergores garis (jangkar, kemudi, patung dihapus). 111.285 segitiga / 152 mesh. Makam disebar otomatis di `tools/island_sailors_rest.py`, menjauh dari jalan & titik isi, minimal 100. Teruji di Play: depan ke-116 makam & semua titik terjangkau musuh, 60 fps di PC.
 - **Perbaikan sesudah dipasang:** (1) penghalang tak terlihat menutup tepi selatan puncak Sailor's Rest, sekarang hanya setinggi bibir tebing (`NoStand.Flush`); (2) celah batu Smuggler's Den tempat badan masuk ke tebing ditutup.
 - **Teruji (Blender):** 0 permukaan bertumpuk, pemeriksa lubang lolos. **Teruji (Play 1 pemain, PC, 60 fps):** semua titik terjangkau & pas dengan lantai (66 & 67), turun dari puncak ke selatan. **Sisa:** `body_check` Smuggler's Den 400 sentuhan & 206 kaki terbenam (umumnya 1–2 stud). **Belum:** Save Place, HP, kapal bersandar, 2+ pemain, misi & side quest.
 

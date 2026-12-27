@@ -45,6 +45,14 @@ return {
 				{ Id = "SkeletonManOWar", Position = Vector3.new(-30, 1.8, 392), Yaw = 90 }, -- sasaran South Battery
 				{ Id = "SkeletonManOWar", Position = Vector3.new(-4, 5, -346), Yaw = 176, Pitch = 5 }, -- kandas di Wreck Beach
 			},
+			-- Letak = titik Berth di Plan-nya.
+			DS1_SignalCove = { { Id = "PirateSloop", Position = Vector3.new(116, 1.8, 8), Yaw = 0 } }, -- pengganti kapal kedua pelaut
+			DS2_Havenbrook = {
+				{ Id = "PirateBrigantine", Position = Vector3.new(-110, 1.8, -350.9), Yaw = 105 },
+				{ Id = "PirateSloop", Position = Vector3.new(110, 1.8, -350.9), Yaw = 75 },
+				{ Id = "PirateSloop", Position = Vector3.new(286.9, 1.8, 263), Yaw = 313 },
+				{ Id = "PirateSloop", Position = Vector3.new(-286.9, 1.8, 263), Yaw = 227 },
+			},
 		} :: { [string]: { { Id: string, Position: Vector3, Yaw: number, Pitch: number? } } },
 		EnemyPoleColor = Color3.fromRGB(255, 140, 40), -- titik Enemy kosong di pulau yang susunan musuhnya belum diputuskan
 	},
@@ -111,77 +119,35 @@ return {
 		-- Final Island dan pulau Chained Island, yang tipenya sudah tetap.
 		TypeWeights = { Type1 = 50, Type2 = 30, Type3 = 20 },
 
-		-- Chained Island: satu cerita per peta. Semua pulaunya muncul bersama, urut dari layer dalam ke luar, dan tidak
-		-- pernah muncul di luar ceritanya. Cerita baru = 1 entri di sini + titik spawn tiap Id di IslandLayoutsConfig.
+		-- Chained Island: satu cerita per peta (vault Content_Lists/Distress_Signal). Pulaunya tidak pernah muncul di luar
+		-- ceritanya. `Layer` = layer tetap pulau itu; pulau yang layernya tidak ada di mode ini dilewati (Easy & Medium
+		-- 3 layer = 2 pulau pertama). Cerita baru = 1 entri di sini + Plan tiap Id di IslandPlansConfig.
 		Chain = {
 			Enabled = true,
 			Stories = {
 				{
-					Id = "BrokenCompass",
+					Id = "DistressSignal",
 					Islands = {
 						{
-							Id = "C1_NeedleRock",
+							Id = "DS1_SignalCove",
 							Type = "Type1",
-							Size = Vector3.new(80, 12, 70),
-							Color = Color3.fromRGB(150, 160, 175),
+							Layer = 2,
+							Size = Vector3.new(176, 12, 156),
+							Color = Color3.fromRGB(232, 214, 168),
 						},
 						{
-							Id = "C1_StarObservatory",
+							Id = "DS2_Havenbrook",
 							Type = "Type3",
-							Size = Vector3.new(135, 16, 150),
-							Color = Color3.fromRGB(125, 135, 155),
+							Layer = 3,
+							Size = Vector3.new(740, 12, 636),
+							Color = Color3.fromRGB(232, 214, 168),
 						},
 						{
-							Id = "C1_LastBearing",
+							Id = "DS3_RedtideHold",
 							Type = "Type2",
-							Size = Vector3.new(95, 14, 115),
-							Color = Color3.fromRGB(205, 195, 165),
-						},
-					},
-				},
-				{
-					Id = "LostConvoy",
-					Islands = {
-						{
-							Id = "C2_WreckShoals",
-							Type = "Type1",
-							Size = Vector3.new(60, 10, 80),
-							Color = Color3.fromRGB(215, 205, 170),
-						},
-						{
-							Id = "C2_SalvageCamp",
-							Type = "Type2",
-							Size = Vector3.new(120, 14, 100),
-							Color = Color3.fromRGB(165, 125, 90),
-						},
-						{
-							Id = "C2_BlackmastHold",
-							Type = "Type3",
-							Size = Vector3.new(150, 16, 130),
-							Color = Color3.fromRGB(95, 90, 90),
-						},
-					},
-				},
-				{
-					Id = "RivalCaptain",
-					Islands = {
-						{
-							Id = "C3_TradersRest",
-							Type = "Type2",
-							Size = Vector3.new(110, 14, 95),
-							Color = Color3.fromRGB(150, 190, 115),
-						},
-						{
-							Id = "C3_DecoyIsle",
-							Type = "Type1",
-							Size = Vector3.new(70, 12, 60),
-							Color = Color3.fromRGB(105, 130, 95),
-						},
-						{
-							Id = "C3_CrimsonBay",
-							Type = "Type3",
-							Size = Vector3.new(160, 18, 140),
-							Color = Color3.fromRGB(165, 95, 75),
+							Layer = 4,
+							Size = Vector3.new(370, 12, 318),
+							Color = Color3.fromRGB(212, 200, 178),
 						},
 					},
 				},

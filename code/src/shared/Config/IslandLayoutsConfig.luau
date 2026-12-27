@@ -40,70 +40,6 @@ local function fromPlan(plan: any): Layout
 end
 
 local layouts: { [string]: Layout } = {
-	T1_Cove = { -- tidak diundi lagi; titiknya masih dipakai pulau cerita (akhir file)
-		Tool = {
-			{ -7, 0 },
-			{ 26, -21 },
-			{ 15, 3 },
-			{ -27, 18 },
-			{ -25, -21 },
-		},
-		Container = {
-			{ 12, -21 },
-			{ -4, 21 },
-			{ 24, -4 },
-			{ -26, -1 },
-			{ 7, -5 },
-			{ -15, 11 },
-			{ 3, 10 },
-			{ -19, -11 },
-			{ 26, 9 },
-			{ 15, -11 },
-		},
-		Mark = {
-			{ -7, -17 },
-			{ 26, 22 },
-			{ -15, 22 },
-		},
-		Enemy = {
-			{ 4, -15 },
-			{ 6, 20 },
-			{ -24, 9 },
-			{ 26, -12 },
-		},
-	},
-	T1_Reef = {
-		Tool = {
-			{ 10, -7 },
-			{ -10, 32 },
-			{ -21, -31 },
-			{ 19, 31 },
-			{ -22, 12 },
-		},
-		Container = {
-			{ -21, 28 },
-			{ -12, -2 },
-			{ 2, 30 },
-			{ -1, -28 },
-			{ -6, -15 },
-			{ 4, 4 },
-			{ 19, 2 },
-			{ 20, -15 },
-			{ 6, -18 },
-			{ 5, 20 },
-		},
-		Mark = {
-			{ -5, 14 },
-			{ 20, -28 },
-			{ -21, -15 },
-		},
-		Enemy = {
-			{ -14, -23 },
-			{ -13, 21 },
-			{ 10, -29 },
-			{ -21, 0 },
-		},
-	},
 	C3_TradersRest = { -- pulau cerita kecil; titiknya dulu milik T2_Outpost versi balok polos
 		Tool = {
 			{ -46, -16 },
@@ -144,48 +80,6 @@ local layouts: { [string]: Layout } = {
 			{ -16, -30 },
 			{ 25, -31 },
 			{ 26, -6 },
-		},
-	},
-	T2_Ruins = {
-		Tool = {
-			{ 11, 43 },
-			{ -6, -49 },
-			{ -34, 22 },
-			{ 17, 1 },
-			{ 38, -32 },
-			{ -13, -4 },
-			{ -39, -27 },
-		},
-		Container = {
-			{ -37, 42 },
-			{ 1, -19 },
-			{ -39, -1 },
-			{ 38, -15 },
-			{ -4, 48 },
-			{ -13, 17 },
-			{ 28, 48 },
-			{ -24, -23 },
-			{ 16, -36 },
-			{ 2, 30 },
-			{ 20, -18 },
-			{ -16, 35 },
-			{ 36, 9 },
-			{ -22, -44 },
-			{ -1, -35 },
-		},
-		Mark = {
-			{ 3, 10 },
-			{ 38, -49 },
-			{ -39, -44 },
-			{ 38, 34 },
-		},
-		Enemy = {
-			{ 4, -5 },
-			{ -23, 48 },
-			{ 24, -48 },
-			{ -24, 7 },
-			{ -28, -34 },
-			{ 38, 22 },
 		},
 	},
 	T2_Harbor = {
@@ -472,18 +366,8 @@ local layouts: { [string]: Layout } = {
 	},
 }
 
--- Pulau Chained Island masih greybox: memakai titik pulau biasa yang ukurannya sama.
-layouts.C2_SalvageCamp = layouts.T2_Harbor -- sebelum diganti Plan-nya: greybox ini masih seukuran titik lama
 for prefabId, plan in IslandPlans.Plans do
 	layouts[prefabId] = fromPlan(plan)
 end
-
-layouts.C1_NeedleRock = layouts.T1_Cove
-layouts.C1_StarObservatory = layouts.T3_Temple
-layouts.C1_LastBearing = layouts.T2_Ruins
-layouts.C2_WreckShoals = layouts.T1_Reef
-layouts.C2_BlackmastHold = layouts.T3_Village
-layouts.C3_DecoyIsle = layouts.T1_Cove
-layouts.C3_CrimsonBay = layouts.T3_Volcano
 
 return layouts

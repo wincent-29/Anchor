@@ -7,7 +7,7 @@
 --   2. Layer terluar: pilih Final Island acak; 2 tetangga cincinnya dipaksa laut kosong (ruang vessel penjaga).
 --   3. Tiap layer: pilih sel pulau sesuai kuota dengan acak berbobot + penalti tetangga pulau (menyebar rata).
 --   4. Chained Island: maks. 1 cerita per peta, ditentukan sebelum tipe pulau lain. Tipe & prefab pulaunya tetap
---      menurut cerita (WorldConfig.Map.Chain), berurutan dari layer dalam ke luar.
+--      menurut cerita (WorldConfig.Map.Chain); tiap pulau di layernya sendiri, yang layernya tidak ada dilewati.
 --   5. Tipe pulau lainnya dari satu bobot yang sama di semua layer.
 --   6. Smart Prefab: tidak sama dengan tetangga, prioritas prefab yang paling jarang dipakai.
 --   7. Geser acak pusat pulau di dalam sel + rotasi acak agar tidak tampak kaku.
@@ -122,13 +122,6 @@ local function pickIslandType(rng: Random): IslandType
 	return ISLAND_TYPES[weightedIndex(rng, list)]
 end
 
-local function shuffle<T>(rng: Random, list: { T })
-	for i = #list, 2, -1 do
-		local j = rng:NextInteger(1, i)
-		list[i], list[j] = list[j], list[i]
-	end
-end
-
 -- Smart Prefab: hindari prefab yang sama dengan tetangga, utamakan yang paling jarang dipakai.
 local function assignPrefab(rng: Random, cell: HexCell, byKey: { [string]: HexCell }, usage: { [string]: number })
 	local pool = MapConfig.Prefabs[cell.IslandType :: string]
@@ -189,36 +182,27 @@ local function assignPlacement(rng: Random, cell: HexCell, hexRadius: number)
 	cell.Yaw = rng:NextNumber(0, 2 * math.pi)
 end
 
--- Pilih satu cerita yang muat, lalu tempatkan SEMUA pulaunya. Urutannya dari layer dalam ke luar supaya cerita tidak
--- pernah meminta kru ke layer yang masih terkunci.
-local function buildChain(rng: Random, islands: { HexCell }): (string?, { string })
+-- Pilih satu cerita, lalu tempatkan pulaunya di layer yang ditentukan cerita itu (sel pulau acak di layer tersebut).
+local function buildChain(rng: Random, islands: { HexCell }, layerCount: number): (string?, { string })
 	local chain: { string } = {}
-	local stories = {}
-	for _, story in MapConfig.Chain.Stories do
-		if #story.Islands <= #islands then
-			table.insert(stories, story)
-		end
-	end
+	local stories = MapConfig.Chain.Stories
 	if not MapConfig.Chain.Enabled or #stories == 0 then
 		return nil, chain
 	end
 
 	local story = stories[rng:NextInteger(1, #stories)]
-	local picked = table.clone(islands)
-	shuffle(rng, picked)
-	local members = table.move(picked, 1, #story.Islands, 1, {} :: { HexCell })
-	local order: { [HexCell]: number } = {}
-	for index, cell in members do
-		order[cell] = index
-	end
-	table.sort(members, function(a, b)
-		if a.Layer ~= b.Layer then
-			return a.Layer < b.Layer
+	for index, island in story.Islands do
+		if island.Layer > layerCount then
+			continue -- mode ini tidak sampai ke layer itu
 		end
-		return order[a] < order[b]
-	end)
-	for index, cell in members do
-		local island = story.Islands[index]
+		local free: { HexCell } = {}
+		for _, cell in islands do
+			if cell.Layer == island.Layer and not cell.ChainId then
+				table.insert(free, cell)
+			end
+		end
+		assert(#free > 0, `[MapGenerator] Tidak ada sel pulau di layer {island.Layer} untuk {island.Id}`)
+		local cell = free[rng:NextInteger(1, #free)]
 		cell.ChainId = story.Id
 		cell.ChainIndex = index
 		cell.IslandType = island.Type :: IslandType
@@ -314,7 +298,7 @@ function MapGenerator.generate(mode: string, seed: number): MapData
 		end
 	end
 
-	local chainId, chain = buildChain(rng, islands)
+	local chainId, chain = buildChain(rng, islands, layerCount)
 	for _, cell in islands do
 		if not cell.ChainId then
 			cell.IslandType = pickIslandType(rng)

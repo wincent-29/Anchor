@@ -1,5 +1,5 @@
 # Pulau besar Tipe 3: pemeriksa cepat (numpy) + pembuat pantai bebas bentuk, lantai hutan, jalan setapak, dan benda sederhana.
-# Dipakai island_floodgate_valley.py & island_pinewatch_fort.py. island_timberfall_chute.py masih memakai salinannya sendiri (pindahkan saat pulau itu direvisi lagi).
+# Dipakai island_floodgate_valley.py, island_pinewatch_fort.py, & tiga pulau Distress Signal. island_timberfall_chute.py masih memakai salinannya sendiri (pindahkan saat pulau itu direvisi lagi).
 # az = arah kompas (0 = -Z, 90 = +X); f = jarak dari tengah, 1 = tepi terjauh.
 import math, random
 from island_kit import Island
@@ -42,20 +42,22 @@ class Big(Island):
     def pol(s,az,f): a=math.radians(az); return (s.w/2-12)*f*math.sin(a),-(s.d/2-12)*f*math.cos(a)
     def coast(s,az): a=math.radians(az); return .94+sum(k*math.sin(n*a+q) for k,n,q in s.waves)
     def edge(s,x,z): az=math.degrees(math.atan2(x/(s.w/2-12),-z/(s.d/2-12))); return math.hypot(x/(s.w/2-12),z/(s.d/2-12))/s.coast(az)   # 1 = garis pantai
-    def beach(s):
+    def beach(s,k_=1):
+        """`k_` = ukuran pelat pasir: 1 untuk Tipe 3, lebih kecil untuk pulau kecil."""
         def reach(z,sign):
             best=0
             for k in range(720):
                 x,zz=s.pol(k/2,s.coast(k/2))
-                if abs(zz-z)<4 and x*sign>0: best=max(best,abs(x))
+                if abs(zz-z)<4*k_ and x*sign>0: best=max(best,abs(x))
             return best
-        for i in range(21):
-            z=-290+29*i; l,r=(min(reach(z+q,g) for q in (-13,0,13))-12 for g in (-1,1))
-            if min(l,r)>30: s.shore((r-l)/2,z,l+r,31,0)
+        far=s.d/2-28*k_; rows=round(2*far/(29*k_))
+        for i in range(rows+1):
+            z=-far+2*far/rows*i; l,r=(min(reach(z+q*k_,g) for q in (-13,0,13))-12*k_ for g in (-1,1))
+            if min(l,r)>30*k_: s.shore((r-l)/2,z,l+r,31*k_,0)
         az=k=0
         while az<360:
-            x,z=s.pol(az,s.coast(az)); x2,z2=s.pol(az+4,s.coast(az+4)); step=4*42/math.hypot(x2-x,z2-z); m=az+step/2; q=-math.degrees(math.atan2(z2-z,x2-x)); x,z=s.pol(m,s.coast(m))
-            n=math.hypot(x,z); ux,uz=x/n,z/n; k+=1; put=lambda out,w,d,top: s.shore(x+ux*out,z+uz*out,w,d,top,q+(5,-6,4,-8,7)[k%5])
+            x,z=s.pol(az,s.coast(az)); x2,z2=s.pol(az+4,s.coast(az+4)); step=4*42*k_/math.hypot(x2-x,z2-z); m=az+step/2; q=-math.degrees(math.atan2(z2-z,x2-x)); x,z=s.pol(m,s.coast(m))
+            n=math.hypot(x,z); ux,uz=x/n,z/n; k+=1; tuck=5*(1-k_); put=lambda out,w,d,top: s.shore(x+ux*(out*k_-(tuck if out>0 else 0)),z+uz*(out*k_-(tuck if out>0 else 0)),w*k_,d*k_,top,q+(5,-6,4,-8,7)[k%5])
             put(-21,58,52,0)
             if k%2: put(8.3+k%3*3,50,30,-1.0)
             if k%4==1: put(19.6,34,24,-2.0)
@@ -67,17 +69,17 @@ class Big(Island):
             b=s.pad(x,z,w,d,round(top+t,2),yaw,tone); flat=[c for c in s.near(x,z,math.hypot(w,d)/2) if c is not b and not c.get('Shape') and abs(c['Position'][1]+c['Size'][1]-top-t)<.1]
             if not any(s.overlap(b,c) or s.overlap(c,b) for c in flat): return b
             s.blocks.pop(); s.bins=None
-    def meadow(s,keep=lambda x,z:True):
+    def meadow(s,keep=lambda x,z:True,k=1):
         R=s.r; L1=[]; L2=[]
-        for gx in range(-330,331,54):
-            for gz in range(-275,276,50):
-                x,z=gx+R.uniform(-9,9)+(27 if (gz//50)%2 else 0),gz+R.uniform(-8,8)
+        for gx in range(-(s.w//2-40),s.w//2-39,round(54*k)):
+            for gz in range(-(s.d//2-43),s.d//2-42,round(50*k)):
+                x,z=gx+R.uniform(-9,9)*k+(27*k if (gz//round(50*k))%2 else 0),gz+R.uniform(-8,8)*k
                 if s.edge(x,z)>.89 or s.height(x,z)>9.5 or not keep(x,z): continue
-                b=s.sheet(x,z,R.uniform(58,76),R.uniform(52,68),.72,R.uniform(-14,14)); L1+=[b] if b else []
+                b=s.sheet(x,z,R.uniform(58,76)*k,R.uniform(52,68)*k,.72,R.uniform(-14,14)); L1+=[b] if b else []
         for b in L1:
-            if R.random()<.5: x,_,z=b['Position']; c=s.sheet(x+R.uniform(-8,8),z+R.uniform(-8,8),R.uniform(30,42),R.uniform(28,38),b['Size'][1]+.8,R.uniform(-20,20)); L2+=[c] if c else []
+            if R.random()<.5: x,_,z=b['Position']; c=s.sheet(x+R.uniform(-8,8)*k,z+R.uniform(-8,8)*k,R.uniform(30,42)*k,R.uniform(28,38)*k,b['Size'][1]+.8,R.uniform(-20,20)); L2+=[c] if c else []
         for b in L2:
-            if R.random()<.4: x,_,z=b['Position']; s.sheet(x,z,R.uniform(17,23),R.uniform(16,21),b['Size'][1]+.8,R.uniform(-25,25))
+            if R.random()<.4: x,_,z=b['Position']; s.sheet(x,z,R.uniform(17,23)*k,R.uniform(16,21)*k,b['Size'][1]+.8,R.uniform(-25,25))
     def trail(s,pts,w=10):
         R=s.r; ramps=[b for b in s.blocks if b['Name']=='Ramp']
         for (x1,z1),(x2,z2) in zip(pts,pts[1:]):

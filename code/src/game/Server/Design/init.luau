@@ -22,8 +22,8 @@ local WorldLabel = require(ServerScriptService.GameServer.World.WorldLabel)
 local PlanParts = require(script.PlanParts)
 
 local SEA_LEVEL = -4
-local SEA_SIZE = Vector3.new(1760, 1, 4710) -- seluruh laut; dipotong per ubin karena batas satu Part 2048
-local SEA_CENTER = Vector3.new(350, 0, -2025)
+local SEA_SIZE = Vector3.new(1760, 1, 5750) -- seluruh laut; dipotong per ubin karena batas satu Part 2048
+local SEA_CENTER = Vector3.new(350, 0, -2545)
 local SEA_TILES = 3 -- ke arah Z
 local SEA_COLOR = Color3.fromRGB(92, 168, 190)
 local TITLE = { Height = 125, MaxDistance = 5000, Lines = 36, Width = 215 } -- terbaca dari jauh; jangan OnTop (tidak tergambar)
@@ -47,6 +47,8 @@ local ISLAND_MARKERS: { [string]: Color3 } = {
 	ShipEnemy = Color3.fromRGB(255, 90, 90), -- isi kapal Abandoned Harbor
 	ShipBoss = Color3.fromRGB(190, 40, 40),
 	ShipLoot = Color3.fromRGB(150, 90, 50),
+	Landing = Color3.fromRGB(255, 140, 40), -- bala bantuan Raiders turun di sini (Distress Signal)
+	Berth = Color3.fromRGB(120, 200, 255), -- tempat kapal, di laut
 }
 
 type Target = {
@@ -76,7 +78,8 @@ local function island(name: string, prefabId: string, top: CFrame): Target
 	}
 end
 
--- Pulau baru: satu baris di sini + IslandPlansConfig. Letak per tier: 1 di Z -420 & -620, 2 di Z -930 & -1300, 3 di Z -1840, -2560, -3280, & -4000;
+-- Pulau baru: satu baris di sini + IslandPlansConfig. Letak per tier: 1 di Z -420 & -620, 2 di Z -930 & -1300, 3 di Z -1840, -2560, -3280, & -4000,
+-- Chained Island di Z -4720 & -5180;
 -- lautnya (SEA_*) harus muat.
 local TARGETS: { [string]: Target } = {
 	Fortress = {
@@ -104,6 +107,9 @@ local TARGETS: { [string]: Target } = {
 	TimberfallChute = island("TimberfallChute", "T3_TimberfallChute", CFrame.new(350, 0, -2560)),
 	FloodgateValley = island("FloodgateValley", "T3_FloodgateValley", CFrame.new(350, 0, -3280)),
 	PinewatchFort = island("PinewatchFort", "T3_PinewatchFort", CFrame.new(350, 0, -4000)),
+	Havenbrook = island("Havenbrook", "DS2_Havenbrook", CFrame.new(350, 0, -4720)),
+	SignalCove = island("SignalCove", "DS1_SignalCove", CFrame.new(60, 0, -5180)),
+	RedtideHold = island("RedtideHold", "DS3_RedtideHold", CFrame.new(560, 0, -5180)),
 }
 
 local function targetOf(name: string): (Target, any)
@@ -212,6 +218,7 @@ local HOSTED = {
 	SmallPalm = { "Palm" },
 	Tree = {
 		"^AO_Canopy",
+		"^AO_Palm",
 		"^Mist[GS]",
 		"^GorgeCanopy",
 		"^GorgeSpire",

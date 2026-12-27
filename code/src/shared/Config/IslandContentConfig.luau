@@ -69,6 +69,26 @@ local function floodgateEnemies(): { string }
 	return order
 end
 
+local function havenbrookEnemies(): { string }
+	local order =
+		{ "BroadsideCaptain", "Corsair", "Corsair", "MarauderGunner", "MarauderGunner", "Marauder", "Marauder" }
+	local landing = { "Marauder", "Pirate", "Pirate", "PirateGunner", "PirateGunner", "Pirate" }
+	for _ = 1, 2 do -- tenggara, barat daya
+		table.move(landing, 1, #landing, #order + 1, order)
+	end
+	return order
+end
+
+local function redtideEnemies(): { string }
+	local order = { "BroadsideCaptain", "Corsair", "Corsair", "CorsairGunner", "CorsairGunner" }
+	local battery = { "Marauder", "Marauder", "MarauderGunner", "Pirate" }
+	local yard = { "Marauder", "Pirate", "PirateGunner" }
+	for _, group in { battery, battery, battery, yard, yard, yard } do
+		table.move(group, 1, #group, #order + 1, order)
+	end
+	return order
+end
+
 local function pinewatchEnemies(): { string }
 	local order = { "BoneWarden", "FogCaptain", "FogCaptain", "ArmoredSkeletonGunner", "ArmoredSkeletonGunner" }
 	local battery = { "Skeleton", "Skeleton", "ArmoredSkeleton", "Skeleton", "SkeletonGunner", "ArmoredSkeletonGunner" }
@@ -232,9 +252,13 @@ return {
 		},
 		T3_Village = { EnemyKinds = { Pirate = 1 } },
 		T3_Temple = { EnemyKinds = { Skeleton = 18, Drowned = 8 } },
-		C2_WreckShoals = { EnemyKinds = { Pirate = 1 } },
-		C2_SalvageCamp = { EnemyKinds = { Pirate = 1 } },
-		C2_BlackmastHold = { EnemyKinds = { Pirate = 1 } },
+		-- Chained Island "Distress Signal", semuanya Raiders (user 2026-12-27); jumlah & jenis *(AI)*, vault Content_Lists/Distress_Signal.
+		-- Empat perampok yang mencari kedua pelaut, di gundukan barat.
+		DS1_SignalCove = { EnemyOrder = { "Pirate", "Pirate", "PirateGunner", "Pirate" }, EnemyKinds = { Pirate = 1 } },
+		-- Penyerang awal (19): kapten & 6 pengawal di pantai Beacon, 6 di tenggara, 6 di barat daya. Bala bantuan lewat titik Landing.
+		DS2_Havenbrook = { EnemyOrder = havenbrookEnemies(), EnemyKinds = { Pirate = 1 } },
+		-- 26: laksamana & 4 pengawal, tiga baterai 12, halaman 9.
+		DS3_RedtideHold = { EnemyOrder = redtideEnemies(), EnemyKinds = { Pirate = 1 } },
 		Final_Citadel = { EnemyKinds = { Skeleton = 1, Drowned = 1 } },
 	} :: { [string]: IslandOverride },
 

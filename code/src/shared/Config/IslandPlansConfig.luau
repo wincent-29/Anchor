@@ -109,6 +109,13 @@ local GREEN_GORGE = themed({
 	Signal = Color3.fromRGB(250, 196, 40), -- roda & tuas yang bisa dipakai pemain
 })
 
+-- Havenbrook & Signal Cove: tropis cerah (warna dasar Lobby) + desa berplester dan beratap genting. *(AI)*
+local HAVEN = themed({
+	Canvas = Color3.fromRGB(226, 216, 192), -- dinding plester, layar
+	CanvasDark = Color3.fromRGB(172, 92, 66), -- atap genting
+	HullDark = Color3.fromRGB(112, 78, 52),
+})
+
 -- Hutan Redwood: kulit kayu merah-cokelat, tanah merah, batu cokelat abu. *(AI)*
 local REDWOOD_FOREST = themed({
 	Rock = Color3.fromRGB(150, 134, 120),
@@ -144,6 +151,10 @@ return {
 		T3_TimberfallChute = require(script.Parent.Plans.TimberfallChutePlan),
 		T3_FloodgateValley = require(script.Parent.Plans.FloodgateValleyPlan),
 		T3_PinewatchFort = require(script.Parent.Plans.PinewatchFortPlan),
+		-- Chained Island "Distress Signal"
+		DS1_SignalCove = require(script.Parent.Plans.SignalCovePlan),
+		DS2_Havenbrook = require(script.Parent.Plans.HavenbrookPlan),
+		DS3_RedtideHold = require(script.Parent.Plans.RedtideHoldPlan),
 		-- Versi lama untuk dibandingkan di showcase; dihapus sesudah user memilih (Island_SOP 7.6).
 		T2_ShipbreakerYard_Old = require(script.Parent.Plans.ShipbreakerYardOldPlan),
 		T2_Lighthouse_Old = require(script.Parent.Plans.LighthousePointOldPlan),
@@ -165,6 +176,9 @@ return {
 		T3_TimberfallChute = "Timberfall Chute",
 		T3_FloodgateValley = "Floodgate Valley",
 		T3_PinewatchFort = "Pinewatch Fort",
+		DS1_SignalCove = "Signal Cove",
+		DS2_Havenbrook = "Havenbrook",
+		DS3_RedtideHold = "Redtide Hold",
 		T2_ShipbreakerYard_Old = "Shipbreaker Yard (old)",
 		T2_Lighthouse_Old = "Lighthouse Point (old)",
 	} :: { [string]: string }, -- nama tombol di panel DEV
@@ -177,6 +191,9 @@ return {
 		T3_TimberfallChute = true,
 		T3_FloodgateValley = true,
 		T3_PinewatchFort = true,
+		DS1_SignalCove = true,
+		DS2_Havenbrook = true,
+		DS3_RedtideHold = true,
 	} :: { [string]: boolean },
 	-- Kolisi tambahan di batu yang menonjol melewati baloknya, dibuat source/body_check.py. Hanya dipakai bersama model.
 	Bulges = {
@@ -212,6 +229,9 @@ return {
 		T3_TimberfallChute = REDWOOD_FOREST,
 		T3_FloodgateValley = GREEN_GORGE,
 		T3_PinewatchFort = PINE_FORT,
+		DS1_SignalCove = HAVEN,
+		DS2_Havenbrook = HAVEN,
+		DS3_RedtideHold = GREEN_GORGE,
 		T2_ShipbreakerYard_Old = MISTY_FOREST,
 		T2_Lighthouse_Old = BIRCH_MEADOW,
 	} :: { [string]: { [string]: Color3 } },
@@ -233,6 +253,10 @@ return {
 		Runoff = true,
 		-- Pinewatch Fort
 		Flag = true,
+		-- Distress Signal: gerbang belum ada kodenya, jadi masih bisa ditembus
+		GateOuter = true,
+		GateInner = true,
+		GateHold = true,
 	} :: { [string]: boolean }, -- hanya tampilan
 	-- Batu yang tidak boleh dipijak: AI tidak bisa ke sana, jadi puncaknya ditutup penghalang tak terlihat.
 	-- Hanya batu yang menonjol >= MinHeight (studs); batu serendah langkah tetap bisa diinjak.
@@ -297,6 +321,10 @@ return {
 			Canal = true, -- Floodgate Valley: dinding kanal
 			ClockTower = true,
 			Watchtower = true, -- Pinewatch Fort
+			WallOuter = true, -- Havenbrook
+			WallInner = true,
+			WallTower = true,
+			TownHall = true,
 		} :: { [string]: boolean },
 		MinHeight = 5,
 		Height = 40, -- tinggi penghalang di atas puncak (studs)

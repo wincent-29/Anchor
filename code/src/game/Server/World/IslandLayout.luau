@@ -92,6 +92,27 @@ local function addModel(model: Model, plan: any, top: CFrame, island: Model)
 	clone.Parent = island
 end
 
+-- Puncak balok berakhir di dalam tebal lantai atas (jembatan, ambang pintu): lantai itu sendiri sudah menutupnya, dan
+-- penghalang di sana akan berdiri di atas lantai dan memutus jalan.
+local function underDeck(block: any, blocks: { any }): boolean
+	local top = block.Position.Y + block.Size.Y
+	for _, other in blocks do
+		if other.Name ~= "UpperDeck" or other.Position.Y > top or other.Position.Y + other.Size.Y <= top then
+			continue
+		end
+		local turn = math.rad((block.Yaw or 0) - (other.Yaw or 0))
+		local along, across = math.abs(math.cos(turn)) / 2, math.abs(math.sin(turn)) / 2
+		local offset = CFrame.Angles(0, math.rad(other.Yaw or 0), 0):Inverse() * (block.Position - other.Position)
+		if
+			math.abs(offset.X) < other.Size.X / 2 + block.Size.X * along + block.Size.Z * across
+			and math.abs(offset.Z) < other.Size.Z / 2 + block.Size.X * across + block.Size.Z * along
+		then
+			return true
+		end
+	end
+	return false
+end
+
 -- Ruang kosong di atas balok sampai lantai di atasnya (atap batu, jembatan): penghalang tidak boleh menembus lantai itu.
 local function headroom(block: any, blocks: { any }): number
 	local top = block.Position.Y + block.Size.Y
@@ -134,7 +155,7 @@ end
 local function addBarrier(part: BasePart, block: any, prefabId: string, blocks: { any }, parent: Instance)
 	local noStand = PlansConfig.NoStand
 	local rise = math.min(block.Size.Y, block.Position.Y + block.Size.Y)
-	if not noStand.Names[block.Name] or rise < noStand.MinHeight then
+	if not noStand.Names[block.Name] or rise < noStand.MinHeight or underDeck(block, blocks) then
 		return
 	end
 	local height = math.min(noStand.Height, headroom(block, blocks))

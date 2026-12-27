@@ -25,6 +25,7 @@ local ANCHOR_CENTERS = {
 	T3_FloodgateValley = Vector3.new(-0.559, -19.965, -0.398),
 	T3_PinewatchFort = Vector3.new(8.787, -18.964, 0.998),
 	DS1_SignalCove = Vector3.new(-8.945, -20.341, 2.81),
+	DS3_RedtideHold = Vector3.new(6.376, -19.914, -6.364),
 }
 local ANCHOR_CENTER = ANCHOR_CENTERS[PREFAB]
 local FLIP = CFrame.Angles(0, math.pi, 0) -- mesh hasil impor terputar 180 derajat

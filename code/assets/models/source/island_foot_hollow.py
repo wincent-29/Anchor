@@ -28,7 +28,7 @@ WAVES = [(R.uniform(0, 6.28), R.uniform(0, 6.28), l) for l in (70, 47, 29, 21)]
 def wob(X, Z): return sum(np.sin((X * math.cos(a) + Z * math.sin(a)) * 6.28 / l + p) * l / 70 for a, p, l in WAVES)
 def lerp(t, D): return np.interp(D, [q[0] for q in t], [q[1] for q in t])
 HARBOR = NAME == 'AbandonedHarbor'   # pelabuhan: tiga pulau kecil di atas dasar datar yang dikeruk; semua tiang & bangkai berdiri di sini
-GAPS = () if HARBOR or BIG or COVE else (175, 290, 52)   # arah celah kapal: tepi pasirnya curam supaya alurnya lebar
+GAPS = () if HARBOR or BIG or COVE or NAME == 'RedtideHold' else (175, 290, 52)   # arah celah kapal: tepi pasirnya curam supaya alurnya lebar
 def channel(X, Z):   # jarak ke sumbu celah terdekat
     D = np.full(X.shape, 1e9)
     for az in GAPS: a = math.radians(az); t = X * math.sin(a) - Z * math.cos(a); D = np.minimum(D, np.where(t > 0, abs(X * math.cos(a) + Z * math.sin(a)), 1e9))

@@ -34,6 +34,10 @@ for a in A[3:]:
     if a.startswith('ground='): w, d = map(float, a[7:].split('x')); BL.append(dict(Name='Ground', Size=(w, 12, d), Position=(0, -12, 0)))
 def head(b):   # sama dengan IslandLayout.headroom
     top = b['Position'][1] + b['Size'][1]; reach = max(b['Size'][0], b['Size'][2]) / 2; room = 40
+    for o in BL:   # sama dengan IslandLayout.underDeck
+        if o['Name'] == 'UpperDeck' and o['Position'][1] <= top < o['Position'][1] + o['Size'][1]:
+            a = math.radians(o.get('Yaw') or 0); q = math.radians((b.get('Yaw') or 0) - (o.get('Yaw') or 0)); u, v = abs(math.cos(q)) / 2, abs(math.sin(q)) / 2; dx, dz = b['Position'][0] - o['Position'][0], b['Position'][2] - o['Position'][2]
+            if abs(dx * math.cos(a) - dz * math.sin(a)) < o['Size'][0] / 2 + b['Size'][0] * u + b['Size'][2] * v and abs(dx * math.sin(a) + dz * math.cos(a)) < o['Size'][2] / 2 + b['Size'][0] * v + b['Size'][2] * u: return 0
     for o in BL:
         if o['Position'][1] > top:
             a = math.radians(o.get('Yaw') or 0); dx, dz = b['Position'][0] - o['Position'][0], b['Position'][2] - o['Position'][2]

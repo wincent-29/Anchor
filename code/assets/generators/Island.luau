@@ -28,6 +28,7 @@ local ANCHOR_CENTERS = {
 	T3_FloodgateValley = Vector3.new(19.879, -0.59, -12.945),
 	T3_PinewatchFort = Vector3.new(-15.271, -0.59, -13.041),
 	DS1_SignalCove = Vector3.new(-3.722, -0.59, 0.463),
+	DS3_RedtideHold = Vector3.new(5.559, -0.59, -3.224),
 }
 
 -- { Color, Normal, Roughness, Tint }
@@ -203,7 +204,22 @@ SIGNAL_COVE.Hull = { 115498328995728, 129307630817672, 93618611629057, Color3.fr
 SIGNAL_COVE.Metal = { 83976892562476, 132283017273721, 89475162174147 }
 SIGNAL_COVE.Canvas = { 138852876533107, 89139362194766, 70922601298277, Color3.fromRGB(214, 227, 255) }
 SIGNAL_COVE.Soil = { 107473163571743, 85268349853635, 118798683037709, Color3.fromRGB(153, 143, 133) }
+-- Hutan Berkabut + kastel Redtide Hold: batu berlumut, plester kusam, genteng merah marun tua, kayu hampir hitam
+local REDTIDE = table.clone(MISTY_FOREST) :: any
+REDTIDE.Stone = { 74412221876109, 130460157238761, 76207623297561, Color3.fromRGB(230, 240, 245) }
+REDTIDE.StoneDark = { 74412221876109, 130460157238761, 76207623297561, Color3.fromRGB(179, 189, 196) }
+REDTIDE.StonePale = { 74412221876109, 130460157238761, 76207623297561 }
+REDTIDE.Inner = { 117434601844679, 130460157238761, 76207623297561, Color3.fromRGB(140, 153, 168) }
+REDTIDE.Paving = { 116708569895260, 72140779757869, 90181298755941, Color3.fromRGB(224, 230, 230) }
+REDTIDE.Plaster = { 132706073220568, 118442746912471, 86030120682443, Color3.fromRGB(168, 163, 143) }
+REDTIDE.Roof = { 91113853084457, 77205758275555, 80437318584270, Color3.fromRGB(128, 120, 128) }
+REDTIDE.Shake = { 91113853084457, 77205758275555, 80437318584270, Color3.fromRGB(107, 158, 168) }
+REDTIDE.Wood = { 91833775971644, 129307630817672, 93618611629057, Color3.fromRGB(128, 125, 128) }
+REDTIDE.Hull = { 115498328995728, 129307630817672, 93618611629057, Color3.fromRGB(158, 150, 143) }
+REDTIDE.Metal = { 83976892562476, 132283017273721, 89475162174147, Color3.fromRGB(133, 138, 148) }
+REDTIDE.Canvas = { 138852876533107, 89139362194766, 70922601298277, Color3.fromRGB(179, 179, 173) }
 local THEMES = {
+	DS3_RedtideHold = REDTIDE,
 	DS1_SignalCove = SIGNAL_COVE,
 	T3_FloodgateValley = FLOODGATE,
 	T3_PinewatchFort = PINEWATCH,
@@ -234,6 +250,47 @@ local THEMES = {
 local LIGHT = { Color = Color3.fromRGB(255, 175, 95), Range = 20, Brightness = 0.5 }
 local SKELETON_BLUE = Color3.fromRGB(120, 175, 255) -- lentera musuh The Fog
 local LIGHTS = {
+	DS3_RedtideHold = {
+		{ -90.2, 12.6, 12, 42 },
+		{ -29.8, 12.6, 12, 42 },
+		{ -62, 32.6, 20.4, 42 },
+		{ -29.5, 32.6, -15, 42 },
+		{ -66, 52.6, 1.6, 42 },
+		{ -66, 52.6, 38.3, 42 },
+		{ -54, 72.6, 9.6, 42 },
+		{ -54, 72.6, 36.3, 42 },
+		{ -90.6, 92.6, 12, 42 },
+		{ -29.5, 92.6, 12, 42 },
+		{ -29.5, 112.6, -15, 42 },
+		{ -90.6, 112.6, 53, 42 },
+		{ -50, 132.6, 18.4, 42 },
+		{ -90.6, 132.6, 12, 42 },
+		{ 32.8, 12.6, 12, 42 },
+		{ 91.2, 12.6, 12, 42 },
+		{ 62, 32.6, 15.6, 42 },
+		{ 32.5, 32.6, 53, 42 },
+		{ 64, 52.6, 15.6, 42 },
+		{ 32.4, 52.6, 54.8, 42 },
+		{ 91.6, 72.6, -12.7, 42 },
+		{ 32.5, 72.6, 53, 42 },
+		{ 32.5, 92.6, 12, 42 },
+		{ 91.6, 92.6, 12, 42 },
+		{ -24, 12.6, 79.6, 40 },
+		{ 40, 12.6, 79.6, 40 },
+		{ -46.8, 12.6, 90, 26 },
+		{ -52, 38, 83, 46 },
+		{ 16, 38, 83, 46 },
+		{ 52, 38, 83, 46 },
+		{ -95.8, 12.6, 8, 34 },
+		{ 96.8, 12.6, 8, 30 },
+		{ -20, 12.6, 40, 34 },
+		{ 17, 54.6, -12.7, 30 },
+		{ 17, 74.6, 41.3, 30 },
+		{ 17, 114.6, 12.7, 30 },
+		{ 39, 110.6, -12.8, 38 },
+		{ 86, 110.6, 54.8, 38 },
+		{ -16, 16.4, -99, 26 },
+	},
 	DS1_SignalCove = { -- lentera tenda, api unggun, ujung papan pendaratan
 		{ 53.4, 9.7, -8.6 },
 		{ 57, 2.4, 7 },

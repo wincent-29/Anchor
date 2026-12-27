@@ -2,7 +2,7 @@
 # Tanpa --write hanya memeriksa. JANGAN menulis ulang setelah user menggeser pulau di Workspace.Design: editannya hilang.
 # Bentuk (Island_SOP 2.3 & 6): satu bukit makam di tengah. Jalan makam melilit bukit satu putaran penuh, dari rumah api di kaki
 # selatan (Y 4) sampai monolith di puncak (Y 25), tepat di atas rumah api tadi. Tiga jalan potong: lereng timur, lereng tugu
-# (utara), dan jalan barat lewat bahu bukit. Tugu haluan kapal berdiri di tengah putaran (utara).
+# (utara), dan jalan barat lewat bahu bukit. Tanah lapang di utara = arena kapten kabut (haluan kapal raksasanya dihapus user 2026-12-27).
 # Kutub: az 0 = -Z, 90 = +X. Balok lingkar: -z = ke luar, +x = arah az bertambah. Rute naik = az berkurang.
 import math, random, sys; sys.path[:0]=['tools','assets/models/source']
 from island_kit import Island
@@ -46,8 +46,8 @@ for side in range(4):
 for x,z,w,d,y in ((184,-158,38,28,-38),(183,157,40,26,35),(-184,158,36,30,-44),(-185,-157,40,26,36)): I.rock(x,z,w,d,MID,y,'Sand','Shore',-14.4)
 # --- bukit: enam teras melilit, lalu puncak. (az, jarak, panjang, dalam, tinggi, putaran tambahan, nama)
 TOP=25.0
-RING=[(202,58,84,60,4.6,3,None),(143,60,74,60,8.0,-4,"Anchor Walk"),(86,62,74,60,11.4,4,"Helm Walk"),
-      (30,66,90,80,14.8,-2,"Bow Memorial"),(-32,60,80,62,18.2,4,"Figurehead Walk"),(-92,61,72,58,21.6,-3,"Last Mile")]
+RING=[(202,58,84,60,4.6,3,None),(143,60,74,60,8.0,-4,"Lower Graves"),(86,62,74,60,11.4,4,"East Graves"),
+      (30,66,90,80,14.8,-2,"Captain's Ground"),(-32,60,80,62,18.2,4,"North Graves"),(-92,61,72,58,21.6,-3,"Last Mile")]
 S=[]
 for az,r,w,d,y,t,label in RING: x,z=polar(az,r); S.append(I.terrace(x,z,w,d,y,-az+t,label))
 for k in range(5):   # sudut luar di antara dua teras: menutup celah & jadi bahu tanjakan jalan
@@ -80,11 +80,6 @@ FC=(FX,FZ,FY); part(FC,'Dais',0,0,40,1.4,30,fb-.5)
 for q in (-1,1): part(FC,'HallWall',q*16,0,2.4,12.6,22,fb+.4)
 for q in (-1,1): part(FC,'ShedRoof',0,q*6.75,39,8,13.5,fb+13,0 if q<0 else 180,'CanvasDark')['Shape']='Ramp'
 part(FC,'Hearth',0,0,7,26,6,fb+.4,0,D)['Label']='Warning Fire'
-# --- tugu: haluan kapal ditancapkan tegak. Sisi geladak menghadap arena (+z), lunas & linggi melengkung di sisi luar (-z)
-import sailors_bow as SB
-TB=(*polar(36,105.8),-36)
-for x,z,w,d,y0,y1 in SB.solids(): part(TB,'Hull',x,z,w,y1-y0,d,y0,0,'Hull' if d!=SB.RAIL else 'HullDark')
-q=SB.H-6; part(TB,'Mast',SB.shift(q),SB.deck(q)+3,2.4,16,2.4,q,0,'Trunk')['Label']="Captain's Bow"   # cucur
 # --- rumah penjaga makam: gubuk pejal, pintunya hanya gambar; atap pelana
 HC=(-152,14,-94); hb=2.9
 part(HC,'HallCore',0,0,20,11,14,hb-.5,0,'HullDark')
@@ -141,6 +136,9 @@ def grave(x,z,y):   # y: sisi depan nisan = -z, gundukannya di depan
 def row(x,z,y,n,gap):   # n makam berjajar sepanjang x lokal, jarak & arahnya sedikit tak sama
     for i in range(n):
         if G_.random()>.12: grave(*turn(x,z,y,(i-(n-1)/2)*gap+G_.uniform(-.7,.7),G_.uniform(-1.1,1.1)),y+G_.uniform(-9,9))
+ax,az_=polar(35,72); BIG=turn(ax,az_,0,31*math.sin(math.radians(40)),-31*math.cos(math.radians(40)))   # lengkungan makam di tepi arena kapten, satu nisan besar di tengahnya
+grave(*BIG,140)
+for q,a in ((33,0),(33,18),(32,-22),(33,62),(32,82),(34,100),(33,-42),(42,22),(42,56),(43,38)): grave(ax+q*math.sin(math.radians(a)),az_-q*math.cos(math.radians(a)),180-a+G_.uniform(-8,8))
 for a in range(-100,215,5):   # sepanjang jalan makam: baris luar menghadap ke jalan, baris dalam menghadap ke luar
     for q in (84,75): grave(*polar(a+G_.uniform(-1,1),q+G_.uniform(-1.5,1.5)),180-a+G_.uniform(-9,9))
     grave(*polar(a+G_.uniform(-1,1),46+G_.uniform(-1,1)),-a+G_.uniform(-9,9))
@@ -148,7 +146,7 @@ for t,n,rows in ((Q,9,4),(K,6,6),(E_,8,4),(A,10,5),(N,10,3),(B,7,4),(G,6,6),(WS,
     x,_,z=t['Position']; y=t.get('Yaw',0); w=(t['Size'][0]-8)/n
     for k in range(rows): row(*turn(x,z,y,G_.uniform(-1.5,1.5),(k-(rows-1)/2)*(t['Size'][2]-6)/rows+3),y+(0,180)[k%2 and rows>3],n,w)
 for (x,z,y),_ in GRAVES:
-    stone(x,z,y,G_.uniform(2.5,3.7),G_.uniform(4.5,6.1),G_.uniform(1.0,1.35))
+    stone(x,z,y,5.8,10.5,1.7) if (x,z)==BIG else stone(x,z,y,G_.uniform(2.5,3.7),G_.uniform(4.5,6.1),G_.uniform(1.0,1.35))
     mx,mz=turn(x,z,y,0,-4.6); b=I.height(mx,mz); I.rock(mx,mz,*MOUND,b+.7,y,'Path','GraveMound',b-.5)
 # --- tanaman bawah: di kaki pohon, lalu di pinggir kawasan
 TR=[b for b in I.blocks if b['Name']=='TreeTrunk']

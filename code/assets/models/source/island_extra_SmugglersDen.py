@@ -20,7 +20,8 @@ _slope=slope
 def slope(k,*q,**kw):_slope(k,*q,**(dict(lift=.25) if q[-1]=='cloth' else {}))   # kain di atas ujung tiang & papan bubungan
 borrow('RaiderOutpost','anchor','shipwheel','shrine','tools_on','weaponrack','sawrack')
 EXTRA_SCALE.update(Cliff=20.,CliffDark=20.)
-RIM=99.;CLIFF_FROM=6.;CLIFF_BUDGET=int(os.environ.get('BUDGET','18500'));CLIFF_VOXEL=.8;CLIFF_SEED=17;VINES=((16,.4),(15.5,.4),(13.9,.35),(13.3,.35),(13,.35),(9.6,.25))
+MOUND_DEEP=3.6   # lereng samping di sini lebar: undakannya lebih dalam supaya tidak ada lubang di antaranya (natural_slope.py)
+RIM=99.;CLIFF_FROM=6.;CLIFF_BUDGET=int(os.environ.get('BUDGET','26000'));CLIFF_VOXEL=.8;CLIFF_SEED=17;LIFT=7;VINES=((16+LIFT,.4),(15.5+LIFT,.4),(13.9+LIFT,.35),(13.3+LIFT,.35),(13+LIFT,.35),(13.1,.25))   # LIFT = kenaikan tebing atas & kapal, sama dengan UP di denahnya
 s_=open(f'{AV[1]}/cliff_kit.py',encoding='utf8').read()
 for a_,b_ in(("g='RockDark' if f.material_index else 'Rock';s=SCALE['Rock']","g='CliffDark' if f.material_index else 'Cliff';s=SCALE['Cliff']"),("'Foliage'","'GorgeLeaf'"),("U=(.005,.497,.01,.925)","U=(.262,.488,.508,.98)"),
     # celah tegak: kolom batu selebar 9-17 stud yang maju-mundur, alur gelap di antaranya; tonjolan atas lebih kecil & tidak menutupi kapal
@@ -36,7 +37,7 @@ def clear_of(x,z,n,out,hw):   # tonjolan terbesar yang tidak masuk ke dinding ba
     return out
 HIDDEN_EXTRA|={'Stream','Keel','Sail','Yard','Bridge','HullRib','HullWall','Mast','Post','ShedRoof','Platform','Crates','LogPile','CampLog','GemShrine','WeaponRack','SawRack','BoatRack','FishRack'}   # sama dengan Core.Hidden; HallWall & HallRoof punya inti terlihat
 # ---------- bangkai kapal: sumbu +lz = utara (buritan) -> selatan (haluan), sama dengan ship() di tools/island_smugglers_den.py ----------
-SR=Matrix.Rotation(math.radians(16.5),3,'Y');SO=V((-24,0,15.6));SX_,SZ_=SR@V((1,0,0)),SR@V((0,0,1));DK=16.4
+SR=Matrix.Rotation(math.radians(16.5),3,'Y');SO=V((-24,LIFT,15.6));SX_,SZ_=SR@V((1,0,0)),SR@V((0,0,1));DK=16.4
 def Q(x,y,z):return SO+SX_*x+SZ_*z+UP*y
 def lerp(T,x):
     if x<=T[0][0]:return T[0][1]
@@ -283,7 +284,7 @@ borrow('VerdantGorge','river',sub=((r'enumerate\(\(.*?1\.75\)\)\):','enumerate(S
 def waterfall():   # tirai air mengikuti batu di belakangnya, jatuh ke kolam mata air
     k=ks('Stream');b=next(b for b in BL if b['Name']=='Stream' and b['Size'][1]>5);c=V(b['Position']);a=math.radians(b['Yaw']);n=Vector((-abs(math.sin(a)),-math.cos(a)*math.copysign(1,math.sin(a))));t=Vector((-n.y,n.x));M=8;grid=[]
     for i in range(M+1):
-        y=14.6*(1-i/M)-.1;row=[]
+        y=(14.6+LIFT)*(1-i/M)-.1;row=[]
         for j in range(7):
             u=j/6-.5;w=5.2+1.8*i/M+.3*math.sin(i*1.7);p=Vector((c.x,c.z))+t*(u*w);e=[face_at(p.x,p.y,n,y+q) for q in(0,.7,-.7)];e=max([q for q in e if q is not None] or [0]);row.append((p,e+.4+.35*math.cos(u*3)))
         grid.append((y,row))
@@ -341,4 +342,5 @@ FINISH+=[cliffs,lawns,vines,river,waterfall,hull,rigging,houses,lambda:print('AN
 _q=lambda x,y,z:tuple(Q(x,y,z))
 VIEWS=[((-105,70,-190),(0,8,0),24),((31,5.5,-4),(-24,17,17),18),((-72,6,40),(-24,17,14),18),(_q(0,22,-33),_q(0,20,10),17),(_q(3,24,17),_q(0,20,-40),17),((42,8,4),(88,7,5),17),((74,9,3),(98,5,6),15),((60,30,-30),(20,6,34),18),
     ((-140,14,-150),(-120,8,-104),20),((150,15,-140),(126,8,-90),20),((122,14,166),(108,7,118),20),((-176,10,84),(-154,6,116),20),((-100,7,36),(-30,16,16),18),((66,7,-2),(-24,16,12),18),((84,8,-21),(100,7,-23),14),((0,260,60),(0,0,0),24),(_q(14,20,24),_q(-4,19,36),16)]
+if os.environ.get('EYE'):VIEWS=[(tuple(e[:3]),tuple(e[3:6]),e[6]) for e in([float(q) for q in e.split(',')] for e in os.environ['EYE'].split(';'))]   # sudut bebas: "x,y,z,tx,ty,tz,lensa;..."
 borrow('RaiderOutpost','_shots','shots',sub=(('int\\(i,16\\)','int(i,17)'),))

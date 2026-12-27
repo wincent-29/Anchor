@@ -165,12 +165,12 @@ local THEMES = {
 local LIGHT = { Color = Color3.fromRGB(255, 175, 95), Range = 20, Brightness = 0.5 }
 local LIGHTS = {
 	T2_SmugglersDen = {
-		{ -44.5, 37.2, -20.5 }, -- lentera buritan
+		{ -44.5, 44.2, -20.5 }, -- lentera buritan
 		{ 71.1, 8.2, 13.6 }, -- pintu Gem Warehouse
 		{ 72.1, 8.2, -5.1 },
 		{ 86.6, 9, 13 }, -- dalam Gem Warehouse
 		{ 87.4, 9, -2.9 },
-		{ -123.2, 11.8, -116.5 }, -- Cloth Stash
+		{ -127.2, 11.8, -119.5 }, -- Cloth Stash
 		{ 137.3, 11.4, -93.2 }, -- Timber Stash
 		{ 105, 11.6, 129.2 }, -- Fisher's Stash
 		{ -150, 4.6, 127 }, -- api unggun Turncoat's Camp

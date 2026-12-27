@@ -79,7 +79,7 @@ def mound(k,b,F):   # bukit berundak: tiap tingkat satu lingkar bongkah yang mem
             for u,v in zip(cut,cut[1:]):
                 j+=1;walk=kind=='f' and abs(((p_+d*l*(u+v)/2).x))<W/2
                 if not walk and i<n-2 and rr.random()<.12:continue   # tingkat yang hilang: undakan samping tidak seragam
-                w=(v-u)*l+rr.uniform(.7,1.5);dep=T[kind]*(1 if walk else 2)+1.5+rr.uniform(0,.7);out=rr.uniform(-.25,.55) if walk else rr.uniform(-.7,1.3)
+                w=(v-u)*l+rr.uniform(.7,1.5);dep=T[kind]*(1 if walk else globals().get('MOUND_DEEP',2))+1.5+rr.uniform(0,.7);out=rr.uniform(-.25,.55) if walk else rr.uniform(-.7,1.3)
                 c=p_+d*l*(u+v)/2+inn*(dep/2-out);y=min((mid if walk else mid+.5/n)*H+((-.15,.02,.19)[(i+j)%3] if walk else (-.42,-.05,.3)[(i//2*2+j)%3])+rr.uniform(-.03,.03),H-.12-.1*(j%2))
                 opts=('Sand','Rock','Sand') if sand and mid<.4 else ('Grass','Grass','Grass','Rock');cap=rr.choice([e for e in opts if e!=last or e!='Rock'] or ['Grass']);last=cap;cap=rock if cap=='Rock' else cap
                 yaw=math.degrees(math.atan2(inn.x,inn.y))+rr.uniform(-9,9)

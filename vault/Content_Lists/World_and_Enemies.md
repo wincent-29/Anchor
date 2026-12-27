@@ -226,8 +226,8 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | ID Prefab | Nama | Suasana · Landmark | Alur & Kunci Beacon | Guard | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `T3_TimberfallChute` | **Timberfall Chute** (user 2026-12-27) | Hutan Redwood · tiga menara derek & sangkar Beacon | **Blocked Path**, 4 babak; rincian di bawah | **Quest:** Sawyer Bram & Lookout Mira | `[/]` model rev 1 terpasang di showcase, menunggu penilaian user |
-| `T3_FloodgateValley` | **Floodgate Valley** (user 2026-12-27) | Tropis Lembah Hijau (tanaman Verdant Gorge) · menara jam di tengah danau & dua pintu air raksasa | **Blocked Path**: desa beserta Beacon terendam; rincian di bawah | **Quest:** Gatekeeper & Boatwright | `[/]` layout polos di showcase, menunggu penilaian user |
-| `T3_PinewatchFort` | **Pinewatch Fort** (ide user 2026-12-27) | Hutan Pinus · benteng Skeleton & empat menara meriam | **Blocked Path**: gerbang halaman Beacon; rincian di bawah | **Quest:** 2 guard *(AI)* | `[/]` layout polos di showcase, menunggu penilaian user |
+| `T3_FloodgateValley` | **Floodgate Valley** (user 2026-12-27) | Tropis Lembah Hijau (tanaman Verdant Gorge) · menara jam di tengah danau & dua pintu air raksasa | **Blocked Path**: desa beserta Beacon terendam; rincian di bawah | **Quest:** Gatekeeper & Boatwright | `[/]` model rev 1 di showcase, menunggu penilaian user |
+| `T3_PinewatchFort` | **Pinewatch Fort** (ide user 2026-12-27) | Hutan Pinus · benteng Skeleton & empat menara meriam | **Blocked Path**: gerbang halaman Beacon; rincian di bawah | **Quest:** 2 guard *(AI)* | `[/]` model rev 1 di showcase, menunggu penilaian user |
 | `T3_Village` | **Village Under Siege** | Tropis Cerah · balai desa | **Blocked Path:** monolith di halaman balai yang dikunci warga. (1) Usir Pirate dari pasar. (2) Pasang 4 barikade, 5 Wood per barikade. (3) Tahan 3 gelombang dari pantai; gelombang terakhir dipimpin Kapten. (4) Kepala desa membuka halaman | **Quest:** 2 warga ikut setelah desa aman | Dilebur ke Havenbrook ([[Distress_Signal]]) *(AI)*; greybox lamanya masih diundi |
 | `T3_Temple` | **Forgotten Temple** | Hutan Berkabut · kuil bertingkat | **Blocked Path:** monolith di atap kuil. (1) Cari 3 kunci batu di 3 ruang. (2) Lewati lorong jebakan. (3) Kalahkan Skeleton penjaga kuil, tangga ke atap terbuka. (4) Setelah Beacon menyala, ruang bawah runtuh: keluar lewat perosotan batu dalam 90 detik. Terlambat = dipindah ke pantai, tanpa hukuman lain | **Selamatkan:** 2 penjelajah di ruang jebakan | `[ ] Draft` |
 | `T3_PrisonRock` | **Prison Rock** | **Tema belum dipilih** (bekas Tebing Dingin) · penjara di tebing | **Blocked Path:** monolith di halaman dalam; kuncinya dibawa kepala penjara. (1) Ambil kunci sel. (2) Bebaskan 4 tahanan, mereka ikut bertarung. (3) Kalahkan kepala penjara bersama-sama | **Selamatkan:** 2 dari 4 tahanan ikut, sisanya pulang | `[ ] Draft` |
@@ -298,7 +298,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 - **Guard *(AI)*:** meriam tua di menara selatan (Quest: ambilkan sumbu & peluru) dan tawanan di sel bawah (Selamatkan).
 - **Kode baru:** menara menembak kapal, kapal menembak darat, meriam rebutan, hitung mundur di HUD, kapal kandas. Sudah ada: meriam darat (`CannonService:Install`), model kapal d1–d4.
 - **Risiko:** pertarungan kapal lawan darat paling mahal kodenya, jadi diuji di layout polos lebih dulu.
-- **Sudah di greybox:** tembok & 4 menara meriam, 3 baterai (masing-masing 3 meriam), halaman Beacon dengan 2 gerbang jeruji (terbuka), pantai utara tempat kapal kandas, 35 musuh Skeleton *(AI)*, 4 Man o' War diam sebagai pembanding jarak (`WorldConfig.Showcase.Ships`). **Belum:** semua script misi; meriamnya masih balok dan belum bisa dipakai.
+- **Sudah di greybox:** tembok & 4 menara meriam, 3 baterai (masing-masing 3 meriam), halaman Beacon dengan 2 gerbang jeruji (terbuka), pantai utara tempat kapal kandas, 35 musuh Skeleton *(AI)*, 4 Man o' War diam sebagai pembanding jarak (`WorldConfig.Showcase.Ships`). **Belum:** semua script misi; meriamnya sudah bermodel (mesh `BatteryGun1-9`, `TowerGun1-4`, `AlarmBell`, `BeaconGateNorth/South`) tetapi belum bisa dipakai.
 
 ### Chained Island (Maksimal 1 Cerita per Sesi)
 > **Aturan (keputusan user 2026-12-22):** satu cerita = **satu paket pulau yang tidak bisa dipisah**. Pulaunya tidak pernah muncul sendiri dan tidak masuk undian pulau biasa. **Layer tiap pulau ditentukan ceritanya (user 2026-12-27).**
@@ -309,7 +309,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | :---: | :--- | :---: | :---: | :--- | :--- |
 | 1 | **Signal Cove** (`DS1_SignalCove`) · Pine Forest | 1 | 2 | Semua | `[/]` layout polos rev 2, menunggu penilaian user |
 | 2 | **Havenbrook** (`DS2_Havenbrook`) · Tropis Cerah, dua wujud | 3 | 3 | Semua | `[/]` layout polos rev 2, menunggu penilaian user |
-| 3 | **Redtide Hold** (`DS3_RedtideHold`) · Hutan Berkabut, satu benteng tiga lantai | 2 | 4 | Hard & Extreme | `[/]` layout polos rev 3, menunggu penilaian user |
+| 3 | **Redtide Hold** (`DS3_RedtideHold`) · Hutan Berkabut, kastel enam lantai | 2 | 4 | Hard & Extreme | `[/]` layout polos rev 4, menunggu penilaian user |
 
 ### Final Island (Layer Terluar — Terkunci Sampai Semua Pulau Selesai)
 | ID Prefab | Nama Final Island | Penjaga (Vessel/Darat) | Hadiah | Mode | Status |

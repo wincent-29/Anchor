@@ -22,8 +22,8 @@ local WorldLabel = require(ServerScriptService.GameServer.World.WorldLabel)
 local PlanParts = require(script.PlanParts)
 
 local SEA_LEVEL = -4
-local SEA_SIZE = Vector3.new(1400, 1, 2660) -- seluruh laut; dipotong per ubin karena batas satu Part 2048
-local SEA_CENTER = Vector3.new(170, 0, -1000)
+local SEA_SIZE = Vector3.new(1760, 1, 2660) -- seluruh laut; dipotong per ubin karena batas satu Part 2048
+local SEA_CENTER = Vector3.new(350, 0, -1000)
 local SEA_TILES = 2 -- ke arah Z
 local SEA_COLOR = Color3.fromRGB(92, 168, 190)
 local TITLE = { Height = 125, MaxDistance = 5000, Lines = 36, Width = 215 } -- terbaca dari jauh; jangan OnTop (tidak tergambar)
@@ -98,6 +98,7 @@ local TARGETS: { [string]: Target } = {
 	RaiderOutpost = island("RaiderOutpost", "T2_Outpost", CFrame.new(420, 0, -930)),
 	LighthousePoint = island("LighthousePoint", "T2_Lighthouse", CFrame.new(0, 0, -1300)),
 	AbandonedHarbor = island("AbandonedHarbor", "T2_Harbor", CFrame.new(420, 0, -1300)),
+	SailorsRest = island("SailorsRest", "T2_SailorsRest", CFrame.new(840, 0, -930)),
 	CorsairsHollow = island("CorsairsHollow", "T3_CorsairsHollow", CFrame.new(210, 0, -1840)),
 }
 

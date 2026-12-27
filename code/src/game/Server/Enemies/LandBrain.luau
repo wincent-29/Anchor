@@ -51,6 +51,7 @@ export type Enemy = {
 	StuckTime: number,
 	Asleep: boolean,
 	Route: Route.Route?, -- hanya di medan bertingkat (Fortress, pulau ber-layout)
+	SightHeight: number, -- beda tinggi terjauh untuk melihat sasaran baru (bangunan berlantai banyak)
 	Siege: boolean, -- di Fortress: menyerbu tanpa pulang & menjebol gerbang
 	AlertUntil: number, -- baru diserang: mengejar walau di luar DetectRange (tetap dibatasi LeashRange)
 	StaggerUntil: number, -- tersentak: diam & serangannya batal
@@ -202,7 +203,9 @@ local function pickTarget(enemy: Enemy, candidates: { Candidate }, now: number):
 			if candidate.Key == enemy.Target then
 				keep = candidate
 			end
-			if distance <= bestDistance then
+			local level = math.abs(candidate.Root.Position.Y - position.Y) <= enemy.SightHeight
+				or now < enemy.AlertUntil
+			if level and distance <= bestDistance then
 				best = candidate
 				bestDistance = distance
 			end

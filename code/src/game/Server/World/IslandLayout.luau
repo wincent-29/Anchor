@@ -213,6 +213,7 @@ function IslandLayout.build(island: Model, prefabId: string, named: boolean?)
 	local top = ground.CFrame * CFrame.new(0, ground.Size.Y / 2, 0)
 	local folder = Instance.new("Folder")
 	folder.Name = "Layout"
+	folder:SetAttribute("SightHeight", PlansConfig.SightHeight[prefabId])
 	local tones = IslandLayout.tones(prefabId)
 	ground.Color = tones.Sand
 	ground.Material = Enum.Material.SmoothPlastic

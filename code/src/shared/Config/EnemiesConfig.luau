@@ -826,7 +826,7 @@ return {
 		LayoutLeash = 130, -- pengganti LeashRange di pulau bertingkat (studs): mengejar ke seluruh pulau Tipe 1
 		CoastFall = 4, -- pengganti FallBelow di pulau ber-layout: di bawah undakan terendah = tercebur
 		CoastMargin = 22, -- pemain di batu tepi air sejauh ini dari Ground masih dianggap di pulau (studs)
-		CeilingHeight = 80, -- pemain setinggi ini di atas pulau diabaikan (showcase ada di bawah Fortress)
+		CeilingHeight = 180, -- pemain setinggi ini di atas pulau diabaikan (showcase ada di bawah Fortress)
 		HomeHeight = 3, -- beda tinggi dari titik asal yang dianggap teras lain: pulang dulu lewat jalur (studs)
 		WanderPause = { Min = 2, Max = 5 }, -- jeda antar titik keliaran (dtk)
 		StuckSeconds = 1, -- dianggap macet bila tidak maju sejauh StuckDistance selama ini

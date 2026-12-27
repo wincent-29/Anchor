@@ -102,6 +102,7 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model)
 	local root = model.PrimaryPart :: BasePart
 	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
 
+	local layout = island:FindFirstChild("Layout")
 	local enemy: LandBrain.Enemy = {
 		Id = enemyId,
 		Definition = definition,
@@ -110,7 +111,8 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model)
 		Humanoid = humanoid,
 		Ground = ground,
 		Top = ground.Position.Y + ground.Size.Y / 2,
-		Route = if island:FindFirstChild("Layout") then Route.new() else nil,
+		Route = if layout then Route.new() else nil,
+		SightHeight = (layout and layout:GetAttribute("SightHeight") or math.huge) :: number,
 		Siege = island:GetAttribute("Kind") == "Fortress",
 		Home = point,
 		RootHeight = EnemyFactory.rootHeight(enemyId, definition),

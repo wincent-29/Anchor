@@ -6,17 +6,17 @@
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
 local ServerStorage = game:GetService("ServerStorage")
 
-local PREFAB = "T3_TimberfallChute"
--- textures_island/Foot<Nama>_{Color,Normal}.png, diunggah terpisah sebagai Image: salinan dari .glb pernah tampil kelabu.
+local PREFAB = "DS1_SignalCove"
+-- Pulau baru: JANGAN diisi, SurfaceAppearance bawaan .glb dipakai apa adanya. Gambar yang diunggah terpisah sering tidak
+-- pernah siap dan tampil kelabu (BUG-012; terulang di Signal Cove 2026-12-28). Yang di bawah = pulau lama yang sudah tampil benar.
 local TEXTURES = {
 	T2_Harbor = { 130027193350313, 84543308297946 },
 	T3_CorsairsHollow = { 80405167852756, 111226428753198 },
 	T3_TimberfallChute = { 97741665588485, 131688867370059 },
 	T3_FloodgateValley = { 139143747462323, 100409591771523 },
 	T3_PinewatchFort = { 119491850542659, 94565927067647 },
-	DS1_SignalCove = { 85732220239285, 97905133607972 },
 }
-local COLOR, NORMAL = TEXTURES[PREFAB][1], TEXTURES[PREFAB][2]
+local own = TEXTURES[PREFAB]
 -- Pusat mesh "FootRocks" (baris terakhir yang dicetak island_foot_hollow.py); ubin lain mengikutinya.
 local ANCHOR_CENTERS = {
 	T2_Harbor = Vector3.new(-9.718, -19.529, -5.927),
@@ -58,13 +58,13 @@ for _, source in kit:GetDescendants() do
 	part.TextureID = ""
 	part.Material = if isRock then Enum.Material.Slate else Enum.Material.Sand
 	local surface = part:FindFirstChildOfClass("SurfaceAppearance")
-	if surface and not isRock then
+	if surface and own and not isRock then
 		-- Pasir hanya tampil benar tanpa RoughnessMap (sama dengan generators/IslandFoot.luau).
 		surface:Destroy()
 		surface = Instance.new("SurfaceAppearance")
-		surface.ColorMap, surface.NormalMap = `rbxassetid://{COLOR}`, `rbxassetid://{NORMAL}`
+		surface.ColorMap, surface.NormalMap = `rbxassetid://{own[1]}`, `rbxassetid://{own[2]}`
 		surface.Parent = part
-	elseif surface then
+	elseif surface and isRock then
 		surface.MetalnessMap = ""
 	end
 	part.CFrame = toIsland * source.CFrame

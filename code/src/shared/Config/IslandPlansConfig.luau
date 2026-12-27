@@ -85,6 +85,7 @@ return {
 		T2_Outpost = require(script.Parent.Plans.RaiderOutpostPlan),
 		T2_Lighthouse = require(script.Parent.Plans.LighthousePointPlan),
 		T2_Harbor = require(script.Parent.Plans.AbandonedHarborPlan),
+		T2_SailorsRest = require(script.Parent.Plans.SailorsRestPlan),
 		T3_CorsairsHollow = require(script.Parent.Plans.CorsairsHollowPlan),
 		-- Versi lama untuk dibandingkan di showcase; dihapus sesudah user memilih (Island_SOP 7.6).
 		T2_ShipbreakerYard_Old = require(script.Parent.Plans.ShipbreakerYardOldPlan),
@@ -101,6 +102,7 @@ return {
 		T2_Outpost = "Raider Outpost",
 		T2_Lighthouse = "Lighthouse Point",
 		T2_Harbor = "Abandoned Harbor",
+		T2_SailorsRest = "Sailor's Rest",
 		T3_CorsairsHollow = "Corsair's Hollow",
 		T2_ShipbreakerYard_Old = "Shipbreaker Yard (old)",
 		T2_Lighthouse_Old = "Lighthouse Point (old)",
@@ -128,6 +130,7 @@ return {
 		T1_MossyHollow = MISTY_FOREST,
 		T1_OldCampsite = MISTY_FOREST,
 		T2_ShipbreakerYard = MISTY_FOREST,
+		T2_SailorsRest = MISTY_FOREST,
 		-- Ngarai Hijau: tebing pucat, dasar sungai terang, hutan hijau cerah. *(AI)*
 		T1_VerdantGorge = themed({
 			Rock = Color3.fromRGB(196, 176, 156),
@@ -212,6 +215,9 @@ return {
 			HouseWall = true,
 			Salvage = true,
 			Prop = true,
+			-- Sailor's Rest
+			GraveMarker = true, -- nisan: jangkar, kemudi, patung haluan
+			GraveArm = true,
 		} :: { [string]: boolean },
 		MinHeight = 5,
 		Height = 40, -- tinggi penghalang di atas puncak (studs)

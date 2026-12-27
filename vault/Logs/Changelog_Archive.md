@@ -4,6 +4,12 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-27 — Layout Polos Sailor's Rest & Smuggler's Den Terpasang di Main Game
+- **Tipe:** denah + Config, tanpa model (baru: `Plans/{SailorsRest,SmugglersDen}Plan`, `tools/{island_sailors_rest,island_smugglers_den,plan_shot}.py`; diubah: `IslandPlansConfig`, `WorldConfig`, `IslandContentConfig`, `Server/Design`).
+- **Keputusan user:** kedua ide disetujui & dikerjakan paralel; atmosfer gelap mencekam Sailor's Rest dicatat sebagai pilihan nanti. Rincian: [[World_and_Enemies]] 2.
+- **Undian peta:** keduanya ikut diundi (jumlah musuh masih bawaan Tipe 2). Greybox lama `T2_Ruins` dikeluarkan; layoutnya tetap ada karena dipakai `C1_LastBearing`.
+- **Teruji (Play 1 pemain, Easy):** semua titik terjangkau tanpa lompat (67 & 68); musuh mengejar & memukul di kedua pulau, termasuk naik dari dasar ngarai ke langkan; Smuggler's Den muncul di peta asli. **Belum:** Save Place, HP, kapal bersandar, Sailor's Rest di peta asli, 2+ pemain, misi & side quest (belum ada kodenya).
+
 ## 2026-12-27 — Showcase Studio Lengkap per Tier & Panel DEV Bisa Dilipat
 - **Tipe:** alat Studio + panel DEV (baru: `game/Replicated/IslandCatalog`; diubah: `Server/Design`, `DevPanelController`, `ShowcaseService`, `WorldLabel`, `WorldConfig`, `Plans/AbandonedHarborPlan`, `tools/island_abandoned_harbor.py`).
 - **Permintaan user:** semua pulau bisa dilihat tanpa Play; bagian panel DEV bisa ditutup; tier pulau terbaca & terpisah.

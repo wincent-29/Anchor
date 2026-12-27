@@ -5,6 +5,13 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-27 — Layout Polos Floodgate Valley (Tipe 3) & Konsep Pinewatch Fort
+- **Tipe:** denah + Config + script pintu air, tanpa model (baru: `Plans/FloodgateValleyPlan`, `FloodgatesConfig`, `Server/World/Floodgates`, `tools/{island_big,island_floodgate_valley}.py`; diubah: `IslandPlansConfig`, `WorldConfig`, `IslandContentConfig`, `ShowcaseService`, `Server/Design`).
+- **Permintaan user:** Floodgate Valley langsung dibuat greybox berukuran 740 × 636; ide baterai meriam diubah jadi benteng Skeleton. Rincian keduanya: [[World_and_Enemies]] 2.
+- **Isi:** desa terendam di tengah lembah, 2 pintu air besar, 2 pintu kecil, alun-alun Beacon, 35 musuh Drowned. Hanya di showcase.
+- **Teruji (Play 1 pemain, PC):** 60 fps; pintu besar lalu pintu kecil mengeringkan air di sisi barat dan timur; pemain tercebur kembali ke bibir; semua titik isi terjangkau musuh.
+- **Belum:** penilaian user, Save Place, HP, 2+ pemain, misi & UI, guard, Beacon terkunci.
+
 ## 2026-12-27 — Timberfall Chute Diperkecil & Bermodel di Main Game (Rev 1)
 - **Tipe:** denah ulang + model 3D + Config (baru: `Island{,Foot}TimberfallChute.{blend,glb}`, `RedwoodForest.{blend,glb}`, `Plans/TimberfallChute{Bulge,Coast}`, `source/{island_extra_TimberfallChute,redwood_forest,redwood_forest_tex}.py`; diubah: `TimberfallChutePlan`, `IslandPlansConfig`, `WorldConfig`, `Server/Design`, `generators/{Island,ThemePlants,IslandFootHollow}.luau`, `source/{island_model,island_foot_hollow,body_check,see_through,zfight}.py`). ID aset: [[Asset_Pipeline]].
 - **Permintaan user:** 1480 × 1272 kebesaran → **740 × 636** (4x luas Tipe 2), langsung dimodelkan tanpa menunggu persetujuan layout.
@@ -36,8 +43,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Perbaikan sesudah dipasang:** (1) penghalang tak terlihat menutup tepi selatan puncak Sailor's Rest, sekarang hanya setinggi bibir tebing (`NoStand.Flush`); (2) celah batu Smuggler's Den tempat badan masuk ke tebing ditutup.
 - **Teruji (Blender):** 0 permukaan bertumpuk, pemeriksa lubang lolos. **Teruji (Play 1 pemain, PC, 60 fps):** semua titik terjangkau & pas dengan lantai (66 & 67), turun dari puncak ke selatan. **Sisa:** `body_check` Smuggler's Den 400 sentuhan & 206 kaki terbenam (umumnya 1–2 stud). **Belum:** Save Place, HP, kapal bersandar, 2+ pemain, misi & side quest.
 
-## 2026-12-27 — Layout Polos Sailor's Rest & Smuggler's Den Terpasang di Main Game
-- **Tipe:** denah + Config, tanpa model (baru: `Plans/{SailorsRest,SmugglersDen}Plan`, `tools/{island_sailors_rest,island_smugglers_den,plan_shot}.py`; diubah: `IslandPlansConfig`, `WorldConfig`, `IslandContentConfig`, `Server/Design`).
-- **Keputusan user:** kedua ide disetujui & dikerjakan paralel; atmosfer gelap mencekam Sailor's Rest dicatat sebagai pilihan nanti. Rincian: [[World_and_Enemies]] 2.
-- **Undian peta:** keduanya ikut diundi (jumlah musuh masih bawaan Tipe 2). Greybox lama `T2_Ruins` dikeluarkan; layoutnya tetap ada karena dipakai `C1_LastBearing`.
-- **Teruji (Play 1 pemain, Easy):** semua titik terjangkau tanpa lompat (67 & 68); musuh mengejar & memukul di kedua pulau, termasuk naik dari dasar ngarai ke langkan; Smuggler's Den muncul di peta asli. **Belum:** Save Place, HP, kapal bersandar, Sailor's Rest di peta asli, 2+ pemain, misi & side quest (belum ada kodenya).

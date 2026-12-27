@@ -226,6 +226,8 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | ID Prefab | Nama | Suasana · Landmark | Alur & Kunci Beacon | Guard | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `T3_TimberfallChute` | **Timberfall Chute** (user 2026-12-27) | Hutan Redwood · tiga menara derek & sangkar Beacon | **Blocked Path**, 4 babak; rincian di bawah | **Quest:** Sawyer Bram & Lookout Mira | `[/]` model rev 1 terpasang di showcase, menunggu penilaian user |
+| `T3_FloodgateValley` | **Floodgate Valley** (user 2026-12-27) | Tropis Lembah Hijau (tanaman Verdant Gorge) · menara jam di tengah danau & dua pintu air raksasa | **Blocked Path**: desa beserta Beacon terendam; rincian di bawah | **Quest:** Gatekeeper & Boatwright | `[/]` layout polos di showcase, menunggu penilaian user |
+| `T3_PinewatchFort` | **Pinewatch Fort** (ide user 2026-12-27) | Hutan Pinus · benteng Skeleton & empat menara meriam | **Blocked Path**: gerbang halaman Beacon; rincian di bawah | **Quest:** 2 guard *(AI)* | `[ ]` konsep, menunggu persetujuan user |
 | `T3_Village` | **Village Under Siege** | Tropis Cerah · balai desa | **Blocked Path:** monolith di halaman balai yang dikunci warga. (1) Usir Pirate dari pasar. (2) Pasang 4 barikade, 5 Wood per barikade. (3) Tahan 3 gelombang dari pantai; gelombang terakhir dipimpin Kapten. (4) Kepala desa membuka halaman | **Quest:** 2 warga ikut setelah desa aman | `[ ] Draft` |
 | `T3_Temple` | **Forgotten Temple** | Hutan Berkabut · kuil bertingkat | **Blocked Path:** monolith di atap kuil. (1) Cari 3 kunci batu di 3 ruang. (2) Lewati lorong jebakan. (3) Kalahkan Skeleton penjaga kuil, tangga ke atap terbuka. (4) Setelah Beacon menyala, ruang bawah runtuh: keluar lewat perosotan batu dalam 90 detik. Terlambat = dipindah ke pantai, tanpa hukuman lain | **Selamatkan:** 2 penjelajah di ruang jebakan | `[ ] Draft` |
 | `T3_PrisonRock` | **Prison Rock** | **Tema belum dipilih** (bekas Tebing Dingin) · penjara di tebing | **Blocked Path:** monolith di halaman dalam; kuncinya dibawa kepala penjara. (1) Ambil kunci sel. (2) Bebaskan 4 tahanan, mereka ikut bertarung. (3) Kalahkan kepala penjara bersama-sama | **Selamatkan:** 2 dari 4 tahanan ikut, sisanya pulang | `[ ] Draft` |
@@ -265,6 +267,37 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 - **NPC lain:** pedagang kayu di tunggul raksasa, barat. Papan Treasure Map di selatan.
 - **Hadiah:** **Redwood Swivel-Pike** (jarak dekat + tembakan meriam putar), dari peti di dasar sangkar.
 - **Tanpa jalan buntu:** gerbang & menara yang sudah hancur tetap hancur; kayu yang meleset diganti dalam 6 detik.
+
+#### Floodgate Valley (`T3_FloodgateValley`, ide *(AI)* dipilih user 2026-12-27; rincian *(AI)*)
+> **Ide utama:** desa di dasar lembah ditenggelamkan Drowned. Buka pintu air, danau surut bertahap, desa muncul. Denah: `tools/island_floodgate_valley.py`. Ukuran **740 × 636** (user).
+
+| Babak | Tujuan (teks game) | Isi | Musuh |
+| :--- | :--- | :--- | :---: |
+| 1 Kenal | `Climb the rim` | Naik dari pantai mana saja ke bibir lembah. Danau menutup desa, hanya menara jam yang muncul | 6 (utara 3, selatan 3) |
+| 2 Uji | `Open a floodgate` | Pintu Barat atau Timur, bebas pilih. Air sisi itu tumpah ke laut dan satu deret rumah muncul. Pintu kedua tidak wajib, tetapi membuka jarahan & jalan masuk kedua | 10 (5 / 5) |
+| 3 Puncak | `Open the inner sluice` → `Defeat the Tide Warden` | Pintu kecil di deret yang kering mengeringkan alun-alun. Duel biasa, tanpa gimmick arena | 14 di dua deret + Tide Warden & 4 pengawal |
+| 4 Lega | `Light the Beacon` | Beacon di alun-alun, gudang kota terbuka, dua landasan perahu jadi jalan pulang | 0 |
+
+- **Tanpa jalan buntu:** air tidak pernah naik lagi; pemain yang tercebur dikembalikan ke pijakan kering terakhir.
+- **Sudah di greybox:** pintu air, air surut, 35 musuh Drowned. **Belum:** misi & UI tujuan, guard, hadiah legendary, Beacon terkunci sampai Tide Warden kalah.
+
+#### Pinewatch Fort (`T3_PinewatchFort`, ide user 2026-12-27; lanjutan *(AI)*, belum disetujui)
+> **Ide utama:** masuk ke benteng Skeleton di bawah tembakan, rebut meriamnya, lalu pakai meriam itu melawan armada yang datang menolong.
+
+| Babak | Tujuan (teks game) | Isi |
+| :--- | :--- | :--- |
+| 0 Mendekat (user) | `Reach the fort shore` | Meriam di 4 menara menembaki kapal. Lingkaran di air menandai tempat jatuh peluru. Dekat pantai tembakan berhenti: laras tidak bisa menunduk sejauh itu |
+| 1 Kenal (user + AI) | `Capture the batteries` · `Reinforcements in 2:30` | Begitu kru mendarat, alarm berbunyi & hitung mundur mulai. Ada 3 baterai meriam (barat, timur, selatan). Kalahkan penjaganya, baterai jadi milik kru. Rebut satu saja sudah bisa lanjut |
+| 2 Uji (user + AI) | `Sink the Man o' War` | 2 Skeleton Man o' War datang **bergantian**, sisinya ditandai di kompas. Kapal menembaki baterai; meriam yang kena macet sebentar (`Repair Cannon`). Kapal tenggelam = tembakan ke sisi itu berhenti |
+| 3 Puncak (user) | `Defeat the Bone Warden` | Kapal ketiga kandas di pantai, Bone Warden (d4) turun membawa kunci gerbang. Duel biasa |
+| 4 Lega (user) | `Light the Beacon` | Gerbang halaman terbuka, jalan ke Beacon aman, bangkai kapal tetap di sekeliling pulau |
+
+- **Tanpa jalan buntu:** peluru di baterai gratis & tak habis. Kapal yang belum tenggelam saat waktu habis tidak menggagalkan misi. Tumbang = kembali ke kapal, kemajuan tetap.
+- **Sendirian vs kru:** sendirian kapal datang satu per satu; kru ramai boleh dua sekaligus. Menembak dari kapal sendiri juga sah.
+- **Main ulang:** sisi datangnya kapal diundi tiap kunjungan.
+- **Guard *(AI)*:** meriam tua di menara selatan (Quest: ambilkan sumbu & peluru) dan tawanan di sel bawah (Selamatkan).
+- **Kode baru:** menara menembak kapal, kapal menembak darat, meriam rebutan, hitung mundur di HUD, kapal kandas. Sudah ada: meriam darat (`CannonService:Install`), model kapal d1–d4.
+- **Risiko:** pertarungan kapal lawan darat paling mahal kodenya, jadi diuji di layout polos lebih dulu.
 
 ### Chained Island (Maksimal 1 Cerita per Sesi)
 > **Aturan (keputusan user 2026-12-22):** satu cerita = **satu paket pulau yang tidak bisa dipisah**. Pulaunya tidak pernah muncul sendiri dan tidak masuk undian pulau biasa. Ceritanya ditentukan paling awal saat peta dibuat, sebelum tipe pulau lain diundi. **Kerangkanya sudah ada di kode (greybox)**, misi dan ceritanya belum.

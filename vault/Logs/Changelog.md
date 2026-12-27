@@ -5,10 +5,11 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
-## 2026-12-27 — Pohon Semua Pulau Beragam 1x–2,3x
+## 2026-12-27 — Pohon Semua Pulau & Fortress Beragam 1x–2,3x
+- **Fortress (menyusul, permintaan user):** 24 pohon di luar tembok, 6 di antaranya > 2x, 9 digeser; batangnya sekarang berkolisi setinggi 9 stud (balok `TreeTrunk` / `SmallPalmTrunk` di `FortressPlan`, `Tones` & `Core.Hidden` di `FortressLayoutConfig`). Alatnya menjaga jalur gerbang, jalan di atas tembok, dan pandangan meriam. Teruji (Play 1 pemain, PC, 60 fps): 0 garis tembak dari 6 titik meriam tertahan batang; dari pantai ke ketiga gerbang luar bisa dijalani musuh. Laut dari menara meriam lebih terbuka daripada sebelumnya (tajuk naik di atas garis tembak). **Belum:** wave sungguhan, HP.
 - **Tipe:** letak & ukuran tanaman + kolisi (baru: `tools/tree_sizes.py`; diubah: 13 `Plans/*Plan`). Mesh pulau tidak berubah.
 - **Permintaan user:** pohon jauh lebih besar, maksimal 2,3x ukuran lama, sebagian tetap kecil, berlaku untuk semua pulau, tabrakannya dibereskan. Pohon contoh user di Sailor's Rest (1,53x) dipertahankan.
-- **Isi:** ±20% pohon 1–1,25x, sisanya merata sampai ±30% di 2,05–2,3x. 75 pohon digeser (paling jauh 10 stud) supaya muat. Palem Abandoned Harbor & Corsair's Hollow sekarang berkolisi. Tidak diubah: Fortress, versi lama (`*OldPlan`), dan 3 palem raksasa Three Palms (menyatu dengan mesh pulau, sudah ±45 stud).
+- **Isi:** ±20% pohon 1–1,25x, sisanya merata sampai ±30% di 2,05–2,3x. 75 pohon digeser (paling jauh 10 stud) supaya muat. Palem Abandoned Harbor & Corsair's Hollow sekarang berkolisi. Tidak diubah: versi lama (`*OldPlan`), dan 3 palem raksasa Three Palms (menyatu dengan mesh pulau, sudah ±45 stud).
 - **Teruji (mesh asli):** 0 batang saling tembus; tajuk paling banyak 19% masuk ke tetangganya. **Teruji (Play 1 pemain, PC):** semua batang berkolisi, semua titik isi terjangkau musuh kecuali `G01` Raider Outpost & `T08` Abandoned Harbor (sudah begitu sebelumnya), 60 fps di Smuggler's Den. **Sisa:** Beacon terlihat dari lebih sedikit arah laut (dari 12): Raider Outpost 9 → 7, Lighthouse Point 7 → 5, Verdant Gorge jadi 8 (sebelumnya minimal 10). **Belum:** penilaian user, Save Place, HP.
 
 ## 2026-12-27 — Sailor's Rest & Smuggler's Den Bermodel & Terpasang di Main Game (Rev 1)

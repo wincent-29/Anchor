@@ -236,8 +236,7 @@ return {
 			Salvage = true,
 			Prop = true,
 			-- Sailor's Rest
-			GraveMarker = true, -- nisan: jangkar, kemudi, patung haluan
-			GraveArm = true,
+			GraveMarker = true, -- nisan batu bergores garis
 		} :: { [string]: boolean },
 		MinHeight = 5,
 		Height = 40, -- tinggi penghalang di atas puncak (studs)
@@ -362,7 +361,6 @@ return {
 			Prop = true, -- kotak pas tiap benda (kemudi, peti, meriam, tiang), diukur dari mesh-nya
 			-- Sailor's Rest (source/island_extra_SailorsRest.py)
 			GraveMarker = true,
-			GraveArm = true,
 			GraveMound = true,
 		} :: { [string]: boolean },
 	},

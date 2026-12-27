@@ -4,13 +4,13 @@
 # selatan (Y 4) sampai monolith di puncak (Y 25), tepat di atas rumah api tadi. Tiga jalan potong: lereng timur, lereng tugu
 # (utara), dan jalan barat lewat bahu bukit. Tugu haluan kapal berdiri di tengah putaran (utara).
 # Kutub: az 0 = -Z, 90 = +X. Balok lingkar: -z = ke luar, +x = arah az bertambah. Rute naik = az berkurang.
-import math, sys; sys.path[:0]=['tools','assets/models/source']
+import math, random, sys; sys.path[:0]=['tools','assets/models/source']
 from island_kit import Island
-ABOVE=('ShedRoof','GraveArm','Mast')   # di atas kepala: bukan lantai
+ABOVE=('ShedRoof','Mast')   # di atas kepala: bukan lantai
 class Rest(Island):
     def solid(s): return [b for b in super().solid() if b['Name'] not in ABOVE]
-    look=False   # penopang tebing (BendRock) dijaga penghalang tak terlihat di game (NoStand): bukan pijakan, tetapi tidak menutup pandangan
-    def surface(s,b,x,z): return 60 if b['Name']=='BendRock' and not s.look else super().surface(b,x,z)
+    look=False   # penopang tebing (BendRock) & nisan dijaga penghalang tak terlihat di game (NoStand): bukan pijakan, tetapi tidak menutup pandangan
+    def surface(s,b,x,z): return 60 if b['Name'] in ('BendRock','GraveMarker') and not s.look else super().surface(b,x,z)
     def around(s,*a,**k):
         m=s.memo; s.look=True; s.memo=None if m is None else {}
         try: return super().around(*a,**k)
@@ -89,25 +89,12 @@ q=SB.H-6; part(TB,'Mast',SB.shift(q),SB.deck(q)+3,2.4,16,2.4,q,0,'Trunk')['Label
 HC=(-152,14,-94); hb=2.9
 part(HC,'HallCore',0,0,20,11,14,hb-.5,0,'HullDark')
 for q in (-1,1): part(HC,'HallRoof',0,q*4.5,24,6.5,9,hb+10.4,0 if q<0 else 180,'CanvasDark','Ramp')
-# --- nisan: jangkar, kemudi, patung haluan. Rendah (<= 0,95) atau >= 8 stud di atas pijakan
-def mound(x,z,y,w=4.6,l=9): b=I.height(x,z); I.rock(x,z,w,l,b+.8,y,'Path','GraveMound',b-.5)
-def marker(kind,x,z,y,k=1.0):
-    b=I.height(x,z); c=(x,z,y)
-    def bit(name,w,h,d,up,tone,lx=0): part(c,name,lx*k,0,w*k,h*k,d*k,b+up*k if up else b-.5,0,tone)
-    # siluetnya tidak boleh terbaca salib: jangkar melebar di BAWAH (lengan & kuku), patung haluan tanpa lengan
-    if kind=='A':
-        bit('GraveMarker',1.7,9.4,1.7,0,D); bit('GraveArm',3.8,1.0,1.3,7.0,D); bit('GraveArm',2.6,1.6,1.2,9.0,D); bit('GraveArm',8.6,1.7,1.9,.3,D)
-        for q in (-1,1): bit('GraveArm',1.6,3.4,1.9,1.4,D,q*3.9)
-    if kind=='W': bit('GraveMarker',3.4,9.6,1.6,0,'HullDark'); bit('GraveArm',7.6,3.4,1.5,2.9,'Hull'); bit('GraveArm',5.6,6.2,1.3,1.5,'Hull')
-    if kind=='F': bit('GraveMarker',2.4,10.6,2.4,0,'Hull'); bit('GraveArm',5.0,4.2,3.4,.2,D); bit('GraveArm',4.2,3.0,3.0,4.3,'Hull'); bit('GraveArm',3.2,2.6,3.2,8.2,'Hull')
-def tomb(kind,x,z,y):   # makam kapten: pelataran batu rendah + nisan besar di ujungnya; musuh bangkit di depannya
-    b=I.height(x,z); I.add('Dais',(13,1.35,17),(x,b-.5,z),None,y,'RockLight'); marker(kind,*turn(x,z,y,0,5.6),y,1.35)
-TOMBS=[('A',*polar(148,74),30),('W',*polar(92,80),100),('F',*polar(-38,74),215),('A',-116,-116,190),('W',134,-104,150),('F',-134,98,300)]
+# --- makam kapten: pelataran batu rendah + batu nisan besar di ujungnya; musuh bangkit di depannya. Makam awak: lihat bawah
+def stone(x,z,y,w,h,d): I.rock(x,z,w,d,I.height(x,z)+h,y,D,'GraveMarker',I.height(x,z)-.5)   # >= 4,5 di atas tanah: dijaga NoStand
+def tomb(x,z,y,w,h):
+    b=I.height(x,z); I.add('Dais',(13,1.35,17),(x,b-.5,z),None,y,'RockLight'); stone(*turn(x,z,y,0,5.6),y,w,h,1.7)
+TOMBS=[(*polar(148,74),30,5.4,8.6),(*polar(92,80),100,6.2,7.4),(*polar(-38,74),215,4.8,9.2),(-116,-116,190,5.8,8.0),(134,-104,150,5.0,8.8),(-134,98,300,6.0,7.8)]
 for t in TOMBS: tomb(*t)
-PLOTS=[('W',*polar(163,66),12),('F',*polar(133,80),40),('F',*polar(74,82),110),('A',*polar(104,72),76),('W',*polar(6,80),182),('F',*polar(-16,74),200),('A',*polar(-52,80),232),
-    ('W',*polar(-80,76),262),('F',*polar(-98,82),278),('A',-66,96,20),('W',-10,124,-24),('F',88,112,20),('W',118,86,-150),('A',146,-18,80),('W',152,22,100),('A',112,-88,30),('F',142,-86,200),
-    ('F',-14,-142,170),('W',-4,-126,195),('F',-134,-122,215),('A',-118,84,-30),('W',-104,30,265),('A',-72,-92,212)]
-for kind,x,z,y in PLOTS: marker(kind,x,z,y); mound(*turn(x,z,y,0,-6.2),y)
 # --- tiang lentera padam sepanjang jalan utama (tepi luar), dari rumah api sampai puncak
 TRAIL=[(-14,84),polar(170,80),polar(120,82),polar(62,84),polar(52,58),polar(-8,56),polar(-62,78),polar(-76,52),(-34,20)]
 for i,(x,z) in enumerate(TRAIL): b=I.height(x,z); I.rock(x,z,1.4,1.4,b+9.6,i*37%90,'Trunk','LampPost',b-.5)
@@ -132,19 +119,43 @@ for t in TREES: tree(*t)
 def at(*q): return [(round(x,2),round(I.height(round(x,2),round(z,2)),3),round(z,2)) for x,z in q]
 one=lambda x,z: dict(Position=at((x,z))[0])
 f=lambda lx,lz: turn(*FC,lx,lz)
-I.groups['Places']={'Beacon':dict(Position=(0,TOP,0)),'Arrival':one(-6,146),'LanternStand':one(*f(0,-7.4)),'FogCaptain':one(*polar(35,72)),**{f'Tomb{i+1:02d}':one(*turn(x,z,y,0,-3)) for i,(k,x,z,y) in enumerate(TOMBS)}}
+I.groups['Places']={'Beacon':dict(Position=(0,TOP,0)),'Arrival':one(-6,146),'LanternStand':one(*f(0,-7.4)),'FogCaptain':one(*polar(35,72)),**{f'Tomb{i+1:02d}':one(*turn(x,z,y,0,-3)) for i,(x,z,y,*_) in enumerate(TOMBS)}}
 I.points('Enemy','E',at((-15,-12),(15,-10),(-12,15),(13,15),f(-11,-18),f(11,-18),f(-10,8),f(10,8),f(26,2),(96,92),(112,108),(100,114),(60,-62),(38,-70)))
 I.points('Tool','T',at(f(-10.5,0),(50.59,-93.47),(-30,-6),(158,-6),(-160,-12),(136,-114),(-140,-112),polar(150,48)))
 I.points('Container','C',at((30,-22),(-20,28),f(-34,8),f(30,-14),polar(194,56),polar(124,50),polar(112,82),polar(74,78),polar(8,92),polar(-50,64),polar(-104,54),(128,82),(76,98),(134,18),(108,-108),(94,-124),(-92,-88),(-138,-94),(-134,30),(-144,86)))
 I.points('Mark','M',at((98,-108),(168,66),(-94,134),(-138,-60),(-164,30),(46,120)))
 I.points('Guard','G',at(turn(*HC,0,-13.5)))
 I.points('FogSpawn','F',at(polar(182,72),(56,96),(118,46),(86,-96),polar(14,92),(-100,-66),(-112,-12),polar(-74,66)))
+# --- makam awak: barisan tak rapi di kedua sisi jalan makam & di kawasan rendah. Nisan = batu alam bergores garis (tanpa jangkar, kemudi, patung: user 2026-12-27)
+ROAD_=[[(-10,134),(-12,96),polar(196,64),polar(170,61),polar(143,60),polar(115,61),polar(86,62),polar(58,62),polar(34,66),polar(0,62),polar(-32,60),polar(-62,60),polar(-92,60),(-50,3),(-14,1)],   # sama dengan works() di island_extra_SailorsRest.py
+    [(38,-13),(12,-4)],[(-11,-33),(-4,-12)],[(92,98),(66,70)],[(150,2),(108,-14),(84,-20)],[(118,-98),(92,-86)],[(-146,14),(-112,2)],[(-108,-104),(-86,-84)],[(-120,96),(-84,104)]]
+def off(p,a,b): u=max(0,min(1,((p[0]-a[0])*(b[0]-a[0])+(p[1]-a[1])*(b[1]-a[1]))/math.dist(a,b)**2)); return math.dist(p,(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u))
+G_=random.Random(41); GRAVES=[]; SPOT=[(v['Position'],5.5 if g in ('Enemy','Places') else 4) for g,q in I.groups.items() for v in q.values()]; MOUND=(3.8,6.6)
+def grave(x,z,y):   # y: sisi depan nisan = -z, gundukannya di depan
+    foot=[turn(x,z,y,u,v) for u in (-2.1,0,2.1) for v in (1.1,-1.6,-4.6,-7.8)]; h=[I.height(*p) for p in foot]
+    if max(h)-min(h)>.02 or h[0]<.4 or math.dist((x,z),polar(35,72))<28: return
+    if any(I.inside(*p,b,3 if b['Name'] in ('Dais','Hull','HallCore') else 1.4) for p in foot for b in I.blocks if b.get('Shape') or b['Name'] in ('Dais','Hull','HallCore','LampPost','Peak','Boulder','TreeTrunk','BendRock')): return
+    if any(math.dist(p,(q[0],q[2]))<r for p in foot for q,r in SPOT) or any(off(p,a,b)<(3.4 if n==0 else 2.6) for p in foot for n,R in enumerate(ROAD_) for a,b in zip(R,R[1:])): return
+    if any(math.dist(p,q)<2.5 for p in foot for e in GRAVES for q in e[1]): return
+    GRAVES.append(((x,z,y),foot))
+def row(x,z,y,n,gap):   # n makam berjajar sepanjang x lokal, jarak & arahnya sedikit tak sama
+    for i in range(n):
+        if G_.random()>.12: grave(*turn(x,z,y,(i-(n-1)/2)*gap+G_.uniform(-.7,.7),G_.uniform(-1.1,1.1)),y+G_.uniform(-9,9))
+for a in range(-100,215,5):   # sepanjang jalan makam: baris luar menghadap ke jalan, baris dalam menghadap ke luar
+    for q in (84,75): grave(*polar(a+G_.uniform(-1,1),q+G_.uniform(-1.5,1.5)),180-a+G_.uniform(-9,9))
+    grave(*polar(a+G_.uniform(-1,1),46+G_.uniform(-1,1)),-a+G_.uniform(-9,9))
+for t,n,rows in ((Q,9,4),(K,6,6),(E_,8,4),(A,10,5),(N,10,3),(B,7,4),(G,6,6),(WS,6,8),(NS,9,5),(F,11,5),*((b,max(int((b['Size'][0]-8)/7),1),max(int((b['Size'][2]-4)/11),1)) for b in I.blocks[:] if b['Name']=='Pad' and b['Position'][0]*b['Position'][2]<0)):   # kawasan rendah: petak makam mengikuti arah terasnya
+    x,_,z=t['Position']; y=t.get('Yaw',0); w=(t['Size'][0]-8)/n
+    for k in range(rows): row(*turn(x,z,y,G_.uniform(-1.5,1.5),(k-(rows-1)/2)*(t['Size'][2]-6)/rows+3),y+(0,180)[k%2 and rows>3],n,w)
+for (x,z,y),_ in GRAVES:
+    stone(x,z,y,G_.uniform(2.5,3.7),G_.uniform(4.5,6.1),G_.uniform(1.0,1.35))
+    mx,mz=turn(x,z,y,0,-4.6); b=I.height(mx,mz); I.rock(mx,mz,*MOUND,b+.7,y,'Path','GraveMound',b-.5)
 # --- tanaman bawah: di kaki pohon, lalu di pinggir kawasan
 TR=[b for b in I.blocks if b['Name']=='TreeTrunk']
 P=(('MistMushroom','MistMoss','MistFern'),('MistFern','MistMoss','MistFern','MistMushroom'),('MistMoss','MistFern'),('MistFern','MistFern','MistMoss'))
 SPOTS=[(b['Position'][0]+u,b['Position'][2]+v,7,3) for i,b in enumerate(TR) for u,v in (((8,3),(-5,-7),(3,8))[i%3],)]+[(*polar(a,r),7,3) for a,r in ((152,84),(112,84),(80,50),(40,46),(20,86),(-10,84),(-44,84),(-84,84),(-110,60),(194,82),(216,70))]+[(28,28,6,3),(-32,-24,6,3),(34,-14,5,2),(76,108,6,3),(130,-80,6,3),(158,16,6,3),(-150,-20,6,3),(-100,-122,6,3),(-116,78,6,3),(-72,104,6,3),(-108,-20,6,3),(-84,-72,6,3),(168,120,7,3),(-168,124,6,3),(150,-139,5,3),(-104,136,6,3)]
 for x,z,r,n in SPOTS: I.cluster(x,z,r,n,P[int(abs(x*5+z*3))%4])
-KEEP=[b for b in I.blocks if b['Name'] in ('Hull','Dais','HallWall','HallCore','Hearth','GraveMarker','GraveMound','GraveArm','LampPost','Peak','Boulder')]
+KEEP=[b for b in I.blocks if b['Name'] in ('Hull','Dais','HallWall','HallCore','Hearth','GraveMarker','GraveMound','LampPost','Peak','Boulder')]
 near=lambda x,z:[I.height(x+u,z+v) for u,v in ((2.2,0),(-2.2,0),(0,2.2),(0,-2.2))]
 I.decor[:]=[d for d in I.decor for x,y,z in (d['Position'],) if not any(I.inside(x,z,b,1.6) for b in KEEP) and min(near(x,z))>y-.35 and math.dist((x,z),(0,0))>25]
 for i,b in enumerate(TR):   # kolisi batang mengikuti model pohonnya (sama dengan Shipbreaker Yard)
@@ -184,10 +195,8 @@ def report():
     for b in marks:
         for q in I.blocks:
             if q['Name'] in ('Ramp','Flank','LampPost','Peak','Hull','HallCore','Boulder') and I.inside(b['Position'][0],b['Position'][2],q,2.5): bad.append(f"nisan ({b['Position'][0]:.0f}, {b['Position'][2]:.0f}) menempel {q['Name']}")
-    arms=[b for b in I.blocks if b['Name']=='GraveArm']   # lengan nisan tidak terbaca check()
-    for g in I.groups:
-        for k,p in P_(g):
-            if any(I.inside(p[0],p[2],b,1.5) and b['Position'][1]<p[1]+6 for b in arms): bad.append(f'{g}.{k}: di dalam lengan nisan')
+    print('makam',len(marks))
+    if len(marks)<100: bad.append('makam kurang dari 100')
     print('tanaman',len(I.decor)); print('\n'.join(bad)); return bad
 def draw(path,k=3):   # peta dari atas: tinggi, balok, titik isi
     from PIL import Image,ImageDraw

@@ -1,14 +1,14 @@
 # Bentuk khas Sailor's Rest (tema Hutan Berkabut): bukit makam pelaut, tugu haluan kapal, rumah api, rumah penjaga makam,
-# nisan dari jangkar, kemudi, dan patung haluan. Dijalankan oleh island_model.py. Tanpa tekstur baru, tanpa simbol agama, tanpa kemewahan.
+# nisan batu bergores garis (jangkar, kemudi, dan patung ditolak user 2026-12-27). Dijalankan oleh island_model.py. Tanpa tekstur baru, tanpa simbol agama, tanpa kemewahan.
 # Tugu memakai bentuk yang sama dengan denahnya (sailors_bow.py), jadi mesh rata dengan kolisi.
 # Kontrak nama mesh yang digerakkan script: FlameLantern_*. Bahan Ember = bagian yang menyala (Neon sewarna BeaconConfig, World/BeaconTint).
 import sailors_bow as SB
 CELL=(62,53)                                    # wilayah mesh 3 x 3 (pulau besar)
 def tex_(n,g):MATS[n]=mat(g,0);MATS[n].name=n
-for n_,g_ in(('Metal','ShipTrim'),('Canvas','Cloth'),('Hull','ShipWood'),('Stone','FortMossStone'),('Soil','Sand'),('Ember','Cloth')):tex_(n_,g_)
+for n_,g_ in(('Metal','ShipTrim'),('Canvas','Cloth'),('Hull','ShipWood'),('Stone','FortMossStone'),('Soil','Sand'),('Ember','Cloth'),('Black','Cloth')):tex_(n_,g_)
 EXTRA_SCALE.update(Stone=13.,Soil=12.)
-THEMES[ID]=dict(THEMES['T1_MossyHollow'],tint=dict(THEMES['T1_MossyHollow']['tint'],Canvas=(.78,.80,.82),Hull=(.80,.76,.70),Wood=(.70,.69,.65),Stone=(.80,.83,.82),Soil=(.46,.40,.33),Ember=(.24,.88,.92)))
-HIDDEN_EXTRA|={'Hull','Mast','ShedRoof','Dais','LampPost','Hearth','GraveMarker','GraveArm','GraveMound'}   # sama dengan Core.Hidden; HallWall, HallCore, HallRoof punya inti terlihat
+THEMES[ID]=dict(THEMES['T1_MossyHollow'],tint=dict(THEMES['T1_MossyHollow']['tint'],Canvas=(.78,.80,.82),Hull=(.80,.76,.70),Wood=(.70,.69,.65),Stone=(.80,.83,.82),Soil=(.46,.40,.33),Ember=(.24,.88,.92),Black=(.20,.21,.21)))
+HIDDEN_EXTRA|={'Hull','Mast','ShedRoof','Dais','LampPost','Hearth','GraveMarker','GraveMound'}   # sama dengan Core.Hidden; HallWall, HallCore, HallRoof punya inti terlihat
 exec(open(f'{AV[1]}/wood_kit.py',encoding='utf8').read())
 exec(open(f'{AV[1]}/camp_kit.py',encoding='utf8').read())
 RIM=99.;CLIFF_FROM=7.4;CLIFF_BUDGET=int(os.environ.get('BUDGET','11500'));CLIFF_VOXEL=.8;CLIFF_SEED=23;VINES=()
@@ -207,20 +207,7 @@ def anchor(k,o,X,s,hang=False):   # jangkar besi: batang, lengan melengkung, dua
     k.beam(P(-1.9,7.5),P(1.9,7.5),.72*s,1.3*s,5,'Wood',w=UP,ch=.1)   # palang pendek SEJAJAR lengan: dari samping tidak terbaca salib
     for z in(-1.45,1.45):k.box(P(z,7.5),X,UP,.35*s,.95*s,1.5*s,IRON,'Metal',ch=.04)
     c=P(0,9.75);iron(k,[c+(X*math.cos(i*.6283)+UP*math.sin(i*.6283))*.98*s for i in range(11)],[.2*s]*11,5)
-def wheel(k,o,X,s,seed):   # kemudi kapal di dua tiang: lingkar, pusat, delapan jari bergagang
-    Z_=X.cross(UP);P=lambda x,y,z=0:o+(X*x+UP*y+Z_*z)*s;c=P(0,4.6,-.55);r=random.Random(seed);b1=r.choice((1,2,3));T=r.uniform(0,.4)
-    for q in(-1,1):k.beam(P(q*1.15,-.5,.45),P(q*.95,9.0,.45),.85*s,.8*s,5,'Wood',w=X,ch=.12)
-    for y in(2.0,8.1):k.box(P(0,y,.45),X,UP,3.3*s,.85*s,1.06*s,6,'Wood',ch=.1)
-    k.box(P(0,4.6,.4),X,UP,2.3*s,1.3*s,.42*s,6,'Wood',ch=.1)
-    n=16
-    for r0,r1,t,b in((2.35,3.05,.34,b1),(2.55,2.85,.44,6)):   # lingkar kayu + pita
-        R_=[[c+(X*math.cos(a)+UP*math.sin(a))*rr*s+Z_*z*s for rr,z in((r0,-t),(r1,-t),(r1,t),(r0,t))] for a in[6.28318*i/n for i in range(n+1)]];loft(k,'Hull',R_,b,False,False)
-    for i in range(8):
-        a=T+i*.7854;d=X*math.cos(a)+UP*math.sin(a)
-        if (i+seed)%8==3 and seed%3==0:k.beam(c+d*.5*s,c+d*1.5*s,.4*s,.4*s,b1,'Hull',taper=.7);continue
-        k.beam(c+d*.5*s,c+d*3.2*s,.4*s,.4*s,b1,'Hull',w=Z_);k.beam(c+d*3.1*s,c+d*4.05*s,.56*s,.56*s,3,'Hull',w=Z_,taper=.8)
-    carved(k,[c-Z_*.62*s,c+Z_*.62*s],[.86*s,.86*s],10,5,1.,side=X,smooth=False);carved(k,[c-Z_*.8*s,c-Z_*.55*s],[.42*s,.42*s],8,IRON,1.,g='Metal',side=X,smooth=False)
-def figure(k,o,X,s,kind,base=True):   # patung haluan kayu di alas batu: 0 putri laut berselubung, 1 kuda laut, 2 lumba-lumba. -Z = depan
+def figure(k,o,X,s,kind,base=True):   # patung haluan kayu di alas batu: putri laut berselubung (hanya di linggi tugu). -Z = depan
     Z_=X.cross(UP);yaw=math.degrees(math.atan2(-X.z,X.x));F=-Z_ if (rot(yaw)@V((0,0,-1))).dot(-Z_)>0 else Z_;P=lambda x,y,z=0:o+(X*x+UP*y+F*z)*s
     if base:flag(k,P(0,.88),yaw,(2.4*s,.9*s,1.6*s),'Stone',.2);flag(k,P(0,1.95),yaw,(1.8*s,.5*s,1.25*s),'Stone',.18)
     y=2.3
@@ -233,35 +220,52 @@ def figure(k,o,X,s,kind,base=True):   # patung haluan kayu di alas batu: 0 putri
         for q in(-1,1):
             k.beam(P(q*1.12,y+4.95,.35),P(q*1.2,y+3.5,.75),.52*s,.52*s,1,'Hull');k.beam(P(q*1.2,y+3.6,.75),P(q*.25,y+3.95,1.3),.46*s,.46*s,3,'Hull')
             k.box(P(q*.3,y+6.7,1.32),UP,X,.28*s,.2*s,.1*s,6,'Hull')
-    elif kind==1:
-        C=[P(0,y+.75,.95),P(0,y+1.25,.7),P(0,y+1.2,.15),P(0,y+.55,.05),P(0,y+.3,.75),P(0,y+.75,1.55),P(0,y+1.9,1.15),P(0,y+3.3,.2),P(0,y+4.6,-.35),P(0,y+5.7,-.35),P(0,y+6.6,.15),P(0,y+7.0,.75)]
-        carved(k,C,[q*s for q in(.16,.26,.32,.38,.44,.55,.85,1.2,1.1,.75,.78,.62)],8,lambda i,q:(1,2)[i%2],.85,side=X)
-        carved(k,[P(0,y+6.95,.6),P(0,y+6.6,1.5),P(0,y+6.35,2.0),P(0,y+6.3,2.2)],[.52*s,.32*s,.3*s,.4*s],7,2,1.,side=X)
-        for i,(yy,z,h) in enumerate(((7.6,.2,.9),(7.3,-.45,.9),(6.4,-1.0,.8),(5.3,-1.25,.8),(4.2,-1.5,.8))):k.box(P(0,y+yy,z),UP*(1-.18*i)-F*(.25*i),F,h*1.3*s,.62*s,.4*s,3,'Hull',ch=.05,taper=.4)
-        for q in(-1,1):k.box(P(q*.68,y+7.0,.75),UP,F,.3*s,.3*s,.14*s,6,'Hull');k.box(P(q*1.05,y+4.0,-.1),UP-F*.4,F,1.5*s,.9*s,.22*s,3,'Hull',ch=.06,taper=.5)
-    else:
-        C=[P(0,y+.2,-.9),P(0,y+1.0,-1.0),P(0,y+2.4,-.75),P(0,y+4.0,-.2),P(0,y+5.4,.25),P(0,y+6.6,.75),P(0,y+7.2,1.25),P(0,y+7.55,1.95),P(0,y+7.7,2.4)];carved(k,C,[q*s for q in(.3,.48,.85,1.12,1.12,.92,.66,.32,.2)],8,lambda i,q:3 if q in(5,6) else 2,.9,side=X)
-        for q in(-1,1):k.box(P(q*1.5,y+4.2,.35),(X*q-UP*.75),F,2.0*s,1.0*s,.26*s,1,'Hull',ch=.06,taper=.45);k.box(P(q*.85,y+.35,-1.0),(X*q-UP*.12),F,1.8*s,.95*s,.26*s,1,'Hull',ch=.06,taper=.5);k.box(P(q*.78,y+6.75,1.0),UP,F,.3*s,.3*s,.14*s,6,'Hull')
-        k.box(P(0,y+4.7,-1.25),(UP*.5-F*.9),F+UP*.5,1.6*s,1.1*s,.26*s,1,'Hull',ch=.06,taper=.4)
-        for i in range(5):a=i*1.2566;carved(k,[P(math.cos(a)*1.3,y-.3,math.sin(a)*.8-.2),P(math.cos(a)*1.0,y+.7,math.sin(a)*.65-.2),P(math.cos(a)*1.35,y+1.15,math.sin(a)*.9-.2)],[.55*s,.36*s,.14*s],6,3,1.,side=X)   # ombak ukiran
+SLABS=([(-1,0),(-1,.70),(-.74,.91),(-.24,1),(.3,.98),(.78,.87),(1,.64),(1,0)],[(-1,0),(-.96,.97),(-.52,1),(.5,.87),(.96,.70),(1,0)],   # siluet nisan: membulat, miring, meruncing, sudut gompal
+    [(-1,0),(-.92,.55),(-.64,.91),(-.1,1),(.42,.92),(.84,.62),(1,0)],[(-1,0),(-.97,.94),(-.78,1),(.48,.98),(.97,.73),(1,0)])
 NG=[0]
-def grave(k,b):
-    W,X,Z_,w,h,d=frame(b);k=ks('Graves'+area(V(b['Position'])));r=w/d;kind='W' if r>1.8 else 'A' if h/w>5 else 'F';s=h/dict(A=9.4,W=9.6,F=10.6)[kind];o=W(0,.5,0);NG[0]+=1;i=NG[0];yaw=b.get('Yaw')
-    if kind=='A':
-        anchor(k,o-UP*.15*s,X,s)
-        for j,(x,z,a,c) in enumerate(((-1.5,.2,1.25,.42),(1.4,-.3,1.3,.36),(.1,.75,1.2,.64))):flag(k,o+(X*x+Z_*z+UP*.12)*s,yaw+20*j-15,(a*s,c*s,.75*s),('RockDark','Rock','RockDark')[j],.2)
-        rope(k,o+UP*9.0*s+Z_*.4,o+X*(1.9 if i%2 else -1.9)*s+Z_*.9*s+UP*.5,.3,.13)
-    elif kind=='W':wheel(k,o,X,s,i);[flag(k,o+(X*q*1.7+UP*.1+Z_*.4)*s,yaw+25*q,(.95*s,.42*s,.8*s),'RockDark',.2) for q in(-1,1)]
-    else:figure(k,o,X,s,i%3)
+def scribble(k,Q,x0,x1,y,amp,t,kind):   # satu baris goresan: rusuk gelap yang menonjol 0,1 dari muka batu; tidak membentuk huruf
+    r=k.r;n=max(int((x1-x0)/(.36 if kind else .25)/(t/.13)),3);C=[]
+    for i in range(n+1):
+        u=i/n;C.append((x0+(x1-x0)*u,y+(amp*(1,-1)[i%2]*r.uniform(.55,1) if kind==0 else amp*.45*math.sin(i*1.5+y*7)+r.uniform(-.03,.03))))
+    N=[]
+    for i,c in enumerate(C):
+        a,b=C[max(i-1,0)],C[min(i+1,n)];d=Vector((b[0]-a[0],b[1]-a[1]));d.normalize();N.append((-d.y*t/2,d.x*t/2))
+    f=lambda i,e:Q(C[i][0]+N[i][0]*e,C[i][1]+N[i][1]*e,.03 if e else -.1)
+    for i in range(n):
+        for e in(-1,1):
+            q=[f(i,e),f(i+1,e),f(i+1,0),f(i,0)];k.face('Black',q,[k.uv('Black',u,v,5) for u,v in((0,.3),(.2,.3),(.2,.6),(0,.6))],Q(0,0,-1)-Q(0,0,0)+(q[0]-q[3]))
+def grave(k,b):   # nisan batu: lempeng alam bersudut tumpul, sedikit condong, digores garis di sisi depan (-z)
+    W,X,Z_,w,h,d=frame(b);k=ks('Graves'+area(V(b['Position'])));r=k.r;NG[0]+=1;big=w>4.5;m=r.choice((-1,1));lean=r.uniform(-.012,.045);tilt=r.uniform(-.03,.03);H=h-.5
+    P=[(x*m*w/2*(1 if y==0 else r.uniform(.95,1.0)),y*H+(0 if y in(0,1) else r.uniform(-.1,.1))) for x,y in SLABS[NG[0]*7%4]]
+    if m<0:P.reverse()
+    L=lambda x,y,z:W(x+y*tilt,y+.5,z+y*lean);g=('Rock','RockDark','Rock')[NG[0]%3];s=SCALE[g];ch=.2 if big else .15;cx,cy=0,H*.45;o=r.uniform(0,9)
+    ins=[(x-math.copysign(min(ch,abs(x)),x),y-(ch if y>H*.3 else 0)) for x,y in P];R_=[(ins,-d/2),(P,-d/2+ch),(P,d/2-ch),(ins,d/2)];n=len(P)
+    for q,z,e in((ins,-d/2,-1),(ins,d/2,1)):k.face(g,[L(x,y,z) for x,y in q],[(x/s+o,y/s+z) for x,y in q],Z_*e)
+    for (A,za),(B,zb) in zip(R_,R_[1:]):
+        for i in range(n-1):   # alasnya terkubur: tidak digambar
+            q=[L(*A[i],za),L(*A[i+1],za),L(*B[i+1],zb),L(*B[i],zb)];a=(P[i][0]+P[i+1][0])/2-cx,(P[i][1]+P[i+1][1])/2-cy;t=math.dist(P[i],P[i+1]);k.face(g,q,[(o,za/s),(o+t/s,za/s),(o+t/s,zb/s),(o,zb/s)],X*a[0]+UP*a[1]+Z_*(za+zb)*.6)
+    def half(y):   # setengah lebar muka depan di ketinggian y
+        c=[abs(a[0]+(e[0]-a[0])*(y-a[1])/(e[1]-a[1])) for a,e in zip(ins,ins[1:]) if min(a[1],e[1])<=y<=max(a[1],e[1]) and abs(a[1]-e[1])>.01]
+        return min(c) if c else 0
+    Q=lambda x,y,z:L(x,y,z-d/2);u=1.5 if big else 1.;y=H*.80;row=0
+    while y>H*.30:
+        a=.27*u if row==0 else .15*u;c=min(half(min(y+a,H*.97)),half(y-a))-.3*u
+        if c>.45:
+            e=c*(1 if row==0 else r.uniform(.72,1));x=-e+r.uniform(0,c-e)
+            if row and e>.9 and r.random()<.45:j=r.uniform(-.25,.35)*e;scribble(k,Q,-e,j-.12*u,y,a,.13*u,row%2);scribble(k,Q,j+.16*u,e,y,a,.13*u,1)
+            else:scribble(k,Q,-e,e,y,a,(.17 if row==0 else .13)*u,row%2)
+            row+=1
+        y-=(.78 if row==1 else .56)*u*r.uniform(.94,1.1)
+    for q in(-1,1)[:2 if big or NG[0]%2 else 1]:flag(k,W(q*w*.42,.3 if big else .28,r.uniform(-.3,.1)*d),b.get('Yaw')+r.uniform(-30,30),(r.uniform(.5,.75)*u,r.uniform(.36,.42)*u,d*.5+r.uniform(.12,.3)),'RockDark',.15)
 def moundof(k,b):   # gundukan tanah rendah dengan lingkar batu kecil
-    W,X,Z_,w,h,d=frame(b);k=ks('Graves'+area(V(b['Position'])));r=k.r;n=12;R_=[]
+    W,X,Z_,w,h,d=frame(b);k=ks('Graves'+area(V(b['Position'])));r=k.r;n=10;R_=[]
     for f,y in((1.12,-.2),(1.0,.46),(.74,h-.36),(.3,h-.5+.62)):R_.append([W(math.copysign(abs(math.cos(a))**.7,math.cos(a))*w/2*f,y+.5-.16*0,math.copysign(abs(math.sin(a))**.7,math.sin(a))*d/2*f) for a in[6.28318*i/n for i in range(n)]])
     s=SCALE['Soil'];c=W(0,-3,0)
     for A,B in zip(R_,R_[1:]):
         for i in range(n):j=(i+1)%n;q=[A[i],A[j],B[j],B[i]];k.face('Soil',q,[(p.x/s,p.z/s) for p in q],sum(q,V())/4-c,True)
     k.face('Soil',R_[-1],[(p.x/s,p.z/s) for p in R_[-1]],UP,True)
-    for i in range(11):
-        a=6.28318*i/11+r.uniform(-.1,.1);p=W(math.copysign(abs(math.cos(a))**.7,math.cos(a))*(w/2+.25),.62,math.copysign(abs(math.sin(a))**.7,math.sin(a))*(d/2+.25));flag(k,p,r.uniform(0,90),(r.uniform(.42,.66),r.uniform(.26,.42),r.uniform(.34,.5)),r.choice(('Rock','RockDark')),.13)
+    for i in range(5):
+        a=6.28318*i/5+r.uniform(-.25,.25);p=W(math.copysign(abs(math.cos(a))**.7,math.cos(a))*(w/2+.25),.62,math.copysign(abs(math.sin(a))**.7,math.sin(a))*(d/2+.25));flag(k,p,r.uniform(0,90),(r.uniform(.42,.66),r.uniform(.26,.42),r.uniform(.34,.5)),r.choice(('Rock','RockDark')),.13)
 def dais(k,b):   # pelataran batu tak seragam
     W,X,Z_,w,h,d=frame(b);k=ks('Paving'+area(V(b['Position'])));r=k.r;yaw=b.get('Yaw');nz=max(round(d/3.9),1);z=-d/2
     for j in range(nz):
@@ -399,7 +403,7 @@ def works():
             last.append((x,z));a=r.uniform(0,3.14);A=V((math.cos(a),0,math.sin(a)));k.box(V((x,y+.06,z)),A,A.cross(UP),r.uniform(2.4,5),r.uniform(.8,1.3),.4,r.choice((0,1,2,5)),'Hull',ch=.05)
     print('SETAPAK',n);f=lambda Q:[tuple(round(q,1) for q in p) for p in Q];print('ANCHOR lampu',f(LAMPS));print('ANCHOR api',f(FIRES))
 none=lambda k,b:None
-for n_ in('Hull','Mast','ShedRoof','HallWall','HallRoof','HallCore','GraveArm','Hearth','BendRock'):SPECIAL[n_]=none
+for n_ in('Hull','Mast','ShedRoof','HallWall','HallRoof','HallCore','Hearth','BendRock'):SPECIAL[n_]=none
 SPECIAL.update(GraveMarker=grave,GraveMound=moundof,Dais=dais,LampPost=lamppost,Peak=lambda k,b:crag(ks('Peak'),b,tops(b)+.02,'RockDark' if b['Tone']=='RockDark' else 'Rock',tops(b)>5))
 def steps():   # batu pijakan otomatis ke Beacon dimatikan: jalan makam sudah dibuat works()
     global stone

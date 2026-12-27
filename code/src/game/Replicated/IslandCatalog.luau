@@ -1,7 +1,7 @@
 --!strict
 -- Mencari prefab pulau dan tier-nya dari WorldConfig.Map (Prefabs & References), jadi pulau baru otomatis terkelompok.
 --   find(id)        : data prefab, nil bila tidak terdaftar
---   groupOf(prefab) : judul kelompoknya ("TIER 2", "TIER 3 (reference only)", "OLD VERSIONS")
+--   groupOf(prefab) : judul kelompoknya ("TIER 2", "TIER 3 (showcase only)", "OLD VERSIONS")
 --   groups()        : semua pulau yang sudah punya Plan, per kelompok, urut tier
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,7 +18,7 @@ export type Prefab = {
 }
 export type Group = { Title: string, Ids: { string } }
 
-local TEXT = { Tier = "TIER %s", Final = "FINAL", Reference = " (reference only)", Old = "OLD VERSIONS" }
+local TEXT = { Tier = "TIER %s", Final = "FINAL", Reference = " (showcase only)", Old = "OLD VERSIONS" }
 
 local IslandCatalog = {}
 

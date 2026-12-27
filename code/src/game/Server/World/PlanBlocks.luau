@@ -25,6 +25,7 @@ function PlanBlocks.create(block: Plan.Block, top: CFrame, tones: { [string]: Co
 	part.CFrame = top
 		* CFrame.new(block.Position + Vector3.new(0, block.Size.Y / 2, 0))
 		* CFrame.Angles(0, math.rad(block.Yaw or 0), 0)
+		* CFrame.Angles(math.rad((block :: any).Pitch or 0), 0, 0)
 	if block.Label and not unnamed then
 		WorldLabel.create(part, block.Label, {
 			Height = block.Size.Y / 2 + LayoutConfig.LabelHeight,

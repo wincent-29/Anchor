@@ -14,9 +14,9 @@ def tones(prefab):
     return out
 def main():
     name,prefab,out=sys.argv[1:4]; os.makedirs(out,exist_ok=True); sys.path.insert(0,os.path.join(HERE,'../assets/models/source')); import luau_config
-    size=re.search(prefab+r'", Size = Vector3\.new\((\d+), \d+, (\d+)\)',open(os.path.join(CONF,'WorldConfig.luau'),encoding='utf8').read())
+    size=re.search(prefab+r'",\s*Size = Vector3\.new\((\d+), \d+, (\d+)\)',open(os.path.join(CONF,'WorldConfig.luau'),encoding='utf8').read())
     eye=next((json.load(open(a[4:],encoding='utf8')) for a in sys.argv if a.startswith('eye=')),{})
-    data=dict(plan=luau_config.load(os.path.join(CONF,f'Plans/{name}Plan.luau')),tones=tones(prefab),size=[int(size[1]),int(size[2])],around='around' in sys.argv,top='top' in sys.argv,eye=eye,out=out.replace('\\','/'),models=os.path.join(HERE,'../assets/models').replace('\\','/'))
+    data=dict(plan=luau_config.load(os.path.join(CONF,f'Plans/{name}Plan.luau')),tones=tones(prefab),size=[int(size[1]),int(size[2])],around='around' in sys.argv,top='top' in sys.argv,hollow=prefab+' = true' in re.search(r'Hollow = \{.*?\}',open(os.path.join(CONF,'IslandPlansConfig.luau'),encoding='utf8').read(),re.S)[0],eye=eye,out=out.replace('\\','/'),models=os.path.join(HERE,'../assets/models').replace('\\','/'))
     job=os.path.join(out,'job.json'); json.dump(data,open(job,'w'))
     r=subprocess.run([BLENDER,'--background','--factory-startup','--python-exit-code','1','--python',os.path.abspath(__file__),'--',job],capture_output=True,text=True)
     if r.returncode or 'Traceback' in r.stderr: sys.exit(r.stdout[-1500:]+r.stderr[-3000:])
@@ -42,16 +42,17 @@ def blender():
     SHAPE={None:([(-1,0,-1),(1,0,-1),(1,0,1),(-1,0,1),(-1,1,-1),(1,1,-1),(1,1,1),(-1,1,1)],[(0,1,2,3),(4,7,6,5),(0,4,5,1),(1,5,6,2),(2,6,7,3),(3,7,4,0)]),
         'Ramp':([(-1,0,-1),(1,0,-1),(1,0,1),(-1,0,1),(1,1,1),(-1,1,1)],[(0,1,2,3),(0,5,4,1),(3,2,4,5),(1,4,2),(0,3,5)]),
         'Corner':([(-1,0,-1),(1,0,-1),(1,0,1),(-1,0,1),(1,1,-1)],[(0,1,2,3),(0,4,1),(1,4,2),(2,4,3),(3,4,0)])}
-    def solid(size,pos,yaw,m,shape=None):
+    def solid(size,pos,yaw,m,shape=None,pitch=0):
         V,F=SHAPE[shape]; a=math.radians(yaw or 0); pts=[]
-        for u,v,w in V: lx,lz=u*size[0]/2,w*size[2]/2; pts.append(to(pos[0]+lx*math.cos(a)+lz*math.sin(a),pos[1]+v*size[1],pos[2]-lx*math.sin(a)+lz*math.cos(a)))
+        for u,v,w in V: lx,lz=u*size[0]/2,w*size[2]/2; ly=(v-.5)*size[1]; q=math.radians(pitch or 0); ly,lz=ly*math.cos(q)-lz*math.sin(q),ly*math.sin(q)+lz*math.cos(q); pts.append(to(pos[0]+lx*math.cos(a)+lz*math.sin(a),pos[1]+size[1]/2+ly,pos[2]-lx*math.sin(a)+lz*math.cos(a)))
         me=bpy.data.meshes.new('b'); me.from_pydata(pts,[],F); me.validate(); me.materials.append(m); o=bpy.data.objects.new('b',me); sc.collection.objects.link(o); return o
-    solid((J['size'][0],14,J['size'][1]),(0,-14,0),0,tone('Sand')); solid((4000,1,4000),(0,-5,0),0,mat('Sea',(92,168,190)))
+    if not J['hollow']: solid((J['size'][0],14,J['size'][1]),(0,-14,0),0,tone('Sand'))
+    solid((4000,1,4000),(0,-5,0),0,mat('Sea',(92,168,190)))
     for b in P['Blocks']:
         t=b.get('Tone') or 'Wall'; s,p=b['Size'],b['Position']
         if t=='Grass' and s[1]>2 and not b.get('Shape'):   # sama dengan IslandLayout.addCap
             solid((s[0],s[1]-1.4,s[2]),p,b.get('Yaw'),tone('Rock')); solid((s[0]+1.1,1.4,s[2]+1.1),(p[0],p[1]+s[1]-1.4,p[2]),b.get('Yaw'),tone('Grass'))
-        else: solid(s,p,b.get('Yaw'),tone(t),b.get('Shape'))
+        else: solid(s,p,b.get('Yaw'),tone(t),b.get('Shape'),b.get('Pitch'))
     def ball(m,size,pos,yaw=0):
         if m.name not in ball.kit: bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=1); o=bpy.context.object; me=o.data; me.materials.append(m); bpy.data.objects.remove(o); ball.kit[m.name]=me
         o=bpy.data.objects.new('p',ball.kit[m.name]); o.matrix_world=Matrix.Translation(to(*pos))@Matrix.Rotation(math.radians(yaw),4,'Z')@Matrix.Diagonal((size[0],size[2],size[1],1)); sc.collection.objects.link(o)
@@ -92,7 +93,7 @@ def blender():
     if J['around']:   # 0 = -Z, 90 = +X; kamera 12 stud di atas tanah, 55 stud dari tepi
         for k in range(8):
             a=math.radians(45*k); dx,dz=math.sin(a),-math.cos(a); r=min(W/2/max(abs(dx),1e-6),Z/2/max(abs(dz),1e-6))+70; shot(f'arah_{45*k:03d}',(dx*r,12,dz*r),(0,14,0),75)
-    if J['top']: shot('atas',(0,400,0),(0,0,0),w=1500,h=1300,ortho=W+60); shot('miring',(-300,210,250),(5,0,8),50,1500,900); shot('miring2',(300,210,-250),(5,0,8),50,1500,900)
+    if J['top']: k=max(1,W/560); shot('atas',(0,400*k,0),(0,0,0),w=1500,h=1300,ortho=W+60); shot('miring',(-300*k,210*k,250*k),(5,0,8),50,1500,900); shot('miring2',(300*k,210*k,-250*k),(5,0,8),50,1500,900)
     for n,(a,b) in J['eye'].items(): shot(n,a,b)
 if 'bpy' in sys.modules or '--background' in sys.argv: blender()
 elif __name__=='__main__': main()

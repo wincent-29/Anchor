@@ -73,6 +73,23 @@ local BIRCH_MEADOW = themed({
 	HullDark = Color3.fromRGB(112, 88, 66),
 })
 
+-- Hutan Redwood: kulit kayu merah-cokelat, tanah merah, batu cokelat abu. *(AI)*
+local REDWOOD_FOREST = themed({
+	Rock = Color3.fromRGB(150, 134, 120),
+	RockLight = Color3.fromRGB(170, 154, 138),
+	RockDark = Color3.fromRGB(118, 104, 94),
+	Path = Color3.fromRGB(158, 100, 70),
+	Sand = Color3.fromRGB(222, 200, 160),
+	Grass = Color3.fromRGB(82, 122, 58),
+	Trunk = Color3.fromRGB(128, 72, 50),
+	Leaves = Color3.fromRGB(46, 92, 58),
+	Hull = Color3.fromRGB(176, 120, 78),
+	HullDark = Color3.fromRGB(120, 82, 56),
+	CanvasDark = Color3.fromRGB(104, 84, 68),
+	Metal = Color3.fromRGB(70, 72, 78), -- kabel baja
+	Signal = Color3.fromRGB(250, 196, 40), -- pasak, tuas, & rel yang bisa dipakai pemain
+})
+
 return {
 	Plans = {
 		T1_Palms = require(script.Parent.Plans.ThreePalmsPlan),
@@ -88,6 +105,7 @@ return {
 		T2_SailorsRest = require(script.Parent.Plans.SailorsRestPlan),
 		T2_SmugglersDen = require(script.Parent.Plans.SmugglersDenPlan),
 		T3_CorsairsHollow = require(script.Parent.Plans.CorsairsHollowPlan),
+		T3_TimberfallChute = require(script.Parent.Plans.TimberfallChutePlan),
 		-- Versi lama untuk dibandingkan di showcase; dihapus sesudah user memilih (Island_SOP 7.6).
 		T2_ShipbreakerYard_Old = require(script.Parent.Plans.ShipbreakerYardOldPlan),
 		T2_Lighthouse_Old = require(script.Parent.Plans.LighthousePointOldPlan),
@@ -106,13 +124,14 @@ return {
 		T2_SailorsRest = "Sailor's Rest",
 		T2_SmugglersDen = "Smuggler's Den",
 		T3_CorsairsHollow = "Corsair's Hollow",
+		T3_TimberfallChute = "Timberfall Chute",
 		T2_ShipbreakerYard_Old = "Shipbreaker Yard (old)",
 		T2_Lighthouse_Old = "Lighthouse Point (old)",
 	} :: { [string]: string }, -- nama tombol di panel DEV
 	Tones = tones, -- bawaan semua pulau
 	-- Pulau berlubang (laguna di tengah): Part Ground hanya acuan letak & ukuran, tidak padat. Semua pijakan = balok Plan,
 	-- dan dasar lautnya cetakan sendiri: ServerStorage.Assets["IslandFoot_<Id>"].
-	Hollow = { T2_Harbor = true, T3_CorsairsHollow = true } :: { [string]: boolean },
+	Hollow = { T2_Harbor = true, T3_CorsairsHollow = true, T3_TimberfallChute = true } :: { [string]: boolean },
 	-- Kolisi tambahan di batu yang menonjol melewati baloknya, dibuat source/body_check.py. Hanya dipakai bersama model.
 	Bulges = {
 		T1_MistyPines = require(script.Parent.Plans.MistyPinesBulge),
@@ -168,6 +187,7 @@ return {
 			Hull = Color3.fromRGB(150, 102, 62),
 			HullDark = Color3.fromRGB(110, 78, 52),
 		}),
+		T3_TimberfallChute = REDWOOD_FOREST,
 		T2_ShipbreakerYard_Old = MISTY_FOREST,
 		T2_Lighthouse_Old = BIRCH_MEADOW,
 	} :: { [string]: { [string]: Color3 } },
@@ -177,6 +197,12 @@ return {
 		TreeLeaves = true,
 		Stream = true,
 		TentDoor = true,
+		-- Timberfall Chute: barikade & pasak belum ada kodenya, jadi masih bisa ditembus
+		Barricade = true,
+		Wedge = true,
+		Switch = true,
+		Cable = true,
+		ChuteRail = true,
 	} :: { [string]: boolean }, -- hanya tampilan
 	-- Batu yang tidak boleh dipijak: AI tidak bisa ke sana, jadi puncaknya ditutup penghalang tak terlihat.
 	-- Hanya batu yang menonjol >= MinHeight (studs); batu serendah langkah tetap bisa diinjak.
@@ -237,6 +263,7 @@ return {
 			Prop = true,
 			-- Sailor's Rest
 			GraveMarker = true, -- nisan batu bergores garis
+			Chest = true, -- Timberfall Chute
 		} :: { [string]: boolean },
 		MinHeight = 5,
 		Height = 40, -- tinggi penghalang di atas puncak (studs)

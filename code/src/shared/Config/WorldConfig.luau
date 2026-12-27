@@ -26,8 +26,9 @@ return {
 	-- Contoh pulau untuk panel DEV, jauh di bawah dasar laut (ShowcaseService).
 	Showcase = {
 		Origin = Vector3.new(-300, -320, 480), -- pulau pertama; berikutnya berjajar ke +X. Batas jatuh dunia = Y -500
-		Spacing = 660,
-		SeaSize = 640,
+		Gap = 20, -- sela antar laut contoh (studs)
+		SeaSize = 640, -- lebar laut terkecil; pulau besar memakai lebarnya sendiri + SeaMargin di tiap sisi
+		SeaMargin = 50,
 		SeaColor = Color3.fromRGB(64, 140, 170),
 		PoleSize = Vector3.new(0.6, 6, 0.6),
 		PoleColors = {
@@ -210,6 +211,12 @@ return {
 		References = {
 			Type3 = {
 				{ Id = "T3_CorsairsHollow", Size = Vector3.new(540, 12, 520), Color = Color3.fromRGB(206, 196, 130) },
+				-- Pulau sungguhan, masih dinilai user. Pindah ke Prefabs.Type3 setelah HexRadius dinaikkan (±1250): belum muat di sel.
+				{
+					Id = "T3_TimberfallChute",
+					Size = Vector3.new(1480, 12, 1272),
+					Color = Color3.fromRGB(214, 186, 150),
+				},
 			},
 			-- Versi lama, hanya pembanding (dihapus sesudah user memilih).
 			Type2 = {

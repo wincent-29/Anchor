@@ -106,8 +106,9 @@ class Island:
             if s.inside(x, z, r):
                 top = max(top, s.surface(r, x, z))
         return top
+    def prefill(s): return {}   # pulau besar mengisinya sekaligus (Big.raster di island_timberfall_chute.py)
     def check(s):
-        bad = []; s.memo = {}   # balok tidak berubah selama pemeriksaan
+        bad = []; s.memo = s.prefill()   # balok tidak berubah selama pemeriksaan
         for g, items in s.groups.items():
             for k, v in items.items():
                 x, y, z = v['Position']; h = s.height(x, z)
@@ -124,7 +125,7 @@ class Island:
         easy = total = 0
         for i in range(120):
             a = 2*math.pi*i/120; prev = -99
-            for k in range(700, 0, -1):
+            for k in range(max(700, int(s.d*.65/.35)), 0, -1):
                 rr = k*.35; x, z = math.cos(a)*rr*s.w/s.d, math.sin(a)*rr; h = s.height(x, z)
                 if h > -50: easy += h <= -1.5; total += 1; break
         bad += s.traps() + s.unreachable() + s.around()

@@ -17,6 +17,7 @@ export type Block = {{
 	Position: Vector3,
 	Shape: string?, -- "Ramp" = tanjakan, tertinggi di +Z; "Corner" = sudut landai, tertinggi di +X -Z (sebelum Yaw)
 	Yaw: number?,
+	Pitch: number?, -- derajat, + = ujung -Z naik; hanya untuk kabel (tidak dihitung sebagai lantai)
 	Tone: string?, -- kunci Tones di LayoutConfig (bawaan "Wall")
 	Label: string?, -- tulisan di atas blok
 }}
@@ -24,7 +25,7 @@ export type Decor = {{ Name: string, Position: Vector3, Yaw: number?, Scale: num
 
 return {{
 '''
-KEYS = ('Name', 'Shape', 'Size', 'Position', 'Yaw', 'Scale', 'Tone', 'Label')
+KEYS = ('Name', 'Shape', 'Size', 'Position', 'Yaw', 'Pitch', 'Scale', 'Tone', 'Label')
 LISTS = {'Blocks': 'Block', 'Decor': 'Decor'}
 
 def num(v):
@@ -41,6 +42,7 @@ def record(r):
 def write(name, plan):
     out = [HEAD.format(name=name)]
     for key, entries in plan.items():
+        if len(entries) > 1000: out.append('\t-- stylua: ignore\n')   # pulau raksasa: satu baris per balok, karena Studio menolak skrip > 200 ribu huruf
         out.append(f'\t{key} = {{\n')
         if key in LISTS:
             out += [f'\t\t{record(r)},\n' for r in entries]

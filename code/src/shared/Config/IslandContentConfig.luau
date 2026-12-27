@@ -26,6 +26,23 @@ export type IslandOverride = {
 	EnemyOrder: { string }?,
 }
 
+local function timberfallEnemies(): { string }
+	local order = { "BroadsideCaptain", "Corsair", "Corsair", "CorsairGunner", "MarauderGunner" }
+	local groups = {
+		{ "Marauder", "Marauder", "MarauderGunner", "CorsairGunner" }, -- bantuan di puncak
+		{ "Marauder", "Marauder", "MarauderGunner" }, -- gerbang utara
+		{ "Marauder", "MarauderGunner" }, -- gerbang tenggara
+		{ "Marauder", "MarauderGunner" }, -- gerbang barat daya
+		{ "Pirate", "Pirate", "Marauder", "Marauder", "Pirate", "PirateGunner", "PirateGunner", "MarauderGunner" },
+		{ "Pirate", "Pirate", "Marauder", "Marauder", "Pirate", "PirateGunner", "PirateGunner", "MarauderGunner" },
+		{ "Pirate", "Marauder", "Pirate" }, -- Sawmill Yard
+	}
+	for _, group in groups do
+		table.move(group, 1, #group, #order + 1, order)
+	end
+	return order
+end
+
 return {
 	-- Aturan Kumulatif: makin tinggi tipenya, makin banyak isinya.
 	Types = {
@@ -161,6 +178,12 @@ return {
 		T2_SmugglersDen = { EnemyKinds = { Pirate = 1 } },
 		-- Jumlah & jenis musuh belum diputuskan user; sementara angka tipenya, semua Pirate.
 		T3_CorsairsHollow = { EnemyKinds = { Pirate = 1 } },
+		-- 35 Raiders (user 2026-12-27), urut titik di tools/island_timberfall_chute.py: puncak 9, gerbang 7, dua menara 16,
+		-- Sawmill 3. Menara ketiga (E36-E43) menunggu kode undian menara. Sebaran jenisnya *(AI)*.
+		T3_TimberfallChute = {
+			EnemyOrder = timberfallEnemies(),
+			EnemyKinds = { Pirate = 1 },
+		},
 		T3_Village = { EnemyKinds = { Pirate = 1 } },
 		T3_Temple = { EnemyKinds = { Skeleton = 18, Drowned = 8 } },
 		C2_WreckShoals = { EnemyKinds = { Pirate = 1 } },

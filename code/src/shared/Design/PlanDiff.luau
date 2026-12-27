@@ -17,13 +17,15 @@ local function sameValue(key: string, a: any, b: any): boolean
 	elseif key == "Yaw" then
 		local turn = ((a or 0) - (b or 0)) % 360
 		return near(turn, 0) or near(turn, 360)
+	elseif key == "Pitch" then
+		return near(a or 0, b or 0)
 	elseif key == "Scale" then
 		return near(a or 1, b or 1)
 	end
 	return a == b
 end
 
-local KEYS = { "Name", "Shape", "Size", "Position", "Yaw", "Scale", "Tone", "Label" }
+local KEYS = { "Name", "Shape", "Size", "Position", "Yaw", "Pitch", "Scale", "Tone", "Label" }
 
 -- Kunci yang nilainya berbeda.
 function PlanDiff.changed(old: Record, new: Record): { string }

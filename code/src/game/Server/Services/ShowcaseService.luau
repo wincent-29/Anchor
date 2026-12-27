@@ -38,12 +38,33 @@ local function folder(): Instance
 	return created
 end
 
+local function seaSize(size: Vector3): number
+	return math.max(ShowcaseConfig.SeaSize, math.max(size.X, size.Z) + ShowcaseConfig.SeaMargin * 2)
+end
+
+-- Letak contoh ke-`index`: laut tiap pulau berjajar tanpa bertumpuk, selebar pulaunya.
+local function originOf(index: number): Vector3
+	local offset, previous = 0, nil :: number?
+	for order, id in IslandLayout.ids() do
+		local prefab = IslandCatalog.find(id)
+		local width = if prefab then seaSize(prefab.Size) else ShowcaseConfig.SeaSize
+		if previous then
+			offset += (previous + width) / 2 + ShowcaseConfig.Gap
+		end
+		if order == index then
+			break
+		end
+		previous = width
+	end
+	return ShowcaseConfig.Origin + Vector3.new(offset, 0, 0)
+end
+
 -- Laut pura-pura: padat, supaya tepi air bisa dilihat dari bawah & pemain tidak jatuh.
-local function addSea(model: Model, pivot: CFrame)
+local function addSea(model: Model, pivot: CFrame, width: number)
 	local sea = Instance.new("Part")
 	sea.Name = "Sea"
 	sea.Anchored = true
-	sea.Size = Vector3.new(ShowcaseConfig.SeaSize, 2, ShowcaseConfig.SeaSize)
+	sea.Size = Vector3.new(width, 2, width)
 	sea.CFrame = pivot * CFrame.new(0, Config.World.SeaLevel - 1, 0)
 	sea.Color = ShowcaseConfig.SeaColor
 	sea.Material = Enum.Material.SmoothPlastic
@@ -94,8 +115,7 @@ local function build(prefabId: string, index: number): Model?
 	if not prefab then
 		return nil
 	end
-	local origin = ShowcaseConfig.Origin
-	local pivot = CFrame.new(origin + Vector3.new((index - 1) * ShowcaseConfig.Spacing, 0, 0))
+	local pivot = CFrame.new(originOf(index))
 	local model = WorldService.newLand(prefabId, pivot, prefab.Size, prefab.Color)
 	model:SetAttribute("Kind", "Showcase")
 	model:SetAttribute("Layer", 1)
@@ -109,7 +129,7 @@ local function build(prefabId: string, index: number): Model?
 		IsFinal = false,
 	})
 	IslandLayout.build(model, prefabId, true)
-	addSea(model, pivot)
+	addSea(model, pivot, seaSize(prefab.Size))
 	if Config.IslandPlans.Hollow[prefabId] then -- pantainya melandai lewat dasar lautnya sendiri
 		Seabed.addFoot(model, pivot, prefab.Size, prefabId)
 	end

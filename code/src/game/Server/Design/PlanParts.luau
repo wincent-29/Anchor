@@ -22,6 +22,7 @@ function PlanParts.place(top: CFrame, entry: Record, height: number): CFrame
 	return top
 		* CFrame.new(entry.Position + Vector3.new(0, height / 2, 0))
 		* CFrame.Angles(0, math.rad(entry.Yaw or 0), 0)
+		* CFrame.Angles(math.rad(entry.Pitch or 0), 0, 0)
 end
 
 local function prepare(part: BasePart)
@@ -40,6 +41,7 @@ function PlanParts.block(top: CFrame, entry: Record, index: number, tones: { [st
 	part.CFrame = PlanParts.place(top, entry, entry.Size.Y)
 	part:SetAttribute("Index", index)
 	part:SetAttribute("Tone", entry.Tone or PlanRead.DefaultTone)
+	part:SetAttribute("Pitch", entry.Pitch)
 	if entry.Label then
 		part:SetAttribute("Label", entry.Label)
 		WorldLabel.create(part, entry.Label, {

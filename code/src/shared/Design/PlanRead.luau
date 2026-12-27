@@ -16,7 +16,7 @@ local TILT_LIMIT = 0.5 -- derajat
 local LISTS = { Blocks = true, Decor = true }
 -- Titik isi pulau: boleh digandakan dan dihapus bebas. Penanda lain (gerbang, retakan, ...) terdaftar di Config.
 local FREE = { Enemy = true, Tool = true, Container = true, Mark = true, Guard = true, FogSpawn = true }
-local KEYS = { "Name", "Shape", "Size", "Position", "Yaw", "Scale", "Tone", "Label" }
+local KEYS = { "Name", "Shape", "Size", "Position", "Yaw", "Pitch", "Scale", "Tone", "Label" }
 
 local PlanRead = {}
 
@@ -31,7 +31,7 @@ local function roundVector(value: Vector3): Vector3
 	return Vector3.new(round(value.X), round(value.Y), round(value.Z))
 end
 
--- Letak & arah sebuah CFrame. Hasil ketiga true bila miring (data hanya mengenal putaran mendatar).
+-- Letak & arah sebuah CFrame. Hasil ketiga true bila miring (data hanya mengenal putaran mendatar, kecuali balok ber-Pitch).
 local function readPose(top: CFrame, cframe: CFrame, height: number): (Vector3, number, boolean)
 	local pose = top:ToObjectSpace(cframe)
 	local look = pose.LookVector
@@ -43,12 +43,19 @@ end
 local function readBlock(top: CFrame, part: BasePart): (Record, boolean)
 	local position, yaw, tilt = readPose(top, part.CFrame, part.Size.Y)
 	local tone = part:GetAttribute("Tone")
+	local pitch: number? = nil
+	if part:GetAttribute("Pitch") then -- balok yang memang miring (kabel); selain itu kemiringan = salah geser
+		local pose = top:ToObjectSpace(part.CFrame)
+		pitch = round(math.deg(math.asin(math.clamp(pose.LookVector.Y, -1, 1))))
+		tilt = math.abs(pose.RightVector.Y) > math.sin(math.rad(TILT_LIMIT))
+	end
 	return {
 		Name = part.Name,
 		Shape = SHAPES[part.ClassName],
 		Size = roundVector(part.Size),
 		Position = position,
 		Yaw = if yaw ~= 0 then yaw else nil,
+		Pitch = pitch,
 		Tone = if tone ~= PlanRead.DefaultTone then tone else nil,
 		Label = part:GetAttribute("Label"),
 	},

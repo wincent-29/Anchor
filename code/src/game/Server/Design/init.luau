@@ -22,8 +22,8 @@ local WorldLabel = require(ServerScriptService.GameServer.World.WorldLabel)
 local PlanParts = require(script.PlanParts)
 
 local SEA_LEVEL = -4
-local SEA_SIZE = Vector3.new(1760, 1, 2660) -- seluruh laut; dipotong per ubin karena batas satu Part 2048
-local SEA_CENTER = Vector3.new(350, 0, -1000)
+local SEA_SIZE = Vector3.new(1760, 1, 3980) -- seluruh laut; dipotong per ubin karena batas satu Part 2048
+local SEA_CENTER = Vector3.new(350, 0, -1660)
 local SEA_TILES = 2 -- ke arah Z
 local SEA_COLOR = Color3.fromRGB(92, 168, 190)
 local TITLE = { Height = 125, MaxDistance = 5000, Lines = 36, Width = 215 } -- terbaca dari jauh; jangan OnTop (tidak tergambar)
@@ -76,7 +76,7 @@ local function island(name: string, prefabId: string, top: CFrame): Target
 	}
 end
 
--- Pulau baru: satu baris di sini + IslandPlansConfig. Letak per tier: 1 di Z -420 & -620, 2 di Z -930 & -1300, 3 di Z -1840;
+-- Pulau baru: satu baris di sini + IslandPlansConfig. Letak per tier: 1 di Z -420 & -620, 2 di Z -930 & -1300, 3 di Z -1840 & -2900;
 -- lautnya (SEA_*) harus muat.
 local TARGETS: { [string]: Target } = {
 	Fortress = {
@@ -101,6 +101,7 @@ local TARGETS: { [string]: Target } = {
 	SailorsRest = island("SailorsRest", "T2_SailorsRest", CFrame.new(840, 0, -930)),
 	SmugglersDen = island("SmugglersDen", "T2_SmugglersDen", CFrame.new(840, 0, -1300)),
 	CorsairsHollow = island("CorsairsHollow", "T3_CorsairsHollow", CFrame.new(210, 0, -1840)),
+	TimberfallChute = island("TimberfallChute", "T3_TimberfallChute", CFrame.new(350, 0, -2900)),
 }
 
 local function targetOf(name: string): (Target, any)
@@ -311,6 +312,9 @@ function DesignTools.push(name: string, force: boolean?)
 	end
 	local hidden = blocks:GetChildren()
 	table.insert(hidden, ground)
+	if target.PrefabId and Config.IslandPlans.Hollow[target.PrefabId] then
+		ground.Transparency = 1 -- pulau tanpa lantai persegi: pantainya balok sendiri
+	end
 	addLook(target, design, hidden)
 	hostTrees(plan, parts, decor)
 	design:SetAttribute("HasDecor", next(templates) ~= nil)

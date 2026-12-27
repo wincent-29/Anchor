@@ -4,11 +4,17 @@
 # selatan (Y 4) sampai monolith di puncak (Y 25), tepat di atas rumah api tadi. Tiga jalan potong: lereng timur, lereng tugu
 # (utara), dan jalan barat lewat bahu bukit. Tugu haluan kapal berdiri di tengah putaran (utara).
 # Kutub: az 0 = -Z, 90 = +X. Balok lingkar: -z = ke luar, +x = arah az bertambah. Rute naik = az berkurang.
-import math, sys; sys.path.insert(0,'tools')
+import math, sys; sys.path[:0]=['tools','assets/models/source']
 from island_kit import Island
-ABOVE=('ShedRoof','GraveArm')   # di atas kepala: bukan lantai
+ABOVE=('ShedRoof','GraveArm','Mast')   # di atas kepala: bukan lantai
 class Rest(Island):
     def solid(s): return [b for b in super().solid() if b['Name'] not in ABOVE]
+    look=False   # penopang tebing (BendRock) dijaga penghalang tak terlihat di game (NoStand): bukan pijakan, tetapi tidak menutup pandangan
+    def surface(s,b,x,z): return 60 if b['Name']=='BendRock' and not s.look else super().surface(b,x,z)
+    def around(s,*a,**k):
+        m=s.memo; s.look=True; s.memo=None if m is None else {}
+        try: return super().around(*a,**k)
+        finally: s.look=False; s.memo=m
     bins=None
     def _height(s,x,z):   # sama dengan induknya, tetapi hanya memeriksa balok di petak 16 stud itu (pemeriksaan jauh lebih cepat)
         if s.memo is None: return super()._height(x,z)
@@ -37,7 +43,7 @@ for side in range(4):
             I.shore(x,z,*((w,d) if side%2==0 else (d,w)),top,k)
         far=(5,0,7,2,4)[(i*2+side)%5]; put(far,38,20,MID if low else 0)
         if low: put(far+12,28,14,LOW)
-for x,z,w,d,y in ((184,-158,38,28,-38),(183,158,40,26,38),(-184,158,36,30,-44),(-185,-157,40,26,36)): I.rock(x,z,w,d,MID,y,'Sand','Shore',-14.4)
+for x,z,w,d,y in ((184,-158,38,28,-38),(183,157,40,26,35),(-184,158,36,30,-44),(-185,-157,40,26,36)): I.rock(x,z,w,d,MID,y,'Sand','Shore',-14.4)
 # --- bukit: enam teras melilit, lalu puncak. (az, jarak, panjang, dalam, tinggi, putaran tambahan, nama)
 TOP=25.0
 RING=[(202,58,84,60,4.6,3,None),(143,60,74,60,8.0,-4,"Anchor Walk"),(86,62,74,60,11.4,4,"Helm Walk"),
@@ -74,19 +80,11 @@ FC=(FX,FZ,FY); part(FC,'Dais',0,0,40,1.4,30,fb-.5)
 for q in (-1,1): part(FC,'HallWall',q*16,0,2.4,12.6,22,fb+.4)
 for q in (-1,1): part(FC,'ShedRoof',0,q*6.75,39,8,13.5,fb+13,0 if q<0 else 180,'CanvasDark')['Shape']='Ramp'
 part(FC,'Hearth',0,0,7,26,6,fb+.4,0,D)['Label']='Warning Fire'
-# --- tugu: haluan kapal ditancapkan tegak. Sisi geladak menghadap jalan (+z), lunasnya melengkung ke luar (-z)
-TB=(*polar(36,105),-36)
-BOW=[(0,24,28,28,22,22),(24,38,28,24,22,19),(38,50,24,17,19,14),(50,60,17,9,14,8),(60,67,9,3.4,8,3)]   # bawah, atas, lebar bawah & atas, dalam bawah & atas
-for i,(y0,y1,w0,w1,d0,d1) in enumerate(BOW):   # tiap ruas: inti + sisi miring, jadi lambungnya mengerucut, bukan bertingkat
-    e=.12*i; h=y1-y0; q=(w0-w1)/2; back=10-e; base=y0 if i else -.5; part(TB,'Hull',0,back-d1/2,w1,y1-base,d1,base,0,'Hull')
-    if d0-d1>.2: part(TB,'Hull',0,back-d1-(d0-d1)/2,w1,h,d0-d1,y0,0,'Hull','Ramp')
-    if q>.2:
-        for m in (-1,1): part(TB,'Hull',m*(w1/2+q/2),back-d1/2,d1,h,q,y0,90 if m<0 else -90,'Hull','Ramp')
-        if d0-d1>.2:
-            part(TB,'Hull',-(w1/2+q/2),back-d1-(d0-d1)/2,d0-d1,h,q,y0,-90,'Hull','Corner'); part(TB,'Hull',w1/2+q/2,back-d1-(d0-d1)/2,q,h,d0-d1,y0,180,'Hull','Corner')
-for y0,y1,w in ((0,24,21),(24,38,17),(38,50,11)): part(TB,'Hull',0,10.1,w,y1-y0-.3+(.5 if y0==0 else 0),1.2,y0 or -.5,0,'HullDark')   # sisi geladak
-for y0,w,d in ((23.2,29.4,22.6),(37.4,25.2,19.6)): part(TB,'Hull',0,10-d/2-.3,w,1.5,d,y0,0,'HullDark')   # galar
-part(TB,'Mast',0,8.2,2.2,20,2.2,65,0,'Trunk')['Label']="Captain's Bow"
+# --- tugu: haluan kapal ditancapkan tegak. Sisi geladak menghadap arena (+z), lunas & linggi melengkung di sisi luar (-z)
+import sailors_bow as SB
+TB=(*polar(36,105.8),-36)
+for x,z,w,d,y0,y1 in SB.solids(): part(TB,'Hull',x,z,w,y1-y0,d,y0,0,'Hull' if d!=SB.RAIL else 'HullDark')
+q=SB.H-6; part(TB,'Mast',SB.shift(q),SB.deck(q)+3,2.4,16,2.4,q,0,'Trunk')['Label']="Captain's Bow"   # cucur
 # --- rumah penjaga makam: gubuk pejal, pintunya hanya gambar; atap pelana
 HC=(-152,14,-94); hb=2.9
 part(HC,'HallCore',0,0,20,11,14,hb-.5,0,'HullDark')
@@ -98,7 +96,7 @@ def marker(kind,x,z,y,k=1.0):
     def bit(name,w,h,d,up,tone,lx=0): part(c,name,lx*k,0,w*k,h*k,d*k,b+up*k if up else b-.5,0,tone)
     # siluetnya tidak boleh terbaca salib: jangkar melebar di BAWAH (lengan & kuku), patung haluan tanpa lengan
     if kind=='A':
-        bit('GraveMarker',1.7,9.4,1.7,0,D); bit('GraveArm',3.6,1.0,1.4,7.0,D); bit('GraveArm',2.6,1.6,1.2,9.0,D); bit('GraveArm',8.6,1.7,1.9,.3,D)
+        bit('GraveMarker',1.7,9.4,1.7,0,D); bit('GraveArm',3.8,1.0,1.3,7.0,D); bit('GraveArm',2.6,1.6,1.2,9.0,D); bit('GraveArm',8.6,1.7,1.9,.3,D)
         for q in (-1,1): bit('GraveArm',1.6,3.4,1.9,1.4,D,q*3.9)
     if kind=='W': bit('GraveMarker',3.4,9.6,1.6,0,'HullDark'); bit('GraveArm',7.6,3.4,1.5,2.9,'Hull'); bit('GraveArm',5.6,6.2,1.3,1.5,'Hull')
     if kind=='F': bit('GraveMarker',2.4,10.6,2.4,0,'Hull'); bit('GraveArm',5.0,4.2,3.4,.2,D); bit('GraveArm',4.2,3.0,3.0,4.3,'Hull'); bit('GraveArm',3.2,2.6,3.2,8.2,'Hull')
@@ -113,6 +111,9 @@ for kind,x,z,y in PLOTS: marker(kind,x,z,y); mound(*turn(x,z,y,0,-6.2),y)
 # --- tiang lentera padam sepanjang jalan utama (tepi luar), dari rumah api sampai puncak
 TRAIL=[(-14,84),polar(170,80),polar(120,82),polar(62,84),polar(52,58),polar(-8,56),polar(-62,78),polar(-76,52),(-34,20)]
 for i,(x,z) in enumerate(TRAIL): b=I.height(x,z); I.rock(x,z,1.4,1.4,b+9.6,i*37%90,'Trunk','LampPost',b-.5)
+# --- penopang batu di kaki tebing selatan puncak: memecah tembok rata di atas rumah api (dalamnya <= 3,3; tingginya tak sama)
+for lx,top,w,d in ((-37,11.5,8.6,2.9),(-27,17.8,10.4,2.6),(-10,12.6,7.8,2.7),(-3,15.2,9.4,3.3),(14,19.8,11,2.5),(25,13.4,8.6,3.2),(35,16.4,8.6,2.8)):
+    x,z=turn(0,0,5,lx,35+d/2-.6); I.add('BendRock',(w,top-1,d+1.2),(x,1,z),None,5,'RockDark')
 # --- padang di sela kawasan
 for x,z,w,d,h,y in ((66,-126,50,42,.7,8),(88,-106,40,34,.88,-7),(164,-54,36,54,.55,6),(160,54,42,44,.7,-8),(118,50,40,40,.88,-9),(44,124,52,42,.55,7),(66,146,44,20,.75,-4),(-100,134,48,30,.7,6),(-166,58,34,54,.7,-7),(-168,-62,32,56,.55,8),(-140,-64,44,38,.75,-9),(-56,-132,46,38,.65,7),(166,118,28,42,.55,9),(148,-140,46,20,.75,-6),(-106,58,40,34,.5,10),(-84,-138,30,20,.85,-6),(-168,122,26,34,.6,7),(8,100,30,40,.8,6)): I.pad(x,z,w,d,h,y)
 # --- batu alam lepas: di sudut lilitan bukit & di sela kawasan, tidak berjajar
@@ -133,7 +134,7 @@ one=lambda x,z: dict(Position=at((x,z))[0])
 f=lambda lx,lz: turn(*FC,lx,lz)
 I.groups['Places']={'Beacon':dict(Position=(0,TOP,0)),'Arrival':one(-6,146),'LanternStand':one(*f(0,-7.4)),'FogCaptain':one(*polar(35,72)),**{f'Tomb{i+1:02d}':one(*turn(x,z,y,0,-3)) for i,(k,x,z,y) in enumerate(TOMBS)}}
 I.points('Enemy','E',at((-15,-12),(15,-10),(-12,15),(13,15),f(-11,-18),f(11,-18),f(-10,8),f(10,8),f(26,2),(96,92),(112,108),(100,114),(60,-62),(38,-70)))
-I.points('Tool','T',at(f(-10.5,0),turn(*TB,-20,4),(-30,-6),(158,-6),(-160,-12),(136,-114),(-140,-112),polar(150,48)))
+I.points('Tool','T',at(f(-10.5,0),(50.59,-93.47),(-30,-6),(158,-6),(-160,-12),(136,-114),(-140,-112),polar(150,48)))
 I.points('Container','C',at((30,-22),(-20,28),f(-34,8),f(30,-14),polar(194,56),polar(124,50),polar(112,82),polar(74,78),polar(8,92),polar(-50,64),polar(-104,54),(128,82),(76,98),(134,18),(108,-108),(94,-124),(-92,-88),(-138,-94),(-134,30),(-144,86)))
 I.points('Mark','M',at((98,-108),(168,66),(-94,134),(-138,-60),(-164,30),(46,120)))
 I.points('Guard','G',at(turn(*HC,0,-13.5)))
@@ -141,7 +142,7 @@ I.points('FogSpawn','F',at(polar(182,72),(56,96),(118,46),(86,-96),polar(14,92),
 # --- tanaman bawah: di kaki pohon, lalu di pinggir kawasan
 TR=[b for b in I.blocks if b['Name']=='TreeTrunk']
 P=(('MistMushroom','MistMoss','MistFern'),('MistFern','MistMoss','MistFern','MistMushroom'),('MistMoss','MistFern'),('MistFern','MistFern','MistMoss'))
-SPOTS=[(b['Position'][0]+u,b['Position'][2]+v,7,3) for i,b in enumerate(TR) for u,v in (((8,3),(-5,-7),(3,8))[i%3],)]+[(*polar(a,r),7,3) for a,r in ((152,84),(112,84),(80,50),(40,46),(20,86),(-10,84),(-44,84),(-84,84),(-110,60),(194,82),(216,70))]+[(28,28,6,3),(-32,-24,6,3),(34,-14,5,2),(76,108,6,3),(130,-80,6,3),(158,16,6,3),(-150,-20,6,3),(-100,-122,6,3),(-116,78,6,3),(-72,104,6,3),(-108,-20,6,3),(-84,-72,6,3)]
+SPOTS=[(b['Position'][0]+u,b['Position'][2]+v,7,3) for i,b in enumerate(TR) for u,v in (((8,3),(-5,-7),(3,8))[i%3],)]+[(*polar(a,r),7,3) for a,r in ((152,84),(112,84),(80,50),(40,46),(20,86),(-10,84),(-44,84),(-84,84),(-110,60),(194,82),(216,70))]+[(28,28,6,3),(-32,-24,6,3),(34,-14,5,2),(76,108,6,3),(130,-80,6,3),(158,16,6,3),(-150,-20,6,3),(-100,-122,6,3),(-116,78,6,3),(-72,104,6,3),(-108,-20,6,3),(-84,-72,6,3),(168,120,7,3),(-168,124,6,3),(150,-139,5,3),(-104,136,6,3)]
 for x,z,r,n in SPOTS: I.cluster(x,z,r,n,P[int(abs(x*5+z*3))%4])
 KEEP=[b for b in I.blocks if b['Name'] in ('Hull','Dais','HallWall','HallCore','Hearth','GraveMarker','GraveMound','GraveArm','LampPost','Peak','Boulder')]
 near=lambda x,z:[I.height(x+u,z+v) for u,v in ((2.2,0),(-2.2,0),(0,2.2),(0,-2.2))]

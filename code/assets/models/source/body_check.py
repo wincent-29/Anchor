@@ -1,7 +1,7 @@
 # Pemeriksa kolisi: mencoba berdiri di setiap titik yang bisa dicapai pemain (balok Plan) lalu membandingkannya dengan mesh yang terlihat.
 #   blender --background --python body_check.py -- <folder kerja> <folder Config> <NamaPlan> <berkas.blend>:x,y,z,yaw ... [semua]
 #   Pulau berlantai persegi: tambahkan ground=<lebar>x<dalam> (ukuran di WorldConfig.Map.Prefabs); pulau berlubang tidak perlu.
-#   `tulis` = buat balok penutup tonjolan batu (Config/Plans/<Nama>Bulge.luau, dibaca World/IslandLayout), lalu jalankan sekali lagi tanpa `tulis`.
+#   `tulis` = buat balok penutup tonjolan batu (Config/Plans/<Nama>Bulge.luau, dibaca World/IslandLayout), lalu jalankan sekali lagi tanpa `tulis`. Tambah `rapat` = tonjolan dangkal yang lebar ikut ditutup.
 # Laporan: TENGGELAM (lantai kolisi lebih rendah / berlubang), MELAYANG (lantai kolisi lebih tinggi), TEMBUS (badan masuk ke mesh; angka sesudah / = berapa stud dalamnya), GAIB (tertahan tanpa ada mesh).
 # Benda lunak (rumput laut, lumut, tali) dan tangan/rambut pemain tidak dihitung. Satuan stud, y atas.
 import bpy, sys, os, math, collections, numpy as np
@@ -108,7 +108,7 @@ def cover(C):   # satu kotak untuk kumpulan titik C; None bila akan menutup temp
     top = sorted(tops)[len(tops) // 2]; top = max(p.y for p in C) + 8 if top > lo + 5 else top
     H_ = [h for p in C for u in range(-3, 4) for v in range(-3, 4) for h in clean.get((round(p.x) + u, round(p.z) + v), ()) if h > lo + 2]; top = min([top] + [h - .1 for h in H_])   # tidak menyembul di lantai atasnya
     if top - lo < 2: return
-    a0, a1 = min(p.dot(t) for p in C) - .3, max(p.dot(t) for p in C) + .3; b1 = max(p.dot(nr) for p in C) - .4; b0 = min(p.dot(nr) for p in C) - 1.
+    a0, a1 = min(p.dot(t) for p in C) - .3, max(p.dot(t) for p in C) + .3; b1 = max(p.dot(nr) for p in C) - .4; b0 = min(p.dot(nr) for p in C) - (1.6 if 'rapat' in A else 1.)
     for _ in range(4):
         over = sum(1 for (x, z), H in clean.items() if a0 - .5 < x * t.x + z * t.z < a1 + .5 and b0 - .5 < x * nr.x + z * nr.z < b1 + .5 and any(lo - 1.5 < h < top - 1.2 for h in H))
         if over <= .3 * len(C) and b1 - b0 >= .8: c = t * (a0 + a1) / 2 + nr * (b0 + b1) / 2; return (a1 - a0, top - lo + .5, b1 - b0, c.x, lo - .5, c.z, math.degrees(math.atan2(-t.z, t.x)))
@@ -119,7 +119,7 @@ if WRITE:   # tonjolan: potong tiap 6 stud, kotak searah normal batunya, muka te
         near = [left.pop()]; i = 0
         while i < len(near):
             a = near[i][0]; i += 1; hit = [q for q in left if abs(q[0].x - a.x) <= 1.6 and abs(q[0].z - a.z) <= 1.6 and abs(q[0].y - a.y) < 3]; near += hit; left = [q for q in left if q not in hit]
-        if len(near) < 5 or max(d for _, d in near) < 2: continue
+        if (len(near) < 5 or max(d for _, d in near) < 2) and not ('rapat' in A and len(near) > 8): continue   # `rapat`: gerombolan > 8 titik ikut ditutup walau dangkal
         for q in range(2):   # potongan 6 stud dulu; sisanya yang gagal (lengkung) dicoba lagi 3 stud
             rest = [p for p, _ in near] if q == 0 else again; again = []
             while rest:

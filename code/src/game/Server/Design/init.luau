@@ -207,7 +207,16 @@ end
 -- awalan balok -> pola nama tanamannya (pohon tema baru: tambah di Tree)
 local HOSTED = {
 	SmallPalm = { "Palm" },
-	Tree = { "^Mist[GS]", "^GorgeCanopy", "^GorgeSpire", "^GorgeVine", "^Pine[TY]", "^Birch[TCO]", "^Bog[UTE]" },
+	Tree = {
+		"^AO_Canopy",
+		"^Mist[GS]",
+		"^GorgeCanopy",
+		"^GorgeSpire",
+		"^GorgeVine",
+		"^Pine[TY]",
+		"^Birch[TCO]",
+		"^Bog[UTE]",
+	},
 }
 local function hosts(prefix: string, treeName: string): boolean
 	for _, pattern in HOSTED[prefix] do

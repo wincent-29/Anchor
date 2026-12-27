@@ -18,6 +18,7 @@ return {
 		Pad = Color3.fromRGB(200, 200, 200),
 		Beach = Color3.fromRGB(216, 212, 200),
 		Rock = Color3.fromRGB(98, 100, 102),
+		Trunk = Color3.fromRGB(138, 98, 62),
 	} :: { [string]: Color3 },
 	-- Setelah model Fortress terpasang: balok menjadi kolisi tak terlihat + inti yang lebih kecil di dalam mesh.
 	Core = {
@@ -33,6 +34,8 @@ return {
 			Pier = true,
 			PierPost = true,
 			Rock = true,
+			TreeTrunk = true, -- kolisi batang pohon di luar tembok
+			SmallPalmTrunk = true,
 		} :: { [string]: boolean },
 	},
 

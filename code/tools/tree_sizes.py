@@ -13,9 +13,9 @@ MODELS = os.path.join(HERE, '../assets/models')
 FMAX = 2.3
 KITS = dict(Mist='MistForest', Pine='PineForest', Birch='BirchMeadow', Bog='BogPlants', Gorge='GorgeForest')
 TREES = {'MistGiant', 'MistStilt', 'MistSnag', 'GorgeSpire', 'GorgeCanopy', 'GorgeVine', 'PineTall', 'PineTwin', 'PineYoung', 'BirchTall', 'BirchClump', 'BirchOak',
-         'BogElder', 'BogUmbrella', 'BogTwin', 'AO_PalmTall', 'AO_PalmTwin'}
+         'BogElder', 'BogUmbrella', 'BogTwin', 'AO_PalmTall', 'AO_PalmTwin', 'AO_CanopyTree'}
 KEEP = {'SailorsRest': {142}}      # diperbesar user sendiri (nomor Decor dari 0): letak & ukurannya tidak disentuh
-GROUND = {'Shore', 'Terrace', 'Ramp', 'Pad', 'Flank', 'PondPad', 'Stream', 'Quay', 'GraveMound'}
+GROUND = {'Shore', 'Terrace', 'Ramp', 'Pad', 'Flank', 'PondPad', 'Stream', 'Quay', 'GraveMound', 'Pier'}
 NUDGE = (0, 2, 4, 6, 8, 10)
 ROOM = dict(Enemy=3, Places=4, Tool=2.5, Container=3, Mark=2.5, Guard=3.5, FogSpawn=2.5)
 
@@ -50,10 +50,10 @@ class Trees:   # titik kulit & daun tiap jenis pohon pada ukuran 1
         if f not in s.files: s.files[f] = glb(f'{MODELS}/{f}.glb')
         parts = {k: v for k, v in s.files[f].items() if name.startswith('AO_') or k.startswith(name+'_')}; rng = np.random.default_rng(3)
         def pick(leaf, n):
-            T = [v for k, v in parts.items() if any(w in k for w in ('Leaf', 'Fronds')) == leaf]; assert T, (name, list(parts))
+            T = [v for k, v in parts.items() if any(w in k for w in ('Leaf', 'Fronds', 'Foliage')) == leaf]; assert T, (name, list(parts))
             q = sample(np.concatenate(T), .35, rng); return q[rng.permutation(len(q))[:n]]
         bark, leaf = pick(False, 900), pick(True, 4000); 
-        if name == 'AO_PalmTwin': bark, leaf = (q*np.array((-1, 1, -1)) for q in (bark, leaf))   # hasil impornya terputar 180 derajat
+        if name in ('AO_PalmTwin', 'AO_CanopyTree'): bark, leaf = (q*np.array((-1, 1, -1)) for q in (bark, leaf))   # hasil impornya terputar 180 derajat
         s.memo[name] = bark, leaf; return bark, leaf
 
 def crowd(tl, bark, leaf, scale):   # bagian tajuk (atau batang, bobot 0,65) yang berada di dalam daun pohon lain
@@ -74,15 +74,28 @@ class Work:
         s.name = name; s.memo = {}; s.trees_kd = {}; s.plan = luau_config.load(design_plan.path(name)); s.rng = random.Random(zlib.crc32(name.encode())); s.lib = Trees()
         B = s.plan['Blocks']; s.ground = [b for b in B if b['Name'] in GROUND]; s.ramps = [b for b in B if b['Name'] == 'Ramp']; s.size = size_of(name)
         rng = np.random.default_rng(5); P = []
-        for k, T in glb(f'{MODELS}/Island{name}.glb').items():
-            if 'Palm' in k and name != 'ThreePalms': continue
+        fort = name == 'Fortress'; s.guns = []
+        for k, T in glb(f'{MODELS}/{name if fort else "Island"+name}.glb').items():
+            if 'Palm' in k and name != 'ThreePalms' or fort and k.startswith(('Plant', 'Leaf', 'FortBarrel', 'Yard', 'Tidy')): continue   # cetakan di titik asal
             P.append(sample(T, .8, rng))
         P = np.concatenate(P); g, _ = heights(s.ground, P[:, 0], P[:, 2], s.size); P = P[(P[:, 1] > g+.8) & (P[:, 1] > -3)]
         s.things = cKDTree(P); s.marks = [(np.array(v['Position'], float), ROOM.get(g_, 2.5)) for g_, items in s.plan.items() if g_ not in ('Blocks', 'Decor') for k, v in items.items() if k != 'Arrival']
+        if fort: s.fortress()
         s.trees = [i for i, d in enumerate(s.plan['Decor']) if d['Name'] in TREES]; D = s.plan['Decor']
         s.trunks = [b for b in B if b['Name'] in ('TreeTrunk', 'SmallPalmTrunk')]
         s.old = {i: (tuple(D[i]['Position']), D[i].get('Scale') or 1.) for i in s.trees}; s.now = {i: (*s.old[i], 1.) for i in s.trees}; s.pts = {i: s.points(i, *s.old[i]) for i in s.trees}; s.base = {i: s.faults(i, *s.old[i]) for i in s.trees}
         s.level = {i: s.stand(*s.old[i][0][::2]) for i in s.trees}; s.sink = {i: s.old[i][0][1]-s.level[i][0] for i in s.trees}
+    def fortress(s):   # jalur di luar gerbang, jalan di atas tembok, dan pandangan meriam
+        for k, v in s.plan['Gates'].items():
+            if k == 'Inner': continue
+            x, _, z = v['Position']; d = (0, math.copysign(1, z)) if abs(z) > abs(x) else (math.copysign(1, x), 0); s.marks += [(np.array((x+d[0]*q, 0., z+d[1]*q)), 6) for q in range(6, 46, 4)]
+        s.marks += [(np.array(q, float), 3) for t in range(-60, 61, 5) for q in ((62, 16, t), (-62, 16, t), (t, 16, 64), (t, 16, -64))]
+        s.guns = [(np.array(v['Position'], float)+(0, 3, 0), math.radians(v['Yaw'])) for k, v in s.plan['Sites'].items() if v['Position'][1] > 13]
+    def blocked(s, q):   # derajat pandangan meriam (tengah +-24, setinggi kapal sampai sedikit di atas cakrawala) yang tertutup
+        n = 0
+        for m, yaw in s.guns:
+            d = q-m; r = np.hypot(d[:, 0], d[:, 2]); a = np.degrees(np.arctan2(-d[:, 0], -d[:, 2])-yaw+3*math.pi) % 360-180; e = np.degrees(np.arctan2(d[:, 1], r)); n += len(np.unique((a[(abs(a) < 24) & (e > -14) & (e < 6)]//2).astype(int)))*2
+        return n
     def kd(s, j):   # pohon pencari titik tiap tanaman, dibuat ulang hanya bila tanamannya berubah
         q = s.pts[j]
         if j not in s.trees_kd or s.trees_kd[j][0] is not q: s.trees_kd[j] = q, (cKDTree(q[0]), cKDTree(q[1]))
@@ -110,7 +123,7 @@ class Work:
             tight += abs(m[1]-p[1]) < 12 and math.hypot(m[0]-p[0], m[2]-p[2]) < half+2.2
             b = bark[(bark[:, 1] > m[1]-.5) & (bark[:, 1] < m[1]+8)]; l = leaf[(leaf[:, 1] > m[1]-.5) & (leaf[:, 1] < m[1]+7)]
             near += int(len(b) and np.hypot(b[:, 0]-m[0], b[:, 2]-m[2]).min() < r)+int(len(l) and np.hypot(l[:, 0]-m[0], l[:, 2]-m[2]).min() < r-.5)
-        out['menutup titik isi'] = near; out['batang mepet titik isi'] = tight
+        out['menutup titik isi'] = near; out['batang mepet titik isi'] = tight; out['menutup meriam'] = s.blocked(np.concatenate((bark, leaf)))
         kb = kl = 0.
         for j in s.trees:
             if j == i: continue
@@ -119,7 +132,7 @@ class Work:
             tb, tl = s.kd(j); kb = max(kb, float(np.isfinite(tb.query(bark, distance_upper_bound=.8)[0]).mean())); k = s.now[j][1]
             kl = max(kl, crowd(tl, bark, leaf, k))
         out['batang saling tembus'] = kb; out['tajuk bertumpuk'] = kl; return out
-    LIMIT = {'kulit kena benda': .004, 'tajuk kena benda': .012, 'akar menggantung': .06, 'kulit masuk tebing': .01, 'tajuk masuk tebing': .012, 'di tanjakan': 0, 'menutup titik isi': 0, 'batang mepet titik isi': 0, 'batang saling tembus': .004, 'tajuk bertumpuk': .1}
+    LIMIT = {'kulit kena benda': .004, 'tajuk kena benda': .012, 'akar menggantung': .06, 'kulit masuk tebing': .01, 'tajuk masuk tebing': .012, 'di tanjakan': 0, 'menutup titik isi': 0, 'batang mepet titik isi': 0, 'menutup meriam': 4, 'batang saling tembus': .004, 'tajuk bertumpuk': .1}
     def bad(s, i, f): return [k for k, v in f.items() if v > max(s.LIMIT[k], 0 if k == 'batang mepet titik isi' else s.base[i].get(k, 0))+1e-9]
     def spot(s, i, x, z):   # letak baru: lapisan & jenis tanah yang sama
         t, tone = s.stand(x, z); y0, tone0 = s.level[i]; return (round(x, 2), round(t+s.sink[i], 3), round(z, 2)) if tone == tone0 and abs(t-y0) < 1 else None
@@ -156,7 +169,7 @@ class Work:
             f = s.faults(i, *s.now[i][:2]); b = s.bad(i, f)
             if b and i in free: print('  SISA', s.plan['Decor'][i]['Name'], s.now[i][0], f'{s.now[i][2]:.2f}x', {k: round(f[k], 3) for k in b})
     def apply(s):
-        P = s.plan; D = P['Decor']; host = None; pal = [i for i in s.trees if 'Palm' in D[i]['Name']]
+        P = s.plan; D = P['Decor']; host = None; pal = [i for i in s.trees if D[i]['Name'].startswith('AO_')]
         for b in P['Blocks']:   # kolisi ikut pohon pemiliknya (aturan pemiliknya sama dengan Design.hostTrees)
             n = b['Name']
             if not n.startswith(('Tree', 'SmallPalm')): continue
@@ -166,7 +179,7 @@ class Work:
         if not any(b['Name'] in ('TreeTrunk', 'SmallPalmTrunk') for b in P['Blocks']):   # palem yang belum punya kolisi
             for i in pal:
                 q, k, f = s.now[i]; bark = s.pts[i][0]; low = bark[(bark[:, 1] > q[1]+1.5) & (bark[:, 1] < q[1]+7)]; c = (low.min(0)+low.max(0))/2; w = max(1.2, float(min(np.ptp(low[:, 0]), np.ptp(low[:, 2])))*.8)
-                P['Blocks'].append(dict(Name='SmallPalmTrunk', Size=(round(w, 2), 9, round(w, 2)), Position=(round(float(c[0]), 2), round(q[1]-.5, 3), round(float(c[2]), 2)), Tone='Trunk'))
+                P['Blocks'].append(dict(Name='SmallPalmTrunk' if 'Palm' in D[i]['Name'] else 'TreeTrunk', Size=(round(w, 2), 9, round(w, 2)), Position=(round(float(c[0]), 2), round(q[1]-.5, 3), round(float(c[2]), 2)), Tone='Trunk'))
         for i in s.trees: D[i]['Position'] = list(s.now[i][0]); D[i]['Scale'] = round(s.now[i][1], 3)
         moved = 0; gone = set(); trunks = [(b, s.now) for b in P['Blocks'] if b['Name'] in ('TreeTrunk', 'SmallPalmTrunk')]
         for j, d in enumerate(D):   # tanaman bawah yang tertelan batang didorong ke luar
@@ -183,6 +196,7 @@ class Work:
 
 def size_of(name):   # lebar & dalam tanah dari WorldConfig, lewat Id pulau di Design
     import re
+    if name == 'Fortress': return 200., 200.
     ids = re.search(rf'{name} = island\("{name}", "(\w+)"', open(f'{HERE}/../src/game/Server/Design/init.luau', encoding='utf8').read())[1]; src = open(f'{HERE}/../src/shared/Config/WorldConfig.luau', encoding='utf8').read()
     w = re.search(rf'Id = "{ids}",\s*(?:\w+ = "[^"]*",\s*)*Size = Vector3\.new\(([\d.]+), [\d.]+, ([\d.]+)\)', src); hollow = re.search(rf'Hollow = \{{[^}}]*{ids}', open(f'{HERE}/../src/shared/Config/IslandPlansConfig.luau', encoding='utf8').read())
     return None if hollow else (float(w[1]), float(w[2]))

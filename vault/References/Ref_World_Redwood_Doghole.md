@@ -16,6 +16,6 @@
 **Tidak didapat:** tinggi cabang pertama, dan tata letak halaman kayu di atas tebing. Yang di game = karangan kita.
 
 ## 2. Kesimpulan untuk Game Kita *(AI)*
-- **Skala redwood:** 1 stud ±0,28 m, jadi redwood terbesar asli ±32 stud garis tengahnya dan ±400 stud tingginya. Di game: raksasa 26–34 stud × 260–320 stud, besar 15–22 × 170–230, muda 6–9 × 70–105.
+- **Skala redwood:** 1 stud ±0,28 m, jadi redwood terbesar asli ±32 stud garis tengahnya dan ±400 stud tingginya. Di game (pulau 740 × 636): raksasa ±25 stud × 240 stud, besar ±15 × 165, muda ±6,5 × 72, masing-masing dengan variasi ukuran.
 - Batang lurus polos di bawah, tajuk baru mulai jauh di atas kamera. Pangkal melebar. Dunia tanpa angin, jadi semuanya tegak.
 - **Menara derek = rangka A** di bibir tebing; kabel turun ke pelampung batang kayu di laut.

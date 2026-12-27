@@ -5,6 +5,13 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-27 — Timberfall Chute Diperkecil & Bermodel di Main Game (Rev 1)
+- **Tipe:** denah ulang + model 3D + Config (baru: `Island{,Foot}TimberfallChute.{blend,glb}`, `RedwoodForest.{blend,glb}`, `Plans/TimberfallChute{Bulge,Coast}`, `source/{island_extra_TimberfallChute,redwood_forest,redwood_forest_tex}.py`; diubah: `TimberfallChutePlan`, `IslandPlansConfig`, `WorldConfig`, `Server/Design`, `generators/{Island,ThemePlants,IslandFootHollow}.luau`, `source/{island_model,island_foot_hollow,body_check,see_through,zfight}.py`). ID aset: [[Asset_Pipeline]].
+- **Permintaan user:** 1480 × 1272 kebesaran → **740 × 636** (4x luas Tipe 2), langsung dimodelkan tanpa menunggu persetujuan layout.
+- **Isi:** 854 balok; 17 redwood raksasa, 28 tinggi, 34 muda; 3 menara derek, sangkar Beacon, 3 gerbang barikade, penggergajian & rumah Bram, menara Mira, lapak di tunggul raksasa, batang berongga, 4 kabel. 184.964 segitiga / 199 mesh. Muat di sel peta, `HexRadius` tetap 960.
+- **Teruji (Blender):** 0 permukaan bertumpuk, pemeriksa lubang lolos. **Teruji (Play 1 pemain, PC):** 60 fps dari 4 sudut, 35 musuh, jalur musuh dari pantai utara sampai ke pedagang, papan peta, 8 titik X, pasak terakhir, dan peti legendary.
+- **Sisa:** `body_check` 804 kelompok sentuhan & 473 kaki terbenam dari 630 ribu titik pijak (umumnya 1–2 stud, terdalam di celah tebing); Beacon terlihat dari 9 dari 12 arah laut; atap Bram & menara Mira tidak terjangkau musuh (disengaja). **Belum:** penilaian user, Save Place, HP, kapal bersandar, semua script quest (barikade & pasak masih bisa ditembus, jadi hanya di showcase).
+
 ## 2026-12-27 — Layout Polos Timberfall Chute (Tipe 3 Pertama)
 - **Tipe:** denah + Config + kode kecil, tanpa model (baru: `Plans/TimberfallChutePlan`, `tools/island_timberfall_chute.py`, [[Ref_World_Redwood_Doghole]]; diubah: `IslandPlansConfig`, `WorldConfig`, `IslandContentConfig`, `ShowcaseService`, `Server/Design`, `Shared/Design/{PlanRead,PlanDiff}`, `PlanBlocks`, `IslandCatalog`, `tools/{island_kit,design_plan,plan_shot}.py`).
 - **Keputusan user:** 1480 × 1272; tanpa kayu meluncur & tanpa tabrakan ke kapten; sangkar roboh lewat pasak terakhir; 35 musuh; redwood besar sekali. Rincian: [[World_and_Enemies]] 2.
@@ -34,12 +41,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Keputusan user:** kedua ide disetujui & dikerjakan paralel; atmosfer gelap mencekam Sailor's Rest dicatat sebagai pilihan nanti. Rincian: [[World_and_Enemies]] 2.
 - **Undian peta:** keduanya ikut diundi (jumlah musuh masih bawaan Tipe 2). Greybox lama `T2_Ruins` dikeluarkan; layoutnya tetap ada karena dipakai `C1_LastBearing`.
 - **Teruji (Play 1 pemain, Easy):** semua titik terjangkau tanpa lompat (67 & 68); musuh mengejar & memukul di kedua pulau, termasuk naik dari dasar ngarai ke langkan; Smuggler's Den muncul di peta asli. **Belum:** Save Place, HP, kapal bersandar, Sailor's Rest di peta asli, 2+ pemain, misi & side quest (belum ada kodenya).
-
-## 2026-12-27 — Showcase Studio Lengkap per Tier & Panel DEV Bisa Dilipat
-- **Tipe:** alat Studio + panel DEV (baru: `game/Replicated/IslandCatalog`; diubah: `Server/Design`, `DevPanelController`, `ShowcaseService`, `WorldLabel`, `WorldConfig`, `Plans/AbandonedHarborPlan`, `tools/island_abandoned_harbor.py`).
-- **Permintaan user:** semua pulau bisa dilihat tanpa Play; bagian panel DEV bisa ditutup; tier pulau terbaca & terpisah.
-- **Showcase (`Workspace.Design`, mode Edit):** ditambah Raider Outpost, Abandoned Harbor, dan Corsair's Hollow. Papan nama besar bertuliskan tier. Versi lama Shipbreaker & Lighthouse hanya di panel DEV.
-- **Panel DEV:** tiap bagian dibuka / ditutup lewat judulnya, awalnya tertutup, ada `Close All`. Island Showcase dibagi `TIER 1`, `TIER 2`, `TIER 3 (reference only)`, `OLD VERSIONS`; Enemies dibagi per spesies.
-- **Perbaikan data:** 2 balok `ShipRail` Abandoned Harbor bertinggi negatif dihapus (lempengan 0,001 stud, terbaca sebagai geseran user sehingga modelnya akan diganti layout polos), generatornya ikut diperbaiki.
-- **Teruji:** `pull` 12 layout = 0 selisih; Play 1 pemain: buka/tutup, `Close All`, dan datang ke 4 pulau showcase (tiap kelompok satu). **Belum:** Save Place oleh user, HP & gamepad.
-

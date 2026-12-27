@@ -92,7 +92,7 @@ Kapal bisa datang dari mana saja, jadi **tiap arah harus terasa seperti arah dep
 |---|---|---|---|
 | Tipe 1 | 140–170 | ±60 × 50 | 5–10 detik jalan |
 | Tipe 2 | 370 × 318 = ±5x luas Tipe 1 (**disetujui user 2026-12-24**, dari Shipbreaker Yard) | ±114 × 98 | 10–18 detik |
-| Tipe 3 | **1480 × 1272** = 4x panjang & lebar Tipe 2 (user 2026-12-27, Timberfall Chute) | lapangan puncak 152 × 176 | ±43–62 detik *(terukur di denah)* |
+| Tipe 3 | **740 × 636** = 4x luas Tipe 2 (user 2026-12-27, Timberfall Chute; 1480 × 1272 ditolak karena kebesaran) | lapangan puncak 106 × 118 | ±22–36 detik *(terukur di denah)* |
 
 Pembanding: Fortress 200 × 200. Pelat tepi air menjorok paling jauh ±20 stud di luar daratan. Tanjakan ≤ 35° (kit: 26,6°), lebar ≥ 10; lorong ≥ 12.
 
@@ -128,6 +128,7 @@ Pembanding: Fortress 200 × 200. Pelat tepi air menjorok paling jauh ±20 stud d
 - **Contoh:** `tools/island_timberfall_chute.py`. Kelas `Big` menghitung tinggi lantai sekaligus (numpy). `--draft` menulis tanpa periksa; `--part=bentuk` & `--part=isi` bisa jalan bersamaan.
 - **Pantai bebas bentuk:** daftarkan di `Hollow`, semua pijakan jadi balok. Saat modelnya dipasang perlu cetakan dasar laut sendiri (`IslandFoot_<Id>`).
 - **Batas skrip Studio 200 ribu huruf:** Plan ±1.400 balok sudah 190 ribu.
+- **Model:** `island_extra_TimberfallChute.py` merapikan papan bertumpuk sendiri (`tidy`) dan menyatukan benda diam per wilayah (`gather`, batas 200 mesh per unggahan). `body_check.py` diberi `tanpa=Cage,Barricade` & berkas `-Cage-Barricade`, kalau tidak pemeriksa terkurung di dalam sangkar.
 - **Pohon raksasa menutup landmark:** sisakan alur pandang dari laut ke tiap menara & Beacon, lalu nilai dari geladak kapal.
 - **Gerbang terkunci** diperiksa `locked()`: tanpa celah lompat selama barikade berdiri. Sisi tanjakannya batu tinggi, bukan bukit `flank()` yang bisa dipanjat.
 

@@ -4,6 +4,14 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-27 — Showcase Studio Lengkap per Tier & Panel DEV Bisa Dilipat
+- **Tipe:** alat Studio + panel DEV (baru: `game/Replicated/IslandCatalog`; diubah: `Server/Design`, `DevPanelController`, `ShowcaseService`, `WorldLabel`, `WorldConfig`, `Plans/AbandonedHarborPlan`, `tools/island_abandoned_harbor.py`).
+- **Permintaan user:** semua pulau bisa dilihat tanpa Play; bagian panel DEV bisa ditutup; tier pulau terbaca & terpisah.
+- **Showcase (`Workspace.Design`, mode Edit):** ditambah Raider Outpost, Abandoned Harbor, dan Corsair's Hollow. Papan nama besar bertuliskan tier. Versi lama Shipbreaker & Lighthouse hanya di panel DEV.
+- **Panel DEV:** tiap bagian dibuka / ditutup lewat judulnya, awalnya tertutup, ada `Close All`. Island Showcase dibagi `TIER 1`, `TIER 2`, `TIER 3 (reference only)`, `OLD VERSIONS`; Enemies dibagi per spesies.
+- **Perbaikan data:** 2 balok `ShipRail` Abandoned Harbor bertinggi negatif dihapus (lempengan 0,001 stud, terbaca sebagai geseran user sehingga modelnya akan diganti layout polos), generatornya ikut diperbaiki.
+- **Teruji:** `pull` 12 layout = 0 selisih; Play 1 pemain: buka/tutup, `Close All`, dan datang ke 4 pulau showcase (tiap kelompok satu). **Belum:** Save Place oleh user, HP & gamepad.
+
 ## 2026-12-26 — Abandoned Harbor Bermodel, Dipangkas, & Terpasang di Main Game (Rev 1)
 - **Tipe:** denah + model 3D + Config, menunggu penilaian user (baru: `IslandAbandonedHarbor.{blend,glb}`, `IslandFootAbandonedHarbor.{blend,glb}`, `Plans/AbandonedHarbor{Plan,Coast}`, `tools/island_abandoned_harbor.py`, `source/{harbor_ship_rooms,harbor_kit,harbor_flagship,harbor_docks,island_extra_AbandonedHarbor,znudge,bury}.py`; diubah: `source/{zfight,see_through,island_model,island_foot_hollow,drowned_ship_kit}.py`, `generators/{Island,IslandFootHollow}.luau`, `IslandPlansConfig`, `WorldConfig`, `IslandContentConfig`, `IslandLayoutsConfig`, `IslandSpots`). ID aset: [[Asset_Pipeline]].
 - **Keputusan user:** langsung dimodelkan tanpa greybox; monolith tetap tujuan utama; 1 guard; side quest kapal d4 Drowned yang opsional; pangkas lalu pasang. Rincian: [[World_and_Enemies]] 2.

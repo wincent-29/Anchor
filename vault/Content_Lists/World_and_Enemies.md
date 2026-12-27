@@ -225,7 +225,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 
 | ID Prefab | Nama | Suasana · Landmark | Alur & Kunci Beacon | Guard | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `T3_TimberfallChute` | **Timberfall Chute** (user 2026-12-27) | Hutan Redwood · tiga menara derek & sangkar Beacon | **Blocked Path**, 4 babak; rincian di bawah | **Quest:** Sawyer Bram & Lookout Mira | `[/]` layout polos |
+| `T3_TimberfallChute` | **Timberfall Chute** (user 2026-12-27) | Hutan Redwood · tiga menara derek & sangkar Beacon | **Blocked Path**, 4 babak; rincian di bawah | **Quest:** Sawyer Bram & Lookout Mira | `[/]` model rev 1 terpasang di showcase, menunggu penilaian user |
 | `T3_Village` | **Village Under Siege** | Tropis Cerah · balai desa | **Blocked Path:** monolith di halaman balai yang dikunci warga. (1) Usir Pirate dari pasar. (2) Pasang 4 barikade, 5 Wood per barikade. (3) Tahan 3 gelombang dari pantai; gelombang terakhir dipimpin Kapten. (4) Kepala desa membuka halaman | **Quest:** 2 warga ikut setelah desa aman | `[ ] Draft` |
 | `T3_Temple` | **Forgotten Temple** | Hutan Berkabut · kuil bertingkat | **Blocked Path:** monolith di atap kuil. (1) Cari 3 kunci batu di 3 ruang. (2) Lewati lorong jebakan. (3) Kalahkan Skeleton penjaga kuil, tangga ke atap terbuka. (4) Setelah Beacon menyala, ruang bawah runtuh: keluar lewat perosotan batu dalam 90 detik. Terlambat = dipindah ke pantai, tanpa hukuman lain | **Selamatkan:** 2 penjelajah di ruang jebakan | `[ ] Draft` |
 | `T3_PrisonRock` | **Prison Rock** | **Tema belum dipilih** (bekas Tebing Dingin) · penjara di tebing | **Blocked Path:** monolith di halaman dalam; kuncinya dibawa kepala penjara. (1) Ambil kunci sel. (2) Bebaskan 4 tahanan, mereka ikut bertarung. (3) Kalahkan kepala penjara bersama-sama | **Selamatkan:** 2 dari 4 tahanan ikut, sisanya pulang | `[ ] Draft` |
@@ -245,11 +245,11 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 
 | Keputusan user | Isi |
 | :--- | :--- |
-| Ukuran | **1480 × 1272** (4x panjang & 4x lebar Tipe 2). Belum muat di sel peta: `HexRadius` harus naik dari 960 ke ±1.250 sebelum pulau ini diundi |
+| Ukuran | **740 × 636** = 4x **luas** Tipe 2 (1480 × 1272 dicoba dan ditolak: kebesaran). Muat di sel peta, `HexRadius` tetap 960 |
 | Puncak | Kapten **dibunuh biasa oleh pemain**. Tanpa tabrakan kayu, tanpa tuas `Flip Switch`, tanpa kayu meluncur di arena |
 | Sangkar Beacon | Kapten kalah → potong **pasak terakhir** → sangkar roboh |
 | Musuh | **35** Raiders, belum ada skala kru |
-| Redwood | **Besar sekali** |
+| Redwood | **Besar sekali**: yang terbesar ±240 stud, batang bawah ±25 stud |
 
 - **Cerita:** Raiders membajak pelabuhan kayu untuk membangun kapal perang. Supaya markasnya tidak terbongkar dari laut, Broadside Captain mengurung Beacon dengan sangkar balok redwood yang ditahan dua kabel dari menara derek.
 - **Kunci Beacon:** Blocked Path.

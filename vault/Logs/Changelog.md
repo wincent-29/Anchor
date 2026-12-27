@@ -5,6 +5,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-27 — Layout Polos Sailor's Rest & Smuggler's Den Terpasang di Main Game
+- **Tipe:** denah + Config, tanpa model (baru: `Plans/{SailorsRest,SmugglersDen}Plan`, `tools/{island_sailors_rest,island_smugglers_den,plan_shot}.py`; diubah: `IslandPlansConfig`, `WorldConfig`, `IslandContentConfig`, `Server/Design`).
+- **Keputusan user:** kedua ide disetujui & dikerjakan paralel; atmosfer gelap mencekam Sailor's Rest dicatat sebagai pilihan nanti. Rincian: [[World_and_Enemies]] 2.
+- **Undian peta:** keduanya ikut diundi (jumlah musuh masih bawaan Tipe 2). Greybox lama `T2_Ruins` dikeluarkan; layoutnya tetap ada karena dipakai `C1_LastBearing`.
+- **Teruji (Play 1 pemain, Easy):** semua titik terjangkau tanpa lompat (67 & 68); musuh mengejar & memukul di kedua pulau, termasuk naik dari dasar ngarai ke langkan; Smuggler's Den muncul di peta asli. **Belum:** Save Place, HP, kapal bersandar, Sailor's Rest di peta asli, 2+ pemain, misi & side quest (belum ada kodenya).
+
 ## 2026-12-27 — Showcase Studio Lengkap per Tier & Panel DEV Bisa Dilipat
 - **Tipe:** alat Studio + panel DEV (baru: `game/Replicated/IslandCatalog`; diubah: `Server/Design`, `DevPanelController`, `ShowcaseService`, `WorldLabel`, `WorldConfig`, `Plans/AbandonedHarborPlan`, `tools/island_abandoned_harbor.py`).
 - **Permintaan user:** semua pulau bisa dilihat tanpa Play; bagian panel DEV bisa ditutup; tier pulau terbaca & terpisah.
@@ -35,12 +41,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Keputusan user:** sketsa & model rev 1 disetujui, dipasang. Rincian: [[World_and_Enemies]] 4.3.
 - **Isi *(AI)*:** 19,6 / 29,0 / 35,1 / 45,7 ribu segitiga, ukuran, HP, & jumlah meriam sama dengan Skeleton; sedikit lebih cepat, menembak dari jarak menengah. Muncul di Layer 2–4 bersama Skeleton (d3 mulai Layer 4, d4 hanya lewat panel DEV).
 - **Teruji (Blender):** 0 permukaan bertumpuk; pemeriksa lubang lolos; keempat kapal Skeleton keluar identik byte demi byte setelah kit dibagi. **Sisa:** celah sempit di pagar buritan d4, juga ada di Skeleton d4 ([[System_Notes]] 7.1). **Teruji (Play 1 pemain, Easy):** keempatnya mengapung, mengejar, dan tenggelam; 54 dari 56 peluru salvo mengenai kapal pemain; Layer 2–3 terisi d1 & d2. **Belum:** kemunculan di Layer 4 (Easy hanya 3 layer), pertempuran dengan meriam pemain, HP, 2+ pemain.
-
-## 2026-12-26 — Kapal Skeleton d1–d4 Terpasang di Main Game
-- **Tipe:** model 3D + kode (baru: `SkeletonShip_d1..d4.{blend,glb}`, `source/skeleton_ship{,_kit,_shape,_tex}.py`, `source/enemy_ship_luau.py`, `generators/EnemyShips.luau`; diubah: `EnemiesConfig`, `CombatConfig`, `EnemyFactory`, `ShipBrain`, `EnemyShipService`, `DevService`, `DevPanelController`, `CombatFeedbackController`). ID aset: [[Asset_Pipeline]].
-- **Keputusan user:** tingkat = jumlah tiang; kepala haluan hanya d3–d4, separuh terbenam di haluan; satu jendela besar di buritan; inti kabut d3 redup, d4 besar; dipasang ke game untuk dicoba.
-- **Rev 2 (user: "kurus banget, ga realistis"):** lambung ±45% lebih lebar (14 / 20 / 26 / 34 stud), haluan tumpul membulat, perut penuh, layar 28–42% lebih lebar, kepala haluan diperbesar dan tidak lagi menembus geladak; bar HP kapal tidak tertutup layarnya. Cek ulang: 0 permukaan bertumpuk, peluru keluar tepat dari moncong.
-- **Rev 3 (user: "lebih panjang lagi"):** panjang 38 / 54 / 73 / 95 stud (±2,7 : 1), lebar tetap; d1 dapat layar samping belakang, d2 layar antar tiang; `ExtraClearance` dinaikkan. **Diterima user; ukuran ini jadi standar ketiga faksi** ([[World_and_Enemies]] 4.3).
-- **Isi *(AI)*:** 300 / 600 / 1.000 / 1.600 HP, salvo 2 / 3 / 5 / 7 peluru per sisi dari moncong meriam di model. Muncul: Layer 2 Sloop (Skeleton & Pirate), Layer 3 + Brigantine, Layer 4 Brigantine & Galleon; Man o' War hanya lewat panel DEV. Kapal bertingkat tidak memakai `LayerHealth`. Panel DEV (`F2`) bagian `ENEMY SHIPS`: tombol per kelas.
-- **Teruji (Play 1 pemain):** keempatnya muncul, mengapung, dan tenggelam; d1, d3, d4 mengejar & menembak salvo yang mengenai kapal pemain; badan bisa kena raycast peluru; Layer 2–3 terisi kelas yang benar; 60 fps di PC dengan 4 kapal. **Belum:** pertempuran sungguhan dengan meriam pemain, Layer 4 di laut, HP, 2+ pemain.
-

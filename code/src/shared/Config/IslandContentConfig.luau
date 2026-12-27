@@ -83,7 +83,7 @@ local function redtideEnemies(): { string }
 	local order = { "BroadsideCaptain", "Corsair", "Corsair", "CorsairGunner", "CorsairGunner" } -- teras
 	local low = { "Marauder", "Pirate", "PirateGunner" }
 	local high = { "Marauder", "MarauderGunner", "Marauder" }
-	-- halaman, aula, sayap, galeri (E06-E20), lalu lantai 3-6 (E21-E33); makin tinggi makin kuat
+	-- halaman, jurang, aula, lantai 1 & galeri (E06-E20), lalu lantai 2-6 kedua menara (E21-E33); makin tinggi makin kuat
 	for _, group in { low, low, low, low, low, high, high, high, high, { "Corsair" } } do
 		table.move(group, 1, #group, #order + 1, order)
 	end
@@ -258,7 +258,7 @@ return {
 		DS1_SignalCove = { EnemyOrder = { "Pirate", "Pirate", "PirateGunner", "Pirate" }, EnemyKinds = { Pirate = 1 } },
 		-- Penyerang awal (19): kapten & 6 pengawal di pantai Beacon, 6 di tenggara, 6 di barat daya. Bala bantuan lewat titik Landing.
 		DS2_Havenbrook = { EnemyOrder = havenbrookEnemies(), EnemyKinds = { Pirate = 1 } },
-		-- 33: teras 5 (laksamana), halaman 5, aula 4, sayap & galeri 6, lantai 3-6 13.
+		-- 33: teras 5 (laksamana), halaman 5, jurang 2, aula & galeri 4, lantai 1 menara 4, lantai 2-6 menara 13.
 		DS3_RedtideHold = { EnemyOrder = redtideEnemies(), EnemyKinds = { Pirate = 1 } },
 		Final_Citadel = { EnemyKinds = { Skeleton = 1, Drowned = 1 } },
 	} :: { [string]: IslandOverride },

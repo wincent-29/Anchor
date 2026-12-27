@@ -26,6 +26,7 @@ Catatan semua algoritma yang membuat permainan menyesuaikan diri: AI musuh, pemb
 | A8  | Kemunculan musuh per layer                                   | **Sudah jalan** (greybox) | `EnemyService`, `EnemyShipService`                                                                  |
 | A9  | Kerusakan, kebocoran, & pemulihan kapal                      | **Sudah jalan** (greybox) | `HullService`                                                                                       |
 | A10 | Algoritma pendukung (meriam, bidikan, Gold, merchant, ombak) | **Sudah jalan**           | Bagian 2.10                                                                                         |
+| A11 | Autopilot, armada, & pembagian sasaran                      | **Sudah jalan** (greybox) | `Server/Fleet/*`, `ShipOrderService`, `FleetService`; bagian 2.11                                    |
 | B1  | Isi drop menurut kesulitan, mode, & stok pemain              | **Sebagian**              | Stok pemain belum dihitung                                                                          |
 | B2  | Multiplayer Scaling                                          | **Sebagian**              | Semua bagian jalan (greybox) di `Server/CrewScaling`; angka belum disetujui & belum dites 2+ pemain |
 | B3  | Statistik & streak pemain                                    | **Sebagian**              | Hasil match belum pernah dicatat                                                                    |
@@ -252,6 +253,14 @@ Bias positif condong ke jumlah banyak, negatif ke jumlah sedikit.
 | **Isi ulang container** | 180 detik setelah kosong, isinya diundi ulang | `ContainerService` |
 | **Pembuka layer** | Layer berikutnya terbuka bila semua Beacon di layer itu menyala; Final Island paling akhir | `BeaconService` |
 | **Pembatas spam** | Tiap pemain punya jatah aksi yang terisi ulang per detik | `RateLimiter` |
+
+### 2.11 Autopilot & Armada (Captain's Wheel)
+- **Peta dangkal (`ShallowMap`):** sekali setelah peta jadi, petak 10 stud diperiksa dengan aturan kandas yang sama dengan kapal. Kotak `Ground` / `Shoal` tidak cukup: pantai asli bisa melebar 60 stud, karang sampai 160 stud.
+- **Rute (`SeaRoute`):** A* petak 60 stud (dekat daratan & kabut lebih mahal), lalu diluruskan. Diuji 750 rute di 50 peta (memakai kotak pulau, sebelum peta dangkal ada): rata-rata 1,6 ms.
+- **Urutan:** lepas sandar lurus (`Departure`) → jelajah, melambat saat berbelok & mendekat → merapat pelan (`Navigator`). Kandas 2 detik = didorong mundur & rute baru, menyerah setelah 3 kali.
+- **Sasaran (`TargetPicker`):** `skor = jarak − 80 sasaran lama − 120 menyerang kapal utama − 60 darah < 40% + 600 per kapal kru yang sudah melawannya`; kapal utama memilih dulu.
+- **Musuh memilih (`ShipTargets`):** kapal musuh juga membagi diri ke kapal kru, paling banyak 60% ke satu kapal.
+- **Manuver:** kapal utama & sekutu memakai `ShipBrain` yang sama dengan kapal musuh.
 
 ---
 

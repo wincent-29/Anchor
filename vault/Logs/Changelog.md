@@ -5,6 +5,14 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-27 — Captain's Wheel: Autopilot, Mode Combat Armada, & Kapal Sekutu (Greybox)
+- **Tipe:** kode + Config (baru: `ShipOrderService`, `FleetService`, `Server/Fleet/*`, `CrewAi/HelmDuty` & `Actions/Steer`, `Enemies/ShipTargets`, `World/ShipSink`, `ShipWheelController`, `Ui/WheelDial`, `ShipOrdersConfig`; diubah: `ShipSimulation`, `ShipService`, `ShipBrain`, `EnemyShipService`, `MapMarkerService`, peta, panel DEV). Desain: [[Ship_and_Fortress]] 7.
+- **Permintaan user:** roda setengah lingkaran di atas kapal (dua pilihan: Combat atau berlayar ke tanda), armada mencari musuh sendiri, Combat butuh kru AI, kru kapal sekutu tidak bisa keluar dari kapalnya.
+- **Isi:** tahan `C` / ikon roda, geser, lepas. Tanda dipasang dengan mengetuk map. Kapal lepas sandar lurus, memutari pulau & karang, lalu merapat ke pantai atau dermaga. Sampai 2 kapal sekutu mengawal dan membagi sasaran.
+- **Bug lama diperbaiki:** pemain yang berdiri diam selip pelan di dek kapal yang melaju sampai tercebur (`ShipSimulation.holdFooting`).
+- **Teruji (Play 1 pemain, PC; sentuhan disimulasikan di iPhone 13):** 16 perjalanan ke pulau, dermaga, & laut lepas tiba; Combat, mundur di HP rendah, sekutu tenggelam, kru habis, dan ambil alih lewat kemudi.
+- **Belum:** penilaian user, HP sungguhan & gamepad, 2+ pemain, unlock kapten di Lobby, UI final. Sekutu masih bisa lewat sangat dekat (18 stud, 1 detik) saat kapal utama berputar balik.
+
 ## 2026-12-27 — Floodgate Valley & Pinewatch Fort Bermodel di Main Game (Rev 1)
 - **Tipe:** model 3D + Config + kode kecil (baru: `Island{,Foot}{FloodgateValley,PinewatchFort}.{blend,glb}`, `Plans/*{Bulge,Coast}`, `source/{town_kit,zfinish,bulge_trim,island_extra_*}.py`; diubah: `World/Floodgates`, `FloodgatesConfig`, `IslandPlansConfig`, kedua Plan & `tools/island_*.py`, `generators/{Island,IslandFootHollow}.luau`). ID aset: [[Asset_Pipeline]].
 - **Permintaan user:** langsung dimodelkan tanpa menunggu persetujuan layout.
@@ -36,11 +44,4 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Isi:** benteng bertingkat 740 × 636, 4 menara meriam, 3 baterai, halaman Beacon bergerbang, pantai duel Bone Warden, 35 musuh Skeleton, 4 Man o' War diam untuk menilai jarak. Rincian: [[World_and_Enemies]] 2.
 - **Teruji (Play 1 pemain, PC):** 60 fps; semua titik isi terjangkau musuh; musuh halaman selatan mengejar.
 - **Belum:** penilaian user, Save Place, HP, 2+ pemain, semua script misi (menara & kapal menembak, meriam rebutan, hitung mundur, kapal kandas).
-
-## 2026-12-27 — Layout Polos Floodgate Valley (Tipe 3) & Konsep Pinewatch Fort
-- **Tipe:** denah + Config + script pintu air, tanpa model (baru: `Plans/FloodgateValleyPlan`, `FloodgatesConfig`, `Server/World/Floodgates`, `tools/{island_big,island_floodgate_valley}.py`; diubah: `IslandPlansConfig`, `WorldConfig`, `IslandContentConfig`, `ShowcaseService`, `Server/Design`).
-- **Permintaan user:** Floodgate Valley langsung dibuat greybox berukuran 740 × 636; ide baterai meriam diubah jadi benteng Skeleton. Rincian keduanya: [[World_and_Enemies]] 2.
-- **Isi:** desa terendam di tengah lembah, 2 pintu air besar, 2 pintu kecil, alun-alun Beacon, 35 musuh Drowned. Hanya di showcase.
-- **Teruji (Play 1 pemain, PC):** 60 fps; pintu besar lalu pintu kecil mengeringkan air di sisi barat dan timur; pemain tercebur kembali ke bibir; semua titik isi terjangkau musuh.
-- **Belum:** penilaian user, Save Place, HP, 2+ pemain, misi & UI, guard, Beacon terkunci.
 

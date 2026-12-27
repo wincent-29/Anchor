@@ -171,3 +171,13 @@ Bayar dengan **Gold** di tiang kuning: **tahan `E`** untuk menuang sedikit demi 
 - *(AI)* 400 HP per gerbang (4 Skeleton ± 15 detik). Gerbang hancur = terbuka sampai ditambal dengan `E`: 2 Wood per tingkat, 10 Wood dari hancur. Semua kru diberi tahu saat gerbang hancur.
 - *(AI)* Kru AI (nanti juga guard) menembus gerbang tertutup, supaya tidak tertinggal di luar.
 
+## 7. Captain's Wheel & Armada (permintaan user 2026-12-27, greybox)
+Supaya pemain bisa melepas kemudi untuk menembak & menambal. Angka: `ShipOrdersConfig`; algoritma: [[Dynamic_Algorithms]] A11.
+- **Roda:** setengah kemudi di atas Hotbar, hanya terlihat di atas kapal. Tahan (`C`, `R3`, atau ikon), geser kiri / kanan, lepas; lepas di tengah = batal. Saat tidak ditahan hanya ikon kecil + status (`Sailing 420 m`, `Fighting!`).
+  - **Kiri = `Sail to Mark`:** ke tanda kru di map (ketuk map untuk memasang, ketuk tandanya untuk menghapus; satu tanda untuk satu kru). Bisa tanpa kru AI, tetapi 80% kecepatan *(AI)*.
+  - **Kanan = `Combat`:** butuh minimal 1 kru AI di kapal (keputusan user: tidak bisa solo). Ia memegang kemudi, jadi tidak menembak atau menambal *(AI)*.
+  - Sisi yang sedang berjalan berubah jadi `Take Over`. Duduk di kemudi juga mengambil alih. Pilihan yang belum bisa dipakai redup beserta alasannya.
+- **Sail:** tetap berlayar walau diserang *(AI)*; merapat sampai haluan hampir menyentuh pantai, lalu tanda dihapus. Tidak masuk layer terkunci.
+- **Combat:** mencari musuh dalam 700 stud, menjaga sisi lambung ke arah musuh supaya meriam pemain bisa menembak, tidak mengejar lebih dari 1.400 stud dari tempat perintah diberikan, dan mundur di bawah 30% HP *(AI)*.
+- **Kapal sekutu:** maks 2, 700 HP, damage meriam 60% *(AI)*. Awaknya milik kapal itu dan tidak bisa dipindahkan (keputusan user). Di luar Combat mereka mengawal dan hanya membalas; saat Combat tiap kapal mengambil musuh berbeda, mengeroyok bila musuh kurang. Tenggelam = hilang untuk sesi itu.
+- **Cara mendapatkannya (usulan, menunggu user):** *(AI)* kapten dibuka permanen di Lobby (bawa 1 per pelayaran) + 1 tempat untuk sekutu cerita ([[Distress_Signal]] 3.4). Sekarang hanya lewat panel DEV atau `ShipOrdersConfig.Fleet.StartingFleet`.

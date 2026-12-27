@@ -126,6 +126,7 @@
   - **Selalu terlihat:** HP pemain, HP kapal, dan notifikasi penting.
   - **Kemudi:** ditambah bar kecepatan, minimap, dan map. **Meriam:** hanya HUD meriam. **Tambal & dorong kapal:** berlaku hanya selama tombolnya ditahan.
   - Kegiatan baru cukup 1 entri di `Config.GameHud.Activity.List`.
+- **Captain's Wheel (user 2026-12-27, greybox):** roda perintah kapal di atas Hotbar, rincian di [[Ship_and_Fortress]] 7. Tetap terlihat saat di kemudi.
 
 ## 2. Incapacitate, Mati & Action Menu Kru
 - **Alur Tumbang:**

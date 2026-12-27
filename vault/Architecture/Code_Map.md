@@ -109,6 +109,13 @@
 | Ukuran pohon beragam & bebas tabrakan (mesh asli) | `code/tools/tree_sizes.py` (`sebab` = alasan pohon tidak muat); sekali per pulau |
 | Data ↔ Part yang bisa digeser user | `src/design/{PlanParts,PlanDiff}`, penulis file `tools/design_plan.py` ([[Rojo_and_MCP_Workflow]] 5) |
 | Memperlambat kapal musuh di suatu tempat | `EnemyShipService:AddSpeedModifier` |
+| Rute laut memutari pulau & karang; seberapa dekat ke daratan | `Fleet/SeaRoute.find` / `.approach` / `.nearLand`, `Fleet/ShallowMap.distance` |
+| Mengemudikan kapal kru dari server | `ShipService:SetAutopilot(yaw, speed)` / `ClearAutopilot` / `PushOff`; sinyal `HelmTaken` |
+| Kapal sekutu | `FleetService:Add(captainId)` / `Clear` / `Count`; kapten baru = 1 entri `ShipOrdersConfig.Fleet.Captains` |
+| Sasaran baru untuk kapal musuh | `Enemies/ShipTargets.addSource` |
+| Animasi kapal tenggelam | `World/ShipSink.play` |
+| Tanda tujuan kru | `ShipOrderService:SetMark(posisi)` |
+| Sedang di atas kapal? | `ShipSimulation.isAboard` (bersama), `Client/ShipAboard.find()` |
 | Menyambung daratan baru ke dasar laut | `World/Seabed.addFoot(model, pivot, ukuran)`; kapal baru yang bertabrakan fisik: `.ignoreShip` |
 | Kamera sedang di bawah air | `OceanRenderer.isUnderwater()` |
 | Turun dari kursi di kapal bergerak | `World/SeatExit.leave`; lepas paksa: `.eject` |

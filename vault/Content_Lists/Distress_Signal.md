@@ -257,7 +257,7 @@ Urutan pengerjaan. Tiap baris bisa diuji sendiri.
 | `SC-20` | `Config/DistressSignalConfig` + `Text.DistressSignal` | Semua angka bagian 3 & teks bagian 2 | – |
 | `SC-21` | `Services/ChainQuestService` + `Quests/DistressSignal` | State bagian 2, `GridArrival`, banner, Attribute klien | `IslandQuestService` 2.5 bila sudah ada |
 | `SC-22` | `Quests/SailorTalk` | NPC greybox, dialog, Beacon redup → menyala | `SC-21`, `BeaconService:SetLocked` & Attribute `Signal` |
-| `SC-23` | `Services/AllyShipService` + `Enemies/ShipTargets` | Kapal sekutu 3.4 | Lihat jebakan 1 |
+| `SC-23` | `FleetService` + `Fleet/*` + `Enemies/ShipTargets` | Kapal sekutu 3.4. **Dasarnya sudah jalan (2026-12-27):** `Escort`, `Fight`, `Anchor`, tenggelam. **Belum:** `Siege`, `Crewed` / `Take Helm`, pemicu cerita | Lihat jebakan 1 |
 | `SC-24` | `World/VillageWalls` | Darah 3 lapis, gerbang, jumlah warga 3.1 | `Barriers` |
 | `SC-25` | `Quests/HavenbrookBattle` | Pasukan 3.2, armada 3.3, menang / kalah, hadiah | `SC-23`, `SC-24`, `EnemyService` opsi `Mission` + sinyal `Died` |
 | `SC-26` | `Quests/RedtideAssault` | Menara menembak, gerbang, laksamana, armada | `SC-23`, menara meriam (sama dengan Pinewatch Fort: jadikan modul bersama) |

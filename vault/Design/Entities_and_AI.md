@@ -76,7 +76,7 @@ Kedua sistem ini **terpisah sepenuhnya** (beda ModuleScript, beda perilaku AI, b
 - HUD juga punya satu tombol **`All Aboard`** untuk memanggil semua AI kembali ke kapal sekaligus.
 - Menu yang sama punya `Open Bag` (tas AI, panel slot yang sama dengan Barrel) dan `Feed` (1 Food dari Backpack). Saat pemain berdiri dekat, AI yang sedang berkeliling berhenti sebentar supaya tidak kabur saat menunya dibuka *(AI)*.
 - **Isi ulang *(AI)*:** AI berjalan ke Barrel saat tasnya menipis dan menyisakan sedikit stok untuk pemain (`Supply.Items.Keep`). Bila stok habis, AI berkata `"We need Wood!"`. AI hanya menyetor hasil loot-nya sendiri; barang pemberian pemain tetap di tasnya. Saat AI mati, isi tas kembali ke Barrel.
-- AI **tidak** mengemudi, menggali, mengambil peta, menyalakan Beacon, atau memilih tujuan. Keputusan besar tetap milik pemain.
+- AI **tidak** menggali, mengambil peta, menyalakan Beacon, atau memilih tujuan. Keputusan besar tetap milik pemain. AI boleh memegang kemudi hanya atas perintah Captain's Wheel (user 2026-12-27, [[Ship_and_Fortress]] 7); selama itu ia tidak ikut turun ke darat.
 
 **Otak AI (skor prioritas, dinilai ulang ±4× per detik) *(AI)*:**
 1. **Bertahan hidup:** HP di bawah ambang → mundur ke dekat pemain atau kapal.

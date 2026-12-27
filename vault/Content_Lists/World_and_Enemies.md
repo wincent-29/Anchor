@@ -127,8 +127,8 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | `T2_Harbor` | **Abandoned Harbor** | Tropis Cerah · kapal andalan Drowned di dermaga (user 2026-12-26) | **Broken Monolith:** monolith di alun-alun batu (`Harbor Square`) padam. Nyalakan ulang, lalu jaga selagi musuh datang dari air dan sela gudang. **Setelah itu kru bebas pergi** (user) | 1 guard (user): Harbormaster di kantornya, langsung bisa diajak. Pengganti guard kedua = side quest kapal (rincian di bawah tabel) | `[/]` 370 × 318; model rev 1 **terpasang di Main Game** (2026-12-26, 138 ribu segitiga), menunggu penilaian user & Save Place |
 | `T2_ShipbreakerYard` | **Shipbreaker Yard** | Hutan Berkabut · kapal setengah dibongkar | **Broken Monolith:** monolith berdiri di tengah galangan yang terbuka ke banyak arah. Musuh datang dari kabut di antara rangka kapal | Tukang kapal di bengkelnya, satu-satunya guard di sini (user 2026-12-24); misi & susunan musuh: [[Island_Quests]] 3 | `[/]` 370 × 318, ukuran disetujui; model rev 3 "galangan tersembunyi" terpasang (2026-12-25: Lookout Hill 16,8, Gull Rock 15,4, Broken Tooth 15,4), menunggu penilaian user; script: [[Design_Backlog]] `SC-*` |
 | `T2_Outpost` | **Raider Outpost** | Pine Forest · menara kayu | **Missing Gem:** Gem disimpan di markas utama yang dijaga Kapten. Rebut, lalu bawa ke monolith di luar markas | 2 guard, jadi keduanya lewat quest: pengintai di kurungan bawah menara dan murid pandai besi (rincian di bawah tabel) | `[/]` 370 × 318; alur, 2 guard, & quest disetujui user; model terpasang (2026-12-24), menunggu penilaian user; script: [[Design_Backlog]] `SC-09`–`SC-15` |
-| `T2_SmugglersDen` | **Smuggler's Den** | Ngarai Hijau · rumah di mulut gua | **Missing Gem:** Gem ada di gudang rahasia di dasar gua. Masuk lewat pintu rahasia di rumah **atau** gua laut | Mantan penyelundup, memberi petunjuk pintu rahasia | `[ ] Draft` |
-| `T2_SunkenRuins` | **Sunken Ruins** | **Tema belum dipilih** (Bog dibatalkan, user 2026-12-24) · gerbang batu miring | **Flame Carrier:** kuil api di reruntuhan yang setengah tenggelam. Bawa lentera melewati jalan batu di antara genangan | Penjelajah yang berteduh di kuil | `[ ] Draft` |
+| `T2_SmugglersDen` | **Smuggler's Den** | Ngarai Hijau · lambung kapal melintang di atas ngarai sebagai jembatan | **Missing Gem:** Gem di gudang ujung ngarai, monolith di luar. Tiga jalan masuk: dasar sungai, jalan tebing, jembatan kapal (rincian di bawah tabel) | 1 guard: mantan penyelundup, langsung bisa diajak | `[/]` Ide disetujui user 2026-12-27; berikutnya kartu alur & layout polos |
+| `T2_SailorsRest` | **Sailor's Rest** (ganti Sunken Ruins) | Hutan Berkabut · haluan kapal raksasa ditancapkan tegak sebagai tugu | **Flame Carrier:** ambil lentera di rumah api, bawa ke monolith lewat jalan makam yang melingkari bukit (rincian di bawah tabel) | 1 guard: Gravekeeper, langsung bisa diajak | `[/]` Ide disetujui user 2026-12-27; berikutnya kartu alur & layout polos |
 | `T2_Lighthouse` | **Lighthouse Point** | Birch Meadow · mercusuar mati | **Flame Carrier:** kuil api di satu ujung pulau, monolith di ujung seberangnya (user 2026-12-24). Bawa lentera melewati bukit mercusuar | 2 guard (user 2026-12-24), jadi keduanya lewat quest: penjaga mercusuar & penjaga lonceng (rincian di bawah tabel) | `[/]` 370 × 318; model rev 3 "tebing & lorong" terpasang (2026-12-25), menunggu penilaian user; rincian di bawah tabel; script: [[Design_Backlog]] `SC-16`–`SC-18` |
 
 | Nama | Barrel | Crate | Pohon buah | Total | Tool (titik) | X | Musuh yang sudah ada *(AI)* | Musuh misi, solo *(AI)* |
@@ -136,8 +136,8 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | **Abandoned Harbor** | **4** | 6 | 2 | 12 | 0–3 (8) | 2–3 | Banyak **Drowned** (user 2026-12-26). *(AI)* **29** titik: 18 di dermaga, 10 di kapal, 1 kapten `Tide Warden` di kabin | ±15 |
 | **Shipbreaker Yard** | **5** | 7 | 0 | 12 | 0–3 (8) | 2–3 | Ditentukan user setelah musuhnya jadi (2026-12-24); 25 titik disiapkan | ±15 |
 | **Raider Outpost** | **5** | 5 | 1 | 11 | 0–3 (8) | 2–3 | **28** Pirate: 19 M (termasuk Kapten), 9 R; 16 di markas utama, separuhnya subspesies sedang | – |
-| **Smuggler's Den** | **5** | 8 | 0 | 13 | 0–3 (8) | 2–3 | **26** Pirate: 18 M, 8 R; 14 di dalam gua, separuhnya subspesies sedang | – |
-| **Sunken Ruins** | **4** | 4 | 3 | 11 | 0–3 (8) | 2–3 | **14**: 8 Skeleton (6 M, 2 R), 6 Drowned (5 M, 1 R) | ±10 |
+| **Smuggler's Den** | **5** | 8 | 0 | 13 | 0–3 (8) | 2–3 | **26** Pirate: 18 M, 8 R; 14 di bagian dalam ngarai, separuhnya subspesies sedang | – |
+| **Sailor's Rest** | **4** | 4 | 3 | 11 | 0–3 (8) | 2–3 | **14** Skeleton: 11 M, 3 R | ±10 |
 | **Lighthouse Point** | **4** | 5 | 0 | 9 | 0–3 (8) | 2–3 | **14**: 8 Skeleton (6 M, 2 R), 6 Drowned (5 M, 1 R); letak: Beacon Point 3, Fire Shrine 5, Boathouse 3, Oil House 3 | ±10 |
 
 - **Alur per pulau** (Kenal → Uji → Puncak → Lega) versi lama dihapus karena misinya berubah. Dibuat ulang lewat kartu alur [[Island_SOP]] 6.3 sebelum denah.
@@ -146,7 +146,35 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
   - **Kapal *(AI)*:** 2 lubang muat setinggi dermaga, jalan kedua lewat panggung muat ke geladak. Isi: gudang curian, sarang Drowned, geladak utama, kabin kapten. 7 titik loot.
   - **Warna sebagai cerita *(AI)*:** hijau kelabu = milik Drowned; cokelat & merah = hasil curian.
 - **Shipbreaker Yard** pindah dari Raiders ke The Fog *(AI)*, supaya musuh misinya keluar dari kabut.
-- **Tema Bog hanya untuk Mossy Hollow** (user 2026-12-24): model buatan kita belum bisa menangkap suasananya dengan akurat, jadi jangan dipakai di pulau lain. Sunken Ruins perlu tema baru. `MistForest` tetap untuk Old Campsite & Shipbreaker Yard.
+- **Tema Bog hanya untuk Mossy Hollow** (user 2026-12-24): model buatan kita belum bisa menangkap suasananya dengan akurat, jadi jangan dipakai di pulau lain. `MistForest` untuk Old Campsite, Shipbreaker Yard, & Sailor's Rest (user 2026-12-27).
+
+#### Sailor's Rest (ide disetujui user 2026-12-27; rincian *(AI)*)
+> **Ide utama:** makam pelaut di bukit berkabut, dan penghuninya bangun saat apinya dibawa pergi.
+
+- **Cerita:** rumah api menyimpan api peringatan untuk pelaut yang hilang di laut. Nisannya jangkar, kemudi, dan patung haluan, **tanpa simbol agama**.
+- **Bentuk:** jalan makam melingkari bukit dengan beberapa jalan potong. Beda dari Lighthouse Point yang menyeberang lurus. Musuh misi keluar dari kabut di antara nisan.
+- **Faksi:** The Fog, semuanya Skeleton.
+- **Side quest opsional "Restless Captains" (dari Gravekeeper, tidak menyentuh monolith):** 2 dari 6 makam menyala, diundi tiap kunjungan. Kalahkan Skeleton d2 di tiap makam, loot langsung keluar; lalu Fog Captain (d3) bangkit di tugu.
+- **Atmosfer (user 2026-12-27):** dicatat sebagai pilihan bila nanti mau diubah jadi **gelap mencekam**. Awalnya memakai suasana Hutan Berkabut biasa. Bahan untuk versi gelapnya *(AI)*:
+
+| Bagian | Versi gelap mencekam |
+| :--- | :--- |
+| Cahaya | Senja menuju malam, bulan pucat, bayangan biru kelabu |
+| Kabut | Lebih pekat dan rendah di antara nisan; tugu tetap menembus kabut dari laut |
+| Sumber terang | Hanya lentera, api rumah api, dan makam yang menyala (warna Beacon), jadi pembawa lentera benar-benar jadi penerang |
+| Suara | Angin pelan, kayu berderit, lonceng jauh; musik menipis |
+| Batas | Ramah anak: tanpa darah, mayat, atau kejutan mendadak. Musuh, jalan, & Beacon tetap terbaca di HP |
+| Teknis | Suasana per pulau belum ada kodenya: `Lighting.Atmosphere` sekarang satu untuk seluruh pandangan (`FogController`). Perlu transisi halus di klien saat masuk & keluar pulau, angkanya di Config |
+
+#### Smuggler's Den (ide disetujui user 2026-12-27; rincian *(AI)*)
+> **Ide utama:** markas penyelundup yang menempel di dua sisi ngarai, direbut bagian demi bagian.
+
+- **Perubahan dari draft lama:** gua gelap & pintu rahasia dihapus, karena sempit untuk kamera HP dan hanya seru sekali.
+- **Bentuk:** memanjang mengikuti ngarai berhutan. Beda dari Raider Outpost yang dikepung dari segala arah. Kedua ujung & sisi pulau tetap terbuka dan menarik.
+- **Tiga jalan masuk:** dasar sungai (lapang), jalan tebing, jembatan lambung kapal. **Jalurnya bersebelahan, bukan bertumpuk**, karena AI musuh belum membedakan lantai ([[Island_SOP]] 6.5).
+- **Side quest opsional "Double Cross" (dari mantan penyelundup, tidak menyentuh monolith):** rebut 3 gudang mantan rekannya, urutan bebas. Tiap gudang langsung memberi loot; yang terakhir direbut selalu dijaga bosnya (d3).
+
+**Cadangan ide Tipe 2 *(AI, 2026-12-27)*:** Sunken Fort (benteng miring di laguna tropis, Flame Carrier; airnya dekat dengan Abandoned Harbor).
 #### Lighthouse Point: Kartu Alur (rev 3, 2026-12-25, menunggu penilaian user)
 > **Arahan user:** 2 guard dengan misi menyalakan mercusuar memakai Eternal Flame; mercusuarnya bisa dinaiki; warna Eternal Flame = warna Beacon; monolith dan api di dua ujung yang berseberangan; tengah pulau diisi lonceng. Selebihnya *(AI)*.
 
@@ -272,7 +300,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 - **Satu pulau = satu faksi** (keputusan user). Pulau The Fog boleh mencampur Skeleton dan Drowned.
 - *(AI)* **Beacon menyala → musuh The Fog di pulau itu tidak muncul lagi**, jadi pemain melihat dunianya pulih.
 - *(AI)* Pembagian pulau (jumlah & role tiap pulau: bagian 2):
-  - **The Fog:** Amber Meadow, Mossy Hollow, Verdant Gorge, Sunken Ruins, Abandoned Harbor, Lighthouse Point, Shipbreaker Yard, Forgotten Temple, Pirate King's Tomb, Final Island.
+  - **The Fog:** Amber Meadow, Mossy Hollow, Verdant Gorge, Sailor's Rest, Abandoned Harbor, Lighthouse Point, Shipbreaker Yard, Forgotten Temple, Pirate King's Tomb, Final Island.
   - **Raiders:** Three Palms, Misty Pines, Old Campsite, Raider Outpost, Smuggler's Den, Village Under Siege, Prison Rock, seluruh `LostConvoy`.
 
 ### 4.2 Musuh Darat (3 spesies × 3 subspesies × 2 role = 18)

@@ -5,6 +5,13 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-27 — Floodgate Valley & Pinewatch Fort Bermodel di Main Game (Rev 1)
+- **Tipe:** model 3D + Config + kode kecil (baru: `Island{,Foot}{FloodgateValley,PinewatchFort}.{blend,glb}`, `Plans/*{Bulge,Coast}`, `source/{town_kit,zfinish,bulge_trim,island_extra_*}.py`; diubah: `World/Floodgates`, `FloodgatesConfig`, `IslandPlansConfig`, kedua Plan & `tools/island_*.py`, `generators/{Island,IslandFootHollow}.luau`). ID aset: [[Asset_Pipeline]].
+- **Permintaan user:** langsung dimodelkan tanpa menunggu persetujuan layout.
+- **Isi:** Floodgate 251.996 segitiga / 168 mesh; Pinewatch 216.284 / 172. Pintu air & roda ikut bergerak, air terjun berpartikel. 50 nisan batu polos di Pinewatch. Petak ladang yang menggantung di atas tanjakan diperbaiki.
+- **Teruji (Blender):** 0 permukaan bertumpuk, pemeriksa lubang lolos. **Teruji (Play 1 pemain, PC):** 60 fps; semua titik isi terjangkau musuh; pintu besar & kecil sisi barat mengeringkan desa lalu alun-alun; musuh mengejar.
+- **Belum:** penilaian user, Save Place, HP, 2+ pemain, sisi timur sesudah bermodel, semua script misi; gerbang & meriam Pinewatch belum bisa dipakai. Gambar `References/Images` tidak bisa dibuka (izin), jadi hanya catatannya yang dipakai.
+
 ## 2026-12-27 — Chained Island Rev 2: Benteng Redtide, Pinus Signal Cove, & Dua Wujud Havenbrook
 - **Tipe:** denah + Config + kode kecil, tanpa model & quest (baru: `World/IslandDress`, `Plans/Havenbrook{Ruin,Rebuilt}Plan`; diubah: `IslandLayout`, `PropFactory`, `DevService`, `DevPanelController`, `IslandPlansConfig`, ketiga `tools/island_*.py` & Plan-nya).
 - **Keputusan user:** palem hanya di pulau 2; Vulkanik tidak dipakai; pulau 3 = satu benteng besar berdermaga dengan menara yang menembak terus dan hanya bisa dihancurkan meriam; pulau 2 punya wujud rusak & dibangun lagi beserta NPC warga.
@@ -35,11 +42,4 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Isi:** desa terendam di tengah lembah, 2 pintu air besar, 2 pintu kecil, alun-alun Beacon, 35 musuh Drowned. Hanya di showcase.
 - **Teruji (Play 1 pemain, PC):** 60 fps; pintu besar lalu pintu kecil mengeringkan air di sisi barat dan timur; pemain tercebur kembali ke bibir; semua titik isi terjangkau musuh.
 - **Belum:** penilaian user, Save Place, HP, 2+ pemain, misi & UI, guard, Beacon terkunci.
-
-## 2026-12-27 — Timberfall Chute Diperkecil & Bermodel di Main Game (Rev 1)
-- **Tipe:** denah ulang + model 3D + Config (baru: `Island{,Foot}TimberfallChute.{blend,glb}`, `RedwoodForest.{blend,glb}`, `Plans/TimberfallChute{Bulge,Coast}`, `source/{island_extra_TimberfallChute,redwood_forest,redwood_forest_tex}.py`; diubah: `TimberfallChutePlan`, `IslandPlansConfig`, `WorldConfig`, `Server/Design`, `generators/{Island,ThemePlants,IslandFootHollow}.luau`, `source/{island_model,island_foot_hollow,body_check,see_through,zfight}.py`). ID aset: [[Asset_Pipeline]].
-- **Permintaan user:** 1480 × 1272 kebesaran → **740 × 636** (4x luas Tipe 2), langsung dimodelkan tanpa menunggu persetujuan layout.
-- **Isi:** 854 balok; 17 redwood raksasa, 28 tinggi, 34 muda; 3 menara derek, sangkar Beacon, 3 gerbang barikade, penggergajian & rumah Bram, menara Mira, lapak di tunggul raksasa, batang berongga, 4 kabel. 184.964 segitiga / 199 mesh. Muat di sel peta, `HexRadius` tetap 960.
-- **Teruji (Blender):** 0 permukaan bertumpuk, pemeriksa lubang lolos. **Teruji (Play 1 pemain, PC):** 60 fps dari 4 sudut, 35 musuh, jalur musuh dari pantai utara sampai ke pedagang, papan peta, 8 titik X, pasak terakhir, dan peti legendary.
-- **Sisa:** `body_check` 804 kelompok sentuhan & 473 kaki terbenam dari 630 ribu titik pijak (umumnya 1–2 stud, terdalam di celah tebing); Beacon terlihat dari 9 dari 12 arah laut; atap Bram & menara Mira tidak terjangkau musuh (disengaja). **Belum:** penilaian user, Save Place, HP, kapal bersandar, semua script quest (barikade & pasak masih bisa ditembus, jadi hanya di showcase).
 

@@ -133,6 +133,9 @@ Pembanding: Fortress 200 × 200. Pelat tepi air menjorok paling jauh ±20 stud d
 - **Pulau besar berikutnya:** pakai `tools/island_big.py` (kelas `Big` bersama); contoh `tools/island_floodgate_valley.py`.
 - **Pantai bebas bentuk untuk pulau kecil:** `I.beach(.42)` (Tipe 1) atau `I.beach(.6)` (Tipe 2), dan `I.meadow(..., .6)`. Contoh: `island_signal_cove.py`, `island_redtide_hold.py`.
 - **Menguji tembok di mode Edit:** sesudah `push`, mesin jalur bisa masih memakai peta lama dan melaporkan gerbang tertutup sebagai tembus. Geser daun gerbangnya lalu kembalikan, tunggu 3 detik, uji lagi.
+- **Pulau berbangunan:** pakai `source/town_kit.py`. Isi `MINE` (= `Core.Hidden`), `CLEAR`, `SOLO` (awalan mesh yang nanti digerakkan script), lalu daftar `FINISH`. `tidy` menggeser papan bertumpuk, `prune` membuang sulur ganda, `SEALED` mengisi ruang padat bagi pemeriksa lubang. Sisa titik diselesaikan `source/zfinish.py`. Periksa + ekspor ±5 menit per pulau di latar; `KEEP=<berkas>` menyimpan hasil perapian dan `RESUME=<berkas>` melanjutkannya tanpa mengulang. `source/bulge_trim.py` membuang `Bulge` yang menggantung menurut laporan `body_check`.
+- **Dua ruas tembok yang bersentuhan wajib beda tebal** (`wall_level`), kalau tidak kulitnya sebidang.
+- **Teras yang beda tinggi `< 0,13`** disatukan jadi satu lembar rumput (`lawns`).
 - **Gerbang terkunci** diperiksa `locked()`: tanpa celah lompat selama barikade berdiri. Sisi tanjakannya batu tinggi, bukan bukit `flank()` yang bisa dipanjat.
 
 ## 5. Showcase Bawah Laut

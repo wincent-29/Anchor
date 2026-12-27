@@ -21,6 +21,7 @@ local ANCHOR_CENTERS = {
 	T2_Outpost = Vector3.new(0, -0.59, -0.293),
 	T2_Lighthouse = Vector3.new(0, -0.59, 0),
 	T2_Harbor = Vector3.new(-9.315, -0.59, -7.675),
+	T2_SailorsRest = Vector3.new(0, -0.59, 0.448),
 	T3_CorsairsHollow = Vector3.new(-13.292, -0.59, 2.577),
 }
 
@@ -55,6 +56,14 @@ local SHIPBREAKER = table.clone(MISTY_FOREST) :: any
 SHIPBREAKER.Hull = { 115498328995728, 129307630817672, 93618611629057, Color3.fromRGB(153, 148, 140) }
 SHIPBREAKER.Wood = { 91833775971644, 129307630817672, 93618611629057, Color3.fromRGB(184, 184, 173) }
 SHIPBREAKER.Metal = { 83976892562476, 132283017273721, 89475162174147 }
+-- Hutan Berkabut + tugu haluan kapal, nisan, dan batu potong berlumut Sailor's Rest
+local SAILORS_REST = table.clone(MISTY_FOREST) :: any
+SAILORS_REST.Hull = { 115498328995728, 129307630817672, 93618611629057, Color3.fromRGB(204, 194, 179) }
+SAILORS_REST.Wood = { 91833775971644, 129307630817672, 93618611629057, Color3.fromRGB(179, 176, 166) }
+SAILORS_REST.Metal = { 83976892562476, 132283017273721, 89475162174147 }
+SAILORS_REST.Canvas = { 138852876533107, 89139362194766, 70922601298277, Color3.fromRGB(199, 204, 209) }
+SAILORS_REST.Stone = { 74412221876109, 130460157238761, 76207623297561, Color3.fromRGB(204, 212, 209) }
+SAILORS_REST.Soil = { 107473163571743, 85268349853635, 118798683037709, Color3.fromRGB(117, 102, 84) }
 -- Pine Forest: batu abu netral (tint biru dari Blender jadi biru tua di cahaya game), rumput hijau dingin; Bark = ranting sarang camar
 local PINE_FOREST = {
 	Rock = { 100250709840703, 94969937811970, 114637141570340, Color3.fromRGB(222, 222, 228) },
@@ -114,6 +123,7 @@ local THEMES = {
 	T2_Harbor = HARBOR,
 	T3_CorsairsHollow = HOLLOW,
 	T2_ShipbreakerYard = SHIPBREAKER,
+	T2_SailorsRest = SAILORS_REST,
 	T1_MossyHollow = BOG,
 	T1_OldCampsite = MISTY_FOREST,
 	T1_VerdantGorge = { -- Ngarai Hijau: tebing pucat; Water = tekstur laut, GorgeLeaf = daun set GorgeForest
@@ -176,6 +186,11 @@ local LIGHTS = {
 		{ 86, 5, 44, 13 },
 		{ 116, 6, 42, 13 },
 	},
+	T2_SailorsRest = {
+		{ -51, 14.7, 104.7 }, -- rumah api
+		{ -33, 14.7, 119.3 },
+		{ -143.7, 10.8, 16.5 }, -- depan rumah penjaga makam
+	},
 	T2_Lighthouse = {
 		{ -61.6, 11.4, 11.9 }, -- tungku pondok penjaga
 		{ -4, 12.6, -0.6 }, -- lorong di bawah bukit
@@ -197,7 +212,10 @@ local GLOWING = {
 	Core = Color3.fromRGB(38, 140, 190),
 }
 local LIGHT_COLORS = { T2_Harbor = Color3.fromRGB(90, 200, 255) } -- yang tidak ditulis memakai LIGHT.Color
-local FIRES = { T2_Lighthouse = { { 119.6, 12.2, 98.6 } } }
+local FIRES = {
+	T2_Lighthouse = { { 119.6, 12.2, 98.6 } },
+	T2_SailorsRest = { { -42, 8.5, 112 } }, -- tungku peringatan dua sisi di rumah api
+}
 local CUTOUT = { Fronds = true, Foliage = true, GorgeLeaf = true, BogLeaf = true } -- daun: dua sisi & beralpha
 for material, maps in THEMES[PREFAB] or {} do
 	TEXTURES[material] = maps

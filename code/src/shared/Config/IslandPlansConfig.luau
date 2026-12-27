@@ -121,6 +121,7 @@ return {
 		T1_Palms = require(script.Parent.Plans.ThreePalmsBulge),
 		T1_VerdantGorge = require(script.Parent.Plans.VerdantGorgeBulge),
 		T2_Lighthouse = require(script.Parent.Plans.LighthousePointBulge),
+		T2_SailorsRest = require(script.Parent.Plans.SailorsRestBulge),
 		T2_ShipbreakerYard = require(script.Parent.Plans.ShipbreakerYardBulge),
 	} :: { [string]: { { Size: Vector3, Position: Vector3, Yaw: number } } },
 	-- Garis pantainya untuk buih (Client/Shore/ShoreFoam): satu daftar per lingkaran.
@@ -244,6 +245,7 @@ return {
 	CliffFrom = {
 		T2_ShipbreakerYard = 5.6,
 		T2_Lighthouse = 13,
+		T2_SailorsRest = 7.4,
 		T3_CorsairsHollow = 17,
 	} :: { [string]: number },
 	-- Setelah model pulau terpasang: balok menjadi kolisi tak terlihat + inti yang lebih kecil di dalam mesh (PlanCore).
@@ -349,6 +351,10 @@ return {
 			ShipStair = true,
 			ShipProp = true,
 			Prop = true, -- kotak pas tiap benda (kemudi, peti, meriam, tiang), diukur dari mesh-nya
+			-- Sailor's Rest (source/island_extra_SailorsRest.py)
+			GraveMarker = true,
+			GraveArm = true,
+			GraveMound = true,
 		} :: { [string]: boolean },
 	},
 	-- Balok ber-Tone "Grass" setebal > MinHeight dibangun sebagai batu + pelat rumput menjorok.

@@ -532,6 +532,13 @@ local HANDLERS: { [string]: ActionServer.Handler } = {
 		FleetService:Clear()
 		return true, nil
 	end,
+	AllyHealth = function(_, ratio)
+		if not Guard.isFiniteNumber(ratio) then
+			return false, "Invalid"
+		end
+		FleetService:SetHealthRatio(math.clamp(ratio, 0.01, 1))
+		return FleetService:Count() > 0, "NoAlly"
+	end,
 	SinkAlly = function()
 		return FleetService:SinkOne(), "NoAlly"
 	end,

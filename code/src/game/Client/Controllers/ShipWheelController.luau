@@ -217,7 +217,10 @@ local function bindInput()
 end
 
 local function onNotify(data: any)
-	if type(data) ~= "table" or data.Type ~= "ShipOrder" then
+	if type(data) == "table" and data.Type == "FleetRepair" then
+		Feed.push(if data.Event == "Done" then OrderText.FleetRepaired else Text.Errors.NotEnoughGold)
+		return
+	elseif type(data) ~= "table" or data.Type ~= "ShipOrder" then
 		return
 	end
 	local name = data.Name

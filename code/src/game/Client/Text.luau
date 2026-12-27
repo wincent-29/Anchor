@@ -106,6 +106,7 @@ return {
 		CrewRevived = "%s revived %s!",
 	},
 	ShipOrders = {
+		FleetRepaired = "The fleet is shipshape again!",
 		Sail = "Sail to Mark",
 		Combat = "Combat",
 		TakeOver = "Take Over",

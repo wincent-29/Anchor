@@ -118,6 +118,24 @@ return {
 	EnemyTargeting = { Keep = 80, Crowded = 250, MaxShare = 0.6 }, -- paling banyak 60% mengincar kapal yang sama
 
 	-- Kapal sekutu. Awaknya tetap di kapal mereka sendiri.
+	-- Perbaikan kapal sekutu di dermaga Fortress, dibayar Gold (FleetRepairService). Di laut HP sekutu tidak pulih.
+	FleetRepair = {
+		GoldPerHealth = 0.1, -- 700 HP = 70 Gold
+		GoldPerPour = 5,
+		PourInterval = 0.12, -- dtk antar tuangan selama tombol ditahan
+		Radius = 450, -- sekutu harus sedekat ini dari dermaga (studs)
+		CalmSeconds = 10, -- dtk sejak terakhir bertarung / tertembak
+		RefreshInterval = 0.5,
+		Post = {
+			Position = Vector3.new(-5, 6, -138), -- tepi jetty, seberang kapal (dunia)
+			Size = Vector3.new(1.5, 4, 1.5),
+			Color = Color3.fromRGB(80, 170, 200),
+			ActivationDistance = 8,
+			LabelDistance = 90,
+			LabelWidth = 18, -- muat satu baris nama kapten + HP
+		},
+	},
+
 	Fleet = {
 		StartingFleet = {} :: { string }, -- kunci Captains yang langsung ikut; kosong = lewat panel DEV sampai unlock Lobby ada
 		MaxShips = 2,
@@ -170,8 +188,6 @@ return {
 		SpawnDistances = { 130, 190, 260 } :: { number },
 		RetreatHealthRatio = 0.25,
 		ReturnHealthRatio = 0.6,
-		RegenDelay = 10, -- dtk sejak terakhir bertarung
-		FullRegenSeconds = 60,
 
 		-- Greybox awak: berdiri di dek, tidak bisa turun. Titik pertama = juru mudi.
 		CrewSpots = { Vector3.new(0, 3.5, 11), Vector3.new(-2, 3.5, 5), Vector3.new(2, 3.5, 5) },

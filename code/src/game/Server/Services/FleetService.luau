@@ -33,6 +33,15 @@ local FLOAT_Y = Config.World.SeaLevel + Config.Ships.Physics.FloatOffset
 
 type Ally = { CaptainId: string, Ship: ShipBrain.Ship, Slot: number, HurtAt: number, FightAt: number, Fleeing: boolean }
 
+export type Status = {
+	CaptainId: string,
+	DisplayName: string,
+	Health: number,
+	MaxHealth: number,
+	Near: boolean, -- cukup dekat dari dermaga
+	Busy: boolean, -- baru saja bertarung
+}
+
 local FleetService = {}
 
 local changedEvent = Instance.new("BindableEvent")
@@ -240,18 +249,10 @@ local function catchUp(ally: Ally, leader: ShipBrain.Ship): boolean
 	return false
 end
 
-local function heal(ally: Ally, now: number, dt: number)
-	local ship = ally.Ship
-	local ratio = ship.Health / ship.MaxHealth
-	if ally.Fleeing then
-		ally.Fleeing = ratio < FleetConfig.ReturnHealthRatio
-	else
-		ally.Fleeing = ratio < FleetConfig.RetreatHealthRatio
-	end
-	if ratio < 1 and now - math.max(ally.HurtAt, ally.FightAt) >= FleetConfig.RegenDelay then
-		ship.Health = math.min(ship.Health + ship.MaxHealth * dt / FleetConfig.FullRegenSeconds, ship.MaxHealth)
-		ship.Model:SetAttribute("Health", math.ceil(ship.Health))
-	end
+-- Rusak berat: berhenti bertarung dan hanya mengawal sampai diperbaiki di Fortress (FleetRepairService).
+local function checkDamage(ally: Ally)
+	local ratio = ally.Ship.Health / ally.Ship.MaxHealth
+	ally.Fleeing = ratio < (if ally.Fleeing then FleetConfig.ReturnHealthRatio else FleetConfig.RetreatHealthRatio)
 end
 
 local function thinkAlly(ally: Ally, leader: ShipBrain.Ship, context: ShipBrain.Context, now: number)
@@ -269,7 +270,7 @@ local function thinkAlly(ally: Ally, leader: ShipBrain.Ship, context: ShipBrain.
 	end
 end
 
-local function think(now: number, dt: number)
+local function think(now: number)
 	local leader = readFlagship()
 	if not leader then
 		return
@@ -283,7 +284,7 @@ local function think(now: number, dt: number)
 		leader.Target, leader.Chasing = nil, false
 	end
 	for _, ally in allies do
-		heal(ally, now, dt)
+		checkDamage(ally)
 		table.insert(ships, ally.Ship)
 		local near = Flat.distance(ally.Ship.Hull.Position, leader.Hull.Position) <= FleetConfig.FightLeash
 		if near and not ally.Fleeing then
@@ -444,6 +445,41 @@ function FleetService:SinkOne(): boolean
 	return ally ~= nil
 end
 
+-- Keadaan tiap kapal sekutu untuk perbaikan di `center`.
+function FleetService:GetStatus(center: Vector3, radius: number): { Status }
+	local list: { Status } = {}
+	local calm = OrdersConfig.FleetRepair.CalmSeconds
+	for _, ally in allies do
+		table.insert(list, {
+			CaptainId = ally.CaptainId,
+			DisplayName = FleetConfig.Captains[ally.CaptainId].DisplayName,
+			Health = ally.Ship.Health,
+			MaxHealth = ally.Ship.MaxHealth,
+			Near = Flat.distance(ally.Ship.Hull.Position, center) <= radius,
+			Busy = os.clock() - math.max(ally.HurtAt, ally.FightAt) < calm,
+		})
+	end
+	return list
+end
+
+function FleetService:Repair(captainId: string, amount: number)
+	for _, ally in allies do
+		if ally.CaptainId == captainId then
+			local ship = ally.Ship
+			ship.Health = math.min(ship.Health + amount, ship.MaxHealth)
+			ship.Model:SetAttribute("Health", math.ceil(ship.Health))
+		end
+	end
+end
+
+-- Alat uji: HP semua sekutu jadi sekian bagian.
+function FleetService:SetHealthRatio(ratio: number)
+	for _, ally in allies do
+		ally.Ship.Health = ally.Ship.MaxHealth * ratio
+		ally.Ship.Model:SetAttribute("Health", math.ceil(ally.Ship.Health))
+	end
+end
+
 function FleetService:Count(): number
 	return #allies
 end
@@ -527,9 +563,8 @@ function FleetService:Start()
 		end
 		clock += dt
 		if clock >= OrdersConfig.ThinkInterval then
-			local elapsed = clock
 			clock = 0
-			Safe.call("Fleet", think, os.clock(), elapsed)
+			Safe.call("Fleet", think, os.clock())
 		end
 	end)
 	for _, captainId in FleetConfig.StartingFleet do

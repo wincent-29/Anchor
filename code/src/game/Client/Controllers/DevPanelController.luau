@@ -493,7 +493,8 @@ local function buildFleet()
 	subheader("Hold C on the ship: left = Sail, right = Combat")
 	row({ command("Fleet Battle Test", "FleetBattle") })
 	row({ command("+ Ally Ship", "AddAlly"), command("Clear Allies", "ClearAllies") })
-	row({ command("Mark Next Island", "MarkNextIsland"), command("Sink an Ally", "SinkAlly") })
+	row({ command("Mark Next Island", "MarkNextIsland"), command("Ally HP 20%", "AllyHealth", 0.2) })
+	row({ command("Sink an Ally", "SinkAlly") })
 end
 
 local function buildShip()

@@ -7,13 +7,13 @@
 -- Pesan: GameNotify { Type = "FortDenied", Error } dan { Type = "FortBuilt", Build, Level }.
 
 local CollectionService = game:GetService("CollectionService")
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local ConfigTypes = require(ReplicatedStorage.Shared.Config.FortBuildsConfig)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
+local GoldPour = require(script.Parent.Parent.GoldPour)
 local Interaction = require(script.Parent.Parent.Interaction)
 local CrewTraining = require(script.Parent.Parent.Fort.CrewTraining)
 local BuildArea = require(script.Parent.Parent.World.BuildArea)
@@ -53,7 +53,6 @@ local FortBuildService = {}
 
 local sites: { Site } = {}
 local folder: Folder
-local pouring: { [Player]: Site } = {}
 
 -- ===== Akibat tiap level menurut Build. `stats` nil = level 0 (kosong). =====
 
@@ -172,19 +171,6 @@ local function pourOnce(player: Player, site: Site): boolean
 	return false
 end
 
-local function startPouring(player: Player, site: Site)
-	if pouring[player] then
-		return
-	end
-	pouring[player] = site
-	while pouring[player] == site and pourOnce(player, site) do
-		task.wait(BuildsConfig.Pour.Interval)
-	end
-	if pouring[player] == site then
-		pouring[player] = nil
-	end
-end
-
 -- ===== Membangun titik =====
 
 local function createSite(info: ConfigTypes.Site, top: CFrame): Site
@@ -219,11 +205,8 @@ local function createSite(info: ConfigTypes.Site, top: CFrame): Site
 		Paid = 0,
 		Model = nil,
 	}
-	site.Prompt.Triggered:Connect(function(player)
-		startPouring(player, site)
-	end)
-	site.Prompt.TriggerEnded:Connect(function(player)
-		pouring[player] = nil
+	GoldPour.bind(site.Prompt, BuildsConfig.Pour.Interval, function(player)
+		return pourOnce(player, site)
 	end)
 	CollectionService:AddTag(post, "FortSite")
 	refresh(site)
@@ -250,9 +233,6 @@ function FortBuildService:Start()
 	local world = (fortress.Parent :: Instance).Parent
 	FortRestore.observe(fortress, function(restored)
 		folder.Parent = if restored then world else nil
-	end)
-	Players.PlayerRemoving:Connect(function(player)
-		pouring[player] = nil
 	end)
 end
 

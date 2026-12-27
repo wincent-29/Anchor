@@ -114,7 +114,8 @@ Pembanding: Fortress 200 × 200. Pelat tepi air menjorok paling jauh ±20 stud d
 
 ### 4.2 Jebakan dari Raider Outpost (2026-12-24)
 - **Batu di jalur lompat turun:** penghalang puncak batu (`NoStand`, 40 stud) menutup seluruh tepi tebing. Daftarkan di `NoStand.Flush` (`IslandPlansConfig`) supaya penghalangnya hanya setinggi bibir teras (Sailor's Rest).
-- **`tulis` di `body_check.py` menimpa `SmugglersDenBulge`:** satu baloknya ditinggikan dengan tangan (celah batu di `(-67,5; 55,6)`).
+- **`tulis` di `body_check.py` menimpa `SmugglersDenBulge`:** tiga baloknya ditinggikan dengan tangan (celah batu di sekitar `(-67; 56)` dan `(-99; 18)`), dan balok yang menggantung (`MELAYANG Bulge`) dibuang.
+- **Meninggikan tebing:** tanjakan ikut memanjang (tinggi × 2), jadi teras di bawahnya harus dilebarkan. Lereng samping yang tinggi butuh undakan lebih dalam (`MOUND_DEEP` di `natural_slope.py`), kalau tidak akan berlubang. `CLIFF_BUDGET` ikut dinaikkan supaya dinding tidak rata.
 - **`Tone` baru wajib ada di warna tema pulau itu** (`IslandPlansConfig.IslandTones`). Satu saja yang hilang menghentikan pembuatan **seluruh peta**, dan `check()` tidak menangkapnya: buka di Play sebelum push.
 - **Pagar rapat ke bibir teras** (menutup sampai `0,1` di luarnya), supaya tidak ada strip sempit di belakangnya.
 - **Bangunan yang dimasuki:** dinding & atap jangan masuk `Core.Hidden`, langit-langit mesh di bawah inti atap (`RampDrop` 1,2), dan beri lampu lewat `LIGHTS` di `generators/Island.luau`.

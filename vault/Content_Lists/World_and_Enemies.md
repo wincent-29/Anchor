@@ -127,8 +127,8 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | `T2_Harbor` | **Abandoned Harbor** | Tropis Cerah · kapal andalan Drowned di dermaga (user 2026-12-26) | **Broken Monolith:** monolith di alun-alun batu (`Harbor Square`) padam. Nyalakan ulang, lalu jaga selagi musuh datang dari air dan sela gudang. **Setelah itu kru bebas pergi** (user) | 1 guard (user): Harbormaster di kantornya, langsung bisa diajak. Pengganti guard kedua = side quest kapal (rincian di bawah tabel) | `[/]` 370 × 318; model rev 1 **terpasang di Main Game** (2026-12-26, 138 ribu segitiga), menunggu penilaian user & Save Place |
 | `T2_ShipbreakerYard` | **Shipbreaker Yard** | Hutan Berkabut · kapal setengah dibongkar | **Broken Monolith:** monolith berdiri di tengah galangan yang terbuka ke banyak arah. Musuh datang dari kabut di antara rangka kapal | Tukang kapal di bengkelnya, satu-satunya guard di sini (user 2026-12-24); misi & susunan musuh: [[Island_Quests]] 3 | `[/]` 370 × 318, ukuran disetujui; model rev 3 "galangan tersembunyi" terpasang (2026-12-25: Lookout Hill 16,8, Gull Rock 15,4, Broken Tooth 15,4), menunggu penilaian user; script: [[Design_Backlog]] `SC-*` |
 | `T2_Outpost` | **Raider Outpost** | Pine Forest · menara kayu | **Missing Gem:** Gem disimpan di markas utama yang dijaga Kapten. Rebut, lalu bawa ke monolith di luar markas | 2 guard, jadi keduanya lewat quest: pengintai di kurungan bawah menara dan murid pandai besi (rincian di bawah tabel) | `[/]` 370 × 318; alur, 2 guard, & quest disetujui user; model terpasang (2026-12-24), menunggu penilaian user; script: [[Design_Backlog]] `SC-09`–`SC-15` |
-| `T2_SmugglersDen` | **Smuggler's Den** | Ngarai Hijau · lambung kapal melintang di atas ngarai sebagai jembatan | **Missing Gem:** Gem di gudang ujung ngarai, monolith di luar. Tiga jalan masuk: dasar sungai, jalan tebing, jembatan kapal (rincian di bawah tabel) | 1 guard: mantan penyelundup, langsung bisa diajak | `[/]` 370 × 318; model rev 1 terpasang di Main Game (2026-12-27), menunggu penilaian user & Save Place |
-| `T2_SailorsRest` | **Sailor's Rest** (ganti Sunken Ruins) | Hutan Berkabut · haluan kapal raksasa ditancapkan tegak sebagai tugu | **Flame Carrier:** ambil lentera di rumah api, bawa ke monolith lewat jalan makam yang melingkari bukit (rincian di bawah tabel) | 1 guard: Gravekeeper, langsung bisa diajak | `[/]` 370 × 318; model rev 1 terpasang di Main Game (2026-12-27), menunggu penilaian user & Save Place |
+| `T2_SmugglersDen` | **Smuggler's Den** | Ngarai Hijau · lambung kapal melintang di atas ngarai sebagai jembatan | **Missing Gem:** Gem di gudang ujung ngarai, monolith di luar. Tiga jalan masuk: dasar sungai, jalan tebing, jembatan kapal (rincian di bawah tabel) | 1 guard: mantan penyelundup, langsung bisa diajak | `[/]` 370 × 318; model rev 2 terpasang di Main Game (2026-12-27), menunggu penilaian user & Save Place |
+| `T2_SailorsRest` | **Sailor's Rest** (ganti Sunken Ruins) | Hutan Berkabut · bukit penuh makam, satu nisan besar di arena kapten (haluan kapal raksasa **dihapus user 2026-12-27**) | **Flame Carrier:** ambil lentera di rumah api, bawa ke monolith lewat jalan makam yang melingkari bukit (rincian di bawah tabel) | 1 guard: Gravekeeper, langsung bisa diajak | `[/]` 370 × 318; model rev 3 terpasang di Main Game (2026-12-27), menunggu penilaian user & Save Place |
 | `T2_Lighthouse` | **Lighthouse Point** | Birch Meadow · mercusuar mati | **Flame Carrier:** kuil api di satu ujung pulau, monolith di ujung seberangnya (user 2026-12-24). Bawa lentera melewati bukit mercusuar | 2 guard (user 2026-12-24), jadi keduanya lewat quest: penjaga mercusuar & penjaga lonceng (rincian di bawah tabel) | `[/]` 370 × 318; model rev 3 "tebing & lorong" terpasang (2026-12-25), menunggu penilaian user; rincian di bawah tabel; script: [[Design_Backlog]] `SC-16`–`SC-18` |
 
 | Nama | Barrel | Crate | Pohon buah | Total | Tool (titik) | X | Musuh yang sudah ada *(AI)* | Musuh misi, solo *(AI)* |
@@ -151,19 +151,19 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 #### Sailor's Rest (ide disetujui user 2026-12-27; rincian *(AI)*)
 > **Ide utama:** makam pelaut di bukit berkabut, dan penghuninya bangun saat apinya dibawa pergi.
 
-- **Cerita:** rumah api menyimpan api peringatan untuk pelaut yang hilang di laut. Pulaunya penuh makam (116). Nisannya **batu alam bergores garis**; jangkar, kemudi, dan patung **ditolak user (2026-12-27)**. **Tanpa simbol agama**.
+- **Cerita:** rumah api menyimpan api peringatan untuk pelaut yang hilang di laut. Pulaunya penuh makam (115). Nisannya **batu alam bergores garis**; jangkar, kemudi, dan patung **ditolak user (2026-12-27)**. **Tanpa simbol agama**.
 - **Bentuk:** jalan makam melingkari bukit dengan beberapa jalan potong. Beda dari Lighthouse Point yang menyeberang lurus. Musuh misi keluar dari kabut di antara nisan.
 - **Faksi:** The Fog, semuanya Skeleton.
-- **Side quest opsional "Restless Captains" (dari Gravekeeper, tidak menyentuh monolith):** 2 dari 6 makam menyala, diundi tiap kunjungan. Kalahkan Skeleton d2 di tiap makam, loot langsung keluar; lalu Fog Captain (d3) bangkit di tugu.
-- **Kartu alur:** Kenal = Driftwood Landing di tenggara (3 musuh) → Uji = Fire House di selatan (5 musuh, ambil lentera) → Puncak = naik melingkar sambil diserang musuh kabut, 2 musuh di tugu, 4 di monolith (puncak 25 stud) → Lega = monolith menyala, lompat dari tepi selatan ke dekat Fire House.
-- **Jalan pembawa lentera:** utama 432 stud, barat 385, lewat tugu 326, timur 226. **Jalan timur mungkin terlalu enak:** nilai saat dijalani, lalu persempit bila perlu.
-- **Sisa *(AI)*:** dari depan persis tugu masih agak mirip bangunan; beberapa petak rumput di pantai masih persegi; lentera jalan makam padam (menyatu dalam mesh `TrailPost`).
+- **Side quest opsional "Restless Captains" (dari Gravekeeper, tidak menyentuh monolith):** 2 dari 6 makam menyala, diundi tiap kunjungan. Kalahkan Skeleton d2 di tiap makam, loot langsung keluar; lalu Fog Captain (d3) bangkit di Captain's Ground (depan nisan besar).
+- **Kartu alur:** Kenal = Driftwood Landing di tenggara (3 musuh) → Uji = Fire House di selatan (5 musuh, ambil lentera) → Puncak = naik melingkar sambil diserang musuh kabut, 2 musuh di Captain's Ground, 4 di monolith (puncak 25 stud) → Lega = monolith menyala, lompat dari tepi selatan ke dekat Fire House.
+- **Jalan pembawa lentera:** utama 432 stud, barat 385, lewat Captain's Ground 326, timur 226. **Jalan timur mungkin terlalu enak:** nilai saat dijalani, lalu persempit bila perlu.
+- **Sisa *(AI)*:** tanpa haluan, dari laut penandanya tinggal monolith; beberapa petak rumput di pantai masih persegi; lentera jalan makam padam (menyatu dalam mesh `TrailPost`).
 - **Atmosfer (user 2026-12-27):** dicatat sebagai pilihan bila nanti mau diubah jadi **gelap mencekam**. Awalnya memakai suasana Hutan Berkabut biasa. Bahan untuk versi gelapnya *(AI)*:
 
 | Bagian | Versi gelap mencekam |
 | :--- | :--- |
 | Cahaya | Senja menuju malam, bulan pucat, bayangan biru kelabu |
-| Kabut | Lebih pekat dan rendah di antara nisan; tugu tetap menembus kabut dari laut |
+| Kabut | Lebih pekat dan rendah di antara nisan; monolith tetap menembus kabut dari laut |
 | Sumber terang | Hanya lentera, api rumah api, dan makam yang menyala (warna Beacon), jadi pembawa lentera benar-benar jadi penerang |
 | Suara | Angin pelan, kayu berderit, lonceng jauh; musik menipis |
 | Batas | Ramah anak: tanpa darah, mayat, atau kejutan mendadak. Musuh, jalan, & Beacon tetap terbaca di HP |
@@ -174,6 +174,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 
 - **Perubahan dari draft lama:** gua gelap & pintu rahasia dihapus, karena sempit untuk kamera HP dan hanya seru sekali.
 - **Bentuk:** memanjang mengikuti ngarai berhutan. Beda dari Raider Outpost yang dikepung dari segala arah. Kedua ujung & sisi pulau tetap terbuka dan menarik.
+- **Tinggi ngarai (user 2026-12-27, rev 2):** dinding 20–23 stud (semula 13–16), kapal jembatan ikut naik, Beacon Hill 27,4. Angkanya `UP` & `MIDUP` di `tools/island_smugglers_den.py`.
 - **Tiga jalan masuk:** dasar sungai (lapang), jalan tebing, jembatan lambung kapal. **Jalurnya bersebelahan, bukan bertumpuk**, karena AI musuh belum membedakan lantai ([[Island_SOP]] 6.5).
 - **Kartu alur:** Kenal = salah satu dari 3 gudang luar (4 musuh) → Uji = River Landing di mulut ngarai (5 musuh) → Puncak = The Hideout di ujung buntu (9 musuh, Gem) → Lega = bawa Gem ±190 stud ke Beacon Hill, tanpa musuh baru. Tempat melihat arena: geladak kapal.
 - **Catatan *(AI)*:** River Landing agak kecil (jari-jari lapang 17 stud) untuk 5 musuh; jalan tebing lebih cepat daripada jembatan untuk membawa Gem.

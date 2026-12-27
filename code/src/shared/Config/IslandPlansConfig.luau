@@ -86,6 +86,7 @@ return {
 		T2_Lighthouse = require(script.Parent.Plans.LighthousePointPlan),
 		T2_Harbor = require(script.Parent.Plans.AbandonedHarborPlan),
 		T2_SailorsRest = require(script.Parent.Plans.SailorsRestPlan),
+		T2_SmugglersDen = require(script.Parent.Plans.SmugglersDenPlan),
 		T3_CorsairsHollow = require(script.Parent.Plans.CorsairsHollowPlan),
 		-- Versi lama untuk dibandingkan di showcase; dihapus sesudah user memilih (Island_SOP 7.6).
 		T2_ShipbreakerYard_Old = require(script.Parent.Plans.ShipbreakerYardOldPlan),
@@ -103,6 +104,7 @@ return {
 		T2_Lighthouse = "Lighthouse Point",
 		T2_Harbor = "Abandoned Harbor",
 		T2_SailorsRest = "Sailor's Rest",
+		T2_SmugglersDen = "Smuggler's Den",
 		T3_CorsairsHollow = "Corsair's Hollow",
 		T2_ShipbreakerYard_Old = "Shipbreaker Yard (old)",
 		T2_Lighthouse_Old = "Lighthouse Point (old)",
@@ -148,6 +150,22 @@ return {
 		T1_AmberMeadow = BIRCH_MEADOW,
 		T2_Lighthouse = BIRCH_MEADOW,
 		T2_Harbor = themed({ CanvasDark = Color3.fromRGB(112, 88, 72) }), -- atap gudang & kantor
+		-- Ngarai Hijau, warna alam sama dengan T1_VerdantGorge + bangunan kayu bekas kapal. *(AI)*
+		T2_SmugglersDen = themed({
+			Rock = Color3.fromRGB(196, 176, 156),
+			RockLight = Color3.fromRGB(214, 196, 178),
+			RockDark = Color3.fromRGB(142, 122, 108),
+			Path = Color3.fromRGB(176, 158, 124),
+			Sand = Color3.fromRGB(212, 200, 178),
+			Grass = Color3.fromRGB(92, 150, 58),
+			Trunk = Color3.fromRGB(112, 86, 62),
+			Leaves = Color3.fromRGB(78, 146, 54),
+			Water = Color3.fromRGB(120, 168, 176),
+			Canvas = Color3.fromRGB(206, 198, 176), -- layar putih kotor
+			CanvasDark = Color3.fromRGB(132, 112, 88), -- atap papan
+			Hull = Color3.fromRGB(150, 102, 62),
+			HullDark = Color3.fromRGB(110, 78, 52),
+		}),
 		T2_ShipbreakerYard_Old = MISTY_FOREST,
 		T2_Lighthouse_Old = BIRCH_MEADOW,
 	} :: { [string]: { [string]: Color3 } },

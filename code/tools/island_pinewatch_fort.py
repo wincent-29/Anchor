@@ -8,7 +8,7 @@ from island_big import Big, turn, on, seg
 from island_kit import SCALES
 W,Z=740,636; YARD,TIER,COURT,BAT=10,15,24,14
 Big.skip=('ShedRoof','GateFrame','Portcullis','Awning','Flag')
-Big.nostand=('RuinWall','HouseWall','Watchtower','Peak','Boulder','TreeTrunk','Post','Crates','LogPile','Pillar','Cannon')
+Big.nostand=('RuinWall','HouseWall','Watchtower','Peak','Boulder','TreeTrunk','Post','Crates','LogPile','Pillar','Cannon','BellFrame','GraveMarker')
 I=Big(W,Z,((.03,3,.9),(.028,5,2.2),(.018,7,.4)),23); R=I.r
 I.beach(); I.groups['Places']={'Arrival':dict(Position=(I.pol(48,.9)[0],0,I.pol(48,.9)[1]))}
 # --- halaman benteng: empat petak miring yang saling menindih, jadi garis temboknya tidak persegi
@@ -84,7 +84,8 @@ battery(BW,'-x','West Battery Guns'); battery(BE,'+x','East Battery Guns'); batt
 for b,lx,lz in ((BW,26,-34),(BE,-26,34),(BS,-44,-18)): x,z=on(b,lx,lz); I.house(x,z,b['Yaw'],18,14,9,5,'HullDark')
 # sudut di balik menara & ujung tembok: ditutup batu, kalau tidak jadi tempat aman dari musuh
 for x,z,w,d,y in ((-107,-99,13,9,4),(-197,-50,10,10,-9),(56,167,10,9,-5),(113,167,10,10,-5),(182,-85,10,10,10),(197,-43,9,10,10),(212,42,20,9,9),(302,60,8,15,8)):
-    h=I.height(x,z); I.add('RuinWall',(w,16,d),(x,h-3,z),None,y,'RockLight')
+    h=I.height(x,z); h=h if h<20 else min(I.height(x+u,z+v) for u in (-9,0,9) for v in (-9,0,9))   # bertumpu di tanah, bukan di atas tembok
+    I.add('RuinWall',(w,16,d),(x,h-3,z),None,y,'RockLight')
 # --- halaman Beacon: menara utama = landmark, Beacon di sebelahnya
 kx,kz=on(KEEP,30,18)
 for w,h,b,t in ((34,30,COURT-1,'Rock'),(28,26,COURT+28,'RockLight'),(34,3.4,COURT+53,'RockDark')): I.add('Watchtower',(w,h,w),(kx,b,kz),None,3,t,'Keep' if w==28 else None)
@@ -139,6 +140,15 @@ def clear(x,z,c):
 KIND=dict(PineTall=(2.4,33,5),PineTwin=(3.0,8.6,6),PineYoung=(1.2,16,4))
 I.forest(KIND,(('PineTall',14,(1.6,2.2)),('PineTall',40,(1,1.5)),('PineTwin',22,(1,1.5)),('PineYoung',40,(.8,1.4))),SPOT,RAMPS,('HouseWall','Post','Peak','Boulder','Crates','LogPile','Pillar','RuinWall','Watchtower','Cannon','ShedRoof'),clear,(.16,.82))
 for a,s in ((66,1),(118,.9),(205,1),(250,.95),(318,1)): I.plant('PineLog',*I.pol(a,.72),s,a)
+# --- lonceng alarm di lapangan utara & nisan batu polos rapat di Graveyard (kolisi kecil; ditaruh setelah hutan supaya undian pohon tidak berubah)
+I.stand('BellFrame',28.5,-84,6,5.2,9.4,4,'Trunk')
+GRAVES=[]
+for row in range(6):
+    for j in range(11):
+        lx,lz=-40+j*7.6+(row%2)*2.6,-27+row*10.6; x,z=on(G['SW'],lx,lz)
+        if abs(lx)>47 or abs(lz)>34 or any(math.dist((x,z),t[1:3])<t[4]+3.4 for t in I.trees) or any(math.dist((x,z),q)<5 for q in SPOT) or any(I.inside(x,z,b,3) for b in RAMPS) or any(I.inside(x,z,b,2.4) for b in I.blocks if (b['Name'] in ('Peak','Flank','RuinWall','Terrace','Crates','HouseWall') or b['Name']=='Pad' and b['Tone']=='Path') and b is not G['SW'] and (b['Name']!='Terrace' or b['Position'][1]+b['Size'][1]>4.4)): continue
+        I.stand('GraveMarker',x,z,2.7+.5*(j%3),1.1,4.7+.45*((j+row)%3),G['SW']['Yaw']+(-7,4,9,-3)[(j+row*3)%4],'RockDark'); GRAVES.append((x,z))
+print('nisan',len(GRAVES))
 I.tidy()
 def under():
     I.memo=None; MIX=(('PineBerry','PineGrass','PineGrass'),('PineGrass','PineBerry'))

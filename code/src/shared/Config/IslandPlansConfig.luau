@@ -216,12 +216,16 @@ return {
 		T2_ShipbreakerYard = require(script.Parent.Plans.ShipbreakerYardBulge),
 		T2_SmugglersDen = require(script.Parent.Plans.SmugglersDenBulge),
 		T3_TimberfallChute = require(script.Parent.Plans.TimberfallChuteBulge),
+		T3_FloodgateValley = require(script.Parent.Plans.FloodgateValleyBulge),
+		T3_PinewatchFort = require(script.Parent.Plans.PinewatchFortBulge),
 	} :: { [string]: { { Size: Vector3, Position: Vector3, Yaw: number } } },
 	-- Garis pantainya untuk buih (Client/Shore/ShoreFoam): satu daftar per lingkaran.
 	Coasts = {
 		T2_Harbor = require(script.Parent.Plans.AbandonedHarborCoast),
 		T3_CorsairsHollow = require(script.Parent.Plans.CorsairsHollowCoast),
 		T3_TimberfallChute = require(script.Parent.Plans.TimberfallChuteCoast),
+		T3_FloodgateValley = require(script.Parent.Plans.FloodgateValleyCoast),
+		T3_PinewatchFort = require(script.Parent.Plans.PinewatchFortCoast),
 	} :: { [string]: { { { number } } } },
 	IslandTones = {
 		T1_MossyHollow = MISTY_FOREST,
@@ -336,6 +340,7 @@ return {
 			TownHall = true,
 			FortWall = true, -- Redtide Hold
 			FortUpper = true,
+			UpperProp = true,
 			FortRoof = true,
 		} :: { [string]: boolean },
 		MinHeight = 5,
@@ -344,6 +349,8 @@ return {
 		Flush = { T2_SailorsRest = { BendRock = true } } :: { [string]: { [string]: boolean } },
 		FlushReach = 1.5, -- jarak mencari teras di sekeliling batu (studs)
 	},
+	-- Bangunan berlantai banyak: musuh baru melihat pemain bila beda tingginya kurang dari ini (studs), jadi tidak menembus lantai.
+	SightHeight = { DS3_RedtideHold = 12 } :: { [string]: number },
 	-- Balok `Lantern` di layout polos ikut menerangi ruangannya (World_Art_Rules 6).
 	Lantern = { Color = Color3.fromRGB(255, 214, 170), Range = 44, Brightness = 0.55 },
 	-- Pulau dengan dua wujud (World/IslandDress): `Ruin` sampai Beacon-nya menyala, lalu `Rebuilt` beserta warganya.
@@ -363,6 +370,8 @@ return {
 		T3_CorsairsHollow = 17,
 		T2_SmugglersDen = 6,
 		T3_TimberfallChute = 19,
+		T3_FloodgateValley = 19,
+		T3_PinewatchFort = 13.7,
 	} :: { [string]: number },
 	-- Setelah model pulau terpasang: balok menjadi kolisi tak terlihat + inti yang lebih kecil di dalam mesh (PlanCore).
 	Core = {
@@ -485,6 +494,20 @@ return {
 			Chest = true,
 			LogWall = true,
 			LogRoof = true,
+			-- Floodgate Valley & Pinewatch Fort (MINE di source/island_extra_<Nama>.py)
+			Lake = true,
+			Falls = true,
+			Runoff = true,
+			Floodgate = true,
+			Sluice = true,
+			GateFrame = true,
+			Boat = true,
+			Awning = true,
+			Canal = true,
+			ClockTower = true,
+			Watchtower = true,
+			Portcullis = true,
+			Flag = true,
 		} :: { [string]: boolean },
 	},
 	-- Balok ber-Tone "Grass" setebal > MinHeight dibangun sebagai batu + pelat rumput menjorok.

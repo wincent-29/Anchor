@@ -6,7 +6,7 @@
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
 local ServerStorage = game:GetService("ServerStorage")
 
-local PREFAB = "T3_TimberfallChute"
+local PREFAB = "T3_PinewatchFort"
 local FLIP = CFrame.Angles(0, math.pi, 0) -- mesh hasil impor terputar 180 derajat
 -- Pusat mesh lantai pasir dari titik asal pulau (angka ANCHOR_CENTER yang dicetak island_model.py); mesh lain mengikutinya.
 local ANCHOR = "Ground_Sand"
@@ -25,6 +25,8 @@ local ANCHOR_CENTERS = {
 	T2_SmugglersDen = Vector3.new(-0.3, -0.59, 0),
 	T3_CorsairsHollow = Vector3.new(-13.292, -0.59, 2.577),
 	T3_TimberfallChute = Vector3.new(-9.358, -0.59, -9.403),
+	T3_FloodgateValley = Vector3.new(19.879, -0.59, -12.945),
+	T3_PinewatchFort = Vector3.new(-15.271, -0.59, -13.041),
 }
 
 -- { Color, Normal, Roughness, Tint }
@@ -153,7 +155,47 @@ local REDWOOD_FOREST = {
 	Soil = { 107473163571743, 85268349853635, 118798683037709, Color3.fromRGB(168, 115, 87) },
 	Signal = { 138852876533107, 89139362194766, 70922601298277, Color3.fromRGB(255, 204, 77) },
 }
+-- Ngarai Hijau + desa terendam Floodgate Valley: batu potong & lantai berlumut, plester, genteng merah kusam, lumpur dasar danau
+local FLOODGATE = {
+	Rock = { 137391863075190, 104044498725857, 114637141570340, Color3.fromRGB(240, 240, 224) },
+	RockDark = { 137391863075190, 104044498725857, 114637141570340, Color3.fromRGB(194, 186, 173) },
+	Grass = { 96724590523996, 108198770368489, 102565049097012, Color3.fromRGB(255, 255, 219) },
+	Sand = { 107473163571743, 85268349853635, 118798683037709, Color3.fromRGB(237, 237, 245) },
+	Wood = { 91833775971644, 129307630817672, 93618611629057, Color3.fromRGB(184, 173, 161) },
+	Hull = { 115498328995728, 129307630817672, 93618611629057, Color3.fromRGB(189, 178, 168) },
+	Metal = { 83976892562476, 132283017273721, 89475162174147 },
+	Canvas = { 138852876533107, 89139362194766, 70922601298277, Color3.fromRGB(209, 224, 250) },
+	Soil = { 107473163571743, 85268349853635, 118798683037709, Color3.fromRGB(158, 133, 102) },
+	Mud = { 107473163571743, 85268349853635, 118798683037709, Color3.fromRGB(143, 138, 107) },
+	Kelp = { 107473163571743, 85268349853635, 118798683037709, Color3.fromRGB(76, 107, 56) },
+	Signal = { 138852876533107, 89139362194766, 70922601298277, Color3.fromRGB(255, 204, 76) },
+	Stone = { 74412221876109, 130460157238761, 76207623297561 },
+	StoneDark = { 74412221876109, 130460157238761, 76207623297561, Color3.fromRGB(199, 209, 204) },
+	Paving = { 116708569895260, 72140779757869, 90181298755941 },
+	Plaster = { 132706073220568, 118442746912471, 86030120682443, Color3.fromRGB(230, 230, 204) },
+	Roof = { 91113853084457, 77205758275555, 80437318584270, Color3.fromRGB(219, 204, 189) },
+	GorgeLeaf = { 90838497689267, 131538109594834, 73985897427091 },
+}
+-- Pine Forest + benteng Pinewatch Fort: batu potong FortStone abu kebiruan, genteng gelap, kain putih kotor
+local PINEWATCH = {
+	Rock = { 100250709840703, 94969937811970, 114637141570340, Color3.fromRGB(222, 222, 228) },
+	RockDark = { 100250709840703, 94969937811970, 114637141570340, Color3.fromRGB(186, 186, 193) },
+	Grass = { 96724590523996, 108198770368489, 102565049097012, Color3.fromRGB(219, 204, 250) },
+	Sand = { 107473163571743, 85268349853635, 118798683037709, Color3.fromRGB(230, 235, 240) },
+	Wood = { 91833775971644, 129307630817672, 93618611629057, Color3.fromRGB(168, 163, 158) },
+	Hull = { 115498328995728, 129307630817672, 93618611629057, Color3.fromRGB(158, 153, 148) },
+	Metal = { 83976892562476, 132283017273721, 89475162174147 },
+	Canvas = { 138852876533107, 89139362194766, 70922601298277, Color3.fromRGB(194, 214, 250) },
+	Soil = { 107473163571743, 85268349853635, 118798683037709, Color3.fromRGB(168, 153, 133) },
+	Stone = { 117434601844679, 130460157238761, 76207623297561, Color3.fromRGB(173, 209, 255) },
+	StoneDark = { 117434601844679, 130460157238761, 76207623297561, Color3.fromRGB(128, 158, 204) },
+	Paving = { 105101285326581, 72140779757869, 90181298755941, Color3.fromRGB(189, 219, 255) },
+	Roof = { 91113853084457, 77205758275555, 80437318584270, Color3.fromRGB(76, 189, 255) },
+	Black = { 83976892562476, 132283017273721, 89475162174147, Color3.fromRGB(76, 84, 97) },
+}
 local THEMES = {
+	T3_FloodgateValley = FLOODGATE,
+	T3_PinewatchFort = PINEWATCH,
 	T3_TimberfallChute = REDWOOD_FOREST,
 	T2_SmugglersDen = SMUGGLERS,
 	T2_Harbor = HARBOR,
@@ -177,9 +219,58 @@ local THEMES = {
 	T1_AmberMeadow = BIRCH_MEADOW,
 	T2_Lighthouse = LIGHTHOUSE,
 }
--- Titik lampu { x, y, z, jangkauan? } dari titik asal pulau: baris "ANCHOR lampu" yang dicetak island_model.py. *(AI)*
+-- Titik lampu { x, y, z, jangkauan?, warna? } dari titik asal pulau: baris "ANCHOR lampu" yang dicetak island_model.py. *(AI)*
 local LIGHT = { Color = Color3.fromRGB(255, 175, 95), Range = 20, Brightness = 0.5 }
+local SKELETON_BLUE = Color3.fromRGB(120, 175, 255) -- lentera musuh The Fog
 local LIGHTS = {
+	T3_FloodgateValley = {
+		{ -36.7, 33.8, 182.4 },
+		{ -19.6, 15.2, 246.8 },
+		{ -179.6, 28.8, 117.8 },
+		{ 219.8, 6.1, -149.1 },
+		-- lentera musuh
+		{ -34.2, 20.7, 12.1, 22, SKELETON_BLUE },
+		{ 35.2, 20.7, -17.9, 22, SKELETON_BLUE },
+		{ -36.1, 20.7, -56.4, 22, SKELETON_BLUE },
+		{ 52.4, 20.7, 58.7, 22, SKELETON_BLUE },
+		{ -35.5, 20.7, 49.4, 22, SKELETON_BLUE },
+		{ 50.9, 20.7, -54.7, 22, SKELETON_BLUE },
+		{ -14, 71, -56.7, 30, SKELETON_BLUE },
+		{ -14, 71, -75.3, 30, SKELETON_BLUE },
+	},
+	T3_PinewatchFort = {
+		{ 115.8, 6.5, 203 },
+		{ -38, 2.2, -204 },
+		-- lentera musuh
+		{ -211.2, 20.7, -23.3, 22, SKELETON_BLUE },
+		{ -64.2, 20.4, 182.6, 22, SKELETON_BLUE },
+		{ -92.2, 21.7, 39.7, 22, SKELETON_BLUE },
+		{ 93.8, 21.3, 53.5, 22, SKELETON_BLUE },
+		{ 164.2, 16.4, 25.2, 22, SKELETON_BLUE },
+		{ 85.4, 16.8, 91.9, 22, SKELETON_BLUE },
+		{ -80.1, 16.7, -66.2, 22, SKELETON_BLUE },
+		{ -102.2, 17.4, -90.4, 22, SKELETON_BLUE },
+		{ -43.7, 17.4, -94.5, 22, SKELETON_BLUE },
+		{ 60.7, 17.4, -101.8, 22, SKELETON_BLUE },
+		{ -192.2, 17.7, -23.2, 22, SKELETON_BLUE },
+		{ -172.3, 17.7, -56.4, 22, SKELETON_BLUE },
+		{ -173.1, 17.7, 76, 22, SKELETON_BLUE },
+		{ 188.7, 17.1, -37.4, 22, SKELETON_BLUE },
+		{ 164.8, 17.1, -72.7, 22, SKELETON_BLUE },
+		{ 194, 17.1, 46.9, 22, SKELETON_BLUE },
+		{ 54, 17.5, 159.7, 22, SKELETON_BLUE },
+		{ -74.3, 17.5, 130, 22, SKELETON_BLUE },
+		{ -179.1, 58.1, -48.7, 30, SKELETON_BLUE },
+		{ 174.6, 61.5, -65.7, 30, SKELETON_BLUE },
+		{ 193.1, 55.9, 38, 30, SKELETON_BLUE },
+		{ -65.7, 60, 139, 30, SKELETON_BLUE },
+		{ 11.1, 31.7, 35, 22, SKELETON_BLUE },
+		{ 11.8, 31.7, 47.8, 22, SKELETON_BLUE },
+		{ -24.9, 32.4, -20.5, 22, SKELETON_BLUE },
+		{ 1.1, 32.4, -21.8, 22, SKELETON_BLUE },
+		{ -4.6, 32.4, 70, 22, SKELETON_BLUE },
+		{ 21.3, 32.4, 68.6, 22, SKELETON_BLUE },
+	},
 	T3_TimberfallChute = {
 		{ 135.5, 76.7, -81.4, 30 }, -- puncak tiga menara derek
 		{ 20.5, 76.7, 144.7, 30 },
@@ -341,7 +432,7 @@ for index, spot in LIGHTS[PREFAB] or {} do
 	lamp.CFrame = CFrame.new(spot[1], spot[2], spot[3])
 	local light = Instance.new("PointLight")
 	light.Color, light.Range, light.Brightness =
-		LIGHT_COLORS[PREFAB] or LIGHT.Color, spot[4] or LIGHT.Range, LIGHT.Brightness
+		spot[5] or LIGHT_COLORS[PREFAB] or LIGHT.Color, spot[4] or LIGHT.Range, LIGHT.Brightness
 	light.Parent = lamp
 	lamp.Parent = model
 end

@@ -12,7 +12,9 @@ W,Z=740,636; LAKE,RIM,ROW,SQ=36,40,25.3,14; RX,RZ=172,140; HX=60   # HX = letak 
 Big.skip=('ShedRoof','Lake','Falls','Runoff','Floodgate','Sluice','GateFrame','Boat','Switch','Chest','Awning')
 Big.nostand=('Canal','HouseWall','ClockTower','Peak','Boulder','TreeTrunk','Post','Crates','LogPile','Pillar')
 I=Big(W,Z,((.035,3,2.4),(.03,5,.7),(.02,8,1.9))); R=I.r
-I.beach(); I.groups['Places']={'Arrival':dict(Position=(*I.pol(12,.9),)[:1]+(0,)+(*I.pol(12,.9),)[1:])}
+I.beach()
+for b in I.blocks:   # dua balok pantai yang sisinya hampir sebidang dengan tetangganya (zfight)
+    if b['Name']=='Shore' and any(math.dist((b['Position'][0],b['Position'][2]),q)<1 for q in ((284.9,178.1),(21.7,-316.1))): b['Size']=(b['Size'][0]-(1.6 if b['Position'][0]>99 else 2.6),*b['Size'][1:]); I.groups['Places']={'Arrival':dict(Position=(*I.pol(12,.9),)[:1]+(0,)+(*I.pol(12,.9),)[1:])}
 def rim(t,out):   # titik `out` stud di luar garis tengah bibir danau, dan putaran balok yang +Z-nya menghadap keluar
     a=math.radians(t); x,z=RX*math.sin(a),-RZ*math.cos(a); nx,nz=x/RX**2,z/RZ**2; n=math.hypot(nx,nz); return x+nx/n*out,z+nz/n*out,math.degrees(math.atan2(nx,nz))
 # --- bibir danau (Y 40): lingkar yang bisa dikelilingi; di timur & barat = jembatan di atas pintu air
@@ -59,7 +61,8 @@ for g,n in ((-1,'West'),(1,'East')):
     I.add('Switch',(5,5,1.6),(g*(RX+1),RIM+.45,29.5),None,0,'Signal','Floodgate Wheel')
 def bed(pts,w):   # dasar sungai datar (bisa diseberangi) + airnya
     for i,((x,z),(u,v)) in enumerate(zip(pts,pts[1:])):
-        L=math.hypot(u-x,v-z); y=math.degrees(math.atan2(u-x,v-z)); c=((x+u)/2,0,(z+v)/2); I.add('Pad',(w+9,.3+.12*(i%2),L+w*.7),c,None,y,'Path'); I.add('Runoff',(w-(i%2),.62+.12*(i%2),L+w*.5),c,None,y,'Water')
+        L=math.hypot(u-x,v-z); y=math.degrees(math.atan2(u-x,v-z)); c=((x+u)/2,0,(z+v)/2); e=11 if i==len(pts)-2 else 0   # ujung muara berhenti di atas pasir, tidak menggantung di laut
+        I.add('Pad',(w+9,.3+.12*(i%2),L+w*.7-e*2),(c[0]-(u-x)/L*e,0,c[2]-(v-z)/L*e),None,y,'Path'); I.add('Runoff',(w-(i%2),.62+.12*(i%2),L+w*.5),c,None,y,'Water')
 RIVER={-1:[(-196,0),(-228,5),(-258,-6),(-292,-24),(-326,-30),(-356,-28)],1:[(196,0),(226,-6),(258,2),(290,22),(322,34),(356,36)]}
 for g in (-1,1): bed(RIVER[g],24)
 # --- lereng: enam bukit berbeda di sekeliling danau. (t, lebar, dalam, putaran tambahan) untuk tingkat 27 / 14 / 4
@@ -126,8 +129,12 @@ x,z=on(T1['N'],-34,2); I.shed(x,z,T1['N']['Yaw'],30,22,12,6); X,Y=x,z; h=I.heigh
 for lx,lz,y in ((36,6,12),(46,-4,-8)): x,z=on(T1['N'],lx,lz); I.stand('LogPile',x,z,7,20,7,T1['N']['Yaw']+y)
 for lx,lz,y in ((-28,8,14),(-8,-8,-10),(18,10,22),(30,-6,-18)): x,z=on(T1['NE'],lx,lz); I.shed(x,z,T1['NE']['Yaw']+y,14,12,8,4.5)
 x,z=on(T1['NE'],-2,10); I.stand('Crates',x,z,6,6,8,20); MER=on(T1['NE'],8,2)
-for lz,lx in ((-14,-12),(2,-16),(16,-10)):
-    x,z=on(T2['SE'],lx,lz); I.stand('Pad',x,z,64,7,.55,T2['SE']['Yaw'],'Path',sink=.4)
+_b=T2['SE']; _top=_b['Position'][1]+_b['Size'][1]   # petak ladang: hanya di bagian teras yang benar-benar rata (tidak menggantung di atas tanjakan)
+for lz in (-14,2,16):
+    ok=[lx for lx in range(-48,49,2) if all(abs(I.height(*on(_b,lx,lz+q))-_top)<.05 for q in (-4,0,4))]; run=[]
+    for lx in ok: run=run+[[lx]] if not run or lx-run[-1][-1]>2 else run[:-1]+[run[-1]+[lx]]
+    for r in run:
+        if len(r)>6: x,z=on(_b,(r[0]+r[-1])/2,lz); I.stand('Pad',x,z,r[-1]-r[0]-3,7,.55,_b['Yaw'],'Path',sink=.4); print('LADANG',lz,r[0],r[-1])
 x,z=on(T1['SE'],24,-6); I.shed(x,z,T1['SE']['Yaw'],20,16,10,5)
 x,z=on(T3['S'],-32,4); I.house(x,z,T3['S']['Yaw'],24,18,11,6); KEEP=on(T3['S'],-13,8); x,z=on(T1['S'],-40,0); I.house(x,z,T1['S']['Yaw']+90,22,16,10,5,'Canvas')
 x,z=on(T2['SW'],-24,2); I.house(x,z,T2['SW']['Yaw'],24,20,17,7,'Rock','Old Mill'); x,z=on(T1['SW'],22,-4); I.stand('Crates',x,z,9,7,8,30)
@@ -177,6 +184,13 @@ for kind,n,size in (('GorgeCanopy',20,(1.7,2.3)),('GorgeSpire',16,(1.6,2.3)),('G
     print(f'pohon {kind} {size}: {done}/{n}')
 for i,(kind,x,z,k,w,c,y) in enumerate(TREES):
     a=(i*137)%360; I.add('TreeTrunk',(w,KIND[kind][1]*k*(.6 if kind=='GorgeVine' else 1),w),(x,y-.5,z),None,a,'Trunk'); I.decor.append(dict(Name=kind,Position=(round(x,2),round(y-.05,2),round(z,2)),Yaw=a,Scale=round(k,2)))
+# kincir penggilingan (kolisi mesh MillWheel) & tanaman ladang di petak tanah Terraced Fields
+x,z=on(T2['SW'],-37.4,2); I.stand('Prop',x,z,2.8,13,13,T2['SW']['Yaw'],'Trunk')
+for lz,lx in ((-14,-12),(2,-16),(16,-10)):
+    for j in range(9):
+        x,z=on(T2['SE'],lx+(j-4)*6.6,lz+(-1)**j*1.1)
+        if any(math.dist((x,z),t[1:3])<t[4]+3 for t in TREES) or any(I.inside(x,z,b,1) for b in RAMPS) or any(math.dist((x,z),p)<4 for p in SPOT): continue
+        I.decor.append(dict(Name='GorgeTaro',Position=(round(x,2),round(I.height(x,z)+.2,2),round(z,2)),Yaw=(j*77+lx*9)%360,Scale=round(.34+.03*(j%4),2)))
 I.tidy()
 def under():
     I.memo=None

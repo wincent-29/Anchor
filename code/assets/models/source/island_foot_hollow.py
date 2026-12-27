@@ -8,7 +8,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import luau_config
 NAME = sys.argv[sys.argv.index('--') + 1]; ROOT = os.path.normpath(f'{HERE}/../../..'); OUT = f'{ROOT}/assets/models'; TEX = f'{OUT}/textures_island'; PLANS = f'{ROOT}/src/shared/Config/Plans'
 BL = luau_config.load(f'{PLANS}/{NAME}Plan.luau')['Blocks']; bpy.ops.wm.read_factory_settings(use_empty=True)
-DEEP = np.array([22, 104, 132]) / 255; BIG = NAME in ('TimberfallChute', 'FloodgateValley', 'PinewatchFort')   # pulau Tipe 3: lebih lebar, satu daratan tanpa laguna
+DEEP = np.array([22, 104, 132]) / 255; BIG = NAME in ('TimberfallChute', 'FloodgateValley', 'PinewatchFort', 'Havenbrook')   # pulau Tipe 3: lebih lebar, satu daratan tanpa laguna
 HALF, CELL, TILES = (560, 10, 7) if BIG else (432, 8, 6); COAST = 450 if BIG else 330; N = 1024; SPAN = HALF * 2.0
 # lereng dari tepi pasir / dari kaki tebing: (jarak keluar, tinggi)
 BEACH = ((-60, 3.0), (-3, 3.35), (1, 3.4), (9, 2.3), (19, 0), (27, -1.7), (36, -3.6), (48, -6), (60, -8.5), (95, -14), (130, -26), (165, -41), (180, -46), (999, -46))

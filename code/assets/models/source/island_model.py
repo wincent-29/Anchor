@@ -42,7 +42,7 @@ if TH:
             nt.links.new(l.outputs[0],mx.inputs[6]);nt.links.new(mx.outputs[2],b.inputs['Base Color'])
         if g.startswith('Rock'):l.image=tex(TH['Rock']+'_Color')
 PLAN=luau_config.load(f'{CONF}/Plans/{NAME}Plan.luau');BL=PLAN['Blocks'];CFG=luau_config.load(CONF+'/WorldConfig.luau')
-GR=next(p['Size'] for pools in (CFG['Map']['Prefabs'],CFG['Map'].get('References',{})) for pool in pools.values() for p in pool if p['Id']==ID)
+GR=next(p['Size'] for pools in (CFG['Map']['Prefabs'],CFG['Map'].get('References',{}),{q['Id']:q['Islands'] for q in CFG['Map']['Chain']['Stories']}) for pool in pools.values() for p in pool if p['Id']==ID)
 BEACON=V(PLAN['Places']['Beacon']['Position'])
 KS={};WOODTOP=(TH or {}).get('WoodTop','Grass')   # selimut di punggung kayu raksasa
 def ks(c):

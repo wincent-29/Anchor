@@ -248,6 +248,7 @@ local THEMES = {
 }
 -- Titik lampu { x, y, z, jangkauan?, warna? } dari titik asal pulau: baris "ANCHOR lampu" yang dicetak island_model.py. *(AI)*
 local LIGHT = { Color = Color3.fromRGB(255, 175, 95), Range = 20, Brightness = 0.5 }
+local LIGHT_BRIGHTNESS = { DS3_RedtideHold = 1.1 } -- ruang menara luas & tertutup: 0,5 terlalu redup
 local SKELETON_BLUE = Color3.fromRGB(120, 175, 255) -- lentera musuh The Fog
 local LIGHTS = {
 	DS3_RedtideHold = {
@@ -516,7 +517,9 @@ for index, spot in LIGHTS[PREFAB] or {} do
 	lamp.CFrame = CFrame.new(spot[1], spot[2], spot[3])
 	local light = Instance.new("PointLight")
 	light.Color, light.Range, light.Brightness =
-		spot[5] or LIGHT_COLORS[PREFAB] or LIGHT.Color, spot[4] or LIGHT.Range, LIGHT.Brightness
+		spot[5] or LIGHT_COLORS[PREFAB] or LIGHT.Color,
+		spot[4] or LIGHT.Range,
+		LIGHT_BRIGHTNESS[PREFAB] or LIGHT.Brightness
 	light.Parent = lamp
 	lamp.Parent = model
 end

@@ -10,7 +10,9 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Keputusan user:** satu cerita dulu, menggantikan `LostConvoy`; layer 2 / 3 / 4 (pulau ketiga hanya Hard ke atas); musuh Raiders; warga hanya angka dari darah 2 lapis tembok; balai desa hancur = kalah, tetapi Beacon tetap harus direbut.
 - **Pembuat peta:** tiap pulau cerita punya `Layer` tetap. Tiga cerita lama & titik isinya dihapus dari Config.
 - **Teruji:** 1.200 peta (4 mode × 300 seed) benar; semua titik terjangkau mesin jalur Roblox; tembok luar, tembok dalam, dan pagar markas rapat saat gerbang tertutup; layout sudah di-`push` ke `Workspace.Design`.
-- **Belum:** dicoba di Play (Studio sedang dipakai sesi lain), penilaian user, Save Place, HP, semua script (`SC-20`–`SC-27`).
+- **Teruji (Play 1 pemain, PC, mode Easy):** 60 fps di ketiga pulau showcase; Signal Cove & Havenbrook muncul di peta (layer 2 & 3) lengkap dengan isinya; Raiders di ketiga pulau mengejar.
+- **Fix:** batang balok (`TreeTrunk`) disembunyikan di layout polos yang pohonnya sudah bermodel (`IslandLayout.trunksDrawn`); sebelumnya batang pohon terlihat dobel.
+- **Belum:** penilaian user, Save Place, Redtide Hold di peta mode Hard (baru lewat pembuat peta), HP, 2+ pemain, semua script (`SC-20`–`SC-27`).
 
 ## 2026-12-27 — Layout Polos Pinewatch Fort (Tipe 3)
 - **Tipe:** denah + Config, tanpa model & misi (baru: `Plans/PinewatchFortPlan`, `tools/island_pinewatch_fort.py`; diubah: `island_big.py`, `IslandPlansConfig`, `WorldConfig`, `IslandContentConfig`, `ShowcaseService`, `Server/Design`).

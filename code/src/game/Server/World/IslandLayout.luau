@@ -179,6 +179,17 @@ local function addBulges(prefabId: string, top: CFrame, parent: Instance)
 	end
 end
 
+-- Batang balok yang tajuknya sudah digambar tanaman di Decor: cukup jadi tabrakan. Layout lama yang tajuknya masih balok
+-- (TreeLeaves) tetap menampilkan batangnya.
+local function trunksDrawn(plan: any): boolean
+	for _, block in plan.Blocks do
+		if block.Name == "TreeLeaves" then
+			return false
+		end
+	end
+	return #plan.Decor > 0
+end
+
 -- `named` = tampilkan nama area (hanya showcase; di permainan namanya tidak terlihat).
 function IslandLayout.build(island: Model, prefabId: string, named: boolean?)
 	local plan = PlansConfig.Plans[prefabId]
@@ -198,6 +209,7 @@ function IslandLayout.build(island: Model, prefabId: string, named: boolean?)
 	end
 	-- Balok digeser user sejak modelnya dibuat: tampilkan layout polosnya (Shared/Design/LivePlans).
 	local model = if plan.Edited then nil else AssetStore.find(`Island_{prefabId}`)
+	local hideTrunks = not model and trunksDrawn(plan)
 	local cores = Instance.new("Folder")
 	cores.Name = "Core"
 	if model and not hollow then
@@ -215,6 +227,8 @@ function IslandLayout.build(island: Model, prefabId: string, named: boolean?)
 				local cliff = if isCliff(block, prefabId) then PlansConfig.Core.Cliff else nil
 				PlanCore.addCore(part, block.Shape == "Ramp", PlansConfig.Core, cores, cliff)
 			end
+		elseif hideTrunks and block.Name == "TreeTrunk" then
+			PlanCore.hide(part)
 		elseif block.Tone == "Grass" and block.Size.Y > PlansConfig.Cap.MinHeight then
 			addCap(part, tones, folder)
 		end

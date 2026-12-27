@@ -13,6 +13,7 @@ local EquippedTool = require(ReplicatedStorage.GameShared.EquippedTool)
 local FlySimulation = require(ReplicatedStorage.GameShared.FlySimulation)
 local MoveSimulation = require(ReplicatedStorage.GameShared.MoveSimulation)
 local NoCooldown = require(ReplicatedStorage.GameShared.NoCooldown)
+local WorldProgress = require(ReplicatedStorage.GameShared.WorldProgress)
 local ActionServer = require(script.Parent.Parent.ActionServer)
 local DevAccess = require(script.Parent.Parent.DevAccess)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
@@ -30,6 +31,7 @@ local CrewAiService = require(script.Parent.CrewAiService)
 local EnemyGalleryService = require(script.Parent.EnemyGalleryService)
 local EnemyService = require(script.Parent.EnemyService)
 local EnemyShipService = require(script.Parent.EnemyShipService)
+local FleetService = require(script.Parent.FleetService)
 local FortBuildService = require(script.Parent.FortBuildService)
 local FortGateService = require(script.Parent.FortGateService)
 local FortressService = require(script.Parent.FortressService)
@@ -41,6 +43,7 @@ local InventoryService = require(script.Parent.InventoryService)
 local IslandContentService = require(script.Parent.IslandContentService)
 local LifeService = require(script.Parent.LifeService)
 local MerchantService = require(script.Parent.MerchantService)
+local ShipOrderService = require(script.Parent.ShipOrderService)
 local ShipService = require(script.Parent.ShipService)
 local ShowcaseService = require(script.Parent.ShowcaseService)
 local StorageService = require(script.Parent.StorageService)
@@ -64,6 +67,7 @@ local walkSpeeds: { [Player]: number } = {}
 local godMode: { [Player]: boolean } = {}
 local islandIndex: { [Player]: number } = {}
 local merchantIndex: { [Player]: number } = {}
+local markIndex = 0
 
 -- ===== Persiapan pemain =====
 
@@ -516,6 +520,56 @@ local HANDLERS: { [string]: ActionServer.Handler } = {
 			return false, "NoShip"
 		end
 		return EnemyShipService:SpawnNear(ship:GetPivot().Position, shipId), "NoSea"
+	end,
+	-- Kapal sekutu. value = kunci ShipOrders.Fleet.Captains; nil = kapten berikutnya.
+	AddAlly = function(_, captainId)
+		if captainId ~= nil and type(captainId) ~= "string" then
+			return false, "Invalid"
+		end
+		return FleetService:Add(captainId)
+	end,
+	ClearAllies = function()
+		FleetService:Clear()
+		return true, nil
+	end,
+	SinkAlly = function()
+		return FleetService:SinkOne(), "NoAlly"
+	end,
+	-- Tanda kru di pulau berikutnya dalam layer yang terbuka.
+	MarkNextIsland = function()
+		local islands: { Model } = {}
+		for _, island in sortedIslands() do
+			if (island:GetAttribute("Layer") :: number) <= WorldProgress.unlockedLayer() then
+				table.insert(islands, island)
+			end
+		end
+		if #islands == 0 then
+			return false, "NoIsland"
+		end
+		markIndex = markIndex % #islands + 1
+		return ShipOrderService:SetMark(centerOf(islands[markIndex]))
+	end,
+	-- Siap tempur dalam satu tombol: stok, 2 kru AI, 2 kapal sekutu, dan beberapa kapal musuh di dekat kapal.
+	FleetBattle = function(player)
+		local ship = ShipService:GetSessionShip()
+		if not ship then
+			return false, "NoShip"
+		end
+		local storage = StorageService:GetEndpoint()
+		for _, resource in { "Wood", "Cannonball" } do
+			storage.change(resource, math.min(DevConfig.FleetBattle.Supplies, storage.room(resource)))
+		end
+		for index = CrewAiService:CountAboard() + 1, DevConfig.FleetBattle.Crew do
+			CrewAiService:Spawn(Config.AICrew.RoleOrder[index], player)
+		end
+		for _ = FleetService:Count() + 1, Config.ShipOrders.Fleet.MaxShips do
+			FleetService:Add(nil)
+		end
+		local found = false
+		for _, shipId in DevConfig.FleetBattle.Enemies do
+			found = EnemyShipService:SpawnNear(ship:GetPivot().Position, shipId) or found
+		end
+		return found, "NoSea"
 	end,
 	KillEnemies = function()
 		for _, model in CombatService:GetModels("Enemy") do

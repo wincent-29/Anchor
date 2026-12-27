@@ -44,6 +44,9 @@ local TEXT = {
 		AlreadyOwned = "You already hold that tool or a better one. Turn on Unlimited Slots.",
 		HotbarFull = "Hotbar is full. Turn on Unlimited Slots.",
 		HandsFull = "Stand up with empty hands first.",
+		NoAlly = "No ally ships.",
+		FleetFull = "The fleet is full. Press Clear Allies.",
+		MarkLocked = "That spot is in a locked layer.",
 		CrewFull = "No crew slots left. Press Clear Crew AI.",
 		WaveRunning = "A wave is already running. Press Reset Wave first.",
 		WaveNotSafe = "Safe time is already over.",
@@ -484,6 +487,15 @@ local function buildCrewAi()
 	row({ command("Down All Crew AI", "DownCrewAi"), command("Clear Crew AI", "ClearCrewAi") })
 end
 
+-- Captain's Wheel & armada (ShipOrderService, FleetService).
+local function buildFleet()
+	section("FLEET & ORDERS")
+	subheader("Hold C on the ship: left = Sail, right = Combat")
+	row({ command("Fleet Battle Test", "FleetBattle") })
+	row({ command("+ Ally Ship", "AddAlly"), command("Clear Allies", "ClearAllies") })
+	row({ command("Mark Next Island", "MarkNextIsland"), command("Sink an Ally", "SinkAlly") })
+end
+
 local function buildShip()
 	section("SHIP")
 	row({ command("Call Ship Here", "CallShip"), command("Return to Dock", "DockShip") })
@@ -651,6 +663,7 @@ function DevPanelController:Start()
 	buildCombat()
 	buildFortress()
 	buildCrewAi()
+	buildFleet()
 	buildShip()
 	buildWorld()
 	buildSpawnPoints()

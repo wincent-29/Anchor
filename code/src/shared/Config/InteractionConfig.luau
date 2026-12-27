@@ -25,6 +25,7 @@ return {
 		InventoryAction = { Burst = 12, PerSecond = 8 },
 		CombatAction = { Burst = 10, PerSecond = 6 },
 		CrewAiAction = { Burst = 6, PerSecond = 3 },
+		ShipOrder = { Burst = 6, PerSecond = 3 },
 		LifeAction = { Burst = 4, PerSecond = 2 },
 	} :: { [string]: RateLimit },
 }

@@ -104,6 +104,10 @@ return {
 		MaxForce = 1e8,
 	},
 
+	-- Batas "sedang di atas kapal" di luar ukuran modelnya (studs).
+	-- MinHeight = tinggi lokal Hull; di bawahnya berarti berenang di samping kapal.
+	Aboard = { SideMargin = 2, MinHeight = 2, Above = 6 },
+
 	-- Menjaga momentum pemain saat melompat di atas kapal yang sedang bergerak/berbelok.
 	DeckCarry = {
 		AirControlAcceleration = 120, -- studs/dtk² (kendali udara di atas dek, setara Humanoid bawaan)
@@ -111,6 +115,10 @@ return {
 		EdgeMargin = 3.5, -- margin luar footprint kapal sebelum momentum dilepas saat lompat ke laut/pulau
 		MinLocalY = 1.5, -- di bawah tinggi lokal ini dianggap sudah jatuh ke air
 		MaxLocalY = 36, -- batas atas di atas dek
+		-- Berdiri diam di kapal yang melaju: posisi di dek dipertahankan (tanpa ini pemain selip pelan sampai tercebur).
+		HoldGain = 6, -- kecepatan koreksi per stud selip
+		HoldMaxError = 2.5, -- selip lebih jauh dari ini = terdorong sesuatu; pijakan baru dicatat
+		HoldMaxSpeed = 5, -- bergerak lebih cepat dari ini terhadap dek (terpental, serangan) = tidak ditahan
 		MaxRelativeSpeed = 24, -- batas kecepatan relatif awal saat lepas landas (cegah lonjakan fisika)
 	},
 

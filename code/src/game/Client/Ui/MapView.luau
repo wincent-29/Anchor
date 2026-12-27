@@ -2,6 +2,7 @@
 -- Penggambar peta 2D dari ReplicatedStorage.MapMarkers; dipakai minimap & map penuh.
 -- Utara (-Z dunia) selalu di atas, timur (+X) di kanan. GREYBOX (Design Backlog GM-11).
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -13,6 +14,9 @@ local TREASURE_COLOR = Color3.fromRGB(230, 60, 50)
 local DUG_COLOR = Color3.fromRGB(150, 140, 130)
 local SELF_COLOR = Color3.new(1, 1, 1)
 local CREW_COLOR = Color3.fromRGB(120, 220, 255)
+local MARK_COLOR = Color3.fromRGB(110, 240, 190)
+local ALLY_COLOR = Color3.fromRGB(80, 170, 200)
+local ALLY_TAG = "AllyShip"
 local SHIP_COLOR = Color3.fromRGB(190, 130, 80)
 
 export type MapView = {
@@ -20,12 +24,13 @@ export type MapView = {
 	_canvas: GuiObject,
 	_markers: { [Instance]: GuiObject },
 	_players: { [Player]: TextLabel },
+	_allies: { [Instance]: Frame },
 	_ship: Frame,
 	_shipCFrame: CFrame?,
 }
 
 export type RenderOptions = {
-	PinRadius: number?, -- tanda X di luar radius ini (piksel) ditempel di tepi sebagai penunjuk arah
+	PinRadius: number?, -- tanda X & tanda kru di luar radius ini (piksel) ditempel di tepi sebagai penunjuk arah
 	MinIslandSize: number?, -- piksel
 }
 
@@ -72,6 +77,7 @@ function MapView.new(canvas: GuiObject): MapView
 		_canvas = canvas,
 		_markers = {},
 		_players = {},
+		_allies = {},
 		_ship = ship,
 		_shipCFrame = nil,
 	}, MapView) :: any
@@ -80,6 +86,8 @@ end
 local function createMarker(marker: Instance, canvas: GuiObject): GuiObject
 	if marker:GetAttribute("Kind") == "Treasure" then
 		return symbol("Treasure", "X", 24, TREASURE_COLOR, 5, canvas)
+	elseif marker:GetAttribute("Kind") == "Mark" then
+		return symbol("Mark", "◎", 28, MARK_COLOR, 6, canvas) -- tujuan kapal (Captain's Wheel)
 	end
 	local island = Greybox.frame("Island", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -93,7 +101,9 @@ local function createMarker(marker: Instance, canvas: GuiObject): GuiObject
 end
 
 local function styleMarker(marker: Instance, object: GuiObject, scale: number, minSize: number)
-	if object:IsA("TextLabel") then
+	if marker:GetAttribute("Kind") == "Mark" then
+		return
+	elseif object:IsA("TextLabel") then
 		object.TextColor3 = if marker:GetAttribute("Dug") == true then DUG_COLOR else TREASURE_COLOR
 		return
 	end
@@ -156,6 +166,31 @@ function MapView.render(self: MapView, center: Vector3, scale: number, options: 
 		self._ship.Visible = true
 		self._ship.Rotation = headingOf(self._shipCFrame)
 		place(self._ship, toCanvas(self._shipCFrame.Position))
+	end
+
+	-- Kapal sekutu.
+	for model, object in self._allies do
+		if not model.Parent or not model:HasTag(ALLY_TAG) then
+			object:Destroy()
+			self._allies[model] = nil
+		end
+	end
+	for _, model in CollectionService:GetTagged(ALLY_TAG) do
+		local hull = if model:IsA("Model") then model.PrimaryPart else nil
+		if hull and model.Parent then
+			local object = self._allies[model]
+			if not object then
+				object = Greybox.frame("Ally", {
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Size = UDim2.fromOffset(7, 13),
+					BackgroundColor3 = ALLY_COLOR,
+					ZIndex = 4,
+				}, self._canvas)
+				self._allies[model] = object
+			end
+			object.Rotation = headingOf(hull.CFrame)
+			place(object, toCanvas(hull.Position))
+		end
 	end
 
 	-- Pemain.

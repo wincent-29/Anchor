@@ -10,7 +10,6 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -21,7 +20,9 @@ local WorldProgress = require(ReplicatedStorage.GameShared.WorldProgress)
 local CrewScaling = require(script.Parent.Parent.CrewScaling)
 local EnemyFactory = require(script.Parent.Parent.Enemies.EnemyFactory)
 local ShipBrain = require(script.Parent.Parent.Enemies.ShipBrain)
+local ShipTargets = require(script.Parent.Parent.Enemies.ShipTargets)
 local ShipPhysics = require(script.Parent.Parent.World.ShipPhysics)
+local ShipSink = require(script.Parent.Parent.World.ShipSink)
 local ShipPlanner = require(script.Parent.Parent.World.ShipPlanner)
 local CannonballService = require(script.Parent.CannonballService)
 local CombatService = require(script.Parent.CombatService)
@@ -49,7 +50,6 @@ local rects: { ShipBrain.Rect }? = nil
 local generation = 0
 local populated: { [number]: boolean } = {} -- layer yang kapalnya sudah dibagi
 local populateBatch = 0 -- naik tiap kali kapal Roaming dibagi ulang
-local serial = 0
 local respawnClock = 0
 
 local flat = Flat.vector
@@ -120,33 +120,12 @@ local function fire(origin: Vector3, velocity: Vector3, damage: number)
 end
 
 local function sink(ship: ShipBrain.Ship, gen: number)
-	local hull = ship.Hull
 	local model = ship.Model
+	local position = ship.Hull.Position
 	sinking[model] = true
-	for _, constraint in { ship.Constraints.Velocity, ship.Constraints.Orientation, ship.Constraints.Float } do
-		constraint:Destroy()
-	end
-	hull.Anchored = true
-	hull.AssemblyLinearVelocity = Vector3.zero
 	model:RemoveTag(EnemyFactory.ShipTag)
-	local position = hull.Position
-	local tilt = math.rad(ShipSpawn.SinkTiltDegrees) * (if random:NextInteger(0, 1) == 0 then 1 else -1)
-	local depth = ship.Definition.SinkDepth or ShipSpawn.SinkDepth
-	local goal = CFrame.new(position - Vector3.new(0, depth, 0)) * hull.CFrame.Rotation * CFrame.Angles(0, 0, tilt)
-	local tween = TweenService:Create(
-		hull,
-		TweenInfo.new(
-			ship.Definition.SinkSeconds or ShipSpawn.SinkSeconds,
-			Enum.EasingStyle.Sine,
-			Enum.EasingDirection.In
-		),
-		{
-			CFrame = goal,
-		}
-	)
-	tween.Completed:Once(function()
+	ShipSink.play(ship, function()
 		sinking[model] = nil
-		model:Destroy()
 		if gen == generation then
 			if ShipSpawn.WreckageLinger > 0 then
 				task.wait(ShipSpawn.WreckageLinger)
@@ -154,7 +133,6 @@ local function sink(ship: ShipBrain.Ship, gen: number)
 			ContainerService:Spawn("Wreckage", CFrame.new(position.X, WorldConfig.SeaLevel, position.Z), 1, true)
 		end
 	end)
-	tween:Play()
 end
 
 local function die(ship: ShipBrain.Ship, attacker: Player?, byCrewAi: boolean?)
@@ -187,37 +165,9 @@ local function spawnShip(position: Vector3, yaw: number, options: SpawnOptions):
 	local model, hull = EnemyFactory.ship(shipId, definition, cframe, maxHealth, layer)
 	local constraints = ShipPhysics.attach(hull, cframe)
 
-	serial += 1
-	local ship: ShipBrain.Ship = {
-		Id = shipId,
-		Definition = definition,
-		Model = model,
-		Hull = hull,
-		Constraints = constraints,
-		MaxHealth = maxHealth,
-		Health = maxHealth,
-		Dead = false,
-		Test = options.Test == true,
-		Wave = options.Wave == true,
-		TargetFortress = false,
-		Retreating = false,
-		Home = Vector3.new(position.X, 0, position.Z),
-		Yaw = yaw,
-		Speed = 0,
-		TargetYaw = yaw,
-		TargetSpeed = 0,
-		Chasing = false,
-		Orbit = 1,
-		Lane = 1,
-		Serial = serial,
-		Waypoint = nil,
-		WaypointTime = 0,
-		NextThink = 0,
-		ReloadAt = 0,
-		Muzzles = ShipBrain.muzzlesOf(hull),
-		Shot = 0,
-		Asleep = true,
-	}
+	local ship = ShipBrain.new(shipId, definition, model, hull, constraints, maxHealth, yaw)
+	ship.Test = options.Test == true
+	ship.Wave = options.Wave == true
 	ships[model] = ship
 
 	CombatService:Register(model, {
@@ -401,12 +351,28 @@ function EnemyShipService:Repopulate()
 	syncLayers()
 end
 
+-- Semua kapal musuh yang masih mengapung (dipilih armada kru lewat Fleet/TargetPicker).
+function EnemyShipService:GetShips(): { ShipBrain.Ship }
+	local list: { ShipBrain.Ship } = {}
+	for _, ship in ships do
+		if not ship.Dead and ship.Hull.Parent then
+			table.insert(list, ship)
+		end
+	end
+	return list
+end
+
+-- Kapal ini sudah memulai pertarungan (atau sedang diburu armada kru).
+function EnemyShipService:IsHostile(ship: ShipBrain.Ship): boolean
+	return not ship.Retreating and (ship.Wave or ship.Chasing or ship.Hunted or ship.Health < ship.MaxHealth)
+end
+
 -- Hull kapal musuh yang sedang menyerang: kapal wave, yang mengejar, atau yang sudah rusak. Kapal lain dibiarkan
 -- kru AI supaya mereka tidak memulai pertarungan sendiri.
 function EnemyShipService:GetHostile(): { BasePart }
 	local list: { BasePart } = {}
 	for _, ship in ships do
-		if not ship.Retreating and (ship.Wave or ship.Chasing or ship.Health < ship.MaxHealth) then
+		if EnemyShipService:IsHostile(ship) then
 			table.insert(list, ship.Hull)
 		end
 	end
@@ -443,7 +409,8 @@ end
 local function stepShip(ship: ShipBrain.Ship, context: ShipBrain.Context, frozen: boolean, now: number, dt: number)
 	if now >= ship.NextThink then
 		ship.NextThink = now + ShipSpawn.ThinkInterval
-		local hull = context.PlayerHull
+		ship.Target = ShipTargets.pick(ship, context.Ships, context.Opponents)
+		local hull = ship.Target
 		local far = hull == nil or flat(hull.Position - ship.Hull.Position).Magnitude > ShipSpawn.ActiveDistance
 		if frozen or (far and not ship.Wave) then
 			ShipBrain.sleep(ship)
@@ -472,8 +439,7 @@ local function step(dt: number)
 	local context: ShipBrain.Context = {
 		Rects = getRects(),
 		MaxLayer = maxLayer(),
-		PlayerHull = hull,
-		PlayerLayer = if hull then HexGrid.layerAt(hull.Position.X, hull.Position.Z, HexRadius) else 0,
+		Opponents = ShipTargets.list(),
 		Fortress = WorldService:GetFortress().PrimaryPart,
 		Ships = list,
 		Fire = fire,
@@ -489,7 +455,14 @@ local function step(dt: number)
 	end
 end
 
+function EnemyShipService:GetRects(): { ShipBrain.Rect }
+	return getRects()
+end
+
 function EnemyShipService:Init()
+	ShipTargets.addSource(function()
+		return { playerHull() }
+	end)
 	WorldService.MapReady:Connect(syncLayers)
 end
 

@@ -7,7 +7,7 @@
 --     AlignPosition "ShipFloat", Attachment "BowProbe", "PushPort", "PushStarboard"), Seat "HelmSeat",
 --     Part "Deck" > Attachment "DeckSpawn1..n".
 --   ReplicatedStorage > Folder "ShipControls" > Configuration "Ship_<n>" (HelmUserId, PushCount, RespawnCount,
---     DockCFrame, MoveCount, MoveCFrame, Health, MaxHealth).
+--     DockCFrame, MoveCount, MoveCFrame, Health, MaxHealth, Auto* = autopilot, lihat ShipSimulation).
 --   Player > InputContext "ShipControls" (aktif hanya untuk juru mudi).
 
 local CollectionService = game:GetService("CollectionService")
@@ -48,6 +48,10 @@ ShipService.Critical = true
 local sunkEvent = Instance.new("BindableEvent")
 -- () kapal sesi tenggelam: kembali ke dermaga dengan HP penuh. Sistem lain mengosongkan stok, lubang, dan Treasure.
 ShipService.Sunk = sunkEvent.Event
+
+local helmTakenEvent = Instance.new("BindableEvent")
+-- (player) kemudi baru saja diduduki pemain.
+ShipService.HelmTaken = helmTakenEvent.Event
 
 local shipsFolder: Folder
 local controlsFolder: Folder
@@ -150,6 +154,7 @@ local function onHelmChanged(model: Model, seat: Seat, control: Configuration, p
 	if userId ~= 0 then
 		setJumpEnabled(userId, false)
 		setHelmContext(userId, true)
+		helmTakenEvent:Fire(player)
 	end
 	prompt.Enabled = occupant == nil
 	print(`[Ship] {model.Name} juru mudi: {if player then player.Name else "-"}`)
@@ -437,6 +442,63 @@ function ShipService:ChangeHealth(delta: number): boolean
 		sunkEvent:Fire()
 	end
 	return sunk
+end
+
+-- ===== Autopilot (ShipOrderService) =====
+
+-- Pemain yang memegang kemudi.
+function ShipService:GetHelmsman(): Player?
+	local control = sessionControl()
+	local userId = if control then (control:GetAttribute("HelmUserId") or 0) :: number else 0
+	return if userId ~= 0 then Players:GetPlayerByUserId(userId) else nil
+end
+
+-- Turunkan juru mudi dengan mulus (menyerahkan kemudi ke autopilot).
+function ShipService:ReleaseHelm()
+	if sessionShip then
+		dismountHelm(sessionShip)
+	end
+end
+
+-- Arah (yaw) & kecepatan tujuan. Berlaku ApplyDelay kemudian di server dan klien sekaligus; tidak dipakai selama ada
+-- juru mudi.
+function ShipService:SetAutopilot(yaw: number, speed: number)
+	local control = sessionControl()
+	local hull = sessionShip and sessionShip.PrimaryPart
+	if not control or not hull then
+		return
+	end
+	local now = time()
+	local previousYaw, previousSpeed: number
+	if control:GetAttribute("AutoOn") == true then
+		local prefix = if now >= ((control:GetAttribute("AutoAt") or 0) :: number) then "Auto" else "AutoPrev"
+		previousYaw = control:GetAttribute(`{prefix}Yaw`) :: number
+		previousSpeed = control:GetAttribute(`{prefix}Speed`) :: number
+	else
+		previousYaw = (hull:GetAttribute("Yaw") or yaw) :: number
+		previousSpeed = (hull:GetAttribute("TargetSpeed") or 0) :: number
+	end
+	control:SetAttribute("AutoPrevYaw", previousYaw)
+	control:SetAttribute("AutoPrevSpeed", previousSpeed)
+	control:SetAttribute("AutoYaw", yaw)
+	control:SetAttribute("AutoSpeed", speed)
+	control:SetAttribute("AutoAt", now + Config.ShipOrders.ApplyDelay)
+	control:SetAttribute("AutoOn", true)
+end
+
+function ShipService:ClearAutopilot()
+	local control = sessionControl()
+	if control then
+		control:SetAttribute("AutoOn", false)
+	end
+end
+
+-- Kandas: dorong kapal mundur, sama seperti prompt Push Ship.
+function ShipService:PushOff()
+	local control = sessionControl()
+	if control then
+		control:SetAttribute("PushCount", ((control:GetAttribute("PushCount") or 0) :: number) + 1)
+	end
 end
 
 -- ===== Alat uji (DevService) =====

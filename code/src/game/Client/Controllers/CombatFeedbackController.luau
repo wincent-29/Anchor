@@ -1,7 +1,7 @@
 --!strict
 -- Umpan balik tempur (murni gambar): angka damage melayang, garis pelacak + asap tembakan, dan bar HP musuh.
 -- Data: Remote "CombatEvent" (Hit, Shot) dan Attribute Model musuh "Health", "MaxHealth", "DisplayName"
---   (Tag "Enemy" = musuh darat, "EnemyShip" = kapal musuh).
+--   (Tag "Enemy" = musuh darat, "EnemyShip" = kapal musuh, "AllyShip" = kapal sekutu).
 -- Kontrak UI final: BillboardGui "EnemyBar" > Frame "Back" > Frame "Fill", TextLabel "Name"; "DamageNumber".
 
 local CollectionService = game:GetService("CollectionService")
@@ -21,9 +21,11 @@ local NUMBER_COLOR = Color3.fromRGB(255, 244, 228)
 local KILL_COLOR = Color3.fromRGB(255, 214, 110)
 local BAR_BACK_COLOR = Color3.fromRGB(35, 30, 28)
 local BAR_FILL_COLOR = Color3.fromRGB(214, 72, 62)
+local ALLY_FILL_COLOR = Color3.fromRGB(80, 170, 200)
 local TRACER_COLOR = Color3.fromRGB(255, 226, 150)
 local SMOKE_COLOR = Color3.fromRGB(210, 210, 210)
 local SPARK_COLOR = Color3.fromRGB(255, 190, 90)
+local ALLY_TAG = "AllyShip"
 local BAR_SIZE = UDim2.fromOffset(110, 26)
 local SPARK_COUNT = 5
 local KILL_SPARK_COUNT = 12
@@ -169,7 +171,7 @@ local function createBar(model: Model, ship: boolean)
 	local fill = Instance.new("Frame")
 	fill.Name = "Fill"
 	fill.Size = UDim2.fromScale(1, 1)
-	fill.BackgroundColor3 = BAR_FILL_COLOR
+	fill.BackgroundColor3 = if model:HasTag(ALLY_TAG) then ALLY_FILL_COLOR else BAR_FILL_COLOR
 	fill.BorderSizePixel = 0
 	fill.Parent = back
 
@@ -243,6 +245,7 @@ function CombatFeedbackController:Start()
 
 	watchTag("Enemy", false)
 	watchTag("EnemyShip", true)
+	watchTag(ALLY_TAG, true)
 	local elapsed = 0
 	RunService.Heartbeat:Connect(function(dt)
 		elapsed += dt

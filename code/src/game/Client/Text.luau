@@ -39,7 +39,7 @@ return {
 	Map = {
 		Title = "Sea Chart",
 		Close = "Close",
-		Legend = "X  Treasure     Gold ring  Beacon lit     Arrow  You",
+		Legend = "Tap the chart to set a mark     X  Treasure     Gold ring  Beacon lit",
 		Fort = "Fort",
 	},
 	Hull = {
@@ -105,6 +105,43 @@ return {
 		CrewDowned = "%s is down! Go help them!",
 		CrewRevived = "%s revived %s!",
 	},
+	ShipOrders = {
+		Sail = "Sail to Mark",
+		Combat = "Combat",
+		TakeOver = "Take Over",
+		Key = "Hold C",
+		-- Baris kecil di bawah nama pilihan.
+		Details = {
+			NoMark = "Mark the map first",
+			SeaMark = "Open sea",
+			NeedsCrew = "Needs a crewmate",
+			Threats = "%d ships nearby",
+			NoThreats = "Hunt enemies",
+			TakeOver = "Stop and hold here",
+		},
+		Status = {
+			Departing = "Casting off",
+			Sailing = "Sailing  %d m",
+			Landing = "Coming ashore",
+			Searching = "On the lookout",
+			Fighting = "Fighting!",
+			Retreating = "Falling back",
+		} :: { [string]: string },
+		Events = {
+			Sail = "Course set! Your crew has the helm.",
+			Combat = "Battle stations! Man the cannons!",
+			TakeOver = "The helm is yours.",
+			Arrived = "We've arrived!",
+			ArrivedAt = "We've arrived at %s!",
+			MarkCleared = "Mark removed. Holding position.",
+			NoRoute = "There's no safe route to that mark.",
+			Stuck = "We're stuck! Take the helm.",
+			Retreat = "The hull is failing! Falling back!",
+			NoCrew = "No one is left at the helm!",
+			Sunk = "",
+			AllyLost = "%s's ship was lost!",
+		} :: { [string]: string },
+	},
 	CrewAi = {
 		AllAboard = "All Aboard",
 		Prompt = "Orders",
@@ -124,6 +161,7 @@ return {
 		States = { Downed = "DOWN  %ds", Dead = "Back in %ds" } :: { [string]: string },
 		Status = {
 			Following = "Following",
+			Steering = "Steering the ship",
 			OnDeck = "Working on deck",
 			Repairing = "Repairing",
 			Gunning = "Firing the cannon",
@@ -181,6 +219,12 @@ return {
 	-- Kode Error dari server. Kode yang tidak terdaftar (mis. Cooldown) tidak ditampilkan.
 	Errors = {
 		TooFar = "You're too far away.",
+		NotAboard = "Get aboard your ship first.",
+		HelmTaken = "A crewmate is steering the ship.",
+		NoMark = "Open the map and tap where you want to go.",
+		MarkLocked = "The fog is too thick there. Light a Beacon first.",
+		NoRoute = "There's no safe route to that mark.",
+		NeedsCrew = "You need a crewmate aboard to hold the helm.",
 		Empty = "There's nothing left.",
 		BagFull = "Your backpack can't hold any more of that.",
 		TargetFull = "There's no room for that.",

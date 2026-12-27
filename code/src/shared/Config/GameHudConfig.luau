@@ -96,6 +96,22 @@ return {
 		PromptDistance = 5, -- buka perintah AI di dekat pemain (studs)
 	},
 
+	-- Captain's Wheel: setengah kemudi di atas Hotbar. Tahan, geser kiri / kanan, lepas.
+	ShipWheel = {
+		IdleSize = 92, -- piksel; diameter kemudi saat tidak ditahan (yang terlihat setengahnya)
+		OpenSize = 330, -- saat ditahan
+		CompactIdleSize = 80,
+		CompactOpenSize = 270,
+		Gap = 26, -- jarak dari Hotbar; tempat tulisan status
+		StatusWidth = 260,
+		StatusHeight = 20,
+		DeadZone = 34, -- geseran (piksel) sebelum sebuah sisi terpilih
+		StickDeadZone = 0.45,
+		OpenSeconds = 0.14,
+		TurnDegrees = 28, -- kemudi berputar ke sisi yang dipilih
+		UpdateInterval = 0.1,
+	},
+
 	Feed = { MaxEntries = 3, Lifetime = 2.6 },
 
 	-- Mode aktivitas kapal: selama aktif, HUD di SecondaryHud disembunyikan kecuali yang disebut `Hud`, panel ditutup,
@@ -111,12 +127,17 @@ return {
 			"ToolSkillHud",
 			"DigHud",
 			"CrewAiHud",
+			"ShipWheelHud",
 		} :: { string },
 		AlwaysInputs = { "ToggleDevPanel" } :: { string },
 		-- Aktivitas baru = 1 entri. `Seat` = nama Seat yang diduduki; `Prompt` = nama ProximityPrompt yang ditahan;
 		-- `Life` = berlaku selama pemain tumbang / mati (mengalahkan yang lain).
 		List = {
-			Helm = { Seat = "HelmSeat", Hud = { "TopBar", "MapHud" }, Inputs = { "ToggleMap" } },
+			Helm = {
+				Seat = "HelmSeat",
+				Hud = { "TopBar", "MapHud", "ShipWheelHud" },
+				Inputs = { "ToggleMap", "ShipWheel" },
+			},
 			Cannon = { Seat = "CannonSeat", Hud = {}, Inputs = { "UseTool", "LeaveCannon" } },
 			Repair = { Prompt = "RepairPrompt", Hud = {}, Inputs = {} },
 			Revive = { Prompt = "RevivePrompt", Hud = {}, Inputs = {} },

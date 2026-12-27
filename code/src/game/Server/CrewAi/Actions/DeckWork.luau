@@ -1,5 +1,6 @@
 --!strict
--- Kerja dek (dipakai aksi Order saat AI di kapal), sama untuk semua Role. Urutan: lubang besar, meriam, lubang kecil,
+-- Kerja dek (dipakai aksi Order saat AI di kapal), sama untuk semua Role. Urutan: kemudi (bila ada perintah
+-- Captain's Wheel), lubang besar, meriam, lubang kecil,
 -- isi bekal, lalu berkeliling ke titik-titik dek. Tugas dek baru = 1 modul + 1 baris di `work`.
 
 local Players = game:GetService("Players")
@@ -13,6 +14,7 @@ local Supply = require(script.Parent.Parent.Supply)
 local Types = require(script.Parent.Parent.Types)
 local Gunnery = require(script.Parent.Gunnery)
 local Repair = require(script.Parent.Repair)
+local Steer = require(script.Parent.Steer)
 
 local DeckConfig = Config.AICrew.Deck
 
@@ -22,7 +24,8 @@ local DeckWork = {}
 
 -- true bila ada pekerjaan yang sedang diurus.
 local function work(crew: Types.Crew): boolean
-	return Repair.step(crew, DeckConfig.BigHoleLevel)
+	return Steer.step(crew)
+		or Repair.step(crew, DeckConfig.BigHoleLevel)
 		or Gunnery.step(crew)
 		or Repair.step(crew, 1)
 		or Supply.refill(crew)

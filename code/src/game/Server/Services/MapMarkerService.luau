@@ -3,7 +3,7 @@
 -- pulau jauh tidak ada di klien. Hanya berisi hal yang BOLEH diketahui pemain:
 --   pulau di layer terbuka, Final Island setelah terbuka, dan tanda X yang petanya sudah ditemukan.
 -- Kontrak: ReplicatedStorage > Folder "MapMarkers" > Configuration "<Kind>_<nama>" dengan Attribute:
---   Kind ("Fortress" | "Island" | "Treasure"), Position (Vector3).
+--   Kind ("Fortress" | "Island" | "Treasure" | "Mark"), Position (Vector3). Mark = tanda kru (ShipOrderService).
 --   Fortress/Island: Size (Vector3), Yaw (radian), Color, Lit. Treasure: Dug.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,6 +16,7 @@ local MapMarkerService = {}
 
 local folder: Folder
 local published: { [Model]: Configuration } = {}
+local crewMark: Configuration? = nil
 
 local function publishLand(land: Model, kind: string)
 	if published[land] then
@@ -82,6 +83,22 @@ function MapMarkerService:AddTreasure(islandName: string, position: Vector3): Co
 	marker:SetAttribute("Dug", false)
 	marker.Parent = folder
 	return marker
+end
+
+-- Tanda tujuan bersama satu kru; nil = hapus.
+function MapMarkerService:SetCrewMark(position: Vector3?)
+	if crewMark then
+		crewMark:Destroy()
+		crewMark = nil
+	end
+	if position then
+		local marker = Instance.new("Configuration")
+		marker.Name = "Mark"
+		marker:SetAttribute("Kind", "Mark")
+		marker:SetAttribute("Position", position)
+		marker.Parent = folder
+		crewMark = marker
+	end
 end
 
 return MapMarkerService

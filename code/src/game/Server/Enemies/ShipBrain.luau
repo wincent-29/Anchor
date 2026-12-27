@@ -1,6 +1,7 @@
 --!strict
--- ShipBrain: keputusan, navigasi, tembakan, dan gerak satu kapal musuh.
--- Patroli keliling titik asal -> kapal pemain dalam DetectRange (dan di layer >= MinLayer) -> kejar & berlayar sejajar
+-- ShipBrain: keputusan, navigasi, tembakan, dan gerak satu kapal yang dikemudikan AI. Kapal musuh memakai think();
+-- armada kru (FleetService) memakai engage() & steer() langsung, sasarannya dipilih Fleet/TargetPicker.
+-- Patroli keliling titik asal -> Target dalam DetectRange (dan di layer >= MinLayer) -> kejar & berlayar sejajar
 -- di sekitar PreferredRange -> tembak dari sisi lambung. Tidak pernah masuk layer < MinLayer, menghindari daratan
 -- (Part "Shoal"/"Ground" pulau) dan kapal lain lewat pemilih arah bebas rintangan (AvoidAnglesDegrees).
 -- Antar kapal musuh: pengejar memutar searah di jalur berbeda (ChaseLanes) dan saling menjauh (separation), karena
@@ -41,6 +42,9 @@ export type Ship = {
 	MaxHealth: number,
 	Health: number,
 	Dead: boolean,
+	Ally: boolean, -- kapal kru: boleh di semua layer yang terbuka
+	Target: BasePart?, -- Hull yang dilawan; dipilih pemanggil sebelum think()
+	Hunted: boolean, -- kapal musuh yang sedang diburu armada kru (kru AI boleh menembak lebih dulu)
 	Test: boolean, -- kapal alat uji: boleh di layer mana pun, tidak muncul lagi
 	Wave: boolean, -- kapal Aggressive Wave (dikelola AggressiveWaveService)
 	TargetFortress: boolean,
@@ -66,14 +70,14 @@ export type Ship = {
 export type Context = {
 	Rects: { Rect },
 	MaxLayer: number,
-	PlayerHull: BasePart?,
-	PlayerLayer: number,
 	Fortress: BasePart?,
-	Ships: { Ship },
+	Ships: { Ship }, -- sekubu; saling menjauh & berbagi jalur
+	Opponents: { BasePart }, -- Hull kapal lawan; tidak ditabrak
 	Fire: (origin: Vector3, velocity: Vector3, damage: number) -> (),
 }
 
 local flat = Flat.vector
+local serial = 0
 
 local function forwardOf(yaw: number): Vector3
 	return Vector3.new(-math.sin(yaw), 0, -math.cos(yaw))
@@ -116,12 +120,58 @@ function ShipBrain.muzzlesOf(hull: BasePart): { [number]: { Vector3 } }
 	return muzzles
 end
 
+-- Kapal diam dengan nilai awal; pemanggil mengubah yang perlu (Test, Wave, Ally, ...).
+function ShipBrain.new(
+	id: string,
+	definition: EnemiesTypes.ShipEnemy,
+	model: Model,
+	hull: BasePart,
+	constraints: ShipPhysics.Constraints,
+	maxHealth: number,
+	yaw: number
+): Ship
+	serial += 1
+	return {
+		Id = id,
+		Definition = definition,
+		Model = model,
+		Hull = hull,
+		Constraints = constraints,
+		MaxHealth = maxHealth,
+		Health = maxHealth,
+		Dead = false,
+		Ally = false,
+		Target = nil,
+		Hunted = false,
+		Test = false,
+		Wave = false,
+		TargetFortress = false,
+		Retreating = false,
+		Home = flat(hull.Position),
+		Yaw = yaw,
+		Speed = 0,
+		TargetYaw = yaw,
+		TargetSpeed = 0,
+		Chasing = false,
+		Orbit = 1,
+		Lane = 1,
+		Serial = serial,
+		Waypoint = nil,
+		WaypointTime = 0,
+		NextThink = 0,
+		ReloadAt = 0,
+		Muzzles = ShipBrain.muzzlesOf(hull),
+		Shot = 0,
+		Asleep = true,
+	}
+end
+
 local function extraClearance(ship: Ship): number
 	return ship.Definition.ExtraClearance or 0
 end
 
 local function minLayerOf(ship: Ship): number
-	return if ship.Test or ship.Wave then 1 else ShipSpawn.MinLayer
+	return if ship.Test or ship.Wave or ship.Ally then 1 else ShipSpawn.MinLayer
 end
 
 -- Persegi daratan (beting bila ada) untuk pemeriksaan titik murah tanpa query fisika.
@@ -172,8 +222,10 @@ local function isFree(context: Context, ship: Ship, point: Vector3, clearance: n
 		return distance < ShipSpawn.AvoidShipRadius + extraClearance(ship) + extra
 			and distance < flat(position - other.Position).Magnitude
 	end
-	if context.PlayerHull and crowded(context.PlayerHull, 0) then
-		return false
+	for _, other in context.Opponents do
+		if crowded(other, 0) then
+			return false
+		end
 	end
 	for _, other in context.Ships do
 		if other ~= ship and not other.Dead and crowded(other.Hull, extraClearance(other)) then
@@ -244,7 +296,7 @@ local function joinChase(context: Context, ship: Ship, orbit: number)
 	local load = table.create(#ShipSpawn.ChaseLanes, 0)
 	ship.Orbit = orbit
 	for _, other in context.Ships do
-		if other ~= ship and other.Chasing and not other.Dead then
+		if other ~= ship and other.Chasing and not other.Dead and other.Target == ship.Target then
 			ship.Orbit = other.Orbit
 			load[other.Lane] += 1
 		end
@@ -332,18 +384,60 @@ function ShipBrain.sleep(ship: Ship)
 	ship.Chasing = false
 end
 
--- Satu keputusan AI.
+-- Mulai mengejar bila belum: pilih arah putar & jalur, dan tunda tembakan pertama.
+local function beginChase(ship: Ship, context: Context, goal: Vector3, now: number)
+	local forward = forwardOf(ship.Yaw)
+	local radial = Flat.unit(flat(ship.Hull.Position) - flat(goal), forward)
+	local tangent = Vector3.new(-radial.Z, 0, radial.X)
+	joinChase(context, ship, if tangent:Dot(forward) >= 0 then 1 else -1)
+	ship.Chasing = true
+	ship.ReloadAt =
+		math.max(ship.ReloadAt, now + random:NextNumber(ShipSpawn.FirstShotDelay.Min, ShipSpawn.FirstShotDelay.Max))
+end
+
+-- Berlayar memutari `target` di jarak PreferredRange + jalurnya sambil menembak. Hasil = arah & kecepatan untuk steer().
+function ShipBrain.engage(ship: Ship, context: Context, target: BasePart, now: number): (Vector3, number)
+	local definition = ship.Definition
+	local goal = aimPoint(ship, target)
+	if not ship.Chasing then
+		beginChase(ship, context, goal, now)
+	end
+	local position = flat(ship.Hull.Position)
+	local offset = flat(position - goal)
+	local distance = offset.Magnitude
+	local radial = if distance > 0.1 then offset.Unit else -forwardOf(ship.Yaw)
+	local tangent = Vector3.new(-radial.Z, 0, radial.X) * ship.Orbit
+	local range = definition.PreferredRange + ShipSpawn.ChaseLanes[ship.Lane]
+	local pull = math.clamp((distance - range) / (range * 0.5), -1, 1.5)
+	local targetSpeed = flat(target.AssemblyLinearVelocity).Magnitude
+	local speed = if distance > range * 1.4
+		then definition.ChaseSpeed
+		else math.clamp(targetSpeed + 3, definition.PatrolSpeed, definition.ChaseSpeed)
+	aimAndFire(context, ship, target, now)
+	return tangent - radial * pull, speed
+end
+
+-- Isi TargetYaw & TargetSpeed menuju `desired`, sambil menghindari daratan dan kapal lain.
+function ShipBrain.steer(ship: Ship, context: Context, desired: Vector3, speed: number)
+	local wanted = Flat.unit(desired, forwardOf(ship.Yaw))
+	local push, slow = separation(context, ship)
+	local direction, found = chooseDirection(context, ship, Flat.unit(wanted + push, forwardOf(ship.Yaw)))
+	ship.TargetYaw = yawOf(direction)
+	ship.TargetSpeed = (if found then speed else speed * 0.4) * slow
+end
+
+-- Satu keputusan AI kapal musuh.
 function ShipBrain.think(ship: Ship, context: Context, now: number)
 	ship.Asleep = false
 	local definition = ship.Definition
 	local hull = ship.Hull
 	local position = flat(hull.Position)
-	local target = if ship.TargetFortress then context.Fortress else context.PlayerHull
+	local target = if ship.TargetFortress then context.Fortress else ship.Target
 	local goal = if target then aimPoint(ship, target) else hull.Position
 	local distance = if target then flat(goal - position).Magnitude else math.huge
 	local targetAllowed = target ~= nil
 		and not ship.Retreating
-		and (ship.TargetFortress or context.PlayerLayer >= minLayerOf(ship))
+		and (ship.TargetFortress or HexGrid.layerAt(goal.X, goal.Z, HexRadius) >= minLayerOf(ship))
 
 	if ship.Chasing then
 		if not targetAllowed or distance > definition.LoseRange then
@@ -351,13 +445,7 @@ function ShipBrain.think(ship: Ship, context: Context, now: number)
 			ship.Waypoint = nil
 		end
 	elseif targetAllowed and distance <= definition.DetectRange then
-		local forward = forwardOf(ship.Yaw)
-		local radial = if distance > 0.1 and target then flat(position - goal).Unit else forward
-		local tangent = Vector3.new(-radial.Z, 0, radial.X)
-		joinChase(context, ship, if tangent:Dot(forward) >= 0 then 1 else -1)
-		ship.Chasing = true
-		ship.ReloadAt =
-			math.max(ship.ReloadAt, now + random:NextNumber(ShipSpawn.FirstShotDelay.Min, ShipSpawn.FirstShotDelay.Max))
+		beginChase(ship, context, goal, now)
 	end
 
 	-- Di luar batas layer (terdorong): pulang ke titik asal.
@@ -373,17 +461,7 @@ function ShipBrain.think(ship: Ship, context: Context, now: number)
 		desired = flat(ship.Home - position)
 		speed = definition.PatrolSpeed
 	elseif ship.Chasing and target then
-		local radial = flat(position - goal)
-		radial = if radial.Magnitude > 0.1 then radial.Unit else -forwardOf(ship.Yaw)
-		local tangent = Vector3.new(-radial.Z, 0, radial.X) * ship.Orbit
-		local range = definition.PreferredRange + ShipSpawn.ChaseLanes[ship.Lane]
-		local pull = math.clamp((distance - range) / (range * 0.5), -1, 1.5)
-		desired = tangent - radial * pull
-		local targetSpeed = flat(target.AssemblyLinearVelocity).Magnitude
-		speed = if distance > range * 1.4
-			then definition.ChaseSpeed
-			else math.clamp(targetSpeed + 3, definition.PatrolSpeed, definition.ChaseSpeed)
-		aimAndFire(context, ship, target, now)
+		desired, speed = ShipBrain.engage(ship, context, target, now)
 	else
 		local waypoint = ship.Waypoint
 		if
@@ -398,17 +476,7 @@ function ShipBrain.think(ship: Ship, context: Context, now: number)
 		speed = definition.PatrolSpeed
 	end
 
-	if desired.Magnitude < 0.01 then
-		desired = forwardOf(ship.Yaw)
-	end
-	local push, slow = separation(context, ship)
-	desired = desired.Unit + push
-	if desired.Magnitude < 0.01 then
-		desired = forwardOf(ship.Yaw)
-	end
-	local direction, found = chooseDirection(context, ship, desired.Unit)
-	ship.TargetYaw = yawOf(direction)
-	ship.TargetSpeed = (if found then speed else speed * 0.4) * slow
+	ShipBrain.steer(ship, context, desired, speed)
 end
 
 -- Gerak tiap frame: yaw & kecepatan mendekati target, apung mengikuti ombak.

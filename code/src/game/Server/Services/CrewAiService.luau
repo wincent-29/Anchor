@@ -229,6 +229,17 @@ function CrewAiService:GetBag(model: Instance): Stacks.Endpoint?
 	return if crew and crew.State ~= "Dead" then Bag.endpoint(crew) else nil
 end
 
+-- Kru AI yang sehat dan sedang di kapal (bisa memegang kemudi).
+function CrewAiService:CountAboard(): number
+	local count = 0
+	for _, crew in crews do
+		if not crew.State and crew.Body.Mode == "Ship" then
+			count += 1
+		end
+	end
+	return count
+end
+
 -- Diberi makan pemain. Biaya & jarak diurus FoodService.
 function CrewAiService:Feed(model: Instance, amount: number): (boolean, string?)
 	local crew = findByModel(model)

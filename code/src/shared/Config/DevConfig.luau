@@ -27,6 +27,13 @@ return {
 		Clearance = 12, -- jarak aman lambung ke daratan (studs)
 	},
 
+	-- Tombol "Fleet Battle Test".
+	FleetBattle = {
+		Supplies = 40, -- Wood & Cannonball masing-masing
+		Crew = 2, -- kru AI di kapal sampai sebanyak ini
+		Enemies = { "PirateSloop", "SkeletonSloop", "DrownedSloop" } :: { string },
+	},
+
 	FortRaiderDistance = 420, -- kapal uji RaidFortress muncul sejauh ini dari pusat Fortress (studs)
 	TeleportHeight = 5, -- tinggi badan pemain di atas pijakan saat teleport (studs)
 	InfoInterval = 0.25, -- detik antar pembaruan teks info

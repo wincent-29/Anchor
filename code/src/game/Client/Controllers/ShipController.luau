@@ -15,6 +15,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
+local ShipAboard = require(script.Parent.Parent.ShipAboard)
 local FogCamera = require(script.Parent.Parent.Fog.FogCamera)
 local Text = require(script.Parent.Parent.Text)
 local TopBar = require(script.Parent.Parent.Ui.TopBar)
@@ -55,26 +56,6 @@ local lastTouchPos: Vector3? = nil
 local gamepadStick = Vector2.zero
 
 -- ===== Helper =====
-
--- Kapal tempat pemain lokal berdiri/duduk (cek posisi di ruang lokal Hull).
-local function shipAboard(): (Model?, BasePart?)
-	local character = localPlayer.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not root then
-		return nil, nil
-	end
-	local found: Model?, foundHull: BasePart? = nil, nil
-	ShipSimulation.forEachShip(function(model, hull)
-		local localPos = hull.CFrame:PointToObjectSpace(root.Position)
-		local half = model:GetExtentsSize() / 2
-		if math.abs(localPos.X) <= half.X + 2 and math.abs(localPos.Z) <= half.Z + 2 and localPos.Y > -6 then
-			if localPos.Y < half.Y * 2 + 6 then
-				found, foundHull = model, hull
-			end
-		end
-	end)
-	return found, foundHull
-end
 
 local function helmSeatOf(model: Model): Seat?
 	local seat = model:FindFirstChild("HelmSeat")
@@ -371,7 +352,7 @@ function ShipController:Start()
 	updateHelmControlsVisibility()
 
 	RunService.RenderStepped:Connect(function(dt)
-		local model, hull = shipAboard()
+		local model, hull = ShipAboard.find()
 		local humanoid = LocalCharacter.humanoid()
 		local seat = model and helmSeatOf(model)
 		local helmsman = seat ~= nil and humanoid ~= nil and seat.Occupant == humanoid

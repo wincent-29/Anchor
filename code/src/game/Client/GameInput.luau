@@ -29,6 +29,7 @@ local BINDINGS: { [string]: { Enum.KeyCode } } = {
 	ToggleBag = { Enum.KeyCode.Q, Enum.KeyCode.DPadLeft },
 	PlaceTreasure = { Enum.KeyCode.G, Enum.KeyCode.ButtonB },
 	ToggleMap = { Enum.KeyCode.M, Enum.KeyCode.ButtonY },
+	ShipWheel = { Enum.KeyCode.C, Enum.KeyCode.ButtonR3 }, -- tahan (ShipWheelController)
 	LeaveCannon = { Enum.KeyCode.E, Enum.KeyCode.Space, Enum.KeyCode.ButtonB },
 	ToggleDevPanel = { Enum.KeyCode.F2 }, -- hanya berfungsi di Studio (DevPanelController)
 }
@@ -69,6 +70,10 @@ function GameInput.onPressed(name: string, callback: () -> ())
 			callback()
 		end
 	end)
+end
+
+function GameInput.onReleased(name: string, callback: () -> ())
+	(context:FindFirstChild(name) :: InputAction).Released:Connect(callback)
 end
 
 function GameInput.isHeld(name: string): boolean

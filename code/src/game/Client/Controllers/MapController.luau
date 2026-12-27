@@ -1,7 +1,8 @@
 --!strict
--- Minimap (kiri atas) & map penuh (tombol M / ketuk minimap). GREYBOX (Design Backlog GM-11).
+-- Minimap (kiri atas) & map penuh (tombol M / ketuk minimap). Ketuk map penuh = pasang tanda kru; ketuk tandanya lagi =
+-- hapus (ShipOrderService). GREYBOX (Design Backlog GM-11).
 -- Kontrak UI final: ScreenGui "MapHud" > ImageButton/TextButton "Minimap" > CanvasGroup "Canvas";
---   Frame "FullMap" > TextLabel "Title", "Legend", TextButton "CloseButton", Frame "Chart".
+--   Frame "FullMap" > TextLabel "Title", "Legend", TextButton "CloseButton", Frame "Chart" > TextButton "MarkArea".
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,6 +13,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
 local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
 local WorldProgress = require(ReplicatedStorage.GameShared.WorldProgress)
+local ActionClient = require(script.Parent.Parent.ActionClient)
 local Activity = require(script.Parent.Parent.Activity)
 local GameInput = require(script.Parent.Parent.GameInput)
 local Text = require(script.Parent.Parent.Text)
@@ -27,7 +29,11 @@ local LOCKED_SEA = Color3.fromRGB(125, 140, 150)
 local GRID = Color3.fromRGB(210, 225, 230)
 local HEADER = 40 -- piksel: baris judul dan legenda map penuh
 
+local MARK_TAP_RADIUS = 18 -- piksel: ketukan sedekat ini dari tanda = menghapusnya
+
 local MapController = {}
+
+local request = ActionClient.new("ShipOrder")
 
 local minimap: TextButton
 local minimapView: MapView.MapView
@@ -115,6 +121,22 @@ local function setOpen(open: boolean)
 	end
 end
 
+local function onChartTap(input: InputObject)
+	local area = chart.AbsolutePosition + chart.AbsoluteSize / 2
+	local offset = Vector2.new(input.Position.X, input.Position.Y) - area
+	local scale = chartScale()
+	local orders = ReplicatedStorage:FindFirstChild("ShipOrders")
+	local current = orders and orders:GetAttribute("MarkPosition")
+	if typeof(current) == "Vector3" then
+		local shown = Vector2.new(current.X, current.Z) * scale
+		if (shown - offset).Magnitude <= MARK_TAP_RADIUS then
+			request("ClearMark")
+			return
+		end
+	end
+	request("SetMark", Vector3.new(offset.X / scale, 0, offset.Y / scale))
+end
+
 local function build()
 	local gui = Greybox.screen("MapHud", { DisplayOrder = 5 })
 
@@ -181,6 +203,14 @@ local function build()
 	gridFolder.Name = "Grid"
 	gridFolder.Parent = chart
 	chartView = MapView.new(chart)
+	local markArea = Instance.new("TextButton")
+	markArea.Name = "MarkArea"
+	markArea.Text = ""
+	markArea.BackgroundTransparency = 1
+	markArea.Size = UDim2.fromScale(1, 1)
+	markArea.ZIndex = 8
+	markArea.Activated:Connect(onChartTap)
+	markArea.Parent = chart
 
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 end

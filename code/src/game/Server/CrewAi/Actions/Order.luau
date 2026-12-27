@@ -1,6 +1,7 @@
 --!strict
 -- Aksi "Order": jalankan perintah pemain saat tidak ada yang lebih mendesak.
 --   Follow = ikut pemain di darat; pemain di kapal (atau tidak ada) = kerja dek atas inisiatif sendiri.
+--   Juru mudi (HelmDuty) tidak ikut turun selama kapal dikemudikan AI.
 --   Guard  = tetap di kapal. Loot = modul Loot.
 --   Return = pulang, setor hasil loot, tunggu di kapal; kembali menjadi Follow begitu pemain juga naik (tidak perlu
 --   memberi perintah lagi sesudah All Aboard).
@@ -11,6 +12,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Bag = require(script.Parent.Parent.Bag)
 local Body = require(script.Parent.Parent.Body)
 local Crew = require(script.Parent.Parent.Crew)
+local HelmDuty = require(script.Parent.Parent.HelmDuty)
 local Places = require(script.Parent.Parent.Places)
 local Types = require(script.Parent.Parent.Types)
 local DeckWork = require(script.Parent.DeckWork)
@@ -57,7 +59,7 @@ end
 local function step(crew: Types.Crew, view: Types.View)
 	if crew.Order == "Loot" then
 		Loot.step(crew)
-	elseif crew.Order == "Follow" then
+	elseif crew.Order == "Follow" and not HelmDuty.isFor(crew) then
 		follow(crew, view.LeaderPosition)
 	elseif workOnShip(crew) and crew.Order == "Return" and isAboard(view.LeaderPosition) then
 		Crew.setOrder(crew, "Follow")

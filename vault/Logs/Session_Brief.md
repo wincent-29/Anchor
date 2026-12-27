@@ -21,6 +21,8 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 - **Referensi wajib dilihat langsung** sebelum membuat apa pun. `References/Images/` masih ditolak izin `.claude/settings.json`: beri tahu user, jangan cari jalan lain.
 
 ## 3. Kerjakan Berikutnya
+> **SETENGAH JALAN (2026-12-27): Floodgate Valley rev 2** (danau 22/34 stud, tangga batu, lift katrol `World/CargoLifts`). Denah, script, & model selesai dan lolos pemeriksaan, tetapi **belum di-commit, belum diunggah**: `.glb` 21,4 MB > batas 20 MiB. Lanjut: ekspor ulang dengan `BUDGET=22000` (tebing), unggah, perbarui LIGHTS Floodgate di `generators/Island.luau` dari cetakan `ANCHOR lampu/biru`, pasang, `push("FloodgateValley", true)`, uji Play (lift & tangga), commit, vault. **Model lama tidak cocok dengan denah baru sampai itu selesai.** Pinewatch: 8 pinus + 16 tunggul di dalam tembok sudah terpasang, belum dilihat di Studio.
+
 > Lapor prompt yang diperjelas + pendekatan, lalu tunggu persetujuan (`AGENTS.md` bagian 2). Rincian & antrian lengkap: [[System_Notes]] 7.2.
 
 1. **Timberfall Chute:** penilaian user (`F2` → pulau) → revisi → script quest (gerbang, menara, sangkar) → pindah dari `References` ke `Prefabs.Type3` ([[World_and_Enemies]] 2). **Floodgate Valley:** penilaian model → misi. **Pinewatch Fort:** penilaian model → uji kapal lawan baterai (kode) → misi.

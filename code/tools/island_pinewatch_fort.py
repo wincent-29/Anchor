@@ -140,6 +140,26 @@ def clear(x,z,c):
 KIND=dict(PineTall=(2.4,33,5),PineTwin=(3.0,8.6,6),PineYoung=(1.2,16,4))
 I.forest(KIND,(('PineTall',14,(1.6,2.2)),('PineTall',40,(1,1.5)),('PineTwin',22,(1,1.5)),('PineYoung',40,(.8,1.4))),SPOT,RAMPS,('HouseWall','Post','Peak','Boulder','Crates','LogPile','Pillar','RuinWall','Watchtower','Cannon','ShedRoof'),clear,(.16,.82))
 for a,s in ((66,1),(118,.9),(205,1),(250,.95),(318,1)): I.plant('PineLog',*I.pol(a,.72),s,a)
+# --- di dalam tembok: sedikit pinus dikelilingi tunggul bekas tebangan (keputusan user: tunggul lebih banyak daripada pinus, totalnya di bawah 30)
+Q=__import__('random').Random(9); WARDS=((MAIN,2,4),(WEST,2,4),(EAST,2,4),(SOUTH,1,3),(BARR,1,1)); INSIDE=[]; HARD=[b for b in I.blocks if b['Name'] in ('HouseWall','Post','Peak','Boulder','Crates','LogPile','Pillar','RuinWall','Watchtower','Cannon','ShedRoof','Portcullis')]+RAMPS
+def ward(b,kind,w,h,c,k,near=None):
+    """Satu tanaman di petak `b`: rata, jauh dari bangunan, jalan, titik isi, dan dua halaman bertarung; `near` = dekat pinus ini."""
+    top=b['Position'][1]+b['Size'][1]; w,c=w*k,c*k; hx,hz=b['Size'][0]/2-9,b['Size'][2]/2-9
+    for _ in range(20000):
+        x,z=on(b,Q.uniform(-hx,hx),Q.uniform(-hz,hz)) if near is None else (near[0]+Q.uniform(-24,24),near[1]+Q.uniform(-24,24)); r=w/2+1.6
+        if any(abs(I.height(x+r*math.cos(q),z+r*math.sin(q))-top)>.9 for q in range(7)) or math.dist((x,z),(44,108))<40 or math.dist((x,z),(-8,-68))<44: continue
+        if any(math.dist((x,z),p)<w+5.5 for p in SPOT) or any(math.dist((x,z),t)<w*.6+7 for t in I.track) or any(math.dist((x,z),t[1:3])<max(8.5,(c+t[5])*.62) for t in I.trees): continue
+        if any(I.inside(x,z,q,w/2+(5 if h>4 else 3.4)) for q in HARD) or h>4 and any(seg((x,z),a,b_)<d+c*.7 for a,b_,d in LANES): continue
+        i=len(I.trees); a=(i*137)%360; y=I.height(x,z); I.add('TreeTrunk',(w,h*k+.5,w),(x,y-.5,z),None,a,'Trunk'); I.decor.append(dict(Name=kind,Position=(round(x,2),round(y-.05,2),round(z,2)),Yaw=a,Scale=round(k,2)))
+        I.trees.append((kind,x,z,k,w,c,y)); INSIDE.append(kind); return x,z
+    print('tanpa tempat:',kind,b.get('Label'))
+for b,n,m in WARDS:
+    for i in range(n):
+        kind=('PineTall','PineTwin','PineYoung')[sum(q[:5]=='PineT' or q=='PineYoung' for q in INSIDE)%3]; w,h,c=KIND[kind]; p=ward(b,kind,w,h,c,(1.9,1.0,1.35,1.15,2.1,1.25)[len(INSIDE)%6])
+        for j in range(m//n+(i<m%n)): ward(b,('PineStump','PineStump','PineStumpOld')[(len(INSIDE))%3],3.0,2.2,2.2,(1.0,1.35,.85,1.6,1.15)[len(INSIDE)%5],p if j<3 else None)
+for b in (WEST,SOUTH):   # dua batang tumbang (kolisi memanjang)
+    if ward(b,'PineLog',9,2,4.5,1): I.blocks[-1]['Size']=(9,2.6,2.2)
+print('di dalam tembok:',{k:INSIDE.count(k) for k in set(INSIDE)})
 # --- lonceng alarm di lapangan utara & nisan batu polos rapat di Graveyard (kolisi kecil; ditaruh setelah hutan supaya undian pohon tidak berubah)
 I.stand('BellFrame',28.5,-84,6,5.2,9.4,4,'Trunk')
 GRAVES=[]

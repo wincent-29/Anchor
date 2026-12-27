@@ -1,5 +1,5 @@
 -- Perakit set tanaman tema (Hutan Berkabut: source/mist_forest.py, Ngarai Hijau: source/gorge_forest.py,
--- Pine Forest: source/pine_forest.py, Birch Meadow: source/birch_meadow.py, Bog: source/bog_plants.py,
+-- Pine Forest: source/pine_forest.py + pine_stump.py, Birch Meadow: source/birch_meadow.py, Bog: source/bog_plants.py,
 -- Hutan Redwood: source/redwood_forest.py). Dijalankan di
 -- mode Edit pada Main Game, sesudah aset satu set
 -- dimasukkan ke Workspace dengan nama "PlantKit". Bukan skrip game.
@@ -39,6 +39,10 @@ local CENTERS = {
 	PineGrass_PineLeaf = Vector3.new(0.3438, 1.7435, -0.5499),
 	PineLog_PineBark = Vector3.new(0.307, 1.811, -0.5096),
 	PineLog_PineLeaf = Vector3.new(0.307, 1.1708, 0.2288),
+	PineStump_PineBark = Vector3.new(0.1243, 0.9806, 0.0946),
+	PineStump_PineLeaf = Vector3.new(-0.4001, 1.2142, 0.204),
+	PineStumpOld_PineBark = Vector3.new(-0.1293, 1.5514, -0.1807),
+	PineStumpOld_PineLeaf = Vector3.new(-0.1755, 1.5602, -0.1006),
 	BirchClump_BirchBark = Vector3.new(0.0126, 8.5142, 1.0314),
 	BirchClump_BirchLeaf = Vector3.new(0.2096, 11.79, 1.2634),
 	BirchFlower_BirchLeaf = Vector3.new(-0.1853, 1.348, 0.0993),

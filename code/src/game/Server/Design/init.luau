@@ -223,7 +223,7 @@ local HOSTED = {
 		"^GorgeCanopy",
 		"^GorgeSpire",
 		"^GorgeVine",
-		"^Pine[TY]",
+		"^Pine[TYSL]",
 		"^Birch[TCO]",
 		"^Bog[UTE]",
 		"^Redwood[GTY]",

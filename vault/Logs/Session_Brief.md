@@ -26,7 +26,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 > Lapor prompt yang diperjelas + pendekatan, lalu tunggu persetujuan (`AGENTS.md` bagian 2). Rincian & antrian lengkap: [[System_Notes]] 7.2.
 
 1. **Timberfall Chute:** penilaian user (`F2` → pulau) → revisi → script quest (gerbang, menara, sangkar) → pindah dari `References` ke `Prefabs.Type3` ([[World_and_Enemies]] 2). **Floodgate Valley:** penilaian model → misi. **Pinewatch Fort:** penilaian model → uji kapal lawan baterai (kode) → misi.
-- **Captain's Wheel:** penilaian user → putuskan cara membuka kapten sekutu (usulan: Lobby) → UI final di Figma.
+- **Captain's Wheel:** penilaian user → `SC-28` (sekutu hanya diperbaiki di Fort; kodenya masih pulih di laut) → UI final di Figma. Kapten didapat dari cerita atau Class tertentu, tidak dijual (user 2026-12-28).
 - **Chained Island:** user menilai ketiga layout (`F2` → `CHAINED ISLAND`) → script `SC-20`–`SC-27` ([[Distress_Signal]] 5). Dasar kapal sekutu (`SC-23`) sudah ada di `FleetService`.
 - **Model Chained Island (terpotong batas pemakaian 2026-12-27):** Signal Cove rev 1 jadi & terunggah (pulau `78303614111372`, dasar laut `111129370396505`; Config & perakit sudah siap), **belum dipasang di Studio**: `insert_asset` → `generators/Island.luau` & `IslandFootHollow.luau` dengan `PREFAB = "DS1_SignalCove"` → `push("SignalCove", true)` (20 pohon dipindah) → uji Play. Havenbrook & Redtide Hold: baru skrip `island_extra_*.py` + `havenbrook_dress.py`, belum lolos `check`, belum ada `.glb`.
 2. **Fase 2 ketiga spesies musuh (model fase 1 sudah disetujui):** tembakan & lemparan harpun, serangan khusus d3 & d4, jarak & tempo per tingkat. Kirim pendekatan dulu. Lalu fase 3 (animasi) dan penempatan di pulau.

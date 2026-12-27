@@ -18,6 +18,8 @@
 | `TBD` | *(Contoh GDD: Repairman)* | Pirate | Early | +Max Wood Bag | — | TBD | TBD | `[ ] Draft` |
 | `TBD` | *(Contoh GDD: Vampire)* | Fantasy | High-Tier | Lifesteal saat serang | TBD | `10% Lifesteal` | `UnlockedLateGame` | `[ ] Draft` |
 
+> **Class pembawa kapal sekutu (keputusan user 2026-12-28, Planned):** sebagian class membawa kapal sekutu beserta kaptennya ke pelayaran. Ini satu-satunya jalan mendapat sekutu dari Lobby; selebihnya dari cerita. Class mana dan harganya belum ditentukan. Aturan armada: [[Ship_and_Fortress]] 7.
+
 ## 2. Ship Crew AI (Permanen — Kapal & Pulau)
 > Simpan di DataStore Lobby. Mengisi Slot Player kosong atau Bonus AI Slot. Bisa di-reroll. **Hanya Ship Crew AI yang punya Role.** Semua AI boleh ikut turun ke pulau; **Role tidak membatasi tugas (revisi user 2026-12-18):** semua AI melakukan semua pekerjaan dengan paket tool yang sama; Role hanya memberi satu kelebihan (angka di `AICrewConfig.Roles.<Role>.Ability`). Perilaku & perintah: [[Entities_and_AI]] 1.1.
 

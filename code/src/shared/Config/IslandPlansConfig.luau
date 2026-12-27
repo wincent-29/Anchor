@@ -333,17 +333,15 @@ return {
 			WallInner = true,
 			WallTower = true,
 			TownHall = true,
-		} :: { [string]: boolean },
-		MinHeight = 5,
 			FortWall = true, -- Redtide Hold
 			FortRoof = true,
+		} :: { [string]: boolean },
+		MinHeight = 5,
 		Height = 40, -- tinggi penghalang di atas puncak (studs)
 		-- Batu yang menempel tebing di jalur lompat turun: penghalangnya hanya sampai bibir teras di sebelahnya.
 		Flush = { T2_SailorsRest = { BendRock = true } } :: { [string]: { [string]: boolean } },
 		FlushReach = 1.5, -- jarak mencari teras di sekeliling batu (studs)
 	},
-	-- Terrace & Overhead setinggi ini ke atas = kulit batu cliff_kit; sama dengan CLIFF_FROM di source/island_extra_<Nama>.py.
-	CliffFrom = {
 	-- Pulau dengan dua wujud (World/IslandDress): `Ruin` sampai Beacon-nya menyala, lalu `Rebuilt` beserta warganya.
 	Dress = {
 		DS2_Havenbrook = {
@@ -353,6 +351,8 @@ return {
 			PeoplePerNpc = 5,
 		},
 	},
+	-- Terrace & Overhead setinggi ini ke atas = kulit batu cliff_kit; sama dengan CLIFF_FROM di source/island_extra_<Nama>.py.
+	CliffFrom = {
 		T2_ShipbreakerYard = 5.6,
 		T2_Lighthouse = 13,
 		T2_SailorsRest = 7.4,

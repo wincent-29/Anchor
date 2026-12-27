@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local AssetStore = require(ReplicatedStorage.Shared.Utils.AssetStore)
 local BeaconTint = require(script.Parent.BeaconTint)
+local IslandDress = require(script.Parent.IslandDress)
 local PlanBlocks = require(script.Parent.PlanBlocks)
 local PlanCore = require(script.Parent.PlanCore)
 
@@ -248,6 +249,7 @@ function IslandLayout.build(island: Model, prefabId: string, named: boolean?)
 		addPlants(plan, top, plants)
 		plants.Parent = island
 	end
+	IslandDress.install(island, prefabId, top, tones)
 end
 
 return IslandLayout

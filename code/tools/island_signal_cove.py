@@ -2,6 +2,7 @@
 # Tanpa --write hanya memeriksa. JANGAN menulis ulang setelah user menggeser pulau di Workspace.Design: editannya hilang.
 # Bentuk (vault Content_Lists/Distress_Signal): Beacon yang sudah menyala di bukit tengah (Y 7,5), terlihat dari semua arah. Kemah dua
 # pelaut di teluk timur, kapalnya berlabuh di depannya. Tiga gundukan lain (barat, utara, selatan) = loot & 4 perampok yang mencari mereka.
+# Tema Pine Forest (user 2026-12-27): api SOS menyala di tengah hutan pinus berkabut.
 import math, sys; sys.path.insert(0,'tools')
 from island_big import Big, turn, on
 W,Z=176,156
@@ -35,13 +36,13 @@ I.points('Container','C',fit([on(WEST,10,2),on(WEST,-8,-10),on(NORTH,-12,-3),on(
 I.points('Mark','M',fit([I.pol(a,.78) for a in (30,150,285)]))
 SPOT=[(v['Position'][0],v['Position'][2]) for g in I.groups.values() for v in g.values()]
 def clear(x,z,c): return math.dist((x,z),(CX,CZ))>22+c*.4 and math.dist((x,z),BEACON)>20+c*.5
-I.forest(dict(AO_PalmTall=(2.0,24,6.5)),(('AO_PalmTall',3,(1.5,1.9)),('AO_PalmTall',9,(.8,1.3))),SPOT,RAMPS,('Post','Peak','Boulder','Crates','LogPile','ShedRoof'),clear,(.15,.62))
+R=I.r=__import__('random').Random(72); I.forest(dict(PineTall=(2.4,33,5),PineTwin=(3.0,8.6,6),PineYoung=(1.2,16,4)),(('PineTall',4,(1.2,1.6)),('PineTall',7,(.8,1.1)),('PineTwin',3,(.9,1.2)),('PineYoung',6,(.8,1.4))),SPOT,RAMPS,('Post','Peak','Boulder','Crates','LogPile','ShedRoof'),clear,(.08,.4))
 I.tidy()
 def under():
     I.memo=None
-    for i,t in enumerate(I.trees): I.cluster(t[1],t[2],6,2,('AO_TropicalBush','PlantFern') if i%2 else ('PlantFern','AO_TropicalBush'))
-    for _ in range(26): x,z=I.pol(R.uniform(0,360),math.sqrt(R.uniform(.1,.7))); I.cluster(x,z,7,2)
-    I.shrub()
+    for i,t in enumerate(I.trees): I.cluster(t[1],t[2],6,2,('PineBerry','PineGrass') if i%2 else ('PineGrass','PineGrass','PineBerry'))
+    for _ in range(26): x,z=I.pol(R.uniform(0,360),math.sqrt(R.uniform(.1,.7))); I.cluster(x,z,7,2,('PineGrass','PineBerry','PineGrass'))
+    I.shrub(('PineBerry','PineGrass'))
 if __name__=='__main__':
     under(); I.raster(); I.far=11
     bad=[b for b in I.check() if not b.endswith((', 4 stud persegi',', 8 stud persegi'))]

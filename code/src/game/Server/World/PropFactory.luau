@@ -25,6 +25,7 @@ local Material = Enum.Material
 
 type SignStyle = { Size: UDim2, Height: number, MaxDistance: number }
 local MERCHANT_SIGN: SignStyle = { Size = UDim2.fromScale(8, 2), Height = 4.5, MaxDistance = 250 }
+local VILLAGER_SIGN: SignStyle = { Size = UDim2.fromScale(5, 1), Height = 3.6, MaxDistance = 60 }
 local TOOL_SIGN: SignStyle = { Size = UDim2.fromScale(5, 1), Height = 2, MaxDistance = 45 }
 
 local function part(name: string, size: Vector3, offset: CFrame, color: Color3, material: Enum.Material): Part
@@ -217,6 +218,27 @@ function PropFactory.build(kind: string, cframe: CFrame): Model
 	end
 	model.PrimaryPart = root
 	model:PivotTo(cframe)
+	return model
+end
+
+-- Warga desa greybox: badan & kepala sederhana, warna baju bergantian, nama pekerjaan di atasnya.
+local SHIRTS = {
+	Color3.fromRGB(86, 122, 152),
+	Color3.fromRGB(172, 120, 72),
+	Color3.fromRGB(110, 138, 88),
+	Color3.fromRGB(158, 92, 80),
+}
+local SKIN = Color3.fromRGB(226, 182, 142)
+function PropFactory.villager(text: string, index: number, cframe: CFrame): Model
+	local model = Instance.new("Model")
+	model.Name = "Villager"
+	local shirt = SHIRTS[(index - 1) % #SHIRTS + 1]
+	local body = part("Body", Vector3.new(2, 4, 1.4), CFrame.new(0, 2, 0), shirt, Material.SmoothPlastic)
+	part("Head", Vector3.new(1.3, 1.3, 1.3), CFrame.new(0, 4.65, 0), SKIN, Material.SmoothPlastic).Parent = model
+	sign(text, VILLAGER_SIGN).Parent = body
+	body.Parent = model
+	model.PrimaryPart = body
+	model:PivotTo(cframe * CFrame.new(0, 2, 0))
 	return model
 end
 

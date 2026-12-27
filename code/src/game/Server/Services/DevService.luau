@@ -16,6 +16,7 @@ local NoCooldown = require(ReplicatedStorage.GameShared.NoCooldown)
 local ActionServer = require(script.Parent.Parent.ActionServer)
 local DevAccess = require(script.Parent.Parent.DevAccess)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
+local IslandDress = require(script.Parent.Parent.World.IslandDress)
 local IslandSpots = require(script.Parent.Parent.World.IslandSpots)
 local SeaFinder = require(script.Parent.Parent.World.SeaFinder)
 local SeatExit = require(script.Parent.Parent.World.SeatExit)
@@ -660,6 +661,16 @@ local HANDLERS: { [string]: ActionServer.Handler } = {
 		GameSessionService:SetCrewSizeOverride(if size == 0 then nil else size)
 		IslandContentService:Populate()
 		EnemyShipService:Repopulate()
+		return true, nil
+	end,
+	-- Pulau dua wujud (Havenbrook) di bawah pemain: rusak <-> dibangun lagi.
+	ToggleRebuilt = function(player)
+		local root = CharacterCheck.aliveRoot(player)
+		local island = root and landUnder(root.Position)
+		if not island or not Config.IslandPlans.Dress[island:GetAttribute("PrefabId") :: string] then
+			return false, "NotOnIsland"
+		end
+		island:SetAttribute("Restored", not IslandDress.isRebuilt(island))
 		return true, nil
 	end,
 	RerollIslands = function()

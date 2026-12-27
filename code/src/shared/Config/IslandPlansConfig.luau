@@ -114,7 +114,15 @@ local HAVEN = themed({
 	Canvas = Color3.fromRGB(226, 216, 192), -- dinding plester, layar
 	CanvasDark = Color3.fromRGB(172, 92, 66), -- atap genting
 	HullDark = Color3.fromRGB(112, 78, 52),
+	Char = Color3.fromRGB(52, 46, 42), -- bekas api & ledakan
 })
+
+-- Redtide Hold: benteng batu tulis gelap di Hutan Berkabut (user 2026-12-27). *(AI)*
+local RAIDER_FORT = table.clone(MISTY_FOREST)
+RAIDER_FORT.Metal = Color3.fromRGB(58, 62, 68)
+RAIDER_FORT.Hull = Color3.fromRGB(116, 80, 54)
+RAIDER_FORT.HullDark = Color3.fromRGB(78, 58, 44)
+RAIDER_FORT.CanvasDark = Color3.fromRGB(116, 52, 44) -- atap aula: merah Raiders
 
 -- Hutan Redwood: kulit kayu merah-cokelat, tanah merah, batu cokelat abu. *(AI)*
 local REDWOOD_FOREST = themed({
@@ -229,9 +237,9 @@ return {
 		T3_TimberfallChute = REDWOOD_FOREST,
 		T3_FloodgateValley = GREEN_GORGE,
 		T3_PinewatchFort = PINE_FORT,
-		DS1_SignalCove = HAVEN,
+		DS1_SignalCove = PINE_FORT,
 		DS2_Havenbrook = HAVEN,
-		DS3_RedtideHold = GREEN_GORGE,
+		DS3_RedtideHold = RAIDER_FORT,
 		T2_ShipbreakerYard_Old = MISTY_FOREST,
 		T2_Lighthouse_Old = BIRCH_MEADOW,
 	} :: { [string]: { [string]: Color3 } },
@@ -327,6 +335,8 @@ return {
 			TownHall = true,
 		} :: { [string]: boolean },
 		MinHeight = 5,
+			FortWall = true, -- Redtide Hold
+			FortRoof = true,
 		Height = 40, -- tinggi penghalang di atas puncak (studs)
 		-- Batu yang menempel tebing di jalur lompat turun: penghalangnya hanya sampai bibir teras di sebelahnya.
 		Flush = { T2_SailorsRest = { BendRock = true } } :: { [string]: { [string]: boolean } },
@@ -334,6 +344,15 @@ return {
 	},
 	-- Terrace & Overhead setinggi ini ke atas = kulit batu cliff_kit; sama dengan CLIFF_FROM di source/island_extra_<Nama>.py.
 	CliffFrom = {
+	-- Pulau dengan dua wujud (World/IslandDress): `Ruin` sampai Beacon-nya menyala, lalu `Rebuilt` beserta warganya.
+	Dress = {
+		DS2_Havenbrook = {
+			Ruin = require(script.Parent.Plans.HavenbrookRuinPlan),
+			Rebuilt = require(script.Parent.Plans.HavenbrookRebuiltPlan),
+			People = 50, -- warga bila quest belum mengisi Attribute `Villagers`
+			PeoplePerNpc = 5,
+		},
+	},
 		T2_ShipbreakerYard = 5.6,
 		T2_Lighthouse = 13,
 		T2_SailorsRest = 7.4,

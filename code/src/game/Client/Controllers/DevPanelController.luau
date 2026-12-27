@@ -369,6 +369,7 @@ local function buildShowcase()
 		end
 		grid(entries)
 	end
+	row({ command("Ruined / Rebuilt (stand on Havenbrook)", "ToggleRebuilt") })
 end
 
 local function buildTools()

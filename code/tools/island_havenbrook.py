@@ -117,6 +117,70 @@ def clear(x,z,c):
     if r<1 and R.random()<.8: return False
     return not any(seg((x,z),a,b)<w+c*.5 for a,b,w in LANES)
 I.forest(dict(AO_PalmTall=(2.0,24,6.5)),(('AO_PalmTall',16,(1.6,2.2)),('AO_PalmTall',54,(.9,1.5))),SPOT,RAMPS,('HouseWall','Post','Peak','Crates','LogPile','Watchtower','WallOuter','WallInner','WallTower','ShedRoof','Boat'),clear,(.1,.8))
+# --- dua wujud desa (user 2026-12-27): isi Plan ini = yang tetap ada (tembok, badan rumah, jalan). Atap, tambalan, & puing ada di
+# HavenbrookRuinPlan (saat datang & bertempur) dan HavenbrookRebuiltPlan (sesudah Beacon menyala). Semuanya hiasan tanpa tabrakan
+# (World/IslandDress), jadi pertukarannya tidak pernah menjebak pemain atau mengubah jalur musuh.
+RUIN,NEW=[],[]; Q=__import__('random').Random(7)
+def put(L,name,size,pos,yaw=0,tone='Hull',shape=None,pitch=None):
+    b=dict(Name=name,Size=tuple(round(v,1) for v in size),Position=(round(pos[0],1),round(pos[1],2),round(pos[2],1)),Yaw=round(yaw%360,1),Tone=tone)
+    if shape: b['Shape']=shape
+    if pitch: b['Pitch']=pitch
+    L.append(b)
+def strip(L,r,u,w,lift,tone):                       # pita selebar w di atap r, bergeser u dari tengahnya, naik `lift`
+    x,z=on(r,u,0); put(L,'DressRoof',(w,r['Size'][1],r['Size'][2]),(x,r['Position'][1]+lift,z),r.get('Yaw',0),tone,'Ramp')
+def rubble(x,z,yaw,n,spread):
+    for i in range(n):
+        X,Z=turn(x,z,yaw,Q.uniform(-spread,spread),Q.uniform(-1.5,3)); s=Q.uniform(1.6,3.6); put(RUIN,'Rubble',(s*1.6,s*.5,s),(X,I.height(X,Z)-.25,Z),Q.uniform(0,180),('RockDark','Canvas','HullDark')[i%3],None,Q.choice((-14,-8,9,15)))
+def scar(b,k):                                      # bekas ledakan di sisi luar balok tembok; versi baru = papan tambalan di tempat yang sama
+    x,z=b['Position'][0],b['Position'][2]; w,h,d=b['Size']; yaw=b.get('Yaw',0); s=max((-1,1),key=lambda q:math.hypot(*turn(x,z,yaw,0,q*3))); u=Q.uniform(-.25,.25)*w; y=b['Position'][1]+h*Q.uniform(.42,.68); m=min(w*.4,Q.uniform(5,8))
+    X,Z=turn(x,z,yaw,u,s*(d/2)); put(RUIN,'Scar',(m,m*.7,.5),(X,y-m*.35,Z),yaw,'Char'); X2,Z2=turn(x,z,yaw,u+m*.4,s*(d/2+.05)); put(RUIN,'Scar',(m*.5,m*.45,.6),(X2,y+m*.12,Z2),yaw,'Char')
+    X,Z=turn(x,z,yaw,u,s*(d/2+.2))
+    for i in range(3): put(NEW,'Patch',(m*1.25,m*.26,.7+.1*i),(X,y-m*.42+i*m*.3,Z),yaw,('Hull','HullDark','Trunk')[(i+k)%3])
+    if k%2: put(NEW,'Patch',(1.1,m*1.15,.5),(*turn(x,z,yaw,u-m*.45,s*(d/2+.75))[:1],y-m*.55,turn(x,z,yaw,u-m*.45,s*(d/2+.75))[1]),yaw,'HullDark')
+    if s*0==0 and k%3==0: rubble(*turn(x,z,yaw,u,s*(d/2+2.5)),yaw,2,4)
+B=I.blocks; HOME=[(b,B[i+1],B[i+2]) for i,b in enumerate(B[:-2]) if b['Name']=='HouseWall' or b.get('Label')=='Town Hall']
+top=[b for b in B if b['Name']=='ShedRoof' and b['Position'][1]>HALL+60]
+for i,(h,r1,r2) in enumerate(HOME):
+    w,hh,d=h['Size']; x,_,z=h['Position']; y=h['Position'][1]+hh; yaw=h.get('Yaw',0); big=h['Name']=='TownHall'
+    # rusak: isi rumah terlihat gelap dari lubang atap, balok atap telanjang, sisa genting
+    put(RUIN,'Scar',(w-1.6,.3,d-1.6),(x,y,z),yaw,'Char')
+    rise=r1['Size'][1]
+    for u in (-.38,-.1,.2,.42): X,Z=turn(x,z,yaw,u*w,0); put(RUIN,'Beam',(.9,.9,d-1),(X,y+.3+.05*(i%3),Z),yaw,'Char' if i%3==1 else 'Trunk')
+    k=1 if big else i%4
+    if k==0: strip(RUIN,r1,-w*.05,w*.9,0,'CanvasDark'); strip(RUIN,r2,w*.3,w*.36,0,'CanvasDark')
+    elif k==1: strip(RUIN,r1,-w*.27,w*.46,0,'CanvasDark'); strip(RUIN,r2,w*.24,w*.5,0,'CanvasDark'); strip(RUIN,r2,-w*.38,w*.18,-.6,'Char')
+    elif k==2: strip(RUIN,r1,w*.36,w*.26,-.3,'Char')
+    else: strip(RUIN,r1,w*.2,w*.6,0,'Char'); strip(RUIN,r2,-w*.2,w*.6,0,'CanvasDark')
+    put(RUIN,'Beam',(w*(.95 if k!=2 else .5),.9,.9),(*turn(x,z,yaw,-w*.02 if k!=2 else w*.22,0)[:1],y+rise-.8,turn(x,z,yaw,-w*.02 if k!=2 else w*.22,0)[1]),yaw,'Trunk')
+    for s in (-1,1): 
+        if (i+s)%3: X,Z=turn(x,z,yaw,s*w*.22,s*(d/2)); put(RUIN,'Scar',(w*.24,hh*.45,.5),(X,h['Position'][1]+hh*.5,Z),yaw,'Char')
+    rubble(*turn(x,z,yaw,0,d/2+1.5),yaw,2+i%2,w*.4)
+    # dibangun lagi: atap utuh lagi, tetapi tambalannya jelas
+    strip(NEW,r1,0,w+3,0,'CanvasDark'); strip(NEW,r2,0,w+3,0,'CanvasDark'); strip(NEW,(r1,r2)[i%2],(-.24,.18,.3)[i%3]*w,w*(.2,.28,.16)[i%3],.28,('Hull','Canvas','Trunk')[i%3])
+    if i%2: strip(NEW,(r2,r1)[i%2],-.3*w,w*.14,.24,'HullDark')
+    if (i%3)!=1:
+        X,Z=turn(x,z,yaw,(-1)**i*w*.22,(-1)**i*(d/2+.2))
+        for q in range(3): put(NEW,'Patch',(w*.3,hh*.13,.6+.1*q),(X,h['Position'][1]+hh*(.42+.15*q),Z),yaw,('Hull','Trunk')[q%2])
+for r in top: strip(NEW,r,0,r['Size'][0],0,'CanvasDark')
+strip(NEW,top[0],-4,5,.28,'Hull'); strip(RUIN,top[0],6,6,-.4,'Char')
+drop=[id(r) for h in HOME for r in h[1:]]+[id(r) for r in top]; I.blocks=[b for b in I.blocks if id(b) not in drop]; I.bins=None
+for i,b in enumerate(b for b in I.blocks if b['Name'] in ('WallOuter','WallInner')):
+    if i%5 in (0,2,3): scar(b,i)
+# gerobak terguling, perancah menara lonceng, lapak, jemuran, & kain di antara rumah
+for i,a in enumerate((20,100,172,226,290,336)):
+    x,z=ell(MID,a); x*=1.0; y=I.height(x,z); put(RUIN,'Cart',(5,3.4,9),(x+4,y-.4,z+4),a*3,'HullDark',None,24 if i%2 else -20); put(RUIN,'Cart',(.8,4,4),(x+8,y-.2,z+5),a*3+20,'Trunk')
+for s in (-1,1):
+    X,Z=turn(bx,bz,-3,s*9.2,-3)
+    for v in (-5,5): P=turn(X,Z,-3,0,v); put(NEW,'Scaffold',(.9,40,.9),(P[0],HALL,P[1]),-3,'Trunk')
+    for q in range(1,5): put(NEW,'Scaffold',(2.6,.6,12),(X,HALL+q*9.2,Z),-3,'Hull')
+for i,a in enumerate((52,128,176,246,304,352)):
+    x,z=ell(MID,a); y=I.height(x,z); yw=tangent(MID,a); n=math.hypot(x,z); x-=x/n*7; z-=z/n*7; y=I.height(x,z)
+    put(NEW,'Stall',(9,3.2,3.6),(x,y-.2,z),yw,'Hull')
+    for u in (-4.2,4.2): P=turn(x,z,yw,u,0); put(NEW,'Stall',(.7,9,.7),(P[0],y-.2,P[1]),yw,'Trunk')
+    put(NEW,'Stall',(10.5,1.8,6),(x,y+8.4,z),yw,('Canvas','CanvasDark')[i%2],'Ramp')
+VILL={}
+for i,(job,p) in enumerate((('Carpenter',ell(MID,46)),('Trader',ell(MID,124)),('Sweeper',on(H1,20,-34)),('Lookout',on(H2,28,-18)),('Mason',ell(MID,186)),('Weaver',ell(MID,250)),('Cook',ell(MID,308)),('Carpenter',on(H1,-46,20)),('Farmer',ell(MID,350)),('Fisher',ell(MID,166)))):
+    x,z=I.snap(*p,2); VILL[f'V{i+1:02d}']=dict(Position=I.at((x,z))[0],Yaw=round(math.degrees(math.atan2(x,z))+20*(i%3))%360,Label=job)
 I.tidy()
 def under():
     I.memo=None
@@ -141,6 +205,7 @@ def report():
     if leak: bad.append(f'tembok luar bisa dilewati ({len(leak)} titik)')
     return bad
 if __name__=='__main__':
+    print('hiasan: rusak',len(RUIN),'dibangun lagi',len(NEW))
     I.far=60; I.see=4; under(); I.raster()
     bad=[b for b in I.check() if not b.endswith((', 4 stud persegi',', 8 stud persegi'))]+report(); print('TEMUAN',len(bad)); print('\n'.join(bad[:40])); print('samping tanjakan tidak muat',len(STUCK))
     # di laut (bukan lantai): tempat kapal Raiders bersandar, dua per pantai, & arah kapal sekutu datang
@@ -148,4 +213,4 @@ if __name__=='__main__':
     for i,a in enumerate(LAND):
         for j,d in enumerate((-15,15)): x,z=I.pol(a+d,1.0); n=math.hypot(x,z); B[f'R{i*2+j+1:02d}']=dict(Position=(round(x+x/n*58,1),-4,round(z+z/n*58,1)),Yaw=round((90-a-d)%360))
     I.groups['Berth']=B
-    if '--write' in sys.argv and (not bad or '--force' in sys.argv): I.write('Havenbrook')
+    if '--write' in sys.argv and (not bad or '--force' in sys.argv): I.write('Havenbrook'); import design_plan; design_plan.write('HavenbrookRuin',dict(Blocks=RUIN)); design_plan.write('HavenbrookRebuilt',dict(Blocks=NEW,Villagers=VILL))

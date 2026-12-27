@@ -193,7 +193,6 @@ return {
 				{ Id = "T2_ShipbreakerYard", Size = Vector3.new(370, 12, 318), Color = Color3.fromRGB(196, 180, 144) },
 				{ Id = "T2_Outpost", Size = Vector3.new(370, 12, 318), Color = Color3.fromRGB(206, 192, 158) },
 				{ Id = "T2_Lighthouse", Size = Vector3.new(370, 12, 318), Color = Color3.fromRGB(226, 206, 160) },
-				{ Id = "T2_Ruins", Size = Vector3.new(95, 14, 115), Color = Color3.fromRGB(160, 170, 130) },
 				{ Id = "T2_Harbor", Size = Vector3.new(370, 12, 318), Color = Color3.fromRGB(232, 214, 168) },
 				{ Id = "T2_SailorsRest", Size = Vector3.new(370, 12, 318), Color = Color3.fromRGB(196, 180, 144) },
 				{ Id = "T2_SmugglersDen", Size = Vector3.new(370, 12, 318), Color = Color3.fromRGB(212, 200, 178) },

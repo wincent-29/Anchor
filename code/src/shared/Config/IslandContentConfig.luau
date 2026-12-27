@@ -153,7 +153,6 @@ return {
 		T2_Lighthouse = { EnemyKinds = { Skeleton = 8, Drowned = 6 } },
 		T2_ShipbreakerYard_Old = { EnemyKinds = { Skeleton = 1 } },
 		T2_Lighthouse_Old = { EnemyKinds = { Skeleton = 8, Drowned = 6 } },
-		T2_Ruins = { EnemyKinds = { Skeleton = 8, Drowned = 6 } },
 		-- Dihuni Drowned (user 2026-12-26). Rancangan 29 musuh (vault World_and_Enemies 2) dipasang di sesi scripting.
 		T2_Harbor = { EnemyKinds = { Drowned = 1 } },
 		-- Rancangan 14 musuh (E01-E14, vault World_and_Enemies 2) dipasang di sesi scripting; sementara angka tipenya.

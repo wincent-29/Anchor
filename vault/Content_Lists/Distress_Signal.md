@@ -196,7 +196,7 @@ skor = jarak − 120 bila sedang menembaki kapal pemain − 60 bila darahnya < 4
 | `Anchor` | Kapal pemain berhenti | Berhenti 60 stud darinya. Di Fortress: tidak masuk dermaga |
 | `Crewed` | Pemain duduk di kemudi | Otak berhenti; kedua pelaut jadi kru NPC: menembak meriam & menambal |
 
-- **Darah *(AI)*:** 700, damage meriam 60% dari meriam pemain. **Hanya bisa diperbaiki di Fortress sendiri** (keputusan user 2026-12-28, [[Ship_and_Fortress]] 7), jadi kerusakan dari pulau 2 terbawa ke pulau 3 bila kru tidak pulang dulu. Darah 0 = tenggelam selamanya, `AllyShips` −1, banner `An allied ship was lost.`
+- **Darah *(AI)*:** 700, damage meriam 60% dari meriam pemain. **Hanya bisa diperbaiki di Fortress sendiri dengan Gold** (keputusan user 2026-12-28, [[Ship_and_Fortress]] 7), jadi kerusakan dari pulau 2 terbawa ke pulau 3 bila kru tidak pulang dulu. Darah 0 = tenggelam selamanya, `AllyShips` −1, banner `An allied ship was lost.`
 - **Ambil alih:** prompt `Take Helm` di kemudi. Turun dari kemudi = kembali ke `Escort` setelah 5 detik.
 - Peluru pemain & sekutu tidak saling melukai.
 - **Armada Redtide:** 3 kapal bila warga ≥ 40, 2 bila ≥ 20, selain itu 1 *(AI)*. Kapal kedua pelaut ikut bila masih hidup. Setelah menang, armada tetap mengikuti (paling banyak 2 kapal ikut berlayar, sisanya pulang) *(AI)*.

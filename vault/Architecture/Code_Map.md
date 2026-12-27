@@ -112,6 +112,7 @@
 | Rute laut memutari pulau & karang; seberapa dekat ke daratan | `Fleet/SeaRoute.find` / `.approach` / `.nearLand`, `Fleet/ShallowMap.distance` |
 | Mengemudikan kapal kru dari server | `ShipService:SetAutopilot(yaw, speed)` / `ClearAutopilot` / `PushOff`; sinyal `HelmTaken` |
 | Kapal sekutu | `FleetService:Add(captainId)` / `Clear` / `Count`; kapten baru = 1 entri `ShipOrdersConfig.Fleet.Captains` |
+| Menuang Gold selama tombol ditahan | `Server/GoldPour.bind(prompt, interval, step)` |
 | Sasaran baru untuk kapal musuh | `Enemies/ShipTargets.addSource` |
 | Animasi kapal tenggelam | `World/ShipSink.play` |
 | Tanda tujuan kru | `ShipOrderService:SetMark(posisi)` |

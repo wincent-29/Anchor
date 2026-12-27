@@ -122,6 +122,7 @@ local RAIDER_FORT = table.clone(MISTY_FOREST)
 RAIDER_FORT.Metal = Color3.fromRGB(58, 62, 68)
 RAIDER_FORT.Hull = Color3.fromRGB(116, 80, 54)
 RAIDER_FORT.HullDark = Color3.fromRGB(78, 58, 44)
+RAIDER_FORT.Lamp = Color3.fromRGB(255, 196, 110)
 RAIDER_FORT.CanvasDark = Color3.fromRGB(116, 52, 44) -- atap aula: merah Raiders
 
 -- Hutan Redwood: kulit kayu merah-cokelat, tanah merah, batu cokelat abu. *(AI)*
@@ -334,6 +335,7 @@ return {
 			WallTower = true,
 			TownHall = true,
 			FortWall = true, -- Redtide Hold
+			FortUpper = true,
 			FortRoof = true,
 		} :: { [string]: boolean },
 		MinHeight = 5,
@@ -342,6 +344,8 @@ return {
 		Flush = { T2_SailorsRest = { BendRock = true } } :: { [string]: { [string]: boolean } },
 		FlushReach = 1.5, -- jarak mencari teras di sekeliling batu (studs)
 	},
+	-- Balok `Lantern` di layout polos ikut menerangi ruangannya (World_Art_Rules 6).
+	Lantern = { Color = Color3.fromRGB(255, 214, 170), Range = 44, Brightness = 0.55 },
 	-- Pulau dengan dua wujud (World/IslandDress): `Ruin` sampai Beacon-nya menyala, lalu `Rebuilt` beserta warganya.
 	Dress = {
 		DS2_Havenbrook = {

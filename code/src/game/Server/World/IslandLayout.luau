@@ -191,6 +191,18 @@ local function trunksDrawn(plan: any): boolean
 	return #plan.Decor > 0
 end
 
+local function addLight(lantern: BasePart)
+	local settings = PlansConfig.Lantern
+	lantern.Material = Enum.Material.Neon
+	lantern.CanCollide = false
+	lantern.CastShadow = false
+	local light = Instance.new("PointLight")
+	light.Color = settings.Color
+	light.Range = settings.Range
+	light.Brightness = settings.Brightness
+	light.Parent = lantern
+end
+
 -- `named` = tampilkan nama area (hanya showcase; di permainan namanya tidak terlihat).
 function IslandLayout.build(island: Model, prefabId: string, named: boolean?)
 	local plan = PlansConfig.Plans[prefabId]
@@ -228,6 +240,8 @@ function IslandLayout.build(island: Model, prefabId: string, named: boolean?)
 				local cliff = if isCliff(block, prefabId) then PlansConfig.Core.Cliff else nil
 				PlanCore.addCore(part, block.Shape == "Ramp", PlansConfig.Core, cores, cliff)
 			end
+		elseif block.Name == "Lantern" then
+			addLight(part)
 		elseif hideTrunks and block.Name == "TreeTrunk" then
 			PlanCore.hide(part)
 		elseif block.Tone == "Grass" and block.Size.Y > PlansConfig.Cap.MinHeight then

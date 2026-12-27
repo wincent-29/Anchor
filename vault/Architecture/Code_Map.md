@@ -101,6 +101,7 @@
 | Melihat semua musuh sebagai patung + lapangan uji | `EnemyGalleryService:Open()`, panel DEV "ENEMIES" → `Enemy Gallery` |
 | Isi khusus satu pulau (jumlah & jenis musuh) | `IslandContentConfig.Islands[prefabId]`, dibaca `IslandPlanner.override` |
 | Sesuatu yang baru ada setelah Beacon Fortress menyala | `World/FortRestore.observe(fortress, function(restored) ... end)` |
+| Ukuran pohon beragam & bebas tabrakan (mesh asli) | `code/tools/tree_sizes.py` (`sebab` = alasan pohon tidak muat); sekali per pulau |
 | Data ↔ Part yang bisa digeser user | `src/design/{PlanParts,PlanDiff}`, penulis file `tools/design_plan.py` ([[Rojo_and_MCP_Workflow]] 5) |
 | Memperlambat kapal musuh di suatu tempat | `EnemyShipService:AddSpeedModifier` |
 | Menyambung daratan baru ke dasar laut | `World/Seabed.addFoot(model, pivot, ukuran)`; kapal baru yang bertabrakan fisik: `.ignoreShip` |

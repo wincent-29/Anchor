@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Sketsa UI Main Game v2</title>
+<style>
+:root{--ink:#4a2c17;--red:#7a1c1c;--paper:#f6e6c3;--paper2:#ead2a0;--wood:#8b5a30;--dark:#3a2617;--brass:#d8a23c;--green:#5f8f3c;--pin:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;padding:28px 36px 80px;background:#e9e4da;color:#2e241b;font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+h1{margin:0 0 6px;font-size:26px}h2{margin:46px 0 4px;font-size:20px;border-top:2px solid #c9bda8;padding-top:18px}
+p{margin:0 0 14px;max-width:1100px}
+.bar{position:sticky;top:0;z-index:50;background:#e9e4da;padding:10px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar button{font:inherit;padding:6px 14px;border:2px solid var(--ink);background:#fff;border-radius:6px;cursor:pointer}
+.bar button.on{background:var(--ink);color:#fff}
+.row{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
+.wrap{flex:none;border:2px solid #2e241b;border-radius:4px;overflow:hidden}
+.pc{width:964px;height:544px}.pc .st{zoom:.75;width:1280px;height:720px}
+.hp{width:816px;height:379px}.hp .st{width:812px;height:375px}
+.st{position:relative;overflow:hidden;font-family:Georgia,"Times New Roman",serif;color:var(--ink);font-variant-numeric:lining-nums;background:linear-gradient(#a9d3e8 0 34%,#5fa9c9 34% 100%)}
+.deck{position:absolute;left:27%;right:27%;bottom:0;height:46%;background:#b9905f;clip-path:polygon(24% 0,76% 0,100% 100%,0 100%);opacity:.75}
+.me{position:absolute;left:50%;top:44%;width:5%;height:24%;margin-left:-2.5%;background:#5d6b75;border-radius:40% 40% 8px 8px;opacity:.75}
+.b{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15}
+.paper{background:var(--paper);border:3px solid var(--ink);border-radius:7px}
+.panel{background:var(--paper);border:5px solid var(--brass);outline:4px solid var(--dark);border-radius:7px}
+.wood{background:var(--wood);border:3px solid var(--dark);color:#fff3d6;border-radius:7px;font-weight:700}
+.red{background:var(--red);border:3px solid #3d0c0c;color:#fff3d6;border-radius:7px;font-weight:700}
+.off{background:#cbb994;border:3px solid #8d7a5a;color:#7c6b50;border-radius:7px}
+.round{background:var(--paper);border:5px solid var(--brass);outline:3px solid var(--dark);border-radius:50%}
+.slot{background:#e3c993;border:3px solid var(--ink);border-radius:7px;font-size:13px}
+.slot.e{background:rgba(227,201,147,.45);border-style:dashed}
+.slot.on{border:5px solid var(--red);background:#fff3d6}
+.txt{color:#fff8e6;text-shadow:0 0 3px #000,0 1px 3px #000,0 0 5px #000;font-weight:700}
+.track{background:var(--dark);border-radius:5px;border:2px solid var(--dark);overflow:hidden}
+.ghost{background:rgba(20,20,20,.5);color:#fff;border:2px dashed #fff;font:14px/1.3 "Segoe UI",sans-serif}
+.zone{border:2px dashed rgba(255,255,255,.75);border-radius:50%;color:#fff;font:12px "Segoe UI",sans-serif}
+.l{justify-content:flex-start;text-align:left}.r{justify-content:flex-end;text-align:right}
+.key{position:absolute;left:4px;top:2px;font:700 12px "Segoe UI",sans-serif;color:var(--red)}
+.pin{position:absolute;width:26px;height:26px;border-radius:50%;background:var(--pin);color:#fff;font:700 14px/26px "Segoe UI",sans-serif;text-align:center;box-shadow:0 0 0 2px #fff;z-index:9}
+.notes{flex:1 1 320px;max-width:560px;margin:0;padding-left:24px}.notes li{margin-bottom:8px}.notes li::marker{color:var(--pin);font-weight:700}
+.ai{color:#875600;font-style:italic}
+code{font-size:13px;background:#ddd3c0;padding:1px 4px;border-radius:3px}
+table{border-collapse:collapse;background:#fff;max-width:1100px}td,th{border:1px solid #c9bda8;padding:6px 10px;text-align:left;vertical-align:top}
+.cap{font-weight:700;margin:0 0 6px}
+</style></head><body>
+<h1>Sketsa UI Main Game v2</h1>
+<p>Sketsa <b>tata letak</b>, belum gambar final. Warna hanya penanda bahan: krem = perkamen, cokelat = kayu, kuning = kuningan, merah = aksi utama. Setelah disetujui, semuanya digambar dengan Style C di Figma. Layar PC 1280 × 720, layar HP 812 × 375. <span class="ai">(AI)</span> = usulan baru dariku. Angka hanya contoh.</p>
+<p><b>Berubah dari v1:</b> Captain's Wheel menjadi lingkaran penuh (layar 1, 2, 3, dan HP) · minimap dan HP kapal tetap di kanan atas di semua layar.</p>
+<div id="out"></div>
+<script>
+(()=>{
+const S='R';
+const px=(x,y,w,h)=>`left:${x}px;top:${y}px;width:${w}px;height:${h}px;`;
+const b=(x,y,w,h,c,t='',s='')=>`<div class="b ${c}" style="${px(x,y,w,h)}${s}">${t}</div>`;
+const pin=(x,y,n)=>`<div class="pin" style="left:${x}px;top:${y}px">${n}</div>`;
+const barr=(x,y,w,h,p,c)=>`<div class="b track" style="${px(x,y,w,h)}"><div style="position:absolute;left:0;top:0;bottom:0;width:${p}%;background:${c}"></div></div>`;
+const f=n=>`font-size:${n}px;`;
+const scene=(d=1)=>(d?'<div class="deck"></div>':'')+'<div class="me"></div>';
+// ---- potongan PC
+const rx=(x,w)=>S=='R'?1280-x-w:x;
+function map(){return b(rx(16,150),70,150,150,'round',`<svg width="140" height="140" viewBox="0 0 140 140"><circle cx="70" cy="70" r="70" fill="#7db4c4"/><path d="M20 45q14-18 30-4t-8 24-22-20z" fill="#8fae62"/><path d="M92 96q16-12 26 2t-14 20-12-22z" fill="#8fae62"/><path d="M70 58l8 22-8-5-8 5z" fill="#7a1c1c"/><text x="98" y="45" font-size="22" font-weight="700" fill="#7a1c1c">X</text></svg>`)+b(rx(66,50),212,50,22,'wood','M',f(13))}
+function ship(leak=1){return `<div class="b" style="${px(rx(182,76),70,76,76)}border-radius:50%;background:conic-gradient(var(--green) 0 72%,#59463a 72%);outline:3px solid var(--dark)"><div style="width:52px;height:52px;border-radius:50%;background:var(--paper);display:flex;align-items:center;justify-content:center;font-size:12px">kapal</div></div>`+b(rx(172,96),148,96,18,'txt','860',f(15))+(leak?b(rx(172,96),168,96,20,'red','Leaks: 2',f(13)):'')}
+const crewTop=()=>S=='R'?344:250;
+function crew(){let y=crewTop(),o=b(16,y,184,40,'wood','All Aboard',f(16));[['Deckhand','Following',100],['Cannoneer','Firing the cannon',55],['Repairman','DOWN 21s',0]].forEach((c,i)=>{const t=y+46+i*60;o+=b(16,t,184,56,'paper l',`<div style="padding:0 0 11px 46px"><b>${c[0]}</b><br><span style="font-size:12px">${c[1]}</span></div>`,f(14)+(c[2]?'':'background:#e4b5a5'))+b(21,t+10,36,36,'round','AI',f(11)+'border-width:3px;outline:none')+barr(66,t+41,124,8,c[2],'var(--green)')});return o}
+function top(a='3/4',g='1,250',k='18 kn'){return b(450,8,380,42,'paper',`<span style="flex:1">Crew <b>${a}</b></span><span style="flex:1;border:solid var(--ink);border-width:0 2px"><b>${g}</b> Gold</span><span style="flex:1"><b>${k}</b></span>`,f(17))}
+function hp(food=1,p=78){return b(16,640,64,64,'round','avatar',f(12))+barr(86,662,200,26,p,'#b5342b')+b(86,662,200,26,'txt',`${p} / 100`,f(15))+(food?b(294,652,64,46,'paper','<span class="key">F</span>&nbsp;Food 3',f(13)):'')}
+function hot(sel=1){let o='';['Cutlass +1','Shovel','Flintlock',''].forEach((n,i)=>o+=b(506+i*68,640,64,64,'slot '+(n?'':'e ')+(i==sel?'on':''),`<span class="key">${i+1}</span>${n}`+(i==2?'<span style="position:absolute;right:4px;bottom:1px;font-weight:700">18</span>':''),(n&&i!=sel?`border-color:${['#4a7fb5','#d8d8d8','#8a55b0'][i]};`:'')+f(11)));return o}
+function bag(){return b(1192,632,72,72,'round','<span class="key" style="left:26px">Q</span>Bag',f(15))+b(1190,608,76,20,'paper','4 / 20',f(13)+'border-width:2px')}
+function skill(cd){return b(1106,640,64,64,'round',cd?'<b style="font-size:20px">4.2</b>':'<span class="key" style="left:22px">R</span>Dash',f(14)+(cd?'background:conic-gradient(#a8977a 0 60%,var(--paper) 60%);':''))}
+// kemudi penuh: d = diameter termasuk pegangan; o = {l,r} isi dua sisi saat terbuka
+function dial(cx,cy,d,o){const R=d/2,rim=R*(o?.8:.7),w=R*(o?.1:.16),q=(a,k)=>`${R+Math.cos(a)*k} ${R+Math.sin(a)*k}`;let g='';
+for(let i=0;i<8;i++){const a=Math.PI/8+Math.PI/4*i;g+=`<path d="M${q(a,o?rim-w:R*.2)}L${q(a,R*.92)}" stroke="#3a2617" stroke-width="${R*(o?.09:.15)}" stroke-linecap="round"/><path d="M${q(a,o?rim:R*.2)}L${q(a,R*.92)}" stroke="#8b5a30" stroke-width="${R*(o?.055:.08)}" stroke-linecap="round"/>`}
+const half=(sw,c)=>`<path d="M${R} ${R-rim}A${rim} ${rim} 0 0 ${sw} ${R} ${R+rim}Z" fill="${c}" stroke="#3a2617" stroke-width="4"/>`;
+if(o)g+=half(0,o.c[0])+half(1,o.c[1]);
+g+=`<circle cx="${R}" cy="${R}" r="${rim}" fill="none" stroke="#3a2617" stroke-width="${w+5}"/><circle cx="${R}" cy="${R}" r="${rim}" fill="none" stroke="#8b5a30" stroke-width="${w}"/><circle cx="${R}" cy="${R}" r="${R*(o?.17:.22)}" fill="#d8a23c" stroke="#3a2617" stroke-width="3"/>`;
+const t=(x,v,c)=>b(cx+x-R*.17,cy-R*.52,R*.34,R*.34,'',v[2],`border:2px dashed ${c};border-radius:50%;color:${c};font-size:${R*.075}px;`)+b(cx+x-R*.25,cy+R*.12,R*.5,R*.44,'',`<div><b style="font-size:${R*.125}px">${v[0]}</b><br><span style="font-size:${R*.085}px">${v[1]}</span></div>`,`color:${c};`);
+return `<svg style="position:absolute;left:${cx-R}px;top:${cy-R}px" width="${d}" height="${d}">${g}</svg>`+(o?t(-R*.36,o.l,o.ink[0])+t(R*.36,o.r,o.ink[1]):'')}
+const OPEN={l:['Sail to Mark','Mossy Hollow','ikon'],r:['Combat','2 ships nearby','ikon'],c:['#7a1c1c','#f6e6c3'],ink:['#fff3d6','#4a2c17']};
+function wheel(st='Hold C'){return dial(640,566,84)+b(520,611,240,22,'txt',st,f(15))}
+function feed(l,y=250){return l.map((t,i)=>b(964,y+i*36,300,32,'paper',t,f(14)+`border-width:2px;opacity:${1-i*.2};`)).join('')}
+const chat=()=>b(8,62,420,270,'ghost','Jendela chat bawaan Roblox<br>(bisa terbuka di sini)');
+const plist=()=>b(1090,62,180,130,'ghost','Daftar pemain<br>bawaan Roblox');
+const rob=()=>b(12,8,100,44,'ghost','Roblox','border-radius:22px');
+const base=(o={})=>rob()+map()+ship(o.leak??1)+top(...(o.top||[]))+crew();
+const title=(x,y,w,t,h=40)=>b(x,y,w,h,'wood',t,f(21));
+const X=(x,y)=>b(x,y,44,44,'red','X',f(20));
+function slots(x,y,n,rows,items,sz=72,g=6,cut=0){let o='';for(let i=0;i<n*rows;i++){const it=items[i];const r=Math.floor(i/n);const half=cut&&r==rows-1;o+=b(x+(i%n)*(sz+g),y+r*(sz+g),sz,half?sz*cut:sz,'slot '+(it?'':'e'),it&&!half?`${it[0]}<span style="position:absolute;right:4px;bottom:2px;font-weight:700">${it[1]}</span>`:'',f(13)+(half?'border-bottom:0;border-radius:7px 7px 0 0;':''))}return o}
+const bagItems=[['Wood','8/10'],['Food','3/5'],['Cannon ball','6/10'],['Bullet','18/24']];
+// ---- potongan HP
+const mrx=(x,w)=>S=='R'?812-x-w:x;
+const mmap=()=>b(mrx(12,92),62,92,92,'round','peta',f(12)+'background:#7db4c4;');
+const mship=()=>`<div class="b" style="${px(mrx(112,50),62,50,50)}border-radius:50%;background:conic-gradient(var(--green) 0 72%,#59463a 72%);outline:2px solid var(--dark)"><div style="width:34px;height:34px;border-radius:50%;background:var(--paper)"></div></div>`+b(mrx(107,60),114,60,15,'txt','860',f(12));
+const mtop=()=>b(266,8,280,36,'paper','<span style="flex:1">Crew <b>3/4</b></span><span style="flex:1"><b>1,250</b> Gold</span><span style="flex:1"><b>18 kn</b></span>',f(14));
+const mhp=()=>{const y=S=='R'?62:162;return barr(12,y,170,22,78,'#b5342b')+b(12,y,170,22,'txt','78 / 100',f(13))};
+const mcrew=()=>{const x=S=='R'?12:172,y=S=='R'?94:62;return ['AI','AI','21s'].map((t,i)=>b(x+i*54,y,44,44,'round',t,f(12)+'border-width:4px;'+(i==2?'background:#e4b5a5;':''))).join('')+b(x+162,y,56,44,'wood','All<br>Aboard',f(12))};
+const mrob=()=>b(10,8,96,40,'ghost','Roblox','border-radius:20px;font-size:12px');
+const stick=()=>b(30,215,130,130,'zone','thumbstick');
+const mhot=(sel=0)=>['Cutlass','Shovel','Flintlock',''].map((n,i)=>b(300+i*54,319,50,48,'slot '+(n?'':'e ')+(i==sel?'on':''),n,f(10))).join('');
+const mbase=()=>mrob()+mmap()+mship()+mtop()+mhp()+mcrew();
+// ---- chart
+function chart(sz,R){let o='',C=sz/2;for(let q=-4;q<=4;q++)for(let r=-4;r<=4;r++){const d=Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r));if(d>4)continue;const x=C+R*1.732*(q+r/2),y=C+R*1.5*r;let p='';for(let i=0;i<6;i++){const a=Math.PI/3*i+Math.PI/6;p+=`${x+R*Math.cos(a)},${y+R*Math.sin(a)} `}
+const open=d<=2;o+=`<polygon points="${p}" fill="${open?'#a9cdd0':'#8f8a80'}" stroke="#4a2c17" stroke-width="1.5"/>`;if(open&&(q*7+r*3+20)%3==0&&d)o+=`<ellipse cx="${x}" cy="${y}" rx="${R*.45}" ry="${R*.32}" fill="#8fae62" stroke="#4a2c17"/>`}
+o+=`<rect x="${C-11}" y="${C-11}" width="22" height="22" fill="#7a1c1c"/><text x="${C}" y="${C+27}" text-anchor="middle" font-size="13" font-weight="700">Fort</text>`;
+o+=`<path d="M${C+48} ${C+38}l8 22-8-5-8 5z" fill="#7a1c1c"/><path d="M${C+48} ${C+38}L${C+92} ${C-42}" stroke="#7a1c1c" stroke-width="3" stroke-dasharray="7 6"/><text x="${C+92}" y="${C-36}" font-size="24" text-anchor="middle" font-weight="700" fill="#7a1c1c">◎</text><text x="${C-88}" y="${C-40}" font-size="26" font-weight="700" fill="#7a1c1c">X</text>`;
+return `<svg width="${sz}" height="${sz}">${o}</svg>`}
+function build(){
+const F=[];const add=(t,d,frames,notes)=>F.push([t,d,frames,notes]);const pc=h=>['pc',h],hpf=h=>['hp',h];
+add('1. HUD utama di atas kapal','Keadaan paling sering dilihat. Tengah layar kosong.',[pc(scene()+base()+feed(['Kai gave you 5 Wood','+5 Wood (-25 Gold)'])+hp()+hot(0)+skill()+bag()+wheel()+pin(436,2,1)+pin(rx(4,26),70,2)+pin(rx(250,26),64,3)+pin(4,crewTop()-12,4)+pin(1250,322,5)+pin(4,628,6)+pin(350,640,7)+pin(490,628,8)+pin(692,530,9)+pin(1094,630,10)+pin(1256,628,11))],
+['Bar pelayaran: kru di kapal, Gold, kecepatan. Naik sejajar tombol Roblox supaya tengah lebih lega.','Minimap di kanan atas, ketuk atau <code>M</code> untuk membuka Sea Chart. Daftar pemain bawaan Roblox dimatikan di Main Game.','HP kapal melingkar. <code>Leaks</code> hanya muncul saat bocor.','Kru AI + tombol <code>All Aboard</code>. Lebih dari 3 = digulir. Hilang bila tidak punya kru AI.','Pesan singkat pindah ke kanan, bukan lagi di tengah. Maksimal 3.','HP pemain di kiri bawah (keputusanmu 18 Des). Sekarang belum ada.','<span class="ai">(AI)</span> Sisa Food dan tombol makan cepat <code>F</code>.','Hotbar 4 slot. Warna tepi = tier. Tool yang dipegang bertepi merah tebal; sekarang sulit dibedakan.','Captain\'s Wheel lingkaran penuh, hanya di atas kapal.','Skill tool yang dipegang, angka hitung mundur saat cooldown.','Tombol Bag di kanan bawah dengan isi slot. Sekarang masih menempel di Hotbar.']);
+const helm=()=>scene()+rob()+map()+ship(0)+hp(0);
+add('2. Captain\'s Wheel: tertutup dan terbuka','Contoh saat memegang kemudi. Hotbar, Bag, dan kru disembunyikan seperti aturan Mode Aktivitas.',[
+['pc',helm()+top('3/4','1,250','10 › 20 kn')+dial(640,606,92)+b(520,655,240,22,'txt','Sailing 640 m',f(16))+b(440,684,400,22,'txt','Hold C orders · W/S speed · A/D steer · E leave',f(14))+pin(812,4,1)+pin(698,566,2)+pin(850,682,3),'Tertutup'],
+['pc',helm()+top('3/4','1,250','18 kn')+dial(640,500,360,OPEN)+b(440,686,400,22,'txt','Release to choose · Center to cancel',f(15))+pin(452,440,4)+pin(802,440,5)+pin(627,487,6),'Terbuka: C ditahan, digeser ke kiri']],
+['Kecepatan sekarang › tujuan selama kapal berubah laju.','Kemudi kecil penuh. Status perintah selalu di bawahnya.','Petunjuk cukup satu baris dan hilang setelah beberapa detik <span class="ai">(AI)</span>.','Sisi yang dipilih menjadi merah.','Sisi yang sedang berjalan berganti menjadi <code>Take Over</code>. Sisi yang belum bisa dipakai menjadi redup.','Lepas di tengah = batal. Teks petunjuk bawah <span class="ai">(AI)</span>.']);
+add('3. Diserang Raiders','Peringatan wave, HP Fortress, dan teman tumbang.',[pc(scene()+base()+b(440,60,400,42,'red','RAIDERS! Ships left: 2',f(20))+b(440,108,110,20,'txt r','Fortress',f(15))+barr(558,108,282,20,40,'var(--brass)')+b(558,108,282,20,'txt','1200 / 3000',f(13))+feed(['Mira is down! Go help them!'])+hp(1,34)+hot(2)+skill(1)+bag()+b(637,300,6,6,'','','background:#fff;border-radius:50%;outline:2px solid #000')+b(830,330,150,34,'red','Mira DOWN 24s',f(14))+wheel('Fighting!')+pin(426,54,1)+pin(844,104,2)+pin(980,318,3)+pin(1094,630,4))],
+['Pita merah hanya selama wave. Setelah selesai diganti satu pesan singkat.','HP Fortress hanya tampil saat Fortress baru terkena serangan.','Penanda di dunia, terlihat dari jauh.','Contoh skill sedang cooldown.']);
+add('4. Menembak meriam','Semua yang tidak perlu dimatikan.',[pc(scene()+rob()+ship(0)+hp(0)+b(490,190,300,64,'txt','Perfect!',f(46)+'color:#ffd763;')+b(530,560,220,24,'txt','Cannonballs: 12',f(18))+b(420,590,440,38,'track')+b(422,592,436,34,'','','background:#8d6b47')+b(504,592,272,34,'','','background:var(--brass)')+b(608,592,64,34,'','','background:var(--green)')+b(648,580,8,58,'','','background:#fff;border:2px solid var(--dark)')+b(400,650,480,24,'txt','Aim with the mouse · Click: fire · E: leave',f(15))+pin(796,196,1)+pin(866,596,2)+pin(rx(250,26),64,3))],
+['Hasil tembakan: <code>Perfect!</code>, <code>Fired!</code>, <code>Missed!</code>. Hilang cepat.','Bar waktu: hijau = Perfect, kuning = biasa. Saat isi ulang berubah menjadi <code>Reloading...</code>.','HP kapal tetap terlihat.']);
+const two=(l,r,it,btn,extra='')=>b(268,70,744,506,'panel')+title(312,58,306,l)+title(662,58,306,r)+X(980,58)+slots(312,116,4,5,it,72,6,.5)+slots(662,116,4,5,bagItems,72,6,.5)+(extra||b(312,484,306,48,'red','Take All',f(20)))+b(662,484,306,48,'wood',btn,f(20));
+add('5. Panel item: barrel kapal','Satu bentuk untuk barrel, peti, tas teman, dan tas kru AI. Kiri = sumber, kanan = Backpack.',[pc(scene()+rob()+top()+hp(0)+two('Ship Storage','Backpack',[['Wood','50/50'],['Wood','12/50'],['Food','9/30'],['Cannon ball','31/50']],'Store All')+pin(300,104,1)+pin(652,436,2)+pin(300,474,3))],
+['Ketuk slot = pindahkan sebanyak yang muat.','Baris terakhir sengaja terpotong separuh sebagai tanda bisa digulir.','<b>Merah = aksi utama.</b> Memberi ke teman: kiri berjudul <code>Give to Kai</code>, tombol kanan menjadi <code>Give All</code>, tombol kiri menjadi 3 tombol Gold (10 / 50 / 100).']);
+add('6. Backpack saja (tombol Q)','<span class="ai">(AI)</span> Tanpa sumber, panel muncul di kanan dan tengah layar tetap terlihat.',[pc(scene()+rob()+top()+hp()+hot(1)+b(870,70,394,530,'panel')+title(914,58,262,'Backpack')+X(1206,58)+slots(914,116,4,5,bagItems,72,6)+b(914,520,306,44,'txt','','')+b(914,516,306,44,'paper','Tap Food to eat',f(15)+'border-style:dashed;border-width:2px')+bag()+pin(858,58,1)+pin(1236,508,2))],
+['Pemain masih bisa melihat sekitar saat membuka tas.','Petunjuk hanya muncul bila ada Food.']);
+const sell=(y,n,g,off)=>b(312,y,306,52,off?'off l':'paper l',`<div style="padding-left:10px"><b>${n}</b><br><span style="font-size:13px">${g}</span></div>`,f(15))+b(532,y+4,78,44,off?'off':'red','Sell',f(16));
+const buy=(y,n,g,o)=>b(662,y,306,52,o?'off l':'paper l',`<div style="padding-left:10px"><b>${n}</b><br><span style="font-size:13px">${g}</span></div>`,f(15))+b(852,y+4,52,44,o?'off':'wood','x1',f(16))+b(908,y+4,52,44,o?'off':'wood','x5',f(16));
+add('7. Merchant','Kiri jual Treasure, kanan beli barang.',[pc(scene(0)+rob()+hp(0)+b(268,110,744,470,'panel')+title(480,90,320,'Merchant',46)+X(980,98)+b(312,144,306,26,'l','<b>Sell Treasure</b>',f(18)+'color:var(--red)')+b(662,144,306,26,'l','<b>Buy Supplies</b>',f(18)+'color:var(--red)')+sell(176,"Captain's Chest",'350 Gold (87 each)')+sell(234,'Old Chest (carried)','100 Gold (25 each)')+sell(292,"Sailor's Chest",'200 Gold (50 each)',1)+buy(176,'Wood','5 Gold (40 left)')+buy(234,'Food','10 Gold (12 left)')+buy(292,'Cannonball','8 Gold (40 left)')+buy(350,'Bullet','Sold out',1)+b(312,490,306,48,'red','Sell All',f(20))+b(662,490,170,48,'paper','<b>1,250</b>&nbsp;Gold',f(18))+b(836,490,132,48,'','New stock in 2:41',f(13))+pin(300,480,1)+pin(300,282,2)+pin(652,480,3))],
+['Tombol merah besar untuk menjual semuanya sekaligus.','Redup = peti jauh dari Merchant.','Gold milikmu dekat tombol beli. Island Trader memakai panel yang sama tanpa sisi jual.']);
+add('8. Sea Chart (tombol M)','Peta hex. Abu-abu = masih tertutup kabut.',[pc(scene()+rob()+hp(0)+b(214,70,852,552,'panel')+title(480,52,320,'Sea Chart',46)+X(1034,58)+b(266,122,490,450,'',chart(450,28))+b(822,126,200,30,'l','<b>Legend</b>',f(18)+'color:var(--red)')+['▲ Your ship','◎ Your mark','X Treasure','○ Beacon lit','▨ Fog'].map((t,i)=>b(822,164+i*34,200,30,'l',t,f(16))).join('')+b(822,344,200,92,'paper','<div><b>Mossy Hollow</b><br><span style="font-size:14px">640 m away<br>Beacon not lit</span></div>',f(17))+b(822,448,200,54,'red','Sail to Mark',f(19))+b(822,512,200,46,'wood','Remove Mark',f(16))+pin(246,102,1)+pin(1012,334,2)+pin(1012,438,3))],
+['Ketuk peta untuk menaruh tanda.','<span class="ai">(AI)</span> Kartu pulau yang ditandai: nama, jarak, dan status Beacon.','<span class="ai">(AI)</span> Jalan pintas perintah yang sama dengan Captain\'s Wheel, jadi tidak perlu menutup peta dulu. Hanya aktif di atas kapal.']);
+const oy=()=>crewTop();
+add('9. Perintah kru AI','Ketuk kartu kru, menu terbuka tepat di sampingnya.',[pc(scene()+base({leak:0})+hp()+hot(0)+skill()+bag()+b(216,oy(),330,250,'panel')+b(236,oy()+14,240,24,'l','<b>Deckhand</b>',f(20)+'color:var(--red)')+b(236,oy()+38,240,20,'l','+2 bag slots',f(14))+X(496,oy()+8)+[['Follow Me','red'],['Guard Ship','wood'],['Loot Here','wood'],['Return to Ship','wood'],['Open Bag','paper'],['Feed','paper']].map((c,i)=>b(234+(i%2)*150,oy()+70+Math.floor(i/2)*56,144,48,c[1],c[0],f(16))).join('')+pin(204,oy()-12,1)+pin(222,oy()+62,2)+pin(222,oy()+174,3))],
+['Kemampuan kru tertulis di bawah namanya.','Perintah yang sedang berjalan = merah.','Bukan perintah, jadi warnanya dibedakan.']);
+add('10. Tumbang','Hotbar diganti panel ini. Tepi layar memerah.',[pc(scene()+`<div style="position:absolute;inset:0;box-shadow:inset 0 0 180px 50px rgba(120,10,10,.75)"></div>`+rob()+ship(0)+b(450,500,380,196,'panel')+title(510,480,260,"You're down!",44)+b(480,532,320,30,'','<b>24 seconds left</b>',f(20)+'color:var(--red)')+barr(490,564,300,12,80,'#b5342b')+b(470,580,340,24,'','Crawl to a crewmate so they can revive you.',f(14))+b(490,624,300,48,'wood','Give Up',f(19))+pin(436,488,1)+pin(796,616,2))],
+['Setelah waktu habis, panel yang sama berjudul <code>You\'re out!</code> dengan hitung mundur kembali ke kapal.','Harus ditekan dua kali. Tempat untuk bangkit instan (Robux) bisa ditambah di sebelahnya nanti.']);
+add('11. Belum ada di game: ruang yang sudah disiapkan','Supaya HUD tidak perlu dibongkar lagi saat fitur ini dibuat.',[pc(scene(0)+base({leak:0})+b(545,54,190,30,'paper','Final Siege in 18:40',f(14)+'border-style:dashed;')+b(340,150,600,70,'txt','The outer wall has fallen!',f(38))+b(1034,250,230,196,'paper','','border-style:dashed;')+b(1048,258,202,26,'l','<b>Defend Havenbrook</b>',f(17)+'color:var(--red)')+b(1048,286,202,22,'l','Villagers <b>&nbsp;38 / 50</b>',f(15))+['Outer wall','Inner wall','Town hall'].map((t,i)=>b(1048,312+i*32,90,18,'l',t,f(13))+barr(1140,315+i*32,110,12,[0,70,100][i],'var(--brass)')).join('')+b(1048,412,202,24,'l','Enemy ships left <b>&nbsp;3</b>',f(15))+hp()+hot(0)+skill()+bag()+pin(738,54,1)+pin(326,160,2)+pin(1022,240,3))],
+['Waktu menuju Final Siege.','Banner cerita, hilang setelah 4 detik.','Satu kartu misi untuk semua misi (contoh: Distress Signal). Pesan singkat turun ke bawah kartu saat kartu ini tampil.']);
+const act=(t='Attack')=>b(722,285,70,70,'zone','Jump')+b(640,292,72,72,'red',t,'border-radius:50%;'+f(14))+b(652,228,54,54,'round','Dash',f(12))+b(738,216,54,54,'round','Bag<br>4/20',f(11))+b(580,316,50,50,'round','Run',f(12));
+add('12. Versi HP','Thumbstick di kiri bawah dan tombol lompat di kanan bawah tetap bebas. Semua tombol minimal 44 px.',[
+['hp',scene()+mbase()+stick()+mhot(0)+act()+dial(406,262,66)+b(326,297,160,18,'txt','Sailing 640 m',f(12)),'Di atas kapal'],
+['hp',scene()+mrob()+mmap()+mship()+mtop()+mhp()+b(12,277,86,86,'wood','◀',f(30))+b(108,277,86,86,'wood','▶',f(30))+b(618,277,86,86,'wood','Speed −',f(17))+b(714,277,86,86,'wood','Speed +',f(17))+b(340,319,132,46,'red','Leave Helm',f(16))+dial(406,276,70),'Memegang kemudi'],
+['hp',scene()+mrob()+mmap()+mship()+mtop()+mhp()+dial(406,200,270,OPEN)+b(236,342,340,20,'txt','Release to choose · Center to cancel',f(13)),'Kemudi terbuka'],
+['hp',scene()+mrob()+mship()+mhp()+b(256,92,300,46,'txt','Perfect!',f(34)+'color:#ffd763;')+b(296,266,220,18,'txt','Cannonballs: 12',f(14))+b(236,290,340,30,'','','background:#8d6b47;border:2px solid var(--dark)')+b(300,292,212,26,'','','background:var(--brass)')+b(381,292,50,26,'','','background:var(--green)')+b(412,282,7,46,'','','background:#fff;border:2px solid var(--dark)')+b(256,332,300,20,'txt','Tap the sea to aim',f(13))+b(686,249,110,110,'red','Fire','border-radius:50%;'+f(24))+b(686,190,110,48,'wood','Leave',f(17)),'Meriam'],
+['hp',scene()+mrob()+b(90,62,632,305,'panel')+title(122,54,258,'Ship Storage',32)+title(420,54,258,'Backpack',32)+X(690,54)+slots(122,96,4,3,[['Wood','50/50'],['Wood','12/50'],['Food','9/30'],['Ball','31/50']],60,6,.6)+slots(420,96,4,3,[['Wood','8/10'],['Food','3/5'],['Ball','6/10'],['Bullet','18/24']],60,6,.6)+b(122,288,258,46,'red','Take All',f(18))+b(420,288,258,46,'wood','Store All',f(18)),'Panel item']],
+['Kru AI di HP menjadi lingkaran kecil supaya tidak menabrak thumbstick. Ketuk = menu perintah.','Tombol serang berganti sesuai tool: <code>Attack</code>, <code>Shoot</code>, <code>Dig</code>. Tombol <code>Aim</code> menggantikan <code>Run</code> saat memegang senjata api <span class="ai">(AI)</span>.','Makan cepat di HP lewat Bag, supaya layar tidak penuh.']);
+document.getElementById('out').innerHTML=F.map(([t,d,fr,n])=>`<h2>${t}</h2><p>${d}</p><div class="row">${fr.map(x=>`<div>${x[2]?`<p class="cap">${x[2]}</p>`:''}<div class="wrap ${x[0]}"><div class="st">${x[1]}</div></div></div>`).join('')}<ol class="notes">${n.map(i=>`<li>${i}</li>`).join('')}</ol></div>`).join('');
+}
+build();
+})();
+</script></body></html>

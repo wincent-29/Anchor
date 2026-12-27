@@ -241,6 +241,9 @@ return {
 		} :: { [string]: boolean },
 		MinHeight = 5,
 		Height = 40, -- tinggi penghalang di atas puncak (studs)
+		-- Batu yang menempel tebing di jalur lompat turun: penghalangnya hanya sampai bibir teras di sebelahnya.
+		Flush = { T2_SailorsRest = { BendRock = true } } :: { [string]: { [string]: boolean } },
+		FlushReach = 1.5, -- jarak mencari teras di sekeliling batu (studs)
 	},
 	-- Terrace & Overhead setinggi ini ke atas = kulit batu cliff_kit; sama dengan CLIFF_FROM di source/island_extra_<Nama>.py.
 	CliffFrom = {

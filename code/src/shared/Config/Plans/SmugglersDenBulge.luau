@@ -40,7 +40,8 @@ return {
 	{ Size = Vector3.new(3.50, 3.46, 1.61), Position = Vector3.new(98.05, -0.50, 34.12), Yaw = -138.0 },
 	{ Size = Vector3.new(6.55, 2.76, 1.36), Position = Vector3.new(26.09, 3.20, 101.31), Yaw = -7.3 },
 	{ Size = Vector3.new(5.65, 4.25, 1.93), Position = Vector3.new(31.37, 3.20, 100.13), Yaw = 19.4 },
-	{ Size = Vector3.new(5.40, 4.84, 4.40), Position = Vector3.new(-67.52, -0.50, 55.64), Yaw = -53.1 },
+	-- Ditinggikan dengan tangan (4,84 -> 16): celah sempit antara dua batu, pemain bisa melompat ke atasnya dan masuk ke tebing.
+	{ Size = Vector3.new(5.40, 16.00, 4.40), Position = Vector3.new(-67.52, -0.50, 55.64), Yaw = -53.1 },
 	{ Size = Vector3.new(2.01, 2.61, 2.02), Position = Vector3.new(-66.51, -0.50, 59.50), Yaw = -44.7 },
 	{ Size = Vector3.new(4.61, 2.58, 2.68), Position = Vector3.new(-98.00, -0.50, 18.24), Yaw = -52.7 },
 	{ Size = Vector3.new(2.70, 3.11, 1.71), Position = Vector3.new(-170.92, -0.50, -91.75), Yaw = -173.6 },

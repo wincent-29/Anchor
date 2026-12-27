@@ -107,15 +107,41 @@ local function headroom(block: any, blocks: { any }): number
 	return room
 end
 
+-- Tinggi bibir teras tertinggi yang menempel pada balok ini; nil bila tidak ada yang lebih tinggi darinya.
+local function ledgeBeside(block: any, blocks: { any }): number?
+	local reach = PlansConfig.NoStand.FlushReach
+	local place = CFrame.new(block.Position) * CFrame.Angles(0, math.rad(block.Yaw or 0), 0)
+	local found: number? = nil
+	for _, side in { Vector3.xAxis, -Vector3.xAxis, Vector3.zAxis, -Vector3.zAxis } do
+		local point = place * (side * (block.Size / 2 + Vector3.one * reach))
+		for _, other in blocks do
+			local ledge = other.Position.Y + other.Size.Y
+			if other.Name ~= "Terrace" or ledge <= math.max(found or -math.huge, block.Position.Y + block.Size.Y) then
+				continue
+			end
+			local offset = CFrame.Angles(0, math.rad(other.Yaw or 0), 0):Inverse() * (point - other.Position)
+			if math.abs(offset.X) <= other.Size.X / 2 and math.abs(offset.Z) <= other.Size.Z / 2 then
+				found = ledge
+			end
+		end
+	end
+	return found
+end
+
 -- Menutup puncak batu tinggi: cara naik apa pun (barrel, lompat jauh, dash, kepala musuh) tidak memberi tempat aman.
 -- Tidak terkena raycast, jadi peluru dan kamera tetap lewat.
-local function addBarrier(part: BasePart, block: any, blocks: { any }, parent: Instance)
+local function addBarrier(part: BasePart, block: any, prefabId: string, blocks: { any }, parent: Instance)
 	local noStand = PlansConfig.NoStand
 	local rise = math.min(block.Size.Y, block.Position.Y + block.Size.Y)
 	if not noStand.Names[block.Name] or rise < noStand.MinHeight then
 		return
 	end
 	local height = math.min(noStand.Height, headroom(block, blocks))
+	local flush = noStand.Flush[prefabId]
+	local ledge = if flush and flush[block.Name] then ledgeBeside(block, blocks) else nil
+	if ledge then
+		height = math.min(height, ledge - (block.Position.Y + block.Size.Y))
+	end
 	local barrier = Instance.new("Part")
 	barrier.Name = "Barrier"
 	barrier.Anchored = true
@@ -192,7 +218,7 @@ function IslandLayout.build(island: Model, prefabId: string, named: boolean?)
 		elseif block.Tone == "Grass" and block.Size.Y > PlansConfig.Cap.MinHeight then
 			addCap(part, tones, folder)
 		end
-		addBarrier(part, block, plan.Blocks, folder)
+		addBarrier(part, block, prefabId, plan.Blocks, folder)
 		part.Parent = folder
 	end
 	if model then

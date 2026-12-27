@@ -28,7 +28,7 @@ return {
 		Origin = Vector3.new(-300, -320, 480), -- pulau pertama; berikutnya berjajar ke +X. Batas jatuh dunia = Y -500
 		Gap = 20, -- sela antar laut contoh (studs)
 		SeaSize = 640, -- lebar laut terkecil; pulau besar memakai lebarnya sendiri + SeaMargin di tiap sisi
-		SeaMargin = 50,
+		SeaMargin = 130,
 		SeaColor = Color3.fromRGB(64, 140, 170),
 		PoleSize = Vector3.new(0.6, 6, 0.6),
 		PoleColors = {
@@ -37,6 +37,15 @@ return {
 			Guard = Color3.fromRGB(110, 230, 110), -- NPC yang bisa diajak
 			FogSpawn = Color3.fromRGB(240, 240, 240), -- tempat musuh misi keluar dari kabut
 		} :: { [string]: Color3 },
+		-- Kapal diam di contoh pulau, hanya untuk menilai jarak & skala. Letak = Hull relatif tengah pulau, Y dari SeaLevel.
+		Ships = {
+			T3_PinewatchFort = {
+				{ Id = "SkeletonManOWar", Position = Vector3.new(-430, 1.8, 10), Yaw = 0 }, -- sasaran West Battery
+				{ Id = "SkeletonManOWar", Position = Vector3.new(432, 1.8, 24), Yaw = 180 }, -- sasaran East Battery
+				{ Id = "SkeletonManOWar", Position = Vector3.new(-30, 1.8, 392), Yaw = 90 }, -- sasaran South Battery
+				{ Id = "SkeletonManOWar", Position = Vector3.new(-4, 5, -346), Yaw = 176, Pitch = 5 }, -- kandas di Wreck Beach
+			},
+		} :: { [string]: { { Id: string, Position: Vector3, Yaw: number, Pitch: number? } } },
 		EnemyPoleColor = Color3.fromRGB(255, 140, 40), -- titik Enemy kosong di pulau yang susunan musuhnya belum diputuskan
 	},
 
@@ -222,6 +231,11 @@ return {
 					Id = "T3_FloodgateValley",
 					Size = Vector3.new(740, 12, 636),
 					Color = Color3.fromRGB(212, 200, 178),
+				},
+				{
+					Id = "T3_PinewatchFort",
+					Size = Vector3.new(740, 12, 636),
+					Color = Color3.fromRGB(206, 192, 158),
 				},
 			},
 			-- Versi lama, hanya pembanding (dihapus sesudah user memilih).

@@ -5,6 +5,7 @@
 -- Kontrak: Workspace.World.Showcase > Model prefabId (Attribute Kind = "Showcase", Layer 1). Angka: WorldConfig.Showcase.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -111,6 +112,29 @@ local function fill(model: Model, prefabId: string)
 	end
 end
 
+-- Kapal musuh diam (tanpa AI & HP) sebagai pembanding jarak tembak.
+local function addShips(model: Model, prefabId: string, pivot: CFrame)
+	for _, info in ShowcaseConfig.Ships[prefabId] or {} do
+		local template = ServerStorage.Assets.EnemyShips:FindFirstChild(info.Id)
+		if template then
+			local ship = template:Clone()
+			for _, part in ship:GetDescendants() do
+				if part:IsA("BasePart") then
+					part.Anchored = true
+				end
+			end
+			local at = info.Position + Vector3.yAxis * Config.World.SeaLevel
+			ship:PivotTo(
+				pivot
+					* CFrame.new(at)
+					* CFrame.Angles(0, math.rad(info.Yaw), 0)
+					* CFrame.Angles(math.rad(info.Pitch or 0), 0, 0)
+			)
+			ship.Parent = model
+		end
+	end
+end
+
 local function build(prefabId: string, index: number): Model?
 	local prefab = IslandCatalog.find(prefabId)
 	if not prefab then
@@ -137,6 +161,7 @@ local function build(prefabId: string, index: number): Model?
 	model.Parent = folder()
 	fill(model, prefabId)
 	Floodgates.install(model, prefabId)
+	addShips(model, prefabId, pivot)
 	return model
 end
 

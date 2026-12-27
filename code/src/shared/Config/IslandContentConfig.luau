@@ -69,6 +69,16 @@ local function floodgateEnemies(): { string }
 	return order
 end
 
+local function pinewatchEnemies(): { string }
+	local order = { "BoneWarden", "FogCaptain", "FogCaptain", "ArmoredSkeletonGunner", "ArmoredSkeletonGunner" }
+	local battery = { "Skeleton", "Skeleton", "ArmoredSkeleton", "Skeleton", "SkeletonGunner", "ArmoredSkeletonGunner" }
+	local yard = { "ArmoredSkeleton", "Skeleton", "Skeleton", "Skeleton", "SkeletonGunner", "SkeletonGunner" }
+	for _, group in { battery, battery, battery, yard, yard } do -- barat, timur, selatan, lapangan utara, halaman selatan
+		table.move(group, 1, #group, #order + 1, order)
+	end
+	return order
+end
+
 return {
 	-- Aturan Kumulatif: makin tinggi tipenya, makin banyak isinya.
 	Types = {
@@ -214,6 +224,11 @@ return {
 		T3_FloodgateValley = {
 			EnemyOrder = floodgateEnemies(),
 			EnemyKinds = { Drowned = 1 },
+		},
+		-- 35 Skeleton *(AI)*, urut titik di tools/island_pinewatch_fort.py: pantai duel 5, tiga baterai 18, dua halaman 12.
+		T3_PinewatchFort = {
+			EnemyOrder = pinewatchEnemies(),
+			EnemyKinds = { Skeleton = 1 },
 		},
 		T3_Village = { EnemyKinds = { Pirate = 1 } },
 		T3_Temple = { EnemyKinds = { Skeleton = 18, Drowned = 8 } },

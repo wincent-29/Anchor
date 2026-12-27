@@ -58,6 +58,23 @@ local PINE_FOREST = themed({
 	HullDark = Color3.fromRGB(104, 76, 54),
 })
 
+-- Benteng Skeleton di hutan pinus: warna alam sama, ditambah bangunan batu, papan tua, dan besi. *(AI)*
+local PINE_FORT = themed({
+	Rock = Color3.fromRGB(132, 142, 152),
+	RockLight = Color3.fromRGB(154, 164, 172),
+	RockDark = Color3.fromRGB(100, 110, 122),
+	Path = Color3.fromRGB(150, 134, 108),
+	Sand = Color3.fromRGB(206, 192, 158),
+	Grass = Color3.fromRGB(78, 116, 74),
+	Trunk = Color3.fromRGB(92, 70, 54),
+	Leaves = Color3.fromRGB(44, 84, 70),
+	Canvas = Color3.fromRGB(198, 192, 176), -- kain putih kotor
+	CanvasDark = Color3.fromRGB(112, 88, 72),
+	Hull = Color3.fromRGB(126, 96, 70),
+	HullDark = Color3.fromRGB(104, 76, 54),
+	Metal = Color3.fromRGB(66, 70, 78),
+})
+
 -- Birch Meadow: padang keemasan, daun kuning-oranye, batang putih. *(AI)*
 local BIRCH_MEADOW = themed({
 	Rock = Color3.fromRGB(176, 162, 142),
@@ -126,6 +143,7 @@ return {
 		T3_CorsairsHollow = require(script.Parent.Plans.CorsairsHollowPlan),
 		T3_TimberfallChute = require(script.Parent.Plans.TimberfallChutePlan),
 		T3_FloodgateValley = require(script.Parent.Plans.FloodgateValleyPlan),
+		T3_PinewatchFort = require(script.Parent.Plans.PinewatchFortPlan),
 		-- Versi lama untuk dibandingkan di showcase; dihapus sesudah user memilih (Island_SOP 7.6).
 		T2_ShipbreakerYard_Old = require(script.Parent.Plans.ShipbreakerYardOldPlan),
 		T2_Lighthouse_Old = require(script.Parent.Plans.LighthousePointOldPlan),
@@ -146,6 +164,7 @@ return {
 		T3_CorsairsHollow = "Corsair's Hollow",
 		T3_TimberfallChute = "Timberfall Chute",
 		T3_FloodgateValley = "Floodgate Valley",
+		T3_PinewatchFort = "Pinewatch Fort",
 		T2_ShipbreakerYard_Old = "Shipbreaker Yard (old)",
 		T2_Lighthouse_Old = "Lighthouse Point (old)",
 	} :: { [string]: string }, -- nama tombol di panel DEV
@@ -157,6 +176,7 @@ return {
 		T3_CorsairsHollow = true,
 		T3_TimberfallChute = true,
 		T3_FloodgateValley = true,
+		T3_PinewatchFort = true,
 	} :: { [string]: boolean },
 	-- Kolisi tambahan di batu yang menonjol melewati baloknya, dibuat source/body_check.py. Hanya dipakai bersama model.
 	Bulges = {
@@ -191,6 +211,7 @@ return {
 		T2_SmugglersDen = GREEN_GORGE,
 		T3_TimberfallChute = REDWOOD_FOREST,
 		T3_FloodgateValley = GREEN_GORGE,
+		T3_PinewatchFort = PINE_FORT,
 		T2_ShipbreakerYard_Old = MISTY_FOREST,
 		T2_Lighthouse_Old = BIRCH_MEADOW,
 	} :: { [string]: { [string]: Color3 } },
@@ -210,6 +231,8 @@ return {
 		Lake = true,
 		Falls = true,
 		Runoff = true,
+		-- Pinewatch Fort
+		Flag = true,
 	} :: { [string]: boolean }, -- hanya tampilan
 	-- Batu yang tidak boleh dipijak: AI tidak bisa ke sana, jadi puncaknya ditutup penghalang tak terlihat.
 	-- Hanya batu yang menonjol >= MinHeight (studs); batu serendah langkah tetap bisa diinjak.
@@ -273,6 +296,7 @@ return {
 			Chest = true, -- Timberfall Chute
 			Canal = true, -- Floodgate Valley: dinding kanal
 			ClockTower = true,
+			Watchtower = true, -- Pinewatch Fort
 		} :: { [string]: boolean },
 		MinHeight = 5,
 		Height = 40, -- tinggi penghalang di atas puncak (studs)

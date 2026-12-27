@@ -1,5 +1,5 @@
 # Pulau besar Tipe 3: pemeriksa cepat (numpy) + pembuat pantai bebas bentuk, lantai hutan, jalan setapak, dan benda sederhana.
-# Dipakai island_floodgate_valley.py. island_timberfall_chute.py masih memakai salinannya sendiri (pindahkan saat pulau itu direvisi lagi).
+# Dipakai island_floodgate_valley.py & island_pinewatch_fort.py. island_timberfall_chute.py masih memakai salinannya sendiri (pindahkan saat pulau itu direvisi lagi).
 # az = arah kompas (0 = -Z, 90 = +X); f = jarak dari tengah, 1 = tepi terjauh.
 import math, random
 from island_kit import Island
@@ -110,6 +110,27 @@ class Big(Island):
                 a=2*math.pi*k/max(1,q*2); X,Z=x+q*math.cos(a),z+q*math.sin(a); h=s.height(X,Z)
                 if h>-3 and all(abs(s.height(X+u,Z+v)-h)<.9 for u in (-r,-r/2,0,r/2,r) for v in (-r,-r/2,0,r/2,r)) and not any(s.inside(X,Z,b,1.5) for b in ramps): return X,Z
         print('tanpa tempat lapang:',round(x),round(z)); return x,z
+    def inward(s,block,side,p,width,bottom):
+        """Tanjakan di sisi `side` dengan pusat sedekat mungkin ke titik p."""
+        a=math.radians(block.get('Yaw',0)); dx,dz=p[0]-block['Position'][0],p[1]-block['Position'][2]; off=dx*math.cos(a)-dz*math.sin(a) if side[1]=='z' else dx*math.sin(a)+dz*math.cos(a)
+        h=block['Size'][0 if side[1]=='z' else 2]/2-width/2-1; return s.ramp(block,side,max(-h,min(h,off)),width,bottom)
+    def forest(s,kinds,plan,spots,ramps,solid,clear=lambda x,z,c:True,ring=(.2,.8)):
+        """Pohon tersebar: kinds = jenis -> (tebal, tinggi, tajuk) pada ukuran 1; plan = (jenis, jumlah, (ukuran min, maks)); `clear` = jalur pandang."""
+        R=s.r; s.trees=[]; SOLID=[b for b in s.blocks if b['Name'] in solid]+ramps; FL=[b for b in s.blocks if b['Name']=='Flank']
+        def ok(kind,x,z,k):
+            w,h,c=(v*k for v in kinds[kind]); y=s.height(x,z); r=w*.5+1.4
+            if s.edge(x,z)>.9 or not clear(x,z,c) or any(abs(s.height(x+r*math.cos(q*math.pi/4),z+r*math.sin(q*math.pi/4))-y)>1.1 for q in range(8)): return
+            if any(math.dist((x,z),p)<w+5 for p in spots) or any(math.dist((x,z),t)<w*.6+7 for t in s.track) or any(math.dist((x,z),t[1:3])<(c+t[5])*.62 for t in s.trees): return
+            if any(s.inside(x,z,b,w/2+4) for b in SOLID) or any(s.inside(x,z,b,w/2+1) for b in FL): return
+            s.trees.append((kind,x,z,k,w,c,y)); return True
+        for kind,n,size in plan:
+            done=0
+            for _ in range(9000):
+                if done==n: break
+                done+=bool(ok(kind,*s.pol(R.uniform(0,360),math.sqrt(R.uniform(*ring))),R.uniform(*size)))
+            print(f'pohon {kind} {size}: {done}/{n}')
+        for i,(kind,x,z,k,w,c,y) in enumerate(s.trees):
+            a=(i*137)%360; s.add('TreeTrunk',(w,kinds[kind][1]*k+.5,w),(x,y-.5,z),None,a,'Trunk'); s.decor.append(dict(Name=kind,Position=(round(x,2),round(y-.05,2),round(z,2)),Yaw=a,Scale=round(k,2)))
     def patch(s):
         """Lubang yang menjebak pemain ditutup satu teras setinggi bibirnya yang terendah."""
         import re

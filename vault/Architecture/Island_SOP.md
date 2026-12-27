@@ -92,7 +92,7 @@ Kapal bisa datang dari mana saja, jadi **tiap arah harus terasa seperti arah dep
 |---|---|---|---|
 | Tipe 1 | 140–170 | ±60 × 50 | 5–10 detik jalan |
 | Tipe 2 | 370 × 318 = ±5x luas Tipe 1 (**disetujui user 2026-12-24**, dari Shipbreaker Yard) | ±114 × 98 | 10–18 detik |
-| Tipe 3 | **perlu dibahas ulang dengan user** (rencana lama 320–380 kini sama besar dengan Tipe 2) | beberapa arena | 20+ detik |
+| Tipe 3 | **1480 × 1272** = 4x panjang & lebar Tipe 2 (user 2026-12-27, Timberfall Chute) | lapangan puncak 152 × 176 | ±43–62 detik *(terukur di denah)* |
 
 Pembanding: Fortress 200 × 200. Pelat tepi air menjorok paling jauh ±20 stud di luar daratan. Tanjakan ≤ 35° (kit: 26,6°), lebar ≥ 10; lorong ≥ 12.
 
@@ -123,6 +123,13 @@ Pembanding: Fortress 200 × 200. Pelat tepi air menjorok paling jauh ±20 stud d
 - Kayu, tali, dan tumpukan gelondong: pakai `source/wood_kit.py`. Atap, gubuk, tungku, meja, peti, lentera, perahu: `source/camp_kit.py`.
 - **Tangga putar yang terbukti bisa dijalani pemain & musuh** (Lighthouse Point): anak setinggi 0,6 stud tiap 16°, lebar 6 stud, ruang kepala ≥ 7 stud. Dua lantai tidak terbaca `check()`, jadi uji di Play dengan jalur asli.
 - **Titik di bawah atap** (BUG-010): titik isi membawa tinggi lantainya dari Plan. Sesudah memasang pulau berbangunan, bandingkan `IslandSpots.list` dengan `Position.Y` Plan di Play: selisih wajib 0.
+
+### 4.3 Pulau Raksasa Tipe 3 *(AI, dari Timberfall Chute 2026-12-27)*
+- **Contoh:** `tools/island_timberfall_chute.py`. Kelas `Big` menghitung tinggi lantai sekaligus (numpy). `--draft` menulis tanpa periksa; `--part=bentuk` & `--part=isi` bisa jalan bersamaan.
+- **Pantai bebas bentuk:** daftarkan di `Hollow`, semua pijakan jadi balok. Saat modelnya dipasang perlu cetakan dasar laut sendiri (`IslandFoot_<Id>`).
+- **Batas skrip Studio 200 ribu huruf:** Plan ±1.400 balok sudah 190 ribu.
+- **Pohon raksasa menutup landmark:** sisakan alur pandang dari laut ke tiap menara & Beacon, lalu nilai dari geladak kapal.
+- **Gerbang terkunci** diperiksa `locked()`: tanpa celah lompat selama barikade berdiri. Sisi tanjakannya batu tinggi, bukan bukit `flank()` yang bisa dipanjat.
 
 ## 5. Showcase Bawah Laut
 - Panel DEV (`F2`) → **ISLAND SHOWCASE** → nama pulau. Contohnya dibuat saat pertama dibuka, di `Y -320`; kembali dengan `Fortress` atau `Ship Deck`.

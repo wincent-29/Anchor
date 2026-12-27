@@ -68,7 +68,7 @@ Place `design` yang lama **tidak dipakai lagi**. Layout yang boleh digeser user 
 | Bagian | Letak |
 |---|---|
 | Data bentuk & letak | `Shared/Config/Plans/<Nama>Plan`; Config lain membacanya |
-| Yang digeser user | `Workspace.Design.<Nama>`: `Fortress` di pusat `(0, 0, 0)`, pulau tier 1 di Z -420 & -620, tier 2 di Z -930 & -1300, Corsair's Hollow (tier 3, referensi) di Z -1840. Letak pastinya: `TARGETS` di `GameServer.Design` |
+| Yang digeser user | `Workspace.Design.<Nama>`: `Fortress` di pusat `(0, 0, 0)`, pulau tier 1 di Z -420 & -620, tier 2 di Z -930 & -1300, Corsair's Hollow (tier 3, referensi) di Z -1840, Timberfall Chute (tier 3) di Z -2900. Letak pastinya: `TARGETS` di `GameServer.Design` |
 | Model jadi | Folder `Look` di dalamnya: terkunci, hanya untuk dilihat. Balok di bawahnya tembus pandang tapi bisa diklik (menampilkan: pilih isi `Blocks`, `Transparency` = 0) |
 | Membaca geseran | `Shared/Design/PlanRead`; saat Play: `Shared/Design/LivePlans` (dipanggil `Config` sebelum Config lain) |
 | Alat agen | `GameServer.Design` (`push` / `pull`) + `code/tools/design_plan.py` |

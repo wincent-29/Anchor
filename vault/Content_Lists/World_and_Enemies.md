@@ -225,6 +225,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 
 | ID Prefab | Nama | Suasana · Landmark | Alur & Kunci Beacon | Guard | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| `T3_TimberfallChute` | **Timberfall Chute** (user 2026-12-27) | Hutan Redwood · tiga menara derek & sangkar Beacon | **Blocked Path**, 4 babak; rincian di bawah | **Quest:** Sawyer Bram & Lookout Mira | `[/]` layout polos |
 | `T3_Village` | **Village Under Siege** | Tropis Cerah · balai desa | **Blocked Path:** monolith di halaman balai yang dikunci warga. (1) Usir Pirate dari pasar. (2) Pasang 4 barikade, 5 Wood per barikade. (3) Tahan 3 gelombang dari pantai; gelombang terakhir dipimpin Kapten. (4) Kepala desa membuka halaman | **Quest:** 2 warga ikut setelah desa aman | `[ ] Draft` |
 | `T3_Temple` | **Forgotten Temple** | Hutan Berkabut · kuil bertingkat | **Blocked Path:** monolith di atap kuil. (1) Cari 3 kunci batu di 3 ruang. (2) Lewati lorong jebakan. (3) Kalahkan Skeleton penjaga kuil, tangga ke atap terbuka. (4) Setelah Beacon menyala, ruang bawah runtuh: keluar lewat perosotan batu dalam 90 detik. Terlambat = dipindah ke pantai, tanpa hukuman lain | **Selamatkan:** 2 penjelajah di ruang jebakan | `[ ] Draft` |
 | `T3_PrisonRock` | **Prison Rock** | **Tema belum dipilih** (bekas Tebing Dingin) · penjara di tebing | **Blocked Path:** monolith di halaman dalam; kuncinya dibawa kepala penjara. (1) Ambil kunci sel. (2) Bebaskan 4 tahanan, mereka ikut bertarung. (3) Kalahkan kepala penjara bersama-sama | **Selamatkan:** 2 dari 4 tahanan ikut, sisanya pulang | `[ ] Draft` |
@@ -238,6 +239,32 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | **Pirate King's Tomb** | **5** | 8 | 2 | 15 | 1–4 (10) | 3–5 | **30**: 22 Skeleton (16 M termasuk kepala pengawal, 6 R), 8 Drowned (6 M, 2 R) di ruang yang terendam | – ; boleh ada Merchant |
 
 > **Corsair's Hollow (`T3_CorsairsHollow`) = pulau referensi, bukan isi game (keputusan user 2026-12-24).** Dibuat untuk menguji apakah gaya kita cocok untuk denah rumit berlaguna ([[Ref_World_Hidden_Lagoon]]); hasilnya cocok. Hanya ada di showcase panel DEV (`WorldConfig.Map.References`), tidak diundi, tanpa misi, guard, atau jumlah musuh.
+
+#### Timberfall Chute (`T3_TimberfallChute`, ide user, disetujui 2026-12-27; rincian *(AI)*)
+> **Ide utama:** potong pasak, kayu raksasa meluncur, halangan hancur. Referensi: [[Ref_World_Redwood_Doghole]]. Denah: `tools/island_timberfall_chute.py`.
+
+| Keputusan user | Isi |
+| :--- | :--- |
+| Ukuran | **1480 × 1272** (4x panjang & 4x lebar Tipe 2). Belum muat di sel peta: `HexRadius` harus naik dari 960 ke ±1.250 sebelum pulau ini diundi |
+| Puncak | Kapten **dibunuh biasa oleh pemain**. Tanpa tabrakan kayu, tanpa tuas `Flip Switch`, tanpa kayu meluncur di arena |
+| Sangkar Beacon | Kapten kalah → potong **pasak terakhir** → sangkar roboh |
+| Musuh | **35** Raiders, belum ada skala kru |
+| Redwood | **Besar sekali** |
+
+- **Cerita:** Raiders membajak pelabuhan kayu untuk membangun kapal perang. Supaya markasnya tidak terbongkar dari laut, Broadside Captain mengurung Beacon dengan sangkar balok redwood yang ditahan dua kabel dari menara derek.
+- **Kunci Beacon:** Blocked Path.
+
+| Babak | Tujuan (teks game) | Isi | Musuh |
+| :--- | :--- | :--- | :---: |
+| 1 Kenal | `Fell a timber wedge to climb the bluff` | 3 gerbang tebing (utara, tenggara, barat daya) ditutup barikade. Potong pasak (`Cut Wedge`: 3 tebasan atau tahan `E` 1 dtk), kayu menghancurkan barikadenya. **Satu gerbang saja sudah cukup** | 7 (3 / 2 / 2) |
+| 2 Uji | `Redirect two chutes into the winch towers` | 2 dari 3 menara derek (timur laut, selatan, barat laut) mengikat sangkar, diundi tiap kunjungan. Di tiap menara: `Switch Track`, lalu `Release Log` | 16 (8 / 8) |
+| 3 Puncak | `Defeat the Broadside Captain` | Duel di lapangan puncak; di 50% HP datang bala bantuan. Lalu potong pasak terakhir | 9 (kapten + 4, bantuan 4) |
+| 4 Lega | `Light the Beacon at Timberfall Peak` | Beacon menyala, peti legendary terbuka, 4 kabel turun (`Ride Chute`) ke utara, timur, selatan, barat | 0 |
+
+- **Guard (letaknya tetap):** **Sawyer Bram** di atap Sawmill Yard, timur (`Free Sawyer Bram`: 3 Raiders, lalu potong tali katrol). **Lookout Mira** di menara barat daya (`Clear Mira's Tower`: potong 2 pasak).
+- **NPC lain:** pedagang kayu di tunggul raksasa, barat. Papan Treasure Map di selatan.
+- **Hadiah:** **Redwood Swivel-Pike** (jarak dekat + tembakan meriam putar), dari peti di dasar sangkar.
+- **Tanpa jalan buntu:** gerbang & menara yang sudah hancur tetap hancur; kayu yang meleset diganti dalam 6 detik.
 
 ### Chained Island (Maksimal 1 Cerita per Sesi)
 > **Aturan (keputusan user 2026-12-22):** satu cerita = **satu paket pulau yang tidak bisa dipisah**. Pulaunya tidak pernah muncul sendiri dan tidak masuk undian pulau biasa. Ceritanya ditentukan paling awal saat peta dibuat, sebelum tipe pulau lain diundi. **Kerangkanya sudah ada di kode (greybox)**, misi dan ceritanya belum.

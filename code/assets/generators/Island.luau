@@ -27,6 +27,7 @@ local ANCHOR_CENTERS = {
 	T3_TimberfallChute = Vector3.new(-9.358, -0.59, -9.403),
 	T3_FloodgateValley = Vector3.new(19.879, -0.59, -12.945),
 	T3_PinewatchFort = Vector3.new(-15.271, -0.59, -13.041),
+	DS1_SignalCove = Vector3.new(-3.722, -0.59, 0.463),
 }
 
 -- { Color, Normal, Roughness, Tint }
@@ -195,7 +196,15 @@ local PINEWATCH = {
 	Roof = { 91113853084457, 77205758275555, 80437318584270, Color3.fromRGB(76, 189, 255) },
 	Black = { 83976892562476, 132283017273721, 89475162174147, Color3.fromRGB(76, 84, 97) },
 }
+-- Pine Forest + kemah dua pelaut Signal Cove
+local SIGNAL_COVE = table.clone(PINE_FOREST) :: any
+SIGNAL_COVE.Wood = { 91833775971644, 129307630817672, 93618611629057, Color3.fromRGB(184, 179, 171) }
+SIGNAL_COVE.Hull = { 115498328995728, 129307630817672, 93618611629057, Color3.fromRGB(179, 171, 161) }
+SIGNAL_COVE.Metal = { 83976892562476, 132283017273721, 89475162174147 }
+SIGNAL_COVE.Canvas = { 138852876533107, 89139362194766, 70922601298277, Color3.fromRGB(214, 227, 255) }
+SIGNAL_COVE.Soil = { 107473163571743, 85268349853635, 118798683037709, Color3.fromRGB(153, 143, 133) }
 local THEMES = {
+	DS1_SignalCove = SIGNAL_COVE,
 	T3_FloodgateValley = FLOODGATE,
 	T3_PinewatchFort = PINEWATCH,
 	T3_TimberfallChute = REDWOOD_FOREST,
@@ -225,6 +234,11 @@ local THEMES = {
 local LIGHT = { Color = Color3.fromRGB(255, 175, 95), Range = 20, Brightness = 0.5 }
 local SKELETON_BLUE = Color3.fromRGB(120, 175, 255) -- lentera musuh The Fog
 local LIGHTS = {
+	DS1_SignalCove = { -- lentera tenda, api unggun, ujung papan pendaratan
+		{ 53.4, 9.7, -8.6 },
+		{ 57, 2.4, 7 },
+		{ 90, 2, 17.2 },
+	},
 	T3_FloodgateValley = {
 		{ -36.7, 33.8, 182.4 },
 		{ -19.6, 15.2, 246.8 },

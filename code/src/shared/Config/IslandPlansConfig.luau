@@ -226,6 +226,7 @@ return {
 		T3_TimberfallChute = require(script.Parent.Plans.TimberfallChuteCoast),
 		T3_FloodgateValley = require(script.Parent.Plans.FloodgateValleyCoast),
 		T3_PinewatchFort = require(script.Parent.Plans.PinewatchFortCoast),
+		DS1_SignalCove = require(script.Parent.Plans.SignalCoveCoast),
 	} :: { [string]: { { { number } } } },
 	IslandTones = {
 		T1_MossyHollow = MISTY_FOREST,
@@ -416,6 +417,7 @@ return {
 			TentPole = true,
 			CampLog = true,
 			FirePit = true,
+			CampFire = true, -- Signal Cove (source/island_extra_SignalCove.py)
 			-- Shipbreaker Yard (source/island_extra_ShipbreakerYard.py)
 			Hull = true,
 			HullWall = true,

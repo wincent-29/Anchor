@@ -9,7 +9,10 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); imp
 NAME = sys.argv[sys.argv.index('--') + 1]; ROOT = os.path.normpath(f'{HERE}/../../..'); OUT = f'{ROOT}/assets/models'; TEX = f'{OUT}/textures_island'; PLANS = f'{ROOT}/src/shared/Config/Plans'
 BL = luau_config.load(f'{PLANS}/{NAME}Plan.luau')['Blocks']; bpy.ops.wm.read_factory_settings(use_empty=True)
 DEEP = np.array([22, 104, 132]) / 255; BIG = NAME in ('TimberfallChute', 'FloodgateValley', 'PinewatchFort', 'Havenbrook')   # pulau Tipe 3: lebih lebar, satu daratan tanpa laguna
-HALF, CELL, TILES = (560, 10, 7) if BIG else (432, 8, 6); COAST = 450 if BIG else 330; N = 1024; SPAN = HALF * 2.0
+HALF, CELL, TILES = (560, 10, 7) if BIG else (432, 8, 6); COAST = 450 if BIG else 330; N = 1024
+COVE = NAME == 'SignalCove'   # pulau Tipe 1 bebas bentuk: ubin rapat, tanpa celah kapal, lereng menutup lempeng pantai -1 & -2
+if COVE: HALF, CELL, TILES, COAST = 210, 5, 7, 195
+SPAN = HALF * 2.0
 # lereng dari tepi pasir / dari kaki tebing: (jarak keluar, tinggi)
 BEACH = ((-60, 3.0), (-3, 3.35), (1, 3.4), (9, 2.3), (19, 0), (27, -1.7), (36, -3.6), (48, -6), (60, -8.5), (95, -14), (130, -26), (165, -41), (180, -46), (999, -46))
 CLIFF = ((-60, -4), (0, -6.5), (20, -8), (60, -9), (95, -14), (130, -26), (165, -41), (180, -46), (999, -46))
@@ -25,7 +28,7 @@ WAVES = [(R.uniform(0, 6.28), R.uniform(0, 6.28), l) for l in (70, 47, 29, 21)]
 def wob(X, Z): return sum(np.sin((X * math.cos(a) + Z * math.sin(a)) * 6.28 / l + p) * l / 70 for a, p, l in WAVES)
 def lerp(t, D): return np.interp(D, [q[0] for q in t], [q[1] for q in t])
 HARBOR = NAME == 'AbandonedHarbor'   # pelabuhan: tiga pulau kecil di atas dasar datar yang dikeruk; semua tiang & bangkai berdiri di sini
-GAPS = () if HARBOR or BIG else (175, 290, 52)   # arah celah kapal: tepi pasirnya curam supaya alurnya lebar
+GAPS = () if HARBOR or BIG or COVE else (175, 290, 52)   # arah celah kapal: tepi pasirnya curam supaya alurnya lebar
 def channel(X, Z):   # jarak ke sumbu celah terdekat
     D = np.full(X.shape, 1e9)
     for az in GAPS: a = math.radians(az); t = X * math.sin(a) - Z * math.cos(a); D = np.minimum(D, np.where(t > 0, abs(X * math.cos(a) + Z * math.sin(a)), 1e9))
@@ -33,8 +36,16 @@ def channel(X, Z):   # jarak ke sumbu celah terdekat
 BASIN = ((-60, -9.2), (0, -9.2), (30, -9.6), (60, -13), (95, -24), (130, -39), (150, -46), (999, -46))   # kedalaman dari tepi dermaga ke laut
 def harbor(X, Z):
     s = field(X, Z, ('Shore',)) + np.clip(wob(X, Z), -2, 2) * .6; d = field(X, Z, ('Dock', 'Stage', 'Quay', 'Shore', 'Hull', 'ShipHold')); h = np.maximum(lerp(BEACH, s * 1.7), lerp(BASIN, d)); return h + np.where(h < -4, wob(X * 1.7, Z * 1.7) * .3, 0)
+def cove(X, Z):   # tepi lapis atas tetap berbibir; lempeng rendah tertutup pasir >= 0,2 stud, jadi tidak ada serpihan
+    global BL
+    keep = BL; part = {}
+    for y in (0, -1, -2): BL = [b for b in keep if b['Name'] == 'Shore' and abs(b['Position'][1] + b['Size'][1] - y) < .05]; part[y] = field(X, Z, ('Shore',))
+    BL = keep; w = np.clip(wob(X, Z), -2, 2); h = lerp(BEACH, part[0] * 1.8 + w * np.clip(part[0] / 8, 0, 1))
+    for y, lift in ((-1, .3), (-2, .4)): h = np.maximum(h, lerp(((-99, 4 + y + lift), (3.5, 4 + y + lift), (8, 1.2), (13, -.8), (20, -3), (32, -6.5), (60, -20), (95, -60), (999, -60)), part[y] + w * .4 * np.clip(part[y] / 8, 0, 1)))
+    return np.minimum(h, 3.45) + np.where(h < -4, wob(X * 1.7, Z * 1.7) * .3, 0)
 def height(X, Z):
     if HARBOR: return harbor(X, Z)
+    if COVE: return cove(X, Z)
     s = field(X, Z, ('Shore',)); s = s * np.maximum(np.interp(np.hypot(X, Z), (100, 155), (1.7, 1)), np.interp(channel(X, Z), (45, 85), (2.6, 1))) + np.clip(wob(X, Z), -2, 2) * 1.6 * np.clip(s / 8, 0, 1);   # di laguna lebih curam, supaya kapal tetap leluasa
     c = field(X, Z, ('Terrace',)); h = np.maximum(lerp(BEACH, s), lerp(CLIFF, c)); return h + np.where(h < -4, wob(X * 1.7, Z * 1.7) * .35, 0)
 # ===== tekstur dari atas =====

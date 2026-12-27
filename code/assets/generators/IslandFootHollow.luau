@@ -14,6 +14,7 @@ local TEXTURES = {
 	T3_TimberfallChute = { 97741665588485, 131688867370059 },
 	T3_FloodgateValley = { 139143747462323, 100409591771523 },
 	T3_PinewatchFort = { 119491850542659, 94565927067647 },
+	DS1_SignalCove = { 85732220239285, 97905133607972 },
 }
 local COLOR, NORMAL = TEXTURES[PREFAB][1], TEXTURES[PREFAB][2]
 -- Pusat mesh "FootRocks" (baris terakhir yang dicetak island_foot_hollow.py); ubin lain mengikutinya.
@@ -23,6 +24,7 @@ local ANCHOR_CENTERS = {
 	T3_TimberfallChute = Vector3.new(-3.749, -20.018, 2.588),
 	T3_FloodgateValley = Vector3.new(-0.559, -19.965, -0.398),
 	T3_PinewatchFort = Vector3.new(8.787, -18.964, 0.998),
+	DS1_SignalCove = Vector3.new(-8.945, -20.341, 2.81),
 }
 local ANCHOR_CENTER = ANCHOR_CENTERS[PREFAB]
 local FLIP = CFrame.Angles(0, math.pi, 0) -- mesh hasil impor terputar 180 derajat

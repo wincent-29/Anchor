@@ -95,7 +95,8 @@
 | Render layout polos dari Plan tanpa Studio (atas, 8 arah, mata pemain) | `code/tools/plan_shot.py` (Blender) |
 | Generator denah pulau besar (Tipe 3) | `code/tools/island_big.py` (`Big`; `forest()` = pohon tersebar, `inward()` = tanjakan ke arah titik) |
 | Kapal diam di contoh pulau (menilai jarak tembak) | `WorldConfig.Showcase.Ships` |
-| Pintu air & danau surut bertahap | `Server/World/Floodgates.install(model, prefabId)`, angka di `FloodgatesConfig` |
+| Pintu air & danau surut bertahap | `Server/World/Floodgates.install(model, prefabId)`, angka di `FloodgatesConfig`; mesh `Floodgate*`/`Sluice*` ikut naik, roda `Wheel*` berputar, air terjun berpartikel |
+| Bangunan pulau (rumah, tembok benteng, menara, meriam, sekoci, peti besi, lantai batu) + perapi & penyatu mesh | `source/town_kit.py` (Blender); contoh `island_extra_FloodgateValley.py`, `island_extra_PinewatchFort.py` |
 | Denah rumit: dua lantai, tebing condong, lengkungan, tanjakan bukit, laguna | `tools/island_floors.py` (`Floors`), `source/cliff_kit.py` (`cliffs`, `lawns`, `vines`); daftar teknik: [[Island_SOP]] 7.2 |
 | Model pulau dari Plan & pasang | `source/island_model.py` → `generators/Island.luau`; inti kamera & tanaman: `World/PlanCore` (`decorate` mencari cetakan di beberapa tempat: `Fortress.Decor`, `Assets.ThemePlants`) |
 | Memeriksa jangkauan AI satu pulau | `code/tools/island_reach.luau` (Server, saat Play) |
@@ -104,6 +105,7 @@
 | Melihat semua musuh sebagai patung + lapangan uji | `EnemyGalleryService:Open()`, panel DEV "ENEMIES" → `Enemy Gallery` |
 | Isi khusus satu pulau (jumlah & jenis musuh) | `IslandContentConfig.Islands[prefabId]`, dibaca `IslandPlanner.override` |
 | Sesuatu yang baru ada setelah Beacon Fortress menyala | `World/FortRestore.observe(fortress, function(restored) ... end)` |
+| Pulau dengan dua wujud (rusak → dibangun lagi) | 1 entri `IslandPlansConfig.Dress` + 2 Plan hiasan; mesinnya `World/IslandDress` (Attribute `Restored`, `Villagers`) |
 | Ukuran pohon beragam & bebas tabrakan (mesh asli) | `code/tools/tree_sizes.py` (`sebab` = alasan pohon tidak muat); sekali per pulau |
 | Data ↔ Part yang bisa digeser user | `src/design/{PlanParts,PlanDiff}`, penulis file `tools/design_plan.py` ([[Rojo_and_MCP_Workflow]] 5) |
 | Memperlambat kapal musuh di suatu tempat | `EnemyShipService:AddSpeedModifier` |

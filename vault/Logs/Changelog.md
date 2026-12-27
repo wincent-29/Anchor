@@ -5,6 +5,13 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-27 — Chained Island Rev 2: Benteng Redtide, Pinus Signal Cove, & Dua Wujud Havenbrook
+- **Tipe:** denah + Config + kode kecil, tanpa model & quest (baru: `World/IslandDress`, `Plans/Havenbrook{Ruin,Rebuilt}Plan`; diubah: `IslandLayout`, `PropFactory`, `DevService`, `DevPanelController`, `IslandPlansConfig`, ketiga `tools/island_*.py` & Plan-nya).
+- **Keputusan user:** palem hanya di pulau 2; Vulkanik tidak dipakai; pulau 3 = satu benteng besar berdermaga dengan menara yang menembak terus dan hanya bisa dihancurkan meriam; pulau 2 punya wujud rusak & dibangun lagi beserta NPC warga.
+- **Isi:** Redtide Hold jadi benteng 4 menara (halaman, aula, 2 sayap, teras). Signal Cove bertema Pine Forest. Havenbrook berganti wujud saat Beacon menyala; panel DEV `Ruined / Rebuilt`. Rincian: [[Distress_Signal]] 2.4, 3.5, 3.6.
+- **Teruji (Play 1 pemain, PC):** 60 fps; semua titik Redtide Hold (68) & Signal Cove (30) terjangkau; musuh mengejar di aula, teras, & barak; 22 warga = 5 NPC; kalah = tetap rusak walau Beacon menyala. Pemeriksa denah: pintu tertutup = benteng tidak bisa dimasuki.
+- **Belum:** penilaian user, Save Place, HP, 2+ pemain, semua script (`SC-20`–`SC-27`); menara belum menembak.
+
 ## 2026-12-27 — Chained Island `DistressSignal`: Spesifikasi & Layout Polos Tiga Pulau
 - **Tipe:** desain + denah + Config + pembuat peta, tanpa model & script quest (baru: [[Distress_Signal]], `Plans/{SignalCove,Havenbrook,RedtideHold}Plan`, `tools/island_{signal_cove,havenbrook,redtide_hold}.py`; diubah: `MapGenerator`, `WorldConfig`, `IslandPlansConfig`, `IslandContentConfig`, `IslandLayoutsConfig`, `IslandCatalog`, `Server/Design`, `island_big.py`).
 - **Keputusan user:** satu cerita dulu, menggantikan `LostConvoy`; layer 2 / 3 / 4 (pulau ketiga hanya Hard ke atas); musuh Raiders; warga hanya angka dari darah 2 lapis tembok; balai desa hancur = kalah, tetapi Beacon tetap harus direbut.
@@ -33,12 +40,4 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Isi:** 854 balok; 17 redwood raksasa, 28 tinggi, 34 muda; 3 menara derek, sangkar Beacon, 3 gerbang barikade, penggergajian & rumah Bram, menara Mira, lapak di tunggul raksasa, batang berongga, 4 kabel. 184.964 segitiga / 199 mesh. Muat di sel peta, `HexRadius` tetap 960.
 - **Teruji (Blender):** 0 permukaan bertumpuk, pemeriksa lubang lolos. **Teruji (Play 1 pemain, PC):** 60 fps dari 4 sudut, 35 musuh, jalur musuh dari pantai utara sampai ke pedagang, papan peta, 8 titik X, pasak terakhir, dan peti legendary.
 - **Sisa:** `body_check` 804 kelompok sentuhan & 473 kaki terbenam dari 630 ribu titik pijak (umumnya 1–2 stud, terdalam di celah tebing); Beacon terlihat dari 9 dari 12 arah laut; atap Bram & menara Mira tidak terjangkau musuh (disengaja). **Belum:** penilaian user, Save Place, HP, kapal bersandar, semua script quest (barikade & pasak masih bisa ditembus, jadi hanya di showcase).
-
-## 2026-12-27 — Layout Polos Timberfall Chute (Tipe 3 Pertama)
-- **Tipe:** denah + Config + kode kecil, tanpa model (baru: `Plans/TimberfallChutePlan`, `tools/island_timberfall_chute.py`, [[Ref_World_Redwood_Doghole]]; diubah: `IslandPlansConfig`, `WorldConfig`, `IslandContentConfig`, `ShowcaseService`, `Server/Design`, `Shared/Design/{PlanRead,PlanDiff}`, `PlanBlocks`, `IslandCatalog`, `tools/{island_kit,design_plan,plan_shot}.py`).
-- **Keputusan user:** 1480 × 1272; tanpa kayu meluncur & tanpa tabrakan ke kapten; sangkar roboh lewat pasak terakhir; 35 musuh; redwood besar sekali. Rincian: [[World_and_Enemies]] 2.
-- **Isi:** dataran bawah berhutan → 3 gerbang tebing → dataran tengah (26) dengan 3 menara derek → lapangan puncak (60). 1.402 balok, 152 redwood (terbesar 34 × 320 stud).
-- **Hanya di showcase:** belum muat di sel peta (`HexRadius` 960 → ±1.250 sebelum diundi).
-- **Alat:** balok Plan boleh miring lewat `Pitch` (hanya kabel); lebar laut showcase mengikuti ukuran pulau; Plan > 1.000 balok ditulis satu baris per balok karena batas skrip Studio 200 ribu huruf (sekarang 190 ribu).
-- **Teruji (Play 1 pemain, PC, 60 fps):** 35 musuh muncul; semua titik isi & lantai yang disampel terjangkau tanpa lompat; musuh mengejar di puncak, gerbang utara, dan menara selatan. Pemeriksa denah: selama barikade tertutup, dataran tengah tidak bisa dicapai dari pantai. **Belum:** penilaian user, Save Place, HP, kapal bersandar, semua script quest (barikade & pasak masih bisa ditembus).
 

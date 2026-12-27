@@ -60,8 +60,8 @@ Aturan bentuk balok & tekstur lembut selalu sama; yang berganti adalah **bahan, 
 | **Ngarai Hijau** (user 2026-12-24, dari foto ngarai; rincian *(AI)*) | Tebing pucat krem-merah muda bercelah tegak, dasar sungai terang, rumput hijau cerah | Hutan hujan lebat di lembah dan di puncak tebing, sulur | Tipis, cerah lembap | Batu pucat · kayu cokelat · sirap kayu |
 | **Hutan Redwood** (user 2026-12-27, hanya Tipe 3; rincian *(AI)*) | Batu cokelat abu hangat, tanah merah, pantai pasir | Redwood **raksasa** berkulit merah-cokelat (26–34 stud garis tengah, 260–320 tinggi), tajuk jauh di atas kamera, pakis | Tipis, cerah-teduh | Balok redwood · papan kasar · sirap kayu |
 | **Ngarai Kering** | Terakota/merah bata, rumput zaitun-kuning | Pohon tajuk payung, jarang | Debu hangat tipis | Bata terakota · kayu tua kering · genteng tanah liat pudar |
-| **Vulkanik** | Basal hitam, abu, retakan menyala | Pohon mati, semak kering | Asap, cahaya oranye rendah | Basal kasar · kayu hangus & besi · pelat batu gelap |
 
+- **Vulkanik dicoret (user 2026-12-27): pulau baru memakai tema yang sudah punya set tanaman.**
 - **Karang Kapur & Tebing Dingin dicoret (user 2026-12-24).** Pulau yang tadinya memakainya menunggu tema baru ([[World_and_Enemies]] 2). **Pulau Tipe 2 memakai ulang tema Tipe 1** (user 2026-12-24; tema = *archetype*). **Redwood / pohon raksasa disimpan untuk Tipe 3** (acuan user: bioma redwood ARK), pulaunya belum dipilih.
 - **Tema tanpa vegetasi (gurun, Ngarai Kering) dihindari dulu (user 2026-12-24).**
 - Kepadatan pohon mengikuti tema, tetapi teras pertarungan & garis pandang ke landmark harus tetap terbuka.
@@ -83,7 +83,6 @@ Aturan bentuk balok & tekstur lembut selalu sama; yang berganti adalah **bahan, 
   | Hutan Redwood | Redwood raksasa (±240 stud), tinggi, muda (`RedwoodForest`, terpasang di Timberfall Chute 2026-12-27, menunggu penilaian user) | Pakis pedang, semak huckleberry, hamparan semanggi redwood |
   | Ngarai Hijau | Tajuk payung lebar berakar papan; tinggi ramping; condong bersulur (`GorgeForest`, gambar menunggu persetujuan user) | Pakis pohon, talas raksasa, semak lebat |
   | Ngarai Kering | Tajuk payung; kering bercabang | Kaktus, semak duri, rumput kuning |
-  | Vulkanik | Hangus; tunggul terbakar | Semak kering, tunas di sela abu |
 - **Pohon raksasa (landmark):** pangkal melebar, akar merambat ke batu, kulit kayu beralur besar dan dalam.
 - **Batu yang berdiri wajib tampak alami, tidak boleh seperti buatan manusia (user 2026-12-24, wajib).** Berlaku untuk batu besar, puncak, dan batu sudut di semua pulau:
   - **Dilarang:** balok bertumpuk, sambungan mendatar, sisi lurus sejajar, puncak datar seperti tutup kotak, rumput setebal atap di atasnya.

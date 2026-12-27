@@ -13,7 +13,7 @@
 | Tipe · ukuran | 1 · 176 × 156 | 3 · 740 × 636 | 2 · 370 × 318 |
 | Layer (user) | 2 | **3** | 4 |
 | Ada di mode (user) | Semua | Semua | **Hard & Extreme saja** (4 layer) |
-| Suasana | Tropis cerah | Tropis cerah, desa bertembok ganda | Ngarai hijau, markas kayu |
+| Tema (user) | **Pine Forest** | **Tropis Cerah**, desa bertembok ganda, dua wujud | **Hutan Berkabut**: satu benteng batu tulis gelap *(AI: pilihan temanya)* |
 | Inti | Bicara dengan 2 pelaut | Pertahankan desa, tenggelamkan armada | Hancurkan markas bersama armada sekutu |
 | Hadiah | Kapal sekutu ikut bertempur di pulau 2 | Guard sebanyak warga ÷ 10 + 1 senjata legendary | 1 guard (tawanan) + Royal Chest *(AI)* |
 | Denah | `tools/island_signal_cove.py` | `tools/island_havenbrook.py` | `tools/island_redtide_hold.py` |
@@ -23,12 +23,15 @@
 2. Beacon Signal Cove sudah menyala, tetapi **baru dihitung setelah bicara** dengan kedua pelaut. Merekalah yang menyalakannya sebagai tanda SOS.
 3. Beacon Havenbrook ada di **pesisir** dan mati karena Raiders menguasai pantainya. Desa kalah pun, pemain **tetap harus mengusir pasukan darat dan armadanya** sebelum Beacon bisa dinyalakan.
 4. Masuk grid hanya memunculkan teks. Pertempuran baru mulai saat pemain mendekat, lalu **tidak berhenti walau ditinggal**.
-5. Warga **hanya angka di layar**: tanpa NPC warga, tanpa penjelasan mereka mati atau ke mana.
+5. Selama pertempuran warga **hanya angka di layar**, tanpa penjelasan mereka mati atau ke mana. **Sesudah menang** muncul beberapa NPC yang mewakili warga (user, 2026-12-27).
 6. Desa punya **2 lapis tembok**. Raiders fokus menjebolnya. **Balai desa hancur = kalah.** Jumlah warga ditentukan darah tembok.
 7. 50 warga = 5 guard. Kalah = tanpa hadiah apa pun.
 8. Selama masih ada kapal musuh, musuh darat terus datang.
 9. Kapal sekutu yang selamat mengikuti pemain. Teman boleh mengambil alih kemudinya; kedua pelaut lalu jadi kru NPC di sana. **Kapal sekutu yang tenggelam tidak pernah muncul lagi**, begitu juga armada.
-10. Teks & dialog in-game berbahasa Inggris, tanpa mengambil alih kamera *(AI)*.
+10. Havenbrook punya **dua wujud** seperti Fortress: rusak & hancur saat datang, lalu dibangun lagi (tidak sempurna: lebih rapi, banyak tambalan).
+11. Redtide Hold = **satu bangunan besar** yang kuat dan berdermaga; ruang terbuka hanya halaman depan & teras. Menaranya **menembak terus** dan **hanya bisa dimatikan meriam** kapal kru atau kapal sekutu.
+12. Tema hanya dari yang sudah ada (tidak ada Vulkanik).
+13. Teks & dialog in-game berbahasa Inggris, tanpa mengambil alih kamera *(AI)*.
 
 ## 1. Yang Sudah Ada di Kode
 - **Peta:** `WorldConfig.Map.Chain.Stories` (satu cerita). Tiap pulau punya `Layer`; `MapGenerator.buildChain` melewati pulau yang layernya tidak ada di mode itu. Model pulau: Attribute `ChainId = "DistressSignal"`, `ChainIndex` 1–3.
@@ -96,15 +99,17 @@ Satu state milik **seluruh kru**, disimpan di server. `ReplicatedStorage.IslandQ
 ### 2.4 Pulau 3: Redtide Hold (Hard & Extreme)
 User menetapkan idenya: menghancurkan markas Raiders bersama armada. Langkah rincinya *(AI)*.
 
+**Denah (rev 2):** dermaga utara → `Main Gate` → halaman depan → aula besar → tangga kembar → teras laksamana & Beacon. Sayap barat: barak → penjara → tangga sempit ke teras. Sayap timur: gudang mesiu → dapur. `Postern` di sisi barat = pintu belakang ke penjara. Empat menara di sudut.
+
 | Langkah | Objective | Yang terjadi |
 | :--- | :--- | :--- |
-| 1 Kumpul | `Gather with the Havenbrook fleet` | Armada menunggu di `Berth.F01`–`F03` (±230 stud dari pantai, di luar jangkauan menara). Mulai saat pemain `≤ 330` stud dari pantai |
-| 2 Bungkam | `Destroy the three batteries` (0/3) | Tiga menara (`Battery A–C`) menembaki kapal. Dihancurkan dengan meriam kapal, **atau** dari darat: tahan `E` 4 detik di `BatteryA–C` setelah penjaganya kalah |
-| 3 Jebol | `Break through a sea gate` | Tiap gerbang (`Sea Gate A–C`) punya darah sendiri: meriam kapal atau senjata. **Satu saja cukup.** Bisa dikerjakan sebelum menara habis |
-| 4 Puncak | `Defeat the Redtide Admiral` | Duel biasa di puncak (`E01`, `BroadsideCaptain`), 4 pengawal |
+| 1 Kumpul | `Gather with the Havenbrook fleet` | Armada menunggu di `Berth.F01`–`F03`, di luar jangkauan menara. Mulai saat pemain masuk jangkauan menara pertama |
+| 2 Bungkam | `Destroy the cannon towers` (0/4) | `Cannon Tower A` (barat laut) & `B` (timur laut) menjaga dermaga; `C` (tenggara) & `D` (barat daya) menjaga belakang. **A dan B hancur sudah cukup untuk lanjut** *(AI)*; dua lainnya tetap menembak sampai dihancurkan |
+| 3 Jebol | `Break into the fort` | `Main Gate` atau `Postern`, darah sendiri-sendiri: meriam kapal atau senjata. Satu saja cukup |
+| 4 Puncak | `Defeat the Redtide Admiral` | Duel biasa di teras (`E01`, `BroadsideCaptain`), 4 pengawal |
 | 5 Lega | `Light the Beacon` | Beacon & Royal Chest. Tawanan di kurungan (`Guard.G01`) diajak tanpa quest (Tipe 2 dengan 1 guard) |
 
-- Tanpa armada (`Lost`), jumlah menara, gerbang, dan musuh sama; hanya tanpa bantuan.
+- Tanpa armada (`Lost`), jumlah menara, pintu, dan musuh sama; hanya tanpa bantuan.
 
 ## 3. Algoritma
 Semua angka di `Shared/Config/DistressSignalConfig` (belum dibuat).
@@ -181,7 +186,31 @@ skor = jarak − 120 bila sedang menembaki kapal pemain − 60 bila darahnya < 4
 - Peluru pemain & sekutu tidak saling melukai.
 - **Armada Redtide:** 3 kapal bila warga ≥ 40, 2 bila ≥ 20, selain itu 1 *(AI)*. Kapal kedua pelaut ikut bila masih hidup. Setelah menang, armada tetap mengikuti (paling banyak 2 kapal ikut berlayar, sisanya pulang) *(AI)*.
 
-### 3.5 Aturan bersama
+### 3.5 Menara meriam Redtide (`CannonTower`)
+```text
+tiap 0,25 detik, tiap menara yang hidup:
+    sasaran = kapal kru / sekutu terdekat dalam 220 stud dan di sisi laut menaranya; tidak ada → diam
+    siap (6 detik sejak tembakan terakhir) → tanda 1,2 detik (moncong menyala + lingkaran di air) → 2 peluru ke titik perkiraan
+```
+- **Angka *(AI)*:** jangkauan 220, jeda 6 detik, damage 60% meriam kapal musuh d3, darah 900. Tidak memulihkan diri, tidak muncul lagi.
+- **Kebal terhadap semua senjata tangan & skill pemain.** Hanya peluru meriam kapal kru dan kapal sekutu yang melukai. Pukulan lain memunculkan `Only ship cannons can break this!` (paling sering tiap 5 detik).
+- Tidak menembak pemain yang berjalan kaki, tetapi terus menembak kapal yang diparkir dalam jangkauan. Jadi bersandar sebelum A & B hancur = kapal dirusak selagi ditinggal.
+- Hancur: tubuh menara runtuh jadi puing setinggi tembok, asap 10 detik. Dua menara belakang boleh dibiarkan sampai akhir; semuanya mati saat Beacon menyala.
+- **Solo tanpa armada wajib tetap bisa:** jeda giliran antar menara 1,5 detik, dan tiap sisi laut paling banyak dijangkau 2 menara.
+
+### 3.6 Dua wujud Havenbrook (`World/IslandDress`, **sudah ada**)
+| Wujud | Kapan | Isi |
+| :--- | :--- | :--- |
+| `Ruin` | Dari awal, selama `Battle`, dan selamanya bila `Lost` | Atap bolong, balok telanjang, bekas ledakan di tembok & rumah, puing, gerobak terguling |
+| `Rebuilt` | Beacon menyala sesudah `Won` | Atap utuh bertambal papan & kain, papan menutup bekas ledakan, perancah di menara lonceng, 6 lapak, NPC warga |
+
+- Attribute di Model pulau: `Restored` (nil = ikut `Lit`). **Script quest wajib mengisi `Restored = false` saat kalah**, sebelum Beacon dinyalakan; dan `Villagers` = jumlah warga yang selamat.
+- NPC = `Villagers ÷ 5` dibulatkan ke atas, jadi 2–10 (`IslandPlansConfig.Dress`). Titik & pekerjaannya di `HavenbrookRebuiltPlan.Villagers`. Sekarang masih balok berdiri dengan nama pekerjaan; gerak kerjanya dibuat bersama modelnya.
+- Semua hiasan tanpa tabrakan, jadi pertukarannya aman di tengah permainan.
+- Coba di `F2`: berdiri di Havenbrook, tekan `Ruined / Rebuilt`.
+- **Belum:** gerbang yang jebol saat `Battle` belum punya versi tambalan (bagian `SC-24`).
+
+### 3.7 Aturan bersama
 - **Aggressive Wave ditahan** selama `Battle` dan `Assault`, seperti saat kapal di Fortress.
 - Semua pemain tumbang atau berada di laut lain: pertempuran jalan terus.
 - `CrewScaling.enemyHealth` berlaku untuk Raiders & kapalnya.
@@ -200,10 +229,10 @@ Posisi dunia dihitung seperti [[Island_Quests]] 2.5. `Berth` berada **di laut** 
 | | `Landing` | `L01`, `L02` utara; `L03`, `L04` tenggara; `L05`, `L06` barat daya |
 | | `Berth` | `R01`–`R06`, pasangan `L01`–`L06` |
 | | Balok | `WallOuter`, `WallInner`, `WallTower`; daun `GateOuter` (`Outer Gate A–C`), `GateInner` (`Inner Gate A–C`); `TownHall` |
-| Redtide Hold | `Places` | `Beacon`, `Arrival`, `GateA–C`, `BatteryA–C` |
-| | `Enemy` | `E01` laksamana, `E02`–`05` pengawal; `E06`–`17` tiga baterai × 4; `E18`–`26` halaman |
+| Redtide Hold | `Places` | `Beacon`, `Arrival`, `Gate` (depan gerbang utama), `Postern` (depan pintu belakang) |
+| | `Enemy` | `E01` laksamana, `E02`–`05` pengawal (teras); `E06`–`13` halaman; `E14`–`17` aula; `E18`–`22` barak & gudang; `E23`–`26` penjara & dapur |
 | | `Berth` / `Guard` | `F01`–`F03` armada / `G01` tawanan |
-| | Balok | `Watchtower` (`Battery A–C`), daun `GateHold` (`Sea Gate A–C`), `Palisade` |
+| | Balok | `Watchtower` (`Cannon Tower A–D`), daun `GateHold` (`Main Gate`, `Postern`), `FortWall`, `FortRoof` |
 
 ## 5. Yang Harus Di-script
 Urutan pengerjaan. Tiap baris bisa diuji sendiri.
@@ -243,6 +272,6 @@ Urutan pengerjaan. Tiap baris bisa diuji sendiri.
 - [ ] Easy & Medium selesai rapi di pulau 2, tanpa teks tentang markas.
 
 ## 6. Belum Diputuskan User
-1. Langkah rinci Redtide Hold (2.4) dan hadiahnya.
+1. Angka menara meriam (3.5), syarat 2 dari 4 menara, dan hadiah Redtide Hold.
 2. Boleh tidaknya pemain menambal tembok desa dengan Wood *(AI: belum, supaya tekanannya jelas)*.
 3. Nama pulau, pelaut, dan kepala desa.

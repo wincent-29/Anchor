@@ -122,6 +122,7 @@ return {
 		T1_VerdantGorge = require(script.Parent.Plans.VerdantGorgeBulge),
 		T2_Lighthouse = require(script.Parent.Plans.LighthousePointBulge),
 		T2_ShipbreakerYard = require(script.Parent.Plans.ShipbreakerYardBulge),
+		T2_SmugglersDen = require(script.Parent.Plans.SmugglersDenBulge),
 	} :: { [string]: { { Size: Vector3, Position: Vector3, Yaw: number } } },
 	-- Garis pantainya untuk buih (Client/Shore/ShoreFoam): satu daftar per lingkaran.
 	Coasts = {
@@ -245,6 +246,7 @@ return {
 		T2_ShipbreakerYard = 5.6,
 		T2_Lighthouse = 13,
 		T3_CorsairsHollow = 17,
+		T2_SmugglersDen = 6,
 	} :: { [string]: number },
 	-- Setelah model pulau terpasang: balok menjadi kolisi tak terlihat + inti yang lebih kecil di dalam mesh (PlanCore).
 	Core = {
@@ -278,6 +280,10 @@ return {
 			Boulder = true,
 			TreeLeaves = true,
 			Stream = true,
+			-- Kapal terjepit Smuggler's Den (source/island_extra_SmugglersDen.py)
+			Keel = true,
+			Sail = true,
+			Yard = true,
 			TentBody = true,
 			TentWall = true,
 			TentRoof = true,

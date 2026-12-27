@@ -13,7 +13,7 @@
 | Tipe · ukuran | 1 · 176 × 156 | 3 · 740 × 636 | 2 · 370 × 318 |
 | Layer (user) | 2 | **3** | 4 |
 | Ada di mode (user) | Semua | Semua | **Hard & Extreme saja** (4 layer) |
-| Tema (user) | **Pine Forest** | **Tropis Cerah**, desa bertembok ganda, dua wujud | **Hutan Berkabut**: satu benteng batu tulis gelap enam lantai *(AI: pilihan temanya)* |
+| Tema (user) | **Pine Forest** | **Tropis Cerah**, desa bertembok ganda, dua wujud | **Hutan Berkabut**: satu benteng batu tulis gelap, dua menara & jembatan *(AI: pilihan temanya)* |
 | Inti | Bicara dengan 2 pelaut | Pertahankan desa, tenggelamkan armada | Hancurkan markas bersama armada sekutu |
 | Hadiah | Kapal sekutu ikut bertempur di pulau 2 | Guard sebanyak warga ÷ 10 + 1 senjata legendary | 1 guard (tawanan) + Royal Chest *(AI)* |
 | Denah | `tools/island_signal_cove.py` | `tools/island_havenbrook.py` | `tools/island_redtide_hold.py` |
@@ -99,20 +99,21 @@ Satu state milik **seluruh kru**, disimpan di server. `ReplicatedStorage.IslandQ
 ### 2.4 Pulau 3: Redtide Hold (Hard & Extreme)
 User menetapkan idenya: menghancurkan markas Raiders bersama armada. Langkah rincinya *(AI)*.
 
-**Denah (rev 4, kastel bertingkat setinggi sketsa user 2026-12-27):** enam lantai ruangan + teras + menara utama, makin ke atas makin kecil.
+**Denah (rev 5, "Dua Menara & Jembatan", dipilih user 2026-12-27 dari 3 konsep; kastel yang menyusut ke atas ditolak karena berulang):** menara barat (7 lantai) dan menara timur (5 lantai) mengapit jurang, aula panjang di belakang, tiga jembatan bersilang di atas jurang.
 
-| Lantai | Y | Isi | Naik lewat |
+| Y | Menara barat | Menara timur | Penghubung |
 |---|---|---|---|
-| 1 | 4 | Halaman depan, aula besar, barak → penjara (barat), gudang mesiu → dapur (timur) | Tangga kembar aula; tangga sempit penjara |
-| 2 | 18 | Galeri, sayap atas barat & timur | Dua tangga di ujung galeri (belakang) |
-| 3 | 34 | `Armory Floor`: ruang perang, rak senjata | Dua tangga depan |
-| 4 | 56 | `Officers' Floor`: kamar perwira | Dua tangga belakang |
-| 5 | 78 | `Plunder Store`: gudang jarahan | Dua tangga depan |
-| 6 | 100 | `Treasure Hall` | Dua tangga belakang |
-| Teras | 122 | `Admiral Terrace`: laksamana & Beacon; menara utama pejal, panji di ±Y 190 | |
+| 4 | `Guard Hall` | `Powder Store` | Jurang; aula & penjara di belakang |
+| 24 | `Armory` (pintu dari tangga besar halaman) | `Mess Hall` | `Banquet Gallery` (lantai 2 aula) |
+| 44 | `War Room` | `Chart Room` | `First Crossing` (depan) |
+| 64 | `Officers' Quarters` | `Sail Loft` | `Second Crossing` (belakang) |
+| 84 | `Plunder Store` | `Gun Loft` (buntu, jarahan) | |
+| 104 | `Admiral's Hall` | **`Admiral Terrace`**: laksamana & Beacon | `Sky Bridge` |
+| 124 | `Treasure Loft` (buntu, jarahan) | | |
 
-- Tangga berganti sisi, jadi tiap lantai harus dilintasi. `Postern` di barat = pintu belakang ke penjara. Dermaga → teras ±48 detik jalan tanpa bertarung.
-- Empat menara meriam di sudut, puncak ±Y 102; badannya sampai ke tanah, jadi tetap bisa ditembak dari kapal.
+- **Rute wajib:** barat Y 44 → jembatan 1 → timur naik ke Y 64 → jembatan 2 → barat naik ke Y 104 → `Sky Bridge` → teras. Barat Y 44 → 64 dan timur Y 84 → teras sengaja tidak bertangga. Halaman → teras ±51 detik jalan tanpa bertarung.
+- `Postern` di barat = pintu belakang ke penjara (ujung barat aula). Bangunan sandar: barak (barat), dapur (timur).
+- Empat menara meriam beda tinggi (A 86, B 70, C 94, D 62); badannya sampai ke tanah, jadi tetap bisa ditembak dari kapal. Puncak atap menara barat ±Y 196, panji ±Y 225.
 - **Script:** lantai bertumpuk, jadi jangan mencari lantai dengan raycast dari atas; pakai `Position.Y` dari Plan. Musuh hanya melihat pemain di lantainya sendiri (`IslandPlansConfig.SightHeight`).
 
 | Langkah | Objective | Yang terjadi |
@@ -244,7 +245,7 @@ Posisi dunia dihitung seperti [[Island_Quests]] 2.5. `Berth` berada **di laut** 
 | | `Berth` | `R01`–`R06`, pasangan `L01`–`L06` |
 | | Balok | `WallOuter`, `WallInner`, `WallTower`; daun `GateOuter` (`Outer Gate A–C`), `GateInner` (`Inner Gate A–C`); `TownHall` |
 | Redtide Hold | `Places` | `Beacon`, `Arrival`, `Gate` (depan gerbang utama), `Postern` (depan pintu belakang) |
-| | `Enemy` | `E01` laksamana, `E02`–`05` pengawal (teras); `E06`–`10` halaman; `E11`–`14` aula; `E15`–`16` barak & gudang; `E17`–`18` galeri L2; `E19`–`20` sayap atas L2; `E21`–`24` L3; `E25`–`27` L4; `E28`–`30` L5; `E31`–`33` L6 |
+| | `Enemy` | `E01` laksamana, `E02`–`05` pengawal (teras); `E06`–`10` halaman; `E11`–`12` jurang; `E13`–`14` aula; `E15`–`16` ruang jaga; `E17`–`18` gudang mesiu; `E19`–`20` galeri aula; `E21` barat & `E22` timur Y 24; `E23`–`24` barat & `E25`–`26` timur Y 44; `E27`–`28` timur & `E29`–`30` barat Y 64; `E31` Y 84; `E32`–`33` Y 104 |
 | | `Berth` / `Guard` | `F01`–`F03` armada / `G01` tawanan |
 | | Balok | `Watchtower` (`Cannon Tower A–D`), daun `GateHold` (`Main Gate`, `Postern`), `FortWall`, `FortBase` (tembok L1), `FortUpper` (tembok L2 ke atas), `UpperDeck` (lantai atas), `UpperRamp` / `UpperPost` / `UpperProp` (tangga, tiang, perabot atas), `FortRoof`, `Lantern` (menyala) |
 

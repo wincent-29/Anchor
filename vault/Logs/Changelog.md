@@ -18,6 +18,7 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Isi:** Redtide Hold jadi benteng 4 menara (halaman, aula, 2 sayap, teras). Signal Cove bertema Pine Forest. Havenbrook berganti wujud saat Beacon menyala; panel DEV `Ruined / Rebuilt`. Rincian: [[Distress_Signal]] 2.4, 3.5, 3.6.
 - **Redtide Hold rev 3 (user: bertingkat, menara lebih tinggi):** tiga lantai (Y 4 / 18 / 34), menara naik dari ±45 ke ±66, 30 lentera menyala (`IslandPlansConfig.Lantern`, balok `Lantern`).
 - **Redtide Hold rev 4 (sketsa tinggi dari user):** kastel enam lantai + teras (Y 122) + menara utama, panji ±Y 190; menara meriam ±Y 102; 33 musuh. AI darat: `CeilingHeight` 80 → 180 (musuh dulu mengabaikan pemain di lantai tinggi) & `IslandPlansConfig.SightHeight` (tidak melihat menembus lantai).
+- **Redtide Hold rev 5 (user: rev 4 terlalu berulang; memilih konsep B dari 3):** dua menara beda tinggi, jurang, tiga jembatan bersilang, aula panjang beratap pelana, delapan menara kecil. Teras & Beacon di atap menara timur, hanya lewat `Sky Bridge`. Diuji di mode Edit: semua titik di dalam benteng terjangkau; gerbang tertutup = rapat. **Belum diuji di Play.**
 - **Teruji (Play 1 pemain, PC):** 60 fps; semua titik Redtide Hold (100, semua lantai) & Signal Cove (30) terjangkau; musuh datang & memukul di tiap lantai 2–6 & teras; 22 warga = 5 NPC; kalah = tetap rusak walau Beacon menyala. Pemeriksa denah: pintu tertutup = benteng tidak bisa dimasuki.
 - **Belum:** penilaian user, Save Place, HP, 2+ pemain, semua script (`SC-20`–`SC-27`); menara belum menembak.
 

@@ -93,7 +93,7 @@ class Flagship(Drown):
         for x in (x0, x1):
             for i in range(N + 1): z = z0 + (z1 - z0) * i / N; bar(k, (x, y + .3, z), (x, y + 2.3, z), .3, .3, FRAME2, up=(0, 0, 1))
             beam(k, (x, y + 2.35, z0 - .2), (x, y + 2.35, z1 + .2), .46, .32, FRAME)
-        for i in (1, 2): x = x0 + (x1 - x0) * i / 3; bar(k, (x, y + .2, far), (x, y + 2.2, far), .3, .22, FRAME2, up=(0, 0, 1))
+        for i in (1, 2): x = x0 + (x1 - x0) * i / 3; bar(k, (x, y + .2, far), (x, y + 2.2, far), .3, .3, FRAME2, up=(0, 0, 1))
         beam(k, (x0 + .2, y + 2.3, far), (x1 - .2, y + 2.3, far), .4, .28, FRAME)
     def furled(s, k, rg, t, y, w0, r, yaw=38):   # layar tergulung di palangnya
         w0 *= YARD[s.key]; a = math.radians(yaw); c, n_ = math.cos(a), math.sin(a); z = s.z(t); W = lambda x, h, d: V((x * c - d * n_, y + h, z + x * n_ + d * c)); e = w0 / 2 + .9; q = .42
@@ -101,14 +101,14 @@ class Flagship(Drown):
         for A, B, bd in ((0, .5, SAIL), (.5, 1, ALGAE)):
             pts = [(-w0 / 2 + w0 * (A + (B - A) * i / N)) for i in range(N + 1)]; R = [W(x, -r * .75 - .12 * r * math.cos(x * 1.1), -.95) for x in pts]; sc = [r * (.98 + .16 * math.sin(x * 1.7) - .35 * abs(2 * x / w0) ** 4) for x in pts]; k_ = [(0, 0)] if 0 else None
             sweep(k, R, 1.9, 1.7, bd, 'Trim', ch=.42, scale=sc, smooth=True)
-        for i in range(5): x = (i / 4 - .5) * w0 * .9; r_ = r * (.98 + .16 * math.sin(x * 1.7) - .35 * abs(2 * x / w0) ** 4); cyl(rg, W(x - .16, -r * .78, -.95), W(x + .16, -r * .78, -.95), [(r_ * .9, 0), (r_ * 1.19, .5), (r_ * .9, 1)], ROPE, 'Trim', 8)
+        for i in range(7): x = (i / 6 - .5) * w0 * .92; r_ = r * (.98 + .16 * math.sin(x * 1.7) - .35 * abs(2 * x / w0) ** 4); cyl(rg, W(x - .16, -r * .78, -.95), W(x + .16, -r * .78, -.95), [(r_ * .7, 0), (r_ * 1.17, .1), (r_ * 1.17, .9), (r_ * .7, 1)], ROPE, 'Trim', 8)
         for g in (-1, 1): rope(rg, [W(g * e * .85, .45, -.95), (0, min(y + 2.4, s.mh.get(t, 99) - .3), z)], .075, 3)
 b0 = Flagship('M', {}, 1)
 def rows(sd, a, b, lo, hi):   # baris papan yang dibongkar; ujungnya compang-camping
     r = random.Random(int(a * 1000)); J = [j for j in range(NB) if b0.b((a + b) / 2, lo) * NB - .5 <= j < b0.b((a + b) / 2, hi) * NB - .35]; return [(j, a - r.uniform(0, .011), b + r.uniform(0, .011)) for j in J]
 H = {}
 for sd, a, b, lo, hi in PORT: H.setdefault(sd, []).extend(rows(sd, a, b, lo, hi))
-s = Flagship('M', H, 1, NT=26); s.gone = {}; s.mh = {.21: 56, .43: 63, .65: 57, .85: 41}; z, y = s.z(.85), s.z(.65)
+s = Flagship('M', H, 1, NT=34); s.gone = {}; s.mh = {.21: 56, .43: 63, .65: 57, .85: 41}; z, y = s.z(.85), s.z(.65)
 hu, inn, rg, sa, gr, ca = HK('Hull', 11), HK('Inside', 12), HK('Rig', 5), HK('Sails', 21), HK('Growth', 7), HK('Cannons', 3)
 s.QD = RM.QD
 # ---------- badan
@@ -174,6 +174,7 @@ for sd in (-1, 1):   # dinding kabin
 N = 10; g = lambda u, v, o=0.: (lambda yy: V(s.S(u * (s.sw(yy) - .5), yy, -1.0 - o)))(s.D - .1 + (s.QD - .3 - s.D) * v)   # dinding buritan + jendela dari dalam
 for i in range(N):
     for j in range(6): c = ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)); inn.face('Hull', [g(2 * a / N - 1, b / 6) for a, b in c], [seam(a * 2.6 + j * 5, b - j, (0, 2)[j % 2]) for a, b in c], V((0, 0, -1)), True)
+for v, w in ((.035, .62), (.965, .5)): ribbon(inn, [g((i / 5 - 1) * .93, v, .12) for i in range(11)], .7, w, FRAME, 'Hull', (0, 0, 1))   # lis penutup celah lantai & langit-langit kabin ke dinding buritan
 grid(inn, lambda i, j: g((i / 4 - 1) * .68, .22 + .62 * j, .16), 8, 1, 0, 'Glow', V((0, 0, -1)))
 for p, q in (((-.72, .19), (.72, .19)), ((-.72, .87), (.72, .87))): sweep(inn, [g(p[0] + (q[0] - p[0]) * i / 6, p[1], .24) for i in range(7)], .7, .5, FRAME, side=(0, 0, 1))
 for i in range(9): u = (i / 4 - 1) * .7; sweep(inn, [g(u, .17, .22), g(u, .89, .22)], .46, .56 if i in (0, 8) else .3, FRAME2, side=(0, 0, 1), ch=.04)

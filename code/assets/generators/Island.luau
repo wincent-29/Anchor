@@ -22,6 +22,7 @@ local ANCHOR_CENTERS = {
 	T2_Lighthouse = Vector3.new(0, -0.59, 0),
 	T2_Harbor = Vector3.new(-9.315, -0.59, -7.675),
 	T2_SailorsRest = Vector3.new(0, -0.59, 0.448),
+	T2_SmugglersDen = Vector3.new(-0.3, -0.59, 0),
 	T3_CorsairsHollow = Vector3.new(-13.292, -0.59, 2.577),
 }
 
@@ -119,7 +120,25 @@ local HARBOR = {
 	Paving = { 116708569895260, 72140779757869, 90181298755941 },
 	Plaster = { 132706073220568, 118442746912471, 86030120682443 },
 }
+-- Ngarai Hijau (= Verdant Gorge) + papan kapal bekas, besi, dan layar putih kotor Smuggler's Den
+local SMUGGLERS = {
+	Rock = { 100250709840703, 94969937811970, 114637141570340, Color3.fromRGB(250, 237, 230) },
+	RockDark = { 100250709840703, 94969937811970, 114637141570340, Color3.fromRGB(189, 176, 168) },
+	Grass = { 96724590523996, 108198770368489, 102565049097012, Color3.fromRGB(255, 255, 219) },
+	Sand = { 107473163571743, 85268349853635, 118798683037709, Color3.fromRGB(237, 237, 245) },
+	Bark = { 99688564306332, 77187807015695, 85844579319027 },
+	Cliff = { 137391863075190, 104044498725857, 114637141570340 },
+	CliffDark = { 137391863075190, 104044498725857, 114637141570340, Color3.fromRGB(214, 199, 186) },
+	Water = { 75189364254085, 111904985487310, 80966154659108, Color3.fromRGB(148, 179, 173) },
+	GorgeLeaf = { 90838497689267, 131538109594834, 73985897427091 },
+	Wood = { 91833775971644, 129307630817672, 93618611629057, Color3.fromRGB(194, 184, 173) },
+	Hull = { 115498328995728, 129307630817672, 93618611629057, Color3.fromRGB(194, 184, 171) },
+	Metal = { 83976892562476, 132283017273721, 89475162174147 },
+	Canvas = { 138852876533107, 89139362194766, 70922601298277, Color3.fromRGB(224, 237, 255) },
+	Black = { 138852876533107, 89139362194766, 70922601298277, Color3.fromRGB(51, 51, 59) },
+}
 local THEMES = {
+	T2_SmugglersDen = SMUGGLERS,
 	T2_Harbor = HARBOR,
 	T3_CorsairsHollow = HOLLOW,
 	T2_ShipbreakerYard = SHIPBREAKER,
@@ -144,6 +163,17 @@ local THEMES = {
 -- Titik lampu { x, y, z, jangkauan? } dari titik asal pulau: baris "ANCHOR lampu" yang dicetak island_model.py. *(AI)*
 local LIGHT = { Color = Color3.fromRGB(255, 175, 95), Range = 20, Brightness = 0.5 }
 local LIGHTS = {
+	T2_SmugglersDen = {
+		{ -44.5, 37.2, -20.5 }, -- lentera buritan
+		{ 71.1, 8.2, 13.6 }, -- pintu Gem Warehouse
+		{ 72.1, 8.2, -5.1 },
+		{ 86.6, 9, 13 }, -- dalam Gem Warehouse
+		{ 87.4, 9, -2.9 },
+		{ -123.2, 11.8, -116.5 }, -- Cloth Stash
+		{ 137.3, 11.4, -93.2 }, -- Timber Stash
+		{ 105, 11.6, 129.2 }, -- Fisher's Stash
+		{ -150, 4.6, 127 }, -- api unggun Turncoat's Camp
+	},
 	T2_Outpost = {
 		{ 23.5, 9.7, -10.7 }, -- tungku bengkel
 		{ 121.6, 6.6, 82.8 }, -- tungku Smokehouse

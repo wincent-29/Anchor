@@ -242,7 +242,7 @@ for f in FINISH:f()
 # batu pijakan dari ujung tangga ke Beacon
 k=ks('Path')
 for b in BL:
-    if b.get('Shape')!='Ramp' or abs(b['Position'][1]+b['Size'][1]-BEACON.y)>.3:continue
+    if globals().get('NOPATH') or b.get('Shape')!='Ramp' or abs(b['Position'][1]+b['Size'][1]-BEACON.y)>.3:continue
     a=rot(b.get('Yaw'))@V((0,0,b['Size'][2]/2+2.6))+V(b['Position']);a.y=BEACON.y;d=BEACON-a;n=int((d.length-6.5)/3.3)
     for j in range(max(n,0)):
         q=a+d.normalized()*(j*3.3)+V((k.r.uniform(-.5,.5),0,k.r.uniform(-.5,.5)))
@@ -258,11 +258,13 @@ IN=C['Inset'];BOX=[] if HOLLOW else [game_box('inti:Ground',(0,-GR[1]/2,0),[q-2*
 for b in BL:
     p,q=b['Position'],b['Size'];sh=b.get('Shape')
     if b['Name'] in C['Hidden'] or min(q)<C['MinSize']:continue
-    BOX.append(game_box('inti:'+b['Name'],[p[0],p[1]+q[1]/2-(C['RampDrop'] if sh else 0),p[2]],(q[0]-2*IN,q[1],q[2]) if sh else [t-2*IN for t in q],b.get('Yaw'),bool(sh)))
+    low=C['RampDrop'] if sh else 2.4 if b['Name'] in('Terrace','Overhead') and p[1]+q[1]>=globals().get('CLIFF_FROM',1e9)-.1 else 0   # Core.Cliff.Drop
+    BOX.append(game_box('inti:'+b['Name'],[p[0],p[1]+q[1]/2-low,p[2]],(q[0]-2*IN,q[1],q[2]) if sh else [t-2*IN for t in q],b.get('Yaw'),bool(sh)))
 for f in globals().get('BUILT',()):f()   # sesudah mesh jadi, sebelum diperiksa (merapikan papan yang bertumpuk, menyatukan mesh)
 bpy.context.view_layer.update()
 hard=[o for o in bpy.data.objects if o.type=='MESH' and o.name in bpy.context.scene.objects and not o.name.endswith('_Fronds') and not (o.name.endswith('_Bark') and o.name.startswith('Palm'))]
 if MODE not in('shot','around'):
+    if 'last' in globals():last(hard,BOX)   # town_kit: sisa satu-dua titik diperbaiki dengan daftar benda yang sama persis dengan pemeriksanya
     bad=zcheck(hard,BOX,stop=False);bad=rock_check() or bad
     exec(open(f'{AV[1]}/see_through.py',encoding='utf8').read());bad=see_through(hard,BOX,sealed=[game_box('ruang',*q) for q in globals().get('SEALED',())]) or bad   # SEALED = ruang tertutup rapat yang tidak bisa dimasuki pemain
     for f in LATE:f()

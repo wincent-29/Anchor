@@ -1,5 +1,6 @@
 -- Perakit set tanaman tema (Hutan Berkabut: source/mist_forest.py, Ngarai Hijau: source/gorge_forest.py,
--- Pine Forest: source/pine_forest.py, Birch Meadow: source/birch_meadow.py, Bog: source/bog_plants.py). Dijalankan di
+-- Pine Forest: source/pine_forest.py, Birch Meadow: source/birch_meadow.py, Bog: source/bog_plants.py,
+-- Hutan Redwood: source/redwood_forest.py). Dijalankan di
 -- mode Edit pada Main Game, sesudah aset satu set
 -- dimasukkan ke Workspace dengan nama "PlantKit". Bukan skrip game.
 -- Hasil: ServerStorage.Assets.ThemePlants.<MistGiant, GorgeCanopy, ...>, pangkal tiap tanaman di titik asalnya.
@@ -48,6 +49,15 @@ local CENTERS = {
 	BirchShrub_BirchLeaf = Vector3.new(-0.3096, 2.2389, -0.0106),
 	BirchTall_BirchBark = Vector3.new(0.3224, 11.3397, 0.129),
 	BirchTall_BirchLeaf = Vector3.new(0.3423, 16.5791, 0.1555),
+	RedwoodGiant_RedwoodBark = Vector3.new(-0.2063, 118.56, 2.8612),
+	RedwoodGiant_RedwoodLeaf = Vector3.new(-3.2792, 172.0556, 6.8075),
+	RedwoodTall_RedwoodBark = Vector3.new(-0.8381, 81.51, -0.7271),
+	RedwoodTall_RedwoodLeaf = Vector3.new(-2.4169, 116.4525, -0.7451),
+	RedwoodYoung_RedwoodBark = Vector3.new(-0.2192, 35.2506, -0.0599),
+	RedwoodYoung_RedwoodLeaf = Vector3.new(-0.3027, 43.6017, -0.9999),
+	RedwoodFern_RedwoodLeaf = Vector3.new(0.2277, 0.4841, 0.0506),
+	RedwoodHuckle_RedwoodLeaf = Vector3.new(0.2704, 0.6908, -0.3658),
+	RedwoodSorrel_RedwoodLeaf = Vector3.new(0.352, 0.3956, -0.4534),
 	BogElder_BogBark = Vector3.new(0.3495, 11.4656, -0.7084),
 	BogElder_BogLeaf = Vector3.new(0.4847, 12.874, -0.6655),
 	BogFern_BogLeaf = Vector3.new(0.1761, 1.1086, -0.1549),

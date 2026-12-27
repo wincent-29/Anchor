@@ -8,6 +8,7 @@ local Cursor = require(script.Parent.Cursor)
 export type Limits = { Default: number, Min: number, Max: number }
 
 local OPENER_SIZE = Vector2.new(38, 30)
+local OPENER_HEIGHT = 0.42 -- di antara minimap dan tas, juga di HP
 local OPENER_GAP = 4
 
 local StudioKit = {}
@@ -101,7 +102,7 @@ function StudioKit.opener(gui: ScreenGui, panel: GuiObject, text: string, row: n
 	end
 	local open = StudioKit.button(text, toggle)
 	open.AnchorPoint = Vector2.new(1, 0.5)
-	open.Position = UDim2.new(1, -2, 0.5, row * (OPENER_SIZE.Y + OPENER_GAP))
+	open.Position = UDim2.new(1, -2, OPENER_HEIGHT, row * (OPENER_SIZE.Y + OPENER_GAP))
 	open.Size = UDim2.fromOffset(OPENER_SIZE.X, OPENER_SIZE.Y)
 	open.Parent = gui
 	GameInput.onPressed(inputAction, toggle)

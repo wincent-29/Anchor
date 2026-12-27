@@ -2,7 +2,7 @@
 -- Klien senjata: Cutlass (pukul) dan Flintlock (tembak) lewat aksi UseTool. Menghitung bidikan; server yang menentukan
 -- kena atau tidak. Tool berbasis data (Config.Moves) tidak memakai Remote: tombol & arah bidiknya diteruskan ke
 -- MoveSimulation lewat InputBinding "Client". Aksi gali (TreasureController) memakai input yang sama dan jalan bersamaan.
--- Kontrak UI final: ScreenGui "WeaponHud" > TextButton "AttackButton" (hanya layar sentuh), Frame "Crosshair".
+-- Kontrak UI: ScreenGui "WeaponHud" > ImageButton "AttackButton" (hanya layar sentuh); "CrosshairHud" > Frame "Crosshair".
 
 local CollectionService = game:GetService("CollectionService")
 local GuiService = game:GetService("GuiService")
@@ -13,7 +13,6 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
 local EquippedTool = require(ReplicatedStorage.GameShared.EquippedTool)
 local MoveSimulation = require(ReplicatedStorage.GameShared.MoveSimulation)
 local ModelReach = require(ReplicatedStorage.GameShared.ModelReach)
@@ -21,6 +20,8 @@ local AimState = require(script.Parent.Parent.AimState)
 local CombatClient = require(script.Parent.Parent.CombatClient)
 local GameInput = require(script.Parent.Parent.GameInput)
 local Text = require(script.Parent.Parent.Text)
+local Hud = require(script.Parent.Parent.Ui.Hud)
+local Icons = require(script.Parent.Parent.Ui.Icons)
 local Panels = require(script.Parent.Parent.Ui.Panels)
 local LocalCharacter = require(script.Parent.Parent.LocalCharacter)
 
@@ -29,14 +30,13 @@ local MeleeConfig = Config.Combat.Melee
 
 local ENEMY_TAGS = { "Enemy", "EnemyShip" }
 local MELEE_TAGS = if MeleeConfig.HitsShips then ENEMY_TAGS else { "Enemy" }
-local CROSSHAIR_SIZE = 6
 local PRESS_TIME = 0.05 -- dtk
 
 local player = Players.LocalPlayer
 
 local WeaponController = {}
 
-local attackButton: TextButton
+local attackButton: any
 local crosshair: Frame
 local lastUse = 0
 local attackBinding: InputBinding? = nil -- tombol serang untuk MoveSimulation
@@ -213,9 +213,13 @@ local function update()
 	local armed = tool ~= nil and (tool.Melee ~= nil or tool.Ranged ~= nil)
 	local _, humanoid = LocalCharacter.alive()
 	local seated = humanoid == nil or humanoid.SeatPart ~= nil
-	attackButton.Visible = armed and not seated and UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	attackButton.Visible = armed
+		and not seated
+		and player:GetAttribute("CarryingTreasure") == nil -- tempatnya dipakai tombol Place
+		and Hud.usesTouch()
 	if tool then
-		attackButton.Text = if tool.Ranged then Text.Weapon.Shoot else Text.Weapon.Attack
+		Hud.setText(attackButton, if tool.Ranged then Text.Weapon.Shoot else Text.Weapon.Attack)
+		attackButton.Icon.Image = Icons.image(tool.Kind)
 	end
 
 	local showCrosshair = tool ~= nil and tool.Ranged ~= nil and not seated
@@ -231,28 +235,9 @@ local function update()
 end
 
 function WeaponController:Start()
-	local gui = Greybox.screen("WeaponHud")
-	gui.IgnoreGuiInset = true -- koordinat sama dengan posisi pointer
-	-- Tepat di atas tombol Dig/Place, di kiri tombol lompat HP.
-	attackButton = Greybox.button("AttackButton", Text.Weapon.Attack, function() end, {
-		AnchorPoint = Vector2.new(1, 1),
-		Position = UDim2.new(1, -110, 1, -154),
-		Size = UDim2.fromOffset(110, 60),
-		BackgroundColor3 = Greybox.Colors.Danger,
-		Visible = false,
-	}, gui)
-	crosshair = Greybox.frame("Crosshair", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Size = UDim2.fromOffset(CROSSHAIR_SIZE, CROSSHAIR_SIZE),
-		BackgroundColor3 = Color3.new(1, 1, 1),
-		Visible = false,
-	}, gui)
-	crosshair.Active = false
-	local stroke = Instance.new("UIStroke")
-	stroke.Color = Color3.new(0, 0, 0)
-	stroke.Thickness = 1
-	stroke.Parent = crosshair
-	gui.Parent = player:WaitForChild("PlayerGui")
+	attackButton = Hud.find(Hud.screen("WeaponHud"), "AttackButton")
+	Hud.bindPress(attackButton)
+	crosshair = Hud.find(Hud.screen("CrosshairHud"), "Crosshair")
 
 	task.spawn(function()
 		local context = player:WaitForChild(MoveSimulation.Name, 30)

@@ -1,9 +1,9 @@
 --!strict
--- Kru AI di klien: kartu kru + menu 4 perintah (kiri layar, di bawah minimap), tombol All Aboard, prompt perintah di
--- dekat AI, dan penanda status / ucapan di atas kepalanya. GREYBOX.
+-- Kru AI di klien: kartu kru + menu 4 perintah (kiri layar), tombol All Aboard, prompt perintah di
+-- dekat AI, dan penanda status / ucapan di atas kepalanya.
 -- Data: ReplicatedStorage.CrewAi > Configuration per AI (kontrak di CrewAiService). Perintah: Remote "CrewAiAction".
--- Kontrak UI final: ScreenGui "CrewAiHud" > Frame "Crew" > "AllAboard", "List" > "<Id>" (Name, Status, Health);
---   Frame "OrderMenu" > "Title", "Ability", "Buttons" > "Follow", "Guard", "Loot", "Return", "OpenBag", "Feed".
+-- Kontrak UI: ScreenGui "CrewAiHud" > ImageButton "CardTemplate" ("Icon", "CrewName", "CrewStatus", "ShortStatus",
+--   "CrewHealth"); Frame "Crew" > "AllAboard", "List"; Frame "OrderMenu" > "Icon", "Title", "Ability", "Buttons" > "Follow", "Guard", "Loot", "Return", "OpenBag", "Feed".
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -18,38 +18,36 @@ local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local InventoryClient = require(script.Parent.Parent.InventoryClient)
 local Text = require(script.Parent.Parent.Text)
 local Feed = require(script.Parent.Parent.Ui.Feed)
+local Hud = require(script.Parent.Parent.Ui.Hud)
+local Icons = require(script.Parent.Parent.Ui.Icons)
 local Panels = require(script.Parent.Parent.Ui.Panels)
 local InventoryPanelController = require(script.Parent.InventoryPanelController)
 
-local HudConfig = Config.GameHud
-local UiConfig = HudConfig.CrewAi
+local UiConfig = Config.GameHud.CrewAi
 local CrewText = Text.CrewAi
 local LifeConfig = Config.Life
 
 local TAG = "CrewAi"
 local PANEL_NAME = "CrewAiOrders"
 local ORDERS = { "Follow", "Guard", "Loot", "Return" }
-local MARGIN = 8
+local DOWNED_TINT = Color3.fromRGB(255, 176, 160)
+local LIST_PADDING = 4 -- piksel; ruang untuk bilah gulir
 local RAW_ERRORS = { Cooldown = true } -- tidak perlu dijelaskan ke pemain
 
 type Entry = {
 	Status: Configuration,
-	Card: TextButton,
-	Name: TextLabel,
-	State: TextLabel,
-	Health: Frame,
+	Card: any,
+	Name: string,
 	SayUntil: number,
 }
 
 local CrewAiController = {}
 
 local folder: Folder
-local root: Frame
-local list: ScrollingFrame
-local menu: Frame
-local menuTitle: TextLabel
-local menuAbility: TextLabel
-local menuButtons: { [string]: TextButton } = {}
+local gui: any
+local root: any
+local list: any
+local menu: any
 local selected: string? = nil -- Id AI yang menunya terbuka
 local entries: { [string]: Entry } = {}
 local elapsed = 0
@@ -84,11 +82,12 @@ local function refreshMenu()
 	if not entry then
 		return
 	end
-	menuTitle.Text = entry.Name.Text
-	menuAbility.Text = abilityText(entry.Status)
+	menu.Title.Text = entry.Name
+	menu.Icon.Image = Icons.image(entry.Status:GetAttribute("RoleId") :: string)
+	menu.Ability.Text = abilityText(entry.Status)
 	local current = entry.Status:GetAttribute("Order")
-	for order, button in menuButtons do
-		button.BackgroundColor3 = if order == current then Greybox.Colors.Primary else Greybox.Colors.Button
+	for _, order in ORDERS do
+		Hud.setSelected(menu.Buttons[order], order == current)
 	end
 end
 
@@ -134,7 +133,7 @@ local function openBag(id: string)
 	local entry = entries[id]
 	local model = nearbyModel(id)
 	if entry and model then
-		InventoryPanelController:OpenCrewBag(model, entry.Status, CrewText.BagTitle:format(entry.Name.Text))
+		InventoryPanelController:OpenCrewBag(model, entry.Status, CrewText.BagTitle:format(entry.Name))
 	end
 end
 
@@ -158,25 +157,15 @@ end
 
 local function addEntry(status: Configuration)
 	local id = status.Name
-	local card = Greybox.button(id, "", function()
+	local card = Hud.clone(gui.CardTemplate, id, list)
+	card.LayoutOrder = status:GetAttribute("Index")
+	Hud.onTap(card, function()
 		openMenu(id)
-	end, { LayoutOrder = status:GetAttribute("Index") }, list)
-	local name = Greybox.label("CrewName", tostring(status:GetAttribute("DisplayName")), {
-		Size = UDim2.fromScale(1, 0.5),
-		TextXAlignment = Enum.TextXAlignment.Left,
-	}, card)
-	local state = Greybox.label("CrewStatus", "", {
-		Position = UDim2.fromScale(0, 0.5),
-		Size = UDim2.fromScale(1, 0.4),
-		TextXAlignment = Enum.TextXAlignment.Left,
-	}, card)
-	local health = Greybox.frame("CrewHealth", {
-		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0, 0, 1, 4),
-		Size = UDim2.new(1, 0, 0, 4),
-		BackgroundColor3 = Greybox.Colors.Primary,
-	}, card)
-	local entry: Entry = { Status = status, Card = card, Name = name, State = state, Health = health, SayUntil = 0 }
+	end)
+	local name = tostring(status:GetAttribute("DisplayName"))
+	card.CrewName.Text = name
+	card.Icon.Image = Icons.image(status:GetAttribute("RoleId") :: string)
+	local entry: Entry = { Status = status, Card = card, Name = name, SayUntil = 0 }
 	entries[id] = entry
 	status:GetAttributeChangedSignal("SayCount"):Connect(function()
 		entry.SayUntil = os.clock() + UiConfig.SaySeconds
@@ -194,111 +183,87 @@ local function removeEntry(id: string)
 	end
 end
 
+-- PC: kartu berbaris ke bawah di bawah tombol All Aboard. HP: lingkaran ke samping, All Aboard di ujungnya.
 local function layout()
-	local camera = Workspace.CurrentCamera
-	local view = if camera then camera.ViewportSize else Vector2.new(1280, 720)
-	local compact = math.min(view.X, view.Y) < HudConfig.CompactShortestSide
-	local minimap = if compact then HudConfig.Minimap.CompactSize else HudConfig.Minimap.Size
-	local width = if compact then UiConfig.CompactWidth else UiConfig.Width
-	local height = if compact then UiConfig.CompactCardHeight else UiConfig.CardHeight
-	local top = minimap + MARGIN * 2
 	local count = 0
-	for _, entry in entries do
-		entry.Card.Size = UDim2.new(1, 0, 0, height)
+	for _ in entries do
 		count += 1
 	end
 	root.Visible = count > 0
-	root.Position = UDim2.fromOffset(MARGIN, top)
-	-- Paling rendah sampai tengah layar; separuh bawah milik joystick HP. Sisanya digulir.
-	local listHeight = math.min(count * (height + UiConfig.Gap), math.max(view.Y / 2 - top, height + UiConfig.Gap))
-	root.Size = UDim2.fromOffset(width, height + UiConfig.Gap + listHeight)
-	list.Position = UDim2.fromOffset(0, height + UiConfig.Gap)
-	list.Size = UDim2.new(1, 0, 1, -height - UiConfig.Gap);
-	(root:FindFirstChild("AllAboard") :: TextButton).Size = UDim2.new(1, 0, 0, height)
-	menu.Position = UDim2.fromOffset(MARGIN + width + UiConfig.Gap, top)
+	local shown = math.min(count, UiConfig.VisibleCards)
+	local compact = Hud.isCompact()
+	local length = shown * (if compact then UiConfig.CompactCardStep else UiConfig.CardStep)
+	local full = count * (if compact then UiConfig.CompactCardStep else UiConfig.CardStep)
+	local cardSize = gui.CardTemplate.Size
+	list.Layout.FillDirection = if compact then Enum.FillDirection.Horizontal else Enum.FillDirection.Vertical
+	list.ScrollingDirection = if compact then Enum.ScrollingDirection.X else Enum.ScrollingDirection.Y
+	list.ScrollBarThickness = if count > shown then LIST_PADDING else 0
+	if compact then
+		list.Size = UDim2.fromOffset(length, cardSize.Y.Offset + LIST_PADDING)
+		list.CanvasSize = UDim2.fromOffset(full, 0)
+	else
+		list.Size = UDim2.fromOffset(cardSize.X.Offset + LIST_PADDING, length)
+		list.CanvasSize = UDim2.fromOffset(0, full)
+	end
+	root.AllAboard.Position = UDim2.fromOffset(if compact then length + LIST_PADDING else 0, 0)
 end
 
 local function renderCards()
 	for _, entry in entries do
-		local status = entry.Status
-		local ratio = ((status:GetAttribute("Health") or 0) :: number)
-			/ (status:GetAttribute("MaxHealth") or 1) :: number
-		entry.State.Text = statusText(status)
-		entry.Health.Size = UDim2.new(math.clamp(ratio, 0, 1), 0, 0, 4)
-		entry.Card.BackgroundColor3 = if status:GetAttribute("State")
-			then Greybox.Colors.Danger
-			else Greybox.Colors.Panel
+		local status, card = entry.Status, entry.Card
+		local health = (status:GetAttribute("Health") or 0) :: number
+		local state = status:GetAttribute("State")
+		card.CrewStatus.Text = statusText(status)
+		-- Di HP tidak ada tempat untuk status; hanya hitung mundur tumbang yang ditulis.
+		card.ShortStatus.Text = if state and Hud.isCompact()
+			then CrewText.ShortState:format(secondsLeft(status))
+			else ""
+		Hud.setBar(card.CrewHealth, health / (status:GetAttribute("MaxHealth") or 1) :: number)
+		local tint = if state then DOWNED_TINT else Color3.new(1, 1, 1)
+		card.Art.ImageColor3 = tint
+		card.Ring.ImageColor3 = tint
 	end
 end
 
--- Teks tombol greybox membesar mengikuti tombolnya; dibatasi supaya seukuran teks kartu.
-local function limitText(button: TextButton)
-	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = UiConfig.ButtonTextSize
-	limit.Parent = button
+-- Menjalankan `action` untuk AI yang menunya terbuka, lalu menutup menunya.
+local function withSelected(action: (id: string) -> ())
+	local id = selected
+	closeMenu()
+	if id then
+		action(id)
+	end
 end
 
-local function build()
-	local gui = Greybox.screen("CrewAiHud")
-	root = Greybox.frame("Crew", { BackgroundTransparency = 1, Visible = false }, gui)
-	limitText(Greybox.button("AllAboard", CrewText.AllAboard, function()
+local function bindHud()
+	gui = Hud.screen("CrewAiHud")
+	root = Hud.find(gui, "Crew")
+	list = Hud.find(root, "List")
+	menu = Hud.find(gui, "OrderMenu")
+	Hud.setText(root.AllAboard, CrewText.AllAboard)
+	Hud.onClick(root.AllAboard, function()
 		send("Return", nil)
-	end, { BackgroundColor3 = Greybox.Colors.Primary }, root))
-	list = Greybox.list("List", {}, root)
-	local gap = list:FindFirstChildOfClass("UIListLayout")
-	if gap then
-		gap.Padding = UDim.new(0, UiConfig.Gap)
-	end
-
-	menu = Greybox.frame("OrderMenu", {
-		Size = UDim2.fromOffset(UiConfig.MenuWidth, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
-		Visible = false,
-	}, gui)
-	local stack = Instance.new("UIListLayout")
-	stack.Padding = UDim.new(0, UiConfig.Gap)
-	stack.SortOrder = Enum.SortOrder.LayoutOrder
-	stack.Parent = menu
-	menuTitle = Greybox.label("Title", "", { LayoutOrder = 0, Size = UDim2.new(1, 0, 0, 22) }, menu)
-	menuAbility = Greybox.label("Ability", "", { LayoutOrder = 1, Size = UDim2.new(1, 0, 0, 30) }, menu)
-	local abilityLimit = Instance.new("UITextSizeConstraint")
-	abilityLimit.MaxTextSize = UiConfig.AbilityTextSize
-	abilityLimit.Parent = menuAbility
-	local rows = math.ceil((#ORDERS + 2) / 2)
-	local buttons = Greybox.frame("Buttons", {
-		LayoutOrder = 2,
-		BackgroundTransparency = 1,
-		Size = UDim2.new(1, 0, 0, rows * (UiConfig.MenuButtonHeight + UiConfig.Gap)),
-	}, menu)
-	local grid = Instance.new("UIGridLayout")
-	grid.CellSize = UDim2.new(0.5, -UiConfig.Gap / 2, 0, UiConfig.MenuButtonHeight)
-	grid.CellPadding = UDim2.fromOffset(UiConfig.Gap, UiConfig.Gap)
-	grid.SortOrder = Enum.SortOrder.LayoutOrder
-	grid.Parent = buttons
-	for index, order in ORDERS do
-		menuButtons[order] = Greybox.button(order, CrewText.Orders[order], function()
-			local id = selected
-			closeMenu()
-			if id then
+	end)
+	Hud.onClick(menu.CloseButton, closeMenu)
+	local buttons = Hud.find(menu, "Buttons")
+	for _, order in ORDERS do
+		Hud.setText(buttons[order], CrewText.Orders[order])
+		Hud.onClick(buttons[order], function()
+			withSelected(function(id)
 				send(order, id)
-			end
-		end, { LayoutOrder = index }, buttons)
-		limitText(menuButtons[order])
+			end)
+		end)
 	end
-	limitText(Greybox.button("OpenBag", CrewText.OpenBag, function()
-		local id = selected
-		closeMenu()
-		if id then
-			openBag(id)
-		end
-	end, { LayoutOrder = #ORDERS + 1 }, buttons))
+	Hud.setText(buttons.OpenBag, CrewText.OpenBag)
+	Hud.onClick(buttons.OpenBag, function()
+		withSelected(openBag)
+	end)
 	-- Menu tetap terbuka supaya bisa memberi makan berkali-kali.
-	limitText(Greybox.button("Feed", CrewText.Feed, function()
+	Hud.setText(buttons.Feed, CrewText.Feed)
+	Hud.onClick(buttons.Feed, function()
 		if selected then
 			feed(selected)
 		end
-	end, { LayoutOrder = #ORDERS + 2 }, buttons))
-	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	end)
 end
 
 -- ===== Model di dunia =====
@@ -361,14 +326,14 @@ local function renderMarkers()
 					and type(say) == "string"
 					and os.clock() < entry.SayUntil
 				then CrewText.Say[say] or ""
-				else `{entry.Name.Text}\n{statusText(status)}`
+				else `{entry.Name}\n{statusText(status)}`
 			(prompt :: ProximityPrompt).Enabled = state == nil
 		end
 	end
 end
 
 function CrewAiController:Start()
-	build()
+	bindHud()
 	folder = ReplicatedStorage:WaitForChild(TAG) :: Folder
 	folder.ChildAdded:Connect(function(status)
 		addEntry(status :: Configuration)

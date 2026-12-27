@@ -1,93 +1,72 @@
 --!strict
--- Ukuran & jangkauan HUD Main Game (Bag, Hotbar, minimap, map penuh). Angka awal *(AI)*.
+-- Perilaku HUD Main Game. Bentuk, ukuran, dan letak elemen ada di StarterGui (assets/ui/builders/GameHud.luau).
 
 export type Activity = { Seat: string?, Prompt: string?, Life: boolean?, Hud: { string }, Inputs: { string } }
 
 return {
-	CompactShortestSide = 500, -- layar dengan sisi terpendek di bawah ini memakai ukuran ringkas (HP)
+	CompactShortestSide = 500, -- layar dengan sisi terpendek di bawah ini memakai susunan HP
+
+	-- Skala seluruh HUD (Ui/Hud).
+	Layout = {
+		Reference = Vector2.new(1280, 720), -- layar acuan desain PC
+		CompactReference = Vector2.new(812, 375), -- layar acuan desain HP
+		MinScale = 0.7,
+		MaxScale = 1.25,
+		CompactMaxScale = 1.4, -- tablet
+		LargeJumpSide = 500, -- sisi terpendek di atas ini: tombol lompat Roblox memakai ukuran besar (120 px)
+		-- Geseran tambahan di tablet supaya tidak menutupi tombol lompat besar, menurut Attribute JumpSide.
+		TabletJumpShift = {
+			Left = UDim2.fromOffset(-44, -14),
+			Above = UDim2.fromOffset(0, -72),
+		} :: { [any]: UDim2 },
+		PressPop = 0.92, -- tombol aksi mengecil sebentar saat ditekan
+		DisabledTint = Color3.fromRGB(170, 160, 150),
+		DisabledTransparency = 0.45,
+	},
 
 	Minimap = {
-		Size = 150, -- piksel
-		CompactSize = 104,
 		RadiusStuds = 500, -- jarak dunia dari pusat ke tepi lingkaran
 		UpdateInterval = 0.05, -- detik
-		EdgePadding = 12, -- penanda X di luar jangkauan menempel sejauh ini dari tepi (piksel)
+		EdgePadding = 14, -- penanda di luar jangkauan menempel sejauh ini dari tepi (piksel)
 	},
 
 	FullMap = {
-		ScreenRatio = 0.78, -- dari sisi layar terpendek
-		MaxSize = 720, -- piksel
 		MinIslandSize = 14, -- piksel; pulau kecil tetap terlihat
+		MarkTapRadius = 18, -- piksel: ketukan sedekat ini dari tanda = menghapusnya
 	},
 
-	Hotbar = {
-		SlotSize = 56, -- piksel
-		CompactSlotSize = 44,
-		Gap = 6,
-		BottomMargin = 8,
-		RarityThickness = 2,
-		-- Slot tambahan di atas Hotbar (alat uji Unlimited Slots di panel DEV).
-		ExtraSlotSize = 38,
-		ExtraColumns = 10,
-	},
-
-	-- Panel item (Backpack, container, barrel kapal, teman kru).
-	Panel = {
-		Columns = 4,
-		Rows = 4.5, -- baris yang terlihat; setengah baris = petunjuk bisa digulir
-		CompactRows = 2.6,
-		CellSize = 72, -- piksel
-		CompactCellSize = 60,
-		Gap = 6,
-	},
-
-	-- Panel Merchant (Sell & Buy berdampingan).
-	Merchant = {
-		SectionWidth = 310, -- piksel
-		CompactSectionWidth = 270,
-		Height = 400,
-		CompactHeight = 280,
-		RowHeight = 48,
+	-- HP pemain di kiri bawah.
+	PlayerHealth = {
+		LowRatio = 0.3, -- di bawah ini bar berdenyut
+		PulseSeconds = 0.8,
+		PulsePop = 1.04,
 	},
 
 	-- Ikon kapal dengan cincin HP.
 	ShipHealth = {
 		SegmentHealth = 300, -- 1 sektor cincin = HP sebanyak ini
-		Size = 64, -- piksel
-		Thickness = 8,
+		Thickness = 10, -- piksel
 		Ticks = 72, -- kehalusan cincin
 		DividerWidth = 3,
 	},
 
 	-- Peringatan Aggressive Wave & bar HP Fortress (di bawah bar atas).
 	Wave = {
-		Top = 58, -- piksel dari tepi atas
-		Width = 340,
-		AlertHeight = 28,
-		FortressHeight = 18,
 		FortressLinger = 5, -- dtk bar HP Fortress tetap tampil setelah HP-nya berubah
 		UpdateInterval = 0.1,
 	},
 
-	-- Panel tumbang / mati dan penanda teman yang tumbang.
+	-- Penanda teman yang tumbang.
 	Life = {
-		Width = 300, -- piksel
-		BottomMargin = 16, -- Hotbar disembunyikan selama panel ini tampil
-		MarkerSize = Vector2.new(130, 26),
+		MarkerSize = Vector2.new(156, 40), -- piksel
 		MarkerHeight = 4, -- studs di atas pusat badan
 	},
 
-	-- Daftar kru AI & menu perintahnya (kiri layar, di bawah minimap).
+	-- Daftar kru AI & menu perintahnya (kiri layar).
 	CrewAi = {
-		Width = 170, -- piksel
-		CompactWidth = 140,
-		CardHeight = 44,
-		CompactCardHeight = 40,
-		Gap = 4,
-		ButtonTextSize = 18,
-		AbilityTextSize = 14,
-		MenuWidth = 300, -- menu perintah, 2 kolom tombol
-		MenuButtonHeight = 44,
+		CardStep = 63, -- piksel dari kartu ke kartu (PC, ke bawah)
+		CompactCardStep = 52, -- HP: lingkaran berjajar ke samping
+		VisibleCards = 3, -- sisanya digulir
 		MarkerSize = Vector2.new(170, 44),
 		MarkerHeight = 3.6, -- studs di atas pusat badan
 		MarkerDistance = 70,
@@ -96,18 +75,12 @@ return {
 		PromptDistance = 5, -- buka perintah AI di dekat pemain (studs)
 	},
 
-	-- Captain's Wheel: setengah kemudi di atas Hotbar. Tahan, geser kiri / kanan, lepas.
+	-- Captain's Wheel. Tahan, geser kiri / kanan, lepas.
 	ShipWheel = {
-		IdleSize = 92, -- piksel; diameter kemudi saat tidak ditahan (yang terlihat setengahnya)
-		OpenSize = 330, -- saat ditahan
-		CompactIdleSize = 80,
-		CompactOpenSize = 270,
-		Gap = 26, -- jarak dari Hotbar; tempat tulisan status
-		StatusWidth = 260,
-		StatusHeight = 20,
 		DeadZone = 34, -- geseran (piksel) sebelum sebuah sisi terpilih
 		StickDeadZone = 0.45,
-		OpenSeconds = 0.14,
+		OpenPop = 0.7, -- membesar dari skala ini saat dibuka
+		TurnSeconds = 0.14,
 		TurnDegrees = 28, -- kemudi berputar ke sisi yang dipilih
 		UpdateInterval = 0.1,
 	},
@@ -124,6 +97,7 @@ return {
 			"InventoryPanel",
 			"MerchantPanel",
 			"WeaponHud",
+			"CrosshairHud",
 			"ToolSkillHud",
 			"DigHud",
 			"CrewAiHud",

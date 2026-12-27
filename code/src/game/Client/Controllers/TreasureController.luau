@@ -1,7 +1,7 @@
 --!strict
 -- Klien peta harta: tombol "Dig" saat memegang Shovel di dekat tanda X, tombol "Place" saat membawa Treasure,
 -- percikan tanah, dan pesan temuan.
--- Kontrak UI final: ScreenGui "DigHud" > TextButton "DigButton", "PlaceButton" (Design Backlog GM-11).
+-- Kontrak UI: ScreenGui "DigHud" > ImageButton "DigButton", "PlaceButton".
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -13,12 +13,12 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local EquippedTool = require(ReplicatedStorage.GameShared.EquippedTool)
 local Net = require(ReplicatedStorage.Shared.Net)
-local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
 local HudMotion = require(ReplicatedStorage.Shared.Ui.HudMotion)
 local GameInput = require(script.Parent.Parent.GameInput)
 local InventoryClient = require(script.Parent.Parent.InventoryClient)
 local Text = require(script.Parent.Parent.Text)
 local Feed = require(script.Parent.Parent.Ui.Feed)
+local Hud = require(script.Parent.Parent.Ui.Hud)
 
 local FOUND_COLOR = Color3.fromRGB(255, 214, 110)
 local DIRT_COLOR = Color3.fromRGB(150, 115, 75)
@@ -28,8 +28,8 @@ local player = Players.LocalPlayer
 
 local TreasureController = {}
 
-local button: TextButton
-local placeButton: TextButton
+local button: ImageButton
+local placeButton: ImageButton
 local effectPart: Part
 local dirt: ParticleEmitter
 local activeMark: Instance? = nil
@@ -70,10 +70,10 @@ local function update()
 	button.Visible = activeMark ~= nil
 	placeButton.Visible = player:GetAttribute("CarryingTreasure") ~= nil
 	local keyboard = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
-	placeButton.Text = if keyboard then Text.PlaceKey else Text.Place
+	Hud.setText(placeButton, if keyboard then Text.PlaceKey else Text.Place)
 	if activeMark then
 		local progress = activeMark:GetAttribute("Progress") or 0
-		button.Text = Text.Dig:format(progress, activeMark:GetAttribute("Required") or 0)
+		Hud.setText(button, Text.Dig:format(progress, activeMark:GetAttribute("Required") or 0))
 	end
 end
 
@@ -120,20 +120,11 @@ end
 
 function TreasureController:Start()
 	buildEffect()
-	local gui = Greybox.screen("DigHud")
-	-- Di atas kiri tombol lompat HP, agar mudah dijangkau ibu jari. Dig & Place tidak pernah tampil bersamaan.
-	local function actionButton(name: string): TextButton
-		return Greybox.button(name, "", function() end, {
-			AnchorPoint = Vector2.new(1, 1),
-			Position = UDim2.new(1, -110, 1, -84),
-			Size = UDim2.fromOffset(110, 60),
-			BackgroundColor3 = Greybox.Colors.Primary,
-			Visible = false,
-		}, gui)
-	end
-	button = actionButton("DigButton")
-	placeButton = actionButton("PlaceButton")
-	gui.Parent = player:WaitForChild("PlayerGui")
+	local gui = Hud.screen("DigHud")
+	button = Hud.find(gui, "DigButton")
+	placeButton = Hud.find(gui, "PlaceButton")
+	Hud.bindPress(button)
+	Hud.bindPress(placeButton)
 
 	GameInput.bindButton("UseTool", button)
 	GameInput.onPressed("UseTool", dig)

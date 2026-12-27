@@ -1,40 +1,40 @@
 --!strict
--- Ikon kapal bulat di sebelah minimap dengan cincin HP di sekelilingnya. GREYBOX (Design Backlog GM-03).
+-- Ikon kapal bulat di sebelah minimap dengan cincin HP di sekelilingnya. Pindah ke tepi saat minimap disembunyikan.
 -- Cincin dibagi garis pembatas tiap Config.GameHud.ShipHealth.SegmentHealth HP, jadi Hull yang lebih tebal terlihat
 -- punya lebih banyak sektor. HP dibaca dari ReplicatedStorage.ShipControls, jadi tetap benar saat kapal jauh.
--- Kontrak UI final: ScreenGui "ShipHealthHud" > Frame "Ring" (Frame "Tick" & "Divider", Frame "Center" > "Icon")
---   > TextLabel "Amount".
+-- Kontrak UI: ScreenGui "ShipHealthHud" > Frame "Ship" > Frame "Ring" (diisi "Tick" & "Divider" di sini), TextLabel
+--   "Amount", ImageLabel "Leaks" (TextLabel "Label"), TextLabel "Recovering".
 
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
-local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
 local HudMotion = require(ReplicatedStorage.Shared.Ui.HudMotion)
+local Activity = require(script.Parent.Parent.Activity)
 local Text = require(script.Parent.Parent.Text)
-local Icons = require(script.Parent.Parent.Ui.Icons)
+local Hud = require(script.Parent.Parent.Ui.Hud)
 
-local HudConfig = Config.GameHud
-local RingConfig = HudConfig.ShipHealth
+local RingConfig = Config.GameHud.ShipHealth
 
-local FULL_COLOR = Color3.fromRGB(112, 196, 104)
-local LOW_COLOR = Color3.fromRGB(214, 72, 56)
-local EMPTY_COLOR = Color3.fromRGB(58, 44, 40)
-local DIVIDER_COLOR = Color3.fromRGB(20, 16, 14)
-local LEAK_COLOR = Color3.fromRGB(255, 170, 60)
+local FULL_COLOR = Color3.fromHex("6fa544")
+local LOW_COLOR = Color3.fromHex("b5342b")
+local EMPTY_COLOR = Color3.fromHex("5a4030")
+local DIVIDER_COLOR = Color3.fromHex("2b1a0d")
+local RING_INSET = 3 -- piksel tepi gelap di luar cincin
 
 local ShipHealthController = {}
 
+local ship: any
 local ring: Frame
-local amount: TextLabel
-local statusLabel: TextLabel
 local hullStatus: Instance?
 local ticks: { Frame } = {}
 local shownHealth = -1
 local shownMax = -1
+
+local function ringRadius(): number
+	return ring.Size.X.Offset / 2 - RING_INSET
+end
 
 -- Batang tegak lurus cincin pada `fraction` putaran (searah jarum jam dari atas).
 local function radial(
@@ -46,15 +46,18 @@ local function radial(
 	zIndex: number
 ): Frame
 	local angle = fraction * 2 * math.pi
-	local radius = RingConfig.Size / 2 - RingConfig.Thickness / 2
-	return Greybox.frame(name, {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.5, math.sin(angle) * radius, 0.5, -math.cos(angle) * radius),
-		Size = UDim2.fromOffset(width, length),
-		Rotation = math.deg(angle),
-		BackgroundColor3 = color,
-		ZIndex = zIndex,
-	}, ring)
+	local radius = ringRadius() - RingConfig.Thickness / 2
+	local bar = Instance.new("Frame")
+	bar.Name = name
+	bar.AnchorPoint = Vector2.new(0.5, 0.5)
+	bar.Position = UDim2.new(0.5, math.sin(angle) * radius, 0.5, -math.cos(angle) * radius)
+	bar.Size = UDim2.fromOffset(width, length)
+	bar.Rotation = math.deg(angle)
+	bar.BackgroundColor3 = color
+	bar.BorderSizePixel = 0
+	bar.ZIndex = zIndex
+	bar.Parent = ring
+	return bar
 end
 
 local function rebuildDividers(maxHealth: number)
@@ -65,7 +68,7 @@ local function rebuildDividers(maxHealth: number)
 	end
 	local boundary = 0
 	while boundary < maxHealth do
-		radial("Divider", boundary / maxHealth, RingConfig.DividerWidth, RingConfig.Thickness + 4, DIVIDER_COLOR, 3)
+		radial("Divider", boundary / maxHealth, RingConfig.DividerWidth, RingConfig.Thickness, DIVIDER_COLOR, 3)
 		boundary += RingConfig.SegmentHealth
 	end
 end
@@ -77,7 +80,7 @@ local function render(health: number, maxHealth: number)
 	if maxHealth ~= shownMax then
 		rebuildDividers(maxHealth)
 	elseif health < shownHealth then
-		HudMotion.pop(ring)
+		HudMotion.pop(ship)
 	end
 	shownHealth, shownMax = health, maxHealth
 	local ratio = math.clamp(health / maxHealth, 0, 1)
@@ -85,8 +88,8 @@ local function render(health: number, maxHealth: number)
 	for index, tick in ticks do
 		tick.BackgroundColor3 = if (index - 0.5) / #ticks <= ratio then color else EMPTY_COLOR
 	end
-	amount.Text = tostring(math.ceil(health))
-	ring.Visible = true
+	ship.Amount.Text = tostring(math.ceil(health))
+	ship.Visible = true
 end
 
 -- Satu baris di bawah HP: lubang aktif (peringatan), sedang pulih (hijau), atau kosong.
@@ -96,79 +99,32 @@ local function renderStatus()
 	end
 	local source = hullStatus
 	local holes = source and source:GetAttribute("Holes")
-	if type(holes) == "number" and holes > 0 then
-		statusLabel.Text = Text.Hull.Leaking:format(holes)
-		statusLabel.TextColor3 = LEAK_COLOR
-	elseif source and source:GetAttribute("Recovering") == true then
-		statusLabel.Text = Text.Hull.Recovering
-		statusLabel.TextColor3 = FULL_COLOR
-	else
-		statusLabel.Text = ""
+	local leaking = type(holes) == "number" and holes > 0
+	ship.Leaks.Visible = leaking
+	if leaking then
+		Hud.setText(ship.Leaks, Text.Hull.Leaking:format(holes :: number))
 	end
+	local recovering = not leaking and source ~= nil and source:GetAttribute("Recovering") == true
+	ship.Recovering.Text = if recovering then Text.Hull.Recovering else ""
 end
 
-local function layout()
-	local camera = Workspace.CurrentCamera
-	local view = if camera then camera.ViewportSize else Vector2.new(1280, 720)
-	local compact = math.min(view.X, view.Y) < HudConfig.CompactShortestSide
-	local minimapSize = if compact then HudConfig.Minimap.CompactSize else HudConfig.Minimap.Size
-	ring.Position = UDim2.fromOffset(minimapSize + 18, 8)
-end
-
-local function build()
-	local gui = Greybox.screen("ShipHealthHud")
-	ring = Greybox.frame("Ring", {
-		Size = UDim2.fromOffset(RingConfig.Size, RingConfig.Size),
-		BackgroundTransparency = 1,
-		Visible = false,
-	}, gui)
-	local circumference = math.pi * RingConfig.Size
+local function bindHud()
+	ship = Hud.find(Hud.screen("ShipHealthHud"), "Ship")
+	ring = ship.Ring
+	local width = 2 * math.pi * ringRadius() / RingConfig.Ticks + 1
 	for index = 1, RingConfig.Ticks do
-		local fraction = (index - 0.5) / RingConfig.Ticks
-		local tick = radial("Tick", fraction, circumference / RingConfig.Ticks + 1, RingConfig.Thickness, FULL_COLOR, 2)
-		local corner = tick:FindFirstChildOfClass("UICorner")
-		if corner then
-			corner:Destroy()
-		end
-		ticks[index] = tick
+		ticks[index] = radial("Tick", (index - 0.5) / RingConfig.Ticks, width, RingConfig.Thickness, FULL_COLOR, 2)
 	end
-	local inner = RingConfig.Size - RingConfig.Thickness * 2
-	local center = Greybox.frame("Center", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(inner, inner),
-		BackgroundTransparency = 0.2,
-	}, ring)
-	local round = center:FindFirstChildOfClass("UICorner") :: UICorner
-	round.CornerRadius = UDim.new(0.5, 0)
-	Icons.create("Ship", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromScale(0.85, 0.85),
-		ZIndex = 2,
-	}, center)
-	amount = Greybox.label("Amount", "", {
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 1, 2),
-		Size = UDim2.fromOffset(RingConfig.Size, 15),
-		TextStrokeTransparency = 0.4,
-	}, ring)
-	statusLabel = Greybox.label("Status", "", {
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 1, 17),
-		Size = UDim2.fromOffset(RingConfig.Size + 40, 12),
-		TextStrokeTransparency = 0.4,
-	}, ring)
-	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+end
+
+local function place()
+	Hud.variant(ship, if Activity.showsHud("MapHud") then nil else "Alone")
 end
 
 function ShipHealthController:Start()
-	build()
-	layout()
-	local camera = Workspace.CurrentCamera
-	if camera then
-		camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
-	end
+	bindHud()
+	place()
+	Activity.Changed:Connect(place)
 	local controls = ReplicatedStorage:WaitForChild(ShipSimulation.ControlsFolder)
 	RunService.Heartbeat:Connect(function()
 		local control = controls:FindFirstChildOfClass("Configuration")

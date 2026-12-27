@@ -4,6 +4,15 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-27 — Chained Island `DistressSignal`: Spesifikasi & Layout Polos Tiga Pulau
+- **Tipe:** desain + denah + Config + pembuat peta, tanpa model & script quest (baru: [[Distress_Signal]], `Plans/{SignalCove,Havenbrook,RedtideHold}Plan`, `tools/island_{signal_cove,havenbrook,redtide_hold}.py`; diubah: `MapGenerator`, `WorldConfig`, `IslandPlansConfig`, `IslandContentConfig`, `IslandLayoutsConfig`, `IslandCatalog`, `Server/Design`, `island_big.py`).
+- **Keputusan user:** satu cerita dulu, menggantikan `LostConvoy`; layer 2 / 3 / 4 (pulau ketiga hanya Hard ke atas); musuh Raiders; warga hanya angka dari darah 2 lapis tembok; balai desa hancur = kalah, tetapi Beacon tetap harus direbut.
+- **Pembuat peta:** tiap pulau cerita punya `Layer` tetap. Tiga cerita lama & titik isinya dihapus dari Config.
+- **Teruji:** 1.200 peta (4 mode × 300 seed) benar; semua titik terjangkau mesin jalur Roblox; tembok luar, tembok dalam, dan pagar markas rapat saat gerbang tertutup; layout sudah di-`push` ke `Workspace.Design`.
+- **Teruji (Play 1 pemain, PC, mode Easy):** 60 fps di ketiga pulau showcase; Signal Cove & Havenbrook muncul di peta (layer 2 & 3) lengkap dengan isinya; Raiders di ketiga pulau mengejar.
+- **Fix:** batang balok (`TreeTrunk`) disembunyikan di layout polos yang pohonnya sudah bermodel (`IslandLayout.trunksDrawn`); sebelumnya batang pohon terlihat dobel.
+- **Belum:** penilaian user, Save Place, Redtide Hold di peta mode Hard (baru lewat pembuat peta), HP, 2+ pemain, semua script (`SC-20`–`SC-27`).
+
 ## 2026-12-27 — Layout Polos Pinewatch Fort (Tipe 3)
 - **Tipe:** denah + Config, tanpa model & misi (baru: `Plans/PinewatchFortPlan`, `tools/island_pinewatch_fort.py`; diubah: `island_big.py`, `IslandPlansConfig`, `WorldConfig`, `IslandContentConfig`, `ShowcaseService`, `Server/Design`).
 - **Isi:** benteng bertingkat 740 × 636, 4 menara meriam, 3 baterai, halaman Beacon bergerbang, pantai duel Bone Warden, 35 musuh Skeleton, 4 Man o' War diam untuk menilai jarak. Rincian: [[World_and_Enemies]] 2.

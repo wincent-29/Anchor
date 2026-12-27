@@ -9,12 +9,13 @@ return {
 		StoreAll = "Store All",
 		GiveAll = "Give All",
 		GiveGold = "%d Gold",
+		EatHint = "Tap Food to eat",
 	},
 	TopBar = {
-		Crew = "Crew %d/%d",
+		Crew = "%d/%d",
 		Speed = "%d kn",
 		SpeedChanging = "%d > %d kn",
-		Gold = "%d Gold",
+		Ashore = "Ashore",
 	},
 	Merchant = {
 		Sell = "Sell Treasure",
@@ -22,12 +23,11 @@ return {
 		SellOne = "Sell",
 		SellAll = "Sell All",
 		BuyAmount = "x%d",
-		Treasure = "%s\n%d Gold",
+		Treasure = "%d Gold",
 		Carried = "%s (carried)",
-		TreasureSplit = "%s\n%d Gold (%d each)",
-		Title = "%s   %d Gold", -- nama merchant, Gold milik sendiri
-		Good = "%s\n%d Gold  (%d left)",
-		GoodSoldOut = "%s\nSold out",
+		TreasureSplit = "%d Gold (%d each)",
+		Good = "%d Gold, %d left",
+		GoodSoldOut = "Sold out",
 		Restock = "New stock in %d:%02d",
 		NoTreasure = "Your crew has no treasure yet.",
 		ShipAway = "Bring your ship close or carry it here.",
@@ -37,9 +37,12 @@ return {
 		GateBroken = "%s was destroyed!",
 	},
 	Map = {
-		Title = "Sea Chart",
-		Close = "Close",
-		Legend = "Tap the chart to set a mark     X  Treasure     Gold ring  Beacon lit",
+		OpenSea = "Open sea",
+		NoMarkTitle = "No mark yet",
+		NoMark = "Tap the chart to set a mark for your crew.",
+		MarkDistance = "%d m away",
+		Sail = "Sail to Mark",
+		StopSailing = "Take Over",
 		Fort = "Fort",
 	},
 	Hull = {
@@ -60,9 +63,12 @@ return {
 		Reloading = "Reloading...",
 		Hint = "Aim with the mouse   Click: fire   E / Space: leave",
 		TouchHint = "Tap the sea to aim",
-		Ammo = "Cannonballs: %d",
+		Ammo = "%d",
 		Zones = { Miss = "Missed!", Normal = "Fired!", Perfect = "Perfect!" } :: { [string]: string },
 	},
+	Helm = { Hint = "W/S: speed   A/D: steer   Right-drag: look   E / Space: leave helm" },
+	Health = "%d / %d",
+	BagCount = "%d / %d", -- slot terpakai, jumlah slot
 	Movement = {
 		Run = "Run",
 		Walk = "Walk",
@@ -73,8 +79,8 @@ return {
 		Aim = "Aim",
 		StopAim = "Lower",
 		Ammo = "%d",
-		SkillKey = "%s [%s]", -- nama skill, tombol keyboard / gamepad
-		SkillCooldown = "%.1f",
+		SkillCooldown = "%d",
+		SkillCooldownShort = "%.1f", -- detik terakhir
 	},
 	Enemy = {
 		Gold = "%s defeated! +%d Gold each",
@@ -91,12 +97,12 @@ return {
 		} :: { [string]: string },
 	},
 	Life = {
-		DownedTitle = "You're down!",
+		DownedTitle = "YOU'RE DOWN!",
 		DownedTimer = "%d seconds left",
 		DownedHint = "Crawl to a crewmate so they can revive you.",
 		AloneHint = "No crewmate is around to help.",
 		Helping = "%s is helping you up!",
-		DeadTitle = "You're out!",
+		DeadTitle = "YOU'RE OUT!",
 		DeadTimer = "Back on the ship in %d",
 		DeadHint = "Your supplies went back to the ship.",
 		GiveUp = "Give Up",
@@ -111,12 +117,13 @@ return {
 		Combat = "Combat",
 		TakeOver = "Take Over",
 		Key = "Hold C",
+		Hint = "Slide to a side, then let go",
 		-- Baris kecil di bawah nama pilihan.
 		Details = {
 			NoMark = "Mark the map first",
 			SeaMark = "Open sea",
 			NeedsCrew = "Needs a crewmate",
-			Threats = "%d ships nearby",
+			Threats = "Ships nearby: %d",
 			NoThreats = "Hunt enemies",
 			TakeOver = "Stop and hold here",
 		},
@@ -159,6 +166,7 @@ return {
 			RepairSpeed = "Repairs %gx as fast",
 			HeavyHitChance = "%d%% chance of a heavy hit",
 		} :: { [string]: string },
+		ShortState = "%ds", -- kartu HP
 		States = { Downed = "DOWN  %ds", Dead = "Back in %ds" } :: { [string]: string },
 		Status = {
 			Following = "Following",

@@ -6,6 +6,7 @@
 -- Aktivitas baru = 1 entri di Config.GameHud.Activity.List. Server ikut menolak aksi lain selama pemain duduk
 -- (CharacterCheck.isSeated).
 
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -45,6 +46,10 @@ local function apply()
 	-- Prompt yang sedang ditahan harus tetap hidup (yang lain dibisukan PromptFocusController), jadi layanannya hanya
 	-- dimatikan untuk aktivitas duduk.
 	ProximityPromptService.Enabled = not active or heldPrompt ~= nil
+	-- Joystick & tombol lompat Roblox tidak dipakai saat duduk, dan menutupi tombol kemudi. Saat tumbang tetap ada
+	-- karena pemain masih bisa merangkak.
+	local current = Activity.current()
+	GuiService.TouchControlsEnabled = not (current and ActivityConfig.List[current].Seat)
 end
 
 local function seatActivity(): string?

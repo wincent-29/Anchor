@@ -1,9 +1,9 @@
 --!strict
--- Klien kapal: menjalankan simulasi bersama (prediksi), kamera Drone View juru mudi, HUD kapal GREYBOX
--- (Design Backlog GM-03), dan tombol kemudi layar sentuh.
+-- Klien kapal: menjalankan simulasi bersama (prediksi), kamera Drone View juru mudi, HUD kemudi,
+-- dan tombol kemudi layar sentuh.
 -- Kecepatan & peringatan tampil di Ui/TopBar; HP kapal di ShipHealthController.
 -- Kontrak UI final: ScreenGui "ShipHud"
---   > Frame "HelmControls" (TextButton "SailUpButton", "SailDownButton", "SteerLeftButton", "SteerRightButton",
+--   > Frame "HelmControls" (ImageButton "SailUpButton", "SailDownButton", "SteerLeftButton", "SteerRightButton",
 --     "LeaveHelmButton"; TextLabel "Hint"). Tombol diikat ke InputAction lewat InputBinding.UIButton (bukan klik manual).
 
 local Players = game:GetService("Players")
@@ -13,11 +13,11 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
 local ShipAboard = require(script.Parent.Parent.ShipAboard)
 local FogCamera = require(script.Parent.Parent.Fog.FogCamera)
 local Text = require(script.Parent.Parent.Text)
+local Hud = require(script.Parent.Parent.Ui.Hud)
 local TopBar = require(script.Parent.Parent.Ui.TopBar)
 local LocalCharacter = require(script.Parent.Parent.LocalCharacter)
 
@@ -26,9 +26,9 @@ local localPlayer = Players.LocalPlayer
 
 local ShipController = {}
 
-local helmControls: Frame
+local helmControls: any
 local hint: TextLabel
-local helmButtons: { [string]: TextButton } = {}
+local helmButtons: { [string]: ImageButton } = {}
 
 type ExitCameraState = {
 	Start: CFrame,
@@ -83,45 +83,17 @@ end
 
 -- ===== UI =====
 
-local function buildHud()
-	local gui = Greybox.screen("ShipHud")
-
-	helmControls = Greybox.frame("HelmControls", {
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -112),
-		Size = UDim2.new(1, -24, 0, 90),
-		BackgroundTransparency = 1,
-		Visible = false,
-	}, gui)
-	-- Kiri: belok. Kanan: kecepatan (+/-). Tengah atas: lepas kemudi. Ukuran besar & terpisah agar nyaman di HP.
-	local layout = {
-		SteerLeft = { "SteerLeftButton", "<", UDim2.fromOffset(0, 0), UDim2.fromOffset(86, 86), Vector2.zero },
-		SteerRight = { "SteerRightButton", ">", UDim2.fromOffset(96, 0), UDim2.fromOffset(86, 86), Vector2.zero },
-		SailDown = { "SailDownButton", "Speed -", UDim2.new(1, -186, 0, 0), UDim2.fromOffset(86, 86), Vector2.zero },
-		SailUp = { "SailUpButton", "Speed +", UDim2.new(1, -90, 0, 0), UDim2.fromOffset(86, 86), Vector2.zero },
-		LeaveHelm = {
-			"LeaveHelmButton",
-			"Leave Helm",
-			UDim2.new(0.5, 0, 0, -6),
-			UDim2.fromOffset(132, 48),
-			Vector2.new(0.5, 1),
-		},
-	}
-	for action, spec in layout do
-		helmButtons[action] = Greybox.button(spec[1], spec[2], function() end, {
-			AnchorPoint = spec[5],
-			Position = spec[3],
-			Size = spec[4],
-		}, helmControls)
+local function bindHud()
+	helmControls = Hud.find(Hud.screen("ShipHud"), "HelmControls")
+	for _, action in ShipSimulation.Actions do
+		local button = helmControls:FindFirstChild(`{action}Button`)
+		if button then
+			helmButtons[action] = button
+			Hud.bindPress(button)
+		end
 	end
-	hint = Greybox.label("Hint", "W/S: speed +/-   A/D: steer   Right-drag: look   E / Space: leave helm", {
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 0, -4),
-		Size = UDim2.fromOffset(560, 26),
-		BackgroundTransparency = 1,
-	}, helmControls)
-
-	gui.Parent = localPlayer:WaitForChild("PlayerGui")
+	hint = helmControls.Hint
+	hint.Text = Text.Helm.Hint
 end
 
 local function updateHelmControlsVisibility()
@@ -135,7 +107,7 @@ end
 
 local function renderHud(hull: BasePart?, model: Model?)
 	if not hull or not model then
-		TopBar.set("Ship", "")
+		TopBar.set("Ship", Text.TopBar.Ashore)
 		TopBar.setWarning("")
 		return
 	end
@@ -147,10 +119,7 @@ local function renderHud(hull: BasePart?, model: Model?)
 	local speedText = if shownSpeed == shownTarget
 		then Text.TopBar.Speed:format(shownTarget)
 		else Text.TopBar.SpeedChanging:format(shownSpeed, shownTarget)
-	TopBar.set(
-		"Ship",
-		`{speedText}  {if anchored then ShipsConfig.ModeNames.Anchored else ShipsConfig.ModeNames.Sailing}`
-	)
+	TopBar.set("Ship", if anchored and shownSpeed == 0 then ShipsConfig.ModeNames.Anchored else speedText)
 	if hull:GetAttribute("Grounded") == true then
 		TopBar.setWarning(
 			if not anchored then "Run aground! Slow to 0 (Anchor) or push free" else "Run aground! Push the ship free"
@@ -345,7 +314,7 @@ function ShipController:Init()
 end
 
 function ShipController:Start()
-	buildHud()
+	bindHud()
 	bindCameraOrbitInput()
 	task.spawn(bindTouchButtons)
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updateHelmControlsVisibility)

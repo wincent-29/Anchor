@@ -1,95 +1,54 @@
 --!strict
 -- Tampilan panel Merchant: kiri = jual Treasure, kanan = beli barang. Tidak menyimpan logika transaksi.
--- GREYBOX (Design Backlog GM-12). Kontrak UI final: ScreenGui "MerchantPanel" > Frame "Panel"
---   > TextLabel "Title" & "Restock", TextButton "CloseButton",
---     Frame "Sell" (ScrollingFrame "List", TextLabel "Note", TextButton "SellAllButton"), Frame "Buy" (ScrollingFrame "List").
+-- Kontrak UI: ScreenGui "MerchantPanel" > Frame "SellTemplate" (ImageButton "SellButton") & "BuyTemplate" (ImageButton
+--   "BuyButton", disalin per jumlah), keduanya "Icon", "ItemName", "Detail"; Frame "Panel" > ImageLabel "Title",
+--   ImageButton "CloseButton", Frame "Divider", Frame "Sell" ("Title", "List", "Note", "SellAllButton"), Frame "Buy"
+--   ("Title", "List", "Gold", "Restock").
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
 local TradeMath = require(ReplicatedStorage.GameShared.TradeMath)
 local Text = require(script.Parent.Parent.Text)
+local Hud = require(script.Parent.Hud)
+local Icons = require(script.Parent.Icons)
 
-local HudConfig = Config.GameHud
-local PanelConfig = HudConfig.Merchant
 local MerchantConfig = Config.Merchant
 
-local HEADER = 40
-local SECTION_TITLE = 26
-local FOOTER = 50
-local MARGIN = 8
-local SELL_WIDTH = 64
-local BUY_WIDTH = 52
-local TEXT_SIZE = 15
+local BUY_STEP = 56 -- piksel dari tombol beli ke tombol beli
+local ROW_MARGIN = 6
 
 export type Callbacks = {
 	Close: () -> (),
 	Sell: (entry: Instance?) -> (), -- nil = semua
 	Buy: (goodId: string, amount: number) -> (),
 }
-type GoodRow = { Frame: Frame, Label: TextLabel, Buttons: { TextButton } }
+type GoodRow = { Row: any, Buttons: { ImageButton } }
 
 local MerchantPanel = {}
 
-local panel: Frame
-local title: TextLabel
-local restock: TextLabel
-local sellFrame: Frame
-local sellList: ScrollingFrame
-local sellNote: TextLabel
-local sellAll: TextButton
-local buyFrame: Frame
+local gui: any
+local panel: any
+local sellRows: { any } = {}
 local goodRows: { [string]: GoodRow } = {}
 local callbacks: Callbacks
 
-local function layout()
-	local camera = Workspace.CurrentCamera
-	local view = if camera then camera.ViewportSize else Vector2.new(1280, 720)
-	local compact = math.min(view.X, view.Y) < HudConfig.CompactShortestSide
-	local width = if compact then PanelConfig.CompactSectionWidth else PanelConfig.SectionWidth
-	local height = if compact then PanelConfig.CompactHeight else PanelConfig.Height
-	local sections = if sellFrame.Visible then 2 else 1
-	panel.Size = UDim2.fromOffset(sections * (width + MARGIN) + MARGIN, height)
-	for _, section in { sellFrame, buyFrame } do
-		section.Size = UDim2.new(0, width, 1, -HEADER - MARGIN)
-	end
-	sellFrame.Position = UDim2.fromOffset(MARGIN, HEADER)
-	buyFrame.Position = UDim2.fromOffset(MARGIN + (sections - 1) * (width + MARGIN), HEADER)
-end
-
-local function rowLabel(buttonsWidth: number, parent: Instance): TextLabel
-	return Greybox.label("Label", "", {
-		LayoutOrder = 1,
-		Size = UDim2.new(1, -buttonsWidth - MARGIN, 1, 0),
-		TextScaled = false,
-		TextSize = TEXT_SIZE,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-	}, parent)
-end
-
-local function newRow(name: string, parent: Instance): Frame
-	local row = Greybox.row(name, PanelConfig.RowHeight, parent)
-	local padding = Instance.new("UIPadding")
-	padding.PaddingLeft = UDim.new(0, MARGIN)
-	padding.Parent = row
-	return row
-end
-
-local function setEnabled(button: TextButton, enabled: boolean)
-	button.BackgroundColor3 = if enabled then Greybox.Colors.Primary else Greybox.Colors.Button
-	button.TextTransparency = if enabled then 0 else 0.5
-end
-
 -- ===== Isi panel =====
+
+local function detailOf(gold: number, playerCount: number): string
+	return if playerCount > 1
+		then Text.Merchant.TreasureSplit:format(gold, TradeMath.share(gold, playerCount))
+		else Text.Merchant.Treasure:format(gold)
+end
 
 -- `entries` = isi ReplicatedStorage.CrewTreasures; `canSell` = peti itu bisa dijual di sini sekarang.
 function MerchantPanel.renderSell(entries: { Instance }, canSell: (entry: Instance) -> boolean)
 	local playerCount = #Players:GetPlayers()
-	Greybox.clear(sellList)
+	for _, row in sellRows do
+		row:Destroy()
+	end
+	table.clear(sellRows)
 	table.sort(entries, function(a, b)
 		return (a:GetAttribute("Gold") :: number) > (b:GetAttribute("Gold") :: number)
 	end)
@@ -100,39 +59,39 @@ function MerchantPanel.renderSell(entries: { Instance }, canSell: (entry: Instan
 		sellable = sellable or enabled
 		waitingShip = waitingShip or (not enabled and not carried)
 		local info = Config.Treasure.Treasures[entry:GetAttribute("TreasureId") :: string]
-		local name = if carried then Text.Merchant.Carried:format(info.DisplayName) else info.DisplayName
-		local row = newRow("Treasure", sellList)
+		local row = Hud.clone(gui.SellTemplate, "Treasure", panel.Sell.List)
 		row.LayoutOrder = index
-		rowLabel(SELL_WIDTH + MARGIN, row).Text = if playerCount > 1
-			then Text.Merchant.TreasureSplit:format(name, info.Gold, TradeMath.share(info.Gold, playerCount))
-			else Text.Merchant.Treasure:format(name, info.Gold)
-		local button = Greybox.button("SellButton", Text.Merchant.SellOne, function()
+		row.ItemName.Text = if carried then Text.Merchant.Carried:format(info.DisplayName) else info.DisplayName
+		row.Detail.Text = detailOf(info.Gold, playerCount)
+		Hud.setText(row.SellButton, Text.Merchant.SellOne)
+		Hud.setEnabled(row.SellButton, enabled)
+		Hud.onClick(row.SellButton, function()
 			callbacks.Sell(entry)
-		end, { LayoutOrder = 2, Size = UDim2.fromOffset(SELL_WIDTH, 44) }, row)
-		setEnabled(button, enabled)
+		end)
+		table.insert(sellRows, row)
 	end
-	sellNote.Text = if #entries == 0 then Text.Merchant.NoTreasure elseif waitingShip then Text.Merchant.ShipAway else ""
-	sellList.Position = UDim2.fromOffset(0, SECTION_TITLE + (if sellNote.Text == "" then 0 else 24))
-	sellList.Size = UDim2.new(1, 0, 1, -FOOTER - sellList.Position.Y.Offset)
-	setEnabled(sellAll, sellable)
+	panel.Sell.Note.Text = if #entries == 0
+		then Text.Merchant.NoTreasure
+		elseif waitingShip then Text.Merchant.ShipAway
+		else ""
+	Hud.setEnabled(panel.Sell.SellAllButton, sellable)
 end
 
 -- Baris barang tidak dibangun ulang, supaya klik tidak hilang saat pemain lain ikut membeli.
 function MerchantPanel.renderBuy(merchant: Instance, gold: number)
 	local merchantId = merchant:GetAttribute("MerchantId") :: string
-	-- Gold ikut ditulis di judul karena di layar HP panel menutupi bar atas.
-	title.Text = Text.Merchant.Title:format(MerchantConfig.Merchants[merchantId].DisplayName, gold)
-	for goodId, row in goodRows do
+	Hud.setText(panel.Title, MerchantConfig.Merchants[merchantId].DisplayName:upper())
+	Hud.setText(panel.Buy.Gold, tostring(gold))
+	for goodId, good in goodRows do
 		local stock = merchant:GetAttribute(`Stock_{goodId}`) :: number?
-		row.Frame.Visible = stock ~= nil
+		good.Row.Visible = stock ~= nil
 		if stock then
-			local name = MerchantConfig.Goods[goodId].DisplayName
 			local price = TradeMath.price(merchantId, goodId)
-			row.Label.Text = if stock > 0
-				then Text.Merchant.Good:format(name, price, stock)
-				else Text.Merchant.GoodSoldOut:format(name)
-			for _, button in row.Buttons do
-				setEnabled(button, stock > 0 and gold >= price)
+			good.Row.Detail.Text = if stock > 0
+				then Text.Merchant.Good:format(price, stock)
+				else Text.Merchant.GoodSoldOut
+			for _, button in good.Buttons do
+				Hud.setEnabled(button, stock > 0 and gold >= price)
 			end
 		end
 	end
@@ -140,101 +99,61 @@ end
 
 function MerchantPanel.setRestock(seconds: number)
 	local left = math.max(math.ceil(seconds), 0)
-	restock.Text = Text.Merchant.Restock:format(left // 60, left % 60)
+	panel.Buy.Restock.Text = Text.Merchant.Restock:format(left // 60, left % 60)
 end
 
+-- Pedagang yang tidak membeli Treasure memakai susunan "Single" (satu kolom).
 function MerchantPanel.show(merchant: Instance)
 	local info = MerchantConfig.Merchants[merchant:GetAttribute("MerchantId") :: string]
-	sellFrame.Visible = info.BuysTreasure
+	local variant = if info.BuysTreasure then nil else "Single"
+	panel.Sell.Visible = info.BuysTreasure
+	panel.Divider.Visible = info.BuysTreasure
+	Hud.variant(panel, variant)
+	Hud.variant(panel.Buy, variant)
 	panel.Visible = true
-	layout()
 end
 
 function MerchantPanel.hide()
 	panel.Visible = false
 end
 
--- ===== Membangun UI =====
+-- ===== Menyambung UI =====
 
-local function buildSection(name: string, text: string): (Frame, ScrollingFrame)
-	local frame = Greybox.frame(name, { BackgroundTransparency = 1 }, panel)
-	Greybox.label("Title", text, {
-		Size = UDim2.new(1, 0, 0, SECTION_TITLE - 6),
-		TextXAlignment = Enum.TextXAlignment.Left,
-	}, frame)
-	local list = Greybox.list("List", {
-		Position = UDim2.fromOffset(0, SECTION_TITLE),
-		Size = UDim2.new(1, 0, 1, -SECTION_TITLE),
-	}, frame)
-	return frame, list
-end
-
-local function buildGoods(list: ScrollingFrame)
+local function buildGoods()
 	local amounts = MerchantConfig.BuyAmounts
 	for index, goodId in MerchantConfig.GoodsOrder do
-		local frame = newRow(goodId, list)
-		frame.LayoutOrder = index
-		local label = rowLabel(#amounts * (BUY_WIDTH + MARGIN), frame)
-		local buttons: { TextButton } = {}
+		local info = MerchantConfig.Goods[goodId]
+		local row = Hud.clone(gui.BuyTemplate, goodId, panel.Buy.List)
+		row.LayoutOrder = index
+		row.Icon.Image = Icons.image(info.Item)
+		row.ItemName.Text = info.DisplayName
+		local buttons: { ImageButton } = {}
 		for order, amount in amounts do
-			table.insert(
-				buttons,
-				Greybox.button(`Buy{amount}`, Text.Merchant.BuyAmount:format(amount), function()
-					callbacks.Buy(goodId, amount)
-				end, { LayoutOrder = order + 1, Size = UDim2.fromOffset(BUY_WIDTH, 44) }, frame)
-			)
+			local button = Hud.clone(row.BuyButton, `Buy{amount}`, row)
+			button.Position = UDim2.new(1, -ROW_MARGIN - (#amounts - order + 1) * BUY_STEP, 0, button.Position.Y.Offset)
+			Hud.setText(button, Text.Merchant.BuyAmount:format(amount))
+			Hud.onClick(button, function()
+				callbacks.Buy(goodId, amount)
+			end)
+			table.insert(buttons, button)
 		end
-		goodRows[goodId] = { Frame = frame, Label = label, Buttons = buttons }
+		row.BuyButton:Destroy()
+		goodRows[goodId] = { Row = row, Buttons = buttons }
 	end
 end
 
 function MerchantPanel.build(handlers: Callbacks)
 	callbacks = handlers
-	local gui = Greybox.screen("MerchantPanel", { DisplayOrder = 6 })
-	panel = Greybox.frame("Panel", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.46),
-		Visible = false,
-		Active = true,
-	}, gui)
-	title = Greybox.label("Title", "", {
-		Position = UDim2.fromOffset(MARGIN, 8),
-		Size = UDim2.new(0.5, -MARGIN, 0, HEADER - 16),
-		TextXAlignment = Enum.TextXAlignment.Left,
-	}, panel)
-	restock = Greybox.label("Restock", "", {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -50, 0, 11),
-		Size = UDim2.new(0.5, -50, 0, HEADER - 22),
-		TextXAlignment = Enum.TextXAlignment.Right,
-	}, panel)
-	Greybox.button("CloseButton", "X", handlers.Close, {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, 4, 0, -6),
-		Size = UDim2.fromOffset(44, 44),
-		ZIndex = 5,
-	}, panel)
-
-	sellFrame, sellList = buildSection("Sell", Text.Merchant.Sell)
-	sellNote = Greybox.label("Note", "", {
-		Position = UDim2.fromOffset(0, SECTION_TITLE),
-		Size = UDim2.new(1, 0, 0, 18),
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextColor3 = Color3.fromRGB(255, 196, 110),
-	}, sellFrame)
-	sellAll = Greybox.button("SellAllButton", Text.Merchant.SellAll, function()
+	gui = Hud.screen("MerchantPanel")
+	panel = Hud.find(gui, "Panel")
+	panel.Sell.Title.Text = Text.Merchant.Sell
+	panel.Buy.Title.Text = Text.Merchant.Buy
+	Hud.setText(panel.Sell.SellAllButton, Text.Merchant.SellAll)
+	Hud.onClick(panel.Sell.SellAllButton, function()
 		handlers.Sell(nil)
-	end, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1) }, sellFrame)
-
-	local buyList
-	buyFrame, buyList = buildSection("Buy", Text.Merchant.Buy)
-	buildGoods(buyList)
-
-	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	local camera = Workspace.CurrentCamera
-	if camera then
-		camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
-	end
+	end)
+	Hud.onClick(panel.CloseButton, handlers.Close)
+	buildGoods()
 end
 
 return MerchantPanel

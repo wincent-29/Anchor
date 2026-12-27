@@ -33,7 +33,7 @@ local MESSAGES: { [string]: (data: any) -> string } = {
 
 local function render()
 	local gold = player:GetAttribute("Gold")
-	TopBar.set("Gold", if type(gold) == "number" then Text.TopBar.Gold:format(gold) else "")
+	TopBar.set("Gold", if type(gold) == "number" then tostring(gold) else "0")
 end
 
 function GoldController:Start()

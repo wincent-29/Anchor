@@ -88,12 +88,7 @@ return {
 			ExitDebounce = 0.5, -- dtk sejak duduk sebelum E/Space boleh turun
 			ExitDuration = 0.4,
 		},
-		Hud = {
-			BarWidth = 380,
-			BarHeight = 28,
-			BottomOffset = 96, -- jarak bar dari tepi bawah (di atas Hotbar)
-			ResultSeconds = 0.9,
-		},
+		Hud = { ResultSeconds = 0.9, ResultPop = 1.35 }, -- lama & lonjakan tulisan hasil tembakan
 	},
 
 	-- Senjata genggam (Flintlock, ...).

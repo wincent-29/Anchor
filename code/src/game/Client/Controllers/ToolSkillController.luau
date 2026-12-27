@@ -1,34 +1,30 @@
 --!strict
 -- Klien Active Skill tool: menjalankan simulasi dash pemain lokal, suara & efek semua pemain (Skills/SkillRig), kamera
 -- (hanya pemain yang menebas), dan tombol skill. Keadaan skill dibaca dari Attribute HumanoidRootPart.
--- Kontrak UI final: ScreenGui "ToolSkillHud" > TextButton "SkillButton" > Frame "Cooldown" (lebar = sisa cooldown).
+-- Kontrak UI: ScreenGui "ToolSkillHud" > ImageButton "SkillButton" > Frame "Cooldown" (UIGradient "Sweep" = sisa cooldown),
+-- TextLabel "Time".
 
 local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
-local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
 local DashSkillSimulation = require(ReplicatedStorage.GameShared.DashSkillSimulation)
 local MoveSimulation = require(ReplicatedStorage.GameShared.MoveSimulation)
 local EquippedTool = require(ReplicatedStorage.GameShared.EquippedTool)
 local LocalCharacter = require(script.Parent.Parent.LocalCharacter)
 local SkillRig = require(script.Parent.Parent.Skills.SkillRig)
 local Text = require(script.Parent.Parent.Text)
+local Hud = require(script.Parent.Parent.Ui.Hud)
 local Fov = require(script.Parent.Parent.Vfx.Fov)
 
 local ToolSkillsConfig = Config.ToolSkills
 
 local FOV_RETURN_SPEED = 10
-local COOLDOWN_BAR_HEIGHT = 6 -- piksel
-local KEY_LABELS: { [Enum.PreferredInput]: string } = {
-	[Enum.PreferredInput.KeyboardAndMouse] = "R",
-	[Enum.PreferredInput.Gamepad] = "L2",
-}
+local LAST_SECONDS = 1 -- di bawah ini sisa cooldown ditulis dengan desimal
 
 local player = Players.LocalPlayer
 
@@ -38,8 +34,7 @@ type Entry = { SkillId: string, Rig: SkillRig.Rig }
 
 local rigs: { [Player]: Entry } = {}
 local effects: Folder
-local button: TextButton
-local cooldown: Frame
+local button: any
 local shakeUntil = 0
 
 local function removeRig(owner: Player)
@@ -132,32 +127,14 @@ local function updateButton()
 	else
 		remaining = math.max(((root:GetAttribute("SkillReadyAt") or 0) :: number) - time(), 0)
 	end
-	cooldown.Size = UDim2.new(math.min(remaining / skill.Cooldown, 1), 0, 0, COOLDOWN_BAR_HEIGHT)
-	local key = KEY_LABELS[UserInputService.PreferredInput]
-	button.Text = if remaining > 0 and ready == 0
-		then Text.Weapon.SkillCooldown:format(remaining)
-		elseif key then Text.Weapon.SkillKey:format(skill.DisplayName, key)
-		else skill.DisplayName
-end
-
-local function buildHud()
-	local gui = Greybox.screen("ToolSkillHud")
-	-- Di atas tombol serang (WeaponController).
-	button = Greybox.button("SkillButton", "", function() end, {
-		AnchorPoint = Vector2.new(1, 1),
-		Position = UDim2.new(1, -110, 1, -222),
-		Size = UDim2.fromOffset(110, 60),
-		BackgroundColor3 = Greybox.Colors.Primary,
-		Visible = false,
-	}, gui)
-	cooldown = Greybox.frame("Cooldown", {
-		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.fromScale(0, 1),
-		Size = UDim2.fromOffset(0, COOLDOWN_BAR_HEIGHT),
-		BackgroundColor3 = Greybox.Colors.Text,
-		Active = false,
-	}, button)
-	gui.Parent = player:WaitForChild("PlayerGui")
+	local waiting = remaining > 0 and ready == 0
+	button.Cooldown.Visible = waiting
+	button.Time.Text = if not waiting
+		then ""
+		elseif remaining < LAST_SECONDS then Text.Weapon.SkillCooldownShort:format(remaining)
+		else Text.Weapon.SkillCooldown:format(math.ceil(remaining))
+	-- Bagian gelap menyusut ke atas: gradasinya terpotong di tengah, jadi digeser sejauh sisa cooldown - setengah.
+	button.Cooldown.Sweep.Offset = Vector2.new(0, math.clamp(remaining / skill.Cooldown, 0, 1) - 0.5)
 end
 
 -- Tahan & lepas tombol layar = tahan & lepas R.
@@ -178,7 +155,8 @@ function ToolSkillController:Start()
 	effects.Name = "SkillEffects"
 	effects.Parent = Workspace
 
-	buildHud()
+	button = Hud.find(Hud.screen("ToolSkillHud"), "SkillButton")
+	Hud.bindPress(button)
 	task.spawn(bindButton)
 	task.spawn(function()
 		local clips = {}

@@ -118,7 +118,7 @@
 
 - **Layout HUD Main Game (keputusan user 2026-12-18, tema Style C):** HP pemain kiri bawah, Hotbar tengah bawah + kapasitas Bag, tombol buka Bag kanan bawah. Tengah layar tetap lega. *(AI)* Di HP, HP pemain naik di atas area thumbstick dan tombol Bag di atas tombol lompat.
 
-  - **Keputusan user 2026-12-28:** minimap + HP kapal di **kanan atas** (kiri atas dipakai chat Roblox; daftar pemain bawaan dimatikan di Main Game), dan Captain's Wheel berbentuk **lingkaran penuh**, bukan setengah. Sketsa: `code/assets/ui/wireframes/Main_Game_HUD_v2.html` (disetujui user). Gambar final Style C: [Figma `Main Game HUD`](https://www.figma.com/design/538ifnmSWwhhIdUK1WwvY6?node-id=23-465), 12 layar PC + 5 layar HP, **menunggu penilaian user sebelum dipasang ke `StarterGui`**. Ikon: `code/assets/ui/hud/` (dirender `code/assets/ui/renders/render_hud_icons.py`).
+  - **Keputusan user 2026-12-28:** minimap + HP kapal di **kanan atas** (kiri atas dipakai chat Roblox; daftar pemain bawaan dimatikan di Main Game), dan Captain's Wheel berbentuk **lingkaran penuh**, bukan setengah. Sketsa: `code/assets/ui/wireframes/Main_Game_HUD_v2.html` (disetujui user). Gambar final Style C: [Figma `Main Game HUD`](https://www.figma.com/design/538ifnmSWwhhIdUK1WwvY6?node-id=23-465), 12 layar PC + 5 layar HP, disetujui user & **terpasang di `StarterGui` Main Game (2026-12-28)**. Ikon: `code/assets/ui/hud/` (dirender `code/assets/ui/renders/render_hud_icons.py`).
 
 - **HUD pelayaran (keputusan user 2026-12-13):**
   - Satu bar kecil di tengah atas: jumlah kru di kapal + kecepatan kapal. Nama mode (`Voyage: Easy`) tidak ditampilkan.

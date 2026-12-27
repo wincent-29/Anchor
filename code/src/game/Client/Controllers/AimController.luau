@@ -1,7 +1,7 @@
 --!strict
 -- Klien shiftlock senjata: memutuskan kapan terkunci (melee otomatis; senjata api selama membidik), mengunci mouse di
 -- tengah layar, menggeser kamera ke atas bahu, dan tombol "Aim" untuk HP. Badan diputar PlayerModule bawaan (RotationType).
--- Angka: Config.Aim. Kontrak UI final: ScreenGui "AimHud" > TextButton "AimButton" (hanya layar sentuh).
+-- Angka: Config.Aim. Kontrak UI: ScreenGui "AimHud" > ImageButton "AimButton" (hanya layar sentuh).
 
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
@@ -11,7 +11,6 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
 local AimSimulation = require(ReplicatedStorage.GameShared.AimSimulation)
 local AttackStepSimulation = require(ReplicatedStorage.GameShared.AttackStepSimulation)
 local EquippedTool = require(ReplicatedStorage.GameShared.EquippedTool)
@@ -23,6 +22,7 @@ local GameInput = require(script.Parent.Parent.GameInput)
 local LocalCharacter = require(script.Parent.Parent.LocalCharacter)
 local Text = require(script.Parent.Parent.Text)
 local Cursor = require(script.Parent.Parent.Ui.Cursor)
+local Hud = require(script.Parent.Parent.Ui.Hud)
 
 local AimConfig = Config.Aim
 local CameraConfig = AimConfig.Camera
@@ -32,7 +32,7 @@ local userSettings = UserSettings():GetService("UserGameSettings")
 
 local AimController = {}
 
-local button: TextButton
+local button: ImageButton
 local binding: InputBinding? = nil
 local toggled = false -- tombol "Aim" di HP: ketuk nyala / mati
 local toggledSlot: any = nil
@@ -137,26 +137,19 @@ local function step(dt: number)
 	moveCamera(tool, dt)
 
 	button.Visible = tool ~= nil and tool.Ranged ~= nil and UserInputService.PreferredInput == Enum.PreferredInput.Touch
-	button.Text = if toggled then Text.Weapon.StopAim else Text.Weapon.Aim
-	button.BackgroundColor3 = if toggled then Greybox.Colors.Danger else Greybox.Colors.Primary
+	Hud.setText(button, if toggled then Text.Weapon.StopAim else Text.Weapon.Aim)
+	Hud.setSelected(button, toggled)
 end
 
 function AimController:Start()
 	AimSimulation.initialize()
 	AttackStepSimulation.initialize()
 	GripSimulation.initialize()
-	local gui = Greybox.screen("AimHud")
-	gui.IgnoreGuiInset = true -- sebaris dengan WeaponHud
-	-- Di kanan tombol serang (WeaponController), di atas tombol lompat: ibu jari kanan, tengah layar tetap lega.
-	button = Greybox.button("AimButton", Text.Weapon.Aim, function()
+	button = Hud.find(Hud.screen("AimHud"), "AimButton")
+	Hud.bindPress(button)
+	button.Activated:Connect(function()
 		toggled = not toggled
-	end, {
-		AnchorPoint = Vector2.new(1, 1),
-		Position = UDim2.new(1, -44, 1, -154),
-		Size = UDim2.fromOffset(60, 60),
-		Visible = false,
-	}, gui)
-	gui.Parent = player:WaitForChild("PlayerGui")
+	end)
 
 	task.spawn(function()
 		local context = player:WaitForChild(AimSimulation.Name, 30)

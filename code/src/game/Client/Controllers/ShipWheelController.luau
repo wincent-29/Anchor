@@ -3,15 +3,12 @@
 -- sedang berjalan berubah menjadi Take Over. Lepas di tengah = batal. Hanya terlihat di atas kapal.
 -- Data & perintah: ShipOrderService. Gambar: Ui/WheelDial. Angka: GameHudConfig.ShipWheel.
 
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
-local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
-local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
 local UiSound = require(ReplicatedStorage.Shared.Ui.UiSound)
 local ActionClient = require(script.Parent.Parent.ActionClient)
 local Activity = require(script.Parent.Parent.Activity)
@@ -19,10 +16,10 @@ local GameInput = require(script.Parent.Parent.GameInput)
 local ShipAboard = require(script.Parent.Parent.ShipAboard)
 local Text = require(script.Parent.Parent.Text)
 local Feed = require(script.Parent.Parent.Ui.Feed)
+local Hud = require(script.Parent.Parent.Ui.Hud)
 local WheelDial = require(script.Parent.Parent.Ui.WheelDial)
 
-local HudConfig = Config.GameHud
-local WheelConfig = HudConfig.ShipWheel
+local WheelConfig = Config.GameHud.ShipWheel
 local OrderText = Text.ShipOrders
 
 type Hold = {
@@ -40,28 +37,6 @@ local hold: Hold? = nil
 local picked: WheelDial.Side? = nil
 local stickX = 0
 local elapsed = 0
-
-local function compact(): boolean
-	local camera = Workspace.CurrentCamera
-	local view = if camera then camera.ViewportSize else Vector2.new(1280, 720)
-	return math.min(view.X, view.Y) < HudConfig.CompactShortestSide
-end
-
-local function sizes(): (number, number)
-	if compact() then
-		return WheelConfig.CompactIdleSize, WheelConfig.CompactOpenSize
-	end
-	return WheelConfig.IdleSize, WheelConfig.OpenSize
-end
-
-local function layout()
-	local slot = if compact() then HudConfig.Hotbar.CompactSlotSize else HudConfig.Hotbar.SlotSize
-	dial.Root.Position = UDim2.new(0.5, 0, 1, -(HudConfig.Hotbar.BottomMargin + slot + WheelConfig.Gap))
-	if not hold then
-		local idle = sizes()
-		dial.Root.Size = UDim2.fromOffset(idle, idle / 2)
-	end
-end
 
 -- ===== Isi pilihan =====
 
@@ -125,7 +100,7 @@ local function choose(side: WheelDial.Side?)
 end
 
 local function beginHold(pointer: InputObject?)
-	if hold or not dial.Root.Visible then
+	if hold or not dial:isVisible() then
 		return
 	end
 	local start = if pointer
@@ -134,8 +109,7 @@ local function beginHold(pointer: InputObject?)
 	hold = { Pointer = pointer, Start = start, Offset = 0 }
 	picked = nil
 	refresh()
-	local idle, open = sizes()
-	dial:setOpen(true, idle, open)
+	dial:setOpen(true)
 	UiSound.play("Open")
 end
 
@@ -146,8 +120,7 @@ local function endHold(cancel: boolean)
 	hold = nil
 	local side = picked
 	picked = nil
-	local idle, open = sizes()
-	dial:setOpen(false, idle, open)
+	dial:setOpen(false)
 	if cancel or not side then
 		return
 	end
@@ -236,11 +209,9 @@ end
 
 function ShipWheelController:Start()
 	state = ReplicatedStorage:WaitForChild("ShipOrders") :: Configuration
-	local gui = Greybox.screen("ShipWheelHud", { DisplayOrder = 3 })
-	dial = WheelDial.new(gui)
-	layout()
+	local gui = Hud.screen("ShipWheelHud")
+	dial = WheelDial.new(gui, OrderText.Hint)
 	refresh()
-	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	gui.Enabled = Activity.showsHud(gui.Name)
 
 	bindInput()
@@ -259,12 +230,11 @@ function ShipWheelController:Start()
 			return
 		end
 		elapsed = 0
-		dial.Root.Visible = ShipAboard.find() ~= nil
-		if not dial.Root.Visible then
+		dial:setVisible(ShipAboard.find() ~= nil)
+		if not dial:isVisible() then
 			endHold(true)
 			return
 		end
-		layout()
 		refresh()
 	end)
 end

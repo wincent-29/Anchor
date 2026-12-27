@@ -1,8 +1,8 @@
 --!strict
 -- Klien meriam: aktif saat humanoid lokal duduk di Seat "CannonSeat" (Model "Cannon" di kapal).
 -- Kamera burung (Scriptable), penanda & lintasan bidik di laut, HUD timing bar, tembak & turun lewat CombatClient.
--- Kontrak UI final: ScreenGui "CannonHud" > Frame "TimingBar" (Frame "Track" > Frame "Normal", "Perfect", "Marker",
---   TextLabel "Status"; TextLabel "Ammo", "Hint"), TextLabel "Result", TextButton "FireButton", "LeaveButton".
+-- Kontrak UI: ScreenGui "CannonHud" > Frame "TimingBar" (Frame "Track" > Frame "Normal", "Perfect", "Marker",
+--   TextLabel "Status"; TextLabel "Ammo", "Hint"), TextLabel "Result", ImageButton "FireButton", "LeaveButton".
 -- Lompat dinonaktifkan selama duduk (server juga); kamera hanya diatur selama aktif/keluar, tidak bentrok dengan
 -- ShipController (kemudi memakai HelmSeat).
 
@@ -17,7 +17,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
-local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
+local HudMotion = require(ReplicatedStorage.Shared.Ui.HudMotion)
 local Ballistics = require(ReplicatedStorage.GameShared.Ballistics)
 local CannonAim = require(ReplicatedStorage.GameShared.CannonAim)
 local CannonTiming = require(ReplicatedStorage.GameShared.CannonTiming)
@@ -27,6 +27,7 @@ local FogCamera = require(script.Parent.Parent.Fog.FogCamera)
 local GameInput = require(script.Parent.Parent.GameInput)
 local Text = require(script.Parent.Parent.Text)
 local Feed = require(script.Parent.Parent.Ui.Feed)
+local Hud = require(script.Parent.Parent.Ui.Hud)
 local Panels = require(script.Parent.Parent.Ui.Panels)
 local LocalCharacter = require(script.Parent.Parent.LocalCharacter)
 
@@ -52,7 +53,7 @@ local CannonController = {}
 
 -- HUD
 local gui: ScreenGui
-local timingBar: Frame
+local timingBar: any
 local track: Frame
 local normalZone: Frame
 local perfectZone: Frame
@@ -61,8 +62,9 @@ local statusLabel: TextLabel
 local ammoLabel: TextLabel
 local hintLabel: TextLabel
 local resultLabel: TextLabel
-local fireButton: TextButton
-local leaveButton: TextButton
+local fireButton: ImageButton
+local leaveButton: ImageButton
+local resultStroke: UIStroke
 local resultToken = 0
 
 -- Penanda bidik (lokal di klien)
@@ -139,80 +141,26 @@ end
 
 -- ===== UI =====
 
-local function buildHud()
-	gui = Greybox.screen("CannonHud", { Enabled = false })
-
-	timingBar = Greybox.frame("TimingBar", {
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -HudConfig.BottomOffset),
-		Size = UDim2.fromOffset(HudConfig.BarWidth, HudConfig.BarHeight),
-		BackgroundTransparency = 1,
-	}, gui)
-	track = Greybox.frame("Track", {
-		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Color3.fromRGB(70, 40, 40),
-	}, timingBar)
-	normalZone = Greybox.frame("Normal", {
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.fromScale(0.5, 0),
-		Size = UDim2.fromScale(TimingConfig.NormalWidth, 1),
-		BackgroundColor3 = Color3.fromRGB(220, 170, 60),
-	}, track)
-	perfectZone = Greybox.frame("Perfect", {
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.fromScale(0.5, 0),
-		Size = UDim2.fromScale(TimingConfig.PerfectWidth, 1),
-		BackgroundColor3 = Color3.fromRGB(90, 200, 100),
-		ZIndex = 2,
-	}, track)
-	marker = Greybox.frame("Marker", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0, 0.5),
-		Size = UDim2.new(0, 5, 1, 12),
-		BackgroundColor3 = Color3.new(1, 1, 1),
-		ZIndex = 3,
-	}, track)
-	statusLabel = Greybox.label("Status", Text.Cannon.Reloading, {
-		Size = UDim2.fromScale(1, 1),
-		ZIndex = 4,
-		Visible = false,
-	}, track)
-	ammoLabel = Greybox.label("Ammo", "", {
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 0, -6),
-		Size = UDim2.fromOffset(HudConfig.BarWidth, 24),
-		TextStrokeTransparency = 0.3,
-	}, timingBar)
-	hintLabel = Greybox.label("Hint", Text.Cannon.Hint, {
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 0, -32),
-		Size = UDim2.fromOffset(HudConfig.BarWidth * 1.4, 22),
-		TextStrokeTransparency = 0.3,
-	}, timingBar)
-
-	resultLabel = Greybox.label("Result", "", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.35),
-		Size = UDim2.fromOffset(320, 70),
-		Font = Enum.Font.GothamBlack,
-		TextStrokeTransparency = 0.3,
-		TextTransparency = 1,
-		TextStrokeColor3 = Color3.new(0, 0, 0),
-	}, gui)
-
-	fireButton = Greybox.button("FireButton", Text.Cannon.Fire, function() end, {
-		AnchorPoint = Vector2.new(1, 1),
-		Position = UDim2.new(1, -24, 1, -180),
-		Size = UDim2.fromOffset(110, 110),
-		BackgroundColor3 = Greybox.Colors.Danger,
-	}, gui)
-	leaveButton = Greybox.button("LeaveButton", Text.Cannon.Leave, function() end, {
-		AnchorPoint = Vector2.new(1, 1),
-		Position = UDim2.new(1, -24, 1, -300),
-		Size = UDim2.fromOffset(110, 48),
-	}, gui)
-
-	gui.Parent = localPlayer:WaitForChild("PlayerGui")
+local function bindHud()
+	gui = Hud.screen("CannonHud")
+	timingBar = Hud.find(gui, "TimingBar")
+	track = timingBar.Track
+	normalZone = Hud.find(track, "Normal")
+	normalZone.Size = UDim2.fromScale(TimingConfig.NormalWidth, 1)
+	perfectZone = Hud.find(track, "Perfect")
+	perfectZone.Size = UDim2.fromScale(TimingConfig.PerfectWidth, 1)
+	marker = Hud.find(track, "Marker")
+	statusLabel = Hud.find(track, "Status")
+	ammoLabel = timingBar.Ammo
+	hintLabel = timingBar.Hint
+	resultLabel = Hud.find(gui, "Result")
+	resultLabel.TextTransparency = 1
+	resultStroke = Hud.find(resultLabel, "Stroke")
+	resultStroke.Transparency = 1
+	fireButton = Hud.find(gui, "FireButton")
+	leaveButton = Hud.find(gui, "LeaveButton")
+	Hud.bindPress(fireButton)
+	Hud.bindPress(leaveButton)
 end
 
 local function buildAimMarkers()
@@ -243,7 +191,7 @@ local function buildAimMarkers()
 end
 
 local function updateHudVisibility()
-	local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	local touch = Hud.usesTouch()
 	fireButton.Visible = touch
 	leaveButton.Visible = touch
 	hintLabel.Text = if touch then Text.Cannon.TouchHint else Text.Cannon.Hint
@@ -255,16 +203,15 @@ local function showResult(zone: string)
 	resultLabel.Text = Text.Cannon.Zones[zone] or ""
 	resultLabel.TextColor3 = ZONE_COLORS[zone] or Color3.new(1, 1, 1)
 	resultLabel.TextTransparency = 0
-	resultLabel.TextStrokeTransparency = 0.3
+	resultStroke.Transparency = 0
+	HudMotion.pop(resultLabel, HudConfig.ResultPop)
 	task.delay(HudConfig.ResultSeconds * 0.4, function()
 		if token ~= resultToken then
 			return
 		end
-		TweenService:Create(
-			resultLabel,
-			TweenInfo.new(HudConfig.ResultSeconds * 0.6),
-			{ TextTransparency = 1, TextStrokeTransparency = 1 }
-		):Play()
+		local info = TweenInfo.new(HudConfig.ResultSeconds * 0.6)
+		TweenService:Create(resultLabel, info, { TextTransparency = 1 }):Play()
+		TweenService:Create(resultStroke, info, { Transparency = 1 }):Play()
 	end)
 end
 
@@ -423,7 +370,7 @@ local function leave()
 	aimFolder.Parent = nil
 	resultToken += 1
 	resultLabel.TextTransparency = 1
-	resultLabel.TextStrokeTransparency = 1
+	resultStroke.Transparency = 1
 	enterStart = nil
 	if lastCamera then
 		exiting = true
@@ -574,7 +521,7 @@ end
 
 function CannonController:Start()
 	bindPrompts()
-	buildHud()
+	bindHud()
 	buildAimMarkers()
 	bindInput()
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updateHudVisibility)

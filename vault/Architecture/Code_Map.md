@@ -10,6 +10,7 @@
 | Kejadian acak berkala yang peluangnya naik (wave, badai, Kraken) | `Utils/RisingRoll` |
 | Arah & jarak datar (abaikan Y) | `Utils/Flat` (`vector`, `distance`, `unit`) |
 | Layar, label, tombol, daftar UI greybox | `Ui/Greybox` (`screen`, `frame`, `label`, `button`, `list`, `row`) |
+| Menyambung layar final Main Game: cari objek, salin template, PC/HP, tombol sentuh, bar | `Ui/Hud` (`screen`, `find`, `clone`, `variant`, `bindPress`, `setBar`, `Changed`) |
 | Animasi & modal UI final, suara UI | `Ui/HudMotion`, `Ui/UiSound` (otomatis) |
 | Remote baru | Daftar di `Net/Definitions`, ambil lewat `Net.event` / `Net.func` |
 | Validasi argumen klien, batasi spam | `Utils/Guard`, `Utils/RateLimiter` |
@@ -26,7 +27,7 @@
 | Karakter pemain lokal | `LocalCharacter` (`humanoid`, `alive`) |
 | Pesan singkat, teks pemain | `Ui/Feed.push`, `Text` |
 | Panel item berslot, hanya satu panel terbuka | `Ui/SlotGrid`, `Ui/Panels` |
-| Ikon 3D, peta 2D, info di bar atas | `Ui/Icons`, `Ui/MapView`, `Ui/TopBar` |
+| Ikon gambar (`Icons.image`), peta 2D, info di bar atas | `Ui/Icons`, `Ui/MapView`, `Ui/TopBar` |
 | Tombol keyboard, gamepad, HP | `GameInput` (`onPressed`, `isHeld`, `bindButton`) |
 | Layar yang butuh kursor (melepas shiftlock) | `Ui/Cursor.hold(nama, on)`; `Ui/Panels` sudah otomatis |
 | Sedang shiftlock / membidik? | `AimState.Locked` (klien), `AimSimulation.isLocked(humanoid)` (bersama) |
@@ -53,7 +54,7 @@
 | Tahu pemain sedang lari | Attribute `Humanoid.SprintBlend` (0..1), `GameShared/SprintSimulation` |
 | Melebarkan FOV kamera | `Client/Vfx/Fov.set(nama, derajat, kecepatan)` (jangan menulis `FieldOfView` langsung) |
 | Memindah tombol Shift Lock bawaan | `Shared/Utils/ShiftLockKey` |
-| Tool atau senjata baru | 1 entri di `ToolsConfig.Weapons` (4 tier) + `WeaponOrder` + `ToolLoot` di `IslandContentConfig`; bentuk greybox: `ToolFactory` & `Icons` |
+| Tool atau senjata baru | 1 entri di `ToolsConfig.Weapons` (4 tier) + `WeaponOrder` + `ToolLoot` di `IslandContentConfig`; bentuk greybox: `ToolFactory`, ikon di `Ui/Icons` |
 | Undian tier & jenis tool | `World/ToolRoller` (`stage`, `roll`) |
 | Tool yang dipegang pemain & Active Skill-nya (server & klien) | `GameShared/EquippedTool` (`info`, `skill`) |
 | Skill dash baru (tahan → lepas → melesat) | 1 entri di `ToolSkillsConfig` + `Skill = "<Nama>"` di `ToolsConfig`; gerak: `GameShared/DashSkillSimulation`, damage: `ToolSkillService` |

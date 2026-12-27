@@ -4,7 +4,7 @@
 -- * Tipe 1: kabut tipis di seluruh laut layer yang sedang dijelajahi (Lighting.Atmosphere).
 -- * Tipe 2: Fog/IslandFog. Tipe 3: Fog/BoundaryFog.
 -- * Toast singkat: Beacon menyala, layer terbuka, Final Island terbuka, kapal menabrak kabut tipe 3.
--- Kontrak UI final: ScreenGui "FogHud" > TextLabel "Toast".
+-- Kontrak UI: ScreenGui "FogHud" > TextLabel "Toast".
 
 local CollectionService = game:GetService("CollectionService")
 local Lighting = game:GetService("Lighting")
@@ -15,7 +15,6 @@ local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
 local OceanRenderer = require(ReplicatedStorage.Shared.Ocean.OceanRenderer)
 local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
@@ -23,6 +22,7 @@ local WorldProgress = require(ReplicatedStorage.GameShared.WorldProgress)
 local BoundaryFog = require(script.Parent.Parent.Fog.BoundaryFog)
 local IslandFog = require(script.Parent.Parent.Fog.IslandFog)
 local UnderwaterFog = require(script.Parent.Parent.Fog.UnderwaterFog)
+local Hud = require(script.Parent.Parent.Ui.Hud)
 
 local WorldConfig = Config.World
 local FogConfig = WorldConfig.Fog
@@ -42,22 +42,29 @@ local boundaryWarned = false
 
 -- ===== Toast =====
 
+-- Huruf dan garis tepinya memudar bersama.
+local function fadeToast(from: number, to: number, seconds: number): Tween
+	local info = TweenInfo.new(seconds)
+	local stroke = toastLabel:FindFirstChildOfClass("UIStroke") :: UIStroke
+	stroke.Transparency = from
+	toastLabel.TextTransparency = from
+	TweenService:Create(stroke, info, { Transparency = to }):Play()
+	local tween = TweenService:Create(toastLabel, info, { TextTransparency = to })
+	tween:Play()
+	return tween
+end
+
 local function toast(text: string)
 	toastToken += 1
 	local token = toastToken
 	toastLabel.Text = text
 	toastLabel.Visible = true
-	toastLabel.TextTransparency = 1
-	toastLabel.BackgroundTransparency = 1
-	TweenService:Create(toastLabel, TweenInfo.new(0.25), { TextTransparency = 0, BackgroundTransparency = 0.25 }):Play()
+	fadeToast(1, 0, 0.25)
 	task.delay(3, function()
 		if token ~= toastToken then
 			return
 		end
-		local fade =
-			TweenService:Create(toastLabel, TweenInfo.new(0.4), { TextTransparency = 1, BackgroundTransparency = 1 })
-		fade:Play()
-		fade.Completed:Wait()
+		fadeToast(0, 1, 0.4).Completed:Wait()
 		if token == toastToken then
 			toastLabel.Visible = false
 		end
@@ -185,16 +192,7 @@ function FogController:Start()
 	IslandFog.start(fogFolder)
 	UnderwaterFog.start(fogFolder, atmosphere)
 
-	local gui = Greybox.screen("FogHud")
-	toastLabel = Greybox.label("Toast", "", {
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 84),
-		Size = UDim2.fromOffset(420, 40),
-		BackgroundTransparency = 1,
-		TextTransparency = 1,
-		Visible = false,
-	}, gui)
-	gui.Parent = localPlayer:WaitForChild("PlayerGui")
+	toastLabel = Hud.find(Hud.screen("FogHud"), "Toast")
 
 	local lastLayer = WorldProgress.unlockedLayer()
 	Workspace:GetAttributeChangedSignal("UnlockedLayer"):Connect(function()

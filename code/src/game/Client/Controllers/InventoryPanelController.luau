@@ -1,10 +1,10 @@
 --!strict
 -- Satu panel untuk semua urusan item. Kanan = Backpack; kiri = sumber yang sedang dibuka: container pulau, barrel
 -- kapal, atau teman kru terdekat (saat Backpack dibuka di dekatnya), atau tas kru AI (menu perintahnya). Ketuk slot = pindahkan sebanyak yang muat.
--- Tanpa sumber, hanya Backpack yang tampil dan mengetuk Food = makan. GREYBOX (Design Backlog GM-11).
--- Kontrak UI final: ScreenGui "InventoryPanel" > Frame "Panel" > TextButton "CloseButton",
---   Frame "Source" & "Backpack" (TextLabel "Title", ScrollingFrame "Slots", TextButton "AllButton").
---   "Source" > Frame "GoldRow" (tombol kirim Gold; hanya tampil saat sumbernya teman kru).
+-- Tanpa sumber, hanya Backpack yang tampil dan mengetuk Food = makan (varian "Single").
+-- Kontrak UI: ScreenGui "InventoryPanel" > ImageButton "SlotTemplate"; Frame "Panel" > ImageButton "CloseButton", Frame
+--   "Divider", Frame "Source" & "Backpack" (ImageLabel "Title", ScrollingFrame "Slots", ImageButton "AllButton").
+--   "Source" > Frame "GoldRow" > "GiveTemplate" (kirim Gold; hanya saat sumbernya teman kru). "Backpack" > "Hint".
 
 local CollectionService = game:GetService("CollectionService")
 local GuiService = game:GetService("GuiService")
@@ -16,25 +16,21 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
 local GameInput = require(script.Parent.Parent.GameInput)
 local InventoryClient = require(script.Parent.Parent.InventoryClient)
 local Text = require(script.Parent.Parent.Text)
+local Hud = require(script.Parent.Parent.Ui.Hud)
 local Panels = require(script.Parent.Parent.Ui.Panels)
 local SlotGrid = require(script.Parent.Parent.Ui.SlotGrid)
 
-local HudConfig = Config.GameHud
-local PanelConfig = HudConfig.Panel
 local ResourcesConfig = Config.Resources
 
-local HEADER = 40
-local FOOTER = 52
-local MARGIN = 8
+local GIVE_GAP = 6 -- piksel antar tombol kirim Gold
 local PANEL_NAME = "Inventory"
 
 local player = Players.LocalPlayer
 
-type Section = { Frame: Frame, Title: TextLabel, Grid: SlotGrid.SlotGrid, AllButton: TextButton }
+type Section = { Frame: any, Grid: SlotGrid.SlotGrid }
 -- Sumber di sisi kiri. Data dibaca dari Attribute `Prefix .. <Resource>` pada `Data`.
 type Source = {
 	Target: Instance,
@@ -50,10 +46,9 @@ type Source = {
 
 local InventoryPanelController = {}
 
-local panel: Frame
+local panel: any
 local sourceSection: Section
 local bagSection: Section
-local goldRow: Frame
 local source: Source? = nil
 
 local function transfer(take: boolean, resource: string?)
@@ -104,26 +99,6 @@ local function render()
 	end
 end
 
-local function layout()
-	local camera = Workspace.CurrentCamera
-	local view = if camera then camera.ViewportSize else Vector2.new(1280, 720)
-	local compact = math.min(view.X, view.Y) < HudConfig.CompactShortestSide
-	local cell = if compact then PanelConfig.CompactCellSize else PanelConfig.CellSize
-	local width = SlotGrid.widthFor(cell)
-	local sections = if source then 2 else 1
-	local rows = if compact then PanelConfig.CompactRows else PanelConfig.Rows
-	local gridHeight = math.floor(rows * (cell + PanelConfig.Gap))
-	local footer = if source then FOOTER else 0 -- tanpa sumber tidak ada tombol di bawah
-	panel.Size = UDim2.fromOffset(sections * (width + MARGIN) + MARGIN, HEADER + gridHeight + footer + MARGIN)
-	for index, section in { sourceSection, bagSection } do
-		section.Grid:setCellSize(cell)
-		section.Grid.Frame.Size = UDim2.new(1, 0, 1, -HEADER - footer)
-		local column = if source then index - 1 else 0
-		section.Frame.Position = UDim2.fromOffset(MARGIN + column * (width + MARGIN), 0)
-		section.Frame.Size = UDim2.new(0, width, 1, -MARGIN)
-	end
-end
-
 -- ===== Buka & tutup =====
 
 local function close()
@@ -143,16 +118,20 @@ local function open(target: Source?)
 	sourceSection.Frame.Visible = target ~= nil
 	if target then
 		target.Connection = target.Data.AttributeChanged:Connect(render)
-		sourceSection.Title.Text = target.Title
-		sourceSection.AllButton.Visible = target.CanTake
+		Hud.setText(sourceSection.Frame.Title, target.Title)
+		sourceSection.Frame.AllButton.Visible = target.CanTake
 		sourceSection.Grid:reset()
 	end
-	bagSection.AllButton.Visible = target ~= nil and target.CanStore
+	bagSection.Frame.AllButton.Visible = target ~= nil and target.CanStore
 	local giving = target ~= nil and target.Target:IsA("Player")
-	goldRow.Visible = giving
-	bagSection.AllButton.Text = if giving then Text.Panel.GiveAll else Text.Panel.StoreAll
+	sourceSection.Frame.GoldRow.Visible = giving
+	Hud.setText(bagSection.Frame.AllButton, if giving then Text.Panel.GiveAll else Text.Panel.StoreAll)
+	bagSection.Frame.Hint.Visible = target == nil
+	panel.Divider.Visible = target ~= nil
+	local variant = if target then nil else "Single"
+	Hud.variant(panel, variant)
+	Hud.variant(bagSection.Frame, variant)
 	panel.Visible = true
-	layout()
 	render()
 	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
 		GuiService.SelectedObject = (if target then sourceSection else bagSection).Grid.Frame:FindFirstChild(
@@ -263,69 +242,43 @@ local function onPrompt(prompt: ProximityPrompt)
 	end
 end
 
--- ===== Membangun UI =====
+-- ===== Menyambung UI =====
 
-local function buildSection(name: string, title: string, onSlot: (string) -> (), onAll: () -> ()): Section
-	local frame = Greybox.frame(name, { BackgroundTransparency = 1 }, panel)
-	local titleLabel = Greybox.label("Title", title, {
-		Position = UDim2.fromOffset(4, 8),
-		Size = UDim2.new(1, -56, 0, HEADER - 16),
-		TextXAlignment = Enum.TextXAlignment.Left,
-	}, frame)
-	local grid = SlotGrid.new({
-		Position = UDim2.fromOffset(0, HEADER),
-	}, frame, onSlot)
-	local allButton = Greybox.button("AllButton", Text.Panel.TakeAll, onAll, {
-		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.fromScale(0, 1),
-		Size = UDim2.new(1, 0, 0, 44),
-		BackgroundColor3 = Greybox.Colors.Primary,
-	}, frame)
-	return { Frame = frame, Title = titleLabel, Grid = grid, AllButton = allButton }
+local function bindSection(name: string, title: string, onSlot: (string) -> (), onAll: () -> ()): Section
+	local frame = Hud.find(panel, name)
+	Hud.setText(frame.Title, title)
+	Hud.setText(frame.AllButton, Text.Panel.TakeAll)
+	Hud.onClick(frame.AllButton, onAll)
+	return { Frame = frame, Grid = SlotGrid.new(frame.Slots, panel.Parent.SlotTemplate, onSlot) }
 end
 
 -- Menempati letak "AllButton" milik sumber, yang tidak tampil saat memberi ke teman.
-local function buildGoldRow(parent: Frame): Frame
-	local frame = Greybox.frame("GoldRow", {
-		BackgroundTransparency = 1,
-		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.fromScale(0, 1),
-		Size = UDim2.new(1, 0, 0, 44),
-		Visible = false,
-	}, parent)
+local function buildGoldRow(row: any)
 	local amounts = Config.Gold.GiveAmounts
 	for index, amount in amounts do
-		Greybox.button(`Give{amount}`, Text.Panel.GiveGold:format(amount), function()
+		local button = Hud.clone(row.GiveTemplate, `Give{amount}`, row)
+		button.Position = UDim2.fromScale((index - 1) / #amounts, 0)
+		button.Size = UDim2.new(1 / #amounts, -GIVE_GAP, 1, 0)
+		Hud.setText(button, Text.Panel.GiveGold:format(amount))
+		Hud.onClick(button, function()
 			if source and source.Target:IsA("Player") then
 				InventoryClient.request("GiveGold", { Target = source.Target, Amount = amount })
 			end
-		end, {
-			Position = UDim2.fromScale((index - 1) / #amounts, 0),
-			Size = UDim2.new(1 / #amounts, -4, 1, 0),
-			BackgroundColor3 = Greybox.Colors.Primary,
-		}, frame)
+		end)
 	end
-	return frame
 end
 
-local function build()
-	local gui = Greybox.screen("InventoryPanel", { DisplayOrder = 6 })
-	panel = Greybox.frame("Panel", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.46),
-		Visible = false,
-		Active = true,
-	}, gui)
-
-	sourceSection = buildSection("Source", "", function(resource)
+local function bindHud()
+	panel = Hud.find(Hud.screen("InventoryPanel"), "Panel")
+	sourceSection = bindSection("Source", "", function(resource)
 		if source and source.CanTake then
 			transfer(true, resource)
 		end
 	end, function()
 		transfer(true)
 	end)
-	goldRow = buildGoldRow(sourceSection.Frame)
-	bagSection = buildSection("Backpack", Text.Panel.Backpack, function(resource)
+	buildGoldRow(sourceSection.Frame.GoldRow)
+	bagSection = bindSection("Backpack", Text.Panel.Backpack, function(resource)
 		if source then
 			if source.CanStore then
 				transfer(false, resource)
@@ -336,21 +289,12 @@ local function build()
 	end, function()
 		transfer(false)
 	end)
-	Greybox.button("CloseButton", "X", close, {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, 4, 0, -6),
-		Size = UDim2.fromOffset(44, 44),
-		ZIndex = 5,
-	}, panel)
-	gui.Parent = player:WaitForChild("PlayerGui")
+	bagSection.Frame.Hint.Text = Text.Panel.EatHint
+	Hud.onClick(panel.CloseButton, close)
 end
 
 function InventoryPanelController:Start()
-	build()
-	local camera = Workspace.CurrentCamera
-	if camera then
-		camera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
-	end
+	bindHud()
 	player.AttributeChanged:Connect(render)
 	ProximityPromptService.PromptTriggered:Connect(onPrompt)
 	GameInput.onPressed("ToggleBag", toggleBackpack)

@@ -1,31 +1,37 @@
 --!strict
 -- Penggambar peta 2D dari ReplicatedStorage.MapMarkers; dipakai minimap & map penuh.
--- Utara (-Z dunia) selalu di atas, timur (+X) di kanan. GREYBOX (Design Backlog GM-11).
+-- Utara (-Z dunia) selalu di atas, timur (+X) di kanan. Ukuran penanda dalam piksel kanvas.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
+local Icons = require(script.Parent.Icons)
 
-local LIT_COLOR = Color3.fromRGB(255, 190, 70)
-local TREASURE_COLOR = Color3.fromRGB(230, 60, 50)
-local DUG_COLOR = Color3.fromRGB(150, 140, 130)
-local SELF_COLOR = Color3.new(1, 1, 1)
-local CREW_COLOR = Color3.fromRGB(120, 220, 255)
-local MARK_COLOR = Color3.fromRGB(110, 240, 190)
-local ALLY_COLOR = Color3.fromRGB(80, 170, 200)
+local LIT_COLOR = Color3.fromHex("e0a21f")
+local UNLIT_COLOR = Color3.fromHex("5a3a1a")
+local TREASURE_COLOR = Color3.fromHex("a3201a")
+local DUG_COLOR = Color3.fromHex("8f8272")
+local SELF_COLOR = Color3.fromHex("fff3d6")
+local CREW_COLOR = Color3.fromHex("ffd34d")
+local OUTLINE_COLOR = Color3.fromHex("2b1a0d")
+local ALLY_TINT = Color3.fromHex("9fd3e6") -- kapal sekutu: gambar kapal yang sama, kebiruan
 local ALLY_TAG = "AllyShip"
-local SHIP_COLOR = Color3.fromRGB(190, 130, 80)
+local SHIP_SIZE = 26
+local ALLY_SIZE = 20
+local MARK_SIZE = 16
+local TREASURE_SIZE = 22
+local PLAYER_SIZE = 14
+local FONT = Font.new("rbxasset://fonts/families/Merriweather.json", Enum.FontWeight.Heavy)
 
 export type MapView = {
 	render: (self: MapView, center: Vector3, scale: number, options: RenderOptions) -> (),
 	_canvas: GuiObject,
 	_markers: { [Instance]: GuiObject },
 	_players: { [Player]: TextLabel },
-	_allies: { [Instance]: Frame },
-	_ship: Frame,
+	_allies: { [Instance]: ImageLabel },
+	_ship: ImageLabel,
 	_shipCFrame: CFrame?,
 }
 
@@ -37,6 +43,24 @@ export type RenderOptions = {
 local MapView = {}
 MapView.__index = MapView
 
+local function centered(object: GuiObject, name: string, size: number, zIndex: number, parent: Instance)
+	object.Name = name
+	object.AnchorPoint = Vector2.new(0.5, 0.5)
+	object.Size = UDim2.fromOffset(size, size)
+	object.BackgroundTransparency = 1
+	object.BorderSizePixel = 0
+	object.ZIndex = zIndex
+	object.Parent = parent
+end
+
+local function outline(parent: Instance, name: string, color: Color3, thickness: number)
+	local stroke = Instance.new("UIStroke")
+	stroke.Name = name
+	stroke.Color = color
+	stroke.Thickness = thickness
+	stroke.Parent = parent
+end
+
 local function symbol(
 	name: string,
 	text: string,
@@ -45,14 +69,23 @@ local function symbol(
 	zIndex: number,
 	parent: Instance
 ): TextLabel
-	return Greybox.label(name, text, {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Size = UDim2.fromOffset(size, size),
-		Font = Enum.Font.GothamBlack,
-		TextColor3 = color,
-		TextStrokeTransparency = 0.3,
-		ZIndex = zIndex,
-	}, parent)
+	local label = Instance.new("TextLabel")
+	label.Text = text
+	label.TextSize = size
+	label.FontFace = FONT
+	label.TextColor3 = color
+	outline(label, "Outline", OUTLINE_COLOR, 1.5)
+	centered(label, name, size, zIndex, parent)
+	return label
+end
+
+local function shipIcon(name: string, size: number, tint: Color3, parent: Instance): ImageLabel
+	local image = Instance.new("ImageLabel")
+	image.Image = Icons.image("ShipArrow")
+	image.ImageColor3 = tint
+	image.ScaleType = Enum.ScaleType.Fit
+	centered(image, name, size, 4, parent)
+	return image
 end
 
 -- Sudut GUI (searah jarum jam dari atas) untuk arah hadap dunia.
@@ -62,16 +95,8 @@ local function headingOf(cframe: CFrame): number
 end
 
 function MapView.new(canvas: GuiObject): MapView
-	local ship = Greybox.frame("Ship", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Size = UDim2.fromOffset(8, 16),
-		BackgroundColor3 = SHIP_COLOR,
-		ZIndex = 4,
-		Visible = false,
-	}, canvas)
-	local stroke = Instance.new("UIStroke")
-	stroke.Color = Color3.new(1, 1, 1)
-	stroke.Parent = ship
+	local ship = shipIcon("Ship", SHIP_SIZE, Color3.new(1, 1, 1), canvas)
+	ship.Visible = false
 
 	return setmetatable({
 		_canvas = canvas,
@@ -85,18 +110,25 @@ end
 
 local function createMarker(marker: Instance, canvas: GuiObject): GuiObject
 	if marker:GetAttribute("Kind") == "Treasure" then
-		return symbol("Treasure", "X", 24, TREASURE_COLOR, 5, canvas)
+		return symbol("Treasure", "X", TREASURE_SIZE, TREASURE_COLOR, 5, canvas)
 	elseif marker:GetAttribute("Kind") == "Mark" then
-		return symbol("Mark", "◎", 28, MARK_COLOR, 6, canvas) -- tujuan kapal (Captain's Wheel)
+		-- Tujuan kapal (Captain's Wheel): lingkaran merah.
+		local mark = Instance.new("Frame")
+		centered(mark, "Mark", MARK_SIZE, 6, canvas)
+		local round = Instance.new("UICorner")
+		round.CornerRadius = UDim.new(0.5, 0)
+		round.Parent = mark
+		outline(mark, "Outline", TREASURE_COLOR, 3.5)
+		return mark
 	end
-	local island = Greybox.frame("Island", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		BackgroundColor3 = marker:GetAttribute("Color"),
-		ZIndex = 2,
-	}, canvas)
-	local stroke = Instance.new("UIStroke")
-	stroke.Name = "BeaconRing"
-	stroke.Parent = island
+	local island = Instance.new("Frame")
+	centered(island, "Island", 0, 2, canvas)
+	island.BackgroundTransparency = 0
+	island.BackgroundColor3 = marker:GetAttribute("Color") :: Color3
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0.35, 0)
+	corner.Parent = island
+	outline(island, "BeaconRing", UNLIT_COLOR, 1)
 	return island
 end
 
@@ -112,7 +144,7 @@ local function styleMarker(marker: Instance, object: GuiObject, scale: number, m
 	object.Rotation = -math.deg(marker:GetAttribute("Yaw") :: number)
 	local ring = object:FindFirstChild("BeaconRing") :: UIStroke
 	local lit = marker:GetAttribute("Lit") == true
-	ring.Color = if lit then LIT_COLOR else Color3.fromRGB(60, 60, 60)
+	ring.Color = if lit then LIT_COLOR else UNLIT_COLOR
 	ring.Thickness = if lit then 3 else 1
 end
 
@@ -147,7 +179,7 @@ function MapView.render(self: MapView, center: Vector3, scale: number, options: 
 				styleMarker(marker, object, scale, options.MinIslandSize or 0)
 				local point = toCanvas(position)
 				local pin = options.PinRadius
-				if pin and object:IsA("TextLabel") and point.Magnitude > pin then
+				if pin and marker:GetAttribute("Size") == nil and point.Magnitude > pin then
 					object.Visible = marker:GetAttribute("Dug") ~= true
 					point = point.Unit * pin
 				else
@@ -180,12 +212,7 @@ function MapView.render(self: MapView, center: Vector3, scale: number, options: 
 		if hull and model.Parent then
 			local object = self._allies[model]
 			if not object then
-				object = Greybox.frame("Ally", {
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					Size = UDim2.fromOffset(7, 13),
-					BackgroundColor3 = ALLY_COLOR,
-					ZIndex = 4,
-				}, self._canvas)
+				object = shipIcon("Ally", ALLY_SIZE, ALLY_TINT, self._canvas)
 				self._allies[model] = object
 			end
 			object.Rotation = headingOf(hull.CFrame)
@@ -207,7 +234,7 @@ function MapView.render(self: MapView, center: Vector3, scale: number, options: 
 			if not object then
 				local isSelf = player == Players.LocalPlayer
 				local color = if isSelf then SELF_COLOR else CREW_COLOR
-				object = symbol("Player", "▲", 16, color, if isSelf then 7 else 6, self._canvas)
+				object = symbol("Player", "▲", PLAYER_SIZE, color, if isSelf then 7 else 6, self._canvas)
 				self._players[player] = object
 			end
 			object.Visible = true

@@ -5,6 +5,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-27 — Sailor's Rest & Smuggler's Den Bermodel & Terpasang di Main Game (Rev 1)
+- **Tipe:** model 3D + Config + kode kecil, menunggu penilaian user (baru: `Island{SailorsRest,SmugglersDen}.{blend,glb}`, `Plans/{SailorsRest,SmugglersDen}Bulge`, `source/{island_extra_SailorsRest,island_extra_SmugglersDen,sailors_bow,mason_kit}.py`; diubah: `generators/Island.luau`, `IslandPlansConfig`, `IslandLayout`, `SailorsRestPlan`, `body_check.py`). ID aset: [[Asset_Pipeline]].
+- **Isi:** 99.887 segitiga / 175 mesh dan 125.182 / 181. Tugu Sailor's Rest dibuat ulang jadi haluan kapal tegak; nisan = jangkar, kemudi, patung haluan.
+- **Perbaikan sesudah dipasang:** (1) penghalang tak terlihat menutup tepi selatan puncak Sailor's Rest, sekarang hanya setinggi bibir tebing (`NoStand.Flush`); (2) celah batu Smuggler's Den tempat badan masuk ke tebing ditutup.
+- **Teruji (Blender):** 0 permukaan bertumpuk, pemeriksa lubang lolos. **Teruji (Play 1 pemain, PC, 60 fps):** semua titik terjangkau & pas dengan lantai (66 & 67), turun dari puncak ke selatan. **Sisa:** `body_check` Smuggler's Den 400 sentuhan & 206 kaki terbenam (umumnya 1–2 stud). **Belum:** Save Place, HP, kapal bersandar, 2+ pemain, misi & side quest.
+
 ## 2026-12-27 — Layout Polos Sailor's Rest & Smuggler's Den Terpasang di Main Game
 - **Tipe:** denah + Config, tanpa model (baru: `Plans/{SailorsRest,SmugglersDen}Plan`, `tools/{island_sailors_rest,island_smugglers_den,plan_shot}.py`; diubah: `IslandPlansConfig`, `WorldConfig`, `IslandContentConfig`, `Server/Design`).
 - **Keputusan user:** kedua ide disetujui & dikerjakan paralel; atmosfer gelap mencekam Sailor's Rest dicatat sebagai pilihan nanti. Rincian: [[World_and_Enemies]] 2.
@@ -35,9 +41,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Rev 3 (user: "polos aja", jangan seperti habis perang, "cukup kayu merah", banteng di d3 juga):** lambung kayu merah; semua tambalan, jangkar, kait, papan penyeberangan, sobekan & jelaga layar, sayap, dan bendera rampasan dibuang; d3 berkepala banteng. Cek ulang: 0 permukaan bertumpuk, keempatnya tampil benar di Play. **Disetujui user.**
 - **Isi *(AI)*:** 16,3 / 21,3 / 29,2 / 35,1 ribu segitiga; HP & meriam sama dengan faksi lain, tetapi paling cepat dan menembak dari jarak terjauh. Brigantine muncul mulai Layer 3, Galleon Layer 4, Man o' War hanya lewat panel DEV. `PirateSloop` & `RaiderSloop` greybox diganti model; `RaiderSloop` meminjam cetakan lewat bidang Config baru `Model`, damage 1 × 35 → 2 × 18.
 - **Teruji (Blender):** 0 permukaan bertumpuk; pemeriksa lubang lolos; 8 kapal Skeleton & Drowned keluar identik byte demi byte. **Teruji (Play 1 pemain, Easy):** keempatnya mengapung, mengejar sesuai kecepatan Config, dan tenggelam bersih; salvo Brigantine + Galleon menurunkan HP kapal pemain 1.192 → 302 dalam ±40 detik; Raider Sloop muncul bermodel. **Belum:** wave penuh, Layer 4 di laut, pertempuran dengan meriam pemain, HP, 2+ pemain.
-
-## 2026-12-26 — Kapal Drowned d1–d4 Bermodel & Terpasang di Main Game (Rev 1)
-- **Tipe:** model 3D + Config (baru: `DrownedShip_d1..d4.{blend,glb}`, `source/drowned_ship{,_kit,_tex}.py`, `source/enemy_ship_finish.py`, `textures_drowned_ship/`; diubah: `EnemiesConfig`, `generators/EnemyShips.luau`, `source/{enemy_ship_luau,skeleton_ship,skeleton_ship_kit}.py`; ganti nama: `skeleton_ship_preview.py` → `enemy_ship_preview.py`). ID aset: [[Asset_Pipeline]].
-- **Keputusan user:** sketsa & model rev 1 disetujui, dipasang. Rincian: [[World_and_Enemies]] 4.3.
-- **Isi *(AI)*:** 19,6 / 29,0 / 35,1 / 45,7 ribu segitiga, ukuran, HP, & jumlah meriam sama dengan Skeleton; sedikit lebih cepat, menembak dari jarak menengah. Muncul di Layer 2–4 bersama Skeleton (d3 mulai Layer 4, d4 hanya lewat panel DEV).
-- **Teruji (Blender):** 0 permukaan bertumpuk; pemeriksa lubang lolos; keempat kapal Skeleton keluar identik byte demi byte setelah kit dibagi. **Sisa:** celah sempit di pagar buritan d4, juga ada di Skeleton d4 ([[System_Notes]] 7.1). **Teruji (Play 1 pemain, Easy):** keempatnya mengapung, mengejar, dan tenggelam; 54 dari 56 peluru salvo mengenai kapal pemain; Layer 2–3 terisi d1 & d2. **Belum:** kemunculan di Layer 4 (Easy hanya 3 layer), pertempuran dengan meriam pemain, HP, 2+ pemain.

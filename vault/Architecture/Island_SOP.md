@@ -113,6 +113,8 @@ Pembanding: Fortress 200 × 200. Pelat tepi air menjorok paling jauh ±20 stud d
 - *(AI)* Bereskan `check()` denah dulu (±4 detik, tanpa Blender), baru membuka Blender. Lihat gambar gabungan, bukan satu per satu.
 
 ### 4.2 Jebakan dari Raider Outpost (2026-12-24)
+- **Batu di jalur lompat turun:** penghalang puncak batu (`NoStand`, 40 stud) menutup seluruh tepi tebing. Daftarkan di `NoStand.Flush` (`IslandPlansConfig`) supaya penghalangnya hanya setinggi bibir teras (Sailor's Rest).
+- **`tulis` di `body_check.py` menimpa `SmugglersDenBulge`:** satu baloknya ditinggikan dengan tangan (celah batu di `(-67,5; 55,6)`).
 - **`Tone` baru wajib ada di warna tema pulau itu** (`IslandPlansConfig.IslandTones`). Satu saja yang hilang menghentikan pembuatan **seluruh peta**, dan `check()` tidak menangkapnya: buka di Play sebelum push.
 - **Pagar rapat ke bibir teras** (menutup sampai `0,1` di luarnya), supaya tidak ada strip sempit di belakangnya.
 - **Bangunan yang dimasuki:** dinding & atap jangan masuk `Core.Hidden`, langit-langit mesh di bawah inti atap (`RampDrop` 1,2), dan beri lampu lewat `LIGHTS` di `generators/Island.luau`.

@@ -1,4 +1,5 @@
 --!strict
+-- Angka & teks quest pulau, satu berkas per tipe untuk Tipe 1 (Tier1) dan satu per pulau untuk Tipe 2 & 3. Mesinnya: Services/IslandQuestService +
 -- Quests/QuestContext; alurnya: satu modul per pulau di Server/Quests. Pulau yang terdaftar di `Islands` memakai susunan musuh `Groups`
 -- di sini, bukan IslandContentConfig. Semua angka *(AI)*, belum dinilai user.
 
@@ -15,6 +16,7 @@ export type IslandQuest = {
 	[string]: any, -- angka khusus pulau itu
 }
 
+local Tier1 = require(script.Tier1) :: any
 
 return {
 	Shared = {
@@ -57,6 +59,12 @@ return {
 		},
 	},
 	Islands = {
+		T1_Palms = Tier1.T1_Palms,
+		T1_AmberMeadow = Tier1.T1_AmberMeadow,
+		T1_MossyHollow = Tier1.T1_MossyHollow,
+		T1_MistyPines = Tier1.T1_MistyPines,
+		T1_OldCampsite = Tier1.T1_OldCampsite,
+		T1_VerdantGorge = Tier1.T1_VerdantGorge,
 		T3_TimberfallChute = require(script.TimberfallChute) :: any,
 		T3_FloodgateValley = require(script.FloodgateValley) :: any,
 		T3_PinewatchFort = require(script.PinewatchFort) :: any,

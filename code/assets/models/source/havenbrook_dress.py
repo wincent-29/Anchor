@@ -7,6 +7,7 @@ if 'BL' not in globals() and 'KIND' not in globals():
     A_=sys.argv[sys.argv.index('--')+1:];KIND=A_[3];CHECK_='check' in A_;SRC_=open(f'{A_[1]}/island_model.py',encoding='utf8').read()
     sys.argv=sys.argv[:sys.argv.index('--')+1]+A_[:3]+['DS2_Havenbrook','Havenbrook'];ALONE=True;exec(SRC_[:SRC_.index('# ---------- susun ----------')])
 else:ALONE=False
+JAG=.11
 def hole(i,x0,x1,big=False):
     """Lubang atap rumah ke-i: keep(s, x, t) = genting masih ada. Sama di kedua wujud: yang bolong di Ruin itulah yang ditambal di Rebuilt."""
     r=random.Random(i*13+2);w=x1-x0;c=(x0+x1)/2;f=1 if i%2 else -1;m=i%6 if not big else 9
@@ -18,13 +19,20 @@ def hole(i,x0,x1,big=False):
         q=math.floor(x/COL);j=J.setdefault((s,q),r.uniform(-.16,.16) if False else (math.sin(q*7.3+i*3.1+s)*.17))
         return not any(s==e and ((x-a)/rx)**2+((t-b)/rt)**2<1+j*2.2 for e,a,b,rx,rt in H)
     return keep
-def rafters(k,p,keep,seed=0,step=2.9):   # rangka atap: balok bubungan, kasau tiap 2,9 stud; sebagian patah di dalam lubang
-    r=random.Random(seed);o,X,Z_=p['o'],p['X'],p['Z'];c=o+UP*p['yr'];x0,x1,h0,h1=p['x0'],p['x1'],p.get('h0',0),p.get('h1',0);k.beam(c+X*(x0+h0+.5)-UP*.75,c+X*(x1-h1-.5)-UP*.75,.6,1.0,5,'Wood')
+def bar(k,a,b,t,h,band,w):   # kasau murah: balok persegi tanpa bevel; w = arah lebarnya
+    D_=(b-a).normalized();w=(w-D_*w.dot(D_)).normalized();u=D_.cross(w);L=(b-a).length;P=[(-1,-1),(1,-1),(1,1),(-1,1)];E_=[[q+w*x*t/2+u*y*h/2 for x,y in P] for q in(a,b)]
+    for i in range(4):j=(i+1)%4;F=[E_[0][i],E_[0][j],E_[1][j],E_[1][i]];k.face('Wood',F,[k.uv('Wood',*q,band) for q in((0,.1),(0,.9),(L,.9),(L,.1))],sum(F,V())/4-(a+b)/2)
+    for q,F in((-1,E_[0]),(1,E_[1])):k.face('Wood',F,[k.uv('Wood',x*.2,.5+.3*y,band) for x,y in P],D_*q)
+def chip(k,c,U,N,h,g):   # batu terkuak di dinding: muka depan & empat sisi, tanpa punggung
+    D_=N.cross(U).normalized();P=[(-1,-1),(1,-1),(1,1),(-1,1)];F,B=[[c+U*x*(h[0]-e)+D_*y*(h[1]-e)+N*z for x,y in P] for z,e in((h[2],.07),(-h[2],0))];quad(k,g,F,N)
+    for i in range(4):j=(i+1)%4;Q=[F[i],F[j],B[j],B[i]];quad(k,g,Q,sum(Q,V())/4-c)
+def rafters(k,p,keep,seed=0,step=4.0):   # rangka atap: balok bubungan, kasau tiap 4 stud; sebagian patah di dalam lubang
+    r=random.Random(seed);o,X,Z_=p['o'],p['X'],p['Z'];c=o+UP*p['yr'];x0,x1,h0,h1=p['x0'],p['x1'],p.get('h0',0),p.get('h1',0);bar(k,c+X*(x0+h0+.5)-UP*.75,c+X*(x1-h1-.5)-UP*.75,.6,1.0,5,Z_)
     def one(at,x,s,t0,brk):
         t1=.985
         gone=[t for t in(.1,.25,.4,.55,.7,.85) if t>t0 and not keep(s,x,t)]
         if gone and brk:t1=min(gone)+r.uniform(.05,.25)
-        if t1-t0>.12:k.beam(at(t0+.02),at(t1),.5,.5,6 if gone and r.random()<.6 else 5,'Wood',w=X if abs(s)==1 else Z_)
+        if t1-t0>.12 and any(not keep(s,x+e,t) for e in(-1.6,0,1.6) for t in(.1,.25,.4,.55,.7,.85) if t>t0):bar(k,at(t0+.02),at(t1),.5,.5,6 if gone and r.random()<.6 else 5,X if abs(s)==1 else Z_)   # hanya yang tampak dari lubang
     n=max(3,round((x1-x0-1.6)/step))
     for s,z,ye in((-1,p['z0'],p['y0']),(1,p['z1'],p['y1'])):
         dn=Z_*s*z+UP*(ye-p['yr']);N=X.cross(dn).normalized();N=N if N.y>0 else -N
@@ -32,12 +40,22 @@ def rafters(k,p,keep,seed=0,step=2.9):   # rangka atap: balok bubungan, kasau ti
             x=x0+1.9+(x1-x0-3.8)*j/(n-1);t0=max(0,(x0+h0-x)/h0 if h0 else 0,(x-x1+h1)/h1 if h1 else 0);one(lambda t:c+X*x+dn*t-N*.36,x,s,t0,r.random()<.3)
         for t in(.36,.70):   # reng: tampak melintang di dalam lubang
             xs=[x0+1.5+(x1-x0-3)*j/12 for j in range(13)];xs=[x for x in xs if not keep(s,x,t)]
-            if len(xs)>1:k.beam(c+X*(min(xs)-.8)+dn*t-N*.02,c+X*(max(xs)+.8)+dn*t-N*.02,.4,.22,5,'Wood',w=dn)
+            if len(xs)>1:bar(k,c+X*(min(xs)-.8)+dn*t-N*.1,c+X*(max(xs)+.8)+dn*t-N*.1,.4,.22,5,dn)
     for s,x,h in((-1,x0,h0),(1,x1,h1)):
         if not h:continue
         dn=X*s*h+UP*(p['y0']-p['yr']);N=Z_.cross(dn).normalized();N=N if N.y>0 else -N;q=c+X*(x-s*h)
         for z in(-.5,0,.5):one(lambda t:q+Z_*z*p['z1']+dn*t-N*.36,z*p['z1'],2*s,abs(z),False)
-        for z in(-p['z0'],p['z1']):k.beam(q-UP*.55,c+X*x+Z_*z+UP*(p['y0']-p['yr']-.45),.55,.6,5,'Wood')
+        for z in(-p['z0'],p['z1']):bar(k,q-UP*.55,c+X*x+Z_*z+UP*(p['y0']-p['yr']-.45),.55,.6,5,X)
+class Kosong:   # menerima gambar shell() tanpa membuat mesh; yang dipakai hanya garis puncak dindingnya
+    def __init__(s):s.r=random.Random(1)
+    def __getattr__(s,n):return lambda *a,**k:(0,0)
+def seal():   # bilah plester menutup celah antara puncak dinding dan sisi bawah atap
+    k=ks('Seal')
+    for s in spec():
+        for (ri,nx,nz),(c,N,A,L,T) in shell(Kosong(),s).items():
+            for (u0,y0),(u1,y1) in zip(T,T[1:]):
+                P=[c+A*u0+UP*(y0-.12),c+A*u1+UP*(y1-.12),c+A*u1+UP*(y1+.47),c+A*u0+UP*(y0+.47)]
+                quad(k,s['wall'],[p-N*.22 for p in P],N);quad(k,s['wall'],[p-N*.32 for p in P],-N)
 def jobs():   # semua atap: (kunci, bahan, bidang, keep)
     J=[]
     for s in spec():
@@ -59,38 +77,47 @@ def belfry(k,ruin):
             for e in(-1,1):
                 if not(keep(0 if e<0 else 2,a*hw*.5,.5) and keep(1 if a>0 else 3,e*hd*.5,.5)):k.beam(c+UP*(rise+.5),c+X*a*hw+Z_*e*hd+UP*.55,.9,.5,2,'Hull',w=UP,ch=.1)
     for a in(-1,1):
-        for e in(-1,1):k.beam(c+UP*(rise-.8),c+X*a*(hw-.4)+Z_*e*(hd-.4)-UP*.25,.6,.7,5,'Wood')
+        for e in(-1,1):bar(k,c+UP*(rise-.8),c+X*a*(hw-.4)+Z_*e*(hd-.4)-UP*.25,.6,.7,5,X)
     for j,(N,A) in enumerate(SIDES(X,Z_)):
-        for u in(-.45,0,.45):k.beam(c+UP*(rise*(1-abs(u)*1.05)-.7)+N*hw*abs(u)*1.02+A*u*hw,c+N*(hw-.3)+A*u*hw-UP*.3,.45,.45,6 if u else 5,'Wood',w=A)
+        for u in(-.45,0,.45):bar(k,c+UP*(rise*(1-abs(u)*1.05)-.7)+N*hw*abs(u)*1.02+A*u*hw,c+N*(hw-.3)+A*u*hw-UP*.3,.45,.45,6 if u else 5,A)
+def duduk(c,N,A,w,h,off,gap):   # jarak dari titik dinding supaya duduk tepat di atas apa pun yang menonjol di situ (kaki batu, lis)
+    z_=[]
+    for x_ in range(-4,5) if BASE_ else ():
+        for y_ in range(-4,7):
+            if x_*x_+y_*y_>30:continue
+            q_=c+A*x_*w*.14+UP*y_*h*.13;h_=BASE_.ray_cast(q_+N*.42,-N,.9)
+            if h_[0] is not None and h_[1].dot(N)>.9:z_.append((h_[0]-c).dot(N))
+    return max(z_)+gap if z_ else off
 def damage():   # bekas ledakan di dinding: jelaga pecah, lubang plester, batu yang terkuak
     k=ks('Blast');r=random.Random(4)
     for i,(c,N,A,w,h,b) in enumerate(scars()):
         plank=b['Name']=='HouseWall' and SPEC_[id(b)]['wall']=='Hull';off=.42 if plank else .13;w,h=max(w,4.2),max(h,3.6);wall=b['Name'].startswith('Wall')
-        n=13;big=1.22 if wall else 1.;w*=big;h*=big;S_=[r.uniform(.84,1.10) for _ in range(n)];ph=r.uniform(0,1);tilt=r.uniform(-.35,.35)   # jelaga naik ke atas seperti lidah api, plester lepas, inti gelap
+        n=11;big=1.22 if wall else 1.;w*=big;h*=big;S_=[r.uniform(.84,1.10) for _ in range(n)];ph=r.uniform(0,1);tilt=r.uniform(-.35,.35)   # jelaga naik ke atas seperti lidah api, plester lepas, inti gelap
         def star(R0,R1,off,up=0):return [c+N*off+(A*math.cos(6.2832*q/n+ph)*R0+UP*(math.sin(6.2832*q/n+ph)*R1*(1+up*max(0,math.sin(6.2832*q/n+ph)))))*S_[(q*5)%n if up else q]*(1.04 if q%2 else .95)+A*tilt*max(0,math.sin(6.2832*q/n+ph))*R1*up for q in range(n)]
         def patch(g,P,back):
             quad(k,g,P,N)
-            for p,q in zip(P,P[1:]+P[:1]):quad(k,g,[p,q,q-N*back,p-N*back],(p+q)/2-c)
-        top=b['Position'][1]+b['Size'][1]-c.y-(.6 if wall else 1.2);patch('Soot',[p-UP*max(0,p.y-c.y-top) for p in star(w*.60,h*.52,off,.55)],.05)
-        if not wall:patch('Stone' if not plank else 'Hull',star(w*.40,h*.38,off+.12),.12)
-        patch('Char',star(w*.29,h*.28,off+.24),.1)
-        for q in range(6 if wall else 5):   # batu / papan patah di tepi lubang
-            a=q*1.2566*(.83 if wall else 1)+r.uniform(-.45,.45);f_=r.uniform(.9,1.3);u,v=math.cos(a)*w*.27*f_,math.sin(a)*h*.26*f_
+            for p,q in zip(P,P[1:]+P[:1]) if back else ():quad(k,g,[p,q,q-N*back,p-N*back],(p+q)/2-c)
+        off=duduk(c,N,A,w,h,off,.115);bot=24.05-c.y if b['Name']=='TownHall' and c.y>23.4 else -99   # di balai: berhenti di atas lis batunya
+        top=b['Position'][1]+b['Size'][1]-c.y-(.6 if wall else 1.2);pj=lambda P:[p+UP*max(0,bot-(p.y-c.y)) for p in P];patch('Soot',pj([p-UP*max(0,p.y-c.y-top) for p in star(w*.60,h*.52,off,.55)]),.3 if off>.24 else 0)
+        if not wall:patch('Stone' if not plank else 'Hull',pj(star(w*.40,h*.38,off+.12)),.12)
+        patch('Char',pj(star(w*.29,h*.28,off+.24)),0)
+        for q in range(5 if wall else 4):   # batu / papan patah di tepi lubang
+            a=q*1.2566*(1 if wall else 1.25)+r.uniform(-.45,.45);f_=r.uniform(.9,1.3);u,v=math.cos(a)*w*.27*f_,max(math.sin(a)*h*.26*f_,bot+.5)
             if plank:k.box(c+A*u*1.1+UP*v+N*(off+.36),UP+A*r.uniform(-.2,.2),A,r.uniform(1.,1.9),.8,.26,r.choice((1,2,5)),'Hull',ch=.04)
-            else:brick(k,c+A*u+UP*v+N*(off+.16+.05*(q%3)),(A+UP*r.uniform(-.35,.35)).normalized(),N,(r.uniform(.45,1.0),r.uniform(.28,.5),.3),'Stone' if q%3 else 'StoneDark',True)
+            else:chip(k,c+A*u+UP*v+N*(off+.16+.05*(q%3)),(A+UP*r.uniform(-.35,.35)).normalized(),N,(r.uniform(.45,1.0),r.uniform(.28,.5),.3),'Stone' if q%3 else 'StoneDark')
 def ruin():
     k=ks('Roofs')
     for i,j,g,p,K_,s in jobs():gableroof(k,g,p,K_);rafters(k,p,K_,i*5+j)
-    R,_=hallroof();KH=hole(1,R['x0'],R['x1'],True);K1=lambda s,x,t:True if abs(s)==2 else KH(s,x,t);gableroof(k,'Slate',R,K1);rafters(k,R,K1,77,3.4);belfry(k,True);damage();r=random.Random(12);k=ks('Debris');n=0
+    R,_=hallroof();KH=hole(1,R['x0'],R['x1'],True);K1=lambda s,x,t:True if abs(s)==2 else KH(s,x,t);gableroof(k,'Slate',R,K1);rafters(k,R,K1,77);belfry(k,True);damage();r=random.Random(12);k=ks('Debris');n=0
     for b in RUINPLAN:
         if b['Name']!='Rubble':continue
         n+=1;p=V(b['Position']);y=max(floor(p.x,p.z),p.y+.25);p.y=y;s=b['Size'][0]/1.6;R_=rot(b.get('Yaw'));X=R_@V((1,0,0));Z_=R_@V((0,0,1))
         if n%3==1:
-            cobble(k,p,s*.52,s*.30,r,'Stone');cobble(k,p+X*s*.8,s*.3,s*.2,r,'Stone')
+            cobble(k,p,s*.52,s*.30,r,'Stone');n%4==1 and cobble(k,p+X*s*.8,s*.3,s*.2,r,'Stone')
         elif n%3==2:   # pecahan genting
-            for q in range(3):a=r.uniform(0,3);D_=V((math.cos(a),.12*(q-1),math.sin(a)));c=p+X*r.uniform(-1,1)*s*.6+Z_*r.uniform(-1,1)*s*.5+UP*(.16+.13*q);brick(k,c,D_,D_.cross(UP).normalized(),(.85,.11,.6),('Roof','RoofOld')[q%2],True)
+            for q in range(2):a=r.uniform(0,3);D_=V((math.cos(a),.12*(q-1),math.sin(a)));c=p+X*r.uniform(-1,1)*s*.6+Z_*r.uniform(-1,1)*s*.5+UP*(.16+.13*q);brick(k,c,D_,D_.cross(UP).normalized(),(.85,.11,.6),('Roof','RoofOld')[q%2],True)
         else:
-            k.beam(p-X*s*.9+UP*.15,p+X*s*.8+Z_*.4+UP*.75,.55,.5,6,'Wood');k.beam(p-X*s*.5-Z_*s*.4+UP*.2,p+X*s*.6+Z_*s*.5+UP*.3,.8,.26,5,'Hull')
+            bar(k,p-X*s*.9+UP*.15,p+X*s*.8+Z_*.4+UP*.75,.55,.5,6,Z_);bar(k,p-X*s*.5-Z_*s*.4+UP*.2,p+X*s*.6+Z_*s*.5+UP*.3,.8,.26,5,Z_)
     C_=[b for b in RUINPLAN if b['Name']=='Cart' and b['Size'][0]==5]
     for q,b in enumerate(C_):cart(k,b,q)
 def cart(k,b,i):   # gerobak terguling di atas sisinya, muatannya tumpah
@@ -100,18 +127,18 @@ def cart(k,b,i):   # gerobak terguling di atas sisinya, muatannya tumpah
         k.box(W(e*2.15,.9,0),Z_,Y,7.4,1.5,.3,2,'Hull',ch=.05);k.beam(W(e*1.6,-.35,-3.4),W(e*1.2,-.1,-8.2),.42,.42,5,'Wood')
     k.box(W(0,.9,3.6),X,Y,4.2,1.5,.3,1,'Hull',ch=.05);k.beam(W(-2.9,-.6,.8),W(2.9,-.6,.8),.5,.5,5,'Wood')
     for e in(-1,1):
-        m=10;c=W(e*2.75,-.6,.8);P=[(Y*math.cos(6.2832*j/m)+Z_*math.sin(6.2832*j/m)) for j in range(m)]
-        for j in range(m):k.beam(c+P[j]*1.85,c+P[(j+1)%m]*1.85,.42,.36,5,'Wood',w=X)
+        m=8;c=W(e*2.75,-.6,.8);P=[(Y*math.cos(6.2832*j/m)+Z_*math.sin(6.2832*j/m)) for j in range(m)]
+        for j in range(m):k.beam(c+P[j]*1.85,c+P[(j+1)%m]*1.85,(.42,.66)[j%2],.36,5,'Wood',w=X)
         for j in range(0,m//2,1):
             if j%2==0:k.beam(c-P[j]*1.8,c+P[j]*1.8,.3,.22+.05*j,6,'Wood',w=X)
         k.box(c,X,Y,.7,.7,.7,6,'Wood',ch=.1)
     r=random.Random(i);D_=X*(-s);D_.y=0;D_=D_.normalized()
-    for q in range(4):c=V((p.x,0,p.z))+D_*r.uniform(-4.6,-2.6)+Z_*r.uniform(-3,3);c.y=max(floor(c.x,c.z),.8);k.box(c+UP*.42,(R_@V((1,0,0))),R_@V((0,0,1)),r.uniform(1.2,1.7),1.0,.95,(CREAM,OCHRE)[q%2],'Canvas',ch=.28)
+    for q in range(2):c=V((p.x,0,p.z))+D_*r.uniform(-4.6,-2.6)+Z_*r.uniform(-3,3);c.y=max(floor(c.x,c.z),.8);k.box(c+UP*.42,(R_@V((1,0,0))),R_@V((0,0,1)),r.uniform(1.2,1.7),1.0,.95,(CREAM,OCHRE)[q%2],'Canvas',ch=.28)
 def boards(k,c,N,A,w,h,off,r,style):   # papan tambalan dipaku melintang
     n=max(3,round(h/1.15))
-    for q in range(n):y=((q+.5)/n-.5)*h;t=r.uniform(-.05,.05);D_=(A+UP*t).normalized();k.box(c+UP*y+A*r.uniform(-.3,.3)+N*(off+.16+.04*(q%2)),D_,UP,w*r.uniform(.92,1.12),h/n-.07,.3,r.choice((1,2,2,3,7)),'Hull',ch=.05)
-    for e in(-1,1)[:1 if style else 2]:k.box(c+A*e*w*.32+N*(off+.48),UP,A,h+.5,.7,.28,5,'Hull',ch=.04)
-    if style:k.beam(c-A*w*.42-UP*h*.4+N*(off+.5),c+A*w*.42+UP*h*.4+N*(off+.5),.7,.26,5,'Hull',w=UP)
+    for q in range(n):y=((q+.5)/n-.5)*h;t=r.uniform(-.05,.05);D_=(A+UP*t).normalized();k.box(c+UP*y+A*r.uniform(-.3,.3)+N*(off+.18+.12*(q%2)),D_,UP,w*r.uniform(.92,1.12),h/n-.07,.3,r.choice((1,2,2,3,7)),'Hull',ch=.05)
+    for e in(-1,1)[:1 if style else 2]:k.box(c+A*e*w*.32+N*(off+.62),UP,A,h+.5,.7,.28,5,'Hull',ch=.04)
+    if style:k.beam(c-A*w*.42-UP*h*.4+N*(off+.64),c+A*w*.42+UP*h*.4+N*(off+.64),.7,.26,5,'Hull',w=UP)
 def tarp(k,p,s,x,t0,t1,w,band):   # terpal diikat di atas genting
     f=lambda u,t,h:onroof(p,s,x+u,t,h)[0];_,D_,N=onroof(p,s,x,t0,0);T=[t0+(t1-t0)*q/3 for q in range(4)]
     for a,b in zip(T,T[1:]):
@@ -129,7 +156,7 @@ def rebuilt():
     belfry(k,False);k=ks('Patches')
     for i,(c,N,A,w,h,b) in enumerate(scars()):
         plank=b['Name']=='HouseWall' and SPEC_[id(b)]['wall']=='Hull';off=.42 if plank else .08;w,h=max(w,4.2),max(h,3.6)
-        boards(k,c,N,A,w*.92,h*.86,off,r,i%2)
+        off=duduk(c,N,A,w*.8,h*.8,off,.0);boards(k,c,N,A,w*.92,h*.86,off,r,i%2)
     scaffold();stalls();lines()
 def scaffold():
     k=ks('Works')
@@ -176,14 +203,18 @@ def lines():   # jemuran & umbul-umbul di antara rumah, di atas kepala
                 w,h=r.uniform(1.2,1.9),r.uniform(1.8,2.6);flat(k,[c-D_*w/2,c+D_*w/2,c+D_*w/2-UP*h,c-D_*w/2-UP*h],r.choice((CREAM,CREAM,BLUE,RED,OCHRE)),S_)
             else:
                 for e in(-1,1):k.face('Canvas',[c-D_*.7+S_*e*.06,c+D_*.7+S_*e*.06,c-UP*1.7+S_*e*.06],[cuv((RED,CREAM,BLUE,OCHRE)[m%4],0,.1),cuv((RED,CREAM,BLUE,OCHRE)[m%4],1.4,.1),cuv((RED,CREAM,BLUE,OCHRE)[m%4],.7,.8)],S_*e)
+BASE_=None
 def dress():
-    global SPEC_;SPEC_={id(s['b']):s for s in spec()};(ruin if KIND=='Ruin' else rebuilt)()
+    global SPEC_;SPEC_={id(s['b']):s for s in spec()};seal();(ruin if KIND=='Ruin' else rebuilt)()
 if ALONE:
     pair();base=[]
     with bpy.data.libraries.load(f'{OUT}/IslandHavenbrook.blend') as(a,b):b.objects=list(a.objects)
     for o in b.objects:
         if o.type=='MESH':bpy.context.scene.collection.objects.link(o);base.append(o)
-    old=set(base);dress()
+    V_,F_=[],[]
+    for o in base:n_=len(V_);V_+=[(q.x,q.z,-q.y) for q in(o.matrix_world@v.co for v in o.data.vertices)];F_+=[[n_+i for i in p.vertices] for p in o.data.polygons]
+    from mathutils.bvhtree import BVHTree as T_
+    BASE_=T_.FromPolygons(V_,F_);old=set(base);dress()
     for k in list(KS.values()):k.done()
     mine=[o for o in bpy.context.scene.objects if o.type=='MESH' and o not in old];tri_=lambda O:sum(tri(o) for o in O);print('WUJUD',KIND,tri_(mine),'segitiga',len(mine),'mesh sebelum disatukan')
     G={}
@@ -200,7 +231,9 @@ if ALONE:
             if len(T_)>1:bpy.ops.object.join()
             T_[0].name=T_[0].data.name=f'{KIND}{"BCD"[q-1] if q else ""}_{g}';out.append(T_[0]);q+=1
     bpy.context.view_layer.update();i_=SRC_.index("C=luau_config.load(CONF+'/IslandPlansConfig.luau')");exec(open(f'{AV[1]}/zfight.py',encoding='utf8').read());exec(SRC_[i_:SRC_.index("for f in globals().get('BUILT'",i_)])   # inti yang terlihat, sama dengan pulau dasar
-    g_=dict(globals());exec(open(f'{AV[1]}/znudge.py',encoding='utf8').read(),g_);g_['settle'](out,rounds=12,fixed=base);exec(open(f'{AV[1]}/zfinish.py',encoding='utf8').read(),g_);g_['finish'](out,base,boxes=BOX)
+    zfind0,own_=zfind,{o.name for o in base}|{q[0] for q in BOX}
+    def zfind(*a,**k):return [r for r in zfind0(*a,**k) if not(r[0] in own_ and r[1] in own_)]   # dasar lawan dasar sudah diperiksa sendiri; atap di atasnya hanya mengecoh hitungan "di luar benda"
+    g_=dict(globals());exec(open(f'{AV[1]}/znudge.py',encoding='utf8').read(),g_);g_['settle'](out,rounds=14,fixed=base);g_['settle'](out,rounds=6,fixed=base);exec(open(f'{AV[1]}/zfinish.py',encoding='utf8').read(),g_);g_['finish'](out,base,boxes=BOX)
     bad=zcheck(out+base,BOX,stop=False);exec(open(f'{AV[1]}/see_through.py',encoding='utf8').read());bad=see_through(out+base,BOX,sealed=[game_box('ruang',*q) for q in solid('HouseWall','TownHall','WallTower','WallOuter','WallInner')]) or bad
     I_=info(out);json.dump(I_,open(f'{SCR}/Havenbrook{KIND}.json','w'));print('WUJUD',KIND,sum(q['tris'] for q in I_.values()),len(I_),{a:b['tris'] for a,b in I_.items()});print('ACUAN',{a:b['center'] for a,b in I_.items()});print('BAHAN',sorted(G))
     if bad or CHECK_:sys.exit('PEMERIKSAAN '+('GAGAL' if bad else 'LOLOS'))

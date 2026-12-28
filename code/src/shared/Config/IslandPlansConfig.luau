@@ -218,6 +218,7 @@ return {
 		T3_TimberfallChute = require(script.Parent.Plans.TimberfallChuteBulge),
 		T3_FloodgateValley = require(script.Parent.Plans.FloodgateValleyBulge),
 		T3_PinewatchFort = require(script.Parent.Plans.PinewatchFortBulge),
+		DS2_Havenbrook = require(script.Parent.Plans.HavenbrookBulge),
 		DS3_RedtideHold = require(script.Parent.Plans.RedtideHoldBulge),
 	} :: { [string]: { { Size: Vector3, Position: Vector3, Yaw: number } } },
 	-- Garis pantainya untuk buih (Client/Shore/ShoreFoam): satu daftar per lingkaran.
@@ -228,6 +229,7 @@ return {
 		T3_FloodgateValley = require(script.Parent.Plans.FloodgateValleyCoast),
 		T3_PinewatchFort = require(script.Parent.Plans.PinewatchFortCoast),
 		DS1_SignalCove = require(script.Parent.Plans.SignalCoveCoast),
+		DS2_Havenbrook = require(script.Parent.Plans.HavenbrookCoast),
 		DS3_RedtideHold = require(script.Parent.Plans.RedtideHoldCoast),
 	} :: { [string]: { { { number } } } },
 	IslandTones = {
@@ -421,6 +423,13 @@ return {
 			CampLog = true,
 			FirePit = true,
 			CampFire = true, -- Signal Cove (source/island_extra_SignalCove.py)
+			-- Havenbrook (source/island_extra_Havenbrook.py)
+			WallOuter = true,
+			WallInner = true,
+			WallTower = true,
+			TownHall = true,
+			GateOuter = true,
+			GateInner = true,
 			-- Redtide Hold (source/island_extra_RedtideHold.py)
 			FortBase = true,
 			FortWall = true,

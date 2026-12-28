@@ -28,6 +28,7 @@ local ANCHOR_CENTERS = {
 	T3_FloodgateValley = Vector3.new(19.879, -0.59, -12.945),
 	T3_PinewatchFort = Vector3.new(-15.271, -0.59, -13.041),
 	DS1_SignalCove = Vector3.new(-3.722, -0.59, 0.463),
+	DS2_Havenbrook = Vector3.new(-13.79, -0.59, -11.419),
 	DS3_RedtideHold = Vector3.new(5.559, -0.59, -3.224),
 }
 
@@ -218,7 +219,32 @@ REDTIDE.Wood = { 91833775971644, 129307630817672, 93618611629057, Color3.fromRGB
 REDTIDE.Hull = { 115498328995728, 129307630817672, 93618611629057, Color3.fromRGB(158, 150, 143) }
 REDTIDE.Metal = { 83976892562476, 132283017273721, 89475162174147, Color3.fromRGB(133, 138, 148) }
 REDTIDE.Canvas = { 138852876533107, 89139362194766, 70922601298277, Color3.fromRGB(179, 179, 173) }
+-- Tropis Cerah + kota Havenbrook: plester krem / kuning / merah muda, genteng merah, atap balai biru
+local HAVENBROOK = {
+	Rock = { 100250709840703, 94969937811970, 114637141570340, Color3.fromRGB(255, 248, 234) },
+	RockDark = { 100250709840703, 94969937811970, 114637141570340, Color3.fromRGB(214, 208, 196) },
+	Grass = { 96724590523996, 108198770368489, 102565049097012 },
+	Sand = { 107473163571743, 85268349853635, 118798683037709 },
+	Bark = { 108308676190901, 75960553778234, 119303606450232 },
+	Wood = { 91833775971644, 129307630817672, 93618611629057, Color3.fromRGB(219, 209, 194) },
+	Hull = { 115498328995728, 129307630817672, 93618611629057, Color3.fromRGB(240, 232, 219) },
+	Metal = { 83976892562476, 132283017273721, 89475162174147 },
+	Canvas = { 138852876533107, 89139362194766, 70922601298277, Color3.fromRGB(247, 247, 247) },
+	Soil = { 107473163571743, 85268349853635, 118798683037709, Color3.fromRGB(214, 189, 153) },
+	Stone = { 117434601844679, 130460157238761, 76207623297561, Color3.fromRGB(255, 251, 242) },
+	StoneDark = { 117434601844679, 130460157238761, 76207623297561, Color3.fromRGB(214, 209, 199) },
+	Paving = { 105101285326581, 72140779757869, 90181298755941, Color3.fromRGB(255, 250, 237) },
+	Plaster = { 132706073220568, 118442746912471, 86030120682443 },
+	PlasterGold = { 132706073220568, 118442746912471, 86030120682443, Color3.fromRGB(255, 235, 184) },
+	PlasterRose = { 132706073220568, 118442746912471, 86030120682443, Color3.fromRGB(255, 219, 201) },
+	Roof = { 91113853084457, 77205758275555, 80437318584270 },
+	RoofOld = { 91113853084457, 77205758275555, 80437318584270, Color3.fromRGB(204, 230, 235) },
+	Slate = { 117434601844679, 130460157238761, 76207623297561, Color3.fromRGB(102, 168, 235) }, -- atap balai (wujud)
+	Soot = { 132706073220568, 118442746912471, 86030120682443, Color3.fromRGB(153, 138, 122) }, -- hanya Ruin
+	Char = { 132706073220568, 118442746912471, 86030120682443, Color3.fromRGB(61, 55, 51) }, -- hanya Ruin
+}
 local THEMES = {
+	DS2_Havenbrook = HAVENBROOK,
 	DS3_RedtideHold = REDTIDE,
 	DS1_SignalCove = SIGNAL_COVE,
 	T3_FloodgateValley = FLOODGATE,
@@ -251,6 +277,42 @@ local LIGHT = { Color = Color3.fromRGB(255, 175, 95), Range = 20, Brightness = 0
 local LIGHT_BRIGHTNESS = { DS3_RedtideHold = 1.1 } -- ruang menara luas & tertutup: 0,5 terlalu redup
 local SKELETON_BLUE = Color3.fromRGB(120, 175, 255) -- lentera musuh The Fog
 local LIGHTS = {
+	DS2_Havenbrook = {
+		{ 38.8, 7.4, -121.9 },
+		{ 159.9, 7.3, -14.8 },
+		{ 114.9, 7.4, 87.7 },
+		{ -62.6, 6.7, 116.4 },
+		{ -152.6, 7.3, 39.2 },
+		{ -104.1, 7.5, -95.6 },
+		{ 41.8, 7.5, -58.9 },
+		{ -45.8, 7.3, 57.1 },
+		{ -269.3, 14.6, -113.7 },
+		{ -56.2, 8.2, -32.6 },
+		{ -6.7, 19.8, 25.3 },
+		{ 4.5, 19.8, 25.9 },
+		{ -4.4, 19.4, -11 },
+		{ 6, 19.4, -10.5 },
+		{ -5.4, 11.5, -157.9 },
+		{ 5.4, 11.5, -157.9 },
+		{ 176, 12.4, 79.9 },
+		{ 169.2, 12.4, 88.3 },
+		{ -169.2, 11.6, 88.3 },
+		{ -176, 11.6, 79.9 },
+		{ 100.5, 11.6, -52.7 },
+		{ 106.8, 11.6, -43.9 },
+		{ 5.4, 11.5, 95.9 },
+		{ -5.4, 11.5, 95.9 },
+		{ -106.8, 12.2, -43.9 },
+		{ -100.5, 12.2, -52.7 },
+		{ 280.5, 7.7, 156.1 },
+		{ 306.9, 7.7, 157.7 },
+		{ 322.9, 7.7, 178.7 },
+		{ 336.9, 7.7, 173.7 },
+		{ -285.7, 7.7, 146.4 },
+		{ -301.7, 7.7, 167.4 },
+		{ -328.1, 7.7, 169 },
+		{ -331.7, 7.7, 183.4 },
+	},
 	DS3_RedtideHold = {
 		{ -90.2, 12.6, 12, 42 },
 		{ -29.8, 12.6, 12, 42 },
@@ -454,8 +516,17 @@ for material, maps in THEMES[PREFAB] or {} do
 end
 
 local kit = assert(workspace:FindFirstChild("IslandKit"), "Masukkan aset IslandKit ke Workspace dulu")
-local anchor = kit:FindFirstChild(ANCHOR, true) :: MeshPart
-local toIsland = CFrame.new(ANCHOR_CENTERS[PREFAB]) * FLIP * anchor.CFrame:Inverse()
+-- Wujud desa (World/IslandDress): "" = pulau dasar, "Ruin" / "Rebuilt" = hiasannya (source/havenbrook_dress.py), dirakit terpisah
+-- dari .glb masing-masing. Titik asalnya sama dengan pulau dasar; lampu hanya di pulau dasar.
+local FORM = ""
+local FORM_ANCHORS = {
+	DS2_Havenbrook_Ruin = { "Ruin_Wood", Vector3.new(0.339, 43.275, 0.03) },
+	DS2_Havenbrook_Rebuilt = { "Rebuilt_Hull", Vector3.new(0.251, 43.88, -0.145) },
+}
+local form = FORM_ANCHORS[`{PREFAB}_{FORM}`]
+local anchor = kit:FindFirstChild(if form then form[1] else ANCHOR, true) :: MeshPart
+local center = if form then form[2] else ANCHOR_CENTERS[PREFAB]
+local toIsland = CFrame.new(center) * FLIP * anchor.CFrame:Inverse()
 
 local function passive(part: BasePart)
 	part.Anchored = true
@@ -463,7 +534,7 @@ local function passive(part: BasePart)
 end
 
 local model = Instance.new("Model")
-model.Name = `Island_{PREFAB}`
+model.Name = if form then `Island_{PREFAB}_{FORM}` else `Island_{PREFAB}`
 local origin = Instance.new("Part")
 origin.Name = "Origin"
 origin.Size = Vector3.one * 0.2
@@ -511,7 +582,7 @@ for _, source in kit:GetDescendants() do
 	part.Parent = model
 end
 
-for index, spot in LIGHTS[PREFAB] or {} do
+for index, spot in if form then {} else LIGHTS[PREFAB] or {} do
 	local lamp = origin:Clone()
 	lamp.Name = `Lamp{index}`
 	lamp.CFrame = CFrame.new(spot[1], spot[2], spot[3])
@@ -564,4 +635,4 @@ if old then
 end
 model.Parent = ServerStorage.Assets
 kit:Destroy()
-ChangeHistoryService:SetWaypoint(`Pasang {PREFAB}`)
+ChangeHistoryService:SetWaypoint(`Pasang {model.Name}`)

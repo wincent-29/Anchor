@@ -14,7 +14,7 @@ EXTRA_SCALE.update(Soil=12.,Stone=16.,StoneDark=16.,Paving=16.,Roof=11.,RoofOld=
 TINT=dict(Rock=(1,.973,.918),RockDark=(.84,.816,.77),Grass=(1,1,1),Sand=(1,1,1),Wood=(.86,.82,.76),Hull=(.94,.91,.86),Canvas=(.97,.97,.97),Soil=(.84,.74,.60),Signal=(1.,.80,.30),Stone=(1,.985,.95),StoneDark=(.84,.82,.78),Paving=(1,.98,.93),Plaster=(1,1,1),PlasterGold=(1,.92,.72),PlasterRose=(1,.86,.79),Roof=(1,1,1),RoofOld=(.80,.90,.92),Slate=(.40,.66,.92),Soot=(.60,.54,.48),Char=(.24,.215,.20),Foliage=(1,1,1))
 THEMES[ID]=dict(Rock='Rock',tint=dict(TINT,RockDark=tuple(q**2.2 for q in TINT['RockDark'])))
 RIM=99.;CLIFF_FROM=99.;CLIFF_BUDGET=int(os.environ.get('BUDGET','11000'));CLIFF_VOXEL=.8;CLIFF_SEED=12;VINES=()
-exec(open(f'{AV[1]}/town_kit.py',encoding='utf8').read())
+exec(open(f'{AV[1]}/town_kit.py',encoding='utf8').read().replace("+1.2*math.sin(j*2.1),b['Size'][2]+1.5","-.5+.5*math.sin(j*2.1),b['Size'][2]+.3").replace('],.55,3.2),y-.75','],.1,3.2),y-.75'))   # jalan tanah tidak lebih lebar dari balok pijakannya
 MINE=('Post','ShedRoof','HouseWall','TownHall','Watchtower','GateFrame','GateOuter','GateInner','WallOuter','WallInner','WallTower','Dock','Boat','Crates','LogPile','Flag')
 HIDDEN_EXTRA|=set(MINE)
 for n_ in MINE:SPECIAL[n_]=lambda k,b:None
@@ -22,11 +22,15 @@ CLEAR=('HouseWall','WallOuter','WallInner','WallTower','Ramp','Crates','LogPile'
 borrow('PinewatchFort','corbels')
 SIDES=lambda X,Z_:((-Z_,X),(X,Z_),(Z_,X),(-X,Z_))
 RUINPLAN=luau_config.load(f'{CONF}/Plans/HavenbrookRuinPlan.luau')['Blocks'];NEWPLAN=luau_config.load(f'{CONF}/Plans/HavenbrookRebuiltPlan.luau')['Blocks']
+SEEDS={'9.9 -32.0':3,'45.6 2.4':8,'-45.7 6.6':3}   # angka acak undakan bukit balai, dipilih supaya batunya tidak menonjol melewati kolisi (natural_slope.py)
+def _shore(k,b):SLOPE_SEED.update({f'Havenbrook {q}':n for q,n in SEEDS.items()})   # pantai digambar beach(); balok pertama Plan, jadi angka di atas terpasang sebelum undakan dibuat
+SPECIAL['Shore']=_shore
 FIELDS=[]
 def _pad(k,b):(FIELDS if b['Tone']=='Path' and b['Size'][0]==20 and b['Size'][2]==8 else PADS).append(b)
 SPECIAL['Pad']=_pad
 # ---------- atap (dipakai pulau dasar & kedua wujud) ----------
 COL=11/6                                         # lebar satu lajur genting di tekstur
+JAG=0   # havenbrook_dress.py memakai .11: tepi genting berselang supaya sisi dua baris tidak sebidang
 def rplane(k,g,o,A,dn,la,ra,lb,rb,keep=None,edge=(1,1),lift=0,under=True,rows=None):
     """Satu bidang atap berlapis genting. o = titik di bubungan, A = arah bubungan, dn = vektor bubungan -> talang, la/ra & lb/rb = batas kiri/kanan di atas & bawah;
     keep(x, t) = masih ada; edge = sisi kiri/kanan terbuka (pelana) atau bertemu bidang lain (perisai)."""
@@ -45,20 +49,24 @@ def rplane(k,g,o,A,dn,la,ra,lb,rb,keep=None,edge=(1,1),lift=0,under=True,rows=No
     for i,row in enumerate(H):
         a,b=i/n,(i+1)/n;e=0 if i==n-1 else .03/max(dn.length/10,.4)
         for x0,x1 in row:
+            if JAG and i%2:x0,x1=x0+JAG*(x0>min(L(a),L(b))+.01 or edge[0]),x1-JAG*(x1<max(R(a),R(b))-.01 or edge[1])
             P=[(max(x0,L(a)),a,.42),(min(x1,R(a)),a,.42),(min(x1,R(b)),b+e,.74),(max(x0,L(b)),b+e,.74)]
             if P[1][0]-P[0][0]<.01:P=[((P[0][0]+P[1][0])/2,a,.42)]+P[2:]
             if P[-2][0]-P[-1][0]<.01:continue
             if g in('Hull','Wood'):uv=lambda x,t:((t*dn.length)/16+.3*(i%3),(x+i*.7)/17.6)
             elif g=='Slate':uv=lambda x,t:((x+i*1.3)/11.4+sh,1-((i%6)+.06+.88*min(max((t-a)*n,0),1))/6)
             else:uv=lambda x,t:(x/11+sh,(.48 if t>a+1e-6 else .02)+.5*(i%2))
-            Q=[at(*p) for p in P];k.face(g,Q,[uv(p[0],p[1]) for p in P],N);B=[at(p[0],p[1],.08) for p in P]
+            Q=[at(*p) for p in P];k.face(g,Q,[uv(p[0],p[1]) for p in P],N);B=[at(p[0],b if JAG and p[1]>b else p[1],.08) for p in P]
             quad(k,g,[Q[-1],Q[-2],B[-2],B[-1]],dn,11)
             if len(P)==4:
                 if edge[0] or x0>min(L(a),L(b))+.01:quad(k,g,[Q[0],Q[3],B[3],B[0]],-A,11)
                 if edge[1] or x1<max(R(a),R(b))-.01:quad(k,g,[Q[1],Q[2],B[2],B[1]],A,11)
                 m=(x0+x1)/2
-                if i and not any(u<=m<=v for u,v in H[i-1]):quad(k,g,[Q[0],Q[1],B[1],B[0]],-dn,11)
+                if i or len(P)==4:   # ujung atas tiap baris selalu tertutup: baris yang digeser perapi tidak membuka celah
+                   quad(k,g,[Q[0],Q[1],B[1],B[0]],-dn,11)
             if under:k.face('Wood',B,[k.uv('Wood',p[0]*.6,.1+.8*(p[1]-a)*n,6) for p in P],-N)
+    if (keep is None or all(len(q)==1 and q[0][1]-q[0][0]>max(R(i/n),R((i+1)/n))-min(L(i/n),L((i+1)/n))-.1 for i,q in enumerate(H))) and not any(edge):   # alas menghadap atas di bawah genting: celah di rusuk limas tidak tembus
+        P=[(la,0),(ra,0),(rb,1),(lb,1)] if ra-la>.02 else [(la,0),(rb,1),(lb,1)];k.face('Wood',[at(x,t,.2) for x,t in P],[k.uv('Wood',x*.6,.1+.8*t,6) for x,t in P],N)
     return H,n
 def gableroof(k,g,p,keep=None,lift=0,boards=True,rk='x'):
     """p = dict(o, X, Z, x0, x1, z0, z1 (jarak talang dari bubungan ke -Z / +Z), y0, y1, yr, h0, h1 (perisai di ujung -X / +X; 0 = pelana), r (geser bubungan)). keep(s, x, t); rk = keep untuk bubungan (bawaan sama)."""
@@ -196,7 +204,7 @@ def cross_front(k,s):   # pedimen muka: dinding pelana kecil yang naik dari dind
     p=s['roofs'][1];Z_,X=s['Z'],s['X'];W=s['loc'];cx=(p['o']-W(0,p['o'].y,0)*1).dot(X) if False else (V((p['o'].x,0,p['o'].z))-V((W(0,0,0).x,0,W(0,0,0).z))).dot(X);c=W(cx,0,s['d']/2+.16);hw=p['z0']-1.3;yb=s['h']-.4
     y=lambda u:p['yr']-(p['yr']-p['y0'])*abs(u)/p['z0']-.42;T=[(-hw,y(hw)),(0,p['yr']-.42),(hw,y(hw))];panel(k,s['wall'],c,Z_,X,T,yb,.95)
     for e in(-1,1):   # pipi dinding ke belakang, masuk ke bawah atap utama
-        P=[c+X*e*hw+UP*yb,c+X*e*hw+UP*y(hw),c+X*e*hw-Z_*5.5+UP*y(hw),c+X*e*hw-Z_*5.5+UP*yb];quad(k,s['wall'],P,X*e);quad(k,s['wall'],[q-X*e*.6 for q in P],-X*e)
+        P=[c+X*e*hw+UP*yb,c+X*e*hw+UP*y(hw),c+X*e*hw-Z_*5.5+UP*y(hw),c+X*e*hw-Z_*5.5+UP*yb];quad(k,s['wall'],P,X*e);quad(k,s['wall'],[q-X*e*.6 for q in P],-X*e);quad(k,s['wall'],[P[1],P[2],P[2]-X*e*.6,P[1]-X*e*.6],UP);quad(k,s['wall'],[P[2],P[3],P[3]-X*e*.6,P[2]-X*e*.6],-Z_)
     win(k,c+UP*(yb+2.3+.4),Z_,X,2.6,2.8,(BLUE,RED,OCHRE)[s['i']%3] if s['i']%2 else 'wood');return c,hw
 def furnish(k,s):   # isi kamar yang tampak dari lubang atap
     W=s['loc'];X,Z_=s['X'],s['Z'];w,d=s['w'],s['d'];y=3.42;r=random.Random(s['i']+5);e=r.choice((-1,1))
@@ -226,7 +234,7 @@ def houses():
                         q=c+A*(dr+e*2.55)+N*.5+UP*4.6;k.box(q,UP,A,8.2,4.9,.4,2,'Hull',ch=.08);[k.box(q+UP*v+N*.3,A,UP,4.5,.6,.3,5,'Wood',ch=.05) for v in(-3.2,0,3.2)];k.beam(q+N*.3+A*-2-UP*2.9,q+N*.3+A*2-UP*.3,.5,.26,5,'Wood')
                     k.box(c+A*dr+N*.75+UP*9.2,A,UP,11.4,.9,.9,5,'Wood',ch=.1)
                 else:
-                    door(k,c+A*dr+N*.06+UP*.45,N,A,3.9,6.7,pl>4)
+                    door(k,c+A*dr+N*.06+UP*(.45-max(0,b['Position'][1]-.5)),N,A,3.9,6.7,pl>4)
                     if i%3==0:p=c+A*(dr+3.5)+N*1.35+UP*7.4;k.beam(p-N*1.4+UP*1.6,p+N*.3+UP*1.6,.4,.4,IRON,'Metal');lantern(k,p)
                     if i%4==1:awning(k,c+A*dr+N*.2+UP*9.0,N,A,6.4,3.2,(BLUE,RED,OCHRE)[i%3])
                     elif i%4==2:   # atap kecil bergenting di atas pintu
@@ -292,7 +300,7 @@ def hall():
     W,X,Z_,w,h,d=frame(p);skin4(k,W,X,Z_,w,d,0,h,'Stone',0,'Paving');quad(k,'StoneDark',[W(a*w/2,0,c*d/2) for a,c in((-1,-1),(1,-1),(1,1),(-1,1))],-UP);ring_course(k,W,X,Z_,w,d,h-.3,.9,.4)
     H=h+8.7;hw=7.1   # balok lonceng terbuka: empat pilar plester, lengkungan, gelang atas
     for a in(-1,1):
-        for c in(-1,1):skin4(k,lambda x,y,z:W(a*(hw-1.35)+x,y,c*(hw-1.35)+z),X,Z_,2.7,2.7,h-.1,H,'Plaster');brick(k,W(a*(hw-1.35),h+.35,c*(hw-1.35)),X,Z_,(1.62,.42,1.62),'Rock')
+        for c in(-1,1):skin4(k,lambda x,y,z:W(a*(hw-1.35)+x,y,c*(hw-1.35)+z),X,Z_,2.7,2.7,h-.1,H,'Plaster',0,'Plaster');brick(k,W(a*(hw-1.35),h+.35,c*(hw-1.35)),X,Z_,(1.62,.42,1.62),'Rock')
     for N,A in SIDES(X,Z_):
         o=W(0,0,0)+N*(hw-1.15);m=8;R_=4.45;yc=h+4.1
         for i in range(m):   # lengkung: potongan dinding di atas lengkungan
@@ -323,14 +331,14 @@ def villagewalls():
             skin4(k,W,X,Z_,w,d,6.4,h,'Plaster',0,'Paving');skin4(k,W,X,Z_,w-.3,d+.4,3.2,6.6,'Stone',0,'Rock');skin4(k,W,X,Z_,w-.7,d+.8,-.6,3.6,'StoneDark',.3)
             for e in(-1,1):
                 for j in range(round(w/2.7)):u=(j+.5)/round(w/2.7)*(w-.6)-(w-.6)/2;t=r.uniform(.25,.95);clear(u,6.6,e,3.4) and brick(k,W(u,6.35+t/2,e*(d/2+.02)),X,Z_,(w/round(w/2.7)/2-.06,t/2+.35,.22),'Stone');n=round(w/3.4)
-            for j in range(n):t=(.42,.56,.48,.62)[(j+i)%4];brick(k,W((j-(n-1)/2)*w/n,h+t-.12,r.uniform(-.1,.1)),X,Z_,(w/n/2-.05,t,d/2+.42),'Rock',True)
+            for j in range(n):t=(.42,.56,.48,.62)[(j+i)%4];brick(k,W((j-(n-1)/2)*(w-.4)/n,h+t-.12,r.uniform(-.1,.1)),X,Z_,((w-.4)/n/2-.05,t,d/2+.42),'Rock',True)
             m=max(2,round(w/12))
             for j in range(m):
                 u=((j+.5)/m-.5)*w
                 for e in(-1,1):
                     if clear(u,6,e,4.5):brick(k,W(u,h*.30+.4,e*(d/2+.62)),X,Z_,(1.2,h*.30+1.2,.38),'StoneDark');brick(k,W(u,h*.60+1.75,e*(d/2+.35)),X,Z_,(1.4,.3,.5),'Rock')
         else:   # tembok dalam: kaki batu, badan plester, tutup genting
-            skin4(k,W,X,Z_,w,d,5.2,h-.2,'Plaster');skin4(k,W,X,Z_,w-.3,d+.6,-.6,5.4,'Stone',.25);[brick(k,W(0,5.5,e*(d/2+.14)),X,Z_,(w/2-.4,.26,.36),'Rock') for e in(-1,1)];coping(k,'Roof' if i%3 else 'RoofOld',W,X,Z_,w-1.6,d,h)
+            skin4(k,W,X,Z_,w,d,5.2,h-.2,'Plaster',0,'Plaster');skin4(k,W,X,Z_,w-.3,d+.6,-.6,5.4,'Stone',.25);[brick(k,W(0,5.5,e*(d/2+.14)),X,Z_,(w/2-.4,.26,.36),'Rock') for e in(-1,1)];coping(k,'Roof' if i%3 else 'RoofOld',W,X,Z_,w-1.6,d,h)
             for e in(-1,1):brick(k,W(0,h-1.35,e*(d/2+.12)),X,Z_,(w/2-.4,.3,.34),'Rock',True)
             m=max(2,round(w/9))
             for j in range(m-1):
@@ -425,7 +433,7 @@ def crops():
                     for y in range(3):
                         for t in range(n_):u=(t+1)%n_;F=[G_[y][t],G_[y][u],G_[y+1][u],G_[y+1][t]];uv=lambda o,y:(.01+.155*(t%3+o),1-(v0+.55-.17*y));g.face('Foliage',F,[uv(0,y),uv(1,y),uv(1,y+1),uv(0,y+1)],sum(F,V())/4-p-UP*1.2,True)
                     g.face('Foliage',G_[3],[(.25+.12*math.cos(6.2832*t/n_),1-(v0+.1+.09*math.sin(6.2832*t/n_))) for t in range(n_)],UP,True)
-                    for t in range(7):a=a0+t*.9+.45;y=(1.0,1.9,1.4)[t%3]*s_;g.lathe(tuple(p+V((math.cos(a)*1.5,y,math.sin(a)*1.5))),[(0,-.27),(.27,0),(0,.27)],6,OCHRE,'Canvas')
+                    for t in range(7):a=a0+t*.9+.45;y=(.55,1.05,.8)[t%3]*s_;g.lathe(tuple(p+V((math.cos(a)*1.52,y,math.sin(a)*1.52))),[(0,-.27),(.27,0),(0,.27)],6,OCHRE,'Canvas')
 def docks():
     for b in named('Dock'):
         W,X,Z_,w,h,d=frame(b);o=W(0,0,0);k=ks('Pier'+('West' if o.x<0 else 'East'));planking(k,W,X,Z_,w,d,h+.02,.55,2.1,True)
@@ -443,13 +451,13 @@ def docks():
 def landing():   # perahu pendarat Raiders yang kandas, barang rampasan di pasir (<= 0,9 stud)
     r=random.Random(9)
     for i,b in enumerate(named('Boat')):
-        W,X,Z_,w,h,d=frame(b);q=dict(b,Size=[w,3.5,d],Position=[b['Position'][0],b['Position'][1]-1.35,b['Position'][2]]);n='Raft'+area(W(0,0,0));skiff(n,q,(-2,1.5,2)[i%3],(3,-2,2.5)[i%3],False);k=ks(n)
+        W,X,Z_,w,h,d=frame(b);q=dict(b,Size=[w,3.0,d],Position=[b['Position'][0],b['Position'][1]-1.2,b['Position'][2]]);n='Raft'+area(W(0,0,0));skiff(n,q,(-1,.7,1)[i%3],(2,-1.5,1.6)[i%3],False);k=ks(n)
         for z in(-2,-1,0,1,2):   # lantai papan di dalam perahu, setinggi kolisinya
             hb=(w/2)*max(1-abs((z*1.0)/5)**2.4,0)**.75;k.box(W(0,h-.12+.03*(z%2),z*1.55),X,Z_,2*hb-1.3,1.45,.3,(1,2,7)[z%3],'Hull',ch=.05)
-        for e in(-1,1):k.beam(W(0,-1.2,e*(d/2-.1)),W(0,h+1.15,e*(d/2+.05)),.62,.6,5,'Wood',ch=.1);k.box(W(0,h-.1,e*(d/2-1.3)),X,Z_,1.7,2.4,.3,5,'Hull',ch=.04)
+        for e in(-1,1):k.beam(W(0,-1.2,e*(d/2-.1)),W(0,h+.85,e*(d/2+.05)),.62,.6,5,'Wood',ch=.1);k.box(W(0,h-.1,e*(d/2-1.3)),X,Z_,1.7,2.4,.3,5,'Hull',ch=.04)
         s=1 if r.random()<.5 else -1;k.beam(W(s*w*.55,.55,-6),W(s*w*.75,.62,5),.26,.26,3,'Wood');k.box(W(s*w*.77,.66,6.4),Z_,X,2.6,.9,.12,3,'Hull',ch=.02)
         for _ in range(3):
-            p=W(r.uniform(-1,1)*(w/2+3.5),0,r.uniform(-9,9));y=floor(p.x,p.z);a=r.uniform(0,3.1);D_=V((math.cos(a),0,math.sin(a)));k.box(V((p.x,y+.12,p.z)),D_,D_.cross(UP),r.uniform(2.5,4.5),.8,.3,r.choice(PLANK),'Hull',ch=.05)
+            p=W(r.uniform(-1,1)*(w/2+3.5),0,r.uniform(-9,9));y=floor(p.x,p.z);a=r.uniform(0,3.1);D_=V((math.cos(a),0,math.sin(a)));k.box(V((p.x,y+.22,p.z)),D_,D_.cross(UP),r.uniform(2.5,4.5),.8,.3,r.choice(PLANK),'Hull',ch=.05)
     for a in(0,122,238):   # puing pendaratan: papan patah, karung, tali, rusuk kapal yang setengah terkubur
         q0=V((math.sin(math.radians(a))*314,0,-math.cos(math.radians(a))*270));T_=V((q0.z,0,-q0.x)).normalized();k=ks('Raft'+area(q0));I_=-q0.normalized()
         for q in range(16):
@@ -457,7 +465,7 @@ def landing():   # perahu pendarat Raiders yang kandas, barang rampasan di pasir
             if y<-1.2 or y>1.5 or any(within(b,p.x,p.z,4) for n in('Pad','Boat','Crates','LogPile','Dock','Peak') for b in named(n)):continue
             p.y=y;c=r.uniform(0,6.3);D_=V((math.cos(c),0,math.sin(c)));S_=D_.cross(UP)
             if q%4==0:
-                for e in range(3):k.box(p+S_*(e-1)*1.3+UP*(.14+.03*e),(D_+S_*r.uniform(-.2,.2)).normalized(),UP.cross(D_),r.uniform(3,5.5),.95,.28,r.choice(PLANK),'Hull',ch=.05)
+                for e in range(3):k.box(p+S_*(e-1)*1.3+UP*(.24+.03*e),(D_+S_*r.uniform(-.2,.2)).normalized(),UP.cross(D_),r.uniform(3,5.5),.95,.28,r.choice(PLANK),'Hull',ch=.05)
             elif q%4==1:
                 for e in range(2):k.box(p+S_*(e-.5)*1.7+UP*.4,D_,S_,1.8,1.3,.8,(CREAM,OCHRE)[e],'Canvas',ch=.28)
             elif q%4==2:k.beam(p-D_*2.4-UP*.4,p+D_*1.6+UP*.55,.6,.6,5,'Wood')

@@ -7,7 +7,7 @@
 
 ## B. UI & 2D Art (`Figma` → `StarterGui` Studio)
 - **Gaya Resmi = Style C:** Perkamen tropis cerah bertepi aus/lukisan tangan, kuningan, kayu madu, segel lilin merah, teks serif merah marun. Tengah layar selalu terbuka; tombol mobile ≥ 44 px; panel & pita memakai **9-Slice**; teks tetap `TextLabel` + `UIStroke` (bahasa Inggris).
-- **Main Game rev 2 (keputusan user 2026-12-28):** tanpa bingkai emas. Panel = kertas bertepi terbakar, tombol & papan judul = kayu tua gelap, emas hanya untuk Gold & Tier 4. Slot Hotbar = kertas berbingkai cokelat + render model 3D + aura warna tier. Mata uang = koin datar bersegi (acuan: penghitung mata uang *Sea of Thieves*), tanpa garis tepi. Lobby masih memakai potongan lama.
+- **Main Game rev 2 (keputusan user 2026-12-28):** tanpa bingkai emas. Panel = kertas bertepi terbakar, tombol & papan judul = kayu tua gelap, emas hanya untuk Gold & Tier 4. Slot Hotbar = kertas berbingkai cokelat + render model 3D + aura warna tier. Mata uang = koin datar bersegi (acuan: penghitung mata uang *Sea of Thieves*), tanpa garis tepi. **Lobby memakai potongan yang sama**; kartu / slot terpilih = bingkai merah.
 - **Gaya Ikon:** Objek bajak laut ilustratif 3D agak "gemuk" agar siluetnya jelas di HP, *soft/cel shading* satu arah cahaya, outline gelap tegas, warna hangat (kayu/emas/merah/perkamen — **hindari biru/toska dominan** agar kontras di atas laut), cukup 1 detail khas per ikon.
 - **Ikon barang = model 3D asli (keputusan user 2026-12-18):** kapal & komponen di Shop, Inventory, Mystic, dan kartu ditampilkan dari model game lewat `ViewportFrame` (bukan ikon gambar), kamera 3/4 dari haluan, cahaya hangat satu arah, latar transparan, model di-*fit* ke kotak dengan sedikit ruang. Untuk mockup Figma dipakai render Blender dengan gaya sama: skrip `code/assets/ui/renders/` (hasil `Ship/Hull/Helm/Sail/Cannon/Barrel.png`, outline gelap tipis). Ikon gambar 2D hanya untuk tab, mata uang, dan buff.
 - **Panel wajib rapi di dalam border (keputusan user 2026-12-18):** `Panel` selalu `ScaleType = Slice` (`SliceCenter 52,52,526,580`, `SliceScale 0.5`) supaya tepinya tetap tipis berapa pun ukurannya; isi diberi jarak aman **≥ 44 px** dari tepi panel (HP ≥ 32 px). Daftar yang lebih panjang = `ScrollingFrame` yang memotong di batas aman, tampilkan baris/kartu utuh saja. Tidak ada elemen yang menembus border.
@@ -69,6 +69,9 @@
   | Main Game rev 2: PaperBar / RedBanner | `rbxassetid://100230175507227` / `106914505874067` | `52, 43, 748, 77` / `40, 40, 680, 110` |
   | Main Game rev 2: PaperRow | `rbxassetid://123326295665765` | `40, 40, 680, 120` (skala 0.4) |
   | Main Game rev 2: PaperRound / WoodPlaque / WoodButton / WoodSquare / RedButton | `rbxassetid://129785343273664` / `77449558051351` / `86903001043041` / `136459737288529` / `127854176708013` | — (Stretch) |
+  | Lobby rev 2: PlayScroll / DarkBar (slice = PaperBar) | `rbxassetid://105778100779463` / `120867858409860` | — |
+  | Lobby rev 2: CardSelected / SlotFilled | `rbxassetid://70800966527915` / `106514063032529` | — (Stretch) |
+  | Lobby rev 2: ModeEasy / Medium / Hard / Extreme | `rbxassetid://110788375717853` / `96003609656214` / `79348691921171` / `105371714973356` | — (Stretch) |
   | Koin datar: Gold / Pearl / BlackPearl | `rbxassetid://116807747227425` / `72116686653750` / `114057078660627` | — |
   | SlotAura (pendar slot) | `rbxassetid://122396444663568` | — |
   | Ikon tool 3D: Shovel / aura | `rbxassetid://97970239644419` / `97819896693839` | — |

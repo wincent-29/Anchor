@@ -7,10 +7,10 @@
 
 local StarterGui = game:GetService("StarterGui")
 
-local IMG_MEDALLION = "rbxassetid://100721974108823"
+local IMG_MEDALLION = "rbxassetid://129785343273664"
 local CREAM = Color3.fromRGB(255, 243, 214)
 local STROKE = Color3.fromRGB(58, 36, 16)
-local GLOW = Color3.fromRGB(255, 205, 96)
+local GLOW = Color3.fromRGB(255, 243, 214)
 local SERIF = "rbxasset://fonts/families/Merriweather.json"
 
 local function new(class, props, parent)

@@ -17,7 +17,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 - **UI Main Game rev 2 terpasang di `StarterGui` (2026-12-28), menunggu penilaian user:** kertas bertepi terbakar & kayu tua tanpa bingkai emas (opsi A pilihan user), ikon tool = render model 3D ber-aura tier, koin datar bersegi. Ikon lain siluet, dan **Sea Chart layar penuh bisa di-zoom sampai detail pulau** (menunggu penilaian user; cubit layar HP belum dites).
 - **Main Game jalan (greybox):** kapal & ombak, peta hex, kabut, Beacon, resource, Treasure, Merchant & Gold, combat, Aggressive Wave, HP, revive, bangunan & gerbang Fortress, Crew AI tahap 1, panel DEV. **Belum ada:** Final Siege & boss, kembali ke Lobby, guard, Blacksmith, Shipwright, misi Beacon, event laut.
 - **Lobby jalan:** dunia 3D, dermaga, Play Menu + teleport, HUD, Shop 3D. **Belum ada:** NPC, leaderboard (`LB-17`), Training Dummy (`LB-18`), teleport `LB-19`, pembelian.
-- **Perlu Save Place oleh user:** Lobby (pantai & celah bukit timur), Main Game (UI rev 2). **Lobby masih berbingkai emas**, menyusul bila user setuju.
+- **Perlu Save Place oleh user:** Lobby (pantai & celah bukit timur), juga UI baru tanpa bingkai emas di Lobby **dan** Main Game (2026-12-28).
 - **Jangan:** isi lagi Terrain Water (BUG-006), buat lagi panel SIM, pasang Arcane Staff ke Main Game, buat sistem menyelinap, tandai Multiplayer Scaling selesai tanpa persetujuan user, atau menimpa properti `SurfaceAppearance` setelah impor `.glb` (memicu baking `TexturePack` / BUG-012).
 - **Referensi wajib dilihat langsung** sebelum membuat apa pun. `References/Images/` masih ditolak izin `.claude/settings.json`: beri tahu user, jangan cari jalan lain.
 

@@ -3,23 +3,23 @@
 -- ReplicatedStorage.Assets.ShopStage. Jalankan sekali di Studio mode Edit (command bar / MCP execute_luau);
 -- hasilnya objek nyata yang tersimpan di place. Menjalankan ulang = rakit ulang (yang lama dihapus).
 -- Kontrak nama dibaca oleh src/lobby/Client/Controllers/ShopController.luau.
--- Aturan: panel 9-slice (SliceCenter 52,52,526,580 @0.5), isi >= 44 px dari tepi panel (Asset_Pipeline B).
+-- Aturan: panel 9-slice (SliceCenter 56,56,944,704 @0.5), isi >= 44 px dari tepi panel (Asset_Pipeline B).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterGui = game:GetService("StarterGui")
 
 local IMG = {
-	Panel = "rbxassetid://101124266439118",
-	Plaque = "rbxassetid://114119666748192",
-	Ribbon = "rbxassetid://124218359670713",
-	ButtonRed = "rbxassetid://121896916241581",
-	ButtonRedSmall = "rbxassetid://70606885133340",
-	ButtonWood = "rbxassetid://98585668345700",
-	SquareWood = "rbxassetid://73813227227315",
+	Panel = "rbxassetid://138569979275960",
+	Plaque = "rbxassetid://77449558051351",
+	Ribbon = "rbxassetid://123326295665765",
+	ButtonRed = "rbxassetid://127854176708013",
+	ButtonRedSmall = "rbxassetid://127854176708013",
+	ButtonWood = "rbxassetid://86903001043041",
+	SquareWood = "rbxassetid://136459737288529",
 	CardDefault = "rbxassetid://82079903472045",
-	CardSelected = "rbxassetid://122565389811749",
+	CardSelected = "rbxassetid://70800966527915",
 	CardLocked = "rbxassetid://133099756172819",
-	Pearl = "rbxassetid://86573359882748",
+	Pearl = "rbxassetid://72116686653750",
 }
 local COLOR = {
 	Maroon = Color3.fromRGB(122, 23, 18),
@@ -27,7 +27,6 @@ local COLOR = {
 	Cream = Color3.fromRGB(255, 243, 214),
 	Dark = Color3.fromRGB(58, 36, 16),
 	Chip = Color3.fromRGB(245, 230, 194),
-	PlaqueTone = Color3.fromRGB(190, 168, 150), -- papan judul dikalemkan (keputusan user 2026-12-18)
 }
 local SERIF = "rbxasset://fonts/families/Merriweather.json"
 local SANS = "rbxasset://fonts/families/Montserrat.json"
@@ -68,7 +67,7 @@ end
 local function panelArt(parent)
 	return image("Art", IMG.Panel, {
 		ScaleType = Enum.ScaleType.Slice,
-		SliceCenter = Rect.new(52, 52, 526, 580),
+		SliceCenter = Rect.new(56, 56, 944, 704),
 		SliceScale = 0.5,
 		ZIndex = 0,
 	}, parent)
@@ -150,7 +149,7 @@ local plaque = frame(
 	{ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 0), Size = px(360, 96) },
 	topCenter
 )
-image("Art", IMG.Plaque, { ImageColor3 = COLOR.PlaqueTone }, plaque)
+image("Art", IMG.Plaque, {}, plaque)
 local title = label("Title", "SHOP", {
 	AnchorPoint = Vector2.new(0.5, 0.5),
 	Position = UDim2.fromScale(0.5, 0.48),
@@ -169,7 +168,7 @@ local tabs = frame(
 image(
 	"Art",
 	IMG.Ribbon,
-	{ ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(44, 34, 402, 142), SliceScale = 0.5, ZIndex = 0 },
+	{ ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(40, 40, 680, 120), SliceScale = 0.4, ZIndex = 0 },
 	tabs
 )
 -- Tombol di frame "Row" supaya gambar pita tidak ikut disusun UIListLayout.
@@ -353,7 +352,7 @@ local toggle = button(
 image("Art", IMG.ButtonWood, {}, toggle)
 label("Label", "VIEW ON SHIP", {
 	Size = UDim2.fromScale(1, 1),
-	TextColor3 = COLOR.Dark,
+	TextColor3 = COLOR.Cream,
 	FontFace = font(SERIF, Enum.FontWeight.Heavy),
 	TextSize = 20,
 }, toggle)

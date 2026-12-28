@@ -1,4 +1,4 @@
-# Potongan UI Main Game tanpa bingkai emas: kertas bertepi terbakar & kayu tua (pilihan user 2026-12-28, opsi A),
+# Potongan UI Main Game & Lobby tanpa bingkai emas: kertas bertepi terbakar & kayu tua (pilihan user 2026-12-28, opsi A),
 # ikon mata uang datar bersegi (acuan: Sea of Thieves), dan aura tool.
 #   python renders/frame_kit.py            -> frames/*.png, frames/*.svg (koin), tool_icons/*Aura.png
 import os
@@ -66,6 +66,34 @@ def wood(w, h, base='4a3122', pad=6, planks=1):
     c = c * (1 - .38 * (1 - step(0, 10, d)))[..., None]
     c = c + (np.exp(-((y - pad - 4) / 2.) ** 2) * (d > 2))[..., None] * 24
     return shadow(picture(c, step(-.7, .7, d)), 2, .5, 2)
+
+
+# ---------- Lobby ----------
+def scroll():
+    """Tombol PLAY: kertas di antara dua gulungan kayu tua."""
+    w, h = 772, 278
+    im = Image.new('RGBA', (w, h))
+    im.alpha_composite(paper(w - 60, h - 56, 9), (30, 28))
+    rod = np.asarray(wood(h - 12, 62)).astype(float)
+    k = 1 - .55 * ((np.arange(62) - 24) / 38.) ** 2  # membulat: terang di kiri tengah, gelap di tepi
+    rod[..., :3] = np.clip(rod[..., :3] * k[:, None, None] * 1.15, 0, 255)
+    rod = Image.fromarray(rod.astype('uint8'), 'RGBA').rotate(90, expand=True)
+    for x in (4, w - 66): im.alpha_composite(rod, (x, 6))
+    return im
+
+
+def degild(name, target, rim=None):
+    """Potongan lama: warna emasnya saja yang diganti. rim = hanya cincin luar (gambar mode)."""
+    im = np.asarray(Image.open(f'{UI}/play_menu/{name}.png').convert('RGBA')).astype(float)
+    c = im[..., :3]; hi, lo = c.max(-1), c.min(-1)
+    sat = (hi - lo) / np.maximum(hi, 1)
+    gold = (step(.2, .35, sat) if rim else step(.45, .62, sat)) * step(110, 150, hi) * (c[..., 0] > c[..., 2] * 1.6)
+    if rim:
+        h, w = gold.shape; y, x = np.mgrid[0:h, 0:w]
+        gold = gold * (np.hypot(x - w / 2, y - h / 2) > rim)
+    tone = rgb(target) * (.45 + .75 * np.minimum(c.mean(-1), 185) / 170.)[..., None]
+    out = c * (1 - gold[..., None]) + tone * gold[..., None]
+    return picture(out, im[..., 3] / 255.)
 
 
 # ---------- Mata uang: bidang datar bersegi, tanpa garis tepi ----------
@@ -146,6 +174,12 @@ if __name__ == '__main__':
         'PaperRound': paper(248, 250, 9, .8, True), 'WoodPlaque': wood(444, 140, '4a3122', 7, 3),
         'WoodButton': wood(464, 160), 'WoodSquare': wood(160, 160), 'RedButton': wood(464, 160, '7c2a20'),
         'RedBanner': wood(720, 150, '7c2a20'),
+    }.items(): im.save(f'{OUT}/{name}.png')
+    dark = np.asarray(wood(800, 120, '33231f', 8))
+    for name, im in {
+        'PlayScroll': scroll(), 'DarkBar': Image.fromarray(dark, 'RGBA'),
+        'CardSelected': degild('CardSelected', '8e2c22'), 'SlotFilled': degild('SlotFilled', '6b4630'),
+        **{f'Mode{m}': degild(f'Mode{m}', '6b4630', 98) for m in ('Easy', 'Medium', 'Hard', 'Extreme')},
     }.items(): im.save(f'{OUT}/{name}.png')
     for name, shapes in COINS.items(): draw_coin(name, shapes)
     auras()

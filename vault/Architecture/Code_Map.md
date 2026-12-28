@@ -119,6 +119,11 @@
 | Data ↔ Part yang bisa digeser user | `src/design/{PlanParts,PlanDiff}`, penulis file `tools/design_plan.py` ([[Rojo_and_MCP_Workflow]] 5) |
 | Memperlambat kapal musuh di suatu tempat | `EnemyShipService:AddSpeedModifier` |
 | **Quest pulau baru** | `Server/Quests/<Nama>.luau` (`start(ctx)` → `{ Skip }`) + `Config/IslandQuests/<Nama>`; semua alat ada di `Quests/QuestContext` (musuh per kelompok, prompt, kartu, banner, guard, kunci Beacon, hadiah, tween yang bersih saat diulang) |
+| **Barang dibawa dua tangan** | `Services/CarryService` (`Add`, `Place`, `Drop`, `MoveTo`, `Remove`; Attribute Player `Carrying`). Barang quest yang tidak boleh hilang: `Quests/QuestCarry` (kembali ke asal bila tercebur, dibawa jauh, atau ditinggal) |
+| **Misi Beacon Tipe 2** | Config `Module = "BeaconMission"`, `Mission`, `Sides = { modul }`; angka per misi di `Config/IslandQuests/Missions`. Tipe 1: `Module = "Guarded"` |
+| **Musuh misi dari kabut** | `Quests/FogSpawner` (`SetActive`, `Clear`); tanpa Gold & jatuhan. Mengincar benda: `EnemyService:Spawn(..., { Prey })` + `Targets.addSource` (`Bait`) |
+| **Guard langsung ikut** | `Quests/SideRecruit` (Config `Recruit`) |
+| **Langkah side quest untuk tombol DEV** | `ctx:OnSkip(fungsi(player) -> boolean)`; wajib didaftarkan tiap side quest baru |
 | Memasang / mengulang / melewati quest | `IslandQuestService:Install / Restart / Skip` |
 | Guard yang sudah diajak | `FortGuardService` (catatan `ReplicatedStorage.FortGuards`; belum bertarung) |
 | Musuh sekali muncul, memburu, atau per titik; tahu siapa yang mati | `EnemyService:Spawn(..., { SpotId, OneTime, Hunt })`, sinyal `Died` |

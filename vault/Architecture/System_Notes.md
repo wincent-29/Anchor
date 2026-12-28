@@ -202,6 +202,7 @@
 - **Multiplayer Scaling** jangan ditandai selesai tanpa persetujuan user.
 
 - **Quest Tipe 3 (2026-12-28):** Timberfall Chute, Floodgate Valley, & Pinewatch Fort jalan sampai Beacon dan diundi di peta. Jebakan: (1) contoh pulau di showcase ada di bawah laut, jadi pertempuran kapal Pinewatch hanya bisa dites di peta sungguhan: isi `WorldConfig.Map.DebugSeed` sementara (seed 1224995335 memuat ketiganya), lalu `ISLAND QUESTS`; pulau di layer 3 perlu `Progress` layer 3 supaya kapal bisa ikut. (2) Membuka layer lewat DEV menyalakan Beacon layer di bawahnya, jadi quest di sana langsung `Done`. (3) Tombol `E` hanya aktif untuk benda yang terlihat kamera, dan kantong jarahan bisa merebutnya dari tombol quest. (4) Tunggu Rojo selesai menyalin sebelum menekan Play.
+- **Quest Tipe 1 & 2 (2026-12-28):** semua pulau Tipe 1–3 ber-quest; susunan musuhnya di `Config/IslandQuests`, bukan lagi `IslandContentConfig`. Jebakan: (1) `Populate()` mengulang quest **semua** pulau dan mencabut guard-nya; untuk satu pulau pakai `IslandContentService:Refill`. (2) Tengah monolith tertutup batu dan tidak punya jalur, jadi musuh mengincar 8 titik di sekelilingnya. (3) Daya monolith = Attribute pulau `BeaconPower` (0–1), dibaca `BeaconController`. (4) Pos guard Fortress di antara X ±6 jatuh ke celah gerbang.
 
 ### 7.2 Antrian Kerja
 > Lapor prompt yang diperjelas + pendekatan, lalu tunggu persetujuan (`AGENTS.md` bagian 2).

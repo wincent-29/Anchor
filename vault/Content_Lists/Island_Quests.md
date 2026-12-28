@@ -1,6 +1,6 @@
 # Island Quests — Spesifikasi Script Misi & Quest Pulau Tipe 2
 
-> **Status:** Planned, **belum ada kodenya** (diminta user 2026-12-24: dicatat rinci supaya sesi scripting tidak mengulang riset). Sumber tunggal untuk misi Beacon, quest guard, titik, mesh, dan angka tiga pulau: **Shipbreaker Yard, Raider Outpost, Lighthouse Point**.
+> **Status:** **Misi Beacon & side quest sudah jalan (2026-12-28), menunggu penilaian user**; belum: Claim the Outpost, War Table, Alarm Bell, bonus 5.5, gudang Watch Post. Kode: `Server/Quests`, angka: `Config/IslandQuests`. Bagian 1 ditulis sebelum kodenya ada (diminta user 2026-12-24: dicatat rinci supaya sesi scripting tidak mengulang riset). Sumber tunggal untuk misi Beacon, quest guard, titik, mesh, dan angka tiga pulau: **Shipbreaker Yard, Raider Outpost, Lighthouse Point**.
 > Alur & suasana pulau: [[World_and_Enemies]] 2. Cara kerja guard sesudah tiba di Fortress: [[Entities_and_AI]] 1.2. Modul siap pakai: [[Code_Map]]. Daftar kerja: [[Design_Backlog]] `SC-*`.
 > **Tanda:** (user) = keputusan user. *(AI)* = usulan agen, dipakai sebagai bawaan sampai user mengubahnya. Semua angka *(AI)* belum pernah diuji.
 

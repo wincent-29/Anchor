@@ -75,26 +75,26 @@ Daftar aset 3D, UI, ikon, VFX, dan SFX beserta **kontrak kode** (`Nama Instance`
 | :--- | :--- | :--- | :--- |
 | SC-20 | **Fondasi:** kunci misi Beacon (`MissionLocked`), argumen di `BeaconService.Lit` | 2.1 | `[x]` greybox (2026-12-28) |
 | SC-21 | **Fondasi:** opsi `EnemyService:Spawn`, sinyal `Died`, susunan musuh per titik (`EnemySpots`) | 2.2, 2.3 | `[x]` greybox (2026-12-28) |
-| SC-22 | **Fondasi:** `CarryService` untuk Treasure, Gem, dan lentera | 2.4 | `[ ]` |
+| SC-22 | **Fondasi:** `CarryService` untuk Treasure, Gem, dan lentera | 2.4 | `[x]` menunggu penilaian user (2026-12-28) |
 | SC-23 | **Fondasi:** `IslandQuestService`, `IslandQuestsConfig`, kartu `Tracked Quest` greybox | 2.5 | `[x]` greybox (2026-12-28) |
-| SC-01 | **Shipbreaker Yard, misi Broken Monolith** | 3.2 | `[ ]` |
-| SC-02 | **Musuh misi dari kabut** (`FogSpawner`) | 2.7 | `[ ]` |
+| SC-01 | **Shipbreaker Yard, misi Broken Monolith** | 3.2 | `[x]` menunggu penilaian user (2026-12-28) |
+| SC-02 | **Musuh misi dari kabut** (`FogSpawner`) | 2.7 | `[x]` menunggu penilaian user (2026-12-28) |
 | SC-03 | **Guard yang bisa diajak** (NPC greybox, dicatat sampai service Fortress ada) | 2.6, 3.3 | `[x]` greybox (2026-12-28) |
-| SC-04 | **Musuh Shipbreaker Yard:** usulan 15; angka akhirnya menunggu user | 3.1 | `[ ]` |
+| SC-04 | **Musuh Shipbreaker Yard:** usulan 15; angka akhirnya menunggu user | 3.1 | `[x]` menunggu penilaian user (2026-12-28) |
 | SC-05 | **Locked Armory Shipbreaker Yard:** baloknya masih pejal, butuh denah ruang & pintu | 3.4 | `[ ]` |
 | SC-06 | **War Table & Claim the Outpost** di pulau selain Raider Outpost: belum ada titiknya | 4.6 | `[ ]` |
 | SC-07 | **Jumlah X Tipe 2** (2–3) & jumlah musuh Tipe 2–3 di `IslandContentConfig.Types` (masih angka lama) | [[World_and_Enemies]] 2 | `[ ]` |
-| SC-09 | **Raider Outpost, misi Missing Gem** | 4.2 | `[ ]` |
-| SC-10 | **Raider Outpost, 28 musuh** | 4.1, 2.3 | `[ ]` |
-| SC-11 | **Raider Outpost, quest Lookout** "Clear the Watchtower" *(AI)* | 4.3 | `[ ]` |
-| SC-12 | **Raider Outpost, quest** "Tools of the Trade" | 4.4 | `[ ]` |
+| SC-09 | **Raider Outpost, misi Missing Gem** | 4.2 | `[x]` menunggu penilaian user (2026-12-28) |
+| SC-10 | **Raider Outpost, 28 musuh** | 4.1, 2.3 | `[x]` menunggu penilaian user (2026-12-28) |
+| SC-11 | **Raider Outpost, quest Lookout** "Clear the Watchtower" *(AI)* | 4.3 | `[x]` menunggu penilaian user (2026-12-28) |
+| SC-12 | **Raider Outpost, quest** "Tools of the Trade" | 4.4 | `[x]` menunggu penilaian user (2026-12-28) |
 | SC-13 | **Raider Outpost, Claim the Outpost** | 4.6 | `[ ]` |
 | SC-14 | **Raider Outpost, War Table** | 4.6 | `[ ]` |
 | SC-15 | **Raider Outpost, Alarm Bell** | 4.6 | `[ ]` |
-| SC-16 | **Lighthouse Point, misi Flame Carrier** | 5.2 | `[ ]` |
-| SC-17 | **Lighthouse Point, 14 musuh** | 5.1, 2.3 | `[ ]` |
-| SC-18 | **Lighthouse Point, quest** "Relight the Lighthouse" | 5.3 | `[ ]` |
-| SC-19 | **Lighthouse Point, quest** "The Silent Bell" *(AI)* | 5.4 | `[ ]` |
+| SC-16 | **Lighthouse Point, misi Flame Carrier** | 5.2 | `[x]` menunggu penilaian user (2026-12-28) |
+| SC-17 | **Lighthouse Point, 14 musuh** | 5.1, 2.3 | `[x]` menunggu penilaian user (2026-12-28) |
+| SC-18 | **Lighthouse Point, quest** "Relight the Lighthouse" | 5.3 | `[x]` menunggu penilaian user (2026-12-28) |
+| SC-19 | **Lighthouse Point, quest** "The Silent Bell" *(AI)* | 5.4 | `[x]` menunggu penilaian user (2026-12-28) |
 | SC-20–27 | **Chained Island Distress Signal:** config, state & banner, pelaut, kapal sekutu, tembok desa, pertempuran, serbuan Redtide Hold, kartu HUD | [[Distress_Signal]] 5 | `[ ]` |
 | SC-28 | **Perbaikan armada hanya di Fortress, dibayar Gold:** `FleetRepairService`, tiang `World.FleetRepairPost` (Tag `FleetRepair`) | [[Ship_and_Fortress]] 7 | `[x]` greybox |
 

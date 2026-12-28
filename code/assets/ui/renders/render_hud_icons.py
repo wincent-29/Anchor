@@ -43,11 +43,11 @@ def mat(col, grain=None, rough=.75):
     return m
 
 
-def metal(col): return mat(col, None, .38)
+def metal(col): return mat(col, None, .56)   # kusam: kilap plastik terbaca kartun (revisi user 2026-12-28)
 
 
 ol = bpy.data.materials.new('Outline'); ol.use_nodes = True
-nt = ol.node_tree; nt.nodes.clear(); em = nt.nodes.new('ShaderNodeEmission'); em.inputs[0].default_value = (.03, .015, .006, 1)
+nt = ol.node_tree; nt.nodes.clear(); em = nt.nodes.new('ShaderNodeEmission'); em.inputs[0].default_value = (.045, .024, .011, 1)
 nt.links.new(em.outputs[0], nt.nodes.new('ShaderNodeOutputMaterial').inputs[0])
 ol.use_backface_culling = True; ol.use_backface_culling_shadow = True
 
@@ -245,22 +245,19 @@ def wood():
     plank(-.38, 0, 3, HONEY); plank(.38, 0, -2, '#AD6F36'); plank(.02, .32, 9, '#C98B4B')
 
 
-def food():
-    with at(FRONT):
-        for i, (rot, z) in enumerate([(34, -.3), (12, -.1), (-10, .12), (-32, .34)]):
-            with at(T(.55, 1.0, z), R(rot - 16)):
-                p = bez([(0, .05, 0), (-.25, -.35, .0), (-.15, -1.3, .05), (-1.25, -1.72, 0)], 14)
-                r = [.075, .085, .14, .2, .235, .25, .255, .255, .25, .24, .225, .195, .15, .095, .06]
-                tube(p, r, mat(['#E3AC24', '#EDB92C', '#F5C938', '#FFD94E'][i], None, .6), 8, smooth=25)
-                q = Vector(p[-1]); d = (q - Vector(p[-2])).normalized(); tube([q - d * .02, q + d * .09], [.075, .05], mat(DARK), 8)
-        with at(T(.53, 1.06, .02), R(-14)): box(.3, .34, .62, mat('#8A6A24'), .07)
+def food():   # paha daging bertulang: pisang bertumpuk terbaca seperti sayap di ukuran kecil
+    with at(FRONT, R(-42)):
+        meat = bez([(-.26, -.6, 0), (-.7, .1, 0), (-1.5, 1.7, 0), (0, 1.75, 0)], 20)
+        side = [(p[0], p[1]) for p in meat]
+        plate(side + [(-x, y) for x, y in reversed(side[:-1])], .1, mat(HONEY), 0)
+        bone = [(-.17, -.72), (-.17, -1.3)] + arc(.27, 60, 270, 12, -.25, -1.52)[1:] + arc(.27, 270, 480, 12, .25, -1.52)[:-1] + [(.17, -1.3), (.17, -.72)]
+        plate(bone, .1, mat(CLOTH), 0)
 
 
 def cannonball():
-    m = mat('#4A4B52', None, .33)
+    m = mat('#4A4B52', None, .62)
     for x, z, y in ((-.6, 0, 0), (.6, 0, 0), (0, 1.0, -.12)):
         with at(T(x, y, z)): ball(.62, m, 32)
-        with at(T(x - .24, y - .475, z + .3), R(-38, 'Y'), R(35, 'X'), S(.13, .035, .075)): ball(1, mat('#B9BCC6'), 14, line=False)
 
 
 def bullet():
@@ -269,10 +266,9 @@ def bullet():
     with at(T(0, 0, 1.2)): lathe([(.56, 0), (.64, .05), (.64, .12), (.56, .17)], mat(GOLD), 26)
     with at(T(-.2, -.6, 1.26)):
         tube([(0, 0, 0), (-.08, -.22, -.12), (-.1, -.3, -.42)], .05, mat(GOLD), 8); tube([(0, 0, 0), (.14, -.22, -.1), (.2, -.32, -.32)], .05, mat(GOLD), 8)
-    lead = mat(LEAD, None, .33)
+    lead = mat(LEAD, None, .62)
     def shot(x, y, z, r=.27):
         with at(T(x, y, z)): ball(r, lead, 20)
-        with at(T(x - r * .36, y - r * .76, z + r * .5), S(r * .2, r * .1, r * .15)): ball(1, mat('#E4E6EA'), 10, line=False)
     for x, y, z in ((-.3, -.15, 1.52), (.28, -.2, 1.52), (0, .25, 1.6), (0, -.1, 1.82)): shot(x, y, z, .28)
     for x, y in ((.85, -.75), (.25, -1.15), (1.25, -.25)): shot(x, y, .28, .3)
 
@@ -304,7 +300,9 @@ def coin(face=False):
     cyl(.7, .2, metal('#E0A934'), 32, .035)
     with at(T(0, 0, .19)): ring(.68, .55, .05, metal('#F2C65A'), 32, .015, line=False)
     if face:
-        with at(T(0, 0, .19)): plate(star(.42, .19), .07, metal('#FFE08A'), .02)
+        with at(T(0, 0, .19)): 
+            for k in (0, 90):   # salib keping perak Spanyol, pengganti bintang
+                with at(R(k)): plate([(-.1, -.44), (.1, -.44), (.055, 0), (.1, .44), (-.1, .44), (-.055, 0)], .06, metal('#E3BB62'), .015, line=False)
 
 
 def gold_coin():
@@ -341,8 +339,7 @@ def crossed_cannons():
     for s, z in ((1, 0), (-1, .72)):
         with at(FRONT, T(0, .1, z), R(-s * 47), T(0, -.95, 0), R(-82, 'X')): cannon_barrel()
     with at(FRONT, T(0, -.72, 1.3)):
-        ball(.42, mat('#4A4B52', None, .33), 28)
-        with at(T(-.15, .2, .34), R(35), S(.1, .055, .03)): ball(1, mat('#B9BCC6'), 12, line=False)
+        ball(.42, mat('#4A4B52', None, .62), 28)
 
 
 def slash_dash():
@@ -395,40 +392,7 @@ def heart():
         for i in range(n): f.append((k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i))
     for i in range(n): f += [((K - 1) * n + i, (K - 1) * n + (i + 1) % n, top), ((i + 1) % n, i, bot)]
     with at(FRONT):
-        with at(T(0, 0, .42)): add(v, f, mat('#CE2B2B', None, .5), smooth=180)
-        half = []                    # pelek: garis hati digeser sama rata searah normal
-        for i in range(1, 36):
-            t = (Vector(pts[i + 1]) - Vector(pts[i - 1])).normalized(); x, y = pts[i][0] - t.y * .2, pts[i][1] + t.x * .2
-            if x > (.02 if y > 0 else .34): half.append((x, y))
-        low = (0, half[-1][1] - .32)
-        plate(half + [low] + [(-x, y) for x, y in half[::-1]], .3, metal(GOLD), .03)
-        with at(T(-.6, .56, .82), R(38), S(.23, .1, .05)): ball(1, mat('#FFC9BE'), 16, line=False)
-
-
-def portrait():
-    skin, shirt, red = mat('#F0BE8C'), mat('#3C78A8'), mat('#B32A28')
-    with at(T(0, 0, -.45)): box(1.36, .8, .66, shirt, .08)
-    for s in (-1, 1):
-        with at(T(s * .93, 0, -.47)): box(.46, .72, .62, shirt, .08)
-    with at(T(0, -.41, -.2), FRONT): plate([(-.3, .1), (.3, .1), (0, -.34)], .03, skin, .005)
-    with at(T(0, 0, -.14)): cyl(.3, .22, skin, 20, .02)
-    with at(T(0, 0, .02)): lathe([(0, 0), (.5, 0), (.66, .08), (.72, .24), (.72, 1.1), (.66, 1.26), (.5, 1.34), (0, 1.34)], skin, 36)
-    for s in (-1, 1):
-        a = rad(s * 21)
-        with at(T(.72 * math.sin(a), -.72 * math.cos(a), .66), R(s * 21), S(.085, .035, .12)): ball(1, mat('#1A1210'), 16, line=False)
-    sm = []
-    for i in range(13):
-        a = rad(-22 + 44 * i / 12); sm.append((.73 * math.sin(a), -.73 * math.cos(a), .4 - .1 * math.cos(pi * (i - 6) / 13)))
-    tube(sm, .034, mat('#1A1210'), 8, line=False)
-    with at(T(0, 0, .92)): lathe([(.7, -.02), (.78, 0), (.79, .22), (.76, .3), (.7, .46), (.52, .56), (0, .6), ], red, 36)
-    with at(T(0, 0, .9)): ring(.82, .7, .22, mat('#C93632'), 36, .05)
-    for a in (-48, -16, 16, 48):
-        with at(R(a), T(0, -.822, 1.01), FRONT): cyl(.05, .015, mat(PARCH), 12, .004, line=False)
-    with at(T(.84, .0, 1.0)):
-        ball(.17, red, 16)
-        with at(T(.0, .0, 0), R(20), FRONT):
-            plate([(.02, .1), (.5, .02), (.42, -.14), (.56, -.24), (.0, -.12)], .1, red, .02)
-            with at(T(0, 0, -.14)): plate([(0, .0), (.32, -.36), (.16, -.38), (.12, -.52), (-.08, -.1)], .1, mat('#962220'), .02)
+        with at(T(0, 0, .42)): add(v, f, mat('#A8262A', None, .72), smooth=180)
 
 
 def fort_tower():
@@ -457,86 +421,117 @@ def fort_tower():
     add(v, f, mat('#B82A28'))
 
 
-def arrow_ship():
-    def hull(k, tip, tail):
-        half = [(x * k, y) for x, y, _ in bez([(0, tip, 0), (.75, tip * .6, 0), (1.12, -.5, 0), (.42, tail, 0)], 14)]
-        return half + [(-x, y) for x, y in half[:0:-1]]
-    def sail(y, w, h, z):
-        """Layar menyapu ke belakang seperti kepala panah."""
-        up = [(a, b) for a, b, _ in bez([(-w, y - .62, 0), (-.62 * w, y + h, 0), (.62 * w, y + h, 0), (w, y - .62, 0)], 18)]
-        dn = [(a, b) for a, b, _ in bez([(w * .9, y - .72, 0), (.4 * w, y - .08, 0), (-.4 * w, y - .08, 0), (-w * .9, y - .72, 0)], 18)]
-        with at(T(0, 0, z)): plate(up + dn, .16, mat(CLOTH), .03)
+def hammer():   # palu tukang kapal: kepala besi persegi, gagang kayu
+    with at(FRONT, R(-42)):
+        lathe_path = [(0, -1.5, 0), (0, -.6, 0), (0, .3, 0), (0, 1.05, 0)]
+        tube(lathe_path, [.17, .13, .12, .14], mat(HONEY, 'y'), 14)
+        with at(T(0, .86, 0)):
+            box(.62, .5, .5, metal('#6A6B72'), .05)
+            with at(T(-.62, 0, 0)): box(.66, .4, .4, metal('#6A6B72'), .04)
+            with at(T(-1.0, 0, 0)): box(.24, .56, .56, metal(STEEL), .06)
+            plate([(.28, .24), (.95, .03), (.95, -.05), (.28, -.24)], .3, metal('#6A6B72'), .03)
+
+
+def ship_cannon():   # meriam geladak di kereta kayu beroda
+    with at(R(-90, 'Z'), T(0, 0, .62), R(-78, 'X'), T(0, 0, -.8)): cannon_barrel()
+    with at(T(0, 0, .3)): box(1.7, .62, .26, mat(WOOD, 'x'), .04)
+    for y in (-.36, .36):
+        with at(T(-.1, y, .52)): box(1.3, .14, .34, mat(HONEY, 'x'), .04)
+        for x in (-.55, .55):
+            with at(T(x, y * 1.45, .2), R(90, 'X'), T(0, 0, -.07)): cyl(.26, .16, mat(DARK), 24, .03)
+            with at(T(x, y * 1.45 - .1, .2), R(90, 'X')): cyl(.08, .05, metal(GOLD), 14, .01)
+
+
+def side_ship():   # kapal bertiang dua dari samping
     with at(FRONT):
-        tube([(0, 1.3, .15), (0, 1.85, .15)], [.09, .07], mat(HONEY), 10)
-        plate(hull(1, 1.6, -1.55), .3, mat(WOOD, 'y'), .05)
-        with at(T(0, 0, .29)): plate([(x * .7, y * .82) for x, y in hull(1, 1.6, -1.55)], .03, mat('#CF9250', 'y'), 0, line=False)
-        with at(T(0, -1.2, .32)): box(.5, .2, .14, mat(DARK), .03)
-        sail(-.2, 1.25, 1.1, .5)
-        for y in (.1,):
-            with at(T(0, y, .68)): cyl(.1, .08, metal(GOLD), 18, .02)
+        plate([(-1.55, .35), (-1.45, -.15), (-1.1, -.62), (.95, -.62), (1.35, -.2), (1.75, .5), (1.2, .22), (-.75, .12), (-.8, .4)], .3, mat(WOOD), 0)
+        for x, w, rows in ((-.62, .56, ((.36, 1.02), (1.14, 1.62))), (.42, .7, ((.36, 1.16), (1.28, 1.86)))):
+            for n, (a, b) in enumerate(rows):   # layar menggembung ke depan
+                s = w * (1 - n * .24); k = [i / 12 for i in range(13)]
+                plate([(x - s * .62 + .2 * math.sin(pi * u), a + (b - a) * u) for u in k] + [(x + s * .62 + .26 * math.sin(pi * u), b - (b - a) * u) for u in k], .1, mat(CLOTH), 0)
+            top = rows[1][1]; plate([(x - .04, top + .08), (x + .04, top + .08), (x + .04, top + .34), (x - .04, top + .34)], .1, mat(CLOTH), 0)
+        plate([(1.2, .5), (1.95, .72), (1.28, 1.6)], .1, mat(CLOTH), 0)
 
 
-THREEQ = (-.45, -1, .42)
-ICONS = {  # nama: (pembuat, arah kamera, resolusi, bagian bingkai yang terisi)
-    'ShipWheel': (ship_wheel, (0, -1, 0), 512, .93), 'ShipWheelRim': (ship_wheel_rim, (0, -1, 0), 1024, .97),
-    'Cutlass': (icon_cutlass, (-.18, -1, .2), 512, .91), 'Shovel': (shovel, (-.18, -1, .2), 512, .91),
-    'Flintlock': (flintlock, (.35, -1, .22), 512, .91), 'Wood': (wood, (-.75, -1, .75), 512, .91),
-    'Food': (food, (-.15, -1, .15), 512, .91), 'Cannonball': (cannonball, (0, -1, .22), 512, .91),
-    'Bullet': (bullet, (.0, -1, .42), 512, .91), 'Chest': (chest, (.6, -1, .5), 512, .91),
-    'GoldCoin': (gold_coin, (.1, -1, .5), 512, .91), 'Compass': (compass, (-.25, -1, .95), 512, .91),
-    'CrossedCannons': (crossed_cannons, (0, -1, .0), 512, .91), 'SlashDash': (slash_dash, (0, -1, 0), 512, .91),
-    'CrewHat': (crew_hat, (0, -1, .32), 512, .91), 'Heart': (heart, (0, -1, .05), 512, .91),
-    'Portrait': (portrait, (-.32, -1, .12), 512, .91), 'FortTower': (fort_tower, (-.2, -1, .42), 512, .91),
-    'ArrowShip': (arrow_ship, (0, -1, 0), 512, .91),
+def barrel():
+    r = lambda z: .78 + .2 * math.cos(z * 1.15)
+    for a, b in ((-1.15, -.92), (-.78, -.34), (-.2, .2), (.34, .78), (.92, 1.15)):
+        with at(T(0, 0, 0)): lathe([(0, a)] + [(r(a + (b - a) * k / 6), a + (b - a) * k / 6) for k in range(7)] + [(0, b)], mat(WOOD), 40)
+
+
+def bust():   # kepala bajak laut berbandana, tanpa wajah
+    with at(FRONT):
+        plate([(-1.35, -1.5), (-1.25, -.85), (-.75, -.5), (-.3, -.42), (0, -.72), (.3, -.42), (.75, -.5), (1.25, -.85), (1.35, -1.5)], .1, mat(RED), 0)
+        plate([(-.62, .5), (.62, .5), (.62, .1), (.48, -.18), (.2, -.36), (-.2, -.36), (-.48, -.18), (-.62, .1)], .1, mat(PARCH), 0)
+        plate([(-.7, .5)] + arc(.7, 180, 0, 20, 0, .62) + [(.7, .5)], .1, mat(DARK), 0)
+        plate([(.74, .72), (1.3, .98), (1.18, .62), (1.34, .28), (.74, .5)], .1, mat(DARK), 0)
+
+
+def bag():   # ransel kulit: badan, tutup, dua gesper, gulungan alas tidur di atas
+    rr = lambda x0, y0, x1, y1, r: arc(r, 180, 270, 8, x0 + r, y0 + r) + arc(r, 270, 360, 8, x1 - r, y0 + r) + arc(r, 0, 90, 8, x1 - r, y1 - r) + arc(r, 90, 180, 8, x0 + r, y1 - r)
+    with at(FRONT):
+        plate(rr(-1.0, -1.35, 1.0, .75, .32), .1, mat(WOOD), 0)
+        for s in (-1, 1):
+            with at(T(0, 0, -.2)): plate(rr(min(s * 1.05, s * 1.42), -1.15, max(s * 1.05, s * 1.42), -.1, .15), .1, mat(WOOD), 0)
+        plate(rr(-1.25, .88, 1.25, 1.42, .26), .1, mat(CLOTH), 0)
+        with at(T(0, 0, .15)): plate([(-1.08, .72), (-1.08, .1)] + arc(1.7, 231, 309, 16, 0, 1.42) + [(1.08, .1), (1.08, .72)], .1, mat(HONEY), 0)
+        for s in (-1, 1):
+            with at(T(s * .5, -.18, .3)): plate(rr(-.13, -.42, .13, .3, .06), .1, mat(GOLD), 0)
+
+
+def weapon(name):   # sisi terlebar menghadap kamera, ujung ke kanan atas
+    old = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../models', name + '.glb'))
+    bpy.context.view_layer.update(); new = [o for o in bpy.data.objects if o not in old and o.type == 'MESH']
+    pts = [o.matrix_world @ v.co for o in new for v in o.data.vertices]
+    size = [max(p[i] for p in pts) - min(p[i] for p in pts) for i in range(3)]; thin, mid, long = sorted(range(3), key=lambda i: size[i])
+    M = Matrix.Identity(4)
+    for row, axis in enumerate((mid, long, thin)): M[row] = [1 if c == axis else 0 for c in range(3)] + [0]
+    for o in new:
+        o.parent = None; base = R(-45) @ S(1, -1, 1) @ M @ o.matrix_world; o.matrix_world = base; o['line'] = True; objs.append(o)
+        if name == 'DualDagger':   # sepasang, bersilang
+            twin = bpy.data.objects.new('twin', o.data.copy()); twin.matrix_world = T(0, 0, -2) @ S(-1, 1, 1) @ base; twin['line'] = True; sc.collection.objects.link(twin); objs.append(twin)
+
+
+F, SIDE = (0, -1, 0), (0, -1, .12)
+ICONS = {  # nama: (pembuat, arah kamera)
+    'ShipWheel': (ship_wheel, F), 'Cutlass': (icon_cutlass, F), 'Shovel': (shovel, F), 'Flintlock': (flintlock, F),
+    'Wood': (wood, (-.75, -1, .75)), 'Food': (food, F), 'Cannonball': (cannonball, F), 'Bullet': (bullet, SIDE),
+    'Chest': (chest, SIDE), 'GoldCoin': (gold_coin, (.1, -1, .5)), 'Compass': (compass, (-.05, -.6, 1)),
+    'CrossedCannons': (crossed_cannons, F), 'SlashDash': (slash_dash, F), 'CrewHat': (crew_hat, (0, -1, .2)),
+    'Heart': (heart, F), 'Portrait': (bust, F), 'FortTower': (fort_tower, SIDE), 'Hammer': (hammer, F), 'Bag': (bag, F),
+    # senjata: siluet model game-nya sendiri
+    **{n: ((lambda n=n: weapon(n)), (0, 0, 1)) for n in ('Blunderbuss', 'BoardingAxe', 'BoardingPike', 'CaptainsGreatsword', 'DualDagger')},
+    'ShipCannon': (ship_cannon, SIDE), 'Ship': (side_ship, F), 'Barrel': (barrel, F),
 }
 
 # ---------- Render ----------
-ids = [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items]
-sc.render.engine = 'BLENDER_EEVEE' if 'BLENDER_EEVEE' in ids else 'BLENDER_EEVEE_NEXT'
-sc.eevee.taa_render_samples = 64
-sc.render.film_transparent = True; sc.view_settings.view_transform = 'Standard'; sc.view_settings.look = 'None'
+# Keluarannya bukan ikon jadi, tetapi peta bagian (<nama>.id.png): tiap bahan satu warna rata. glyphs.py menjadikannya siluet.
+sc.render.engine = 'CYCLES'; sc.cycles.samples = 1; sc.cycles.use_denoising = False; sc.render.filter_size = .01; sc.render.dither_intensity = 0
+sc.render.film_transparent = True; sc.view_settings.view_transform = 'Raw'
 sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
-w = bpy.data.worlds.new('W'); w.use_nodes = True; sc.world = w
-w.node_tree.nodes['Background'].inputs[0].default_value = (1, .93, .82, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .62
-sun = bpy.data.objects.new('Sun', bpy.data.lights.new('Sun', 'SUN')); sun.data.energy = 2.3; sun.data.color = (1, .92, .8); sun.data.angle = rad(8); sc.collection.objects.link(sun)
+sc.render.resolution_x = sc.render.resolution_y = 1024; sc.render.resolution_percentage = 100
 cam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam')); cam.data.type = 'ORTHO'; sc.collection.objects.link(cam); sc.camera = cam
-
-
-def outline(rot, t, n=20):
-    """Selubung terbalik setebal t: salinan bersisi belakang saja, digeser melingkar di bidang layar.
-    Tebalnya selalu rata, juga di ujung runcing (Solidify pecah di situ)."""
-    dg = bpy.context.evaluated_depsgraph_get()
-    for o in [o for o in objs if o['line']]:
-        me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); me.flip_normals(); me.materials.clear(); me.materials.append(ol)
-        for p in me.polygons: p.material_index = 0
-        for i in range(n):
-            a = 2 * pi * i / n; c = bpy.data.objects.new('OL', me)
-            c.matrix_world = Matrix.Translation(rot.to_3x3() @ Vector((t * math.cos(a), t * math.sin(a), 0))) @ o.matrix_world
-            c.visible_shadow = False; sc.collection.objects.link(c); objs.append(c)
-
-
-def points():
-    dg = bpy.context.evaluated_depsgraph_get(); out = []
-    for o in objs:
-        e = o.evaluated_get(dg); me = e.to_mesh(); out += [e.matrix_world @ v.co for v in me.vertices]; e.to_mesh_clear()
-    return out
+flats = []
+def flat_mat(i):
+    while len(flats) <= i:
+        k = len(flats) + 1; m = bpy.data.materials.new('ID'); m.use_nodes = True; n = m.node_tree; n.nodes.clear(); e = n.nodes.new('ShaderNodeEmission')
+        e.inputs[0].default_value = ((k * 67 % 251) / 255, (k * 113 % 241) / 255, (k * 29 % 239) / 255, 1); n.links.new(e.outputs[0], n.nodes.new('ShaderNodeOutputMaterial').inputs[0]); flats.append(m)
+    return flats[i]
 
 
 for name in (ARGS[1:] or ICONS):
-    build, d, res, fill = ICONS[name]
-    build(); bpy.context.view_layer.update()
-    rot = (-Vector(d)).to_track_quat('-Z', 'Y').to_matrix().to_4x4(); inv = rot.inverted()
-
-    def span():
-        q = [inv @ p for p in points()]
-        return [(min(p[i] for p in q), max(p[i] for p in q)) for i in range(3)]
-    b = span(); size = max(b[0][1] - b[0][0], b[1][1] - b[1][0])
-    outline(rot, size * (.009 if name == 'ShipWheelRim' else .013))
-    bpy.context.view_layer.update(); b = span()
+    build, d = ICONS[name]; build()
+    for i, o in enumerate(objs):
+        if not o['line']: o.hide_render = True; continue     # hiasan kecil dibuang: ikon harus terbaca di 30 piksel
+        o.data.materials.clear(); o.data.materials.append(flat_mat(i))
+    bpy.context.view_layer.update()
+    rot = (-Vector(d)).to_track_quat('-Z', 'Y').to_matrix().to_4x4(); inv = rot.inverted(); dg = bpy.context.evaluated_depsgraph_get(); q = []
+    for o in objs:
+        if not o.hide_render: e = o.evaluated_get(dg); me = e.to_mesh(); q += [inv @ e.matrix_world @ v.co for v in me.vertices]; e.to_mesh_clear()
+    b = [(min(p[i] for p in q), max(p[i] for p in q)) for i in range(3)]
     cam.matrix_world = rot @ Matrix.Translation(((b[0][0] + b[0][1]) / 2, (b[1][0] + b[1][1]) / 2, b[2][1] + 5))
-    cam.data.clip_end = 100; cam.data.ortho_scale = max(b[0][1] - b[0][0], b[1][1] - b[1][0]) / fill
-    sun.matrix_world = rot @ R(-38, 'X') @ R(-30, 'Y')    # cahaya selalu dari kiri atas penonton
-    sc.render.resolution_x = sc.render.resolution_y = res; sc.render.resolution_percentage = 100
-    sc.render.filepath = os.path.join(OUT, name + '.png'); bpy.ops.render.render(write_still=True)
+    cam.data.clip_end = 100; cam.data.ortho_scale = max(b[0][1] - b[0][0], b[1][1] - b[1][0]) / .94
+    sc.render.filepath = os.path.join(OUT, name + '.id.png'); bpy.ops.render.render(write_still=True)
     for o in objs: bpy.data.objects.remove(o)
     objs.clear(); print('RENDERED', name)

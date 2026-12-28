@@ -127,65 +127,26 @@ return {
 	-- Faksi tiap pulau: satu pulau = satu faksi (vault Content_Lists/World_and_Enemies 2 & 4.1). Bobot = jumlah tiap
 	-- spesies di vault. JUMLAH musuh baru dipakai pulau yang layout-nya sudah dibuat; sisanya masih angka tipenya.
 	Islands = {
-		-- 5 Pirate + 2 Marauder (keputusan user 2026-12-24): lima di Beacon, dua bersembunyi di Hidden Cove.
-		T1_Palms = {
-			EnemyOrder = { "Marauder", "Marauder", "Pirate", "Pirate", "Pirate", "Pirate", "Pirate" },
-			EnemyKinds = { Pirate = 1 },
-		},
-		-- 6 mengepung Beacon, 2 di ujung batang berongga. Dua di antaranya jadi ranged setelah ranged ada (vault).
-		T1_MossyHollow = {
-			EnemyOrder = {
-				"Skeleton",
-				"Skeleton",
-				"Skeleton",
-				"Skeleton",
-				"Skeleton",
-				"Skeleton",
-				"Skeleton",
-				"Skeleton",
-			},
-			EnemyKinds = { Skeleton = 1 },
-		},
-		-- 6 Pirate + 1 Marauder (user 2026-12-24): enam di Beacon, satu Pirate menjaga tenda besar.
-		T1_OldCampsite = {
-			EnemyOrder = { "Marauder", "Pirate", "Pirate", "Pirate", "Pirate", "Pirate", "Pirate" },
-			EnemyKinds = { Pirate = 1 },
-		},
-		-- 4 Drowned + 2 Barnacled Drowned (user 2026-12-24), semua di Beacon.
-		T1_VerdantGorge = {
-			EnemyOrder = { "BarnacledDrowned", "BarnacledDrowned", "Drowned", "Drowned", "Drowned", "Drowned" },
-			EnemyKinds = { Drowned = 1 },
-		},
-		-- 8 Pirate: enam di puncak Beacon, dua di jalur naik. Tiga di antaranya jadi ranged setelah ranged ada (vault).
-		T1_MistyPines = {
-			EnemyOrder = { "Pirate", "Pirate", "Pirate", "Pirate", "Pirate", "Pirate", "Pirate", "Pirate" },
-			EnemyKinds = { Pirate = 1 },
-		},
-		-- 6 Drowned, semua mengepung Beacon.
-		T1_AmberMeadow = {
-			EnemyOrder = { "Drowned", "Drowned", "Drowned", "Drowned", "Drowned", "Drowned" },
-			EnemyKinds = { Drowned = 1 },
-		},
-		-- Jumlah & jenis musuh menunggu keputusan user (2026-12-24); sementara angka tipenya, semua Skeleton.
-		T2_ShipbreakerYard = { EnemyKinds = { Skeleton = 1 } },
-		-- Rancangan 28 musuh (E01-E28, vault World_and_Enemies 2) dipasang di sesi scripting; sementara angka tipenya.
-		T2_Outpost = { EnemyKinds = { Pirate = 1 } },
-		-- Rancangan 14 musuh (E01-E14, vault World_and_Enemies 2) dipasang di sesi scripting; sementara angka tipenya.
-		T2_Lighthouse = { EnemyKinds = { Skeleton = 8, Drowned = 6 } },
-		T2_ShipbreakerYard_Old = { EnemyKinds = { Skeleton = 1 } },
-		T2_Lighthouse_Old = { EnemyKinds = { Skeleton = 8, Drowned = 6 } },
-		-- Dihuni Drowned (user 2026-12-26). Rancangan 29 musuh (vault World_and_Enemies 2) dipasang di sesi scripting.
-		T2_Harbor = { EnemyKinds = { Drowned = 1 } },
-		-- Rancangan 14 musuh (E01-E14, vault World_and_Enemies 2) dipasang di sesi scripting; sementara angka tipenya.
-		T2_SailorsRest = { EnemyKinds = { Skeleton = 1 } },
-		-- Rancangan 26 musuh (E01-E26, tools/island_smugglers_den.py) dipasang di sesi scripting; sementara angka tipenya.
-		T2_SmugglersDen = { EnemyKinds = { Pirate = 1 } },
-		-- Jumlah & jenis musuh belum diputuskan user; sementara angka tipenya, semua Pirate.
-		T3_CorsairsHollow = { EnemyKinds = { Pirate = 1 } },
 		-- Pulau ber-quest: jumlah, jenis, & letak musuh ada di Config/IslandQuests (EnemyKinds hanya cadangan).
+		T1_Palms = { EnemyKinds = { Pirate = 1 } },
+		T1_MossyHollow = { EnemyKinds = { Skeleton = 1 } },
+		T1_OldCampsite = { EnemyKinds = { Pirate = 1 } },
+		T1_VerdantGorge = { EnemyKinds = { Drowned = 1 } },
+		T1_MistyPines = { EnemyKinds = { Pirate = 1 } },
+		T1_AmberMeadow = { EnemyKinds = { Drowned = 1 } },
+		T2_ShipbreakerYard = { EnemyKinds = { Skeleton = 1 } },
+		T2_Outpost = { EnemyKinds = { Pirate = 1 } },
+		T2_Lighthouse = { EnemyKinds = { Skeleton = 1 } },
+		T2_Harbor = { EnemyKinds = { Drowned = 1 } },
+		T2_SailorsRest = { EnemyKinds = { Skeleton = 1 } },
+		T2_SmugglersDen = { EnemyKinds = { Pirate = 1 } },
 		T3_TimberfallChute = { EnemyKinds = { Pirate = 1 } },
 		T3_FloodgateValley = { EnemyKinds = { Drowned = 1 } },
 		T3_PinewatchFort = { EnemyKinds = { Skeleton = 1 } },
+		-- Versi lama & contoh, hanya di showcase.
+		T2_ShipbreakerYard_Old = { EnemyKinds = { Skeleton = 1 } },
+		T2_Lighthouse_Old = { EnemyKinds = { Skeleton = 8, Drowned = 6 } },
+		T3_CorsairsHollow = { EnemyKinds = { Pirate = 1 } },
 		T3_Village = { EnemyKinds = { Pirate = 1 } },
 		T3_Temple = { EnemyKinds = { Skeleton = 18, Drowned = 8 } },
 		-- Chained Island "Distress Signal", semuanya Raiders (user 2026-12-27); jumlah & jenis *(AI)*, vault Content_Lists/Distress_Signal.

@@ -71,6 +71,8 @@ return {
 		T2_SmugglersDen = require(script.SmugglersDen) :: any,
 		T2_ShipbreakerYard = require(script.ShipbreakerYard) :: any,
 		T2_Harbor = require(script.AbandonedHarbor) :: any,
+		T2_Lighthouse = require(script.LighthousePoint) :: any,
+		T2_SailorsRest = require(script.SailorsRest) :: any,
 		T3_TimberfallChute = require(script.TimberfallChute) :: any,
 		T3_FloodgateValley = require(script.FloodgateValley) :: any,
 		T3_PinewatchFort = require(script.PinewatchFort) :: any,

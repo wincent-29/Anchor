@@ -69,6 +69,8 @@ return {
 		T1_VerdantGorge = Tier1.T1_VerdantGorge,
 		T2_Outpost = require(script.RaiderOutpost) :: any,
 		T2_SmugglersDen = require(script.SmugglersDen) :: any,
+		T2_ShipbreakerYard = require(script.ShipbreakerYard) :: any,
+		T2_Harbor = require(script.AbandonedHarbor) :: any,
 		T3_TimberfallChute = require(script.TimberfallChute) :: any,
 		T3_FloodgateValley = require(script.FloodgateValley) :: any,
 		T3_PinewatchFort = require(script.PinewatchFort) :: any,

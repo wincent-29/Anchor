@@ -49,9 +49,9 @@ return {
 		ScaleMax = 0.95, -- skala retakan terbesar (Man o' War)
 		ScaleWidthRef = 14, -- lebar Hull acuan skala minimum (studs)
 		SideHeightRatio = 0.12, -- tinggi pusat retakan di dinding lambung (fraksi tinggi Hull)
-		BowWidthRatio = 0.82, -- lebar nyata lambung di bagian depan (melengkung ke dalam)
+		BowWidthRatio = 0.86, -- lebar nyata lambung di bagian depan (melengkung ke dalam, pas di papan luar)
 		MidWidthRatio = 1.0, -- lebar nyata lambung di tengah
-		SternWidthRatio = 0.9, -- lebar nyata lambung di belakang
+		SternWidthRatio = 0.92, -- lebar nyata lambung di belakang (pas di papan luar)
 		SectionZRatio = 0.3, -- jarak bagian depan & belakang dari tengah (fraksi panjang Hull)
 		BowYawDegrees = 14, -- sudut miring retakan mengikuti lengkung haluan
 		SternYawDegrees = 8, -- sudut miring retakan mengikuti lengkung buritan

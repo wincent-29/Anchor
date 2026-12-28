@@ -29,7 +29,25 @@ ShipHullDamage.__index = ShipHullDamage
 
 export type ShipHullDamage = typeof(setmetatable({} :: Fields, ShipHullDamage))
 
-local function buildSections(hull: BasePart): { Section }
+local function buildSections(model: Model, hull: BasePart): ({ Section }, number)
+	local shipId = model:GetAttribute("ShipId")
+	local stats = if type(shipId) == "string" then Config.Ships.Stats[shipId] else nil
+	if stats and #stats.Sections > 0 then
+		-- Kapal sekutu yang memakai cetakan kapal kru: pakai letak sisi lambung aslinya agar pas di papan kayu.
+		local list: { Section } = {}
+		for _, section in stats.Sections do
+			local outward = if section.Center.X < 0 then -1 else 1
+			local pos = Vector3.new(
+				section.Center.X + outward * Visual.Lift,
+				section.Center.Y + Visual.SideHeight,
+				section.Center.Z
+			)
+			local offset = CFrame.new(pos) * CFrame.Angles(0, if outward < 0 then math.pi else 0, 0)
+			table.insert(list, { Center = pos, Offset = offset })
+		end
+		return list, Visual.SideScale
+	end
+
 	local size = hull.Size
 	local halfX = size.X * 0.5
 	local zSpan = size.Z * AiVisual.SectionZRatio
@@ -52,12 +70,9 @@ local function buildSections(hull: BasePart): { Section }
 			table.insert(list, { Center = center, Offset = offset })
 		end
 	end
-	return list
-end
-
-local function scaleFor(hull: BasePart): number
 	local ratio = hull.Size.X / math.max(AiVisual.ScaleWidthRef, 1)
-	return math.clamp(AiVisual.ScaleMin * ratio, AiVisual.ScaleMin, AiVisual.ScaleMax)
+	local scale = math.clamp(AiVisual.ScaleMin * ratio, AiVisual.ScaleMin, AiVisual.ScaleMax)
+	return list, scale
 end
 
 local function createMark(
@@ -126,7 +141,7 @@ local function refreshSection(self: ShipHullDamage, index: number)
 end
 
 function ShipHullDamage.new(model: Model, hull: BasePart, maxHealth: number): ShipHullDamage
-	local sections = buildSections(hull)
+	local sections, scale = buildSections(model, hull)
 	local centers = table.create(#sections)
 	for index, section in sections do
 		centers[index] = section.Center
@@ -137,7 +152,7 @@ function ShipHullDamage.new(model: Model, hull: BasePart, maxHealth: number): Sh
 			_model = model,
 			_hull = hull,
 			_maxHealth = math.max(maxHealth, 1),
-			_scale = scaleFor(hull),
+			_scale = scale,
 			_sections = sections,
 			_parts = Compartments.new(centers, sectionHealth, HullConfig.HoleLevels),
 			_marks = {},

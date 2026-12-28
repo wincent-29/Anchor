@@ -381,6 +381,48 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 - Mata menyala biru pucat = tanda semua musuh The Fog. Kalah = tulang runtuh lalu jadi kabut.
 - Pirate d4: sketsa diminta user (2026-12-25), lihat di bawah. Drowned d4: diminta user (2026-12-25), lihat di bawah.
 
+#### Animasi Skeleton: daftar produksi & kartu gerak (2026-12-28)
+> **Ketentuan user:** sederhana saja, tidak perlu keren atau bergaya, tetapi mulus, tidak aneh, dan tidak kaku. Rincian di bawah *(AI)*. Status: `[ ]` belum · `[~]` pose kunci menunggu persetujuan user · `[/]` klip jadi, belum di game · `[x]` di game.
+> Alat: `code/assets/animations/enemies/` (`kit.py` pose + pemeriksa di model asli, `poses/<EnemyId>.py`). Sendinya sama untuk Drowned & Pirate, jadi alatnya dipakai lagi. **Titik kena = `AttackWindup` di `EnemiesConfig.Land`** (d1 0,45 · d2 0,55 · d3 0,45 · d4 0,8 dtk): satu sumber waktu dengan damage.
+
+| Kelompok | Klip | Dipakai saat | Status |
+| :--- | :--- | :--- | :--- |
+| **Semua (7 musuh)** | `Idle` | diam, napas pelan | `[~]` |
+| | `Walk` | berkeliaran (0,4 × kecepatan) | `[~]` |
+| | `Chase` | mengejar | `[~]` |
+| | `Hit` | kena pukul, ±0,3 dtk | `[~]` |
+| | `Stagger` | terdorong / tersentak lama (`StaggerUntil`) | `[~]` |
+| | `Death` | kalah: tulang runtuh, lalu memudar jadi kabut | `[~]` |
+| | `Rise` | muncul: bangkit dari tanah | `[~]` |
+| **Melee** (d1, d2, d3, d4) | `Attack1`, `Attack2` (d1); + `Attack3` (d2–d4) | bergantian, tiap pukulan beda arah | `[~]` |
+| **Ranged** (d1–d3) | `Aim`, `Shoot`, `Reload` | menunggu tembakan (fase algoritma) | `[~]` |
+| | `Bash` | pukulan popor dari dekat (perilaku sekarang) | `[~]` |
+
+Jumlah: 7 × 7 bersama + 11 serangan melee + 3 × 4 ranged = **72 klip**. Kaki dan badan klip bersama dirancang sekali lalu dipakai semua; hanya lengannya mengikuti cara memegang senjata. Serangan khusus d3 & d4 **belum termasuk**: menunggu algoritmanya.
+
+| Musuh | Pukulan | Arah | Harus terbaca |
+| :--- | :--- | :--- | :--- |
+| **d1** `RustyCutlass` | 1 | kanan → kiri, mendatar | "Menebas ke kiri" |
+| | 2 | kiri → kanan, sedikit turun | "Membalik tebasan ke kanan" |
+| **d2** `IronHalberd`, dua tangan | 1 | kanan → kiri, mendatar | "Menyapu dengan tombak kapak" |
+| | 2 | belakang → depan, lurus | "Menusuk" |
+| | 3 | atas → bawah, tegak lurus | "Menghantam ke tanah" |
+| **d3** `OfficerSabre` | 1 | kanan atas → kiri bawah | "Menebas miring, badan tegap seperti perwira" |
+| | 2 | kiri → kanan, mendatar | "Membalik tebasan" |
+| | 3 | belakang → depan, lurus | "Menusuk, ini penutupnya" |
+| **d4** `GlowingClaymore`, dua tangan | 1 | kanan → kiri, mendatar lebar | "Sapuan berat" |
+| | 2 | kiri → kanan, mendatar lebar | "Sapuan balik" |
+| | 3 | atas → bawah, tegak lurus | "Mengangkat pedang tinggi, lalu menghantam" |
+| **Ranged** | `Aim` → `Shoot` | popor di bahu, laras lurus → badan terdorong ke belakang | "Membidik", "Menembak" |
+| | `Reload` | senapan diturunkan, tangan kiri mengisi (arbalest: menarik tali) | "Sedang mengisi, ini saatnya menyerang" |
+| | `Bash` | popor didorong ke depan | "Memukul dengan popor" |
+
+**Pose kunci (2026-12-28), menunggu persetujuan user** *(AI)*: `code/assets/animations/previews/SkeletonPoses_1`–`4`. Belum ada klip dan belum di game. Untuk tahap klip:
+- Bilah / senapan yang dibalik di antara dua pose butuh pose antara: popor (`Bash_Windup` → `Bash_Hit`) dan tebasan balik d1 & d3. Tembus diperiksa per bingkai, bukan hanya di pose.
+- `Death_1` → `Death_2` butuh pose antara (berlutut). Kode sekarang menghapus musuh 0,4 dtk setelah mati (`DeathLinger`), jadi perlu diperpanjang ±1,5 dtk.
+- Sendi `Motor6D` musuh menyimpan pose senjata di `C0`; kembalikan ke Attribute `Rest` saat klip dipasang.
+- Rok & mantel satu bagian kaku: kaki belakang Fog Captain masuk ke dalam mantel saat melangkah.
+
 #### Drowned d1–d4 (rev 2 gaya *Arcane Odyssey*, disetujui user 2026-12-26)
 > **Sketsa disetujui user (2026-12-25), senjata d4 = pedang moncong hiu gergaji (pilihan user).** Isi tabel dirancang *(AI)*. **Rev 2 (2026-12-25, permintaan user menyamakan gaya dengan Pirate rev 5):** dirombak total menjadi R15 Blocky Roblox (sedikit kekar & membungkuk, d3 ramping) + kepala silinder Roblox dengan Face Decal 2D ramah anak & mata Neon biru-toska + pakaian UV 2D + aksesori faceted (2,4–4,3 ribu tris, 0 z-fight). Gambar: `code/assets/models/sketches/Drowned_0`–`4`, model: `previews/Drowned_models.jpg`. **Belum ada:** lemparan harpun (yang ranged masih memukul dari dekat), serangan khusus, animasi; d2 ranged, d3, dan d4 belum masuk undian pulau.
 

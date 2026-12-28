@@ -37,27 +37,33 @@
   | Play: CompassMark / RopeH / RopeV / RopeHang | `rbxassetid://102204157888528` / `96337311110127` / `129900202458810` / `78908279014695` | — (Stretch) |
   | Play: ModeEasy / Medium / Hard / Extreme | `rbxassetid://98854099821110` / `77029703452365` / `140231731886880` / `115204722572684` | — (Stretch) |
   | Play: IconLock / Cannon / Hammer / Star | `rbxassetid://82599751830475` / `129269340468515` / `130239775872696` / `80364574061999` | — (Stretch) |
-  | Main Game: ShipWheel | `rbxassetid://71449369586790` | — |
+  | Main Game: ShipWheel | `rbxassetid://127072317080932` | — |
   | Main Game: ShipWheelRim | `rbxassetid://101276577693755` | — |
-  | Main Game: Cutlass | `rbxassetid://140206726859158` | — |
-  | Main Game: Shovel | `rbxassetid://95128223560362` | — |
-  | Main Game: Flintlock | `rbxassetid://75981749977002` | — |
-  | Main Game: Wood | `rbxassetid://98451669660824` | — |
-  | Main Game: Food | `rbxassetid://89667612808383` | — |
-  | Main Game: Cannonball | `rbxassetid://135078445126792` | — |
-  | Main Game: Bullet | `rbxassetid://94899538491866` | — |
-  | Main Game: Chest | `rbxassetid://128324048603880` | — |
-  | Main Game: GoldCoin | `rbxassetid://97538456858753` | — |
-  | Main Game: Compass | `rbxassetid://138246256017992` | — |
-  | Main Game: CrossedCannons | `rbxassetid://75609699508403` | — |
-  | Main Game: SlashDash | `rbxassetid://128382724478053` | — |
-  | Main Game: CrewHat | `rbxassetid://109680358971046` | — |
+  | Main Game: Cutlass | `rbxassetid://72060097193872` | — |
+  | Main Game: Shovel | `rbxassetid://71272263426583` | — |
+  | Main Game: Flintlock | `rbxassetid://117784685731848` | — |
+  | Main Game: Wood | `rbxassetid://99017801338005` | — |
+  | Main Game: Food | `rbxassetid://101653651176269` | — |
+  | Main Game: Cannonball | `rbxassetid://79400461345609` | — |
+  | Main Game: Bullet | `rbxassetid://133661093777587` | — |
+  | Main Game: Chest | `rbxassetid://97079161694121` | — |
+  | Main Game: GoldCoin | `rbxassetid://73967219864291` | — |
+  | Main Game: Compass | `rbxassetid://82050341537578` | — |
+  | Main Game: CrossedCannons | `rbxassetid://118420592391421` | — |
+  | Main Game: SlashDash | `rbxassetid://76785326381897` | — |
+  | Main Game: CrewHat | `rbxassetid://108923564770175` | — |
   | Main Game: Heart | `rbxassetid://129648178439346` | — |
-  | Main Game: Portrait | `rbxassetid://91817220515294` | — |
-  | Main Game: FortTower | `rbxassetid://122598179036064` | — |
-  | Main Game: ArrowShip | `rbxassetid://133105088020419` | — |
-  | Main Game: Ship | `rbxassetid://110713712172432` | — |
-  | Main Game: Barrel | `rbxassetid://77365848103703` | — |
+  | Main Game: Portrait | `rbxassetid://87454171390903` | — |
+  | Main Game: FortTower | `rbxassetid://128942858880025` | — |
+  | Main Game: Bag / Hammer / ShipCannon | `rbxassetid://93936029184804` / `75321370143035` / `104479707298012` | — |
+  | Main Game: Blunderbuss / BoardingAxe / BoardingPike | `rbxassetid://114497397987767` / `92259234979216` / `98666640943531` | — |
+  | Main Game: CaptainsGreatsword / DualDagger | `rbxassetid://134875730989606` / `75512007757475` | — |
+  | Sea Chart: ChartShip / Player / Mark / Treasure | `rbxassetid://138297955864271` / `99790361110275` / `100415074885546` / `138545489177529` | — |
+  | Sea Chart: Beacon / BeaconLit / Rose | `rbxassetid://116974287360555` / `136666208973529` / `80511968892566` | — |
+  | Sea Chart: Sea / Fog / Paper | `rbxassetid://111287743956716` / `127358828242644` / `126930465772190` | — |
+  | Sea Chart: gambar 20 pulau | ID & lebar di `Shared/Config/IslandChartsConfig` | — |
+  | Main Game: Ship | `rbxassetid://102506741369654` | — |
+  | Main Game: Barrel | `rbxassetid://86216989212304` | — |
   | Icon Logbook / Shop / Quest | *belum diekspor* (sementara glyph) | — |
 
 ## C. Audio (`ElevenLabs`) & VFX (`Native Roblox`)

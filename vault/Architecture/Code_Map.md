@@ -28,6 +28,8 @@
 | Pesan singkat, teks pemain | `Ui/Feed.push`, `Text` |
 | Panel item berslot, hanya satu panel terbuka | `Ui/SlotGrid`, `Ui/Panels` |
 | Ikon gambar (`Icons.image`), peta 2D, info di bar atas | `Ui/Icons`, `Ui/MapView`, `Ui/TopBar` |
+| Kanvas yang bisa digeser & di-zoom (mouse, sentuh, gamepad) | `Ui/ChartCamera` (hitungan), `Ui/ChartInput` (input), `Ui/ChartGrid` (hex) |
+| Gambar pulau dari atas; ikon siluet UI | `tools/island_chart.py`; `assets/ui/renders/render_hud_icons.py` → `glyphs.py` |
 | Tombol keyboard, gamepad, HP | `GameInput` (`onPressed`, `isHeld`, `bindButton`) |
 | Layar yang butuh kursor (melepas shiftlock) | `Ui/Cursor.hold(nama, on)`; `Ui/Panels` sudah otomatis |
 | Sedang shiftlock / membidik? | `AimState.Locked` (klien), `AimSimulation.isLocked(humanoid)` (bersama) |

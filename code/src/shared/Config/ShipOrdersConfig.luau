@@ -30,6 +30,7 @@ return {
 		OffCourseSeconds = 2, -- rute dihitung ulang bila terhalang selama ini
 		StuckSeconds = 2, -- kandas selama ini = kru mendorong kapal sendiri
 		MaxPushes = 3, -- kandas lebih dari ini = menyerah
+		AvoidShipRange = 240, -- autopilot Sail to Mark mulai menghindari kapal lain sedekat ini (studs)
 	},
 
 	-- Lepas sandar: keluar lurus sejauh ini sebelum boleh berbelok (Fleet/Departure).
@@ -168,16 +169,16 @@ return {
 
 		-- Tempat mengawal, lokal kapal utama (haluan = -Z). Dicoba berurutan sampai ada yang bebas daratan.
 		EscortSlots = {
-			Vector3.new(80, 0, 45),
-			Vector3.new(-80, 0, 45),
-			Vector3.new(0, 0, 115),
-			Vector3.new(45, 0, 175),
-			Vector3.new(-45, 0, 175),
+			Vector3.new(85, 0, 50),
+			Vector3.new(-85, 0, 50),
+			Vector3.new(0, 0, 125),
+			Vector3.new(55, 0, 190),
+			Vector3.new(-55, 0, 190),
 		},
-		EscortSeparation = 55, -- lebih dekat dari ini ke kapal kru lain = menyingkir dulu (studs)
+		EscortSeparation = 68, -- lebih dekat dari ini ke kapal kru lain = menyingkir dulu (studs)
 		EscortSlotOrder = 40, -- tiap urutan slot berikutnya dianggap sejauh ini lebih jauh (studs)
 		EscortSlotKeep = 60, -- pindah ke slot lain hanya bila sedekat ini lebih dekat (studs)
-		LaneLength = 200, -- jalur di depan haluan kapal utama yang harus dikosongkan (studs)
+		LaneLength = 220, -- jalur di depan haluan kapal utama yang harus dikosongkan (studs)
 		EscortReach = 22, -- sudah di tempatnya bila sedekat ini
 		EscortCatchUp = 0.35, -- tambahan kecepatan per stud ketinggalan
 		EscortMaxSpeed = 64, -- sedikit di atas kapal utama supaya bisa menyusul

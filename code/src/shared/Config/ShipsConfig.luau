@@ -96,6 +96,39 @@ return {
 		Cooldown = 2,
 	},
 
+	-- Tabrakan fisik antar semua jenis kapal (pemain, sekutu, musuh): poligon lambung 6-sisi di bidang XZ.
+	-- Keparahan damage & lubang tergantung kecepatan relatif saat benturan (closingSpeed).
+	Collision = {
+		HitboxScaleX = 0.92, -- fraksi lebar Hull agar kontak tepat di dinding papan kayu
+		HitboxScaleZ = 0.94, -- fraksi panjang Hull (haluan lancip di ujung depan)
+		BowTaperZ = 0.52, -- awal penyempitan haluan (fraksi HalfZ ke depan)
+		SternTaperX = 0.78, -- lebar buritan (fraksi HalfX)
+		SternTaperZ = 0.82, -- awal penyempitan buritan (fraksi HalfZ ke belakang)
+		SeparationGain = 5.5, -- dorongan pemisah per stud tembus agar kapal tidak pernah saling menembus
+		MaxSeparationSpeed = 36, -- batas kecepatan pemisah (studs/dtk) supaya kapal tidak terpental
+		Restitution = 0.35, -- koefisien pantul (0 = berhenti menempel, 1 = memantul penuh)
+		MinBounceSpeed = 6, -- pantulan minimal saat dua kapal baru bersentuhan (studs/dtk)
+		MaxBounceSpeed = 34, -- batas kecepatan pantul hasil tabrakan (studs/dtk)
+		BumpDecay = 4.2, -- laju peluruhan kecepatan pantulan (1/dtk)
+		SpeedLossFactor = 0.65, -- fraksi kecepatan maju yang hilang saat menghantam lurus
+		TorqueFactor = 0.012, -- putaran yaw akibat tabrakan tidak di tengah lambung (rad/dtk per kecepatan)
+		MaxYawKick = 0.45, -- batas sentakan putaran yaw (rad/dtk)
+		-- Damage & lubang berbasis kecepatan relatif benturan (studs/dtk).
+		MinImpactSpeed = 8, -- di bawah kecepatan ini: hanya senggolan/pantul, tanpa damage & tanpa lubang
+		MaxImpactSpeed = 95, -- batas atas kecepatan yang dihitung (tabrakan adu banteng dua kapal cepat)
+		DamagePerSpeed = 2.6, -- dasar damage per stud/dtk di atas MinImpactSpeed
+		SpeedExponent = 1.15, -- kurva keparahan (>1 = tabrakan kencang jauh lebih parah)
+		BroadsideMultiplier = 1.25, -- pengali damage bila lambung samping yang kena hantam (T-bone)
+		BowMultiplier = 0.85, -- pengali damage bila menghantam dengan ujung haluan (lebih kokoh)
+		MassDamageRatioMin = 0.6, -- batas bawah pengali rasio berat kapal
+		MassDamageRatioMax = 1.5, -- batas atas pengali rasio berat kapal
+		PairCooldown = 0.75, -- jeda minimal (dtk) antar kerusakan berulang pada pasangan kapal yang sama
+		-- Umpan balik klien (CombatFeedbackController).
+		EffectDistance = 260, -- jarak terlihat serpihan & getar kamera (studs)
+		CameraShakeMax = 1.4, -- getar kamera maksimal di kapal yang bertabrakan (studs)
+		CameraShakeDuration = 0.35, -- dtk
+	},
+
 	-- Fisika penahan: kapal mengapung di SeaLevel dan selalu tegak; gerak datar lewat LinearVelocity.
 	Physics = {
 		FloatOffset = 1.8, -- titik pusat Hull di atas permukaan ombak rata-rata

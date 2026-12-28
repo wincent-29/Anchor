@@ -14,8 +14,10 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
+local CameraKick = require(script.Parent.Parent.Vfx.CameraKick)
 
 local FeedbackConfig = Config.Combat.Feedback
+local CollisionConfig = Config.Ships.Collision
 
 local NUMBER_COLOR = Color3.fromRGB(255, 244, 228)
 local KILL_COLOR = Color3.fromRGB(255, 214, 110)
@@ -25,6 +27,8 @@ local ALLY_FILL_COLOR = Color3.fromRGB(80, 170, 200)
 local TRACER_COLOR = Color3.fromRGB(255, 226, 150)
 local SMOKE_COLOR = Color3.fromRGB(210, 210, 210)
 local SPARK_COLOR = Color3.fromRGB(255, 190, 90)
+local WOOD_SPLINTER_COLOR = Color3.fromRGB(150, 102, 58)
+local SPRAY_COLOR = Color3.fromRGB(220, 242, 255)
 local ALLY_TAG = "AllyShip"
 local BAR_SIZE = UDim2.fromOffset(110, 26)
 local SPARK_COUNT = 5
@@ -128,11 +132,51 @@ local function showShot(origin: Vector3, target: Vector3)
 	burst(attachment, SMOKE_COLOR, SMOKE_COUNT, 5, 1.2)
 end
 
+local function showShipCollision(position: Vector3, severity: number)
+	local clamped = math.clamp(severity, 0.1, 1)
+	local attachment = anchorAt(position, 1.4)
+
+	local splinters = Instance.new("ParticleEmitter")
+	splinters.Enabled = false
+	splinters.Color = ColorSequence.new(WOOD_SPLINTER_COLOR, Color3.fromRGB(92, 60, 34))
+	splinters.Size = NumberSequence.new(0.6 + clamped * 0.9, 0.15)
+	splinters.Lifetime = NumberRange.new(0.55, 1.0)
+	splinters.Speed = NumberRange.new(12 + clamped * 16, 22 + clamped * 28)
+	splinters.SpreadAngle = Vector2.new(85, 85)
+	splinters.Acceleration = Vector3.new(0, -48, 0)
+	splinters.Parent = attachment
+	splinters:Emit(math.round(12 + clamped * 24))
+
+	local spray = Instance.new("ParticleEmitter")
+	spray.Enabled = false
+	spray.Color = ColorSequence.new(SPRAY_COLOR)
+	spray.Size = NumberSequence.new(1.2 + clamped * 1.6, 0.3)
+	spray.Transparency = NumberSequence.new(0.15, 1)
+	spray.Lifetime = NumberRange.new(0.45, 0.85)
+	spray.Speed = NumberRange.new(10 + clamped * 12, 20 + clamped * 22)
+	spray.SpreadAngle = Vector2.new(70, 70)
+	spray.Acceleration = Vector3.new(0, -34, 0)
+	spray.LightEmission = 0.2
+	spray.Parent = attachment
+	spray:Emit(math.round(10 + clamped * 18))
+
+	local camera = Workspace.CurrentCamera
+	if camera then
+		local dist = (camera.CFrame.Position - position).Magnitude
+		if dist < CollisionConfig.EffectDistance then
+			local falloff = 1 - dist / CollisionConfig.EffectDistance
+			CameraKick.shake(CollisionConfig.CameraShakeMax * clamped * falloff, CollisionConfig.CameraShakeDuration)
+		end
+	end
+end
+
 local function onCombatEvent(data: any)
 	if data.Type == "Hit" then
 		showNumber(data.Position, data.Amount, data.Killed == true)
 	elseif data.Type == "Shot" then
 		showShot(data.Origin, data.Position)
+	elseif data.Type == "ShipCollision" then
+		showShipCollision(data.Position, data.Severity or 0.5)
 	end
 end
 

@@ -18,6 +18,7 @@ local ShipBrain = require(script.Parent.Parent.Enemies.ShipBrain)
 local ShipTargets = require(script.Parent.Parent.Enemies.ShipTargets)
 local AllyFactory = require(script.Parent.Parent.Fleet.AllyFactory)
 local TargetPicker = require(script.Parent.Parent.Fleet.TargetPicker)
+local ShipHullDamage = require(script.Parent.Parent.World.ShipHullDamage)
 local ShipPhysics = require(script.Parent.Parent.World.ShipPhysics)
 local ShipSink = require(script.Parent.Parent.World.ShipSink)
 local CannonballService = require(script.Parent.CannonballService)
@@ -162,19 +163,21 @@ local function escortPoint(ally: Ally, leader: ShipBrain.Ship): Vector3?
 	return best
 end
 
--- Berada di jalur laju kapal utama: arah untuk menyingkir ke samping; nil = tidak menghalangi.
+-- Berada di jalur laju (atau kurva belok) kapal utama: arah untuk menyingkir ke samping; nil = tidak menghalangi.
 local function yieldLane(ship: ShipBrain.Ship, leader: ShipBrain.Ship): Vector3?
 	if leader.Speed < 2 then
 		return nil
 	end
-	local forward = forwardOf(leader.Yaw)
+	local turn = (leader.Hull:GetAttribute("Turn") or 0) :: number
+	local predictedYaw = leader.Yaw + turn * 1.1
+	local forward = forwardOf(predictedYaw)
 	local right = Vector3.new(-forward.Z, 0, forward.X)
 	local offset = flat(ship.Hull.Position - leader.Hull.Position)
 	local ahead, side = offset:Dot(forward), offset:Dot(right)
-	if ahead < 0 or ahead > FleetConfig.LaneLength or math.abs(side) > FleetConfig.EscortSeparation then
+	if ahead < -10 or ahead > FleetConfig.LaneLength or math.abs(side) > FleetConfig.EscortSeparation then
 		return nil
 	end
-	return right * (if side < 0 then -1 else 1) + forward * 0.5
+	return right * (if side < 0 then -1 else 1) + forward * 0.45
 end
 
 -- Dorongan menjauh dari kapal kru lain yang terlalu dekat (kapal sekutu tidak bertabrakan, jadi bisa saling menembus).
@@ -236,12 +239,23 @@ local function catchUp(ally: Ally, leader: ShipBrain.Ship): boolean
 	if Flat.distance(ship.Hull.Position, leader.Hull.Position) <= FleetConfig.TeleportDistance then
 		return false
 	end
+	local enemies = EnemyShipService:GetShips()
 	for _, distance in FleetConfig.TeleportBehind do
 		local point = flat(leader.Hull.Position) - forwardOf(leader.Yaw) * (distance + ally.Slot * 60)
-		if isOpen(point) then
+		local crowded = false
+		for _, other in allies do
+			crowded = crowded or (other ~= ally and Flat.distance(other.Ship.Hull.Position, point) < LandClearance * 2)
+		end
+		for _, enemy in enemies do
+			crowded = crowded
+				or Flat.distance(enemy.Hull.Position, point)
+					< LandClearance * 2 + (enemy.Definition.ExtraClearance or 0)
+		end
+		if isOpen(point) and not crowded then
 			ship.Hull.CFrame = CFrame.new(point.X, FLOAT_Y, point.Z) * CFrame.Angles(0, leader.Yaw, 0)
 			ship.Yaw, ship.TargetYaw = leader.Yaw, leader.Yaw
 			ship.Speed = leader.Speed
+			ship.BumpVelocity, ship.SepVelocity = Vector3.zero, Vector3.zero
 			ship.Target, ship.Chasing = nil, false
 			return true
 		end
@@ -341,6 +355,7 @@ end
 
 local function spawnPoint(leader: ShipBrain.Ship): Vector3?
 	local center = flat(leader.Hull.Position)
+	local enemies = EnemyShipService:GetShips()
 	for _, distance in FleetConfig.SpawnDistances do
 		for step = 0, 11 do
 			local angle = leader.Yaw + math.pi + (if step % 2 == 0 then 1 else -1) * math.ceil(step / 2) * math.pi / 6
@@ -348,6 +363,11 @@ local function spawnPoint(leader: ShipBrain.Ship): Vector3?
 			local crowded = false
 			for _, ally in allies do
 				crowded = crowded or Flat.distance(ally.Ship.Hull.Position, point) < LandClearance * 2
+			end
+			for _, enemy in enemies do
+				crowded = crowded
+					or Flat.distance(enemy.Hull.Position, point)
+						< LandClearance * 2 + (enemy.Definition.ExtraClearance or 0)
 			end
 			if isOpen(point) and not crowded then
 				return point
@@ -394,6 +414,7 @@ function FleetService:Add(captainId: string?): (boolean, string?)
 	local definition = FleetConfig.Ship
 	local ship = ShipBrain.new(chosen, definition, model, hull, constraints, definition.Health, leader.Yaw)
 	ship.Ally = true
+	ship.HullDamage = ShipHullDamage.new(model, hull, definition.Health)
 	local ally: Ally = {
 		CaptainId = chosen,
 		Ship = ship,
@@ -404,7 +425,7 @@ function FleetService:Add(captainId: string?): (boolean, string?)
 	}
 	CombatService:Register(model, {
 		Team = "Crew",
-		Damage = function(amount)
+		Damage = function(amount, hit)
 			if ship.Dead then
 				return false, 0
 			end
@@ -412,6 +433,9 @@ function FleetService:Add(captainId: string?): (boolean, string?)
 			ship.Health -= dealt
 			ally.HurtAt = os.clock()
 			model:SetAttribute("Health", math.ceil(ship.Health))
+			if ship.HullDamage and dealt > 0 then
+				ship.HullDamage:damageAt(hit.Position, dealt)
+			end
 			if ship.Health <= 0 then
 				sink(ally)
 				return true, dealt
@@ -468,6 +492,9 @@ function FleetService:Repair(captainId: string, amount: number)
 			local ship = ally.Ship
 			ship.Health = math.min(ship.Health + amount, ship.MaxHealth)
 			ship.Model:SetAttribute("Health", math.ceil(ship.Health))
+			if ship.HullDamage then
+				ship.HullDamage:syncHealth(ship.Health)
+			end
 		end
 	end
 end
@@ -477,7 +504,55 @@ function FleetService:SetHealthRatio(ratio: number)
 	for _, ally in allies do
 		ally.Ship.Health = ally.Ship.MaxHealth * ratio
 		ally.Ship.Model:SetAttribute("Health", math.ceil(ally.Ship.Health))
+		if ally.Ship.HullDamage then
+			ally.Ship.HullDamage:syncHealth(ally.Ship.Health)
+		end
 	end
+end
+
+-- Semua kapal sekutu yang masih mengapung (dipakai ShipCollisionService).
+function FleetService:GetShips(): { ShipBrain.Ship }
+	local list: { ShipBrain.Ship } = {}
+	for _, ally in allies do
+		if not ally.Ship.Dead and ally.Ship.Hull.Parent then
+			table.insert(list, ally.Ship)
+		end
+	end
+	return list
+end
+
+-- Penghindar tabrakan untuk autopilot Sail to Mark kapal utama bila ada kapal sekutu/musuh di dekat jalur.
+function FleetService:AvoidShips(desiredYaw: number, speed: number): (number, number)
+	local leader = readFlagship()
+	if not leader or speed <= 0 then
+		return desiredYaw, speed
+	end
+	local range = OrdersConfig.Sail.AvoidShipRange
+	local pos = leader.Hull.Position
+	local nearAny = false
+	for _, ally in allies do
+		if not ally.Ship.Dead and Flat.distance(ally.Ship.Hull.Position, pos) <= range then
+			nearAny = true
+			break
+		end
+	end
+	if not nearAny then
+		for _, enemy in EnemyShipService:GetShips() do
+			if Flat.distance(enemy.Hull.Position, pos) <= range + (enemy.Definition.ExtraClearance or 0) then
+				nearAny = true
+				break
+			end
+		end
+	end
+	if not nearAny then
+		return desiredYaw, speed
+	end
+	local ships = { leader }
+	for _, ally in allies do
+		table.insert(ships, ally.Ship)
+	end
+	ShipBrain.steer(leader, contextNow(ships), forwardOf(desiredYaw), speed)
+	return leader.TargetYaw, leader.TargetSpeed
 end
 
 function FleetService:Count(): number

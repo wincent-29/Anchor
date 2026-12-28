@@ -40,4 +40,20 @@ return {
 		Delay = 4, -- dtk sejak kerusakan terakhir
 		HealthPerSecond = 6,
 	},
+
+	-- Lubang visual di lambung kapal sekutu & musuh (tanpa bocor DOT & tanpa tombol tambal E; keputusan user 2026-12-28).
+	-- Kapal sekutu hanya diperbaiki pakai Gold di dermaga Fort; saat HP pulih, lubangnya ikut mengecil/hilang.
+	AiVisual = {
+		SectionsPerSide = 3, -- haluan, tengah, buritan di tiap sisi lambung (total 6 bagian)
+		ScaleMin = 0.42, -- skala retakan terkecil (Sloop / sekutu)
+		ScaleMax = 0.95, -- skala retakan terbesar (Man o' War)
+		ScaleWidthRef = 14, -- lebar Hull acuan skala minimum (studs)
+		SideHeightRatio = 0.12, -- tinggi pusat retakan di dinding lambung (fraksi tinggi Hull)
+		BowWidthRatio = 0.82, -- lebar nyata lambung di bagian depan (melengkung ke dalam)
+		MidWidthRatio = 1.0, -- lebar nyata lambung di tengah
+		SternWidthRatio = 0.9, -- lebar nyata lambung di belakang
+		SectionZRatio = 0.3, -- jarak bagian depan & belakang dari tengah (fraksi panjang Hull)
+		BowYawDegrees = 14, -- sudut miring retakan mengikuti lengkung haluan
+		SternYawDegrees = 8, -- sudut miring retakan mengikuti lengkung buritan
+	},
 }

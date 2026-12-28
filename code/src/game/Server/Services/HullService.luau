@@ -204,6 +204,14 @@ function HullService:DamageRandom(amount: number)
 	applyHit(hull.CFrame:PointToWorldSpace(section.Center), amount)
 end
 
+-- Rusak & lubangi bagian lambung terdekat dari titik dunia `worldPosition` (dipakai tabrakan kapal).
+function HullService:DamageAt(worldPosition: Vector3, amount: number): boolean
+	if not hull or not hull.Parent or amount <= 0 then
+		return false
+	end
+	return applyHit(worldPosition, amount)
+end
+
 -- Lubang yang terbuka, tingkat tertinggi dulu. Position = tempat menambal, lokal Hull.
 function HullService:GetHoles(): { { Index: number, Level: number, Position: Vector3 } }
 	local holes = {}

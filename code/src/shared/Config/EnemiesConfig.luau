@@ -882,15 +882,31 @@ return {
 		PlacementTries = 8,
 		PlacementCellRatio = 0.4, -- sebaran titik muncul dari pusat sel (fraksi jari-jari dalam sel)
 		LandClearance = 30, -- jarak aman dari tepi beting (studs)
-		AvoidShipRadius = 45, -- tidak mendekati kapal lain (pemain / musuh) lebih dekat dari ini
+		AvoidShipRadius = 45, -- jarak aman minimum saat spawn / patroli
 		-- Kapal musuh tidak menumpuk: pengejar dibagi ke beberapa jalur dan saling menjauh bila terlalu dekat.
-		ChaseLanes = { 0, 40 } :: { number }, -- tambahan jarak dari PreferredRange per jalur (studs)
-		SeparationRadius = 90, -- mulai saling menjauh sedekat ini (studs)
-		SeparationWeight = 1.6, -- kuatnya menjauh dibanding arah tujuan
-		SeparationSidestep = 0.6, -- menghindar ke kanan bila kapal lain tepat di depan
-		SeparationMinSpeed = 0.35, -- perlambatan paling kuat di belakang kapal lain (fraksi kecepatan)
+		ChaseLanes = { 0, 48, 96 } :: { number }, -- tambahan jarak dari PreferredRange per jalur (studs)
+		OrbitFollowGap = 65, -- jarak minimal antar pengejar searah di orbit yang sama (studs)
+		SeparationRadius = 95, -- mulai saling menjauh sedekat ini (studs)
+		SeparationWeight = 1.8, -- kuatnya menjauh dibanding arah tujuan
+		SeparationSidestep = 0.65, -- menghindar ke kanan bila kapal lain tepat di depan
+		SeparationMinSpeed = 0.3, -- perlambatan paling kuat di belakang kapal lain (fraksi kecepatan)
 		ProbeDistances = { 45, 90, 140 } :: { number }, -- titik periksa di depan haluan (studs)
 		AvoidAnglesDegrees = { 0, 25, -25, 50, -50, 80, -80, 120, -120 } :: { number },
+		-- Penghindar tabrakan prediktif (CPA & kurva belok di ShipBrain).
+		AvoidLookahead = 4.2, -- horizon waktu prediksi lintasan kapal (dtk)
+		AvoidLargeShipBonus = 1.8, -- tambahan horizon (dtk) untuk kapal lambat belok (Galleon / Man o' War)
+		AvoidTimeSteps = { 0.6, 1.4, 2.4, 3.6 } :: { number }, -- titik waktu simulasi lintasan kandidat (dtk)
+		AvoidHeadingDegrees = { 0, 18, -18, 36, -36, 58, -58, 84, -84, 115, -115, 148, -148, 180 } :: { number },
+		AvoidHullMargin = 14, -- jarak aman bersih antar tepi lambung saat manuver (studs)
+		AvoidEmergencyMargin = 8, -- lebih dekat dari ini di jalur depan = rem darurat (studs)
+		AvoidEmergencyTime = 2.2, -- tCPA di bawah ini memicu rem darurat & belok tajam (dtk)
+		AvoidStarboardBias = 0.08, -- bias halus ke kanan (aturan laut COLREGs) saat berpapasan lurus
+		AvoidHysteresisBonus = 0.16, -- bonus mempertahankan sisi belok sebelumnya agar tidak goyang kiri-kanan
+		AvoidHeadingWeight = 0.35, -- ongkos menyimpang dari arah tujuan
+		AvoidDangerWeight = 6.0, -- bobot penalti potensi tabrakan kapal lain
+		AvoidLandWeight = 8.0, -- bobot penalti daratan / batas layer
+		AvoidSlowSpeedRatio = 0.45, -- kecepatan alternatif saat ruang sempit
+		AvoidBrakeSpeedRatio = 0.1, -- kecepatan saat rem darurat
 		WaypointReach = 60, -- titik patroli dianggap tercapai bila sedekat ini
 		WaypointTimeout = 40, -- ganti titik patroli bila belum tercapai selama ini (dtk)
 		FirstShotDelay = { Min = 1.5, Max = 3.5 }, -- jeda sebelum tembakan pertama setelah menemukan target (dtk)

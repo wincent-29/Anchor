@@ -27,9 +27,11 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local FlySimulation = require(script.Parent.FlySimulation)
 local HexGrid = require(script.Parent.HexGrid)
+local ShipHullCollision = require(script.Parent.ShipHullCollision)
 local WaveMath = require(ReplicatedStorage.Shared.Ocean.WaveMath)
 
 local ShipsConfig = Config.Ships
+local CollisionConfig = ShipsConfig.Collision
 local OrdersConfig = Config.ShipOrders
 local WaveConfig = Config.Waves
 local SeaLevel = Config.World.SeaLevel
@@ -41,6 +43,7 @@ local MaxRollRad = math.rad(WaveConfig.Buoyancy.MaxRollDegrees)
 local ShipSimulation = {}
 
 ShipSimulation.Tag = "Ship"
+ShipSimulation.ObstacleTags = { "AllyShip", "EnemyShip" }
 ShipSimulation.ControlsFolder = "ShipControls"
 ShipSimulation.InputContextName = "ShipControls"
 ShipSimulation.DeckCarryName = "DeckCarry"
@@ -60,8 +63,16 @@ type ShipEntry = {
 	DeckParams: RaycastParams,
 }
 
+export type RecordedContact = {
+	Other: Model,
+	Contact: ShipHullCollision.Contact,
+	Impact: ShipHullCollision.Impact,
+}
+
 local ships: { [Model]: ShipEntry } = {}
 local shipsByName: { [string]: ShipEntry } = {}
+local obstacles: { [Model]: BasePart } = {} -- kapal AI (AllyShip & EnemyShip) yang bertabrakan dengan kapal pemain
+local recordedContacts: { [Model]: { RecordedContact } } = {} -- hanya server: dibaca ShipCollisionService pasca-simulasi
 -- UserId -> InputContext (server: semua pemain; klien: hanya pemain lokal).
 local contexts: { [number]: InputContext } = {}
 local rayParams = RaycastParams.new()
@@ -202,6 +213,8 @@ local function stepShip(entry: ShipEntry, dt: number)
 	local speed = (hull:GetAttribute("Speed") or 0) :: number
 	local turn = (hull:GetAttribute("Turn") or 0) :: number
 	local pushTime = (hull:GetAttribute("PushTime") or 0) :: number
+	local bumpX = (hull:GetAttribute("BumpX") or 0) :: number
+	local bumpZ = (hull:GetAttribute("BumpZ") or 0) :: number
 	local holdDir = (hull:GetAttribute("ThrottleHoldDir") or 0) :: number
 	local throttleTimer = (hull:GetAttribute("ThrottleTimer") or 0) :: number
 	local yaw = hull:GetAttribute("Yaw") :: number?
@@ -224,6 +237,7 @@ local function stepShip(entry: ShipEntry, dt: number)
 				currentYaw = dockYaw
 			end
 			targetSpeed, speed, turn, pushTime = 0, 0, 0, 0
+			bumpX, bumpZ = 0, 0
 			holdDir, throttleTimer = 0, 0
 		end
 	end
@@ -238,6 +252,7 @@ local function stepShip(entry: ShipEntry, dt: number)
 			local _, moveYaw = moveTo:ToOrientation()
 			currentYaw = moveYaw
 			targetSpeed, speed, turn, pushTime = 0, 0, 0, 0
+			bumpX, bumpZ = 0, 0
 			holdDir, throttleTimer = 0, 0
 		end
 	end
@@ -338,6 +353,69 @@ local function stepShip(entry: ShipEntry, dt: number)
 		velocity = forward * speed
 	end
 
+	-- Tabrakan dengan kapal lain (pemain, sekutu, musuh): tahan agar tidak tembus, pantulkan & kurangi laju.
+	local decay = math.exp(-CollisionConfig.BumpDecay * dt)
+	bumpX *= decay
+	bumpZ *= decay
+	if bumpX * bumpX + bumpZ * bumpZ < 0.0025 then
+		bumpX, bumpZ = 0, 0
+	end
+	local sepX, sepZ = 0, 0
+	local myBody = ShipHullCollision.bodyFromHull(hull, currentYaw, velocity + Vector3.new(bumpX, 0, bumpZ))
+	local function resolveAgainst(otherModel: Model, otherHull: BasePart)
+		if not otherHull.Parent then
+			return
+		end
+		local otherBody = ShipHullCollision.bodyFromHull(otherHull)
+		local contact = ShipHullCollision.test(myBody, otherBody)
+		if not contact then
+			return
+		end
+		local impact = ShipHullCollision.computeImpact(myBody, otherBody, contact)
+		if RunService:IsServer() then
+			local list = recordedContacts[entry.Model]
+			if not list then
+				list = {}
+				recordedContacts[entry.Model] = list
+			end
+			table.insert(list, { Other = otherModel, Contact = contact, Impact = impact })
+		end
+		local nx, nz = contact.Normal.X, contact.Normal.Z
+		local sep = impact.SeparationSpeed * impact.ShareA
+		sepX += nx * sep
+		sepZ += nz * sep
+		if impact.ClosingSpeed > 0 then
+			local bounce = impact.BounceSpeed * impact.ShareA
+			local speedLoss, yawKick = ShipHullCollision.impulseEffect(myBody, contact.Point, contact.Normal, bounce)
+			if pushTime <= 0 then
+				speed = math.max(speed - speedLoss, 0)
+			end
+			turn = math.clamp(turn + yawKick, -stats.TurnSpeed * 1.5, stats.TurnSpeed * 1.5)
+			bumpX += nx * bounce
+			bumpZ += nz * bounce
+			local mag = math.sqrt(bumpX * bumpX + bumpZ * bumpZ)
+			if mag > CollisionConfig.MaxBounceSpeed then
+				local clampScale = CollisionConfig.MaxBounceSpeed / mag
+				bumpX *= clampScale
+				bumpZ *= clampScale
+			end
+		end
+	end
+	for otherModel, otherEntry in ships do
+		if otherModel ~= entry.Model and otherModel.Parent then
+			resolveAgainst(otherModel, otherEntry.Hull)
+		end
+	end
+	for otherModel, otherHull in obstacles do
+		if otherModel ~= entry.Model and otherModel.Parent then
+			resolveAgainst(otherModel, otherHull)
+		end
+	end
+	if pushTime <= 0 then
+		velocity = forward * speed
+	end
+	velocity += Vector3.new(bumpX + sepX, 0, bumpZ + sepZ)
+
 	-- Boundary Fog: haluan menuju sel layer terkunci -> buang komponen kecepatan keluar (kapal meluncur
 	-- menyusuri batas); bila lambung sudah di dalam sel terkunci, dorong pelan ke arah pusat.
 	local unlocked = (Workspace:GetAttribute("UnlockedLayer") or 1) :: number
@@ -398,6 +476,8 @@ local function stepShip(entry: ShipEntry, dt: number)
 	hull:SetAttribute("Grounded", grounded)
 	hull:SetAttribute("AtBoundary", atBoundary)
 	hull:SetAttribute("PushTime", pushTime)
+	hull:SetAttribute("BumpX", bumpX)
+	hull:SetAttribute("BumpZ", bumpZ)
 	hull:SetAttribute("ThrottleHoldDir", holdDir)
 	hull:SetAttribute("ThrottleTimer", throttleTimer)
 	hull:SetAttribute("PrevHelmUserId", helmUserId)
@@ -455,8 +535,10 @@ local function deckVelocityAt(hull: BasePart, position: Vector3): (number, numbe
 	local base = if ((hull:GetAttribute("PushTime") or 0) :: number) > 0
 		then -forward * ShipsConfig.Push.Speed
 		else forward * speed
+	local bx = (hull:GetAttribute("BumpX") or 0) :: number
+	local bz = (hull:GetAttribute("BumpZ") or 0) :: number
 	local r = position - hull.Position
-	return base.X + turn * r.Z, base.Z - turn * r.X
+	return base.X + bx + turn * r.Z, base.Z + bz - turn * r.X
 end
 
 -- Berdiri diam di dek kapal yang bergerak: tahan pijakannya supaya tidak selip. true = `carry` dipakai.
@@ -645,6 +727,16 @@ function ShipSimulation.getEntry(model: Model): ShipEntry?
 	return ships[model]
 end
 
+-- Ambil & kosongkan daftar kontak tabrakan kapal pemain pada langkah simulasi terakhir (server).
+function ShipSimulation.drainContacts(model: Model): { RecordedContact }
+	local list = recordedContacts[model]
+	if not list then
+		return {}
+	end
+	recordedContacts[model] = nil
+	return list
+end
+
 function ShipSimulation.forEachShip(callback: (Model, BasePart) -> ())
 	for model, entry in ships do
 		callback(model, entry.Hull)
@@ -714,9 +806,36 @@ function ShipSimulation.initialize()
 			shipsByName[shipModel.Name] = nil
 		end
 		ships[shipModel] = nil
+		recordedContacts[shipModel] = nil
 	end)
 	for _, model in CollectionService:GetTagged(ShipSimulation.Tag) do
 		task.spawn(register, model)
+	end
+
+	local function trackObstacle(instance: Instance)
+		if not instance:IsA("Model") then
+			return
+		end
+		local hull = instance.PrimaryPart or instance:FindFirstChild("Hull")
+		if hull and hull:IsA("BasePart") then
+			obstacles[instance] = hull
+			return
+		end
+		task.spawn(function()
+			local waited = instance:WaitForChild("Hull", 10)
+			if waited and waited:IsA("BasePart") and instance.Parent then
+				obstacles[instance] = waited
+			end
+		end)
+	end
+	for _, tag in ShipSimulation.ObstacleTags do
+		CollectionService:GetInstanceAddedSignal(tag):Connect(trackObstacle)
+		CollectionService:GetInstanceRemovedSignal(tag):Connect(function(instance)
+			obstacles[instance :: Model] = nil
+		end)
+		for _, instance in CollectionService:GetTagged(tag) do
+			trackObstacle(instance)
+		end
 	end
 
 	RunService:BindToSimulation(function(dt: number)

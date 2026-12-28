@@ -83,6 +83,9 @@
 | Angka Config Luau di skrip Blender | `code/assets/models/source/luau_config.py` `load(path)` |
 | Stok bersama (barrel kapal; barrel Fortress tanpa batas) | `World/CrewStock.new(nama, slot)` |
 | HP terbagi per bagian + tingkat lubang (kapal, Fortress) | `World/Compartments.new(pusat, hpPerBagian, tingkat)` |
+| Lubang visual lambung kapal AI (sekutu & musuh, tanpa bocor DOT; mengecil saat heal di dermaga) | `World/ShipHullDamage.new(model, hull, maxHealth)` (`damageAt`, `syncHealth`, `clear`) |
+| Tabrakan poligon lambung 2D antar kapal (SAT, massa, pantulan, damage berbasis kecepatan) | `GameShared/ShipHullCollision` (`dimensions`, `bodyFromHull`, `test`, `computeImpact`, `impulseEffect`); solver server: `ShipCollisionService` |
+| Rusak & lubangi bagian lambung kapal pemain di titik dunia tertentu | `HullService:DamageAt(posisiDunia, jumlah)` |
 | Tanda kerusakan tingkat 1–5 (satu bentuk untuk semua bahan; **pakai ini untuk semua yang bisa di-repair**) | `World/DamageMark.new(nama, putaran)` + `.resize(mark, tingkat, skala)`; skala milik Config komponennya; daun gerbang: `World/GateMarks`; Tag `HullHole` + prompt `RepairPrompt` membuat teks & mode aktivitasnya jalan sendiri |
 | Bayar Wood untuk menambal | `World/WoodRepair.pay(player, tingkat, woodPerTingkat)` |
 | Pijakan sungguhan di medan bertingkat (teras Fortress) | `World/Surface.find(ground, titik)` (beri `titik` setinggi lantainya bila diketahui, supaya di dalam bangunan tidak naik ke atap); kru AI: `CrewAi/Places.clamp` / `beside` |

@@ -4,6 +4,13 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-27 — Floodgate Valley & Pinewatch Fort Bermodel di Main Game (Rev 1)
+- **Tipe:** model 3D + Config + kode kecil (baru: `Island{,Foot}{FloodgateValley,PinewatchFort}.{blend,glb}`, `Plans/*{Bulge,Coast}`, `source/{town_kit,zfinish,bulge_trim,island_extra_*}.py`; diubah: `World/Floodgates`, `FloodgatesConfig`, `IslandPlansConfig`, kedua Plan & `tools/island_*.py`, `generators/{Island,IslandFootHollow}.luau`). ID aset: [[Asset_Pipeline]].
+- **Permintaan user:** langsung dimodelkan tanpa menunggu persetujuan layout.
+- **Isi:** Floodgate 251.996 segitiga / 168 mesh; Pinewatch 216.284 / 172. Pintu air & roda ikut bergerak, air terjun berpartikel. 50 nisan batu polos di Pinewatch. Petak ladang yang menggantung di atas tanjakan diperbaiki.
+- **Teruji (Blender):** 0 permukaan bertumpuk, pemeriksa lubang lolos. **Teruji (Play 1 pemain, PC):** 60 fps; semua titik isi terjangkau musuh; pintu besar & kecil sisi barat mengeringkan desa lalu alun-alun; musuh mengejar.
+- **Belum:** penilaian user, Save Place, HP, 2+ pemain, sisi timur sesudah bermodel, semua script misi; gerbang & meriam Pinewatch belum bisa dipakai. Gambar `References/Images` tidak bisa dibuka (izin), jadi hanya catatannya yang dipakai.
+
 ## 2026-12-27 — Chained Island Rev 2: Benteng Redtide, Pinus Signal Cove, & Dua Wujud Havenbrook
 - **Tipe:** denah + Config + kode kecil, tanpa model & quest (baru: `World/IslandDress`, `Plans/Havenbrook{Ruin,Rebuilt}Plan`; diubah: `IslandLayout`, `PropFactory`, `DevService`, `DevPanelController`, `IslandPlansConfig`, ketiga `tools/island_*.py` & Plan-nya).
 - **Keputusan user:** palem hanya di pulau 2; Vulkanik tidak dipakai; pulau 3 = satu benteng besar berdermaga dengan menara yang menembak terus dan hanya bisa dihancurkan meriam; pulau 2 punya wujud rusak & dibangun lagi beserta NPC warga.

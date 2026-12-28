@@ -21,6 +21,7 @@ local CrewScaling = require(script.Parent.Parent.CrewScaling)
 local EnemyFactory = require(script.Parent.Parent.Enemies.EnemyFactory)
 local ShipBrain = require(script.Parent.Parent.Enemies.ShipBrain)
 local ShipTargets = require(script.Parent.Parent.Enemies.ShipTargets)
+local ShipHullDamage = require(script.Parent.Parent.World.ShipHullDamage)
 local ShipPhysics = require(script.Parent.Parent.World.ShipPhysics)
 local ShipSink = require(script.Parent.Parent.World.ShipSink)
 local ShipPlanner = require(script.Parent.Parent.World.ShipPlanner)
@@ -166,6 +167,7 @@ local function spawnShip(position: Vector3, yaw: number, options: SpawnOptions):
 	local constraints = ShipPhysics.attach(hull, cframe)
 
 	local ship = ShipBrain.new(shipId, definition, model, hull, constraints, maxHealth, yaw)
+	ship.HullDamage = ShipHullDamage.new(model, hull, maxHealth)
 	ship.Test = options.Test == true
 	ship.Wave = options.Wave == true
 	ships[model] = ship
@@ -181,6 +183,9 @@ local function spawnShip(position: Vector3, yaw: number, options: SpawnOptions):
 			local dealt = math.min(amount, ship.Health)
 			ship.Health -= dealt
 			model:SetAttribute("Health", ship.Health)
+			if ship.HullDamage and dealt > 0 then
+				ship.HullDamage:damageAt(hit.Position, dealt)
+			end
 			if ship.Health <= 0 then
 				die(ship, hit.Attacker, hit.ByCrewAi)
 				return true, dealt
@@ -270,13 +275,18 @@ local function syncLayers()
 	end
 end
 
--- Tidak menindih kapal musuh lain.
+-- Tidak menindih kapal musuh, kapal pemain, maupun kapal sekutu.
 local function roomyAt(point: Vector3, shipId: string?): boolean
 	local definition = shipId and EnemiesConfig.Ships[shipId]
 	local reach = ShipSpawn.AvoidShipRadius + (definition and definition.ExtraClearance or 0)
 	for _, ship in ships do
 		local distance = flat(ship.Hull.Position - point).Magnitude
 		if distance < reach + (ship.Definition.ExtraClearance or 0) then
+			return false
+		end
+	end
+	for _, opponentHull in ShipTargets.list() do
+		if flat(opponentHull.Position - point).Magnitude < reach then
 			return false
 		end
 	end

@@ -320,6 +320,9 @@ local function stepSail(hull: BasePart, now: number)
 		stop("NoRoute")
 		return
 	end
+	if not current.Landing then
+		yaw, speed = FleetService:AvoidShips(yaw, speed)
+	end
 	drive(yaw, speed)
 	state:SetAttribute("Status", if current.Landing then "Landing" else "Sailing")
 	state:SetAttribute("Distance", math.round(Navigator.remaining(current, hull.Position) / 10) * 10)

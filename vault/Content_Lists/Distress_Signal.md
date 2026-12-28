@@ -35,7 +35,7 @@
 
 ## 1. Yang Sudah Ada di Kode
 - **Peta:** `WorldConfig.Map.Chain.Stories` (satu cerita). Tiap pulau punya `Layer`; `MapGenerator.buildChain` melewati pulau yang layernya tidak ada di mode itu. Model pulau: Attribute `ChainId = "DistressSignal"`, `ChainIndex` 1–3.
-- **Layout:** `Plans/{SignalCove,Havenbrook,RedtideHold}Plan`; showcase `F2` → `CHAINED ISLAND`; `Workspace.Design` Z -4720 & -5180.
+- **Layout:** `Plans/{SignalCove,Havenbrook,RedtideHold}Plan`; showcase `F2` → `CHAINED ISLAND`; `Workspace.Design` Z -4720 & -5180. **Ketiganya sudah bermodel (rev 1, 2026-12-28).** Mesh gerbang, menara, meriam, kincir, & lonceng terpisah supaya bisa digerakkan script: daftar di [[Asset_Pipeline]].
 - **Musuh awal:** `IslandContentConfig.Islands` (4 / 19 / 26 Raiders, urut titik `E01`...).
 - **Sementara, sampai quest-nya ada:** semua gerbang tembus (`IslandPlansConfig.NoCollide`: `GateOuter`, `GateInner`, `GateHold`), Beacon bisa langsung dinyalakan, dan musuh muncul lagi seperti pulau biasa.
 - **Kapal di showcase** (`WorldConfig.Showcase.Ships`) hanya pembanding skala, tanpa AI.
@@ -222,6 +222,7 @@ tiap 0,25 detik, tiap menara yang hidup:
 - Attribute di Model pulau: `Restored` (nil = ikut `Lit`). **Script quest wajib mengisi `Restored = false` saat kalah**, sebelum Beacon dinyalakan; dan `Villagers` = jumlah warga yang selamat.
 - NPC = `Villagers ÷ 5` dibulatkan ke atas, jadi 2–10 (`IslandPlansConfig.Dress`). Titik & pekerjaannya di `HavenbrookRebuiltPlan.Villagers`. Sekarang masih balok berdiri dengan nama pekerjaan; gerak kerjanya dibuat bersama modelnya.
 - Semua hiasan tanpa tabrakan, jadi pertukarannya aman di tengah permainan.
+- Modelnya: `ServerStorage.Assets.Island_DS2_Havenbrook_{Ruin,Rebuilt}`. Bila Plan sedang digeser user (`Edited`), wujudnya kembali memakai balok.
 - Coba di `F2`: berdiri di Havenbrook, tekan `Ruined / Rebuilt`.
 - **Belum:** gerbang yang jebol saat `Battle` belum punya versi tambalan (bagian `SC-24`).
 

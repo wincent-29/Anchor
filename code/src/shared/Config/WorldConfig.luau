@@ -174,9 +174,11 @@ return {
 				{ Id = "T2_SmugglersDen", Size = Vector3.new(370, 12, 318), Color = Color3.fromRGB(212, 200, 178) },
 			},
 			Type3 = {
-				{ Id = "T3_Village", Size = Vector3.new(150, 16, 130), Color = Color3.fromRGB(120, 160, 90) },
-				{ Id = "T3_Temple", Size = Vector3.new(135, 16, 150), Color = Color3.fromRGB(110, 140, 100) },
-				{ Id = "T3_Volcano", Size = Vector3.new(160, 18, 140), Color = Color3.fromRGB(130, 110, 100) },
+				-- Tiga pulau ber-quest (Server/Quests). Balok polos lama (Village, Temple, Volcano) tidak diundi lagi: tanpa
+				-- layout & quest, jadi Tipe 3 selalu bisa dimainkan.
+				{ Id = "T3_TimberfallChute", Size = Vector3.new(740, 12, 636), Color = Color3.fromRGB(214, 186, 150) },
+				{ Id = "T3_FloodgateValley", Size = Vector3.new(740, 12, 636), Color = Color3.fromRGB(212, 200, 178) },
+				{ Id = "T3_PinewatchFort", Size = Vector3.new(740, 12, 636), Color = Color3.fromRGB(206, 192, 158) },
 			},
 			Final = {
 				{ Id = "Final_Citadel", Size = Vector3.new(180, 20, 180), Color = Color3.fromRGB(90, 80, 95) },
@@ -186,23 +188,6 @@ return {
 		References = {
 			Type3 = {
 				{ Id = "T3_CorsairsHollow", Size = Vector3.new(540, 12, 520), Color = Color3.fromRGB(206, 196, 130) },
-				-- Pulau sungguhan, masih dinilai user. Pindah ke Prefabs.Type3 setelah script quest-nya jadi: Beacon-nya terkurung sangkar.
-				{
-					Id = "T3_TimberfallChute",
-					Size = Vector3.new(740, 12, 636),
-					Color = Color3.fromRGB(214, 186, 150),
-				},
-				-- Layout polos, menunggu penilaian user.
-				{
-					Id = "T3_FloodgateValley",
-					Size = Vector3.new(740, 12, 636),
-					Color = Color3.fromRGB(212, 200, 178),
-				},
-				{
-					Id = "T3_PinewatchFort",
-					Size = Vector3.new(740, 12, 636),
-					Color = Color3.fromRGB(206, 192, 158),
-				},
 			},
 			-- Versi lama, hanya pembanding (dihapus sesudah user memilih).
 			Type2 = {

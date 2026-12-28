@@ -18,6 +18,7 @@ local ActionServer = require(script.Parent.Parent.ActionServer)
 local DevAccess = require(script.Parent.Parent.DevAccess)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local IslandDress = require(script.Parent.Parent.World.IslandDress)
+local IslandLayout = require(script.Parent.Parent.World.IslandLayout)
 local IslandSpots = require(script.Parent.Parent.World.IslandSpots)
 local SeaFinder = require(script.Parent.Parent.World.SeaFinder)
 local SeatExit = require(script.Parent.Parent.World.SeatExit)
@@ -41,6 +42,7 @@ local HotbarService = require(script.Parent.HotbarService)
 local HullService = require(script.Parent.HullService)
 local InventoryService = require(script.Parent.InventoryService)
 local IslandContentService = require(script.Parent.IslandContentService)
+local IslandQuestService = require(script.Parent.IslandQuestService)
 local LifeService = require(script.Parent.LifeService)
 local MerchantService = require(script.Parent.MerchantService)
 local ShipOrderService = require(script.Parent.ShipOrderService)
@@ -733,6 +735,42 @@ local HANDLERS: { [string]: ActionServer.Handler } = {
 		end
 		island:SetAttribute("Restored", not IslandDress.isRebuilt(island))
 		return true, nil
+	end,
+	-- Quest pulau di bawah pemain: selesaikan langkah sekarang / ulang dari awal.
+	QuestSkip = function(player)
+		local root = CharacterCheck.aliveRoot(player)
+		local island = root and landUnder(root.Position)
+		if not island then
+			return false, "NotOnIsland"
+		end
+		return IslandQuestService:Skip(island), "NoQuest"
+	end,
+	QuestRestart = function(player)
+		local root = CharacterCheck.aliveRoot(player)
+		local island = root and landUnder(root.Position)
+		if not island then
+			return false, "NotOnIsland"
+		end
+		if not IslandQuestService:HasQuest(island:GetAttribute("PrefabId") :: string) then
+			return false, "NoQuest"
+		end
+		IslandQuestService:Install(island)
+		return true, nil
+	end,
+	-- Ke pulau ber-quest di peta sungguhan (bila terundi), kapal ikut. value = PrefabId.
+	QuestIsland = function(player, prefabId)
+		for _, island in WorldService:GetIslands() do
+			if island:GetAttribute("PrefabId") == prefabId then
+				local ground = island.PrimaryPart :: BasePart
+				local arrival = IslandLayout.arrivalOffset(prefabId) or Vector3.zero
+				moveShipNear(ground.Position)
+				return teleport(
+					player,
+					(ground.CFrame * CFrame.new(arrival + Vector3.yAxis * ground.Size.Y / 2)).Position
+				)
+			end
+		end
+		return false, "NotOnMap"
 	end,
 	RerollIslands = function()
 		IslandContentService:Populate()

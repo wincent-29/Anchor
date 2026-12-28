@@ -26,49 +26,6 @@ export type IslandOverride = {
 	EnemyOrder: { string }?,
 }
 
-local function timberfallEnemies(): { string }
-	local order = { "BroadsideCaptain", "Corsair", "Corsair", "CorsairGunner", "MarauderGunner" }
-	local groups = {
-		{ "Marauder", "Marauder", "MarauderGunner", "CorsairGunner" }, -- bantuan di puncak
-		{ "Marauder", "Marauder", "MarauderGunner" }, -- gerbang utara
-		{ "Marauder", "MarauderGunner" }, -- gerbang tenggara
-		{ "Marauder", "MarauderGunner" }, -- gerbang barat daya
-		{ "Pirate", "Pirate", "Marauder", "Marauder", "Pirate", "PirateGunner", "PirateGunner", "MarauderGunner" },
-		{ "Pirate", "Pirate", "Marauder", "Marauder", "Pirate", "PirateGunner", "PirateGunner", "MarauderGunner" },
-		{ "Pirate", "Marauder", "Pirate" }, -- Sawmill Yard
-	}
-	for _, group in groups do
-		table.move(group, 1, #group, #order + 1, order)
-	end
-	return order
-end
-
-local function floodgateEnemies(): { string }
-	local order = { "TideWarden", "AbyssalDrowned", "AbyssalDrowned", "AbyssalHarpooner", "BarnacledHarpooner" }
-	local gate = { "Drowned", "Drowned", "BarnacledDrowned", "DrownedHarpooner", "BarnacledHarpooner" }
-	local row = {
-		"Drowned",
-		"Drowned",
-		"BarnacledDrowned",
-		"BarnacledDrowned",
-		"DrownedHarpooner",
-		"Drowned",
-		"BarnacledHarpooner",
-	}
-	local groups = {
-		{ "Drowned", "Drowned", "DrownedHarpooner" }, -- lereng utara
-		{ "Drowned", "Drowned", "DrownedHarpooner" }, -- lereng selatan
-		gate, -- pintu air barat
-		gate, -- pintu air timur
-		row, -- West Row
-		row, -- East Row
-	}
-	for _, group in groups do
-		table.move(group, 1, #group, #order + 1, order)
-	end
-	return order
-end
-
 local function havenbrookEnemies(): { string }
 	local order =
 		{ "BroadsideCaptain", "Corsair", "Corsair", "MarauderGunner", "MarauderGunner", "Marauder", "Marauder" }
@@ -85,16 +42,6 @@ local function redtideEnemies(): { string }
 	local high = { "Marauder", "MarauderGunner", "Marauder" }
 	-- halaman, jurang, aula, lantai 1 & galeri (E06-E20), lalu lantai 2-6 kedua menara (E21-E33); makin tinggi makin kuat
 	for _, group in { low, low, low, low, low, high, high, high, high, { "Corsair" } } do
-		table.move(group, 1, #group, #order + 1, order)
-	end
-	return order
-end
-
-local function pinewatchEnemies(): { string }
-	local order = { "BoneWarden", "FogCaptain", "FogCaptain", "ArmoredSkeletonGunner", "ArmoredSkeletonGunner" }
-	local battery = { "Skeleton", "Skeleton", "ArmoredSkeleton", "Skeleton", "SkeletonGunner", "ArmoredSkeletonGunner" }
-	local yard = { "ArmoredSkeleton", "Skeleton", "Skeleton", "Skeleton", "SkeletonGunner", "SkeletonGunner" }
-	for _, group in { battery, battery, battery, yard, yard } do -- barat, timur, selatan, lapangan utara, halaman selatan
 		table.move(group, 1, #group, #order + 1, order)
 	end
 	return order
@@ -235,22 +182,10 @@ return {
 		T2_SmugglersDen = { EnemyKinds = { Pirate = 1 } },
 		-- Jumlah & jenis musuh belum diputuskan user; sementara angka tipenya, semua Pirate.
 		T3_CorsairsHollow = { EnemyKinds = { Pirate = 1 } },
-		-- 35 Raiders (user 2026-12-27), urut titik di tools/island_timberfall_chute.py: puncak 9, gerbang 7, dua menara 16,
-		-- Sawmill 3. Menara ketiga (E36-E43) menunggu kode undian menara. Sebaran jenisnya *(AI)*.
-		T3_TimberfallChute = {
-			EnemyOrder = timberfallEnemies(),
-			EnemyKinds = { Pirate = 1 },
-		},
-		-- 35 Drowned *(AI)*, urut titik di tools/island_floodgate_valley.py: alun-alun 5, lereng 6, dua pintu air 10, dua petak 14.
-		T3_FloodgateValley = {
-			EnemyOrder = floodgateEnemies(),
-			EnemyKinds = { Drowned = 1 },
-		},
-		-- 35 Skeleton *(AI)*, urut titik di tools/island_pinewatch_fort.py: pantai duel 5, tiga baterai 18, dua halaman 12.
-		T3_PinewatchFort = {
-			EnemyOrder = pinewatchEnemies(),
-			EnemyKinds = { Skeleton = 1 },
-		},
+		-- Pulau ber-quest: jumlah, jenis, & letak musuh ada di Config/IslandQuests (EnemyKinds hanya cadangan).
+		T3_TimberfallChute = { EnemyKinds = { Pirate = 1 } },
+		T3_FloodgateValley = { EnemyKinds = { Drowned = 1 } },
+		T3_PinewatchFort = { EnemyKinds = { Skeleton = 1 } },
 		T3_Village = { EnemyKinds = { Pirate = 1 } },
 		T3_Temple = { EnemyKinds = { Skeleton = 18, Drowned = 8 } },
 		-- Chained Island "Distress Signal", semuanya Raiders (user 2026-12-27); jumlah & jenis *(AI)*, vault Content_Lists/Distress_Signal.

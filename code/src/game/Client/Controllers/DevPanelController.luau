@@ -36,6 +36,8 @@ local TEXT = {
 		NoShip = "Ship is not available.",
 		NoSea = "No open sea near that spot in an unlocked layer.",
 		NoIsland = "No island found.",
+		NoQuest = "No quest step to finish here.",
+		NotOnMap = "That island is not on this map. Use the showcase instead.",
 		NoMark = "No X yet. Press Reveal All X first.",
 		Full = "No room left for that item.",
 		NotOnIsland = "Stand on an island first.",
@@ -375,6 +377,18 @@ local function buildShowcase()
 	row({ command("Ruined / Rebuilt (stand on Havenbrook)", "ToggleRebuilt") })
 end
 
+-- Quest pulau (server: IslandQuestService), berlaku untuk pulau di bawah pemain.
+local function buildQuests()
+	section("ISLAND QUESTS")
+	row({ command("Finish Step", "QuestSkip"), command("Restart Quest", "QuestRestart") })
+	subheader("Go there on the real map")
+	local entries = {}
+	for id in Config.IslandQuests.Islands do
+		table.insert(entries, { IslandCatalog.displayName(id), "QuestIsland", id })
+	end
+	grid(entries)
+end
+
 local function buildTools()
 	section("TOOLS")
 	local function isUnlimited(): boolean
@@ -657,6 +671,7 @@ function DevPanelController:Start()
 	local progress = container
 	buildTeleport()
 	buildShowcase()
+	buildQuests()
 	buildItems()
 	buildTools()
 	buildEnemies()

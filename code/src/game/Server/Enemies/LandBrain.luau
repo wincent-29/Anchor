@@ -53,6 +53,7 @@ export type Enemy = {
 	Route: Route.Route?, -- hanya di medan bertingkat (Fortress, pulau ber-layout)
 	SightHeight: number, -- beda tinggi terjauh untuk melihat sasaran baru (bangunan berlantai banyak)
 	Siege: boolean, -- di Fortress: menyerbu tanpa pulang & menjebol gerbang
+	Hunt: boolean, -- mengejar siapa pun di pulau ini tanpa DetectRange & tanpa pulang (bala bantuan quest)
 	AlertUntil: number, -- baru diserang: mengejar walau di luar DetectRange (tetap dibatasi LeashRange)
 	StaggerUntil: number, -- tersentak: diam & serangannya batal
 	Knock: Knock.Active?, -- sedang terdorong
@@ -184,7 +185,7 @@ end
 local function pickTarget(enemy: Enemy, candidates: { Candidate }, now: number): Candidate?
 	local definition = enemy.Definition
 	local sieging = enemy.Siege
-	local detectRange = if sieging or now < enemy.AlertUntil then math.huge else definition.DetectRange
+	local detectRange = if sieging or enemy.Hunt or now < enemy.AlertUntil then math.huge else definition.DetectRange
 	local position = enemy.Root.Position
 	local keep: Candidate? = nil
 	local best: Candidate? = nil
@@ -197,13 +198,14 @@ local function pickTarget(enemy: Enemy, candidates: { Candidate }, now: number):
 				<= (if enemy.Route and candidate.Key == enemy.Target
 					then math.huge
 					else detectRange * LandSpawn.LeashKeepRatio)
-			and (sieging or flatDistance(candidate.Root.Position, enemy.Home) <= leashOf(enemy))
+			and (sieging or enemy.Hunt or flatDistance(candidate.Root.Position, enemy.Home) <= leashOf(enemy))
 			and onIsland(enemy, candidate)
 		then
 			if candidate.Key == enemy.Target then
 				keep = candidate
 			end
 			local level = math.abs(candidate.Root.Position.Y - position.Y) <= enemy.SightHeight
+				or enemy.Hunt
 				or now < enemy.AlertUntil
 			if level and distance <= bestDistance then
 				best = candidate
@@ -285,7 +287,8 @@ function LandBrain.think(enemy: Enemy, candidates: { Candidate }, now: number)
 
 	-- Pulang: lewat LeashRange dari titik asal.
 	local route = enemy.Route
-	if not enemy.Siege and not enemy.Returning and flatDistance(position, enemy.Home) > leashOf(enemy) then
+	local bound = not enemy.Siege and not enemy.Hunt
+	if bound and not enemy.Returning and flatDistance(position, enemy.Home) > leashOf(enemy) then
 		enemy.Returning = true
 		enemy.Target = nil
 		setAttacking(enemy, false)

@@ -4,6 +4,7 @@
 -- 2. Jumlah container, tool, X, dan musuh darat diundi berbobot (IslandPlanner, angka di IslandContentConfig).
 --    Tool bertambah menurut ukuran kru (CrewScaling); jenis & tier-nya baru diundi saat pulau dikunjungi (ToolDropService).
 -- 3. Isinya dibagi acak ke titik. Treasure Map memakai titik yang sama dengan tool; titik sisa = zonk.
+-- Pulau ber-quest (Config.IslandQuests): musuhnya diurus IslandQuestService, dan quest-nya diulang tiap Populate.
 -- 4. Musuh hanya dicatat dulu; modelnya baru dibuat saat layernya terbuka (Attribute Workspace UnlockedLayer).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,6 +17,7 @@ local IslandSpots = require(script.Parent.Parent.World.IslandSpots)
 local ContainerService = require(script.Parent.ContainerService)
 local EnemyService = require(script.Parent.EnemyService)
 local GameSessionService = require(script.Parent.GameSessionService)
+local IslandQuestService = require(script.Parent.IslandQuestService)
 local ToolDropService = require(script.Parent.ToolDropService)
 local ToolPickupService = require(script.Parent.ToolPickupService)
 local TreasureService = require(script.Parent.TreasureService)
@@ -119,7 +121,7 @@ local function fill(island: Model, plan: IslandPlanner.Plan): IslandPlanner.Plan
 	local enemySpots = if override.EnemyOrder
 		then IslandSpots.list(island, "Enemy")
 		else IslandSpots.shuffled(island, "Enemy")
-	local enemies = fit(island, "Enemy", plan.Enemies, #enemySpots)
+	local enemies = if IslandQuestService:HasQuest(prefabId) then 0 else fit(island, "Enemy", plan.Enemies, #enemySpots)
 	for index = 1, enemies do
 		table.insert(guards, {
 			Island = island,
@@ -162,6 +164,7 @@ function IslandContentService:Populate()
 	print(
 		`[IslandContent] Kru {GameSessionService:GetCrewSize()}, total: {total.Containers} container, {total.Tools} tool, {total.Marks} X, {total.Enemies} musuh`
 	)
+	IslandQuestService:Restart(islands)
 	task.spawn(releaseGuards)
 end
 

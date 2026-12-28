@@ -1,7 +1,8 @@
 --!strict
 -- Tempat melihat pulau hasil desain tanpa mencarinya di peta: satu contoh tiap Plan (IslandPlansConfig), berjajar jauh
 -- di bawah dasar laut. Dibuat saat pertama kali dibuka dari panel DEV, jadi server biasa tidak pernah memuatnya.
--- Musuh & container memakai sistem asli; titik Tool dan X hanya tiang bertulisan. Beacon-nya hanya bentuk.
+-- Musuh & container memakai sistem asli; titik Tool dan X hanya tiang bertulisan. Beacon-nya hanya bentuk, kecuali di
+-- pulau ber-quest: quest & Beacon-nya jalan penuh supaya bisa diuji tanpa berlayar (tanpa pertempuran laut).
 -- Kontrak: Workspace.World.Showcase > Model prefabId (Attribute Kind = "Showcase", Layer 1). Angka: WorldConfig.Showcase.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,7 +13,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local IslandCatalog = require(ReplicatedStorage.GameShared.IslandCatalog)
 local ContainerService = require(script.Parent.ContainerService)
 local EnemyService = require(script.Parent.EnemyService)
-local Floodgates = require(script.Parent.Parent.World.Floodgates)
+local IslandQuestService = require(script.Parent.IslandQuestService)
 local IslandLayout = require(script.Parent.Parent.World.IslandLayout)
 local IslandPlanner = require(script.Parent.Parent.World.IslandPlanner)
 local IslandSpots = require(script.Parent.Parent.World.IslandSpots)
@@ -95,7 +96,8 @@ local function fill(model: Model, prefabId: string)
 	local count = if override.EnemyOrder
 		then #override.EnemyOrder
 		else IslandPlanner.pick(random, override.Enemies or content.Enemies)
-	for index, spot in IslandSpots.list(model, "Enemy") do
+	local hasQuest = IslandQuestService:HasQuest(prefabId)
+	for index, spot in if hasQuest then {} else IslandSpots.list(model, "Enemy") do
 		if index <= count then
 			EnemyService:Spawn(IslandPlanner.enemyAt(random, prefabId, kinds, index), spot, model)
 		elseif not (override.EnemyOrder or override.Enemies) then
@@ -106,6 +108,9 @@ local function fill(model: Model, prefabId: string)
 		ContainerService:Spawn(IslandPlanner.pick(random, IslandSpots.containerKinds(model, spot)), spot, 1)
 	end
 	for kind, color in ShowcaseConfig.PoleColors do
+		if hasQuest and kind == "Guard" then
+			continue -- guard-nya sungguhan
+		end
 		for _, spot in IslandSpots.list(model, kind) do
 			addPole(spot, if kind == "Mark" then "X" else kind, color, model)
 		end
@@ -148,11 +153,17 @@ local function build(prefabId: string, index: number): Model?
 	model:SetAttribute("PrefabId", prefabId)
 	local ground = model.PrimaryPart :: BasePart
 	local foot = (IslandLayout.beaconOffset(prefabId) or Vector3.zero) + Vector3.new(0, ground.Size.Y / 2, 0)
-	Monolith.build(model, ground.CFrame * CFrame.new(foot), {
+	local beacon = Monolith.build(model, ground.CFrame * CFrame.new(foot), {
 		Scale = 1,
 		Tint = Config.Beacon.StoneTint,
 		IsFinal = false,
 	})
+	if IslandQuestService:HasQuest(prefabId) then
+		beacon:SetAttribute("Showcase", true)
+		beacon:SetAttribute("Layer", 1)
+		beacon:SetAttribute("Lit", false)
+		beacon:AddTag(WorldService.BeaconTag)
+	end
 	IslandLayout.build(model, prefabId, true)
 	addSea(model, pivot, seaSize(prefab.Size))
 	if Config.IslandPlans.Hollow[prefabId] then -- pantainya melandai lewat dasar lautnya sendiri
@@ -160,7 +171,7 @@ local function build(prefabId: string, index: number): Model?
 	end
 	model.Parent = folder()
 	fill(model, prefabId)
-	Floodgates.install(model, prefabId)
+	IslandQuestService:Install(model)
 	addShips(model, prefabId, pivot)
 	return model
 end

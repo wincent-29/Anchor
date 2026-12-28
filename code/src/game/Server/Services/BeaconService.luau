@@ -4,7 +4,9 @@
 -- * Final Island terkunci: Beacon-nya baru bisa dinyalakan setelah SEMUA Beacon lain menyala.
 -- * Requirement sementara = tahan ProximityPrompt (placeholder sampai misi pulau ada). Server memvalidasi
 --   status, layer terbuka, dan jarak karakter (jangan percaya klien).
--- Sinyal BeaconService.Lit: pemain menyalakan satu Beacon (alat uji DEV tidak memicunya).
+-- Sinyal BeaconService.Lit(beacon): pemain menyalakan satu Beacon (alat uji DEV tidak memicunya).
+-- SetLocked(beacon, locked): kunci quest (Attribute MissionLocked); selama terkunci tidak bisa dinyalakan.
+-- Beacon di contoh pulau (Attribute Showcase) bisa dinyalakan, tetapi tidak dihitung ke progres layer.
 -- Kontrak: Part Tag "Beacon" (Attribute Layer, IsFinal, Lit); Model pulaunya juga mendapat Attribute Lit dan
 --   BeaconCharging (tombolnya sedang ditahan). Semua tampilannya di klien: BeaconController.
 --   Attribute Workspace: UnlockedLayer, FinalUnlocked.
@@ -36,7 +38,11 @@ local unlockedLayer = WorldProgress.unlockedLayer
 local function beacons(): { BasePart }
 	local list: { BasePart } = {}
 	for _, instance in CollectionService:GetTagged(WorldService.BeaconTag) do
-		if instance:IsA("BasePart") and instance:IsDescendantOf(Workspace) then
+		if
+			instance:IsA("BasePart")
+			and instance:IsDescendantOf(Workspace)
+			and instance:GetAttribute("Showcase") ~= true
+		then
 			table.insert(list, instance)
 		end
 	end
@@ -53,7 +59,7 @@ local function allOthersLit(): boolean
 end
 
 local function canLight(beacon: BasePart): boolean
-	if beacon:GetAttribute("Lit") == true then
+	if beacon:GetAttribute("Lit") == true or beacon:GetAttribute("MissionLocked") == true then
 		return false
 	end
 	if ((beacon:GetAttribute("Layer") or 1) :: number) > unlockedLayer() then
@@ -137,7 +143,9 @@ local function onTriggered(beacon: BasePart, player: Player)
 	local island = beacon.Parent
 	print(`[Beacon] {player.Name} menyalakan Beacon {if island then island.Name else "?"}`)
 	updateProgress()
-	litEvent:Fire()
+	if beacon:GetAttribute("Showcase") ~= true then
+		litEvent:Fire(beacon)
+	end
 end
 
 local function setup(instance: Instance)
@@ -165,6 +173,25 @@ local function setup(instance: Instance)
 	prompt.PromptButtonHoldEnded:Connect(function(player)
 		setHolding(beacon, player, false)
 	end)
+end
+
+-- Kunci quest pulau. Tombolnya hilang sampai dibuka lagi.
+function BeaconService:SetLocked(beacon: BasePart, locked: boolean)
+	beacon:SetAttribute("MissionLocked", locked)
+	if locked then
+		table.clear(holders[beacon] or {})
+		local land = beacon.Parent
+		if land then
+			land:SetAttribute("BeaconCharging", false)
+		end
+	end
+	refreshPrompts()
+end
+
+-- Padamkan lagi satu Beacon tanpa mengubah layer (quest contoh pulau diulang dari panel DEV).
+function BeaconService:Extinguish(beacon: BasePart)
+	setLit(beacon, false)
+	refreshPrompts()
 end
 
 -- Alat uji (DevService): paksa progres ke `layer` (maju atau mundur). Beacon di layer sebelumnya menyala, sisanya

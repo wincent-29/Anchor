@@ -1,6 +1,7 @@
 --!strict
 -- EnemyService: musuh darat (jenisnya di EnemiesConfig.Land). Satu loop untuk semua musuh; keputusan AI ada di Enemies/LandBrain.
--- API: Spawn(enemyId, cframe, island) (cframe = titik di permukaan tanah pulau), Clear(),
+-- API: Spawn(enemyId, cframe, island, options?) -> Model? (cframe = titik di permukaan tanah pulau), Clear(),
+--   Remove(model) (tanpa hadiah), sinyal Died (DeathInfo),
 --   ClearAbove(layer) (hapus musuh di layer yang lebih jauh dari itu).
 -- Kontrak: Model di Workspace.World.Enemies, Tag "Enemy", Attribute EnemyId/DisplayName/Health/MaxHealth/Attacking/
 --   StaggerCount (naik tiap terhuyung)/SpawnedAt/Dead.
@@ -30,9 +31,16 @@ local EnemiesConfig = Config.Enemies
 local EnemyAnimations = Config.EnemyAnimations
 local LandSpawn = EnemiesConfig.LandSpawn
 
+-- SpotId ditulis ke Attribute model. OneTime = tidak muncul lagi setelah mati (musuh quest). Hunt = mengejar tanpa
+-- DetectRange & batas pulang (LandBrain).
+export type SpawnOptions = { SpotId: string?, OneTime: boolean?, Hunt: boolean? }
+export type DeathInfo = { Model: Model, EnemyId: string, SpotId: string?, Island: Model, Position: Vector3 }
 type Pending = { At: number, EnemyId: string, Point: Vector3, Island: Model }
 
 local EnemyService = {}
+
+local diedEvent = Instance.new("BindableEvent")
+EnemyService.Died = diedEvent.Event -- (DeathInfo), setelah HP habis
 
 local random = Random.new()
 local enemies: { [Model]: LandBrain.Enemy } = {}
@@ -73,8 +81,15 @@ local function die(enemy: LandBrain.Enemy, hit: CombatService.Hit)
 	end)
 
 	local island = enemy.Ground.Parent :: Model
-	if island:GetAttribute("Kind") == "Fortress" then
-		return -- tidak ada yang menetap di Fortress
+	diedEvent:Fire({
+		Model = model,
+		EnemyId = enemy.Id,
+		SpotId = model:GetAttribute("SpotId"),
+		Island = island,
+		Position = point,
+	})
+	if island:GetAttribute("Kind") == "Fortress" or model:GetAttribute("OneTime") == true then
+		return -- tidak ada yang menetap di Fortress; musuh quest hanya sekali
 	end
 	table.insert(pending, {
 		At = os.clock() + LandSpawn.RespawnSeconds,
@@ -84,12 +99,12 @@ local function die(enemy: LandBrain.Enemy, hit: CombatService.Hit)
 	})
 end
 
-function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model)
+function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model, options: SpawnOptions?): Model?
 	local definition = EnemiesConfig.Land[enemyId]
 	local ground = groundOf(island)
 	if not definition or not ground then
 		warn(`[Enemy] Spawn gagal: {enemyId} di {island.Name}`)
-		return
+		return nil
 	end
 	EnemyFactory.ensureCollisionGroups()
 
@@ -98,6 +113,10 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model)
 	local maxHealth = EnemyFactory.scaledHealth(definition.Health, layer, crewMultiplier)
 	local point = Surface.find(ground, cframe.Position)
 	local model = EnemyFactory.land(enemyId, definition, point, random:NextNumber(0, 2 * math.pi), maxHealth, layer)
+	if options then
+		model:SetAttribute("SpotId", options.SpotId)
+		model:SetAttribute("OneTime", options.OneTime)
+	end
 	local animated = EnemyFactory.prepareAnimation(model, enemyId)
 	local root = model.PrimaryPart :: BasePart
 	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
@@ -114,6 +133,7 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model)
 		Route = if layout then Route.new() else nil,
 		SightHeight = (layout and layout:GetAttribute("SightHeight") or math.huge) :: number,
 		Siege = island:GetAttribute("Kind") == "Fortress",
+		Hunt = options ~= nil and options.Hunt == true,
 		Home = point,
 		RootHeight = EnemyFactory.rootHeight(enemyId, definition),
 		Health = maxHealth,
@@ -176,6 +196,16 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model)
 	pcall(function()
 		root:SetNetworkOwner(nil)
 	end)
+	return model
+end
+
+-- Hapus satu musuh tanpa hadiah & tanpa sinyal Died.
+function EnemyService:Remove(model: Model)
+	if enemies[model] then
+		enemies[model] = nil
+		CombatService:Unregister(model)
+		model:Destroy()
+	end
 end
 
 function EnemyService:Clear()

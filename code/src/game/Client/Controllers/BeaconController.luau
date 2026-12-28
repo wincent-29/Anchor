@@ -191,13 +191,17 @@ function BeaconController:Start()
 		watchGlow(part)
 	end
 
-	task.spawn(function()
-		local landmasses = Workspace:WaitForChild("World"):WaitForChild("Landmasses")
-		landmasses.ChildAdded:Connect(addLand)
-		landmasses.ChildRemoved:Connect(removeLand)
-		for _, land in landmasses:GetChildren() do
+	local function watchLands(lands: Instance)
+		lands.ChildAdded:Connect(addLand)
+		lands.ChildRemoved:Connect(removeLand)
+		for _, land in lands:GetChildren() do
 			addLand(land)
 		end
+	end
+	task.spawn(function()
+		local world = Workspace:WaitForChild("World")
+		watchLands(world:WaitForChild("Landmasses"))
+		watchLands(world:WaitForChild("Showcase", math.huge)) -- contoh pulau dari panel DEV
 	end)
 
 	RunService.RenderStepped:Connect(function(dt)

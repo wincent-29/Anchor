@@ -137,11 +137,14 @@ function ToolPickupService:Init()
 end
 
 -- Hapus semua tool yang belum diambil (sebelum isi pulau dibagi ulang).
-function ToolPickupService:Clear()
-	for model in pickups do
-		model:Destroy()
+-- `inside` = hanya yang posisinya lolos.
+function ToolPickupService:Clear(inside: ((Vector3) -> boolean)?)
+	for model in table.clone(pickups) do
+		if not inside or inside(model:GetPivot().Position) then
+			pickups[model] = nil
+			model:Destroy()
+		end
 	end
-	table.clear(pickups)
 end
 
 return ToolPickupService

@@ -68,7 +68,7 @@ end
 local function update()
 	activeMark = findMark()
 	button.Visible = activeMark ~= nil
-	placeButton.Visible = player:GetAttribute("CarryingTreasure") ~= nil
+	placeButton.Visible = player:GetAttribute("Carrying") ~= nil
 	local keyboard = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
 	Hud.setText(placeButton, if keyboard then Text.PlaceKey else Text.Place)
 	if activeMark then
@@ -128,10 +128,10 @@ function TreasureController:Start()
 
 	GameInput.bindButton("UseTool", button)
 	GameInput.onPressed("UseTool", dig)
-	GameInput.bindButton("PlaceTreasure", placeButton)
-	GameInput.onPressed("PlaceTreasure", function()
-		if player:GetAttribute("CarryingTreasure") then
-			InventoryClient.request("PlaceTreasure")
+	GameInput.bindButton("PlaceCarried", placeButton)
+	GameInput.onPressed("PlaceCarried", function()
+		if player:GetAttribute("Carrying") then
+			InventoryClient.request("PlaceCarried")
 		end
 	end)
 	Net.event("GameNotify").OnClientEvent:Connect(onNotify)

@@ -1,7 +1,7 @@
 --!strict
 -- EnemyService: musuh darat (jenisnya di EnemiesConfig.Land). Satu loop untuk semua musuh; keputusan AI ada di Enemies/LandBrain.
 -- API: Spawn(enemyId, cframe, island, options?) -> Model? (cframe = titik di permukaan tanah pulau), Clear(),
---   Remove(model) (tanpa hadiah), sinyal Died (DeathInfo),
+--   Remove(model) (tanpa hadiah), Banish(model) (sama, tetapi larut seperti saat kalah), sinyal Died (DeathInfo),
 --   ClearAbove(layer) (hapus musuh di layer yang lebih jauh dari itu).
 -- Kontrak: Model di Workspace.World.Enemies, Tag "Enemy", Attribute EnemyId/DisplayName/Health/MaxHealth/Attacking/
 --   StaggerCount (naik tiap terhuyung)/SpawnedAt/Dead.
@@ -32,8 +32,14 @@ local EnemyAnimations = Config.EnemyAnimations
 local LandSpawn = EnemiesConfig.LandSpawn
 
 -- SpotId ditulis ke Attribute model. OneTime = tidak muncul lagi setelah mati (musuh quest). Hunt = mengejar tanpa
--- DetectRange & batas pulang (LandBrain).
-export type SpawnOptions = { SpotId: string?, OneTime: boolean?, Hunt: boolean? }
+-- DetectRange & batas pulang (LandBrain). NoReward = tanpa Gold & jatuhan. Prey = Candidate.Key yang diincar lebih dulu.
+export type SpawnOptions = {
+	SpotId: string?,
+	OneTime: boolean?,
+	Hunt: boolean?,
+	NoReward: boolean?,
+	Prey: Instance?,
+}
 export type DeathInfo = { Model: Model, EnemyId: string, SpotId: string?, Island: Model, Position: Vector3 }
 type Pending = { At: number, EnemyId: string, Point: Vector3, Island: Model }
 
@@ -52,33 +58,39 @@ local function groundOf(island: Model): BasePart?
 	return if ground and ground:IsA("BasePart") then ground else nil
 end
 
-local function die(enemy: LandBrain.Enemy, hit: CombatService.Hit)
-	if enemy.Dead then
-		return
-	end
+-- Berhenti bertarung lalu memudar.
+local function collapse(enemy: LandBrain.Enemy)
 	enemy.Dead = true
 	local model = enemy.Model
-	local definition = enemy.Definition
 	CombatService:Unregister(model)
 	enemies[model] = nil
-	local point = enemy.Root.Position
-	local ground = Surface.find(enemy.Ground, point)
-
-	EnemyRewardService:Defeated(definition.DisplayName, definition.Gold, hit.Attacker, hit.ByCrewAi)
-	if random:NextNumber() < definition.LootChance then
-		ContainerService:Spawn("EnemyDrop", CFrame.new(ground), 1, true)
-	end
-
 	model:SetAttribute("Attacking", false)
 	model:SetAttribute("Health", 0)
 	enemy.Root.Anchored = true
 	-- Jatuh & memudarnya digambar klien (Client/Enemies/EnemyAnimator). Tag dicabut agar bar HP hilang.
 	model:SetAttribute("Dead", true)
 	model:RemoveTag(EnemyFactory.LandTag)
-	local death = EnemiesConfig.LandDeath[definition.Species]
+	local death = EnemiesConfig.LandDeath[enemy.Definition.Species]
 	task.delay(death.Delay + death.Fade, function()
 		model:Destroy()
 	end)
+end
+
+local function die(enemy: LandBrain.Enemy, hit: CombatService.Hit)
+	if enemy.Dead then
+		return
+	end
+	local model = enemy.Model
+	local definition = enemy.Definition
+	local point = enemy.Root.Position
+	collapse(enemy)
+
+	if model:GetAttribute("NoReward") ~= true then
+		EnemyRewardService:Defeated(definition.DisplayName, definition.Gold, hit.Attacker, hit.ByCrewAi)
+		if random:NextNumber() < definition.LootChance then
+			ContainerService:Spawn("EnemyDrop", CFrame.new(Surface.find(enemy.Ground, point)), 1, true)
+		end
+	end
 
 	local island = enemy.Ground.Parent :: Model
 	diedEvent:Fire({
@@ -116,6 +128,7 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model, opti
 	if options then
 		model:SetAttribute("SpotId", options.SpotId)
 		model:SetAttribute("OneTime", options.OneTime)
+		model:SetAttribute("NoReward", options.NoReward)
 	end
 	local animated = EnemyFactory.prepareAnimation(model, enemyId)
 	local root = model.PrimaryPart :: BasePart
@@ -134,6 +147,7 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model, opti
 		SightHeight = (layout and layout:GetAttribute("SightHeight") or math.huge) :: number,
 		Siege = island:GetAttribute("Kind") == "Fortress",
 		Hunt = options ~= nil and options.Hunt == true,
+		Prey = if options then options.Prey else nil,
 		Home = point,
 		RootHeight = EnemyFactory.rootHeight(enemyId, definition),
 		Health = maxHealth,
@@ -208,6 +222,14 @@ function EnemyService:Remove(model: Model)
 	end
 end
 
+-- Musuh misi yang tidak diperlukan lagi: larut di tempat, tanpa hadiah & tanpa sinyal Died.
+function EnemyService:Banish(model: Model)
+	local enemy = enemies[model]
+	if enemy then
+		collapse(enemy)
+	end
+end
+
 function EnemyService:Clear()
 	for model in enemies do
 		CombatService:Unregister(model)
@@ -217,9 +239,10 @@ function EnemyService:Clear()
 	table.clear(pending)
 end
 
+-- Musuh di pulau yang layernya lebih luar dari `layer`, juga yang pulaunya sudah tidak ada.
 function EnemyService:ClearAbove(layer: number)
 	local function isAbove(island: Instance?): boolean
-		return island ~= nil and ((island:GetAttribute("Layer") or 1) :: number) > layer
+		return island == nil or island.Parent == nil or ((island:GetAttribute("Layer") or 1) :: number) > layer
 	end
 	for model, enemy in enemies do
 		if isAbove(enemy.Ground.Parent) then

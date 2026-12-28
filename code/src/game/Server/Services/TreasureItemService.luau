@@ -1,5 +1,5 @@
 --!strict
--- TreasureItemService: Treasure fisik (peti) yang diangkat, dibawa, lalu diletakkan. Nilai Gold-nya tetap.
+-- TreasureItemService: Treasure fisik (peti) yang diangkat, dibawa, lalu diletakkan (CarryService). Nilai Gold-nya tetap.
 -- * Tidak punya kolisi, jadi banyak peti boleh bertumpuk di satu titik.
 -- * Diletakkan di dek = dilas ke kapal; di darat = di-anchor. Keduanya bisa diangkat lagi.
 -- * Peti di kapal ATAU sedang dipegang pemain = milik kru (masuk daftar harta untuk panel Merchant).
@@ -7,61 +7,37 @@
 -- Kontrak:
 --   Workspace.World.Props > Model "Treasure" (Tag "Treasure", Attribute "TreasureId", "Gold") > "Root"
 --     > ProximityPrompt "CarryPrompt".
---   Player Attribute "CarryingTreasure" (TreasureId atau nil).
 --   ReplicatedStorage.CrewTreasures > Configuration per peti milik kru (Attribute "TreasureId", "Gold",
 --     "HolderId" = UserId pembawa; nil = peti ada di dek kapal).
 
 local CollectionService = game:GetService("CollectionService")
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
-local Interaction = require(script.Parent.Parent.Interaction)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
-local Placement = require(script.Parent.Parent.World.Placement)
 local PropFactory = require(script.Parent.Parent.World.PropFactory)
-local WalkSpeed = require(script.Parent.Parent.World.WalkSpeed)
+local CarryService = require(script.Parent.CarryService)
 local ContainerService = require(script.Parent.ContainerService)
-local HotbarService = require(script.Parent.HotbarService)
 local ShipService = require(script.Parent.ShipService)
 
 local TreasureConfig = Config.Treasure
 local CarryConfig = TreasureConfig.Carry
 
 type Item = {
-	Model: Model,
+	Carry: CarryService.Item,
 	TreasureId: string,
-	Prompt: ProximityPrompt,
-	Weld: Weld?,
 	Entry: Configuration?, -- ada selama peti milik kru (di kapal atau dipegang)
-	Holder: Player?,
-	OnShip: boolean,
-	SafeCFrame: CFrame, -- letak terakhir yang aman; relatif Hull bila OnShip
 }
-type Carry = { Item: Item, Humanoid: Humanoid, Connections: { RBXScriptConnection } }
 
 local TreasureItemService = {}
 
 local items: { Item } = {}
-local carries: { [Player]: Carry } = {}
 local crewList: Folder
-
-local function hullOf(ship: Model?): BasePart?
-	return if ship then ship.PrimaryPart else nil
-end
-
-local function detach(item: Item)
-	if item.Weld then
-		item.Weld:Destroy()
-		item.Weld = nil
-	end
-end
 
 -- Catat peti sebagai milik kru. `holder` = pembawanya; nil = di dek kapal.
 local function claim(item: Item, holder: Player?)
-	item.Holder = holder
 	local entry = item.Entry
 	if not entry then
 		entry = Instance.new("Configuration")
@@ -75,116 +51,10 @@ local function claim(item: Item, holder: Player?)
 end
 
 local function disclaim(item: Item)
-	item.Holder = nil
 	if item.Entry then
 		item.Entry:Destroy()
 		item.Entry = nil
 	end
-end
-
--- Letakkan peti. `hull` = dilas ke kapal (tetap milik kru); nil = di-anchor di darat (bukan milik kru lagi).
-local function settle(item: Item, cframe: CFrame, hull: BasePart?)
-	detach(item)
-	local root = item.Model.PrimaryPart :: BasePart
-	root.Anchored = true
-	item.Model:PivotTo(cframe)
-	item.OnShip = hull ~= nil
-	item.SafeCFrame = if hull then hull.CFrame:ToObjectSpace(cframe) else cframe
-	item.Prompt.Enabled = true
-	if not hull then
-		disclaim(item)
-		return
-	end
-	item.Weld = Placement.weld(item.Model, hull, item.SafeCFrame)
-	claim(item, nil)
-end
-
--- Permukaan tempat meletakkan peti: di depan pemain, atau tepat di bawahnya bila depan kosong (tepi dek).
-local function findSurface(root: BasePart): RaycastResult?
-	local ignore: { Instance } = { ContainerService:GetPropsFolder() }
-	local ahead = root.Position + root.CFrame.LookVector * CarryConfig.PlaceForward
-	return Placement.below(ahead, CarryConfig.PlaceDrop, ignore)
-		or Placement.below(root.Position, CarryConfig.PlaceDrop, ignore)
-end
-
-local function stopCarry(player: Player): Item?
-	local carry = carries[player]
-	if not carry then
-		return nil
-	end
-	carries[player] = nil
-	for _, connection in carry.Connections do
-		connection:Disconnect()
-	end
-	WalkSpeed.setFactor(carry.Humanoid, "Carry", nil)
-	player:SetAttribute("CarryingTreasure", nil)
-	return carry.Item
-end
-
--- `force` = pembawa mati/keluar: bila tidak ada pijakan (mis. di laut) peti kembali ke letak aman terakhir.
-local function release(player: Player, force: boolean): boolean
-	local carry = carries[player]
-	if not carry then
-		return false
-	end
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart")
-	local ship = ShipService:GetSessionShip()
-	local hit = if root and root:IsA("BasePart") then findSurface(root) else nil
-	if not hit and not force then
-		return false
-	end
-
-	local item = carry.Item
-	stopCarry(player)
-	if hit and root and root:IsA("BasePart") then
-		local hull = if ship and hit.Instance:IsDescendantOf(ship) then hullOf(ship) else nil
-		local up = if hull then hull.CFrame.UpVector else Vector3.yAxis
-		-- Bagian depan peti menghadap pemain.
-		settle(item, Placement.upright(hit.Position, -root.CFrame.LookVector, up), hull)
-		if hull then
-			Net.event("GameNotify"):FireAllClients({ Type = "TreasureSecured", TreasureId = item.TreasureId })
-		end
-		return true
-	end
-	local hull = if item.OnShip then hullOf(ship) else nil
-	settle(item, if hull then hull.CFrame * item.SafeCFrame else item.SafeCFrame, hull)
-	return true
-end
-
-local function pickUp(player: Player, item: Item)
-	local root, humanoid = CharacterCheck.aliveRoot(player)
-	if not root or not humanoid or carries[player] or not item.Prompt.Enabled then
-		return
-	end
-	if not Interaction.canUse(player, item.Model:GetPivot().Position, CarryConfig.ActivationDistance) then
-		return
-	end
-
-	HotbarService:Unequip(player)
-	item.Prompt.Enabled = false
-	detach(item)
-	item.Model:PivotTo(root.CFrame * CarryConfig.HoldOffset)
-	item.Weld = Placement.weld(item.Model, root, CarryConfig.HoldOffset)
-	claim(item, player)
-
-	WalkSpeed.setFactor(humanoid, "Carry", CarryConfig.SpeedMultiplier)
-	player:SetAttribute("CarryingTreasure", item.TreasureId)
-	carries[player] = {
-		Item = item,
-		Humanoid = humanoid,
-		Connections = {
-			humanoid.Died:Connect(function()
-				release(player, true)
-			end),
-			-- Duduk di kemudi butuh dua tangan.
-			humanoid.Seated:Connect(function(active)
-				if active then
-					release(player, true)
-				end
-			end),
-		},
-	}
 end
 
 -- ===== API Publik (server) =====
@@ -205,23 +75,45 @@ function TreasureItemService:Spawn(treasureId: string, cframe: CFrame): Item
 		MaxActivationDistance = CarryConfig.ActivationDistance,
 	})
 
-	local item: Item = {
-		Model = model,
+	local item: Item
+	item = {
+		Carry = CarryService:Add({
+			Model = model,
+			Prompt = prompt,
+			Key = treasureId,
+			Speed = CarryConfig.SpeedMultiplier,
+			HoldOffset = CarryConfig.HoldOffset,
+			Distance = CarryConfig.ActivationDistance,
+			Taken = function(player)
+				claim(item, player)
+			end,
+			Rested = function(hull, returned)
+				if not hull then
+					disclaim(item) -- di darat bukan milik kru lagi
+					return
+				end
+				claim(item, nil)
+				if not returned then
+					Net.event("GameNotify"):FireAllClients({ Type = "TreasureSecured", TreasureId = treasureId })
+				end
+			end,
+		}),
 		TreasureId = treasureId,
-		Prompt = prompt,
-		Weld = nil,
 		Entry = nil,
-		Holder = nil,
-		OnShip = false,
-		SafeCFrame = cframe,
 	}
 	table.insert(items, item)
-	prompt.Triggered:Connect(function(player)
-		pickUp(player, item)
-	end)
 	CollectionService:AddTag(model, "Treasure")
 	model.Parent = ContainerService:GetPropsFolder()
 	return item
+end
+
+-- Hapus peti yang belum jadi milik kru (quest pulau diulang).
+function TreasureItemService:Discard(item: Item)
+	local index = table.find(items, item)
+	if index and not item.Entry then
+		table.remove(items, index)
+		CarryService:Remove(item.Carry)
+	end
 end
 
 -- Daftar peti milik kru (di kapal atau sedang dipegang).
@@ -233,7 +125,7 @@ end
 function TreasureItemService:GetHolder(entry: Instance): Player?
 	for _, item in items do
 		if item.Entry == entry then
-			return item.Holder
+			return item.Carry.Holder
 		end
 	end
 	return nil
@@ -243,13 +135,9 @@ end
 function TreasureItemService:Consume(entry: Instance): number?
 	for index, item in items do
 		if item.Entry == entry then
-			if item.Holder then
-				stopCarry(item.Holder)
-			end
 			table.remove(items, index)
-			detach(item)
+			CarryService:Remove(item.Carry)
 			disclaim(item)
-			item.Model:Destroy()
 			return TreasureConfig.Treasures[item.TreasureId].Gold
 		end
 	end
@@ -259,26 +147,10 @@ end
 -- Alat uji (DevService): munculkan peti langsung di tangan pemain.
 function TreasureItemService:GiveTo(player: Player, treasureId: string): boolean
 	local root, humanoid = CharacterCheck.aliveRoot(player)
-	if not root or not humanoid or humanoid.Sit or carries[player] then
+	if not root or not humanoid or humanoid.Sit or CarryService:IsCarrying(player) then
 		return false
 	end
-	pickUp(player, TreasureItemService:Spawn(treasureId, root.CFrame))
-	return true
-end
-
-function TreasureItemService:Place(player: Player): (boolean, string?)
-	if not carries[player] then
-		return false, "Invalid"
-	end
-	if not release(player, false) then
-		return false, "NoGround"
-	end
-	return true, nil
-end
-
--- Jatuhkan peti yang dibawa (pemain tumbang). Di laut peti kembali ke letak aman terakhir.
-function TreasureItemService:Drop(player: Player)
-	release(player, true)
+	return CarryService:PickUp(player, TreasureItemService:Spawn(treasureId, root.CFrame).Carry)
 end
 
 -- ===== Siklus hidup =====
@@ -286,10 +158,9 @@ end
 local function onShipSunk()
 	for index = #items, 1, -1 do
 		local item = items[index]
-		if item.OnShip and not item.Holder then
-			detach(item)
+		if item.Carry.OnShip and not item.Carry.Holder then
 			disclaim(item)
-			item.Model:Destroy()
+			CarryService:Remove(item.Carry)
 			table.remove(items, index)
 		end
 	end
@@ -300,20 +171,6 @@ function TreasureItemService:Init()
 	crewList = Instance.new("Folder")
 	crewList.Name = "CrewTreasures"
 	crewList.Parent = ReplicatedStorage
-
-	local function watch(player: Player)
-		-- Karakter dihapus tanpa mati (respawn paksa): peti jangan ikut terhapus.
-		player.CharacterRemoving:Connect(function()
-			release(player, true)
-		end)
-	end
-	Players.PlayerAdded:Connect(watch)
-	for _, player in Players:GetPlayers() do
-		watch(player)
-	end
-	Players.PlayerRemoving:Connect(function(player)
-		release(player, true)
-	end)
 end
 
 return TreasureItemService

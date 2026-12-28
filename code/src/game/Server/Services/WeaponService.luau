@@ -36,7 +36,7 @@ local lastUse: { [Player]: number } = {}
 -- Pemain yang boleh menyerang: hidup, tidak duduk (kemudi/meriam), tangan tidak membawa Treasure, tidak sedang dash.
 local function readyRoot(player: Player): BasePart?
 	local root, humanoid = CharacterCheck.aliveRoot(player)
-	if not root or not humanoid or humanoid.SeatPart ~= nil or player:GetAttribute("CarryingTreasure") ~= nil then
+	if not root or not humanoid or humanoid.SeatPart ~= nil or player:GetAttribute("Carrying") ~= nil then
 		return nil
 	end
 	return if MoveSimulation.busy(root) then nil else root

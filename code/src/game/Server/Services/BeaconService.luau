@@ -4,7 +4,7 @@
 -- * Final Island terkunci: Beacon-nya baru bisa dinyalakan setelah SEMUA Beacon lain menyala.
 -- * Requirement sementara = tahan ProximityPrompt (placeholder sampai misi pulau ada). Server memvalidasi
 --   status, layer terbuka, dan jarak karakter (jangan percaya klien).
--- Sinyal BeaconService.Lit(beacon): pemain menyalakan satu Beacon (alat uji DEV tidak memicunya).
+-- Sinyal BeaconService.Lit(beacon): pemain menyalakan satu Beacon (alat uji SetProgress tidak memicunya).
 -- SetLocked(beacon, locked): kunci quest (Attribute MissionLocked); selama terkunci tidak bisa dinyalakan.
 -- Beacon di contoh pulau (Attribute Showcase) bisa dinyalakan, tetapi tidak dihitung ke progres layer.
 -- Kontrak: Part Tag "Beacon" (Attribute Layer, IsFinal, Lit); Model pulaunya juga mendapat Attribute Lit dan
@@ -186,6 +186,18 @@ function BeaconService:SetLocked(beacon: BasePart, locked: boolean)
 		end
 	end
 	refreshPrompts()
+end
+
+-- Alat uji (DevService): nyalakan tanpa menahan tombol, dengan akibat yang sama seperti dinyalakan pemain.
+function BeaconService:Light(beacon: BasePart)
+	if beacon:GetAttribute("Lit") == true then
+		return
+	end
+	setLit(beacon, true)
+	updateProgress()
+	if beacon:GetAttribute("Showcase") ~= true then
+		litEvent:Fire(beacon)
+	end
 end
 
 -- Padamkan lagi satu Beacon tanpa mengubah layer (quest contoh pulau diulang dari panel DEV).

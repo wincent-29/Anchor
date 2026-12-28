@@ -271,7 +271,7 @@ local function stanceOf(
 	if
 		humanoid.Health <= 0
 		or player:GetAttribute("LifeState") ~= nil
-		or player:GetAttribute("CarryingTreasure") ~= nil
+		or player:GetAttribute("Carrying") ~= nil
 		or state == Enum.HumanoidStateType.Climbing
 	then
 		return "", 1
@@ -360,7 +360,7 @@ local function canAct(player: Player, character: Model, root: BasePart, humanoid
 		and not humanoid.Sit
 		and humanoid:GetState() ~= Enum.HumanoidStateType.Climbing
 		and player:GetAttribute("LifeState") == nil
-		and player:GetAttribute("CarryingTreasure") == nil
+		and player:GetAttribute("Carrying") == nil
 		and root:GetAttribute("SurfaceSwim") ~= true
 		and not DashSkillSimulation.isActive(root)
 		and not FlySimulation.isFlying(character)

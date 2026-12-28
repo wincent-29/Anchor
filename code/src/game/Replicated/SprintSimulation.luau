@@ -33,7 +33,7 @@ local function canSprint(player: Player, character: Model, root: BasePart, human
 		and not humanoid.Sit
 		and not aiming
 		and player:GetAttribute("LifeState") == nil
-		and player:GetAttribute("CarryingTreasure") == nil
+		and player:GetAttribute("Carrying") == nil
 		and root:GetAttribute("SurfaceSwim") ~= true
 		and humanoid.MoveDirection.Magnitude > MOVE_MIN
 		and math.abs(MoveSimulation.moveAngle(root, humanoid)) <= SprintConfig.MaxAngle

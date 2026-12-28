@@ -525,6 +525,9 @@ function EnemyShipService:Init()
 		return { playerHull() }
 	end)
 	WorldService.MapReady:Connect(syncLayers)
+	WorldService.IslandsChanged:Connect(function()
+		rects = nil
+	end)
 end
 
 function EnemyShipService:Start()

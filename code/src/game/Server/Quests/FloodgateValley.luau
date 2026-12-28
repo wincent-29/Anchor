@@ -7,7 +7,7 @@
 -- Air, pintu, roda, & lift: World/Floodgates. Side quest: FloodgateSideQuests. Angka & teks: Config.IslandQuests.
 
 local Floodgates = require(script.Parent.Parent.World.Floodgates)
-local FloodgateProps = require(script.Parent.FloodgateProps)
+local QuestProps = require(script.Parent.QuestProps)
 local FloodgateSideQuests = require(script.Parent.FloodgateSideQuests)
 local QuestContext = require(script.Parent.QuestContext)
 
@@ -80,9 +80,9 @@ function FloodgateValley.start(ctx: QuestContext.Context)
 
 	local function openVault()
 		local vault = config.Vault
-		local glow = FloodgateProps.block(ctx, "VaultGlow", ctx:At(vault.Glow), Vector3.one, vault.Color)
+		local glow = QuestProps.block(ctx, "VaultGlow", ctx:At(vault.Glow), Vector3.one, vault.Color)
 		glow.Transparency = 1
-		FloodgateProps.glow(glow, vault)
+		QuestProps.glow(glow, vault)
 		ctx:Reward(ctx:At(vault.Reward))
 	end
 

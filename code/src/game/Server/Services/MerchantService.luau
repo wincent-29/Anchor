@@ -31,7 +31,7 @@ local MerchantConfig = Config.Merchant
 local MERCHANT_TAG = "Merchant"
 
 type Good = MerchantTypes.Good
-type Merchant = { Model: Model, Id: string, Stock: { [string]: number } }
+type Merchant = { Model: Model, Id: string, Stock: { [string]: number }, Island: Model? }
 -- Cara memberikan satu jenis barang. Menambah Kind baru (mis. Tool, Garrison) = tambah 1 entri di GRANTERS.
 type Granter = {
 	room: (player: Player, good: Good) -> number, -- jumlah yang masih bisa diterima pemain
@@ -78,11 +78,11 @@ end
 
 -- ===== Penempatan =====
 
-local function spawnMerchant(id: string, cframe: CFrame): Model
+local function spawnMerchant(id: string, cframe: CFrame, island: Model?): Model
 	local model = PropFactory.build("Merchant", cframe)
 	model.Name = "Merchant"
 	model:SetAttribute("MerchantId", id)
-	local merchant: Merchant = { Model = model, Id = id, Stock = {} }
+	local merchant: Merchant = { Model = model, Id = id, Stock = {}, Island = island }
 	restock(merchant)
 	table.insert(merchants, merchant)
 	CollectionService:AddTag(model, MERCHANT_TAG)
@@ -131,7 +131,7 @@ local function populateIslands()
 		table.insert(chosen, island)
 	end
 	for _, island in chosen do
-		spawnMerchant(rules.Merchant, IslandSpots.shuffled(island, "Merchant")[1])
+		spawnMerchant(rules.Merchant, IslandSpots.shuffled(island, "Merchant")[1], island)
 	end
 	print(`[Merchant] {#chosen} merchant pulau dari {#candidates} pulau yang memenuhi syarat`)
 end
@@ -260,7 +260,19 @@ local function step()
 	end
 end
 
+-- Pulaunya diganti lewat panel DEV: merchant-nya ikut hilang.
+local function dropStranded()
+	for index = #merchants, 1, -1 do
+		local island = merchants[index].Island
+		if island and not island.Parent then
+			merchants[index].Model:Destroy()
+			table.remove(merchants, index)
+		end
+	end
+end
+
 function MerchantService:Init()
+	WorldService.IslandsChanged:Connect(dropStranded)
 	WorldService.MapReady:Connect(populateIslands)
 end
 

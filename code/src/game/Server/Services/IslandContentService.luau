@@ -27,6 +27,8 @@ local ContentConfig = Config.IslandContent
 
 local IslandContentService = {}
 
+local CELL_REACH = 0.86 -- jari-jari dalam petak hex dibanding HexRadius
+
 local random = Random.new()
 local populated = false
 
@@ -165,6 +167,36 @@ function IslandContentService:Populate()
 		`[IslandContent] Kru {GameSessionService:GetCrewSize()}, total: {total.Containers} container, {total.Tools} tool, {total.Marks} X, {total.Enemies} musuh`
 	)
 	IslandQuestService:Restart(islands)
+	task.spawn(releaseGuards)
+end
+
+-- Alat DEV: isi satu pulau yang baru menggantikan pulau lain; isi & quest pulau lainnya tidak disentuh.
+function IslandContentService:Refill(island: Model)
+	local center = island:GetPivot().Position
+	local reach = (Workspace:GetAttribute("HexRadius") :: number) * CELL_REACH
+	local function inside(position: Vector3): boolean
+		return ((position - center) * Vector3.new(1, 0, 1)).Magnitude <= reach
+	end
+	IslandQuestService:Prune()
+	ContainerService:Clear(inside)
+	ToolPickupService:Clear(inside)
+	TreasureService:Clear(inside)
+	ToolDropService:Prune()
+	for index = #guards, 1, -1 do
+		if not guards[index].Island.Parent then
+			table.remove(guards, index)
+		end
+	end
+	EnemyService:ClearAbove(unlockedLayer())
+	local planner = IslandPlanner.new(random, GameSessionService:GetMode(), GameSessionService:GetCrewSize())
+	fill(
+		island,
+		planner.next(
+			island:GetAttribute("IslandType") :: string,
+			island:GetAttribute("Layer") :: number,
+			island:GetAttribute("PrefabId") :: string
+		)
+	)
 	task.spawn(releaseGuards)
 end
 

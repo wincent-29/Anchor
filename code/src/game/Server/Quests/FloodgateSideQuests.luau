@@ -6,7 +6,10 @@
 -- Kartunya baru muncul setelah diajak bicara atau ada kemajuan. Bicara dulu tidak wajib.
 --   local side = FloodgateSideQuests.install(ctx) ; panggil side.RowDrained("West") dan side.SquareDrained().
 
-local FloodgateProps = require(script.Parent.FloodgateProps)
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local QuestProps = require(script.Parent.QuestProps)
 local QuestContext = require(script.Parent.QuestContext)
 
 type Context = QuestContext.Context
@@ -20,6 +23,7 @@ local function installCrank(ctx: Context): (sideName: string) -> ()
 	local keeperAt = keeper.Model:GetPivot().Position
 	local spot: Vector3? = nil -- letak engkol; nil = belum ada deret yang kering
 	local talked, found, done = false, false, false
+	local take: ProximityPrompt? = nil
 
 	local function refresh()
 		if found then
@@ -47,13 +51,27 @@ local function installCrank(ctx: Context): (sideName: string) -> ()
 		refresh()
 	end)
 
+	ctx:OnSkip(function(player)
+		if done then
+			return false
+		elseif found then
+			keeper:Talk(player)
+		elseif take then
+			ctx:Press(take, player)
+		else
+			found = true -- deretnya belum kering
+			refresh()
+		end
+		return true
+	end)
+
 	return function(sideName)
-		if spot then
+		if spot or found then
 			return
 		end
 		local at: Vector3 = config.Spots[sideName]
 		spot = at
-		FloodgateProps.pickup(ctx, "SpareCrank", at, config.Size, config.Color, text.Label, text.Take, function()
+		take = QuestProps.pickup(ctx, "SpareCrank", at, config.Size, config.Color, text.Label, text.Take, function()
 			found = true
 			refresh()
 		end)
@@ -106,6 +124,8 @@ local function installBoat(ctx: Context): ((sideName: string) -> (), () -> ())
 	local rowSpawned, squareSpawned = false, false
 	local talked, done = false, false
 	local stage: "Planks" | "Pull" | "Sliding" | "Patch" | "Return" = "Planks"
+	local plankPrompts: { ProximityPrompt } = {}
+	local current: ProximityPrompt? = nil -- tombol langkah Pull / Patch
 
 	local function refresh()
 		if done or (not talked and count == 0) then
@@ -138,7 +158,7 @@ local function installBoat(ctx: Context): ((sideName: string) -> (), () -> ())
 		local pile: { Part } = {}
 		for index = 1, goal do
 			local at = ctx:At(config.PatchSpot + Vector3.yAxis * size.Y * (index - 0.5))
-			table.insert(pile, FloodgateProps.block(ctx, "PlankPile", at, size, config.PlankColor))
+			table.insert(pile, QuestProps.block(ctx, "PlankPile", at, size, config.PlankColor))
 		end
 		local prompt: ProximityPrompt
 		prompt = ctx:Prompt(ctx:At(config.PatchSpot + Vector3.yAxis * 3), {
@@ -147,7 +167,7 @@ local function installBoat(ctx: Context): ((sideName: string) -> (), () -> ())
 			Hold = config.PatchHold,
 		}, function()
 			prompt.Enabled = false
-			local burst = FloodgateProps.glow(pile[1], ctx.Config.Pickup)
+			local burst = QuestProps.glow(pile[1], Config.IslandQuests.Shared.Pickup)
 			burst:Emit(config.PatchBurst)
 			burst.Enabled = false
 			for _, plank in pile do
@@ -159,13 +179,14 @@ local function installBoat(ctx: Context): ((sideName: string) -> (), () -> ())
 			stage = "Return"
 			refresh()
 		end)
+		current = prompt
 	end
 
 	local function startPull()
 		stage = "Pull"
 		refresh()
 		local length, width = config.RopeLength, config.RopeWidth
-		local rope = FloodgateProps.block(
+		local rope = QuestProps.block(
 			ctx,
 			"BoatRope",
 			ctx:At(config.RopeSpot + Vector3.yAxis * (2 + length / 2)),
@@ -184,11 +205,12 @@ local function installBoat(ctx: Context): ((sideName: string) -> (), () -> ())
 			refresh()
 			slideBoat(ctx, startPatch)
 		end)
+		current = prompt
 	end
 
 	local function addPlank(spot: Vector3)
 		table.insert(planks, spot)
-		FloodgateProps.pickup(
+		local prompt = QuestProps.pickup(
 			ctx,
 			"LoosePlank",
 			spot,
@@ -202,13 +224,16 @@ local function installBoat(ctx: Context): ((sideName: string) -> (), () -> ())
 					table.remove(planks, index)
 				end
 				count += 1
-				if count >= goal then
+				if stage ~= "Planks" then
+					return
+				elseif count >= goal then
 					startPull()
 				else
 					refresh()
 				end
 			end
 		)
+		table.insert(plankPrompts, prompt)
 	end
 
 	wright:OnTalk(function()
@@ -225,6 +250,25 @@ local function installBoat(ctx: Context): ((sideName: string) -> (), () -> ())
 		wright:Say(if talked then text.Remind else text.Ask)
 		talked = true
 		refresh()
+	end)
+
+	ctx:OnSkip(function(player)
+		if done then
+			return false
+		elseif stage == "Planks" then
+			for _, prompt in plankPrompts do
+				ctx:Press(prompt, player)
+			end
+			if stage == "Planks" then -- sisanya masih di bawah air
+				count = goal
+				startPull()
+			end
+		elseif stage == "Return" then
+			wright:Talk(player)
+		elseif current then
+			ctx:Press(current, player) -- perahu yang masih meluncur: ditunggu saja
+		end
+		return true
 	end)
 
 	local function onRow(sideName: string)

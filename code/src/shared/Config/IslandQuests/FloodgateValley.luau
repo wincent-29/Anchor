@@ -72,14 +72,6 @@ return {
 		Brightness = 1.6,
 		SparkleRate = 7,
 	},
-	Pickup = { -- cahaya & kilau tiap benda yang bisa diambil
-		Color = Color3.fromRGB(255, 226, 150),
-		Range = 12,
-		Brightness = 1.2,
-		SparkleRate = 5,
-		LabelHeight = 2.6,
-		LabelDistance = 80,
-	},
 	Crank = { -- muncul di deret rumah yang kering lebih dulu
 		Spots = { West = Vector3.new(-78, 14.4, 50), East = Vector3.new(80, 14.4, -50) },
 		Size = Vector3.new(3, 0.6, 0.6),

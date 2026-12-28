@@ -22,9 +22,9 @@ local Interaction = require(script.Parent.Parent.Interaction)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local SeatExit = require(script.Parent.Parent.World.SeatExit)
 local WalkSpeed = require(script.Parent.Parent.World.WalkSpeed)
+local CarryService = require(script.Parent.CarryService)
 local HotbarService = require(script.Parent.HotbarService)
 local ShipService = require(script.Parent.ShipService)
-local TreasureItemService = require(script.Parent.TreasureItemService)
 
 local LifeConfig = Config.Life
 local ReviveConfig = LifeConfig.Revive
@@ -184,7 +184,7 @@ function LifeService:Down(player: Player): boolean
 	if not root or not humanoid then
 		return false
 	end
-	TreasureItemService:Drop(player)
+	CarryService:Drop(player)
 	HotbarService:Unequip(player)
 	leaveSeat(humanoid)
 

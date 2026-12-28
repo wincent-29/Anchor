@@ -43,7 +43,7 @@ function AimSimulation.canLock(player: Player, character: Model, root: BasePart,
 		and not humanoid.Sit
 		and humanoid:GetState() ~= Enum.HumanoidStateType.Climbing
 		and player:GetAttribute("LifeState") == nil
-		and player:GetAttribute("CarryingTreasure") == nil
+		and player:GetAttribute("Carrying") == nil
 		and root:GetAttribute("SurfaceSwim") ~= true
 		and not FlySimulation.isFlying(character)
 end

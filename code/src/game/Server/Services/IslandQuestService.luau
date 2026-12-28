@@ -1,7 +1,8 @@
 --!strict
 -- IslandQuestService: memasang & mengulang quest pulau. Pulau yang punya quest terdaftar di Config.IslandQuests.Islands;
 -- alurnya satu modul per pulau di Server/Quests:
---   Module.start(ctx: QuestContext.Context) -> { Skip: (() -> boolean)? }   (Skip = selesaikan langkah utama sekarang, alat DEV)
+--   Module.start(ctx: QuestContext.Context) -> { Skip: (() -> boolean)? }   (Skip = selesaikan langkah utama sekarang, alat DEV;
+--   side quest mendaftarkan miliknya sendiri lewat ctx:OnSkip)
 -- Semua yang dibuat atau diubah alur wajib lewat ctx (Quests/QuestContext) supaya bisa diulang dari awal.
 -- Quest pulau dipasang saat peta siap (dipanggil IslandContentService) dan saat contoh pulau dibuka (ShowcaseService).
 
@@ -9,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local QuestContext = require(script.Parent.Parent.Quests.QuestContext)
+local BeaconService = require(script.Parent.BeaconService)
 
 local Islands = Config.IslandQuests.Islands
 
@@ -49,11 +51,22 @@ function IslandQuestService:Install(island: Model)
 	print(`[IslandQuest] {prefabId} terpasang di {island.Name}`)
 end
 
+-- Hentikan quest pulau yang sudah diganti lewat panel DEV.
+function IslandQuestService:Prune()
+	for island, quest in table.clone(running) do
+		if not island.Parent then
+			running[island] = nil
+			quest.Context:Destroy()
+		end
+	end
+end
+
 -- Quest semua pulau peta dari awal. Contoh pulau yang sedang terbuka ikut diulang.
 function IslandQuestService:Restart(islands: { Model })
+	IslandQuestService:Prune()
 	local list = table.clone(islands)
 	for island in running do
-		if island.Parent and not table.find(list, island) then
+		if not table.find(list, island) then
 			table.insert(list, island)
 		end
 	end
@@ -62,10 +75,27 @@ function IslandQuestService:Restart(islands: { Model })
 	end
 end
 
--- Alat DEV: selesaikan langkah utama yang sedang berjalan. false bila tidak ada.
-function IslandQuestService:Skip(island: Model): boolean
+-- Alat DEV: ulang quest pulau ini dari awal, termasuk Beacon yang sudah menyala.
+function IslandQuestService:Reset(island: Model)
+	BeaconService:Extinguish(island:FindFirstChild("Beacon") :: BasePart)
+	IslandQuestService:Install(island)
+end
+
+-- Alat DEV: selesaikan satu langkah: misi utama -> menyalakan Beacon -> side quest berurutan. false bila semua selesai.
+function IslandQuestService:Skip(island: Model, player: Player): boolean
 	local quest = running[island]
-	return quest ~= nil and quest.Skip ~= nil and quest.Skip()
+	if not quest then
+		return false
+	end
+	local beacon = quest.Context.Beacon
+	if beacon:GetAttribute("Lit") ~= true then
+		if not (quest.Skip and quest.Skip()) then
+			quest.Context:UnlockBeacon()
+			BeaconService:Light(beacon)
+		end
+		return true
+	end
+	return quest.Context:SkipSide(player)
 end
 
 return IslandQuestService

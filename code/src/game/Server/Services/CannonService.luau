@@ -160,7 +160,7 @@ local function buildCannon(
 			or seat.Occupant
 			or isDisabled(cannon)
 			or seatOfPlayer[player]
-			or player:GetAttribute("CarryingTreasure") ~= nil
+			or player:GetAttribute("Carrying") ~= nil
 			or not Interaction.canUse(player, base.Position, CannonConfig.ActivationDistance)
 		then
 			return

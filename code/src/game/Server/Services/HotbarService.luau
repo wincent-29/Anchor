@@ -202,7 +202,7 @@ function HotbarService:Equip(player: Player, slot: number): (boolean, string?)
 	if not hotbar or not character or not CharacterCheck.aliveRoot(player) then
 		return false, "Unavailable"
 	end
-	if player:GetAttribute("CarryingTreasure") then
+	if player:GetAttribute("Carrying") then
 		return false, "HandsFull"
 	end
 	local previous = hotbar.Equipped

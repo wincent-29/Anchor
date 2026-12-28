@@ -12,16 +12,19 @@
 --   ctx:Tween(part, TweenInfo, tujuan) (sudah Keep), ctx:Folder() = tempat Instance baru
 -- Pemain: ctx:Nearby(position, distance) -> { Player }, ctx:Visitors() (di pulau atau VisitDistance dari tepinya)
 -- Tombol: ctx:Prompt(cframe, { Action, Object, Hold?, Distance? }, fungsi(player)) -> ProximityPrompt; sudah divalidasi server.
---   Matikan & nyalakan lewat prompt.Enabled.
+--   Matikan & nyalakan lewat prompt.Enabled. ctx:Press(prompt, player) = tekan lewat kode (alat DEV), tanpa syarat jarak.
 -- Kartu tujuan: local card = ctx:Card("Main", "Timberfall Chute", 4)
 --   card:Set({ Step, Objective, Progress?, Goal?, Marker? (Vector3 dunia), EndsAt? (Workspace:GetServerTimeNow() + detik) })
 --   (isian yang kosong terhapus), card:Done(), card:Hide()
 -- Pesan: ctx:Banner(teks) (tulisan besar, semua pengunjung), ctx:Tell(player, teks) (pesan kecil)
 -- Musuh: ctx:Release("Gate") muncul saat pemain mendekat; ctx:Release("Boss", { Hunt = true }) = langsung mengejar;
 --   ctx:Count("Gate") -> kalah, jumlah; ctx:OnProgress("Gate", fungsi(kalah, jumlah)) tiap satu kalah; ctx:Enemy("E01") -> Model?
--- Guard: local guard = ctx:Guard("SawyerBram"); guard.Prompt, guard:OnTalk(fungsi(player)), guard:Say(teks), guard:Recruit()
+--   ctx:AddGroup("Tomb", { { Id = "T1", EnemyId = "FogCaptain", CFrame = ... } }) = kelompok yang letaknya diundi
+--   Config `CrewExtra` = nama kelompok yang musuhnya bertambah menurut ukuran kru
+-- Guard: local guard = ctx:Guard("SawyerBram"); guard.Prompt, guard:OnTalk(fungsi(player)), guard:Say(teks), guard:Recruit(), guard:Talk(player) (alat DEV)
 -- Beacon: ctx:LockBeacon(), ctx:UnlockBeacon(), ctx:OnLit(fungsi) (juga saat dipaksa menyala dari panel DEV)
--- Hadiah: ctx:Reward(cframe) memunculkan senjata legendary pulau ini (sekali)
+-- Hadiah: ctx:Reward(cframe) memunculkan senjata legendary pulau ini (sekali), ctx:Chest("OldChest", cframe) peti Treasure
+-- Alat DEV: ctx:OnSkip(fungsi(player) -> boolean) per side quest: selesaikan satu langkahnya; false = sudah selesai
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -31,18 +34,21 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local Safe = require(ReplicatedStorage.Shared.Utils.Safe)
+local CrewScaling = require(script.Parent.Parent.CrewScaling)
 local Interaction = require(script.Parent.Parent.Interaction)
 local BeaconService = require(script.Parent.Parent.Services.BeaconService)
 local EnemyService = require(script.Parent.Parent.Services.EnemyService)
 local FortGuardService = require(script.Parent.Parent.Services.FortGuardService)
 local GameSessionService = require(script.Parent.Parent.Services.GameSessionService)
 local ToolPickupService = require(script.Parent.Parent.Services.ToolPickupService)
+local TreasureItemService = require(script.Parent.Parent.Services.TreasureItemService)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local PropFactory = require(script.Parent.Parent.World.PropFactory)
 local WorldLabel = require(script.Parent.Parent.World.WorldLabel)
 
 local Shared = Config.IslandQuests.Shared
 local FOLDER = "IslandQuests"
+local ENEMY_SPOTS = { "Enemy", "ShipEnemy", "ShipBoss" } -- jenis titik Plan yang boleh dipakai Groups
 local GUARD_INDEX_OFFSET = 1 -- warna baju guard berbeda per titik
 
 export type CardState = {
@@ -60,7 +66,9 @@ export type Guard = {
 	OnTalk: (Guard, (player: Player) -> ()) -> (),
 	Say: (Guard, text: string) -> (),
 	Recruit: (Guard) -> (),
+	Talk: (Guard, player: Player) -> (),
 }
+export type GroupEntry = { Id: string, EnemyId: string, CFrame: CFrame }
 export type PromptText = { Action: string, Object: string, Hold: number?, Distance: number? }
 type Kept = { CFrame: CFrame, Transparency: number, CanCollide: boolean, CanQuery: boolean, Color: Color3 }
 type Spot = { Id: string, EnemyId: string, CFrame: CFrame, Model: Model?, Dead: boolean }
@@ -80,20 +88,58 @@ local function rootFolder(): Folder
 	return folder
 end
 
+local function enemySpot(ctx: any, id: string): CFrame
+	for _, kind in ENEMY_SPOTS do
+		if ctx.Plan[kind] and ctx.Plan[kind][id] then
+			return ctx:Spot(kind, id)
+		end
+	end
+	error(`[Quest] {ctx.PrefabId}: titik musuh {id} tidak ada di Plan`)
+end
+
+local function newGroup(entries: { GroupEntry }): Group
+	local spots: { Spot } = {}
+	for _, entry in entries do
+		table.insert(
+			spots,
+			{ Id = entry.Id, EnemyId = entry.EnemyId, CFrame = entry.CFrame, Model = nil, Dead = false }
+		)
+	end
+	table.sort(spots, function(a, b)
+		return a.Id < b.Id
+	end)
+	return { Spots = spots, Released = false, Hunt = false, Watchers = {} }
+end
+
+-- Kru besar: musuh tambahan berdiri di samping titik yang sudah ada.
+local function addCrewExtra(ctx: any, group: Group, total: number)
+	local extra = CrewScaling.extraEnemies(ctx.Random, total, GameSessionService:GetCrewSize(), Config.CrewScaling)
+	local base = #group.Spots
+	for index = 1, extra do
+		local source = group.Spots[(index - 1) % base + 1]
+		table.insert(group.Spots, {
+			Id = `{source.Id}+{index}`,
+			EnemyId = source.EnemyId,
+			CFrame = source.CFrame * CFrame.new(Shared.ExtraSpacing, 0, 0),
+			Model = nil,
+			Dead = false,
+		})
+	end
+end
+
 local function buildGroups(ctx: any): { [string]: Group }
 	local groups: { [string]: Group } = {}
+	local total = 0
 	for name, entries in ctx.Config.Groups do
-		local spots: { Spot } = {}
+		local list: { GroupEntry } = {}
 		for id, enemyId in entries do
-			table.insert(
-				spots,
-				{ Id = id, EnemyId = enemyId, CFrame = ctx:Spot("Enemy", id), Model = nil, Dead = false }
-			)
+			table.insert(list, { Id = id, EnemyId = enemyId, CFrame = enemySpot(ctx, id) })
 		end
-		table.sort(spots, function(a, b)
-			return a.Id < b.Id
-		end)
-		groups[name] = { Spots = spots, Released = false, Hunt = false, Watchers = {} }
+		total += #list
+		groups[name] = newGroup(list)
+	end
+	if ctx.Config.CrewExtra then
+		addCrewExtra(ctx, groups[ctx.Config.CrewExtra], total)
 	end
 	return groups
 end
@@ -119,6 +165,8 @@ function QuestContext.new(island: Model, prefabId: string)
 		_trash = {} :: { any },
 		_kept = {} :: { [BasePart]: Kept },
 		_groups = {} :: { [string]: Group },
+		_presses = {} :: { [ProximityPrompt]: (player: Player) -> () },
+		_skips = {} :: { (player: Player) -> boolean },
 		_rewarded = false,
 	}, QuestContext)
 	self._groups = buildGroups(self)
@@ -341,7 +389,28 @@ function QuestContext:Prompt(cframe: CFrame, text: PromptText, callback: (player
 			callback(player)
 		end
 	end)
+	self._presses[prompt] = callback
 	return prompt
+end
+
+function QuestContext:Press(prompt: ProximityPrompt, player: Player)
+	if prompt.Enabled then
+		self._presses[prompt](player)
+	end
+end
+
+function QuestContext:OnSkip(callback: (player: Player) -> boolean)
+	table.insert(self._skips, callback)
+end
+
+-- Satu langkah side quest pertama yang belum selesai; false = semuanya selesai.
+function QuestContext:SkipSide(player: Player): boolean
+	for _, skip in self._skips do
+		if skip(player) then
+			return true
+		end
+	end
+	return false
 end
 
 function QuestContext:Banner(text: string)
@@ -393,6 +462,10 @@ function QuestContext:_group(name: string): Group
 	local group = self._groups[name]
 	assert(group, `[Quest] {self.PrefabId}: kelompok musuh "{name}" tidak ada di Config`)
 	return group
+end
+
+function QuestContext:AddGroup(name: string, entries: { GroupEntry })
+	self._groups[name] = newGroup(entries)
 end
 
 function QuestContext:Release(name: string, options: { Hunt: boolean? }?)
@@ -504,9 +577,16 @@ function QuestContext:Guard(guardId: string): Guard
 	local speech: TextLabel? = nil
 	local speechId = 0
 	local gone = false
+	local listeners: { (player: Player) -> () } = {}
 
 	local guard = { Model = model, Prompt = prompt } :: any
+	function guard.Talk(_: Guard, player: Player)
+		for _, listener in listeners do
+			listener(player)
+		end
+	end
 	function guard.OnTalk(_: Guard, callback: (player: Player) -> ())
+		table.insert(listeners, callback)
 		prompt.Triggered:Connect(function(player)
 			if not gone and Interaction.canUse(player, body.Position, Shared.GuardPromptDistance) then
 				callback(player)
@@ -585,6 +665,14 @@ function QuestContext:Reward(cframe: CFrame)
 	self._rewarded = true
 	local pickup = ToolPickupService:Spawn(self.Config.Reward.ToolId, cframe)
 	self:Add(pickup)
+end
+
+-- Peti Treasure hadiah side quest. Hilang saat quest diulang, kecuali sudah diamankan kru.
+function QuestContext:Chest(treasureId: string, cframe: CFrame)
+	local item = TreasureItemService:Spawn(treasureId, cframe)
+	self:Add(function()
+		TreasureItemService:Discard(item)
+	end)
 end
 
 -- Waktu server untuk `EndsAt` di kartu.

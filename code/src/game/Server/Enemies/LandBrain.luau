@@ -54,6 +54,7 @@ export type Enemy = {
 	SightHeight: number, -- beda tinggi terjauh untuk melihat sasaran baru (bangunan berlantai banyak)
 	Siege: boolean, -- di Fortress: menyerbu tanpa pulang & menjebol gerbang
 	Hunt: boolean, -- mengejar siapa pun di pulau ini tanpa DetectRange & tanpa pulang (bala bantuan quest)
+	Prey: Instance?, -- Candidate.Key yang diincar lebih dulu (benda misi) sampai ada yang menyerangnya
 	AlertUntil: number, -- baru diserang: mengejar walau di luar DetectRange (tetap dibatasi LeashRange)
 	StaggerUntil: number, -- tersentak: diam & serangannya batal
 	Knock: Knock.Active?, -- sedang terdorong
@@ -101,6 +102,9 @@ local function onIsland(enemy: Enemy, candidate: Candidate): boolean
 		return false
 	end
 	local humanoid = candidate.Humanoid
+	if not humanoid then
+		return true
+	end
 	return humanoid.SeatPart == nil and humanoid:GetState() ~= Enum.HumanoidStateType.Swimming
 end
 
@@ -187,11 +191,29 @@ local function pickTarget(enemy: Enemy, candidates: { Candidate }, now: number):
 	local sieging = enemy.Siege
 	local detectRange = if sieging or enemy.Hunt or now < enemy.AlertUntil then math.huge else definition.DetectRange
 	local position = enemy.Root.Position
+	if enemy.Prey and now < enemy.AlertUntil then
+		enemy.Prey = nil -- diserang: beralih ke penyerangnya
+	end
+	if enemy.Prey then
+		local prey: Candidate?, preyDistance = nil, math.huge
+		for _, candidate in candidates do
+			local distance = flatDistance(candidate.Root.Position, position)
+			if candidate.Key == enemy.Prey and distance < preyDistance then
+				prey, preyDistance = candidate, distance
+			end
+		end
+		if prey then
+			return prey
+		end
+	end
 	local keep: Candidate? = nil
 	local best: Candidate? = nil
 	local bestDistance = detectRange
 	-- Yang memakai jalur bisa harus memutar menjauh dulu: sasaran lamanya hanya dilepas lewat LeashRange.
 	for _, candidate in candidates do
+		if candidate.Bait then
+			continue
+		end
 		local distance = flatDistance(candidate.Root.Position, position)
 		if
 			distance

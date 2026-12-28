@@ -95,7 +95,7 @@ end
 
 local function renderHotbar()
 	local equipped = player:GetAttribute("EquippedSlot")
-	local carrying = player:GetAttribute("CarryingTreasure") ~= nil
+	local carrying = player:GetAttribute("Carrying") ~= nil
 	for index, button in slots do
 		renderSlot(index, button, equipped == index, carrying)
 	end
@@ -168,7 +168,7 @@ local function bindHud()
 		end)
 		player:GetAttributeChangedSignal(`Slot{slot}`):Connect(renderHotbar)
 	end
-	player:GetAttributeChangedSignal("CarryingTreasure"):Connect(renderHotbar)
+	player:GetAttributeChangedSignal("Carrying"):Connect(renderHotbar)
 	for _, resource in ResourcesConfig.Order do
 		player:GetAttributeChangedSignal(`Bag_{resource}`):Connect(function()
 			renderHotbar()

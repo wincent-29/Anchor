@@ -45,7 +45,7 @@ local aimBinding: InputBinding? = nil
 -- Boleh menyerang: hidup, tidak duduk, tangan kosong dari Treasure, tidak sedang memakai Active Skill.
 local function canAct(): BasePart?
 	local root, humanoid = LocalCharacter.alive()
-	if not root or not humanoid or humanoid.SeatPart ~= nil or player:GetAttribute("CarryingTreasure") ~= nil then
+	if not root or not humanoid or humanoid.SeatPart ~= nil or player:GetAttribute("Carrying") ~= nil then
 		return nil
 	end
 	return if MoveSimulation.busy(root) then nil else root
@@ -215,7 +215,7 @@ local function update()
 	local seated = humanoid == nil or humanoid.SeatPart ~= nil
 	attackButton.Visible = armed
 		and not seated
-		and player:GetAttribute("CarryingTreasure") == nil -- tempatnya dipakai tombol Place
+		and player:GetAttribute("Carrying") == nil -- tempatnya dipakai tombol Place
 		and Hud.usesTouch()
 	if tool then
 		Hud.setText(attackButton, if tool.Ranged then Text.Weapon.Shoot else Text.Weapon.Attack)

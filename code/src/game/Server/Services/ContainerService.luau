@@ -82,23 +82,26 @@ function ContainerService:IsFilled(model: Model): boolean
 	return door ~= nil and door.isFilled()
 end
 
--- Hapus semua container (sebelum isi pulau dibagi ulang).
-function ContainerService:Clear()
-	for model in refills do
-		model:Destroy()
+-- Hapus satu container (quest pulau diulang).
+function ContainerService:Remove(model: Model)
+	refills[model], drops[model], endpoints[model], doors[model] = nil, nil, nil, nil
+	model:Destroy()
+end
+
+-- Hapus semua container sebelum isi pulau dibagi ulang; `inside` = hanya yang posisinya lolos.
+function ContainerService:Clear(inside: ((Vector3) -> boolean)?)
+	for _, list in { refills, drops } :: { any } do
+		for model in table.clone(list) do
+			if not inside or inside(model:GetPivot().Position) then
+				ContainerService:Remove(model)
+			end
+		end
 	end
-	for model in drops do
-		model:Destroy()
-	end
-	table.clear(drops)
-	table.clear(refills)
-	table.clear(endpoints)
-	table.clear(doors)
 end
 
 -- `multiplier` = pengali isi (LootMultiplier tipe pulau).
 -- `isDrop` = jatuhan musuh: hilang saat kosong atau setelah Container.DropLifetime.
-function ContainerService:Spawn(kind: string, cframe: CFrame, multiplier: number, isDrop: boolean?)
+function ContainerService:Spawn(kind: string, cframe: CFrame, multiplier: number, isDrop: boolean?): Model
 	local loot: LootTable = ResourcesConfig.Loot[kind]
 	local model = PropFactory.build(kind, cframe)
 	local info = KINDS[kind]
@@ -197,6 +200,7 @@ function ContainerService:Spawn(kind: string, cframe: CFrame, multiplier: number
 	model:SetAttribute("AcceptsItems", info.AcceptsItems)
 	CollectionService:AddTag(model, "ResourceContainer")
 	model.Parent = propsFolder
+	return model
 end
 
 function ContainerService:Init()

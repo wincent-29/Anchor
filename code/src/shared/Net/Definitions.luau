@@ -33,7 +33,7 @@ local Definitions: { [string]: Definition } = {
 	-- Notifikasi personal: undangan masuk, permintaan join, di-kick, gagal teleport, dll.
 	CrewNotify = { Kind = "Event", Direction = "ServerToClient", Places = { "Lobby" } },
 
-	-- Main Game: aksi Bag, Hotbar, stok kapal, galian, dan Gold (Equip, UseTool, Eat, Transfer, PlaceTreasure,
+	-- Main Game: aksi Bag, Hotbar, stok kapal, galian, dan Gold (Equip, UseTool, Eat, Transfer, PlaceCarried,
 	-- SellTreasure, BuyGood, GiveGold).
 	-- Argumen: (action: string, value: any?) -> { Ok: boolean, Error: string? }. Server memvalidasi semuanya.
 	InventoryAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Game" } },

@@ -1,5 +1,4 @@
 --!strict
--- Angka & teks quest pulau, satu berkas per pulau (berkunci PrefabId). Mesinnya: Services/IslandQuestService +
 -- Quests/QuestContext; alurnya: satu modul per pulau di Server/Quests. Pulau yang terdaftar di `Islands` memakai susunan musuh `Groups`
 -- di sini, bukan IslandContentConfig. Semua angka *(AI)*, belum dinilai user.
 
@@ -10,10 +9,12 @@ export type IslandQuest = {
 	Module: string, -- nama ModuleScript di Server/Quests
 	Groups: { [string]: Group },
 	Guards: { [string]: Guard }, -- berkunci GuardId
-	Reward: { ToolId: string }, -- senjata legendary (tier 3), satu per pulau
+	CrewExtra: string?, -- kelompok yang musuhnya bertambah menurut ukuran kru (CrewScalingConfig.EnemyCount)
+	Reward: { ToolId: string }?, -- senjata legendary (tier 3), satu per pulau; hanya Tipe 3
 	Text: { [string]: any }, -- teks pemain, bahasa Inggris
 	[string]: any, -- angka khusus pulau itu
 }
+
 
 return {
 	Shared = {
@@ -25,6 +26,15 @@ return {
 		GuardPromptDistance = 8,
 		SpeechSeconds = 5, -- balon ucapan NPC
 		SpeechDistance = 70, -- terlihat sejauh ini (studs)
+		Pickup = { -- cahaya & kilau tiap benda yang bisa diambil
+			Color = Color3.fromRGB(255, 226, 150),
+			Range = 12,
+			Brightness = 1.2,
+			SparkleRate = 5,
+			LabelHeight = 2.6,
+			LabelDistance = 80,
+		},
+		ExtraSpacing = 3.5, -- musuh tambahan kru besar berdiri sejauh ini dari titik aslinya (studs)
 		GuardLeave = { Wave = 1, Fade = 0.6 }, -- guard yang ikut: jeda, lalu memudar (detik)
 	},
 	-- Tempat guard yang sudah ikut berdiri di Fortress, relatif pusat permukaannya (Y = tinggi lantai).
@@ -36,6 +46,14 @@ return {
 			Vector3.new(16, 0, -62),
 			Vector3.new(-24, 0, -62),
 			Vector3.new(24, 0, -62),
+			Vector3.new(-36, 0, -58),
+			Vector3.new(36, 0, -58),
+			Vector3.new(-12, 0, -58),
+			Vector3.new(12, 0, -58),
+			Vector3.new(-20, 0, -58),
+			Vector3.new(20, 0, -58),
+			Vector3.new(-28, 0, -58),
+			Vector3.new(28, 0, -58),
 		},
 	},
 	Islands = {

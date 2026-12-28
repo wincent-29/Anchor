@@ -36,8 +36,9 @@ local TEXT = {
 		NoShip = "Ship is not available.",
 		NoSea = "No open sea near that spot in an unlocked layer.",
 		NoIsland = "No island found.",
-		NoQuest = "No quest step to finish here.",
-		NotOnMap = "That island is not on this map. Use the showcase instead.",
+		NoQuest = "Every quest on this island is finished. Press Restart Quest.",
+		NoQuestIsland = "Pick an island below first.",
+		NotOnMap = "No island on this map can be replaced.",
 		NoMark = "No X yet. Press Reveal All X first.",
 		Full = "No room left for that item.",
 		NotOnIsland = "Stand on an island first.",
@@ -346,7 +347,8 @@ local function buildItems()
 end
 
 -- Tombol dua kolom dari daftar { teks, aksi, nilai }.
-local function grid(entries: { { any } })
+local function grid(entries: { { any } }): { GuiObject }
+	local all: { GuiObject } = {}
 	local items: { GuiObject } = {}
 	for index, entry in entries do
 		local item = command(entry[1], entry[2], entry[3])
@@ -356,11 +358,13 @@ local function grid(entries: { { any } })
 		limit.Parent = item
 		item.TextScaled = true
 		table.insert(items, item)
+		table.insert(all, item)
 		if #items == 2 or index == #entries then
 			row(items)
 			items = {}
 		end
 	end
+	return all
 end
 
 -- Contoh pulau yang sudah punya layout, di bawah laut (server: ShowcaseService).
@@ -377,16 +381,32 @@ local function buildShowcase()
 	row({ command("Ruined / Rebuilt (stand on Havenbrook)", "ToggleRebuilt") })
 end
 
--- Quest pulau (server: IslandQuestService), berlaku untuk pulau di bawah pemain.
+-- Quest pulau (server: IslandQuestService). Memilih pulau = quest-nya diulang dan pemain mulai dari kapal di laut; dua
+-- tombol teratas berlaku untuk pulau yang dipijak, atau yang terakhir dipilih.
 local function buildQuests()
 	section("ISLAND QUESTS")
 	row({ command("Finish Step", "QuestSkip"), command("Restart Quest", "QuestRestart") })
-	subheader("Go there on the real map")
-	local entries = {}
-	for id in Config.IslandQuests.Islands do
-		table.insert(entries, { IslandCatalog.displayName(id), "QuestIsland", id })
+	subheader("Sail there and start its quests")
+	local buttons: { [string]: GuiObject } = {}
+	for _, group in IslandCatalog.groups() do
+		local entries = {}
+		for _, id in group.Ids do
+			if Config.IslandQuests.Islands[id] then
+				table.insert(entries, { IslandCatalog.displayName(id), "QuestIsland", id })
+			end
+		end
+		if #entries > 0 then
+			subheader(group.Title)
+			for index, item in grid(entries) do
+				buttons[entries[index][3]] = item
+			end
+		end
 	end
-	grid(entries)
+	player:GetAttributeChangedSignal("DevQuestIsland"):Connect(function()
+		for id, item in buttons do
+			setOn(item :: TextButton, player:GetAttribute("DevQuestIsland") == id)
+		end
+	end)
 end
 
 local function buildTools()

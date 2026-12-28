@@ -83,16 +83,22 @@ function TreasureService:HideMap(island: Model, frame: CFrame, digSpots: { CFram
 end
 
 -- Hapus peta yang belum diambil & semua X yang belum digali (sebelum isi pulau dibagi ulang).
-function TreasureService:Clear()
-	for item in hiddenMaps do
-		item:Destroy()
+-- `inside` = hanya yang posisinya lolos.
+function TreasureService:Clear(inside: ((Vector3) -> boolean)?)
+	for item in table.clone(hiddenMaps) do
+		if not inside or inside(item:GetPivot().Position) then
+			hiddenMaps[item] = nil
+			item:Destroy()
+		end
 	end
-	table.clear(hiddenMaps)
-	for _, mark in marks do
-		mark.Model:Destroy()
-		mark.Marker:Destroy()
+	for index = #marks, 1, -1 do
+		local mark = marks[index]
+		if not inside or inside(mark.CFrame.Position) then
+			mark.Model:Destroy()
+			mark.Marker:Destroy()
+			table.remove(marks, index)
+		end
 	end
-	table.clear(marks)
 end
 
 function TreasureService:Init()

@@ -70,6 +70,16 @@ function ToolDropService:Plan(island: Model, spots: { CFrame })
 	total += 1
 end
 
+-- Pulau yang diganti lewat panel DEV tidak dihitung lagi.
+function ToolDropService:Prune()
+	for island in table.clone(waiting) do
+		if not island.Parent then
+			waiting[island] = nil
+			total -= 1
+		end
+	end
+end
+
 -- Sebelum isi semua pulau dibagi ulang.
 function ToolDropService:Clear()
 	table.clear(waiting)

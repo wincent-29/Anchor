@@ -31,6 +31,7 @@ local function startGunner(ctx: Context)
 	local guard = ctx:Guard("OldGunner")
 	local card = ctx:Card("OldGunner", text.Title, STEPS)
 	local missing: { [string]: Vector3 } = {}
+	local prompts: { ProximityPrompt } = {}
 	local shown, joined = false, false
 
 	local function refresh()
@@ -63,6 +64,7 @@ local function startGunner(ctx: Context)
 			ctx:Tell(player, found)
 			refresh()
 		end)
+		table.insert(prompts, prompt)
 	end
 	pickup("Fuse", ctx.Config.Fuse, text.FuseFound)
 	pickup("Shot", ctx.Config.Shot, text.ShotFound)
@@ -80,6 +82,18 @@ local function startGunner(ctx: Context)
 		end
 		guard:Say(if shown then text.Missing else text.Ask)
 		refresh()
+	end)
+	ctx:OnSkip(function(player)
+		if joined then
+			return false
+		elseif next(missing) then
+			for _, prompt in prompts do
+				ctx:Press(prompt, player)
+			end
+		else
+			guard:Talk(player)
+		end
+		return true
 	end)
 end
 
@@ -177,6 +191,16 @@ local function startPrisoner(ctx: Context)
 			end
 		end
 		refresh()
+	end)
+	ctx:OnSkip(function()
+		if freed then
+			return false
+		elseif hasKey then
+			free()
+		else
+			ctx:DefeatGroup("YardSouth")
+		end
+		return true
 	end)
 end
 

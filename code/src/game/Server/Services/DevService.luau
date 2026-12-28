@@ -182,12 +182,12 @@ local function boardShip(player: Player): (boolean, string?)
 	return true, nil
 end
 
-local function moveShipNear(position: Vector3): (boolean, string?)
+local function moveShipNear(position: Vector3, facing: Vector3?): (boolean, string?)
 	local ship = ShipService:GetSessionShip()
 	if not ship then
 		return false, "NoShip"
 	end
-	local spot = SeaFinder.find(position, ship:GetExtentsSize())
+	local spot = SeaFinder.find(position, ship:GetExtentsSize(), facing)
 	if not spot then
 		return false, "NoSea"
 	end
@@ -246,6 +246,26 @@ local function landUnder(position: Vector3): Model?
 		end
 	end
 	return islandUnder(position, true)
+end
+
+local function islandOnMap(prefabId: string): Model?
+	for _, island in WorldService:GetIslands() do
+		if island:GetAttribute("PrefabId") == prefabId then
+			return island
+		end
+	end
+	return nil
+end
+
+-- Sasaran Finish Step & Restart Quest: pulau ber-quest yang dipijak, atau yang terakhir dipilih di panel.
+local function questIsland(player: Player): Model?
+	local root = CharacterCheck.aliveRoot(player)
+	local land = root and landUnder(root.Position)
+	if land and IslandQuestService:HasQuest(land:GetAttribute("PrefabId") :: string) then
+		return land
+	end
+	local chosen = player:GetAttribute("DevQuestIsland")
+	return if chosen then islandOnMap(chosen :: string) else nil
 end
 
 local TELEPORTS: { [string]: (player: Player) -> (boolean, string?) } = {
@@ -736,41 +756,52 @@ local HANDLERS: { [string]: ActionServer.Handler } = {
 		island:SetAttribute("Restored", not IslandDress.isRebuilt(island))
 		return true, nil
 	end,
-	-- Quest pulau di bawah pemain: selesaikan langkah sekarang / ulang dari awal.
+	-- Quest pulau di bawah pemain, atau yang dipilih di panel: selesaikan langkah sekarang / ulang dari awal.
 	QuestSkip = function(player)
-		local root = CharacterCheck.aliveRoot(player)
-		local island = root and landUnder(root.Position)
+		local island = questIsland(player)
 		if not island then
-			return false, "NotOnIsland"
+			return false, "NoQuestIsland"
 		end
-		return IslandQuestService:Skip(island), "NoQuest"
+		return IslandQuestService:Skip(island, player), "NoQuest"
 	end,
 	QuestRestart = function(player)
-		local root = CharacterCheck.aliveRoot(player)
-		local island = root and landUnder(root.Position)
+		local island = questIsland(player)
 		if not island then
-			return false, "NotOnIsland"
+			return false, "NoQuestIsland"
 		end
-		if not IslandQuestService:HasQuest(island:GetAttribute("PrefabId") :: string) then
-			return false, "NoQuest"
-		end
-		IslandQuestService:Install(island)
+		IslandQuestService:Reset(island)
 		return true, nil
 	end,
-	-- Ke pulau ber-quest di peta sungguhan (bila terundi), kapal ikut. value = PrefabId.
+	-- Main dari awal: pulau itu dipastikan ada di peta & layernya terbuka, quest-nya diulang, dan pemain berdiri di kapal
+	-- di laut lepas menghadap pulaunya. value = PrefabId.
 	QuestIsland = function(player, prefabId)
-		for _, island in WorldService:GetIslands() do
-			if island:GetAttribute("PrefabId") == prefabId then
-				local ground = island.PrimaryPart :: BasePart
-				local arrival = IslandLayout.arrivalOffset(prefabId) or Vector3.zero
-				moveShipNear(ground.Position)
-				return teleport(
-					player,
-					(ground.CFrame * CFrame.new(arrival + Vector3.yAxis * ground.Size.Y / 2)).Position
-				)
-			end
+		if type(prefabId) ~= "string" or not IslandQuestService:HasQuest(prefabId) then
+			return false, "Invalid"
 		end
-		return false, "NotOnMap"
+		local island = islandOnMap(prefabId)
+		if not island then
+			island = WorldService:SwapIsland(prefabId)
+			if not island then
+				return false, "NotOnMap"
+			end
+			IslandContentService:Refill(island)
+		end
+		local layer = island:GetAttribute("Layer") :: number
+		if layer > WorldProgress.unlockedLayer() then
+			BeaconService:SetProgress(layer, false)
+		end
+		IslandQuestService:Reset(island)
+		player:SetAttribute("DevQuestIsland", prefabId)
+
+		local ground = island.PrimaryPart :: BasePart
+		local arrival = (IslandLayout.arrivalOffset(prefabId) or Vector3.zAxis) * Vector3.new(1, 0, 1)
+		local distance = math.max(ground.Size.X, ground.Size.Z) / 2 + DevConfig.QuestSailDistance
+		local start = (ground.CFrame * CFrame.new(arrival.Unit * distance)).Position
+		local ok, err = moveShipNear(start, ground.Position)
+		if not ok then
+			return false, err
+		end
+		return boardShip(player)
 	end,
 	RerollIslands = function()
 		IslandContentService:Populate()

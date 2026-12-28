@@ -161,6 +161,18 @@ local function assignPrefab(rng: Random, cell: HexCell, byKey: { [string]: HexCe
 	usage[id] = (usage[id] or 0) + 1
 end
 
+-- Tipe pulau biasa ini; nil untuk pulau cerita & yang tidak diundi.
+function MapGenerator.typeOf(prefabId: string): IslandType?
+	for _, islandType in ISLAND_TYPES do
+		for _, prefab in MapConfig.Prefabs[islandType] do
+			if prefab.Id == prefabId then
+				return islandType
+			end
+		end
+	end
+	return nil
+end
+
 function MapGenerator.prefabFor(cell: HexCell): any?
 	return if cell.PrefabId then prefabById[cell.PrefabId] else nil
 end

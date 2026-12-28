@@ -10,7 +10,8 @@ local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 export type Candidate = {
 	Key: Instance, -- penanda sasaran (Player atau Model)
 	Root: BasePart,
-	Humanoid: Humanoid,
+	Humanoid: Humanoid?, -- kosong = benda (mis. monolith yang harus dijaga)
+	Bait: boolean?, -- hanya diserang musuh yang dimunculkan dengan opsi Prey = Key ini
 	Damage: (amount: number) -> (),
 }
 
@@ -18,8 +19,15 @@ local Targets = {}
 
 local sources: { () -> { Candidate } } = {}
 
-function Targets.addSource(source: () -> { Candidate })
+-- Hasilnya fungsi untuk mencabut sumber itu lagi.
+function Targets.addSource(source: () -> { Candidate }): () -> ()
 	table.insert(sources, source)
+	return function()
+		local index = table.find(sources, source)
+		if index then
+			table.remove(sources, index)
+		end
+	end
 end
 
 function Targets.list(): { Candidate }

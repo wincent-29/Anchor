@@ -15,7 +15,7 @@ local GoldService = require(script.Parent.GoldService)
 local HotbarService = require(script.Parent.HotbarService)
 local MerchantService = require(script.Parent.MerchantService)
 local TransferService = require(script.Parent.TransferService)
-local TreasureItemService = require(script.Parent.TreasureItemService)
+local CarryService = require(script.Parent.CarryService)
 local TreasureService = require(script.Parent.TreasureService)
 
 type Handler = ActionServer.Handler
@@ -67,8 +67,8 @@ local HANDLERS: { [string]: Handler } = {
 		end
 		return TransferService:Transfer(player, request)
 	end,
-	PlaceTreasure = function(player)
-		return TreasureItemService:Place(player)
+	PlaceCarried = function(player)
+		return CarryService:Place(player)
 	end,
 	-- value = { Merchant: Model, Entry: Configuration? (nil = jual semua) }.
 	SellTreasure = function(player, request)

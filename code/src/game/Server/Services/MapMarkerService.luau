@@ -61,6 +61,12 @@ end
 local function refresh()
 	local unlocked = WorldProgress.unlockedLayer()
 	local finalUnlocked = Workspace:GetAttribute("FinalUnlocked") == true
+	for land, marker in published do
+		if not land.Parent then -- pulaunya diganti (WorldService:SwapIsland)
+			marker:Destroy()
+			published[land] = nil
+		end
+	end
 	publishLand(WorldService:GetFortress(), "Fortress")
 	for _, island in WorldService:GetIslands() do
 		local isFinal = island:GetAttribute("IslandType") == "Final"
@@ -79,6 +85,7 @@ function MapMarkerService:Init()
 	folder.Name = "MapMarkers"
 	folder.Parent = ReplicatedStorage
 	WorldService.MapReady:Connect(refresh)
+	WorldService.IslandsChanged:Connect(refresh)
 end
 
 function MapMarkerService:Start()

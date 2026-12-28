@@ -431,9 +431,13 @@ function ShipOrderService:Start()
 		while not WorldService:GetMapData() do
 			WorldService.MapReady:Wait()
 		end
-		local lands: { Model } = WorldService:GetIslands()
-		table.insert(lands, WorldService:GetFortress())
-		ShallowMap.build(lands, ShipService:GetStats().Draft)
+		local function measure()
+			local lands: { Model } = WorldService:GetIslands()
+			table.insert(lands, WorldService:GetFortress())
+			ShallowMap.build(lands, ShipService:GetStats().Draft)
+		end
+		WorldService.IslandsChanged:Connect(measure)
+		measure()
 	end)
 	ShipService.HelmTaken:Connect(function()
 		stop("TakeOver")

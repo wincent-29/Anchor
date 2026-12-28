@@ -130,6 +130,19 @@ function Sides.bram(ctx: any)
 			card:Done()
 		end
 	end)
+	ctx:OnSkip(function(player)
+		local dead, total = ctx:Count("Sawmill")
+		if joined then
+			return false
+		elseif dead < total and not cut then
+			ctx:DefeatGroup("Sawmill")
+		elseif not cut then
+			ctx:Press(prompt, player)
+		else
+			guard:Talk(player) -- masih turun dari atap: ditunggu saja
+		end
+		return true
+	end)
 	ctx:Release("Sawmill")
 end
 
@@ -197,6 +210,7 @@ function Sides.mira(ctx: any)
 	local card = ctx:Card("Mira", text.Title, 2)
 	local shown, joined, cuts = false, false, 0
 	local wedges: { [number]: Vector3 } = {}
+	local prompts: { ProximityPrompt } = {}
 	guard.Prompt.Enabled = false
 
 	local function refresh()
@@ -247,7 +261,21 @@ function Sides.mira(ctx: any)
 				refresh()
 			end
 		)
+		table.insert(prompts, prompt)
 	end
+	ctx:OnSkip(function(player)
+		if joined then
+			return false
+		end
+		for index, prompt in prompts do
+			if wedges[index] then
+				ctx:Press(prompt, player)
+				return true
+			end
+		end
+		guard:Talk(player)
+		return true
+	end)
 	hail(ctx, ctx:At(look.Deck), function()
 		if cuts < #look.Logs then
 			guard:Say(text.Hail)

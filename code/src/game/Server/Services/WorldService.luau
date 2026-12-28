@@ -38,6 +38,10 @@ local mapReadyEvent = Instance.new("BindableEvent")
 -- (mapData) sekali setelah semua pulau dibangun.
 WorldService.MapReady = mapReadyEvent.Event
 
+local islandsChangedEvent = Instance.new("BindableEvent")
+-- Setelah pulau peta diganti (SwapIsland): simpanan letak pulau di service lain harus dihitung ulang.
+WorldService.IslandsChanged = islandsChangedEvent.Event
+
 local function landmass(name: string, pivot: CFrame, size: Vector3, color: Color3): Model
 	local model = Instance.new("Model")
 	model.Name = name
@@ -102,6 +106,34 @@ local function newSeed(): number
 	return Random.new():NextInteger(1, 2 ^ 31 - 1)
 end
 
+local function buildIsland(cell: MapGenerator.HexCell, hexRadius: number): Model?
+	local prefab = MapGenerator.prefabFor(cell)
+	if not prefab then
+		return nil
+	end
+	local center = HexGrid.toWorld(cell.Q, cell.R, hexRadius) + cell.Offset
+	local pivot = CFrame.new(center.X, 0, center.Z) * CFrame.Angles(0, cell.Yaw, 0)
+	local model = landmass(`Island_{cell.Q}_{cell.R}`, pivot, prefab.Size, prefab.Color)
+	model:SetAttribute("Q", cell.Q)
+	model:SetAttribute("R", cell.R)
+	model:SetAttribute("Layer", cell.Layer)
+	model:SetAttribute("Kind", cell.Kind)
+	model:SetAttribute("IslandType", cell.IslandType)
+	model:SetAttribute("PrefabId", cell.PrefabId)
+	if cell.ChainId then
+		model:SetAttribute("ChainId", cell.ChainId)
+		model:SetAttribute("ChainIndex", cell.ChainIndex)
+	end
+	-- Untuk kabut klien: pulau jauh belum ter-streaming, tetapi Attribute model selalu ada.
+	model:SetAttribute("Center", Vector3.new(center.X, WorldConfig.SeaLevel, center.Z))
+	model:SetAttribute("Size", prefab.Size)
+	addBeacon(model, cell.Layer, cell.IslandType == "Final", IslandLayout.beaconOffset(prefab.Id))
+	IslandLayout.build(model, prefab.Id)
+	Seabed.addFoot(model, pivot, prefab.Size, prefab.Id)
+	model.Parent = landmasses
+	return model
+end
+
 local function buildMap(mode: string)
 	if mapBuilt then
 		return
@@ -112,45 +144,48 @@ local function buildMap(mode: string)
 	local data = MapGenerator.generate(mode, seed)
 	mapData = data
 
+	local islandCount = 0
 	for _, cell in data.Cells do
 		if cell.Kind == "Island" then
-			local prefab = MapGenerator.prefabFor(cell)
-			if prefab then
-				local center = HexGrid.toWorld(cell.Q, cell.R, data.HexRadius) + cell.Offset
-				local pivot = CFrame.new(center.X, 0, center.Z) * CFrame.Angles(0, cell.Yaw, 0)
-				local model = landmass(`Island_{cell.Q}_{cell.R}`, pivot, prefab.Size, prefab.Color)
-				model:SetAttribute("Q", cell.Q)
-				model:SetAttribute("R", cell.R)
-				model:SetAttribute("Layer", cell.Layer)
-				model:SetAttribute("Kind", cell.Kind)
-				model:SetAttribute("IslandType", cell.IslandType)
-				model:SetAttribute("PrefabId", cell.PrefabId)
-				if cell.ChainId then
-					model:SetAttribute("ChainId", cell.ChainId)
-					model:SetAttribute("ChainIndex", cell.ChainIndex)
-				end
-				-- Untuk kabut klien: pulau jauh belum ter-streaming, tetapi Attribute model selalu ada.
-				model:SetAttribute("Center", Vector3.new(center.X, WorldConfig.SeaLevel, center.Z))
-				model:SetAttribute("Size", prefab.Size)
-				addBeacon(model, cell.Layer, cell.IslandType == "Final", IslandLayout.beaconOffset(prefab.Id))
-				IslandLayout.build(model, prefab.Id)
-				Seabed.addFoot(model, pivot, prefab.Size, prefab.Id)
-				model.Parent = landmasses
-			end
+			islandCount += 1
+			buildIsland(cell, data.HexRadius)
 		end
 	end
 
 	Workspace:SetAttribute("MapSeed", seed)
 	Workspace:SetAttribute("MapLayerCount", data.LayerCount)
-
-	local islandCount = 0
-	for _, cell in data.Cells do
-		if cell.Kind == "Island" then
-			islandCount += 1
-		end
-	end
 	print(`[World] Peta {mode} seed {seed}: {data.LayerCount} layer, {islandCount} pulau, rantai {data.ChainId or "-"}`)
 	mapReadyEvent:Fire(data)
+end
+
+-- Alat uji (DevService): pulau `prefabId` menggantikan satu pulau biasa di peta. Dipilih yang setipe dulu, lalu layer
+-- terdalam; Final Island & pulau cerita tidak diganti. nil bila tidak ada yang bisa diganti.
+function WorldService:SwapIsland(prefabId: string): Model?
+	local data = mapData
+	local islandType = MapGenerator.typeOf(prefabId)
+	if not data or not islandType then
+		return nil
+	end
+	local best: MapGenerator.HexCell?, bestRank = nil, math.huge
+	for _, cell in data.Cells do
+		if cell.Kind == "Island" and cell.IslandType ~= "Final" and not cell.ChainId then
+			local rank = cell.Layer + (if cell.IslandType == islandType then 0 else data.LayerCount)
+			if rank < bestRank then
+				best, bestRank = cell, rank
+			end
+		end
+	end
+	if not best then
+		return nil
+	end
+	local old = landmasses:FindFirstChild(`Island_{best.Q}_{best.R}`)
+	if old then
+		old:Destroy()
+	end
+	best.PrefabId, best.IslandType = prefabId, islandType
+	local model = buildIsland(best, data.HexRadius)
+	islandsChangedEvent:Fire()
+	return model
 end
 
 function WorldService:Init()

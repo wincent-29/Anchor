@@ -34,6 +34,7 @@ return {
 		Enemies = { "PirateSloop", "SkeletonSloop", "DrownedSloop" } :: { string },
 	},
 
+	QuestSailDistance = 260, -- kapal mulai sejauh ini dari tepi pulau saat memilih pulau di ISLAND QUESTS (studs)
 	FortRaiderDistance = 420, -- kapal uji RaidFortress muncul sejauh ini dari pusat Fortress (studs)
 	TeleportHeight = 5, -- tinggi badan pemain di atas pijakan saat teleport (studs)
 	InfoInterval = 0.25, -- detik antar pembaruan teks info

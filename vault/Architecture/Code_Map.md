@@ -79,6 +79,8 @@
 | Membuang muka yang tidak pernah terlihat supaya model lebih ringan | `code/assets/models/source/bury.py` `bury(objek)`, **sesudah** `zfight.py` & `see_through.py` (keduanya butuh benda utuh); pulau: daftarkan di `LATE` |
 | Memeriksa kolisi pulau: badan menembus mesh, lantai bolong, titik isi terhalang | `code/assets/models/source/body_check.py` (Blender, ±10 detik; cara pakai di kepala berkas) |
 | Kotak kolisi pas dari mesh tiap benda | `source/harbor_kit.py` `tracked()` / `note()` → JSON `harbor_*_solids.json` → balok `Prop` di denah |
+| Animasi musuh (pose → klip → aset) & pemeriksa tembus | `code/assets/animations/enemies/` (`kit.py`, `clips.py`, `film.py`, `all.py`); pemutar `Client/Enemies/EnemyAnimator`, cara: [[System_Notes]] "Animasi musuh" |
+| Mayat memudar / larut jadi kabut | `Client/Enemies/CorpseFade`, angka `EnemiesConfig.LandDeath` |
 | Animasi R15 baru dari pose | `code/assets/animations/source/animate.py` `build(...)` + `to_rbxmx.py` |
 | Meracik & mengukur suara dari rekaman | `code/assets/audio/mixkit.py` (`Kit`, `mix`, `Check`) |
 | VFX bertekstur (asap kartun, petir, sapuan kuas, kilat layar, getar kamera) | contoh di `src/magiclab/Client/{Fx,View,Timeline}`, showcase saja; pindahkan bagian yang perlu ke Main Game bila diminta |

@@ -813,6 +813,22 @@ return {
 		PlayerColor = Color3.fromRGB(140, 168, 189), -- boneka pembanding setinggi pemain
 	},
 
+	-- Cara mayat menghilang per Species: tergeletak selama Delay, lalu memudar selama Fade. Fog = larut menjadi kabut yang
+	-- ikut hilang (faksi The Fog). Delay menunggu klip Death (EnemyAnimationsConfig); jenis tanpa klip langsung larut.
+	LandDeath = {
+		Skeleton = { Fog = true, Delay = 1.1, Fade = 2.4 },
+		Drowned = { Fog = true, Delay = 0.2, Fade = 2.4 },
+		Pirate = { Fog = false, Delay = 0, Fade = 0.4 }, -- sementara: cara khususnya menyusul bersama animasinya
+	} :: { [string]: { Fog: boolean, Delay: number, Fade: number } },
+	DeathFog = {
+		Color = Color3.fromRGB(206, 216, 226),
+		Interval = 0.06, -- dtk antar gumpalan selama tubuh memudar
+		Size = 0.55, -- fraksi Height
+		Rise = 1.2, -- studs/dtk
+		Lifetime = NumberRange.new(1.4, 2.4),
+		Transparency = 0.25, -- saat paling pekat
+	},
+
 	LandSpawn = {
 		-- Musuh bermodel R15: pusat HumanoidRootPart & tebalnya sebagai bagian dari Height (sendi: skeleton_kit.py).
 		RigRootRatio = 0.58494,
@@ -836,7 +852,6 @@ return {
 		AttackReachBonus = 1.5, -- toleransi jarak saat pukulan mendarat (studs)
 		AlertSeconds = 8, -- setelah diserang dari jauh, mengejar penyerang selama ini
 		LeashKeepRatio = 1.3, -- target lama tetap dikejar sampai DetectRange x ini
-		DeathLinger = 0.4, -- dtk model memudar sebelum dihapus
 		HeadSize = 1.2,
 		ArmorPlate = { Height = 0.45, Outset = 0.15 }, -- pelat dada: tinggi (fraksi badan) & tonjolan (studs)
 		RootSize = Vector3.new(2, 2, 1),

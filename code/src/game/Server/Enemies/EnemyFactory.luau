@@ -176,6 +176,26 @@ local function rigged(template: Model, position: Vector3, yaw: number, height: n
 	return model
 end
 
+-- Musuh yang akan bergerak: sendi dikembalikan ke posisi diam (cetakannya disimpan dalam pose memegang senjata, dipakai
+-- patung galeri), karena klip dihitung dari sana. Mengembalikan false bila belum punya animasi.
+function EnemyFactory.prepareAnimation(model: Model, enemyId: string): boolean
+	if not Config.EnemyAnimations.Sets[enemyId] or not EnemyFactory.template(enemyId) then
+		return false
+	end
+	for _, descendant in model:GetDescendants() do
+		if descendant:IsA("Motor6D") then
+			local rest = descendant:GetAttribute("Rest")
+			if typeof(rest) == "CFrame" then
+				descendant.C0 = rest
+			end
+		end
+	end
+	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
+	Instance.new("Animator").Parent = humanoid
+	model:SetAttribute("SpawnedAt", Workspace:GetServerTimeNow())
+	return true
+end
+
 -- Musuh darat. `position` = titik tanah; hasil belum diberi Parent.
 function EnemyFactory.land(
 	enemyId: string,

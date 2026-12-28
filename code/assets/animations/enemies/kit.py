@@ -34,25 +34,32 @@ def around(R, at, joint): M = np.eye(4); M[:3, :3] = R; M[:3, 3] = at - R @ A(*j
 def turn(R, joint): return around(R, A(*joint), joint)
 go = lambda M, p: M[:3, :3] @ A(*p) + M[:3, 3]
 def frame(y, z): y = unit(y); z = unit(z - y * (z @ y)); return np.stack([np.cross(y, z), y, z], 1)
+def arc(a, b): v = np.cross(a, b); c = a @ b; K = A((0, -v[2], v[1]), (v[2], 0, -v[0]), (-v[1], v[0], 0)); return np.eye(3) + K + K @ K / max(1 + c, 1e-6)
 def limb(a, u, w, l1, l2, pole):   # dua ruas: (engsel tengah, ujung, kurangnya jangkauan)
     v = w - a; L = np.linalg.norm(v); over = max(L - (l1 + l2) * .999, 0); L = min(L, (l1 + l2) * .999); u = unit(v); f = unit(pole - u * (pole @ u)); c = (l1 * l1 + L * L - l2 * l2) / (2 * L); return a + u * c + f * math.sqrt(max(l1 * l1 - c * c, 0)), u, over, f
-def solve(p):   # -> W {bagian: 4x4 dunia yang memindahkan geometri diam}, G genggaman kanan, laporan angka
+def solve(p, right=None, left=None):   # right & left = putaran tangan yang sudah pasti (clips.py). -> W {bagian: 4x4 dunia yang memindahkan geometri diam}, G genggaman kanan, laporan angka
     W = {'HumanoidRootPart': np.eye(4)}; info = {}; hr = rot(*p['hip']); cr = hr @ rot(*p['chest'])
     W['LowerTorso'] = around(hr, A(*J['LowerTorso'][2]) + A(*p['pel']), J['LowerTorso'][2]); W['UpperTorso'] = around(cr, go(W['LowerTorso'], J['UpperTorso'][2]), J['UpperTorso'][2])
-    W['Head'] = around(rot(*p['head'], 0), go(W['UpperTorso'], J['Head'][2]), J['Head'][2]); mid = go(W['UpperTorso'], (0, 4.04, 0)); a = way(*p['d']); g = mid + cr @ A(*p['rh'])
+    W['Head'] = around(rot(*p['head'], 0), go(W['UpperTorso'], J['Head'][2]), J['Head'][2]); mid = go(W['UpperTorso'], (0, 4.04, 0)); a = way(*p['d']) if right is None else -right[:, 2]; g = mid + cr @ A(*p['rh'])
     hands = [('Right', 1, g, a, p['edge'], p['rel'])]
     hands.append(('Left', -1, g + a * p['grip'], a, None if p['lup'] is None else (p['lup'][0] + 180, -p['lup'][1]), p['lel']) if p['grip'] is not None else ('Left', -1, mid + cr @ A(*p['lh']), way(*p['ld']), None, p['lel']))
     for S, x, at, ax, edge, pole in hands:
         sh = go(W['UpperTorso'], J[S + 'UpperArm'][2]); fore = -cr[:, 1]
+        fix = right if S == 'Right' else left; ax = ax if fix is None else -fix[:, 2]
         for _ in range(16):
-            up = -way(*edge) if edge is not None else -fore; up = up - ax * (up @ ax); up = unit(up) if np.linalg.norm(up) > .12 else unit(cr[:, 1] - ax * (cr[:, 1] @ ax)); wr = at + up * WRIST
+            up = fix[:, 1] if fix is not None else -way(*edge) if edge is not None else -fore; up = up - ax * (up @ ax); up = unit(up) if np.linalg.norm(up) > .12 else unit(cr[:, 1] - ax * (cr[:, 1] @ ax)); wr = at + up * WRIST
             el, u, over, f = limb(sh, None, wr, .774, .807, cr @ A(*pole)); s0 = sh + u * over; el = el + u * over; fore = unit(wr - el)
-        side = cr[:, 2] if abs(unit(s0 - el) @ cr[:, 2]) < .85 else cr[:, 1]
-        W[S + 'UpperArm'] = around(frame(s0 - el, side), s0, J[S + 'UpperArm'][2]); side = cr[:, 2] if abs(fore @ cr[:, 2]) < .85 else cr[:, 1]; W[S + 'LowerArm'] = around(frame(-fore, side), el, J[S + 'LowerArm'][2]); W[S + 'Hand'] = around(frame(up, -ax), wr, J[S + 'Hand'][2])
+        Ru = arc(-cr[:, 1], unit(el - s0)) @ cr; Rl = arc(unit(el - s0), fore) @ Ru   # putaran terpendek: lengan tidak pernah terpuntir mendadak
+        W[S + 'UpperArm'] = around(Ru, s0, J[S + 'UpperArm'][2]); W[S + 'LowerArm'] = around(Rl, el, J[S + 'LowerArm'][2]); W[S + 'Hand'] = around(frame(up, -ax), wr, J[S + 'Hand'][2])
         info[S] = dict(lepas=over, siku=math.degrees(math.acos(np.clip(unit(s0 - el) @ cr[:, 1], -1, 1))), pergelangan=math.degrees(math.acos(np.clip(-fore @ up, -1, 1))))
     for S, x, F in (('Right', 1, p['rf']), ('Left', -1, p['lf'])):
-        fr = rot(F[4], F[2], 0); hip = go(W['LowerTorso'], J[S + 'UpperLeg'][2]); an = A(F[0], F[3], F[1]) + fr @ A(0, .263, 0); an[1] = max(an[1], .263 + F[3])
-        kn, u, over, f = limb(hip, None, an, .92, 1.009, rot(0, F[2], 0) @ A(0, .1, -1)); hip = hip + u * over; kn = kn + u * over; W[S + 'UpperLeg'] = around(frame(hip - kn, -f), hip, J[S + 'UpperLeg'][2]); W[S + 'LowerLeg'] = around(frame(kn - an, -f), kn, J[S + 'LowerLeg'][2]); W[S + 'Foot'] = around(fr, an, J[S + 'Foot'][2])
+        fr = rot(F[4], F[2], 0); hip = go(W['LowerTorso'], J[S + 'UpperLeg'][2]); an = A(F[0], F[3], F[1]) + fr @ A(0, .263, 0); an[1] = max(an[1], .263 + F[3], -min((fr @ A(0, -.263, z))[1] for z in (-.66, .3)))
+        base = rot(p['hip'][0], F[2], 0)
+        for out in range(0, 91, 3):   # lutut akan masuk tanah (rebah): dibuka ke samping secukupnya
+            c_ = math.cos(math.radians(out)); kn, u, over, f = limb(hip, None, an, .92, 1.009, base @ A(x * math.sin(math.radians(out)), .1 * c_, -c_))
+            if kn[1] > .32: break
+        hip = hip + u * over; kn = kn + u * over
+        Ru = arc(-base[:, 1], unit(kn - hip)) @ base; Rl = arc(unit(kn - hip), unit(an - kn)) @ Ru; W[S + 'UpperLeg'] = around(Ru, hip, J[S + 'UpperLeg'][2]); W[S + 'LowerLeg'] = around(Rl, kn, J[S + 'LowerLeg'][2]); W[S + 'Foot'] = around(fr, an, J[S + 'Foot'][2])
         info[S + 'Leg'] = dict(lepas=over, lutut=math.degrees(math.acos(np.clip(unit(hip - kn) @ unit(kn - an), -1, 1))), angkat=F[3])
     G = W['RightHand'] @ np.block([[np.eye(3), A(SHX, GRIPY, 0)[:, None]], [np.zeros((1, 3)), 1]]); info['condong'] = math.degrees(math.acos(np.clip(cr[1, 1], -1, 1))); info['turun'] = -p['pel'][1]; return W, G, info
 def judge(p, i):   # angka yang pasti ditolak user (Animation_VFX_SFX_Workflow 0.3)

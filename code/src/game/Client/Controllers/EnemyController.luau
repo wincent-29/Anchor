@@ -2,15 +2,17 @@
 -- EnemyController: tampilan musuh di klien.
 --  * Matikan prediksi fisika untuk model bertag "Enemy" / "EnemyShip" / "AllyShip" (server satu-satunya kebenaran; tanpa getar).
 --  * Selama Attribute "Attacking" = true (ancang-ancang pukulan) Part "Body" greybox menguning; musuh bermodel
---    memakai garis tepi (Highlight) sampai animasinya ada.
+--    memakai garis tepi (Highlight) sampai animasinya ada (Config.EnemyAnimations). Gerak & kematian: Enemies/EnemyAnimator.
 --  * Pesan GameNotify { Type = "EnemyDefeated", Name, Gold } lewat Ui/Feed.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Text = require(script.Parent.Parent.Text)
+local EnemyAnimator = require(script.Parent.Parent.Enemies.EnemyAnimator)
 local Feed = require(script.Parent.Parent.Ui.Feed)
 
 local LAND_TAG = "Enemy"
@@ -65,7 +67,9 @@ local function watchAttack(model: Instance)
 	end
 	local body = model:FindFirstChild("Body")
 	if not body or not body:IsA("BasePart") then
-		watchRig(model)
+		if not Config.EnemyAnimations.Sets[model:GetAttribute("EnemyId") :: string] then
+			watchRig(model)
+		end
 		return
 	end
 	local original = body.Color
@@ -79,6 +83,7 @@ end
 local function onLand(model: Instance)
 	disablePrediction(model)
 	task.spawn(watchAttack, model)
+	task.spawn(EnemyAnimator.track, model)
 end
 
 local function track(tag: string, handler: (Instance) -> ())
@@ -89,6 +94,7 @@ local function track(tag: string, handler: (Instance) -> ())
 end
 
 function EnemyController:Start()
+	EnemyAnimator.start()
 	track(LAND_TAG, onLand)
 	track(SHIP_TAG, disablePrediction)
 	track(ALLY_TAG, disablePrediction)

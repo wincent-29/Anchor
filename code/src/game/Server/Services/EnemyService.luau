@@ -2,7 +2,8 @@
 -- EnemyService: musuh darat (jenisnya di EnemiesConfig.Land). Satu loop untuk semua musuh; keputusan AI ada di Enemies/LandBrain.
 -- API: Spawn(enemyId, cframe, island) (cframe = titik di permukaan tanah pulau), Clear(),
 --   ClearAbove(layer) (hapus musuh di layer yang lebih jauh dari itu).
--- Kontrak: Model di Workspace.World.Enemies, Tag "Enemy", Attribute EnemyId/DisplayName/Health/MaxHealth/Attacking.
+-- Kontrak: Model di Workspace.World.Enemies, Tag "Enemy", Attribute EnemyId/DisplayName/Health/MaxHealth/Attacking/
+--   StaggerCount (naik tiap terhuyung)/SpawnedAt/Dead.
 -- Terdaftar di CombatService (Team "Enemy", DamageStat "EnemyDamage"). Mati -> Gold (EnemyRewardService),
 -- jatuhan "EnemyDrop", lalu muncul lagi di titik asal setelah RespawnSeconds bila tidak ada pemain di dekatnya.
 -- Attribute Workspace "DevEnemiesFrozen" = true membuat semua musuh diam.
@@ -26,6 +27,7 @@ local EnemyRewardService = require(script.Parent.EnemyRewardService)
 local GameSessionService = require(script.Parent.GameSessionService)
 
 local EnemiesConfig = Config.Enemies
+local EnemyAnimations = Config.EnemyAnimations
 local LandSpawn = EnemiesConfig.LandSpawn
 
 type Pending = { At: number, EnemyId: string, Point: Vector3, Island: Model }
@@ -62,14 +64,11 @@ local function die(enemy: LandBrain.Enemy, hit: CombatService.Hit)
 	model:SetAttribute("Attacking", false)
 	model:SetAttribute("Health", 0)
 	enemy.Root.Anchored = true
-	for _, descendant in model:GetDescendants() do
-		if descendant:IsA("BasePart") and descendant.Name ~= "HumanoidRootPart" then
-			descendant.Transparency = 0.6
-		end
-	end
-	-- Tag dicabut agar bar HP hilang; model dihapus sesudah jeda singkat.
+	-- Jatuh & memudarnya digambar klien (Client/Enemies/EnemyAnimator). Tag dicabut agar bar HP hilang.
+	model:SetAttribute("Dead", true)
 	model:RemoveTag(EnemyFactory.LandTag)
-	task.delay(LandSpawn.DeathLinger, function()
+	local death = EnemiesConfig.LandDeath[definition.Species]
+	task.delay(death.Delay + death.Fade, function()
 		model:Destroy()
 	end)
 
@@ -99,6 +98,7 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model)
 	local maxHealth = EnemyFactory.scaledHealth(definition.Health, layer, crewMultiplier)
 	local point = Surface.find(ground, cframe.Position)
 	local model = EnemyFactory.land(enemyId, definition, point, random:NextNumber(0, 2 * math.pi), maxHealth, layer)
+	local animated = EnemyFactory.prepareAnimation(model, enemyId)
 	local root = model.PrimaryPart :: BasePart
 	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
 
@@ -131,7 +131,7 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model)
 		StuckTime = os.clock(),
 		Asleep = true,
 		AlertUntil = 0,
-		StaggerUntil = 0,
+		StaggerUntil = if animated then os.clock() + EnemyAnimations.RiseSeconds else 0, -- diam selama bangkit
 		Knock = nil,
 	}
 	enemies[model] = enemy
@@ -150,7 +150,11 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model)
 				push.Distance = (push.Distance or 0) * taken
 				push.Lift = (push.Lift or 0) * taken
 			end
-			Knock.push(enemy, push, os.clock())
+			local now = os.clock()
+			Knock.push(enemy, push, now)
+			if enemy.StaggerUntil - now >= EnemyAnimations.StaggerSeconds then
+				model:SetAttribute("StaggerCount", ((model:GetAttribute("StaggerCount") or 0) :: number) + 1)
+			end
 		end,
 		Damage = function(amount, hit)
 			if enemy.Dead then

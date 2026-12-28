@@ -387,16 +387,16 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 
 | Kelompok | Klip | Dipakai saat | Status |
 | :--- | :--- | :--- | :--- |
-| **Semua (7 musuh)** | `Idle` | diam, napas pelan | `[~]` |
-| | `Walk` | berkeliaran (0,4 × kecepatan) | `[~]` |
-| | `Chase` | mengejar | `[~]` |
-| | `Hit` | kena pukul, ±0,3 dtk | `[~]` |
-| | `Stagger` | terdorong / tersentak lama (`StaggerUntil`) | `[~]` |
-| | `Death` | kalah: tulang runtuh, lalu memudar jadi kabut | `[~]` |
-| | `Rise` | muncul: bangkit dari tanah | `[~]` |
-| **Melee** (d1, d2, d3, d4) | `Attack1`, `Attack2` (d1); + `Attack3` (d2–d4) | bergantian, tiap pukulan beda arah | `[~]` |
-| **Ranged** (d1–d3) | `Aim`, `Shoot`, `Reload` | menunggu tembakan (fase algoritma) | `[~]` |
-| | `Bash` | pukulan popor dari dekat (perilaku sekarang) | `[~]` |
+| **Semua (7 musuh)** | `Idle` | diam, napas pelan | `[x]` |
+| | `Walk` | berkeliaran (0,4 × kecepatan) | `[x]` |
+| | `Chase` | mengejar | `[x]` |
+| | `Hit` | kena pukul, ±0,3 dtk | `[x]` |
+| | `Stagger` | terdorong / tersentak lama (`StaggerUntil`) | `[x]` |
+| | `Death` | kalah: tulang runtuh, lalu memudar jadi kabut | `[x]` |
+| | `Rise` | muncul: bangkit dari tanah | `[x]` |
+| **Melee** (d1, d2, d3, d4) | `Attack1`, `Attack2` (d1); + `Attack3` (d2–d4) | bergantian, tiap pukulan beda arah | `[x]` |
+| **Ranged** (d1–d3) | `Aim`, `Shoot`, `Reload` | menunggu tembakan (fase algoritma) | `[/]` |
+| | `Bash` | pukulan popor dari dekat (perilaku sekarang) | `[x]` |
 
 Jumlah: 7 × 7 bersama + 11 serangan melee + 3 × 4 ranged = **72 klip**. Kaki dan badan klip bersama dirancang sekali lalu dipakai semua; hanya lengannya mengikuti cara memegang senjata. Serangan khusus d3 & d4 **belum termasuk**: menunggu algoritmanya.
 
@@ -417,11 +417,11 @@ Jumlah: 7 × 7 bersama + 11 serangan melee + 3 × 4 ranged = **72 klip**. Kaki d
 | | `Reload` | senapan diturunkan, tangan kiri mengisi (arbalest: menarik tali) | "Sedang mengisi, ini saatnya menyerang" |
 | | `Bash` | popor didorong ke depan | "Memukul dengan popor" |
 
-**Pose kunci (2026-12-28), menunggu persetujuan user** *(AI)*: `code/assets/animations/previews/SkeletonPoses_1`–`4`. Belum ada klip dan belum di game. Untuk tahap klip:
-- Bilah / senapan yang dibalik di antara dua pose butuh pose antara: popor (`Bash_Windup` → `Bash_Hit`) dan tebasan balik d1 & d3. Tembus diperiksa per bingkai, bukan hanya di pose.
-- `Death_1` → `Death_2` butuh pose antara (berlutut). Kode sekarang menghapus musuh 0,4 dtk setelah mati (`DeathLinger`), jadi perlu diperpanjang ±1,5 dtk.
-- Sendi `Motor6D` musuh menyimpan pose senjata di `C0`; kembalikan ke Attribute `Rest` saat klip dipasang.
-- Rok & mantel satu bagian kaku: kaki belakang Fog Captain masuk ke dalam mantel saat melangkah.
+**Terpasang di Main Game (2026-12-28), menunggu penilaian user di Play.** Pose kunci disetujui user. Pemutarnya `Client/Enemies/EnemyAnimator`, angka & id klip di `EnemyAnimationsConfig`. Cara mengubah gerak: [[System_Notes]] "Animasi musuh". Kelemahan yang diketahui: lengan kiri d4 menyentuh zirah sekejap saat pedang berpindah sisi, kaki belakang Fog Captain masuk mantel yang kaku, dan tangan kiri lepas ±0,2 dtk di awal `Reload`.
+
+**Cara mayat menghilang (`EnemiesConfig.LandDeath`):**
+- **Skeleton & Drowned (keputusan user 2026-12-28):** perlahan larut menjadi kabut, lalu kabutnya ikut hilang. Terpasang. Drowned belum punya klip jatuh, jadi larut sambil berdiri.
+- **Raiders (Pirate):** user meminta agen mencari caranya nanti, bersama animasinya. Sekarang hanya memudar cepat. Usul *(AI)*: jatuh, lalu melempar bom asap ke tanah dan kabur; asapnya cokelat keabu-abuan supaya beda dari kabut The Fog.
 
 #### Drowned d1–d4 (rev 2 gaya *Arcane Odyssey*, disetujui user 2026-12-26)
 > **Sketsa disetujui user (2026-12-25), senjata d4 = pedang moncong hiu gergaji (pilihan user).** Isi tabel dirancang *(AI)*. **Rev 2 (2026-12-25, permintaan user menyamakan gaya dengan Pirate rev 5):** dirombak total menjadi R15 Blocky Roblox (sedikit kekar & membungkuk, d3 ramping) + kepala silinder Roblox dengan Face Decal 2D ramah anak & mata Neon biru-toska + pakaian UV 2D + aksesori faceted (2,4–4,3 ribu tris, 0 z-fight). Gambar: `code/assets/models/sketches/Drowned_0`–`4`, model: `previews/Drowned_models.jpg`. **Belum ada:** lemparan harpun (yang ranged masih memukul dari dekat), serangan khusus, animasi; d2 ranged, d3, dan d4 belum masuk undian pulau.

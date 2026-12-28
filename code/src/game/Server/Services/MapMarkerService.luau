@@ -4,12 +4,13 @@
 --   pulau di layer terbuka, Final Island setelah terbuka, dan tanda X yang petanya sudah ditemukan.
 -- Kontrak: ReplicatedStorage > Folder "MapMarkers" > Configuration "<Kind>_<nama>" dengan Attribute:
 --   Kind ("Fortress" | "Island" | "Treasure" | "Mark"), Position (Vector3). Mark = tanda kru (ShipOrderService).
---   Fortress/Island: Size (Vector3), Yaw (radian), Color, Lit. Treasure: Dug.
+--   Fortress/Island: PrefabId ("Fortress" = Fort), Size (Vector3), Yaw (radian), Lit, Rebuilt (pulau dua wujud). Treasure: Dug.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local WorldProgress = require(ReplicatedStorage.GameShared.WorldProgress)
+local IslandDress = require(script.Parent.Parent.World.IslandDress)
 local WorldService = require(script.Parent.WorldService)
 
 local MapMarkerService = {}
@@ -30,7 +31,7 @@ local function publishLand(land: Model, kind: string)
 	marker:SetAttribute("Position", ground.Position)
 	marker:SetAttribute("Size", ground.Size)
 	marker:SetAttribute("Yaw", yaw)
-	marker:SetAttribute("Color", ground.Color)
+	marker:SetAttribute("PrefabId", land:GetAttribute("PrefabId") or kind)
 	local beacon = land:FindFirstChild("Beacon")
 	if beacon then
 		marker:SetAttribute("Lit", beacon:GetAttribute("Lit") == true)
@@ -40,6 +41,18 @@ local function publishLand(land: Model, kind: string)
 		marker.Destroying:Once(function()
 			connection:Disconnect()
 		end)
+	end
+	if kind == "Island" then
+		local function updateForm()
+			marker:SetAttribute("Rebuilt", IslandDress.isRebuilt(land))
+		end
+		for _, attribute in { "Restored", "Lit" } do
+			local connection = land:GetAttributeChangedSignal(attribute):Connect(updateForm)
+			marker.Destroying:Once(function()
+				connection:Disconnect()
+			end)
+		end
+		updateForm()
 	end
 	marker.Parent = folder
 	published[land] = marker

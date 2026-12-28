@@ -25,23 +25,30 @@ local IMG = {
 	Card = asset("82079903472045"),
 	CardSelected = asset("122565389811749"),
 	SlotEmpty = asset("117990936179376"),
-	Bag = asset("124475215780844"),
-	Wheel = asset("71449369586790"),
+	Bag = asset("93936029184804"),
+	Wheel = asset("127072317080932"),
 	WheelRim = asset("101276577693755"),
-	Cutlass = asset("140206726859158"),
-	Food = asset("89667612808383"),
-	Cannonball = asset("135078445126792"),
-	Gold = asset("97538456858753"),
-	Compass = asset("138246256017992"),
-	CrossedCannons = asset("75609699508403"),
-	SlashDash = asset("128382724478053"),
-	CrewHat = asset("109680358971046"),
-	Portrait = asset("91817220515294"),
-	FortTower = asset("122598179036064"),
-	ArrowShip = asset("133105088020419"),
-	Ship = asset("110713712172432"),
-	Barrel = asset("77365848103703"),
-	Chest = asset("128324048603880"),
+	Cutlass = asset("72060097193872"),
+	Food = asset("101653651176269"),
+	Cannonball = asset("79400461345609"),
+	Gold = asset("73967219864291"),
+	Compass = asset("82050341537578"),
+	CrossedCannons = asset("118420592391421"),
+	SlashDash = asset("76785326381897"),
+	CrewHat = asset("108923564770175"),
+	Portrait = asset("87454171390903"),
+	FortTower = asset("128942858880025"),
+	ChartShip = asset("138297955864271"),
+	ChartTreasure = asset("138545489177529"),
+	ChartMark = asset("100415074885546"),
+	ChartBeacon = asset("116974287360555"),
+	ChartBeaconLit = asset("136666208973529"),
+	ChartFog = asset("127358828242644"),
+	ChartRose = asset("80511968892566"),
+	ChartPaper = asset("126930465772190"),
+	Ship = asset("102506741369654"),
+	Barrel = asset("86216989212304"),
+	Chest = asset("97079161694121"),
 }
 
 local function hex(value)
@@ -49,6 +56,7 @@ local function hex(value)
 end
 local MAROON, BROWN, DARK, CREAM = hex("731f14"), hex("5a3a1a"), hex("2b1a0d"), hex("fff3d6")
 local GOLD, RED, GREEN, TRACK = hex("d8a23c"), hex("b5342b"), hex("6fa544"), hex("3a2617")
+local ICON, ICON_GOLD = hex("42281a"), hex("a9741c") -- warna ikon di atas perkamen
 local SERIF = "rbxasset://fonts/families/Merriweather.json"
 local SANS = "rbxasset://fonts/families/Montserrat.json"
 local FONTS = {
@@ -111,8 +119,11 @@ local function image(name, parent, id, x, y, w, h, props)
 end
 
 local function icon(name, parent, id, x, y, size, props)
-	local object = image(name, parent, id, x, y, size, size, props)
+	local object = image(name, parent, id, x, y, size, size, { ImageColor3 = ICON }) -- siluet putih yang diwarnai
 	object.ScaleType = Enum.ScaleType.Fit
+	for key, value in props or {} do
+		object[key] = value
+	end
 	return object
 end
 
@@ -313,7 +324,7 @@ local function redRound(name, parent, label, iconId, size, textSize)
 	disc("Gold", object, 2, 2, size - 4, size - 4, GOLD, 1)
 	local face = disc("Face", object, 6, 6, size - 12, size - 12, hex("96231c"), 1)
 	border(face, DARK, 1.5)
-	icon("Icon", object, iconId, size * 0.27, size * 0.1, size * 0.46, { ZIndex = 2 })
+	icon("Icon", object, iconId, size * 0.27, size * 0.1, size * 0.46, { ZIndex = 2, ImageColor3 = CREAM })
 	text("Label", object, label, 2, size * 0.56, size - 4, size * 0.28, textSize, "Title", CREAM, {
 		Stroke = 2.5,
 		Fit = true,
@@ -332,7 +343,7 @@ do
 	slice("Art", container, IMG.Currency)
 	icon("CrewIcon", container, IMG.CrewHat, 24, 9, 36)
 	text("Crew", container, "1/4", 66, 14, 52, 26, 18, "Number", DARK, { TextXAlignment = LEFT })
-	icon("GoldIcon", container, IMG.Gold, 134, 11, 32)
+	icon("GoldIcon", container, IMG.Gold, 134, 11, 32, { ImageColor3 = ICON_GOLD })
 	text("Gold", container, "0", 172, 14, 74, 26, 18, "Number", DARK, { TextXAlignment = LEFT, Fit = true })
 	icon("ShipIcon", container, IMG.Ship, 260, 10, 34)
 	text("Ship", container, "0 kn", 298, 14, 88, 26, 16, "Number", DARK, { TextXAlignment = LEFT, Fit = true })
@@ -358,7 +369,7 @@ do
 	local canvas = new("CanvasGroup", "Canvas", minimap, {
 		Position = offset(25, 26),
 		Size = offset(118, 118),
-		BackgroundColor3 = hex("79b7c6"),
+		BackgroundColor3 = hex("96bab4"),
 		BackgroundTransparency = 0,
 		Interactable = false,
 		ZIndex = 4, -- di atas medali: tengah gambarnya tidak berlubang
@@ -367,74 +378,111 @@ do
 	image("Rim", minimap, IMG.Medallion, 0, 0, 168, 172, { ZIndex = 3 })
 	keyCap(minimap, "M", 72, 150, 24)
 
-	local map = frame("FullMap", gui, 0, 0, 868, 552, { Visible = false, Active = true, ZIndex = 10 })
+	table.insert(screens, gui)
+end
+
+-- ===== Sea Chart (peta layar penuh) =====
+do
+	-- Laut & pulau sampai tepi layar; isinya digambar Ui/ChartGrid & Ui/MapView.
+	local sea = screen("SeaChart", 20)
+	sea.ScreenInsets = Enum.ScreenInsets.None
+	sea.Enabled = false
+	image("Paper", sea, IMG.ChartPaper, 0, 0, 0, 0, { Size = UDim2.fromScale(1, 1), ZIndex = 0 })
+	frame("Chart", sea, 0, 0, 0, 0, { Size = UDim2.fromScale(1, 1), ClipsDescendants = true })
+	table.insert(screens, sea)
+
+	local gui = screen("SeaChartHud", 21)
+	gui.Enabled = false
 	root(
-		map,
-		udim(0.5, 0, 0.5, -14),
-		CENTER,
-		{ CompactSize = offset(640, 322), CompactPosition = udim(0.5, 0, 0.5, 19) }
+		plaque("Title", gui, "SEA CHART", 0, 0, 280, 66, 24),
+		udim(0.5, 0, 0, 6),
+		TOP,
+		{ CompactScale = 0.62, CompactPosition = udim(0.5, 0, 0, 2) }
 	)
-	slice("Art", map, IMG.Panel)
-	plaque("Title", map, "SEA CHART", 264, -32, 340, 80, 28, {
-		CompactPosition = offset(205, -20),
-		CompactSize = offset(230, 48),
-	})
-	closeButton(map)
-	attributes(frame("Chart", map, 72, 50, 456, 456, { ClipsDescendants = true, ZIndex = 2 }), {
-		CompactPosition = offset(32, 34),
-		CompactSize = offset(262, 262),
-	})
-	attributes(
-		frame("Divider", map, 566, 60, 2, 440, { BackgroundColor3 = BROWN, BackgroundTransparency = 0.7 }),
-		{ CompactPosition = offset(312, 38), CompactSize = offset(2, 250) }
+	local close = closeButton(gui)
+	close:SetAttribute("CompactPosition", nil)
+	close:SetAttribute("CompactSize", nil)
+	root(close, udim(1, -16, 0, 16), TOP_RIGHT, { CompactPosition = udim(1, -10, 0, 8), CompactScale = 0.9 })
+	root(
+		image("Rose", gui, IMG.ChartRose, 0, 0, 132, 132, { ImageTransparency = 0.1 }),
+		udim(0, 18, 0, 70),
+		Vector2.zero,
+		{ CompactVisible = false }
 	)
-	local legend = attributes(frame("Legend", map, 586, 52, 236, 210), { CompactVisible = false })
-	text("Title", legend, "Legend", 0, 0, 230, 26, 18, "Title", MAROON, { TextXAlignment = LEFT })
-	for index, entry in { "Your ship", "Your mark", "Treasure", "Beacon lit", "Fog" } do
-		local y = 4 + index * 33
-		text("Name", legend, entry, 36, y, 190, 26, 14, "Serif", BROWN, { TextXAlignment = LEFT })
-		if index == 1 then
-			icon("Symbol", legend, IMG.ArrowShip, 0, y, 26)
-		elseif index == 3 then
-			text("Symbol", legend, "X", 0, y - 1, 26, 26, 22, "Title", hex("a3201a"))
-		elseif index == 5 then
-			local fog = frame("Symbol", legend, 3, y + 3, 20, 20, {
-				BackgroundColor3 = hex("a8977a"),
+
+	local zoom = frame("Zoom", gui, 0, 0, 52, 176)
+	root(zoom, udim(1, -16, 0.5, -20), Vector2.new(1, 0.5), {
+		CompactPosition = udim(1, -10, 0.5, -26),
+		CompactScale = 0.86,
+	})
+	for index, info in { { "ZoomIn", "+" }, { "ZoomOut", "-" }, { "FindShip", "" } } do
+		local object = new("ImageButton", info[1], zoom, {
+			Image = IMG.SquareWood,
+			Position = offset(0, (index - 1) * 60),
+			Size = offset(52, 52),
+			AutoButtonColor = false,
+		})
+		for turn = 0, if info[2] == "+" then 1 elseif info[2] == "-" then 0 else -1 do
+			frame("Bar", object, 0, 0, 24, 5, {
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Rotation = turn * 90,
+				BackgroundColor3 = CREAM,
 				BackgroundTransparency = 0,
+				ZIndex = 2,
 			})
-			corner(fog, UDim.new(0, 4))
-			border(fog, hex("7d6c52"), 1.5)
-		else
-			local ring = disc("Symbol", legend, 4, y + 4, 18, 18, CREAM, 1, 1)
-			border(ring, if index == 2 then hex("a3201a") else hex("e0a21f"), 3.5)
+		end
+		if info[2] == "" then
+			icon("Icon", object, IMG.Ship, 9, 8, 34, { ImageColor3 = CREAM, ZIndex = 2 })
 		end
 	end
-	local card = attributes(frame("MarkCard", map, 582, 268, 240, 94), {
-		CompactPosition = offset(332, 44),
-		CompactSize = offset(272, 90),
-	})
+
+	-- Legend: judulnya tombol lipat, isinya menumpuk ke atas dari pojok kiri bawah.
+	local legend = frame("Legend", gui, 0, 0, 178, 256)
+	root(legend, udim(0, 14, 1, -14), BOTTOM_LEFT, { CompactPosition = udim(0, 8, 1, -8), CompactScale = 0.72 })
+	button("Toggle", legend, "Wood", "Legend  +", 0, 212, 150, 44, 16)
+	local body = frame("Body", legend, 0, 0, 178, 206)
+	slice("Art", body, IMG.Row)
+	for index, info in
+		{
+			{ "Your ship", IMG.ChartShip },
+			{ "Your mark", IMG.ChartMark },
+			{ "Treasure", IMG.ChartTreasure },
+			{ "Beacon lit", IMG.ChartBeaconLit },
+			{ "Beacon unlit", IMG.ChartBeacon },
+			{ "Uncharted", IMG.ChartFog },
+		}
+	do
+		local y = 12 + (index - 1) * 30
+		icon("Symbol", body, info[2], 14, y, 28, { ImageColor3 = Color3.new(1, 1, 1), ZIndex = 2 })
+		text("Name", body, info[1], 52, y + 1, 118, 26, 14, "Serif", BROWN, { TextXAlignment = LEFT })
+	end
+
+	-- Kartu tanda di pojok kanan bawah; tombolnya di atas kartu dan hanya tampil saat ada tanda.
+	local mark = frame("Mark", gui, 0, 0, 236, 176)
+	root(mark, udim(1, -14, 1, -14), BOTTOM_RIGHT, { CompactPosition = udim(1, -8, 1, -8), CompactScale = 0.74 })
+	button("SailButton", mark, "Red", "Sail to Mark", 0, 0, 236, 52, 18)
+	button("RemoveMark", mark, "Wood", "Remove Mark", 0, 54, 236, 44, 15)
+	local card = frame("MarkCard", mark, 0, 102, 236, 74)
 	slice("Art", card, IMG.Row)
-	text("Title", card, "", 0, 0, 0, 0, 18, "Title", MAROON, {
-		Position = offset(14, 10),
-		Size = udim(1, -28, 0, 28),
-		TextXAlignment = LEFT,
-		Fit = true,
-	})
-	text("Detail", card, "", 0, 0, 0, 0, 13, "Small", BROWN, {
-		Position = offset(14, 40),
-		Size = udim(1, -28, 0, 40),
+	text("Title", card, "", 14, 8, 208, 24, 17, "Title", MAROON, { TextXAlignment = LEFT, Fit = true })
+	text("Detail", card, "", 14, 33, 208, 34, 12, "Small", BROWN, {
 		TextXAlignment = LEFT,
 		TextYAlignment = Enum.TextYAlignment.Top,
 		TextWrapped = true,
 	})
-	attributes(button("SailButton", map, "Red", "Sail to Mark", 582, 374, 240, 58, 19), {
-		CompactPosition = offset(332, 146),
-		CompactSize = offset(272, 58),
-	})
-	attributes(button("RemoveMark", map, "Wood", "Remove Mark", 582, 442, 240, 50, 16), {
-		CompactPosition = offset(332, 214),
-		CompactSize = offset(272, 50),
-	})
+
+	-- Titik tengah untuk gamepad: tanda dipasang di sini.
+	local cross = root(frame("Crosshair", gui, 0, 0, 28, 28, { Visible = false }), UDim2.fromScale(0.5, 0.5), CENTER)
+	for turn = 0, 1 do
+		frame("Bar", cross, 0, 0, 28, 3, {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Rotation = turn * 90,
+			BackgroundColor3 = RED,
+			BackgroundTransparency = 0,
+		})
+	end
 	table.insert(screens, gui)
 end
 
@@ -749,11 +797,12 @@ end
 do
 	local gui = screen("ShipWheelHud", 3)
 	local idle = new("ImageButton", "Idle", gui, {
-		Image = IMG.Wheel,
-		Size = offset(88, 88),
+		Image = IMG.Medallion,
+		Size = offset(88, 90),
 		AutoButtonColor = false,
 		Visible = false,
 	})
+	icon("Icon", idle, IMG.Wheel, 18, 18, 52, { ZIndex = 2 })
 	root(idle, udim(0.5, 0, 1, -164), CENTER, {
 		CompactPosition = udim(0.5, 0, 1, -117),
 		CompactScale = 0.82,
@@ -838,7 +887,7 @@ do
 	corner(marker, UDim.new(0, 4))
 	border(marker, DARK, 2)
 	text("Status", track, "", 0, 0, 424, 30, 16, "Title", CREAM, { Stroke = 2.5, Visible = false, ZIndex = 5 })
-	icon("AmmoIcon", timing, IMG.Cannonball, 180, -46, 36)
+	icon("AmmoIcon", timing, IMG.Cannonball, 180, -46, 36, { ImageColor3 = CREAM })
 	text("Ammo", timing, "0", 222, -44, 70, 32, 24, "Number", CREAM, { Stroke = 3, TextXAlignment = LEFT })
 	text("Hint", timing, "", -82, 52, 600, 24, 14, "Serif", CREAM, { Stroke = 2.5 })
 	root(
@@ -1077,7 +1126,11 @@ do
 		CompactSize = offset(130, 44),
 	})
 	slice("Art", gold, IMG.Currency)
-	icon("Icon", gold, IMG.Gold, 14, 0, 32, { AnchorPoint = Vector2.new(0, 0.5), Position = udim(0, 14, 0.5, 0) })
+	icon("Icon", gold, IMG.Gold, 14, 0, 32, {
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = udim(0, 14, 0.5, 0),
+		ImageColor3 = ICON_GOLD,
+	})
 	text("Label", gold, "0", 0, 0, 0, 0, 19, "Number", DARK, {
 		Position = udim(0, 52, 0.2, 0),
 		Size = udim(1, -68, 0.6, 0),

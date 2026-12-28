@@ -27,12 +27,26 @@ return {
 	Minimap = {
 		RadiusStuds = 500, -- jarak dunia dari pusat ke tepi lingkaran
 		UpdateInterval = 0.05, -- detik
+		IconScale = 0.72, -- ukuran ikon dibanding Sea Chart
 		EdgePadding = 14, -- penanda di luar jangkauan menempel sejauh ini dari tepi (piksel)
 	},
 
+	-- Sea Chart layar penuh (MapController, Ui/ChartCamera, Ui/ChartInput).
 	FullMap = {
-		MinIslandSize = 14, -- piksel; pulau kecil tetap terlihat
-		MarkTapRadius = 18, -- piksel: ketukan sedekat ini dari tanda = menghapusnya
+		MinIslandSize = 40, -- piksel; pulau kecil tetap terlihat
+		MarkTapRadius = 20, -- piksel: ketukan sedekat ini dari tanda = menghapusnya
+		FitMargin = 0.9, -- bagian layar yang diisi seluruh peta saat zoom paling jauh
+		IslandFill = 0.8, -- zoom paling dekat di atas pulau: pulau mengisi sebanyak ini dari sisi layar terpendek
+		HexFill = 1, -- zoom paling dekat di laut kosong: 1 grid mengisi sebanyak ini
+		FocusReach = 0.75, -- pulau dianggap dituju bila titik zoom sedekat ini (x lebar gambarnya)
+		WheelStep = 1.22, -- pengali zoom per takik roda mouse
+		WheelMax = 3, -- takik sekaligus paling banyak (roda bebas / trackpad)
+		ButtonStep = 1.6, -- pengali zoom per ketukan tombol + / -
+		HoldRate = 2.6, -- pengali zoom per detik (trigger gamepad, tombol = dan -)
+		PanSpeed = 0.9, -- layar per detik (stick gamepad, tombol panah)
+		Smoothing = 14, -- makin besar makin cepat sampai ke zoom tujuan
+		DragThreshold = 8, -- piksel; gerak di bawah ini tetap dihitung ketukan
+		NameHexSize = 230, -- piksel: nama pulau muncul saat tinggi 1 grid mencapai ini
 	},
 
 	-- HP pemain di kiri bawah.

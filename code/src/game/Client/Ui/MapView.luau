@@ -1,35 +1,45 @@
 --!strict
 -- Penggambar peta 2D dari ReplicatedStorage.MapMarkers; dipakai minimap & map penuh.
--- Utara (-Z dunia) selalu di atas, timur (+X) di kanan. Ukuran penanda dalam piksel kanvas.
+-- Utara (-Z dunia) selalu di atas, timur (+X) di kanan. Ukuran ikon dalam piksel kanvas (x options.IconScale), jadi tidak
+-- ikut membesar saat peta di-zoom. Gambar pulau dari IslandChartsConfig; yang belum punya gambar = bentuk warna polos.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Config = require(ReplicatedStorage.Shared.Config)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
 local Icons = require(script.Parent.Icons)
+local Text = require(script.Parent.Parent.Text)
 
-local LIT_COLOR = Color3.fromHex("e0a21f")
-local UNLIT_COLOR = Color3.fromHex("5a3a1a")
-local TREASURE_COLOR = Color3.fromHex("a3201a")
-local DUG_COLOR = Color3.fromHex("8f8272")
-local SELF_COLOR = Color3.fromHex("fff3d6")
-local CREW_COLOR = Color3.fromHex("ffd34d")
-local OUTLINE_COLOR = Color3.fromHex("2b1a0d")
-local ALLY_TINT = Color3.fromHex("9fd3e6") -- kapal sekutu: gambar kapal yang sama, kebiruan
+local ChartsConfig = Config.IslandCharts
+local PlansConfig = Config.IslandPlans
+
+local UNKNOWN_LAND = Color3.fromHex("b9a77c") -- pulau yang belum punya gambar
+local INK = Color3.fromHex("34220f")
+local PAPER = Color3.fromHex("f0e1be")
+local DUG_TINT = Color3.fromHex("a89c8a") -- harta yang sudah digali
+local CREW_TINT = Color3.fromHex("e9bf62") -- teman satu kru
+local ALLY_TINT = Color3.fromHex("b5cfd6") -- kapal sekutu: gambar kapal yang sama, kebiruan
 local ALLY_TAG = "AllyShip"
-local SHIP_SIZE = 26
-local ALLY_SIZE = 20
-local MARK_SIZE = 16
-local TREASURE_SIZE = 22
-local PLAYER_SIZE = 14
-local FONT = Font.new("rbxasset://fonts/families/Merriweather.json", Enum.FontWeight.Heavy)
+local SHIP_SIZE = 46
+local ALLY_SIZE = 36
+local MARK_SIZE = 52
+local TREASURE_SIZE = 30
+local BEACON_SIZE = 40
+local BEACON_RATIO = 0.55 -- ikon Beacon paling besar sebanyak ini dari lebar pulaunya, supaya pulau kecil tetap terlihat
+local PLAYER_SIZE = 26
+local NAME_SIZE = Vector2.new(190, 24)
+local NAME_GAP = 4
+local FONT = Font.new("rbxasset://fonts/families/Merriweather.json", Enum.FontWeight.Bold, Enum.FontStyle.Italic)
+
+type Entry = { Object: GuiObject, Beacon: ImageLabel?, Name: TextLabel? }
 
 export type MapView = {
 	render: (self: MapView, center: Vector3, scale: number, options: RenderOptions) -> (),
 	_canvas: GuiObject,
-	_markers: { [Instance]: GuiObject },
-	_players: { [Player]: TextLabel },
+	_markers: { [Instance]: Entry },
+	_players: { [Player]: ImageLabel },
 	_allies: { [Instance]: ImageLabel },
 	_ship: ImageLabel,
 	_shipCFrame: CFrame?,
@@ -38,6 +48,8 @@ export type MapView = {
 export type RenderOptions = {
 	PinRadius: number?, -- tanda X & tanda kru di luar radius ini (piksel) ditempel di tepi sebagai penunjuk arah
 	MinIslandSize: number?, -- piksel
+	IconScale: number?,
+	ShowNames: boolean?, -- nama pulau di bawah gambarnya
 }
 
 local MapView = {}
@@ -53,39 +65,16 @@ local function centered(object: GuiObject, name: string, size: number, zIndex: n
 	object.Parent = parent
 end
 
-local function outline(parent: Instance, name: string, color: Color3, thickness: number)
-	local stroke = Instance.new("UIStroke")
-	stroke.Name = name
-	stroke.Color = color
-	stroke.Thickness = thickness
-	stroke.Parent = parent
-end
-
-local function symbol(
-	name: string,
-	text: string,
-	size: number,
-	color: Color3,
-	zIndex: number,
-	parent: Instance
-): TextLabel
-	local label = Instance.new("TextLabel")
-	label.Text = text
-	label.TextSize = size
-	label.FontFace = FONT
-	label.TextColor3 = color
-	outline(label, "Outline", OUTLINE_COLOR, 1.5)
+local function newIcon(name: string, image: string, size: number, zIndex: number, parent: Instance): ImageLabel
+	local label = Instance.new("ImageLabel")
+	label.Image = Icons.image(image)
+	label.ScaleType = Enum.ScaleType.Fit
 	centered(label, name, size, zIndex, parent)
 	return label
 end
 
-local function shipIcon(name: string, size: number, tint: Color3, parent: Instance): ImageLabel
-	local image = Instance.new("ImageLabel")
-	image.Image = Icons.image("ShipArrow")
-	image.ImageColor3 = tint
-	image.ScaleType = Enum.ScaleType.Fit
-	centered(image, name, size, 4, parent)
-	return image
+local function resize(object: GuiObject, size: number)
+	object.Size = UDim2.fromOffset(size, size)
 end
 
 -- Sudut GUI (searah jarum jam dari atas) untuk arah hadap dunia.
@@ -95,7 +84,7 @@ local function headingOf(cframe: CFrame): number
 end
 
 function MapView.new(canvas: GuiObject): MapView
-	local ship = shipIcon("Ship", SHIP_SIZE, Color3.new(1, 1, 1), canvas)
+	local ship = newIcon("Ship", "ChartShip", SHIP_SIZE, 5, canvas)
 	ship.Visible = false
 
 	return setmetatable({
@@ -108,44 +97,103 @@ function MapView.new(canvas: GuiObject): MapView
 	}, MapView) :: any
 end
 
-local function createMarker(marker: Instance, canvas: GuiObject): GuiObject
-	if marker:GetAttribute("Kind") == "Treasure" then
-		return symbol("Treasure", "X", TREASURE_SIZE, TREASURE_COLOR, 5, canvas)
-	elseif marker:GetAttribute("Kind") == "Mark" then
-		-- Tujuan kapal (Captain's Wheel): lingkaran merah.
-		local mark = Instance.new("Frame")
-		centered(mark, "Mark", MARK_SIZE, 6, canvas)
-		local round = Instance.new("UICorner")
-		round.CornerRadius = UDim.new(0.5, 0)
-		round.Parent = mark
-		outline(mark, "Outline", TREASURE_COLOR, 3.5)
-		return mark
+-- Gambar pulau ini sekarang; nil bila belum dibuat.
+local function chartOf(marker: Instance): any?
+	local id = marker:GetAttribute("PrefabId")
+	if type(id) ~= "string" then
+		return nil
 	end
-	local island = Instance.new("Frame")
-	centered(island, "Island", 0, 2, canvas)
-	island.BackgroundTransparency = 0
-	island.BackgroundColor3 = marker:GetAttribute("Color") :: Color3
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0.35, 0)
-	corner.Parent = island
-	outline(island, "BeaconRing", UNLIT_COLOR, 1)
-	return island
+	local rebuilt = if marker:GetAttribute("Rebuilt") == true
+		then ChartsConfig.Images[id .. ChartsConfig.RebuiltSuffix]
+		else nil
+	return rebuilt or ChartsConfig.Images[id]
 end
 
-local function styleMarker(marker: Instance, object: GuiObject, scale: number, minSize: number)
-	if marker:GetAttribute("Kind") == "Mark" then
-		return
-	elseif object:IsA("TextLabel") then
-		object.TextColor3 = if marker:GetAttribute("Dug") == true then DUG_COLOR else TREASURE_COLOR
-		return
+-- Lebar daratan dalam stud, atau nil bila penanda ini bukan daratan.
+function MapView.landSpan(marker: Instance): number?
+	local chart = chartOf(marker)
+	if chart then
+		return chart.Span * ChartsConfig.LandRatio
 	end
-	local size = marker:GetAttribute("Size") :: Vector3
-	object.Size = UDim2.fromOffset(math.max(size.X * scale, minSize), math.max(size.Z * scale, minSize))
-	object.Rotation = -math.deg(marker:GetAttribute("Yaw") :: number)
-	local ring = object:FindFirstChild("BeaconRing") :: UIStroke
-	local lit = marker:GetAttribute("Lit") == true
-	ring.Color = if lit then LIT_COLOR else UNLIT_COLOR
-	ring.Thickness = if lit then 3 else 1
+	local size = marker:GetAttribute("Size")
+	return if typeof(size) == "Vector3" then math.max(size.X, size.Z) else nil
+end
+
+local function createName(marker: Instance, canvas: GuiObject): TextLabel?
+	local text = if marker:GetAttribute("Kind") == "Fortress"
+		then Text.Map.Fort
+		else PlansConfig.Names[marker:GetAttribute("PrefabId")]
+	if not text then
+		return nil
+	end
+	local label = Instance.new("TextLabel")
+	label.Text = text
+	label.TextSize = 17
+	label.FontFace = FONT
+	label.TextColor3 = INK
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = PAPER
+	stroke.Thickness = 2
+	stroke.Transparency = 0.15
+	stroke.Parent = label
+	centered(label, "IslandName", 0, 4, canvas)
+	label.AnchorPoint = Vector2.new(0.5, 0)
+	label.Size = UDim2.fromOffset(NAME_SIZE.X, NAME_SIZE.Y)
+	return label
+end
+
+local function createMarker(marker: Instance, canvas: GuiObject): Entry
+	local kind = marker:GetAttribute("Kind")
+	if kind == "Treasure" then
+		return { Object = newIcon("Treasure", "ChartTreasure", TREASURE_SIZE, 6, canvas) }
+	elseif kind == "Mark" then
+		return { Object = newIcon("Mark", "ChartMark", MARK_SIZE, 7, canvas) }
+	end
+	local island = Instance.new("ImageLabel")
+	centered(island, "Island", 0, 2, canvas)
+	if not chartOf(marker) then
+		island.BackgroundTransparency = 0
+		island.BackgroundColor3 = UNKNOWN_LAND
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0.35, 0)
+		corner.Parent = island
+		local stroke = Instance.new("UIStroke")
+		stroke.Color = INK
+		stroke.Thickness = 1.5
+		stroke.Parent = island
+	end
+	return {
+		Object = island,
+		Beacon = if marker:GetAttribute("Lit") ~= nil
+			then newIcon("Beacon", "ChartBeacon", BEACON_SIZE, 3, canvas)
+			else nil,
+		Name = createName(marker, canvas),
+	}
+end
+
+-- Letak Beacon dari pusat pulau (stud, sudah ikut arah hadap pulau).
+local function beaconOffset(marker: Instance): Vector3
+	local plan = PlansConfig.Plans[marker:GetAttribute("PrefabId")]
+	local place = plan and plan.Places.Beacon
+	return if place then CFrame.Angles(0, marker:GetAttribute("Yaw") :: number, 0) * place.Position else Vector3.zero
+end
+
+local function styleIsland(marker: Instance, island: ImageLabel, scale: number, minSize: number)
+	local chart = chartOf(marker)
+	island.Rotation = -math.deg(marker:GetAttribute("Yaw") :: number)
+	if chart then
+		island.Image = chart.Image
+		resize(island, math.max(chart.Span * scale, minSize))
+	else
+		local size = marker:GetAttribute("Size") :: Vector3
+		island.Size = UDim2.fromOffset(math.max(size.X * scale, minSize), math.max(size.Z * scale, minSize))
+	end
+end
+
+local function destroyEntry(entry: Entry)
+	for _, object in entry :: any do
+		object:Destroy()
+	end
 end
 
 -- `center` = titik dunia di tengah kanvas; `scale` = piksel per stud.
@@ -157,37 +205,62 @@ function MapView.render(self: MapView, center: Vector3, scale: number, options: 
 		object.Position = UDim2.new(0.5, point.X, 0.5, point.Y)
 	end
 
+	local iconScale = options.IconScale or 1
+
 	-- Penanda yang sudah dihapus server (pulau terkunci lagi, isi pulau dibagi ulang).
-	for marker, object in self._markers do
+	for marker, entry in self._markers do
 		if not marker.Parent then
-			object:Destroy()
+			destroyEntry(entry)
 			self._markers[marker] = nil
 		end
 	end
 
-	-- Pulau & tanda X.
+	-- Pulau, harta, & tanda kru.
 	local folder = ReplicatedStorage:FindFirstChild("MapMarkers")
-	if folder then
-		for _, marker in folder:GetChildren() do
-			local position = marker:GetAttribute("Position")
-			if typeof(position) == "Vector3" then
-				local object = self._markers[marker]
-				if not object then
-					object = createMarker(marker, self._canvas)
-					self._markers[marker] = object
-				end
-				styleMarker(marker, object, scale, options.MinIslandSize or 0)
-				local point = toCanvas(position)
-				local pin = options.PinRadius
-				if pin and marker:GetAttribute("Size") == nil and point.Magnitude > pin then
-					object.Visible = marker:GetAttribute("Dug") ~= true
-					point = point.Unit * pin
-				else
-					object.Visible = true
-				end
-				place(object, point)
+	for _, marker in if folder then folder:GetChildren() else {} do
+		local position = marker:GetAttribute("Position")
+		if typeof(position) ~= "Vector3" then
+			continue
+		end
+		local entry = self._markers[marker]
+		if not entry then
+			entry = createMarker(marker, self._canvas)
+			self._markers[marker] = entry
+		end
+		local object = entry.Object
+		local point = toCanvas(position)
+		local span = MapView.landSpan(marker)
+		if span then
+			styleIsland(marker, object :: ImageLabel, scale, options.MinIslandSize or 0)
+			local beacon = entry.Beacon
+			if beacon then
+				beacon.Image =
+					Icons.image(if marker:GetAttribute("Lit") == true then "ChartBeaconLit" else "ChartBeacon")
+				local width = math.max(span * scale, options.MinIslandSize or 0)
+				resize(beacon, math.min(BEACON_SIZE * iconScale, width * BEACON_RATIO))
+				-- Pulau yang diperbesar ke MinIslandSize: letak Beacon ikut diperbesar.
+				place(beacon, point + (toCanvas(position + beaconOffset(marker)) - point) * (width / (span * scale)))
+			end
+			local name = entry.Name
+			if name then
+				name.Visible = options.ShowNames == true
+				place(name, point + Vector2.new(0, span * scale / 2 + NAME_GAP))
+			end
+		else
+			local isMark = marker:GetAttribute("Kind") == "Mark"
+			resize(object, (if isMark then MARK_SIZE else TREASURE_SIZE) * iconScale)
+			local dug = marker:GetAttribute("Dug") == true
+			if dug then
+				(object :: ImageLabel).ImageColor3 = DUG_TINT
+			end
+			local pin = options.PinRadius
+			local isFar = pin ~= nil and point.Magnitude > pin
+			object.Visible = not (isFar and dug)
+			if isFar and pin then
+				point = point.Unit * pin
 			end
 		end
+		place(object, point)
 	end
 
 	-- Kapal kru: posisi terakhir dipertahankan saat kapal keluar dari jangkauan streaming.
@@ -196,6 +269,7 @@ function MapView.render(self: MapView, center: Vector3, scale: number, options: 
 	end)
 	if self._shipCFrame then
 		self._ship.Visible = true
+		resize(self._ship, SHIP_SIZE * iconScale)
 		self._ship.Rotation = headingOf(self._shipCFrame)
 		place(self._ship, toCanvas(self._shipCFrame.Position))
 	end
@@ -212,7 +286,8 @@ function MapView.render(self: MapView, center: Vector3, scale: number, options: 
 		if hull and model.Parent then
 			local object = self._allies[model]
 			if not object then
-				object = shipIcon("Ally", ALLY_SIZE, ALLY_TINT, self._canvas)
+				object = newIcon("Ally", "ChartShip", ALLY_SIZE * iconScale, 4, self._canvas)
+				object.ImageColor3 = ALLY_TINT
 				self._allies[model] = object
 			end
 			object.Rotation = headingOf(hull.CFrame)
@@ -233,8 +308,11 @@ function MapView.render(self: MapView, center: Vector3, scale: number, options: 
 		if root and root:IsA("BasePart") then
 			if not object then
 				local isSelf = player == Players.LocalPlayer
-				local color = if isSelf then SELF_COLOR else CREW_COLOR
-				object = symbol("Player", "▲", PLAYER_SIZE, color, if isSelf then 7 else 6, self._canvas)
+				object =
+					newIcon("Player", "ChartPlayer", PLAYER_SIZE * iconScale, if isSelf then 9 else 8, self._canvas)
+				if not isSelf then
+					object.ImageColor3 = CREW_TINT
+				end
 				self._players[player] = object
 			end
 			object.Visible = true

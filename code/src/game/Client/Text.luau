@@ -41,6 +41,8 @@ return {
 		NoMarkTitle = "No mark yet",
 		NoMark = "Tap the chart to set a mark for your crew.",
 		MarkDistance = "%d m away",
+		ShowLegend = "Legend  +",
+		HideLegend = "Legend  -",
 		Sail = "Sail to Mark",
 		StopSailing = "Take Over",
 		Fort = "Fort",

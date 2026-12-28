@@ -32,8 +32,8 @@ return {
 		Posts = {
 			Vector3.new(-8, 0, -62),
 			Vector3.new(8, 0, -62),
-			Vector3.new(-16, 0, -68),
-			Vector3.new(16, 0, -68),
+			Vector3.new(-16, 0, -62),
+			Vector3.new(16, 0, -62),
 			Vector3.new(-24, 0, -62),
 			Vector3.new(24, 0, -62),
 		},

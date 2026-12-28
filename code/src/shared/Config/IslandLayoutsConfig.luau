@@ -36,6 +36,11 @@ local function fromPlan(plan: any): Layout
 			table.insert(layout[kind], { position.X, position.Z, position.Y }) -- Y = lantainya: wajib untuk titik di bawah atap
 		end
 	end
+	-- Merchant hanya satu titik, ditulis di Places.
+	local merchant = plan.Places.Merchant
+	if merchant then
+		layout.Merchant = { { merchant.Position.X, merchant.Position.Z, merchant.Position.Y } }
+	end
 	return layout
 end
 

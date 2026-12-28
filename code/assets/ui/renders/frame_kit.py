@@ -129,16 +129,8 @@ def star(points, ro, ri):
     return faces
 
 
-def pearl(n=8):
-    pts, top = ring(n, 48, 22.5), (112, 110)
-    return [(0 if (pts[i][0] + pts[(i + 1) % n][0]) / 2 + (pts[i][1] + pts[(i + 1) % n][1]) / 2 < 262 else 1,
-             [top, pts[i], pts[(i + 1) % n]]) for i in range(n)]
-
-
 COINS = {
     'Gold': coin(11, ('b9770f', 'e3a51f', 'ffd24d', '8a5410', 'ffd96a', 'e0a024'), star(4, 66, 20)),
-    'Pearl': coin(6, ('6f8ea0', '94b2c1', 'c3d8e0', '45606f', 'f4f7f5', 'c5d3d8'), pearl()),
-    'BlackPearl': coin(6, ('4b3a63', '6a5488', '9279b4', '2b2140', '8d84ab', '574d70'), pearl()),
 }
 
 

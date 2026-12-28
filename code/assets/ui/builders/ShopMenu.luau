@@ -19,7 +19,7 @@ local IMG = {
 	CardDefault = "rbxassetid://82079903472045",
 	CardSelected = "rbxassetid://70800966527915",
 	CardLocked = "rbxassetid://133099756172819",
-	Pearl = "rbxassetid://72116686653750",
+	Pearl = "rbxassetid://86573359882748",
 }
 local COLOR = {
 	Maroon = Color3.fromRGB(122, 23, 18),

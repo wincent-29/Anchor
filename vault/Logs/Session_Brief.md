@@ -26,6 +26,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 
 1. **Timberfall Chute:** penilaian user (`F2` → pulau) → revisi → script quest (gerbang, menara, sangkar) → pindah dari `References` ke `Prefabs.Type3` ([[World_and_Enemies]] 2). **Floodgate Valley:** penilaian model → misi. **Pinewatch Fort:** penilaian model → uji kapal lawan baterai (kode) → misi.
 - **Captain's Wheel:** UI final terpasang, menunggu penilaian user. Sekutu hanya diperbaiki di dermaga Fort dengan Gold (tiang `Fleet Repair`). Kapten didapat dari cerita atau Class tertentu, tidak dijual (user 2026-12-28).
+- **Kertas UI terlalu polos (user 2026-12-28):** tunggu pilihan A/B/C dari `code/assets/ui/wireframes/Paper_Compare.png`, lalu pasang di Lobby **dan** Main Game + Figma.
 - **UI Main Game:** penilaian user di Play (PC & HP sungguhan) → revisi di Studio **dan** `code/assets/ui/builders/GameHud.luau`. Cara kerjanya: [[System_Notes]] (cari "UI final Main Game").
 - **Chained Island:** user menilai ketiga model (`F2` → `CHAINED ISLAND`; Havenbrook: tombol `Ruined / Rebuilt`) → revisi → script `SC-20`–`SC-27` ([[Distress_Signal]] 5). Dasar kapal sekutu (`SC-23`) sudah ada di `FleetService`.
 2. **Fase 2 ketiga spesies musuh (model fase 1 sudah disetujui):** tembakan & lemparan harpun, serangan khusus d3 & d4, jarak & tempo per tingkat. Kirim pendekatan dulu. Lalu fase 3 (animasi) dan penempatan di pulau.

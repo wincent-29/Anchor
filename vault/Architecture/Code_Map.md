@@ -103,8 +103,8 @@
 | Render layout polos dari Plan tanpa Studio (atas, 8 arah, mata pemain) | `code/tools/plan_shot.py` (Blender) |
 | Generator denah pulau besar (Tipe 3) | `code/tools/island_big.py` (`Big`; `forest()` = pohon tersebar, `inward()` = tanjakan ke arah titik) |
 | Kapal diam di contoh pulau (menilai jarak tembak) | `WorldConfig.Showcase.Ships` |
-| Pintu air & danau surut bertahap | `Server/World/Floodgates.install(model, prefabId)`, angka di `FloodgatesConfig`; mesh `Floodgate*`/`Sluice*` ikut naik, roda `Wheel*` berputar, air terjun berpartikel |
-| Lift katrol (papan + pemberat, menunggu bila ada orang di bawahnya) | `Server/World/CargoLifts.install(model, layout, top, places, sideName, side)` → fungsi `start()`; angka di `FloodgatesConfig.Lift`, balok `LiftCar`/`LiftWeight`, titik `<Sisi>LiftTop/Bottom` |
+| Pintu air & danau surut bertahap | `Server/World/Floodgates.install(ctx, hooks)` → `OpenGate / OpenSluice / IsDeep` (dipanggil quest), angka di `FloodgatesConfig`; mesh `Floodgate*`/`Sluice*` ikut naik, roda `Wheel*` berputar, air terjun berpartikel |
+| Lift katrol (papan + pemberat, menunggu bila ada orang di bawahnya) | `Server/World/CargoLifts.install(ctx, sideName, side)` → fungsi `start()`; angka di `FloodgatesConfig.Lift`, balok `LiftCar`/`LiftWeight`, titik `<Sisi>LiftTop/Bottom` |
 | Bangunan pulau (rumah, tembok benteng, menara, meriam, sekoci, peti besi, lantai batu) + perapi & penyatu mesh | `source/town_kit.py` (Blender); contoh `island_extra_FloodgateValley.py`, `island_extra_PinewatchFort.py` |
 | Denah rumit: dua lantai, tebing condong, lengkungan, tanjakan bukit, laguna | `tools/island_floors.py` (`Floors`), `source/cliff_kit.py` (`cliffs`, `lawns`, `vines`); daftar teknik: [[Island_SOP]] 7.2 |
 | Model pulau dari Plan & pasang | `source/island_model.py` → `generators/Island.luau`; inti kamera & tanaman: `World/PlanCore` (`decorate` mencari cetakan di beberapa tempat: `Fortress.Decor`, `Assets.ThemePlants`) |
@@ -118,6 +118,16 @@
 | Ukuran pohon beragam & bebas tabrakan (mesh asli) | `code/tools/tree_sizes.py` (`sebab` = alasan pohon tidak muat); sekali per pulau |
 | Data ↔ Part yang bisa digeser user | `src/design/{PlanParts,PlanDiff}`, penulis file `tools/design_plan.py` ([[Rojo_and_MCP_Workflow]] 5) |
 | Memperlambat kapal musuh di suatu tempat | `EnemyShipService:AddSpeedModifier` |
+| **Quest pulau baru** | `Server/Quests/<Nama>.luau` (`start(ctx)` → `{ Skip }`) + `Config/IslandQuests/<Nama>`; semua alat ada di `Quests/QuestContext` (musuh per kelompok, prompt, kartu, banner, guard, kunci Beacon, hadiah, tween yang bersih saat diulang) |
+| Memasang / mengulang / melewati quest | `IslandQuestService:Install / Restart / Skip` |
+| Guard yang sudah diajak | `FortGuardService` (catatan `ReplicatedStorage.FortGuards`; belum bertarung) |
+| Musuh sekali muncul, memburu, atau per titik; tahu siapa yang mati | `EnemyService:Spawn(..., { SpotId, OneTime, Hunt })`, sinyal `Died` |
+| Mengunci Beacon | `BeaconService:SetLocked` (Attribute `MissionLocked`), sinyal `Lit(beacon)` |
+| Menara meriam darat menembaki kapal (+ lingkaran peringatan) | `World/CannonTower.new / line / mark / flash`; gambarnya `QuestShellController` |
+| Kapal musuh berjalur tetap milik quest | `EnemyShipService:SpawnStation`; `ArriveReach` wajib > `SailSpeed / TurnSpeed` |
+| Meriam berpeluru gratis / macet | `CannonService:Install(..., { FreeAmmo })`, `SetDisabled` |
+| Menahan undian wave / kebocoran kapal selama quest | `AggressiveWaveService:Hold(key, held)`, `HullService:HoldLeaks(key, held)` |
+| Kartu tujuan, penanda, banner | server: `ctx:Card` / `ctx:Banner`; klien `Ui/{QuestCards,QuestMarker,QuestBanner}`, angka `GameHudConfig.Quest` |
 | Rute laut memutari pulau & karang; seberapa dekat ke daratan | `Fleet/SeaRoute.find` / `.approach` / `.nearLand`, `Fleet/ShallowMap.distance` |
 | Mengemudikan kapal kru dari server | `ShipService:SetAutopilot(yaw, speed)` / `ClearAutopilot` / `PushOff`; sinyal `HelmTaken` |
 | Kapal sekutu | `FleetService:Add(captainId)` / `Clear` / `Count`; kapten baru = 1 entri `ShipOrdersConfig.Fleet.Captains` |

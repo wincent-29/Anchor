@@ -201,6 +201,8 @@
 - **Main Game, belum ada:** Final Siege & boss (kondisi menang/kalah), kembali ke Lobby, guard Fortress, Blacksmith, Shipwright, misi Beacon, event laut, Black Pearl Chest, sinematik layer terbuka, sisa Crew AI ([[Dynamic_Algorithms]] 4.7).
 - **Multiplayer Scaling** jangan ditandai selesai tanpa persetujuan user.
 
+- **Quest Tipe 3 (2026-12-28):** Timberfall Chute, Floodgate Valley, & Pinewatch Fort jalan sampai Beacon dan diundi di peta. Jebakan: (1) contoh pulau di showcase ada di bawah laut, jadi pertempuran kapal Pinewatch hanya bisa dites di peta sungguhan: isi `WorldConfig.Map.DebugSeed` sementara (seed 1224995335 memuat ketiganya), lalu `ISLAND QUESTS`; pulau di layer 3 perlu `Progress` layer 3 supaya kapal bisa ikut. (2) Membuka layer lewat DEV menyalakan Beacon layer di bawahnya, jadi quest di sana langsung `Done`. (3) Tombol `E` hanya aktif untuk benda yang terlihat kamera, dan kantong jarahan bisa merebutnya dari tombol quest. (4) Tunggu Rojo selesai menyalin sebelum menekan Play.
+
 ### 7.2 Antrian Kerja
 > Lapor prompt yang diperjelas + pendekatan, lalu tunggu persetujuan (`AGENTS.md` bagian 2).
 

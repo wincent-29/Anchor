@@ -225,10 +225,10 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 
 | ID Prefab | Nama | Suasana · Landmark | Alur & Kunci Beacon | Guard | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `T3_TimberfallChute` | **Timberfall Chute** (user 2026-12-27) | Hutan Redwood · tiga menara derek & sangkar Beacon | **Blocked Path**, 4 babak; rincian di bawah | **Quest:** Sawyer Bram & Lookout Mira | `[/]` model rev 1 terpasang di showcase, menunggu penilaian user |
-| `T3_FloodgateValley` | **Floodgate Valley** (user 2026-12-27) | Tropis Lembah Hijau (tanaman Verdant Gorge) · menara jam di tengah danau & dua pintu air raksasa | **Blocked Path**: desa beserta Beacon terendam; rincian di bawah | **Quest:** Gatekeeper & Boatwright | `[/]` model rev 2 di showcase, menunggu penilaian user |
-| `T3_PinewatchFort` | **Pinewatch Fort** (ide user 2026-12-27) | Hutan Pinus · benteng Skeleton & empat menara meriam | **Blocked Path**: gerbang halaman Beacon; rincian di bawah | **Quest:** 2 guard *(AI)* | `[/]` model rev 1 di showcase, menunggu penilaian user |
-| `T3_Village` | **Village Under Siege** | Tropis Cerah · balai desa | **Blocked Path:** monolith di halaman balai yang dikunci warga. (1) Usir Pirate dari pasar. (2) Pasang 4 barikade, 5 Wood per barikade. (3) Tahan 3 gelombang dari pantai; gelombang terakhir dipimpin Kapten. (4) Kepala desa membuka halaman | **Quest:** 2 warga ikut setelah desa aman | Dilebur ke Havenbrook ([[Distress_Signal]]) *(AI)*; greybox lamanya masih diundi |
+| `T3_TimberfallChute` | **Timberfall Chute** (user 2026-12-27) | Hutan Redwood · tiga menara derek & sangkar Beacon | **Blocked Path**, 4 babak; rincian di bawah | **Quest:** Sawyer Bram & Lookout Mira | `[/]` model rev 1 + quest jalan & diundi di peta (2026-12-28), menunggu penilaian user |
+| `T3_FloodgateValley` | **Floodgate Valley** (user 2026-12-27) | Tropis Lembah Hijau (tanaman Verdant Gorge) · menara jam di tengah danau & dua pintu air raksasa | **Blocked Path**: desa beserta Beacon terendam; rincian di bawah | **Quest:** Gatekeeper & Boatwright | `[/]` model rev 2 + quest jalan & diundi di peta (2026-12-28), menunggu penilaian user |
+| `T3_PinewatchFort` | **Pinewatch Fort** (ide user 2026-12-27) | Hutan Pinus · benteng Skeleton & empat menara meriam | **Blocked Path**: gerbang halaman Beacon; rincian di bawah | **Quest:** Old Gunner & Fort Prisoner *(AI)* | `[/]` model rev 1 + quest jalan & diundi di peta (2026-12-28), menunggu penilaian user |
+| `T3_Village` | **Village Under Siege** | Tropis Cerah · balai desa | **Blocked Path:** monolith di halaman balai yang dikunci warga. (1) Usir Pirate dari pasar. (2) Pasang 4 barikade, 5 Wood per barikade. (3) Tahan 3 gelombang dari pantai; gelombang terakhir dipimpin Kapten. (4) Kepala desa membuka halaman | **Quest:** 2 warga ikut setelah desa aman | Dilebur ke Havenbrook ([[Distress_Signal]]) *(AI)*; greybox lamanya tidak diundi lagi |
 | `T3_Temple` | **Forgotten Temple** | Hutan Berkabut · kuil bertingkat | **Blocked Path:** monolith di atap kuil. (1) Cari 3 kunci batu di 3 ruang. (2) Lewati lorong jebakan. (3) Kalahkan Skeleton penjaga kuil, tangga ke atap terbuka. (4) Setelah Beacon menyala, ruang bawah runtuh: keluar lewat perosotan batu dalam 90 detik. Terlambat = dipindah ke pantai, tanpa hukuman lain | **Selamatkan:** 2 penjelajah di ruang jebakan | `[ ] Draft` |
 | `T3_PrisonRock` | **Prison Rock** | **Tema belum dipilih** (bekas Tebing Dingin) · penjara di tebing | **Blocked Path:** monolith di halaman dalam; kuncinya dibawa kepala penjara. (1) Ambil kunci sel. (2) Bebaskan 4 tahanan, mereka ikut bertarung. (3) Kalahkan kepala penjara bersama-sama | **Selamatkan:** 2 dari 4 tahanan ikut, sisanya pulang | `[ ] Draft` |
 | `T3_KingsTomb` | **Pirate King's Tomb** | **Tema belum dipilih** (bekas Karang Kapur) · makam berbentuk kapal | **Missing Gem:** (1) Rebut 3 potongan peta dari musuh. (2) Susun peta, buka 3 ruang. (3) Ambil Gem dari singgasana: pengawal raja (Skeleton) bangkit. (4) Bawa Gem keluar ke monolith di geladak makam | **Quest + Selamatkan:** peneliti di kemah (minta peta disusun) dan asistennya yang terkurung | `[ ] Draft` |
@@ -267,6 +267,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 - **NPC lain:** pedagang kayu di tunggul raksasa, barat. Papan Treasure Map di selatan.
 - **Hadiah:** **Redwood Swivel-Pike** (jarak dekat + tembakan meriam putar), dari peti di dasar sangkar.
 - **Tanpa jalan buntu:** gerbang & menara yang sudah hancur tetap hancur; kayu yang meleset diganti dalam 6 detik.
+- **Kode (2026-12-28):** semua babak & guard. Pasak hanya dipotong dengan `E` (tebasan belum). Hadiah sementara `BoardingPikeT3`.
 
 #### Floodgate Valley (`T3_FloodgateValley`, ide *(AI)* dipilih user 2026-12-27; rincian *(AI)*)
 > **Ide utama:** desa di dasar lembah ditenggelamkan Drowned. Buka pintu air, danau surut bertahap, desa muncul. Denah: `tools/island_floodgate_valley.py`. Ukuran **740 × 636** (user).
@@ -280,7 +281,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 
 - **Kedalaman & cara turun (user 2026-12-28; bentuknya *(AI)*):** deret rumah 22 stud dan alun-alun 34 stud di bawah permukaan danau. Turun lewat 6 tangga batu tua, atau 2 lift katrol di samping pintu air besar (jalan setelah sisi itu surut).
 - **Tanpa jalan buntu:** air tidak pernah naik lagi; pemain yang tercebur dikembalikan ke pijakan kering terakhir.
-- **Sudah di greybox:** pintu air, air surut, 35 musuh Drowned. **Belum:** misi & UI tujuan, guard, hadiah legendary, Beacon terkunci sampai Tide Warden kalah.
+- **Kode (2026-12-28):** semua babak, guard (`Keeper's Crank`, `Mend the Stranded Boat`), & hadiah sementara `CaptainsGreatswordT3`.
 
 #### Pinewatch Fort (`T3_PinewatchFort`, ide user 2026-12-27; lanjutan *(AI)*, konsep disetujui user)
 > **Ide utama:** masuk ke benteng Skeleton di bawah tembakan, rebut meriamnya, lalu pakai meriam itu melawan armada yang datang menolong. Denah: `tools/island_pinewatch_fort.py`. Ukuran **740 × 636**. Di dalam tembok: 8 pinus, 16 tunggul, 2 batang tumbang (user: tunggul lebih banyak daripada pinus, total di bawah 30).
@@ -299,7 +300,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 - **Guard *(AI)*:** meriam tua di menara selatan (Quest: ambilkan sumbu & peluru) dan tawanan di sel bawah (Selamatkan).
 - **Kode baru:** menara menembak kapal, kapal menembak darat, meriam rebutan, hitung mundur di HUD, kapal kandas. Sudah ada: meriam darat (`CannonService:Install`), model kapal d1–d4.
 - **Risiko:** pertarungan kapal lawan darat paling mahal kodenya, jadi diuji di layout polos lebih dulu.
-- **Sudah di greybox:** tembok & 4 menara meriam, 3 baterai (masing-masing 3 meriam), halaman Beacon dengan 2 gerbang jeruji (terbuka), pantai utara tempat kapal kandas, 35 musuh Skeleton *(AI)*, 4 Man o' War diam sebagai pembanding jarak (`WorldConfig.Showcase.Ships`). **Belum:** semua script misi; meriamnya sudah bermodel (mesh `BatteryGun1-9`, `TowerGun1-4`, `AlarmBell`, `BeaconGateNorth/South`) tetapi belum bisa dipakai.
+- **Sudah di greybox:** tembok & 4 menara meriam, 3 baterai (masing-masing 3 meriam), halaman Beacon dengan 2 gerbang jeruji (terbuka), pantai utara tempat kapal kandas, 35 musuh Skeleton *(AI)*, 4 Man o' War diam sebagai pembanding jarak (`WorldConfig.Showcase.Ships`). **Kode (2026-12-28):** semua babak & guard. Kapal kru tidak bocor dari mendarat sampai Beacon menyala *(AI)*. Hadiah sementara `BlunderbussT3`.
 
 ### Chained Island (Maksimal 1 Cerita per Sesi)
 > **Aturan (keputusan user 2026-12-22):** satu cerita = **satu paket pulau yang tidak bisa dipisah**. Pulaunya tidak pernah muncul sendiri dan tidak masuk undian pulau biasa. **Layer tiap pulau ditentukan ceritanya (user 2026-12-27).**

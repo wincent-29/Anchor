@@ -73,13 +73,13 @@ Daftar aset 3D, UI, ikon, VFX, dan SFX beserta **kontrak kode** (`Nama Instance`
 
 | ID | Yang di-script | Rincian di [[Island_Quests]] | Status |
 | :--- | :--- | :--- | :--- |
-| SC-20 | **Fondasi:** kunci misi Beacon (`MissionLocked`), argumen di `BeaconService.Lit` | 2.1 | `[ ]` |
-| SC-21 | **Fondasi:** opsi `EnemyService:Spawn`, sinyal `Died`, susunan musuh per titik (`EnemySpots`) | 2.2, 2.3 | `[ ]` |
+| SC-20 | **Fondasi:** kunci misi Beacon (`MissionLocked`), argumen di `BeaconService.Lit` | 2.1 | `[x]` greybox (2026-12-28) |
+| SC-21 | **Fondasi:** opsi `EnemyService:Spawn`, sinyal `Died`, susunan musuh per titik (`EnemySpots`) | 2.2, 2.3 | `[x]` greybox (2026-12-28) |
 | SC-22 | **Fondasi:** `CarryService` untuk Treasure, Gem, dan lentera | 2.4 | `[ ]` |
-| SC-23 | **Fondasi:** `IslandQuestService`, `IslandQuestsConfig`, kartu `Tracked Quest` greybox | 2.5 | `[ ]` |
+| SC-23 | **Fondasi:** `IslandQuestService`, `IslandQuestsConfig`, kartu `Tracked Quest` greybox | 2.5 | `[x]` greybox (2026-12-28) |
 | SC-01 | **Shipbreaker Yard, misi Broken Monolith** | 3.2 | `[ ]` |
 | SC-02 | **Musuh misi dari kabut** (`FogSpawner`) | 2.7 | `[ ]` |
-| SC-03 | **Guard yang bisa diajak** (NPC greybox, dicatat sampai service Fortress ada) | 2.6, 3.3 | `[ ]` |
+| SC-03 | **Guard yang bisa diajak** (NPC greybox, dicatat sampai service Fortress ada) | 2.6, 3.3 | `[x]` greybox (2026-12-28) |
 | SC-04 | **Musuh Shipbreaker Yard:** usulan 15; angka akhirnya menunggu user | 3.1 | `[ ]` |
 | SC-05 | **Locked Armory Shipbreaker Yard:** baloknya masih pejal, butuh denah ruang & pintu | 3.4 | `[ ]` |
 | SC-06 | **War Table & Claim the Outpost** di pulau selain Raider Outpost: belum ada titiknya | 4.6 | `[ ]` |

@@ -6,6 +6,7 @@
 --     MaxRange)
 --     Part "Base" (PrimaryPart, + ProximityPrompt "CannonPrompt"), Part "Barrel" > Attachment "Muzzle",
 --     Seat "CannonSeat" (tak terlihat, di belakang laras).
+-- Attribute tambahan: FreeAmmo = true (peluru gratis, meriam rebutan quest), Disabled = true (macet: tidak bisa dipakai).
 -- Klien meminta lewat CombatActionService: FireCannon { Target, At }, LeaveCannon.
 
 local CollectionService = game:GetService("CollectionService")
@@ -36,6 +37,7 @@ local AMMO = "Cannonball"
 local CannonService = {}
 
 export type Stats = { Damage: number, LandDamage: number, Reload: number, Range: number }
+export type InstallOptions = { FreeAmmo: boolean? }
 
 local SHIP_STATS: Stats = {
 	Damage = CannonConfig.Damage,
@@ -59,6 +61,14 @@ local function attach(hull: BasePart, part: BasePart, relative: CFrame)
 	weld.Part1 = part
 	weld.C0 = relative
 	weld.Parent = part
+end
+
+local function hasFreeAmmo(cannon: Model): boolean
+	return cannon:GetAttribute("FreeAmmo") == true
+end
+
+local function isDisabled(cannon: Model): boolean
+	return cannon:GetAttribute("Disabled") == true
 end
 
 local function setJump(player: Player, enabled: boolean)
@@ -96,16 +106,24 @@ local function onOccupantChanged(cannon: Model, seat: Seat, prompt: ProximityPro
 		seatOfPlayer[player] = seat
 		setJump(player, false)
 	end
-	prompt.Enabled = occupant == nil
+	prompt.Enabled = occupant == nil and not isDisabled(cannon)
 end
 
-local function buildCannon(model: Model, hull: BasePart, cannonId: string, index: number, relative: CFrame): Model
+local function buildCannon(
+	model: Model,
+	hull: BasePart,
+	cannonId: string,
+	index: number,
+	relative: CFrame,
+	freeAmmo: boolean?
+): Model
 	local cannon = CannonFactory.build(cannonId)
 	cannon.Name = "Cannon"
 	cannon:SetAttribute("Index", index)
 	cannon:SetAttribute("UserId", 0)
 	cannon:SetAttribute("ReadyAt", time())
 	cannon:SetAttribute("MaxRange", SHIP_STATS.Range)
+	cannon:SetAttribute("FreeAmmo", freeAmmo)
 	local pivot = cannon:GetPivot() -- dicatat dulu: ikut berubah begitu Base dipindah
 	for _, part in cannon:GetDescendants() do
 		if part:IsA("BasePart") then
@@ -140,13 +158,14 @@ local function buildCannon(model: Model, hull: BasePart, cannonId: string, index
 		if
 			not humanoid
 			or seat.Occupant
+			or isDisabled(cannon)
 			or seatOfPlayer[player]
 			or player:GetAttribute("CarryingTreasure") ~= nil
 			or not Interaction.canUse(player, base.Position, CannonConfig.ActivationDistance)
 		then
 			return
 		end
-		if InventoryService:GetAmount(player, AMMO) < CannonConfig.AmmoPerShot then
+		if not hasFreeAmmo(cannon) and InventoryService:GetAmount(player, AMMO) < CannonConfig.AmmoPerShot then
 			Net.event("GameNotify"):FireClient(player, { Type = "CannonDenied", Error = "NoCannonball" })
 			return
 		end
@@ -219,7 +238,7 @@ end
 -- request = { Target: Vector3, At: number }.
 function CannonService:Fire(player: Player, request: { Target: Vector3, At: number }): (boolean, string?)
 	local seat, cannon, hull = seatInfo(player)
-	if not seat or not cannon or not hull then
+	if not seat or not cannon or not hull or isDisabled(cannon) then
 		return false, "Invalid"
 	end
 	local barrel = cannon:FindFirstChild("Barrel")
@@ -237,7 +256,7 @@ function CannonService:Fire(player: Player, request: { Target: Vector3, At: numb
 	if math.abs(at - now) > CannonConfig.Timing.LatencyTolerance then
 		return false, "Invalid"
 	end
-	if not InventoryService:Remove(player, AMMO, CannonConfig.AmmoPerShot) then
+	if not hasFreeAmmo(cannon) and not InventoryService:Remove(player, AMMO, CannonConfig.AmmoPerShot) then
 		return false, "NoCannonball"
 	end
 
@@ -260,9 +279,10 @@ end
 -- ===== Untuk Fortress (FortBuildService) =====
 
 -- Pasang meriam di `model` (PrimaryPart = alas yang di-anchor), menghadap -Z alas itu.
-function CannonService:Install(model: Model, relative: CFrame, stats: Stats): Model
+function CannonService:Install(model: Model, relative: CFrame, stats: Stats, options: InstallOptions?): Model
 	local base = model.PrimaryPart :: BasePart
-	local cannon = buildCannon(model, base, ShipService:GetStats().CannonId, 1, relative)
+	local freeAmmo = if options then options.FreeAmmo else nil
+	local cannon = buildCannon(model, base, ShipService:GetStats().CannonId, 1, relative, freeAmmo)
 	cannon.Destroying:Once(function()
 		statsOf[cannon] = nil
 	end)
@@ -283,6 +303,18 @@ function CannonService:Vacate(cannon: Model)
 			seatOfPlayer[player] = nil
 			setJump(player, true)
 		end
+	end
+end
+
+-- Macet / pulih. Yang macet menurunkan pemakainya dan tombolnya hilang.
+function CannonService:SetDisabled(cannon: Model, disabled: boolean)
+	cannon:SetAttribute("Disabled", if disabled then true else nil)
+	if disabled then
+		CannonService:Vacate(cannon)
+	end
+	local prompt = cannon:FindFirstChild("CannonPrompt", true)
+	if prompt and prompt:IsA("ProximityPrompt") then
+		prompt.Enabled = not disabled and CannonService:IsVacant(cannon)
 	end
 end
 

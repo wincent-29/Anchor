@@ -32,6 +32,22 @@ local ShipBrain = {}
 
 export type Rect = { Inverse: CFrame, HalfX: number, HalfZ: number, CenterX: number, CenterZ: number, Reach: number }
 
+-- Kapal yang jalurnya diatur quest (EnemyShipService:SpawnStation): berlayar ke Points[1], lalu
+-- berputar mengelilingi Points sambil menembaki titik yang dipilih Goal. Tidak pernah mengejar, tidur, atau muncul lagi.
+export type Station = {
+	Points: { Vector3 },
+	Index: number, -- titik yang sedang dituju
+	Arrived: boolean, -- sudah mencapai titik pertamanya
+	Since: number, -- os.clock() saat mulai menuju titik itu
+	Reach: number, -- titik dianggap tercapai sedekat ini (studs)
+	SailSpeed: number, -- sebelum sampai di titik pertama
+	PatrolSpeed: number,
+	Guns: { Range: number, ArcDegrees: number, Reload: number, ShotInterval: number, Shots: number },
+	Goal: (ship: Ship) -> Vector3?, -- sasaran peluru berikutnya; nil = tahan tembakan
+	Fire: (origin: Vector3, goal: Vector3) -> (),
+	OnSunk: () -> (),
+}
+
 export type Ship = {
 	Id: string,
 	Definition: EnemiesTypes.ShipEnemy,
@@ -68,6 +84,7 @@ export type Ship = {
 	Muzzles: { [number]: { Vector3 } }, -- [1] kanan, [-1] kiri; posisi lokal Hull, haluan dulu
 	Shot: number, -- peluru yang sudah lepas di salvo ini
 	Asleep: boolean,
+	Station: Station?,
 }
 
 export type Context = {
@@ -184,6 +201,7 @@ function ShipBrain.new(
 		Muzzles = ShipBrain.muzzlesOf(hull),
 		Shot = 0,
 		Asleep = true,
+		Station = nil,
 	}
 end
 
@@ -220,7 +238,7 @@ local function extraClearance(ship: Ship): number
 end
 
 local function minLayerOf(ship: Ship): number
-	return if ship.Test or ship.Wave or ship.Ally then 1 else ShipSpawn.MinLayer
+	return if ship.Test or ship.Wave or ship.Ally or ship.Station then 1 else ShipSpawn.MinLayer
 end
 
 -- Persegi daratan (beting bila ada) untuk pemeriksaan titik murah tanpa query fisika.
@@ -325,7 +343,7 @@ end
 
 local function landClear(context: Context, ship: Ship, point: Vector3, clearance: number): boolean
 	local layer = HexGrid.layerAt(point.X, point.Z, HexRadius)
-	if layer < minLayerOf(ship) or (layer > context.MaxLayer and not ship.Retreating) then
+	if layer < minLayerOf(ship) or (layer > context.MaxLayer and not ship.Retreating and not ship.Station) then
 		return false
 	end
 	return not ShipBrain.onLand(context.Rects, point, clearance + extraClearance(ship))
@@ -727,6 +745,52 @@ function ShipBrain.steer(ship: Ship, context: Context, desired: Vector3, speed: 
 
 	ship.TargetYaw = bestYaw
 	ship.TargetSpeed = bestSpeed
+end
+
+-- Tembakan kapal Station: salvo bergiliran di sisi lambung yang menghadap sasaran.
+local function fireStation(ship: Ship, station: Station, now: number)
+	if now < ship.ReloadAt then
+		return
+	end
+	local goal = station.Goal(ship)
+	if not goal then
+		return
+	end
+	local guns = station.Guns
+	local hull = ship.Hull
+	local offset = flat(goal - hull.Position)
+	local right = Flat.unit(hull.CFrame.RightVector, rightOf(forwardOf(ship.Yaw)))
+	local side = if offset:Dot(right) >= 0 then 1 else -1
+	if offset.Magnitude < 1 or offset.Magnitude > guns.Range then
+		return
+	end
+	if math.deg(math.acos(math.clamp(offset.Unit:Dot(right) * side, -1, 1))) > guns.ArcDegrees then
+		return
+	end
+	local muzzles = ship.Muzzles[side]
+	ship.Shot = math.min(ship.Shot + 1, guns.Shots)
+	local muzzle = muzzles[math.floor((ship.Shot - 1) * #muzzles / guns.Shots) + 1]
+	station.Fire(hull.CFrame:PointToWorldSpace(muzzle), goal)
+	if ship.Shot < guns.Shots then
+		ship.ReloadAt = now + guns.ShotInterval
+	else
+		ship.Shot = 0
+		ship.ReloadAt = now + guns.Reload
+	end
+end
+
+-- Satu keputusan kapal Station (pengganti think).
+function ShipBrain.patrolStation(ship: Ship, station: Station, context: Context, now: number)
+	ship.Asleep = false
+	local position = flat(ship.Hull.Position)
+	if flat(station.Points[station.Index] - position).Magnitude <= station.Reach then
+		station.Index = station.Index % #station.Points + 1
+		station.Since = now
+		station.Arrived = true
+	end
+	local speed = if station.Arrived then station.PatrolSpeed else station.SailSpeed
+	ShipBrain.steer(ship, context, flat(station.Points[station.Index] - position), speed)
+	fireStation(ship, station, now)
 end
 
 -- Satu keputusan AI kapal musuh.

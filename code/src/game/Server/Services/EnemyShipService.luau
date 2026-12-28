@@ -2,6 +2,7 @@
 -- EnemyShipService: kapal musuh di laut (kelas per layer: ShipSpawn.ClassWeights). Satu loop Heartbeat untuk semua kapal; keputusan & gerak ada
 -- di Enemies/ShipBrain. Muncul di sel laut kosong begitu layernya terbuka (layer >= MinLayer; peluang & batas per
 -- layer di Config.Enemies.ShipSpawn) dan tidak pernah masuk layer terkunci. API: SpawnNear(position, shipId?): boolean (alat uji, aktif di layer mana pun), Clear().
+-- Kapal quest pulau: SpawnStation, MoveShip, Remove (tidak dihitung Roaming / wave, tidak pernah muncul lagi).
 -- Kapal Aggressive Wave: IsOpenSea, SpawnRaider, CountChasing, Remove (dipakai AggressiveWaveService).
 -- Kontrak: Model di Workspace.World.Enemies, Tag "EnemyShip", PrimaryPart "Hull", Attribute EnemyId/DisplayName/
 -- Health/MaxHealth. Terdaftar di CombatService (Team "Enemy", DamageStat "ShipDamage"). Mati -> Gold, tenggelam
@@ -145,13 +146,17 @@ local function die(ship: ShipBrain.Ship, attacker: Player?, byCrewAi: boolean?)
 	ships[ship.Model] = nil
 	ship.Model:SetAttribute("Health", 0)
 	EnemyRewardService:Defeated(ship.Definition.DisplayName, ship.Definition.Gold, attacker, byCrewAi)
-	if not ship.Test and not ship.Wave then
+	if not ship.Test and not ship.Wave and not ship.Station then
 		table.insert(pending, { At = os.clock() + ShipSpawn.RespawnSeconds, Home = ship.Home, ShipId = ship.Id })
 	end
 	sink(ship, generation)
+	local station = ship.Station
+	if station then
+		Safe.call("EnemyShipSunk", station.OnSunk)
+	end
 end
 
-type SpawnOptions = { Test: boolean?, Wave: boolean?, ShipId: string?, MaxHealth: number? }
+type SpawnOptions = { Test: boolean?, Wave: boolean?, ShipId: string?, MaxHealth: number?, Station: ShipBrain.Station? }
 
 local function spawnShip(position: Vector3, yaw: number, options: SpawnOptions): ShipBrain.Ship
 	local shipId = options.ShipId or ShipSpawn.ShipId
@@ -170,6 +175,7 @@ local function spawnShip(position: Vector3, yaw: number, options: SpawnOptions):
 	ship.HullDamage = ShipHullDamage.new(model, hull, maxHealth)
 	ship.Test = options.Test == true
 	ship.Wave = options.Wave == true
+	ship.Station = options.Station
 	ships[model] = ship
 
 	CombatService:Register(model, {
@@ -252,7 +258,7 @@ end
 local function syncLayers()
 	local unlocked = maxLayer()
 	for model, ship in ships do
-		if layerOf(ship.Home) > unlocked then
+		if layerOf(ship.Home) > unlocked and not ship.Station then
 			ships[model] = nil
 			CombatService:Unregister(model)
 			model:Destroy()
@@ -276,12 +282,12 @@ local function syncLayers()
 end
 
 -- Tidak menindih kapal musuh, kapal pemain, maupun kapal sekutu.
-local function roomyAt(point: Vector3, shipId: string?): boolean
+local function roomyAt(point: Vector3, shipId: string?, ignore: ShipBrain.Ship?): boolean
 	local definition = shipId and EnemiesConfig.Ships[shipId]
 	local reach = ShipSpawn.AvoidShipRadius + (definition and definition.ExtraClearance or 0)
 	for _, ship in ships do
 		local distance = flat(ship.Hull.Position - point).Magnitude
-		if distance < reach + (ship.Definition.ExtraClearance or 0) then
+		if ship ~= ignore and distance < reach + (ship.Definition.ExtraClearance or 0) then
 			return false
 		end
 	end
@@ -329,6 +335,48 @@ function EnemyShipService:SpawnRaider(
 	return spawnShip(position, math.atan2(away.X, away.Z), { Wave = true, ShipId = shipId, MaxHealth = maxHealth })
 end
 
+-- ===== Kapal quest pulau =====
+
+-- Kapal ber-Station di titik pertama dari `candidates` yang bebas daratan & kapal lain (layer terkunci boleh). HP belum
+-- dikali jumlah kru. nil bila semua titik terisi; pemanggil mencoba lagi nanti.
+function EnemyShipService:SpawnStation(
+	shipId: string,
+	candidates: { Vector3 },
+	health: number,
+	station: ShipBrain.Station
+): ShipBrain.Ship?
+	local definition = EnemiesConfig.Ships[shipId]
+	local clearance = ShipSpawn.LandClearance + (definition.ExtraClearance or 0)
+	for _, candidate in candidates do
+		local point = flat(candidate)
+		if not ShipBrain.onLand(getRects(), point, clearance) and roomyAt(point, shipId) then
+			local away = point - flat(station.Points[1])
+			local maxHealth =
+				math.round(health * CrewScaling.enemyHealth(GameSessionService:GetCrewSize(), Config.CrewScaling))
+			return spawnShip(
+				point,
+				math.atan2(away.X, away.Z),
+				{ ShipId = shipId, MaxHealth = maxHealth, Station = station }
+			)
+		end
+	end
+	return nil
+end
+
+-- Pindahkan kapal yang tersangkut. false bila titiknya sedang terisi.
+function EnemyShipService:MoveShip(ship: ShipBrain.Ship, position: Vector3, yaw: number): boolean
+	if ship.Dead or not roomyAt(flat(position), ship.Id, ship) then
+		return false
+	end
+	local height = WorldConfig.SeaLevel + Config.Ships.Physics.FloatOffset
+	ship.Yaw, ship.TargetYaw, ship.Speed = yaw, yaw, 0
+	ship.BumpVelocity, ship.SepVelocity = Vector3.zero, Vector3.zero
+	ship.Model:PivotTo(CFrame.new(position.X, height, position.Z) * CFrame.Angles(0, yaw, 0))
+	ship.Hull.AssemblyLinearVelocity = Vector3.zero
+	ship.Hull.AssemblyAngularVelocity = Vector3.zero
+	return true
+end
+
 -- Kapal Roaming yang sedang mengejar kru.
 function EnemyShipService:CountChasing(): number
 	local count = 0
@@ -352,7 +400,7 @@ end
 function EnemyShipService:Repopulate()
 	populateBatch += 1
 	for _, ship in table.clone(ships) do
-		if not ship.Wave then
+		if not ship.Wave and not ship.Station then
 			EnemyShipService:Remove(ship)
 		end
 	end
@@ -374,7 +422,8 @@ end
 
 -- Kapal ini sudah memulai pertarungan (atau sedang diburu armada kru).
 function EnemyShipService:IsHostile(ship: ShipBrain.Ship): boolean
-	return not ship.Retreating and (ship.Wave or ship.Chasing or ship.Hunted or ship.Health < ship.MaxHealth)
+	return not ship.Retreating
+		and (ship.Wave or ship.Station ~= nil or ship.Chasing or ship.Hunted or ship.Health < ship.MaxHealth)
 end
 
 -- Hull kapal musuh yang sedang menyerang: kapal wave, yang mengejar, atau yang sudah rusak. Kapal lain dibiarkan
@@ -422,8 +471,10 @@ local function stepShip(ship: ShipBrain.Ship, context: ShipBrain.Context, frozen
 		ship.Target = ShipTargets.pick(ship, context.Ships, context.Opponents)
 		local hull = ship.Target
 		local far = hull == nil or flat(hull.Position - ship.Hull.Position).Magnitude > ShipSpawn.ActiveDistance
-		if frozen or (far and not ship.Wave) then
+		if frozen or (far and not ship.Wave and not ship.Station) then
 			ShipBrain.sleep(ship)
+		elseif ship.Station then
+			ShipBrain.patrolStation(ship, ship.Station, context, now)
 		else
 			ShipBrain.think(ship, context, now)
 		end

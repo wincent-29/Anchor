@@ -28,6 +28,7 @@ export type Shot = {
 	Team: CombatService.Team,
 	Shooter: Player?,
 	ByCrewAi: boolean?, -- ditembakkan kru AI (musuh yang tenggelam tetap memberi Gold)
+	OnImpact: ((position: Vector3, surface: string) -> ())?, -- dipanggil sekali saat peluru berhenti (quest)
 }
 
 type Ball = {
@@ -49,6 +50,10 @@ end
 local function finish(ball: Ball, position: Vector3, surface: string)
 	balls[ball.Id] = nil
 	broadcast({ Type = "CannonballHit", Id = ball.Id, Position = position, Surface = surface })
+	local onImpact = ball.Shot.OnImpact
+	if onImpact then
+		Safe.call("CannonballImpact", onImpact, position, surface)
+	end
 end
 
 local function paramsFor(team: CombatService.Team): RaycastParams

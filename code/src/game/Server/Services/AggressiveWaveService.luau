@@ -7,6 +7,7 @@
 -- * Selesai bila semua kapal wave kalah, kapal pemain tenggelam, atau waktunya habis (wave mundur).
 -- Kontrak: Attribute Workspace "WavePhase" (Safe/Rolling/Incoming/Active), "WaveShips" (kapal wave tersisa),
 --   "WaveHitsFortress". Pesan: GameNotify { Type = "Wave", Event = "Omen" | "Defeated" | "Retreated" }.
+-- * Quest pulau bisa menahan undian: Hold(kunci, true/false); wave yang sudah berjalan tidak terpengaruh.
 -- Studio: Attribute Workspace "DevWaveTimer" untuk panel developer.
 
 local Players = game:GetService("Players")
@@ -44,6 +45,7 @@ local phase: Phase = "Safe"
 local phaseEnds = 0 -- os.clock(); tidak dipakai di fase Rolling (jadwalnya di roll)
 local omenShown = false
 local raiders: { ShipBrain.Ship } = {}
+local holds: { [any]: boolean } = {} -- quest yang sedang menahan undian
 
 local flat = Flat.vector
 
@@ -188,7 +190,7 @@ end
 -- ===== Tiap fase =====
 
 local function canRoll(hull: BasePart): boolean
-	return layerOf(hull) >= WaveConfig.MinLayer and crewAboard(hull)
+	return next(holds) == nil and layerOf(hull) >= WaveConfig.MinLayer and crewAboard(hull)
 end
 
 local function stepRolling(hull: BasePart)
@@ -286,6 +288,11 @@ function AggressiveWaveService:Start()
 		Safe.call("Wave", step)
 		task.wait(WaveConfig.UpdateInterval)
 	end
+end
+
+-- Tahan undian wave selama pertempuran quest. `key` bebas (mis. ctx quest); wajib dilepas lagi.
+function AggressiveWaveService:Hold(key: any, held: boolean)
+	holds[key] = if held then true else nil
 end
 
 -- ===== Alat uji (DevService) =====

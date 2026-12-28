@@ -204,7 +204,11 @@ return {
 				Hud = { "TopBar", "MapHud", "ShipWheelHud", "QuestHud", "QuestMarkerHud" },
 				Inputs = { "ToggleMap", "ShipWheel" },
 			},
-			Cannon = { Seat = "CannonSeat", Hud = {}, Inputs = { "UseTool", "LeaveCannon" } },
+			Cannon = {
+				Seat = "CannonSeat",
+				Hud = { "QuestHud", "QuestMarkerHud" },
+				Inputs = { "UseTool", "LeaveCannon" },
+			},
 			Repair = { Prompt = "RepairPrompt", Hud = {}, Inputs = {} },
 			Revive = { Prompt = "RevivePrompt", Hud = {}, Inputs = {} },
 			Downed = { Life = true, Hud = {}, Inputs = {} },

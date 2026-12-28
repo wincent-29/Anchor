@@ -38,6 +38,7 @@ local HudConfig = CannonConfig.Hud
 local TimingConfig = CannonConfig.Timing
 local SeaLevel = Config.World.SeaLevel
 local AMMO_ATTRIBUTE = "Bag_Cannonball"
+local FREE_AMMO_TEXT = "Free ammo"
 
 local READY_COLOR = Color3.fromRGB(255, 220, 110)
 local REST_COLOR = Color3.fromRGB(150, 150, 150)
@@ -139,6 +140,12 @@ local function overGuiButton(): boolean
 	return false
 end
 
+-- Meriam rebutan quest (Attribute FreeAmmo) tidak memakan Cannonball.
+local function hasAmmo(cannonModel: Instance?): boolean
+	return (cannonModel ~= nil and cannonModel:GetAttribute("FreeAmmo") == true)
+		or ((localPlayer:GetAttribute(AMMO_ATTRIBUTE) or 0) :: number) >= CannonConfig.AmmoPerShot
+end
+
 -- ===== UI =====
 
 local function bindHud()
@@ -217,8 +224,9 @@ end
 
 local function renderHud(reloading: boolean)
 	local ammo = (localPlayer:GetAttribute(AMMO_ATTRIBUTE) or 0) :: number
-	ammoLabel.Text = Text.Cannon.Ammo:format(ammo)
-	local empty = ammo < CannonConfig.AmmoPerShot
+	local free = cannon ~= nil and cannon:GetAttribute("FreeAmmo") == true
+	ammoLabel.Text = if free then FREE_AMMO_TEXT else Text.Cannon.Ammo:format(ammo)
+	local empty = not hasAmmo(cannon)
 	local resting = reloading or empty
 	local dim = if resting then 0.55 else 0
 	track.BackgroundTransparency = dim
@@ -419,7 +427,7 @@ local function tryFire()
 	if now < ready then
 		return
 	end
-	if ((localPlayer:GetAttribute(AMMO_ATTRIBUTE) or 0) :: number) < CannonConfig.AmmoPerShot then
+	if not hasAmmo(cannon) then
 		Feed.push(Text.Errors.NoCannonball)
 		return
 	end
@@ -487,8 +495,7 @@ end
 local function renderPrompt(cannonModel: Instance)
 	local prompt = cannonModel:FindFirstChild("CannonPrompt", true)
 	if prompt and prompt:IsA("ProximityPrompt") then
-		local ammo = (localPlayer:GetAttribute(AMMO_ATTRIBUTE) or 0) :: number
-		prompt.ActionText = if ammo >= CannonConfig.AmmoPerShot then Text.Cannon.Use else Text.Cannon.NeedsAmmo
+		prompt.ActionText = if hasAmmo(cannonModel) then Text.Cannon.Use else Text.Cannon.NeedsAmmo
 	end
 end
 

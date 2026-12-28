@@ -39,7 +39,7 @@ local Definitions: { [string]: Definition } = {
 	InventoryAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Game" } },
 	-- Umpan balik Main Game: { Type: string, ... } (Received, MapFound, Dig, ChestFound, TreasureSecured,
 	-- TreasureSold, GoodBought, GoldReceived, RepairFailed, CannonDenied, PlayerDowned, PlayerRevived, FortDenied, FortBuilt, ShipOrder,
-	-- FleetRepair).
+	-- FleetRepair, QuestBanner { Text }, QuestTell { Text }, GuardJoined { Name }).
 	GameNotify = { Kind = "Event", Direction = "ServerToClient", Places = { "Game" } },
 	-- Main Game: aksi tempur (FireCannon, LeaveCannon, FireWeapon, Swing). Bentuk sama dengan InventoryAction.
 	CombatAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Game" } },

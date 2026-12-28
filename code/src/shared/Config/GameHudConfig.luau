@@ -113,6 +113,70 @@ return {
 
 	Feed = { MaxEntries = 3, Lifetime = 2.6 },
 
+	-- Quest pulau: kartu tujuan, penanda dunia, dan tulisan besar (QuestController, Ui/Quest*).
+	Quest = {
+		UpdateInterval = 0.25, -- detik; hitung mundur & jarak ke pulau
+		ApproachDistance = 350, -- kartu misi utama tampil sejauh ini dari tepi pulau (studs)
+		LeaveMargin = 25, -- kartu yang sudah tampil baru hilang sejauh ini lewat batasnya (studs)
+		IslandHeight = 250, -- lebih tinggi / rendah dari ini = bukan di pulau itu (contoh di bawah laut)
+		SideHold = 4, -- quest sampingan tampil minimal selama ini sebelum diganti quest lain (detik)
+		DoneSeconds = 4, -- lama tulisan "Complete!"
+		UrgentSeconds = 15, -- sisa waktu saat hitung mundur berganti warna
+		Colors = {
+			Main = Color3.fromRGB(255, 206, 105),
+			Side = Color3.fromRGB(125, 205, 255),
+			Done = Color3.fromRGB(140, 220, 130),
+			Urgent = Color3.fromRGB(255, 135, 70),
+			Text = Color3.new(1, 1, 1),
+			Outline = Color3.fromRGB(25, 20, 16),
+		} :: { [string]: Color3 },
+		-- PC: di bawah pesan singkat, di atas tombol Bag. HP: kanan sudah penuh (minimap, pesan, Bag, tombol aksi),
+		-- jadi di kiri, antara kru AI dan joystick.
+		Cards = {
+			Size = Vector2.new(260, 96), -- satu kartu
+			CompactSize = Vector2.new(245, 62),
+			Gap = 6,
+			Anchor = Vector2.new(1, 0),
+			Position = UDim2.new(1, -12, 0, 384),
+			CompactAnchor = Vector2.zero,
+			CompactPosition = UDim2.fromOffset(12, 148),
+			CompactScale = 0.85,
+			BackColor = Color3.fromRGB(28, 24, 22),
+			BackTransparency = 0.25,
+			SlideDistance = 60, -- piksel
+			SlideSeconds = 0.3,
+			StepPop = 1.06,
+		},
+		Marker = {
+			Size = Vector2.new(72, 64), -- piksel
+			Center = Vector2.new(36, 26), -- titik tujuan di dalam gambar
+			CompactScale = 0.85,
+			DiamondSize = 15,
+			TipSize = 9,
+			PointerRadius = 15,
+			-- Penanda berhenti di kotak ini (bagian layar dari tepi) supaya tidak menutupi HUD di pinggir.
+			Edge = { Side = 0.24, Top = 0.24, Bottom = 0.25 },
+			CompactEdge = { Side = 0.32, Top = 0.28, Bottom = 0.28 },
+			NearDistance = 12, -- memudar bila pemain sedekat ini (studs)
+			AimRadius = 26, -- memudar bila bidikan sedekat ini (piksel)
+			FadedTransparency = 0.8,
+			FadeSpeed = 12, -- makin besar makin cepat
+		},
+		-- Di bawah peringatan wave, HP Fortress, dan kabar FogHud.
+		Banner = {
+			Position = UDim2.new(0.5, 0, 0, 268),
+			CompactPosition = UDim2.new(0.5, 0, 0, 175),
+			Size = Vector2.new(620, 52),
+			CompactSize = Vector2.new(560, 46),
+			CompactScale = 0.55,
+			HoldSeconds = 4, -- termasuk muncul, sebelum memudar
+			FadeSeconds = 0.3,
+			GapSeconds = 0.25,
+			MaxQueue = 4, -- yang paling lama menunggu dibuang
+			Pop = 1.12,
+		},
+	},
+
 	-- Mode aktivitas kapal: selama aktif, HUD di SecondaryHud disembunyikan kecuali yang disebut `Hud`, panel ditutup,
 	-- prompt lain mati, dan hanya input di `Inputs` yang jalan. HP pemain, HP kapal, dan pesan selalu tampil.
 	Activity = {
@@ -128,6 +192,8 @@ return {
 			"DigHud",
 			"CrewAiHud",
 			"ShipWheelHud",
+			"QuestHud",
+			"QuestMarkerHud",
 		} :: { string },
 		AlwaysInputs = { "ToggleDevPanel" } :: { string },
 		-- Aktivitas baru = 1 entri. `Seat` = nama Seat yang diduduki; `Prompt` = nama ProximityPrompt yang ditahan;
@@ -135,14 +201,14 @@ return {
 		List = {
 			Helm = {
 				Seat = "HelmSeat",
-				Hud = { "TopBar", "MapHud", "ShipWheelHud" },
+				Hud = { "TopBar", "MapHud", "ShipWheelHud", "QuestHud", "QuestMarkerHud" },
 				Inputs = { "ToggleMap", "ShipWheel" },
 			},
 			Cannon = { Seat = "CannonSeat", Hud = {}, Inputs = { "UseTool", "LeaveCannon" } },
 			Repair = { Prompt = "RepairPrompt", Hud = {}, Inputs = {} },
 			Revive = { Prompt = "RevivePrompt", Hud = {}, Inputs = {} },
 			Downed = { Life = true, Hud = {}, Inputs = {} },
-			Push = { Prompt = "PushPrompt", Hud = { "TopBar" }, Inputs = {} },
+			Push = { Prompt = "PushPrompt", Hud = { "TopBar", "QuestHud", "QuestMarkerHud" }, Inputs = {} },
 		} :: { [string]: Activity },
 	},
 }

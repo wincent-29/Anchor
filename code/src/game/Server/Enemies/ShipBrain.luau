@@ -40,6 +40,7 @@ export type Station = {
 	Arrived: boolean, -- sudah mencapai titik pertamanya
 	Since: number, -- os.clock() saat mulai menuju titik itu
 	Reach: number, -- titik dianggap tercapai sedekat ini (studs)
+	ArriveReach: number, -- sama, untuk titik pertama: wajib lebih besar dari radius belok di SailSpeed
 	SailSpeed: number, -- sebelum sampai di titik pertama
 	PatrolSpeed: number,
 	Guns: { Range: number, ArcDegrees: number, Reload: number, ShotInterval: number, Shots: number },
@@ -783,7 +784,8 @@ end
 function ShipBrain.patrolStation(ship: Ship, station: Station, context: Context, now: number)
 	ship.Asleep = false
 	local position = flat(ship.Hull.Position)
-	if flat(station.Points[station.Index] - position).Magnitude <= station.Reach then
+	local reach = if station.Arrived then station.Reach else station.ArriveReach
+	if flat(station.Points[station.Index] - position).Magnitude <= reach then
 		station.Index = station.Index % #station.Points + 1
 		station.Since = now
 		station.Arrived = true

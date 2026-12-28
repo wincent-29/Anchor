@@ -32,6 +32,7 @@ local status: Configuration
 local sections: { any } = {} -- ShipsConfig.HullSection
 local parts: Compartments.Compartments
 local holeParts: { [number]: BasePart } = {}
+local leakHolds: { [any]: boolean } = {} -- pemilik yang sedang menahan kebocoran
 local lastHealth = 0
 local lastDamageTime = 0
 local recovering = false
@@ -246,6 +247,12 @@ end
 
 -- ===== Bocor & pemulihan =====
 
+-- Tahan kebocoran selama `held` (quest darat yang panjang, supaya kapal tidak tenggelam sendiri saat ditinggal).
+-- Lubangnya tetap ada dan bocor lagi setelah dilepas. `key` = pemilik; boleh lebih dari satu.
+function HullService:HoldLeaks(key: any, held: boolean)
+	leakHolds[key] = if held then true else nil
+end
+
 local function tick(dt: number)
 	local health, maxHealth = ShipService:GetHealth()
 	if health < lastHealth - EPSILON then
@@ -256,7 +263,7 @@ local function tick(dt: number)
 	if levels > 0 then
 		recovering = false
 		lastDamageTime = os.clock()
-		if changeHealth(-(levels * HullConfig.LeakPerLevel * dt)) then
+		if next(leakHolds) == nil and changeHealth(-(levels * HullConfig.LeakPerLevel * dt)) then
 			HullService:RepairAll()
 		end
 	else

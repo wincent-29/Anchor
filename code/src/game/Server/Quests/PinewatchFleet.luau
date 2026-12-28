@@ -145,6 +145,7 @@ function PinewatchFleet.new(
 			Arrived = false,
 			Since = os.clock(),
 			Reach = config.Reach,
+			ArriveReach = config.ArriveReach,
 			SailSpeed = config.SailSpeed,
 			PatrolSpeed = config.PatrolSpeed,
 			Guns = config.Guns,

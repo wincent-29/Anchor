@@ -168,6 +168,7 @@ return {
 		},
 		RetryDelay = 5,
 		Reach = 38,
+		ArriveReach = 115, -- radius belok saat datang = SailSpeed / TurnSpeed (±96); lebih kecil = kapal berputar-putar
 		SailSpeed = 25,
 		PatrolSpeed = 11,
 		Guns = { Range = 330, ArcDegrees = 62, Reload = 8, ShotInterval = 0.45, Shots = 4 },

@@ -2,6 +2,11 @@
 -- Danau & pintu air Floodgate Valley (World/Floodgates). Semua angka *(AI)*, belum dinilai user.
 
 return {
+	Text = {
+		Gate = { Action = "Open Floodgate", Object = "Floodgate" },
+		Sluice = { Action = "Open Sluice", Object = "Inner Sluice" },
+		Lift = { Action = "Use Lift", Object = "Cargo Lift" },
+	},
 	WaterTransparency = 0.3,
 	GateHold = 1.5, -- detik menahan tombol
 	SluiceHold = 1,
@@ -31,8 +36,11 @@ return {
 	},
 	RowDrainTime = 10, -- satu sisi desa sampai kering (detik)
 	SquareDrainTime = 14, -- alun-alun
+	FastDrainTime = 1, -- saat langkahnya dilewati dari panel DEV
+	SquareFloor = 2, -- tinggi lantai alun-alun dari permukaan tanah pulau (studs)
 	DrainBelowFloor = 1.5, -- muka air berhenti sejauh ini di bawah lantai (studs)
 	DrownDepth = 3, -- badan sedalam ini di bawah muka air = dikembalikan ke tepi (studs)
+	LakeDepth = 45, -- lebih dalam dari ini = bukan di danau, melainkan di bawah pulau (studs)
 	CheckInterval = 0.2, -- detik
 	RescueLift = 3, -- tinggi muncul di atas tempat aman (studs)
 }

@@ -1,30 +1,26 @@
 --!strict
 -- Lift katrol Floodgate Valley: papan angkut naik turun di sisi dinding, batu pemberatnya bergerak berlawanan arah.
---   local start = CargoLifts.install(model, layout, top, plan.Places, "West", -1) ; start() setelah petaknya kering.
+--   local start = CargoLifts.install(ctx, "West", -1) ; ctx = Quests/QuestContext. start() setelah petaknya kering.
+--   Quest diulang = papan & pemberat kembali ke letak awal, tombolnya mati lagi.
 -- Balok kontrak di Plan: LiftCar, LiftWeight, LiftFrame berlabel "Cargo Lift"; titik Places: <Sisi>LiftTop, <Sisi>LiftBottom.
 -- Bila modelnya terpasang, mesh LiftCar<Sisi> & LiftWeight<Sisi> ikut bergerak. Talinya dibuat di sini karena panjangnya berubah.
 -- Dua tombol (atas & bawah), keduanya terjangkau dari papan: papan ada di sini -> berangkat, papan di seberang -> dipanggil.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
-local Interaction = require(script.Parent.Parent.Interaction)
+local QuestContext = require(script.Parent.Parent.Quests.QuestContext)
 
 local LiftConfig = Config.Floodgates.Lift
-local TEXT = { Object = "Cargo Lift", Action = "Use Lift" }
+local TEXT = Config.Floodgates.Text.Lift
+local PROMPT_HEIGHT = Vector3.new(0, 3, 0)
 
 local CargoLifts = {}
 
-local function find(layout: Instance, top: CFrame, name: string, side: number): BasePart?
-	for _, part in layout:GetChildren() do
-		if
-			part.Name == name
-			and part:IsA("BasePart")
-			and math.sign(top:PointToObjectSpace(part.Position).X) == side
-		then
+local function find(ctx: QuestContext.Context, name: string, side: number): BasePart?
+	for _, part in ctx:Blocks(name) do
+		if math.sign(ctx.Top:PointToObjectSpace(part.Position).X) == side then
 			return part
 		end
 	end
@@ -37,16 +33,10 @@ local function ropeShape(top: CFrame, x: number, z: number, high: number, low: n
 	return Vector3.new(width, high - low, width), top * CFrame.new(x, (high + low) / 2, z)
 end
 
-function CargoLifts.install(
-	model: Model,
-	layout: Instance,
-	top: CFrame,
-	places: { [string]: any },
-	sideName: string,
-	side: number
-): () -> ()
-	local car = find(layout, top, "LiftCar", side)
-	local weight = find(layout, top, "LiftWeight", side)
+function CargoLifts.install(ctx: QuestContext.Context, sideName: string, side: number): () -> ()
+	local top = ctx.Top
+	local places = ctx.Plan.Places
+	local car, weight = find(ctx, "LiftCar", side), find(ctx, "LiftWeight", side)
 	local upper, lower = places[`{sideName}LiftTop`], places[`{sideName}LiftBottom`]
 	if not car or not weight or not upper or not lower then
 		return function() end
@@ -57,12 +47,10 @@ function CargoLifts.install(
 	local travel = carAt.Y - car.Size.Y / 2 - (lower.Position.Y + LiftConfig.FloorGap)
 	-- Ujung atas tali: lengan derek di atas papan.
 	local beamHeight = carAt.Y
-	for _, part in layout:GetChildren() do
-		if part.Name == "LiftFrame" and part:IsA("BasePart") then
-			local at = top:PointToObjectSpace(part.Position)
-			if math.sign(at.X) == side then
-				beamHeight = math.max(beamHeight, at.Y)
-			end
+	for _, part in ctx:Blocks("LiftFrame") do
+		local at = top:PointToObjectSpace(part.Position)
+		if math.sign(at.X) == side then
+			beamHeight = math.max(beamHeight, at.Y)
 		end
 	end
 
@@ -74,7 +62,7 @@ function CargoLifts.install(
 		part.Material = Enum.Material.Fabric
 		part.Color = LiftConfig.RopeColor
 		part.Size, part.CFrame = ropeShape(top, at.X, at.Z, beamHeight, at.Y)
-		part.Parent = model
+		part.Parent = ctx:Folder()
 		return part
 	end
 	-- Titik ikat tali terhadap pusat balok papan & pemberat.
@@ -86,13 +74,9 @@ function CargoLifts.install(
 	-- Benda yang ikut bergerak -> letak awalnya (papan di atas, pemberat di bawah).
 	local home: { [BasePart]: CFrame } = { [car] = car.CFrame, [weight] = weight.CFrame }
 	local direction: { [BasePart]: number } = { [car] = -1, [weight] = 1 }
-	local visual = model:FindFirstChild("Model")
 	for name, sign in { LiftCar = -1, LiftWeight = 1 } do
-		local prefix = `{name}{sideName}_`
-		for _, part in if visual then visual:GetChildren() else {} do
-			if part:IsA("BasePart") and part.Name:sub(1, #prefix) == prefix then
-				home[part], direction[part] = part.CFrame, sign
-			end
+		for _, part in ctx:Meshes(name .. sideName) do
+			home[part], direction[part] = part.CFrame, sign
 		end
 	end
 
@@ -117,21 +101,16 @@ function CargoLifts.install(
 
 	local down = false
 	local moving = false
-	local function send()
-		if moving then
-			return
-		end
-		moving = true
+	local function trip()
 		task.wait(LiftConfig.BoardDelay)
-		while not down and model.Parent and occupiedBelow() do
+		while not down and occupiedBelow() do
 			task.wait(LiftConfig.ClearCheck)
 		end
 		down = not down
 		local drop = if down then travel else 0
 		local info = TweenInfo.new(travel / LiftConfig.Speed, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
 		for part, start in home do
-			local shift = Vector3.new(0, direction[part] * drop, 0)
-			TweenService:Create(part, info, { CFrame = start + shift }):Play()
+			ctx:Tween(part, info, { CFrame = start + Vector3.new(0, direction[part] * drop, 0) })
 		end
 		for part, at in
 			{
@@ -140,34 +119,28 @@ function CargoLifts.install(
 			}
 		do
 			local size, frame = ropeShape(top, at.X, at.Z, beamHeight, at.Y)
-			TweenService:Create(part, info, { Size = size, CFrame = frame }):Play()
+			ctx:Tween(part, info, { Size = size, CFrame = frame })
 		end
 		task.wait(info.Time)
 		moving = false
 	end
+	-- Lewat ctx:Spawn: perjalanan yang sedang berlangsung ikut berhenti saat quest diulang.
+	local function send()
+		if not moving then
+			moving = true
+			ctx:Spawn(trip)
+		end
+	end
 
 	local prompts = {}
 	for _, spot in { upper, lower } do
-		local anchor = Instance.new("Part")
-		anchor.Name = "LiftPrompt"
-		anchor.Anchored = true
-		anchor.CanCollide, anchor.CanQuery, anchor.CanTouch = false, false, false
-		anchor.Transparency = 1
-		anchor.Size = Vector3.one
-		anchor.CFrame = top * CFrame.new(spot.Position + Vector3.new(0, 3, 0))
-		anchor.Parent = model
-		local prompt = Prompts.create(anchor, {
-			Name = "LiftPrompt",
-			ActionText = TEXT.Action,
-			ObjectText = TEXT.Object,
-			HoldDuration = LiftConfig.Hold,
-			MaxActivationDistance = LiftConfig.PromptDistance,
-			Enabled = false,
-		}, function(player)
-			if Interaction.canUse(player, anchor.Position, LiftConfig.PromptDistance) then
-				send()
-			end
-		end)
+		local prompt = ctx:Prompt(ctx:At(spot.Position + PROMPT_HEIGHT), {
+			Action = TEXT.Action,
+			Object = TEXT.Object,
+			Hold = LiftConfig.Hold,
+			Distance = LiftConfig.PromptDistance,
+		}, send)
+		prompt.Enabled = false
 		table.insert(prompts, prompt)
 	end
 	return function()

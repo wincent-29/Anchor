@@ -49,6 +49,18 @@ return {
 		NameHexSize = 230, -- piksel: nama pulau muncul saat tinggi 1 grid mencapai ini
 	},
 
+	-- Aura tool di Hotbar (Ui/TierAura). Angka = transparansi (0 pekat, 1 hilang) saat redup & saat terang;
+	-- Slot = pendar di luar slot, Shape = pendar mengikuti bentuk tool. Warnanya ToolsConfig.TierColors.
+	TierAura = {
+		PulseSeconds = 2.4,
+		Tiers = {
+			[1] = { Slot = { Rest = 1, Peak = 0.75 }, Shape = { Rest = 0.6, Peak = 0.4 } },
+			[2] = { Slot = { Rest = 0.55, Peak = 0.2 }, Shape = { Rest = 0.6, Peak = 0.3 } },
+			[3] = { Slot = { Rest = 0.4, Peak = 0.05 }, Shape = { Rest = 0.6, Peak = 0.25 } },
+			[4] = { Slot = { Rest = 0.2, Peak = 0 }, Shape = { Rest = 0.45, Peak = 0.1 } },
+		} :: { [number]: { Slot: { Rest: number, Peak: number }, Shape: { Rest: number, Peak: number } } },
+	},
+
 	-- HP pemain di kiri bawah.
 	PlayerHealth = {
 		LowRatio = 0.3, -- di bawah ini bar berdenyut

@@ -2,7 +2,7 @@
 -- Hotbar di tengah bawah layar + tombol Backpack di kanan bawah.
 -- Data dari Attribute Player (HotbarService). Isi Backpack ditangani InventoryPanelController.
 -- Kontrak UI: ScreenGui "InventoryHud" > Frame "Hotbar" & "ExtraSlots" (diisi salinan "SlotTemplate": Frame "Empty",
---   "Filled" (ImageLabel "Icon", Frame "Tier" > UIStroke "Rarity", TextLabel "Ammo", "Upgrades"), "Held", "Key");
+--   "Filled" (ImageLabel "Icon", "Aura", Frame "Glow" > "Shape", TextLabel "Ammo", "Upgrades"), "Held", "Key");
 --   ImageButton "BagButton" (Frame "Count").
 
 local Players = game:GetService("Players")
@@ -21,6 +21,7 @@ local Text = require(script.Parent.Parent.Text)
 local Feed = require(script.Parent.Parent.Ui.Feed)
 local Hud = require(script.Parent.Parent.Ui.Hud)
 local Icons = require(script.Parent.Parent.Ui.Icons)
+local TierAura = require(script.Parent.Parent.Ui.TierAura)
 
 local ResourcesConfig = Config.Resources
 local ToolsConfig = Config.Tools
@@ -72,8 +73,8 @@ local function renderSlot(index: number, button: any, equipped: boolean, carryin
 	end
 	filled.Icon.Image = Icons.image(tool.Kind)
 	filled.Icon.ImageTransparency = if carrying then CARRYING_TRANSPARENCY else 0
-	-- Bingkai berwarna = tier (kekuatan), +N kecil di pojok atas = jumlah upgrade.
-	filled.Tier.Rarity.Color = ToolsConfig.TierColors[tool.Tier]
+	-- Warna aura = tier (kekuatan), +N kecil di pojok atas = jumlah upgrade.
+	TierAura.show(filled, tool.Kind, tool.Tier, carrying)
 	filled.Upgrades.Text = if tool.Upgrades > 0 then Text.ToolUpgrades:format(tool.Upgrades) else ""
 	-- Senjata api menampilkan sisa amunisi di pojok bawah; merah bila habis.
 	local ranged = tool.Ranged

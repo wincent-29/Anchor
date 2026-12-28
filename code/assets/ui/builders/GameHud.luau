@@ -1,5 +1,6 @@
 --!nocheck
--- Perakit seluruh HUD Main Game di StarterGui (Style C, Figma "Main Game HUD"). Jalankan di Studio mode Edit (command
+-- Perakit seluruh HUD Main Game di StarterGui (Figma "Main Game HUD"): kertas bertepi terbakar & kayu tua dari
+-- assets/ui/renders/frame_kit.py. Warna emas hanya untuk barang berharga (Gold, Tier 4), bukan hiasan. Jalankan di Studio mode Edit (command
 -- bar / MCP execute_luau); hasilnya objek nyata yang tersimpan di place. Menjalankan ulang = rakit ulang.
 -- Nama objek = kontrak yang dibaca src/game/Client. Angka = piksel di layar acuan 1280x720; Ui/Hud yang menskalakan.
 -- Attribute yang dibaca Ui/Hud:
@@ -13,25 +14,26 @@ local function asset(id)
 	return "rbxassetid://" .. id
 end
 local IMG = {
-	Panel = asset("101124266439118"),
-	Plaque = asset("114119666748192"),
-	Currency = asset("136106546767598"),
-	Medallion = asset("100721974108823"),
-	Row = asset("137926001787916"),
-	RedWide = asset("121896916241581"),
-	Red = asset("70606885133340"),
-	Wood = asset("95165066650918"),
-	SquareWood = asset("73813227227315"),
+	Panel = asset("138569979275960"),
+	Plaque = asset("77449558051351"),
+	Currency = asset("100230175507227"),
+	Medallion = asset("129785343273664"),
+	Row = asset("123326295665765"),
+	RedWide = asset("106914505874067"),
+	Red = asset("127854176708013"),
+	Wood = asset("86903001043041"),
+	SquareWood = asset("136459737288529"),
 	Card = asset("82079903472045"),
 	CardSelected = asset("122565389811749"),
 	SlotEmpty = asset("117990936179376"),
+	SlotAura = asset("122396444663568"),
 	Bag = asset("93936029184804"),
 	Wheel = asset("127072317080932"),
 	WheelRim = asset("101276577693755"),
-	Cutlass = asset("72060097193872"),
+	Cutlass = asset("87057475756073"),
 	Food = asset("101653651176269"),
 	Cannonball = asset("79400461345609"),
-	Gold = asset("73967219864291"),
+	Gold = asset("116807747227425"),
 	Compass = asset("82050341537578"),
 	CrossedCannons = asset("118420592391421"),
 	SlashDash = asset("76785326381897"),
@@ -56,7 +58,8 @@ local function hex(value)
 end
 local MAROON, BROWN, DARK, CREAM = hex("731f14"), hex("5a3a1a"), hex("2b1a0d"), hex("fff3d6")
 local GOLD, RED, GREEN, TRACK = hex("d8a23c"), hex("b5342b"), hex("6fa544"), hex("3a2617")
-local ICON, ICON_GOLD = hex("42281a"), hex("a9741c") -- warna ikon di atas perkamen
+local ICON, WHITE = hex("42281a"), Color3.new(1, 1, 1) -- siluet di atas perkamen; gambar berwarna
+local OLD_WOOD = hex("4a3122")
 local SERIF = "rbxasset://fonts/families/Merriweather.json"
 local SANS = "rbxasset://fonts/families/Montserrat.json"
 local FONTS = {
@@ -129,9 +132,9 @@ end
 
 local SLICES = {
 	[IMG.Row] = { Rect.new(40, 40, 680, 120), 0.4 },
-	[IMG.Currency] = { Rect.new(52, 44, 502, 132), 0.42 },
-	[IMG.RedWide] = { Rect.new(40, 40, 600, 136), 0.4 },
-	[IMG.Panel] = { Rect.new(52, 52, 526, 580), 0.5 },
+	[IMG.Currency] = { Rect.new(52, 43, 748, 77), 0.42 },
+	[IMG.RedWide] = { Rect.new(40, 40, 680, 110), 0.4 },
+	[IMG.Panel] = { Rect.new(56, 56, 944, 704), 0.5 },
 }
 local function slice(name, parent, id, props)
 	local info = SLICES[id]
@@ -195,7 +198,7 @@ local function keyCap(parent, key, x, y, size)
 		ZIndex = 5,
 	})
 	corner(cap, UDim.new(0, 5))
-	border(cap, GOLD, 1.5)
+	border(cap, BROWN, 1.5)
 	text("KeyLabel", cap, key, 0, 0, size, size, math.round(size * 0.58), "Number", CREAM)
 	cap:SetAttribute("KeyCap", true)
 	return cap
@@ -257,8 +260,7 @@ local function closeButton(parent, compactOffset)
 end
 
 local function plaque(name, parent, value, x, y, w, h, size, compact)
-	local object =
-		image(name, parent, IMG.Plaque, x, y, w, h, { ImageColor3 = Color3.fromRGB(205, 188, 172), ZIndex = 4 })
+	local object = image(name, parent, IMG.Plaque, x, y, w, h, { ZIndex = 4 })
 	text("Label", object, value, 0, 0, 0, 0, size, "Title", CREAM, {
 		Position = UDim2.fromScale(0.12, 0.14),
 		Size = UDim2.fromScale(0.76, 0.66),
@@ -321,7 +323,7 @@ end
 local function redRound(name, parent, label, iconId, size, textSize)
 	local object = new("ImageButton", name, parent, { Size = offset(size, size), AutoButtonColor = false })
 	disc("Edge", object, 0, 0, size, size, DARK, 1)
-	disc("Gold", object, 2, 2, size - 4, size - 4, GOLD, 1)
+	disc("Rim", object, 2, 2, size - 4, size - 4, OLD_WOOD, 1)
 	local face = disc("Face", object, 6, 6, size - 12, size - 12, hex("96231c"), 1)
 	border(face, DARK, 1.5)
 	icon("Icon", object, iconId, size * 0.27, size * 0.1, size * 0.46, { ZIndex = 2, ImageColor3 = CREAM })
@@ -343,12 +345,12 @@ do
 	slice("Art", container, IMG.Currency)
 	icon("CrewIcon", container, IMG.CrewHat, 24, 9, 36)
 	text("Crew", container, "1/4", 66, 14, 52, 26, 18, "Number", DARK, { TextXAlignment = LEFT })
-	icon("GoldIcon", container, IMG.Gold, 134, 11, 32, { ImageColor3 = ICON_GOLD })
+	icon("GoldIcon", container, IMG.Gold, 134, 11, 32, { ImageColor3 = WHITE })
 	text("Gold", container, "0", 172, 14, 74, 26, 18, "Number", DARK, { TextXAlignment = LEFT, Fit = true })
 	icon("ShipIcon", container, IMG.Ship, 260, 10, 34)
 	text("Ship", container, "0 kn", 298, 14, 88, 26, 16, "Number", DARK, { TextXAlignment = LEFT, Fit = true })
 	for _, x in { 120, 250 } do
-		frame("Divider", container, x, 15, 2, 24, { BackgroundColor3 = hex("c79a4a"), BackgroundTransparency = 0 })
+		frame("Divider", container, x, 15, 2, 24, { BackgroundColor3 = hex("a98f68"), BackgroundTransparency = 0 })
 	end
 	root(
 		text("Warning", gui, "", 0, 0, 520, 26, 17, "Serif", hex("ffd98a"), { Stroke = 2.5, Fit = true }),
@@ -499,7 +501,7 @@ do
 	local ring = frame("Ring", ship, 4, 0, 80, 80)
 	disc("Back", ring, 0, 0, 80, 80, DARK, 1)
 	local center = disc("Center", ring, 13, 13, 54, 54, hex("f5e5c2"), 4)
-	border(center, GOLD, 2.5)
+	border(center, BROWN, 2.5)
 	icon("Icon", center, IMG.Ship, 5, 5, 44)
 	text("Amount", ship, "", 0, 82, 88, 22, 18, "Number", CREAM, { Stroke = 3 })
 	local leaks = image("Leaks", ship, IMG.Red, 0, 106, 88, 26, { Visible = false })
@@ -552,7 +554,7 @@ do
 	local fortress = frame("Fortress", gui, 0, 0, 382, 40, { Visible = false })
 	root(fortress, udim(0.5, 0, 0, 108), TOP, { CompactPosition = udim(0.5, 0, 0, 80), CompactScale = 0.7 })
 	icon("Icon", fortress, IMG.FortTower, 0, 0, 40, { ZIndex = 4 })
-	bar("Bar", fortress, 44, 9, 330, 22, GOLD)
+	bar("Bar", fortress, 44, 9, 330, 22, GREEN)
 	text("Amount", fortress, "", 44, 9, 330, 22, 14, "Number", CREAM, { Stroke = 2.5 })
 	table.insert(screens, gui)
 end
@@ -620,10 +622,11 @@ do
 	image("Art", empty, IMG.SlotEmpty, 0, 0, 68, 70, { ImageTransparency = 0.4 })
 	local filled = frame("Filled", slot, 0, 0, 68, 70, { Visible = false })
 	image("Art", filled, IMG.Card, 0, 0, 68, 70)
-	local tier = frame("Tier", filled, 8, 8, 52, 52, { ZIndex = 2 })
-	corner(tier, UDim.new(0, 4))
-	border(tier, GOLD, 3, "Rarity")
-	icon("Icon", filled, "", 11, 11, 46, { ZIndex = 3 })
+	-- Aura tier (Ui/TierAura): "Aura" berpendar keluar dari slot, "Glow" > "Shape" mengikuti bentuk tool-nya.
+	image("Aura", filled, IMG.SlotAura, -23, -22, 114, 114, { ZIndex = 0 })
+	local glow = frame("Glow", filled, 6, 7, 56, 56, { ClipsDescendants = true, ZIndex = 2 })
+	image("Shape", glow, "", -6, -6, 68, 68)
+	icon("Icon", filled, "", 7, 8, 54, { ImageColor3 = WHITE, ZIndex = 3 })
 	text("Ammo", filled, "", 7, 45, 54, 18, 14, "Number", CREAM, { TextXAlignment = RIGHT, Stroke = 2.5, ZIndex = 4 })
 	text(
 		"Upgrades",
@@ -688,6 +691,7 @@ do
 	gui = screen("WeaponHud")
 	local attack = redRound("AttackButton", gui, "Attack", IMG.Cutlass, 74, 14)
 	attack.Visible = false
+	attack.Icon.ImageColor3 = WHITE -- gambar tool yang dipegang
 	root(
 		attack,
 		udim(1, -186, 1, -104),
@@ -829,7 +833,7 @@ do
 		})
 	end
 	frame("Split", open, 178, 45, 4, 270, { BackgroundColor3 = DARK, BackgroundTransparency = 0, ZIndex = 2 })
-	image("Rim", open, IMG.WheelRim, 0, 0, 360, 360, { ZIndex = 4 })
+	image("Rim", open, IMG.WheelRim, 0, 0, 360, 360, { ImageColor3 = hex("a08a80"), ZIndex = 4 })
 	image("Hub", open, IMG.Medallion, 150, 149, 60, 62, { ZIndex = 5 })
 	for _, info in { { "LeftOption", 52, IMG.Compass, 24 }, { "RightOption", 190, IMG.CrossedCannons, 6 } } do
 		local option = frame(info[1], open, info[2], 62, 118, 240, { ZIndex = 3 })
@@ -850,7 +854,7 @@ do
 		CompactScale = 0.76,
 	})
 	local back =
-		frame("Frame", timing, 0, 0, 436, 42, { BackgroundColor3 = GOLD, BackgroundTransparency = 0, ZIndex = 1 })
+		frame("Frame", timing, 0, 0, 436, 42, { BackgroundColor3 = OLD_WOOD, BackgroundTransparency = 0, ZIndex = 1 })
 	corner(back, UDim.new(0, 9))
 	border(back, DARK, 2.5)
 	local track = frame("Track", timing, 6, 6, 424, 30, {
@@ -921,7 +925,7 @@ do
 			Size = offset(196, 186),
 			CanvasSize = UDim2.new(),
 			ScrollBarThickness = 4,
-			ScrollBarImageColor3 = GOLD,
+			ScrollBarImageColor3 = BROWN,
 			ScrollingDirection = Enum.ScrollingDirection.Y,
 		}),
 		{ CompactPosition = offset(0, 0) }
@@ -1016,7 +1020,7 @@ do
 				CanvasSize = UDim2.new(),
 				AutomaticCanvasSize = Enum.AutomaticSize.Y,
 				ScrollBarThickness = 5,
-				ScrollBarImageColor3 = GOLD,
+				ScrollBarImageColor3 = BROWN,
 				ScrollingDirection = Enum.ScrollingDirection.Y,
 			}),
 			{ CompactPosition = offset(0, 40), CompactSize = offset(264, 190) }
@@ -1101,7 +1105,7 @@ do
 				CanvasSize = UDim2.new(),
 				AutomaticCanvasSize = Enum.AutomaticSize.Y,
 				ScrollBarThickness = 5,
-				ScrollBarImageColor3 = GOLD,
+				ScrollBarImageColor3 = BROWN,
 				ScrollingDirection = Enum.ScrollingDirection.Y,
 			}),
 			{ CompactPosition = offset(0, 54), CompactSize = offset(264, 156) }
@@ -1129,7 +1133,7 @@ do
 	icon("Icon", gold, IMG.Gold, 14, 0, 32, {
 		AnchorPoint = Vector2.new(0, 0.5),
 		Position = udim(0, 14, 0.5, 0),
-		ImageColor3 = ICON_GOLD,
+		ImageColor3 = WHITE,
 	})
 	text("Label", gold, "0", 0, 0, 0, 0, 19, "Number", DARK, {
 		Position = udim(0, 52, 0.2, 0),

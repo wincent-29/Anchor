@@ -7,6 +7,7 @@
 
 ## B. UI & 2D Art (`Figma` → `StarterGui` Studio)
 - **Gaya Resmi = Style C:** Perkamen tropis cerah bertepi aus/lukisan tangan, kuningan, kayu madu, segel lilin merah, teks serif merah marun. Tengah layar selalu terbuka; tombol mobile ≥ 44 px; panel & pita memakai **9-Slice**; teks tetap `TextLabel` + `UIStroke` (bahasa Inggris).
+- **Main Game rev 2 (keputusan user 2026-12-28):** tanpa bingkai emas. Panel = kertas bertepi terbakar, tombol & papan judul = kayu tua gelap, emas hanya untuk Gold & Tier 4. Slot Hotbar = kertas berbingkai cokelat + render model 3D + aura warna tier. Mata uang = koin datar bersegi (acuan: penghitung mata uang *Sea of Thieves*), tanpa garis tepi. Lobby masih memakai potongan lama.
 - **Gaya Ikon:** Objek bajak laut ilustratif 3D agak "gemuk" agar siluetnya jelas di HP, *soft/cel shading* satu arah cahaya, outline gelap tegas, warna hangat (kayu/emas/merah/perkamen — **hindari biru/toska dominan** agar kontras di atas laut), cukup 1 detail khas per ikon.
 - **Ikon barang = model 3D asli (keputusan user 2026-12-18):** kapal & komponen di Shop, Inventory, Mystic, dan kartu ditampilkan dari model game lewat `ViewportFrame` (bukan ikon gambar), kamera 3/4 dari haluan, cahaya hangat satu arah, latar transparan, model di-*fit* ke kotak dengan sedikit ruang. Untuk mockup Figma dipakai render Blender dengan gaya sama: skrip `code/assets/ui/renders/` (hasil `Ship/Hull/Helm/Sail/Cannon/Barrel.png`, outline gelap tipis). Ikon gambar 2D hanya untuk tab, mata uang, dan buff.
 - **Panel wajib rapi di dalam border (keputusan user 2026-12-18):** `Panel` selalu `ScaleType = Slice` (`SliceCenter 52,52,526,580`, `SliceScale 0.5`) supaya tepinya tetap tipis berapa pun ukurannya; isi diberi jarak aman **≥ 44 px** dari tepi panel (HP ≥ 32 px). Daftar yang lebih panjang = `ScrollingFrame` yang memotong di batas aman, tampilkan baris/kartu utuh saja. Tidak ada elemen yang menembus border.
@@ -64,6 +65,20 @@
   | Sea Chart: gambar 20 pulau | ID & lebar di `Shared/Config/IslandChartsConfig` | — |
   | Main Game: Ship | `rbxassetid://102506741369654` | — |
   | Main Game: Barrel | `rbxassetid://86216989212304` | — |
+  | Main Game rev 2: PaperPanel | `rbxassetid://138569979275960` | `56, 56, 944, 704` (skala 0.5) |
+  | Main Game rev 2: PaperBar / RedBanner | `rbxassetid://100230175507227` / `106914505874067` | `52, 43, 748, 77` / `40, 40, 680, 110` |
+  | Main Game rev 2: PaperRow | `rbxassetid://123326295665765` | `40, 40, 680, 120` (skala 0.4) |
+  | Main Game rev 2: PaperRound / WoodPlaque / WoodButton / WoodSquare / RedButton | `rbxassetid://129785343273664` / `77449558051351` / `86903001043041` / `136459737288529` / `127854176708013` | — (Stretch) |
+  | Koin datar: Gold / Pearl / BlackPearl | `rbxassetid://116807747227425` / `72116686653750` / `114057078660627` | — |
+  | SlotAura (pendar slot) | `rbxassetid://122396444663568` | — |
+  | Ikon tool 3D: Shovel / aura | `rbxassetid://97970239644419` / `97819896693839` | — |
+  | Ikon tool 3D: Flintlock / aura | `rbxassetid://97896507039407` / `86839664880947` | — |
+  | Ikon tool 3D: Cutlass / aura | `rbxassetid://87057475756073` / `134826222285305` | — |
+  | Ikon tool 3D: Blunderbuss / aura | `rbxassetid://117242366218039` / `70805866188512` | — |
+  | Ikon tool 3D: BoardingAxe / aura | `rbxassetid://134407584863611` / `77953165177366` | — |
+  | Ikon tool 3D: BoardingPike / aura | `rbxassetid://136149926119939` / `130034314368521` | — |
+  | Ikon tool 3D: CaptainsGreatsword / aura | `rbxassetid://78662056030399` / `101640964676460` | — |
+  | Ikon tool 3D: DualDagger / aura | `rbxassetid://100514554844472` / `74192832939738` | — |
   | Icon Logbook / Shop / Quest | *belum diekspor* (sementara glyph) | — |
 
 ## C. Audio (`ElevenLabs`) & VFX (`Native Roblox`)

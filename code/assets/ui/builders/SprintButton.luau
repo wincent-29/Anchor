@@ -7,7 +7,7 @@
 
 local StarterGui = game:GetService("StarterGui")
 
-local IMG_MEDALLION = "rbxassetid://129785343273664"
+local IMG_MEDALLION = "rbxassetid://81418291611098"
 local CREAM = Color3.fromRGB(255, 243, 214)
 local STROKE = Color3.fromRGB(58, 36, 16)
 local GLOW = Color3.fromRGB(255, 243, 214)

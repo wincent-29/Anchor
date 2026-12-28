@@ -20,6 +20,8 @@ local IMG = {
 	CardSelected = "rbxassetid://70800966527915",
 	CardLocked = "rbxassetid://133099756172819",
 	Pearl = "rbxassetid://86573359882748",
+	StainPanel = "rbxassetid://89838247083951",
+	StainRow = "rbxassetid://118411565435869",
 }
 local COLOR = {
 	Maroon = Color3.fromRGB(122, 23, 18),
@@ -64,13 +66,24 @@ local function image(name, asset, props, parent)
 	return new("ImageLabel", props, parent)
 end
 
+-- Lapisan noda di atas kertas 9-slice; kepekatannya = ImageTransparency objek Stain.
+local function stain(art, asset, inset)
+	image("Stain", asset, {
+		Position = UDim2.fromOffset(inset, inset),
+		Size = UDim2.new(1, -2 * inset, 1, -2 * inset),
+		ZIndex = art.ZIndex,
+	}, art)
+end
+
 local function panelArt(parent)
-	return image("Art", IMG.Panel, {
+	local art = image("Art", IMG.Panel, {
 		ScaleType = Enum.ScaleType.Slice,
 		SliceCenter = Rect.new(56, 56, 944, 704),
 		SliceScale = 0.5,
 		ZIndex = 0,
 	}, parent)
+	stain(art, IMG.StainPanel, 5)
+	return art
 end
 
 local function label(name, text, props, parent)
@@ -165,12 +178,13 @@ local tabs = frame(
 	{ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 100), Size = px(420, 54) },
 	topCenter
 )
-image(
+local ribbon = image(
 	"Art",
 	IMG.Ribbon,
 	{ ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(40, 40, 680, 120), SliceScale = 0.4, ZIndex = 0 },
 	tabs
 )
+stain(ribbon, IMG.StainRow, 4)
 -- Tombol di frame "Row" supaya gambar pita tidak ikut disusun UIListLayout.
 local row = frame("Row", { Size = UDim2.fromScale(1, 1) }, tabs)
 new("UIListLayout", {

@@ -17,7 +17,7 @@ local IMG = {
 	Panel = asset("138569979275960"),
 	Plaque = asset("77449558051351"),
 	Currency = asset("100230175507227"),
-	Medallion = asset("129785343273664"),
+	Medallion = asset("81418291611098"),
 	Row = asset("123326295665765"),
 	RedWide = asset("106914505874067"),
 	Red = asset("127854176708013"),
@@ -136,6 +136,12 @@ local SLICES = {
 	[IMG.RedWide] = { Rect.new(40, 40, 680, 110), 0.4 },
 	[IMG.Panel] = { Rect.new(56, 56, 944, 704), 0.5 },
 }
+-- Lapisan noda di atas kertas 9-slice: gambar, jarak dari tepi. Kepekatannya = ImageTransparency objek Stain.
+local STAINS = {
+	[IMG.Panel] = { asset("89838247083951"), 5 },
+	[IMG.Row] = { asset("118411565435869"), 4 },
+	[IMG.Currency] = { asset("118411565435869"), 4 },
+}
 local function slice(name, parent, id, props)
 	local info = SLICES[id]
 	local object = image(name, parent, id, 0, 0, 0, 0, {
@@ -147,6 +153,14 @@ local function slice(name, parent, id, props)
 	})
 	for key, value in props or {} do
 		object[key] = value
+	end
+	local stain = STAINS[id]
+	if stain then
+		local inset = stain[2]
+		image("Stain", object, stain[1], inset, inset, 0, 0, {
+			Size = UDim2.new(1, -2 * inset, 1, -2 * inset),
+			ZIndex = object.ZIndex,
+		})
 	end
 	return object
 end

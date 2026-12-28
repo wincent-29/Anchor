@@ -54,6 +54,38 @@ def paper(w, h, pad=9, k=1., disc=False):
     return shadow(picture(c, step(-.7, .7, d)), 3 * min(k, 1), .5, 3)
 
 
+STAIN = '5e3a18'
+
+
+def stain(w, h, folds=True, disc=False, fade=True):
+    """Lapisan noda transparan untuk kertas (user 2026-12-28: kertas jangan polos, noda halus & tidak mengganggu teks).
+    Terpisah dari kertas karena 9-slice Roblox memotong bagian tengah bila panel lebih kecil dari gambarnya; noda yang
+    menyatu dengan kertas menampakkan garis sambungan. Mengembalikan alpha; acaknya sendiri supaya potongan lain tetap."""
+    global rng
+    main, rng = rng, np.random.default_rng(11)
+    m, d = min(w, h), inside(w, h, 4, 0, disc)
+    a = .055 * np.clip(noise(h, w, m * (.15 if folds else .4)) + .4 * noise(h, w, m * (.06 if folds else .16)) + .2, 0, 2.2)  # bercak
+    a = a + .15 * (1 - step(0, m * .34, d + noise(h, w, m * .05) * m * .03))                                    # tepi menggelap
+    if folds:
+        y, x = np.mgrid[0:h, 0:w]
+        for cx, cy, r in ((.80, .78, .20), (.17, .27, .13)):                                                    # bekas basah
+            q, r = np.hypot(x - cx * w, y - cy * h) + noise(h, w, 18) * 6, r * m
+            a = a + .045 * np.exp(-((q - r) / 3.5) ** 2) + .03 * (1 - step(r - 10, r, q))
+        for t, line in ((x, w / 3), (x, 2 * w / 3), (y, h / 2)):                                                # lipatan
+            a = a + .10 * np.exp(-((t - line + noise(h, w, 40) * 1.6) / 1.9) ** 2) * (.55 + .45 * step(-1, 1, noise(h, w, 30)))
+    a = np.maximum(a + .012 * noise(h, w, 1.6), 0)
+    if fade: a = a * step(0, m * .03, d)
+    rng = main
+    return a
+
+
+def aged(*size, disc=False):
+    """Kertas yang tidak dipakai sebagai 9-slice: noda langsung menyatu."""
+    im = np.asarray(paper(*size, disc=disc)).astype(float)
+    k = stain(*size[:2], folds=False, disc=disc, fade=False)[..., None]
+    return picture(im[..., :3] * (1 - k) + rgb(STAIN) * k, im[..., 3] / 255.)
+
+
 def wood(w, h, base='4a3122', pad=6, planks=1):
     d = inside(w, h, 5, pad) + noise(h, w, 5) * .8 + noise(h, w, 1.5) * .3
     m = max(h, w, 720)
@@ -73,7 +105,7 @@ def scroll():
     """Tombol PLAY: kertas di antara dua gulungan kayu tua."""
     w, h = 772, 278
     im = Image.new('RGBA', (w, h))
-    im.alpha_composite(paper(w - 60, h - 56, 9), (30, 28))
+    im.alpha_composite(aged(w - 60, h - 56, 9), (30, 28))
     rod = np.asarray(wood(h - 12, 62)).astype(float)
     k = 1 - .55 * ((np.arange(62) - 24) / 38.) ** 2  # membulat: terang di kiri tengah, gelap di tepi
     rod[..., :3] = np.clip(rod[..., :3] * k[:, None, None] * 1.15, 0, 255)
@@ -163,7 +195,7 @@ def auras():
 if __name__ == '__main__':
     for name, im in {
         'PaperPanel': paper(1000, 760, 12), 'PaperRow': paper(720, 160, 8, .7), 'PaperBar': paper(800, 120, 8, .7),
-        'PaperRound': paper(248, 250, 9, .8, True), 'WoodPlaque': wood(444, 140, '4a3122', 7, 3),
+        'PaperRound': aged(248, 250, 9, .8, disc=True), 'WoodPlaque': wood(444, 140, '4a3122', 7, 3),
         'WoodButton': wood(464, 160), 'WoodSquare': wood(160, 160), 'RedButton': wood(464, 160, '7c2a20'),
         'RedBanner': wood(720, 150, '7c2a20'),
     }.items(): im.save(f'{OUT}/{name}.png')
@@ -175,3 +207,5 @@ if __name__ == '__main__':
     }.items(): im.save(f'{OUT}/{name}.png')
     for name, shapes in COINS.items(): draw_coin(name, shapes)
     auras()
+    for name, a in {'StainPanel': stain(1024, 768), 'StainRow': stain(1024, 256, folds=False)}.items():
+        picture(np.ones(a.shape + (3,)) * rgb(STAIN), a).save(f'{OUT}/{name}.png')

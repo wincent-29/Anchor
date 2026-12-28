@@ -58,6 +58,8 @@ return {
 			Vector3.new(28, 0, -58),
 		},
 	},
+	-- Tiga misi Beacon Tipe 2, tiap misi dipakai dua pulau. Alurnya: Server/Quests/<Nama misi>. Angka *(AI)*.
+	Missions = require(script.Missions) :: any,
 	Islands = {
 		T1_Palms = Tier1.T1_Palms,
 		T1_AmberMeadow = Tier1.T1_AmberMeadow,
@@ -65,6 +67,8 @@ return {
 		T1_MistyPines = Tier1.T1_MistyPines,
 		T1_OldCampsite = Tier1.T1_OldCampsite,
 		T1_VerdantGorge = Tier1.T1_VerdantGorge,
+		T2_Outpost = require(script.RaiderOutpost) :: any,
+		T2_SmugglersDen = require(script.SmugglersDen) :: any,
 		T3_TimberfallChute = require(script.TimberfallChute) :: any,
 		T3_FloodgateValley = require(script.FloodgateValley) :: any,
 		T3_PinewatchFort = require(script.PinewatchFort) :: any,

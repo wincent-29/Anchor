@@ -124,8 +124,11 @@ local function step(land: Instance, beacon: Beacon, dt: number)
 	end
 
 	local charging = land:GetAttribute("BeaconCharging") == true
+	local power = land:GetAttribute("BeaconPower") :: number? -- daya dari misi pulau (Quests/BeaconMission), 0..1
 	if charging then
 		beacon.Level = math.min(beacon.Level + dt / BeaconConfig.HoldDuration, 1)
+	elseif power then
+		beacon.Level += math.clamp(power - beacon.Level, -dt, dt)
 	elseif beacon.Level > 0 then
 		beacon.Level = math.max(beacon.Level - dt / BeaconConfig.Charge.CoolSeconds, 0)
 	end

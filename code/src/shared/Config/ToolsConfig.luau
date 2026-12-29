@@ -36,6 +36,7 @@ export type Weapon = {
 	Skill: string?, -- Active Skill (ToolSkillsConfig), ada sejak tool didapat
 	Moves: string?, -- serangan & skill berbasis data (Config.Moves.<nama>); menggantikan UseCooldown, dan Skill bila set-nya punya skill sendiri
 	Tiers: { [number]: TierInfo }, -- wajib lengkap dari BaseTier sampai MAX_TIER
+	Draft: boolean?, -- true = disimpan tapi belum ada di game: tidak punya ToolId, jadi jangan dipakai di loot & hadiah
 }
 -- Satu tool pada satu tier, bentuk yang dipakai seluruh kode.
 export type ToolInfo = {
@@ -150,7 +151,9 @@ local WEAPONS: { [string]: Weapon } = {
 		Moves = "Blunderbuss",
 		Tiers = ranged(Weapons.Blunderbuss),
 	},
+	-- Draft (user 2026-12-29). Mengaktifkan lagi: hapus Draft, isi bobotnya di Balancing/LootAndEconomy.
 	CaptainsGreatsword = {
+		Draft = true,
 		DisplayName = "Captain's Greatsword",
 		Kind = "CaptainsGreatsword",
 		Archetype = "Heavy",
@@ -207,6 +210,9 @@ local function expand(): ({ [string]: ToolInfo }, { string })
 	local order: { string } = {}
 	for _, name in WEAPON_ORDER do
 		local weapon = WEAPONS[name]
+		if weapon.Draft then
+			continue
+		end
 		checkArchetype(name, weapon)
 		for tier = weapon.BaseTier, MAX_TIER do
 			local stats = weapon.Tiers[tier]

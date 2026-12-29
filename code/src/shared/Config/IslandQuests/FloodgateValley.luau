@@ -77,7 +77,7 @@ return {
 		Gatekeeper = { Name = "Gatekeeper", Spot = "G01" },
 		Boatwright = { Name = "Boatwright", Spot = "G02" },
 	},
-	Reward = { ToolId = "CaptainsGreatswordT3" }, -- Senjata khusus pulau ini belum dirancang.
+	Reward = { ToolId = "BoardingAxeT3" }, -- Senjata khusus pulau ini belum dirancang.
 	RimHeight = 41.5, -- badan pemain setinggi ini dari permukaan tanah = sudah di bibir danau (studs; bibirnya 39,5-41)
 	StepCheck = 0.5, -- detik antar pemeriksaan langkah
 	FocusMargin = 40, -- pintu air yang ditunjuk kartu pindah bila yang lain lebih dekat sejauh ini (studs)

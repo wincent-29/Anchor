@@ -1,5 +1,6 @@
 --!strict
 -- Hotbar di tengah bawah layar + tombol Backpack di kanan bawah.
+-- Ketuk slot = pegang / simpan tool; seret keluar dari Hotbar = jatuhkan.
 -- Data dari Attribute Player (HotbarService). Isi Backpack ditangani InventoryPanelController.
 -- Kontrak UI: ScreenGui "InventoryHud" > Frame "Hotbar" & "ExtraSlots" (diisi salinan "SlotTemplate": Frame "Empty",
 --   "Filled" (ImageLabel "Icon", "Aura", Frame "Glow" > "Shape", TextLabel "Ammo", "Upgrades"), "Held", "Key");
@@ -18,6 +19,7 @@ local Activity = require(script.Parent.Parent.Activity)
 local GameInput = require(script.Parent.Parent.GameInput)
 local InventoryClient = require(script.Parent.Parent.InventoryClient)
 local Text = require(script.Parent.Parent.Text)
+local DragOut = require(script.Parent.Parent.Ui.DragOut)
 local Feed = require(script.Parent.Parent.Ui.Feed)
 local Hud = require(script.Parent.Parent.Ui.Hud)
 local Icons = require(script.Parent.Parent.Ui.Icons)
@@ -127,9 +129,40 @@ local function nextSlot()
 	end
 end
 
+local function drop(slot: number)
+	local toolId = EquippedTool.toolId(player, slot)
+	local tool = if toolId then ToolsConfig.Tools[toolId] else nil
+	if tool and InventoryClient.request("DropTool", slot) then
+		Feed.push(Text.Feed.ToolDropped:format(tool.DisplayName), ToolsConfig.TierColors[tool.Tier])
+	end
+end
+
+-- Ketuk & seret satu slot. `input` = nama input di Activity (slot terkunci saat memegang kemudi, dst.).
+local function bindSlot(slot: number, button: any, input: string)
+	button.Activated:Connect(function()
+		if Activity.allowsInput(input) and not DragOut.isDragging(button) then
+			equip(slot)
+		end
+	end)
+	DragOut.bind(button, {
+		Areas = { hotbarFrame, extraFrame },
+		Icon = button.Filled.Icon,
+		Label = button.Filled.Ammo,
+		Hint = Text.DropTool,
+		CanDrag = function()
+			local toolId = EquippedTool.toolId(player, slot)
+			return if toolId ~= "" and Activity.allowsInput(input) then toolId else nil
+		end,
+		Dropped = function()
+			drop(slot)
+		end,
+	})
+end
+
 -- Samakan jumlah tombol tambahan dengan "SlotCount". Tanpa tombol keyboard: dipilih dengan klik.
 local function syncExtraSlots()
 	local wanted = EquippedTool.slotCount(player) - ToolsConfig.HotbarSlots
+	extraFrame.Visible = wanted > 0 -- area kosong tidak menghalangi seretan keluar Hotbar
 	for offset = #extraSlots, math.max(wanted, 0) + 1, -1 do
 		extraSlots[offset]:Destroy()
 		extraSlots[offset] = nil
@@ -138,11 +171,7 @@ local function syncExtraSlots()
 		local slot = ToolsConfig.HotbarSlots + offset
 		local button = createSlot(slot, nil, extraFrame)
 		extraSlots[offset] = button
-		button.Activated:Connect(function()
-			if Activity.allowsInput("ExtraSlot") then
-				equip(slot)
-			end
-		end)
+		bindSlot(slot, button, "ExtraSlot")
 	end
 	renderHotbar()
 end
@@ -162,7 +191,7 @@ local function bindHud()
 	for slot = 1, ToolsConfig.HotbarSlots do
 		local button = createSlot(slot, tostring(slot), hotbarFrame)
 		slots[slot] = button
-		GameInput.bindButton(`Slot{slot}`, button)
+		bindSlot(slot, button, `Slot{slot}`)
 		GameInput.onPressed(`Slot{slot}`, function()
 			equip(slot)
 		end)

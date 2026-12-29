@@ -31,6 +31,7 @@
 | Kanvas yang bisa digeser & di-zoom (mouse, sentuh, gamepad) | `Ui/ChartCamera` (hitungan), `Ui/ChartInput` (input), `Ui/ChartGrid` (hex) |
 | Gambar pulau dari atas; ikon siluet UI | `tools/island_chart.py`; `assets/ui/renders/render_hud_icons.py` → `glyphs.py` |
 | Tombol keyboard, gamepad, HP | `GameInput` (`onPressed`, `isHeld`, `bindButton`) |
+| Menyeret isi slot keluar areanya (mouse & sentuh) | `Ui/DragOut.bind`; ketukan biasa diperiksa dengan `DragOut.isDragging` |
 | Layar yang butuh kursor (melepas shiftlock) | `Ui/Cursor.hold(nama, on)`; `Ui/Panels` sudah otomatis |
 | Sedang shiftlock / membidik? | `AimState.Locked` (klien), `AimSimulation.isLocked(humanoid)` (bersama) |
 | Sembunyikan UI lain saat melakukan kegiatan | `Activity` + `GameHudConfig.Activity.List` |

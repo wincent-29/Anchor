@@ -144,6 +144,42 @@ function HotbarService:PickUp(player: Player, toolId: string): (boolean, string?
 	return true, nil
 end
 
+-- Tool bawaan dengan jenis yang sama ("CutlassT3" -> "CutlassT1"); nil bila jenis itu bukan bawaan.
+local function starterOf(toolId: string): string?
+	for _, starterId in ToolsConfig.StarterTools do
+		if ToolsConfig.Tools[starterId].Weapon == ToolsConfig.Tools[toolId].Weapon then
+			return starterId
+		end
+	end
+	return nil
+end
+
+-- Tool di `slot` yang boleh dijatuhkan sendiri; tool bawaan selalu dimiliki, jadi ditolak.
+function HotbarService:GetDroppable(player: Player, slot: number): (string?, string?)
+	local hotbar = hotbars[player]
+	local toolId = if hotbar then hotbar.Slots[slot] else nil
+	if not toolId or toolId == "" then
+		return nil, "Unavailable"
+	elseif table.find(ToolsConfig.StarterTools, toolId) then
+		return nil, "KeepStarter"
+	end
+	return toolId, nil
+end
+
+-- Keluarkan isi slot. Jenis bawaan kembali ke tier bawaannya supaya pemain selalu punya senjata & sekop.
+function HotbarService:Remove(player: Player, slot: number)
+	local hotbar = hotbars[player]
+	if not hotbar or not hotbar.Slots[slot] or hotbar.Slots[slot] == "" then
+		return
+	end
+	if hotbar.Equipped == slot then
+		unequip(hotbar)
+	end
+	local starterId = starterOf(hotbar.Slots[slot])
+	hotbar.Slots[slot] = if starterId and not table.find(hotbar.Slots, starterId) then starterId else ""
+	publish(player, hotbar)
+end
+
 -- Pemain keluar: hapus Hotbar-nya. Mengembalikan tool hasil temuan (tanpa tool bawaan) untuk dijatuhkan.
 function HotbarService:Release(player: Player): { string }
 	local hotbar = hotbars[player]

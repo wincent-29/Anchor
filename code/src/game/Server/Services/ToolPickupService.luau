@@ -1,15 +1,17 @@
 --!strict
 -- ToolPickupService: tool yang tergeletak di pulau (jumlah & letaknya ditentukan IslandContentService, dimunculkan ToolDropService) dan tool yang
--- jatuh dari pemain yang terputus.
+-- jatuh dari pemain (terputus, atau dijatuhkan sendiri dari Hotbar).
 -- Kontrak: Workspace.World.Props > Model "ToolPickup" (Attribute "ToolId", ProximityPrompt "TakeToolPrompt").
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local Interaction = require(script.Parent.Parent.Interaction)
+local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local Placement = require(script.Parent.Parent.World.Placement)
 local PropFactory = require(script.Parent.Parent.World.PropFactory)
 local ContainerService = require(script.Parent.ContainerService)
@@ -74,7 +76,7 @@ function ToolPickupService:Spawn(toolId: string, cframe: CFrame, used: boolean?)
 	return model
 end
 
--- ===== Tool pemain yang terputus =====
+-- ===== Tool yang jatuh dari pemain =====
 
 -- Letakkan satu tool di pijakan `hit`; di atas kapal dilas supaya ikut berlayar.
 local function dropAt(toolId: string, hit: RaycastResult, ship: Model?)
@@ -86,6 +88,44 @@ local function dropAt(toolId: string, hit: RaycastResult, ship: Model?)
 		PropFactory.makeCarriable(model)
 		Placement.weld(model, hull, hull.CFrame:ToObjectSpace(cframe))
 	end
+end
+
+-- Titik jatuh di depan pemain; terhalang dinding, tepi, atau beda tinggi = di kakinya sendiri.
+local function spotFor(player: Player, root: BasePart): RaycastResult?
+	local ignore: { Instance } = { ContainerService:GetPropsFolder() }
+	local feet = Placement.below(root.Position, DropConfig.SearchDown, ignore)
+	if not feet then
+		return nil
+	end
+	local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
+	local step = if look.Magnitude > 0.01 then look.Unit * DropConfig.Ahead else Vector3.zero
+	local params = RaycastParams.new()
+	params.RespectCanCollide = true
+	params.FilterDescendantsInstances = { player.Character :: Instance, table.unpack(ignore) }
+	if Workspace:Raycast(root.Position, step, params) then
+		return feet
+	end
+	local ahead = Placement.below(root.Position + step, DropConfig.SearchDown, ignore)
+	return if ahead and math.abs(ahead.Position.Y - feet.Position.Y) <= DropConfig.MaxStep then ahead else feet
+end
+
+-- Pemain menjatuhkan tool di `slot` (ditarik keluar dari Hotbar).
+function ToolPickupService:Drop(player: Player, slot: number): (boolean, string?)
+	local root = CharacterCheck.aliveRoot(player)
+	if not root then
+		return false, "Unavailable"
+	end
+	local toolId, err = HotbarService:GetDroppable(player, slot)
+	if not toolId then
+		return false, err
+	end
+	local hit = spotFor(player, root)
+	if not hit then
+		return false, "NoGroundTool" -- di laut atau melayang: tool-nya bisa hilang
+	end
+	HotbarService:Remove(player, slot)
+	dropAt(toolId, hit, ShipService:GetSessionShip())
+	return true, nil
 end
 
 local function dropAll(player: Player)

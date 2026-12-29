@@ -16,6 +16,7 @@ local HotbarService = require(script.Parent.HotbarService)
 local MerchantService = require(script.Parent.MerchantService)
 local TransferService = require(script.Parent.TransferService)
 local CarryService = require(script.Parent.CarryService)
+local ToolPickupService = require(script.Parent.ToolPickupService)
 local TreasureService = require(script.Parent.TreasureService)
 
 type Handler = ActionServer.Handler
@@ -38,6 +39,13 @@ local HANDLERS: { [string]: Handler } = {
 			return false, "Invalid"
 		end
 		return HotbarService:Equip(player, slot)
+	end,
+	-- value = nomor slot yang ditarik keluar dari Hotbar.
+	DropTool = function(player, slot)
+		if not Guard.isIntegerInRange(slot, 1, EquippedTool.slotCount(player)) then
+			return false, "Invalid"
+		end
+		return ToolPickupService:Drop(player, slot)
 	end,
 	UseTool = function(player)
 		local tool = HotbarService:GetEquipped(player)

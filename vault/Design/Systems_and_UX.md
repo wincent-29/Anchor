@@ -76,6 +76,7 @@
   - **Slot tetap terbatas** (keputusan user 2026-12-13; jumlah awal 4 *(AI)*, `Config.Tools.HotbarSlots`). Khusus senjata, shovel, compass, key item quest. **Tidak bisa** disimpan di storage kapal.
   - **Tool bawaan:** setiap pemain selalu punya **Cutlass Tier 1** (senjata) dan **Shovel Tier 1** (utility, hanya menggali, **tidak bisa menyerang**) — keputusan user 2026-12-22, menggantikan Shovel sebagai senjata jarak dekat. Tool bawaan tidak jatuh saat mati *(AI)*.
   - *(AI)* Tool yang ditemukan menggantikan tool **yang sama** dengan tier lebih rendah di slotnya; tool sama yang setara atau lebih rendah ditolak. Senjata berbeda memakai slot sendiri.
+  - **Membuang tool (user 2026-12-29):** seret ikonnya keluar dari Hotbar lalu lepas; tool jatuh di depan pemain dan bisa diambil kru. *(AI)* Tool bawaan tidak bisa dibuang, dan di laut ditolak. PC: tahan `Left Alt` atau buka Backpack untuk mendapat kursor.
   - Jika Hotbar penuh: harus drop salah satu tool atau tinggalkan tool baru *(opsional Paid Courier ditunda dulu untuk pasca-MVP)*.
   - **Tool dari Starter Bundle (Robux):** Diperlakukan **sama persis** dengan tool lainnya (tetap jatuh saat mati); bedanya hanya langsung dimiliki saat spawn.
   - **Level Tools:** tiap tool punya Tier 1–4 dengan warna dan +N (bagian 1.1). Tier yang ditemukan mengikuti **urutan pulau yang dikunjungi**, bukan layer ([[Map_and_Exploration]] bagian 4.2), dan bisa dinaikkan di Blacksmith.

@@ -240,6 +240,9 @@ return {
 	Drop = {
 		Spacing = 2.5, -- jarak antar tool yang tergeletak bersamaan (studs)
 		SearchDown = 12, -- jarak maksimum mencari pijakan di bawah pemain (studs)
+		-- Dijatuhkan sendiri (ditarik keluar dari Hotbar).
+		Ahead = 3, -- jatuh sejauh ini di depan pemain (studs)
+		MaxStep = 4, -- pijakan di depan lebih tinggi / rendah dari ini = jatuh di kaki pemain (studs)
 	},
 
 	-- Dimiliki semua pemain sejak masuk & tidak hilang saat mati.

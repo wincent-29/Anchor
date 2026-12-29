@@ -49,6 +49,17 @@ return {
 		NameHexSize = 230, -- piksel: nama pulau muncul saat tinggi 1 grid mencapai ini
 	},
 
+	-- Menyeret tool keluar dari Hotbar untuk menjatuhkannya (Ui/DragOut).
+	DragOut = {
+		Threshold = 10, -- piksel; gerak di bawah ini tetap dihitung ketukan
+		Margin = 14, -- piksel di luar tepi Hotbar yang masih dihitung di dalam
+		GhostScale = 1.15, -- ukuran ikon yang diseret dibanding ikon di slot
+		SourceTransparency = 0.7, -- ikon di slot selama diseret
+		SuppressTime = 0.1, -- detik setelah dilepas: ketukan slot itu diabaikan
+		HintColor = Color3.fromHex("fff3d6"),
+		ZIndex = 50,
+	},
+
 	-- Aura tool di Hotbar (Ui/TierAura). Angka = transparansi (0 pekat, 1 hilang) saat redup & saat terang;
 	-- Slot = pendar di luar slot, Shape = pendar mengikuti bentuk tool. Warnanya ToolsConfig.TierColors.
 	TierAura = {

@@ -5,6 +5,13 @@ Catat bug implementasi, edge-case exploit, atau masalah performa mobile di sini.
 ---
 
 ## Open Bugs
+### [BUG-014] Klip serangan yang baru diunggah tidak tergambar pada pemakaian pertama
+- **Severity:** `Low`
+- **Area:** `Main Game`
+- **Reproduksi:** terjadi sekali: Play pertama sesudah `CutlassSlash1` diunggah. Track berjalan (bobot 1, Action3, panjang benar) tetapi badan tetap di pose diam; pukulan tetap mengenai. Pulih setelah klipnya dimuat lagi di sesi yang sama; tidak terulang di Play berikutnya.
+- **Dampak / Root Cause:** belum pasti; dugaan: isi klip belum siap saat track pertama kali dibuat.
+- **Status:** `[ ] Open` (ditemukan 2026-12-29, pantau)
+
 ### [BUG-013] Musuh naik ke atas kantong loot dan tampak mengambang
 - **Severity:** `Low`
 - **Area:** `Main Game`

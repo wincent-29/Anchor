@@ -3,7 +3,7 @@ import bpy, json, math, os, sys
 from mathutils import Matrix, Vector as V
 from mathutils.bvhtree import BVHTree
 D = json.load(open(sys.argv[-1])); bpy.ops.wm.open_mainfile(filepath=D['blend']); sc = bpy.context.scene; k = D['k']; C = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1))); Ci = C.inverted(); S = Matrix.Scale(k, 4)
-src = {o.name: o for o in sc.objects if o.type == 'MESH'}; use = [n for n in src if not n.startswith('Wpn_') or n in ('Wpn_' + D['weapon'], 'Wpn_' + D['weapon'] + '_Glow')]
+src = {o.name: o for o in sc.objects if o.type == 'MESH'}; use = [n for n in src if not n.startswith('Wpn_') or n in ['Wpn_' + D['weapon'] + q for q in ('', '_Glow', '_Bolt', '_Bolt_Glow')]]
 for o in list(sc.objects): sc.collection.objects.unlink(o) if o.name in sc.collection.objects else None
 VIEWS = (('serong kiri', 145, 0), ('serong kanan', -145, 0), ('samping', -90, 0), ('belakang', 0, 0), ('atas', 0, 1)); CW, CH = 8.6, 8.4; rows = D['rows']; ink = bpy.data.materials.new('ink'); ink.diffuse_color = (0, 0, 0, 1); ink.use_nodes = True; ink.node_tree.nodes['Principled BSDF'].inputs[0].default_value = (.02, .02, .03, 1)
 floor = bpy.data.materials.new('floor'); floor.use_nodes = True; floor.node_tree.nodes['Principled BSDF'].inputs[0].default_value = (.30, .33, .30, 1); floor.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = 1

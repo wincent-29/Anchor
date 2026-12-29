@@ -140,7 +140,8 @@ for _, data in DATA do
 		handle.Parent = held
 		held.PrimaryPart = handle
 		table.insert(extras, { parts.RightHand, handle, handle.Weld.C0 })
-		for _, name in { "Wpn_" .. weaponName, "Wpn_" .. weaponName .. "_Glow" } do
+		for _, suffix in { "", "_Glow", "_Bolt", "_Bolt_Glow" } do -- "_Bolt" = anak panah, disembunyikan sesudah menembak
+			local name = "Wpn_" .. weaponName .. suffix
 			if data.meshes[name] then
 				local part = mesh(kit, data, tier, name, grip, shared)
 				weld(handle, part)

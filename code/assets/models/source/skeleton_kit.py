@@ -183,7 +183,7 @@ def _build(tier, height, fn, out):
     def shot(name, w, pos, tgt, size=(800, 1000), lens=60, only=None):
         W, G, _ = solve(M.weapons.get(w)); GL = W['LeftHand'] @ Matrix.Translation((-SHX, GRIP, 0))   # 'W:<Senjata>_Off' = senjata kedua di tangan kiri
         for n, (o, p) in objs.items():
-            wp = p.startswith('W:'); o.hide_render = (p not in (f'W:{w}', f'W:{w}_Off')) if wp else bool(only); o.matrix_world = C @ S @ (GL if p.endswith('_Off') else G if wp else W[p]) @ S.inverted() @ C.inverted()
+            wp = p.startswith('W:'); o.hide_render = (p not in (f'W:{w}', f'W:{w}_Off', f'W:{w}_Bolt')) if wp else bool(only); o.matrix_world = C @ S @ (GL if p.endswith('_Off') else G if wp else W[p]) @ S.inverted() @ C.inverted()
             if only and wp: o.matrix_world = C @ Matrix.Translation((0, h * (.36 if p.endswith('_Off') else .5), 0)) @ C.inverted()
         P, Q = [C @ V(v) for v in (pos, tgt)]; cam.location = P; cam.rotation_euler = (Q - P).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = lens; sc.render.resolution_x, sc.render.resolution_y = size; sc.render.filepath = f'{out}/{tier}_{name}.png'; bpy.ops.render.render(write_still=True)
     ws = list(M.weapons); a = ws[0] if ws else None; t = (0, h * .55, 0)

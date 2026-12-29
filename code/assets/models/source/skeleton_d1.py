@@ -1,6 +1,7 @@
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from skeleton_kit import *
-# Skeleton d1: tulang polos + kain pelaut sobek, cutlass berkarat, musket tua.  python skeleton_d1.py [folder render]
+from skeleton_crossbow import crossbow
+# Skeleton d1: tulang polos + kain pelaut sobek, cutlass berkarat, busur silang kayu.  python skeleton_d1.py [folder render]
 T, U = 'LowerTorso', 'UpperTorso'
 WOOD = 'leather'   # serat petak 'wood' melintang terhadap popor (proyeksi kit), jadi dipakai cokelat berbercak yang sewarna
 # hem rok: (sudut derajat, tinggi tepi bawah). 0 = kanan badan, 90 = belakang, 270 = depan. Sengaja tak beraturan
@@ -70,24 +71,11 @@ def cutlass(m):
     m.tube([(0, -.20, -.27), (0, -.29, -.15), (0, -.305, .06), (0, -.23, .23), (0, -.05, .325)], [(.05, .022), (.042, .020), (.036, .020), (.034, .020), (.034, .022)], 'iron', w, 6)   # busur pelindung jari
     m.lathe((0, 0, .26), (0, 0, .40), [(0, .055), (.03, .088), (.09, .088), (.14, .045)], 'iron', w, 8)
 
-def musket(m):
-    w = m.weapon('OldMusket', 'gun', .85); S = [(1.00, -.27, .070, .215), (.80, -.215, .072, .185), (.50, -.125, .066, .125), (.22, -.03, .050, .080), (0, 0, .046, .070), (-.22, .035, .072, .100), (-.40, .045, .078, .110), (-.70, .045, .074, .095), (-1.60, .055, .062, .075), (-2.62, .065, .048, .055)]
-    P = ((.45, -1), (1, -.5), (1, .45), (.6, 1), (-.6, 1), (-1, .45), (-1, -.5), (-.45, -1))
-    m.rings([[(a * x, y + b * h, z) for a, b in P] for z, y, x, h in S], WOOD, w)
-    m.rings([[(a * x, y + b * h, z) for a, b in P] for z, y, x, h in ((1.045, -.28, .062, .205), (1.03, -.277, .080, .228), (.965, -.262, .080, .222))], 'iron', w)   # pelat popor
-    B = .155; m.lathe((0, B, -.30), (0, B, -3.4), [(0, .060), (.03, .084), (.55, .080), (1.6, .066), (2.86, .058), (2.94, .064), (3.06, .090), (3.10, .090), (3.10, .062), (2.98, .040)], 'rust', w, 8)
-    m.rod((0, B, -3.33), (0, B, -3.375), .064, 'socket', w, 6); m.box((0, B + .05, -3.16), (0, B + .05, -3.24), .03, .10, 'iron', w)   # lubang laras, pisir
-    m.rod((0, -.005, -1.7), (0, .035, -3.02), .021, WOOD, w, 6)   # batang pelantak
-    for z, y0 in ((-1.25, -.055), (-1.95, -.035), (-2.56, -.025)):   # gelang laras
-        x = .088 - (abs(z) - 1.25) * .011; m.rings([[(a * x, (b + 1) / 2 * (B + .085 - y0) + y0, q) for a, b in ((.5, -1), (1, -.6), (1, .55), (.45, 1), (-.45, 1), (-1, .55), (-1, -.6), (-.5, -1))] for q in (z + .045, z - .045)], 'iron', w)
-    m.plate([(.082, .10, -.20), (.082, .13, -.45), (.082, .10, -.68), (.082, .02, -.62), (.082, .0, -.40), (.082, .03, -.22)], .03, 'iron', w)   # pelat kunci
-    m.tube([(.115, .085, -.31), (.115, .17, -.25), (.115, .25, -.27), (.115, .29, -.35)], [(.024, .040), (.022, .030), (.022, .030), (.026, .034)], 'rust', w, 4)   # pelatuk pemukul
-    m.box((.115, .285, -.34), (.115, .262, -.42), .045, .045, 'socket', w); m.box((.115, .15, -.42), (.115, .14, -.56), .07, .045, 'iron', w)   # batu api, mangkuk mesiu
-    m.box((.115, .16, -.53), (.115, .30, -.50), .055, .028, 'rust', w, (0, 0, 1))   # frizzen
-    m.tube([(0, -.045, -.10), (0, -.15, -.16), (0, -.19, -.28), (0, -.15, -.41), (0, -.05, -.50)], (.026, .014), 'iron', w, 4)   # pelindung picu
-    m.tube([(0, -.04, -.27), (0, -.10, -.26), (0, -.145, -.29)], [(.016, .016), (.013, .013), (.010, .010)], 'iron', w, 4)
-    for vs, _, _ in m.g[(w, 'tex')]:   # geser ke arah telapak supaya jari terlihat melingkari popor, bukan tenggelam di kayu
-        for v in vs: v.x -= .04
+def bow(m):
+    crossbow(m, 'OldCrossbow', WOOD, WOOD, 'rust', False)
+    for k in ('W:OldCrossbow', 'W:OldCrossbow_Bolt'):
+        for vs, _, _ in m.g[(k, 'tex')]:   # geser ke arah telapak supaya jari terlihat melingkari popor, bukan tenggelam di kayu
+            for v in vs: v.x -= .04
 
 def body(m):   # kerangka kit dengan sisi pipa dikurangi supaya muat anggaran
     tube, lathe = m.tube, m.lathe
@@ -95,7 +83,7 @@ def body(m):   # kerangka kit dengan sisi pipa dikurangi supaya muat anggaran
     m.lathe = lambda p, q, prof, mat, part, n=10: lathe(p, q, prof, mat, part, 6 if part == U else n)
     m.skeleton(); del m.tube, m.lathe
     m.box((0, 4.47, -.17), (0, 4.47, -.31), .36, .20, 'bone', 'Head', ch=.3)   # tutup belakang mulut: tanpa ini kotak hitamnya terlihat dari belakang
-def build(m): body(m); clothes(m); sash(m); cutlass(m); musket(m)
+def build(m): body(m); clothes(m); sash(m); cutlass(m); bow(m)
 def fix_gun():   # kit: saat membidik lengan bawah naik ke pergelangan, jadi 'atas' tangan (dan musketnya) terbalik. Tangan kanan dikunci tegak, siku ke samping
     import inspect, skeleton_kit as K
     s = inspect.getsource(K.solve); g = "(S == 'Right' and w and w['hold'] == 'gun')"

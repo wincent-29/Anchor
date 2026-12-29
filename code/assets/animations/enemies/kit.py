@@ -14,7 +14,7 @@ P(...):  pel (x,y,z) geser pinggul   hip, chest (pitch,yaw,roll): pitch - = cond
 import json, math, os, subprocess, sys, tempfile, time
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); MODELS = os.path.normpath(HERE + '/../../models')
-ENEMIES = dict(Skeleton=('Skeleton_d1', 'RustyCutlass'), SkeletonGunner=('Skeleton_d1', 'OldMusket'), ArmoredSkeleton=('Skeleton_d2', 'IronHalberd'), ArmoredSkeletonGunner=('Skeleton_d2', 'SteelMusket'),
+ENEMIES = dict(Skeleton=('Skeleton_d1', 'RustyCutlass'), SkeletonGunner=('Skeleton_d1', 'OldCrossbow'), ArmoredSkeleton=('Skeleton_d2', 'IronHalberd'), ArmoredSkeletonGunner=('Skeleton_d2', 'SteelCrossbow'),
                FogCaptain=('Skeleton_d3', 'OfficerSabre'), FogCaptainArbalest=('Skeleton_d3', 'NavalArbalest'), BoneWarden=('Skeleton_d4', 'GlowingClaymore'))
 SHX, HIX, GRIPY, WRIST = 1.06, .50, 2.169, .29
 J = {'LowerTorso': ('Root', 'HumanoidRootPart', (0, 2.192, 0)), 'UpperTorso': ('Waist', 'LowerTorso', (0, 2.592, 0)), 'Head': ('Neck', 'UpperTorso', (0, 4.29, 0))}

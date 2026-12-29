@@ -135,8 +135,8 @@ def arbalest(m):
         m.tube([(x * .06, .04, -2.12), (x * .15, .02, -2.26), (x * .16, .01, -2.44), (x * .09, .0, -2.55), (0, 0, -2.58)], .030, 'iron', w, 5)
     m.rings([sec(0, .07, -1.94, .105, .135), sec(0, .07, -2.14, .105, .135)], 'iron', w); m.box((0, .185, -.64), (0, .185, -1.92), .07, .05, 'iron', w, ch=.1); m.box((0, .17, -.44), (0, .17, -.64), .10, .13, 'iron', w, ch=.25)
     m.tube([(0, -.04, -.44), (0, -.16, -.40), (0, -.27, -.26), (0, -.29, .02), (0, -.33, .22), (0, -.40, .32)], (.028, .024), 'iron', w, 6)
-    m.rod((0, .235, -.66), (0, .235, -2.36), .024, 'boneo', w, 6); q = .235; m.mesh([(.10, q, -2.32), (0, q + .045, -2.36), (-.10, q, -2.32), (0, q - .045, -2.36), (0, q, -2.72), (0, q, -2.40 + .10)], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (1, 0, 5), (2, 1, 5), (3, 2, 5), (0, 3, 5)], 'glow', w)
-    for x in (-1, 1): m.plate([(x * .02, q, -.72), (x * .075, q, -.70), (x * .075, q, -.92), (x * .02, q, -1.0)], .018, 'cloth', w)
+    b = w + '_Bolt'; m.rod((0, .235, -.66), (0, .235, -2.36), .024, 'boneo', b, 6); q = .235; m.mesh([(.10, q, -2.32), (0, q + .045, -2.36), (-.10, q, -2.32), (0, q - .045, -2.36), (0, q, -2.72), (0, q, -2.40 + .10)], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (1, 0, 5), (2, 1, 5), (3, 2, 5), (0, 3, 5)], 'glow', b)
+    for x in (-1, 1): m.plate([(x * .02, q, -.72), (x * .075, q, -.70), (x * .075, q, -.92), (x * .02, q, -1.0)], .018, 'cloth', b)   # anak panah = bagian terpisah (skeleton_crossbow.py)
 
 def build(m):
     m.skeleton(ribs=False, sternum=False, legs=False, feet=False, arms=False, pelvis=False)
@@ -149,7 +149,7 @@ def fix_gun():   # kit: tangan kanan (dan senjatanya) terbalik saat membidik. Ku
     exec(s, K.__dict__); K.HOLDS['gun'] = dict(rh=(.70, 3.44, -.50), d=(-.28, .02, -1)); base = K.solve; done = []
     def solve(w):   # sekali saja, sebelum ekspor: putar serat kayu & baja supaya memanjang searah senjata (kit: melintang)
         if not done:
-            for n in ('Wpn_NavalArbalest', 'Wpn_OfficerSabre'):
+            for n in ('Wpn_NavalArbalest', 'Wpn_NavalArbalest_Bolt', 'Wpn_OfficerSabre'):
                 for l in bpy.data.objects[n].data.uv_layers[0].data:
                     u, v = l.uv[0] * 4, (1 - l.uv[1]) * 4; a, b = int(u), int(v)
                     if NAMES[b * 4 + a] in ('wood', 'steel'): l.uv = ((a + v - b) / 4, 1 - (b + u - a) / 4)

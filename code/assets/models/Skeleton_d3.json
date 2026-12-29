@@ -238,19 +238,32 @@
    ]
   },
   "Wpn_NavalArbalest": {
-   "tris": 720,
+   "tris": 676,
    "size": [
     2.4254,
-    0.8086,
+    0.78,
     4.298
    ],
    "center": [
     0.0,
-    -0.0958,
+    -0.1101,
     -0.9578
    ]
   },
-  "Wpn_NavalArbalest_Glow": {
+  "Wpn_NavalArbalest_Bolt": {
+   "tris": 44,
+   "size": [
+    0.1787,
+    0.0572,
+    2.0249
+   ],
+   "center": [
+    0.0,
+    0.2799,
+    -1.7986
+   ]
+  },
+  "Wpn_NavalArbalest_Bolt_Glow": {
    "tris": 8,
    "size": [
     0.2382,

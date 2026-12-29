@@ -1,6 +1,7 @@
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from skeleton_kit import *
-# d2 Armored Skeleton (5,5 stud): helm bertepi lebar, pelat dada, satu pelindung bahu & lengan kiri, celana pelaut sobek; IronHalberd / SteelMusket.
+from skeleton_crossbow import crossbow
+# d2 Armored Skeleton (5,5 stud): helm bertepi lebar, pelat dada, satu pelindung bahu & lengan kiri, celana pelaut sobek; IronHalberd / SteelCrossbow.
 import random
 import skeleton_kit as K
 # pose peraga d2: tongkat halberd lewat di samping kepala (mata tetap terlihat) dan lengan tidak menembus pelat dada
@@ -104,24 +105,6 @@ def halberd(m):
     axe((0, .42, .82), (.048, .036, .028), 'iron'); axe((.74, .80, 1), (.031, .036, .003), 'steel')
     m.rings([[(a, y, z - b), (a, y, z + b), (-a, y, z + b), (-a, y, z - b)] for y, z, a, b in ((.06, -3.16, .045, .20), (.26, -3.16, .040, .12), (.44, -3.11, .032, .080), (.60, -3.01, .022, .05), (.74, -2.87, .006, .010))], 'iron', W)   # kait belakang
 
-def musket(m):
-    W = m.weapon('SteelMusket', 'gun', .85); oc = lambda z, lo, hi, w, k=.3: [(x * w, lo + (hi - lo) * y, z) for x, y in ((-1 + 2 * k, 0), (1 - 2 * k, 0), (1, k), (1, 1 - k * .7), (1 - k, 1), (-1 + k, 1), (-1, 1 - k * .7), (-1, k))]
-    m.rings([oc(*r) for r in ((.98, -.45, -.06, .068), (.70, -.38, -.015, .072), (.42, -.255, .025, .066), (.20, -.135, .035, .056), (.02, -.082, .045, .052), (-.14, -.085, .09, .062), (-.26, -.085, .135, .075), (-.66, -.080, .135, .073), (-.95, -.062, .13, .064), (-1.6, -.035, .125, .060), (-2.2, -.022, .125, .057), (-2.9, -.008, .12, .054))], 'wood', W)
-    m.rings([oc(*r) for r in ((1.02, -.465, -.045, .066), (.955, -.46, -.045, .078))], 'steel', W)
-    m.lathe((0, .155, -.20), (0, .155, -3.5), [(0, .070), (.45, .072), (1.1, .060), (1.9, .055), (2.7, .051), (3.18, .049), (3.19, .062), (3.27, .062), (3.30, .050), (3.302, .028), (3.24, .024)], 'steel', W, 8)
-    for z, lo, w in ((-1.30, -.082, .072), (-2.02, -.075, .069), (-2.80, -.066, .066)): m.rings([oc(z, lo, .226, w), oc(z - .09, lo, .222, w)], 'steel', W)
-    m.tube([(0, -.050, -1.1), (0, -.042, -2.0), (0, -.034, -2.8), (0, -.026, -3.36)], [.018, .018, .018, .024], 'iron', W, 6)
-    m.box((0, .20, -3.30), (0, .20, -3.38), .022, .06, 'iron', W)
-    # kunci batu api di sisi kanan
-    m.plate([(.078, .085, -.12), (.078, .10, -.40), (.078, .095, -.62), (.078, .02, -.68), (.078, -.04, -.40), (.078, .00, -.10)], .035, 'iron', W)
-    m.tube([(.115, .03, -.24), (.115, .13, -.19), (.115, .22, -.22), (.115, .28, -.30)], [(.026, .035), (.024, .032), (.022, .028), (.022, .024)], 'steel', W, 6); rivet(m, (.105, .04, -.25), (1, 0, 0), .042, 'steel', W)
-    m.box((.112, .255, -.255), (.112, .245, -.36), .06, .07, 'steel', W); m.box((.112, .245, -.34), (.112, .235, -.41), .035, .028, 'socket', W)
-    m.box((.112, .10, -.40), (.112, .105, -.56), .07, .045, 'steel', W); m.box((.112, .125, -.50), (.112, .29, -.455), .062, .026, 'steel', W, (0, 0, 1))
-    # pelindung picu
-    m.tube([(0, -.075, .10), (0, -.115, .03), (0, -.19, -.08), (0, -.21, -.20), (0, -.17, -.33), (0, -.095, -.40), (0, -.076, -.52)], (.026, .013), 'steel', W, 6)
-    m.tube([(0, -.07, -.17), (0, -.125, -.175), (0, -.165, -.145)], (.013, .016), 'iron', W, 5)
-
-
 def check(m):   # bagian yang saling menembus, saat diam & di kedua pose
     from mathutils.bvhtree import BVHTree
     for k, L in m.g.items():   # tiap bentuk wajib tertutup & tanpa muka gepeng
@@ -129,11 +112,11 @@ def check(m):   # bagian yang saling menembus, saat diam & di kedua pose
             b = bmesh.new(); vv = [b.verts.new(v) for v in vs]; [b.faces.new([vv[i] for i in f]) for f in fs]; bmesh.ops.remove_doubles(b, verts=b.verts, dist=1e-4); o = sum(len(e.link_faces) != 2 for e in b.edges); z = sum(f.calc_area() < 1e-6 for f in b.faces); b.free()
             if o or z: print('SENJATA bocor', k, mt, 'tepi terbuka', o, 'muka gepeng', z)
     for w in (None, *m.weapons):
-        P, G, _ = solve(m.weapons.get(w)); B = [(k[0], mt, BVHTree.FromPolygons([(G if k[0][:2] == 'W:' else P[k[0]]) @ v for v in vs], fs)) for k, L in m.g.items() for vs, fs, mt in L if k[0][:2] != 'W:' or k[0][2:] == w]; hit = {}
+        P, G, _ = solve(m.weapons.get(w)); B = [(k[0], mt, BVHTree.FromPolygons([(G if k[0][:2] == 'W:' else P[k[0]]) @ v for v in vs], fs)) for k, L in m.g.items() for vs, fs, mt in L if k[0][:2] != 'W:' or k[0][2:] in (w, f'{w}_Bolt')]; hit = {}
         for i, (a, ma, ta) in enumerate(B):
             for b, mb, tb in B[i + 1:]:
                 if a != b and (n := len(ta.overlap(tb))): hit[f'{a}.{ma}/{b}.{mb}'] = hit.get(f'{a}.{ma}/{b}.{mb}', 0) + n
         print('SENJATA tembus', w, {k: v for k, v in hit.items() if 'bone/' not in k or 'bone' not in k.split('/')[1]})
 
-def build(m): body(m); halberd(m); musket(m); check(m)
+def build(m): body(m); halberd(m); crossbow(m, 'SteelCrossbow', 'wood', 'steel', 'iron', True); check(m)
 run('d2', 5.5, build)

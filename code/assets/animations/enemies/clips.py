@@ -81,7 +81,7 @@ def reel(e):   # semua klip satu musuh: nama -> (kunci, berulang, bagian yang di
     if 'Aim' in S:
         o['Bash'] = (attack(I, h, S['Bash_Windup'], S['Bash_Hit'], S['Bash_Hit']), 0); A_ = S['Aim']; sway = lambda y: P(A_, chest=(A_['chest'][0] + y, A_['chest'][1], A_['chest'][2]))
         o['Aim'] = ([(0, A_), (.7, sway(.8)), (1.4, A_), (2.1, sway(-.6)), (2.8, A_)], 1); o['Shoot'] = ([(0, A_), (.06, S['Shoot']), (.16, S['Shoot']), (.5, A_)], 0)
-        R = S['Reload']; pull = P(R, grip=R['grip'] - .45) if R['grip'] is not None else P(R, lh=(R['lh'][0], R['lh'][1] - .35, R['lh'][2] + .3)); o['Reload'] = ([(0, A_), (.2, P(mixp(A_, R, .4), rh=(.5, -.75, -1.35))), (.45, R), (.8, pull), (1.1, R), (1.45, pull), (1.75, R), (2.2, A_)], 0)
+        R = S['Reload']; pull = P(R, grip=R['grip'] - .45) if R['grip'] is not None else P(R, lh=(R['lh'][0], R['lh'][1] - .35, R['lh'][2] + .3)); o['Reload'] = ([(0, A_), (.2, P(mixp(A_, R, .4), **dict(rh=(.42, -.7, -1.2) if 'Crossbow' in ENEMIES[e][1] else (.5, -.75, -1.35)))), (.45, R), (.8, pull), (1.1, R), (1.45, pull), (1.75, R), (2.2, A_)], 0)
     o['Hit'] = ([(0, I), (.09, S['Hit']), (.16, S['Hit']), (.4, I)], 0); o['Stagger'] = ([(0, I), (.16, S['Stagger']), (.4, P(S['Stagger'], head=(4, 0))), (.8, I)], 0)
     K = P(S['Rise_1'], head=(-24, 6), d=(S['Rise_1']['d'][0], S['Rise_1']['d'][1] + (16 if heavy else 0)))
     o['Death'] = ([(0, I), (.3, S['Death_1']), (.62, K), (1.05, S['Death_2']), (1.3, S['Death_2'])], 0); o['Rise'] = ([(0, S['Death_2']), (.15, S['Death_2']), (.65, S['Rise_1']), (1.0, S['Rise_2']), (1.35, I)], 0); return o
@@ -108,10 +108,10 @@ def run(e):
                 for c, v in ((s + ' lengan lepas', info[s]['lepas']), (s + ' kaki lepas', info[s + 'Leg']['lepas'])): worst[c] = max(worst.get(c, (0, 0)), (v, i / FPS))
         ang = lambda a, b: np.degrees(np.arccos(np.clip((np.trace(a[:3, :3].T @ b[:3, :3]) - 1) / 2, -1, 1))); V = {p: np.array([ang(a[1][p], b[1][p]) for a, b in zip(F, F[1:])]) for p in J}; jerk = max((float(np.abs(np.diff(v)).max()) if len(v) > 1 else 0, p, int(np.abs(np.diff(v)).argmax()) / FPS) for p, v in V.items())
         bad = [f'{c} {v:.2f}@{t:.2f}' for c, (v, t) in worst.items() if v > (.5 if 'lengan' in c else .3)] + ([f'sentak {jerk[0]:.0f} {jerk[1]}@{jerk[2]:.2f}'] if jerk[0] > 45 else []); print(('ok      ' if not bad else 'PERIKSA ') + f'{e}/{n}', *bad)
-        json.dump([dict(t=round(t, 4), W={p: np.round(W[p], 4).tolist() for p in J}, G=np.round(G, 4).tolist()) for (t, W), (_, G, _) in zip(F, R)], open(f'{HERE}/clips/{e}/{n}.json', 'w')); rbxmx(f'{e}_{n}', F, loop, k, UPPER if n == 'Hit' else None, f'{OUT}/{e}_{n}.rbxmx')
-def bundle(n=2):   # semua klip jadi n berkas model: diunggah sekali, lalu tiap klip dijadikan aset Animation dari dalam Studio (upload.luau)
-    fs = sorted(f for f in os.listdir(OUT) if f.endswith('.rbxmx') and not f.startswith('_'))
+        json.dump([dict(t=round(t, 4), W={p: np.round(W[p], 4).tolist() for p in J}, G=np.round(G, 4).tolist()) for (t, W), (_, G, _) in zip(F, R)], open(f'{HERE}/clips/{e}/{n}.json', 'w')); rbxmx(f'{e}_{n}', F, loop, k, UPPER if n in ('Hit', 'Reload') else None, f'{OUT}/{e}_{n}.rbxmx')
+def bundle(*only, n=2):   # semua klip jadi n berkas model: diunggah sekali, lalu tiap klip dijadikan aset Animation dari dalam Studio (upload.luau)
+    fs = sorted(f for f in os.listdir(OUT) if f.endswith('.rbxmx') and not f.startswith('_') and (not only or f.split('_')[0] in only))
     for i in range(n):
         body = ''.join(open(f'{OUT}/{f}').read().replace('<roblox version="4">', '').replace('</roblox>', '').replace('referent="R', f'referent="K{j}_') for j, f in enumerate(fs[i::n])); open(f'{OUT}/_bundle{i + 1}.rbxmx', 'w').write(f'<roblox version="4"><Item class="Folder" referent="F"><Properties><string name="Name">EnemyClips{i + 1}</string></Properties>{body}</Item></roblox>')
-if __name__ == '__main__' and sys.argv[1:] == ['bundle']: bundle()
+if __name__ == '__main__' and sys.argv[1:2] == ['bundle']: bundle(*sys.argv[2:])   # bundle [EnemyId ...] = hanya musuh itu
 elif __name__ == '__main__': [run(e) for e in (sys.argv[1:] or ENEMIES)]

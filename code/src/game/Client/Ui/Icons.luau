@@ -19,7 +19,7 @@ local IMAGES: { [string]: string } = {
 	-- Tool (Kind di ToolsConfig)
 	Shovel = asset("97970239644419"),
 	Flintlock = asset("97896507039407"),
-	Cutlass = asset("87057475756073"),
+	Cutlass = asset("77795806756067"),
 	Blunderbuss = asset("117242366218039"),
 	BoardingAxe = asset("134407584863611"),
 	BoardingPike = asset("136149926119939"),
@@ -45,7 +45,7 @@ local IMAGES: { [string]: string } = {
 local AURAS: { [string]: string } = {
 	Shovel = asset("97819896693839"),
 	Flintlock = asset("86839664880947"),
-	Cutlass = asset("134826222285305"),
+	Cutlass = asset("79946191844103"),
 	Blunderbuss = asset("70805866188512"),
 	BoardingAxe = asset("77953165177366"),
 	BoardingPike = asset("130034314368521"),

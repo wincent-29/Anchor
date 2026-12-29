@@ -33,7 +33,7 @@ export type Weapon = {
 	FoundFrom: number?, -- tier terendah yang bisa ditemukan di pulau; kosong = BaseTier
 	UseCooldown: number, -- detik antar pemakaian
 	Skill: string?, -- Active Skill (ToolSkillsConfig), ada sejak tool didapat
-	Moves: string?, -- serangan & skill berbasis data (Config.Moves.<nama>); menggantikan Skill & UseCooldown
+	Moves: string?, -- serangan & skill berbasis data (Config.Moves.<nama>); menggantikan UseCooldown, dan Skill bila set-nya punya skill sendiri
 	Tiers: { [number]: TierInfo }, -- wajib lengkap dari BaseTier sampai MAX_TIER
 }
 -- Satu tool pada satu tier, bentuk yang dipakai seluruh kode.
@@ -98,8 +98,9 @@ local WEAPONS: { [string]: Weapon } = {
 		Archetype = "Blade",
 		BaseTier = 1,
 		FoundFrom = 2, -- semua pemain sudah punya yang T1
-		UseCooldown = 0.42,
+		UseCooldown = 0.42, -- hanya untuk NPC (Crew AI, guard); pemain mengikuti CancelAt di Moves
 		Skill = "SlashDash",
+		Moves = "Cutlass",
 		Tiers = melee(6, { 8, 11, 14, 18 }),
 	},
 	-- Gerak, skill, dan efeknya di Config/Moves/<nama>. Range di sini hanya untuk bantuan bidik; jangkauan asli di Hits.

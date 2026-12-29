@@ -182,7 +182,7 @@ Acuan: [[Ref_Locomotion_and_Attack_Steps]]. Berlaku untuk tangan kosong dan semu
 - **Satu pukulan biasa = satu musuh.** Hanya skill yang boleh mengenai banyak musuh (Cleave Down tetap 1), dengan damage ±3× pukulan biasa.
 - **Busur ayunan ±90°**, berhenti di depan badan. Pukulan biasa nyaris tidak mendorong musuh.
 - **Senjata dipendekkan** karena yang panjang membuat sapuan lebar terlalu mudah.
-- Damage, jangkauan, & laju jalan sudah terpasang. **Waktu kena & jarak antar pukulan dipasang bersama klip barunya**, satu senjata per giliran; sebelum itu klip lama masih berjalan dengan tempo lama.
+- Damage, jangkauan, & laju jalan sudah terpasang. **Waktu kena & jarak antar pukulan dipasang bersama klip barunya**, satu senjata per giliran (**Cutlass sudah**); sebelum itu klip lama masih berjalan dengan tempo lama.
 
 ## 3. Cahaya Efek (prioritas user)
 > **Revisi user 2026-12-22: *"vfx lightingnya terlalu terang"*.** Efek harus *menerangi*, bukan *menyilaukan*. Patokan terukur: rata-rata terang layar saat jurus **maks ±2× keadaan sebelumnya**, serangan biasa **nyaris tidak berubah**, dan kembali normal ≤ 0,3 dtk.

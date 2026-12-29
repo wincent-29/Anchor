@@ -48,5 +48,12 @@
  "CaptainsGreatswordSprint": 94913220860773,
  "DualDaggerSprint": 81575558789936,
  "BareWalk": 106273209611412,
- "BareSprint": 89520224681456
+ "BareSprint": 89520224681456,
+ "CutlassIdle": 107286357587771,
+ "CutlassWalk": 134695670056364,
+ "CutlassSprint": 115527733320716,
+ "CutlassAir": 109854500689209,
+ "CutlassSlash1": 135669515299557,
+ "CutlassSlash2": 127199082165094,
+ "CutlassSlash3": 125526870122452
 }

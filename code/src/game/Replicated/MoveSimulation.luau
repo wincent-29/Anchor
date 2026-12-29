@@ -436,6 +436,9 @@ local function skillMove(
 	grounded: boolean
 ): string?
 	local skill = set.Skill
+	if not skill then
+		return nil
+	end
 	if number(root, `MoveSpent{slot}`) >= MoveSimulation.stacks(skill, tool.Tier) then
 		return nil
 	end
@@ -501,7 +504,7 @@ local function step(player: Player, dt: number)
 	if set then
 		if NoCooldown.isOn(player) then
 			MoveSimulation.refill(root, slot)
-		else
+		elseif set.Skill then
 			recover(root, set.Skill, slot, now)
 		end
 	end
@@ -548,7 +551,7 @@ local function step(player: Player, dt: number)
 			local skillId = if skillPressed and skillFree
 				then skillMove(player, root, set, tool, slot, grounded)
 				else nil
-			if skillId then
+			if skillId and set.Skill then
 				nextId = skillId
 				spend(root, set.Skill, slot, now)
 				put(root, "MoveCombo", 0)

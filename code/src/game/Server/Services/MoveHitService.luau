@@ -245,8 +245,9 @@ local function start(player: Player, root: BasePart, state: MoveSimulation.State
 		return nil
 	end
 	local weapon = tool.Melee or tool.Ranged
-	local base = if state.IsSkill then set.Skill.Damage[tool.Tier] else (if weapon then weapon.Damage else 0)
-	if tool.Ranged and not (state.IsSkill and set.Skill.FreeAmmo) then
+	local skill = set.Skill
+	local base = if state.IsSkill and skill then skill.Damage[tool.Tier] else (if weapon then weapon.Damage else 0)
+	if tool.Ranged and not (state.IsSkill and skill and skill.FreeAmmo) then
 		InventoryService:Remove(player, tool.Ranged.Ammo, tool.Ranged.AmmoPerShot)
 	end
 	local struck = {}

@@ -1,5 +1,5 @@
 --!strict
--- Klien senjata: Cutlass (pukul) dan Flintlock (tembak) lewat aksi UseTool. Menghitung bidikan; server yang menentukan
+-- Klien senjata: Flintlock (tembak) dan tool pukul tanpa Moves lewat aksi UseTool. Menghitung bidikan; server yang menentukan
 -- kena atau tidak. Tool berbasis data (Config.Moves) tidak memakai Remote: tombol & arah bidiknya diteruskan ke
 -- MoveSimulation lewat InputBinding "Client". Aksi gali (TreasureController) memakai input yang sama dan jalan bersamaan.
 -- Kontrak UI: ScreenGui "WeaponHud" > ImageButton "AttackButton" (hanya layar sentuh); "CrosshairHud" > Frame "Crosshair".

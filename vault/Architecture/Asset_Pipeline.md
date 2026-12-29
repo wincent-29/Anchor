@@ -77,7 +77,7 @@
   | SlotAura (pendar slot) | `rbxassetid://122396444663568` | — |
   | Ikon tool 3D: Shovel / aura | `rbxassetid://97970239644419` / `97819896693839` | — |
   | Ikon tool 3D: Flintlock / aura | `rbxassetid://97896507039407` / `86839664880947` | — |
-  | Ikon tool 3D: Cutlass / aura | `rbxassetid://87057475756073` / `134826222285305` | — |
+  | Ikon tool 3D: Cutlass / aura | `rbxassetid://77795806756067` / `79946191844103` | — |
   | Ikon tool 3D: Blunderbuss / aura | `rbxassetid://117242366218039` / `70805866188512` | — |
   | Ikon tool 3D: BoardingAxe / aura | `rbxassetid://134407584863611` / `77953165177366` | — |
   | Ikon tool 3D: BoardingPike / aura | `rbxassetid://136149926119939` / `130034314368521` | — |

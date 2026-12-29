@@ -83,7 +83,7 @@ export type MoveSet = {
 	Aim: string?, -- hanya lengan & dada: senjata api selama membidik (shiftlock)
 	Combo: { string }, -- urutan ayunan biasa
 	ComboReset: number, -- dtk tanpa menyerang sebelum kembali ke ayunan pertama
-	Skill: Skill,
+	Skill: Skill?, -- kosong = tool ini memakai ToolSkillsConfig (Slash Dash)
 	Moves: { [string]: Move },
 	Extra: { [string]: any }?, -- angka khusus tool ini (Mastery, dst.)
 	Effects: { [string]: any }?, -- suara & efek, dibaca Client/Moves/<Tool>

@@ -122,7 +122,7 @@ local function updateButton()
 		return
 	end
 	local remaining, ready = 0, 0
-	if set then
+	if not dash and set and set.Skill then
 		ready, remaining = MoveSimulation.charge(root, set.Skill, EquippedTool.cooldownSlot(player), tool.Tier)
 	else
 		remaining = math.max(((root:GetAttribute("SkillReadyAt") or 0) :: number) - time(), 0)

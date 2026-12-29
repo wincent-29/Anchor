@@ -1,0 +1,59 @@
+{
+  "tool": "Cutlass",
+  "modelAsset": 119805752794730,
+  "meshes": [
+    "Blade",
+    "Hilt",
+    "Grip"
+  ],
+  "textures": "tertanam di .glb (Color, Normal, ORM); salinan di assets/models/textures_tools/Cutlass_*.png",
+  "metal": [
+    "Blade",
+    "Hilt",
+    "Grip"
+  ],
+  "axes": "mesh .glb sudah di ruang Handle: -Z ujung bilah, -Y mata tajam, asal = pusat genggaman; panjang 3,6 stud",
+  "centers": {
+    "Blade": [
+      0,
+      0.089,
+      -1.764
+    ],
+    "Hilt": [
+      0,
+      -0.187,
+      -0.027
+    ],
+    "Grip": [
+      0,
+      0,
+      -0.02
+    ]
+  },
+  "blade": {
+    "size": [
+      0.1,
+      0.4,
+      2.35
+    ],
+    "position": [
+      0,
+      0.09,
+      -1.82
+    ]
+  },
+  "grip": [
+    0,
+    -0.158,
+    0
+  ],
+  "animations": {
+    "Idle": 107286357587771,
+    "Walk": 134695670056364,
+    "Sprint": 115527733320716,
+    "Air": 109854500689209,
+    "Slash1": 135669515299557,
+    "Slash2": 127199082165094,
+    "Slash3": 125526870122452
+  }
+}

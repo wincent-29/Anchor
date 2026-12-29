@@ -21,6 +21,8 @@
 
 ## 2. Animasi
 ### 2.1 Waktu serangan
+> **Untuk senjata pemain, angka di 2.14 yang berlaku** (user 2026-12-29). Tabel di bawah tinggal pembanding dan patokan musuh.
+
 Patokan dasar untuk serangan ringan pertama satu tangan, dalam detik dari awal animasi.
 
 | Senjata | Mulai kena | Lama kena | Boleh menghindar | Boleh jalan | Versi charge mulai kena |
@@ -127,8 +129,8 @@ Kata user: *"harusnya arah senjatanya juga ikut kerotate"*, *"masih ada yang nem
 Berlaku untuk **semua serangan semua tool**, seperti [[Ref_Locked_Leg_Attacks]]. Kata user: *"kakinya juga ikut diam agar tidak aneh"*, *"kasi agak slow dikit aja jalannya ketika menyerang"*.
 - **Satu kuda-kuda yang mantap dan TEGAK**, tercapai ≤ 0,15 dtk sejak klik, ditahan sampai pukulan selesai. Pinggul ikut berputar bersama dada. Tanpa kaki bersilang atau lutut memompa. **Lutut tidak boleh menekuk dalam** (revisi user 2026-12-23: *"kakinya menekuk banget kayak konyol, seperti orang yang ingin berak"*). Klip lama jongkok terlalu dalam, jadi ditegakkan kode (`CombatConfig.AttackWalk.Stance`); klip baru dirancang tegak sejak awal.
 - **Diam = kaki terkunci penuh. Bergerak = langkah kecil bergantian yang mempertahankan kuda-kuda** (revisi user 2026-12-23: *"daripada di lock mendingan dibuat langkah kecil yang mempertahankan kuda-kuda"*). Telapak menapak diam di tanah, jadi tidak meluncur; kaki tidak bersilang ke arah mana pun. Bukan klip: dihitung `AttackStepSimulation`, jadi berlaku otomatis untuk tool baru. Angka: `CombatConfig.AttackWalk.Steps`.
-- **Sedikit langkah, pelan** (revisi user 2026-12-23: *"langkahnya terlalu cepat dan banyak"*, *"kurang lambat"*): ±4 langkah/dtk (dulu 6), laju 24% dari jalan biasa *(AI)* (`AttackWalk.Scale` & `Steps.CycleTime`). Per gerak: `WalkScale`. Patokan: `2 × Along = laju × CycleTime × GroundShare`, supaya telapak tidak meluncur.
-- **Kaki bebas lagi 0,15 dtk sesudah `CancelAt`** (`AttackWalk.LegsDelay`, atau `LegsFreeAt` per gerak), supaya combo tidak diselingi langkah: bila pemain masih berjalan, kaki membaur ke langkah dan kecepatannya kembali penuh, sementara badan atas menyelesaikan klip.
+- **Sedikit langkah, pelan** (revisi user 2026-12-23: *"langkahnya terlalu cepat dan banyak"*, *"kurang lambat"*): ±4 langkah/dtk (dulu 6), laju **12%** dari jalan biasa dan **0% saat mundur** (user 2026-12-29: *"jalan waktu nyerangnya diperlambat lagi jadi lebih susah buat hit and run"*; dulu 24%) (`AttackWalk.Scale`, `BackScale`, & `Steps.CycleTime`). Per gerak: `WalkScale`. Patokan: `2 × Along = laju × CycleTime × GroundShare`, supaya telapak tidak meluncur.
+- **Kaki bebas lagi 0,3 dtk sesudah `CancelAt`** (`AttackWalk.LegsDelay`, atau `LegsFreeAt` per gerak), supaya combo tidak diselingi langkah: bila pemain masih berjalan, kaki membaur ke langkah dan kecepatannya kembali penuh, sementara badan atas menyelesaikan klip.
 - **Isi ulang senapan bukan serangan:** kaki hanya terkunci saat menembak, lalu boleh melangkah selama mengisi *(AI)*.
 - **Jurus yang berlari/melompat** boleh menggerakkan kaki selama lari/lompatnya, tetapi mulai dan mendarat di kuda-kuda terkunci.
 - **Skill & charge juga selalu tegak** (keputusan user 2026-12-23). Skill ber-`Walk = false` tidak ditegakkan kode, jadi klipnya sendiri yang harus tegak. Diukur `pose_check.py` ("tumpu"): lutut kaki tumpu rata-rata ≤ 50°, 90% waktu ≤ 65°, pinggul turun rata-rata ≤ 0,3 stud. Redaman sesaat waktu mendarat boleh lebih dalam. Batasnya diambil dari combo greatsword pilihan user. Pengecualian: Cutlass Slash Dash, yang gerakannya sudah disetujui.
@@ -159,10 +161,28 @@ Acuan: [[Ref_Locomotion_and_Attack_Steps]]. Berlaku untuk tangan kosong dan semu
 > *"mulai sekarang weapon harus bergerak sesuai gerakan badan player bukan sebaliknya"* ... *"detach limb kaki dan tangan jadi ga harus nempel banget ama badan, agar si torso tetap terjaga proporsinya"*.
 
 - **Urutan:** pinggul → dada → lengan → senjata. Senjata tertinggal di belakang dada selama ayunan, lalu terbawa melewatinya.
-- **Jalurnya melengkung mengelilingi badan**, bukan garis lurus di depan dada. Tebasan menyamping berakhir dengan bilah **di samping pinggul**. Hantaman dari atas kepala tetap tegak lurus (2.8).
+- **Jalurnya melengkung mengelilingi badan**, bukan garis lurus di depan dada. Tebasan menyamping **berhenti di depan badan** (2.14; dulu di samping pinggul). Hantaman dari atas kepala tetap tegak lurus (2.8).
 - **Torso dijaga dulu:** condong ≤ 18° (hantaman ≤ 26°) *(AI)*. Kurang jangkauan = geser pangkal lengan atau kaki, jangan memiringkan torso atau menurunkan pinggul.
 - **Batas lepas ±0,5 stud** *(AI)*, supaya tidak terlihat copot.
 - Diukur `pose_check.py`. Wajib untuk senjata ber-`led` di `weapons.py`; senjata lama baru ditandai LIHAT sampai gilirannya dibuat ulang.
+
+### 2.14 Serangan biasa: cepat, sempit, satu sasaran (wajib, keputusan user 2026-12-29)
+> *"animasi senjata kita saat ini masi sangat clunky dan berat, aku perlu animasinya lebih cepat dan swingnya ga lebar"* ... *"kalo bisa cuman single target aja biar player gabisa hit and run"*. Riset: [[Ref_Roblox_Fast_Melee]].
+
+| Senjata (tier 1) | Mulai kena | Jarak antar pukulan | Damage | Pukulan sampai d1 tumbang | Jangkauan | Panjang model |
+|---|---|---|---|---|---|---|
+| Cutlass | 0,20 | 0,42 | 8 | 8 | 6 | 3,6 |
+| Flintlock | langsung | 1,1 | 10 | 6 | 90 | ±2,2 |
+| Dual Dagger | 0,15 | 0,32 | 8 | 8 | 5 | dicek saat gilirannya |
+| Boarding Axe | 0,25 | 0,55 | 9 (pukulan ke-3 lebih berat) | 6 | 6 | 4,9 → 3,8 |
+| Boarding Pike | 0,22 | 0,50 | 9 | 7 | 8,5 | 9,5 → 7 |
+| Captain's Greatsword | 0,30 | 0,65 | 10 | 6 | 7 | 9 → 6 |
+| Blunderbuss | langsung | 1,4 | 10 | 6 | 25 | 5 → 4 |
+
+- **Satu pukulan biasa = satu musuh.** Hanya skill yang boleh mengenai banyak musuh (Cleave Down tetap 1), dengan damage ±3× pukulan biasa.
+- **Busur ayunan ±90°**, berhenti di depan badan. Pukulan biasa nyaris tidak mendorong musuh.
+- **Senjata dipendekkan** karena yang panjang membuat sapuan lebar terlalu mudah.
+- Damage, jangkauan, & laju jalan sudah terpasang. **Waktu kena & jarak antar pukulan dipasang bersama klip barunya**, satu senjata per giliran; sebelum itu klip lama masih berjalan dengan tempo lama.
 
 ## 3. Cahaya Efek (prioritas user)
 > **Revisi user 2026-12-22: *"vfx lightingnya terlalu terang"*.** Efek harus *menerangi*, bukan *menyilaukan*. Patokan terukur: rata-rata terang layar saat jurus **maks ±2× keadaan sebelumnya**, serangan biasa **nyaris tidak berubah**, dan kembali normal ≤ 0,3 dtk.

@@ -56,7 +56,7 @@ return {
 		},
 	},
 	Minibosses = {
-		E14 = { HealthScale = 2.5, DisplayName = "Cogbearer" }, -- 180 -> 450 HP sebelum pengali layer & kru
+		E14 = { HealthScale = 2.5, DisplayName = "Cogbearer" }, -- 130 -> 325 HP sebelum pengali layer & kru
 		E19 = { HealthScale = 2.5, DisplayName = "Cogbearer" },
 	},
 	Cog = {

@@ -16,6 +16,7 @@
 import glob, json, os, subprocess, sys, tempfile
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); MODEL = f'{HERE}/../../models'; BLENDER = r'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe'
+sys.path.insert(0, HERE)   # Python bawaan Blender tidak menambahkan folder ini sendiri
 from weapons import TOOLS, GRIP, EDGE, TWO, GUARD, MID, PAIRED, SLAM, STANCE, walks, LED   # bentuk & genggaman senjata: satu tempat, weapons.py
 BACK = 15   # senjata yang dipikul: bilah maks menyerong sejauh ini (derajat, dilihat dari ATAS) dari lurus ke belakang. User 2026-12-23: "terlalu menyamping, kalo secara realistis pasti gaenak"
 # Hantaman dari atas kepala: bilah jatuh TEGAK LURUS di tengah badan (user 2026-12-23: "miring, ga sesuai dengan orang waktu ngayun kebawah"; klip lama 20-28 derajat ke kanan)

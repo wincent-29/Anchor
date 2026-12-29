@@ -14,7 +14,7 @@ sheet() { run render "$n" "$W" $1 $step; "$FF" -v error -y -framerate $((60 / st
 # kamera dan pemeriksaan tidak saling bergantung, jadi jalan bersamaan
 [ $step != 0 ] && for c in Pemain Samping Serong; do ( [ $step = 3 ] && every=3; if [ $step = 3 ]; then run render "$n" "$W" $c 3; i=0; for f in $(ls "$T" | grep "^${c}_"); do mv "$T/$f" "$T/s_${c}_$(printf %04d $i).jpg"; i=$((i + 1)); done; "$FF" -v error -y -framerate 20 -start_number 0 -i "$W/s_${c}_%04d.jpg" -vf "drawtext=text='%{pts\:flt}':$F,scale=320:-2,tile=6x5" -frames:v 1 "previews/sheets/${n}_$c.jpg"; else sheet $c; fi ) & done
 python stage/motion_check.py "$n" > "$T/rasa.txt" 2>&1 &
-case $n in Cutlass*|Magic*) ;; *) (cd source; python pose_check.py "$n") > "$T/cacat.txt" 2>&1 & ;; esac
+case $n in CutlassLunge*|Magic*) ;; *) (cd source; python pose_check.py "$n") > "$T/cacat.txt" 2>&1 & ;; esac
 wait; cat "$T/rasa.txt" "$T/cacat.txt" 2>/dev/null
 # kecepatan asli 2x, lalu gerak lambat 4x. Kiri = kamera pemain, tengah = samping, kanan = depan serong
 [ $step = 1 ] && "$FF" -v error -y -framerate 60 -start_number 0 -i "$W/Pemain_%04d.jpg" -framerate 60 -start_number 0 -i "$W/Samping_%04d.jpg" -framerate 60 -start_number 0 -i "$W/Serong_%04d.jpg" -filter_complex "[0][1][2]hstack=3,tpad=stop_mode=clone:stop=15,split=3[a][b][c];[c]setpts=4*PTS[s];[a][b][s]concat=n=3:v=1,fps=60,format=yuv420p" -c:v libx264 -crf 20 "previews/${n}_blender.mp4"

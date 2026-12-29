@@ -31,7 +31,7 @@ for r, a in enumerate(rows):
             o = cube[p].copy(); sc.collection.objects.link(o); o.matrix_world = P @ fm(m)
             if p == 'RightHand' or p == 'LeftHand' and tool in PAIRED:
                 for g, b0 in zip(gun, base): k = g.copy(); sc.collection.objects.link(k); k.matrix_world = P @ fm(m) @ C @ Matrix.Translation(off) @ C.inverted() @ b0
-        bpy.ops.object.text_add(location=(c * cw - 3.4, -6, -r * ch + 6.9), rotation=(math.pi / 2, 0, 0)); x = bpy.context.object; x.data.body = f'{n if c == 0 else ""} {t:.2f}'; x.data.size = .62; x.data.materials.append(M['boot'])
+        bpy.ops.object.text_add(location=(c * cw - 3.4, -6, -r * ch + 6.9), rotation=(math.pi / 2, 0, 0)); x = bpy.context.object; x.data.body = '' if os.environ.get('LABEL') == '0' else f'{n if c == 0 else ""} {t:.2f}'; x.data.size = .62; x.data.materials.append(M['boot'])
     bpy.ops.mesh.primitive_cube_add(size=1, location=((len(ts) - 1) * cw / 2, 0, -r * ch - .05)); g = bpy.context.object; g.scale = (len(ts) * cw, 5, .1); g.data.materials.append(M['L'])
 for g in gun: g.location = (0, 0, 999)
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.72, .78, .84, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .8

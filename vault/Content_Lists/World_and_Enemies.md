@@ -357,7 +357,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
   - **Raiders:** Three Palms, Misty Pines, Old Campsite, Raider Outpost, Smuggler's Den, Village Under Siege, Prison Rock, seluruh `DistressSignal`.
 
 ### 4.2 Musuh Darat (3 spesies × 3 subspesies × 2 role = 18)
-| Spesies | Ciri khas | Mudah (60 HP) | Sedang (110 HP) | Sulit (180 HP) | Melee | Ranged | Status |
+| Spesies | Ciri khas | Mudah (60 HP) | Sedang (85 HP) | Sulit (130 HP) | Melee | Ranged | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Skeleton** | Seimbang, musuh dasar | `Skeleton` | Armored Skeleton | Fog Captain | Cutlass / halberd / sabre | Busur silang / busur silang / arbalest | `[/]` Model rev 1 disetujui user; animasi & tembakan jalan (menunggu penilaian user); belum ada serangan khusus |
 | **Drowned** | Lambat, sulit dipentalkan | Drowned | Barnacled Drowned | Abyssal Drowned | Jangkar, hantaman berat | Lemparan harpun | `[/]` Model rev 2 disetujui user (gaya blocky *Arcane Odyssey*) |
@@ -375,7 +375,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | :--- | :--- | :--- | :--- | :--- |
 | Tinggi | 5 | 5,5 | 6,5 (ujung topi 7,2) | 8 (ujung kemudi 9,7) |
 | Tampilan | Tulang polos, sisa kain pelaut | Helm besi, pelat dada, satu pelindung bahu | Mantel perwira navy berlis emas, topi tricorn, lentera menyala | Zirah gelap, mahkota, roda kemudi patah di punggung, inti kabut menyala di rusuk |
-| HP | 60 | 110 | 180 | 900 (× skala kru) |
+| HP | 60 | 85 | 130 | 600 (× skala kru) |
 | Melee | `RustyCutlass`, 12 | `IronHalberd`, 16 | `OfficerSabre`, 22 | `GlowingClaymore`, 30 + serangan khusus (dirinci di fase 2) |
 | Ranged | `SkeletonGunner`: `OldCrossbow`, 14 | `ArmoredSkeletonGunner`: `SteelCrossbow`, 19 | `FogCaptainArbalest`: `NavalArbalest`, 32 | – (satu bentuk saja) |
 | Gold | 10 | 18 | 30 | 150 |
@@ -457,7 +457,7 @@ Jumlah: 7 × 7 bersama + 11 serangan melee + 3 × 4 ranged = **72 klip**. Kaki d
 | Tampilan | Kelasi: baju garis sobek, rambut rumput laut, sirip di lengan | Papan lambung kapal di dada, bahu kanan bongkah teritip, jenggot rumput laut | Pemburu palung laut, **ramping tanpa zirah**: tudung sobek, umpan menyala di dahi (seperti anglerfish), kulit gelap bertitik cahaya, sirip punggung, jaring ikan di pinggul | Mahkota karang, bahu cangkang berduri, mantel laksamana, tiang patah berlentera di punggung |
 | Melee | Jangkar sekoci, satu tangan | Palu tiang tambat, dua tangan | Sabit dari lengan jangkar patah, dua tangan | **Sawfish Greatsword** (pilihan user): pedang moncong hiu gergaji, dua tangan; usulan serangan khusus *(AI)*: tebasan berputar lebar |
 | Ranged | Harpun kayu (`DrownedHarpooner`) | Harpun besi berkait ganda (`BarnacledHarpooner`) | Trisula (`AbyssalHarpooner`) | – (satu bentuk saja) |
-| HP / damage / Gold *(AI)* | 60 / 16 / 10 | 110 / 22 / 18 | 180 / 26 / 30 | 1.000 / 34 / 150 |
+| HP / damage / Gold *(AI)* | 60 / 16 / 10 | 85 / 22 / 18 | 130 / 26 / 30 | 600 / 34 / 150 |
 
 #### Pirate d1–d4 (rev 5 terpasang 2026-12-25, menunggu penilaian user)
 > **Senjata d4 = Broadside Lance (pilihan user, 2026-12-25); sketsa lain tidak direvisi. Revisi user (hari yang sama): rev 1–4 ditolak karena kurang seperti Roblox / terlalu prosedural AI. **Rev 5 (terpasang) dirombak ke gaya *Arcane Odyssey* blocky:** badan R15 Roblox tajam berbevel tipis (tanpa jempol & sepatu kotak besar), Face Decal 2D ekspresif per tier di UV kepala, baju dasar di tekstur UV 2D, aksesori 3D tajam/faceted tanpa pauldron cincin berlapis & tanpa pipa berlebihan (bahu kulit tunggal d2, tanpa zirah bahu d3, epaulette kapten d4).** Isi tabel dirancang *(AI)*. Siluet: **manusia ramping & sigap**, kuda-kuda terbuka, senjata ringan atau sepasang (lawan dari Drowned yang bungkuk & berat). Tanda faksi Raiders = **merah marun**. Zirah hanya kulit, tanpa pelat. Gambar: `code/assets/models/sketches/Pirate_0`–`4`, model: `previews/Pirate_models.jpg`. **Belum ada:** tembakan (yang ranged masih memukul dari dekat), serangan khusus, animasi; d3, d4, dan versi ranged belum dipasang di pulau.
@@ -468,7 +468,7 @@ Jumlah: 7 × 7 bersama + 11 serangan melee + 3 × 4 ranged = **72 klip**. Kaki d
 | Tampilan | Kelasi: ikat kepala & selempang merah, kemeja putih, rompi gelap, bot rendah | Penyerbu kapal: janggut, penutup mata, rompi & bahu kulit, gulungan tali + kait serbu | Pendekar pedang: topi lebar berbulu, kain penutup wajah, jubah di bahu kiri, bot tinggi | Mantel merah, topi berpinggiran depan tegak, janggut kepang dua, kaki kayu, tiga bendera rampasan di punggung |
 | Melee | Cutlass | Sepasang kapak serbu | Rapier + belati penangkis | **Broadside Lance** (pilihan user): meriam putar + bilah tombak, dua tangan; usulan serangan khusus *(AI)*: menerjang, lalu menembak dan terlontar mundur |
 | Ranged | Flintlock (`PirateGunner`) | Blunderbuss (`MarauderGunner`) | Sepasang flintlock (`CorsairGunner`) | – (satu bentuk saja) |
-| HP / damage / Gold *(AI)* | 60 / 10 / 10 | 110 / 14 / 18 | 180 / 20 / 30 | 900 / 30 / 150 |
+| HP / damage / Gold *(AI)* | 60 / 10 / 10 | 85 / 14 / 18 | 130 / 20 / 30 | 600 / 30 / 150 |
 
 ### 4.3 Musuh Laut (3 faksi × 4 tingkat = 12)
 **Kapal punya 3 faksi (user 2026-12-26): Skeleton, Drowned, dan Pirate**, masing-masing dengan kapalnya sendiri. **Tingkatnya d1–d4 = jumlah tiang 1–4** (user 2026-12-26; layar samping tidak dihitung). Tingkat ini berlaku untuk semua faksi *(AI)*; nama & HP d4 *(AI)*.

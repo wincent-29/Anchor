@@ -17,6 +17,7 @@ SHAPE = dict(
     BoardingPike=dict(trail=((0, 3.4, 0), (0, 4.6, 0))),
     Blunderbuss=dict(),
     CaptainsGreatsword=dict(edge='both', trail=((0, 1.6, 0), (0, 5.2, 0)), guard=(-1.15, -1.75), slam=('Slash3', 'Leap')),
+    Cutlass=dict(edge='one', trail=((0, 1.4, .1), (0, 2.95, .3)), mid=-2.4, led=True),
     DualDagger=dict(edge='both', trail=((0, 1.3, -.16), (0, 3.3, -.16))))
 def _read(p): return open(f'{CONFIG}/{p}', encoding='utf8').read()
 def _archetypes():

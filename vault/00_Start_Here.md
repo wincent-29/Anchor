@@ -37,6 +37,7 @@
   - [[Ref_Locked_Leg_Attacks]] — **Kaki saat menyerang:** terkunci di satu kuda-kuda sementara badan tetap bisa bergerak
   - [[Ref_Locomotion_and_Attack_Steps]] — **Jalan, sprint, & langkah kecil saat menyerang:** Ghost of Tsushima dan game/animator Roblox, dengan patokan lolos
   - [[Ref_Greatsword_Carry]] — **Pose memegang pedang besar:** perbandingan 6 game + patokan lolos (contoh cara riset pose)
+  - [[Ref_Roblox_Fast_Melee]] — **Serangan biasa cepat & sempit:** Arcane Odyssey, Deepwoken, The Strongest Battlegrounds + patokan lolos
   - [[Ref_VFX_13_Layers]] — **Semua VFX baru:** 13 lapisan 3D supaya efek tidak gepeng
   - [[Ref_AI_Knight_Combat]] — **AI musuh, guard, Crew AI & efek pukulan:** bergiliran, menutup teman, warna status, suara benturan
   - [[Ref_World_Bog_ARK]] — **Tema Bog:** rimbun, serba berlumut, kabut hijau kebiruan (acuan user)

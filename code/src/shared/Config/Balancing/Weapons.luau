@@ -38,7 +38,7 @@ return {
 	DualDagger = {
 		Damage = { 8, 11, 14, 18 },
 		Range = 5,
-		NpcCooldown = 0.37,
+		NpcCooldown = 0.32,
 		Skill = { Damage = { 18, 24, 31, 40 }, Cooldown = 9 }, -- Crosscut Vault: Pounce penuh; tebas silang setengahnya
 	},
 	CaptainsGreatsword = {

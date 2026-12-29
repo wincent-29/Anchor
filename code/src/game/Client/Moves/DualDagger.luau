@@ -1,7 +1,8 @@
 --!strict
 -- Suara & efek Dual Dagger (kontrak: Controllers/MoveEffectController). Semua angka: Config.Moves.DualDagger.Effects.
--- Tebasan biasa: jejak tipis + percikan. Jurus: jejak berwarna di kedua bilah, lampu L2 yang mengikutinya, garis X,
--- debu, cap cahaya di tanah. Kilau di ujung bilah menandai kesempatan menekan lagi.
+-- Pukulan biasa: jejak sabit tipis + percikan. Crosscut Vault: dua sabit silang bervolume, lampu L2 yang mengikuti bilah,
+-- cahaya lantai, debu, bayangan di tanah selama salto. Pounce: dua jejak panjang sejajar + garis angin. Kilau di ujung
+-- bilah menandai kesempatan menekan lagi.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -9,8 +10,9 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local CameraKick = require(script.Parent.Parent.Vfx.CameraKick)
 local Fx = require(script.Parent.Parent.Vfx.Fx)
 local LightPool = require(script.Parent.Parent.Vfx.LightPool)
+local SlashArc = require(script.Parent.Parent.Vfx.SlashArc)
 
-local TRAIL_NAMES = { Basic = "DaggerTrail", Skill = "DaggerSkillTrail" }
+local TRAIL_NAMES = { Basic = "DaggerTrail", Skill = "DaggerSkillTrail", Dash = "DaggerDashTrail" }
 
 local Effects = (Config.Moves :: any).DualDagger.Effects
 local Times = Effects.Times
@@ -18,6 +20,7 @@ local Times = Effects.Times
 local DualDagger = {}
 
 type Side = "Right" | "Left"
+type TrailKind = "Basic" | "Skill" | "Dash"
 local BOTH: { Side } = { "Right", "Left" }
 
 local function bladeOf(context: any, side: Side): BasePart?
@@ -33,7 +36,7 @@ local function tipOf(blade: BasePart): Vector3
 	return (blade.CFrame * CFrame.new(0, 0, -blade.Size.Z / 2)).Position
 end
 
-local function trails(context: any, kind: "Basic" | "Skill", sides: { Side }, on: boolean)
+local function trails(context: any, kind: TrailKind, sides: { Side }, on: boolean)
 	for _, side in sides do
 		local blade = bladeOf(context, side)
 		if not blade then
@@ -116,10 +119,9 @@ local function shake(context: any, name: string)
 	end
 end
 
-local function wind(context: any)
-	local info = Effects.Wind
+local function wind(context: any, name: string, direction: Vector3)
+	local info = Effects.Wind[name]
 	local root: BasePart = context.Root
-	local direction: Vector3 = context.State.Direction
 	Fx.burst(CFrame.lookAlong(root.Position, -direction), info.Count, {
 		Texture = Fx.Spark,
 		Color = ColorSequence.new(Effects.Trail.Basic.Color.Keypoints[1].Value),
@@ -159,7 +161,55 @@ local function glint(context: any)
 	end
 end
 
-local function slashCues(id: string, side: Side): { any }
+-- Dua sabit silang di depan dada. X sabit = arah sapuannya: kanan atas -> kiri bawah, lalu kebalikannya.
+local function crossArcs(context: any)
+	local look = Effects.Arc
+	local direction: Vector3 = context.State.Direction
+	local position = context.Root.Position + Vector3.new(0, look.Lift, 0) + direction * look.Ahead
+	local facing, calm = CFrame.lookAlong(position, direction), context.Calm
+	SlashArc.play(facing * CFrame.Angles(0, 0, math.rad(look.Tilt)), look, calm)
+	task.delay(look.Delay, function()
+		SlashArc.play(facing * CFrame.Angles(0, 0, math.rad(180 - look.Tilt)), look, calm)
+	end)
+end
+
+local function shadowOff(context: any)
+	local shadow = context.Data.Shadow
+	if shadow then
+		context.Data.Shadow = nil
+		shadow:Destroy()
+	end
+end
+
+-- Bayangan di tanah selama salto: tingginya hanya ada di animasi, jadi lompatannya terbaca dari sini.
+local function shadowOn(context: any)
+	local point = Fx.ground(context.Root.Position, { context.Character })
+	if not point then
+		return
+	end
+	local info, life = Effects.Shadow, Times.CrosscutVault.Land - Times.CrosscutVault.Leap
+	local attachment = Fx.anchor(CFrame.new(point + Vector3.new(0, 0.06, 0)), life + 0.3)
+	Fx.emitter(attachment, {
+		Texture = Fx.Smoke,
+		Color = ColorSequence.new(Color3.new()),
+		Size = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, info.Size),
+			NumberSequenceKeypoint.new(0.5, info.Size * (1 - info.Shrink)),
+			NumberSequenceKeypoint.new(1, info.Size),
+		}),
+		Transparency = NumberSequence.new(info.Transparency),
+		Lifetime = NumberRange.new(life),
+		Speed = NumberRange.new(0.01),
+		EmissionDirection = Enum.NormalId.Top,
+		Orientation = Enum.ParticleOrientation.VelocityPerpendicular,
+		LockedToPart = true,
+		LightEmission = 0,
+		LightInfluence = 1,
+	}, context.Calm):Emit(1)
+	context.Data.Shadow = attachment
+end
+
+local function slashCues(id: string, sides: { Side }): { any }
 	local at = Times[id]
 	return {
 		{
@@ -171,13 +221,13 @@ local function slashCues(id: string, side: Side): { any }
 		{
 			At = at.On,
 			Run = function(context: any)
-				trails(context, "Basic", { side }, true)
+				trails(context, "Basic", sides, true)
 			end,
 		},
 		{
 			At = at.Off,
 			Run = function(context: any)
-				trails(context, "Basic", { side }, false)
+				trails(context, "Basic", sides, false)
 			end,
 		},
 	}
@@ -186,8 +236,9 @@ end
 local vault, pounce = Times.CrosscutVault, Times.Pounce
 
 DualDagger.Cues = {
-	SlashR = slashCues("SlashR", "Right"),
-	SlashL = slashCues("SlashL", "Left"),
+	Slash1 = slashCues("Slash1", { "Right" }),
+	Slash2 = slashCues("Slash2", { "Left" }),
+	Slash3 = slashCues("Slash3", BOTH),
 	CrosscutVault = {
 		{
 			At = vault.Swish,
@@ -202,13 +253,14 @@ DualDagger.Cues = {
 				lampOn(context)
 			end,
 		},
+		{ At = vault.Arc, Run = crossArcs },
 		{
 			At = vault.Hit,
 			Run = function(context: any)
-				local center = context.Root.Position + context.State.Direction * Effects.Cut.Ahead
-				cut(context, center, Effects.Cut.Size, Effects.Cut.Tilt)
-				cut(context, center, Effects.Cut.Size, -Effects.Cut.Tilt)
+				local direction: Vector3 = context.State.Direction
+				local center = context.Root.Position + direction * Effects.Cut.Ahead
 				glowGround(context, center)
+				Fx.sparks(center, direction, Effects.Sparks.Basic, context.Calm)
 			end,
 		},
 		{
@@ -229,11 +281,14 @@ DualDagger.Cues = {
 			Run = function(context: any)
 				sound(context, "Vault", "Skill")
 				dust(context, "Leap")
+				shadowOn(context)
+				wind(context, "Vault", -context.State.Direction)
 			end,
 		},
 		{
 			At = vault.Land,
 			Run = function(context: any)
+				shadowOff(context)
 				dust(context, "Land")
 			end,
 		},
@@ -258,9 +313,9 @@ DualDagger.Cues = {
 		{
 			At = pounce.On,
 			Run = function(context: any)
-				trails(context, "Skill", BOTH, true)
+				trails(context, "Dash", BOTH, true)
 				lampOn(context)
-				wind(context)
+				wind(context, "Dash", context.State.Direction)
 			end,
 		},
 		{
@@ -278,7 +333,7 @@ DualDagger.Cues = {
 		{
 			At = pounce.Off,
 			Run = function(context: any)
-				trails(context, "Skill", BOTH, false)
+				trails(context, "Dash", BOTH, false)
 				lampOff(context)
 			end,
 		},
@@ -296,12 +351,21 @@ function DualDagger.Update(context: any)
 	if lamp then
 		lamp.move(lampPosition(context))
 	end
+	local shadow = context.Data.Shadow
+	if shadow and shadow.Parent then
+		local point = Fx.ground(context.Root.Position, { context.Character })
+		if point then
+			shadow.WorldPosition = point + Vector3.new(0, 0.06, 0)
+		end
+	end
 end
 
 function DualDagger.Stop(context: any)
 	trails(context, "Basic", BOTH, false)
 	trails(context, "Skill", BOTH, false)
+	trails(context, "Dash", BOTH, false)
 	lampOff(context)
+	shadowOff(context)
 end
 
 function DualDagger.Hit(context: any, data: any)
@@ -316,6 +380,9 @@ function DualDagger.Hit(context: any, data: any)
 		Fx.flash(position, Effects.Light.Level, Effects.Light.Color, context.Calm)
 	end
 end
+
+DualDagger.Images = { Effects.Arc.Image }
+SlashArc.warm(Effects.Arc)
 
 DualDagger.Assets = {} :: { string }
 for _, cues in Effects.Sounds do

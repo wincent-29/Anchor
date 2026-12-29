@@ -211,6 +211,44 @@ def clash(clip):   # yang tidak diperiksa pose_check: kedua bilah & kedua lengan
                 for m in ('UpperArm', 'LowerArm', 'Hand'): put('lengan>lengan', nw.sink(Q, W['Left' + m], S['Left' + m]))
             A, a = W['Weapon']; q = (P @ W['WeaponLeft'][0].T + W['WeaponLeft'][1] - a) @ A; near = (np.abs(q[:, 0]) < .06) & (np.abs(q[:, 1]) < .12) & (q[:, 2] < -.6) & (q[:, 2] > -3.3); put('bilah>bilah', near.any())
         print(f'{clip} {lab}:', worst)
+def timing():   # waktu di Config harus cocok dengan klipnya
+    import re
+    T = open(f'{nw.HERE}/../../../src/shared/Config/Moves/DualDagger.luau', encoding='utf8').read(); ok = True
+    for n in ('Slash1', 'Slash2', 'Slash3', 'CrosscutVault', 'Pounce'):
+        d = json.load(open(f'{nw.HERE}/../{TOOL}{n}{"" if n[0] == "S" else "_v8"}.json')); F = d['frames']; m = re.search(n + r' = slash\("[^"]*", ([\d.]+)', T) or re.search(r'\t\t' + n + r' = \{\n\t\t\tAnimation.*?Length = ([\d.]+)', T, re.S)
+        hit = re.search(r'From = ([\d.]+),\s*To = ([\d.]+),\s*Shape', T[T.index('local function slash') if n[0] == 'S' else T.index('\t\t' + n + ' = {\n\t\t\tAnimation'):]); a, b = map(float, hit.groups()); best = {}
+        for w in ('Weapon', 'WeaponLeft'): M = np.array([f['W'][w] for f in F]); C = np.array([f['W']['UpperTorso'] for f in F])[:, :, 3]; v = np.linalg.norm(np.gradient(M[:, :, :3] @ [0, 0, -3.2] + M[:, :, 3] - C, axis=0), axis=1) * FPS; best[w] = (F[int(v[:24].argmax())]['t'], round(float(v[:24].max())))
+        good = abs(F[-1]['t'] - float(m[1])) < .01; ok &= good; print(f"{n:14} panjang klip {F[-1]['t']:.2f} Config {m[1]} {'cocok' if good else 'BEDA'} | kena {a}-{b} | puncak ayunan kanan {best['Weapon']} kiri {best['WeaponLeft']}")
+    for a, t, b in (('Slash1', GAP, 'Slash2'), ('Slash2', GAP, 'Slash3'), ('CrosscutVault_v8', .95, 'Pounce_v8')):
+        A, B = (json.load(open(f'{nw.HERE}/../{TOOL}{x}.json'))['frames'] for x in (a, b)); P, Q = A[round(t * FPS)]['W'], B[0]['W']; w = max(P, key=lambda k: np.abs(np.array(P[k]) - np.array(Q[k])).max()); e = np.abs(np.array(P[w]) - np.array(Q[w])).max(); ok &= bool(e < .15); print(f'sambungan {a} -> {b}: selisih terbesar {e:.3f} ({w})')
+    print('WAKTU', 'cocok' if ok else 'SALAH')
+#   Film: gerak berurutan seperti di game (tanpa perpindahan badan), model asli, badan avatar.
+REEL = [('Idle', 0, .4), ('Slash1', 0, GAP), ('Slash2', 0, GAP), ('Slash3', 0, GAP), ('Slash1', 0, GAP), ('Slash2', 0, GAP), ('Slash3', 0, .8), ('CrosscutVault_v8', 0, .95), ('Pounce_v8', 0, .95), ('Walk', 0, 1.2), ('Sprint', 0, .92)]; FADE = .07
+def film(out, tmp, yaw='35', every=2):
+    import subprocess; from rigs import retarget; from pose_views import BLENDER; from clip_io import HOLDER, LOOSE, detach; from scipy.spatial.transform import Rotation as R, Slerp; from PIL import Image, ImageDraw, ImageFont
+    I = (np.eye(3), np.zeros(3)); seq = []; names = []; last = None
+    def loc(f): W = {n: (np.array(m)[:, :3], np.array(m)[:, 3]) for n, m in f['W'].items() if n in J}; return {n: W.get(J[n][0], I)[0].T @ W[n][0] for n in W}, {n: detach(W, n) for n in LOOSE}, np.array(f['pelvis'])
+    for n, a, b in REEL:
+        F = json.load(open(f'{nw.HERE}/../{TOOL}{n}.json'))['frames']; k = len(F) - 1; base = last
+        for i in range(round((b - a) * FPS)):
+            T, D, p = loc(F[(round(a * FPS) + i) % k]); w = min(1, i / FPS / FADE) if base else 1
+            if w < 1: T = {m: Slerp([0, 1], R.from_matrix([base[0][m], T[m]]))(w).as_matrix() for m in T}; D = {m: base[1][m] * (1 - w) + D[m] * w for m in D}; p = base[2] * (1 - w) + p * w
+            W = {'HumanoidRootPart': (np.eye(3), np.array([0, HIP_Y, 0]))}
+            for m in J: W[m] = step(W[J[m][0]], m, T[m], p if m == 'LowerTorso' else D.get(m, np.zeros(3)))
+            W.pop('HumanoidRootPart'); f = dict(W=W); nw.ghost([f], TOOL); cur = T, D, p; seq.append(dict(t=0., two=0., pelvis=[float(x) for x in p], W={m: np.c_[r, c].tolist() for m, (r, c) in f['W'].items()})); names.append(n.split('_')[0])
+        last = cur
+    d = json.load(open(f'{nw.HERE}/../{TOOL}Idle.json')); d['frames'] = seq[::every]; names = names[::every]; d = retarget(d); G = d['frames']; cols = 4; per = 28; img = []; away = {n: (np.array(m) + [[0, 0, 0, 0], [0, 0, 0, 9999], [0, 0, 0, 0]]).tolist() for n, m in G[0]['W'].items()}
+    for j in range(0, len(G), per):
+        rows = []
+        for r in range(j, min(j + per, len(G)), cols): json.dump(dict(d, frames=[dict(f or G[0], t=float(k), W=f['W'] if f else away) for k, f in enumerate([None, *[x for g in G[r:r + cols] for x in (g, None)]])]), open(f'{tmp}/f{r}.json', 'w')); rows.append(f'f{r}:' + ','.join(map(str, range(2 * cols + 1))))   # kolom selang-seling kosong supaya bilah tidak masuk ke gambar sebelahnya
+        x = subprocess.run([BLENDER, '--background', '--python-exit-code', '1', '--python', f'{nw.HERE}/pose_sheet.py', '--', f'{tmp}/film.png', TOOL, yaw, *rows], env=dict(os.environ, CLIPDIR=tmp, PX='330', LABEL='0'), capture_output=True, text=True); x.returncode and sys.exit(x.stderr[-900:])
+        im = Image.open(f'{tmp}/film.png').convert('RGB'); cw, ch = im.width / (2 * cols + 1), im.height / len(rows); m = (len(rows) - 1) / 2; top = lambda r: round((m + (r - m) * np.cos(.15)) * ch); img += [im.crop((round((2 * c + .5) * cw), top(r), round((2 * c + 2.5) * cw), top(r) + round(ch))) for r in range(len(rows)) for c in range(cols)]
+    img = img[:len(G)]; font = ImageFont.truetype('C:/Windows/Fonts/segoeuib.ttf', 17)
+    for i, n in zip(img, names): ImageDraw.Draw(i).text((8, 6), n, font=font, fill=(30, 34, 40))
+    size = img[0].size; img = [i.resize(size) for i in img]
+    for k, i in enumerate(img): i.crop((0, 0, i.width // 2 * 2, i.height // 2 * 2)).save(f'{tmp}/v{k:04}.png')
+    for path, rate in ((out + '.mp4', FPS / every), (out + '_slow.mp4', FPS / every / 4)): subprocess.run([os.environ.get('FFMPEG', os.environ['LOCALAPPDATA'] + '/hermes/tools/ffmpeg-9.0.1-win32-x64/bin/ffmpeg.exe'), '-y', '-loglevel', 'error', '-framerate', str(rate), '-i', f'{tmp}/v%04d.png', '-frames:v', str(len(img) if rate > 20 else len(img) * 4), '-r', '30', '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', path], check=True)
+    s = img[::2]; c = 12; sheet = Image.new('RGB', (c * 170, -(-len(s) // c) * 90)); [sheet.paste(i.resize((170, 90)), (k % c * 170, k // c * 90)) for k, i in enumerate(s)]; sheet.save(f'{tmp}/film.jpg'); print(len(img), 'gambar')
 nw.prepare(TOOL)
 if __name__ == '__main__':
-    {'poses': poses, 'sketch': sketch, 'clash': clash, 'card': card, 'clips': clips}[sys.argv[1]](*sys.argv[2:])
+    {'poses': poses, 'sketch': sketch, 'clash': clash, 'card': card, 'clips': clips, 'timing': timing, 'film': film}[sys.argv[1]](*sys.argv[2:])

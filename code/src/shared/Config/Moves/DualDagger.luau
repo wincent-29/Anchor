@@ -1,7 +1,8 @@
 --!strict
--- Gerak Dual Dagger: kanan-kiri tercepat, bonus dari belakang; Crosscut Vault (tebas silang + salto mundur) lalu tekan
--- lagi untuk Pounce. Arti tiap isian: Moves/init. Waktu = assets/animations/stage/clips/TwinBlades/DualDagger*_v6.py.
--- Pose siap Crosscut Vault ada di dalam klipnya (1,10-2,00): tidak ditekan = berdiri lagi sampai 2,30.
+-- Gerak Dual Dagger: combo 3 pukulan cepat (kanan, kiri, dua bilah membuka), bonus dari belakang; Crosscut Vault (tebas
+-- silang + salto mundur) lalu tekan lagi untuk Pounce. Arti tiap isian: Moves/init.
+-- Waktu = CLIPS di assets/animations/source/dual_dagger_moves.py. Pose siap Crosscut Vault ada di dalam klipnya (0,94-1,68):
+-- tidak ditekan = berdiri santai lagi.
 
 local Weapons = require(script.Parent.Parent.Balancing.Weapons)
 
@@ -10,27 +11,26 @@ local BONE = Color3.fromRGB(236, 238, 236)
 local STEEL = Color3.fromRGB(255, 236, 206)
 local EMBER = Color3.fromRGB(232, 178, 122)
 
-local function slash(animation: string, length: number, from: number, to: number)
+-- Pukulan biasa tidak mendorong & tidak membuat musuh terhenti; itu hanya dari skill (keputusan user).
+local function slash(animation: string, length: number)
 	return {
 		Animation = animation,
 		Length = length,
-		FadeIn = 0.1,
+		FadeIn = 0.07,
 		FadeOut = 0.15,
 		Walk = true,
-		LockAt = from - 0.1,
-		CancelAt = to, -- tangan yang lain langsung menyambung
+		LockAt = 0.08,
+		CancelAt = 0.32, -- jarak antar pukulan; awal klip berikutnya = pose di detik ini
 		Motion = {},
 		Hits = {
 			{
-				From = from,
-				To = to,
+				From = 0.13,
+				To = 0.2,
 				Shape = "Cone",
 				Range = 5,
 				Degrees = 45,
 				MaxTargets = 1,
 				BehindBonus = BEHIND,
-				Push = 0.2,
-				PushTime = 0.1,
 			},
 		},
 	}
@@ -42,11 +42,11 @@ local TILT = 45
 
 return {
 	Grip = CFrame.new(0, -0.158, 0) * CFrame.Angles(math.rad(-TILT), 0, 0),
-	Idle = "rbxassetid://135564630895919",
-	Walk = "rbxassetid://82530174830909",
-	Sprint = "rbxassetid://137751074292052",
-	Air = "rbxassetid://102080362949124",
-	Combo = { "SlashR", "SlashL" },
+	Idle = "rbxassetid://0",
+	Walk = "rbxassetid://0",
+	Sprint = "rbxassetid://0",
+	Air = "rbxassetid://0",
+	Combo = { "Slash1", "Slash2", "Slash3" },
 	ComboReset = 0.1, -- sesudah klipnya habis tangan kembali siaga, jadi mulai dari kanan lagi
 
 	Skill = {
@@ -57,25 +57,26 @@ return {
 	},
 
 	Moves = {
-		SlashR = slash("rbxassetid://108094281584333", 0.85, 0.33, 0.4),
-		SlashL = slash("rbxassetid://72285038702757", 0.8, 0.26, 0.33),
+		Slash1 = slash("rbxassetid://0", 0.75),
+		Slash2 = slash("rbxassetid://0", 0.85),
+		Slash3 = slash("rbxassetid://0", 0.8),
 		CrosscutVault = {
-			Animation = "rbxassetid://108087944154647",
-			Length = 2.3,
-			FadeIn = 0.08,
+			Animation = "rbxassetid://0",
+			Length = 2.05,
+			FadeIn = 0.07,
 			FadeOut = 0.2,
 			Walk = false,
-			LockAt = 0.26,
-			CancelAt = 1.1, -- sejak pose siap
+			LockAt = 0.15,
+			CancelAt = 0.94, -- sejak pose siap
 			-- Tinggi salto ada di animasi.
 			Motion = {
-				{ From = 0.47, To = 0.92, Distance = -9 },
-				{ From = 0.92, To = 1.1, Distance = -1, Ease = 2 },
+				{ From = 0.31, To = 0.76, Distance = -9 },
+				{ From = 0.76, To = 0.9, Distance = -1, Ease = 2 },
 			},
 			Hits = {
 				{
-					From = 0.36,
-					To = 0.43,
+					From = 0.18,
+					To = 0.25,
 					Shape = "Cone",
 					Range = 8.5,
 					Degrees = 70,
@@ -85,24 +86,24 @@ return {
 					Stagger = 0.4,
 				},
 			},
-			Recast = { From = 1.05, To = 2, Move = "Pounce" },
+			Recast = { From = 0.92, To = 1.68, Move = "Pounce" },
 		},
 		Pounce = {
-			Animation = "rbxassetid://133289409030269",
-			Length = 1.06,
+			Animation = "rbxassetid://0",
+			Length = 0.95,
 			FadeIn = 0.05,
 			FadeOut = 0.2,
 			Walk = false,
 			LockAt = 0.05,
-			CancelAt = 0.62,
+			CancelAt = 0.5,
 			Motion = {
-				{ From = 0.06, To = 0.34, Distance = 17, Ease = 1.3 },
-				{ From = 0.34, To = 0.48, Distance = 1, Ease = 2 },
+				{ From = 0.06, To = 0.33, Distance = 17, Ease = 1.3 },
+				{ From = 0.33, To = 0.47, Distance = 1, Ease = 2 },
 			},
 			Hits = {
 				{
 					From = 0.08,
-					To = 0.36,
+					To = 0.35,
 					Shape = "Path",
 					Range = 3.5,
 					Ahead = 2,
@@ -133,29 +134,31 @@ return {
 			Vault = { { Asset = "rbxassetid://75551458948254", Volume = 0.6 } },
 			Pounce = { { Asset = "rbxassetid://122370636803346", Volume = 0.8 } },
 		},
-		-- Detik tiap kejadian (jejak hanya menyala selama hitbox aktif).
+		-- Detik tiap kejadian (jejak hanya menyala selama bilah terayun).
 		Times = {
-			SlashR = { Swish = 0.29, On = 0.33, Off = 0.41 },
-			SlashL = { Swish = 0.22, On = 0.26, Off = 0.34 },
+			Slash1 = { Swish = 0.08, On = 0.09, Off = 0.21 },
+			Slash2 = { Swish = 0.07, On = 0.08, Off = 0.21 },
+			Slash3 = { Swish = 0.08, On = 0.09, Off = 0.21 },
 			CrosscutVault = {
-				Swish = 0.3,
-				On = 0.32,
-				Hit = 0.37,
-				Off = 0.44,
-				Shake = 0.45,
-				Leap = 0.5,
-				Land = 0.92,
-				Ready = 1.1,
+				Swish = 0.13,
+				On = 0.15,
+				Arc = 0.16,
+				Hit = 0.21,
+				Off = 0.28,
+				Shake = 0.21,
+				Leap = 0.31,
+				Land = 0.76,
+				Ready = 0.92,
 			},
-			Pounce = { Start = 0, Leap = 0.05, On = 0.17, Rip = 0.18, Shake = 0.27, Off = 0.29, Skid = 0.38 },
+			Pounce = { Start = 0, Leap = 0.05, On = 0.1, Rip = 0.2, Shake = 0.24, Off = 0.36, Skid = 0.34 },
 		},
 		Trail = {
 			Portion = 0.7, -- bagian bilah dari ujung yang meninggalkan jejak
 			Basic = {
 				Color = ColorSequence.new(BONE),
-				Transparency = NumberSequence.new(0.8, 1),
-				WidthScale = NumberSequence.new(1, 0.4),
-				Lifetime = 0.09,
+				Transparency = NumberSequence.new(0.65, 1),
+				WidthScale = NumberSequence.new(1, 0.2),
+				Lifetime = 0.12,
 				LightEmission = 0.05,
 				Brightness = 1,
 			},
@@ -167,12 +170,41 @@ return {
 				LightEmission = 0.2,
 				Brightness = 1,
 			},
+			-- Pounce: badan melaju 60+ studs/dtk, jadi umur ini = dua garis sejajar +-12 studs.
+			Dash = {
+				Color = ColorSequence.new(STEEL, EMBER),
+				Transparency = NumberSequence.new(0.5, 1),
+				WidthScale = NumberSequence.new(0.7, 0.1),
+				Lifetime = 0.22,
+				LightEmission = 0.25,
+				Brightness = 1,
+			},
+		},
+		-- Dua sabit silang tebasan X (Vfx/SlashArc). Tilt = kemiringan (derajat), Lift & Ahead = pusatnya dari pusat badan
+		-- (studs), Delay = sabit kiri menyusul (dtk). Diukur dari jalur ujung bilah di klipnya.
+		Arc = {
+			Image = "rbxassetid://0", -- assets/vfx/SlashArc.png
+			Color = BONE,
+			Edge = EMBER,
+			Radius = 5,
+			Width = 1.7,
+			Depth = 0.7,
+			Degrees = 140,
+			Sweep = 0.07,
+			Fade = 0.16,
+			Transparency = 0.1,
+			Emission = 0.35,
+			Tilt = 36,
+			Lift = 1.2,
+			Ahead = 0.6,
+			Delay = 0.015,
 		},
 		Light = { Color = STEEL, Level = 2, Lift = 0.5 }, -- lampu yang mengikuti kedua bilah saat jurus
 		Glow = { Color = EMBER, Size = 6, Life = 0.22 }, -- cap cahaya di tanah
-		-- Garis sayatan miring sesaat: X di depan badan saat menyilang, satu garis di tiap musuh yang kena jurus.
-		Cut = { Color = STEEL, Size = 1.6, HitSize = 1.2, Squash = 2.6, Life = 0.1, Ahead = 3, Tilt = 48 },
+		-- Garis sayatan miring sesaat di tiap musuh yang kena jurus. Ahead = titik cahaya lantai di depan badan.
+		Cut = { Color = STEEL, HitSize = 1.2, Squash = 2.6, Life = 0.1, Ahead = 3, Tilt = 48 },
 		Glint = { Color = BONE, Size = 0.6, Life = 0.12 }, -- kilau di ujung bilah = tanda boleh tekan lagi
+		Shadow = { Size = 4.5, Transparency = 0.55, Shrink = 0.45 }, -- bayangan di tanah selama salto; Shrink = mengecil di puncak
 		Sparks = { Basic = 4, Skill = 12 },
 		Dust = {
 			Leap = { Count = 10, Speed = 9, Size = 2.2 },
@@ -180,7 +212,11 @@ return {
 			Dash = { Count = 18, Speed = 13, Size = 3 },
 			Skid = { Count = 12, Speed = 9, Size = 2.4 },
 		},
-		Wind = { Count = 10, Speed = 42, Life = 0.22, Spread = 6 }, -- garis angin saat melesat
+		-- Garis angin: melesat (Dash), dan tipis saat salto (Vault).
+		Wind = {
+			Dash = { Count = 10, Speed = 42, Life = 0.22, Spread = 6 },
+			Vault = { Count = 4, Speed = 24, Life = 0.25, Spread = 10 },
+		},
 		Shake = { Cross = { 0.14, 0.18 }, Pounce = { 0.22, 0.22 } }, -- studs, dtk
 		Fov = { Degrees = 6, Time = 0.25 },
 	},

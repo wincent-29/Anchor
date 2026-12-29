@@ -166,7 +166,6 @@ local WEAPONS: { [string]: Weapon } = {
 		DisplayName = "Dual Dagger",
 		Kind = "DualDagger",
 		Archetype = "TwinBlades",
-		OwnCombo = true, -- dua tebasan diulang (keputusan user 2026-12-23)
 		BaseTier = 1,
 		UseCooldown = Weapons.DualDagger.NpcCooldown,
 		Moves = "DualDagger",

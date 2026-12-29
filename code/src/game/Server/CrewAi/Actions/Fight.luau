@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Squad = require(script.Parent.Parent.Parent.Squad)
+local Sight = require(script.Parent.Parent.Parent.World.Sight)
 local Bag = require(script.Parent.Parent.Bag)
 local Crew = require(script.Parent.Parent.Crew)
 local Duel = require(script.Parent.Parent.Duel)
@@ -26,7 +27,7 @@ local function shoot(crew: Types.Crew, origin: Vector3, target: Vector3): (numbe
 		not ranged
 		or not Weapons.canShoot(crew)
 		or (target - origin).Magnitude > ranged.Range
-		or not Weapons.clearShot(origin, target)
+		or not Sight.clear(origin, target)
 	then
 		return nil, nil
 	end

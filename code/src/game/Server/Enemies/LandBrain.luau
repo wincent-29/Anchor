@@ -4,6 +4,7 @@
 -- Alur: berkeliaran dekat titik asal -> sasaran di pulau yang sama dalam DetectRange (sense) -> otak kelompok (Squad)
 -- memilih sasaran & state -> maju memukul, mengitari, mundur, atau menutup teman (think). Pulang bila lewat LeashRange.
 -- Pukulan: ancang-ancang (Attribute Model "Windup" lalu "Attacking") -> kena bila sasaran masih dalam jangkauan -> cooldown.
+-- Musuh bersenjata jarak jauh (enemy.Gun): menembak dari jaraknya lewat Shooter; didekati = memukul dengan popor.
 -- Di medan bertingkat (enemy.Route terisi) musuh mengejar & pulang lewat jalur Enemies/Route.
 -- Di Fortress (enemy.Siege) musuh menyerbu: tanpa batas jarak pulang, dan menghancurkan gerbang tertutup yang menghalangi (Enemies/Barriers). Tanpa sasaran, ia menjebol gerbang terdekat.
 -- Semua tujuan gerak dijepit di dalam Part "Ground" pulau dikurangi EdgeMargin (tidak jatuh ke laut).
@@ -19,6 +20,7 @@ local Facing = require(script.Parent.Parent.Squad.Facing)
 local Barriers = require(script.Parent.Barriers)
 local Knock = require(script.Parent.Knock)
 local Route = require(script.Parent.Route)
+local Shooter = require(script.Parent.Shooter)
 local Targets = require(script.Parent.Targets)
 
 local LandSpawn = Config.Enemies.LandSpawn
@@ -51,6 +53,7 @@ export type Enemy = {
 	AttackStart: number?,
 	Windup: number, -- lama ancang-ancang ayunan yang sedang berjalan
 	NextAttack: number,
+	Gun: Shooter.Gun?, -- terisi = bersenjata jarak jauh
 	WanderUntil: number,
 	WanderPoint: Vector3?,
 	MoveGoal: Vector3?,
@@ -133,6 +136,12 @@ local function startSwing(enemy: Enemy, windup: number, now: number)
 	enemy.Model:SetAttribute("Attacking", true)
 end
 
+-- Pukulan & bidikan yang sedang berjalan batal.
+local function interrupt(enemy: Enemy)
+	setAttacking(enemy, false)
+	Shooter.cancel(enemy, os.clock())
+end
+
 function LandBrain.stop(enemy: Enemy)
 	enemy.Humanoid:MoveTo(enemy.Root.Position)
 	enemy.MoveGoal = nil
@@ -148,7 +157,7 @@ function LandBrain.sleep(enemy: Enemy)
 	enemy.Options = {}
 	Squad.leave(enemy.Mind)
 	Facing.release(enemy.Root, enemy.Humanoid)
-	setAttacking(enemy, false)
+	interrupt(enemy)
 	LandBrain.stop(enemy)
 end
 
@@ -202,7 +211,7 @@ local function resetToHome(enemy: Enemy)
 	enemy.Target = nil
 	enemy.Returning = false
 	enemy.MoveGoal = nil
-	setAttacking(enemy, false)
+	interrupt(enemy)
 end
 
 -- Yang diincar lebih dulu (benda misi), selama belum ada yang menyerang musuh ini.
@@ -355,6 +364,24 @@ local function holdPlace(enemy: Enemy, target: Candidate, inReach: boolean, now:
 	return true
 end
 
+-- Penembak: diam membidik, berpindah tempat, atau mundur sambil tetap menghadap sasaran.
+-- false = belum melihat sasaran: mendekat lewat jalur biasa.
+local function handleGun(enemy: Enemy, target: Candidate, now: number): boolean
+	local order = Shooter.think(enemy, target, now)
+	if order.Kind == "Approach" then
+		return false
+	end
+	local mind = enemy.Mind
+	local goal = mind.Goal
+	Facing.toward(enemy.Root, enemy.Humanoid, order.Face)
+	if order.Kind == "Move" and goal and flatDistance(goal, enemy.Root.Position) > GOAL_REACH then
+		moveTo(enemy, goal, enemy.Definition.WalkSpeed * Squad.pace(mind, now), now)
+	elseif enemy.MoveGoal then
+		LandBrain.stop(enemy)
+	end
+	return true
+end
+
 -- Satu keputusan AI. Sebelumnya: LandBrain.sense, lalu squad:Step.
 function LandBrain.think(enemy: Enemy, squad: Squad.Squad, now: number)
 	enemy.Asleep = false
@@ -370,7 +397,7 @@ function LandBrain.think(enemy: Enemy, squad: Squad.Squad, now: number)
 	end
 
 	if now < enemy.StaggerUntil then
-		setAttacking(enemy, false)
+		interrupt(enemy)
 		if enemy.MoveGoal then
 			LandBrain.stop(enemy)
 		end
@@ -383,7 +410,7 @@ function LandBrain.think(enemy: Enemy, squad: Squad.Squad, now: number)
 	if bound and not enemy.Returning and flatDistance(position, enemy.Home) > leashOf(enemy) then
 		enemy.Returning = true
 		enemy.Target = nil
-		setAttacking(enemy, false)
+		interrupt(enemy)
 	end
 	if enemy.Returning then
 		Facing.release(root, enemy.Humanoid)
@@ -430,6 +457,9 @@ function LandBrain.think(enemy: Enemy, squad: Squad.Squad, now: number)
 		return
 	end
 
+	if not target or mind.State == "Free" then
+		Shooter.cancel(enemy, now)
+	end
 	if not heading then
 		Facing.release(root, enemy.Humanoid)
 		wander(enemy, now)
@@ -437,9 +467,11 @@ function LandBrain.think(enemy: Enemy, squad: Squad.Squad, now: number)
 		return
 	end
 
-	local strike = findStrike(enemy, target, heading, definition.AttackRange)
-	-- Gerbang & benda misi boleh dipukul siapa saja; sasaran hidup hanya oleh pemegang giliran.
-	local free = strike ~= nil and (strike.Barrier or mind.State == "Free")
+	local strike = if Shooter.busy(enemy) then nil else findStrike(enemy, target, heading, definition.AttackRange)
+	-- Gerbang & benda misi boleh dipukul siapa saja; sasaran hidup hanya oleh pemegang giliran,
+	-- atau penembak yang didekati (popor senjatanya).
+	local gun = enemy.Gun
+	local free = strike ~= nil and (strike.Barrier or mind.State == "Free" or gun ~= nil)
 	if strike and (free or mind.Token) then
 		mind.InReachAt = now
 		local wait = if now < mind.AmbushUntil then SquadConfig.Ambush.CooldownSkip else 0
@@ -454,13 +486,18 @@ function LandBrain.think(enemy: Enemy, squad: Squad.Squad, now: number)
 				return
 			end
 		end
-		if free then
+		if free and (strike.Barrier or not gun) then
 			LandBrain.stop(enemy)
 			Facing.toward(root, enemy.Humanoid, strike.Position)
 			return
 		end
 	end
-	if target and mind.State ~= "Free" and holdPlace(enemy, target, strike ~= nil, now) then
+	if gun and target and mind.State ~= "Free" then
+		if handleGun(enemy, target, now) then
+			checkStuck(enemy, now)
+			return
+		end
+	elseif target and mind.State ~= "Free" and holdPlace(enemy, target, strike ~= nil, now) then
 		checkStuck(enemy, now)
 		return
 	end

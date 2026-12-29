@@ -47,6 +47,7 @@ local Definitions: { [string]: Definition } = {
 	--   Hit { Position, Amount, Killed } (hanya ke penyerang)
 	--   Cannonball { Id, Origin, Velocity, Team }, CannonballHit { Id, Position, Surface }
 	--   Shot { Shooter, Origin, Position }
+	--   EnemyShot { Shooter, Visual, Origin, Gravity, Shots = { { Id, Velocity } } }, EnemyShotEnd { Id, Position, Normal?, Body }
 	CombatEvent = { Kind = "Event", Direction = "ServerToClient", Places = { "Game" } },
 	-- Main Game: pilihan pemain yang tumbang ("GiveUp") -> { Ok: boolean, Error: string? }.
 	LifeAction = { Kind = "Function", Direction = "ClientToServer", Places = { "Game" } },

@@ -22,7 +22,7 @@ export type LandEnemy = {
 	Species: string, -- kelompok di panel DEV & galeri
 	Level: number, -- 1..4 = d1..d4 (4 = miniboss)
 	Height: number?, -- tinggi badan sampai ubun-ubun bila modelnya ada di ServerStorage.Assets.Enemies.<Id> (studs)
-	Ranged: boolean?, -- memegang senapan / busur. Belum bisa menembak: masih memukul dari dekat (fase algoritma)
+	Ranged: boolean?, -- menembak / melempar: EnemyShotsConfig. AttackRange & Damage di sini = pukulan popor saat terpojok
 	ArmorColor: Color3?, -- zirah sebagian: tanda tingkat sedang (greybox)
 	KnockTaken: number?, -- pengali jarak dorongan yang diterima (bawaan 1)
 }
@@ -81,14 +81,14 @@ return {
 			Level = 1,
 			Height = 5,
 			Ranged = true,
-			DisplayName = "Skeleton Gunner",
+			DisplayName = "Skeleton Crossbowman",
 			Health = 60,
 			WalkSpeed = 12,
 			Damage = 12,
 			AttackRange = 5,
 			AttackWindup = 0.45,
 			AttackCooldown = 1.4,
-			DetectRange = 38,
+			DetectRange = 50,
 			LeashRange = 70,
 			Gold = 10,
 			LootChance = 0.5,
@@ -120,14 +120,14 @@ return {
 			Level = 2,
 			Height = 5.5,
 			Ranged = true,
-			DisplayName = "Armored Skeleton Gunner",
+			DisplayName = "Armored Crossbowman",
 			Health = 110,
 			WalkSpeed = 12,
 			Damage = 16,
 			AttackRange = 5,
 			AttackWindup = 0.45,
 			AttackCooldown = 1.4,
-			DetectRange = 38,
+			DetectRange = 50,
 			LeashRange = 70,
 			Gold = 18,
 			LootChance = 0.7,
@@ -166,7 +166,7 @@ return {
 			AttackRange = 6,
 			AttackWindup = 0.45,
 			AttackCooldown = 1.4,
-			DetectRange = 38,
+			DetectRange = 54,
 			LeashRange = 70,
 			Gold = 30,
 			LootChance = 0.9,

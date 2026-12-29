@@ -5,6 +5,7 @@
 --   tiap putaran: squad:Step(entries, now) lalu baca member.State / Target / Goal
 --   sebelum mengayun: Squad.strike(member, position, windup); setelah selesai: squad:Finished(member, cooldown, now)
 --   Penyerang tidak bergantian: masing-masing memukul begitu cooldown-nya sendiri habis.
+--   Entry ber-Range = penembak: diatur Shooters (jatah & tempat berdiri sendiri), bukan ikut mengepung.
 --   kena pukul: Squad.hit(member, damage / HP maks, penyerang, now); tidak bertarung lagi: Squad.leave(member)
 -- Skor tampil di atas kepala bila Attribute Workspace "DevSquadStates" = true (Client/Controllers/SquadController).
 -- Kontrak Model: Attribute SquadState & SquadScores (hanya saat DevSquadStates), SquadSay & SquadSayCount.
@@ -16,14 +17,17 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local SquadTypes = require(ReplicatedStorage.Shared.Config.SquadConfig)
 local Flat = require(ReplicatedStorage.Shared.Utils.Flat)
 
+local Duty = require(script.Duty)
 local Footing = require(script.Footing)
 local Formation = require(script.Formation)
 local Score = require(script.Score)
+local Shooters = require(script.Shooters)
 local Targeting = require(script.Targeting)
 local Types = require(script.Types)
 
 local SquadConfig = Config.Squad
 local Turn = SquadConfig.Turn
+local Shooter = SquadConfig.Shooter
 local Circle = SquadConfig.Circle
 local Recover = SquadConfig.Recover
 local Cover = SquadConfig.Cover
@@ -75,6 +79,9 @@ function Squad.member(model: Model, say: ((key: string) -> ())?): Member
 		RecoverReadyAt = 0,
 		AmbushUntil = 0,
 		CoveredUntil = 0,
+		SpotUntil = 0,
+		Restless = false,
+		Blocked = false,
 		Pressure = 0,
 		HitAt = 0,
 		HitBy = nil,
@@ -91,32 +98,6 @@ local function speak(member: Member, key: string)
 	local model = member.Key
 	model:SetAttribute("SquadSay", key)
 	model:SetAttribute("SquadSayCount", ((model:GetAttribute("SquadSayCount") or 0) :: number) + 1)
-end
-
-local function setState(member: Member, state: Types.State, now: number)
-	if member.State == state then
-		return
-	end
-	member.State = state
-	member.StateAt = now
-	member.Goal = nil
-	if state == "Recover" then
-		member.RecoverReadyAt = now + Recover.CooldownSeconds
-	end
-end
-
-local function release(member: Member, now: number)
-	if member.Token then
-		member.Token = false
-		member.WaitSince = now
-	end
-end
-
-local function grant(member: Member, now: number)
-	member.Token = true
-	member.HoldUntil = now + random:NextNumber(Turn.HoldMin, Turn.HoldMax)
-	member.InReachAt = now
-	member.Shift, member.Depth = 0, Flank.ReachRatio
 end
 
 function Squad.leave(member: Member)
@@ -155,6 +136,8 @@ function Squad.pace(member: Member, now: number): number
 		return member.Pace
 	elseif member.State == "Recover" then
 		return Recover.SpeedRatio
+	elseif member.State == "Shoot" then
+		return Shooter.ShiftRatio
 	elseif now < member.AmbushUntil then
 		return Ambush.SpeedScale
 	elseif member.State == "Attack" and now < member.ReadyAt - Flank.ApproachSeconds then
@@ -203,10 +186,10 @@ function Squad.strike(member: Member, position: Vector3, windup: number): number
 	return windup
 end
 
-type Duty = { [Member]: Vector3 } -- yang ditutup
+type Covers = { [Member]: Vector3 } -- yang ditutup
 
 -- Yang paling dekat dengan `ward` di antara `group`; yang belum memegang giliran didahulukan.
-local function pickCover(group: { Entry }, ward: Vector3, exclude: any, duty: Duty, now: number): Entry?
+local function pickCover(group: { Entry }, ward: Vector3, exclude: any, duty: Covers, now: number): Entry?
 	local best: Entry? = nil
 	local bestScore = math.huge
 	for _, entry in group do
@@ -227,8 +210,8 @@ local function pickCover(group: { Entry }, ward: Vector3, exclude: any, duty: Du
 	return best
 end
 
-local function coverDuties(foe: Foe, group: { Entry }, wards: { Ward }, now: number): Duty
-	local duty: Duty = {}
+local function coverDuties(foe: Foe, group: { Entry }, wards: { Ward }, now: number): Covers
+	local duty: Covers = {}
 	local function guard(key: any, position: Vector3, radius: number)
 		if Flat.distance(foe.Position, position) <= radius then
 			local entry = pickCover(group, position, key, duty, now)
@@ -246,18 +229,6 @@ local function coverDuties(foe: Foe, group: { Entry }, wards: { Ward }, now: num
 		guard(ward.Key, ward.Position, SquadConfig.Ward.Radius)
 	end
 	return duty
-end
-
-local function endTurn(member: Member, now: number)
-	if not member.Token or member.Busy then
-		return
-	end
-	if now > member.HoldUntil then
-		release(member, now)
-		member.RestUntil = now + Turn.RestSeconds
-	elseif now - member.InReachAt > Turn.ReachSeconds then
-		release(member, now)
-	end
 end
 
 -- Sasaran sibuk memukuli salah satu dari kami: penyerang di luar pandangannya langsung masuk.
@@ -310,10 +281,10 @@ local function chooseStates(self: Squad, foe: Foe, group: { Entry }, wards: { Wa
 	for _, entry in group do
 		local member = entry.Member
 		if member.State == "Free" then
-			setState(member, "Circle", now)
+			Duty.set(member, "Circle", now)
 			member.WaitSince = now
 		end
-		endTurn(member, now)
+		Duty.expire(member, now)
 		if member.State == "Recover" then
 			recovering += 1
 		end
@@ -353,12 +324,12 @@ local function chooseStates(self: Squad, foe: Foe, group: { Entry }, wards: { Wa
 				front.SaidAt, front.AskedAt = now, now
 				speak(member, "Switch")
 			end
-			release(member, now)
+			Duty.release(member, now)
 		elseif best == "Cover" and member.State ~= "Cover" and now - front.SaidAt >= SquadConfig.SpeechCooldown then
 			front.SaidAt = now
 			speak(member, "Cover")
 		end
-		setState(member, best :: Types.State, now)
+		Duty.set(member, best :: Types.State, now)
 	end
 
 	-- 2. Bagikan giliran yang kosong: yang menutup teman dulu, lalu skor Attack tertinggi.
@@ -374,9 +345,9 @@ local function chooseStates(self: Squad, foe: Foe, group: { Entry }, wards: { Wa
 		local member = entry.Member
 		free -= 1
 		table.insert(attackers, Formation.bearing(foe.Position, entry.Position))
-		grant(member, now)
+		Duty.grant(member, now)
 		if member.State == "Circle" then
-			setState(member, "Attack", now)
+			Duty.set(member, "Attack", now)
 		end
 		if now - front.AskedAt <= SquadConfig.ReplySeconds then
 			front.AskedAt = 0
@@ -578,7 +549,7 @@ local function publish(member: Member)
 	member.Key:SetAttribute(
 		"SquadScores",
 		("A%.0f C%.0f R%.0f V%.0f P%.0f"):format(
-			scores.Attack or 0,
+			scores.Attack or scores.Shoot or 0,
 			scores.Circle or 0,
 			scores.Recover or 0,
 			scores.Cover or 0,
@@ -615,10 +586,11 @@ function Squad.Step(self: Squad, entries: { Entry }, now: number, wards: { Ward 
 			continue
 		end
 		if before[member] ~= target.Key then
-			release(member, now) -- giliran berlaku untuk satu sasaran
+			Duty.release(member, now) -- giliran berlaku untuk satu sasaran
 			member.Goal = nil
-			if member.State == "Attack" then
-				setState(member, "Circle", now)
+			member.SpotUntil = 0
+			if member.State == "Attack" or member.State == "Shoot" then
+				Duty.set(member, "Circle", now)
 			end
 		end
 		local group = groups[target.Key]
@@ -634,9 +606,22 @@ function Squad.Step(self: Squad, entries: { Entry }, now: number, wards: { Ward 
 			self.Fronts[key] = nil
 		end
 	end
-	for _, group in groups do
-		local foe = group[1].Member.Target :: Foe
-		local duty = chooseStates(self, foe, group, wards or {}, now)
+	for _, everyone in groups do
+		local foe = everyone[1].Member.Target :: Foe
+		local group: { Entry }, shooters: { Entry } = {}, {}
+		local toCover = table.clone(wards or {})
+		for _, entry in everyone do
+			if not entry.Range then
+				table.insert(group, entry)
+				continue
+			end
+			table.insert(shooters, entry)
+			if Flat.distance(entry.Position, foe.Position) <= Shooter.CoverRadius then
+				table.insert(toCover, { Key = entry.Member.Key, Position = entry.Position })
+			end
+		end
+		Shooters.step(foe, shooters, everyone, now)
+		local duty = chooseStates(self, foe, group, toCover, now)
 		placeAttackers(foe, group, now)
 		placeCircle(foe, group, now)
 		placeRecover(foe, group)

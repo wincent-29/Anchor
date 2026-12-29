@@ -10,6 +10,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local CombatService = require(script.Parent.Parent.Services.CombatService)
 local GameSessionService = require(script.Parent.Parent.Services.GameSessionService)
 local LifeService = require(script.Parent.Parent.Services.LifeService)
+local Sight = require(script.Parent.Parent.World.Sight)
 local Brain = require(script.Parent.Brain)
 local Crew = require(script.Parent.Crew)
 local Places = require(script.Parent.Places)
@@ -162,7 +163,7 @@ function Perception.view(crew: Types.Crew, scene: Scene): (Types.View, Brain.Sit
 	-- Dari dek hanya musuh yang bisa ditembak; selain itu AI lebih berguna mengurus kapal.
 	if enemy and body.Mode ~= "Land" then
 		local inRange = enemyDistance <= CrewConfig.Brain.FightRange
-		if not inRange or not Weapons.clearShot(position, enemy:GetPivot().Position) then
+		if not inRange or not Sight.clear(position, enemy:GetPivot().Position) then
 			enemy, enemyDistance = nil, math.huge
 		end
 	end

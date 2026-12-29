@@ -1,7 +1,7 @@
 --!strict
 -- EnemyController: tampilan musuh di klien.
 --  * Matikan prediksi fisika untuk model bertag "Enemy" / "EnemyShip" / "AllyShip" / "FortGuard" (server satu-satunya kebenaran; tanpa getar).
---  * Selama Attribute "Attacking" = true (ancang-ancang pukulan) Part "Body" greybox menguning; musuh bermodel
+--  * Selama Attribute "Attacking" = true (ancang-ancang pukulan) atau "Gun" = "Aim" (membidik) Part "Body" greybox menguning; musuh bermodel
 --    memakai garis tepi (Highlight) sampai animasinya ada (Config.EnemyAnimations). Gerak & kematian: Enemies/EnemyAnimator.
 --  * Pesan GameNotify { Type = "EnemyDefeated", Name, Gold } lewat Ui/Feed.
 
@@ -13,6 +13,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Text = require(script.Parent.Parent.Text)
 local EnemyAnimator = require(script.Parent.Parent.Enemies.EnemyAnimator)
+local EnemyShots = require(script.Parent.Parent.Enemies.EnemyShots)
 local Feed = require(script.Parent.Parent.Ui.Feed)
 
 local LAND_TAG = "Enemy"
@@ -44,12 +45,12 @@ end
 
 local function watchRig(model: Instance)
 	local mark: Highlight? = nil
-	model:GetAttributeChangedSignal("Attacking"):Connect(function()
+	local function update()
 		if mark then
 			mark:Destroy()
 			mark = nil
 		end
-		if model:GetAttribute("Attacking") == true then
+		if model:GetAttribute("Attacking") == true or model:GetAttribute("Gun") == "Aim" then
 			local highlight = Instance.new("Highlight")
 			highlight.DepthMode = Enum.HighlightDepthMode.Occluded
 			highlight.FillColor = WARN_COLOR
@@ -58,7 +59,9 @@ local function watchRig(model: Instance)
 			highlight.Parent = model
 			mark = highlight
 		end
-	end)
+	end
+	model:GetAttributeChangedSignal("Attacking"):Connect(update)
+	model:GetAttributeChangedSignal("Gun"):Connect(update)
 end
 
 -- Warna asli Body disimpan agar bisa dipulihkan.
@@ -85,6 +88,7 @@ local function onLand(model: Instance)
 	disablePrediction(model)
 	task.spawn(watchAttack, model)
 	task.spawn(EnemyAnimator.track, model)
+	EnemyShots.track(model)
 end
 
 local function track(tag: string, handler: (Instance) -> ())
@@ -96,6 +100,7 @@ end
 
 function EnemyController:Start()
 	EnemyAnimator.start()
+	EnemyShots.start()
 	track(LAND_TAG, onLand)
 	track(SHIP_TAG, disablePrediction)
 	track(ALLY_TAG, disablePrediction)

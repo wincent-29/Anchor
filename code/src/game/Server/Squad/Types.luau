@@ -1,13 +1,15 @@
 --!strict
 -- Bentuk data AI combat berkelompok (Server/Squad).
 
-export type State = "Attack" | "Circle" | "Recover" | "Cover" | "Free" -- Free = tidak sedang diatur kelompok
+-- Shoot hanya untuk yang bersenjata jarak jauh (Shooters).
+export type State = "Attack" | "Shoot" | "Circle" | "Recover" | "Cover" | "Free" -- Free = tidak sedang diatur kelompok
 
 export type Foe = {
 	Key: Instance,
 	Position: Vector3,
 	Look: Vector3?, -- arah hadap; kosong = tidak punya "belakang"
 	Limit: number, -- penyerang yang boleh bersamaan
+	Shooters: number?, -- penembak yang boleh bersamaan
 }
 
 -- Keadaan satu AI. Dibuat Squad.member; pemiliknya hanya membaca State, Target, Goal, Token dan mengisi Busy & InReachAt.
@@ -34,12 +36,18 @@ export type Member = {
 	RecoverReadyAt: number,
 	AmbushUntil: number, -- sedang menyergap dari blindspot
 	CoveredUntil: number, -- ada teman yang menyergap pemukulnya: kesempatan mundur
+	SpotUntil: number, -- penembak: sesudah ini mencari tempat berdiri lagi
+	Restless: boolean, -- penembak: baru menembak, waktunya pindah tempat
+	Blocked: boolean, -- penembak: teman menghalangi garis tembaknya
 	Pressure: number, -- 0..1
 	HitAt: number,
 	HitBy: Instance?,
 	Scores: { [string]: number },
 	Say: ((key: string) -> ())?,
 }
+
+-- Jarak senjata seorang penembak (EnemyShotsConfig).
+export type Range = { Near: number, Min: number, Max: number, Range: number }
 
 export type Entry = {
 	Member: Member,
@@ -48,6 +56,7 @@ export type Entry = {
 	Allows: ((point: Vector3) -> boolean)?, -- batas tambahan pemiliknya (mis. jarak pulang)
 	Ground: BasePart,
 	Reach: number, -- jangkauan pukulnya (studs)
+	Range: Range?, -- terisi = penembak
 }
 
 -- Yang harus dilindungi: teman yang menolong, pemain ber-HP rendah.

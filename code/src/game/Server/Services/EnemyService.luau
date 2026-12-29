@@ -21,6 +21,7 @@ local EnemyFactory = require(script.Parent.Parent.Enemies.EnemyFactory)
 local Knock = require(script.Parent.Parent.Enemies.Knock)
 local LandBrain = require(script.Parent.Parent.Enemies.LandBrain)
 local Route = require(script.Parent.Parent.Enemies.Route)
+local Shooter = require(script.Parent.Parent.Enemies.Shooter)
 local Targets = require(script.Parent.Parent.Enemies.Targets)
 local Squad = require(script.Parent.Parent.Squad)
 local Surface = require(script.Parent.Parent.World.Surface)
@@ -69,6 +70,7 @@ local function collapse(enemy: LandBrain.Enemy)
 	enemies[model] = nil
 	Squad.leave(enemy.Mind)
 	model:SetAttribute("Attacking", false)
+	Shooter.cancel(enemy, os.clock())
 	model:SetAttribute("Health", 0)
 	enemy.Root.Anchored = true
 	-- Jatuh & memudarnya digambar klien (Client/Enemies/EnemyAnimator). Tag dicabut agar bar HP hilang.
@@ -139,6 +141,7 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model, opti
 	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
 
 	local layout = island:FindFirstChild("Layout")
+	local shot = Config.EnemyShots.Weapons[enemyId]
 	local enemy: LandBrain.Enemy = {
 		Id = enemyId,
 		Definition = definition,
@@ -164,6 +167,7 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model, opti
 		AttackStart = nil,
 		Windup = definition.AttackWindup,
 		NextAttack = 0,
+		Gun = if shot then Shooter.new(shot) else nil,
 		WanderUntil = 0,
 		WanderPoint = nil,
 		MoveGoal = nil,
@@ -302,6 +306,7 @@ local function coordinate(active: { LandBrain.Enemy }, list: { LandBrain.Candida
 				Position = root.Position,
 				Look = root.CFrame.LookVector,
 				Limit = mode.Attackers,
+				Shooters = mode.Shooters,
 			}
 		end
 	end
@@ -325,6 +330,7 @@ local function coordinate(active: { LandBrain.Enemy }, list: { LandBrain.Candida
 			end,
 			Ground = enemy.Ground,
 			Reach = enemy.Definition.AttackRange,
+			Range = if enemy.Gun then enemy.Gun.Shot else nil,
 		})
 	end
 	squad:Step(entries, now)
@@ -365,6 +371,7 @@ function EnemyService:Start()
 					return LandBrain.clamp(enemy, point)
 				end)
 			end
+			Shooter.tick(enemy, squad, now)
 		end
 		accumulator += dt
 		if accumulator < LandSpawn.ThinkInterval then

@@ -1,6 +1,6 @@
 --!strict
 -- Animasi musuh darat, dimainkan di tiap klien dari yang direplikasi server: gerak badannya, dan Attribute
--- Attacking / Health / StaggerCount / SpawnedAt / Dead. Tidak memengaruhi aturan main (damage tetap di LandBrain).
+-- Attacking / Health / StaggerCount / SpawnedAt / Dead, dan Gun / GunSeconds (membidik & mengisi). Tidak memengaruhi aturan main (damage tetap di LandBrain).
 -- Klip, laju, dan waktu transisi: Config.EnemyAnimations. Musuh tanpa klip hanya memudar saat mati (CorpseFade).
 
 local ContentProvider = game:GetService("ContentProvider")
@@ -45,6 +45,8 @@ local PRIORITY: { [string]: Enum.AnimationPriority } = {
 	Idle = Enum.AnimationPriority.Idle,
 	Walk = Enum.AnimationPriority.Movement,
 	Chase = Enum.AnimationPriority.Movement,
+	Shoot = Enum.AnimationPriority.Action2,
+	Bash = Enum.AnimationPriority.Action2, -- memukul dengan popor sambil mengisi
 	Hit = Enum.AnimationPriority.Action2,
 	Stagger = Enum.AnimationPriority.Action3,
 	Death = Enum.AnimationPriority.Action4,
@@ -90,6 +92,26 @@ local function onAttacking(rig: Rig)
 		rig.Attack = track
 	elseif now - rig.AttackAt < rig.Windup * 0.8 then
 		stopAttack(rig) -- batal sebelum mengenai (tersentak / sasaran hilang)
+	end
+end
+
+-- Membidik (berulang sampai menembak) atau mengisi (lajunya mengikuti lama mengisi).
+local function onGun(rig: Rig)
+	local aim, reload = rig.Tracks.Aim, rig.Tracks.Reload
+	if not aim or not reload then
+		return
+	end
+	local phase = rig.Model:GetAttribute("Gun")
+	local seconds = rig.Model:GetAttribute("GunSeconds")
+	if phase == "Aim" then
+		aim:Play(Fade.Aim)
+	elseif aim.IsPlaying then
+		aim:Stop(Fade.Reload)
+	end
+	if phase == "Reload" and type(seconds) == "number" and seconds > 0 then
+		reload:Play(Fade.Reload, 1, Animations.ReloadClip / seconds)
+	elseif reload.IsPlaying then
+		reload:Stop(Fade.Reload)
 	end
 end
 
@@ -210,6 +232,9 @@ function EnemyAnimator.track(model: Instance)
 	listen("Attacking", function()
 		onAttacking(rig)
 	end)
+	listen("Gun", function()
+		onGun(rig)
+	end)
 	listen("Health", function()
 		local value = (model:GetAttribute("Health") or 0) :: number
 		-- Saat ancang-ancang pukulannya tetap terbaca: tidak ditimpa Hit.
@@ -233,6 +258,15 @@ function EnemyAnimator.track(model: Instance)
 	local spawnedAt = model:GetAttribute("SpawnedAt")
 	if type(spawnedAt) == "number" and Workspace:GetServerTimeNow() - spawnedAt < Animations.RiseSeconds / 2 then
 		tracks.Rise:Play(Fade.Rise)
+	end
+end
+
+-- Hentakan saat tembakan lepas (dipanggil EnemyShots).
+function EnemyAnimator.shoot(model: Model)
+	local rig = rigs[model]
+	local track = if rig then rig.Tracks.Shoot else nil
+	if track then
+		track:Play(Fade.Shoot)
 	end
 end
 

@@ -1,7 +1,7 @@
 --!strict
 -- Animasi musuh darat bermodel. Klip dibuat assets/animations/enemies/clips.py; dimainkan Client/Enemies/EnemyAnimator.
 -- Musuh tanpa entri di sini belum punya animasi (posenya tetap & ancang-ancangnya memakai garis tepi kuning).
--- Aim / Shoot / Reload belum dipakai: menunggu musuh ranged bisa menembak.
+-- Aim / Shoot / Reload = musuh ranged (EnemyShotsConfig). Reload hanya menggerakkan badan atas, jadi ia bisa sambil mundur.
 
 export type Set = {
 	Attacks: { string }, -- dimainkan bergantian
@@ -25,11 +25,22 @@ return {
 		Smoothing = 9, -- per dtk
 		BackwardAngle = math.rad(75), -- sedekat ini dari arah belakang = berjalan mundur
 	},
-	Fade = { Move = 0.2, Attack = 0.1, AttackOut = 0.25, Hit = 0.06, Death = 0.12, Rise = 0 },
+	Fade = {
+		Move = 0.2,
+		Attack = 0.1,
+		AttackOut = 0.25,
+		Hit = 0.06,
+		Death = 0.12,
+		Rise = 0,
+		Aim = 0.18,
+		Shoot = 0.03,
+		Reload = 0.2,
+	},
 	ComboReset = 4, -- dtk tanpa menyerang: kembali ke pukulan pertama
 	StaggerSeconds = 0.35, -- tersentak selama ini atau lebih memakai Stagger, kurang dari itu Hit
 	DeathHold = 1.2, -- pose Death ditahan sejak detik ini
 	RiseSeconds = 1.35, -- musuh baru diam selama bangkit
+	ReloadClip = 2.2, -- lama klip Reload; lajunya disesuaikan dengan lama mengisi yang sebenarnya
 	Sets = {
 		Skeleton = {
 			Attacks = { "Attack1", "Attack2" },
@@ -50,17 +61,17 @@ return {
 			Attacks = { "Bash" },
 			HitTime = 0.5,
 			Clips = {
-				Idle = "rbxassetid://119821801473562",
-				Walk = "rbxassetid://108291337291736",
-				Chase = "rbxassetid://124431571425515",
-				Bash = "rbxassetid://89046463722643",
-				Aim = "rbxassetid://129976187405912",
-				Shoot = "rbxassetid://82377587005320",
-				Reload = "rbxassetid://84844957707106",
-				Hit = "rbxassetid://121801430857323",
-				Stagger = "rbxassetid://100201156847920",
-				Death = "rbxassetid://100584103345373",
-				Rise = "rbxassetid://119933783648758",
+				Idle = "rbxassetid://129947072011723",
+				Walk = "rbxassetid://80943259248624",
+				Chase = "rbxassetid://132833157865092",
+				Bash = "rbxassetid://82181392293094",
+				Aim = "rbxassetid://81126928987241",
+				Shoot = "rbxassetid://117702680265210",
+				Reload = "rbxassetid://84530707461667",
+				Hit = "rbxassetid://123633246932992",
+				Stagger = "rbxassetid://74858391137190",
+				Death = "rbxassetid://117895598803075",
+				Rise = "rbxassetid://82361337765818",
 			},
 		},
 		ArmoredSkeleton = {
@@ -83,17 +94,17 @@ return {
 			Attacks = { "Bash" },
 			HitTime = 0.5,
 			Clips = {
-				Idle = "rbxassetid://81236787083976",
-				Walk = "rbxassetid://114364410596190",
-				Chase = "rbxassetid://73913904905220",
-				Bash = "rbxassetid://99290801950263",
-				Aim = "rbxassetid://126469441693351",
-				Shoot = "rbxassetid://106295443853169",
-				Reload = "rbxassetid://114370317787565",
-				Hit = "rbxassetid://73954583086030",
-				Stagger = "rbxassetid://117013130416075",
-				Death = "rbxassetid://89674711015863",
-				Rise = "rbxassetid://100232319904044",
+				Idle = "rbxassetid://72317709776755",
+				Walk = "rbxassetid://118934166307447",
+				Chase = "rbxassetid://72398324350257",
+				Bash = "rbxassetid://138831241936676",
+				Aim = "rbxassetid://99658270946478",
+				Shoot = "rbxassetid://130325842628168",
+				Reload = "rbxassetid://117247498565187",
+				Hit = "rbxassetid://72311261600701",
+				Stagger = "rbxassetid://125726241591578",
+				Death = "rbxassetid://130160661955366",
+				Rise = "rbxassetid://79532418927079",
 			},
 		},
 		FogCaptain = {
@@ -122,7 +133,7 @@ return {
 				Bash = "rbxassetid://132618662457790",
 				Aim = "rbxassetid://110599097245457",
 				Shoot = "rbxassetid://76137394282728",
-				Reload = "rbxassetid://91015160751768",
+				Reload = "rbxassetid://92988028852066",
 				Hit = "rbxassetid://108082502274219",
 				Stagger = "rbxassetid://121372703033234",
 				Death = "rbxassetid://102542925263320",

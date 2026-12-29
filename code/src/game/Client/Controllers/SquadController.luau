@@ -17,6 +17,7 @@ local STATE_TAGS = { "Enemy", "FortGuard", "CrewAi" }
 local DEBUG_NAME = "SquadDebug"
 local STATE_COLORS: { [string]: Color3 } = {
 	Attack = Color3.fromRGB(255, 110, 90),
+	Shoot = Color3.fromRGB(255, 160, 70),
 	Circle = Color3.fromRGB(255, 226, 120),
 	Recover = Color3.fromRGB(130, 200, 255),
 	Cover = Color3.fromRGB(150, 240, 150),

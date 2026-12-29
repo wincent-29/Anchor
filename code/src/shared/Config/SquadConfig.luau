@@ -5,7 +5,9 @@
 -- Angka *(AI)*. Keputusan user (2026-12-29): langsung mengepung dari 3 arah di semua mode;
 -- semua penyerang memukul paralel menurut cooldown masing-masing (tanpa giliran); yang menunggu berkeliaran acak.
 
-export type Side = { Attackers: number, Cooldown: number }
+-- Shooters = musuh ranged yang aktif menembaki satu sasaran (terpisah dari Attackers). Lead = seberapa jauh tembakannya
+-- mendahului gerak sasaran (0 = ke tempatnya sekarang, 1 = tepat mencegat).
+export type Side = { Attackers: number, Cooldown: number, Shooters: number, Lead: number }
 
 return {
 	-- Skor tiap state. Tekanan, lama menunggu, dan sudut bernilai 0..1.
@@ -29,13 +31,13 @@ return {
 	-- Per mode: musuh yang boleh menyerang satu sasaran bersamaan, dan pengali cooldown pukulan masing-masing.
 	-- Penyerang tidak menunggu satu sama lain.
 	Modes = {
-		Easy = { Attackers = 3, Cooldown = 1.35 },
-		Medium = { Attackers = 3, Cooldown = 1.15 },
-		Hard = { Attackers = 4, Cooldown = 1 },
-		Extreme = { Attackers = 4, Cooldown = 0.85 },
+		Easy = { Attackers = 3, Cooldown = 1.35, Shooters = 2, Lead = 0 },
+		Medium = { Attackers = 3, Cooldown = 1.15, Shooters = 3, Lead = 0.3 },
+		Hard = { Attackers = 4, Cooldown = 1, Shooters = 3, Lead = 0.55 },
+		Extreme = { Attackers = 4, Cooldown = 0.85, Shooters = 4, Lead = 0.75 },
 	} :: { [string]: Side },
 	-- Tim kita per musuh. Pemain yang baru memukul musuh itu ikut dihitung.
-	Team = { Attackers = 2, Cooldown = 1, PlayerHitSeconds = 3 },
+	Team = { Attackers = 2, Cooldown = 1, Shooters = 0, Lead = 0, PlayerHitSeconds = 3 },
 	CooldownJitter = 0.3, -- tiap cooldown acak sebesar ini (0.3 = 70%..130%), supaya tidak pernah seirama
 
 	-- Tempat di garis depan. Penyerang bertahan di sana sampai mundur, mati, atau lama sekali.
@@ -126,6 +128,42 @@ return {
 
 	-- Yang ditutup tim kita selain sesama AI yang mundur: yang sedang menolong, dan pemain ber-HP rendah.
 	Ward = { Radius = 12, PlayerHealthRatio = 0.35 },
+
+	-- Musuh ranged (jarak & senjatanya: EnemyShotsConfig). State-nya dipilih dengan skor seperti yang lain; tempat berdirinya
+	-- titik dengan nilai tertinggi di antara beberapa titik di sekeliling sasaran.
+	Shooter = {
+		Score = {
+			Shoot = 55,
+			ShootWait = 25, -- x lama menunggu: yang paling lama mendapat jatah lebih dulu
+			Circle = 35, -- berpindah tempat & mengawasi
+			Recover = 110, -- x sedekat apa sasarannya (1 = menempel, 0 = di jarak Near)
+			RecoverPressure = 45, -- x tekanan
+			Sticky = 8,
+		},
+		Angles = { 0, 25, -25, 55, -55, 95, -95 }, -- derajat dari tempatnya sekarang yang dicoba
+		Depths = { 0.5, 0.05, 0.95 }, -- letak di antara Min..Max
+		Spot = {
+			Sight = 60, -- sasaran terlihat
+			Mates = -30, -- teman menghalangi garis tembak
+			Spread = 22, -- x sudut dari penembak lain
+			SpreadAngle = math.rad(70), -- sejauh ini = nilai penuh
+			Travel = -0.9, -- per stud berjalan
+			TooNear = -5, -- per stud lebih dekat dari Min
+			TooFar = -2, -- per stud lebih jauh dari Max
+			Stay = 14, -- tetap di tempat selama siap menembak
+			Random = 10,
+		},
+		MinStep = 6, -- habis menembak atau menunggu jatah: wajib pindah sejauh ini (studs)
+		RethinkMin = 1.4, -- dtk sebelum mencari tempat lagi
+		RethinkMax = 3,
+		RetreatRethink = 0.45, -- saat mundur
+		WaitMin = 0.8, -- yang menunggu jatah: lebih sering berpindah
+		WaitMax = 2.4,
+		Crowd = 5, -- jarak antar penembak (studs)
+		ShiftRatio = 0.55, -- kecepatan berpindah tempat (x WalkSpeed)
+		RetreatRatio = 0.85, -- kecepatan mundur; di bawah 1 supaya bisa dikejar
+		CoverRadius = 12, -- sasaran sedekat ini dari penembak = teman melee menutupinya
+	},
 
 	NearRange = 20, -- lebih jauh dari ini dari sasaran: mendekat dulu lewat jalur biasa
 

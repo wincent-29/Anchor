@@ -426,6 +426,28 @@ Jumlah: 7 × 7 bersama + 11 serangan melee + 3 × 4 ranged = **72 klip**. Kaki d
 - **Skeleton & Drowned (keputusan user 2026-12-28):** perlahan larut menjadi kabut, lalu kabutnya ikut hilang. Terpasang. Drowned belum punya klip jatuh, jadi larut sambil berdiri.
 - **Raiders (Pirate):** user meminta agen mencari caranya nanti, bersama animasinya. Sekarang hanya memudar cepat. Usul *(AI)*: jatuh, lalu melempar bom asap ke tanah dan kabur; asapnya cokelat keabu-abuan supaya beda dari kabut The Fog.
 
+#### Animasi Drowned & Pirate: kartu gerak (2026-12-29)
+> Lanjutan gaya Skeleton di atas (sederhana, mulus, tegak; badan memimpin senjata). Rancangan *(AI)*. **Status: `[~]` pose kunci ke-14 musuh jadi, menunggu persetujuan user; klip belum dibuat, belum di game.** Lembar: `code/assets/animations/previews/Drowned_poses.jpg` & `Pirate_poses.jpg`.
+
+**Beda rasa antar faksi:** Skeleton = seimbang. **Drowned = berat:** selalu bungkuk, senjata menyeret badannya, ancang-ancang panjang. **Pirate = ringan:** tegap, menyamping, kaki kanan maju, tebasan miring & cepat.
+
+| Musuh | Pukulan 1 | Pukulan 2 | Pukulan 3 |
+| :--- | :--- | :--- | :--- |
+| **Drowned d1** jangkar | sapuan mendatar, kanan → kiri | jangkar diangkat, menghantam lurus | – |
+| **d2** palu tiang, dua tangan | sapuan, kanan → kiri | sapuan balik, kiri → kanan | hantaman lurus ke tanah |
+| **d3** sabit jangkar, dua tangan | menuai, kanan → kiri | menjangkau, mengait, lalu menarik | ujung bilah menancap dari atas |
+| **d4** pedang gergaji, dua tangan | tebasan miring, kanan atas → kiri bawah | sapuan balik mendatar | hantaman dari atas kepala |
+| **Pirate d1** cutlass | tebasan miring, kanan atas → kiri bawah | tebasan balik yang naik, kiri → kanan | – |
+| **d2** sepasang kapak | kapak kanan, miring | kapak kiri, miring sebaliknya | kedua kapak dari atas |
+| **d3** rapier + belati | tusukan, badan menyamping | belati menyabet, kiri → kanan | rapier menyabet panjang, kanan → kiri |
+| **d4** Broadside Lance, dua tangan | sapuan badan meriam, kanan → kiri | sapuan balik | moncong diangkat, lalu ditusukkan |
+
+- **Harpun & trisula:** dibawa dua tangan, dilempar satu tangan dari atas bahu. `Reload` = tangan meraih harpun baru dari balik bahu. `Bash` = tusukan pendek dua tangan.
+- **Pistol, blunderbuss, sepasang pistol:** `Bash` = memukul dengan senjatanya. Sepasang pistol menembak bergantian (`Shoot` kanan, `Shoot2` kiri; perlu tambahan kecil di `EnemyAnimator`).
+- **Kalah:** Drowned rebah, lalu larut jadi kabut (keputusan user). **Pirate *(AI)*, menunggu persetujuan user:** berlutut, membanting bom asap, lalu hilang di balik asap cokelat keabu-abuan.
+- **Muncul:** Drowned bangkit dari tanah. Pirate *(AI)* cukup berdiri dari berlutut.
+- **Yang masih terlihat:** lengan balok sedikit bersinggungan dengan dada sendiri pada senjata dua tangan, paling jelas di Broadside Captain (akhir pukulan 1).
+
 #### Drowned d1–d4 (rev 2 gaya *Arcane Odyssey*, disetujui user 2026-12-26)
 > **Sketsa disetujui user (2026-12-25), senjata d4 = pedang moncong hiu gergaji (pilihan user).** Isi tabel dirancang *(AI)*. **Rev 2 (2026-12-25, permintaan user menyamakan gaya dengan Pirate rev 5):** dirombak total menjadi R15 Blocky Roblox (sedikit kekar & membungkuk, d3 ramping) + kepala silinder Roblox dengan Face Decal 2D ramah anak & mata Neon biru-toska + pakaian UV 2D + aksesori faceted (2,4–4,3 ribu tris, 0 z-fight). Gambar: `code/assets/models/sketches/Drowned_0`–`4`, model: `previews/Drowned_models.jpg`. **Belum ada:** lemparan harpun (yang ranged masih memukul dari dekat), serangan khusus, animasi; d2 ranged, d3, dan d4 belum masuk undian pulau.
 

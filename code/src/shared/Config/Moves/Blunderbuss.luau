@@ -31,11 +31,12 @@ table.insert(
 
 return {
 	FreeWeapon = true,
-	Idle = "rbxassetid://70916327731681",
-	Walk = "rbxassetid://70956832420196",
-	Sprint = "rbxassetid://88665139442853",
-	Air = "rbxassetid://91825756664476",
-	Aim = "rbxassetid://130757897940524", -- lengan saja: selama membidik (tombol Aim)
+	Idle = "rbxassetid://90004530061176",
+	Walk = "rbxassetid://134268917207132",
+	Sprint = "rbxassetid://103077190914516",
+	Air = "rbxassetid://122880929602611",
+	Aim = "rbxassetid://71204377498447", -- membidik sambil berdiri: seluruh badan, bahu kiri maju
+	AimWalk = "rbxassetid://122785181053614", -- membidik saat terangkat (melompat): hanya badan atas
 	Combo = { "Shoot" },
 	ComboReset = 1,
 
@@ -51,7 +52,7 @@ return {
 	Moves = {
 		-- Kaki terkunci selama menembak & hentakan, lalu boleh melangkah lagi sambil mengisi ulang.
 		Shoot = {
-			Animation = "rbxassetid://113578818303695",
+			Animation = "rbxassetid://109028914851949",
 			Length = 1.5,
 			FadeIn = 0.04,
 			Walk = true,
@@ -80,7 +81,7 @@ return {
 			},
 		},
 		PowderKick = {
-			Animation = "rbxassetid://76069492039021",
+			Animation = "rbxassetid://84826204474549",
 			Length = 1.35,
 			FadeIn = 0.05,
 			Walk = false,
@@ -128,7 +129,7 @@ return {
 					{ Count = 1, Radius = 0 },
 					{ Count = 3, Radius = 0.42 },
 					{ Count = 6, Radius = 0.9 },
-				}, 0.17),
+				}, 0.22),
 				Light = 2,
 				Glow = { Size = 6, Life = 0.2 },
 				Shake = { 0.09, 0.14 },
@@ -141,7 +142,7 @@ return {
 					{ Count = 1, Radius = 0 },
 					{ Count = 6, Radius = 0.45 },
 					{ Count = 11, Radius = 0.92 },
-				}, 0.2),
+				}, 0.26),
 				Light = 3,
 				Glow = { Size = 11, Life = 0.35 },
 				Shake = { 0.28, 0.25 },

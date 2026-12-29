@@ -1,8 +1,8 @@
 {
   "tool": "Blunderbuss",
-  "pending": "Model & ikon baru (2026-12-30) BELUM diunggah: modelAsset & iconAsset di bawah masih milik model lama",
-  "modelAsset": "rbxassetid://91953552407803",
-  "iconAsset": "rbxassetid://74035769490344",
+  "auraAsset": "rbxassetid://87952361686579",
+  "modelAsset": "rbxassetid://91475762038378",
+  "iconAsset": "rbxassetid://133687718087147",
   "space": "Handle: x kanan, y atas, -Z = moncong; titik asal = pusat genggaman tangan kanan. Mesh hasil impor terputar 180 derajat di Y",
   "meshes": [
     { "name": "BlunderbussBody", "metal": true, "tris": 3624, "center": [0.0024, 0.0048, -1.314], "size": [0.5319, 1.1976, 5.252] },
@@ -17,7 +17,7 @@
   },
   "grip": [0, -0.158, 0],
   "hammerPivot": [0.231, 0.139, -0.472],
-  "animations": { "Idle": "rbxassetid://91830471344160", "Shoot": "rbxassetid://116262959592596", "PowderKick": "rbxassetid://80482468259421" },
+  "animations": { "Idle": "rbxassetid://90004530061176", "Shoot": "rbxassetid://109028914851949", "PowderKick": "rbxassetid://84826204474549" },
   "weapon": {
     "DisplayName": "Blunderbuss",
     "Kind": "Blunderbuss",

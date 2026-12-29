@@ -115,21 +115,21 @@ function GunBlast.pellets(rings: { { Count: number, Radius: number } }, size: nu
 	return {
 		Rings = rings,
 		Jitter = 0.08,
-		Speed = 150, -- studs/dtk
+		Speed = 100, -- studs/dtk
 		SpeedJitter = 0.12,
 		Size = size, -- studs
-		Color = Color3.fromRGB(255, 206, 128),
-		Trail = { Life = 0.07, Transparency = 0.25, Color = ColorSequence.new(PALE, ORANGE) },
+		Color = Color3.fromRGB(255, 184, 92),
+		Trail = { Life = 0.11, Transparency = 0.15, Color = ColorSequence.new(PALE, ORANGE) },
 		Light = { Level = 1, Strength = 0.8 },
 		Impact = {
-			Sparks = 3,
+			Sparks = 4,
 			Spark = {
 				Texture = SPARK,
 				Color = ColorSequence.new(PALE, ORANGE),
-				Size = GunBlast.keys({ { 0, 0.28 }, { 1, 0 } }),
+				Size = GunBlast.keys({ { 0, 0.42 }, { 1, 0 } }),
 				Squash = NumberSequence.new(1.5),
 				Orientation = Enum.ParticleOrientation.VelocityParallel,
-				Lifetime = NumberRange.new(0.1, 0.22),
+				Lifetime = NumberRange.new(0.14, 0.28),
 				Speed = NumberRange.new(8, 18),
 				SpreadAngle = Vector2.new(50, 50),
 				Acceleration = Vector3.new(0, -50, 0),
@@ -140,9 +140,9 @@ function GunBlast.pellets(rings: { { Count: number, Radius: number } }, size: nu
 			Dust = 2,
 			DustProps = {
 				Texture = SMOKE,
-				Size = GunBlast.keys({ { 0, 0.25 }, { 1, 1 } }),
+				Size = GunBlast.keys({ { 0, 0.4 }, { 1, 1.7 } }),
 				Transparency = GunBlast.keys({ { 0, 0.5 }, { 1, 1 } }),
-				Lifetime = NumberRange.new(0.25, 0.45),
+				Lifetime = NumberRange.new(0.3, 0.55),
 				Speed = NumberRange.new(2, 5),
 				SpreadAngle = Vector2.new(35, 35),
 				Rotation = NumberRange.new(0, 360),

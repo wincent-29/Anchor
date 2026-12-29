@@ -33,7 +33,7 @@ def stroll(tool, kind='walk'):
 # Ayunan lengan dari sendi: bahu dulu, siku menyusul (0,06 siklus), pergelangan sedikit lagi.
 #   back/front = lengan atas di ujung belakang & depan terhadap DUNIA; e0/e1 = siku di belakang & di depan; tilt = condong bilah di genggaman
 SWING = dict(BareWalk=dict(back=-46, front=0, e0=20, e1=48, out=7, tilt=0), BareSprint=dict(back=-74, front=6, e0=68, e1=106, out=8, tilt=0),
-    CutlassWalk=dict(back=-32, front=8, e0=28, e1=48, out=14, tilt=-24, left='BareWalk'), CutlassSprint=dict(back=-52, front=6, e0=44, e1=62, out=16, tilt=-26, left='BareSprint'),
+    CutlassWalk=dict(back=-26, front=8, e0=38, e1=52, out=14, tilt=-24, left='BareWalk'), CutlassSprint=dict(back=-38, front=8, e0=62, e1=74, out=16, tilt=-26, left='BareSprint'),
     FlintlockWalk=dict(back=-30, front=6, e0=26, e1=44, out=13, tilt=-14, left='BareWalk'), FlintlockSprint=dict(back=-50, front=4, e0=46, e1=64, out=15, tilt=-14, left='BareSprint'),
     DualDaggerWalk=dict(back=-34, front=10, e0=30, e1=52, out=13, tilt=-22), DualDaggerSprint=dict(back=-60, front=8, e0=48, e1=66, out=15, tilt=-26))
 def swinging(name, kind):

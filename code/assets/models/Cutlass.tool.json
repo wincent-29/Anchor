@@ -1,6 +1,6 @@
 {
   "tool": "Cutlass",
-  "modelAsset": 119805752794730,
+  "modelAsset": 98552376907293,
   "meshes": [
     "Blade",
     "Hilt",
@@ -12,12 +12,12 @@
     "Hilt",
     "Grip"
   ],
-  "axes": "mesh .glb sudah di ruang Handle: -Z ujung bilah, -Y mata tajam, asal = pusat genggaman; panjang 3,6 stud",
+  "axes": "mesh .glb sudah di ruang Handle: -Z ujung bilah, -Y mata tajam, asal = pusat genggaman; panjang 4,3 stud",
   "centers": {
     "Blade": [
       0,
       0.089,
-      -1.764
+      -2.114
     ],
     "Hilt": [
       0,
@@ -34,12 +34,12 @@
     "size": [
       0.1,
       0.4,
-      2.35
+      3.05
     ],
     "position": [
       0,
       0.09,
-      -1.82
+      -2.17
     ]
   },
   "grip": [
@@ -48,12 +48,12 @@
     0
   ],
   "animations": {
-    "Idle": 107286357587771,
-    "Walk": 124834474295706,
-    "Sprint": 107697124837485,
-    "Air": 109854500689209,
-    "Slash1": 131971258530534,
-    "Slash2": 124030076777091,
-    "Slash3": 74117903450993
+    "Idle": 129819576826070,
+    "Walk": 89718091870036,
+    "Sprint": 137853918473272,
+    "Air": 92592749991633,
+    "Slash1": 76076907762029,
+    "Slash2": 108894043291072,
+    "Slash3": 140121465008871
   }
 }

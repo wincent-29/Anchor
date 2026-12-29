@@ -21,7 +21,7 @@ STILL = 40      # senjata diam = tangan ikut diam (pengali biaya gerak siku)
 # Klip serangan: (bingkai senjata berhenti, bingkai mulai pulang, pulang lewat putaran terpendek?)
 SETTLE = {'BoardingAxeSwing1': (20, 33, False), 'BoardingAxeSwing2': (21, 33, True), 'BoardingAxeSwing3': (23, 42, False), 'BoardingAxeCleaveDown': (49, 63, False)}
 APART = .8       # jarak terdekat kedua tangan di gagang (stud), supaya lengan bawah tidak berimpit
-FAR = dict(Blunderbuss=1.75, BoardingAxe=.98, BoardingPike=1.5)   # jarak terjauh: tangan kiri masih sampai tanpa menekuk pergelangan & masih di gagang
+FAR = dict(Blunderbuss=1.75, BoardingAxe=.92, BoardingPike=1.5)   # jarak terjauh: tangan kiri masih sampai tanpa menekuk pergelangan & masih di gagang
 PHI = np.radians(np.arange(0, 360, 7.5)); OUT = np.array([0, .12, .24, .36, .46])   # calon putaran siku & geseran bahu (stud)
 half = lambda n: np.array((SIZE[n][0], SIZE[n][2], SIZE[n][1])) / 2
 deg = lambda M: float(np.degrees(np.arccos(np.clip((np.trace(M) - 1) / 2, -1, 1))))

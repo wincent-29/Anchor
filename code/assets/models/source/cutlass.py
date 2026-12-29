@@ -1,11 +1,11 @@
-# Model Cutlass (pedang bajak laut satu tangan, pendek: 3,6 stud).  python cutlass.py
+# Model Cutlass (pedang bajak laut satu tangan, panjang 4,3 stud; 3,6 dinilai user terlalu pendek).  python cutlass.py
 # -> ../Cutlass.blend + .glb, ../textures_tools/Cutlass_{Color,Normal,ORM}.png, ../previews/Cutlass.png, ../../ui/tools/Cutlass.png
 # Sumbu desain = ruang tangan kanan di Roblox: asal = pusat genggaman, ujung ke -Z, mata tajam ke -Y, punggung ke +Y, tebal di X. 1 unit = 1 stud.
 # Konversi ke Blender: (x, y, z) -> (x, -z, y), sama dengan captains_greatsword.py.
 import json, math, os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.normpath(f'{HERE}/..')
 NAME = 'Cutlass'; TEX = f'{ROOT}/textures_tools'; N = 1024
-BASE, TIP = -.56, -3.0; GRIP = (-.50, .46); CLIP = .74   # CLIP = mulai meruncing (bagian panjang bilah)
+BASE, TIP = -.56, -3.7; GRIP = (-.50, .46); CLIP = .74   # CLIP = mulai meruncing (bagian panjang bilah)
 at = lambda z: (BASE - z) / (BASE - TIP)
 bend = lambda u: .34 * u * u                              # bilah melengkung ke punggung
 def spine(u): return bend(u) + .148 + .012 * math.sin(math.pi * min(1, u / CLIP)) - (0 if u < CLIP else .20 * ((u - CLIP) / (1 - CLIP)) ** 1.5)
@@ -112,7 +112,7 @@ def blender_pass(tmp):
         P, Q = C(pos), C(tgt); cam.location = P; cam.rotation_euler = ((Q - P).to_track_quat('-Z', 'Y').to_matrix() @ Matrix.Rotation(roll, 3, 'Z')).to_euler(); cam.data.type = 'ORTHO' if ortho else 'PERSP'
         if ortho: cam.data.ortho_scale = ortho
         sc.render.resolution_x, sc.render.resolution_y = size; sc.render.filepath = path; bpy.ops.render.render(write_still=True)
-    mid = (0, .0, -1.2); shot(f'{tmp}/side.png', (30, 0, -1.2), mid, (1800, 700), 4.0); shot(f'{tmp}/hilt.png', (2.0, .9, -2.0), (0, -.1, -.1), (900, 640)); shot(f'{tmp}/back.png', (1.7, .8, 1.9), (0, -.1, -.2), (900, 640)); shot(f'{tmp}/icon.png', (30, 9, -6), mid, (512, 512), 3.9, roll=math.radians(-47))
+    mid = (0, .0, -1.55); shot(f'{tmp}/side.png', (30, 0, -1.55), mid, (1800, 700), 4.7); shot(f'{tmp}/hilt.png', (2.0, .9, -2.0), (0, -.1, -.1), (900, 640)); shot(f'{tmp}/back.png', (1.7, .8, 1.9), (0, -.1, -.2), (900, 640)); shot(f'{tmp}/icon.png', (30, 9, -6), mid, (512, 512), 4.6, roll=math.radians(-47))
 
 def compose(tmp):
     from PIL import Image

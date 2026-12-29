@@ -11,7 +11,7 @@ NAME = sys.argv[-1]
 VIEW = {
     'Blunderbuss': ('X', 14, (-1.25, 3.75), 1.16), 'BoardingAxe': ('X', 16, (1.0, 4.14), 1.14),
     'BoardingPike': ('Z', 18, (4.3, 8.05), 1.1), 'CaptainsGreatsword': ('X', 16, (-2.2, 3.2), 1.12),
-    'DualDagger': ('X', 16, (-1.22, 3.32), 1.16), 'Cutlass': ('X', 14, (-.62, 3.02), 1.14),
+    'DualDagger': ('X', 16, (-1.22, 3.32), 1.16), 'Cutlass': ('X', 14, (-.62, 3.72), 1.14),
     'Shovel': ('X', 20, (-9, 9), 1.16), 'Flintlock': ('X', 12, (-9, 9), 1.16),
 }
 bpy.ops.wm.read_factory_settings(use_empty=True)

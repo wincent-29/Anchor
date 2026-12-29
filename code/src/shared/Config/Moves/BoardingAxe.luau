@@ -33,12 +33,12 @@ local function chop(animation: string)
 end
 
 return {
-	Grip = CFrame.new(0, 0, 0.65), -- tangan kanan di tengah gagang, tangan kiri di pangkalnya (dibaca juga oleh weapons.py)
+	Grip = CFrame.new(0, 0, 0.42), -- tangan kanan di tengah gagang, tangan kiri di pangkalnya (dibaca juga oleh weapons.py)
 	FreeWeapon = true,
-	Idle = "rbxassetid://91965300271051",
-	Walk = "rbxassetid://127604050488274",
-	Sprint = "rbxassetid://95741976106748",
-	Air = "rbxassetid://85221307110608",
+	Idle = "rbxassetid://115756954172056",
+	Walk = "rbxassetid://90342447211139",
+	Sprint = "rbxassetid://135668195733408",
+	Air = "rbxassetid://109817260471237",
 	Combo = { "Swing1", "Swing2", "Swing3" },
 	ComboReset = 0.1, -- sesudah klipnya habis kapak kembali siaga, jadi mulai dari pukulan 1 lagi
 
@@ -50,11 +50,11 @@ return {
 	},
 
 	Moves = {
-		Swing1 = chop("rbxassetid://133658191853691"), -- kanan atas ke kiri bawah
-		Swing2 = chop("rbxassetid://134679913443376"), -- balik ke kanan, mata kapak dibalik
+		Swing1 = chop("rbxassetid://98203641306251"), -- kanan atas ke kiri bawah
+		Swing2 = chop("rbxassetid://119659997465318"), -- balik ke kanan, mata kapak dibalik
 		-- Diangkat ke atas kepala lalu dihantam lurus ke bawah: lebih sempit, lebih sakit.
 		Swing3 = {
-			Animation = "rbxassetid://121486388716412",
+			Animation = "rbxassetid://81989683526824",
 			Length = 1.13,
 			FadeIn = 0.1,
 			FadeOut = 0.2,
@@ -75,7 +75,7 @@ return {
 			},
 		},
 		CleaveDown = {
-			Animation = "rbxassetid://126895778900366",
+			Animation = "rbxassetid://121843459472634",
 			Length = 1.5,
 			FadeIn = 0.1,
 			FadeOut = 0.2,

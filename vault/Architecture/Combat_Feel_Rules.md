@@ -181,23 +181,23 @@ Acuan: [[Ref_Locomotion_and_Attack_Steps]]. Berlaku untuk tangan kosong dan semu
 - Jalan & sprint: ayunan dada diatur `SWAY` & `STRIDE` di `no_wrist.py`.
 - Diukur `stage/motion_check.py` (baris "kepala"; "torso" hanya informasi).
 
-### 2.14 Serangan biasa: cepat, sempit, satu sasaran (wajib, keputusan user 2026-12-29)
+### 2.14 Serangan biasa: cepat, satu sasaran, boleh melebar (wajib, keputusan user 2026-12-29)
 > *"animasi senjata kita saat ini masi sangat clunky dan berat, aku perlu animasinya lebih cepat dan swingnya ga lebar"* ... *"kalo bisa cuman single target aja biar player gabisa hit and run"*. Riset: [[Ref_Roblox_Fast_Melee]].
 
 | Senjata (tier 1) | Mulai kena | Jarak antar pukulan | Damage | Pukulan sampai d1 tumbang | Jangkauan | Panjang model |
 |---|---|---|---|---|---|---|
-| Cutlass | 0,20 | 0,42 | 8 | 8 | 6 | 3,6 |
+| Cutlass | 0,20 | 0,42 | 8 | 8 | 6 | 4,3 |
 | Flintlock | langsung | 1,1 | 8 (T4 = 12) | 8 | 90 | ±2,2 |
 | Dual Dagger | 0,15 | 0,32 | 8 | 8 | 5 | dicek saat gilirannya |
-| Boarding Axe | 0,25 | 0,55 | 9 (pukulan ke-3 lebih berat) | 6 | 6 | 4,9 → 3,8 |
-| Boarding Pike | 0,22 | 0,50 | 9 | 7 | 8,5 | 9,5 → 7 |
-| Captain's Greatsword | 0,30 | 0,65 | 10 | 6 | 7 | 9 → 6 |
-| Blunderbuss | langsung | 1,4 | 10 | 6 | 25 | 5 → 4 |
+| Boarding Axe | 0,25 | 0,55 | 9 (pukulan ke-3 lebih berat) | 6 | 6 | 4,9 |
+| Boarding Pike | 0,22 | 0,50 | 9 | 7 | 8,5 | 9,5 |
+| Captain's Greatsword | 0,30 | 0,65 | 10 | 6 | 7 | 9 |
+| Blunderbuss | langsung | 1,4 | 10 | 6 | 25 | 5 |
 
 - **Senjata api: jalan selama membidik & menembak = 20% jalan biasa** (user 2026-12-29, `AimConfig.WalkScale`).
 - **Satu pukulan biasa = satu musuh.** Hanya skill yang boleh mengenai banyak musuh (Cleave Down tetap 1), dengan damage ±3× pukulan biasa.
-- **Busur ayunan ±90–110°** (user 2026-12-29: *"gapapa agak dilebarin tapi yang penting ga terlalu wide"*), berhenti di depan badan. Pukulan biasa nyaris tidak mendorong musuh.
-- **Senjata dipendekkan** karena yang panjang membuat sapuan lebar terlalu mudah.
+- **Ayunan lebar boleh** (user 2026-12-29 mencabut larangannya sendiri): busur ±100–145° saat cepat. Yang tetap: serangan biasa **satu sasaran** (`MaxTargets = 1`) dan cepat. Pukulan biasa nyaris tidak mendorong musuh.
+- **Senjata panjang** (user 2026-12-29: *"model senjatanya ternyata terlalu pendek"*, membatalkan pemendekan). Pike, Greatsword, & Blunderbuss tidak jadi dipendekkan. Jangkauan damage tidak ikut berubah.
 - Damage, jangkauan, & laju jalan sudah terpasang. **Waktu kena & jarak antar pukulan dipasang bersama klip barunya**, satu senjata per giliran (**Cutlass sudah**); sebelum itu klip lama masih berjalan dengan tempo lama.
 
 ## 3. Cahaya Efek (prioritas user)

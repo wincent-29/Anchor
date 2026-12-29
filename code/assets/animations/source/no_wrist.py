@@ -17,6 +17,9 @@ from r15 import J, SIZE
 from weapons import GRIP, GUARD, PAIRED, TILT, tool_of
 ONE = ('Cutlass', 'Flintlock', 'DualDagger')
 SWAY = {'Cutlass': 1.7, 'BoardingAxe': 1.7}   # gerak torso rancangan "tenang" (sebelum batas torso dihapus) diperbesar: serangan
+# Ayunan lebar (user 2026-12-29): sesudah SWAY, torso berputar lagi MEMBAWA kapak & lengan, jadi busurnya melebar tanpa lengan menjangkau lebih jauh.
+# Pengali (awal klip, sesudah 0,17 dtk); awal pukulan 3 = akhir pukulan 2. Di bawah 1 = hantaman lebih dangkal (kapak panjang jangan terbenam di tanah).
+WIDE = {'BoardingAxeSwing1': (1.55, 1.55), 'BoardingAxeSwing2': (1.55, 1.55), 'BoardingAxeSwing3': (1.55, 1.), 'BoardingAxeCleaveDown': (.84, .84)}
 STRIDE = 1.8                                  # sama, untuk jalan & sprint yang ayunan dadanya dulu dipotong separuh
 AIM_AT = 1.2   # = grip_tracks.py
 PALM = np.array([0, -.158, 0.]); TAU = 2 * np.pi
@@ -29,9 +32,11 @@ def load(p):
 def weapon(W): return W.get('Weapon', W['RightHand'])
 def bodies(F, n): return np.array([f['W'][n][0] for f in F]), np.array([f['W'][n][1] for f in F])
 
-def torso(F, gain, home):   # pinggang diputar lebih besar; pinggul, kaki, dan arah kepala tetap. home = putaran pinggang pose diam
+def torso(F, gain, home, carry=False):   # pinggang diputar lebih besar; pinggul, kaki, dan arah kepala tetap. home = putaran pinggang pose diam
+    a, b = gain if isinstance(gain, tuple) else (gain, gain)
     for f in F:
-        W = f['W']; L, U, H = W['LowerTorso'], W['UpperTorso'], W['Head']; T = L[0].T @ U[0]; d = R.from_matrix(home.T @ T).as_rotvec() * gain; move(W, home @ R.from_rotvec(d).as_matrix())
+        W = f['W']; L, U, H = W['LowerTorso'], W['UpperTorso'], W['Head']; T = L[0].T @ U[0]; d = R.from_matrix(home.T @ T).as_rotvec() * (a + (b - a) * min(1, f['t'] / .17)); U0 = W['UpperTorso']; move(W, home @ R.from_rotvec(d).as_matrix())
+        if carry: U1 = W['UpperTorso']; V = W['Weapon']; q = U1[0] @ U0[0].T; W['Weapon'] = q @ V[0], q @ (V[1] - U0[1]) + U1[1]
 def move(W, T):   # T = putaran pinggang baru. Lengan bebas ikut dada
     L, U, H = W['LowerTorso'], W['UpperTorso'], W['Head']; _, a, b = J['UpperTorso']; r = L[0] @ T; c = L[1] + L[0] @ a - r @ b
     for n in W:
@@ -194,7 +199,7 @@ def two_hand(tool, src, want):
             for f in F: V = f['W']['Weapon']; f['W']['Weapon'] = V[0], V[1] - [0, .12, 0]   # bilah benar-benar bersandar di bahu
         if c == 'Idle': home = T[0]
         elif c in ('Walk', 'Sprint'): tool != 'CaptainsGreatsword' and torso(F, 1.4 if tool == 'BoardingPike' else STRIDE, R.from_matrix(T).mean().as_matrix())
-        elif tool in SWAY: torso(F, SWAY[tool], home)
+        elif tool in SWAY: torso(F, SWAY[tool], home); torso(F, WIDE.get(n, 1.), home, True)
         ends = {}
         for i in (0, len(F) - 1) if c not in ('Idle', 'Walk', 'Sprint') else ():
             best = min(((*same(raw[n][i:i + 1], raw[o], 'Weapon'), o) for o in done), default=(9,))

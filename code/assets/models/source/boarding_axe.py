@@ -16,15 +16,6 @@ def blade_point(r, s):   # (z, y) bilah: r 0 = rumah kepala, 1 = mata; s 0 = sis
 def curve(z):   # gagang agak melengkung: punggung naik tipis di tengah, pangkal menukik supaya tidak lepas dari tangan
     return .085 * math.sin(math.pi * z / HEAD) if HEAD < z < 0 else -.1 * max(0, (z - .3) / (END - .3)) ** 2
 
-# Ukuran jadi 3,8 stud (user 2026-12-29, dulu 4,9): bentuk ditulis di ukuran lama, lalu titiknya dipetakan. Gagang dipendekkan, kepala 0,8x panjang & 0,85x dalam, tebal tetap.
-FIT = ((-4.3, -3.4), (-2.1, -1.64), (-.75, -.70), (0, 0), (.42, .38), (END, .55))   # (z lama, z baru)
-def fit(part, p):
-    x, y, z = p
-    if part == 'Head': y = curve(z) + (y - curve(z)) * .85
-    for (a, a2), (b, b2) in zip(FIT, FIT[1:]):
-        if z <= b: return x, y, a2 + (z - a) * (b2 - a2) / (b - a)
-    return x, y, FIT[-1][1]
-
 # ---------- tekstur (satu atlas 1024): kepala | kayu | kulit, baja polos, kuningan
 def textures():
     import numpy as np
@@ -116,7 +107,7 @@ def build():
             z = z0 + i * .042; tube('Grip', [(z - .021, rx - .01, ry - .01), (z - .012, rx + .014, ry + .014), (z + .012, rx + .014, ry + .014), (z + .021, rx - .01, ry - .01)], 14, STRIP(.02, .07, .008, .178))
     objs = []
     for n, (vs, fs, us) in PART.items():
-        me = bpy.data.meshes.new(f'{NAME}_{n}'); me.from_pydata([(x, -z, y) for x, y, z in (fit(n, p) for p in vs)], [], fs); u = me.uv_layers.new(name='UVMap')
+        me = bpy.data.meshes.new(f'{NAME}_{n}'); me.from_pydata([(x, -z, y) for x, y, z in vs], [], fs); u = me.uv_layers.new(name='UVMap')
         for p, q in zip(me.polygons, us):
             for l, a in zip(p.loop_indices, q): u.data[l].uv = a
         me.materials.append(m); o = bpy.data.objects.new(me.name, me); bpy.context.collection.objects.link(o); objs.append(o)
@@ -137,8 +128,8 @@ def render(objs, tmp):
         P, Q = B(pos), B(tgt); cam.location = P; cam.matrix_world = Matrix.Translation(P) @ (Q - P).to_track_quat('-Z', 'Y').to_matrix().to_4x4() @ Matrix.Rotation(roll, 4, 'Z'); cam.data.type = 'ORTHO' if ortho else 'PERSP'; cam.data.lens = lens
         if ortho: cam.data.ortho_scale = ortho
         sun.matrix_world = cam.matrix_world @ Matrix.Rotation(light[0], 4, 'X') @ Matrix.Rotation(light[1], 4, 'Y'); sc.render.resolution_x, sc.render.resolution_y = size; sc.render.filepath = f'{tmp}/{name}.png'; bpy.ops.render.render(write_still=True)
-    mid = (0, -.1, -1.36); shot('side', (30, -.1, -1.36), mid, (1500, 800), 4.3); shot('head', (4.2, 1.8, -6.2), (0, -.1, -2.6), (900, 800), None, 64); shot('grip', (3.5, 1.4, 1.6), (0, 0, -.3), (900, 600), None, 80)
-    shot('icon', (30, 6, -1.36), (0, -.1, -1.4), (700, 700), 4.6, roll=math.radians(-45), light=(-.5, -.4, 0))
+    mid = (0, -.05, -1.72); shot('side', (30, -.05, -1.72), mid, (1500, 800), 5.2); shot('head', (4.6, 2.0, -7.1), (0, -.1, -3.3), (900, 800), None, 64); shot('grip', (3.5, 1.4, 1.6), (0, 0, -.3), (900, 600), None, 80)
+    shot('icon', (30, 6, -1.72), (0, -.1, -1.78), (700, 700), 5.6, roll=math.radians(-45), light=(-.5, -.4, 0))
 
 if __name__ == '__main__' and bpy:
     objs = build(); tmp = sys.argv[-1]

@@ -1,6 +1,6 @@
 {
   "tool": "BoardingAxe",
-  "modelAsset": "rbxassetid://71546523322030",
+  "modelAsset": "rbxassetid://120081406566602",
   "iconAsset": "rbxassetid://104431362504807",
   "space": "Handle: x kanan, +Y = duri, -Y = mata kapak, -Z = kepala; titik asal = pusat genggaman. Mesh hasil impor terputar 180 derajat di Y",
   "meshes": [
@@ -10,13 +10,13 @@
       "tris": 1356,
       "center": [
         0,
-        -0.1293,
-        -2.56
+        -0.155,
+        -3.25
       ],
       "size": [
         0.392,
-        2.1777,
-        1.424
+        2.5599,
+        1.78
       ]
     },
     {
@@ -26,12 +26,12 @@
       "center": [
         0,
         -0.0045,
-        -1.313
+        -1.65
       ],
       "size": [
         0.2788,
         0.5035,
-        3.726
+        4.74
       ]
     },
     {
@@ -41,12 +41,12 @@
       "center": [
         0,
         0.0343,
-        -0.6935
+        -0.9065
       ],
       "size": [
         0.2691,
         0.4515,
-        2.2467
+        2.829
       ]
     }
   ],
@@ -67,12 +67,12 @@
       "Size": [
         0.1,
         0.3,
-        1.17
+        1.46
       ],
       "Position": [
         0,
-        -1.12,
-        -2.69
+        -1.32,
+        -3.41
       ]
     },
     "Attachments": {},
@@ -85,17 +85,17 @@
   "grip": [
     0,
     0,
-    0.65
+    0.42
   ],
   "animations": {
-    "Idle": "rbxassetid://110536125954364",
-    "Walk": "rbxassetid://103568585596656",
-    "Sprint": "rbxassetid://109629108243604",
-    "Air": "rbxassetid://137842521550941",
-    "Swing1": "rbxassetid://137848771247332",
-    "Swing2": "rbxassetid://99908375625942",
-    "Swing3": "rbxassetid://124459872050944",
-    "CleaveDown": "rbxassetid://91691425301236"
+    "Idle": "rbxassetid://115756954172056",
+    "Walk": "rbxassetid://90342447211139",
+    "Sprint": "rbxassetid://135668195733408",
+    "Air": "rbxassetid://109817260471237",
+    "Swing1": "rbxassetid://98203641306251",
+    "Swing2": "rbxassetid://119659997465318",
+    "Swing3": "rbxassetid://81989683526824",
+    "CleaveDown": "rbxassetid://121843459472634"
   },
   "weapon": "angka di src/shared/Config/ToolsConfig.luau & Moves/BoardingAxe.luau"
 }

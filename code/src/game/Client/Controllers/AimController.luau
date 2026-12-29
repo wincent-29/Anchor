@@ -137,7 +137,8 @@ local function step(dt: number)
 	end
 	lockMouse(locked and UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse)
 	local root = LocalCharacter.alive()
-	faceCamera(locked or (not free and root ~= nil and MoveSimulation.busy(root)))
+	local committed = root ~= nil and MoveSimulation.isCommitted(root)
+	faceCamera(not committed and (locked or (not free and root ~= nil and MoveSimulation.busy(root))))
 	moveCamera(tool, dt)
 
 	button.Visible = tool ~= nil and tool.Ranged ~= nil and UserInputService.PreferredInput == Enum.PreferredInput.Touch

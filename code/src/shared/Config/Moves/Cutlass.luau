@@ -9,7 +9,7 @@ local function slash(animation: string, length: number, push: number)
 	return {
 		Animation = animation,
 		Length = length,
-		FadeIn = 0.05,
+		FadeIn = 0.1,
 		FadeOut = 0.15,
 		Walk = true,
 		LockAt = 0.15,

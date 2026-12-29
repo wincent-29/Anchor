@@ -52,6 +52,7 @@
 | Letakkan benda ringan di darat atau di dek kapal | `World/Placement` + `PropFactory.makeCarriable` |
 | Damage ke musuh / pemain / HP kapal | `CombatService` / `LifeService:Damage` / `ShipService:ChangeHealth` |
 | Tangan menempel ke benda di semua ukuran avatar | `GameShared/ArmIk.solve` (tangan kiri), `.follow` (tangan kiri, senjata `FreeWeapon`) & `.hold` (tangan kanan) (di dalam `BindToSimulation`) |
+| Memutar / mengunci arah badan pemain saat menyerang | `GameShared/BodyTurn` (`face`, `toward`, `followsCamera`); jangan menulis `AutoRotate` / `root.CFrame` sendiri |
 | IK lengan / kaki R15 dari pose animasi | `GameShared/LimbIk` (`chain`, `tip`, `place`); lengan senjata sudah ada di `ArmIk` |
 | Kuda-kuda tegak & langkah kecil saat menyerang | Otomatis untuk gerak ber-`Walk = true` (`GameShared/AttackStepSimulation`) |
 | Tahu pemain sedang lari | Attribute `Humanoid.SprintBlend` (0..1), `GameShared/SprintSimulation` |

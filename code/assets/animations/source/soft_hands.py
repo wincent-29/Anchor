@@ -20,6 +20,9 @@ FOLLOW = .4      # 0 = pergelangan lurus dengan lengan bawah, 1 = telapak benar-
 WRIST = 35       # tekukan pergelangan terbesar (derajat)
 TWIST = 45       # puntiran lengan atas yang masih wajar (derajat)
 CALM = dict(bob=.35, sway=1.2, lift=.12)   # senjata saat berjalan: bagian naik-turun badan yang diikuti, dan ayunan pelan sekali per siklus (derajat); lift = senjata diangkat saat sprint supaya tangan tidak kena paha (stud)
+STILL = 40      # senjata diam = tangan ikut diam (pengali biaya gerak siku)
+# Klip serangan: (bingkai senjata berhenti, bingkai mulai pulang, pulang lewat putaran terpendek?)
+SETTLE = {'BoardingAxeSwing1': (20, 33, False), 'BoardingAxeSwing2': (21, 33, True), 'BoardingAxeSwing3': (23, 42, False), 'BoardingAxeCleaveDown': (49, 63, False)}
 APART = .8       # jarak terdekat kedua tangan di gagang (stud), supaya lengan bawah tidak berimpit
 PHI = np.radians(np.arange(0, 360, 7.5)); OUT = np.array([0, .12, .24, .36, .46])   # calon putaran siku & geseran bahu (stud)
 half = lambda n: np.array((SIZE[n][0], SIZE[n][2], SIZE[n][1])) / 2
@@ -57,14 +60,14 @@ def cost(side, q, body, W, wP, other):   # W = titik senjata di ruang dada; wP =
     c = c + add(np.abs(twist(q['U'], x)) / 90, TWIST / 90, 1.5) + add(q['E'][:, 2], .25, 5) + add(-(q['E'][:, 0] * x - .75), 0, 1.5) + add(-q['E'][:, 1], .5, 2) + .25 * np.sum((q['S'] - [.972 * x, 0, .598]) ** 2, 1)
     return c
 
-def solve(side, Ps, ds, bodies, Ws, wPs, others, pins):   # jalur termurah yang mulus melewati semua bingkai (Viterbi); pins = {bingkai: (phi, geser)}
+def solve(side, Ps, ds, bodies, Ws, wPs, others, pins, still=None):   # jalur termurah yang mulus melewati semua bingkai (Viterbi); pins = {bingkai: (phi, geser)}; still = pengali biaya gerak siku per bingkai
     ph, o = (a.ravel() for a in np.meshgrid(PHI, OUT, indexing='ij')); n = len(Ps); K = []; Es = []
     for i in range(n):
         q = limb(side, Ps[i], ds[i], ph, o, push_of(side, Ps[i])); K.append(cost(side, q, bodies[i], Ws[i], wPs[i], others[i] if others else None)); Es.append(np.c_[q['E'], q['U'][:, :, 0] * .5])
         if i in pins: a = np.abs(np.angle(np.exp(1j * (ph - pins[i][0])))) + 3 * np.abs(o - pins[i][1]); K[-1] = K[-1] * .01 + a * 200
     D = K[0]; back = []
     for i in range(1, n):   # perpindahan siku antar bingkai dibuat mahal: tidak ada lengan yang berbalik sisi
-        t = ((Es[i - 1][:, None] - Es[i][None]) ** 2).sum(2) * 14; m = D[:, None] + t; b = m.argmin(0); back.append(b); D = m[b, np.arange(len(b))] + K[i]
+        t = ((Es[i - 1][:, None] - Es[i][None]) ** 2).sum(2) * 14 * (1 if still is None else still[i - 1]); m = D[:, None] + t; b = m.argmin(0); back.append(b); D = m[b, np.arange(len(b))] + K[i]
     k = [int(D.argmin())]
     for b in back[::-1]: k.append(int(b[k[-1]]))
     k = k[::-1]; p, g = np.unwrap(ph[k]), o[k].copy()
@@ -81,8 +84,17 @@ def steady(F, W, up):   # jalan & sprint: arah senjata tetap terhadap dunia, let
     for f, w, u in zip(F, W, U):
         a = CALM['sway'] * np.sin(2 * np.pi * f['t'] / T - .6); at = mid + (u[:, 3] - mid) * [1, CALM['bob'], 1] + r + [0, up, 0]; w['Weapon'] = np.c_[R.from_euler('YXZ', [a, a * .5, 0], degrees=True).as_matrix() @ M, at]
 
+def ease(x): return x * x * x * (x * (6 * x - 15) + 10)
+def settle(W, stop, free, spin):   # sesudah kena: letak senjata terhadap dada langsung ke tempat tahannya lalu pulang, tanpa goyang bolak-balik
+    n = len(W) - 1; U = [w['UpperTorso'] for w in W]; P = [u[:, :3].T @ (weapon(w)[:, 3] - u[:, 3]) for u, w in zip(U, W)]; M = [u[:, :3].T @ weapon(w)[:, :3] for u, w in zip(U, W)]
+    a, b = R.from_matrix(M[free]), R.from_matrix(M[n]); v = (a.inv() * b).as_rotvec()
+    for k in range(stop, n + 1):
+        A, B = (stop, free) if k <= free else (free, n); s = ease((k - A) / (B - A)); p = P[A] + (P[B] - P[A]) * s; m = (a * R.from_rotvec(v * s)).as_matrix() if spin and k > free else M[k]
+        W[k]['Weapon'] = np.c_[U[k][:, :3] @ m, U[k][:, :3] @ p + U[k][:, 3]]
+
 def run(name, home=None, start=None):   # home / start = (kanan, kiri) -> (phi, geser) pose diam & pose klip sebelumnya
     d, W = load(name); F = d['frames']; tool = tool_of(name); wp = points(tool); wp = wp[np.random.default_rng(2).choice(len(wp), min(260, len(wp)), replace=False)]; calm = name.endswith(('Idle', 'Walk', 'Sprint'))
+    if name in SETTLE: settle(W, *SETTLE[name])
     gap = []
     for w in W: V = weapon(w); gap.append(float((V[:, :3].T @ (w['LeftHand'][:, 3] - V[:, 3]))[2]))
     if 'soft' in d: gap = d['soft']
@@ -91,6 +103,7 @@ def run(name, home=None, start=None):   # home / start = (kanan, kiri) -> (phi, 
     rel = lambda w, n: (C @ w['UpperTorso'][:, :3].T @ w[n][:, :3] @ C.T, C @ (w['UpperTorso'][:, :3].T @ (w[n][:, 3] - w['UpperTorso'][:, 3])))
     Vs = [rel({**w, 'Weapon': weapon(w)}, 'Weapon') for w in W]; ds = [r[:, 1] for r, _ in Vs]   # +Y Blender = ujung senjata
     bodies = [{n: rel(w, n) for n in ('UpperTorso', 'LowerTorso', 'Head', 'RightUpperLeg', 'LeftUpperLeg')} for w in W]; Ws = [(wp @ C.T) @ r.T + p for r, p in Vs]; out = {}; others = None; n = len(F)
+    still = [1 + STILL * max(0, 1 - (deg(a[0].T @ b[0]) + 60 * np.linalg.norm(b[1] - a[1])) / 9) for a, b in zip(Vs, Vs[1:])]
     for s, k in (('Right', 0), ('Left', 1)):
         Ps = [p - r[:, 1] * (gap[i] if k else 0) for i, (r, p) in enumerate(Vs)]; along = [-wp[:, 2] + (gap[i] if k else 0) for i in range(n)]; pins = {}
         if home: pins[n - 1] = home[k]
@@ -98,7 +111,7 @@ def run(name, home=None, start=None):   # home / start = (kanan, kiri) -> (phi, 
         if home and not calm: pins[0] = (start or home)[k]
         if calm and not home:   # pose diam: satu lengan untuk semua napasnya
             p, g, c = solve(s, Ps[:1], ds[:1], bodies[:1], Ws[:1], along[:1], others[:1] if others else None, {}); p, g = np.full(n, p[0]), np.full(n, g[0])
-        else: p, g, c = solve(s, Ps, ds, bodies, Ws, along, others, pins)
+        else: p, g, c = solve(s, Ps, ds, bodies, Ws, along, others, pins, still)
         Q = [limb(s, Ps[i], ds[i], p[i:i + 1], g[i:i + 1], push_of(s, Ps[i])) for i in range(n)]; one = [{a: v[0] for a, v in q.items()} for q in Q]; others = one if s == 'Right' else others; out[s] = (p, g)
         for w, q in zip(W, one):
             T = w['UpperTorso']

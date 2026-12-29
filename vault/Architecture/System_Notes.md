@@ -99,7 +99,8 @@
 - **Penilaian user atas Cutlass Slash Dash:** suara (agen tidak bisa mendengar), kecepatan & berat tebasan, jejak bilah, getar kamera, damage 70 & cooldown 8 dtk (`ToolSkillsConfig`). Belum dites: HP, gamepad, 2+ pemain.
 
 ## 5. Jebakan
-- **`Humanoid.AutoRotate` & arah badan pemain:** PlayerModule menulis ulang keduanya tiap langkah simulasi. Menulisnya sendiri = badan bergetar 8–16° saat jalan. Ubah `RotationType`, bukan `AutoRotate`.
+- **`Humanoid.AutoRotate` & arah badan pemain:** PlayerModule menulis ulang keduanya tiap langkah simulasi. Menulisnya sendiri = badan bergetar 3–16° **setiap kamera diputar** (tes dengan kamera diam tidak menangkapnya). Memutar badan hanya lewat `GameShared/BodyTurn`. PlayerModule menulis di fase `BindToAnimation`, jadi mengunci badan (skill) = matikan `CameraRelative` (`MoveSimulation.isCommitted` → `AimController`) **dan** `AutoRotate = false` di `BindToAnimation`; di `BindToSimulation` sudah terlambat.
+- **Mengetes rasa gerak:** rekam pose di `BindToRenderStep` per bingkai sambil berjalan, menyerang, **dan memutar kamera**; hitung bingkai saat badan berputar melawan kamera (harus 0).
 - **`IKControl` di sendi `AnimationConstraint`** meleset sampai 1 stud walau sasarannya terjangkau; pakai `ArmIk`.
 - **Menulis `AnimationConstraint.Transform`** hanya berlaku di dalam `BindToSimulation`; di `PreSimulation`, `PreAnimation`, dst. ditimpa Animator.
 - **Lampu mati tetapi cahayanya tertinggal:** `Light.Enabled = false` pada lampu di `Attachment` Terrain kadang tetap digambar Roblox berdetik-detik, walau datanya sudah mati. Lampu sekali pakai harus di **Part sendiri dan di-`Destroy`** (`Vfx/LightPool`). Cek lewat gambar, bukan data.

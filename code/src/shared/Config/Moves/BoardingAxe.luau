@@ -11,7 +11,7 @@ local function chop(animation: string)
 	return {
 		Animation = animation,
 		Length = 0.92,
-		FadeIn = 0.06,
+		FadeIn = 0.1,
 		FadeOut = 0.15,
 		Walk = true,
 		LockAt = 0.17,
@@ -48,13 +48,13 @@ return {
 	},
 
 	Moves = {
-		Swing1 = chop("rbxassetid://106260269811645"), -- kanan atas ke kiri bawah
-		Swing2 = chop("rbxassetid://120930978346224"), -- balik ke kanan, mata kapak dibalik
+		Swing1 = chop("rbxassetid://137848771247332"), -- kanan atas ke kiri bawah
+		Swing2 = chop("rbxassetid://99908375625942"), -- balik ke kanan, mata kapak dibalik
 		-- Diangkat ke atas kepala lalu dihantam lurus ke bawah: lebih sempit, lebih sakit.
 		Swing3 = {
-			Animation = "rbxassetid://81582941359171",
+			Animation = "rbxassetid://124459872050944",
 			Length = 1.13,
-			FadeIn = 0.06,
+			FadeIn = 0.1,
 			FadeOut = 0.2,
 			Walk = true,
 			LockAt = 0.22,
@@ -73,7 +73,7 @@ return {
 			},
 		},
 		CleaveDown = {
-			Animation = "rbxassetid://111108845260191",
+			Animation = "rbxassetid://91691425301236",
 			Length = 1.5,
 			FadeIn = 0.1,
 			FadeOut = 0.2,

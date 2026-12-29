@@ -19,6 +19,7 @@ local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local MoveTypes = require(ReplicatedStorage.Shared.Config.Moves)
 local Flat = require(ReplicatedStorage.Shared.Utils.Flat)
+local BodyTurn = require(script.Parent.BodyTurn)
 local DashSkillSimulation = require(script.Parent.DashSkillSimulation)
 local EquippedTool = require(script.Parent.EquippedTool)
 local FlySimulation = require(script.Parent.FlySimulation)
@@ -27,7 +28,6 @@ local ShipSimulation = require(script.Parent.ShipSimulation)
 
 local STEP_PRIORITY = 2510 -- tepat setelah DashSkillSimulation
 local CLIP_DRIFT = 0.06 -- selisih waktu klip (dtk) yang masih dibiarkan
-local TURN_EPSILON = 0.9999
 local INPUT_BUFFER = 0.3 -- tombol yang ditekan lebih awal diingat selama ini (dtk)
 local DEFAULT_FADE_IN = 0.06
 local WALK_CLIP_SPEED = 16 -- studs/dtk yang digambar klip jalan (assets/animations/source/gait.py)
@@ -135,6 +135,15 @@ end
 function MoveSimulation.isAiming(player: Player, humanoid: Humanoid): boolean
 	local tool = EquippedTool.info(player)
 	return tool ~= nil and tool.Ranged ~= nil and humanoid:GetAttribute("AimLocked") == true
+end
+
+-- Badan terkunci ke arah serangannya (skill yang melesat, Slash Dash). AimController berhenti mengikuti kamera selama ini.
+function MoveSimulation.isCommitted(root: BasePart): boolean
+	local state = MoveSimulation.read(root)
+	if state then
+		return not state.Move.Walk and state.Time >= state.Move.LockAt
+	end
+	return DashSkillSimulation.isDashing(root)
 end
 
 -- (nama set, set) tool yang dipegang.
@@ -392,10 +401,16 @@ local function aimOf(player: Player, root: BasePart, context: Instance): Vector3
 	return if camera and camera.CFrame then camera.CFrame.LookVector else root.CFrame.LookVector
 end
 
-local function face(root: BasePart, direction: Vector3)
-	if Flat.unit(root.CFrame.LookVector):Dot(direction) < TURN_EPSILON then
-		root.CFrame = CFrame.lookAlong(root.Position, direction)
+-- Detik klip sejak perpindahan & semua hantamannya selesai: badan boleh berputar balik ke arah kamera.
+local function strikeEnd(move: MoveTypes.Move): number
+	local last = move.LockAt
+	for _, motion in move.Motion do
+		last = math.max(last, motion.To)
 	end
+	for _, hit in move.Hits do
+		last = math.max(last, hit.To)
+	end
+	return last
 end
 
 -- Bagian jarak yang sudah ditempuh (0..1) pada detik klip `at`.
@@ -629,8 +644,12 @@ local function step(player: Player, dt: number)
 		put(root, "MoveDirection", direction)
 	end
 	DashSkillSimulation.passEnemies(character, state.IsSkill and #move.Motion > 0)
-	humanoid.AutoRotate = false
-	face(root, direction)
+	-- Pukulan biasa: badan terus mengikuti kamera, hanya arah damage yang terkunci di LockAt.
+	local facing = direction
+	if not move.Walk and at >= strikeEnd(move) then
+		facing = BodyTurn.toward(root, Flat.unit(aimOf(player, root, context), direction), dt)
+	end
+	BodyTurn.face(player, humanoid, root, facing)
 	playClip(humanoid, move, at, state.Holding)
 
 	-- Perpindahan.
@@ -680,7 +699,13 @@ local function step(player: Player, dt: number)
 		local retreating = humanoid.MoveDirection:Dot(direction) * humanoid.WalkSpeed < -WALK_MIN
 		lunge = if retreating then 0 else math.max(lunge - ahead, 0)
 	end
-	local velocity = ShipSimulation.deckVelocity(root) + walk + direction * lunge
+	local deck = ShipSimulation.deckVelocity(root)
+	if speed == nil then
+		-- Dari berlari ke langkah serangan melambat sebentar, bukan berhenti mendadak dalam satu langkah simulasi.
+		local current = Flat.vector(root.AssemblyLinearVelocity - deck)
+		walk = current:Lerp(walk, 1 - math.exp(-Config.Combat.AttackWalk.SlowRate * dt))
+	end
+	local velocity = deck + walk + direction * lunge
 	force.PlaneVelocity = Vector2.new(velocity.X, velocity.Z)
 	force.Enabled = true
 end
@@ -693,6 +718,7 @@ function MoveSimulation.initialize()
 		return
 	end
 	initialized = true
+	BodyTurn.initialize(MoveSimulation.isCommitted)
 	RunService:BindToSimulation(function(dt)
 		if RunService:IsServer() then
 			for _, player in Players:GetPlayers() do

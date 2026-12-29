@@ -92,10 +92,10 @@
     "Walk": "rbxassetid://103568585596656",
     "Sprint": "rbxassetid://109629108243604",
     "Air": "rbxassetid://137842521550941",
-    "Swing1": "rbxassetid://106260269811645",
-    "Swing2": "rbxassetid://120930978346224",
-    "Swing3": "rbxassetid://81582941359171",
-    "CleaveDown": "rbxassetid://111108845260191"
+    "Swing1": "rbxassetid://137848771247332",
+    "Swing2": "rbxassetid://99908375625942",
+    "Swing3": "rbxassetid://124459872050944",
+    "CleaveDown": "rbxassetid://91691425301236"
   },
   "weapon": "angka di src/shared/Config/ToolsConfig.luau & Moves/BoardingAxe.luau"
 }

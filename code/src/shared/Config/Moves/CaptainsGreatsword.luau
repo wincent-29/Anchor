@@ -56,7 +56,7 @@ return {
 		Slash2 = {
 			Animation = "rbxassetid://108160229044969",
 			Length = 1.3,
-			FadeIn = 0.08,
+			FadeIn = 0.1,
 			Walk = true,
 			LockAt = 0.34,
 			CancelAt = 0.86,
@@ -79,7 +79,7 @@ return {
 		Slash3 = {
 			Animation = "rbxassetid://119700724118493",
 			Length = 1.85,
-			FadeIn = 0.08,
+			FadeIn = 0.1,
 			Walk = true,
 			LockAt = 0.54,
 			CancelAt = 1.3,

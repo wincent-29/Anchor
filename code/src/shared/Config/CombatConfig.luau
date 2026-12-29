@@ -8,7 +8,7 @@ return {
 	-- Per gerak bisa diganti: WalkScale & LegsFreeAt di Config/Moves/<Tool>.
 	AttackWalk = {
 		Scale = 0.24, -- bagian kecepatan jalan biasa (1 = tidak melambat, 0 = berhenti)
-		BackScale = 0, -- khusus arah mundur: tidak bisa memukul sambil kabur (user 2026-12-29)
+		BackScale = 1, -- pengali tambahan khusus arah mundur (1 = secepat arah lain, 0 = tidak bisa mundur; user 2026-12-29)
 		LegsDelay = 0.3, -- dtk sesudah CancelAt sebelum kaki berjalan lagi, supaya combo tidak terputus langkah
 		-- Kuda-kuda semua serangan (juga saat diam): ditegakkan dari klipnya supaya lutut tidak terlalu menekuk.
 		Stance = {

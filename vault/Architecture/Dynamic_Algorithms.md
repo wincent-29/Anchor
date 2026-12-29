@@ -54,7 +54,7 @@ Catatan semua algoritma yang membuat permainan menyesuaikan diri: AI musuh, pemb
 | C20 | Bantuan sesi pertama                                         | **Rencana**               | Bagian 4.20                                                                                         |
 | C21 | Pemilih Daily Quest                                          | **Rencana**               | Bagian 4.21                                                                                         |
 | C22 | Deteksi AFK                                                  | **Rencana**               | Bagian 4.22                                                                                         |
-| C23 | AI combat berkelompok (musuh, Crew AI, guard)                | **Rencana**               | Bagian 4.23; [[Entities_and_AI]] 3.1                                                                |
+| C23 | AI combat berkelompok (musuh, Crew AI, guard)                | **Sudah jalan** (2026-12-29) | Bagian 4.23; [[Entities_and_AI]] 3.1                                                                |
 | C24 | Pertempuran Havenbrook & kapal sekutu (Chained Island)      | **Rencana**               | Bagian 4.24; [[Distress_Signal]] 3                                                                  |
 
 ---
@@ -454,7 +454,7 @@ Di luar folder itu: `Services/CrewAiService` (kontrak Attribute & Remote), `Enem
 5. Kepemilikan & slot AI dari Lobby (menggantikan `StartingCrew`), lalu bar Staging (`State.AiCrew`).
 6. UI Style C (kontrak `CrewAiHud` di `CrewAiController`), model & animasi karakter, titik jaga `CrewPost`.
 
-### 4.8 Guard Fortress & Hive Mind (C8, Rencana)
+### 4.8 Guard Fortress & Hive Mind (C8, sebagian: bertarung & berjaga jalan 2026-12-29)
 - **Desain:** [[Entities_and_AI]] 1.2 (jatah penambal menurut HP Fortress, sisanya bertarung, menduduki meriam, atau me-revive).
 
 ### 4.8b HP Fortress per Bagian & Bangunan (C8b, sudah dibuat, greybox)
@@ -560,17 +560,25 @@ Normal  → kembali seperti biasa
 
 ### 4.23 AI Combat Berkelompok (C23)
 - **Desain:** [[Entities_and_AI]] 3.1. Keputusan user: bergiliran, tekanan tersembunyi, batas penyerang 1 / 2 / 3 / 4, berlaku untuk musuh, Crew AI, dan guard, tanpa komandan.
-- **Sekarang:** `LandBrain` memilih sasaran terdekat sendiri-sendiri, jadi semua Skeleton menumpuk di satu pemain. Crew AI (`Actions/Fight`) sama: mendekat dan memukul.
-- **Semua angka di bawah = Saran *(AI)***, kecuali batas penyerang per mode.
+- **Sudah jalan (2026-12-29).** State dipilih dengan **skor** (permintaan user). Angka di `SquadConfig` *(AI)*, kecuali batas penyerang per mode; bila berbeda dengan bagian ini, Config yang benar.
 
-**Kelompok** = AI satu pihak yang sedang bertarung di daratan yang sama dan berjarak < 60 stud dari anggota lain. Dibentuk ulang tiap 1 detik. Otak kelompok berjalan tiap 0,25 detik dan hanya memberi **peran + titik tujuan + izin menyerang**; gerak dan pukulan tetap dikerjakan otak masing-masing.
+**Skor state** (tertinggi menang; tekanan, menunggu, sudut = 0–1):
+```text
+Attack  = 55 + 25 × lama menunggu (penuh 5 dtk) + 20 × sudut dari penyerang lain − 50 × tekanan
+Circle  = 35
+Recover = 90 × tekanan²      (maks 5 dtk, paling sering tiap 8 dtk)
+Cover   = 80                 (hanya yang ditugasi menutup)
++8 untuk state yang sedang berjalan
+```
+Batas keras yang tidak bisa dikalahkan skor: izin menyerang, paling banyak separuh kelompok mundur, yang sendirian tidak mundur, dan selalu ada satu yang maju. Pemegang izin hanya melepasnya untuk mundur atau karena gilirannya habis.
 
-**1. Tekanan** (0–100, per AI):
+**Kelompok** = semua AI satu pihak yang mengincar sasaran yang sama. Otak kelompok berjalan tiap 0,15 dtk (musuh) / 0,25 dtk (tim kita) dan hanya memberi **peran + titik tujuan + izin menyerang**; gerak dan pukulan tetap dikerjakan otak masing-masing.
+
+**1. Tekanan** (0–100 di sini, 0–1 di kode; per AI):
 ```text
 kena pukul        → tekanan += (damage ÷ HP maks × 100) + 10
 1,5 dtk tidak kena → tekanan −= 20 per detik
-tekanan ≥ 70      → minta ganti (Recover)
-tekanan ≤ 20 atau sudah 5 dtk mundur → siap lagi (Circle)
+mundur & kembali  → ditentukan skor (mundur sekitar 0,75; kembali sekitar 0,55)
 ```
 Contoh: Skeleton 60 HP yang kena Cutlass T1 (18) naik 40 per pukulan, jadi mundur setelah 2 pukulan dan kalah setelah 4. Yang ber-HP besar bertahan lebih lama di depan.
 
@@ -617,9 +625,9 @@ Setiap sasaran yang terjangkau mendapat minimal 1 lawan sebelum ada yang mendapa
 
 **Acuan:** desain di atas tetap (ditegaskan user 2026-12-22). Video [[Ref_AI_Knight_Combat]] hanya dilihat untuk rasa gerak & efeknya, bukan untuk mengubah aturan atau angkanya.
 
-**Rencana kode:** `game/Server/Squad/`: `Pressure`, `Targeting`, `Tokens`, `Formation` (hitungan murni, tanpa membaca dunia) + `SquadService` (membentuk kelompok). Dipakai `Enemies/LandBrain`, `CrewAi/Actions/Fight`, dan guard. Angka di `SquadConfig`, teks di `Text.Squad`.
+**Kode:** `game/Server/Squad/`: `Score`, `Targeting`, `Formation` (hitungan murni), `Footing` (tempat aman: lantai setinggi kaki, tidak terhalang), `Facing` (menghadap sasaran sambil bergeser), `init` (giliran & state), `Team` (satu otak untuk Crew AI + guard). Dipakai `Enemies/LandBrain` (`sense` → `squad:Step` → `think`) dan `CrewAi/Duel` (Crew AI & guard).
 
-**Urutan yang disarankan:** (1) musuh, (2) Crew AI, (3) guard memakainya sejak awal. Karena guard belum dibuat, langkah 1 sebaiknya sebelum tahap 2 Fortress supaya cara bertarung guard tidak ditulis dua kali.
+**Beda dari rancangan:** gerbang belum dibatasi 4 pemukul; "satu penyerang dari belakang" diganti jeda 2 dtk antar pukulan belakang; giliran tim kita 3–5 ayunan (Cutlass cepat); peran `Ranged` menunggu musuh bisa menembak; sesama AI yang tertumpuk hanya dicegah lewat jarak antar tempat berdiri (6 stud).
 
 **Lolos bila:** 1 lawan 6 tidak pernah melewati batas izin; yang tertekan benar-benar diganti; 2 pemain lawan 6 terbagi ke keduanya; tidak ada AI yang jatuh ke laut saat mundur; server tetap ringan dengan 38 musuh ([[World_and_Enemies]] 2).
 

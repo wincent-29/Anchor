@@ -1,6 +1,6 @@
 # Session Brief — Tour Guide untuk Agen Berikutnya
 
-> **Ditulis ulang:** 2026-12-28. Dimuat di setiap sesi, jadi **maksimal ±6 KB**. Detail sistem & jebakan: [[System_Notes]] (cari, jangan baca utuh). Modul siap pakai: [[Code_Map]]. Riwayat: [[Changelog]].
+> **Ditulis ulang:** 2026-12-29. Dimuat di setiap sesi, jadi **maksimal ±6 KB**. Detail sistem & jebakan: [[System_Notes]] (cari, jangan baca utuh). Modul siap pakai: [[Code_Map]]. Riwayat: [[Changelog]].
 
 ## 1. Game Ini Apa
 Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar dengan satu kapal menaklukkan lautan hexagonal berlapis sambil mempertahankan Fortress sampai **Final Siege**. Arsitektur **2-Place**: **Lobby** (16 pemain) → **Main Game** (private server per kru). Indeks GDD: [[00_Start_Here]].
@@ -13,9 +13,9 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 - **Senjata & animasi:** tool batch 1 (5 senjata) terpasang, menunggu penilaian user; 20 tool sisanya ditahan. **Boarding Axe baru: gambar pose menunggu persetujuan user**, belum di game. 7 skill masih jongkok, tunggu keputusan user. Mulai dari [[Animation_VFX_SFX_Workflow]] 0 & [[Combat_Feel_Rules]]: serangan selalu tegak, senjata berat dua tangan, badan memimpin, lengan/kaki boleh lepas.
 - **Kapal musuh:** 3 faksi × d1–d4 (1–4 tiang) bermodel & terpasang, ukuran sama ([[World_and_Enemies]] 4.3).
 - **Captain's Wheel, armada, & tabrakan kapal (menunggu penilaian user):** tahan `C` di kapal → `Sail to Mark` / `Combat`; sekutu lewat panel DEV `FLEET & ORDERS`. Semua kapal (pemain, sekutu, musuh) kini bertabrakan fisik (`ShipHullCollision` + `ShipCollisionService`), rusak/berlubang lokal sesuai kecepatan benturan (AI tanpa DOT, sekutu di-heal pakai Gold di dermaga), dan AI + autopilot memakai penghindar tabrakan prediktif (`ShipBrain`). [[Ship_and_Fortress]] 7.
-- **AI combat berkelompok:** rancangan siap ([[Dynamic_Algorithms]] 4.23), belum ada kode.
+- **AI combat berkelompok berbasis skor jalan (2026-12-29)** untuk musuh, Crew AI, & guard Fortress, **menunggu penilaian user**. Bobot: `SquadConfig`; lihat: `F2` → `COMBAT` → `Show AI States`; guard uji: `FORTRESS` → `Add Test Guards` + `Beach Raid`. [[Dynamic_Algorithms]] 4.23.
 - **UI Main Game rev 2 terpasang di `StarterGui` (2026-12-28), menunggu penilaian user:** kertas bertepi terbakar & kayu tua tanpa bingkai emas (opsi A pilihan user), ikon tool = render model 3D ber-aura tier, koin datar bersegi. Ikon lain siluet, dan **Sea Chart layar penuh bisa di-zoom sampai detail pulau** (menunggu penilaian user; cubit layar HP belum dites).
-- **Main Game jalan (greybox):** kapal & ombak, peta hex, kabut, Beacon, resource, Treasure, Merchant & Gold, combat, Aggressive Wave, HP, revive, bangunan & gerbang Fortress, Crew AI tahap 1, panel DEV. **Belum ada:** Final Siege & boss, kembali ke Lobby, guard yang bertarung, Blacksmith, Shipwright, event laut.
+- **Main Game jalan (greybox):** kapal & ombak, peta hex, kabut, Beacon, resource, Treasure, Merchant & Gold, combat, Aggressive Wave, HP, revive, bangunan & gerbang Fortress, Crew AI tahap 1, panel DEV. **Belum ada:** Final Siege & boss, kembali ke Lobby, Blacksmith, Shipwright, event laut.
 - **Lobby jalan:** dunia 3D, dermaga, Play Menu + teleport, HUD, Shop 3D. **Belum ada:** NPC, leaderboard (`LB-17`), Training Dummy (`LB-18`), teleport `LB-19`, pembelian.
 - **Perlu Save Place oleh user:** Lobby (pantai & celah bukit timur), juga UI baru tanpa bingkai emas di Lobby **dan** Main Game (2026-12-28).
 - **Jangan:** isi lagi Terrain Water (BUG-006), buat lagi panel SIM, pasang Arcane Staff ke Main Game, buat sistem menyelinap, tandai Multiplayer Scaling selesai tanpa persetujuan user, atau menimpa properti `SurfaceAppearance` setelah impor `.glb` (memicu baking `TexturePack` / BUG-012).
@@ -24,6 +24,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 ## 3. Kerjakan Berikutnya
 > Lapor prompt yang diperjelas + pendekatan, lalu tunggu persetujuan (`AGENTS.md` bagian 2). Rincian & antrian lengkap: [[System_Notes]] 7.2.
 
+- **AI combat:** penilaian user di Play → setel `SquadConfig`. Pemain tidak lagi dikeroyok sekaligus, jadi kesulitan quest pulau perlu dinilai ulang.
 1. **Quest Tipe 1–3:** penilaian user di Play (kesulitan, rute, tempo; belum diuji dengan bertarung sungguhan) → revisi angka di `Config/IslandQuests/*` (tiga misi Tipe 2: `Missions`). **Tanya user:** hadiah kapal Abandoned Harbor (sekarang sementara). Sisa: suara, senjata hadiah khusus, 2+ pemain.
 - **Captain's Wheel:** UI final terpasang, menunggu penilaian user. Sekutu hanya diperbaiki di dermaga Fort dengan Gold (tiang `Fleet Repair`). Kapten didapat dari cerita atau Class tertentu, tidak dijual (user 2026-12-28).
 - **Kertas UI bernoda halus** terpasang di Lobby & Main Game, menunggu penilaian user. Kepekatan = `ImageTransparency` objek `Stain` ([[Asset_Pipeline]]).
@@ -33,7 +34,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 3. **Penilaian user atas Sailor's Rest rev 3 & Smuggler's Den rev 2** (`F2`). **Juga rev 3 Shipbreaker Yard & Lighthouse Point**, lalu hapus versi lamanya (`*OldPlan`, `_Old`).
 4. **Kapal musuh:** model ketiga faksi disetujui user. Belum: awak kapal bertarung, Drowned muncul dari bawah air. Gambar user `ref_kapal*` & `ref_image(4)` belum dilihat (izin) & belum di-commit.
 5. **Abandoned Harbor:** penilaian user di Play (`F2` → pulau `Abandoned Harbor`), tes HP. **Raider Outpost** sesuai penilaian user.
-6. **Tahap 2 Fortress (disetujui):** guard, hive mind, pendaratan musuh saat wave.
+6. **Sisa tahap 2 Fortress (disetujui):** guard menambal, menolong, & menduduki meriam; pendaratan musuh saat wave.
 - **INGATKAN USER saat membahas tools:** lanjutkan perombakan tier senjata.
 - **Bug terbuka:** musuh naik ke kantong loot ([[Bugs]] BUG-013).
 - **Belum dites:** HP & gamepad, 2+ pemain, simpan data & teleport live, mode selain Easy.

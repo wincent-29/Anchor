@@ -41,7 +41,7 @@ Kedua sistem ini **terpisah sepenuhnya** (beda ModuleScript, beda perilaku AI, b
 - Sisanya: melawan musuh darat, menduduki meriam yang punya sasaran dalam jangkauan, atau me-revive (1 guard per orang tumbang).
 - *(AI)* Guard terdekat yang mendapat tugas, dan tugas dipegang beberapa detik supaya tidak bolak-balik. Guard meninggalkan meriam bila dibutuhkan di tempat lain atau bila pemain memintanya.
 - Aggressive Wave tidak bisa menurunkan Fortress di bawah 20%, jadi keadaan "semua menambal" hanya terjadi saat Final Siege.
-- Cara guard bertarung bersama (bergiliran, menutup teman): bagian 3.1.
+- Cara guard bertarung bersama (bergiliran, menutup teman): bagian 3.1. **Sudah jalan (2026-12-29):** berjaga di pos & melawan musuh darat di Fortress. Tumbang 30 dtk (bisa ditolong pemain / Crew AI), lalu kembali setelah 60 dtk *(AI)*.
 - **Musuh darat di Fortress (sudah jalan, greybox):** mendarat di pantai, mengejar pemain & kru AI tanpa batas jarak, dan menjebol gerbang tertutup yang menghalangi ([[Ship_and_Fortress]] 5.4). Yang belum ada: pendaratan otomatis saat wave; sekarang hanya dari panel DEV `Beach Raid`.
 
 ### 1.1 Ship Crew AI di Lapangan (keputusan user 2026-12-18, Planned)
@@ -146,7 +146,7 @@ Pemicu dan angkanya dari user; angka kekuatan *(AI)*. Semua di `Config.Aggressiv
   - **Otomatis:** Didelegasikan ke Cannoneer AI (kapal) atau Garrison NPC (Fort).
 - **Drop Musuh:** Musuh Roaming dan Aggressive Wave menjatuhkan Resource & Treasure sesuai algoritma drop ([[Systems_and_UX]]).
 
-### 3.1 AI Combat Berkelompok (keputusan user 2026-12-22, Planned)
+### 3.1 AI Combat Berkelompok (keputusan user 2026-12-22, jalan 2026-12-29)
 > Acuan: dua video ksatria AI ala Deepwoken (TikTok @qspfx). Videonya, lembar frame, dan ukurannya: [[Ref_AI_Knight_Combat]] (**wajib dilihat sebelum menulis kodenya**). Cara hitung: [[Dynamic_Algorithms]] 4.23.
 
 **Keputusan user:**

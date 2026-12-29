@@ -270,18 +270,20 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 - **Kode (2026-12-28):** semua babak & guard. Pasak hanya dipotong dengan `E` (tebasan belum). Hadiah sementara `BoardingPikeT3`.
 
 #### Floodgate Valley (`T3_FloodgateValley`, ide *(AI)* dipilih user 2026-12-27; rincian *(AI)*)
-> **Ide utama:** desa di dasar lembah ditenggelamkan Drowned. Buka pintu air, danau surut bertahap, desa muncul. Denah: `tools/island_floodgate_valley.py`. Ukuran **740 × 636** (user).
+> **Ide utama:** desa di dasar lembah ditenggelamkan Drowned. Turunkan pintu air, danau surut bertahap, desa muncul. Denah: `tools/island_floodgate_valley.py`. Ukuran **740 × 636** (user).
 
 | Babak | Tujuan (teks game) | Isi | Musuh |
 | :--- | :--- | :--- | :---: |
 | 1 Kenal | `Climb the rim` | Naik dari pantai mana saja ke bibir lembah. Danau menutup desa, hanya menara jam yang muncul | 6 (utara 3, selatan 3) |
-| 2 Uji | `Open a floodgate` | Pintu Barat atau Timur, bebas pilih. Air sisi itu tumpah ke laut dan satu deret rumah muncul. Pintu kedua tidak wajib, tetapi membuka jarahan & jalan masuk kedua | 10 (5 / 5) |
+| 2 Uji | `Defeat the Cogbearer` → `Fit the Gate Cog` | Pintu Barat atau Timur, bebas pilih. Kalahkan miniboss d3 `Cogbearer` di jembatannya (450 HP; penjaga lain tidak wajib), bawa `Gate Cog` ke roda, pintu turun (user 2026-12-29). Air sisi itu tumpah ke laut dan satu deret rumah muncul. Pintu kedua tidak wajib, tetapi membuka jarahan & jalan masuk kedua | 10 (5 / 5) |
 | 3 Puncak | `Open the inner sluice` → `Defeat the Tide Warden` | Pintu kecil di deret yang kering mengeringkan alun-alun. Duel biasa, tanpa gimmick arena | 14 di dua deret + Tide Warden & 4 pengawal |
 | 4 Lega | `Light the Beacon` | Beacon di alun-alun, gudang kota terbuka, tangga batu & lift jadi jalan pulang | 0 |
 
 - **Kedalaman & cara turun (user 2026-12-28; bentuknya *(AI)*):** deret rumah 22 stud dan alun-alun 34 stud di bawah permukaan danau. Turun lewat 6 tangga batu tua, atau 2 lift katrol di samping pintu air besar (jalan setelah sisi itu surut).
-- **Tanpa jalan buntu:** air tidak pernah naik lagi; pemain yang tercebur dikembalikan ke pijakan kering terakhir.
-- **Kode (2026-12-28):** semua babak, guard (`Keeper's Crank`, `Mend the Stranded Boat`), & hadiah sementara `CaptainsGreatswordT3`.
+- **Jalur air (user 2026-12-29):** alun-alun → pintu kecil → deret rumah → pintu besar → air terjun → sungai → laut. Sisa 12 stud di bawah lantai deret rumah keluar lewat terowongan; mulutnya di kaki kedua air terjun. Sesudah surut, sungai kering.
+- **Air (user):** pekat, hanya direnangi di permukaan, tidak bisa menyelam. Keluar lewat 6 tangga batu.
+- **Tanpa jalan buntu:** air tidak pernah naik lagi; cog tidak bisa hilang dan cocok di roda mana saja; penjaga yang tercebur dikembalikan.
+- **Kode (2026-12-29):** semua babak, guard (`Keeper's Crank`, `Mend the Stranded Boat`), & hadiah sementara `CaptainsGreatswordT3`.
 
 #### Pinewatch Fort (`T3_PinewatchFort`, ide user 2026-12-27; lanjutan *(AI)*, konsep disetujui user)
 > **Ide utama:** masuk ke benteng Skeleton di bawah tembakan, rebut meriamnya, lalu pakai meriam itu melawan armada yang datang menolong. Denah: `tools/island_pinewatch_fort.py`. Ukuran **740 × 636**. Di dalam tembok: 8 pinus, 16 tunggul, 2 batang tumbang (user: tunggul lebih banyak daripada pinus, total di bawah 30).

@@ -10,10 +10,10 @@ export type Hit = {
 	From: number,
 	To: number,
 	-- "Cone" (kipas di depan badan) | "Line" (lurus ke depan) | "Circle" (sekeliling titik di depan) | "Path" (jalur
-	-- yang dilewati badan)
+	-- yang dilewati badan) | "Shot" (satu peluru lurus searah bidikan, tertahan dinding, boleh mengenai kapal)
 	Shape: string,
-	Range: number, -- Cone & Line: jangkauan; Circle & Path: jari-jari (studs)
-	Width: number?, -- Line: setengah lebar jalur (studs)
+	Range: number, -- Cone, Line, Shot: jangkauan; Circle & Path: jari-jari (studs)
+	Width: number?, -- Line: setengah lebar jalur; Shot: jarak meleset yang masih kena (studs)
 	Degrees: number?, -- Cone: ke kiri & kanan arah serangan
 	Ahead: number?, -- Circle & Path: titik pusat sejauh ini di depan badan
 	Pitched: boolean?, -- Cone: ikut arah bidik naik-turun (senjata api)
@@ -46,10 +46,12 @@ export type Move = {
 	-- true = badan tetap bisa digeser pemain, lebih pelan (CombatConfig.AttackWalk): kuda-kuda klip ini ditahan dan
 	-- kaki melangkah kecil-kecil (AttackStepSimulation). false = badan hanya digerakkan Motion.
 	Walk: boolean,
+	Spread: number?, -- setengah jarak kaki depan-belakang saat diam (kosong = CombatConfig.AttackWalk.Stance.Spread)
 	WalkScale: number?, -- pengali kecepatan jalan khusus gerak ini (kosong = CombatConfig.AttackWalk.Scale)
 	LegsFreeAt: number?, -- sejak detik ini kaki melangkah lagi & kecepatan kembali penuh (kosong = CancelAt + AttackWalk.LegsDelay)
 	LockAt: number, -- arah serangan terkunci sejak detik ini
 	CancelAt: number, -- mulai detik ini serangan / skill berikutnya diterima
+	AimAt: number?, -- senjata api: bila tombol bidik ditahan, langsung kembali membidik sejak detik ini
 	SkillCancelAt: number?, -- skill boleh memotong mulai detik ini (kosong = CancelAt)
 	Motion: { Motion },
 	Hits: { Hit },
@@ -81,6 +83,8 @@ export type MoveSet = {
 	Air: string?, -- hanya lengan: melompat, berenang, duduk
 	Legs: { [string]: string }?, -- StrafeRight/StrafeLeft/DiagRight/DiagLeft khusus tool ini (dada menyerong); kosong = AimConfig.Legs
 	Aim: string?, -- hanya lengan & dada: senjata api selama membidik (shiftlock)
+	AimWalk: string?, -- hanya lengan & dada: membidik sambil melangkah. Diisi = `Aim` berisi seluruh badan, khusus berdiri
+	ShotHeight: number?, -- "Shot": peluru berangkat setinggi ini di atas pusat badan (studs)
 	Combo: { string }, -- urutan ayunan biasa
 	ComboReset: number, -- dtk tanpa menyerang sebelum kembali ke ayunan pertama
 	Skill: Skill?, -- kosong = tool ini memakai ToolSkillsConfig (Slash Dash)

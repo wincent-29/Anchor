@@ -1,0 +1,15 @@
+{
+  "tool": "Flintlock",
+  "modelAsset": 110438867402172,
+  "iconAsset": 116410174267467,
+  "auraAsset": 107578320936944,
+  "axes": "mesh .glb sudah di ruang Handle: -Z moncong, +Y atas, kunci api di +X, asal = pusat genggaman; panjang 2,3 stud",
+  "textures": "tertanam di .glb (satu atlas); MetalnessMap wajib dipertahankan. Salinan di assets/models/textures_tools/Flintlock_*.png",
+  "spec": {
+    "Name": "Flintlock",
+    "Centers": { "FlintlockBody": [0.0357, 0.0202, -0.5912], "FlintlockHammer": [0.2088, 0.4198, -0.5703] },
+    "Attachments": { "Muzzle": [0, 0.37, -1.74], "Pan": [0.2, 0.33, -0.74] },
+    "Metal": { "FlintlockBody": true, "FlintlockHammer": true }
+  },
+  "grip": [0, -0.158, 0]
+}

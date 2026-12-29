@@ -15,6 +15,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local CameraKick = require(script.Parent.Parent.Vfx.CameraKick)
+local Fx = require(script.Parent.Parent.Vfx.Fx)
 
 local FeedbackConfig = Config.Combat.Feedback
 local CollisionConfig = Config.Ships.Collision
@@ -24,7 +25,6 @@ local KILL_COLOR = Color3.fromRGB(255, 214, 110)
 local BAR_BACK_COLOR = Color3.fromRGB(35, 30, 28)
 local BAR_FILL_COLOR = Color3.fromRGB(214, 72, 62)
 local ALLY_FILL_COLOR = Color3.fromRGB(80, 170, 200)
-local TRACER_COLOR = Color3.fromRGB(255, 226, 150)
 local SMOKE_COLOR = Color3.fromRGB(210, 210, 210)
 local SPARK_COLOR = Color3.fromRGB(255, 190, 90)
 local WOOD_SPLINTER_COLOR = Color3.fromRGB(150, 102, 58)
@@ -44,7 +44,6 @@ local CombatFeedbackController = {}
 type Bar = { Gui: BillboardGui, Fill: Frame, Name: TextLabel, Ship: boolean }
 
 local bars: { [Model]: Bar } = {}
-local effects: Folder
 
 -- Attachment di Terrain sebagai titik pemasangan efek; dihapus sendiri sesudah `lifetime` detik.
 local function anchorAt(position: Vector3, lifetime: number): Attachment
@@ -109,26 +108,7 @@ local function showNumber(position: Vector3, amount: number, killed: boolean)
 end
 
 local function showShot(origin: Vector3, target: Vector3)
-	local length = (target - origin).Magnitude
-	if length > 0.5 then
-		local tracer = Instance.new("Part")
-		tracer.Name = "Tracer"
-		tracer.Anchored = true
-		tracer.CanCollide = false
-		tracer.CanQuery = false
-		tracer.CanTouch = false
-		tracer.CastShadow = false
-		tracer.Material = Enum.Material.Neon
-		tracer.Color = TRACER_COLOR
-		tracer.Size = Vector3.new(FeedbackConfig.TracerWidth, FeedbackConfig.TracerWidth, length)
-		tracer.CFrame = CFrame.lookAt(origin, target) * CFrame.new(0, 0, -length / 2)
-		tracer.Parent = effects
-		local tween = TweenService:Create(tracer, TweenInfo.new(FeedbackConfig.TracerLifetime), { Transparency = 1 })
-		tween.Completed:Once(function()
-			tracer:Destroy()
-		end)
-		tween:Play()
-	end
+	Fx.tracer(origin, target, FeedbackConfig.TracerWidth, FeedbackConfig.TracerLifetime)
 	local attachment = anchorAt(origin, FeedbackConfig.SmokeLifetime + 0.5)
 	burst(attachment, SMOKE_COLOR, SMOKE_COUNT, 5, 1.2)
 end
@@ -284,10 +264,6 @@ local function watchTag(tag: string, ship: boolean)
 end
 
 function CombatFeedbackController:Start()
-	effects = Instance.new("Folder")
-	effects.Name = "CombatEffects"
-	effects.Parent = Workspace
-
 	Net.event("CombatEvent").OnClientEvent:Connect(onCombatEvent)
 
 	watchTag("Enemy", false)

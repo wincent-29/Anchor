@@ -55,5 +55,12 @@
  "CutlassAir": 109854500689209,
  "CutlassSlash1": 131971258530534,
  "CutlassSlash2": 124030076777091,
- "CutlassSlash3": 74117903450993
+ "CutlassSlash3": 74117903450993,
+ "FlintlockIdle": 119024414862182,
+ "FlintlockWalk": 112744858233854,
+ "FlintlockSprint": 80996481478221,
+ "FlintlockAir": 90962527911371,
+ "FlintlockAim": 101689316498299,
+ "FlintlockAimWalk": 91165000596175,
+ "FlintlockShoot_v1": 113228011822455
 }

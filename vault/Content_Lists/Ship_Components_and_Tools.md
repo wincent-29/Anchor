@@ -41,7 +41,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `Shovel` | Shovel | Utility | Dasar 1; di pulau mulai T2 | Hanya menggali tanda X, **tidak bisa menyerang** (keputusan user 2026-12-22); jeda 0,6 dtk *(AI)* | **Bawaan semua pemain (T1)** | `[/] Greybox` |
 | `Cutlass` | Cutlass | Melee | Dasar 1; di pulau mulai T2 | Jeda 0,5 dtk, jarak 9 stud *(AI)*, skill **Slash Dash** | **Bawaan semua pemain (T1)**, keputusan user 2026-12-22 | `[/] Greybox` |
-| `Flintlock` | Flintlock | Ranged | Dasar 1 / titik tool di pulau | Jarak 150 stud, 1 `Bullet` per tembakan; bonus 8 Bullet saat diambil *(AI)* | Tidak | `[/] Greybox` |
+| `Flintlock` | Flintlock | Ranged | Dasar 1 / titik tool di pulau | Jarak 90 stud, 1 `Bullet` per tembakan; bonus 8 Bullet saat diambil *(AI)* | Tidak | `[/] Greybox` |
 | *(25 tool baru)* | Lihat 6.2 | Melee / Ranged / Utility | Lihat 6.2 | Lihat 6.2 | Tidak | `[ ] Draft` |
 | `TBD` | *(Contoh GDD: Compass / Map)* | Utility | Utility | Navigasi | Tidak | `[ ] Draft` |
 

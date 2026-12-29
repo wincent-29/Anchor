@@ -18,7 +18,7 @@ local IMAGES: { [string]: string } = {
 	Bullet = asset("133661093777587"),
 	-- Tool (Kind di ToolsConfig)
 	Shovel = asset("97970239644419"),
-	Flintlock = asset("97896507039407"),
+	Flintlock = asset("116410174267467"),
 	Cutlass = asset("77795806756067"),
 	Blunderbuss = asset("117242366218039"),
 	BoardingAxe = asset("134407584863611"),
@@ -44,7 +44,7 @@ local IMAGES: { [string]: string } = {
 -- Pendar putih mengikuti bentuk tool, diwarnai sesuai tier (assets/ui/renders/frame_kit.py).
 local AURAS: { [string]: string } = {
 	Shovel = asset("97819896693839"),
-	Flintlock = asset("86839664880947"),
+	Flintlock = asset("107578320936944"),
 	Cutlass = asset("79946191844103"),
 	Blunderbuss = asset("70805866188512"),
 	BoardingAxe = asset("77953165177366"),

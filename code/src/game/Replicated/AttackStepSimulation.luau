@@ -26,12 +26,12 @@ type Legs = { Character: Model, Hips: LimbIk.Joint, Right: LimbIk.Limb, Left: Li
 
 local AttackStepSimulation = {}
 
--- Klip serangan yang kakinya diatur di sini. Gerak yang melesat (Walk = false) & pose bidik memakai kakinya sendiri.
-local STANCED: { [string]: boolean } = {}
+-- Klip serangan yang kakinya diatur di sini -> setengah jarak kakinya saat diam. Gerak yang melesat (Walk = false) & pose bidik memakai kakinya sendiri.
+local STANCED: { [string]: number } = {}
 for _, set in Config.Moves :: any do
 	for _, move in if type(set) == "table" and set.Moves then set.Moves else {} do
 		if move.Walk then
-			STANCED[move.Animation] = true
+			STANCED[move.Animation] = move.Spread or Stance.Spread
 		end
 	end
 end
@@ -66,17 +66,21 @@ local function footAt(phase: number): (number, number)
 	return -math.cos(math.pi * ratio), math.sin(math.pi * ratio)
 end
 
--- Seberapa besar klip serangan sedang menggerakkan kaki (0..1). Klip kaki sesudah serangan (Stride) mengambil alih.
-local function attackWeight(animator: Animator): number
+-- (seberapa besar klip serangan sedang menggerakkan kaki 0..1, setengah jarak kakinya). Klip kaki sesudah serangan (Stride) mengambil alih.
+local function attackWeight(animator: Animator): (number, number)
 	local attack, stride = 0, 0
+	local spread, most = Stance.Spread, 0
 	for _, track in animator:GetPlayingAnimationTracks() do
 		if track.Priority == Enum.AnimationPriority.Action4 then
 			stride += track.WeightCurrent
 		elseif track.Animation and STANCED[track.Animation.AnimationId] then
 			attack += track.WeightCurrent
+			if track.WeightCurrent > most then
+				spread, most = STANCED[track.Animation.AnimationId], track.WeightCurrent
+			end
 		end
 	end
-	return math.min(attack, 1) * (1 - math.min(stride, 1))
+	return math.min(attack, 1) * (1 - math.min(stride, 1)), spread
 end
 
 local function pose(owner: Player, character: Model, humanoid: Humanoid, root: BasePart)
@@ -85,7 +89,7 @@ local function pose(owner: Player, character: Model, humanoid: Humanoid, root: B
 	if typeof(reach) ~= "Vector3" or not animator or animator.EvaluationThrottled then
 		return
 	end
-	local weight = attackWeight(animator)
+	local weight, width = attackWeight(animator)
 	local legs = legsOf(owner, character)
 	if weight < OFF or not legs then
 		return
@@ -95,7 +99,7 @@ local function pose(owner: Player, character: Model, humanoid: Humanoid, root: B
 	local lunge = shift * Vector3.new(1, 0, 1) * (1 - Stance.KeepLunge)
 	local hips = clip - lunge * weight
 	local moving = math.min(reach.Magnitude / Steps.Reach.Along, 1)
-	local spread = math.lerp(Stance.Spread, Steps.Spread, moving)
+	local spread = math.lerp(width, Steps.Spread, moving)
 	local ground = -humanoid.HipHeight - root.Size.Y / 2
 	local beat = time() / Steps.CycleTime
 

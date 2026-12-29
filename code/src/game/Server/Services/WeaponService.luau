@@ -1,14 +1,12 @@
 --!strict
--- WeaponService: pukulan jarak dekat tanpa `Moves` (sekarang tidak ada) dan senjata api genggam (Flintlock). Dipanggil CombatActionService.
+-- WeaponService: pukulan & tembakan tool TANPA `Moves` (sekarang tidak ada). Dipanggil CombatActionService.
 -- Server menentukan segalanya: tool yang dipegang, cooldown, amunisi (Backpack), asal tembakan (tangan karakter),
 -- dan sasaran. Klien hanya memberi arah bidik + musuh yang dibidik (menutup latensi, divalidasi di sini).
 -- Tool yang punya `Moves` (Config.Moves) tidak lewat sini: serangannya dijalankan MoveSimulation + MoveHitService.
 -- Siaran: Remote "CombatEvent" { Type = "Shot", Shooter, Origin, Position }. Damage lewat CombatService.
 
-local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -17,14 +15,13 @@ local ModelReach = require(ReplicatedStorage.GameShared.ModelReach)
 local Flat = require(ReplicatedStorage.Shared.Utils.Flat)
 local CrewTraining = require(script.Parent.Parent.Fort.CrewTraining)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
+local ShotCast = require(script.Parent.Parent.World.ShotCast)
 local CombatService = require(script.Parent.CombatService)
 local HotbarService = require(script.Parent.HotbarService)
 local InventoryService = require(script.Parent.InventoryService)
 
 local MeleeConfig = Config.Combat.Melee
 local RangedConfig = Config.Combat.Ranged
-local SHIP_TAG = "Ship"
-local FRIEND_TAGS = { "CrewAi", "FortGuard" } -- NPC kita: tidak menahan peluru pemain
 local MIN_AIM_DISTANCE = 1 -- bidikan lebih dekat dari ini dianggap tidak valid
 
 type Request = { Target: Vector3, Enemy: Model? }
@@ -57,54 +54,6 @@ local flat = Flat.vector
 
 local function isEnemy(model: Model?): boolean
 	return model ~= nil and CombatService:IsTarget(model, "Enemy")
-end
-
-local function ownsShipTag(instance: Instance): boolean
-	local current: Instance? = instance
-	while current do
-		if CollectionService:HasTag(current, SHIP_TAG) then
-			return true
-		end
-		current = current.Parent
-	end
-	return false
-end
-
--- Sinar tembak dari `origin`. Melewati karakter, kru AI, guard, benda tak terlihat, dan lantai dek kapal (bukan musuh).
-local function castShot(origin: Vector3, direction: Vector3, range: number): RaycastResult?
-	local ignore: { Instance } = {}
-	for _, other in Players:GetPlayers() do
-		if other.Character then
-			table.insert(ignore, other.Character)
-		end
-	end
-	for _, tag in FRIEND_TAGS do
-		for _, friend in CollectionService:GetTagged(tag) do
-			table.insert(ignore, friend)
-		end
-	end
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.IgnoreWater = true
-	params.RespectCanCollide = false
-	for _ = 1, RangedConfig.MaxCastPasses do
-		params.FilterDescendantsInstances = ignore
-		local result = Workspace:Raycast(origin, direction * range, params)
-		if not result then
-			return nil
-		end
-		local instance = result.Instance
-		if isEnemy(CombatService:FindModel(instance)) then
-			return result
-		end
-		local invisible = instance:IsA("BasePart") and instance.Transparency >= RangedConfig.InvisibleTransparency
-		local ownDeck = result.Normal.Y >= RangedConfig.DeckNormalY and ownsShipTag(instance)
-		if not invisible and not ownDeck then
-			return result
-		end
-		table.insert(ignore, instance)
-	end
-	return nil
 end
 
 -- ===== API Publik (server) =====
@@ -181,7 +130,7 @@ function WeaponService:Fire(player: Player, request: Request): (boolean, string?
 	end
 	InventoryService:Remove(player, ranged.Ammo, ranged.AmmoPerShot)
 
-	local result = castShot(origin, direction, ranged.Range)
+	local result = ShotCast.cast(origin, direction, ranged.Range)
 	local endPoint = origin + direction * ranged.Range
 	local victim: Model? = nil
 	local hitPoint: Vector3? = nil

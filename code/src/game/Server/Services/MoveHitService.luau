@@ -17,6 +17,7 @@ local MoveSimulation = require(ReplicatedStorage.GameShared.MoveSimulation)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Flat = require(ReplicatedStorage.Shared.Utils.Flat)
 local Safe = require(ReplicatedStorage.Shared.Utils.Safe)
+local ShotCast = require(script.Parent.Parent.World.ShotCast)
 local CrewTraining = require(script.Parent.Parent.Fort.CrewTraining)
 local CombatService = require(script.Parent.CombatService)
 local InventoryService = require(script.Parent.InventoryService)
@@ -175,7 +176,15 @@ local function strike(track: Track, index: number, hit: MoveTypes.Hit, from: Vec
 	local context = track.Context
 	local struck = track.Struck[index]
 	local found: { { Model: Model, Point: Vector3, Scale: number, Distance: number } } = {}
-	for _, model in CombatService:GetModels("Enemy") do
+	local shot = hit.Shape == "Shot"
+	if shot and next(struck) == nil then
+		local origin = context.Root.Position + Vector3.yAxis * (context.Set.ShotHeight or 0)
+		local model, point = ShotCast.find(origin, context.State.Aim, hit.Range, hit.Width or 0)
+		if model and point then
+			table.insert(found, { Model = model, Point = point, Scale = 1, Distance = 0 })
+		end
+	end
+	for _, model in if shot then {} else CombatService:GetModels("Enemy") do
 		if struck[model] or CombatService:IsKind(model, "Ship") then
 			continue
 		end

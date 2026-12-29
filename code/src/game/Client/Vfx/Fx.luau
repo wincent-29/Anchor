@@ -4,6 +4,7 @@
 
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
@@ -13,6 +14,8 @@ local VfxConfig = require(ReplicatedStorage.Shared.Config).Vfx
 
 local GROUND_PROBE = 6 -- studs ke bawah mencari permukaan
 local GROUND_LIFT = 0.08 -- cap cahaya di atas permukaan (studs)
+
+local TRACER_COLOR = Color3.fromRGB(255, 226, 150)
 
 local Fx = {}
 
@@ -154,6 +157,26 @@ function Fx.trail(blade: BasePart, props: { [string]: any }, portion: number): T
 	end
 	trail.Parent = blade
 	return trail
+end
+
+-- Garis peluru yang langsung memudar.
+function Fx.tracer(from: Vector3, to: Vector3, width: number, life: number)
+	local length = (to - from).Magnitude
+	if length < 0.5 then
+		return
+	end
+	local tracer = Instance.new("Part")
+	tracer.Name = "Tracer"
+	tracer.Anchored = true
+	tracer.CanCollide, tracer.CanQuery, tracer.CanTouch = false, false, false
+	tracer.CastShadow = false
+	tracer.Material = Enum.Material.Neon
+	tracer.Color = TRACER_COLOR
+	tracer.Size = Vector3.new(width, width, length)
+	tracer.CFrame = CFrame.lookAt(from, to) * CFrame.new(0, 0, -length / 2)
+	tracer.Parent = Workspace
+	TweenService:Create(tracer, TweenInfo.new(life), { Transparency = 1 }):Play()
+	Debris:AddItem(tracer, life)
 end
 
 -- Bunyi sekali di satu titik dunia. cue = { Asset, Volume }.

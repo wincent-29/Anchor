@@ -1,5 +1,5 @@
 --!strict
--- Klien senjata: Flintlock (tembak) dan tool pukul tanpa Moves lewat aksi UseTool. Menghitung bidikan; server yang menentukan
+-- Klien senjata: tool tanpa Moves (sekarang tidak ada) lewat Remote. Menghitung bidikan; server yang menentukan
 -- kena atau tidak. Tool berbasis data (Config.Moves) tidak memakai Remote: tombol & arah bidiknya diteruskan ke
 -- MoveSimulation lewat InputBinding "Client". Aksi gali (TreasureController) memakai input yang sama dan jalan bersamaan.
 -- Kontrak UI: ScreenGui "WeaponHud" > ImageButton "AttackButton" (hanya layar sentuh); "CrosshairHud" > Frame "Crosshair".
@@ -20,6 +20,7 @@ local AimState = require(script.Parent.Parent.AimState)
 local CombatClient = require(script.Parent.Parent.CombatClient)
 local GameInput = require(script.Parent.Parent.GameInput)
 local Text = require(script.Parent.Parent.Text)
+local Feed = require(script.Parent.Parent.Ui.Feed)
 local Hud = require(script.Parent.Parent.Ui.Hud)
 local Icons = require(script.Parent.Parent.Ui.Icons)
 local Panels = require(script.Parent.Parent.Ui.Panels)
@@ -164,6 +165,10 @@ local function onUse()
 	if tool and tool.Moves then
 		local alive = LocalCharacter.alive()
 		if alive and Panels.isFree() and not pointerOverGui() then
+			if not MoveSimulation.hasAmmo(player, tool) then
+				Feed.push(Text.Errors.NoAmmo)
+				return
+			end
 			pressAttack() -- boleh saat gerak sebelumnya belum selesai: simulasi mengingatnya sebentar
 		end
 		return
@@ -199,7 +204,8 @@ local function sendAim(tool: any)
 	end
 	local direction = Vector3.zero -- nol = pakai arah kamera
 	if tool.Ranged then
-		local offset = aimPoint(tool.Ranged, root) - root.Position
+		local height = (Config.Moves :: any)[tool.Moves].ShotHeight or 0
+		local offset = aimPoint(tool.Ranged, root) - root.Position - Vector3.yAxis * height
 		if offset.Magnitude > 1 then
 			direction = offset.Unit
 		end

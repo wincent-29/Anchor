@@ -53,7 +53,7 @@ local function preloadStances()
 		table.insert(assets, MoveSimulation.animationOf(asset))
 	end
 	for _, set in Config.Moves :: any do
-		for _, stance in { "Idle", "Walk", "Sprint", "Stride", "Air", "Aim" } do
+		for _, stance in { "Idle", "Walk", "Sprint", "Stride", "Air", "Aim", "AimWalk" } do
 			if set[stance] then
 				table.insert(assets, MoveSimulation.animationOf(set[stance]))
 			end

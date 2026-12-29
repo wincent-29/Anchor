@@ -421,7 +421,7 @@ local function finish(root: BasePart, humanoid: Humanoid, force: LinearVelocity,
 	end
 end
 
-local function hasAmmo(player: Player, tool: any): boolean
+function MoveSimulation.hasAmmo(player: Player, tool: any): boolean
 	local ranged = tool.Ranged
 	return not ranged or ((player:GetAttribute(`Bag_{ranged.Ammo}`) or 0) :: number) >= ranged.AmmoPerShot
 end
@@ -442,7 +442,7 @@ local function skillMove(
 	if number(root, `MoveSpent{slot}`) >= MoveSimulation.stacks(skill, tool.Tier) then
 		return nil
 	end
-	if not skill.FreeAmmo and not hasAmmo(player, tool) then
+	if not skill.FreeAmmo and not MoveSimulation.hasAmmo(player, tool) then
 		return nil
 	end
 	if grounded then
@@ -555,7 +555,7 @@ local function step(player: Player, dt: number)
 				nextId = skillId
 				spend(root, set.Skill, slot, now)
 				put(root, "MoveCombo", 0)
-			elseif attackFree and attackQueued and #set.Combo > 0 and hasAmmo(player, tool) then
+			elseif attackFree and attackQueued and #set.Combo > 0 and MoveSimulation.hasAmmo(player, tool) then
 				local index = if now <= number(root, "MoveComboUntil") then number(root, "MoveCombo") else 0
 				index = index % #set.Combo + 1
 				nextId = set.Combo[index]

@@ -23,6 +23,7 @@ local STEP_PRIORITY = 2520 -- setelah MoveSimulation
 local CLIP_SPEED = 16 -- studs/dtk yang digambar klip kaki
 local WALK_MIN = 1 -- studs/dtk
 local FADE = 0.15
+local SHOT_FADE = 0.04 -- pose bidik menyingkir secepat ini saat menembak, supaya sentakannya utuh
 local SPEED_STEP = 0.02
 
 local AimSimulation = {}
@@ -87,10 +88,10 @@ local function clip(animator: Animator, asset: string, priority: Enum.AnimationP
 	end
 end
 
-local function stopClip(animator: Animator, asset: string)
+local function stopClip(animator: Animator, asset: string, fade: number?)
 	local track = animator:GetTrackByAnimationId(asset)
 	if track and track.IsPlaying then
-		track:Stop(FADE)
+		track:Stop(fade or FADE)
 	end
 end
 
@@ -102,12 +103,25 @@ local function updateClips(player: Player, root: BasePart, humanoid: Humanoid, l
 	local state = MoveSimulation.read(root)
 	local _, set, tool = MoveSimulation.setOf(player)
 	local aim = if set and tool and tool.Ranged then set.Aim else nil
+	local other: string? = nil
+	if aim and set and set.AimWalk then
+		-- `Aim` memuat kaki (stance berdiri); begitu melangkah / terangkat, hanya badan atas yang membidik.
+		local still = humanoid.MoveDirection.Magnitude * humanoid.WalkSpeed <= WALK_MIN
+			and humanoid.FloorMaterial ~= Enum.Material.Air
+		other = if still then set.AimWalk else aim
+		aim = if still then aim else set.AimWalk
+	end
+	if other then
+		stopClip(animator, other)
+	end
 	if aim then
-		-- Prioritasnya sama dengan klip menyerang, jadi mengalah selama gerak berjalan.
-		if locked and not state then
-			clip(animator, aim, Enum.AnimationPriority.Action3, 1)
+		-- Mengalah selama gerak berjalan; sejak AimAt sisa klipnya (kembali santai) ditimpa pose bidik.
+		local resuming = state ~= nil and state.Move.AimAt ~= nil and state.Time >= state.Move.AimAt
+		if locked and (not state or resuming) then
+			-- Di atas klip menyerang (Action3), supaya pudarnya klip itu tidak menarik pistol turun.
+			clip(animator, aim, Enum.AnimationPriority.Action4, 1)
 		else
-			stopClip(animator, aim)
+			stopClip(animator, aim, if state then SHOT_FADE else nil)
 		end
 	end
 

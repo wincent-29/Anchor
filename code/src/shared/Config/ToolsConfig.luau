@@ -88,7 +88,8 @@ local WEAPONS: { [string]: Weapon } = {
 		Kind = "Flintlock",
 		Archetype = "Pistol",
 		BaseTier = 1,
-		UseCooldown = 1.1,
+		UseCooldown = 1.1, -- hanya untuk NPC (Crew AI, guard); pemain mengikuti CancelAt di Moves
+		Moves = "Flintlock",
 		Tiers = { [1] = flintlock(10), [2] = flintlock(13), [3] = flintlock(17), [4] = flintlock(22) },
 	},
 	-- Senjata bawaan semua pemain.

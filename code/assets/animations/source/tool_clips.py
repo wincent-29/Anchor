@@ -153,7 +153,7 @@ def held(t):   # satu pose bersih (tanpa gerak) -> lengan di ruang dada
     import pose_kit as k; keep, k.save = k.save, lambda *a, **b: None; W = clip(t + 'Held', [(0, IDLE[t], line), (.2, IDLE[t], line)], OFF(t), tool=t, loop=t != 'Blunderbuss')[5]['W']; k.save = keep; r, c = W['UpperTorso']
     return {n: (r.T @ W[n][0], r.T @ (W[n][1] - c)) for n in ARMS if n not in ('UpperTorso', 'Head')}
 def resting(t):   # lengan dari pose diam yang sudah jadi (<Tool>Idle.json), supaya jalan & sprint memegang persis sama
-    W = json.load(open(f'{HERE}/../{t}Idle.json'))['frames'][0]['W']; W = {n: np.array(m) for n, m in W.items()}; U = W['UpperTorso']
+    d = json.load(open(f'{HERE}/../{t}Idle.json')); assert 'soft' not in d, f'{t}Idle sudah lewat soft_hands.py: bangun ulang dulu dengan stage/build.py'; W = d['frames'][0]['W']; W = {n: np.array(m) for n, m in W.items()}; U = W['UpperTorso']
     return {n: (U[:, :3].T @ W[n][:, :3], U[:, :3].T @ (W[n][:, 3] - U[:, 3])) for n in ARMS if n not in ('UpperTorso', 'Head')}
 SETTLE = dict(BoardingAxe=3.4, BoardingPike=3, Blunderbuss=2.6, CaptainsGreatsword=1, DualDagger=0)   # derajat: senjata turun sesaat sesudah kaki mendarat, supaya beratnya terasa
 def arms_only(t):   # klip lengan saja (melompat, berenang, duduk) dari pose diam yang dibuat di stage/

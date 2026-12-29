@@ -76,6 +76,9 @@ export type Skill = {
 
 export type MoveSet = {
 	Grip: CFrame?, -- letak Handle terhadap tangan (kosong = CFrame.new(0, -0.158, 0))
+	-- true = senjata punya sendi sendiri di klip (Pose "Handle", dibuat soft_hands.py): kedua tangan hanya menyusul titiknya di
+	-- gagang, jadi putaran bilah tidak memelintir lengan. Klip lama (senjata kaku di tangan) harus tetap kosong.
+	FreeWeapon: boolean?,
 	Idle: string?, -- berdiri santai sambil memegang (berulang, seluruh badan)
 	Walk: string?, -- melangkah sambil memegang (berulang, digambar untuk 16 studs/dtk); kosong = jalan bawaan Roblox
 	Sprint: string?, -- lari (berulang, digambar untuk 26 studs/dtk); kosong = Walk dipercepat

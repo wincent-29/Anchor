@@ -2,6 +2,7 @@
 -- DIBUAT OTOMATIS oleh assets/animations/source/grip_tracks.py. Jangan diedit dengan tangan.
 -- Tangan kiri di gagang, per klip animasi: Offset = letaknya terhadap tangan kanan, Keys = { detik klip, bobot 0..1, geseran di
 -- sepanjang gagang (stud, kosong = 0) }.
+-- Klip ber-MoveSet.FreeWeapon: Offset hanya titik di gagang (tangan kiri tidak ikut diputar).
 -- Hold = senjata yang disandarkan di bahu: letak tangan kanan terhadap UpperTorso (posisi = bagian dari ukuran UpperTorso).
 
 export type Track = { Offset: CFrame, Keys: { { number } }, Hold: CFrame? }
@@ -50,52 +51,72 @@ local tracks: { [string]: Track } = {
 		Offset = CFrame.new(-0.148, -0.103, -2.301, 0.351, -0.936, 0, 0.936, 0.351, 0, -0, 0, 1),
 		Keys = { { 0, 1 }, { 0.6, 1 } },
 	},
-	["rbxassetid://78602320533463"] = { -- BoardingAxeAir
-		Offset = CFrame.new(0, -0, 0.823, 0.311, -0.95, -0, 0.95, 0.311, 0, 0, -0, 1),
+	["rbxassetid://137842521550941"] = { -- BoardingAxeAir
+		Offset = CFrame.new(0, 0, 0.823, 1, 0, 0, 0, 1, 0, 0, 0, 1),
 		Keys = { { 0, 1 }, { 3.2, 1 } },
 	},
-	["rbxassetid://106883032301492"] = { -- BoardingAxeCleaveDown
-		Offset = CFrame.new(0, 0, 0.915, 0.311, -0.95, -0, 0.95, 0.311, 0, -0, -0, 1),
-		Keys = { { 0, 1, -0.092 }, { 0.417, 1, 0.037 }, { 1.233, 1, -0.026 }, { 1.533, 1, -0.092 } },
+	["rbxassetid://111108845260191"] = { -- BoardingAxeCleaveDown
+		Offset = CFrame.new(0, 0, 0.915, 1, 0, 0, 0, 1, 0, 0, 0, 1),
+		Keys = {
+			{ 0, 1, -0.092 },
+			{ 0.2, 1, -0.06 },
+			{ 0.35, 1, 0.054 },
+			{ 0.733, 1, 0.033 },
+			{ 0.8, 1, -0.015 },
+			{ 0.983, 1, 0.019 },
+			{ 1.217, 1, -0.013 },
+			{ 1.533, 1, -0.092 },
+		},
 	},
-	["rbxassetid://83264330621862"] = { -- BoardingAxeIdle
-		Offset = CFrame.new(0, -0, 0.823, 0.311, -0.95, -0, 0.95, 0.311, 0, 0, -0, 1),
+	["rbxassetid://110536125954364"] = { -- BoardingAxeIdle
+		Offset = CFrame.new(0, 0, 0.823, 1, 0, 0, 0, 1, 0, 0, 0, 1),
 		Keys = { { 0, 1 }, { 3.2, 1 } },
 	},
-	["rbxassetid://106973731244501"] = { -- BoardingAxeSprint
-		Offset = CFrame.new(-0, 0, 0.822, 0.311, -0.95, -0, 0.95, 0.311, -0, 0, -0, 1),
+	["rbxassetid://109629108243604"] = { -- BoardingAxeSprint
+		Offset = CFrame.new(0, 0, 0.822, 1, 0, 0, 0, 1, 0, 0, 0, 1),
 		Keys = { { 0, 1 }, { 0.467, 1 } },
 	},
-	["rbxassetid://103705490639550"] = { -- BoardingAxeSwing1
-		Offset = CFrame.new(0, 0, 0.885, 0.311, -0.95, -0, 0.95, 0.311, 0, -0, -0, 1),
-		Keys = { { 0, 1, -0.063 }, { 0.217, 1, -0.011 }, { 0.267, 1, 0.076 }, { 0.95, 1, -0.063 } },
+	["rbxassetid://106260269811645"] = { -- BoardingAxeSwing1
+		Offset = CFrame.new(0, 0, 0.885, 1, 0, 0, 0, 1, 0, 0, 0, 1),
+		Keys = {
+			{ 0, 1, -0.063 },
+			{ 0.183, 1, -0.043 },
+			{ 0.233, 1, 0.049 },
+			{ 0.267, 1, 0.076 },
+			{ 0.35, 1, 0.039 },
+			{ 0.483, 1, 0.068 },
+			{ 0.633, 1, -0.013 },
+			{ 0.75, 1, 0.02 },
+			{ 0.95, 1, -0.063 },
+		},
 	},
-	["rbxassetid://127071964710571"] = { -- BoardingAxeSwing2
-		Offset = CFrame.new(0, -0, 0.819, 0.311, -0.95, -0, 0.95, 0.311, 0, -0, -0, 1),
+	["rbxassetid://120930978346224"] = { -- BoardingAxeSwing2
+		Offset = CFrame.new(0, 0, 0.819, 1, 0, 0, 0, 1, 0, 0, 0, 1),
 		Keys = {
 			{ 0, 1, 0.083 },
-			{ 0.083, 1, 0.036 },
-			{ 0.133, 1, -0.26 },
-			{ 0.35, 1, -0.212 },
-			{ 0.45, 1, 0.097 },
-			{ 0.667, 1, 0.09 },
-			{ 0.833, 1, -0.012 },
+			{ 0.067, 1, 0.088 },
+			{ 0.1, 1, -0.019 },
+			{ 0.4, 1, -0.019 },
+			{ 0.467, 1, 0.113 },
+			{ 0.65, 1, 0.115 },
+			{ 0.75, 1, -0.006 },
 			{ 0.917, 1 },
 		},
 	},
-	["rbxassetid://112590189332856"] = { -- BoardingAxeSwing3
-		Offset = CFrame.new(0, -0, 0.909, 0.311, -0.95, -0, 0.95, 0.311, 0, -0, -0, 1),
+	["rbxassetid://81582941359171"] = { -- BoardingAxeSwing3
+		Offset = CFrame.new(0, 0, 0.909, 1, 0, 0, 0, 1, 0, 0, 0, 1),
 		Keys = {
 			{ 0, 1, 0.045 },
-			{ 0.133, 1, -0.074 },
-			{ 0.267, 1, 0.061 },
-			{ 0.45, 1, -0.005 },
-			{ 1.017, 1, -0.031 },
+			{ 0.117, 1, -0.102 },
+			{ 0.183, 1, 0.005 },
+			{ 0.283, 1, 0.05 },
+			{ 0.4, 1, -0.019 },
+			{ 0.933, 1 },
 			{ 1.133, 1, -0.086 },
 		},
 	},
-	["rbxassetid://127942438772824"] = { -- BoardingAxeWalk
-		Offset = CFrame.new(0, 0, 0.822, 0.311, -0.95, -0, 0.95, 0.311, -0, 0, -0, 1),
+	["rbxassetid://103568585596656"] = { -- BoardingAxeWalk
+		Offset = CFrame.new(0, 0, 0.822, 1, 0, 0, 0, 1, 0, 0, 0, 1),
 		Keys = { { 0, 1 }, { 0.6, 1 } },
 	},
 	["rbxassetid://132781489517212"] = { -- BoardingPikeAir

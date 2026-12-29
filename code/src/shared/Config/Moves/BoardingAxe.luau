@@ -5,7 +5,8 @@
 local STEEL = Color3.fromRGB(226, 230, 234)
 local EMBER = Color3.fromRGB(255, 196, 128)
 
--- Pukulan 1 & 2 berangka sama, hanya arahnya yang berbeda.
+-- Pukulan biasa tidak mendorong & tidak menyentak musuh (user 2026-12-29): dorongan sekecil apa pun membatalkan serangannya.
+-- Hanya Cleave Down yang menyentak. Pukulan 1 & 2 berangka sama, hanya arahnya yang berbeda.
 local function chop(animation: string)
 	return {
 		Animation = animation,
@@ -24,8 +25,6 @@ local function chop(animation: string)
 				Range = 6,
 				Degrees = 45,
 				MaxTargets = 1,
-				Push = 0.3,
-				PushTime = 0.12,
 			},
 		},
 	}
@@ -33,10 +32,11 @@ end
 
 return {
 	Grip = CFrame.new(0, 0, 0.65), -- tangan kanan di tengah gagang, tangan kiri di pangkalnya (dibaca juga oleh weapons.py)
-	Idle = "rbxassetid://83264330621862",
-	Walk = "rbxassetid://127942438772824",
-	Sprint = "rbxassetid://106973731244501",
-	Air = "rbxassetid://78602320533463",
+	FreeWeapon = true,
+	Idle = "rbxassetid://110536125954364",
+	Walk = "rbxassetid://103568585596656",
+	Sprint = "rbxassetid://109629108243604",
+	Air = "rbxassetid://137842521550941",
 	Combo = { "Swing1", "Swing2", "Swing3" },
 	ComboReset = 0.1, -- sesudah klipnya habis kapak kembali siaga, jadi mulai dari pukulan 1 lagi
 
@@ -48,11 +48,11 @@ return {
 	},
 
 	Moves = {
-		Swing1 = chop("rbxassetid://103705490639550"), -- kanan atas ke kiri bawah
-		Swing2 = chop("rbxassetid://127071964710571"), -- balik ke kanan, mata kapak dibalik
+		Swing1 = chop("rbxassetid://106260269811645"), -- kanan atas ke kiri bawah
+		Swing2 = chop("rbxassetid://120930978346224"), -- balik ke kanan, mata kapak dibalik
 		-- Diangkat ke atas kepala lalu dihantam lurus ke bawah: lebih sempit, lebih sakit.
 		Swing3 = {
-			Animation = "rbxassetid://112590189332856",
+			Animation = "rbxassetid://81582941359171",
 			Length = 1.13,
 			FadeIn = 0.06,
 			FadeOut = 0.2,
@@ -69,13 +69,11 @@ return {
 					Degrees = 35,
 					MaxTargets = 1,
 					Damage = 1.4,
-					Push = 0.5,
-					PushTime = 0.15,
 				},
 			},
 		},
 		CleaveDown = {
-			Animation = "rbxassetid://106883032301492",
+			Animation = "rbxassetid://111108845260191",
 			Length = 1.5,
 			FadeIn = 0.1,
 			FadeOut = 0.2,

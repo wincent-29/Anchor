@@ -4,7 +4,7 @@ import json, os, sys
 import numpy as np
 A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 def measure(d, reach=2.8):
-    F = d['frames']; fps = d.get('fps', 60); M = {n: np.array([np.array(f['W'][n], float) if len(f['W'][n]) == 3 else np.array([[*f['W'][n][0][k], f['W'][n][1][k]] for k in range(3)]) for f in F]) for n in ('RightHand', 'UpperTorso', 'LowerTorso', 'Head')}
+    F = [dict(f, W={**f['W'], 'RightHand': f['W'].get('Weapon', f['W']['RightHand'])}) for f in d['frames']]; fps = d.get('fps', 60); M = {n: np.array([np.array(f['W'][n], float) if len(f['W'][n]) == 3 else np.array([[*f['W'][n][0][k], f['W'][n][1][k]] for k in range(3)]) for f in F]) for n in ('RightHand', 'UpperTorso', 'LowerTorso', 'Head')}
     tip = M['RightHand'][:, :, :3] @ [0, 0, -reach] + M['RightHand'][:, :, 3]; v = np.linalg.norm(np.gradient(tip, axis=0), axis=1) * fps; k = int(v.argmax()); on = v > .5 * v[k]; a = b = k
     while a > 0 and on[a - 1]: a -= 1
     while b < len(v) - 1 and on[b + 1]: b += 1

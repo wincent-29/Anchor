@@ -25,12 +25,13 @@ for r, a in enumerate(rows):
         f = min(F, key=lambda f: abs(f['t'] - t)); P = Matrix.Translation((c * cw, 0, -r * ch)) @ rot
         for p, m in f['W'].items():
             m = m if len(m) == 3 else [[*m[0][k], m[1][k]] for k in range(3)]
+            if p == 'Weapon': continue
             if p not in cube:
                 bpy.ops.mesh.primitive_cube_add(size=1); o = bpy.context.object; s = d['size'][p]; o.data.transform(Matrix.Diagonal((s[0], s[2], s[1], 1))); b = o.modifiers.new('b', 'BEVEL'); b.width = .07; b.segments = 2
                 o.data.materials.append(M['skin' if p == 'Head' or 'Hand' in p else 'boot' if 'Foot' in p else ('leg' if 'Right' in p else 'lleg') if 'Leg' in p else 'body' if 'Torso' in p else p[0]]); cube[p] = o; o.location = (0, 0, 999)
             o = cube[p].copy(); sc.collection.objects.link(o); o.matrix_world = P @ fm(m)
             if p == 'RightHand' or p == 'LeftHand' and tool in PAIRED:
-                for g, b0 in zip(gun, base): k = g.copy(); sc.collection.objects.link(k); k.matrix_world = P @ fm(m) @ C @ Matrix.Translation(off) @ C.inverted() @ b0
+                for g, b0 in zip(gun, base): k = g.copy(); sc.collection.objects.link(k); k.matrix_world = P @ fm(f['W'].get('Weapon', m) if p == 'RightHand' else m) @ C @ Matrix.Translation(off) @ C.inverted() @ b0
         bpy.ops.object.text_add(location=(c * cw - 3.4, -6, -r * ch + 6.9), rotation=(math.pi / 2, 0, 0)); x = bpy.context.object; x.data.body = '' if os.environ.get('LABEL') == '0' else f'{n if c == 0 else ""} {t:.2f}'; x.data.size = .62; x.data.materials.append(M['boot'])
     bpy.ops.mesh.primitive_cube_add(size=1, location=((len(ts) - 1) * cw / 2, 0, -r * ch - .05)); g = bpy.context.object; g.scale = (len(ts) * cw, 5, .1); g.data.materials.append(M['L'])
 for g in gun: g.location = (0, 0, 999)

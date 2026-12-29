@@ -98,6 +98,14 @@ local function holdStep(character: Model, humanoid: Humanoid): Instance?
 	return right
 end
 
+-- Sendi senjata MoveSet.FreeWeapon (ToolFactory); nil = senjata kaku di tangan kanan.
+local function freeGrip(character: Model): Motor6D?
+	local tool = character:FindFirstChild("EquippedTool")
+	local handle = tool and tool:FindFirstChild("Handle")
+	local grip = handle and handle:FindFirstChild("HandWeld")
+	return if grip and grip:IsA("Motor6D") then grip else nil
+end
+
 -- Pasang bobot & letak yang tersimpan di Attribute kedua tangan ke sendi lengan.
 local function pose(owner: Player, character: Model, left: Instance, right: Instance?)
 	local weight, offset = left:GetAttribute("GripWeight"), left:GetAttribute("GripOffset")
@@ -112,7 +120,12 @@ local function pose(owner: Player, character: Model, left: Instance, right: Inst
 	if type(holdWeight) == "number" and holdWeight > 0 and typeof(holdAt) == "CFrame" then
 		ArmIk.hold(arm, holdAt, holdWeight)
 	end
-	ArmIk.solve(arm, offset, weight)
+	local grip = freeGrip(character)
+	if grip then
+		ArmIk.follow(arm, grip, offset.Position, weight)
+	else
+		ArmIk.solve(arm, offset, weight)
+	end
 end
 
 local function step(owner: Player, dt: number)

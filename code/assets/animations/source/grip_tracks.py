@@ -7,7 +7,15 @@ import numpy as np
 from scipy.spatial.transform import Rotation as R
 HERE = os.path.dirname(os.path.abspath(__file__)); IDS = json.load(open(f'{HERE}/clip_ids.json')); OUT = f'{HERE}/../../../src/shared/Config/GripTracks.luau'
 def track(n):
-    d = json.load(open(f'{HERE}/../{n}.json')); F = d['frames']; W = [{k: np.array(m if len(m) == 3 else [[*m[0][i], m[1][i]] for i in range(3)], float) for k, m in f['W'].items()} for f in F]; t = [f['t'] for f in F]
+    d = json.load(open(f'{HERE}/../{n}.json')); F = d['frames']
+    if 'soft' in d:   # tangan mengikuti gagang (soft_hands.py): cukup jarak kedua tangan di gagang
+        g = np.array(d['soft']); m = float(np.median(g)); keys = [0]; t = [f['t'] for f in F]
+        while keys[-1] < len(t) - 1:
+            a = keys[-1]; b = len(t) - 1
+            while b > a + 1 and max(abs(g[i] - np.interp(t[i], (t[a], t[b]), (g[a], g[b]))) for i in range(a, b)) > .03: b -= 1
+            keys.append(b)
+        return np.array([0, 0, m]), np.eye(3), [(t[i], 1., g[i] - m) for i in keys], 0.
+    W = [{k: np.array(m if len(m) == 3 else [[*m[0][i], m[1][i]] for i in range(3)], float) for k, m in f['W'].items()} for f in F]; t = [f['t'] for f in F]
     rel = [(w['RightHand'][:, :3].T @ w['LeftHand'][:, :3], w['RightHand'][:, :3].T @ (w['LeftHand'][:, 3] - w['RightHand'][:, 3])) for w in W]
     if 'two' in F[0]: two = np.array([f['two'] for f in F])
     else:   # klip lama: memegang = telapak kiri berada di garis gagang
@@ -39,6 +47,7 @@ open(OUT, 'w', newline='\n').write('''--!strict
 -- DIBUAT OTOMATIS oleh assets/animations/source/grip_tracks.py. Jangan diedit dengan tangan.
 -- Tangan kiri di gagang, per klip animasi: Offset = letaknya terhadap tangan kanan, Keys = { detik klip, bobot 0..1, geseran di
 -- sepanjang gagang (stud, kosong = 0) }.
+-- Klip ber-MoveSet.FreeWeapon: Offset hanya titik di gagang (tangan kiri tidak ikut diputar).
 -- Hold = senjata yang disandarkan di bahu: letak tangan kanan terhadap UpperTorso (posisi = bagian dari ukuran UpperTorso).
 
 export type Track = { Offset: CFrame, Keys: { { number } }, Hold: CFrame? }

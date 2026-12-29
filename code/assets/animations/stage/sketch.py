@@ -28,6 +28,7 @@ def sheet(d,cams,out,step=3,a=0,b=9999,cols=9,w=300,h=230,travel=None):
                         V=bl(np.array(V)); N=bl(M[:,ax]*s)
                         if (V.mean(0)-pos)@N<0: p,dz=pr(V); fs.append((np.linalg.norm(V.mean(0)-pos),p,.55+.45*max(0,N@L),col))
             for m,M in f['W'].items():
+                if m=='Weapon': continue
                 M=np.array(M); col=(190,150,125) if m=='Head' or 'Hand' in m else (70,70,85) if 'Foot' in m else ((110,125,175) if 'Right' in m else (95,105,140)) if 'Leg' in m or m=='LowerTorso' else (235,200,190) if 'RightU' in m or 'RightL' in m else (190,215,240) if 'Left' in m else (205,205,212)
                 box(M,np.zeros(3),np.array(S[m])/2,col)
                 if m=='RightHand' or (m=='LeftHand' and tool_of(str(d.get('name',''))) in PAIRED):

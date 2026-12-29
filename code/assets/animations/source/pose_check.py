@@ -46,9 +46,9 @@ def check(d, tool):
             if v > .02: per.setdefault(k, []).append((t, v))
         now = {}
         for s in ('Right', 'Left') if tool in PAIRED else ('Right',):
-            H = W[s + 'Hand']; w = P @ H[:, :3].T + H[:, 3]; z = w[:, 1].min(); low = min(low, (z, t))
+            H = W.get('Weapon', W[s + 'Hand']) if s == 'Right' else W[s + 'Hand']; w = P @ H[:, :3].T + H[:, 3]; z = w[:, 1].min(); low = min(low, (z, t))
             for n in W:
-                if n in (s + 'Hand', s + 'LowerArm') or 'Hand' in n and tool not in PAIRED: continue
+                if n == 'Weapon' or n in (s + 'Hand', s + 'LowerArm') or 'Hand' in n and tool not in PAIRED: continue
                 hit(f'senjata>{n}', depth(w if n != 'LeftLowerArm' else w[P[:, 2] < -.6], W[n], size[n]))
             tip = H[:, :3] @ [0, 0, mid] + H[:, 3]; now[s] = tip
             if prev and tool in EDGE:
@@ -59,7 +59,7 @@ def check(d, tool):
             for a in ('LowerArm', 'Hand'):
                 b = _B * np.array(size[s + a]) / 2 * .92; b = b @ W[s + a][:, :3].T + W[s + a][:, 3]
                 for n in ('UpperTorso', 'LowerTorso', 'Head', o + 'UpperLeg', s + 'UpperLeg') + ((o + 'LowerArm',) if s == 'Right' else ()): hit(f'{s}{a}>{n}', depth(b, W[n], size[n]))
-    jerk = (0, '', 0); names = list(F[0]['W']); par = lambda n: n
+    jerk = (0, '', 0); names = [n for n in F[0]['W'] if n != 'Weapon']; par = lambda n: n
     G = [{n: np.array(f['W'][n] if len(f['W'][n]) == 3 else [[*f['W'][n][0][k], f['W'][n][1][k]] for k in range(3)])[:, :3] for n in names} for f in F]
     from scipy.spatial.transform import Rotation as R
     for n in names:
@@ -93,13 +93,13 @@ def stand(d, straight):   # straight = ditegakkan AttackStepSimulation saat diam
     return np.array(out)
 def fold(f, s): A, H = (np.array(f['W'][s + n])[:, 1] for n in ('LowerArm', 'Hand')); return float(np.degrees(np.arccos(np.clip(A @ H, -1, 1))))   # tekukan saja, tanpa puntiran
 def lift(f, s): U, A = (np.array(f['W'][n])[:, 1] for n in ('UpperTorso', s + 'UpperArm')); return float(np.degrees(np.arccos(np.clip(U @ A, -1, 1))))
-def grip(f): A, B = np.array(f['W']['RightHand']), np.array(f['W']['LeftHand']); o = np.array([0, -.158, 0]); return float((A[:, :3].T @ (B[:, 3] + B[:, :3] @ o - A[:, 3]))[2])   # jarak tangan kiri di belakang tangan kanan
+def grip(f): A, B = np.array(f['W'].get('Weapon', f['W']['RightHand'])), np.array(f['W']['LeftHand']); o = np.array([0, 0 if 'Weapon' in f['W'] else -.158, 0]); return float((A[:, :3].T @ (B[:, 3] + B[:, :3] @ o - A[:, 3]))[2])   # jarak tangan kiri di belakang tangan kanan
 def spin(d):   # sesudah tebasan: total putaran senjata (terhadap dada) sampai kembali diam vs putaran paling pendek
-    A = [np.array(f['W']['UpperTorso'])[:, :3].T @ np.array(f['W']['RightHand'])[:, :3] for f in d['frames']]; ang = lambda a, b: float(np.degrees(np.arccos(np.clip((np.trace(a.T @ b) - 1) / 2, -1, 1))))
-    w = [ang(np.array(a['W']['RightHand'])[:, :3], np.array(b['W']['RightHand'])[:, :3]) for a, b in zip(d['frames'], d['frames'][1:])]; k = int(np.argmax(w)) + 4; return (sum(ang(a, b) for a, b in zip(A[k:], A[k + 1:])), ang(A[k], A[-1])) if k < len(A) - 2 else (0, 0)
+    A = [np.array(f['W']['UpperTorso'])[:, :3].T @ np.array(f['W'].get('Weapon', f['W']['RightHand']))[:, :3] for f in d['frames']]; ang = lambda a, b: float(np.degrees(np.arccos(np.clip((np.trace(a.T @ b) - 1) / 2, -1, 1))))
+    w = [ang(np.array(a['W'].get('Weapon', a['W']['RightHand']))[:, :3], np.array(b['W'].get('Weapon', b['W']['RightHand']))[:, :3]) for a, b in zip(d['frames'], d['frames'][1:])]; k = int(np.argmax(w)) + 4; return (sum(ang(a, b) for a, b in zip(A[k:], A[k + 1:])), ang(A[k], A[-1])) if k < len(A) - 2 else (0, 0)
 SPIN = ('Swing', 'Cleave', 'Slash', 'Thrust', 'Sweep')   # klip yang jalan pulangnya diperiksa
 def slam(d, reach):   # -> (arah, ujung, jalur, dada) terburuk; hantaman = bilah pertama kali mendatar sesudah ayunan tercepat
-    H = np.array([np.array(f['W']['RightHand']) for f in d['frames']]); D = -H[:, :3, 2]; tip = H[:, :3, 3] + D * reach; v = np.linalg.norm(np.diff(tip, axis=0), axis=1); down = np.r_[0, -np.diff(tip[:, 1])]; k = int(down.argmax())
+    H = np.array([np.array(f['W'].get('Weapon', f['W']['RightHand'])) for f in d['frames']]); D = -H[:, :3, 2]; tip = H[:, :3, 3] + D * reach; v = np.linalg.norm(np.diff(tip, axis=0), axis=1); down = np.r_[0, -np.diff(tip[:, 1])]; k = int(down.argmax())
     while k < len(D) - 1 and D[k, 1] > .1: k += 1
     n = round(.25 * d.get('fps', 60)); a = k
     while a > 0 and D[a, 1] < .85 and D[a, 2] < 0: a -= 1
@@ -114,7 +114,7 @@ def body(d, slam_):   # -> daftar cacat
     g = max((float(np.linalg.norm(detach(w, n))), n, t) for w, t in zip(W, T) for n in LOOSE)
     if g[0] > BODY['copot']: out.append(f"limb copot: {g[1]} bergeser {g[0]:.2f} (maks {BODY['copot']}) @{g[2]:.2f}")
     if not slam_ and 'Thrust' not in d['name']:   # tusukan lurus tidak punya busur
-        yaw = lambda v: np.degrees(np.arctan2(-v[0], -v[2])); A = np.unwrap([yaw(-w['RightHand'][0][:, 2]) for w in W], period=360); C = np.unwrap([yaw(-w['UpperTorso'][0][:, 2]) for w in W], period=360); v = np.gradient(A); i = int(np.abs(v).argmax()); s = np.sign(v[i]); j = i
+        yaw = lambda v: np.degrees(np.arctan2(-v[0], -v[2])); A = np.unwrap([yaw(-w.get('Weapon', w['RightHand'])[0][:, 2]) for w in W], period=360); C = np.unwrap([yaw(-w['UpperTorso'][0][:, 2]) for w in W], period=360); v = np.gradient(A); i = int(np.abs(v).argmax()); s = np.sign(v[i]); j = i
         while j < len(v) - 1 and v[j] * s > .15 * abs(v[i]): j += 1
         lag = float(((A[j] - C[j]) * s + 180) % 360 - 180)
         if lag < BODY['tertinggal']: out.append(f'badan tidak memimpin: senjata tertinggal {-lag:.0f} derajat dari dada di akhir ayunan @{T[j]:.2f}')

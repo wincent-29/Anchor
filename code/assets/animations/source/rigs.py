@@ -33,9 +33,12 @@ def retarget(d):   # isi .json klip -> isi yang sama di badan avatar; 'miss' = j
             p, a, b = J[n]; T = (A[p][:, :3].T if p in A else np.eye(3)) @ A[n][:, :3]; c = a + (np.array(f['pelvis'], float) * HIP_Y / OLD_HIP if n == 'LowerTorso' else detach({k: (A[k][:, :3], A[k][:, 3]) for k in (HOLDER[n], n)}, n) if n in LOOSE else 0)
             r = W[p][0] @ T; W[n] = r, W[p][1] + W[p][0] @ c - r @ b
         if holds(d): U, u = A['UpperTorso'][:, :3], A['UpperTorso'][:, 3]; V, v = W['UpperTorso']; r = V @ U.T @ A['RightHand'][:, :3]; m = reach(W, 'Right', v + V @ (U.T @ (A['RightHand'][:, 3] - u) * RATIO), r); worst = max(worst, (m, f['t']))
+        soft = 'Weapon' in A   # senjata di sendi sendiri: ikut tangan kanan, tangan kiri menyusul titiknya di gagang tanpa memutar pergelangan
+        if soft: V = A['Weapon']; H = A['RightHand']; r = W['RightHand'][0] @ H[:, :3].T; W['Weapon'] = r @ V[:, :3], W['RightHand'][1] + r @ (V[:, 3] - H[:, 3])
         k = f.get('two', 0)
         if k > .01:   # sasaran = letak tangan kiri terhadap tangan kanan di rancangan
             Q, q = A['RightHand'][:, :3], A['RightHand'][:, 3]; goal = W['RightHand'][1] + W['RightHand'][0] @ (Q.T @ (A['LeftHand'][:, 3] - q)); Rh = W['RightHand'][0] @ Q.T @ A['LeftHand'][:, :3]
+            if soft: goal = W['Weapon'][1] + W['Weapon'][0] @ (V[:, :3].T @ (A['LeftHand'][:, 3] - V[:, 3])); Rh = W['LeftHand'][0]
             m = reach(W, 'Left', W['LeftHand'][1] * (1 - k) + goal * k, Rh); worst = max(worst, (m * k, f['t']))
         W.pop('HumanoidRootPart'); g = dict(f, W={n: [[*map(float, r[i]), float(c[i])] for i in range(3)] for n, (r, c) in W.items()}); out['frames'].append(g)
     out['miss'] = worst; return out

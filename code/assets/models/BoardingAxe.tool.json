@@ -88,14 +88,14 @@
     0.65
   ],
   "animations": {
-    "Idle": "rbxassetid://83264330621862",
-    "Walk": "rbxassetid://127942438772824",
-    "Sprint": "rbxassetid://106973731244501",
-    "Air": "rbxassetid://78602320533463",
-    "Swing1": "rbxassetid://103705490639550",
-    "Swing2": "rbxassetid://127071964710571",
-    "Swing3": "rbxassetid://112590189332856",
-    "CleaveDown": "rbxassetid://106883032301492"
+    "Idle": "rbxassetid://110536125954364",
+    "Walk": "rbxassetid://103568585596656",
+    "Sprint": "rbxassetid://109629108243604",
+    "Air": "rbxassetid://137842521550941",
+    "Swing1": "rbxassetid://106260269811645",
+    "Swing2": "rbxassetid://120930978346224",
+    "Swing3": "rbxassetid://81582941359171",
+    "CleaveDown": "rbxassetid://111108845260191"
   },
   "weapon": "angka di src/shared/Config/ToolsConfig.luau & Moves/BoardingAxe.luau"
 }

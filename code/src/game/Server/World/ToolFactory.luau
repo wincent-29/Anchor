@@ -116,7 +116,8 @@ function ToolFactory.attach(character: Model, tool: ToolsTypes.ToolInfo): Model?
 	local moves = if tool.Moves then (MoveSets :: any)[tool.Moves] else nil
 	local offset = HOLD_OFFSETS[tool.Kind] or (if moves then moves.Grip or STRAIGHT else HOLD_OFFSET)
 	model:PivotTo(hand.CFrame * offset)
-	local weld = Instance.new("Weld")
+	-- FreeWeapon: sendi yang digerakkan klip (Pose "Handle"); selain itu senjata kaku di tangan.
+	local weld: JointInstance = if moves and moves.FreeWeapon then Instance.new("Motor6D") else Instance.new("Weld")
 	weld.Name = "HandWeld"
 	weld.Part0 = hand
 	weld.Part1 = handle

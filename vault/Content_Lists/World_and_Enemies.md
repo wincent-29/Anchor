@@ -423,11 +423,11 @@ Jumlah: 7 × 7 bersama + 11 serangan melee + 3 × 4 ranged = **72 klip**. Kaki d
 **Terpasang di Main Game (2026-12-28), menunggu penilaian user di Play.** Pose kunci disetujui user. Pemutarnya `Client/Enemies/EnemyAnimator`, angka & id klip di `EnemyAnimationsConfig`. Cara mengubah gerak: [[System_Notes]] "Animasi musuh". Kelemahan yang diketahui: lengan kiri d4 menyentuh zirah sekejap saat pedang berpindah sisi, kaki belakang Fog Captain masuk mantel yang kaku, dan tangan kiri lepas ±0,2 dtk di awal `Reload`.
 
 **Cara mayat menghilang (`EnemiesConfig.LandDeath`):**
-- **Skeleton & Drowned (keputusan user 2026-12-28):** perlahan larut menjadi kabut, lalu kabutnya ikut hilang. Terpasang. Drowned belum punya klip jatuh, jadi larut sambil berdiri.
-- **Raiders (Pirate):** user meminta agen mencari caranya nanti, bersama animasinya. Sekarang hanya memudar cepat. Usul *(AI)*: jatuh, lalu melempar bom asap ke tanah dan kabur; asapnya cokelat keabu-abuan supaya beda dari kabut The Fog.
+- **Skeleton & Drowned (keputusan user 2026-12-28):** perlahan larut menjadi kabut, lalu kabutnya ikut hilang. Terpasang. Keduanya rebah dulu, baru larut.
+- **Raiders (Pirate, disetujui user 2026-12-29):** berlutut, membanting bom asap, lalu hilang di balik asap cokelat keabu-abuan (`EnemiesConfig.EscapeSmoke`). Terpasang.
 
 #### Animasi Drowned & Pirate: kartu gerak (2026-12-29)
-> Lanjutan gaya Skeleton di atas (sederhana, mulus, tegak; badan memimpin senjata). Rancangan *(AI)*. **Status: `[~]` pose kunci ke-14 musuh jadi, menunggu persetujuan user; klip belum dibuat, belum di game.** Lembar: `code/assets/animations/previews/Drowned_poses.jpg` & `Pirate_poses.jpg`.
+> Lanjutan gaya Skeleton di atas (sederhana, mulus, tegak; badan memimpin senjata). Rancangan *(AI)*. **Status: `[x]` pose kunci disetujui user (2026-12-29); 145 klip terpasang di Main Game, menunggu penilaian user di Play.** Lembar pose: `code/assets/animations/previews/Drowned_poses.jpg` & `Pirate_poses.jpg`.
 
 **Beda rasa antar faksi:** Skeleton = seimbang. **Drowned = berat:** selalu bungkuk, senjata menyeret badannya, ancang-ancang panjang. **Pirate = ringan:** tegap, menyamping, kaki kanan maju, tebasan miring & cepat.
 
@@ -443,10 +443,10 @@ Jumlah: 7 × 7 bersama + 11 serangan melee + 3 × 4 ranged = **72 klip**. Kaki d
 | **d4** Broadside Lance, dua tangan | sapuan badan meriam, kanan → kiri | sapuan balik | moncong diangkat, lalu ditusukkan |
 
 - **Harpun & trisula:** dibawa dua tangan, dilempar satu tangan dari atas bahu. `Reload` = tangan meraih harpun baru dari balik bahu. `Bash` = tusukan pendek dua tangan.
-- **Pistol, blunderbuss, sepasang pistol:** `Bash` = memukul dengan senjatanya. Sepasang pistol menembak bergantian (`Shoot` kanan, `Shoot2` kiri; perlu tambahan kecil di `EnemyAnimator`).
-- **Kalah:** Drowned rebah, lalu larut jadi kabut (keputusan user). **Pirate *(AI)*, menunggu persetujuan user:** berlutut, membanting bom asap, lalu hilang di balik asap cokelat keabu-abuan.
-- **Muncul:** Drowned bangkit dari tanah. Pirate *(AI)* cukup berdiri dari berlutut.
-- **Yang masih terlihat:** lengan balok sedikit bersinggungan dengan dada sendiri pada senjata dua tangan, paling jelas di Broadside Captain (akhir pukulan 1).
+- **Pistol, blunderbuss, sepasang pistol:** `Bash` = memukul dengan senjatanya. Sepasang pistol menembak bergantian (`Shoot` kanan, `Shoot2` kiri).
+- **Kalah:** Drowned rebah, lalu larut jadi kabut (keputusan user). **Pirate (disetujui user 2026-12-29):** berlutut, membanting bom asap, lalu hilang di balik asap cokelat keabu-abuan.
+- **Muncul:** Drowned bangkit dari tanah. Pirate cukup berdiri dari berlutut.
+- **Yang masih terlihat:** pada senjata dua tangan (d2 & d4 Drowned, d4 Pirate), pangkal lengan lepas sampai ±1,2 satuan rig sekejap saat senjata berpindah sisi, dan tangan menyentuh lengan sendiri 1–5 bingkai.
 
 #### Drowned d1–d4 (rev 2 gaya *Arcane Odyssey*, disetujui user 2026-12-26)
 > **Sketsa disetujui user (2026-12-25), senjata d4 = pedang moncong hiu gergaji (pilihan user).** Isi tabel dirancang *(AI)*. **Rev 2 (2026-12-25, permintaan user menyamakan gaya dengan Pirate rev 5):** dirombak total menjadi R15 Blocky Roblox (sedikit kekar & membungkuk, d3 ramping) + kepala silinder Roblox dengan Face Decal 2D ramah anak & mata Neon biru-toska + pakaian UV 2D + aksesori faceted (2,4–4,3 ribu tris, 0 z-fight). Gambar: `code/assets/models/sketches/Drowned_0`–`4`, model: `previews/Drowned_models.jpg`. **Belum ada:** lemparan harpun (yang ranged masih memukul dari dekat), serangan khusus, animasi; d2 ranged, d3, dan d4 belum masuk undian pulau.

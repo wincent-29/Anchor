@@ -10,22 +10,22 @@
   ],
   "iconAsset": 122976632868350,
   "pair": true,
-  "axes": "mesh .glb sudah di ruang Handle: -Z ujung bilah, +Y atas, asal = pusat genggaman; ukuran 0.301 x 1.274 x 4.538 stud (dengan tali)",
+  "axes": "mesh .glb sudah di ruang Handle: -Z ujung bilah, +Y atas, asal = pusat genggaman; ukuran 0.283 x 0.870 x 3.920 stud",
   "boundsCenter": [
     0.0,
-    -0.0,
-    -1.051
+    0.0,
+    -1.4
   ],
   "blade": {
     "size": [
       0.1,
-      0.4,
-      2.62
+      0.3,
+      2.7
     ],
     "position": [
       0,
       0,
-      -2.01
+      -1.99
     ]
   },
   "attachments": {},

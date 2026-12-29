@@ -13,7 +13,7 @@ REF = dict(Walk=4.8, Chase=12.)   # kecepatan badan (satuan rig / dtk) yang coco
 LEAD = dict(pel=.05, hip=.05, chest=.025)   # badan mendahului senjata
 
 def resolved(p):   # pose -> kanal yang bisa diinterpolasi
-    W, G, _ = solve(p, p.get('_R')); cr = W['UpperTorso'][:3, :3]; rh, lh = W['RightHand'][:3, :3], W['LeftHand'][:3, :3]; mid = kit.go(W['UpperTorso'], (0, 4.04, 0)); L = kit.go(W['LeftHand'], (-kit.SHX, kit.GRIPY, 0))
+    W, G, _ = solve(p, p.get('_R')); cr = W['UpperTorso'][:3, :3]; rh, lh = W['RightHand'][:3, :3], W['LeftHand'][:3, :3]; mid = kit.go(W['UpperTorso'], (0, kit.SHY, 0)); L = kit.go(W['LeftHand'], (-kit.SHX, kit.GRIPY, 0))
     return dict(pel=A(*p['pel']), hip=A(*p['hip']), chest=A(*p['chest']), head=A(*p['head']), rh=A(*p['rh']), lh=cr.T @ (L - mid), rel=kit.unit(A(*p['rel'])), lel=kit.unit(A(*p['lel'])), rf=A(*p['rf']), lf=A(*p['lf']),
                 wr=cr.T @ rh, lr=cr.T @ lh, on=cr.T @ rh, hold=rh.T @ lh, grip=p['grip'])
 def quats(M):
@@ -35,9 +35,9 @@ def make(keys, loop=False):   # keys = [(detik, pose)] -> daftar matriks bagian 
         F.append(frame(dict(pel=at('pel'), hip=at('hip'), chest=at('chest'), head=at('head'), rh=at('rh'), lh=at('lh'), rel=at('rel'), lel=at('lel'), rf=feet['rf'], lf=feet['lf']), w, free, w @ mat(rq['hold'](t)), k, float(grip(t))))
     return F
 def frame(p, w, free, held, k, grip):   # satu bingkai: arah kedua tangan sudah pasti
-    q = P(**{c: tuple(map(float, v)) for c, v in p.items()}); a = -w[:, 2]; cr = rot(*q['hip']) @ rot(*q['chest'])
+    q = P(**{c: tuple(map(float, v)) for c, v in p.items()}); cr = rot(*q['hip']) @ rot(*q['chest'])
     if not k: return solve(q, w, free)
-    def at(g): q['lh'] = tuple(cr.T @ (a * g) + A(*q['rh'])); return solve(q, w, held)   # tangan kiri di batang
+    def at(g): q['lh'] = tuple(cr.T @ kit.held(w, g) + A(*q['rh'])); return solve(q, w, held)   # tangan kiri di batang
     r = at(grip); lo, hi = min(.45 / max(abs(grip), .45), 1), 1.
     if r[2]['Left']['lepas'] > .4:   # tidak sampai: tangan bergeser di batang mendekati tangan kanan
         for _ in range(7): m = (lo + hi) / 2; lo, hi = (m, hi) if at(grip * m)[2]['Left']['lepas'] < .4 else (lo, m)
@@ -87,7 +87,8 @@ def reel(e):   # semua klip satu musuh: nama -> (kunci, berulang, bagian yang di
     o['Death'] = ([(0, I), (.3, S['Death_1']), (.62, K), (1.05, S['Death_2']), (1.3, S['Death_2'])], 0); o['Rise'] = ([(0, S['Death_2']), (.15, S['Death_2']), (.65, S['Rise_1']), (1.0, S['Rise_2']), (1.35, I)], 0); return o
 UPPER = {'UpperTorso', 'Head', *(s + p for s in ('Left', 'Right') for p in ('UpperArm', 'LowerArm', 'Hand'))}
 KIDS = {}
-for _n, (_, _p, _a) in J.items(): KIDS.setdefault(_p, []).append(_n)
+kit.use('Skeleton')
+for _n, (_, _p, _a) in J.items(): KIDS.setdefault(_p, []).append(_n)   # susunan sendi sama di semua musuh
 def rbxmx(name, F, loop, k, only, path):
     uid = [0]; tr = lambda v: np.block([[np.eye(3), A(*v)[:, None]], [np.zeros((1, 3)), 1]])
     def item(c, props, kids=''): uid[0] += 1; return f'<Item class="{c}" referent="R{uid[0]}"><Properties>{props}</Properties>{kids}</Item>'
@@ -108,7 +109,7 @@ def run(e):
                 for c, v in ((s + ' lengan lepas', info[s]['lepas']), (s + ' kaki lepas', info[s + 'Leg']['lepas'])): worst[c] = max(worst.get(c, (0, 0)), (v, i / FPS))
         ang = lambda a, b: np.degrees(np.arccos(np.clip((np.trace(a[:3, :3].T @ b[:3, :3]) - 1) / 2, -1, 1))); V = {p: np.array([ang(a[1][p], b[1][p]) for a, b in zip(F, F[1:])]) for p in J}; jerk = max((float(np.abs(np.diff(v)).max()) if len(v) > 1 else 0, p, int(np.abs(np.diff(v)).argmax()) / FPS) for p, v in V.items())
         bad = [f'{c} {v:.2f}@{t:.2f}' for c, (v, t) in worst.items() if v > (.5 if 'lengan' in c else .3)] + ([f'sentak {jerk[0]:.0f} {jerk[1]}@{jerk[2]:.2f}'] if jerk[0] > 45 else []); print(('ok      ' if not bad else 'PERIKSA ') + f'{e}/{n}', *bad)
-        json.dump([dict(t=round(t, 4), W={p: np.round(W[p], 4).tolist() for p in J}, G=np.round(G, 4).tolist()) for (t, W), (_, G, _) in zip(F, R)], open(f'{HERE}/clips/{e}/{n}.json', 'w')); rbxmx(f'{e}_{n}', F, loop, k, UPPER if n in ('Hit', 'Reload') else None, f'{OUT}/{e}_{n}.rbxmx')
+        json.dump([dict(t=round(t, 4), W={p: np.round(W[p], 4).tolist() for p in J}, G=np.round(G, 4).tolist(), GL=np.round(kit.off(W), 4).tolist()) for (t, W), (_, G, _) in zip(F, R)], open(f'{HERE}/clips/{e}/{n}.json', 'w')); rbxmx(f'{e}_{n}', F, loop, k, UPPER if n in ('Hit', 'Reload') else None, f'{OUT}/{e}_{n}.rbxmx')
 def bundle(*only, n=2):   # semua klip jadi n berkas model: diunggah sekali, lalu tiap klip dijadikan aset Animation dari dalam Studio (upload.luau)
     fs = sorted(f for f in os.listdir(OUT) if f.endswith('.rbxmx') and not f.startswith('_') and (not only or f.split('_')[0] in only))
     for i in range(n):

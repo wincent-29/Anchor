@@ -3,9 +3,9 @@ import numpy as np
 from mathutils import Matrix
 from mathutils.bvhtree import BVHTree
 D = json.load(open(sys.argv[-1])); bpy.ops.wm.open_mainfile(filepath=D['blend']); sc = bpy.context.scene; C = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1))); Ci = C.inverted(); N = Matrix.Scale(1 / D['k'], 4)
-src = {o.name: o for o in sc.objects if o.type == 'MESH'}; w = 'Wpn_' + D['weapon']; use = [n for n in src if not n.startswith('Wpn_') or n in (w, w + '_Glow')]
+src = {o.name: o for o in sc.objects if o.type == 'MESH'}; w = 'Wpn_' + D['weapon']; use = [n for n in src if not n.startswith('Wpn_') or n in (w, w + '_Glow', w + '_Off')]
 for o in list(sc.objects): sc.collection.objects.unlink(o) if o.name in sc.collection.objects else None
-def place(f): return {n: C @ (Matrix(f['G']) if n.startswith('Wpn_') else Matrix(f['W'][n.replace('_Glow', '')])) @ Ci @ N for n in use}
+def place(f): return {n: C @ (Matrix(f['GL' if n.endswith('_Off') else 'G']) if n.startswith('Wpn_') else Matrix(f['W'][n.replace('_Glow', '')])) @ Ci @ N for n in use}
 body = [n for n in use if not n.endswith('_Glow') and not n.startswith('Wpn_')]; geo = {n: (np.array([v.co for v in src[n].data.vertices]), [p.vertices[:] for p in src[n].data.polygons]) for n in use}
 def points(n, M): M = np.array(M); return geo[n][0] @ M[:3, :3].T + M[:3, 3]
 PAIRS = [(a, b) for a in ('RightHand', 'RightLowerArm', 'LeftHand', 'LeftLowerArm') for b in ('UpperTorso', 'Head', 'LowerTorso')]

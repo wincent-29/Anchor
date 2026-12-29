@@ -1,9 +1,14 @@
 """Gerak & reaksi bersama: shared(Idle) -> 10 pose. Kaki, pinggul, dada, kepala dirancang sekali; tangan & senjata ikut Idle.
    two_handed=True bila Idle memakai grip.  flat=False bila senjata rebah tegak di Death_2 (arbalest: busurnya lebar).
    lie = pinggul turun saat rebah (Death_2), kneel = saat berlutut (Rise_1), sag = dada terkulai saat rebah. Bawaan = Skeleton_d1; pakai BODY[...] untuk model lain: shared(Idle, **BODY['d3'])"""
+import kit
 from kit import P, A, go, rot, solve
+from solid import refine as _refine
 
-BODY = dict(d1={}, d2=dict(lie=1.4), d3=dict(lie=1.04, kneel=.8, sag=24), d4=dict(lie=1.28, kneel=.9))
+BODY = dict(p1=dict(lie=1.45), p2=dict(lie=1.42), p3=dict(lie=1.28, kneel=.8), p4=dict(lie=1.15, kneel=.75), b1=dict(lie=1.42), b2=dict(lie=1.3), b3=dict(lie=1.25, kneel=.85), b4=dict(lie=1.15, kneel=.8), d1={}, d2=dict(lie=1.4), d3=dict(lie=1.04, kneel=.8, sag=24), d4=dict(lie=1.28, kneel=.9))
+
+
+def refine(poses): return _refine(kit.WHO, poses)
 
 
 def put(p, hand, at):  # genggaman (rh/lh) di titik DUNIA at
@@ -12,7 +17,7 @@ def put(p, hand, at):  # genggaman (rh/lh) di titik DUNIA at
     return P(p, **{hand: tuple(cr.T @ (A(*at) - mid))})
 
 
-def shared(idle, two_handed=False, flat=True, lie=1.55, kneel=.95, sag=6):
+def shared(idle, two_handed=False, flat=True, lie=1.55, kneel=.95, sag=6, rest=None, flee=False):
     ih, ic = idle['hip'], idle['chest']
 
     def pose(note, hip, chest, right=(0, 0, 0), left=(0, 0, 0), dip=0, turn=0, lift=0, away=0, low=-90, **k):
@@ -49,13 +54,18 @@ def shared(idle, two_handed=False, flat=True, lie=1.55, kneel=.95, sag=6):
     fall = P(note='Runtuh rebah di tanah, senjata tergeletak di samping', pel=(0, -lie, .9), hip=(-80, 4, 0), chest=(-sag, 8, 0), head=(-62, 28),
              d=(25, 0), edge=(-65, 0) if flat else (25, -90), ld=(-30, 0), rf=(.75, 2.86, -20, 0, -150), lf=(-.65, 2.84, 25, 0, -150),
              rel=(.3, -.3, -1), lel=(-.3, -.3, -1))
-    out['Death_2'] = put(put(fall, 'rh', (2.3, .2 if flat else .45, -1.75)), 'lh', (-2.3, .25, -1.35))
+    out['Death_2'] = put(put(fall, 'rh', (2.3, rest or (.2 if flat else .45), -1.75)), 'lh', (-2.3, .25, -1.35))
     out['Rise_1'] = pose('Berlutut satu kaki, bangkit dari tanah', (-14, 0, 0), (-18, 0, 0), pel=(0, -kneel, .1), head=(-15, 0), dip=12, low=-17, lift=.4, away=.35,
                          rf=(.6, -.5, -10, 0, 0), lf=(-.5, 1.0, 5, .55, -55))
     out['Rise_2'] = pose('Hampir tegak, kepala terangkat', (-6, 0, 0), (-9, 0, 0), pel=(0, -.25, .05), head=(-8, 0), dip=4, lift=.05, away=.15,
                          rf=(.58, -.25, -10, 0, 0), lf=(-.55, .4, 8, .12, -10))
+    if kit.BLOCKY:   # badan balok: tangan diselaraskan lagi untuk pose reaksi
+        out.update(refine({n: out[n] for n in ('Hit', 'Stagger', 'Death_1', 'Rise_1', 'Rise_2')}))
+    if flee:   # Raiders tidak larut: berlutut, membanting bom asap dengan tangan kiri, lalu hilang di balik asapnya
+        K = P(out['Rise_1'], note='Berlutut, tangan kiri terangkat memegang bom asap', grip=None, lup=None, ledge=None, head=(-6, 0), hip=(-6, 0, 0), chest=(-8, -12, 0), ld=(0, 60), lh=(-1.7, .55, -.5), lel=(-1, -.4, .4))
+        out.update(refine(dict(Bomb=K, Death_2=P(K, note='Bom asap dibanting ke tanah di depannya', chest=(-14, 14, 0), head=(-18, 0), lh=(-1.0, -1.35, -1.25), ld=(0, -50)))))
     return out
 
 
 IDLE = P(calm=True, hip=(0, -5, 0), chest=(-3, -5, 0), head=(-3, 0), rh=(1.3, -1.5, -.5), d=(8, -20), lh=(-1.2, -1.65, -.2), rf=(.58, .12, -12, 0, 0), lf=(-.55, -.1, 8, 0, 0))
-POSES = shared(IDLE)
+POSES = {} if kit.BLOCKY else shared(IDLE)   # contoh untuk uji alat (Skeleton)

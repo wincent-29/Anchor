@@ -131,6 +131,12 @@ function MoveSimulation.busy(root: BasePart): boolean
 	return MoveSimulation.isActive(root) or DashSkillSimulation.isActive(root)
 end
 
+-- Sedang membidik dengan senjata api (AimLocked ditulis AimSimulation): jalan pelan dengan langkah kecil, tanpa klip jalan.
+function MoveSimulation.isAiming(player: Player, humanoid: Humanoid): boolean
+	local tool = EquippedTool.info(player)
+	return tool ~= nil and tool.Ranged ~= nil and humanoid:GetAttribute("AimLocked") == true
+end
+
 -- (nama set, set) tool yang dipegang.
 function MoveSimulation.setOf(player: Player): (string?, MoveTypes.MoveSet?, any?)
 	local tool = EquippedTool.info(player)
@@ -292,7 +298,7 @@ local function stanceOf(
 	end
 	local direction = humanoid.MoveDirection
 	local speed = direction.Magnitude * humanoid.WalkSpeed
-	if set.Walk and speed > WALK_MIN then
+	if set.Walk and speed > WALK_MIN and not MoveSimulation.isAiming(player, humanoid) then
 		local back = direction:Dot(root.CFrame.LookVector) < BACKWARD * direction.Magnitude
 		if set.Sprint and not back and (humanoid:GetAttribute("SprintBlend") or 0) :: number >= SPRINT_FROM then
 			return set.Sprint, speed / SPRINT_CLIP_SPEED
@@ -651,9 +657,12 @@ local function step(player: Player, dt: number)
 	-- WalkSpeed milik server, jadi mengubahnya di sini membuat prediksi klien meleset.
 	local walk = Vector3.zero
 	if move.Walk then
-		walk = MoveSimulation.attackHeading(humanoid.MoveDirection, direction)
-			* humanoid.WalkSpeed
-			* (move.WalkScale or Config.Combat.AttackWalk.Scale)
+		local scale = move.WalkScale or Config.Combat.AttackWalk.Scale
+		if tool.Ranged then
+			-- Selama membidik, WalkSpeed sudah dipelankan SprintSimulation.
+			scale = if MoveSimulation.isAiming(player, humanoid) then 1 else Config.Aim.WalkScale
+		end
+		walk = MoveSimulation.attackHeading(humanoid.MoveDirection, direction) * humanoid.WalkSpeed * scale
 	end
 	if speed ~= nil or not move.Walk then
 		humanoid.Jump = false

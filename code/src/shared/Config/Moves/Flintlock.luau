@@ -1,6 +1,7 @@
 --!strict
--- Flintlock (ranged, Tier dasar 1): satu peluru lurus, langsung kena. Tidak ada skill. Tipe: Config/Moves/init.
--- Waktu = BEATS di assets/animations/stage/clips/Pistol/FlintlockShoot_v1.py. Damage & jangkauan: ToolsConfig (Ranged).
+-- Flintlock (ranged, Tier dasar 1): satu peluru lurus, langsung kena. Skill: Ricochet Shot (user 2026-12-29). Tipe: Config/Moves/init.
+-- Waktu = BEATS di assets/animations/stage/clips/Pistol/FlintlockShoot_v1.py &
+-- FlintlockRicochetShot_v1.py. Damage & jangkauan: ToolsConfig (Ranged).
 
 local GunBlast = require(script.Parent.Parent.GunBlast)
 
@@ -16,6 +17,21 @@ return {
 	Combo = { "Shoot" },
 	ComboReset = 1,
 	ShotHeight = SHOT_HEIGHT,
+
+	Skill = {
+		DisplayName = "Ricochet Shot",
+		Move = "RicochetShot",
+		Cooldown = 10,
+		Damage = { [1] = 24, [2] = 27, [3] = 30, [4] = 36 }, -- sasaran utama: 3x tembakan biasa
+		FreeAmmo = true,
+	},
+	Extra = {
+		Bounces = 2, -- musuh tambahan
+		BounceRange = 25, -- studs dari musuh yang baru kena
+		BounceDamage = 0.6, -- bagian damage sasaran utama
+		BounceDelay = 0.08, -- dtk antar pantulan, supaya urutannya terbaca
+		BounceStagger = 0.3,
+	},
 
 	Moves = {
 		Shoot = {
@@ -43,10 +59,39 @@ return {
 				},
 			},
 		},
+		-- Bidik sebentar (pistol diangkat, diturunkan, ditahan), lalu satu tembakan kuat.
+		RicochetShot = {
+			Animation = "rbxassetid://72297645864613",
+			Length = 1.3,
+			FadeIn = 0.1,
+			Walk = true,
+			Spread = 0.82,
+			LockAt = 1.3,
+			CancelAt = 1.05,
+			LegsFreeAt = 0.95,
+			AimAt = 0.9,
+			Motion = {},
+			Hits = {
+				{
+					From = 0.57,
+					To = 0.59,
+					Shape = "Shot",
+					Range = 90,
+					Width = 2,
+					MaxTargets = 1,
+					Push = 4,
+					PushTime = 0.2,
+					Stagger = 0.6,
+				},
+			},
+		},
 	},
 
 	Effects = {
-		Times = { Shoot = { Pan = 0.01, Fire = 0.06, Shake = 0.06, Wisp = 0.2, Reload = 0.45 } },
+		Times = {
+			Shoot = { Pan = 0.01, Fire = 0.06, Shake = 0.06, Wisp = 0.2, Reload = 0.45 },
+			RicochetShot = { Ready = 0.12, Glint = 0.36, Pan = 0.53, Fire = 0.57, Shake = 0.57, Wisp = 0.75 },
+		},
 		Color = GunBlast.Orange, -- lampu & cap cahaya
 		Shots = {
 			Shoot = {
@@ -58,14 +103,26 @@ return {
 				Range = 180, -- jarak dengar (studs)
 				Tracer = { Height = SHOT_HEIGHT, Range = 90, Width = 0.12, Life = 0.09 }, -- garis peluru
 			},
+			RicochetShot = {
+				Layers = GunBlast.layers(1.05, 10, { Core = 2, Flame = 12, Smoke = 12, Pellets = 8 }),
+				Light = 3,
+				Glow = { Size = 7, Life = 0.25 },
+				Shake = { 0.16, 0.18 },
+				Fov = { 3, 0.18 },
+				Sound = "Strong",
+				Range = 240,
+				Tracer = { Height = SHOT_HEIGHT, Range = 90, Width = 0.22, Life = 0.22 },
+			},
 		},
 		LightLift = 0.6, -- lampu di atas & di depan moncong (studs), supaya badan & tanah ikut terang
 		LightAhead = 1,
 		MuzzleFallback = 3, -- jarak titik efek di depan badan bila model belum punya "Muzzle"
 		Pan = GunBlast.Pan,
 		Wisp = GunBlast.Wisp,
-		HitSparks = { Shoot = 5 },
-		HitSounds = 1,
+		Glint = GunBlast.Glint,
+		Bounce = { Width = 0.2, Life = 0.25, Sparks = 8, Light = 1 }, -- garis & percikan tiap pantulan
+		HitSparks = { Shoot = 5, RicochetShot = 10 },
+		HitSounds = 3,
 		HitRange = 90,
 		ReloadRange = 40,
 		Pitch = 0.06,
@@ -74,6 +131,16 @@ return {
 				{ Asset = "rbxassetid://94210157896411", Volume = 0.7 },
 				{ Asset = "rbxassetid://104519087391426", Volume = 0.7 },
 				{ Asset = "rbxassetid://82301403430194", Volume = 0.7 },
+			},
+			Strong = {
+				{ Asset = "rbxassetid://127573588354988", Volume = 0.9 },
+				{ Asset = "rbxassetid://108177793884436", Volume = 0.9 },
+			},
+			Ready = { { Asset = "rbxassetid://126898755796629", Volume = 0.6 } },
+			Ping = {
+				{ Asset = "rbxassetid://110374321667536", Volume = 0.6 },
+				{ Asset = "rbxassetid://82816550292786", Volume = 0.6 },
+				{ Asset = "rbxassetid://113711731628767", Volume = 0.6 },
 			},
 			Reload = { { Asset = "rbxassetid://99869355993425", Volume = 0.6 } },
 			Hit = {

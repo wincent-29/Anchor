@@ -51,7 +51,7 @@
 | Tool | Tier 1 | Tier 2 | Tier 3 | Tier 4 | Active Skill (sejak didapat) | Mastery (Tier 4) | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Shovel | 5 galian *(AI)* | 3 galian *(AI)* | 2 galian *(AI)* | 1 galian *(AI)* | Tidak ada | TBD | `[/] Greybox` |
-| Flintlock | 10 damage | 13 damage *(AI)* | 17 damage *(AI)* | 22 damage *(AI)* | TBD (menunggu formulir) | TBD | `[/] Greybox` |
+| Flintlock | 8 damage | 9 damage *(AI)* | 10 damage *(AI)* | 12 damage *(AI)* | **Ricochet Shot** (keputusan user 2026-12-29): bidik sebentar, lalu satu tembakan kuat yang memantul ke 2 musuh lain di dekat sasaran. 24 / 27 / 30 / 36 damage, pantulan 60% dalam 25 stud, cooldown 10 dtk *(AI)* | TBD | `[/] Greybox` |
 | Cutlass | 8 damage | 11 damage *(AI)* | 14 damage *(AI)* | 18 damage *(AI)* | **Slash Dash** (nama *(AI)*; keputusan user 2026-12-20, gaya Sea of Thieves): tahan min. 0,7 dtk → lepas → melesat lurus 28 stud *(AI)* sambil menebas; **menembus dan mengenai semua musuh di jalurnya**, lebar jalur ±7 stud *(AI)*, tiap musuh kena sekali. Sesudahnya membungkuk ±0,5 dtk *(AI)* dan tidak bisa menyerang. 24 / 32 / 41 / 53 damage per musuh menurut tier, cooldown 8 dtk *(AI)*. Tombol `R` / `L2` / tombol layar | Usul *(AI)*: mengalahkan musuh dengan Slash Dash = langsung bisa dash lagi | `[/] Greybox`: skill, animasi, & SFX jalan; combo 3 pukulan, klip diam/jalan/sprint, & model terpasang 2026-12-29 (menunggu penilaian user); Mastery belum |
 
 ### 6.2 Tool Baru yang Disetujui (keputusan user 2026-12-22)

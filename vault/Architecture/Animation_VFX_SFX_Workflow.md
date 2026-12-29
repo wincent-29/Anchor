@@ -351,6 +351,7 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 2026-12-29 | Cutlass, combo `v1` | "kepalanya jangan terlalu banyak bergerak dan torsonya juga. Intinya gitu kalau mau buat animasi" | Diukur: kepala menoleh 52–70°, dada 69–91° per pukulan. Dibuat ulang: kepala 8°, dada 26–35°. Berlaku untuk **semua** animasi ([[Combat_Feel_Rules]] 2.13b). Penyebab lolos: gerak kepala & torso tidak pernah diukur |
 | 2026-12-29 | Cutlass, combo `v2` | "swingan cutlass gapapa agak dilebarin tapi yang penting ga terlalu wide. Torso juga boleh ada pergerakan dikit ga benar2 kaku" | `v3`: busur cepat 94–107°, torso 37–48°, kepala tetap diam |
 | 2026-12-29 | Flintlock, pose tembak `v1` | Gambar prajurit membidik satu tangan: "animasi stance waktu nembaknya begini, tapi tangan yang ga megang tembakannya di santaiin aja badannya extra miring" | Stance duelis: badan menyamping ±60°, bahu kanan ke sasaran, lengan lurus, kaki terbuka depan-belakang, tangan kiri menggantung, kepala tetap ke sasaran. **Pengecualian 2.13b:** badan memang berputar saat masuk & keluar pose ini, tetapi diam selama menembak |
+| 2026-12-29 | Flintlock terpasang | "jalan sambil aimnya itu dijadii 20%", "ngestuck masih make animasinya aim", laras tembus pandang, "masi gede damagenya" | Jalan bidik 20% + langkah kecil; klip bidik dihentikan saat ganti tool; laras ditutup hitam; damage 8–12; Ricochet Shot. **Pelajaran: periksa laras dari depan, dan ganti tool saat tombol bidik ditahan** |
 
 **Versi yang dikirim**
 | Aset | Versi | Status |

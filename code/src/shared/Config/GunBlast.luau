@@ -105,6 +105,22 @@ end
 GunBlast.Pale, GunBlast.Orange, GunBlast.Ember = PALE, ORANGE, EMBER
 GunBlast.Spark = SPARK
 
+-- Kilau bintang kecil di moncong: aba-aba jurus sebelum meletus.
+GunBlast.Glint = {
+	Count = 1,
+	Props = {
+		Texture = SPARK,
+		Color = ColorSequence.new(PALE, ORANGE),
+		Size = GunBlast.keys({ { 0, 0.2 }, { 0.4, 1.1 }, { 1, 0 } }),
+		Transparency = GunBlast.keys({ { 0, 0.2 }, { 1, 0.6 } }),
+		Lifetime = NumberRange.new(0.2),
+		Speed = NumberRange.new(0),
+		RotSpeed = NumberRange.new(180),
+		LightEmission = 0.6,
+		LightInfluence = 0,
+	},
+}
+
 -- Mesiu di mangkuk menyala sesaat sebelum tembakan.
 GunBlast.Pan = {
 	Count = 4,

@@ -101,6 +101,16 @@ function GunFx.new(Effects: any)
 		Fx.flash(pointOf(context, "Pan"), 1, Effects.Color, context.Calm)
 	end
 
+	-- Jurus: bunyi mengokang, lalu kilau di moncong sebagai aba-aba sebelum meletus.
+	local function ready(context: any)
+		Fx.sound(pointOf(context, "Pan"), pick("Ready"), Effects.ReloadRange, Effects.Pitch)
+	end
+
+	local function glint(context: any)
+		puff(context, "Glint", "Muzzle")
+		Fx.flash(pointOf(context, "Muzzle"), 1, Effects.Color, context.Calm)
+	end
+
 	-- Lampu tembakan padam sendiri; yang bisa tertinggal hanya bunyi isi ulang.
 	local function stop(context: any)
 		local anchor = context.Data.Reload
@@ -132,6 +142,8 @@ function GunFx.new(Effects: any)
 		shake = shake,
 		wisp = wisp,
 		reload = reload,
+		ready = ready,
+		glint = glint,
 		Stop = stop,
 		Hit = hit,
 		Assets = assets,

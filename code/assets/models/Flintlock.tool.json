@@ -9,6 +9,7 @@
     "Name": "Flintlock",
     "Centers": { "FlintlockBody": [0.0357, 0.0202, -0.5912], "FlintlockHammer": [0.2088, 0.4198, -0.5703] },
     "Attachments": { "Muzzle": [0, 0.37, -1.74], "Pan": [0.2, 0.33, -0.74] },
+    "Bore": { "Position": [0, 0.37, -1.57], "Length": 0.3, "Radius": 0.073 },
     "Metal": { "FlintlockBody": true, "FlintlockHammer": true }
   },
   "grip": [0, -0.158, 0]

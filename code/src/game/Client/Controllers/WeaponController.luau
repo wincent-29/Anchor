@@ -203,14 +203,14 @@ local function sendAim(tool: any)
 		return
 	end
 	local direction = Vector3.zero -- nol = pakai arah kamera
-	if tool.Ranged then
+	if AimState.FreeCamera then
+		direction = root.CFrame.LookVector
+	elseif tool.Ranged then
 		local height = (Config.Moves :: any)[tool.Moves].ShotHeight or 0
 		local offset = aimPoint(tool.Ranged, root) - root.Position - Vector3.yAxis * height
 		if offset.Magnitude > 1 then
 			direction = offset.Unit
 		end
-	elseif AimState.FreeCamera then
-		direction = root.CFrame.LookVector
 	end
 	binding:Fire(direction)
 end
@@ -230,7 +230,7 @@ local function update()
 		attackButton.Icon.Image = Icons.image(tool.Kind)
 	end
 
-	local showCrosshair = tool ~= nil and tool.Ranged ~= nil and not seated
+	local showCrosshair = tool ~= nil and tool.Ranged ~= nil and not seated and not AimState.FreeCamera
 	crosshair.Visible = showCrosshair
 	if showCrosshair then
 		if aimsWithPointer() then

@@ -1,5 +1,5 @@
 --!strict
--- Kaki saat menyerang, BERSAMA (Server Authority), untuk semua gerak ber-`Walk` tanpa klip tambahan:
+-- Kaki saat menyerang & membidik senjata api, BERSAMA (Server Authority), untuk semua gerak ber-`Walk` tanpa klip tambahan:
 --   1. Kuda-kuda klip ditegakkan & dirapatkan (Stance), supaya lutut tidak menekuk seperti orang jongkok.
 --   2. Sambil bergerak, kedua telapak bergantian melangkah pendek searah gerak pemain (Steps), jadi kaki tidak meluncur.
 -- Badan atas & senjata tidak disentuh, hanya ikut naik bersama pinggul. Angka: CombatConfig.AttackWalk.
@@ -12,6 +12,7 @@ local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Safe = require(ReplicatedStorage.Shared.Utils.Safe)
+local EquippedTool = require(script.Parent.EquippedTool)
 local LimbIk = require(script.Parent.LimbIk)
 local MoveSimulation = require(script.Parent.MoveSimulation)
 
@@ -28,11 +29,30 @@ local AttackStepSimulation = {}
 
 -- Klip serangan yang kakinya diatur di sini -> setengah jarak kakinya saat diam. Gerak yang melesat (Walk = false) & pose bidik memakai kakinya sendiri.
 local STANCED: { [string]: number } = {}
+-- Klip yang menggerakkan kaki selama membidik -> setengah jarak kakinya: `Aim` bila memuat seluruh badan, selain itu `Idle`.
+local AIMED: { [string]: number } = {}
+local IDLES: { [string]: boolean } = {}
 for _, set in Config.Moves :: any do
 	for _, move in if type(set) == "table" and set.Moves then set.Moves else {} do
 		if move.Walk then
 			STANCED[move.Animation] = move.Spread or Stance.Spread
 		end
+	end
+	if type(set) == "table" and set.Aim then
+		local first = set.Moves[set.Combo[1]]
+		if set.AimWalk then
+			AIMED[set.Aim] = first.Spread or Stance.Spread
+		elseif set.Idle then
+			IDLES[set.Idle] = true
+		end
+	end
+end
+
+-- Pose bidik yang hanya lengan: tidak menggerakkan kaki, jadi bukan klip langkah.
+local AIM_ARMS: { [string]: boolean } = {}
+for _, set in Config.Moves :: any do
+	if type(set) == "table" and set.Aim then
+		AIM_ARMS[set.AimWalk or set.Aim] = true
 	end
 end
 
@@ -67,17 +87,22 @@ local function footAt(phase: number): (number, number)
 end
 
 -- (seberapa besar klip serangan sedang menggerakkan kaki 0..1, setengah jarak kakinya). Klip kaki sesudah serangan (Stride) mengambil alih.
-local function attackWeight(animator: Animator): (number, number)
+-- `idling` = bobot klip Idle yang dihitung (membidik sambil melangkah dengan senjata yang pose bidiknya hanya lengan).
+local function attackWeight(animator: Animator, idling: number): (number, number)
 	local attack, stride = 0, 0
 	local spread, most = Stance.Spread, 0
 	for _, track in animator:GetPlayingAnimationTracks() do
-		if track.Priority == Enum.AnimationPriority.Action4 then
-			stride += track.WeightCurrent
-		elseif track.Animation and STANCED[track.Animation.AnimationId] then
+		local asset = if track.Animation then track.Animation.AnimationId else ""
+		local width = STANCED[asset] or AIMED[asset]
+		if width then
 			attack += track.WeightCurrent
 			if track.WeightCurrent > most then
-				spread, most = STANCED[track.Animation.AnimationId], track.WeightCurrent
+				spread, most = width, track.WeightCurrent
 			end
+		elseif IDLES[asset] then
+			attack += track.WeightCurrent * idling
+		elseif track.Priority == Enum.AnimationPriority.Action4 and not AIM_ARMS[asset] then
+			stride += track.WeightCurrent
 		end
 	end
 	return math.min(attack, 1) * (1 - math.min(stride, 1)), spread
@@ -89,7 +114,9 @@ local function pose(owner: Player, character: Model, humanoid: Humanoid, root: B
 	if typeof(reach) ~= "Vector3" or not animator or animator.EvaluationThrottled then
 		return
 	end
-	local weight, width = attackWeight(animator)
+	local moving = math.min(reach.Magnitude / Steps.Reach.Along, 1)
+	local aiming = MoveSimulation.isAiming(owner, humanoid)
+	local weight, width = attackWeight(animator, if aiming then moving else 0)
 	local legs = legsOf(owner, character)
 	if weight < OFF or not legs then
 		return
@@ -98,7 +125,6 @@ local function pose(owner: Player, character: Model, humanoid: Humanoid, root: B
 	local shift = legs.Hips.Constraint.Transform.Position -- geseran pinggul dari pose berdiri
 	local lunge = shift * Vector3.new(1, 0, 1) * (1 - Stance.KeepLunge)
 	local hips = clip - lunge * weight
-	local moving = math.min(reach.Magnitude / Steps.Reach.Along, 1)
 	local spread = math.lerp(width, Steps.Spread, moving)
 	local ground = -humanoid.HipHeight - root.Size.Y / 2
 	local beat = time() / Steps.CycleTime
@@ -133,22 +159,28 @@ local function pose(owner: Player, character: Model, humanoid: Humanoid, root: B
 end
 
 -- Setengah panjang langkah yang diinginkan (ruang badan): lebih pendek ke samping supaya kaki tidak bersilang.
-local function wantedReach(root: BasePart, humanoid: Humanoid): Vector3
+local function wantedReach(owner: Player, root: BasePart, humanoid: Humanoid): Vector3
 	local state = MoveSimulation.read(root)
+	local aiming = MoveSimulation.isAiming(owner, humanoid)
+	local attacking = state ~= nil and state.Move.Walk and not MoveSimulation.legsFree(state)
 	if
-		not state
-		or not state.Move.Walk
-		or MoveSimulation.legsFree(state)
+		not (attacking or (aiming and (not state or state.Move.Walk)))
 		or humanoid.FloorMaterial == Enum.Material.Air
 	then
 		return Vector3.zero
 	end
-	local heading = MoveSimulation.attackHeading(humanoid.MoveDirection, state.Direction)
+	local heading = humanoid.MoveDirection
+	if state and attacking then
+		heading = MoveSimulation.attackHeading(heading, state.Direction)
+	end
 	local direction = root.CFrame:VectorToObjectSpace(heading) * Vector3.new(1, 0, 1)
 	if direction.Magnitude < MOVE_MIN then
 		return Vector3.zero
 	end
-	return direction * Vector3.new(Steps.Reach.Side, 0, Steps.Reach.Along)
+	-- Steps.Reach ditulis untuk kecepatan senjata jarak dekat; senjata api lebih pelan, jadi langkahnya lebih pendek.
+	local tool = EquippedTool.info(owner)
+	local slower = if tool and tool.Ranged then Config.Aim.WalkScale / Config.Combat.AttackWalk.Scale else 1
+	return direction * Vector3.new(Steps.Reach.Side, 0, Steps.Reach.Along) * slower
 end
 
 local function step(owner: Player, dt: number)
@@ -159,7 +191,7 @@ local function step(owner: Player, dt: number)
 		return
 	end
 	local current = (humanoid:GetAttribute("AttackStep") or Vector3.zero) :: Vector3
-	local wanted = wantedReach(root, humanoid)
+	local wanted = wantedReach(owner, root, humanoid)
 	if current ~= wanted then
 		local reach = current:Lerp(wanted, 1 - math.exp(-Steps.Follow * dt))
 		humanoid:SetAttribute("AttackStep", if (reach - wanted).Magnitude < OFF then wanted else reach)

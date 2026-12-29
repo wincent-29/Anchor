@@ -4,6 +4,7 @@
 -- Client/Controllers/AimController (kamera, mouse, tombol).
 
 return {
+	WalkScale = 0.2, -- senjata api: kecepatan jalan selama membidik & menembak (bagian dari jalan biasa; keputusan user 2026-12-29)
 	FreeCursorKey = Enum.KeyCode.LeftAlt, -- PC: tahan untuk memunculkan kursor
 
 	-- Geser kamera (studs) selama terkunci. Closer: 0..1 bagian jarak kamera yang dimajukan.

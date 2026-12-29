@@ -63,7 +63,7 @@ return {
 
 	-- Damage AI dibanding pemain dengan tool yang sama. Di atas 1 karena damage pemain dikecilkan (user 2026-12-29)
 	-- sedangkan kekuatan AI dijaga tetap: +-9 per pukulan, 17,5 per tembakan.
-	ToolDamageRatio = { Melee = 1.125, Ranged = 1.75 },
+	ToolDamageRatio = { Melee = 1.125, Ranged = 2.1875 },
 	ThinkInterval = 0.25, -- dtk antar keputusan
 
 	-- Penentu aksi (CrewAi/Brain). Aksi dengan skor tertinggi yang dijalankan.

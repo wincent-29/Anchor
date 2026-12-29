@@ -26,6 +26,16 @@ local FADE = 0.15
 local SHOT_FADE = 0.04 -- pose bidik menyingkir secepat ini saat menembak, supaya sentakannya utuh
 local SPEED_STEP = 0.02
 
+-- Pose bidik semua senjata api. Yang tidak diminta selalu dihentikan, juga milik tool yang baru saja disimpan.
+local AIM_CLIPS: { string } = {}
+for _, set in Config.Moves :: any do
+	for _, asset in { set.Aim or "", set.AimWalk or "" } do
+		if asset ~= "" then
+			table.insert(AIM_CLIPS, asset)
+		end
+	end
+end
+
 local AimSimulation = {}
 
 AimSimulation.Name = "AimLock"
@@ -103,32 +113,28 @@ local function updateClips(player: Player, root: BasePart, humanoid: Humanoid, l
 	local state = MoveSimulation.read(root)
 	local _, set, tool = MoveSimulation.setOf(player)
 	local aim = if set and tool and tool.Ranged then set.Aim else nil
-	local other: string? = nil
-	if aim and set and set.AimWalk then
-		-- `Aim` memuat kaki (stance berdiri); begitu melangkah / terangkat, hanya badan atas yang membidik.
-		local still = humanoid.MoveDirection.Magnitude * humanoid.WalkSpeed <= WALK_MIN
-			and humanoid.FloorMaterial ~= Enum.Material.Air
-		other = if still then set.AimWalk else aim
-		aim = if still then aim else set.AimWalk
+	if aim and set and set.AimWalk and humanoid.FloorMaterial == Enum.Material.Air then
+		aim = set.AimWalk -- `Aim` memuat kaki; saat terangkat hanya badan atas yang membidik
 	end
-	if other then
-		stopClip(animator, other)
-	end
-	if aim then
-		-- Mengalah selama gerak berjalan; sejak AimAt sisa klipnya (kembali santai) ditimpa pose bidik.
-		local resuming = state ~= nil and state.Move.AimAt ~= nil and state.Time >= state.Move.AimAt
-		if locked and (not state or resuming) then
-			-- Di atas klip menyerang (Action3), supaya pudarnya klip itu tidak menarik pistol turun.
-			clip(animator, aim, Enum.AnimationPriority.Action4, 1)
-		else
-			stopClip(animator, aim, if state then SHOT_FADE else nil)
+	-- Mengalah selama gerak berjalan; sejak AimAt sisa klipnya (kembali santai) ditimpa pose bidik.
+	local resuming = state ~= nil and state.Move.AimAt ~= nil and state.Time >= state.Move.AimAt
+	local showing = if locked and (not state or resuming) then aim else nil
+	for _, asset in AIM_CLIPS do
+		if asset ~= showing then
+			stopClip(animator, asset, if state then SHOT_FADE else nil)
 		end
+	end
+	if showing then
+		-- Di atas klip menyerang (Action3), supaya pudarnya klip itu tidak menarik pistol turun.
+		clip(animator, showing, Enum.AnimationPriority.Action4, 1)
 	end
 
 	local wanted, speed = "", 1
 	local attacking = state ~= nil and MoveSimulation.legsFree(state) -- sebelum itu kakinya terkunci di klip serangan
-	if not DashSkillSimulation.isActive(root) and (attacking or (locked and not state)) then
-		wanted, speed = legsOf(root, humanoid, attacking or aim ~= nil, if set then set.Legs else nil)
+	-- Membidik dengan senjata api: langkah kecilnya milik AttackStepSimulation.
+	local walking = not DashSkillSimulation.isActive(root) and not MoveSimulation.isAiming(player, humanoid)
+	if walking and (attacking or (locked and not state)) then
+		wanted, speed = legsOf(root, humanoid, attacking, if set then set.Legs else nil)
 	end
 	local current = (humanoid:GetAttribute("AimLegs") or "") :: string
 	if current ~= wanted then

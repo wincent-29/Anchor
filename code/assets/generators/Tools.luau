@@ -11,6 +11,7 @@ export type Spec = {
 	Blade: { Size: Vector3, Position: Vector3 }?, -- Part tak terlihat tempat jejak; sumbu panjang = Z
 	Attachments: { [string]: Vector3 }?,
 	Metal: { [string]: boolean }?, -- nama mesh yang tetap memakai MetalnessMap
+	Bore: { Position: Vector3, Length: number, Radius: number }?, -- sumbat hitam di lubang laras (dinding dalam mesh tidak digambar)
 	Pair: boolean?, -- gandakan ke tangan kiri (Model "OffHand")
 	Centers: { [string]: Vector3 }, -- pusat kotak tiap mesh di ruang Handle
 }
@@ -57,6 +58,16 @@ local function assemble(source: Instance, spec: Spec, handleName: string): Model
 	end
 	if spec.Blade then
 		attach(ghost("Blade", spec.Blade.Size, spec.Blade.Position))
+	end
+	if spec.Bore then
+		local bore =
+			ghost("Bore", Vector3.new(spec.Bore.Length, spec.Bore.Radius * 2, spec.Bore.Radius * 2), spec.Bore.Position)
+		bore.Shape = Enum.PartType.Cylinder
+		bore.CFrame *= CFrame.Angles(0, math.pi / 2, 0)
+		bore.Transparency = 0
+		bore.Color = Color3.fromRGB(12, 11, 11)
+		bore.Material = Enum.Material.SmoothPlastic
+		attach(bore)
 	end
 	for name, position in spec.Attachments or {} do
 		local attachment = Instance.new("Attachment")

@@ -70,6 +70,20 @@ function ShotCast.cast(origin: Vector3, direction: Vector3, range: number): Rayc
 	return nil
 end
 
+-- Garis dari `from` ke `point` tertahan dinding atau tanah pulau.
+function ShotCast.covered(from: Vector3, point: Vector3): boolean
+	local world = Workspace:FindFirstChild("World")
+	local landmasses = world and world:FindFirstChild("Landmasses")
+	if not landmasses then
+		return false
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { landmasses }
+	params.RespectCanCollide = true
+	return Workspace:Raycast(from, point - from, params) ~= nil
+end
+
 -- Musuh yang kena & titiknya. Yang tertembus langsung didahulukan; kalau tidak ada, yang paling dekat dengan garis
 -- peluru (paling jauh `tolerance` studs) selama tidak terhalang.
 function ShotCast.find(origin: Vector3, direction: Vector3, range: number, tolerance: number): (Model?, Vector3?)

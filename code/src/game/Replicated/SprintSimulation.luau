@@ -1,5 +1,5 @@
 --!strict
--- Lari, BERSAMA (Server Authority). Satu-satunya penulis Humanoid.WalkSpeed pemain, DI DALAM simulasi, jadi klien
+-- Lari & jalan pelan saat membidik, BERSAMA (Server Authority). Satu-satunya penulis Humanoid.WalkSpeed pemain, DI DALAM simulasi, jadi klien
 -- memprediksinya tanpa tersentak. Angka: Config.Movement.Sprint. Klipnya dipilih MoveSimulation.
 -- Kontrak: Player > InputContext "Sprint" > InputAction "Run" (Bool, binding "Client"; dibuat SprintService).
 --   Humanoid > Attribute BaseSpeed (kecepatan tanpa lari, ditulis Server/World/WalkSpeed) & SprintBlend (0..1, hanya di sini).
@@ -10,7 +10,6 @@ local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Safe = require(ReplicatedStorage.Shared.Utils.Safe)
-local EquippedTool = require(script.Parent.EquippedTool)
 local FlySimulation = require(script.Parent.FlySimulation)
 local MoveSimulation = require(script.Parent.MoveSimulation)
 
@@ -27,11 +26,9 @@ SprintSimulation.ActionName = "Run"
 
 -- Boleh berlari dalam keadaan ini (tanpa melihat tombolnya).
 local function canSprint(player: Player, character: Model, root: BasePart, humanoid: Humanoid): boolean
-	local tool = EquippedTool.info(player)
-	local aiming = humanoid:GetAttribute("AimLocked") == true and tool ~= nil and tool.Ranged ~= nil
 	return humanoid.Health > 0
 		and not humanoid.Sit
-		and not aiming
+		and not MoveSimulation.isAiming(player, humanoid)
 		and player:GetAttribute("LifeState") == nil
 		and player:GetAttribute("Carrying") == nil
 		and root:GetAttribute("SurfaceSwim") ~= true
@@ -61,6 +58,9 @@ local function step(player: Player, dt: number)
 		humanoid:SetAttribute("SprintBlend", nextBlend)
 	end
 	local speed = base * math.lerp(1, SprintConfig.Multiplier, nextBlend)
+	if MoveSimulation.isAiming(player, humanoid) then
+		speed = base * Config.Aim.WalkScale
+	end
 	if math.abs(humanoid.WalkSpeed - speed) > SPEED_STEP then
 		humanoid.WalkSpeed = speed
 	end

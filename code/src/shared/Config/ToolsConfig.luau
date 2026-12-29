@@ -83,6 +83,7 @@ local WEAPONS: { [string]: Weapon } = {
 			[4] = { DigPower = 5 },
 		},
 	},
+	-- Musuh d1 (60 HP) tumbang dalam 8 / 7 / 6 / 5 tembakan menurut tier (user 2026-12-29: dulu 22 damage di T4, kebesaran).
 	Flintlock = {
 		DisplayName = "Flintlock",
 		Kind = "Flintlock",
@@ -90,7 +91,7 @@ local WEAPONS: { [string]: Weapon } = {
 		BaseTier = 1,
 		UseCooldown = 1.1, -- hanya untuk NPC (Crew AI, guard); pemain mengikuti CancelAt di Moves
 		Moves = "Flintlock",
-		Tiers = { [1] = flintlock(10), [2] = flintlock(13), [3] = flintlock(17), [4] = flintlock(22) },
+		Tiers = { [1] = flintlock(8), [2] = flintlock(9), [3] = flintlock(10), [4] = flintlock(12) },
 	},
 	-- Senjata bawaan semua pemain.
 	Cutlass = {

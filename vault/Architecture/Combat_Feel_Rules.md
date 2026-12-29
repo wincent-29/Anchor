@@ -181,13 +181,14 @@ Acuan: [[Ref_Locomotion_and_Attack_Steps]]. Berlaku untuk tangan kosong dan semu
 | Senjata (tier 1) | Mulai kena | Jarak antar pukulan | Damage | Pukulan sampai d1 tumbang | Jangkauan | Panjang model |
 |---|---|---|---|---|---|---|
 | Cutlass | 0,20 | 0,42 | 8 | 8 | 6 | 3,6 |
-| Flintlock | langsung | 1,1 | 10 | 6 | 90 | ±2,2 |
+| Flintlock | langsung | 1,1 | 8 (T4 = 12) | 8 | 90 | ±2,2 |
 | Dual Dagger | 0,15 | 0,32 | 8 | 8 | 5 | dicek saat gilirannya |
 | Boarding Axe | 0,25 | 0,55 | 9 (pukulan ke-3 lebih berat) | 6 | 6 | 4,9 → 3,8 |
 | Boarding Pike | 0,22 | 0,50 | 9 | 7 | 8,5 | 9,5 → 7 |
 | Captain's Greatsword | 0,30 | 0,65 | 10 | 6 | 7 | 9 → 6 |
 | Blunderbuss | langsung | 1,4 | 10 | 6 | 25 | 5 → 4 |
 
+- **Senjata api: jalan selama membidik & menembak = 20% jalan biasa** (user 2026-12-29, `AimConfig.WalkScale`).
 - **Satu pukulan biasa = satu musuh.** Hanya skill yang boleh mengenai banyak musuh (Cleave Down tetap 1), dengan damage ±3× pukulan biasa.
 - **Busur ayunan ±90–110°** (user 2026-12-29: *"gapapa agak dilebarin tapi yang penting ga terlalu wide"*), berhenti di depan badan. Pukulan biasa nyaris tidak mendorong musuh.
 - **Senjata dipendekkan** karena yang panjang membuat sapuan lebar terlalu mudah.

@@ -57,8 +57,9 @@ local function cursorNeeded(): boolean
 		or UserInputService:IsKeyDown(AimConfig.FreeCursorKey)
 end
 
-local function wantsLock(tool: any?): boolean
-	if not tool or AimState.FreeCamera or cursorNeeded() then
+local function wantsAim(tool: any?): boolean
+	-- Kamera bebas tidak mengunci mouse, jadi panel yang terbuka tidak menghalangi pose bidik.
+	if not tool or (cursorNeeded() and not AimState.FreeCamera) then
 		return false
 	end
 	return tool.Ranged == nil or toggled or GameInput.isHeld("Aim")
@@ -126,14 +127,17 @@ local function step(dt: number)
 		toggled = false
 		toggledSlot = slot
 	end
-	local locked = wantsLock(tool)
+	local aiming = wantsAim(tool)
+	local free = AimState.FreeCamera
+	local locked = aiming and not free
 	AimState.Locked = locked
 	if binding then
-		binding:Fire(locked)
+		-- Kamera bebas: senjata api tetap boleh berpose membidik, hanya kamera & arah badannya yang tidak terkunci.
+		binding:Fire(locked or (aiming and tool ~= nil and tool.Ranged ~= nil))
 	end
 	lockMouse(locked and UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse)
 	local root = LocalCharacter.alive()
-	faceCamera(locked or (not AimState.FreeCamera and root ~= nil and MoveSimulation.busy(root)))
+	faceCamera(locked or (not free and root ~= nil and MoveSimulation.busy(root)))
 	moveCamera(tool, dt)
 
 	button.Visible = tool ~= nil and tool.Ranged ~= nil and UserInputService.PreferredInput == Enum.PreferredInput.Touch

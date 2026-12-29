@@ -170,8 +170,8 @@ Acuan: [[Ref_Locomotion_and_Attack_Steps]]. Berlaku untuk tangan kosong dan semu
 > *"kepalanya jangan terlalu banyak bergerak dan torsonya juga. Intinya gitu kalau mau buat animasi"*.
 
 - **Kepala menatap depan**, menoleh / miring paling banyak 12° *(AI)* sepanjang klip. Jangan memutar kepala melawan dada.
-- **Torso berputar bolak-balik paling banyak 45°**, condong ≤ 10° untuk pukulan biasa *(AI)*. Ayunan dibawa **lengan & bahu yang lepas**, bukan puntiran badan.
-- Badan tetap mulai lebih dulu (2.13), tetapi tipis: contoh Cutlass pinggul ±8°, dada ±13°.
+- **Torso bergerak sedikit, tidak kaku** (user: *"Torso juga boleh ada pergerakan dikit ga benar2 kaku"*): berputar bolak-balik 15–55°, condong ≤ 10° untuk pukulan biasa *(AI)*. Ayunan tetap dibawa **lengan & bahu yang lepas**.
+- Badan tetap mulai lebih dulu (2.13), tetapi tipis: contoh Cutlass pinggul ±10°, dada ±17°.
 - Jalan & sprint: ayunan dada separuh dari klip dasarnya (`sway=.5` di `tool_clips.py`).
 - Diukur `stage/motion_check.py` (baris "kepala" & "torso"). Klip lama dibetulkan saat gilirannya dibuat ulang.
 
@@ -189,7 +189,7 @@ Acuan: [[Ref_Locomotion_and_Attack_Steps]]. Berlaku untuk tangan kosong dan semu
 | Blunderbuss | langsung | 1,4 | 10 | 6 | 25 | 5 → 4 |
 
 - **Satu pukulan biasa = satu musuh.** Hanya skill yang boleh mengenai banyak musuh (Cleave Down tetap 1), dengan damage ±3× pukulan biasa.
-- **Busur ayunan ±90°**, berhenti di depan badan. Pukulan biasa nyaris tidak mendorong musuh.
+- **Busur ayunan ±90–110°** (user 2026-12-29: *"gapapa agak dilebarin tapi yang penting ga terlalu wide"*), berhenti di depan badan. Pukulan biasa nyaris tidak mendorong musuh.
 - **Senjata dipendekkan** karena yang panjang membuat sapuan lebar terlalu mudah.
 - Damage, jangkauan, & laju jalan sudah terpasang. **Waktu kena & jarak antar pukulan dipasang bersama klip barunya**, satu senjata per giliran (**Cutlass sudah**); sebelum itu klip lama masih berjalan dengan tempo lama.
 

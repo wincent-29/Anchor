@@ -39,9 +39,9 @@ return {
 	ComboReset = 0.1,
 
 	Moves = {
-		Slash1 = slash("rbxassetid://72014733802506", 0.75, 0.2),
-		Slash2 = slash("rbxassetid://116584614220114", 0.75, 0.2),
-		Slash3 = slash("rbxassetid://119768465768519", 0.8, 0.4),
+		Slash1 = slash("rbxassetid://131971258530534", 0.75, 0.2),
+		Slash2 = slash("rbxassetid://124030076777091", 0.75, 0.2),
+		Slash3 = slash("rbxassetid://74117903450993", 0.8, 0.4),
 	},
 
 	Effects = {

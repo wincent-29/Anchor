@@ -58,7 +58,7 @@ local function cursorNeeded(): boolean
 end
 
 local function wantsLock(tool: any?): boolean
-	if not tool or cursorNeeded() then
+	if not tool or AimState.FreeCamera or cursorNeeded() then
 		return false
 	end
 	return tool.Ranged == nil or toggled or GameInput.isHeld("Aim")
@@ -133,7 +133,7 @@ local function step(dt: number)
 	end
 	lockMouse(locked and UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse)
 	local root = LocalCharacter.alive()
-	faceCamera(locked or (root ~= nil and MoveSimulation.busy(root)))
+	faceCamera(locked or (not AimState.FreeCamera and root ~= nil and MoveSimulation.busy(root)))
 	moveCamera(tool, dt)
 
 	button.Visible = tool ~= nil and tool.Ranged ~= nil and UserInputService.PreferredInput == Enum.PreferredInput.Touch

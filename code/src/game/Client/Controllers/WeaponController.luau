@@ -203,6 +203,8 @@ local function sendAim(tool: any)
 		if offset.Magnitude > 1 then
 			direction = offset.Unit
 		end
+	elseif AimState.FreeCamera then
+		direction = root.CFrame.LookVector
 	end
 	binding:Fire(direction)
 end

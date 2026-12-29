@@ -15,6 +15,7 @@ local NoCooldown = require(ReplicatedStorage.GameShared.NoCooldown)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
 local WorldProgress = require(ReplicatedStorage.GameShared.WorldProgress)
+local AimState = require(script.Parent.Parent.AimState)
 local DevGate = require(script.Parent.Parent.DevGate)
 local StudioKit = require(script.Parent.Parent.Ui.StudioKit)
 
@@ -183,6 +184,13 @@ end
 
 local function buildMovement()
 	section("MOVEMENT")
+	-- Melihat animasi dari segala arah: tanpa shiftlock, serangan mengikuti arah badan.
+	local freeCamera
+	freeCamera = button("Free Camera (no shift lock)", function()
+		AimState.FreeCamera = not AimState.FreeCamera
+		setOn(freeCamera, AimState.FreeCamera)
+	end)
+	row({ freeCamera })
 	subheader("Fly: Space up, Ctrl down")
 	local function flying(): boolean
 		return ((player:GetAttribute(FlySimulation.SpeedAttribute) or 0) :: number) > 0

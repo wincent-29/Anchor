@@ -4,5 +4,6 @@
 local AimState = {}
 
 AimState.Locked = false -- shiftlock menyala: bidikan selalu dari tengah layar
+AimState.FreeCamera = false -- alat uji (panel DEV): tanpa shiftlock, badan tidak ikut kamera
 
 return AimState

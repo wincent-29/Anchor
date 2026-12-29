@@ -203,7 +203,7 @@ Kalimat **Harus terbaca** dipakai lagi sebagai soal lulus/gagal di tes siluet (2
 - **Senjata makin cepat sampai titik kena, baru mengerem sesudahnya.** Melambat tepat sebelum kena membuat pukulan terasa lembek.
 - **Rig:** R15 bawaan, ukuran & sendi di `code/assets/animations/source/r15.py` (dibaca dari Studio). Sendinya `AnimationConstraint`, bukan `Motor6D`; kode dilarang menyentuh `C0`/`C1`.
 - **Tulis pose, bukan sudut tiap sendi.** Tentukan letak pinggul, tangan, arah bilah, dan telapak kaki; IK menghitung sisanya. Hasilnya bisa diubah dengan satu angka.
-- **Urutan tenaga:** pinggul → dada → bahu → tangan. Pinggul dan dada berputar **tipis** ke belakang saat mengisi, lalu berbalik (contoh Cutlass: pinggul ±8°, dada ±13°; [[Combat_Feel_Rules]] 2.13b).
+- **Urutan tenaga:** pinggul → dada → bahu → tangan. Pinggul dan dada berputar **tipis** ke belakang saat mengisi, lalu berbalik (contoh Cutlass: pinggul ±10°, dada ±17°; [[Combat_Feel_Rules]] 2.13b).
 - **Kepala tetap menatap sasaran** walau badan berputar.
 - **Tangan kosong ikut bekerja:** ikut memegang gagang saat mengisi, terlempar ke belakang saat menebas.
 - **Tebasan = busur penuh:** belakang bahu → lewat atas kepala → depan → sisi seberang. Arah bilah ditulis per pose, dan di antara pose tebasan kecepatannya rata supaya tidak tersendat.
@@ -349,6 +349,7 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 2026-12-28 | Animasi Skeleton (pose kunci) | "gak harus bener2 keren dan bergaya, sederhana aja tapi tetap smooth dan gak aneh atau kaku"; pose diterima; "habis mati itu perlahan menghilang jadi kabut dan kabutnya menghilang juga" | Musuh biasa: satu ancang-ancang jelas, satu ayunan, tanpa gaya berlebih. The Fog larut jadi kabut; faksi lain punya cara menghilang sendiri |
 | 2026-12-29 | Semua senjata pemain | "masi sangat clunky dan berat", "lebih cepat dan swingnya ga lebar", "senjata juga jangan aoe", "ada yang kepanjangan jadi memungkinkan untuk wide sweep dan itu agak jelek" | Ayunan ±90° berhenti di depan badan, jeda pendek, satu sasaran, senjata dipendekkan ([[Combat_Feel_Rules]] 2.14). Kartu gerak Cutlass & Flintlock disetujui |
 | 2026-12-29 | Cutlass, combo `v1` | "kepalanya jangan terlalu banyak bergerak dan torsonya juga. Intinya gitu kalau mau buat animasi" | Diukur: kepala menoleh 52–70°, dada 69–91° per pukulan. Dibuat ulang: kepala 8°, dada 26–35°. Berlaku untuk **semua** animasi ([[Combat_Feel_Rules]] 2.13b). Penyebab lolos: gerak kepala & torso tidak pernah diukur |
+| 2026-12-29 | Cutlass, combo `v2` | "swingan cutlass gapapa agak dilebarin tapi yang penting ga terlalu wide. Torso juga boleh ada pergerakan dikit ga benar2 kaku" | `v3`: busur cepat 94–107°, torso 37–48°, kepala tetap diam |
 
 **Versi yang dikirim**
 | Aset | Versi | Status |

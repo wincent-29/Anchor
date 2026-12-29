@@ -130,6 +130,9 @@
 | Kaki model R15 mengikuti arah jalan saat badannya menghadap lawan | `Client/Enemies/LegTwist.aim` |
 | Kru AI bisa berdiri di daratan uji di luar peta | `CrewAi/Places.addTestGround(ground)` |
 | NPC menghadap sasaran sambil berjalan ke arah lain | `Squad/Facing.toward` / `.release` |
+| Garis pandang / tembak NPC (daratan, bangunan Fortress, galeri) | `World/Sight.clear` / `.cast` |
+| Peluru musuh yang bisa dihindari | server `Enemies/Projectiles.fire`; gambarnya `Client/Enemies/EnemyShots` lewat `CombatEvent` |
+| Musuh ranged baru | 1 entri `EnemyShotsConfig.Weapons`; siklusnya `Enemies/Shooter`, tempatnya `Squad/Shooters` |
 | Tempat berdiri yang aman di sekitar NPC | `Squad/Footing.check(entry, titik)` |
 | Tumbang, revive, regen untuk NPC tim kita | `CrewAi/Vitals` dengan `Rules` sendiri; badan greybox di darat: `CrewAi/Body.newOnLand` |
 | Berapa pemain sedang memukul musuh ini | `CombatService:CountPlayersHitting` |

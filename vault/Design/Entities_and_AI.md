@@ -168,7 +168,7 @@ Pemicu dan angkanya dari user; angka kekuatan *(AI)*. Semua di `Config.Aggressiv
 | `Circle` | Berkeliaran acak pada jarak 8,5–16,5 stud, cenderung ke sisi kosong | Musuh mengepung, belum menyerang |
 | `Recover` | Mundur ke belakang temannya sampai tenang | Kesempatan mengejar |
 | `Cover` | Berdiri di antara pengejar dan teman yang mundur, atau di depan yang me-revive | Jalan pengejaran tertutup |
-| `Ranged` | Menjaga jarak, bergeser bila temannya menghalangi garis tembak | Penembak di belakang |
+| `Shoot` | Musuh ranged: menembak dari jarak senjatanya, pindah tempat sesudah menembak, mundur & memukul dengan popor bila didekati, bergeser bila temannya menghalangi garis tembak | Penembak di belakang; kilat di ujung senjata = saatnya menghindar, mengisi = saatnya menyerang |
 
 **Situasi *(AI)*:**
 - **Mengeroyok satu orang:** tempat di depan berikutnya diutamakan untuk yang berada di sisi berlawanan, jadi pemain terjepit dari dua arah, bukan ditumpuk dari satu arah.

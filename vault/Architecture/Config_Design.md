@@ -19,7 +19,8 @@ Setiap domain memiliki ModuleScript sendiri yang bisa dibaca Server (sumber otor
 | `GarrisonConfig.luau` | Guard Fortress per-sesi (stat, level Barracks, jatah tugas hive mind) |
 | `EnemiesConfig.luau` *(ada)* | Musuh Roaming darat & kapal (HP, damage, AI, Gold, waktu muncul lagi). Musuh baru = 1 entri. Kapal wave: `RaiderSloop`. Boss menyusul |
 | `FortGuardsConfig.luau` *(ada)* | Guard Fortress: HP, senjata, waktu tumbang & kembali |
-| `SquadConfig.luau` *(ada)* | AI combat berkelompok: bobot skor state, batas penyerang & jeda pukulan per mode, tekanan, jarak tiap peran ([[Dynamic_Algorithms]] 4.23) |
+| `EnemyShotsConfig.luau` *(ada)* | Senjata jarak jauh musuh per `EnemyId`: damage, jarak, lama membidik & mengisi, kecepatan peluru, sebaran, dan efeknya |
+| `SquadConfig.luau` *(ada)* | AI combat berkelompok: bobot skor state, jatah & tempat penembak, batas penyerang & jeda pukulan per mode, tekanan, jarak tiap peran ([[Dynamic_Algorithms]] 4.23) |
 | `AggressiveWaveConfig.luau` *(ada)* | Waktu aman & peluang undian, kekuatan per mode, dan kemunculan Aggressive Wave |
 | `FortressConfig.luau` *(ada)* | HP Fortress, batas kerusakan dari wave, dan biaya perbaikan |
 | `CombatConfig.luau` *(ada)* | Meriam (damage, jarak, timing bar, kamera), aturan senjata genggam & pukulan, tampilan damage |

@@ -357,7 +357,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 ### 4.2 Musuh Darat (3 spesies × 3 subspesies × 2 role = 18)
 | Spesies | Ciri khas | Mudah (60 HP) | Sedang (110 HP) | Sulit (180 HP) | Melee | Ranged | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Skeleton** | Seimbang, musuh dasar | `Skeleton` | Armored Skeleton | Fog Captain | Cutlass / halberd / sabre | Musket / musket / arbalest | `[/]` Model rev 1 disetujui user; belum ada tembakan, serangan khusus, & animasi |
+| **Skeleton** | Seimbang, musuh dasar | `Skeleton` | Armored Skeleton | Fog Captain | Cutlass / halberd / sabre | Busur silang / busur silang / arbalest | `[/]` Model rev 1 disetujui user; animasi & tembakan jalan (menunggu penilaian user); belum ada serangan khusus |
 | **Drowned** | Lambat, sulit dipentalkan | Drowned | Barnacled Drowned | Abyssal Drowned | Jangkar, hantaman berat | Lemparan harpun | `[/]` Model rev 2 disetujui user (gaya blocky *Arcane Odyssey*) |
 | **Pirate** | Cepat, menerjang lalu mundur | Deckhand | Marauder | Corsair | Cutlass | Flintlock sambil bergerak | `[/]` Model rev 5 disetujui user (gaya blocky *Arcane Odyssey*) |
 
@@ -375,10 +375,10 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | Tampilan | Tulang polos, sisa kain pelaut | Helm besi, pelat dada, satu pelindung bahu | Mantel perwira navy berlis emas, topi tricorn, lentera menyala | Zirah gelap, mahkota, roda kemudi patah di punggung, inti kabut menyala di rusuk |
 | HP | 60 | 110 | 180 | 900 (× skala kru) |
 | Melee | `RustyCutlass`, 12 | `IronHalberd`, 16 | `OfficerSabre`, 22 | `GlowingClaymore`, 30 + serangan khusus (dirinci di fase 2) |
-| Ranged | `SkeletonGunner`: `OldMusket`, 12 | `ArmoredSkeletonGunner`: `SteelMusket`, 16 | `FogCaptainArbalest`: `NavalArbalest`, 22 | – (satu bentuk saja) |
+| Ranged | `SkeletonGunner`: `OldCrossbow`, 14 | `ArmoredSkeletonGunner`: `SteelCrossbow`, 19 | `FogCaptainArbalest`: `NavalArbalest`, 32 | – (satu bentuk saja) |
 | Gold | 10 | 18 | 30 | 150 |
 
-- **Belum ada:** tembakan (yang ranged masih memukul dari dekat), serangan khusus, animasi, dan penempatan di pulau (undian pulau masih `Skeleton` saja). Angka: `EnemiesConfig.Land`.
+- **Skeleton d1–d2 memegang busur silang, bukan musket (user 2026-12-29).** Tembakan semua musuh ranged jalan ([[Dynamic_Algorithms]] 4.23 bagian 7); Drowned & Pirate versi minimum (user): menembak dengan pose diam, tanpa animasi. **Belum ada:** serangan khusus. Angka: `EnemiesConfig.Land`, `EnemyShotsConfig`.
 - Mata menyala biru pucat = tanda semua musuh The Fog. Kalah = tulang runtuh lalu jadi kabut.
 - Pirate d4: sketsa diminta user (2026-12-25), lihat di bawah. Drowned d4: diminta user (2026-12-25), lihat di bawah.
 
@@ -396,8 +396,8 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 | | `Death` | kalah: tulang runtuh, lalu memudar jadi kabut | `[x]` |
 | | `Rise` | muncul: bangkit dari tanah | `[x]` |
 | **Melee** (d1, d2, d3, d4) | `Attack1`, `Attack2` (d1); + `Attack3` (d2–d4) | bergantian, tiap pukulan beda arah | `[x]` |
-| **Ranged** (d1–d3) | `Aim`, `Shoot`, `Reload` | menunggu tembakan (fase algoritma) | `[/]` |
-| | `Bash` | pukulan popor dari dekat (perilaku sekarang) | `[x]` |
+| **Ranged** (d1–d3) | `Aim`, `Shoot`, `Reload` | membidik, menembak, mengisi sambil berjalan (`Reload` hanya badan atas) | `[x]` |
+| | `Bash` | pukulan popor saat didekati | `[x]` |
 
 Jumlah: 7 × 7 bersama + 11 serangan melee + 3 × 4 ranged = **72 klip**. Kaki dan badan klip bersama dirancang sekali lalu dipakai semua; hanya lengannya mengikuti cara memegang senjata. Serangan khusus d3 & d4 **belum termasuk**: menunggu algoritmanya.
 
@@ -415,7 +415,7 @@ Jumlah: 7 × 7 bersama + 11 serangan melee + 3 × 4 ranged = **72 klip**. Kaki d
 | | 2 | kiri → kanan, mendatar lebar | "Sapuan balik" |
 | | 3 | atas → bawah, tegak lurus | "Mengangkat pedang tinggi, lalu menghantam" |
 | **Ranged** | `Aim` → `Shoot` | popor di bahu, laras lurus → badan terdorong ke belakang | "Membidik", "Menembak" |
-| | `Reload` | senapan diturunkan, tangan kiri mengisi (arbalest: menarik tali) | "Sedang mengisi, ini saatnya menyerang" |
+| | `Reload` | busur diturunkan, tangan menarik tali & memasang anak panah | "Sedang mengisi, ini saatnya menyerang" |
 | | `Bash` | popor didorong ke depan | "Memukul dengan popor" |
 
 **Terpasang di Main Game (2026-12-28), menunggu penilaian user di Play.** Pose kunci disetujui user. Pemutarnya `Client/Enemies/EnemyAnimator`, angka & id klip di `EnemyAnimationsConfig`. Cara mengubah gerak: [[System_Notes]] "Animasi musuh". Kelemahan yang diketahui: lengan kiri d4 menyentuh zirah sekejap saat pedang berpindah sisi, kaki belakang Fog Captain masuk mantel yang kaku, dan tangan kiri lepas ±0,2 dtk di awal `Reload`.

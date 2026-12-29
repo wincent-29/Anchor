@@ -603,7 +603,7 @@ Setiap sasaran yang terjangkau mendapat minimal 1 lawan sebelum ada yang mendapa
 - `Circle`: **acak per individu (user 2026-12-29: jangan seperti tarian).** Tiap 1,1–3,4 dtk jarak (8,5–16,5 stud), kecepatan (26–68%), dan arahnya diacak ulang. Koordinasinya hanya: 65% memilih sisi yang lebih kosong, tidak melangkah ke tempat temannya, dan berbalik bila terhalang. Sasaran di atas tebing: tetap berkeliaran di lantainya sendiri.
 - `Recover`: 20 stud dari sasaran, di belakang teman terdekat. Bila mentok (tepi pulau, dinding, batas *leash*), bergeser ke samping.
 - `Cover`: aktif bila pengejar < 10 stud dari yang mundur. AI terdekat berdiri di antara keduanya; yang sudah menutup didahulukan supaya tidak bertukar tugas tiap saat.
-- `Ranged`: rencana, menunggu musuh bisa menembak.
+- `Shoot` (penembak): bagian 7.
 - Semua titik dicek ke tanah dulu.
 - **Kaki tidak meluncur:** pinggul berputar ke arah jalan, dada & kepala diputar balik ke lawan (`Client/Enemies/LegTwist`).
 
@@ -617,11 +617,32 @@ Setiap sasaran yang terjangkau mendapat minimal 1 lawan sebelum ada yang mendapa
 - Memukul gerbang tidak butuh tempat di depan, tetapi paling banyak 4 musuh per gerbang; sisanya menunggu di lingkaran atau mencari gerbang lain.
 - Mundur tidak dipakai bila anggota yang masih bertarung hanya 1, dan paling banyak separuh kelompok (dibulatkan ke bawah) mundur bersamaan.
 
+**7. Penembak (musuh ranged, 2026-12-29, permintaan user: aktif menyerang dari luar jangkauan, menurut jarak senjatanya).** Jarak & senjata: `EnemyShotsConfig`; jatah, skor, & tempat: `SquadConfig` (`Modes`, `Shooter`). Semua angka *(AI)*.
+```text
+Shoot   = 55 + 25 × lama menunggu
+Circle  = 35                                   (berpindah tempat, menunggu jatah)
+Recover = 110 × sedekat apa sasarannya + 45 × tekanan   (0 di jarak Near, 1 bila menempel)
+```
+- **Jatah terpisah dari melee:** 2 / 3 / 3 / 4 penembak aktif per sasaran menurut mode. Tanpa giliran: tiap penembak membidik begitu senjatanya terisi. Yang paling lama menunggu mendapat jatah lebih dulu.
+- **Siklus:** `Aim` (diam, badan mengikuti sasaran) → kilat di ujung senjata 0,45 dtk sebelum menembak → `Lock` (arah terkunci, saatnya menghindar) → tembak → `Reload` sambil pindah tempat minimal 6 stud. Tersentak = bidikan batal.
+- **Tempat:** 7 sudut × 3 kedalaman di antara `Min`–`Max`, dinilai dari: sasaran terlihat, teman tidak di garis tembak, jauh dari penembak lain, jalannya pendek. Tidak ada tempat yang melihat sasaran = mendekat lewat jalur biasa.
+- **Didekati (< `Near`):** mundur 85% kecepatan supaya tetap bisa dikejar, memukul dengan popor bila terjangkau, dan teman melee menutupinya (12 stud).
+- **Peluru sungguhan** (terbang di server, bisa dihindari & tertahan dinding). `Lead` = seberapa jauh mendahului gerak sasaran: 0 / 0,3 / 0,55 / 0,75 menurut mode.
+
+| Senjata | Jarak disukai | Paling jauh | Ciri |
+| :--- | :--- | :--- | :--- |
+| Skeleton d1–d2, busur silang | 22–32 | 45 | cepat, isi ulang ±2,7 dtk |
+| Fog Captain, arbalest | 26–36 | 50 | paling jauh & sakit, bidikan 1,2 dtk |
+| Drowned, harpun & trisula | 16–25 | 30–32 | dilempar, melengkung |
+| Pirate d1, flintlock | 14–22 | 28 | cepat & sering |
+| Pirate d2, blunderbuss | 8–14 | 18 | 6 peluru menyebar |
+| Pirate d3, sepasang flintlock | 12–20 | 26 | 2 tembakan beruntun |
+
 **Acuan:** desain di atas tetap (ditegaskan user 2026-12-22). Video [[Ref_AI_Knight_Combat]] hanya dilihat untuk rasa gerak & efeknya, bukan untuk mengubah aturan atau angkanya.
 
-**Kode:** `game/Server/Squad/`: `Score`, `Targeting`, `Formation` (hitungan murni), `Footing` (tempat aman: lantai setinggi kaki, tidak terhalang), `Facing` (menghadap sasaran sambil bergeser), `init` (garis depan & state), `Team` (satu otak untuk Crew AI + guard). Dipakai `Enemies/LandBrain` (`sense` → `squad:Step` → `think`) dan `CrewAi/Duel` (Crew AI & guard).
+**Kode:** `game/Server/Squad/`: `Score`, `Targeting`, `Formation` (hitungan murni), `Footing` (tempat aman: lantai setinggi kaki, tidak terhalang), `Facing` (menghadap sasaran sambil bergeser), `init` (garis depan & state), `Team` (satu otak untuk Crew AI + guard), `Duty` (jatah & state, dipakai melee dan penembak), `Shooters` (skor & tempat penembak). Tembakan: `Enemies/Shooter` (siklus senjata) + `Enemies/Projectiles` (peluru), garis pandang `World/Sight`, gambar `Client/Enemies/EnemyShots`. Dipakai `Enemies/LandBrain` (`sense` → `squad:Step` → `think`) dan `CrewAi/Duel` (Crew AI & guard).
 
-**Beda dari rancangan:** gerbang belum dibatasi 4 pemukul; peran `Ranged` menunggu musuh bisa menembak.
+**Beda dari rancangan:** gerbang belum dibatasi 4 pemukul; Crew AI & guard belum memakai jatah penembak (Flintlock-nya tetap aturan lama).
 
 **Lolos bila:** 1 lawan 6 tidak pernah melewati batas penyerang; yang tertekan benar-benar diganti; 2 pemain lawan 6 terbagi ke keduanya; tidak ada AI yang jatuh ke laut saat mundur; server tetap ringan dengan 38 musuh ([[World_and_Enemies]] 2).
 

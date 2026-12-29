@@ -6,7 +6,7 @@ return {
 	MaxHealth = 120,
 	WalkSpeed = 15,
 	Weapon = "CutlassT1", -- ToolsConfig.Tools
-	DamageRatio = 0.5, -- dibanding pemain dengan tool yang sama
+	DamageRatio = 1.125, -- dibanding pemain dengan tool yang sama (+-9 per pukulan)
 	ThinkInterval = 0.25, -- dtk
 	PostReach = 2, -- sedekat ini dari pos = sudah berjaga (studs)
 

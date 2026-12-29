@@ -11,7 +11,7 @@ return {
 
 		-- Musuh sengaja naik tipis (keputusan user: perubahan minimal). Kapal Aggressive Wave tidak ikut: punya CrewFactor.
 		EnemyCount = 0.05, -- jumlah musuh darat per pulau & kapal Roaming per layer
-		EnemyHealth = 0.05, -- HP musuh, dikunci saat dibuat. 4 pemain: Skeleton Layer 2 tetap kalah oleh 2 tembakan Flintlock
+		EnemyHealth = 0.05, -- HP musuh, dikunci saat dibuat
 	},
 
 	-- Kebutuhan Cannonball & Wood di kekuatan Aggressive Wave tidak punya angka sendiri:

@@ -109,6 +109,12 @@ local function number(root: BasePart, name: string): number
 	return (get(root, name) or 0) :: number
 end
 
+-- Arah jalan saat menyerang: bagian yang menjauhi arah serangan dikali BackScale.
+function MoveSimulation.attackHeading(moving: Vector3, direction: Vector3): Vector3
+	local ahead = moving:Dot(direction)
+	return if ahead < 0 then moving - direction * ahead * (1 - Config.Combat.AttackWalk.BackScale) else moving
+end
+
 -- Kuda-kuda klip serangan ditahan sampai saat ini (hanya langkah kecil, AttackStepSimulation); sesudahnya boleh berjalan lagi.
 function MoveSimulation.legsFree(state: State): boolean
 	local move = state.Move
@@ -642,7 +648,9 @@ local function step(player: Player, dt: number)
 	-- WalkSpeed milik server, jadi mengubahnya di sini membuat prediksi klien meleset.
 	local walk = Vector3.zero
 	if move.Walk then
-		walk = humanoid.MoveDirection * humanoid.WalkSpeed * (move.WalkScale or Config.Combat.AttackWalk.Scale)
+		walk = MoveSimulation.attackHeading(humanoid.MoveDirection, direction)
+			* humanoid.WalkSpeed
+			* (move.WalkScale or Config.Combat.AttackWalk.Scale)
 	end
 	if speed ~= nil or not move.Walk then
 		humanoid.Jump = false
@@ -657,7 +665,8 @@ local function step(player: Player, dt: number)
 	local lunge = speed or 0
 	if move.Walk then
 		local ahead = walk:Dot(direction)
-		lunge = if ahead < -WALK_MIN then 0 else math.max(lunge - ahead, 0)
+		local retreating = humanoid.MoveDirection:Dot(direction) * humanoid.WalkSpeed < -WALK_MIN
+		lunge = if retreating then 0 else math.max(lunge - ahead, 0)
 	end
 	local velocity = ShipSimulation.deckVelocity(root) + walk + direction * lunge
 	force.PlaneVelocity = Vector2.new(velocity.X, velocity.Z)

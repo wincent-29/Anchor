@@ -7,8 +7,9 @@ return {
 	-- kecil-kecil searah gerak (user 2026-12-23). Diam = kaki benar-benar terkunci. Pelaksana: GameShared/AttackStepSimulation.
 	-- Per gerak bisa diganti: WalkScale & LegsFreeAt di Config/Moves/<Tool>.
 	AttackWalk = {
-		Scale = 0.24, -- bagian kecepatan jalan biasa (1 = tidak melambat, 0 = berhenti)
-		LegsDelay = 0.15, -- dtk sesudah CancelAt sebelum kaki berjalan lagi, supaya combo tidak terputus langkah
+		Scale = 0.12, -- bagian kecepatan jalan biasa (1 = tidak melambat, 0 = berhenti)
+		BackScale = 0, -- khusus arah mundur: tidak bisa memukul sambil kabur (user 2026-12-29)
+		LegsDelay = 0.3, -- dtk sesudah CancelAt sebelum kaki berjalan lagi, supaya combo tidak terputus langkah
 		-- Kuda-kuda semua serangan (juga saat diam): ditegakkan dari klipnya supaya lutut tidak terlalu menekuk.
 		Stance = {
 			KeepCrouch = 0.2, -- bagian jongkok klip yang dipertahankan (0 = berdiri tegak, 1 = sedalam klip)
@@ -21,7 +22,7 @@ return {
 		Steps = {
 			CycleTime = 0.52, -- dtk untuk satu langkah kanan + kiri; makin besar makin pelan & sedikit langkahnya
 			GroundShare = 0.5, -- bagian waktu telapak menapak
-			Reach = { Along = 0.5, Side = 0.4 }, -- setengah panjang langkah (studs): maju-mundur & ke samping
+			Reach = { Along = 0.25, Side = 0.2 }, -- setengah panjang langkah (studs): maju-mundur & ke samping
 			Spread = 0.08, -- setengah jarak kaki depan-belakang selama melangkah (studs)
 			Lift = 0.14, -- tinggi telapak terangkat (studs)
 			Follow = 14, -- seberapa cepat langkah mulai, berhenti, & berganti arah (per detik)
@@ -105,8 +106,9 @@ return {
 
 	Melee = {
 		HitsShips = false, -- false = kapal musuh kebal pukulan jarak dekat
-		ConeDegrees = 70, -- ke kiri & kanan arah hadap pemain
-		RangeSlack = 2, -- server menerima sasaran sedikit lebih jauh dari Range (latensi)
+		MaxTargets = 1, -- musuh yang kena per ayunan (terdekat dulu)
+		ConeDegrees = 50, -- ke kiri & kanan arah hadap pemain
+		RangeSlack = 1, -- server menerima sasaran sedikit lebih jauh dari Range (latensi)
 		PointBlank = 1.5, -- sasaran sedekat ini (datar) selalu kena, tanpa cek arah
 		CooldownSlack = 0.85,
 		ClientSenseExtra = 6, -- klien baru mengirim ayunan bila ada musuh sejauh Range + ini

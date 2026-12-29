@@ -139,7 +139,8 @@ local function wantedReach(root: BasePart, humanoid: Humanoid): Vector3
 	then
 		return Vector3.zero
 	end
-	local direction = root.CFrame:VectorToObjectSpace(humanoid.MoveDirection) * Vector3.new(1, 0, 1)
+	local heading = MoveSimulation.attackHeading(humanoid.MoveDirection, state.Direction)
+	local direction = root.CFrame:VectorToObjectSpace(heading) * Vector3.new(1, 0, 1)
 	if direction.Magnitude < MOVE_MIN then
 		return Vector3.zero
 	end

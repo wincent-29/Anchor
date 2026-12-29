@@ -109,7 +109,7 @@ end
 
 -- ===== API Publik (server) =====
 
--- Pukul semua musuh di depan pemain; kapal musuh kebal kecuali Config.Combat.Melee.HitsShips.
+-- Pukul musuh terdekat di depan pemain (paling banyak Config.Combat.Melee.MaxTargets); kapal musuh kebal kecuali Config.Combat.Melee.HitsShips.
 -- Selalu (true) bila tool & keadaan valid, meski tidak ada yang kena.
 function WeaponService:Swing(player: Player): (boolean, string?)
 	local tool = HotbarService:GetEquipped(player)
@@ -131,6 +131,7 @@ function WeaponService:Swing(player: Player): (boolean, string?)
 	local minDot = math.cos(math.rad(MeleeConfig.ConeDegrees))
 	local reach = melee.Range + MeleeConfig.RangeSlack
 
+	local found: { { Model: Model, Point: Vector3, Distance: number } } = {}
 	for _, model in CombatService:GetModels("Enemy") do
 		if not MeleeConfig.HitsShips and CombatService:IsKind(model, "Ship") then
 			continue
@@ -139,9 +140,17 @@ function WeaponService:Swing(player: Player): (boolean, string?)
 		if point and distance <= reach then
 			local offset = flat(point - origin)
 			if offset.Magnitude <= MeleeConfig.PointBlank or offset.Unit:Dot(facing) >= minDot then
-				CombatService:Damage(model, CrewTraining.apply(melee.Damage), { Position = point, Attacker = player })
+				table.insert(found, { Model = model, Point = point, Distance = distance })
 			end
 		end
+	end
+	table.sort(found, function(a, b)
+		return a.Distance < b.Distance
+	end)
+	for index = 1, math.min(#found, MeleeConfig.MaxTargets) do
+		local entry = found[index]
+		local info = { Position = entry.Point, Attacker = player }
+		CombatService:Damage(entry.Model, CrewTraining.apply(melee.Damage), info)
 	end
 	return true, nil
 end

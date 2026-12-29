@@ -45,7 +45,7 @@ return {
 	-- Cutlass: tahan untuk mengangkat pedang, lepas untuk menebas lurus menembus semua musuh di jalur.
 	SlashDash = {
 		DisplayName = "Slash Dash",
-		Damage = { [1] = 40, [2] = 54, [3] = 70, [4] = 90 }, -- ke tiap musuh, sekali per dash
+		Damage = { [1] = 24, [2] = 32, [3] = 41, [4] = 53 }, -- ke tiap musuh, sekali per dash
 		Cooldown = 8, -- dtk sejak dilepas
 		ChargeTime = 0.7, -- dtk minimal menahan; dilepas lebih cepat = tetap menebas begitu penuh
 		Distance = 28, -- studs

@@ -54,7 +54,7 @@ export type ToolInfo = {
 local MAX_TIER = 4
 
 local function flintlock(damage: number): TierInfo
-	return { Ranged = { Damage = damage, Range = 150, Ammo = "Bullet", AmmoPerShot = 1, PickupAmmo = 8 } }
+	return { Ranged = { Damage = damage, Range = 90, Ammo = "Bullet", AmmoPerShot = 1, PickupAmmo = 8 } }
 end
 
 -- 4 tier senjata jarak dekat dengan jangkauan yang sama.
@@ -66,6 +66,8 @@ local function melee(range: number, damage: { number }): { [number]: TierInfo }
 	return tiers
 end
 
+-- Damage T1: musuh d1 (60 HP) tumbang oleh 6-8 pukulan biasa; pukulan biasa hanya mengenai 1 musuh, skill boleh
+-- banyak (keputusan user 2026-12-29). Skill = +-3x pukulan biasa.
 local WEAPONS: { [string]: Weapon } = {
 	-- Tool bawaan, utility: hanya menggali tanda X, tidak bisa menyerang (keputusan user 2026-12-22).
 	Shovel = {
@@ -87,7 +89,7 @@ local WEAPONS: { [string]: Weapon } = {
 		Archetype = "Pistol",
 		BaseTier = 1,
 		UseCooldown = 1.1,
-		Tiers = { [1] = flintlock(35), [2] = flintlock(46), [3] = flintlock(60), [4] = flintlock(78) },
+		Tiers = { [1] = flintlock(10), [2] = flintlock(13), [3] = flintlock(17), [4] = flintlock(22) },
 	},
 	-- Senjata bawaan semua pemain.
 	Cutlass = {
@@ -96,14 +98,9 @@ local WEAPONS: { [string]: Weapon } = {
 		Archetype = "Blade",
 		BaseTier = 1,
 		FoundFrom = 2, -- semua pemain sudah punya yang T1
-		UseCooldown = 0.5,
+		UseCooldown = 0.42,
 		Skill = "SlashDash",
-		Tiers = {
-			[1] = { Melee = { Damage = 18, Range = 9 } },
-			[2] = { Melee = { Damage = 24, Range = 9 } },
-			[3] = { Melee = { Damage = 31, Range = 9 } },
-			[4] = { Melee = { Damage = 40, Range = 9 } },
-		},
+		Tiers = melee(6, { 8, 11, 14, 18 }),
 	},
 	-- Gerak, skill, dan efeknya di Config/Moves/<nama>. Range di sini hanya untuk bantuan bidik; jangkauan asli di Hits.
 	BoardingAxe = {
@@ -113,7 +110,7 @@ local WEAPONS: { [string]: Weapon } = {
 		BaseTier = 1,
 		UseCooldown = 0.8,
 		Moves = "BoardingAxe",
-		Tiers = melee(8, { 28, 37, 48, 62 }),
+		Tiers = melee(6, { 9, 12, 15, 20 }),
 	},
 	BoardingPike = {
 		DisplayName = "Boarding Pike",
@@ -123,7 +120,7 @@ local WEAPONS: { [string]: Weapon } = {
 		BaseTier = 1,
 		UseCooldown = 0.85,
 		Moves = "BoardingPike",
-		Tiers = melee(12.5, { 28, 37, 48, 62 }),
+		Tiers = melee(8.5, { 9, 12, 15, 20 }),
 	},
 	Blunderbuss = {
 		DisplayName = "Blunderbuss",
@@ -133,10 +130,10 @@ local WEAPONS: { [string]: Weapon } = {
 		UseCooldown = 1.4,
 		Moves = "Blunderbuss",
 		Tiers = {
-			[1] = { Ranged = { Damage = 52, Range = 45, Ammo = "Bullet", AmmoPerShot = 2, PickupAmmo = 12 } },
-			[2] = { Ranged = { Damage = 68, Range = 45, Ammo = "Bullet", AmmoPerShot = 2, PickupAmmo = 12 } },
-			[3] = { Ranged = { Damage = 89, Range = 45, Ammo = "Bullet", AmmoPerShot = 2, PickupAmmo = 12 } },
-			[4] = { Ranged = { Damage = 116, Range = 45, Ammo = "Bullet", AmmoPerShot = 2, PickupAmmo = 12 } },
+			[1] = { Ranged = { Damage = 10, Range = 25, Ammo = "Bullet", AmmoPerShot = 2, PickupAmmo = 12 } },
+			[2] = { Ranged = { Damage = 13, Range = 25, Ammo = "Bullet", AmmoPerShot = 2, PickupAmmo = 12 } },
+			[3] = { Ranged = { Damage = 17, Range = 25, Ammo = "Bullet", AmmoPerShot = 2, PickupAmmo = 12 } },
+			[4] = { Ranged = { Damage = 22, Range = 25, Ammo = "Bullet", AmmoPerShot = 2, PickupAmmo = 12 } },
 		},
 	},
 	CaptainsGreatsword = {
@@ -146,7 +143,7 @@ local WEAPONS: { [string]: Weapon } = {
 		BaseTier = 1,
 		UseCooldown = 1.05,
 		Moves = "CaptainsGreatsword",
-		Tiers = melee(10.5, { 38, 50, 65, 84 }),
+		Tiers = melee(7, { 10, 13, 17, 22 }),
 	},
 	DualDagger = {
 		DisplayName = "Dual Dagger",
@@ -156,7 +153,7 @@ local WEAPONS: { [string]: Weapon } = {
 		BaseTier = 1,
 		UseCooldown = 0.37,
 		Moves = "DualDagger",
-		Tiers = melee(8, { 12, 16, 21, 27 }),
+		Tiers = melee(5, { 8, 11, 14, 18 }),
 	},
 }
 

@@ -33,7 +33,7 @@ local function shoot(crew: Types.Crew, origin: Vector3, target: Vector3): (numbe
 	end
 	Bag.take(crew, ranged.Ammo, ranged.AmmoPerShot)
 	Net.event("CombatEvent"):FireAllClients({ Type = "Shot", Origin = origin, Position = target })
-	return crew.Ranged.UseCooldown, ranged.Damage * CrewConfig.ToolDamageRatio
+	return crew.Ranged.UseCooldown, ranged.Damage * CrewConfig.ToolDamageRatio.Ranged
 end
 
 local function attack(crew: Types.Crew, enemy: Model)

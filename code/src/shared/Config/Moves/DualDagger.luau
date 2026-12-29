@@ -23,11 +23,11 @@ local function slash(animation: string, length: number, from: number, to: number
 				From = from,
 				To = to,
 				Shape = "Cone",
-				Range = 8,
-				Degrees = 55,
-				MaxTargets = 2,
+				Range = 5,
+				Degrees = 45,
+				MaxTargets = 1,
 				BehindBonus = BEHIND,
-				Push = 0.6,
+				Push = 0.2,
 				PushTime = 0.1,
 			},
 		},
@@ -46,7 +46,7 @@ return {
 		DisplayName = "Crosscut Vault",
 		Move = "CrosscutVault",
 		Cooldown = 9,
-		Damage = { [1] = 36, [2] = 48, [3] = 62, [4] = 80 }, -- Pounce penuh; tebas silang setengahnya
+		Damage = { [1] = 18, [2] = 24, [3] = 31, [4] = 40 }, -- Pounce penuh; tebas silang setengahnya
 	},
 
 	Moves = {

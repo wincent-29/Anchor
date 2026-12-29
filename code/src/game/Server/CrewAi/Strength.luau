@@ -31,7 +31,7 @@ end
 -- Damage satu pukulan. `roll` 0..1 acak; kurang dari peluangnya = pukulan keras.
 function Strength.meleeDamage(config: any, ability: Ability, toolDamage: number, roll: number): number
 	local heavy = if roll < ability.HeavyHitChance then config.HeavyHitMultiplier else 1
-	return toolDamage * config.ToolDamageRatio * heavy
+	return toolDamage * config.ToolDamageRatio.Melee * heavy
 end
 
 -- true bila tembakan meriam ini tidak memakai Cannonball.

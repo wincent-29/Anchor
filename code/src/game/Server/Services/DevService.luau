@@ -685,6 +685,11 @@ local HANDLERS: { [string]: ActionServer.Handler } = {
 		end
 		return false, "NoSea"
 	end,
+	-- value = true: state & skor otak kelompok tampil di atas kepala NPC.
+	SquadStates = function(_, shown)
+		Workspace:SetAttribute("DevSquadStates", shown == true)
+		return true, nil
+	end,
 	-- value = true: musuh diam (tidak mengejar & menyerang).
 	FreezeEnemies = function(_, frozen)
 		Workspace:SetAttribute("DevEnemiesFrozen", frozen == true)

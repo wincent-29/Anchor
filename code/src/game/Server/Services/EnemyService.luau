@@ -1,5 +1,6 @@
 --!strict
--- EnemyService: musuh darat (jenisnya di EnemiesConfig.Land). Satu loop untuk semua musuh; keputusan AI ada di Enemies/LandBrain.
+-- EnemyService: musuh darat (jenisnya di EnemiesConfig.Land). Satu loop untuk semua musuh; keputusan AI ada di Enemies/LandBrain,
+-- cara bertarung bersama (giliran, mundur, menutup teman) di Squad.
 -- API: Spawn(enemyId, cframe, island, options?) -> Model? (cframe = titik di permukaan tanah pulau), Clear(),
 --   Remove(model) (tanpa hadiah), Banish(model) (sama, tetapi larut seperti saat kalah), sinyal Died (DeathInfo),
 --   ClearAbove(layer) (hapus musuh di layer yang lebih jauh dari itu).
@@ -21,6 +22,7 @@ local Knock = require(script.Parent.Parent.Enemies.Knock)
 local LandBrain = require(script.Parent.Parent.Enemies.LandBrain)
 local Route = require(script.Parent.Parent.Enemies.Route)
 local Targets = require(script.Parent.Parent.Enemies.Targets)
+local Squad = require(script.Parent.Parent.Squad)
 local Surface = require(script.Parent.Parent.World.Surface)
 local CombatService = require(script.Parent.CombatService)
 local ContainerService = require(script.Parent.ContainerService)
@@ -52,6 +54,7 @@ local random = Random.new()
 local enemies: { [Model]: LandBrain.Enemy } = {}
 local pending: { Pending } = {}
 local accumulator = 0
+local squad = Squad.new(Config.Squad.Modes.Easy.StrikeGap)
 
 local function groundOf(island: Model): BasePart?
 	local ground = island.PrimaryPart or island:FindFirstChild("Ground")
@@ -153,9 +156,12 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model, opti
 		Health = maxHealth,
 		MaxHealth = maxHealth,
 		Dead = false,
+		Mind = Squad.member(model),
+		Options = {},
 		Target = nil,
 		Returning = false,
 		AttackStart = nil,
+		Windup = definition.AttackWindup,
 		NextAttack = 0,
 		WanderUntil = 0,
 		WanderPoint = nil,
@@ -197,7 +203,9 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model, opti
 			local dealt = math.min(amount, enemy.Health)
 			enemy.Health -= dealt
 			model:SetAttribute("Health", enemy.Health)
-			enemy.AlertUntil = os.clock() + LandSpawn.AlertSeconds
+			local now = os.clock()
+			enemy.AlertUntil = now + LandSpawn.AlertSeconds
+			Squad.hit(enemy.Mind, dealt / enemy.MaxHealth, hit.Attacker or hit.Source, now)
 			if enemy.Health <= 0 then
 				die(enemy, hit)
 				return true, dealt
@@ -280,9 +288,50 @@ local function processRespawns(list: { LandBrain.Candidate }, now: number)
 	end
 end
 
+-- Melihat sekeliling, lalu otak kelompok membagi sasaran & peran.
+local function coordinate(active: { LandBrain.Enemy }, list: { LandBrain.Candidate }, now: number)
+	local mode = Config.Squad.Modes[GameSessionService:GetMode() or "Easy"] or Config.Squad.Modes.Easy
+	squad:SetStrikeGap(mode.StrikeGap)
+	local foes: { [Instance]: Squad.Foe } = {}
+	for _, candidate in list do
+		if not candidate.Bait then
+			local root = candidate.Root
+			foes[candidate.Key] = {
+				Key = candidate.Key,
+				Position = root.Position,
+				Look = root.CFrame.LookVector,
+				Limit = mode.Attackers,
+			}
+		end
+	end
+	local entries: { Squad.Entry } = {}
+	for _, enemy in active do
+		local options = LandBrain.sense(enemy, list, now)
+		if #options == 0 or options[1].Key == enemy.Prey then
+			Squad.leave(enemy.Mind)
+			continue
+		end
+		local reachable: { Squad.Foe } = {}
+		for _, candidate in options do
+			table.insert(reachable, foes[candidate.Key])
+		end
+		table.insert(entries, {
+			Member = enemy.Mind,
+			Position = enemy.Root.Position,
+			Foes = reachable,
+			Allows = function(point)
+				return LandBrain.allows(enemy, point)
+			end,
+			Ground = enemy.Ground,
+		})
+	end
+	squad:Step(entries, now)
+end
+
 local function think()
 	local now = os.clock()
 	local list = Targets.list()
+	local active: { LandBrain.Enemy } = {}
 	local frozen = Workspace:GetAttribute("DevEnemiesFrozen") == true
 	for model, enemy in enemies do
 		if not model.Parent or not enemy.Root.Parent then
@@ -291,8 +340,12 @@ local function think()
 		elseif frozen or nearestDistance(list, enemy.Root.Position) > LandSpawn.ActiveDistance then
 			LandBrain.sleep(enemy)
 		else
-			Safe.call("Enemy", LandBrain.think, enemy, list, now)
+			table.insert(active, enemy)
 		end
+	end
+	Safe.call("Enemy", coordinate, active, list, now)
+	for _, enemy in active do
+		Safe.call("Enemy", LandBrain.think, enemy, squad, now)
 	end
 	Safe.call("Enemy", processRespawns, list, now)
 end

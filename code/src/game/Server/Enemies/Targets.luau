@@ -12,7 +12,7 @@ export type Candidate = {
 	Root: BasePart,
 	Humanoid: Humanoid?, -- kosong = benda (mis. monolith yang harus dijaga)
 	Bait: boolean?, -- hanya diserang musuh yang dimunculkan dengan opsi Prey = Key ini
-	Damage: (amount: number) -> (),
+	Damage: (amount: number, attacker: Model?) -> (),
 }
 
 local Targets = {}

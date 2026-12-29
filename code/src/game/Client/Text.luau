@@ -208,6 +208,11 @@ return {
 			Failed = "They couldn't hear you. Try again.",
 		} :: { [string]: string },
 	},
+	-- Ucapan taktik saat bertarung bersama.
+	Squad = {
+		Say = { Switch = "Switch!", GotIt = "I got you!", Cover = "Get behind me!" } :: { [string]: string },
+		Signs = { Switch = "!?", GotIt = "!", Cover = "!!" } :: { [string]: string },
+	},
 	Quest = {
 		Step = "Step %d/%d",
 		Progress = "%d/%d",

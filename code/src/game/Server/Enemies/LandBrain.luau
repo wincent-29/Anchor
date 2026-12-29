@@ -1,8 +1,9 @@
 --!strict
 -- LandBrain: keputusan & gerak satu musuh darat (dipanggil EnemyService tiap ThinkInterval).
 -- Sasaran = pemain & kru AI (Enemies/Targets).
--- Alur: berkeliaran dekat titik asal -> sasaran di pulau yang sama dalam DetectRange -> kejar -> ancang-ancang
--- (Attribute Model "Attacking") -> pukul bila pemain masih dalam jangkauan -> cooldown. Pulang bila lewat LeashRange.
+-- Alur: berkeliaran dekat titik asal -> sasaran di pulau yang sama dalam DetectRange (sense) -> otak kelompok (Squad)
+-- memilih sasaran & state -> maju memukul, mengitari, mundur, atau menutup teman (think). Pulang bila lewat LeashRange.
+-- Pukulan: ancang-ancang (Attribute Model "Windup" lalu "Attacking") -> kena bila sasaran masih dalam jangkauan -> cooldown.
 -- Di medan bertingkat (enemy.Route terisi) musuh mengejar & pulang lewat jalur Enemies/Route.
 -- Di Fortress (enemy.Siege) musuh menyerbu: tanpa batas jarak pulang, dan menghancurkan gerbang tertutup yang menghalangi (Enemies/Barriers). Tanpa sasaran, ia menjebol gerbang terdekat.
 -- Semua tujuan gerak dijepit di dalam Part "Ground" pulau dikurangi EdgeMargin (tidak jatuh ke laut).
@@ -13,12 +14,16 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local EnemiesTypes = require(ReplicatedStorage.Shared.Config.EnemiesConfig)
 local Flat = require(ReplicatedStorage.Shared.Utils.Flat)
 
+local Squad = require(script.Parent.Parent.Squad)
+local Facing = require(script.Parent.Parent.Squad.Facing)
 local Barriers = require(script.Parent.Barriers)
 local Knock = require(script.Parent.Knock)
 local Route = require(script.Parent.Route)
 local Targets = require(script.Parent.Targets)
 
 local LandSpawn = Config.Enemies.LandSpawn
+local SquadConfig = Config.Squad
+local GOAL_REACH = 1.5 -- sedekat ini dari tempat berdirinya = sampai (studs)
 
 local random = Random.new()
 
@@ -39,9 +44,12 @@ export type Enemy = {
 	Health: number,
 	MaxHealth: number,
 	Dead: boolean,
+	Mind: Squad.Member, -- diisi otak kelompok
+	Options: { Candidate }, -- yang boleh dikejar, hasil sense terakhir
 	Target: Instance?, -- Candidate.Key
 	Returning: boolean,
 	AttackStart: number?,
+	Windup: number, -- lama ancang-ancang ayunan yang sedang berjalan
 	NextAttack: number,
 	WanderUntil: number,
 	WanderPoint: Vector3?,
@@ -114,7 +122,15 @@ local function setAttacking(enemy: Enemy, value: boolean)
 	enemy.Model:SetAttribute("Attacking", value)
 	if not value then
 		enemy.AttackStart = nil
+		enemy.Mind.Busy = false
 	end
+end
+
+local function startSwing(enemy: Enemy, windup: number, now: number)
+	enemy.AttackStart = now
+	enemy.Windup = windup
+	enemy.Model:SetAttribute("Windup", windup)
+	enemy.Model:SetAttribute("Attacking", true)
 end
 
 function LandBrain.stop(enemy: Enemy)
@@ -129,6 +145,9 @@ function LandBrain.sleep(enemy: Enemy)
 	end
 	enemy.Asleep = true
 	enemy.Target = nil
+	enemy.Options = {}
+	Squad.leave(enemy.Mind)
+	Facing.release(enemy.Root, enemy.Humanoid)
 	setAttacking(enemy, false)
 	LandBrain.stop(enemy)
 end
@@ -186,56 +205,83 @@ local function resetToHome(enemy: Enemy)
 	setAttacking(enemy, false)
 end
 
-local function pickTarget(enemy: Enemy, candidates: { Candidate }, now: number): Candidate?
-	local definition = enemy.Definition
-	local sieging = enemy.Siege
-	local detectRange = if sieging or enemy.Hunt or now < enemy.AlertUntil then math.huge else definition.DetectRange
-	local position = enemy.Root.Position
+-- Yang diincar lebih dulu (benda misi), selama belum ada yang menyerang musuh ini.
+local function findPrey(enemy: Enemy, candidates: { Candidate }, now: number): Candidate?
 	if enemy.Prey and now < enemy.AlertUntil then
 		enemy.Prey = nil -- diserang: beralih ke penyerangnya
 	end
+	local prey: Candidate?, preyDistance = nil, math.huge
 	if enemy.Prey then
-		local prey: Candidate?, preyDistance = nil, math.huge
 		for _, candidate in candidates do
-			local distance = flatDistance(candidate.Root.Position, position)
+			local distance = flatDistance(candidate.Root.Position, enemy.Root.Position)
 			if candidate.Key == enemy.Prey and distance < preyDistance then
 				prey, preyDistance = candidate, distance
 			end
 		end
-		if prey then
-			return prey
-		end
 	end
-	local keep: Candidate? = nil
-	local best: Candidate? = nil
-	local bestDistance = detectRange
-	-- Yang memakai jalur bisa harus memutar menjauh dulu: sasaran lamanya hanya dilepas lewat LeashRange.
+	return prey
+end
+
+-- Semua yang boleh dikejar musuh ini sekarang. Benda misi (Prey) selalu sendirian di daftar.
+-- Kosong = pulang, jatuh, atau tidak melihat siapa pun.
+function LandBrain.sense(enemy: Enemy, candidates: { Candidate }, now: number): { Candidate }
+	local options: { Candidate } = {}
+	enemy.Options = options
+	local position = enemy.Root.Position
+	local free = enemy.Siege or enemy.Hunt
+	if enemy.Returning or (not free and flatDistance(position, enemy.Home) > leashOf(enemy)) then
+		return options
+	end
+	local prey = findPrey(enemy, candidates, now)
+	if prey then
+		table.insert(options, prey)
+		return options
+	end
+	local alert = now < enemy.AlertUntil
+	local detectRange = if free or alert then math.huge else enemy.Definition.DetectRange
 	for _, candidate in candidates do
 		if candidate.Bait then
 			continue
 		end
-		local distance = flatDistance(candidate.Root.Position, position)
+		local point = candidate.Root.Position
+		local distance = flatDistance(point, position)
+		-- Sasaran lama dilepas lebih jauh; yang memakai jalur bisa harus memutar menjauh dulu, jadi hanya lewat LeashRange.
+		local kept = candidate.Key == enemy.Target
+		local range = if not kept
+			then detectRange
+			elseif enemy.Route then math.huge
+			else detectRange * LandSpawn.LeashKeepRatio
+		local level = kept or enemy.Hunt or alert or math.abs(point.Y - position.Y) <= enemy.SightHeight
 		if
-			distance
-				<= (if enemy.Route and candidate.Key == enemy.Target
-					then math.huge
-					else detectRange * LandSpawn.LeashKeepRatio)
-			and (sieging or enemy.Hunt or flatDistance(candidate.Root.Position, enemy.Home) <= leashOf(enemy))
+			distance <= range
+			and level
+			and (free or flatDistance(point, enemy.Home) <= leashOf(enemy))
 			and onIsland(enemy, candidate)
 		then
-			if candidate.Key == enemy.Target then
-				keep = candidate
-			end
-			local level = math.abs(candidate.Root.Position.Y - position.Y) <= enemy.SightHeight
-				or enemy.Hunt
-				or now < enemy.AlertUntil
-			if level and distance <= bestDistance then
-				best = candidate
-				bestDistance = distance
-			end
+			table.insert(options, candidate)
 		end
 	end
-	return keep or best
+	return options
+end
+
+-- Tempat berdiri yang tidak membuatnya langsung pulang.
+function LandBrain.allows(enemy: Enemy, point: Vector3): boolean
+	return enemy.Siege or enemy.Hunt or flatDistance(point, enemy.Home) < leashOf(enemy) - LandSpawn.EdgeMargin
+end
+
+-- Sasaran pilihan otak kelompok, atau benda misi.
+local function chosenTarget(enemy: Enemy): Candidate?
+	local options = enemy.Options
+	local foe = enemy.Mind.Target
+	if not foe then
+		return if enemy.Prey then options[1] else nil
+	end
+	for _, candidate in options do
+		if candidate.Key == foe.Key then
+			return candidate
+		end
+	end
+	return nil
 end
 
 local function wander(enemy: Enemy, now: number)
@@ -265,7 +311,7 @@ local function wander(enemy: Enemy, now: number)
 	end
 end
 
-type Strike = { Position: Vector3, Damage: (amount: number) -> () }
+type Strike = { Position: Vector3, Damage: (amount: number, attacker: Model?) -> (), Barrier: boolean }
 
 -- Yang bisa dipukul sekarang: gerbang tertutup di depan, atau sasaran dalam jangkauan.
 local function findStrike(enemy: Enemy, target: Candidate?, heading: Vector3?, reach: number): Strike?
@@ -273,20 +319,47 @@ local function findStrike(enemy: Enemy, target: Candidate?, heading: Vector3?, r
 	if enemy.Siege and heading then
 		local barrier = Barriers.ahead(position, heading, reach)
 		if barrier then
-			return { Position = barrier.Part.Position, Damage = barrier.Damage }
+			return { Position = barrier.Part.Position, Damage = barrier.Damage, Barrier = true }
 		end
 	end
 	if target then
 		local point = target.Root.Position
 		if flatDistance(point, position) <= reach and math.abs(point.Y - position.Y) <= LandSpawn.AttackHeight then
-			return { Position = point, Damage = target.Damage }
+			return { Position = point, Damage = target.Damage, Barrier = false }
 		end
 	end
 	return nil
 end
 
--- Satu keputusan AI.
-function LandBrain.think(enemy: Enemy, candidates: { Candidate }, now: number)
+-- Mengitari, mundur, atau menutup teman sambil tetap menghadap sasaran. false = masih jauh: mendekat dulu.
+local function holdPlace(enemy: Enemy, target: Candidate, now: number): boolean
+	local mind = enemy.Mind
+	local position, point = enemy.Root.Position, target.Root.Position
+	if
+		mind.State ~= "Recover"
+		and (
+			flatDistance(point, position) > SquadConfig.NearRange
+			or math.abs(point.Y - position.Y) > LandSpawn.AttackHeight
+		)
+	then
+		return false
+	end
+	Facing.toward(enemy.Root, enemy.Humanoid, point)
+	local goal = mind.Goal
+	if goal and flatDistance(goal, position) > GOAL_REACH then
+		local ratio = if mind.State == "Circle"
+			then SquadConfig.Circle.SpeedRatio
+			elseif mind.State == "Recover" then SquadConfig.Recover.SpeedRatio
+			else 1
+		moveTo(enemy, goal, enemy.Definition.WalkSpeed * ratio, now)
+	elseif enemy.MoveGoal then
+		LandBrain.stop(enemy)
+	end
+	return true
+end
+
+-- Satu keputusan AI. Sebelumnya: LandBrain.sense, lalu squad:Step.
+function LandBrain.think(enemy: Enemy, squad: Squad.Squad, now: number)
 	enemy.Asleep = false
 
 	local definition = enemy.Definition
@@ -316,6 +389,7 @@ function LandBrain.think(enemy: Enemy, candidates: { Candidate }, now: number)
 		setAttacking(enemy, false)
 	end
 	if enemy.Returning then
+		Facing.release(root, enemy.Humanoid)
 		if flatDistance(position, enemy.Home) <= 3 then
 			enemy.Returning = false
 			enemy.MoveGoal = nil
@@ -327,7 +401,8 @@ function LandBrain.think(enemy: Enemy, candidates: { Candidate }, now: number)
 		end
 	end
 
-	local target = pickTarget(enemy, candidates, now)
+	local mind = enemy.Mind
+	local target = chosenTarget(enemy)
 	enemy.Target = if target then target.Key else nil
 
 	-- Arah yang dituju: sasaran, atau titik jalur berikutnya di medan bertingkat.
@@ -344,36 +419,47 @@ function LandBrain.think(enemy: Enemy, candidates: { Candidate }, now: number)
 		LandBrain.stop(enemy)
 		if not heading then
 			setAttacking(enemy, false)
-		elseif now - attackStart >= definition.AttackWindup then
+		elseif now - attackStart >= enemy.Windup then
 			local strike = findStrike(enemy, target, heading, definition.AttackRange + LandSpawn.AttackReachBonus)
 			if strike then
-				strike.Damage(definition.Damage)
+				strike.Damage(definition.Damage, enemy.Model)
 			end
 			setAttacking(enemy, false)
+			Squad.finished(mind)
 			enemy.NextAttack = now + definition.AttackCooldown
 		end
 		return
 	end
 
 	if not heading then
+		Facing.release(root, enemy.Humanoid)
 		wander(enemy, now)
 		checkStuck(enemy, now)
 		return
 	end
 
 	local strike = findStrike(enemy, target, heading, definition.AttackRange)
-	if strike then
+	-- Gerbang & benda misi boleh dipukul siapa saja; sasaran hidup hanya oleh pemegang giliran.
+	local free = strike ~= nil and (strike.Barrier or mind.State == "Free")
+	if strike and (free or mind.Token) then
+		mind.InReachAt = now
 		LandBrain.stop(enemy)
-		local look = flat(strike.Position - position)
-		if look.Magnitude > 0.1 then
-			root.CFrame = CFrame.lookAlong(position, look.Unit)
-		end
+		Facing.toward(root, enemy.Humanoid, strike.Position)
 		if now >= enemy.NextAttack then
-			enemy.AttackStart = now
-			enemy.Model:SetAttribute("Attacking", true)
+			local windup = if free
+				then definition.AttackWindup
+				else squad:Strike(mind, position, definition.AttackWindup, now)
+			if windup then
+				startSwing(enemy, windup, now)
+			end
 		end
 		return
 	end
+	if target and mind.State ~= "Free" and mind.State ~= "Attack" and holdPlace(enemy, target, now) then
+		checkStuck(enemy, now)
+		return
+	end
+	Facing.release(root, enemy.Humanoid)
 	moveTo(enemy, heading, definition.WalkSpeed, now)
 	checkStuck(enemy, now)
 end

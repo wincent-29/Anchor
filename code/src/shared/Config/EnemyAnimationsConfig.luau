@@ -17,6 +17,7 @@ return {
 	ChaseRatio = 0.65, -- fraksi WalkSpeed: di atas ini memakai Chase
 	SpeedSmoothing = 10, -- penghalus kecepatan terukur (per dtk)
 	SpeedRange = { Min = 0.6, Max = 1.5 }, -- laju klip jalan
+	BackwardDot = 0.3, -- bergerak sejauh ini ke belakang (kosinus): klip jalannya diputar terbalik
 	Fade = { Move = 0.2, Attack = 0.1, AttackOut = 0.25, Hit = 0.06, Death = 0.12, Rise = 0 },
 	ComboReset = 4, -- dtk tanpa menyerang: kembali ke pukulan pertama
 	StaggerSeconds = 0.35, -- tersentak selama ini atau lebih memakai Stagger, kurang dari itu Hit

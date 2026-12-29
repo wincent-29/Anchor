@@ -16,6 +16,7 @@ export type Kind = "Land" | "Ship"
 export type Hit = {
 	Position: Vector3,
 	Attacker: Player?,
+	Source: Model?, -- NPC yang memukul (kru AI, guard); dibaca otak kelompok musuh
 	ByCrewAi: boolean?, -- serangan kru AI: Gold tetap dibagi, statistik pemain tidak bertambah
 }
 export type Target = {
@@ -31,6 +32,7 @@ export type Target = {
 local CombatService = {}
 
 local targets: { [Model]: Target } = {}
+local playerHits: { [Model]: { [Player]: number } } = {} -- os.clock pukulan terakhir tiap pemain
 
 function CombatService:Register(model: Model, target: Target)
 	targets[model] = target
@@ -38,6 +40,18 @@ end
 
 function CombatService:Unregister(model: Model)
 	targets[model] = nil
+	playerHits[model] = nil
+end
+
+-- Banyaknya pemain yang memukul `model` dalam `seconds` terakhir.
+function CombatService:CountPlayersHitting(model: Model, seconds: number): number
+	local count = 0
+	for _, at in playerHits[model] or {} do
+		if os.clock() - at <= seconds then
+			count += 1
+		end
+	end
+	return count
 end
 
 -- Semua sasaran hidup milik satu tim (mis. filter Include untuk raycast).
@@ -89,6 +103,11 @@ function CombatService:Damage(model: Model, amount: number, hit: Hit): (boolean,
 	local killed, dealt = target.Damage(amount, hit)
 	local attacker = hit.Attacker
 	if attacker then
+		if targets[model] then
+			local hits = playerHits[model] or {}
+			hits[attacker] = os.clock()
+			playerHits[model] = hits
+		end
 		if target.DamageStat then
 			PlayerDataService:IncrementStat(attacker, target.DamageStat, math.ceil(dealt or amount))
 		end

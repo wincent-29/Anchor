@@ -19,12 +19,13 @@ type Rig = {
 	Root: BasePart,
 	Tracks: { [string]: AnimationTrack },
 	Attacks: { string },
-	AttackSpeed: number,
-	Windup: number,
+	HitTime: number, -- dtk klip serangan sampai mengenai
+	Windup: number, -- dtk ancang-ancang (Attribute "Windup"; lebih lama dari belakang)
 	Scale: number, -- ukuran badan terhadap kerangka asal
 	RunFrom: number, -- studs/dtk mulai memakai Chase
 	Gait: string,
 	Speed: number,
+	Direction: number, -- 1 maju, -1 mundur
 	Last: Vector3,
 	Attack: AnimationTrack?,
 	AttackAt: number,
@@ -80,7 +81,9 @@ local function onAttacking(rig: Rig)
 		rig.Combo = if now - rig.AttackAt > Animations.ComboReset then 1 else rig.Combo % #rig.Attacks + 1
 		rig.AttackAt = now
 		local track = rig.Tracks[rig.Attacks[rig.Combo]]
-		track:Play(Fade.Attack, 1, rig.AttackSpeed)
+		local windup = rig.Model:GetAttribute("Windup")
+		rig.Windup = if type(windup) == "number" and windup > 0 then windup else rig.Windup
+		track:Play(Fade.Attack, 1, rig.HitTime / rig.Windup)
 		rig.Attack = track
 	elseif now - rig.AttackAt < rig.Windup * 0.8 then
 		stopAttack(rig) -- batal sebelum mengenai (tersentak / sasaran hilang)
@@ -119,7 +122,12 @@ local function update(dt: number)
 		if gait ~= "Idle" then
 			local natural = (if gait == "Walk" then Animations.WalkClipSpeed else Animations.ChaseClipSpeed) * rig.Scale
 			local range = Animations.SpeedRange
-			rig.Tracks[gait]:AdjustSpeed(math.clamp(speed / natural, range.Min, range.Max))
+			-- Berjalan mundur (menghadap lawan sambil menjauh) = klipnya diputar terbalik.
+			local ahead = if moved.Magnitude > 0 then rig.Root.CFrame.LookVector:Dot(moved.Unit) else 1
+			if math.abs(ahead) > Animations.BackwardDot then
+				rig.Direction = math.sign(ahead)
+			end
+			rig.Tracks[gait]:AdjustSpeed(math.clamp(speed / natural, range.Min, range.Max) * rig.Direction)
 			-- Pukulannya sudah lewat dan badannya berjalan lagi: jangan meluncur dalam pose menyerang.
 			if rig.Attack and model:GetAttribute("Attacking") ~= true then
 				stopAttack(rig)
@@ -159,12 +167,13 @@ function EnemyAnimator.track(model: Instance)
 		Root = root :: BasePart,
 		Tracks = tracks,
 		Attacks = set.Attacks,
-		AttackSpeed = set.HitTime / definition.AttackWindup,
+		HitTime = set.HitTime,
 		Windup = definition.AttackWindup,
 		Scale = (definition.Height or Animations.RigHeight) / Animations.RigHeight,
 		RunFrom = definition.WalkSpeed * Animations.ChaseRatio,
 		Gait = "Idle",
 		Speed = 0,
+		Direction = 1,
 		Last = (root :: BasePart).Position,
 		Attack = nil,
 		AttackAt = 0,

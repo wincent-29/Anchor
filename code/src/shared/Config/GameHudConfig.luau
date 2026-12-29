@@ -101,6 +101,18 @@ return {
 		PromptDistance = 5, -- buka perintah AI di dekat pemain (studs)
 	},
 
+	-- Balon taktik NPC & tampilan uji otaknya (SquadController).
+	Squad = {
+		MaxDistance = 60,
+		SaySeconds = 1.8,
+		BubbleSize = Vector2.new(160, 24),
+		BubbleTextSize = 15,
+		BubbleHeight = 4, -- studs di atas badan
+		Wordless = { Skeleton = true, Drowned = true } :: { [string]: boolean }, -- memakai tanda, bukan kata
+		DebugSize = Vector2.new(190, 36),
+		DebugHeight = 5.5,
+	},
+
 	-- Captain's Wheel. Tahan, geser kiri / kanan, lepas.
 	ShipWheel = {
 		DeadZone = 34, -- geseran (piksel) sebelum sebuah sisi terpilih

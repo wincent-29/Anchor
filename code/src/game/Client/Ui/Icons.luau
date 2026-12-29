@@ -22,7 +22,7 @@ local IMAGES: { [string]: string } = {
 	Cutlass = asset("129966655918172"),
 	Blunderbuss = asset("117242366218039"),
 	BoardingAxe = asset("134407584863611"),
-	BoardingPike = asset("136149926119939"),
+	BoardingPike = asset("100721608785147"),
 	CaptainsGreatsword = asset("78662056030399"),
 	DualDagger = asset("100514554844472"),
 	-- Peran kru AI (AICrewConfig.Roles)
@@ -48,7 +48,7 @@ local AURAS: { [string]: string } = {
 	Cutlass = asset("119448545542182"),
 	Blunderbuss = asset("70805866188512"),
 	BoardingAxe = asset("77953165177366"),
-	BoardingPike = asset("130034314368521"),
+	BoardingPike = asset("132842791983391"),
 	CaptainsGreatsword = asset("101640964676460"),
 	DualDagger = asset("74192832939738"),
 }

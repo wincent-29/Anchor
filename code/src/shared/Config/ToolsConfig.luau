@@ -136,7 +136,6 @@ local WEAPONS: { [string]: Weapon } = {
 		DisplayName = "Boarding Pike",
 		Kind = "BoardingPike",
 		Archetype = "Spear",
-		OwnCombo = true, -- satu tusukan diulang (keputusan user 2026-12-23)
 		BaseTier = 1,
 		UseCooldown = Weapons.BoardingPike.NpcCooldown,
 		Moves = "BoardingPike",

@@ -1,6 +1,7 @@
 --!strict
--- Suara & efek Boarding Pike. Tusukan: jejak tipis netral. Charge Forth: debu langkah, garis angin, jejak lebar, lampu
--- di ujung tombak, lalu hantaman. Kontrak: MoveEffectController; angka & suara: Config.Moves.BoardingPike.Effects.
+-- Suara & efek Boarding Pike. Tusukan: selubung angin + cincin di ujung (Vfx/ThrustWind). Sapuan: sabit dua lapis.
+-- Charge Forth: selubung besar, debu tebal di belakang, lampu di ujung tombak, lalu hentakan + gelombang kejut.
+-- Kontrak: MoveEffectController; angka & suara: Config.Moves.BoardingPike.Effects.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -8,11 +9,17 @@ local TweenService = game:GetService("TweenService")
 local CameraKick = require(script.Parent.Parent.Vfx.CameraKick)
 local Fx = require(script.Parent.Parent.Vfx.Fx)
 local LightPool = require(script.Parent.Parent.Vfx.LightPool)
+local Shockwave = require(script.Parent.Parent.Vfx.Shockwave)
 local SpatialAudio = require(script.Parent.Parent.SpatialAudio)
-local Set = (require(ReplicatedStorage.Shared.Config).Moves :: any).BoardingPike
+local ThrustWind = require(script.Parent.Parent.Vfx.ThrustWind)
+local Config = require(ReplicatedStorage.Shared.Config)
+
+local Set = (Config.Moves :: any).BoardingPike
+local VfxConfig = Config.Vfx
 
 local E = Set.Effects
-local At = E.At
+local Times = E.Times
+local HEAVY_MOVE = "LongThrust"
 local UP = Vector3.yAxis
 
 local function pick(list: { any }): any
@@ -37,35 +44,74 @@ local function dust(context: any, position: Vector3, info: any)
 	Fx.dust(position, info.Count, info.Speed, info.Size, context.Calm, { context.Character })
 end
 
-local function dropTrail(context: any)
-	local trail = context.Data.Trail
-	if trail then
-		context.Data.Trail = nil
+local function wake(context: any, name: string)
+	local direction = context.State.Direction
+	ThrustWind.wake(
+		context.Root.Position,
+		(UP * 0.35 - direction).Unit,
+		E.Wakes[name],
+		context.Calm,
+		{ context.Character }
+	)
+end
+
+-- Arah mata tombak saat ini.
+local function aim(context: any): Vector3
+	local part = blade(context)
+	return if part then part.CFrame.LookVector else context.State.Direction
+end
+
+local function burst(context: any, name: string)
+	ThrustWind.burst(tip(context), aim(context), E.Bursts[name], context.Calm)
+end
+
+-- Jejak & selubung angin di mata tombak berhenti, sisanya memudar sendiri.
+local function calmBlade(context: any)
+	local data = context.Data
+	if data.Sheath then
+		data.Sheath.stop()
+		data.Sheath = nil
+	end
+	local trails: { Trail } = data.Trails or {}
+	data.Trails = nil
+	for _, trail in trails do
 		trail.Enabled = false
 		task.delay(trail.Lifetime, function()
-			for _, item in { trail.Attachment0, trail.Attachment1, trail } do
+			for _, item in { trail.Attachment0, trail.Attachment1, trail } :: { any } do
 				item:Destroy()
 			end
 		end)
 	end
 end
 
-local function startTrail(context: any, info: any, color: Color3)
-	dropTrail(context)
+local function stirBlade(context: any, name: string)
+	calmBlade(context)
 	local part = blade(context)
 	if not part then
 		return
 	end
-	local trail = Fx.trail(part, {
-		Color = ColorSequence.new(E.Steel, color),
-		Transparency = NumberSequence.new(math.min(info.Transparency + (if context.Calm then 0.3 else 0), 1), 1),
-		Lifetime = info.Lifetime,
-		WidthScale = NumberSequence.new(1, 0.2),
-	}, 1);
-	(trail.Attachment0 :: Attachment).Position = Vector3.new(info.HalfWidth, 0, 0);
-	(trail.Attachment1 :: Attachment).Position = Vector3.new(-info.HalfWidth, 0, 0)
-	trail.Enabled = true
-	context.Data.Trail = trail
+	local trails = {}
+	for _, info in E.Trails[name] do
+		local faint = if context.Calm then VfxConfig.Others.Transparency else 0
+		local trail = Fx.trail(part, {
+			Color = ColorSequence.new(E.Steel, info.Color),
+			Transparency = NumberSequence.new(math.min(info.Transparency + faint, 1), 1),
+			Lifetime = info.Lifetime,
+			LightEmission = 0.15,
+			WidthScale = NumberSequence.new(1, 0.2),
+		}, info.Portion or 1)
+		if info.Side then
+			(trail.Attachment0 :: Attachment).Position = Vector3.new(info.Side, 0, 0);
+			(trail.Attachment1 :: Attachment).Position = Vector3.new(-info.Side, 0, 0)
+		end
+		trail.Enabled = true
+		table.insert(trails, trail)
+	end
+	context.Data.Trails = trails
+	local sheath = E.Sheaths[name]
+	if sheath then
+		context.Data.Sheath = ThrustWind.sheath(part, sheath, context.Calm)
+	end
 end
 
 local function stopRush(context: any)
@@ -82,7 +128,7 @@ end
 local function stopRun(context: any)
 	context.Data.Running = false
 	stopRush(context)
-	dropTrail(context)
+	calmBlade(context)
 	if context.Data.Lamp then
 		context.Data.Lamp.stop()
 		context.Data.Lamp = nil
@@ -97,32 +143,16 @@ local function launch(context: any)
 	local player = SpatialAudio.sound(E.Rush, SpatialAudio.speaker(anchor, E.SoundRange))
 	SpatialAudio.play(player, 0) -- nada tetap: langkahnya harus jatuh bersama kaki
 	data.Rush = { Player = player, Anchor = anchor }
-	data.Running, data.NextStep, data.NextStreak = true, os.clock() + E.StepDust.Every, 0
-	dust(context, context.Root.Position, E.LaunchDust)
-	startTrail(context, E.RunTrail, E.Warm)
+	data.Running, data.NextWake, data.NextRing, data.NextStreak = true, 0, os.clock() + E.RingEvery, 0
+	wake(context, "Launch")
+	burst(context, "Launch")
+	stirBlade(context, "Charge")
 	local level = if context.Calm then E.RunLight.Level - 1 else E.RunLight.Level
 	data.Lamp = LightPool.hold(tip(context) + UP * E.RunLight.Lift, level, E.Warm)
 	data.Lamp.level(E.RunLight.Strength)
 	if not context.Calm then
 		CameraKick.fov(E.Fov.Degrees, E.Fov.Seconds)
 	end
-end
-
-local function streak(context: any)
-	local direction = context.State.Direction
-	Fx.burst(CFrame.lookAlong(tip(context), -direction), E.Streak.Count, {
-		Texture = Fx.Spark,
-		Color = ColorSequence.new(E.Steel, E.Warm),
-		Size = NumberSequence.new(0.35, 0),
-		Squash = NumberSequence.new(2),
-		Transparency = NumberSequence.new(0.45, 1),
-		Orientation = Enum.ParticleOrientation.VelocityParallel,
-		Lifetime = NumberRange.new(0.12, 0.22),
-		Speed = NumberRange.new(E.Streak.Speed * 0.6, E.Streak.Speed),
-		SpreadAngle = Vector2.new(E.Streak.Spread, E.Streak.Spread),
-		LightEmission = 0.2,
-		LightInfluence = 0,
-	}, context.Calm)
 end
 
 local function shake(context: any, studs: number)
@@ -148,53 +178,79 @@ for _, list in { E.Thrust, E.Hit } do
 	end
 end
 
+-- Pukulan biasa: desiran, jejak & angin menyala, semburan di ujung (tusukan saja), lalu padam.
+local function strike(name: string): { any }
+	local at = Times[name]
+	local cues: { any } = {
+		{
+			At = at.Sound,
+			Run = function(context: any)
+				sound(context.Root.Position, pick(E.Thrust))
+			end,
+		},
+		{
+			At = at.On,
+			Run = function(context: any)
+				stirBlade(context, name)
+			end,
+		},
+	}
+	if at.Burst then
+		table.insert(cues, {
+			At = at.Burst,
+			Run = function(context: any)
+				burst(context, name)
+				if name == HEAVY_MOVE then
+					wake(context, "Step")
+					shake(context, E.Shake.LongThrust)
+				end
+			end,
+		})
+	end
+	table.insert(cues, { At = at.Off, Run = calmBlade })
+	return cues
+end
+
+local charge = Times.Charge
+
 return {
 	Assets = Assets,
+	Images = ThrustWind.Images,
 
 	Cues = {
-		Thrust = {
-			{
-				At = At.ThrustSound,
-				Run = function(context: any)
-					sound(context.Root.Position, pick(E.Thrust))
-				end,
-			},
-			{
-				At = At.ThrustTrailOn,
-				Run = function(context: any)
-					startTrail(context, E.ThrustTrail, E.Steel)
-				end,
-			},
-			{
-				At = At.ThrustDust,
-				Run = function(context: any)
-					dust(context, context.Root.Position + context.State.Direction * 1.5, E.SmallDust)
-				end,
-			},
-			{ At = At.ThrustTrailOff, Run = dropTrail },
-		},
+		Thrust = strike("Thrust"),
+		Sweep = strike("Sweep"),
+		LongThrust = strike("LongThrust"),
 		ChargeForth = {
 			{
-				At = At.Brace,
+				At = charge.Brace,
 				Run = function(context: any)
 					dust(context, context.Root.Position, E.SmallDust)
 				end,
 			},
-			{ At = At.Run, Run = launch },
+			{ At = charge.Run, Run = launch },
 			{
-				At = At.ShoveSound,
+				At = charge.ShoveSound,
 				Run = function(context: any)
 					sound(tip(context), pick(E.Thrust))
 				end,
 			},
-			{ At = At.Shove, Run = stopRush },
-			{ At = At.ShoveEnd, Run = stopRun },
 			{
-				At = At.Brake,
+				At = charge.Shove,
 				Run = function(context: any)
-					dust(context, context.Root.Position + context.State.Direction * 1.5, E.BrakeDust)
+					stopRush(context)
+					burst(context, "Shove")
+					local at = context.Root.Position + context.State.Direction * E.Shockwave.Ahead
+					Shockwave.play(at, E.Shockwave.Radius, context.Calm, { context.Character })
 				end,
 			},
+			{
+				At = charge.Brake,
+				Run = function(context: any)
+					wake(context, "Brake")
+				end,
+			},
+			{ At = charge.ShoveEnd, Run = stopRun },
 		},
 	},
 
@@ -207,13 +263,17 @@ return {
 		if data.Lamp then
 			data.Lamp.move(tip(context) + UP * E.RunLight.Lift)
 		end
-		if now >= data.NextStep then
-			data.NextStep = now + E.StepDust.Every
-			dust(context, context.Root.Position, E.StepDust)
+		if now >= data.NextWake then
+			data.NextWake = now + E.WakeEvery
+			wake(context, "Run")
+		end
+		if now >= data.NextRing then
+			data.NextRing = now + E.RingEvery
+			burst(context, "Run")
 		end
 		if now >= data.NextStreak then
-			data.NextStreak = now + E.Streak.Every
-			streak(context)
+			data.NextStreak = now + E.StreakEvery
+			ThrustWind.burst(tip(context), -context.State.Direction, E.RunStreaks, context.Calm)
 		end
 	end,
 
@@ -226,14 +286,19 @@ return {
 			impact(context, position, E.Sparks.Wall)
 			dust(context, position, E.WallDust)
 			shake(context, E.Shake.Wall)
-		elseif data.MoveId == "ChargeForth" and data.HitIndex == Set.Extra.ShoveHit then
+		elseif data.MoveId == Set.Skill.Move and data.HitIndex == Set.Extra.ShoveHit then
 			sound(position, E.Shove)
 			impact(context, position, E.Sparks.Shove)
 			shake(context, E.Shake.Shove)
 		else
 			sound(position, pick(E.Hit))
-			local count = if data.MoveId == "Thrust" then E.Sparks.Thrust else E.Sparks.Carry
+			local sparks = E.Sparks
+			local count = if data.MoveId == Set.Skill.Move
+				then sparks.Carry
+				elseif data.MoveId == HEAVY_MOVE then sparks.Heavy
+				else sparks.Basic
 			Fx.sparks(position, -context.State.Direction, count, context.Calm)
+			ThrustWind.burst(position, context.State.Direction, E.HitRing, context.Calm)
 		end
 	end,
 }

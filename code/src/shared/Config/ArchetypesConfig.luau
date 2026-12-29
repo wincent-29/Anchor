@@ -15,7 +15,7 @@ export type Archetype = {
 local archetypes: { [string]: Archetype } = {
 	Blade = { DisplayName = "Blade", Kind = "Melee", Hands = 1, Swings = { "RightToLeft", "LeftToRight", "Up" } },
 	Heavy = { DisplayName = "Heavy", Kind = "Melee", Hands = 2, Swings = { "RightToLeft", "LeftToRight", "Down" } },
-	Spear = { DisplayName = "Spear", Kind = "Melee", Hands = 2, Swings = { "Thrust", "LeftToRight", "Thrust" } },
+	Spear = { DisplayName = "Spear", Kind = "Melee", Hands = 2, Swings = { "Thrust", "RightToLeft", "Thrust" } },
 	TwinBlades = {
 		DisplayName = "Twin Blades",
 		Kind = "Melee",

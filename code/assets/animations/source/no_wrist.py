@@ -149,7 +149,7 @@ def write(name, d, src, F=None, file=None, only=None):
         n = json.load(open(path)); n.update({k: v for k, v in d.items() if k not in n}); n['locked'] = True; put(path, json.dumps(n))
 LIVE = {t: v for t, v in dict(
     Cutlass=('Idle', 'Walk', 'Sprint', 'Slash1', 'Slash2', 'Slash3', 'Lunge'), Flintlock=('Idle', 'Aim', 'AimWalk', 'Walk', 'Sprint', 'Shoot_v1', 'RicochetShot_v1'), DualDagger=('Idle', 'Walk', 'Sprint', 'SlashR_v7', 'SlashL_v7', 'CrosscutVault_v7', 'Pounce_v7'),
-    BoardingAxe=('Idle', 'Walk', 'Sprint', 'Swing1', 'Swing2', 'Swing3', 'CleaveDown'), BoardingPike=('Idle', 'Walk', 'Sprint', 'Thrust_v6', 'Charge_v6'), CaptainsGreatsword=('Idle', 'Walk', 'Sprint', 'Slash_v8', 'Slash2_v8', 'Slash3_v9', 'Leap_v9', 'Sweep_v9'),
+    BoardingAxe=('Idle', 'Walk', 'Sprint', 'Swing1', 'Swing2', 'Swing3', 'CleaveDown'), BoardingPike=('Idle', 'Walk', 'Sprint', 'Thrust1', 'Sweep', 'Thrust2', 'Charge'), CaptainsGreatsword=('Idle', 'Walk', 'Sprint', 'Slash_v8', 'Slash2_v8', 'Slash3_v9', 'Leap_v9', 'Sweep_v9'),
     Blunderbuss=('Idle', 'Walk', 'Sprint', 'Shoot_v6', 'PowderKick_v6'), Bare=('Walk', 'Sprint')).items()}
 def same(F, G, side='RightHand'):   # bingkai G yang senjatanya persis di tempat yang sama terhadap dada -> (selisih, nomor)
     a, b = local(F, side); c, e = local(G, side); m = np.linalg.norm(c - a[0], axis=(1, 2)) + np.linalg.norm(e - b[0], axis=1); i = int(m.argmin()); return float(m[i]), i

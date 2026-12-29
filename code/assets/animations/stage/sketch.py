@@ -32,7 +32,12 @@ def sheet(d,cams,out,step=3,a=0,b=9999,cols=9,w=300,h=230,travel=None):
                 M=np.array(M); col=(190,150,125) if m=='Head' or 'Hand' in m else (70,70,85) if 'Foot' in m else ((110,125,175) if 'Right' in m else (95,105,140)) if 'Leg' in m or m=='LowerTorso' else (235,200,190) if 'RightU' in m or 'RightL' in m else (190,215,240) if 'Left' in m else (205,205,212)
                 box(M,np.zeros(3),np.array(S[m])/2,col)
                 if m=='RightHand' or (m=='LeftHand' and tool_of(str(d.get('name',''))) in PAIRED):
-                    c0=np.array([0,-.158,0]); e=(255,240,120) if m[0]=='R' else (120,255,230)
+                    G=f['W'].get('Weapon' if m[0]=='R' else 'WeaponLeft')   # senjata bersendi sendiri: arahnya bukan arah tangan
+                    if G is not None: M=np.array(G)
+                    if str(d.get('name','')).startswith('BoardingPike'):
+                        for z0,z1 in ((1.5,0),(0,-1.5),(-1.5,-3.5),(-3.5,-5.9)): box(M,np.array([0,0,(z0+z1)/2]),np.array([.1,.1,(z0-z1)/2]),(150,100,40))
+                        box(M,np.array([0,0,-6.9]),np.array([.2,.05,1]),(255,240,120)); continue
+                    c0=np.array([0,-.158 if G is None else 0,0]); e=(255,240,120) if m[0]=='R' else (120,255,230)
                     for z0,z1 in ((-.75,-1.4),(-1.4,-2),(-2,-2.7),(-2.7,-3.3)): box(M,c0+[0,0,(z0+z1)/2],np.array([.04,.13,(z0-z1)/2]),e)
                     box(M,c0+[0,0,-.68],np.array([.08,.55,.06]),(150,100,40)); box(M,c0+[0,0,.35],np.array([.08,.08,.8]),(150,100,40))
                 if m=='Head': box(M,np.array([0,.1,-.6]),np.array([.3,.1,.02]),(30,30,35))

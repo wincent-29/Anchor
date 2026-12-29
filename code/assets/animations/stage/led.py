@@ -9,11 +9,12 @@ half = lambda n: np.array((S[n][0], S[n][2], S[n][1])) / 2   # sumbu Blender: ka
 A3 = lambda m: np.array(m)[:3, :3]; T3 = lambda m: np.array(m)[:3, 3]
 from arm_solve import inside, box, fold, arm, PTS, A1, B1, OFF
 class Led:
-    def __init__(self, rig, end, limit=.45, ground=.08, margin=0):   # margin = jarak tambahan senjata ke dada (dada avatar lebih tebal daripada boneka)
+    def __init__(self, rig, end, limit=.45, ground=.08, margin=0, span=None):   # span = (terkecil, terbesar) jarak tangan kiri, negatif = DI DEPAN tangan kanan (tombak); margin = jarak tambahan senjata ke dada (dada avatar lebih tebal daripada boneka)
         self.r = rig; self.margin = margin; self.end = end; self.limit = limit; self.ground = ground; B = rig.o.data.bones; g = lambda a, b: np.array(B[a].matrix_local.inverted() @ B[b].matrix_local); self.wR, self.wL = g('WEAPON', 'HAND_R'), g('WEAPON', 'HAND_L')
         hand = rig.pb['WEAPON'].matrix.inverted(); P = np.vstack([np.array([(hand @ o.matrix_world @ x.co)[:] for x in o.data.vertices]) for o in rig.weapon]); i = [int(P[:, 1].argmin())]; d = np.linalg.norm(P - P[i[0]], axis=1)
         for _ in range(44): i.append(int(d.argmax())); d = np.minimum(d, np.linalg.norm(P - P[i[-1]], axis=1))
-        lo = P[:, 1].min(); self.far = min(1.15, -lo - .23); self.P = np.vstack([P[i], [(a, y, c) for y in (lo, lo + .25, lo + .5, lo + .8, lo + 1.3, lo + 2) for a, c in ((.11, 0), (-.11, 0), (0, .11), (0, -.11))]]); self.rng = np.random.default_rng(4)
+        lo = P[:, 1].min(); self.far = min(1.15, -lo - .23); self.P = np.vstack([P[i], [(a, y, c) for y in (lo, lo + .25, lo + .5, lo + .8, lo + 1.3, lo + 2) for a, c in ((.11, 0), (-.11, 0), (0, .11), (0, -.11))]]); self.rng = np.random.default_rng(4); self.span = span or (.55, self.far)
+        if span: self.P = np.vstack([self.P, [(a, y, c) for y in np.arange(lo, 4.2, .3) for a, c in ((.1, 0), (-.1, 0), (0, .1), (0, -.1))]])   # batang panjang: contoh titik rapat
     def parts(self, x, R, Lq, llx, llz, Bd):
         N = len(x); hC = x[:, :3]; Rw = np.repeat(R[None], N, 0); out = {}
         for s, k, sg, o, phi in (('Right', self.wR, 1, x[:, 4:7], x[:, 10]), ('Left', self.wL, -1, x[:, 7:10], x[:, 11])):
@@ -35,7 +36,7 @@ class Led:
         add('kiri>kananbawah', np.maximum(inside(lo_, *RL), inside(hd_, *RL)), .15, 100); add('kiri>kananatas', np.maximum(inside(lo_, *RU), inside(hd_, *RU)), .2, 40)
         add('tangankanan>kiribawah', inside(box(r['cH'], r['H'], half('RightHand') * .92), l['cL'], l['L'], half('LeftLowerArm')), .12, 60)
         for n in ('UpperTorso', 'LowerTorso', 'Head', 'RightUpperLeg', 'LeftUpperLeg', 'RightLowerLeg', 'LeftLowerLeg'): add('kapak>' + n, inside(w, one(n)[0], one(n)[1], half(n) + (self.margin if n == 'UpperTorso' else 0)), .03, 220)
-        add('kapak>atasR', inside(w, *RU), .1, 80); add('kapak>atasL', inside(w, l['cU'], l['U'], half('LeftUpperArm')), .1, 80); add('kapak>bawahL', inside(w[:, self.P[:, 1] > .6], l['cL'], l['L'], half('LeftLowerArm')), .1, 60)
+        add('kapak>atasR', inside(w, *RU), .1, 80); add('kapak>atasL', inside(w, l['cU'], l['U'], half('LeftUpperArm')), .1, 80); add('kapak>bawahL', inside(w[:, (self.P[:, 1] > .6) if self.span[0] > 0 else (self.P[:, 1] < .2) | (self.P[:, 1] > -self.span[0] + .7)], l['cL'], l['L'], half('LeftLowerArm')), .1, 60)
         add('tanah', floor - (w @ down).min(1), self.ground, 40); rep['rancangan'] = (((x[:, :3] - h0) ** 2).sum(1) * 1.0 + (x[:, 3] - g0) ** 2 * 2, x[:, 3])
         for i, (p, t) in enumerate(prev or ()):   # tetangga yang sudah selesai: letak tangan & siku menyambung (p = isi x, tangan rancangan, siku kanan, siku kiri)
             e = ((r['E'] - p[15:18]) ** 2).sum(1) + ((l['E'] - p[18:21]) ** 2).sum(1); rep[f'sambung{i}'] = (t * (((x[:, :3] - h0) - (p[:3] - p[12:15])) ** 2).sum(1) + t * .8 * e + t * .5 * ((x[:, 4:10] - p[4:10]) ** 2).sum(1) + t * (x[:, 3] - p[3]) ** 2, np.sqrt(e))
@@ -43,7 +44,7 @@ class Led:
     def solve(self, f, h0, g0, prev):
         sc = bpy.context.scene; sc.frame_set(f); pb = self.r.pb; Ci = pb['CHEST'].matrix.inverted(); C0 = self.r.parts['UpperTorso'].matrix_world.inverted(); R = A3(C0 @ pb['WEAPON'].matrix); Bd = {n: (A3(C0 @ self.r.parts[n].matrix_world), T3(C0 @ self.r.parts[n].matrix_world)) for n in ('UpperTorso', 'LowerTorso', 'Head', 'RightUpperLeg', 'LeftUpperLeg', 'RightLowerLeg', 'LeftLowerLeg')}
         w = self.r.parts['UpperTorso'].matrix_world; down = np.array(w)[2, :3]; floor = -float(np.array(w)[2, 3]); hl = pb['HAND_L']; Lq = A3(hl.matrix_basis); llx, llz = hl.location.x, hl.location.z
-        lo = np.array([*(h0 - .6), .55, *[-self.limit] * 6, -math.pi, -math.pi]); hi = np.array([*(h0 + .6), self.far, *[self.limit] * 6, math.pi, math.pi]); args = (R, h0, g0, prev, Lq, llx, llz, Bd, down, floor); best = None
+        lo = np.array([*(h0 - .6), self.span[0], *[-self.limit] * 6, -math.pi, -math.pi]); hi = np.array([*(h0 + .6), self.span[1], *[self.limit] * 6, math.pi, math.pi]); args = (R, h0, g0, prev, Lq, llx, llz, Bd, down, floor); best = None
         for seed in range(3):   # pose sulit (biaya > 0,8) dicoba lagi dari contoh lain
             if seed > 1 and best[0] < .8: break
             n = 1500; x = self.rng.uniform(lo, hi, (n, 12)); sd = (hi - lo) / 5

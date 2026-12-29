@@ -9,7 +9,8 @@ BLENDER = r'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe'
 TIP, BUTT = 8.0, 1.5
 # Wilayah atlas 1024: (x0, y0, x1, y1) piksel dari kiri atas
 RECT = dict(wood=(0, 0, 1024, 256), blade=(0, 256, 512, 512), iron=(512, 256, 1024, 512), leather=(0, 512, 512, 704), cord=(512, 512, 1024, 704), cloth=(0, 704, 512, 1024), iron2=(512, 704, 1024, 1024))
-Z = dict(wood=(BUTT, -5.4), leather=(.62, -.62), cord=(-1.5, -3.9), iron=(-3.9, -6.4), butt=(BUTT, 1.0))   # bentang z tiap bahan
+UP = .5   # besi & kain digeser mundur sejauh ini supaya mata tombak lebih panjang (rev 2, 2026-12-30)
+Z = dict(wood=(BUTT, -5.4), leather=(.62, -.62), cord=(-1.55, -2.5), iron=(-3.4, -5.9), butt=(BUTT, 1.0))   # bentang z tiap bahan
 clip = lambda t, a=0, b=1: np.clip(t, a, b)
 def sm(a, b, x): t = clip((x - a) / (b - a)); return t * t * (3 - 2 * t)
 
@@ -83,15 +84,15 @@ def build():
             bm.to_mesh(me); bm.free(); me.materials.append(m); o = bpy.data.objects.new(name, me); sc.collection.objects.link(o); me.calc_loop_triangles(); print(name, len(me.loop_triangles), 'tris'); return o
     sc = bpy.context.scene; wood, metal = Part(), Part(); N = 16; rng = np.random.default_rng(3)
     # Kulit luar batang = SATU permukaan bertingkat (tidak ada lapisan bertumpuk): kayu, kulit, tali, kain
-    shaft = lambda z: float(np.interp(z, [-6.2, -4.5, -1, 1.5], [.098, .112, .128, .132]))
+    shaft = lambda z: float(np.interp(z, [-5.7, -4.0, -1, 1.5], [.080, .092, .106, .110]))
     ring = lambda z, r, wob=0: [((r + wob * math.sin(i * 2.4 + z * 9)) * math.cos(2 * math.pi * i / N), (r + wob * math.sin(i * 2.4 + z * 9)) * math.sin(2 * math.pi * i / N), z) for i in range(N)]
     st = [(1.14, 0, 'wood')]; add = lambda z, d, mt, w=0: st.append((z, d, mt, w))
-    for z0, z1, d, mt, w, step in ((.62, -.62, .02, 'leather', .002, .31), (-1.5, -3.9, .024, 'cord', .002, .4), (-4.08, -4.3, .034, 'cloth', .008, .055)):
+    for z0, z1, d, mt, w, step in ((.62, -.62, .02, 'leather', .002, .31), (-1.55, -2.5, .02, 'cord', .002, .32), (-4.08 + UP, -4.3 + UP, .03, 'cloth', .008, .055)):
         add(z0, 0, mt); add(z0 - .02, d, mt, w); n = max(1, round((z0 - z1 - .04) / step))
         for i in range(1, n + 1): add(z0 - .02 + (z1 - z0 + .04) * i / n, d + (.012 * math.sin(i * 2.6) if mt == 'cloth' else 0), mt, w)
         add(z1, 0, 'wood')
-    add(-4.42, 0, 'wood'); st = [(*q, 0)[:4] for q in st]; rs = [ring(z, shaft(z) + d, w) for z, d, _, w in st]
-    def U(mt, z): a, c = {**Z, 'cloth': (-3.95, -4.45)}[mt]; return (z - a) / (c - a)
+    add(-4.42 + UP, 0, 'wood'); st = [(*q, 0)[:4] for q in st]; rs = [ring(z, shaft(z) + d, w) for z, d, _, w in st]
+    def U(mt, z): a, c = {**Z, 'cloth': (-3.95 + UP, -4.45 + UP)}[mt]; return (z - a) / (c - a)
     wood.loft(rs, [q[2] for q in st[:-1]], [(U(p[2], p[0]), U(p[2], q[0])) for p, q in zip(st, st[1:])], caps=(False, False))
     # dua ujung kain tipis yang terkulai ke bawah-belakang, ujungnya sobek
     for s, L_, W_ in ((-1, .95, .20), (1, .68, .17)):
@@ -100,7 +101,7 @@ def build():
             t = i / n
             for j in range(k):
                 c = (j / (k - 1) - .5) * W_ * (1 - .22 * t); rag = (.10 * (j % 2) + .05 * rng.random()) * (i == n)
-                g[i, j] = (s * (.055 + .13 * t) + c, -.128 - .03 * math.cos(c * 9) - (L_ - rag) * (.50 * t + .28 * t * t) + .022 * math.sin(j * 1.9 + t * 7 + s), -4.19 + (L_ - rag) * (.62 * t - .10 * t * t) + .025 * math.sin(t * 6 + j))
+                g[i, j] = (s * (.055 + .13 * t) + c, -.108 - .03 * math.cos(c * 9) - (L_ - rag) * (.50 * t + .28 * t * t) + .022 * math.sin(j * 1.9 + t * 7 + s), -4.19 + UP + (L_ - rag) * (.62 * t - .10 * t * t) + .025 * math.sin(t * 6 + j))
         d = np.array([0, .011, .008]); q = lambda i, j, e: tuple(g[i, j] + e * d)
         for e in (1, -1):
             for i in range(n):
@@ -112,26 +113,26 @@ def build():
     prof = [(a, 0) for a in base if not any(abs(a - c) < H_ + .05 for c in (math.pi / 2, 3 * math.pi / 2))]
     for c in (math.pi / 2, 3 * math.pi / 2): prof += [(c - H_, 0), (c - H_ + 1e-4, 1), (c - H_ / 2, 1), (c, 1), (c + H_ / 2, 1), (c + H_ - 1e-4, 1), (c + H_, 0)]
     prof.sort(); lang = lambda z, up: [((shaft(z) + (.026 if e else 0) * up) * math.cos(a), (shaft(z) + (.026 if e else 0) * up) * math.sin(a), z) for a, e in prof]
-    zs = [(-4.42, 0), (-4.44, 1), (-4.7, 1), (-5.0, 1), (-5.3, 1), (-5.56, 1)]; rs = [lang(*q) for q in zs]; n = len(prof)
+    zs = [(-4.42, 0), (-4.44, 1), (-4.7, 1), (-5.0, 1), (-5.3, 1), (-5.56, 1)]; zs = [(z + UP, e) for z, e in zs]; rs = [lang(*q) for q in zs]; n = len(prof)
     for k in range(len(rs) - 1):
         for i in range(n):
             j = (i + 1) % n; iron = prof[i][1] or prof[j][1]; P = metal if iron else wood; mt = 'iron' if iron else 'wood'; f = [rs[k][i], rs[k][j], rs[k + 1][j], rs[k + 1][i]]
             P.face(f, [(U(mt, p[2]), (i + o) / n) for p, o in zip(f, (0, 1, 1, 0))], mt)
-    for z in (-4.62, -5.0, -5.38):   # paku keling
+    for z in (-4.62 + UP, -5.0 + UP, -5.38 + UP):   # paku keling
         for s in (1, -1):
             r0 = shaft(z) + .024; metal.loft([[(r * math.cos(a), s * (r0 + h), z + r * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 8, endpoint=False)] for r, h in ((.036, 0), (.030, .014), (.014, .021))], ['iron2'] * 2, [(.1, .12), (.12, .14)], caps=(False, True))
-    so = [(-5.56, shaft(-5.56)), (-5.565, .148), (-5.60, .156), (-5.68, .156), (-5.72, .143), (-5.95, .132), (-6.2, .112), (-6.36, .098), (-6.52, .088)]
+    so = [(-5.56, shaft(-5.56 + UP)), (-5.565, .124), (-5.60, .131), (-5.68, .131), (-5.72, .120), (-5.95, .112), (-6.2, .098), (-6.36, .088), (-6.52, .078)]; so = [(z + UP, q) for z, q in so]
     metal.loft([ring(*q) for q in so], ['iron'] * 8, [(U('iron', a[0]), U('iron', c[0])) for a, c in zip(so, so[1:])], caps=(True, True))
     # palang kecil ramping, ujungnya sedikit melengkung ke depan
     for s in (1, -1):
         R_ = []
         for t in np.linspace(0, 1, 6):
-            x, w, h = .07 + .46 * t, .085 - .045 * t, .062 - .03 * t; z = -6.0 - .17 * t * t; R_.append([(s * x, h * math.sin(a) * (1 if abs(math.sin(a)) < .8 else .95), z + w * math.cos(a)) for a in np.linspace(0, 2 * math.pi, 10, endpoint=False)])
+            x, w, h = .06 + .34 * t, .070 - .040 * t, .052 - .027 * t; z = -6.0 + UP - .15 * t * t; R_.append([(s * x, h * math.sin(a) * (1 if abs(math.sin(a)) < .8 else .95), z + w * math.cos(a)) for a in np.linspace(0, 2 * math.pi, 10, endpoint=False)])
         x = R_[-1]; c = np.mean(x, 0); R_.append([tuple(c + (np.array(p) - c) * .5 + np.array([s * .022, 0, -.004])) for p in x]); metal.loft(R_, ['iron2'] * 6, [(.2 + .1 * i, .3 + .1 * i) for i in range(6)])
     # mata daun ramping: tulang tengah, sisi cekung, tepi terasah
-    z0, z1 = -6.40, -TIP; S = []
+    z0, z1 = -6.40 + UP, -TIP; S = []
     for t in (0, .06, .13, .21, .30, .40, .52, .64, .76, .87, .95, 1):
-        w = float(np.interp(t, [0, .06, .13, .21, .30, .40, .52, .64, .76, .87, .95, 1], [.07, .095, .165, .24, .285, .292, .268, .226, .168, .100, .043, .004])); h = float(np.interp(t, [0, .13, .4, .8, 1], [.088, .088, .078, .050, .005]))
+        w = float(np.interp(t, [0, .06, .13, .21, .30, .40, .52, .64, .76, .87, .95, 1], [.062, .085, .140, .196, .228, .232, .214, .182, .137, .083, .036, .003])); h = float(np.interp(t, [0, .13, .4, .8, 1], [.078, .078, .068, .042, .004]))
         S.append((z0 + (z1 - z0) * t, w, h, t))
     for (za, wa, ha, ta), (zb, wb, hb, tb) in zip(S, S[1:]):
         for s in (1, -1):       # atas / bawah
@@ -140,7 +141,7 @@ def build():
                     p = [(x * e0 * wa, s * d0 * ha, za), (x * e1 * wa, s * d1 * ha, za), (x * e1 * wb, s * d1 * hb, zb), (x * e0 * wb, s * d0 * hb, zb)]
                     metal.face(p, [(ta, .5 + x * e0 * .48), (ta, .5 + x * e1 * .48), (tb, .5 + x * e1 * .48), (tb, .5 + x * e0 * .48)], 'blade')
     # pangkal: selongsong besi berujung tumpul
-    bt = [(1.14, .13), (1.145, .15), (1.17, .156), (1.24, .156), (1.27, .147), (1.38, .138), (1.45, .115), (1.485, .075), (BUTT, .03)]; metal.loft([ring(z, r) for z, r in bt], ['iron2'] * 8, [(i / 8, (i + 1) / 8) for i in range(8)], caps=(True, True))
+    bt = [(1.14, .108), (1.145, .126), (1.17, .132), (1.24, .132), (1.27, .124), (1.38, .116), (1.45, .097), (1.485, .063), (BUTT, .025)]; metal.loft([ring(z, r) for z, r in bt], ['iron2'] * 8, [(i / 8, (i + 1) / 8) for i in range(8)], caps=(True, True))
     A, B_ = wood.make('PikeShaft'), metal.make('PikeMetal')
     for o in (A, B_): c = [(min(v.co[k] for v in o.data.vertices) + max(v.co[k] for v in o.data.vertices)) / 2 for k in range(3)]; s = [max(v.co[k] for v in o.data.vertices) - min(v.co[k] for v in o.data.vertices) for k in range(3)]; print('PUSAT', o.name, [round(q, 4) for q in (c[0], c[2], -c[1])], 'UKURAN', [round(q, 4) for q in (s[0], s[2], s[1])])
     zcheck([A, B_]); print('PEMERIKSAAN LOLOS')
@@ -168,9 +169,10 @@ def stage(D):   # render mentah untuk preview & ikon
     J = json.load(open(f'{OUT}/../animations/{NAME}Idle.json')); f = J['frames'][0]; col = dict(skin=(.55, .36, .25), shirt=(.45, .47, .46), pants=(.12, .14, .18), boot=(.09, .06, .045)); mats = {}
     for k, c in col.items(): m = bpy.data.materials.new(k); m.use_nodes = True; q = m.node_tree.nodes['Principled BSDF']; q.inputs['Base Color'].default_value = (*c, 1); q.inputs['Roughness'].default_value = .85; mats[k] = m
     for n, W in f['W'].items():
+        if n == 'Weapon': continue   # senjata bersendi sendiri (FreeWeapon)
         x, y, z = np.array(J['size'][n]) / 2; me = bpy.data.meshes.new(n); me.from_pydata([(a * x, b * y, c * z) for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)], [], [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]); o = bpy.data.objects.new(n, me); sc.collection.objects.link(o)
         me.materials.append(mats['skin' if n == 'Head' or 'Hand' in n else 'boot' if 'Foot' in n else 'pants' if 'Leg' in n or n == 'LowerTorso' else 'shirt']); o.matrix_world = C @ Matrix((*W, (0, 0, 0, 1))); k = o.modifiers.new('b', 'BEVEL'); k.width = .07; k.segments = 3
-    G = C @ Matrix((*f['W']['RightHand'], (0, 0, 0, 1))) @ Matrix.Translation((0, -.158, 0)) @ C.inverted()
+    G = C @ (Matrix((*f['W']['Weapon'], (0, 0, 0, 1))) if 'Weapon' in f['W'] else Matrix((*f['W']['RightHand'], (0, 0, 0, 1))) @ Matrix.Translation((0, -.158, 0))) @ C.inverted()
     for o in pike: o.matrix_world = G
     shot('held', (11, 6.5, -10), (0, 3.1, -1.8), (1000, 900), None, 50); shot('held_cam', (4.2, 9.5, 13), (0, 2.9, -2), (1000, 900), None, 50)
 

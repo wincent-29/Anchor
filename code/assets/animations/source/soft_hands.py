@@ -19,9 +19,11 @@ TWIST = 45       # puntiran lengan atas yang masih wajar (derajat)
 CALM = dict(bob=.35, sway=1.2)   # senjata saat berjalan: bagian naik-turun badan yang diikuti, dan ayunan pelan sekali per siklus (derajat)
 STILL = 40      # senjata diam = tangan ikut diam (pengali biaya gerak siku)
 # Klip serangan: (bingkai senjata berhenti, bingkai mulai pulang, pulang lewat putaran terpendek?)
-SETTLE = {'BoardingAxeSwing1': (20, 33, False), 'BoardingAxeSwing2': (21, 33, True), 'BoardingAxeSwing3': (23, 42, False), 'BoardingAxeCleaveDown': (49, 63, False)}
+SETTLE = {'BoardingAxeSwing1': (20, 33, False), 'BoardingAxeSwing2': (21, 33, True), 'BoardingAxeSwing3': (23, 42, False), 'BoardingAxeCleaveDown': (49, 63, False),
+          'BoardingPikeThrust1': (17, 29, True), 'BoardingPikeSweep': (18, 31, True), 'BoardingPikeThrust2': (23, 41, True), 'BoardingPikeCharge': (65, 83, True)}
+LOCK = {'BoardingPikeCharge': (31, 44, 55)}   # senjata dikunci ke dada seperti di bingkai tengah (lari yang diulang: awal & akhir putarannya harus sama)
 APART = .8       # jarak terdekat kedua tangan di gagang (stud), supaya lengan bawah tidak berimpit
-FAR = dict(Blunderbuss=1.75, BoardingAxe=.92, BoardingPike=1.5)   # jarak terjauh: tangan kiri masih sampai tanpa menekuk pergelangan & masih di gagang
+FAR = dict(Blunderbuss=1.75, BoardingAxe=.92, BoardingPike=2.)   # jarak terjauh: tangan kiri masih sampai tanpa menekuk pergelangan & masih di gagang
 PHI = np.radians(np.arange(0, 360, 7.5)); OUT = np.array([0, .12, .24, .36, .46])   # calon putaran siku & geseran bahu (stud)
 half = lambda n: np.array((SIZE[n][0], SIZE[n][2], SIZE[n][1])) / 2
 deg = lambda M: float(np.degrees(np.arccos(np.clip((np.trace(M) - 1) / 2, -1, 1))))
@@ -76,7 +78,7 @@ def steady(F, W):   # jalan & sprint: arah senjata tetap terhadap dunia, letakny
     for f, w, u in zip(F, W, U):
         a = CALM['sway'] * np.sin(2 * np.pi * f['t'] / T - .6); at = mid + (u[:, 3] - mid) * [1, CALM['bob'], 1] + r; w['Weapon'] = np.c_[R.from_euler('YXZ', [a, a * .5, 0], degrees=True).as_matrix() @ M, at]
 
-def ease(x): return x * x * x * (x * (6 * x - 15) + 10)
+ease = lambda x: x * x * x * (x * (6 * x - 15) + 10)
 def settle(W, stop, free, spin):   # sesudah kena: letak senjata terhadap dada langsung ke tempat tahannya lalu pulang, tanpa goyang bolak-balik
     n = len(W) - 1; U = [w['UpperTorso'] for w in W]; P = [u[:, :3].T @ (weapon(w)[:, 3] - u[:, 3]) for u, w in zip(U, W)]; M = [u[:, :3].T @ weapon(w)[:, :3] for u, w in zip(U, W)]
     a, b = R.from_matrix(M[free]), R.from_matrix(M[n]); v = (a.inv() * b).as_rotvec()
@@ -88,6 +90,10 @@ def run(name, F, ends={}, home=None):   # F = bingkai (W: 3x4), diubah di tempat
     W = [f['W'] for f in F]; tool = tool_of(name); wp = points(tool); wp = wp[np.random.default_rng(2).choice(len(wp), min(260, len(wp)), replace=False)]; calm = name.endswith(('Idle', 'Walk', 'Sprint')); axis = np.array([0, GRIP[tool][1], 0]); n = len(F)
     for w in W: w.setdefault('Weapon', w['RightHand'].copy())
     if name in SETTLE: settle(W, *SETTLE[name])
+    if name in LOCK:
+        a, m, b = LOCK[name]; U = W[m]['UpperTorso']; V = W[m]['Weapon']; M, P = U[:, :3].T @ V[:, :3], U[:, :3].T @ (V[:, 3] - U[:, 3])
+        for i in range(max(0, a - 7), min(len(W), b + 8)):
+            t = ease(min(1, max(0, 1 - max(a - i, i - b, 0) / 7))); u = W[i]['UpperTorso']; v = W[i]['Weapon']; q = R.from_matrix(u[:, :3].T @ v[:, :3]); d = (q.inv() * R.from_matrix(M)).as_rotvec(); p = u[:, :3].T @ (v[:, 3] - u[:, 3]); W[i]['Weapon'] = np.c_[u[:, :3] @ (q * R.from_rotvec(d * t)).as_matrix(), u[:, :3] @ (p + (P - p) * t) + u[:, 3]]
     two = np.array([f.get('two', 1.) for f in F]); held = np.flatnonzero(two > .9); gap = np.array([float((w['Weapon'][:, :3].T @ (w['LeftHand'][:, 3] - w['Weapon'][:, 3]))[2]) for w in W]); gap = np.interp(np.arange(n), held, gap[held]); side = np.sign(np.median(gap)); gap = side * np.clip(side * gap, APART, FAR.get(tool, 9))   # - = tangan kiri di DEPAN tangan kanan (senapan)
     if name.endswith(('Walk', 'Sprint')): tool in GUARD or steady(F, W); gap[:] = gap.mean()
     rel = lambda w, k: (C @ w['UpperTorso'][:, :3].T @ w[k][:, :3] @ C.T, C @ (w['UpperTorso'][:, :3].T @ (w[k][:, 3] - w['UpperTorso'][:, 3])))

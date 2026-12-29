@@ -283,7 +283,7 @@ Tipe 2 berisi beberapa outpost buatan musuh, dan tool disembunyikan di dalamnya.
 - **Jalur air (user 2026-12-29):** alun-alun → pintu kecil → deret rumah → pintu besar → air terjun → sungai → laut. Sisa 12 stud di bawah lantai deret rumah keluar lewat terowongan; mulutnya di kaki kedua air terjun. Sesudah surut, sungai kering.
 - **Air (user):** pekat, hanya direnangi di permukaan, tidak bisa menyelam. Keluar lewat 6 tangga batu.
 - **Tanpa jalan buntu:** air tidak pernah naik lagi; cog tidak bisa hilang dan cocok di roda mana saja; penjaga yang tercebur dikembalikan.
-- **Kode (2026-12-29):** semua babak, guard (`Keeper's Crank`, `Mend the Stranded Boat`), & hadiah sementara `CaptainsGreatswordT3`.
+- **Kode (2026-12-29):** semua babak, guard (`Keeper's Crank`, `Mend the Stranded Boat`), & hadiah sementara `BoardingAxeT3`.
 
 #### Pinewatch Fort (`T3_PinewatchFort`, ide user 2026-12-27; lanjutan *(AI)*, konsep disetujui user)
 > **Ide utama:** masuk ke benteng Skeleton di bawah tembakan, rebut meriamnya, lalu pakai meriam itu melawan armada yang datang menolong. Denah: `tools/island_pinewatch_fort.py`. Ukuran **740 × 636**. Di dalam tembok: 8 pinus, 16 tunggul, 2 batang tumbang (user: tunggul lebih banyak daripada pinus, total di bawah 30).

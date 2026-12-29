@@ -12,6 +12,7 @@ local WALL_NORMAL_Y = 0.5 -- permukaan selandai ini dianggap lantai, bukan dindi
 export type Push = {
 	Direction: Vector3?, -- datar
 	Distance: number?, -- studs
+	ByLevel: { number }?, -- pengganti Distance per tingkat musuh (d1, d2, ...); tingkat tanpa angka tidak bergeming
 	Time: number?, -- dtk
 	Lift: number?, -- studs/dtk ke atas
 	Stagger: number?, -- dtk diam, dihitung sejak kena

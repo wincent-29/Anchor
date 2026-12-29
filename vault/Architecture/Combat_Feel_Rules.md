@@ -191,11 +191,11 @@ Acuan: [[Ref_Locomotion_and_Attack_Steps]]. Berlaku untuk tangan kosong dan semu
 | Dual Dagger | 0,15 | 0,32 | 8 | 8 | 5 | dicek saat gilirannya |
 | Boarding Axe | 0,25 | 0,55 | 9 (pukulan ke-3 lebih berat) | 6 | 6 | 4,9 |
 | Boarding Pike | 0,22 | 0,50 | 9 | 7 | 8,5 | 9,5 |
-| Captain's Greatsword | 0,30 | 0,65 | 10 | 6 | 7 | 9 |
+| Captain's Greatsword (draft) | 0,30 | 0,65 | 10 | 6 | 7 | 9 |
 | Blunderbuss | langsung | 1,4 | 10 | 6 | 25 | 5 |
 
 - **Senjata api: jalan selama membidik & menembak = 20% jalan biasa** (user 2026-12-29, `AimConfig.WalkScale`).
-- **Satu pukulan biasa = satu musuh.** Hanya skill yang boleh mengenai banyak musuh (Cleave Down tetap 1), dengan damage ±3× pukulan biasa.
+- **Satu pukulan biasa = satu musuh.** Hanya skill yang boleh mengenai banyak musuh (Cleave Down: 1 sasaran utama penuh, sekitarnya 50% & terpental, user 2026-12-29), dengan damage ±3× pukulan biasa.
 - **Ayunan lebar boleh** (user 2026-12-29 mencabut larangannya sendiri): busur ±100–145° saat cepat. Yang tetap: serangan biasa **satu sasaran** (`MaxTargets = 1`) dan cepat. Pukulan biasa nyaris tidak mendorong musuh.
 - **Senjata panjang** (user 2026-12-29: *"model senjatanya ternyata terlalu pendek"*, membatalkan pemendekan). Pike, Greatsword, & Blunderbuss tidak jadi dipendekkan. Jangkauan damage tidak ikut berubah.
 - Damage, jangkauan, & laju jalan sudah terpasang. **Waktu kena & jarak antar pukulan dipasang bersama klip barunya**, satu senjata per giliran (**Cutlass sudah**); sebelum itu klip lama masih berjalan dengan tempo lama.

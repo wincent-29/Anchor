@@ -13,6 +13,7 @@ export type Hit = {
 	-- yang dilewati badan) | "Shot" (satu peluru lurus searah bidikan, tertahan dinding, boleh mengenai kapal)
 	Shape: string,
 	Range: number, -- Cone, Line, Shot: jangkauan; Circle & Path: jari-jari (studs)
+	RangeByTier: { number }?, -- Circle: pengganti Range per tier tool
 	Width: number?, -- Line: setengah lebar jalur; Shot: jarak meleset yang masih kena (studs)
 	Degrees: number?, -- Cone: ke kiri & kanan arah serangan
 	Ahead: number?, -- Circle & Path: titik pusat sejauh ini di depan badan
@@ -22,8 +23,10 @@ export type Hit = {
 	Falloff: { { At: number, Scale: number } }?, -- Cone: pengali damage per jarak (studs), lurus di antaranya
 	BehindBonus: number?, -- pengali damage dari belakang musuh
 	Push: number?, -- dorongan ke musuh (studs)
+	PushByLevel: { number }?, -- pengganti Push: studs untuk d1, d2, ... (mengabaikan KnockTaken); tingkat tanpa angka kebal dorongan & Stagger
 	PushTime: number?, -- lama terdorong (dtk)
 	Lift: number?, -- kecepatan terlempar ke atas (studs/dtk)
+	Splash: boolean?, -- akibat susulan: melewati musuh yang sudah kena Hit lain di gerak ini & mendorong keluar dari titik pusatnya
 	SingleBelowTier: number?, -- di bawah tier ini: hanya 1 musuh, dan perpindahan badan berhenti saat kena
 	Stagger: number?, -- musuh diam sekian dtk & serangannya batal
 }

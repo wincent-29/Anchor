@@ -86,6 +86,8 @@
 | Mayat memudar / larut jadi kabut | `Client/Enemies/CorpseFade`, angka `EnemiesConfig.LandDeath` |
 | Animasi R15 baru dari pose | `code/assets/animations/source/animate.py` `build(...)` + `to_rbxmx.py` |
 | Meracik & mengukur suara dari rekaman | `code/assets/audio/mixkit.py` (`Kit`, `mix`, `Check`) |
+| Gelombang kejut di tanah (mahkota cahaya, pecahan tanah, debu, retakan) sebesar radius damage | `Client/Vfx/Shockwave.play(titik, radius, calm, abaikan)`; bentuknya `Config.Vfx.Shockwave` |
+| Dorongan per tingkat musuh & damage susulan di sekitar titik hantam | `Hit.PushByLevel`, `Hit.Splash`, `Hit.RangeByTier` (`Config/Moves/init`) |
 | VFX bertekstur (asap kartun, petir, sapuan kuas, kilat layar, getar kamera) | contoh di `src/magiclab/Client/{Fx,View,Timeline}`, showcase saja; pindahkan bagian yang perlu ke Main Game bila diminta |
 | Angka Config Luau di skrip Blender | `code/assets/models/source/luau_config.py` `load(path)` |
 | Stok bersama (barrel kapal; barrel Fortress tanpa batas) | `World/CrewStock.new(nama, slot)` |

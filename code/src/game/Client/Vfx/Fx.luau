@@ -15,6 +15,9 @@ local VfxConfig = require(ReplicatedStorage.Shared.Config).Vfx
 local GROUND_PROBE = 6 -- studs ke bawah mencari permukaan
 local GROUND_LIFT = 0.08 -- cap cahaya di atas permukaan (studs)
 
+local CRACK_LIFT = 0.05 -- retakan di atas permukaan (studs)
+local CRACK_HOLD = 0.6 -- bagian umur retakan sebelum mulai memudar
+
 local TRACER_COLOR = Color3.fromRGB(255, 226, 150)
 
 local Fx = {}
@@ -95,6 +98,49 @@ function Fx.glow(position: Vector3, size: number, color: Color3, life: number, c
 		Orientation = Enum.ParticleOrientation.VelocityPerpendicular,
 		LightEmission = VfxConfig.Glow.LightEmission,
 		LightInfluence = 0,
+	}, calm):Emit(1)
+end
+
+-- CFrame yang berdiri di permukaan: UpVector = normalnya.
+function Fx.onSurface(position: Vector3, normal: Vector3): CFrame
+	local side = if math.abs(normal.X) < 0.9 then Vector3.xAxis else Vector3.zAxis
+	return CFrame.fromMatrix(position, side:Cross(normal).Unit, normal)
+end
+
+-- Retakan menempel di permukaan yang terkena, jadi ikut bergerak bila itu dek kapal.
+function Fx.crack(
+	position: Vector3,
+	normal: Vector3,
+	surface: BasePart,
+	look: { Image: string, Size: number, Life: number, Color: Color3? },
+	calm: boolean?
+)
+	local attachment = Instance.new("Attachment")
+	attachment.Name = "Vfx"
+	attachment.Parent = surface
+	attachment.WorldCFrame = Fx.onSurface(position + normal * CRACK_LIFT, normal)
+	Debris:AddItem(attachment, look.Life + 0.5)
+	Fx.emitter(attachment, {
+		Texture = look.Image,
+		Color = ColorSequence.new(look.Color or Color3.new(1, 1, 1)),
+		Size = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, look.Size * 0.7),
+			NumberSequenceKeypoint.new(0.03, look.Size),
+			NumberSequenceKeypoint.new(1, look.Size),
+		}),
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.05),
+			NumberSequenceKeypoint.new(CRACK_HOLD, 0.15),
+			NumberSequenceKeypoint.new(1, 1),
+		}),
+		Lifetime = NumberRange.new(look.Life),
+		Speed = NumberRange.new(0.01),
+		EmissionDirection = Enum.NormalId.Top, -- Front yang dihadapkan ke atas tidak tergambar
+		Rotation = NumberRange.new(0, 360),
+		Orientation = Enum.ParticleOrientation.VelocityPerpendicular,
+		LockedToPart = true,
+		ZOffset = 0.5, -- tidak tertelan permukaan yang bergelombang
+		LightInfluence = 1,
 	}, calm):Emit(1)
 end
 

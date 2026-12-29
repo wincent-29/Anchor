@@ -24,6 +24,7 @@ local InventoryService = require(script.Parent.InventoryService)
 local FORCE_LIMIT = 1e6
 local POINT_BLANK = Config.Combat.Melee.PointBlank
 local RANGE_SLACK = Config.Combat.Melee.RangeSlack
+local MIN_AWAY = 0.5 -- musuh sedekat ini dari pusat Splash terdorong searah serangan (studs)
 
 export type Context = {
 	Player: Player,
@@ -121,6 +122,11 @@ local function falloff(hit: MoveTypes.Hit, distance: number): number
 	return if previous then previous.Scale else 1
 end
 
+-- Titik pusat Circle & Path.
+local function centerOf(context: Context, hit: MoveTypes.Hit): Vector3
+	return context.Root.Position + context.State.Direction * (hit.Ahead or 0)
+end
+
 -- Titik kena & pengali damage bila musuh berada di dalam bentuk serangan.
 local function reachOf(track: Track, hit: MoveTypes.Hit, model: Model, from: Vector3): (Vector3?, number)
 	local context = track.Context
@@ -145,11 +151,32 @@ local function reachOf(track: Track, hit: MoveTypes.Hit, model: Model, from: Vec
 		local point, gap = ModelReach.closestToSegment(model, origin, origin + direction * hit.Range)
 		return if point and gap <= (hit.Width or RANGE_SLACK) then point else nil, 1
 	end
-	local ahead = direction * (hit.Ahead or 0)
-	local center = origin + ahead
+	local center = centerOf(context, hit)
 	local start = if hit.Shape == "Path" then from else center
 	local point, gap = ModelReach.closestToSegment(model, start, center)
-	return if point and gap <= hit.Range then point else nil, 1
+	local range = if hit.RangeByTier then hit.RangeByTier[context.State.Tier] else hit.Range
+	return if point and gap <= range then point else nil, 1
+end
+
+local function struckBefore(track: Track, model: Model): boolean
+	for _, struck in track.Struck do
+		if struck[model] then
+			return true
+		end
+	end
+	return false
+end
+
+-- Arah dorongan: searah serangan; Splash = keluar dari titik pusatnya.
+local function pushDirection(context: Context, hit: MoveTypes.Hit, model: Model): Vector3
+	local body = model.PrimaryPart
+	if hit.Splash and body then
+		local away = Flat.vector(body.Position - centerOf(context, hit))
+		if away.Magnitude > MIN_AWAY then
+			return away.Unit
+		end
+	end
+	return context.State.Direction
 end
 
 local function fromBehind(model: Model, attacker: Vector3): boolean
@@ -171,6 +198,9 @@ local function strike(track: Track, index: number, hit: MoveTypes.Hit, from: Vec
 	end
 	for _, model in if shot then {} else CombatService:GetModels("Enemy") do
 		if struck[model] or CombatService:IsKind(model, "Ship") then
+			continue
+		end
+		if hit.Splash and struckBefore(track, model) then
 			continue
 		end
 		local point, scale = reachOf(track, hit, model, from)
@@ -206,8 +236,9 @@ local function strike(track: Track, index: number, hit: MoveTypes.Hit, from: Vec
 			CombatService:Damage(entry.Model, damage, { Position = entry.Point, Attacker = context.Player })
 		if not killed then
 			CombatService:Push(entry.Model, {
-				Direction = context.State.Direction,
+				Direction = pushDirection(context, hit, entry.Model),
 				Distance = hit.Push,
+				ByLevel = hit.PushByLevel,
 				Time = hit.PushTime,
 				Lift = hit.Lift,
 				Stagger = hit.Stagger,

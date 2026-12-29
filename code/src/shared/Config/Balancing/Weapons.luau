@@ -18,7 +18,16 @@ return {
 		Damage = { 9, 12, 15, 20 },
 		Range = 6,
 		NpcCooldown = 0.55,
-		Skill = { Damage = { 27, 36, 46, 60 }, Cooldown = 8 }, -- Cleave Down
+		-- Cleave Down: satu sasaran utama kena penuh, musuh lain di dalam Radius kena AreaDamage (bagian dari Damage).
+		-- Radius = studs per tier senjata, dari titik kapak jatuh; lingkaran efeknya ikut angka ini.
+		-- Knockback = studs terpental untuk musuh { d1, d2, d3 }, sama untuk semua faksi; d4 tidak bergeming.
+		Skill = {
+			Damage = { 27, 36, 46, 60 },
+			Cooldown = 8,
+			Radius = { 6, 7.5, 9, 11 },
+			AreaDamage = 0.5,
+			Knockback = { 9, 7, 5 },
+		},
 	},
 	BoardingPike = {
 		Damage = { 9, 12, 15, 20 },

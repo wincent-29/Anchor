@@ -1,7 +1,7 @@
 --!strict
 -- Suara & efek Boarding Axe (kontrak: Controllers/MoveEffectController). Semua angka: Config.Moves.BoardingAxe.Effects.
 -- Pukulan biasa: jejak baja tipis + percikan. Cleave Down: cahaya tumbuh selama kapak diangkat, kilau di mata kapak
--- (tanda terakhir), lalu jejak hangat, garis tegak, cap cahaya, dan debu di titik jatuhnya.
+-- (tanda terakhir), lalu jejak hangat, garis tegak di sasaran, dan gelombang kejut (Vfx/Shockwave) sebesar radius damage-nya.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -9,6 +9,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local CameraKick = require(script.Parent.Parent.Vfx.CameraKick)
 local Fx = require(script.Parent.Parent.Vfx.Fx)
 local LightPool = require(script.Parent.Parent.Vfx.LightPool)
+local Shockwave = require(script.Parent.Parent.Vfx.Shockwave)
 
 type Kind = "Basic" | "Heavy" | "Skill"
 
@@ -18,6 +19,7 @@ local HEAVY_MOVE = "Swing3"
 local Moves = (Config.Moves :: any).BoardingAxe
 local Effects = Moves.Effects
 local Times = Effects.Times
+local SPLASH = 2 -- urutan Hit guncangan di Moves.CleaveDown.Hits
 
 local BoardingAxe = {}
 
@@ -215,12 +217,11 @@ BoardingAxe.Cues = {
 		{
 			At = cleave.Land,
 			Run = function(context: any)
-				local at = bladePosition(context)
-				dust(context, "Cleave", at)
-				local point = Fx.ground(at, { context.Character })
-				if point then
-					Fx.glow(point, Effects.Glow.Size, Effects.Glow.Color, Effects.Glow.Life, context.Calm)
-				end
+				-- Titik & radius sama persis dengan damage di MoveHitService.
+				local splash = Moves.Moves.CleaveDown.Hits[SPLASH]
+				local at = context.Root.Position + context.State.Direction * splash.Ahead
+				sound(context, "Slam", Effects.Range.Skill, at)
+				Shockwave.play(at, splash.RangeByTier[context.State.Tier], context.Calm, { context.Character })
 			end,
 		},
 		{
@@ -273,6 +274,15 @@ function BoardingAxe.Hit(context: any, data: any)
 		Fx.sparks(position, direction, if strong then Effects.Sparks.Heavy else Effects.Sparks.Basic, context.Calm)
 		return
 	end
+	if data.HitIndex == SPLASH then
+		local heard = (context.Data.Splashed or 0) + 1
+		context.Data.Splashed = heard
+		if heard <= Effects.SplashSounds then
+			sound(context, "Hit", Effects.Range.Basic, position)
+		end
+		Fx.sparks(position, Vector3.yAxis, Effects.Sparks.Heavy, context.Calm)
+		return
+	end
 	sound(context, "CleaveHit", Effects.Range.Skill, position)
 	Fx.sparks(position, direction, Effects.Sparks.Skill, context.Calm)
 	Fx.flash(position, Effects.Light.Level, Effects.Light.Color, context.Calm)
@@ -284,6 +294,7 @@ function BoardingAxe.Hit(context: any, data: any)
 	end
 end
 
+BoardingAxe.Images = Shockwave.Images
 BoardingAxe.Assets = {} :: { string }
 for _, cues in Effects.Sounds do
 	for _, cue in cues do

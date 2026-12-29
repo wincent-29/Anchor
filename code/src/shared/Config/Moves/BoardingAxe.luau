@@ -1,8 +1,10 @@
 --!strict
--- Gerak Boarding Axe: 3 pukulan beruntun (ke-3 hantaman dari atas kepala), skill Cleave Down (bacokan lurus ke satu musuh).
+-- Gerak Boarding Axe: 3 pukulan beruntun (ke-3 hantaman dari atas kepala), skill Cleave Down (bacokan lurus + guncangan tanah).
 -- Arti tiap isian: Moves/init. Waktu = BEATS di assets/animations/stage/clips/Heavy/BoardingAxe*.py (kaki terkunci).
 
 local Weapons = require(script.Parent.Parent.Balancing.Weapons)
+
+local Cleave = Weapons.BoardingAxe.Skill
 
 local STEEL = Color3.fromRGB(226, 230, 234)
 local EMBER = Color3.fromRGB(255, 196, 128)
@@ -45,8 +47,8 @@ return {
 	Skill = {
 		DisplayName = "Cleave Down",
 		Move = "CleaveDown",
-		Cooldown = Weapons.BoardingAxe.Skill.Cooldown,
-		Damage = Weapons.BoardingAxe.Skill.Damage,
+		Cooldown = Cleave.Cooldown,
+		Damage = Cleave.Damage,
 	},
 
 	Moves = {
@@ -91,8 +93,24 @@ return {
 					Range = 7,
 					Width = 1.6,
 					MaxTargets = 1,
-					Push = 2,
-					PushTime = 0.15,
+					PushByLevel = Cleave.Knockback,
+					PushTime = 0.3,
+					Lift = 22,
+					Stagger = 0.8,
+				},
+				-- Guncangan saat kapak menghantam tanah. Ahead = letak mata kapak saat itu; efeknya membaca angka yang sama.
+				{
+					From = 0.79,
+					To = 0.84,
+					Shape = "Circle",
+					Range = Cleave.Radius[1],
+					RangeByTier = Cleave.Radius,
+					Ahead = 3.5,
+					Splash = true,
+					Damage = Cleave.AreaDamage,
+					PushByLevel = Cleave.Knockback,
+					PushTime = 0.3,
+					Lift = 22,
 					Stagger = 0.8,
 				},
 			},
@@ -100,7 +118,7 @@ return {
 	},
 
 	Extra = {
-		RefillTier = 4, -- Mastery: Cleave Down yang membunuh mengisi penuh skill sejak tier ini
+		RefillTier = 4, -- Mastery: Cleave Down yang membunuh sasaran utamanya mengisi penuh skill sejak tier ini
 	},
 
 	Effects = {
@@ -118,7 +136,7 @@ return {
 				On = 0.7,
 				Land = 0.79,
 				Off = 0.84,
-				Shake = 0.79,
+				Shake = 0.82,
 			},
 		},
 		Range = { Basic = 60, Skill = 110 }, -- jarak suara (studs)
@@ -134,6 +152,7 @@ return {
 				{ Asset = "rbxassetid://95091526212179", Volume = 0.75 },
 			},
 			HeavyHit = { { Asset = "rbxassetid://111968259233838", Volume = 0.9 } },
+			Slam = { { Asset = "rbxassetid://100521049002940", Volume = 0.9 } },
 			CleaveHit = { { Asset = "rbxassetid://115490497785315", Volume = 1 } },
 		},
 		Trail = {
@@ -159,14 +178,11 @@ return {
 		},
 		Light = { Level = 2, Color = EMBER, Lift = 1, Charge = 0.2, Dip = 0.1 }, -- Charge/Dip: 0..1 dari puncak
 		Glint = { Color = Color3.fromRGB(255, 240, 214), Size = 0.6, Life = 0.12 },
-		Glow = { Color = EMBER, Size = 6, Life = 0.3 },
 		Cut = { Color = Color3.fromRGB(255, 248, 232), Size = 1.5, Squash = 2.6, Life = 0.1 },
 		Embers = { Color = EMBER, Count = 14, Speed = 16, Size = 0.3, Life = 0.55 },
 		Sparks = { Basic = 5, Heavy = 9, Skill = 14 },
-		Dust = {
-			Step = { Count = 6, Speed = 6, Size = 1.6 },
-			Cleave = { Count = 14, Speed = 11, Size = 2.6 },
-		},
+		SplashSounds = 2, -- korban guncangan yang berbunyi, sisanya cukup percikan
+		Dust = { Step = { Count = 6, Speed = 6, Size = 1.6 } },
 		Shake = { Swing3 = { 0.1, 0.16 }, CleaveDown = { 0.28, 0.25 } }, -- studs, dtk
 		Fov = { Degrees = 5, Time = 0.16 },
 	},

@@ -14,8 +14,6 @@ local Beats = Effects.Beats
 local Sounds = Effects.Sounds
 
 local UP = Vector3.yAxis
-local CRACK_LIFT = 0.05 -- retakan di atas permukaan (studs)
-local CRACK_HOLD = 0.6 -- bagian umur retakan sebelum mulai memudar
 
 local function play(context: any, cue: any, range: number?)
 	Fx.sound(context.Root.Position, cue, range or Effects.SoundRange, Effects.PitchVariation)
@@ -98,35 +96,6 @@ end
 
 -- ===== Bantingan =====
 
--- Retakan menempel di permukaan yang terkena, jadi ikut bergerak bila itu dek kapal.
-local function crack(context: any, point: Vector3, hit: RaycastResult)
-	local slam = Effects.Slam
-	local attachment = Instance.new("Attachment")
-	attachment.Name = "Vfx"
-	attachment.Parent = hit.Instance
-	attachment.WorldCFrame = CFrame.lookAlong(point + hit.Normal * CRACK_LIFT, hit.Normal)
-	Debris:AddItem(attachment, slam.CrackLife + 0.5)
-	Fx.emitter(attachment, {
-		Texture = slam.Crack,
-		Size = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, slam.CrackSize * 0.7),
-			NumberSequenceKeypoint.new(0.03, slam.CrackSize),
-			NumberSequenceKeypoint.new(1, slam.CrackSize),
-		}),
-		Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 0.05),
-			NumberSequenceKeypoint.new(CRACK_HOLD, 0.15),
-			NumberSequenceKeypoint.new(1, 1),
-		}),
-		Lifetime = NumberRange.new(slam.CrackLife),
-		Speed = NumberRange.new(0.001),
-		Rotation = NumberRange.new(0, 360),
-		Orientation = Enum.ParticleOrientation.VelocityPerpendicular,
-		LockedToPart = true,
-		LightInfluence = 1,
-	}, context.Calm):Emit(1)
-end
-
 local function impact(context: any)
 	local slam = Effects.Slam
 	local calm = context.Calm
@@ -141,7 +110,13 @@ local function impact(context: any)
 	Fx.flash(point + UP * slam.LightHeight, slam.LightLevel, slam.Color, calm, slam.LightLife)
 	Fx.glow(point, slam.GlowSize, slam.Color, slam.GlowLife, calm)
 	Fx.sparks(point + UP * 0.3, UP, slam.SparkCount, calm)
-	crack(context, point, hit)
+	Fx.crack(
+		point,
+		hit.Normal,
+		hit.Instance,
+		{ Image = slam.Crack, Size = slam.CrackSize, Life = slam.CrackLife },
+		calm
+	)
 	-- Cincin debu: menyebar rata di permukaan ke segala arah.
 	Fx.burst(CFrame.new(point + UP * 0.6), slam.RingCount, {
 		Texture = Fx.Smoke,

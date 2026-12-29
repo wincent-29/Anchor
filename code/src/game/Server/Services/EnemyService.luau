@@ -199,7 +199,14 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model, opti
 				return
 			end
 			local taken = definition.KnockTaken
-			if taken then
+			if push.ByLevel then
+				local distance = push.ByLevel[definition.Level]
+				if not distance then
+					return
+				end
+				push = table.clone(push)
+				push.Distance = distance
+			elseif taken then
 				push = table.clone(push)
 				push.Distance = (push.Distance or 0) * taken
 				push.Lift = (push.Lift or 0) * taken

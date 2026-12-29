@@ -3,6 +3,7 @@
 -- hanya bisa ditaruh di daratan pulau itu, dan kembali ke tempat asalnya bila tercebur, dibawa terlalu jauh, atau ditinggal.
 --   local carry = QuestCarry.new(ctx, { Model, Home, Key, Label, Prompt = { Action, Object, Hold }, Settings })
 --     Settings = { Speed, HoldOffset, Distance, LeashDistance, IdleSeconds, IdleDistance }
+--     CanRest(position)? = syarat tambahan tempat meletakkan (mis. bukan dasar danau)
 --   carry:State() -> "Home" | "Carried" | "Dropped" ; carry:Holder() ; carry:Position()
 --   carry:OnChanged(fungsi) ; carry:ReturnHome() ; carry:Consume() (barangnya terpakai)
 
@@ -33,6 +34,7 @@ export type Options = {
 	Label: string,
 	Prompt: { Action: string, Object: string, Hold: number },
 	Settings: Settings,
+	CanRest: ((position: Vector3) -> boolean)?,
 }
 export type State = "Home" | "Carried" | "Dropped"
 
@@ -82,7 +84,9 @@ function QuestCarry.new(ctx: QuestContext.Context, options: Options)
 		Distance = settings.Distance,
 		Home = options.Home,
 		CanRest = function(hit: RaycastResult): boolean
-			return hit.Instance:IsDescendantOf(ctx.Island) and ctx.Top:PointToObjectSpace(hit.Position).Y >= LOWEST
+			return hit.Instance:IsDescendantOf(ctx.Island)
+				and ctx.Top:PointToObjectSpace(hit.Position).Y >= LOWEST
+				and (not options.CanRest or options.CanRest(hit.Position))
 		end,
 		Taken = function()
 			set("Carried")

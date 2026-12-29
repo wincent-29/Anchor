@@ -9,6 +9,8 @@ local OceanRenderer = require(ReplicatedStorage.Shared.Ocean.OceanRenderer)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
 local SwimSimulation = require(ReplicatedStorage.GameShared.SwimSimulation)
 
+local WaterScroll = require(script.Parent.Parent.WaterScroll)
+
 type WakeEntry = {
 	Hull: BasePart,
 	BowEmitter: ParticleEmitter,
@@ -116,6 +118,7 @@ function OceanController:Start()
 	end)
 	CollectionService:GetInstanceRemovedSignal(ShipSimulation.Tag):Connect(detachWake)
 	RunService.RenderStepped:Connect(stepWakes)
+	WaterScroll.start(RunService.RenderStepped)
 end
 
 return OceanController

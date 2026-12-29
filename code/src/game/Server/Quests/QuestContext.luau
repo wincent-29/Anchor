@@ -20,6 +20,7 @@
 -- Musuh: ctx:Release("Gate") muncul saat pemain mendekat; ctx:Release("Boss", { Hunt = true }) = langsung mengejar;
 --   ctx:Count("Gate") -> kalah, jumlah; ctx:OnProgress("Gate", fungsi(kalah, jumlah)) tiap satu kalah; ctx:Enemy("E01") -> Model?
 --   ctx:AddGroup("Tomb", { { Id = "T1", EnemyId = "FogCaptain", CFrame = ... } }) = kelompok yang letaknya diundi
+--   Config `Minibosses` = { E14 = { HealthScale = 2.5, DisplayName = "..." } } : musuh di titik itu lebih tebal & bernama sendiri
 --   Config `CrewExtra` = nama kelompok yang musuhnya bertambah menurut ukuran kru
 -- Guard: local guard = ctx:Guard("SawyerBram"); guard.Prompt, guard:OnTalk(fungsi(player)), guard:Say(teks), guard:Recruit(), guard:Talk(player) (alat DEV)
 -- Beacon: ctx:LockBeacon(), ctx:UnlockBeacon(), ctx:OnLit(fungsi) (juga saat dipaksa menyala dari panel DEV)
@@ -542,12 +543,14 @@ function QuestContext:_spawnReleased()
 			if spot.Dead or spot.Model or #self:Nearby(spot.CFrame.Position, Shared.ReleaseDistance) == 0 then
 				continue
 			end
-			spot.Model = EnemyService:Spawn(
-				spot.EnemyId,
-				spot.CFrame,
-				self.Island,
-				{ SpotId = spot.Id, OneTime = true, Hunt = group.Hunt }
-			)
+			local special = (self.Config.Minibosses or {})[spot.Id] or {}
+			spot.Model = EnemyService:Spawn(spot.EnemyId, spot.CFrame, self.Island, {
+				SpotId = spot.Id,
+				OneTime = true,
+				Hunt = group.Hunt,
+				HealthScale = special.HealthScale,
+				DisplayName = special.DisplayName,
+			})
 			task.wait(Shared.SpawnInterval)
 			if self.Destroyed then
 				return

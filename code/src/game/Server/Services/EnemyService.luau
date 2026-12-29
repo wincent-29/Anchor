@@ -42,6 +42,8 @@ export type SpawnOptions = {
 	Hunt: boolean?,
 	NoReward: boolean?,
 	Prey: Instance?,
+	HealthScale: number?, -- pengali HP jenisnya (miniboss misi)
+	DisplayName: string?,
 }
 export type DeathInfo = { Model: Model, EnemyId: string, SpotId: string?, Island: Model, Position: Vector3 }
 type Pending = { At: number, EnemyId: string, Point: Vector3, Island: Model }
@@ -92,7 +94,12 @@ local function die(enemy: LandBrain.Enemy, hit: CombatService.Hit)
 	collapse(enemy)
 
 	if model:GetAttribute("NoReward") ~= true then
-		EnemyRewardService:Defeated(definition.DisplayName, definition.Gold, hit.Attacker, hit.ByCrewAi)
+		EnemyRewardService:Defeated(
+			model:GetAttribute("DisplayName") or definition.DisplayName,
+			definition.Gold,
+			hit.Attacker,
+			hit.ByCrewAi
+		)
 		if random:NextNumber() < definition.LootChance then
 			ContainerService:Spawn("EnemyDrop", CFrame.new(Surface.find(enemy.Ground, point)), 1, true)
 		end
@@ -128,13 +135,15 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model, opti
 
 	local layer = (island:GetAttribute("Layer") or 1) :: number
 	local crewMultiplier = CrewScaling.enemyHealth(GameSessionService:GetCrewSize(), Config.CrewScaling)
-	local maxHealth = EnemyFactory.scaledHealth(definition.Health, layer, crewMultiplier)
+	local base = definition.Health * (options and options.HealthScale or 1)
+	local maxHealth = EnemyFactory.scaledHealth(base, layer, crewMultiplier)
 	local point = Surface.find(ground, cframe.Position)
 	local model = EnemyFactory.land(enemyId, definition, point, random:NextNumber(0, 2 * math.pi), maxHealth, layer)
 	if options then
 		model:SetAttribute("SpotId", options.SpotId)
 		model:SetAttribute("OneTime", options.OneTime)
 		model:SetAttribute("NoReward", options.NoReward)
+		model:SetAttribute("DisplayName", options.DisplayName or definition.DisplayName)
 	end
 	local animated = EnemyFactory.prepareAnimation(model, enemyId)
 	local root = model.PrimaryPart :: BasePart

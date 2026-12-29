@@ -86,6 +86,15 @@ return {
 		FloatMaxForce = 40000,
 	},
 
+	-- Air buatan di darat (GameShared/WaterPools, danau Floodgate Valley): datar, pekat, hanya direnangi di permukaan.
+	Pool = {
+		Depth = 45, -- lebih jauh dari ini di bawah permukaannya = bukan di air itu, melainkan di bawah pulau (studs)
+		WadeDepth = 3.2, -- pengganti Swim.WadeDepth: tangga danau curam, jadi berdiri lagi lebih awal (harus < StandDepth)
+		WadeAhead = 3, -- pijakan sejauh ini di depan arah jalan ikut diperiksa, supaya kaki tangga terbaca (studs)
+		CameraLift = 0.8, -- kamera ditahan setinggi ini di atas permukaan (studs)
+		CameraReach = 6, -- berlaku selama yang dilihat kamera tidak lebih dalam dari ini (studs)
+	},
+
 	-- Apung 4-titik kapal (Haluan, Buritan, Kiri, Kanan) agar kapal mengangguk halus tanpa bikin pusing di dek.
 	Buoyancy = {
 		MaxPitchDegrees = 6.5,

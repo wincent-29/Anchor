@@ -1,29 +1,32 @@
 --!strict
--- Air Floodgate Valley: tiga petak danau yang surut sendiri-sendiri.
---   Pintu air besar (barat / timur) dibuka -> petak desa di sisi itu surut & air terjunnya jalan.
---   Pintu air kecil di petak yang sudah kering dibuka -> alun-alun Beacon surut.
--- Danau di ketinggian tidak bisa direnangi: pemain yang tercebur dikembalikan ke tempat kering terakhirnya.
+-- Air Floodgate Valley: tiga petak danau yang surut sendiri-sendiri. Jalur airnya selalu menurun sampai laut:
+--   Pintu air besar (barat / timur) TURUN ke dalam lantai -> muka danau sisi itu mengikuti bibirnya, tumpah lewat saluran &
+--   air terjun ke sungai.
+--   Pintu air kecil di petak yang sudah kering turun -> alun-alun mengalir lewat deret rumah itu sampai setinggi lantainya,
+--   lalu sisa airnya keluar lewat terowongan di bawah desa. Mulut terowongan ada di kaki kedua air terjun.
+--   Air hanya mengalir selama ada yang surut; sesudahnya sungai & air terjun kering.
+-- Danau pekat, hanya direnangi di permukaan (Tag WaterPool: GameShared/WaterPools & SwimSimulation).
 -- Setelah satu petak kering, lift katrolnya menyala (World/CargoLifts).
 --   local water = Floodgates.install(ctx, hooks) ; ctx = Quests/QuestContext. Quest diulang = air, pintu, roda, dan efek
 --   kembali ke awal karena semuanya lewat ctx.
 --   water.OpenGate("West", cepat?), water.OpenSluice("West", cepat?) -> false bila belum bisa / sudah dibuka;
---   water.IsDeep(posisi) -> true bila terendam danau yang belum surut.
--- Balok pintu hanya kolisi; bila modelnya terpasang, mesh bernama Floodgate<Sisi> / Sluice<Sisi> ikut naik dan roda
+--   water.IsDeep(posisi) -> true bila terendam danau yang belum surut.   Floodgates.cog() -> Part Gate Cog.
+-- Balok pintu hanya kolisi; bila modelnya terpasang, mesh bernama Floodgate<Sisi> / Sluice<Sisi> ikut turun dan roda
 -- WheelFlood<Sisi> / WheelSluice<Sisi> berputar (kontrak source/island_extra_FloodgateValley.py).
 -- Sisi sebuah balok dibaca dari X-nya terhadap pusat pulau: -1 barat, 1 timur, 0 alun-alun.
 
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local WaterPools = require(ReplicatedStorage.GameShared.WaterPools)
 local QuestContext = require(script.Parent.Parent.Quests.QuestContext)
 local CargoLifts = require(script.Parent.CargoLifts)
+local WaterFlow = require(script.Parent.WaterFlow)
 
 local FloodConfig = Config.Floodgates
 local SIDES = { West = -1, East = 1 }
 local SQUARE = 0
 local PROMPT_HEIGHT = Vector3.new(0, 3, 0) -- tengah roda pemutar
-local SOFT_PARTICLE = "rbxasset://textures/particles/smoke_main.dds"
 
 type Side = number
 type Context = QuestContext.Context
@@ -42,8 +45,23 @@ export type Water = {
 
 local Floodgates = {}
 
+-- Gate Cog (greybox: tabung kuningan). Porosnya sumbu X Part.
+function Floodgates.cog(): Part
+	local look = FloodConfig.Cog
+	local cog = Instance.new("Part")
+	cog.Name = "GateCog"
+	cog.Shape = Enum.PartType.Cylinder
+	cog.Size = Vector3.new(look.Thickness, look.Diameter, look.Diameter)
+	cog.Color = look.Color
+	cog.Material = Enum.Material.Metal
+	cog.Anchored = true
+	cog.CanCollide, cog.CanQuery, cog.CanTouch = false, false, false
+	return cog
+end
+
+-- Laju tetap: pintu dan muka air yang bergerak bersamaan selalu sejajar.
 local function move(ctx: Context, part: BasePart, rise: number, duration: number)
-	local info = TweenInfo.new(duration, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+	local info = TweenInfo.new(duration, Enum.EasingStyle.Linear)
 	ctx:Tween(part, info, { CFrame = part.CFrame + Vector3.new(0, rise, 0) })
 end
 
@@ -66,104 +84,13 @@ local function spin(ctx: Context, wheels: { BasePart }, axis: Vector3, turns: nu
 	end
 end
 
--- Butiran air turun di sepanjang air terjun + kabut percikan di kakinya; baru menyala saat pintunya dibuka.
-local function addFallsEffect(ctx: Context, falls: BasePart): { ParticleEmitter }
-	local look = FloodConfig.Falls
-	local streak = Instance.new("ParticleEmitter")
-	streak.Name = "Streak"
-	streak.Texture = SOFT_PARTICLE
-	streak.Color = ColorSequence.new(look.Color)
-	streak.EmissionDirection = Enum.NormalId.Bottom
-	streak.Orientation = Enum.ParticleOrientation.VelocityParallel
-	streak.Size = NumberSequence.new(1.6)
-	streak.Squash = NumberSequence.new(2)
-	streak.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 1),
-		NumberSequenceKeypoint.new(0.2, 0.45),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-	streak.Speed = NumberRange.new(look.StreakSpeed * 0.8, look.StreakSpeed)
-	streak.Lifetime = NumberRange.new(falls.Size.Y / look.StreakSpeed)
-	streak.Rate = look.StreakRate
-	streak.Shape = Enum.ParticleEmitterShape.Box
-	streak.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
-	streak.Enabled = false
-	streak.Parent = falls
-	ctx:Add(streak)
-
-	local foot = Instance.new("Part")
-	foot.Name = "FallsFoot"
-	foot.Anchored = true
-	foot.CanCollide, foot.CanQuery, foot.CanTouch = false, false, false
-	foot.Transparency = 1
-	foot.Size = Vector3.new(falls.Size.X * 2, 1, falls.Size.Z)
-	foot.CFrame = falls.CFrame * CFrame.new(0, 1 - falls.Size.Y / 2, 0)
-	foot.Parent = ctx:Folder()
-	local spray = Instance.new("ParticleEmitter")
-	spray.Name = "Spray"
-	spray.Texture = SOFT_PARTICLE
-	spray.Color = ColorSequence.new(look.Color)
-	spray.EmissionDirection = Enum.NormalId.Top
-	spray.Size = NumberSequence.new(look.SpraySize * 0.4, look.SpraySize)
-	spray.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.7),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-	spray.Speed = NumberRange.new(3, 7)
-	spray.SpreadAngle = Vector2.new(40, 40)
-	spray.Lifetime = NumberRange.new(0.9, 1.6)
-	spray.Rate = look.SprayRate
-	spray.Enabled = false
-	spray.Parent = foot
-	return { streak, spray }
-end
-
--- Mengembalikan pemain yang tercebur ke danau yang belum surut. Yang belum punya tempat kering (quest baru diulang
--- saat ia di dasar desa) dibawa ke titik LakeReturn terdekat.
-local function watch(ctx: Context, lakes: { BasePart })
-	local dry: { [Player]: CFrame } = {}
-	local shores = { ctx:Place("LakeReturnWest"), ctx:Place("LakeReturnEast") }
-	local function nearestShore(position: Vector3): CFrame
-		local west, east = shores[1], shores[2]
-		return if (west.Position - position).Magnitude < (east.Position - position).Magnitude then west else east
-	end
-	ctx:Every(FloodConfig.CheckInterval, function()
-		for _, player in Players:GetPlayers() do
-			local character = player.Character
-			local root = character and character.PrimaryPart
-			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-			if not character or not root or not humanoid then
-				continue
-			end
-			local over, deep = false, false
-			for _, lake in lakes do
-				local offset = lake.CFrame:PointToObjectSpace(root.Position)
-				if math.abs(offset.X) < lake.Size.X / 2 and math.abs(offset.Z) < lake.Size.Z / 2 then
-					over = over or offset.Y < 0
-					-- Batas bawah: contoh pulau & laut lain di bawah pulau ini tidak ikut dihitung.
-					deep = deep or (offset.Y < -FloodConfig.DrownDepth and offset.Y > -FloodConfig.LakeDepth)
-				end
-			end
-			if deep then
-				local safe = dry[player] or nearestShore(root.Position)
-				root.AssemblyLinearVelocity = Vector3.zero
-				character:PivotTo(safe + Vector3.new(0, FloodConfig.RescueLift, 0))
-			elseif not over and humanoid.FloorMaterial ~= Enum.Material.Air then
-				dry[player] = character:GetPivot()
-			end
-		end
-		for player in dry do
-			if not player.Parent then
-				dry[player] = nil
-			end
-		end
-	end)
-end
-
 function Floodgates.install(ctx: Context, hooks: Hooks): Water
 	local top = ctx.Top
 	local places = ctx.Plan.Places
 
+	local function localY(part: BasePart): number
+		return top:PointToObjectSpace(part.Position).Y
+	end
 	local function onSide(name: string, side: Side): { BasePart }
 		local list = {}
 		for _, part in ctx:Blocks(name) do
@@ -174,40 +101,132 @@ function Floodgates.install(ctx: Context, hooks: Hooks): Water
 		end
 		return list
 	end
+	local flow = WaterFlow.new(ctx)
 
 	local lakes = ctx:Blocks("Lake")
 	for _, lake in lakes do
 		ctx:Keep(lake)
 		lake.Transparency = FloodConfig.WaterTransparency
+		flow:SkinLake(lake)
+		lake:AddTag(WaterPools.Tag)
+		ctx:Add(function()
+			lake:RemoveTag(WaterPools.Tag)
+		end)
 	end
 
-	-- Muka air turun sampai sedikit di bawah `floor` (tinggi dari permukaan tanah), lalu `after` dipanggil.
-	local function drain(side: Side, floor: number, duration: number, after: () -> ())
+	-- Danau deret berhenti di daun pintu besarnya, tidak menjorok ke saluran di baliknya.
+	local function trimLake(gate: BasePart, side: Side)
+		local gateAt = top:PointToObjectSpace(gate.Position)
 		for _, lake in onSide("Lake", side) do
-			local surface = top:PointToObjectSpace(lake.Position).Y + lake.Size.Y / 2
-			move(ctx, lake, floor - FloodConfig.DrainBelowFloor - surface, duration)
+			local at, size = top:PointToObjectSpace(lake.Position), lake.Size
+			local excess = side * at.X + size.X / 2 - side * gateAt.X
+			if excess > 0 and math.abs(at.Z - gateAt.Z) < size.Z / 2 then
+				lake.Size = size - Vector3.new(excess, 0, 0)
+				lake.CFrame *= CFrame.new(-side * excess / 2, 0, 0)
+				ctx:Add(function()
+					lake.Size = size
+				end)
+			end
 		end
-		ctx:Delay(duration, after)
 	end
 
-	-- Pintu (kolisi + mesh) naik bersama rodanya yang berputar.
-	local function lift(name: string, wheel: string, sideName: string, axis: Vector3)
+	-- Muka air (tinggi dari permukaan tanah) menuju `level`.
+	local function drain(side: Side, level: number, duration: number)
+		for _, lake in onSide("Lake", side) do
+			move(ctx, lake, level - localY(lake) - lake.Size.Y / 2, duration)
+		end
+	end
+
+	-- Pintu (kolisi + mesh) turun sampai rata lantai. Air di baliknya (`side`) tumpah lewat bibirnya sampai setinggi `level`.
+	-- Mengembalikan lamanya.
+	local function lower(
+		name: string,
+		wheel: string,
+		sideName: string,
+		axis: Vector3,
+		spill: WaterFlow.Spill?,
+		lakeSide: Side,
+		level: number,
+		seconds: number,
+		extraWheels: { BasePart }
+	): number
+		local bodies = ctx:Meshes(name .. sideName)
 		for _, gate in onSide(name, SIDES[sideName]) do
-			move(ctx, gate, FloodConfig.GateLift, FloodConfig.GateTime)
+			table.insert(bodies, gate)
 		end
-		for _, mesh in ctx:Meshes(name .. sideName) do
-			move(ctx, mesh, FloodConfig.GateLift, FloodConfig.GateTime)
+		local gate = bodies[#bodies]
+		local total = gate.Size.Y + FloodConfig.GateSink
+		local crack = math.min(FloodConfig.CrackTime, seconds)
+		local wheels = ctx:Meshes(wheel .. sideName)
+		table.move(extraWheels, 1, #extraWheels, #wheels + 1, wheels)
+		spin(ctx, wheels, axis, FloodConfig.WheelTurns, crack + seconds)
+		for _, body in bodies do
+			move(ctx, body, -FloodConfig.CrackDrop, crack)
 		end
-		spin(ctx, ctx:Meshes(wheel .. sideName), axis, FloodConfig.WheelTurns, FloodConfig.GateTime)
+		ctx:Delay(crack, function()
+			for _, body in bodies do
+				move(ctx, body, FloodConfig.CrackDrop - total, seconds)
+			end
+			if spill then
+				spill:Start(level, seconds)
+				drain(lakeSide, level, seconds)
+			end
+		end)
+		return crack + seconds
 	end
 
-	type Row =
-		{ Opened: boolean, Dry: boolean, SluiceOpened: boolean, Gate: ProximityPrompt?, Sluice: ProximityPrompt? }
+	-- Rantai penyambung dari derek ke puncak rantai mesh yang ikut turun bersama pintunya.
+	local function chains(name: string, gate: BasePart, seconds: number)
+		local look = FloodConfig.Chains[name]
+		local at = top:PointToObjectSpace(gate.Position)
+		local drop = gate.Size.Y + FloodConfig.GateSink
+		for _, offset in look.Offsets do
+			local chain = Instance.new("Part")
+			chain.Name = "GateChain"
+			chain.Anchored = true
+			chain.CanCollide, chain.CanQuery, chain.CanTouch = false, false, false
+			chain.Material = Enum.Material.Metal
+			chain.Color = FloodConfig.Chains.Color
+			chain.Size = Vector3.new(look.Width, 0.1, look.Width)
+			chain.CFrame = top * CFrame.new(at.X, look.Top, at.Z + offset)
+			chain.Parent = ctx:Folder()
+			ctx:Tween(chain, TweenInfo.new(seconds, Enum.EasingStyle.Linear), {
+				Size = Vector3.new(look.Width, drop, look.Width),
+				CFrame = top * CFrame.new(at.X, look.Top - drop / 2, at.Z + offset),
+			})
+		end
+	end
+
+	type Row = {
+		Opened: boolean,
+		Dry: boolean,
+		SluiceOpened: boolean,
+		Gate: ProximityPrompt?,
+		Sluice: ProximityPrompt?,
+		GateSpill: WaterFlow.Spill,
+		SluiceSpill: WaterFlow.Spill,
+	}
 	local rows: { [string]: Row } = {}
-	local streams: { [string]: { BasePart } } = {}
-	local effects: { [string]: { ParticleEmitter } } = {}
 	local startLift: { [string]: () -> () } = {}
 	local squareOpened = false
+
+	-- Roda gigi yang terpasang di roda pemutar pintu besar.
+	local function mountCog(sideName: string): BasePart
+		local cog = Floodgates.cog()
+		local wheel = ctx:Place(`{sideName}Wheel`).Position
+		local best, bestDistance = nil :: BasePart?, math.huge
+		for _, switch in ctx:Blocks("Switch") do
+			local distance = (switch.Position - wheel).Magnitude
+			if distance < bestDistance then
+				best, bestDistance = switch, distance
+			end
+		end
+		local center = if best then best.Position else wheel
+		cog.CFrame = (top.Rotation + center + top.LookVector * FloodConfig.Cog.Forward)
+			* CFrame.Angles(0, math.pi / 2, 0)
+		cog.Parent = ctx:Folder()
+		return cog
+	end
 
 	local function openGate(sideName: string, fast: boolean?): boolean
 		local row = rows[sideName]
@@ -218,15 +237,26 @@ function Floodgates.install(ctx: Context, hooks: Hooks): Water
 		if row.Gate then
 			row.Gate.Enabled = false
 		end
-		lift("Floodgate", "WheelFlood", sideName, top.LookVector)
-		for _, stream in streams[sideName] do
-			stream.Transparency = FloodConfig.WaterTransparency
+		local floor = places[`{sideName}Sluice`].Position.Y
+		local seconds = lower(
+			"Floodgate",
+			"WheelFlood",
+			sideName,
+			top.LookVector,
+			row.GateSpill,
+			SIDES[sideName],
+			floor - FloodConfig.DrainBelowFloor,
+			if fast then FloodConfig.FastDrainTime else FloodConfig.RowDrainTime,
+			{ mountCog(sideName) }
+		)
+		for _, gate in onSide("Floodgate", SIDES[sideName]) do
+			chains("Floodgate", gate, seconds)
 		end
-		for _, effect in effects[sideName] do
-			effect.Enabled = true
-		end
-		local duration = if fast then FloodConfig.FastDrainTime else FloodConfig.RowDrainTime
-		drain(SIDES[sideName], places[`{sideName}Sluice`].Position.Y, duration, function()
+		flow:Set(`Falls{sideName}`, "Row", true)
+		flow:Set(`River{sideName}`, "Row", true)
+		ctx:Delay(seconds, function()
+			flow:Set(`Falls{sideName}`, "Row", false)
+			flow:Set(`River{sideName}`, "Row", false)
 			row.Dry = true
 			if row.Sluice then
 				row.Sluice.Enabled = true
@@ -234,7 +264,7 @@ function Floodgates.install(ctx: Context, hooks: Hooks): Water
 			startLift[sideName]()
 			hooks.RowDrained(sideName)
 		end)
-		hooks.GateOpened(sideName, duration)
+		hooks.GateOpened(sideName, seconds)
 		return true
 	end
 
@@ -247,38 +277,74 @@ function Floodgates.install(ctx: Context, hooks: Hooks): Water
 		if row.Sluice then
 			row.Sluice.Enabled = false
 		end
-		lift("Sluice", "WheelSluice", sideName, top.RightVector)
-		if squareOpened then
-			return true -- pintu kecil kedua hanya menambah jalan masuk
-		end
+		local first = not squareOpened -- pintu kecil kedua hanya menambah jalan masuk
 		squareOpened = true
-		local duration = if fast then FloodConfig.FastDrainTime else FloodConfig.SquareDrainTime
-		drain(SQUARE, FloodConfig.SquareFloor, duration, hooks.SquareDrained)
-		hooks.SluiceOpened(sideName, duration)
+		local overSill = lower(
+			"Sluice",
+			"WheelSluice",
+			sideName,
+			top.RightVector,
+			if first then row.SluiceSpill else nil,
+			SQUARE,
+			FloodConfig.SquareSill,
+			if fast then FloodConfig.FastDrainTime else FloodConfig.SquareDrainTime,
+			{}
+		)
+		for _, sluice in onSide("Sluice", SIDES[sideName]) do
+			chains("Sluice", sluice, overSill)
+		end
+		if not first then
+			return true
+		end
+		local rest = if fast then FloodConfig.FastDrainTime else FloodConfig.TunnelDrainTime
+		local names = { `Stream{sideName}`, `Falls{sideName}`, `River{sideName}` }
+		for _, name in names do
+			flow:Set(name, "Sluice", true)
+		end
+		for name in SIDES do
+			flow:OpenTunnel(name)
+			flow:Set(`Tunnel{name}`, "Square", true)
+			flow:Set(`River{name}`, "Square", true)
+		end
+		ctx:Delay(overSill, function()
+			for _, name in names do
+				flow:Set(name, "Sluice", false)
+			end
+			local level = FloodConfig.SquareFloor - FloodConfig.DrainBelowFloor
+			drain(SQUARE, level, rest)
+			flow:Swirl(FloodConfig.SquareSill, level, rest)
+		end)
+		ctx:Delay(overSill + rest, function()
+			for name in SIDES do
+				flow:Set(`Tunnel{name}`, "Square", false)
+				flow:Set(`River{name}`, "Square", false)
+			end
+			hooks.SquareDrained()
+		end)
+		hooks.SluiceOpened(sideName, overSill + rest)
 		return true
 	end
 
 	for sideName, side in SIDES do
-		local row: Row = { Opened = false, Dry = false, SluiceOpened = false }
-		rows[sideName] = row
-		streams[sideName], effects[sideName] = {}, {}
-		for _, falls in onSide("Falls", side) do
-			table.insert(streams[sideName], falls)
-			for _, effect in addFallsEffect(ctx, falls) do
-				table.insert(effects[sideName], effect)
-			end
-		end
-		for _, runoff in onSide("Runoff", side) do
-			table.insert(streams[sideName], runoff)
-		end
-		for _, stream in streams[sideName] do -- sungai & air terjun kering sampai pintunya dibuka
-			ctx:Keep(stream)
-			stream.Transparency = 1
-		end
+		local gate, sluice = onSide("Floodgate", side)[1], onSide("Sluice", side)[1]
+		local falls = onSide("Falls", side)
+		local floor = places[`{sideName}Sluice`].Position.Y
+		trimLake(gate, side)
+		rows[sideName] = {
+			Opened = false,
+			Dry = false,
+			SluiceOpened = false,
+			GateSpill = flow:Spill(gate, side, localY(gate) - gate.Size.Y / 2),
+			SluiceSpill = flow:Spill(sluice, side, floor),
+		}
+		flow:Falls(`Falls{sideName}`, falls, gate, side)
+		flow:River(`River{sideName}`, onSide("Runoff", side))
+		flow:Stream(`Stream{sideName}`, sluice, gate, side, floor)
+		flow:Tunnel(`Tunnel{sideName}`, sideName, side)
 		startLift[sideName] = CargoLifts.install(ctx, sideName, side)
 
 		local text = FloodConfig.Text
-		row.Gate = ctx:Prompt(ctx:Place(`{sideName}Wheel`) + PROMPT_HEIGHT, {
+		rows[sideName].Gate = ctx:Prompt(ctx:Place(`{sideName}Wheel`) + PROMPT_HEIGHT, {
 			Action = text.Gate.Action,
 			Object = text.Gate.Object,
 			Hold = FloodConfig.GateHold,
@@ -288,7 +354,7 @@ function Floodgates.install(ctx: Context, hooks: Hooks): Water
 				openGate(sideName)
 			end
 		end)
-		local sluice = ctx:Prompt(ctx:Place(`{sideName}Sluice`) + PROMPT_HEIGHT, {
+		local prompt = ctx:Prompt(ctx:Place(`{sideName}Sluice`) + PROMPT_HEIGHT, {
 			Action = text.Sluice.Action,
 			Object = text.Sluice.Object,
 			Hold = FloodConfig.SluiceHold,
@@ -296,10 +362,9 @@ function Floodgates.install(ctx: Context, hooks: Hooks): Water
 		}, function()
 			openSluice(sideName)
 		end)
-		sluice.Enabled = false
-		row.Sluice = sluice
+		prompt.Enabled = false
+		rows[sideName].Sluice = prompt
 	end
-	watch(ctx, lakes)
 
 	return {
 		OpenGate = openGate,

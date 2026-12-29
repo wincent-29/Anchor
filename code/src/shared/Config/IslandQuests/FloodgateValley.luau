@@ -24,17 +24,18 @@ return {
 		GateWest = {
 			E12 = "Drowned",
 			E13 = "Drowned",
-			E14 = "BarnacledDrowned",
 			E15 = "DrownedHarpooner",
 			E16 = "BarnacledHarpooner",
 		},
 		GateEast = {
 			E17 = "Drowned",
 			E18 = "Drowned",
-			E19 = "BarnacledDrowned",
 			E20 = "DrownedHarpooner",
 			E21 = "BarnacledHarpooner",
 		},
+		-- Pembawa Gate Cog, satu di jembatan tiap pintu air (user 2026-12-29).
+		CogWest = { E14 = "AbyssalDrowned" },
+		CogEast = { E19 = "AbyssalDrowned" },
 		RowWest = {
 			E22 = "Drowned",
 			E23 = "Drowned",
@@ -52,6 +53,22 @@ return {
 			E33 = "DrownedHarpooner",
 			E34 = "Drowned",
 			E35 = "BarnacledHarpooner",
+		},
+	},
+	Minibosses = {
+		E14 = { HealthScale = 2.5, DisplayName = "Cogbearer" }, -- 180 -> 450 HP sebelum pengali layer & kru
+		E19 = { HealthScale = 2.5, DisplayName = "Cogbearer" },
+	},
+	Cog = {
+		TakeHold = 0.3, -- detik menahan tombol
+		Glow = { Color = Color3.fromRGB(255, 205, 110), Range = 16, Brightness = 1.5, SparkleRate = 8 },
+		Carry = {
+			Speed = 0.8, -- pengali kecepatan jalan
+			HoldOffset = CFrame.new(0, -1.2, -2),
+			Distance = 9,
+			LeashDistance = 40,
+			IdleSeconds = 90,
+			IdleDistance = 60,
 		},
 	},
 	Guards = {
@@ -100,9 +117,16 @@ return {
 	},
 	Text = {
 		ClimbRim = "Climb the rim",
-		ClearGate = { West = "Clear the west gate guards", East = "Clear the east gate guards" },
-		OpenGate = { West = "Open the west floodgate", East = "Open the east floodgate" },
-		GateBlocked = "Clear the gate guards first",
+		DefeatBearer = {
+			West = "Defeat the Cogbearer at the west gate",
+			East = "Defeat the Cogbearer at the east gate",
+		},
+		TakeCog = "Pick up the Gate Cog",
+		LowerGate = "Fit the Gate Cog and lower a floodgate",
+		CogDropped = "The Cogbearer Dropped a Gate Cog!",
+		CogMissing = "This wheel is missing its cog. The Cogbearer has it.",
+		CogNeeded = "Bring the Gate Cog to this wheel",
+		Cog = { Label = "Gate Cog", Take = "Pick Up" },
 		WaitRow = "Wait for the water to drain",
 		OpenSluice = "Open the inner sluice",
 		WaitSquare = "Wait for the town square to drain",

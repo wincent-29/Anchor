@@ -51,6 +51,7 @@ local TEXT = {
 		FleetFull = "The fleet is full. Press Clear Allies.",
 		MarkLocked = "That spot is in a locked layer.",
 		CrewFull = "No crew slots left. Press Clear Crew AI.",
+		GuardsFull = "Every guard post is taken. Press Clear Test Guards.",
 		WaveRunning = "A wave is already running. Press Reset Wave first.",
 		WaveNotSafe = "Safe time is already over.",
 		Invalid = "Invalid value.",
@@ -515,7 +516,8 @@ local function buildFortress()
 	row({ command("Raid the Fort", "RaidFortress"), command("Beach Raid", "BeachRaid") })
 	row({ command("Open Gates", "FortGates", true), command("Close Gates", "FortGates", false) })
 	row({ command("Repair Gates", "FortGates"), command("Fort HP 10%", "FortressHealth", 0.1) })
-	row({ command("Reset to Abandoned", "FortAbandoned") })
+	row({ command("Add Test Guards", "TestGuards", true), command("Clear Test Guards", "TestGuards", false) })
+	row({ command("Down All Guards", "DownGuards"), command("Reset to Abandoned", "FortAbandoned") })
 end
 
 local function buildCrewAi()

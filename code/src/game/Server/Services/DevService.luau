@@ -35,6 +35,7 @@ local EnemyShipService = require(script.Parent.EnemyShipService)
 local FleetService = require(script.Parent.FleetService)
 local FortBuildService = require(script.Parent.FortBuildService)
 local FortGateService = require(script.Parent.FortGateService)
+local FortGuardService = require(script.Parent.FortGuardService)
 local FortressService = require(script.Parent.FortressService)
 local GameSessionService = require(script.Parent.GameSessionService)
 local GoldService = require(script.Parent.GoldService)
@@ -652,6 +653,14 @@ local HANDLERS: { [string]: ActionServer.Handler } = {
 	-- value = true / false: buka / tutup semua gerbang; nil: perbaiki semua.
 	FortGates = function(_, open)
 		FortGateService:SetAll(if type(open) == "boolean" then open else nil)
+		return true, nil
+	end,
+	-- value = true: tambah guard uji; false: hapus guard uji (guard dari quest tetap).
+	TestGuards = function(_, add)
+		return FortGuardService:SetTest(add == true), "GuardsFull"
+	end,
+	DownGuards = function()
+		FortGuardService:DamageAll(math.huge)
 		return true, nil
 	end,
 	-- Beberapa musuh darat mendarat di salah satu sisi pantai, acak.

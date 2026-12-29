@@ -19,7 +19,6 @@ return {
 		FullRegenSeconds = 120,
 	},
 
-	Label = { Height = 4, MaxDistance = 70 },
 	Colors = {
 		Color3.fromRGB(72, 104, 148),
 		Color3.fromRGB(148, 92, 64),

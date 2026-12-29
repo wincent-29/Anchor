@@ -1,6 +1,6 @@
 --!strict
 -- EnemyController: tampilan musuh di klien.
---  * Matikan prediksi fisika untuk model bertag "Enemy" / "EnemyShip" / "AllyShip" (server satu-satunya kebenaran; tanpa getar).
+--  * Matikan prediksi fisika untuk model bertag "Enemy" / "EnemyShip" / "AllyShip" / "FortGuard" (server satu-satunya kebenaran; tanpa getar).
 --  * Selama Attribute "Attacking" = true (ancang-ancang pukulan) Part "Body" greybox menguning; musuh bermodel
 --    memakai garis tepi (Highlight) sampai animasinya ada (Config.EnemyAnimations). Gerak & kematian: Enemies/EnemyAnimator.
 --  * Pesan GameNotify { Type = "EnemyDefeated", Name, Gold } lewat Ui/Feed.
@@ -18,6 +18,7 @@ local Feed = require(script.Parent.Parent.Ui.Feed)
 local LAND_TAG = "Enemy"
 local SHIP_TAG = "EnemyShip"
 local ALLY_TAG = "AllyShip"
+local GUARD_TAG = "FortGuard"
 local WARN_COLOR = Color3.fromRGB(255, 196, 40) -- kuning: harus beda dari warna semua jenis musuh (Pirate merah)
 local WARN_FILL = 0.65 -- tembus pandang isi Highlight
 local GAIN_COLOR = Color3.fromRGB(255, 214, 110)
@@ -98,6 +99,7 @@ function EnemyController:Start()
 	track(LAND_TAG, onLand)
 	track(SHIP_TAG, disablePrediction)
 	track(ALLY_TAG, disablePrediction)
+	track(GUARD_TAG, disablePrediction)
 	Net.event("GameNotify").OnClientEvent:Connect(function(data)
 		if type(data) == "table" and data.Type == "EnemyDefeated" then
 			Feed.push(Text.Enemy.Gold:format(data.Name, data.Gold), GAIN_COLOR)

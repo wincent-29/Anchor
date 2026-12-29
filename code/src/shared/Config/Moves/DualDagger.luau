@@ -36,11 +36,16 @@ local function slash(animation: string, length: number, from: number, to: number
 	}
 end
 
+-- Kemiringan senjata di genggaman (derajat): 0 = tegak lurus lengan bawah, 90 = meneruskan lengan. Tetap selama bermain karena
+-- pergelangan tidak dianimasikan. Mengubahnya = jalankan ulang assets/animations/source/no_wrist.py & unggah klipnya.
+local TILT = 45
+
 return {
-	Idle = "rbxassetid://73434225974857",
-	Walk = "rbxassetid://78741695342609",
-	Sprint = "rbxassetid://81575558789936",
-	Air = "rbxassetid://101637796094619",
+	Grip = CFrame.new(0, -0.158, 0) * CFrame.Angles(math.rad(-TILT), 0, 0),
+	Idle = "rbxassetid://135564630895919",
+	Walk = "rbxassetid://82530174830909",
+	Sprint = "rbxassetid://137751074292052",
+	Air = "rbxassetid://102080362949124",
 	Combo = { "SlashR", "SlashL" },
 	ComboReset = 0.1, -- sesudah klipnya habis tangan kembali siaga, jadi mulai dari kanan lagi
 
@@ -52,10 +57,10 @@ return {
 	},
 
 	Moves = {
-		SlashR = slash("rbxassetid://96143668369976", 0.85, 0.33, 0.4),
-		SlashL = slash("rbxassetid://126315819198535", 0.8, 0.26, 0.33),
+		SlashR = slash("rbxassetid://108094281584333", 0.85, 0.33, 0.4),
+		SlashL = slash("rbxassetid://72285038702757", 0.8, 0.26, 0.33),
 		CrosscutVault = {
-			Animation = "rbxassetid://85829533494787",
+			Animation = "rbxassetid://108087944154647",
 			Length = 2.3,
 			FadeIn = 0.08,
 			FadeOut = 0.2,
@@ -83,7 +88,7 @@ return {
 			Recast = { From = 1.05, To = 2, Move = "Pounce" },
 		},
 		Pounce = {
-			Animation = "rbxassetid://118934883426596",
+			Animation = "rbxassetid://133289409030269",
 			Length = 1.06,
 			FadeIn = 0.05,
 			FadeOut = 0.2,

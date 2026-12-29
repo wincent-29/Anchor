@@ -34,14 +34,14 @@ Di antara ketiganya agen bekerja sendiri, tidak bertanya. Bila titik 3 ditolak k
 | Pose diam yang siaga, siku terangkat | Santai: siku turun, berat senjata ditopang badan (2.7) | "siku", lalu mata |
 | Senjata berat satu tangan | Selalu dua tangan, juga saat santai | "gagang", "lepas" |
 | **Badan mengikuti senjata:** torso dimiringkan atau dipuntir supaya tangan sampai, senjata lurus & tertinggal di depan dada | Badan berputar dulu, senjata menyusul melengkung sampai ke **samping pinggul** ([[Combat_Feel_Rules]] 2.13) | "badan tidak memimpin", "torso condong" |
-| **Kepala menoleh-noleh, torso berputar banyak** (user 2026-12-29) | Kepala menatap depan, torso hampir diam, lengan yang mengayun ([[Combat_Feel_Rules]] 2.13b) | `motion_check` "kepala", "torso" |
+| **Kepala menoleh-noleh** (user 2026-12-29) | Kepala menatap depan ≤ 12°; torso bebas bergerak ([[Combat_Feel_Rules]] 2.13b) | `motion_check` "kepala" |
 | Lengan & kaki yang harus menempel di badan | Pangkalnya boleh lepas sampai ±0,5 stud; torso yang dijaga (2.13) | "limb copot" |
 | Senjata yang dipikul menyamping | Lurus ke belakang, sejajar punggung | "arah" |
 | Hantaman dari atas kepala jatuh miring | Tegak lurus di tengah badan | "hantaman miring" (**daftarkan di `slam`**, `weapons.py`) |
 | Punggung atau sisi datar bilah yang memukul | Mata bilah memimpin ayunan (2.8) | "bilah" |
 | Senjata berputar-putar sesudah memukul | Pulang lewat jalan terpendek | "pulang" |
 | Senjata atau lengan menembus badan | Bersih di setiap bingkai | "tembus" |
-| Pergelangan terkulai atau patah | Tangan meneruskan lengan bawah | jalan & diam: gagal > 40°; serangan: "LIHAT" > 100° |
+| **Pergelangan bergerak sama sekali** (user 2026-12-29) | Tangan lurus dengan lengan bawah, 0° di semua bingkai ([[Combat_Feel_Rules]] 2.7) | "pergelangan": gagal > 1° |
 | Combo mengulang arah yang sama | Tiap pukulan beda arah dan menyambung (2.12). Dikecualikan user: Boarding Pike & Dual Dagger | kartu gerak |
 | Lengan beku di atas jalan bawaan Roblox | Klip jalan & sprint sendiri per tool (2.11) | mata |
 | Cahaya menyilaukan | Maks ±2× terang sekitarnya | ukur terang layar |
@@ -228,7 +228,7 @@ Kalimat **Harus terbaca** dipakai lagi sebagai soal lulus/gagal di tes siluet (2
 
 **Layak dicoba, belum diuji *(AI)*:** alat Studio `generate_animation` untuk gerak yang tidak butuh waktu persis, misalnya musuh tersentak ([[Combat_Feel_Rules]] 2.3). Tidak untuk serangan: menurut riset itu, hasilnya lemah untuk ayunan alat dan minimal 1 dtk per aksi.
 
-**Pergelangan saat menyerang (ditutup 2026-12-23):** diukur tekukannya saja, tanpa puntiran. Greatsword patokan ≤ 96°, kapak & dagger sampai 142–168°. Dari samping kapaknya tidak terlihat patah, jadi `pose_check.py` hanya mencetak **LIHAT** (> 100°), bukan gagal.
+**Pergelangan (user 2026-12-29):** tidak dianimasikan lagi, 0° di semua klip senjata. Batas lama (40° / LIHAT > 100°) tidak berlaku.
 
 ## 5. SFX
 ### 5.1 Lapisan
@@ -355,6 +355,7 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 2026-12-29 | Boarding Axe & animasi berikutnya | Kartu gerak: "Setuju, lanjut"; "ambil animasi kebanyakan dari game namanya the forge roblox buat referensi animasi tambahan juga" | The Forge jadi acuan tambahan ([[Ref_Axe_Two_Handed]]): tempo & bentuk gerak ditiru, klip aslinya tidak disalin. Pose kunci `BoardingAxePoses_v1` disetujui user ("Setuju, animasikan"). **Pelajaran:** gagang bersih di boneka tetapi masuk dada avatar 0,37 stud; `MARGIN` di `led.py` menjaganya |
 | 2026-12-29 | Boarding Axe terpasang | "tangan tidak usah benar2 memegang senjata, jadi cuman ngikutin handlenya aja", "ngetwist2", "geter2 banget senjatanya waktu jalan", "basic attack ... tidak memberikan stagger" | Senjata bersendi sendiri, tangan hanya menyusul titik di gagang (`soft_hands.py`); kapak ditenangkan terhadap dunia saat jalan & sprint; stagger hanya dari skill. **Pelajaran: alat lama tidak mengukur puntiran pergelangan (sampai 167°), dan senjata yang mengangguk 2x per langkah terbaca sebagai getaran** |
 | 2026-12-29 | Semua senjata | Video: "masih stuttering dan ini terjadi di semua weapon" | Badan berebut arah dengan kamera (kode, bukan klip), rem mendadak di awal serangan, kapak bergoyang saat ditahan. **Pelajaran: cacat di semua senjata = cari di kode bersama dulu; tes selalu sambil memutar kamera; senjata yang ditahan harus benar-benar diam (`SETTLE` di `soft_hands.py`)** |
+| 2026-12-29 | Semua senjata (56 klip) | "ubah agar kita tidak memakai atau menganimasikan wrist ketika melakukan sesuatu"; "hapus restrictionku tentang pergerakan animasi torso yang terbatas" | Diukur: pergelangan dulu sampai 173°. Semua klip dihitung ulang `no_wrist.py`: pergelangan 0°, torso ikut membawa ayunan (Cutlass 37–48° → 53–69°), kepala tetap ≤ 8°. IK tangan di game juga tidak memutar pergelangan |
 
 **Versi yang dikirim**
 | Aset | Versi | Status |
@@ -376,10 +377,10 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 - **Data senjata: `source/weapons.py`** (satu tempat untuk semua skrip). Archetype, jumlah tangan, dan genggaman dibaca dari `ArchetypesConfig`, `ToolsConfig`, dan `Config/Moves`; yang ditulis di sana hanya bentuk model (`SHAPE`: sisi tajam, garis jejak, pelindung tangan, klip hantaman). `python weapons.py` = daftar + cek salah folder. **Senjata baru: isi `Archetype` di `ToolsConfig`, lalu tambah barisnya di `SHAPE`.**
 - **Senjata yang dipikul:** `source/carry_fit.py <Tool> [benih] [keluaran]` mencari pose yang muat di boneka **dan** avatar → `carry.json` → `tool_clips.py`. Di klip serangan, jalan pulangnya memakai `k.carry(...)`. `pose_check` memeriksa `pelindung` (pelindung tangan ke belakang bahu) dan `melayang` (bilah > 0,4 stud dari bahu). Mencoba arah lain: `AIM=-150,24 ELBOW=45 python carry_fit.py …`. Lalu `aim_clear.py <Klip>`: apakah senjata menutupi tengah layar dari kamera pemain. Pose diam berubah = `rejoin.py <Tool>`. Senjata baru: isi `AIM`, `TURN`, `guard` di `weapons.py`.
 - **Senjata api baru:** bentuk & bahan bersama di `models/source/gun_kit.py` (contoh `flintlock.py`); pose satu tangan memakai `stage/one_hand.py`.
-- **Tangan mengikuti gagang (senjata dua tangan):** `source/soft_hands.py <Klip> ...` dijalankan terakhir: `stage/build.py` → `tool_clips.py` (Walk, Sprint) → `soft_hands.py`. Gerak senjata tetap, kedua lengan dicari ulang tanpa puntiran; Config tool wajib `FreeWeapon = true`. Sambungan combo: `soft_hands.json`. Menjalankannya dua kali di klip yang sama aman, tetapi Walk/Sprint harus dibuat dari Idle mentah.
+- **Tanpa pergelangan (langkah terakhir untuk SEMUA klip):** `source/no_wrist.py <folder klip asal> <Tool> ...` → `grip_tracks.py` setelah unggah. Satu tangan: lengan & torso dicari ulang supaya senjata tetap di jalurnya. Dua tangan: memanggil `soft_hands.run` (tangan lurus menyusul gagang). **Folder asal wajib klip mentah, jangan hasil `no_wrist` sendiri** (`locked: true` di JSON = sudah lewat); klip mentah terakhir ada di Git commit `b02760f`. `LIVE` = daftar klip terpasang. Di JSON, `Weapon` / `WeaponLeft` = letak senjata, jangan membaca arah bilah dari tangan.
 - **Panggung Blender:** `animations/stage/` = `rig.py` (badan, kendali, IK), `build.py` (kunci, panggung, ekspor), `relax.py` (asisten pose), `motion_check.py` (ukur rasa), `stance.py` (kuda-kuda), `relegs.py` (ganti kaki saja), `sketch.py` & `chain.py` (tanpa Blender), `run.sh`, `clips/`. Hasil: `blend/`, `previews/`. Penyimpan klip bersama: `source/clip_io.py`.
 - **Tool batch 1:** `animations/source/tool_clips.py` (idle, jalan, serangan biasa, Cleave Down, Lion Leap, Sweep) + `pose_kit.py` + `pose_fix.py` (penyelesai) + `pose_check.py` (pemeriksa) + `pose_sheet.py` (gambar); jurus lain di `<tool>_moves.py` lalu `fix_clips.py`. Cepat: `bash run.sh <Tool|Klip>`. Gambar di badan avatar: `RIG=avatar python pose_sheet.py …`. Setelah unggah: isi `clip_ids.json` → `python grip_tracks.py` (menulis `Config/GripTracks`). Bila letak genggaman berubah, ubah `Grip` di `Config/Moves/<Tool>` saja.
-- Animasi: `code/assets/animations/source/{r15,cutlass_lunge,cutlass_lunge_preview}.py` → `CutlassLunge.json`, `previews/`; `to_rbxmx.py` → `CutlassSlashDash.rbxmx` (aset `94835917112208`).
+- Animasi: `code/assets/animations/source/{r15,cutlass_lunge,cutlass_lunge_preview}.py` → `CutlassLunge.json`, `previews/`; `to_rbxmx.py` → `CutlassSlashDash.rbxmx` (aset `87117302718461`; klip di `clip_ids.json` bernama `CutlassSlashDash`).
 - Suara: `code/assets/audio/weapon/source/cutlass_mix.py` (resep) → `Cutlass{Charge,Lunge1–3,Hit1–3}.wav`; bahan mentah di `raw/`. Canvas: <https://elevenlabs.io/app/flows/YjStj1FfsG5uAWv1fUvE>.
 - `ffmpeg`: pakai yang sudah ada di `%LOCALAPPDATA%\hermes\tools\ffmpeg-9.0.1-win32-x64\bin\`, beri lewat variabel `FFMPEG`.
 - Magic Lab: `code/src/magiclab/` (kode), `animations/source/{animate,magic_moves}.py`, `audio/magic/source/magic_mix.py`, `vfx/source/magic_textures.py`. Alat bersama: `animate.py` (pose → klip), `audio/mixkit.py` (potong, campur, ukur).

@@ -4,6 +4,16 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-29 — Flintlock Rev 2: Ricochet Shot, Damage Turun, Jalan Bidik 20%
+- **Tipe:** kode + Config + aset (baru: `Server/Moves/Flintlock`, klip `FlintlockRicochetShot_v1`, suara `FlintlockReady/Strong/Ping`; diubah: `AimSimulation`, `AttackStepSimulation`, `MoveSimulation`, `SprintSimulation`, `AimController`, `WeaponController`, `GunFx`, `GunBlast`, `MoveHitService`, `ShotCast`, `AimConfig`, `ToolsConfig`, `AICrewConfig`, `generators/Tools`).
+- **Permintaan user:** mode tanpa shiftlock juga untuk senjata api, tutup lubang laras, jalan sambil membidik 20%, perbaiki animasi bidik yang nyangkut, skill Ricochet Shot, damage diturunkan ("4x hit buat t1 musuh").
+- **Ricochet Shot:** angkat pistol, bidik ±0,5 dtk, satu tembakan 24 / 27 / 30 / 36 yang memantul ke 2 musuh terdekat (≤ 25 stud, 60% damage *(AI)*), cooldown 10 dtk *(AI)*, tanpa peluru. Mastery T4 belum ada.
+- **Damage biasa:** 10 / 13 / 17 / 22 → **8 / 9 / 10 / 12** (d1 tumbang 8 / 7 / 6 / 5 tembakan). User waktu itu memegang Flintlock T4. Damage Crew AI tetap (`ToolDamageRatio.Ranged` 2,1875).
+- **Jalan 20%** (`AimConfig.WalkScale`) selama membidik & menembak untuk semua senjata api, dengan langkah kecil dan stance utuh.
+- **Bug:** klip bidik tool lama tidak pernah dihentikan saat berganti tool; kini semua klip bidik yang tidak diminta dihentikan. Dinding dalam laras tidak digambar; ditutup Part hitam `Bore`.
+- **Teruji di Play (galeri, PC, 1 pemain, musuh dibekukan):** 24 + 14 + 14 ke 3 musuh, tembakan biasa 8, jalan 16 → 3,2, ganti ke Cutlass / Shovel / Blunderbuss sambil menahan bidik, kamera bebas (badan & arah tembak tidak ikut kamera), Blunderbuss membidik & berjalan.
+- **Belum:** HP, 2+ pemain, musuh bergerak, pantulan tertahan dinding; suara belum dinilai user.
+
 ## 2026-12-29 — Flintlock Terpasang (Stance Duelis dari Gambar User)
 - **Tipe:** aset + kode + Config (baru: `Config/Moves/Flintlock`, `Config/GunBlast`, `Client/Moves/Flintlock`, `Client/Vfx/GunFx`, `World/ShotCast`, `clips/Pistol/*`, `flintlock_mix.py`; diubah: `ToolsConfig`, `MoveHitService`, `AimSimulation`, `AttackStepSimulation`, `MoveSimulation`, `WeaponController`, `WeaponService`, `Fx`, `Moves/Blunderbuss`).
 - **Permintaan user:** pose menembak seperti gambar (badan sangat menyamping, lengan lurus, tangan bebas santai), lalu "pasang ke game".

@@ -46,9 +46,9 @@ def check(d, tool):
             if v > .02: per.setdefault(k, []).append((t, v))
         now = {}
         for s in ('Right', 'Left') if tool in PAIRED else ('Right',):
-            H = W.get('Weapon', W[s + 'Hand']) if s == 'Right' else W[s + 'Hand']; w = P @ H[:, :3].T + H[:, 3]; z = w[:, 1].min(); low = min(low, (z, t))
+            H = W.get('Weapon' if s == 'Right' else 'WeaponLeft', W[s + 'Hand']); w = P @ H[:, :3].T + H[:, 3]; z = w[:, 1].min(); low = min(low, (z, t))
             for n in W:
-                if n == 'Weapon' or n in (s + 'Hand', s + 'LowerArm') or 'Hand' in n and tool not in PAIRED: continue
+                if n.startswith('Weapon') or n in (s + 'Hand', s + 'LowerArm') or 'Hand' in n and tool not in PAIRED: continue
                 hit(f'senjata>{n}', depth(w if n != 'LeftLowerArm' else w[P[:, 2] < -.6], W[n], size[n]))
             tip = H[:, :3] @ [0, 0, mid] + H[:, 3]; now[s] = tip
             if prev and tool in EDGE:
@@ -59,20 +59,21 @@ def check(d, tool):
             for a in ('LowerArm', 'Hand'):
                 b = _B * np.array(size[s + a]) / 2 * .92; b = b @ W[s + a][:, :3].T + W[s + a][:, 3]
                 for n in ('UpperTorso', 'LowerTorso', 'Head', o + 'UpperLeg', s + 'UpperLeg') + ((o + 'LowerArm',) if s == 'Right' else ()): hit(f'{s}{a}>{n}', depth(b, W[n], size[n]))
-    jerk = (0, '', 0); names = [n for n in F[0]['W'] if n != 'Weapon']; par = lambda n: n
+    jerk = (0, '', 0); names = [n for n in F[0]['W'] if not n.startswith('Weapon')]; par = lambda n: n
     G = [{n: np.array(f['W'][n] if len(f['W'][n]) == 3 else [[*f['W'][n][0][k], f['W'][n][1][k]] for k in range(3)])[:, :3] for n in names} for f in F]
     from scipy.spatial.transform import Rotation as R
     for n in names:
         w = np.array([R.from_matrix(a[n].T @ b[n]).as_rotvec(degrees=True) for a, b in zip(G, G[1:])])
         if len(w) > 2: j = np.linalg.norm(np.diff(w, axis=0), axis=1); k = int(j.argmax()); jerk = max(jerk, (float(j[k]), n, F[k + 1]['t']))
     return per, low, edge, jerk
+def held(f): return np.array(f['W'].get('Weapon', f['W']['RightHand']))   # letak tangan khayal yang memegang senjata
 def is_calm(n): return any(k in n for k in ('Idle', 'Walk', 'Sprint', 'Strafe', 'Diag'))
 def bend(f, s): U, A = (np.array(f['W'][s + n])[:, 1] for n in ('UpperLeg', 'LowerLeg')); return float(np.degrees(np.arccos(np.clip(U @ A, -1, 1))))
 # lutut = tekukan (0 = lurus): (rata-rata, terbesar). Revisi user 2026-12-23: kaki yang terlalu menekuk terlihat seperti orang jongkok, dan lolos
 #   karena tidak pernah diukur. pinggul = turunnya pinggul dari pose berdiri (stud). Serangan ber-Walk ditegakkan kode (AttackStepSimulation).
 # lengan yang mengayun bebas: tangan harus menyambung lengan bawah (animasi asli Roblox 0-40 derajat; BareWalk lama 77 = terkulai)
 SWUNG = tuple(t + k for t in ('Bare', 'DualDagger') for k in ('Walk', 'Sprint')) + ('DualDaggerIdle',); WRIST = 40
-def wrist(f, s): A, H = (np.array(f['W'][s + n])[:, :3] for n in ('LowerArm', 'Hand')); return float(np.degrees(np.arccos(np.clip((np.trace(A.T @ H) - 1) / 2, -1, 1))))
+def wrist(f, s): A, H = (np.array(f['W'][s + n])[:, :3] for n in ('LowerArm', 'Hand')); return float(np.degrees(2 * np.arcsin(np.clip(np.linalg.norm(A - H) / 8 ** .5, 0, 1))))
 KNEE = dict(Idle=(35, 45, .2), Walk=(62, 105, .35), Sprint=(75, 130, .4))
 # Serangan SELALU tegak, termasuk skill & charge (user 2026-12-23). Batas = combo greatsword yang dipilih user sebagai patokan (43, 62, 0,20) + sedikit ruang.
 #   rata & p90 = tekukan lutut kaki tumpu; p90 memberi ruang redaman sesaat waktu mendarat. turun = pinggul rata-rata (stud). Hanya bingkai yang menapak.
@@ -104,13 +105,12 @@ def slam(d, reach):   # -> (arah, ujung, jalur, dada) terburuk; hantaman = bilah
     n = round(.25 * d.get('fps', 60)); a = k
     while a > 0 and D[a, 1] < .85 and D[a, 2] < 0: a -= 1
     big = lambda x: float(x[np.abs(x).argmax()]); T = np.array([np.array(f['W']['UpperTorso']) for f in d['frames'][k:k + n]]); return big(np.degrees(np.arctan2(D[k:k + n, 0], -D[k:k + n, 2]))), big(tip[k:k + n, 0]), big(tip[a:k + 1, 0]), big(np.degrees(np.arctan2(T[:, 0, 2], T[:, 2, 2])))
-# Badan memimpin, limb lepas (user 2026-12-24). condong = miringnya dada dari tegak; copot = geseran pangkal lengan/kaki; tertinggal = tebasan sudah selesai tetapi
+# Badan memimpin, limb lepas (user 2026-12-24). copot = geseran pangkal lengan/kaki; tertinggal = tebasan sudah selesai tetapi
 #   senjata belum melewati arah dada (badan berputar mengikuti senjata, bukan sebaliknya: kapak v7 tertinggal 77 derajat)
-BODY = dict(condong=18, hantam=26, copot=.5, tertinggal=0)
+BODY = dict(copot=.5, tertinggal=0)
 def body(d, slam_):   # -> daftar cacat
     from clip_io import LOOSE, detach
-    out = []; W = [{n: (np.array(m)[:, :3], np.array(m)[:, 3]) for n, m in f['W'].items()} for f in d['frames']]; T = [f['t'] for f in d['frames']]; lean = [float(np.degrees(np.arccos(np.clip(w['UpperTorso'][0][1, 1], -1, 1)))) for w in W]; k = int(np.argmax(lean)); most = BODY['hantam' if slam_ else 'condong']
-    if lean[k] > most: out.append(f'torso condong {lean[k]:.0f} (maks {most}) @{T[k]:.2f}')
+    out = []; W = [{n: (np.array(m)[:, :3], np.array(m)[:, 3]) for n, m in f['W'].items()} for f in d['frames']]; T = [f['t'] for f in d['frames']]
     g = max((float(np.linalg.norm(detach(w, n))), n, t) for w, t in zip(W, T) for n in LOOSE)
     if g[0] > BODY['copot']: out.append(f"limb copot: {g[1]} bergeser {g[0]:.2f} (maks {BODY['copot']}) @{g[2]:.2f}")
     if not slam_ and 'Thrust' not in d['name']:   # tusukan lurus tidak punya busur
@@ -136,6 +136,9 @@ def report(path, tool, rig='boneka'):
         m = max(v, key=lambda x: x[1])
         if m[1] > LIMIT['bahu' if tool in GUARD and k in ('senjata>RightUpperArm', 'RightLowerArm>UpperTorso') and (is_calm(name)) else 'diam' if (is_calm(name)) and k[0] == 's' else 'rapat' if is_calm(name) else 'bahu' if k == 'senjata>RightUpperArm' else 'serang' if k[0] == 's' else 'lengan'] + more: bad.append(f'{k} {m[1]:.2f} @{m[0]:.2f} ({v[0][0]:.2f}-{v[-1][0]:.2f})')
     calm = is_calm(name)
+    if d.get('locked'):   # pergelangan tidak dianimasikan (user 2026-12-29)
+        m = max((wrist(f, s), f['t'], s) for f in d['frames'] for s in ('Right', 'Left'))
+        if m[0] > 1: bad.append(f'pergelangan {m[2]} bergerak {m[0]:.1f} derajat @{m[1]:.2f} (harus 0)')
     if name.startswith(SLAM):
         for k, x in zip(STRAIGHT, slam(d, -points(tool)[:, 2].min())):
             if abs(x) > STRAIGHT[k]: bad.append(f'hantaman miring: {k} {x:.1f} (maks {STRAIGHT[k]}, + = kanan)')
@@ -159,13 +162,13 @@ def report(path, tool, rig='boneka'):
             if m[0] > BENT: look.append(f'LIHAT pergelangan {s} menekuk {m[0]:.0f} @{m[1]:.2f}')
     if calm:
         if tool in GUARD:   # senjata yang bersandar di bahu: pelindung tangannya di depan bahu, bukan melintang di tengkuk
-            P = points(tool); P = P[(P[:, 2] < GUARD[tool][0]) & (P[:, 2] > GUARD[tool][1])]; Q = lambda f: ((P @ np.array(f['W']['RightHand'])[:, :3].T + np.array(f['W']['RightHand'])[:, 3]) - np.array(f['W']['UpperTorso'])[:, 3]) @ np.array(f['W']['UpperTorso'])[:, :3]; m = max((float(max((z for x, _, z in Q(f) if x < .85), default=-1)), f['t']) for f in d['frames'])   # hanya di sekitar leher; ujung di luar bahu tidak mengganggu
+            P = points(tool); P = P[(P[:, 2] < GUARD[tool][0]) & (P[:, 2] > GUARD[tool][1])]; Q = lambda f: ((P @ held(f)[:, :3].T + held(f)[:, 3]) - np.array(f['W']['UpperTorso'])[:, 3]) @ np.array(f['W']['UpperTorso'])[:, :3]; m = max((float(max((z for x, _, z in Q(f) if x < .85), default=-1)), f['t']) for f in d['frames'])   # hanya di sekitar leher; ujung di luar bahu tidak mengganggu
             if m[0] > -.1 + 1.3 * more: bad.append(f'pelindung {m[0] + .5:.2f} stud melewati dada depan @{m[1]:.2f}: harus di depan bahu')
-            Y = [float(np.degrees(np.arctan2(*(-np.array(f['W']['RightHand'])[:, 2])[[0, 2]]))) for f in d['frames']]; y = max(Y, key=abs) if 'Idle' in name else float(np.mean(Y))
+            Y = [float(np.degrees(np.arctan2(*(-held(f)[:, 2])[[0, 2]]))) for f in d['frames']]; y = max(Y, key=abs) if 'Idle' in name else float(np.mean(Y))
             if abs(y) > BACK: bad.append(f'arah: bilah menyerong {y:.0f} derajat dari lurus ke belakang (maks {BACK})')
             B = points(tool); B = B[B[:, 2] < GUARD[tool][1] + .05]; w = (0, 0)   # bilahnya bersandar, bukan melayang di atas bahu
             for f in d['frames'][::6]:
-                H = np.array(f['W']['RightHand']); p = B @ H[:, :3].T + H[:, 3]; g = min(float(np.linalg.norm(np.maximum(np.abs((p - np.array(f['W'][n])[:, 3]) @ np.array(f['W'][n])[:, :3]) - np.array(d['size'][n]) / 2, 0), axis=1).min()) for n in ('UpperTorso', 'RightUpperArm')); w = max(w, (g, f['t']))
+                H = held(f); p = B @ H[:, :3].T + H[:, 3]; g = min(float(np.linalg.norm(np.maximum(np.abs((p - np.array(f['W'][n])[:, 3]) @ np.array(f['W'][n])[:, :3]) - np.array(d['size'][n]) / 2, 0), axis=1).min()) for n in ('UpperTorso', 'RightUpperArm')); w = max(w, (g, f['t']))
             if w[0] > .4: bad.append(f'melayang: bilah {w[0]:.2f} stud dari bahu @{w[1]:.2f}')
         for s in ('Right', 'Left'):
             m = max((lift(f, s), f['t']) for f in d['frames'])

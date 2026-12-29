@@ -99,7 +99,10 @@ User menolak versi pertama: *"awkward juga waktu idle megang senjatanya"*, *"wak
 - **Lengan boleh digeser sedikit dari torso** (ide user, 2026-12-23; maks 0,4 stud) bila tanpa itu lengan masuk ke badan. Jangan sampai terlihat copot.
 - **Hantaman dari atas kepala jatuh TEGAK LURUS di tengah badan** (user, 2026-12-23: *"miring, ga sesuai dengan orang waktu ngayun kebawah"*): bilah naik lewat atas kepala (bukan lewat samping), mendarat lurus di depan (≤ 8°), dada ≤ 30°, kedua tangan di garis tengah. Diukur `pose_check.py` ("hantaman miring").
 - **Tangan kiri benar-benar di gagang**, bukan di ujung atau di udara; jarak kedua tangan ±1 stud. Di game dijaga `GripSimulation` untuk semua ukuran avatar.
-- **Tangan mengikuti gagang, bukan menggenggam kaku** (user, 2026-12-29): putaran bilah tidak boleh memelintir lengan; puntiran & tekukan pergelangan ≤ ±20° di klip. Caranya: `FreeWeapon` + `soft_hands.py`.
+- **Pergelangan tidak pernah dianimasikan** (user, 2026-12-29: *"kita tidak memakai atau menganimasikan wrist ketika melakukan sesuatu"*; wajib untuk **semua** animasi): tangan selalu lurus meneruskan lengan bawah, 0° di setiap bingkai. Arah senjata dibuat oleh bahu, siku, dan torso.
+  - Satu tangan: senjata kaku di tangan dengan satu kemiringan tetap (`TILT` di `weapons.py` = `Grip` di `Config/Moves/<Tool>`).
+  - Dua tangan: `FreeWeapon`; senjata bersendi sendiri, kedua tangan lurus menyusul titik di gagang dan tidak perlu menggenggam pas.
+  - Caranya: `no_wrist.py` sebagai langkah terakhir. Diukur `pose_check.py` (gagal > 1°).
 - **Senjata tenang saat jalan & sprint** (user, 2026-12-29): anggukan terhadap dunia ≤ 2°, naik-turun ≤ 0,1 stud.
 - **Pukulan biasa tidak menyentak musuh, hanya skill** (user, 2026-12-29): tanpa `Stagger` **dan** tanpa `Push`, karena `Knock.push` ikut membatalkan serangan musuh. Baru terpasang di Boarding Axe.
 - **Letak senjata mengikuti beratnya:** belati menggantung di samping paha, simetris; kapak di depan dada, miring ke kanan atas; **pedang besar rebah di bahu kanan dengan dua tangan**, bilah hanya naik ±20° (38° terbaca "siap menebas", bukan santai), pelindung tangan di depan bahu, berat badan di satu kaki, dan **tidak menutupi titik bidik** (`aim_clear.py`); tombak & senapan menyilang rendah di depan perut dengan dua tangan.
@@ -142,8 +145,8 @@ Berlaku untuk **semua serangan semua tool**, seperti [[Ref_Locked_Leg_Attacks]].
 ### 2.11 Jalan & sprint (keputusan user 2026-12-23)
 Acuan: [[Ref_Locomotion_and_Attack_Steps]]. Berlaku untuk tangan kosong dan semua tool; klip: `tool_clips.py <Tool>Walk/Sprint`, siklus kaki `GAIT` di `pose_kit.py`.
 - **Jalan:** hampir tegak, langkah rendah, pinggul nyaris tidak turun. **Sprint:** condong ±25°, ada saat melayang, paha depan naik, kaki belakang lurus. Dari siluet saja keduanya harus langsung terbeda.
-- **Pergelangan menyambung lengan bawah** (user: *"bagian wrist karakter juga kenapa tiba tiba jadi lemes"*). Lengan yang mengayun dibuat dari **sendi** (`arm()`: bahu → siku → tangan), **dilarang** mengatur arah tangan terhadap dunia: pergelangan lalu menanggung seluruh selisihnya. Batas `pose_check.py`: 40° (animasi asli Roblox 0–42°, versi lama kita 77°).
-- **Pose diam dagger:** lengan menggantung agak menjauh, siku lembut, bilah meneruskan lengan ke depan-bawah (seperti Deepwoken); pergelangan ≤ 40° juga berlaku saat diam. **Mengubah pose diam = jalankan `rejoin.py`**, karena serangan berawal & berakhir di sana.
+- **Pergelangan 0°** (2.7). Lengan yang mengayun dibuat dari **sendi** (`arm()`: bahu → siku), **dilarang** mengatur arah tangan terhadap dunia.
+- **Pose diam dagger:** lengan menggantung agak menjauh, siku lembut, bilah meneruskan lengan ke depan-bawah (seperti Deepwoken). **Mengubah pose diam = jalankan `rejoin.py`**, karena serangan berawal & berakhir di sana.
 - **Besaran gerak diukur dari animasi asli Roblox**, bukan ditebak: pinggul naik-turun ±0,2 stud (dulu ±0,05, terlihat melayang), badan miring ke kaki tumpu, siku menyusul bahu, dada mengangguk saat mendarat. Alat: `pro_clips.py` + `pose_curves.py`.
 - **Senjata dua tangan turun sesaat setelah kaki mendarat** (`SETTLE`, 1–3,4°) supaya beratnya terasa.
 - **Lutut diukur** `pose_check.py`: jalan rata-rata ≤ 62° & terbesar ≤ 105°; sprint ≤ 75° & ≤ 130°; pinggul turun ≤ 0,35 / 0,4 stud.
@@ -165,18 +168,18 @@ Acuan: [[Ref_Locomotion_and_Attack_Steps]]. Berlaku untuk tangan kosong dan semu
 
 - **Urutan:** pinggul → dada → lengan → senjata. Senjata tertinggal di belakang dada selama ayunan, lalu terbawa melewatinya.
 - **Jalurnya melengkung mengelilingi badan**, bukan garis lurus di depan dada. Tebasan menyamping **berhenti di depan badan** (2.14; dulu di samping pinggul). Hantaman dari atas kepala tetap tegak lurus (2.8).
-- **Torso dijaga dulu:** condong ≤ 18° (hantaman ≤ 26°) *(AI)*. Kurang jangkauan = geser pangkal lengan atau kaki, jangan memiringkan torso atau menurunkan pinggul.
+- **Torso boleh berputar & condong sejauh yang dibutuhkan gerakannya** (user, 2026-12-29: batas gerak torso dihapus). Bentuk torso tetap tidak boleh rusak; kurang jangkauan boleh juga menggeser pangkal lengan atau kaki.
 - **Batas lepas ±0,5 stud** *(AI)*, supaya tidak terlihat copot.
 - Diukur `pose_check.py`. Wajib untuk senjata ber-`led` di `weapons.py`; senjata lama baru ditandai LIHAT sampai gilirannya dibuat ulang.
 
-### 2.13b Kepala & torso tenang (wajib untuk SEMUA animasi, keputusan user 2026-12-29)
-> *"kepalanya jangan terlalu banyak bergerak dan torsonya juga. Intinya gitu kalau mau buat animasi"*.
+### 2.13b Kepala tenang, torso bebas (wajib untuk SEMUA animasi, keputusan user 2026-12-29)
+> Semula: *"kepalanya jangan terlalu banyak bergerak dan torsonya juga"*. **Bagian torso dicabut user di hari yang sama:** *"hapus restrictionku tentang pergerakan animasi torso yang terbatas"*.
 
 - **Kepala menatap depan**, menoleh / miring paling banyak 12° *(AI)* sepanjang klip. Jangan memutar kepala melawan dada.
-- **Torso bergerak sedikit, tidak kaku** (user: *"Torso juga boleh ada pergerakan dikit ga benar2 kaku"*): berputar bolak-balik 15–55°, condong ≤ 10° untuk pukulan biasa *(AI)*. Ayunan tetap dibawa **lengan & bahu yang lepas**.
-- Badan tetap mulai lebih dulu (2.13), tetapi tipis: contoh Cutlass pinggul ±10°, dada ±17°.
-- Jalan & sprint: ayunan dada separuh dari klip dasarnya (`sway=.5` di `tool_clips.py`).
-- Diukur `stage/motion_check.py` (baris "kepala" & "torso"). Klip lama dibetulkan saat gilirannya dibuat ulang.
+- **Torso tanpa batas putaran & condong.** Ia ikut membawa ayunan bersama bahu yang lepas; yang terpasang sekarang 53–73° per pukulan.
+- Badan tetap mulai lebih dulu (2.13).
+- Jalan & sprint: ayunan dada diatur `SWAY` & `STRIDE` di `no_wrist.py`.
+- Diukur `stage/motion_check.py` (baris "kepala"; "torso" hanya informasi).
 
 ### 2.14 Serangan biasa: cepat, sempit, satu sasaran (wajib, keputusan user 2026-12-29)
 > *"animasi senjata kita saat ini masi sangat clunky dan berat, aku perlu animasinya lebih cepat dan swingnya ga lebar"* ... *"kalo bisa cuman single target aja biar player gabisa hit and run"*. Riset: [[Ref_Roblox_Fast_Melee]].

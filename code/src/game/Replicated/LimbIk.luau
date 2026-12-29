@@ -4,10 +4,12 @@
 --   LimbIk.tip(limb)                                  letak ujungnya (tangan / telapak) di ruang induk
 --   LimbIk.measure(limb, tip, parent)                 letak pergelangan & pangkal, panjang tungkai
 --   LimbIk.place(limb, target, weight)                ujungnya ke `target` (ruang induk)
+--   LimbIk.reach(limb, point, weight)                 pusat ujungnya ke `point`; sendi terakhir (pergelangan) tidak diputar
 -- Ruang induk = UpperTorso untuk lengan, LowerTorso untuk kaki. HANYA di dalam BindToSimulation (setelah Animator).
 
 local REACH = 0.999 -- tidak pernah lurus sempurna (siku & lutut tidak tersentak)
 local EPSILON = 1e-4
+local PASSES = 3 -- ujungnya ikut berputar bersama tungkai, jadi sasarannya didekati bertahap
 
 export type Joint = { Constraint: AnimationConstraint, From: Attachment, To: Attachment }
 export type Limb = { Joint }
@@ -113,6 +115,16 @@ function LimbIk.place(joints: Limb, target: CFrame, weight: number)
 	LimbIk.aim(elbowJoint, newUpper, newLower)
 	-- Bila gagangnya di luar jangkauan, tangan berhenti di ujung lengan.
 	LimbIk.aim(wristJoint, newLower, hand + (newWrist - goal))
+end
+
+function LimbIk.reach(joints: Limb, point: Vector3, weight: number)
+	local wrist = joints[3].Constraint
+	local bend = wrist.Transform
+	local goal = LimbIk.tip(joints).Position:Lerp(point, weight)
+	for _ = 1, PASSES do
+		LimbIk.place(joints, LimbIk.tip(joints).Rotation + goal, 1)
+		wrist.Transform = bend
+	end
 end
 
 return LimbIk

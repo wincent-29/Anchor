@@ -37,7 +37,11 @@ def _grip(tool):
     p = f'{CONFIG}/Moves/{tool}.luau'; m = os.path.exists(p) and re.search(r'^\tGrip = CFrame\.new\(([^)]*)\)', open(p, encoding='utf8').read(), re.M)
     return tuple(float(x) for x in m[1].split(',')) if m else PALM
 ARCHETYPES = _archetypes(); WEAPONS = _tools(); TOOLS = tuple(SHAPE)
+def _tilt(tool):   # kemiringan senjata satu tangan di genggaman (derajat, 0 = tegak lurus lengan bawah, 90 = meneruskan lengan): TILT di Config/Moves/<Tool>. Pergelangan tidak dianimasikan (user 2026-12-29)
+    p = f'{CONFIG}/Moves/{tool}.luau'; m = os.path.exists(p) and re.search(r'^local TILT = ([\d.]+)', open(p, encoding='utf8').read(), re.M); return float(os.environ.get('TILT_' + tool, m[1] if m else 0))
+TILT = {t: _tilt(t) for t in TOOLS}
 GRIP = {t: SHAPE[t].get('grip') or _grip(t) for t in TOOLS}
+FREE = tuple(t for t in TOOLS if os.path.exists(f'{CONFIG}/Moves/{t}.luau') and re.search(r'^\tFreeWeapon = true', _read(f'Moves/{t}.luau'), re.M))
 pick = lambda k: {t: s[k] for t, s in SHAPE.items() if k in s}
 EDGE, TRAIL, GUARD, MID, LED = pick('edge'), pick('trail'), pick('guard'), pick('mid'), tuple(pick('led'))
 of = lambda t: ARCHETYPES[WEAPONS[t]['archetype']]

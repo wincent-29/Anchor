@@ -24,14 +24,15 @@ def handle(W, name):   # senjata di sendi sendiri (soft_hands.py): isi Motor6D H
     g = np.array(GRIP[tool_of(name)]); H, V = W['RightHand'], W['Weapon']; r = H[0].T @ V[0]; return r, r @ g + H[0].T @ (V[1] - H[1]) - g
 def save(name, F, loop, only=None, prio=None, size=None, soft=None):   # .json (untuk lembar cek) + .rbxmx (untuk diunggah). only = sendi yang digerakkan
     if only is None: put(f'{HERE}/../{name}.json', json.dumps(dict(name=name, fps=FPS, size=size or doll(), **(dict(soft=[round(float(x), 4) for x in soft]) if soft else {}), frames=[dict(t=f['t'], two=round(f.get('two', 0), 3), pelvis=[float(x) for x in f['pelvis']], W={n: [[round(float(x), 4) for x in (*w[0][k], w[1][k])] for k in range(3)] for n, w in f['W'].items()}) for f in F])))
-    uid = 0
+    from weapons import FREE, tool_of
+    uid = 0; loose = tool_of(name) in FREE   # FreeWeapon: hanya senjata bersendi sendiri yang punya Pose Handle
     def item(cls, props, kids=''): nonlocal uid; uid += 1; return f'<Item class="{cls}" referent="R{uid}"><Properties>{props}</Properties>{kids}</Item>'
     def pose(f, n):
         if n == 'Handle': m, p = handle(f['W'], name); m = m.ravel(); on = only is None or n in only
         else: m = None
         if m is None: on = n != 'HumanoidRootPart' and (only is None or n in only); m = (f['T'][n] if on else np.eye(3)).ravel(); p = f['pelvis'] if on and n == 'LowerTorso' else detach(f['W'], n) if on and n in LOOSE else (0, 0, 0)
         cf = ''.join(f'<{k}>{v:.5f}</{k}>' for k, v in zip(('X', 'Y', 'Z', *(f'R{i}{j}' for i in range(3) for j in range(3))), (*p, *m)))
-        return item('Pose', f'<string name="Name">{n}</string><CoordinateFrame name="CFrame">{cf}</CoordinateFrame><token name="EasingStyle">0</token><token name="EasingDirection">0</token><float name="Weight">{int(on)}</float>', ''.join(pose(f, k) for k in KIDS.get(n, []) + (['Handle'] if n == 'RightHand' and 'Weapon' in f['W'] else [])))
+        return item('Pose', f'<string name="Name">{n}</string><CoordinateFrame name="CFrame">{cf}</CoordinateFrame><token name="EasingStyle">0</token><token name="EasingDirection">0</token><float name="Weight">{int(on)}</float>', ''.join(pose(f, k) for k in KIDS.get(n, []) + (['Handle'] if n == 'RightHand' and 'Weapon' in f['W'] and loose else [])))
     gap = 2 if not loop or F[-1]['t'] < 1 else 6; keep = [f for i, f in enumerate(F) if not loop or i % gap == 0 or i == len(F) - 1]   # serangan: semua bingkai (dulu 30 per detik, geraknya bertangga)
     seq = item('KeyframeSequence', f'<string name="Name">{name}</string><bool name="Loop">{str(loop).lower()}</bool><token name="Priority">{prio or (2 if loop else 4)}</token>', ''.join(item('Keyframe', f'<string name="Name">Keyframe</string><float name="Time">{f["t"]:.5f}</float>', pose(f, 'HumanoidRootPart')) for f in keep))
     put(f'{HERE}/../{name}.rbxmx', f'<roblox version="4">{seq}</roblox>')

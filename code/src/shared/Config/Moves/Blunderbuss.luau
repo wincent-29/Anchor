@@ -28,11 +28,12 @@ table.insert(
 )
 
 return {
-	Idle = "rbxassetid://91830471344160",
-	Walk = "rbxassetid://132485680619761",
-	Sprint = "rbxassetid://91639662618380",
-	Air = "rbxassetid://91357210896470",
-	Aim = "rbxassetid://71813410524767", -- lengan saja: selama membidik (tombol Aim)
+	FreeWeapon = true,
+	Idle = "rbxassetid://70916327731681",
+	Walk = "rbxassetid://70956832420196",
+	Sprint = "rbxassetid://88665139442853",
+	Air = "rbxassetid://91825756664476",
+	Aim = "rbxassetid://130757897940524", -- lengan saja: selama membidik (tombol Aim)
 	Combo = { "Shoot" },
 	ComboReset = 1,
 
@@ -48,7 +49,7 @@ return {
 	Moves = {
 		-- Kaki terkunci selama menembak & hentakan, lalu boleh melangkah lagi sambil mengisi ulang.
 		Shoot = {
-			Animation = "rbxassetid://75835091595707",
+			Animation = "rbxassetid://113578818303695",
 			Length = 1.5,
 			FadeIn = 0.04,
 			Walk = true,
@@ -78,7 +79,7 @@ return {
 			},
 		},
 		PowderKick = {
-			Animation = "rbxassetid://139110097163660",
+			Animation = "rbxassetid://76069492039021",
 			Length = 1.35,
 			FadeIn = 0.05,
 			Walk = false,

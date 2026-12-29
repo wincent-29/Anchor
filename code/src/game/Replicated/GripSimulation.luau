@@ -3,7 +3,7 @@
 -- sendi, jadi di avatar yang ukurannya lain tangan kiri akan lepas dari gagang; ArmIk menariknya kembali.
 -- Letak & kapan memegang: Config/GripTracks (dibuat assets/animations/source/grip_tracks.py).
 -- LeftHand > Attribute GripWeight (0..1) & GripOffset (terhadap tangan kanan), hanya ditulis di sini.
--- RightHand > Attribute HoldWeight (0..1) & HoldAt (terhadap UpperTorso): pedang yang dipikul tetap menempel di bahu.
+-- RightHand > Attribute HoldWeight (0..1) & HoldAt (letak senjata terhadap UpperTorso): pedang yang dipikul tetap di bahu.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -70,7 +70,7 @@ local function armOf(owner: Player, character: Model): ArmIk.Arm?
 	return arm
 end
 
--- Senjata yang disandarkan di bahu (GripTracks.Hold): letak & bobot tangan kanan. Bobotnya dihitung ulang tiap langkah dari
+-- Senjata yang disandarkan di bahu (GripTracks.Hold): letak & bobotnya. Bobotnya dihitung ulang tiap langkah dari
 -- pudar klip (bukan disimpan), supaya koreksi server tidak membuat lengan melompat: klip memikul masuk, klip serangan keluar.
 local function holdStep(character: Model, humanoid: Humanoid): Instance?
 	local right = character:FindFirstChild("RightHand")
@@ -116,11 +116,11 @@ local function pose(owner: Player, character: Model, left: Instance, right: Inst
 	if not arm then
 		return
 	end
-	local holdWeight, holdAt = right and right:GetAttribute("HoldWeight"), right and right:GetAttribute("HoldAt")
-	if type(holdWeight) == "number" and holdWeight > 0 and typeof(holdAt) == "CFrame" then
-		ArmIk.hold(arm, holdAt, holdWeight)
-	end
 	local grip = freeGrip(character)
+	local holdWeight, holdAt = right and right:GetAttribute("HoldWeight"), right and right:GetAttribute("HoldAt")
+	if grip and type(holdWeight) == "number" and holdWeight > 0 and typeof(holdAt) == "CFrame" then
+		ArmIk.carry(arm, grip, holdAt, Vector3.yAxis * offset.Y, holdWeight) -- tinggi gagang sama untuk kedua tangan
+	end
 	if grip then
 		ArmIk.follow(arm, grip, offset.Position, weight)
 	else

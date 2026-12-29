@@ -8,13 +8,18 @@ local GunBlast = require(script.Parent.Parent.GunBlast)
 
 local SHOT_HEIGHT = 1 -- peluru berangkat setinggi ini di atas pusat badan (studs)
 
+-- Kemiringan senjata di genggaman (derajat): 0 = tegak lurus lengan bawah, 90 = meneruskan lengan. Tetap selama bermain karena
+-- pergelangan tidak dianimasikan. Mengubahnya = jalankan ulang assets/animations/source/no_wrist.py & unggah klipnya.
+local TILT = 80
+
 return {
-	Idle = "rbxassetid://119024414862182",
-	Walk = "rbxassetid://112744858233854",
-	Sprint = "rbxassetid://80996481478221",
-	Air = "rbxassetid://90962527911371",
-	Aim = "rbxassetid://101689316498299", -- membidik sambil berdiri: seluruh badan menyamping (stance duelis)
-	AimWalk = "rbxassetid://91165000596175", -- membidik sambil melangkah: hanya badan atas
+	Grip = CFrame.new(0, -0.158, 0) * CFrame.Angles(math.rad(-TILT), 0, 0),
+	Idle = "rbxassetid://94994759291950",
+	Walk = "rbxassetid://78315185037255",
+	Sprint = "rbxassetid://70930072433023",
+	Air = "rbxassetid://75321332651706",
+	Aim = "rbxassetid://87752709629587", -- membidik sambil berdiri: seluruh badan menyamping (stance duelis)
+	AimWalk = "rbxassetid://109030975276632", -- membidik sambil melangkah: hanya badan atas
 	Combo = { "Shoot" },
 	ComboReset = 1,
 	ShotHeight = SHOT_HEIGHT,
@@ -36,7 +41,7 @@ return {
 
 	Moves = {
 		Shoot = {
-			Animation = "rbxassetid://113228011822455",
+			Animation = "rbxassetid://139203777588815",
 			Length = 1.3,
 			FadeIn = 0.04,
 			Walk = true,
@@ -62,7 +67,7 @@ return {
 		},
 		-- Bidik sebentar (pistol diangkat, diturunkan, ditahan), lalu satu tembakan kuat.
 		RicochetShot = {
-			Animation = "rbxassetid://72297645864613",
+			Animation = "rbxassetid://118022222537354",
 			Length = 1.3,
 			FadeIn = 0.1,
 			Walk = true,

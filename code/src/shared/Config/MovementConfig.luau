@@ -17,7 +17,7 @@ return {
 
 	-- Tangan kosong & benda tanpa gerakan sendiri. Senjata memakai Walk & Sprint di Config/Moves/<Tool>.
 	Bare = {
-		Walk = "rbxassetid://106273209611412", -- digambar untuk 16 studs/dtk
-		Sprint = "rbxassetid://89520224681456", -- digambar untuk 26 studs/dtk
+		Walk = "rbxassetid://129548198604244", -- digambar untuk 16 studs/dtk
+		Sprint = "rbxassetid://76843006281371", -- digambar untuk 26 studs/dtk
 	},
 }

@@ -52,7 +52,7 @@
 | Ubah kecepatan jalan pemain | `World/WalkSpeed` (server; jangan menulis `Humanoid.WalkSpeed` langsung, itu milik `SprintSimulation`) |
 | Letakkan benda ringan di darat atau di dek kapal | `World/Placement` + `PropFactory.makeCarriable` |
 | Damage ke musuh / pemain / HP kapal | `CombatService` / `LifeService:Damage` / `ShipService:ChangeHealth` |
-| Tangan menempel ke benda di semua ukuran avatar | `GameShared/ArmIk.solve` (tangan kiri), `.follow` (tangan kiri, senjata `FreeWeapon`) & `.hold` (tangan kanan) (di dalam `BindToSimulation`) |
+| Tangan menempel ke benda di semua ukuran avatar | `GameShared/ArmIk.solve` (tangan kiri), `.follow` (tangan kiri, senjata `FreeWeapon`) & `.carry` (senjata dipikul + tangan kanan); tanpa memutar pergelangan: `LimbIk.reach` (di dalam `BindToSimulation`) |
 | Memutar / mengunci arah badan pemain saat menyerang | `GameShared/BodyTurn` (`face`, `toward`, `followsCamera`); jangan menulis `AutoRotate` / `root.CFrame` sendiri |
 | IK lengan / kaki R15 dari pose animasi | `GameShared/LimbIk` (`chain`, `tip`, `place`); lengan senjata sudah ada di `ArmIk` |
 | Kuda-kuda tegak & langkah kecil saat menyerang | Otomatis untuk gerak ber-`Walk = true` (`GameShared/AttackStepSimulation`) |

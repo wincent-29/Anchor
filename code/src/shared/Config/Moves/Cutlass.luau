@@ -30,18 +30,23 @@ local function slash(animation: string, length: number, push: number)
 	}
 end
 
+-- Kemiringan senjata di genggaman (derajat): 0 = tegak lurus lengan bawah, 90 = meneruskan lengan. Tetap selama bermain karena
+-- pergelangan tidak dianimasikan. Mengubahnya = jalankan ulang assets/animations/source/no_wrist.py & unggah klipnya.
+local TILT = 50
+
 return {
-	Idle = "rbxassetid://107286357587771",
-	Walk = "rbxassetid://124834474295706",
-	Sprint = "rbxassetid://107697124837485",
-	Air = "rbxassetid://109854500689209",
+	Grip = CFrame.new(0, -0.158, 0) * CFrame.Angles(math.rad(-TILT), 0, 0),
+	Idle = "rbxassetid://135841520439464",
+	Walk = "rbxassetid://129568517099371",
+	Sprint = "rbxassetid://133180191677353",
+	Air = "rbxassetid://119350931353961",
 	Combo = { "Slash1", "Slash2", "Slash3" },
 	ComboReset = 0.1,
 
 	Moves = {
-		Slash1 = slash("rbxassetid://131971258530534", 0.75, 0.2),
-		Slash2 = slash("rbxassetid://124030076777091", 0.75, 0.2),
-		Slash3 = slash("rbxassetid://74117903450993", 0.8, 0.4),
+		Slash1 = slash("rbxassetid://115327247028872", 0.75, 0.2),
+		Slash2 = slash("rbxassetid://131425954725037", 0.75, 0.2),
+		Slash3 = slash("rbxassetid://126636923868337", 0.8, 0.4),
 	},
 
 	Effects = {

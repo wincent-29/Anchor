@@ -8,10 +8,11 @@ local RUN = { From = 0.45, To = 1.07 }
 local SHOVE = 0.97
 
 return {
-	Idle = "rbxassetid://77724032332806",
-	Walk = "rbxassetid://122135003156729",
-	Sprint = "rbxassetid://120639953555293",
-	Air = "rbxassetid://132781489517212",
+	FreeWeapon = true,
+	Idle = "rbxassetid://100619417179111",
+	Walk = "rbxassetid://119082088586885",
+	Sprint = "rbxassetid://116676353753851",
+	Air = "rbxassetid://93444331002023",
 	Combo = { "Thrust" },
 	ComboReset = 0.6,
 
@@ -24,7 +25,7 @@ return {
 
 	Moves = {
 		Thrust = {
-			Animation = "rbxassetid://82688402934344",
+			Animation = "rbxassetid://79611109647040",
 			Length = 1.15,
 			FadeIn = 0.12, -- tusukan beruntun: tombak tidak menoleh jauh ke pose siaga
 			Walk = true,
@@ -47,7 +48,7 @@ return {
 		},
 		-- Diketuk = ±17 studs. Ditahan = langkah larinya diulang, tiap ulangan ±8,6 studs (maks ±34).
 		ChargeForth = {
-			Animation = "rbxassetid://113646684122049",
+			Animation = "rbxassetid://102795921868967",
 			Length = 1.85,
 			Walk = false,
 			LockAt = 0.42,

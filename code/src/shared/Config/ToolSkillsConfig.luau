@@ -60,7 +60,7 @@ return {
 		MaxForce = 1e6, -- cukup mengalahkan kontrol jalan Humanoid
 		MaxRise = 30, -- kecepatan naik terbesar saat melesat (studs/dtk); menahan lontaran dari puing & tanjakan
 
-		Animation = "rbxassetid://94835917112208",
+		Animation = "rbxassetid://87117302718461",
 		Clip = { Start = 0.15, Charged = 0.85, FadeIn = 0.1, FadeOut = 0.35 },
 
 		Sound = {

@@ -9,6 +9,7 @@ local RunService = game:GetService("RunService")
 local StarterGui = game:GetService("StarterGui")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local FreeResources = require(ReplicatedStorage.GameShared.FreeResources)
 local HudMotion = require(ReplicatedStorage.Shared.Ui.HudMotion)
 local Activity = require(script.Parent.Parent.Activity)
 local GameInput = require(script.Parent.Parent.GameInput)
@@ -17,7 +18,7 @@ local Text = require(script.Parent.Parent.Text)
 local Hud = require(script.Parent.Parent.Ui.Hud)
 
 local HealthConfig = Config.GameHud.PlayerHealth
-local FOOD_ATTRIBUTE = "Bag_Food"
+local FOOD = "Food"
 
 local player = Players.LocalPlayer
 
@@ -49,7 +50,7 @@ end
 
 -- Di HP tidak ditampilkan (tempatnya dipakai Hotbar); makan lewat Backpack.
 local function renderFood()
-	local count = (player:GetAttribute(FOOD_ATTRIBUTE) or 0) :: number
+	local count = FreeResources.inBag(player, FOOD)
 	foodButton.Count.Text = tostring(count)
 	foodButton.Visible = count > 0 and not Hud.isCompact() and Activity.current() == nil
 end
@@ -62,7 +63,8 @@ function PlayerHealthController:Start()
 	foodButton = Hud.find(gui, "FoodButton")
 	HudMotion.bindButton(foodButton)
 	GameInput.bindButton("Eat", foodButton)
-	player:GetAttributeChangedSignal(FOOD_ATTRIBUTE):Connect(renderFood)
+	player:GetAttributeChangedSignal(`Bag_{FOOD}`):Connect(renderFood)
+	player:GetAttributeChangedSignal(FreeResources.Attribute):Connect(renderFood)
 	Activity.Changed:Connect(renderFood)
 	Hud.Changed:Connect(renderFood)
 	renderFood()

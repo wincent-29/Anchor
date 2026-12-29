@@ -77,7 +77,7 @@ function FoodService:FeedCrew(player: Player, model: Model): (boolean, string?)
 	if now - (lastEat[player] or 0) < NoCooldown.seconds(player, FoodConfig.Cooldown) then
 		return false, "Cooldown"
 	end
-	if InventoryService:GetAmount(player, "Food") < 1 then
+	if InventoryService:GetSpendable(player, "Food") < 1 then
 		return false, "NoFood"
 	end
 	local ok, problem = CrewAiService:Feed(model, FoodConfig.HealAmount)

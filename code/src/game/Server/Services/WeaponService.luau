@@ -124,7 +124,7 @@ function WeaponService:Fire(player: Player, request: Request): (boolean, string?
 		return false, "Cooldown"
 	end
 	-- Amunisi dikurangi paling akhir setelah semua syarat lain lolos.
-	if InventoryService:GetAmount(player, ranged.Ammo) < ranged.AmmoPerShot then
+	if InventoryService:GetSpendable(player, ranged.Ammo) < ranged.AmmoPerShot then
 		lastUse[player] = nil
 		return false, "NoAmmo"
 	end

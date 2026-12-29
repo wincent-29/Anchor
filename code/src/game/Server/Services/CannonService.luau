@@ -165,7 +165,7 @@ local function buildCannon(
 		then
 			return
 		end
-		if not hasFreeAmmo(cannon) and InventoryService:GetAmount(player, AMMO) < CannonConfig.AmmoPerShot then
+		if not hasFreeAmmo(cannon) and InventoryService:GetSpendable(player, AMMO) < CannonConfig.AmmoPerShot then
 			Net.event("GameNotify"):FireClient(player, { Type = "CannonDenied", Error = "NoCannonball" })
 			return
 		end

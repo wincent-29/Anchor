@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterGui = game:GetService("StarterGui")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local FreeResources = require(ReplicatedStorage.GameShared.FreeResources)
 local Net = require(ReplicatedStorage.Shared.Net)
 local HudMotion = require(ReplicatedStorage.Shared.Ui.HudMotion)
 local Stacks = require(ReplicatedStorage.Shared.Utils.Stacks)
@@ -80,7 +81,7 @@ local function renderSlot(index: number, button: any, equipped: boolean, carryin
 	filled.Upgrades.Text = if tool.Upgrades > 0 then Text.ToolUpgrades:format(tool.Upgrades) else ""
 	-- Senjata api menampilkan sisa amunisi di pojok bawah; merah bila habis.
 	local ranged = tool.Ranged
-	local count = if ranged then (player:GetAttribute(`Bag_{ranged.Ammo}`) or 0) :: number else 0
+	local count = if ranged then FreeResources.inBag(player, ranged.Ammo) else 0
 	filled.Ammo.Text = if ranged then Text.Weapon.Ammo:format(count) else ""
 	filled.Ammo.TextColor3 = if count > 0 then AMMO_COLOR else AMMO_EMPTY_COLOR
 end
@@ -198,6 +199,7 @@ local function bindHud()
 		player:GetAttributeChangedSignal(`Slot{slot}`):Connect(renderHotbar)
 	end
 	player:GetAttributeChangedSignal("Carrying"):Connect(renderHotbar)
+	player:GetAttributeChangedSignal(FreeResources.Attribute):Connect(renderHotbar)
 	for _, resource in ResourcesConfig.Order do
 		player:GetAttributeChangedSignal(`Bag_{resource}`):Connect(function()
 			renderHotbar()

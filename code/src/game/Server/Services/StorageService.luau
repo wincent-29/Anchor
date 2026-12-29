@@ -65,10 +65,12 @@ end
 
 -- Pindahkan seluruh isi Bag ke stok kapal (mati / keluar sesi). Yang tidak muat hilang.
 local function emptyBag(player: Player)
+	local bag = InventoryService:GetEndpoint(player)
 	for _, resource in ResourcesConfig.Order do
-		local held = InventoryService:GetAmount(player, resource)
+		local held = bag.get(resource)
 		local moved = math.min(stock:room(resource), held)
-		if held > 0 and InventoryService:Remove(player, resource, held) then
+		if held > 0 then
+			bag.change(resource, -held)
 			stock:change(resource, moved)
 		end
 	end

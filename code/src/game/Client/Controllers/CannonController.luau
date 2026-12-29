@@ -17,6 +17,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
+local FreeResources = require(ReplicatedStorage.GameShared.FreeResources)
 local HudMotion = require(ReplicatedStorage.Shared.Ui.HudMotion)
 local Ballistics = require(ReplicatedStorage.GameShared.Ballistics)
 local CannonAim = require(ReplicatedStorage.GameShared.CannonAim)
@@ -37,7 +38,7 @@ local AimConfig = CannonConfig.Aim
 local HudConfig = CannonConfig.Hud
 local TimingConfig = CannonConfig.Timing
 local SeaLevel = Config.World.SeaLevel
-local AMMO_ATTRIBUTE = "Bag_Cannonball"
+local AMMO = "Cannonball"
 local FREE_AMMO_TEXT = "Free ammo"
 
 local READY_COLOR = Color3.fromRGB(255, 220, 110)
@@ -143,7 +144,7 @@ end
 -- Meriam rebutan quest (Attribute FreeAmmo) tidak memakan Cannonball.
 local function hasAmmo(cannonModel: Instance?): boolean
 	return (cannonModel ~= nil and cannonModel:GetAttribute("FreeAmmo") == true)
-		or ((localPlayer:GetAttribute(AMMO_ATTRIBUTE) or 0) :: number) >= CannonConfig.AmmoPerShot
+		or FreeResources.inBag(localPlayer, AMMO) >= CannonConfig.AmmoPerShot
 end
 
 -- ===== UI =====
@@ -223,7 +224,7 @@ local function showResult(zone: string)
 end
 
 local function renderHud(reloading: boolean)
-	local ammo = (localPlayer:GetAttribute(AMMO_ATTRIBUTE) or 0) :: number
+	local ammo = FreeResources.inBag(localPlayer, AMMO)
 	local free = cannon ~= nil and cannon:GetAttribute("FreeAmmo") == true
 	ammoLabel.Text = if free then FREE_AMMO_TEXT else Text.Cannon.Ammo:format(ammo)
 	local empty = not hasAmmo(cannon)
@@ -512,11 +513,13 @@ local function bindPrompts()
 	for _, cannonModel in CollectionService:GetTagged("ShipCannon") do
 		watch(cannonModel)
 	end
-	localPlayer:GetAttributeChangedSignal(AMMO_ATTRIBUTE):Connect(function()
-		for _, cannonModel in CollectionService:GetTagged("ShipCannon") do
-			renderPrompt(cannonModel)
-		end
-	end)
+	for _, attribute in { `Bag_{AMMO}`, FreeResources.Attribute } do
+		localPlayer:GetAttributeChangedSignal(attribute):Connect(function()
+			for _, cannonModel in CollectionService:GetTagged("ShipCannon") do
+				renderPrompt(cannonModel)
+			end
+		end)
+	end
 	Net.event("GameNotify").OnClientEvent:Connect(function(data)
 		if data.Type == "CannonDenied" then
 			Feed.push(Text.Errors[data.Error])

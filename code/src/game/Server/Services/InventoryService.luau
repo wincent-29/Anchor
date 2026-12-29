@@ -8,6 +8,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Stacks = require(ReplicatedStorage.Shared.Utils.Stacks)
+local FreeResources = require(ReplicatedStorage.GameShared.FreeResources)
 local PlayerDataService = require(ServerScriptService.ServerShared.Services.PlayerDataService)
 local GameSessionService = require(script.Parent.GameSessionService)
 
@@ -67,6 +68,12 @@ function InventoryService:GetAmount(player: Player, resource: string): number
 	return if bag then bag[resource] or 0 else 0
 end
 
+-- Jumlah yang bisa dipakai membayar (tanpa batas saat alat uji Full Resource menyala). Biaya baru wajib memakai ini,
+-- bukan GetAmount.
+function InventoryService:GetSpendable(player: Player, resource: string): number
+	return FreeResources.amount(player, InventoryService:GetAmount(player, resource))
+end
+
 function InventoryService:GetEndpoint(player: Player): Stacks.Endpoint
 	return {
 		get = function(resource)
@@ -92,10 +99,17 @@ function InventoryService:GetEndpoint(player: Player): Stacks.Endpoint
 	}
 end
 
--- true bila jumlahnya cukup dan sudah dikurangi.
+-- Membayar biaya: true bila jumlahnya cukup dan sudah dikurangi (Full Resource: selalu cukup, tidak dikurangi).
+-- Untuk memindahkan isi tas, pakai GetEndpoint.
 function InventoryService:Remove(player: Player, resource: string, amount: number): boolean
 	local bag = bags[player]
-	if not bag or amount <= 0 or (bag[resource] or 0) < amount then
+	if not bag or amount <= 0 then
+		return false
+	end
+	if FreeResources.isOn(player) then
+		return true
+	end
+	if (bag[resource] or 0) < amount then
 		return false
 	end
 	bag[resource] -= amount

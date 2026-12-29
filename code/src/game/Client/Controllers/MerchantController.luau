@@ -9,6 +9,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local FreeResources = require(ReplicatedStorage.GameShared.FreeResources)
 local Activity = require(script.Parent.Parent.Activity)
 local InventoryClient = require(script.Parent.Parent.InventoryClient)
 local MerchantPanel = require(script.Parent.Parent.Ui.MerchantPanel)
@@ -71,7 +72,7 @@ end
 
 local function renderBuy()
 	if active then
-		MerchantPanel.renderBuy(active, (player:GetAttribute("Gold") or 0) :: number)
+		MerchantPanel.renderBuy(active, FreeResources.inPurse(player))
 	end
 end
 
@@ -145,6 +146,7 @@ function MerchantController:Start()
 		task.defer(renderSell)
 	end)
 	player:GetAttributeChangedSignal("Gold"):Connect(renderBuy)
+	player:GetAttributeChangedSignal(FreeResources.Attribute):Connect(renderBuy)
 	RunService.Heartbeat:Connect(update)
 end
 

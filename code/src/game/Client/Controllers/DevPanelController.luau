@@ -11,6 +11,7 @@ local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
 local EquippedTool = require(ReplicatedStorage.GameShared.EquippedTool)
 local IslandCatalog = require(ReplicatedStorage.GameShared.IslandCatalog)
 local FlySimulation = require(ReplicatedStorage.GameShared.FlySimulation)
+local FreeResources = require(ReplicatedStorage.GameShared.FreeResources)
 local NoCooldown = require(ReplicatedStorage.GameShared.NoCooldown)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
@@ -174,6 +175,21 @@ local function run(action: string, value: any?): boolean
 	return success
 end
 
+-- Tombol nyala/mati yang keadaannya disimpan server di Attribute pemain.
+local function attributeToggle(text: string, action: string, attribute: string): TextButton
+	local function isOn(): boolean
+		return player:GetAttribute(attribute) == true
+	end
+	local object = button(text, function()
+		run(action, not isOn())
+	end)
+	player:GetAttributeChangedSignal(attribute):Connect(function()
+		setOn(object, isOn())
+	end)
+	setOn(object, isOn())
+	return object
+end
+
 local function command(text: string, action: string, value: any?): TextButton
 	return button(text, function()
 		run(action, value)
@@ -218,20 +234,12 @@ local function buildMovement()
 		walkBox,
 	})
 
-	local god = button("God Mode", function()
-		run("GodMode", player:GetAttribute("DevGodMode") ~= true)
-	end)
-	player:GetAttributeChangedSignal("DevGodMode"):Connect(function()
-		setOn(god, player:GetAttribute("DevGodMode") == true)
-	end)
+	local god = attributeToggle("God Mode", "GodMode", "DevGodMode")
 	row({ god, command("Heal", "Heal") })
-	local noCooldown = button("No Cooldown", function()
-		run("NoCooldown", not NoCooldown.isOn(player))
-	end)
-	player:GetAttributeChangedSignal(NoCooldown.Attribute):Connect(function()
-		setOn(noCooldown, NoCooldown.isOn(player))
-	end)
-	row({ noCooldown })
+	row({
+		attributeToggle("No Cooldown", "NoCooldown", NoCooldown.Attribute),
+		attributeToggle("Full Resource", "FreeResources", FreeResources.Attribute),
+	})
 	row({ command("Down Me", "Down"), command("Revive Me", "Revive"), command("Respawn", "Respawn") })
 end
 

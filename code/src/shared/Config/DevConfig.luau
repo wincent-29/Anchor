@@ -8,6 +8,11 @@ return {
 		1043733567, -- ratdeathzx
 	},
 
+	-- Alat uji yang langsung menyala saat pemain berizin masuk (tetap bisa dimatikan di panel).
+	OnByDefault = { FreeResources = true, GodMode = true, NoCooldown = true },
+	-- Jumlah yang dianggap dimiliki selama "Full Resource" menyala (angka ini juga yang tampil di layar).
+	Unlimited = { Resource = 999, Gold = 999999 },
+
 	FlySpeed = { Default = 80, Min = 5, Max = 600 }, -- studs/dtk
 	WalkSpeed = { Default = 16, Min = 5, Max = 200 }, -- studs/dtk
 	ItemAmount = { Default = 10, Min = 1, Max = 5000 }, -- dipotong sesuai ruang Bag / stok kapal

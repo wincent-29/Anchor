@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
+local FreeResources = require(ReplicatedStorage.GameShared.FreeResources)
 local Guard = require(ReplicatedStorage.Shared.Utils.Guard)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local GameSessionService = require(script.Parent.GameSessionService)
@@ -20,15 +21,20 @@ local function onMember(player: Player)
 	player:SetAttribute("Gold", balances[player.UserId])
 end
 
+local function balanceOf(player: Player): number
+	return balances[player.UserId] or 0
+end
+
 local function change(player: Player, delta: number)
-	balances[player.UserId] = GoldService:Get(player) + delta
+	balances[player.UserId] = balanceOf(player) + delta
 	player:SetAttribute("Gold", balances[player.UserId])
 end
 
 -- ===== API Publik (server) =====
 
+-- Gold yang bisa dibelanjakan (tanpa batas saat alat uji Full Resource menyala).
 function GoldService:Get(player: Player): number
-	return balances[player.UserId] or 0
+	return FreeResources.gold(player, balanceOf(player))
 end
 
 function GoldService:Add(player: Player, amount: number)
@@ -40,7 +46,9 @@ function GoldService:Spend(player: Player, amount: number): boolean
 	if amount < 0 or GoldService:Get(player) < amount then
 		return false
 	end
-	change(player, -amount)
+	if not FreeResources.isOn(player) then
+		change(player, -amount)
+	end
 	return true
 end
 

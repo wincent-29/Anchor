@@ -12,6 +12,7 @@ local Stacks = require(ReplicatedStorage.Shared.Utils.Stacks)
 local EquippedTool = require(ReplicatedStorage.GameShared.EquippedTool)
 local FlySimulation = require(ReplicatedStorage.GameShared.FlySimulation)
 local MoveSimulation = require(ReplicatedStorage.GameShared.MoveSimulation)
+local FreeResources = require(ReplicatedStorage.GameShared.FreeResources)
 local NoCooldown = require(ReplicatedStorage.GameShared.NoCooldown)
 local WorldProgress = require(ReplicatedStorage.GameShared.WorldProgress)
 local ActionServer = require(script.Parent.Parent.ActionServer)
@@ -118,12 +119,20 @@ local function onCharacter(player: Player, character: Model)
 	end)
 end
 
+local function setGodMode(player: Player, on: boolean)
+	godMode[player] = on
+	player:SetAttribute("DevGodMode", on)
+end
+
 local function onPlayer(player: Player)
 	local allowed = DevAccess.isAllowed(player)
 	player:SetAttribute("DevAccess", allowed)
 	if not allowed then
 		return
 	end
+	setGodMode(player, DevConfig.OnByDefault.GodMode)
+	player:SetAttribute(NoCooldown.Attribute, DevConfig.OnByDefault.NoCooldown)
+	player:SetAttribute(FreeResources.Attribute, DevConfig.OnByDefault.FreeResources)
 	FlySimulation.initialize()
 	buildFlyInput(player)
 	player.CharacterAdded:Connect(function(character)
@@ -340,9 +349,12 @@ local HANDLERS: { [string]: ActionServer.Handler } = {
 		player:SetAttribute(NoCooldown.Attribute, enabled == true)
 		return true, nil
 	end,
+	FreeResources = function(player, enabled)
+		player:SetAttribute(FreeResources.Attribute, enabled == true)
+		return true, nil
+	end,
 	GodMode = function(player, enabled)
-		godMode[player] = enabled == true
-		player:SetAttribute("DevGodMode", enabled == true)
+		setGodMode(player, enabled == true)
 		return true, nil
 	end,
 	Heal = function(player)

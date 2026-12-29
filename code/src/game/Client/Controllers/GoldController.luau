@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
+local FreeResources = require(ReplicatedStorage.GameShared.FreeResources)
 local Text = require(script.Parent.Parent.Text)
 local Feed = require(script.Parent.Parent.Ui.Feed)
 local TopBar = require(script.Parent.Parent.Ui.TopBar)
@@ -32,12 +33,12 @@ local MESSAGES: { [string]: (data: any) -> string } = {
 }
 
 local function render()
-	local gold = player:GetAttribute("Gold")
-	TopBar.set("Gold", if type(gold) == "number" then tostring(gold) else "0")
+	TopBar.set("Gold", tostring(FreeResources.inPurse(player)))
 end
 
 function GoldController:Start()
 	player:GetAttributeChangedSignal("Gold"):Connect(render)
+	player:GetAttributeChangedSignal(FreeResources.Attribute):Connect(render)
 	render()
 	Net.event("GameNotify").OnClientEvent:Connect(function(data)
 		local message = MESSAGES[data.Type]

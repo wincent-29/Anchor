@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Net = require(ReplicatedStorage.Shared.Net)
+local FreeResources = require(ReplicatedStorage.GameShared.FreeResources)
 local Text = require(script.Parent.Parent.Text)
 local Feed = require(script.Parent.Parent.Ui.Feed)
 
@@ -28,8 +29,7 @@ local function render(hole: BasePart)
 	end
 	local perLevel = (hole:GetAttribute("WoodPerLevel") or 1) :: number
 	local place = hole:GetAttribute("Place") -- hanya retakan Fortress
-	local bag = player:GetAttribute("Bag_Wood")
-	local have = if type(bag) == "number" then bag else 0
+	local have = FreeResources.inBag(player, "Wood")
 	local cost = level * perLevel
 	local usable = math.min(level, math.floor(have / perLevel)) * perLevel
 
@@ -79,11 +79,13 @@ function HullController:Start()
 		track(instance)
 	end
 
-	player:GetAttributeChangedSignal("Bag_Wood"):Connect(function()
-		for hole in tracked do
-			render(hole)
-		end
-	end)
+	for _, attribute in { "Bag_Wood", FreeResources.Attribute } do
+		player:GetAttributeChangedSignal(attribute):Connect(function()
+			for hole in tracked do
+				render(hole)
+			end
+		end)
+	end
 
 	Net.event("GameNotify").OnClientEvent:Connect(function(data)
 		if data.Type == "RepairFailed" then

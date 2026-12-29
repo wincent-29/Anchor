@@ -15,7 +15,7 @@ local WoodRepair = {}
 -- Ambil Wood untuk menutup sampai `level` tingkat. Mengembalikan jumlah tingkat yang terbayar (0 = tidak punya Wood,
 -- pemain diberi tahu).
 function WoodRepair.pay(player: Player, level: number, woodPerLevel: number): number
-	local fixed = math.min(level, math.floor(InventoryService:GetAmount(player, WOOD) / woodPerLevel))
+	local fixed = math.min(level, math.floor(InventoryService:GetSpendable(player, WOOD) / woodPerLevel))
 	if fixed <= 0 then
 		Net.event("GameNotify"):FireClient(player, { Type = "RepairFailed", Error = "NoWood" })
 		return 0

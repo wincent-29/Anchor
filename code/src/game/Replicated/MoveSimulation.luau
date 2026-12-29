@@ -23,6 +23,7 @@ local BodyTurn = require(script.Parent.BodyTurn)
 local DashSkillSimulation = require(script.Parent.DashSkillSimulation)
 local EquippedTool = require(script.Parent.EquippedTool)
 local FlySimulation = require(script.Parent.FlySimulation)
+local FreeResources = require(script.Parent.FreeResources)
 local NoCooldown = require(script.Parent.NoCooldown)
 local ShipSimulation = require(script.Parent.ShipSimulation)
 
@@ -444,7 +445,7 @@ end
 
 function MoveSimulation.hasAmmo(player: Player, tool: any): boolean
 	local ranged = tool.Ranged
-	return not ranged or ((player:GetAttribute(`Bag_{ranged.Ammo}`) or 0) :: number) >= ranged.AmmoPerShot
+	return not ranged or FreeResources.inBag(player, ranged.Ammo) >= ranged.AmmoPerShot
 end
 
 -- Gerak skill yang bisa dimulai sekarang; nil bila tidak boleh.

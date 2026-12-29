@@ -21,7 +21,6 @@ SWAY = {'Cutlass': 1.7, 'BoardingAxe': 1.7}   # gerak torso rancangan "tenang" (
 # Pengali (awal klip, sesudah 0,17 dtk); awal pukulan 3 = akhir pukulan 2. Di bawah 1 = hantaman lebih dangkal (kapak panjang jangan terbenam di tanah).
 WIDE = {'BoardingAxeSwing1': (1.55, 1.55), 'BoardingAxeSwing2': (1.55, 1.55), 'BoardingAxeSwing3': (1.55, 1.), 'BoardingAxeCleaveDown': (.84, .84)}
 STRIDE = 1.8                                  # sama, untuk jalan & sprint yang ayunan dadanya dulu dipotong separuh
-AIM_AT = 1.2   # = grip_tracks.py
 PALM = np.array([0, -.158, 0.]); TAU = 2 * np.pi
 rot = lambda v: R.from_rotvec(np.reshape(v, (-1, 3))).as_matrix().reshape(*np.shape(v)[:-1], 3, 3)
 mv = lambda M, v: np.einsum('...ij,...j->...i', M, v)
@@ -150,7 +149,7 @@ def write(name, d, src, F=None, file=None, only=None):
 LIVE = {t: v for t, v in dict(
     Cutlass=('Idle', 'Walk', 'Sprint', 'Slash1', 'Slash2', 'Slash3', 'Lunge'), Flintlock=('Idle', 'Aim', 'AimWalk', 'Walk', 'Sprint', 'Shoot_v1', 'RicochetShot_v1'), DualDagger=('Idle', 'Walk', 'Sprint', 'SlashR_v7', 'SlashL_v7', 'CrosscutVault_v7', 'Pounce_v7'),
     BoardingAxe=('Idle', 'Walk', 'Sprint', 'Swing1', 'Swing2', 'Swing3', 'CleaveDown'), BoardingPike=('Idle', 'Walk', 'Sprint', 'Thrust_v6', 'Charge_v6'), CaptainsGreatsword=('Idle', 'Walk', 'Sprint', 'Slash_v8', 'Slash2_v8', 'Slash3_v9', 'Leap_v9', 'Sweep_v9'),
-    Blunderbuss=('Idle', 'Walk', 'Sprint', 'Shoot_v6', 'PowderKick_v6'), Bare=('Walk', 'Sprint')).items()}
+    Bare=('Walk', 'Sprint')).items()}
 def same(F, G, side='RightHand'):   # bingkai G yang senjatanya persis di tempat yang sama terhadap dada -> (selisih, nomor)
     a, b = local(F, side); c, e = local(G, side); m = np.linalg.norm(c - a[0], axis=(1, 2)) + np.linalg.norm(e - b[0], axis=1); i = int(m.argmin()); return float(m[i]), i
 def one_hand(tool, src, want):
@@ -211,8 +210,6 @@ def two_hand(tool, src, want):
         for f in F: f['W'] = {k: (v[:, :3], v[:, 3]) for k, v in f['W'].items()}
         write(n, d, src)
         if c == 'Idle': write(tool + 'Air', d, src)
-        if n == 'BlunderbussShoot_v6':   # membidik = pose siap tembak klip Shoot, ditahan
-            f = min(F, key=lambda f: abs(f['t'] - AIM_AT)); write('BlunderbussAim', {k: v for k, v in d.items() if k != 'soft'}, src, [dict(f, t=t) for t in (0, .5, 1.)])
 if __name__ == '__main__':
     src, *want = sys.argv[1:]
     for t in ONE:

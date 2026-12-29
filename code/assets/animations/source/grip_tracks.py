@@ -2,7 +2,6 @@
 # Dibaca Client/Controllers/GripController (IKControl), supaya tangan kiri tetap menempel di badan avatar apa pun.
 # Jalankan setelah klip baru diunggah: python grip_tracks.py   (Asset ID dibaca dari clip_ids.json)
 import json, os
-AIM_AT = 1.2   # = AIM_AT di tool_clips.py
 import numpy as np
 from scipy.spatial.transform import Rotation as R
 from weapons import GRIP, tool_of
@@ -37,8 +36,7 @@ rows = []
 for n, i in sorted(IDS.items()):
     src = n[:-3] + 'Idle' if n.endswith('Air') else {'CutlassSlashDash': 'CutlassLunge'}.get(n, n)
     if src.startswith(('DualDagger', 'Tool', 'Bare')) or 'Strafe' in src or 'Diag' in src: continue   # klip kaki saja
-    r = track('BlunderbussShoot_v6' if n == 'BlunderbussAim' else src)
-    if r and n == 'BlunderbussAim': r = (r[0], r[1], [min(r[2], key=lambda k: abs(k[0] - AIM_AT))], r[3]); r = (*r[:2], [(0, 1, r[2][0][2])], r[3])   # pose siap tembak, ditahan
+    r = track(src)
     if r is None: continue
     hold = CARRY.get(src.removesuffix('Idle').removesuffix('Walk').removesuffix('Sprint'), '') if src.endswith(('Idle', 'Walk', 'Sprint')) else ''
     if hold: w = {k: np.array(m) for k, m in json.load(open(f'{HERE}/../{src}.json'))['frames'][0]['W'].items()}; u, v = w['UpperTorso'], w['Weapon']; h = np.c_[u[:, :3].T @ v[:, :3], u[:, :3].T @ (v[:, 3] - u[:, 3])]; hold = f'Hold = CFrame.new({", ".join(f"{v:.3f}" for v in (*(h[:, 3] / SIZE["UpperTorso"]), *h[:, :3].ravel()))}),'

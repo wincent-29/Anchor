@@ -18,6 +18,7 @@ SHAPE = dict(
     Blunderbuss=dict(),
     CaptainsGreatsword=dict(edge='both', trail=((0, 1.6, 0), (0, 5.2, 0)), guard=(-1.15, -1.75), slam=('Slash3', 'Leap')),
     Cutlass=dict(edge='one', trail=((0, 1.4, .1), (0, 2.95, .3)), mid=-2.4, led=True),
+    Flintlock=dict(),
     DualDagger=dict(edge='both', trail=((0, 1.3, -.16), (0, 3.3, -.16))))
 def _read(p): return open(f'{CONFIG}/{p}', encoding='utf8').read()
 def _archetypes():
@@ -48,6 +49,7 @@ def walks():   # nama klip tanpa versi -> gerak ber-Walk (kakinya ditegakkan kod
     if not _walks:
         ids = {str(v): k.split('_v')[0] for k, v in json.load(open(f'{HERE}/clip_ids.json')).items()}
         for t in TOOLS:
+            if not os.path.exists(f'{CONFIG}/Moves/{t}.luau'): continue   # senjata yang geraknya belum dipasang
             text = _read(f'Moves/{t}.luau'); helper = re.search(r'local function (\w+)\(', text)   # mis. slash(...) di DualDagger
             for i, body in re.findall(r'Animation = "rbxassetid://(\d+)"((?:(?!Animation = ).)*?Walk = (?:true|false))', text, re.S):
                 if i in ids: _walks[ids[i]] = body.endswith('true')

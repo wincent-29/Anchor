@@ -4,7 +4,7 @@ import json, os, sys
 for k in ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS', 'MKL_NUM_THREADS'): os.environ[k] = '1'
 import numpy as np
 from pose_kit import HERE, FPS, J, save, solve
-CLIPS = dict(BlunderbussShoot='Blunderbuss', BlunderbussPowderKick='Blunderbuss', BoardingPikeCharge='BoardingPike', DualDaggerCrosscutVault='DualDagger', DualDaggerPounce='DualDagger')
+CLIPS = dict(BoardingPikeCharge='BoardingPike', DualDaggerCrosscutVault='DualDagger', DualDaggerPounce='DualDagger')
 def fix(n):
     tool = CLIPS[n]; d = json.load(open(f'{HERE}/../{n}.json')); off = np.array([0, -.158, 0]); F = []; two = []
     for f in d['frames']:

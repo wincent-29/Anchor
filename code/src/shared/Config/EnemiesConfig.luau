@@ -817,9 +817,19 @@ return {
 	-- ikut hilang (faksi The Fog). Delay menunggu klip Death (EnemyAnimationsConfig); jenis tanpa klip langsung larut.
 	LandDeath = {
 		Skeleton = { Fog = true, Delay = 1.1, Fade = 2.4 },
-		Drowned = { Fog = true, Delay = 0.2, Fade = 2.4 },
-		Pirate = { Fog = false, Delay = 0, Fade = 0.4 }, -- sementara: cara khususnya menyusul bersama animasinya
-	} :: { [string]: { Fog: boolean, Delay: number, Fade: number } },
+		Drowned = { Fog = true, Delay = 1.1, Fade = 2.4 },
+		Pirate = { Fog = false, Delay = 0.76, Fade = 0.35, Smoke = true }, -- hilang di balik bom asap yang ia banting (detik ke-0,76 klip Death)
+	} :: { [string]: { Fog: boolean, Delay: number, Fade: number, Smoke: boolean? } },
+	-- Bom asap Raiders. Size = fraksi Height.
+	EscapeSmoke = {
+		Color = Color3.fromRGB(118, 100, 82),
+		Light = Color3.fromRGB(255, 196, 120), -- kilat saat bomnya pecah
+		Count = 26,
+		Size = 0.75,
+		Speed = NumberRange.new(3, 9), -- studs/dtk
+		Lifetime = NumberRange.new(0.9, 1.7),
+		Transparency = 0.05, -- saat paling pekat
+	},
 	DeathFog = {
 		Color = Color3.fromRGB(206, 216, 226),
 		Interval = 0.06, -- dtk antar gumpalan selama tubuh memudar

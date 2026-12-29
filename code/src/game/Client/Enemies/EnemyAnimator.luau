@@ -46,6 +46,7 @@ local PRIORITY: { [string]: Enum.AnimationPriority } = {
 	Walk = Enum.AnimationPriority.Movement,
 	Chase = Enum.AnimationPriority.Movement,
 	Shoot = Enum.AnimationPriority.Action2,
+	Shoot2 = Enum.AnimationPriority.Action2,
 	Bash = Enum.AnimationPriority.Action2, -- memukul dengan popor sambil mengisi
 	Hit = Enum.AnimationPriority.Action2,
 	Stagger = Enum.AnimationPriority.Action3,
@@ -200,6 +201,7 @@ function EnemyAnimator.track(model: Instance)
 		track.Priority = PRIORITY[name] or Enum.AnimationPriority.Action
 		tracks[name] = track
 	end
+	local rigHeight = Animations.RigHeights[definition.Species] or Animations.RigHeight
 	local rig: Rig = {
 		Model = model,
 		Root = root :: BasePart,
@@ -207,7 +209,7 @@ function EnemyAnimator.track(model: Instance)
 		Attacks = set.Attacks,
 		HitTime = set.HitTime,
 		Windup = definition.AttackWindup,
-		Scale = (definition.Height or Animations.RigHeight) / Animations.RigHeight,
+		Scale = (definition.Height or rigHeight) / rigHeight,
 		RunFrom = definition.WalkSpeed * Animations.ChaseRatio,
 		Gait = "Idle",
 		Speed = 0,
@@ -261,13 +263,20 @@ function EnemyAnimator.track(model: Instance)
 	end
 end
 
--- Hentakan saat tembakan lepas (dipanggil EnemyShots).
-function EnemyAnimator.shoot(model: Model)
+-- Hentakan saat tembakan lepas (dipanggil EnemyShots). Pistol kembar: tembakan genap memakai tangan kiri (Shoot2).
+function EnemyAnimator.shoot(model: Model, index: number)
 	local rig = rigs[model]
-	local track = if rig then rig.Tracks.Shoot else nil
-	if track then
-		track:Play(Fade.Shoot)
+	if not rig or not rig.Tracks.Shoot then
+		return
 	end
+	local left = rig.Tracks.Shoot2
+	local track = if left and index % 2 == 0 then left else rig.Tracks.Shoot
+	for _, other in { rig.Tracks.Shoot, left } do
+		if other ~= track then
+			other:Stop(Fade.Shoot)
+		end
+	end
+	track:Play(Fade.Shoot)
 end
 
 function EnemyAnimator.start()

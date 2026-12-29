@@ -93,6 +93,9 @@ local function muzzleOf(model: Model, index: number): Vector3?
 	if #guns == 0 then
 		return nil
 	end
+	table.sort(guns, function(a, b)
+		return #a.Name < #b.Name -- "_Off" (tangan kiri) belakangan: sama dengan urutan klip Shoot & Shoot2
+	end)
 	local bolts = loaded(model)
 	local gun = bolts[1] or guns[(index - 1) % #guns + 1]
 	return (gun.CFrame * CFrame.new(0, 0, -gun.Size.Z / 2)).Position
@@ -287,9 +290,10 @@ local function onShot(data: any)
 	end
 	local color = Effects.Colors.Pirate
 	local from = origin
+	local shots = 1
 	if shooter then
 		color = colorOf(shooter)
-		local shots = ((shooter:GetAttribute("ShotsSeen") or 0) :: number) + 1
+		shots = ((shooter:GetAttribute("ShotsSeen") or 0) :: number) + 1
 		shooter:SetAttribute("ShotsSeen", shots) -- hanya di klien ini: pistol kembar bergantian
 		from = muzzleOf(shooter, shots) or origin
 	end
@@ -321,7 +325,7 @@ local function onShot(data: any)
 	end
 	if shooter then
 		setLoaded(shooter, false)
-		EnemyAnimator.shoot(shooter)
+		EnemyAnimator.shoot(shooter, shots)
 	end
 end
 

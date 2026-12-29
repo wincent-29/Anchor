@@ -1,6 +1,6 @@
 --!strict
--- Mayat musuh memudar; faksi The Fog larut menjadi gumpalan kabut yang naik lalu ikut hilang.
--- Angka: EnemiesConfig.LandDeath (per Species) & DeathFog. Model dihapus server; gumpalannya milik klien, jadi tidak ikut terpotong.
+-- Mayat musuh memudar; faksi The Fog larut menjadi gumpalan kabut yang naik lalu ikut hilang, Raiders lenyap di balik bom asap.
+-- Angka: EnemiesConfig.LandDeath (per Species), DeathFog, & EscapeSmoke. Model dihapus server; gumpalannya milik klien, jadi tidak ikut terpotong.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -9,6 +9,7 @@ local Fx = require(script.Parent.Parent.Vfx.Fx)
 local Enemies = require(ReplicatedStorage.Shared.Config).Enemies
 
 local Fog = Enemies.DeathFog
+local Smoke = Enemies.EscapeSmoke
 
 local random = Random.new()
 
@@ -50,6 +51,39 @@ function CorpseFade.puff(position: Vector3, size: number)
 	})
 end
 
+-- Bom asap pecah di kaki musuh setinggi `height`: kilat, percikan, lalu kepulan pekat yang menutup seluruh badannya.
+function CorpseFade.smokeBomb(model: Model, height: number)
+	local pivot = model:GetPivot().Position
+	local floor = Fx.ground(pivot, { model }) or pivot
+	Fx.flash(floor + Vector3.yAxis, 2, Smoke.Light)
+	Fx.sparks(floor + Vector3.yAxis * 0.3, Vector3.yAxis, 8)
+	local size = height * Smoke.Size
+	for _, level in { 0.15, 0.45, 0.75 } do -- kaki, pinggang, kepala
+		Fx.burst(CFrame.new(floor + Vector3.yAxis * height * level), math.ceil(Smoke.Count / 3), {
+			Texture = Fx.Smoke,
+			Color = ColorSequence.new(Smoke.Color, Smoke.Color:Lerp(Color3.new(1, 1, 1), 0.25)),
+			Size = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, size * 0.35),
+				NumberSequenceKeypoint.new(0.15, size * 0.9),
+				NumberSequenceKeypoint.new(1, size * 1.4),
+			}),
+			Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, Smoke.Transparency),
+				NumberSequenceKeypoint.new(0.4, Smoke.Transparency + 0.15),
+				NumberSequenceKeypoint.new(1, 1),
+			}),
+			Lifetime = Smoke.Lifetime,
+			Speed = Smoke.Speed,
+			SpreadAngle = Vector2.new(180, 180),
+			Rotation = NumberRange.new(0, 360),
+			RotSpeed = NumberRange.new(-40, 40),
+			Drag = 5,
+			Acceleration = Vector3.yAxis * 1.5,
+			LightInfluence = 1,
+		})
+	end
+end
+
 -- Dipanggil saat musuh mati; menunggu Delay lebih dulu.
 function CorpseFade.play(model: Model)
 	local definition = Enemies.Land[model:GetAttribute("EnemyId") :: string]
@@ -60,6 +94,9 @@ function CorpseFade.play(model: Model)
 	task.wait(death.Delay)
 	if not model.Parent then
 		return
+	end
+	if death.Smoke then
+		CorpseFade.smokeBomb(model, definition.Height or definition.BodySize.Y)
 	end
 	local parts = bodyParts(model)
 	local fade = TweenInfo.new(death.Fade * 0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.In)

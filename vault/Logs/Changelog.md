@@ -19,6 +19,7 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Isi:** semua pukulan biasa mengenai 1 musuh; laju menyerang 12%, mundur 0%; HP darat d2–d4 85 / 130 / 600; damage Crew AI & guard tidak berubah. Angka lengkap: [[Combat_Feel_Rules]] 2.14; riset: [[Ref_Roblox_Fast_Melee]].
 - **Teruji:** hitungan dari Config di Studio (d1 tumbang 6–8 pukulan T1), lint bersih. Cutlass: 6 klip lolos `pose_check` di boneka & avatar, model tanpa permukaan bertumpuk, Config termuat di Studio.
 - **Cutlass (pose disetujui user):** model 3,6 stud, combo kanan → kiri, kiri → kanan, naik (kena 0,20 dtk, tiap 0,42 dtk), klip diam/jalan/sprint, ikon baru; Slash Dash tetap. Suara pukulan sementara memakai rekaman Dual Dagger.
+- **Revisi user (hari yang sama):** kepala & torso terlalu banyak bergerak. Combo, jalan, & sprint dibuat ulang: per pukulan kepala 52–70° → ≤ 8°, dada 69–91° → 26–35°, ayunan pedang tetap. Jadi aturan semua animasi ([[Combat_Feel_Rules]] 2.13b), diukur `motion_check.py`.
 - **Teruji di Play (galeri, PC, 1 pemain):** combo 3 pukulan tiap 0,43 dtk, d1 (60 HP) 8 damage per pukulan, satu musuh per pukulan, jalan 16 → 2,4 saat menyerang, Slash Dash memotong ayunan & cooldown-nya tampil. Sekali saja, `CutlassSlash1` tidak tergambar pada Play pertama sesudah diunggah (BUG-014).
 - **Belum:** melawan musuh yang bergerak di pulau sungguhan, HP, 2+ pemain, animasi baru enam senjata lain (klip lama masih bertempo lama).
 

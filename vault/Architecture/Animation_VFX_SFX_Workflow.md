@@ -34,6 +34,7 @@ Di antara ketiganya agen bekerja sendiri, tidak bertanya. Bila titik 3 ditolak k
 | Pose diam yang siaga, siku terangkat | Santai: siku turun, berat senjata ditopang badan (2.7) | "siku", lalu mata |
 | Senjata berat satu tangan | Selalu dua tangan, juga saat santai | "gagang", "lepas" |
 | **Badan mengikuti senjata:** torso dimiringkan atau dipuntir supaya tangan sampai, senjata lurus & tertinggal di depan dada | Badan berputar dulu, senjata menyusul melengkung sampai ke **samping pinggul** ([[Combat_Feel_Rules]] 2.13) | "badan tidak memimpin", "torso condong" |
+| **Kepala menoleh-noleh, torso berputar banyak** (user 2026-12-29) | Kepala menatap depan, torso hampir diam, lengan yang mengayun ([[Combat_Feel_Rules]] 2.13b) | `motion_check` "kepala", "torso" |
 | Lengan & kaki yang harus menempel di badan | Pangkalnya boleh lepas sampai ±0,5 stud; torso yang dijaga (2.13) | "limb copot" |
 | Senjata yang dipikul menyamping | Lurus ke belakang, sejajar punggung | "arah" |
 | Hantaman dari atas kepala jatuh miring | Tegak lurus di tengah badan | "hantaman miring" (**daftarkan di `slam`**, `weapons.py`) |
@@ -202,7 +203,7 @@ Kalimat **Harus terbaca** dipakai lagi sebagai soal lulus/gagal di tes siluet (2
 - **Senjata makin cepat sampai titik kena, baru mengerem sesudahnya.** Melambat tepat sebelum kena membuat pukulan terasa lembek.
 - **Rig:** R15 bawaan, ukuran & sendi di `code/assets/animations/source/r15.py` (dibaca dari Studio). Sendinya `AnimationConstraint`, bukan `Motor6D`; kode dilarang menyentuh `C0`/`C1`.
 - **Tulis pose, bukan sudut tiap sendi.** Tentukan letak pinggul, tangan, arah bilah, dan telapak kaki; IK menghitung sisanya. Hasilnya bisa diubah dengan satu angka.
-- **Urutan tenaga:** pinggul → dada → bahu → tangan. Pinggul dan dada berputar ke belakang saat mengisi, lalu berbalik (contoh Cutlass: pinggul −28° ke +38°, dada −26° ke +36°).
+- **Urutan tenaga:** pinggul → dada → bahu → tangan. Pinggul dan dada berputar **tipis** ke belakang saat mengisi, lalu berbalik (contoh Cutlass: pinggul ±8°, dada ±13°; [[Combat_Feel_Rules]] 2.13b).
 - **Kepala tetap menatap sasaran** walau badan berputar.
 - **Tangan kosong ikut bekerja:** ikut memegang gagang saat mengisi, terlempar ke belakang saat menebas.
 - **Tebasan = busur penuh:** belakang bahu → lewat atas kepala → depan → sisi seberang. Arah bilah ditulis per pose, dan di antara pose tebasan kecepatannya rata supaya tidak tersendat.
@@ -347,6 +348,7 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 2026-12-24 | Boarding Axe `v7`, akhir pukulan 1 | "masih terlalu kaku", "detach limb kaki dan tangan jadi ga harus nempel banget ama badan, agar si torso tetap terjaga proporsinya"; "arah swing axe ini senjatanya benar2 kaku, benar2 lurus", "weapon harus bergerak sesuai gerakan badan player bukan sebaliknya" | Diukur: dada 98° ke kiri, kapak baru 21°, torso miring 27°. Dirancang ulang: badan memimpin, busur melengkung sampai samping pinggul, lengan & kaki lepas ([[Combat_Feel_Rules]] 2.13). **Kenapa lolos:** aturan lama kita sendiri menyuruh dada jauh melewati senjata, dan miringnya torso tidak pernah diukur. Greatsword punya cacat yang sama (tertinggal ±70°), belum diperbaiki |
 | 2026-12-28 | Animasi Skeleton (pose kunci) | "gak harus bener2 keren dan bergaya, sederhana aja tapi tetap smooth dan gak aneh atau kaku"; pose diterima; "habis mati itu perlahan menghilang jadi kabut dan kabutnya menghilang juga" | Musuh biasa: satu ancang-ancang jelas, satu ayunan, tanpa gaya berlebih. The Fog larut jadi kabut; faksi lain punya cara menghilang sendiri |
 | 2026-12-29 | Semua senjata pemain | "masi sangat clunky dan berat", "lebih cepat dan swingnya ga lebar", "senjata juga jangan aoe", "ada yang kepanjangan jadi memungkinkan untuk wide sweep dan itu agak jelek" | Ayunan ±90° berhenti di depan badan, jeda pendek, satu sasaran, senjata dipendekkan ([[Combat_Feel_Rules]] 2.14). Kartu gerak Cutlass & Flintlock disetujui |
+| 2026-12-29 | Cutlass, combo `v1` | "kepalanya jangan terlalu banyak bergerak dan torsonya juga. Intinya gitu kalau mau buat animasi" | Diukur: kepala menoleh 52–70°, dada 69–91° per pukulan. Dibuat ulang: kepala 8°, dada 26–35°. Berlaku untuk **semua** animasi ([[Combat_Feel_Rules]] 2.13b). Penyebab lolos: gerak kepala & torso tidak pernah diukur |
 
 **Versi yang dikirim**
 | Aset | Versi | Status |

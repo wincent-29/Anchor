@@ -22,7 +22,7 @@ def heave(t, v, T=3.2):   # senjata berat di bahu: napas lebih dalam, beban berp
 TWIST = dict(CaptainsGreatsword=-20)   # pinggul ikut menyerong saat jalan & sprint (derajat); sisanya dari pinggang
 def stroll(tool, kind='walk'):
     def f(t, v):
-        T = gait_of(kind).T; v['wst'] = v['wst'] * 0 if tool in SWUNG else v['wst']; c, s = gait(t, v, kind, sway=dict(DualDagger=1, Bare=1, Cutlass=1, Blunderbuss=.45, CaptainsGreatsword=.5).get(tool, .6))
+        T = gait_of(kind).T; v['wst'] = v['wst'] * 0 if tool in SWUNG else v['wst']; c, s = gait(t, v, kind, sway=dict(DualDagger=1, Bare=1, Cutlass=.5, Blunderbuss=.45, CaptainsGreatsword=.5).get(tool, .6))
         if tool in TWIST: h = TWIST[tool]; v['hip'] = v['hip'] + np.array([0, h, 0]); v['fk']['aim'] = v['fk'].get('aim', 0) - h; v['wst'] = v['wst'] + np.array([0, sum(IDLE[tool][k][1] for k in ('hip', 'wst')) - h - IDLE[tool]['wst'][1], 0])   # dada tetap menyerong seperti saat diam, kaki tetap melangkah lurus
         lag = np.cos(2 * np.pi * (t / T - .1)); fall = -np.cos(4 * np.pi * (t / T - .2))
         # fase 0 = kaki kanan di depan, jadi tangan kiri di depan

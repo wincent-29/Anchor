@@ -32,16 +32,16 @@ end
 
 return {
 	Idle = "rbxassetid://107286357587771",
-	Walk = "rbxassetid://134695670056364",
-	Sprint = "rbxassetid://115527733320716",
+	Walk = "rbxassetid://124834474295706",
+	Sprint = "rbxassetid://107697124837485",
 	Air = "rbxassetid://109854500689209",
 	Combo = { "Slash1", "Slash2", "Slash3" },
 	ComboReset = 0.1,
 
 	Moves = {
-		Slash1 = slash("rbxassetid://135669515299557", 0.75, 0.2),
-		Slash2 = slash("rbxassetid://127199082165094", 0.75, 0.2),
-		Slash3 = slash("rbxassetid://125526870122452", 0.8, 0.4),
+		Slash1 = slash("rbxassetid://72014733802506", 0.75, 0.2),
+		Slash2 = slash("rbxassetid://116584614220114", 0.75, 0.2),
+		Slash3 = slash("rbxassetid://119768465768519", 0.8, 0.4),
 	},
 
 	Effects = {

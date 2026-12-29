@@ -166,6 +166,15 @@ Acuan: [[Ref_Locomotion_and_Attack_Steps]]. Berlaku untuk tangan kosong dan semu
 - **Batas lepas ±0,5 stud** *(AI)*, supaya tidak terlihat copot.
 - Diukur `pose_check.py`. Wajib untuk senjata ber-`led` di `weapons.py`; senjata lama baru ditandai LIHAT sampai gilirannya dibuat ulang.
 
+### 2.13b Kepala & torso tenang (wajib untuk SEMUA animasi, keputusan user 2026-12-29)
+> *"kepalanya jangan terlalu banyak bergerak dan torsonya juga. Intinya gitu kalau mau buat animasi"*.
+
+- **Kepala menatap depan**, menoleh / miring paling banyak 12° *(AI)* sepanjang klip. Jangan memutar kepala melawan dada.
+- **Torso berputar bolak-balik paling banyak 45°**, condong ≤ 10° untuk pukulan biasa *(AI)*. Ayunan dibawa **lengan & bahu yang lepas**, bukan puntiran badan.
+- Badan tetap mulai lebih dulu (2.13), tetapi tipis: contoh Cutlass pinggul ±8°, dada ±13°.
+- Jalan & sprint: ayunan dada separuh dari klip dasarnya (`sway=.5` di `tool_clips.py`).
+- Diukur `stage/motion_check.py` (baris "kepala" & "torso"). Klip lama dibetulkan saat gilirannya dibuat ulang.
+
 ### 2.14 Serangan biasa: cepat, sempit, satu sasaran (wajib, keputusan user 2026-12-29)
 > *"animasi senjata kita saat ini masi sangat clunky dan berat, aku perlu animasinya lebih cepat dan swingnya ga lebar"* ... *"kalo bisa cuman single target aja biar player gabisa hit and run"*. Riset: [[Ref_Roblox_Fast_Melee]].
 

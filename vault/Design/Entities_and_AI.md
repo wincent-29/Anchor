@@ -150,10 +150,12 @@ Pemicu dan angkanya dari user; angka kekuatan *(AI)*. Semua di `Config.Aggressiv
 > Acuan: dua video ksatria AI ala Deepwoken (TikTok @qspfx). Videonya, lembar frame, dan ukurannya: [[Ref_AI_Knight_Combat]] (**wajib dilihat sebelum menulis kodenya**). Cara hitung: [[Dynamic_Algorithms]] 4.23.
 
 **Keputusan user:**
-- AI tidak boleh hanya mendekat lalu menyerang pemain terdekat. Mereka bergiliran, mundur sedikit supaya temannya menggantikan, dan membagi sasaran, baik saat mengeroyok satu orang maupun saat team fight.
+- AI tidak boleh hanya mendekat lalu menyerang pemain terdekat. Mereka mengepung, mundur sedikit supaya temannya menggantikan, dan membagi sasaran, baik saat mengeroyok satu orang maupun saat team fight.
 - Berlaku untuk **kedua pihak**: musuh, Ship Crew AI, dan guard Fortress. Semuanya memakai taktik penuh, termasuk Skeleton.
 - Mundur dipicu **tekanan tersembunyi**: naik saat kena pukul, turun saat istirahat. Tanpa bar dan tanpa tombol baru.
-- Musuh jarak dekat yang boleh menyerang **satu** pemain bersamaan: Easy **1**, Medium **2**, Hard **3**, Extreme **4**.
+- **Revisi user 2026-12-29:** langsung mengepung dari **3 arah** di semua mode (Hard & Extreme 4), **tanpa giliran**: tiap penyerang memukul menurut cooldown-nya sendiri. Giliran terasa buatan.
+- Saat pemain fokus memukul satu musuh, musuh lain menyerang dari **blindspot** supaya yang dipukuli sempat mundur.
+- Yang menunggu selalu berjalan mengitari, **acak per individu** (maju, mundur, cepat, lambat), jangan rapi seperti tarian.
 - **Tidak ada peran komandan.** Kapten tetap musuh kuat biasa; koordinasi berjalan tanpa pemimpin.
 
 **Yang diambil dari video:** yang tertekan mundur sambil minta ganti; temannya masuk menggantikan; bila pemain mengejar yang mundur, temannya memotong jalan; yang sudah pulih kembali bertarung. **Tidak diambil:** posture bar, tangkisan, dan perintah kapten.
@@ -162,14 +164,14 @@ Pemicu dan angkanya dari user; angka kekuatan *(AI)*. Semua di `Config.Aggressiv
 
 | Peran | Yang dilakukan | Yang dilihat pemain |
 | :--- | :--- | :--- |
-| `Front` | Menyerang 2–3 kali, lalu memberi giliran | Lawan utama |
-| `Circle` | Mengitari pada jarak 11–15 stud, menyebar, dan mencari sisi kosong | Musuh mengepung, belum menyerang |
+| `Front` | Menyerang dari sisinya sendiri menurut cooldown-nya | Lawan utama, dari 3 arah |
+| `Circle` | Berkeliaran acak pada jarak 8,5–16,5 stud, cenderung ke sisi kosong | Musuh mengepung, belum menyerang |
 | `Recover` | Mundur ke belakang temannya sampai tenang | Kesempatan mengejar |
 | `Cover` | Berdiri di antara pengejar dan teman yang mundur, atau di depan yang me-revive | Jalan pengejaran tertutup |
 | `Ranged` | Menjaga jarak, bergeser bila temannya menghalangi garis tembak | Penembak di belakang |
 
 **Situasi *(AI)*:**
-- **Mengeroyok satu orang:** giliran berikutnya diutamakan untuk yang berada di sisi berlawanan, jadi pemain terjepit dari dua arah, bukan ditumpuk dari satu arah.
+- **Mengeroyok satu orang:** tempat di depan berikutnya diutamakan untuk yang berada di sisi berlawanan, jadi pemain terjepit dari dua arah, bukan ditumpuk dari satu arah.
 - **Team fight:** setiap pemain mendapat lawan dulu, baru sisanya menekan yang terpisah dari temannya. Satu pemain tidak dikerumuni selama temannya dibiarkan bebas.
 - **Tinggal satu:** ia menyerang 2 kali, mundur selangkah, lalu menyerang lagi. Ia tidak kabur terus.
 

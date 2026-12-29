@@ -559,8 +559,8 @@ Normal  → kembali seperti biasa
   - **Celah yang ikut tertutup:** Aggressive Wave hanya datang bila semua pemain dekat kapal. Tanpa aturan ini, satu pemain yang diam di pulau menahan undian terus.
 
 ### 4.23 AI Combat Berkelompok (C23)
-- **Desain:** [[Entities_and_AI]] 3.1. Keputusan user: bergiliran, tekanan tersembunyi, batas penyerang 1 / 2 / 3 / 4, berlaku untuk musuh, Crew AI, dan guard, tanpa komandan.
-- **Sudah jalan (2026-12-29).** State dipilih dengan **skor** (permintaan user). Angka di `SquadConfig` *(AI)*, kecuali batas penyerang per mode; bila berbeda dengan bagian ini, Config yang benar.
+- **Desain:** [[Entities_and_AI]] 3.1. Keputusan user: tekanan tersembunyi, **mengepung dari 3 arah & memukul paralel tanpa giliran** (revisi 2026-12-29, menggantikan giliran dan batas 1 / 2 / 3 / 4), berlaku untuk musuh, Crew AI, dan guard, tanpa komandan.
+- **Sudah jalan (2026-12-29).** State dipilih dengan **skor** (permintaan user). Angka di `SquadConfig` *(AI)*; bila berbeda dengan bagian ini, Config yang benar.
 
 **Skor state** (tertinggi menang; tekanan, menunggu, sudut = 0–1):
 ```text
@@ -570,7 +570,7 @@ Recover = 90 × tekanan²      (maks 5 dtk, paling sering tiap 8 dtk)
 Cover   = 80                 (hanya yang ditugasi menutup)
 +8 untuk state yang sedang berjalan
 ```
-Batas keras yang tidak bisa dikalahkan skor: izin menyerang, paling banyak separuh kelompok mundur, yang sendirian tidak mundur, dan selalu ada satu yang maju. Pemegang izin hanya melepasnya untuk mundur atau karena gilirannya habis.
+Batas keras yang tidak bisa dikalahkan skor: jumlah penyerang, paling banyak separuh kelompok mundur, yang sendirian tidak mundur, dan selalu ada satu yang maju. Penyerang hanya melepas tempatnya untuk mundur, karena tidak bisa menjangkau, atau setelah lama sekali. Yang baru ditolong sergapan teman mendapat +25 `Recover`.
 
 **Kelompok** = semua AI satu pihak yang mengincar sasaran yang sama. Otak kelompok berjalan tiap 0,15 dtk (musuh) / 0,25 dtk (tim kita) dan hanya memberi **peran + titik tujuan + izin menyerang**; gerak dan pukulan tetap dikerjakan otak masing-masing.
 
@@ -592,26 +592,20 @@ skor = jarak
 ```
 Setiap sasaran yang terjangkau mendapat minimal 1 lawan sebelum ada yang mendapat lawan kedua. Yang sudah tumbang tidak diincar.
 
-**3. Izin menyerang** (per sasaran). Hanya pemegang izin (`Front`) yang boleh memukul.
-
-| Mode | Izin jarak dekat (user) | Izin jarak jauh | Jeda antar serangan ke satu pemain |
-| :--- | :---: | :---: | :---: |
-| Easy | 1 | 1 | 1,0 dtk |
-| Medium | 2 | 1 | 0,8 dtk |
-| Hard | 3 | 2 | 0,6 dtk |
-| Extreme | 4 | 2 | 0,45 dtk |
-
-- Izin lepas bila: sudah 2–3 serangan (diacak), tekanan ≥ 70, sudah dipegang 5 detik, atau 2,5 detik tidak bisa menjangkau sasaran.
-- Penerima berikutnya = nilai tertinggi dari `lama menunggu + sudut dari penyerang lain ÷ 45° − tekanan ÷ 25`. Suku sudut inilah yang membuat jepitan.
-- Penggantinya maju **bersamaan** dengan yang mundur, jadi tekanan ke pemain tidak putus. Bila tidak ada pengganti, AI itu mundur selangkah 1,5 detik lalu mengambil izinnya lagi.
-- **Kira-kira hasilnya** (hitungan, belum diuji): Skeleton 12 damage memukul tiap ±1,85 detik. Pemain 100 HP yang diam saja tumbang dalam ±15 / 8 / 5 / 4 detik di Easy / Medium / Hard / Extreme, berapa pun jumlah musuhnya. Sekarang, 6 Skeleton menumpuk = ±3 detik.
+**3. Garis depan** (per sasaran): Easy & Medium **3** penyerang, Hard & Extreme **4**.
+- **Tidak ada giliran (user 2026-12-29):** tiap penyerang memukul begitu cooldown-nya sendiri habis, tanpa melihat penyerang lain, jadi 2–3 pukulan bisa bersamaan. Cooldown = `AttackCooldown` × pengali mode (1,35 / 1,15 / 1 / 0,85) × acak 70–130%.
+- Tempat di depan lepas bila: mundur, mati, 5 dtk tidak bisa menjangkau, atau sudah 14–26 dtk. Penggantinya = skor `Attack` tertinggi.
+- **Blindspot (user 2026-12-29):** sasaran memukul satu AI → penyerang di luar pandangannya langsung masuk (paling sering tiap 2,5 dtk), dan yang dipukuli lebih mudah mundur. Angka: `Ambush`.
+- Pemain 100 HP yang diam dikepung 6 Skeleton di Easy tumbang ±6,6 dtk sejak pukulan pertama (terukur).
 
 **4. Posisi:**
-- `Circle`: titik di lingkaran 11–15 stud mengelilingi sasaran, dibagi rata menurut sudut. Tiap AI mengambil titik terdekatnya, jadi tidak saling menyilang. Sesekali maju 2 stud lalu mundur lagi (gertakan).
-- `Recover`: 18–22 stud dari sasaran, di belakang teman terdekat. Bila mentok (tepi pulau, dinding, batas *leash*), bergeser ke samping.
-- `Cover`: aktif bila pengejar < 10 stud dari yang mundur. AI `Circle` terdekat berdiri di antara keduanya dan **mewarisi izin** yang mundur, jadi batas penyerang tidak terlampaui.
-- `Ranged`: menjaga 25–35 stud; bergeser bila temannya di garis tembak.
-- Semua titik dicek ke tanah dulu, dan sesama AI saling menjauh bila < 4 stud.
+- `Attack`: sisi dibagi rata (3 orang = ±120°). Yang belum di sisinya memutar dulu di jarak 8 stud. Sesudah memukul, ia bergeser acak (±25°, 0,65–1,4 × jangkauan) sampai cooldown hampir habis.
+- `Circle`: **acak per individu (user 2026-12-29: jangan seperti tarian).** Tiap 1,1–3,4 dtk jarak (8,5–16,5 stud), kecepatan (26–68%), dan arahnya diacak ulang. Koordinasinya hanya: 65% memilih sisi yang lebih kosong, tidak melangkah ke tempat temannya, dan berbalik bila terhalang. Sasaran di atas tebing: tetap berkeliaran di lantainya sendiri.
+- `Recover`: 20 stud dari sasaran, di belakang teman terdekat. Bila mentok (tepi pulau, dinding, batas *leash*), bergeser ke samping.
+- `Cover`: aktif bila pengejar < 10 stud dari yang mundur. AI terdekat berdiri di antara keduanya; yang sudah menutup didahulukan supaya tidak bertukar tugas tiap saat.
+- `Ranged`: rencana, menunggu musuh bisa menembak.
+- Semua titik dicek ke tanah dulu.
+- **Kaki tidak meluncur:** pinggul berputar ke arah jalan, dada & kepala diputar balik ke lawan (`Client/Enemies/LegTwist`).
 
 **5. Tim kita:**
 - Batas 2 penyerang per musuh. Pemain yang memukul musuh itu dalam 3 detik terakhir memakai 1 tempat.
@@ -620,16 +614,16 @@ Setiap sasaran yang terjangkau mendapat minimal 1 lawan sebelum ada yang mendapa
 - Guard: hive mind (4.8) menentukan **siapa** yang bertarung, bagian ini menentukan **caranya**.
 
 **6. Pengecualian:**
-- Memukul gerbang tidak butuh izin, tetapi paling banyak 4 musuh per gerbang; sisanya menunggu di lingkaran atau mencari gerbang lain.
+- Memukul gerbang tidak butuh tempat di depan, tetapi paling banyak 4 musuh per gerbang; sisanya menunggu di lingkaran atau mencari gerbang lain.
 - Mundur tidak dipakai bila anggota yang masih bertarung hanya 1, dan paling banyak separuh kelompok (dibulatkan ke bawah) mundur bersamaan.
 
 **Acuan:** desain di atas tetap (ditegaskan user 2026-12-22). Video [[Ref_AI_Knight_Combat]] hanya dilihat untuk rasa gerak & efeknya, bukan untuk mengubah aturan atau angkanya.
 
-**Kode:** `game/Server/Squad/`: `Score`, `Targeting`, `Formation` (hitungan murni), `Footing` (tempat aman: lantai setinggi kaki, tidak terhalang), `Facing` (menghadap sasaran sambil bergeser), `init` (giliran & state), `Team` (satu otak untuk Crew AI + guard). Dipakai `Enemies/LandBrain` (`sense` → `squad:Step` → `think`) dan `CrewAi/Duel` (Crew AI & guard).
+**Kode:** `game/Server/Squad/`: `Score`, `Targeting`, `Formation` (hitungan murni), `Footing` (tempat aman: lantai setinggi kaki, tidak terhalang), `Facing` (menghadap sasaran sambil bergeser), `init` (garis depan & state), `Team` (satu otak untuk Crew AI + guard). Dipakai `Enemies/LandBrain` (`sense` → `squad:Step` → `think`) dan `CrewAi/Duel` (Crew AI & guard).
 
-**Beda dari rancangan:** gerbang belum dibatasi 4 pemukul; "satu penyerang dari belakang" diganti jeda 2 dtk antar pukulan belakang; giliran tim kita 3–5 ayunan (Cutlass cepat); peran `Ranged` menunggu musuh bisa menembak; sesama AI yang tertumpuk hanya dicegah lewat jarak antar tempat berdiri (6 stud).
+**Beda dari rancangan:** gerbang belum dibatasi 4 pemukul; peran `Ranged` menunggu musuh bisa menembak.
 
-**Lolos bila:** 1 lawan 6 tidak pernah melewati batas izin; yang tertekan benar-benar diganti; 2 pemain lawan 6 terbagi ke keduanya; tidak ada AI yang jatuh ke laut saat mundur; server tetap ringan dengan 38 musuh ([[World_and_Enemies]] 2).
+**Lolos bila:** 1 lawan 6 tidak pernah melewati batas penyerang; yang tertekan benar-benar diganti; 2 pemain lawan 6 terbagi ke keduanya; tidak ada AI yang jatuh ke laut saat mundur; server tetap ringan dengan 38 musuh ([[World_and_Enemies]] 2).
 
 ### 4.24 Pertempuran Havenbrook & Kapal Sekutu (C24)
 - **Rumus & angka (sumber tunggal):** [[Distress_Signal]] 3. Isinya: darah tembok → jumlah warga → jumlah guard (3.1), Raiders penjebol tembok & bala bantuan per kapal (3.2), jumlah & sasaran armada (3.3), otak kapal sekutu (3.4).

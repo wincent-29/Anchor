@@ -126,7 +126,9 @@
 | **Langkah side quest untuk tombol DEV** | `ctx:OnSkip(fungsi(player) -> boolean)`; wajib didaftarkan tiap side quest baru |
 | Memasang / mengulang / melewati quest | `IslandQuestService:Install / Restart / Skip` |
 | Guard yang sudah diajak (berjaga, bertarung, tumbang) | `FortGuardService` (catatan `ReplicatedStorage.FortGuards`) |
-| **AI bertarung bersama** (sasaran, giliran, mundur, menutup teman) | musuh: `Squad.new(side)`; tim kita: `Squad/Team.submit(nama, entries, wards)` + `CrewAi/Duel.step(fighter, musuh)`. Bobot: `SquadConfig` |
+| **AI bertarung bersama** (sasaran, kepungan, mundur, menutup teman) | musuh: `Squad.new(side)`; tim kita: `Squad/Team.submit(nama, entries, wards)` + `CrewAi/Duel.step(fighter, musuh)`. Bobot: `SquadConfig` |
+| Kaki model R15 mengikuti arah jalan saat badannya menghadap lawan | `Client/Enemies/LegTwist.aim` |
+| Kru AI bisa berdiri di daratan uji di luar peta | `CrewAi/Places.addTestGround(ground)` |
 | NPC menghadap sasaran sambil berjalan ke arah lain | `Squad/Facing.toward` / `.release` |
 | Tempat berdiri yang aman di sekitar NPC | `Squad/Footing.check(entry, titik)` |
 | Tumbang, revive, regen untuk NPC tim kita | `CrewAi/Vitals` dengan `Rules` sendiri; badan greybox di darat: `CrewAi/Body.newOnLand` |

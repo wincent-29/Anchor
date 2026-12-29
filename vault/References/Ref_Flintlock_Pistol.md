@@ -17,10 +17,13 @@
 ![[Flintlock_MarqueOfWar_Reload.jpg]]
 **Deskripsi gambar:** prajurit bertopi segitiga. Atas: menembak dari belakang, asap di kanan. Bawah: mengisi pistol di depan perut, lengan kirinya menutupi muka.
 
+![[ref_flintlock_stance.png]]
+**Deskripsi gambar** (kiriman user, stance tembak; hanya ada di PC user, tidak di-commit): prajurit bermantel membidik pistol dengan tangan kanan lurus setinggi mata. Badannya menyamping dengan bahu kanan di depan, kepala melihat sepanjang lengan, kedua kaki terbuka lebar. Tangan kirinya memegang gada; di game kita tangan kiri kosong dan santai, badan lebih menyamping.
+
 ## 2. Kartu Gerak Flintlock (disetujui user 2026-12-29)
 | Gerak | Arah | Harus terbaca |
 |---|---|---|
-| Tembak | lengan kanan lurus ke sasaran | "Menembak ke depan dengan satu tangan" |
+| Tembak | badan menyamping (±60°), bahu kanan & lengan lurus ke sasaran, tangan kiri santai (revisi user 2026-12-29) | "Membidik menyamping seperti duelis, satu tangan" |
 | Sentak | pistol terpental ke atas, badan hampir diam | "Pistolnya baru saja meletus" |
 | Isi ulang | pistol miring di depan dada, tangan kiri ke moncong | "Sedang mengisi pistol" |
 

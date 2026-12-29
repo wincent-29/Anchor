@@ -1,10 +1,10 @@
 --!strict
--- Badan kru AI: model greybox dan cara bergeraknya. Tidak mengambil keputusan; aksi memakainya lewat Crew.travel.
+-- Badan kru AI & guard Fortress: model greybox dan cara bergeraknya. Tidak mengambil keputusan; aksi memakainya lewat Crew.travel.
 -- Tiga cara bergerak (Body.Mode):
 --   "Ship"    = dilas ke Hull dan digeser di atas petak Deck, jadi tidak tertinggal atau jatuh saat kapal bergerak.
 --   "Land"    = Humanoid biasa (PathfindingService, lompat & pindah bila macet).
 --   "Transit" = menyeberang kapal <-> darat dengan lompatan melengkung.
--- Kontrak: Workspace.World.CrewAi > Model "<Id>" (Tag "CrewAi"; Part HumanoidRootPart, Body, Head; Humanoid).
+-- Kontrak: Workspace.World.<Tag> > Model "<Id>" (Tag "CrewAi" atau "FortGuard"; Part HumanoidRootPart, Body, Head; Humanoid).
 
 local CollectionService = game:GetService("CollectionService")
 local PathfindingService = game:GetService("PathfindingService")
@@ -60,12 +60,12 @@ Body.Tag = TAG
 
 local flat = Flat.vector
 
-function Body.folder(): Folder
+function Body.folder(tag: string): Folder
 	local world = EnemyFactory.folder().Parent :: Instance
-	local folder = world:FindFirstChild(TAG)
+	local folder = world:FindFirstChild(tag)
 	if not folder then
 		folder = Instance.new("Folder");
-		(folder :: Folder).Name = TAG;
+		(folder :: Folder).Name = tag;
 		(folder :: Folder).Parent = world
 	end
 	return folder :: Folder
@@ -89,7 +89,7 @@ local function attach(model: Model, root: BasePart, name: string, size: Vector3,
 	part.Parent = model
 end
 
-local function build(id: string, color: Color3): (Model, BasePart, Humanoid)
+local function build(id: string, color: Color3, tag: string): (Model, BasePart, Humanoid)
 	EnemyFactory.ensureCollisionGroups()
 	local model = Instance.new("Model")
 	model.Name = id
@@ -119,7 +119,7 @@ local function build(id: string, color: Color3): (Model, BasePart, Humanoid)
 	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 	humanoid.HipHeight = BodyConfig.HipHeight
 	humanoid.Parent = model
-	CollectionService:AddTag(model, TAG)
+	CollectionService:AddTag(model, tag)
 	return model, root, humanoid
 end
 
@@ -199,13 +199,8 @@ function Body.placeOnLand(body: Body, ground: BasePart, point: Vector3)
 	end)
 end
 
--- Hasilnya sudah berdiri di dek; nil bila kapal belum siap.
-function Body.new(id: string, color: Color3, speed: number): Body?
-	local start = if Deck.hull() then Deck.random() else nil
-	if not start then
-		return nil
-	end
-	local model, root, humanoid = build(id, color)
+local function create(id: string, color: Color3, speed: number, tag: string): Body
+	local model, root, humanoid = build(id, color, tag)
 	local body: Body = {
 		Model = model,
 		Root = root,
@@ -213,7 +208,7 @@ function Body.new(id: string, color: Color3, speed: number): Body?
 		Mode = "Ship",
 		Speed = speed,
 		Weld = nil,
-		DeckPoint = start,
+		DeckPoint = Vector3.zero,
 		DeckGoal = nil,
 		DeckPath = {},
 		Facing = -Vector3.zAxis,
@@ -233,8 +228,25 @@ function Body.new(id: string, color: Color3, speed: number): Body?
 		Duration = 0,
 		Arrive = nil,
 	}
-	model.Parent = Body.folder()
+	model.Parent = Body.folder(tag)
+	return body
+end
+
+-- Kru AI: hasilnya sudah berdiri di dek; nil bila kapal belum siap.
+function Body.new(id: string, color: Color3, speed: number): Body?
+	local start = if Deck.hull() then Deck.random() else nil
+	if not start then
+		return nil
+	end
+	local body = create(id, color, speed, TAG)
 	Body.placeOnDeck(body, start)
+	return body
+end
+
+-- NPC yang tinggal di darat (guard). `tag` = tag Model sekaligus nama foldernya.
+function Body.newOnLand(id: string, color: Color3, speed: number, tag: string, ground: BasePart, point: Vector3): Body
+	local body = create(id, color, speed, tag)
+	Body.placeOnLand(body, ground, point)
 	return body
 end
 

@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local AICrewTypes = require(ReplicatedStorage.Shared.Config.AICrewConfig)
 local ToolsTypes = require(ReplicatedStorage.Shared.Config.ToolsConfig)
 local Body = require(script.Parent.Body)
+local Duel = require(script.Parent.Duel)
 local Strength = require(script.Parent.Strength)
 
 export type Order = "Follow" | "Guard" | "Loot" | "Return"
@@ -30,7 +31,8 @@ export type Crew = {
 	Haul: { [string]: number }, -- bagian Bag yang berasal dari loot
 	BagSlots: number,
 	Action: string?, -- aksi Brain yang sedang berjalan
-	NextAttack: number,
+	Fighter: Duel.Fighter,
+	Rules: VitalRules,
 	CombatAt: number, -- os.clock terakhir menyerang atau terkena serangan
 	-- Pekerjaan berdurasi (menolong, menambal, membuka container); `Key` menandai sasarannya.
 	Work: { Key: any, EndsAt: number }?,
@@ -38,6 +40,26 @@ export type Crew = {
 	RoamAt: number,
 	AttendSince: number?, -- sejak kapan pemain berdiri di dekatnya (DeckWork)
 	SaidAt: { [string]: number },
+}
+
+-- Aturan HP yang dipakai Vitals.
+export type VitalRules = {
+	MaxHealth: number,
+	Life: any, -- AICrewConfig.Life atau FortGuardsConfig.Life
+	Say: (key: string, cooldown: number?) -> (),
+	Leave: () -> (), -- waktu tumbang habis: badan hilang sampai muncul lagi
+	Return: (() -> ())?,
+}
+
+-- Yang bisa tumbang dan ditolong: kru AI dan guard.
+export type Patient = {
+	DisplayName: string,
+	Body: Body.Body,
+	Status: Configuration,
+	Health: number,
+	State: string?,
+	CombatAt: number,
+	Rules: VitalRules,
 }
 
 -- Teman yang tumbang. `Key` = Player atau Crew.
@@ -54,7 +76,8 @@ export type DownedTarget = {
 }
 
 export type View = {
-	Enemy: Model?, -- musuh terdekat yang boleh dilawan
+	Enemy: Model?, -- lawan pilihan otak kelompok; sebelum itu musuh terdekat yang boleh dilawan
+	Enemies: { Model }, -- semua yang boleh dilawan
 	EnemyDistance: number,
 	Downed: DownedTarget?,
 	LeaderPosition: Vector3?,

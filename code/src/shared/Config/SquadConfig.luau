@@ -4,6 +4,8 @@
 -- Ingin musuh lebih agresif: naikkan Score.Attack. Lebih sering mundur: naikkan Score.Recover.
 -- Angka *(AI)*, kecuali Attackers per mode (keputusan user).
 
+export type Side = { Attackers: number, StrikeGap: number, MinSwings: number, MaxSwings: number }
+
 return {
 	-- Skor tiap state. Tekanan, lama menunggu, dan sudut bernilai 0..1.
 	Score = {
@@ -23,20 +25,20 @@ return {
 		CalmPerSecond = 0.2,
 	},
 
-	-- Musuh yang boleh menyerang satu sasaran bersamaan, dan jeda antar pukulan yang mendarat padanya (dtk).
+	-- Per mode: musuh yang boleh menyerang satu sasaran bersamaan, jeda antar pukulan yang mendarat padanya (dtk), dan
+	-- banyaknya ayunan dalam satu giliran.
 	Modes = {
-		Easy = { Attackers = 1, StrikeGap = 1 },
-		Medium = { Attackers = 2, StrikeGap = 0.8 },
-		Hard = { Attackers = 3, StrikeGap = 0.6 },
-		Extreme = { Attackers = 4, StrikeGap = 0.45 },
-	} :: { [string]: { Attackers: number, StrikeGap: number } },
+		Easy = { Attackers = 1, StrikeGap = 1, MinSwings = 2, MaxSwings = 3 },
+		Medium = { Attackers = 2, StrikeGap = 0.8, MinSwings = 2, MaxSwings = 3 },
+		Hard = { Attackers = 3, StrikeGap = 0.6, MinSwings = 2, MaxSwings = 3 },
+		Extreme = { Attackers = 4, StrikeGap = 0.45, MinSwings = 2, MaxSwings = 3 },
+	} :: { [string]: Side },
 	-- Tim kita per musuh. Pemain yang baru memukul musuh itu ikut dihitung.
-	Team = { Attackers = 2, StrikeGap = 0.3, PlayerHitSeconds = 3 },
+	-- Pukulannya cepat (Cutlass), jadi satu giliran berisi lebih banyak ayunan.
+	Team = { Attackers = 2, StrikeGap = 0.3, MinSwings = 3, MaxSwings = 5, PlayerHitSeconds = 3 },
 
 	-- Giliran menyerang.
 	Turn = {
-		MinSwings = 2,
-		MaxSwings = 3,
 		HoldSeconds = 7, -- paling lama satu giliran
 		ReachSeconds = 2.5, -- tidak bisa menjangkau sasaran selama ini = giliran lepas
 		RestSeconds = 1.5, -- jeda sebelum boleh mengambil giliran lagi

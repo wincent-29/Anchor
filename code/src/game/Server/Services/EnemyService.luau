@@ -54,7 +54,7 @@ local random = Random.new()
 local enemies: { [Model]: LandBrain.Enemy } = {}
 local pending: { Pending } = {}
 local accumulator = 0
-local squad = Squad.new(Config.Squad.Modes.Easy.StrikeGap)
+local squad = Squad.new(Config.Squad.Modes.Easy)
 
 local function groundOf(island: Model): BasePart?
 	local ground = island.PrimaryPart or island:FindFirstChild("Ground")
@@ -291,7 +291,7 @@ end
 -- Melihat sekeliling, lalu otak kelompok membagi sasaran & peran.
 local function coordinate(active: { LandBrain.Enemy }, list: { LandBrain.Candidate }, now: number)
 	local mode = Config.Squad.Modes[GameSessionService:GetMode() or "Easy"] or Config.Squad.Modes.Easy
-	squad:SetStrikeGap(mode.StrikeGap)
+	squad:SetSide(mode)
 	local foes: { [Instance]: Squad.Foe } = {}
 	for _, candidate in list do
 		if not candidate.Bait then

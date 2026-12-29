@@ -36,7 +36,21 @@ local function nearestEnemy(enemies: { Enemy }, position: Vector3, leash: Vector
 	return best, bestDistance
 end
 
-function Perception.scan(crews: { Types.Crew }): Scene
+-- Musuh yang boleh dilawan dari `position`, dalam batas `leash`.
+local function reachable(enemies: { Enemy }, position: Vector3, leash: Vector3): { Model }
+	local list: { Model } = {}
+	for _, enemy in enemies do
+		if
+			(enemy.Position - position).Magnitude <= CrewConfig.Brain.FightRange
+			and (enemy.Position - leash).Magnitude <= CrewConfig.LeashRange
+		then
+			table.insert(list, enemy.Model)
+		end
+	end
+	return list
+end
+
+function Perception.scan(): Scene
 	local enemies: { Enemy } = {}
 	for _, model in CombatService:GetModels("Enemy") do
 		if CombatService:IsKind(model, "Land") then
@@ -74,24 +88,22 @@ function Perception.scan(crews: { Types.Crew }): Scene
 			})
 		end
 	end
-	for _, other in crews do
-		if other.State == "Downed" then
-			add({
-				Key = other,
-				Position = other.Body.Root.Position,
-				SecondsLeft = Vitals.secondsLeft(other),
-				IsPlayer = false,
-				StartHelp = function(helper: Types.Crew)
-					return Vitals.startHelp(other, helper)
-				end,
-				StopHelp = function(helper: Types.Crew)
-					Vitals.stopHelp(other, helper)
-				end,
-				Finish = function()
-					Vitals.revive(other)
-				end,
-			})
-		end
+	for _, other in Vitals.downed() do
+		add({
+			Key = other,
+			Position = other.Body.Root.Position,
+			SecondsLeft = Vitals.secondsLeft(other),
+			IsPlayer = false,
+			StartHelp = function(helper: Types.Crew)
+				return Vitals.startHelp(other, helper)
+			end,
+			StopHelp = function(helper: Types.Crew)
+				Vitals.stopHelp(other, helper)
+			end,
+			Finish = function()
+				Vitals.revive(other)
+			end,
+		})
 	end
 	return { Enemies = enemies, Downed = downed }
 end
@@ -158,6 +170,7 @@ function Perception.view(crew: Types.Crew, scene: Scene): (Types.View, Brain.Sit
 	local target = pickDowned(crew, scene.Downed)
 	return {
 		Enemy = enemy,
+		Enemies = if body.Mode == "Land" then reachable(scene.Enemies, position, leash) else {},
 		EnemyDistance = enemyDistance,
 		Downed = target,
 		LeaderPosition = leader,

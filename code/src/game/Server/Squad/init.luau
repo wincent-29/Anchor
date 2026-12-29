@@ -1,7 +1,7 @@
 --!strict
 -- Otak kelompok: memberi tiap AI sasaran, state dengan skor tertinggi, giliran menyerang, dan tempat berdiri.
 -- Gerak & pukulannya tetap dikerjakan pemilik AI (LandBrain, CrewAi/Duel). Kelompok = semua yang mengincar sasaran sama.
---   local squad = Squad.new(strikeGap)
+--   local squad = Squad.new(side)   -- Config.Squad.Modes.<mode> atau Config.Squad.Team
 --   tiap putaran: squad:Step(entries, now) lalu baca member.State / Target / Goal
 --   sebelum mengayun: squad:Strike(member, position, windup, now); setelah ayunan selesai: Squad.finished(member)
 --   kena pukul: Squad.hit(member, damage / HP maks, penyerang, now); tidak bertarung lagi: Squad.leave(member)
@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local SquadTypes = require(ReplicatedStorage.Shared.Config.SquadConfig)
 local Flat = require(ReplicatedStorage.Shared.Utils.Flat)
 
 local Footing = require(script.Footing)
@@ -38,7 +39,7 @@ type Front = { -- keadaan per sasaran
 	AskedAt: number,
 	Spin: number, -- arah bergeser: 1 atau -1
 }
-type SquadData = { StrikeGap: number, Fronts: { [Instance]: Front }, Time: number }
+type SquadData = { Side: SquadTypes.Side, Fronts: { [Instance]: Front }, Time: number }
 
 local random = Random.new()
 
@@ -62,7 +63,7 @@ function Squad.member(model: Model, say: ((key: string) -> ())?): Member
 		TokenAt = 0,
 		InReachAt = 0,
 		Swings = 0,
-		MaxSwings = Turn.MinSwings,
+		MaxSwings = 1,
 		Busy = false,
 		WaitSince = 0,
 		RestUntil = 0,
@@ -104,12 +105,12 @@ local function release(member: Member, now: number)
 	end
 end
 
-local function grant(member: Member, now: number)
+local function grant(member: Member, side: SquadTypes.Side, now: number)
 	member.Token = true
 	member.TokenAt = now
 	member.InReachAt = now
 	member.Swings = 0
-	member.MaxSwings = random:NextInteger(Turn.MinSwings, Turn.MaxSwings)
+	member.MaxSwings = random:NextInteger(side.MinSwings, side.MaxSwings)
 end
 
 function Squad.leave(member: Member)
@@ -122,6 +123,8 @@ function Squad.leave(member: Member)
 	member.Token = false
 	member.Busy = false
 	member.Pressure = 0
+	member.Key:SetAttribute("SquadState", nil)
+	member.Key:SetAttribute("SquadScores", nil)
 end
 
 function Squad.hit(member: Member, ratio: number, by: Instance?, now: number)
@@ -137,12 +140,12 @@ end
 
 -- ===== Kelompok =====
 
-function Squad.new(strikeGap: number): Squad
-	return setmetatable({ StrikeGap = strikeGap, Fronts = {}, Time = 0 } :: SquadData, Squad)
+function Squad.new(side: SquadTypes.Side): Squad
+	return setmetatable({ Side = side, Fronts = {}, Time = 0 } :: SquadData, Squad)
 end
 
-function Squad.SetStrikeGap(self: Squad, gap: number)
-	self.StrikeGap = gap
+function Squad.SetSide(self: Squad, side: SquadTypes.Side)
+	self.Side = side
 end
 
 local function frontOf(self: Squad, key: Instance): Front
@@ -174,7 +177,7 @@ function Squad.Strike(self: Squad, member: Member, position: Vector3, windup: nu
 		windup *= SquadConfig.Behind.WindupScale
 	end
 	local lands = now + windup
-	if lands - front.LandsAt < self.StrikeGap then
+	if lands - front.LandsAt < self.Side.StrikeGap then
 		return nil
 	end
 	if behind then
@@ -307,7 +310,7 @@ local function chooseStates(self: Squad, foe: Foe, group: { Entry }, wards: { Wa
 		local member = entry.Member
 		free -= 1
 		table.insert(attackers, Formation.bearing(foe.Position, entry.Position))
-		grant(member, now)
+		grant(member, self.Side, now)
 		if member.State == "Circle" then
 			setState(member, "Attack", now)
 		end
@@ -450,7 +453,10 @@ function Squad.Step(self: Squad, entries: { Entry }, now: number, wards: { Ward 
 	local config = SquadConfig
 	for _, entry in entries do
 		local member = entry.Member
-		member.Pressure = Score.calm(config, member.Pressure, now - member.HitAt, dt)
+		local since = now - member.HitAt
+		-- Baru bergabung: tekanan lamanya sudah turun selama ia tidak diatur.
+		local elapsed = if member.State == "Free" then since - config.Pressure.CalmDelay else dt
+		member.Pressure = Score.calm(config, member.Pressure, since, elapsed)
 	end
 
 	local before: { [Member]: Instance? } = {}

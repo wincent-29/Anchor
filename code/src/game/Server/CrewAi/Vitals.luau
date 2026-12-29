@@ -1,6 +1,7 @@
 --!strict
--- HP, tumbang, revive, dan muncul lagi untuk kru AI (padanan LifeService untuk pemain). Angka: AICrewConfig.Life.
--- Alur: HP habis -> "Downed" (pemain menahan H, atau AI lain menolong) -> bangkit, atau "Dead" -> muncul lagi di dek.
+-- HP, tumbang, revive, dan muncul lagi untuk NPC tim kita: kru AI dan guard (padanan LifeService untuk pemain).
+-- Angka & bedanya: Patient.Rules. Alur: HP habis -> "Downed" (ditolong pemain atau kru AI) -> bangkit, atau "Dead" ->
+-- muncul lagi.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -8,16 +9,9 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local Interaction = require(script.Parent.Parent.Interaction)
-local Bag = require(script.Parent.Bag)
 local Body = require(script.Parent.Body)
-local Crew = require(script.Parent.Crew)
-local Deck = require(script.Parent.Deck)
-local Strength = require(script.Parent.Strength)
 local Types = require(script.Parent.Types)
 
-local CrewConfig = Config.AICrew
-local LifeConfig = CrewConfig.Life
-local Stats = CrewConfig.Stats
 local ReviveConfig = Config.Life.Revive -- cara menolong sama dengan menolong pemain
 
 type Record = {
@@ -30,30 +24,30 @@ type Record = {
 
 local Vitals = {}
 
-local records: { [Types.Crew]: Record } = {}
+local records: { [Types.Patient]: Record } = {}
 
 local function now(): number
 	return Workspace:GetServerTimeNow()
 end
 
-local function recordOf(crew: Types.Crew): Record
-	local record = records[crew]
+local function recordOf(patient: Types.Patient): Record
+	local record = records[patient]
 	if not record then
 		record = { EndsAt = 0, Helper = nil, HelpUntil = 0, Prompt = nil, ProtectedUntil = 0 }
-		records[crew] = record
+		records[patient] = record
 	end
 	return record
 end
 
-local function setHealth(crew: Types.Crew, health: number)
-	crew.Health = health
-	crew.Status:SetAttribute("Health", math.ceil(health))
+local function setHealth(patient: Types.Patient, health: number)
+	patient.Health = health
+	patient.Status:SetAttribute("Health", math.ceil(health))
 end
 
-local function setState(crew: Types.Crew, state: string?, endsAt: number?)
-	crew.State = state
-	crew.Status:SetAttribute("StateEndsAt", endsAt)
-	crew.Status:SetAttribute("State", state)
+local function setState(patient: Types.Patient, state: string?, endsAt: number?)
+	patient.State = state
+	patient.Status:SetAttribute("StateEndsAt", endsAt)
+	patient.Status:SetAttribute("State", state)
 end
 
 local function removePrompt(record: Record)
@@ -64,29 +58,29 @@ local function removePrompt(record: Record)
 	record.Helper = nil
 end
 
-local function addPrompt(crew: Types.Crew, record: Record)
-	local prompt = Prompts.create(crew.Body.Root, {
+local function addPrompt(patient: Types.Patient, record: Record)
+	local prompt = Prompts.create(patient.Body.Root, {
 		Name = "RevivePrompt",
 		ActionText = "Revive",
-		ObjectText = crew.DisplayName,
+		ObjectText = patient.DisplayName,
 		HoldDuration = ReviveConfig.HoldDuration,
 		MaxActivationDistance = ReviveConfig.ActivationDistance,
 	})
 	local function canHelp(player: Player): boolean
-		return Interaction.canUse(player, crew.Body.Root.Position, ReviveConfig.ActivationDistance)
+		return Interaction.canUse(player, patient.Body.Root.Position, ReviveConfig.ActivationDistance)
 	end
 	prompt.PromptButtonHoldBegan:Connect(function(player)
 		if canHelp(player) then
 			record.Helper = nil -- pemain mengambil alih pertolongan AI
-			Vitals.startHelp(crew, player)
+			Vitals.startHelp(patient, player)
 		end
 	end)
 	prompt.PromptButtonHoldEnded:Connect(function(player)
-		Vitals.stopHelp(crew, player)
+		Vitals.stopHelp(patient, player)
 	end)
 	prompt.Triggered:Connect(function(player)
 		if canHelp(player) then
-			Vitals.revive(crew)
+			Vitals.revive(patient)
 		end
 	end)
 	record.Prompt = prompt
@@ -94,14 +88,14 @@ end
 
 -- ===== API =====
 
-function Vitals.secondsLeft(crew: Types.Crew): number
-	return math.max(recordOf(crew).EndsAt - now(), 0)
+function Vitals.secondsLeft(patient: Types.Patient): number
+	return math.max(recordOf(patient).EndsAt - now(), 0)
 end
 
 -- Selama ditolong, AI tidak mati walau waktunya habis.
-function Vitals.startHelp(crew: Types.Crew, helper: any): boolean
-	local record = recordOf(crew)
-	if crew.State ~= "Downed" or (record.Helper ~= nil and record.Helper ~= helper) then
+function Vitals.startHelp(patient: Types.Patient, helper: any): boolean
+	local record = recordOf(patient)
+	if patient.State ~= "Downed" or (record.Helper ~= nil and record.Helper ~= helper) then
 		return false
 	end
 	record.Helper = helper
@@ -109,90 +103,103 @@ function Vitals.startHelp(crew: Types.Crew, helper: any): boolean
 	return true
 end
 
-function Vitals.stopHelp(crew: Types.Crew, helper: any)
-	local record = recordOf(crew)
+function Vitals.stopHelp(patient: Types.Patient, helper: any)
+	local record = recordOf(patient)
 	if record.Helper == helper then
 		record.Helper = nil
 	end
 end
 
-function Vitals.revive(crew: Types.Crew)
-	if crew.State ~= "Downed" then
+function Vitals.revive(patient: Types.Patient)
+	if patient.State ~= "Downed" then
 		return
 	end
-	local record = recordOf(crew)
+	local record = recordOf(patient)
 	removePrompt(record)
-	record.ProtectedUntil = now() + LifeConfig.ProtectSeconds
-	setHealth(crew, Stats.MaxHealth * LifeConfig.ReviveHealthRatio)
-	setState(crew, nil, nil)
-	Body.setLook(crew.Body, "Normal")
-	Crew.say(crew, "Thanks")
+	record.ProtectedUntil = now() + patient.Rules.Life.ProtectSeconds
+	setHealth(patient, patient.Rules.MaxHealth * patient.Rules.Life.ReviveHealthRatio)
+	setState(patient, nil, nil)
+	Body.setLook(patient.Body, "Normal")
+	patient.Rules.Say("Thanks")
 end
 
 -- Pulihkan HP; false bila sudah penuh atau sedang tumbang.
-function Vitals.heal(crew: Types.Crew, amount: number): boolean
-	if crew.State or crew.Health >= Stats.MaxHealth then
+function Vitals.heal(patient: Types.Patient, amount: number): boolean
+	if patient.State or patient.Health >= patient.Rules.MaxHealth then
 		return false
 	end
-	setHealth(crew, math.min(crew.Health + amount, Stats.MaxHealth))
+	setHealth(patient, math.min(patient.Health + amount, patient.Rules.MaxHealth))
 	return true
 end
 
--- true bila AI tumbang karena serangan ini.
-function Vitals.damage(crew: Types.Crew, amount: number): boolean
-	local record = recordOf(crew)
-	if crew.State or amount <= 0 or now() < record.ProtectedUntil then
+-- true bila tumbang karena serangan ini.
+function Vitals.damage(patient: Types.Patient, amount: number): boolean
+	local record = recordOf(patient)
+	if patient.State or amount <= 0 or now() < record.ProtectedUntil then
 		return false
 	end
-	crew.CombatAt = os.clock()
-	setHealth(crew, math.max(crew.Health - amount, 0))
-	if crew.Health > 0 then
+	patient.CombatAt = os.clock()
+	setHealth(patient, math.max(patient.Health - amount, 0))
+	if patient.Health > 0 then
 		return false
 	end
-	Body.stop(crew.Body)
-	Body.setLook(crew.Body, "Downed")
-	record.EndsAt = now() + LifeConfig.DownedSeconds
-	setState(crew, "Downed", record.EndsAt)
-	addPrompt(crew, record)
-	Crew.say(crew, "Down")
+	Body.stop(patient.Body)
+	Body.setLook(patient.Body, "Downed")
+	record.EndsAt = now() + patient.Rules.Life.DownedSeconds
+	setState(patient, "Downed", record.EndsAt)
+	addPrompt(patient, record)
+	patient.Rules.Say("Down")
 	return true
 end
 
 -- Dipanggil tiap putaran: waktu tumbang, muncul lagi, dan pemulihan HP.
-function Vitals.step(crew: Types.Crew, dt: number)
-	local record = recordOf(crew)
+function Vitals.step(patient: Types.Patient, dt: number)
+	local record = recordOf(patient)
 	local time = now()
-	if crew.State == "Downed" then
+	if patient.State == "Downed" then
 		if record.Helper ~= nil and time >= record.HelpUntil then
 			record.Helper = nil
 		end
 		if time >= record.EndsAt and record.Helper == nil then
 			removePrompt(record)
-			Bag.empty(crew)
-			local spot = Deck.random()
-			if spot then
-				Body.placeOnDeck(crew.Body, spot)
-			end
-			Body.setLook(crew.Body, "Hidden")
-			record.EndsAt = time + LifeConfig.RespawnSeconds
-			setState(crew, "Dead", record.EndsAt)
+			patient.Rules.Leave()
+			Body.setLook(patient.Body, "Hidden")
+			record.EndsAt = time + patient.Rules.Life.RespawnSeconds
+			setState(patient, "Dead", record.EndsAt)
 		end
-	elseif crew.State == "Dead" then
+	elseif patient.State == "Dead" then
 		if time >= record.EndsAt then
-			setHealth(crew, Stats.MaxHealth)
-			setState(crew, nil, nil)
-			Body.setLook(crew.Body, "Normal")
+			setHealth(patient, patient.Rules.MaxHealth)
+			setState(patient, nil, nil)
+			Body.setLook(patient.Body, "Normal")
+			if patient.Rules.Return then
+				patient.Rules.Return()
+			end
 		end
-	elseif crew.Health < Stats.MaxHealth and os.clock() - crew.CombatAt >= LifeConfig.RegenDelay then
-		Vitals.heal(crew, Strength.regenPerSecond(CrewConfig) * dt)
-		if crew.Health < Stats.MaxHealth * LifeConfig.HungryHealthRatio then
-			Crew.say(crew, "Hungry", LifeConfig.HungrySeconds)
+	elseif
+		patient.Health < patient.Rules.MaxHealth and os.clock() - patient.CombatAt >= patient.Rules.Life.RegenDelay
+	then
+		Vitals.heal(patient, patient.Rules.MaxHealth / patient.Rules.Life.FullRegenSeconds * dt)
+		local life = patient.Rules.Life
+		if life.HungryHealthRatio and patient.Health < patient.Rules.MaxHealth * life.HungryHealthRatio then
+			patient.Rules.Say("Hungry", life.HungrySeconds)
 		end
 	end
 end
 
-function Vitals.forget(crew: Types.Crew)
-	records[crew] = nil
+-- Semua yang sedang tumbang.
+function Vitals.downed(): { Types.Patient }
+	local list: { Types.Patient } = {}
+	for patient in records do
+		if patient.State == "Downed" then
+			table.insert(list, patient)
+		end
+	end
+	return list
+end
+
+function Vitals.forget(patient: Types.Patient)
+	records[patient] = nil
 end
 
 return Vitals

@@ -1,10 +1,8 @@
 --!strict
--- Paket tool kru AI: kapan menembak, kapan memukul. Semua Role membawa paket yang sama (AICrewConfig.Kit).
+-- Paket tool kru AI: bisakah ia menembak. Cara bertarungnya: Duel. Semua Role membawa paket yang sama (AICrewConfig.Kit).
 
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
-local ToolsTypes = require(ReplicatedStorage.Shared.Config.ToolsConfig)
 local Bag = require(script.Parent.Bag)
 local Types = require(script.Parent.Types)
 
@@ -14,13 +12,6 @@ local Weapons = {}
 function Weapons.canShoot(crew: Types.Crew): boolean
 	local ranged = crew.Ranged.Ranged
 	return ranged ~= nil and Bag.get(crew, ranged.Ammo) >= ranged.AmmoPerShot
-end
-
--- Dalam jangkauan pukul = Cutlass (hemat peluru); lebih jauh = Flintlock selama ada peluru.
-function Weapons.pick(crew: Types.Crew, distance: number): ToolsTypes.ToolInfo
-	local melee = crew.Melee.Melee
-	local inReach = crew.Body.Mode == "Land" and melee ~= nil and distance <= melee.Range
-	return if not inReach and Weapons.canShoot(crew) then crew.Ranged else crew.Melee
 end
 
 -- Tidak terhalang daratan atau bangunan pulau.

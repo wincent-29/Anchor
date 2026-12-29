@@ -28,11 +28,6 @@ function Strength.repairSeconds(config: any, ability: Ability): number
 	return config.Stats.RepairSeconds / ability.RepairSpeed
 end
 
--- HP per detik di luar combat: 0 sampai penuh dalam Life.FullRegenSeconds, berapa pun MaxHealth-nya.
-function Strength.regenPerSecond(config: any): number
-	return config.Stats.MaxHealth / config.Life.FullRegenSeconds
-end
-
 -- Damage satu pukulan. `roll` 0..1 acak; kurang dari peluangnya = pukulan keras.
 function Strength.meleeDamage(config: any, ability: Ability, toolDamage: number, roll: number): number
 	local heavy = if roll < ability.HeavyHitChance then config.HeavyHitMultiplier else 1

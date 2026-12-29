@@ -86,7 +86,6 @@ return {
 
 	ReviveRange = 160, -- teman yang tumbang lebih jauh dari ini tidak dihampiri
 	LeashRange = 60, -- musuh lebih jauh dari ini dari pemain / titik loot tidak dikejar
-	RangedStandoff = 35, -- jarak menembak paket tool jarak jauh
 
 	Follow = {
 		Distance = 7, -- berhenti sedekat ini dari pemain

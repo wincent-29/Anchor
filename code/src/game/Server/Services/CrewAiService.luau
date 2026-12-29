@@ -1,7 +1,8 @@
 --!strict
 -- CrewAiService: Ship Crew AI (vault Design/Entities_and_AI 1.1; peta file & sisa pekerjaan di
 -- Architecture/Dynamic_Algorithms 4.7). Memunculkan kru, menjalankan otaknya, dan menerima perintah pemain.
--- Alur tiap ThinkInterval: Perception (lihat) -> Brain (pilih aksi) -> Actions (kerjakan) -> Body (bergerak tiap frame).
+-- Alur tiap ThinkInterval: Perception (lihat) -> Brain (pilih aksi) -> Squad/Team (yang bertarung: lawan, giliran, tempat)
+-- -> Actions (kerjakan) -> Body (bergerak tiap frame).
 -- Kru AI tidak menambah ukuran kru: GameSessionService:GetCrewSize() tidak disentuh.
 -- Kontrak:
 --   ReplicatedStorage > Folder "CrewAi" > Configuration "<Id>" (nama sama dengan Model-nya di Workspace.World.CrewAi).
@@ -34,6 +35,8 @@ local Order = require(CrewAi.Actions.Order)
 local Revive = require(CrewAi.Actions.Revive)
 local Survive = require(CrewAi.Actions.Survive)
 local Targets = require(script.Parent.Parent.Enemies.Targets)
+local Squad = require(script.Parent.Parent.Squad)
+local Team = require(script.Parent.Parent.Squad.Team)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local ShipService = require(script.Parent.ShipService)
 
@@ -65,9 +68,12 @@ local function stopAction(crew: Types.Crew)
 	Crew.release(crew)
 end
 
-local function think(crew: Types.Crew, scene: Perception.Scene)
+type Plan = { Crew: Types.Crew, View: Types.View }
+
+-- Pilih aksi; nil = sedang tidak bisa berbuat apa-apa.
+local function choose(crew: Types.Crew, scene: Perception.Scene): Plan?
 	if crew.State or crew.Body.Mode == "Transit" then
-		return
+		return nil
 	end
 	local view, situation = Perception.view(crew, scene)
 	local chosen = Brain.decide(situation, CrewConfig.Brain)
@@ -75,23 +81,78 @@ local function think(crew: Types.Crew, scene: Perception.Scene)
 		stopAction(crew)
 		crew.Action = chosen
 	end
-	ACTIONS[chosen].step(crew, view)
+	return { Crew = crew, View = view }
 end
 
-local function stepMind(crew: Types.Crew, scene: Perception.Scene, dt: number)
-	Vitals.step(crew, dt)
-	think(crew, scene)
+-- Yang bertarung di darat dibagi lawan, giliran, dan tempat oleh otak kelompok.
+local function coordinate(plans: { Plan })
+	local entries: { Squad.Entry } = {}
+	local wards: { Squad.Ward } = {}
+	for _, plan in plans do
+		local crew, view = plan.Crew, plan.View
+		local body = crew.Body
+		local foes: { Squad.Foe } = {}
+		if crew.Action == "Fight" then
+			for _, model in view.Enemies do
+				table.insert(foes, Team.foe(model))
+			end
+		elseif crew.Action == "Protect" and view.Downed and view.Downed.Threat then
+			table.insert(foes, Team.foe(view.Downed.Threat))
+		elseif crew.Action == "Revive" then
+			table.insert(wards, { Key = crew, Position = body.Root.Position })
+		end
+		if body.Ground and #foes > 0 then
+			table.insert(entries, {
+				Member = crew.Fighter.Mind,
+				Position = body.Root.Position,
+				Foes = foes,
+				Ground = body.Ground,
+			})
+		else
+			Squad.leave(crew.Fighter.Mind)
+		end
+	end
+	for _, player in Players:GetPlayers() do
+		local root, humanoid = CharacterCheck.aliveRoot(player)
+		if root and humanoid and humanoid.Health < humanoid.MaxHealth * Config.Squad.Ward.PlayerHealthRatio then
+			table.insert(wards, { Key = player, Position = root.Position })
+		end
+	end
+	Team.submit("CrewAi", entries, wards)
+end
+
+local function act(plan: Plan)
+	local crew, view = plan.Crew, plan.View
+	local target = crew.Fighter.Mind.Target
+	if target then
+		view.Enemy = target.Key :: Model
+	end
+	ACTIONS[crew.Action :: string].step(crew, view)
 	crew.Status:SetAttribute("Mode", crew.Body.Mode)
 end
 
 local function thinkAll(dt: number)
-	local scene = Perception.scan(crews)
+	local scene = Perception.scan()
+	local plans: { Plan } = {}
 	for _, crew in crews do
-		Safe.call("CrewAi", stepMind, crew, scene, dt)
+		Safe.call("CrewAi", function()
+			Vitals.step(crew, dt)
+			local plan = choose(crew, scene)
+			if plan then
+				table.insert(plans, plan)
+			else
+				crew.Status:SetAttribute("Mode", crew.Body.Mode)
+			end
+		end)
+	end
+	Safe.call("CrewAi", coordinate, plans)
+	for _, plan in plans do
+		Safe.call("CrewAi", act, plan)
 	end
 end
 
-local function damage(crew: Types.Crew, amount: number)
+local function damage(crew: Types.Crew, amount: number, attacker: Model?)
+	Squad.hit(crew.Fighter.Mind, amount / CrewConfig.Stats.MaxHealth, attacker, os.clock())
 	if Vitals.damage(crew, amount) then
 		stopAction(crew)
 	end
@@ -106,8 +167,8 @@ local function enemyTargets(): { Targets.Candidate }
 				Key = crew.Body.Model,
 				Root = crew.Body.Root,
 				Humanoid = crew.Body.Humanoid,
-				Damage = function(amount: number)
-					damage(crew, amount)
+				Damage = function(amount: number, attacker: Model?)
+					damage(crew, amount, attacker)
 				end,
 			})
 		end
@@ -141,7 +202,7 @@ function CrewAiService:Spawn(roleId: string, leader: Player?): (boolean, string?
 	status:SetAttribute("Health", CrewConfig.Stats.MaxHealth)
 	status:SetAttribute("MaxHealth", CrewConfig.Stats.MaxHealth)
 	status:SetAttribute("Mode", body.Mode)
-	local crew: Types.Crew = {
+	local crew = {
 		Id = id,
 		Index = spawned,
 		DisplayName = role.DisplayName,
@@ -161,13 +222,27 @@ function CrewAiService:Spawn(roleId: string, leader: Player?): (boolean, string?
 		Haul = {},
 		BagSlots = Strength.bagSlots(CrewConfig, ability),
 		Action = nil,
-		NextAttack = 0,
 		CombatAt = 0,
 		Work = nil,
 		RoamPoint = nil,
 		RoamAt = 0,
 		AttendSince = nil,
 		SaidAt = {},
+	} :: Types.Crew
+	crew.Fighter = Fight.fighter(crew)
+	crew.Rules = {
+		MaxHealth = CrewConfig.Stats.MaxHealth,
+		Life = CrewConfig.Life,
+		Say = function(key, cooldown)
+			Crew.say(crew, key, cooldown)
+		end,
+		Leave = function()
+			Bag.empty(crew)
+			local spot = Deck.random()
+			if spot then
+				Body.placeOnDeck(body, spot)
+			end
+		end,
 	}
 	Bag.attach(crew)
 	Crew.setOrder(crew, "Follow")
@@ -186,6 +261,7 @@ function CrewAiService:Clear()
 		crew.Status:Destroy()
 	end
 	table.clear(crews)
+	Team.submit("CrewAi", {})
 end
 
 -- `id` = satu AI; nil = semua.

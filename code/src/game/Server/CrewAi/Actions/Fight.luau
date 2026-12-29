@@ -1,72 +1,84 @@
 --!strict
--- Aksi "Fight" & "Protect": lawan musuh darat dengan paket tool tetap: Flintlock dari jauh, Cutlass dari dekat (Weapons).
+-- Aksi "Fight" & "Protect": lawan musuh darat dengan paket tool tetap: Flintlock dari jauh, Cutlass dari dekat (Duel).
+-- Siapa lawannya & kapan maju diputuskan otak kelompok (CrewAiService -> Squad/Team).
 -- Protect melawan musuh yang mengancam teman yang tumbang.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
-local CombatService = require(script.Parent.Parent.Parent.Services.CombatService)
-local CrewTraining = require(script.Parent.Parent.Parent.Fort.CrewTraining)
+local Squad = require(script.Parent.Parent.Parent.Squad)
 local Bag = require(script.Parent.Parent.Bag)
-local Body = require(script.Parent.Parent.Body)
 local Crew = require(script.Parent.Parent.Crew)
+local Duel = require(script.Parent.Parent.Duel)
 local Strength = require(script.Parent.Parent.Strength)
 local Types = require(script.Parent.Parent.Types)
 local Weapons = require(script.Parent.Parent.Weapons)
 
 local CrewConfig = Config.AICrew
-local MELEE_STOP = 0.6 -- berhenti pada bagian ini dari jangkauan pukul, supaya tidak meleset saat musuh bergerak
 
 local random = Random.new()
 
-local function attack(crew: Types.Crew, enemy: Model)
-	Crew.show(crew, "Fighting")
-	local body = crew.Body
-	local target = enemy:GetPivot().Position
-	local origin = body.Root.Position
-	local distance = (target - origin).Magnitude
-	local tool = Weapons.pick(crew, distance)
-	local ranged, melee = tool.Ranged, tool.Melee
-	local range, stopDistance = 0, 0
-	if ranged then
-		range, stopDistance = ranged.Range, CrewConfig.RangedStandoff
-	elseif melee then
-		range, stopDistance = melee.Range, melee.Range * MELEE_STOP
+-- Flintlock: dalam jangkauan, ada peluru, dan tidak terhalang.
+local function shoot(crew: Types.Crew, origin: Vector3, target: Vector3): (number?, number?)
+	local ranged = crew.Ranged.Ranged
+	if
+		not ranged
+		or not Weapons.canShoot(crew)
+		or (target - origin).Magnitude > ranged.Range
+		or not Weapons.clearShot(origin, target)
+	then
+		return nil, nil
 	end
-
-	local canHit = distance <= range and (not ranged or Weapons.clearShot(origin, target))
-	if body.Mode == "Land" then
-		-- Terhalang = terus mendekat sampai sasaran terlihat.
-		Body.walkLand(body, target, if canHit then stopDistance else 1, CrewConfig.Stats.WalkSpeed)
-	end
-	local now = os.clock()
-	if not canHit or now < crew.NextAttack then
-		return
-	end
-	crew.NextAttack = now + tool.UseCooldown
-	crew.CombatAt = now
-	Body.face(body, target)
-	local damage = 0
-	if ranged then
-		Bag.take(crew, ranged.Ammo, ranged.AmmoPerShot)
-		damage = ranged.Damage * CrewConfig.ToolDamageRatio
-		Net.event("CombatEvent"):FireAllClients({ Type = "Shot", Origin = origin, Position = target })
-	elseif melee then
-		damage = Strength.meleeDamage(CrewConfig, crew.Ability, melee.Damage, random:NextNumber())
-	end
-	CombatService:Damage(enemy, CrewTraining.apply(damage), { Position = target, ByCrewAi = true })
+	Bag.take(crew, ranged.Ammo, ranged.AmmoPerShot)
+	Net.event("CombatEvent"):FireAllClients({ Type = "Shot", Origin = origin, Position = target })
+	return crew.Ranged.UseCooldown, ranged.Damage * CrewConfig.ToolDamageRatio
 end
 
-local Fight: Types.Action = {
+local function attack(crew: Types.Crew, enemy: Model)
+	Crew.show(crew, "Fighting")
+	if Duel.step(crew.Fighter, enemy) then
+		crew.CombatAt = os.clock()
+	end
+end
+
+local function stop(crew: Types.Crew)
+	Duel.stop(crew.Fighter)
+end
+
+local Fight = {}
+
+-- Data bertarung satu kru AI (dibuat sekali oleh CrewAiService).
+function Fight.fighter(crew: Types.Crew): Duel.Fighter
+	return {
+		Body = crew.Body,
+		Mind = Squad.member(crew.Body.Model, function(key)
+			Crew.say(crew, key)
+		end),
+		Melee = crew.Melee,
+		WalkSpeed = CrewConfig.Stats.WalkSpeed,
+		NextAttack = 0,
+		MeleeDamage = function()
+			local melee = crew.Melee.Melee
+			local base = if melee then melee.Damage else 0
+			return Strength.meleeDamage(CrewConfig, crew.Ability, base, random:NextNumber())
+		end,
+		Shoot = function(origin, target)
+			return shoot(crew, origin, target)
+		end,
+	}
+end
+
+Fight.Fight = {
 	step = function(crew, view)
 		if view.Enemy then
 			attack(crew, view.Enemy)
 		end
 	end,
-}
+	stop = stop,
+} :: Types.Action
 
-local Protect: Types.Action = {
+Fight.Protect = {
 	step = function(crew, view)
 		local downed = view.Downed
 		local threat = if downed then downed.Threat else nil
@@ -80,6 +92,7 @@ local Protect: Types.Action = {
 			Crew.travel(crew, downed.Position, CrewConfig.Follow.Distance) -- turun ke pulaunya dulu
 		end
 	end,
-}
+	stop = stop,
+} :: Types.Action
 
-return { Fight = Fight, Protect = Protect }
+return Fight

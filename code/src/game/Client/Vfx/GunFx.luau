@@ -1,5 +1,5 @@
 --!strict
--- Suara & efek bersama senjata api (Client/Moves/<senjata api>): mangkuk mesiu, letusan + lampu, asap, isi ulang, kena.
+-- Suara & efek bersama senjata api (Client/Moves/<senjata api>): mangkuk mesiu, letusan + lampu, butir menyebar, asap, isi ulang, kena.
 -- GunFx.new(Config.Moves.<Tool>.Effects) -> fungsi untuk Cues, plus Stop, Hit, & Assets (kontrak: MoveEffectController).
 
 local Debris = game:GetService("Debris")
@@ -8,6 +8,7 @@ local Workspace = game:GetService("Workspace")
 local SpatialAudio = require(script.Parent.Parent.SpatialAudio)
 local CameraKick = require(script.Parent.CameraKick)
 local Fx = require(script.Parent.Fx)
+local Pellets = require(script.Parent.Pellets)
 
 local RELOAD_CLEANUP = 3 -- dtk sampai titik suara isi ulang dihapus
 
@@ -68,6 +69,10 @@ function GunFx.new(Effects: any)
 		Fx.sound(muzzle, pick(shot.Sound), shot.Range, Effects.Pitch)
 		if shot.Tracer then
 			tracer(context, muzzle, shot.Tracer)
+		end
+		if shot.Pellets then
+			local hit = context.State.Move.Hits[1] -- kerucut damage-nya sendiri, jadi gambar & kenyataan selalu sama lebar
+			Pellets.fire(muzzle, context.Root.Position, aim, hit, shot.Pellets, context.Calm, { context.Character })
 		end
 		if shot.Fov and not context.Calm then
 			CameraKick.fov(shot.Fov[1], shot.Fov[2])

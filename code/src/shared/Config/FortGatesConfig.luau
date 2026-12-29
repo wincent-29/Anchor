@@ -3,6 +3,7 @@
 -- musuh darat harus menghancurkan yang tertutup. Angka awal *(AI)*. Letak & ukuran lubangnya di
 -- Plans/FortressPlan. Gerbang baru = 1 entri Gates di sini dan di sana + lubang di baloknya.
 
+local Fortress = require(script.Parent.Balancing.Fortress)
 local Plan = require(script.Parent.Plans.FortressPlan)
 
 export type Gate = {
@@ -15,11 +16,11 @@ export type Gate = {
 }
 
 return {
-	Health = 400, -- sebelum Workshop
+	Health = Fortress.Gates.Health,
 	DamageLevels = 5, -- tingkat kerusakan; 1 tingkat ditambal dengan WoodPerLevel
-	WoodPerLevel = 2,
+	WoodPerLevel = Fortress.Gates.WoodPerLevel,
 	StartsOpen = false,
-	StartLevel = 5, -- kerusakan semua gerbang saat sesi mulai: 0 = utuh, DamageLevels = hancur
+	StartLevel = Fortress.Gates.StartLevel,
 
 	ActivationDistance = 6,
 	-- Titik tombol di ambang gerbang: buka/tutup di tengah, tambal di sisi (gerbang hancur: tambal di tengah).

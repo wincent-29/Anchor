@@ -3,6 +3,8 @@
 -- lagi untuk Pounce. Arti tiap isian: Moves/init. Waktu = assets/animations/stage/clips/TwinBlades/DualDagger*_v6.py.
 -- Pose siap Crosscut Vault ada di dalam klipnya (1,10-2,00): tidak ditekan = berdiri lagi sampai 2,30.
 
+local Weapons = require(script.Parent.Parent.Balancing.Weapons)
+
 local BEHIND = 1.75 -- pengali tebasan biasa dari belakang musuh
 local BONE = Color3.fromRGB(236, 238, 236)
 local STEEL = Color3.fromRGB(255, 236, 206)
@@ -45,8 +47,8 @@ return {
 	Skill = {
 		DisplayName = "Crosscut Vault",
 		Move = "CrosscutVault",
-		Cooldown = 9,
-		Damage = { [1] = 18, [2] = 24, [3] = 31, [4] = 40 }, -- Pounce penuh; tebas silang setengahnya
+		Cooldown = Weapons.DualDagger.Skill.Cooldown,
+		Damage = Weapons.DualDagger.Skill.Damage,
 	},
 
 	Moves = {

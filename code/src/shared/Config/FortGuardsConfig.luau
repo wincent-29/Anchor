@@ -2,22 +2,17 @@
 -- Guard Fortress (vault Design/Entities_and_AI 1.2). Angka *(AI)*. Cara bertarung bersama: SquadConfig.
 -- Pos jaga: IslandQuests.FortGuards.Posts. Damage ikut naik dari Barracks (Fort/CrewTraining).
 
+local Team = require(script.Parent.Balancing.Team)
+
 return {
-	MaxHealth = 120,
-	WalkSpeed = 15,
+	MaxHealth = Team.Guards.MaxHealth,
+	WalkSpeed = Team.Guards.WalkSpeed,
 	Weapon = "CutlassT1", -- ToolsConfig.Tools
-	DamageRatio = 1.125, -- dibanding pemain dengan tool yang sama (+-9 per pukulan)
+	DamageRatio = Team.Guards.DamageRatio,
 	ThinkInterval = 0.25, -- dtk
 	PostReach = 2, -- sedekat ini dari pos = sudah berjaga (studs)
 
-	Life = {
-		DownedSeconds = 30,
-		RespawnSeconds = 60, -- tidak ditolong: kembali berjaga setelah ini
-		ReviveHealthRatio = 0.5,
-		ProtectSeconds = 2,
-		RegenDelay = 10, -- dtk sejak terakhir bertarung
-		FullRegenSeconds = 120,
-	},
+	Life = Team.Guards.Life,
 
 	Colors = {
 		Color3.fromRGB(72, 104, 148),

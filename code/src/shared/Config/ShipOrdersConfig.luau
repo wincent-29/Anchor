@@ -2,6 +2,9 @@
 -- Perintah kapal (Captain's Wheel): Sail to Mark, Combat, dan armada sekutu (vault Design/Ship_and_Fortress 7).
 -- Pelaksana: ShipOrderService (perintah), Fleet/* (rute & sasaran), FleetService (kapal sekutu). Angka awal *(AI)*.
 
+local EnemyShips = require(script.Parent.Balancing.EnemyShips)
+local PlayerShip = require(script.Parent.Balancing.PlayerShip)
+local Team = require(script.Parent.Balancing.Team)
 local EnemiesTypes = require(script.Parent.EnemiesConfig)
 
 export type Captain = {
@@ -20,8 +23,8 @@ return {
 
 	-- Autopilot menuju tanda.
 	Sail = {
-		CrewSpeedRatio = 1, -- fraksi MaxSpeed bila kru AI memegang kemudi
-		SoloSpeedRatio = 0.8, -- tanpa kru AI: kemudi diikat, kapal lebih pelan
+		CrewSpeedRatio = PlayerShip.CrewSpeedRatio,
+		SoloSpeedRatio = PlayerShip.SoloSpeedRatio,
 		TurningSpeedRatio = 0.25, -- kecepatan paling pelan saat berbelok tajam (fraksi kecepatan jelajah)
 		SlowdownRate = 10, -- studs/dtk²; makin kecil makin awal kapal melambat sebelum tujuan
 		WaypointReach = 50, -- titik rute dianggap tercapai (studs)
@@ -115,13 +118,12 @@ return {
 		WeakRatio = 0.4,
 		Taken = 600, -- sudah dilawan kapal lain: baru dikeroyok bila tidak ada musuh lain
 	},
-	-- Musuh memilih sasaran di antara kapal kru.
-	EnemyTargeting = { Keep = 80, Crowded = 250, MaxShare = 0.6 }, -- paling banyak 60% mengincar kapal yang sama
+	EnemyTargeting = EnemyShips.EnemyTargeting,
 
 	-- Kapal sekutu. Awaknya tetap di kapal mereka sendiri.
 	-- Perbaikan kapal sekutu di dermaga Fortress, dibayar Gold (FleetRepairService). Di laut HP sekutu tidak pulih.
 	FleetRepair = {
-		GoldPerHealth = 0.1, -- 700 HP = 70 Gold
+		GoldPerHealth = Team.AllyShips.GoldPerHealth,
 		GoldPerPour = 5,
 		PourInterval = 0.12, -- dtk antar tuangan selama tombol ditahan
 		Radius = 450, -- sekutu harus sedekat ini dari dermaga (studs)
@@ -139,7 +141,7 @@ return {
 
 	Fleet = {
 		StartingFleet = {} :: { string }, -- kunci Captains yang langsung ikut; kosong = lewat panel DEV sampai unlock Lobby ada
-		MaxShips = 2,
+		MaxShips = Team.AllyShips.MaxShips,
 		ShipId = "StarterShip", -- model & letak meriam (Config.Ships.Stats)
 		Captains = {
 			Mira = { DisplayName = "Captain Mira", Color = Color3.fromRGB(70, 160, 150) },
@@ -149,18 +151,18 @@ return {
 
 		Ship = {
 			DisplayName = "Ally",
-			Health = 700,
-			PatrolSpeed = 18,
-			ChaseSpeed = 56,
-			TurnSpeed = 0.65,
+			Health = Team.AllyShips.Health,
+			PatrolSpeed = Team.AllyShips.PatrolSpeed,
+			ChaseSpeed = Team.AllyShips.ChaseSpeed,
+			TurnSpeed = Team.AllyShips.TurnSpeed,
 			DetectRange = 700,
 			LoseRange = 1400,
-			PreferredRange = 115,
-			FireRange = 190,
+			PreferredRange = Team.AllyShips.PreferredRange,
+			FireRange = Team.AllyShips.FireRange,
 			FireArcDegrees = 42,
-			ReloadTime = 4,
-			Damage = 36, -- 60% meriam pemain
-			Spread = 12,
+			ReloadTime = Team.AllyShips.ReloadTime,
+			Damage = Team.AllyShips.Damage,
+			Spread = Team.AllyShips.Spread,
 			SinkDepth = 40,
 			SinkSeconds = 4,
 			Gold = 0,
@@ -187,8 +189,8 @@ return {
 		TeleportDistance = 1100, -- tertinggal sejauh ini = dipindah ke belakang kapal utama
 		TeleportBehind = { 260, 340, 420, 180 } :: { number },
 		SpawnDistances = { 130, 190, 260 } :: { number },
-		RetreatHealthRatio = 0.25,
-		ReturnHealthRatio = 0.6,
+		RetreatHealthRatio = Team.AllyShips.RetreatHealthRatio,
+		ReturnHealthRatio = Team.AllyShips.ReturnHealthRatio,
 
 		-- Greybox awak: berdiri di dek, tidak bisa turun. Titik pertama = juru mudi.
 		CrewSpots = { Vector3.new(0, 3.5, 11), Vector3.new(-2, 3.5, 5), Vector3.new(2, 3.5, 5) },

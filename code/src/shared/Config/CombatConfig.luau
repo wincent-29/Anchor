@@ -2,13 +2,16 @@
 -- Senjata: meriam kapal, senjata genggam, dan pukulan jarak dekat (vault Design/Ship_and_Fortress bagian 4,
 -- Design/Entities_and_AI bagian 3). Damage per tool ada di ToolsConfig; musuh di EnemiesConfig. Angka awal *(AI)*.
 
+local PlayerShip = require(script.Parent.Balancing.PlayerShip)
+local Weapons = require(script.Parent.Balancing.Weapons)
+
 return {
 	-- Semua serangan yang boleh sambil jalan: kuda-kuda klipnya ditahan, badan melambat, dan kaki melangkah
 	-- kecil-kecil searah gerak (user 2026-12-23). Diam = kaki benar-benar terkunci. Pelaksana: GameShared/AttackStepSimulation.
 	-- Per gerak bisa diganti: WalkScale & LegsFreeAt di Config/Moves/<Tool>.
 	AttackWalk = {
-		Scale = 0.24, -- senjata jarak dekat; senjata api: AimConfig.WalkScale. Bagian kecepatan jalan biasa (1 = tidak melambat, 0 = berhenti)
-		BackScale = 1, -- pengali tambahan khusus arah mundur (1 = secepat arah lain, 0 = tidak bisa mundur; user 2026-12-29)
+		Scale = Weapons.AttackWalkScale, -- senjata jarak dekat; senjata api: AimConfig.WalkScale. Bagian kecepatan jalan biasa (1 = tidak melambat, 0 = berhenti)
+		BackScale = Weapons.AttackBackScale, -- pengali tambahan khusus arah mundur (1 = secepat arah lain, 0 = tidak bisa mundur; user 2026-12-29)
 		SlowRate = 16, -- seberapa cepat badan melambat dari lari ke kecepatan di atas (per detik); makin kecil makin meluncur
 		ReturnTurn = 12, -- sesudah tebasan skill, seberapa cepat badan berputar balik ke arah kamera (per detik)
 		LegsDelay = 0.3, -- dtk sesudah CancelAt sebelum kaki berjalan lagi, supaya combo tidak terputus langkah
@@ -40,25 +43,25 @@ return {
 	},
 
 	Cannon = {
-		Damage = 60, -- ke kapal musuh, sebelum dikali zona timing bar
-		LandDamage = 20, -- ke musuh darat, sebelum dikali zona timing bar
-		AmmoPerShot = 1, -- Cannonball dari Backpack
-		ReloadTime = 3, -- dtk
-		MinRange = 40,
-		MaxRange = 240, -- studs
-		ConeDegrees = 40, -- batas bidik ke kiri & kanan laras
+		Damage = PlayerShip.Cannon.Damage,
+		LandDamage = PlayerShip.Cannon.LandDamage,
+		AmmoPerShot = PlayerShip.Cannon.AmmoPerShot,
+		ReloadTime = PlayerShip.Cannon.ReloadTime,
+		MinRange = PlayerShip.Cannon.MinRange,
+		MaxRange = PlayerShip.Cannon.MaxRange,
+		ConeDegrees = PlayerShip.Cannon.ConeDegrees,
 		ActivationDistance = 5.5,
 		ReachTolerance = 3, -- kru AI: selisih titik yang masih dihitung terjangkau (studs)
 
 		-- Timing bar: penanda bolak-balik 0..1. Pusat zona di 0.5; lebar dalam fraksi bar.
 		Timing = {
-			Period = 1.8, -- dtk untuk satu kali bolak-balik
-			PerfectWidth = 0.14,
-			NormalWidth = 0.62, -- termasuk zona Sempurna; di luarnya = meleset
+			Period = PlayerShip.Cannon.Timing.Period,
+			PerfectWidth = PlayerShip.Cannon.Timing.PerfectWidth,
+			NormalWidth = PlayerShip.Cannon.Timing.NormalWidth,
 			LatencyTolerance = 1, -- selisih waktu klien yang masih diterima server (dtk)
 		},
-		-- Pengali damage tiap zona: Balancing.CannonZones.
-		MissScatter = { Min = 22, Max = 36 }, -- tembakan meleset jatuh sejauh ini di samping bidikan (studs)
+		Zones = PlayerShip.Cannon.Zones, -- pengali damage tiap zona
+		MissScatter = PlayerShip.Cannon.MissScatter,
 
 		Camera = {
 			Height = 42,
@@ -97,8 +100,8 @@ return {
 	-- Senjata genggam (Flintlock, ...).
 	Ranged = {
 		AimTolerance = 3.5, -- tembakan tetap kena bila bidikan sedekat ini dari musuh (studs), menutup latensi
-		TouchAssistDegrees = 22, -- layar sentuh & gamepad: otomatis membidik musuh di sekitar tengah layar
-		MouseAssistDegrees = 2,
+		TouchAssistDegrees = Weapons.TouchAssistDegrees, -- layar sentuh & gamepad: otomatis membidik musuh di sekitar tengah layar
+		MouseAssistDegrees = Weapons.MouseAssistDegrees,
 		CooldownSlack = 0.85, -- server menerima tembakan bila jeda >= UseCooldown x ini (toleransi latensi)
 		MaxCastPasses = 8, -- berapa kali sinar dilanjutkan melewati benda tak terlihat / lantai dek sendiri
 		InvisibleTransparency = 0.95, -- bagian yang setransparan ini dianggap tak terlihat & ditembus peluru

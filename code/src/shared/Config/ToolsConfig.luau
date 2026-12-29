@@ -8,6 +8,7 @@
 -- `Archetype` = kerangka serangan biasanya (ArchetypesConfig); salah isi = game berhenti saat dimuat dengan pesan jelas.
 
 local Archetypes = require(script.Parent.ArchetypesConfig)
+local Weapons = require(script.Parent.Balancing.Weapons)
 local MoveSets = require(script.Parent.Moves)
 
 export type MeleeInfo = { Damage: number, Range: number } -- bisa memukul musuh
@@ -31,7 +32,7 @@ export type Weapon = {
 	OwnCombo: boolean?, -- true = urutan pukulannya sengaja berbeda dari archetype-nya
 	BaseTier: number,
 	FoundFrom: number?, -- tier terendah yang bisa ditemukan di pulau; kosong = BaseTier
-	UseCooldown: number, -- detik antar pemakaian
+	UseCooldown: number, -- detik antar pemakaian; senjata: hanya NPC, pemain mengikuti CancelAt di Moves
 	Skill: string?, -- Active Skill (ToolSkillsConfig), ada sejak tool didapat
 	Moves: string?, -- serangan & skill berbasis data (Config.Moves.<nama>); menggantikan UseCooldown, dan Skill bila set-nya punya skill sendiri
 	Tiers: { [number]: TierInfo }, -- wajib lengkap dari BaseTier sampai MAX_TIER
@@ -53,21 +54,42 @@ export type ToolInfo = {
 
 local MAX_TIER = 4
 
-local function flintlock(damage: number): TierInfo
-	return { Ranged = { Damage = damage, Range = 90, Ammo = "Bullet", AmmoPerShot = 1, PickupAmmo = 8 } }
-end
-
--- 4 tier senjata jarak dekat dengan jangkauan yang sama.
-local function melee(range: number, damage: { number }): { [number]: TierInfo }
+-- Isi keempat tier dari Balancing/Weapons.
+local function melee(stats: { Damage: { number }, Range: number }): { [number]: TierInfo }
 	local tiers = {}
-	for tier, amount in damage do
-		tiers[tier] = { Melee = { Damage = amount, Range = range } }
+	for tier, amount in stats.Damage do
+		tiers[tier] = { Melee = { Damage = amount, Range = stats.Range } }
 	end
 	return tiers
 end
 
--- Damage T1: musuh d1 (60 HP) tumbang oleh 6-8 pukulan biasa; pukulan biasa hanya mengenai 1 musuh, skill boleh
--- banyak (keputusan user 2026-12-29). Skill = +-3x pukulan biasa.
+local function ranged(
+	stats: { Damage: { number }, Range: number, AmmoPerShot: number, PickupAmmo: number }
+): { [number]: TierInfo }
+	local tiers = {}
+	for tier, amount in stats.Damage do
+		tiers[tier] = {
+			Ranged = {
+				Damage = amount,
+				Range = stats.Range,
+				Ammo = "Bullet",
+				AmmoPerShot = stats.AmmoPerShot,
+				PickupAmmo = stats.PickupAmmo,
+			},
+		}
+	end
+	return tiers
+end
+
+local function digging(power: { number }): { [number]: TierInfo }
+	local tiers = {}
+	for tier, amount in power do
+		tiers[tier] = { DigPower = amount }
+	end
+	return tiers
+end
+
+-- Pukulan biasa hanya mengenai 1 musuh, skill boleh banyak (keputusan user 2026-12-29).
 local WEAPONS: { [string]: Weapon } = {
 	-- Tool bawaan, utility: hanya menggali tanda X, tidak bisa menyerang (keputusan user 2026-12-22).
 	Shovel = {
@@ -75,23 +97,17 @@ local WEAPONS: { [string]: Weapon } = {
 		Kind = "Shovel",
 		BaseTier = 1,
 		FoundFrom = 2, -- semua pemain sudah punya yang T1
-		UseCooldown = 0.6,
-		Tiers = {
-			[1] = { DigPower = 1 },
-			[2] = { DigPower = 2 },
-			[3] = { DigPower = 3 },
-			[4] = { DigPower = 5 },
-		},
+		UseCooldown = Weapons.Shovel.Cooldown,
+		Tiers = digging(Weapons.Shovel.DigPower),
 	},
-	-- Musuh d1 (60 HP) tumbang dalam 8 / 7 / 6 / 5 tembakan menurut tier (user 2026-12-29: dulu 22 damage di T4, kebesaran).
 	Flintlock = {
 		DisplayName = "Flintlock",
 		Kind = "Flintlock",
 		Archetype = "Pistol",
 		BaseTier = 1,
-		UseCooldown = 1.1, -- hanya untuk NPC (Crew AI, guard); pemain mengikuti CancelAt di Moves
+		UseCooldown = Weapons.Flintlock.NpcCooldown,
 		Moves = "Flintlock",
-		Tiers = { [1] = flintlock(8), [2] = flintlock(9), [3] = flintlock(10), [4] = flintlock(12) },
+		Tiers = ranged(Weapons.Flintlock),
 	},
 	-- Senjata bawaan semua pemain.
 	Cutlass = {
@@ -100,10 +116,10 @@ local WEAPONS: { [string]: Weapon } = {
 		Archetype = "Blade",
 		BaseTier = 1,
 		FoundFrom = 2, -- semua pemain sudah punya yang T1
-		UseCooldown = 0.42, -- hanya untuk NPC (Crew AI, guard); pemain mengikuti CancelAt di Moves
+		UseCooldown = Weapons.Cutlass.NpcCooldown,
 		Skill = "SlashDash",
 		Moves = "Cutlass",
-		Tiers = melee(6, { 8, 11, 14, 18 }),
+		Tiers = melee(Weapons.Cutlass),
 	},
 	-- Gerak, skill, dan efeknya di Config/Moves/<nama>. Range di sini hanya untuk bantuan bidik; jangkauan asli di Hits.
 	BoardingAxe = {
@@ -111,9 +127,9 @@ local WEAPONS: { [string]: Weapon } = {
 		Kind = "BoardingAxe",
 		Archetype = "Heavy",
 		BaseTier = 1,
-		UseCooldown = 0.55,
+		UseCooldown = Weapons.BoardingAxe.NpcCooldown,
 		Moves = "BoardingAxe",
-		Tiers = melee(6, { 9, 12, 15, 20 }),
+		Tiers = melee(Weapons.BoardingAxe),
 	},
 	BoardingPike = {
 		DisplayName = "Boarding Pike",
@@ -121,32 +137,27 @@ local WEAPONS: { [string]: Weapon } = {
 		Archetype = "Spear",
 		OwnCombo = true, -- satu tusukan diulang (keputusan user 2026-12-23)
 		BaseTier = 1,
-		UseCooldown = 0.85,
+		UseCooldown = Weapons.BoardingPike.NpcCooldown,
 		Moves = "BoardingPike",
-		Tiers = melee(8.5, { 9, 12, 15, 20 }),
+		Tiers = melee(Weapons.BoardingPike),
 	},
 	Blunderbuss = {
 		DisplayName = "Blunderbuss",
 		Kind = "Blunderbuss",
 		Archetype = "LongGun",
 		BaseTier = 1,
-		UseCooldown = 1.4,
+		UseCooldown = Weapons.Blunderbuss.NpcCooldown,
 		Moves = "Blunderbuss",
-		Tiers = {
-			[1] = { Ranged = { Damage = 10, Range = 25, Ammo = "Bullet", AmmoPerShot = 2, PickupAmmo = 12 } },
-			[2] = { Ranged = { Damage = 13, Range = 25, Ammo = "Bullet", AmmoPerShot = 2, PickupAmmo = 12 } },
-			[3] = { Ranged = { Damage = 17, Range = 25, Ammo = "Bullet", AmmoPerShot = 2, PickupAmmo = 12 } },
-			[4] = { Ranged = { Damage = 22, Range = 25, Ammo = "Bullet", AmmoPerShot = 2, PickupAmmo = 12 } },
-		},
+		Tiers = ranged(Weapons.Blunderbuss),
 	},
 	CaptainsGreatsword = {
 		DisplayName = "Captain's Greatsword",
 		Kind = "CaptainsGreatsword",
 		Archetype = "Heavy",
 		BaseTier = 1,
-		UseCooldown = 1.05,
+		UseCooldown = Weapons.CaptainsGreatsword.NpcCooldown,
 		Moves = "CaptainsGreatsword",
-		Tiers = melee(7, { 10, 13, 17, 22 }),
+		Tiers = melee(Weapons.CaptainsGreatsword),
 	},
 	DualDagger = {
 		DisplayName = "Dual Dagger",
@@ -154,9 +165,9 @@ local WEAPONS: { [string]: Weapon } = {
 		Archetype = "TwinBlades",
 		OwnCombo = true, -- dua tebasan diulang (keputusan user 2026-12-23)
 		BaseTier = 1,
-		UseCooldown = 0.37,
+		UseCooldown = Weapons.DualDagger.NpcCooldown,
 		Moves = "DualDagger",
-		Tiers = melee(5, { 8, 11, 14, 18 }),
+		Tiers = melee(Weapons.DualDagger),
 	},
 }
 

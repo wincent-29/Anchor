@@ -3,6 +3,8 @@
 -- Vector3 = posisi Plan (relatif pusat permukaan tanah, 4 stud di atas laut), dihitung dari Plans/PinewatchFortPlan. Balok dicari
 -- yang terdekat dari titik ini, jadi geseran kecil di Studio tetap terpakai. Semua angka & teks *(AI)*.
 
+local Quests = require(script.Parent.Parent.Balancing.Quests)
+
 return {
 	Module = "PinewatchFort",
 	Groups = {
@@ -70,15 +72,15 @@ return {
 	},
 	TowerMuzzle = Vector3.new(0, 2.6, -5.9), -- moncong relatif tengah alas balok meriam menara
 	TowerShot = {
-		Range = 450,
-		MinRange = 190,
+		Range = Quests.PinewatchFort.TowerShot.Range,
+		MinRange = Quests.PinewatchFort.TowerShot.MinRange,
 		ArcDegrees = 54,
-		Reload = 6,
-		WarnSeconds = 1.2,
-		Shots = 2,
+		Reload = Quests.PinewatchFort.TowerShot.Reload,
+		WarnSeconds = Quests.PinewatchFort.TowerShot.WarnSeconds,
+		Shots = Quests.PinewatchFort.TowerShot.Shots,
 		ShotInterval = 0.35,
-		Spread = 13,
-		Damage = 22, -- HP kapal awal 1200
+		Spread = Quests.PinewatchFort.TowerShot.Spread,
+		Damage = Quests.PinewatchFort.TowerShot.Damage,
 		MarkRadius = 9,
 	},
 	TowerGap = 1.5, -- jeda antar menara (detik)
@@ -87,8 +89,8 @@ return {
 	Landing = { MinHeight = -2.5, CastDown = 14 },
 
 	-- ===== Babak 1: alarm & baterai =====
-	Countdown = 150, -- detik sampai kapal datang
-	ShortCountdown = 10, -- ketiga baterai sudah direbut: sisa waktunya dipotong jadi segini
+	Countdown = Quests.PinewatchFort.Countdown,
+	ShortCountdown = Quests.PinewatchFort.ShortCountdown,
 	Bell = {
 		Frame = Vector3.new(28.5, 9.85, -84),
 		Mesh = "AlarmBell",
@@ -135,16 +137,16 @@ return {
 	},
 	-- Meriam rebutan. Mesh besarnya tetap terlihat; meriam yang bisa dipakai tidak terlihat dan menempel di belakangnya.
 	Gun = {
-		Stats = { Damage = 70, LandDamage = 20, Reload = 3, Range = 310 },
+		Stats = Quests.PinewatchFort.Gun,
 		Mount = Vector3.new(0, 0.1, 4.5), -- letak meriam tak terlihat (kursinya 2,5 stud di belakangnya) dari tengah alas balok
 		Muzzle = Vector3.new(0, 3.85, -7.2),
 		PlateSize = Vector3.new(1, 0.2, 1),
 	},
 	Jam = {
 		Radius = 8, -- peluru jatuh sedekat ini dari meriam = macet (studs)
-		MaxPerBattery = 2, -- selalu ada satu meriam yang jalan
-		SafeSeconds = 14, -- kebal sesudah diperbaiki
-		Hold = 1.5,
+		MaxPerBattery = Quests.PinewatchFort.Jam.MaxPerBattery,
+		SafeSeconds = Quests.PinewatchFort.Jam.SafeSeconds,
+		Hold = Quests.PinewatchFort.Jam.Hold,
 		PromptDistance = 10,
 		PromptOffset = Vector3.new(0, 2.5, 6.5),
 		SmokeColor = Color3.fromRGB(70, 70, 74),
@@ -154,11 +156,11 @@ return {
 	-- ===== Babak 2: dua Man o' War =====
 	Fleet = {
 		ShipId = "SkeletonManOWar",
-		Ships = 2,
-		TogetherFrom = 4, -- kru sebanyak ini: kapal kedua tidak menunggu yang pertama tenggelam
-		SecondDelay = 20, -- jarak datangnya kapal kedua untuk kru ramai (detik)
-		NextDelay = 6, -- jeda sesudah kapal pertama tenggelam (detik)
-		Health = 1500, -- 1 pemain; dikali jumlah kru (CrewScaling)
+		Ships = Quests.PinewatchFort.Fleet.Ships,
+		TogetherFrom = Quests.PinewatchFort.Fleet.TogetherFrom,
+		SecondDelay = Quests.PinewatchFort.Fleet.SecondDelay,
+		NextDelay = Quests.PinewatchFort.Fleet.NextDelay,
+		Health = Quests.PinewatchFort.Fleet.Health,
 		HalfLength = 60, -- setengah panjang lintasan putar (studs)
 		Depth = 84, -- lebar lintasan putar ke laut lepas
 		-- Titik muncul: sejauh ini dari lintasannya (ke laut lepas, menyamping); dicoba berurutan sampai ada yang kosong.
@@ -171,17 +173,17 @@ return {
 		ArriveReach = 115, -- radius belok saat datang = SailSpeed / TurnSpeed (±96); lebih kecil = kapal berputar-putar
 		SailSpeed = 25,
 		PatrolSpeed = 11,
-		Guns = { Range = 330, ArcDegrees = 62, Reload = 8, ShotInterval = 0.45, Shots = 4 },
-		Spread = 14, -- ke baterai
-		ShipSpread = 17, -- ke kapal kru
-		ShipDamage = 24, -- per peluru, ke kapal kru
+		Guns = Quests.PinewatchFort.Fleet.Guns,
+		Spread = Quests.PinewatchFort.Fleet.Spread,
+		ShipSpread = Quests.PinewatchFort.Fleet.ShipSpread,
+		ShipDamage = Quests.PinewatchFort.Fleet.ShipDamage,
 		-- Kapal kru hanya ditembak bila sedekat ini dan ada pemain di atasnya, jadi yang diparkir aman.
 		ShipRange = 260,
 		AboardDistance = 30,
-		ShipShare = 0.6, -- bagian tembakan ke kapal kru bila keduanya bisa ditembak
+		ShipShare = Quests.PinewatchFort.Fleet.ShipShare,
 		BatteryPresence = 75, -- baterai ditembak bila ada pemain sedekat ini
-		ImpactDamage = 9, -- ke pemain di dekat peluru jatuh
-		ImpactRadius = 7,
+		ImpactDamage = Quests.PinewatchFort.Fleet.ImpactDamage,
+		ImpactRadius = Quests.PinewatchFort.Fleet.ImpactRadius,
 		MarkRadius = 8,
 		StuckSeconds = 60, -- belum sampai titik berikutnya selama ini: kapal dipindah
 		PresenceDistance = 900, -- kapal baru datang bila ada pemain sejauh ini dari pulau (studs)

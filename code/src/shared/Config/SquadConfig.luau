@@ -1,56 +1,29 @@
 --!strict
 -- AI combat berkelompok (vault Design/Entities_and_AI 3.1, Architecture/Dynamic_Algorithms 4.23): dipakai musuh darat,
 -- Crew AI, dan guard Fortress. Tiap AI menghitung skor semua state, lalu menjalankan yang tertinggi.
--- Ingin musuh lebih agresif: naikkan Score.Attack. Lebih sering mundur: naikkan Score.Recover.
+-- Agresivitas & jatah penyerang: Balancing/EnemyTactics; jatah tim kita: Balancing/Team.Squad. Di sini jarak & gerakannya.
 -- Angka *(AI)*. Keputusan user (2026-12-29): langsung mengepung dari 3 arah di semua mode;
 -- semua penyerang memukul paralel menurut cooldown masing-masing (tanpa giliran); yang menunggu berkeliaran acak.
+
+local EnemyTactics = require(script.Parent.Balancing.EnemyTactics)
+local Team = require(script.Parent.Balancing.Team)
 
 -- Shooters = musuh ranged yang aktif menembaki satu sasaran (terpisah dari Attackers). Lead = seberapa jauh tembakannya
 -- mendahului gerak sasaran (0 = ke tempatnya sekarang, 1 = tepat mencegat).
 export type Side = { Attackers: number, Cooldown: number, Shooters: number, Lead: number }
 
 return {
-	-- Skor tiap state. Tekanan, lama menunggu, dan sudut bernilai 0..1.
-	Score = {
-		Attack = 55,
-		AttackWait = 25, -- x lama menunggu giliran
-		AttackFlank = 20, -- x sudut dari penyerang lain (1 = sisi berlawanan): membuat jepitan
-		AttackPressure = -50, -- x tekanan
-		Circle = 35,
-		Recover = 90, -- x tekanan kuadrat
-		Cover = 80, -- hanya untuk yang ditugasi menutup teman
-		Sticky = 8, -- tambahan untuk state yang sedang berjalan, supaya tidak bolak-balik
-	},
+	Score = EnemyTactics.Score,
 
-	Pressure = {
-		PerHit = 0.1, -- tiap kena pukul, ditambah damage / HP maks
-		CalmDelay = 1.5, -- dtk tidak kena sebelum mulai turun
-		CalmPerSecond = 0.2,
-	},
+	Pressure = EnemyTactics.Pressure,
 
-	-- Per mode: musuh yang boleh menyerang satu sasaran bersamaan, dan pengali cooldown pukulan masing-masing.
-	-- Penyerang tidak menunggu satu sama lain.
-	Modes = {
-		Easy = { Attackers = 3, Cooldown = 1.35, Shooters = 2, Lead = 0 },
-		Medium = { Attackers = 3, Cooldown = 1.15, Shooters = 3, Lead = 0.3 },
-		Hard = { Attackers = 4, Cooldown = 1, Shooters = 3, Lead = 0.55 },
-		Extreme = { Attackers = 4, Cooldown = 0.85, Shooters = 4, Lead = 0.75 },
-	} :: { [string]: Side },
-	-- Tim kita per musuh. Pemain yang baru memukul musuh itu ikut dihitung.
-	Team = { Attackers = 2, Cooldown = 1, Shooters = 0, Lead = 0, PlayerHitSeconds = 3 },
-	CooldownJitter = 0.3, -- tiap cooldown acak sebesar ini (0.3 = 70%..130%), supaya tidak pernah seirama
+	Modes = EnemyTactics.Modes :: { [string]: Side },
+	Team = Team.Squad,
+	CooldownJitter = EnemyTactics.CooldownJitter,
 
-	-- Tempat di garis depan. Penyerang bertahan di sana sampai mundur, mati, atau lama sekali.
-	Turn = {
-		HoldMin = 14, -- dtk sebelum bertukar dengan yang menunggu
-		HoldMax = 26,
-		ReachSeconds = 5, -- tidak bisa menjangkau sasaran selama ini = tempatnya lepas
-		RestSeconds = 1.5, -- jeda sebelum boleh maju lagi
-		WaitFullSeconds = 5, -- menunggu selama ini = nilai menunggu penuh
-	},
+	Turn = EnemyTactics.Turn,
 
-	-- Pukulan dari belakang sasaran: ancang-ancangnya lebih lama, supaya adil.
-	Behind = { Dot = -0.3, WindupScale = 1.15 },
+	Behind = EnemyTactics.Behind,
 
 	-- Mengepung: tiap penyerang mengambil sisi sendiri, berjalan melingkar ke sana dulu, baru masuk.
 	Flank = {
@@ -66,19 +39,7 @@ return {
 		StrafeRatio = 0.5, -- kecepatan bergeser
 	},
 
-	-- Serangan blindspot: sasaran sedang memukuli satu AI -> penyerang di belakangnya langsung masuk, dan yang dipukuli
-	-- mendapat kesempatan mundur.
-	Ambush = {
-		FocusSeconds = 0.8, -- baru dipukul selama ini = sedang jadi fokus
-		Dot = 0.1, -- di luar pandangan sasaran (kosinus terhadap arah hadapnya)
-		Range = 16,
-		Seconds = 1.6, -- lama kesempatan menyergap
-		Cooldown = 2.5, -- antar sergapan ke satu sasaran
-		SpeedScale = 1.3,
-		CooldownSkip = 0.7, -- dtk cooldown pukulan yang boleh dilewati
-		RetreatBonus = 25, -- tambahan skor Recover untuk yang dipukuli
-		RetreatSeconds = 1.8,
-	},
+	Ambush = EnemyTactics.Ambush,
 
 	-- Memilih sasaran: skor tertinggi menang. Jarak dihitung -1 per stud.
 	Target = {
@@ -110,15 +71,7 @@ return {
 		TurnSeconds = 0.8, -- paling cepat berbalik arah lagi
 	},
 
-	Recover = {
-		Radius = 20, -- studs dari sasaran
-		KeepAway = 14, -- sasaran sedekat ini dari tempat mundurnya = cari tempat lain
-		MaxSeconds = 5,
-		CooldownSeconds = 8, -- dihitung sejak mulai mundur
-		MaxRatio = 0.5, -- bagian kelompok yang boleh mundur bersamaan
-		TurnToMate = math.rad(40), -- belokan paling jauh ke belakang temannya
-		SpeedRatio = 0.9,
-	},
+	Recover = EnemyTactics.Recover,
 
 	Cover = {
 		ChaseRange = 10, -- sasaran sedekat ini dari teman yang mundur = perlu ditutup
@@ -132,14 +85,7 @@ return {
 	-- Musuh ranged (jarak & senjatanya: EnemyShotsConfig). State-nya dipilih dengan skor seperti yang lain; tempat berdirinya
 	-- titik dengan nilai tertinggi di antara beberapa titik di sekeliling sasaran.
 	Shooter = {
-		Score = {
-			Shoot = 55,
-			ShootWait = 25, -- x lama menunggu: yang paling lama mendapat jatah lebih dulu
-			Circle = 35, -- berpindah tempat & mengawasi
-			Recover = 110, -- x sedekat apa sasarannya (1 = menempel, 0 = di jarak Near)
-			RecoverPressure = 45, -- x tekanan
-			Sticky = 8,
-		},
+		Score = EnemyTactics.Shooter.Score,
 		Angles = { 0, 25, -25, 55, -55, 95, -95 }, -- derajat dari tempatnya sekarang yang dicoba
 		Depths = { 0.5, 0.05, 0.95 }, -- letak di antara Min..Max
 		Spot = {
@@ -157,11 +103,11 @@ return {
 		RethinkMin = 1.4, -- dtk sebelum mencari tempat lagi
 		RethinkMax = 3,
 		RetreatRethink = 0.45, -- saat mundur
-		WaitMin = 0.8, -- yang menunggu jatah: lebih sering berpindah
-		WaitMax = 2.4,
+		WaitMin = EnemyTactics.Shooter.WaitMin,
+		WaitMax = EnemyTactics.Shooter.WaitMax,
 		Crowd = 5, -- jarak antar penembak (studs)
-		ShiftRatio = 0.55, -- kecepatan berpindah tempat (x WalkSpeed)
-		RetreatRatio = 0.85, -- kecepatan mundur; di bawah 1 supaya bisa dikejar
+		ShiftRatio = EnemyTactics.Shooter.ShiftRatio,
+		RetreatRatio = EnemyTactics.Shooter.RetreatRatio,
 		CoverRadius = 12, -- sasaran sedekat ini dari penembak = teman melee menutupinya
 	},
 

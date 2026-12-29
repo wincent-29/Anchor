@@ -5,6 +5,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-29 — Angka Balancing Dikumpulkan di `Config/Balancing/`
+- **Tipe:** Config (baru: 12 berkas `Config/Balancing/*`, `Utils/WithStats`; dihapus: `BalancingConfig`, `CrewScalingConfig`; diubah: berkas `Config` yang memuat angka kesulitan, `CannonTiming`, `AggressiveWaveService`, `MerchantService`).
+- **Permintaan user:** semua yang membuat game lebih susah / gampang di satu folder; angkanya dipisah dari tampilan, bukan sekadar pindah berkas.
+- **Isi:** musuh & kapal musuh satu baris per entri; `<Domain>Config` merujuk ke `Balancing`, jadi `Config.<Domain>` di kode tetap sama. `Config.Balancing` lama pindah: `Merchant.ResetInterval`, `Combat.Cannon.Zones`, `AggressiveWave.ProximityRadius`. Nilai tidak ada yang berubah.
+- **Teruji:** 92.287 nilai Config lama & baru dibandingkan di Studio, semuanya sama; StyLua & Selene bersih.
+
 ## 2026-12-29 — Stutter Semua Senjata Diperbaiki (Badan Berebut Arah dengan Kamera)
 - **Tipe:** kode + Config + animasi (baru: `GameShared/BodyTurn`; diubah: `MoveSimulation`, `DashSkillSimulation`, `AimController`, `CombatConfig.AttackWalk` (`SlowRate`, `ReturnTurn`), `FadeIn` di `Moves/{BoardingAxe,Cutlass,DualDagger,CaptainsGreatsword}`, `clip_io.py`, `soft_hands.py`, 4 klip serangan Axe).
 - **Laporan user (video):** masih stuttering, di semua senjata.
@@ -40,10 +46,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Teruji di Play (galeri, PC, 1 pemain, musuh dibekukan):** 24 + 14 + 14 ke 3 musuh, tembakan biasa 8, jalan 16 → 3,2, ganti ke Cutlass / Shovel / Blunderbuss sambil menahan bidik, kamera bebas (badan & arah tembak tidak ikut kamera), Blunderbuss membidik & berjalan.
 - **Belum:** HP, 2+ pemain, musuh bergerak, pantulan tertahan dinding; suara belum dinilai user.
 
-## 2026-12-29 — Flintlock Terpasang (Stance Duelis dari Gambar User)
-- **Tipe:** aset + kode + Config (baru: `Config/Moves/Flintlock`, `Config/GunBlast`, `Client/Moves/Flintlock`, `Client/Vfx/GunFx`, `World/ShotCast`, `clips/Pistol/*`, `flintlock_mix.py`; diubah: `ToolsConfig`, `MoveHitService`, `AimSimulation`, `AttackStepSimulation`, `MoveSimulation`, `WeaponController`, `WeaponService`, `Fx`, `Moves/Blunderbuss`).
-- **Permintaan user:** pose menembak seperti gambar (badan sangat menyamping, lengan lurus, tangan bebas santai), lalu "pasang ke game".
-- **Isi:** model 2,3 stud + ikon; klip diam, jalan, sprint, udara, bidik (berdiri = seluruh badan, melangkah = badan atas), tembak + isi ulang. Kilat mesiu, api, asap, lampu L2, garis peluru, getar kecil, suara sendiri (letusan lebih tinggi & kering dari Blunderbuss). Tanpa skill (belum ada rancangannya).
-- **Angka:** langsung kena, jarak 90, jeda 1,1 dtk, 10 damage T1; meleset ≤ 1,5 stud tetap kena; tertahan dinding.
-- **Teruji di Play (galeri, PC, 1 pemain):** 10 damage & 1 peluru per tembakan, klik terlalu cepat ditolak, dinding menahan peluru, pesan peluru habis, bidik sambil berdiri & melangkah, Blunderbuss tetap normal.
-- **Belum:** kapal musuh, HP, 2+ pemain, garis peluru Crew AI (kodenya ikut dipindah); suara belum dinilai user.

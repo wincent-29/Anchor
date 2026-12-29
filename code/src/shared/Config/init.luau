@@ -1,5 +1,7 @@
 --!strict
 -- Titik masuk tunggal semua Config. Seluruh tabel dibekukan rekursif (read-only).
+-- Semua angka yang membuat game lebih susah / gampang ada di folder Balancing; berkas <Domain>Config mengambilnya dari sana,
+-- jadi kode game tetap membaca Config.<Domain>.
 -- Klien boleh membaca untuk tampilan UI, tapi server tetap satu-satunya sumber validasi.
 
 local LivePlans = require(script.Parent.Design.LivePlans)
@@ -12,13 +14,12 @@ return Freeze.deep({
 	AICrew = require(script.AICrewConfig),
 	Aim = require(script.AimConfig),
 	Archetypes = require(script.ArchetypesConfig),
-	Balancing = require(script.BalancingConfig),
 	Beacon = require(script.BeaconConfig),
 	Camera = require(script.CameraConfig),
 	Classes = require(script.ClassesConfig),
 	Combat = require(script.CombatConfig),
 	Crew = require(script.CrewConfig),
-	CrewScaling = require(script.CrewScalingConfig),
+	CrewScaling = require(script.Balancing.Modes).CrewScaling,
 	Data = require(script.DataConfig),
 	Dev = require(script.DevConfig),
 	Economy = require(script.EconomyAndBuffsConfig),

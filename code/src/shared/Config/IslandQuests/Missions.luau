@@ -1,15 +1,17 @@
 --!strict
 -- Tiga misi Beacon Tipe 2 (Server/Quests/<Nama misi>), tiap misi dipakai dua pulau. Semua angka *(AI)*, belum dinilai user.
 
+local Quests = require(script.Parent.Parent.Balancing.Quests)
+
 -- Musuh misi yang keluar dari kabut (Server/Quests/FogSpawner).
 local function fog(maxAlive: number, maxDistance: number, preyChance: number)
 	return {
 		Tick = 0.5, -- pemeriksaan (detik)
-		Interval = 6, -- jeda antar musuh, 1 pemain (detik)
-		IntervalPerPlayer = 0.85, -- jeda dikali ini tiap pemain tambahan
-		MinInterval = 2.5,
+		Interval = Quests.FogSpawner.Interval,
+		IntervalPerPlayer = Quests.FogSpawner.IntervalPerPlayer,
+		MinInterval = Quests.FogSpawner.MinInterval,
 		MaxAlive = maxAlive, -- hidup bersamaan, 1 pemain
-		AlivePerPlayer = 1,
+		AlivePerPlayer = Quests.FogSpawner.AlivePerPlayer,
 		PlayerDistance = 25, -- tidak pernah muncul lebih dekat dari ini dari pemain mana pun (studs)
 		MaxDistance = maxDistance, -- titik kabut yang didahulukan: sedekat ini dari pusat perhatian (studs)
 		PreyChance = preyChance, -- peluang musuh mengincar monolith, bukan pemain
@@ -36,7 +38,7 @@ return {
 		Steps = 3,
 		TakeHold = 1, -- detik menahan tombol
 		PlaceHold = 1,
-		Carry = carry(0.7, 9, CFrame.new(0, -1.2, -2)),
+		Carry = carry(Quests.MissingGem.CarrySpeed, 9, CFrame.new(0, -1.2, -2)),
 		Gem = { Size = 1.5, Range = 18, Brightness = 1.6, SparkleRate = 6 },
 		Text = {
 			Label = "Beacon Gem",
@@ -58,15 +60,15 @@ return {
 		Steps = 3,
 		Tick = 0.25,
 		RestartHold = 2,
-		ChargeSeconds = 90, -- lama bertahan sampai daya penuh (user: bertahan sampai penuh)
-		Health = 300, -- HP monolith, 1 pemain
-		StallLoss = 30, -- daya yang hilang saat HP-nya habis (dari 100)
+		ChargeSeconds = Quests.BrokenMonolith.ChargeSeconds,
+		Health = Quests.BrokenMonolith.Health,
+		StallLoss = Quests.BrokenMonolith.StallLoss,
 		PauseDistance = 150, -- tidak ada pemain sedekat ini = dijeda (studs)
 		Pads = 8, -- titik berdiri musuh di sekeliling monolith
 		PadRadius = 8.5,
 		PadHeight = 2.5,
 		LabelHeight = 9,
-		Fog = fog(4, 110, 0.5),
+		Fog = fog(Quests.BrokenMonolith.MaxAlive, 110, Quests.BrokenMonolith.PreyChance),
 		Text = {
 			Monolith = "Monolith",
 			Prompt = "Restart",
@@ -86,7 +88,7 @@ return {
 		Steps = 3,
 		TakeHold = 1,
 		LampHold = 1,
-		Carry = carry(0.75, 9, CFrame.new(0.9, -1.6, -1.7)),
+		Carry = carry(Quests.FlameCarrier.CarrySpeed, 9, CFrame.new(0.9, -1.6, -1.7)),
 		Lantern = { -- bentuk pengganti & cahayanya
 			StandHeight = 2,
 			Size = Vector3.new(1, 2, 1),
@@ -94,7 +96,7 @@ return {
 			Brightness = 2,
 			SparkleRate = 5,
 		},
-		Fog = fog(3, 90, 0),
+		Fog = fog(Quests.FlameCarrier.MaxAlive, 90, 0),
 		Text = {
 			Label = "Eternal Flame",
 			Monolith = "Monolith",

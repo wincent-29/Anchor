@@ -1,11 +1,11 @@
 --!strict
--- BERAPA BANYAK isi tiap pulau, termasuk musuh darat (letak titiknya: IslandLayoutsConfig). Semua angka awal *(AI)*.
+-- Isi tiap pulau, termasuk musuh darat (letak titiknya: IslandLayoutsConfig). Angka per tipe pulau, cara membacanya, peluang
+-- tier, & penggeser bobot: Balancing/LootAndEconomy. Di sini hanya kekhususan tiap pulau.
 -- Alur: jumlah container, tool, dan X diundi berbobot -> dibagi acak ke titik spawn milik prefab pulau itu.
---
--- Cara baca tabel jumlah: { [jumlah] = bobot }. Bobot 3 muncul 3x lebih sering daripada bobot 1.
---   Contoh Tools = { [0] = 6, [1] = 3, [2] = 1 } -> 60% zonk semua, 30% satu tool, 10% dua tool.
--- Ini angka untuk 1 pemain; tambahan menurut ukuran kru: CrewScalingConfig.
+-- Ini angka untuk 1 pemain; tambahan menurut ukuran kru: Balancing/Modes.CrewScaling.
 -- Jumlah yang melebihi titik tersedia dipotong (ada peringatan di Output).
+
+local LootAndEconomy = require(script.Parent.Balancing.LootAndEconomy)
 
 export type Counts = { [number]: number }
 export type IslandContent = {
@@ -49,80 +49,7 @@ end
 
 return {
 	-- Aturan Kumulatif: makin tinggi tipenya, makin banyak isinya.
-	Types = {
-		Type1 = {
-			Containers = { [5] = 1, [6] = 2, [7] = 3, [8] = 2, [9] = 1 },
-			LootMultiplier = 1,
-			Tools = { [0] = 6, [1] = 3, [2] = 1 },
-			ToolLoot = {
-				Flintlock = 3,
-				Cutlass = 3,
-				Shovel = 1,
-				BoardingAxe = 2,
-				BoardingPike = 2,
-				DualDagger = 2,
-				CaptainsGreatsword = 2,
-				Blunderbuss = 2,
-			},
-			Marks = { [1] = 5, [2] = 1 },
-			Enemies = { [1] = 2, [2] = 3, [3] = 1 },
-			EnemyKinds = { Skeleton = 1 },
-		},
-		Type2 = {
-			Containers = { [9] = 1, [10] = 2, [11] = 3, [12] = 2, [13] = 1 },
-			LootMultiplier = 1.25,
-			Tools = { [0] = 2, [1] = 5, [2] = 3, [3] = 1 },
-			ToolLoot = {
-				Flintlock = 2,
-				Cutlass = 2,
-				Shovel = 1,
-				BoardingAxe = 2,
-				BoardingPike = 2,
-				DualDagger = 2,
-				CaptainsGreatsword = 2,
-				Blunderbuss = 2,
-			},
-			Marks = { [1] = 3, [2] = 2 },
-			Enemies = { [2] = 1, [3] = 3, [4] = 2 },
-			EnemyKinds = { Skeleton = 1 },
-		},
-		Type3 = {
-			Containers = { [13] = 1, [15] = 2, [16] = 3, [17] = 2, [19] = 1 },
-			LootMultiplier = 1.5,
-			Tools = { [1] = 3, [2] = 4, [3] = 2, [4] = 1 },
-			ToolLoot = {
-				Flintlock = 2,
-				Cutlass = 2,
-				Shovel = 1,
-				BoardingAxe = 2,
-				BoardingPike = 2,
-				DualDagger = 2,
-				CaptainsGreatsword = 2,
-				Blunderbuss = 2,
-			},
-			Marks = { [1] = 2, [2] = 4, [3] = 1 },
-			Enemies = { [4] = 2, [5] = 3, [6] = 2 },
-			EnemyKinds = { Skeleton = 1 },
-		},
-		Final = {
-			Containers = { [18] = 1, [20] = 3, [22] = 1 },
-			LootMultiplier = 2,
-			Tools = { [3] = 2, [4] = 3, [5] = 2 },
-			ToolLoot = {
-				Flintlock = 2,
-				Cutlass = 2,
-				Shovel = 1,
-				BoardingAxe = 2,
-				BoardingPike = 2,
-				DualDagger = 2,
-				CaptainsGreatsword = 2,
-				Blunderbuss = 2,
-			},
-			Marks = { [2] = 3, [3] = 2 },
-			Enemies = { [7] = 2, [8] = 3, [9] = 2 },
-			EnemyKinds = { Skeleton = 1 },
-		},
-	} :: { [string]: IslandContent },
+	Types = LootAndEconomy.Islands :: { [string]: IslandContent },
 
 	-- Faksi tiap pulau: satu pulau = satu faksi (vault Content_Lists/World_and_Enemies 2 & 4.1). Bobot = jumlah tiap
 	-- spesies di vault. JUMLAH musuh baru dipakai pulau yang layout-nya sudah dibuat; sisanya masih angka tipenya.
@@ -162,14 +89,8 @@ return {
 	-- Tier tool menurut URUTAN pulau yang dikunjungi kru (keputusan user 2026-12-15), bukan layer.
 	-- Tier 4 tidak pernah ditemukan: hanya dari upgrade (keputusan user 2026-12-22).
 	ToolDrops = {
-		StageEnds = { Early = 0.4, Middle = 0.8 }, -- batas tahap (fraksi jumlah pulau); sisanya = Late; Final Island = Final
-		-- Bobot. Legendary (tier 3) hanya di Final Island; di pulau biasa dari quest Tipe 3 (keputusan user 2026-12-24).
-		TierWeights = {
-			Early = { [1] = 65, [2] = 25, [3] = 0 },
-			Middle = { [1] = 15, [2] = 60, [3] = 0 },
-			Late = { [1] = 0, [2] = 100, [3] = 0 },
-			Final = { [1] = 0, [2] = 45, [3] = 55 },
-		},
+		StageEnds = LootAndEconomy.StageEnds,
+		TierWeights = LootAndEconomy.TierWeights,
 		BaseTierBonus = 3, -- pengali bobot tool yang tier dasarnya sama dengan tier terundi
 		ToolsPerSpot = 2, -- kru besar: titik tool yang habis dipakai lagi, tool-nya berjajar
 		VisitDistance = 60, -- pulau dihitung dikunjungi sejauh ini dari tepinya (studs); tool-nya baru muncul saat itu
@@ -183,13 +104,5 @@ return {
 	BuiltFloors = { Dock = true, Stage = true, Quay = true } :: { [string]: boolean },
 	RoofCheckHeight = 40, -- atap dicari setinggi ini di atas titik (studs)
 
-	-- Penggeser bobot supaya kesulitan terasa dinamis. Positif = condong ke jumlah banyak, negatif = sedikit,
-	-- 0 = matikan. Nilai 1 membuat jumlah terbanyak +-2,7x lebih mungkin dibanding jumlah tersedikit.
-	Bias = {
-		PerLayer = 0.4, -- tiap layer setelah Layer 2
-		Mode = { Easy = 0.4, Medium = 0, Hard = -0.4, Extreme = -0.8 } :: { [string]: number },
-		Session = 1, -- pulau-pulau sebelumnya pelit -> pulau berikutnya condong banyak (dan sebaliknya)
-		-- Musuh memakai arah sebaliknya dari Mode: mode sulit = lebih banyak musuh.
-		Island = 0.8, -- container di pulau ini sedikit -> tool & X condong banyak (dan sebaliknya)
-	},
+	Bias = LootAndEconomy.Bias,
 }

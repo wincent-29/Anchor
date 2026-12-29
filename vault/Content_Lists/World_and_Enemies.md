@@ -19,7 +19,7 @@
 
 **Cara baca tabel isi**
 - **Barrel / Crate / Pohon buah** = jumlah per jenis, **Total** = jumlahnya. Tiga jenis ini wadah resource; barrel ditebalkan supaya mudah di-buff atau di-nerf. **Tool** = jumlah yang muncul (titik yang disiapkan); 1 titik selalu dipakai Treasure Map. **X** = titik galian.
-- Semua angka untuk **1 pemain**. Tambahan tool & musuh menurut ukuran kru tetap dari `CrewScalingConfig`.
+- Semua angka untuk **1 pemain**. Tambahan tool & musuh menurut ukuran kru tetap dari `Balancing/Modes.CrewScaling`.
 - **Musuh:** jumlah totalnya keputusan user 2026-12-22 (sudah 2× usulan awal, termasuk penjaga Beacon); jenisnya mengikuti **faksi pulau** (keputusan user 2026-12-23, bagian 4.1). Pembagian spesies & role *(AI, 2026-12-24)*: **M** = melee, **R** = ranged (sekitar 17–40%). Ranged ditaruh di tempat tinggi atau di belakang, supaya pemain punya alasan mendekat.
 - **Subspesies tidak ditulis per pulau:** mengikuti layer tempat pulaunya muncul (bagian 4.4), jadi pulau yang sama lebih berat di layer luar. **Kapten** dan pemimpin lain = selalu subspesies sulit di semua layer, ditandai, dan sudah dihitung di M.
 - *(AI)* Musuh sebanyak ini muncul per kelompok saat kru mendekat, tidak sekaligus, supaya tetap adil untuk solo dan ringan di HP.

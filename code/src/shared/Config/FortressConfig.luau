@@ -2,6 +2,7 @@
 -- HP Fortress per bagian, retakan yang bisa ditambal, dan barrel stok (vault Design/Ship_and_Fortress bagian 5).
 -- Angka awal *(AI)*. Semua posisi relatif pusat permukaan tanah Fort dan tersimpan di Plans/FortressPlan.
 
+local Fortress = require(script.Parent.Balancing.Fortress)
 local Plan = require(script.Parent.Plans.FortressPlan)
 
 export type Section = {
@@ -17,73 +18,72 @@ local function facing(yaw: number): Vector3
 end
 
 return {
-	SectionHealth = 375, -- HP tiap bagian sebelum Workshop; HP Fortress = jumlah semua bagian
+	SectionHealth = Fortress.SectionHealth,
 	CrackLevels = 5, -- tingkat retakan = HP bagian yang hilang dibagi rata menjadi sekian tingkat
 
 	Sections = {
 		{
 			DisplayName = "Front Wall",
-			StartLevel = 4,
+			StartLevel = Fortress.StartLevels.FrontWall,
 			Center = Plan.Walls.FrontWall.Position,
 			Crack = Plan.Cracks.FrontWall.Position,
 			Normal = facing(Plan.Cracks.FrontWall.Yaw),
 		},
 		{
 			DisplayName = "Gate Wall",
-			StartLevel = 3,
+			StartLevel = Fortress.StartLevels.GateWall,
 			Center = Plan.Walls.GateWall.Position,
 			Crack = Plan.Cracks.GateWall.Position,
 			Normal = facing(Plan.Cracks.GateWall.Yaw),
 		},
 		{
 			DisplayName = "East Wall",
-			StartLevel = 4,
+			StartLevel = Fortress.StartLevels.EastWall,
 			Center = Plan.Walls.EastWall.Position,
 			Crack = Plan.Cracks.EastWall.Position,
 			Normal = facing(Plan.Cracks.EastWall.Yaw),
 		},
 		{
 			DisplayName = "West Wall",
-			StartLevel = 2,
+			StartLevel = Fortress.StartLevels.WestWall,
 			Center = Plan.Walls.WestWall.Position,
 			Crack = Plan.Cracks.WestWall.Position,
 			Normal = facing(Plan.Cracks.WestWall.Yaw),
 		},
 		{
 			DisplayName = "Back Wall",
-			StartLevel = 3,
+			StartLevel = Fortress.StartLevels.BackWall,
 			Center = Plan.Walls.BackWall.Position,
 			Crack = Plan.Cracks.BackWall.Position,
 			Normal = facing(Plan.Cracks.BackWall.Yaw),
 		},
 		{
 			DisplayName = "Corner Wall",
-			StartLevel = 4,
+			StartLevel = Fortress.StartLevels.CornerWall,
 			Center = Plan.Walls.CornerWall.Position,
 			Crack = Plan.Cracks.CornerWall.Position,
 			Normal = facing(Plan.Cracks.CornerWall.Yaw),
 		},
 		{
 			DisplayName = "Terrace",
-			StartLevel = 2,
+			StartLevel = Fortress.StartLevels.Terrace,
 			Center = Plan.Walls.Terrace.Position,
 			Crack = Plan.Cracks.Terrace.Position,
 			Normal = facing(Plan.Cracks.Terrace.Yaw),
 		},
 		{
 			DisplayName = "Keep",
-			StartLevel = 2,
+			StartLevel = Fortress.StartLevels.Keep,
 			Center = Plan.Walls.Keep.Position,
 			Crack = Plan.Cracks.Keep.Position,
 			Normal = facing(Plan.Cracks.Keep.Yaw),
 		},
 	} :: { Section },
 
-	-- Aggressive Wave tidak bisa menurunkan HP di bawah bagian ini, jadi Fortress hanya bisa hancur di Final Siege.
-	RaidHealthFloor = 0.2,
+	RaidHealthFloor = Fortress.RaidHealthFloor,
 
 	-- Lama menahan sama dengan lubang kapal (HullConfig.Repair).
-	Repair = { WoodPerLevel = 1, ActivationDistance = 6 },
+	Repair = { WoodPerLevel = Fortress.WoodPerLevel, ActivationDistance = 6 },
 
 	Crack = {
 		Lift = 0.25, -- jarak retakan dari balok tembok, lebih tebal daripada kulit mesh-nya

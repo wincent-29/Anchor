@@ -70,7 +70,7 @@ end
 
 -- Isi ulang semua merchant dan mulai hitungan baru. Dipakai juga oleh DevService.
 function MerchantService:RestockAll()
-	restockAt = Workspace:GetServerTimeNow() + Config.Balancing.MerchantResetInterval
+	restockAt = Workspace:GetServerTimeNow() + Config.Merchant.ResetInterval
 	for _, merchant in merchants do
 		restock(merchant)
 	end

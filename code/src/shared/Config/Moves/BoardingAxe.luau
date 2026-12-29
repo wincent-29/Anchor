@@ -2,6 +2,8 @@
 -- Gerak Boarding Axe: 3 pukulan beruntun (ke-3 hantaman dari atas kepala), skill Cleave Down (bacokan lurus ke satu musuh).
 -- Arti tiap isian: Moves/init. Waktu = BEATS di assets/animations/stage/clips/Heavy/BoardingAxe*.py (kaki terkunci).
 
+local Weapons = require(script.Parent.Parent.Balancing.Weapons)
+
 local STEEL = Color3.fromRGB(226, 230, 234)
 local EMBER = Color3.fromRGB(255, 196, 128)
 
@@ -43,8 +45,8 @@ return {
 	Skill = {
 		DisplayName = "Cleave Down",
 		Move = "CleaveDown",
-		Cooldown = 8,
-		Damage = { [1] = 27, [2] = 36, [3] = 46, [4] = 60 }, -- 3x pukulan biasa
+		Cooldown = Weapons.BoardingAxe.Skill.Cooldown,
+		Damage = Weapons.BoardingAxe.Skill.Damage,
 	},
 
 	Moves = {

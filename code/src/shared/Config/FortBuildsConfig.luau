@@ -4,6 +4,7 @@
 --
 -- Levels: satu baris per level. Cost wajib; kolom lain dibaca perilakunya dan teks Detail.
 
+local Fortress = require(script.Parent.Balancing.Fortress)
 local Plan = require(script.Parent.Plans.FortressPlan)
 
 export type Level = { [string]: number }
@@ -50,11 +51,7 @@ return {
 			Detail = "%d damage, reload %gs",
 			DetailKeys = { "Damage", "Reload" },
 			PostOffset = Vector3.new(6, 0, 4),
-			Levels = {
-				{ Cost = 60, Damage = 60, LandDamage = 20, Reload = 3, Range = 300 },
-				{ Cost = 120, Damage = 80, LandDamage = 26, Reload = 2.6, Range = 320 },
-				{ Cost = 240, Damage = 105, LandDamage = 34, Reload = 2.2, Range = 340 },
-			},
+			Levels = Fortress.Cannon,
 		},
 		-- Lapangan latihan: damage senjata kru (pemain & kru AI, bukan meriam). Nanti juga berlaku untuk guard.
 		Barracks = {
@@ -64,11 +61,7 @@ return {
 			DetailKeys = { "DamagePercent" },
 			PostOffset = Vector3.new(0, 0, -10.5),
 			Area = Vector3.new(13, 0.3, 18),
-			Levels = {
-				{ Cost = 80, DamagePercent = 10 },
-				{ Cost = 160, DamagePercent = 20 },
-				{ Cost = 320, DamagePercent = 30 },
-			},
+			Levels = Fortress.Barracks,
 		},
 		-- Halaman tukang: menambah HP maksimum setiap bagian Fortress.
 		Workshop = {
@@ -78,11 +71,7 @@ return {
 			DetailKeys = { "HealthPercent" },
 			PostOffset = Vector3.new(0, 0, -10.5),
 			Area = Vector3.new(13, 0.3, 18),
-			Levels = {
-				{ Cost = 80, HealthPercent = 20 },
-				{ Cost = 160, HealthPercent = 45 },
-				{ Cost = 320, HealthPercent = 80 },
-			},
+			Levels = Fortress.Workshop,
 		},
 	} :: { [string]: Build },
 

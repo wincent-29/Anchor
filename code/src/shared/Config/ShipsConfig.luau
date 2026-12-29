@@ -2,6 +2,8 @@
 -- Statistik & kontrol kapal (vault Design/Ship_and_Fortress bagian 3, Content_Lists/Ship_Components_and_Tools).
 -- Satuan: jarak studs, kecepatan studs/detik, sudut radian. Angka sementara *(AI)* sampai balancing.
 
+local PlayerShip = require(script.Parent.Balancing.PlayerShip)
+
 export type ShipStats = {
 	MaxSpeed: number, -- kecepatan layar penuh
 	Acceleration: number, -- studs/dtk² saat menambah layar
@@ -45,18 +47,16 @@ return {
 
 	Stats = {
 		StarterShip = {
-			MaxSpeed = 60,
-			Acceleration = 10,
-			Deceleration = 14,
-			TurnSpeed = 0.7,
-			MinTurnMultiplier = 0.5,
-			TurnAcceleration = 0.9,
-			-- Sengaja lebih besar dari total HP bagian hull (6 x 150 = 900). Sisanya menampung kerusakan dari air
-			-- yang masuk lewat lubang (keputusan user 2026-12-13).
-			MaxHealth = 1200,
-			StorageSlots = 24,
+			MaxSpeed = PlayerShip.StarterShip.MaxSpeed,
+			Acceleration = PlayerShip.StarterShip.Acceleration,
+			Deceleration = PlayerShip.StarterShip.Deceleration,
+			TurnSpeed = PlayerShip.StarterShip.TurnSpeed,
+			MinTurnMultiplier = PlayerShip.StarterShip.MinTurnMultiplier,
+			TurnAcceleration = PlayerShip.StarterShip.TurnAcceleration,
+			MaxHealth = PlayerShip.StarterShip.MaxHealth,
+			StorageSlots = PlayerShip.StarterShip.StorageSlots,
 			Draft = 4,
-			SectionHealth = 150,
+			SectionHealth = PlayerShip.StarterShip.SectionHealth,
 			Sections = {
 				{ Center = Vector3.new(-5.3, 0, -11), Hole = Vector3.new(-2.6, 3.5, -14) },
 				{ Center = Vector3.new(-5.95, 0, 0), Hole = Vector3.new(-4, 3.5, 0) },
@@ -83,7 +83,7 @@ return {
 		ShoalGrounds = false, -- true = beting dangkal (Part "Shoal") ikut membuat kandas
 		Deceleration = 80, -- studs/dtk² saat haluan menabrak daratan (berhenti cepat, terasa "nabrak")
 		GroundedTurnMultiplier = 0.6, -- kemudi tetap bisa dibelokkan saat kandas agar bisa lepas sendiri
-		DamagePerSecond = 15, -- damage hull bila tetap Sailing (TargetSpeed > 0) padahal kandas
+		DamagePerSecond = PlayerShip.GroundedDamagePerSecond,
 		DamageInterval = 0.5, -- dtk; damage kandas dikumpulkan dulu supaya HP tidak dikirim ke klien tiap frame
 	},
 
@@ -114,15 +114,15 @@ return {
 		TorqueFactor = 0.012, -- putaran yaw akibat tabrakan tidak di tengah lambung (rad/dtk per kecepatan)
 		MaxYawKick = 0.45, -- batas sentakan putaran yaw (rad/dtk)
 		-- Damage & lubang berbasis kecepatan relatif benturan (studs/dtk).
-		MinImpactSpeed = 8, -- di bawah kecepatan ini: hanya senggolan/pantul, tanpa damage & tanpa lubang
-		MaxImpactSpeed = 95, -- batas atas kecepatan yang dihitung (tabrakan adu banteng dua kapal cepat)
-		DamagePerSpeed = 2.6, -- dasar damage per stud/dtk di atas MinImpactSpeed
-		SpeedExponent = 1.15, -- kurva keparahan (>1 = tabrakan kencang jauh lebih parah)
-		BroadsideMultiplier = 1.25, -- pengali damage bila lambung samping yang kena hantam (T-bone)
-		BowMultiplier = 0.85, -- pengali damage bila menghantam dengan ujung haluan (lebih kokoh)
-		MassDamageRatioMin = 0.6, -- batas bawah pengali rasio berat kapal
-		MassDamageRatioMax = 1.5, -- batas atas pengali rasio berat kapal
-		PairCooldown = 0.75, -- jeda minimal (dtk) antar kerusakan berulang pada pasangan kapal yang sama
+		MinImpactSpeed = PlayerShip.Collision.MinImpactSpeed,
+		MaxImpactSpeed = PlayerShip.Collision.MaxImpactSpeed,
+		DamagePerSpeed = PlayerShip.Collision.DamagePerSpeed,
+		SpeedExponent = PlayerShip.Collision.SpeedExponent,
+		BroadsideMultiplier = PlayerShip.Collision.BroadsideMultiplier,
+		BowMultiplier = PlayerShip.Collision.BowMultiplier,
+		MassDamageRatioMin = PlayerShip.Collision.MassDamageRatioMin,
+		MassDamageRatioMax = PlayerShip.Collision.MassDamageRatioMax,
+		PairCooldown = PlayerShip.Collision.PairCooldown,
 		-- Umpan balik klien (CombatFeedbackController).
 		EffectDistance = 260, -- jarak terlihat serpihan & getar kamera (studs)
 		CameraShakeMax = 1.4, -- getar kamera maksimal di kapal yang bertabrakan (studs)

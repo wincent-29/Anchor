@@ -3,6 +3,8 @@
 -- oleh ToolSkillService, suara & efek oleh ToolSkillController. Angka awal *(AI)*.
 -- `Clip` = letak ketukan di dalam animasi (dtk); hanya diubah bila animasinya dibuat ulang (assets/animations).
 
+local Weapons = require(script.Parent.Balancing.Weapons)
+
 export type Cue = { Asset: string, Volume: number }
 export type DashSkill = {
 	DisplayName: string,
@@ -45,8 +47,8 @@ return {
 	-- Cutlass: tahan untuk mengangkat pedang, lepas untuk menebas lurus menembus semua musuh di jalur.
 	SlashDash = {
 		DisplayName = "Slash Dash",
-		Damage = { [1] = 24, [2] = 32, [3] = 41, [4] = 53 }, -- ke tiap musuh, sekali per dash
-		Cooldown = 8, -- dtk sejak dilepas
+		Damage = Weapons.Cutlass.Skill.Damage,
+		Cooldown = Weapons.Cutlass.Skill.Cooldown, -- dtk sejak dilepas
 		ChargeTime = 0.7, -- dtk minimal menahan; dilepas lebih cepat = tetap menebas begitu penuh
 		Distance = 28, -- studs
 		DashTime = 0.36, -- dtk menempuh Distance

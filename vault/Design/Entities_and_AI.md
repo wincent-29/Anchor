@@ -100,7 +100,7 @@ Kedua sistem ini **terpisah sepenuhnya** (beda ModuleScript, beda perilaku AI, b
 | **Final Siege** *(Bossfight + Ultimate Attack)* | Serangan terbesar ke **Fortress** dan satu-satunya yang bisa menghancurkannya *(AI)*. Dimulai saat **Global Timer = 0**, atau dipanggil kru lewat voting `Summon Siege` setelah Beacon Final Island menyala (keputusan user 2026-12-18). | Serangan akhir berskala besar + Boss melawan Fort & seluruh kru. Boss dan armada kapalnya **lebih lemah** (HP & damage turun) bila Beacon Final Island sudah dinyalakan; kru tidak mendapat buff tambahan ([[Map_and_Exploration]] bagian 5). Dilengkapi indikator jumlah musuh tersisa + highlight target ([[Systems_and_UX]]). |
 
 - **Detail Pengecekan Proximity `Aggressive Wave`:**
-  - Radius *"dekat kapal"* dibuat modular di `BalancingConfig.luau` agar mudah diubah (default awal: `80 studs` dari pusat kapal `*(AI)*`).
+  - Radius *"dekat kapal"* dibuat modular di `Balancing/Waves` (`ProximityRadius`) agar mudah diubah (default awal: `80 studs` dari pusat kapal `*(AI)*`).
   - **Pemain Mati / Incapacitate:** Tetap dihitung berdasarkan **lokasi badan/karakter** saat itu (jika jatuh/mati jauh di pulau, dianggap tidak dekat kapal).
   - **Pemain Disconnect (DC):** **Diabaikan** dari pengecekan.
 - **Tema & faksi musuh (keputusan user 2026-12-23):** musuh utama adalah **The Fog** (Skeleton & Drowned), lawan sampingan adalah **Raiders** (bajak laut perampok). Keduanya ada sejak Mode Easy. Monster fantasi besar tetap untuk Extreme dan menyusul sebagai update setelah rilis. Daftar lengkap: [[World_and_Enemies]] 4.

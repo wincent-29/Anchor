@@ -3,6 +3,7 @@
 -- Waktu = BEAT di assets/animations/stage/clips/LongGun/Blunderbuss*_v6.py. Damage tembakan biasa: ToolsConfig (Ranged.Damage).
 -- Mastery (Tier 4) = 2 stack Powder Kick. Semua angka usulan *(AI)*.
 
+local Weapons = require(script.Parent.Parent.Balancing.Weapons)
 local GunBlast = require(script.Parent.Parent.GunBlast)
 
 local kickLayers = GunBlast.layers(1.55, 28, { Core = 2, Flame = 18, Smoke = 20, Pellets = 24 })
@@ -38,9 +39,9 @@ return {
 	Skill = {
 		DisplayName = "Powder Kick",
 		Move = "PowderKick",
-		Cooldown = 10,
-		Damage = { [1] = 30, [2] = 39, [3] = 51, [4] = 66 },
-		Stacks = { [1] = 1, [2] = 1, [3] = 1, [4] = 2 }, -- Mastery
+		Cooldown = Weapons.Blunderbuss.Skill.Cooldown,
+		Damage = Weapons.Blunderbuss.Skill.Damage,
+		Stacks = Weapons.Blunderbuss.Skill.Stacks,
 		FreeAmmo = true,
 	},
 

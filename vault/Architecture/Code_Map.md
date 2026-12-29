@@ -18,7 +18,8 @@
 | Model final dari `ServerStorage.Assets` (server; nil = pakai greybox) | `Utils/AssetStore.find(folder, nama)` |
 | Tumpukan item & kapasitas slot | `Utils/Stacks` |
 | Zoom kamera, ombak, laut | `Utils/CameraZoom`, `Ocean/WaveMath`, `Ocean/OceanRenderer` |
-| Angka tuning | `Config/<Domain>Config` ([[Config_Design]]) |
+| Angka tuning | **kesulitan (HP, damage, harga, cooldown, peluang): `Config/Balancing/<File>`**; sisanya `Config/<Domain>Config` ([[Config_Design]] 2.1) |
+| Menyatukan tampilan & angka per entri Config | `Utils/WithStats(label, tampilan, angka)` |
 
 ## 2. Main Game, klien (`src/game/Client/`)
 | Mau | Pakai |
@@ -137,7 +138,7 @@
 | NPC menghadap sasaran sambil berjalan ke arah lain | `Squad/Facing.toward` / `.release` |
 | Garis pandang / tembak NPC (daratan, bangunan Fortress, galeri) | `World/Sight.clear` / `.cast` |
 | Peluru musuh yang bisa dihindari | server `Enemies/Projectiles.fire`; gambarnya `Client/Enemies/EnemyShots` lewat `CombatEvent` |
-| Musuh ranged baru | 1 entri `EnemyShotsConfig.Weapons`; siklusnya `Enemies/Shooter`, tempatnya `Squad/Shooters` |
+| Musuh ranged baru | 1 baris `Balancing/Enemies` (`SHOTS`) + 1 entri `EnemyShotsConfig.Weapons`; siklusnya `Enemies/Shooter`, tempatnya `Squad/Shooters` |
 | Tempat berdiri yang aman di sekitar NPC | `Squad/Footing.check(entry, titik)` |
 | Tumbang, revive, regen untuk NPC tim kita | `CrewAi/Vitals` dengan `Rules` sendiri; badan greybox di darat: `CrewAi/Body.newOnLand` |
 | Berapa pemain sedang memukul musuh ini | `CombatService:CountPlayersHitting` |
@@ -168,8 +169,8 @@
 ## 4. Menambah Konten
 | Mau | Caranya |
 | :--- | :--- |
-| Musuh baru | 1 entri `EnemiesConfig` |
-| Tool baru | 1 entri `ToolsConfig` + bentuk di `ToolFactory` |
+| Musuh baru | 1 baris `Balancing/Enemies` + 1 entri `EnemiesConfig` |
+| Tool baru | 1 entri `Balancing/Weapons` + 1 entri `ToolsConfig` + bentuk di `ToolFactory` |
 | Bangunan Fortress | 1 entri `FortBuildsConfig.Builds` + `Sites`; perilaku baru: `EFFECTS` di `FortBuildService` |
 | Barang Shop Lobby | 1 entri `ShopConfig.Catalog` |
 | Cooldown skill/aksi baru | ikut alat uji `No Cooldown`: `GameShared/NoCooldown.seconds(player, detik)` |

@@ -2,16 +2,17 @@
 -- Lubang, kebocoran, dan perbaikan kapal (vault Design/Ship_and_Fortress bagian 2). Angka awal *(AI)*.
 -- Jumlah, letak, dan HP bagian hull mengikuti kapalnya: ShipsConfig.Stats.<Kapal> (Sections, SectionHealth).
 
+local PlayerShip = require(script.Parent.Balancing.PlayerShip)
+
 return {
 	HoleLevels = 5, -- tingkat lubang = HP bagian yang hilang dibagi rata menjadi sekian tingkat
 
-	-- Damage per detik = total tingkat semua lubang x angka ini. Contoh: lubang tingkat 2 + tingkat 3 = 5 x 0.4 = 2.
-	LeakPerLevel = 0.4,
+	LeakPerLevel = PlayerShip.LeakPerLevel,
 	TickInterval = 0.5, -- dtk antar hitungan bocor & pemulihan
 
 	Repair = {
-		WoodPerLevel = 1, -- 1 Wood menurunkan lubang 1 tingkat (keputusan user: biaya = tingkat lubang)
-		HoldDuration = 1.2, -- dtk
+		WoodPerLevel = PlayerShip.Repair.WoodPerLevel,
+		HoldDuration = PlayerShip.Repair.HoldDuration,
 		ActivationDistance = 5,
 	},
 
@@ -35,11 +36,7 @@ return {
 		SplashSpeedPerLevel = 2.5,
 	},
 
-	-- HP kapal pulih perlahan SETELAH semua lubang tertutup (keputusan user 2026-12-13).
-	Recovery = {
-		Delay = 4, -- dtk sejak kerusakan terakhir
-		HealthPerSecond = 6,
-	},
+	Recovery = PlayerShip.Recovery,
 
 	-- Lubang visual di lambung kapal sekutu & musuh (tanpa bocor DOT & tanpa tombol tambal E; keputusan user 2026-12-28).
 	-- Kapal sekutu hanya diperbaiki pakai Gold di dermaga Fort; saat HP pulih, lubangnya ikut mengecil/hilang.

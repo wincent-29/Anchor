@@ -1,13 +1,13 @@
 --!strict
 -- Timing bar meriam (fungsi murni, dipakai server untuk menilai & klien untuk menggambar).
--- position: penanda bolak-balik 0..1 sejak ReadyAt. evaluate: zona + pengali damage (Balancing.CannonZones).
+-- position: penanda bolak-balik 0..1 sejak ReadyAt. evaluate: zona + pengali damage (Combat.Cannon.Zones).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 
 local Timing = Config.Combat.Cannon.Timing
-local Zones = Config.Balancing.CannonZones
+local Zones = Config.Combat.Cannon.Zones
 
 export type Zone = "Miss" | "Normal" | "Perfect"
 

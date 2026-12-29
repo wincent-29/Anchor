@@ -2,8 +2,9 @@
 -- Merchant (vault Design/Ship_and_Fortress bagian 5). Semua harga & stok awal *(AI)*.
 -- * Barang baru     = 1 entri di Goods + GoodsOrder, lalu masukkan ke Stock merchant yang menjualnya.
 -- * Merchant baru   = 1 entri di Merchants, lalu tentukan letaknya di Fortress / Islands.
--- * Stok milik bersama (semua pemain) dan terisi penuh lagi tiap Balancing.MerchantResetInterval detik.
+-- * Stok milik bersama (semua pemain) dan terisi penuh lagi tiap ResetInterval detik.
 
+local LootAndEconomy = require(script.Parent.Balancing.LootAndEconomy)
 local Plan = require(script.Parent.Plans.FortressPlan)
 
 -- Kind = cara barang diberikan ke pembeli (GRANTERS di MerchantService). "Resource": Item = nama resource.
@@ -22,28 +23,35 @@ export type IslandMerchants = {
 }
 
 return {
+	ResetInterval = LootAndEconomy.MerchantResetInterval, -- dtk antar stok penuh lagi
+
 	GoodsOrder = { "Wood", "Food", "Cannonball", "Bullet" }, -- urutan tampil di panel
 
 	Goods = {
-		Wood = { DisplayName = "Wood", Kind = "Resource", Item = "Wood", Price = 5 },
-		Food = { DisplayName = "Food", Kind = "Resource", Item = "Food", Price = 10 },
-		Cannonball = { DisplayName = "Cannonball", Kind = "Resource", Item = "Cannonball", Price = 8 },
-		Bullet = { DisplayName = "Bullet", Kind = "Resource", Item = "Bullet", Price = 3 },
+		Wood = { DisplayName = "Wood", Kind = "Resource", Item = "Wood", Price = LootAndEconomy.Prices.Wood },
+		Food = { DisplayName = "Food", Kind = "Resource", Item = "Food", Price = LootAndEconomy.Prices.Food },
+		Cannonball = {
+			DisplayName = "Cannonball",
+			Kind = "Resource",
+			Item = "Cannonball",
+			Price = LootAndEconomy.Prices.Cannonball,
+		},
+		Bullet = { DisplayName = "Bullet", Kind = "Resource", Item = "Bullet", Price = LootAndEconomy.Prices.Bullet },
 	} :: { [string]: Good },
 
 	Merchants = {
 		Fortress = {
 			DisplayName = "Merchant",
 			BuysTreasure = true,
-			PriceMultiplier = 1,
-			Stock = { Wood = 40, Food = 20, Cannonball = 40, Bullet = 72 },
+			PriceMultiplier = LootAndEconomy.Merchants.Fortress.PriceMultiplier,
+			Stock = LootAndEconomy.Merchants.Fortress.Stock,
 		},
 		-- Merchant di pulau besar: stok lebih terbatas (keputusan user 2026-12-13).
 		Island = {
 			DisplayName = "Island Trader",
 			BuysTreasure = false,
-			PriceMultiplier = 1,
-			Stock = { Wood = 10, Food = 5, Cannonball = 10, Bullet = 24 },
+			PriceMultiplier = LootAndEconomy.Merchants.Island.PriceMultiplier,
+			Stock = LootAndEconomy.Merchants.Island.Stock,
 		},
 	} :: { [string]: MerchantInfo },
 

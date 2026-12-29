@@ -91,7 +91,7 @@ local function crewAboard(hull: BasePart): boolean
 		if not root or not root:IsA("BasePart") then
 			return false
 		end
-		if (root.Position - hull.Position).Magnitude > Config.Balancing.AggressiveWaveProximityRadius then
+		if (root.Position - hull.Position).Magnitude > Config.AggressiveWave.ProximityRadius then
 			return false
 		end
 		count += 1

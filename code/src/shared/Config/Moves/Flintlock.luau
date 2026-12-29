@@ -3,6 +3,7 @@
 -- Waktu = BEATS di assets/animations/stage/clips/Pistol/FlintlockShoot_v1.py &
 -- FlintlockRicochetShot_v1.py. Damage & jangkauan: ToolsConfig (Ranged).
 
+local Weapons = require(script.Parent.Parent.Balancing.Weapons)
 local GunBlast = require(script.Parent.Parent.GunBlast)
 
 local SHOT_HEIGHT = 1 -- peluru berangkat setinggi ini di atas pusat badan (studs)
@@ -21,14 +22,14 @@ return {
 	Skill = {
 		DisplayName = "Ricochet Shot",
 		Move = "RicochetShot",
-		Cooldown = 10,
-		Damage = { [1] = 24, [2] = 27, [3] = 30, [4] = 36 }, -- sasaran utama: 3x tembakan biasa
+		Cooldown = Weapons.Flintlock.Skill.Cooldown,
+		Damage = Weapons.Flintlock.Skill.Damage,
 		FreeAmmo = true,
 	},
 	Extra = {
 		Bounces = 2, -- musuh tambahan
 		BounceRange = 25, -- studs dari musuh yang baru kena
-		BounceDamage = 0.6, -- bagian damage sasaran utama
+		BounceDamage = Weapons.Flintlock.Skill.BounceDamage, -- bagian damage sasaran utama
 		BounceDelay = 0.08, -- dtk antar pantulan, supaya urutannya terbaca
 		BounceStagger = 0.3,
 	},

@@ -3,6 +3,8 @@
 -- Vector3 = posisi Plan (relatif pusat permukaan tanah), dihitung dari Plans/TimberfallChutePlan. Balok dicari yang terdekat dari
 -- titik ini, jadi geseran kecil di Studio tetap terpakai. Semua angka & teks *(AI)*.
 
+local Quests = require(script.Parent.Parent.Balancing.Quests)
+
 return {
 	Module = "TimberfallChute",
 	Groups = {
@@ -195,7 +197,7 @@ return {
 	SwitchSeconds = 0.6,
 
 	-- ===== Babak 3: kapten & sangkar =====
-	Captain = { Spot = "E01", ReinforceAt = 0.5 }, -- bala bantuan datang saat HP kapten sebagian ini
+	Captain = { Spot = "E01", ReinforceAt = Quests.TimberfallChute.ReinforceAt }, -- bala bantuan datang saat HP kapten sebagian ini
 	LastWedge = Vector3.new(-3, 44, -20),
 	CageFall = { Tilt = 9, Sink = 44, Seconds = 2.4 },
 	CageDust = Vector3.new(30, 4, 30),
@@ -275,8 +277,8 @@ return {
 	},
 
 	-- ===== Kayu & efek =====
-	LogHit = { Radius = 8, Damage = 120 }, -- musuh yang tersapu kayu; pemain tidak pernah terluka
-	TowerHit = { Radius = 26, Damage = 80 }, -- musuh di bawah menara yang runtuh
+	LogHit = { Radius = 8, Damage = Quests.TimberfallChute.LogDamage }, -- musuh yang tersapu kayu; pemain tidak pernah terluka
+	TowerHit = { Radius = 26, Damage = Quests.TimberfallChute.TowerDamage }, -- musuh di bawah menara yang runtuh
 	WedgePop = { Seconds = 0.9, Out = 16, Up = 9, Spin = 540 },
 	CutHold = 1,
 	SwitchHold = 0.5,

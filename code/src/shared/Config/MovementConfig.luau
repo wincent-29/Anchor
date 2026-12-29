@@ -3,9 +3,11 @@
 -- PC: tahan Shift kiri. Gamepad: L3 (nyala/mati). HP: tombol "Run" (nyala/mati).
 -- Kecepatan jalan biasa = StarterPlayer.CharacterWalkSpeed (16).
 
+local Player = require(script.Parent.Balancing.Player)
+
 return {
 	Sprint = {
-		Multiplier = 1.625, -- pengali kecepatan jalan (16 -> 26 studs/dtk)
+		Multiplier = Player.SprintMultiplier,
 		RampTime = 0.2, -- dtk dari jalan ke lari penuh & sebaliknya
 		MaxAngle = 60, -- derajat dari arah hadap badan; lebih menyamping / mundur dari ini = jalan biasa
 		ExtraFieldOfView = 6, -- FOV kamera melebar selama lari (derajat)

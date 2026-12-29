@@ -1,18 +1,20 @@
 --!strict
 -- Tumbang (Downed), revive, mati, dan respawn pemain. Harga Instant Revive ada di EconomyAndBuffsConfig.
 
+local Player = require(script.Parent.Balancing.Player)
+
 return {
-	DownedDuration = 30, -- detik sebelum pemain tumbang mati
-	RespawnDuration = 40, -- detik tunggu respawn setelah mati
-	DownedWalkSpeed = 4, -- merayap pelan ke arah teman (studs/dtk); 0 = diam di tempat *(AI)*
+	DownedDuration = Player.DownedDuration,
+	RespawnDuration = Player.RespawnDuration,
+	DownedWalkSpeed = Player.DownedWalkSpeed,
 	DownedHealth = 1, -- HP yang tampil selama tumbang
 
 	Revive = {
-		HoldDuration = 4, -- detik menahan tombol *(AI)*
+		HoldDuration = Player.Revive.HoldDuration,
 		ActivationDistance = 5.5, -- studs
 		AiReach = 4, -- kru AI menolong dari sedekat ini (studs)
-		HealthRatio = 0.5, -- bagian dari HP maksimum setelah bangkit *(AI)*
-		ProtectSeconds = 2, -- kebal sebentar setelah bangkit *(AI)*
+		HealthRatio = Player.Revive.HealthRatio,
+		ProtectSeconds = Player.Revive.ProtectSeconds,
 		-- Timer habis saat teman masih menahan tombol: pemain tidak mati sampai tahanan itu selesai, ditambah
 		-- toleransi latensi ini (detik).
 		HoldGrace = 0.5,

@@ -1,5 +1,5 @@
 --!strict
--- Rumus Multiplayer Scaling (hitungan murni). Angka: CrewScalingConfig.
+-- Rumus Multiplayer Scaling (hitungan murni). Angka: Balancing/Modes.CrewScaling.
 -- Dipakai pengisi pulau, container, Treasure, musuh, dan Aggressive Wave.
 -- `settings` = Config.CrewScaling.
 

@@ -10,7 +10,7 @@ export type IslandQuest = {
 	Module: string, -- nama ModuleScript di Server/Quests
 	Groups: { [string]: Group },
 	Guards: { [string]: Guard }, -- berkunci GuardId
-	CrewExtra: string?, -- kelompok yang musuhnya bertambah menurut ukuran kru (CrewScalingConfig.EnemyCount)
+	CrewExtra: string?, -- kelompok yang musuhnya bertambah menurut ukuran kru (Balancing/Modes.CrewScaling: EnemyCount)
 	Reward: { ToolId: string }?, -- senjata legendary (tier 3), satu per pulau; hanya Tipe 3
 	Text: { [string]: any }, -- teks pemain, bahasa Inggris
 	[string]: any, -- angka khusus pulau itu

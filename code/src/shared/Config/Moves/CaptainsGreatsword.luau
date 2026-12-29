@@ -3,6 +3,8 @@
 -- membanting), Mastery Tier 4 (tekan lagi = sapuan mendatar). Waktu = assets/animations/stage/clips/Heavy/; bila diubah
 -- di sini, klipnya harus dibuat ulang. Tinggi salto ada di animasi, jadi Motion tidak memakai Rise.
 
+local Weapons = require(script.Parent.Parent.Balancing.Weapons)
+
 local function cue(id: number, volume: number)
 	return { Asset = `rbxassetid://{id}`, Volume = volume }
 end
@@ -25,8 +27,8 @@ return {
 	Skill = {
 		DisplayName = "Lion Leap",
 		Move = "Leap",
-		Cooldown = 10,
-		Damage = { [1] = 30, [2] = 40, [3] = 51, [4] = 66 }, -- bantingan; sapuan memakai pengali di bawah
+		Cooldown = Weapons.CaptainsGreatsword.Skill.Cooldown,
+		Damage = Weapons.CaptainsGreatsword.Skill.Damage,
 	},
 
 	Moves = {

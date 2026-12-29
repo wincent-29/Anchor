@@ -2,6 +2,8 @@
 -- Boarding Pike: tusukan terjauh tapi sempit + skill Charge Forth (lari menusuk, musuh terbawa di ujung tombak).
 -- Waktu = BEAT di assets/animations/stage/clips/Spear/BoardingPike*_v6.py. Perilaku khusus: Server/Moves/BoardingPike.
 
+local Weapons = require(script.Parent.Parent.Balancing.Weapons)
+
 local RUN = { From = 0.45, To = 1.07 }
 local SHOVE = 0.97
 
@@ -16,8 +18,8 @@ return {
 	Skill = {
 		DisplayName = "Charge Forth",
 		Move = "ChargeForth",
-		Cooldown = 10,
-		Damage = { [1] = 21, [2] = 28, [3] = 36, [4] = 46 },
+		Cooldown = Weapons.BoardingPike.Skill.Cooldown,
+		Damage = Weapons.BoardingPike.Skill.Damage,
 	},
 
 	Moves = {

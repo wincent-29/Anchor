@@ -1,6 +1,8 @@
 --!strict
 -- Quest Floodgate Valley (alur: Server/Quests/FloodgateValley, vault Content_Lists/World_and_Enemies 2).
 
+local Quests = require(script.Parent.Parent.Balancing.Quests)
+
 return {
 	Module = "FloodgateValley",
 	Groups = {
@@ -56,14 +58,14 @@ return {
 		},
 	},
 	Minibosses = {
-		E14 = { HealthScale = 2.5, DisplayName = "Cogbearer" }, -- 130 -> 325 HP sebelum pengali layer & kru
-		E19 = { HealthScale = 2.5, DisplayName = "Cogbearer" },
+		E14 = { HealthScale = Quests.FloodgateValley.CogbearerHealthScale, DisplayName = "Cogbearer" },
+		E19 = { HealthScale = Quests.FloodgateValley.CogbearerHealthScale, DisplayName = "Cogbearer" },
 	},
 	Cog = {
 		TakeHold = 0.3, -- detik menahan tombol
 		Glow = { Color = Color3.fromRGB(255, 205, 110), Range = 16, Brightness = 1.5, SparkleRate = 8 },
 		Carry = {
-			Speed = 0.8, -- pengali kecepatan jalan
+			Speed = Quests.FloodgateValley.CarrySpeed,
 			HoldOffset = CFrame.new(0, -1.2, -2),
 			Distance = 9,
 			LeashDistance = 40,

@@ -67,6 +67,7 @@ local function collapse(enemy: LandBrain.Enemy)
 	local model = enemy.Model
 	CombatService:Unregister(model)
 	enemies[model] = nil
+	Squad.leave(enemy.Mind)
 	model:SetAttribute("Attacking", false)
 	model:SetAttribute("Health", 0)
 	enemy.Root.Anchored = true
@@ -323,6 +324,7 @@ local function coordinate(active: { LandBrain.Enemy }, list: { LandBrain.Candida
 				return LandBrain.allows(enemy, point)
 			end,
 			Ground = enemy.Ground,
+			Reach = enemy.Definition.AttackRange,
 		})
 	end
 	squad:Step(entries, now)

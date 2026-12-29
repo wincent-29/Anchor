@@ -12,7 +12,16 @@ local Move = Config.AICrew.Move
 
 export type Place = { Ground: BasePart? } -- Ground kosong = di dek kapal
 
+local TEST_CEILING = 60 -- studs; daratan uji ada di bawah laut, jadi yang jauh di atasnya bukan miliknya
+
 local Places = {}
+
+local testGrounds: { BasePart } = {}
+
+-- Daratan di luar peta tempat kru AI juga boleh berdiri (galeri musuh).
+function Places.addTestGround(ground: BasePart)
+	table.insert(testGrounds, ground)
+end
 
 function Places.top(ground: BasePart): number
 	return ground.Position.Y + ground.Size.Y / 2
@@ -31,6 +40,11 @@ function Places.ground(position: Vector3): BasePart?
 	for _, land in lands do
 		local ground = land.PrimaryPart
 		if ground and isOver(ground, position) then
+			return ground
+		end
+	end
+	for _, ground in testGrounds do
+		if position.Y <= Places.top(ground) + TEST_CEILING and isOver(ground, position) then
 			return ground
 		end
 	end

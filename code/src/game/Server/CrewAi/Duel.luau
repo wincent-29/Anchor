@@ -16,13 +16,13 @@ local Body = require(script.Parent.Body)
 
 local SquadConfig = Config.Squad
 
-local MELEE_STOP = 0.6 -- berhenti pada bagian ini dari jangkauan pukul, supaya tidak meleset saat musuh bergerak
 local GOAL_REACH = 1 -- studs
 
 export type Fighter = {
 	Body: Body.Body,
 	Mind: Squad.Member,
 	Melee: ToolsTypes.ToolInfo,
+	Reach: number,
 	WalkSpeed: number,
 	NextAttack: number,
 	MeleeDamage: () -> number,
@@ -32,31 +32,31 @@ export type Fighter = {
 
 local Duel = {}
 
-local function move(fighter: Fighter, target: Vector3, reach: number)
+-- Jangkauan pukul sebuah tool; 0 = tidak bisa memukul.
+function Duel.reach(tool: ToolsTypes.ToolInfo): number
+	return if tool.Melee then tool.Melee.Range else 0
+end
+
+local function move(fighter: Fighter, target: Vector3)
 	local body, mind = fighter.Body, fighter.Mind
 	local root, humanoid = body.Root, body.Humanoid
-	local distance = Flat.distance(target, root.Position)
-	if mind.State == "Attack" or mind.State == "Free" then
-		if Body.walkLand(body, target, reach * MELEE_STOP, fighter.WalkSpeed) then
+	local state, goal = mind.State, mind.Goal
+	local far = Flat.distance(target, root.Position) > SquadConfig.NearRange
+	if state == "Free" or (state ~= "Recover" and far) or (state == "Attack" and not goal) then
+		-- Mendekat lewat jalur biasa, tanpa tempat khusus.
+		local stand = if state == "Circle"
+			then SquadConfig.Circle.MaxRadius
+			else fighter.Reach * SquadConfig.Flank.ReachRatio
+		if Body.walkLand(body, target, stand, fighter.WalkSpeed) then
 			Facing.toward(root, humanoid, target)
 		else
 			Facing.release(root, humanoid)
 		end
 		return
 	end
-	if mind.State ~= "Recover" and distance > SquadConfig.NearRange then
-		Facing.release(root, humanoid)
-		Body.walkLand(body, target, SquadConfig.Circle.MaxRadius, fighter.WalkSpeed)
-		return
-	end
 	Facing.toward(root, humanoid, target)
-	local goal = mind.Goal
 	if goal then
-		local ratio = if mind.State == "Circle"
-			then SquadConfig.Circle.SpeedRatio
-			elseif mind.State == "Recover" then SquadConfig.Recover.SpeedRatio
-			else 1
-		Body.walkLand(body, goal, GOAL_REACH, fighter.WalkSpeed * ratio)
+		Body.walkLand(body, goal, GOAL_REACH, fighter.WalkSpeed * Squad.pace(mind, os.clock()))
 	else
 		Body.stop(body)
 	end
@@ -68,10 +68,9 @@ function Duel.step(fighter: Fighter, enemy: Model): boolean
 	local target = enemy:GetPivot().Position
 	local origin = body.Root.Position
 	local distance = (target - origin).Magnitude
-	local melee = fighter.Melee.Melee
-	local reach = if body.Mode == "Land" and melee then melee.Range else 0
+	local reach = if body.Mode == "Land" then fighter.Reach else 0
 	if body.Mode == "Land" then
-		move(fighter, target, reach)
+		move(fighter, target)
 	end
 
 	local now = os.clock()
@@ -84,11 +83,10 @@ function Duel.step(fighter: Fighter, enemy: Model): boolean
 	end
 	local damage, cooldown: number? = 0, nil
 	if inReach and mind.Token then
-		if not Team.strike(mind, origin, now) then
+		if not Team.strike(mind, origin) then
 			return false
 		end
-		Squad.finished(mind)
-		damage, cooldown = fighter.MeleeDamage(), fighter.Melee.UseCooldown
+		damage, cooldown = fighter.MeleeDamage(), Team.finished(mind, fighter.Melee.UseCooldown, now) - now
 	elseif not inReach and fighter.Shoot then
 		local shotCooldown, shotDamage = fighter.Shoot(origin, target)
 		if shotCooldown then

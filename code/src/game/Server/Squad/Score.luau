@@ -7,6 +7,7 @@ export type Situation = {
 	Flank: number, -- 0..1, sudut dari penyerang lain
 	CanAttack: boolean,
 	CanRecover: boolean,
+	Covered: boolean, -- temannya sedang menyergap yang memukulinya
 	CoverDuty: boolean,
 	Current: string,
 }
@@ -47,6 +48,7 @@ function Score.all(config: any, situation: Situation): { [string]: number }
 	end
 	if situation.CanRecover then
 		scores.Recover = weights.Recover * pressure * pressure
+			+ (if situation.Covered then config.Ambush.RetreatBonus else 0)
 	end
 	if situation.CoverDuty then
 		scores.Cover = weights.Cover

@@ -17,17 +17,23 @@ export type Member = {
 	StateAt: number,
 	Target: Foe?,
 	Goal: Vector3?, -- tempat berdiri untuk Circle / Recover / Cover; kosong = tidak ada tempat yang aman
-	GoalUntil: number,
+	Pace: number, -- kecepatan mengitari (fraksi WalkSpeed)
 	Radius: number, -- jarak mengitarinya
-	Token: boolean, -- memegang giliran menyerang
-	TokenAt: number,
+	Spin: number, -- arah mengitarinya: 1 atau -1
+	RoamUntil: number, -- sesudah ini jarak, kecepatan, & arahnya diacak ulang
+	TurnReadyAt: number, -- boleh berbalik arah lagi
+	Token: boolean, -- termasuk penyerang (garis depan)
+	HoldUntil: number,
 	InReachAt: number, -- terakhir kali sasaran dalam jangkauan
-	Swings: number,
-	MaxSwings: number,
-	Busy: boolean, -- sedang mengayun: gilirannya tidak diambil
+	ReadyAt: number, -- cooldown pukulannya habis
+	Shift: number, -- geseran acak sesudah memukul (rad)
+	Depth: number, -- jarak acaknya (x jangkauan)
+	Busy: boolean, -- sedang mengayun: tempatnya tidak diambil
 	WaitSince: number,
 	RestUntil: number,
 	RecoverReadyAt: number,
+	AmbushUntil: number, -- sedang menyergap dari blindspot
+	CoveredUntil: number, -- ada teman yang menyergap pemukulnya: kesempatan mundur
 	Pressure: number, -- 0..1
 	HitAt: number,
 	HitBy: Instance?,
@@ -41,6 +47,7 @@ export type Entry = {
 	Foes: { Foe }, -- yang boleh dikejar AI ini
 	Allows: ((point: Vector3) -> boolean)?, -- batas tambahan pemiliknya (mis. jarak pulang)
 	Ground: BasePart,
+	Reach: number, -- jangkauan pukulnya (studs)
 }
 
 -- Yang harus dilindungi: teman yang menolong, pemain ber-HP rendah.

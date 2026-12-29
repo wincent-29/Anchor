@@ -193,6 +193,7 @@ return {
 			Switch = "Switch!",
 			GotIt = "I got you!",
 			Cover = "Get behind me!",
+			Ambush = "I've got its back!",
 			Retreat = "I'm hurt, falling back!",
 			Down = "I'm down! Help!",
 			Thanks = "Thanks, matey!",
@@ -213,8 +214,8 @@ return {
 	},
 	-- Ucapan taktik saat bertarung bersama.
 	Squad = {
-		Say = { Switch = "Switch!", GotIt = "I got you!", Cover = "Get behind me!" } :: { [string]: string },
-		Signs = { Switch = "!?", GotIt = "!", Cover = "!!" } :: { [string]: string },
+		Say = { Switch = "Switch!", GotIt = "I got you!", Cover = "Get behind me!", Ambush = "Behind you!" } :: { [string]: string },
+		Signs = { Switch = "!?", GotIt = "!", Cover = "!!", Ambush = "!" } :: { [string]: string },
 	},
 	Quest = {
 		Step = "Step %d/%d",

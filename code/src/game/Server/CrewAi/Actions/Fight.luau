@@ -56,6 +56,7 @@ function Fight.fighter(crew: Types.Crew): Duel.Fighter
 			Crew.say(crew, key)
 		end),
 		Melee = crew.Melee,
+		Reach = Duel.reach(crew.Melee),
 		WalkSpeed = CrewConfig.Stats.WalkSpeed,
 		NextAttack = 0,
 		MeleeDamage = function()

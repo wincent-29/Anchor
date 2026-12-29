@@ -34,13 +34,19 @@ function Team.foe(model: Model): Squad.Foe
 	return {
 		Key = model,
 		Position = model:GetPivot().Position,
+		Look = model:GetPivot().LookVector,
 		Limit = math.max(TeamConfig.Attackers - players, 0),
 	}
 end
 
 -- Boleh memukul sekarang? (kru AI & guard tidak punya ancang-ancang)
-function Team.strike(member: Squad.Member, position: Vector3, now: number): boolean
-	return squad:Strike(member, position, 0, now) ~= nil
+function Team.strike(member: Squad.Member, position: Vector3): boolean
+	return Squad.strike(member, position, 0) ~= nil
+end
+
+-- Sesudah memukul; hasilnya waktu boleh memukul lagi.
+function Team.finished(member: Squad.Member, cooldown: number, now: number): number
+	return squad:Finished(member, cooldown, now)
 end
 
 return Team

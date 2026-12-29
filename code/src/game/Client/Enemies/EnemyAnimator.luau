@@ -9,6 +9,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local CorpseFade = require(script.Parent.CorpseFade)
+local LegTwist = require(script.Parent.LegTwist)
 local Config = require(ReplicatedStorage.Shared.Config)
 
 local Animations = Config.EnemyAnimations
@@ -25,7 +26,9 @@ type Rig = {
 	RunFrom: number, -- studs/dtk mulai memakai Chase
 	Gait: string,
 	Speed: number,
+	Velocity: Vector3, -- gerak datar yang dihaluskan
 	Direction: number, -- 1 maju, -1 mundur
+	Legs: LegTwist.Twist?, -- pinggul mengikuti arah jalan, dada tetap menghadap lawan
 	Last: Vector3,
 	Attack: AnimationTrack?,
 	AttackAt: number,
@@ -114,19 +117,32 @@ local function update(dt: number)
 		local position = rig.Root.Position
 		local moved = (position - rig.Last) * Vector3.new(1, 0, 1)
 		rig.Last = position
-		rig.Speed += (moved.Magnitude / dt - rig.Speed) * math.min(Animations.SpeedSmoothing * dt, 1)
+		rig.Velocity = rig.Velocity:Lerp(moved / dt, math.min(Animations.SpeedSmoothing * dt, 1))
+		rig.Speed = rig.Velocity.Magnitude
 
 		local speed = rig.Speed
 		local gait = if speed < Animations.MoveSpeed then "Idle" elseif speed < rig.RunFrom then "Walk" else "Chase"
 		setGait(rig, gait)
+		-- Sudut arah jalan terhadap arah hadap. Jauh ke belakang = klip jalannya diputar terbalik.
+		local angle = 0
+		if gait ~= "Idle" and model:GetAttribute("Attacking") ~= true then
+			local movement = rig.Root.CFrame:VectorToObjectSpace(rig.Velocity)
+			angle = math.atan2(-movement.X, -movement.Z)
+			local turn = Animations.Strafe.BackwardAngle
+			if math.abs(angle) > (if rig.Direction > 0 then math.pi - turn else turn) then
+				rig.Direction = -1
+				angle = (angle + math.pi) % (2 * math.pi)
+				angle = if angle > math.pi then angle - 2 * math.pi else angle
+			else
+				rig.Direction = 1
+			end
+		end
+		if rig.Legs then
+			LegTwist.aim(rig.Legs, angle, dt)
+		end
 		if gait ~= "Idle" then
 			local natural = (if gait == "Walk" then Animations.WalkClipSpeed else Animations.ChaseClipSpeed) * rig.Scale
 			local range = Animations.SpeedRange
-			-- Berjalan mundur (menghadap lawan sambil menjauh) = klipnya diputar terbalik.
-			local ahead = if moved.Magnitude > 0 then rig.Root.CFrame.LookVector:Dot(moved.Unit) else 1
-			if math.abs(ahead) > Animations.BackwardDot then
-				rig.Direction = math.sign(ahead)
-			end
 			rig.Tracks[gait]:AdjustSpeed(math.clamp(speed / natural, range.Min, range.Max) * rig.Direction)
 			-- Pukulannya sudah lewat dan badannya berjalan lagi: jangan meluncur dalam pose menyerang.
 			if rig.Attack and model:GetAttribute("Attacking") ~= true then
@@ -173,7 +189,9 @@ function EnemyAnimator.track(model: Instance)
 		RunFrom = definition.WalkSpeed * Animations.ChaseRatio,
 		Gait = "Idle",
 		Speed = 0,
+		Velocity = Vector3.zero,
 		Direction = 1,
+		Legs = LegTwist.new(model),
 		Last = (root :: BasePart).Position,
 		Attack = nil,
 		AttackAt = 0,

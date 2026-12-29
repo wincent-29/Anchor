@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Places = require(script.Parent.Parent.CrewAi.Places)
 local EnemyFactory = require(script.Parent.Parent.Enemies.EnemyFactory)
 
 local Gallery = Config.Enemies.Gallery
@@ -135,6 +136,7 @@ local function build(): Model
 		end
 	end
 	model.Parent = Workspace:WaitForChild("World")
+	Places.addTestGround(ground) -- kru AI bisa ikut bertarung di sini
 	return model
 end
 

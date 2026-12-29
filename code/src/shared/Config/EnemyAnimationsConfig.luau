@@ -17,7 +17,14 @@ return {
 	ChaseRatio = 0.65, -- fraksi WalkSpeed: di atas ini memakai Chase
 	SpeedSmoothing = 10, -- penghalus kecepatan terukur (per dtk)
 	SpeedRange = { Min = 0.6, Max = 1.5 }, -- laju klip jalan
-	BackwardDot = 0.3, -- bergerak sejauh ini ke belakang (kosinus): klip jalannya diputar terbalik
+	-- Berjalan ke samping / mundur sambil menghadap lawan: pinggul berputar ke arah jalan, dada & kepala diputar balik.
+	Strafe = {
+		MaxHips = math.rad(75), -- putaran pinggul paling jauh
+		Chest = 0.7, -- bagian putaran itu yang dibalik di pinggang
+		Head = 0.3, -- sisanya di leher
+		Smoothing = 9, -- per dtk
+		BackwardAngle = math.rad(75), -- sedekat ini dari arah belakang = berjalan mundur
+	},
 	Fade = { Move = 0.2, Attack = 0.1, AttackOut = 0.25, Hit = 0.06, Death = 0.12, Rise = 0 },
 	ComboReset = 4, -- dtk tanpa menyerang: kembali ke pukulan pertama
 	StaggerSeconds = 0.35, -- tersentak selama ini atau lebih memakai Stagger, kurang dari itu Hit

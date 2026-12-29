@@ -331,27 +331,24 @@ local function findStrike(enemy: Enemy, target: Candidate?, heading: Vector3?, r
 	return nil
 end
 
--- Mengitari, mundur, atau menutup teman sambil tetap menghadap sasaran. false = masih jauh: mendekat dulu.
-local function holdPlace(enemy: Enemy, target: Candidate, now: number): boolean
+-- Bergerak menurut otak kelompok sambil tetap menghadap sasaran: mengepung, mengitari, mundur, atau menutup teman.
+-- false = masih jauh atau tempatnya tidak bisa dipijak: mendekat lewat jalur biasa.
+local function holdPlace(enemy: Enemy, target: Candidate, inReach: boolean, now: number): boolean
 	local mind = enemy.Mind
+	local state, goal = mind.State, mind.Goal
 	local position, point = enemy.Root.Position, target.Root.Position
-	if
-		mind.State ~= "Recover"
-		and (
-			flatDistance(point, position) > SquadConfig.NearRange
-			or math.abs(point.Y - position.Y) > LandSpawn.AttackHeight
-		)
-	then
+	local near = flatDistance(point, position) <= SquadConfig.NearRange
+	-- Yang mengitari tetap di lantainya sendiri walau sasaran di atas tebing; penyerang & penutup naik mendekat.
+	local level = state == "Circle" or math.abs(point.Y - position.Y) <= LandSpawn.AttackHeight
+	if state ~= "Recover" and not (near and level) then
+		return false
+	end
+	if state == "Attack" and not goal and not inReach then
 		return false
 	end
 	Facing.toward(enemy.Root, enemy.Humanoid, point)
-	local goal = mind.Goal
 	if goal and flatDistance(goal, position) > GOAL_REACH then
-		local ratio = if mind.State == "Circle"
-			then SquadConfig.Circle.SpeedRatio
-			elseif mind.State == "Recover" then SquadConfig.Recover.SpeedRatio
-			else 1
-		moveTo(enemy, goal, enemy.Definition.WalkSpeed * ratio, now)
+		moveTo(enemy, goal, enemy.Definition.WalkSpeed * Squad.pace(mind, now), now)
 	elseif enemy.MoveGoal then
 		LandBrain.stop(enemy)
 	end
@@ -417,6 +414,9 @@ function LandBrain.think(enemy: Enemy, squad: Squad.Squad, now: number)
 	local attackStart = enemy.AttackStart
 	if attackStart then
 		LandBrain.stop(enemy)
+		if target then
+			Facing.toward(root, enemy.Humanoid, target.Root.Position)
+		end
 		if not heading then
 			setAttacking(enemy, false)
 		elseif now - attackStart >= enemy.Windup then
@@ -425,8 +425,7 @@ function LandBrain.think(enemy: Enemy, squad: Squad.Squad, now: number)
 				strike.Damage(definition.Damage, enemy.Model)
 			end
 			setAttacking(enemy, false)
-			Squad.finished(mind)
-			enemy.NextAttack = now + definition.AttackCooldown
+			enemy.NextAttack = squad:Finished(mind, definition.AttackCooldown, now)
 		end
 		return
 	end
@@ -443,19 +442,25 @@ function LandBrain.think(enemy: Enemy, squad: Squad.Squad, now: number)
 	local free = strike ~= nil and (strike.Barrier or mind.State == "Free")
 	if strike and (free or mind.Token) then
 		mind.InReachAt = now
-		LandBrain.stop(enemy)
-		Facing.toward(root, enemy.Humanoid, strike.Position)
-		if now >= enemy.NextAttack then
+		local wait = if now < mind.AmbushUntil then SquadConfig.Ambush.CooldownSkip else 0
+		if now >= enemy.NextAttack - wait then
 			local windup = if free
 				then definition.AttackWindup
-				else squad:Strike(mind, position, definition.AttackWindup, now)
+				else Squad.strike(mind, position, definition.AttackWindup)
 			if windup then
+				LandBrain.stop(enemy)
+				Facing.toward(root, enemy.Humanoid, strike.Position)
 				startSwing(enemy, windup, now)
+				return
 			end
 		end
-		return
+		if free then
+			LandBrain.stop(enemy)
+			Facing.toward(root, enemy.Humanoid, strike.Position)
+			return
+		end
 	end
-	if target and mind.State ~= "Free" and mind.State ~= "Attack" and holdPlace(enemy, target, now) then
+	if target and mind.State ~= "Free" and holdPlace(enemy, target, strike ~= nil, now) then
 		checkStuck(enemy, now)
 		return
 	end

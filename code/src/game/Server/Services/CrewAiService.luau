@@ -107,6 +107,7 @@ local function coordinate(plans: { Plan })
 				Position = body.Root.Position,
 				Foes = foes,
 				Ground = body.Ground,
+				Reach = crew.Fighter.Reach,
 			})
 		else
 			Squad.leave(crew.Fighter.Mind)
@@ -178,7 +179,8 @@ end
 
 -- ===== API Publik (server) =====
 
-function CrewAiService:Spawn(roleId: string, leader: Player?): (boolean, string?)
+-- `beside` = true: langsung berdiri di samping `leader` bila ia di darat (alat uji); kalau tidak, muncul di dek.
+function CrewAiService:Spawn(roleId: string, leader: Player?, beside: boolean?): (boolean, string?)
 	local role = CrewConfig.Roles[roleId]
 	if not role then
 		return false, "Invalid"
@@ -249,6 +251,12 @@ function CrewAiService:Spawn(roleId: string, leader: Player?): (boolean, string?
 	Crew.show(crew, "OnDeck")
 	status.Parent = folder
 	table.insert(crews, crew)
+	local root = if beside and leader then CharacterCheck.aliveRoot(leader) else nil
+	local place = if root then Places.at(root.Position) else nil
+	if root and place and place.Ground then
+		local side = root.CFrame.RightVector * CrewConfig.Follow.Distance * (if spawned % 2 == 0 then 1 else -1)
+		Body.placeOnLand(body, place.Ground, Places.beside(place.Ground, root.Position, side))
+	end
 	return true, nil
 end
 

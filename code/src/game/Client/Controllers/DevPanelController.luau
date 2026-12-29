@@ -434,7 +434,8 @@ end
 local function buildEnemies()
 	section("ENEMIES")
 	subheader("Spawn in front of you")
-	row({ command("Enemy Gallery", "EnemyGallery") })
+	row({ command("Enemy Gallery", "EnemyGallery"), command("Kill All Enemies", "KillEnemies") })
+	row({ command("+ Crew AI Beside You", "SpawnCrewAi", "Deckhand"), command("Clear Crew AI", "ClearCrewAi") })
 	local ids: { string } = {}
 	for enemyId in Config.Enemies.Land do
 		table.insert(ids, enemyId)

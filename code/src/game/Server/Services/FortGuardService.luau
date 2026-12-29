@@ -140,6 +140,7 @@ function FortGuardService:Add(guardId: string, displayName: string, islandName: 
 			Body = body,
 			Mind = Squad.member(model),
 			Melee = Config.Tools.Tools[GuardConfig.Weapon],
+			Reach = Duel.reach(Config.Tools.Tools[GuardConfig.Weapon]),
 			WalkSpeed = GuardConfig.WalkSpeed,
 			NextAttack = 0,
 			MeleeDamage = weaponDamage,
@@ -244,6 +245,7 @@ local function thinkAll(dt: number)
 				Position = guard.Body.Root.Position,
 				Foes = foes,
 				Ground = fortGround(),
+				Reach = guard.Fighter.Reach,
 			})
 		else
 			Squad.leave(guard.Fighter.Mind)

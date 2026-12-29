@@ -611,7 +611,7 @@ local HANDLERS: { [string]: ActionServer.Handler } = {
 		if type(roleId) ~= "string" then
 			return false, "Invalid"
 		end
-		return CrewAiService:Spawn(roleId, player)
+		return CrewAiService:Spawn(roleId, player, true)
 	end,
 	ClearCrewAi = function()
 		CrewAiService:Clear()

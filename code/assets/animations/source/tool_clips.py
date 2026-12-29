@@ -22,7 +22,7 @@ def heave(t, v, T=3.2):   # senjata berat di bahu: napas lebih dalam, beban berp
 TWIST = dict(CaptainsGreatsword=-20)   # pinggul ikut menyerong saat jalan & sprint (derajat); sisanya dari pinggang
 def stroll(tool, kind='walk'):
     def f(t, v):
-        T = gait_of(kind).T; v['wst'] = v['wst'] * 0 if tool in SWUNG else v['wst']; c, s = gait(t, v, kind, sway=dict(DualDagger=1, Bare=1, Cutlass=.5, Flintlock=.5, Blunderbuss=.45, CaptainsGreatsword=.5).get(tool, .6))
+        T = gait_of(kind).T; v['wst'] = v['wst'] * 0 if tool in SWUNG else v['wst']; c, s = gait(t, v, kind, sway=dict(DualDagger=1, Bare=1, Cutlass=.5, Flintlock=.5, Blunderbuss=.45, CaptainsGreatsword=.5, BoardingAxe=.5).get(tool, .6))
         if tool in TWIST: h = TWIST[tool]; v['hip'] = v['hip'] + np.array([0, h, 0]); v['fk']['aim'] = v['fk'].get('aim', 0) - h; v['wst'] = v['wst'] + np.array([0, sum(IDLE[tool][k][1] for k in ('hip', 'wst')) - h - IDLE[tool]['wst'][1], 0])   # dada tetap menyerong seperti saat diam, kaki tetap melangkah lurus
         lag = np.cos(2 * np.pi * (t / T - .1)); fall = -np.cos(4 * np.pi * (t / T - .2))
         # fase 0 = kaki kanan di depan, jadi tangan kiri di depan
@@ -141,7 +141,7 @@ def attacks():
     A['BoardingPikeThrust'] = [(0, k, smooth), (.22, r, out(1.6)), (.36, rb, smooth), (.44, md, inn(1.6)), (.49, th, line), (.55, tb, out(2)), (.72, tb, line), (.92, P(md, pel=(.05, -.35, .1), hip=(-2, -8, 0), wst=(-3, -8, 0), rh=(1.4, -.5, -.5), wd=(8, 1, 0), lh=(-1.2, -.6, -1.0)), smooth), (1.15, k, smooth)]
     return A
 
-NAMES = ('BoardingAxeSwing1', 'BoardingAxeSwing2', 'BoardingAxeSwing3', 'BoardingAxeCleaveDown', 'DualDaggerSlashR', 'DualDaggerSlashL', 'BoardingPikeThrust', 'CaptainsGreatswordSlash', 'CaptainsGreatswordSlash2', 'CaptainsGreatswordSlash3', 'CaptainsGreatswordLeap', 'CaptainsGreatswordSweep')
+NAMES = ('DualDaggerSlashR', 'DualDaggerSlashL', 'BoardingPikeThrust', 'CaptainsGreatswordSlash', 'CaptainsGreatswordSlash2', 'CaptainsGreatswordSlash3', 'CaptainsGreatswordLeap', 'CaptainsGreatswordSweep')
 
 def aim_pose():   # membidik (Blunderbuss): lengan & dada dari pose siap tembak klip Shoot, ditahan
     d = json.load(open(f'{HERE}/../BlunderbussShoot_v6.json')); f = min(d['frames'], key=lambda f: abs(f['t'] - AIM_AT)); W = {n: (np.array(m)[:, :3], np.array(m)[:, 3]) for n, m in f['W'].items()}; I = (np.eye(3), np.zeros(3))
@@ -158,7 +158,7 @@ def resting(t):   # lengan dari pose diam yang sudah jadi (<Tool>Idle.json), sup
 SETTLE = dict(BoardingAxe=3.4, BoardingPike=3, Blunderbuss=2.6, CaptainsGreatsword=1, DualDagger=0)   # derajat: senjata turun sesaat sesudah kaki mendarat, supaya beratnya terasa
 def arms_only(t):   # klip lengan saja (melompat, berenang, duduk) dari pose diam yang dibuat di stage/
     d = json.load(open(f'{HERE}/../{t}Idle.json')); F = []; I = (np.eye(3), np.zeros(3))
-    for f in d['frames']: W = {n: (np.array(m)[:, :3], np.array(m)[:, 3]) for n, m in f['W'].items()}; F.append(dict(t=f['t'], pelvis=f['pelvis'], W=W, T={n: W.get(J[n][0], I)[0].T @ W[n][0] for n in W}, two=0.))
+    for f in d['frames']: W = {n: (np.array(m)[:, :3], np.array(m)[:, 3]) for n, m in f['W'].items()}; F.append(dict(t=f['t'], pelvis=f['pelvis'], W=W, T={n: W.get(J[n][0], I)[0].T @ W[n][0] for n in W}, two=f.get('two', 0.)))
     save(t + 'Air', F, True, ARMS)
 def upper_only(t, n):   # klip dari stage/ yang di game hanya menggerakkan badan atas (membidik sambil melangkah)
     d = json.load(open(f'{HERE}/../{t}{n}.json')); I = (np.eye(3), np.zeros(3)); F = []
@@ -181,6 +181,7 @@ def make(job):
     elif n == 'Idle': F = clip(t + n, [(0, p, line), (3.2, p, line)], OFF(t), warp=heave if t in CARRY else breathe, loop=True, tool=t, carry=gun and (gun, lambda x: (1.2 if t == 'Blunderbuss' else 0 if t in CARRY else .5) * np.sin(2 * np.pi * x / 3.2 - .7))); save(t + 'Air', F, True, ARMS)
     elif n in ('Walk', 'Sprint'):
         T = gait_of(n.lower()).T; tilt = dict(Blunderbuss=14, BoardingAxe=2, CaptainsGreatsword=0, BoardingPike=11).get(t, 0)
+        if t == 'BoardingAxe' and n == 'Sprint': tilt = 11   # badan condong: tangan diangkat supaya paha tidak mengenainya
         if t == 'BoardingPike' and n == 'Sprint': tilt = 20   # badan condong: mata tombak diangkat supaya tidak menunduk ke tanah
         F = clip(t + n, [(0, p, line), (T, p, line)], OFF(t), warp=stroll(t, n.lower()), loop=True, tool=t, carry=(swinging(t + n, n.lower()), None) if t == 'DualDagger' else gun and (gun, lambda x: tilt + SETTLE[t] * -np.cos(4 * np.pi * (x / T - .2))))
         if t == 'DualDagger' and n == 'Walk': save('ToolStride', F, True, LEGS, prio=5)
@@ -188,7 +189,7 @@ def make(job):
 
 if __name__ == '__main__':   # python tool_clips.py [Tool | Klip ...]: tiap klip dikerjakan terpisah, sejajar
     from multiprocessing import Pool
-    jobs = [(t, n) for t in IDLE for n in ('Walk', 'Sprint') + (() if t == 'Bare' else ('Air',) if t == 'Cutlass' else ('Air', 'AimWalk') if t == 'Flintlock' else ('Idle',)) + (*(n for n in NAMES if n.startswith(t)), *(('StrafeLeft', *CARRIED_SIDLE) if t in TWIST else ()), *(('Aim',) if t == 'Blunderbuss' else SIDLE if t == 'DualDagger' else ()))]; want = sys.argv[1:]
+    jobs = [(t, n) for t in IDLE for n in ('Walk', 'Sprint') + (() if t == 'Bare' else ('Air',) if t in ('Cutlass', 'BoardingAxe') else ('Air', 'AimWalk') if t == 'Flintlock' else ('Idle',)) + (*(n for n in NAMES if n.startswith(t)), *(('StrafeLeft', *CARRIED_SIDLE) if t in TWIST else ()), *(('Aim',) if t == 'Blunderbuss' else SIDLE if t == 'DualDagger' else ()))]; want = sys.argv[1:]
     jobs = [(t, n) for t, n in jobs if not want or t in want or n in want or t + n in want]
     first = [j for j in jobs if j[1] == 'Idle']; later = [j for j in jobs if j not in first]
     with Pool(min(8, len(jobs))) as pool: pool.map(make, first, 1); pool.map(make, later, 1)   # jalan & serangan memakai hasil Idle

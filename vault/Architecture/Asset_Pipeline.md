@@ -57,7 +57,7 @@
   | Main Game: Portrait | `rbxassetid://87454171390903` | — |
   | Main Game: FortTower | `rbxassetid://128942858880025` | — |
   | Main Game: Bag / Hammer / ShipCannon | `rbxassetid://93936029184804` / `75321370143035` / `104479707298012` | — |
-  | Main Game: Blunderbuss / BoardingAxe / BoardingPike | `rbxassetid://114497397987767` / `92259234979216` / `98666640943531` | — |
+  | Main Game: Blunderbuss / BoardingAxe / BoardingPike | `rbxassetid://114497397987767` / `71546523322030` / `98666640943531` | — |
   | Main Game: CaptainsGreatsword / DualDagger | `rbxassetid://134875730989606` / `75512007757475` | — |
   | Sea Chart: ChartShip / Player / Mark / Treasure | `rbxassetid://138297955864271` / `99790361110275` / `100415074885546` / `138545489177529` | — |
   | Sea Chart: Beacon / BeaconLit / Rose | `rbxassetid://116974287360555` / `136666208973529` / `80511968892566` | — |

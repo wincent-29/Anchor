@@ -1,17 +1,42 @@
 --!strict
 -- Gerak Boarding Axe: 3 pukulan beruntun (ke-3 hantaman dari atas kepala), skill Cleave Down (bacokan lurus ke satu musuh).
--- Arti tiap isian: Moves/init. Waktu = BEATS di assets/animations/stage/clips/Heavy/BoardingAxe*_v6.py & *_v7.py (kaki terkunci).
--- Length Swing3 & CleaveDown lebih pendek daripada klipnya: sisanya membaur ke pose siaga supaya kendali cepat kembali.
+-- Arti tiap isian: Moves/init. Waktu = BEATS di assets/animations/stage/clips/Heavy/BoardingAxe*.py (kaki terkunci).
 
 local STEEL = Color3.fromRGB(226, 230, 234)
 local EMBER = Color3.fromRGB(255, 196, 128)
 
+-- Pukulan 1 & 2 berangka sama, hanya arahnya yang berbeda.
+local function chop(animation: string)
+	return {
+		Animation = animation,
+		Length = 0.92,
+		FadeIn = 0.06,
+		FadeOut = 0.15,
+		Walk = true,
+		LockAt = 0.17,
+		CancelAt = 0.55, -- jarak ke pukulan berikutnya
+		Motion = {},
+		Hits = {
+			{
+				From = 0.23,
+				To = 0.31,
+				Shape = "Cone",
+				Range = 6,
+				Degrees = 45,
+				MaxTargets = 1,
+				Push = 0.3,
+				PushTime = 0.12,
+			},
+		},
+	}
+end
+
 return {
-	Grip = CFrame.new(0, 0, 0.9), -- tangan kanan di bawah kepala kapak, tangan kiri di pangkal gagang (dibaca juga oleh weapons.py)
-	Idle = "rbxassetid://107204988776154",
-	Walk = "rbxassetid://88085553865579",
-	Sprint = "rbxassetid://131612300800750",
-	Air = "rbxassetid://119547998102546",
+	Grip = CFrame.new(0, 0, 0.65), -- tangan kanan di tengah gagang, tangan kiri di pangkalnya (dibaca juga oleh weapons.py)
+	Idle = "rbxassetid://83264330621862",
+	Walk = "rbxassetid://127942438772824",
+	Sprint = "rbxassetid://106973731244501",
+	Air = "rbxassetid://78602320533463",
 	Combo = { "Swing1", "Swing2", "Swing3" },
 	ComboReset = 0.1, -- sesudah klipnya habis kapak kembali siaga, jadi mulai dari pukulan 1 lagi
 
@@ -23,66 +48,22 @@ return {
 	},
 
 	Moves = {
-		-- Bacokan miring, kanan atas ke kiri bawah.
-		Swing1 = {
-			Animation = "rbxassetid://119562343035539",
-			Length = 1.3,
-			FadeIn = 0.08,
-			FadeOut = 0.2,
-			Walk = true,
-			LockAt = 0.37,
-			CancelAt = 0.8,
-			Motion = { { From = 0.38, To = 0.58, Distance = 2, Ease = 2 } },
-			Hits = {
-				{
-					From = 0.5,
-					To = 0.6,
-					Shape = "Cone",
-					Range = 6,
-					Degrees = 45,
-					MaxTargets = 1,
-					Push = 0.3,
-					PushTime = 0.12,
-				},
-			},
-		},
-		-- Ayunan balik naik, kiri bawah ke bahu kanan; ujungnya langsung menjadi ancang-ancang Swing3.
-		Swing2 = {
-			Animation = "rbxassetid://138434150788156",
-			Length = 1.15,
-			FadeIn = 0.14, -- klik telat: kapak yang sudah mulai pulang membaur lembut ke sambungan
-			FadeOut = 0.2,
-			Walk = true,
-			LockAt = 0.27,
-			CancelAt = 0.7,
-			Motion = { { From = 0.28, To = 0.48, Distance = 1.5, Ease = 2 } },
-			Hits = {
-				{
-					From = 0.4,
-					To = 0.5,
-					Shape = "Cone",
-					Range = 6,
-					Degrees = 45,
-					MaxTargets = 1,
-					Push = 0.3,
-					PushTime = 0.12,
-				},
-			},
-		},
-		-- Diangkat ke atas bahu lalu dihantam ke tanah: lebih sempit, lebih sakit.
+		Swing1 = chop("rbxassetid://103705490639550"), -- kanan atas ke kiri bawah
+		Swing2 = chop("rbxassetid://127071964710571"), -- balik ke kanan, mata kapak dibalik
+		-- Diangkat ke atas kepala lalu dihantam lurus ke bawah: lebih sempit, lebih sakit.
 		Swing3 = {
-			Animation = "rbxassetid://133984670361114",
-			Length = 1.3,
-			FadeIn = 0.16,
-			FadeOut = 0.3,
+			Animation = "rbxassetid://112590189332856",
+			Length = 1.13,
+			FadeIn = 0.06,
+			FadeOut = 0.2,
 			Walk = true,
-			LockAt = 0.4,
-			CancelAt = 1.15,
-			Motion = { { From = 0.46, To = 0.7, Distance = 3.5, Ease = 2 } },
+			LockAt = 0.22,
+			CancelAt = 0.7,
+			Motion = {},
 			Hits = {
 				{
-					From = 0.6,
-					To = 0.72,
+					From = 0.3,
+					To = 0.38,
 					Shape = "Cone",
 					Range = 6.5,
 					Degrees = 35,
@@ -94,18 +75,18 @@ return {
 			},
 		},
 		CleaveDown = {
-			Animation = "rbxassetid://91413058262109",
-			Length = 1.4,
+			Animation = "rbxassetid://106883032301492",
+			Length = 1.5,
 			FadeIn = 0.1,
-			FadeOut = 0.3,
+			FadeOut = 0.2,
 			Walk = false,
 			LockAt = 0.6,
 			CancelAt = 1.3,
-			Motion = { { From = 0.7, To = 0.84, Distance = 3, Ease = 1.5 } },
+			Motion = { { From = 0.66, To = 0.78, Distance = 1.5, Ease = 1.5 } },
 			Hits = {
 				{
-					From = 0.78, -- kapak sudah turun setinggi kepala
-					To = 0.88,
+					From = 0.73, -- kapak sudah turun setinggi kepala
+					To = 0.83,
 					Shape = "Line",
 					Range = 7,
 					Width = 1.6,
@@ -125,19 +106,19 @@ return {
 	Effects = {
 		-- Detik klip untuk efek.
 		Times = {
-			Swing1 = { Swish = 0.42, On = 0.47, Off = 0.63 },
-			Swing2 = { Swish = 0.32, On = 0.36, Off = 0.55 },
-			Swing3 = { Swish = 0.5, On = 0.53, Off = 0.7, Dust = 0.66, Shake = 0.67 },
+			Swing1 = { Swish = 0.16, On = 0.19, Off = 0.32 },
+			Swing2 = { Swish = 0.16, On = 0.19, Off = 0.32 },
+			Swing3 = { Swish = 0.22, On = 0.26, Off = 0.37, Dust = 0.33, Shake = 0.33 },
 			CleaveDown = {
 				Lift = 0.04,
 				Lamp = 0.25,
-				Glint = 0.6,
-				Release = 0.7,
-				Swish = 0.68,
-				On = 0.74,
-				Land = 0.84,
-				Off = 0.89,
-				Shake = 0.9,
+				Glint = 0.57,
+				Release = 0.66,
+				Swish = 0.66,
+				On = 0.7,
+				Land = 0.79,
+				Off = 0.84,
+				Shake = 0.79,
 			},
 		},
 		Range = { Basic = 60, Skill = 110 }, -- jarak suara (studs)

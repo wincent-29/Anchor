@@ -352,7 +352,7 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 2026-12-29 | Cutlass, combo `v2` | "swingan cutlass gapapa agak dilebarin tapi yang penting ga terlalu wide. Torso juga boleh ada pergerakan dikit ga benar2 kaku" | `v3`: busur cepat 94–107°, torso 37–48°, kepala tetap diam |
 | 2026-12-29 | Flintlock, pose tembak `v1` | Gambar prajurit membidik satu tangan: "animasi stance waktu nembaknya begini, tapi tangan yang ga megang tembakannya di santaiin aja badannya extra miring" | Stance duelis: badan menyamping ±60°, bahu kanan ke sasaran, lengan lurus, kaki terbuka depan-belakang, tangan kiri menggantung, kepala tetap ke sasaran. **Pengecualian 2.13b:** badan memang berputar saat masuk & keluar pose ini, tetapi diam selama menembak |
 | 2026-12-29 | Flintlock terpasang | "jalan sambil aimnya itu dijadii 20%", "ngestuck masih make animasinya aim", laras tembus pandang, "masi gede damagenya" | Jalan bidik 20% + langkah kecil; klip bidik dihentikan saat ganti tool; laras ditutup hitam; damage 8–12; Ricochet Shot. **Pelajaran: periksa laras dari depan, dan ganti tool saat tombol bidik ditahan** |
-| 2026-12-29 | Boarding Axe & animasi berikutnya | Kartu gerak: "Setuju, lanjut"; "ambil animasi kebanyakan dari game namanya the forge roblox buat referensi animasi tambahan juga" | The Forge jadi acuan tambahan ([[Ref_Axe_Two_Handed]]): tempo & bentuk gerak ditiru, klip aslinya tidak disalin. Pose kunci `BoardingAxePoses_v1` menunggu penilaian user. **Pelajaran:** gagang bersih di boneka tetapi masuk dada avatar 0,37 stud; `MARGIN` di `led.py` menjaganya |
+| 2026-12-29 | Boarding Axe & animasi berikutnya | Kartu gerak: "Setuju, lanjut"; "ambil animasi kebanyakan dari game namanya the forge roblox buat referensi animasi tambahan juga" | The Forge jadi acuan tambahan ([[Ref_Axe_Two_Handed]]): tempo & bentuk gerak ditiru, klip aslinya tidak disalin. Pose kunci `BoardingAxePoses_v1` disetujui user ("Setuju, animasikan"). **Pelajaran:** gagang bersih di boneka tetapi masuk dada avatar 0,37 stud; `MARGIN` di `led.py` menjaganya |
 
 **Versi yang dikirim**
 | Aset | Versi | Status |
@@ -364,9 +364,7 @@ Lulus ukuran berarti rapi secara teknis, **bukan** berarti enak. Tetap minta use
 | 5 tool batch 1 | `v2` (2026-12-22), gaya Nightreign | Ditolak: mata bilah kapak terbalik, menembus badan, greatsword tanpa combo |
 | 5 tool batch 1 | `v4` (2026-12-22), bebas tembus, combo greatsword, siku turun saat diam | Ditolak: canggung, kapak berputar setelah memukul, senjata berat harus dua tangan |
 | 5 tool batch 1 | `v5` (2026-12-23), senjata berat dua tangan, pulang lurus, langkah samping | Ditolak: "semuanya masih cacat" |
-| Boarding Axe (3 pukulan + Cleave Down) | `v6` (2026-12-23), dibuat di panggung Blender | **Terpasang di Main Game**, menunggu penilaian user. `v5` disimpan sampai `v6` disetujui |
-| Boarding Axe (3 pukulan) | `v7` (2026-12-23), kuda-kuda lebar terkunci, badan atas = `v6` | **Terpasang**, menunggu penilaian user |
-| Boarding Axe (pukulan ke-3 `v8`, Cleave Down `v7`) | 2026-12-23, hantaman tegak lurus di tengah badan, waktu tetap | **Terpasang**, menunggu penilaian user |
+| Boarding Axe (3 pukulan + Cleave Down, diam, jalan, sprint, udara) | 2026-12-29, versi cepat, model 3,8 stud | **Terpasang & lolos tes Play**, menunggu penilaian user |
 | Boarding Pike, Blunderbuss (semua serangan: `v6`), Dual Dagger (`v7` = `v6` + ujung disambung ke pose diam baru) | 2026-12-23, panggung Blender + kaki terkunci | **Terpasang**, menunggu penilaian user |
 | Captain's Greatsword (diam, jalan, udara, semua serangan) | `v7` (2026-12-23), dipikul di bahu kanan; serangan berangkat dari & pulang ke bahu | Ditolak: terbaca siaga, tidak santai |
 | Captain's Greatsword (diam, jalan, sprint, udara, semua serangan) | `v8` (2026-12-23), dua tangan, bilah rebah ±22° & lurus ke belakang (revisi 2); tebasannya = `v7`, hanya ujung klip dibaurkan (`rejoin.py`) | **Terpasang**, menunggu penilaian user |

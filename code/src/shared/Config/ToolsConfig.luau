@@ -111,7 +111,7 @@ local WEAPONS: { [string]: Weapon } = {
 		Kind = "BoardingAxe",
 		Archetype = "Heavy",
 		BaseTier = 1,
-		UseCooldown = 0.8,
+		UseCooldown = 0.55,
 		Moves = "BoardingAxe",
 		Tiers = melee(6, { 9, 12, 15, 20 }),
 	},

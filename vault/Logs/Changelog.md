@@ -5,13 +5,13 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
-## 2026-12-29 — Boarding Axe: Kartu Gerak Disetujui, Model 3,8 Stud, & Pose Kunci (Belum Terpasang)
-- **Tipe:** aset + alat animasi + vault (baru: `clips/Heavy/BoardingAxePoses_v1`, `previews/BoardingAxe_poses_v1.png`, [[Ref_Axe_Two_Handed]]; diubah: `boarding_axe.py`, `BoardingAxe.glb/.blend`, `weapons.py`, `led.py`, `build.py`).
-- **Permintaan user:** revisi Axe sesudah Cutlass & Flintlock dinilai aman; The Forge jadi acuan animasi tambahan.
-- **Kartu disetujui:** kena 0,25 / 0,25 / 0,32 dtk, jarak pukulan 0,55 / 0,55 / 0,70, Cleave Down ±0,75 dtk; damage tetap.
-- **Isi:** panjang 4,9 → 3,8 stud, kepala lebih ramping; 11 pose dua tangan. Genggaman rancangan 0,9 → 0,65 supaya gagang tidak masuk dada avatar.
-- **Diukur di pose kunci (boneka & avatar):** tembus maks 0,26 stud ke lengan, 0,18 ke dada (batas 0,17, akhir pukulan 1).
-- **Belum:** persetujuan pose, animasi, unggah model, Config. **Game masih memakai Axe lama.**
+## 2026-12-29 — Boarding Axe Terpasang (Model 3,8 Stud, Combo Cepat, Cleave Down)
+- **Tipe:** aset + Config + alat animasi (baru: `clips/Heavy/BoardingAxe{Idle,Swing1,Swing2,Swing3,CleaveDown}.py`, `stage/heavy.py`, `previews/BoardingAxe_play.mp4`, [[Ref_Axe_Two_Handed]]; diubah: `boarding_axe.py`, model, `Moves/BoardingAxe`, `ToolsConfig`, `GripTracks`, `tool_clips.py`, `weapons.py`, `led.py`, `build.py`).
+- **Permintaan user:** revisi Axe sesudah Cutlass & Flintlock aman; The Forge jadi acuan animasi tambahan. Kartu gerak dan pose kunci disetujui.
+- **Isi:** panjang 4,9 → 3,8 stud; genggaman 0,9 → 0,65. Pukulan 1 kanan atas → kiri bawah, 2 balik ke kanan dengan mata dibalik, 3 hantaman lurus. Jarak 0,55 / 0,55 / 0,70 dtk, tanpa maju. Cleave Down kena ±0,75 dtk, maju 1,5 stud (dulu 3). Damage tetap; `UseCooldown` (NPC) 0,8 → 0,55.
+- **Teruji di Play (galeri, PC, 1 pemain, musuh dibekukan):** 9 / 9 / 12,6 berjarak ±0,6 dtk, satu sasaran walau dua musuh bertumpuk, skill 27, jalan, sprint, lompat, tanpa error dari kapak.
+- **Pemeriksa cacat:** 13 dari 14 lulus. Sisa: pukulan 2 di badan boneka, lengan bawah bersilang 0,34 (batas 0,32) dan gagang ke lengan kiri 0,18 (batas 0,17); di badan avatar lulus.
+- **Belum:** memukul sambil berjalan dengan klip baru, HP, 2+ pemain, musuh bergerak, suara dinilai user. Ikon tool masih render model lama.
 
 ## 2026-12-29 — Flintlock Rev 2: Ricochet Shot, Damage Turun, Jalan Bidik 20%
 - **Tipe:** kode + Config + aset (baru: `Server/Moves/Flintlock`, klip `FlintlockRicochetShot_v1`, suara `FlintlockReady/Strong/Ping`; diubah: `AimSimulation`, `AttackStepSimulation`, `MoveSimulation`, `SprintSimulation`, `AimController`, `WeaponController`, `GunFx`, `GunBlast`, `MoveHitService`, `ShotCast`, `AimConfig`, `ToolsConfig`, `AICrewConfig`, `generators/Tools`).

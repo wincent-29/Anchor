@@ -11,9 +11,10 @@ PALM = (0, -.158, 0)   # Grip kosong di Config
 # guard = letak pelindung tangan di sepanjang senjata (hanya senjata yang dipikul)
 # mid   = titik yang diukur sebagai ujung (kosong = 80% panjang)
 # led   = True: sudah dibuat dengan badan memimpin & limb lepas (user 2026-12-24), jadi aturan itu WAJIB lulus; senjata lama baru ditandai LIHAT
+# grip  = genggaman model baru yang BELUM terpasang (Config masih untuk model lama); saat memasang: pindahkan ke Config, hapus dari sini
 # slam  = klip hantaman dari atas kepala: wajib jatuh tegak lurus
 SHAPE = dict(
-    BoardingAxe=dict(edge='one', trail=((0, 1.55, -1.15), (0, 3.15, -1.3)), mid=-2.4, slam=('CleaveDown', 'Swing3'), led=True),
+    BoardingAxe=dict(edge='one', grip=(0, 0, .65), trail=((0, 1.35, -1.0), (0, 2.55, -1.1)), mid=-2.0, slam=('CleaveDown', 'Swing3'), led=True),
     BoardingPike=dict(trail=((0, 3.4, 0), (0, 4.6, 0))),
     Blunderbuss=dict(),
     CaptainsGreatsword=dict(edge='both', trail=((0, 1.6, 0), (0, 5.2, 0)), guard=(-1.15, -1.75), slam=('Slash3', 'Leap')),
@@ -36,7 +37,7 @@ def _grip(tool):
     p = f'{CONFIG}/Moves/{tool}.luau'; m = os.path.exists(p) and re.search(r'^\tGrip = CFrame\.new\(([^)]*)\)', open(p, encoding='utf8').read(), re.M)
     return tuple(float(x) for x in m[1].split(',')) if m else PALM
 ARCHETYPES = _archetypes(); WEAPONS = _tools(); TOOLS = tuple(SHAPE)
-GRIP = {t: _grip(t) for t in TOOLS}
+GRIP = {t: SHAPE[t].get('grip') or _grip(t) for t in TOOLS}
 pick = lambda k: {t: s[k] for t, s in SHAPE.items() if k in s}
 EDGE, TRAIL, GUARD, MID, LED = pick('edge'), pick('trail'), pick('guard'), pick('mid'), tuple(pick('led'))
 of = lambda t: ARCHETYPES[WEAPONS[t]['archetype']]

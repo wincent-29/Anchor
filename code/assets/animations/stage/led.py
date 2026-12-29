@@ -19,8 +19,8 @@ def arm(S_, W, phi, x):   # -> putaran lengan atas & bawah, siku, kelebihan jara
     Up = (-a * ph + b * r) / k; Bk = np.cross(X, Up); U = np.stack([X, -Bk, Up], 2); E = S_ + OFF * x * X - A1 * Up; lo = W - E; lu = -lo / (np.linalg.norm(lo, axis=1, keepdims=True) + 1e-6); L_ = np.stack([X, -np.cross(X, lu), lu], 2)
     return U, L_, E, far + np.clip(np.abs(n) * 0 + (.62 - n), 0, None)
 class Led:
-    def __init__(self, rig, end, limit=.45, ground=.08):
-        self.r = rig; self.end = end; self.limit = limit; self.ground = ground; B = rig.o.data.bones; g = lambda a, b: np.array(B[a].matrix_local.inverted() @ B[b].matrix_local); self.wR, self.wL = g('WEAPON', 'HAND_R'), g('WEAPON', 'HAND_L')
+    def __init__(self, rig, end, limit=.45, ground=.08, margin=0):   # margin = jarak tambahan senjata ke dada (dada avatar lebih tebal daripada boneka)
+        self.r = rig; self.margin = margin; self.end = end; self.limit = limit; self.ground = ground; B = rig.o.data.bones; g = lambda a, b: np.array(B[a].matrix_local.inverted() @ B[b].matrix_local); self.wR, self.wL = g('WEAPON', 'HAND_R'), g('WEAPON', 'HAND_L')
         hand = rig.pb['WEAPON'].matrix.inverted(); P = np.vstack([np.array([(hand @ o.matrix_world @ x.co)[:] for x in o.data.vertices]) for o in rig.weapon]); i = [int(P[:, 1].argmin())]; d = np.linalg.norm(P - P[i[0]], axis=1)
         for _ in range(44): i.append(int(d.argmax())); d = np.minimum(d, np.linalg.norm(P - P[i[-1]], axis=1))
         lo = P[:, 1].min(); self.P = np.vstack([P[i], [(a, y, c) for y in (lo, lo + .25, lo + .5, lo + .8, lo + 1.3, lo + 2) for a, c in ((.11, 0), (-.11, 0), (0, .11), (0, -.11))]]); self.rng = np.random.default_rng(4)
@@ -44,7 +44,7 @@ class Led:
         lo_, hd_ = box(l['cL'], l['L'], half('LeftLowerArm') * .92), box(l['cH'], l['H'], half('LeftHand') * .92); RU, RL = (r['cU'], r['U'], half('RightUpperArm')), (r['cL'], r['L'], half('RightLowerArm'))
         add('kiri>kananbawah', np.maximum(inside(lo_, *RL), inside(hd_, *RL)), .16, 60); add('kiri>kananatas', np.maximum(inside(lo_, *RU), inside(hd_, *RU)), .2, 40)
         add('tangankanan>kiribawah', inside(box(r['cH'], r['H'], half('RightHand') * .92), l['cL'], l['L'], half('LeftLowerArm')), .12, 60)
-        for n in ('UpperTorso', 'LowerTorso', 'Head', 'RightUpperLeg', 'LeftUpperLeg', 'RightLowerLeg', 'LeftLowerLeg'): add('kapak>' + n, inside(w, *one(n)), .03, 220)
+        for n in ('UpperTorso', 'LowerTorso', 'Head', 'RightUpperLeg', 'LeftUpperLeg', 'RightLowerLeg', 'LeftLowerLeg'): add('kapak>' + n, inside(w, one(n)[0], one(n)[1], half(n) + (self.margin if n == 'UpperTorso' else 0)), .03, 220)
         add('kapak>atasR', inside(w, *RU), .1, 80); add('kapak>atasL', inside(w, l['cU'], l['U'], half('LeftUpperArm')), .1, 80); add('kapak>bawahL', inside(w[:, self.P[:, 1] > .6], l['cL'], l['L'], half('LeftLowerArm')), .1, 60)
         add('tanah', floor - (w @ down).min(1), self.ground, 40); rep['rancangan'] = (((x[:, :3] - h0) ** 2).sum(1) * 1.0 + (x[:, 3] - g0) ** 2 * 2, x[:, 3])
         for i, (p, t) in enumerate(prev or ()):   # tetangga yang sudah selesai: letak tangan & siku menyambung (p = isi x, tangan rancangan, siku kanan, siku kiri)

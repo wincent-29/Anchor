@@ -10,6 +10,7 @@ local BEHIND = 1.75 -- pengali tebasan biasa dari belakang musuh
 local BONE = Color3.fromRGB(236, 238, 236)
 local STEEL = Color3.fromRGB(255, 236, 206)
 local EMBER = Color3.fromRGB(232, 178, 122)
+local ARC = "rbxassetid://88203089411772" -- assets/vfx/SlashArc.png
 
 -- Pukulan biasa tidak mendorong & tidak membuat musuh terhenti; itu hanya dari skill (keputusan user).
 local function slash(animation: string, length: number)
@@ -152,38 +153,32 @@ return {
 			},
 			Pounce = { Start = 0, Leap = 0.05, On = 0.1, Rip = 0.2, Shake = 0.24, Off = 0.36, Skid = 0.34 },
 		},
+		-- Jejak bilah: pukulan biasa bertekstur goresan, Pounce garis tipis polos. X tidak memakainya: sudah ada dua sabit.
 		Trail = {
-			Portion = 0.7, -- bagian bilah dari ujung yang meninggalkan jejak
+			Portion = { Basic = 0.7, Dash = 0.17 }, -- bagian bilah dari ujung yang meninggalkan jejak
 			Basic = {
+				Texture = ARC,
+				TextureMode = Enum.TextureMode.Stretch,
 				Color = ColorSequence.new(BONE),
-				Transparency = NumberSequence.new(0.65, 1),
-				WidthScale = NumberSequence.new(1, 0.2),
-				Lifetime = 0.12,
-				LightEmission = 0.05,
+				Transparency = NumberSequence.new(0.3, 0.8),
+				Lifetime = 0.13,
+				LightEmission = 0.1,
 				Brightness = 1,
 			},
-			Skill = {
-				Color = ColorSequence.new(STEEL, EMBER),
-				Transparency = NumberSequence.new(0.55, 1),
-				WidthScale = NumberSequence.new(1, 0.25),
-				Lifetime = 0.15,
-				LightEmission = 0.2,
-				Brightness = 1,
-			},
-			-- Pounce: badan melaju 60+ studs/dtk, jadi umur ini = dua garis sejajar +-12 studs.
+			-- Pounce: badan melaju 60+ studs/dtk, jadi umur ini = dua garis sejajar +-15 studs.
 			Dash = {
 				Color = ColorSequence.new(STEEL, EMBER),
-				Transparency = NumberSequence.new(0.5, 1),
-				WidthScale = NumberSequence.new(0.7, 0.1),
-				Lifetime = 0.22,
-				LightEmission = 0.25,
+				Transparency = NumberSequence.new(0.4, 1),
+				WidthScale = NumberSequence.new(1, 0),
+				Lifetime = 0.28,
+				LightEmission = 0.3,
 				Brightness = 1,
 			},
 		},
 		-- Dua sabit silang tebasan X (Vfx/SlashArc). Tilt = kemiringan (derajat), Lift & Ahead = pusatnya dari pusat badan
 		-- (studs), Delay = sabit kiri menyusul (dtk). Diukur dari jalur ujung bilah di klipnya.
 		Arc = {
-			Image = "rbxassetid://88203089411772", -- assets/vfx/SlashArc.png
+			Image = ARC,
 			Color = BONE,
 			Edge = EMBER,
 			Radius = 5,
@@ -204,7 +199,8 @@ return {
 		-- Garis sayatan miring sesaat di tiap musuh yang kena jurus. Ahead = titik cahaya lantai di depan badan.
 		Cut = { Color = STEEL, HitSize = 1.2, Squash = 2.6, Life = 0.1, Ahead = 3, Tilt = 48 },
 		Glint = { Color = BONE, Size = 0.6, Life = 0.12 }, -- kilau di ujung bilah = tanda boleh tekan lagi
-		Shadow = { Size = 4.5, Transparency = 0.55, Shrink = 0.45 }, -- bayangan di tanah selama salto; Shrink = mengecil di puncak
+		-- Bayangan di tanah selama salto (assets/vfx/Glow.png); Shrink = mengecil di puncak.
+		Shadow = { Image = "rbxassetid://134387116015875", Size = 5, Transparency = 0.6, Shrink = 0.35 },
 		Sparks = { Basic = 4, Skill = 12 },
 		Dust = {
 			Leap = { Count = 10, Speed = 9, Size = 2.2 },
@@ -212,10 +208,10 @@ return {
 			Dash = { Count = 18, Speed = 13, Size = 3 },
 			Skid = { Count = 12, Speed = 9, Size = 2.4 },
 		},
-		-- Garis angin: melesat (Dash), dan tipis saat salto (Vault).
+		-- Garis angin sejajar arah gerak: melesat (Dash), dan tipis saat salto (Vault). Radius = sebarannya di sekitar badan.
 		Wind = {
-			Dash = { Count = 10, Speed = 42, Life = 0.22, Spread = 6 },
-			Vault = { Count = 4, Speed = 24, Life = 0.25, Spread = 10 },
+			Dash = { Count = 10, Speed = 42, Life = 0.22, Radius = 2.6 },
+			Vault = { Count = 4, Speed = 24, Life = 0.25, Radius = 2.2 },
 		},
 		Shake = { Cross = { 0.14, 0.18 }, Pounce = { 0.22, 0.22 } }, -- studs, dtk
 		Fov = { Degrees = 6, Time = 0.25 },

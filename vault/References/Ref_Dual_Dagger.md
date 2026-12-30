@@ -30,7 +30,7 @@
 7. Skill: salto terbaca sebagai salto (lengan memimpin, lutut ditarik, melayang ±0,45–0,5 dtk) dan mendarat **berdiri**, bukan jongkok.
 8. Jejak pukulan biasa tipis & pucat, hilang ≤ 0,15 dtk; badan pemain & musuh tetap terlihat.
 
-## Hasil jadi (2026-12-30, belum dipasang ke Studio)
+## Hasil jadi (2026-12-30, terpasang di Studio Main Game, menunggu penilaian user)
 - **Model:** naval dirk lurus 3,92 stud (`code/assets/models/source/dual_dagger.py`).
 - **Klip:** `code/assets/animations/source/dual_dagger_moves.py` (tanpa Blender): `clips` membuat, `timing` mencocokkan Config, `clash` memeriksa bilah & lengan kiri-kanan, `film` membuat video. Pemeriksa lengkap: `bash check_dd.sh`.
 - **Waktu:** jarak pukulan 0,32; hitbox 0,13-0,20. Tebasan X 0,18-0,25; salto 0,31-0,76; tekan lagi 0,92-1,68; Pounce kena 0,08-0,35.
@@ -40,3 +40,6 @@
 - **Pukulan silang:** kedua tangan harus berbeda tinggi >= 1 stud dan >= 1,7 stud di depan dada, kalau tidak lengan & bilah beradu. Pulang dari silang = buka ke depan dulu, baru turun.
 - **Dari kamera belakang**, tangan yang menebas menyilang badan tertutup torso. Bilahnya harus lewat jauh melewati sisi badan supaya terbaca.
 - **Awal klip = pose klip sebelumnya di `CancelAt`**, dikunci persis. Selisih sambungan sekarang <= 0,01 stud.
+- **Partikel `VelocityParallel`:** `Squash` positif memanjang MELINTANG arah gerak; pakai nilai negatif untuk garis kecepatan.
+- **`sparkles_main.dds` berbentuk bintang**, jadi tidak cocok untuk bayangan; pakai `assets/vfx/Glow.png` (`rbxassetid://134387116015875`).
+- **Jejak bilah lebar tanpa tekstur terlihat seperti potongan kertas.** Lebar = beri tekstur goresan; polos = maksimal ±0,5 stud dan meruncing.

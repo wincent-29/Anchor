@@ -12,7 +12,7 @@ local Fx = require(script.Parent.Parent.Vfx.Fx)
 local LightPool = require(script.Parent.Parent.Vfx.LightPool)
 local SlashArc = require(script.Parent.Parent.Vfx.SlashArc)
 
-local TRAIL_NAMES = { Basic = "DaggerTrail", Skill = "DaggerSkillTrail", Dash = "DaggerDashTrail" }
+local TRAIL_NAMES = { Basic = "DaggerTrail", Dash = "DaggerDashTrail" }
 
 local Effects = (Config.Moves :: any).DualDagger.Effects
 local Times = Effects.Times
@@ -20,7 +20,7 @@ local Times = Effects.Times
 local DualDagger = {}
 
 type Side = "Right" | "Left"
-type TrailKind = "Basic" | "Skill" | "Dash"
+type TrailKind = "Basic" | "Dash"
 local BOTH: { Side } = { "Right", "Left" }
 
 local function bladeOf(context: any, side: Side): BasePart?
@@ -45,7 +45,7 @@ local function trails(context: any, kind: TrailKind, sides: { Side }, on: boolea
 		local name = TRAIL_NAMES[kind]
 		local trail = blade:FindFirstChild(name) :: Trail?
 		if not trail and on then
-			local created = Fx.trail(blade, Effects.Trail[kind], Effects.Trail.Portion)
+			local created = Fx.trail(blade, Effects.Trail[kind], Effects.Trail.Portion[kind])
 			created.Name = name
 			trail = created
 		end
@@ -119,22 +119,27 @@ local function shake(context: any, name: string)
 	end
 end
 
+-- Garis angin sejajar di sekitar badan, bergerak berlawanan dengan `direction`.
 local function wind(context: any, name: string, direction: Vector3)
 	local info = Effects.Wind[name]
-	local root: BasePart = context.Root
-	Fx.burst(CFrame.lookAlong(root.Position, -direction), info.Count, {
-		Texture = Fx.Spark,
-		Color = ColorSequence.new(Effects.Trail.Basic.Color.Keypoints[1].Value),
-		Size = NumberSequence.new(0.7, 0),
-		Squash = NumberSequence.new(2.8),
-		Orientation = Enum.ParticleOrientation.VelocityParallel,
-		Transparency = NumberSequence.new(0.55, 1),
-		Lifetime = NumberRange.new(info.Life * 0.5, info.Life),
-		Speed = NumberRange.new(info.Speed * 0.6, info.Speed),
-		SpreadAngle = Vector2.new(info.Spread, info.Spread),
-		Shape = Enum.ParticleEmitterShape.Sphere,
-		LightInfluence = 1,
-	}, context.Calm)
+	local facing = CFrame.lookAlong(context.Root.Position, -direction)
+	for _ = 1, info.Count do
+		local angle, away = math.random() * 2 * math.pi, info.Radius * (0.5 + math.random() / 2)
+		local offset = CFrame.new(math.cos(angle) * away, math.sin(angle) * away, 0)
+		Fx.burst(facing * offset, 1, {
+			Texture = Fx.Spark,
+			Color = Effects.Trail.Basic.Color,
+			Size = NumberSequence.new(0.7, 0),
+			Squash = NumberSequence.new(-2.8), -- negatif = memanjang searah geraknya
+			Orientation = Enum.ParticleOrientation.VelocityParallel,
+			EmissionDirection = Enum.NormalId.Front,
+			Transparency = NumberSequence.new(0.55, 1),
+			Lifetime = NumberRange.new(info.Life * 0.5, info.Life),
+			Speed = NumberRange.new(info.Speed * 0.6, info.Speed),
+			SpreadAngle = Vector2.zero,
+			LightInfluence = 1,
+		}, context.Calm)
+	end
 end
 
 local function glint(context: any)
@@ -190,7 +195,7 @@ local function shadowOn(context: any)
 	local info, life = Effects.Shadow, Times.CrosscutVault.Land - Times.CrosscutVault.Leap
 	local attachment = Fx.anchor(CFrame.new(point + Vector3.new(0, 0.06, 0)), life + 0.3)
 	Fx.emitter(attachment, {
-		Texture = Fx.Smoke,
+		Texture = info.Image,
 		Color = ColorSequence.new(Color3.new()),
 		Size = NumberSequence.new({
 			NumberSequenceKeypoint.new(0, info.Size),
@@ -249,7 +254,6 @@ DualDagger.Cues = {
 		{
 			At = vault.On,
 			Run = function(context: any)
-				trails(context, "Skill", BOTH, true)
 				lampOn(context)
 			end,
 		},
@@ -266,7 +270,6 @@ DualDagger.Cues = {
 		{
 			At = vault.Off,
 			Run = function(context: any)
-				trails(context, "Skill", BOTH, false)
 				lampOff(context)
 			end,
 		},
@@ -362,7 +365,6 @@ end
 
 function DualDagger.Stop(context: any)
 	trails(context, "Basic", BOTH, false)
-	trails(context, "Skill", BOTH, false)
 	trails(context, "Dash", BOTH, false)
 	lampOff(context)
 	shadowOff(context)
@@ -381,7 +383,7 @@ function DualDagger.Hit(context: any, data: any)
 	end
 end
 
-DualDagger.Images = { Effects.Arc.Image }
+DualDagger.Images = { Effects.Arc.Image, Effects.Shadow.Image }
 SlashArc.warm(Effects.Arc)
 
 DualDagger.Assets = {} :: { string }

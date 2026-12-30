@@ -38,7 +38,9 @@
 | Sembunyikan UI lain saat melakukan kegiatan | `Activity` + `GameHudConfig.Activity.List` |
 | Kamera yang tidak menembus kabut | `Fog/FogCamera.limit` |
 | Suara 3D di dunia | `SpatialAudio` (`speaker`, `sound`, `play` dengan nada acak) |
-| Suara & efek skill dash satu pemain | `Skills/SkillRig` |
+| Suara & ketukan skill dash satu pemain; efek visualnya | `Skills/SkillRig`; `Skills/DashVfx` |
+| Sabit angin tebasan, garis angin, sayatan di musuh, goresan di tanah | `Client/Vfx/BladeArc` (`play`, `lines`, `cut`, `scar`); `Path` = tiga titik ujung bilah di ruang root |
+| Tekstur efek baru yang tidak tampil saat pertama dipakai | `Client/Vfx/Warm.images({ id })` |
 | Elemen panel DEV | `Ui/StudioKit` |
 
 ## 3. Main Game, server & bersama (`src/game/Server/`, `src/game/Replicated/`)

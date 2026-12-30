@@ -93,4 +93,7 @@ return {
 
 	-- Kerucut goresan angin di mata senjata tusuk (Client/Vfx/ThrustWind); assets/vfx/source/thrust_wind.py.
 	ThrustWind = { Image = "rbxassetid://131852275551581" },
+
+	-- Sabit & goresan tebasan (Client/Vfx/BladeArc); assets/vfx/source/blade_textures.py.
+	BladeArc = { Arc = "rbxassetid://87092413500335", Cut = "rbxassetid://120648205748814" },
 }

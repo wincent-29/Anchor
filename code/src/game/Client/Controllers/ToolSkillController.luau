@@ -40,7 +40,7 @@ local shakeUntil = 0
 local function removeRig(owner: Player)
 	local entry = rigs[owner]
 	if entry then
-		entry.Rig.Root:Destroy()
+		SkillRig.destroy(entry.Rig)
 		rigs[owner] = nil
 	end
 end
@@ -52,7 +52,7 @@ local function rigOf(owner: Player, skillId: string): SkillRig.Rig
 		return entry.Rig
 	end
 	removeRig(owner)
-	local rig = SkillRig.create(ToolSkillsConfig[skillId], effects)
+	local rig = SkillRig.create(ToolSkillsConfig[skillId], effects, owner ~= player)
 	rigs[owner] = { SkillId = skillId, Rig = rig }
 	return rig
 end

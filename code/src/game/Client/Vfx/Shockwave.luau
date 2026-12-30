@@ -10,6 +10,7 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Fx = require(script.Parent.Fx)
+local Warm = require(script.Parent.Warm)
 local VfxConfig = require(ReplicatedStorage.Shared.Config).Vfx
 
 type Rock = {
@@ -36,7 +37,6 @@ local PROBE_UP = 3 -- pecahan mencari lantainya sendiri mulai dari sini di atas 
 local LIFT = 0.25 -- cincin di atas permukaan (studs)
 local LN2 = math.log(2)
 local DUST_DRAG = 5
-local WARM = { Size = 0.02, Transparency = 0.95, Distance = 4, Seconds = 15 }
 local STEP_UP = 1 -- mahkota & cincin naik paling banyak sejauh ini supaya tidak tertelan undakan (studs)
 local PROBES = 8
 local SIDES = { Enum.NormalId.Front, Enum.NormalId.Right, Enum.NormalId.Back, Enum.NormalId.Left }
@@ -313,45 +313,7 @@ end
 
 Shockwave.Images = { LOOK.Wall.Image, LOOK.Ring.Image, LOOK.Dust.Image, LOOK.Crack.Image }
 
--- Tekstur Beam & partikel baru disiapkan saat pertama digambar (PreloadAsync saja tidak cukup), jadi shockwave pertama
--- tampil tanpa mahkota & debu. Semuanya digambar sekali sangat kecil di depan kamera sejak awal.
-local function warm()
-	local wall = buildWall(0)
-	for _, beam in wall.Beams do
-		beam.Width0, beam.Width1 = WARM.Size, WARM.Size
-		beam.Transparency = NumberSequence.new(WARM.Transparency)
-	end
-	local host = Instance.new("Attachment")
-	host.Name = "Vfx"
-	host.Parent = Workspace.Terrain
-	for _, image in { LOOK.Ring.Image, LOOK.Dust.Image, LOOK.Crack.Image } do
-		local emitter = Fx.emitter(host, {
-			Texture = image,
-			Size = NumberSequence.new(WARM.Size),
-			Transparency = NumberSequence.new(WARM.Transparency),
-			Lifetime = NumberRange.new(0.5),
-			Speed = NumberRange.new(0),
-			LockedToPart = true,
-		})
-		emitter.Rate = 4
-		emitter.Enabled = true
-	end
-	local started = os.clock()
-	while os.clock() - started < WARM.Seconds do
-		local camera = Workspace.CurrentCamera
-		if camera then
-			local front = camera.CFrame * CFrame.new(0, 0, -WARM.Distance)
-			host.WorldCFrame = front
-			for index, point in wall.Points do
-				point.WorldCFrame = front * CFrame.new(index * WARM.Size, 0, 0)
-			end
-		end
-		RunService.RenderStepped:Wait()
-	end
-	host:Destroy()
-	destroyWall(wall)
-end
-task.spawn(warm)
+Warm.images(Shockwave.Images)
 
 function Shockwave.play(position: Vector3, radius: number, calm: boolean?, ignore: { Instance }?)
 	local point, hit = Fx.ground(position, ignore)

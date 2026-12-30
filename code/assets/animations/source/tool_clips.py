@@ -64,6 +64,7 @@ CARRIED_SIDLE = dict(StrafeRight=(-90, -48), DiagRight=(-45, -34), DiagLeft=(45,
 SIDLE = dict(ToolStrafeRight=(-90, -52), ToolStrafeLeft=(90, 52), ToolDiagRight=(-45, -34), ToolDiagLeft=(45, 34), ToolShuffle=(-90, 0, .42, .4))
 ARMS = ('UpperTorso', 'Head', *(s + p for s in ('Right', 'Left') for p in ('UpperArm', 'LowerArm', 'Hand')))
 LEGS = ('LowerTorso', *(s + p for s in ('Right', 'Left') for p in ('UpperLeg', 'LowerLeg', 'Foot')))   # ToolStride: kaki saja, menimpa serangan sambil berjalan
+SIDLED = LEGS + ('UpperTorso', 'Head')   # menyamping / menyerong: leher wajib ikut, kalau tidak leher klip jalan melawan ayunan dada yang sudah diganti = kepala menggeleng (user 2026-12-30)
 OFF = lambda tool: (0, 0, 0) if tool == 'BoardingAxe' else (0, -.158, 0)
 LUNGE = dict(rf=(.62, .22, .95, -24, -36), lf=(-.5, 0, -1.2, 4, 0)); COIL = dict(rf=(.62, 0, .75, -38, 0), lf=(-.5, 0, -.55, 4, 0)); BACK = dict(rf=(.55, 0, -.95, -4, 0), lf=(-.62, .2, .85, 24, -34))
 # Aturan pose serangan (supaya tidak menembus): dada yang berputar, tangan tetap di DEPAN dada (z <= -1,1; tangan kanan x >= 0,35).
@@ -166,11 +167,11 @@ def upper_only(t, n):   # klip dari stage/ yang di game hanya menggerakkan badan
     save(t + n, F, True, ARMS, prio=3)
 def make(job):
     t, n = job; p = IDLE[t]
-    if n in SIDLE: L = CYCLE if n == 'ToolShuffle' else gait_of('walk').T; F = clip(n, [(0, STAND, line), (L, STAND, line)], OFF(t), warp=sidle(*SIDLE[n]), loop=True, tool=t); save(n, F, True, LEGS if n == 'ToolShuffle' else LEGS + ('UpperTorso',), prio=5 if n == 'ToolShuffle' else 3); return
+    if n in SIDLE: L = CYCLE if n == 'ToolShuffle' else gait_of('walk').T; F = clip(n, [(0, STAND, line), (L, STAND, line)], OFF(t), warp=sidle(*SIDLE[n]), loop=True, tool=t); save(n, F, True, LEGS if n == 'ToolShuffle' else SIDLED, prio=5 if n == 'ToolShuffle' else 3); return
     if n in ('StrafeLeft', *CARRIED_SIDLE):
         L = gait_of('walk').T; a = CARRIED_SIDLE['StrafeRight' if n == 'StrafeLeft' else n]; F = clip(t + n, [(0, p, line), (L, p, line)], OFF(t), warp=sidle(*a, chest=sum(p[k][1] for k in ('hip', 'wst'))), loop=True, tool=t, carry=(held(t), None))
         if n == 'StrafeLeft': F = [{**f, 't': round(L - f['t'], 4)} for f in F[::-1]]; save(t + n, F, True)
-        save(t + n, F, True, LEGS + ('UpperTorso',), prio=3); return
+        save(t + n, F, True, SIDLED, prio=3); return
     if n == 'Aim': return aim_pose()
     if n == 'AimWalk': return upper_only(t, n)
     if n == 'Air': return arms_only(t)

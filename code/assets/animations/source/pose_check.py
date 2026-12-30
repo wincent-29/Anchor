@@ -37,6 +37,9 @@ def points(tool):
     return np.load(dst) + GRIP[tool]
 _u = np.linspace(-1, 1, 5); _B = np.array([(a, b, c) for a in _u for b in _u for c in _u if max(abs(a), abs(b), abs(c)) == 1])
 def depth(P, M, size): q = np.abs((P - M[:, 3]) @ M[:, :3]); return float(np.max(np.min(np.array(size) / 2 - q, axis=1), initial=0))
+def front(W):   # letak tangan kiri di sepanjang senjata bila di depan tangan kanan; 9 = tidak
+    if 'Weapon' not in W: return 9
+    z = float((W['Weapon'][:, :3].T @ (W['LeftHand'][:, 3] - W['Weapon'][:, 3]))[2]); return z if z < -.5 else 9
 def check(d, tool):
     size = d['size']; P = points(tool); F = d['frames']; per = {}; low = (9, 0); edge = []; prev = None; mid = P[:, 2].min() * .8; dt = 1 / d.get('fps', 60)
     mid = MID.get(tool, mid)
@@ -49,7 +52,7 @@ def check(d, tool):
             H = W.get('Weapon' if s == 'Right' else 'WeaponLeft', W[s + 'Hand']); w = P @ H[:, :3].T + H[:, 3]; z = w[:, 1].min(); low = min(low, (z, t))
             for n in W:
                 if n.startswith('Weapon') or n in (s + 'Hand', s + 'LowerArm') or 'Hand' in n and tool not in PAIRED: continue
-                hit(f'senjata>{n}', depth(w if n != 'LeftLowerArm' else w[P[:, 2] < -.6], W[n], size[n]))
+                hit(f'senjata>{n}', depth(w if n != 'LeftLowerArm' else w[(P[:, 2] < -.6) & (np.abs(P[:, 2] - front(W)) > .7)], W[n], size[n]))   # di sekitar tangan kiri yang memegang di DEPAN (tombak), gagang memang menyentuh lengan bawah
             tip = H[:, :3] @ [0, 0, mid] + H[:, 3]; now[s] = tip
             if prev and tool in EDGE:
                 v = (tip - prev[s]) / dt; sp = np.linalg.norm(v); L = H[:, :3].T @ (v / (sp + 1e-9)); L[2] = 0; L /= np.linalg.norm(L) + 1e-9

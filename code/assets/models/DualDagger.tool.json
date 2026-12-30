@@ -1,6 +1,6 @@
 {
   "tool": "DualDagger",
-  "modelAsset": 71978588818814,
+  "modelAsset": 103589746914715,
   "meshes": [
     "DualDagger"
   ],
@@ -8,7 +8,7 @@
   "metal": [
     "DualDagger"
   ],
-  "iconAsset": 122976632868350,
+  "iconAsset": 76448829654575,
   "pair": true,
   "axes": "mesh .glb sudah di ruang Handle: -Z ujung bilah, +Y atas, asal = pusat genggaman; ukuran 0.283 x 0.870 x 3.920 stud",
   "boundsCenter": [
@@ -35,11 +35,15 @@
     0
   ],
   "animations": {
-    "Idle": 121442731237273,
-    "SlashR": 80708760621945,
-    "SlashL": 130257842747462,
-    "CrosscutVault": 135664971517630,
-    "Pounce": 83859245440356
+    "Idle": 98195619025098,
+    "Walk": 90778198729808,
+    "Sprint": 76733135201546,
+    "Air": 85071608284578,
+    "Slash1": 83142221604491,
+    "Slash2": 92785906262237,
+    "Slash3": 94107194546484,
+    "CrosscutVault": 109636010599579,
+    "Pounce": 100409096004757
   },
   "audio": {
     "Swish1": 85851635271000,
@@ -55,7 +59,7 @@
     "DisplayName": "Dual Dagger",
     "Kind": "DualDagger",
     "BaseTier": 1,
-    "UseCooldown": 0.37,
+    "UseCooldown": 0.32,
     "Moves": "DualDagger",
     "Tiers": {
       "1": {

@@ -90,4 +90,7 @@ return {
 		Transparency = 0.8,
 		LightEmission = 0.3,
 	},
+
+	-- Kerucut goresan angin di mata senjata tusuk (Client/Vfx/ThrustWind); assets/vfx/source/thrust_wind.py.
+	ThrustWind = { Image = "rbxassetid://131852275551581" },
 }

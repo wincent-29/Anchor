@@ -180,16 +180,16 @@ def make(job):
     if n == 'Idle' and t == 'DualDagger': F = clip(t + n, [(0, p, line), (3.2, p, line)], OFF(t), warp=breathe, loop=True, tool=t, carry=(hanging, None)); save(t + 'Air', F, True, ARMS)
     elif n == 'Idle': F = clip(t + n, [(0, p, line), (3.2, p, line)], OFF(t), warp=heave if t in CARRY else breathe, loop=True, tool=t, carry=gun and (gun, lambda x: (1.2 if t == 'Blunderbuss' else 0 if t in CARRY else .5) * np.sin(2 * np.pi * x / 3.2 - .7))); save(t + 'Air', F, True, ARMS)
     elif n in ('Walk', 'Sprint'):
-        T = gait_of(n.lower()).T; tilt = dict(Blunderbuss=14, BoardingAxe=2, CaptainsGreatsword=0, BoardingPike=11).get(t, 0)
+        T = gait_of(n.lower()).T; tilt = dict(Blunderbuss=14, BoardingAxe=2, CaptainsGreatsword=0, BoardingPike=10).get(t, 0)
         if t == 'BoardingAxe' and n == 'Sprint': tilt = 11   # badan condong: tangan diangkat supaya paha tidak mengenainya
-        if t == 'BoardingPike' and n == 'Sprint': tilt = 20   # badan condong: mata tombak diangkat supaya tidak menunduk ke tanah
+        if t == 'BoardingPike' and n == 'Sprint': tilt = 10   # badan condong: mata tombak diangkat supaya tidak menunduk ke tanah
         F = clip(t + n, [(0, p, line), (T, p, line)], OFF(t), warp=stroll(t, n.lower()), loop=True, tool=t, carry=(swinging(t + n, n.lower()), None) if t == 'DualDagger' else gun and (gun, lambda x: tilt + SETTLE[t] * -np.cos(4 * np.pi * (x / T - .2))))
         if t == 'DualDagger' and n == 'Walk': save('ToolStride', F, True, LEGS, prio=5)
     else: K = attacks()[n]; same = lambda p: np.allclose(p['rh'], rest(t)['rh']); clip(n, K, OFF(t), lead=True, tool=t, pin=(same(K[0][1]), same(K[-1][1])), elbow=elbows(t))
 
 if __name__ == '__main__':   # python tool_clips.py [Tool | Klip ...]: tiap klip dikerjakan terpisah, sejajar
     from multiprocessing import Pool
-    jobs = [(t, n) for t in IDLE for n in ('Walk', 'Sprint') + (() if t == 'Bare' else ('Air',) if t in ('Cutlass', 'BoardingAxe') else ('Air', 'AimWalk') if t == 'Flintlock' else ('Idle',)) + (*(n for n in NAMES if n.startswith(t)), *(('StrafeLeft', *CARRIED_SIDLE) if t in TWIST else ()), *(('Aim',) if t == 'Blunderbuss' else SIDLE if t == 'DualDagger' else ()))]; want = sys.argv[1:]
+    jobs = [(t, n) for t in IDLE for n in ('Walk', 'Sprint') + (() if t == 'Bare' else ('Air',) if t in ('Cutlass', 'BoardingAxe', 'BoardingPike') else ('Air', 'AimWalk') if t == 'Flintlock' else ('Idle',)) + (*(n for n in NAMES if n.startswith(t)), *(('StrafeLeft', *CARRIED_SIDLE) if t in TWIST else ()), *(('Aim',) if t == 'Blunderbuss' else SIDLE if t == 'DualDagger' else ()))]; want = sys.argv[1:]
     jobs = [(t, n) for t, n in jobs if t != 'DualDagger']   # klipnya dibuat dual_dagger_moves.py; ToolStride (langkah kaki bersama) sudah jadi
     jobs = [(t, n) for t, n in jobs if not want or t in want or n in want or t + n in want]
     first = [j for j in jobs if j[1] == 'Idle']; later = [j for j in jobs if j not in first]

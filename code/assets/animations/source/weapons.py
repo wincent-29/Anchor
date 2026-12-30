@@ -15,7 +15,7 @@ PALM = (0, -.158, 0)   # Grip kosong di Config
 # slam  = klip hantaman dari atas kepala: wajib jatuh tegak lurus
 SHAPE = dict(
     BoardingAxe=dict(edge='one', trail=((0, 1.55, -1.15), (0, 3.15, -1.3)), mid=-2.4, slam=('CleaveDown', 'Swing3'), led=True),
-    BoardingPike=dict(trail=((0, 3.4, 0), (0, 4.6, 0))),
+    BoardingPike=dict(trail=((0, 5.9, 0), (0, 8, 0)), led=True),
     Blunderbuss=dict(),
     CaptainsGreatsword=dict(edge='both', trail=((0, 1.6, 0), (0, 5.2, 0)), guard=(-1.15, -1.75), slam=('Slash3', 'Leap')),
     Cutlass=dict(edge='one', trail=((0, 1.4, .1), (0, 3.65, .3)), mid=-2.9, led=True),

@@ -42,10 +42,10 @@ local TILT = 45
 
 return {
 	Grip = CFrame.new(0, -0.158, 0) * CFrame.Angles(math.rad(-TILT), 0, 0),
-	Idle = "rbxassetid://0",
-	Walk = "rbxassetid://0",
-	Sprint = "rbxassetid://0",
-	Air = "rbxassetid://0",
+	Idle = "rbxassetid://98195619025098",
+	Walk = "rbxassetid://90778198729808",
+	Sprint = "rbxassetid://76733135201546",
+	Air = "rbxassetid://85071608284578",
 	Combo = { "Slash1", "Slash2", "Slash3" },
 	ComboReset = 0.1, -- sesudah klipnya habis tangan kembali siaga, jadi mulai dari kanan lagi
 
@@ -57,11 +57,11 @@ return {
 	},
 
 	Moves = {
-		Slash1 = slash("rbxassetid://0", 0.75),
-		Slash2 = slash("rbxassetid://0", 0.85),
-		Slash3 = slash("rbxassetid://0", 0.8),
+		Slash1 = slash("rbxassetid://83142221604491", 0.75),
+		Slash2 = slash("rbxassetid://92785906262237", 0.85),
+		Slash3 = slash("rbxassetid://94107194546484", 0.8),
 		CrosscutVault = {
-			Animation = "rbxassetid://0",
+			Animation = "rbxassetid://109636010599579",
 			Length = 2.05,
 			FadeIn = 0.07,
 			FadeOut = 0.2,
@@ -89,7 +89,7 @@ return {
 			Recast = { From = 0.92, To = 1.68, Move = "Pounce" },
 		},
 		Pounce = {
-			Animation = "rbxassetid://0",
+			Animation = "rbxassetid://100409096004757",
 			Length = 0.95,
 			FadeIn = 0.05,
 			FadeOut = 0.2,
@@ -183,7 +183,7 @@ return {
 		-- Dua sabit silang tebasan X (Vfx/SlashArc). Tilt = kemiringan (derajat), Lift & Ahead = pusatnya dari pusat badan
 		-- (studs), Delay = sabit kiri menyusul (dtk). Diukur dari jalur ujung bilah di klipnya.
 		Arc = {
-			Image = "rbxassetid://0", -- assets/vfx/SlashArc.png
+			Image = "rbxassetid://88203089411772", -- assets/vfx/SlashArc.png
 			Color = BONE,
 			Edge = EMBER,
 			Radius = 5,

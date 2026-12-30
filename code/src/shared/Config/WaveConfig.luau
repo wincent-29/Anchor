@@ -78,6 +78,7 @@ return {
 		DiveSpeed = 16, -- kecepatan naik-turun saat menyelam (studs/detik)
 		RiseSpeed = 22, -- batas kecepatan ditarik ke permukaan (studs/detik)
 		WaterDrag = 3.5, -- hambatan air saat tidak bergerak; makin besar makin cepat berhenti
+		SteerRate = 8, -- secepat apa berbelok & mengejar kecepatan renang; makin besar makin langsung
 		DiveThreshold = 0.45, -- MoveDirection.Y < -angka ini = pemain sengaja menyelam
 		JumpOutDepth = 1.5, -- lompat keluar air hanya bila dekat permukaan
 		JumpOutSpeed = 42, -- kecepatan naik saat lompat keluar air (cukup untuk naik ke tepi pulau)

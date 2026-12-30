@@ -5,7 +5,7 @@
 -- Game tidak memakai Terrain Water: permukaannya bisa menembus lembah ombak Skinned Mesh dan membengkokkan dasar laut.
 -- Begitu root karakter turun di bawah permukaan ombak (WaveMath, time() tersinkron), karakter dipaksa ke state
 -- Swimming (state darat dinonaktifkan agar tidak berkedip), lalu AlignPosition Y "SwimFloat" menahan root di tinggi
--- ombak - FloatDepth. Gerak horizontal tetap dari kontrol renang bawaan Humanoid.
+-- ombak - FloatDepth. Gerak mendatar mengikuti Humanoid.MoveDirection.
 --   * Menyelam (kamera/stik ke bawah) atau sudah dalam -> SwimFloat menahan kedalaman; naik-turun ikut arah gerak
 --     (tombol lompat = naik), dan diam di tempat bila tidak bergerak.
 --   * Dasar yang dangkal (pantai) -> berdiri & berjalan seperti biasa.
@@ -102,6 +102,9 @@ local function stepCharacter(character: Model, dt: number)
 
 	local state = humanoid:GetState()
 	local swimming = root:GetAttribute("SurfaceSwim") == true
+	-- Tiap langkah, bukan hanya saat masuk / keluar air: tanpa ini, sesudah lompat keluar air Humanoid sering kembali ke
+	-- GettingUp di tengah berenang (dugaan: koreksi prediksi klien mengembalikan Attribute, tetapi tidak izin state).
+	setLandStates(humanoid, not swimming)
 	local poolY, pool = WaterPools.at(root.Position)
 	if
 		state == State.Dead
@@ -167,12 +170,14 @@ local function stepCharacter(character: Model, dt: number)
 	float.Position = Vector3.new(pos.X, goalY, pos.Z)
 	float.Enabled = true
 
-	-- Hambatan air: tanpa ini pemain terus meluncur setelah tombol dilepas.
-	if humanoid.MoveDirection.Magnitude < 0.1 then
-		local v = root.AssemblyLinearVelocity
-		local keep = math.exp(-SwimConfig.WaterDrag * dt)
-		root.AssemblyLinearVelocity = Vector3.new(v.X * keep, v.Y, v.Z * keep)
-	end
+	-- Kecepatan mendatar diatur di sini, jangan mengandalkan tenaga renang Humanoid: sesudah lompat keluar air (paling
+	-- jelas sambil sprint) tenaga itu sering mati, dan badan meluncur lurus tanpa bisa dibelokkan atau berhenti.
+	local move = humanoid.MoveDirection
+	local steering = move.Magnitude >= 0.1
+	local goal = if steering then move * humanoid.WalkSpeed else Vector3.zero
+	local v = root.AssemblyLinearVelocity
+	local keep = math.exp(-(if steering then SwimConfig.SteerRate else SwimConfig.WaterDrag) * dt)
+	root.AssemblyLinearVelocity = Vector3.new(math.lerp(goal.X, v.X, keep), v.Y, math.lerp(goal.Z, v.Z, keep))
 end
 
 -- ===== Setup constraint (server, di luar simulasi) =====

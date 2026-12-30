@@ -5,6 +5,14 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-30 — Renang Bisa Dibelokkan Lagi Sesudah Melompat di Air
+- **Tipe:** kode + Config (`SwimSimulation`, `WaveConfig.Swim.SteerRate`).
+- **Laporan user:** berenang hanya bisa lurus dan cepat, arahnya tidak bisa diubah.
+- **Akar:** sesudah lompat keluar air lalu masuk lagi (paling jelas sambil sprint), tenaga renang bawaan Humanoid sering mati, jadi kecepatan lama (sampai 26 stud/dtk) terbawa terus; mengapa mesinnya begitu belum diketahui. Humanoid juga sering kembali ke `GettingUp` di air.
+- **Isi:** kecepatan mendatar kini diatur `SwimSimulation` dari arah gerak; larangan state darat ditegakkan tiap langkah.
+- **Teruji di Play (PC, 1 pemain):** sprint + 3 lompatan, belok ke 4 arah, naik ke pantai & kembali berenang: arah langsung diikuti, 16 stud/dtk, tanpa `GettingUp` di air. Menyelam diuji dengan versi sebelum penegakan state.
+- **Belum:** penilaian user, HP, 2+ pemain, danau Floodgate Valley.
+
 ## 2026-12-30 — Kepala Tidak Lagi Menggeleng Saat Menyerong / Menyamping
 - **Tipe:** animasi + Config (baru: `source/sidle_neck.py`; diubah: 8 klip `Tool*` & `CaptainsGreatsword*` `Strafe*` / `Diag*`, `tool_clips.py`, `clip_ids.json`, `AimConfig.Legs`, `Moves/CaptainsGreatsword`).
 - **Permintaan user:** kepala geleng-geleng saat jalan / sprint `W+A` / `W+D` sambil memegang tool.
@@ -33,10 +41,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Isi:** `Thrust` → `Sweep` → `LongThrust`, tanpa dorongan / stagger, satu sasaran. Ke-7 klip LULUS `pose_check` di boneka & avatar. Model & ikon baru terpasang.
 - **Teruji di Play:** combo menyambung, satu kena per pukulan, Charge Forth membawa & mendorong musuh, debu + gelombang kejutnya tampil.
 - **Belum:** tekstur kerucut angin (`131852275551581`, saat ditulis masih ditinjau moderasi) belum dilihat di Play; sapuan & tusukan ke-3 belum dilihat dari dekat; jalan / sprint / kamera diputar, HP, 2+ pemain belum diuji; suara masih yang lama.
-
-## 2026-12-30 — Panel DEV: Full Resource, dan Tiga Alat Uji Menyala Sejak Awal
-- **Tipe:** kode + Config (baru: `GameShared/FreeResources`; diubah: `DevConfig` (`OnByDefault`, `Unlimited`), `DevService`, `DevPanelController`, `InventoryService` (`GetSpendable`), `GoldService`, `StorageService`, pemakai biaya resource & tampilannya).
-- **Permintaan user:** mode resource tanpa batas supaya apa pun tidak memakai material; Full Resource, God Mode, & No Cooldown menyala dari awal.
-- **Isi:** tombol `Full Resource` di samping `No Cooldown`. Amunisi, tambal, makan, belanja, bangunan Fortress, & perbaikan kapal sekutu gratis; isi Backpack & saldo Gold asli tidak berubah. Kru AI tetap memakai stok kapal.
-- **Teruji di Play (PC, 1 pemain):** ketiganya menyala saat masuk; dengan tas & Gold 0: beli 4 barang, makan 2x beruntun, tambal lubang kapal, Flintlock, meriam 3x beruntun, bangunan Fortress level 1. Mode dimatikan: makan, Flintlock, & meriam kembali ditolak.
-- **Belum:** perbaikan kapal sekutu, tambal tembok Fortress, HP, 2+ pemain.

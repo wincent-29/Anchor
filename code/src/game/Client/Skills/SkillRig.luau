@@ -16,7 +16,6 @@ export type Rig = {
 	Dash: { AudioPlayer },
 	Hit: { AudioPlayer },
 	Vfx: DashVfx.DashVfx,
-	Body: BasePart?, -- HumanoidRootPart pemiliknya
 	Phase: string, -- yang terakhir ditampilkan
 	Time: number, -- detik phase "Dash" yang terakhir ditampilkan
 	Ready: boolean, -- kilau "sudah penuh" sudah tampil
@@ -49,7 +48,6 @@ function SkillRig.create(skill: any, parent: Instance, calm: boolean): Rig
 		Dash = sounds(skill.Sound.Dash),
 		Hit = sounds(skill.Sound.Hit),
 		Vfx = DashVfx.create(skill.Vfx, calm),
-		Body = nil,
 		Phase = "",
 		Time = 0,
 		Ready = false,
@@ -59,7 +57,7 @@ function SkillRig.create(skill: any, parent: Instance, calm: boolean): Rig
 end
 
 function SkillRig.destroy(rig: Rig)
-	DashVfx.destroy(rig.Vfx)
+	DashVfx.stop(rig.Vfx)
 	rig.Root:Destroy()
 end
 
@@ -84,7 +82,7 @@ local function enter(rig: Rig, phase: string, character: Model)
 	rig.Phase, rig.Time = phase, -1
 end
 
-local function updateDash(rig: Rig, elapsed: number, root: BasePart, humanoid: Humanoid)
+local function updateDash(rig: Rig, elapsed: number, root: BasePart)
 	local skill, vfx = rig.Skill, rig.Vfx
 	-- Koreksi server bisa memundurkan waktu; tiap ketukan tetap sekali.
 	local before, now = rig.Time, math.max(elapsed, rig.Time)
@@ -109,9 +107,6 @@ local function updateDash(rig: Rig, elapsed: number, root: BasePart, humanoid: H
 	if passed(dashEnd + skill.Vfx.TrailLinger) then
 		DashVfx.calm(vfx)
 	end
-	if now >= skill.DashDelay and now < dashEnd then
-		DashVfx.rush(vfx, root, humanoid.FloorMaterial ~= Enum.Material.Air)
-	end
 	DashVfx.follow(vfx, if now >= skill.DashDelay then 1 else skill.Vfx.Light.Charged)
 end
 
@@ -120,7 +115,6 @@ function SkillRig.update(rig: Rig, character: Model, root: BasePart, humanoid: H
 	local skill = rig.Skill
 	local phase = (root:GetAttribute("SkillPhase") or "") :: string
 	local elapsed = time() - ((root:GetAttribute("SkillStartAt") or 0) :: number)
-	rig.Body = root
 	if phase ~= rig.Phase then
 		enter(rig, phase, character)
 	end
@@ -132,14 +126,14 @@ function SkillRig.update(rig: Rig, character: Model, root: BasePart, humanoid: H
 		end
 		DashVfx.follow(rig.Vfx, skill.Vfx.Light.Charged * math.clamp(elapsed / skill.ChargeTime, 0, 1))
 	elseif phase == "Dash" then
-		updateDash(rig, elapsed, root, humanoid)
+		updateDash(rig, elapsed, root)
 	end
 end
 
 -- `order` = musuh ke berapa dalam dash ini; nadanya makin naik.
 function SkillRig.hit(rig: Rig, order: number, position: Vector3)
 	SpatialAudio.play(rig.Hit[math.min(order, #rig.Hit)], rig.Skill.Sound.PitchVariation)
-	DashVfx.hit(rig.Vfx, rig.Body, position)
+	DashVfx.hit(rig.Vfx, position)
 end
 
 -- 0..1 seberapa kuat dash terasa sekarang (dipakai kamera): 1 saat melesat, 0 di luar itu.

@@ -39,7 +39,8 @@
 | Kamera yang tidak menembus kabut | `Fog/FogCamera.limit` |
 | Suara 3D di dunia | `SpatialAudio` (`speaker`, `sound`, `play` dengan nada acak) |
 | Suara & ketukan skill dash satu pemain; efek visualnya | `Skills/SkillRig`; `Skills/DashVfx` |
-| Sabit angin tebasan, garis angin, sayatan di musuh, goresan di tanah | `Client/Vfx/BladeArc` (`play`, `lines`, `cut`, `scar`); `Path` = tiga titik ujung bilah di ruang root |
+| Sabit tebasan jurus (boleh ikut badan yang melesat) | `Client/Vfx/SlashArc.play(pusat, look, calm, part?)` |
+| Garis sayatan, garis angin sejajar, kilau ujung bilah | `Client/Vfx/BladeFx` (`cut`, `wind`, `glint`) |
 | Tekstur efek baru yang tidak tampil saat pertama dipakai | `Client/Vfx/Warm.images({ id })` |
 | Elemen panel DEV | `Ui/StudioKit` |
 

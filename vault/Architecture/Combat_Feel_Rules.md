@@ -323,7 +323,7 @@ Acuan: [[Ref_AI_Knight_Combat]] 3. Hasil sebuah aksi terbaca tanpa bar dan tanpa
 - Merah/darah di video diganti serpihan tulang, kayu, atau debu.
 
 ### 4.8 Pola serangan
-- **Serangan biasa: sabit / angin yang tebal tetapi singkat** (≤ 0,4 dtk, putih baja + tepi abu gelap), tanpa lampu besar & tanpa getar kamera, tidak menutupi musuh. Cahaya besar hanya untuk jurus. Aturan lama "hampir tanpa efek" diganti sesudah arahan user di Pike (*"biar lebih tebel"*) dan persetujuan pendekatan VFX Cutlass (2026-12-30).
+- **Serangan biasa senjata tajam: setara Dual Dagger** (user 2026-12-30: *"setarakan aja ama vfx daggernya"*): jejak bertekstur goresan `SlashArc` di 70% bilah, umur 0,13 dtk, tanpa sabit tambahan, lampu besar, atau getar kamera. Sabit, lampu L2, garis angin, & debu hanya untuk jurus. Sabit tiga lapis untuk pukulan biasa Cutlass diganti user; Boarding Pike tetap memakai anginnya sendiri (*"biar lebih tebel"*).
 - **Yang akan menyerang menyala dulu:** lengan, retakan di badan, atau bilahnya.
 - **Tanah menjawab belakangan:** cincin +0,1 dtk, duri/tiang/batu +0,25–0,35 dtk sesudah hantaman.
 - **Cahaya mati duluan, benda tertinggal** ≥ 1 dtk (batu, retakan, bara).
@@ -391,7 +391,7 @@ Suara boleh telat sedikit, tetapi **jangan pernah mendahului** gambar: manusia m
 |---|---|
 | Tembakan & hantaman meriam (`CannonballController`) | Tanpa lampu (harus L3) |
 | Pukulan kena (`CombatFeedbackController`) | Semua bahan sama |
-| Slash Dash (`SkillRig`, `DashVfx`) | Berlampu L2 sejak 2026-12-30. Gerak dan suaranya sudah disetujui user, **jangan diubah** |
+| Slash Dash (`SkillRig`, `DashVfx`) | Berlampu L2, efeknya setara jurus Dual Dagger (2026-12-30). Gerak dan suaranya sudah disetujui user, **jangan diubah** |
 | Beacon (`BeaconEffect`) | Sudah berlampu; kurva dan tingkatnya belum dicocokkan |
 
 Sudah ada: kolam lampu (`Vfx/LightPool`), tingkat L1–L4 & pengali siang (`VfxConfig`), dipakai semua tool batch 1. Belum ada: tabel suara per bahan.

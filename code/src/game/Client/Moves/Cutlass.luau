@@ -1,13 +1,13 @@
 --!strict
 -- Suara & efek combo Cutlass (kontrak: Controllers/MoveEffectController). Angka: Config.Moves.Cutlass.Effects.
--- Desiran + sabit angin (Vfx/BladeArc) + jejak tipis di ujung bilah; sayatan & suara kena menunggu kabar server. Slash Dash punya efeknya sendiri (SkillRig).
+-- Desiran + jejak sabit bertekstur, sama dengan pukulan biasa Dual Dagger; suara kena menunggu kabar server. Slash Dash
+-- punya efeknya sendiri (SkillRig).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Fx = require(script.Parent.Parent.Vfx.Fx)
-local BladeArc = require(script.Parent.Parent.Vfx.BladeArc)
-local ThrustWind = require(script.Parent.Parent.Vfx.ThrustWind)
+local Warm = require(script.Parent.Parent.Vfx.Warm)
 
 local TRAIL_NAME = "SlashTrail"
 
@@ -39,14 +39,6 @@ local function sound(name: string, position: Vector3)
 	Fx.sound(position, cues[math.random(#cues)], Effects.Range, Effects.Pitch)
 end
 
--- Tebasan naik mengangkat angin & debu dari kaki.
-local function rise(context: any)
-	local look, frame = Effects.Rise, context.Root.CFrame
-	local from, aim = frame * look.Offset, frame:VectorToWorldSpace(look.Aim)
-	BladeArc.lines(CFrame.lookAlong(from, aim), look.Lines, context.Calm)
-	ThrustWind.wake(from, aim, look.Dust, context.Calm, { context.Character })
-end
-
 local cues: { [string]: { any } } = {}
 for id, at in Effects.Times do
 	cues[id] = {
@@ -60,10 +52,6 @@ for id, at in Effects.Times do
 			At = at.On,
 			Run = function(context: any)
 				trail(context, true)
-				BladeArc.play(context.Root, Effects.Arcs[id], context.Calm)
-				if id == LAST_MOVE then
-					rise(context)
-				end
 			end,
 		},
 		{
@@ -81,14 +69,12 @@ function Cutlass.Stop(context: any)
 end
 
 -- Kilat badan, serpihan, dan suara bahan musuhnya: Controllers/HitFeedbackController.
-function Cutlass.Hit(context: any, data: any)
-	local last = data.MoveId == LAST_MOVE
-	sound(if last then "LastHit" else "Hit", data.Position)
-	local aim = context.Root.CFrame:VectorToWorldSpace(Effects.CutAim[data.MoveId])
-	BladeArc.cut(data.Position, aim, if last then Effects.Cuts.Last else Effects.Cuts.Basic, context.Calm)
+function Cutlass.Hit(_context: any, data: any)
+	sound(if data.MoveId == LAST_MOVE then "LastHit" else "Hit", data.Position)
 end
 
-Cutlass.Images = BladeArc.Images
+Cutlass.Images = { Config.Vfx.SlashArc }
+Warm.images(Cutlass.Images)
 Cutlass.Assets = {} :: { string }
 for _, list in Effects.Sounds do
 	for _, cue in list do

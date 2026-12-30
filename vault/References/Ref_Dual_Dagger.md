@@ -43,3 +43,4 @@
 - **Partikel `VelocityParallel`:** `Squash` positif memanjang MELINTANG arah gerak; pakai nilai negatif untuk garis kecepatan.
 - **`sparkles_main.dds` berbentuk bintang**, jadi tidak cocok untuk bayangan; pakai `assets/vfx/Glow.png` (`rbxassetid://134387116015875`).
 - **Jejak bilah lebar tanpa tekstur terlihat seperti potongan kertas.** Lebar = beri tekstur goresan; polos = maksimal ±0,5 stud dan meruncing.
+- **Bahu tidak boleh ikut naik (user 2026-12-30, "goofy"):** lengan lepas hanya boleh bergeser ke depan / samping. Pencari lengan dulu mengangkat bahu sampai 0,44 stud untuk mencapai sasaran; sekarang dibatasi `SHOULDER` di `dual_dagger_moves.py` dan diperiksa perintah `bahu` (ikut di `check_dd.sh`).

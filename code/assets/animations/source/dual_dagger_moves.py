@@ -7,6 +7,15 @@ import numpy as np
 import no_wrist as nw
 from pose_kit import leg, way, wrot
 from r15 import HIP_Y, J, eul, step
+# Bahu tidak ikut naik (user 2026-12-30: "bahunya ikutan naik saat menyerang ... goofy"): pangkal lengan boleh bergeser ke depan / samping, tetapi
+# hampir tidak ke atas / bawah, dan ujung atas lengan tidak menonjol di atas dada. Hanya untuk Dual Dagger, jadi no_wrist.py tidak diubah.
+SHOULDER = dict(up=.03, down=.12, top=.34)   # stud
+_terms = nw.terms
+def terms(U0, p, x, *a, **k):
+    s = 'Right' if x > 0 else 'Left'; U, _, cU, *_ = nw.chain(U0, p, x); y = p[..., 6]; h = np.array(nw.SIZE[s + 'UpperArm']) / 2
+    top = cU[..., 1] + np.sqrt((U[..., 1, :] * h) ** 2 + 1e-4).sum(-1) - nw.SIZE['UpperTorso'][1] / 2; m = np.maximum
+    return np.concatenate([_terms(U0, p, x, *a, **k), np.stack([12 * m(y - SHOULDER['up'], 0), 8 * m(-y - SHOULDER['down'], 0), 5 * m(top - SHOULDER['top'], 0)], -1)], -1)
+nw.terms = terms
 TOOL = 'DualDagger'; rb = lambda v: np.array([v[0], v[2], -v[1]], float)
 TALL = dict(lf=(-.55, .62, 0, 8, 0), rf=(.6, -.6, 0, -36, 0)); REST = dict(lf=(-.46, .16, 0, 8, 0), rf=(.5, -.12, 0, -14, 0))   # kuda-kuda tegak & berdiri santai (sama dengan stage/stance.py)
 
@@ -45,12 +54,12 @@ def store(name, F, loop=False):
 
 # ---------------- Pose kunci (titik cek 2). Isi: (telapak, arah bilah, arah mata bilah)
 POSES = [
-    ('Idle', dict(REST, pel=(0, 0, -.04), hip=(0, -3, 0), wst=(-1, -2, 0), r=((1.55, .27, -.95), (-22, -27), (0, 0, -1)), l=((-1.55, .27, -.95), (22, -27), (0, 0, -1)))),
+    ('Idle', dict(REST, pel=(0, 0, -.04), hip=(0, -3, 0), wst=(-1, -2, 0), r=((1.55, .3, -1.2), (-22, -27), (0, 0, -1)), l=((-1.55, .3, -1.2), (22, -27), (0, 0, -1)))),
     ('Tarik 1', dict(hip=(0, -14, 0), wst=(2, -26, 0), r=((1.95, -.05, .5), (-105, 45), (30, 0)), l=((-1.1, 1.45, -.05), (12, 22), (0, 0, 1)))),
     ('KENA 1', dict(hip=(-1, 10, 0), wst=(-6, 18, 0), r=((.25, 1.72, -.1), (64, -8), (154, -25)), l=((-1.8, -.6, -.6), (158, -4), (0, 0, -1)))),
     ('Akhir 1', dict(hip=(-1, 15, 0), wst=(-7, 28, 0), r=((-.1, 1.5, -.45), (92, -18), (180, -20)), l=((-1.95, -.1, .45), (110, 42), (-30, 0)))),
-    ('KENA 2', dict(hip=(-1, -8, 0), wst=(-6, -14, 0), r=((.1, 1.3, -1.05), (80, -18), (0, 0, -1)), l=((-.2, 1.78, .5), (-66, 2), (-156, -20)))),
-    ('Silang (akhir 2)', dict(hip=(-1, -10, 0), wst=(-7, -14, 0), r=((.1, 1.3, -1.05), (78, -12), (0, 0, -1)), l=((-.05, 1.75, .5), (-86, 0), (-176, 0)))),
+    ('KENA 2', dict(hip=(-1, -8, 0), wst=(-6, -14, 0), r=((.15, 1.35, -1.25), (80, -18), (0, 0, -1)), l=((-.2, 1.85, .5), (-66, 2), (-156, -20)))),
+    ('Silang (akhir 2)', dict(hip=(-1, -10, 0), wst=(-7, -14, 0), r=((.15, 1.35, -1.25), (78, -14), (0, 0, -1)), l=((-.05, 1.85, .5), (-86, 0), (-176, 0)))),
     ('KENA 3', dict(hip=(0, 0, 0), wst=(1, 0, 0), r=((1.5, 1.45, -.2), (-32, 0), (-122, 0)), l=((-1.5, 1.45, .1), (32, 6), (122, 0)))),
     ('Terbuka (akhir 3)', dict(hip=(1, 0, 0), wst=(5, 0, 0), r=((2.3, .35, -.05), (-88, 8), (180, 0)), l=((-2.3, .35, .1), (88, 12), (180, 0)))),
     ('Skill: buka', dict(hip=(2, 0, 0), wst=(8, 0, 0), r=((1.85, .1, 1.0), (-70, 58), (20, -20)), l=((-1.85, .1, 1.0), (70, 58), (-20, -20)))),
@@ -87,15 +96,15 @@ A1, K1, E1, K2, E2, K3, E3, A4, K4, FL, RD, DS, DE = (P_[n] for n in ('Tarik 1',
 low = lambda p, d, **k: dict(p, pel=(0, k.pop('fwd', 0), d), **k)
 OUT = dict(IDLE, wst=(-3, -6, 0), pel=(0, 0, -.07), lf=TALL['lf'], rf=TALL['rf'], r=((1.45, 1.25, -.95), (0, -22), (0, 0, -1)), l=((-1.45, 1.35, -.3), (0, -4), (0, 0, -1)))   # dari silang pulang ke diam: dibuka ke depan dulu supaya kedua bilah tidak beradu
 K2 = dict(K2, wst=(-6, -20, 0)); E2 = dict(E2, wst=(-7, -24, 0)); SIDES = dict(Slash1=(-1, 1), CrosscutVault_v8=(1, 1)); nw.EVERY = 2
-CHOP = dict(K4, wst=(-2, 0, 0), r=((1.15, 1.75, .2), (2, 26), (100, -60)), l=((-1.15, 1.75, .8), (-2, 40), (-100, -60))); K4 = dict(K4, r=((.15, 1.75, -.75), (58, 2), (150, -45)), l=((-.15, 1.8, .55), (-58, 12), (-150, -45)))   # menyilang jauh di depan dada, kiri di atas
+CHOP = dict(K4, wst=(-2, 0, 0), r=((1.15, 1.75, .2), (2, 26), (100, -60)), l=((-1.15, 1.75, .8), (-2, 40), (-100, -60))); K4 = dict(K4, r=((.3, 1.95, -.7), (54, 4), (150, -45)), l=((-.15, 1.8, .55), (-58, 12), (-150, -45)))   # menyilang jauh di depan dada, kiri di atas
 CLIPS = dict(
     Slash1=dict(keys=[(0, mixed(IDLE, A1, .35)), (.075, A1), (.15, K1), (.21, E1), (GAP, drift(E1, .6)), (.42, drift(E1)), (.75, IDLE)], step=(.44, .7), end='Idle'),
     Slash2=dict(keys=[(0, drift(E1, .6)), (.06, dict(drift(E1), l=((-2.05, -.25, .55), (122, 46), (-30, 0)))), (.15, K2), (.21, E2), (GAP, drift(E2, .6)), (.4, drift(E2)), (.58, OUT), (.85, IDLE)], start=('Slash1', GAP), step=(.5, .8), end='Idle'),
     Slash3=dict(keys=[(0, drift(E2, .6)), (.07, dict(drift(E2), wst=(-12, 0, 0))), (.15, K3), (.21, E3), (GAP, drift(E3, .6)), (.44, drift(E3)), (.8, IDLE)], start=('Slash2', GAP), step=(.46, .74), end='Idle'),
-    CrosscutVault_v8=dict(keys=[(0, mixed(IDLE, A4, .12)), (.11, A4), (.15, dict(A4, wst=(10, 0, 0))), (.185, CHOP), (.22, K4), (.265, dict(K4, wst=(-16, 0, 0), r=((-.05, 1.65, -.95), (80, -6), (150, -45)), l=((.05, 1.8, .6), (-80, 6), (-150, -45)))), (.31, dict(mixed(K4, FL, .45), pel=(0, -.05, -.26), wst=(-6, 0, 0), head=(0, 0), lf=TALL['lf'], rf=TALL['rf'])),
+    CrosscutVault_v8=dict(keys=[(0, mixed(IDLE, A4, .12)), (.11, A4), (.15, dict(A4, wst=(10, 0, 0))), (.185, CHOP), (.22, K4), (.265, dict(K4, wst=(-16, 0, 0), r=((.3, 1.95, -.8), (64, 0), (150, -45)), l=((-.1, 1.85, .6), (-74, 8), (-150, -45)))), (.31, dict(mixed(K4, FL, .45), pel=(0, -.05, -.26), wst=(-6, 0, 0), head=(0, 0), lf=TALL['lf'], rf=TALL['rf'])),
         (.38, dict(FL, wst=(4, 0, 0), head=(-4, 0), lf=(-.5, .35, .35, 0, -34), rf=(.5, .1, .3, 0, -40))), (.5, dict(FL, pel=(0, 0, -.05))), (.6, dict(FL, pel=(0, 0, -.05))), (.7, dict(mixed(FL, RD, .5), pel=(0, 0, 0), wst=(-8, -6, 0), head=(-6, 0), lf=(-.55, .6, .25, 4, 0), rf=(.58, -.35, .2, -20, -10))), (.76, low(RD, -.12)), (.82, low(RD, -.27, wst=(-12, -22, 0))), (.94, RD), (1.3, drift(RD, .5)), (1.68, RD), (2.05, IDLE)],
         flip=[(.31, 0), (.38, 38), (.44, 100), (.5, 170), (.6, 275), (.68, 336), (.76, 360)], air=(.31, .76, 2.3), step=(1.72, 2.0), end='Idle', hold=.95),
-    Pounce_v8=dict(keys=[(0, RD), (.05, dict(mixed(RD, DS, .5), pel=(0, .1, -.24), lf=TALL['lf'], rf=(.6, -.6, .05, -30, -24))), (.11, dict(DS, r=((1.55, 1.45, .1), (-34, 2), (-124, 0)), l=((-1.55, 1.45, .2), (34, 6), (124, 0)))), (.19, DS), (.28, dict(mixed(DS, DE, .7), lf=(-.58, 1.0, .12, 6, 14), rf=(.6, -1.0, .1, -20, -36))), (.35, low(DE, -.24)), (.5, DE), (.6, drift(DE, .5)), (.95, IDLE)], air=(.06, .33, .35), start=('CrosscutVault_v8', .95), step=(.62, .9), end='Idle'))
+    Pounce_v8=dict(keys=[(0, RD), (.05, dict(mixed(RD, DS, .3), pel=(0, .1, -.24), lf=TALL['lf'], rf=(.6, -.6, .05, -30, -24))), (.11, dict(DS, r=((1.55, 1.45, .1), (-34, 2), (-124, 0)), l=((-1.55, 1.45, .2), (34, 6), (124, 0)))), (.19, DS), (.28, dict(mixed(DS, DE, .7), lf=(-.58, 1.0, .12, 6, 14), rf=(.6, -1.0, .1, -20, -36))), (.35, low(DE, -.24)), (.5, DE), (.6, drift(DE, .5)), (.8, mixed(drift(DE, .5), IDLE, .6)), (.95, IDLE)], air=(.06, .33, .35), start=('CrosscutVault_v8', .95), step=(.62, .9), end='Idle'))
 def curve(ts, V, t):
     from scipy.interpolate import PchipInterpolator
     return PchipInterpolator(ts, np.array([np.atleast_1d(np.array(v, float)) for v in V]), axis=0)(np.clip(t, ts[0], ts[-1]))
@@ -196,6 +205,12 @@ def card(out, tmp):   # lembar untuk user: tiap pose dari belakang (kamera pemai
         for k in range(3): x = 2 * k * im.width / 6 + im.width / 12; b = im.crop((round(max(x - w / 2, 0)), y * im.height // 7, round(x + w / 2), (y + 1) * im.height // 7)); c.paste(b, (k * w + (w - b.width), 0))
         X, Y = (i // 7) * (W + 20), y * (H + 14); S.paste(c.resize((W, ch)), (X, Y + 62)); D.text((X + 14, Y + 4), n, font=font(26, 1), fill=(30, 34, 40)); D.text((X + 14, Y + 34), NOTE[n], font=font(19, 0), fill=(80, 86, 94))
     S.resize((S.width * 3 // 4, S.height * 3 // 4), Image.LANCZOS).save(out)
+def bahu(*names):   # bahu ikut naik? pangkal lengan > 0,06 stud atau ujung atas lengan > 0,45 stud di atas dada = GAGAL
+    for c in names or ('Idle', 'Walk', 'Sprint', *CLIPS):
+        c = c.replace(TOOL, ''); F = nw.load(f'{nw.HERE}/../{TOOL}{c}.json')['frames']; o = []
+        for s in ('Right', 'Left'):
+            A, a = nw.local(F, s + 'UpperArm'); up = (a + nw.mv(A, J[s + 'UpperArm'][2]) - J[s + 'UpperArm'][1])[:, 1]; top = a[:, 1] + (np.abs(A[:, 1]) * np.array(nw.SIZE[s + 'UpperArm']) / 2).sum(1) - nw.SIZE['UpperTorso'][1] / 2; o.append((up.max(), top.max()))
+        print(('GAGAL' if max(u for u, _ in o) > .06 or max(t for _, t in o) > .45 else 'LULUS') + f' bahu {c:17}', ' '.join(f'naik {u:+.2f} puncak {t:.2f}' for u, t in o))
 def clash(clip):   # yang tidak diperiksa pose_check: kedua bilah & kedua lengan saling menembus (stud), di boneka & avatar
     from rigs import retarget; from pose_check import points
     P = points(TOOL); d0 = json.load(open(f'{nw.HERE}/../{clip}.json')); g = np.linspace(-1, 1, 5); X = np.array([(a, b, c) for a in g for b in g for c in g])
@@ -251,4 +266,4 @@ def film(out, tmp, yaw='35', every=2):
     s = img[::2]; c = 12; sheet = Image.new('RGB', (c * 170, -(-len(s) // c) * 90)); [sheet.paste(i.resize((170, 90)), (k % c * 170, k // c * 90)) for k, i in enumerate(s)]; sheet.save(f'{tmp}/film.jpg'); print(len(img), 'gambar')
 nw.prepare(TOOL)
 if __name__ == '__main__':
-    {'poses': poses, 'sketch': sketch, 'clash': clash, 'card': card, 'clips': clips, 'timing': timing, 'film': film}[sys.argv[1]](*sys.argv[2:])
+    {'poses': poses, 'sketch': sketch, 'clash': clash, 'bahu': bahu, 'card': card, 'clips': clips, 'timing': timing, 'film': film}[sys.argv[1]](*sys.argv[2:])

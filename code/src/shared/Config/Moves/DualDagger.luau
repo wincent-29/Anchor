@@ -43,10 +43,10 @@ local TILT = 45
 
 return {
 	Grip = CFrame.new(0, -0.158, 0) * CFrame.Angles(math.rad(-TILT), 0, 0),
-	Idle = "rbxassetid://98195619025098",
-	Walk = "rbxassetid://90778198729808",
-	Sprint = "rbxassetid://76733135201546",
-	Air = "rbxassetid://85071608284578",
+	Idle = "rbxassetid://75581005848629",
+	Walk = "rbxassetid://73519867419621",
+	Sprint = "rbxassetid://137394749044766",
+	Air = "rbxassetid://81228449866917",
 	Combo = { "Slash1", "Slash2", "Slash3" },
 	ComboReset = 0.1, -- sesudah klipnya habis tangan kembali siaga, jadi mulai dari kanan lagi
 
@@ -58,11 +58,11 @@ return {
 	},
 
 	Moves = {
-		Slash1 = slash("rbxassetid://83142221604491", 0.75),
-		Slash2 = slash("rbxassetid://92785906262237", 0.85),
-		Slash3 = slash("rbxassetid://94107194546484", 0.8),
+		Slash1 = slash("rbxassetid://71742890522312", 0.75),
+		Slash2 = slash("rbxassetid://96851561621524", 0.85),
+		Slash3 = slash("rbxassetid://96319909613123", 0.8),
 		CrosscutVault = {
-			Animation = "rbxassetid://109636010599579",
+			Animation = "rbxassetid://75269052794066",
 			Length = 2.05,
 			FadeIn = 0.07,
 			FadeOut = 0.2,
@@ -90,7 +90,7 @@ return {
 			Recast = { From = 0.92, To = 1.68, Move = "Pounce" },
 		},
 		Pounce = {
-			Animation = "rbxassetid://100409096004757",
+			Animation = "rbxassetid://126719043701122",
 			Length = 0.95,
 			FadeIn = 0.05,
 			FadeOut = 0.2,
@@ -151,7 +151,7 @@ return {
 				Land = 0.76,
 				Ready = 0.92,
 			},
-			Pounce = { Start = 0, Leap = 0.05, On = 0.1, Rip = 0.2, Shake = 0.24, Off = 0.36, Skid = 0.34 },
+			Pounce = { Start = 0, Leap = 0.05, On = 0.1, Rip = 0.2, Shake = 0.24, Off = 0.29, Skid = 0.34 },
 		},
 		-- Jejak bilah: pukulan biasa bertekstur goresan, Pounce garis tipis polos. X tidak memakainya: sudah ada dua sabit.
 		Trail = {

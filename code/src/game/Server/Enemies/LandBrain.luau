@@ -320,7 +320,7 @@ local function wander(enemy: Enemy, now: number)
 	end
 end
 
-type Strike = { Position: Vector3, Damage: (amount: number, attacker: Model?) -> (), Barrier: boolean }
+type Strike = { Position: Vector3, Damage: (amount: number, attacker: Model?) -> ...any, Barrier: boolean }
 
 -- Yang bisa dipukul sekarang: gerbang tertutup di depan, atau sasaran dalam jangkauan.
 local function findStrike(enemy: Enemy, target: Candidate?, heading: Vector3?, reach: number): Strike?

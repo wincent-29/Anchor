@@ -41,6 +41,7 @@
   - [[Ref_Roblox_Fast_Melee]] — **Serangan biasa cepat & sempit:** Arcane Odyssey, Deepwoken, The Strongest Battlegrounds + patokan lolos
   - [[Ref_Axe_Two_Handed]] — **Kapak dua tangan:** The Forge (acuan tambahan user), Deepwoken, Arcane Odyssey + patokan lolos
   - [[Ref_Spear_Two_Handed]] — **Tombak dua tangan:** The Forge & Arcane Odyssey (tempo, tarikan, cincin angin & asap gelap) + patokan lolos
+  - [[Ref_Hit_Feedback]] — **Rasa saat pukulan masuk & saat terluka:** The Forge, Sea of Thieves, Monster Hunter, Sakurai + pendekatan D pilihan user
   - [[Ref_VFX_13_Layers]] — **Semua VFX baru:** 13 lapisan 3D supaya efek tidak gepeng
   - [[Ref_AI_Knight_Combat]] — **AI musuh, guard, Crew AI & efek pukulan:** bergiliran, menutup teman, warna status, suara benturan
   - [[Ref_World_Bog_ARK]] — **Tema Bog:** rimbun, serba berlumut, kabut hijau kebiruan (acuan user)

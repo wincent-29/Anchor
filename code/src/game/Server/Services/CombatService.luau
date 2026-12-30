@@ -1,7 +1,7 @@
 --!strict
 -- CombatService: daftar semua yang bisa diserang (kapal pemain, musuh darat, kapal musuh). Senjata tidak perlu tahu
 -- jenis sasarannya; pemilik sasaran yang menentukan akibatnya lewat fungsi Damage.
--- Umpan balik ke penyerang: Remote "CombatEvent" { Type = "Hit", Position, Amount, Killed }.
+-- Umpan balik ke penyerang: Remote "CombatEvent" { Type = "Hit", Position, Amount, Killed, Styled }.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -17,6 +17,7 @@ export type Hit = {
 	Position: Vector3,
 	Attacker: Player?,
 	Source: Model?, -- NPC yang memukul (kru AI, guard); dibaca otak kelompok musuh
+	Styled: boolean?, -- titik kenanya digambar HitFeedbackController, jadi tanpa percikan umum
 	ByCrewAi: boolean?, -- serangan kru AI: Gold tetap dibagi, statistik pemain tidak bertambah
 }
 export type Target = {
@@ -119,6 +120,7 @@ function CombatService:Damage(model: Model, amount: number, hit: Hit): (boolean,
 			Position = hit.Position,
 			Amount = math.round(amount),
 			Killed = killed,
+			Styled = hit.Styled,
 		})
 	end
 	return true, killed

@@ -1,7 +1,7 @@
 --!strict
 -- ToolSkillService: Active Skill tool (Cutlass "Slash Dash"). Menyiapkan input & constraint untuk
 -- DashSkillSimulation, lalu memukul semua musuh yang dilewati badan pemain selama dash, sekali per musuh.
--- Siaran: Remote "CombatEvent" { Type = "SkillHit", Attacker, SkillId, Order, Position } ke semua klien (suara & percikan);
+-- Siaran: Remote "CombatEvent" { Type = "SkillHit", Attacker, SkillId, Order, Target, Position, Killed } ke semua klien;
 --   angka damage tetap dari CombatService. `Order` = musuh ke berapa dalam dash itu.
 
 local PhysicsService = game:GetService("PhysicsService")
@@ -95,13 +95,19 @@ local function strike(player: Player, sweep: Sweep, skillId: string, skill: any,
 		end
 		sweep.Struck[model] = true
 		sweep.Count += 1
-		CombatService:Damage(model, CrewTraining.apply(sweep.Damage), { Position = point, Attacker = player })
+		local _, killed = CombatService:Damage(model, CrewTraining.apply(sweep.Damage), {
+			Position = point,
+			Attacker = player,
+			Styled = ToolSkillsConfig[skillId].Feel ~= nil,
+		})
 		Net.event("CombatEvent"):FireAllClients({
 			Type = "SkillHit",
 			Attacker = player,
 			SkillId = skillId,
 			Order = sweep.Count,
+			Target = model,
 			Position = point,
+			Killed = killed == true,
 		})
 	end
 end

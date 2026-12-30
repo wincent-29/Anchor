@@ -161,7 +161,8 @@ end
 -- ===== API Publik (server) =====
 
 -- Satu-satunya pintu damage ke pemain. HP habis = tumbang, bukan langsung mati.
-function LifeService:Damage(player: Player, amount: number)
+-- false bila damage-nya diabaikan (kebal, sudah tumbang).
+function LifeService:Damage(player: Player, amount: number): boolean
 	local _, humanoid = CharacterCheck.aliveRoot(player)
 	if
 		not humanoid
@@ -169,13 +170,14 @@ function LifeService:Damage(player: Player, amount: number)
 		or player:GetAttribute("DevGodMode") == true
 		or now() < (protectedUntil[player] or 0)
 	then
-		return
+		return false
 	end
 	if humanoid.Health - amount <= 0 then
 		LifeService:Down(player)
 	else
 		humanoid.Health -= amount
 	end
+	return true
 end
 
 -- false bila pemain sudah tumbang / mati.

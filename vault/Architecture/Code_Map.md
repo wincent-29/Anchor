@@ -89,6 +89,10 @@
 | Animasi R15 baru dari pose | `code/assets/animations/source/animate.py` `build(...)` + `to_rbxmx.py` |
 | Meracik & mengukur suara dari rekaman | `code/assets/audio/mixkit.py` (`Kit`, `mix`, `Check`) |
 | Gelombang kejut di tanah (mahkota cahaya, pecahan tanah, debu, retakan) sebesar radius damage | `Client/Vfx/Shockwave.play(titik, radius, calm, abaikan)`; bentuknya `Config.Vfx.Shockwave` |
+| Rasa kena pukul (kilat, serpihan & suara per jenis musuh, jeda, getar) untuk senjata lain | cukup isi `Effects.Feel` di `Config/Moves/<Tool>` (atau `Feel` di `ToolSkillsConfig`); mesinnya `Controllers/HitFeedbackController`, angka `Config.HitFeedback` |
+| Seluruh badan menyala sesaat | `Client/Vfx/BodyFlash.play(model, look)` |
+| Badan musuh bergetar / membeku sesaat; pose pemain sendiri ditahan sesaat | `EnemyAnimator.react(model, arah, studs, jeda)`; `Client/Vfx/PoseHold.play(detik)` |
+| Tepi layar memerah dari arah serangan | `Client/Ui/HurtEdge.show(asal, kuat)` |
 | Dorongan per tingkat musuh & damage susulan di sekitar titik hantam | `Hit.PushByLevel`, `Hit.Splash`, `Hit.RangeByTier` (`Config/Moves/init`) |
 | VFX bertekstur (asap kartun, petir, sapuan kuas, kilat layar, getar kamera) | contoh di `src/magiclab/Client/{Fx,View,Timeline}`, showcase saja; pindahkan bagian yang perlu ke Main Game bila diminta |
 | Angka Config Luau di skrip Blender | `code/assets/models/source/luau_config.py` `load(path)` |

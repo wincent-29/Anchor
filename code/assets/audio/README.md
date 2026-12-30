@@ -31,6 +31,19 @@ Dirakit dari rekaman ElevenLabs di `weapon/raw/` lewat `weapon/source/cutlass_mi
 | `CutlassHit1`–`3` | `77288892692365`, `84822575878113`, `131650013022362` | Musuh ke-1, 2, 3 dalam satu dash (nada & kerasnya naik; musuh ke-4 dst. pakai `3`) |
 | `preview_mix` | tidak di-upload | Hanya untuk video pratinjau |
 
+## Bahan sasaran & terluka (`impact/`)
+Dilapis di atas suara kena senjatanya. Dirakit dari rekaman ElevenLabs di `impact/raw/` (paket gratis: buat ulang sebelum rilis komersial) + `weapon/raw/` lewat `impact/source/impact_mix.py`. **Belum dinilai user** (2026-12-30). ID dipakai di `HitFeedbackConfig`.
+
+| Nama | Asset ID | Dipakai saat |
+|---|---|---|
+| `ImpactBone1`–`3` | `121042144103103`, `120102813994782`, `90241161375442` | Skeleton kena |
+| `ImpactWet1`–`3` | `95007989361513`, `88137471048084`, `129190918973762` | Drowned kena |
+| `ImpactCloth1`–`3` | `116956083446802`, `119491177999895`, `107936855382452` | Pirate kena |
+| `ImpactPlate1`–`2` | `133340910834463`, `85755817435976` | Tambahan untuk musuh berzirah |
+| `ImpactKill` | `83709159942654` | Musuh kalah |
+| `HurtSelf1`–`2` | `94137225901218`, `101221427667403` | Pemain sendiri terluka |
+| `HurtAlly` | `124270414521727` | Kru AI, guard, atau pemain lain terluka |
+
 ## Sihir (`magic/`), hanya showcase (magiclab.project.json)
 Satu trek utuh per jurus, dirakit dari `magic/raw/` (ElevenLabs paket gratis) lewat `magic/source/magic_mix.py`; waktunya dari `MagicConfig`. Dilapis juga dengan `weapon/raw/Clink2`.
 

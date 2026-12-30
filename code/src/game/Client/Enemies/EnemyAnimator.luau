@@ -14,6 +14,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 
 local Animations = Config.EnemyAnimations
 local Fade = Animations.Fade
+local HitFeedback = Config.HitFeedback
 
 type Rig = {
 	Model: Model,
@@ -34,6 +35,9 @@ type Rig = {
 	AttackAt: number,
 	Combo: number,
 	Dead: boolean,
+	Frozen: { [AnimationTrack]: number }, -- klip yang dibekukan sesaat & laju asalnya
+	FrozenUntil: number,
+	Rattle: { From: number, Side: Vector3, Studs: number }?,
 	Connections: { RBXScriptConnection },
 }
 
@@ -56,6 +60,9 @@ local PRIORITY: { [string]: Enum.AnimationPriority } = {
 
 local function drop(rig: Rig)
 	rigs[rig.Model] = nil
+	if rig.Legs then
+		LegTwist.shift(rig.Legs, Vector3.zero)
+	end
 	for _, connection in rig.Connections do
 		connection:Disconnect()
 	end
@@ -78,6 +85,29 @@ local function stopAttack(rig: Rig)
 		rig.Attack:Stop(Fade.AttackOut)
 		rig.Attack = nil
 	end
+end
+
+-- Badan bergetar ke samping arah pukulan, mereda sampai diam.
+local function rattle(rig: Rig, now: number)
+	local shake = rig.Rattle
+	if not shake or not rig.Legs then
+		return
+	end
+	local left = 1 - (now - shake.From) / HitFeedback.RattleSeconds
+	if left <= 0 then
+		rig.Rattle = nil
+		LegTwist.shift(rig.Legs, Vector3.zero)
+		return
+	end
+	local swing = math.cos((now - shake.From) * HitFeedback.RattleFrequency * 2 * math.pi) * left * shake.Studs
+	LegTwist.shift(rig.Legs, rig.Root.CFrame:VectorToObjectSpace(shake.Side) * swing)
+end
+
+local function thaw(rig: Rig)
+	for track, speed in rig.Frozen do
+		track:AdjustSpeed(speed)
+	end
+	table.clear(rig.Frozen)
 end
 
 local function onAttacking(rig: Rig)
@@ -136,6 +166,15 @@ local function update(dt: number)
 		if not model.Parent then
 			drop(rig)
 			continue
+		end
+		local now = os.clock()
+		rattle(rig, now)
+		if next(rig.Frozen) then
+			if now < rig.FrozenUntil then
+				rig.Last = rig.Root.Position
+				continue
+			end
+			thaw(rig)
 		end
 		local position = rig.Root.Position
 		local moved = (position - rig.Last) * Vector3.new(1, 0, 1)
@@ -221,6 +260,9 @@ function EnemyAnimator.track(model: Instance)
 		AttackAt = 0,
 		Combo = 0,
 		Dead = false,
+		Frozen = {},
+		FrozenUntil = 0,
+		Rattle = nil,
 		Connections = {},
 	}
 	rigs[model] = rig
@@ -240,8 +282,16 @@ function EnemyAnimator.track(model: Instance)
 	listen("Health", function()
 		local value = (model:GetAttribute("Health") or 0) :: number
 		-- Saat ancang-ancang pukulannya tetap terbaca: tidak ditimpa Hit.
-		if value < health and value > 0 and model:GetAttribute("Attacking") ~= true then
-			tracks.Hit:Play(Fade.Hit)
+		if value < health and value > 0 then
+			if definition.Level >= HitFeedback.HeavyLevel then
+				-- Musuh besar tidak tersentak tiap pukulan, hanya bergetar.
+				if not rig.Rattle then
+					rig.Rattle =
+						{ From = os.clock(), Side = rig.Root.CFrame.RightVector, Studs = HitFeedback.HeavyRattle }
+				end
+			elseif model:GetAttribute("Attacking") ~= true then
+				tracks.Hit:Play(Fade.Hit)
+			end
 		end
 		health = value
 	end)
@@ -261,6 +311,28 @@ function EnemyAnimator.track(model: Instance)
 	if type(spawnedAt) == "number" and Workspace:GetServerTimeNow() - spawnedAt < Animations.RiseSeconds / 2 then
 		tracks.Rise:Play(Fade.Rise)
 	end
+end
+
+-- Reaksi kena pukul: badan bergetar `studs` ke samping `direction` dan klipnya membeku `pause` detik. Hanya gambar.
+-- Klip serangan tidak pernah dibekukan, supaya saat mengenainya tetap cocok dengan damage di server.
+function EnemyAnimator.react(model: Model, direction: Vector3, studs: number, pause: number)
+	local rig = rigs[model]
+	if not rig or rig.Dead then
+		return
+	end
+	local now = os.clock()
+	rig.Rattle = { From = now, Side = direction:Cross(Vector3.yAxis), Studs = studs }
+	if pause <= 0 or model:GetAttribute("Attacking") == true then
+		return
+	end
+	thaw(rig)
+	for _, track in rig.Tracks do
+		if track.IsPlaying and track ~= rig.Attack then
+			rig.Frozen[track] = track.Speed
+			track:AdjustSpeed(0)
+		end
+	end
+	rig.FrozenUntil = now + pause
 end
 
 -- Hentakan saat tembakan lepas (dipanggil EnemyShots). Pistol kembar: tembakan genap memakai tangan kiri (Shoot2).

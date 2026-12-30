@@ -1,6 +1,6 @@
 --!strict
 -- Umpan balik tempur (murni gambar): angka damage melayang, garis pelacak + asap tembakan, dan bar HP musuh.
--- Data: Remote "CombatEvent" (Hit, Shot) dan Attribute Model musuh "Health", "MaxHealth", "DisplayName"
+-- Data: Remote "CombatEvent" (Hit, Shot, Hurt) dan Attribute Model musuh "Health", "MaxHealth", "DisplayName"
 --   (Tag "Enemy" = musuh darat, "EnemyShip" = kapal musuh, "AllyShip" = kapal sekutu, "FortGuard" = guard).
 -- Kontrak UI final: BillboardGui "EnemyBar" > Frame "Back" > Frame "Fill", TextLabel "Name"; "DamageNumber".
 
@@ -14,6 +14,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
+local HudMotion = require(ReplicatedStorage.Shared.Ui.HudMotion)
 local CameraKick = require(script.Parent.Parent.Vfx.CameraKick)
 local Fx = require(script.Parent.Parent.Vfx.Fx)
 
@@ -41,7 +42,7 @@ local player = Players.LocalPlayer
 
 local CombatFeedbackController = {}
 
-type Bar = { Gui: BillboardGui, Fill: Frame, Name: TextLabel, Ship: boolean }
+type Bar = { Gui: BillboardGui, Back: Frame, Fill: Frame, Name: TextLabel, Ship: boolean }
 
 local bars: { [Model]: Bar } = {}
 
@@ -67,7 +68,7 @@ local function burst(attachment: Attachment, color: Color3, count: number, speed
 	emitter:Emit(count)
 end
 
-local function showNumber(position: Vector3, amount: number, killed: boolean)
+local function showNumber(position: Vector3, amount: number, killed: boolean, styled: boolean)
 	local lifetime = FeedbackConfig.NumberLifetime
 	local attachment = anchorAt(position, lifetime + 0.6)
 
@@ -98,6 +99,9 @@ local function showNumber(position: Vector3, amount: number, killed: boolean)
 		{ TextTransparency = 1, TextStrokeTransparency = 1 }
 	):Play()
 
+	if styled then
+		return -- titik kenanya digambar HitFeedbackController
+	end
 	burst(
 		attachment,
 		if killed then KILL_COLOR else SPARK_COLOR,
@@ -153,11 +157,16 @@ end
 
 local function onCombatEvent(data: any)
 	if data.Type == "Hit" then
-		showNumber(data.Position, data.Amount, data.Killed == true)
+		showNumber(data.Position, data.Amount, data.Killed == true, data.Styled == true)
 	elseif data.Type == "Shot" then
 		showShot(data.Origin, data.Position)
 	elseif data.Type == "ShipCollision" then
 		showShipCollision(data.Position, data.Severity or 0.5)
+	elseif data.Type == "Hurt" then
+		local bar = data.Root and bars[data.Root.Parent]
+		if bar then
+			HudMotion.pop(bar.Back, Config.HitFeedback.BarPop) -- guard terluka
+		end
 	end
 end
 
@@ -203,7 +212,7 @@ local function createBar(model: Model, ship: boolean)
 	fill.Parent = back
 
 	gui.Parent = player:WaitForChild("PlayerGui")
-	bars[model] = { Gui = gui, Fill = fill, Name = name, Ship = ship }
+	bars[model] = { Gui = gui, Back = back, Fill = fill, Name = name, Ship = ship }
 end
 
 local function removeBar(model: Model)

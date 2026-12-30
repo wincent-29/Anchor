@@ -2,7 +2,7 @@
 -- Damage & akibat gerak tool berbasis data (Config.Moves). Menyiapkan input & constraint untuk MoveSimulation, lalu
 -- memeriksa tiap `Hit` setelah simulasi: posisi badan di server yang menentukan, klien tidak mengirim apa pun.
 -- Perilaku khusus satu tool (Mastery, dst.): modul Server/Moves/<Tool> yang boleh berisi OnStart, OnStep, OnHit, OnEnd.
--- Siaran: Remote "CombatEvent" { Type = "MoveHit", Attacker, Set, MoveId, HitIndex, Order, Position, Killed }.
+-- Siaran: Remote "CombatEvent" { Type = "MoveHit", Attacker, Set, MoveId, HitIndex, Order, Target, Position, Killed }.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -232,8 +232,11 @@ local function strike(track: Track, index: number, hit: MoveTypes.Hit, from: Vec
 		if hit.BehindBonus and fromBehind(entry.Model, context.Root.Position) then
 			damage *= hit.BehindBonus
 		end
-		local _, killed =
-			CombatService:Damage(entry.Model, damage, { Position = entry.Point, Attacker = context.Player })
+		local _, killed = CombatService:Damage(entry.Model, damage, {
+			Position = entry.Point,
+			Attacker = context.Player,
+			Styled = context.Set.Effects ~= nil and context.Set.Effects.Feel ~= nil,
+		})
 		if not killed then
 			CombatService:Push(entry.Model, {
 				Direction = pushDirection(context, hit, entry.Model),
@@ -255,6 +258,7 @@ local function strike(track: Track, index: number, hit: MoveTypes.Hit, from: Vec
 			MoveId = context.State.Id,
 			HitIndex = index,
 			Order = context.Count,
+			Target = entry.Model,
 			Position = entry.Point,
 			Killed = killed == true,
 		})

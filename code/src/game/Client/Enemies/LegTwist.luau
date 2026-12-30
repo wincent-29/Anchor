@@ -1,6 +1,7 @@
 --!strict
 -- Berjalan ke samping tanpa meluncur: pinggul (sendi Root) diputar ke arah jalan, lalu pinggang & leher diputar balik
 -- supaya dada dan kepala tetap menghadap lawan. LegTwist.aim(twist, sudut, dt) tiap frame.
+-- LegTwist.shift menggeser seluruh badan lewat sendi yang sama (getar saat kena).
 -- Yang diputar C0, bukan Transform: Animator menulis Transform sesudah PreSimulation, jadi perubahan di sana tertimpa.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,7 +16,7 @@ type Joint = {
 	Share: number, -- bagian sudut untuk sendi ini
 	Rest: CFrame,
 }
-export type Twist = { Joints: { Joint }, Angle: number, Written: number }
+export type Twist = { Joints: { Joint }, Angle: number, Written: number, Offset: Vector3 }
 
 local LegTwist = {}
 
@@ -35,7 +36,16 @@ function LegTwist.new(model: Instance): Twist?
 	if not hips or not chest or not head then
 		return nil
 	end
-	return { Joints = { hips, chest, head }, Angle = 0, Written = 0 }
+	return { Joints = { hips, chest, head }, Angle = 0, Written = 0, Offset = Vector3.zero }
+end
+
+local function write(twist: Twist)
+	twist.Written = twist.Angle
+	for index, item in twist.Joints do
+		local rest = item.Rest
+		local position = if index == 1 then rest.Position + twist.Offset else rest.Position
+		item.Motor.C0 = CFrame.new(position) * CFrame.Angles(0, twist.Angle * item.Share, 0) * rest.Rotation
+	end
 end
 
 function LegTwist.aim(twist: Twist, angle: number, dt: number)
@@ -44,10 +54,14 @@ function LegTwist.aim(twist: Twist, angle: number, dt: number)
 	if math.abs(twist.Angle - twist.Written) < REST then
 		return
 	end
-	twist.Written = twist.Angle
-	for _, item in twist.Joints do
-		local rest = item.Rest
-		item.Motor.C0 = CFrame.new(rest.Position) * CFrame.Angles(0, twist.Angle * item.Share, 0) * rest.Rotation
+	write(twist)
+end
+
+-- `offset` studs di ruang HumanoidRootPart.
+function LegTwist.shift(twist: Twist, offset: Vector3)
+	if offset ~= twist.Offset then
+		twist.Offset = offset
+		write(twist)
 	end
 end
 

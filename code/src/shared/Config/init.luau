@@ -34,6 +34,7 @@ return Freeze.deep({
 	FortressLayout = require(script.FortressLayoutConfig),
 	GameHud = require(script.GameHudConfig),
 	Gold = require(script.GoldConfig),
+	HitFeedback = require(script.HitFeedbackConfig),
 	Hull = require(script.HullConfig),
 	Interaction = require(script.InteractionConfig),
 	IslandCharts = require(script.IslandChartsConfig),

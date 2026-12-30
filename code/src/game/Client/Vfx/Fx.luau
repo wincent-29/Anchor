@@ -225,13 +225,19 @@ function Fx.tracer(from: Vector3, to: Vector3, width: number, life: number)
 	Debris:AddItem(tracer, life)
 end
 
--- Bunyi sekali di satu titik dunia. cue = { Asset, Volume }.
-function Fx.sound(position: Vector3, cue: { Asset: string, Volume: number }, range: number, pitch: number)
+-- Bunyi sekali di satu titik dunia. cue = { Asset, Volume }; `speed` = nada dasar (bawaan 1).
+function Fx.sound(
+	position: Vector3,
+	cue: { Asset: string, Volume: number },
+	range: number,
+	pitch: number,
+	speed: number?
+)
 	if cue.Asset == "" then
 		return
 	end
 	local anchor = Fx.anchor(CFrame.new(position), 6)
-	SpatialAudio.play(SpatialAudio.sound(cue, SpatialAudio.speaker(anchor, range)), pitch)
+	SpatialAudio.play(SpatialAudio.sound(cue, SpatialAudio.speaker(anchor, range)), pitch, speed)
 end
 
 return Fx

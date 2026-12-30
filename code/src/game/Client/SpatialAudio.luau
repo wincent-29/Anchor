@@ -24,9 +24,9 @@ function SpatialAudio.sound(cue: { Asset: string, Volume: number }, speaker: Aud
 	return player
 end
 
--- Putar dari awal dengan nada sedikit acak, supaya bunyi berulang tidak terasa sama.
-function SpatialAudio.play(player: AudioPlayer, pitchVariation: number)
-	player.PlaybackSpeed = 1 + (math.random() * 2 - 1) * pitchVariation
+-- Putar dari awal dengan nada sedikit acak, supaya bunyi berulang tidak terasa sama. `speed` = nada dasar (bawaan 1).
+function SpatialAudio.play(player: AudioPlayer, pitchVariation: number, speed: number?)
+	player.PlaybackSpeed = (speed or 1) * (1 + (math.random() * 2 - 1) * pitchVariation)
 	player.TimePosition = 0
 	player:Play()
 end

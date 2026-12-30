@@ -14,6 +14,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
+local HudMotion = require(ReplicatedStorage.Shared.Ui.HudMotion)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
 local InventoryClient = require(script.Parent.Parent.InventoryClient)
 local Text = require(script.Parent.Parent.Text)
@@ -39,6 +40,7 @@ type Entry = {
 	Card: any,
 	Name: string,
 	SayUntil: number,
+	Health: number, -- yang terakhir ditampilkan
 }
 
 local CrewAiController = {}
@@ -165,7 +167,7 @@ local function addEntry(status: Configuration)
 	local name = tostring(status:GetAttribute("DisplayName"))
 	card.CrewName.Text = name
 	card.Icon.Image = Icons.image(status:GetAttribute("RoleId") :: string)
-	local entry: Entry = { Status = status, Card = card, Name = name, SayUntil = 0 }
+	local entry: Entry = { Status = status, Card = card, Name = name, SayUntil = 0, Health = 0 }
 	entries[id] = entry
 	status:GetAttributeChangedSignal("SayCount"):Connect(function()
 		entry.SayUntil = os.clock() + UiConfig.SaySeconds
@@ -218,6 +220,10 @@ local function renderCards()
 		card.ShortStatus.Text = if state and Hud.isCompact()
 			then CrewText.ShortState:format(secondsLeft(status))
 			else ""
+		if health < entry.Health then
+			HudMotion.pop(card.CrewHealth, Config.HitFeedback.BarPop)
+		end
+		entry.Health = health
 		Hud.setBar(card.CrewHealth, health / (status:GetAttribute("MaxHealth") or 1) :: number)
 		local tint = if state then DOWNED_TINT else Color3.new(1, 1, 1)
 		card.Art.ImageColor3 = tint

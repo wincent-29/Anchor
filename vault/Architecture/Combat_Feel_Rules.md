@@ -49,13 +49,21 @@ Patokan dasar untuk serangan ringan pertama satu tangan, dalam detik dari awal a
 - **Berhenti membidik sebelum kena:** putaran ke arah sasaran dikunci 0,10–0,23 dtk sebelum hitbox aktif. Inilah yang membuat serangan bisa dihindari.
 
 ### 2.2 Jeda kena (*hitstop*)
-| Kasus | Lama |
-|---|---|
-| Pukulan utama, **semua berat senjata** | 0,08 dtk |
-| Serangan beruntun / dua senjata | 0,03–0,04 dtk |
-| Critical (tusukan panjang) | 0; beratnya dari pose yang ditahan + getar kamera |
+Pendekatan "Campuran" pilihan user (2026-12-30, [[Ref_Hit_Feedback]]), menggantikan jeda 0,08 dtk untuk semua pukulan. Angka: `Config/HitFeedbackConfig`; tiap gerak memilih tingkatnya di `Effects.Feel`.
 
-Slash Dash tetap tanpa jeda di tengah jalan (gaya yang sudah disetujui user).
+| Kejadian | Jeda | Kamera penyerang | Tambahan |
+|---|---|---|---|
+| Pukulan biasa (`Light`) | 0 | diam | kilat badan, serpihan, suara bahan |
+| Pukulan terakhir combo (`Finisher`) | 0,05 dtk | getar kecil | serpihan lebih banyak + debu |
+| Skill (`Skill`) | 0,08 dtk | getar sedang | bintang besar |
+| Musuh kalah | 0,06 dtk | getar kecil | suara khas, lalu efek kalah yang sudah ada |
+
+- **Jeda hanya gambar** di layar penyerang (posenya) dan badan korban; posisi & damage di server tidak berhenti. Klip serangan musuh tidak pernah dibekukan, supaya saat mengenainya tetap cocok.
+- Slash Dash tetap tanpa jeda bagi penyerang (disetujui user); hanya musuh yang dilewati yang membeku (`Dash`).
+- **Kilat badan sama untuk semua musuh** (putih-jingga). Yang beda per jenis hanya **serpihan & suara**: Skeleton = tulang + debu pucat, Drowned = air + rumput laut, Pirate = kain + debu (tanpa darah), berzirah = tambah percik & denting.
+- **Musuh d3–d4** tidak memutar klip tersentak, badannya hanya bergetar kecil dan suaranya lebih berat.
+- **Merah = pihak kita terluka:** pemain (tepi layar dari arah serangan ±0,55 dtk, getar kecil, suara sendiri), kru AI & guard (kilat merah + bar berdenyut, tanpa getar).
+- Pukulan kawan ke musuh: lebih redup & pelan, tanpa angka & getar.
 
 ### 2.3 Reaksi korban
 Siapkan klip bertingkat: **tersentak pendek → sedang → panjang → tersungkur → terlempar**. Waktu sampai bisa menghindar ±0,3 / 0,8 / 1,2 / 1,8 / 2,8 dtk. Musuh kecil naik satu tingkat; bos hanya bereaksi saat keseimbangannya pecah.
@@ -286,7 +294,7 @@ Main Game sekarang siang terang (`ClockTime` 15,6, `Brightness` 2,6, gaya `Soft`
 
 ### 4.4 Jejak bilah & getar kamera
 - Jejak hanya hidup saat hitbox aktif, mati ≤ 0,15 dtk sesudahnya. Tebasan biasa tipis dan netral; jurus memakai jejak berwarna + lampu L2 yang mengikuti bilah.
-- **Getar kamera bukan untuk semua pukulan**: belati dan pedang ringan hampir tidak pernah, senjata raksasa selalu. Di kita: tebasan biasa tanpa getar; jurus, senjata berat, dan ledakan pakai getar.
+- **Getar kamera bukan untuk semua pukulan**: belati dan pedang ringan hampir tidak pernah, senjata raksasa selalu. Di kita: tebasan biasa tanpa getar; pukulan terakhir combo & musuh kalah getar kecil; jurus, senjata berat, dan ledakan pakai getar (2.2).
 - Getar mulai **0,07–0,10 dtk sesudah** hitbox aktif, setelah suara dan kilatnya.
 
 ### 4.5 Bahaya di area

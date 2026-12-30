@@ -9,7 +9,7 @@ nt=MATS['Foliage'].node_tree;b=nt.nodes['Principled BSDF'];nt.links.new(next(n f
 import luau_config
 GATES=luau_config.load(AV[2]+'/FortGatesConfig.luau')['Gates']; BL={}
 for b in luau_config.load(AV[2]+'/FortressLayoutConfig.luau')['Blocks']:BL.setdefault(b['Name'],[]).append(b)
-for part in('fortress_kit','fortress_houses','fortress_jungle','fortress_yards','fortress_ruin'):exec(open(f'{AV[1]}/{part}.py',encoding='utf8').read())
+for part in('fortress_kit','fortress_jungle','fortress_yards','fortress_ruin'):exec(open(f'{AV[1]}/{part}.py',encoding='utf8').read())
 I3=Matrix.Identity(3)
 # ---------- tembok luar ----------
 def side_of(p):
@@ -101,9 +101,7 @@ for s in(-1,1):
     for (a,u),(b,v) in zip(P,P[1:]):
         q=[V((a,fy,fz+u+s*.04)),V((b,fy,fz+v+s*.04)),V((b,fy+fh,fz+v+s*.04)),V((a,fy+fh,fz+u+s*.04))];k.face('Cloth',q,[k.uv('Cloth',p.x,.06+.88*(p.y-fy)/fh,RED) for p in q],V((0,0,s)),True)
     local([k],(fx-.4,fy+fh/2,fz+s*.65),0,lambda:anchor(k,0,0,0,4.0))
-# ---------- bangunan ----------
-house('Blacksmith',-90,smith,awning=True);house('Shipwright',90,wright,awning=True)
-b=BL['Blacksmith'][0]['Position'];k=ks('Blacksmith');rb(k,b[0]-5.2,b[0]-2.4,7,13.4,b[2]-1.4,b[2]+1.4,.2);rb(k,b[0]-5.6,b[0]-2,13.4,14.2,b[2]-1.8,b[2]+1.8,.15)   # cerobong tungku
+# Blacksmith & Shipwright = tenda terpisah: fort_stalls.py + generators/FortStalls.luau
 # ---------- pantai ----------
 # sama dengan pulau lain: tiap tingkat pasir menyatu jadi satu hamparan bertepi patah, di atas kaki batu (tools/fortress_beach.py)
 SCALE=dict(Rock=26.,Grass=18.,Sand=16.);exec(open(f'{AV[1]}/shore_kit.py',encoding='utf8').read())

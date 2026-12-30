@@ -31,9 +31,9 @@ def jungle():
             kk=ks('Vines'+('WallFront' if cz<0 else 'WallBack'));n=len(kk.f['Foliage']) if 'Foliage' in kk.f else 0
             vine(kk,'z',1,12,q*1.5,7,17.2,5+q);yaw=math.degrees(math.atan2(-(1 if cz>0 else -1),1 if cx>0 else -1))+q*45;R=rot(yaw)
             kk.f['Foliage'][n:]=[([R@p+V((cx,0,cz)) for p in P],u,t) for P,u,t in kk.f['Foliage'][n:]]
-    k=ks('Courtyard')   # petak tanah berbatu di sudut halaman
+    k=ks('Courtyard')   # petak tanah berbatu di sudut belakang halaman (sudut depan = tenda, fort_stalls.py)
     for s in(-1,1):
-        for x,z,a,b in((51.6,-53.4,3.8,3.6),(51.6,53.4,3.8,3.6),(24.5,55.6,5.4,1.9)):
+        for x,z,a,b in((51.6,53.4,3.8,3.6),(24.5,55.6,5.4,1.9)):
             stone(k,(s*x,.35,z),I3,(a,.42,b),.12);stone(k,(s*x,.55,z),I3,(a-.5,.36,b-.5),.1,'Grass',14.)
     k=ks('BeachFront');z=-70.5   # batu pijakan dari dermaga ke gerbang
     for i in range(11):

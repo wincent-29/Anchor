@@ -4,6 +4,14 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-30 — VFX Cutlass Disetarakan dengan Dual Dagger
+- **Tipe:** VFX + kode + Config (baru: `Client/Vfx/{SlashArc,BladeFx,Warm}`, `Client/Skills/DashVfx`, `SlashArc.png`; diubah: `Moves/Cutlass` (klien & Config), `SkillRig`, `ToolSkillController`, `ToolSkillsConfig`, `VfxConfig`, `Shockwave` (memakai `Warm`)).
+- **Permintaan user:** overhaul VFX Cutlass; versi pertama (sabit tiga lapis tebal) diganti: *"setarakan aja ama vfx daggernya"*. Animasi, suara, damage, & tempo tidak berubah.
+- **Isi:** combo = jejak bertekstur `SlashArc` yang sama dengan pukulan biasa dagger. Slash Dash = lampu tumbuh & kilau kecil saat menahan, lalu satu sabit yang ikut badan, jejak tipis, garis angin, debu, cap cahaya, sayatan kecil di tiap musuh; angkanya sama dengan jurus dagger. `BladeArc` & teksturnya dihapus.
+- **Teruji di Play (PC, 1 pemain, siang, galeri, kamera belakang):** combo & dash direkam lalu dibandingkan dengan rekaman Dual Dagger; skill dibatalkan di tengah tahanan tidak meninggalkan efek; tanpa error dari kode kita.
+- **Belum:** penilaian user, malam, HP, 2+ pemain, di dek kapal, combo sambil kamera diputar. Shockwave Cleave Down belum dilihat ulang sesudah memakai `Warm`.
+- **Saat branch Dual Dagger digabung:** `SlashArc.luau` bentrok; pakai versi `main` (ditambah parameter `follow`). `cut`, `wind`, `glint` di `Moves/DualDagger` bisa memakai `Vfx/BladeFx`.
+
 ## 2026-12-30 — Boarding Pike Rev 2: Model, Combo 3 Pukulan, Charge Forth Tegak, VFX Angin
 - **Tipe:** aset + kode + Config (baru: `Client/Vfx/ThrustWind`, `stage/spear.py`, `source/pose_card.py`; diubah: `Moves/BoardingPike` (Config & klien), `GripTracks`, `Icons`, `VfxConfig`, `ToolsConfig` (`OwnCombo` Pike dihapus), `ArchetypesConfig` (Spear: pukulan 2 = `RightToLeft`)).
 - **Disetujui user:** kartu gerak, model, & 10 pose kunci.

@@ -7,6 +7,7 @@
 -- Server/World/FortRestore.
 -- Mesh hanya tampilan; kolisi tetap balok FortressPlan. Lamps & Blockers: keluaran source/fortress.py
 -- (FortressExtras.json), salin ulang bila skrip itu dijalankan lagi.
+-- Sesudahnya jalankan generators/FortStalls.luau (tenda Blacksmith & Shipwright), karena Fortress dibuat ulang dari nol.
 
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
 local ServerStorage = game:GetService("ServerStorage")
@@ -56,8 +57,6 @@ local LAMPS = {
 	{ 7.1, 30.1, 11.8, 0.85, 1 },
 	{ -15.5, 29.8, 24, 0.85, 1 },
 	{ 15.5, 29.8, 24, 0.85, 1 },
-	{ -30.4, 5.3, -46, 0.6, 1 },
-	{ 30.4, 5.3, -46, 0.6, 1 },
 	{ -5.5, 5.3, -154, 0.85, 1 },
 	{ 5.5, 5.3, -154, 0.85, 1 },
 	{ -5.5, 5.3, -110, 0.85, 1 },

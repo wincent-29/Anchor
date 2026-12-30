@@ -571,6 +571,7 @@ local function buildShip()
 		command("Hole (big)", "HullDamage", 150),
 		command("Close Holes", "HullDamage", 0),
 	})
+	row({ command("Bilge Test Ship", "BilgeTestShip") })
 end
 
 local function buildWorld()

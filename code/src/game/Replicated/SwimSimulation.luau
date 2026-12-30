@@ -10,6 +10,7 @@
 --     (tombol lompat = naik), dan diam di tempat bila tidak bergerak.
 --   * Dasar yang dangkal (pantai) -> berdiri & berjalan seperti biasa.
 --   * Lompat di dekat permukaan -> keluar air dengan dorongan naik (bisa naik ke tepi pulau / kapal).
+--   * Di dalam palka kapal (ShipHolds) tidak ada air, walaupun lantainya di bawah permukaan laut.
 --   * Air buatan di darat (WaterPools, danau): permukaannya datar & bisa turun; tidak bisa menyelam di sana.
 -- State (Attribute di HumanoidRootPart, hanya ditulis DI DALAM simulasi): SurfaceSwim, SwimExitUntil.
 -- Constraint "SwimFloat" dibuat server di luar simulasi (CharacterAdded).
@@ -21,6 +22,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local FlySimulation = require(script.Parent.FlySimulation)
+local ShipHolds = require(script.Parent.ShipHolds)
 local WaterPools = require(script.Parent.WaterPools)
 local WaveMath = require(ReplicatedStorage.Shared.Ocean.WaveMath)
 
@@ -113,6 +115,7 @@ local function stepCharacter(character: Model, dt: number)
 		or humanoid.Sit
 		or FlySimulation.isFlying(character)
 		or (not poolY and root.Position.Y < DRY_BELOW)
+		or ShipHolds.at(root.Position) ~= nil
 	then
 		if swimming then
 			exitSwim(humanoid, root, float)

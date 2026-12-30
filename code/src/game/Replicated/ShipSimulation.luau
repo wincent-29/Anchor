@@ -27,6 +27,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local FlySimulation = require(script.Parent.FlySimulation)
 local HexGrid = require(script.Parent.HexGrid)
+local ShipHolds = require(script.Parent.ShipHolds)
 local ShipHullCollision = require(script.Parent.ShipHullCollision)
 local WaveMath = require(ReplicatedStorage.Shared.Ocean.WaveMath)
 
@@ -514,7 +515,7 @@ local function findStandingShip(root: BasePart, humanoid: Humanoid): ShipEntry?
 			if
 				math.abs(localPos.X) <= entry.HalfX + 1.5
 				and math.abs(localPos.Z) <= entry.HalfZ + 1.5
-				and localPos.Y >= 0
+				and (localPos.Y >= 0 or ShipHolds.at(root.Position, model) ~= nil)
 				and localPos.Y <= cfg.MaxLocalY
 			then
 				local hit = Workspace:Raycast(root.Position, Vector3.new(0, -rayLength, 0), entry.DeckParams)
@@ -619,7 +620,7 @@ local function stepCharacterDeckCarry(character: Model, dt: number)
 		if
 			math.abs(localPos.X) > entry.HalfX + cfg.EdgeMargin
 			or math.abs(localPos.Z) > entry.HalfZ + cfg.EdgeMargin
-			or localPos.Y < cfg.MinLocalY
+			or (localPos.Y < cfg.MinLocalY and not ShipHolds.at(root.Position, entry.Model))
 			or localPos.Y > cfg.MaxLocalY
 		then
 			clearDeckCarry(root, carry)
@@ -751,7 +752,7 @@ function ShipSimulation.isAboard(model: Model, hull: BasePart, position: Vector3
 	local half = model:GetExtentsSize() / 2
 	return math.abs(point.X) <= half.X + cfg.SideMargin
 		and math.abs(point.Z) <= half.Z + cfg.SideMargin
-		and point.Y > cfg.MinHeight
+		and (point.Y > cfg.MinHeight or ShipHolds.at(position, model) ~= nil)
 		and point.Y < half.Y * 2 + cfg.Above
 end
 

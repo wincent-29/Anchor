@@ -60,6 +60,7 @@ local cframes: { CFrame } = {}
 local underwaterEffect: ColorCorrectionEffect? = nil
 local underwater = false
 local nearTransparency: number? = nil
+local hidden = false
 local lastBaseX = math.huge
 local lastBaseZ = math.huge
 
@@ -305,7 +306,7 @@ local function step()
 	if underwaterEffect and camera then
 		local position = camera.CFrame.Position
 		local waterY = WaveMath.getHeight(position.X, position.Z, now, intensity)
-		underwater = position.Y < waterY - UNDERWATER_MARGIN and position.Y > DRY_BELOW
+		underwater = not hidden and position.Y < waterY - UNDERWATER_MARGIN and position.Y > DRY_BELOW
 		underwaterEffect.Enabled = underwater
 	end
 end
@@ -315,11 +316,24 @@ function OceanRenderer.isUnderwater(): boolean
 	return underwater
 end
 
+local function applyNearTransparency()
+	local transparency = if hidden then 1 else nearTransparency or surfaceTransparency
+	for _, tile in waveTiles do
+		tile.Mesh.Transparency = transparency
+	end
+end
+
 -- Kejernihan ubin ombak di sekitar pemain saja; ubin jauh tetap solid supaya tidak merusak urutan gambar kabut.
 function OceanRenderer.setNearTransparency(transparency: number)
 	nearTransparency = transparency -- dipakai juga bila lautnya baru selesai dibangun nanti
-	for _, tile in waveTiles do
-		tile.Mesh.Transparency = transparency
+	applyNearTransparency()
+end
+
+-- true = kamera di ruang kering di bawah garis air (palka kapal): ombak sekitar tidak digambar & tanpa tint bawah air.
+function OceanRenderer.setHidden(value: boolean)
+	if hidden ~= value then
+		hidden = value
+		applyNearTransparency()
 	end
 end
 
@@ -334,9 +348,7 @@ function OceanRenderer.start(transparency: number?, color: Color3?): boolean
 		return false
 	end
 	started = true
-	if nearTransparency then
-		OceanRenderer.setNearTransparency(nearTransparency)
-	end
+	applyNearTransparency()
 	RunService.RenderStepped:Connect(step)
 	return true
 end

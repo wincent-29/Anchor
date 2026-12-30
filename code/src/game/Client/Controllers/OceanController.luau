@@ -4,8 +4,10 @@
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
 
 local OceanRenderer = require(ReplicatedStorage.Shared.Ocean.OceanRenderer)
+local ShipHolds = require(ReplicatedStorage.GameShared.ShipHolds)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
 local SwimSimulation = require(ReplicatedStorage.GameShared.SwimSimulation)
 
@@ -86,9 +88,13 @@ local function detachWake(model: Instance)
 end
 
 local function stepWakes()
-	-- Perbarui VFX busa haluan/buritan kapal sesuai kecepatan.
+	-- Perbarui VFX busa haluan/buritan kapal sesuai kecepatan. Dari dalam palka buihnya menembus lambung: disembunyikan.
+	local camera = Workspace.CurrentCamera
+	local hidden = if camera and ShipHolds.at(camera.CFrame.Position) then 1 else 0
 	for model, wake in wakes do
 		if model.Parent and wake.Hull.Parent then
+			wake.BowEmitter.LocalTransparencyModifier = hidden
+			wake.SternEmitter.LocalTransparencyModifier = hidden
 			local speed = (wake.Hull:GetAttribute("Speed") or 0) :: number
 			if speed > 1.5 then
 				local ratio = math.clamp(speed / 30, 0, 1)

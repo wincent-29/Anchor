@@ -32,6 +32,8 @@ return {
 		Clearance = 12, -- jarak aman lambung ke daratan (studs)
 	},
 
+	TestShipDistance = 90, -- kapal uji muncul sejauh ini di depan kapal kru (studs)
+
 	-- Tombol "Fleet Battle Test".
 	FleetBattle = {
 		Supplies = 40, -- Wood & Cannonball masing-masing

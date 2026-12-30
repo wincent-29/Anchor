@@ -56,6 +56,7 @@ ShipService.HelmTaken = helmTakenEvent.Event
 local shipsFolder: Folder
 local controlsFolder: Folder
 local sessionShip: Model? = nil
+local testShip: Model? = nil -- kapal uji panel DEV; berlayar sendiri, tanpa HP & stok
 local shipCount = 0
 local lastPush: { [Model]: number } = {}
 local handledLeave: { [Model]: number } = {}
@@ -229,16 +230,10 @@ local function wireShip(model: Model, control: Configuration)
 	end)
 end
 
-local function spawnShip(shipId: string): Model?
-	local template = AssetStore.find("Ships", shipId)
-	if not template then
-		warn(`[Ship] Template kapal tidak ditemukan: ServerStorage.Assets.Ships.{shipId}`)
-		return nil
-	end
-
+-- `dock` = tempat muncul sekaligus tempat kembali. `model` belum berada di Workspace.
+local function launchShip(model: Model, shipId: string, dock: CFrame): Model
 	shipCount += 1
 	local name = `Ship_{shipCount}`
-	local dock = WorldService:GetDockCFrame()
 
 	local control = Instance.new("Configuration")
 	control.Name = name
@@ -252,7 +247,6 @@ local function spawnShip(shipId: string): Model?
 	control:SetAttribute("MaxHealth", maxHealth)
 	control.Parent = controlsFolder
 
-	local model = template:Clone()
 	model.Name = name
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	model:PivotTo(dock)
@@ -270,6 +264,15 @@ local function spawnShip(shipId: string): Model?
 	wireShip(model, control)
 	model.Parent = shipsFolder
 	return model
+end
+
+local function spawnShip(shipId: string): Model?
+	local template = AssetStore.find("Ships", shipId)
+	if not template then
+		warn(`[Ship] Template kapal tidak ditemukan: ServerStorage.Assets.Ships.{shipId}`)
+		return nil
+	end
+	return launchShip(template:Clone(), shipId, WorldService:GetDockCFrame())
 end
 
 -- ===== Kru =====
@@ -367,16 +370,18 @@ function ShipService:Start()
 
 	-- Aksi non-prediksi pasca-simulasi: lepas kemudi mulus & kerusakan karena memaksa berlayar saat kandas.
 	RunService.PostSimulation:Connect(function(dt: number)
-		local model = sessionShip
-		local hull = model and model.PrimaryPart
-		if not model or not hull then
-			return
+		for ship, handled in handledLeave do
+			local shipHull = ship.PrimaryPart
+			local leaveCount = if shipHull then (shipHull:GetAttribute("LeaveCount") or 0) :: number else 0
+			if leaveCount > handled then
+				handledLeave[ship] = leaveCount
+				dismountHelm(ship)
+			end
 		end
 
-		local leaveCount = (hull:GetAttribute("LeaveCount") or 0) :: number
-		if leaveCount > (handledLeave[model] or 0) then
-			handledLeave[model] = leaveCount
-			dismountHelm(model)
+		local hull = sessionShip and sessionShip.PrimaryPart
+		if not hull then
+			return
 		end
 
 		if
@@ -523,6 +528,25 @@ function ShipService:MoveShip(cframe: CFrame): boolean
 		task.wait()
 	end
 	return true
+end
+
+-- Luncurkan `model` sebagai kapal kedua yang bisa dikemudikan (menggantikan kapal uji sebelumnya). Kapal sesi tidak
+-- berubah. Mengembalikan titik di deknya.
+function ShipService:LaunchTestShip(model: Model, shipId: string, cframe: CFrame): Vector3
+	local previous = testShip
+	if previous then
+		local control = controlsFolder:FindFirstChild(previous.Name)
+		dismountHelm(previous)
+		handledLeave[previous] = nil
+		previous:Destroy()
+		if control then
+			control:Destroy()
+		end
+	end
+	local launched = launchShip(model, shipId, cframe)
+	testShip = launched
+	local spawn = deckSpawns(launched)[1]
+	return if spawn then spawn.WorldPosition else cframe.Position
 end
 
 -- `ratio` 0..1 dari HP maksimum; 0 = tenggelam.

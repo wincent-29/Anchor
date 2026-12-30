@@ -30,6 +30,13 @@
 - **Transmog System:** Pemain bisa memakai stat dari Komponen A tetapi menampilkan visual dari skin Komponen B/C yang sudah dimiliki (mencegah tampilan kapal "berantakan" akibat build meta).
 - **Ship Nameplate:** Ditempatkan di papan buritan (*stern*) kapal agar pemain bisa menamai kapalnya sendiri untuk imersi/RP. **WAJIB** difilter menggunakan `TextService:FilterStringAsync` di server sebelum disimpan atau ditampilkan ke pemain lain (`AGENTS.md`).
 
+### 1.1 Kapal Kedua Berbilge (Draft, formulir menunggu persetujuan user 2026-12-30)
+- **Bilge yang bisa dimasuki (keputusan user 2026-12-30)**, lantainya di bawah garis air. Sudah terbukti jalan di greybox (`BilgeTestShip`, [[System_Notes]] "Palka / bilge").
+- **Bentuk *(AI)*:** lambung 54 × 20, dua tiang (belakang lebih pendek), geladak tengah lapang, geladak buritan naik ±3 stud bertangga kiri-kanan dengan kemudi di atasnya. Acuan: [[Ref_Ship_Raised_Quarterdeck]].
+- **Isi bilge *(AI)*:** barrel stok, lentera, tanpa jendela. Tangga lebar di tengah geladak.
+- **Air di bilge = HP kapal yang hilang *(AI)*:** HP penuh = kering, HP habis = penuh lalu tenggelam. Tidak ada angka atau bar baru; kecepatan bocor tetap `LeakPerLevel`.
+- **Lubang ada di dinding bilge *(AI)*** dan ditambal dari dalam (`E`, biaya Wood sama). Air memperlambat jalan, tidak membuat berenang. Kru AI ikut turun menambal.
+
 ## 2. Sistem Repair Kapal (Bagian Hull Dinamis & 5 Tingkat Lubang Air)
 - **Representasi HP & Bagian Hull Dinamis:** Karena **Hull** adalah inti & bentuk fisik kapal, **jumlah bagian hull bersifat dinamis** — semakin besar Hull, semakin banyak bagian hull-nya (contoh `StarterShip`: `6 bagian` × `150 HP`). **HP kapal wajib lebih besar daripada jumlah HP semua bagian** (keputusan user 2026-12-13), supaya ada cadangan untuk menampung damage air dari lubang. Angka awal `StarterShip`: HP kapal `1200`, jumlah bagian `900` *(AI)*.
 - **Distribusi Kerusakan (keputusan user 2026-12-13):** Tembakan meriam merusak **bagian hull yang benar-benar terkena tembakan** (bukan acak) dan memunculkan lubang air di bagian itu.

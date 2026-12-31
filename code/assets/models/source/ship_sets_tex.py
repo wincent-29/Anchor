@@ -6,7 +6,7 @@ import sys, os
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); FLAGS = os.path.join(HERE, '..', 'textures_ship_sets')
 HEX = dict(
-    white='EAE7DF', navy='3C5986', steel='A2ADB8', blue='4581B5', black='1D1D22', trim='735238', rope='CEBC99',
+    white='D8CFBA', navy='2C4059', steel='858A8E', blue='3A6788', blued='263E54', black='1D1D22', trim='735238', rope='CEBC99',
     # Bridging palette (semi-realistis, matte forged iron & satin antique brass/gold — tidak silau/kuning neon)
     oak='744E30', wood_dark='462E1C', mahogany='52271B', walnut_dark='321A12',
     iron_forged='2E3138', iron_dark='1E2026', iron_rivet='4B4F58', steel_dark='232934',
@@ -14,15 +14,15 @@ HEX = dict(
     cream='DDD3BE', navy_deep='223452', rope_dark='7C6445',
 )
 # Warna tekstur supaya di cahaya game (langit biru, matahari terang) tampil seperti HEX lembar sketsa: tanpa ini putih & baja sama-sama biru pucat.
-GAME = dict(white='D9CFB9', steel='898985', blue='4B7FA7', navy='40597E')
+GAME = dict(white='C6BA9C', steel='7A7972', blue='426A84', navy='34475C', blued='2B4152')   # Marlin rev 4 semi-realistis: cat laut kusam, baja biru (blued), gading tua
 KIND = dict(
-    steel='metal', rope='rope', rope_dark='rope', black='flat',
+    steel='iron', blued='iron', rope='rope', rope_dark='rope', black='flat',
     # Bridging: besi tempa/baja MATTE (roughness 0.68-0.80), kuningan/emas SATIN (roughness 0.48-0.60)
     iron_forged='iron', iron_dark='iron', iron_rivet='iron', steel_dark='iron',
     brass='satin_metal', bronze='satin_metal', gold_plate='satin_metal', gold_satin='satin_metal',
 )   # sisanya kayu bercat
 BANDS = dict(
-    marlin=['blue', 'navy', 'white', 'steel', 'black', 'trim', 'rope', 'white'],
+    marlin=['blue', 'navy', 'white', 'steel', 'black', 'trim', 'rope', 'blued'],
     ironbound=['oak', 'wood_dark', 'iron_forged', 'iron_dark', 'iron_rivet', 'rope', 'cream', 'black'],
     navalbrass=['oak', 'wood_dark', 'iron_dark', 'brass', 'bronze', 'rope', 'cream', 'black'],
     gilded=['mahogany', 'walnut_dark', 'steel_dark', 'gold_plate', 'gold_satin', 'navy_deep', 'rope_dark', 'black'],

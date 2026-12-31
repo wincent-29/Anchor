@@ -22,7 +22,7 @@
 | `IronboundHelm` *(AI)* | Ironbound Wheel | Pirate (Bridging I) | HP kapal +3% *(AI)* | Murah — Bridging I | `[/]` Model terpasang di Main Game (tombol DEV); stat & harga belum |
 | `NavalBrassHelm` *(AI)* | Naval Brass Wheel | Pirate (Bridging II) | HP kapal +6%, Damage kandas −10% *(AI)* | Murah — Bridging II | `[/]` Model terpasang di Main Game (tombol DEV); stat & harga belum |
 | `GildedHelm` *(AI)* | Gilded Admiral Wheel | Pirate (Bridging III) | HP kapal +9%, Damage tabrakan −12% *(AI)* | Murah — Bridging III | `[/]` Model terpasang di Main Game (tombol DEV); stat & harga belum |
-| `MarlinWheel` *(AI)* | Marlin Wheel | Pirate | Damage kandas −25% *(AI)* | Tingkat I | `[/]` Model terpasang di Main Game (tombol DEV); stat & harga belum |
+| `MarlinWheel` *(AI)* | Marlin Wheel | Pirate | Damage kandas −25% *(AI)* | Tingkat I | `[/]` Model rev 4 terpasang di Main Game (tombol DEV); stat & harga belum |
 | `IronshellWheel` *(AI)* | Ironshell Wheel | Pirate | Damage kebocoran −15% *(AI)* | Tingkat I | `[ ] Model` (sketsa disetujui) |
 | `RamhornWheel` *(AI)* | Ramhorn Wheel | Pirate | Damage tabrakan −25% *(AI)* | Tingkat I | `[ ] Model` (sketsa disetujui) |
 | `ReefsharkWheel` *(AI)* | Reefshark Wheel | Pirate | Tabrakanmu +30% damage *(AI)* | Tingkat II | `[ ] Model` (sketsa disetujui) |
@@ -42,7 +42,7 @@
 | `ReinforcedSail` *(AI)* | Reinforced Sail | Pirate (Bridging I) | Laju +3% | +14 kn, +2,2 akselerasi *(AI)* | Murah — Bridging I | `[/]` Model terpasang di Main Game (tombol DEV); stat & harga belum |
 | `NavalSail` *(AI)* | Naval Trim Sail | Pirate (Bridging II) | Laju +5%, Belok +5% | +15 kn, +2,5 akselerasi *(AI)* | Murah — Bridging II | `[/]` Model terpasang di Main Game (tombol DEV); stat & harga belum |
 | `GildedSail` *(AI)* | Gilded Sail | Pirate (Bridging III) | Laju +7%, Belok +8% | +16 kn, +2,8 akselerasi *(AI)* | Murah — Bridging III | `[/]` Model terpasang di Main Game (tombol DEV); stat & harga belum |
-| `MarlinSail` *(AI)* | Marlin Sail | Pirate | Laju +8% | +17 kn, +2 akselerasi | Tingkat I | `[/]` Model terpasang di Main Game (tombol DEV); stat & harga belum |
+| `MarlinSail` *(AI)* | Marlin Sail | Pirate | Laju +8% | +17 kn, +2 akselerasi | Tingkat I | `[/]` Model rev 4 terpasang di Main Game (tombol DEV); stat & harga belum |
 | `IronshellSail` *(AI)* | Ironshell Sail | Pirate | Belok +12% | +12 kn, +2 akselerasi | Tingkat I | `[ ] Model` (sketsa disetujui) |
 | `RamhornSail` *(AI)* | Ramhorn Sail | Pirate | Akselerasi +20% | +12 kn, +4 akselerasi | Tingkat I | `[ ] Model` (sketsa disetujui) |
 | `ReefsharkSail` *(AI)* | Reefshark Sail | Pirate | Laju +10%, Akselerasi +15% | +18 kn, +3,5 akselerasi | Tingkat II | `[ ] Model` (sketsa disetujui) |
@@ -60,7 +60,7 @@
 | `IronboundCannon` *(AI)* | Ironbound Cannon | Pirate (Bridging I) | 60 × bonus | 3 dtk | Damage +4% *(AI)* | Murah — Bridging I | `[/]` Model & VFX terpasang di Main Game (tombol DEV); stat & harga belum |
 | `NavalBrassCannon` *(AI)* | Naval Brass Cannon | Pirate (Bridging II) | 60 × bonus | 3 dtk | Damage +7%, Jarak +5% *(AI)* | Murah — Bridging II | `[/]` Model & VFX terpasang di Main Game (tombol DEV); stat & harga belum |
 | `GildedCannon` *(AI)* | Gilded Cannon | Pirate (Bridging III) | 60 × bonus | 3 dtk | Damage +10%, Isi ulang 4% lebih cepat *(AI)* | Murah — Bridging III | `[/]` Model & VFX terpasang di Main Game (tombol DEV); stat & harga belum |
-| `MarlinCannon` *(AI)* | Marlin Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Isi ulang 8% lebih cepat | Tingkat I | `[/]` Model terpasang di Main Game (tombol DEV); stat & harga belum |
+| `MarlinCannon` *(AI)* | Marlin Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Isi ulang 8% lebih cepat | Tingkat I | `[/]` Model rev 4, bola, & VFX terpasang di Main Game (tombol DEV); stat & harga belum |
 | `IronshellCannon` *(AI)* | Ironshell Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +8% | Tingkat I | `[ ] Model` (sketsa disetujui) |
 | `RamhornCannon` *(AI)* | Ramhorn Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +14%, Jarak −10% | Tingkat I | `[ ] Model` (sketsa disetujui) |
 | `ReefsharkCannon` *(AI)* | Reefshark Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +15% | Tingkat II | `[ ] Model` (sketsa disetujui) |
@@ -74,7 +74,7 @@
 ## 5. Figurehead (Passive Buff untuk Pemain)
 | ID | Nama Figurehead | Fase Tema | Passive Buff Pemain (Base Stat) | Harga / Sumber | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `MarlinFigurehead` *(AI)* | Marlin Figurehead | Pirate | Lari +5%, renang +20% *(AI)* | Tingkat I | `[/]` Model terpasang di Main Game (tombol DEV); stat & harga belum |
+| `MarlinFigurehead` *(AI)* | Marlin Figurehead | Pirate | Lari +5%, renang +20% *(AI)* | Tingkat I | `[/]` Model rev 4 terpasang di Main Game (tombol DEV); stat & harga belum |
 | `IronshellFigurehead` *(AI)* | Ironshell Figurehead | Pirate | HP pemain +8% *(AI)* | Tingkat I | `[ ] Model` (sketsa disetujui) |
 | `RamhornFigurehead` *(AI)* | Ramhorn Figurehead | Pirate | Damage melee +6% *(AI)* | Tingkat I | `[ ] Model` (sketsa disetujui) |
 | `ReefsharkFigurehead` *(AI)* | Reefshark Figurehead | Pirate | Damage melee +9% *(AI)* | Tingkat II | `[ ] Model` (sketsa disetujui) |
@@ -110,7 +110,7 @@
 | Fantasi | Stormcaller, Moontide | + aura penuh: kilat atau bintang, cahaya di sekitar |
 
 - **Harga *(AI)*:** Tingkat I / II / III / Fantasi = hasil Pearl ±1 / 2 / 3 / 4 sesi per komponen. 32 komponen Pirate = ±60 sesi (±47 jam dengan timer rata-rata Easy–Hard), 8 Fantasi = ±32 sesi. Cannon dijual sepasang.
-- **Cannon wajib punya VFX tembakan sendiri — realistis & tetap bola (revisi user 2026-12-31):** tiap set punya (1) semburan moncong, (2) jejak peluru, dan (3) **peluru tetap berbentuk bola meriam** (dilarang bentuk binatang/aneh; pembeda lewat bahan, ukiran/band, bara/pendar) dengan ledakan & trail yang tidak lebay ([[Combat_Feel_Rules]] 4.9). Meriam belum dianggap selesai tanpa ini, **termasuk Marlin** yang modelnya sudah terpasang. Hanya tampilan: ukuran kena, lintasan, & kecepatan peluru tetap sama untuk semua set. Sketsa revisi: [[Ref_Cannon_VFX]].
+- **Cannon wajib punya VFX tembakan sendiri — realistis & tetap bola (revisi user 2026-12-31):** tiap set punya (1) semburan moncong, (2) jejak peluru, dan (3) **peluru tetap berbentuk bola meriam** (dilarang bentuk binatang/aneh; pembeda lewat bahan, ukiran/band, bara/pendar) dengan ledakan & trail yang tidak lebay ([[Combat_Feel_Rules]] 4.9). Meriam belum dianggap selesai tanpa ini. **Marlin sudah punya (2026-12-31).** Hanya tampilan: ukuran kena, lintasan, & kecepatan peluru tetap sama untuk semua set. Sketsa revisi: [[Ref_Cannon_VFX]].
 - **Aura di game *(AI)*:** `ParticleEmitter` + `PointLight` redup, dimatikan dari jauh supaya ringan di HP.
 - **Helm:** arah yang disukai user (satu ciri khas per roda) dilanjutkan; empat bentuk rev 1 dipakai di Ironshell, Ramhorn, Sea Eagle, & Stormcaller.
 - **Sketsa terkunci (dengan catatan tailor semi-realistis saat modelling):** [[Ref_Ship_Sets]] (enam sudut, ukuran, & warna tiap komponen, plus file Blender-nya). Angka bonus & harga masih usulan. **Belum dicek:** Figurehead di bawah tiang haluan Wavebreaker.

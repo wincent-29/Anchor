@@ -76,6 +76,22 @@ def _ridge_strip(k, pts, col, half_w=0.032, h=0.032):
     k.facet([R_[-1], T[-1], L[-1]], b, V(pts[-1]) - V(pts[-2]))
 
 
+def build_marlin(k):
+    """Bola baja biru gelap (blued steel, r = 1.2) bersabuk baja perak tipis + 12 paku keling rata."""
+    R, w = 1.2, .13
+    r_w = math.sqrt(R * R - w * w)
+    runs = [
+        ('blued', _arc(-R, -w, R, 9)),
+        ('steel', [(-w, r_w), (-w * .78, R + .026), (w * .78, R + .026), (w, r_w)]),
+        ('blued', _arc(w, R, R, 9)),
+    ]
+    _sphere_runs(k, runs, n=28)
+    for i in range(12):
+        a = 2 * math.pi * i / 12
+        d = V((0, math.cos(a), math.sin(a)))
+        _dome_rivet(k, d * (R + .024), d, 'steel', r=.042, h=.028)
+
+
 def build_ironbound(k):
     """Bola besi tempa gelap (r = 1.2) dengan sambungan cetak halus di ekuator."""
     R = 1.2
@@ -137,7 +153,7 @@ def build_gilded(k):
         _dome_rivet(k, V((side * R, 0, 0)), V((side, 0, 0)), 'gold_plate', r=0.11, h=0.035, n=8)
 
 
-SETS = dict(ironbound=build_ironbound, navalbrass=build_navalbrass, gilded=build_gilded)
+SETS = dict(marlin=build_marlin, ironbound=build_ironbound, navalbrass=build_navalbrass, gilded=build_gilded)
 
 
 def build(name):

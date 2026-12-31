@@ -36,13 +36,15 @@ def blade(k, pts, c, t0=.18, t1=.07, inset=.09):   # lempeng pahat: tebal t0 di 
         for i in range(n): j = (i + 1) % n; o = (pts[i] + pts[j]) / 2 - m; Q = [Z(pts[i], s * t1 / 2), Z(pts[j], s * t1 / 2), Z(I[j], s * t0 / 2), Z(I[i], s * t0 / 2)]; k.face(P, Q, [k.uv(P, q.x + q.y, v, b) for q, v in zip(Q, (.02, .02, .06, .06))], o.normalized() * .3 + V((0, 0, s)))
     for i in range(n): j = (i + 1) % n; k.facet([Z(pts[i], -t1 / 2), Z(pts[j], -t1 / 2), Z(pts[j], t1 / 2), Z(pts[i], t1 / 2)], b, (pts[i] + pts[j]) / 2 - m)
 
-# ---------- MARLIN: pelek putih berlapis cincin baja, 8 sirip biru miring di antara gagang
+# ---------- MARLIN: pelek gading berlapis cincin baja berpaku keling, 8 sirip ramping menyapu di antara gagang kayu
 def base_marlin(): return post('navy', 'steel')
 def wheel_marlin(k):
-    rim(k, 1.27, 1.63, .34, 'white'); rim(k, 1.6, 1.79, .46, 'steel', ch=.04); spokes(k, 1.4, 'navy'); hub(k, 'steel'); grips(k, 1.68, 2.2, 'blue')
+    rim(k, 1.27, 1.63, .34, 'white'); rim(k, 1.6, 1.79, .46, 'steel', ch=.04); spokes(k, 1.4, 'navy'); hub(k, 'steel'); grips(k, 1.68, 1.94, 'steel', .31); grips(k, 1.9, 2.32, 'trim', .25)
     def fin(t):
-        e = at(1, t) - HUB; u = V((-e.y, e.x, 0)); p = HUB + e * 1.74; blade(k, [p + u * .0 - e * .08, p + e * .55 + u * .15, p + e * .75 - u * .35, p - u * .5 - e * .08], 'blue')
-    around(8, fin, .75)
+        e = at(1, t) - HUB; u = V((-e.y, e.x, 0)); p = HUB + e * 1.74; blade(k, [p + u * .10 - e * .08, p + e * .24 + u * .02, p + e * .52 - u * .30, p + e * .20 - u * .24, p - u * .30 - e * .08], 'blue', inset=.06)
+    around(8, fin, .86)
+    around(16, lambda t: _helm_rivet(k, at(1.695, t, .23), 'steel', r=.045, h=.035), ROT / 2)
+    around(6, lambda t: _helm_rivet(k, at(.32, t, .26), 'steel', r=.042, h=.036))
 
 # ---------- BRIDGING: Ironbound, Naval Brass, Gilded
 def _helm_rivet(k, c, col, r=.048, h=.038, n=6):   # paku keling kubah rendah menghadap +Z (bebas z-fight)

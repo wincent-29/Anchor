@@ -4,6 +4,15 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-31 — Kapal Musuh d2–d4 Lebih Besar & Jauh Lebih Lebar
+- **Tipe:** aset + Config (diubah: `source/skeleton_ship_{shape,kit}`, `{skeleton,drowned,pirate}_ship`, `harbor_kit`, 9 model d2–d4, `EnemiesConfig`, `HullConfig.AiVisual`, `WorldConfig.Showcase.Ships`, `IslandQuests/PinewatchFort`).
+- **Permintaan user:** Wavebreaker (tier 2) sudah selebar Brigantine; perbesar Brigantine ke atas dan buat jauh lebih lebar. Kapal pemain tertinggi nanti hanya sedikit lebih besar dari d4.
+- **Isi:** d2 54 × 20 → 60 × 26, d3 73 × 26,4 → 80 × 35, d4 95 × 34 → 104 × 46 (tiang, layar, meriam, hiasan ikut). d1 tetap, tanpa tingkat baru. HP, damage peluru, & jumlah meriam tidak diubah.
+- **Ikut disesuaikan:** jarak hindar & kedalaman tenggelam; kapal contoh Pinewatch Fort & Brigantine Havenbrook digeser ke laut (lunasnya menancap di pasir); lintasan armada baterai barat Pinewatch mundur 10 stud. Kapal besar Abandoned Harbor dikunci di ukuran lama.
+- **Damage tabrakan** (dari rumus massa yang ada, 60 stud/dtk ke sisi musuh): Wavebreaker menabrak d2 218 → 262, d3 292 → 311, d4 tetap 311; kapal awal hampir tidak berubah (sudah di batas atas).
+- **Teruji di Play (PC, 1 pemain):** quest Pinewatch (armada di baterai barat & selatan, lalu kapal kandas meluncur ke pantai), pertempuran 8 kapal ±60 dtk (0 tembus), tabrak d4 dengan 50 stud/dtk (tembus 0,6 stud), lubang peluru di lambung, d2 & d4 tenggelam sampai puncak tiang.
+- **Belum:** penilaian user; baterai timur Pinewatch hanya diukur (lautnya paling dalam), tidak dimainkan; tenggelamnya d3 tidak dilihat; seberapa sering kapal lebar kena tembak belum dihitung; HP, 2+ pemain.
+
 ## 2026-12-31 — Kapal Kedua (Wavebreaker) Terpasang di Main Game
 - **Tipe:** aset + kode + Config (baru: `generators/Wavebreaker.luau`, `Shared/Utils/CameraCollision`; diubah: `ShipService`, `HullService`, `CannonService`, `StorageService`, `CarryService`, `CrewAiService`, `ShipOrderService`, `CrewAi/Deck`, `DevService`, `CameraController`, `LobbyCameraController`, `ShipsConfig`, `Balancing/PlayerShip`, `AICrewConfig`).
 - **Permintaan user:** model kapal kedua cocok, pasang.

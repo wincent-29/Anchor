@@ -156,7 +156,9 @@ def fig_marlin(k):
         fin(k, [at(*q) for q in ((0, 0), (.45, -.28), (1, 0), (.8, .42), (.62, .5), (.45, .95), (.28, .85), (0, 1.1))], 'navy', .24)
         for q0, q1 in (((0, .28), (.97, .05)), ((0, .62), (.62, .47)), ((.0, .9), (.44, .9))): rib(k, at(*q0), at(*q1), 'blue', .2, .46)
         P = [V((s * x, y, z)) for x, y, z in ((.74, 1.35, -3.3), (.94, .7, -3.25), (1.0, .05, -3.35))]; loft(k, P, [(.12, .10), (.2, .17), (.1, .08)], 'navy', 5)
-    eyes(k, .53, 1.8, -4.1, .29)
+    for s in (1, -1):   # mata ukiran: cincin baja tipis, bola mata gelap, alis pahatan (bukan mata kartun)
+        D = V((s, .10, -.30)).normalized(); c = V((s * .55, 1.78, -4.08)); dome(k, c, D, .24, .10, 'steel', 10, .3); dome(k, c + D * .07, D, .17, .11, 'black', 10, .1)
+        loft(k, [c + D * .08 + V(q) for q in ((0, .13, -.36), (0, .27, -.02), (0, .24, .42))], [(.05, .05), (.13, .08), (.04, .04)], 'navy', 6)
 def build(name):
     k = FK('Figurehead', 2); globals()['fig_' + name](k); shift(k); k.done()
     for w in 'SW': scroll(w, *SCROLL[name])

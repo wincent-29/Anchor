@@ -13,13 +13,19 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local CannonVfxConfig = require(ReplicatedStorage.Shared.Config.CannonVfxConfig)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Ballistics = require(ReplicatedStorage.GameShared.Ballistics)
+local Fx = require(script.Parent.Parent.Vfx.Fx)
 local LightPool = require(script.Parent.Parent.Vfx.LightPool)
 
 local BallConfig = Config.Combat.Cannonball
 local CannonVfx = Config.CannonVfx
 local VfxConfig = Config.Vfx
 
+local FLASH_TEXTURE = "rbxasset://textures/particles/fire_main.dds"
+local FLASH_FRONT = 1.5 -- kilat api digambar di depan asapnya (studs)
+
 type Profile = CannonVfxConfig.Profile
+type PuffLook = CannonVfxConfig.MuzzleSmoke | CannonVfxConfig.FlightSmoke
+type SparkLook = CannonVfxConfig.MuzzleSparks | CannonVfxConfig.FlightSparks
 type Ball = {
 	Part: BasePart,
 	Origin: Vector3,
@@ -125,6 +131,42 @@ local function createBallPart(profile: Profile, origin: Vector3, baseRotation: C
 	return part
 end
 
+-- Asap atau kabut: gumpalan lembut berputar acak yang mengembang lalu pudar. Dipakai di moncong (sekali) & jejak (Rate).
+local function smokeEmitter(parent: Instance, cfg: PuffLook, spread: number): ParticleEmitter
+	return Fx.emitter(parent, {
+		Texture = Fx.Smoke,
+		Color = cfg.Color,
+		Lifetime = NumberRange.new(cfg.LifeMin, cfg.LifeMax),
+		Speed = NumberRange.new(cfg.SpeedMin, cfg.SpeedMax),
+		Drag = cfg.Drag,
+		SpreadAngle = Vector2.new(spread, spread),
+		Rotation = NumberRange.new(0, 360),
+		RotSpeed = NumberRange.new(-CannonVfx.SmokeSpin, CannonVfx.SmokeSpin),
+		Size = NumberSequence.new(cfg.SizeStart, cfg.SizeEnd),
+		Transparency = NumberSequence.new(cfg.TransparencyStart, 1),
+		LightEmission = 0,
+		LightInfluence = 1,
+	})
+end
+
+-- Percikan bara atau tetes air: garis kecil searah geraknya, jatuh oleh gravitasi.
+local function sparksEmitter(parent: Instance, cfg: SparkLook, spread: number): ParticleEmitter
+	return Fx.emitter(parent, {
+		Texture = Fx.Spark,
+		Color = cfg.Color,
+		Lifetime = NumberRange.new(cfg.LifeMin, cfg.LifeMax),
+		Speed = NumberRange.new(cfg.SpeedMin, cfg.SpeedMax),
+		SpreadAngle = Vector2.new(spread, spread),
+		Acceleration = Vector3.new(0, cfg.Gravity, 0),
+		Orientation = Enum.ParticleOrientation.VelocityParallel,
+		Squash = NumberSequence.new(cfg.Squash),
+		Size = NumberSequence.new(cfg.SizeStart, cfg.SizeEnd),
+		Transparency = NumberSequence.new(0, 1),
+		LightEmission = cfg.LightEmission,
+		LightInfluence = 0.5,
+	})
+end
+
 local function attachFlightVfx(part: BasePart, profile: Profile)
 	local trailCfg = profile.Trail
 	local offset = BallConfig.Radius * trailCfg.AttachmentRatio
@@ -148,48 +190,16 @@ local function attachFlightVfx(part: BasePart, profile: Profile)
 	trail.Parent = part
 
 	local scale = particleScale()
-	local smokeCfg = profile.FlightSmoke
-	local smoke = Instance.new("ParticleEmitter")
-	smoke.Color = smokeCfg.Color
-	smoke.Rate = smokeCfg.Rate * scale
-	smoke.Lifetime = NumberRange.new(smokeCfg.LifeMin, smokeCfg.LifeMax)
-	smoke.Speed = NumberRange.new(smokeCfg.SpeedMin, smokeCfg.SpeedMax)
-	smoke.Drag = smokeCfg.Drag
-	smoke.SpreadAngle = Vector2.new(180, 180)
-	smoke.Size = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, smokeCfg.SizeStart),
-		NumberSequenceKeypoint.new(1, smokeCfg.SizeEnd),
-	})
-	smoke.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, smokeCfg.TransparencyStart),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-	smoke.LightEmission = 0
-	smoke.LightInfluence = 1
-	smoke.Parent = part
-
-	local sparksCfg = profile.FlightSparks
-	if sparksCfg then
-		local sparks = Instance.new("ParticleEmitter")
-		sparks.Color = sparksCfg.Color
-		sparks.Rate = sparksCfg.Rate * scale
-		sparks.Lifetime = NumberRange.new(sparksCfg.LifeMin, sparksCfg.LifeMax)
-		sparks.Speed = NumberRange.new(sparksCfg.SpeedMin, sparksCfg.SpeedMax)
-		sparks.SpreadAngle = Vector2.new(180, 180)
-		sparks.Acceleration = Vector3.new(0, sparksCfg.Gravity, 0)
-		sparks.Orientation = Enum.ParticleOrientation.VelocityParallel
-		sparks.Squash = NumberSequence.new(sparksCfg.Squash)
-		sparks.Size = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, sparksCfg.SizeStart),
-			NumberSequenceKeypoint.new(1, sparksCfg.SizeEnd),
-		})
-		sparks.Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 0),
-			NumberSequenceKeypoint.new(1, 1),
-		})
-		sparks.LightEmission = sparksCfg.LightEmission
-		sparks.LightInfluence = 0.5
-		sparks.Parent = part
+	local function run(emitter: ParticleEmitter, rate: number)
+		emitter.Rate = rate * scale
+		emitter.Enabled = true
+	end
+	run(smokeEmitter(part, profile.FlightSmoke, 180), profile.FlightSmoke.Rate)
+	if profile.FlightMist then
+		run(smokeEmitter(part, profile.FlightMist, 180), profile.FlightMist.Rate)
+	end
+	if profile.FlightSparks then
+		run(sparksEmitter(part, profile.FlightSparks, 180), profile.FlightSparks.Rate)
 	end
 end
 
@@ -202,72 +212,29 @@ local function emitMuzzle(origin: Vector3, direction: Vector3, profile: Profile)
 	local maxLife = muzzle.Smoke.LifeMax
 
 	local flashCfg = muzzle.Flash
-	local flash = Instance.new("ParticleEmitter")
-	flash.Enabled = false
-	flash.EmissionDirection = Enum.NormalId.Front
-	flash.Color = flashCfg.Color
-	flash.Lifetime = NumberRange.new(flashCfg.LifeMin, flashCfg.LifeMax)
-	flash.Speed = NumberRange.new(flashCfg.SpeedMin, flashCfg.SpeedMax)
-	flash.SpreadAngle = Vector2.new(flashCfg.Spread, flashCfg.Spread)
-	flash.Size = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, flashCfg.SizeStart),
-		NumberSequenceKeypoint.new(1, flashCfg.SizeEnd),
+	local flash = Fx.emitter(part, {
+		Texture = FLASH_TEXTURE,
+		Color = flashCfg.Color,
+		Lifetime = NumberRange.new(flashCfg.LifeMin, flashCfg.LifeMax),
+		Speed = NumberRange.new(flashCfg.SpeedMin, flashCfg.SpeedMax),
+		SpreadAngle = Vector2.new(flashCfg.Spread, flashCfg.Spread),
+		Rotation = NumberRange.new(0, 360),
+		Size = NumberSequence.new(flashCfg.SizeStart, flashCfg.SizeEnd),
+		Transparency = NumberSequence.new(0.1, 1),
+		LightEmission = flashCfg.LightEmission,
+		LightInfluence = 0.35,
+		ZOffset = FLASH_FRONT,
 	})
-	flash.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.1),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-	flash.LightEmission = flashCfg.LightEmission
-	flash.LightInfluence = 0.35
-	flash.Parent = part
 	flash:Emit(scaledCount(flashCfg.Count))
 
-	local smokeCfg = muzzle.Smoke
-	local smoke = Instance.new("ParticleEmitter")
-	smoke.Enabled = false
-	smoke.EmissionDirection = Enum.NormalId.Front
-	smoke.Color = smokeCfg.Color
-	smoke.Lifetime = NumberRange.new(smokeCfg.LifeMin, smokeCfg.LifeMax)
-	smoke.Speed = NumberRange.new(smokeCfg.SpeedMin, smokeCfg.SpeedMax)
-	smoke.SpreadAngle = Vector2.new(smokeCfg.Spread, smokeCfg.Spread)
-	smoke.Drag = smokeCfg.Drag
-	smoke.Size = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, smokeCfg.SizeStart),
-		NumberSequenceKeypoint.new(1, smokeCfg.SizeEnd),
-	})
-	smoke.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, smokeCfg.TransparencyStart),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-	smoke.LightEmission = 0
-	smoke.LightInfluence = 1
-	smoke.Parent = part
-	smoke:Emit(scaledCount(smokeCfg.Count))
-
-	local sparksCfg = muzzle.Sparks
-	local sparks = Instance.new("ParticleEmitter")
-	sparks.Enabled = false
-	sparks.EmissionDirection = Enum.NormalId.Front
-	sparks.Color = sparksCfg.Color
-	sparks.Lifetime = NumberRange.new(sparksCfg.LifeMin, sparksCfg.LifeMax)
-	sparks.Speed = NumberRange.new(sparksCfg.SpeedMin, sparksCfg.SpeedMax)
-	sparks.SpreadAngle = Vector2.new(sparksCfg.Spread, sparksCfg.Spread)
-	sparks.Acceleration = Vector3.new(0, sparksCfg.Gravity, 0)
-	sparks.Orientation = Enum.ParticleOrientation.VelocityParallel
-	sparks.Squash = NumberSequence.new(sparksCfg.Squash)
-	sparks.Size = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, sparksCfg.SizeStart),
-		NumberSequenceKeypoint.new(1, sparksCfg.SizeEnd),
-	})
-	sparks.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-	sparks.LightEmission = sparksCfg.LightEmission
-	sparks.LightInfluence = 0.5
-	sparks.Parent = part
-	sparks:Emit(scaledCount(sparksCfg.Count))
-	maxLife = math.max(maxLife, sparksCfg.LifeMax)
+	for _, cfg in { muzzle.Smoke, muzzle.Mist } do
+		smokeEmitter(part, cfg, cfg.Spread):Emit(scaledCount(cfg.Count))
+		maxLife = math.max(maxLife, cfg.LifeMax)
+	end
+	for _, cfg in { muzzle.Sparks, muzzle.Drops } do
+		sparksEmitter(part, cfg, cfg.Spread):Emit(scaledCount(cfg.Count))
+		maxLife = math.max(maxLife, cfg.LifeMax)
+	end
 
 	local ringCfg = muzzle.Ring
 	if ringCfg then

@@ -35,15 +35,15 @@ def carriage(wood, trim, wheel, hub):   # trim = lis pipi yang mengintip di anak
     for z, r in WHEELS: k.beam((-1.7, r, z), (1.7, r, z), .4, .4, wheel, G)
     panel(k, [(1.6, .96), (1.6, 1.3), (1.42, 1.42), (.1, 1.2), (.1, .96)], -.52, .52, wood, .04, True)   # baji di bawah pangkal laras
     return k
-def tube(k, prof, b, n=20):   # benda putar berporos laras; serat cat memanjang searah laras, tanpa garis tepi baris
+def tube(k, prof, b, n=20, smooth=False):   # benda putar berporos laras; serat cat memanjang searah laras, tanpa garis tepi baris
     M = lambda r, d, t: V((r * math.cos(t), AXIS + r * math.sin(t), REAR - d)); wave = lambda i: .22 + .56 * abs((i * .13) % 2 - 1)
     for (r0, d0), (r1, d1) in zip(prof, prof[1:]):
         for i in range(n):
             a, e = [2 * math.pi * (q + .5) / n for q in (i, i + 1)]; m = (a + e) / 2; P = [M(r0, d0, a), M(r1, d1, a), M(r1, d1, e), M(r0, d0, e)]; o = V((math.cos(m) * (d1 - d0), math.sin(m) * (d1 - d0), r1 - r0)); L0, L1 = d0 - r0, d1 - r1
-            U = [k.uv(G, L0, wave(i), b), k.uv(G, L1, wave(i), b), k.uv(G, L1, wave(i + 1), b), k.uv(G, L0, wave(i + 1), b)]; q = [0, 1, 2] if r0 < 1e-5 else [0, 1, 3] if r1 < 1e-5 else [0, 1, 2, 3]; k.face(G, [P[j] for j in q], [U[j] for j in q], o)
+            U = [k.uv(G, L0, wave(i), b), k.uv(G, L1, wave(i), b), k.uv(G, L1, wave(i + 1), b), k.uv(G, L0, wave(i + 1), b)]; q = [0, 1, 2] if r0 < 1e-5 else [0, 1, 3] if r1 < 1e-5 else [0, 1, 2, 3]; k.face(G, [P[j] for j in q], [U[j] for j in q], o, smooth)
 def radius(d): return .87 - (d - 1.12) * (.87 - .63) / (5.72 - 1.12)   # jari-jari badan laras di jarak d dari ujung belakang
 RINGS = ((1.2, .3), (2.45, .32), (4.38, .27))
-def barrel_(body, ring, muzzle, bore='black', glow=None, cascabel=None):   # satu permukaan putar menerus; tiap ruas punya warna. glow = warna dasar lubang untuk set yang menyala
+def barrel_(body, ring, muzzle, bore='black', glow=None, cascabel=None, smooth=False):   # satu permukaan putar menerus; tiap ruas punya warna. glow = warna dasar lubang untuk set yang menyala
     k = SK('CannonBarrel', 6); R = radius
     if cascabel:
         runs = [(cascabel, [(0, 0), (.2, 0), (.34, .1), (.36, .2), (.24, .4), (.26, .46)]),
@@ -54,7 +54,7 @@ def barrel_(body, ring, muzzle, bore='black', glow=None, cascabel=None):   # sat
     for d, w in RINGS:
         a, b = R(d) + .1, R(d + w) + .1; runs += [(body, [at, (R(d), d)]), (ring, [(R(d), d), (a - .03, d), (a, d + .03), (b, d + w - .03), (b - .03, d + w), (R(d + w), d + w)])]; at = R(d + w), d + w
     runs += [(body, [at, (R(5.72), 5.72), (.70, 5.86), (.84, 6.17)]), (muzzle, [(.84, 6.17), (.90, 6.17), (.94, 6.21), (.94, 6.6), (.89, 6.65), (.64, 6.65), (.60, 6.6), (.60, 6.52)]), (bore, [(.60, 6.52), (.60, 5.3)]), (glow or bore, [(.60, 5.3), (0, 5.3)])]
-    for c, prof in runs: tube(k, prof, band(c))
+    for c, prof in runs: tube(k, prof, band(c), 28 if smooth else 20, smooth and c == body)
     for s in (-1, 1): disc(k, [(.36, 0), (.36, .82), (.32, .86), (0, .86)], 12, band(ring), s * .72, AXIS - .02, TZ, s)   # trunnion
     return k
 def fin(k, pts, b, t=.2):   # sirip di punggung laras: titik (jarak dari ujung belakang, tinggi dari poros)
@@ -63,7 +63,16 @@ def fin(k, pts, b, t=.2):   # sirip di punggung laras: titik (jarak dari ujung b
 # ---------- hiasan per set
 def marlin_base(k):   # ombak dua puncak di pelat pipi
     for s in (-1, 1): panel(k, [(1.74, .84), (1.74, .98), (.82, 1.37), (.12, 1.02), (-.74, 1.74), (-1.68, 1.24), (-1.7, .84)], s * (PAN - .02), s * ORN, band('blue'), .04)
-def marlin_barrel(k): fin(k, [(1.66, .55), (1.4, 2.12), (2.3, 1.72), (3.1, 1.34), (4.1, .5)], 'steel')
+    bs = band('steel')
+    for s in (-1, 1):   # ban besi roda
+        for z, r in WHEELS: disc(k, [(r - .02, .10), (r + .11, .10), (r + .11, .32), (r - .02, .32)], 16, bs, s * 1.6, r, z, s)
+def marlin_barrel(k):   # sirip baja menyapu ke belakang + tulang sirip timbul + paku keling di gelang
+    fin(k, [(1.66, .55), (1.4, 2.12), (2.3, 1.72), (3.1, 1.34), (4.1, .5)], 'steel')
+    for (d0, y0), (d1, y1) in (((2.05, .7), (1.72, 1.76)), ((2.62, .7), (2.34, 1.5)), ((3.2, .66), (3.0, 1.2))):
+        panel(k, [(REAR - d, AXIS + y) for d, y in ((d0 - .07, y0), (d1 - .04, y1), (d1 + .04, y1), (d0 + .07, y0))], -.21, .21, band('blued'), .025, True)
+    for d, w in RINGS:
+        rr = radius(d + w * .5) + .1
+        for i in range(8): a = 2 * math.pi * (i + .5) / 8; n = (math.cos(a), math.sin(a)); _rivet(k, (n[0] * rr, AXIS + n[1] * rr, REAR - d - w * .5), (*n, 0), 'steel', r=.055, h=.042)
 
 def _rivet(k, c, nrm, col, r=0.055, h=0.042, n=6):   # paku keling kubah rendah (muka miring -> ramping & bebas z-fight)
     c = V(c); d = V(nrm).normalized()
@@ -128,7 +137,7 @@ def _bridging_barrel(riv_m, hi_m=None, gilded=False):
     return fn
 
 SETS = dict(
-    marlin=dict(carriage=('navy', 'white', 'navy', 'steel'), barrel=('blue', 'steel', 'steel'), base_extra=marlin_base, barrel_extra=marlin_barrel),
+    marlin=dict(carriage=('navy', 'white', 'navy', 'steel'), barrel=('blued', 'steel', 'steel', 'black', None, None, True), base_extra=marlin_base, barrel_extra=marlin_barrel),
     ironbound=dict(carriage=('oak', 'wood_dark', 'wood_dark', 'iron_forged'), barrel=('iron_forged', 'iron_dark', 'iron_forged'),
                    base_extra=_bridging_base('iron_forged', 'iron_rivet'), barrel_extra=_bridging_barrel('iron_rivet')),
     navalbrass=dict(carriage=('oak', 'wood_dark', 'wood_dark', 'brass'), barrel=('iron_dark', 'brass', 'brass', 'black', None, 'brass'),

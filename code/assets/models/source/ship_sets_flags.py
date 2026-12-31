@@ -39,13 +39,15 @@ def jib(name, c0, c1, emblem, teeth=11, at=(.62, -.27, .42, -1)):   # c1 = tepi 
     f = Jib(c0); f.rect(0, .87, 1, 1, c1); w = W / 470 / teeth
     for i in range(teeth): x = -W / 940 + i * w; f.poly([(x, -.895), (x + w / 2, -.76), (x + w, -.895)], c1)
     f.T = at; emblem(f); f.save('jib_' + name)
-# 1 Marlin: ikan layar melompat di atas ombak
-f = Flag((34, 84, 140)); f.rect(0, .80, 1, 1, WHITE)
-for i in range(-3, 4): f.poly([(i * .34 - .17, -.72), (i * .34, -.52), (i * .34 + .17, -.72)], WHITE, False)
+# 1 Marlin: ikan layar melompat di atas ombak (kanvas biru laut kusam + cat gading, semi-realistis)
+SEA, IVORY = (38, 70, 98), (214, 204, 180)
+f = Flag(SEA, (30, 57, 82)); f.rect(0, .80, 1, 1, IVORY)
+for i in range(-3, 4): f.poly([(i * .34 - .17, -.72), (i * .34, -.52), (i * .34 + .17, -.72)], IVORY, False)
 def marlin(f):
+    WHITE = IVORY
     f.stroke([(-.62, -.42), (-.30, .02), (.12, .30), (.44, .40)], .10, .34, WHITE, False); f.poly([(.36, .56), (.58, .50), (.96, .80), (.62, .36), (.40, .22)], WHITE, False)
-    f.poly([(-.40, .10), (-.42, .62), (-.12, .78), (.12, .66), (.36, .54), (.10, .28)], WHITE, False); f.poly([(-.58, -.34), (-.92, -.30), (-.70, -.44), (-.64, -.74), (-.48, -.44)], WHITE, False); f.poly([(.06, .14), (.10, -.26), (.30, .20)], WHITE, False); f.disc(.48, .44, .035, (34, 84, 140))
-marlin(f); f.save('marlin'); jib('marlin', (34, 84, 140), WHITE, marlin)
+    f.poly([(-.40, .10), (-.42, .62), (-.12, .78), (.12, .66), (.36, .54), (.10, .28)], WHITE, False); f.poly([(-.58, -.34), (-.92, -.30), (-.70, -.44), (-.64, -.74), (-.48, -.44)], WHITE, False); f.poly([(.06, .14), (.10, -.26), (.30, .20)], WHITE, False); f.disc(.48, .44, .035, SEA)
+marlin(f); f.save('marlin'); jib('marlin', SEA, IVORY, marlin)
 # 2 Turtle: tempurung dari atas
 f = Flag((52, 98, 62)); f.poly([(0, 1.05), (.98, 0), (0, -1.05), (-.98, 0)], CREAM, False); G = (36, 72, 46)
 f.disc(0, 0, .43, G, .56); f.poly([(0, .22), (.2, .1), (.2, -.12), (0, -.24), (-.2, -.12), (-.2, .1)], CREAM, False)

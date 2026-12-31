@@ -82,7 +82,7 @@ export type TrailVisual = {
 
 export type FlightSmoke = {
 	Color: ColorSequence,
-	Rate: number,
+	Rate: number, -- bola terbang ±130 stud/dtk: di bawah ±40 jejaknya tampak seperti titik-titik
 	SizeStart: number,
 	SizeEnd: number,
 	SpeedMin: number,
@@ -113,11 +113,14 @@ export type Profile = {
 		Flash: MuzzleFlash,
 		Smoke: MuzzleSmoke,
 		Sparks: MuzzleSparks,
+		Mist: MuzzleSmoke?, -- lapisan kedua khas set (mis. kabut laut) di tepi asap
+		Drops: MuzzleSparks?, -- percikan kedua khas set (mis. tetes air)
 		Ring: PressureRing?,
 	},
 	Ball: BallVisual,
 	Trail: TrailVisual,
 	FlightSmoke: FlightSmoke,
+	FlightMist: FlightSmoke?,
 	FlightSparks: FlightSparks?,
 }
 
@@ -158,7 +161,7 @@ local Default: Profile = {
 			LightEmission = 0.45,
 		},
 		Smoke = {
-			Color = ColorSequence.new(Color3.fromRGB(195, 192, 186), Color3.fromRGB(98, 98, 102)),
+			Color = ColorSequence.new(Color3.fromRGB(164, 160, 152), Color3.fromRGB(98, 98, 102)),
 			Count = 10,
 			SizeStart = 1.8,
 			SizeEnd = 5.2,
@@ -194,7 +197,7 @@ local Default: Profile = {
 	},
 	Trail = {
 		Color = ColorSequence.new(Color3.fromRGB(212, 212, 216), Color3.fromRGB(130, 130, 136)),
-		Transparency = NumberSequence.new(0.55, 1),
+		Transparency = NumberSequence.new(0.8, 1),
 		WidthScale = DEFAULT_TRAIL_WIDTH,
 		Lifetime = 0.3,
 		AttachmentRatio = 0.48,
@@ -203,9 +206,9 @@ local Default: Profile = {
 	},
 	FlightSmoke = {
 		Color = ColorSequence.new(Color3.fromRGB(190, 190, 194), Color3.fromRGB(115, 115, 120)),
-		Rate = 14,
-		SizeStart = 0.9,
-		SizeEnd = 2.1,
+		Rate = 45,
+		SizeStart = 1.3,
+		SizeEnd = 2.8,
 		SpeedMin = 0.8,
 		SpeedMax = 2.2,
 		LifeMin = 0.32,
@@ -274,7 +277,7 @@ local IronboundCannon: Profile = {
 	},
 	Trail = {
 		Color = ColorSequence.new(Color3.fromRGB(162, 156, 150), Color3.fromRGB(92, 90, 92)),
-		Transparency = NumberSequence.new(0.48, 1),
+		Transparency = NumberSequence.new(0.8, 1),
 		WidthScale = DEFAULT_TRAIL_WIDTH,
 		Lifetime = 0.34,
 		AttachmentRatio = 0.5,
@@ -283,9 +286,9 @@ local IronboundCannon: Profile = {
 	},
 	FlightSmoke = {
 		Color = ColorSequence.new(Color3.fromRGB(154, 148, 142), Color3.fromRGB(82, 82, 86)),
-		Rate = 18,
-		SizeStart = 1.05,
-		SizeEnd = 2.4,
+		Rate = 60,
+		SizeStart = 1.5,
+		SizeEnd = 3.3,
 		SpeedMin = 0.8,
 		SpeedMax = 2.4,
 		LifeMin = 0.36,
@@ -375,7 +378,7 @@ local NavalBrassCannon: Profile = {
 	},
 	Trail = {
 		Color = ColorSequence.new(Color3.fromRGB(214, 208, 198), Color3.fromRGB(132, 130, 132)),
-		Transparency = NumberSequence.new(0.46, 1),
+		Transparency = NumberSequence.new(0.8, 1),
 		WidthScale = DEFAULT_TRAIL_WIDTH,
 		Lifetime = 0.34,
 		AttachmentRatio = 0.48,
@@ -384,9 +387,9 @@ local NavalBrassCannon: Profile = {
 	},
 	FlightSmoke = {
 		Color = ColorSequence.new(Color3.fromRGB(206, 202, 196), Color3.fromRGB(122, 122, 126)),
-		Rate = 16,
-		SizeStart = 0.9,
-		SizeEnd = 2.1,
+		Rate = 52,
+		SizeStart = 1.3,
+		SizeEnd = 2.8,
 		SpeedMin = 0.8,
 		SpeedMax = 2.0,
 		LifeMin = 0.32,
@@ -476,7 +479,7 @@ local GildedCannon: Profile = {
 	},
 	Trail = {
 		Color = ColorSequence.new(Color3.fromRGB(238, 224, 186), Color3.fromRGB(142, 136, 128)),
-		Transparency = NumberSequence.new(0.44, 1),
+		Transparency = NumberSequence.new(0.8, 1),
 		WidthScale = DEFAULT_TRAIL_WIDTH,
 		Lifetime = 0.36,
 		AttachmentRatio = 0.48,
@@ -485,9 +488,9 @@ local GildedCannon: Profile = {
 	},
 	FlightSmoke = {
 		Color = ColorSequence.new(Color3.fromRGB(216, 210, 200), Color3.fromRGB(124, 124, 128)),
-		Rate = 16,
-		SizeStart = 0.85,
-		SizeEnd = 2.0,
+		Rate = 52,
+		SizeStart = 1.2,
+		SizeEnd = 2.7,
 		SpeedMin = 0.8,
 		SpeedMax = 2.0,
 		LifeMin = 0.3,
@@ -510,7 +513,139 @@ local GildedCannon: Profile = {
 	},
 }
 
+-- Tingkat I (Marlin): letusan mesiu singkat + kabut laut pucat di tepi asap; jejak asap tipis, kabut halus, & tetes air.
+local MarlinCannon: Profile = {
+	Muzzle = {
+		Light = {
+			Level = 3,
+			Color = Color3.fromRGB(255, 200, 128),
+			Duration = 0.14,
+			ForwardOffset = 1.4,
+		},
+		Flash = {
+			Color = ColorSequence.new(Color3.fromRGB(255, 236, 186), Color3.fromRGB(228, 134, 56)),
+			Count = 10,
+			SizeStart = 2.2,
+			SizeEnd = 3.8,
+			SpeedMin = 14,
+			SpeedMax = 26,
+			LifeMin = 0.09,
+			LifeMax = 0.15,
+			Spread = 18,
+			LightEmission = 0.7,
+		},
+		Smoke = {
+			Color = ColorSequence.new(Color3.fromRGB(166, 156, 144), Color3.fromRGB(102, 103, 108)),
+			Count = 9,
+			SizeStart = 1.8,
+			SizeEnd = 5,
+			SpeedMin = 6,
+			SpeedMax = 14,
+			LifeMin = 0.6,
+			LifeMax = 1.05,
+			Spread = 24,
+			Drag = 2.8,
+			TransparencyStart = 0.34,
+		},
+		Sparks = {
+			Color = ColorSequence.new(Color3.fromRGB(255, 214, 138), Color3.fromRGB(204, 106, 42)),
+			Count = 8,
+			SizeStart = 0.3,
+			SizeEnd = 0.06,
+			SpeedMin = 24,
+			SpeedMax = 46,
+			LifeMin = 0.15,
+			LifeMax = 0.28,
+			Spread = 20,
+			Squash = 1.3,
+			Gravity = -30,
+			LightEmission = 0.35,
+		},
+		Mist = {
+			Color = ColorSequence.new(Color3.fromRGB(222, 236, 242), Color3.fromRGB(176, 204, 218)),
+			Count = 9,
+			SizeStart = 1.3,
+			SizeEnd = 4.8,
+			SpeedMin = 10,
+			SpeedMax = 20,
+			LifeMin = 0.7,
+			LifeMax = 1.25,
+			Spread = 50,
+			Drag = 3,
+			TransparencyStart = 0.5,
+		},
+		Drops = {
+			Color = ColorSequence.new(Color3.fromRGB(232, 244, 250), Color3.fromRGB(168, 206, 224)),
+			Count = 14,
+			SizeStart = 0.32,
+			SizeEnd = 0.1,
+			SpeedMin = 16,
+			SpeedMax = 34,
+			LifeMin = 0.3,
+			LifeMax = 0.55,
+			Spread = 40,
+			Squash = 1.2,
+			Gravity = -60,
+			LightEmission = 0.05,
+		},
+		Ring = nil,
+	},
+	Ball = {
+		Model = "MarlinCannon",
+		FallbackColor = Color3.fromRGB(43, 65, 82),
+		FallbackMaterial = Enum.Material.Metal,
+		SpinSpeed = 7,
+	},
+	Trail = {
+		Color = ColorSequence.new(Color3.fromRGB(218, 226, 230), Color3.fromRGB(150, 166, 176)),
+		Transparency = NumberSequence.new(0.82, 1),
+		WidthScale = DEFAULT_TRAIL_WIDTH,
+		Lifetime = 0.24,
+		AttachmentRatio = 0.46,
+		LightEmission = 0,
+		LightInfluence = 1,
+	},
+	FlightSmoke = {
+		Color = ColorSequence.new(Color3.fromRGB(186, 184, 182), Color3.fromRGB(130, 134, 138)),
+		Rate = 55,
+		SizeStart = 1.3,
+		SizeEnd = 2.8,
+		SpeedMin = 0.6,
+		SpeedMax = 1.8,
+		LifeMin = 0.32,
+		LifeMax = 0.55,
+		TransparencyStart = 0.5,
+		Drag = 2,
+	},
+	FlightMist = {
+		Color = ColorSequence.new(Color3.fromRGB(224, 238, 244), Color3.fromRGB(182, 208, 222)),
+		Rate = 38,
+		SizeStart = 1.2,
+		SizeEnd = 3.4,
+		SpeedMin = 1.2,
+		SpeedMax = 3,
+		LifeMin = 0.4,
+		LifeMax = 0.7,
+		TransparencyStart = 0.62,
+		Drag = 1.8,
+	},
+	FlightSparks = {
+		Color = ColorSequence.new(Color3.fromRGB(232, 244, 250), Color3.fromRGB(166, 204, 222)),
+		Rate = 40,
+		SizeStart = 0.32,
+		SizeEnd = 0.1,
+		SpeedMin = 2,
+		SpeedMax = 6,
+		LifeMin = 0.3,
+		LifeMax = 0.5,
+		Squash = 1.1,
+		Gravity = -40,
+		LightEmission = 0.05,
+	},
+}
+
 return {
+	SmokeSpin = 40, -- derajat/dtk putaran acak gumpalan asap & kabut
 	GraceTime = 0.75, -- dtk setelah MaxFlightTime sebelum bola dibuang bila event hit hilang
 	MuzzleCleanupPad = 0.35, -- dtk tambahan setelah partikel moncong terlama selesai
 
@@ -564,5 +699,6 @@ return {
 		IronboundCannon = IronboundCannon,
 		NavalBrassCannon = NavalBrassCannon,
 		GildedCannon = GildedCannon,
+		MarlinCannon = MarlinCannon,
 	} :: { [string]: Profile },
 }

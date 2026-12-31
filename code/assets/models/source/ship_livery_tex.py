@@ -1,0 +1,28 @@
+# Tekstur cat Livery: Hull_<set>_{Color,Normal,Roughness} = ShipWood yang diwarnai ulang (vault Ref_Ship_Livery).
+# 8 baris: 0 kayu polos, 1 lambung bawah, 2 lambung atas & kabin, 3 geladak, 4 pita, 5-6 lis, 7 bawah air. Pembagian muka ke baris: ship_livery.py repaint().
+#   python ship_livery_tex.py <folder hasil> <folder textures_ship>
+import sys
+import numpy as np
+from PIL import Image
+OUT, SRC = sys.argv[1:3]
+WOOD, DECK, T1, T2 = '966A45', 'B58D61', '5E402D', '563A29'
+# (warna, serat 0..1, cat?)
+SETS = dict(
+    ironbound=[(WOOD, .75, 0), ('7A5638', .8, 0), ('8A6140', .75, 0), (DECK, .75, 0), ('56626A', .5, 1), ('4A3426', .75, 0), ('423024', .75, 0), ('38302A', .6, 0)],
+    navalbrass=[(WOOD, .75, 0), ('3A3B3A', .5, 1), ('3A3B3A', .5, 1), (DECK, .75, 0), ('C9AC72', .45, 1), ('4B3325', .75, 0), ('432D21', .75, 0), ('7C5138', .45, 0)],
+    gilded=[('75503A', .75, 0), ('33455F', .5, 1), ('2A3A53', .5, 1), ('A67C54', .75, 0), ('223047', .5, 1), ('43261A', .75, 0), ('3B2117', .75, 0), ('2B211D', .6, 0)],
+)
+src = np.asarray(Image.open(f'{SRC}/ShipWood_Color.png').convert('RGB'), float); N = src.shape[1]; H = src.shape[0] // 8; rng = np.random.default_rng(5)
+def noise(sx, sy):
+    f = np.fft.fft2(rng.standard_normal((H, N))); y = np.fft.fftfreq(H)[:, None]; x = np.fft.fftfreq(N)[None]
+    a = np.real(np.fft.ifft2(f * np.exp(-2 * np.pi ** 2 * ((x * sx) ** 2 + (y * sy) ** 2)))); return np.clip(a / (a.std() * 2.5), -1, 1)
+rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], float); e = np.minimum(np.arange(H), np.arange(H)[::-1])[:, None]; SEAM = np.where(e < 4, .5, np.where(e < 7, .8, 1))[..., None]
+for name, rows in SETS.items():
+    out = []
+    for i, (c, g, paint) in enumerate(rows):
+        lum = src[H * i:][:H].mean(2); core = lum[8:-8].mean(); a = rgb(c) * (1 + (np.clip(lum / core, .55, 1.4) - 1) * g)[..., None]
+        if paint:   # cat pudar: awan halus, aus di tepi papan sampai kayunya sedikit terlihat
+            wear = np.clip((noise(38, 5) * .8 + np.exp(-(e - 7) / 7.) * 1.0 - .62) * 2.2, 0, 1) * .5; a *= (1 + noise(60, 26) * .05)[..., None]; a = a * (1 - wear[..., None]) + rgb('8A6446') * wear[..., None]
+        out.append(a * SEAM)
+    Image.fromarray(np.clip(np.concatenate(out), 0, 255).round().astype('uint8')).save(f'{OUT}/Hull_{name}_Color.png')
+    for n in ('Normal', 'Roughness'): Image.open(f'{SRC}/ShipWood_{n}.png').save(f'{OUT}/Hull_{name}_{n}.png')

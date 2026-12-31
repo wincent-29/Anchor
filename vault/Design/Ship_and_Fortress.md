@@ -50,6 +50,14 @@
 - **Air di bilge = HP kapal yang hilang *(AI)*:** HP penuh = kering, HP habis = penuh lalu tenggelam. Tidak ada angka atau bar baru; kecepatan bocor tetap `LeakPerLevel`.
 - **Lubang ada di dinding bilge *(AI)*** dan ditambal dari dalam (`E`, biaya Wood sama). Air memperlambat jalan, tidak membuat berenang. Kru AI ikut turun menambal.
 
+### 1.4 Livery: Cat, Motif, & Ornamen Lambung (keputusan user 2026-12-31, belum ada di game)
+- **Murni tampilan, tanpa buff.** Slot sendiri, terpisah dari Hull.
+- **Tidak dijual.** Terbuka setelah pemain **mengoleksi semua komponen satu set yang sama**: Helm, Sail, Figurehead, & Cannon. **Hull tidak termasuk set**, karena Hull hanya layout kapal.
+- **Set Bridging cukup 3 komponen** (Sail, Cannon, Helm), karena tidak punya Figurehead *(AI)*.
+- *(AI)* Syaratnya **dimiliki**, tidak harus terpasang; Cannon cukup satu pembelian. Sekali terbuka = permanen, bisa dipakai di semua Hull dan dicampur dengan set lain.
+- *(AI)* Toko menampilkan kemajuan set (`3 / 4`) beserta pratinjau Livery-nya, dan saat lengkap muncul `Livery Unlocked`.
+- Tampilan & cara membuat: [[Ref_Ship_Livery]].
+
 ## 2. Sistem Repair Kapal (Bagian Hull Dinamis & 5 Tingkat Lubang Air)
 - **Representasi HP & Bagian Hull Dinamis:** Karena **Hull** adalah inti & bentuk fisik kapal, **jumlah bagian hull bersifat dinamis** — semakin besar Hull, semakin banyak bagian hull-nya (contoh `StarterShip`: `6 bagian` × `150 HP`). **HP kapal wajib lebih besar daripada jumlah HP semua bagian** (keputusan user 2026-12-13), supaya ada cadangan untuk menampung damage air dari lubang. Angka awal `StarterShip`: HP kapal `1200`, jumlah bagian `900` *(AI)*.
 - **Distribusi Kerusakan (keputusan user 2026-12-13):** Tembakan meriam merusak **bagian hull yang benar-benar terkena tembakan** (bukan acak) dan memunculkan lubang air di bagian itu.

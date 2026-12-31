@@ -115,6 +115,16 @@
 - **Helm:** arah yang disukai user (satu ciri khas per roda) dilanjutkan; empat bentuk rev 1 dipakai di Ironshell, Ramhorn, Sea Eagle, & Stormcaller.
 - **Sketsa terkunci (dengan catatan tailor semi-realistis saat modelling):** [[Ref_Ship_Sets]] (enam sudut, ukuran, & warna tiap komponen, plus file Blender-nya). Angka bonus & harga masih usulan. **Belum dicek:** Figurehead di bawah tiang haluan Wavebreaker.
 
+### 5.2 Livery (keputusan user 2026-12-31)
+> Tampilan lambung tanpa buff, terbuka dengan mengoleksi satu set lengkap ([[Ship_and_Fortress]] 1.4). Satu Livery per set: 3 Bridging + 10 tematik. Sketsa: [[Ref_Ship_Livery]].
+
+| ID *(AI)* | Nama | Syarat | Status |
+| :--- | :--- | :--- | :--- |
+| `IronboundLivery` | Ironbound Livery | Reinforced Sail, Ironbound Cannon, Ironbound Wheel | `[ ] Sketsa`, menunggu penilaian user |
+| `NavalBrassLivery` | Naval Brass Livery | Naval Trim Sail, Naval Brass Cannon, Naval Brass Wheel | `[ ] Sketsa`, menunggu penilaian user |
+| `GildedLivery` | Gilded Livery | Gilded Sail, Gilded Cannon, Gilded Admiral Wheel | `[ ] Sketsa`, menunggu penilaian user |
+| *(10 set tematik)* | — | Sail, Cannon, Helm, & Figurehead set itu | `[ ] Draft` |
+
 ## 6. Tools (Hotbar In-Game — Tidak Bisa Disimpan di Barrel Kapal)
 > Tier tool yang ditemukan mengikuti urutan pulau yang dikunjungi ([[Map_and_Exploration]] 4.2) dan bisa dinaikkan di Blacksmith ([[Systems_and_UX]] 1.1). Tool dari Starter Bundle diperlakukan sama dengan tool lain (hanya langsung didapat di spawn). **Tema tool bebas:** boleh fantasi sejak Mode Easy, tanpa `UnlockedLateGame` ([[Systems_and_UX]] 1.1). *(Paid Courier ditunda pasca-MVP.)*
 

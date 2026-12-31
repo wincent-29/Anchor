@@ -43,10 +43,22 @@
 - **Bonus +0,5 dari stat Sail yang terpasang**, jadi tiang bersamping = stat Sail × 1,5. Yang dikali hanya stat dari Sail, bukan kecepatan dasar kapal *(AI)*. Kapal bertiang banyak: kalikan tiap tiang dulu, baru dirata-rata *(AI)*.
 - **Angka *(AI)*:** `StarterSail` = +12 kn & +2 akselerasi, dipisah dari kapalnya (`Balancing/PlayerShip.Sails`). Kapal awal 48 + 12 = 60 kn; Wavebreaker 44 + 18 = 62 kn. Belum ada pemasangan Sail lain; usulan 10 Sail sudah memakai satuan ini ([[Ship_Components_and_Tools]] 3); bonus belok belum ada di kode.
 
-### 1.3 Kapal Berbilge (ditunda user 2026-12-31, untuk kapal berikutnya)
-- **Bilge yang bisa dimasuki (keputusan user 2026-12-30)**, lantainya di bawah garis air. Sudah terbukti jalan di greybox (`BilgeTestShip`, [[System_Notes]] "Palka / bilge").
-- **Bentuk *(AI)*:** lambung 54 × 20, dua tiang (belakang lebih pendek), geladak tengah lapang, geladak buritan naik ±3 stud bertangga kiri-kanan dengan kemudi di atasnya. Acuan: [[Ref_Ship_Raised_Quarterdeck]].
-- **Isi bilge *(AI)*:** barrel stok, lentera, tanpa jendela. Tangga lebar di tengah geladak.
+### 1.3 Kapal Ke-3 & Ke-4: Berdek Bawah (permintaan user 2027-01-01; sketsa menunggu penilaian user, belum bermodel)
+- **Dari user:** keduanya punya dek bawah, barrel di atas & di bawah, lebih panjang dari Wavebreaker, 4 pemain. Kapal ke-3 + 1 kru AI. Kapal ke-4 + 2 kru AI dan berkabin seperti Wavebreaker tapi lebih besar.
+
+| *(angka & isi AI)* | Kapal ke-3 | Kapal ke-4 |
+| :--- | :--- | :--- |
+| Lambung (panjang × lebar) | 65 × 25 | 79 × 31 |
+| Buritan | geladak naik 3,2 stud, kemudi di atasnya | kabin selebar lambung ±29 × 17 × 8, kemudi di atapnya |
+| Tangga ke atas | kiri & kanan | kiri & kanan |
+| Tiang | 2 (depan ber-side sail) | 2 (depan ber-side sail) |
+| Cannon | 6, semua di geladak | 8, semua di geladak |
+| Barrel | 2 atas + 2 bawah | 2 atas + 4 bawah |
+| Ruang dek bawah | 16 × 31, tinggi 8,9 | 20 × 41, tinggi 10,2 |
+
+- Nama, HP, kecepatan, & harga belum ditentukan. Sketsa: `sketches/Ship3_Sketch.png`, `Ship4_Sketch.png`, `Ship3_4_Lineup.png`; ukuran: `source/lowerdeck_ship_shape.py` (`HULL=3` / `4`).
+- **Dek bawah bisa dimasuki (keputusan user 2026-12-30)**, lantainya di bawah garis air sehingga tanpa jendela. Sudah terbukti jalan di greybox (`BilgeTestShip`, [[System_Notes]] "Palka / bilge"). Acuan bentuk: [[Ref_Ship_Raised_Quarterdeck]].
+- **Isi dek bawah *(AI)*:** barrel stok, lentera, rak peluru, satu tempat tidur gantung per kru AI. Tangga lebar di tengah geladak.
 - **Air di bilge = HP kapal yang hilang *(AI)*:** HP penuh = kering, HP habis = penuh lalu tenggelam. Tidak ada angka atau bar baru; kecepatan bocor tetap `LeakPerLevel`.
 - **Lubang ada di dinding bilge *(AI)*** dan ditambal dari dalam (`E`, biaya Wood sama). Air memperlambat jalan, tidak membuat berenang. Kru AI ikut turun menambal.
 

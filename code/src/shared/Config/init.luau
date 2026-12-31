@@ -16,6 +16,7 @@ return Freeze.deep({
 	Archetypes = require(script.ArchetypesConfig),
 	Beacon = require(script.BeaconConfig),
 	Camera = require(script.CameraConfig),
+	CannonVfx = require(script.CannonVfxConfig),
 	Classes = require(script.ClassesConfig),
 	Combat = require(script.CombatConfig),
 	Crew = require(script.CrewConfig),

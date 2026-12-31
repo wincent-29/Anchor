@@ -2,10 +2,11 @@
 -- aset "ShipSet_<set>" dimasukkan ke Workspace. Bukan skrip game. Bentuk: source/ship_set.py + ship_sets_*.py.
 -- Hasil: ServerStorage.Assets.ShipComponents.<Id>. Kontrak: World/ShipParts (Sail, Helm, Figurehead) & CannonFactory.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
 
-local SET = "marlin" -- ganti untuk set lain
+local SET = "marlin" -- ganti untuk set lain: "ironbound", "navalbrass", "gilded", "marlin"
 
 local FLIP = CFrame.Angles(0, math.pi, 0) -- mesh hasil impor terputar 180 derajat
 -- Badan yang menghalangi pemain & titik peluru: sama dengan StarterCannon (ShipCannon.luau).
@@ -14,9 +15,14 @@ local BASE_Z = -0.2
 local MUZZLE = CFrame.new(0, 2.3, -4.55)
 
 -- Asset = ID model; Centers = pusat mesh relatif titik asal komponennya (ShipSet_<set>.json).
+-- SailId / HelmId / CannonId / FigureheadId: isi nama kontrak ShipPartsConfig (nil = tidak ada slot itu, mis. Bridging tanpa Figurehead).
 local KITS = {
 	marlin = {
 		Name = "Marlin",
+		SailId = "MarlinSail",
+		HelmId = "MarlinWheel",
+		CannonId = "MarlinCannon",
+		FigureheadId = "MarlinFigurehead",
 		Asset = "109129664620468",
 		Centers = {
 			CannonBarrel_Paint = Vector3.new(0, 2.8662, -1.225),
@@ -32,6 +38,66 @@ local KITS = {
 			SailW_Paint = Vector3.new(0, 23.2666, 2.0752),
 			ScrollS_Paint = Vector3.new(0, -1.7827, 1.9759),
 			ScrollW_Paint = Vector3.new(0, -1.7837, 1.9748),
+		},
+	},
+	ironbound = {
+		Name = "Ironbound",
+		SailId = "ReinforcedSail",
+		HelmId = "IronboundHelm",
+		CannonId = "IronboundCannon",
+		Asset = "98099644752073",
+		Centers = {
+			Cannonball_Paint = Vector3.new(0, 0, 0),
+			CannonBarrel_Paint = Vector3.new(0, 2.3, -1.225),
+			CannonBase_Paint = Vector3.new(0, 1.345, -0.015),
+			HelmBase_Paint = Vector3.new(0, 1.7, 0.1),
+			HelmWheel_Paint = Vector3.new(0, 3.1, 0.66),
+			JibW_Jib = Vector3.new(-0.5102, 19.8, -19.3),
+			JibW_Paint = Vector3.new(0.003, 19.074, -16.3154),
+			SailS_Flag = Vector3.new(0, 14.6101, -2.2714),
+			SailS_Paint = Vector3.new(0, 15.3527, 1.6439),
+			SailW_Flag = Vector3.new(0, 22.3101, -2.9658),
+			SailW_Paint = Vector3.new(0, 23.2666, 2.0752),
+		},
+	},
+	navalbrass = {
+		Name = "NavalBrass",
+		SailId = "NavalSail",
+		HelmId = "NavalBrassHelm",
+		CannonId = "NavalBrassCannon",
+		Asset = "97999593431269",
+		Centers = {
+			Cannonball_Paint = Vector3.new(0, 0, 0),
+			CannonBarrel_Paint = Vector3.new(0, 2.3585, -1.225),
+			CannonBase_Paint = Vector3.new(0, 1.4, -0.015),
+			HelmBase_Paint = Vector3.new(0, 1.78, 0.1),
+			HelmWheel_Paint = Vector3.new(0, 3.1, 0.66),
+			JibW_Jib = Vector3.new(-0.5102, 19.8, -19.3),
+			JibW_Paint = Vector3.new(0.003, 19.074, -16.3154),
+			SailS_Flag = Vector3.new(0, 14.6101, -2.2714),
+			SailS_Paint = Vector3.new(0, 15.3527, 1.6439),
+			SailW_Flag = Vector3.new(0, 22.3101, -2.9658),
+			SailW_Paint = Vector3.new(0, 23.2666, 2.0752),
+		},
+	},
+	gilded = {
+		Name = "Gilded",
+		SailId = "GildedSail",
+		HelmId = "GildedHelm",
+		CannonId = "GildedCannon",
+		Asset = "138282767487366",
+		Centers = {
+			Cannonball_Paint = Vector3.new(0, 0, 0),
+			CannonBarrel_Paint = Vector3.new(0, 2.3585, -1.225),
+			CannonBase_Paint = Vector3.new(0, 1.4, -0.015),
+			HelmBase_Paint = Vector3.new(0, 1.78, 0.1),
+			HelmWheel_Paint = Vector3.new(0, 3.1, 0.66),
+			JibW_Jib = Vector3.new(-0.5102, 19.8, -19.3),
+			JibW_Paint = Vector3.new(0.003, 19.074, -16.3154),
+			SailS_Flag = Vector3.new(0, 14.6101, -2.2714),
+			SailS_Paint = Vector3.new(0, 15.8377, 1.6439),
+			SailW_Flag = Vector3.new(0, 22.3101, -2.9658),
+			SailW_Paint = Vector3.new(0, 23.8486, 2.0752),
 		},
 	},
 }
@@ -87,22 +153,24 @@ local function fresh(id: string, className: string): Instance
 end
 
 -- Komponen ber-Model per kapal: "<ShipId>" bila bentuknya mengikuti kapal, "Default" bila sama untuk semua.
-local sail = fresh(`{KIT.Name}Sail`, "Folder")
+local sail = fresh(KIT.SailId, "Folder")
 model("StarterShip", { "SailS" }, sail)
 model("Wavebreaker", { "SailW", "JibW" }, sail)
 sail.Parent = components
 
-local helm = fresh(`{KIT.Name}Wheel`, "Folder")
+local helm = fresh(KIT.HelmId, "Folder")
 model("Default", { "HelmBase", "HelmWheel" }, helm)
 helm.Parent = components
 
-local figurehead = fresh(`{KIT.Name}Figurehead`, "Folder")
-model("StarterShip", { "Figurehead", "ScrollS" }, figurehead)
-model("Wavebreaker", { "Figurehead", "ScrollW" }, figurehead)
-figurehead.Parent = components
+if KIT.FigureheadId then
+	local figurehead = fresh(KIT.FigureheadId, "Folder")
+	model("StarterShip", { "Figurehead", "ScrollS" }, figurehead)
+	model("Wavebreaker", { "Figurehead", "ScrollW" }, figurehead)
+	figurehead.Parent = components
+end
 
 -- Kontrak CannonService: PrimaryPart "Base" (arah -Z = laras), "Barrel" > Attachment "Muzzle". Pivot = lantai.
-local cannon = fresh(`{KIT.Name}Cannon`, "Model") :: Model
+local cannon = fresh(KIT.CannonId, "Model") :: Model
 local base = Instance.new("Part")
 base.Name = "Base"
 base.Size = BASE_SIZE
@@ -121,6 +189,29 @@ muzzle.Name = "Muzzle"
 muzzle.CFrame = barrel.CFrame:ToObjectSpace(MUZZLE)
 muzzle.Parent = barrel
 cannon.Parent = components
+
+-- Bola peluru khusus untuk CannonballController (ReplicatedStorage.Assets.Cannonballs.<CannonId>).
+if KIT.Centers.Cannonball_Paint then
+	local repAssets = ReplicatedStorage:FindFirstChild("Assets")
+	if not repAssets then
+		repAssets = Instance.new("Folder")
+		repAssets.Name = "Assets"
+		repAssets.Parent = ReplicatedStorage
+	end
+	local ballsFolder = repAssets:FindFirstChild("Cannonballs")
+	if not ballsFolder then
+		ballsFolder = Instance.new("Folder")
+		ballsFolder.Name = "Cannonballs"
+		ballsFolder.Parent = repAssets
+	end
+	local oldBall = ballsFolder:FindFirstChild(KIT.CannonId)
+	if oldBall then
+		oldBall:Destroy()
+	end
+	local ball = mesh("Cannonball_Paint", ballsFolder, KIT.CannonId)
+	ball.Anchored = true
+	ball.CastShadow = false
+end
 
 kit:Destroy()
 ChangeHistoryService:SetWaypoint(`Pasang ShipSet {SET}`)

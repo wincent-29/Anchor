@@ -4,7 +4,8 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ship_sets_kit import *
 import importlib
-ALL = ('sail', 'cannon', 'helm', 'figurehead'); want = [a for a in sys.argv if a in ALL] or ALL; EXPORT = 'EXPORT' in sys.argv; mods = {}
+ALL = ('sail', 'cannon', 'helm', 'figurehead'); OPT = ALL + ('cannonball',)
+want = [a for a in sys.argv if a in OPT] or ALL; EXPORT = 'EXPORT' in sys.argv; mods = {}
 for s in want: mods[s] = importlib.import_module(f'ship_sets_{s}'); mods[s].build(SET); bpy.context.view_layer.update()
 bad = 0
 for s in want:
@@ -15,5 +16,6 @@ for o in bpy.data.objects:
 if EXPORT:
     if bad: sys.exit('GAGAL: masih ada permukaan bertumpuk')
     export(f'ShipSet_{SET}')
+    import shutil; shutil.copy(f'{SCR}/ShipSet_{SET}.json', f'{OUT}/ShipSet_{SET}.json')
 if 'NOSHOT' not in sys.argv:
     for s in want: mods[s].preview(SET)

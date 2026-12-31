@@ -1,7 +1,7 @@
 --!strict
 -- CannonballService (server): simulasi peluru meriam (pemain & kapal musuh). Tidak ada Part di server; klien menggambar
 -- dari Remote "CombatEvent":
---   { Type = "Cannonball", Id, Origin, Velocity, Team }   saat ditembak
+--   { Type = "Cannonball", Id, Origin, Velocity, Team, CannonId? }   saat ditembak
 --   { Type = "CannonballHit", Id, Position, Surface }     saat berhenti ("Water" | "Ground" | "Ship" | "Enemy")
 -- Peluru hanya mengenai sasaran tim lawan (CombatService) dan daratan (Workspace.World.Landmasses, Part "Shoal" diabaikan).
 
@@ -28,6 +28,7 @@ export type Shot = {
 	Team: CombatService.Team,
 	Shooter: Player?,
 	ByCrewAi: boolean?, -- ditembakkan kru AI (musuh yang tenggelam tetap memberi Gold)
+	CannonId: string?, -- id meriam pemain untuk VFX klien (nil = bawaan)
 	OnImpact: ((position: Vector3, surface: string) -> ())?, -- dipanggil sekali saat peluru berhenti (quest)
 }
 
@@ -150,7 +151,14 @@ end
 function CannonballService:Fire(shot: Shot)
 	nextId += 1
 	balls[nextId] = { Id = nextId, Shot = shot, Elapsed = 0, Last = shot.Origin }
-	broadcast({ Type = "Cannonball", Id = nextId, Origin = shot.Origin, Velocity = shot.Velocity, Team = shot.Team })
+	broadcast({
+		Type = "Cannonball",
+		Id = nextId,
+		Origin = shot.Origin,
+		Velocity = shot.Velocity,
+		Team = shot.Team,
+		CannonId = shot.CannonId,
+	})
 end
 
 return CannonballService

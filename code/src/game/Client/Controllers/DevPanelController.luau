@@ -581,8 +581,11 @@ local function buildShip()
 	local parts = Config.ShipParts
 	for index = 1, #parts.SetOrder, 2 do
 		local buttons = {}
-		for _, setId in { parts.SetOrder[index], parts.SetOrder[index + 1] } do
-			table.insert(buttons, command(parts.Sets[setId].DisplayName, "ShipSet", setId))
+		for offset = 0, 1 do
+			local setId = parts.SetOrder[index + offset]
+			if setId then
+				table.insert(buttons, command(parts.Sets[setId].DisplayName, "ShipSet", setId))
+			end
 		end
 		row(buttons)
 	end

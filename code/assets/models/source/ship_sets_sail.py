@@ -4,8 +4,28 @@ from ship_sets_kit import *
 import starter_ship_shape as A_, wavebreaker_cabin_shape as W_
 CHECK = ('SailS', 'SailW', 'JibW'); FWD['sailW'] = FWD['jib'] = (0, 0, -1)
 LOOK = dict(   # yard = palang, tip = ujung & gelang, top = panji, hem = tepi bawah (49 angka potongan 0..1, None = utuh)
-    marlin=dict(yard='trim', tip='steel', top='white', hem=None))
-EXTRA = {}
+    marlin=dict(yard='trim', tip='steel', top='white', hem=None),
+    ironbound=dict(yard='oak', tip='iron_forged', top='cream', hem=None, pole='wood_dark', rope='rope'),
+    navalbrass=dict(yard='oak', tip='brass', top='cream', hem=None, pole='wood_dark', rope='rope'),
+    gilded=dict(yard='walnut_dark', tip='gold_plate', top='navy_deep', hem=None, pole='walnut_dark', rope='rope_dark'),
+)
+def _bridging_sail_extra(ring_col, center_col=None, spire_col=None):
+    def fn(k, s_):
+        f, y, z, r = (s_[q] for q in ('f', 'y', 'z', 'r')); w0 = s_['w'][0]
+        # Gelang penguat tambahan pada yardarm (terpisah bersih dari ikatan tali & gelang bawaan)
+        for s in (-1, 1):
+            b = .28 * f; spun(k, (s * w0 * .60 - b / 2, y, z), (1, 0, 0), [(r, 0), (r + .14, 0), (r + .14, b), (r, b)], ring_col, 8)
+        if center_col:
+            b = .80 * f; spun(k, (-b / 2, y, z), (1, 0, 0), [(r, 0), (r + .16, 0), (r + .16, b), (r, b)], center_col, 8)
+        if spire_col:
+            yt, _ = s_['top']; h = 3.2 * f
+            spun(k, (0, yt + h + .38 * f, 0), (0, 1, 0), [(.12 * f, 0), (.09 * f, .45 * f), (.02 * f, 1.05 * f), (0, 1.05 * f)], spire_col, 8)
+    return fn
+EXTRA = dict(
+    ironbound=_bridging_sail_extra('iron_dark', 'iron_forged'),
+    navalbrass=_bridging_sail_extra('bronze', 'brass'),
+    gilded=_bridging_sail_extra('gold_satin', 'gold_plate', 'gold_plate'),
+)
 def _ship(mod, z):   # titik kapal -> relatif SailSlot
     return lambda x, y, q: V((x, y - mod.DECK, q - z))
 sh = _ship(A_, A_.MAST); wh = _ship(W_, W_.MAST[0])
@@ -40,16 +60,16 @@ def fabric(k, g, P, F, U, t=.05):   # kain dua sisi dari titik P[kunci], muka F,
     for a, b in E:
         if (b, a) not in E:
             m = (P[b] - P[a]).cross(N[a]); k.face(g, [P[a] + N[a], P[b] + N[b], P[b] - N[b], P[a] - N[a]], [U[a], U[b], U[b], U[a]], m)
-def pennant(k, top, z, f, col, tip):   # selubung puncak tiang, tiang panji, bola, panji bercabang ke buritan
+def pennant(k, top, z, f, col, tip, pole='trim'):   # selubung puncak tiang, tiang panji, bola, panji bercabang ke buritan
     y, r = top; b = band(col); spun(k, (0, y, z), (0, 1, 0), [(r + .02, -.2), (r + .16, -.2), (r + .16, .12), (.22 * f, .26), (0, .26)], tip, 8)
-    h = 3.2 * f; spun(k, (0, y, z), (0, 1, 0), [(.16 * f, .1), (.13 * f, h)], 'trim', 6, True); knob(k, (0, y + h + .16 * f, z), .3 * f, tip)
+    h = 3.2 * f; spun(k, (0, y, z), (0, 1, 0), [(.16 * f, .1), (.13 * f, h)], pole, 6, True); knob(k, (0, y + h + .16 * f, z), .3 * f, tip)
     q = lambda x, a, c: V((x * f, y + h + (c - 30.8) * f, z + a * f)); P = dict(A=q(0, .1, 30.4), B=q(0, .1, 28.6), C=q(.2, 2.6, 29.1), G=q(.2, 2.6, 30.26), D=q(-.12, 5.2, 28.7), E=q(.05, 3.9, 29.5), F=q(-.12, 5.4, 30.1)); o = V((.06, 0, 0))
     for t in ('ABCG', 'GCE', 'CDE', 'GEF'):
         for d in (1, -1): k.face('Paint', [P[e] + o * d for e in t], [k.uv('Paint', P[e].z, .2 + .6 * (P[e].y - P['B'].y) / (1.8 * f), b) for e in t], o * d)
     ring = 'BCDEFGA'   # berlawanan arah jarum jam di bidang (z, y): sisi luar = (dy, -dz)
     for a, e in zip(ring, ring[1:] + ring[0]): k.facet([P[a] + o, P[e] + o, P[e] - o, P[a] - o], b, V((0, P[a].z - P[e].z, P[e].y - P[a].y)))
 def mainsail(kind, look):
-    s_ = SHIPS[kind]; f, y, z, r, e = (s_[q] for q in ('f', 'y', 'z', 'r', 'end')); w0, w1 = s_['w']; tip = look['tip']; hem = look['hem']; k = SK('Sail' + kind, 8)
+    s_ = SHIPS[kind]; f, y, z, r, e = (s_[q] for q in ('f', 'y', 'z', 'r', 'end')); w0, w1 = s_['w']; tip = look['tip']; hem = look['hem']; rope = look.get('rope', 'rope'); pole = look.get('pole', 'trim'); k = SK('Sail' + kind, 8)
     spun(k, (-e, y, z), (1, 0, 0), [(r, 0), (r, 2 * e)], look['yard'], 8, True)
     for s in (-1, 1):
         spun(k, (s * (e - .1), y, z), (s, 0, 0), [(0, 0), (r * 1.24, 0), (r * 1.43, .28 * f), (r * 1.19, .5 * f), (r * 1.48, .82 * f), (r * .3, 1.28 * f), (0, 1.28 * f)], tip)
@@ -63,24 +83,24 @@ def mainsail(kind, look):
     fabric(k, 'Flag', {q: a for q, (a, _) in G.items()}, [((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)) for i in range(nx) for j in range(ny)], {q: a for q, (_, a) in G.items()})
     o = .075 * f; at = lambda i, j: G[i, j][0] + V((-o if i == 0 else o if i == nx else 0, -o if j == ny and not hem else 0, 0))   # tali duduk di luar tepi kain, tidak menumpuk di atasnya
     edge = [at(0, j) for j in range(ny + 1)] + ([at(i, ny) for i in range(1, nx + 1)] if not hem else []); right = [at(nx, j) for j in range(ny, -1, -1)]
-    if hem: tube(k, edge, .08 * f); tube(k, right, .08 * f)
-    else: tube(k, edge + right[1:], .08 * f)
-    for i in range(6): x = w0 * (-.833 + i / 3); spun(k, (x - .09 * f, y, z), (1, 0, 0), [(r, 0), (r + .13, 0), (r + .13, .18 * f), (r, .18 * f)], 'rope', 8)   # ikatan kain di tengah tiap lajur
-    yt, rt = s_['top']; spun(k, (0, yt - .95, 0), (0, 1, 0), [(rt, 0), (rt + .24, 0), (rt + .24, .3), (rt, .3)], 'rope', 8)   # lilitan tali di tiang
-    for s in (-1, 1): tube(k, [(s * e * .96, y + r * .8, z), (s * (rt + .1), yt - .8, -.1)], .08 * f); c = G[nx if s > 0 else 0, ny][0]; tube(k, [c, s_['clew'](s)], .08 * f); knob(k, c, .17 * f, tip, 6)
-    pennant(k, s_['top'], 0, f, look['top'], tip); return k
+    if hem: tube(k, edge, .08 * f, rope); tube(k, right, .08 * f, rope)
+    else: tube(k, edge + right[1:], .08 * f, rope)
+    for i in range(6): x = w0 * (-.833 + i / 3); spun(k, (x - .09 * f, y, z), (1, 0, 0), [(r, 0), (r + .13, 0), (r + .13, .18 * f), (r, .18 * f)], rope, 8)   # ikatan kain di tengah tiap lajur
+    yt, rt = s_['top']; spun(k, (0, yt - .95, 0), (0, 1, 0), [(rt, 0), (rt + .24, 0), (rt + .24, .3), (rt, .3)], rope, 8)   # lilitan tali di tiang
+    for s in (-1, 1): tube(k, [(s * e * .96, y + r * .8, z), (s * (rt + .1), yt - .8, -.1)], .08 * f, rope); c = G[nx if s > 0 else 0, ny][0]; tube(k, [c, s_['clew'](s)], .08 * f, rope); knob(k, c, .17 * f, tip, 6)
+    pennant(k, s_['top'], 0, f, look['top'], tip, pole); return k
 def sidesail(look):
-    k = SK('JibW', 9); H, B, A = [wh(*p) for p in W_.JIB]; n = 14; P = {}; U = {}; F = []; lo = min(H.z, B.z, A.z); hi = max(H.z, B.z, A.z); y0 = min(B.y, A.y)
+    k = SK('JibW', 9); rope = look.get('rope', 'rope'); H, B, A = [wh(*p) for p in W_.JIB]; n = 14; P = {}; U = {}; F = []; lo = min(H.z, B.z, A.z); hi = max(H.z, B.z, A.z); y0 = min(B.y, A.y)
     for i in range(n + 1):
         for j in range(n + 1 - i): a, b = j / n, i / n; g = 1 - a - b; p = H * a + B * b + A * g; U[i, j] = ((p.z - lo) / (hi - lo), (p.y - y0) / (H.y - y0)); P[i, j] = p + V((-28 * a * b * g, 0, 0))
     for i in range(n):
         for j in range(n - i): F.append(((i, j), (i + 1, j), (i, j + 1))); F += [((i + 1, j), (i + 1, j + 1), (i, j + 1))] if i + j < n - 1 else []
     fabric(k, 'Jib', P, F, U, .06); m = (H + B + A) / 3
     def bolt(pts, w):   # tali tepi, digeser keluar sebesar jari-jarinya
-        d = pts[-1] - pts[0]; q = V((0, d.z, -d.y)).normalized(); q = q if q.dot(pts[0] - m) > 0 else -q; tube(k, [p + q * w * .95 for p in pts], w)
+        d = pts[-1] - pts[0]; q = V((0, d.z, -d.y)).normalized(); q = q if q.dot(pts[0] - m) > 0 else -q; tube(k, [p + q * w * .95 for p in pts], w, rope)
     bolt([H, B], .13); bolt([B, A], .1); bolt([A, H], .1)
-    MZ, MT = W_.MAST; tube(k, [H, wh(0, MT - 4.6, MZ - .4)], .1); tube(k, [B, B + V((0, -.55, -.6))], .13)
-    for s in (-1, 1): tube(k, [A, wh(*W_.skin(-15.6, W_.main(-15.6) + W_.RAIL - W_.WALL + .1, s, -.3))], .1)
+    MZ, MT = W_.MAST; tube(k, [H, wh(0, MT - 4.6, MZ - .4)], .1, rope); tube(k, [B, B + V((0, -.55, -.6))], .13, rope)
+    for s in (-1, 1): tube(k, [A, wh(*W_.skin(-15.6, W_.main(-15.6) + W_.RAIL - W_.WALL + .1, s, -.3))], .1, rope)
     for p in (H, B, A): knob(k, p, .24, look['tip'], 6)
     return k
 def build(name):

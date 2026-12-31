@@ -3,7 +3,7 @@
 -- tembakan & zona timing bar.
 -- Kontrak objek (dilas ke PrimaryPart Model induknya: Hull kapal atau alas di Fortress):
 --   Model "Cannon" (Tag "ShipCannon"; Attribute Index, UserId = pemakai/0, ReadyAt = time() server siap tembak,
---     MaxRange)
+--     MaxRange, CannonId = id meriam kapal pemain untuk VFX)
 --     Part "Base" (PrimaryPart, + ProximityPrompt "CannonPrompt"), Part "Barrel" > Attachment "Muzzle",
 --     Seat "CannonSeat" (tak terlihat, di belakang laras).
 -- Attribute tambahan: FreeAmmo = true (peluru gratis, meriam rebutan quest), Disabled = true (macet: tidak bisa dipakai).
@@ -185,7 +185,8 @@ local function buildAll()
 	local stats = ShipService:GetStats()
 	local cannonId = ShipService:GetCannonId()
 	for index, relative in stats.Cannons do
-		buildCannon(model, hull, cannonId, index, relative)
+		local cannon = buildCannon(model, hull, cannonId, index, relative)
+		cannon:SetAttribute("CannonId", cannonId)
 	end
 end
 
@@ -249,6 +250,7 @@ local function launch(cannon: Model, origin: Vector3, aimed: Vector3, multiplier
 	local stats = statsFor(cannon)
 	local reload = if shooter then NoCooldown.seconds(shooter, stats.Reload) else stats.Reload
 	cannon:SetAttribute("ReadyAt", time() + reload)
+	local cannonId = cannon:GetAttribute("CannonId")
 	CannonballService:Fire({
 		Origin = origin,
 		Velocity = Ballistics.solve(origin, aimed),
@@ -257,6 +259,7 @@ local function launch(cannon: Model, origin: Vector3, aimed: Vector3, multiplier
 		Team = "Crew",
 		Shooter = shooter,
 		ByCrewAi = shooter == nil,
+		CannonId = if type(cannonId) == "string" then cannonId else nil,
 	})
 end
 

@@ -43,7 +43,91 @@ def wheel_marlin(k):
     def fin(t):
         e = at(1, t) - HUB; u = V((-e.y, e.x, 0)); p = HUB + e * 1.74; blade(k, [p + u * .0 - e * .08, p + e * .55 + u * .15, p + e * .75 - u * .35, p - u * .5 - e * .08], 'blue')
     around(8, fin, .75)
-BASES = dict(marlin=base_marlin); WHEELS = dict(marlin=wheel_marlin)
+
+# ---------- BRIDGING: Ironbound, Naval Brass, Gilded
+def _helm_rivet(k, c, col, r=.048, h=.038, n=6):   # paku keling kubah rendah menghadap +Z (bebas z-fight)
+    c = V(c); b = band(col)
+    base = [c + V((math.cos(2 * math.pi * i / n) * r, math.sin(2 * math.pi * i / n) * r, -.01)) for i in range(n)]
+    tip = c + V((0, 0, h))
+    for i in range(n):
+        j = (i + 1) % n; k.facet([base[i], base[j], tip], b, (base[i] + base[j] + tip) / 3 - c)
+
+def _bridging_post(wood, cap_back, strap_m, top_m=None, gilded=False):
+    def fn():
+        k = post(wood, cap_back)
+        bs = band(strap_m)
+        # 3 sabuk penguat besi/baja pada tiap tiang (di bawah hub y <= 2.45, z <= 0.66 -> lega terhadap roda)
+        for s in (-1, 1):
+            for y in (.72, 1.58, 2.38):
+                k.box((s * .55, y, .1), (0, 1, 0), (0, 0, 1), .22, 1.12, .57, bs, P, ch=.03)
+        if top_m:
+            # Pelat kepala tiang kuningan/emas di puncak tiang (z = -0.46..0.55, mundur dari hub di z=0.66!)
+            k.box((0, 3.48, .045), (1, 0, 0), (0, 0, 1), 1.68, 1.01, .16, band(top_m), P, ch=.03)
+        if gilded:
+            # Lis emas di alas (y = 0.14..0.28, bebas koplanar dari lantai & atas alas)
+            k.box((0, .21, .1), (1, 0, 0), (0, 0, 1), 2.24, 2.04, .14, band('gold_plate'), P, ch=.03)
+        return k
+    return fn
+
+def _bridging_wheel(wood, outer_m, hub_m, clamp_m, riv_m, inner_m=None, ferr_m=None, grip_band_m=None, pommel_m=None):
+    def fn(k):
+        rim(k, 1.24, 1.56, .34, wood)
+        rim(k, 1.56, 1.73, .40, outer_m, ch=.04)
+        if inner_m:
+            rim(k, 1.08, 1.24, .40, inner_m, ch=.04)
+        # Pelat penjepit jari-jari berpaku keling di sisi depan pelek (tidak menonjol ke belakang agar lega dari tiang)
+        bc = band(clamp_m)
+        def clamp(t):
+            d = at(1, t) - HUB
+            k.box(at(1.40, t, .14), d, (0, 0, 1), .32, .28, .24, bc, P, ch=.02)
+            _helm_rivet(k, at(1.40, t, .28), riv_m, r=.05, h=.04)
+        around(N, clamp, ROT)
+        # Jari-jari (dengan ferrule kuningan/emas butt-joined bila ada)
+        if ferr_m:
+            bw, bf = band(wood), band(ferr_m)
+            def seg_spoke(t):
+                k.beam(at(.32, t), at(.58, t), .19, .19, bw, P, w=(0, 0, 1), ch=.03)
+                k.beam(at(.58, t), at(.72, t), .25, .25, bf, P, w=(0, 0, 1), ch=.03)
+                k.beam(at(.72, t), at(.92, t), .19, .19, bw, P, w=(0, 0, 1), ch=.03)
+                k.beam(at(.92, t), at(1.08, t), .25, .25, bf, P, w=(0, 0, 1), ch=.03)
+            around(N, seg_spoke, ROT)
+        else:
+            spokes(k, 1.24, wood)
+        # Gagang (dengan cincin emas & tutup ujung/pommel butt-joined bila ada)
+        if pommel_m:
+            bw, bp = band(wood), band(pommel_m)
+            def seg_grip(t):
+                d = at(1, t) - HUB
+                if grip_band_m:
+                    k.box(at(1.81, t), d, (0, 0, 1), .18, .23, .23, bw, P, ch=.03)
+                    k.box(at(1.96, t), d, (0, 0, 1), .12, .28, .28, band(grip_band_m), P, ch=.03)
+                    k.box(at(2.08, t), d, (0, 0, 1), .12, .25, .25, bw, P, ch=.03)
+                    k.box(at(2.20, t), d, (0, 0, 1), .12, .27, .27, bp, P, ch=.04)
+                else:
+                    k.box(at(1.93, t), d, (0, 0, 1), .42, .24, .24, bw, P, ch=.03, taper=1.10)
+                    k.box(at(2.20, t), d, (0, 0, 1), .12, .27, .27, bp, P, ch=.04)
+            around(N, seg_grip, ROT)
+        else:
+            grips(k, 1.73, 2.24, wood)
+        # Poros kubah tengah + 6 paku keling kubah rendah di tepi hub
+        hub(k, hub_m, r=.44)
+        for i in range(6):
+            a = 2 * math.pi * i / 6
+            _helm_rivet(k, at(.30, a, .26), riv_m, r=.042, h=.036)
+    return fn
+
+BASES = dict(
+    marlin=base_marlin,
+    ironbound=_bridging_post('wood_dark', 'iron_forged', 'iron_forged'),
+    navalbrass=_bridging_post('wood_dark', 'brass', 'iron_dark', 'brass'),
+    gilded=_bridging_post('walnut_dark', 'gold_plate', 'steel_dark', 'gold_plate', True),
+)
+WHEELS = dict(
+    marlin=wheel_marlin,
+    ironbound=_bridging_wheel('oak', 'iron_forged', 'iron_forged', 'iron_dark', 'iron_rivet'),
+    navalbrass=_bridging_wheel('oak', 'iron_dark', 'brass', 'iron_dark', 'bronze', 'brass', 'brass', None, 'brass'),
+    gilded=_bridging_wheel('mahogany', 'gold_plate', 'gold_plate', 'steel_dark', 'gold_plate', 'gold_satin', 'gold_plate', 'gold_satin', 'gold_plate'),
+)
 def build(name):
     BASES[name]().done(); k = SK('HelmWheel', 4); WHEELS[name](k); k.done()
 def clearance():   # roda diputar tiap 15 derajat: jarak ke lantai & potongan dengan alas (poros di dalam bantalan tidak dihitung)

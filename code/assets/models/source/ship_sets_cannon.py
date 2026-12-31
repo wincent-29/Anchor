@@ -2,7 +2,7 @@
 # Titik asal = tengah kereta di lantai, laras ke -z. Poros, trunnion, & mulut = StarterCannon (player_ship_kit.build_cannon), jadi Attachment Muzzle dipakai ulang.
 # Mesh: CannonBase_Paint (kereta) & CannonBarrel_Paint (laras + hiasannya). Dijalankan lewat ship_set.py.
 from ship_sets_kit import *
-CHECK = ('Cannon',); G = 'Paint'; TZ = -1.1; REAR = MUZZLE + 6.65   # trunnion & ujung belakang laras (z)
+CHECK = ('CannonBase', 'CannonBarrel'); G = 'Paint'; TZ = -1.1; REAR = MUZZLE + 6.65   # trunnion & ujung belakang laras (z)
 IN, CHK, PAN, ORN = .92, 1.32, 1.44, 1.56   # sisi x: dalam pipi, luar pipi, luar pelat, luar hiasan; antarlapisan >= .1
 CHEEK = [(1.95, .6), (1.95, 1.12), (1.25, 1.12), (1.25, 1.56), (.5, 1.56), (.5, 1.98), (-.28, 1.98), (-.54, 2.22), (-1.66, 2.22), (-1.88, 1.86), (-1.98, .6)]   # (z, y)
 WHEELS = ((-1.2, .7), (1.25, .62))
@@ -43,8 +43,14 @@ def tube(k, prof, b, n=20):   # benda putar berporos laras; serat cat memanjang 
             U = [k.uv(G, L0, wave(i), b), k.uv(G, L1, wave(i), b), k.uv(G, L1, wave(i + 1), b), k.uv(G, L0, wave(i + 1), b)]; q = [0, 1, 2] if r0 < 1e-5 else [0, 1, 3] if r1 < 1e-5 else [0, 1, 2, 3]; k.face(G, [P[j] for j in q], [U[j] for j in q], o)
 def radius(d): return .87 - (d - 1.12) * (.87 - .63) / (5.72 - 1.12)   # jari-jari badan laras di jarak d dari ujung belakang
 RINGS = ((1.2, .3), (2.45, .32), (4.38, .27))
-def barrel_(body, ring, muzzle, bore='black', glow=None):   # satu permukaan putar menerus; tiap ruas punya warna. glow = warna dasar lubang untuk set yang menyala
-    k = SK('CannonBarrel', 6); R = radius; runs = [(body, [(0, 0), (.2, 0), (.34, .1), (.36, .2), (.24, .4), (.26, .46), (.78, .54), (.96, .6), (1.0, .66), (1.0, 1.0), (.96, 1.05), (R(1.05), 1.05)])]; at = R(1.05), 1.05
+def barrel_(body, ring, muzzle, bore='black', glow=None, cascabel=None):   # satu permukaan putar menerus; tiap ruas punya warna. glow = warna dasar lubang untuk set yang menyala
+    k = SK('CannonBarrel', 6); R = radius
+    if cascabel:
+        runs = [(cascabel, [(0, 0), (.2, 0), (.34, .1), (.36, .2), (.24, .4), (.26, .46)]),
+                (body, [(.26, .46), (.78, .54), (.96, .6), (1.0, .66), (1.0, 1.0), (.96, 1.05), (R(1.05), 1.05)])]
+    else:
+        runs = [(body, [(0, 0), (.2, 0), (.34, .1), (.36, .2), (.24, .4), (.26, .46), (.78, .54), (.96, .6), (1.0, .66), (1.0, 1.0), (.96, 1.05), (R(1.05), 1.05)])]
+    at = R(1.05), 1.05
     for d, w in RINGS:
         a, b = R(d) + .1, R(d + w) + .1; runs += [(body, [at, (R(d), d)]), (ring, [(R(d), d), (a - .03, d), (a, d + .03), (b, d + w - .03), (b - .03, d + w), (R(d + w), d + w)])]; at = R(d + w), d + w
     runs += [(body, [at, (R(5.72), 5.72), (.70, 5.86), (.84, 6.17)]), (muzzle, [(.84, 6.17), (.90, 6.17), (.94, 6.21), (.94, 6.6), (.89, 6.65), (.64, 6.65), (.60, 6.6), (.60, 6.52)]), (bore, [(.60, 6.52), (.60, 5.3)]), (glow or bore, [(.60, 5.3), (0, 5.3)])]
@@ -58,7 +64,78 @@ def fin(k, pts, b, t=.2):   # sirip di punggung laras: titik (jarak dari ujung b
 def marlin_base(k):   # ombak dua puncak di pelat pipi
     for s in (-1, 1): panel(k, [(1.74, .84), (1.74, .98), (.82, 1.37), (.12, 1.02), (-.74, 1.74), (-1.68, 1.24), (-1.7, .84)], s * (PAN - .02), s * ORN, band('blue'), .04)
 def marlin_barrel(k): fin(k, [(1.66, .55), (1.4, 2.12), (2.3, 1.72), (3.1, 1.34), (4.1, .5)], 'steel')
-SETS = dict(marlin=dict(carriage=('navy', 'white', 'navy', 'steel'), barrel=('blue', 'steel', 'steel'), base_extra=marlin_base, barrel_extra=marlin_barrel))
+
+def _rivet(k, c, nrm, col, r=0.055, h=0.042, n=6):   # paku keling kubah rendah (muka miring -> ramping & bebas z-fight)
+    c = V(c); d = V(nrm).normalized()
+    u = d.cross(V((0, 0, 1)) if abs(d.z) < .9 else V((1, 0, 0))).normalized(); w = d.cross(u); b = band(col)
+    base = [c - d * .012 + (u * math.cos(2 * math.pi * i / n) + w * math.sin(2 * math.pi * i / n)) * r for i in range(n)]
+    tip = c + d * h
+    for i in range(n):
+        j = (i + 1) % n; k.facet([base[i], base[j], tip], b, (base[i] + base[j] + tip) / 3 - c)
+
+def _bridging_base(strap_m, riv_m, hi_m=None, gilded=False):
+    def fn(k):
+        bs = band(strap_m)
+        for s in (-1, 1):
+            # Ban besi melingkar pada ke-4 roda (di antara bevel roda, menonjol 0.11 radial -> bebas z-fight)
+            for z, r in WHEELS:
+                disc(k, [(r - .02, .10), (r + .11, .10), (r + .11, .32), (r - .02, .32)], 16, bs, s * 1.6, r, z, s)
+            # 3 sabuk vertikal besi tempa di pipi luar kereta + paku keling kubah rendah
+            for z, y0, y1 in ((-1.52, 1.50, 2.02), (-.35, .78, 1.84), (.42, .78, 1.42)):
+                k.box((s * (PAN + .045), (y0 + y1) / 2, z), (0, 1, 0), (0, 0, 1), y1 - y0, .20, .13, bs, G, ch=.02)
+                for yr in (y0 + .14, y1 - .14):
+                    _rivet(k, (s * (PAN + .11), yr, z), (s, 0, 0), riv_m, r=.055, h=.04)
+            if hi_m:
+                # Lis kuningan/emas di puncak topi trunnion
+                k.box((s * 1.2, 2.845, TZ), (0, 0, 1), (1, 0, 0), .96, .40, .13, band(hi_m), G, ch=.02)
+            if gilded:
+                # Bingkai garis emas di pipi kereta & cincin emas dalam pada roda
+                bg = band('gold_plate')
+                k.box((s * (PAN + .045), 1.08, .035), (0, 0, 1), (0, 1, 0), .50, .14, .13, bg, G, ch=.02)
+                for z, r in WHEELS:
+                    disc(k, [(.62 * r, .40), (.78 * r, .40), (.78 * r, .53), (.62 * r, .53)], 16, bg, s * 1.6, r, z, s)
+    return fn
+
+def _bridging_barrel(riv_m, hi_m=None, gilded=False):
+    def fn(k):
+        # Paku keling kubah rendah melingkar pada ke-3 gelang laras
+        for d, w in RINGS:
+            z = REAR - (d + w * .5); r_ring = radius(d + w * .5) + .1
+            for i in range(8):
+                a = 2 * math.pi * i / 8
+                nx, ny = math.cos(a), math.sin(a)
+                _rivet(k, (nx * r_ring, AXIS + ny * r_ring, z), (nx, ny, 0), riv_m, r=.052, h=.040)
+        if hi_m:
+            # Pisir bidik depan & belakang kuningan/emas yang ramping di atas laras
+            bh = band(hi_m)
+            k.box((0, AXIS + 1.00, REAR - 6.38), (0, 1, 0), (1, 0, 0), .18, .08, .12, bh, G, ch=.02, taper=.65)
+            k.box((0, AXIS + 1.04, REAR - .84), (0, 1, 0), (1, 0, 0), .15, .14, .11, bh, G, ch=.02, taper=.75)
+        if gilded:
+            # 6 garis ukiran emas halus berpunggung rendah (tanpa muka sejajar laras -> ramping & bebas z-fight)
+            bg = band('gold_satin')
+            for i in range(6):
+                a = 2 * math.pi * i / 6 + math.pi / 6
+                ca, sa = math.cos(a), math.sin(a)
+                nrm = V((ca, sa, 0)); side = V((-sa, ca, 0))
+                for d0, d1 in ((1.52, 2.43), (2.79, 4.36), (4.67, 5.70)):
+                    p0 = V((ca * radius(d0), AXIS + sa * radius(d0), REAR - d0))
+                    p1 = V((ca * radius(d1), AXIS + sa * radius(d1), REAR - d1))
+                    hw, hh = .034, .036
+                    L0, R0, T0 = p0 - nrm * .01 - side * hw, p0 - nrm * .01 + side * hw, p0 + nrm * hh
+                    L1, R1, T1 = p1 - nrm * .01 - side * hw, p1 - nrm * .01 + side * hw, p1 + nrm * hh
+                    k.facet([L0, L1, T1, T0], bg, nrm - side); k.facet([T0, T1, R1, R0], bg, nrm + side)
+                    k.facet([L0, T0, R0], bg, V((0, 0, 1))); k.facet([R1, T1, L1], bg, V((0, 0, -1)))
+    return fn
+
+SETS = dict(
+    marlin=dict(carriage=('navy', 'white', 'navy', 'steel'), barrel=('blue', 'steel', 'steel'), base_extra=marlin_base, barrel_extra=marlin_barrel),
+    ironbound=dict(carriage=('oak', 'wood_dark', 'wood_dark', 'iron_forged'), barrel=('iron_forged', 'iron_dark', 'iron_forged'),
+                   base_extra=_bridging_base('iron_forged', 'iron_rivet'), barrel_extra=_bridging_barrel('iron_rivet')),
+    navalbrass=dict(carriage=('oak', 'wood_dark', 'wood_dark', 'brass'), barrel=('iron_dark', 'brass', 'brass', 'black', None, 'brass'),
+                    base_extra=_bridging_base('iron_dark', 'bronze', 'brass'), barrel_extra=_bridging_barrel('bronze', 'brass')),
+    gilded=dict(carriage=('mahogany', 'walnut_dark', 'walnut_dark', 'gold_plate'), barrel=('steel_dark', 'gold_plate', 'gold_plate', 'black', None, 'gold_plate'),
+                base_extra=_bridging_base('steel_dark', 'gold_plate', 'gold_plate', True), barrel_extra=_bridging_barrel('gold_plate', 'gold_plate', True)),
+)
 def build(name):
     s = SETS[name]; k = carriage(*s['carriage']); s['base_extra'](k); k.done(); k = barrel_(*s['barrel']); s['barrel_extra'](k); k.done()
 def preview(name):

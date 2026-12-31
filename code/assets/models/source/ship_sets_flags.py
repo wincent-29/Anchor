@@ -91,3 +91,54 @@ f.disc(0, .20, .52, M); im = f.im; f.disc(.20, .30, .43, (72, 42, 134)); f.star(
 for r, y in ((0, -.52), (1, -.74)):
     for i in range(-3, 4): x = i * .32 + r * .16; f.stroke([(x - .17, y - .06), (x - .03, y + .09), (x + .08, y + .06), (x + .06, y - .01)], .075, .02, M, False)
 f.save('moon', .2)
+
+# ---------- TIER BRIDGING (Ironbound, Naval Brass, Gilded) — realistis, tanpa lambang kartun
+def _bridging_border(f, thick, col, inner=None, top_only=False):
+    f.rect(0, 1 - thick, 1, 1, col)
+    f.rect(0, 0, 1, thick * .75, col)
+    if not top_only:
+        f.rect(0, 0, thick * .65, 1, col); f.rect(1 - thick * .65, 0, 1, 1, col)
+    if inner:
+        t2 = thick * 1.45; w2 = .012
+        f.rect(thick * .65, 1 - t2 - w2, 1 - thick * .65, 1 - t2, inner)
+        f.rect(thick * .65, thick * .75 + .022, 1 - thick * .65, thick * .75 + .022 + w2, inner)
+        f.rect(thick * .65 + .022, thick * .75 + .022, thick * .65 + .022 + w2 * .85, 1 - t2, inner)
+        f.rect(1 - thick * .65 - .022 - w2 * .85, thick * .75 + .022, 1 - thick * .65 - .022, 1 - t2, inner)
+
+# Bridging I: Ironbound (kanvas krem hangat tebal + sabuk reefing tengah + jahitan rapi)
+f = Flag((216, 200, 172), (196, 178, 148))
+f.rect(0, .465, 1, .505, (176, 158, 130))   # sabuk reefing tengah
+f.rect(0, .462, 1, .468, (132, 116, 92)); f.rect(0, .502, 1, .508, (132, 116, 92))
+f.rect(0, .96, 1, 1, (174, 156, 128)); f.rect(0, 0, 1, .035, (174, 156, 128))
+for i in range(1, 6):
+    x = -1.0 + 2.0 * i / 6
+    f.disc(x, .03, .016, (108, 92, 70))   # simpul reefing
+f.save('ironbound', .45)
+j = Jib((216, 200, 172), (196, 178, 148))
+j.rect(0, .54, 1, .575, (176, 158, 130)); j.rect(0, .95, 1, 1, (174, 156, 128))
+j.save('jib_ironbound', .4)
+
+# Bridging II: Naval Brass (kanvas terang bersih + lis kuningan satin rapi + grommet atas)
+f = Flag((230, 222, 204), (214, 204, 184))
+f.rect(0, .475, 1, .498, (202, 192, 170))
+_bridging_border(f, .055, (178, 138, 64))
+f.rect(0, .942, 1, .948, (118, 88, 40)); f.rect(0, .040, 1, .045, (118, 88, 40))
+for i in range(7):
+    x = -.88 + 1.76 * i / 6
+    f.disc(x, 1.07, .016, (132, 98, 42))
+f.save('navalbrass', .30)
+j = Jib((230, 222, 204), (214, 204, 184))
+j.rect(0, .92, 1, 1, (178, 138, 64)); j.rect(0, .915, 1, .922, (118, 88, 40))
+j.save('jib_navalbrass', .28)
+
+# Bridging III: Gilded (kanvas navy gelap + lis emas ganda + jahitan benang emas halus)
+f = Flag((26, 42, 72), (18, 28, 50))
+_bridging_border(f, .058, (204, 158, 62), inner=(196, 150, 58))
+f.rect(0, .478, 1, .494, (36, 54, 88))
+f.rect(0, .484, 1, .488, (172, 132, 54))
+for i in range(1, 6):
+    x0 = i / 6 - .002; f.rect(x0, .06, x0 + .004, .91, (162, 124, 52))
+f.save('gilded', .18)
+j = Jib((26, 42, 72), (18, 28, 50))
+j.rect(0, .915, 1, 1, (204, 158, 62)); j.rect(0, .875, 1, .890, (196, 150, 58))
+j.save('jib_gilded', .18)

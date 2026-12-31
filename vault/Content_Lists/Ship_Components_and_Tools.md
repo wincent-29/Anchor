@@ -19,6 +19,9 @@
 | ID | Nama Helm | Fase Tema | Passive Buff Kapal (Base Stat) | Harga / Sumber | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `StarterHelm` *(AI)* | Starter Helm | Pirate | — (roda kayu polos) | Starter | `[x] Terpasang` |
+| `IronboundHelm` *(AI)* | Ironbound Wheel | Pirate (Bridging I) | HP kapal +3% *(AI)* | Murah — Bridging I | `[/]` Model terpasang di Main Game (tombol DEV); stat & harga belum |
+| `NavalBrassHelm` *(AI)* | Naval Brass Wheel | Pirate (Bridging II) | HP kapal +6%, Damage kandas −10% *(AI)* | Murah — Bridging II | `[/]` Model terpasang di Main Game (tombol DEV); stat & harga belum |
+| `GildedHelm` *(AI)* | Gilded Admiral Wheel | Pirate (Bridging III) | HP kapal +9%, Damage tabrakan −12% *(AI)* | Murah — Bridging III | `[/]` Model terpasang di Main Game (tombol DEV); stat & harga belum |
 | `MarlinWheel` *(AI)* | Marlin Wheel | Pirate | Damage kandas −25% *(AI)* | Tingkat I | `[/]` Model terpasang di Main Game (tombol DEV); stat & harga belum |
 | `IronshellWheel` *(AI)* | Ironshell Wheel | Pirate | Damage kebocoran −15% *(AI)* | Tingkat I | `[ ] Model` (sketsa disetujui) |
 | `RamhornWheel` *(AI)* | Ramhorn Wheel | Pirate | Damage tabrakan −25% *(AI)* | Tingkat I | `[ ] Model` (sketsa disetujui) |
@@ -36,6 +39,9 @@
 | ID | Nama Sail | Fase Tema | Dibanding Starter Sail di kapal awal | Angka di Config (`PlayerShip.Sails`) | Harga / Sumber | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `StarterSail` *(AI)* | Starter Sail | Pirate | — | +12 kn, +2 akselerasi *(AI)* | Starter | `[x] Terpasang` |
+| `ReinforcedSail` *(AI)* | Reinforced Sail | Pirate (Bridging I) | Laju +3% | +14 kn, +2,2 akselerasi *(AI)* | Murah — Bridging I | `[/]` Model terpasang di Main Game (tombol DEV); stat & harga belum |
+| `NavalSail` *(AI)* | Naval Trim Sail | Pirate (Bridging II) | Laju +5%, Belok +5% | +15 kn, +2,5 akselerasi *(AI)* | Murah — Bridging II | `[/]` Model terpasang di Main Game (tombol DEV); stat & harga belum |
+| `GildedSail` *(AI)* | Gilded Sail | Pirate (Bridging III) | Laju +7%, Belok +8% | +16 kn, +2,8 akselerasi *(AI)* | Murah — Bridging III | `[/]` Model terpasang di Main Game (tombol DEV); stat & harga belum |
 | `MarlinSail` *(AI)* | Marlin Sail | Pirate | Laju +8% | +17 kn, +2 akselerasi | Tingkat I | `[/]` Model terpasang di Main Game (tombol DEV); stat & harga belum |
 | `IronshellSail` *(AI)* | Ironshell Sail | Pirate | Belok +12% | +12 kn, +2 akselerasi | Tingkat I | `[ ] Model` (sketsa disetujui) |
 | `RamhornSail` *(AI)* | Ramhorn Sail | Pirate | Akselerasi +20% | +12 kn, +4 akselerasi | Tingkat I | `[ ] Model` (sketsa disetujui) |
@@ -51,6 +57,9 @@
 | ID | Nama Cannon | Fase Tema | Base Damage | Reload / Cooldown | Efek Khusus | Harga / Sumber | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `StarterCannon` *(AI)* | Starter Cannon | Pirate | 60 *(AI)* | 3 dtk *(AI)* | — | Starter | `[x] Terpasang` (rev 2, 2026-12-31) |
+| `IronboundCannon` *(AI)* | Ironbound Cannon | Pirate (Bridging I) | 60 × bonus | 3 dtk | Damage +4% *(AI)* | Murah — Bridging I | `[/]` Model & VFX terpasang di Main Game (tombol DEV); stat & harga belum |
+| `NavalBrassCannon` *(AI)* | Naval Brass Cannon | Pirate (Bridging II) | 60 × bonus | 3 dtk | Damage +7%, Jarak +5% *(AI)* | Murah — Bridging II | `[/]` Model & VFX terpasang di Main Game (tombol DEV); stat & harga belum |
+| `GildedCannon` *(AI)* | Gilded Cannon | Pirate (Bridging III) | 60 × bonus | 3 dtk | Damage +10%, Isi ulang 4% lebih cepat *(AI)* | Murah — Bridging III | `[/]` Model & VFX terpasang di Main Game (tombol DEV); stat & harga belum |
 | `MarlinCannon` *(AI)* | Marlin Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Isi ulang 8% lebih cepat | Tingkat I | `[/]` Model terpasang di Main Game (tombol DEV); stat & harga belum |
 | `IronshellCannon` *(AI)* | Ironshell Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +8% | Tingkat I | `[ ] Model` (sketsa disetujui) |
 | `RamhornCannon` *(AI)* | Ramhorn Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +14%, Jarak −10% | Tingkat I | `[ ] Model` (sketsa disetujui) |
@@ -76,8 +85,20 @@
 | `StormcallerFigurehead` *(AI)* | Stormcaller Figurehead | Fantasy | Cooldown skill −12% *(AI)* | Fantasi, `UnlockedLateGame` | `[ ] Model` (sketsa disetujui) |
 | `MoontideFigurehead` *(AI)* | Moontide Figurehead | Fantasy | Cooldown skill −8%, HP +8%, lari +5% *(AI)* | Fantasi, `UnlockedLateGame` | `[ ] Model` (sketsa disetujui) |
 
-### 5.1 Sepuluh Set Saat Rilis (sketsa disetujui user 2026-12-31)
-- **Minimal 10 per komponen (user):** 10 Sail, 10 Cannon, 10 Helm, 10 Figurehead = 40, di luar komponen awal. **Hull dipikirkan user sendiri.**
+### 5.0 Tier Bridging — Upgrade Awal Realistis (keputusan user 2026-12-31)
+> **Tujuan:** memberi rasa progres sejak awal game sebelum pemain masuk ke set tematik. **Harga dibuat murah** (pecahan dari harga Tingkat I, mis. ±0,2 / 0,4 / 0,7 sesi *(AI)*) sehingga pemain bebas memilih: naik bertahap lewat tier Bridging yang murah atau langsung menabung untuk membeli Set Tematik.
+> **Hanya 3 slot: Sail, Cannon, & Helm.** **Tanpa Figurehead**, karena Figurehead adalah konten midgame (mulai dari Set Tematik).
+> **Bentuk visual aditif & realistis** ([[World_Art_Rules]] 1.2, [[Ref_Ship_Bridging]]): setiap tingkat lebih mahal **menambahkan lapisan/detail nyata** di atas bentuk dasar Starter, tanpa ornamen binatang atau sihir.
+
+| Tingkat | Nama *(AI)* | Ciri Tambahan Realistis |
+| :--- | :--- | :--- |
+| Bridging I | **Ironbound / Reinforced** | Penguat gelang besi tempa & paku keling di laras/kereta meriam dan pelek kemudi; kain layar lebih tebal & jahitan rapi |
+| Bridging II | **Naval / Brass-Trimmed** | Tambahan lapisan & trim kuningan/perunggu di moncong meriam, poros/jari-jari kemudi, dan list kain layar |
+| Bridging III | **Gilded / Gold-Plated** | Tambahan *gold plating* & ukiran garis halus di laras meriam, pelat kereta, dan roda kemudi; kain layar gelap berlist emas |
+
+### 5.1 Sepuluh Set Tematik Saat Rilis (sketsa disetujui, wajib di-tailor semi-realistis saat modelling)
+- **Minimal 10 per komponen (user):** 10 Sail, 10 Cannon, 10 Helm, 10 Figurehead = 40, di luar komponen awal & Tier Bridging. **Hull dipikirkan user sendiri.**
+- **Gaya semi-realistis (revisi user 2026-12-31):** semua set tematik **tidak perlu di-sketch ulang**, tetapi saat tahap modelling (termasuk penyesuaian Marlin bila perlu) **wajib di-tailor menjadi semi-realistis** ala *Sea of Thieves* namun sedikit lebih realistis seperti *Arcane Odyssey* — tanpa proporsi kartun/mainan anak ([[World_Art_Rules]] 1.2).
 - **Bentuk dasar tiap slot sama (user):** upgrade = lebih keren, bukan bentuk baru yang abstrak. Yang naik: warna → lambang & hiasan → **aura di tingkat tinggi**. Acuan: [[Ref_Ship_Cosmetics]].
 - **Disusun sebagai set *(AI)*:** satu tema mengisi keempat slot, boleh dicampur.
 
@@ -89,10 +110,10 @@
 | Fantasi | Stormcaller, Moontide | + aura penuh: kilat atau bintang, cahaya di sekitar |
 
 - **Harga *(AI)*:** Tingkat I / II / III / Fantasi = hasil Pearl ±1 / 2 / 3 / 4 sesi per komponen. 32 komponen Pirate = ±60 sesi (±47 jam dengan timer rata-rata Easy–Hard), 8 Fantasi = ±32 sesi. Cannon dijual sepasang.
-- **Cannon wajib punya VFX tembakan sendiri (user 2026-12-31):** tiap set punya (1) semburan moncong, (2) jejak peluru, dan (3) bentuk peluru yang menarik & cocok dengan temanya. Meriam belum dianggap selesai tanpa ini, **termasuk Marlin** yang modelnya sudah terpasang. Hanya tampilan: ukuran kena, lintasan, & kecepatan peluru tetap sama untuk semua set. Sketsa: [[Ref_Cannon_VFX]].
+- **Cannon wajib punya VFX tembakan sendiri — realistis & tetap bola (revisi user 2026-12-31):** tiap set punya (1) semburan moncong, (2) jejak peluru, dan (3) **peluru tetap berbentuk bola meriam** (dilarang bentuk binatang/aneh; pembeda lewat bahan, ukiran/band, bara/pendar) dengan ledakan & trail yang tidak lebay ([[Combat_Feel_Rules]] 4.9). Meriam belum dianggap selesai tanpa ini, **termasuk Marlin** yang modelnya sudah terpasang. Hanya tampilan: ukuran kena, lintasan, & kecepatan peluru tetap sama untuk semua set. Sketsa revisi: [[Ref_Cannon_VFX]].
 - **Aura di game *(AI)*:** `ParticleEmitter` + `PointLight` redup, dimatikan dari jauh supaya ringan di HP.
 - **Helm:** arah yang disukai user (satu ciri khas per roda) dilanjutkan; empat bentuk rev 1 dipakai di Ironshell, Ramhorn, Sea Eagle, & Stormcaller.
-- **Sketsa terkunci, wajib dipakai saat modelling:** [[Ref_Ship_Sets]] (enam sudut, ukuran, & warna tiap komponen, plus file Blender-nya). Angka bonus & harga masih usulan. **Belum dicek:** Figurehead di bawah tiang haluan Wavebreaker.
+- **Sketsa terkunci (dengan catatan tailor semi-realistis saat modelling):** [[Ref_Ship_Sets]] (enam sudut, ukuran, & warna tiap komponen, plus file Blender-nya). Angka bonus & harga masih usulan. **Belum dicek:** Figurehead di bawah tiang haluan Wavebreaker.
 
 ## 6. Tools (Hotbar In-Game — Tidak Bisa Disimpan di Barrel Kapal)
 > Tier tool yang ditemukan mengikuti urutan pulau yang dikunjungi ([[Map_and_Exploration]] 4.2) dan bisa dinaikkan di Blacksmith ([[Systems_and_UX]] 1.1). Tool dari Starter Bundle diperlakukan sama dengan tool lain (hanya langsung didapat di spawn). **Tema tool bebas:** boleh fantasi sejak Mode Easy, tanpa `UnlockedLateGame` ([[Systems_and_UX]] 1.1). *(Paid Courier ditunda pasca-MVP.)*

@@ -103,6 +103,10 @@ function StorageService:Start()
 	local ship = ShipService:WaitForShip()
 	setupBarrels(ship)
 	stock:publish()
+	ShipService.Replaced:Connect(function()
+		setupBarrels(ShipService:WaitForShip())
+		stock:publish() -- jumlah slot mengikuti Hull
+	end)
 
 	ShipService.Sunk:Connect(function()
 		stock:clear()

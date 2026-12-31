@@ -11,6 +11,8 @@ local ShipService = require(script.Parent.Parent.Services.ShipService)
 
 local DeckConfig = Config.AICrew.Deck
 local CELL = DeckConfig.CellSize
+local FLOOR_SKIP = 0.05 -- studs
+local MIN_FLOOR_NORMAL = 0.7 -- lebih curam dari ini bukan lantai
 local INSIDE_MARGIN = 2.5 -- studs di luar petak terdekat yang masih dihitung di atas dek
 local INSIDE_BELOW, INSIDE_ABOVE = 2, 14
 
@@ -20,19 +22,31 @@ local Deck = {}
 
 local random = Random.new()
 local scannedHull: BasePart? = nil
-local cells: { [number]: { [number]: Cell } } = {}
+local cells: { [number]: { [number]: { Cell } } } = {} -- satu kolom bisa punya beberapa lantai (kabin & atapnya)
 local list: { Cell } = {}
 
-local function cellAt(x: number, z: number): Cell?
-	return cells[x] and cells[x][z]
+local function addCell(cell: Cell)
+	cells[cell.X] = cells[cell.X] or {}
+	local column = cells[cell.X][cell.Z] or {}
+	cells[cell.X][cell.Z] = column
+	table.insert(column, cell)
+end
+
+-- Petak di kolom ini yang bisa dicapai dengan satu langkah dari ketinggian `y`.
+local function cellAt(x: number, z: number, y: number): Cell?
+	for _, cell in cells[x] and cells[x][z] or {} do
+		if math.abs(cell.Point.Y - y) <= DeckConfig.MaxStep then
+			return cell
+		end
+	end
+	return nil
 end
 
 -- Petak tetangga yang bisa dilangkahi. Diagonal hanya bila kedua sisinya juga kosong (tidak memotong sudut).
 local function neighbours(cell: Cell): { Cell }
 	local result: { Cell } = {}
 	local function open(dx: number, dz: number): Cell?
-		local other = cellAt(cell.X + dx, cell.Z + dz)
-		return if other and math.abs(other.Point.Y - cell.Point.Y) <= DeckConfig.MaxStep then other else nil
+		return cellAt(cell.X + dx, cell.Z + dz, cell.Point.Y)
 	end
 	for dx = -1, 1 do
 		for dz = -1, 1 do
@@ -55,6 +69,16 @@ local function nearestIn(from: { Cell }, point: Vector3): Cell?
 		end
 	end
 	return best
+end
+
+-- Tangga (WedgePart) tidak menghalangi: kotak batasnya penuh, padahal bidangnya miring dan dipijak.
+local function isClear(parts: { BasePart }): boolean
+	for _, part in parts do
+		if not part:IsA("WedgePart") then
+			return false
+		end
+	end
+	return true
 end
 
 local function scan(ship: Model, hull: BasePart)
@@ -82,19 +106,29 @@ local function scan(ship: Model, hull: BasePart)
 	for x = -halfX, halfX do
 		for z = -halfZ, halfZ do
 			local top = Vector3.new(x * CELL, DeckConfig.RayTop, z * CELL)
+			local down = -hull.CFrame.UpVector
 			local origin = hull.CFrame:PointToWorldSpace(top)
-			local hit = Workspace:Raycast(origin, -hull.CFrame.UpVector * DeckConfig.RayLength, rayParams)
-			if hit and hit.Normal.Y > 0.7 then
+			local left = DeckConfig.RayLength
+			while left > 0 do
+				local hit = Workspace:Raycast(origin, down * left, rayParams)
+				if not hit then
+					break
+				end
+				-- Lanjut dari dalam benda yang kena: lantai berikutnya di bawahnya (geladak di bawah atap kabin).
+				left = if hit.Instance:IsA("WedgePart") then 0 else left - hit.Distance - FLOOR_SKIP -- kolong tangga: buntu
+				origin = hit.Position + down * FLOOR_SKIP
+				if hit.Normal.Y <= MIN_FLOOR_NORMAL then
+					continue
+				end
 				local point = hull.CFrame:PointToObjectSpace(hit.Position)
 				local box = hull.CFrame * CFrame.new(point + Vector3.new(0, body.Y / 2 + 0.6, 0))
-				if #Workspace:GetPartBoundsInBox(box, body, overlapParams) == 0 then
+				if isClear(Workspace:GetPartBoundsInBox(box, body, overlapParams)) then
 					local quiet = true
 					for _, seat in busy do
 						quiet = quiet and (seat - point).Magnitude > DeckConfig.KeepClear
 					end
 					local cell: Cell = { X = x, Z = z, Point = point, Quiet = quiet }
-					cells[x] = cells[x] or {}
-					cells[x][z] = cell
+					addCell(cell)
 					table.insert(found, cell)
 				end
 			end
@@ -124,8 +158,7 @@ local function scan(ship: Model, hull: BasePart)
 	end
 	table.clear(cells)
 	for _, cell in list do
-		cells[cell.X] = cells[cell.X] or {}
-		cells[cell.X][cell.Z] = cell
+		addCell(cell)
 	end
 	if #list == 0 then
 		warn("[CrewAi] Dek kapal tidak terbaca: tidak ada petak yang bisa dipijak")

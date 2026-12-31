@@ -190,6 +190,14 @@ end
 
 function CannonService:Start()
 	task.spawn(buildAll)
+	ShipService.Replaced:Connect(function(old: Model)
+		for _, cannon in CollectionService:GetTagged(TAG) do
+			if cannon:IsA("Model") and cannon:IsDescendantOf(old) then
+				CannonService:Vacate(cannon)
+			end
+		end
+		buildAll()
+	end)
 	Players.PlayerRemoving:Connect(function(player)
 		seatOfPlayer[player] = nil
 	end)

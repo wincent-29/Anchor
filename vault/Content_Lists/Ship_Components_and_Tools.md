@@ -12,7 +12,7 @@
 | ID | Nama Hull | Fase Tema | Total HP (Jumlah Bagian) | Max Player Slot | Slot Cannon | Slot Sail | Slot Barrel | Bonus AI Slot | Harga / Sumber | Status |
 | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- | :--- |
 | `StarterHull` | Starter Hull *(Tier 1 Flat-Deck — [[Ref_Ship_Beginner_Hull]])* | Pirate | `1200` *(AI)* (bagian `6×150`) | `4` *(sementara)* | `2` | `1` | `1` | TBD | Starter | `[x] Terpasang` |
-| `WavebreakerHull` *(AI, nama usulan)* | Wavebreaker Hull ([[Ship_and_Fortress]] 1.1, [[Ref_Ship_Raised_Quarterdeck]]) | Pirate | TBD | `3` | `4` | `1` + side sail | `2` *(AI)* | `0` | TBD | `[ ] Draft` (model selesai dirender, menunggu user) |
+| `WavebreakerHull` *(AI, nama usulan)* | Wavebreaker Hull ([[Ship_and_Fortress]] 1.1, [[Ref_Ship_Raised_Quarterdeck]]) | Pirate | `1600` *(AI)* (bagian `8×150`) | `3` | `4` | `1` + side sail | `2` *(AI)* | `0` | TBD | `[/]` Terpasang di Main Game (tombol DEV); belum bisa dibeli |
 | `TBD` | *(Contoh GDD: Orc Hull)* | Fantasy | TBD *(bagian lebih banyak)* | TBD | TBD | TBD | TBD | TBD | `UnlockedLateGame` | `[ ] Draft` |
 
 ## 2. Helm (Passive Buff untuk Kapal)
@@ -29,7 +29,7 @@
 
 | ID | Nama Sail | Fase Tema | Speed Bonus | Turn Modifier | Harga / Sumber | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `StarterSail` *(AI)* | Starter Sail | Pirate | — (kain putih polos) | — | Starter | `[x] Terpasang` |
+| `StarterSail` *(AI)* | Starter Sail | Pirate | +12 kn, +2 akselerasi *(AI)* | — | Starter | `[x] Terpasang` |
 | `LateenSail` *(AI)* | Lateen Sail | Pirate | −4% | +20% | Tingkat I | `[ ] Draft` (sketsa menunggu user) |
 | `BattenedSail` *(AI)* | Battened Sail | Pirate | 0; akselerasi & rem +35% | 0 | Tingkat II | `[ ] Draft` (sketsa menunggu user) |
 | `CloudchaserSail` *(AI)* | Cloudchaser Sail | Pirate | +12% | −10% | Tingkat III | `[ ] Draft` (sketsa menunggu user) |

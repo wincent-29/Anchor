@@ -287,8 +287,11 @@ function HullService:Init()
 	status.Parent = ReplicatedStorage
 end
 
-function HullService:Start()
+-- Bagian lambung, lubang, dan sasaran tembak mengikuti kapal sesi (juga setelah diganti).
+local function adoptShip()
 	ship, hull = ShipService:WaitForShip()
+	table.clear(holeParts) -- lubang lama ikut terhapus bersama kapalnya
+	recovering = false
 
 	local stats = ShipService:GetStats()
 	sections = stats.Sections
@@ -298,10 +301,6 @@ function HullService:Start()
 	end
 	parts = Compartments.new(centers, stats.SectionHealth, HullConfig.HoleLevels)
 
-	ShipService.Sunk:Connect(function()
-		HullService:RepairAll()
-		syncHealth()
-	end)
 	syncHealth()
 	lastDamageTime = os.clock() - HullConfig.Recovery.Delay
 
@@ -311,9 +310,22 @@ function HullService:Start()
 			return applyHit(hit.Position, amount)
 		end,
 	})
+	publishStatus()
+end
+
+function HullService:Start()
+	adoptShip()
+	ShipService.Replaced:Connect(function(old: Model)
+		CombatService:Unregister(old)
+		adoptShip()
+	end)
+	ShipService.Sunk:Connect(function()
+		HullService:RepairAll()
+		syncHealth()
+	end)
 
 	local last = os.clock()
-	while ship.Parent do
+	while true do
 		task.wait(HullConfig.TickInterval)
 		local now = os.clock()
 		Safe.call("Hull", tick, now - last)

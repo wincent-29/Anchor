@@ -36,6 +36,7 @@ local TEXT = {
 		NoCharacter = "No living character.",
 		NotDown = "You are not down.",
 		NoShip = "Ship is not available.",
+		SameShip = "Your crew is already using that ship.",
 		NoSea = "No open sea near that spot in an unlocked layer.",
 		NoIsland = "No island found.",
 		NoQuest = "Every quest on this island is finished. Press Restart Quest.",
@@ -570,6 +571,10 @@ local function buildShip()
 		command("Hole (small)", "HullDamage", 30),
 		command("Hole (big)", "HullDamage", 150),
 		command("Close Holes", "HullDamage", 0),
+	})
+	row({
+		command("Use Starter Ship", "ChangeShip", "StarterShip"),
+		command("Use Wavebreaker", "ChangeShip", "Wavebreaker"),
 	})
 	row({ command("Bilge Test Ship", "BilgeTestShip") })
 end

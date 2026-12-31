@@ -41,6 +41,7 @@ local BINDINGS: { [string]: { Enum.KeyCode } } = {
 	LeaveHelm = { Enum.KeyCode.Space, Enum.KeyCode.E, Enum.KeyCode.ButtonB },
 }
 
+local REPLACE_DELAY = 0.5 -- detik kapal lama masih ada, supaya sistem lain sempat memindahkan isinya
 local MOVE_TIMEOUT = 2 -- detik menunggu simulasi memindahkan kapal
 
 local ShipService = {}
@@ -49,6 +50,11 @@ ShipService.Critical = true
 local sunkEvent = Instance.new("BindableEvent")
 -- () kapal sesi tenggelam: kembali ke dermaga dengan HP penuh. Sistem lain mengosongkan stok, lubang, dan Treasure.
 ShipService.Sunk = sunkEvent.Event
+
+local replacedEvent = Instance.new("BindableEvent")
+-- (old: Model) kapal sesi diganti kapal lain (ChangeShip); GetSessionShip & GetStats sudah memberi kapal baru. `old`
+-- dihapus sesaat kemudian: pindahkan apa pun yang menempel padanya.
+ShipService.Replaced = replacedEvent.Event
 
 local helmTakenEvent = Instance.new("BindableEvent")
 -- (player) kemudi baru saja diduduki pemain.
@@ -268,13 +274,23 @@ local function launchShip(model: Model, shipId: string, dock: CFrame): Model
 	return model
 end
 
+local function statsOf(shipId: any): ShipsTypes.ShipStats
+	return ShipsConfig.Stats[if type(shipId) == "string" then shipId else ShipsConfig.DefaultShipId]
+		or ShipsConfig.Stats[ShipsConfig.DefaultShipId]
+end
+
+-- Titik sandar kapal ini di dermaga Fort.
+local function dockFor(shipId: any): CFrame
+	return WorldService:GetDockCFrame() * CFrame.new(statsOf(shipId).DockShift)
+end
+
 local function spawnShip(shipId: string): Model?
 	local template = AssetStore.find("Ships", shipId)
 	if not template then
 		warn(`[Ship] Template kapal tidak ditemukan: ServerStorage.Assets.Ships.{shipId}`)
 		return nil
 	end
-	return launchShip(template:Clone(), shipId, WorldService:GetDockCFrame())
+	return launchShip(template:Clone(), shipId, dockFor(shipId))
 end
 
 -- ===== Kru =====
@@ -416,9 +432,55 @@ end
 
 -- Stat kapal sesi (Config.Ships.Stats).
 function ShipService:GetStats(): ShipsTypes.ShipStats
-	local shipId = sessionShip and sessionShip:GetAttribute("ShipId")
-	return ShipsConfig.Stats[if type(shipId) == "string" then shipId else ShipsConfig.DefaultShipId]
-		or ShipsConfig.Stats[ShipsConfig.DefaultShipId]
+	return statsOf(sessionShip and sessionShip:GetAttribute("ShipId"))
+end
+
+-- Tempat kapal sesi bersandar di dermaga Fort.
+function ShipService:GetDockCFrame(): CFrame
+	return dockFor(sessionShip and sessionShip:GetAttribute("ShipId"))
+end
+
+-- Ganti kapal sesi: kapal baru menunggu di dermaga dengan HP penuh, dan yang sedang di kapal lama ikut pindah.
+-- false bila cetakannya tidak ada atau kapal itu sudah dipakai.
+function ShipService:ChangeShip(shipId: string): boolean
+	local old = sessionShip
+	local oldHull = old and old.PrimaryPart
+	if not old or not oldHull or old:GetAttribute("ShipId") == shipId or not ShipsConfig.Stats[shipId] then
+		return false
+	end
+	local aboard: { Player } = {}
+	for _, player in GameSessionService:GetMembers() do
+		local root = CharacterCheck.aliveRoot(player)
+		if root and ShipSimulation.isAboard(old, oldHull, root.Position) then
+			table.insert(aboard, player)
+		end
+	end
+	local new = spawnShip(shipId)
+	if not new then
+		return false
+	end
+	-- Keduanya bersandar di tempat yang sama: kapal lama berhenti bertabrakan supaya tidak mendorong yang baru.
+	CollectionService:RemoveTag(old, ShipSimulation.Tag)
+	for _, part in old:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.CanCollide = false
+		end
+	end
+	dismountHelm(old)
+	handledLeave[old], lastPush[old] = nil, nil
+	strandedTime = 0
+	sessionShip = new
+	replacedEvent:Fire(old)
+	task.wait(REPLACE_DELAY) -- pemain sudah berdiri dari kursi kemudi & meriam
+	for _, player in aboard do
+		ShipService:PlaceOnDeck(player)
+	end
+	local control = controlsFolder:FindFirstChild(old.Name)
+	old:Destroy()
+	if control then
+		control:Destroy()
+	end
+	return true
 end
 
 function ShipService:GetHealth(): (number, number)

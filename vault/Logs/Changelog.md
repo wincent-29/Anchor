@@ -5,12 +5,21 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-31 — Kapal Kedua (Wavebreaker) Terpasang di Main Game
+- **Tipe:** aset + kode + Config (baru: `generators/Wavebreaker.luau`, `Shared/Utils/CameraCollision`; diubah: `ShipService`, `HullService`, `CannonService`, `StorageService`, `CarryService`, `CrewAiService`, `ShipOrderService`, `CrewAi/Deck`, `DevService`, `CameraController`, `LobbyCameraController`, `ShipsConfig`, `Balancing/PlayerShip`, `AICrewConfig`).
+- **Permintaan user:** model kapal kedua cocok, pasang.
+- **Isi:** `F2` → `SHIP` → `Use Wavebreaker` / `Use Starter Ship` mengganti kapal kru (kapal baru di dermaga, HP penuh; pemain, kru AI, muatan, dan stok ikut pindah). Angka *(AI)*: HP 1600, 8 bagian × 150, 36 slot, belok 0,58.
+- **Side sail berlaku:** stat layar kini terpisah dari kapal (`PlayerShip.Sails`); Wavebreaker 44 + 12 × 1,5 = 62 kn, kapal awal tetap 60 kn.
+- **Ikut diperbaiki:** kamera Main Game menembus dinding kabin (Tag `CameraWall`); berjalan ke alas meriam membuat pemain tercebur lewat celah pagar (kedua kapal, Main Game); kru AI bisa naik ke geladak kemudi.
+- **Teruji di Play (PC, 1 pemain):** tangga, kabin, geladak kemudi, pagar, tangga tali, tembak meriam baru, kemudi, autopilot, kru AI menambal & mengemudi, ganti kapal bolak-balik. Lobby: kamera, 0 error.
+- **Belum:** penilaian user, HP, 2+ pemain, ganti kapal sambil ada Treasure di dek, Lobby (belum ada pembelian / pilihan kapal, modelnya belum dipasang di sana).
+
 ## 2026-12-31 — Meriam Level 1 Lebih Besar + Model Kapal Kedua
 - **Tipe:** aset + Config (baru: `source/player_ship_kit.py`, `ship_cannon.py`, `wavebreaker_ship.py`, `model_sheet.py`, `generators/ShipCannon.luau`; diubah: `starter_ship.py`, `generators/StarterShip.luau`, `ShipsConfig.Cannons`, `CombatConfig.Cannon.Build`, `ShopConfig`).
 - **Permintaan user:** meriam level 1 terlalu kecil, perbesar semuanya dan buat lebih realistis; lanjut render kapal kedua dengan meriam itu.
 - **Isi:** laras 4,75 → 6,65 stud (±1,4x), tebal 1,4 → 2 stud, bergelang & bermulut mengembang, kereta kayu bertangga 4 roda. Terpasang di kapal awal (kedua place), Fortress, meriam Pinewatch Fort, dan kapal sekutu (semuanya memakai `StarterCannon`). Damage & jarak tidak berubah. Meriam kapal musuh tidak ikut (model sendiri).
-- **Kapal kedua:** `WavebreakerKit` (17.175 tris, 0 permukaan bertumpuk), render `sketches/Wavebreaker_1_Model.png`. Belum diunggah atau dipasang.
-- **Teruji:** Lobby di Play (meriam tepat di bukaan pagar, 0 error). Main Game **belum dites di Play** (Studio sedang dipakai saat pemasangan): duduk, tembak, dan lewat di antara dua meriam.
+- **Kapal kedua:** `WavebreakerKit` (17.175 tris, 0 permukaan bertumpuk), render `sketches/Wavebreaker_1_Model.png`. Dipasang: lihat entri di atas.
+- **Teruji:** Lobby di Play (meriam tepat di bukaan pagar, 0 error). Main Game dites bersama kapal kedua.
 - **Belum:** penilaian user atas meriam & kapal kedua, HP, 2+ pemain.
 
 ## 2026-12-31 — Tangga Tali Jadi Tombol + Sketsa Kapal Kedua Rev 2
@@ -34,9 +43,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Teruji di Play (PC, 1 pemain):** di dek (diam & melaju 14 stud/dtk, selisih bayangan dan peti < 0,02 stud), di darat, di atas laut (merah), duduk & tumbang di dekat peti lain, Beacon Gem. Kapal awal muat ±15 peti (hitungan, bukan ditata satu per satu).
 - **Belum:** penilaian user, HP & gamepad, 2+ pemain, palka / bilge. Di tepi undakan buritan bayangan bisa meloncat antara dua tinggi lantai.
 
-## 2026-12-31 — Tenda Blacksmith & Shipwright di Pojok Miring Fortress
-- **Tipe:** aset + Config (baru: `source/fort_stalls.py`, `generators/FortStalls.luau`; diubah: `FortressPlan`, `fortress.py`, `fortress_jungle.py`, `generators/Fortress.luau`; dihapus: `fortress_houses.py`).
-- **Permintaan user:** ganti dua rumah pejal di halaman dengan tenda terbuka berisi barang sesuai tema, di pojok bertembok miring. Rev 1 (25.198 segitiga) dinilai kurang cocok; rev 2 low poly ala *Arcane Odyssey* (3.966) disetujui.
-- **Isi:** versi terbengkalai (kain sobek) dan bersih (papan nama, pajangan, lentera, tungku menyala) mengikuti Beacon. Dua bak tanaman di pojok depan dibuang, enam tanaman pojok digeser ke samping tenda.
-- **Teruji di Play (PC, 1 pemain):** kedua versi tampil, api & cahaya jalan, pemain tertahan di depan meja / landasan / perahu.
-- **Belum:** NPC, panel, & suara (`GM-21`, `GM-22`); penilaian user di Play; HP; Beacon dinyalakan lewat Attribute, bukan lewat permainan biasa.

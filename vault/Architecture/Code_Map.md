@@ -17,6 +17,7 @@
 | Loop panjang yang tidak boleh mati karena satu error | `Utils/Safe.call(label, fungsi, ...)`, panggil per benda |
 | Model final dari `ServerStorage.Assets` (server; nil = pakai greybox) | `Utils/AssetStore.find(folder, nama)` |
 | Tumpukan item & kapasitas slot | `Utils/Stacks` |
+| Kamera tidak menembus dinding tak terlihat | `Utils/CameraCollision.start(...)`; Main Game: beri Tag `CameraWall` pada collider ruang yang bisa dimasuki |
 | Zoom kamera, ombak, laut | `Utils/CameraZoom`, `Ocean/WaveMath`, `Ocean/OceanRenderer` |
 | Angka tuning | **kesulitan (HP, damage, harga, cooldown, peluang): `Config/Balancing/<File>`**; sisanya `Config/<Domain>Config` ([[Config_Design]] 2.1) |
 | Menyatukan tampilan & angka per entri Config | `Utils/WithStats(label, tampilan, angka)` |
@@ -119,6 +120,7 @@
 | Pintu air & danau surut bertahap | `Server/World/Floodgates.install(ctx, hooks)` → `OpenGate / OpenSluice / IsDeep` (dipanggil quest), angka di `FloodgatesConfig`; mesh `Floodgate*`/`Sluice*` ikut turun, roda `Wheel*` berputar |
 | Aliran air buatan (air terjun, sungai, tumpahan pintu, terowongan) yang menyala & kering menurut sumbernya | `Server/World/WaterFlow`; teksturnya digeser `Client/WaterScroll` (Tag `WaterScroll`, Attribute `Scroll`) |
 | Danau / kolam di darat yang bisa direnangi di permukaan & boleh surut | Part datar ber-Tag `WaterPool` di Model pulau → `GameShared/WaterPools` (renang, kamera); angka `WaveConfig.Pool` |
+| Ganti kapal kru | `ShipService:ChangeShip(shipId)`; sistem yang menyimpan kapal / Hull wajib mendengar `ShipService.Replaced(old)`. Kapal baru: cetakan + satu entri `ShipsConfig.Stats` |
 | Tangga tali kapal (`E` = langsung ke dek) | TrussPart bernama `Ladder` di Model kapal; `World/ShipLadders.wire(model)` sudah dipanggil `ShipService` untuk semua kapal yang diluncurkan. Angka: `ShipsConfig.Boarding` |
 | Ruang kering di lambung kapal yang lantainya di bawah garis air (palka / bilge) | Part kotak tak terlihat ber-Tag `ShipHold` di Model kapal + Part gelap ber-Tag `HoldGloom` sedikit di atas air → `GameShared/ShipHolds` (renang, di atas kapal), `HoldController` (kamera, laut) |
 | Musuh misi lebih tebal & bernama sendiri | Config quest `Minibosses = { E14 = { HealthScale, DisplayName } }` (`QuestContext`) |

@@ -392,7 +392,7 @@ local HANDLERS: { [string]: ActionServer.Handler } = {
 			return true, nil
 		end
 		if layer == 1 then
-			if not ShipService:MoveShip(WorldService:GetDockCFrame()) then
+			if not ShipService:MoveShip(ShipService:GetDockCFrame()) then
 				return false, "NoShip"
 			end
 			return boardShip(player)
@@ -470,7 +470,17 @@ local HANDLERS: { [string]: ActionServer.Handler } = {
 		return moveShipNear(root.Position)
 	end,
 	DockShip = function()
-		return ShipService:MoveShip(WorldService:GetDockCFrame()), "NoShip"
+		return ShipService:MoveShip(ShipService:GetDockCFrame()), "NoShip"
+	end,
+	-- Ganti kapal kru (shipId = kunci ShipsConfig.Stats); pemain langsung dipindah ke deknya di dermaga.
+	ChangeShip = function(player, shipId)
+		if type(shipId) ~= "string" or not Config.Ships.Stats[shipId] then
+			return false, "Invalid"
+		end
+		if not ShipService:ChangeShip(shipId) then
+			return false, "SameShip"
+		end
+		return boardShip(player)
 	end,
 	-- Kapal greybox berbilge di dekat kapal kru; pemain langsung dipindah ke deknya.
 	BilgeTestShip = function(player)

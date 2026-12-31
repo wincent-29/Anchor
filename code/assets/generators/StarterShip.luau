@@ -119,8 +119,8 @@ local function buildColliders(ship: Model)
 			CFrame.new(0, (DECK + bottom) / 2, middle),
 			folder
 		)
-		-- Pagar kiri & kanan; rendah di bukaan meriam.
-		local top = if a == 3.1 then DECK + 0.7 else math.min(sheer(a), sheer(b)) + 0.35
+		-- Pagar kiri & kanan; tinggi di bukaan meriam (alas meriam bisa dipijak, lalu pemain tercebur).
+		local top = if a == 3.1 then DECK + 5.2 else math.min(sheer(a), sheer(b)) + 0.35
 		for _, side in { -1, 1 } do
 			local from = Vector3.new(side * math.max(half(a) - 0.35, 0), (DECK - 0.5 + top) / 2, a)
 			local to = Vector3.new(side * math.max(half(b) - 0.35, 0), from.Y, b)

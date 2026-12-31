@@ -384,6 +384,16 @@ function CrewAiService:Start()
 		end
 	end)
 
+	ShipService.Replaced:Connect(function()
+		for _, crew in crews do
+			if crew.Body.Mode == "Ship" then
+				stopAction(crew)
+				Deck.hull() -- memindai dek yang baru
+				Body.placeOnDeck(crew.Body, Deck.random() or Vector3.zero)
+			end
+		end
+	end)
+
 	if #CrewConfig.StartingCrew > 0 then
 		ShipService:WaitForShip()
 		for _, roleId in CrewConfig.StartingCrew do

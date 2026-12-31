@@ -4,7 +4,7 @@
 return {
 	MaxZoomDistance = 64, -- zoom out terjauh (studs); bawaan Roblox 128
 
-	-- Kamera Lobby tidak menembus collider transparan (pulau, dermaga, bangunan). *(AI)*
+	-- Kamera tidak menembus collider transparan: semuanya di Lobby, hanya yang ber-Tag "CameraWall" di Main Game. *(AI)*
 	Collision = {
 		ProbeRadius = 0.5, -- jarak aman kamera dari dinding (studs)
 		MinDistance = 0.5, -- kamera tidak pernah lebih dekat dari ini ke karakter

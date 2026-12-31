@@ -55,6 +55,7 @@ type Carry = { Item: Item, Humanoid: Humanoid, Connections: { RBXScriptConnectio
 local CarryService = {}
 
 local carries: { [Player]: Carry } = {}
+local items: { [Item]: true } = {}
 
 local function hullOf(ship: Model?): BasePart?
 	return if ship then ship.PrimaryPart else nil
@@ -184,6 +185,7 @@ function CarryService:Add(options: Options): Item
 		OnShip = false,
 		SafeCFrame = options.Model:GetPivot(),
 	}
+	items[item] = true
 	CarrySpot.register(options.Model)
 	options.Prompt.Triggered:Connect(function(player)
 		CarryService:PickUp(player, item)
@@ -265,8 +267,28 @@ function CarryService:Remove(item: Item)
 	if item.Holder then
 		stopCarry(item.Holder)
 	end
+	items[item] = nil
 	detach(item)
 	item.Model:Destroy()
+end
+
+-- Kapal sesi diganti: muatan di dek lama pindah ke tempat kosong di sekitar titik muncul dek yang baru.
+local function moveCargo()
+	local hull = hullOf(ShipService:GetSessionShip())
+	local deck = ShipService:GetDeckSpot()
+	if not hull or not deck then
+		return
+	end
+	for item in items do
+		if item.OnShip and not item.Holder then
+			local spot = freeSpot(item, CFrame.new(deck) * hull.CFrame.Rotation)
+			if spot then
+				settle(item, spot.CFrame, hullUnder(spot.Hit), true)
+			else
+				settle(item, CFrame.new(deck) * hull.CFrame.Rotation, hull, true)
+			end
+		end
+	end
 end
 
 -- ===== Siklus hidup =====
@@ -282,6 +304,7 @@ function CarryService:Init()
 	for _, player in Players:GetPlayers() do
 		watch(player)
 	end
+	ShipService.Replaced:Connect(moveCargo)
 	RunService.Heartbeat:Connect(publishRest)
 	Players.PlayerRemoving:Connect(function(player)
 		release(player, true)

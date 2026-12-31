@@ -13,6 +13,8 @@ export type ShipStats = {
 	TurnAcceleration: number, -- rad/dtk² (kemudi tidak langsung patah)
 	MaxHealth: number,
 	StorageSlots: number, -- jumlah slot stok kru (mengikuti Hull); isi per slot di ResourcesConfig BarrelStack
+	SideSail: boolean, -- tiangnya punya side sail (ditentukan Hull)
+	DockShift: Vector3, -- geseran dari titik sandar dermaga supaya kapal yang lebih lebar tidak menembusnya
 	Draft: number, -- kedalaman lambung di bawah permukaan; dasar lebih dangkal = kandas
 	SectionHealth: number, -- HP tiap bagian hull
 	Sections: { HullSection },
@@ -25,6 +27,16 @@ export type HullSection = {
 	Center: Vector3, -- pusat bagian di sisi lambung; tembakan merusak bagian yang pusatnya paling dekat
 	Hole: Vector3, -- tempat lubang terlihat & ditambal di atas dek
 }
+
+-- Angka kapal + stat layarnya.
+local function withSail(ship: any, sailId: string, sideSail: boolean): (number, number)
+	local sail = (PlayerShip.Sails :: any)[sailId]
+	local factor = if sideSail then 1 + PlayerShip.SideSailBonus else 1
+	return ship.MaxSpeed + sail.MaxSpeed * factor, ship.Acceleration + sail.Acceleration * factor
+end
+
+local starterSpeed, starterAcceleration = withSail(PlayerShip.StarterShip, "StarterSail", false)
+local wavebreakerSpeed, wavebreakerAcceleration = withSail(PlayerShip.Wavebreaker, "StarterSail", true)
 
 return {
 	DefaultShipId = "StarterShip",
@@ -47,14 +59,16 @@ return {
 
 	Stats = {
 		StarterShip = {
-			MaxSpeed = PlayerShip.StarterShip.MaxSpeed,
-			Acceleration = PlayerShip.StarterShip.Acceleration,
+			MaxSpeed = starterSpeed,
+			Acceleration = starterAcceleration,
 			Deceleration = PlayerShip.StarterShip.Deceleration,
 			TurnSpeed = PlayerShip.StarterShip.TurnSpeed,
 			MinTurnMultiplier = PlayerShip.StarterShip.MinTurnMultiplier,
 			TurnAcceleration = PlayerShip.StarterShip.TurnAcceleration,
 			MaxHealth = PlayerShip.StarterShip.MaxHealth,
 			StorageSlots = PlayerShip.StarterShip.StorageSlots,
+			SideSail = false,
+			DockShift = Vector3.zero,
 			Draft = 4,
 			SectionHealth = PlayerShip.StarterShip.SectionHealth,
 			Sections = {
@@ -70,6 +84,39 @@ return {
 			Cannons = {
 				CFrame.new(-3.5, 3.5, 5) * CFrame.Angles(0, math.rad(90), 0),
 				CFrame.new(3.5, 3.5, 5) * CFrame.Angles(0, math.rad(-90), 0),
+			},
+		},
+		-- Kapal kedua: kabin di buritan, kemudi di atapnya (assets/generators/Wavebreaker.luau).
+		Wavebreaker = {
+			MaxSpeed = wavebreakerSpeed,
+			Acceleration = wavebreakerAcceleration,
+			Deceleration = PlayerShip.Wavebreaker.Deceleration,
+			TurnSpeed = PlayerShip.Wavebreaker.TurnSpeed,
+			MinTurnMultiplier = PlayerShip.Wavebreaker.MinTurnMultiplier,
+			TurnAcceleration = PlayerShip.Wavebreaker.TurnAcceleration,
+			MaxHealth = PlayerShip.Wavebreaker.MaxHealth,
+			StorageSlots = PlayerShip.Wavebreaker.StorageSlots,
+			SideSail = true,
+			DockShift = Vector3.new(6, 0, -6),
+			Draft = 5,
+			SectionHealth = PlayerShip.Wavebreaker.SectionHealth,
+			-- Dua bagian belakang ditambal dari dalam kabin.
+			Sections = {
+				{ Center = Vector3.new(-8.1, 0, -17), Hole = Vector3.new(-3, 3.6, -19) },
+				{ Center = Vector3.new(-10.4, 0, -7), Hole = Vector3.new(-3.4, 3.6, -8.3) },
+				{ Center = Vector3.new(-10.3, 0, 4), Hole = Vector3.new(-3.2, 3.6, 3.5) },
+				{ Center = Vector3.new(-9.5, 0, 14), Hole = Vector3.new(-5.5, 3.6, 12.5) },
+				{ Center = Vector3.new(8.1, 0, -17), Hole = Vector3.new(3, 3.6, -19) },
+				{ Center = Vector3.new(10.4, 0, -7), Hole = Vector3.new(3.4, 3.6, -8.3) },
+				{ Center = Vector3.new(10.3, 0, 4), Hole = Vector3.new(6, 3.6, 3.5) },
+				{ Center = Vector3.new(9.5, 0, 14), Hole = Vector3.new(4.2, 3.6, 12.5) },
+			},
+			CannonId = "StarterCannon",
+			Cannons = {
+				CFrame.new(-6.56, 3.6, -12.6) * CFrame.Angles(0, math.rad(90), 0),
+				CFrame.new(6.56, 3.6, -12.6) * CFrame.Angles(0, math.rad(-90), 0),
+				CFrame.new(-7.93, 3.6, -4) * CFrame.Angles(0, math.rad(90), 0),
+				CFrame.new(7.93, 3.6, -4) * CFrame.Angles(0, math.rad(-90), 0),
 			},
 		},
 	} :: { [string]: ShipStats },

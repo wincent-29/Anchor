@@ -30,16 +30,17 @@
 - **Transmog System:** Pemain bisa memakai stat dari Komponen A tetapi menampilkan visual dari skin Komponen B/C yang sudah dimiliki (mencegah tampilan kapal "berantakan" akibat build meta).
 - **Ship Nameplate:** Ditempatkan di papan buritan (*stern*) kapal agar pemain bisa menamai kapalnya sendiri untuk imersi/RP. **WAJIB** difilter menggunakan `TextService:FilterStringAsync` di server sebelum disimpan atau ditampilkan ke pemain lain (`AGENTS.md`).
 
-### 1.1 Kapal Kedua: Wavebreaker Berkabin (model menunggu persetujuan user 2026-12-31)
+### 1.1 Kapal Kedua: Wavebreaker Berkabin (model disetujui user & terpasang di Main Game, 2026-12-31)
 - **Tanpa dek bawah (keputusan user 2026-12-31).** Sebagai gantinya ada **kabin di buritan dengan tangga di luar**, kemudi di atapnya. Kabin **selebar lambung sampai ujung buritan, tanpa ruang di luarnya** (user, rev 2). 4 meriam, 1 tiang, **3 pemain**, tanpa bonus kru AI.
 - Lambung **50 × 21** *(angka AI; user: lebih lebar, sedikit lebih panjang dari rev 1 47 × 17)*. *(AI)* Geladak depan kabin datar, ruang dalam kabin ±18 × 12 × 7 berpintu tanpa daun, tangga di depan kabin sisi kiri, 2 barrel di dalam kabin.
+- **Angka *(AI)*:** HP 1600 (8 bagian × 150), 36 slot stok, 62 kn, belok lebih berat dari kapal awal. Coba: `F2` → `SHIP` → `Use Wavebreaker`.
 - Sketsa: `sketches/WavebreakerCabin_1_Kapal.png` & `_2_KabinSideSail.png`; ukuran: `source/wavebreaker_cabin_shape.py`. **Model:** `sketches/Wavebreaker_1_Model.png` (`source/wavebreaker_ship.py`, `models/WavebreakerKit.glb`).
 
-### 1.2 Side Sail (keputusan user 2026-12-31, Planned)
+### 1.2 Side Sail (keputusan user 2026-12-31, berlaku)
 - Versi lengkap dari layar: selain layar utama, tiang itu punya **side sail**: layar segitiga di **depan** tiang yang **menyatu dengan haluan** (terikat di tiang haluan; user, rev 2). Ada atau tidaknya ditentukan oleh Hull, per tiang *(AI)*.
 - **Tanpa slot sendiri.** Tampilan & kustomisasinya selalu mengikuti Sail yang terpasang di tiang itu (termasuk Transmog *(AI)*).
 - **Bonus +0,5 dari stat Sail yang terpasang**, jadi tiang bersamping = stat Sail × 1,5. Yang dikali hanya stat dari Sail, bukan kecepatan dasar kapal *(AI)*. Kapal bertiang banyak: kalikan tiap tiang dulu, baru dirata-rata *(AI)*.
-- **Belum terasa sekarang:** `StarterSail` belum punya angka stat dan kode belum membaca stat Sail. Angkanya perlu diisi sebelum bonus ini ada artinya.
+- **Angka *(AI)*:** `StarterSail` = +12 kn & +2 akselerasi, dipisah dari kapalnya (`Balancing/PlayerShip.Sails`). Kapal awal 48 + 12 = 60 kn; Wavebreaker 44 + 18 = 62 kn. Belum ada pemasangan Sail lain; usulan Sail di [[Ship_Components_and_Tools]] masih berupa persen dan perlu disamakan.
 
 ### 1.3 Kapal Berbilge (ditunda user 2026-12-31, untuk kapal berikutnya)
 - **Bilge yang bisa dimasuki (keputusan user 2026-12-30)**, lantainya di bawah garis air. Sudah terbukti jalan di greybox (`BilgeTestShip`, [[System_Notes]] "Palka / bilge").

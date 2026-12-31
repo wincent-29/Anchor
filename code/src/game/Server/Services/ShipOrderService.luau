@@ -437,6 +437,7 @@ function ShipOrderService:Start()
 			ShallowMap.build(lands, ShipService:GetStats().Draft)
 		end
 		WorldService.IslandsChanged:Connect(measure)
+		ShipService.Replaced:Connect(measure) -- sarat lambungnya bisa beda
 		measure()
 	end)
 	ShipService.HelmTaken:Connect(function()
@@ -444,6 +445,9 @@ function ShipOrderService:Start()
 	end)
 	ShipService.Sunk:Connect(function()
 		stop("Sunk")
+	end)
+	ShipService.Replaced:Connect(function()
+		stop(nil)
 	end)
 	while true do
 		Safe.call("ShipOrder", step, os.clock())

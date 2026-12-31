@@ -2,19 +2,40 @@
 -- KAPAL PEMAIN: HP, kecepatan, meriam, kebocoran, tabrakan, dan kandas.
 
 return {
+	-- ===== Layar =====
+	-- Ditambahkan ke angka kapalnya. Kapal ber-side sail mendapat stat layar x (1 + SideSailBonus) (keputusan user
+	-- 2026-12-31). Angka layar *(AI)*: dipisah dari kecepatan kapal awal, totalnya tetap 60 & 10.
+	Sails = {
+		StarterSail = { MaxSpeed = 12, Acceleration = 2 },
+	},
+	SideSailBonus = 0.5,
+
 	-- ===== Kapal =====
+	-- MaxSpeed & Acceleration = tanpa layar.
 	StarterShip = {
 		-- Sengaja lebih besar dari total HP bagian hull (6 x 150 = 900). Sisanya menampung kerusakan dari air
 		-- yang masuk lewat lubang (keputusan user 2026-12-13).
 		MaxHealth = 1200,
 		SectionHealth = 150,
 		StorageSlots = 24,
-		MaxSpeed = 60,
-		Acceleration = 10,
+		MaxSpeed = 48,
+		Acceleration = 8,
 		Deceleration = 14,
 		TurnSpeed = 0.7,
 		MinTurnMultiplier = 0.5,
 		TurnAcceleration = 0.9,
+	},
+	-- Lebih besar & tahan lama, lebih berat berbelok *(AI)*. 8 bagian x 150 = 1200.
+	Wavebreaker = {
+		MaxHealth = 1600,
+		SectionHealth = 150,
+		StorageSlots = 36,
+		MaxSpeed = 44, -- + side sail 18 = 62
+		Acceleration = 6, -- + side sail 3 = 9
+		Deceleration = 13,
+		TurnSpeed = 0.58,
+		MinTurnMultiplier = 0.5,
+		TurnAcceleration = 0.75,
 	},
 
 	-- ===== Meriam =====

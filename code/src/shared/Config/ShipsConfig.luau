@@ -66,10 +66,10 @@ return {
 				{ Center = Vector3.new(5.3, 0, 11), Hole = Vector3.new(3.4, 3.5, 11) },
 			},
 			CannonId = "StarterCannon",
-			-- Satu per sisi, sejajar, tepat di bukaan pagar (assets/generators/StarterShip.luau).
+			-- Satu per sisi, sejajar, tepat di bukaan pagar (assets/generators/ShipCannon.luau).
 			Cannons = {
-				CFrame.new(-3.85, 3.5, 5) * CFrame.Angles(0, math.rad(90), 0),
-				CFrame.new(3.85, 3.5, 5) * CFrame.Angles(0, math.rad(-90), 0),
+				CFrame.new(-3.5, 3.5, 5) * CFrame.Angles(0, math.rad(90), 0),
+				CFrame.new(3.5, 3.5, 5) * CFrame.Angles(0, math.rad(-90), 0),
 			},
 		},
 	} :: { [string]: ShipStats },

@@ -73,11 +73,11 @@ return {
 
 		-- Ukuran greybox meriam (bila model CannonId belum ada) & letak kursi penembak (studs).
 		Build = {
-			BaseSize = Vector3.new(3, 1, 3),
-			BarrelLength = 5,
-			BarrelDiameter = 1.4,
-			BarrelHeight = 1.6, -- di atas dek
-			SeatBack = 2.5, -- kursi di belakang pusat meriam; dua meriam sejajar = jangan sampai kursinya bertumpuk
+			BaseSize = Vector3.new(3.4, 1.4, 3.4),
+			BarrelLength = 6.6,
+			BarrelDiameter = 1.8,
+			BarrelHeight = 2.3, -- di atas dek
+			SeatBack = 2.7, -- kursi di belakang pusat meriam; di kapal awal dua penembak duduk saling membelakangi (jarak 1,6)
 			SeatSize = Vector3.new(2, 1, 2),
 			JumpRestoreDelay = 0.15, -- dtk
 		},

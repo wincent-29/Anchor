@@ -1,15 +1,12 @@
-# Model final StarterShip sebagai kit: Hull, Helm (Base + Wheel), Cannon (Base + Barrel), Sail, Barrel. Ukuran dari starter_ship_shape.py.
+# Model final StarterShip sebagai kit: Hull, Helm (Base + Wheel), Sail, Barrel. Ukuran dari starter_ship_shape.py, kit bersama: player_ship_kit.py.
+# Meriamnya ShipCannonKit (ship_cannon.py). StarterShipKit rev 3 di Roblox masih berisi mesh meriam lama yang tidak dipakai lagi.
 #   blender --background --python starter_ship.py -- <folder .blend/.glb> <folder kerja berisi tex2/>
 #   tex2/ = DockWood, DockTrim, Rock, Grass, Sand, ShipTrim, ShipWood (_Color, _Normal, _Roughness .png)
 # Koordinat tiap komponen: Hull relatif Part "Hull" (laut y=-1.8). Helm, Cannon, Sail relatif titik slotnya (SLOT); laras meriam ke -z.
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import common
-from common import *
+from player_ship_kit import *
 from starter_ship_shape import *
-MATS['ShipTrim'] = mat('ShipTrim', 0); MATS['Wood'] = mat('ShipWood', 0)
-seam = lambda u, v, band: (u / 16, 1 - (band + min(max(v, .004), .996)) / 8)   # uv papan sampai ke celahnya
-ST_IRON, SAIL_A, SAIL_B, GLASS = 0, 1, 2, 3
-SLOT = dict(Helm=(0, DECK, HELM), Cannon=(3.85, DECK, CZ), Sail=(0, DECK, MAST), Barrel=(BARREL[0], DECK, BARREL[1]), Figurehead=(0, 5.2, -22.9))
+SLOT = dict(Helm=(0, DECK, HELM), Cannon=(CANNON_X, DECK, CZ), Sail=(0, DECK, MAST), Barrel=(BARREL[0], DECK, BARREL[1]), Figurehead=(0, 5.2, -22.9))
 Y_SEA = -1.8; CUT = DECK + .55; LO, HI = CZ - GAP, CZ + GAP   # bukaan meriam
 
 # ---------- bentuk lambung
@@ -25,27 +22,6 @@ TS = []
 for (a, b), (c, d) in zip(PROF, PROF[1:]): TS += [b, (b + d) / 2]
 TS += [1.]
 opening = lambda a, b: a >= LO - .01 and b <= HI + .01
-
-def sweep(k, path, W, H, band, g='Wood', ch=.09, side=None):   # balok menerus mengikuti garis, tanpa celah di belokan
-    path = [V(p) for p in path]; rings = []; L = 0; x, y = W / 2, H / 2
-    P = [(-x + ch, -y), (x - ch, -y), (x, -y + ch), (x, y - ch), (x - ch, y), (-x + ch, y), (-x, y - ch), (-x, -y + ch)]
-    for i, p in enumerate(path):
-        t = (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized()
-        w = V(side) if side else t.cross(V((0, 1, 0))).normalized(); u = w.cross(t).normalized()
-        if not side and u.y < 0: u = -u
-        if i: L += (p - path[i - 1]).length
-        rings.append((p, [p + w * a + u * b for a, b in P], L))
-    for (c0, A, u0), (c1, B, u1) in zip(rings, rings[1:]):
-        for i in range(8):
-            j = (i + 1) % 8; big = (A[i] - A[j]).length > ch * 1.6; a, b = (.06, .94) if big else (.02, .06)
-            k.face(g, [A[i], A[j], B[j], B[i]], [k.uv(g, u0, a, band), k.uv(g, u0, b, band), k.uv(g, u1, b, band), k.uv(g, u1, a, band)], (A[i] + A[j]) / 2 - c0)
-    for q, (c, A, u) in ((0, rings[0]), (-1, rings[-1])):
-        d = path[0] - path[1] if q == 0 else path[-1] - path[-2]
-        k.face(g, A, [k.uv(g, p[0] * .4, .5 + p[1] / max(W, H) * .8, band) for p in P], d)
-def turned(k, fn, M, c):   # jalankan fn (lathe berporos y) lalu putar & pindahkan
-    n = {g: len(f) for g, f in k.f.items()}; fn()
-    for g, f in k.f.items(): f[n[g]:] = [([M @ V(p) + V(c) for p in pts], uv, s) for pts, uv, s in f[n[g]:]]
-RX = Matrix.Rotation(-math.pi / 2, 3, 'X')   # +y -> -z
 
 def build_hull():
     k = K('Hull', 11); W = 'Wood'
@@ -114,34 +90,6 @@ def build_hull():
     for y, r in ((11.6, .74), (23.6, .61)): k.lathe((0, y, MAST), [(r, 0), (r + .13, .03), (r + .13, .5), (r, .53)], 10, ST_IRON, 'ShipTrim')
     k.done()
 
-def build_helm():
-    k = K('HelmBase', 3)
-    k.box((0, .2, .1), (0, 0, 1), (1, 0, 0), 2., 2., .4, 5)
-    for s in (-1, 1): k.beam((s * .52, .3, .1), (s * .52, 3.5, .1), .9, .34, 6, w=(0, 0, 1))
-    k.box((0, 2.2, .1), (1, 0, 0), (0, 0, 1), .8, .6, .35, 5, ch=.04); k.done()
-    k = K('HelmWheel', 4); c = V((0, 3.1, 1.0)); M = Matrix.Rotation(math.pi / 2, 3, 'X')
-    turned(k, lambda: k.lathe((0, 0, 0), [(0, -1.35), (.2, -1.35), (.2, -.28), (.46, -.28), (.46, .2), (.3, .3), (0, .3)], 10, 5, 'Wood', False), M, c)
-    n = 16; R = (1.2, 1.6)
-    for i in range(n):
-        a, b = [2 * math.pi * q / n for q in (i, i + 1)]; p = lambda r, t, z: c + V((r * math.cos(t), r * math.sin(t), z)); m = V((math.cos((a + b) / 2), math.sin((a + b) / 2), 0)); L = 2 * math.pi * 1.4 / n
-        for r0, z0, r1, z1, o in ((R[0], .17, R[1], .17, V((0, 0, 1))), (R[0], -.17, R[1], -.17, V((0, 0, -1))), (R[1], -.17, R[1], .17, m), (R[0], -.17, R[0], .17, -m)):
-            k.face('Wood', [p(r0, a, z0), p(r0, b, z0), p(r1, b, z1), p(r1, a, z1)], [k.uv('Wood', i * L, .1, 3), k.uv('Wood', i * L + L, .1, 3), k.uv('Wood', i * L + L, .7, 3), k.uv('Wood', i * L, .7, 3)], o)
-    for i in range(8):
-        t = math.pi * i / 4 + math.pi / 8; d = V((math.cos(t), math.sin(t), 0)); k.beam(c + d * .35, c + d * 2.15, .2, .2, 1, w=(0, 0, 1)); k.beam(c + d * 1.68, c + d * 2.2, .3, .3, 5, w=(0, 0, 1))
-    k.done()
-
-def build_cannon():   # titik asal = tengah kereta di lantai, laras ke -z
-    k = K('CannonBase', 5)
-    for s in (-1, 1):
-        k.box((s * .72, .85, 0), (0, 0, 1), (0, 1, 0), 2.7, .75, .42, 0, ch=.05); k.box((s * .72, 1.45, -.35), (0, 0, 1), (0, 1, 0), 1.9, .5, .42, 1, ch=.05)
-        for z in (-.95, .95): turned(k, lambda: k.lathe((0, 0, 0), [(0, -.2), (.45, -.2), (.45, .2), (0, .2)], 12, 5, 'Wood', False), Matrix.Rotation(math.pi / 2, 3, 'Z'), (s * 1.12, .45, z))
-    for z in (-.95, .95): k.beam((-1.1, .45, z), (1.1, .45, z), .28, .28, 6)
-    k.box((0, .75, .3), (1, 0, 0), (0, 0, 1), 1.1, 1.8, .25, 2, ch=.03); k.done()
-    k = K('CannonBarrel', 6); g = 'ShipTrim'
-    prof = [(0, 0), (.2, .03), (.24, .22), (.14, .36), (.3, .44), (.7, .58), (.7, .72), (.64, .76), (.6, 2.1), (.7, 2.15), (.7, 2.4), (.56, 2.45), (.45, 4.15), (.6, 4.25), (.62, 4.6), (.54, 4.75), (.33, 4.75), (.33, 4.1), (0, 4.1)]
-    turned(k, lambda: k.lathe((0, 0, 0), prof, 14, ST_IRON, g), RX, (0, 1.85, 1.45))
-    turned(k, lambda: k.lathe((0, 0, 0), [(0, -1), (.2, -1), (.2, 1), (0, 1)], 8, ST_IRON, g), Matrix.Rotation(math.pi / 2, 3, 'Z'), (0, 1.75, -.35)); k.done()
-
 def build_sail():   # titik asal = kaki tiang di dek
     k = K('Sail', 8); Y = -DECK; yz = -.95
     def rod(p, q, r0, r1, b):
@@ -164,21 +112,18 @@ def build_sail():   # titik asal = kaki tiang di dek
         k.rope([(s * 8.3, 25.3 + Y, yz), (s * .35, 27.3 + Y, -.1)], .09, 5); c = S(s, 1); k.rope([c, (s * (sx(1.5, 1) - .2), sheer(1.5) + .3 + Y, 1.5 - MAST)], .09, 5)
     k.done()
 
-def build_barrel():   # titik asal = tengah tong
-    k = K('Barrel', 1); barrel(k, (0, 0, 0), False); k.done()
-
-build_hull(); build_helm(); build_cannon(); build_sail(); build_barrel()
-export('StarterShipKit')
+build_hull(); build_helm(); build_sail(); build_barrel()
+if 'CHECK' not in sys.argv: export('StarterShipKit')
 json.dump(SLOT, open(f'{common.SCR}/StarterShip_slots.json', 'w'))
 
 # ---------- rakitan untuk pratinjau (tidak ikut diekspor)
-src = {o.name: o for o in bpy.data.objects if o.type == 'MESH'}
+build_cannon(); iron_look(); src = {o.name: o for o in bpy.data.objects if o.type == 'MESH'}
 def place(prefix, at, ry=0):
     for n, o in src.items():
         if n.startswith(prefix):
             d = bpy.data.objects.new('view', o.data); d.matrix_world = Matrix.Translation((at[0], -at[2], at[1])) @ Matrix.Rotation(ry, 4, 'Z'); bpy.context.scene.collection.objects.link(d)
 place('Helm', SLOT['Helm']); place('Sail', SLOT['Sail'])
-for s in (-1, 1): place('Cannon', (s * 3.85, DECK, CZ), -s * math.pi / 2)
+for s in (-1, 1): place('Cannon', (s * CANNON_X, DECK, CZ), -s * math.pi / 2)
 for n, o in src.items(): o.hide_render = not n.startswith('Hull')
 place('Barrel', (BARREL[0], DECK + 1.8, BARREL[1])); b = K('PreviewMan', 1)
 for x, z in ((-2.6, 14.2), (-.5, -7)):   # pemain 5 stud sebagai skala
@@ -186,4 +131,4 @@ for x, z in ((-2.6, 14.2), (-.5, -7)):   # pemain 5 stud sebagai skala
     b.box((x, DECK + 3, z), (0, 1, 0), (1, 0, 0), 2, 2, 1, SAIL_A, 'ShipTrim'); b.box((x, DECK + 4.6, z), (0, 1, 0), (1, 0, 0), 1.1, 1.1, 1.1, GLASS, 'ShipTrim')
     for d in (-1.5, 1.5): b.box((x + d, DECK + 3, z), (0, 1, 0), (1, 0, 0), 2, .95, .95, GLASS, 'ShipTrim')
 b.done()
-shots('final', [((46, 25, -52), (0, 8.5, -3), 34), ((-40, 22, 50), (0, 8.5, -2), 34), ((15, 24, 33), (0, 4, 0), 30), ((9, 9, 12), (4.2, 4.6, 5), 40), ((5, 9, 19), (0, 6, 11.5), 42), ((70, 10, -3), (0, 10.5, -3), 42)], Y_SEA, (1400, 1000), (-.75, .6, 0))
+shots('final', [((46, 25, -52), (0, 8.5, -3), 34), ((-40, 22, 50), (0, 8.5, -2), 34), ((15, 24, 33), (0, 4, 0), 30), ((9, 9, 12), (4.2, 4.6, 5), 40), ((5, 9, 19), (0, 6, 11.5), 42), ((70, 10, -3), (0, 10.5, -3), 42), ((0, 30, 5), (0, 0, 4.99), 50)], Y_SEA, (1400, 1000), (-.75, .6, 0))

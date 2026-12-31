@@ -1,7 +1,7 @@
 -- Perakit kapal awal (SH-02). Dijalankan sekali di mode Edit (Command Bar / alat agen) pada KEDUA place, sesudah
 -- aset "StarterShipKit" (ID 90854882828140) dimasukkan ke Workspace. Bukan skrip game.
--- Hasil: ServerStorage.Assets.Ships.StarterShip, dan di Main Game juga ServerStorage.Assets.ShipComponents.StarterCannon.
--- Lobby: semua part Anchored dan 2 meriam ikut terpasang (hanya pajangan). Main Game: meriam dipasang CannonService.
+-- Hasil: ServerStorage.Assets.Ships.StarterShip. Sesudahnya jalankan ShipCannon.luau untuk meriamnya (mesh meriam di kit ini versi lama).
+-- Lobby: semua part Anchored (hanya pajangan).
 -- Mesh hanya tampilan; kolisi memakai Part "Collider_*" tak terlihat. Ukuran sama dengan source/starter_ship_shape.py.
 
 local ServerStorage = game:GetService("ServerStorage")
@@ -19,8 +19,6 @@ local CENTERS = {
 	Hull_ShipTrim = Vector3.new(1.44, 10.365, 8.1363),
 	HelmBase_Wood = Vector3.new(0, 1.75, 0.1),
 	HelmWheel_Wood = Vector3.new(0, 3.1, 0.475),
-	CannonBase_Wood = Vector3.new(0, 0.85, 0),
-	CannonBarrel_ShipTrim = Vector3.new(0, 1.85, -0.925),
 	Sail_Metal = Vector3.new(0.0009, 13.3606, 0.7378),
 	Sail_ShipTrim = Vector3.new(0, 14.6091, -2.2981),
 	Sail_Wood = Vector3.new(0, 21.5, -0.95),
@@ -33,8 +31,8 @@ local HELM = CFrame.new(0, DECK, 11)
 local SAIL = CFrame.new(0, DECK, -2)
 local BARREL = CFrame.new(3.5, DECK + 1.8, -10)
 local CANNONS = {
-	CFrame.new(-3.85, DECK, 5) * CFrame.Angles(0, math.rad(90), 0),
-	CFrame.new(3.85, DECK, 5) * CFrame.Angles(0, math.rad(-90), 0),
+	CFrame.new(-3.5, DECK, 5) * CFrame.Angles(0, math.rad(90), 0),
+	CFrame.new(3.5, DECK, 5) * CFrame.Angles(0, math.rad(-90), 0),
 }
 
 local kit = assert(workspace:FindFirstChild("StarterShipKit"), "Masukkan aset StarterShipKit ke Workspace dulu")
@@ -65,7 +63,7 @@ local function mesh(name: string, origin: CFrame, parent: Instance, rename: stri
 	local surface = part:FindFirstChildOfClass("SurfaceAppearance")
 	if surface then
 		surface.MetalnessMap = "" -- importir mengisinya putih
-		if name == "CannonBarrel_ShipTrim" or name == "Hull_ShipTrim" then
+		if name == "Hull_ShipTrim" then
 			surface.Color = IRON_TINT
 		end
 	end
@@ -102,18 +100,6 @@ local function attachment(name: string, cframe: CFrame, parent: BasePart)
 	point.Name = name
 	point.CFrame = parent.CFrame:ToObjectSpace(cframe)
 	point.Parent = parent
-end
-
--- Kontrak CannonService: PrimaryPart "Base" (arah -Z = laras), "Barrel" > Attachment "Muzzle". Pivot = lantai.
-local function buildCannon(parent: Instance?): Model
-	local cannon = model("StarterCannon", parent)
-	local base = block("Base", Vector3.new(2.64, 1.7, 2.8), CFrame.new(0, 0.85, 0), cannon)
-	base.PivotOffset = CFrame.new(0, -0.85, 0)
-	cannon.PrimaryPart = base
-	mesh("CannonBase_Wood", CFrame.identity, cannon, "Carriage")
-	local barrel = mesh("CannonBarrel_ShipTrim", CFrame.identity, cannon, "Barrel")
-	attachment("Muzzle", CFrame.new(0, 1.85, -3.3), barrel)
-	return cannon
 end
 
 local function buildColliders(ship: Model)
@@ -200,9 +186,6 @@ local function buildShip(): Model
 	end
 	for index, slot in CANNONS do
 		attachment(`CannonSlot{index}`, slot, hull)
-		if LOBBY then
-			buildCannon(ship):PivotTo(slot)
-		end
 	end
 	buildColliders(ship)
 
@@ -235,8 +218,5 @@ local function place(item: Instance, folderName: string)
 end
 
 place(buildShip(), "Ships")
-if not LOBBY then
-	place(buildCannon(), "ShipComponents")
-end
 kit:Destroy()
 ChangeHistoryService:SetWaypoint("Pasang StarterShip")

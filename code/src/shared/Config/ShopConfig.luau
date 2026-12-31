@@ -62,7 +62,7 @@ return {
 			Category = "Cannon",
 			DisplayName = "Starter Cannon",
 			Tier = 1,
-			Flavor = "Small, loud, and always ready.",
+			Flavor = "Sturdy, loud, and always ready.",
 			Ship = "StarterShip",
 			Part = "StarterCannon",
 			Price = 0,

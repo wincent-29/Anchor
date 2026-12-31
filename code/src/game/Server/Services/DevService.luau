@@ -482,6 +482,18 @@ local HANDLERS: { [string]: ActionServer.Handler } = {
 		end
 		return boardShip(player)
 	end,
+	-- Komponen kapal: satu set lengkap (Config.ShipParts).
+	ShipSet = function(_, setId)
+		local set = type(setId) == "string" and Config.ShipParts.Sets[setId]
+		if not set then
+			return false, "Invalid"
+		end
+		if not ShipService:GetSessionShip() then
+			return false, "NoShip"
+		end
+		ShipService:SetParts(set.Parts)
+		return true, nil
+	end,
 	-- Kapal greybox berbilge di dekat kapal kru; pemain langsung dipindah ke deknya.
 	BilgeTestShip = function(player)
 		local ship = ShipService:GetSessionShip()

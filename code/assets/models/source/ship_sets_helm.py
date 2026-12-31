@@ -1,0 +1,56 @@
+# Helm 10 set: HelmBase (alas + tiang + bantalan poros) & HelmWheel (roda, berputar di sumbu z lewat HUB). Titik asal = HelmSlot di dek, juru mudi di +z.
+# Bentuk dasar sama untuk semua set: post() + rim() + spokes() + hub(). Ciri khas set = fungsi sendiri di WHEELS / BASES. Sketsa: ship_sets_sketch.py wheel_*
+from ship_sets_kit import *
+CHECK = ('Helm',); P = 'Paint'; HUB = V((0, 3.1, .95)); N = 8; ROT = math.pi / 8   # jumlah & sudut gagang pertama
+def at(r, t, z=0.): return HUB + V((r * math.cos(t), r * math.sin(t), z))
+def around(n, fn, a0=0.):   # hiasan berulang keliling pelek: fn(sudut)
+    for i in range(n): fn(a0 + 2 * math.pi * i / n)
+def rim(k, r0, r1, d, c, n=24, ch=.05):   # cincin berpenampang kotak bertepi miring, jari-jari r0..r1, tebal d
+    z = d / 2; S = [(r0, -z + ch), (r0 + ch, -z), (r1 - ch, -z), (r1, -z + ch), (r1, z - ch), (r1 - ch, z), (r0 + ch, z), (r0, z - ch)]; m = ((r0 + r1) / 2, 0); b = band(c)
+    for i in range(n):
+        t0, t1 = [2 * math.pi * q / n for q in (i, i + 1)]; tm = (t0 + t1) / 2; L = 2 * math.pi * (r0 + r1) / 2 / n
+        for (a, za), (e, ze) in zip(S, S[1:] + S[:1]):
+            v = (.06, .94) if math.hypot(e - a, ze - za) > ch * 1.6 else (.02, .06); o = V((ze - za, -(e - a)))   # normal penampang ke luar
+            if o.x * ((a + e) / 2 - m[0]) + o.y * ((za + ze) / 2) < 0: o = -o
+            k.face(P, [at(a, t0, za), at(a, t1, za), at(e, t1, ze), at(e, t0, ze)], [k.uv(P, i * L, v[0], b), k.uv(P, i * L + L, v[0], b), k.uv(P, i * L + L, v[1], b), k.uv(P, i * L, v[1], b)], V((o.x * math.cos(tm), o.x * math.sin(tm), o.y)))
+def spokes(k, r1, c, w=.2, n=N, rot=ROT):   # tertanam di pusat & pelek
+    around(n, lambda t: k.beam(at(.3, t), at(r1, t), w, w, band(c), P, w=(0, 0, 1), ch=.03), rot)
+def grips(k, r0, L, c, w=.27, n=N, rot=ROT):   # gagang sedikit melebar ke ujung
+    around(n, lambda t: k.box(at((r0 + L) / 2, t), at(1, t) - HUB, (0, 0, 1), L - r0, w * .92, w * .92, band(c), P, ch=.04, taper=1.12), rot)
+def spin(k, prof, c, n=12, z=0.):   # lathe di poros roda; prof = [(jari-jari, z relatif HUB)]
+    turned(k, lambda: k.lathe((0, 0, 0), prof, n, band(c), P, False), Matrix.Rotation(math.pi / 2, 3, 'X'), HUB + V((0, 0, z)))
+def hub(k, c, r=.42):   # pusat bertingkat + poros yang masuk ke bantalan tiang
+    spin(k, [(0, -.95), (.16, -.95), (.16, -.29), (r - .06, -.29), (r, -.23), (r, .2), (r - .06, .26), (r - .16, .26), (r - .16, .33), (r - .21, .37), (0, .37)], c)
+def post(c, iron, h=3.4, w=.55):   # alas 2 x 1,8; dua tiang; palang bantalan tempat poros masuk
+    k = SK('HelmBase', 3); b = band(c); k.box((0, .2, .1), (1, 0, 0), (0, 0, 1), 2., 1.8, .4, b, P, ch=.06)
+    for s in (-1, 1): k.beam((s * w, .25, .1), (s * w, h, .1), .9, .35, b, P, w=(0, 0, 1), ch=.05)
+    k.beam((-w, HUB.y - .06, .1), (w, HUB.y - .06, .1), .5, .56, b, P, ch=.05); k.beam((-w, .95, .1), (w, .95, .1), .36, .4, b, P, ch=.05)   # bantalan & palang bawah
+    spin(k, [(0, -.12), (.24, -.12), (.24, .08), (.19, .12), (0, .12)][::-1], iron, 10, -1.17); return k   # tutup poros di belakang
+def blade(k, pts, c, t0=.18, t1=.07, inset=.09):   # lempeng pahat: tebal t0 di tengah, menipis ke tepi t1
+    pts = [V(p) for p in pts]; m = sum(pts, V((0, 0, 0))) / len(pts); n = len(pts); I = []
+    for i in range(n):   # titik dalam: geser kedua sisi sejajar ke dalam
+        a, b, e = pts[i - 1], pts[i], pts[(i + 1) % n]; u, w = (b - a).normalized(), (e - b).normalized(); f = lambda d: (lambda q: q if q.dot(m - b) > 0 else -q)(V((-d.y, d.x, 0))); p, q = f(u), f(w); I.append(b + (p + q) * inset / max(.35, 1 + p.dot(q)))
+    b = band(c); Z = lambda p, z: p + V((0, 0, z))
+    for s in (-1, 1):
+        k.facet([Z(p, s * t0 / 2) for p in I], b, V((0, 0, s)))
+        for i in range(n): j = (i + 1) % n; o = (pts[i] + pts[j]) / 2 - m; Q = [Z(pts[i], s * t1 / 2), Z(pts[j], s * t1 / 2), Z(I[j], s * t0 / 2), Z(I[i], s * t0 / 2)]; k.face(P, Q, [k.uv(P, q.x + q.y, v, b) for q, v in zip(Q, (.02, .02, .06, .06))], o.normalized() * .3 + V((0, 0, s)))
+    for i in range(n): j = (i + 1) % n; k.facet([Z(pts[i], -t1 / 2), Z(pts[j], -t1 / 2), Z(pts[j], t1 / 2), Z(pts[i], t1 / 2)], b, (pts[i] + pts[j]) / 2 - m)
+
+# ---------- MARLIN: pelek putih berlapis cincin baja, 8 sirip biru miring di antara gagang
+def base_marlin(): return post('navy', 'steel')
+def wheel_marlin(k):
+    rim(k, 1.27, 1.63, .34, 'white'); rim(k, 1.6, 1.79, .46, 'steel', ch=.04); spokes(k, 1.4, 'navy'); hub(k, 'steel'); grips(k, 1.68, 2.2, 'blue')
+    def fin(t):
+        e = at(1, t) - HUB; u = V((-e.y, e.x, 0)); p = HUB + e * 1.74; blade(k, [p + u * .0 - e * .08, p + e * .55 + u * .15, p + e * .75 - u * .35, p - u * .5 - e * .08], 'blue')
+    around(8, fin, .75)
+BASES = dict(marlin=base_marlin); WHEELS = dict(marlin=wheel_marlin)
+def build(name):
+    BASES[name]().done(); k = SK('HelmWheel', 4); WHEELS[name](k); k.done()
+def clearance():   # roda diputar tiap 15 derajat: jarak ke lantai & potongan dengan alas (poros di dalam bantalan tidak dihitung)
+    from mathutils.bvhtree import BVHTree
+    b, w = [bpy.data.objects[n + '_Paint'].data for n in ('HelmBase', 'HelmWheel')]; T = BVHTree.FromPolygons([v.co for v in b.vertices], [p.vertices for p in b.polygons]); c = V((0, -HUB.z, HUB.y)); low = 9; hit = 0; near = 9
+    F = [p.vertices for p in w.polygons if max(math.hypot(w.vertices[i].co.x, w.vertices[i].co.z - HUB.y) for i in p.vertices) > .2]
+    for a in range(0, 360, 15):
+        R = Matrix.Rotation(math.radians(a), 3, 'Y'); q = [R @ (v.co - c) + c for v in w.vertices]; low = min(low, min(p.z for p in q)); hit += len(BVHTree.FromPolygons(q, F).overlap(T)); near = min(near, min(T.find_nearest(q[i])[3] for f in F for i in f))
+    print(f'PUTARAN terendah y={low:.2f} | menembus alas {hit} | jarak terdekat ke alas {near:.2f}')
+def preview(name): clearance(); six('helm', 'Helm', ((3.6, 4.9, 12), (0, 2.95, .4), 66), extra=[('dekat', (2.6, 4.6, 4.6), (.4, 3.4, .8), 45), ('blk', (-3.5, 5, -5), (0, 2.6, .3), 45)])

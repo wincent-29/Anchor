@@ -5,6 +5,14 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-31 — Set Komponen Kapal Pertama (Marlin) Bermodel & Terpasang
+- **Tipe:** aset + kode + Config (baru: `source/ship_set.py`, `ship_sets_{kit,tex,sail,cannon,helm,figurehead,compare}.py`, `ShipSet_marlin`, `generators/ShipSet.luau`, `World/ShipParts`, `ShipPartsConfig`; diubah: `ship_sets_flags.py`, `ShipService`, `CannonService`, `DevService`, `DevPanelController`).
+- **Permintaan user:** abaikan stats, buat modelnya sampai terpasang di Studio; mulai dari set pertama, dikerjakan paralel.
+- **Isi:** Marlin Sail (ukuran sendiri per kapal + side sail), Cannon (ukuran & titik mulut = `StarterCannon`), Wheel, Figurehead (sulur sendiri per lambung), mengikuti sketsa terkunci. 14.810 tris untuk semua varian. Coba: `F2` → `SHIP` → `Marlin Set` / `Starter Set`; set ikut pindah saat ganti kapal. Hanya tampilan, tanpa bonus stat.
+- **Beda dari sketsa:** sirip punggung Figurehead ±0,5 stud lebih rendah (kalau tidak, menembus tiang haluan Wavebreaker); tali & ikatan layar ditambah; kemudi diberi penyangga poros. Warna tekstur dikoreksi untuk cahaya game (`GAME` di `ship_sets_tex.py`).
+- **Teruji di Play (PC, 1 pemain):** kedua kapal, ganti kapal sambil memakai set, tembak meriam, ganti set saat duduk di meriam, kembali ke Starter.
+- **Belum:** penilaian user, HP, 2+ pemain, Shop Lobby, 9 set lain.
+
 ## 2026-12-31 — Kapal Musuh d2–d4 Lebih Besar & Jauh Lebih Lebar
 - **Tipe:** aset + Config (diubah: `source/skeleton_ship_{shape,kit}`, `{skeleton,drowned,pirate}_ship`, `harbor_kit`, 9 model d2–d4, `EnemiesConfig`, `HullConfig.AiVisual`, `WorldConfig.Showcase.Ships`, `IslandQuests/PinewatchFort`).
 - **Permintaan user:** Wavebreaker (tier 2) sudah selebar Brigantine; perbesar Brigantine ke atas dan buat jauh lebih lebar. Kapal pemain tertinggi nanti hanya sedikit lebih besar dari d4.
@@ -38,10 +46,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Isi:** `Climb Aboard` (`E`) muncul dari air atau pantai dalam 8 stud dari tangga, tidak muncul di dek; memanjat dimatikan. Lobby tidak ikut: pemain tidak bisa berada di air di sana dan kapalnya dipagari dinding tak terlihat.
 - **Teruji di Play (PC, 1 pemain):** dari air saat kapal diam & melaju 12 stud/dtk (berdiri di dek < 0,3 dtk, tidak bergeser), kapal uji bilge, sambil membawa peti.
 - **Belum:** penilaian user, HP & gamepad, 2+ pemain, dari pantai. Sketsa rev 2 menunggu persetujuan user.
-
-## 2026-12-31 — Minimap Zoom Dekat Otomatis di Pulau
-- **Tipe:** kode + Config (`MapController`, `Ui/MapView` (`PlayerScale`), `GameHudConfig.Minimap.Land`).
-- **Permintaan user:** saat di pulau dan tidak di kapal, minimap zoom dekat sampai layout pulau jelas.
-- **Isi:** radius 500 stud → 110 (Tipe 1), ±170 (Fortress), 180 (Tipe 2, 3, Havenbrook); pemain tetap di tengah, transisi ±0,5 dtk, panah pemain 1,6x saat zoom dekat. Di kapal (juga saat sandar & melompat di dek) atau > 40 stud dari pulau = zoom jauh. Pulau besar tidak utuh di minimap; utuhnya lewat `M`.
-- **Teruji di Play (PC, 1 pemain):** Fortress, Misty Pines, Raider Outpost, Pinewatch Fort, tepi pantai, naik kapal & lompat di dek.
-- **Belum:** penilaian user, HP (lingkarannya hanya ±67 piksel), 2+ pemain.

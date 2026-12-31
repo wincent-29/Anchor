@@ -121,6 +121,7 @@
 | Aliran air buatan (air terjun, sungai, tumpahan pintu, terowongan) yang menyala & kering menurut sumbernya | `Server/World/WaterFlow`; teksturnya digeser `Client/WaterScroll` (Tag `WaterScroll`, Attribute `Scroll`) |
 | Danau / kolam di darat yang bisa direnangi di permukaan & boleh surut | Part datar ber-Tag `WaterPool` di Model pulau → `GameShared/WaterPools` (renang, kamera); angka `WaveConfig.Pool` |
 | Ganti kapal kru | `ShipService:ChangeShip(shipId)`; sistem yang menyimpan kapal / Hull wajib mendengar `ShipService.Replaced(old)`. Kapal baru: cetakan + satu entri `ShipsConfig.Stats` |
+| Ganti komponen kapal (layar, kemudi, patung haluan, meriam) | `ShipService:SetParts(parts)`; set baru: model di `Assets.ShipComponents` + satu entri `ShipPartsConfig`. Tampilan: `World/ShipParts.dress`; meriam mendengar `ShipService.PartsChanged` |
 | Tangga tali kapal (`E` = langsung ke dek) | TrussPart bernama `Ladder` di Model kapal; `World/ShipLadders.wire(model)` sudah dipanggil `ShipService` untuk semua kapal yang diluncurkan. Angka: `ShipsConfig.Boarding` |
 | Ruang kering di lambung kapal yang lantainya di bawah garis air (palka / bilge) | Part kotak tak terlihat ber-Tag `ShipHold` di Model kapal + Part gelap ber-Tag `HoldGloom` sedikit di atas air → `GameShared/ShipHolds` (renang, di atas kapal), `HoldController` (kamera, laut) |
 | Musuh misi lebih tebal & bernama sendiri | Config quest `Minibosses = { E14 = { HealthScale, DisplayName } }` (`QuestContext`) |

@@ -1,0 +1,41 @@
+# Tekstur model final 10 set komponen kapal. python ship_sets_tex.py <set> <folder hasil>
+#   Set_<set> 1024: 8 baris bahan (urutan = BANDS), dipakai semua komponen set itu. u: 16 stud, v: satu baris; tepi baris sedikit lebih terang = sisi tajam yang aus.
+#   Flag_<set> 1024: gambar ship_sets_flags.py + anyaman kain halus. Jib_<set> 512: kain side sail (warna, tepi, & lambang kecil yang sama).
+# Aturan: lembut & kontras rendah; dari jauh tiap bahan = satu warna.
+import sys, os
+import numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__)); FLAGS = os.path.join(HERE, '..', 'textures_ship_sets')
+HEX = dict(white='EAE7DF', navy='3C5986', steel='A2ADB8', blue='4581B5', black='1D1D22', trim='735238', rope='CEBC99')
+# Warna tekstur supaya di cahaya game (langit biru, matahari terang) tampil seperti HEX lembar sketsa: tanpa ini putih & baja sama-sama biru pucat.
+GAME = dict(white='D9CFB9', steel='898985', blue='4B7FA7', navy='40597E')
+KIND = dict(steel='metal', rope='rope', black='flat')   # sisanya kayu bercat
+BANDS = dict(marlin=['blue', 'navy', 'white', 'steel', 'black', 'trim', 'rope', 'white'])
+if __name__ == '__main__':
+    from PIL import Image
+    name, OUT = sys.argv[1:3]; N = 1024; R = N // 8; rng = np.random.default_rng(11)
+    def noise(sx, sy, h=R, w=N):
+        f = np.fft.fft2(rng.standard_normal((h, w))); y = np.fft.fftfreq(h)[:, None]; x = np.fft.fftfreq(w)[None]
+        a = np.real(np.fft.ifft2(f * np.exp(-2 * np.pi ** 2 * ((x * sx) ** 2 + (y * sy) ** 2)))); return np.clip(a / (a.std() * 2.5), -1, 1)
+    def normal(h, k):
+        gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * k; gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * k
+        n = np.dstack([-gx, gy, np.ones_like(h)]); n /= np.linalg.norm(n, axis=2, keepdims=True); return n * .5 + .5
+    rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)]) / 255
+    d = np.minimum(np.arange(R), np.arange(R)[::-1])[:, None] * np.ones((1, N)); edge = np.clip(1 - d / 8, 0, 1)
+    C, M, G = [], [], []
+    for b in BANDS[name]:
+        k = KIND.get(b, 'paint'); c = rgb(GAME.get(b, HEX[b])); grain = noise(46, 1.6) * .6 + noise(90, 4) * .4; cloud = noise(40, 22)
+        if k == 'paint': s = grain * .035 + cloud * .035 + edge * .10; h = grain * .8; r = .82 + cloud * .05; q = .55
+        elif k == 'metal': s = cloud * .05 + noise(3, 3) * .015 + edge * .12; h = noise(10, 8) * .7; r = .52 + cloud * .07; q = .25
+        elif k == 'rope': t = np.sin((np.arange(N)[None] * 32 + np.arange(R)[:, None] * 16) * 2 * np.pi / N * 1.); s = t * .10 + cloud * .03; h = t; r = .95 + 0 * d; q = .8
+        else: s = cloud * .04; h = cloud * .2; r = .9 + 0 * d; q = .2
+        C.append(np.clip(c[None, None] * (1 + s[..., None]), 0, 1)); M.append(normal(h, q)); G.append(np.dstack([r] * 3))
+    def save(n, *a):
+        for s, x in zip(('Color', 'Normal', 'Roughness'), a): Image.fromarray((np.clip(x, 0, 1) * 255).round().astype('uint8')).save(f'{OUT}/{n}_{s}.png')
+    save(f'Set_{name}', *[np.concatenate(x) for x in (C, M, G)])
+    def cloth(n, im, w):
+        a = np.asarray(im.convert('RGB').resize((w, w), Image.LANCZOS), float) / 255 * (.86, .84, .76) + (.089, .104, .104); q = noise(60, 40, w, w); i = np.arange(w); weave = np.sin(i * np.pi / 2)[None] * np.sin(i * np.pi / 2)[:, None]
+        seam = sum(np.exp(-((i / w - s / 6) * w / 5) ** 2) for s in range(1, 6))[None] * np.ones((w, 1))
+        save(n, a * (1 + q[..., None] * .025), normal(q * 2 + weave * .06 - seam * .6, .8), np.dstack([.95 + 0 * q] * 3))
+    cloth(f'Flag_{name}', Image.open(f'{FLAGS}/{name}.png'), 1024)
+    jib = f'{FLAGS}/jib_{name}.png'
+    if os.path.exists(jib): cloth(f'Jib_{name}', Image.open(jib), 512)

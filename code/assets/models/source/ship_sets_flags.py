@@ -31,12 +31,21 @@ class Flag:
         for i in range(1, 6): x = W * i / 6; d.line([(x, 0), (x, H)], fill=(0, 0, 0, 70), width=5); d.line([(x + 5, 0), (x + 5, H)], fill=(255, 255, 255, 28), width=3)
         d.rectangle([0, 0, W, 16], fill=(0, 0, 0, 60)); im.save(f'{OUT}/{n}.png')
 WHITE, CREAM = (240, 236, 222), (228, 208, 164)
+class Jib(Flag):   # side sail: gambar menutup kotak segitiganya (kiri = haluan, kanan = tiang); lambang kecil di bagian lebar, menghadap haluan
+    T = (0, 0, 1, 1)
+    def poly(s, pts, c, both=True): x, y, k, m = s.T; super().poly([(x + m * k * a, y + k * b) for a, b in pts], c, False)
+    def disc(s, a, b, r, c, ry=None): x, y, k, m = s.T; super().disc(x + m * k * a, y + k * b, r * k, c, ry and ry * k)
+def jib(name, c0, c1, emblem, teeth=11, at=(.62, -.27, .42, -1)):   # c1 = tepi bawah bergerigi ombak
+    f = Jib(c0); f.rect(0, .87, 1, 1, c1); w = W / 470 / teeth
+    for i in range(teeth): x = -W / 940 + i * w; f.poly([(x, -.895), (x + w / 2, -.76), (x + w, -.895)], c1)
+    f.T = at; emblem(f); f.save('jib_' + name)
 # 1 Marlin: ikan layar melompat di atas ombak
 f = Flag((34, 84, 140)); f.rect(0, .80, 1, 1, WHITE)
 for i in range(-3, 4): f.poly([(i * .34 - .17, -.72), (i * .34, -.52), (i * .34 + .17, -.72)], WHITE, False)
-f.stroke([(-.62, -.42), (-.30, .02), (.12, .30), (.44, .40)], .10, .34, WHITE, False); f.poly([(.36, .56), (.58, .50), (.96, .80), (.62, .36), (.40, .22)], WHITE, False)
-f.poly([(-.40, .10), (-.42, .62), (-.12, .78), (.12, .66), (.36, .54), (.10, .28)], WHITE, False); f.poly([(-.58, -.34), (-.92, -.30), (-.70, -.44), (-.64, -.74), (-.48, -.44)], WHITE, False); f.poly([(.06, .14), (.10, -.26), (.30, .20)], WHITE, False); f.disc(.48, .44, .035, (34, 84, 140))
-f.save('marlin')
+def marlin(f):
+    f.stroke([(-.62, -.42), (-.30, .02), (.12, .30), (.44, .40)], .10, .34, WHITE, False); f.poly([(.36, .56), (.58, .50), (.96, .80), (.62, .36), (.40, .22)], WHITE, False)
+    f.poly([(-.40, .10), (-.42, .62), (-.12, .78), (.12, .66), (.36, .54), (.10, .28)], WHITE, False); f.poly([(-.58, -.34), (-.92, -.30), (-.70, -.44), (-.64, -.74), (-.48, -.44)], WHITE, False); f.poly([(.06, .14), (.10, -.26), (.30, .20)], WHITE, False); f.disc(.48, .44, .035, (34, 84, 140))
+marlin(f); f.save('marlin'); jib('marlin', (34, 84, 140), WHITE, marlin)
 # 2 Turtle: tempurung dari atas
 f = Flag((52, 98, 62)); f.poly([(0, 1.05), (.98, 0), (0, -1.05), (-.98, 0)], CREAM, False); G = (36, 72, 46)
 f.disc(0, 0, .43, G, .56); f.poly([(0, .22), (.2, .1), (.2, -.12), (0, -.24), (-.2, -.12), (-.2, .1)], CREAM, False)

@@ -12,7 +12,13 @@
 6. **Aura** (Lantern Maiden, Ember Bull = halus; Stormcaller, Moontide = penuh) dibuat dari VFX Roblox, bukan mesh. Bagian menyala = warna `amber`, `ember`, `glow`, `moon`.
 7. Sebelum melapor: render dari enam sudut yang sama, **bandingkan berdampingan dengan lembarnya**, lalu cek `zfight.py`.
 
-**Belum dicek:** Figurehead di bawah tiang haluan Wavebreaker, dan Sail di tiang & side sail Wavebreaker. Selesaikan ini sebelum model pertama. Sketsa belum lolos `zfight.py`.
+**Cek Wavebreaker (2026-12-31):** kesepuluh Figurehead muat di bawah tiang haluannya; tanduk Stormcaller menyentuh tiang itu, sayap Sea Eagle & semua sulur terbenam di lambungnya yang lebih gemuk. Karena itu sulur & sayap dibuat per kapal, dan Sail punya dua ukuran + side sail.
+
+### 1.1 Membuat model set berikutnya (contoh jadi: Marlin)
+1. `ship_sets_tex.py`: warna set di `HEX`, `GAME` (koreksi cahaya game: putih & baja dibuat lebih hangat / gelap, biru diredam), & `BANDS` (8 baris); gambar side sail: `jib()` di `ship_sets_flags.py`. Lalu `python ship_sets_tex.py <set> ../textures_ship_sets`.
+2. Satu entri + fungsi hiasan di tiap modul slot: `ship_sets_sail.py` (`LOOK`, `EXTRA`), `ship_sets_cannon.py` (`SETS`), `ship_sets_helm.py` (`BASES`, `WHEELS`), `ship_sets_figurehead.py` (`fig_<set>`, `SCROLL`). Bisa dikerjakan paralel, satu orang per slot.
+3. Pratinjau `ship_set.py -- <out> <kerja> <set> <slot>`, banding dengan sketsa `ship_sets_compare.py`, lalu `EXPORT` semua slot jadi satu `.glb`.
+4. Unggah, isi `KITS` di `generators/ShipSet.luau`, jalankan, tambah entri `ShipPartsConfig`. Bila tekstur tetap putih setelah ±1 menit & Play diulang, geser warna satu tingkat di `ship_sets_tex.py` lalu ekspor & unggah lagi (BUG-012).
 
 **Membuat ulang lembar:** `ship_sets_sketch.py` (render `s c h f` + `a_*`) → `ship_sets_angles.py`; lembar ringkasan: `ship_sets_sheet.py`. Semua di `code/assets/models/source/`.
 

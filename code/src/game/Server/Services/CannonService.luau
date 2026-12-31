@@ -183,20 +183,37 @@ end
 local function buildAll()
 	local model, hull = ShipService:WaitForShip()
 	local stats = ShipService:GetStats()
+	local cannonId = ShipService:GetCannonId()
 	for index, relative in stats.Cannons do
-		buildCannon(model, hull, stats.CannonId, index, relative)
+		buildCannon(model, hull, cannonId, index, relative)
 	end
+end
+
+local function vacateAll(ship: Model): { Model }
+	local cannons: { Model } = {}
+	for _, cannon in CollectionService:GetTagged(TAG) do
+		if cannon:IsA("Model") and cannon:IsDescendantOf(ship) then
+			CannonService:Vacate(cannon)
+			table.insert(cannons, cannon)
+		end
+	end
+	return cannons
 end
 
 function CannonService:Start()
 	task.spawn(buildAll)
 	ShipService.Replaced:Connect(function(old: Model)
-		for _, cannon in CollectionService:GetTagged(TAG) do
-			if cannon:IsA("Model") and cannon:IsDescendantOf(old) then
-				CannonService:Vacate(cannon)
-			end
-		end
+		vacateAll(old)
 		buildAll()
+	end)
+	ShipService.PartsChanged:Connect(function()
+		local ship = ShipService:GetSessionShip()
+		if ship then
+			for _, cannon in vacateAll(ship) do
+				cannon:Destroy()
+			end
+			buildAll()
+		end
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		seatOfPlayer[player] = nil

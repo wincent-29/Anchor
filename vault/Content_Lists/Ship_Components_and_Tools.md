@@ -19,7 +19,7 @@
 | ID | Nama Helm | Fase Tema | Passive Buff Kapal (Base Stat) | Harga / Sumber | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `StarterHelm` *(AI)* | Starter Helm | Pirate | — (roda kayu polos) | Starter | `[x] Terpasang` |
-| `MarlinWheel` *(AI)* | Marlin Wheel | Pirate | Damage kandas −25% *(AI)* | Tingkat I | `[ ] Model` (sketsa disetujui) |
+| `MarlinWheel` *(AI)* | Marlin Wheel | Pirate | Damage kandas −25% *(AI)* | Tingkat I | `[/]` Model terpasang di Main Game (tombol DEV); stat & harga belum |
 | `IronshellWheel` *(AI)* | Ironshell Wheel | Pirate | Damage kebocoran −15% *(AI)* | Tingkat I | `[ ] Model` (sketsa disetujui) |
 | `RamhornWheel` *(AI)* | Ramhorn Wheel | Pirate | Damage tabrakan −25% *(AI)* | Tingkat I | `[ ] Model` (sketsa disetujui) |
 | `ReefsharkWheel` *(AI)* | Reefshark Wheel | Pirate | Tabrakanmu +30% damage *(AI)* | Tingkat II | `[ ] Model` (sketsa disetujui) |
@@ -36,7 +36,7 @@
 | ID | Nama Sail | Fase Tema | Dibanding Starter Sail di kapal awal | Angka di Config (`PlayerShip.Sails`) | Harga / Sumber | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `StarterSail` *(AI)* | Starter Sail | Pirate | — | +12 kn, +2 akselerasi *(AI)* | Starter | `[x] Terpasang` |
-| `MarlinSail` *(AI)* | Marlin Sail | Pirate | Laju +8% | +17 kn, +2 akselerasi | Tingkat I | `[ ] Model` (sketsa disetujui) |
+| `MarlinSail` *(AI)* | Marlin Sail | Pirate | Laju +8% | +17 kn, +2 akselerasi | Tingkat I | `[/]` Model terpasang di Main Game (tombol DEV); stat & harga belum |
 | `IronshellSail` *(AI)* | Ironshell Sail | Pirate | Belok +12% | +12 kn, +2 akselerasi | Tingkat I | `[ ] Model` (sketsa disetujui) |
 | `RamhornSail` *(AI)* | Ramhorn Sail | Pirate | Akselerasi +20% | +12 kn, +4 akselerasi | Tingkat I | `[ ] Model` (sketsa disetujui) |
 | `ReefsharkSail` *(AI)* | Reefshark Sail | Pirate | Laju +10%, Akselerasi +15% | +18 kn, +3,5 akselerasi | Tingkat II | `[ ] Model` (sketsa disetujui) |
@@ -51,7 +51,7 @@
 | ID | Nama Cannon | Fase Tema | Base Damage | Reload / Cooldown | Efek Khusus | Harga / Sumber | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `StarterCannon` *(AI)* | Starter Cannon | Pirate | 60 *(AI)* | 3 dtk *(AI)* | — | Starter | `[x] Terpasang` (rev 2, 2026-12-31) |
-| `MarlinCannon` *(AI)* | Marlin Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Isi ulang 8% lebih cepat | Tingkat I | `[ ] Model` (sketsa disetujui) |
+| `MarlinCannon` *(AI)* | Marlin Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Isi ulang 8% lebih cepat | Tingkat I | `[/]` Model terpasang di Main Game (tombol DEV); stat & harga belum |
 | `IronshellCannon` *(AI)* | Ironshell Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +8% | Tingkat I | `[ ] Model` (sketsa disetujui) |
 | `RamhornCannon` *(AI)* | Ramhorn Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +14%, Jarak −10% | Tingkat I | `[ ] Model` (sketsa disetujui) |
 | `ReefsharkCannon` *(AI)* | Reefshark Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +15% | Tingkat II | `[ ] Model` (sketsa disetujui) |
@@ -65,7 +65,7 @@
 ## 5. Figurehead (Passive Buff untuk Pemain)
 | ID | Nama Figurehead | Fase Tema | Passive Buff Pemain (Base Stat) | Harga / Sumber | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `MarlinFigurehead` *(AI)* | Marlin Figurehead | Pirate | Lari +5%, renang +20% *(AI)* | Tingkat I | `[ ] Model` (sketsa disetujui) |
+| `MarlinFigurehead` *(AI)* | Marlin Figurehead | Pirate | Lari +5%, renang +20% *(AI)* | Tingkat I | `[/]` Model terpasang di Main Game (tombol DEV); stat & harga belum |
 | `IronshellFigurehead` *(AI)* | Ironshell Figurehead | Pirate | HP pemain +8% *(AI)* | Tingkat I | `[ ] Model` (sketsa disetujui) |
 | `RamhornFigurehead` *(AI)* | Ramhorn Figurehead | Pirate | Damage melee +6% *(AI)* | Tingkat I | `[ ] Model` (sketsa disetujui) |
 | `ReefsharkFigurehead` *(AI)* | Reefshark Figurehead | Pirate | Damage melee +9% *(AI)* | Tingkat II | `[ ] Model` (sketsa disetujui) |

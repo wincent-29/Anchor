@@ -577,6 +577,15 @@ local function buildShip()
 		command("Use Wavebreaker", "ChangeShip", "Wavebreaker"),
 	})
 	row({ command("Bilge Test Ship", "BilgeTestShip") })
+	subheader("Ship parts (look only)")
+	local parts = Config.ShipParts
+	for index = 1, #parts.SetOrder, 2 do
+		local buttons = {}
+		for _, setId in { parts.SetOrder[index], parts.SetOrder[index + 1] } do
+			table.insert(buttons, command(parts.Sets[setId].DisplayName, "ShipSet", setId))
+		end
+		row(buttons)
+	end
 end
 
 local function buildWorld()

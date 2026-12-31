@@ -1,0 +1,103 @@
+# Sail 10 set: SailS_* (kapal awal), SailW_* (Wavebreaker), JibW_* (side sail Wavebreaker). Titik asal = SailSlot (kaki tiang di dek), haluan -z.
+# Potongan layar sama untuk semua set (user); set baru = satu baris di LOOK. Hiasan khas (lentera, tanduk, bulan) ditambahkan lewat EXTRA[set](k, kapal).
+from ship_sets_kit import *
+import starter_ship_shape as A_, wavebreaker_cabin_shape as W_
+CHECK = ('SailS', 'SailW', 'JibW'); FWD['sailW'] = FWD['jib'] = (0, 0, -1)
+LOOK = dict(   # yard = palang, tip = ujung & gelang, top = panji, hem = tepi bawah (49 angka potongan 0..1, None = utuh)
+    marlin=dict(yard='trim', tip='steel', top='white', hem=None))
+EXTRA = {}
+def _ship(mod, z):   # titik kapal -> relatif SailSlot
+    return lambda x, y, q: V((x, y - mod.DECK, q - z))
+sh = _ship(A_, A_.MAST); wh = _ship(W_, W_.MAST[0])
+SHIPS = dict(   # y = palang, z = palang di depan tiang, top = puncak tiang Hull & jari-jarinya, f = pengali tebal
+    S=dict(y=25 - A_.DECK, z=-.98, r=.42, end=8.3, w=(7.8, 8.5), drop=.3, h=13.2, arch=1.0, belly=2.2, top=(27.7 - A_.DECK, .42), f=1.,
+           clew=lambda s: sh(s * (A_.half(1.5) * .985 - .2), A_.sheer(1.5) + .3, 1.5)),
+    W=dict(y=35.35 - W_.DECK, z=-1.27, r=.5, end=12.1, w=(11.5, 13.), drop=.35, h=18.2, arch=1.4, belly=3.0, top=(43. - W_.DECK, .4), f=1.2,
+           clew=lambda s: sh_w(s)))
+def sh_w(s): return wh(*W_.skin(-.6, W_.main(-.6) + W_.RAIL - W_.WALL + .1, s, -.3))
+def tube(k, pts, r, c='rope', n=5):   # tali / batang bundar menerus dalam bahan Paint
+    pts = [V(p) for p in pts]; L = 0; R = []; b = band(c)
+    for i, p in enumerate(pts):
+        d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized(); a = d.cross(V((0, 1, 0)) if abs(d.y) < .9 else V((1, 0, 0))).normalized(); e = d.cross(a)
+        if i: L += (p - pts[i - 1]).length
+        R.append((p, [p + (a * math.cos(2 * math.pi * q / n) + e * math.sin(2 * math.pi * q / n)) * r for q in range(n)], L))
+    for (c0, P, u0), (c1, Q, u1) in zip(R, R[1:]):
+        for q in range(n): j = (q + 1) % n; v0, v1 = .1 + .8 * q / n, .1 + .8 * (q + 1) / n; k.face('Paint', [P[q], P[j], Q[j], Q[q]], [k.uv('Paint', u0, v0, b), k.uv('Paint', u0, v1, b), k.uv('Paint', u1, v1, b), k.uv('Paint', u1, v0, b)], (P[q] + P[j]) / 2 - c0, True)
+    for (c0, P, _), d in ((R[0], pts[0] - pts[1]), (R[-1], pts[-1] - pts[-2])): k.facet(P, b, d)
+def spun(k, c, d, prof, col, n=10, along=False):   # lathe bersegi berporos arah d; prof = (jari-jari, jarak dari c)
+    turned(k, lambda: k.lathe((0, 0, 0), prof, n, band(col), 'Paint', False, along), V((0, 1, 0)).rotation_difference(V(d).normalized()).to_matrix(), c)
+def knob(k, c, r, col, n=8): spun(k, c, (0, 1, 0), [(r * math.sin(math.pi * i / 5), -r * math.cos(math.pi * i / 5)) for i in range(6)], col, n)
+def fabric(k, g, P, F, U, t=.05):   # kain dua sisi dari titik P[kunci], muka F, uv U; normal halus, tepinya ditutup
+    N = {q: V((0, 0, 0)) for q in P}; E = {}
+    for f in F:
+        n = (P[f[1]] - P[f[0]]).cross(P[f[2]] - P[f[0]]); n = n + (P[f[2]] - P[f[0]]).cross(P[f[3]] - P[f[0]]) if len(f) == 4 else n
+        for q in f: N[q] += n
+        for a, b in zip(f, f[1:] + f[:1]): E[(a, b)] = E.get((a, b), 0) + 1
+    N = {q: n.normalized() * t for q, n in N.items()}
+    for f in F:
+        n = sum((N[q] for q in f), V((0, 0, 0)))
+        for d in (1, -1): k.face(g, [P[q] + N[q] * d for q in f], [U[q] for q in f], n * d, True)
+    for a, b in E:
+        if (b, a) not in E:
+            m = (P[b] - P[a]).cross(N[a]); k.face(g, [P[a] + N[a], P[b] + N[b], P[b] - N[b], P[a] - N[a]], [U[a], U[b], U[b], U[a]], m)
+def pennant(k, top, z, f, col, tip):   # selubung puncak tiang, tiang panji, bola, panji bercabang ke buritan
+    y, r = top; b = band(col); spun(k, (0, y, z), (0, 1, 0), [(r + .02, -.2), (r + .16, -.2), (r + .16, .12), (.22 * f, .26), (0, .26)], tip, 8)
+    h = 3.2 * f; spun(k, (0, y, z), (0, 1, 0), [(.16 * f, .1), (.13 * f, h)], 'trim', 6, True); knob(k, (0, y + h + .16 * f, z), .3 * f, tip)
+    q = lambda x, a, c: V((x * f, y + h + (c - 30.8) * f, z + a * f)); P = dict(A=q(0, .1, 30.4), B=q(0, .1, 28.6), C=q(.2, 2.6, 29.1), G=q(.2, 2.6, 30.26), D=q(-.12, 5.2, 28.7), E=q(.05, 3.9, 29.5), F=q(-.12, 5.4, 30.1)); o = V((.06, 0, 0))
+    for t in ('ABCG', 'GCE', 'CDE', 'GEF'):
+        for d in (1, -1): k.face('Paint', [P[e] + o * d for e in t], [k.uv('Paint', P[e].z, .2 + .6 * (P[e].y - P['B'].y) / (1.8 * f), b) for e in t], o * d)
+    ring = 'BCDEFGA'   # berlawanan arah jarum jam di bidang (z, y): sisi luar = (dy, -dz)
+    for a, e in zip(ring, ring[1:] + ring[0]): k.facet([P[a] + o, P[e] + o, P[e] - o, P[a] - o], b, V((0, P[a].z - P[e].z, P[e].y - P[a].y)))
+def mainsail(kind, look):
+    s_ = SHIPS[kind]; f, y, z, r, e = (s_[q] for q in ('f', 'y', 'z', 'r', 'end')); w0, w1 = s_['w']; tip = look['tip']; hem = look['hem']; k = SK('Sail' + kind, 8)
+    spun(k, (-e, y, z), (1, 0, 0), [(r, 0), (r, 2 * e)], look['yard'], 8, True)
+    for s in (-1, 1):
+        spun(k, (s * (e - .1), y, z), (s, 0, 0), [(0, 0), (r * 1.24, 0), (r * 1.43, .28 * f), (r * 1.19, .5 * f), (r * 1.48, .82 * f), (r * .3, 1.28 * f), (0, 1.28 * f)], tip)
+        b = .3 * f; spun(k, (s * w0 * .327 - b / 2, y, z), (1, 0, 0), [(r, 0), (r + .13, 0), (r + .13, b), (r, b)], tip, 8)
+        d = V((1, s * .42, 0)).normalized(); b = .46 * f; spun(k, V((s * w0 * .71, y, z)) - d * b / 2, d, [(r * .9, 0), (r + .2, 0), (r + .2, b), (r * .9, b)], tip, 8)
+    nx, ny = (48 if hem else 24), 12
+    def S(u, v):
+        q = (u + 1) / 2; cut = hem[round(q * (len(hem) - 1))] if hem else 0; v = v * (1 - cut * v ** 3); bow = s_['belly'] * (1 - u * u) * math.sin(math.pi * (.03 + .85 * v)) + .12 * f * abs(math.sin(6 * math.pi * q)) * min(1, v * 5)
+        return V((u * (w0 + (w1 - w0) * v), y - s_['drop'] - s_['h'] * v + s_['arch'] * (1 - u * u) * v ** 3, z - .16 - bow)), (1 - q, 1 - v)
+    G = {(i, j): S(2 * i / nx - 1, j / ny) for i in range(nx + 1) for j in range(ny + 1)}
+    fabric(k, 'Flag', {q: a for q, (a, _) in G.items()}, [((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)) for i in range(nx) for j in range(ny)], {q: a for q, (_, a) in G.items()})
+    o = .075 * f; at = lambda i, j: G[i, j][0] + V((-o if i == 0 else o if i == nx else 0, -o if j == ny and not hem else 0, 0))   # tali duduk di luar tepi kain, tidak menumpuk di atasnya
+    edge = [at(0, j) for j in range(ny + 1)] + ([at(i, ny) for i in range(1, nx + 1)] if not hem else []); right = [at(nx, j) for j in range(ny, -1, -1)]
+    if hem: tube(k, edge, .08 * f); tube(k, right, .08 * f)
+    else: tube(k, edge + right[1:], .08 * f)
+    for i in range(6): x = w0 * (-.833 + i / 3); spun(k, (x - .09 * f, y, z), (1, 0, 0), [(r, 0), (r + .13, 0), (r + .13, .18 * f), (r, .18 * f)], 'rope', 8)   # ikatan kain di tengah tiap lajur
+    yt, rt = s_['top']; spun(k, (0, yt - .95, 0), (0, 1, 0), [(rt, 0), (rt + .24, 0), (rt + .24, .3), (rt, .3)], 'rope', 8)   # lilitan tali di tiang
+    for s in (-1, 1): tube(k, [(s * e * .96, y + r * .8, z), (s * (rt + .1), yt - .8, -.1)], .08 * f); c = G[nx if s > 0 else 0, ny][0]; tube(k, [c, s_['clew'](s)], .08 * f); knob(k, c, .17 * f, tip, 6)
+    pennant(k, s_['top'], 0, f, look['top'], tip); return k
+def sidesail(look):
+    k = SK('JibW', 9); H, B, A = [wh(*p) for p in W_.JIB]; n = 14; P = {}; U = {}; F = []; lo = min(H.z, B.z, A.z); hi = max(H.z, B.z, A.z); y0 = min(B.y, A.y)
+    for i in range(n + 1):
+        for j in range(n + 1 - i): a, b = j / n, i / n; g = 1 - a - b; p = H * a + B * b + A * g; U[i, j] = ((p.z - lo) / (hi - lo), (p.y - y0) / (H.y - y0)); P[i, j] = p + V((-28 * a * b * g, 0, 0))
+    for i in range(n):
+        for j in range(n - i): F.append(((i, j), (i + 1, j), (i, j + 1))); F += [((i + 1, j), (i + 1, j + 1), (i, j + 1))] if i + j < n - 1 else []
+    fabric(k, 'Jib', P, F, U, .06); m = (H + B + A) / 3
+    def bolt(pts, w):   # tali tepi, digeser keluar sebesar jari-jarinya
+        d = pts[-1] - pts[0]; q = V((0, d.z, -d.y)).normalized(); q = q if q.dot(pts[0] - m) > 0 else -q; tube(k, [p + q * w * .95 for p in pts], w)
+    bolt([H, B], .13); bolt([B, A], .1); bolt([A, H], .1)
+    MZ, MT = W_.MAST; tube(k, [H, wh(0, MT - 4.6, MZ - .4)], .1); tube(k, [B, B + V((0, -.55, -.6))], .13)
+    for s in (-1, 1): tube(k, [A, wh(*W_.skin(-15.6, W_.main(-15.6) + W_.RAIL - W_.WALL + .1, s, -.3))], .1)
+    for p in (H, B, A): knob(k, p, .24, look['tip'], 6)
+    return k
+def build(name):
+    look = LOOK[name]
+    for kind in 'SW': k = mainsail(kind, look); EXTRA.get(name, lambda *a: 0)(k, SHIPS[kind]); k.done()
+    sidesail(look).done()
+def on_ship(kit, parts, slot, views):   # layar terpasang di Hull aslinya (pratinjau saja)
+    sc = bpy.context.scene; d = os.path.join(HERE, '..', kit + '.blend')
+    with bpy.data.libraries.load(d) as (a, b): b.objects = [n for n in a.objects if n.startswith('Hull_')]
+    for o in bpy.data.objects: o.hide_render = o.type == 'MESH'
+    for o in b.objects: sc.collection.objects.link(o); o.hide_render = False
+    for o in list(bpy.data.objects):
+        if o.name.startswith(parts): q = bpy.data.objects.new('View', o.data); q.location = (slot[0], -slot[2], slot[1]); sc.collection.objects.link(q)
+    cam = sc.camera; sc.render.resolution_x, sc.render.resolution_y = 1000, 1000
+    for n, p, t, f in views: p, t = [V((q[0], -q[2], q[1])) for q in (p, t)]; cam.location = p; cam.rotation_euler = (t - p).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = f; sc.render.filepath = f'{SCR}/sail_ship_{n}.png'; bpy.ops.render.render(write_still=True)
+    for o in b.objects: o.hide_render = True
+def preview(name):
+    six('sail', 'SailS', ((17, 19.5, -46), (0, 16.6, 0), 74)); six('sailW', 'SailW', ((22, 24, -62), (0, 24, 0), 74)); six('jib', 'JibW', ((-40, 22, -40), (0, 19, -19), 60))
+    on_ship('StarterShipKit', ('SailS',), (0, A_.DECK, A_.MAST), [('S1', (44, 22, -52), (0, 13, -3), 42), ('S2', (-40, 24, 46), (0, 14, -2), 42), ('S3', (9, 33, -16), (0, 27, -2), 50)])
+    on_ship('WavebreakerKit', ('SailW', 'JibW'), (0, W_.DECK, W_.MAST[0]), [('W1', (-66, 28, -62), (0, 20, -9), 42), ('W2', (62, 30, 56), (0, 20, -6), 42), ('W3', (14, 48, -28), (0, 41, -8), 50), ('W4', (95, 20, -14), (0, 21, -14), 58)])

@@ -17,6 +17,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local ShipPartsTypes = require(ReplicatedStorage.Shared.Config.ShipPartsConfig)
 local ShipsTypes = require(ReplicatedStorage.Shared.Config.ShipsConfig)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
 local Prompts = require(ReplicatedStorage.Shared.Utils.Prompts)
@@ -26,6 +27,7 @@ local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local SeatExit = require(script.Parent.Parent.World.SeatExit)
 local Seabed = require(script.Parent.Parent.World.Seabed)
 local ShipLadders = require(script.Parent.Parent.World.ShipLadders)
+local ShipParts = require(script.Parent.Parent.World.ShipParts)
 local ShipPhysics = require(script.Parent.Parent.World.ShipPhysics)
 local GameSessionService = require(script.Parent.GameSessionService)
 local WorldService = require(script.Parent.WorldService)
@@ -56,6 +58,10 @@ local replacedEvent = Instance.new("BindableEvent")
 -- dihapus sesaat kemudian: pindahkan apa pun yang menempel padanya.
 ShipService.Replaced = replacedEvent.Event
 
+local partsChangedEvent = Instance.new("BindableEvent")
+-- () komponen kapal sesi diganti (SetParts).
+ShipService.PartsChanged = partsChangedEvent.Event
+
 local helmTakenEvent = Instance.new("BindableEvent")
 -- (player) kemudi baru saja diduduki pemain.
 ShipService.HelmTaken = helmTakenEvent.Event
@@ -64,6 +70,7 @@ local shipsFolder: Folder
 local controlsFolder: Folder
 local sessionShip: Model? = nil
 local testShip: Model? = nil -- kapal uji panel DEV; berlayar sendiri, tanpa HP & stok
+local equippedParts: ShipPartsTypes.Parts = {} -- komponen pilihan kru; ikut pindah saat kapalnya diganti
 local shipCount = 0
 local lastPush: { [Model]: number } = {}
 local handledLeave: { [Model]: number } = {}
@@ -290,7 +297,11 @@ local function spawnShip(shipId: string): Model?
 		warn(`[Ship] Template kapal tidak ditemukan: ServerStorage.Assets.Ships.{shipId}`)
 		return nil
 	end
-	return launchShip(template:Clone(), shipId, dockFor(shipId))
+	local model = template:Clone()
+	if next(equippedParts) then
+		ShipParts.dress(model, shipId, equippedParts)
+	end
+	return launchShip(model, shipId, dockFor(shipId))
 end
 
 -- ===== Kru =====
@@ -433,6 +444,20 @@ end
 -- Stat kapal sesi (Config.Ships.Stats).
 function ShipService:GetStats(): ShipsTypes.ShipStats
 	return statsOf(sessionShip and sessionShip:GetAttribute("ShipId"))
+end
+
+-- Meriam yang dipakai kapal sesi: komponen pilihan kru, atau bawaan kapalnya.
+function ShipService:GetCannonId(): string
+	return equippedParts.Cannon or ShipService:GetStats().CannonId
+end
+
+-- Ganti komponen kapal sesi (Config.ShipParts). Slot yang tidak diisi kembali ke bawaan kapalnya.
+function ShipService:SetParts(parts: ShipPartsTypes.Parts)
+	equippedParts = table.clone(parts)
+	if sessionShip then
+		ShipParts.dress(sessionShip, sessionShip:GetAttribute("ShipId") :: string, equippedParts)
+	end
+	partsChangedEvent:Fire()
 end
 
 -- Tempat kapal sesi bersandar di dermaga Fort.

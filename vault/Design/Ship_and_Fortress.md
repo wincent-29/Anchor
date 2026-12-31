@@ -40,7 +40,7 @@
 - Versi lengkap dari layar: selain layar utama, tiang itu punya **side sail**: layar segitiga di **depan** tiang yang **menyatu dengan haluan** (terikat di tiang haluan; user, rev 2). Ada atau tidaknya ditentukan oleh Hull, per tiang *(AI)*.
 - **Tanpa slot sendiri.** Tampilan & kustomisasinya selalu mengikuti Sail yang terpasang di tiang itu (termasuk Transmog *(AI)*).
 - **Bonus +0,5 dari stat Sail yang terpasang**, jadi tiang bersamping = stat Sail × 1,5. Yang dikali hanya stat dari Sail, bukan kecepatan dasar kapal *(AI)*. Kapal bertiang banyak: kalikan tiap tiang dulu, baru dirata-rata *(AI)*.
-- **Angka *(AI)*:** `StarterSail` = +12 kn & +2 akselerasi, dipisah dari kapalnya (`Balancing/PlayerShip.Sails`). Kapal awal 48 + 12 = 60 kn; Wavebreaker 44 + 18 = 62 kn. Belum ada pemasangan Sail lain; usulan Sail di [[Ship_Components_and_Tools]] masih berupa persen dan perlu disamakan.
+- **Angka *(AI)*:** `StarterSail` = +12 kn & +2 akselerasi, dipisah dari kapalnya (`Balancing/PlayerShip.Sails`). Kapal awal 48 + 12 = 60 kn; Wavebreaker 44 + 18 = 62 kn. Belum ada pemasangan Sail lain; usulan 10 Sail sudah memakai satuan ini ([[Ship_Components_and_Tools]] 3); bonus belok belum ada di kode.
 
 ### 1.3 Kapal Berbilge (ditunda user 2026-12-31, untuk kapal berikutnya)
 - **Bilge yang bisa dimasuki (keputusan user 2026-12-30)**, lantainya di bawah garis air. Sudah terbukti jalan di greybox (`BilgeTestShip`, [[System_Notes]] "Palka / bilge").

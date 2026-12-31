@@ -33,19 +33,19 @@
 ## 3. Sail (Kecepatan & Mobilitas Kapal)
 > **Side sail** bukan baris di sini: ia mengikuti Sail di tiangnya dan menambah 0,5 dari stat-nya ([[Ship_and_Fortress]] 1.2).
 
-| ID | Nama Sail | Fase Tema | Bonus (laju / belok / akselerasi) | Catatan | Harga / Sumber | Status |
+| ID | Nama Sail | Fase Tema | Dibanding Starter Sail di kapal awal | Angka di Config (`PlayerShip.Sails`) | Harga / Sumber | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `StarterSail` *(AI)* | Starter Sail | Pirate | +12 kn, +2 akselerasi *(AI)* | — | Starter | `[x] Terpasang` |
-| `MarlinSail` *(AI)* | Marlin Sail | Pirate | Laju +8% | — | Tingkat I | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `IronshellSail` *(AI)* | Ironshell Sail | Pirate | Belok +12% | — | Tingkat I | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `RamhornSail` *(AI)* | Ramhorn Sail | Pirate | Akselerasi +20% | — | Tingkat I | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `ReefsharkSail` *(AI)* | Reefshark Sail | Pirate | Laju +10%, Akselerasi +15% | — | Tingkat II | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `SeaEagleSail` *(AI)* | Sea Eagle Sail | Pirate | Belok +18%, Laju +5% | — | Tingkat II | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `LionheartSail` *(AI)* | Lionheart Sail | Pirate | Laju +7%, Belok +10% | — | Tingkat II | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `LanternMaidenSail` *(AI)* | Lantern Maiden Sail | Pirate | Laju +10%, Belok +12% | — | Tingkat III | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `EmberBullSail` *(AI)* | Ember Bull Sail | Pirate | Laju +15%, Belok −5% | — | Tingkat III | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `StormcallerSail` *(AI)* | Stormcaller Sail | Fantasy | Laju +14%, belok +10%, Perfect: melesat 5 detik | — | Fantasi, `UnlockedLateGame` | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `MoontideSail` *(AI)* | Moontide Sail | Fantasy | Laju +10%, belok +20%, Akselerasi +25% | — | Fantasi, `UnlockedLateGame` | `[ ] Draft` (sketsa rev 2 menunggu user) |
+| `StarterSail` *(AI)* | Starter Sail | Pirate | — | +12 kn, +2 akselerasi *(AI)* | Starter | `[x] Terpasang` |
+| `MarlinSail` *(AI)* | Marlin Sail | Pirate | Laju +8% | +17 kn, +2 akselerasi | Tingkat I | `[ ] Draft` (sketsa rev 2 menunggu user) |
+| `IronshellSail` *(AI)* | Ironshell Sail | Pirate | Belok +12% | +12 kn, +2 akselerasi | Tingkat I | `[ ] Draft` (sketsa rev 2 menunggu user) |
+| `RamhornSail` *(AI)* | Ramhorn Sail | Pirate | Akselerasi +20% | +12 kn, +4 akselerasi | Tingkat I | `[ ] Draft` (sketsa rev 2 menunggu user) |
+| `ReefsharkSail` *(AI)* | Reefshark Sail | Pirate | Laju +10%, Akselerasi +15% | +18 kn, +3,5 akselerasi | Tingkat II | `[ ] Draft` (sketsa rev 2 menunggu user) |
+| `SeaEagleSail` *(AI)* | Sea Eagle Sail | Pirate | Belok +18%, Laju +5% | +15 kn, +2 akselerasi | Tingkat II | `[ ] Draft` (sketsa rev 2 menunggu user) |
+| `LionheartSail` *(AI)* | Lionheart Sail | Pirate | Laju +7%, Belok +10% | +16 kn, +2 akselerasi | Tingkat II | `[ ] Draft` (sketsa rev 2 menunggu user) |
+| `LanternMaidenSail` *(AI)* | Lantern Maiden Sail | Pirate | Laju +10%, Belok +12% | +18 kn, +2 akselerasi | Tingkat III | `[ ] Draft` (sketsa rev 2 menunggu user) |
+| `EmberBullSail` *(AI)* | Ember Bull Sail | Pirate | Laju +15%, Belok −5% | +21 kn, +2 akselerasi | Tingkat III | `[ ] Draft` (sketsa rev 2 menunggu user) |
+| `StormcallerSail` *(AI)* | Stormcaller Sail | Fantasy | Laju +14%, belok +10%, Perfect: melesat 5 detik | +20 kn, +2 akselerasi | Fantasi, `UnlockedLateGame` | `[ ] Draft` (sketsa rev 2 menunggu user) |
+| `MoontideSail` *(AI)* | Moontide Sail | Fantasy | Laju +10%, belok +20%, Akselerasi +25% | +18 kn, +4,5 akselerasi | Fantasi, `UnlockedLateGame` | `[ ] Draft` (sketsa rev 2 menunggu user) |
 
 ## 4. Cannon (Daya Hancur Kapal)
 | ID | Nama Cannon | Fase Tema | Base Damage | Reload / Cooldown | Efek Khusus | Harga / Sumber | Status |

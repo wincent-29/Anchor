@@ -5,12 +5,14 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
-## 2026-12-31 — Livery (Cat, Motif, Ornamen Lambung): Aturan + Sketsa 3 Tingkat Bridging
-- **Tipe:** vault + sketsa 3D (baru: `Ref_Ship_Livery.md`, `LiveryBridging_{1,2}_*.jpg`, `source/ship_livery{,_tex,_sheet}.py`; diubah: `Ship_and_Fortress.md` 1.4, `Ship_Components_and_Tools.md` 5.2).
+## 2026-12-31 — Livery (Cat, Motif, Ornamen Lambung) 3 Tingkat Bridging Terpasang di Main Game
+- **Tipe:** aset + kode + Config + vault (baru: `generators/ShipLivery.luau`, 6 paket `Livery_<set>_<ShipId>`; diubah: `ShipPartsConfig`, `World/ShipParts`, `ShipService`; baru: `Ref_Ship_Livery.md`, `LiveryBridging_{1,2}_*.jpg`, `source/ship_livery{,_tex,_sheet}.py`; diubah: `Ship_and_Fortress.md` 1.4, `Ship_Components_and_Tools.md` 5.2).
 - **Permintaan user:** lambung terlalu polos. Livery murni tampilan, didapat dengan mengoleksi satu set (Helm, Sail, Figurehead, Cannon; Hull tidak termasuk), mulai dari Bridging.
 - **Rev 2:** rev 1 terlalu mewah menurut user; disederhanakan jadi sabuk besi / satu pita krem / navy di lambung atas, masing-masing maksimal satu lis.
 - **Isi:** Ironbound, Naval Brass, Gilded di kapal awal & Wavebreaker, dirender di atas model kapal & komponen yang asli. 0 permukaan bertumpuk.
-- **Belum:** penilaian user, model ekspor, pemasangan di game, kode koleksi set.
+- **Aturan baru (user):** setiap Livery wajib ada untuk semua Hull, dan sebaliknya; Studio memberi peringatan bila ada yang kurang.
+- **Teruji:** pasang, ganti, dan lepas Livery di kedua kapal (mode Edit); warna dicek & dikoreksi di Studio.
+- **Belum:** dites di Play, penilaian user di game, kode koleksi set, HP.
 
 ## 2026-12-31 — Implementasi 3 Tingkat Tier Bridging + Pondasi VFX Meriam
 - **Tipe:** aset + kode + Config (baru: `Config/CannonVfxConfig`, `source/ship_sets_cannonball.py`, `ShipSet_{ironbound,navalbrass,gilded}.{glb,json,blend}`, tekstur `textures_ship_sets/{Set,Flag,Jib}_{ironbound,navalbrass,gilded}_*`; diubah: `Config/init`, `ShipPartsConfig`, `CannonService`, `CannonballService`, `CannonballController`, `DevPanelController`, `generators/ShipSet.luau`, `source/ship_set.py`, `ship_sets_{tex,flags,sail,cannon,helm}.py`).

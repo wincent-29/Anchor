@@ -1,4 +1,4 @@
-# Reference: Livery — Cat, Motif, & Ornamen Lambung (SKETSA REV 2, MENUNGGU PENILAIAN USER, 2026-12-31)
+# Reference: Livery — Cat, Motif, & Ornamen Lambung (REV 2 DISETUJUI USER & TERPASANG DI MAIN GAME, 2026-12-31)
 
 > **Permintaan user (2026-12-31):** lambung kayu terlalu polos; tambah komponen tampilan (warna, motif, ornamen). Murni tampilan, didapat dengan mengoleksi satu set, bukan dibeli. Mulai dari 3 tingkat Bridging.
 > **Aturan main:** [[Ship_and_Fortress]] 1.4 | **Daftar:** [[Ship_Components_and_Tools]] 5.2 | **Gaya:** [[World_Art_Rules]] 1.2 | **Set asal:** [[Ref_Ship_Bridging]]
@@ -24,7 +24,19 @@
 - Serat & sambungan papan tetap terlihat, cat aus tipis di tepi papan. Hindari kayu merah polos (ciri kapal Pirate).
 - `code/assets/models/source/`: `ship_livery_tex.py` (tekstur) -> `ship_livery.py` (bangun & render) -> `ship_livery_sheet.py` (lembar).
 
-## 3. Sebelum dipasang
-- [ ] Penilaian user atas sketsa.
-- [ ] Lubang kebocoran tetap jelas di atas cat navy & pita krem dan tidak tertutup ornamen.
-- [x] Ringan: 870-1.350 segitiga per Livery per kapal.
+## 3. Menambah Livery atau Hull (WAJIB lengkap, keputusan user 2026-12-31)
+| Livery | `StarterShip` | `Wavebreaker` |
+| :--- | :---: | :---: |
+| `IronboundLivery` | ✅ | ✅ |
+| `NavalBrassLivery` | ✅ | ✅ |
+| `GildedLivery` | ✅ | ✅ |
+
+> Hull baru = satu kolom baru, Livery baru = satu baris baru; **semua sel harus terisi** sebelum pekerjaannya dianggap selesai.
+
+**Livery baru:** (1) warna di `ship_livery_tex.py` `SETS`; (2) fungsi ornamen bernama set-nya di `ship_livery.py`; (3) ekspor untuk semua kapal.
+**Hull baru:** (1) tambah cabang bentuk kapal di `ship_livery.py` (`side`, `aft`, `WALE`, `STRIPE`, `STEM`, `LAD`, `STR`, aturan `repaint`); (2) ekspor semua Livery.
+**Lalu:** `blender --background --python ship_livery.py -- <models> <kerja> <set> <S|W> EXPORT` -> unggah -> masukkan ke Workspace -> isi ID & pusat mesh di `generators/ShipLivery.luau` dan jalankan -> isi `Livery` di `ShipPartsConfig` -> Play, pastikan tidak ada peringatan `[ShipParts]` -> perbarui tabel di atas.
+
+- **Warna di game lebih biru daripada di Blender.** Navy ditulis hampir abu-abu (`41474F`), krem lebih cokelat (`C6A473`), dan besi diberi `SurfaceAppearance.Color` hangat. Cek di Studio dulu sebelum mengunggah untuk semua kapal.
+- Lubang kebocoran kapal pemain muncul di atas dek, jadi tidak tertutup cat atau ornamen.
+- Ringan: ornamen 870-1.350 segitiga; mesh lambungnya sama dengan bawaan kapal.

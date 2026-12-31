@@ -387,6 +387,9 @@ function ShipService:Init()
 	controlsFolder.Parent = ReplicatedStorage
 
 	ShipSimulation.initialize()
+	if RunService:IsStudio() then
+		ShipParts.warnMissingLiveries()
+	end
 end
 
 function ShipService:Start()

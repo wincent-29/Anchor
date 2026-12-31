@@ -1,5 +1,5 @@
 # Livery (cat, motif, ornamen lambung) tiga tingkat Bridging di kapal awal (S) & Wavebreaker (W). Tampilan saja. Aturan: vault Ref_Ship_Livery.
-#   blender --background --python ship_livery.py -- <folder hasil> <folder kerja berisi tex2/> <starter|ironbound|navalbrass|gilded> <S|W> [nama tampak ...]
+#   blender --background --python ship_livery.py -- <folder hasil> <folder kerja berisi tex2/> <starter|ironbound|navalbrass|gilded> <S|W> [EXPORT | nama tampak ...]
 # Cat = tekstur Hull_<set> (ship_livery_tex.py) + repaint(): muka Hull_Wood dipindah ke baris lain, sama untuk semua Livery. Ornamen = mesh Livery_Paint bertekstur Set_<set>.
 import sys, os; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 A = sys.argv[sys.argv.index('--') + 1:]; NAME, SHIP = A[2], A[3]; BARE = NAME == 'starter'
@@ -120,6 +120,12 @@ if not BARE:
     globals()[NAME](); k.done(); print('LIVERY tris', tris('Livery'))
     for o in [o for o in bpy.data.objects if o.name.startswith('Livery')]: r, _ = checks(('Livery',), stop=False); print('ZFIGHT', len(r)); break
 
+if 'EXPORT' in A:   # satu .glb per Livery per kapal: LiveryHull (lambung dicat, pengganti Hull_Wood) + LiveryTrim (ornamen). Perakit: generators/ShipLivery.luau
+    if r: sys.exit('GAGAL: masih ada permukaan bertumpuk')
+    keep = [next(o for o in hull if o.data.materials[0] == m)] + [o for o in bpy.data.objects if o.name.startswith('Livery')]
+    for o in [o for o in bpy.data.objects if o not in keep]: bpy.data.objects.remove(o)
+    for o, n in zip(keep, ('LiveryHull', 'LiveryTrim')): o.name = o.data.name = n
+    bpy.context.view_layer.update(); bpy.ops.outliner.orphans_purge(do_recursive=True); export(f'Livery_{NAME}_' + ('StarterShip' if S_ else 'Wavebreaker')); sys.exit()
 VIEW = dict(S=dict(hero=((44, 13, -46), (0, 12, -2.5), 50, (1200, 1000)), aft=((31, 13, 44), (0, 7.5, 3), 36, (1200, 1000)), bow=((21, 8, -33), (2, 3.6, -14), 42, (1200, 800)), stern=((9, 7.5, 37), (0, 3.4, 16), 48, (1200, 800)), side=((62, 6, -2.5), (0, 3.2, -2.5), 52, (1600, 520))),
             W=dict(hero=((56, 16, -66), (0, 19, -9), 48, (1200, 1000)), aft=((42, 17, 56), (0, 12, -1), 38, (1200, 1000)), bow=((27, 9, -47), (3, 4.2, -17), 44, (1200, 800)), stern=((13, 10, 52), (0, 5.4, 19), 44, (1200, 800)), side=((80, 7, -3), (0, 5, -3), 50, (1600, 620))))[SHIP]
 if BARE: iron_look()

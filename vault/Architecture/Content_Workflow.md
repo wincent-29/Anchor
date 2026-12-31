@@ -100,6 +100,8 @@ Besar dibanding kapal sebelumnya (mis. 1,5x):
 Dek (datar / bertingkat / ada kabin):
 Unggul di (HP / kapasitas / cepat):
 ```
+> **Hull baru wajib dibuatkan semua Livery yang sudah ada, dan Livery baru wajib dibuat untuk semua Hull** (keputusan user 2026-12-31). Tabel kelengkapan & langkah: [[Ref_Ship_Livery]] 3.
+
 ### 4.2 Komponen Kapal Permanen (Helm / Sail / Cannon / Figurehead)
 ```
 Jenis komponen:

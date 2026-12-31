@@ -6,11 +6,11 @@ import numpy as np
 from PIL import Image
 OUT, SRC = sys.argv[1:3]
 WOOD, DECK, T1, T2 = '966A45', 'B58D61', '5E402D', '563A29'
-# (warna, serat 0..1, cat?)
+# (warna, serat 0..1, cat?). Biru & krem sudah dikoreksi: cahaya langit game mendorong semua warna ke biru, jadi navy ditulis hampir abu-abu.
 SETS = dict(
     ironbound=[(WOOD, .75, 0), ('80593A', .8, 0), ('80593A', .8, 0), (DECK, .75, 0), ('80593A', .8, 0), ('4A3426', .75, 0), ('423024', .75, 0), ('4A3A2E', .65, 0)],
-    navalbrass=[(WOOD, .75, 0), ('7A5436', .8, 0), ('7A5436', .8, 0), (DECK, .75, 0), ('B9A67E', .55, 1), ('4B3325', .75, 0), ('432D21', .75, 0), ('46362B', .65, 0)],
-    gilded=[('86593C', .75, 0), ('68462F', .8, 0), ('34445C', .55, 1), (DECK, .75, 0), ('68462F', .8, 0), ('43291D', .75, 0), ('3B241A', .75, 0), ('3A2C24', .65, 0)],
+    navalbrass=[(WOOD, .75, 0), ('7A5436', .8, 0), ('7A5436', .8, 0), (DECK, .75, 0), ('C6A473', .55, 1), ('4B3325', .75, 0), ('432D21', .75, 0), ('46362B', .65, 0)],
+    gilded=[('86593C', .75, 0), ('68462F', .8, 0), ('41474F', .55, 1), (DECK, .75, 0), ('68462F', .8, 0), ('43291D', .75, 0), ('3B241A', .75, 0), ('3A2C24', .65, 0)],
 )
 src = np.asarray(Image.open(f'{SRC}/ShipWood_Color.png').convert('RGB'), float); N = src.shape[1]; H = src.shape[0] // 8; rng = np.random.default_rng(5)
 def noise(sx, sy):

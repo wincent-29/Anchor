@@ -1,0 +1,78 @@
+-- Perakit Livery (cat & ornamen lambung). Dijalankan di mode Edit di Main Game, sesudah aset "Livery_<set>_<ShipId>"
+-- dimasukkan ke Workspace; semua yang ada di sana dirakit sekaligus. Bukan skrip game. Bentuk: source/ship_livery.py.
+-- Hasil: ServerStorage.Assets.ShipComponents.<LiveryId>.<ShipId>, pivot = pusat Part "Hull". Kontrak: World/ShipParts.
+-- Livery atau kapal baru: tambah barisnya di sini. Setiap Livery wajib ada untuk SEMUA kapal (vault Ship_and_Fortress 1.4).
+
+local ServerStorage = game:GetService("ServerStorage")
+local ChangeHistoryService = game:GetService("ChangeHistoryService")
+
+local FLIP = CFrame.Angles(0, math.pi, 0) -- mesh hasil impor terputar 180 derajat
+local IRON_TINT = Color3.fromRGB(215, 175, 135) -- menahan pantulan biru langit pada sabuk besi
+local LIVERIES = { ironbound = "IronboundLivery", navalbrass = "NavalBrassLivery", gilded = "GildedLivery" }
+
+-- Asset = ID model; Hull / Trim = pusat mesh relatif Part "Hull" (Livery_<set>_<ShipId>.json di folder kerja).
+local HULLS = {
+	StarterShip = Vector3.new(0.1073, 10.9625, -1.8875),
+	Wavebreaker = Vector3.new(0, 18.075, -8.8999),
+}
+local KITS = {
+	ironbound = {
+		StarterShip = { Asset = "105000127928727", Trim = Vector3.new(0, 2.0919, -5.5956) },
+		Wavebreaker = { Asset = "105094283444794", Trim = Vector3.new(0, 2.2385, -12.9928) },
+	},
+	navalbrass = {
+		StarterShip = { Asset = "76883713806681", Trim = Vector3.new(0, 5.0962, -3.1595) },
+		Wavebreaker = { Asset = "81191871609978", Trim = Vector3.new(0, 4.9859, -3.7162) },
+	},
+	gilded = {
+		StarterShip = { Asset = "101559411596459", Trim = Vector3.new(0, 5.0962, -2.6856) },
+		Wavebreaker = { Asset = "107524405426235", Trim = Vector3.new(0, 3.8934, -3.3726) },
+	},
+}
+
+local function mesh(kit: Instance, name: string, center: Vector3, parent: Instance): MeshPart
+	local part = assert(kit:FindFirstChild(name, true), name):Clone() :: MeshPart
+	part.CFrame = CFrame.new(center) * FLIP
+	part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
+	part.CollisionFidelity = Enum.CollisionFidelity.Box
+	part.Massless = true
+	part.Anchored = false
+	local surface = part:FindFirstChildOfClass("SurfaceAppearance")
+	if surface then
+		surface.MetalnessMap = "" -- importir mengisinya putih; sesudahnya tekstur butuh ±1-5 menit untuk muncul (BUG-012)
+	end
+	part.Parent = parent
+	return part
+end
+
+local components = ServerStorage.Assets.ShipComponents
+for set, ships in KITS do
+	for shipId, data in ships do
+		local kit = workspace:FindFirstChild(`Livery_{set}_{shipId}`)
+		if kit then
+			local folder = components:FindFirstChild(LIVERIES[set])
+			if not folder then
+				folder = Instance.new("Folder")
+				folder.Name = LIVERIES[set]
+				folder.Parent = components
+			end
+			local old = folder:FindFirstChild(shipId)
+			if old then
+				old:Destroy()
+			end
+			local model = Instance.new("Model")
+			model.Name = shipId
+			local hull = mesh(kit, "LiveryHull", HULLS[shipId], model)
+			local trim = mesh(kit, "LiveryTrim", data.Trim, model)
+			local metal = trim:FindFirstChildOfClass("SurfaceAppearance")
+			if metal and set == "ironbound" then
+				metal.Color = IRON_TINT
+			end
+			hull.PivotOffset = hull.CFrame:Inverse()
+			model.PrimaryPart = hull
+			model.Parent = folder
+			kit:Destroy()
+		end
+	end
+end
+ChangeHistoryService:SetWaypoint("Pasang Livery")

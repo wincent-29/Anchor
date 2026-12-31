@@ -50,13 +50,17 @@
 - **Air di bilge = HP kapal yang hilang *(AI)*:** HP penuh = kering, HP habis = penuh lalu tenggelam. Tidak ada angka atau bar baru; kecepatan bocor tetap `LeakPerLevel`.
 - **Lubang ada di dinding bilge *(AI)*** dan ditambal dari dalam (`E`, biaya Wood sama). Air memperlambat jalan, tidak membuat berenang. Kru AI ikut turun menambal.
 
-### 1.4 Livery: Cat, Motif, & Ornamen Lambung (keputusan user 2026-12-31, belum ada di game)
+### 1.4 Livery: Cat, Motif, & Ornamen Lambung (keputusan user 2026-12-31; tampilan Bridging terpasang, sistem koleksi belum)
 - **Murni tampilan, tanpa buff.** Slot sendiri, terpisah dari Hull.
 - **Tidak dijual.** Terbuka setelah pemain **mengoleksi semua komponen satu set yang sama**: Helm, Sail, Figurehead, & Cannon. **Hull tidak termasuk set**, karena Hull hanya layout kapal.
 - **Set Bridging cukup 3 komponen** (Sail, Cannon, Helm), karena tidak punya Figurehead *(AI)*.
 - *(AI)* Syaratnya **dimiliki**, tidak harus terpasang; Cannon cukup satu pembelian. Sekali terbuka = permanen, bisa dipakai di semua Hull dan dicampur dengan set lain.
 - *(AI)* Toko menampilkan kemajuan set (`3 / 4`) beserta pratinjau Livery-nya, dan saat lengkap muncul `Livery Unlocked`.
 - **Livery Bridging sengaja sederhana (user 2026-12-31)**; kemewahan (cat penuh, ukiran, emas) disimpan untuk set tematik.
+- **WAJIB: setiap Livery harus ada untuk SEMUA kapal (keputusan user 2026-12-31).** Bentuk tiap Hull berbeda, jadi:
+  - **Livery baru** -> buat untuk semua Hull yang sudah ada.
+  - **Hull baru** -> buat semua Livery yang sudah ada untuk Hull itu. Hull belum dianggap selesai sebelum ini lengkap.
+  - Yang belum lengkap memunculkan peringatan `[ShipParts] ... belum dibuat untuk ...` di Output setiap Play di Studio. Langkahnya: [[Ref_Ship_Livery]] 3.
 - Tampilan & cara membuat: [[Ref_Ship_Livery]].
 
 ## 2. Sistem Repair Kapal (Bagian Hull Dinamis & 5 Tingkat Lubang Air)

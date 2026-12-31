@@ -117,7 +117,8 @@ local function scan(ship: Model, hull: BasePart)
 				-- Lanjut dari dalam benda yang kena: lantai berikutnya di bawahnya (geladak di bawah atap kabin).
 				left = if hit.Instance:IsA("WedgePart") then 0 else left - hit.Distance - FLOOR_SKIP -- kolong tangga: buntu
 				origin = hit.Position + down * FLOOR_SKIP
-				if hit.Normal.Y <= MIN_FLOOR_NORMAL then
+				-- Terhadap kapal, bukan dunia: saat haluan menunduk kena ombak, tangganya jangan dianggap terlalu curam.
+				if hit.Normal:Dot(hull.CFrame.UpVector) <= MIN_FLOOR_NORMAL then
 					continue
 				end
 				local point = hull.CFrame:PointToObjectSpace(hit.Position)

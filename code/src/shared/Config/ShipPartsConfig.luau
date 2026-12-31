@@ -10,7 +10,7 @@ export type Parts = { Sail: string?, Cannon: string?, Helm: string?, Figurehead:
 export type Set = { DisplayName: string, Parts: Parts }
 
 return {
-	SetOrder = { "Starter", "Ironbound", "NavalBrass", "Gilded", "Marlin" },
+	SetOrder = { "Starter", "Ironbound", "NavalBrass", "Gilded", "Marlin", "Ironshell", "Ramhorn" },
 
 	Sets = {
 		Starter = { DisplayName = "Starter Set", Parts = {} },
@@ -49,6 +49,26 @@ return {
 				Helm = "MarlinWheel",
 				Figurehead = "MarlinFigurehead",
 				Livery = "MarlinLivery",
+			},
+		},
+		Ironshell = {
+			DisplayName = "Ironshell Set",
+			Parts = {
+				Sail = "IronshellSail",
+				Cannon = "IronshellCannon",
+				Helm = "IronshellWheel",
+				Figurehead = "IronshellFigurehead",
+				Livery = "IronshellLivery",
+			},
+		},
+		Ramhorn = {
+			DisplayName = "Ramhorn Set",
+			Parts = {
+				Sail = "RamhornSail",
+				Cannon = "RamhornCannon",
+				Helm = "RamhornWheel",
+				Figurehead = "RamhornFigurehead",
+				Livery = "RamhornLivery",
 			},
 		},
 	} :: { [string]: Set },

@@ -46,6 +46,52 @@ def wheel_marlin(k):
     around(16, lambda t: _helm_rivet(k, at(1.695, t, .23), 'steel', r=.045, h=.035), ROT / 2)
     around(6, lambda t: _helm_rivet(k, at(.32, t, .26), 'steel', r=.042, h=.036))
 
+# ---------- IRONSHELL: pelek hijau berlapis cincin perunggu, 4 perisai penjepit di arah mata angin, pusat berbentuk tempurung
+def base_turtle():
+    k = post('sea_green', 'shell_iron'); b = band('shell_bronze')
+    for s in (-1, 1): k.box((s * .55, .7, .1), (0, 1, 0), (0, 0, 1), .62, 1.14, .59, b, P, ch=.05)   # sepatu tiang
+    return k
+def wheel_turtle(k):
+    rim(k, 1.27, 1.61, .28, 'sea_green'); rim(k, 1.58, 1.8, .36, 'shell_bronze', ch=.04); spokes(k, 1.4, 'trim'); hub(k, 'shell_bronze', .46); grips(k, 1.7, 1.92, 'shell_bronze', .3); grips(k, 1.88, 2.26, 'sea_green', .26)
+    def clamp(t):   # pelat penjepit melengkung mengikuti pelek + sisik segi enam timbul
+        b = band('shell_bronze'); H = .27; S = [(1.15, -.285), (1.15, .24), (1.2, .29), (1.87, .29), (1.92, .24), (1.92, -.285)]; A = [t + H * (q / 3 * 2 - 1) for q in range(4)]
+        for a, e in zip(A, A[1:]):
+            for i in range(6): (r0, z0), (r1, z1) = S[i], S[(i + 1) % 6]; m = (a + e) / 2; o = V((-(z0 - z1) * math.cos(m), -(z0 - z1) * math.sin(m), -(r1 - r0))) * -1; o = o if o.dot(at((r0 + r1) / 2, m, (z0 + z1) / 2) - at(1.54, m)) > 0 else -o; k.facet([at(r0, a, z0), at(r0, e, z0), at(r1, e, z1), at(r1, a, z1)], b, o)
+        for a, d in ((A[0], -1), (A[-1], 1)): k.facet([at(r, a, z) for r, z in S], b, V((-math.sin(a), math.cos(a), 0)) * d)
+        e = at(1, t) - HUB; u = V((-e.y, e.x, 0)); c = HUB + e * 1.53 + V((0, 0, .29)); scute(k, [c + e * .24 * math.sin(math.pi * i / 3) + u * .27 * math.cos(math.pi * i / 3) for i in range(6)], [(0, 0, 1)] * 6, c, (0, 0, 1), 'shell_bronze', .07, .05, .28, .03, 'shell_iron')
+        for q in (-.21, .21): _helm_rivet(k, at(1.53, t + q, .29), 'shell_iron', r=.05, h=.04)
+    around(4, clamp)
+    def ring_rivets(t):
+        for d in (-.2, 0, .2): _helm_rivet(k, at(1.69, t + d, .18), 'shell_iron', r=.045, h=.035)
+    around(4, ring_rivets, math.pi / 4)
+    c = HUB + V((0, 0, .26)); scute(k, [c + V((math.cos(math.pi * i / 3), math.sin(math.pi * i / 3), 0)) * .37 for i in range(6)], [(0, 0, 1)] * 6, c, (0, 0, 1), 'sea_jade', .16, .09, .22, .04, 'sea_green')
+
+# ---------- RAMHORN: dua roda kembar di satu poros + gulungan tali di tengah, dua tiang tunggal, ukiran tanduk di sisi tiang
+RAMZ = 1.68   # jarak roda dari tengah alas (z dunia)
+def moved(k, z, fn): turned(k, fn, Matrix.Identity(3), (0, 0, z - HUB.z))   # bangun di HUB lalu geser ke z dunia
+def base_ram():
+    k = SK('HelmBase', 3); b, d = band('umber'), band('umber_dark')
+    k.beam((0, .2, -1.62), (0, .2, 1.62), .92, .4, d, P, w=(1, 0, 0), ch=.05)
+    for z in (-.95, .95):
+        s = 1 if z > 0 else -1
+        k.beam((-.98, .27, z), (.98, .27, z), .62, .54, b, P, w=(0, 0, 1), ch=.05); k.beam((0, .4, z), (0, 3.52, z), .78, .40, b, P, w=(1, 0, 0), ch=.05)
+        k.box((0, 3.1, z), (0, 1, 0), (1, 0, 0), .62, 1.0, .61, d, P, ch=.05)   # rumah poros
+        k.box((0, .72, z), (0, 1, 0), (1, 0, 0), .2, .98, .60, band('iron_warm'), P, ch=.03)   # sabuk besi kaki tiang
+        moved(k, z, lambda: spin(k, [(0, .28), (.36, .28), (.36, .37), (.32, .41), (0, .41)] if s > 0 else [(0, -.41), (.32, -.41), (.36, -.37), (.36, -.28), (0, -.28)], 'brass_old', 12))   # cincin poros di sisi roda
+        for q in (-1, 1): ramhorn(k, [V((p.x, p.y, z + (p.z - z) * s)) for p in horncurl((z, 1.62), .50, .12, 100, 1.3, .36, .66, 32, q)], .17, .03, 'horn', 9, 6)
+    return k
+def wheel_ram(k):
+    for z in (-RAMZ, RAMZ):
+        s = 1 if z > 0 else -1
+        def one():
+            rim(k, 1.22, 1.6, .34, 'tan', 20); rim(k, 1.56, 1.70, .20, 'iron_warm', 20, ch=.03); spokes(k, 1.3, 'umber'); grips(k, 1.66, 2.02, 'umber_dark', .27); grips(k, 2.0, 2.12, 'horn', .27)
+            spin(k, [(0, -.26), (.34, -.26), (.42, -.20), (.42, .20), (.34, .26), (.25, .26), (.25, .33), (.18, .38), (0, .38)] if s > 0 else [(0, -.38), (.18, -.38), (.25, -.33), (.25, -.26), (.34, -.26), (.42, -.20), (.42, .20), (.34, .26), (0, .26)], 'brass_old')
+        moved(k, z, one)
+        if s > 0: around(8, lambda t: _helm_rivet(k, at(1.41, t, z - HUB.z + .17), 'brass_old', r=.06, h=.045), ROT)
+    prof = [(0, -.60), (.60, -.60), (.74, -.56), (.74, -.49), (.56, -.45)]   # tabung kayu berbibir + 7 lilitan tali menonjol
+    moved(k, 0, lambda: spin(k, prof + [(r, -z) for r, z in prof[::-1]], 'tan', 12)); moved(k, 0, lambda: spin(k, [(.18, -1.45), (.18, 1.45)], 'iron_warm', 8))
+    for i in range(7): z = -.36 + i * .12; moved(k, z, lambda: spin(k, [(.54, -.06), (.645, -.035), (.645, .035), (.54, .06)], 'rope_tan', 12))
+
 # ---------- BRIDGING: Ironbound, Naval Brass, Gilded
 def _helm_rivet(k, c, col, r=.048, h=.038, n=6):   # paku keling kubah rendah menghadap +Z (bebas z-fight)
     c = V(c); b = band(col)
@@ -119,13 +165,17 @@ def _bridging_wheel(wood, outer_m, hub_m, clamp_m, riv_m, inner_m=None, ferr_m=N
     return fn
 
 BASES = dict(
+    turtle=base_turtle,
     marlin=base_marlin,
+    ram=base_ram,
     ironbound=_bridging_post('wood_dark', 'iron_forged', 'iron_forged'),
     navalbrass=_bridging_post('wood_dark', 'brass', 'iron_dark', 'brass'),
     gilded=_bridging_post('walnut_dark', 'gold_plate', 'steel_dark', 'gold_plate', True),
 )
 WHEELS = dict(
+    turtle=wheel_turtle,
     marlin=wheel_marlin,
+    ram=wheel_ram,
     ironbound=_bridging_wheel('oak', 'iron_forged', 'iron_forged', 'iron_dark', 'iron_rivet'),
     navalbrass=_bridging_wheel('oak', 'iron_dark', 'brass', 'iron_dark', 'bronze', 'brass', 'brass', None, 'brass'),
     gilded=_bridging_wheel('mahogany', 'gold_plate', 'gold_plate', 'steel_dark', 'gold_plate', 'gold_satin', 'gold_plate', 'gold_satin', 'gold_plate'),

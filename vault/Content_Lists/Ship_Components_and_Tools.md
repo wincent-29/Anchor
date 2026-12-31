@@ -23,8 +23,8 @@
 | `NavalBrassHelm` *(AI)* | Naval Brass Wheel | Pirate (Bridging II) | HP kapal +6%, Damage kandas −10% *(AI)* | Murah — Bridging II | `[/]` Model terpasang di Main Game (tombol DEV); stat & harga belum |
 | `GildedHelm` *(AI)* | Gilded Admiral Wheel | Pirate (Bridging III) | HP kapal +9%, Damage tabrakan −12% *(AI)* | Murah — Bridging III | `[/]` Model terpasang di Main Game (tombol DEV); stat & harga belum |
 | `MarlinWheel` *(AI)* | Marlin Wheel | Pirate | Damage kandas −25% *(AI)* | Tingkat I | `[/]` Model rev 4 terpasang di Main Game (tombol DEV); stat & harga belum |
-| `IronshellWheel` *(AI)* | Ironshell Wheel | Pirate | Damage kebocoran −15% *(AI)* | Tingkat I | `[ ] Model` (sketsa disetujui) |
-| `RamhornWheel` *(AI)* | Ramhorn Wheel | Pirate | Damage tabrakan −25% *(AI)* | Tingkat I | `[ ] Model` (sketsa disetujui) |
+| `IronshellWheel` *(AI)* | Ironshell Wheel | Pirate | Damage kebocoran −15% *(AI)* | Tingkat I | `[/]` Terpasang di Main Game (tombol DEV), menunggu penilaian user; stat & harga belum |
+| `RamhornWheel` *(AI)* | Ramhorn Wheel | Pirate | Damage tabrakan −25% *(AI)* | Tingkat I | `[/]` Terpasang di Main Game (tombol DEV), menunggu penilaian user; stat & harga belum |
 | `ReefsharkWheel` *(AI)* | Reefshark Wheel | Pirate | Tabrakanmu +30% damage *(AI)* | Tingkat II | `[ ] Model` (sketsa disetujui) |
 | `SeaEagleWheel` *(AI)* | Sea Eagle Wheel | Pirate | Zona Perfect +20% *(AI)* | Tingkat II | `[ ] Model` (sketsa disetujui) |
 | `LionheartWheel` *(AI)* | Lionheart Wheel | Pirate | HP kapal +10% *(AI)* | Tingkat II | `[ ] Model` (sketsa disetujui) |
@@ -43,8 +43,8 @@
 | `NavalSail` *(AI)* | Naval Trim Sail | Pirate (Bridging II) | Laju +5%, Belok +5% | +15 kn, +2,5 akselerasi *(AI)* | Murah — Bridging II | `[/]` Model terpasang di Main Game (tombol DEV); stat & harga belum |
 | `GildedSail` *(AI)* | Gilded Sail | Pirate (Bridging III) | Laju +7%, Belok +8% | +16 kn, +2,8 akselerasi *(AI)* | Murah — Bridging III | `[/]` Model terpasang di Main Game (tombol DEV); stat & harga belum |
 | `MarlinSail` *(AI)* | Marlin Sail | Pirate | Laju +8% | +17 kn, +2 akselerasi | Tingkat I | `[/]` Model rev 4 terpasang di Main Game (tombol DEV); stat & harga belum |
-| `IronshellSail` *(AI)* | Ironshell Sail | Pirate | Belok +12% | +12 kn, +2 akselerasi | Tingkat I | `[ ] Model` (sketsa disetujui) |
-| `RamhornSail` *(AI)* | Ramhorn Sail | Pirate | Akselerasi +20% | +12 kn, +4 akselerasi | Tingkat I | `[ ] Model` (sketsa disetujui) |
+| `IronshellSail` *(AI)* | Ironshell Sail | Pirate | Belok +12% | +12 kn, +2 akselerasi | Tingkat I | `[/]` Terpasang di Main Game (tombol DEV), menunggu penilaian user; stat & harga belum |
+| `RamhornSail` *(AI)* | Ramhorn Sail | Pirate | Akselerasi +20% | +12 kn, +4 akselerasi | Tingkat I | `[/]` Terpasang di Main Game (tombol DEV), menunggu penilaian user; stat & harga belum |
 | `ReefsharkSail` *(AI)* | Reefshark Sail | Pirate | Laju +10%, Akselerasi +15% | +18 kn, +3,5 akselerasi | Tingkat II | `[ ] Model` (sketsa disetujui) |
 | `SeaEagleSail` *(AI)* | Sea Eagle Sail | Pirate | Belok +18%, Laju +5% | +15 kn, +2 akselerasi | Tingkat II | `[ ] Model` (sketsa disetujui) |
 | `LionheartSail` *(AI)* | Lionheart Sail | Pirate | Laju +7%, Belok +10% | +16 kn, +2 akselerasi | Tingkat II | `[ ] Model` (sketsa disetujui) |
@@ -61,8 +61,8 @@
 | `NavalBrassCannon` *(AI)* | Naval Brass Cannon | Pirate (Bridging II) | 60 × bonus | 3 dtk | Damage +7%, Jarak +5% *(AI)* | Murah — Bridging II | `[/]` Model & VFX terpasang di Main Game (tombol DEV); stat & harga belum |
 | `GildedCannon` *(AI)* | Gilded Cannon | Pirate (Bridging III) | 60 × bonus | 3 dtk | Damage +10%, Isi ulang 4% lebih cepat *(AI)* | Murah — Bridging III | `[/]` Model & VFX terpasang di Main Game (tombol DEV); stat & harga belum |
 | `MarlinCannon` *(AI)* | Marlin Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Isi ulang 8% lebih cepat | Tingkat I | `[/]` Model rev 4, bola, & VFX terpasang di Main Game (tombol DEV); stat & harga belum |
-| `IronshellCannon` *(AI)* | Ironshell Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +8% | Tingkat I | `[ ] Model` (sketsa disetujui) |
-| `RamhornCannon` *(AI)* | Ramhorn Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +14%, Jarak −10% | Tingkat I | `[ ] Model` (sketsa disetujui) |
+| `IronshellCannon` *(AI)* | Ironshell Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +8% | Tingkat I | `[/]` Terpasang di Main Game (tombol DEV), menunggu penilaian user; stat & harga belum |
+| `RamhornCannon` *(AI)* | Ramhorn Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +14%, Jarak −10% | Tingkat I | `[/]` Terpasang di Main Game (tombol DEV), menunggu penilaian user; stat & harga belum |
 | `ReefsharkCannon` *(AI)* | Reefshark Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +15% | Tingkat II | `[ ] Model` (sketsa disetujui) |
 | `SeaEagleCannon` *(AI)* | Sea Eagle Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Jarak +25%, Damage +5% | Tingkat II | `[ ] Model` (sketsa disetujui) |
 | `LionheartCannon` *(AI)* | Lionheart Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +10%, Isi ulang 6% lebih cepat | Tingkat II | `[ ] Model` (sketsa disetujui) |
@@ -75,8 +75,8 @@
 | ID | Nama Figurehead | Fase Tema | Passive Buff Pemain (Base Stat) | Harga / Sumber | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `MarlinFigurehead` *(AI)* | Marlin Figurehead | Pirate | Lari +5%, renang +20% *(AI)* | Tingkat I | `[/]` Model rev 4 terpasang di Main Game (tombol DEV); stat & harga belum |
-| `IronshellFigurehead` *(AI)* | Ironshell Figurehead | Pirate | HP pemain +8% *(AI)* | Tingkat I | `[ ] Model` (sketsa disetujui) |
-| `RamhornFigurehead` *(AI)* | Ramhorn Figurehead | Pirate | Damage melee +6% *(AI)* | Tingkat I | `[ ] Model` (sketsa disetujui) |
+| `IronshellFigurehead` *(AI)* | Ironshell Figurehead | Pirate | HP pemain +8% *(AI)* | Tingkat I | `[/]` Terpasang di Main Game (tombol DEV), menunggu penilaian user; stat & harga belum |
+| `RamhornFigurehead` *(AI)* | Ramhorn Figurehead | Pirate | Damage melee +6% *(AI)* | Tingkat I | `[/]` Terpasang di Main Game (tombol DEV), menunggu penilaian user; stat & harga belum |
 | `ReefsharkFigurehead` *(AI)* | Reefshark Figurehead | Pirate | Damage melee +9% *(AI)* | Tingkat II | `[ ] Model` (sketsa disetujui) |
 | `SeaEagleFigurehead` *(AI)* | Sea Eagle Figurehead | Pirate | Damage ranged +10% *(AI)* | Tingkat II | `[ ] Model` (sketsa disetujui) |
 | `LionheartFigurehead` *(AI)* | Lionheart Figurehead | Pirate | HP pemain +8%, Damage melee +5% *(AI)* | Tingkat II | `[ ] Model` (sketsa disetujui) |
@@ -124,6 +124,8 @@
 | `NavalBrassLivery` | Naval Brass Livery | Naval Trim Sail, Naval Brass Cannon, Naval Brass Wheel | `[/]` Terpasang di Main Game untuk semua kapal (tombol DEV); syarat koleksi belum |
 | `GildedLivery` | Gilded Livery | Gilded Sail, Gilded Cannon, Gilded Admiral Wheel | `[/]` Terpasang di Main Game untuk semua kapal (tombol DEV); syarat koleksi belum |
 | `MarlinLivery` | Marlin Livery | Marlin Sail, Marlin Cannon, Marlin Wheel, Marlin Figurehead | `[/]` Terpasang di Main Game untuk semua kapal (tombol DEV); syarat koleksi belum |
+| `IronshellLivery` | Ironshell Livery | Ironshell Sail, Ironshell Cannon, Ironshell Wheel, Ironshell Figurehead | `[/]` Terpasang di Main Game untuk semua kapal (tombol DEV); syarat koleksi belum |
+| `RamhornLivery` | Ramhorn Livery | Ramhorn Sail, Ramhorn Cannon, Ramhorn Wheel, Ramhorn Figurehead | `[/]` Terpasang di Main Game untuk semua kapal (tombol DEV); syarat koleksi belum |
 | *(10 set tematik)* | — | Sail, Cannon, Helm, & Figurehead set itu | `[ ] Draft` |
 
 ## 6. Tools (Hotbar In-Game — Tidak Bisa Disimpan di Barrel Kapal)

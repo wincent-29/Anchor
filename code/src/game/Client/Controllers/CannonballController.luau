@@ -33,6 +33,9 @@ type Ball = {
 	BaseRotation: CFrame,
 	SpinSpeed: number,
 	Start: number,
+	Rings: CannonVfxConfig.FlightRing?,
+	RingsLeft: number,
+	NextRing: number,
 }
 
 local CannonballController = {}
@@ -203,6 +206,31 @@ local function attachFlightVfx(part: BasePart, profile: Profile)
 	end
 end
 
+-- Cincin udara tipis yang mengembang tegak lurus arah tembakan (sisi depan part).
+local function emitRing(part: BasePart, ringCfg: CannonVfxConfig.PressureRing)
+	local ring = Instance.new("ParticleEmitter")
+	ring.Enabled = false
+	ring.EmissionDirection = Enum.NormalId.Front
+	ring.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
+	ring.Texture = ringCfg.Texture
+	ring.Color = ringCfg.Color
+	ring.Lifetime = NumberRange.new(ringCfg.Life)
+	ring.Speed = NumberRange.new(ringCfg.Speed)
+	ring.SpreadAngle = Vector2.zero
+	ring.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, ringCfg.SizeStart),
+		NumberSequenceKeypoint.new(1, ringCfg.SizeEnd),
+	})
+	ring.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, ringCfg.TransparencyStart),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	ring.LightEmission = ringCfg.LightEmission
+	ring.LightInfluence = 0.8
+	ring.Parent = part
+	ring:Emit(1)
+end
+
 local function emitMuzzle(origin: Vector3, direction: Vector3, profile: Profile)
 	local muzzle = profile.Muzzle
 	local lightCfg = muzzle.Light
@@ -238,27 +266,7 @@ local function emitMuzzle(origin: Vector3, direction: Vector3, profile: Profile)
 
 	local ringCfg = muzzle.Ring
 	if ringCfg then
-		local ring = Instance.new("ParticleEmitter")
-		ring.Enabled = false
-		ring.EmissionDirection = Enum.NormalId.Front
-		ring.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
-		ring.Texture = ringCfg.Texture
-		ring.Color = ringCfg.Color
-		ring.Lifetime = NumberRange.new(ringCfg.Life)
-		ring.Speed = NumberRange.new(ringCfg.Speed)
-		ring.SpreadAngle = Vector2.zero
-		ring.Size = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, ringCfg.SizeStart),
-			NumberSequenceKeypoint.new(1, ringCfg.SizeEnd),
-		})
-		ring.Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, ringCfg.TransparencyStart),
-			NumberSequenceKeypoint.new(1, 1),
-		})
-		ring.LightEmission = ringCfg.LightEmission
-		ring.LightInfluence = 0.8
-		ring.Parent = part
-		ring:Emit(1)
+		emitRing(part, ringCfg)
 		maxLife = math.max(maxLife, ringCfg.Life)
 	end
 
@@ -322,6 +330,9 @@ local function spawnBall(data: { [string]: any })
 		BaseRotation = baseRotation,
 		SpinSpeed = profile.Ball.SpinSpeed,
 		Start = time(),
+		Rings = profile.FlightRing,
+		RingsLeft = if profile.FlightRing then profile.FlightRing.Count else 0,
+		NextRing = if profile.FlightRing then profile.FlightRing.FirstDelay else 0,
 	}
 	emitMuzzle(origin, direction, profile)
 end
@@ -329,6 +340,20 @@ end
 local function onHit(data: { [string]: any })
 	remove(data.Id :: number)
 	emitImpact(data.Position :: Vector3, data.Surface :: string)
+end
+
+-- Cincin udara di belakang bola: dilepas di titik lewatnya bola, menghadap arah terbang saat itu.
+local function updateRings(ball: Ball, position: Vector3, elapsed: number)
+	local rings = ball.Rings
+	if not rings or ball.RingsLeft <= 0 or elapsed < ball.NextRing then
+		return
+	end
+	ball.RingsLeft -= 1
+	ball.NextRing = elapsed + rings.Interval
+	local direction = safeDirection(position - ball.Part.Position)
+	local part = anchorPart(CFrame.new(position) * lookRotation(direction))
+	emitRing(part, rings.Look)
+	Debris:AddItem(part, rings.Look.Life + CannonVfx.MuzzleCleanupPad)
 end
 
 function CannonballController:Start()
@@ -355,6 +380,7 @@ function CannonballController:Start()
 				remove(id)
 			else
 				local position = Ballistics.positionAt(ball.Origin, ball.Velocity, elapsed)
+				updateRings(ball, position, elapsed)
 				ball.Part.CFrame = CFrame.new(position)
 					* ball.BaseRotation
 					* CFrame.Angles(-elapsed * ball.SpinSpeed, 0, 0)

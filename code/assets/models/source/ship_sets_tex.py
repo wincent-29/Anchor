@@ -12,17 +12,26 @@ HEX = dict(
     iron_forged='2E3138', iron_dark='1E2026', iron_rivet='4B4F58', steel_dark='232934',
     brass='9C7836', bronze='725224', gold_plate='B68936', gold_satin='8E6826',
     cream='DDD3BE', navy_deep='223452', rope_dark='7C6445',
+    sea_green='4B7C55', sea_jade='7CA66F', shell_bronze='AD8450', shell_iron='6F7379', old_ivory='E5D7B8',   # Ironshell
+    # Ramhorn: cokelat tanah kusam, tanduk gading tua, besi tempa hangat, kuningan matte
+    umber='6E4F36', umber_dark='43301F', tan='9C7F59', horn='CDBB94', iron_warm='3B3835', brass_old='94743F', rope_tan='B79F75',
 )
 # Warna tekstur supaya di cahaya game (langit biru, matahari terang) tampil seperti HEX lembar sketsa: tanpa ini putih & baja sama-sama biru pucat.
 GAME = dict(white='C6BA9C', steel='7A7972', blue='426A84', navy='34475C', blued='2B4152')   # Marlin rev 4 semi-realistis: cat laut kusam, baja biru (blued), gading tua
+GAME.update(umber='654A34', umber_dark='422D1C', tan='9A794E', horn='B59C70', rope_tan='A68C62', iron_warm='3E3932', brass_old='8C6D3E')   # Ramhorn: krem lebih cokelat, besi lebih hangat
+GAME.update(sea_green='505F41', sea_jade='78855A', shell_bronze='836338', shell_iron='55544F', old_ivory='C4B58F')   # Ironshell: hijau laut kusam, perunggu tua matte, gading tua
 KIND = dict(
+    shell_bronze='iron', shell_iron='iron',
     steel='iron', blued='iron', rope='rope', rope_dark='rope', black='flat',
     # Bridging: besi tempa/baja MATTE (roughness 0.68-0.80), kuningan/emas SATIN (roughness 0.48-0.60)
     iron_forged='iron', iron_dark='iron', iron_rivet='iron', steel_dark='iron',
     brass='satin_metal', bronze='satin_metal', gold_plate='satin_metal', gold_satin='satin_metal',
+    iron_warm='iron', brass_old='satin_metal', rope_tan='rope',
 )   # sisanya kayu bercat
 BANDS = dict(
+    turtle=['sea_green', 'sea_jade', 'shell_bronze', 'shell_iron', 'old_ivory', 'trim', 'rope', 'black'],
     marlin=['blue', 'navy', 'white', 'steel', 'black', 'trim', 'rope', 'blued'],
+    ram=['umber', 'umber_dark', 'tan', 'horn', 'iron_warm', 'brass_old', 'rope_tan', 'black'],
     ironbound=['oak', 'wood_dark', 'iron_forged', 'iron_dark', 'iron_rivet', 'rope', 'cream', 'black'],
     navalbrass=['oak', 'wood_dark', 'iron_dark', 'brass', 'bronze', 'rope', 'cream', 'black'],
     gilded=['mahogany', 'walnut_dark', 'steel_dark', 'gold_plate', 'gold_satin', 'navy_deep', 'rope_dark', 'black'],

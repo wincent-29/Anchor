@@ -22,10 +22,19 @@
 | Livery | Cat | Motif | Ornamen |
 | :--- | :--- | :--- | :--- |
 | Marlin (Tingkat I, terpasang 2026-12-31, menunggu penilaian user) | Biru laut kusam di atas & kabin, pita gading, navy di bawah | Ukiran puncak ombak di sepanjang pita | Lis & paku baja, 1 gelang di linggi haluan, bingkai papan nama |
+| Ironshell (Tingkat I, terpasang 2026-12-31, menunggu penilaian user) | Hijau laut kusam di atas & kabin, pita gading, bawah gelap | Sisik tempurung segi enam di sepanjang pita | Lis perunggu, 1 gelang di linggi haluan, bingkai papan nama |
+| Ramhorn (Tingkat I, terpasang 2026-12-31, menunggu penilaian user) | Oker kulit samak di atas & kabin, pita gading, bawah cokelat gelap | Ukiran tanduk melingkar di sepanjang pita | Lis cokelat gelap + kuningan, 1 gelang di linggi haluan, bingkai papan nama |
 
 ![[Livery_Marlin.jpg]]
 **Deskripsi gambar:** Kiri kapal awal, kanan Wavebreaker; dari atas: utuh, dari buritan, samping, haluan, buritan. Lengkap dengan set Marlin.
 
+![[Livery_Ironshell.jpg]]
+**Deskripsi gambar:** Susunan yang sama untuk Ironshell: lambung hijau, sisik segi enam di pita gading.
+
+![[Livery_Ramhorn.jpg]]
+**Deskripsi gambar:** Susunan yang sama untuk Ramhorn: lambung oker, ukiran tanduk di pita gading.
+
+- **Cat harus beda jelas dari kayu bawaan:** Ramhorn awalnya cokelat dan terbaca kapal polos, jadi diganti oker & serat kayunya diredam (`Hull_ram_Normal` sendiri).
 - **Motif jangan mirip ciri set lain:** puncak segitiga tajam terbaca gigi hiu (Reefshark), jadi ombak Marlin berlekuk cekung (`crests()`).
 
 ## 2. Cara dibuat (berlaku untuk Livery berikutnya)
@@ -41,6 +50,8 @@
 | `NavalBrassLivery` | ✅ | ✅ |
 | `GildedLivery` | ✅ | ✅ |
 | `MarlinLivery` | ✅ | ✅ |
+| `IronshellLivery` | ✅ | ✅ |
+| `RamhornLivery` | ✅ | ✅ |
 
 > Hull baru = satu kolom baru, Livery baru = satu baris baru; **semua sel harus terisi** sebelum pekerjaannya dianggap selesai.
 

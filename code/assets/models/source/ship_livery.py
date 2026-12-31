@@ -138,6 +138,32 @@ def crests(col, wide, rise=.62, out=.11, z0=None, z1=None, stern=False):
     if stern:
         lo, hi = STRIPE(17.); x = abs(side(17., lo, 1).x) - .4
         for s in sides: comb(lambda a, y, o, s=s: aft(s * a, y, o + .06), .75, x, lambda a: lo, lambda a: hi, max(2, round((x - .75) / wide)), lambda m: V((0, 0, 1)))
+def ramcurls(col, step, hgt=.80, out=.11, z0=None, z1=None, stern=False):
+    """Pasangan tanduk domba ukiran dangkal di pita lambung: dua gulungan tumbuh dari satu pangkal, membuka ke kiri & kanan."""
+    b = band(col); bump = planks(); z0, z1 = z0 or ZB + 1.2, z1 or ZE + .1; n = 16; H = []
+    for i in range(n + 1):   # tanduk satuan: (menyamping, naik) dalam tinggi pita; pangkal di bawah tengah, melengkung keluar lalu menggulung ke dalam
+        t = i / n; a = math.radians(196 - 455 * t); r = .40 * (1 - t) + .09; H.append((.56 + r * 1.12 * math.cos(a), .56 + r * math.sin(a), .165 * (1 - .78 * t)))
+    H = [(.085, .0, .09), (.10, .24, .15)] + H[1:]
+    def pair(at, c, lo, hi, d, hgt=hgt):   # at(a, y, out) -> titik
+        h = (hi - lo) * hgt; y0 = lo + (hi - lo) * (1 - hgt) / 2
+        for s_ in (-1, 1):
+            R = []
+            for i, (x, y, w) in enumerate(H):
+                u, v = H[max(i - 1, 0)], H[min(i + 1, len(H) - 1)]; dx, dy = v[0] - u[0], v[1] - u[1]; m = math.hypot(dx, dy); nx, ny = -dy / m * w, dx / m * w
+                R.append([at(c + s_ * (x + q * nx) * h, y0 + (y + q * ny) * h, o) for q, o in ((1.15, -.12), (0, out + .10), (-1.15, -.12))])   # punggung tengah lebih tinggi = tanduk membulat
+            for p, q in zip(R, R[1:]):
+                m = sum(p + q, V((0, 0, 0))) / 6 - d(p[1]) * .4
+                for j in range(2): e = [p[j], q[j], q[j + 1], p[j + 1]]; k.facet(e, b, sum(e, V((0, 0, 0))) / 4 - m)
+            for e, f in ((R[0], R[1]), (R[-1], R[-2])): k.facet(e, b, e[1] - f[1])
+    def skin_(z, y, o, s): return side(z, y, s, o if o < 0 else o + max(0, *(min(.6, bump(z + e, y + g, s)) for e in (-.2, 0, .2) for g in (-.15, 0, .15))))
+    N = round((z1 - z0) / step); w = (z1 - z0) / N
+    for s in sides:
+        for i in range(N):
+            z = z0 + (i + .5) * w; lo, hi = STRIPE(z)
+            if all(free(z + e, s) for e in (-1.1, 0, 1.1)): pair(lambda a, y, o, s=s: skin_(a, y, o, s), z, lo, hi, lambda p, s=s: V((s, 0, 0)))
+    if stern:
+        lo, hi = STRIPE(17.); x = abs(side(17., lo, 1).x)
+        for s in sides: pair(lambda a, y, o: aft(a, y, o + .06), s * (x + 1.0) / 2, lo, hi, lambda p: V((0, 0, 1)), .50)
 # ---------- tiga tingkat Bridging
 # Sengaja sederhana (user 2026-12-31): cat penuh, ukiran, jendela meriam, & puncak emas disimpan untuk set tematik.
 def ironbound(): straps('iron_forged', 'iron_rivet'); stem(YT - 2.6, YT - 3.2, 'iron_forged')
@@ -147,6 +173,29 @@ def gilded(): mould(lambda z: WALE(z) + .42, 'gold_satin', ZB, ZE, .18); stem(YT
 def marlin():
     crests('navy', 3.1 if S_ else 3.3, stern=S_); mould(lambda z: WALE(z) + .42, 'steel', ZB, ZE, .2); bolts('steel', lambda z: WALE(z) - .02, 4.8)
     stem(YT - 2.6, YT - 3.2, 'steel'); nameplate('steel', .2)
+def ram():
+    ramcurls('umber_dark', 4.3 if S_ else 4.6, stern=S_); mould(lambda z: WALE(z) + .42, 'brass_old', ZB, ZE, .2); mould(lambda z: WALE(z) + .64, 'umber_dark', ZB, ZE, .24, .16, .03); bolts('brass_old', lambda z: WALE(z) - .02, 4.8)
+    stem(YT - 2.6, YT - 3.2, 'brass_old'); nameplate('umber_dark', .24)   # garis gelap memisahkan kuningan dari cat oker
+def shells(col, wide, out=.12, stern=False):   # satu warna: bingkai perunggu di tiap sisik terlalu mewah
+    """Deret sisik tempurung segi enam di tengah pita lambung, sudutnya bertemu; tepi miring & muka menggembung tipis, mengikuti papan."""
+    bump = planks(); z0, z1 = ZB + 1.2, ZE + .1; n = round((z1 - z0) / wide); w = (z1 - z0) / n; H = [(math.cos(math.pi * i / 3), math.sin(math.pi * i / 3)) for i in range(6)]
+    def skin_(z, y, s): return side(z, y, s, out + max(0, *(min(.6, bump(z + e, y + g, s)) for e in (-.25, 0, .25) for g in (-.2, 0, .2))))
+    def one(at, a, lo, hi, d, b):   # at(a, y) -> titik di atas papan; tinggi sisik mengikuti lebar pita
+        r = w * .47; c = (lo(a) + hi(a)) / 2; h = lambda q: (hi(q) - lo(q)) * .40 / .866
+        def ring(g, o): P = [at(a + r * g * x, (lo(a + r * g * x) + hi(a + r * g * x)) / 2 + h(a + r * g * x) * g * y) for x, y in H]; return [p + d * o for p in P]
+        A, B, top = ring(1, -.30), ring(.94, 0), at(a, c) + d * .12; o = top - d * 2
+        for i in range(6): j = (i + 1) % 6; k.facet([A[i], A[j], B[j], B[i]], band(col), (B[i] + B[j]) / 2 - top + d * .02); k.facet([B[i], B[j], top], band(col), d)
+    for s in sides:
+        for i in range(n):
+            a = z0 + (i + .5) * w
+            if free(a, s): one(lambda z, y, s=s: skin_(z, y, s), a, lambda z: STRIPE(z)[0], lambda z: STRIPE(z)[1], V((s, 0, 0)), s)
+    if stern:
+        lo, hi = STRIPE(17.); x = abs(side(17., lo, 1).x) - .4; m = max(1, int((x - .75) / w))
+        for s in sides:
+            for i in range(m): one(lambda a, y: aft(a, y, .17), s * (.75 + (x - .75) * (i + .5) / m), lambda a: lo, lambda a: hi, V((0, 0, 1)), 1)
+def turtle():
+    shells('sea_green', 1.9 if S_ else 2.1, stern=S_); mould(lambda z: WALE(z) + .42, 'shell_bronze', ZB, ZE, .2); bolts('shell_bronze', lambda z: WALE(z) - .02, 4.8)
+    stem(YT - 2.6, YT - 3.2, 'shell_bronze'); nameplate('shell_bronze', .2)
 if not BARE:
     globals()[NAME](); k.done(); print('LIVERY tris', tris('Livery'))
     for o in [o for o in bpy.data.objects if o.name.startswith('Livery')]: r, _ = checks(('Livery',), stop=False); print('ZFIGHT', len(r)); break

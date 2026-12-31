@@ -12,7 +12,11 @@ SETS = dict(
     navalbrass=[(WOOD, .75, 0), ('7A5436', .8, 0), ('7A5436', .8, 0), (DECK, .75, 0), ('C6A473', .55, 1), ('4B3325', .75, 0), ('432D21', .75, 0), ('46362B', .65, 0)],
     gilded=[('86593C', .75, 0), ('68462F', .8, 0), ('41474F', .55, 1), (DECK, .75, 0), ('68462F', .8, 0), ('43291D', .75, 0), ('3B241A', .75, 0), ('3A2C24', .65, 0)],
     # Set tematik: cat penuh. Marlin = punggung biru laut, perut gading, lambung bawah navy
+    # Ironshell = punggung hijau laut kusam, pita gading, lambung bawah gelap kehijauan
+    turtle=[('86593C', .75, 0), ('35382F', .55, 1), ('535F45', .55, 1), (DECK, .75, 0), ('C2AE84', .5, 1), ('4A3223', .75, 0), ('422C1F', .75, 0), ('33302A', .65, 0)],
     marlin=[('86593C', .75, 0), ('33393F', .55, 1), ('40565D', .55, 1), (DECK, .75, 0), ('C4B08A', .5, 1), ('4A3223', .75, 0), ('422C1F', .75, 0), ('33302C', .65, 0)],
+    # Ramhorn = punggung oker kulit samak, pita gading tua, lambung bawah cokelat sangat gelap
+    ram=[('86593C', .75, 0), ('38291C', .45, 1), ('936D37', .08, 1), (DECK, .75, 0), ('B79E72', .45, 1), ('3F2C1D', .75, 0), ('38271A', .75, 0), ('2F2923', .65, 0)],
 )
 src = np.asarray(Image.open(f'{SRC}/ShipWood_Color.png').convert('RGB'), float); N = src.shape[1]; H = src.shape[0] // 8; rng = np.random.default_rng(5)
 def noise(sx, sy):
@@ -28,3 +32,6 @@ for name, rows in SETS.items():
         out.append(a * SEAM)
     Image.fromarray(np.clip(np.concatenate(out), 0, 255).round().astype('uint8')).save(f'{OUT}/Hull_{name}_Color.png')
     for n in ('Normal', 'Roughness'): Image.open(f'{SRC}/ShipWood_{n}.png').save(f'{OUT}/Hull_{name}_{n}.png')
+# Ramhorn: serat timbul di baris cat atas diredam supaya oker terbaca cat tebal, bukan kayu; celah papan tetap
+n = np.asarray(Image.open(f'{OUT}/Hull_ram_Normal.png').convert('RGB'), float).copy(); h = n.shape[0] // 8; q = slice(2 * h + h // 16, 3 * h - h // 16); n[q] = n[q] * .4 + np.array([127.5, 127.5, 255]) * .6
+Image.fromarray(n.round().astype('uint8')).save(f'{OUT}/Hull_ram_Normal.png')

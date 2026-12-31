@@ -92,6 +92,22 @@ def build_marlin(k):
         _dome_rivet(k, d * (R + .024), d, 'steel', r=.042, h=.028)
 
 
+def build_ram(k):
+    """Bola besi tempa gelap (r = 1.2) + alur tengah tipis + 2 gelang kuningan matte berpaku keling."""
+    R, a, b, h = 1.2, .27, .45, .03   # gelang di x = a..b
+    r = lambda x: math.sqrt(R * R - x * x)
+    ring = lambda s: [(s * a, r(a)), (s * (a + .025), r(a + .025) + h), (s * (b - .025), r(b - .025) + h), (s * b, r(b))]
+    runs = [('iron_warm', _arc(-R, -b, R, 8)), ('brass_old', ring(-1)[::-1]), ('iron_warm', _arc(-a, -.045, R, 3)),
+            ('black', [(-.045, r(.045)), (-.02, R - .03), (.02, R - .03), (.045, r(.045))]),
+            ('iron_warm', _arc(.045, a, R, 3)), ('brass_old', ring(1)), ('iron_warm', _arc(b, R, R, 8))]
+    _sphere_runs(k, runs, n=28)
+    m = (a + b) / 2
+    for s in (-1, 1):
+        for i in range(10):
+            t = 2 * math.pi * (i + (s > 0) * .5) / 10; d = V((s * m, r(m) * math.cos(t), r(m) * math.sin(t))).normalized()
+            _dome_rivet(k, d * (R + h - .004), d, 'brass_old', r=.046, h=.034)
+
+
 def build_ironbound(k):
     """Bola besi tempa gelap (r = 1.2) dengan sambungan cetak halus di ekuator."""
     R = 1.2
@@ -153,7 +169,42 @@ def build_gilded(k):
         _dome_rivet(k, V((side * R, 0, 0)), V((side, 0, 0)), 'gold_plate', r=0.11, h=0.035, n=8)
 
 
-SETS = dict(marlin=build_marlin, ironbound=build_ironbound, navalbrass=build_navalbrass, gilded=build_gilded)
+def build_turtle(k):
+    """Bola besi berpelat segi enam rata (42 sisik, r = 1.2) & paku keling perunggu: satu kulit tertutup, sambungan perunggu sedikit lebih rendah."""
+    R, LOW = 1.2, 1.165
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1)
+    bm.normal_update()
+    mids = {f: f.calc_center_median().normalized() for f in bm.faces}
+    inner = {}   # (sisik, muka) -> arah titik tepi pelat
+    for v in bm.verts:
+        c = v.co.normalized()
+        ring = [v.link_loops[0]]
+        while len(ring) < len(v.link_faces):
+            ring.append(ring[-1].link_loop_prev.link_loop_radial_next)
+        for l in ring:
+            inner[v, l.face] = mids[l.face].lerp(c, .09).normalized()
+        P = [inner[v, l.face] for l in ring]
+        top = [p.lerp(c, .07).normalized() * R for p in P]
+        plate = 'shell_iron'
+        for i in range(len(P)):
+            j = (i + 1) % len(P)
+            k.facet([top[i], top[j], c * R], band(plate), c, True)
+            k.facet([P[i] * LOW, P[j] * LOW, top[j], top[i]], band(plate), P[i] + P[j])
+        if len(P) == 6:
+            for p in P[::2]:
+                d = p.lerp(c, .26).normalized()
+                _dome_rivet(k, d * (R - .012), d, 'shell_bronze', r=.045, h=.03, n=5)
+    b = band('shell_bronze')
+    for e in bm.edges:   # celah
+        (f, g), (v, w) = e.link_faces, e.verts
+        k.facet([inner[v, f] * LOW, inner[v, g] * LOW, inner[w, g] * LOW, inner[w, f] * LOW], b, v.co + w.co, True)
+    for f in bm.faces:
+        k.facet([inner[v, f] * LOW for v in f.verts], b, mids[f], True)
+    bm.free()
+
+
+SETS = dict(turtle=build_turtle, marlin=build_marlin, ram=build_ram, ironbound=build_ironbound, navalbrass=build_navalbrass, gilded=build_gilded)
 
 
 def build(name):

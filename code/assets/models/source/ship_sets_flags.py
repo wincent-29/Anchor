@@ -48,15 +48,42 @@ def marlin(f):
     f.stroke([(-.62, -.42), (-.30, .02), (.12, .30), (.44, .40)], .10, .34, WHITE, False); f.poly([(.36, .56), (.58, .50), (.96, .80), (.62, .36), (.40, .22)], WHITE, False)
     f.poly([(-.40, .10), (-.42, .62), (-.12, .78), (.12, .66), (.36, .54), (.10, .28)], WHITE, False); f.poly([(-.58, -.34), (-.92, -.30), (-.70, -.44), (-.64, -.74), (-.48, -.44)], WHITE, False); f.poly([(.06, .14), (.10, -.26), (.30, .20)], WHITE, False); f.disc(.48, .44, .035, SEA)
 marlin(f); f.save('marlin'); jib('marlin', SEA, IVORY, marlin)
-# 2 Turtle: tempurung dari atas
-f = Flag((52, 98, 62)); f.poly([(0, 1.05), (.98, 0), (0, -1.05), (-.98, 0)], CREAM, False); G = (36, 72, 46)
-f.disc(0, 0, .43, G, .56); f.poly([(0, .22), (.2, .1), (.2, -.12), (0, -.24), (-.2, -.12), (-.2, .1)], CREAM, False)
-for a, b in (((0, .26), (0, .52)), ((.23, .12), (.36, .30)), ((.23, -.14), (.36, -.32)), ((0, -.28), (0, -.52))): f.stroke([a, b], .05, .05, CREAM)
-f.poly([(-.12, .54), (-.1, .78), (0, .88), (.1, .78), (.12, .54)], G, False); f.poly([(.34, .40), (.62, .50), (.80, .24), (.58, .30), (.42, .20)], G); f.poly([(.32, -.38), (.50, -.56), (.46, -.70), (.28, -.52)], G); f.save('turtle')
+# 2 Turtle: tempurung dari atas (hijau laut kusam + gading tua, semi-realistis)
+MOSS, SHELL = (80, 95, 62), (45, 57, 40)
+f = Flag(MOSS, (68, 82, 54)); f.rect(0, .955, 1, 1, SHELL)
+def turtle(f):
+    f.poly([(0, 1.03), (.98, 0), (0, -1.03), (-.98, 0)], IVORY, False)
+    for s in (-1, 1):   # sirip depan menyapu ke bawah, sirip belakang, ekor
+        f.poly([(s * x, y) for x, y in ((.20, .42), (.42, .58), (.62, .56), (.78, .36), (.86, .06), (.74, .20), (.60, .30), (.46, .28), (.32, .18))], SHELL, False)
+        f.poly([(s * x, y) for x, y in ((.24, -.32), (.40, -.42), (.52, -.62), (.50, -.76), (.38, -.70), (.26, -.58), (.14, -.46))], SHELL, False)
+    f.poly([(-.05, -.5), (.05, -.5), (0, -.80)], SHELL, False)
+    f.poly([(-.13, .46), (-.145, .66), (-.10, .80), (0, .90), (.10, .80), (.145, .66), (.13, .46)], SHELL, False)
+    f.poly([(0, .60), (.27, .50), (.41, .24), (.43, -.02), (.36, -.32), (.20, -.52), (0, -.62), (-.20, -.52), (-.36, -.32), (-.43, -.02), (-.41, .24), (-.27, .50)], SHELL, False)
+    H = [(0, .24), (.19, .12), (.19, -.13), (0, -.25), (-.19, -.13), (-.19, .12)]; E = [(0, .53), (.34, .29), (.33, -.28), (0, -.54), (-.33, -.28), (-.34, .29)]
+    f.poly(H, IVORY, False)
+    for a, b in zip(H, E): f.stroke([(a[0] * 1.2, a[1] * 1.2), b], .042, .034, IVORY, False)
+turtle(f); f.save('turtle')
+f = Jib(MOSS, (68, 82, 54)); f.rect(0, .93, 1, 1, SHELL); f.T = (.66, -.24, .46, -1); turtle(f); f.save('jib_turtle')
 # 3 Ram
-f = Flag(CREAM); R = (112, 58, 30); f.rect(0, 0, .13, 1, R); f.rect(.87, 0, 1, 1, R)
-f.poly([(0, .46), (.20, .40), (.22, .10), (.13, -.44), (.08, -.60), (0, -.64), (-.08, -.60), (-.13, -.44), (-.22, .10), (-.20, .40)], R, False)
-f.stroke([(.10, .46), (.40, .62), (.66, .34), (.60, -.10), (.36, -.16), (.30, .10), (.44, .16)], .24, .06, R); f.poly([(.07, .06), (.17, .16), (.16, .02)], CREAM); f.poly([(.03, -.50), (.09, -.42), (.08, -.52)], CREAM); f.save('ram')
+CANVAS, UMBER = (208, 189, 150), (92, 62, 42)   # kanvas gading kusam + cokelat tanah (semi-realistis)
+def ram(f, C=CANVAS, R=UMBER):   # kepala domba jantan dari depan; tanduk beruas digambar per sisi supaya bisa dipakai di Jib
+    for s in (-1, 1):
+        L = []
+        for i in range(41): t = i / 40; a = math.radians(140 - 425 * t); r = .37 * (1 - t) + .07; L.append((.41 + r * math.cos(a), .13 + r * 1.06 * math.sin(a), .135 * (1 - .84 * t)))
+        A = []; B = []
+        for i, (x, y, w) in enumerate(L):
+            u, v = L[max(i - 1, 0)], L[min(i + 1, 40)]; dx, dy = v[0] - u[0], v[1] - u[1]; m = math.hypot(dx, dy) or 1; A.append((s * (x - dy / m * w), y + dx / m * w)); B.append((s * (x + dy / m * w), y - dx / m * w))
+        f.poly(A + B[::-1], R, False)
+        for i in range(3, 33, 3):   # ruas tanduk: takik tipis dari sisi luar
+            p, q = A[i], B[i + 1]; g = .50; e = (p[0] + (q[0] - p[0]) * g, p[1] + (q[1] - p[1]) * g); p2 = A[i + 1]; k = .30; f.poly([(p[0] - (q[0] - p[0]) * .05, p[1] - (q[1] - p[1]) * .05), (p[0] + (p2[0] - p[0]) * k, p[1] + (p2[1] - p[1]) * k), e], C, False)
+        f.poly([(s * .17, .20), (s * .30, .06), (s * .345, -.10), (s * .24, -.06), (s * .15, .02)], R, False)   # telinga
+    f.poly([(0, .52), (.10, .50), (.19, .36), (.205, .16), (.165, -.02), (.12, -.26), (.125, -.44), (.09, -.58), (0, -.63), (-.09, -.58), (-.125, -.44), (-.12, -.26), (-.165, -.02), (-.205, .16), (-.19, .36), (-.10, .50)], R, False)
+    for s in (-1, 1):
+        f.poly([(s * .07, .10), (s * .16, .165), (s * .155, .125), (s * .10, .085)], C, False); f.poly([(s * .035, -.475), (s * .075, -.43), (s * .085, -.45), (s * .05, -.50)], C, False)   # mata & lubang hidung = goresan pahat
+f = Flag(CANVAS, (196, 175, 136)); f.rect(0, 0, .13, 1, UMBER); f.rect(.87, 0, 1, 1, UMBER)
+for x in (.142, .853): f.rect(x, 0, x + .005, 1, UMBER)
+ram(f); f.save('ram')
+f = Jib(CANVAS, (196, 175, 136)); f.rect(0, .87, 1, 1, UMBER); f.rect(0, .853, 1, .859, UMBER); f.T = (.60, -.27, .42, 1); ram(f); f.save('jib_ram')
 # 4 Shark: rahang menganga
 f = Flag((60, 82, 96), (32, 46, 58)); f.stroke([(0, .74), (.44, .60), (.62, .10), (.46, -.44), (0, -.66)], .20, .20, WHITE)
 for x, y, l in ((.0, .64, .42), (.20, .58, .38), (.37, .42, .30)): f.poly([(x - .10, y), (x + .10, y - .02), (x * .86, y - l)], WHITE)

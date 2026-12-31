@@ -6,7 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
 
-local SET = "marlin" -- ganti untuk set lain: "ironbound", "navalbrass", "gilded", "marlin"
+local SET = "marlin" -- ganti untuk set lain: "ironbound", "navalbrass", "gilded", "marlin", "turtle", "ram"
 
 local FLIP = CFrame.Angles(0, math.pi, 0) -- mesh hasil impor terputar 180 derajat
 -- Badan yang menghalangi pemain & titik peluru: sama dengan StarterCannon (ShipCannon.luau).
@@ -17,6 +17,54 @@ local MUZZLE = CFrame.new(0, 2.3, -4.55)
 -- Asset = ID model; Centers = pusat mesh relatif titik asal komponennya (ShipSet_<set>.json).
 -- SailId / HelmId / CannonId / FigureheadId: isi nama kontrak ShipPartsConfig (nil = tidak ada slot itu, mis. Bridging tanpa Figurehead).
 local KITS = {
+	turtle = {
+		Name = "Ironshell",
+		SailId = "IronshellSail",
+		HelmId = "IronshellWheel",
+		CannonId = "IronshellCannon",
+		FigureheadId = "IronshellFigurehead",
+		Asset = "118230119782686",
+		Centers = {
+			CannonBarrel_Paint = Vector3.new(0, 2.3108, -1.225),
+			CannonBase_Paint = Vector3.new(0, 1.345, -0.015),
+			Cannonball_Paint = Vector3.new(0.0015, 0, 0),
+			Figurehead_Paint = Vector3.new(0, 0.2424, -2.6688),
+			HelmBase_Paint = Vector3.new(0, 1.7, 0.1),
+			HelmWheel_Paint = Vector3.new(0, 3.1, 0.73),
+			JibW_Jib = Vector3.new(-0.5102, 19.8, -19.3),
+			JibW_Paint = Vector3.new(0.003, 19.074, -16.3154),
+			SailS_Flag = Vector3.new(0, 14.6101, -2.2714),
+			SailS_Paint = Vector3.new(0, 15.3527, 1.6439),
+			SailW_Flag = Vector3.new(0, 22.3101, -2.9658),
+			SailW_Paint = Vector3.new(0, 23.2666, 2.0752),
+			ScrollS_Paint = Vector3.new(0, -1.7827, 1.9759),
+			ScrollW_Paint = Vector3.new(0, -1.7837, 1.9748),
+		},
+	},
+	ram = {
+		Name = "Ramhorn",
+		SailId = "RamhornSail",
+		HelmId = "RamhornWheel",
+		CannonId = "RamhornCannon",
+		FigureheadId = "RamhornFigurehead",
+		Asset = "74661705001945",
+		Centers = {
+			CannonBarrel_Paint = Vector3.new(0, 2.3, -1.015),
+			CannonBase_Paint = Vector3.new(0, 1.5078, -0.015),
+			Cannonball_Paint = Vector3.new(0, 0, 0),
+			Figurehead_Paint = Vector3.new(0, 0.1622, -1.9223),
+			HelmBase_Paint = Vector3.new(0, 1.76, 0),
+			HelmWheel_Paint = Vector3.new(0, 3.1, 0),
+			JibW_Jib = Vector3.new(-0.5102, 19.8, -19.3),
+			JibW_Paint = Vector3.new(0.003, 19.074, -16.3154),
+			SailS_Flag = Vector3.new(0, 14.6101, -2.2714),
+			SailS_Paint = Vector3.new(0, 15.3527, 1.6439),
+			SailW_Flag = Vector3.new(0, 22.3101, -2.9658),
+			SailW_Paint = Vector3.new(0, 23.2666, 2.0752),
+			ScrollS_Paint = Vector3.new(0, -1.7827, 1.9759),
+			ScrollW_Paint = Vector3.new(0, -1.7837, 1.9748),
+		},
+	},
 	marlin = {
 		Name = "Marlin",
 		SailId = "MarlinSail",

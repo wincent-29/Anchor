@@ -5,6 +5,8 @@ import starter_ship_shape as A_, wavebreaker_cabin_shape as W_
 CHECK = ('SailS', 'SailW', 'JibW'); FWD['sailW'] = FWD['jib'] = (0, 0, -1)
 LOOK = dict(   # yard = palang, tip = ujung & gelang, top = panji, hem = tepi bawah (49 angka potongan 0..1, None = utuh)
     marlin=dict(yard='trim', tip='steel', top='white', hem=None),
+    ram=dict(yard='umber_dark', tip='brass_old', top='umber', hem=None, pole='umber_dark', rope='rope_tan'),
+    turtle=dict(yard='trim', tip='shell_bronze', top='sea_green', hem=None),
     ironbound=dict(yard='oak', tip='iron_forged', top='cream', hem=None, pole='wood_dark', rope='rope'),
     navalbrass=dict(yard='oak', tip='brass', top='cream', hem=None, pole='wood_dark', rope='rope'),
     gilded=dict(yard='walnut_dark', tip='gold_plate', top='navy_deep', hem=None, pole='walnut_dark', rope='rope_dark'),
@@ -21,7 +23,11 @@ def _bridging_sail_extra(ring_col, center_col=None, spire_col=None):
             yt, _ = s_['top']; h = 3.2 * f
             spun(k, (0, yt + h + .38 * f, 0), (0, 1, 0), [(.12 * f, 0), (.09 * f, .45 * f), (.02 * f, 1.05 * f), (0, 1.05 * f)], spire_col, 8)
     return fn
+def _turtle_sail(k, s_):   # selongsong segi enam di tengah palang
+    f, y, z, r = (s_[q] for q in ('f', 'y', 'z', 'r')); b = .5 * f
+    spun(k, (-b, y, z), (1, 0, 0), [(r, 0), (r + .16, 0), (r + .22, .12 * f), (r + .22, 2 * b - .12 * f), (r + .16, 2 * b), (r, 2 * b)], 'shell_bronze', 6)
 EXTRA = dict(
+    turtle=_turtle_sail,
     ironbound=_bridging_sail_extra('iron_dark', 'iron_forged'),
     navalbrass=_bridging_sail_extra('bronze', 'brass'),
     gilded=_bridging_sail_extra('gold_satin', 'gold_plate', 'gold_plate'),

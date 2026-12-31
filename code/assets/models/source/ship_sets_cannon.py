@@ -74,6 +74,16 @@ def marlin_barrel(k):   # sirip baja menyapu ke belakang + tulang sirip timbul +
         rr = radius(d + w * .5) + .1
         for i in range(8): a = 2 * math.pi * (i + .5) / 8; n = (math.cos(a), math.sin(a)); _rivet(k, (n[0] * rr, AXIS + n[1] * rr, REAR - d - w * .5), (*n, 0), 'steel', r=.055, h=.042)
 
+def ram_base(k):   # tanduk melingkar di tiap pipi: tumbuh dari puncak pipi di belakang trunnion, menyapu ke belakang, bawah, lalu depan
+    for s in (-1, 1):
+        c = (.20, 1.93); P = horncurl(c, .93, .27, 118, 1.42, 1.26, 2.0, 44, s, .95); P = [V((s * 1.12, 2.0, -.42))] + P; ramhorn(k, P, .41, .09, 'horn', 14)
+        for z, r in WHEELS: disc(k, [(r - .02, .10), (r + .11, .10), (r + .11, .32), (r - .02, .32)], 16, band('iron_warm'), s * 1.6, r, z, s)   # ban besi roda
+def ram_barrel(k):   # kancing runcing kuningan + paku keling di gelang
+    tube(k, [(0, -.42), (.27, -.02), (.42, .08), (.42, .20), (.3, .28)], band('brass_old'), 10)
+    for d, w in RINGS:
+        rr = radius(d + w * .5) + .1
+        for i in range(8): a = 2 * math.pi * (i + .5) / 8; n = (math.cos(a), math.sin(a)); _rivet(k, (n[0] * rr, AXIS + n[1] * rr, REAR - d - w * .5), (*n, 0), 'brass_old', r=.055, h=.042)
+
 def _rivet(k, c, nrm, col, r=0.055, h=0.042, n=6):   # paku keling kubah rendah (muka miring -> ramping & bebas z-fight)
     c = V(c); d = V(nrm).normalized()
     u = d.cross(V((0, 0, 1)) if abs(d.z) < .9 else V((1, 0, 0))).normalized(); w = d.cross(u); b = band(col)
@@ -136,8 +146,26 @@ def _bridging_barrel(riv_m, hi_m=None, gilded=False):
                     k.facet([L0, T0, R0], bg, V((0, 0, 1))); k.facet([R1, T1, L1], bg, V((0, 0, -1)))
     return fn
 
+def turtle_base(k):   # siku perunggu di kedua ujung pipi, perisai segi enam, ban besi roda
+    br, ir = band('shell_bronze'), band('shell_iron')
+    for s in (-1, 1):
+        for z, y0, y1 in ((-1.62, .8, 1.98), (1.62, .8, 1.04)):
+            k.box((s * (PAN + .05), (y0 + y1) / 2, z), (0, 1, 0), (0, 0, 1), y1 - y0, .3, .16, br, G, ch=.03)
+            for y in ((y0 + .16, y1 - .16) if y1 > 1.5 else (.92,)): _rivet(k, (s * (PAN + .13), y, z), (s, 0, 0), 'shell_iron', r=.06, h=.05)
+        c = V((s * (PAN - .01), 1.36, -.42)); P = [c + V((0, .4 * math.sin(math.pi * i / 3), .44 * math.cos(math.pi * i / 3))) for i in range(6)]; scute(k, P, [(s, 0, 0)] * 6, c, (s, 0, 0), 'sea_jade', .13, .05, .24, .04, 'shell_bronze')
+        for z, r in WHEELS: disc(k, [(r - .02, .10), (r + .11, .10), (r + .11, .32), (r - .02, .32)], 16, ir, s * 1.6, r, z, s)
+def turtle_barrel(k):   # dua baris sisik tempurung mengikuti lengkung laras + paku keling di gelang
+    for d, L, R_ in ((1.975, .43, .46), (3.57, .62, .47)):
+        for a0 in (-62, 0, 62):
+            def at(u, v): r = radius(d + u); a = math.radians(a0) + v / r; n = V((math.sin(a), math.cos(a), 0)); return V((n.x * r, AXIS + n.y * r, REAR - d - u)), n
+            Q = [at(*q) for q in ((L, 0), (L * .5, R_ * .87), (-L * .5, R_ * .87), (-L, 0), (-L * .5, -R_ * .87), (L * .5, -R_ * .87))]; c, n = at(0, 0); scute(k, [q[0] for q in Q], [q[1] for q in Q], c, n, 'sea_jade', .14, .05, .26, .05, 'sea_green')
+    for d, w in RINGS:
+        rr = radius(d + w * .5) + .1
+        for i in range(8): a = 2 * math.pi * (i + .5) / 8; n = (math.cos(a), math.sin(a)); _rivet(k, (n[0] * rr, AXIS + n[1] * rr, REAR - d - w * .5), (*n, 0), 'shell_bronze', r=.055, h=.042)
 SETS = dict(
+    turtle=dict(carriage=('trim', 'sea_green', 'trim', 'shell_bronze'), barrel=('shell_bronze', 'shell_iron', 'shell_iron', 'black', None, None, True), base_extra=turtle_base, barrel_extra=turtle_barrel),
     marlin=dict(carriage=('navy', 'white', 'navy', 'steel'), barrel=('blued', 'steel', 'steel', 'black', None, None, True), base_extra=marlin_base, barrel_extra=marlin_barrel),
+    ram=dict(carriage=('umber', 'umber_dark', 'umber', 'brass_old'), barrel=('iron_warm', 'brass_old', 'brass_old', 'black', None, None, True), base_extra=ram_base, barrel_extra=ram_barrel),
     ironbound=dict(carriage=('oak', 'wood_dark', 'wood_dark', 'iron_forged'), barrel=('iron_forged', 'iron_dark', 'iron_forged'),
                    base_extra=_bridging_base('iron_forged', 'iron_rivet'), barrel_extra=_bridging_barrel('iron_rivet')),
     navalbrass=dict(carriage=('oak', 'wood_dark', 'wood_dark', 'brass'), barrel=('iron_dark', 'brass', 'brass', 'black', None, 'brass'),

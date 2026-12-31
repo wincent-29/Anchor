@@ -14,6 +14,8 @@ local LIVERIES = {
 	navalbrass = "NavalBrassLivery",
 	gilded = "GildedLivery",
 	marlin = "MarlinLivery",
+	turtle = "IronshellLivery",
+	ram = "RamhornLivery",
 }
 
 -- Asset = ID model; Hull / Trim = pusat mesh relatif Part "Hull" (Livery_<set>_<ShipId>.json di folder kerja).
@@ -37,6 +39,14 @@ local KITS = {
 	marlin = {
 		StarterShip = { Asset = "120340169775805", Trim = Vector3.new(0, 3.6857, -2.6856) },
 		Wavebreaker = { Asset = "133458233582623", Trim = Vector3.new(0, 3.6159, -3.3726) },
+	},
+	turtle = {
+		StarterShip = { Asset = "77115451916597", Trim = Vector3.new(0, 3.8673, -2.6856) },
+		Wavebreaker = { Asset = "134321084920125", Trim = Vector3.new(0, 3.7949, -3.3726) },
+	},
+	ram = {
+		StarterShip = { Asset = "133946224948890", Trim = Vector3.new(0, 3.862, -2.6856) },
+		Wavebreaker = { Asset = "105560642984210", Trim = Vector3.new(0, 3.7898, -3.3726) },
 	},
 }
 

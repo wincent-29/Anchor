@@ -30,6 +30,32 @@ class SK(K):   # K dengan uv untuk 'Paint' (8 baris, 16 stud) + muka bersegi. Se
             if callable(b): c = sum(P, V((0, 0, 0))) / len(P); n = (P[1] - P[0]).cross(P[2] - P[0]); q = b(c, n.normalized() if n.length > 1e-9 else n)
             else: q = b
             s.facet(P, q, None, smooth)
+def scute(k, P, N, c, n, col, h=.14, rise=.07, lip=.2, sink=.06, rim=None):   # sisik tempurung: P = titik tepi di permukaan alas, N = normalnya, c & n = pusat; bertepi miring lalu menggembung ke puncak
+    P = [V(p) for p in P]; N = [V(q).normalized() for q in N]; c, n = V(c), V(n).normalized(); m = len(P); lo = [p - q * sink for p, q in zip(P, N)]; at = lambda t, z: [p.lerp(c, t) + q.lerp(n, t) * z for p, q in zip(P, N)]
+    hi, inn, top = at(lip * .3, h * .8), at(lip, h + rise * .35), c + n * (h + rise); a, b = band(rim or col), band(col); o = c - n * 1.5
+    for i in range(m):
+        j = (i + 1) % m
+        for Q, q in (([lo[i], lo[j], hi[j], hi[i]], a), ([hi[i], hi[j], inn[j], inn[i]], a), ([inn[i], inn[j], top], b)): w = sum(Q, V((0, 0, 0))) / len(Q); k.facet(Q, q, (w - c) if Q[0] is lo[i] else w - o)
+def horncurl(c, r0, r1, a0, turns, x0, x1, n=40, s=1, ease=1.):   # garis tengah tanduk domba: spiral di bidang (z, y) sekeliling c, menjauh ke samping dari x0 ke x1. a0 = sudut pangkal (0 = buritan, 90 = atas), berputar atas -> belakang -> bawah -> depan
+    out = []
+    for i in range(n + 1): t = i / n; a = math.radians(a0 - 360 * turns * t); r = r0 * (r1 / r0) ** (t ** ease); out.append(V((s * (x0 + (x1 - x0) * math.sin(t * math.pi / 2)), c[1] + r * math.sin(a), c[0] + r * math.cos(a))))
+    return out
+def ramhorn(k, path, w0, w1, col, ridges=13, n=8, cut=.11, flat=.86, tip=None):   # tanduk domba beruas: penampang bersegi berpunggung, tiap ruas menebal lalu turun tajam; w0 -> w1 = setengah tebal pangkal -> ujung
+    P = [V(p) for p in path]; L = [0]
+    for a, b in zip(P, P[1:]): L.append(L[-1] + (b - a).length)
+    def at(d):
+        for i in range(len(P) - 1):
+            if d <= L[i + 1] or i == len(P) - 2: return P[i].lerp(P[i + 1], (d - L[i]) / (L[i + 1] - L[i]))
+    m = sum(P, V((0, 0, 0))) / len(P); S = []; f = lambda t: 1 - (1 - t) ** 1.35   # ruas makin rapat ke ujung
+    for i in range(ridges): S += [(f(i / ridges), 1 - cut), (f((i + .62) / ridges), 1.)]
+    S.append((1., .55)); R = []
+    for t, q in S:
+        d = t * L[-1]; e = .02 * L[-1]; p = at(d); g = (at(min(d + e, L[-1])) - at(max(d - e, 0))).normalized(); u = V((1, 0, 0)); u = (u - g * u.dot(g)).normalized(); o = u.cross(g); o = o if o.dot(p - m) > 0 else -o; w = (w0 + (w1 - w0) * t ** .9) * q
+        R.append((p, [p + (u * math.cos(2 * math.pi * j / n + math.pi / 2) * flat + o * math.sin(2 * math.pi * j / n + math.pi / 2) * (1.1 if j == 0 else 1)) * w for j in range(n)]))
+    b = band(col); bt = band(tip or col)
+    for i, ((p, A), (q, B)) in enumerate(zip(R, R[1:])):
+        for j in range(n): z = (j + 1) % n; v = .44 + .12 * abs(2 * j / n - 1); c = bt if i >= len(R) - 5 else b; k.face('Paint', [A[j], A[z], B[z], B[j]], [k.uv('Paint', S[i][0] * 3, v, c)] * 2 + [k.uv('Paint', S[i + 1][0] * 3, v, c)] * 2, (A[j] + A[z] + B[z] + B[j]) / 4 - (p + q) / 2)
+    k.facet(R[0][1], b, P[0] - P[1]); k.facet(R[-1][1], bt, P[-1] - P[-2])
 def tris(prefix=''): return sum(len(o.data.polygons) for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith(prefix))
 # ---------- pratinjau: enam sudut yang SAMA dengan lembar sketsa + gambar utama. Hasil <SCR>/<slot>_{main,q1,q2,front,back,side,top}.png -> ship_sets_compare.py
 FWD = dict(sail=(0, 0, -1), cannon=(0, 0, -1), helm=(0, 0, 1), figurehead=(0, 0, -1))

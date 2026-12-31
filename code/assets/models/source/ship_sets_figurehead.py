@@ -130,7 +130,7 @@ def scroll(w, a, b):   # a = warna utama, b = warna selingan
     shift(k); k.done()
 def shift(k):
     for f in k.f.values(): f[:] = [([V(p) + OFF for p in pts], uv, s) for pts, uv, s in f]
-SCROLL = dict(marlin=('navy', 'white'))
+SCROLL = dict(turtle=('trim', 'shell_bronze'), marlin=('navy', 'white'), ram=('umber', 'brass_old'))
 
 # ---------- patung per set
 def belt(path, wide):
@@ -159,6 +159,98 @@ def fig_marlin(k):
     for s in (1, -1):   # mata ukiran: cincin baja tipis, bola mata gelap, alis pahatan (bukan mata kartun)
         D = V((s, .10, -.30)).normalized(); c = V((s * .55, 1.78, -4.08)); dome(k, c, D, .24, .10, 'steel', 10, .3); dome(k, c + D * .07, D, .17, .11, 'black', 10, .1)
         loft(k, [c + D * .08 + V(q) for q in ((0, .13, -.36), (0, .27, -.02), (0, .24, .42))], [(.05, .05), (.13, .08), (.04, .04)], 'navy', 6)
+def skin_plate(k, tree, c, d, u, r, col, squash=1., n=6, h=.1, rise=.03, rim=None):   # sisik di permukaan ukiran: pusat c dilihat dari arah d, u = arah panjang
+    d = V(d).normalized(); u = V(u); u = (u - d * u.dot(d)).normalized(); w = d.cross(u); H = [tree.ray_cast(V(c) + d * 3 + q, -d) for q in [V((0, 0, 0))] + [(u * math.cos(2 * math.pi * i / n) + w * math.sin(2 * math.pi * i / n) * squash) * r for i in range(n)]]
+    if any(q[0] is None for q in H): return
+    m = sum((q[1] if q[1].dot(d) > 0 else -q[1] for q in H), V((0, 0, 0))).normalized(); scute(k, [q[0] for q in H[1:]], [m] * n, H[0][0], m, col, h, rise, .26, .12, rim)
+def flipper(k, P, col, edge, n=3):   # sirip kura-kura: P = [(tengah, arah ke tepi belakang, lebar depan, lebar belakang, tebal)]; tepi depan tebal, tepi belakang setipis bilah
+    R = []; Q = [V(p[0]) for p in P]
+    for i, (c, b, f, g, t) in enumerate(P):
+        c = V(c); a = (Q[min(i + 1, len(Q) - 1)] - Q[max(i - 1, 0)]).normalized(); b = V(b); b = (b - a * b.dot(a)).normalized(); u = a.cross(b); R.append([c - b * f, c - b * f * .55 + u * t, c + b * g * .25 + u * t * .8, c + b * g + u * .035, c + b * g - u * .035, c + b * g * .25 - u * t * .8, c - b * f * .55 - u * t])
+    m = len(R[0])
+    for i in range(len(R) - 1):
+        for j in range(m): q = [R[i][j], R[i][(j + 1) % m], R[i + 1][(j + 1) % m], R[i + 1][j]]; o = sum(q, V((0, 0, 0))) / 4 - (Q[i] + Q[i + 1]) / 2; c = band(edge if j in (0, 6) else col); k.facet([q[0], q[1], q[2]], c, o); k.facet([q[0], q[2], q[3]], c, o)
+    k.facet(R[0], band(col), Q[0] - Q[1]); k.facet(R[-1], band(col), Q[-1] - Q[-2])
+def carapace(k, C, E, tilt, base, plate, skirt):   # tempurung: kubah + sisik segi enam rapat (sarang lebah yang dipotong tepi kubah) + bibir tepi
+    M = Matrix.Rotation(math.radians(tilt), 3, 'X'); C, E = V(C), V(E); lim = math.radians(86)
+    def at(a, b):   # (a, b) = titik datar; jaraknya = sudut dari puncak; b + = haluan. Ekor lebih sempit
+        t = math.hypot(a, b); q = math.sin(t) / t if t > 1e-6 else 1; d = V((a * q, math.cos(t), -b * q)); taper = 1 - .20 * max(0, d.z) ** 1.5; n = M @ V((d.x / E.x, d.y / E.y, d.z / E.z)).normalized(); return C + M @ V((d.x * E.x * taper, d.y * E.y, d.z * E.z)), n
+    N = 20; rings = [lim * q for q in (0, .34, .67, 1)]
+    for r0, r1 in zip(rings, rings[1:]):   # kubah alas (warna celah)
+        for i in range(N):
+            a, e = [2 * math.pi * q / N for q in (i, i + 1)]; P = [at(r0 * math.sin(a), r0 * math.cos(a))[0]] + [at(r1 * math.sin(q), r1 * math.cos(q))[0] for q in (a, e)] + ([at(r0 * math.sin(e), r0 * math.cos(e))[0]] if r0 else []); k.facet(P, band(base), sum(P, V((0, 0, 0))) / len(P) - C)
+    s = math.radians(40)   # jarak antarpusat sisik
+    for i in range(-3, 4):
+        for j in range(-3, 4):
+            x, y = s * (i * .866), s * (j + i * .5); g = s / 3 ** .5 * .93; P = [(x + g * math.cos(math.pi * q / 3), y + g * math.sin(math.pi * q / 3)) for q in range(6)]; r = lim * .99
+            for q in range(18):   # potong di tepi kubah
+                a = 2 * math.pi * q / 18; nx, ny = math.cos(a), math.sin(a); out = []; f = lambda p: r - p[0] * nx - p[1] * ny
+                for p, w in zip(P, P[1:] + P[:1]):
+                    if f(p) >= 0: out.append(p)
+                    if f(p) * f(w) < 0: t = f(p) / (f(p) - f(w)); out.append((p[0] + (w[0] - p[0]) * t, p[1] + (w[1] - p[1]) * t))
+                P = out
+                if len(P) < 3: break
+            Q = [p for q, p in enumerate(P) if math.dist(p, P[q - 1]) > .05]
+            if len(Q) < 3 or abs(sum(p[0] * w[1] - w[0] * p[1] for p, w in zip(Q, Q[1:] + Q[:1]))) / 2 < .06: continue
+            H = [at(*p) for p in Q]; c = at(sum(p[0] for p in Q) / len(Q), sum(p[1] for p in Q) / len(Q)); scute(k, [q[0] for q in H], [q[1] for q in H], *c, plate, .13, .10, .2, .08)
+    rim = [at(lim * math.sin(2 * math.pi * i / N), lim * math.cos(2 * math.pi * i / N))[0] for i in range(N)]; up = M @ V((0, 1, 0)); b = band(skirt); k.facet([p - up * .1 for p in rim], b, -up)   # tutup bawah + bibir tepi: pelat melingkar menjorok keluar & sedikit turun
+    for i in range(N):
+        p, q = rim[i], rim[(i + 1) % N]; S = []
+        for v in (p, q): o = (v - C); o = (o - up * o.dot(up)).normalized(); S.append([v - o * .12 + up * .10, v + o * .17 + up * .02, v + o * .24 - up * .14, v + o * .10 - up * .26, v - o * .2 - up * .22])
+        m = (S[0][3] + S[1][0]) / 2
+        for j in range(4): P = [S[0][j], S[0][j + 1], S[1][j + 1], S[1][j]]; k.facet(P, b, sum(P, V((0, 0, 0))) / 4 - m)
+def fig_turtle(k):
+    from mathutils.bvhtree import BVHTree
+    C, E, tilt = (0, -.72, -2.5), (2.05, 1.5, 2.1), 28
+    B = [(0, -2.0, -.2), (0, -1.5, -1.8), (0, -.75, -3.3), (0, .5, -4.1), (0, 1.5, -4.6), (0, 1.8, -5.2)]; under = belt(B, [60, 74, 72, 54, 34, 14])
+    f0 = len(k.f['Paint'])
+    sculpt(k, [el((0, -1.12, -2.25), (1.74, .90, 1.95), tilt), tap([(0, -.75, -3.3), (0, .15, -3.95), (0, 1.0, -4.4), (0, 1.7, -4.7)], [1.05, .86, .74, .70]), el((0, 1.93, -4.98), (.78, .68, .92), 10), el((0, 1.80, -5.55), (.60, .52, .50), 0), tap([(0, 1.78, -5.8), (0, 1.58, -6.12)], [.44, .30])],
+           'sea_jade', [(under, 'old_ivory'), (lambda p: -(p.z + 5.86) - .75 * (p.y - 1.72), 'old_ivory')], tri=640, smooth=5, vox=.10)
+    F = k.f['Paint'][f0:]; vs = [p for pts, _, _ in F for p in pts]; fs = []; i = 0
+    for pts, _, _ in F: fs.append(list(range(i, i + len(pts)))); i += len(pts)
+    T = BVHTree.FromPolygons(vs, fs)
+    carapace(k, C, E, tilt, 'sea_green', 'shell_bronze', 'sea_green')
+    # rahang bawah terpisah: celah mulut dari bentuk, bukan garis
+    loft(k, [(0, 1.16, -4.75), (0, 1.13, -5.3), (0, 1.17, -5.72)], [(.52, .24), (.46, .20), (.33, .15)], 'sea_jade', 8); loft(k, [(0, 1.17, -5.70), (0, 1.20, -5.92), (0, 1.27, -6.06)], [(.31, .13), (.22, .11), (.08, .05)], 'old_ivory', 8)
+    skin_plate(k, T, (0, 2.2, -4.82), (0, 1, .05), (0, 0, -1), .43, 'sea_green', .82, 6, .05, .04); skin_plate(k, T, (0, 2.1, -5.44), (0, 1, -.25), (0, 0, -1), .24, 'sea_green', .95, 6, .05, .03)   # sisik ubun-ubun & dahi
+    for s in (1, -1):
+        for c, d, r in (((.44, 2.2, -4.55), (.65, 1, .15), .30),): skin_plate(k, T, (c[0] * s, c[1], c[2]), (d[0] * s, d[1], d[2]), (0, .2, -1), r, 'sea_green', .85, 6, .05, .04)
+        D = V((s, .14, -.34)).normalized(); h = T.ray_cast(V((s * .5, 1.98, -5.24)) + D * 3, -D)[0] or V((s * .6, 1.98, -5.24)); c = h - D * .09   # mata ukiran seperti Marlin: cincin, bola gelap, kelopak
+        dome(k, c, D, .24, .11, 'shell_bronze', 10, .3); dome(k, c + D * .07, D, .15, .11, 'black', 10, .1)
+        loft(k, [c + D * .06 + V(q) for q in ((0, .03, -.42), (0, .21, -.08), (0, .20, .42))], [(.05, .06), (.11, .09), (.04, .05)], 'sea_green', 6)
+        m = lambda *q: (q[0] * s, q[1], q[2])
+        flipper(k, [(m(.9, -1.05, -3.4), m(0, -.4, 1), .46, .55, .32), (m(1.95, -.62, -3.85), m(.05, -.5, .85), .56, .72, .28), (m(2.85, -.28, -3.65), m(-.15, -.55, .8), .52, .92, .22), (m(3.55, -.16, -2.9), m(-.4, -.6, .6), .40, .82, .16), (m(4.02, -.28, -1.9), m(-.5, -.75, .3), .26, .54, .10), (m(4.22, -.6, -.95), m(-.6, -.8, .15), .07, .13, .04)], 'sea_jade', 'sea_green')
+        flipper(k, [(m(1.0, -1.95, -1.3), m(0, -.7, .7), .32, .38, .24), (m(1.8, -2.35, -.8), m(-.2, -.75, .6), .38, .5, .20), (m(2.4, -2.62, -.1), m(-.5, -.75, .3), .29, .43, .12), (m(2.7, -2.75, .65), m(-.7, -.7, 0), .07, .1, .04)], 'sea_jade', 'sea_green')
+def lock(k, p, d, o, L, w, col):   # seikat bulu ukiran: daun meruncing berpunggung, pangkal terbenam, ujung melengkung keluar. d = arah jatuh, o = arah keluar badan
+    p, d, o = V(p), V(d).normalized(), V(o).normalized(); o = (o - d * o.dot(d)).normalized(); s = d.cross(o); b = band(col)
+    A = [p - o * .10 - s * w * .42, p + o * w * .30, p - o * .10 + s * w * .42]; m = p + d * L * .48; B = [m - o * .06 - s * w * .55, m + o * w * .52, m - o * .06 + s * w * .55]; e = p + d * L + o * w * .30 + s * w * .16
+    for i in (0, 1): k.facet([A[i], A[i + 1], B[i + 1], B[i]], b, o + s * (i * 2 - 1) * .8); k.facet([B[i], B[i + 1], e], b, o + s * (i * 2 - 1) * .8 + d * .2)
+    k.facet([B[0], B[2], e], b, d * .5 - o); k.facet([A[0], A[1], A[2]], b, -d)
+def fig_ram(k):   # domba jantan menerjang: leher berbulu ukir, kaki depan terangkat, tanduk beruas melingkar
+    B = [(0, -3.0, .3), (0, -1.9, -.9), (0, -.7, -1.9), (0, .5, -2.5), (0, 1.5, -2.75)]
+    sculpt(k, [tap(B, [.62, 1.02, 1.22, 1.0, .74]), el((0, -.55, -2.55), (.78, .85, .75))], 'umber', [(belt(B, [-40, -20, 34, 96, 128]), 'tan')], tri=420, smooth=5)
+    # kepala: dahi lebar, batang hidung cembung, moncong menyempit, rahang
+    sculpt(k, [el((0, 1.98, -3.10), (.66, .62, .78), -20), el((0, 1.92, -3.75), (.45, .42, .75), -32), tap([(0, 1.72, -3.7), (0, 1.22, -4.55), (0, .98, -4.85)], [.47, .36, .31]), el((0, 1.22, -3.75), (.40, .34, .75), -28), el((0, 2.12, -3.45), (.60, .22, .24), 0)], 'umber', vox=.09, tri=560, smooth=3)
+    for s in (1, -1):
+        q = lambda x, y, z: V((s * x, y, z))
+        # kaki depan terangkat, lutut menonjol, kuku belah
+        loft(k, [q(.62, -.95, -1.9), q(.92, -.75, -2.7), q(1.04, -.55, -3.45), q(1.05, -.72, -3.85), q(1.03, -1.35, -4.0), q(1.02, -1.75, -4.02), q(1.02, -1.98, -4.12)], [(.50, .62), (.42, .50), (.29, .31), (.27, .29), (.18, .19), (.21, .22), (.24, .24)], 'umber', 8)
+        for e in (-1, 1): loft(k, [q(1.02 + e * .125, -1.94, -4.10), q(1.02 + e * .14, -2.16, -4.20), q(1.02 + e * .13, -2.40, -4.34)], [(.115, .24), (.125, .29), (.115, .33)], 'black', 6)
+        # telinga di bawah tanduk
+        loft(k, [q(.52, 1.92, -3.12), q(.92, 1.78, -3.20), q(1.22, 1.55, -3.18), q(1.42, 1.32, -3.08)], [(.10, .13), (.17, .20), (.13, .16), (.02, .02)], 'umber', 6, up=(0, .4, 1))
+        # tanduk: tumbuh dari ubun-ubun, ke belakang, turun, lalu maju di samping pipi
+        P = horncurl((-2.45, 1.62), 1.12, .34, 120, 1.42, .52, 1.62, 48, s, .9); ramhorn(k, [q(.30, 2.25, -3.02)] + P, .52, .10, 'horn', 15, cut=.15)
+        # mata ukiran + alis pahatan (sama caranya dengan Marlin)
+        D = V((s, .12, -.42)).normalized(); c = q(.47, 1.97, -3.62); dome(k, c, D, .18, .08, 'umber_dark', 9, .3); dome(k, c + D * .05, D, .115, .09, 'black', 8, .1)
+        loft(k, [c + D * .07 + V(t) for t in ((s * -.02, .10, -.32), (s * .02, .24, -.02), (s * .04, .20, .34))], [(.05, .05), (.13, .08), (.05, .04)], 'umber', 6)
+        loft(k, [q(.10, 1.02, -5.12), q(.17, 1.10, -5.09), q(.23, 1.16, -4.99)], [(.02, .03), (.05, .045), (.02, .02)], 'umber_dark', 5)   # lubang hidung
+    # bulu leher & dada: baris ikal bersusun dari rahang ke dada
+    B3 = [V(p) for p in B]; at = lambda t: B3[int(min(t, 3.999))].lerp(B3[int(min(t, 3.999)) + 1], t - int(min(t, 3.999)))
+    R = lambda t: [.62, 1.02, 1.22, 1.0, .74][int(min(t, 3.999))] * (1 - (t - int(min(t, 3.999)))) + [.62, 1.02, 1.22, 1.0, .74][int(min(t, 3.999)) + 1] * (t - int(min(t, 3.999)))
+    for row, (t, n, wide) in enumerate(((3.92, 5, 118), (3.45, 6, 112), (2.95, 7, 100), (2.45, 6, 78), (2.0, 4, 50), (1.66, 3, 24))):
+        c = at(t); g = (at(t - .1) - at(t + .1)).normalized(); f = V((0, -g.z, g.y)); f = f if f.z < 0 else -f   # f = depan dada
+        for i in range(n):
+            a = math.radians(-wide + 2 * wide * (i + .5) / n) ; o = f * math.cos(a) + X * math.sin(a); lock(k, c + o * (R(t) * min(.97, .62 + t * .14)), g + o * (.10 if t > 2.2 else -.06), o, .92, .62, 'tan')
 def build(name):
     k = FK('Figurehead', 2); globals()['fig_' + name](k); shift(k); k.done()
     for w in 'SW': scroll(w, *SCROLL[name])

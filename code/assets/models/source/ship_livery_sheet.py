@@ -26,8 +26,11 @@ def themed(key, name, tag, c, note):   # satu set tematik: kedua kapal berdampin
         x = M + i * (W + G); y = 190; d.text((x, 144), lab, font=F(28, 1), fill=(230, 200, 120))
         for v, h in rows:
             r = Image.open(f'{SRC}/livery_{s}_{key}_{v}.png').convert('RGB'); r = r.resize((W, round(r.height * W / r.width)), Image.LANCZOS); im.paste(r, (x, y + (h - r.height) // 2)); y += h + G
-    im.save(f'{OUT}/Livery_{name}.jpg', quality=88)
+    im.save(f"{OUT}/Livery_{name.replace(' ', '')}.jpg", quality=88)
 if len(sys.argv) > 3 and sys.argv[3] == 'ram': themed('ram', 'Ramhorn', 'TINGKAT I', (84, 122, 62), 'Punggung oker kulit samak, pita gading berukir tanduk domba, lambung bawah cokelat gelap, lis & gelang kuningan.'); sys.exit()
+if len(sys.argv) > 3 and sys.argv[3] == 'shark': themed('shark', 'Reefshark', 'TINGKAT II', (46, 104, 164), 'Punggung abu gunmetal, pita gading berderet gigi hiu, satu garis merah tua, lambung bawah teal nyaris hitam, lis & gelang baja.'); sys.exit()
 if len(sys.argv) > 3 and sys.argv[3] == 'marlin': themed('marlin', 'Marlin', 'TINGKAT I', (84, 122, 62), 'Punggung biru laut, pita gading berpuncak ombak, lambung bawah navy, lis & gelang baja.'); sys.exit()   # lembar set tematik: argumen ke-3 = kunci set
+if len(sys.argv) > 3 and sys.argv[3] == 'eagle': themed('eagle', 'Sea Eagle', 'TINGKAT II', (46, 104, 164), 'Punggung hitam arang hangat, pita gading berhampar bulu sayap berujung kuningan, lambung bawah cokelat sangat gelap.'); sys.exit()
 if len(sys.argv) > 3 and sys.argv[3] == 'turtle': themed('turtle', 'Ironshell', 'TINGKAT I', (84, 122, 62), 'Punggung hijau laut, pita gading bersisik tempurung segi enam, lambung bawah gelap, lis & gelang perunggu.'); sys.exit()
+if len(sys.argv) > 3 and sys.argv[3] == 'lion': themed('lion', 'Lionheart', 'TINGKAT II', (46, 106, 168), 'Punggung marun, pita gading berukir surai marun yang mengalir ke buritan, lambung bawah cokelat gelap, lis ganda & gelang emas tua.'); sys.exit()
 sheet('S', 'Livery Bridging rev 2 · Kapal awal', 'LiveryBridging_1_KapalAwal.jpg'); sheet('W', 'Livery Bridging rev 2 · Wavebreaker', 'LiveryBridging_2_Wavebreaker.jpg')

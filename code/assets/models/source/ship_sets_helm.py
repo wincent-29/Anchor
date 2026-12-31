@@ -92,6 +92,19 @@ def wheel_ram(k):
     moved(k, 0, lambda: spin(k, prof + [(r, -z) for r, z in prof[::-1]], 'tan', 12)); moved(k, 0, lambda: spin(k, [(.18, -1.45), (.18, 1.45)], 'iron_warm', 8))
     for i in range(7): z = -.36 + i * .12; moved(k, z, lambda: spin(k, [(.54, -.06), (.645, -.035), (.645, .035), (.54, .06)], 'rope_tan', 12))
 
+# ---------- REEFSHARK: pelek gunmetal berban baja, gusi merah tua di sisi dalam, 16 gigi tertanam menghadap pusat
+def base_shark():
+    k = post('shark_deep', 'shark_steel'); b = band('shark_steel')
+    for s in (-1, 1):   # sabuk baja tipis di kaki & bahu tiang
+        for y in (.66, 2.3): k.box((s * .55, y, .1), (0, 1, 0), (0, 0, 1), .2, 1.1, .55, b, P, ch=.03)
+    return k
+def wheel_shark(k):
+    rim(k, 1.36, 1.66, .38, 'shark_gun'); rim(k, 1.62, 1.79, .50, 'shark_steel', ch=.04); rim(k, 1.25, 1.42, .24, 'shark_red', ch=.05); spokes(k, 1.32, 'shark_deep'); hub(k, 'shark_steel', .44); grips(k, 1.7, 1.94, 'shark_steel', .31); grips(k, 1.9, 2.32, 'shark_gun', .26)
+    for i in range(16):
+        t = math.pi * (i + .5) / 8 ; g = (1., .84, .92, .78)[i % 4]; e = at(1, t) - HUB; fang(k, HUB + e * 1.265, -e, (0, 0, 1), .47 * g, .115 * (.75 + .25 * g), .085, 'shark_ivory', .05)
+    around(16, lambda t: _helm_rivet(k, at(1.705, t, .25), 'shark_steel', r=.045, h=.035), ROT / 2)
+    around(6, lambda t: _helm_rivet(k, at(.33, t, .26), 'shark_steel', r=.042, h=.036))
+
 # ---------- BRIDGING: Ironbound, Naval Brass, Gilded
 def _helm_rivet(k, c, col, r=.048, h=.038, n=6):   # paku keling kubah rendah menghadap +Z (bebas z-fight)
     c = V(c); b = band(col)
@@ -164,22 +177,71 @@ def _bridging_wheel(wood, outer_m, hub_m, clamp_m, riv_m, inner_m=None, ferr_m=N
             _helm_rivet(k, at(.30, a, .26), riv_m, r=.042, h=.036)
     return fn
 
+# ---------- SEA EAGLE: poros = mulut meriam, gagang = peluru, bidik kuningan tetap di atas (tidak ikut berputar), bulu ukir di sisi luar tiang
+def base_eagle():
+    k = SK('HelmBase', 3); b = band('eagle_char'); br = band('eagle_brass'); k.box((0, .2, .1), (1, 0, 0), (0, 0, 1), 2., 1.8, .4, b, P, ch=.06)
+    for s in (-1, 1):
+        k.beam((s * .55, .25, .1), (s * .55, 2.98, .1), .9, .35, b, P, w=(0, 0, 1), ch=.05); k.box((s * .55, .60, .1), (0, 1, 0), (0, 0, 1), .44, 1.14, .59, br, P, ch=.05)
+        for i, (z, y, L) in enumerate(((.36, 2.62, 1.15), (.10, 2.72, 1.55), (-.16, 2.62, 1.9))): plume(k, [(s * (.76 + .03 * t), y - L * t, z - .10 * t) for t in (0, .5, 1)], (s, 0, 0), .19, 'eagle_ivory', 'eagle_brass', .09, .07, 16, .74, up=(0, 0, 1))
+        k.box((s * .71, 2.70, .1), (0, 0, 1), (1, 0, 0), 1.13, .42, .24, br, P, ch=.04)   # penjepit pangkal bulu
+    k.beam((-.55, .95, .1), (.55, .95, .1), .36, .4, b, P, ch=.05)
+    spin(k, [(0, -1.70), (.13, -1.70), (.19, -1.62), (.17, -1.52), (.12, -1.46), (.40, -1.41), (.53, -1.32), (.55, -1.14), (.50, -1.08), (.46, -.66)], 'eagle_iron', 14); spin(k, [(.46, -.66), (.57, -.63), (.57, -.46), (.50, -.42), (0, -.42)], 'eagle_brass', 14)   # laras pendek di pangkuan tiang
+    spin2 = lambda c, fn: turned(k, fn, Matrix.Identity(3), V(c) - HUB)
+    k.beam((0, 3.52, -.2), (0, 4.78, -.2), .19, .19, br, P, w=(0, 0, 1), ch=.04); k.box((0, 3.68, -.2), (0, 1, 0), (1, 0, 0), .24, .36, .34, br, P, ch=.05); spin2((0, 5.2, -.2), lambda: rim(k, .36, .49, .17, 'eagle_brass', 16, .035))   # bidik cincin
+    k.beam((0, 4.82, -.2), (0, 5.58, -.2), .07, .07, br, P, w=(0, 0, 1), ch=.015); k.beam((-.38, 5.2, -.2), (.38, 5.2, -.2), .045, .045, br, P, w=(0, 0, 1), ch=.01); return k
+def wheel_eagle(k):
+    rim(k, 1.26, 1.60, .30, 'eagle_ivory'); spokes(k, 1.4, 'eagle_char', .20, 6, 0)
+    spin(k, [(0, -.95), (.16, -.95), (.16, -.28), (.46, -.28), (.50, -.23), (.50, .10)], 'eagle_iron', 14); spin(k, [(.50, .10), (.60, .18), (.62, .24), (.62, .44), (.57, .50), (.40, .50)], 'eagle_brass', 14); spin(k, [(.40, .50), (.38, .46), (.38, .30), (0, .30)], 'black', 14)
+    br = band('eagle_brass')
+    def arm(t):
+        d = at(1, t) - HUB; k.box(at(1.43, t), d, (0, 0, 1), .56, .52, .42, br, P, ch=.05); [_helm_rivet(k, at(q, t, .26), 'eagle_iron', r=.05, h=.04) for q in (1.27, 1.59)]; k.beam(at(1.66, t), at(2.0, t), .16, .16, band('eagle_char'), P, w=(0, 0, 1), ch=.03)
+        c = at(2.12, t); R = .24; M = V((0, 1, 0)).rotation_difference(d).to_matrix(); turned(k, lambda: k.lathe((0, 0, 0), [(R * math.sin(a), -R * math.cos(a)) for a in (.35, .75, 1.15, 1.57, 2.0, 2.45)] + [(0, R)], 10, band('eagle_iron'), P, False), M, c)   # gagang = peluru besi di soket kuningan
+        turned(k, lambda: k.lathe((0, 0, 0), [(.10, -.34), (.17, -.32), (.19, -.22), (.15, -.15)], 8, br, P, False), M, c)
+    around(6, arm)
+    for i in range(6):
+        for q in (-.24, 0, .24): _helm_rivet(k, at(1.43, math.pi * (2 * i + 1) / 6 + q, .15), 'eagle_brass', r=.05, h=.04)
 BASES = dict(
+    eagle=base_eagle,
     turtle=base_turtle,
     marlin=base_marlin,
+    shark=base_shark,
     ram=base_ram,
     ironbound=_bridging_post('wood_dark', 'iron_forged', 'iron_forged'),
     navalbrass=_bridging_post('wood_dark', 'brass', 'iron_dark', 'brass'),
     gilded=_bridging_post('walnut_dark', 'gold_plate', 'steel_dark', 'gold_plate', True),
 )
 WHEELS = dict(
+    eagle=wheel_eagle,
     turtle=wheel_turtle,
     marlin=wheel_marlin,
+    shark=wheel_shark,
     ram=wheel_ram,
     ironbound=_bridging_wheel('oak', 'iron_forged', 'iron_forged', 'iron_dark', 'iron_rivet'),
     navalbrass=_bridging_wheel('oak', 'iron_dark', 'brass', 'iron_dark', 'bronze', 'brass', 'brass', None, 'brass'),
     gilded=_bridging_wheel('mahogany', 'gold_plate', 'gold_plate', 'steel_dark', 'gold_plate', 'gold_satin', 'gold_plate', 'gold_satin', 'gold_plate'),
 )
+# ---------- LIONHEART: pelek marun berlapis cincin emas, 16 lidah surai di antara gagang, topeng singa ukiran di pusat
+def base_lion():
+    k = post('lion_maroon', 'lion_gold'); b = band('lion_gold_dark')
+    for s in (-1, 1):
+        for y, h in ((.60, .32), (2.42, .16)): k.box((s * .55, y, .1), (0, 1, 0), (0, 0, 1), h, 1.12, .57, b, P, ch=.05)   # sepatu & gelang tiang
+    return k
+def lion_mask(k, c, S):   # topeng singa heraldik menghadap +z; S = skala (1 = lebar ±1 stud), dipahat dengan alat ukir figurehead
+    from ship_sets_figurehead import sculpt, tap, el, loft
+    c = V(c); f0 = {g: len(f) for g, f in k.f.items()}
+    sculpt(k, [el((0, .10, 0), (.40, .44, .22)), tap([(0, .30, .10), (0, .02, .26), (0, -.12, .30)], [.15, .12, .11]), el((0, -.17, .20), (.20, .12, .16)), el((0, -.36, .10), (.17, .12, .14)), el((.21, -.06, .08), (.16, .20, .14)), el((.19, .22, .17), (.17, .07, .09)), el((.34, .42, 0), (.12, .15, .08))], 'lion_gold', vox=.045, tri=520, smooth=2)
+    loft(k, [(0, -.03, .36), (0, -.09, .43), (0, -.17, .40)], [(.10, .03), (.085, .04), (.02, .03)], 'lion_maroon_dark', 6)
+    for s in (-1, 1): loft(k, [(s * .07, .10, .245), (s * .17, .135, .235), (s * .26, .17, .17)], [(.015, .02), (.05, .035), (.015, .02)], 'lion_iron', 5, up=(0, 1, 0)); loft(k, [(s * .05, .155, .30), (s * .17, .215, .275), (s * .30, .29, .17)], [(.04, .03), (.055, .04), (.02, .02)], 'lion_gold', 5, up=(0, 1, 0))
+    for g, f in k.f.items(): f[f0.get(g, 0):] = [([V(p) * S + c for p in pts], uv, s) for pts, uv, s in f[f0.get(g, 0):]]
+def wheel_lion(k):
+    rim(k, 1.24, 1.66, .32, 'lion_maroon'); rim(k, 1.36, 1.54, .54, 'lion_gold', ch=.05); spokes(k, 1.4, 'lion_gold_dark'); hub(k, 'lion_gold_dark', .46); grips(k, 1.6, 1.86, 'lion_gold', .31); grips(k, 1.8, 2.26, 'lion_maroon', .26)
+    def lick(t, g):   # lidah surai melengkung searah putaran, berukir di kedua sisi
+        surai(k, [at(1.60, t), at(1.74, t + .005), at(1.88, t + .035 * g), at(2.02, t + .10 * g), at(2.2, t + .13 * g)], (0, 0, 1), [.15, .145, .115, .065], [.10, .12, .10, .06], 'lion_gold', both=True, groove=False)
+    around(8, lambda t: [lick(t + e, 1) for e in (-.17, .06)])
+    for r0, r1, n, z in ((.42, .86, 12, .13), (.34, .68, 11, .24)):   # dua lapis surai mengelilingi topeng
+        for i in range(n): t = 2 * math.pi * (i + .25) / n; L = (r1 - r0) * (1 if i % 2 else .86); surai(k, [at(r0, t, z), at(r0 + L * .45, t + .05, z + .05), at(r0 + L * .8, t + .10, z + .03), at(r0 + L, t + .04, z)], (0, 0, 1), [.12, .14, .085], [.10, .11, .07], 'lion_mane', groove=False, base=1.)
+    lion_mask(k, HUB + V((0, .0, .32)), .92)
+BASES['lion'] = base_lion; WHEELS['lion'] = wheel_lion
 def build(name):
     BASES[name]().done(); k = SK('HelmWheel', 4); WHEELS[name](k); k.done()
 def clearance():   # roda diputar tiap 15 derajat: jarak ke lantai & potongan dengan alas (poros di dalam bantalan tidak dihitung)

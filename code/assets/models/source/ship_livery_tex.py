@@ -15,9 +15,15 @@ SETS = dict(
     # Ironshell = punggung hijau laut kusam, pita gading, lambung bawah gelap kehijauan
     turtle=[('86593C', .75, 0), ('35382F', .55, 1), ('535F45', .55, 1), (DECK, .75, 0), ('C2AE84', .5, 1), ('4A3223', .75, 0), ('422C1F', .75, 0), ('33302A', .65, 0)],
     marlin=[('86593C', .75, 0), ('33393F', .55, 1), ('40565D', .55, 1), (DECK, .75, 0), ('C4B08A', .5, 1), ('4A3223', .75, 0), ('422C1F', .75, 0), ('33302C', .65, 0)],
+    # Reefshark = punggung abu gunmetal hangat, pita gading tua, lambung bawah teal nyaris hitam
+    shark=[('86593C', .75, 0), ('2B3331', .45, 1), ('59554D', .32, 1), (DECK, .75, 0), ('BCA982', .45, 1), ('3E2D22', .75, 0), ('36271D', .75, 0), ('2B2A27', .65, 0)],
     # Ramhorn = punggung oker kulit samak, pita gading tua, lambung bawah cokelat sangat gelap
     ram=[('86593C', .75, 0), ('38291C', .45, 1), ('936D37', .08, 1), (DECK, .75, 0), ('B79E72', .45, 1), ('3F2C1D', .75, 0), ('38271A', .75, 0), ('2F2923', .65, 0)],
 )
+# Lionheart = punggung marun kusam bercat tebal, pita gading tua, lambung bawah cokelat gelap (bukan kayu merah polos kapal Pirate)
+SETS['lion'] = [('86593C', .75, 0), ('35261B', .45, 1), ('63291D', .10, 1), (DECK, .75, 0), ('BBA377', .45, 1), ('3F2C1D', .75, 0), ('38271A', .75, 0), ('2F2923', .65, 0)]
+# Sea Eagle = punggung hitam arang hangat (papan tetap terbaca), pita gading tua, lambung bawah cokelat sangat gelap
+SETS['eagle'] = [('86593C', .75, 0), ('2A1C13', .50, 1), ('352C24', .50, 1), (DECK, .75, 0), ('BDA97E', .45, 1), ('3A291C', .75, 0), ('33251A', .75, 0), ('2D2722', .65, 0)]
 src = np.asarray(Image.open(f'{SRC}/ShipWood_Color.png').convert('RGB'), float); N = src.shape[1]; H = src.shape[0] // 8; rng = np.random.default_rng(5)
 def noise(sx, sy):
     f = np.fft.fft2(rng.standard_normal((H, N))); y = np.fft.fftfreq(H)[:, None]; x = np.fft.fftfreq(N)[None]
@@ -35,3 +41,4 @@ for name, rows in SETS.items():
 # Ramhorn: serat timbul di baris cat atas diredam supaya oker terbaca cat tebal, bukan kayu; celah papan tetap
 n = np.asarray(Image.open(f'{OUT}/Hull_ram_Normal.png').convert('RGB'), float).copy(); h = n.shape[0] // 8; q = slice(2 * h + h // 16, 3 * h - h // 16); n[q] = n[q] * .4 + np.array([127.5, 127.5, 255]) * .6
 Image.fromarray(n.round().astype('uint8')).save(f'{OUT}/Hull_ram_Normal.png')
+Image.fromarray(n.round().astype('uint8')).save(f'{OUT}/Hull_lion_Normal.png')   # Lionheart: sama, supaya marun terbaca cat, bukan kayu merah

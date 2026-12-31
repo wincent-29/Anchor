@@ -88,8 +88,8 @@ def rivet(c, n, col, r=.17, h=.12):
 def strap(z, s, y0, y1, col, riv, w=.7, out=.14):   # sabuk tegak mengikuti lengkung lambung
     ys = [y0 + (y1 - y0) * i / 7 for i in range(8)]; sweep(k, [side(z, y, s, out - .13) for y in ys], w, .3, band(col), P, ch=.05, side=(0, 0, 1))
     for y in (y0 + .3, y1 - .3): rivet(side(z, y, s, out), normal(z, y, s), riv)
-def mould(f, col, z0, z1, h=.2, d=.24, out=.05):   # lis memanjang di tinggi f(z)
-    for s in sides: sweep(k, [side(z, f(z), s, out) for z in [z0] + [z for z in ZR if z0 + .3 < z < z1 - .3] + [z1]], d, h, band(col), P, ch=.04)
+def mould(f, col, z0, z1, h=.2, d=.24, out=.05, skip=1):   # lis memanjang di tinggi f(z); skip = pakai tiap gading ke-n (hemat segitiga)
+    for s in sides: sweep(k, [side(z, f(z), s, out) for z in [z0] + [z for z in ZR[::skip] if z0 + .3 < z < z1 - .3] + [z1]], d, h, band(col), P, ch=.04)
 def stem(i0, i1, col, w=1.3, d=1.45): sweep(k, stem_at(i0, i1), w, d, band(col), P, ch=.08, side=(1, 0, 0))
 def stem_at(y1, y0_, n=5):   # titik linggi haluan menurut tinggi
     def f(y):
@@ -119,14 +119,14 @@ def planks():   # permukaan papan sebenarnya: tonjol(z, y, s) = jarak papan terl
     o = next(o for o in hull if o.data.materials[0].name.startswith(('ShipWood', 'Hull_'))).data; T = BVHTree.FromPolygons([V((v.co.x, v.co.z, -v.co.y)) for v in o.vertices], [f.vertices for f in o.polygons])
     def f(z, y, s): h = T.ray_cast(V((s * 40, y, z)), V((-s, 0, 0)))[0]; return abs(h.x) - abs(side(z, y, s).x) if h else 0
     return f
-def crests(col, wide, rise=.62, out=.11, z0=None, z1=None, stern=False):
+def crests(col, wide, rise=.62, out=.11, z0=None, z1=None, stern=False, shapes=None):   # shapes = pengganti bentuk T, dipakai bergiliran (bawaan: ombak)
     """Puncak ombak ukiran di pita lambung: naik dari tepi bawah pita, condong ke buritan (kapal melaju). Muka depan mengikuti lengkung lambung."""
     T = [(0, 0), (.16, .05), (.32, .17), (.46, .37), (.57, .66), (.65, 1), (.71, .62), (.78, .33), (.88, .11), (1, 0)]; b = band(col)   # (bagian lebar, bagian tinggi); cekung = lekuk ombak, bukan gigi
     def comb(at, a0, a1, lo, hi, n, d, skip=lambda a: False):   # at(a, y, out) -> titik; a = posisi sepanjang pita
         w = (a1 - a0) / n
         for i in range(n):
             if skip(a0 + (i + .5) * w): continue
-            Q = [(a0 + (i + u) * w, h) for u, h in T]; base = lambda a: lo(a) - .16; tip = lambda a, h: lo(a) + .1 + (hi(a) - lo(a)) * rise * h
+            Q = [(a0 + (i + u) * w, h) for u, h in (shapes[i % len(shapes)] if shapes else T)]; base = lambda a: lo(a) - .16; tip = lambda a, h: lo(a) + .1 + (hi(a) - lo(a)) * rise * h
             F = [(at(a, base(a), out), at(a, tip(a, h), out), at(a, base(a), -.12), at(a, tip(a, h), -.12)) for a, h in Q]
             for p, q in zip(F, F[1:]):
                 m = (p[0] + q[1]) / 2; k.facet([p[0], q[0], q[1], p[1]], b, d(m)); e = q[1] - p[1]; up = V((0, 1, 0)); k.facet([p[1], q[1], q[3], p[3]], b, up); k.facet([p[0], q[0], q[2], p[2]], b, -up)
@@ -196,6 +196,68 @@ def shells(col, wide, out=.12, stern=False):   # satu warna: bingkai perunggu di
 def turtle():
     shells('sea_green', 1.9 if S_ else 2.1, stern=S_); mould(lambda z: WALE(z) + .42, 'shell_bronze', ZB, ZE, .2); bolts('shell_bronze', lambda z: WALE(z) - .02, 4.8)
     stem(YT - 2.6, YT - 3.2, 'shell_bronze'); nameplate('shell_bronze', .2)
+def shark():   # celah gelap runcing dari bawah menyisakan deretan gigi gading yang menggantung dari satu garis gusi merah tua
+    gap = lambda h, c: [(0, 0), (c * .55, .42 * h), (c, h), (1 - (1 - c) * .55, .42 * h), (1, 0)]
+    crests('shark_deep', 1.95 if S_ else 2.2, rise=.80, stern=S_, shapes=[gap(1., .5), gap(.84, .46), gap(.94, .54), gap(.78, .5)])
+    mould(lambda z: STRIPE(z)[1] - (.24 if S_ else .20), 'shark_red', ZB + .3, ZE, .17, .34, .08)
+    mould(lambda z: WALE(z) + .42, 'shark_steel', ZB, ZE, .2); bolts('shark_steel', lambda z: WALE(z) - .02, 4.8)
+    stem(YT - 2.6, YT - 3.2, 'shark_steel'); nameplate('shark_steel', .2)
+def manes(col, step, out=.07, stern=False):
+    """Surai singa mengalir ke buritan: ikal S besar & kecil berselang, tumbuh bersambung dari tepi bawah pita, meruncing, berpunggung rendah."""
+    b = band(col); bump = planks(); z0, z1 = ZB + 1.2, ZE - .1; N = round((z1 - z0) / step); w = (z1 - z0) / (N + .28)
+    BIG = [((0, 0), (.50, 0)), ((.07, .30), (.50, .20)), ((.24, .58), (.60, .40)), ((.55, .75), (.80, .56)), ((.90, .82), (1.02, .70)), ((1.28, .90), (1.28, .90))]   # (tepi depan, tepi belakang) dalam (langkah, tinggi pita)
+    LOW = [((.50, 0), (.97, 0)), ((.59, .17), (.92, .13)), ((.74, .31), (.93, .23)), ((.93, .42), (1.01, .36)), ((1.12, .55), (1.12, .55))]
+    def lock(at, c, S, g, d, lo, hi, n):   # at(a, y, out) -> titik; g = arah buritan; n = jumlah ruas
+        def pt(t, j):   # Catmull-Rom supaya tepinya melengkung, bukan patah
+            x = t * (len(S) - 1); i = min(int(x), len(S) - 2); u = x - i; p = [S[max(0, min(len(S) - 1, i + e))][j] for e in (-1, 0, 1, 2)]
+            return [.5 * (2 * p[1][q] + (p[2][q] - p[0][q]) * u + (2 * p[0][q] - 5 * p[1][q] + 4 * p[2][q] - p[3][q]) * u * u + (3 * p[1][q] - p[0][q] - 3 * p[2][q] + p[3][q]) * u ** 3) for q in (0, 1)]
+        M = lambda x, y, o: at(c + g * x * w, lo(c + g * x * w) + .10 + (hi(c + g * x * w) - lo(c + g * x * w) - .10) * y, o); R = []   # +.10 = tumbuh dari atas lis bawah, jangan menutupinya
+        for i in range(n + 1):
+            f, r = pt(i / n, 0), pt(i / n, 1); m = [f[q] * .55 + r[q] * .45 for q in (0, 1)]; h = out + .13 * (1 - i / n) ** .5; R.append([M(*f, -.12), M(*f, out), M(*m, h), M(*r, out), M(*r, -.12)])
+        for i, (p, q) in enumerate(zip(R, R[1:])):
+            c_ = (p[0] + p[4] + q[0] + q[4]) / 4 - d * .6
+            for j in range(4):
+                for e in ([p[j], q[j], q[j + 1]], [p[j], q[j + 1], p[j + 1]]):
+                    if (e[1] - e[0]).cross(e[2] - e[0]).length > 1e-4: k.facet(e, b, d if j in (1, 2) else sum(e, V((0, 0, 0))) / 3 - c_)
+    def skin_(z, y, o, s): return side(z, y, s, o if o < 0 else o + max(0, *(min(.6, bump(z + e, y + g, s)) for e in (-.2, 0, .2) for g in (-.15, 0, .15))))
+    def row(at, c, n, g, d, lo, hi, ok=lambda a: True):
+        for i in range(n):
+            for S, m in ((BIG, 7), (LOW, 5)):
+                a0, a1 = S[0][0][0], S[-1][0][0]
+                if all(ok(c + g * w * (i + a0 + (a1 - a0) * q / 6)) for q in range(7)): lock(at, c + g * w * i, S, g, d, lo, hi, m)
+    for s in sides: row(lambda a, y, o, s=s: skin_(a, y, o, s), z0, N, 1, V((s, 0, 0)), lambda a: STRIPE(a)[0], lambda a: STRIPE(a)[1], lambda a, s=s: free(a, s))
+    if stern:
+        lo, hi = STRIPE(17.); x = abs(side(17., lo, 1).x) - .4; w = (x - .4) / 1.28
+        for s in sides: row(lambda a, y, o: aft(a, y, o + .06), s * .4, 1, s, V((0, 0, 1)), lambda a: lo, lambda a: hi)
+def lion():
+    manes('lion_maroon', 4.4 if S_ else 4.8, stern=S_); mould(lambda z: WALE(z) + .42, 'lion_gold', ZB, ZE, .22, skip=2); mould(lambda z: STRIPE(z)[0] - .02, 'lion_gold', ZB, ZE, .15, .2 if S_ else .3, .03 if S_ else .14, skip=2); bolts('lion_gold', lambda z: WALE(z) - .02, 4.8)
+    stem(YT - 2.6, YT - 3.2, 'lion_gold'); nameplate('lion_gold', .2)
+def feathers(col, tip, cover, step, out=.10, z0=None):
+    """Hamparan bulu sayap menerus di pita, menyapu ke buritan: baris bulu terbang lebar saling menindih seperti genting + jalur bulu penutup di tepi atas. step = jarak antarbulu, z0 = mulai."""
+    bump = planks(); z0 = z0 or ZB + 1.2
+    def B(z, s, lo, hi): return max(0, *(min(.6, bump(z + e, lo(z) + (hi(z) - lo(z)) * h, s)) for e in (-.2, 0, .2) for h in (.1, .3, .5, .7, .9)))   # papan terluar setinggi pita: satu angka per z supaya tindihan tetap rata
+    def slab(at, a0, end, L, h0, h1, wd, o, rise, c0, c1, lo, hi, d, g, cap):   # satu bulu: tepi atas rendah (tertindih tetangga di belakangnya), punggung, tepi bawah terangkat; end = batas a (dipotong lurus)
+        A = lambda a: min(a * g, end) * g; H = hi(a0) - lo(a0); m = math.hypot(L, (h0 - h1) * H); nx, ny = g * (h0 - h1) * H / m, L / m; R = []
+        def pt(t, q, z): a = A(a0 + g * L * t + nx * q * wd); return at(a, min(hi(a) + .02, lo(a) + (h0 + (h1 - h0) * t) * (hi(a) - lo(a)) + ny * q * wd), z if z < 0 else z * min(1, (end - a * g) / .5) - .12 * (a * g > end - .01))   # menipis masuk ke papan di batasnya
+        for t, u, l in ((0, .5, .5), (.68, .5, .5), (.86, .42, .30)): R.append([pt(t, u, o), pt(t, -.12, o + rise * .82), pt(t, -l, o + rise), pt(t, -l, -.12)])
+        e = [pt(1, .16, o + rise * .5), pt(1, .16, -.12)]; dn = V((0, -1, 0))
+        for i, (p, q) in enumerate(zip(R, R[1:])):
+            for j, n in ((0, d), (1, d), (2, dn)): k.facet([p[j], q[j], q[j + 1], p[j + 1]], band(c1 if i else c0), n)
+        r = R[-1]; k.facet([r[0], r[1], e[0]], band(c1), d); k.facet([r[1], r[2], e[0]], band(c1), d); k.facet([r[2], r[3], e[1], e[0]], band(c1), dn)
+        if cap: k.facet(R[0], band(c0), R[0][1] - R[1][1])
+    def run(at, a0, a1, lo, hi, d, g=1):   # a0..a1 = bentang pangkal bulu menurut arah sapuan
+        n = max(1, round((a1 - a0) / step)); w = (a1 - a0) / n
+        for i in range(n):
+            a = g * (a0 + i * w); H = hi(a) - lo(a); slab(at, a, a1, step * 1.8, .92, .28, H * .46, out, .24, col, tip, lo, hi, d, g, i == 0)
+            slab(at, a - g * .1, a1, step * 1.3, 1., .90, H * .26, out + .24, .14, cover, cover, lo, hi, d, g, True)
+    lo, hi = (lambda a: STRIPE(a)[0]), (lambda a: STRIPE(a)[1])
+    for s in sides:
+        at = lambda a, y, o, s=s: side(a, y, s, o if o < 0 else o + B(a, s, lo, hi))
+        for a0, a1 in ([(z0, LAD[1]), (LAD[2], ZE + .1)] if s == LAD[0] else [(z0, ZE + .1)]):
+            if a1 - a0 > step * 2: run(at, a0, a1, lo, hi, V((s, 0, 0)))
+def eagle():   # buritan dibiarkan pita polos: motifnya tertutup daun kemudi
+    feathers('eagle_soot', 'eagle_brass', 'eagle_char', 1.6 if S_ else 1.9, z0=-19.4 if S_ else -24.3); mould(lambda z: WALE(z) + .42, 'eagle_brass', ZB, ZE, .22); bolts('eagle_brass', lambda z: WALE(z) - .02, 4.8)
+    stem(YT - 2.6, YT - 3.2, 'eagle_brass'); nameplate('eagle_brass', .2)
 if not BARE:
     globals()[NAME](); k.done(); print('LIVERY tris', tris('Livery'))
     for o in [o for o in bpy.data.objects if o.name.startswith('Livery')]: r, _ = checks(('Livery',), stop=False); print('ZFIGHT', len(r)); break

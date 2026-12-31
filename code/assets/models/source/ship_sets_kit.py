@@ -36,6 +36,15 @@ def scute(k, P, N, c, n, col, h=.14, rise=.07, lip=.2, sink=.06, rim=None):   # 
     for i in range(m):
         j = (i + 1) % m
         for Q, q in (([lo[i], lo[j], hi[j], hi[i]], a), ([hi[i], hi[j], inn[j], inn[i]], a), ([inn[i], inn[j], top], b)): w = sum(Q, V((0, 0, 0))) / len(Q); k.facet(Q, q, (w - c) if Q[0] is lo[i] else w - o)
+def fang(k, p, d, o, L, w, t, col, lean=.12, sink=.22):   # gigi hiu: bilah segitiga berpunggung, pangkal terbenam sink x L di gusi. p = titik gusi, d = arah ujung, o = arah luar, w & t = setengah lebar & tebal
+    p, d = V(p), V(d).normalized(); o = V(o); o = (o - d * o.dot(d)).normalized(); s = d.cross(o); b = band(col); R = []
+    for h, g in ((-sink, .92), (.10, 1.), (.55, .62)): c = p + d * L * h - o * lean * L * max(h, 0) ** 2; R.append((c, [c + s * w * g, c + o * t * g, c - s * w * g, c - o * t * .7 * g]))
+    e = p + d * L - o * lean * L
+    for (c0, A), (c1, B) in zip(R, R[1:]):
+        for i in range(4): j = (i + 1) % 4; q = [A[i], A[j], B[j], B[i]]; k.facet(q, b, sum(q, V((0, 0, 0))) / 4 - (c0 + c1) / 2)
+    c, A = R[-1]
+    for i in range(4): j = (i + 1) % 4; k.facet([A[i], A[j], e], b, (A[i] + A[j]) / 2 - c)
+    k.facet(R[0][1], b, -d)
 def horncurl(c, r0, r1, a0, turns, x0, x1, n=40, s=1, ease=1.):   # garis tengah tanduk domba: spiral di bidang (z, y) sekeliling c, menjauh ke samping dari x0 ke x1. a0 = sudut pangkal (0 = buritan, 90 = atas), berputar atas -> belakang -> bawah -> depan
     out = []
     for i in range(n + 1): t = i / n; a = math.radians(a0 - 360 * turns * t); r = r0 * (r1 / r0) ** (t ** ease); out.append(V((s * (x0 + (x1 - x0) * math.sin(t * math.pi / 2)), c[1] + r * math.sin(a), c[0] + r * math.cos(a))))
@@ -56,6 +65,34 @@ def ramhorn(k, path, w0, w1, col, ridges=13, n=8, cut=.11, flat=.86, tip=None): 
     for i, ((p, A), (q, B)) in enumerate(zip(R, R[1:])):
         for j in range(n): z = (j + 1) % n; v = .44 + .12 * abs(2 * j / n - 1); c = bt if i >= len(R) - 5 else b; k.face('Paint', [A[j], A[z], B[z], B[j]], [k.uv('Paint', S[i][0] * 3, v, c)] * 2 + [k.uv('Paint', S[i + 1][0] * 3, v, c)] * 2, (A[j] + A[z] + B[z] + B[j]) / 4 - (p + q) / 2)
     k.facet(R[0][1], b, P[0] - P[1]); k.facet(R[-1][1], bt, P[-1] - P[-2])
+def surai(k, path, outs, w, h, col, both=False, groove=True, base=.45):   # seikat surai ukiran: pita melengkung berpunggung (groove = dua punggung + alur tengah), menipis ke titik terakhir path. outs = arah keluar (satu atau per titik), w & h = setengah lebar & tinggi per titik (tanpa ujung), both = dua sisi
+    P = [V(p) for p in path]; n = len(P); O = [V(o) for o in outs] if isinstance(outs[0], (tuple, list, V)) else [V(outs)] * n; b = band(col); R = []
+    S = [(-1, 0), (-.5, 1), (.05, .55), (.55, 1), (1, 0)] if groove else [(-1, 0), (.12, 1), (1, 0)]; S += [(.55, -1), (.05, -.55), (-.5, -1)] if both and groove else [(.12, -1)] if both else [(0, -base)]; m = len(S)
+    for i in range(n - 1):
+        t = (P[i + 1] - P[max(i - 1, 0)]).normalized(); o = (O[i] - t * O[i].dot(t)).normalized(); s = t.cross(o); R.append([P[i] + s * x * w[i] + o * y * h[i] for x, y in S])
+    for i in range(n - 1):
+        for j in range(m):
+            z = (j + 1) % m; q = [R[i][j], R[i][z]] + ([R[i + 1][z], R[i + 1][j]] if i < n - 2 else [P[-1]]); c = P[i].lerp(P[i + 1], .5 if len(q) == 4 else .3)
+            for f in ([q[:3], [q[0], q[2], q[3]]] if len(q) == 4 else [q]): k.facet(f, b, sum(f, V((0, 0, 0))) / 3 - c)
+    k.facet(R[0], b, P[0] - P[1])
+def plume(k, P, O, w, col, tip=None, h=.09, e=.06, roll=0., cut=.76, lag=.45, up=(0, 1, 0), root=.62):
+    """Bulu ukiran: bilah berpunggung mengikuti titik P (pangkal -> ujung), alas datar tebal e. O = arah luar (satu atau per titik P), w = setengah lebar, tip = warna selubung ujung mulai `cut`,
+    roll = kemiringan sirap (derajat): sisi `up` terbenam, sisi bawah terangkat, sehingga bulu berderet bertumpang tanpa sebidang."""
+    P = [V(p) for p in P]; O = [V(o) for o in O] if isinstance(O[0], (tuple, list, V)) else [V(O)] * len(P); L = [0]; up = V(up); a = math.radians(roll); R = []
+    for p, q in zip(P, P[1:]): L.append(L[-1] + (q - p).length)
+    def at(t):
+        d = t * L[-1]
+        for i in range(len(P) - 1):
+            if d <= L[i + 1] or i == len(P) - 2: u = (d - L[i]) / (L[i + 1] - L[i]); return P[i].lerp(P[i + 1], u), O[i].lerp(O[i + 1], u)
+    S = [(0, root), (.24, .90 if root > .5 else .30 + root), (.5, 1 if root > .5 else .90), (cut, .94), (cut + (1 - cut) * .55, .64), (1, 0)]
+    for t, c in S:
+        p, o = at(t); g = (at(min(t + .04, 1))[0] - at(max(t - .04, 0))[0]).normalized(); o = (o - g * o.dot(g)).normalized(); s = g.cross(o); s = s if s.dot(up) > 0 else -s; s, o = s * math.cos(a) - o * math.sin(a), o * math.cos(a) + s * math.sin(a)
+        b = g * (lag * w * c); R.append((p, o, s, [p + s * w * c - b, p + o * h * (.35 + .65 * c), p - s * w * c - b, p - s * w * c - b - o * e, p + s * w * c - b - o * e]))
+    R[-1] = (*R[-1][:3], [R[-1][0]] * 3 + [R[-1][0] - R[-1][1] * e] * 2); b0, b1 = band(col), band(tip or col)
+    for i, ((p, o, s, A), (q, _, _, B)) in enumerate(zip(R, R[1:])):
+        c = b1 if i >= 3 else b0; last = i == len(R) - 2
+        for j, d in ((0, o + s * .4), (1, o - s * .4), (2, -s), (3, -o), (4, s)): z = (j + 1) % 5; Q = [A[j], A[z], B[z]] + ([] if last and j not in (2, 4) else [B[j]]); k.facet(Q, c, d)
+    p, o, s, A = R[0]; k.facet(A, b0, P[0] - P[1])
 def tris(prefix=''): return sum(len(o.data.polygons) for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith(prefix))
 # ---------- pratinjau: enam sudut yang SAMA dengan lembar sketsa + gambar utama. Hasil <SCR>/<slot>_{main,q1,q2,front,back,side,top}.png -> ship_sets_compare.py
 FWD = dict(sail=(0, 0, -1), cannon=(0, 0, -1), helm=(0, 0, 1), figurehead=(0, 0, -1))

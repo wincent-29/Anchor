@@ -126,11 +126,12 @@ def ribbon(k, tree, y0, y1, L, w, col, n=11, root=(.55, -.9)):
 def scroll(w, a, b):   # a = warna utama, b = warna selingan
     k = FK('Scroll' + w, 3); tree = hull_tree(w)
     loft(k, [(0, -4.6, 1.6), (0, -3.5, .2), (0, -2.35, -.6), (0, -1.4, -1.0)], [(.55, .5), (.85, .7), (1.0, .78), (.7, .55)], a, 8); curl(k, (0, -4.35, .15), .62, .34, b)
-    for y0, y1, L, r, c in ((-1.3, -.2, 5.6, .52, a), (-2.3, -2.0, 4.4, .46, b), (-3.1, -3.6, 3.0, .38, a)): ribbon(k, tree, y0, y1, L, r, c, root=(.55, -.35 if L < 4 else -.8))
+    for y0, y1, L, r, c in ((-1.3, -.2, 5.6, .52, a), (-2.3, -2.0, 4.4, .46, b), (-3.1, -3.6, 3.0, .38, a))[SET in WINGS:]: ribbon(k, tree, y0, y1, L, r, c, root=(.55, -.35 if L < 4 else -.8))
+    if SET in WINGS: WINGS[SET](k, tree)   # set bersayap: sayap per kapal menggantikan sulur teratas
     shift(k); k.done()
 def shift(k):
     for f in k.f.values(): f[:] = [([V(p) + OFF for p in pts], uv, s) for pts, uv, s in f]
-SCROLL = dict(turtle=('trim', 'shell_bronze'), marlin=('navy', 'white'), ram=('umber', 'brass_old'))
+SCROLL = dict(shark=('shark_deep', 'shark_steel'),turtle=('trim', 'shell_bronze'), marlin=('navy', 'white'), ram=('umber', 'brass_old'))
 
 # ---------- patung per set
 def belt(path, wide):
@@ -251,6 +252,130 @@ def fig_ram(k):   # domba jantan menerjang: leher berbulu ukir, kaki depan teran
         c = at(t); g = (at(t - .1) - at(t + .1)).normalized(); f = V((0, -g.z, g.y)); f = f if f.z < 0 else -f   # f = depan dada
         for i in range(n):
             a = math.radians(-wide + 2 * wide * (i + .5) / n) ; o = f * math.cos(a) + X * math.sin(a); lock(k, c + o * (R(t) * min(.97, .62 + t * .14)), g + o * (.10 if t > 2.2 else -.06), o, .92, .62, 'tan')
+def since(k, f0):   # pohon sinar dari muka 'Paint' yang dibuat setelah indeks f0 (untuk menempelkan hiasan di permukaan ukiran)
+    vs, fs = [], []
+    for pts, _, _ in k.f['Paint'][f0:]: fs.append(list(range(len(vs), len(vs) + len(pts)))); vs += [V(p) for p in pts]
+    return BVHTree.FromPolygons(vs, fs)
+def fig_shark(k):   # hiu menerjang: moncong runcing, rahang terbuka bergusi, insang takik, sirip teal gelap
+    B = [(0, -3.2, .6), (0, -2.0, -.8), (0, -.6, -2.1), (0, .65, -3.0), (0, 1.35, -3.55)]; f0 = len(k.f['Paint'])
+    sculpt(k, [tap(B, [.56, 1.02, 1.26, 1.18, .98]), tap([(0, 1.35, -3.5), (0, 1.90, -4.3), (0, 2.32, -5.2), (0, 2.58, -5.95)], [.98, .78, .54, .26]), el((0, 1.72, -4.35), (.96, .40, 1.25), 19), el((0, .30, -3.05), (1.06, 1.0, .85), 0)],
+           'shark_gun', [(lambda p: min(belt(B, [-20, 30, 66, 70, 60])(p), (.62 + .10 * p.z + 1.05 - p.y) * 40), 'shark_ivory')], tri=760, smooth=4, vox=.10)
+    sculpt(k, [tap([(0, -.85, -2.7), (0, -.42, -3.5), (0, -.20, -4.25), (0, -.06, -4.85)], [.92, .76, .52, .30]), el((0, -.10, -4.0), (.86, .28, 1.05), 5)], 'shark_ivory', tri=360, smooth=6, vox=.10)   # rahang bawah
+    T = since(k, f0)
+    sculpt(k, [el((0, .72, -3.75), (.70, .78, .86), 0)], 'shark_red', tri=120, smooth=2, vox=.14); dome(k, (0, .74, -4.50), (0, 0, -1), .40, .06, 'black', 10, .2)   # daging mulut & kerongkongan
+    # gusi melengkung + gigi tertanam: atas 13, bawah 11, ukurannya tak seragam
+    up = lambda a: V((.77 * math.cos(a), 1.23 + .47 * math.sin(a), -3.95 - 1.36 * math.sin(a))); lo = lambda a: V((.70 * math.cos(a), .10 + .10 * math.sin(a), -3.80 - 1.10 * math.sin(a)))
+    for f, n, L, w, d, G in ((up, 13, .62, .150, -1, (.70, 1., .82, .96, .88, 1., .80)), (lo, 11, .50, .130, 1, (.66, .92, .80, 1., .84, .94))):
+        Q = [f(math.pi * i / 16) for i in range(17)]; loft(k, Q, [(.12, .11)] * 17, 'shark_red', 6, up=(0, 1, 0))
+        for i in range(n):
+            j = min(i, n - 1 - i); a = math.pi * (i + .5) / n; p = f(a); o = V((math.cos(a), 0, -math.sin(a) * .8)).normalized(); g = G[j] * (1.06 if i % 2 else .97); fang(k, p + V((0, d * .06, 0)) + o * .05, V((0, d, 0)) + o * .10, o, L * g, w * (.75 + .25 * g), .075, 'shark_ivory', .14)
+    for s in (1, -1):
+        m = lambda *q: V((q[0] * s, q[1], q[2]))
+        for i in range(4):   # insang: celah gelap + bibir timbul di belakangnya, mengikuti badan
+            for c, dz, w, h in (('black', 0., .055, .035), ('shark_gun', .13, .085, .085)):
+                P = []
+                for q in range(6):
+                    t = q / 5; y = 1.02 - .30 * i - 1.02 * t; z = -2.62 + .33 * i + dz + .16 * math.sin(math.pi * t) + .42 * t * .4; H = T.ray_cast(m(4, y, z), m(-1, 0, 0))
+                    if H[0]: P.append((H[0], H[1] if H[1].x * s > 0 else -H[1], math.sin(math.pi * (.14 + .72 * t))))
+                S = []
+                for q, (p, n, e) in enumerate(P):
+                    t = (P[min(q + 1, len(P) - 1)][0] - P[max(q - 1, 0)][0]).normalized(); u = t.cross(n).normalized(); u = u if u.z < 0 else -u; S.append([p - n * .06 + u * w * e, p + n * h * e, p - n * .06 - u * w * e])
+                for A, C, (_, n, _) in zip(S, S[1:], P):
+                    for j in (0, 1): u = (A[0] - A[2]) * (1 - 2 * j); k.facet([A[j], A[j + 1], C[j + 1], C[j]], band(c), n + u)
+        # mata ukiran kecil & gelap di bawah alis tebal
+        D = V((s, .16, -.40)).normalized(); h = T.ray_cast(m(.6, 1.98, -4.22) + D * 3, -D)[0] or m(.8, 1.98, -4.22); c = h - D * .11
+        dome(k, c, D, .20, .09, 'shark_deep', 10, .3); dome(k, c + D * .05, D, .13, .10, 'black', 8, .1)
+        loft(k, [c + D * q[0] + V(q[1]) for q in ((.04, (0, .02, -.46)), (.09, (0, .19, -.10)), (-.02, (0, .22, .42)))], [(.06, .06), (.11, .11), (.04, .05)], 'shark_gun', 6)
+        H = T.ray_cast(m(1.5, 2.22, -5.42), m(-1, .0, 0))[0]
+        if H: loft(k, [H + m(-.03, -.05, .16), H + m(.0, .0, 0), H + m(-.04, .06, -.13)], [(.02, .03), (.045, .055), (.02, .02)], 'black', 5)   # lubang hidung
+        # sirip dada menyapu ke belakang
+        fin(k, [m(.85, -.62, -2.55), m(1.75, -.80, -1.95), m(2.85, -1.12, -.85), m(3.42, -1.36, .15), m(2.45, -1.18, -.35), m(1.75, -1.08, -.55), m(.85, -.96, -.95)], 'shark_deep', .26, .18)
+    fin(k, [(0, 1.45, -2.65), (0, 2.45, -2.05), (0, 3.20, -1.40), (0, 3.12, -1.12), (0, 2.35, -1.28), (0, 1.60, -1.10), (0, .85, -.75), (0, -.10, -1.10), (0, .5, -2.2)], 'shark_deep', .28, .2)   # sirip punggung
+def fig_lion(k):   # singa menerjang: dada dalam, kaki depan terulur, surai berlapis tebal menyapu ke belakang
+    B = [(0, -3.0, .3), (0, -1.9, -.9), (0, -.6, -1.9), (0, .5, -2.45)]
+    sculpt(k, [tap(B, [.72, 1.12, 1.30, 1.08]), el((0, -.45, -2.5), (.86, .95, .80)), el((.86, -.45, -2.05), (.52, .80, .72), 20), tap([(.95, -.75, -2.3), (1.18, -.95, -3.1), (1.22, -.70, -3.75), (1.20, -.66, -4.35)], [.56, .45, .35, .29]), el((1.18, -.98, -2.95), (.38, .40, .42)),
+               el((1.20, -.76, -4.72), (.40, .27, .46), 8), el((1.20, -.62, -4.55), (.33, .24, .36))], 'lion_gold', tri=900, smooth=4, vox=.10)
+    # kepala: tengkorak lebar, dahi miring, batang hidung lurus, moncong kotak, bibir atas tebal
+    F = [p[0] for p in k.f['Paint']]; vs = [p for f in F for p in f]; at = [0]
+    for f in F: at.append(at[-1] + len(f))
+    body = BVHTree.FromPolygons(vs, [list(range(a, b)) for a, b in zip(at, at[1:])])
+    sculpt(k, [el((0, 1.55, -3.20), (.80, .78, .80)), el((0, 1.90, -3.50), (.62, .32, .56), 14), tap([(.13, 1.92, -3.70), (.14, 1.72, -4.30), (.15, 1.58, -4.72)], [.25, .23, .22]), el((0, 1.36, -4.28), (.46, .36, .56)), el((.27, 1.26, -4.56), (.29, .32, .36)), el((.36, 1.30, -4.20), (.24, .30, .40)), el((.50, 1.36, -3.55), (.28, .36, .44)), el((.36, 1.99, -3.80), (.32, .15, .30), 14)], 'lion_gold', vox=.07, tri=860, smooth=2)
+    sculpt(k, [tap([(0, .72, -3.45), (0, .44, -4.05), (0, .40, -4.42)], [.46, .38, .33]), el((.12, .37, -4.42), (.27, .27, .27))], 'lion_gold', vox=.08, tri=170, smooth=4)
+    sculpt(k, [el((0, .84, -3.95), (.34, .34, .58), -14)], 'lion_maroon_dark', vox=.1, tri=80, smooth=1)   # rongga mulut
+    loft(k, [(0, 1.79, -4.76), (0, 1.71, -4.95), (0, 1.57, -4.99), (0, 1.38, -4.93)], [(.15, .05), (.22, .07), (.15, .07), (.04, .05)], 'lion_iron', 8)   # hidung lebar
+    for s in (1, -1):
+        q = lambda x, y, z: V((s * x, y, z))
+        teeth(k, [q(.25, 1.02, -4.70)], (s * .04, -1, .10), .27, .08, 'lion_ivory'); teeth(k, [q(.19, .58, -4.48)], (s * .06, 1, 0), .20, .07, 'lion_ivory')   # hanya empat taring, wajar
+        D = V((s * .72, .10, -.70)).normalized(); c = q(.46, 1.74, -3.99); dome(k, c, D, .075, .05, 'lion_iron', 8, .2)   # mata ukiran kecil di bawah alis, tanpa cincin (cincin = mata boneka)
+        loft(k, [q(.24, 1.80, -4.36), q(.42, 1.90, -4.20), q(.60, 1.98, -3.92), q(.70, 1.98, -3.56)], [(.06, .07), (.17, .12), (.16, .12), (.04, .05)], 'lion_gold', 6, up=(0, .3, 1))   # alis berat menukik
+        loft(k, [q(.56, 1.96, -3.02), q(.76, 2.16, -3.10), q(.90, 2.30, -3.12), q(.97, 2.37, -3.10)], [(.21, .12), (.26, .13), (.21, .11), (.09, .06)], 'lion_gold', 8, up=(1, -.9, 0))   # telinga bundar, setengah tertutup surai
+        for i in range(4):   # jari & cakar
+            x = 1.20 + (i - 1.5) * .20; z = -5.03 + .06 * abs(i - 1.5); loft(k, [q(x, -.72, z + .30), q(x, -.72, z), q(x, -.86, z - .14)], [(.115, .14), (.12, .15), (.07, .08)], 'lion_gold', 6); loft(k, [q(x, -.84, z - .10), q(x, -.92, z - .28), q(x, -1.05, z - .38)], [(.05, .06), (.04, .045), (.01, .01)], 'lion_ivory', 5)
+    # surai: massa dasar + empat baris seikat; atas & samping mekar lalu menyapu ke belakang, bawah = kalung bulu yang rebah di dada
+    sculpt(k, [el((0, 1.35, -2.55), (1.16, 1.20, .72), 12), el((0, .70, -2.10), (1.24, 1.10, .80), 20)], 'lion_mane', vox=.14, tri=260, smooth=3)
+    for row, (y, z, rx, ry, n, L, w, up) in enumerate(((1.42, -3.14, .80, .82, 12, 1.05, .29, .52), (1.34, -2.82, 1.0, 1.0, 12, 1.45, .36, .50), (1.14, -2.42, 1.14, 1.12, 12, 1.80, .40, .46), (.80, -2.0, 1.16, 1.12, 12, 1.95, .42, .40))):
+        for i in range(n):
+            a = 2 * math.pi * (i + .5 * (row % 2)) / n; sa, ca = math.sin(a), math.cos(a)
+            if ca < -.55: continue
+            e = V((sa, ca * .9, 0)); g = (1, .80, .91)[(i + row) % 3] * L; bk = V((0, -.32 * abs(sa) - .25 * max(0, -ca), 1)).normalized(); r = V((sa * rx, y + ca * ry, z)); P = []
+            for t, o in ((0, 0), (.26, .55), (.55, .84), (.82, .92), (1, 1.18)): p = r + e * g * up * o + bk * g * t; p.z = min(p.z, -.80 if abs(p.x) < 1.15 else .6); p.y = min(p.y, 2.95); P.append(p)   # berhenti di depan tiang haluan
+            surai(k, P, e * .9 - bk * .25, [w * .8, w, w * .9, w * .55], [.13, .20, .19, .11], 'lion_mane', base=.8)
+    for row, (t, n, wide, L, w) in enumerate(((3.42, 7, 98, .95, .36), (2.98, 5, 84, .85, .36), (2.70, 6, 66, .95, .34), (2.36, 5, 44, 1.0, .33), (2.02, 4, 27, 1.0, .31))):
+        j = min(int(t), 2); c = V(B[j]).lerp(V(B[j + 1]), t - j); g = (V(B[j]) - V(B[j + 1])).normalized(); f = V((0, g.z, -g.y)); f = f if f.z < 0 else -f
+        for i in range(n):
+            a = math.radians(-wide + 2 * wide * i / (n - 1)); o = f * math.cos(a) + X * math.sin(a); Lk = L * (1 if (i + row) % 2 else .84); P = []
+            for q, h in ((0, -.06), (.35, .05), (.70, .06), (1, .13)): b = c + g * Lk * q; hit = body.ray_cast(b + o * 3, -o)[0]; m = max((hit - b).length, 1.0) if hit else 1.04; P.append(b + o * (min(m, 1.42) + h))   # jangan ikut naik ke kaki
+            surai(k, P, o, [w * .85, w, w * .7], [.12, .17, .12], 'lion_mane', groove=False, base=.8)
+    for x, y, z, L in ((0, .30, -4.28, .75), (.17, .36, -4.10, .60), (-.17, .36, -4.10, .60)): surai(k, [(x, y, z), (x * 1.3, y - L * .5, z + .02), (x * 1.1, y - L, z + .22)], (0, .1, -1), [.13, .13], [.10, .11], 'lion_mane', groove=False, base=1.)   # janggut
+SCROLL['lion'] = ('lion_maroon', 'lion_gold')
+def eagle_wing(k, tree):   # sayap terlipat menyapu ke belakang, tiap bulu mengikuti kulit lambung kapal itu (S / W), jadi tidak pernah terbenam
+    def skin(y, z):   # sisi terluar lambung di sekitar (y, z); di atas pagar memakai pagar terdekat di bawahnya
+        X_ = [h[0].x for h in (tree.ray_cast(V((30, y + a, z + b)), V((-1, 0, 0))) for a in (-.45, 0, .45) for b in (-.4, 0, .4)) if h[0]]
+        if X_: return max(X_)
+        for i in range(1, 9):
+            h = tree.ray_cast(V((30, y - .4 * i, z)), V((-1, 0, 0)))
+            if h[0]: return h[0].x
+        return 0.
+    grid = {(i, j): max(skin(-3 + .5 * j, -2 + .5 * i), .98) for i in range(20) for j in range(13)}   # bidang sayap: maksimum setempat lalu dihaluskan, tidak pernah di bawah kulitnya
+    for _ in range(5): grid = {(i, j): max(q, sum(grid.get((i + a, j + b), q) for a in (-1, 0, 1) for b in (-1, 0, 1)) / 9) for (i, j), q in grid.items()}
+    def X_(y, z):
+        u, v = min(max((z + 2) / .5, 0), 18.99), min(max((y + 3) / .5, 0), 11.99); i, j = int(u), int(v); a, b = u - i, v - j; g = lambda p, q: grid[i + p, j + q]
+        return (g(0, 0) * (1 - a) + g(1, 0) * a) * (1 - b) + (g(0, 1) * (1 - a) + g(1, 1) * a) * b
+    def feather(s, a, b, bow, w, off, col, tip, h, roll, cut=.78, n=7):   # a, b = (y, z) pangkal & ujung; off = (jarak pangkal, jarak ujung) dari bidang sayap
+        P, O = [], []
+        for i in range(n):
+            t = i / (n - 1); y = a[0] + (b[0] - a[0]) * t + bow * math.sin(math.pi * t); z = a[1] + (b[1] - a[1]) * t; e = .3
+            nx = V((1, -(X_(y + e, z) - X_(y - e, z)) / (2 * e), -(X_(y, z + e) - X_(y, z - e)) / (2 * e))).normalized(); p = V((X_(y, z), y, z)) + nx * (off[0] + (off[1] - off[0]) * t); P.append(V((p.x * s, p.y, p.z))); O.append(V((nx.x * s, nx.y, nx.z)))
+        plume(k, P, O, w, col, tip, h, .09, roll, cut)
+    for s in (1, -1):
+        for i in range(6): feather(s, (1.02 - .40 * i, -.9 - .02 * i), (2.05 - .66 * i - .05 * i * i * .5, 6.3 - .50 * i - .10 * i * i * .35), .26 - .05 * i, .43 - .012 * i, (.12, .20), 'eagle_char', 'eagle_brass', .13, 13)   # bulu terbang
+        for i in range(6): feather(s, (1.08 - .42 * i, -1.1), (1.62 - .57 * i, 3.75 - .34 * i), .22 - .04 * i, .40, (.32, .38), 'eagle_ivory', None, .12, 13)   # bulu sekunder gading
+        for i in range(5): feather(s, (1.06 - .46 * i, -1.35), (1.28 - .52 * i, 1.55 - .22 * i), .14 - .03 * i, .38, (.52, .56), 'eagle_soot', None, .11, 13)
+        for i in range(4): feather(s, (.98 - .50 * i, -1.6), (1.02 - .54 * i, .20 - .12 * i), .06, .36, (.68, .70), 'eagle_char', None, .10, 13)
+        P = [(y, z) for y, z in ((.75, -2.1), (1.30, -1.35), (1.62, -.3), (1.84, .9), (1.98, 2.2))]; loft(k, [V((s * (X_(y, z) + e), y, z)) for (y, z), e in zip(P, (.0, .34, .40, .34, .24))], [(.42, .40), (.40, .36), (.33, .30), (.24, .22), (.05, .05)], 'eagle_char', 7)   # lengan sayap = tepi depan yang tebal
+def fig_eagle(k):   # elang laut menukik: badan arang berbulu ukir, leher gading berumbai, paruh berkait, alis tegas, cakar terjulur
+    B = [(0, -2.75, .1), (0, -1.3, -1.3), (0, .2, -2.2), (0, 1.1, -2.65)]
+    sculpt(k, [tap(B, [.85, 1.16, 1.02, .50]), el((.58, -1.45, -2.0), (.46, .74, .56), 28), el((-.58, -1.45, -2.0), (.46, .74, .56), 28)], 'eagle_char', tri=420, smooth=5)
+    sculpt(k, [tap([(0, .58, -2.42), (0, 1.35, -2.82), (0, 1.95, -3.2)], [1.0, .80, .63]), el((0, 2.20, -3.55), (.60, .50, .86), 6), el((0, 2.12, -4.12), (.44, .40, .46), 0), el((0, 2.52, -3.72), (.56, .14, .58), 4)], 'eagle_ivory', vox=.09, tri=560, smooth=3)
+    loft(k, [(0, 2.18, -4.10), (0, 2.22, -4.42), (0, 2.17, -4.74), (0, 1.96, -5.00), (0, 1.66, -5.12), (0, 1.36, -5.06)], [(.38, .36), (.35, .35), (.28, .33), (.19, .24), (.10, .12), (.015, .02)], 'eagle_brass', 8)   # paruh atas berkait
+    loft(k, [(0, 1.80, -4.0), (0, 1.76, -4.42), (0, 1.80, -4.72)], [(.31, .14), (.21, .10), (.05, .04)], 'eagle_brass', 7)
+    for s in (1, -1):
+        q = lambda x, y, z: V((s * x, y, z)); D = V((s, .06, -.46)).normalized(); c = q(.475, 2.26, -4.02)
+        dome(k, c, D, .17, .06, 'eagle_brass', 9, .3); dome(k, c + D * .035, D, .115, .08, 'black', 8, .1)   # mata ukiran kecil
+        loft(k, [c + D * .04 + V((0, *t)) for t in ((-.02, -.40), (.14, -.12), (.21, .16))] + [q(.50, 2.44, -3.52)], [(.05, .06), (.12, .09), (.10, .08), (.03, .03)], 'eagle_ivory', 6)   # alis tegas menurun ke paruh
+        loft(k, [q(.29, 2.28, -4.52), q(.335, 2.31, -4.43), q(.345, 2.29, -4.32)], [(.02, .02), (.03, .045), (.02, .02)], 'black', 5)   # lubang hidung
+        loft(k, [q(.62, -1.75, -2.25), q(.70, -2.12, -2.72), q(.74, -2.32, -3.02)], [(.23, .23), (.17, .17), (.21, .19)], 'eagle_brass', 7)   # kaki & cakar terjulur
+        for x, l in ((-.30, .92), (.02, 1.), (.34, .92)): f = q(.74, -2.30, -3.0); loft(k, [f, f + q(x * .8, .06, -.42 * l), f + q(x * 1.25, -.02, -.80 * l), f + q(x * 1.4, -.24, -1.04 * l), f + q(x * 1.42, -.58, -1.10 * l)], [(.14, .14), (.12, .12), (.115, .12), (.075, .08), (.01, .01)], 'eagle_brass', 6)
+        f = q(.74, -2.34, -2.95); loft(k, [f, f + q(0, -.22, .30), f + q(0, -.56, .32)], [(.13, .13), (.09, .10), (.01, .01)], 'eagle_brass', 6)
+    A = [V(p) for p in ((0, .30, -2.28), (0, 1.35, -2.85), (0, 2.0, -3.25))]; at = lambda t: A[0].lerp(A[1], t) if t < 1 else A[1].lerp(A[2], t - 1)
+    for t, n, R, L, w in ((1.30, 11, .66, .85, .50), (.92, 12, .78, .95, .54), (.52, 13, .90, 1.10, .60)):   # umbai leher tiga lapis; ganjil-genap berselang supaya bulu tengah tidak bertumpuk
+        c = at(t); g = (at(max(t - .1, 0)) - at(t + .1)).normalized(); f = V((0, -g.z, g.y))
+        for i in range(n): a = 2 * math.pi * (i + .5) / n; o = f * math.cos(a) + X * math.sin(a); lock(k, c + o * R, g + o * .20, o, L * (.9 + .2 * (i * 7 % 3) / 2), w, 'eagle_ivory')
+    C = [V(p) for p in B]
+    for u, n, wide, R, col in ((1.75, 6, 78, .98, 'eagle_soot'), (1.40, 5, 66, 1.05, 'eagle_char'), (1.05, 4, 50, 1.08, 'eagle_soot')):   # bulu dada
+        i = int(u); c = C[i].lerp(C[i + 1], u - i); g = (C[i] - C[i + 1]).normalized(); f = V((0, -g.z, g.y)); f = f if f.z < 0 else -f
+        for j in range(n): a = math.radians(-wide + 2 * wide * (j + .5) / n); o = f * math.cos(a) + X * math.sin(a); lock(k, c + o * R, g - o * .05, o, .95, .58, col)
+WINGS = dict(eagle=eagle_wing); SCROLL['eagle'] = ('eagle_char', 'eagle_brass')
 def build(name):
     k = FK('Figurehead', 2); globals()['fig_' + name](k); shift(k); k.done()
     for w in 'SW': scroll(w, *SCROLL[name])

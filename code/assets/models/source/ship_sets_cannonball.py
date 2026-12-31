@@ -108,6 +108,24 @@ def build_ram(k):
             _dome_rivet(k, d * (R + h - .004), d, 'brass_old', r=.046, h=.034)
 
 
+def build_shark(k):
+    """Bola gunmetal (r = 1.2): sabuk baja tengah bergerigi dangkal + dua garis merah tua di alur, 10 paku keling."""
+    R, w, g, a, b = 1.2, .15, .10, .335, .385   # setengah lebar sabuk, panjang gerigi, garis merah a..b
+    r = lambda x: math.sqrt(R * R - x * x)
+    red = lambda s: [(s * a, r(a)), (s * (a + .012), r(a) + .016), (s * (b - .012), r(b) + .016), (s * b, r(b))]
+    runs = [('shark_gun', _arc(-R, -b, R, 8)), ('shark_red', red(-1)[::-1]), ('shark_gun', _arc(-a, -w, R, 3)),
+            ('shark_steel', [(-w, r(w)), (-w, r(w) + .030), (-w + .03, R + .034), (w - .03, R + .034), (w, r(w) + .030), (w, r(w))]),
+            ('shark_gun', _arc(w, a, R, 3)), ('shark_red', red(1)), ('shark_gun', _arc(b, R, R, 8))]
+    _sphere_runs(k, runs, n=28)
+    n = 22; P = lambda x, q, t: V((x, q * math.cos(t), q * math.sin(t))); c = band('shark_steel')
+    for s in (-1, 1):   # gerigi: punggung segitiga menurun dari bibir sabuk ke kulit bola
+        for i in range(n):
+            t = 2 * math.pi * (i + (s > 0) * .5) / n; h = math.pi / n * .92; x0, x1 = s * (w - .012), s * (w + g)
+            A, B, T, E = P(x0, r(w) - .012, t - h), P(x0, r(w) - .012, t + h), P(x0, r(w) + .024, t), P(x1, r(w + g) - .006, t); o = P(0, 1, t)
+            k.facet([A, T, E], c, o); k.facet([T, B, E], c, o)
+    for i in range(10): t = 2 * math.pi * i / 10; d = P(0, 1, t); _dome_rivet(k, d * (R + .030), d, 'shark_gun', r=.045, h=.034)
+
+
 def build_ironbound(k):
     """Bola besi tempa gelap (r = 1.2) dengan sambungan cetak halus di ekuator."""
     R = 1.2
@@ -204,7 +222,42 @@ def build_turtle(k):
     bm.free()
 
 
-SETS = dict(turtle=build_turtle, marlin=build_marlin, ram=build_ram, ironbound=build_ironbound, navalbrass=build_navalbrass, gilded=build_gilded)
+def build_eagle(k):
+    """Bola baja hitam satin (r = 1.2): dua cincin baja beralur kuningan + empat alur kuningan melintang di tengah."""
+    R = 1.2
+    r = lambda x: math.sqrt(R * R - x * x)
+    ring = lambda s: [(s * .56, r(.56)), (s * .585, r(.585) + .028), (s * .735, r(.735) + .028), (s * .76, r(.76))]
+    line = lambda s: [(s * .49, r(.49)), (s * .505, r(.505) + .012), (s * .55, r(.55) + .012), (s * .56, r(.56))]
+    runs = [('eagle_iron', _arc(-R, -.76, R, 5)), ('eagle_steel', ring(-1)[::-1]), ('eagle_brass', line(-1)[::-1]), ('eagle_iron', _arc(-.49, .49, R, 8)),
+            ('eagle_brass', line(1)), ('eagle_steel', ring(1)), ('eagle_iron', _arc(.76, R, R, 5))]
+    _sphere_runs(k, runs, n=28)
+    for i in range(4):
+        t = math.pi * i / 2 + math.pi / 4
+        _ridge_strip(k, [(x, r(x) * math.cos(t), r(x) * math.sin(t)) for x in (-.49, -.33, -.16, 0, .16, .33, .49)], 'eagle_brass', half_w=.034, h=.02)
+
+
+SETS = dict(eagle=build_eagle,shark=build_shark,turtle=build_turtle, marlin=build_marlin, ram=build_ram, ironbound=build_ironbound, navalbrass=build_navalbrass, gilded=build_gilded)
+
+
+def build_lion(k):
+    """Bola besi tempa (r = 1.2) bersabuk, bertali, & bertutup emas tua; celah sempit bara tua yang cekung. Satu kulit tertutup."""
+    R, LOW, UP = 1.2, 1.155, 1.235
+    lat = [(0, 'B'), (7.5, 'B'), (9.5, 'P'), (21, 'P'), (33, 'P'), (34.2, 'G'), (36.4, 'G'), (37.6, 'P'), (49, 'P'), (60, 'P'), (62, 'B'), (76, 'B'), (90, 'B')]
+    lat = [(-a, c) for a, c in lat[:0:-1]] + lat   # sudut dari sabuk ke kutub sumbu x
+    lon = [(q * 90 + a, c) for q in range(4) for a, c in ((-3.6, 'S'), (3.6, 'S'), (6, 'P'), (25, 'P'), (43.2, 'P'), (44.2, 'G'), (46.2, 'G'), (47.2, 'P'), (65, 'P'), (84, 'P'))]
+    lon.append((lon[0][0] + 360, 'S'))
+    def at(p, q): a, b = math.radians(p[0]), math.radians(q[0]); r = UP if 'B' == p[1] or q[1] == 'S' else LOW if 'G' in (p[1], q[1]) else R; return V((math.sin(a), math.cos(a) * math.cos(b), math.cos(a) * math.sin(b))) * r
+    for p, u in zip(lat, lat[1:]):
+        for q, w in zip(lon, lon[1:]):
+            c = 'lion_gold' if 'B' in (p[1], u[1]) or 'S' in (q[1], w[1]) else 'lion_ember' if p[1] == u[1] == 'G' or q[1] == w[1] == 'G' else 'lion_iron'
+            F = [at(p, q), at(p, w), at(u, w), at(u, q)]; F = F[1:] if p[0] == -90 else F[:3] if u[0] == 90 else F
+            m = sum(F, V((0, 0, 0))); flat = p[1] == u[1] and q[1] == w[1]
+            for f in ([F] if len(F) == 3 else [F[:3], [F[0], F[2], F[3]]]): k.facet(f, band(c), m, flat)
+    for i in range(12):
+        a = 2 * math.pi * (i + .5) / 12; d = V((0, math.cos(a), math.sin(a))); _dome_rivet(k, d * (UP - .003), d, 'lion_gold_dark', r=.05, h=.032)
+
+
+SETS['lion'] = build_lion
 
 
 def build(name):

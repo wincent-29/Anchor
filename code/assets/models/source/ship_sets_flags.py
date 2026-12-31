@@ -84,21 +84,62 @@ f = Flag(CANVAS, (196, 175, 136)); f.rect(0, 0, .13, 1, UMBER); f.rect(.87, 0, 1
 for x in (.142, .853): f.rect(x, 0, x + .005, 1, UMBER)
 ram(f); f.save('ram')
 f = Jib(CANVAS, (196, 175, 136)); f.rect(0, .87, 1, 1, UMBER); f.rect(0, .853, 1, .859, UMBER); f.T = (.60, -.27, .42, 1); ram(f); f.save('jib_ram')
-# 4 Shark: rahang menganga
-f = Flag((60, 82, 96), (32, 46, 58)); f.stroke([(0, .74), (.44, .60), (.62, .10), (.46, -.44), (0, -.66)], .20, .20, WHITE)
-for x, y, l in ((.0, .64, .42), (.20, .58, .38), (.37, .42, .30)): f.poly([(x - .10, y), (x + .10, y - .02), (x * .86, y - l)], WHITE)
-for x, y, l in ((.0, -.56, .32), (.19, -.50, .30), (.36, -.36, .26)): f.poly([(x - .10, y), (x + .10, y + .02), (x * .86, y + l)], WHITE)
-f.save('shark')
-# 5 Eagle: sayap terbentang
-f = Flag((34, 38, 48)); f.rect(0, 0, 1, .10, (196, 152, 64)); 
-f.poly([(.08, .30), (.34, .52), (.62, .66), (.96, .70), (.84, .52), (.92, .46), (.78, .32), (.84, .24), (.69, .12), (.73, .03), (.56, -.06), (.58, -.16), (.40, -.18), (.24, -.22), (.10, -.30)], WHITE)
-for a, b in (((.30, .26), (.80, .50)), ((.28, .12), (.72, .30)), ((.24, -.02), (.60, .10))): f.stroke([a, b], .035, .012, (34, 38, 48))
-f.poly([(-.15, .34), (.15, .34), (.17, -.24), (.10, -.44), (.26, -.84), (.08, -.74), (0, -.90), (-.08, -.74), (-.26, -.84), (-.10, -.44), (-.17, -.24)], WHITE, False); f.poly([(-.15, .30), (-.12, .62), (.02, .72), (.14, .64), (.15, .30)], WHITE, False); f.poly([(.10, .64), (.32, .56), (.30, .38), (.22, .46), (.10, .46)], (222, 170, 64), False); f.disc(.05, .57, .025, (34, 38, 48)); f.save('eagle')
-# 6 Lion
-f = Flag((150, 28, 34)); Y = (232, 178, 70)
-for a, b, c, d in ((0, 0, 1, .055), (0, .945, 1, 1), (0, 0, .045, 1), (.955, 0, 1, 1)): f.rect(a, b, c, d, Y)
-for i in range(16): t = math.pi * (i + .5) / 8; r = .78 if i % 2 else .66; f.poly([(.30 * math.sin(t - .24), .05 + .36 * math.cos(t - .24)), (r * math.sin(t + .05), .02 + r * 1.05 * math.cos(t + .05)), (.30 * math.sin(t + .24), .05 + .36 * math.cos(t + .24))], Y, False)
-f.disc(0, .04, .33, (150, 28, 34), .40); f.poly([(0, .36), (.20, .30), (.26, .10), (.14, -.02), (.16, -.20), (0, -.32), (-.16, -.20), (-.14, -.02), (-.26, .10), (-.20, .30)], Y, False); f.poly([(.06, .10), (.18, .17), (.16, .08)], (90, 14, 20)); f.poly([(-.08, -.08), (.08, -.08), (0, -.17)], (90, 14, 20), False); f.save('lion')
+# 4 Shark: tulang rahang menganga (kanvas abu gunmetal + gading tua, garis merah tua; semi-realistis)
+SLATE, SLATE_D, JAWBONE, GUM = (92, 83, 72), (64, 57, 50), (208, 196, 168), (112, 40, 36)
+def shark(f):   # dua busur rahang bersendi di sudut mulut; gigi runcing bersisi cembung, ukurannya tak seragam
+    for s in (-1, 1):
+        q = lambda *P: [(s * x, y) for x, y in P]
+        up = [(0, .74), (.045, .81), (.22, .78), (.46, .66), (.63, .42), (.70, .12), (.66, -.06), (.55, -.02), (.55, .14), (.48, .36), (.34, .51), (.17, .58), (0, .60)]
+        lo = [(0, -.71), (.04, -.77), (.20, -.74), (.42, -.62), (.58, -.40), (.67, -.12), (.56, -.10), (.46, -.32), (.33, -.47), (.16, -.55), (0, -.56)]
+        for P in (up, lo): f.poly(q(*P), JAWBONE, False)
+        for (x, y), (e, g), w in (((.10, .60), (.09, .20), .092), ((.285, .55), (.235, .25), .085), ((.44, .40), (.355, .17), .07), ((.525, .22), (.43, .09), .05), ((.10, -.57), (.09, -.25), .085), ((.27, -.51), (.225, -.27), .08), ((.42, -.36), (.35, -.19), .065), ((.51, -.20), (.44, -.11), .042)):
+            dx, dy = e - x, g - y; m = math.hypot(dx, dy); nx, ny = -dy / m * w, dx / m * w; mid = lambda k: (x + dx * .5 + nx * k, y + dy * .5 + ny * k); f.poly(q((x + nx, y + ny), mid(.66), (e, g), mid(-.66), (x - nx, y - ny)), JAWBONE, False)
+f = Flag(SLATE, SLATE_D); shark(f); f.save('shark')
+f = Jib(SLATE, SLATE_D); f.rect(0, .90, 1, 1, SLATE_D); f.rect(0, .885, 1, .897, GUM); f.T = (.62, -.26, .42, 1); shark(f); f.save('jib_shark')
+# 5 Eagle: elang laut terbentang, bulu berlapis (kanvas hitam arang hangat + gading tua, kuningan tua; semi-realistis)
+COAL, COAL_D, PLUME, OLDBRASS = (52, 47, 44), (38, 34, 32), (208, 195, 164), (150, 117, 66)
+def eagle(f, C=COAL):
+    mix = lambda a, b, t: tuple(a[i] + (b[i] - a[i]) * t for i in (0, 1))
+    def feather(a, b, w, bow=0., r=.60):   # bulu: pangkal a, ujung b, terlebar di r, ujung membulat runcing; bow = lengkung
+        dx, dy = b[0] - a[0], b[1] - a[1]; m = math.hypot(dx, dy); nx, ny = -dy / m, dx / m; A, B = [], []
+        for t, g in ((0, .55), (.3, .86), (r, 1), (.80, .86), (.93, .48), (1, 0)): c = mix(a, b, t); e = bow * math.sin(math.pi * t); c = (c[0] + nx * e, c[1] + ny * e); A.append((c[0] + nx * w * g, c[1] + ny * w * g)); B.append((c[0] - nx * w * g, c[1] - ny * w * g))
+        f.poly(A + B[::-1], PLUME, False)
+    for s in (-1, 1):
+        q = lambda x, y: (s * x, y)
+        root = [(.50, .47), (.50, .42), (.47, .36), (.43, .30), (.38, .25), (.33, .20), (.27, .16), (.21, .12), (.16, .08)]   # bulu terbang: mengipas dari ujung sayap ke badan
+        tip = [(1.0, .80), (1.0, .55), (.95, .32), (.86, .12), (.74, -.03), (.60, -.14), (.47, -.21), (.34, -.26), (.22, -.30)]
+        for i, (a, b) in enumerate(zip(root, tip)): feather(q(*a), q(*b), .050 if i < 4 else .054, s * (.03 if i < 4 else .015))
+        f.poly([q(*p) for p in ((.06, .30), (.20, .44), (.40, .57), (.56, .60), (.64, .56), (.62, .47), (.55, .38), (.47, .30), (.37, .21), (.26, .13), (.16, .06), (.08, .0))], PLUME, False)   # lengan sayap
+        for p0, p1, p2 in (((.13, .235), (.33, .40), (.585, .475)), ((.12, .13), (.28, .245), (.47, .36))): f.stroke([q(*p) for p in (p0, p1, p2)], .010, .016, C, False)   # garis pahat antarlapis
+    f.poly([(-.13, .34), (.13, .34), (.165, .12), (.14, -.14), (.075, -.36), (-.075, -.36), (-.14, -.14), (-.165, .12)], PLUME, False)
+    for x, l in ((-.24, .78), (-.125, .87), (0, .91), (.125, .87), (.24, .78)): feather((x * .28, -.34), (x, -l), .052)   # ekor
+    for s in (-1, 1): f.stroke([(s * .10, -.26), (s * .19, -.40), (s * .20, -.47)], .055, .035, OLDBRASS, False); [f.stroke([(s * .20, -.46), (s * (.20 + e), -.55), (s * (.20 + e * 1.1), -.60)], .034, .008, OLDBRASS, False) for e in (-.055, .01, .075)]   # cakar
+    f.poly([(-.125, .30), (-.115, .50), (-.075, .63), (.0, .705), (.09, .715), (.165, .675), (.19, .60), (.165, .52), (.125, .44), (.13, .30)], PLUME, False)   # kepala menoleh
+    f.poly([(.155, .675), (.235, .672), (.305, .625), (.328, .545), (.312, .455), (.268, .53), (.215, .545), (.165, .535)], OLDBRASS, False)   # paruh berkait
+    f.poly([(.055, .635), (.175, .605), (.165, .585), (.115, .583)], C, False)   # mata sipit di bawah alis
+    for x, y in ((-.075, .33), (0, .27), (.075, .33)): f.stroke([(x - .035, y + .07), (x, y), (x + .035, y + .07)], .010, .010, C, False)   # bulu leher
+f = Flag(COAL, COAL_D); f.rect(0, 0, 1, .10, OLDBRASS); f.rect(0, .113, 1, .119, OLDBRASS); eagle(f); f.save('eagle')
+f = Jib(COAL, COAL_D); f.rect(0, .90, 1, 1, OLDBRASS); f.rect(0, .880, 1, .888, OLDBRASS); f.T = (.62, -.27, .42, -1); eagle(f); f.save('jib_eagle')
+# 6 Lion: kepala singa heraldik bersurai lidah surya (marun kusam + emas tua, semi-realistis)
+MAROON, MAROON2, OLDGOLD = (112, 40, 38), (92, 32, 31), (184, 144, 80)
+def lion(f, C=MAROON, Y=OLDGOLD):
+    for i in range(16):   # surai: lidah berlekuk S, panjang-pendek bergantian
+        t = 2 * math.pi * (i + .5) / 16; r = .86 if i % 2 else .68; w = .17 if i % 2 else .15; A = []; B = []
+        for j in range(13):
+            q = j / 12; d = .37 + (r - .37) * q; a = t + .13 * math.sin(q * 4.2) ; z = w * (1 - q) ** .8 * (.8 + .5 * math.sin(q * 3)) / d * .55
+            A.append((d * math.sin(a - z), .03 + d * 1.08 * math.cos(a - z))); B.append((d * math.sin(a + z), .03 + d * 1.08 * math.cos(a + z)))
+        f.poly(A + B[::-1], Y, False)
+    H = [(0, .37), (.10, .35), (.17, .39), (.255, .36), (.27, .26), (.235, .17), (.25, .06), (.20, -.04), (.165, -.10), (.17, -.22), (.11, -.32), (0, -.37)]; f.poly(H + [(-x, y) for x, y in H[::-1]], Y, False)   # wajah + telinga
+    for s in (-1, 1):
+        f.poly([(s * x, y) for x, y in ((.055, .115), (.12, .175), (.215, .20), (.205, .155), (.165, .115), (.10, .10))], C, False)   # mata sempit di bawah alis tegas
+        f.poly([(s * x, y) for x, y in ((.045, .24), (.12, .275), (.20, .275), (.12, .25))], C, False)   # kerut dahi
+        f.poly([(s * x, y) for x, y in ((.012, -.155), (.06, -.20), (.125, -.165), (.135, -.19), (.065, -.235), (.012, -.195))], C, False)   # garis bibir
+        f.poly([(s * x, y) for x, y in ((.075, -.02), (.065, .07), (.085, .07), (.10, -.03))], C, False)   # sisi batang hidung
+    f.poly([(-.08, -.05), (.08, -.05), (.05, -.115), (.012, -.14), (.012, -.19), (-.012, -.19), (-.012, -.14), (-.05, -.115)], C, False)
+f = Flag(MAROON, MAROON2)
+for a, b, c, d in ((0, 0, 1, .05), (0, .945, 1, 1), (0, 0, .042, 1), (.958, 0, 1, 1)): f.rect(a, b, c, d, OLDGOLD)
+lion(f); f.save('lion')
+f = Jib(MAROON, MAROON2); f.rect(0, .90, 1, 1, OLDGOLD); f.rect(0, .878, 1, .885, OLDGOLD); f.T = (.63, -.26, .50, 1); lion(f); f.save('jib_lion')
 # 7 Lantern
 f = Flag((24, 44, 74), (14, 26, 48)); f.halo(0, -.02, .50, (255, 176, 64), .85); L = (255, 206, 96); K = (20, 32, 54)
 for i in range(12):

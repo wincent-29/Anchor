@@ -17,8 +17,8 @@
 ### 1.1 Membuat model set berikutnya (contoh jadi: Marlin)
 1. `ship_sets_tex.py`: warna set di `HEX`, `GAME` (koreksi cahaya game: putih & baja dibuat lebih hangat / gelap, biru diredam), & `BANDS` (8 baris); gambar side sail: `jib()` di `ship_sets_flags.py`. Lalu `python ship_sets_tex.py <set> ../textures_ship_sets`.
 2. Satu entri + fungsi hiasan di tiap modul slot: `ship_sets_sail.py` (`LOOK`, `EXTRA`), `ship_sets_cannon.py` (`SETS`), `ship_sets_helm.py` (`BASES`, `WHEELS`), `ship_sets_figurehead.py` (`fig_<set>`, `SCROLL`). Bisa dikerjakan paralel, satu orang per slot.
-3. Pratinjau `ship_set.py -- <out> <kerja> <set> <slot>`, banding dengan sketsa `ship_sets_compare.py`, lalu `EXPORT` semua slot jadi satu `.glb`.
-4. Unggah, isi `KITS` di `generators/ShipSet.luau`, jalankan, tambah entri `ShipPartsConfig`. Bila tekstur tetap putih setelah ±1 menit & Play diulang, geser warna satu tingkat di `ship_sets_tex.py` lalu ekspor & unggah lagi (BUG-012).
+3. Pratinjau `ship_set.py -- <out> <kerja> <set> <slot>`, banding dengan sketsa `ship_sets_compare.py`, lalu `EXPORT` jadi satu `.glb`: **sebut kelimanya** (`sail cannon helm figurehead cannonball`), tanpa nama slot bola meriamnya tidak ikut.
+4. Unggah, **tunggu ±2 menit sebelum dimasukkan ke Studio** *(AI)* (Reefshark yang langsung dimasukkan macet putih), isi `KITS` di `generators/ShipSet.luau`, jalankan, tambah entri `ShipPartsConfig`. Bila tekstur tetap putih setelah ±1 menit & Play diulang, geser warna satu tingkat di `ship_sets_tex.py` lalu ekspor & unggah lagi (BUG-012).
 
 **Membuat ulang lembar:** `ship_sets_sketch.py` (render `s c h f` + `a_*`) → `ship_sets_angles.py`; lembar ringkasan: `ship_sets_sheet.py`. Semua di `code/assets/models/source/`.
 

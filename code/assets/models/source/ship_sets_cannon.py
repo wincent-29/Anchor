@@ -162,7 +162,50 @@ def turtle_barrel(k):   # dua baris sisik tempurung mengikuti lengkung laras + p
     for d, w in RINGS:
         rr = radius(d + w * .5) + .1
         for i in range(8): a = 2 * math.pi * (i + .5) / 8; n = (math.cos(a), math.sin(a)); _rivet(k, (n[0] * rr, AXIS + n[1] * rr, REAR - d - w * .5), (*n, 0), 'shell_bronze', r=.055, h=.042)
+def shark_base(k):   # sirip dada di atas roda belakang, siku & ban baja
+    from ship_sets_figurehead import fin as blade
+    st = band('shark_steel')
+    for s in (-1, 1):
+        blade(k, [(s * x, 1.56 - .34 * (x - CHK), z) for x, z in ((CHK + .02, .12), (1.95, .56), (2.55, 1.45), (2.86, 2.36), (2.25, 1.74), (CHK + .02, 1.16))], 'shark_deep', .16, .14, .05)
+        for z, y0, y1 in ((-1.62, .8, 1.98), (1.62, .8, 1.04)):
+            k.box((s * (PAN + .05), (y0 + y1) / 2, z), (0, 1, 0), (0, 0, 1), y1 - y0, .26, .16, st, G, ch=.03)
+            for y in ((y0 + .16, y1 - .16) if y1 > 1.5 else (.92,)): _rivet(k, (s * (PAN + .13), y, z), (s, 0, 0), 'shark_steel', r=.06, h=.05)
+        for z, r in WHEELS: disc(k, [(r - .02, .10), (r + .11, .10), (r + .11, .32), (r - .02, .32)], 16, st, s * 1.6, r, z, s)
+def shark_barrel(k):   # sirip punggung, insang takik di moncong, gusi merah tua & gigi tertanam di bibir laras
+    fin(k, [(1.62, .6), (1.18, 1.62), (.86, 2.14), (1.22, 2.10), (2.05, 1.72), (2.72, 1.26), (3.3, .6)], 'shark_deep', .22)
+    tube(k, [(.62, 6.58), (.65, 6.70), (.70, 6.74), (.78, 6.73), (.82, 6.60)], band('shark_red'), 20)
+    for i in range(12):
+        t = 2 * math.pi * (i + .5) / 12; e = V((math.cos(t), math.sin(t), 0)); g = (1., .82, .94, .76)[i % 4]
+        fang(k, V((0, AXIS, REAR - 6.72)) + e * .755, V((0, 0, -1)) - e * .06, e, .54 * g, .155 * (.8 + .2 * g), .08, 'shark_ivory', .10)
+    for s in (-1, 1):
+        for i in range(3):   # insang: celah gelap di antara bibir timbul
+            d = 4.92 + i * .27
+            for c, dd, w, h in (('black', 0, .045, .022), ('shark_gun', .10, .065, .055)):
+                P = []
+                for q in range(6): a = math.radians(-26 + 52 * q / 5); u = d + dd + .10 * math.sin(math.radians(180 * q / 5)); r = radius(u); P.append((V((s * math.cos(a) * r, AXIS + math.sin(a) * r, REAR - u)), V((s * math.cos(a), math.sin(a), 0)), w * math.sin(math.pi * (.12 + .76 * q / 5)), h))
+                S = [[p - n * .03 - V((0, 0, w)), p + n * h, p - n * .03 + V((0, 0, w))] for p, n, w, h in P]
+                for A, B, (_, n, _, _) in zip(S, S[1:], P):
+                    for j, z in ((0, -1), (1, 1)): k.facet([A[j], A[j + 1], B[j + 1], B[j]], band(c), n + V((0, 0, z)))
+    for d, w in RINGS:
+        rr = radius(d + w * .5) + .1
+        for i in range(8): a = 2 * math.pi * (i + .5) / 8; n = (math.cos(a), math.sin(a)); _rivet(k, (n[0] * rr, AXIS + n[1] * rr, REAR - d - w * .5), (*n, 0), 'shark_steel', r=.055, h=.042)
+def eagle_base(k):   # sayap ukir di tiap pipi: menyapu ke belakang dari bahu kuningan, di luar topi trunnion (x >= 1.66) supaya laras bebas berputar & punggung juru meriam tetap lega
+    for s in (-1, 1):
+        C = V((s * 1.72, 2.02, -1.5)); fan = lambda a, L, x0, x1, b=0.: [C + V((s * (x0 + (x1 - x0) * t), math.sin(math.radians(a - b * (1 - t))) * L * t, math.cos(math.radians(a - b * (1 - t))) * L * t)) for t in (.05, .35, .7, 1)]
+        for i in range(6): plume(k, fan(47 - 11.5 * i, 3.15 - .30 * i, .06 - .02 * i, .10, 5), (s, 0, 0), .32 - .012 * i, 'eagle_ivory', 'eagle_brass', .08, .05, 21, .74, root=.25)
+        for i in range(5): plume(k, fan(42 - 12.5 * i, 1.62 - .12 * i, .24, .36, 5), (s, 0, 0), .24, 'eagle_char', None, .09, .05, 17, root=.3)
+        disc(k, [(0, 0), (.42, 0), (.33, .48), (.44, .53), (.44, .60), (.32, .67), (.12, .74), (0, .74)], 12, band('eagle_brass'), s * 1.42, C.y, C.z, s)   # perisai bahu
+        for z, r in WHEELS: disc(k, [(r - .02, .10), (r + .11, .10), (r + .11, .32), (r - .02, .32)], 16, band('eagle_iron'), s * 1.6, r, z, s)
+def eagle_barrel(k):   # paruh berkait & sepasang alis di atas mulut laras (lubang tetap bebas) + paku keling
+    from ship_sets_figurehead import loft
+    P = lambda y, d, x=0.: V((x, AXIS + y, REAR - d)); loft(k, [P(.72, 5.55), P(.93, 5.95), P(1.04, 6.4), P(1.02, 6.8), P(.90, 7.12), P(.64, 7.26)], [(.18, .10), (.30, .20), (.33, .27), (.26, .26), (.14, .17), (.015, .02)], 'eagle_brass', 8)
+    for s in (-1, 1): loft(k, [P(.90, 6.62, s * .20), P(.92, 6.42, s * .42), P(.90, 6.12, s * .56)], [(.05, .06), (.10, .09), (.03, .03)], 'eagle_brass', 6)
+    for d, w in RINGS:
+        rr = radius(d + w * .5) + .1
+        for i in range(8): a = 2 * math.pi * (i + .5) / 8; n = (math.cos(a), math.sin(a)); _rivet(k, (n[0] * rr, AXIS + n[1] * rr, REAR - d - w * .5), (*n, 0), 'eagle_brass', r=.055, h=.042)
 SETS = dict(
+    eagle=dict(carriage=('eagle_char', 'eagle_ivory', 'eagle_char', 'eagle_brass'), barrel=('eagle_iron', 'eagle_brass', 'eagle_brass', 'black', None, None, True), base_extra=eagle_base, barrel_extra=eagle_barrel),
+    shark=dict(carriage=('shark_deep', 'shark_gun', 'shark_deep', 'shark_steel'), barrel=('shark_gun', 'shark_steel', 'shark_steel', 'black', None, None, True), base_extra=shark_base, barrel_extra=shark_barrel),
     turtle=dict(carriage=('trim', 'sea_green', 'trim', 'shell_bronze'), barrel=('shell_bronze', 'shell_iron', 'shell_iron', 'black', None, None, True), base_extra=turtle_base, barrel_extra=turtle_barrel),
     marlin=dict(carriage=('navy', 'white', 'navy', 'steel'), barrel=('blued', 'steel', 'steel', 'black', None, None, True), base_extra=marlin_base, barrel_extra=marlin_barrel),
     ram=dict(carriage=('umber', 'umber_dark', 'umber', 'brass_old'), barrel=('iron_warm', 'brass_old', 'brass_old', 'black', None, None, True), base_extra=ram_base, barrel_extra=ram_barrel),
@@ -173,6 +216,23 @@ SETS = dict(
     gilded=dict(carriage=('mahogany', 'walnut_dark', 'walnut_dark', 'gold_plate'), barrel=('steel_dark', 'gold_plate', 'gold_plate', 'black', None, 'gold_plate'),
                 base_extra=_bridging_base('steel_dark', 'gold_plate', 'gold_plate', True), barrel_extra=_bridging_barrel('gold_plate', 'gold_plate', True)),
 )
+def lion_base(k):   # medali surai di tiap pipi, ban besi roda
+    for s in (-1, 1):
+        c = V((s * (PAN - .02), 1.27, .12)); disc(k, [(.33, 0), (.33, .13), (.28, .18), (.19, .18), (.15, .25), (0, .29)], 14, band('lion_gold'), c.x, c.y, c.z, s)   # wajah emas bersurai cokelat, seperti kerahnya
+        for i in range(8):   # delapan ikal gemuk pendek yang berpusar searah (lurus = kelopak bunga, lima ke belakang = jari tangan)
+            a = 2 * math.pi * (i + .5) / 8; P = [c + V((s * h, math.sin(a + q) * r, math.cos(a + q) * r)) for r, q, h in ((.27, 0, .05), (.42, .08, .07), (.53, .30, .06), (.60, .64, .04))]
+            surai(k, P, (s, 0, 0), [.15, .14, .09], [.10, .13, .09], 'lion_mane', groove=False)
+        for z, r in WHEELS: disc(k, [(r - .02, .10), (r + .11, .10), (r + .11, .32), (r - .02, .32)], 16, band('lion_iron'), s * 1.6, r, z, s)
+def lion_barrel(k):   # kerah surai seperti dicor: dua baris ikal lebar menempel di laras, ujungnya melengkung menyapu ke belakang
+    for row, (d0, R, L, col) in enumerate(((5.62, (.64, .72, .74, .72, .74), .95, 'lion_mane'), (6.17, (.78, .90, .91, .85, .85), .92, 'lion_gold'))):
+        for i in range(11):   # helai terangkat / baris ketiga pernah terbaca jerami, kulit pisang, & artichoke
+            a = 2 * math.pi * (i + .5 * row) / 11; P = []; O = []
+            for t, r, tw in zip((0, .26, .54, .80, 1), R, (0, .0, .06, .20, .40)): e = V((math.sin(a + tw), math.cos(a + tw), 0)); P.append(e * r + V((0, AXIS, REAR - d0 + L * t))); O.append(e)
+            surai(k, P, O, [.27, .285, .24, .14], [.10, .15, .14, .09], col, groove=False, base=.5)
+    for d, w in RINGS:
+        rr = radius(d + w * .5) + .1
+        for i in range(8): a = 2 * math.pi * (i + .5) / 8; n = (math.cos(a), math.sin(a)); _rivet(k, (n[0] * rr, AXIS + n[1] * rr, REAR - d - w * .5), (*n, 0), 'lion_gold', r=.055, h=.042)
+SETS['lion'] = dict(carriage=('lion_gold_dark', 'lion_maroon', 'lion_gold_dark', 'lion_gold'), barrel=('lion_gold', 'lion_maroon', 'lion_maroon', 'lion_iron', None, None, True), base_extra=lion_base, barrel_extra=lion_barrel)
 def build(name):
     s = SETS[name]; k = carriage(*s['carriage']); s['base_extra'](k); k.done(); k = barrel_(*s['barrel']); s['barrel_extra'](k); k.done()
 def preview(name):

@@ -3,10 +3,14 @@
 from ship_sets_kit import *
 import starter_ship_shape as A_, wavebreaker_cabin_shape as W_
 CHECK = ('SailS', 'SailW', 'JibW'); FWD['sailW'] = FWD['jib'] = (0, 0, -1)
+def _jag(seed, amp, n=49, step=4):   # tepi bawah sobek, sama dengan jag() di sketsa
+    import random; r = random.Random(seed); k = [r.random() ** 1.5 * amp if i % 2 else r.random() * amp * .15 for i in range(n // step + 2)]; return [k[i // step] + (k[i // step + 1] - k[i // step]) * (i % step) / step for i in range(n)]
 LOOK = dict(   # yard = palang, tip = ujung & gelang, top = panji, hem = tepi bawah (49 angka potongan 0..1, None = utuh)
     marlin=dict(yard='trim', tip='steel', top='white', hem=None),
     ram=dict(yard='umber_dark', tip='brass_old', top='umber', hem=None, pole='umber_dark', rope='rope_tan'),
     turtle=dict(yard='trim', tip='shell_bronze', top='sea_green', hem=None),
+    eagle=dict(yard='eagle_soot', tip='eagle_brass', top='eagle_ivory', pole='eagle_soot', hem=[(.105, .125, .11, .09, .012, 0, .022, .03)[i % 8] * (1, .72, 1.15, .85, 1.1, .68, 1)[i // 8] for i in range(49)]),   # tepi bawah sobek tak seragam
+    shark=dict(yard='trim', tip='shark_steel', top='shark_red', hem=_jag(4, .17)),
     ironbound=dict(yard='oak', tip='iron_forged', top='cream', hem=None, pole='wood_dark', rope='rope'),
     navalbrass=dict(yard='oak', tip='brass', top='cream', hem=None, pole='wood_dark', rope='rope'),
     gilded=dict(yard='walnut_dark', tip='gold_plate', top='navy_deep', hem=None, pole='walnut_dark', rope='rope_dark'),
@@ -26,12 +30,22 @@ def _bridging_sail_extra(ring_col, center_col=None, spire_col=None):
 def _turtle_sail(k, s_):   # selongsong segi enam di tengah palang
     f, y, z, r = (s_[q] for q in ('f', 'y', 'z', 'r')); b = .5 * f
     spun(k, (-b, y, z), (1, 0, 0), [(r, 0), (r + .16, 0), (r + .22, .12 * f), (r + .22, 2 * b - .12 * f), (r + .16, 2 * b), (r, 2 * b)], 'shell_bronze', 6)
+def _shark_sail(k, s_):   # selongsong baja di tengah palang + sepasang gelang luar
+    _bridging_sail_extra('shark_steel')(k, s_); f, y, z, r = (s_[q] for q in ('f', 'y', 'z', 'r')); b = .55 * f
+    spun(k, (-b, y, z), (1, 0, 0), [(r, 0), (r + .12, 0), (r + .20, .14 * f), (r + .20, 2 * b - .14 * f), (r + .12, 2 * b), (r, 2 * b)], 'shark_gun', 8)
 EXTRA = dict(
+    shark=_shark_sail,
     turtle=_turtle_sail,
     ironbound=_bridging_sail_extra('iron_dark', 'iron_forged'),
     navalbrass=_bridging_sail_extra('bronze', 'brass'),
     gilded=_bridging_sail_extra('gold_satin', 'gold_plate', 'gold_plate'),
 )
+LOOK['lion'] = dict(yard='lion_maroon', tip='lion_gold', top='lion_gold', hem=None, pole='lion_mane', rope='lion_ivory')
+def _lion_sail(k, s_):   # selongsong emas beralur marun di tengah palang
+    f, y, z, r = (s_[q] for q in ('f', 'y', 'z', 'r')); b = .52 * f; g = .10 * f
+    spun(k, (-b, y, z), (1, 0, 0), [(r, 0), (r + .15, 0), (r + .22, g), (r + .22, b - g * 2), (r + .12, b - g)], 'lion_gold', 10); spun(k, (-g, y, z), (1, 0, 0), [(r + .12, 0), (r + .12, 2 * g)], 'lion_maroon_dark', 10)
+    spun(k, (g, y, z), (1, 0, 0), [(r + .12, 0), (r + .22, g), (r + .22, b - 2 * g), (r + .15, b - g), (r, b - g)], 'lion_gold', 10)
+EXTRA['lion'] = _lion_sail
 def _ship(mod, z):   # titik kapal -> relatif SailSlot
     return lambda x, y, q: V((x, y - mod.DECK, q - z))
 sh = _ship(A_, A_.MAST); wh = _ship(W_, W_.MAST[0])

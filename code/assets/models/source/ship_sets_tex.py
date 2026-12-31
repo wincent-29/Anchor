@@ -20,7 +20,14 @@ HEX = dict(
 GAME = dict(white='C6BA9C', steel='7A7972', blue='426A84', navy='34475C', blued='2B4152')   # Marlin rev 4 semi-realistis: cat laut kusam, baja biru (blued), gading tua
 GAME.update(umber='654A34', umber_dark='422D1C', tan='9A794E', horn='B59C70', rope_tan='A68C62', iron_warm='3E3932', brass_old='8C6D3E')   # Ramhorn: krem lebih cokelat, besi lebih hangat
 GAME.update(sea_green='505F41', sea_jade='78855A', shell_bronze='836338', shell_iron='55544F', old_ivory='C4B58F')   # Ironshell: hijau laut kusam, perunggu tua matte, gading tua
+# Reefshark: baja meriam (gunmetal) hangat, baja sikat, teal nyaris hitam, gading tua, merah tua kusam
+HEX.update(shark_gun='6B6C68', shark_steel='A09E96', shark_deep='2B4245', shark_ivory='D9CDB0', shark_red='7C2A26')
+GAME.update(shark_gun='45423C', shark_steel='77746B', shark_deep='293837', shark_ivory='B9A985', shark_red='5A2620')
+HEX.update(eagle_char='38332F', eagle_soot='57483B', eagle_ivory='D3C6A6', eagle_brass='8F6F3C', eagle_iron='292725', eagle_steel='77736C')   # Sea Eagle: arang hangat, bulu gading tua, kuningan tua sikat, baja hitam
+GAME.update(eagle_char='37302A', eagle_soot='53422F', eagle_ivory='BBAA82', eagle_brass='876637', eagle_iron='2A2622', eagle_steel='6F6A5F')
 KIND = dict(
+    shark_gun='iron', shark_steel='iron',
+    eagle_brass='satin_metal', eagle_iron='satin_metal', eagle_steel='iron',   # Sea Eagle
     shell_bronze='iron', shell_iron='iron',
     steel='iron', blued='iron', rope='rope', rope_dark='rope', black='flat',
     # Bridging: besi tempa/baja MATTE (roughness 0.68-0.80), kuningan/emas SATIN (roughness 0.48-0.60)
@@ -29,6 +36,8 @@ KIND = dict(
     iron_warm='iron', brass_old='satin_metal', rope_tan='rope',
 )   # sisanya kayu bercat
 BANDS = dict(
+    eagle=['eagle_char', 'eagle_soot', 'eagle_ivory', 'eagle_brass', 'eagle_iron', 'eagle_steel', 'rope', 'black'],
+    shark=['shark_gun', 'shark_steel', 'shark_deep', 'shark_ivory', 'shark_red', 'trim', 'rope', 'black'],
     turtle=['sea_green', 'sea_jade', 'shell_bronze', 'shell_iron', 'old_ivory', 'trim', 'rope', 'black'],
     marlin=['blue', 'navy', 'white', 'steel', 'black', 'trim', 'rope', 'blued'],
     ram=['umber', 'umber_dark', 'tan', 'horn', 'iron_warm', 'brass_old', 'rope_tan', 'black'],
@@ -36,6 +45,11 @@ BANDS = dict(
     navalbrass=['oak', 'wood_dark', 'iron_dark', 'brass', 'bronze', 'rope', 'cream', 'black'],
     gilded=['mahogany', 'walnut_dark', 'steel_dark', 'gold_plate', 'gold_satin', 'navy_deep', 'rope_dark', 'black'],
 )
+# Lionheart: marun kusam, emas tua sikat, surai cokelat tua, gading, besi tempa hitam, bara mati (tanpa cahaya)
+HEX.update(lion_maroon='7A2F2C', lion_maroon_dark='4C2120', lion_gold='A67F40', lion_gold_dark='7F5E2E', lion_mane='5E4028', lion_ivory='CDBE9A', lion_iron='2A2725', lion_ember='702815')
+GAME.update(lion_maroon='64251F', lion_maroon_dark='401C15', lion_gold='88632D', lion_gold_dark='664821', lion_mane='4C321F', lion_ivory='B5A27A')
+KIND.update(lion_gold='satin_metal', lion_gold_dark='satin_metal', lion_iron='iron', lion_ember='flat')
+BANDS['lion'] = ['lion_maroon', 'lion_maroon_dark', 'lion_gold', 'lion_gold_dark', 'lion_mane', 'lion_ivory', 'lion_iron', 'lion_ember']
 if __name__ == '__main__':
     from PIL import Image
     name, OUT = sys.argv[1:3]; N = 1024; R = N // 8; rng = np.random.default_rng(11)

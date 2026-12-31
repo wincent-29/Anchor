@@ -24,6 +24,9 @@
 | Marlin (Tingkat I, terpasang 2026-12-31, menunggu penilaian user) | Biru laut kusam di atas & kabin, pita gading, navy di bawah | Ukiran puncak ombak di sepanjang pita | Lis & paku baja, 1 gelang di linggi haluan, bingkai papan nama |
 | Ironshell (Tingkat I, terpasang 2026-12-31, menunggu penilaian user) | Hijau laut kusam di atas & kabin, pita gading, bawah gelap | Sisik tempurung segi enam di sepanjang pita | Lis perunggu, 1 gelang di linggi haluan, bingkai papan nama |
 | Ramhorn (Tingkat I, terpasang 2026-12-31, menunggu penilaian user) | Oker kulit samak di atas & kabin, pita gading, bawah cokelat gelap | Ukiran tanduk melingkar di sepanjang pita | Lis cokelat gelap + kuningan, 1 gelang di linggi haluan, bingkai papan nama |
+| Reefshark (Tingkat II, terpasang 2026-12-31, menunggu penilaian user) | Abu gunmetal di atas & kabin, pita gading, bawah teal nyaris hitam | Deretan gigi hiu di sepanjang pita, satu garis merah tua | Lis & gelang baja, bingkai papan nama |
+| Sea Eagle (Tingkat II, terpasang 2026-12-31, menunggu penilaian user) | Hitam arang hangat di atas & kabin, pita gading, bawah cokelat sangat gelap | Hamparan bulu sayap berujung kuningan, menyapu ke buritan | Lis & gelang kuningan tua, bingkai papan nama |
+| Lionheart (Tingkat II, terpasang 2026-12-31, menunggu penilaian user) | Marun di atas & kabin, pita gading, bawah cokelat gelap | Surai marun mengalir ke buritan | Lis ganda & gelang emas tua, bingkai papan nama |
 
 ![[Livery_Marlin.jpg]]
 **Deskripsi gambar:** Kiri kapal awal, kanan Wavebreaker; dari atas: utuh, dari buritan, samping, haluan, buritan. Lengkap dengan set Marlin.
@@ -34,8 +37,18 @@
 ![[Livery_Ramhorn.jpg]]
 **Deskripsi gambar:** Susunan yang sama untuk Ramhorn: lambung oker, ukiran tanduk di pita gading.
 
+![[Livery_Reefshark.jpg]]
+**Deskripsi gambar:** Susunan yang sama untuk Reefshark: lambung abu, pita gading bergigi hiu, garis merah tua.
+
+![[Livery_SeaEagle.jpg]]
+**Deskripsi gambar:** Susunan yang sama untuk Sea Eagle: lambung hitam arang, hamparan bulu berujung kuningan.
+
+![[Livery_Lionheart.jpg]]
+**Deskripsi gambar:** Susunan yang sama untuk Lionheart: lambung marun, surai mengalir di pita gading.
+
 - **Cat harus beda jelas dari kayu bawaan:** Ramhorn awalnya cokelat dan terbaca kapal polos, jadi diganti oker & serat kayunya diredam (`Hull_ram_Normal` sendiri).
 - **Motif jangan mirip ciri set lain:** puncak segitiga tajam terbaca gigi hiu (Reefshark), jadi ombak Marlin berlekuk cekung (`crests()`).
+- **Motif = satu bentuk menerus, bukan hiasan kecil berulang:** matahari Lionheart terbaca bunga / kepiting dan sayap kecil Sea Eagle terbaca daun dari jauh. Nilai dari tampak samping & utuh, bukan dari dekat.
 
 ## 2. Cara dibuat (berlaku untuk Livery berikutnya)
 - **Cat = satu tekstur per Livery** (`Hull_<set>`, 8 baris). `repaint()` memindahkan muka lambung ke baris bawah / pita / atas, sama untuk semua Livery; jadi tiap kapal cukup satu mesh lambung siap cat, dan ganti Livery = ganti tekstur.
@@ -52,6 +65,9 @@
 | `MarlinLivery` | ✅ | ✅ |
 | `IronshellLivery` | ✅ | ✅ |
 | `RamhornLivery` | ✅ | ✅ |
+| `ReefsharkLivery` | ✅ | ✅ |
+| `SeaEagleLivery` | ✅ | ✅ |
+| `LionheartLivery` | ✅ | ✅ |
 
 > Hull baru = satu kolom baru, Livery baru = satu baris baru; **semua sel harus terisi** sebelum pekerjaannya dianggap selesai.
 

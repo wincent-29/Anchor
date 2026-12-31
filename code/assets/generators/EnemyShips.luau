@@ -55,9 +55,9 @@ local WARM = {
 }
 -- Cahaya: jangkauan (studs) & terang per tingkat.
 local LIGHTS = {
-	Lantern = { d1 = { 12, 1 }, d2 = { 14, 1 }, d3 = { 18, 1 }, d4 = { 22, 1 } },
-	Window = { d1 = { 10, 0.8 }, d2 = { 13, 0.8 }, d3 = { 17, 0.8 }, d4 = { 22, 0.8 } },
-	Core = { d3 = { 8, 0.6 }, d4 = { 16, 1.6 } },
+	Lantern = { d1 = { 12, 1 }, d2 = { 17, 1 }, d3 = { 22, 1 }, d4 = { 27, 1 } },
+	Window = { d1 = { 10, 0.8 }, d2 = { 16, 0.8 }, d3 = { 21, 0.8 }, d4 = { 27, 0.8 } },
+	Core = { d3 = { 10, 0.6 }, d4 = { 20, 1.6 } },
 }
 local NO_SHADOW = { Rig_Trim = true, Hull_Trim = true, Cannons_Hull = true }
 

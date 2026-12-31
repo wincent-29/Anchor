@@ -40,15 +40,15 @@ return {
 		-- Kapal diam di contoh pulau, hanya untuk menilai jarak & skala. Letak = Hull relatif tengah pulau, Y dari SeaLevel.
 		Ships = {
 			T3_PinewatchFort = {
-				{ Id = "SkeletonManOWar", Position = Vector3.new(-430, 1.8, 10), Yaw = 0 }, -- sasaran West Battery
-				{ Id = "SkeletonManOWar", Position = Vector3.new(432, 1.8, 24), Yaw = 180 }, -- sasaran East Battery
-				{ Id = "SkeletonManOWar", Position = Vector3.new(-30, 1.8, 392), Yaw = 90 }, -- sasaran South Battery
+				{ Id = "SkeletonManOWar", Position = Vector3.new(-444, 1.8, 10), Yaw = 0 }, -- sasaran West Battery
+				{ Id = "SkeletonManOWar", Position = Vector3.new(440, 1.8, 24), Yaw = 180 }, -- sasaran East Battery
+				{ Id = "SkeletonManOWar", Position = Vector3.new(-30, 1.8, 404), Yaw = 90 }, -- sasaran South Battery
 				{ Id = "SkeletonManOWar", Position = Vector3.new(-4, 5, -346), Yaw = 176, Pitch = 5 }, -- kandas di Wreck Beach
 			},
-			-- Letak = titik Berth di Plan-nya.
+			-- Letak = titik Berth di Plan-nya; Brigantine 8 stud lebih ke laut karena lambungnya lebih lebar.
 			DS1_SignalCove = { { Id = "PirateSloop", Position = Vector3.new(116, 1.8, 8), Yaw = 0 } }, -- pengganti kapal kedua pelaut
 			DS2_Havenbrook = {
-				{ Id = "PirateBrigantine", Position = Vector3.new(-110, 1.8, -350.9), Yaw = 105 },
+				{ Id = "PirateBrigantine", Position = Vector3.new(-112.1, 1.8, -358.6), Yaw = 105 },
 				{ Id = "PirateSloop", Position = Vector3.new(110, 1.8, -350.9), Yaw = 75 },
 				{ Id = "PirateSloop", Position = Vector3.new(286.9, 1.8, 263), Yaw = 313 },
 				{ Id = "PirateSloop", Position = Vector3.new(-286.9, 1.8, 263), Yaw = 227 },

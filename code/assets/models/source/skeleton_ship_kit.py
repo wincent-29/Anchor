@@ -64,10 +64,12 @@ def grid(k, F, nu, nv, band, g, out, uvf=None, smooth=True):   # permukaan F(i, 
 
 class Model(Shape):
     def __init__(s, key, holes, depth, NT=44):
-        Shape.__init__(s, **SPEC[key]); s.key = key; s.sternrows(); s.nc = max(1, round(s.hq / 1.25)); s.holes = holes; s.depth = depth; s.slots = dict(Crew=[], Muzzle=[], Lantern=[], Window=[], Core=[])
+        Shape.__init__(s, **SPEC[key]); s.key = key; s.k = K_[key]; s.sternrows(); s.nc = max(1, round(s.hq / 1.25)); s.holes = holes; s.depth = depth; s.slots = dict(Crew=[], Muzzle=[], Lantern=[], Window=[], Core=[])
         cut = {q for L in holes.values() for _, a, b in L for q in (a, b)}
         s.ts = sorted({0, .006, .016, s.tq, 1} | cut | {i / NT for i in range(1, NT) if min((abs(i / NT - c) for c in cut | {s.tq}), default=1) > .006})
         s.QD = (s.top(.80 if key == 'C' else .76 if key == 'G' else .74) + dict(C=.5, G=1.8, M=2.8)[key]) if s.hq else s.D
+    def H(s, y): return y * s.k['y']   # tinggi (dari air) & jarak tiang satuan rev 3 -> ukuran sekarang
+    def Z(s, z): return z * s.k['z']
     def total(s, t, castle): return s.top(t) + (s.ch(t) if castle else 0)
     # ---- kulit luar, dinding dalam pagar, tutup pagar, lis
     def hull(s, k):
@@ -128,6 +130,7 @@ class Model(Shape):
         w = R[-1][0] + .25; sweep(k, [V(s.S(w * i / 5, y1, -.18 if abs(i) < 5 else .1)) + V((0, .16, 0)) for i in range(-5, 6)], 1.05, .5, FRAME, side=(0, 0, 1))
         for sd in (-1, 1): sweep(k, [V((sd * (r[0] + .02), r[1], r[2] + .02)) for r in R], .62, .62 if sd < 0 else .86, FRAME2, side=X)
     def window(s, k, y0, y1, frac, nx, arch=.18):   # SATU jendela besar melengkung di buritan
+        y0, y1 = y0 * s.k['w'], y1 * s.k['w']
         ym = (y0 + y1) / 2; hw = s.sw(y0) * frac; H = y1 - y0; top = lambda u: y1 - arch * H * u * u; F = lambda u, v, o: V(s.S(u * hw, y0 + (top(u) - y0) * v, o)); n = (F(0, 1, 0) - F(0, 0, 0)).cross(V((-1, 0, 0))).normalized(); n = n if n.z > 0 else -n
         grid(k, lambda i, j: F(i / 5 - 1, j / 2, .14), 10, 2, 0, 'Glow', n)
         path = [F(i / 5, 0, .16) for i in range(0, 6)] + [F(1, .5, .16)] + [F(1 - i / 5, 1, .16) for i in range(0, 11)] + [F(-1, .5, .16)] + [F(-1 + i / 5, 0, .16) for i in range(0, 6)]; e = .34 + H * .035; sweep(k, path, .9, e, FRAME, side=n)
@@ -161,7 +164,7 @@ class Model(Shape):
         for g in (-.9, .9): bar(k, (x + g, y0, z - L - .5), (x + g, y1 - .3, z - .7), .22, .5, FRAME)
         for i in range(m): f = (i + .6) / m; bar(k, (x - .8, y0 + (y1 - y0) * f - .15, z - .6 - L * (1 - f)), (x + .8, y0 + (y1 - y0) * f - .15, z - .6 - L * (1 - f)), .7, .18, LIGHT)
     def hatch(s, k, t, w, l):
-        y, z = s.D, s.z(t); k.face('Trim', [V((a * w / 2, y + .12, z + b * l / 2)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [k.uv('Trim', a, b, VOID) for a, b in ((0, .1), (1, .1), (1, .9), (0, .9))], UP)
+        w, l = w * s.k['x'], l * s.k['z']; y, z = s.D, s.z(t); k.face('Trim', [V((a * w / 2, y + .12, z + b * l / 2)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [k.uv('Trim', a, b, VOID) for a, b in ((0, .1), (1, .1), (1, .9), (0, .9))], UP)
         for q in (-1, 1): beam(k, (q * w / 2, y + .2, z - l / 2 - .2), (q * w / 2, y + .2, z + l / 2 + .2), .45, .84, FRAME); beam(k, (-w / 2 + .2, y + .16, z + q * l / 2), (w / 2 - .2, y + .18, z + q * l / 2), .42, .62, FRAME2)
         for i in range(1, 4): bar(k, (-w / 2 + w * i / 4, y + .2, z - l / 2), (-w / 2 + w * i / 4, y + .2, z + l / 2), .16, .34, LIGHT2); bar(k, (-w / 2, y + .16, z - l / 2 + l * i / 4), (w / 2, y + .16, z - l / 2 + l * i / 4), .16, .2, LIGHT2)
     def wheel(s, k, t, c=1.):
@@ -169,22 +172,23 @@ class Model(Shape):
         sweep(k, [o + V((math.cos(2 * math.pi * i / 14), math.sin(2 * math.pi * i / 14), 0)) * 1.4 * c for i in range(15)], .42, .4, LIGHT2, side=(0, 0, 1), ch=.05)
         for i in range(8): d = V((math.cos(i * math.pi / 4 + .39), math.sin(i * math.pi / 4 + .39), 0)); bar(k, o + d * .2, o + d * 2.15 * c, .17, .17, FRAME, up=(0, 0, 1))
     def patch(s, k, sd, t, y, n, w):   # papan tambalan dipaku, mengikuti lengkung lambung
+        y *= s.k['c']
         for j in range(n):
             e = k.r.uniform(-.8, .8) / s.L; d = w * k.r.uniform(.8, 1.15) / s.L; yy = y + j * 1.25; tl = k.r.uniform(-.12, .12); f = lambda q, o: V(s.P(t + e + d * q, s.b(t + e + d * q, yy + tl * q), sd, o)); up = V(s.P(t, s.b(t, yy + .5), sd)) - V(s.P(t, s.b(t, yy - .5), sd))
             sweep(k, [f(q, .12) for q in (-1, 0, 1)], .95, .5, LIGHT + j % 2, side=up, ch=.05)
             for q in (-.8, .8): a, b = f(q, .3), f(q, .52); bar(k, a, b, .26, .26, IRON, 'Trim')
     # ---- tulang
     def rib(s, k, t, sd, b0, w, horn, out=.36, b1=1., m=BONE):
-        N = 8; ps = [V(s.P(t, b0 + (b1 - b0) * i / N, sd, out)) for i in range(N + 1)]; sc = [.55 + .45 * min(1, i / 3.5) for i in range(N + 1)]
+        w, horn = w * s.k['c'], horn * s.k['c']; N = 8; ps = [V(s.P(t, b0 + (b1 - b0) * i / N, sd, out)) for i in range(N + 1)]; sc = [.55 + .45 * min(1, i / 3.5) for i in range(N + 1)]
         if horn: ps += [ps[-1] + V((sd * horn * .10, horn * .5, -.10 * horn)), ps[-1] + V((-sd * horn * .08, horn, -.38 * horn))]; sc += [.82, .3]
         sweep(k, ps, w * 1.05, w * 1.3, m, 'Trim', ch=w * .24, side=(1, 0, 0), scale=sc)
         for i in (3, 6): p, d = ps[i], (ps[i + 1] - ps[i - 1]).normalized() * w * .2; sweep(k, [p - d, p + d], w * 1.05 + .24, w * 1.3 + .24, BONED, 'Trim', ch=w * .24, side=(1, 0, 0))   # ruas sendi
     def beak(s, k, c, bone):   # d1-d2: linggi melengkung ke depan lalu bergelung
-        y = s.top(0); band, g = (BONE, 'Trim') if bone else (FRAME2, 'Hull'); o = s.stem(y - 3. * c, 1.5 * c)
+        c *= s.k['c']; y = s.top(0); band, g = (BONE, 'Trim') if bone else (FRAME2, 'Hull'); o = s.stem(y - 3. * c, 1.5 * c)
         ps = [s.stem(y - 5.4 * c, .1), s.stem(y - 4.2 * c, .55 * c)] + [o + V((0, a * c, b * c)) for a, b in ((0, 0), (.7, -1.15), (1.5, -2.0), (2.25, -2.35), (2.75, -2.05), (2.7, -1.5), (2.25, -1.4))]
         sweep(k, ps, max(1.5, 1.5 * c), 1.2 * c, band, g, ch=.2 * c, side=X, scale=[.85, .95, 1, .94, .86, .76, .66, .56, .42])
     def neck(s, k, c, y0, y1):   # d3-d4: tulang belakang memanjat linggi lalu hilang di bawah rahang kepala haluan
-        ps = [s.stem(y0 + (y1 - y0) * i / 10, .62) for i in range(11)]
+        c *= s.k['c']; ps = [s.stem(y0 + (y1 - y0) * i / 10, .62) for i in range(11)]
         L = [0]
         for p, q in zip(ps, ps[1:]): L.append(L[-1] + (q - p).length)
         def at(d):
@@ -198,6 +202,7 @@ class Model(Shape):
             bar(k, p + u * .45 * g, p + u * 1.2 * g + d * .3 * g, .3 * g, .5 * g, BONE, 'Trim', up=d, end=.45)
             for sd in (-1, 1): bar(k, p + X * sd * .5 * g, p + X * sd * 1.25 * g + d * .25 * g - u * .3 * g, .36 * g, .42 * g, BONE, 'Trim', up=d, end=.5)
     def core(s, k, sd, t0, y, c, g, n):   # inti kabut: gugusan kristal mengipas di atas ruas tulang, di dalam rongga lambung
+        c, y = c * s.k['c'], y * s.k['c']
         for dz, h, r, l in ((0, 2.6, 1.15, 0), (-1.75, 2.15, .95, -.75), (1.8, 2.05, .95, .8), (-3.5, 1.5, .8, -1.05), (3.5, 1.6, .8, 1.05), (-5.2, 1., .62, -.8), (5.3, 1.05, .62, .85))[:n]:
             t = t0 + dz * c / s.L; x = s.P(t, s.b(t, y + h * c), 1)[0] - (2.1 if n > 5 else 1.5); shard(k, (sd * x, y + h * c, s.z(t)), h * c, r * c, (0, l * c), g)
         for i in range(-n // 2, n // 2 + 1):
@@ -222,7 +227,8 @@ class Model(Shape):
                 if all(p.z > z + .1 for p, z in zip(pts, Z)): continue
                 k.f[g].append(([V((p.x, p.y, min(p.z, z + .5))) for p, z in zip(pts, Z)], uv, sm))
     # ---- meriam
-    def port(s, k, c, t, y, z=1.):
+    def port(s, k, c, t, y, z=1.):   # y dihitung dari geladak
+        z *= s.k['g']; y = s.D + (y - s.D) * s.k['g']
         for sd in (-1, 1):
             q = lambda o, h=0, d=0: V(s.P(t + d / s.L, s.b(t + d / s.L, y + h), sd, o)); w = 1.05 * z; k.face('Trim', [q(.19, a * w, b * w) for a, b in ((-1, -1), (-1, 1), (1, 1), (1, -1))], [k.uv('Trim', a, b, VOID) for a, b in ((0, .1), (1, .1), (1, .9), (0, .9))], V((sd, 0, 0)))
             for d in (-1, 1): beam(k, q(.2, -w - .02, d * (w + .12)), q(.2, w + .02, d * (w + .12)), .34, .74, FRAME, up=X, ch=.05); beam(k, q(.24, d * (w + .1), -w - .55), q(.24, d * (w + .1), w + .55), .9, .3, FRAME2, ch=.05)
@@ -234,13 +240,15 @@ class Model(Shape):
                 bar(c, (x - sd * .5 * z, s.D + .3, m.z - .85 * z), (x - sd * .5 * z, s.D + .3, m.z + .85 * z), .3, .3, FRAME2)
     # ---- tiang, tali, layar. Angin dari kiri: semua kain menggembung ke kanan (+x)
     def mast(s, k, t, h, r, broken=False):
-        z = s.z(t); y0 = s.QD if s.hq and t > s.tq else s.D; H = h - y0; cyl(k, (0, y0 - .3, z), (0, h, z), [(r, 0), (r * .9, .5), (r * .55, .995), (0 if not broken else r * .5, 1)], LIGHT2, n=10); cyl(k, (0, y0 - .02, z), (0, y0 + .9, z), [(r * 1.55, 0), (r * 1.55, .6), (r * 1.25, 1), (r * .9, 1)], FRAME, n=10, smooth=False)
-        for f in (.34, .66): y = y0 + H * f; R = r * (1 - .2 * f * 1.4); cyl(k, (0, y, z), (0, y + .55, z), [(R * .9, 0), (R + .14, .05), (R + .14, .95), (R * .9, 1)], IRON, 'Trim', 10, vert=False)
+        h, r = s.H(h), r * s.k['c']; s.mh[t] = h; z = s.z(t); y0 = s.QD if s.hq and t > s.tq else s.D; H = h - y0; cyl(k, (0, y0 - .3, z), (0, h, z), [(r, 0), (r * .9, .5), (r * .55, .995), (0 if not broken else r * .5, 1)], LIGHT2, n=10); cyl(k, (0, y0 - .02, z), (0, y0 + .9, z), [(r * 1.55, 0), (r * 1.55, .6), (r * 1.25, 1), (r * .9, 1)], FRAME, n=10, smooth=False)
+        for f in (.34, .66): y = y0 + H * f; R = r * (1 - .2 * f * 1.4); cyl(k, (0, y, z), (0, y + .55, z), [(R * .9, 0), (R + .14 + .04 * (s.k['c'] > 1), .05), (R + .14 + .04 * (s.k['c'] > 1), .95), (R * .9, 1)], IRON, 'Trim', 10, vert=False)
         if broken:
             for a in range(5): q = a * 1.257; c = V((math.cos(q) * r * .3, h - .5, z + math.sin(q) * r * .3)); bar(k, c, c + V((math.cos(q) * .12, 1.1 + 1. * (a % 2) + .3 * a % .5, math.sin(q) * .12)), r * .42, r * .3, LIGHT, up=(0, 0, 1), end=.15)
-    def nest(s, k, t, y, r): cyl(k, (0, y, s.z(t)), (0, y + 1.9, s.z(t)), [(0, 0), (r * .72, 0), (r, .16), (r * 1.1, 1), (r * .95, 1), (r * .86, .22), (0, .22)], 0, n=10, smooth=False, vert=False); cyl(k, (0, y + 1.75, s.z(t)), (0, y + 2.15, s.z(t)), [(r * .9, 0), (r * 1.22, 0), (r * 1.22, 1), (r * .9, 1), (r * .9, 0)], FRAME, n=10, smooth=False, vert=False)
+    def nest(s, k, t, y, r):
+        y, r = s.H(y), r * s.k['c']; cyl(k, (0, y, s.z(t)), (0, y + 1.9, s.z(t)), [(0, 0), (r * .72, 0), (r, .16), (r * 1.1, 1), (r * .95, 1), (r * .86, .22), (0, .22)], 0, n=10, smooth=False, vert=False); cyl(k, (0, y + 1.75, s.z(t)), (0, y + 2.15, s.z(t)), [(r * .9, 0), (r * 1.22, 0), (r * 1.22, 1), (r * .9, 1), (r * .9, 0)], FRAME, n=10, smooth=False, vert=False)
     def rail_pt(s, t, sd): return V(s.C(t, 1, sd) if s.hq and t > s.tq else s.P(t, 1., sd)) + V((-sd * .15, .25, 0))
     def shroud(s, k, t, y, dt):
+        y = s.H(y)
         for sd in (-1, 1):
             E = [s.rail_pt(t + dt * (q + .3), sd) for q in range(3)]; a = V((sd * .35, y, s.z(t)))
             for e in E: rope(k, [a, e], .085, 4); beam(k, e - V((0, .12, 0)), e + V((0, .4, 0)), .34, .34, FRAME2, up=(0, 0, 1))
@@ -274,13 +282,13 @@ class Model(Shape):
             out |= {(i, j, 0), (i, j, 1), (i + 1, j + 1, 1)} if k.r.random() < .5 else {(i, j, 1), (i, j + 1, 0), (i, j + 1, 1)} if j + 1 < ny - 1 else {(i, j, 0)}
         return out
     def square(s, k, rg, t, y, h, w0, w1, belly, tear=.2, holes=2, emblem=False, yaw=38):
-        w0, w1, belly = w0 * YARD[s.key], w1 * YARD[s.key], belly * 1.15; nx, ny = 18, 6 if h < 9 else 8; c, n_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw)); zm = s.z(t); W = lambda x, y_, z: V((x * c - z * n_, y_, zm + x * n_ + z * c)); r = k.r
+        nx, ny = 18, 6 if h < 9 else 8; y, h = s.H(y), s.H(h); w0, w1, belly = w0 * YARD[s.key] * s.k['x'], w1 * YARD[s.key] * s.k['x'], belly * 1.15 * s.k['c']; c, n_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw)); zm = s.z(t); W = lambda x, y_, z: V((x * c - z * n_, y_, zm + x * n_ + z * c)); r = k.r
         cut = s.ragged(r, nx, tear, .55, 1.25, .25)
         def Fv(u, v, off=0): a = max(0, 1 - u * u); return W(u * (w0 + (w1 - w0) * v) / 2, y - h * v + h * .10 * a * v, -.95 - off - belly * (.35 + .65 * a) * math.sin(math.pi * min(v * .72 + .04, 1)))
         def F(i, j): v = j / ny; return Fv(2 * i / nx - 1, v - cut[i] * clamp((j - ny * .5) / (ny * .5)) ** 1.5)
         s.cloth(k, F, nx, ny, s.tears(k, nx, ny, holes, (lambda i, j: abs((i + .8) / nx - .5) < .3) if emblem else None))
         e = w0 / 2 + .9; q = .30 + h * .010; cyl(rg, W(-e, y + .28, -.95), W(e, y + .28, -.95), [(0, 0), (q * .6, 0), (q, .5), (q * .6, 1), (0, 1)], FRAME2, n=8)
-        m = 7 if w0 > 12 else 5
+        m = 7 if w0 > 12 * s.k['x'] else 5
         for i in range(m): x = (i / (m - 1) * 2 - 1) * w0 * .46; bar(rg, W(x - .12, y + .2, -.95), W(x + .12, y + .2, -.95), q * 2 + .3, q * 2 + .26, ROPE, 'Trim')
         for g in (-1, 1): rope(rg, [W(g * e * .85, y + .45, -.95), (0, min(y + 2.4, s.mh.get(t, 1e9) - .3), zm)], .075, 3)
         beam(rg, W(0, y + .28, -.95), W(0, y + .28, .3), .45, .45, IRON, 'Trim')
@@ -298,7 +306,7 @@ class Model(Shape):
             a = g * math.pi / 4 + .39; L = .5 if g in (0, 1) else 1.18; w = .08; d = lambda r_, q_: (r_ * math.cos(a) - q_ * math.sin(a), r_ * math.sin(a) + q_ * math.cos(a)); quad(d(.1, -w), d(L, -w * 1.3), d(L, w * 1.3), d(.1, w), .44, 4)
         for g in range(4): a = g * math.pi / 2; quad(pol(a, .28), pol(a + math.pi / 4, .28), pol(a + math.pi / 2, .28), (0, 0), .60, 1)
     def side(s, k, rg, a0, a1, b0, b1, belly, tear=.14, holes=1, spar=False):
-        a0, a1, b0, b1 = map(V, (a0, a1, b0, b1)); nx, ny = 10, 10; r = k.r
+        belly *= s.k['c']; a0, a1, b0, b1 = map(V, (a0, a1, b0, b1)); nx, ny = 10, 10; r = k.r
         foot = s.ragged(r, nx, tear, .5, 1.2, .25); lee = [(r.uniform(tear * .4, tear) if j % 2 else 0) for j in range(ny + 1)]; foot[nx] = lee[ny] = 0; foot[nx - 1] *= .5   # sudut tempat tali tetap utuh
         def F(i, j): v = j / ny; v -= foot[i] * clamp((v - .6) / .4) ** 1.5; u = i / nx; u -= lee[j] * clamp((u - .6) / .4) ** 1.5 * v; p = (a0 + (a1 - a0) * v) * (1 - u) + (b0 + (b1 - b0) * v) * u; return p + V((belly * math.sin(math.pi * u) * math.sin(math.pi * (.12 + .78 * v)), 0, 0))
         s.cloth(k, F, nx, ny, s.tears(k, nx, ny, holes))
@@ -306,19 +314,21 @@ class Model(Shape):
             for p, q, e in ((a0 + V((0, .3, -.4)), b0 + V((0, .3, 0)), .08), (a1 - V((0, .45, .4)), b1 - V((0, .45, 0)), .1)): cyl(rg, p, q + (q - p) * e, [(0, 0), (.34, 0), (.36, .3), (.22, 1), (0, 1)], FRAME2, n=8)
         else: rope(rg, [b1, s.rail_pt(clamp((b1.z + 2.5) / s.L + .5), 1)], .075, 3)
     def bowsprit(s, k, l, up, c):
+        l, up, c = s.Z(l), s.H(up), c * s.k['c']
         x, y, z = s.P(0, 1, 0); s.nose = V((0, y, z)); p, q = V((0, y - .1, z + l * .24)), V((0, y + up, z - l)); s.tip = q; s.sprit = lambda d: p.y + (q.y - p.y) * (d + l * .24) / (l * 1.24); cyl(k, p, q, [(0, 0), (c * .58, 0), (c * .5, .4), (c * .3, 1), (0, 1)], LIGHT2, n=10)
         for f in (.42, .72): m = p + (q - p) * f; d = (q - p).normalized() * .25; cyl(k, m - d, m + d, [(c * .4, 0), (c * .5 + .13, .05), (c * .5 + .13, .95), (c * .4, 1)], IRON, 'Trim', 10, vert=False)
         for sd in (-1, 1): beam(k, s.P(.03, 1, sd, -.3), s.P(.03, 1, 0) + V((0, .6, 0)) if 0 else V((sd * .25 * c, y + .55 * c, s.P(.03, 1, 0)[2])), .5 * c, .4 * c, FRAME)
     def jibs(s, k, rg, t, tops, belly):
-        z = s.z(t); n = len(tops)
+        z = s.z(t); n = len(tops); tops = [s.H(y) for y in tops]
         for i, y in enumerate(tops):
             f = 1 - i * (.72 / n if n > 1 else 0); tack = s.nose + (s.tip - s.nose) * f + V((0, .45, 0)); mp = V((0, y, z - .7)); rope(rg, [mp, tack], .085, 4); lo = V((0, -.24, .1)); head = mp + (tack - mp) * (.17 if n > 1 else .12) + lo; foot = mp + (tack - mp) * .97 + lo
             clew = V((1.2, foot.y + (y - foot.y) * .03, foot.z + (z - foot.z) * (.72 if n > 1 else .80))); s.side(k, rg, head, foot, head + V((0, -.3, .25)), clew, belly, holes=i % 2, tear=.11)
     def flag(s, k, t, y, c):
+        y, c = s.H(y), c * s.k['c']
         z = s.z(t); d = V((.5, 0, .86)); F = lambda i, j: V((0, y + 2.2 * c - 2.0 * c * j / 2 * (1 - .12 * i), z)) + d * (.25 + i * .95 * c * (1 - .28 * (j == 1) * (i == 5) - .1 * (j == 2))) + V((.86, 0, -.5)) * .3 * c * math.sin(i * 1.3)
         s.cloth(k, F, 5, 2)
     def lantern(s, k, c):   # satu lentera di tengah pagar buritan
-        a = V(s.S(0, s.rows[-1][1], -.1)) + V((0, .3, 0)); m = a + V((0, 1.5 * c, .9 * c)); beam(k, a, m, .36 * c, .36 * c, IRON, 'Trim'); s.lamp(k, m + V((0, .95 * c, 0)), c)
+        c *= s.k['c']; a = V(s.S(0, s.rows[-1][1], -.1)) + V((0, .3, 0)); m = a + V((0, 1.5 * c, .9 * c)); beam(k, a, m, .36 * c, .36 * c, IRON, 'Trim'); s.lamp(k, m + V((0, .95 * c, 0)), c)
     def lamp(s, k, o, c):   # badan lentera, pusat kacanya di o
         o = V(o); x, y, z = o
         k.box((x, y, z), UP, X, 1.35 * c, 1. * c, 1. * c, 0, 'Glow', ch=.05)
@@ -340,6 +350,7 @@ def shard(k, c, h, r, lean, g): c = V(c); l = V((lean[0], 0, lean[1])); cyl(k, c
 # kepala haluan = kepala Skeleton yang sudah disetujui, tekstur atlasnya dipetakan ke baris SkShipTrim
 CELL = dict(zip(range(16), (BONE, BONED, BONE, VOID, BRASS, IRON, IRON, IRON, BRASS, SAIL, SAIL, SAIL, ROPE, ROPE, SAIL, BRASS)))
 def figurehead(k, s, tier, at, c, tilt=0, flat=.72):   # `at` = tengah tengkorak; separuh belakangnya terbenam di haluan. flat = kepipihan depan-belakang
+    c *= s.k['c']
     with bpy.data.libraries.load(f'{os.path.dirname(os.path.abspath(__file__))}/../Skeleton_d{tier}.blend') as (a, b): b.objects = [n for n in a.objects if n in ('Head', 'Head_Glow')]
     obs = {o.name.split('.')[0]: o for o in b.objects}; P = [o.matrix_world @ v.co for o in (obs['Head'],) for v in o.data.vertices]; lo, hi = [[f(p[i] for p in P) for i in range(3)] for f in (min, max)]
     T = Matrix.Rotation(math.radians(tilt), 3, 'X'); org = V((0, lo[1] * .55 + hi[1] * .45, lo[2] * .62 + hi[2] * .38)); conv = lambda q: V(at) + T @ (V((q.x, q.z - org.z, -(q.y - org.y) * flat)) * c)
@@ -353,6 +364,7 @@ def figurehead(k, s, tier, at, c, tilt=0, flat=.72):   # `at` = tengah tengkorak
     for L in G.values():
         Q = [conv(obs['Head'].matrix_world @ me.vertices[i].co) for i in L]; w, h = [max(q[a] for q in Q) - min(q[a] for q in Q) for a in (0, 1)]
         d = V((0, 0, -.15)) if len(L) == 36 else V((0, -.07, .05)) if len(L) == 8 and h < .12 * c and w > .2 * c else None if len(L) == 8 and h > .12 * c else V((0, 0, -.2)) if len(L) == 16 and w < .12 * c else V((0, 0, .06)) if len(L) == 76 else V((0, 0, 0))   # rongga mata, hidung, & gigi maju; alas duri mahkota turun; lis tudung mundur
+        d = d * s.k['c'] if d is not None else d
         m = sum(Q, V((0, 0, 0))) / len(Q); e = -.08 if len(L) == 36 else 0   # rongga mata juga dikecilkan sedikit dari cincinnya
         for i, q in zip(L, Q): mv[i] = d + V(((q.x - m.x) * e, (q.y - m.y) * e, 0)) if d is not None else V((q.x * .15, 0, -.12))   # hidung dilebarkan
     for n, o in obs.items():

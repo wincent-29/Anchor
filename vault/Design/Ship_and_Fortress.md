@@ -34,6 +34,7 @@
 - **Tanpa dek bawah (keputusan user 2026-12-31).** Sebagai gantinya ada **kabin di buritan dengan tangga di luar**, kemudi di atapnya. Kabin **selebar lambung sampai ujung buritan, tanpa ruang di luarnya** (user, rev 2). 4 meriam, 1 tiang, **3 pemain**, tanpa bonus kru AI.
 - Lambung **50 × 21** *(angka AI; user: lebih lebar, sedikit lebih panjang dari rev 1 47 × 17)*. *(AI)* Geladak depan kabin datar, ruang dalam kabin ±18 × 12 × 7 berpintu tanpa daun, tangga di depan kabin sisi kiri, 2 barrel di dalam kabin.
 - **Angka *(AI)*:** HP 1600 (8 bagian × 150), 36 slot stok, 62 kn, belok lebih berat dari kapal awal. Coba: `F2` → `SHIP` → `Use Wavebreaker`.
+- **Patokan ukuran kapal pemain (user 2026-12-31):** kapal tertinggi hanya sedikit lebih besar dari Man o' War musuh (104 × 46), jadi ±110 × 48 *(AI)*; kapal di antaranya tidak boleh lebih lebar dari kapal musuh setingkat ([[World_and_Enemies]] 4.3).
 - Sketsa: `sketches/WavebreakerCabin_1_Kapal.png` & `_2_KabinSideSail.png`; ukuran: `source/wavebreaker_cabin_shape.py`. **Model:** `sketches/Wavebreaker_1_Model.png` (`source/wavebreaker_ship.py`, `models/WavebreakerKit.glb`).
 
 ### 1.2 Side Sail (keputusan user 2026-12-31, berlaku)

@@ -2,6 +2,7 @@
 # Dipakai harbor_flagship.py (kapal andalan berinterior) & harbor_docks.py (dermaga, bangunan, bangkai). Satuan = stud, y atas.
 # Aturan warna: kayu hijau kelabu (Hull) = milik Drowned; cokelat (Timber) & merah (RedWood) = bagian kapal curian; Dock = pelabuhan lama.
 import skeleton_ship_shape as _shape
+_shape.legacy()   # kapal pelabuhan memakai ukuran lama (rev 3), denah pulaunya sudah dikunci
 _shape.NB = 22   # papan lambung lebih rapat: kapal andalan 1,5x lebih besar daripada kapal musuh
 from drowned_ship_kit import *
 for n, t in (('Dock', 'DockWood'), ('Timber', 'ShipWood'), ('RedWood', 'PiShipWood'), ('Stone', 'FortMossStone'), ('Paving', 'FortMossPaving'), ('Plaster', 'Plaster'), ('Roof', 'RoofTile')): MATS[n] = mat(t, 0); MATS[n].name = n

@@ -110,7 +110,7 @@ return {
 				{ Block = Vector3.new(-285.3, 14.4, 25), Mesh = "BatteryGun3" },
 			},
 			-- Kapal berputar pelan di depan baterai: Center = tengah lintasan yang dekat, Outward = arah laut lepas.
-			Sea = { Center = Vector3.new(-478, 0, -20), Outward = Vector3.new(-1, 0, 0) },
+			Sea = { Center = Vector3.new(-488, 0, -20), Outward = Vector3.new(-1, 0, 0) },
 		},
 		{
 			Name = "East Battery",

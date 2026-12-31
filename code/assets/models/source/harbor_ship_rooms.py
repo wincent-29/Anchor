@@ -4,6 +4,7 @@ import sys, types
 try: import mathutils
 except ImportError: sys.modules['mathutils'] = types.SimpleNamespace(Vector=tuple)   # denah dijalankan tanpa Blender
 import skeleton_ship_shape as SH
+SH.legacy()   # ukuran d4 rev 3; kapal musuh d4 sudah dilebarkan
 S = 1.5
 SHAPE = SH.Shape(**SH.SPEC['M'])
 FLOOR = 2.4                                  # lantai palka

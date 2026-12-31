@@ -21,29 +21,29 @@ if KEY == 'C':   # Marauder
     for t in (.42, .545, .67): s.port(hu, ca, t, s.D + .86, .9)
     s.paintband(ar); s.beak(hu, .95, False)
     s.mast(rg, .30, 39, .82); s.mast(rg, .62, 40, .82); s.nest(rg, .62, 28.2, 1.5); s.bowsprit(rg, 13, 5.4, 1.05); s.shroud(rg, .30, 27, .03); s.shroud(rg, .62, 28, .026); s.flag(sa, .62, 37.2, .95); s.flag(sa, .30, 36.2, .8); s.lantern(hu, 1.)
-    s.square(sa, rg, .30, 35.4, 7, 9.5, 12.5, 1.6, .2, 0); s.square(sa, rg, .30, 27.4, 12, 13, 15.5, 2.6); s.square(sa, rg, .62, 36.6, 6.4, 9.5, 12, 1.6, .2, 1); s.side(sa, rg, (0, 26.5, z + .95), (0, s.QD + 5.4, z + .95), (1.2, 32.5, z + 12), (2.6, s.QD + 6.8, z + 18.5), 2., spar=True); s.jibs(sa, rg, .30, (30, 24), 2.8); s.side(sa, rg, (0, 27, z - 1.1), (0, 15.5, y + 3), (0, 26.6, z - .9), (1.8, 16, z - 2), 1.8)
-    s.slots['Crew'] = [(-1.6, s.QD, s.z(.85), 0), (2.6, s.D, s.z(.20), 20), (-2.8, s.D, s.z(.37), -30)]
+    s.square(sa, rg, .30, 35.4, 7, 9.5, 12.5, 1.6, .2, 0); s.square(sa, rg, .30, 27.4, 12, 13, 15.5, 2.6); s.square(sa, rg, .62, 36.6, 6.4, 9.5, 12, 1.6, .2, 1); s.side(sa, rg, (0, s.H(26.5), z + .95), (0, s.QD + s.H(5.4), z + .95), (1.2, s.H(32.5), z + s.Z(12)), (2.6, s.QD + s.H(6.8), z + s.Z(18.5)), 2., spar=True); s.jibs(sa, rg, .30, (30, 24), 2.8); s.side(sa, rg, (0, s.H(27), z - 1.1), (0, s.H(15.5), y + 3), (0, s.H(26.6), z - .9), (1.8, s.H(16), z - 2), 1.8)
+    s.slots['Crew'] = [(-1.6 * s.k['x'], s.QD, s.z(.85), 0), (2.6 * s.k['x'], s.D, s.z(.20), 20), (-2.8 * s.k['x'], s.D, s.z(.37), -30)]
 if KEY == 'G':   # Corsair: kepala banteng
     s = Pirate('G', {}, 2.8, 44); s.mh = {.25: 47, .51: 52, .79: 43}; z, y = s.z(.79), s.z(.51); tiers = (3, 1, 2, 1)
     s.hull(hu); s.deck(hu, s.D, .008, s.tq + .02); s.deck(hu, s.QD, s.tq, 1); s.bulkhead(hu); s.window(hu, 12.6, 17.2, .68, 6); s.hatch(hu, .38, 4.2, 4.2); s.wheel(hu, .90, 1.1)
     for t in (.555, .635, .715, .795, .87): s.port(hu, ca, t, s.D - 1.7, .98)
     s.paintband(ar); s.mast(rg, .25, 47, 1.02); s.mast(rg, .51, 52, 1.12); s.mast(rg, .79, 43, .9); s.nest(rg, .51, 30.6, 1.9); s.bowsprit(rg, 17, 7., 1.35); s.lantern(hu, 1.3)
-    s.bull(ar, s.nose.y - 4.7, 3.1)
+    s.bull(ar, s.nose.y - 4.7 * s.k['c'], 3.1)
     for t, h, d in ((.25, 33, .024), (.51, 36, .024), (.79, 31, .02)): s.shroud(rg, t, h, d)
     s.flag(sa, .51, 49, 1.2); s.flag(sa, .25, 44.2, 1.); s.flag(sa, .79, 40.4, .9)
     for t, top, q in ((.25, 43.4, .92), (.51, 48, 1.)): s.square(sa, rg, t, top, 6 * q, 9.5 * q, 12 * q, 1.4, .2, 0); s.square(sa, rg, t, top - 7.4 * q, 9.5 * q, 13 * q, 16 * q, 2.2); s.square(sa, rg, t, top - 18.6 * q, 12.5 * q, 17 * q, 19.5 * q, 2.9)
-    s.square(sa, rg, .79, 39.6, 7, 9, 11.5, 1.5, .2, 0); s.side(sa, rg, (0, 30.4, z + 1.05), (0, s.QD + 5.6, z + 1.05), (1.4, 36.5, z + 11.5), (2.8, s.QD + 7, z + 18.5), 2.2, spar=True); s.jibs(sa, rg, .25, (39, 32, 25), 3.2); s.side(sa, rg, (0, 34, z - 1.1), (0, 19.5, y + 3), (0, 33.6, z - .9), (1.8, 20, z - 2), 1.8)
-    s.slots['Crew'] = [(-1.8, s.QD, s.z(.875), 0), (3.9, s.D, s.z(.17), 20), (-4.2, s.D, s.z(.33), -30), (4.2, s.D, s.z(.60), 90)]
+    s.square(sa, rg, .79, 39.6, 7, 9, 11.5, 1.5, .2, 0); s.side(sa, rg, (0, s.H(30.4), z + 1.05), (0, s.QD + s.H(5.6), z + 1.05), (1.4, s.H(36.5), z + s.Z(11.5)), (2.8, s.QD + s.H(7), z + s.Z(18.5)), 2.2, spar=True); s.jibs(sa, rg, .25, (39, 32, 25), 3.2); s.side(sa, rg, (0, s.H(34), z - 1.1), (0, s.H(19.5), y + 3), (0, s.H(33.6), z - .9), (1.8, s.H(20), z - 2), 1.8)
+    s.slots['Crew'] = [(-1.8 * s.k['x'], s.QD, s.z(.875), 0), (3.9 * s.k['x'], s.D, s.z(.17), 20), (-4.2 * s.k['x'], s.D, s.z(.33), -30), (4.2 * s.k['x'], s.D, s.z(.60), 90)]
 if KEY == 'M':   # Broadside Captain: kepala banteng lebih besar, lambang di layar
     s = Pirate('M', {}, 4.4, 48); s.mh = {.21: 56, .43: 63, .65: 57, .85: 41}; z, y = s.z(.85), s.z(.65); tiers = (3, 1, 2, 1, 2, 1)
     s.hull(hu); s.deck(hu, s.D, .008, s.tq + .02); s.deck(hu, s.QD, s.tq, 1); s.bulkhead(hu); s.window(hu, 16.6, 23.2, .70, 7); s.hatch(hu, .32, 5, 5); s.hatch(hu, .54, 5, 5); s.wheel(hu, .925, 1.2)
     for t in (.60, .665, .73, .795): s.port(hu, ca, t, s.D - 4.6, 1.02)
     for t in (.632, .697, .762): s.port(hu, ca, t, s.D - 1.2, .92)
-    s.paintband(ar); s.bull(ar, 10.4, 4.1)
+    s.paintband(ar); s.bull(ar, 10.4 * 1.17, 4.1)
     s.mast(rg, .21, 56, 1.2); s.mast(rg, .43, 63, 1.35); s.mast(rg, .65, 57, 1.2); s.mast(rg, .85, 41, .95); s.nest(rg, .43, 37.4, 2.2); s.nest(rg, .21, 32.4, 1.9); s.bowsprit(rg, 22, 9, 1.65); s.lantern(hu, 1.7)
     for t, h, d in ((.21, 40, .02), (.43, 45, .02), (.65, 41, .017), (.85, 34, .016)): s.shroud(rg, t, h, d)
     s.flag(sa, .43, 59.4, 1.5); s.flag(sa, .21, 52.8, 1.2); s.flag(sa, .65, 53.8, 1.2)
     for t, top, q in ((.21, 52, 1.), (.43, 58.6, 1.12), (.65, 53, 1.)): s.square(sa, rg, t, top, 6.6 * q, 10 * q, 13 * q, 1.6, .2, 0); s.square(sa, rg, t, top - 8 * q, 10.4 * q, 14 * q, 17 * q, 2.4); s.square(sa, rg, t, top - 20.4 * q, (13.4 if t < .6 else 10) * q, 18 * q, 20.5 * q, 3.2, emblem=t == .43)
-    s.side(sa, rg, (0, 35, z + 1.05), (0, s.QD + 6.6, z + 1.05), (1.2, 41, z + 9.5), (2.4, s.QD + 8.4, z + 13), 2., spar=True, tear=.13); s.jibs(sa, rg, .21, (47, 39, 31), 3.8); s.side(sa, rg, (0, 35, z - 1.1), (0, 25, y + 3.4), (0, 34.6, z - .9), (1.8, 26, z - 2), 1.8)
-    s.slots['Crew'] = [(-2.2, s.QD, s.z(.90), 0), (4.8, s.D, s.z(.16), 20), (-5, s.D, s.z(.27), -30), (5.2, s.D, s.z(.60), 90), (4, s.QD, s.z(.76), 0), (1.2, 37.9, s.z(.43) - .9, 0)]
+    s.side(sa, rg, (0, s.H(35), z + 1.05), (0, s.QD + s.H(6.6), z + 1.05), (1.2, s.H(41), z + s.Z(9.5)), (2.4, s.QD + s.H(8.4), z + s.Z(13)), 2., spar=True, tear=.13); s.jibs(sa, rg, .21, (47, 39, 31), 3.8); s.side(sa, rg, (0, s.H(35), z - 1.1), (0, s.H(25), y + 3.4), (0, s.H(34.6), z - .9), (1.8, s.H(26), z - 2), 1.8)
+    s.slots['Crew'] = [(-2.2 * s.k['x'], s.QD, s.z(.90), 0), (4.8 * s.k['x'], s.D, s.z(.16), 20), (-5 * s.k['x'], s.D, s.z(.27), -30), (5.2 * s.k['x'], s.D, s.z(.60), 90), (4 * s.k['x'], s.QD, s.z(.76), 0), (1.2, s.H(37.4) + .5, s.z(.43) - 1.1, 0)]
 finish(s, (hu, rg, sa, ar, ca), NAME, KEY, 'Pirate', tiers)

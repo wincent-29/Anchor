@@ -43,7 +43,7 @@ return {
 	AiVisual = {
 		SectionsPerSide = 3, -- haluan, tengah, buritan di tiap sisi lambung (total 6 bagian)
 		ScaleMin = 0.42, -- skala retakan terkecil (Sloop / sekutu)
-		ScaleMax = 0.95, -- skala retakan terbesar (Man o' War)
+		ScaleMax = 1.2, -- skala retakan terbesar (Man o' War)
 		ScaleWidthRef = 14, -- lebar Hull acuan skala minimum (studs)
 		SideHeightRatio = 0.12, -- tinggi pusat retakan di dinding lambung (fraksi tinggi Hull)
 		BowWidthRatio = 0.86, -- lebar nyata lambung di bagian depan (melengkung ke dalam, pas di papan luar)

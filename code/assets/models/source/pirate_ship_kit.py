@@ -31,7 +31,7 @@ class Pirate(Model):
             a = math.radians(90 - g * 47); d = lambda r_, q: (r_ * math.cos(a) - q * math.sin(a), r_ * math.sin(a) + q * math.cos(a)); part = lambda x0, x1, w0, w1, m: quad(d(x0, -w0), d(x1, -w1), d(x1, w1), d(x0, w0), o, m)
             part(-.94, .86, .20, .135, 5); part(.86, 1.10, .22, .22, 1); part(-1.08, -.94, .26, .26, 1); part(-1.28, -1.08, .09, .09, 1)
     # ---- lambung
-    def port(s, k, c, t, y, z=1.): s.ports = (*s.ports, (t, y, z)); Model.port(s, k, c, t, y, z)
+    def port(s, k, c, t, y, z=1.): s.ports = (*s.ports, (t, s.D + (y - s.D) * s.k['g'], z * s.k['g'])); Model.port(s, k, c, t, y, z)
     def paintband(s, k, t0=.012, t1=.985):   # pita kayu merah di antara dua lis; terputus di lubang meriam. Dipanggil setelah semua port()
         d0, d1 = s.rail + .5, s.rail + .5 + .30 * s.D - dict(M=.4, G=.55).get(s.key, 0); hits = [(t - (1.05 * z + .26) / s.L, t + (1.05 * z + .26) / s.L) for t, y, z in s.ports if s.top(t) - d1 < y + 1.05 * z and s.top(t) - d0 > y - 1.05 * z]
         runs = []; a = t0
@@ -46,7 +46,7 @@ class Pirate(Model):
                     for r in range(R): k.face('Gear', [at(p, r / R), at(q, r / R), at(q, (r + 1) / R), at(p, (r + 1) / R)], [k.uv('Gear', s.z(t), .04 + .92 * f, RED) for t, f in ((p, r / R), (q, r / R), (q, (r + 1) / R), (p, (r + 1) / R))], s.N((p + q) / 2, s.b(p, s.top(p) - d0), sd), True)
     # ---- kepala haluan
     def bull(s, k, y, c):   # kepala banteng kayu gelap berpelat besi, menggeram, bercincin hidung (user: tanpa meriam di mulut)
-        m = SK('tmp', 5); o = s.stem(y, -.25 * c); q = lambda x, h, z: o + V((x, h, -z)) * c; shell(m, o, (1.12 * c, 1.12 * c, 1.25 * c), 0, 180, 5, BEAST, 'Gear', 8, 16)
+        c *= s.k['c']; m = SK('tmp', 5); o = s.stem(y, -.25 * c); q = lambda x, h, z: o + V((x, h, -z)) * c; shell(m, o, (1.12 * c, 1.12 * c, 1.25 * c), 0, 180, 5, BEAST, 'Gear', 8, 16)
         loft(m, [(.25, .56, 1.12, .72), (.95, .42, .92, .66), (1.70, .16, .72, .54), (2.10, .06, .90, .56), (2.50, .00, .80, .42)], q, BEAST)   # moncong atas melebar di hidung
         loft(m, [(.25, -.92, .92, .34), (1.2, -1.06, .72, .24), (1.95, -1.00, .70, .20), (2.2, -.92, .54, .13)], q, BEAST)   # rahang bawah
         loft(m, [(.3, -.62, .74, .30), (1.75, -.66, .50, .24)], q, VOID, 'Trim')   # rongga mulut

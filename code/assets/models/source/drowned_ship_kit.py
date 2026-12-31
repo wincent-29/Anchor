@@ -29,6 +29,7 @@ class Drown(Model):
         for d in (-1, 1): quad((d * .98, .06), (d * .56, -.20), (d * 1.0, -.44), (d * 1.0, -.44), .60, 1)
         for x, h in ((-.32, .30), (0, .44), (.32, .30)): q(x * .8 - .07, .60, x * .8 + .07, .66 + h, .56, 1, band=CORAL, g='Sea')
     def slime(s, k, y0, amp):   # lumut di garis air, tepi atasnya tidak rata; berhenti di bawah papan bolong
+        y0, amp = y0 * s.k['c'], amp * s.k['c']
         for sd in (-1, 1):
             T = []; ph = k.r.uniform(0, 6)
             for a, b in zip(s.ts, s.ts[1:]):
@@ -47,12 +48,12 @@ class Drown(Model):
                     if c and not (0 <= o_ < len(C) and C[o_]) and 0 <= 2 * i - o_ < len(C) and C[2 * i - o_]:
                         for r in range(3): P = [s.Q(c[0], c[1] + (c[2] - c[1]) * f / 3, sd, o) for f, o in ((r, .17), (r + 1, .17), (r + 1, -.04), (r, -.04))]; k.face('Sea', P, [k.uv('Sea', x, y, MOSS) for x, y in ((0, .1), (0, .9), (1, .9), (1, .1))], V((0, 0, d)))
     def yard(s, t, y, w0, u, yaw=38):   # titik di palang layar persegi, u = -1..1
-        a = math.radians(yaw); e = (w0 * YARD[s.key] / 2 + .9) * u; return V((e * math.cos(a) + .95 * math.sin(a), y + .15, s.z(t) + e * math.sin(a) - .95 * math.cos(a)))
+        a = math.radians(yaw); e = (w0 * YARD[s.key] * s.k['x'] / 2 + .9) * u; return V((e * math.cos(a) + .95 * math.sin(a), s.H(y) + .15, s.z(t) + e * math.sin(a) - .95 * math.cos(a)))
     def strand(s, k, p, l, w, band=None):   # helai rumput laut menggantung bebas
-        p = V(p); n = max(5, min(7, round(l / .9))); ph = k.r.uniform(0, 6); a = k.r.uniform(-.7, .7); d = V((math.cos(a), 0, math.sin(a))); path = [p - UP * l * i / n + d * math.sin(ph + i * 1.25) * .34 * w * min(1, i) for i in range(n + 1)]
+        e = s.k['c'] if hasattr(s, 'k') else 1.; l, w = l * e, w * e; p = V(p); n = max(5, min(7, round(l / .9))); ph = k.r.uniform(0, 6); a = k.r.uniform(-.7, .7); d = V((math.cos(a), 0, math.sin(a))); path = [p - UP * l * i / n + d * math.sin(ph + i * 1.25) * .34 * w * min(1, i) for i in range(n + 1)]
         sweep(k, path, w, .16, k.r.choice((KELP, KELPL)) if band is None else band, 'Sea', ch=.05, side=d, scale=[.7] + [1 - .5 * (i / n) ** 2 + .10 * math.sin(i * 2.4 + ph) for i in range(1, n)] + [.14])
     def drape(s, k, t, sd, b0, w, band=None):   # helai tebal tersampir di pagar lalu menempel di lambung
-        n = 7; ph = k.r.uniform(0, 6); band = k.r.choice((KELP, KELPL)) if band is None else band; R = []; top = 1 + .42 / (s.top(t) - s.keel(t)); L = 0
+        w *= s.k['c']; n = 7; ph = k.r.uniform(0, 6); band = k.r.choice((KELP, KELPL)) if band is None else band; R = []; top = 1 + .42 / (s.top(t) - s.keel(t)); L = 0
         for i in range(n + 1):
             f = i / n; b = top + (b0 - top) * f; h = w / s.L * .5 * (1 - f ** 2.6 * .9); c = t + math.sin(ph + f * 4.5) * .20 * w / s.L * min(1, f * 3); q = lambda x, o: s.Q(c + h * x, b, sd, o); R.append(([q(-1, s.EDGE), q(-.86, .44), q(0, .56), q(.86, .44), q(1, s.EDGE)], (1 - f) * 0 + f * (s.top(t) - s.keel(t)) * (top - b0)))
         n_ = s.N(t, .8, sd); D = [V((0, 0, -1)), n_, n_, V((0, 0, 1))]; vv = (0, .12, .5, .88, 1)
@@ -65,7 +66,7 @@ class Drown(Model):
     def barnacle(s, k, p, n, r):
         h = r * k.r.uniform(.85, 1.2); p, n = V(p) - n * .22, V(n); H = h + .22; cyl(k, p, p + n * H, [(r, 0), (r * .56, 1), (r * .36, 1)], BARN, 'Trim', 6, False); cyl(k, p + n * (H - .02 - h * .45), p + n * H, [(r * .36, 1), (0, 0)], VOID, 'Trim', 6, False)
     def cluster(s, k, t, b, sd, n, sx, sy, r):
-        put = []
+        sx, sy, r = [q * s.k['c'] for q in (sx, sy, r)]; put = []
         for d in sorted(k.r.random() ** .5 for _ in range(n * 30)):
             if len(put) >= n: break
             a = k.r.uniform(0, 6.283); x, y = d * math.cos(a) * sx, d * math.sin(a) * sy; q = r * (1.1 - .75 * d) * k.r.uniform(.75, 1.15)
@@ -88,7 +89,7 @@ class Drown(Model):
         for i in range(0, n + 1, 2 if n < 7 else 3): q = P(i / n, 1); cyl(k, q - UP * .5, q + UP * .5, [(0, 0), (.24, 0), (.46, .3), (.46, .7), (.24, 1), (0, 1)], CORALL, 'Sea', 8)
     # ---- d3: sirip
     def fan(s, k, rg, o, a0, a1, ls, belly):   # layar sirip: jari-jari menjari dari pangkal tiang; sudut dihitung dari tegak ke belakang
-        o = V(o); n = len(ls) - 1; per = 4; nx, ny = n * per, 9
+        ls = [s.H(l) for l in ls]; belly *= s.k['c']; o = V(o); n = len(ls) - 1; per = 4; nx, ny = n * per, 9
         def F(i, j):
             u = i / nx; g = min(int(u * n), n - 1); f = u * n - g; a = math.radians(a0 + (a1 - a0) * u); L = (ls[g] + (ls[g + 1] - ls[g]) * f) * (1 - .22 * math.sin(math.pi * f) ** .8 * clamp(j / ny * 2 - .6)); v = .07 + .93 * j / ny
             return o + V((belly * math.sin(math.pi * u) * math.sin(math.pi * min(1, v * .85)), math.cos(a) * L * v, math.sin(a) * L * v))
@@ -96,16 +97,19 @@ class Drown(Model):
         for g in range(n + 1):
             P = [V(F(g * per, j)) for j in range(0, ny + 1, 3)]; P.append(P[-1] + (P[-1] - P[-2]).normalized() * ls[g] * .07); sweep(rg, P, .62, .62, FRAME2, ch=.14, scale=[1, .92, .8, .62, .22])
     def crest(s, k, T, H):   # sirip punggung di atas pagar buritan, dua sisi
+        H = [h * s.k['c'] for h in H]
         for sd in (-1, 1):
             R = [V(s.C(t, 1, sd)) + V((-sd * .2, .1, 0)) for t in T]; E = [r + V((sd * h * .16, h, h * .55)) for r, h in zip(R, H)]
             for r, e in zip(R, E): sweep(k, [r - UP * .1, r.lerp(e, .55), r + (e - r) * 1.14], .46, .46, ABYSSL, 'Sea', ch=.1, scale=[1, .75, .15])
             for i in range(len(T) - 1): m = (E[i] + E[i + 1]) * .5 * .66 + (R[i] + R[i + 1]) * .5 * .34; web(k, R[i] + UP * .1, [E[i], m, R[i + 1] + UP * .1], ABYSS); web(k, m, [E[i + 1], R[i + 1] + UP * .1], ABYSS)
     def dots(s, k, T, b, r0, r1):   # gurat sisi: titik cahaya redup mengecil ke belakang
+        r0, r1 = r0 * s.k['c'], r1 * s.k['c']
         for sd in (-1, 1):
             for i, t in enumerate(T):
                 r = r0 + (r1 - r0) * i / (len(T) - 1); q = s.Q(t, b(i), sd); n = s.N(t, b(i), sd); cyl(k, q - n * .1, q + n * .34, [(r * 1.55, 0), (r * 1.35, 1), (r * .95, 1), (r * .95, .4)], ABYSS, 'Sea', 8); cyl(k, q, q + n * .30, [(r * .97, .5), (r * .6, 1), (0, 1)], 0, 'Core', 8)
     # ---- d3: kepala ikan laut dalam. Separuh belakangnya terbenam di haluan
     def angler(s, k, y, c):
+        c *= s.k['c']
         tmp = SK('tmp', 5); o = s.stem(y, -.35 * c)
         up, dn = (1.12 * c, 1.05 * c, 1.5 * c), (1.14 * c, .80 * c, 1.56 * c); od = o + V((0, -.40 * c, -.10 * c)); g = shell(tmp, o, up, 0, 92, 14, ABYSS, 'Sea'); j = shell(tmp, od, dn, 97, 180, -12, ABYSS, 'Sea', nt=5); e = .84
         gi = shell(tmp, o, tuple(r * e for r in up), 40, 92, 14, VOID, 'Trim', 3, 20, -1); ji = shell(tmp, od, tuple(r * e for r in dn), 97, 150, -12, VOID, 'Trim', 3, 20, -1); shell(tmp, o + V((0, -.12 * c, .35 * c)), (.80 * c, .60 * c, .95 * c), 0, 180, 0, VOID, 'Trim', 5, 12)
@@ -126,7 +130,7 @@ class Drown(Model):
         q = P[-1] - UP * .42 * c; cyl(k, q + UP * .40 * c, q - UP * .50 * c, [(0, 0), (.20 * c, .12), (.36 * c, .5), (.25 * c, .78), (0, 1)], 0, 'Glow', 10); cyl(k, q + UP * .16 * c, q + UP * .50 * c, [(0, 0), (.33 * c, 0), (.25 * c, .55), (.10 * c, 1), (0, 1)], ABYSS, 'Sea', 10); s.slots['Lantern'].append(tuple(q))
     # ---- d4
     def saw(s, k, y, l, c):   # tanduk hiu gergaji menancap di linggi, dijepit capit kepiting (seperti pedang Tide Warden)
-        a = s.stem(y, -2.2); d = V((0, .13, -1)).normalized(); u = V((0, 1, .13)).normalized(); q = lambda f, h=0, x=0: a + d * f + u * h + X * x; w = lambda f: 1 - .42 * f / l
+        l, c = l * s.k['z'], c * s.k['c']; a = s.stem(y, -2.2); d = V((0, .13, -1)).normalized(); u = V((0, 1, .13)).normalized(); q = lambda f, h=0, x=0: a + d * f + u * h + X * x; w = lambda f: 1 - .42 * f / l
         sweep(k, [q(0), q(l * .5), q(l * .95), q(l)], 1.05 * c, 2.5 * c, BARN, 'Trim', ch=.34 * c, side=X, scale=[1, w(l * .5), w(l * .95), .34]); sweep(k, [q(3.2), q(l * .88)], 1.36 * c, .34 * c, FRAME, side=X, scale=[1, w(l * .88)], ch=.05)
         for i in range(9):
             f = 4.6 + (l - 6.) * i / 8; h = 1.25 * c * w(f)
@@ -136,6 +140,7 @@ class Drown(Model):
             P = [q(1.2, g * 1.0 * c), q(2.6, g * 2.1 * c), q(4.2, g * 2.9 * c), q(5.9, g * 2.95 * c), q(7.4, g * 2.3 * c), q(8.5, g * 1.5 * c)]; sweep(k, P, 1.9 * c, 1.5 * c, SHELL, 'Sea', ch=.3 * c, side=X, scale=[1, 1.02, .92, .74, .48, .12])
             for i, h in ((1, .9), (2, 1.3), (3, 1.0)): p = P[i] + u * g * .35 * c; spike(k, p, p + u * g * (h + .4) * c - d * .35 * c, .34 * c, CORALL)
     def plates(s, k, sd, T, b0, c):   # lempeng cangkang kepiting menindih di bahu haluan, berduri
+        c *= s.k['c']
         m = 9; n = 5
         for i, (t0, t1) in enumerate(zip(T, T[1:])):
             o = 1.0 - .07 * i; lo = b0 + .055 * i; dt = t1 - t0; E = 1.22 if i < len(T) - 2 else 1.1
@@ -149,6 +154,6 @@ class Drown(Model):
             sweep(k, [at(1, b / m, 1) for b in range(m + 1)], .62, .72, CORALL, 'Sea', ch=.12, side=nn)
             for v, l in ((.24, 2.5), (.52, 3.6), (.80, 3.0)): p = at(.62, v, 1); e = s.N(t0 + dt * .7, lo + (1 - lo) * v, sd); spike(k, p - e * .4, p + e * l * c + V((0, .9, 1.0)) * c, .72 * c, CORALL, n=6)
     def gallows(s, k, h, c):   # tiang patah berpalang miring dengan satu lentera besar
-        z = s.z(.85); a, b = V((-3.5, h - 1.4, z - 1.2)), V((7.6, h + 1.2, z + 5.)); cyl(k, a, b, [(0, 0), (.34, 0), (.5, .3), (.40, 1), (0, 1)], FRAME2, n=8); o = a.lerp(b, .93); rope(k, [o, o - UP * (2.4 * c - .2 - .85 * c + 1.0)], .15, 5); rope(k, [a.lerp(b, .62), (0, s.mh[.85] - .8, z)], .1, 4)
+        h, c = s.H(h), c * s.k['c']; z = s.z(.85); a, b = V((-3.5, h - 1.4, z - 1.2)), V((7.6, h + 1.2, z + 5.)); cyl(k, a, b, [(0, 0), (.34, 0), (.5, .3), (.40, 1), (0, 1)], FRAME2, n=8); o = a.lerp(b, .93); rope(k, [o, o - UP * (2.4 * c - .2 - .85 * c + 1.0)], .15, 5); rope(k, [a.lerp(b, .62), (0, s.mh[.85] - .8, z)], .1, 4)
         for q in (-.35, .35): p = V((0, h - .55 + q, z)); beam(k, p - V((1.1, .26, .62)), p + V((1.1, .26, .62)), 1.5, .24, ROPE, 'Trim')
         s.lamp(k, o - UP * (2.4 * c), c)

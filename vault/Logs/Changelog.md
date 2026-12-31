@@ -8,6 +8,7 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 ## 2026-12-31 — Livery (Cat, Motif, Ornamen Lambung): Aturan + Sketsa 3 Tingkat Bridging
 - **Tipe:** vault + sketsa 3D (baru: `Ref_Ship_Livery.md`, `LiveryBridging_{1,2}_*.jpg`, `source/ship_livery{,_tex,_sheet}.py`; diubah: `Ship_and_Fortress.md` 1.4, `Ship_Components_and_Tools.md` 5.2).
 - **Permintaan user:** lambung terlalu polos. Livery murni tampilan, didapat dengan mengoleksi satu set (Helm, Sail, Figurehead, Cannon; Hull tidak termasuk), mulai dari Bridging.
+- **Rev 2:** rev 1 terlalu mewah menurut user; disederhanakan jadi sabuk besi / satu pita krem / navy di lambung atas, masing-masing maksimal satu lis.
 - **Isi:** Ironbound, Naval Brass, Gilded di kapal awal & Wavebreaker, dirender di atas model kapal & komponen yang asli. 0 permukaan bertumpuk.
 - **Belum:** penilaian user, model ekspor, pemasangan di game, kode koleksi set.
 

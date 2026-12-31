@@ -56,6 +56,7 @@
 - **Set Bridging cukup 3 komponen** (Sail, Cannon, Helm), karena tidak punya Figurehead *(AI)*.
 - *(AI)* Syaratnya **dimiliki**, tidak harus terpasang; Cannon cukup satu pembelian. Sekali terbuka = permanen, bisa dipakai di semua Hull dan dicampur dengan set lain.
 - *(AI)* Toko menampilkan kemajuan set (`3 / 4`) beserta pratinjau Livery-nya, dan saat lengkap muncul `Livery Unlocked`.
+- **Livery Bridging sengaja sederhana (user 2026-12-31)**; kemewahan (cat penuh, ukiran, emas) disimpan untuk set tematik.
 - Tampilan & cara membuat: [[Ref_Ship_Livery]].
 
 ## 2. Sistem Repair Kapal (Bagian Hull Dinamis & 5 Tingkat Lubang Air)

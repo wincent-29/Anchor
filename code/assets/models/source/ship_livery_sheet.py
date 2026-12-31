@@ -3,9 +3,9 @@ import sys, os
 from PIL import Image, ImageDraw, ImageFont
 SRC, OUT = sys.argv[1:3]; F = lambda n, b=0: ImageFont.truetype('C:/Windows/Fonts/' + ('segoeuib.ttf' if b else 'segoeui.ttf'), n)
 COL = [('starter', 'SEKARANG', 'Kayu polos', (104, 112, 122), 'Lambung bawaan, tanpa Livery.'),
-       ('ironbound', 'BRIDGING I', 'Ironbound', (92, 108, 122), 'Kayu tua, satu pita cat biru abu, sabuk & siku besi berpaku.'),
-       ('navalbrass', 'BRIDGING II', 'Naval Brass', (156, 110, 48), 'Cat arang, pita krem berjendela meriam, lis & siku kuningan.'),
-       ('gilded', 'BRIDGING III', 'Gilded', (184, 138, 44), 'Cat navy, lis emas ganda, ukiran sulur emas di haluan & buritan.')]
+       ('ironbound', 'BRIDGING I', 'Ironbound', (92, 108, 122), 'Kayu diminyaki, tiga sabuk besi per sisi. Tanpa cat.'),
+       ('navalbrass', 'BRIDGING II', 'Naval Brass', (156, 110, 48), 'Satu pita cat krem kusam + satu lis perunggu tipis.'),
+       ('gilded', 'BRIDGING III', 'Gilded', (184, 138, 44), 'Navy kusam di lambung atas + satu lis emas redup.')]
 W, G, M = 760, 18, 40
 def sheet(ship, title, fn):
     rows = [('hero', int(W * 1000 / 1200), 'Utuh, dengan Sail, Cannon, & Helm setingkat'), ('side', int(W * (620 if ship == 'W' else 520) / 1600), 'Samping'), ('bow', int(W * 800 / 1200), 'Haluan'), ('stern', int(W * 800 / 1200), 'Buritan')]
@@ -18,4 +18,4 @@ def sheet(ship, title, fn):
             if i == 0: d.text((x, y + h + 5), lab, font=F(23), fill=(230, 200, 120))
             y += h + 44
     im.save(f'{OUT}/{fn}', quality=88)
-sheet('S', 'Livery Bridging · Kapal awal', 'LiveryBridging_1_KapalAwal.jpg'); sheet('W', 'Livery Bridging · Wavebreaker', 'LiveryBridging_2_Wavebreaker.jpg')
+sheet('S', 'Livery Bridging rev 2 · Kapal awal', 'LiveryBridging_1_KapalAwal.jpg'); sheet('W', 'Livery Bridging rev 2 · Wavebreaker', 'LiveryBridging_2_Wavebreaker.jpg')

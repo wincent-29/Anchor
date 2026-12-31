@@ -89,6 +89,7 @@
 | Fantasi | Stormcaller, Moontide | + aura penuh: kilat atau bintang, cahaya di sekitar |
 
 - **Harga *(AI)*:** Tingkat I / II / III / Fantasi = hasil Pearl ±1 / 2 / 3 / 4 sesi per komponen. 32 komponen Pirate = ±60 sesi (±47 jam dengan timer rata-rata Easy–Hard), 8 Fantasi = ±32 sesi. Cannon dijual sepasang.
+- **Cannon wajib punya VFX tembakan sendiri (user 2026-12-31):** tiap set punya (1) semburan moncong, (2) jejak peluru, dan (3) bentuk peluru yang menarik & cocok dengan temanya. Meriam belum dianggap selesai tanpa ini, **termasuk Marlin** yang modelnya sudah terpasang. Hanya tampilan: ukuran kena, lintasan, & kecepatan peluru tetap sama untuk semua set. Sketsa: [[Ref_Cannon_VFX]].
 - **Aura di game *(AI)*:** `ParticleEmitter` + `PointLight` redup, dimatikan dari jauh supaya ringan di HP.
 - **Helm:** arah yang disukai user (satu ciri khas per roda) dilanjutkan; empat bentuk rev 1 dipakai di Ironshell, Ramhorn, Sea Eagle, & Stormcaller.
 - **Sketsa terkunci, wajib dipakai saat modelling:** [[Ref_Ship_Sets]] (enam sudut, ukuran, & warna tiap komponen, plus file Blender-nya). Angka bonus & harga masih usulan. **Belum dicek:** Figurehead di bawah tiang haluan Wavebreaker.

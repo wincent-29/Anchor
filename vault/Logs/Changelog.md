@@ -11,7 +11,8 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Isi:** Marlin Sail (ukuran sendiri per kapal + side sail), Cannon (ukuran & titik mulut = `StarterCannon`), Wheel, Figurehead (sulur sendiri per lambung), mengikuti sketsa terkunci. 14.810 tris untuk semua varian. Coba: `F2` → `SHIP` → `Marlin Set` / `Starter Set`; set ikut pindah saat ganti kapal. Hanya tampilan, tanpa bonus stat.
 - **Beda dari sketsa:** sirip punggung Figurehead ±0,5 stud lebih rendah (kalau tidak, menembus tiang haluan Wavebreaker); tali & ikatan layar ditambah; kemudi diberi penyangga poros. Warna tekstur dikoreksi untuk cahaya game (`GAME` di `ship_sets_tex.py`).
 - **Teruji di Play (PC, 1 pemain):** kedua kapal, ganti kapal sambil memakai set, tembak meriam, ganti set saat duduk di meriam, kembali ke Starter.
-- **Belum:** penilaian user, HP, 2+ pemain, Shop Lobby, 9 set lain.
+- **Tambahan user (sama hari):** tiap meriam wajib punya VFX tembakan, jejak, & bentuk peluru. Sketsa 10 set dibuat ([[Ref_Cannon_VFX]]), belum dipasang.
+- **Belum:** penilaian user, HP, 2+ pemain, Shop Lobby, 9 set lain, VFX meriam.
 
 ## 2026-12-31 — Kapal Musuh d2–d4 Lebih Besar & Jauh Lebih Lebar
 - **Tipe:** aset + Config (diubah: `source/skeleton_ship_{shape,kit}`, `{skeleton,drowned,pirate}_ship`, `harbor_kit`, 9 model d2–d4, `EnemiesConfig`, `HullConfig.AiVisual`, `WorldConfig.Showcase.Ships`, `IslandQuests/PinewatchFort`).

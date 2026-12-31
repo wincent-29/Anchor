@@ -26,17 +26,17 @@
 - **Arsitektur Modular Hull (Acuan Tier 1):**
   - **Bentuk `StarterShip`:** lambung kayu gemuk membulat, panjang ±3× lebar; haluan lancip lebih tinggi dari tengah, buritan rata berbentuk U. Pagar tebal yang merendah di tengah, dek satu lantai tanpa kabin, satu tiang bulat di tengah. Dua bukaan meriam (satu per sisi, **sejajar kiri-kanan**, keputusan user 2026-12-14; letak di `Config.Ships`), 1 barrel di starboard dekat haluan (keputusan user 2026-12-14), kemudi dekat buritan, tangga tali di starboard, daun kemudi berengsel besi, papan nama & lentera di buritan. Kayu hangat berserat PBR, besi aus, tali.
   - **Dek Datar (*Flat-Deck*):** Diutamakan untuk Hull awal agar pergerakan karakter di kapal bergerak tetap lancar dan intuitif di mobile.
-  - **Titik Pasang Modular:** Setiap Hull menyediakan slot `Attachment` untuk **Helm** (buritan), **Sail** (tiang utama), **Figurehead** (ujung haluan / *bow*), **Cannon** (bukaan pagar lambung port/starboard), dan **Universal Barrel** (di dek), ditambah tangga tali (*rope ladder*) di sisi lambung untuk naik dari air.
+  - **Titik Pasang Modular:** Setiap Hull menyediakan slot `Attachment` untuk **Helm** (buritan), **Sail** (tiang utama), **Figurehead** (ujung haluan / *bow*), **Cannon** (bukaan pagar lambung port/starboard), dan **Universal Barrel** (di dek), ditambah tangga tali (*rope ladder*) di sisi lambung untuk naik dari air. **Tangga tali tidak dipanjat: tekan `E` dan pemain langsung berdiri di dek** (keputusan user 2026-12-31, berlaku untuk semua kapal yang bisa dinaiki).
 - **Transmog System:** Pemain bisa memakai stat dari Komponen A tetapi menampilkan visual dari skin Komponen B/C yang sudah dimiliki (mencegah tampilan kapal "berantakan" akibat build meta).
 - **Ship Nameplate:** Ditempatkan di papan buritan (*stern*) kapal agar pemain bisa menamai kapalnya sendiri untuk imersi/RP. **WAJIB** difilter menggunakan `TextService:FilterStringAsync` di server sebelum disimpan atau ditampilkan ke pemain lain (`AGENTS.md`).
 
 ### 1.1 Kapal Kedua: Wavebreaker Berkabin (sketsa menunggu persetujuan user 2026-12-31)
-- **Tanpa dek bawah (keputusan user 2026-12-31).** Sebagai gantinya ada **kabin kecil di buritan dengan tangga di luar**, kemudi di atapnya. 4 meriam, 1 tiang, **3 pemain**, tanpa bonus kru AI.
-- *(AI)* Lambung 47 × 17, geladak tengah datar, kabin 8,8 × 10 (tinggi dalam 7) berpintu tanpa daun, tangga di sisi kiri, 2 barrel di dalam kabin. Lorong kanan kabin tembus ke buritan supaya tidak ada tempat buntu.
+- **Tanpa dek bawah (keputusan user 2026-12-31).** Sebagai gantinya ada **kabin di buritan dengan tangga di luar**, kemudi di atapnya. Kabin **selebar lambung sampai ujung buritan, tanpa ruang di luarnya** (user, rev 2). 4 meriam, 1 tiang, **3 pemain**, tanpa bonus kru AI.
+- Lambung **50 × 21** *(angka AI; user: lebih lebar, sedikit lebih panjang dari rev 1 47 × 17)*. *(AI)* Geladak depan kabin datar, ruang dalam kabin ±18 × 12 × 7 berpintu tanpa daun, tangga di depan kabin sisi kiri, 2 barrel di dalam kabin.
 - Sketsa: `sketches/WavebreakerCabin_1_Kapal.png` & `_2_KabinSideSail.png`; ukuran: `source/wavebreaker_cabin_shape.py`.
 
 ### 1.2 Side Sail (keputusan user 2026-12-31, Planned)
-- Versi lengkap dari layar: selain layar utama, tiang itu punya **layar samping** (memanjang di belakang tiang). Ada atau tidaknya ditentukan oleh Hull, per tiang *(AI)*.
+- Versi lengkap dari layar: selain layar utama, tiang itu punya **side sail**: layar segitiga di **depan** tiang yang **menyatu dengan haluan** (terikat di tiang haluan; user, rev 2). Ada atau tidaknya ditentukan oleh Hull, per tiang *(AI)*.
 - **Tanpa slot sendiri.** Tampilan & kustomisasinya selalu mengikuti Sail yang terpasang di tiang itu (termasuk Transmog *(AI)*).
 - **Bonus +0,5 dari stat Sail yang terpasang**, jadi tiang bersamping = stat Sail × 1,5. Yang dikali hanya stat dari Sail, bukan kecepatan dasar kapal *(AI)*. Kapal bertiang banyak: kalikan tiap tiang dulu, baru dirata-rata *(AI)*.
 - **Belum terasa sekarang:** `StarterSail` belum punya angka stat dan kode belum membaca stat Sail. Angkanya perlu diisi sebelum bonus ini ada artinya.

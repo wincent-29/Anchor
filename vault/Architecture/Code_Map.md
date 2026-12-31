@@ -119,6 +119,7 @@
 | Pintu air & danau surut bertahap | `Server/World/Floodgates.install(ctx, hooks)` → `OpenGate / OpenSluice / IsDeep` (dipanggil quest), angka di `FloodgatesConfig`; mesh `Floodgate*`/`Sluice*` ikut turun, roda `Wheel*` berputar |
 | Aliran air buatan (air terjun, sungai, tumpahan pintu, terowongan) yang menyala & kering menurut sumbernya | `Server/World/WaterFlow`; teksturnya digeser `Client/WaterScroll` (Tag `WaterScroll`, Attribute `Scroll`) |
 | Danau / kolam di darat yang bisa direnangi di permukaan & boleh surut | Part datar ber-Tag `WaterPool` di Model pulau → `GameShared/WaterPools` (renang, kamera); angka `WaveConfig.Pool` |
+| Tangga tali kapal (`E` = langsung ke dek) | TrussPart bernama `Ladder` di Model kapal; `World/ShipLadders.wire(model)` sudah dipanggil `ShipService` untuk semua kapal yang diluncurkan. Angka: `ShipsConfig.Boarding` |
 | Ruang kering di lambung kapal yang lantainya di bawah garis air (palka / bilge) | Part kotak tak terlihat ber-Tag `ShipHold` di Model kapal + Part gelap ber-Tag `HoldGloom` sedikit di atas air → `GameShared/ShipHolds` (renang, di atas kapal), `HoldController` (kamera, laut) |
 | Musuh misi lebih tebal & bernama sendiri | Config quest `Minibosses = { E14 = { HealthScale, DisplayName } }` (`QuestContext`) |
 | Lift katrol (papan + pemberat, menunggu bila ada orang di bawahnya) | `Server/World/CargoLifts.install(ctx, sideName, side)` → fungsi `start()`; angka di `FloodgatesConfig.Lift`, balok `LiftCar`/`LiftWeight`, titik `<Sisi>LiftTop/Bottom` |

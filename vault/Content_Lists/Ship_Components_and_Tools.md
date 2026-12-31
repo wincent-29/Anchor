@@ -19,16 +19,16 @@
 | ID | Nama Helm | Fase Tema | Passive Buff Kapal (Base Stat) | Harga / Sumber | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `StarterHelm` *(AI)* | Starter Helm | Pirate | — (roda kayu polos) | Starter | `[x] Terpasang` |
-| `MarlinWheel` *(AI)* | Marlin Wheel | Pirate | Damage kandas −25% *(AI)* | Tingkat I | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `IronshellWheel` *(AI)* | Ironshell Wheel | Pirate | Damage kebocoran −15% *(AI)* | Tingkat I | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `RamhornWheel` *(AI)* | Ramhorn Wheel | Pirate | Damage tabrakan −25% *(AI)* | Tingkat I | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `ReefsharkWheel` *(AI)* | Reefshark Wheel | Pirate | Tabrakanmu +30% damage *(AI)* | Tingkat II | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `SeaEagleWheel` *(AI)* | Sea Eagle Wheel | Pirate | Zona Perfect +20% *(AI)* | Tingkat II | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `LionheartWheel` *(AI)* | Lionheart Wheel | Pirate | HP kapal +10% *(AI)* | Tingkat II | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `LanternMaidenWheel` *(AI)* | Lantern Maiden Wheel | Pirate | Menambal 25% lebih cepat *(AI)* | Tingkat III | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `EmberBullWheel` *(AI)* | Ember Bull Wheel | Pirate | HP kapal +12%, Damage tabrakan −20% *(AI)* | Tingkat III | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `StormcallerWheel` *(AI)* | Stormcaller Wheel | Fantasy | HP kapal langsung mulai pulih setelah ditambal *(AI)* | Fantasi, `UnlockedLateGame` | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `MoontideWheel` *(AI)* | Moontide Wheel | Fantasy | Damage kebocoran −30%, HP kapal +10% *(AI)* | Fantasi, `UnlockedLateGame` | `[ ] Draft` (sketsa rev 2 menunggu user) |
+| `MarlinWheel` *(AI)* | Marlin Wheel | Pirate | Damage kandas −25% *(AI)* | Tingkat I | `[ ] Model` (sketsa disetujui) |
+| `IronshellWheel` *(AI)* | Ironshell Wheel | Pirate | Damage kebocoran −15% *(AI)* | Tingkat I | `[ ] Model` (sketsa disetujui) |
+| `RamhornWheel` *(AI)* | Ramhorn Wheel | Pirate | Damage tabrakan −25% *(AI)* | Tingkat I | `[ ] Model` (sketsa disetujui) |
+| `ReefsharkWheel` *(AI)* | Reefshark Wheel | Pirate | Tabrakanmu +30% damage *(AI)* | Tingkat II | `[ ] Model` (sketsa disetujui) |
+| `SeaEagleWheel` *(AI)* | Sea Eagle Wheel | Pirate | Zona Perfect +20% *(AI)* | Tingkat II | `[ ] Model` (sketsa disetujui) |
+| `LionheartWheel` *(AI)* | Lionheart Wheel | Pirate | HP kapal +10% *(AI)* | Tingkat II | `[ ] Model` (sketsa disetujui) |
+| `LanternMaidenWheel` *(AI)* | Lantern Maiden Wheel | Pirate | Menambal 25% lebih cepat *(AI)* | Tingkat III | `[ ] Model` (sketsa disetujui) |
+| `EmberBullWheel` *(AI)* | Ember Bull Wheel | Pirate | HP kapal +12%, Damage tabrakan −20% *(AI)* | Tingkat III | `[ ] Model` (sketsa disetujui) |
+| `StormcallerWheel` *(AI)* | Stormcaller Wheel | Fantasy | HP kapal langsung mulai pulih setelah ditambal *(AI)* | Fantasi, `UnlockedLateGame` | `[ ] Model` (sketsa disetujui) |
+| `MoontideWheel` *(AI)* | Moontide Wheel | Fantasy | Damage kebocoran −30%, HP kapal +10% *(AI)* | Fantasi, `UnlockedLateGame` | `[ ] Model` (sketsa disetujui) |
 
 ## 3. Sail (Kecepatan & Mobilitas Kapal)
 > **Side sail** bukan baris di sini: ia mengikuti Sail di tiangnya dan menambah 0,5 dari stat-nya ([[Ship_and_Fortress]] 1.2).
@@ -36,47 +36,47 @@
 | ID | Nama Sail | Fase Tema | Dibanding Starter Sail di kapal awal | Angka di Config (`PlayerShip.Sails`) | Harga / Sumber | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `StarterSail` *(AI)* | Starter Sail | Pirate | — | +12 kn, +2 akselerasi *(AI)* | Starter | `[x] Terpasang` |
-| `MarlinSail` *(AI)* | Marlin Sail | Pirate | Laju +8% | +17 kn, +2 akselerasi | Tingkat I | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `IronshellSail` *(AI)* | Ironshell Sail | Pirate | Belok +12% | +12 kn, +2 akselerasi | Tingkat I | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `RamhornSail` *(AI)* | Ramhorn Sail | Pirate | Akselerasi +20% | +12 kn, +4 akselerasi | Tingkat I | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `ReefsharkSail` *(AI)* | Reefshark Sail | Pirate | Laju +10%, Akselerasi +15% | +18 kn, +3,5 akselerasi | Tingkat II | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `SeaEagleSail` *(AI)* | Sea Eagle Sail | Pirate | Belok +18%, Laju +5% | +15 kn, +2 akselerasi | Tingkat II | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `LionheartSail` *(AI)* | Lionheart Sail | Pirate | Laju +7%, Belok +10% | +16 kn, +2 akselerasi | Tingkat II | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `LanternMaidenSail` *(AI)* | Lantern Maiden Sail | Pirate | Laju +10%, Belok +12% | +18 kn, +2 akselerasi | Tingkat III | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `EmberBullSail` *(AI)* | Ember Bull Sail | Pirate | Laju +15%, Belok −5% | +21 kn, +2 akselerasi | Tingkat III | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `StormcallerSail` *(AI)* | Stormcaller Sail | Fantasy | Laju +14%, belok +10%, Perfect: melesat 5 detik | +20 kn, +2 akselerasi | Fantasi, `UnlockedLateGame` | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `MoontideSail` *(AI)* | Moontide Sail | Fantasy | Laju +10%, belok +20%, Akselerasi +25% | +18 kn, +4,5 akselerasi | Fantasi, `UnlockedLateGame` | `[ ] Draft` (sketsa rev 2 menunggu user) |
+| `MarlinSail` *(AI)* | Marlin Sail | Pirate | Laju +8% | +17 kn, +2 akselerasi | Tingkat I | `[ ] Model` (sketsa disetujui) |
+| `IronshellSail` *(AI)* | Ironshell Sail | Pirate | Belok +12% | +12 kn, +2 akselerasi | Tingkat I | `[ ] Model` (sketsa disetujui) |
+| `RamhornSail` *(AI)* | Ramhorn Sail | Pirate | Akselerasi +20% | +12 kn, +4 akselerasi | Tingkat I | `[ ] Model` (sketsa disetujui) |
+| `ReefsharkSail` *(AI)* | Reefshark Sail | Pirate | Laju +10%, Akselerasi +15% | +18 kn, +3,5 akselerasi | Tingkat II | `[ ] Model` (sketsa disetujui) |
+| `SeaEagleSail` *(AI)* | Sea Eagle Sail | Pirate | Belok +18%, Laju +5% | +15 kn, +2 akselerasi | Tingkat II | `[ ] Model` (sketsa disetujui) |
+| `LionheartSail` *(AI)* | Lionheart Sail | Pirate | Laju +7%, Belok +10% | +16 kn, +2 akselerasi | Tingkat II | `[ ] Model` (sketsa disetujui) |
+| `LanternMaidenSail` *(AI)* | Lantern Maiden Sail | Pirate | Laju +10%, Belok +12% | +18 kn, +2 akselerasi | Tingkat III | `[ ] Model` (sketsa disetujui) |
+| `EmberBullSail` *(AI)* | Ember Bull Sail | Pirate | Laju +15%, Belok −5% | +21 kn, +2 akselerasi | Tingkat III | `[ ] Model` (sketsa disetujui) |
+| `StormcallerSail` *(AI)* | Stormcaller Sail | Fantasy | Laju +14%, belok +10%, Perfect: melesat 5 detik | +20 kn, +2 akselerasi | Fantasi, `UnlockedLateGame` | `[ ] Model` (sketsa disetujui) |
+| `MoontideSail` *(AI)* | Moontide Sail | Fantasy | Laju +10%, belok +20%, Akselerasi +25% | +18 kn, +4,5 akselerasi | Fantasi, `UnlockedLateGame` | `[ ] Model` (sketsa disetujui) |
 
 ## 4. Cannon (Daya Hancur Kapal)
 | ID | Nama Cannon | Fase Tema | Base Damage | Reload / Cooldown | Efek Khusus | Harga / Sumber | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `StarterCannon` *(AI)* | Starter Cannon | Pirate | 60 *(AI)* | 3 dtk *(AI)* | — | Starter | `[x] Terpasang` (rev 2, 2026-12-31) |
-| `MarlinCannon` *(AI)* | Marlin Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Isi ulang 8% lebih cepat | Tingkat I | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `IronshellCannon` *(AI)* | Ironshell Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +8% | Tingkat I | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `RamhornCannon` *(AI)* | Ramhorn Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +14%, Jarak −10% | Tingkat I | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `ReefsharkCannon` *(AI)* | Reefshark Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +15% | Tingkat II | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `SeaEagleCannon` *(AI)* | Sea Eagle Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Jarak +25%, Damage +5% | Tingkat II | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `LionheartCannon` *(AI)* | Lionheart Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +10%, Isi ulang 6% lebih cepat | Tingkat II | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `LanternMaidenCannon` *(AI)* | Lantern Maiden Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +12%, Zona Perfect +20% | Tingkat III | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `EmberBullCannon` *(AI)* | Ember Bull Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +28%, Isi ulang 8% lebih lama | Tingkat III | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `StormcallerCannon` *(AI)* | Stormcaller Cannon | Fantasy | 60 × bonus | 3 dtk × bonus | Damage +20%, Petir ke kapal kedua | Fantasi, `UnlockedLateGame` | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `MoontideCannon` *(AI)* | Moontide Cannon | Fantasy | 60 × bonus | 3 dtk × bonus | Damage +18%, Isi ulang 15% lebih cepat | Fantasi, `UnlockedLateGame` | `[ ] Draft` (sketsa rev 2 menunggu user) |
+| `MarlinCannon` *(AI)* | Marlin Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Isi ulang 8% lebih cepat | Tingkat I | `[ ] Model` (sketsa disetujui) |
+| `IronshellCannon` *(AI)* | Ironshell Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +8% | Tingkat I | `[ ] Model` (sketsa disetujui) |
+| `RamhornCannon` *(AI)* | Ramhorn Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +14%, Jarak −10% | Tingkat I | `[ ] Model` (sketsa disetujui) |
+| `ReefsharkCannon` *(AI)* | Reefshark Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +15% | Tingkat II | `[ ] Model` (sketsa disetujui) |
+| `SeaEagleCannon` *(AI)* | Sea Eagle Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Jarak +25%, Damage +5% | Tingkat II | `[ ] Model` (sketsa disetujui) |
+| `LionheartCannon` *(AI)* | Lionheart Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +10%, Isi ulang 6% lebih cepat | Tingkat II | `[ ] Model` (sketsa disetujui) |
+| `LanternMaidenCannon` *(AI)* | Lantern Maiden Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +12%, Zona Perfect +20% | Tingkat III | `[ ] Model` (sketsa disetujui) |
+| `EmberBullCannon` *(AI)* | Ember Bull Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +28%, Isi ulang 8% lebih lama | Tingkat III | `[ ] Model` (sketsa disetujui) |
+| `StormcallerCannon` *(AI)* | Stormcaller Cannon | Fantasy | 60 × bonus | 3 dtk × bonus | Damage +20%, Petir ke kapal kedua | Fantasi, `UnlockedLateGame` | `[ ] Model` (sketsa disetujui) |
+| `MoontideCannon` *(AI)* | Moontide Cannon | Fantasy | 60 × bonus | 3 dtk × bonus | Damage +18%, Isi ulang 15% lebih cepat | Fantasi, `UnlockedLateGame` | `[ ] Model` (sketsa disetujui) |
 
 ## 5. Figurehead (Passive Buff untuk Pemain)
 | ID | Nama Figurehead | Fase Tema | Passive Buff Pemain (Base Stat) | Harga / Sumber | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `MarlinFigurehead` *(AI)* | Marlin Figurehead | Pirate | Lari +5%, renang +20% *(AI)* | Tingkat I | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `IronshellFigurehead` *(AI)* | Ironshell Figurehead | Pirate | HP pemain +8% *(AI)* | Tingkat I | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `RamhornFigurehead` *(AI)* | Ramhorn Figurehead | Pirate | Damage melee +6% *(AI)* | Tingkat I | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `ReefsharkFigurehead` *(AI)* | Reefshark Figurehead | Pirate | Damage melee +9% *(AI)* | Tingkat II | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `SeaEagleFigurehead` *(AI)* | Sea Eagle Figurehead | Pirate | Damage ranged +10% *(AI)* | Tingkat II | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `LionheartFigurehead` *(AI)* | Lionheart Figurehead | Pirate | HP pemain +8%, Damage melee +5% *(AI)* | Tingkat II | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `LanternMaidenFigurehead` *(AI)* | Lantern Maiden Figurehead | Pirate | Menolong kawan 30% lebih cepat *(AI)* | Tingkat III | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `EmberBullFigurehead` *(AI)* | Ember Bull Figurehead | Pirate | HP pemain +12%, Damage melee +8% *(AI)* | Tingkat III | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `StormcallerFigurehead` *(AI)* | Stormcaller Figurehead | Fantasy | Cooldown skill −12% *(AI)* | Fantasi, `UnlockedLateGame` | `[ ] Draft` (sketsa rev 2 menunggu user) |
-| `MoontideFigurehead` *(AI)* | Moontide Figurehead | Fantasy | Cooldown skill −8%, HP +8%, lari +5% *(AI)* | Fantasi, `UnlockedLateGame` | `[ ] Draft` (sketsa rev 2 menunggu user) |
+| `MarlinFigurehead` *(AI)* | Marlin Figurehead | Pirate | Lari +5%, renang +20% *(AI)* | Tingkat I | `[ ] Model` (sketsa disetujui) |
+| `IronshellFigurehead` *(AI)* | Ironshell Figurehead | Pirate | HP pemain +8% *(AI)* | Tingkat I | `[ ] Model` (sketsa disetujui) |
+| `RamhornFigurehead` *(AI)* | Ramhorn Figurehead | Pirate | Damage melee +6% *(AI)* | Tingkat I | `[ ] Model` (sketsa disetujui) |
+| `ReefsharkFigurehead` *(AI)* | Reefshark Figurehead | Pirate | Damage melee +9% *(AI)* | Tingkat II | `[ ] Model` (sketsa disetujui) |
+| `SeaEagleFigurehead` *(AI)* | Sea Eagle Figurehead | Pirate | Damage ranged +10% *(AI)* | Tingkat II | `[ ] Model` (sketsa disetujui) |
+| `LionheartFigurehead` *(AI)* | Lionheart Figurehead | Pirate | HP pemain +8%, Damage melee +5% *(AI)* | Tingkat II | `[ ] Model` (sketsa disetujui) |
+| `LanternMaidenFigurehead` *(AI)* | Lantern Maiden Figurehead | Pirate | Menolong kawan 30% lebih cepat *(AI)* | Tingkat III | `[ ] Model` (sketsa disetujui) |
+| `EmberBullFigurehead` *(AI)* | Ember Bull Figurehead | Pirate | HP pemain +12%, Damage melee +8% *(AI)* | Tingkat III | `[ ] Model` (sketsa disetujui) |
+| `StormcallerFigurehead` *(AI)* | Stormcaller Figurehead | Fantasy | Cooldown skill −12% *(AI)* | Fantasi, `UnlockedLateGame` | `[ ] Model` (sketsa disetujui) |
+| `MoontideFigurehead` *(AI)* | Moontide Figurehead | Fantasy | Cooldown skill −8%, HP +8%, lari +5% *(AI)* | Fantasi, `UnlockedLateGame` | `[ ] Model` (sketsa disetujui) |
 
-### 5.1 Sepuluh Set Saat Rilis (arahan user 2026-12-31, sketsa rev 2 menunggu persetujuan)
+### 5.1 Sepuluh Set Saat Rilis (sketsa disetujui user 2026-12-31)
 - **Minimal 10 per komponen (user):** 10 Sail, 10 Cannon, 10 Helm, 10 Figurehead = 40, di luar komponen awal. **Hull dipikirkan user sendiri.**
 - **Bentuk dasar tiap slot sama (user):** upgrade = lebih keren, bukan bentuk baru yang abstrak. Yang naik: warna → lambang & hiasan → **aura di tingkat tinggi**. Acuan: [[Ref_Ship_Cosmetics]].
 - **Disusun sebagai set *(AI)*:** satu tema mengisi keempat slot, boleh dicampur.
@@ -91,7 +91,7 @@
 - **Harga *(AI)*:** Tingkat I / II / III / Fantasi = hasil Pearl ±1 / 2 / 3 / 4 sesi per komponen. 32 komponen Pirate = ±60 sesi (±47 jam dengan timer rata-rata Easy–Hard), 8 Fantasi = ±32 sesi. Cannon dijual sepasang.
 - **Aura di game *(AI)*:** `ParticleEmitter` + `PointLight` redup, dimatikan dari jauh supaya ringan di HP.
 - **Helm:** arah yang disukai user (satu ciri khas per roda) dilanjutkan; empat bentuk rev 1 dipakai di Ironshell, Ramhorn, Sea Eagle, & Stormcaller.
-- **Sketsa:** `code/assets/models/sketches/ShipSets_0`–`4`, script `source/ship_sets_{flags,sketch,sheet}.py`. **Belum dicek:** Figurehead di bawah tiang haluan Wavebreaker.
+- **Sketsa terkunci, wajib dipakai saat modelling:** [[Ref_Ship_Sets]] (enam sudut, ukuran, & warna tiap komponen, plus file Blender-nya). Angka bonus & harga masih usulan. **Belum dicek:** Figurehead di bawah tiang haluan Wavebreaker.
 
 ## 6. Tools (Hotbar In-Game — Tidak Bisa Disimpan di Barrel Kapal)
 > Tier tool yang ditemukan mengikuti urutan pulau yang dikunjungi ([[Map_and_Exploration]] 4.2) dan bisa dinaikkan di Blacksmith ([[Systems_and_UX]] 1.1). Tool dari Starter Bundle diperlakukan sama dengan tool lain (hanya langsung didapat di spawn). **Tema tool bebas:** boleh fantasi sejak Mode Easy, tanpa `UnlockedLateGame` ([[Systems_and_UX]] 1.1). *(Paid Courier ditunda pasca-MVP.)*

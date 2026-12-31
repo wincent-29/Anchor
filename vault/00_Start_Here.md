@@ -31,6 +31,7 @@
   - [[Ref_Lobby_Hub_and_Fishbone_Dock]] — Tata ruang 3-tingkat Lobby & Dermaga Tulang Ikan 16 plot
   - [[Ref_Ship_Beginner_Hull]] — Beginner Ship Hull (Tier 1 Flat-Deck Modular)
   - [[Ref_Ship_Brig_Beam_Reach]] — Gaya kapal musuh: buritan melengkung, layar beam reach (gambar belum disimpan)
+  - [[Ref_Ship_Sets]] — **Wajib untuk model Sail, Cannon, Helm, & Figurehead:** sketsa disetujui, 6 sudut + ukuran + warna
   - [[Ref_Ship_Cosmetics]] — Acuan tampilan Sail, Cannon, Helm, & Figurehead: bentuk sama, makin tinggi makin keren
   - [[Ref_Ship_Raised_Quarterdeck]] — Acuan kapal pemain kedua: geladak buritan naik, dua tiang
   - [[Ref_World_MoodyForest_Survival_HUD]] — Hutan berkabut bertekstur padat & layout HUD survival (gaya dunia sudah di-merge ke [[World_Art_Rules]]; layout HUD masih usulan)

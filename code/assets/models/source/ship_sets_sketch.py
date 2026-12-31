@@ -1,11 +1,11 @@
 # Sketsa 10 set komponen kapal (Sail, Cannon, Helm, Figurehead). Lembar: ship_sets_sheet.py, tekstur layar: ship_sets_flags.py
-#   blender --background --python ship_sets_sketch.py -- <folder render> <nama tampak ...>   (tekstur layar di <folder render>/../flags)
+#   blender --background --python ship_sets_sketch.py -- <folder render> <nama tampak ...>   (tekstur layar: ../textures_ship_sets). Lembar sudut: a_<slot>_<set>, ship_sets_angles.py
 # Aturan (user 2026-12-31): bentuk dasar tiap slot SAMA; yang naik adalah warna, lambang, hiasan, lalu aura. Acuan: Ref_Ship_Cosmetics.
 import sys, os; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 exec(open(f'{HERE}/starter_ship_sketch.py', encoding='utf8').read().split("grp('hull'); hull()")[0])
 import sketch_kit
 from mathutils import Matrix
-BASE = sketch_kit.B; FLAGS = os.path.join(OUT, '..', 'flags')
+BASE = sketch_kit.B; FLAGS = os.path.join(HERE, '..', 'textures_ship_sets')
 COL.update(wood2=(.50, .28, .12), copper=(.72, .28, .12), horn=(.78, .68, .48), black=(.012, .012, .016), white=(.82, .80, .74), navy=(.045, .10, .24), blue=(.06, .22, .46), green=(.07, .20, .09), jade=(.20, .38, .16),
            bronze=(.42, .23, .08), steel=(.36, .42, .48), grey=(.17, .23, .28), belly=(.66, .68, .66), red=(.42, .025, .03), gold=(.80, .46, .08), dark=(.03, .028, .032), char=(.055, .045, .045), teal=(.03, .20, .21), deep=(.02, .07, .10),
            violet=(.17, .07, .38), silver=(.56, .54, .68), skin=(.76, .52, .36), hair=(.38, .13, .04), robe=(.10, .22, .36), brown=(.30, .14, .06), amber=(1, .55, .12), ember=(1, .20, .015), glow=(.12, .93, .78), moon=(.62, .38, 1))
@@ -368,3 +368,17 @@ ls = sc.view_layers[0].freestyle_settings.linesets[0].linestyle; ls.thickness = 
 nt = sc.world.node_tree; bg = nt.nodes['Background'] if 'Background' in nt.nodes else nt.nodes.new('ShaderNodeBackground'); bg.inputs[0].default_value = (.50, .60, .75, 1); bg.inputs[1].default_value = .5; bpy.data.lights['s'].energy = 2.3
 for n, e, r, c in (('fill', .8, (-1.2, -.9, 0), (.8, .9, 1)), ('rim', 1.1, (.9, .3, 0), (1, .85, .7))): q = bpy.data.lights.new(n, 'SUN'); q.energy = e; q.color = c; o = bpy.data.objects.new(n, q); o.rotation_euler = r; sc.collection.objects.link(o)
 run({k: v for k, v in W.items() if k in want})
+# ---------- banyak sudut: a_<slot>_<set> (lembar: ship_sets_angles.py). Ukuran & palet ikut dicatat. BLEND = simpan salinan geometri ke <folder render>
+FWD = dict(s=(0, 0, -1), c=(1, 0, 0), h=(0, 0, 1), f=(0, 0, -1)); FN = dict(s='sail_', c='can_', h='wheel_', f='fig_'); INFO = {}
+srgb = lambda v: round(255 * (12.92 * v if v <= .0031308 else 1.055 * v ** (1 / 2.4) - .055))
+for n in [q for q in want if q.startswith('a_')]:
+    _, k, e = n.split('_'); grp(n); g[FN[k] + e](); bpy.context.view_layer.update(); obs = list(GROUPS[n].objects); dg = bpy.context.evaluated_depsgraph_get(); P = []; M = []
+    for o in obs:
+        ev = o.evaluated_get(dg); me = ev.to_mesh(); P += [o.matrix_world @ v.co for v in me.vertices]; ev.to_mesh_clear(); m = o.data.materials[0].name; M.append(m) if m not in M else None
+    lo = [min(q[i] for q in P) for i in range(3)]; hi = [max(q[i] for q in P) for i in range(3)]; d = [hi[i] - lo[i] for i in range(3)]; c = V(((lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2, -(lo[1] + hi[1]) / 2))
+    F = V(FWD[k]); R = F.cross(V((0, 1, 0))); span = 1.08 * max(d); wx, wz = (d[0], d[1]) if k != 'c' else (d[1], d[0])
+    INFO[n] = dict(w=round(wx, 1), h=round(d[2], 1), l=round(wz, 1), pal=[(m, '#%02X%02X%02X' % tuple(srgb(x) for x in COL[m][:3])) for m in M if m in COL])
+    if 'BLEND' in want: continue
+    for v, q in dict(q1=F * .85 + R * .75 + V((0, .45, 0)), q2=-F * .85 + R * .75 + V((0, .45, 0)), front=F, back=-F, side=R, top=V((0, 1, 0)) - F * .001).items(): shot(n + '_' + v, [n], c + V(q).normalized() * 80, c, (640, 640), span * (1.12 if v[0] == 'q' else 1))
+if INFO: json.dump(INFO, open(f'{OUT}/info.json', 'w'))
+if 'BLEND' in want: bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(f'{OUT}/ShipSets_Sketch.blend'), compress=True)

@@ -37,9 +37,12 @@ else: at = dict(Helm=(0, ROOF, HELM), Sail=(0, DECK, MAST[0]), Guns=[(s * CANNON
 if BARE:
     build_cannon(); iron_look(); guns = [o for o in bpy.data.objects if o.name.startswith('Cannon')]; helm = [base[n] for n in base if n.startswith('Helm')]; sail = [base[n] for n in base if n.startswith(('Sail', 'SideSail'))]
 else:
-    kit = load(f'ShipSet_{NAME}', ['CannonBarrel_Paint', 'CannonBase_Paint', 'HelmBase_Paint', 'HelmWheel_Paint'] + (['SailS_Flag', 'SailS_Paint'] if S_ else ['SailW_Flag', 'SailW_Paint', 'JibW_Jib', 'JibW_Paint']))
+    kit = load(f'ShipSet_{NAME}', ['CannonBarrel_Paint', 'CannonBase_Paint', 'HelmBase_Paint', 'HelmWheel_Paint'] + ['Figurehead_Paint', f'Scroll{SHIP}_Paint'] + (['SailS_Flag', 'SailS_Paint'] if S_ else ['SailW_Flag', 'SailW_Paint', 'JibW_Jib', 'JibW_Paint']))
     guns = [kit[n] for n in kit if n.startswith('Cannon')]; helm = [kit[n] for n in kit if n.startswith('Helm')]; sail = [kit[n] for n in kit if n.startswith(('Sail', 'Jib'))]
 for o in helm: put(o, at['Helm'])
+if not BARE:
+    for n in kit:
+        if n.startswith(('Figurehead', 'Scroll')): put(kit[n], (0, 5.2, -22.9 if S_ else -28.6))
 for o in sail: put(o, at['Sail'])
 for p in at['Guns']:
     for o in guns: put(o, p, -math.copysign(math.pi / 2, p[0]))
@@ -111,11 +114,39 @@ def bolts(col, y, step=2.4):
 def nameplate(col, t=.24):
     y, w, h, o = (5.3, 5.2, 1.3, .30) if S_ else (1.95, 6.4, 1.45, .20)
     for q in sides: k.box(aft(0, y + q * (h / 2 + .04), o), (1, 0, 0), (0, 1, 0), w + .56, t, .5, band(col), P, ch=.05); k.box(aft(q * (w / 2 + .04), y, o), (0, 1, 0), (1, 0, 0), h, t, .46, band(col), P, ch=.05)
-# ---------- tiga tingkat
+def planks():   # permukaan papan sebenarnya: tonjol(z, y, s) = jarak papan terluar dari kulit lambung teoretis
+    from mathutils.bvhtree import BVHTree
+    o = next(o for o in hull if o.data.materials[0].name.startswith(('ShipWood', 'Hull_'))).data; T = BVHTree.FromPolygons([V((v.co.x, v.co.z, -v.co.y)) for v in o.vertices], [f.vertices for f in o.polygons])
+    def f(z, y, s): h = T.ray_cast(V((s * 40, y, z)), V((-s, 0, 0)))[0]; return abs(h.x) - abs(side(z, y, s).x) if h else 0
+    return f
+def crests(col, wide, rise=.62, out=.11, z0=None, z1=None, stern=False):
+    """Puncak ombak ukiran di pita lambung: naik dari tepi bawah pita, condong ke buritan (kapal melaju). Muka depan mengikuti lengkung lambung."""
+    T = [(0, 0), (.16, .05), (.32, .17), (.46, .37), (.57, .66), (.65, 1), (.71, .62), (.78, .33), (.88, .11), (1, 0)]; b = band(col)   # (bagian lebar, bagian tinggi); cekung = lekuk ombak, bukan gigi
+    def comb(at, a0, a1, lo, hi, n, d, skip=lambda a: False):   # at(a, y, out) -> titik; a = posisi sepanjang pita
+        w = (a1 - a0) / n
+        for i in range(n):
+            if skip(a0 + (i + .5) * w): continue
+            Q = [(a0 + (i + u) * w, h) for u, h in T]; base = lambda a: lo(a) - .16; tip = lambda a, h: lo(a) + .1 + (hi(a) - lo(a)) * rise * h
+            F = [(at(a, base(a), out), at(a, tip(a, h), out), at(a, base(a), -.12), at(a, tip(a, h), -.12)) for a, h in Q]
+            for p, q in zip(F, F[1:]):
+                m = (p[0] + q[1]) / 2; k.facet([p[0], q[0], q[1], p[1]], b, d(m)); e = q[1] - p[1]; up = V((0, 1, 0)); k.facet([p[1], q[1], q[3], p[3]], b, up); k.facet([p[0], q[0], q[2], p[2]], b, -up)
+            for p, s_ in ((F[0], -1), (F[-1], 1)): k.facet([p[0], p[1], p[3], p[2]], b, (F[-1][0] - F[0][0]) * s_)
+    z0, z1 = z0 or ZB + 1.2, z1 or ZE + .1; bump = planks()
+    def skin_(z, y, o, s):   # muka depan = di atas papan tertinggi di sekitar titik itu; belakangnya terbenam
+        return side(z, y, s, o if o < 0 else o + max(0, *(min(.6, bump(z + e, y + g, s)) for e in (-.25, 0, .25) for g in (-.2, 0, .2))))
+    for s in sides: comb(lambda z, y, o, s=s: skin_(z, y, o, s), z0, z1, lambda z: STRIPE(z)[0], lambda z: STRIPE(z)[1], round((z1 - z0) / wide), lambda m, s=s: V((s, 0, 0)), lambda z, s=s: not free(z, s))
+    if stern:
+        lo, hi = STRIPE(17.); x = abs(side(17., lo, 1).x) - .4
+        for s in sides: comb(lambda a, y, o, s=s: aft(s * a, y, o + .06), .75, x, lambda a: lo, lambda a: hi, max(2, round((x - .75) / wide)), lambda m: V((0, 0, 1)))
+# ---------- tiga tingkat Bridging
 # Sengaja sederhana (user 2026-12-31): cat penuh, ukiran, jendela meriam, & puncak emas disimpan untuk set tematik.
 def ironbound(): straps('iron_forged', 'iron_rivet'); stem(YT - 2.6, YT - 3.2, 'iron_forged')
 def navalbrass(): mould(lambda z: WALE(z) + .42, 'bronze', ZB, ZE, .18); stem(YT - 2.6, YT - 3.2, 'bronze')
 def gilded(): mould(lambda z: WALE(z) + .42, 'gold_satin', ZB, ZE, .18); stem(YT - 2.6, YT - 3.2, 'gold_satin'); nameplate('gold_satin', .18)
+# ---------- set tematik (boleh cat penuh & motif)
+def marlin():
+    crests('navy', 3.1 if S_ else 3.3, stern=S_); mould(lambda z: WALE(z) + .42, 'steel', ZB, ZE, .2); bolts('steel', lambda z: WALE(z) - .02, 4.8)
+    stem(YT - 2.6, YT - 3.2, 'steel'); nameplate('steel', .2)
 if not BARE:
     globals()[NAME](); k.done(); print('LIVERY tris', tris('Livery'))
     for o in [o for o in bpy.data.objects if o.name.startswith('Livery')]: r, _ = checks(('Livery',), stop=False); print('ZFIGHT', len(r)); break

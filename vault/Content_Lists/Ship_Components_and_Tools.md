@@ -123,6 +123,7 @@
 | `IronboundLivery` | Ironbound Livery | Reinforced Sail, Ironbound Cannon, Ironbound Wheel | `[/]` Terpasang di Main Game untuk semua kapal (tombol DEV); syarat koleksi belum |
 | `NavalBrassLivery` | Naval Brass Livery | Naval Trim Sail, Naval Brass Cannon, Naval Brass Wheel | `[/]` Terpasang di Main Game untuk semua kapal (tombol DEV); syarat koleksi belum |
 | `GildedLivery` | Gilded Livery | Gilded Sail, Gilded Cannon, Gilded Admiral Wheel | `[/]` Terpasang di Main Game untuk semua kapal (tombol DEV); syarat koleksi belum |
+| `MarlinLivery` | Marlin Livery | Marlin Sail, Marlin Cannon, Marlin Wheel, Marlin Figurehead | `[/]` Terpasang di Main Game untuk semua kapal (tombol DEV); syarat koleksi belum |
 | *(10 set tematik)* | — | Sail, Cannon, Helm, & Figurehead set itu | `[ ] Draft` |
 
 ## 6. Tools (Hotbar In-Game — Tidak Bisa Disimpan di Barrel Kapal)

@@ -7,8 +7,14 @@ local ServerStorage = game:GetService("ServerStorage")
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
 
 local FLIP = CFrame.Angles(0, math.pi, 0) -- mesh hasil impor terputar 180 derajat
-local IRON_TINT = Color3.fromRGB(215, 175, 135) -- menahan pantulan biru langit pada sabuk besi
-local LIVERIES = { ironbound = "IronboundLivery", navalbrass = "NavalBrassLivery", gilded = "GildedLivery" }
+-- Warna ornamen per set: menahan pantulan biru langit (besi & cat navy jadi biru menyala tanpa ini).
+local TINTS = { ironbound = Color3.fromRGB(215, 175, 135), marlin = Color3.fromRGB(235, 200, 165) }
+local LIVERIES = {
+	ironbound = "IronboundLivery",
+	navalbrass = "NavalBrassLivery",
+	gilded = "GildedLivery",
+	marlin = "MarlinLivery",
+}
 
 -- Asset = ID model; Hull / Trim = pusat mesh relatif Part "Hull" (Livery_<set>_<ShipId>.json di folder kerja).
 local HULLS = {
@@ -27,6 +33,10 @@ local KITS = {
 	gilded = {
 		StarterShip = { Asset = "101559411596459", Trim = Vector3.new(0, 5.0962, -2.6856) },
 		Wavebreaker = { Asset = "107524405426235", Trim = Vector3.new(0, 3.8934, -3.3726) },
+	},
+	marlin = {
+		StarterShip = { Asset = "120340169775805", Trim = Vector3.new(0, 3.6857, -2.6856) },
+		Wavebreaker = { Asset = "133458233582623", Trim = Vector3.new(0, 3.6159, -3.3726) },
 	},
 }
 
@@ -65,8 +75,8 @@ for set, ships in KITS do
 			local hull = mesh(kit, "LiveryHull", HULLS[shipId], model)
 			local trim = mesh(kit, "LiveryTrim", data.Trim, model)
 			local metal = trim:FindFirstChildOfClass("SurfaceAppearance")
-			if metal and set == "ironbound" then
-				metal.Color = IRON_TINT
+			if metal and TINTS[set] then
+				metal.Color = TINTS[set]
 			end
 			hull.PivotOffset = hull.CFrame:Inverse()
 			model.PrimaryPart = hull

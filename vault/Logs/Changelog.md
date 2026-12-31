@@ -5,6 +5,14 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-31 — Livery Marlin Terpasang di Kedua Kapal (Set Tematik Pertama yang Lengkap)
+- **Tipe:** aset + Config (baru: `Livery_marlin_{StarterShip,Wavebreaker}`, `References/Ship_Sets/Livery_Marlin.jpg`; diubah: `source/ship_livery{,_tex,_sheet}.py`, `generators/ShipLivery.luau`, `ShipPartsConfig`).
+- **Permintaan user:** set Marlin rev 4 + VFX **disetujui** ("cocok"), langsung lanjut Livery-nya.
+- **Isi:** cat penuh seperti warna ikannya: lambung atas & kabin biru laut, pita gading, lambung bawah navy; ukiran puncak ombak di sepanjang pita, lis & paku baja, gelang linggi haluan, bingkai papan nama. Ornamen 3.014 / 3.186 tris, 0 permukaan bertumpuk.
+- **Dibuang saat menilai sendiri:** puncak segitiga (terbaca gigi hiu = ciri Reefshark) dan navy yang di game tampil biru kobalt (tekstur ditulis hampir abu-abu + `TINTS`).
+- **Teruji di Play (PC, 1 pemain):** pasang, lepas (kayu polos kembali), & ganti kapal; tanpa peringatan `[ShipParts]`.
+- **Belum:** penilaian user atas Livery, kode koleksi set, HP, 2+ pemain.
+
 ## 2026-12-31 — Set Marlin Selesai: Rev 4 Semi-Realistis + VFX Meriam
 - **Tipe:** aset + kode + Config (diubah: `source/ship_sets_{tex,flags,cannon,helm,figurehead,cannonball}.py`, `ShipSet_marlin`, tekstur `*_marlin_*`, `generators/ShipSet.luau`, `CannonVfxConfig`, `CannonballController`).
 - **Permintaan user:** selesaikan set Marlin bersama VFX meriamnya sesuai vault ([[Ref_Cannon_VFX]]).
@@ -36,12 +44,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Permintaan user:** VFX meriam rev 1 terlalu kartun/kekanak-kanakan (peluru binatang, ledakan & trail lebay); kunci gaya **semi-realistis** (*Sea of Thieves* → sedikit lebih realistis seperti *Arcane Odyssey*), peluru wajib tetap bola, 10 set tematik tidak di-sketch ulang tapi wajib di-tailor saat modelling, tambah **Tier Bridging** murah & aditif sebelum tematik (Sail, Cannon, Helm; tanpa Figurehead karena midgame), lalu buat revisi sketsa paralel.
 - **Isi:** 3 tingkat Bridging (Ironbound → Naval Brass → Gilded Gold-Plated) + revisi VFX meriam rev 2 untuk Bridging & 10 set tematik dirender tanpa Freestyle outline dengan material PBR logam/asap. Semua 5 lembar diverifikasi visual langsung.
 - **Belum:** penilaian user atas sketsa Bridging & VFX meriam rev 2; belum ada model atau VFX yang dipasang ke Studio.
-
-## 2026-12-31 — Set Komponen Kapal Pertama (Marlin) Bermodel & Terpasang
-- **Tipe:** aset + kode + Config (baru: `source/ship_set.py`, `ship_sets_{kit,tex,sail,cannon,helm,figurehead,compare}.py`, `ShipSet_marlin`, `generators/ShipSet.luau`, `World/ShipParts`, `ShipPartsConfig`; diubah: `ship_sets_flags.py`, `ShipService`, `CannonService`, `DevService`, `DevPanelController`).
-- **Permintaan user:** abaikan stats, buat modelnya sampai terpasang di Studio; mulai dari set pertama, dikerjakan paralel.
-- **Isi:** Marlin Sail (ukuran sendiri per kapal + side sail), Cannon (ukuran & titik mulut = `StarterCannon`), Wheel, Figurehead (sulur sendiri per lambung), mengikuti sketsa terkunci. 14.810 tris untuk semua varian. Coba: `F2` → `SHIP` → `Marlin Set` / `Starter Set`; set ikut pindah saat ganti kapal. Hanya tampilan, tanpa bonus stat.
-- **Beda dari sketsa:** sirip punggung Figurehead ±0,5 stud lebih rendah (kalau tidak, menembus tiang haluan Wavebreaker); tali & ikatan layar ditambah; kemudi diberi penyangga poros. Warna tekstur dikoreksi untuk cahaya game (`GAME` di `ship_sets_tex.py`).
-- **Teruji di Play (PC, 1 pemain):** kedua kapal, ganti kapal sambil memakai set, tembak meriam, ganti set saat duduk di meriam, kembali ke Starter.
-- **Tambahan user (sama hari):** tiap meriam wajib punya VFX tembakan, jejak, & bentuk peluru. Sketsa 10 set dibuat ([[Ref_Cannon_VFX]]), belum dipasang.
-- **Belum:** penilaian user, HP, 2+ pemain, Shop Lobby, 9 set lain, VFX meriam.

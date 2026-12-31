@@ -11,6 +11,8 @@ SETS = dict(
     ironbound=[(WOOD, .75, 0), ('80593A', .8, 0), ('80593A', .8, 0), (DECK, .75, 0), ('80593A', .8, 0), ('4A3426', .75, 0), ('423024', .75, 0), ('4A3A2E', .65, 0)],
     navalbrass=[(WOOD, .75, 0), ('7A5436', .8, 0), ('7A5436', .8, 0), (DECK, .75, 0), ('C6A473', .55, 1), ('4B3325', .75, 0), ('432D21', .75, 0), ('46362B', .65, 0)],
     gilded=[('86593C', .75, 0), ('68462F', .8, 0), ('41474F', .55, 1), (DECK, .75, 0), ('68462F', .8, 0), ('43291D', .75, 0), ('3B241A', .75, 0), ('3A2C24', .65, 0)],
+    # Set tematik: cat penuh. Marlin = punggung biru laut, perut gading, lambung bawah navy
+    marlin=[('86593C', .75, 0), ('33393F', .55, 1), ('40565D', .55, 1), (DECK, .75, 0), ('C4B08A', .5, 1), ('4A3223', .75, 0), ('422C1F', .75, 0), ('33302C', .65, 0)],
 )
 src = np.asarray(Image.open(f'{SRC}/ShipWood_Color.png').convert('RGB'), float); N = src.shape[1]; H = src.shape[0] // 8; rng = np.random.default_rng(5)
 def noise(sx, sy):

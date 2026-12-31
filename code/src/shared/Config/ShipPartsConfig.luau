@@ -48,6 +48,7 @@ return {
 				Cannon = "MarlinCannon",
 				Helm = "MarlinWheel",
 				Figurehead = "MarlinFigurehead",
+				Livery = "MarlinLivery",
 			},
 		},
 	} :: { [string]: Set },

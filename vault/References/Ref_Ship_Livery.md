@@ -18,6 +18,16 @@
 ![[LiveryBridging_2_Wavebreaker.jpg]]
 **Deskripsi gambar:** Susunan yang sama di Wavebreaker.
 
+## 1.1 Set tematik *(AI)*
+| Livery | Cat | Motif | Ornamen |
+| :--- | :--- | :--- | :--- |
+| Marlin (Tingkat I, terpasang 2026-12-31, menunggu penilaian user) | Biru laut kusam di atas & kabin, pita gading, navy di bawah | Ukiran puncak ombak di sepanjang pita | Lis & paku baja, 1 gelang di linggi haluan, bingkai papan nama |
+
+![[Livery_Marlin.jpg]]
+**Deskripsi gambar:** Kiri kapal awal, kanan Wavebreaker; dari atas: utuh, dari buritan, samping, haluan, buritan. Lengkap dengan set Marlin.
+
+- **Motif jangan mirip ciri set lain:** puncak segitiga tajam terbaca gigi hiu (Reefshark), jadi ombak Marlin berlekuk cekung (`crests()`).
+
 ## 2. Cara dibuat (berlaku untuk Livery berikutnya)
 - **Cat = satu tekstur per Livery** (`Hull_<set>`, 8 baris). `repaint()` memindahkan muka lambung ke baris bawah / pita / atas, sama untuk semua Livery; jadi tiap kapal cukup satu mesh lambung siap cat, dan ganti Livery = ganti tekstur.
 - **Ornamen = mesh sendiri per kapal**, memakai tekstur `Set_<set>` yang sudah ada. Tangga tali dihindari, 0 permukaan bertumpuk di keenam versi.
@@ -30,6 +40,7 @@
 | `IronboundLivery` | ✅ | ✅ |
 | `NavalBrassLivery` | ✅ | ✅ |
 | `GildedLivery` | ✅ | ✅ |
+| `MarlinLivery` | ✅ | ✅ |
 
 > Hull baru = satu kolom baru, Livery baru = satu baris baru; **semua sel harus terisi** sebelum pekerjaannya dianggap selesai.
 
@@ -37,6 +48,6 @@
 **Hull baru:** (1) tambah cabang bentuk kapal di `ship_livery.py` (`side`, `aft`, `WALE`, `STRIPE`, `STEM`, `LAD`, `STR`, aturan `repaint`); (2) ekspor semua Livery.
 **Lalu:** `blender --background --python ship_livery.py -- <models> <kerja> <set> <S|W> EXPORT` -> unggah -> masukkan ke Workspace -> isi ID & pusat mesh di `generators/ShipLivery.luau` dan jalankan -> isi `Livery` di `ShipPartsConfig` -> Play, pastikan tidak ada peringatan `[ShipParts]` -> perbarui tabel di atas.
 
-- **Warna di game lebih biru daripada di Blender.** Navy ditulis hampir abu-abu (`41474F`), krem lebih cokelat (`C6A473`), dan besi diberi `SurfaceAppearance.Color` hangat. Cek di Studio dulu sebelum mengunggah untuk semua kapal.
+- **Warna di game lebih biru daripada di Blender.** Marlin: navy `33393F`, biru `40565D`, ornamen diberi `TINTS` di `ShipLivery.luau`. Navy ditulis hampir abu-abu (`41474F`), krem lebih cokelat (`C6A473`), dan besi diberi `SurfaceAppearance.Color` hangat. Cek di Studio dulu sebelum mengunggah untuk semua kapal.
 - Lubang kebocoran kapal pemain muncul di atas dek, jadi tidak tertutup cat atau ornamen.
 - Ringan: ornamen 870-1.350 segitiga; mesh lambungnya sama dengan bawaan kapal.

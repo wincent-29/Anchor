@@ -18,4 +18,14 @@ def sheet(ship, title, fn):
             if i == 0: d.text((x, y + h + 5), lab, font=F(23), fill=(230, 200, 120))
             y += h + 44
     im.save(f'{OUT}/{fn}', quality=88)
+def themed(key, name, tag, c, note):   # satu set tematik: kedua kapal berdampingan
+    rows = [('hero', int(W * 1000 / 1200)), ('aft', int(W * 1000 / 1200)), ('side', int(W * 620 / 1600)), ('bow', int(W * 800 / 1200)), ('stern', int(W * 800 / 1200))]
+    im = Image.new('RGB', (M * 2 + W * 2 + G, 210 + sum(h + G for _, h in rows) + 20), (24, 30, 37)); d = ImageDraw.Draw(im); d.text((M, 26), f'Livery {name}', font=F(46, 1), fill=(245, 236, 215)); w = d.textlength(f'Livery {name}', font=F(46, 1)); q = d.textlength(tag, font=F(22))
+    d.rounded_rectangle((M + w + 24, 40, M + w + 48 + q, 78), 8, fill=c); d.text((M + w + 36, 43), tag, font=F(22), fill=(255, 255, 255)); d.text((M, 92), note, font=F(24), fill=(176, 186, 196))
+    for i, (s, lab) in enumerate((('S', 'Kapal awal'), ('W', 'Wavebreaker'))):
+        x = M + i * (W + G); y = 190; d.text((x, 144), lab, font=F(28, 1), fill=(230, 200, 120))
+        for v, h in rows:
+            r = Image.open(f'{SRC}/livery_{s}_{key}_{v}.png').convert('RGB'); r = r.resize((W, round(r.height * W / r.width)), Image.LANCZOS); im.paste(r, (x, y + (h - r.height) // 2)); y += h + G
+    im.save(f'{OUT}/Livery_{name}.jpg', quality=88)
+if len(sys.argv) > 3 and sys.argv[3] == 'marlin': themed('marlin', 'Marlin', 'TINGKAT I', (84, 122, 62), 'Punggung biru laut, pita gading berpuncak ombak, lambung bawah navy, lis & gelang baja.'); sys.exit()   # lembar set tematik: argumen ke-3 = kunci set
 sheet('S', 'Livery Bridging rev 2 · Kapal awal', 'LiveryBridging_1_KapalAwal.jpg'); sheet('W', 'Livery Bridging rev 2 · Wavebreaker', 'LiveryBridging_2_Wavebreaker.jpg')

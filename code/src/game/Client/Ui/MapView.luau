@@ -49,6 +49,7 @@ export type RenderOptions = {
 	PinRadius: number?, -- tanda X & tanda kru di luar radius ini (piksel) ditempel di tepi sebagai penunjuk arah
 	MinIslandSize: number?, -- piksel
 	IconScale: number?,
+	PlayerScale: number?, -- pengali tambahan untuk panah pemain
 	ShowNames: boolean?, -- nama pulau di bawah gambarnya
 }
 
@@ -308,14 +309,14 @@ function MapView.render(self: MapView, center: Vector3, scale: number, options: 
 		if root and root:IsA("BasePart") then
 			if not object then
 				local isSelf = player == Players.LocalPlayer
-				object =
-					newIcon("Player", "ChartPlayer", PLAYER_SIZE * iconScale, if isSelf then 9 else 8, self._canvas)
+				object = newIcon("Player", "ChartPlayer", PLAYER_SIZE, if isSelf then 9 else 8, self._canvas)
 				if not isSelf then
 					object.ImageColor3 = CREW_TINT
 				end
 				self._players[player] = object
 			end
 			object.Visible = true
+			resize(object, PLAYER_SIZE * iconScale * (options.PlayerScale or 1))
 			object.Rotation = headingOf(root.CFrame)
 			place(object, toCanvas(root.Position))
 		elseif object then

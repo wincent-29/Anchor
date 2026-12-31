@@ -1,5 +1,6 @@
 --!strict
--- Minimap (kanan atas) & Sea Chart layar penuh (tombol M / ketuk minimap). Seret = geser, roda / cubit / + - = zoom, dari
+-- Minimap (kanan atas): zoom dekat otomatis saat pemain di pulau & tidak di kapal (Config.GameHud.Minimap.Land).
+-- Sea Chart layar penuh (tombol M / ketuk minimap): seret = geser, roda / cubit / + - = zoom, dari
 -- seluruh peta sampai satu pulau memenuhi layar. Ketuk = pasang tanda kru; ketuk tandanya lagi = hapus (ShipOrderService).
 -- Kontrak UI: ScreenGui "MapHud" > ImageButton "Minimap" > CanvasGroup "Canvas"; ScreenGui "SeaChart" (sampai tepi layar)
 --   > Frame "Chart" (diisi di sini); ScreenGui "SeaChartHud" > "CloseButton", Frame "Zoom" ("ZoomIn", "ZoomOut",
@@ -19,6 +20,7 @@ local WorldProgress = require(ReplicatedStorage.GameShared.WorldProgress)
 local ActionClient = require(script.Parent.Parent.ActionClient)
 local Activity = require(script.Parent.Parent.Activity)
 local GameInput = require(script.Parent.Parent.GameInput)
+local ShipAboard = require(script.Parent.Parent.ShipAboard)
 local Text = require(script.Parent.Parent.Text)
 local ChartCamera = require(script.Parent.Parent.Ui.ChartCamera)
 local ChartGrid = require(script.Parent.Parent.Ui.ChartGrid)
@@ -45,6 +47,9 @@ local grid: ChartGrid.ChartGrid
 local input: ChartInput.ChartInput
 local camera = ChartCamera.new()
 local elapsed = 0
+local minimapRadius = MinimapConfig.RadiusStuds -- stud, bergerak halus ke targetRadius
+local targetRadius = MinimapConfig.RadiusStuds
+local currentLand: Instance? = nil -- penanda pulau tempat pemain berada
 local isOpen = false
 
 local function hexRadius(): number
@@ -242,6 +247,43 @@ local function bindHud()
 	Hud.find(controls, "Crosshair")
 end
 
+local function isOnLand(marker: Instance, position: Vector3, margin: number): boolean
+	local span = MapView.landSpan(marker)
+	local center, size = marker:GetAttribute("Position"), marker:GetAttribute("Size")
+	if not span or typeof(center) ~= "Vector3" or typeof(size) ~= "Vector3" then
+		return false
+	end
+	-- `Size` = alas saja (Fortress: jauh lebih kecil dari pantainya), jadi diperbesar ke lebar daratan di gambar.
+	local half = size / 2 * math.max(1, span / math.max(size.X, size.Z))
+	local yaw = (marker:GetAttribute("Yaw") or 0) :: number
+	local point = (CFrame.new(center) * CFrame.Angles(0, yaw, 0)):PointToObjectSpace(position)
+	return math.abs(point.X) <= half.X + margin and math.abs(point.Z) <= half.Z + margin
+end
+
+-- Penanda pulau yang dipijak; nil bila di laut atau di atas kapal.
+local function findLand(position: Vector3): Instance?
+	local found: Instance? = nil
+	if currentLand and currentLand.Parent and isOnLand(currentLand, position, MinimapConfig.Land.LeaveMargin) then
+		found = currentLand
+	else
+		local folder = ReplicatedStorage:FindFirstChild("MapMarkers")
+		for _, marker in if folder then folder:GetChildren() else {} do
+			if isOnLand(marker, position, MinimapConfig.Land.EnterMargin) then
+				found = marker
+				break
+			end
+		end
+	end
+	return if found and not ShipAboard.find() then found else nil
+end
+
+local function minimapRadiusAt(position: Vector3): number
+	currentLand = findLand(position)
+	local span = currentLand and MapView.landSpan(currentLand)
+	local land = MinimapConfig.Land
+	return if span then math.clamp(span * land.SpanRatio, land.MinRadius, land.MaxRadius) else MinimapConfig.RadiusStuds
+end
+
 local function onRender(dt: number)
 	if isOpen then
 		input.step(dt)
@@ -249,10 +291,20 @@ local function onRender(dt: number)
 		renderChart()
 	end
 	elapsed += dt
-	if elapsed < MinimapConfig.UpdateInterval then
+	local isZooming = not isOpen and minimapRadius ~= targetRadius
+	if isZooming then
+		minimapRadius += (targetRadius - minimapRadius) * (1 - math.exp(-MinimapConfig.Land.Smoothing * dt))
+		if math.abs(targetRadius - minimapRadius) < 0.5 then
+			minimapRadius = targetRadius
+		end
+	end
+	local isDue = elapsed >= MinimapConfig.UpdateInterval
+	if not isDue and not isZooming then
 		return
 	end
-	elapsed = 0
+	if isDue then
+		elapsed = 0
+	end
 	if isOpen then
 		renderMark()
 		controls.Crosshair.Visible = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
@@ -261,10 +313,14 @@ local function onRender(dt: number)
 	local character = Players.LocalPlayer.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if root and root:IsA("BasePart") then
+		if isDue then
+			targetRadius = minimapRadiusAt(root.Position)
+		end
 		local half = minimap.Canvas.Size.X.Offset / 2
-		minimapView:render(root.Position, half / MinimapConfig.RadiusStuds, {
+		minimapView:render(root.Position, half / minimapRadius, {
 			PinRadius = half - MinimapConfig.EdgePadding,
 			IconScale = MinimapConfig.IconScale,
+			PlayerScale = if currentLand then MinimapConfig.Land.PlayerScale else 1,
 		})
 	end
 end

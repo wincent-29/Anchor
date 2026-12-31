@@ -5,6 +5,13 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-31 — Minimap Zoom Dekat Otomatis di Pulau
+- **Tipe:** kode + Config (`MapController`, `Ui/MapView` (`PlayerScale`), `GameHudConfig.Minimap.Land`).
+- **Permintaan user:** saat di pulau dan tidak di kapal, minimap zoom dekat sampai layout pulau jelas.
+- **Isi:** radius 500 stud → 110 (Tipe 1), ±170 (Fortress), 180 (Tipe 2, 3, Havenbrook); pemain tetap di tengah, transisi ±0,5 dtk, panah pemain 1,6x saat zoom dekat. Di kapal (juga saat sandar & melompat di dek) atau > 40 stud dari pulau = zoom jauh. Pulau besar tidak utuh di minimap; utuhnya lewat `M`.
+- **Teruji di Play (PC, 1 pemain):** Fortress, Misty Pines, Raider Outpost, Pinewatch Fort, tepi pantai, naik kapal & lompat di dek.
+- **Belum:** penilaian user, HP (lingkarannya hanya ±67 piksel), 2+ pemain.
+
 ## 2026-12-31 — Peti Tidak Bisa Ditumpuk + Bayangan Titik Jatuh
 - **Tipe:** kode + Config (baru: `GameShared/CarrySpot`, `CarryPreviewController`; pindah: `Placement` ke `GameShared`; diubah: `CarryService`, `TreasureItemService`, `ToolPickupService`, `TreasureController`, `Text`, `TreasureConfig.Carry`).
 - **Permintaan user:** peti tidak bisa ditumpuk, dan pemain harus tahu titik jatuhnya: hijau = bisa, merah = terhalang treasure lain.
@@ -33,11 +40,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Isi:** kecepatan mendatar kini diatur `SwimSimulation` dari arah gerak; larangan state darat ditegakkan tiap langkah.
 - **Teruji di Play (PC, 1 pemain):** sprint + 3 lompatan, belok ke 4 arah, naik ke pantai & kembali berenang: arah langsung diikuti, 16 stud/dtk, tanpa `GettingUp` di air. Menyelam diuji dengan versi sebelum penegakan state.
 - **Belum:** penilaian user, HP, 2+ pemain, danau Floodgate Valley.
-
-## 2026-12-30 — Kepala Tidak Lagi Menggeleng Saat Menyerong / Menyamping
-- **Tipe:** animasi + Config (baru: `source/sidle_neck.py`; diubah: 8 klip `Tool*` & `CaptainsGreatsword*` `Strafe*` / `Diag*`, `tool_clips.py`, `clip_ids.json`, `AimConfig.Legs`, `Moves/CaptainsGreatsword`).
-- **Permintaan user:** kepala geleng-geleng saat jalan / sprint `W+A` / `W+D` sambil memegang tool.
-- **Akar:** klip kaki mengganti pinggul & dada tetapi tidak leher, jadi leher klip jalan / sprint melawan ayunan dada yang sudah tidak ada. Leher kini ikut di kedelapan klip; sendi lain tidak berubah.
-- **Terukur di Studio (rig R15, klip digabung seperti di game; sprint Cutlass, Pike, & Greatsword + jalan Pike):** putaran kepala Cutlass ±18° → ±2°, ayunan Pike 32° → 4°; dongak 10–18° → ≤ 2°.
-- **Belum:** dilihat di Play (Studio sedang dipakai user), penilaian user.
-

@@ -163,7 +163,7 @@ Peluang tier tool dibagi menurut **urutan pulau yang dikunjungi kru**, bukan lay
   - *(AI)* **Letak:** menggantikan Treasure di tanda X salah satu pulau Layer 2 ke atas (bukan Final Island). Kru tetap harus menemukan Treasure Map pulau itu lalu menggali; galiannya berkilau ungu supaya terasa istimewa. Black Pearl langsung masuk ke profil semua kru yang ada di sesi saat chest digali (tidak perlu dibawa atau dijual), jadi tidak bisa hilang.
   - Server Boost dibatalkan user (2026-12-18).
 - **Sea Chart (keputusan user 2026-12-28):** peta memenuhi layar, legenda & keterangan tanda kecil di pojok. Bisa digeser dan di-zoom sampai detail pulau terlihat; batas zoom mengikuti piksel layar. *(AI)* Nama pulau muncul saat didekati.
-- **Minimap *(AI)*:** lingkaran kecil di kanan atas, utara selalu di atas. Map penuh dibuka lewat minimap atau tombol `M`. Pulau di layer terkunci dan Final Island yang belum terbuka tidak ditampilkan.
+- **Minimap *(AI)*:** lingkaran kecil di kanan atas, utara selalu di atas. Di pulau / Fortress dan tidak di kapal, minimap zoom dekat otomatis supaya layout pulaunya terbaca (user 2026-12-31; angka: `GameHudConfig.Minimap.Land`). Map penuh dibuka lewat minimap atau tombol `M`. Pulau di layer terkunci dan Final Island yang belum terbuka tidak ditampilkan.
 
 ## 6. Event di Lautan
 - Terjadi dinamis selama pelayaran antar pulau agar lautan tidak pernah sepenuhnya aman:

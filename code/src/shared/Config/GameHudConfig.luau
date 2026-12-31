@@ -25,10 +25,20 @@ return {
 	},
 
 	Minimap = {
-		RadiusStuds = 500, -- jarak dunia dari pusat ke tepi lingkaran
+		RadiusStuds = 500, -- jarak dunia dari pusat ke tepi lingkaran (di kapal / laut)
 		UpdateInterval = 0.05, -- detik
 		IconScale = 0.72, -- ukuran ikon dibanding Sea Chart
 		EdgePadding = 14, -- penanda di luar jangkauan menempel sejauh ini dari tepi (piksel)
+		-- Di pulau / Fortress dan tidak di kapal: zoom dekat supaya layout pulaunya terbaca.
+		Land = {
+			SpanRatio = 0.55, -- radius = lebar pulau x ini, dibatasi MinRadius & MaxRadius
+			MinRadius = 110, -- stud
+			MaxRadius = 180, -- stud; makin kecil makin dekat di pulau besar
+			EnterMargin = 10, -- stud di luar tepi pulau yang sudah dihitung di pulau
+			LeaveMargin = 40, -- baru dianggap pergi sejauh ini, supaya tidak bolak-balik zoom di pantai
+			Smoothing = 8, -- makin besar makin cepat (8 = sekitar 0,5 detik)
+			PlayerScale = 1.6, -- pengali panah pemain, supaya tidak tenggelam di gambar pulau
+		},
 	},
 
 	-- Sea Chart layar penuh (MapController, Ui/ChartCamera, Ui/ChartInput).

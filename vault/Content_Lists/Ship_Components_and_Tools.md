@@ -19,6 +19,10 @@
 | ID | Nama Helm | Fase Tema | Passive Buff Kapal (Base Stat) | Harga / Sumber | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `StarterHelm` *(AI)* | Starter Helm | Pirate | — (roda kayu polos) | Starter | `[x] Terpasang` |
+| `IronboundWheel` *(AI)* | Ironbound Wheel | Pirate | Damage kebocoran −25% *(AI)* | Tingkat I | `[ ] Draft` (sketsa menunggu user) |
+| `TwinWheel` *(AI)* | Twin Wheel | Pirate | Damage tabrakan & kandas −30% *(AI)* | Tingkat II | `[ ] Draft` (sketsa menunggu user) |
+| `GunnersWheel` *(AI)* | Gunner's Wheel | Pirate | Zona Perfect meriam +30% lebar *(AI)* | Tingkat III | `[ ] Draft` (sketsa menunggu user) |
+| `TempestWheel` *(AI)* | Tempest Wheel | Fantasy | HP kapal mulai pulih begitu semua lubang tertutup (tanpa jeda), 1,5× lebih cepat *(AI)* | Fantasi, `UnlockedLateGame` | `[ ] Draft` (sketsa menunggu user) |
 
 ## 3. Sail (Kecepatan & Mobilitas Kapal)
 > **Side sail** bukan baris di sini: ia mengikuti Sail di tiangnya dan menambah 0,5 dari stat-nya ([[Ship_and_Fortress]] 1.2).
@@ -26,16 +30,38 @@
 | ID | Nama Sail | Fase Tema | Speed Bonus | Turn Modifier | Harga / Sumber | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `StarterSail` *(AI)* | Starter Sail | Pirate | — (kain putih polos) | — | Starter | `[x] Terpasang` |
+| `LateenSail` *(AI)* | Lateen Sail | Pirate | −4% | +20% | Tingkat I | `[ ] Draft` (sketsa menunggu user) |
+| `BattenedSail` *(AI)* | Battened Sail | Pirate | 0; akselerasi & rem +35% | 0 | Tingkat II | `[ ] Draft` (sketsa menunggu user) |
+| `CloudchaserSail` *(AI)* | Cloudchaser Sail | Pirate | +12% | −10% | Tingkat III | `[ ] Draft` (sketsa menunggu user) |
+| `StormwingSail` *(AI)* | Stormwing Sail | Fantasy | +6%; tembakan Perfect = +15% selama 5 dtk | +6% | Fantasi, `UnlockedLateGame` | `[ ] Draft` (sketsa menunggu user) |
 
 ## 4. Cannon (Daya Hancur Kapal)
 | ID | Nama Cannon | Fase Tema | Base Damage | Reload / Cooldown | Efek Khusus | Harga / Sumber | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `StarterCannon` *(AI)* | Starter Cannon | Pirate | 60 *(AI)* | 3 dtk *(AI)* | — | Starter | `[x] Terpasang` |
+| `Carronade` *(AI)* | Carronade | Pirate | 95 | 4,5 dtk | Jarak 130 (awal 240) | Tingkat I | `[ ] Draft` (sketsa menunggu user) |
+| `TwinCannon` *(AI)* | Twin Cannon | Pirate | 2 × 36 | 3,6 dtk | Jarak 200, memakai 2 Cannonball | Tingkat II | `[ ] Draft` (sketsa menunggu user) |
+| `Culverin` *(AI)* | Culverin | Pirate | 60 | 3,6 dtk | Jarak 340 | Tingkat II | `[ ] Draft` (sketsa menunggu user) |
+| `DeckMortar` *(AI)* | Deck Mortar | Pirate | 70 | 5 dtk | Meledak di area 12 stud; ke musuh darat 45 (awal 20) | Tingkat III | `[ ] Draft` (sketsa menunggu user) |
+| `StormcoilCannon` *(AI)* | Stormcoil Cannon | Fantasy | 60 | 3,2 dtk | Petir menyambar kapal musuh terdekat, 40% damage | Fantasi, `UnlockedLateGame` | `[ ] Draft` (sketsa menunggu user) |
 
 ## 5. Figurehead (Passive Buff untuk Pemain)
 | ID | Nama Figurehead | Fase Tema | Passive Buff Pemain (Base Stat) | Harga / Sumber | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `TBD` | — | — | — | — | `[ ] Draft` |
+| `Marlin` *(AI)* | Marlin | Pirate | Lari +6%, renang +20% *(AI)* | Tingkat I | `[ ] Draft` (sketsa menunggu user) |
+| `SeaTurtle` *(AI)* | Sea Turtle | Pirate | HP pemain +10% *(AI)* | Tingkat I | `[ ] Draft` (sketsa menunggu user) |
+| `RamsHead` *(AI)* | Ram's Head | Pirate | Damage melee +8% *(AI)* | Tingkat II | `[ ] Draft` (sketsa menunggu user) |
+| `LanternKeeper` *(AI)* | Lantern Keeper | Pirate | Menolong kawan 30% lebih cepat, HP setelah bangkit 50% → 65% *(AI)* | Tingkat III | `[ ] Draft` (sketsa menunggu user) |
+| `StormSerpent` *(AI)* | Storm Serpent | Fantasy | Cooldown skill −12% *(AI)* | Fantasi, `UnlockedLateGame` | `[ ] Draft` (sketsa menunggu user) |
+
+### 5.1 Jumlah Komponen Saat Rilis *(AI, usulan 2026-12-31, menunggu persetujuan user)*
+- **18 komponen baru + 3 starter:** 14 Pirate (Sail 3, Cannon 4, Helm 3, Figurehead 4) dan 4 Fantasy (satu per slot, satu set bertema badai). Belum termasuk Hull.
+- **Dasar jumlah:** satu komponen = satu gaya main yang berbeda. Game sejenis membuka fitur kelasnya dengan 4 (Dead Rails, lalu +7 dalam ±2 minggu) sampai 7 pilihan (99 Nights).
+- **Patokan harga:** Tingkat I / II / III = hasil Pearl ±1 / 2 / 3 sesi. Seluruh 14 komponen Pirate = ±27 sesi (±21 jam memakai timer rata-rata Easy–Hard). Cannon dihitung satu pasang per jenis. Harga Pearl diisi setelah hadiah akhir sesi punya angka.
+- **Cannon dijual sepasang** (kiri & kanan). Komponen adalah pilihan gaya main, bukan kenaikan stat lurus.
+- **Sesudah rilis:** 2–4 komponen per update kecil (Roblox menyebut 2–4 minggu sebagai ritme umum).
+- **Bila harus dipangkas:** 9 komponen = Lateen, Cloudchaser, Carronade, Culverin, Deck Mortar, Ironbound, Gunner's Wheel, Sea Turtle, Ram's Head.
+- **Sketsa:** `code/assets/models/sketches/ShipParts_0`–`4`, script `source/ship_parts_{sketch,sheet}.py`. **Belum dicek:** Figurehead di bawah tiang haluan & Sail di tiang Wavebreaker.
 
 ## 6. Tools (Hotbar In-Game — Tidak Bisa Disimpan di Barrel Kapal)
 > Tier tool yang ditemukan mengikuti urutan pulau yang dikunjungi ([[Map_and_Exploration]] 4.2) dan bisa dinaikkan di Blacksmith ([[Systems_and_UX]] 1.1). Tool dari Starter Bundle diperlakukan sama dengan tool lain (hanya langsung didapat di spawn). **Tema tool bebas:** boleh fantasi sejak Mode Easy, tanpa `UnlockedLateGame` ([[Systems_and_UX]] 1.1). *(Paid Courier ditunda pasca-MVP.)*

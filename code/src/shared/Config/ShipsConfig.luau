@@ -96,6 +96,14 @@ return {
 		Cooldown = 2,
 	},
 
+	-- Tangga tali: satu tombol, langsung berdiri di dek (World/ShipLadders).
+	Boarding = {
+		PromptDistance = 8, -- studs dari tangga setinggi permukaan laut; dek > 8 stud, jadi tombolnya tidak muncul di sana
+		DeckInset = 3.4, -- jarak mendarat ke dalam dari tangga (studs)
+		ProbeHeight = 10, -- tinggi (lokal Hull) mulai mencari lantai dek; harus di bawah layar & atap kabin
+		DropHeight = 0.1, -- jeda kecil di atas dek supaya kaki tidak terjepit
+	},
+
 	-- Tabrakan fisik antar semua jenis kapal (pemain, sekutu, musuh): poligon lambung 6-sisi di bidang XZ.
 	-- Keparahan damage & lubang tergantung kecepatan relatif saat benturan (closingSpeed).
 	Collision = {

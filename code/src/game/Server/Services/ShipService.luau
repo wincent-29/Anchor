@@ -25,6 +25,7 @@ local Interaction = require(script.Parent.Parent.Interaction)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local SeatExit = require(script.Parent.Parent.World.SeatExit)
 local Seabed = require(script.Parent.Parent.World.Seabed)
+local ShipLadders = require(script.Parent.Parent.World.ShipLadders)
 local ShipPhysics = require(script.Parent.Parent.World.ShipPhysics)
 local GameSessionService = require(script.Parent.GameSessionService)
 local WorldService = require(script.Parent.WorldService)
@@ -262,6 +263,7 @@ local function launchShip(model: Model, shipId: string, dock: CFrame): Model
 	hull:SetAttribute("MoveHandled", 0)
 	CollectionService:AddTag(model, ShipSimulation.Tag)
 	wireShip(model, control)
+	ShipLadders.wire(model)
 	model.Parent = shipsFolder
 	return model
 end

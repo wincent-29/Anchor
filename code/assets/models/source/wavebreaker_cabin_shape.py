@@ -29,6 +29,8 @@ def sect(z, s): k, t = keel(z), main(z); return [(s * half(z) * a, k + (t - k) *
 ZS = [BOW, -25.7, -24.7, -22.5, -20, -17, -14, -10, -6, -2, 3, CABIN['z0'], 10.5, 13.5, 17, STERN]
 def wall(z, y, s=1, out=0.):   # dinding kabin: sambungan lambung dari pagar sampai atap
     f = (y - main(z)) / (ROOF - main(z)); return (s * (skin(z, main(z))[0] * (1 - (1 - CABIN['tilt']) * f) + out), y, lean(z, y))
+GUNGAP = 1.75   # setengah lebar bukaan pagar di moncong meriam
+CANNON_X = {z: round(min(skin(q, DECK)[0] for q in (z - 2, z + 2)) - .5 - 2.0, 2) for z in CANNONS}   # kereta meriam persis di belakang dinding pagar
 if __name__ == '__main__':
     print('panjang', lean(STERN, main(STERN)) - lean(BOW, main(BOW)), 'lebar', 2 * half(-5))
     print('jarak bebas meriam ke dinding', [round(skin(z, DECK)[0], 2) for z in CANNONS], 'dalam kabin', [round(2 * (skin(z, DECK)[0] - .4), 1) for z in (8, 13, 20)], 'tangga ke lambung', round(skin(0, DECK)[0] - .3 + STAIR['x0'], 2))

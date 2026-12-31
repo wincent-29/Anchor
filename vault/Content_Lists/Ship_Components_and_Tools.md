@@ -12,7 +12,7 @@
 | ID | Nama Hull | Fase Tema | Total HP (Jumlah Bagian) | Max Player Slot | Slot Cannon | Slot Sail | Slot Barrel | Bonus AI Slot | Harga / Sumber | Status |
 | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- | :--- |
 | `StarterHull` | Starter Hull *(Tier 1 Flat-Deck — [[Ref_Ship_Beginner_Hull]])* | Pirate | `1200` *(AI)* (bagian `6×150`) | `4` *(sementara)* | `2` | `1` | `1` | TBD | Starter | `[x] Terpasang` |
-| `WavebreakerHull` *(AI, nama usulan)* | Wavebreaker Hull ([[Ship_and_Fortress]] 1.1, [[Ref_Ship_Raised_Quarterdeck]]) | Pirate | TBD | `3` | `4` | `1` + side sail | `2` *(AI)* | `0` | TBD | `[ ] Draft` (sketsa menunggu user) |
+| `WavebreakerHull` *(AI, nama usulan)* | Wavebreaker Hull ([[Ship_and_Fortress]] 1.1, [[Ref_Ship_Raised_Quarterdeck]]) | Pirate | TBD | `3` | `4` | `1` + side sail | `2` *(AI)* | `0` | TBD | `[ ] Draft` (model selesai dirender, menunggu user) |
 | `TBD` | *(Contoh GDD: Orc Hull)* | Fantasy | TBD *(bagian lebih banyak)* | TBD | TBD | TBD | TBD | TBD | `UnlockedLateGame` | `[ ] Draft` |
 
 ## 2. Helm (Passive Buff untuk Kapal)
@@ -38,7 +38,7 @@
 ## 4. Cannon (Daya Hancur Kapal)
 | ID | Nama Cannon | Fase Tema | Base Damage | Reload / Cooldown | Efek Khusus | Harga / Sumber | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `StarterCannon` *(AI)* | Starter Cannon | Pirate | 60 *(AI)* | 3 dtk *(AI)* | — | Starter | `[x] Terpasang` |
+| `StarterCannon` *(AI)* | Starter Cannon | Pirate | 60 *(AI)* | 3 dtk *(AI)* | — | Starter | `[x] Terpasang` (rev 2, 2026-12-31) |
 | `Carronade` *(AI)* | Carronade | Pirate | 95 | 4,5 dtk | Jarak 130 (awal 240) | Tingkat I | `[ ] Draft` (sketsa menunggu user) |
 | `TwinCannon` *(AI)* | Twin Cannon | Pirate | 2 × 36 | 3,6 dtk | Jarak 200, memakai 2 Cannonball | Tingkat II | `[ ] Draft` (sketsa menunggu user) |
 | `Culverin` *(AI)* | Culverin | Pirate | 60 | 3,6 dtk | Jarak 340 | Tingkat II | `[ ] Draft` (sketsa menunggu user) |

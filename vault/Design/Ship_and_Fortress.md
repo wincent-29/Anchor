@@ -30,10 +30,10 @@
 - **Transmog System:** Pemain bisa memakai stat dari Komponen A tetapi menampilkan visual dari skin Komponen B/C yang sudah dimiliki (mencegah tampilan kapal "berantakan" akibat build meta).
 - **Ship Nameplate:** Ditempatkan di papan buritan (*stern*) kapal agar pemain bisa menamai kapalnya sendiri untuk imersi/RP. **WAJIB** difilter menggunakan `TextService:FilterStringAsync` di server sebelum disimpan atau ditampilkan ke pemain lain (`AGENTS.md`).
 
-### 1.1 Kapal Kedua: Wavebreaker Berkabin (sketsa menunggu persetujuan user 2026-12-31)
+### 1.1 Kapal Kedua: Wavebreaker Berkabin (model menunggu persetujuan user 2026-12-31)
 - **Tanpa dek bawah (keputusan user 2026-12-31).** Sebagai gantinya ada **kabin di buritan dengan tangga di luar**, kemudi di atapnya. Kabin **selebar lambung sampai ujung buritan, tanpa ruang di luarnya** (user, rev 2). 4 meriam, 1 tiang, **3 pemain**, tanpa bonus kru AI.
 - Lambung **50 × 21** *(angka AI; user: lebih lebar, sedikit lebih panjang dari rev 1 47 × 17)*. *(AI)* Geladak depan kabin datar, ruang dalam kabin ±18 × 12 × 7 berpintu tanpa daun, tangga di depan kabin sisi kiri, 2 barrel di dalam kabin.
-- Sketsa: `sketches/WavebreakerCabin_1_Kapal.png` & `_2_KabinSideSail.png`; ukuran: `source/wavebreaker_cabin_shape.py`.
+- Sketsa: `sketches/WavebreakerCabin_1_Kapal.png` & `_2_KabinSideSail.png`; ukuran: `source/wavebreaker_cabin_shape.py`. **Model:** `sketches/Wavebreaker_1_Model.png` (`source/wavebreaker_ship.py`, `models/WavebreakerKit.glb`).
 
 ### 1.2 Side Sail (keputusan user 2026-12-31, Planned)
 - Versi lengkap dari layar: selain layar utama, tiang itu punya **side sail**: layar segitiga di **depan** tiang yang **menyatu dengan haluan** (terikat di tiang haluan; user, rev 2). Ada atau tidaknya ditentukan oleh Hull, per tiang *(AI)*.

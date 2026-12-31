@@ -5,9 +5,8 @@
 -- atau kapal pemain (ShipsConfig.Stats) dengan kustomisasi bebas: Cannon, Livery, Sail, Helm, Figurehead.
 -- Dibuat saat pertama kali dibuka, jadi server biasa tidak pernah memuatnya. Angka: EnemiesConfig.ShipGallery.
 -- Kontrak: Workspace.World.EnemyShipGallery (Attribute Kind = "Showcase", Layer 1, PrimaryPart "Ground",
---   Attribute Slot1 / Slot2 = JSON state slot perbandingan).
+--   CompareSlots > Configuration "Slot1" / "Slot2" ber-Attribute Kind, ShipId, Cannon, Livery, Sail, Helm, Figurehead, Version).
 
-local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -35,7 +34,9 @@ local rootModel: Model? = nil
 local compareFolder: Folder? = nil
 local slotModels: { [number]: Model? } = { [1] = nil, [2] = nil }
 local slotPlates: { [number]: Part? } = { [1] = nil, [2] = nil }
+local slotConfigs: { [number]: Configuration? } = { [1] = nil, [2] = nil }
 local slotStates: { [number]: SlotState } = {}
+local syncVersion = 0
 
 -- Kumpulan ID part yang sah per kategori (untuk validasi input klien).
 local validParts: { [string]: { [string]: boolean } } = {
@@ -215,14 +216,22 @@ local function formatSlotSign(slotIndex: number, state: SlotState): string
 	return `{title}\n{table.concat(tags, " | ")}`
 end
 
+local PART_KEYS = { "Cannon", "Livery", "Sail", "Helm", "Figurehead" }
+
 local function syncAttributes()
-	local model = rootModel
-	if not model then
-		return
-	end
+	syncVersion += 1
 	for index = 1, 2 do
+		local cfg = slotConfigs[index]
 		local state = slotStates[index]
-		model:SetAttribute(`Slot{index}`, if state then HttpService:JSONEncode(state) else "")
+		if cfg and state then
+			cfg:SetAttribute("Kind", state.Kind)
+			cfg:SetAttribute("ShipId", state.ShipId)
+			local parts = if state.Kind == "Player" and state.Parts then state.Parts else nil
+			for _, key in PART_KEYS do
+				cfg:SetAttribute(key, if parts then ((parts :: any)[key] or "") else "")
+			end
+			cfg:SetAttribute("Version", syncVersion)
+		end
 	end
 end
 
@@ -438,6 +447,13 @@ local function build(): Model
 	compare.Name = "CompareSlots"
 	compare.Parent = model
 	compareFolder = compare
+
+	for index = 1, 2 do
+		local cfg = Instance.new("Configuration")
+		cfg.Name = `Slot{index}`
+		cfg.Parent = compare
+		slotConfigs[index] = cfg
+	end
 
 	initDefaults()
 	buildGalleryRows(model, ground)

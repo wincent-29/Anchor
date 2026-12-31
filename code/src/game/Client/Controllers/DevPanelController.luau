@@ -2,7 +2,6 @@
 -- Panel developer untuk mempercepat pengujian. Hanya muncul untuk pemain yang diizinkan server (DevGate); pelaksananya DevService.
 -- Buka/tutup: F2 atau tombol "DEV" di tepi kanan layar. Sengaja polos tanpa animasi.
 
-local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -674,12 +673,24 @@ local function buildEnemyShips()
 	local function readSlotState(slotIndex: number): any?
 		local world = Workspace:FindFirstChild("World")
 		local gallery = world and world:FindFirstChild("EnemyShipGallery")
-		local raw = gallery and gallery:GetAttribute(`Slot{slotIndex}`)
-		if type(raw) ~= "string" or raw == "" then
+		local compare = gallery and gallery:FindFirstChild("CompareSlots")
+		local cfg = compare and compare:FindFirstChild(`Slot{slotIndex}`)
+		if not cfg then
 			return nil
 		end
-		local ok, decoded = pcall(HttpService.JSONDecode, HttpService, raw)
-		return if ok and type(decoded) == "table" then decoded else nil
+		local kind = cfg:GetAttribute("Kind")
+		local shipId = cfg:GetAttribute("ShipId")
+		if type(kind) ~= "string" or type(shipId) ~= "string" or shipId == "" then
+			return nil
+		end
+		local parts: { [string]: string } = {}
+		for _, cat in partCategories do
+			local value = cfg:GetAttribute(cat)
+			if type(value) == "string" and value ~= "" then
+				parts[cat] = value
+			end
+		end
+		return { Kind = kind, ShipId = shipId, Parts = parts }
 	end
 
 	for _, cat in partCategories do
@@ -769,8 +780,16 @@ local function buildEnemyShips()
 	task.spawn(function()
 		local world = Workspace:WaitForChild("World")
 		local function watchGallery(gallery: Instance)
-			gallery:GetAttributeChangedSignal("Slot1"):Connect(refreshCompare)
-			gallery:GetAttributeChangedSignal("Slot2"):Connect(refreshCompare)
+			local compare = gallery:WaitForChild("CompareSlots", 10)
+			if not compare then
+				return
+			end
+			for index = 1, 2 do
+				local cfg = compare:WaitForChild(`Slot{index}`, 10)
+				if cfg then
+					cfg:GetAttributeChangedSignal("Version"):Connect(refreshCompare)
+				end
+			end
 			refreshCompare()
 		end
 		local existing = world:FindFirstChild("EnemyShipGallery")

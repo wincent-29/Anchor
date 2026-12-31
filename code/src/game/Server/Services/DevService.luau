@@ -32,6 +32,7 @@ local CombatService = require(script.Parent.CombatService)
 local ContainerService = require(script.Parent.ContainerService)
 local CrewAiService = require(script.Parent.CrewAiService)
 local EnemyGalleryService = require(script.Parent.EnemyGalleryService)
+local EnemyShipGalleryService = require(script.Parent.EnemyShipGalleryService)
 local EnemyService = require(script.Parent.EnemyService)
 local EnemyShipService = require(script.Parent.EnemyShipService)
 local FleetService = require(script.Parent.FleetService)
@@ -565,6 +566,15 @@ local HANDLERS: { [string]: ActionServer.Handler } = {
 	end,
 	EnemyGallery = function(player)
 		return teleport(player, EnemyGalleryService:Open())
+	end,
+	EnemyShipGallery = function(player)
+		return teleport(player, EnemyShipGalleryService:Open())
+	end,
+	ShipGallerySlot = function(_, request)
+		return EnemyShipGalleryService:SetCompareSlot(request)
+	end,
+	ShipGallerySwap = function()
+		return EnemyShipGalleryService:SwapCompareSlots()
 	end,
 	SpawnEnemy = function(player, enemyId)
 		local root = CharacterCheck.aliveRoot(player)

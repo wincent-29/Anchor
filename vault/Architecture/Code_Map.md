@@ -133,6 +133,7 @@
 | Melihat pulau tanpa mencarinya di peta | `ShowcaseService:Open(prefabId)`, panel DEV "ISLAND SHOWCASE" |
 | Tier & kelompok sebuah pulau | `GameShared/IslandCatalog`: `find(id)`, `groupOf`, `groups()`, `displayName`; versi lama = `Old = true` di `WorldConfig.Map.References` |
 | Melihat semua musuh sebagai patung + lapangan uji | `EnemyGalleryService:Open()`, panel DEV "ENEMIES" → `Enemy Gallery` |
+| Melihat semua kapal musuh + 2 plot perbandingan (bisa custom kapal pemain) | `EnemyShipGalleryService:Open()`, panel DEV "ENEMY SHIPS" → `Enemy Ship Gallery` |
 | Isi khusus satu pulau (jumlah & jenis musuh) | `IslandContentConfig.Islands[prefabId]`, dibaca `IslandPlanner.override` |
 | Sesuatu yang baru ada setelah Beacon Fortress menyala | `World/FortRestore.observe(fortress, function(restored) ... end)` |
 | Pulau dengan dua wujud (rusak → dibangun lagi) | 1 entri `IslandPlansConfig.Dress` + 2 Plan hiasan; mesinnya `World/IslandDress` (Attribute `Restored`, `Villagers`) |

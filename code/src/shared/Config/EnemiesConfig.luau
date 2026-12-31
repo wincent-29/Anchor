@@ -416,6 +416,35 @@ return {
 		PlayerColor = Color3.fromRGB(140, 168, 189), -- boneka pembanding setinggi pemain
 	},
 
+	-- Galeri khusus kapal musuh + 2 plot perbandingan (panel DEV "Enemy Ship Gallery"; EnemyShipGalleryService).
+	ShipGallery = {
+		Origin = Vector3.new(-300, -320, -1450), -- jauh di bawah laut, terpisah dari EnemyGallery & Showcase
+		GroundSize = Vector3.new(460, 4, 640),
+		GroundColor = Color3.fromRGB(82, 92, 98),
+		WaterColor = Color3.fromRGB(48, 128, 162),
+		WaterTransparency = 0.68,
+		WaterHeight = 10, -- tinggi garis air di atas lantai (studs), cukup untuk lunas d4 tanpa menembus lantai
+		DeckSize = Vector3.new(120, 2, 24), -- panggung pandang di depan 2 plot perbandingan
+		DeckColor = Color3.fromRGB(122, 102, 82),
+		DeckZ = 250, -- posisi Z panggung pandang dari pusat lantai
+		CompareZ = 160, -- posisi Z dua plot perbandingan (Slot 1 kiri, Slot 2 kanan)
+		CompareGap = 18, -- jarak bersih antar tepi lambung Slot 1 & Slot 2 (studs)
+		ComparePlateColor = Color3.fromRGB(66, 74, 82),
+		ComparePlateSize = Vector3.new(34, 6, 1.5),
+		GalleryStartZ = -10, -- baris pertama galeri kapal musuh di belakang plot perbandingan
+		RowGap = 140, -- jarak antar baris faksi (studs); cukup untuk panjang Man o' War (104 studs)
+		ColumnGap = 24, -- jarak bersih antar lambung kapal dalam satu baris (studs)
+		LabelOffsetZ = 14, -- jarak papan nama di depan haluan/buritan kapal (studs)
+		LabelSize = Vector3.new(26, 4.5, 1.2),
+		LabelColor = Color3.fromRGB(46, 50, 56),
+		LabelDistance = 320,
+		LabelPixels = 28,
+		DefaultSlots = {
+			{ Kind = "Enemy", ShipId = "RaiderSloop" },
+			{ Kind = "Player", ShipId = "Wavebreaker" },
+		},
+	},
+
 	-- Cara mayat menghilang per Species: tergeletak selama Delay, lalu memudar selama Fade. Fog = larut menjadi kabut yang
 	-- ikut hilang (faksi The Fog). Delay menunggu klip Death (EnemyAnimationsConfig); jenis tanpa klip langsung larut.
 	LandDeath = {

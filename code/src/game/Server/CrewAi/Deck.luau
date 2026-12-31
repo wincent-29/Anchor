@@ -13,6 +13,7 @@ local DeckConfig = Config.AICrew.Deck
 local CELL = DeckConfig.CellSize
 local FLOOR_SKIP = 0.05 -- studs
 local MIN_FLOOR_NORMAL = 0.7 -- lebih curam dari ini bukan lantai
+local STAIR_NAME = "Collider_Stairs"
 local INSIDE_MARGIN = 2.5 -- studs di luar petak terdekat yang masih dihitung di atas dek
 local INSIDE_BELOW, INSIDE_ABOVE = 2, 14
 
@@ -71,10 +72,15 @@ local function nearestIn(from: { Cell }, point: Vector3): Cell?
 	return best
 end
 
--- Tangga (WedgePart) tidak menghalangi: kotak batasnya penuh, padahal bidangnya miring dan dipijak.
+-- Tangga (WedgePart, atau papan miring bernama Collider_Stairs) tidak menghalangi: kotak batasnya penuh, padahal
+-- bidangnya miring dan dipijak.
+local function isStair(part: Instance): boolean
+	return part:IsA("WedgePart") or part.Name == STAIR_NAME
+end
+
 local function isClear(parts: { BasePart }): boolean
 	for _, part in parts do
-		if not part:IsA("WedgePart") then
+		if not isStair(part) then
 			return false
 		end
 	end
@@ -115,7 +121,7 @@ local function scan(ship: Model, hull: BasePart)
 					break
 				end
 				-- Lanjut dari dalam benda yang kena: lantai berikutnya di bawahnya (geladak di bawah atap kabin).
-				left = if hit.Instance:IsA("WedgePart") then 0 else left - hit.Distance - FLOOR_SKIP -- kolong tangga: buntu
+				left = if isStair(hit.Instance) then 0 else left - hit.Distance - FLOOR_SKIP -- kolong tangga: buntu
 				origin = hit.Position + down * FLOOR_SKIP
 				-- Terhadap kapal, bukan dunia: saat haluan menunduk kena ombak, tangganya jangan dianggap terlalu curam.
 				if hit.Normal:Dot(hull.CFrame.UpVector) <= MIN_FLOOR_NORMAL then

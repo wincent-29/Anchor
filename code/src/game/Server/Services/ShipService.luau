@@ -69,7 +69,6 @@ ShipService.HelmTaken = helmTakenEvent.Event
 local shipsFolder: Folder
 local controlsFolder: Folder
 local sessionShip: Model? = nil
-local testShip: Model? = nil -- kapal uji panel DEV; berlayar sendiri, tanpa HP & stok
 local equippedParts: ShipPartsTypes.Parts = {} -- komponen pilihan kru; ikut pindah saat kapalnya diganti
 local shipCount = 0
 local lastPush: { [Model]: number } = {}
@@ -620,25 +619,6 @@ function ShipService:MoveShip(cframe: CFrame): boolean
 		task.wait()
 	end
 	return true
-end
-
--- Luncurkan `model` sebagai kapal kedua yang bisa dikemudikan (menggantikan kapal uji sebelumnya). Kapal sesi tidak
--- berubah. Mengembalikan titik di deknya.
-function ShipService:LaunchTestShip(model: Model, shipId: string, cframe: CFrame): Vector3
-	local previous = testShip
-	if previous then
-		local control = controlsFolder:FindFirstChild(previous.Name)
-		dismountHelm(previous)
-		handledLeave[previous] = nil
-		previous:Destroy()
-		if control then
-			control:Destroy()
-		end
-	end
-	local launched = launchShip(model, shipId, cframe)
-	testShip = launched
-	local spawn = deckSpawns(launched)[1]
-	return if spawn then spawn.WorldPosition else cframe.Position
 end
 
 -- `ratio` 0..1 dari HP maksimum; 0 = tenggelam.

@@ -43,24 +43,24 @@
 - **Bonus +0,5 dari stat Sail yang terpasang**, jadi tiang bersamping = stat Sail × 1,5. Yang dikali hanya stat dari Sail, bukan kecepatan dasar kapal *(AI)*. Kapal bertiang banyak: kalikan tiap tiang dulu, baru dirata-rata *(AI)*.
 - **Angka *(AI)*:** `StarterSail` = +12 kn & +2 akselerasi, dipisah dari kapalnya (`Balancing/PlayerShip.Sails`). Kapal awal 48 + 12 = 60 kn; Wavebreaker 44 + 18 = 62 kn. Belum ada pemasangan Sail lain; usulan 10 Sail sudah memakai satuan ini ([[Ship_Components_and_Tools]] 3); bonus belok belum ada di kode.
 
-### 1.3 Kapal Ke-3 & Ke-4: Berdek Bawah (permintaan user 2027-01-01; sketsa menunggu penilaian user, belum bermodel)
+### 1.3 Kapal Ke-3 & Ke-4: Berdek Bawah (rev 2 terpasang di Main Game 2027-01-01, menunggu penilaian user)
 - **Dari user:** keduanya punya dek bawah, barrel di atas & di bawah, lebih panjang dari Wavebreaker, 4 pemain. Kapal ke-3 + 1 kru AI. Kapal ke-4 + 2 kru AI dan berkabin seperti Wavebreaker tapi lebih besar.
+- **Revisi user 2027-01-01:** dek bawah lega & sedikit barang; kapal ke-4 punya back sail; keduanya 3 meriam per sisi; tiap lubang di dek bawah menyucurkan air dari retakannya, **tanpa genangan di lantai**; dalam dek agak *gloomy*; **ruang dek mengikuti bentuk lambung, tidak kotak**; **lambung melengkung ala *Sea of Thieves***, tidak blocky ([[Ref_Ship_SoT_Hull]]).
 
-| *(angka & isi AI)* | Kapal ke-3 | Kapal ke-4 |
+| | `Tradewind` *(AI, nama usulan)* | `Sovereign` *(AI, nama usulan)* |
 | :--- | :--- | :--- |
-| Lambung (panjang × lebar) | 65 × 25 | 79 × 31 |
-| Buritan | geladak naik 3,2 stud, kemudi di atasnya | kabin selebar lambung ±29 × 17 × 8, kemudi di atapnya |
-| Tangga ke atas | kiri & kanan | kiri & kanan |
-| Tiang | 2 (depan ber-side sail) | 2 (depan ber-side sail) |
-| Cannon | 6, semua di geladak | 8, semua di geladak |
+| Lambung (panjang × lebar) | 69 × 25 | 85 × 31 |
+| Buritan | geladak naik, kemudi di atasnya | kabin selebar lambung, kemudi di atapnya |
+| Tiang | 2 + side sail | 2 + side sail + back sail |
+| Cannon | 6 (3 per sisi) | 6 (3 per sisi) |
 | Barrel | 2 atas + 2 bawah | 2 atas + 4 bawah |
-| Ruang dek bawah | 16 × 31, tinggi 8,9 | 20 × 41, tinggi 10,2 |
+| Dek bawah (lebar tengah × panjang) | 23 × 33, tinggi 8,9 | 29 × 43, tinggi 10,2 |
+| HP *(AI)* / per bagian / jumlah bagian | 2000 / 180 / 8 | 2600 / 190 / 10 |
+| Kecepatan dasar *(AI)*, slot stok *(AI)* | 43, 48 | 41, 64 |
 
-- Nama, HP, kecepatan, & harga belum ditentukan. Sketsa: `sketches/Ship3_Sketch.png`, `Ship4_Sketch.png`, `Ship3_4_Lineup.png`; ukuran: `source/lowerdeck_ship_shape.py` (`HULL=3` / `4`).
-- **Dek bawah bisa dimasuki (keputusan user 2026-12-30)**, lantainya di bawah garis air sehingga tanpa jendela. Sudah terbukti jalan di greybox (`BilgeTestShip`, [[System_Notes]] "Palka / bilge"). Acuan bentuk: [[Ref_Ship_Raised_Quarterdeck]].
-- **Isi dek bawah *(AI)*:** barrel stok, lentera, rak peluru, satu tempat tidur gantung per kru AI. Tangga lebar di tengah geladak.
-- **Air di bilge = HP kapal yang hilang *(AI)*:** HP penuh = kering, HP habis = penuh lalu tenggelam. Tidak ada angka atau bar baru; kecepatan bocor tetap `LeakPerLevel`.
-- **Lubang ada di dinding bilge *(AI)*** dan ditambal dari dalam (`E`, biaya Wood sama). Air memperlambat jalan, tidak membuat berenang. Kru AI ikut turun menambal.
+- Angka: `Balancing/PlayerShip`; letak: `ShipsConfig`. Coba: `F2` → `SHIP` → `Use Tradewind` / `Use Sovereign`. Kesembilan Livery & set sudah ada untuk keduanya.
+- **Dek bawah bisa dimasuki (keputusan user 2026-12-30)**, lantainya di bawah garis air sehingga tanpa jendela. Lubang ada di dindingnya dan ditambal dari dalam (`E`, biaya Wood sama); kru AI ikut turun menambal.
+- **Belum:** batas 4 pemain & jumlah kru AI per kapal belum ditegakkan kode, harga & pembelian, suara air menyucur.
 
 ### 1.4 Livery: Cat, Motif, & Ornamen Lambung (keputusan user 2026-12-31; tampilan Bridging terpasang, sistem koleksi belum)
 - **Murni tampilan, tanpa buff.** Slot sendiri, terpisah dari Hull.

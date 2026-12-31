@@ -4,6 +4,16 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-31 — Livery (Cat, Motif, Ornamen Lambung) 3 Tingkat Bridging Terpasang di Main Game
+- **Tipe:** aset + kode + Config + vault (baru: `generators/ShipLivery.luau`, 6 paket `Livery_<set>_<ShipId>`; diubah: `ShipPartsConfig`, `World/ShipParts`, `ShipService`; baru: `Ref_Ship_Livery.md`, `LiveryBridging_{1,2}_*.jpg`, `source/ship_livery{,_tex,_sheet}.py`; diubah: `Ship_and_Fortress.md` 1.4, `Ship_Components_and_Tools.md` 5.2).
+- **Permintaan user:** lambung terlalu polos. Livery murni tampilan, didapat dengan mengoleksi satu set (Helm, Sail, Figurehead, Cannon; Hull tidak termasuk), mulai dari Bridging.
+- **Rev 2:** rev 1 terlalu mewah menurut user; disederhanakan jadi sabuk besi / satu pita krem / navy di lambung atas, masing-masing maksimal satu lis.
+- **Isi:** Ironbound, Naval Brass, Gilded di kapal awal & Wavebreaker, dirender di atas model kapal & komponen yang asli. 0 permukaan bertumpuk.
+- **Aturan baru (user):** setiap Livery wajib ada untuk semua Hull, dan sebaliknya; Studio memberi peringatan bila ada yang kurang.
+- **Teruji:** pasang, ganti, dan lepas Livery di kedua kapal (mode Edit); warna dicek & dikoreksi di Studio.
+- **Lolos tes di Play (2026-12-31):** 3 Livery di kedua kapal, set tanpa Livery mengembalikan kayu polos, tanpa peringatan `[ShipParts]`.
+- **Belum:** penilaian user di game, kode koleksi set, HP, 2+ pemain, berlayar & bocor dengan Livery terpasang.
+
 ## 2026-12-31 — Implementasi 3 Tingkat Tier Bridging + Pondasi VFX Meriam
 - **Tipe:** aset + kode + Config (baru: `Config/CannonVfxConfig`, `source/ship_sets_cannonball.py`, `ShipSet_{ironbound,navalbrass,gilded}.{glb,json,blend}`, tekstur `textures_ship_sets/{Set,Flag,Jib}_{ironbound,navalbrass,gilded}_*`; diubah: `Config/init`, `ShipPartsConfig`, `CannonService`, `CannonballService`, `CannonballController`, `DevPanelController`, `generators/ShipSet.luau`, `source/ship_set.py`, `ship_sets_{tex,flags,sail,cannon,helm}.py`).
 - **Permintaan user:** implementasikan tampilan & VFX 3 tingkat Tier Bridging (Ironbound, Naval Brass, Gilded) sesuai sketsa yang sudah disetujui, dengan logam meriam/peluru lebih matte (tidak glossy), tanpa Figurehead.

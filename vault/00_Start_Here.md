@@ -34,6 +34,7 @@
   - [[Ref_Ship_Sets]] — **Wajib untuk model Sail, Cannon, Helm, & Figurehead:** sketsa disetujui, 6 sudut + ukuran + warna
   - [[Ref_Ship_Livery]] — Cat, motif, & ornamen lambung: sketsa 3 tingkat Bridging, cara membuat Livery berikutnya
   - [[Ref_Ship_Cosmetics]] — Acuan tampilan Sail, Cannon, Helm, & Figurehead: bentuk sama, makin tinggi makin keren
+  - [[Ref_Ship_SoT_Hull]] — **Wajib untuk Hull baru:** lambung melengkung ala Sea of Thieves, tidak kotak
   - [[Ref_Ship_Raised_Quarterdeck]] — Acuan kapal pemain kedua: geladak buritan naik, dua tiang
   - [[Ref_World_MoodyForest_Survival_HUD]] — Hutan berkabut bertekstur padat & layout HUD survival (gaya dunia sudah di-merge ke [[World_Art_Rules]]; layout HUD masih usulan)
   - [[Ref_Combat_VFX_and_SFX_Videos]] — Bedah 3 video VFX & SFX serangan (aturannya sudah di [[Animation_VFX_SFX_Workflow]])

@@ -17,6 +17,7 @@ export type ShipStats = {
 	DockShift: Vector3, -- geseran dari titik sandar dermaga supaya kapal yang lebih lebar tidak menembusnya
 	Draft: number, -- kedalaman lambung di bawah permukaan; dasar lebih dangkal = kandas
 	SectionHealth: number, -- HP tiap bagian hull
+	LowerDeck: number?, -- tinggi lantai dek bawah; ada = semua lubang di dinding dek bawah & airnya menyucur ke dalam
 	Sections: { HullSection },
 	CannonId: string, -- model di ServerStorage.Assets.ShipComponents
 	Cannons: { CFrame }, -- letak meriam (lantai) relatif Part "Hull"; LookVector = arah laras
@@ -25,7 +26,9 @@ export type ShipStats = {
 -- Letak relatif Part "Hull". Haluan = -Z, kiri (port) = -X.
 export type HullSection = {
 	Center: Vector3, -- pusat bagian di sisi lambung; tembakan merusak bagian yang pusatnya paling dekat
-	Hole: Vector3, -- tempat lubang terlihat & ditambal di atas dek
+	Hole: Vector3, -- tempat lubang terlihat & ditambal: di dek, atau di dinding dek bawah (LowerDeck)
+	Normal: Vector3?, -- arah dinding dek bawah ke dalam ruangan di titik Hole (hanya kapal ber-LowerDeck)
+	Run: number?, -- jarak mendatar dari Hole ke tepi lantai dek bawah, karena dindingnya miring (studs)
 }
 
 -- Angka kapal + stat layarnya.
@@ -37,6 +40,8 @@ end
 
 local starterSpeed, starterAcceleration = withSail(PlayerShip.StarterShip, "StarterSail", false)
 local wavebreakerSpeed, wavebreakerAcceleration = withSail(PlayerShip.Wavebreaker, "StarterSail", true)
+local tradewindSpeed, tradewindAcceleration = withSail(PlayerShip.Tradewind, "StarterSail", true)
+local sovereignSpeed, sovereignAcceleration = withSail(PlayerShip.Sovereign, "StarterSail", true)
 
 return {
 	DefaultShipId = "StarterShip",
@@ -119,6 +124,168 @@ return {
 				CFrame.new(7.93, 3.6, -4) * CFrame.Angles(0, math.rad(-90), 0),
 			},
 		},
+		-- Kapal ketiga: dek bawah, geladak buritan naik tanpa kabin (assets/generators/LowerDeckShips.luau).
+		Tradewind = {
+			MaxSpeed = tradewindSpeed,
+			Acceleration = tradewindAcceleration,
+			Deceleration = PlayerShip.Tradewind.Deceleration,
+			TurnSpeed = PlayerShip.Tradewind.TurnSpeed,
+			MinTurnMultiplier = PlayerShip.Tradewind.MinTurnMultiplier,
+			TurnAcceleration = PlayerShip.Tradewind.TurnAcceleration,
+			MaxHealth = PlayerShip.Tradewind.MaxHealth,
+			StorageSlots = PlayerShip.Tradewind.StorageSlots,
+			SideSail = true,
+			DockShift = Vector3.new(8, 0, -12),
+			Draft = 6,
+			LowerDeck = -5.5,
+			SectionHealth = PlayerShip.Tradewind.SectionHealth,
+			Sections = {
+				{
+					Center = Vector3.new(-10.09, 0, -20),
+					Hole = Vector3.new(-10.539, -2.3, -9.88),
+					Normal = Vector3.new(0.834, 0.552, 0),
+					Run = 3.38,
+				},
+				{
+					Center = Vector3.new(-12.48, 0, -8),
+					Hole = Vector3.new(-10.711, -2.3, -3.5),
+					Normal = Vector3.new(0.837, 0.547, 0),
+					Run = 3.41,
+				},
+				{
+					Center = Vector3.new(-12.18, 0, 4),
+					Hole = Vector3.new(-10.503, -2.3, 2.88),
+					Normal = Vector3.new(0.841, 0.541, 0),
+					Run = 3.35,
+				},
+				{
+					Center = Vector3.new(-10.94, 0, 17),
+					Hole = Vector3.new(-10.04, -2.3, 9.26),
+					Normal = Vector3.new(0.846, 0.533, 0),
+					Run = 3.23,
+				},
+				{
+					Center = Vector3.new(10.09, 0, -20),
+					Hole = Vector3.new(10.539, -2.3, -9.88),
+					Normal = Vector3.new(-0.834, 0.552, 0),
+					Run = 3.38,
+				},
+				{
+					Center = Vector3.new(12.48, 0, -8),
+					Hole = Vector3.new(10.711, -2.3, -3.5),
+					Normal = Vector3.new(-0.837, 0.547, 0),
+					Run = 3.41,
+				},
+				{
+					Center = Vector3.new(12.18, 0, 4),
+					Hole = Vector3.new(10.503, -2.3, 2.88),
+					Normal = Vector3.new(-0.841, 0.541, 0),
+					Run = 3.35,
+				},
+				{
+					Center = Vector3.new(10.94, 0, 17),
+					Hole = Vector3.new(10.04, -2.3, 9.26),
+					Normal = Vector3.new(-0.846, 0.533, 0),
+					Run = 3.23,
+				},
+			},
+			CannonId = "StarterCannon",
+			Cannons = {
+				CFrame.new(-7.02, 4.2, -20) * CFrame.Angles(0, math.rad(90), 0),
+				CFrame.new(7.02, 4.2, -20) * CFrame.Angles(0, math.rad(-90), 0),
+				CFrame.new(-9.1, 4.2, -10) * CFrame.Angles(0, math.rad(90), 0),
+				CFrame.new(9.1, 4.2, -10) * CFrame.Angles(0, math.rad(-90), 0),
+				CFrame.new(-9.12, 4.2, 0) * CFrame.Angles(0, math.rad(90), 0),
+				CFrame.new(9.12, 4.2, 0) * CFrame.Angles(0, math.rad(-90), 0),
+			},
+		},
+		-- Kapal keempat: dek bawah, kabin, & back sail (assets/generators/LowerDeckShips.luau).
+		Sovereign = {
+			MaxSpeed = sovereignSpeed,
+			Acceleration = sovereignAcceleration,
+			Deceleration = PlayerShip.Sovereign.Deceleration,
+			TurnSpeed = PlayerShip.Sovereign.TurnSpeed,
+			MinTurnMultiplier = PlayerShip.Sovereign.MinTurnMultiplier,
+			TurnAcceleration = PlayerShip.Sovereign.TurnAcceleration,
+			MaxHealth = PlayerShip.Sovereign.MaxHealth,
+			StorageSlots = PlayerShip.Sovereign.StorageSlots,
+			SideSail = true,
+			DockShift = Vector3.new(11, 0, -25),
+			Draft = 6.5,
+			LowerDeck = -6,
+			SectionHealth = PlayerShip.Sovereign.SectionHealth,
+			Sections = {
+				{
+					Center = Vector3.new(-11.8, 0, -26),
+					Hole = Vector3.new(-12.763, -2.8, -13.97),
+					Normal = Vector3.new(0.785, 0.62, 0),
+					Run = 3.73,
+				},
+				{
+					Center = Vector3.new(-15.24, 0, -13),
+					Hole = Vector3.new(-13.214, -2.8, -6.99),
+					Normal = Vector3.new(0.781, 0.625, 0),
+					Run = 3.84,
+				},
+				{
+					Center = Vector3.new(-15.38, 0, -1),
+					Hole = Vector3.new(-13.102, -2.8, -0.01),
+					Normal = Vector3.new(0.784, 0.62, 0),
+					Run = 3.81,
+				},
+				{
+					Center = Vector3.new(-14.64, 0, 11),
+					Hole = Vector3.new(-12.699, -2.8, 6.97),
+					Normal = Vector3.new(0.79, 0.614, 0),
+					Run = 3.7,
+				},
+				{
+					Center = Vector3.new(-12.94, 0, 23),
+					Hole = Vector3.new(-12.01, -2.8, 13.96),
+					Normal = Vector3.new(0.799, 0.601, 0),
+					Run = 3.53,
+				},
+				{
+					Center = Vector3.new(11.8, 0, -26),
+					Hole = Vector3.new(12.763, -2.8, -13.97),
+					Normal = Vector3.new(-0.785, 0.62, 0),
+					Run = 3.73,
+				},
+				{
+					Center = Vector3.new(15.24, 0, -13),
+					Hole = Vector3.new(13.214, -2.8, -6.99),
+					Normal = Vector3.new(-0.781, 0.625, 0),
+					Run = 3.84,
+				},
+				{
+					Center = Vector3.new(15.38, 0, -1),
+					Hole = Vector3.new(13.102, -2.8, -0.01),
+					Normal = Vector3.new(-0.784, 0.62, 0),
+					Run = 3.81,
+				},
+				{
+					Center = Vector3.new(14.64, 0, 11),
+					Hole = Vector3.new(12.699, -2.8, 6.97),
+					Normal = Vector3.new(-0.79, 0.614, 0),
+					Run = 3.7,
+				},
+				{
+					Center = Vector3.new(12.94, 0, 23),
+					Hole = Vector3.new(12.01, -2.8, 13.96),
+					Normal = Vector3.new(-0.799, 0.601, 0),
+					Run = 3.53,
+				},
+			},
+			CannonId = "StarterCannon",
+			Cannons = {
+				CFrame.new(-9.64, 5, -24) * CFrame.Angles(0, math.rad(90), 0),
+				CFrame.new(9.64, 5, -24) * CFrame.Angles(0, math.rad(-90), 0),
+				CFrame.new(-11.87, 5, -12.5) * CFrame.Angles(0, math.rad(90), 0),
+				CFrame.new(11.87, 5, -12.5) * CFrame.Angles(0, math.rad(-90), 0),
+				CFrame.new(-11.92, 5, -1) * CFrame.Angles(0, math.rad(90), 0),
+				CFrame.new(11.92, 5, -1) * CFrame.Angles(0, math.rad(-90), 0),
+			},
+		},
 	} :: { [string]: ShipStats },
 
 	-- Grounding: kapal HANYA kandas saat ujung haluan benar-benar menyentuh daratan (Part "Ground").
@@ -144,6 +311,15 @@ return {
 	},
 
 	-- Tangga tali: satu tombol, langsung berdiri di dek (World/ShipLadders).
+	-- Suasana di dek bawah (HoldController): layar digelapkan & warnanya diredam selama kamera di dalamnya.
+	LowerDeckMood = {
+		Brightness = -0.08,
+		Contrast = 0.1,
+		Saturation = -0.38,
+		Tint = Color3.fromRGB(162, 170, 186),
+		FadeTime = 0.6, -- detik
+	},
+
 	Boarding = {
 		PromptDistance = 8, -- studs dari tangga setinggi permukaan laut; dek > 8 stud, jadi tombolnya tidak muncul di sana
 		DeckInset = 3.4, -- jarak mendarat ke dalam dari tangga (studs)

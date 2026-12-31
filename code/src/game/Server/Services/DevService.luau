@@ -17,7 +17,6 @@ local NoCooldown = require(ReplicatedStorage.GameShared.NoCooldown)
 local WorldProgress = require(ReplicatedStorage.GameShared.WorldProgress)
 local ActionServer = require(script.Parent.Parent.ActionServer)
 local DevAccess = require(script.Parent.Parent.DevAccess)
-local BilgeTestShip = require(script.Parent.Parent.World.BilgeTestShip)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
 local IslandDress = require(script.Parent.Parent.World.IslandDress)
 local IslandLayout = require(script.Parent.Parent.World.IslandLayout)
@@ -494,21 +493,6 @@ local HANDLERS: { [string]: ActionServer.Handler } = {
 		end
 		ShipService:SetParts(set.Parts)
 		return true, nil
-	end,
-	-- Kapal greybox berbilge di dekat kapal kru; pemain langsung dipindah ke deknya.
-	BilgeTestShip = function(player)
-		local ship = ShipService:GetSessionShip()
-		if not ship then
-			return false, "NoShip"
-		end
-		local model = BilgeTestShip.build()
-		local beside = ship:GetPivot() * CFrame.new(0, 0, -DevConfig.TestShipDistance)
-		local spot = SeaFinder.find(beside.Position, model:GetExtentsSize())
-		if not spot then
-			model:Destroy()
-			return false, "NoSea"
-		end
-		return teleport(player, ShipService:LaunchTestShip(model, BilgeTestShip.ShipId, spot))
 	end,
 	ShipHealth = function(_, ratio)
 		if not Guard.isNumberInRange(ratio, 0, 1) then

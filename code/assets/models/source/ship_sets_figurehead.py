@@ -3,7 +3,8 @@
 from ship_sets_kit import *
 from mathutils.bvhtree import BVHTree
 CHECK = (('Figurehead', 'ScrollS'), ('Figurehead', 'ScrollW'))
-SLOT = dict(S=(0, 5.2, -22.9), W=(0, 5.2, -28.6)); KIT = dict(S='StarterShipKit', W='WavebreakerKit'); OFF = V((0, .4, .2))   # sketsa memakai (0, 5.6, -22.7)
+SLOT = dict(S=(0, 5.2, -22.9), W=(0, 5.2, -28.6), T=(0, 5.8, -38.34), V=(0, 6.6, -46.74)); KIT = dict(S='StarterShipKit', W='WavebreakerKit', T='TradewindKit', V='SovereignKit');   # T & V = FIG di lowerdeck_ship_shape.py
+OFF = V((0, .4, .2))   # sketsa memakai (0, 5.6, -22.7)
 X = V((1, 0, 0)); flip = lambda p: V((-p[0], p[1], p[2]))
 
 # ---------- alat ukir bersama
@@ -382,7 +383,7 @@ def build(name):
 
 # ---------- pratinjau: enam sudut, lalu terpasang di haluan kedua kapal
 def ship(w):
-    parts = dict(S=('Hull_',), W=('Hull_', 'SideSail_'))[w]; out = []
+    parts = dict(S=('Hull_',), W=('Hull_', 'SideSail_')).get(w, ('Hull_', 'Sail_')); out = []
     with bpy.data.libraries.load(f'{HERE}/../{KIT[w]}.blend') as (a, b): b.objects = [n for n in a.objects if n.startswith(parts)]
     for o in b.objects:
         bpy.context.scene.collection.objects.link(o); q = (V((0, 3.6, -7.4)) if o.name.startswith('SideSail') else V((0, 0, 0))) - V(SLOT[w]); o.location = (q.x, -q.z, q.y); o['real'] = o.name; o.name = f'Preview{w}_' + o.name; out.append(o)

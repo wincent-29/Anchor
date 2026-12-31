@@ -13,8 +13,8 @@
 | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- | :--- |
 | `StarterHull` | Starter Hull *(Tier 1 Flat-Deck — [[Ref_Ship_Beginner_Hull]])* | Pirate | `1200` *(AI)* (bagian `6×150`) | `4` *(sementara)* | `2` | `1` | `1` | TBD | Starter | `[x] Terpasang` |
 | `WavebreakerHull` *(AI, nama usulan)* | Wavebreaker Hull ([[Ship_and_Fortress]] 1.1, [[Ref_Ship_Raised_Quarterdeck]]) | Pirate | `1600` *(AI)* (bagian `8×150`) | `3` | `4` | `1` + side sail | `2` *(AI)* | `0` | TBD | `[/]` Terpasang di Main Game (tombol DEV); belum bisa dibeli |
-| `TBD` | Kapal ke-3 ([[Ship_and_Fortress]] 1.3) | Pirate | TBD | `4` | `6` *(AI)* | `2` + side sail *(AI)* | `4` *(AI)* | `1` | TBD | `[ ]` Sketsa menunggu user |
-| `TBD` | Kapal ke-4 ([[Ship_and_Fortress]] 1.3) | Pirate | TBD | `4` | `8` *(AI)* | `2` + side sail *(AI)* | `6` *(AI)* | `2` | TBD | `[ ]` Sketsa menunggu user |
+| `TradewindHull` *(AI, nama usulan)* | Tradewind Hull, berdek bawah ([[Ship_and_Fortress]] 1.3) | Pirate | `2000` *(AI)* (bagian `8×180`) | `4` | `6` | `2` + side sail | `4` | `1` | TBD | `[/]` Terpasang di Main Game (tombol DEV); belum bisa dibeli |
+| `SovereignHull` *(AI, nama usulan)* | Sovereign Hull, berdek bawah & berkabin ([[Ship_and_Fortress]] 1.3) | Pirate | `2600` *(AI)* (bagian `10×190`) | `4` | `6` | `2` + side sail + back sail | `6` | `2` | TBD | `[/]` Terpasang di Main Game (tombol DEV); belum bisa dibeli |
 | `TBD` | *(Contoh GDD: Orc Hull)* | Fantasy | TBD *(bagian lebih banyak)* | TBD | TBD | TBD | TBD | TBD | `UnlockedLateGame` | `[ ] Draft` |
 
 ## 2. Helm (Passive Buff untuk Kapal)

@@ -37,6 +37,30 @@ return {
 		MinTurnMultiplier = 0.5,
 		TurnAcceleration = 0.75,
 	},
+	-- Berdek bawah, 6 meriam *(AI)*. 8 bagian x 180 = 1440.
+	Tradewind = {
+		MaxHealth = 2000,
+		SectionHealth = 180,
+		StorageSlots = 48,
+		MaxSpeed = 43, -- + side sail 18 = 61
+		Acceleration = 5.5,
+		Deceleration = 12,
+		TurnSpeed = 0.52,
+		MinTurnMultiplier = 0.5,
+		TurnAcceleration = 0.65,
+	},
+	-- Terbesar: dek bawah, kabin, back sail *(AI)*. 10 bagian x 190 = 1900.
+	Sovereign = {
+		MaxHealth = 2600,
+		SectionHealth = 190,
+		StorageSlots = 64,
+		MaxSpeed = 41, -- + side sail 18 = 59
+		Acceleration = 5,
+		Deceleration = 11,
+		TurnSpeed = 0.46,
+		MinTurnMultiplier = 0.5,
+		TurnAcceleration = 0.55,
+	},
 
 	-- ===== Meriam =====
 	Cannon = {

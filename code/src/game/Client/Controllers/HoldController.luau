@@ -1,17 +1,22 @@
 --!strict
 -- Palka di bawah garis air (GameShared/ShipHolds). Permukaan laut menembus lambung dan tidak bisa dilubangi, jadi:
 --   * kepala pemain di dalam palka -> kameranya ditahan di dalam juga, dan laut di sekitar tidak digambar;
+--   * selama di dalam, layar digelapkan & warnanya diredam (ShipsConfig.LowerDeckMood);
 --   * dilihat dari luar -> Part "HoldGloom" (gelap, sedikit di atas garis air) menutupi air yang menembus lambung.
 
 local CollectionService = game:GetService("CollectionService")
+local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
+local Config = require(ReplicatedStorage.Shared.Config)
 local OceanRenderer = require(ReplicatedStorage.Shared.Ocean.OceanRenderer)
 local ShipHolds = require(ReplicatedStorage.GameShared.ShipHolds)
 local LocalCharacter = require(script.Parent.Parent.LocalCharacter)
 
+local Mood = Config.Ships.LowerDeckMood
 local GLOOM_TAG = "HoldGloom"
 local WALL_GAP = 0.6 -- jarak kamera dari dinding palka (studs)
 local RETURN_SPEED = 8 -- kecepatan kamera mundur lagi setelah terjepit; mendekat selalu seketika
@@ -21,7 +26,30 @@ local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Include
 rayParams.RespectCanCollide = true
 
+local mood: ColorCorrectionEffect? = nil
+local moodShown = false
+
 local HoldController = {}
+
+local function showMood(shown: boolean)
+	if shown == moodShown then
+		return
+	end
+	moodShown = shown
+	local effect = mood
+	if not effect then
+		effect = Instance.new("ColorCorrectionEffect")
+		effect.Name = "LowerDeckMood"
+		effect.Parent = Lighting
+		mood = effect
+	end
+	TweenService:Create(effect, TweenInfo.new(Mood.FadeTime, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
+		Brightness = if shown then Mood.Brightness else 0,
+		Contrast = if shown then Mood.Contrast else 0,
+		Saturation = if shown then Mood.Saturation else 0,
+		TintColor = if shown then Mood.Tint else Color3.new(1, 1, 1),
+	}):Play()
+end
 
 -- Kamera diturunkan ke bawah langit-langit (bukan ditarik lurus ke kepala), lalu dipotong di depan tangga & dinding.
 local function insideView(hold: BasePart, focus: Vector3, position: Vector3, dt: number): Vector3
@@ -56,6 +84,7 @@ local function step(dt: number)
 
 	local inside = ShipHolds.at(camera.CFrame.Position)
 	OceanRenderer.setHidden(inside ~= nil)
+	showMood(inside ~= nil)
 	for _, gloom in CollectionService:GetTagged(GLOOM_TAG) do
 		local own = inside ~= nil and inside.Parent == gloom.Parent;
 		(gloom :: BasePart).LocalTransparencyModifier = if own then 1 else 0

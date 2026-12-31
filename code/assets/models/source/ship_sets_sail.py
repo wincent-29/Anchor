@@ -109,20 +109,21 @@ def mainsail(kind, look):
     yt, rt = s_['top']; spun(k, (0, yt - .95, 0), (0, 1, 0), [(rt, 0), (rt + .24, 0), (rt + .24, .3), (rt, .3)], rope, 8)   # lilitan tali di tiang
     for s in (-1, 1): tube(k, [(s * e * .96, y + r * .8, z), (s * (rt + .1), yt - .8, -.1)], .08 * f, rope); c = G[nx if s > 0 else 0, ny][0]; tube(k, [c, s_['clew'](s)], .08 * f, rope); knob(k, c, .17 * f, tip, 6)
     pennant(k, s_['top'], 0, f, look['top'], tip, pole); return k
-def sidesail(look):
-    k = SK('JibW', 9); rope = look.get('rope', 'rope'); H, B, A = [wh(*p) for p in W_.JIB]; n = 14; P = {}; U = {}; F = []; lo = min(H.z, B.z, A.z); hi = max(H.z, B.z, A.z); y0 = min(B.y, A.y)
+def triangle(name, look, H, B, A, lines, flip=False, w=1.):   # layar segitiga: H puncak, B ujung jauh, A sudut di tiang; lines = tali tambahan; flip = gambar dibalik (layar buritan)
+    k = SK(name, 9); rope = look.get('rope', 'rope'); n = 14; P = {}; U = {}; F = []; lo = min(H.z, B.z, A.z); hi = max(H.z, B.z, A.z); y0 = min(B.y, A.y)
     for i in range(n + 1):
-        for j in range(n + 1 - i): a, b = j / n, i / n; g = 1 - a - b; p = H * a + B * b + A * g; U[i, j] = ((p.z - lo) / (hi - lo), (p.y - y0) / (H.y - y0)); P[i, j] = p + V((-28 * a * b * g, 0, 0))
+        for j in range(n + 1 - i): a, b = j / n, i / n; g = 1 - a - b; p = H * a + B * b + A * g; u = (p.z - lo) / (hi - lo); U[i, j] = (1 - u if flip else u, (p.y - y0) / (H.y - y0)); P[i, j] = p + V((-28 * a * b * g * w, 0, 0))
     for i in range(n):
         for j in range(n - i): F.append(((i, j), (i + 1, j), (i, j + 1))); F += [((i + 1, j), (i + 1, j + 1), (i, j + 1))] if i + j < n - 1 else []
     fabric(k, 'Jib', P, F, U, .06); m = (H + B + A) / 3
-    def bolt(pts, w):   # tali tepi, digeser keluar sebesar jari-jarinya
-        d = pts[-1] - pts[0]; q = V((0, d.z, -d.y)).normalized(); q = q if q.dot(pts[0] - m) > 0 else -q; tube(k, [p + q * w * .95 for p in pts], w, rope)
-    bolt([H, B], .13); bolt([B, A], .1); bolt([A, H], .1)
-    MZ, MT = W_.MAST; tube(k, [H, wh(0, MT - 4.6, MZ - .4)], .1, rope); tube(k, [B, B + V((0, -.55, -.6))], .13, rope)
-    for s in (-1, 1): tube(k, [A, wh(*W_.skin(-15.6, W_.main(-15.6) + W_.RAIL - W_.WALL + .1, s, -.3))], .1, rope)
+    for p, q, r in ((H, B, .13), (B, A, .1), (A, H, .1)):   # tali tepi, digeser keluar sebesar jari-jarinya
+        d = q - p; o = V((0, d.z, -d.y)).normalized(); o = o if o.dot(p - m) > 0 else -o; tube(k, [e + o * r * .95 for e in (p, q)], r, rope)
+    for a, b, r in lines: tube(k, [a, b], r, rope)
     for p in (H, B, A): knob(k, p, .24, look['tip'], 6)
     return k
+def sidesail(look):
+    H, B, A = [wh(*p) for p in W_.JIB]; MZ, MT = W_.MAST
+    return triangle('JibW', look, H, B, A, [(H, wh(0, MT - 4.6, MZ - .4), .1), (B, B + V((0, -.55, -.6)), .13)] + [(A, wh(*W_.skin(-15.6, W_.main(-15.6) + W_.RAIL - W_.WALL + .1, s, -.3)), .1) for s in (-1, 1)])
 def build(name):
     look = LOOK[name]
     for kind in 'SW': k = mainsail(kind, look); EXTRA.get(name, lambda *a: 0)(k, SHIPS[kind]); k.done()

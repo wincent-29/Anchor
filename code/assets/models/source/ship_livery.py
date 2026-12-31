@@ -1,11 +1,11 @@
-# Livery (cat, motif, ornamen lambung) tiga tingkat Bridging di kapal awal (S) & Wavebreaker (W). Tampilan saja. Aturan: vault Ref_Ship_Livery.
-#   blender --background --python ship_livery.py -- <folder hasil> <folder kerja berisi tex2/> <starter|ironbound|navalbrass|gilded> <S|W> [EXPORT | nama tampak ...]
+# Livery (cat, motif, ornamen lambung) di kapal awal (S), Wavebreaker (W), Tradewind (T), & Sovereign (V). Tampilan saja. Aturan: vault Ref_Ship_Livery.
+#   blender --background --python ship_livery.py -- <folder hasil> <folder kerja berisi tex2/> <starter|ironbound|navalbrass|gilded> <S|W|T|V> [EXPORT | nama tampak ...]
 # Cat = tekstur Hull_<set> (ship_livery_tex.py) + repaint(): muka Hull_Wood dipindah ke baris lain, sama untuk semua Livery. Ornamen = mesh Livery_Paint bertekstur Set_<set>.
 import sys, os; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 A = sys.argv[sys.argv.index('--') + 1:]; NAME, SHIP = A[2], A[3]; BARE = NAME == 'starter'
 if BARE: sys.argv[sys.argv.index('--') + 3] = 'ironbound'
 from ship_sets_kit import *
-P = 'Paint'; S_ = SHIP == 'S'; SEA = -1.8
+P = 'Paint'; S_ = SHIP == 'S'; LD = SHIP in 'TV'; SEA = -1.8; FIG_AT = (0, 5.2, -22.9 if S_ else -28.6); KS = 1.2 if SHIP == 'V' else 1.; SHIP_ID = dict(S='StarterShip', W='Wavebreaker', T='Tradewind', V='Sovereign')[SHIP]
 if S_:
     from starter_ship_shape import *
     def wprof(t):
@@ -17,6 +17,14 @@ if S_:
     top = sheer; ZR = [-21.6 + i * 1.2 for i in range(32)] + [16.9]; WALE = lambda z: keel(z) + (sheer(z) - keel(z)) * .73
     STRIPE = lambda z: (keel(z) + (sheer(z) - keel(z)) * .52, WALE(z) - .3); UNDER = lambda z: keel(z) + (sheer(z) - keel(z)) * .28
     STEM = [(0, sheer(-22) + 1.35, -22.35), (0, 5.5, -22.3), (0, 2.6, -22.2), (0, .8, -21.9)]; KIT = 'StarterShipKit'
+elif LD:   # kapal berdek bawah: ukuran pita & lis sama dengan lowerdeck_ship.py build_hull()
+    os.environ['HULL'] = '3' if SHIP == 'T' else '4'
+    from lowerdeck_ship_shape import *
+    side = lambda z, y, s, out=0.: V(skin(z, y, s, out)) if y <= main(z) else V(wall(z, y, s, out))
+    def aft(x, y, out=0.): return V((x, y, lean(STERN, y) + out))
+    top = main; WALE = lambda z: DECK - .65 + lift(z); STRIPE = lambda z: (DECK - .40 - HB + lift(z), DECK - .92 + lift(z))
+    ZR = [BOW + .4, BOW + .9] + [BOW + 1.7 + i * 1.3 for i in range(int((STERN - CORNER - BOW - 2.3) / 1.3) + 1)] + [STERN - CORNER * f for f in (1, .65, .38, .18, .03)]; UNDER = lambda z: keel(z) + (main(z) - keel(z)) * .42; y0 = main(BOW)
+    STEM = [(0, y0 + 2.5, lean(BOW, y0) - .45)] + [(0, y, lean(BOW, y) - .3) for y in (DECK + 1.6, DECK - .2, DECK - 1.8, .6)]; KIT = SHIP_ID + 'Kit'; FIG_AT = FIG
 else:
     from wavebreaker_cabin_shape import *
     side = lambda z, y, s, out=0.: V(skin(z, y, s, out)) if y <= main(z) else V(wall(z, y, s, out))
@@ -26,23 +34,25 @@ else:
     STEM = [(0, y0 + 2.5, lean(BOW, y0) - .45)] + [(0, y, lean(BOW, y) - .3) for y in (5.2, 3.4, 1.8, .6)]; KIT = 'WavebreakerKit'
 
 # ---------- rakit kapal dari model yang sudah jadi
-def load(kit, names):
-    with bpy.data.libraries.load(f'{HERE}/../{kit}.blend') as (a, b): b.objects = [n for n in a.objects if n in names]
+def load(kit, names, folder=f'{HERE}/..'):
+    with bpy.data.libraries.load(f'{folder}/{kit}.blend') as (a, b): b.objects = [n for n in a.objects if n in names]
     return {o.name.split('.')[0]: o for o in b.objects if o}
 def put(o, at=(0, 0, 0), ry=0.): d = bpy.data.objects.new('view', o.data); d.matrix_world = Matrix.Translation((at[0], -at[2], at[1])) @ Matrix.Rotation(ry, 4, 'Z'); bpy.context.scene.collection.objects.link(d); return d
 base = load(KIT, ['Hull_Wood', 'Hull_Metal', 'Hull_ShipTrim', 'Barrel_Wood', 'Barrel_Metal', 'HelmBase_Wood', 'HelmWheel_Wood', 'Sail_Wood', 'Sail_Metal', 'Sail_ShipTrim', 'SideSail_Metal', 'SideSail_ShipTrim'])
 hull = [put(o) for n, o in base.items() if n.startswith('Hull')]
 if S_: at = dict(Helm=(0, DECK, HELM), Sail=(0, DECK, MAST), Guns=[(s * CANNON_X, DECK, CZ) for s in (-1, 1)], Barrels=[(BARREL[0], DECK + 1.8, BARREL[1])])
+elif LD: at = dict(Helm=(0, ROOF, HELM), Sail=(0, DECK, MASTS[0][0]), Guns=[(s * CANNON_X[z], DECK, z) for z in CANNONS for s in (-1, 1)], Barrels=[(x, y + 1.8, z) for x, y, z in BARRELS])
 else: at = dict(Helm=(0, ROOF, HELM), Sail=(0, DECK, MAST[0]), Guns=[(s * CANNON_X[z], DECK, z) for z in CANNONS for s in (-1, 1)], Barrels=[(x, DECK + 1.8, z) for x, z in BARRELS])
 if BARE:
     build_cannon(); iron_look(); guns = [o for o in bpy.data.objects if o.name.startswith('Cannon')]; helm = [base[n] for n in base if n.startswith('Helm')]; sail = [base[n] for n in base if n.startswith(('Sail', 'SideSail'))]
 else:
-    kit = load(f'ShipSet_{NAME}', ['CannonBarrel_Paint', 'CannonBase_Paint', 'HelmBase_Paint', 'HelmWheel_Paint'] + ['Figurehead_Paint', f'Scroll{SHIP}_Paint'] + (['SailS_Flag', 'SailS_Paint'] if S_ else ['SailW_Flag', 'SailW_Paint', 'JibW_Jib', 'JibW_Paint']))
+    kit = load(f'ShipSet_{NAME}', ['CannonBarrel_Paint', 'CannonBase_Paint', 'HelmBase_Paint', 'HelmWheel_Paint'] + ['Figurehead_Paint', f'Scroll{SHIP}_Paint'] + ([] if LD else ['SailS_Flag', 'SailS_Paint'] if S_ else ['SailW_Flag', 'SailW_Paint', 'JibW_Jib', 'JibW_Paint']))
+    if LD: kit.update({n: o for n, o in load(f'SetLD_{NAME}_{SHIP}', [f'Sail{SHIP}_Flag', f'Sail{SHIP}_Paint', f'Sail{SHIP}_Jib', f'Scroll{SHIP}_Paint'], OUT).items()})
     guns = [kit[n] for n in kit if n.startswith('Cannon')]; helm = [kit[n] for n in kit if n.startswith('Helm')]; sail = [kit[n] for n in kit if n.startswith(('Sail', 'Jib'))]
 for o in helm: put(o, at['Helm'])
 if not BARE:
     for n in kit:
-        if n.startswith(('Figurehead', 'Scroll')): put(kit[n], (0, 5.2, -22.9 if S_ else -28.6))
+        if n.startswith(('Figurehead', 'Scroll')): put(kit[n], FIG_AT)
 for o in sail: put(o, at['Sail'])
 for p in at['Guns']:
     for o in guns: put(o, p, -math.copysign(math.pi / 2, p[0]))
@@ -50,6 +60,7 @@ for p in at['Barrels']:
     for n in ('Barrel_Wood', 'Barrel_Metal'): put(base[n], p)
 
 # ---------- cat
+if LD: import lowerdeck_ship_shape as LDS
 def repaint(o):   # muka luar lambung -> baris 1 (bawah), 4 (pita), 2 (atas & kabin); kayu lain -> 0; geladak -> 3
     me = o.data = o.data.copy(); uv = me.uv_layers[0].data
     zp = lambda z, y: z
@@ -65,7 +76,7 @@ def repaint(o):   # muka luar lambung -> baris 1 (bawah), 4 (pita), 2 (atas & ka
         vs = [uv[l].uv[1] for l in f.loop_indices]; b = int((1 - sum(vs) / len(vs)) * 8); c = V((0, 0, 0))
         for i in f.vertices: q = me.vertices[i].co; c += V((q.x, q.z, -q.y)) / len(f.vertices)
         n = V((f.normal.x, f.normal.z, -f.normal.y)); z = zp(c.z, c.y); s = 1 if c.x > 0 else -1; new = {1: 0, 2: 0, 4: 3}.get(b, b); lo, hi = STRIPE(z)
-        out = abs(side(z, c.y, s).x) - abs(c.x); sideface = n.x * s > .15 and abs(out) < .3 and (S_ or c.y < ROOF - .3); back = n.z > .8 and c.z > aft(0, c.y).z - .06
+        out = abs(side(z, c.y, s).x) - abs(c.x); near = LD and z < BOW + 10; sideface = n.x * s > (.03 if near else .15) and abs(out) < (1.3 if near else .3) and (S_ or c.y < (LDS.main(z) - .05 if LD and z < 0 else ROOF - .3)); back = n.z > .8 and c.z > aft(0, c.y).z - .06
         if b < 3 and (sideface or back):
             if S_: t = (c.y - keel(z)) / (sheer(z) - keel(z)); new = 2 if t > .76 else 4 if t > .52 else 1
             else: new = 2 if c.y > WALE(z) - .1 else 1
@@ -89,18 +100,18 @@ def strap(z, s, y0, y1, col, riv, w=.7, out=.14):   # sabuk tegak mengikuti leng
     ys = [y0 + (y1 - y0) * i / 7 for i in range(8)]; sweep(k, [side(z, y, s, out - .13) for y in ys], w, .3, band(col), P, ch=.05, side=(0, 0, 1))
     for y in (y0 + .3, y1 - .3): rivet(side(z, y, s, out), normal(z, y, s), riv)
 def mould(f, col, z0, z1, h=.2, d=.24, out=.05, skip=1):   # lis memanjang di tinggi f(z); skip = pakai tiap gading ke-n (hemat segitiga)
-    for s in sides: sweep(k, [side(z, f(z), s, out) for z in [z0] + [z for z in ZR[::skip] if z0 + .3 < z < z1 - .3] + [z1]], d, h, band(col), P, ch=.04)
-def stem(i0, i1, col, w=1.3, d=1.45): sweep(k, stem_at(i0, i1), w, d, band(col), P, ch=.08, side=(1, 0, 0))
+    for s in sides: sweep(k, [(V(proud(z, f, s, out)) if LD else side(z, f(z), s, out)) for z in [z0] + [z for z in ZR[::skip] if z0 + .3 < z < z1 - .3] + [z1]], d, h, band(col), P, ch=.04)
+def stem(i0, i1, col, w=1.3, d=1.45): sweep(k, stem_at(i0, i1), w * KS, d, band(col), P, ch=.08, side=(1, 0, 0))
 def stem_at(y1, y0_, n=5):   # titik linggi haluan menurut tinggi
     def f(y):
         for a, b in zip(STEM, STEM[1:]):
             if y >= b[1]: t = (a[1] - y) / (a[1] - b[1]); return V(a).lerp(V(b), t)
         return V(STEM[-1])
     return [f(y1 + (y0_ - y1) * i / n) for i in range(n + 1)]
-YT = STEM[0][1]; ZE = 16.7 if S_ else 20.1; ZB = -21.9 if S_ else -25.8
-LAD = (1, -7.8, -4.6) if S_ else (-1, -19.2, -15.8)   # tangga tali: jangan ditimpa
+YT = STEM[0][1]; ZT = STERN if LD else 17.; ZE = 16.7 if S_ else STERN - .4; ZB = -21.9 if S_ else BOW + (.12 if LD else .2)
+LAD = (1, -7.8, -4.6) if S_ else (-1, LADDER - .6, LADDER + 2.8) if LD else (-1, -19.2, -15.8)   # tangga tali: jangan ditimpa
 free = lambda z, s: not (s == LAD[0] and LAD[1] < z < LAD[2])
-STR = (-15.5, -2.4, 11.5) if S_ else (-18.0, -8.3, 2.6)
+STR = (-15.5, -2.4, 11.5) if S_ else dict(W=(-18.0, -8.3, 2.6), T=(-22.6, -15.0, -5.0, 5.5), V=(-27.2, -18.2, -6.8, 5.5))[SHIP]
 def straps(col, riv, zs=STR):
     for s in sides:
         for z in zs:
@@ -112,7 +123,7 @@ def bolts(col, y, step=2.4):
             if free(z, s): rivet(side(z, y(z), s, .30), normal(z, y(z), s), col, .15, .1)
             z += step
 def nameplate(col, t=.24):
-    y, w, h, o = (5.3, 5.2, 1.3, .30) if S_ else (1.95, 6.4, 1.45, .20)
+    y, w, h, o = (5.3, 5.2, 1.3, .30) if S_ else (DECK - .65 - HB / 2 + lift(STERN), 6.4 * S, 1.45 * S, .20) if LD else (1.95, 6.4, 1.45, .20)
     for q in sides: k.box(aft(0, y + q * (h / 2 + .04), o), (1, 0, 0), (0, 1, 0), w + .56, t, .5, band(col), P, ch=.05); k.box(aft(q * (w / 2 + .04), y, o), (0, 1, 0), (1, 0, 0), h, t, .46, band(col), P, ch=.05)
 def planks():   # permukaan papan sebenarnya: tonjol(z, y, s) = jarak papan terluar dari kulit lambung teoretis
     from mathutils.bvhtree import BVHTree
@@ -136,7 +147,7 @@ def crests(col, wide, rise=.62, out=.11, z0=None, z1=None, stern=False, shapes=N
         return side(z, y, s, o if o < 0 else o + max(0, *(min(.6, bump(z + e, y + g, s)) for e in (-.25, 0, .25) for g in (-.2, 0, .2))))
     for s in sides: comb(lambda z, y, o, s=s: skin_(z, y, o, s), z0, z1, lambda z: STRIPE(z)[0], lambda z: STRIPE(z)[1], round((z1 - z0) / wide), lambda m, s=s: V((s, 0, 0)), lambda z, s=s: not free(z, s))
     if stern:
-        lo, hi = STRIPE(17.); x = abs(side(17., lo, 1).x) - .4
+        lo, hi = STRIPE(ZT); x = abs(side(ZT, lo, 1).x) - .4
         for s in sides: comb(lambda a, y, o, s=s: aft(s * a, y, o + .06), .75, x, lambda a: lo, lambda a: hi, max(2, round((x - .75) / wide)), lambda m: V((0, 0, 1)))
 def ramcurls(col, step, hgt=.80, out=.11, z0=None, z1=None, stern=False):
     """Pasangan tanduk domba ukiran dangkal di pita lambung: dua gulungan tumbuh dari satu pangkal, membuka ke kiri & kanan."""
@@ -162,7 +173,7 @@ def ramcurls(col, step, hgt=.80, out=.11, z0=None, z1=None, stern=False):
             z = z0 + (i + .5) * w; lo, hi = STRIPE(z)
             if all(free(z + e, s) for e in (-1.1, 0, 1.1)): pair(lambda a, y, o, s=s: skin_(a, y, o, s), z, lo, hi, lambda p, s=s: V((s, 0, 0)))
     if stern:
-        lo, hi = STRIPE(17.); x = abs(side(17., lo, 1).x)
+        lo, hi = STRIPE(ZT); x = abs(side(ZT, lo, 1).x)
         for s in sides: pair(lambda a, y, o: aft(a, y, o + .06), s * (x + 1.0) / 2, lo, hi, lambda p: V((0, 0, 1)), .50)
 # ---------- tiga tingkat Bridging
 # Sengaja sederhana (user 2026-12-31): cat penuh, ukiran, jendela meriam, & puncak emas disimpan untuk set tematik.
@@ -171,10 +182,10 @@ def navalbrass(): mould(lambda z: WALE(z) + .42, 'bronze', ZB, ZE, .18); stem(YT
 def gilded(): mould(lambda z: WALE(z) + .42, 'gold_satin', ZB, ZE, .18); stem(YT - 2.6, YT - 3.2, 'gold_satin'); nameplate('gold_satin', .18)
 # ---------- set tematik (boleh cat penuh & motif)
 def marlin():
-    crests('navy', 3.1 if S_ else 3.3, stern=S_); mould(lambda z: WALE(z) + .42, 'steel', ZB, ZE, .2); bolts('steel', lambda z: WALE(z) - .02, 4.8)
+    crests('navy', 3.1 if S_ else 3.3 * KS, stern=S_); mould(lambda z: WALE(z) + .42, 'steel', ZB, ZE, .2); bolts('steel', lambda z: WALE(z) - .02, 4.8)
     stem(YT - 2.6, YT - 3.2, 'steel'); nameplate('steel', .2)
 def ram():
-    ramcurls('umber_dark', 4.3 if S_ else 4.6, stern=S_); mould(lambda z: WALE(z) + .42, 'brass_old', ZB, ZE, .2); mould(lambda z: WALE(z) + .64, 'umber_dark', ZB, ZE, .24, .16, .03); bolts('brass_old', lambda z: WALE(z) - .02, 4.8)
+    ramcurls('umber_dark', 4.3 if S_ else 4.6 * KS, stern=S_); mould(lambda z: WALE(z) + .42, 'brass_old', ZB, ZE, .2); mould(lambda z: WALE(z) + .64, 'umber_dark', ZB, ZE, .24, .16, .03); bolts('brass_old', lambda z: WALE(z) - .02, 4.8)
     stem(YT - 2.6, YT - 3.2, 'brass_old'); nameplate('umber_dark', .24)   # garis gelap memisahkan kuningan dari cat oker
 def shells(col, wide, out=.12, stern=False):   # satu warna: bingkai perunggu di tiap sisik terlalu mewah
     """Deret sisik tempurung segi enam di tengah pita lambung, sudutnya bertemu; tepi miring & muka menggembung tipis, mengikuti papan."""
@@ -190,15 +201,15 @@ def shells(col, wide, out=.12, stern=False):   # satu warna: bingkai perunggu di
             a = z0 + (i + .5) * w
             if free(a, s): one(lambda z, y, s=s: skin_(z, y, s), a, lambda z: STRIPE(z)[0], lambda z: STRIPE(z)[1], V((s, 0, 0)), s)
     if stern:
-        lo, hi = STRIPE(17.); x = abs(side(17., lo, 1).x) - .4; m = max(1, int((x - .75) / w))
+        lo, hi = STRIPE(ZT); x = abs(side(ZT, lo, 1).x) - .4; m = max(1, int((x - .75) / w))
         for s in sides:
             for i in range(m): one(lambda a, y: aft(a, y, .17), s * (.75 + (x - .75) * (i + .5) / m), lambda a: lo, lambda a: hi, V((0, 0, 1)), 1)
 def turtle():
-    shells('sea_green', 1.9 if S_ else 2.1, stern=S_); mould(lambda z: WALE(z) + .42, 'shell_bronze', ZB, ZE, .2); bolts('shell_bronze', lambda z: WALE(z) - .02, 4.8)
+    shells('sea_green', 1.9 if S_ else 2.1 * KS, stern=S_); mould(lambda z: WALE(z) + .42, 'shell_bronze', ZB, ZE, .2); bolts('shell_bronze', lambda z: WALE(z) - .02, 4.8)
     stem(YT - 2.6, YT - 3.2, 'shell_bronze'); nameplate('shell_bronze', .2)
 def shark():   # celah gelap runcing dari bawah menyisakan deretan gigi gading yang menggantung dari satu garis gusi merah tua
     gap = lambda h, c: [(0, 0), (c * .55, .42 * h), (c, h), (1 - (1 - c) * .55, .42 * h), (1, 0)]
-    crests('shark_deep', 1.95 if S_ else 2.2, rise=.80, stern=S_, shapes=[gap(1., .5), gap(.84, .46), gap(.94, .54), gap(.78, .5)])
+    crests('shark_deep', 1.95 if S_ else 2.2 * KS, rise=.80, stern=S_, shapes=[gap(1., .5), gap(.84, .46), gap(.94, .54), gap(.78, .5)])
     mould(lambda z: STRIPE(z)[1] - (.24 if S_ else .20), 'shark_red', ZB + .3, ZE, .17, .34, .08)
     mould(lambda z: WALE(z) + .42, 'shark_steel', ZB, ZE, .2); bolts('shark_steel', lambda z: WALE(z) - .02, 4.8)
     stem(YT - 2.6, YT - 3.2, 'shark_steel'); nameplate('shark_steel', .2)
@@ -227,10 +238,10 @@ def manes(col, step, out=.07, stern=False):
                 if all(ok(c + g * w * (i + a0 + (a1 - a0) * q / 6)) for q in range(7)): lock(at, c + g * w * i, S, g, d, lo, hi, m)
     for s in sides: row(lambda a, y, o, s=s: skin_(a, y, o, s), z0, N, 1, V((s, 0, 0)), lambda a: STRIPE(a)[0], lambda a: STRIPE(a)[1], lambda a, s=s: free(a, s))
     if stern:
-        lo, hi = STRIPE(17.); x = abs(side(17., lo, 1).x) - .4; w = (x - .4) / 1.28
+        lo, hi = STRIPE(ZT); x = abs(side(ZT, lo, 1).x) - .4; w = (x - .4) / 1.28
         for s in sides: row(lambda a, y, o: aft(a, y, o + .06), s * .4, 1, s, V((0, 0, 1)), lambda a: lo, lambda a: hi)
 def lion():
-    manes('lion_maroon', 4.4 if S_ else 4.8, stern=S_); mould(lambda z: WALE(z) + .42, 'lion_gold', ZB, ZE, .22, skip=2); mould(lambda z: STRIPE(z)[0] - .02, 'lion_gold', ZB, ZE, .15, .2 if S_ else .3, .03 if S_ else .14, skip=2); bolts('lion_gold', lambda z: WALE(z) - .02, 4.8)
+    manes('lion_maroon', 4.4 if S_ else 4.8 * KS, stern=S_); mould(lambda z: WALE(z) + .42, 'lion_gold', ZB, ZE, .22, skip=2); mould(lambda z: STRIPE(z)[0] - .02, 'lion_gold', ZB, ZE, .15, .2 if S_ else .3, .03 if S_ else .14, skip=2); bolts('lion_gold', lambda z: WALE(z) - .02, 4.8)
     stem(YT - 2.6, YT - 3.2, 'lion_gold'); nameplate('lion_gold', .2)
 def feathers(col, tip, cover, step, out=.10, z0=None):
     """Hamparan bulu sayap menerus di pita, menyapu ke buritan: baris bulu terbang lebar saling menindih seperti genting + jalur bulu penutup di tepi atas. step = jarak antarbulu, z0 = mulai."""
@@ -256,7 +267,7 @@ def feathers(col, tip, cover, step, out=.10, z0=None):
         for a0, a1 in ([(z0, LAD[1]), (LAD[2], ZE + .1)] if s == LAD[0] else [(z0, ZE + .1)]):
             if a1 - a0 > step * 2: run(at, a0, a1, lo, hi, V((s, 0, 0)))
 def eagle():   # buritan dibiarkan pita polos: motifnya tertutup daun kemudi
-    feathers('eagle_soot', 'eagle_brass', 'eagle_char', 1.6 if S_ else 1.9, z0=-19.4 if S_ else -24.3); mould(lambda z: WALE(z) + .42, 'eagle_brass', ZB, ZE, .22); bolts('eagle_brass', lambda z: WALE(z) - .02, 4.8)
+    feathers('eagle_soot', 'eagle_brass', 'eagle_char', 1.6 if S_ else 1.9 * KS, z0=-19.4 if S_ else BOW + 1.7); mould(lambda z: WALE(z) + .42, 'eagle_brass', ZB, ZE, .22); bolts('eagle_brass', lambda z: WALE(z) - .02, 4.8)
     stem(YT - 2.6, YT - 3.2, 'eagle_brass'); nameplate('eagle_brass', .2)
 if not BARE:
     globals()[NAME](); k.done(); print('LIVERY tris', tris('Livery'))
@@ -267,9 +278,12 @@ if 'EXPORT' in A:   # satu .glb per Livery per kapal: LiveryHull (lambung dicat,
     keep = [next(o for o in hull if o.data.materials[0] == m)] + [o for o in bpy.data.objects if o.name.startswith('Livery')]
     for o in [o for o in bpy.data.objects if o not in keep]: bpy.data.objects.remove(o)
     for o, n in zip(keep, ('LiveryHull', 'LiveryTrim')): o.name = o.data.name = n
-    bpy.context.view_layer.update(); bpy.ops.outliner.orphans_purge(do_recursive=True); export(f'Livery_{NAME}_' + ('StarterShip' if S_ else 'Wavebreaker')); sys.exit()
+    bpy.context.view_layer.update(); bpy.ops.outliner.orphans_purge(do_recursive=True); export(f'Livery_{NAME}_' + SHIP_ID); sys.exit()
 VIEW = dict(S=dict(hero=((44, 13, -46), (0, 12, -2.5), 50, (1200, 1000)), aft=((31, 13, 44), (0, 7.5, 3), 36, (1200, 1000)), bow=((21, 8, -33), (2, 3.6, -14), 42, (1200, 800)), stern=((9, 7.5, 37), (0, 3.4, 16), 48, (1200, 800)), side=((62, 6, -2.5), (0, 3.2, -2.5), 52, (1600, 520))),
-            W=dict(hero=((56, 16, -66), (0, 19, -9), 48, (1200, 1000)), aft=((42, 17, 56), (0, 12, -1), 38, (1200, 1000)), bow=((27, 9, -47), (3, 4.2, -17), 44, (1200, 800)), stern=((13, 10, 52), (0, 5.4, 19), 44, (1200, 800)), side=((80, 7, -3), (0, 5, -3), 50, (1600, 620))))[SHIP]
+            W=dict(hero=((56, 16, -66), (0, 19, -9), 48, (1200, 1000)), aft=((42, 17, 56), (0, 12, -1), 38, (1200, 1000)), bow=((27, 9, -47), (3, 4.2, -17), 44, (1200, 800)), stern=((13, 10, 52), (0, 5.4, 19), 44, (1200, 800)), side=((80, 7, -3), (0, 5, -3), 50, (1600, 620)))).get(SHIP)
+if LD:   # sudut Wavebreaker, dijauhkan menurut panjang lambungnya
+    e = (STERN - BOW) / 46.5; p = lambda x, y, z: (x * e, y * e, z * e)
+    VIEW = dict(hero=(p(56, 16, -66), p(0, 19, -9), 48, (1200, 1000)), aft=(p(42, 17, 56), p(0, 12, -1), 38, (1200, 1000)), bow=(p(27, 9, -47), p(3, 4.2, -17), 44, (1200, 800)), stern=(p(13, 10, 52), p(0, 5.4, 19), 44, (1200, 800)), side=(p(80, 7, -3), p(0, 5, -3), 50, (1600, 620)))
 if BARE: iron_look()
 for o in bpy.data.objects: o.hide_render = o.type == 'MESH' and not o.name.startswith(('view', 'Livery'))
 for i, n in enumerate([a for a in A[4:] if a in VIEW] or VIEW):

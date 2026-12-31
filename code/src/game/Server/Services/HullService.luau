@@ -3,7 +3,8 @@
 -- Damage meriam/musuh lewat CombatService (tim "Crew") -> bagian terdekat dari titik kena (merembet bila penuh).
 -- HP kapal selalu berkurang penuh lewat ShipService:ChangeHealth; lubang hanya menentukan bocor & tambal.
 -- Kontrak: Kapal > Part "HullHole" (Tag "HullHole", Attribute Level, Section, WoodPerLevel, anak Part "HullHoleSide" dan
---   ProximityPrompt "RepairPrompt" + ParticleEmitter "Splash").
+--   ProximityPrompt "RepairPrompt" + ParticleEmitter "Splash"). Kapal berdek bawah (ShipStats.LowerDeck): lubangnya di
+--   dinding dek bawah dan airnya menyucur ke dalam (World/WaterLeak), tanpa "Splash".
 -- Status HUD: ReplicatedStorage > Configuration "ShipHull" (Attribute Holes, Levels, Recovering).
 -- Pesan gagal: Remote GameNotify { Type = "RepairFailed", Error = "NoWood" }.
 
@@ -16,6 +17,7 @@ local Safe = require(ReplicatedStorage.Shared.Utils.Safe)
 local Interaction = require(script.Parent.Parent.Interaction)
 local Compartments = require(script.Parent.Parent.World.Compartments)
 local DamageMark = require(script.Parent.Parent.World.DamageMark)
+local WaterLeak = require(script.Parent.Parent.World.WaterLeak)
 local WoodRepair = require(script.Parent.Parent.World.WoodRepair)
 local CombatService = require(script.Parent.CombatService)
 local ShipService = require(script.Parent.ShipService)
@@ -31,7 +33,9 @@ local hull: BasePart
 local status: Configuration
 local sections: { any } = {} -- ShipsConfig.HullSection
 local parts: Compartments.Compartments
+local lowerDeck: number? = nil -- tinggi lantai dek bawah (ShipStats.LowerDeck)
 local holeParts: { [number]: BasePart } = {}
+local leaks: { [number]: WaterLeak.WaterLeak } = {}
 local leakHolds: { [any]: boolean } = {} -- pemilik yang sedang menahan kebocoran
 local lastHealth = 0
 local lastDamageTime = 0
@@ -68,8 +72,12 @@ local function weld(part: BasePart, offset: CFrame)
 	part.CFrame = hull.CFrame * offset
 end
 
-local function applyLevel(disc: BasePart, level: number)
-	DamageMark.resize(disc, level, Visual.Scale)
+local function applyLevel(index: number, disc: BasePart, level: number)
+	local leak = leaks[index]
+	DamageMark.resize(disc, level, if leak then HullConfig.Leak.MarkScale else Visual.Scale)
+	if leak then
+		leak:Set(level)
+	end
 	disc:SetAttribute("Level", level)
 	local side = disc:FindFirstChild("HullHoleSide")
 	if side and side:IsA("BasePart") then
@@ -104,26 +112,8 @@ local function onRepairTriggered(player: Player, index: number)
 	publishStatus()
 end
 
-local function buildHole(index: number, level: number)
-	local section = sections[index]
-	local disc = DamageMark.new("HullHole", index * Visual.RollStep)
-	disc:SetAttribute("Section", index)
-	disc:SetAttribute("WoodPerLevel", HullConfig.Repair.WoodPerLevel)
-	CollectionService:AddTag(disc, "HullHole")
-
-	-- Sumbu X tanda = keluar; diputar 90 derajat di Z agar rebah di dek.
-	local deckOffset = CFrame.new(section.Hole + Vector3.new(0, Visual.Lift, 0)) * CFrame.Angles(0, 0, math.pi / 2)
-	weld(disc, deckOffset)
-
-	local side = DamageMark.new("HullHoleSide", (index + #sections) * Visual.RollStep)
-	local outward = if section.Center.X < 0 then -1 else 1
-	weld(
-		side,
-		CFrame.new(section.Center.X + outward * Visual.Lift, section.Center.Y + Visual.SideHeight, section.Center.Z)
-			* CFrame.Angles(0, if outward < 0 then math.pi else 0, 0)
-	)
-	side.Parent = disc
-
+-- Semburan ke atas dari lubang di dek.
+local function addSplash(disc: BasePart)
 	-- Sumbu X cakram setelah diputar = atas dunia, jadi "Right" = semburan ke atas.
 	local splash = Instance.new("ParticleEmitter")
 	splash.Name = "Splash"
@@ -142,6 +132,36 @@ local function buildHole(index: number, level: number)
 	})
 	splash.LightEmission = 0.3
 	splash.Parent = disc
+end
+
+local function buildHole(index: number, level: number)
+	local section = sections[index]
+	local disc = DamageMark.new("HullHole", index * Visual.RollStep)
+	disc:SetAttribute("Section", index)
+	disc:SetAttribute("WoodPerLevel", HullConfig.Repair.WoodPerLevel)
+	CollectionService:AddTag(disc, "HullHole")
+
+	local outward = if section.Center.X < 0 then -1 else 1
+	if lowerDeck then
+		-- Di dinding dek bawah yang melengkung: sumbu X tanda = normal dinding, ke dalam ruangan.
+		local normal = section.Normal or Vector3.new(-outward, 0, 0)
+		local back = normal:Cross(Vector3.yAxis).Unit
+		local offset = CFrame.fromMatrix(section.Hole + normal * Visual.Lift, normal, back:Cross(normal), back)
+		weld(disc, offset)
+		leaks[index] = WaterLeak.new(disc, offset.Rotation, section.Hole.Y - lowerDeck, section.Run or 0)
+	else
+		-- Sumbu X tanda = keluar; diputar 90 derajat di Z agar rebah di dek.
+		weld(disc, CFrame.new(section.Hole + Vector3.new(0, Visual.Lift, 0)) * CFrame.Angles(0, 0, math.pi / 2))
+		addSplash(disc)
+	end
+
+	local side = DamageMark.new("HullHoleSide", (index + #sections) * Visual.RollStep)
+	weld(
+		side,
+		CFrame.new(section.Center.X + outward * Visual.Lift, section.Center.Y + Visual.SideHeight, section.Center.Z)
+			* CFrame.Angles(0, if outward < 0 then math.pi else 0, 0)
+	)
+	side.Parent = disc
 
 	local prompt = Prompts.create(disc, {
 		Name = "RepairPrompt",
@@ -154,7 +174,7 @@ local function buildHole(index: number, level: number)
 		onRepairTriggered(player, index)
 	end)
 
-	applyLevel(disc, level)
+	applyLevel(index, disc, level)
 	disc.Parent = ship
 	holeParts[index] = disc
 end
@@ -165,12 +185,12 @@ refreshSection = function(index: number)
 	if level <= 0 then
 		if existing then
 			existing:Destroy()
-			holeParts[index] = nil
+			holeParts[index], leaks[index] = nil, nil
 		end
 		return
 	end
 	if existing then
-		applyLevel(existing, level)
+		applyLevel(index, existing, level)
 	else
 		buildHole(index, level)
 	end
@@ -290,11 +310,13 @@ end
 -- Bagian lambung, lubang, dan sasaran tembak mengikuti kapal sesi (juga setelah diganti).
 local function adoptShip()
 	ship, hull = ShipService:WaitForShip()
+	table.clear(leaks)
 	table.clear(holeParts) -- lubang lama ikut terhapus bersama kapalnya
 	recovering = false
 
 	local stats = ShipService:GetStats()
 	sections = stats.Sections
+	lowerDeck = stats.LowerDeck
 	local centers: { Vector3 } = {}
 	for index, section in sections do
 		centers[index] = section.Center

@@ -10,6 +10,17 @@ local ShipHolds = {}
 
 ShipHolds.Tag = "ShipHold"
 
+-- Palka yang mengikuti lambung menyempit ke kedua ujung: Attribute Front / Middle / Back = setengah lebar di haluan,
+-- tengah, buritan palka (parabola di antaranya). Tanpa Attribute = kotak penuh.
+local function halfWidth(hold: BasePart, z: number): number
+	local front, middle, back = hold:GetAttribute("Front"), hold:GetAttribute("Middle"), hold:GetAttribute("Back")
+	if type(front) ~= "number" or type(middle) ~= "number" or type(back) ~= "number" then
+		return hold.Size.X / 2
+	end
+	local t = math.clamp(z / (hold.Size.Z / 2), -1, 1)
+	return middle + (back - front) / 2 * t + ((back + front) / 2 - middle) * t * t
+end
+
 local holds: { [BasePart]: true } = {}
 
 local function add(instance: Instance)
@@ -31,9 +42,9 @@ function ShipHolds.at(position: Vector3, ship: Model?): BasePart?
 		local offset = hold.CFrame:PointToObjectSpace(position)
 		local half = hold.Size / 2
 		if
-			math.abs(offset.X) <= half.X
-			and math.abs(offset.Y) <= half.Y
+			math.abs(offset.Y) <= half.Y
 			and math.abs(offset.Z) <= half.Z
+			and math.abs(offset.X) <= halfWidth(hold, offset.Z)
 			and (not ship or hold:IsDescendantOf(ship))
 		then
 			return hold
@@ -46,7 +57,9 @@ end
 function ShipHolds.clamp(hold: BasePart, position: Vector3, margin: number): Vector3
 	local limit = hold.Size / 2 - Vector3.one * margin
 	local offset = hold.CFrame:PointToObjectSpace(position)
-	return hold.CFrame:PointToWorldSpace(offset:Max(-limit):Min(limit))
+	local inside = offset:Max(-limit):Min(limit)
+	local side = math.max(halfWidth(hold, inside.Z) - margin, 0)
+	return hold.CFrame:PointToWorldSpace(Vector3.new(math.clamp(inside.X, -side, side), inside.Y, inside.Z))
 end
 
 return ShipHolds

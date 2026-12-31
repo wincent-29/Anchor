@@ -36,6 +36,20 @@ return {
 		SplashSpeedPerLevel = 2.5,
 	},
 
+	-- Air menyucur dari lubang di dinding dek bawah, tanpa genangan (user 2027-01-01) (World/WaterLeak): Base + PerLevel x tingkat lubang.
+	Leak = {
+		MarkScale = 0.55, -- skala retakan di dinding dek bawah (Visual.Scale = di dek)
+		Color = Color3.fromRGB(72, 160, 205),
+		LightInfluence = 0.25, -- kecil: airnya tetap biru di bawah cahaya lentera yang jingga
+		FoamColor = Color3.fromRGB(222, 242, 250),
+		Reach = { Base = 0.4, PerLevel = 0.4 }, -- jauh jatuhnya air dari tepi lantai (studs)
+		Width = { Base = 0.3, PerLevel = 0.24 }, -- lebar pancuran di lubang
+		Spread = 1.4, -- lebar di lantai = lebar di lubang x ini
+		FlowSpeed = 2.4, -- laju tekstur pancuran
+		Drops = { Base = 10, PerLevel = 9 }, -- tetesan per detik
+		Foam = { Base = 6, PerLevel = 5 }, -- cipratan di lantai per detik
+	},
+
 	Recovery = PlayerShip.Recovery,
 
 	-- Lubang visual di lambung kapal sekutu & musuh (tanpa bocor DOT & tanpa tombol tambal E; keputusan user 2026-12-28).

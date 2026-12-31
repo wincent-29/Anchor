@@ -5,6 +5,13 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2026-12-31 — Peti Tidak Bisa Ditumpuk + Bayangan Titik Jatuh
+- **Tipe:** kode + Config (baru: `GameShared/CarrySpot`, `CarryPreviewController`; pindah: `Placement` ke `GameShared`; diubah: `CarryService`, `TreasureItemService`, `ToolPickupService`, `TreasureController`, `Text`, `TreasureConfig.Carry`).
+- **Permintaan user:** peti tidak bisa ditumpuk, dan pemain harus tahu titik jatuhnya: hijau = bisa, merah = terhalang treasure lain.
+- **Isi:** server & klien memakai rumus letak yang sama. Peti di tangan tembus pandang hanya di layar pembawanya, titik taruh maju dari 3,5 ke 5 stud supaya bayangannya terlihat. Saat merah tombol `Place` meredup dan server menolak. Jatuh paksa bergeser ke tempat kosong. Barang quest ikut aturan yang sama.
+- **Teruji di Play (PC, 1 pemain):** di dek (diam & melaju 14 stud/dtk, selisih bayangan dan peti < 0,02 stud), di darat, di atas laut (merah), duduk & tumbang di dekat peti lain, Beacon Gem. Kapal awal muat ±15 peti (hitungan, bukan ditata satu per satu).
+- **Belum:** penilaian user, HP & gamepad, 2+ pemain, palka / bilge. Di tepi undakan buritan bayangan bisa meloncat antara dua tinggi lantai.
+
 ## 2026-12-31 — Tenda Blacksmith & Shipwright di Pojok Miring Fortress
 - **Tipe:** aset + Config (baru: `source/fort_stalls.py`, `generators/FortStalls.luau`; diubah: `FortressPlan`, `fortress.py`, `fortress_jungle.py`, `generators/Fortress.luau`; dihapus: `fortress_houses.py`).
 - **Permintaan user:** ganti dua rumah pejal di halaman dengan tenda terbuka berisi barang sesuai tema, di pojok bertembok miring. Rev 1 (25.198 segitiga) dinilai kurang cocok; rev 2 low poly ala *Arcane Odyssey* (3.966) disetujui.
@@ -34,9 +41,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Terukur di Studio (rig R15, klip digabung seperti di game; sprint Cutlass, Pike, & Greatsword + jalan Pike):** putaran kepala Cutlass ±18° → ±2°, ayunan Pike 32° → 4°; dongak 10–18° → ≤ 2°.
 - **Belum:** dilihat di Play (Studio sedang dipakai user), penilaian user.
 
-## 2026-12-30 — Hit Feedback Tahap 1: Cutlass, Tiga Jenis Musuh, & Tanda Terluka
-- **Tipe:** kode + Config + VFX + SFX (baru: `HitFeedbackController`, `Vfx/{BodyFlash,HitDebris,PoseHold}`, `Ui/HurtEdge`, `Config/HitFeedbackConfig`, 5 tekstur `Hit*.png`, 15 suara `audio/impact/`; diubah: `EnemyAnimator` (`react`), `LegTwist` (`shift`), `Targets` (siaran `Hurt`), `MoveHitService`, `ToolSkillService`, `CombatService`, `LifeService:Damage` (mengembalikan boolean), `CombatFeedbackController`, `CrewAiController`, `Fx.sound`, `SpatialAudio`).
-- **Permintaan user:** riset hit feedback game lain ([[Ref_Hit_Feedback]]), lalu pilihan pendekatan; user memilih **D (Campuran)**. Aturan baru: [[Combat_Feel_Rules]] 2.2.
-- **Isi:** pukulan biasa = kilat badan, bintang, serpihan & suara sesuai jenis musuh; pukulan terakhir, skill, & kill + jeda dan getar. Pemain terluka = tepi layar merah dari arah serangan; kru AI & guard = kilat merah + bar berdenyut. Musuh d3–d4 tidak lagi memutar klip tersentak, hanya bergetar (semua senjata).
-- **Teruji di Play (PC, 1 pemain, galeri):** combo ke Skeleton, Drowned, Pirate d2 & Bone Warden d4, kill, Slash Dash menembus 3 musuh; jeda pose terukur ±0,05 dtk, badan tidak bergeser; tepi merah benar di 4 arah; kru AI menyala merah; semua suara termuat. Serpihan dikecilkan & digelapkan setelah dilihat (awalnya seperti kertas).
-- **Belum:** penilaian user (terutama **suara**, hanya diukur), guard, tembakan musuh, pukulan pemain lain, getar kamera (belum dinilai rasanya), HP, 2+ pemain, malam. Getar badan diperlambat ke 14 Hz sesudah uji, belum dilihat ulang. Senjata lain belum memakai `Feel`.

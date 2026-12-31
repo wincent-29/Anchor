@@ -37,7 +37,20 @@ return {
 		ActivationDistance = 5.5,
 		SpeedMultiplier = LootAndEconomy.TreasureCarrySpeed,
 		HoldOffset = CFrame.new(0, -0.9, -2.2), -- posisi peti relatif badan pemain
-		PlaceForward = 3.5, -- jarak peletakan di depan pemain (studs)
+		PlaceForward = 5, -- jarak peletakan di depan pemain (studs); cukup jauh supaya tidak tertutup peti di tangan
 		PlaceDrop = 9, -- jarak maksimum mencari pijakan di bawah pemain (studs)
+		PlaceGap = 0.15, -- celah minimum antar peti (studs); peti tidak bisa ditumpuk
+		-- Peti yang jatuh paksa di tempat terisi digeser: cincin demi cincin sampai ada yang kosong.
+		FreeSearch = { Step = 2.5, Rings = 8, Directions = 12, MaxRise = 3 },
+		-- Bayangan peti di titik jatuhnya nanti.
+		Preview = {
+			Free = Color3.fromRGB(80, 220, 100),
+			Blocked = Color3.fromRGB(235, 60, 50),
+			Transparency = 0.4,
+			BoxTransparency = 0.7, -- kotak yang terlihat menembus badan
+			HeldTransparency = 0.6, -- benda di tangan, hanya di layar pembawanya
+			Scale = 1.03, -- sedikit lebih besar supaya tidak sebidang dengan peti yang terhalang
+			FeetBelow = 3, -- tinggi bayangan di bawah badan saat tidak ada pijakan (studs)
+		},
 	},
 }

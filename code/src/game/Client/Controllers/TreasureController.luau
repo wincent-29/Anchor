@@ -19,6 +19,7 @@ local InventoryClient = require(script.Parent.Parent.InventoryClient)
 local Text = require(script.Parent.Parent.Text)
 local Feed = require(script.Parent.Parent.Ui.Feed)
 local Hud = require(script.Parent.Parent.Ui.Hud)
+local CarryPreviewController = require(script.Parent.CarryPreviewController)
 
 local FOUND_COLOR = Color3.fromRGB(255, 214, 110)
 local DIRT_COLOR = Color3.fromRGB(150, 115, 75)
@@ -69,6 +70,7 @@ local function update()
 	activeMark = findMark()
 	button.Visible = activeMark ~= nil
 	placeButton.Visible = player:GetAttribute("Carrying") ~= nil
+	Hud.setEnabled(placeButton, CarryPreviewController.CanPlace)
 	local keyboard = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
 	Hud.setText(placeButton, if keyboard then Text.PlaceKey else Text.Place)
 	if activeMark then

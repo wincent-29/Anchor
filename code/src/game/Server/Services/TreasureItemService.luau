@@ -1,6 +1,6 @@
 --!strict
 -- TreasureItemService: Treasure fisik (peti) yang diangkat, dibawa, lalu diletakkan (CarryService). Nilai Gold-nya tetap.
--- * Tidak punya kolisi, jadi banyak peti boleh bertumpuk di satu titik.
+-- * Tidak punya kolisi, tetapi tidak bisa ditaruh menimpa peti lain (GameShared/CarrySpot).
 -- * Diletakkan di dek = dilas ke kapal; di darat = di-anchor. Keduanya bisa diangkat lagi.
 -- * Peti di kapal ATAU sedang dipegang pemain = milik kru (masuk daftar harta untuk panel Merchant).
 --   Diletakkan di darat = keluar dari daftar. Kapal tenggelam = peti di dek hilang.
@@ -59,7 +59,8 @@ end
 
 -- ===== API Publik (server) =====
 
-function TreasureItemService:Spawn(treasureId: string, cframe: CFrame): Item
+-- `inHand` = langsung diangkat setelah ini.
+function TreasureItemService:Spawn(treasureId: string, cframe: CFrame, inHand: boolean?): Item
 	local info = TreasureConfig.Treasures[treasureId]
 	local model = PropFactory.build("TreasureChest", cframe)
 	model.Name = "Treasure"
@@ -104,6 +105,9 @@ function TreasureItemService:Spawn(treasureId: string, cframe: CFrame): Item
 	table.insert(items, item)
 	CollectionService:AddTag(model, "Treasure")
 	model.Parent = ContainerService:GetPropsFolder()
+	if not inHand then
+		CarryService:Separate(item.Carry) -- peti lain mungkin sudah ditaruh di titik munculnya
+	end
 	return item
 end
 
@@ -150,7 +154,7 @@ function TreasureItemService:GiveTo(player: Player, treasureId: string): boolean
 	if not root or not humanoid or humanoid.Sit or CarryService:IsCarrying(player) then
 		return false
 	end
-	return CarryService:PickUp(player, TreasureItemService:Spawn(treasureId, root.CFrame).Carry)
+	return CarryService:PickUp(player, TreasureItemService:Spawn(treasureId, root.CFrame, true).Carry)
 end
 
 -- ===== Siklus hidup =====

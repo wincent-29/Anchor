@@ -273,6 +273,7 @@ return {
 		KeepStarter = "This is your basic gear. You always keep it.",
 		NoGroundTool = "You can't drop that here.",
 		NoGround = "You can't place it here.",
+		Occupied = "Another treasure is in the way.",
 		NoCannonball = "You need a Cannonball in your backpack.",
 		Busy = "Finish what you're doing first.",
 		NoAmmo = "You're out of bullets.",

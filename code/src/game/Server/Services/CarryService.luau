@@ -6,15 +6,19 @@
 --     Model lewat PropFactory.makeCarriable, PrimaryPart = titik alasnya; Prompt = tombol mengangkat milik pemanggil
 --   CarryService:PickUp(player, item)  ;  :Place(player) (tombol Place)  ;  :Drop(player) (paksa)
 --   CarryService:MoveTo(item, cframe) : lepaskan dari pembawanya & letakkan di darat  ;  :Remove(item) : hapus modelnya
+--   CarryService:Separate(item) : geser ke tempat kosong terdekat bila menimpa benda bawaan lain
+-- Benda bawaan tidak bisa saling menumpuk: Place ditolak ("Occupied"), Drop mencari tempat kosong terdekat (GameShared/CarrySpot).
 -- Kontrak: Player Attribute "Carrying" (Key benda, atau nil).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Interaction = require(script.Parent.Parent.Interaction)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
-local Placement = require(script.Parent.Parent.World.Placement)
+local CarrySpot = require(ReplicatedStorage.GameShared.CarrySpot)
+local Placement = require(ReplicatedStorage.GameShared.Placement)
 local WalkSpeed = require(script.Parent.Parent.World.WalkSpeed)
 local ContainerService = require(script.Parent.ContainerService)
 local HotbarService = require(script.Parent.HotbarService)
@@ -81,6 +85,16 @@ local function settle(item: Item, cframe: CFrame, hull: BasePart?, returned: boo
 	end
 end
 
+-- Kapal sesi yang diinjak `hit`; nil = darat.
+local function hullUnder(hit: RaycastResult): BasePart?
+	local ship = ShipService:GetSessionShip()
+	return if ship and hit.Instance:IsDescendantOf(ship) then hullOf(ship) else nil
+end
+
+local function freeSpot(item: Item, cframe: CFrame): CarrySpot.Spot?
+	return CarrySpot.free(item.Model, cframe, { ContainerService:GetPropsFolder() }, item.Options.CanRest)
+end
+
 local function settleSafe(item: Item)
 	local home = item.Options.Home
 	if home then
@@ -88,20 +102,14 @@ local function settleSafe(item: Item)
 		return
 	end
 	local hull = if item.OnShip then hullOf(ShipService:GetSessionShip()) else nil
-	settle(item, if hull then hull.CFrame * item.SafeCFrame else item.SafeCFrame, hull, true)
-end
-
--- Permukaan tempat meletakkan benda: di depan pemain, atau tepat di bawahnya bila depan kosong (tepi dek).
-local function findSurface(item: Item, root: BasePart): RaycastResult?
-	local canRest = item.Options.CanRest
-	local ignore: { Instance } = { ContainerService:GetPropsFolder(), item.Model }
-	for _, point in { root.Position + root.CFrame.LookVector * CarryConfig.PlaceForward, root.Position } do
-		local hit = Placement.below(point, CarryConfig.PlaceDrop, ignore)
-		if hit and (not canRest or canRest(hit)) then
-			return hit
-		end
+	local cframe = if hull then hull.CFrame * item.SafeCFrame else item.SafeCFrame
+	-- Tempat asalnya mungkin sudah diisi benda lain. Penuh semua: tetap di sana, lebih baik menumpuk daripada hilang.
+	local spot = if CarrySpot.blocked(item.Model, cframe) then freeSpot(item, cframe) else nil
+	if spot then
+		settle(item, spot.CFrame, hullUnder(spot.Hit), true)
+	else
+		settle(item, cframe, hull, true)
 	end
-	return nil
 end
 
 local function stopCarry(player: Player): Item?
@@ -116,34 +124,53 @@ local function stopCarry(player: Player): Item?
 	WalkSpeed.setFactor(carry.Humanoid, "Carry", nil)
 	player:SetAttribute(ATTRIBUTE, nil)
 	carry.Item.Holder = nil
+	carry.Item.Model:SetAttribute(CarrySpot.Holder, nil)
 	return carry.Item
 end
 
--- `force` = pembawa tumbang / keluar: bila tidak ada pijakan (mis. di laut) benda kembali ke letak amannya.
-local function release(player: Player, force: boolean): boolean
+-- `force` = pembawa tumbang / keluar: digeser ke tempat kosong terdekat, dan bila tidak ada pijakan (mis. di laut)
+-- benda kembali ke letak amannya.
+local function release(player: Player, force: boolean): (boolean, string?)
 	local carry = carries[player]
 	if not carry then
-		return false
+		return false, "Invalid"
 	end
 	local item = carry.Item
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
-	local body = if root and root:IsA("BasePart") then root else nil
-	local hit = if body then findSurface(item, body) else nil
-	if not hit and not force then
-		return false
+	local spot = if root and root:IsA("BasePart")
+		then CarrySpot.find(root.CFrame, { ContainerService:GetPropsFolder() }, item.Options.CanRest)
+		else nil
+	if spot and CarrySpot.blocked(item.Model, spot.CFrame) then
+		if not force then
+			return false, "Occupied"
+		end
+		spot = freeSpot(item, spot.CFrame)
+	end
+	if not spot and not force then
+		return false, "NoGround"
 	end
 	stopCarry(player)
-	if hit and body then
-		local ship = ShipService:GetSessionShip()
-		local hull = if ship and hit.Instance:IsDescendantOf(ship) then hullOf(ship) else nil
-		local up = if hull then hull.CFrame.UpVector else Vector3.yAxis
-		-- Bagian depan benda menghadap pemain.
-		settle(item, Placement.upright(hit.Position, -body.CFrame.LookVector, up), hull, false)
+	if spot then
+		settle(item, spot.CFrame, hullUnder(spot.Hit), false)
 	else
 		settleSafe(item)
 	end
-	return true
+	return true, nil
+end
+
+-- Syarat tempat milik benda tertentu (barang quest) hanya diketahui server: kirim hasilnya untuk bayangan di klien.
+local function publishRest()
+	for player, carry in carries do
+		local canRest = carry.Item.Options.CanRest
+		local root = if canRest then CharacterCheck.aliveRoot(player) else nil
+		if canRest and root then
+			for index, point in CarrySpot.points(root.CFrame) do
+				local hit = Placement.below(point, CarryConfig.PlaceDrop, { ContainerService:GetPropsFolder() })
+				carry.Item.Model:SetAttribute(CarrySpot.NoRest[index], hit ~= nil and not canRest(hit))
+			end
+		end
+	end
 end
 
 -- ===== API Publik (server) =====
@@ -157,6 +184,7 @@ function CarryService:Add(options: Options): Item
 		OnShip = false,
 		SafeCFrame = options.Model:GetPivot(),
 	}
+	CarrySpot.register(options.Model)
 	options.Prompt.Triggered:Connect(function(player)
 		CarryService:PickUp(player, item)
 	end)
@@ -183,6 +211,7 @@ function CarryService:PickUp(player: Player, item: Item): boolean
 	item.Model:PivotTo(root.CFrame * options.HoldOffset)
 	item.Weld = Placement.weld(item.Model, root, options.HoldOffset)
 	item.Holder = player
+	item.Model:SetAttribute(CarrySpot.Holder, player.UserId)
 
 	WalkSpeed.setFactor(humanoid, "Carry", options.Speed)
 	player:SetAttribute(ATTRIBUTE, options.Key)
@@ -208,13 +237,7 @@ function CarryService:PickUp(player: Player, item: Item): boolean
 end
 
 function CarryService:Place(player: Player): (boolean, string?)
-	if not carries[player] then
-		return false, "Invalid"
-	end
-	if not release(player, false) then
-		return false, "NoGround"
-	end
-	return true, nil
+	return release(player, false)
 end
 
 -- Jatuhkan yang dibawa (pemain tumbang). Di laut benda kembali ke letak amannya.
@@ -228,6 +251,14 @@ function CarryService:MoveTo(item: Item, cframe: CFrame)
 		stopCarry(item.Holder)
 	end
 	settle(item, cframe, nil, true)
+end
+
+function CarryService:Separate(item: Item)
+	local cframe = item.Model:GetPivot()
+	local spot = if CarrySpot.blocked(item.Model, cframe) then freeSpot(item, cframe) else nil
+	if spot then
+		settle(item, spot.CFrame, hullUnder(spot.Hit), true)
+	end
 end
 
 function CarryService:Remove(item: Item)
@@ -251,6 +282,7 @@ function CarryService:Init()
 	for _, player in Players:GetPlayers() do
 		watch(player)
 	end
+	RunService.Heartbeat:Connect(publishRest)
 	Players.PlayerRemoving:Connect(function(player)
 		release(player, true)
 	end)

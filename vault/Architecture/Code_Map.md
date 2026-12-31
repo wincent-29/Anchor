@@ -53,7 +53,8 @@
 | Siapkan sesuatu untuk setiap anggota kru | `GameSessionService:OnMember(callback)`; daftarnya: `GetMembers()` |
 | Tunggu kapal sesi muncul / kapal tenggelam | `ShipService:WaitForShip()` / sinyal `ShipService.Sunk` |
 | Ubah kecepatan jalan pemain | `World/WalkSpeed` (server; jangan menulis `Humanoid.WalkSpeed` langsung, itu milik `SprintSimulation`) |
-| Letakkan benda ringan di darat atau di dek kapal | `World/Placement` + `PropFactory.makeCarriable` |
+| Letakkan benda ringan di darat atau di dek kapal | `GameShared/Placement` + `PropFactory.makeCarriable` |
+| Letak benda bawaan saat ditaruh, cek tumpukan, tempat kosong terdekat | `GameShared/CarrySpot` (`find`, `blocked`, `free`); bayangan hijau / merah: `CarryPreviewController` |
 | Damage ke musuh / pemain / HP kapal | `CombatService` / `LifeService:Damage` / `ShipService:ChangeHealth` |
 | Tangan menempel ke benda di semua ukuran avatar | `GameShared/ArmIk.solve` (tangan kiri), `.follow` (tangan kiri, senjata `FreeWeapon`) & `.carry` (senjata dipikul + tangan kanan); tanpa memutar pergelangan: `LimbIk.reach` (di dalam `BindToSimulation`) |
 | Memutar / mengunci arah badan pemain saat menyerang | `GameShared/BodyTurn` (`face`, `toward`, `followsCamera`); jangan menulis `AutoRotate` / `root.CFrame` sendiri |

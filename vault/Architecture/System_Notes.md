@@ -108,6 +108,7 @@
 - **Lampu mati tetapi cahayanya tertinggal:** `Light.Enabled = false` pada lampu di `Attachment` Terrain kadang tetap digambar Roblox berdetik-detik, walau datanya sudah mati. Lampu sekali pakai harus di **Part sendiri dan di-`Destroy`** (`Vfx/LightPool`). Cek lewat gambar, bukan data.
 - **Server Rojo mati** bila folder yang sedang dipantau dihapus; jalankan ulang `rojo serve`, tutup pesan di plugin, lalu Connect.
 - **`PreloadAsync` dengan teks menganggap isinya gambar:** suara harus lewat objek `Sound`.
+- **`Highlight` tidak tergambar pada Part dengan `Transparency` ≥ 0,5.** Untuk bentuk yang terlihat menembus badan pakai `BoxHandleAdornment` (`AlwaysOnTop`), lihat `CarryPreviewController`.
 - **`UnbindFromRenderStep` lalu `BindToRenderStep` nama yang sama berulang kali** membuat lampu efek macet menyala; pakai koneksi `RenderStepped`.
 - **Jendela Studio diminimalkan = dunia 3D tidak digambar** (layar gelap, HUD tetap ada). Itu bukan bug game.
 - **Uji senjata jarak jauh:** arahnya ikut kursor; hanya selama membidik arahnya tengah layar.

@@ -30,7 +30,18 @@
 - **Transmog System:** Pemain bisa memakai stat dari Komponen A tetapi menampilkan visual dari skin Komponen B/C yang sudah dimiliki (mencegah tampilan kapal "berantakan" akibat build meta).
 - **Ship Nameplate:** Ditempatkan di papan buritan (*stern*) kapal agar pemain bisa menamai kapalnya sendiri untuk imersi/RP. **WAJIB** difilter menggunakan `TextService:FilterStringAsync` di server sebelum disimpan atau ditampilkan ke pemain lain (`AGENTS.md`).
 
-### 1.1 Kapal Kedua Berbilge (Draft, formulir menunggu persetujuan user 2026-12-30)
+### 1.1 Kapal Kedua: Wavebreaker Berkabin (sketsa menunggu persetujuan user 2026-12-31)
+- **Tanpa dek bawah (keputusan user 2026-12-31).** Sebagai gantinya ada **kabin kecil di buritan dengan tangga di luar**, kemudi di atapnya. 4 meriam, 1 tiang, **3 pemain**, tanpa bonus kru AI.
+- *(AI)* Lambung 47 × 17, geladak tengah datar, kabin 8,8 × 10 (tinggi dalam 7) berpintu tanpa daun, tangga di sisi kiri, 2 barrel di dalam kabin. Lorong kanan kabin tembus ke buritan supaya tidak ada tempat buntu.
+- Sketsa: `sketches/WavebreakerCabin_1_Kapal.png` & `_2_KabinSideSail.png`; ukuran: `source/wavebreaker_cabin_shape.py`.
+
+### 1.2 Side Sail (keputusan user 2026-12-31, Planned)
+- Versi lengkap dari layar: selain layar utama, tiang itu punya **layar samping** (memanjang di belakang tiang). Ada atau tidaknya ditentukan oleh Hull, per tiang *(AI)*.
+- **Tanpa slot sendiri.** Tampilan & kustomisasinya selalu mengikuti Sail yang terpasang di tiang itu (termasuk Transmog *(AI)*).
+- **Bonus +0,5 dari stat Sail yang terpasang**, jadi tiang bersamping = stat Sail × 1,5. Yang dikali hanya stat dari Sail, bukan kecepatan dasar kapal *(AI)*. Kapal bertiang banyak: kalikan tiap tiang dulu, baru dirata-rata *(AI)*.
+- **Belum terasa sekarang:** `StarterSail` belum punya angka stat dan kode belum membaca stat Sail. Angkanya perlu diisi sebelum bonus ini ada artinya.
+
+### 1.3 Kapal Berbilge (ditunda user 2026-12-31, untuk kapal berikutnya)
 - **Bilge yang bisa dimasuki (keputusan user 2026-12-30)**, lantainya di bawah garis air. Sudah terbukti jalan di greybox (`BilgeTestShip`, [[System_Notes]] "Palka / bilge").
 - **Bentuk *(AI)*:** lambung 54 × 20, dua tiang (belakang lebih pendek), geladak tengah lapang, geladak buritan naik ±3 stud bertangga kiri-kanan dengan kemudi di atasnya. Acuan: [[Ref_Ship_Raised_Quarterdeck]].
 - **Isi bilge *(AI)*:** barrel stok, lentera, tanpa jendela. Tangga lebar di tengah geladak.

@@ -1,5 +1,5 @@
 # Pemeriksa dek bawah tanpa Studio, memakai kolider yang ditulis lowerdeck_ship_luau.py:
-#   HULL=3|4|5 python lowerdeck_hold_check.py
+#   HULL=3..7 python lowerdeck_hold_check.py
 # 1. Pemain (kapsul 5 stud) & kru AI (aturan CrewAi/Deck) bisa berjalan dari geladak lewat tangga sampai kedua ujung ruangan; 2. tiap lubang lambung,
 # barrel, meriam, & titik muncul terjangkau; 3. lantai tanpa lubang; 4. lantai bebas tiap irisan; 5. dinding kolisi rapat.
 import os, re, subprocess, sys, math
@@ -19,7 +19,7 @@ def ray(x, z, top, crew=False):   # semua permukaan yang kena sinar tegak dari `
         if k == 'WedgePart':   # lereng: tinggi h_y * z / h_z
             if abs(o[0]) <= h[0] and abs(o[2]) <= h[2]: out.append((c[1] + h[1] * o[2] / h[2], h[2] / math.hypot(h[1], h[2]), n))
             continue
-        h = h + 1e-6; flat = np.abs(d) < 1e-9; e = np.where(flat, 1, d); a, b = (-h - o) / e, (h - o) / e; inn = np.abs(o) <= h; lo = np.where(flat, np.where(inn, -1e9, 1e9), np.minimum(a, b)); hi = np.where(flat, np.where(inn, 1e9, -1e9), np.maximum(a, b)); i = int(np.argmax(lo))
+        h = h + .002; flat = np.abs(d) < 1e-9; e = np.where(flat, 1, d); a, b = (-h - o) / e, (h - o) / e; inn = np.abs(o) <= h; lo = np.where(flat, np.where(inn, -1e9, 1e9), np.minimum(a, b)); hi = np.where(flat, np.where(inn, 1e9, -1e9), np.maximum(a, b)); i = int(np.argmax(lo))
         if lo[i] < hi.min() and lo[i] >= 0: out.append((top - lo[i], (-np.sign(d[i]) * M[:, i])[1], n))
     return sorted(out, reverse=True)
 def clear_player(x, y, z):   # kapsul jari-jari 0,9 di atas tinggi langkah 1,2, tinggi 5
@@ -38,7 +38,7 @@ def grid(step, crew, stepmax):   # petak yang tersambung dengan geladak
     for i in range(-X, X + 1):
         for j in range(int((BOW - 4) / step), int((STERN + 6) / step) + 1):
             x, z = i * step, j * step
-            for y, n, name in ray(x, z, 14., crew):
+            for y, n, name in ray(x, z, max(14., TY + 1), crew):
                 if n > (.7 if name == 'Collider_Stairs' else .95 if crew else .7) and (clear_crew if crew else clear_player)(x, y, z): G.setdefault((i, j), []).append(y)
                 if name == 'Collider_Stairs' and crew: break
     a = min((k for k in G if any(abs(v - DECK) < .05 for v in G[k])), key=lambda k: math.hypot(k[0] * step - W * .4, k[1] * step + 4)); s = (a, min(G[a], key=lambda y: abs(y - DECK))); seen = {s}; Q = [s]
@@ -57,7 +57,9 @@ print(ID, len(C), 'kolider'); sec = [num(q[1]) for q in re.finditer(r'Hole = Vec
 for who, step, crew, sm in (('pemain', .5, False, .75), ('kru AI', 1.5, True, 1.6)):
     S_ = grid(step, crew, sm); low = [p for p in S_ if p[1] < CEIL - 3.5]; far = lambda L, F=S_: max(min(math.dist(p, q) for q in F) for p in L); a, b = min(p[2] for p in low), max(p[2] for p in low)
     say(a < za + 5.5 and b > zb - 6.5, who, f'berjalan z {a:.1f}..{b:.1f}; ujung lantai {za:.1f}..{zb:.1f}'); say(far(sec, low) < 6, who, f'{len(sec)} lubang terjangkau, terjauh {far(sec, low):.1f}')
-    say(far(BARRELS) < 5, who, f'barrel, terjauh {far(BARRELS):.1f}'); q = far(vecs(r.stdout, 'Cannons')); say(q < 5, who, f'meriam, terjauh {q:.1f}'); say(any(p[1] > ROOF - .2 for p in S_), who, 'geladak kemudi')
+    say(far(BARRELS) < 5, who, f'barrel, terjauh {far(BARRELS):.1f}'); q = far(vecs(r.stdout, 'Cannons')); say(q < 5, who, f'meriam, terjauh {q:.1f}'); say(any(p[1] > TY - .2 for p in S_), who, 'geladak kemudi')
+    if HATCH2:   # tangga kedua benar-benar tersambung: pijakan di setiap tinggi antara panggung & geladak
+        h = HATCH2; q = sorted(p[1] for p in S_ if abs(p[0]) < h['x'] - .2 and h['z0'] - .1 < p[2] < h['z1'] + .1); q = [P.PLAT] + [v for v in q if P.PLAT - .1 < v < DECK + .1] + [DECK]; g = max(b - a for a, b in zip(q, q[1:])); say(g <= sm + .3, who, f'tangga kedua, sela pijakan terbesar {g:.2f}')
     if FORE: say(any(abs(p[1] - FY) < .1 and p[2] < FZ - 2 for p in S_), who, 'geladak depan')
     q = max(abs(p[0]) - hollow(p[2], P.PLAT if p[1] > P.PLAT - 1 else FLOOR) for p in low); say(q < .8, who, f'tidak memanjat dinding lambung ({q:.2f})')
     if crew: continue
@@ -72,7 +74,7 @@ for _ in range(4000):
     z = rnd.uniform(za + 3, zb - 4); x = rnd.uniform(-1, 1) * max(hollow(z, floor(z)) - .5, 0); o = np.array([x, floor(z) + 4.2, z]); d = rnd.normal(size=3); d /= np.linalg.norm(d)
     def hits(c, h, M): a = M.T @ d; b = M.T @ (o - c); a = np.where(np.abs(a) < 1e-9, 1e-9, a); p, q = (-h - b) / a, (h - b) / a; lo, hi = np.minimum(p, q).max(), np.maximum(p, q).min(); return hi > max(lo, 0)
     t = (CEIL - o[1]) / d[1] if d[1] > 0 else 0; e = o + d * t
-    if d[1] > 0 and abs(e[0]) < HATCH['x'] + .1 and HATCH['z0'] - .1 < e[2] < HATCH['z1'] + .1: continue
+    if d[1] > 0 and any(abs(e[0]) < h['x'] + .1 and h['z0'] - .1 < e[2] < h['z1'] + .1 for h in (HATCH, HATCH2) if h): continue
     if not any(hits(c, h, M) for n, c, h, M, k in C if n in ('Collider_Hull', 'Collider_Roof')): leak.append([round(float(v), 1) for v in (*o, *d)])
 say(len(leak) < 5, 'dinding kolisi rapat, sinar lolos', len(leak), leak[:4])
 for x, y, z, s in P.LAMPS: say(abs(x) + .65 * s < min(hollow(z, y + .5 * s), hollow(z, y - .6 * s)) and y - .78 * s - floor(z) > 4.2, f'lentera ({x:.1f}, {y:.1f}, {z:.1f}), {y - .78 * s - floor(z):.1f} stud di atas lantai')

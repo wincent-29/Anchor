@@ -1,4 +1,4 @@
-# Interior dek bawah kapal pemain (Tradewind, Sovereign, kapal ke-5), sepanjang lambung: lantai utama + panggung di kedua ujung, dinding, gading,
+# Interior dek bawah kapal pemain (Tradewind, Sovereign, kapal ke-5, 6, 7), sepanjang lambung: lantai utama + panggung di kedua ujung, dinding, gading,
 # tiang, lentera, tangga, dekor. Dipanggil lowerdeck_ship.py, yang mengisi modul ini dengan kit & fungsi gambarnya (planked, rail, quad, ...).
 # Letak semuanya: lowerdeck_hold_plan.py. Kaca lentera TIDAK digambar: di Studio = Part Neon "HoldGlow" (LowerDeckShips.luau), supaya menyala.
 import lowerdeck_hold_plan as P_
@@ -56,9 +56,12 @@ def furniture(k, kind, c, size):
         k.box((x, y + h - .16, z), (0, 0, 1), (1, 0, 0), d, w, .32, 4, ch=.06); [k.box((x + a * (w / 2 - .35), y + (h - .3) / 2, z + b * (d / 2 - .4)), (0, 1, 0), (1, 0, 0), h - .3, .38, .38, 5, ch=.05) for a in (-1, 1) for b in (-1, 1)]
         k.box((x, y + .7, z), (0, 0, 1), (0, 1, 0), d - 1.0, .34, .26, 6, ch=.04); k.box((x - s * .05, y + h + .1, z - .35), (0, 0, 1), (1, 0, 0), 1.9, 1.4, .2, SAIL_A, 'ShipTrim', ch=.03); k.lathe((x + s * .5, y + h - .04, z + 1.25), [(0, 0), (.34, 0), (.34, .1), (.16, .14), (.16, .62), (0, .66)], 8, SAIL_A, 'ShipTrim')
 def lower_deck(k):   # sengaja lapang (user): lantai tengah kosong, isinya menempel di dinding
-    F0, F1, PLAT = P_.F0, P_.F1, P_.PLAT; Za, Zb = R['z0'], R['z1']; hole = (H['x'], H['z0'], H['z1']); nc = {3: 5, 4: 6, 5: 7}[HULL]; W_ = lambda s, y, sd, gap=0.: V(P_.wp(s, y, sd, gap)); ce = lambda z: hollow(z, CEIL)
+    F0, F1, PLAT = P_.F0, P_.F1, P_.PLAT; Za, Zb = R['z0'], R['z1']; hole = (H['x'], H['z0'], H['z1']); nc = {3: 5, 4: 6, 5: 7, 6: 8, 7: 9}[HULL]; W_ = lambda s, y, sd, gap=0.: V(P_.wp(s, y, sd, gap)); ce = lambda z: hollow(z, CEIL)
     edge = lambda y: lambda z: hollow(z, y) + (.16 if hollow(z, y) > .01 else 0); fl, pl = edge(FLOOR), edge(PLAT); pa, pb = ends(PLAT)   # lantai menyelip sedikit ke balik dinding supaya tidak ada celah
-    planked(k, fl, F0, F1, MID, FLOOR, columns(fl(MID) * .999, H['x'], 3, nc - 1)); planked(k, ce, Za, Zb - .001, MID, CEIL, columns(ce(MID) * .999, H['x'], 3, nc), under=CEIL, hole=hole, top=False)
+    planked(k, fl, F0, F1, MID, FLOOR, columns(fl(MID) * .999, H['x'], 3, nc - 1))
+    if HATCH2:   # dua lubang: langit-langit disambung di antara keduanya
+        h2 = HATCH2; zm = P_.RIBS[10]; planked(k, ce, Za, zm, MID, CEIL, columns(ce(MID) * .999, H['x'], 3, nc), under=CEIL, hole=hole, top=False); planked(k, ce, zm, Zb - .001, zm, CEIL, columns(ce(zm) * .999, h2['x'], 2, nc), under=CEIL, hole=(h2['x'], h2['z0'], h2['z1']), top=False)
+    else: planked(k, ce, Za, Zb - .001, MID, CEIL, columns(ce(MID) * .999, H['x'], 3, nc), under=CEIL, hole=hole, top=False)
     planked(k, pl, pa, F0, F0, PLAT, columns(pl(F0) * .999, 1.6, 2, 4 if HULL == 3 else 5)); planked(k, pl, F1, pb - .001, F1, PLAT, columns(pl(F1) * .999, 1.6, 2, 4 if HULL == 3 else 5))
     # dinding papan mengikuti lengkung lambung; di panggung ikut condong sampai menutup di linggi haluan & papan buritan
     m = lambda a, b, n: [a + (b - a) * i / n for i in range(n + 1)]; low = m(FLOOR, PLAT, 2); up = m(PLAT, CEIL, 5 if HULL == 3 else 6); main = m(F0, F1, round((F1 - F0) / 2.4)); tip = (1, .992, .97, .93, .87, .78, .67, .54, .4, .26, .13, 0)
@@ -68,19 +71,22 @@ def lower_deck(k):   # sengaja lapang (user): lantai tengah kosong, isinya menem
             if b <= PLAT + .01 and not F0 - .01 <= p < q <= F1 + .01: continue
             for s in (-1, 1): quad(k, [W_(p, a, s), W_(q, a, s), W_(q, b, s), W_(p, b, s)], [e + j * 4.7 for e in (p, q, q, p)], (0, 0, 1, 1), (1, 0, 2)[j % 3], (-s, 0, 1 if q < MID else -1 if p > F1 else 0), True)
         if a >= PLAT - .01: P = [W_(Zb, a, -1), W_(Zb, a, 1), W_(Zb, b, 1), W_(Zb, b, -1)]; quad(k, P, [e.x + j * 3.1 for e in P], (0, 0, 1, 1), (2, 1, 0)[j % 3], (0, 0, -1))   # bagian dalam papan buritan
-    for z, d, x in P_.STAIRS:   # papan tegak di tepi panggung, lis tepi, & undakan lebar
+    for z, d, _ in P_.STAIRS:   # papan tegak di tepi panggung, lis tepi, & undakan lebar
         for j, (a, b) in enumerate(zip(low, low[1:])): P = [V((-hollow(z, a), a, z)), V((hollow(z, a), a, z)), V((hollow(z, b), b, z)), V((-hollow(z, b), b, z))]; quad(k, P, [e.x + j * 5.3 for e in P], (0, 0, 1, 1), 1 + j, (0, 0, d))
         e = pl(z) - .1; k.beam((-e, PLAT - .1, z + d * .25), (e, PLAT - .1, z + d * .25), .6, .44, 6, w=(0, 0, 1)); n = P_.NS
-        for i in range(n): h = UP_ * (i + 1) / (n + 1); k.box((0, FLOOR + h / 2, z + d * P_.TREAD * (n - i - .5)), (1, 0, 0), (0, 0, 1), 2 * x - .16 * i, P_.TREAD + (0 if i else .0), h, 3 + i % 2, ch=.07)
+        
+        for x0, x1 in [q[2:] for q in P_.STAIRS_X if q[0] == z]:
+          for i in range(n): h = UP_ * (i + 1) / (n + 1); k.box(((x0 + x1) / 2, FLOOR + h / 2, z + d * P_.TREAD * (n - i - .5)), (1, 0, 0), (0, 0, 1), x1 - x0 - .16 * i, P_.TREAD + (0 if i else .0), h, 3 + i % 2, ch=.07)
     # gading melengkung & balok langit-langit: menempel di dinding, tidak memakan lantai
+    gp = {6: .25, 7: .36}.get(HULL, .17)   # lambung lebar lebih landai di dasar: gading digeser ke dalam supaya sudutnya tidak menembus kulit luar
     def frame_(z, yr):
-        sweep(k, [W_(z, y, 1, .17) for y in yr], .5, .8, 6, side=(0, 0, 1)); sweep(k, [W_(z, y, -1, .17) for y in yr], .5, .8, 6, side=(0, 0, 1)); w = P_.wz(z, CEIL); xi = H['x'] + .86 if H['z0'] - .9 < w < H['z1'] + .9 else 0
+        sweep(k, [W_(z, y, 1, gp) for y in yr], .5, .8, 6, side=(0, 0, 1)); sweep(k, [W_(z, y, -1, gp) for y in yr], .5, .8, 6, side=(0, 0, 1)); w = P_.wz(z, CEIL); xi = next((h['x'] + .86 for h in (H, HATCH2) if h and h['z0'] - .9 < w < h['z1'] + .9), 0)
         for s in (-1, 1) if xi else (0,): k.beam((s * xi if xi else -(ce(w) - .2), CEIL - .15, w), (s * (ce(w) - .2) if xi else ce(w) - .2, CEIL - .15, w), .74, .5, 5, w=(0, 0, 1))
     for z in P_.RIBS: frame_(z, [(PLAT if z in (F0, F1) else FLOOR) + .08 + (CEIL + .4 - (PLAT if z in (F0, F1) else FLOOR)) * i / 7 for i in range(8)])
     for z in P_.ENDRIBS:
         y0 = next(PLAT + .1 * i for i in range(200) if W_(z, PLAT + .1 * i, 1).x > .75); frame_(z, [y0 - .1 + (CEIL + .4 - y0) * i / 6 for i in range(7)])
     for s in (-1, 1): sweep(k, [W_(z, CEIL - .95, s, .1) for z in bow[3:-1] + main[::2] + ([] if len(main) % 2 else [main[-1]]) + aft[1:-1]], .34, .55, 5)   # lis penahan balok, sepanjang ruangan
-    ys = m(PLAT + .4, CEIL + .3, 6); sweep(k, [(0, y, ends(y)[0] + .72) for y in ys], 1.0 * S, 1.1, 5, side=(1, 0, 0))   # linggi dalam di ujung haluan
+    ys = m(PLAT + .4, CEIL + .3, 6); sweep(k, [(0, y, ends(y)[0] + (.84 if HULL == 7 else .72)) for y in ys], 1.0 * S, 1.1, 5, side=(1, 0, 0))   # linggi dalam di ujung haluan
     for y, f in ((PLAT + .45 * (CEIL - PLAT), .8), (CEIL - 1.9, .84)): r = [V(P_.wp(P_.at_end(-1, q), y, 1, .12)) for q in (f, .9, .96, .99)]; sweep(k, r + [V((0, y, ends(y)[0] + .5))] + [V((-p.x, p.y, p.z)) for p in r[::-1]], .6, .55, 6)   # siku haluan
     for y, h in ((CEIL - 1.9, .7), (PLAT + .42 * (CEIL - PLAT), .6)): x = hollow(ends(y)[1], y) - .1; k.beam((-x, y, ends(y)[1] - .12), (x, y, ends(y)[1] - .12), h, .5, 6, w=(0, 1, 0))   # balok melintang papan buritan
     for s in (-1, 1): sweep(k, [W_(Zb, y, s, .2) - V((0, 0, .2)) for y in m(PLAT + .1, CEIL + .3, 6)], .6, .6, 6, side=(0, 0, 1))
@@ -90,13 +96,15 @@ def lower_deck(k):   # sengaja lapang (user): lantai tengah kosong, isinya menem
         k.beam((x, CEIL - .3, z), (x, y + .8 * s, z), .14, .14, ST_IRON, I, w=(1, 0, 0)); cage(k, x, y, z, s)
     for kind, s, i in P_.WALLDECOR: gear(k, kind, s, i)
     for kind, c, size in P_.FURNITURE: furniture(k, kind, c, size)
-    z = {3: -28.0, 4: -36.6, 5: -42.6}[HULL]; coil(k, 0, PLAT, z, min(1.15, hollow(z, PLAT) - .25), 3)
+    z = {3: -28.0, 4: -36.6, 5: -42.6, 6: -46.0, 7: -49.0}[HULL]; coil(k, 0, PLAT, z, min(1.15, hollow(z, PLAT) - .25), 3)
     # lubang tangga: papan tepi, pagar tiga sisi, tangga
-    x, a, b, f = H['x'], H['z0'], H['z1'], P_.FOOT; ym, hh = (CEIL + DECK) / 2 - .1, DECK - CEIL + .9
+    for h, fl in zip((H, HATCH2), P_.FLIGHTS): flight(k, h, fl)
+def flight(k, H, fl):
+    x, a, b, f, FLOOR = H['x'], H['z0'], H['z1'], fl[1], fl[3]; ym, hh = (CEIL + DECK) / 2 - .1, DECK - CEIL + .9
     for s in (-1, 1): k.box((s * (x + .35), ym + .05, (a + b) / 2 - .4), (0, 0, 1), (1, 0, 0), b - a + .8, .9, hh, 5, ch=.06)
     k.box((0, ym - .05, a - .47), (1, 0, 0), (0, 0, 1), 2 * x - .1, .92, hh - .2, 6, ch=.06); k.box((0, (CEIL + DECK) / 2 - .1, b + .22), (1, 0, 0), (0, 0, 1), 2 * x - .06, .5, DECK - CEIL + .46, 5, ch=.06)
     yb = DECK + .3; [rail(k, [(s * (x + .35), yb, b - .1), (s * (x + .35), yb, a - .35)], 2.35) for s in (-1, 1)]; rail(k, [(-x + .1, yb, a - .35), (x - .1, yb, a - .35)], 2.2, False, False)
-    n = STEPS; dy, dz = (DECK - FLOOR) / (n + 1), (b - f) / n
+    n = STEPS if FLOOR == P_.FLOOR else round(STEPS * (DECK - FLOOR) / (DECK - P_.FLOOR)); dy, dz = (DECK - FLOOR) / (n + 1), (b - f) / n
     for i in range(n): k.box((0, FLOOR + dy * (i + 1) - .16, f + dz * (i + .5)), (1, 0, 0), (0, 0, 1), 2 * x - .72, dz + .2, .32, 3 + i % 2, ch=.06)
     for s in (-1, 1): slab(k, [(f - .3, FLOOR), (f + .9, FLOOR), (b - .06, CEIL - .55), (b - .06, DECK - .4), (b - .9, DECK - .4), (f - .3, FLOOR + 1.0)], *sorted((s * (x - .5), s * (x - .12))), 6)
 UP_ = P_.UP

@@ -1,5 +1,5 @@
 # Pratinjau dek bawah saja (tanpa layar & meriam), diterangi lenteranya sendiri:
-#   HULL=3|4|5 blender --background --python lowerdeck_hold_preview.py -- <keluaran> <folder kerja berisi tex2/> [CHECK] [NOSHOT] [nama tampak ...]
+#   HULL=3..7 blender --background --python lowerdeck_hold_preview.py -- <keluaran> <folder kerja berisi tex2/> [CHECK] [NOSHOT] [nama tampak ...]
 # Fungsi gambar diambil dari lowerdeck_ship.py (sampai sebelum merakit). Tampak: fwd aft mid cut plan ...
 import sys, os; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); __file__ = f'{HERE}/lowerdeck_ship.py'
 exec(open(__file__, encoding='utf8').read().split('\nbuild_hull();')[0])
@@ -31,9 +31,10 @@ sc = bpy.context.scene; w_ = bpy.data.worlds.new('W'); sc.world = w_; w_.use_nod
 cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); sc.collection.objects.link(cam); sc.camera = cam; cam.data.clip_start = .3; cam.data.clip_end = 900; sc.render.engine = 'CYCLES'; gpu(sc); sc.cycles.samples = int(os.environ.get('SPP', '24')); sc.cycles.use_denoising = True; sc.view_settings.view_transform = 'Standard'
 E_ = 4.6; mid = (L.F0 + L.F1) / 2; X = ROOM['x']
 VIEW = dict(fwd=((-H['x'] - 2.2, FLOOR + E_, H['z1'] + 1), (1.5, FLOOR + 3.2, ROOM['z0']), 20, 0), aft=((H['x'] + 2.2, FLOOR + E_, H['z0'] - 1), (-1.5, FLOOR + 3.4, ROOM['z1']), 20, 0),
-    bow=((-3.2, FLOOR + E_, L.F0 + 8.5), (1.5, L.PLAT + 1.6, ROOM['z0']), 18, 0), stern=((1.5, FLOOR + E_, L.F1 - 7.5), (-.5, L.PLAT + 2.2, ROOM['z1']), 20, 0), frombow=((1.6, L.PLAT + E_, {3: -26, 4: -34.5, 5: -40.5}[HULL]), (-1, FLOOR + 3, 0), 18, 0), fromstern=((-2.2, L.PLAT + E_, {3: 21, 4: 27, 5: 31.5}[HULL]), (1, FLOOR + 3, 0), 18, 0),
+    bow=((-3.2, FLOOR + E_, L.F0 + 8.5), (1.5, L.PLAT + 1.6, ROOM['z0']), 18, 0), stern=((1.5, FLOOR + E_, L.F1 - 7.5), (-.5, L.PLAT + 2.2, ROOM['z1']), 20, 0), frombow=((1.6, L.PLAT + E_, {3: -26, 4: -34.5, 5: -40.5, 6: -44, 7: -46.5}[HULL]), (-1, FLOOR + 3, 0), 18, 0), fromstern=((-2.2 if HULL < 7 else -6, L.PLAT + E_, {3: 21, 4: 27, 5: 31.5, 6: 33, 7: 36}[HULL]), (1, FLOOR + 3, 0), 18, 0),
+    stairs2=((-7.5, L.PLAT + E_, L.F1 + .8), (1.5, L.PLAT + 4, L.F1 + 9), 18, 0), steps=((-6, FLOOR + E_ + 1, L.F1 - 13), (0, FLOOR + 2.5, L.F1 + 2), 18, 0),
     port=((X * .55, FLOOR + E_, L.bay(3)), (-X, FLOOR + 3.4, L.bay(5)), 18, 0), star=((-X * .55, FLOOR + E_, L.bay(2)), (X, FLOOR + 3.4, L.bay(5)), 18, 0),
-    cut=((-95, FLOOR + 14, mid - 4), (0, 0, mid - 4), 48 if HULL == 3 else 40 if HULL == 4 else 35, 1), plan=((0, 120, mid - 3.5), (0, 0, mid - 3.49), 62 if HULL == 3 else 51 if HULL == 4 else 44, 2))
+    cut=((-95, FLOOR + 14, mid - 4), (0, 0, mid - 4), 48 if HULL == 3 else 40 if HULL == 4 else 35 if HULL == 5 else 32 if HULL == 6 else 30, 1), plan=((0, 120, mid - 3.5), (0, 0, mid - 3.49), 62 if HULL == 3 else 51 if HULL == 4 else 44 if HULL == 5 else 40 if HULL == 6 else 37, 2))
 room = [o for o in bpy.data.objects if o.name.startswith('HoldRoom')]
 for n in [a for a in sys.argv if a in VIEW] or VIEW:
     p, t, f, mode = VIEW[n]; P, Q = V((p[0], -p[2], p[1])), V((t[0], -t[2], t[1])); cam.location = P; cam.rotation_euler = (Q - P).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = f

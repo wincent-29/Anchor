@@ -6,12 +6,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 ---
 
 ## 2027-01-01 — Kapal Ke-5 (3 Tiang), Dek Bawah Sepanjang Lambung, & Lentera Haluan Kapal Awal
-- **Tipe:** aset + kode + Config (baru: `Ship5Kit`, `Ship5Set_*`, `StarterLanternKit`, `source/{lowerdeck_hold,lowerdeck_hold_plan,lowerdeck_hold_check,lowerdeck_hold_preview,starter_lantern,ship5_export}.py`, `generators/StarterLantern.luau`; diubah: `LowerDeck{Ships,Sets}.luau`, `ShipsConfig`, `PlayerShip`, `ShipHolds`, `HoldController`, `CrewAi/Deck`, panel DEV).
+- **Tipe:** aset + kode + Config (baru: `Ship5Kit`, `Ship5Set_*`, `StarterLanternKit`, `source/{lowerdeck_hold,lowerdeck_hold_plan,lowerdeck_hold_check,lowerdeck_hold_preview,starter_lantern,ship5_export}.py`, `generators/StarterLantern.luau`; diubah: `LowerDeck{Ships,Sets}.luau`, `ShipsConfig`, `PlayerShip`, `ShipHolds`, `HoldController`, `CrewAi/Deck`, `CannonController`, panel DEV).
 - **Permintaan user:** modelkan kapal ke-5; dek bawah memakai seluruh lambung di semua kapal berdek bawah; remang berpenerangan lentera; dekor secukupnya; lentera di ujung haluan kapal awal.
 - **Isi:** kapal ke-5 (97 x 35, 8 meriam, geladak depan naik) beserta 9 set & Livery. Dek bawah Tradewind, Sovereign, & kapal ke-5 kini sampai kedua ujung: lantai utama + panggung bertangga di haluan & buritan, 6-7 lentera gantung berkelip halus, dekor menempel di dinding. Lentera haluan kapal awal di kedua place.
-- **Dibuang / diperbaiki saat menilai sendiri:** ruangan terang merata (cahaya langit kini ikut dipadamkan selama kamera di dalam), kaca lentera kehijauan, celah setipis rambut di tepi langit-langit (`HoldSeal`), pagar palka yang menghalangi kru AI.
-- **Teruji di Play (PC, 1 pemain):** jalan dari dek ke kedua ujung & kembali di ketiga kapal, geladak depan & buritan kapal ke-5, lubang & air menyucur, Deckhand menambal semua lubang di ketiga kapal, 9 set di kapal ke-5, berlayar 57 kn, lentera di Lobby & Main Game, 0 error skrip.
-- **Belum:** penilaian user, menembak meriam & naik tangga tali di kapal ke-5, nama & harga, batas pemain / kru AI, HP, 2+ pemain.
+- **Dibuang / diperbaiki saat menilai sendiri:** ruangan terang merata (cahaya langit kini ikut dipadamkan selama kamera di dalam), kaca lentera kehijauan, celah setipis rambut di tepi langit-langit (`HoldSeal`), layar yang menutupi pandangan saat membidik meriam (kini tembus pandang selama membidik, semua kapal: `CombatConfig.Cannon.Camera.SailTransparency`), pagar palka yang menghalangi kru AI.
+- **Teruji di Play (PC, 1 pemain):** jalan dari dek ke kedua ujung & kembali di ketiga kapal, geladak depan & buritan kapal ke-5, lubang & air menyucur, Deckhand menambal semua lubang di ketiga kapal, 9 set di kapal ke-5, berlayar 57 kn, tangga tali, menembak meriam, lentera di Lobby & Main Game, 0 error skrip.
+- **Belum:** penilaian user, nama & harga, batas pemain / kru AI, HP, 2+ pemain.
 
 ## 2027-01-01 — Kapal Ke-3 & Ke-4 (Tradewind, Sovereign) Berdek Bawah Terpasang di Main Game
 - **Tipe:** aset + kode + Config (baru: `source/lowerdeck_ship{,_luau}.py`, `ship_sets_{lowerdeck,merge}.py`, `generators/LowerDeck{Ships,Sets}.luau`, `World/WaterLeak`; diubah: `HullService`, `ShipHolds`, `HoldController`, `ShipsConfig`, `HullConfig`, `PlayerShip`, `AICrewConfig`, `WorldConfig`, `CrewAi/Deck`; dihapus: `BilgeTestShip`).

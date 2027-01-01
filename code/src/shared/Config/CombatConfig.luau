@@ -69,6 +69,7 @@ return {
 			LookAhead = 70, -- titik yang dilihat di depan laras
 			Smoothness = 10,
 			TransitionTime = 0.4,
+			SailTransparency = 0.85, -- layar kapal sendiri selama membidik, supaya tidak menutupi pandangan
 		},
 
 		-- Ukuran greybox meriam (bila model CannonId belum ada) & letak kursi penembak (studs).

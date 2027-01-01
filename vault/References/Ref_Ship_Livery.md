@@ -57,24 +57,24 @@
 - `code/assets/models/source/`: `ship_livery_tex.py` (tekstur) -> `ship_livery.py` (bangun & render) -> `ship_livery_sheet.py` (lembar).
 
 ## 3. Menambah Livery atau Hull (WAJIB lengkap, keputusan user 2026-12-31)
-| Livery | `StarterShip` | `Wavebreaker` | `Tradewind` | `Sovereign` | `Ship5` |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| `IronboundLivery` | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `NavalBrassLivery` | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `GildedLivery` | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `MarlinLivery` | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `IronshellLivery` | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `RamhornLivery` | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `ReefsharkLivery` | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `SeaEagleLivery` | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `LionheartLivery` | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Livery | `StarterShip` | `Wavebreaker` | `Tradewind` | `Sovereign` | `Ship5` | `Ship6` | `Ship7` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `IronboundLivery` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `NavalBrassLivery` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `GildedLivery` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `MarlinLivery` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `IronshellLivery` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `RamhornLivery` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `ReefsharkLivery` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `SeaEagleLivery` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `LionheartLivery` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 > Hull baru = satu kolom baru, Livery baru = satu baris baru; **semua sel harus terisi** sebelum pekerjaannya dianggap selesai.
 
 **Livery baru:** (1) warna di `ship_livery_tex.py` `SETS`; (2) fungsi ornamen bernama set-nya di `ship_livery.py`; (3) ekspor untuk semua kapal.
 **Hull baru:** (1) tambah cabang bentuk kapal di `ship_livery.py` (`side`, `aft`, `WALE`, `STRIPE`, `STEM`, `LAD`, `STR`, aturan `repaint`); (2) ekspor semua Livery.
 **Tradewind & Sovereign (`T` / `V`):** layar, sulur haluan, & Livery satu set digabung ke satu berkas `LowerDeckSet_<set>`: `ship_sets_lowerdeck.py` (`HULL=3|4`) -> `ship_livery.py … T|V EXPORT` -> `ship_sets_merge.py` -> `lowerdeck_ship_luau.py` (mengisi data) -> `generators/LowerDeckSets.luau`.
-**Kapal ke-5 (`F`):** sama, satu berkas `Ship5Set_<set>`; semuanya lewat `python source/ship5_export.py <folder kerja> <set>` (`KIT` = lambungnya).
+**Kapal ke-5, 6, 7 (`F` / `G` / `H`):** sama, satu berkas `Ship<n>Set_<set>`; semuanya lewat `python source/ship_export.py <folder kerja> <5\|6\|7> <set>` (satu kapal pada satu waktu) (`KIT` = lambungnya).
 **Lalu:** `blender --background --python ship_livery.py -- <models> <kerja> <set> <S|W> EXPORT` -> unggah -> masukkan ke Workspace -> isi ID & pusat mesh di `generators/ShipLivery.luau` dan jalankan -> isi `Livery` di `ShipPartsConfig` -> Play, pastikan tidak ada peringatan `[ShipParts]` -> perbarui tabel di atas.
 
 - **Warna di game lebih biru daripada di Blender.** Marlin: navy `33393F`, biru `40565D`, ornamen diberi `TINTS` di `ShipLivery.luau`. Navy ditulis hampir abu-abu (`41474F`), krem lebih cokelat (`C6A473`), dan besi diberi `SurfaceAppearance.Color` hangat. Cek di Studio dulu sebelum mengunggah untuk semua kapal.

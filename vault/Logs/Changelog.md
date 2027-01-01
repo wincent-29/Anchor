@@ -5,6 +5,14 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2027-01-01 — Kapal Ke-6 & Ke-7 Terpasang di Main Game (Lengkap 9 Set & Livery)
+- **Tipe:** aset + kode + Config (baru: `Ship{6,7}Kit`, `Ship{6,7}Set_*`, `source/ship_export.py` (menggantikan `ship5_export.py`); diubah: `source/lowerdeck_*`, `ship_livery.py`, `ship_sets_*.py`, `generators/LowerDeck{Ships,Sets}.luau`, `ShipsConfig`, `Balancing/PlayerShip`, `AICrewConfig`, `HoldController`, panel DEV).
+- **Permintaan user:** modelkan kapal ke-6 (5 pemain + 3 AI) & ke-7 (6 + 4 AI, terakhir untuk sekarang) secara paralel; balkon kapal ke-7 bisa dimasuki dari kabin.
+- **Isi:** kapal ke-6 = 3 tiang, 10 meriam, buritan dua undakan. Kapal ke-7 = 4 tiang, 12 meriam, kabin depan beranjang susun, kamar kapten berpintu dua ke balkon keliling, dek bawah bertangga dua.
+- **Dibuang / diperbaiki saat menilai sendiri:** kabin silau, lentera kamar kapten yang menutupi kamera, tangga kedua terlalu curam, ornamen haluan yang melayang, irisan kolisi setebal 0.
+- **Teruji di Play (PC, 1 pemain):** semua ruangan & tangga dijalani di kedua kapal, keliling balkon, 4 Deckhand berkeliling ke semua tingkat (kapal ke-7), berlayar 53 kn, menambal, tangga tali, & menembak (kapal ke-7), 9 set di kedua kapal tanpa `[ShipParts]`, 0 error skrip.
+- **Belum:** penilaian user, nama & harga, batas pemain / kru AI, berlayar & menembak di kapal ke-6, HP, 2+ pemain.
+
 ## 2027-01-01 — Mulut Tangga Dek Bawah Menyatu & Kamera Halus
 - **Tipe:** kode + Config + model (diubah: `HoldController`, `ShipsConfig` (`LowerDeckCamera`, `LowerDeckMood`), `generators/LowerDeckShips.luau`, `source/lowerdeck_{ship_luau,hold_check}.py`).
 - **Permintaan user:** lantai hitam mirip baseplate di mulut tangga dihilangkan, kamera tidak bergerak sendiri saat turun.
@@ -38,11 +46,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Teruji di Play (PC, 1 pemain):** ketiga set di kedua kapal; tembakan sungguhan ketiga set dari kapal awal; set `Starter` mengembalikan kayu polos di Wavebreaker; 0 error & 0 peringatan `[ShipParts]`. 0 permukaan bertumpuk.
 - **Belum:** penilaian user, menembak dari Wavebreaker, stat & harga, kode koleksi set, efek kena khas set, HP, 2+ pemain.
 
-## 2026-12-31 — Set Tingkat I Lengkap: Ironshell & Ramhorn (Model, VFX Meriam, Livery)
-- **Tipe:** aset + kode + Config (baru: `ShipSet_{turtle,ram}`, `Livery_{turtle,ram}_{StarterShip,Wavebreaker}`, tekstur `*_{turtle,ram}_*`, `References/Ship_Sets/Livery_{Ironshell,Ramhorn}.jpg`; diubah: `source/ship_sets_*.py`, `source/ship_livery*.py`, `generators/ShipSet.luau`, `generators/ShipLivery.luau`, `CannonVfxConfig`, `ShipPartsConfig`, `CannonballController`).
-- **Permintaan user:** set Marlin selesai, kerjakan sisa Tingkat I dengan agen paralel (satu agen per set).
-- **Ironshell** (`118230119782686`): perunggu matte bersisik segi enam, patung penyu, bola besi berpelat segi enam. VFX: letusan berat, asap gelap padat, bara perunggu.
-- **Ramhorn** (`74661705001945`): laras besi & kuningan bertanduk gading, kemudi ganda, patung domba jantan, bola bergelang kuningan. VFX: letusan sempit, satu cincin udara, garis debu rapat, 3 cincin tipis di lintasan (`FlightRing`, lapisan baru).
-- **Dibuang saat menilai sendiri:** Livery Ramhorn cokelat (terbaca kayu polos bawaan) menjadi oker kulit samak; jejak asap yang masih titik-titik dirapatkan (`Rate` 130–150).
-- **Teruji di Play (PC, 1 pemain):** kedua set di kedua kapal, tembakan sungguhan memakai bola & efek set yang benar, set `Starter` mengembalikan kayu polos, tanpa peringatan `[ShipParts]` atau error skrip. 0 permukaan bertumpuk.
-- **Belum:** penilaian user, stat & harga, kode koleksi set, efek kena khas set, HP, 2+ pemain.

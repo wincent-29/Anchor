@@ -4,6 +4,15 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-31 — Set Tingkat I Lengkap: Ironshell & Ramhorn (Model, VFX Meriam, Livery)
+- **Tipe:** aset + kode + Config (baru: `ShipSet_{turtle,ram}`, `Livery_{turtle,ram}_{StarterShip,Wavebreaker}`, tekstur `*_{turtle,ram}_*`, `References/Ship_Sets/Livery_{Ironshell,Ramhorn}.jpg`; diubah: `source/ship_sets_*.py`, `source/ship_livery*.py`, `generators/ShipSet.luau`, `generators/ShipLivery.luau`, `CannonVfxConfig`, `ShipPartsConfig`, `CannonballController`).
+- **Permintaan user:** set Marlin selesai, kerjakan sisa Tingkat I dengan agen paralel (satu agen per set).
+- **Ironshell** (`118230119782686`): perunggu matte bersisik segi enam, patung penyu, bola besi berpelat segi enam. VFX: letusan berat, asap gelap padat, bara perunggu.
+- **Ramhorn** (`74661705001945`): laras besi & kuningan bertanduk gading, kemudi ganda, patung domba jantan, bola bergelang kuningan. VFX: letusan sempit, satu cincin udara, garis debu rapat, 3 cincin tipis di lintasan (`FlightRing`, lapisan baru).
+- **Dibuang saat menilai sendiri:** Livery Ramhorn cokelat (terbaca kayu polos bawaan) menjadi oker kulit samak; jejak asap yang masih titik-titik dirapatkan (`Rate` 130–150).
+- **Teruji di Play (PC, 1 pemain):** kedua set di kedua kapal, tembakan sungguhan memakai bola & efek set yang benar, set `Starter` mengembalikan kayu polos, tanpa peringatan `[ShipParts]` atau error skrip. 0 permukaan bertumpuk.
+- **Belum:** penilaian user, stat & harga, kode koleksi set, efek kena khas set, HP, 2+ pemain.
+
 ## 2026-12-31 — Livery Marlin Terpasang di Kedua Kapal (Set Tematik Pertama yang Lengkap)
 - **Tipe:** aset + Config (baru: `Livery_marlin_{StarterShip,Wavebreaker}`, `References/Ship_Sets/Livery_Marlin.jpg`; diubah: `source/ship_livery{,_tex,_sheet}.py`, `generators/ShipLivery.luau`, `ShipPartsConfig`).
 - **Permintaan user:** set Marlin rev 4 + VFX **disetujui** ("cocok"), langsung lanjut Livery-nya.

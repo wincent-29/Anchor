@@ -78,7 +78,7 @@
 - **Serangan kabut dek bawah (ide user, `Planned`, JANGAN dikerjakan dulu):** kabut muncul dari dek bawah kapal kru dan musuh The Fog spawn dari sana, sehingga kru harus turun melawan musuh di dek bawah sambil menjaga kapal. Kapal tanpa dek bawah: belum diputuskan.
   - *(AI, saran untuk nanti)* tanda awal: lentera meredup & berubah kebiruan dan kabut merembes dari lubang tangga; musuh muncul di kedua panggung ujung; serangan selesai bila semua musuh kalah. Jangan bersamaan dengan Aggressive Wave.
 
-### 1.3.3 Kapal Ke-6 & Ke-7 (sketsa 2027-01-01, menunggu persetujuan user; belum dimodelkan)
+### 1.3.3 Kapal Ke-6 & Ke-7 (terpasang di Main Game 2027-01-01, menunggu penilaian user)
 - **Dari user:** kapal ke-6 = 5 pemain + 3 kru AI; kapal ke-7 = 6 pemain + 4 kru AI dan **terakhir untuk sekarang**. Selain itu semuanya usulan *(AI)*.
 
 | *(AI)* | Kapal ke-6 | Kapal ke-7 |
@@ -93,8 +93,10 @@
 
 - **Kemudi selalu di geladak tertinggi**, supaya kamera di belakang juru mudi tidak terhalang dinding dan pandangannya melewati haluan.
 - **Balkon kapal ke-7 bisa dimasuki dari kabin, seperti Galleon *Sea of Thieves* (permintaan user 2027-01-01).** *(AI)* Balkon selebar 4,6 stud melingkari buritan setinggi lantai kamar kapten. Masuknya lewat pintu tanpa daun di **kedua sisi** kamar kapten, jendela besar tetap di tengah buritan, meja kapten di depannya. Balkon menjorok ±4,6 stud di belakang lambung (112 stud tidak termasuk balkon) dan tidak lebih lebar dari perut kapal. Acuan: [[Ref_Ship_SoT_Hull]] 4.
-- **Saat memodelkan kapal ke-7:** undakan panggung buritan di dek bawah perlu dibagi kiri-kanan karena tiang ke-4 berdiri tepat di depannya.
-- Sketsa: `sketches/Ship6_Sketch.png`, `Ship7_Sketch.png`, & `Ship7_Lineup.png` (barisan ketujuh kapal); ukuran: `source/lowerdeck_ship_shape.py` (`HULL=6` / `7`), lembar: `lowerdeck_ship_sheet_67.py`.
+- Undakan panggung buritan di dek bawah kapal ke-7 dibagi kiri-kanan karena tiang ke-4 berdiri tepat di depannya.
+- Coba: `F2` -> `SHIP` -> `Use Ship 6` / `Use Ship 7`, lalu tombol set mana pun (kesembilan set & Livery ada). Angka *(AI)* di `Balancing/PlayerShip`: HP `3800` / `4600`, kecepatan `55` / `53` dengan side sail, slot `96` / `112`, bagian lambung `14` / `16`.
+- **Belum:** nama, batas pemain / kru AI, pembelian, dan pemakaian kamar kapten & ranjang kru (baru hiasan).
+- Sketsa: `sketches/Ship6_Sketch.png`, `Ship7_Sketch.png`, & `Ship7_Lineup.png` (barisan ketujuh kapal); model: `Ship6_Model.png`, `Ship7_Model.png`; set: `Ship6_Sets.png`, `Ship7_Sets.png`; ukuran: `source/lowerdeck_ship_shape.py` (`HULL=6` / `7`), lembar: `lowerdeck_ship_sheet_67.py`.
 
 ### 1.4 Livery: Cat, Motif, & Ornamen Lambung (keputusan user 2026-12-31; tampilan Bridging terpasang, sistem koleksi belum)
 - **Murni tampilan, tanpa buff.** Slot sendiri, terpisah dari Hull.

@@ -49,7 +49,7 @@ return {
 		MinTurnMultiplier = 0.5,
 		TurnAcceleration = 0.65,
 	},
-	-- Terbesar: dek bawah, kabin, back sail *(AI)*. 10 bagian x 190 = 1900.
+	-- Dek bawah, kabin, back sail *(AI)*. 10 bagian x 190 = 1900.
 	Sovereign = {
 		MaxHealth = 2600,
 		SectionHealth = 190,
@@ -60,6 +60,18 @@ return {
 		TurnSpeed = 0.46,
 		MinTurnMultiplier = 0.5,
 		TurnAcceleration = 0.55,
+	},
+	-- Terbesar (kapal ke-5, nama menyusul): 3 tiang, geladak depan naik, 8 meriam *(AI)*. 12 bagian x 200 = 2400.
+	Ship5 = {
+		MaxHealth = 3200,
+		SectionHealth = 200,
+		StorageSlots = 80,
+		MaxSpeed = 39, -- + side sail 18 = 57
+		Acceleration = 4.6,
+		Deceleration = 10,
+		TurnSpeed = 0.41,
+		MinTurnMultiplier = 0.5,
+		TurnAcceleration = 0.48,
 	},
 
 	-- ===== Meriam =====

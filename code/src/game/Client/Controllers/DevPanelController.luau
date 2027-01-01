@@ -886,6 +886,9 @@ local function buildShip()
 		command("Use Tradewind", "ChangeShip", "Tradewind"),
 		command("Use Sovereign", "ChangeShip", "Sovereign"),
 	})
+	row({
+		command("Use Ship 5", "ChangeShip", "Ship5"),
+	})
 	subheader("Ship parts (look only)")
 	local parts = Config.ShipParts
 	for index = 1, #parts.SetOrder, 2 do

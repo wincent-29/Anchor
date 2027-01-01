@@ -42,6 +42,7 @@ local starterSpeed, starterAcceleration = withSail(PlayerShip.StarterShip, "Star
 local wavebreakerSpeed, wavebreakerAcceleration = withSail(PlayerShip.Wavebreaker, "StarterSail", true)
 local tradewindSpeed, tradewindAcceleration = withSail(PlayerShip.Tradewind, "StarterSail", true)
 local sovereignSpeed, sovereignAcceleration = withSail(PlayerShip.Sovereign, "StarterSail", true)
+local ship5Speed, ship5Acceleration = withSail(PlayerShip.Ship5, "StarterSail", true)
 
 return {
 	DefaultShipId = "StarterShip",
@@ -142,51 +143,51 @@ return {
 			Sections = {
 				{
 					Center = Vector3.new(-10.09, 0, -20),
-					Hole = Vector3.new(-10.539, -2.3, -9.88),
-					Normal = Vector3.new(0.834, 0.552, 0),
-					Run = 3.38,
+					Hole = Vector3.new(-9.976, -2.3, -13.57),
+					Normal = Vector3.new(0.819, 0.539, 0.196),
+					Run = 3.2,
 				},
 				{
 					Center = Vector3.new(-12.48, 0, -8),
-					Hole = Vector3.new(-10.711, -2.3, -3.5),
-					Normal = Vector3.new(0.837, 0.547, 0),
-					Run = 3.41,
+					Hole = Vector3.new(-10.719, -2.3, -4.47),
+					Normal = Vector3.new(0.836, 0.548, -0.004),
+					Run = 3.42,
 				},
 				{
 					Center = Vector3.new(-12.18, 0, 4),
-					Hole = Vector3.new(-10.503, -2.3, 2.88),
-					Normal = Vector3.new(0.841, 0.541, 0),
-					Run = 3.35,
+					Hole = Vector3.new(-10.399, -2.3, 4.62),
+					Normal = Vector3.new(0.841, 0.538, -0.054),
+					Run = 3.32,
 				},
 				{
 					Center = Vector3.new(-10.94, 0, 17),
-					Hole = Vector3.new(-10.04, -2.3, 9.26),
-					Normal = Vector3.new(0.846, 0.533, 0),
-					Run = 3.23,
+					Hole = Vector3.new(-9.369, -2.3, 13.73),
+					Normal = Vector3.new(0.794, 0.576, -0.194),
+					Run = 3.47,
 				},
 				{
 					Center = Vector3.new(10.09, 0, -20),
-					Hole = Vector3.new(10.539, -2.3, -9.88),
-					Normal = Vector3.new(-0.834, 0.552, 0),
-					Run = 3.38,
+					Hole = Vector3.new(9.976, -2.3, -13.57),
+					Normal = Vector3.new(-0.819, 0.539, 0.196),
+					Run = 3.2,
 				},
 				{
 					Center = Vector3.new(12.48, 0, -8),
-					Hole = Vector3.new(10.711, -2.3, -3.5),
-					Normal = Vector3.new(-0.837, 0.547, 0),
-					Run = 3.41,
+					Hole = Vector3.new(10.608, -2.3, -9.02),
+					Normal = Vector3.new(-0.832, 0.551, 0.062),
+					Run = 3.39,
 				},
 				{
 					Center = Vector3.new(12.18, 0, 4),
-					Hole = Vector3.new(10.503, -2.3, 2.88),
-					Normal = Vector3.new(-0.841, 0.541, 0),
-					Run = 3.35,
+					Hole = Vector3.new(10.623, -2.3, 0.07),
+					Normal = Vector3.new(-0.839, 0.544, -0.029),
+					Run = 3.38,
 				},
 				{
 					Center = Vector3.new(10.94, 0, 17),
-					Hole = Vector3.new(10.04, -2.3, 9.26),
-					Normal = Vector3.new(-0.846, 0.533, 0),
-					Run = 3.23,
+					Hole = Vector3.new(10.045, -2.3, 9.18),
+					Normal = Vector3.new(-0.844, 0.531, -0.077),
+					Run = 3.21,
 				},
 			},
 			CannonId = "StarterCannon",
@@ -217,63 +218,63 @@ return {
 			Sections = {
 				{
 					Center = Vector3.new(-11.8, 0, -26),
-					Hole = Vector3.new(-12.763, -2.8, -13.97),
-					Normal = Vector3.new(0.785, 0.62, 0),
-					Run = 3.73,
+					Hole = Vector3.new(-11.472, -2.8, -19.36),
+					Normal = Vector3.new(0.747, 0.616, 0.25),
+					Run = 3.64,
 				},
 				{
 					Center = Vector3.new(-15.24, 0, -13),
-					Hole = Vector3.new(-13.214, -2.8, -6.99),
-					Normal = Vector3.new(0.781, 0.625, 0),
-					Run = 3.84,
+					Hole = Vector3.new(-13.139, -2.8, -9.98),
+					Normal = Vector3.new(0.779, 0.626, 0.041),
+					Run = 3.82,
 				},
 				{
 					Center = Vector3.new(-15.38, 0, -1),
-					Hole = Vector3.new(-13.102, -2.8, -0.01),
-					Normal = Vector3.new(0.784, 0.62, 0),
+					Hole = Vector3.new(-13.121, -2.8, -0.61),
+					Normal = Vector3.new(0.784, 0.621, -0.025),
 					Run = 3.81,
 				},
 				{
 					Center = Vector3.new(-14.64, 0, 11),
-					Hole = Vector3.new(-12.699, -2.8, 6.97),
-					Normal = Vector3.new(0.79, 0.614, 0),
-					Run = 3.7,
+					Hole = Vector3.new(-12.543, -2.8, 8.77),
+					Normal = Vector3.new(0.79, 0.609, -0.072),
+					Run = 3.65,
 				},
 				{
 					Center = Vector3.new(-12.94, 0, 23),
-					Hole = Vector3.new(-12.01, -2.8, 13.96),
-					Normal = Vector3.new(0.799, 0.601, 0),
-					Run = 3.53,
+					Hole = Vector3.new(-12.062, -2.8, 13.46),
+					Normal = Vector3.new(0.795, 0.599, -0.09),
+					Run = 3.52,
 				},
 				{
 					Center = Vector3.new(11.8, 0, -26),
-					Hole = Vector3.new(12.763, -2.8, -13.97),
-					Normal = Vector3.new(-0.785, 0.62, 0),
-					Run = 3.73,
+					Hole = Vector3.new(11.472, -2.8, -19.36),
+					Normal = Vector3.new(-0.747, 0.616, 0.25),
+					Run = 3.64,
 				},
 				{
 					Center = Vector3.new(15.24, 0, -13),
-					Hole = Vector3.new(13.214, -2.8, -6.99),
-					Normal = Vector3.new(-0.781, 0.625, 0),
-					Run = 3.84,
+					Hole = Vector3.new(12.653, -2.8, -14.68),
+					Normal = Vector3.new(-0.781, 0.613, 0.121),
+					Run = 3.66,
 				},
 				{
 					Center = Vector3.new(15.38, 0, -1),
-					Hole = Vector3.new(13.102, -2.8, -0.01),
-					Normal = Vector3.new(-0.784, 0.62, 0),
-					Run = 3.81,
+					Hole = Vector3.new(13.216, -2.8, -5.3),
+					Normal = Vector3.new(-0.781, 0.624, -0.004),
+					Run = 3.84,
 				},
 				{
 					Center = Vector3.new(14.64, 0, 11),
-					Hole = Vector3.new(12.699, -2.8, 6.97),
-					Normal = Vector3.new(-0.79, 0.614, 0),
-					Run = 3.7,
+					Hole = Vector3.new(12.906, -2.8, 4.08),
+					Normal = Vector3.new(-0.787, 0.615, -0.05),
+					Run = 3.75,
 				},
 				{
 					Center = Vector3.new(12.94, 0, 23),
-					Hole = Vector3.new(12.01, -2.8, 13.96),
-					Normal = Vector3.new(-0.799, 0.601, 0),
-					Run = 3.53,
+					Hole = Vector3.new(12.062, -2.8, 13.46),
+					Normal = Vector3.new(-0.795, 0.599, -0.09),
+					Run = 3.52,
 				},
 			},
 			CannonId = "StarterCannon",
@@ -284,6 +285,107 @@ return {
 				CFrame.new(11.87, 5, -12.5) * CFrame.Angles(0, math.rad(-90), 0),
 				CFrame.new(-11.92, 5, -1) * CFrame.Angles(0, math.rad(90), 0),
 				CFrame.new(11.92, 5, -1) * CFrame.Angles(0, math.rad(-90), 0),
+			},
+		},
+		-- Kapal kelima (nama menyusul): tiga tiang, geladak depan naik, 8 meriam (assets/generators/LowerDeckShips.luau).
+		Ship5 = {
+			MaxSpeed = ship5Speed,
+			Acceleration = ship5Acceleration,
+			Deceleration = PlayerShip.Ship5.Deceleration,
+			TurnSpeed = PlayerShip.Ship5.TurnSpeed,
+			MinTurnMultiplier = PlayerShip.Ship5.MinTurnMultiplier,
+			TurnAcceleration = PlayerShip.Ship5.TurnAcceleration,
+			MaxHealth = PlayerShip.Ship5.MaxHealth,
+			StorageSlots = PlayerShip.Ship5.StorageSlots,
+			SideSail = true,
+			DockShift = Vector3.new(13, 0, -34),
+			Draft = 7,
+			LowerDeck = -6.2,
+			SectionHealth = PlayerShip.Ship5.SectionHealth,
+			Sections = {
+				{
+					Center = Vector3.new(-13.36, 0, -30),
+					Hole = Vector3.new(-12.965, -3, -22.57),
+					Normal = Vector3.new(0.723, 0.648, 0.24),
+					Run = 3.89,
+				},
+				{
+					Center = Vector3.new(-16.74, 0, -18.5),
+					Hole = Vector3.new(-14.836, -3, -12.66),
+					Normal = Vector3.new(0.752, 0.656, 0.055),
+					Run = 4.05,
+				},
+				{
+					Center = Vector3.new(-17.49, 0, -7),
+					Hole = Vector3.new(-14.996, -3, -7.7),
+					Normal = Vector3.new(0.754, 0.657, 0.004),
+					Run = 4.09,
+				},
+				{
+					Center = Vector3.new(-17.13, 0, 4),
+					Hole = Vector3.new(-14.774, -3, 2.2),
+					Normal = Vector3.new(0.759, 0.65, -0.036),
+					Run = 4.03,
+				},
+				{
+					Center = Vector3.new(-16.21, 0, 15.5),
+					Hole = Vector3.new(-14.018, -3, 12.11),
+					Normal = Vector3.new(0.767, 0.637, -0.077),
+					Run = 3.84,
+				},
+				{
+					Center = Vector3.new(-14.36, 0, 27),
+					Hole = Vector3.new(-13.349, -3, 17.07),
+					Normal = Vector3.new(0.745, 0.64, -0.186),
+					Run = 3.81,
+				},
+				{
+					Center = Vector3.new(13.36, 0, -30),
+					Hole = Vector3.new(12.965, -3, -22.57),
+					Normal = Vector3.new(-0.723, 0.648, 0.24),
+					Run = 3.89,
+				},
+				{
+					Center = Vector3.new(16.74, 0, -18.5),
+					Hole = Vector3.new(14.252, -3, -17.61),
+					Normal = Vector3.new(-0.756, 0.643, 0.125),
+					Run = 3.88,
+				},
+				{
+					Center = Vector3.new(17.49, 0, -7),
+					Hole = Vector3.new(14.996, -3, -7.7),
+					Normal = Vector3.new(-0.754, 0.657, 0.004),
+					Run = 4.09,
+				},
+				{
+					Center = Vector3.new(17.13, 0, 4),
+					Hole = Vector3.new(14.774, -3, 2.2),
+					Normal = Vector3.new(-0.759, 0.65, -0.036),
+					Run = 4.03,
+				},
+				{
+					Center = Vector3.new(16.21, 0, 15.5),
+					Hole = Vector3.new(14.459, -3, 7.16),
+					Normal = Vector3.new(-0.762, 0.645, -0.059),
+					Run = 3.95,
+				},
+				{
+					Center = Vector3.new(14.36, 0, 27),
+					Hole = Vector3.new(13.349, -3, 17.07),
+					Normal = Vector3.new(-0.745, 0.64, -0.186),
+					Run = 3.81,
+				},
+			},
+			CannonId = "StarterCannon",
+			Cannons = {
+				CFrame.new(-12.5, 5.2, -23.5) * CFrame.Angles(0, math.rad(90), 0),
+				CFrame.new(12.5, 5.2, -23.5) * CFrame.Angles(0, math.rad(-90), 0),
+				CFrame.new(-13.88, 5.2, -13) * CFrame.Angles(0, math.rad(90), 0),
+				CFrame.new(13.88, 5.2, -13) * CFrame.Angles(0, math.rad(-90), 0),
+				CFrame.new(-13.82, 5.2, -2.5) * CFrame.Angles(0, math.rad(90), 0),
+				CFrame.new(13.82, 5.2, -2.5) * CFrame.Angles(0, math.rad(-90), 0),
+				CFrame.new(-13.38, 5.2, 7.6) * CFrame.Angles(0, math.rad(90), 0),
+				CFrame.new(13.38, 5.2, 7.6) * CFrame.Angles(0, math.rad(-90), 0),
 			},
 		},
 	} :: { [string]: ShipStats },
@@ -310,7 +412,6 @@ return {
 		Cooldown = 2,
 	},
 
-	-- Tangga tali: satu tombol, langsung berdiri di dek (World/ShipLadders).
 	-- Suasana di dek bawah (HoldController): layar digelapkan & warnanya diredam selama kamera di dalamnya.
 	LowerDeckMood = {
 		Brightness = -0.08,
@@ -319,7 +420,13 @@ return {
 		Tint = Color3.fromRGB(162, 170, 186),
 		FadeTime = 0.6, -- detik
 	},
+	-- Lentera dek bawah (HoldController). Terang = kolam cahaya di bawah tiap lentera; jangkauannya di perakit kapal.
+	LowerDeckLamp = {
+		Brightness = 0.9,
+		Flicker = { Amount = 0.1, Speed = 2.2 }, -- kelip api: simpangan terang (fraksi) & kecepatannya
+	},
 
+	-- Tangga tali: satu tombol, langsung berdiri di dek (World/ShipLadders).
 	Boarding = {
 		PromptDistance = 8, -- studs dari tangga setinggi permukaan laut; dek > 8 stud, jadi tombolnya tidak muncul di sana
 		DeckInset = 3.4, -- jarak mendarat ke dalam dari tangga (studs)

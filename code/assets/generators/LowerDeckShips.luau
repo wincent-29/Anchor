@@ -1,7 +1,9 @@
--- Perakit kapal ketiga & keempat (Tradewind & Sovereign, berdek bawah). Dijalankan di mode Edit di Main Game sesudah aset
--- "TradewindKit" (ID 77159410401429) & "SovereignKit" (ID 86692729051208) dimasukkan ke Workspace; yang ada saja yang dirakit. Bukan skrip game.
+-- Perakit kapal ketiga, keempat, & kelima (Tradewind, Sovereign, Ship5; berdek bawah). Dijalankan di mode Edit di Main Game sesudah aset
+-- "TradewindKit", "SovereignKit", & "Ship5Kit" dimasukkan ke Workspace; yang ada saja yang dirakit. Bukan skrip game.
 -- Hasil: ServerStorage.Assets.Ships.<ShipId>. Mesh hanya tampilan; kolisi memakai Part "Collider_*" tak terlihat.
 -- Dek bawah: Part "Hold" (Tag ShipHold) + "HoldGloom" (vault System_Notes "Palka / bilge").
+-- Lentera dek bawah: Part Neon "HoldGlow" (kaca yang menyala) + PointLight ber-Tag "HoldLamp"; terang & kelipnya diatur
+-- HoldController dari ShipsConfig.LowerDeckLamp.
 
 local CollectionService = game:GetService("CollectionService")
 local ServerStorage = game:GetService("ServerStorage")
@@ -645,7 +647,8 @@ local FLIP = CFrame.Angles(0, math.pi, 0) -- mesh hasil impor terputar 180 deraj
 local IRON_TINT = Color3.fromRGB(215, 196, 176) -- menahan pantulan biru langit pada besi
 local LAMP = Color3.fromRGB(255, 190, 120)
 local HOLD_LAMP = Color3.fromRGB(255, 196, 138)
-local HOLD_BRIGHTNESS = 0.5 -- dek bawah sengaja remang (user 2027-01-01)
+local HOLD_BRIGHTNESS = 0.9 -- hanya di mode Edit; di game memakai ShipsConfig.LowerDeckLamp.Brightness
+local HOLD_GLOW = Color3.fromRGB(255, 176, 92)
 local GLOOM = Color3.fromRGB(14, 11, 9)
 local GLOOM_Y = -0.6 -- sedikit di atas puncak ombak yang menembus lambung
 local CAMERA_WALLS = { Collider_Cabin = true, Collider_Roof = true, Collider_Hull = true }
@@ -752,7 +755,17 @@ local function build(shipId: string, data: any, kit: Instance): Model
 		light.Color = if below then HOLD_LAMP else LAMP
 		light.Range = lamp.Range
 		light.Brightness = if below then HOLD_BRIGHTNESS else 1.2
+		light.Shadows = false
 		light.Parent = attachment(lamp.Name, CFrame.new(lamp.Position), hull)
+		if below then
+			CollectionService:AddTag(light, "HoldLamp")
+			local glass = Vector3.new(0.78, 1.16, 0.78) * lamp.Glow
+			local glow = block("HoldGlow", glass, CFrame.new(lamp.Position), body)
+			glow.Material = Enum.Material.Neon
+			glow.Color = HOLD_GLOW
+			glow.Transparency = 0
+			glow.CanCollide, glow.CanQuery = false, false
+		end
 	end
 	local seat = block("HelmSeat", Vector3.new(2, 1, 2), helmSlot * CFrame.new(0, 0.5, 3), ship, "Seat")
 	seat.CanCollide = false
@@ -784,20 +797,36 @@ local function build(shipId: string, data: any, kit: Instance): Model
 	local low, high = data.Hold.Low, data.Hold.High
 	local middle, size = (low + high) / 2, high - low
 	local hold = block("Hold", size, CFrame.new(middle), ship)
-	-- Ruangnya menyempit ke haluan & buritan: setengah lebar di depan, tengah, belakang (dibaca ShipHolds).
-	hold:SetAttribute("Front", data.Hold.Front)
-	hold:SetAttribute("Middle", data.Hold.Middle)
-	hold:SetAttribute("Back", data.Hold.Back)
+	-- Ruangnya menyempit ke haluan & buritan, dan lantainya panggung di kedua ujung (dibaca ShipHolds).
+	local widths = {}
+	for index, point in data.HalfWidths do
+		widths[index] = NumberSequenceKeypoint.new(point[1], point[2])
+	end
+	hold:SetAttribute("HalfWidths", NumberSequence.new(widths))
+	hold:SetAttribute("FloorRise", data.Hold.Rise)
+	hold:SetAttribute("FlatFloor", NumberRange.new(data.Hold.FlatFrom - middle.Z, data.Hold.FlatTo - middle.Z))
 	hold.CanCollide, hold.CanQuery = false, false
 	CollectionService:AddTag(hold, "ShipHold")
+	local function gloom(size: Vector3, cframe: CFrame, className: string?)
+		local part = block("HoldGloom", size, cframe, ship, className)
+		part.Transparency = 0
+		part.Color = GLOOM
+		part.CanCollide, part.CanQuery = false, false
+		CollectionService:AddTag(part, "HoldGloom")
+	end
 	for _, strip in data.Gloom do
-		local half, from, to = strip[1], strip[2], strip[3]
-		local gloom =
-			block("HoldGloom", Vector3.new(half * 2, 0.1, to - from), CFrame.new(0, GLOOM_Y, (from + to) / 2), ship)
-		gloom.Transparency = 0
-		gloom.Color = GLOOM
-		gloom.CanCollide, gloom.CanQuery = false, false
-		CollectionService:AddTag(gloom, "HoldGloom")
+		-- Trapesium = balok tengah + dua baji rebah, supaya tepinya tidak menembus lambung.
+		local first, last, from, to = strip[1], strip[2], strip[3], strip[4]
+		local narrow, extra, z = math.min(first, last), math.abs(last - first), (from + to) / 2
+		gloom(Vector3.new(narrow * 2, 0.1, to - from), CFrame.new(0, GLOOM_Y, z))
+		if extra > 0.05 then
+			local wide = Vector3.zAxis * (if last > first then 1 else -1)
+			for _, side in { Vector3.xAxis, -Vector3.xAxis } do
+				local position = side * (narrow + extra / 2) + Vector3.new(0, GLOOM_Y, z)
+				local cframe = CFrame.fromMatrix(position, side:Cross(wide), side, wide)
+				gloom(Vector3.new(0.1, extra, to - from), cframe, "WedgePart")
+			end
+		end
 	end
 
 	for _, part in ship:GetDescendants() do

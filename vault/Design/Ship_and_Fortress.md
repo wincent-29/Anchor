@@ -70,6 +70,13 @@
 - Dek bawah 32 × 49, tinggi 10,6, mengikuti lambung dan dibiarkan lapang.
 - Sketsa: `sketches/Ship5_Sketch.png` & `Ship5_Lineup.png`; ukuran: `source/lowerdeck_ship_shape.py` (`HULL=5`). **Setelah disetujui:** model → semua Livery & set → pasang.
 
+### 1.3.2 Dek Bawah Sepanjang Lambung & Serangan Kabut (permintaan user 2027-01-01)
+- **Berlaku untuk ketiga kapal berdek bawah:** ruangnya memakai **seluruh panjang lambung**, tidak terpotong di tengah. Di ujung yang melengkung boleh dipangkas sedikit. *(AI)* Lantai kedua ujung dinaikkan ±3 stud (panggung bertangga) karena lunas naik di sana.
+- **Penerangan:** hanya lentera, kesan *dimly lit*. Dekor secukupnya dan **menempel di dinding**; lantai tengah wajib lega karena akan jadi arena bertarung.
+- **Kapal awal** juga mendapat lentera di ujung haluan.
+- **Serangan kabut dek bawah (ide user, `Planned`, JANGAN dikerjakan dulu):** kabut muncul dari dek bawah kapal kru dan musuh The Fog spawn dari sana, sehingga kru harus turun melawan musuh di dek bawah sambil menjaga kapal. Kapal tanpa dek bawah: belum diputuskan.
+  - *(AI, saran untuk nanti)* tanda awal: lentera meredup & berubah kebiruan dan kabut merembes dari lubang tangga; musuh muncul di kedua panggung ujung; serangan selesai bila semua musuh kalah. Jangan bersamaan dengan Aggressive Wave.
+
 ### 1.4 Livery: Cat, Motif, & Ornamen Lambung (keputusan user 2026-12-31; tampilan Bridging terpasang, sistem koleksi belum)
 - **Murni tampilan, tanpa buff.** Slot sendiri, terpisah dari Hull.
 - **Tidak dijual.** Terbuka setelah pemain **mengoleksi semua komponen satu set yang sama**: Helm, Sail, Figurehead, & Cannon. **Hull tidak termasuk set**, karena Hull hanya layout kapal.

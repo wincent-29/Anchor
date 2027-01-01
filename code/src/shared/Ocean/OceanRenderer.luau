@@ -61,6 +61,7 @@ local underwaterEffect: ColorCorrectionEffect? = nil
 local underwater = false
 local nearTransparency: number? = nil
 local hidden = false
+local behindGlass = false
 local lastBaseX = math.huge
 local lastBaseZ = math.huge
 
@@ -318,6 +319,9 @@ end
 
 local function applyNearTransparency()
 	local transparency = if hidden then 1 else nearTransparency or surfaceTransparency
+	if behindGlass then
+		transparency = math.max(transparency, OceanConfig.BehindGlassTransparency)
+	end
 	for _, tile in waveTiles do
 		tile.Mesh.Transparency = transparency
 	end
@@ -333,6 +337,15 @@ end
 function OceanRenderer.setHidden(value: boolean)
 	if hidden ~= value then
 		hidden = value
+		applyNearTransparency()
+	end
+end
+
+-- true = ada Part Glass (mulut tangga dek bawah) di pandangan. Kaca hanya menghapus benda tembus pandang di belakangnya, jadi
+-- ombak sekitar dibuat tembus pandang sedikit sekali; tanpa ini laut lepas (solid) tetap terlihat di lubang tangga.
+function OceanRenderer.setBehindGlass(value: boolean)
+	if behindGlass ~= value then
+		behindGlass = value
 		applyNearTransparency()
 	end
 end

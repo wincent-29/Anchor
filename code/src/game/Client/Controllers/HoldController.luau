@@ -4,7 +4,8 @@
 --     tidak digambar selama kamera di dalam;
 --   * makin dalam turunnya, layar makin gelap & warnanya makin redup (ShipsConfig.LowerDeckMood);
 --   * lentera dek bawah (PointLight ber-Tag "HoldLamp") memakai terang & kelip ShipsConfig.LowerDeckLamp;
---   * dilihat dari dek -> Part Glass "HoldGlass" di mulut tangga: laut yang tembus pandang tidak digambar di belakangnya.
+--   * dilihat dari dek -> Part Glass "HoldGlass" di mulut tangga: laut yang tembus pandang tidak digambar di belakangnya. Laut
+--     lepas solid, jadi selama mulut tangga terlihat ombak sekitar dibuat nyaris solid (OceanRenderer.setBehindGlass).
 
 local CollectionService = game:GetService("CollectionService")
 local Lighting = game:GetService("Lighting")
@@ -22,6 +23,8 @@ local Lamp = Config.Ships.LowerDeckLamp
 local View = Config.Ships.LowerDeckCamera
 local LAMP_TAG = "HoldLamp"
 local GLASS_NAME = "HoldGlass" -- anak langsung Model kapal, menandai letak & ukuran mulut tangga
+local FLIP_X = Vector3.new(-1, 1, 1)
+local HATCH_MARGIN = 0.25 -- sudut mulut tangga sejauh ini di luar layar masih dihitung terlihat (fraksi layar)
 local WALL_GAP = 0.6 -- jarak kamera dari dinding palka (studs)
 local DECK_ABOVE = 1.4 -- tebal geladak + celah di atas langit-langit; kamera yang melewatinya sudah dianggap di dalam (studs)
 local HATCH_ABOVE = 3 -- kepala setinggi ini di atas langit-langit = sedang di mulut tangga; berdiri di dek lebih tinggi (studs)
@@ -138,6 +141,36 @@ local function blendView(hold: BasePart, focus: Vector3, camera: Camera, dt: num
 	camera.CFrame = CFrame.lookAt(position, position + look)
 end
 
+-- Ada mulut tangga di layar, dilihat dari atas, cukup dekat untuk terlihat isinya.
+local function hatchInView(camera: Camera): boolean
+	for _, hold in CollectionService:GetTagged(ShipHolds.Tag) do
+		for _, glass in (hold.Parent :: Instance):GetChildren() do
+			if glass.Name == GLASS_NAME and glass:IsA("BasePart") then
+				local eye = glass.CFrame:PointToObjectSpace(camera.CFrame.Position)
+				if eye.Y > 0 and eye.Magnitude < View.HatchDistance then
+					local half = glass.Size / 2
+					for _, corner in { Vector3.zero, half, -half, half * FLIP_X, half * -FLIP_X } do
+						local point, visible = camera:WorldToViewportPoint(glass.CFrame * corner)
+						local size = camera.ViewportSize
+						local margin = size * HATCH_MARGIN
+						if
+							visible
+							or point.Z > 0
+								and point.X > -margin.X
+								and point.X < size.X + margin.X
+								and point.Y > -margin.Y
+								and point.Y < size.Y + margin.Y
+						then
+							return true
+						end
+					end
+				end
+			end
+		end
+	end
+	return false
+end
+
 local lastHold: BasePart? = nil
 local native: CFrame? = nil -- letak kamera bawaan sebelum dikoreksi di frame terakhir
 local corrected: CFrame? = nil
@@ -194,6 +227,7 @@ local function step(dt: number)
 		inside = ShipHolds.at(position - lastHold.CFrame.UpVector * DECK_ABOVE)
 	end
 	OceanRenderer.setHidden(inside ~= nil)
+	OceanRenderer.setBehindGlass(hatchInView(camera))
 	applyMood(approach(moodLevel, weight, Mood.FadeSpeed, dt))
 	if hold or inside then
 		flicker((hold or inside) :: BasePart)

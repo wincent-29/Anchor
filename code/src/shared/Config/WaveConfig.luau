@@ -48,6 +48,7 @@ return {
 		LobbySurfaceColor = Color3.fromRGB(12, 84, 108), -- lebih tua karena cahaya Lobby lebih terang
 		SurfaceTransparency = 0, -- Main Game wajib solid: air tembus pandang merusak urutan gambar dinding kabut
 		LobbySurfaceTransparency = 0.12, -- Lobby jernih (0 = solid, paling ringan di HP; 0.1-0.3 = jernih)
+		BehindGlassTransparency = 0.02, -- selama mulut tangga dek bawah terlihat (OceanRenderer.setBehindGlass); jangan 0
 		SurfaceReflectance = 0.1, -- pantulan langit
 		DeepColor = Color3.fromRGB(5, 52, 86), -- warna laut dalam (hanya dipakai bila permukaan tembus pandang)
 		DeepOffset = -24, -- kedalaman bidang laut dalam relatif SeaLevel (di bawah kaki pulau & lambung kapal)

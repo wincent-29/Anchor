@@ -1,5 +1,5 @@
-# Ukuran & kelengkungan kapal pemain ke-3 & ke-4 (berdek bawah): satu sumber untuk sketsa dan model final.
-# Relatif Part "Hull" (y=0 pusatnya, laut y=-1.8), haluan = -z, starboard = +x. Pilih kapal: variabel lingkungan HULL=3 / 4
+# Ukuran & kelengkungan kapal pemain ke-3, ke-4, & ke-5 (berdek bawah): satu sumber untuk sketsa dan model final.
+# Relatif Part "Hull" (y=0 pusatnya, laut y=-1.8), haluan = -z, starboard = +x. Pilih kapal: variabel lingkungan HULL=3 / 4 / 5
 import math, os
 HULL = int(os.environ.get('HULL', 3)); SEA = -1.8; WALL = 1.0; RAIL = 2.7
 SPEC = {
@@ -14,8 +14,14 @@ SPEC = {
          BACK=((47.0, 8.4), (22.6, 35.0), (21.8, 8.4)),   # back sail (permintaan user): puncak, ujung bom di buritan, sudut depan bawah
          CANNONS=(-24.0, -12.5, -1.0), TOPBARRELS=((6.0, 13.6), (-6.0, 13.6)), LOWBARRELS=(-21.6, -18.2), LADDER=-31.0,
          SHROUDS=((-20.6, -18.3, -16.0), (2.0, 3.8, 5.6)), CLEWS=(-6.8, 4.6), NEST=1),
+  # kapal ke-5 (sketsa, nama menyusul): 3 tiang, geladak depan naik (FORE), satu dek bawah
+ 5: dict(ID='Ship5', S=1.35, W=17.5, BOW=-47.5, STERN=36.0, DECK=5.2, KEEL=-8.4, FLOOR=-6.2, TOP=dict(z0=19.0, h=8.4, tilt=.965, cabin=True),
+         ROOM=dict(z0=-28.0, z1=21.0), HATCH=dict(x=3.0, z0=-6.6, z1=6.4), STEPS=10, STAIR=dict(x0=9.6, x1=13.2, z0=9.8, n=8), FORE=dict(z1=-29.5, h=3.2, x0=5.4, x1=9.0, n=3, d=3.6),
+         MASTS=((-34.0, 60.0), (-9.6, 68.0), (13.0, 56.0)), SAILS=((49.0, 23.0, 33, 37), (55.5, 28.0, 38, 42), (45.5, 18.5, 27, 30)), SPRIT=(21.5, -71.0), JIB=((48.0, -41.5), (21.8, -67.5), (22.0, -42.0)), HELM=23.6,
+         BACK=((44.0, 15.4), (23.0, 41.0), (22.2, 15.4)), CANNONS=(-23.5, -13.0, -2.5, 7.6), TOPBARRELS=((6.6, 16.8), (-6.6, 16.8)), LOWBARRELS=(-25.0, -21.4, -17.8), LADDER=-19.4,
+         SHROUDS=((-32.6, -30.6, -28.6), (-7.4, -5.5, -3.6), (9.4, 11.0, 12.6)), CLEWS=(-16.0, 4.0, 18.0), NEST=1),
 }[HULL]
-globals().update(SPEC); JIB = [(0, *p) for p in JIB]; BACK = BACK and [(0, *p) for p in BACK]   # side sail: puncak, ujung tiang haluan, sudut belakang bawah
+FORE = None; globals().update(SPEC); JIB = [(0, *p) for p in JIB]; BACK = BACK and [(0, *p) for p in BACK]   # side sail: puncak, ujung tiang haluan, sudut belakang bawah
 CEIL = DECK - .8; ROOF = DECK + TOP['h']       # langit-langit dek bawah; muka geladak kemudi
 MID = .2 * BOW; Z0 = TOP['z0']                 # titik terlebar; awal kabin / geladak buritan
 # Bentuk lambung ala Sea of Thieves (user 2027-01-01): geladak melengkung naik di kedua ujung, perut bulat, sisi atas menyempit,

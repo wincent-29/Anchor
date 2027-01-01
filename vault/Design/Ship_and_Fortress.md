@@ -62,6 +62,14 @@
 - **Dek bawah bisa dimasuki (keputusan user 2026-12-30)**, lantainya di bawah garis air sehingga tanpa jendela. Lubang ada di dindingnya dan ditambal dari dalam (`E`, biaya Wood sama); kru AI ikut turun menambal.
 - **Belum:** batas 4 pemain & jumlah kru AI per kapal belum ditegakkan kode, harga & pembelian, suara air menyucur.
 
+### 1.3.1 Kapal Ke-5: Tiga Tiang (sketsa 2027-01-01, menunggu penilaian user)
+- **Peran Hull (keputusan user 2027-01-01):** Hull bukan konten endgame, melainkan **pembuka jumlah pemain**. Kapal 1–3 **diberikan gratis**; kapal ke-4 dan seterusnya barulah *entry level* *(AI, tafsiran: yang mulai dibeli)*. Kapan kapal 1–3 diberikan: belum diputuskan.
+- **Dari user:** 3 tiang, bonus kru AI tetap 2, **satu dek bawah saja**, nama menyusul.
+- **Usulan *(AI)*:** 5 pemain, lambung 97 × 35 (masih di bawah batas ±110 × 48, sisa ruang untuk kapal berikutnya), 8 cannon (4 per sisi, semua di geladak utama), 3 tiang + side sail + back sail, 8 barrel (2 atas, 6 bawah), kabin satu tingkat dengan kemudi di atapnya.
+- **Ciri bentuk *(AI)*:** geladak depan naik 3,2 stud dengan dua tangga pendek, supaya pemain di haluan bisa melihat melewati pagar yang melengkung tinggi.
+- Dek bawah 32 × 49, tinggi 10,6, mengikuti lambung dan dibiarkan lapang.
+- Sketsa: `sketches/Ship5_Sketch.png` & `Ship5_Lineup.png`; ukuran: `source/lowerdeck_ship_shape.py` (`HULL=5`). **Setelah disetujui:** model → semua Livery & set → pasang.
+
 ### 1.4 Livery: Cat, Motif, & Ornamen Lambung (keputusan user 2026-12-31; tampilan Bridging terpasang, sistem koleksi belum)
 - **Murni tampilan, tanpa buff.** Slot sendiri, terpisah dari Hull.
 - **Tidak dijual.** Terbuka setelah pemain **mengoleksi semua komponen satu set yang sama**: Helm, Sail, Figurehead, & Cannon. **Hull tidak termasuk set**, karena Hull hanya layout kapal.

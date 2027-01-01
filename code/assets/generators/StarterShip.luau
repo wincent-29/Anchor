@@ -1,6 +1,7 @@
 -- Perakit kapal awal (SH-02). Dijalankan sekali di mode Edit (Command Bar / alat agen) pada KEDUA place, sesudah
 -- aset "StarterShipKit" (ID 90854882828140) dimasukkan ke Workspace. Bukan skrip game.
 -- Hasil: ServerStorage.Assets.Ships.StarterShip. Sesudahnya jalankan ShipCannon.luau untuk meriamnya (mesh meriam di kit ini versi lama).
+-- Lalu StarterLantern.luau untuk lentera haluannya.
 -- Lobby: semua part Anchored (hanya pajangan).
 -- Mesh hanya tampilan; kolisi memakai Part "Collider_*" tak terlihat. Ukuran sama dengan source/starter_ship_shape.py.
 

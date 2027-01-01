@@ -2,6 +2,7 @@
 -- Palka di bawah garis air (GameShared/ShipHolds). Permukaan laut menembus lambung dan tidak bisa dilubangi, jadi:
 --   * kepala pemain di dalam palka -> kameranya ditahan di dalam juga, dan laut di sekitar tidak digambar;
 --   * selama di dalam, layar digelapkan & warnanya diredam (ShipsConfig.LowerDeckMood);
+--   * lentera dek bawah (PointLight ber-Tag "HoldLamp") memakai terang & kelip ShipsConfig.LowerDeckLamp;
 --   * dilihat dari luar -> Part "HoldGloom" (gelap, sedikit di atas garis air) menutupi air yang menembus lambung.
 
 local CollectionService = game:GetService("CollectionService")
@@ -17,6 +18,8 @@ local ShipHolds = require(ReplicatedStorage.GameShared.ShipHolds)
 local LocalCharacter = require(script.Parent.Parent.LocalCharacter)
 
 local Mood = Config.Ships.LowerDeckMood
+local Lamp = Config.Ships.LowerDeckLamp
+local LAMP_TAG = "HoldLamp"
 local GLOOM_TAG = "HoldGloom"
 local WALL_GAP = 0.6 -- jarak kamera dari dinding palka (studs)
 local RETURN_SPEED = 8 -- kecepatan kamera mundur lagi setelah terjepit; mendekat selalu seketika
@@ -28,6 +31,7 @@ rayParams.RespectCanCollide = true
 
 local mood: ColorCorrectionEffect? = nil
 local moodShown = false
+local lamps: { [PointLight]: number } = {} -- benih kelip, supaya tiap lentera berkelip sendiri
 
 local HoldController = {}
 
@@ -49,6 +53,23 @@ local function showMood(shown: boolean)
 		Saturation = if shown then Mood.Saturation else 0,
 		TintColor = if shown then Mood.Tint else Color3.new(1, 1, 1),
 	}):Play()
+end
+
+local function addLamp(instance: Instance)
+	if instance:IsA("PointLight") then
+		instance.Brightness = Lamp.Brightness
+		lamps[instance] = math.random() * 100
+	end
+end
+
+-- Nyala api bergoyang halus; hanya dihitung selama pemain di dalam palka.
+local function flicker(hold: BasePart)
+	local now = os.clock() * Lamp.Flicker.Speed
+	for lamp, seed in lamps do
+		if lamp:IsDescendantOf(hold.Parent :: Instance) then
+			lamp.Brightness = Lamp.Brightness * (1 + Lamp.Flicker.Amount * 2 * math.noise(now, seed))
+		end
+	end
 end
 
 -- Kamera diturunkan ke bawah langit-langit (bukan ditarik lurus ke kepala), lalu dipotong di depan tangga & dinding.
@@ -85,6 +106,9 @@ local function step(dt: number)
 	local inside = ShipHolds.at(camera.CFrame.Position)
 	OceanRenderer.setHidden(inside ~= nil)
 	showMood(inside ~= nil)
+	if inside then
+		flicker(inside)
+	end
 	for _, gloom in CollectionService:GetTagged(GLOOM_TAG) do
 		local own = inside ~= nil and inside.Parent == gloom.Parent;
 		(gloom :: BasePart).LocalTransparencyModifier = if own then 1 else 0
@@ -92,6 +116,13 @@ local function step(dt: number)
 end
 
 function HoldController:Start()
+	CollectionService:GetInstanceAddedSignal(LAMP_TAG):Connect(addLamp)
+	CollectionService:GetInstanceRemovedSignal(LAMP_TAG):Connect(function(instance)
+		lamps[instance :: PointLight] = nil
+	end)
+	for _, instance in CollectionService:GetTagged(LAMP_TAG) do
+		addLamp(instance)
+	end
 	-- Sesudah semua pengubah kamera lain (AimLock, FogCamera, CameraKick, Fov).
 	RunService:BindToRenderStep("ShipHold", Enum.RenderPriority.Camera.Value + 6, step)
 end

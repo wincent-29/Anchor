@@ -7,12 +7,8 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from player_ship_kit import *
 from lowerdeck_ship_shape import *
 C, T, R, H, I = TOP, STAIR, ROOM, HATCH, 'ShipTrim'; CAB = C['cabin']; TOPY = ROOF - .4; THICK = .5; ZB = lean(STERN, DECK); WO = 'Wood'; KW = W / 10.5; DOOR = dict(x=3.0, h=6.4); KC = W / 15.5   # KC = pengali letak isi kabin
-FY = DECK + FORE['h'] if FORE else DECK; FZ = lean(FORE['z1'], FY) if FORE else None; foot = lambda z: FY if FORE and z < FORE['z1'] else DECK   # lantai geladak depan, tepi belakangnya, & lantai di bawah titik z
+foot = lambda z: FY if FORE and z < FORE['z1'] else DECK   # lantai geladak depan, tepi belakangnya, & lantai di bawah titik z
 STEMY = (main(BOW) - .6, KEEL + 1.3 * (DECK + WALL - KEEL), DECK + 3.4) * (HULL == 5) + (DECK + 1.6, DECK - .2, DECK - 1.8, .6)   # tinggi titik linggi; Ship5 lebih tinggi, jadi linggi perlu titik tambahan supaya tetap di depan papan
-def railtop(z):   # tinggi tutup pagar lambung. Di geladak depan paling rendah RAIL dari lantainya, lalu turun ke tinggi biasa sebelum celah meriam pertama
-    y = main(z) + RAIL - WALL
-    if not FORE: return y
-    a, b = FORE['z1'] + .2, CANNONS[0] - GUNGAP; return max(y, FY + RAIL if z <= a else y + (max(FY + RAIL, main(a) + RAIL - WALL) - main(a) - RAIL + WALL) * max(0, (b - z) / (b - a)))
 Z = [BOW] + [BOW + q for q in (.1, .4, .9, 1.6, 2.6, 4, 5.6, 7.4)]
 while Z[-1] + 3 < Z0: Z.append(round(Z[-1] + 2.2, 2))
 Z += [Z0] + [round(Z0 + (STERN - CORNER - Z0) * i / 4, 2) for i in range(1, 5)] + [round(STERN - CORNER * (1 - f), 2) for f in (.35, .62, .82, .95, 1)]

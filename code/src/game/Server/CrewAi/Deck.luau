@@ -12,7 +12,8 @@ local ShipService = require(script.Parent.Parent.Services.ShipService)
 local DeckConfig = Config.AICrew.Deck
 local CELL = DeckConfig.CellSize
 local FLOOR_SKIP = 0.05 -- studs
-local MIN_FLOOR_NORMAL = 0.7 -- lebih curam dari ini bukan lantai
+local MIN_FLOOR_NORMAL = 0.95 -- lantai kapal datar; yang lebih miring = dinding lambung dek bawah
+local MIN_STAIR_NORMAL = 0.7 -- tangga yang lebih curam dari ini tidak dinaiki
 local STAIR_NAME = "Collider_Stairs"
 local INSIDE_MARGIN = 2.5 -- studs di luar petak terdekat yang masih dihitung di atas dek
 local INSIDE_BELOW, INSIDE_ABOVE = 2, 14
@@ -124,7 +125,8 @@ local function scan(ship: Model, hull: BasePart)
 				left = if isStair(hit.Instance) then 0 else left - hit.Distance - FLOOR_SKIP -- kolong tangga: buntu
 				origin = hit.Position + down * FLOOR_SKIP
 				-- Terhadap kapal, bukan dunia: saat haluan menunduk kena ombak, tangganya jangan dianggap terlalu curam.
-				if hit.Normal:Dot(hull.CFrame.UpVector) <= MIN_FLOOR_NORMAL then
+				local steepest = if isStair(hit.Instance) then MIN_STAIR_NORMAL else MIN_FLOOR_NORMAL
+				if hit.Normal:Dot(hull.CFrame.UpVector) <= steepest then
 					continue
 				end
 				local point = hull.CFrame:PointToObjectSpace(hit.Position)

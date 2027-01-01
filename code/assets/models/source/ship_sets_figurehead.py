@@ -348,12 +348,13 @@ def eagle_wing(k, tree):   # sayap terlipat menyapu ke belakang, tiap bulu mengi
             t = i / (n - 1); y = a[0] + (b[0] - a[0]) * t + bow * math.sin(math.pi * t); z = a[1] + (b[1] - a[1]) * t; e = .3
             nx = V((1, -(X_(y + e, z) - X_(y - e, z)) / (2 * e), -(X_(y, z + e) - X_(y, z - e)) / (2 * e))).normalized(); p = V((X_(y, z), y, z)) + nx * (off[0] + (off[1] - off[0]) * t); P.append(V((p.x * s, p.y, p.z))); O.append(V((nx.x * s, nx.y, nx.z)))
         plume(k, P, O, w, col, tip, h, .09, roll, cut)
-    g = 1.13 if k.n[-1] in 'VH' else 1.07 if k.n[-1] in 'FG' else 1.   # haluan kapal ke-5 s.d. ke-7 lebih tumpul: lapisan bulu dijarangkan sedikit supaya tidak sebidang
-    last = 17 if k.n == 'ScrollG' else 13   # haluan kapal ke-6: lapisan pangkal diputar sedikit supaya tidak sebidang dengan lapisan di bawahnya
+    g = 1.13 if k.n[-1] in 'VHG' else 1.07 if k.n[-1] in 'FT' else 1.   # haluan kapal ke-5 s.d. ke-7 lebih tumpul: lapisan bulu dijarangkan sedikit supaya tidak sebidang
+    R1, R2, R3 = (17 if k.n == 'ScrollG' else 13 if g == 1 else 15, 13, 13)   # kemiringan tiap lapisan
+    last = {'ScrollT': 15}.get(k.n, 13)   # haluan kapal ke-3: lapisan pangkal diputar sedikit supaya tidak sebidang dengan lapisan di bawahnya
     for s in (1, -1):
-        for i in range(6): feather(s, (1.02 - .40 * i, -.9 - .02 * i), (2.05 - .66 * i - .05 * i * i * .5, 6.3 - .50 * i - .10 * i * i * .35), .26 - .05 * i, .43 - .012 * i, (.12, .20), 'eagle_char', 'eagle_brass', .13, 13 if g == 1 else 15)   # bulu terbang
-        for i in range(6): feather(s, (1.08 - .42 * i, -1.1), (1.62 - .57 * i, 3.75 - .34 * i), .22 - .04 * i, .40, (.32 * g, .38 * g), 'eagle_ivory', None, .12, 13)   # bulu sekunder gading
-        for i in range(5): feather(s, (1.06 - .46 * i, -1.35), (1.28 - .52 * i, 1.55 - .22 * i), .14 - .03 * i, .38, (.52 * g, .56 * g), 'eagle_soot', None, .11, 13)
+        for i in range(6): feather(s, (1.02 - .40 * i, -.9 - .02 * i), (2.05 - .66 * i - .05 * i * i * .5, 6.3 - .50 * i - .10 * i * i * .35), .26 - .05 * i, .43 - .012 * i, (.12, .20), 'eagle_char', 'eagle_brass', .13, R1)   # bulu terbang
+        for i in range(6): feather(s, (1.08 - .42 * i, -1.1), (1.62 - .57 * i, 3.75 - .34 * i), .22 - .04 * i, .40, (.32 * g, .38 * g), 'eagle_ivory', None, .12, R2)   # bulu sekunder gading
+        for i in range(5): feather(s, (1.06 - .46 * i, -1.35), (1.28 - .52 * i, 1.55 - .22 * i), .14 - .03 * i, .38, (.52 * g, .56 * g), 'eagle_soot', None, .11, R3)
         for i in range(4): feather(s, (.98 - .50 * i, -1.6), (1.02 - .54 * i, .20 - .12 * i), .06, .36, (.68 * g, .70 * g), 'eagle_char', None, .10, last)
         P = [(y, z) for y, z in ((.75, -2.1), (1.30, -1.35), (1.62, -.3), (1.84, .9), (1.98, 2.2))]; loft(k, [V((s * (X_(y, z) + e), y, z)) for (y, z), e in zip(P, (.0, .34, .40, .34, .24))], [(.42, .40), (.40, .36), (.33, .30), (.24, .22), (.05, .05)], 'eagle_char', 7)   # lengan sayap = tepi depan yang tebal
 def fig_eagle(k):   # elang laut menukik: badan arang berbulu ukir, leher gading berumbai, paruh berkait, alis tegas, cakar terjulur

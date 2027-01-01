@@ -77,7 +77,7 @@ def repaint(o):   # muka luar lambung -> baris 1 (bawah), 4 (pita), 2 (atas & ka
         vs = [uv[l].uv[1] for l in f.loop_indices]; b = int((1 - sum(vs) / len(vs)) * 8); c = V((0, 0, 0))
         for i in f.vertices: q = me.vertices[i].co; c += V((q.x, q.z, -q.y)) / len(f.vertices)
         n = V((f.normal.x, f.normal.z, -f.normal.y)); z = zp(c.z, c.y); s = 1 if c.x > 0 else -1; new = {1: 0, 2: 0, 4: 3}.get(b, b); lo, hi = STRIPE(z)
-        out = abs(side(z, c.y, s).x) - abs(c.x); near = LD and z < BOW + 10; sideface = n.x * s > (.03 if near else .15) and abs(out) < (1.3 if near else .3) and (S_ or c.y < (LDS.foretop(z) - .05 if LD and z < 0 else (TY if LD else ROOF) - .3)); back = n.z > .8 and c.z > aft(0, c.y).z - .06
+        out = abs(side(z, c.y, s).x) - abs(c.x); near = LD and z < BOW + 10; sideface = n.x * s > (.03 if near else .15) and abs(out) < (1.3 if near else .8 if BIG and c.y < lo else .3) and (S_ or c.y < (LDS.foretop(z) - .05 if LD and z < 0 else (TY if LD else ROOF) - .3)); back = n.z > .8 and c.z > aft(0, c.y).z - .06
         if BIG and c.z > aft(0, c.y).z - CORNER - 4 and c.y < TY - .3 and (n.x * s > .15 and abs(out) < 1.3 or n.z > .5 and c.z > aft(0, c.y).z - 1.6): back = True   # sudut buritan membulat: papannya menjauh dari kulit teoretis
         if b < 3 and (sideface or back):
             if S_: t = (c.y - keel(z)) / (sheer(z) - keel(z)); new = 2 if t > .76 else 4 if t > .52 else 1
@@ -289,7 +289,7 @@ def feathers(col, tip, cover, step, out=.10, z0=None):
         for a0, a1 in ([(z0, LAD[1]), (LAD[2], ZE + .1)] if s == LAD[0] else [(z0, ZE + .1)]):
             if a1 - a0 > step * 2: run(at, a0, a1, lo, hi, V((s, 0, 0)))
 def eagle():   # buritan dibiarkan pita polos: motifnya tertutup daun kemudi
-    feathers('eagle_soot', 'eagle_brass', 'eagle_char', 1.6 if S_ else 1.9 * KS, z0=-19.4 if S_ else BOW + 1.7); mould(lambda z: WALE(z) + .42, 'eagle_brass', ZB, ZE, .22); bolts('eagle_brass', lambda z: WALE(z) - .02, 4.8)
+    feathers('eagle_soot', 'eagle_brass', 'eagle_char', 1.6 if S_ else 1.9 * KS, z0=-19.4 if S_ else BOW + (2.0 if SHIP == 'F' else 1.7)); mould(lambda z: WALE(z) + .42, 'eagle_brass', ZB, ZE, .22); bolts('eagle_brass', lambda z: WALE(z) - .02, 4.8)
     stem(YT - 2.6, YT - 3.2, 'eagle_brass'); balcony('eagle_brass'); nameplate('eagle_brass', .2)
 if not BARE:
     globals()[NAME](); k.done(); print('LIVERY tris', tris('Livery'))

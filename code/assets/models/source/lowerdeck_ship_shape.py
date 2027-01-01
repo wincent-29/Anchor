@@ -38,17 +38,27 @@ SPEC = {
          SHROUDS=((-39.4, -37.4, -35.4), (-16.2, -14.8, -13.4), (7.4, 8.7, 10.0), (21.0, 22.6, 24.2)), CLEWS=(-22.6, .8, 15.2, 27.0), NEST=1),
 }[HULL]
 FORE = POOP = HATCH2 = None; globals().update(SPEC)
-# Tinggi kapal dari air (user 2027-01-01: kapal besar tampak mau tenggelam). Angka geladak tidak berubah, jadi layar, meriam, & set tetap cocok:
-# garis air, lunas, & lantai dek bawah yang turun sebesar RAISE. LOFT = lantai dinaikkan lagi asal lubang bocornya tetap di bawah garis air.
-RAISE, LOFT = {3: (3.0, 0.), 4: (4.2, .4), 5: (6.0, .7), 6: (7.2, 1.3), 7: (8.7, 2.5)}[HULL]
-SEA = -1.8 - RAISE; KEEL = round(KEEL - RAISE - .3 * (HULL == 5), 2); FLOOR = round(FLOOR - RAISE + LOFT, 2)
+# Kapal ke-5 s.d. 7 dipanjangkan di bagian depan saja (user 2027-01-01): semua yang di depan CUT direnggangkan rata, haluan & tiangnya digeser utuh.
+LONGER, CUT = {5: (7.0, -10.0), 6: (8.0, -9.5), 7: (8.0, -16.0)}.get(HULL, (0., 0.)); _B = BOW
+def fwd(z): return z if z >= CUT or not LONGER else round(z - LONGER, 2) if z <= _B else round(CUT + (z - CUT) * (1 + LONGER / (CUT - _B)), 2)
+if LONGER:
+    BOW = fwd(BOW); ROOM['f0'] = fwd(ROOM['f0']); FORE['z1'] = fwd(FORE['z1']); MASTS = tuple((fwd(z), h) for z, h in MASTS); SPRIT = (SPRIT[0], fwd(SPRIT[1])); CANNONS = tuple(map(fwd, CANNONS)); LADDER = fwd(LADDER)
+    m_ = MASTS[0][0] - [z for z, _ in SPEC['MASTS']][0]; JIB = tuple((y, fwd(z) if z <= _B else round(z + m_, 2)) for y, z in JIB)
+    # barrel dek bawah: di tengah petak yang tidak bisa bocor (HOLES di lowerdeck_hold_plan.py)
+    LOWBARRELS = {5: ((-1, -21.9), (-1, -19.1), (1, -16.6), (1, -13.8), (1, 9.8), (1, 12.6)), 6: tuple((s, z) for s in (-1, 1) for z in (-25.0, -22.2, 10.8, 13.6)), 7: tuple((s, z) for s in (-1, 1) for z in (-28.9, -26.1, 3.6, 6.4, 9.2))}[HULL]
+    SHROUDS = tuple(tuple(round(z + a[0] - b[0], 2) for z in q) for q, a, b in zip(SHROUDS, MASTS, SPEC['MASTS'])); CLEWS = tuple(round(c + a[0] - b[0], 2) for c, a, b in zip(CLEWS, MASTS, SPEC['MASTS']))
+# Tinggi geladak di atas air = kapal musuh selebar itu (Brigantine 7,6 / Galleon 9,8 / Man o' War 12,8; user 2027-01-01: jangan lebih tinggi dari kapal musuh).
+# Angka geladak terhadap Part Hull tetap; yang bergerak garis air, lunas, & dek bawah. Dek bawah pendek ala Sea of Thieves: langit-langitnya diturunkan
+# (rongga di bawah geladak kapal besar tidak terlihat), lantainya selalu BELOW stud di bawah garis air.
+FREEBOARD, CEIL = {3: (7.5, 3.4), 4: (8.8, 3.3), 5: (9.8, 2.5), 6: (11.2, 1.6), 7: (12.8, 1.9)}[HULL]; BELOW = {6: 2.5, 7: 2.0}.get(HULL, 2.9)
+SEA = round(DECK - FREEBOARD, 2); RAISE = round(-1.8 - SEA, 2); FLOOR = round(SEA - BELOW, 2); KEEL = round(SEA - (BELOW + .22 * (FREEBOARD + 1)) / .78, 2); ROOM['up'] = 2.4
 JIB = [(0, *p) for p in JIB]; BACK = BACK and [(0, *p) for p in BACK]   # side sail: puncak, ujung tiang haluan, sudut belakang bawah
-CEIL = DECK - .8; ROOF = DECK + TOP['h']       # langit-langit dek bawah; muka geladak kemudi
+ROOF = DECK + TOP['h']       # muka geladak kemudi
 TY = ROOF + POOP['h'] if POOP else ROOF          # geladak tertinggi (kemudi)
 MID = .2 * BOW; Z0 = TOP['z0']                 # titik terlebar; awal kabin / geladak buritan
 # Bentuk lambung ala Sea of Thieves (user 2027-01-01): geladak melengkung naik di kedua ujung, perut bulat, sisi atas menyempit,
 # bawah buritan meruncing, sudut buritan membulat. INN = jarak dinding dek bawah dari kulit luar; ruangnya mengikuti lambung.
-PROF = [(0., 0.), (.30, .02), (.53, .08), (.71, .18), (.845, .30), (.945, .44), (.99, .56), (1., .64), (.99, .74), (.962, .86), (.92, 1.)]
+PROF = [(0., 0.), (.42, .02), (.68, .07), (.83, .14), (.915, .22), (.965, .32), (.99, .44), (1., .56), (.99, .70), (.962, .84), (.92, 1.)]
 INN = .75; CORNER = 3.4 * S; HB = 2.5 * S
 def _smooth(P, n=80):   # Hermite monoton melalui titik PROF, disimpan sebagai tabel
     H = [b - a for (_, a), (_, b) in zip(P, P[1:])]; D = [(b[0] - a[0]) / h for a, b, h in zip(P, P[1:], H)]
@@ -75,13 +85,15 @@ def skin(z, y, s=1, out=0.):
     k, t = keel(z), main(z); return (s * (half(z) * width((y - k) / (t - k), z) + out), y, lean(z, y))
 def proud(z, f, s, d):   # titik di lis setinggi f(z), menonjol d stud tegak lurus kulit (skin(out) hanya menggeser x, tenggelam di haluan yang tumpul)
     a, b, p = skin(max(z - .05, BOW), f(z)), skin(min(z + .05, STERN), f(z)), skin(z, f(z)); u, v = b[0] - a[0], b[2] - a[2]; L = math.hypot(u, v) or 1; return (s * (p[0] + d * v / L), p[1], p[2] - d * u / L)
-def inner(z, y, s=1, gap=0.): return (s * max(skin(z, y)[0] - INN - gap, 0), y, z)   # dinding dek bawah (hanya tepat di tengah kapal; ujungnya: hollow)
+def chord(z, y):   # dinding dek bawah ala Sea of Thieves: GARIS LURUS nyaris tegak dari lantai ke langit-langit, di dalam lengkung lambung (bukan kulit lambungnya)
+    a = floor(z); p, q = skin(z, a), skin(z, CEIL); f = (y - a) / (CEIL - a); return (max(p[0] + (q[0] - p[0]) * f, 0), y, p[2] + (q[2] - p[2]) * f)
+def inner(z, y, s=1, gap=0.): return (s * max(chord(z, y)[0] - INN - gap, 0), y, z)   # dinding dek bawah (hanya tepat di tengah kapal; ujungnya: hollow)
 @functools.lru_cache(None)
 def ring(y, n=160):   # dinding dalam dek bawah setinggi y dari haluan ke buritan [(x, z)]: kulit luar digeser INN tegak lurus ke dalam, ikut condongnya kedua ujung
-    P = [skin(BOW + (STERN - BOW) * (.4 * u + .6 * u * u * (3 - 2 * u)), y) for u in (i / n for i in range(n + 1))]; O = []
+    P = [chord(BOW + (STERN - BOW) * (.4 * u + .6 * u * u * (3 - 2 * u)), y) for u in (i / n for i in range(n + 1))]; O = []
     for i, p in enumerate(P):
         a, b = P[max(i - 1, 0)], P[min(i + 1, n)]; L = math.hypot(b[0] - a[0], b[2] - a[2]) or 1; O.append((p[0] - INN * (b[2] - a[2]) / L, p[2] + INN * (b[0] - a[0]) / L))
-    O = [o for o in O if o[1] <= lean(STERN, y) - INN]; i = next(i for i, o in enumerate(O) if o[0] > 0); (a, p), (b, q) = O[max(i - 1, 0)], O[i]; f = -a / (b - a) if a < 0 else 0
+    O = [o for o in O if o[1] <= chord(STERN, y)[2] - INN]; i = next(i for i, o in enumerate(O) if o[0] > 0); (a, p), (b, q) = O[max(i - 1, 0)], O[i]; f = -a / (b - a) if a < 0 else 0
     j = next((j for j in range(i + 1, len(O)) if O[j][0] <= 0), None); tail = []
     if j: (c, u), (d, v) = O[j - 1], O[j]; tail = [(0., u + (v - u) * c / (c - d))]
     return [(0., p + (q - p) * f)] + O[i:j] + tail

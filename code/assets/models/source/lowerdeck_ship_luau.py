@@ -110,7 +110,7 @@ def ship():   # dijalankan sekali per lambung (HULL=3..7)
     o += [f'\t\tHold = {{ Low = {vec((-R["x"], FLOOR, R["z0"]))}, High = {vec((R["x"], CEIL, R["z1"]))}, Rise = {n(P.UP)}, FlatFrom = {n(P.F0)}, FlatTo = {n(P.F1)} }},', '\t\t-- { letak 0..1 dari haluan ke buritan, setengah lebar }', '\t\tHalfWidths = {'] + [f'\t\t\t{{ {n(f)}, {n(wd(R["z0"] + span * f))} }},' for f in ts] + ['\t\t},', '\t\t-- mulut tangga: { setengah lebar, z awal, z akhir }', '\t\tHatches = { ' + ', '.join(f'{{ {n(h["x"])}, {n(h["z0"])}, {n(h["z1"])} }}' for h in (HATCH, HATCH2) if h) + ' },', '\t\t-- { awal, akhir }: garis temu dinding & langit-langit, ditutup bilah gelap supaya langit tidak tembus', '\t\tSeal = {'] + [f'\t\t\t{{ {vec(a)}, {vec(b)} }},' for a, b in zip(rim, rim[1:])] + ['\t\t},', '\t\tSpawns = {'] + [f'\t\t\t{vec((a, DECK + 3, b))},' for a, b in spots] + ['\t\t},', '\t\tBarrels = {'] + [f'\t\t\t{vec((a, b + 1.8, c))},' for a, b, c in BARRELS] + ['\t\t},']
     o += ['\t\tCannons = {'] + [f'\t\t\t{vec((s * CANNON_X[z], DECK, z))},' for z in CANNONS for s in (-1, 1)] + ['\t\t},', '\t\tLights = {'] + [f'\t\t\t{{ Name = "{a}", Position = {vec(p)}, Range = {g}{f", Glow = {n(e[0])}" if e else ""} }},' for a, p, g, *e in lamps] + ['\t\t},']
     o += ['\t\t-- { nama, pusat, ukuran, yaw, pitch (derajat), kelas / bentuk, roll }', '\t\tColliders = {'] + [f'\t\t\t{{ "{c[0]}", {vec(c[1])}, {vec(c[2])}, {n(c[3])}, {n(c[4])}, "{c[5]}"{f", {n(c[6])}" if len(c) > 6 else ""} }},' for c in C] + ['\t\t},', '\t},']
-    cz = {3: (-20, -8, 4, 17), 4: (-26, -13, -1, 11, 23), 5: (-30, -18.5, -7, 4, 15.5, 27)}.get(HULL) or P.SECTION_Z; hy = P.HOLEY
+    cz = {3: (-20, -8, 4, 17), 4: (-26, -13, -1, 11, 23), 5: (-36, -23.5, -11, 2, 14.5, 27)}.get(HULL) or P.SECTION_Z; hy = P.HOLEY
     def hole(s, z):   # titik di dinding, normalnya ke dalam ruangan, & jarak mendatar (searah normal) ke tepi lantai
         g = lambda z, y: hollow(z, y); a, b = (g(z + .5, hy) - g(z - .5, hy)), (g(z, hy + .5) - g(z, hy - .5)); q = math.sqrt(1 + a * a + b * b); return f'Hole = {vec((s * g(z, hy), hy, round(z, 2)))}, Normal = {vec((-s / q, b / q, a / q))}, Run = {n(round((g(z, hy) - g(z, FLOOR)) / math.hypot(1, a), 2))}'
     sec = [f'{{ Center = {vec((s * round(skin(a, 1)[0], 2), 0, a))}, {hole(s, P.bay(i))} }},' for s in (-1, 1) for a, i in zip(cz, P.HOLES[s])]
@@ -125,6 +125,10 @@ def hold(P, C, slab, panel):   # dek bawah sepanjang lambung: dinding miring, la
                 for u, v in zip(ys, ys[1:]): panel('Collider_Hull', W(a, u, s), W(b, u, s), W(b, v, s), W(a, v, s), INN)
     e = ROOM['z1']
     for u, v in zip(up, up[1:]): panel('Collider_Hull', W(e, u, -1), W(e, u, 1), W(e, v, 1), W(e, v, -1), INN)   # papan buritan
+    zs = [ROOM['z0'] + (ROOM['z1'] - ROOM['z0']) * i / 16 for i in range(17)]   # bibir langit-langit: lambung di setinggi langit-langit lebih lebar daripada geladak, selanya ditutup
+    for p, q in zip(zs, zs[1:]):
+        w = max(hollow(p, CEIL), hollow(q, CEIL)) + INN * .6
+        for s in (-1, 1) if w > 6 else (): slab('Collider_Hull', *sorted((s * (w - 2.4), s * w)), CEIL, CEIL + .6, p, q)
     def low(y, a, b, k):   # lantai + penahan kaki tak terlihat di tepinya (Collider_Bilge): dinding miring tidak bisa dipanjat
         zs = [a + (b - a) * i / k for i in range(k + 1)]; x = lambda z: hollow(min(max(z, ends(y)[0]), ends(y)[1] - .001), y)
         for p, q in zip(zs, zs[1:]):
@@ -132,7 +136,7 @@ def hold(P, C, slab, panel):   # dek bawah sepanjang lambung: dinding miring, la
         zs = [a + (b - a) * i / math.ceil(k / 2) for i in range(math.ceil(k / 2) + 1)]
         for p, q in zip(zs, zs[1:]):
             for s in (-1, 1): X = [s * (x(z) + .7) for z in (p, q)]; panel('Collider_Bilge', (X[0], y, p), (X[1], y, q), (X[1], CEIL, q), (X[0], CEIL, p), .5)
-    low(FLOOR, F0, F1, 14); low(PLAT, ends(PLAT)[0], F0, 7); low(PLAT, F1, ends(PLAT)[1], 6)
+    low(FLOOR, F0, F1, 14); low(PLAT, ends(PLAT)[0], F0, 12); low(PLAT, F1, ends(PLAT)[1], 6)
     for z, d in dict.fromkeys((z, d) for z, d, *_ in P.STAIRS_X):
         w = hollow(z, PLAT) + .3; lo = hollow(z, FLOOR) + .3; ys = [FLOOR + (PLAT - FLOOR) * i / 4 for i in range(5)]; [slab('Collider_Hull', -hollow(z, v) - .25, hollow(z, v) + .25, u, v - (.3 if v == ys[-1] else 0), *sorted((z, z - d * .6))) for u, v in zip(ys, ys[1:])]
         for s in (-1, 1): slab('Collider_Bilge', *sorted((s * (lo + .4), s * (w + .4))), PLAT, CEIL, *sorted((z, z + d * .5)))   # di samping undakan tidak ada lantai: jangan jatuh ke sela dinding miring

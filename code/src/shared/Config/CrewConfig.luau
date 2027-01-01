@@ -6,7 +6,7 @@ return {
 	MainGamePlaceId = 119005176932345, -- Place 2 "Game" di universe 9933626870
 
 	-- Kapasitas kru sementara sampai sistem Hull ada (desain: kapasitas mengikuti komponen Hull).
-	DefaultMaxPlayers = 4,
+	DefaultMaxPlayers = 2, -- Starter Hull = 2 pemain + 1 kru AI (keputusan user 2027-01-01)
 	MinMaxPlayers = 1,
 	AbsoluteMaxPlayers = 8, -- batas atas keras untuk validasi (Hull terbesar tidak boleh melebihi ini)
 

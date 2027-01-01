@@ -11,7 +11,7 @@
 
 | ID | Nama Hull | Fase Tema | Total HP (Jumlah Bagian) | Max Player Slot | Slot Cannon | Slot Sail | Slot Barrel | Bonus AI Slot | Harga / Sumber | Status |
 | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- | :--- |
-| `StarterHull` | Starter Hull *(Tier 1 Flat-Deck — [[Ref_Ship_Beginner_Hull]])* | Pirate | `1200` *(AI)* (bagian `6×150`) | `4` *(sementara)* | `2` | `1` | `1` | TBD | Starter | `[x] Terpasang` |
+| `StarterHull` | Starter Hull *(Tier 1 Flat-Deck — [[Ref_Ship_Beginner_Hull]])* | Pirate | `1200` *(AI)* (bagian `6×150`) | `2` (user 2027-01-01) | `2` | `1` | `1` | `1` (user 2027-01-01) | Starter | `[x] Terpasang` |
 | `WavebreakerHull` *(AI, nama usulan)* | Wavebreaker Hull ([[Ship_and_Fortress]] 1.1, [[Ref_Ship_Raised_Quarterdeck]]) | Pirate | `1600` *(AI)* (bagian `8×150`) | `3` | `4` | `1` + side sail | `2` *(AI)* | `0` | TBD | `[/]` Terpasang di Main Game (tombol DEV); belum bisa dibeli |
 | `TradewindHull` *(AI, nama usulan)* | Tradewind Hull, berdek bawah ([[Ship_and_Fortress]] 1.3) | Pirate | `2000` *(AI)* (bagian `8×180`) | `4` | `6` | `2` + side sail | `4` | `1` | TBD | `[/]` Terpasang di Main Game (tombol DEV); belum bisa dibeli |
 | `SovereignHull` *(AI, nama usulan)* | Sovereign Hull, berdek bawah & berkabin ([[Ship_and_Fortress]] 1.3) | Pirate | `2600` *(AI)* (bagian `10×190`) | `4` | `6` | `2` + side sail + back sail | `6` | `2` | TBD | `[/]` Terpasang di Main Game (tombol DEV); belum bisa dibeli |

@@ -78,6 +78,23 @@
 - **Serangan kabut dek bawah (ide user, `Planned`, JANGAN dikerjakan dulu):** kabut muncul dari dek bawah kapal kru dan musuh The Fog spawn dari sana, sehingga kru harus turun melawan musuh di dek bawah sambil menjaga kapal. Kapal tanpa dek bawah: belum diputuskan.
   - *(AI, saran untuk nanti)* tanda awal: lentera meredup & berubah kebiruan dan kabut merembes dari lubang tangga; musuh muncul di kedua panggung ujung; serangan selesai bila semua musuh kalah. Jangan bersamaan dengan Aggressive Wave.
 
+### 1.3.3 Kapal Ke-6 & Ke-7 (sketsa 2027-01-01, menunggu persetujuan user; belum dimodelkan)
+- **Dari user:** kapal ke-6 = 5 pemain + 3 kru AI; kapal ke-7 = 6 pemain + 4 kru AI dan **terakhir untuk sekarang**. Selain itu semuanya usulan *(AI)*.
+
+| *(AI)* | Kapal ke-6 | Kapal ke-7 |
+| :--- | :--- | :--- |
+| Lambung (panjang × lebar) | 104 × 40 | 112 × 47 (Man o' War musuh 104 × 46) |
+| Tiang | 3 + side sail + back sail | 4 + side sail + back sail |
+| Cannon | 10 (5 per sisi) | 12 (6 per sisi) |
+| Barrel | 2 atas + 8 bawah | 2 atas + 10 bawah |
+| Haluan | geladak naik 3,6 stud | kabin depan berisi ranjang kru AI, atapnya geladak |
+| Buritan | kabin + geladak kemudi satu undakan lagi di atasnya | kabin dua tingkat (atas = kamar kapten) berbalkon hias |
+| Dek bawah (lebar × panjang × tinggi) | 37 × 96 × 11,3; 1 tangga | 44 × 103 × 12,4; 2 tangga (yang kedua di dalam kabin buritan) |
+
+- **Kemudi selalu di geladak tertinggi**, supaya kamera di belakang juru mudi tidak terhalang dinding dan pandangannya melewati haluan.
+- **Saat memodelkan kapal ke-7:** undakan panggung buritan di dek bawah perlu dibagi kiri-kanan karena tiang ke-4 berdiri tepat di depannya.
+- Sketsa: `sketches/Ship6_Sketch.png`, `Ship7_Sketch.png`, & `Ship7_Lineup.png` (barisan ketujuh kapal); ukuran: `source/lowerdeck_ship_shape.py` (`HULL=6` / `7`), lembar: `lowerdeck_ship_sheet_67.py`.
+
 ### 1.4 Livery: Cat, Motif, & Ornamen Lambung (keputusan user 2026-12-31; tampilan Bridging terpasang, sistem koleksi belum)
 - **Murni tampilan, tanpa buff.** Slot sendiri, terpisah dari Hull.
 - **Tidak dijual.** Terbuka setelah pemain **mengoleksi semua komponen satu set yang sama**: Helm, Sail, Figurehead, & Cannon. **Hull tidak termasuk set**, karena Hull hanya layout kapal.

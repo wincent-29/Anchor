@@ -1,5 +1,5 @@
-# Ukuran & kelengkungan kapal pemain ke-3, ke-4, & ke-5 (berdek bawah): satu sumber untuk sketsa dan model final.
-# Relatif Part "Hull" (y=0 pusatnya, laut y=-1.8), haluan = -z, starboard = +x. Pilih kapal: variabel lingkungan HULL=3 / 4 / 5
+# Ukuran & kelengkungan kapal pemain ke-3 s.d. ke-7 (berdek bawah; ke-6 & ke-7 baru sketsa): satu sumber untuk sketsa dan model final.
+# Relatif Part "Hull" (y=0 pusatnya, laut y=-1.8), haluan = -z, starboard = +x. Pilih kapal: variabel lingkungan HULL=3 .. 7
 import math, os, functools
 HULL = int(os.environ.get('HULL', 3)); SEA = -1.8; WALL = 1.0; RAIL = 2.7
 SPEC = {
@@ -20,9 +20,26 @@ SPEC = {
          MASTS=((-34.0, 60.0), (-9.6, 68.0), (13.0, 56.0)), SAILS=((49.0, 23.0, 33, 37), (55.5, 28.0, 38, 42), (45.5, 18.5, 27, 30)), SPRIT=(21.5, -71.0), JIB=((48.0, -41.5), (21.8, -67.5), (22.0, -42.0)), HELM=23.6,
          BACK=((44.0, 15.4), (23.0, 41.0), (22.2, 15.4)), CANNONS=(-23.5, -13.0, -2.5, 7.6), TOPBARRELS=((6.6, 16.8), (-6.6, 16.8)), LOWBARRELS=((-1, -19.0), (-1, -16.2), (1, -14.1), (1, -11.3), (1, 10.7), (1, 13.5)), LADDER=-19.4,
          SHROUDS=((-32.6, -30.6, -28.6), (-7.4, -5.5, -3.6), (9.4, 11.0, 12.6)), CLEWS=(-16.0, 4.0, 18.0), NEST=1),
+  # kapal ke-6 (sketsa): 3 tiang, buritan bertingkat dua (POOP = geladak kemudi di atas atap kabin), geladak depan naik
+ 6: dict(ID='Ship6', S=1.5, W=20.0, BOW=-51.0, STERN=37.4, DECK=5.5, KEEL=-8.9, FLOOR=-6.6, TOP=dict(z0=16.0, h=8.4, tilt=.965, cabin=True),
+         ROOM=dict(f0=-32.0, f1=25.0, up=3.0), HATCH=dict(x=3.2, z0=-7.4, z1=6.0), STEPS=11, STAIR=dict(x0=9.0, x1=12.8, z0=6.8, n=8), FORE=dict(z1=-32.0, h=3.6, x0=6.0, x1=9.8, n=3, d=3.6),
+         POOP=dict(z0=26.5, h=3.8, cabin=False, x0=9.0, x1=12.8, n=3, d=3.4),
+         MASTS=((-37.0, 64.0), (-11.0, 73.0), (10.6, 61.0)), SAILS=((52.5, 24.5, 36, 40), (60.0, 30.0, 42, 46), (49.5, 20.0, 29, 32)), SPRIT=(23.5, -76.0), JIB=((51.5, -44.5), (23.8, -72.5), (24.0, -45.0)), HELM=30.6,
+         BACK=((48.0, 13.0), (26.8, 43.0), (26.0, 13.0)), CANNONS=(-26.5, -18.0, -9.5, -1.0, 7.5), TOPBARRELS=((6.2, 14.0), (-6.2, 14.0)),
+         LOWBARRELS=((-1, -21.0), (-1, -18.2), (1, -21.0), (1, -18.2), (1, 11.0), (1, 13.8), (-1, 11.0), (-1, 13.8)), LADDER=-14.9,
+         SHROUDS=((-35.4, -33.4, -31.4), (-6.8, -5.3, -3.8), (10.4, 12.0, 13.6)), CLEWS=(-22.3, 3.3, 15.0), NEST=1),
+  # kapal ke-7 (sketsa, terakhir untuk sekarang): 4 tiang, kabin depan, buritan berkabin dua tingkat, tangga kedua ke dek bawah (HATCH2, di dalam kabin buritan)
+ 7: dict(ID='Ship7', S=1.65, W=23.5, BOW=-53.5, STERN=40.2, DECK=6.0, KEEL=-9.6, FLOOR=-7.2, TOP=dict(z0=17.0, h=8.6, tilt=.965, cabin=True),
+         ROOM=dict(f0=-34.0, f1=26.0, up=3.0), HATCH=dict(x=3.4, z0=-12.4, z1=1.2), STEPS=12, STAIR=dict(x0=8.8, x1=12.8, z0=7.6, n=8), FORE=dict(z1=-34.0, h=7.6, x0=5.2, x1=8.8, n=7, d=7.4, cabin=True),
+         POOP=dict(z0=28.0, h=7.4, cabin=True, x0=8.8, x1=12.8, n=7, d=7.6), HATCH2=dict(x=2.6, z0=28.6, z1=38.6),
+         MASTS=((-41.0, 68.0), (-17.0, 79.0), (5.6, 74.0), (22.8, 66.0)), SAILS=((55.5, 24.5, 38, 42), (64.5, 32.0, 46, 50), (60.0, 28.5, 42, 46), (54.0, 19.0, 30, 33)), SPRIT=(27.0, -81.0), JIB=((54.5, -48.5), (27.3, -77.0), (27.5, -49.0)), HELM=32.6,
+         BACK=((52.0, 24.6), (32.4, 47.5), (31.4, 24.6)), CANNONS=(-26.5, -18.7, -10.9, -3.1, 4.7, 12.5), TOPBARRELS=((6.1, 15.0), (-6.1, 15.0)),
+         LOWBARRELS=((-1, -25.6), (-1, -22.8), (1, -25.6), (1, -22.8), (1, 6.6), (1, 9.4), (1, 12.2), (-1, 6.6), (-1, 9.4), (-1, 12.2)), LADDER=-15.9,
+         SHROUDS=((-39.4, -37.4, -35.4), (-16.2, -14.8, -13.4), (7.4, 8.7, 10.0), (21.0, 22.6, 24.2)), CLEWS=(-22.6, .8, 15.2, 27.0), NEST=1),
 }[HULL]
-FORE = None; globals().update(SPEC); JIB = [(0, *p) for p in JIB]; BACK = BACK and [(0, *p) for p in BACK]   # side sail: puncak, ujung tiang haluan, sudut belakang bawah
+FORE = POOP = HATCH2 = None; globals().update(SPEC); JIB = [(0, *p) for p in JIB]; BACK = BACK and [(0, *p) for p in BACK]   # side sail: puncak, ujung tiang haluan, sudut belakang bawah
 CEIL = DECK - .8; ROOF = DECK + TOP['h']       # langit-langit dek bawah; muka geladak kemudi
+TY = ROOF + POOP['h'] if POOP else ROOF          # geladak tertinggi (kemudi)
 MID = .2 * BOW; Z0 = TOP['z0']                 # titik terlebar; awal kabin / geladak buritan
 # Bentuk lambung ala Sea of Thieves (user 2027-01-01): geladak melengkung naik di kedua ujung, perut bulat, sisi atas menyempit,
 # bawah buritan meruncing, sudut buritan membulat. INN = jarak dinding dek bawah dari kulit luar; ruangnya mengikuti lambung.

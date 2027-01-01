@@ -152,7 +152,7 @@ def poop(k, dk, tk):   # tingkat kedua buritan: dinding, geladak kemudi teratas,
     captain(tk); balcony(k, dk)
 CBEAM = [lean(PZ, TY) + 2.6 + i * 3.85 for i in range(5)] if PC else ()
 def captain(k):   # kamar kapten: ranjang di dinding depan, meja & kursi di depan jendela buritan, lentera
-    y = ROOF; z = CAP['bed'][1]; x = CAP['bed'][0]; lantern(k, 0, TY - 1.9, min(CBEAM, key=lambda q: abs(q - CAP['desk'])), .9, TY - .7)
+    y = ROOF; z = CAP['bed'][1]; x = CAP['bed'][0]; lantern(k, -8.5, TY - 1.9, min(CBEAM, key=lambda q: abs(q - CAP['desk'])), .9, TY - .7)
     k.box((x, y + .75, z), (1, 0, 0), (0, 0, 1), 7.4, 3.6, 1.3, 5, ch=.08); k.box((x, y + 1.62, z), (1, 0, 0), (0, 0, 1), 7.0, 3.2, .5, SAIL_B, I, ch=.12); k.box((x - 2.6, y + 2.05, z), (1, 0, 0), (0, 0, 1), 1.4, 2.6, .5, SAIL_A, I, ch=.14); k.box((x - 3.85, y + 1.6, z), (0, 1, 0), (0, 0, 1), 3.0, 3.8, .4, 6, ch=.07)
     z = CAP['desk']; k.box((0, y + 2.75, z), (1, 0, 0), (0, 0, 1), 7.0, 3.2, .36, 3, ch=.07)
     for s in (-1, 1): k.box((s * 2.5, y + 1.3, z), (0, 1, 0), (1, 0, 0), 2.6, 1.3, 2.6, 5, ch=.06); [k.box((s * 2.5, y + .8 + i * .95, z - 1.36), (1, 0, 0), (0, 1, 0), 1.0, .72, .16, 4, ch=.04) for i in range(2)]
@@ -286,7 +286,7 @@ def build_hull():
         for s in (-1, 1): rail(dk, [(s * (T['x1'] + .35), ROOF, f), (s * (Rr[0].x - .3), ROOF, f)], RAIL - .13, True, False)
         poop(k, dk, tk)
     else: rail(k, [(-T['x0'] + .35, ROOF, f), (T['x0'] - .35, ROOF, f)], RAIL - .13); rail(k, Rr, RAIL); rail(k, L, RAIL); rail(k, [(Rr[-1].x, ROOF, zb - .16), (-Rr[-1].x, ROOF, zb - .16)], RAIL - .13, False, False)
-    if FCAB: forecabin(dk, k); bunks(tk); lantern(tk, 4.4, FY - 1.8, FZ - 3.4, .8, FY - .75)
+    if FCAB: forecabin(dk, k); bunks(tk); lantern(tk, 9, FY - 1.8, FZ - 2.6, .8, FY - .75)   # di tepi: di tengah ruangan menutupi kamera pemain
     elif FORE: foredeck(dk)
     # tangga luar kiri & kanan
     stairs(dk, T, DECK, ROOF, zf - .3, CAB)

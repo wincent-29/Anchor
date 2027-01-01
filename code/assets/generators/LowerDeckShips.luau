@@ -3791,6 +3791,7 @@ local SHIPS = {
 		},
 		HullSize = Vector3.new(40, 5, 87.9),
 		Deck = 5.5,
+		CabinGlow = 0.45, -- terang lentera kabin; kapal 3-5 memakai bawaan perakit
 		BowProbe = Vector3.new(0, 0, -53.848),
 		Push = Vector3.new(20.5, 3, 0),
 		Helm = Vector3.new(0, 17.7, 30.6),
@@ -5102,6 +5103,7 @@ local SHIPS = {
 		},
 		HullSize = Vector3.new(47, 5, 93.2),
 		Deck = 6,
+		CabinGlow = 0.45, -- terang lentera kabin; kapal 3-5 memakai bawaan perakit
 		BowProbe = Vector3.new(0, 0, -56.797),
 		Push = Vector3.new(24, 3, 0),
 		Helm = Vector3.new(0, 22, 32.6),
@@ -6673,7 +6675,10 @@ local function build(shipId: string, data: any, kit: Instance): Model
 		local below = lamp.Name:match("^Hold") ~= nil
 		light.Color = if below then HOLD_LAMP else LAMP
 		light.Range = lamp.Range
-		light.Brightness = if below then HOLD_BRIGHTNESS else 1.2
+		light.Brightness = if below
+			then HOLD_BRIGHTNESS
+			elseif lamp.Name ~= "SternLight" then data.CabinGlow or 1.2
+			else 1.2
 		light.Shadows = false
 		light.Parent = attachment(lamp.Name, CFrame.new(lamp.Position), hull)
 		if below then

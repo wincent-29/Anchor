@@ -260,6 +260,29 @@ def build_lion(k):
 SETS['lion'] = build_lion
 
 
+def build_bull(k):
+    """Bola besi arang (r = 1.2) penuh retakan halus menyala; kulit bolanya utuh, retakan hanya menonjol 0,03."""
+    _sphere_runs(k, [('bull_gun', _arc(-1.2, 1.2, 1.2, 18))], n=28)
+    for i, (rx, ry, rz) in enumerate(((0, 0, 10), (70, 20, 100), (140, -30, 200), (200, 40, 300), (265, 10, 60), (320, -20, 160), (95, 90, 20), (275, 90, 200))):
+        M = Matrix.Rotation(math.radians(rx), 3, 'X') @ Matrix.Rotation(math.radians(ry), 3, 'Y') @ Matrix.Rotation(math.radians(rz), 3, 'Z')
+        def at(u, v, M=M): a, b = (u - .8) / 1.2, v / 1.2; n = M @ V((math.sin(a) * math.cos(b), math.sin(b), math.cos(a) * math.cos(b))); return n * 1.2, n
+        cracks(k, at, fissure(80 + i, 1.6, .22, .050, 7, 3), h=.03, seg=.14)
+def build_lantern(k):
+    """Bola besi biru tua (r = 1.2) di dalam sangkar tiga sabuk kuningan rata; garis cahaya tipis mengapit tiap sabuk."""
+    R = 1.2; r = lambda x: math.sqrt(R * R - x * x); _sphere_runs(k, [('lan_navy', _arc(-R, -.10, R, 9)), ('lan_brass', [(-.10, r(.10)), (-.08, R + .034), (.08, R + .034), (.10, r(.10))]), ('lan_navy', _arc(.10, R, R, 9))], n=28)
+    for s in (-1, 1):
+        o = .20 * s; _ridge_strip(k, [(o, r(o) * math.cos(t), r(o) * math.sin(t)) for t in [2 * math.pi * i / 36 for i in range(37)]], 'amber', half_w=.05, h=.02)
+        for q in range(4):   # dua sabuk tegak = empat busur per sisi, mulai di luar garis cahaya sabuk tengah
+            t = math.pi * q / 2 + math.pi / 4; A = [math.radians(16 + 66 * i / 10) for i in range(11)]; d = V((0, math.cos(t), math.sin(t))); w = V((0, -math.sin(t), math.cos(t)))
+            arc = lambda e: [(V((s, 0, 0)) * math.sin(a) + d * math.cos(a) * math.cos(e / math.cos(a) * .9 if math.cos(a) > .3 else 0) + w * (e if math.cos(a) > .3 else e * math.cos(a) / .3)).normalized() * R for a in A]
+            _ridge_strip(k, arc(0), 'lan_brass', half_w=.075, h=.034)
+            for e in (-1, 1): _ridge_strip(k, arc(e * .15)[1:-2], 'amber', half_w=.04, h=.02)
+        _dome_rivet(k, V((s * R, 0, 0)), V((s, 0, 0)), 'lan_brass', r=.20, h=.05, n=8)
+
+
+SETS.update(bull=build_bull, lantern=build_lantern)
+
+
 def build(name):
     if name not in SETS:
         return

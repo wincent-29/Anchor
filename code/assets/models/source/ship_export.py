@@ -7,7 +7,7 @@
 import sys, os, ast, json, shutil, subprocess
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__)); MODELS = os.path.normpath(f'{HERE}/..'); BLENDER = os.environ.get('BLENDER', r'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe')
-SETS = ('ironbound', 'navalbrass', 'gilded', 'marlin', 'turtle', 'ram', 'shark', 'eagle', 'lion'); WORK = sys.argv[1].replace('\\', '/'); N = sys.argv[2]; ARGS = sys.argv[3:]; ONLY = [a for a in ARGS if a != 'LAXHOLD']; ID = {'3': 'Tradewind', '4': 'Sovereign'}.get(N, f'Ship{N}'); W = {'3': 'T', '4': 'V', '34': '', '5': 'F', '6': 'G', '7': 'H'}[N]
+SETS = ('ironbound', 'navalbrass', 'gilded', 'marlin', 'turtle', 'ram', 'shark', 'eagle', 'lion', 'bull', 'lantern'); WORK = sys.argv[1].replace('\\', '/'); N = sys.argv[2]; ARGS = sys.argv[3:]; ONLY = [a for a in ARGS if a != 'LAXHOLD']; ID = {'3': 'Tradewind', '4': 'Sovereign'}.get(N, f'Ship{N}'); W = {'3': 'T', '4': 'V', '34': '', '5': 'F', '6': 'G', '7': 'H'}[N]
 bad = [a for a in ONLY if a not in SETS + ('KIT', 'LUAU')]
 if bad: sys.exit(f'Argumen tidak dikenal: {bad}')
 def run(script, *args):   # Blender tetap berakhir kode 0 saat skripnya gagal, jadi lognya diperiksa

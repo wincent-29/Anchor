@@ -50,6 +50,16 @@ HEX.update(lion_maroon='7A2F2C', lion_maroon_dark='4C2120', lion_gold='A67F40', 
 GAME.update(lion_maroon='64251F', lion_maroon_dark='401C15', lion_gold='88632D', lion_gold_dark='664821', lion_mane='4C321F', lion_ivory='B5A27A')
 KIND.update(lion_gold='satin_metal', lion_gold_dark='satin_metal', lion_iron='iron', lion_ember='flat')
 BANDS['lion'] = ['lion_maroon', 'lion_maroon_dark', 'lion_gold', 'lion_gold_dark', 'lion_mane', 'lion_ivory', 'lion_iron', 'lion_ember']
+# Ember Bull: kayu & besi arang hangat, tanduk gading tua, perunggu kusam, merah bara padam. Bagian menyala bukan tekstur (mesh Glow, ship_sets_kit.py)
+HEX.update(bull_char='3B3431', bull_dark='262221', bull_gun='37312E', bull_iron='5A5049', bull_horn='CDBD9B', bull_red='64261C', bull_bronze='84633A')
+GAME.update(bull_char='3A312A', bull_dark='27201B', bull_gun='352D27', bull_iron='574B3F', bull_horn='B7A27A', bull_red='5A2117', bull_bronze='7C5C33')
+KIND.update(bull_gun='iron', bull_iron='iron', bull_dark='iron', bull_bronze='satin_metal')
+BANDS['bull'] = ['bull_char', 'bull_dark', 'bull_gun', 'bull_iron', 'bull_horn', 'bull_red', 'bull_bronze', 'rope']
+# Lantern Maiden: biru malam kusam, kuningan tua sikat, jubah biru abu, kayu ukir pucat (wajah), rambut cokelat kemerahan, gading
+HEX.update(lan_navy='2F4059', lan_deep='1F2A3A', lan_brass='9A7539', lan_robe='4F6A80', lan_ivory='CDBE9A', lan_skin='BE9A78', lan_hair='6B3A22', lan_line='37231A')
+GAME.update(lan_navy='35424F', lan_deep='232A32', lan_brass='8E6930', lan_robe='566A74', lan_ivory='B9A77F', lan_skin='AE8A64', lan_hair='5E331D')
+KIND.update(lan_brass='satin_metal', lan_line='flat')
+BANDS['lantern'] = ['lan_navy', 'lan_deep', 'lan_brass', 'lan_robe', 'lan_ivory', 'lan_skin', 'lan_hair', 'lan_line']
 if __name__ == '__main__':
     from PIL import Image
     name, OUT = sys.argv[1:3]; N = 1024; R = N // 8; rng = np.random.default_rng(11)

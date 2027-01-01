@@ -47,8 +47,8 @@ else: at = dict(Helm=(0, ROOF, HELM), Sail=(0, DECK, MAST[0]), Guns=[(s * CANNON
 if BARE:
     build_cannon(); iron_look(); guns = [o for o in bpy.data.objects if o.name.startswith('Cannon')]; helm = [base[n] for n in base if n.startswith('Helm')]; sail = [base[n] for n in base if n.startswith(('Sail', 'SideSail'))]
 else:
-    kit = load(f'ShipSet_{NAME}', ['CannonBarrel_Paint', 'CannonBase_Paint', 'HelmBase_Paint', 'HelmWheel_Paint'] + ['Figurehead_Paint', f'Scroll{SHIP}_Paint'] + ([] if LD else ['SailS_Flag', 'SailS_Paint'] if S_ else ['SailW_Flag', 'SailW_Paint', 'JibW_Jib', 'JibW_Paint']))
-    if LD: kit.update({n: o for n, o in load(f'SetLD_{NAME}_{SHIP}', [f'Sail{SHIP}_Flag', f'Sail{SHIP}_Paint', f'Sail{SHIP}_Jib', f'Scroll{SHIP}_Paint'], OUT).items()})
+    kit = load(f'ShipSet_{NAME}', ['CannonBarrel_Paint', 'CannonBase_Paint', 'HelmBase_Paint', 'HelmWheel_Paint', 'CannonBarrel_Glow', 'CannonBase_Glow', 'HelmBase_Glow', 'HelmWheel_Glow', 'Figurehead_Glow'] + ([] if LD else [f'Sail{SHIP}_Glow']) + ['Figurehead_Paint', f'Scroll{SHIP}_Paint'] + ([] if LD else ['SailS_Flag', 'SailS_Paint'] if S_ else ['SailW_Flag', 'SailW_Paint', 'JibW_Jib', 'JibW_Paint']))
+    if LD: kit.update({n: o for n, o in load(f'SetLD_{NAME}_{SHIP}', [f'Sail{SHIP}_Glow', f'Sail{SHIP}_Flag', f'Sail{SHIP}_Paint', f'Sail{SHIP}_Jib', f'Scroll{SHIP}_Paint'], OUT).items()})
     guns = [kit[n] for n in kit if n.startswith('Cannon')]; helm = [kit[n] for n in kit if n.startswith('Helm')]; sail = [kit[n] for n in kit if n.startswith(('Sail', 'Jib'))]
 for o in helm: put(o, at['Helm'])
 if not BARE:
@@ -291,18 +291,62 @@ def feathers(col, tip, cover, step, out=.10, z0=None):
 def eagle():   # buritan dibiarkan pita polos: motifnya tertutup daun kemudi
     feathers('eagle_soot', 'eagle_brass', 'eagle_char', 1.6 if S_ else 1.9 * KS, z0=-19.4 if S_ else BOW + (2.0 if SHIP == 'F' else 1.7)); mould(lambda z: WALE(z) + .42, 'eagle_brass', ZB, ZE, .22); bolts('eagle_brass', lambda z: WALE(z) - .02, 4.8)
     stem(YT - 2.6, YT - 3.2, 'eagle_brass'); balcony('eagle_brass'); nameplate('eagle_brass', .2)
+def embers(stern=False):
+    """Retakan bara bersambung di sepanjang pita, bercabang, tepinya hangus; menonjol tipis di atas papan."""
+    bump = planks(); z0, z1 = ZB + 1.2, ZE - .2; n = round((z1 - z0) / (6.2 if S_ else 6.8 * KS)); w = (z1 - z0) / n; kw = 1 if S_ else KS ** .6
+    def skin_(z, y, s): return side(z, y, s, (.12 if SHIP in 'GH' else .03) + max(0, *(min(CAP, bump(z + e, y + g, s)) for e in (-.2, 0, .2) for g in (-.15, 0, .15))))
+    for s in sides:
+        for i in range(n):
+            a = z0 + i * w; lo, hi = STRIPE(a + w / 2); H = hi - lo
+            def at(u, v, a=a, s=s):
+                z = max(ZB + .3, min(ZE, a + u)); lo, hi = STRIPE(z); y = max(lo - .1, min(hi + .25, (lo + hi) / 2 + v)); return (skin_(z, y, s), normal(z, y, s)) if free(z, s) else None
+            cracks(k, at, fissure((240 if SHIP == 'H' else 200) + i * 2 + (s > 0), w * 1.02, H * .30, .115 * kw, 8, 4), h=.09, lip='bull_dark', seg=.45)
+    if stern:
+        lo, hi = STRIPE(ZT)
+        for s in sides: x = abs(side(ZT, lo, 1).x) - .5; cracks(k, lambda u, v, s=s: (aft(s * (.8 + u), max(lo, min(hi + .2, (lo + hi) / 2 + v)), .10), V((0, 0, 1))), fissure(300 + s, x - .8, (hi - lo) * .28, .10, 5, 3), h=.09, lip='bull_dark', seg=.4)
+def bull():
+    embers(stern=S_); mould(lambda z: WALE(z) + .42, 'bull_iron', ZB, ZE, .24); bolts('bull_bronze', lambda z: WALE(z) - .02, 4.8)
+    stem(YT - 2.6, YT - 3.2, 'bull_iron'); balcony('bull_iron'); nameplate('bull_iron', .2)
+def windows(step, stern=False):
+    """Deret jendela lancip berkaca menyala di pita: bingkai kuningan tebal, kaca masuk ke dalam, satu palang tegak."""
+    bump = planks(); z0, z1 = ZB + (3.4 if S_ else 1.3), ZE - .1; n = round((z1 - z0) / step); w = (z1 - z0) / n; b = band('lan_brass'); g = band('amber')
+    O = [(-1, 0), (1, 0), (1, .56), (.80, .76), (.45, .91), (0, 1), (-.45, .91), (-.80, .76), (-1, .56)]
+    def one(at, a, lo, hi, d):   # at(a, y, out) -> titik
+        H = (hi - lo) * .80; y0 = lo + (hi - lo) * .10; r = H * .36; t = min(.16, H * .13); P = lambda x, y, o: at(a + x, y0 + y, o)
+        A = [(x * r, y * H) for x, y in O]; I = [(x * (r - t), t + y * (H - 2.3 * t)) for x, y in O]; c = P(0, H / 2, .15)
+        for i in range(len(O)):
+            j = (i + 1) % len(O); q = lambda R, i, o: P(*R[i], o); m = (q(A, i, .15) + q(A, j, .15)) / 2
+            k.facet([q(A, i, .26), q(A, j, .26), q(I, j, .30), q(I, i, .30)], b, d); k.facet([q(A, i, -.15), q(A, j, -.15), q(A, j, .26), q(A, i, .26)], b, m - c); k.facet([q(I, i, .13), q(I, j, .13), q(I, j, .30), q(I, i, .30)], b, c - m)
+            k.facet([q(I, i, .14), q(I, j, .14), P(0, H * .48, .14)], g, d)
+        k.beam(P(0, t, .17), P(0, H - 1.4 * t, .17), .24, .45 * t, b, P_, w=d, ch=.01)
+    for s in sides:
+        for i in range(n):
+            a = z0 + (i + .5) * w; lo, hi = STRIPE(a)
+            if not all(free(a + e, s) for e in (-.7, .7)): continue
+            B = max(0, *(min(CAP, bump(a + e, lo + (hi - lo) * h, s)) for e in (-.5, -.25, 0, .25, .5) for h in (.1, .3, .5, .7, .9)))   # satu angka per jendela supaya kacanya rata
+            one(lambda z, y, o, s=s: side(z, y, s, o if o < 0 else o + B), a, lo, hi, normal(a, (lo + hi) / 2, s))
+            e = a + w / 2; l, h = STRIPE(e)
+            if i < n - 1 and free(e, s): y = (l + h) / 2; rivet(side(e, y, s, max(0, min(CAP, bump(e, y, s))) + .03), normal(e, y, s), 'lan_brass', .17, .13)
+    if stern:
+        lo, hi = STRIPE(ZT); x = abs(side(ZT, lo, 1).x) - .5
+        for s in sides:
+            for i in range(2): one(lambda a, y, o: aft(a, y, o + .05), s * (1.1 + (x - 1.1) * (i + .5) / 2), lo, hi, V((0, 0, 1)))
+P_ = P
+def lantern():
+    windows(2.5 if S_ else 2.9 * KS, stern=S_); mould(lambda z: WALE(z) + .42, 'lan_brass', ZB, ZE, .22, skip=1 if SHIP in 'GH' else 2); mould(lambda z: STRIPE(z)[0] + (LOW[1] if SHIP in 'GH' else -.02), 'lan_brass', ZB, ZE, .15, .2 if S_ else .3, .03 if S_ else LOW[0] if SHIP in 'GH' else .14, skip=2); bolts('lan_brass', lambda z: WALE(z) - .02, 4.8)
+    stem(YT - 2.6, YT - 3.2, 'lan_brass'); balcony('lan_brass'); nameplate('lan_brass', .2)
 if not BARE:
     globals()[NAME](); k.done(); print('LIVERY tris', tris('Livery'))
     for o in [o for o in bpy.data.objects if o.name.startswith('Livery')]: r, _ = checks(('Livery',), stop=False); print('ZFIGHT', len(r)); break
     if BIG:   # ornamen terhadap lambung kit: tidak boleh sebidang dengan papan, siku, kusen, atau tepi balkon
-        import zfight as Z_; bpy.context.view_layer.update(); liv = next(o for o in bpy.data.objects if o.name.startswith('Livery')); q = [x for x in Z_.zfind([liv] + hull) if ('Livery' in x[0]) != ('Livery' in x[1])]
+        import zfight as Z_; bpy.context.view_layer.update(); liv = [o for o in bpy.data.objects if o.name.startswith('Livery')]; q = [x for x in Z_.zfind(liv + hull) if ('Livery' in x[0]) != ('Livery' in x[1])]
         print('ZHULL', len(q), *[f'| {x[2]:.3f} luas {x[3]:.2f} di ({x[4].x:.1f}, {x[4].z:.1f}, {-x[4].y:.1f}) arah ({x[5].x:.1f}, {x[5].z:.1f}, {-x[5].y:.1f})' for x in sorted(q, key=lambda x: -x[3])[:8]])
 
 if 'EXPORT' in A:   # satu .glb per Livery per kapal: LiveryHull (lambung dicat, pengganti Hull_Wood) + LiveryTrim (ornamen). Perakit: generators/ShipLivery.luau
     if r or SHIP in 'GH' and q: sys.exit('GAGAL: masih ada permukaan bertumpuk')
-    keep = [next(o for o in hull if o.data.materials[0] == m)] + [o for o in bpy.data.objects if o.name.startswith('Livery')]
+    keep = [next(o for o in hull if o.data.materials[0] == m)] + [bpy.data.objects[n] for n in ('Livery_Paint', 'Livery_Glow') if n in bpy.data.objects]
     for o in [o for o in bpy.data.objects if o not in keep]: bpy.data.objects.remove(o)
-    for o, n in zip(keep, ('LiveryHull', 'LiveryTrim')): o.name = o.data.name = n
+    for o, n in zip(keep, ('LiveryHull', 'LiveryTrim', 'LiveryGlow')): o.name = o.data.name = n
     bpy.context.view_layer.update(); bpy.ops.outliner.orphans_purge(do_recursive=True); export(f'Livery_{NAME}_' + SHIP_ID); sys.exit()
 VIEW = dict(S=dict(hero=((44, 13, -46), (0, 12, -2.5), 50, (1200, 1000)), aft=((31, 13, 44), (0, 7.5, 3), 36, (1200, 1000)), bow=((21, 8, -33), (2, 3.6, -14), 42, (1200, 800)), stern=((9, 7.5, 37), (0, 3.4, 16), 48, (1200, 800)), side=((62, 6, -2.5), (0, 3.2, -2.5), 52, (1600, 520))),
             W=dict(hero=((56, 16, -66), (0, 19, -9), 48, (1200, 1000)), aft=((42, 17, 56), (0, 12, -1), 38, (1200, 1000)), bow=((27, 9, -47), (3, 4.2, -17), 44, (1200, 800)), stern=((13, 10, 52), (0, 5.4, 19), 44, (1200, 800)), side=((80, 7, -3), (0, 5, -3), 50, (1600, 620)))).get(SHIP)

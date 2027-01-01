@@ -24,6 +24,10 @@ SETS = dict(
 SETS['lion'] = [('86593C', .75, 0), ('35261B', .45, 1), ('63291D', .10, 1), (DECK, .75, 0), ('BBA377', .45, 1), ('3F2C1D', .75, 0), ('38271A', .75, 0), ('2F2923', .65, 0)]
 # Sea Eagle = punggung hitam arang hangat (papan tetap terbaca), pita gading tua, lambung bawah cokelat sangat gelap
 SETS['eagle'] = [('86593C', .75, 0), ('2A1C13', .50, 1), ('352C24', .50, 1), (DECK, .75, 0), ('BDA97E', .45, 1), ('3A291C', .75, 0), ('33251A', .75, 0), ('2D2722', .65, 0)]
+# Ember Bull = punggung arang hangat, pita merah hangus (retakan bara), lambung bawah nyaris hitam
+SETS['bull'] = [('86593C', .75, 0), ('231C18', .50, 1), ('3C332D', .45, 1), (DECK, .75, 0), ('4A1F17', .40, 1), ('33251A', .75, 0), ('2C2018', .75, 0), ('2A2420', .65, 0)]
+# Lantern Maiden = punggung biru malam kusam, pita navy gelap (jendela kuning), lambung bawah cokelat sangat gelap
+SETS['lantern'] = [('86593C', .75, 0), ('2B221C', .50, 1), ('3B4752', .45, 1), (DECK, .75, 0), ('252C34', .40, 1), ('3E2C1E', .75, 0), ('36271A', .75, 0), ('2D2722', .65, 0)]
 src = np.asarray(Image.open(f'{SRC}/ShipWood_Color.png').convert('RGB'), float); N = src.shape[1]; H = src.shape[0] // 8; rng = np.random.default_rng(5)
 def noise(sx, sy):
     f = np.fft.fft2(rng.standard_normal((H, N))); y = np.fft.fftfreq(H)[:, None]; x = np.fft.fftfreq(N)[None]

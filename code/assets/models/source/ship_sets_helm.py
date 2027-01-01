@@ -242,6 +242,44 @@ def wheel_lion(k):
         for i in range(n): t = 2 * math.pi * (i + .25) / n; L = (r1 - r0) * (1 if i % 2 else .86); surai(k, [at(r0, t, z), at(r0 + L * .45, t + .05, z + .05), at(r0 + L * .8, t + .10, z + .03), at(r0 + L, t + .04, z)], (0, 0, 1), [.12, .14, .085], [.10, .11, .07], 'lion_mane', groove=False, base=1.)
     lion_mask(k, HUB + V((0, .0, .32)), .92)
 BASES['lion'] = base_lion; WHEELS['lion'] = wheel_lion
+# ---------- EMBER BULL: pelek arang retak membara berban besi, inti bara di balik cakar besi, sepasang tanduk
+def base_bull():
+    k = post('bull_dark', 'bull_iron'); b = band('bull_iron')
+    for s in (-1, 1):
+        for y, h in ((.62, .36), (2.40, .18)): k.box((s * .55, y, .1), (0, 1, 0), (0, 0, 1), h, 1.12, .57, b, P, ch=.05)
+        cracks(k, lambda u, v, s=s: (V((s * (.55 + .175), 1.0 + u, .1 + v)), V((s, 0, 0))), fissure(51 if s > 0 else 52, 1.2, .24, .05, 5, 2), h=.05)
+    return k
+def wheel_bull(k):
+    from ship_sets_figurehead import loft
+    rim(k, 1.22, 1.61, .34, 'bull_char'); rim(k, 1.58, 1.79, .48, 'bull_iron', ch=.04); spokes(k, 1.4, 'bull_dark', .22); grips(k, 1.7, 1.94, 'bull_iron', .32); grips(k, 1.9, 2.30, 'bull_char', .27)
+    for i in range(4):
+        for z in (1, -1): cracks(k, lambda u, v, t=math.pi * i / 2 + .12, z=z: (at(1.415 + max(-.155, min(.135, v)), t + u / 1.415, z * .17), V((0, 0, z))), fissure(60 + i, 1.85, .145, .048, 8, 3), h=.05, lip='bull_dark', seg=.18)
+    around(16, lambda t: _helm_rivet(k, at(1.685, t, .24), 'bull_bronze', r=.045, h=.035), ROT / 2)
+    spin(k, [(0, -.95), (.16, -.95), (.16, -.29), (.46, -.29), (.52, -.22), (.52, .16), (.44, .22)], 'bull_iron', 12); spin(k, [(.44, .22), (.42, .15), (.36, .27), (.22, .38), (0, .43)], 'ember', 12)
+    around(4, lambda t: loft(k, [at(.50, t, .12), at(.46, t, .32), at(.30, t, .46), at(.07, t, .52)], [(.085, .07), (.08, .07), (.07, .06), (.03, .04)], 'bull_iron', 6, up=(0, 0, 1)), math.pi / 4)   # cakar besi menahan inti bara
+    for s in (-1, 1):
+        q = lambda x, y, z=0.: HUB + V((s * x, y, z)); loft(k, [q(1.06, 1.08), q(1.50, 1.36)], [(.33, .30), (.34, .31)], 'bull_iron', 8, up=(0, 0, 1))
+        loft(k, [q(1.38, 1.28), q(1.86, 1.50), q(2.24, 1.86, .03), q(2.38, 2.32, .08)], [(.29, .29), (.275, .275), (.225, .225), (.155, .155)], 'bull_horn', 9, up=(0, 0, 1)); loft(k, [q(2.378, 2.29, .08), q(2.33, 2.60, .12), q(2.18, 2.90, .18)], [(.148, .148), (.09, .09), (.012, .012)], 'ember', 8, up=(0, 0, 1))
+BASES['bull'] = base_bull; WHEELS['bull'] = wheel_bull
+
+# ---------- LANTERN MAIDEN: kemudi kaca patri; delapan kaca menyala di antara jari-jari kuningan, pusat segi enam
+def base_lantern():
+    k = post('lan_deep', 'lan_brass'); b = band('lan_brass')
+    for s in (-1, 1):
+        for y, h in ((.60, .30), (2.42, .16)): k.box((s * .55, y, .1), (0, 1, 0), (0, 0, 1), h, 1.12, .57, b, P, ch=.05)
+    return k
+def wheel_lantern(k):
+    rim(k, 1.30, 1.62, .32, 'lan_navy'); rim(k, 1.58, 1.77, .44, 'lan_brass', ch=.04); rim(k, 1.15, 1.34, .42, 'lan_brass', ch=.04)
+    spokes(k, 1.2, 'lan_brass', .15); spokes(k, 1.4, 'lan_brass', .10)
+    def pane(t):   # kaca patri: bilah utama berlis silang
+        a0, a1 = .22, .27; blade(k, [at(.66, t - a0), at(.66, t + a0), at(1.17, t + a1), at(1.17, t), at(1.17, t - a1)], 'amber', .12, .06, .05); k.beam(at(.60, t), at(1.2, t), .34, .05, band('lan_brass'), P, w=(0, 0, 1), ch=.01)
+    around(8, pane, 0)
+    hexa = lambda prof, c: spin(k, prof, c, 6)
+    spin(k, [(0, -.95), (.16, -.95), (.16, -.29)], 'lan_brass'); hexa([(.16, -.29), (.58, -.29), (.66, -.22), (.66, .20), (.60, .27), (.50, .27)], 'lan_brass'); hexa([(.50, .27), (.48, .20), (.36, .32), (0, .36)], 'amber')
+    around(6, lambda t: k.beam(at(.10, t, .36), at(.53, t, .25), .055, .07, band('lan_brass'), P, w=(0, 0, 1), ch=.01)); spin(k, [(.13, .30), (.13, .40), (.08, .46), (0, .46)], 'lan_brass', 8)
+    grips(k, 1.7, 1.90, 'lan_brass', .30); grips(k, 1.86, 2.20, 'lan_navy', .25); grips(k, 2.18, 2.32, 'lan_brass', .27)
+    around(16, lambda t: _helm_rivet(k, at(1.46, t, .16), 'lan_brass', r=.045, h=.035), ROT / 2)
+BASES['lantern'] = base_lantern; WHEELS['lantern'] = wheel_lantern
 def build(name):
     BASES[name]().done(); k = SK('HelmWheel', 4); WHEELS[name](k); k.done()
 def clearance():   # roda diputar tiap 15 derajat: jarak ke lantai & potongan dengan alas (poros di dalam bantalan tidak dihitung)

@@ -12,9 +12,18 @@ def _mat(tex):
     return mat(tex, 0)
 MATS['Paint'] = _mat(f'Set_{SET}'); MATS['Flag'] = _mat(f'Flag_{SET}')
 if os.path.exists(f'{TX_SET}/Jib_{SET}_Color.png'): MATS['Jib'] = _mat(f'Jib_{SET}')
-def band(c): return BANDS[SET].index(c)
+# Bagian menyala (Tingkat III ke atas): nama warna GLOW[set] di fungsi mana pun -> mesh terpisah "<Bagian>_Glow" tanpa tekstur; di game jadi Neon (Config.ShipAura).
+GLOW = dict(bull=('ember', (1, .17, .02)), lantern=('amber', (1, .50, .12))); GB = 8
+def _glow(c):
+    m = bpy.data.materials.new(f'Glow_{SET}'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = b.inputs['Emission Color'].default_value = (*c, 1); b.inputs['Emission Strength'].default_value = 1.1; return m
+if SET in GLOW: MATS['Glow'] = _glow(GLOW[SET][1])
+def band(c): return GB if SET in GLOW and c == GLOW[SET][0] else BANDS[SET].index(c)
 class SK(K):   # K dengan uv untuk 'Paint' (8 baris, 16 stud) + muka bersegi. Semua fungsi K (box, beam, lathe, face) & turned/slab/sweep bisa dipakai dengan g='Paint' dan band=band('blue')
+    def face(s, g, pts, uv, out=None, smooth=False):
+        if uv[0] is None: g, uv = 'Glow', [(0, 0)] * len(pts)
+        super().face(g, pts, uv, out, smooth)
     def uv(s, g, u, v, b):
+        if g == 'Paint' and b == GB: return None
         if g == 'Paint': return (u / 16, 1 - (b + min(max(v, .02), .98)) / 8)
         return super().uv(g, u, v, b)
     def facet(s, pts, b, out=None, smooth=False):   # poligon bebas: proyeksi datar, tetap di tengah baris (tanpa garis tepi)
@@ -93,6 +102,46 @@ def plume(k, P, O, w, col, tip=None, h=.09, e=.06, roll=0., cut=.76, lag=.45, up
         c = b1 if i >= 3 else b0; last = i == len(R) - 2
         for j, d in ((0, o + s * .4), (1, o - s * .4), (2, -s), (3, -o), (4, s)): z = (j + 1) % 5; Q = [A[j], A[z], B[z]] + ([] if last and j not in (2, 4) else [B[j]]); k.facet(Q, c, d)
     p, o, s, A = R[0]; k.facet(A, b0, P[0] - P[1])
+# ---------- retakan membara & lentera (Tingkat III)
+def fissure(seed, L, amp, w, n=8, branch=3):   # satu retakan di bidang (u, v), u 0..L: berkelok tak beraturan, menebal-menipis, bercabang miring ke depan. Hasil [(titik, lebar)]
+    import random; r = random.Random(seed); S = []; u = [0]; n = round(n * 1.5); ph = r.uniform(0, 6.3); fr = r.uniform(.55, .8)
+    for i in range(n): u.append(u[-1] + r.uniform(.45, 1.55))
+    P = [(q / u[-1] * L, amp * max(-1, min(1, .75 * math.sin(ph + i * fr) + r.uniform(-.48, .48)))) for i, q in enumerate(u)]
+    S.append((P, [w * (math.sin(math.pi * (.05 + .90 * i / n)) ** .8) * r.choice((.55, .8, 1.0, 1.45)) for i in range(n + 1)]))
+    for i in sorted(r.sample(range(1, n - 1), min(branch, n - 2))):
+        x, y = P[i]; d = 1 if y > P[i + 1][1] else -1; g = r.choice((-1, 1, 1)); l = amp * r.uniform(1.1, 1.9); a = math.radians(r.uniform(38, 62)); Q = [(x, y)]; W = [S[0][1][i] * .85]
+        for j in range(3): b = a + math.radians(r.uniform(-32, 32)); Q.append((Q[-1][0] + g * math.cos(b) * l / 3, Q[-1][1] + d * math.sin(b) * l / 3)); W.append(w * (.6, .42, 0)[j])
+        S.append((Q, W))
+    return S
+def vein(k, at, strand, col, h=.05, lip=None, seg=.25):   # pahat satu garis retakan di permukaan at(u, v) -> (titik, normal): punggung segitiga; lip = warna tepi hangus
+    (Q, W) = strand; P = []
+    for (a, b), (v, w) in zip(zip(Q, Q[1:]), zip(W, W[1:])):
+        m = max(1, int(math.dist(a, b) / seg + .7)); P += [((a[0] + (b[0] - a[0]) * i / m, a[1] + (b[1] - a[1]) * i / m), v + (w - v) * i / m) for i in range(m)]
+    P.append((Q[-1], W[-1])); H = [(at(*q), w) for q, w in P]; H = [(V(p[0]), V(p[1]).normalized(), w) for p, w in H if p and p[0] is not None]
+    if len(H) < 2: return
+    top = max(w for *_, w in H)
+    for c, g, z in ([(lip, 2.1, .45)] if lip else []) + [(col, 1., 1.)]:
+        R = []
+        for i, (p, n, w) in enumerate(H):
+            t = H[min(i + 1, len(H) - 1)][0] - H[max(i - 1, 0)][0]; s = t.cross(n)
+            if s.length < 1e-6: s = V((0, 1, 0)).cross(n)
+            s.normalize(); w = max(w, .012) * g; R.append((p - s * w - n * .03, p + n * h * z * (.35 + .65 * w / (top * g)), p + s * w - n * .03, s, n))
+        for a, b in zip(R, R[1:]):
+            for i in (0, 1): k.facet([a[i], a[i + 1], b[i + 1]], band(c), a[4] + a[3] * (2 * i - 1)); k.facet([a[i], b[i + 1], b[i]], band(c), a[4] + a[3] * (2 * i - 1))
+def cracks(k, at, strands, col='ember', h=.05, lip=None, seg=.25):
+    for s in strands: vein(k, at, s, col, h, lip, seg)
+def hoop(k, c, r, t, u, w, col, n=12, a0=0., a1=360.):   # cincin berpenampang belah ketupat di bidang (u, w), setengah tebal t
+    c, u, w = V(c), V(u).normalized(), V(w).normalized(); x = u.cross(w).normalized(); full = a1 - a0 >= 360; R = []
+    for i in range(n if full else n + 1): a = math.radians(a0 + (a1 - a0) * i / n); e = u * math.cos(a) + w * math.sin(a); p = c + e * r; R.append((p, [p + e * t, p + x * t, p - e * t, p - x * t]))
+    for i in range(n):
+        (p, A), (q, B) = R[i], R[(i + 1) % len(R)]
+        for j in range(4): z = (j + 1) % 4; Q = [A[j], A[z], B[z], B[j]]; k.facet(Q, band(col), sum(Q, V((0, 0, 0))) / 4 - (p + q) / 2)
+    if not full: k.facet(R[0][1], band(col), R[0][0] - R[1][0]); k.facet(R[-1][1], band(col), R[-1][0] - R[-2][0])
+def lamp(k, c, s, metal, glass, n=6, ring=True):   # lentera segi n: c = tengah kaca, s = tinggi kaca. Gantungan di c + 1.22 s
+    c = V(c); L = lambda prof, col: k.lathe(c, [(r * s, y * s) for r, y in prof], n, band(col), 'Paint', False)
+    L([(.33, -.5), (.38, -.1), (.33, .5)], glass); L([(0, -.74), (.22, -.74), (.30, -.66), (.50, -.60), (.50, -.48), (0, -.48)], metal); L([(0, .48), (.52, .48), (.54, .55), (.30, .78), (.17, .84), (.17, .95), (.08, 1.02), (0, 1.02)], metal)
+    for i in range(n): a = 2 * math.pi * i / n; e = V((math.cos(a), 0, math.sin(a))) * .435 * s; k.beam(c + e + V((0, -.5 * s, 0)), c + e + V((0, .5 * s, 0)), .09 * s, .09 * s, band(metal), 'Paint', w=e, ch=.015 * s)
+    if ring: hoop(k, c + V((0, 1.12 * s, 0)), .15 * s, .035 * s, (1, 0, 0), (0, 1, 0), metal, 8)
 def tris(prefix=''): return sum(len(o.data.polygons) for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith(prefix))
 # ---------- pratinjau: enam sudut yang SAMA dengan lembar sketsa + gambar utama. Hasil <SCR>/<slot>_{main,q1,q2,front,back,side,top}.png -> ship_sets_compare.py
 FWD = dict(sail=(0, 0, -1), cannon=(0, 0, -1), helm=(0, 0, 1), figurehead=(0, 0, -1))

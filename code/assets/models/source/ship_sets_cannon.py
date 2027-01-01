@@ -53,7 +53,7 @@ def barrel_(body, ring, muzzle, bore='black', glow=None, cascabel=None, smooth=F
     at = R(1.05), 1.05
     for d, w in RINGS:
         a, b = R(d) + .1, R(d + w) + .1; runs += [(body, [at, (R(d), d)]), (ring, [(R(d), d), (a - .03, d), (a, d + .03), (b, d + w - .03), (b - .03, d + w), (R(d + w), d + w)])]; at = R(d + w), d + w
-    runs += [(body, [at, (R(5.72), 5.72), (.70, 5.86), (.84, 6.17)]), (muzzle, [(.84, 6.17), (.90, 6.17), (.94, 6.21), (.94, 6.6), (.89, 6.65), (.64, 6.65), (.60, 6.6), (.60, 6.52)]), (bore, [(.60, 6.52), (.60, 5.3)]), (glow or bore, [(.60, 5.3), (0, 5.3)])]
+    runs += [(body, [at, (R(5.72), 5.72), (.70, 5.86), (.84, 6.17)]), (muzzle, [(.84, 6.17), (.90, 6.17), (.94, 6.21), (.94, 6.6), (.89, 6.65), (.64, 6.65), (.60, 6.6), (.60, 6.52)]), (bore, [(.60, 6.52), (.60, 6.0 if glow else 5.3)]), (glow or bore, [(.60, 6.0), (.46, 5.9), (0, 5.84)] if glow else [(.60, 5.3), (0, 5.3)])]   # dasar lubang menyala dibuat dangkal supaya terlihat dari samping
     for c, prof in runs: tube(k, prof, band(c), 28 if smooth else 20, smooth and c == body)
     for s in (-1, 1): disc(k, [(.36, 0), (.36, .82), (.32, .86), (0, .86)], 12, band(ring), s * .72, AXIS - .02, TZ, s)   # trunnion
     return k
@@ -233,6 +233,54 @@ def lion_barrel(k):   # kerah surai seperti dicor: dua baris ikal lebar menempel
         rr = radius(d + w * .5) + .1
         for i in range(8): a = 2 * math.pi * (i + .5) / 8; n = (math.cos(a), math.sin(a)); _rivet(k, (n[0] * rr, AXIS + n[1] * rr, REAR - d - w * .5), (*n, 0), 'lion_gold', r=.055, h=.042)
 SETS['lion'] = dict(carriage=('lion_gold_dark', 'lion_maroon', 'lion_gold_dark', 'lion_gold'), barrel=('lion_gold', 'lion_maroon', 'lion_maroon', 'lion_iron', None, None, True), base_extra=lion_base, barrel_extra=lion_barrel)
+def _tires(k, col):   # ban besi keempat roda
+    for s in (-1, 1):
+        for z, r in WHEELS: disc(k, [(r - .02, .10), (r + .11, .10), (r + .11, .32), (r - .02, .32)], 16, band(col), s * 1.6, r, z, s)
+def _ringrivets(k, col):
+    for d, w in RINGS:
+        rr = radius(d + w * .5) + .1
+        for i in range(8): a = 2 * math.pi * (i + .5) / 8; n = (math.cos(a), math.sin(a)); _rivet(k, (n[0] * rr, AXIS + n[1] * rr, REAR - d - w * .5), (*n, 0), col, r=.055, h=.042)
+def on_barrel(d0, a0):   # (u, v) stud -> kulit laras di jarak d0 dari belakang, sudut a0 (0 = atas)
+    def f(u, v): r = radius(d0 + u); a = math.radians(a0) + v / r; n = V((math.sin(a), math.cos(a), 0)); return V((n.x * r, AXIS + n.y * r, REAR - d0 - u)), n
+    return f
+def bull_base(k):   # retakan bara di pipi kereta, siku & ban besi, cincin perunggu di buritan pipi
+    _tires(k, 'bull_iron'); b = band('bull_iron')
+    for s in (-1, 1):
+        for z, y0, y1 in ((-1.62, .8, 1.98), (1.62, .8, 1.04)):
+            k.box((s * (PAN + .05), (y0 + y1) / 2, z), (0, 1, 0), (0, 0, 1), y1 - y0, .28, .16, b, G, ch=.03)
+            for y in ((y0 + .16, y1 - .16) if y1 > 1.5 else (.92,)): _rivet(k, (s * (PAN + .13), y, z), (s, 0, 0), 'bull_bronze', r=.06, h=.05)
+        at = lambda u, v, s=s: (V((s * PAN, 1.30 - .17 * u + v, -1.38 + u)), V((s, 0, 0)))
+        cracks(k, at, fissure(7 if s > 0 else 12, 2.72, .27, .062, 8, 4), h=.05, lip='bull_dark')
+def bull_barrel(k):   # retakan bara di ketiga ruas laras, sepasang tanduk tumbuh dari kerah besi di belakang mulut
+    from ship_sets_figurehead import loft
+    for i, a0 in enumerate((-95, -32, 30, 92)): cracks(k, on_barrel(2.82, a0), fissure(20 + i, 1.50, .24, .060, 6, 3), h=.05, lip='bull_dark')
+    for i, a0 in enumerate((-70, 0, 70)): cracks(k, on_barrel(1.54, a0), fissure(31 + i, .87, .20, .055, 4, 2), h=.05, lip='bull_dark')
+    for i, a0 in enumerate((-48, 48)): cracks(k, on_barrel(4.70, a0), fissure(41 + i, .92, .15, .045, 4, 2), h=.045, lip='bull_dark')
+    for s in (-1, 1):
+        q = lambda x, y, d: V((s * x, AXIS + y, REAR - d)); loft(k, [q(.46, .30, 5.28), q(.78, .48, 5.24)], [(.33, .33), (.31, .31)], 'bull_iron', 8, up=(0, 1, 0))
+        loft(k, [q(.66, .41, 5.26), q(1.02, .62, 5.24), q(1.28, .98, 5.38), q(1.30, 1.40, 5.72)], [(.255,) * 2, (.235,) * 2, (.19,) * 2, (.125,) * 2], 'bull_horn', 8, up=(0, 0, 1)); loft(k, [q(1.30, 1.38, 5.70), q(1.22, 1.62, 5.98), q(1.10, 1.78, 6.28)], [(.118,) * 2, (.07,) * 2, (.012,) * 2], 'ember', 8, up=(0, 0, 1))
+    _ringrivets(k, 'bull_bronze')
+SETS['bull'] = dict(carriage=('bull_dark', 'bull_char', 'bull_dark', 'bull_iron'), barrel=('bull_gun', 'bull_dark', 'bull_iron', 'bull_dark', 'ember', None, True), base_extra=bull_base, barrel_extra=bull_barrel)
+def lantern_base(k):   # lis kuningan di pipi, ban kuningan, dua lentera di lengan gantung belakang
+    _tires(k, 'lan_brass'); b = band('lan_brass')
+    for s in (-1, 1):
+        for z, y0, y1 in ((-1.62, .8, 1.98), (1.62, .8, 1.04)):
+            k.box((s * (PAN + .05), (y0 + y1) / 2, z), (0, 1, 0), (0, 0, 1), y1 - y0, .24, .16, b, G, ch=.03)
+            for y in ((y0 + .16, y1 - .16) if y1 > 1.5 else (.92,)): _rivet(k, (s * (PAN + .13), y, z), (s, 0, 0), 'lan_ivory', r=.055, h=.045)
+        x, z = s * 1.18, 1.52; k.beam((x, 1.06, z), (x, 2.60, z), .17, .17, b, G, w=(1, 0, 0), ch=.03); k.beam((x - s * .08, 2.52, z), (s * 2.14, 2.52, z), .14, .14, b, G, ch=.025); k.beam((x, 2.05, z), (s * 1.62, 2.50, z), .10, .10, b, G, ch=.02)
+        lamp(k, (s * 2.02, 1.62, z), .70, 'lan_brass', 'amber')
+def lantern_barrel(k):   # ruas tengah = rumah lentera: enam kaca menyala berbingkai kuningan menonjol
+    b = band('lan_brass'); gl = band('amber')
+    for d0, d1 in ((2.90, 4.26), (1.62, 2.34)):
+        for i in range(6):
+            a0 = 60 * i; h = 15.5
+            def p(d, a, o): r = radius(d) + o; t = math.radians(a0 + a); return V((math.sin(t) * r, AXIS + math.cos(t) * r, REAR - d))
+            O = [(d0, -h), (d0, h), (d1, h), (d1, -h)]; I = [(d0 + .12, -h + 7), (d0 + .12, h - 7), (d1 - .12, h - 7), (d1 - .12, -h + 7)]; c = p((d0 + d1) / 2, 0, 0); n = c - V((0, AXIS, c.z))
+            for j in range(4):
+                z = (j + 1) % 4; k.facet([p(*O[j], .17), p(*O[z], .17), p(*I[z], .20), p(*I[j], .20)], b, n); k.facet([p(*O[j], -.03), p(*O[z], -.03), p(*O[z], .17), p(*O[j], .17)], b, (p(*O[j], 0) + p(*O[z], 0)) / 2 - c); k.facet([p(*I[j], .13), p(*I[z], .13), p(*I[z], .20), p(*I[j], .20)], b, c - (p(*I[j], 0) + p(*I[z], 0)) / 2)
+            k.facet([p(*q, .13) for q in I], gl, n)
+    _ringrivets(k, 'lan_ivory')
+SETS['lantern'] = dict(carriage=('lan_deep', 'lan_navy', 'lan_deep', 'lan_brass'), barrel=('lan_navy', 'lan_brass', 'lan_brass', 'lan_deep', 'amber', None, True), base_extra=lantern_base, barrel_extra=lantern_barrel)
 def build(name):
     s = SETS[name]; k = carriage(*s['carriage']); s['base_extra'](k); k.done(); k = barrel_(*s['barrel']); s['barrel_extra'](k); k.done()
 def preview(name):

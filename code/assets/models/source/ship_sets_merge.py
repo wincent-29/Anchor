@@ -7,7 +7,7 @@ from common import *
 import shutil
 ONE = next(((w, s) for w, s in (('F', 'Ship5'), ('G', 'Ship6'), ('H', 'Ship7')) if w in A[4:]), None); FILE = f'{ONE[1]}Set_{NAME}' if ONE else f'LowerDeckSet_{NAME}'
 for w, ship in (ONE,) if ONE else (('T', 'Tradewind'), ('V', 'Sovereign')):
-    for f, names in ((f'SetLD_{NAME}_{w}', None), (f'Livery_{NAME}_{ship}', {'LiveryHull': f'Livery{w}_Hull', 'LiveryTrim': f'Livery{w}_Trim'})):
+    for f, names in ((f'SetLD_{NAME}_{w}', None), (f'Livery_{NAME}_{ship}', {'LiveryHull': f'Livery{w}_Hull', 'LiveryTrim': f'Livery{w}_Trim', 'LiveryGlow': f'Livery{w}_Glow'})):
         with bpy.data.libraries.load(f'{SRC}/{f}.blend') as (a, b): b.objects = [n for n in a.objects if names is None or n in names]
         for o in b.objects:
             if o.type != 'MESH': continue

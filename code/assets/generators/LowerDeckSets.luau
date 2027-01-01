@@ -2,8 +2,11 @@
 -- aset "LowerDeckSet_<set>" (Tradewind & Sovereign) dan / atau "Ship<n>Set_<set>" (Ship5 / Ship6 / Ship7) dimasukkan ke Workspace; yang ada saja yang dirakit. Bukan skrip game. Bentuk: source/ship_sets_merge.py.
 -- Menambah Model "<ShipId>" ke folder komponen yang sudah ada (ShipSet.luau & ShipLivery.luau). Kontrak: World/ShipParts.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
+
+local ShipAura = require(ReplicatedStorage.Shared.Config.ShipAuraConfig)
 
 -- <DATA> (ditulis source/lowerdeck_ship_luau.py, jangan diubah tangan)
 local CENTERS = {
@@ -127,6 +130,42 @@ local CENTERS = {
 		ScrollT_Paint = Vector3.new(0, -1.78, 1.979),
 		ScrollV_Paint = Vector3.new(0, -1.781, 1.978),
 	},
+	bull = {
+		LiveryT_Glow = Vector3.new(-0.087, 3.937, -3.443),
+		LiveryT_Hull = Vector3.new(0, 18.865, -9.58),
+		LiveryT_Trim = Vector3.new(-0.078, 5.344, -4.596),
+		LiveryV_Glow = Vector3.new(-0.123, 4.926, -4.427),
+		LiveryV_Hull = Vector3.new(0, 24.435, -11.311),
+		LiveryV_Trim = Vector3.new(-0.114, 6.403, -5.61),
+		SailT_Flag = Vector3.new(-0.021, 23.697, 7.206),
+		SailT_Glow = Vector3.new(0, 24.829, 7.304),
+		SailT_Jib = Vector3.new(-0.576, 22, -20.5),
+		SailT_Paint = Vector3.new(0, 25.798, -3.181),
+		SailV_Flag = Vector3.new(-0.021, 30.448, 8.636),
+		SailV_Glow = Vector3.new(0, 31.687, 8.736),
+		SailV_Jib = Vector3.new(-0.67, 27.9, 7.5),
+		SailV_Paint = Vector3.new(0, 31.778, 8.596),
+		ScrollT_Paint = Vector3.new(0, -1.78, 1.979),
+		ScrollV_Paint = Vector3.new(0, -1.781, 1.978),
+	},
+	lantern = {
+		LiveryT_Glow = Vector3.new(0, 3.959, -3.297),
+		LiveryT_Hull = Vector3.new(0, 18.865, -9.58),
+		LiveryT_Trim = Vector3.new(0, 5.37, -4.596),
+		LiveryV_Glow = Vector3.new(0, 4.95, -4.33),
+		LiveryV_Hull = Vector3.new(0, 24.435, -11.311),
+		LiveryV_Trim = Vector3.new(0, 6.438, -5.61),
+		SailT_Flag = Vector3.new(0, 23.56, 7.214),
+		SailT_Glow = Vector3.new(0, 24.282, 7.459),
+		SailT_Jib = Vector3.new(-0.576, 22, -20.5),
+		SailT_Paint = Vector3.new(0, 25.798, -3.181),
+		SailV_Flag = Vector3.new(0, 30.26, 8.645),
+		SailV_Glow = Vector3.new(0, 31.313, 8.916),
+		SailV_Jib = Vector3.new(-0.67, 27.9, 7.5),
+		SailV_Paint = Vector3.new(0, 31.777, 8.596),
+		ScrollT_Paint = Vector3.new(0, -1.78, 1.979),
+		ScrollV_Paint = Vector3.new(0, -1.781, 1.978),
+	},
 }
 -- </DATA>
 
@@ -197,6 +236,26 @@ local CENTERS5 = {
 		LiveryF_Hull = Vector3.new(0, 2.165, -9.682),
 		LiveryF_Trim = Vector3.new(0, 6.707, -10.836),
 		SailF_Flag = Vector3.new(0, 35.56, 21.813),
+		SailF_Jib = Vector3.new(-0.73, 29.7, 21.73),
+		SailF_Paint = Vector3.new(0, 35.922, 22.241),
+		ScrollF_Paint = Vector3.new(0, -1.783, 1.976),
+	},
+	bull = {
+		LiveryF_Glow = Vector3.new(-0.122, 5.278, -9.437),
+		LiveryF_Hull = Vector3.new(0, 2.165, -9.682),
+		LiveryF_Trim = Vector3.new(-0.127, 6.702, -10.835),
+		SailF_Flag = Vector3.new(-0.021, 35.747, 21.802),
+		SailF_Glow = Vector3.new(0, 37.081, 21.906),
+		SailF_Jib = Vector3.new(-0.73, 29.7, 21.73),
+		SailF_Paint = Vector3.new(0, 35.923, 22.241),
+		ScrollF_Paint = Vector3.new(0, -1.783, 1.976),
+	},
+	lantern = {
+		LiveryF_Glow = Vector3.new(0, 5.324, -9.331),
+		LiveryF_Hull = Vector3.new(0, 2.165, -9.682),
+		LiveryF_Trim = Vector3.new(0, 6.707, -10.836),
+		SailF_Flag = Vector3.new(0, 35.56, 21.813),
+		SailF_Glow = Vector3.new(0, 36.445, 22.102),
 		SailF_Jib = Vector3.new(-0.73, 29.7, 21.73),
 		SailF_Paint = Vector3.new(0, 35.922, 22.241),
 		ScrollF_Paint = Vector3.new(0, -1.783, 1.976),
@@ -275,6 +334,26 @@ local CENTERS6 = {
 		SailG_Paint = Vector3.new(0, 38.562, 24.203),
 		ScrollG_Paint = Vector3.new(0, -1.782, 1.976),
 	},
+	bull = {
+		LiveryG_Glow = Vector3.new(-0.155, 5.735, -11.083),
+		LiveryG_Hull = Vector3.new(0, 2.07, -11.363),
+		LiveryG_Trim = Vector3.new(-0.16, 7.232, -12.568),
+		SailG_Flag = Vector3.new(-0.021, 38.699, 22.203),
+		SailG_Glow = Vector3.new(0, 40.147, 22.309),
+		SailG_Jib = Vector3.new(-0.801, 32.15, 23.55),
+		SailG_Paint = Vector3.new(0, 38.562, 24.203),
+		ScrollG_Paint = Vector3.new(0, -1.782, 1.976),
+	},
+	lantern = {
+		LiveryG_Glow = Vector3.new(0, 5.799, -11.096),
+		LiveryG_Hull = Vector3.new(0, 2.07, -11.363),
+		LiveryG_Trim = Vector3.new(0, 7.275, -12.568),
+		SailG_Flag = Vector3.new(0, 38.51, 22.215),
+		SailG_Glow = Vector3.new(0, 39.416, 22.525),
+		SailG_Jib = Vector3.new(-0.801, 32.15, 23.55),
+		SailG_Paint = Vector3.new(0, 38.562, 24.203),
+		ScrollG_Paint = Vector3.new(0, -1.782, 1.976),
+	},
 }
 -- </DATA6>
 
@@ -349,11 +428,51 @@ local CENTERS7 = {
 		SailH_Paint = Vector3.new(0, 41.707, 28.092),
 		ScrollH_Paint = Vector3.new(0, -1.782, 1.977),
 	},
+	bull = {
+		LiveryH_Glow = Vector3.new(0.182, 6.073, -11.04),
+		LiveryH_Hull = Vector3.new(0, 3.768, -9.338),
+		LiveryH_Trim = Vector3.new(0.19, 8.211, -9.238),
+		SailH_Flag = Vector3.new(-0.021, 41.949, 30.067),
+		SailH_Glow = Vector3.new(0, 43.55, 30.18),
+		SailH_Jib = Vector3.new(-0.897, 34.9, 27.58),
+		SailH_Paint = Vector3.new(0, 41.708, 28.092),
+		ScrollH_Paint = Vector3.new(0, -1.782, 1.977),
+	},
+	lantern = {
+		LiveryH_Glow = Vector3.new(0, 6.603, -11.234),
+		LiveryH_Hull = Vector3.new(0, 3.768, -9.338),
+		LiveryH_Trim = Vector3.new(0, 8.182, -9.238),
+		SailH_Flag = Vector3.new(0, 41.76, 30.083),
+		SailH_Glow = Vector3.new(0, 42.609, 30.42),
+		SailH_Jib = Vector3.new(-0.897, 34.9, 27.58),
+		SailH_Paint = Vector3.new(0, 41.707, 28.092),
+		ScrollH_Paint = Vector3.new(0, -1.782, 1.977),
+	},
 }
 -- </DATA7>
 
 -- Asset = ID model LowerDeckSet; Ship<n>Asset = ID model Ship<n>Set (diisi sesudah diunggah). Figurehead: patungnya disalin dari kapal awal, sulurnya khusus kapal ini. Tint = sama dengan ShipLivery.luau.
 local SETS = {
+	bull = {
+		Asset = "82352947916346",
+		Ship5Asset = "114198214020072",
+		Ship6Asset = "99877314989716",
+		Ship7Asset = "76788291317828",
+		Sail = "EmberBullSail",
+		Livery = "EmberBullLivery",
+		Figurehead = "EmberBullFigurehead",
+		Aura = "Ember",
+	},
+	lantern = {
+		Asset = "122753401701267",
+		Ship5Asset = "139165803706866",
+		Ship6Asset = "135307714841279",
+		Ship7Asset = "133613845573413",
+		Sail = "LanternMaidenSail",
+		Livery = "LanternMaidenLivery",
+		Figurehead = "LanternMaidenFigurehead",
+		Aura = "Lantern",
+	},
 	ironbound = {
 		Asset = "83626113702569",
 		Ship5Asset = "139624890047940",
@@ -444,6 +563,17 @@ local KITS = {
 }
 local FLIP = CFrame.Angles(0, math.pi, 0) -- mesh hasil impor terputar 180 derajat
 
+-- Bagian menyala (<Bagian>_Glow, tanpa tekstur) -> Neon ber-Tag "ShipGlow". Warna, denyut, partikel, & lampunya: Config.ShipAura.
+local function setGlow(part: MeshPart, aura: string, slot: string, center: Vector3)
+	part.Material = Enum.Material.Neon
+	part.Color = ShipAura.Auras[aura].Color
+	part.CastShadow = false
+	part:SetAttribute("Aura", aura)
+	part:SetAttribute("Slot", slot)
+	part:SetAttribute("Center", center) -- pusat mesh relatif titik asal komponen
+	part:AddTag("ShipGlow")
+end
+
 local components = ServerStorage.Assets.ShipComponents
 
 -- Model berpivot di titik slot, menggantikan versi lamanya di folder komponen.
@@ -487,19 +617,36 @@ local function assemble(
 				surface.Color = info.Tint
 			end
 		end
+		if name:match("_Glow$") then
+			setGlow(part, info.Aura, if name:match("^Sail") then "Sail" else "Livery", source.Centers[set][name])
+		end
 		if name:match("_Flag$") or name:match("_Jib$") then
 			part.CastShadow = false -- kain tipis membayangi dirinya sendiri
 		end
 		return part
 	end
 	for key, shipId in source.Ships do
-		install(info.Sail, shipId, { mesh(`Sail{key}_Paint`), mesh(`Sail{key}_Flag`), mesh(`Sail{key}_Jib`) })
-		install(info.Livery, shipId, { mesh(`Livery{key}_Hull`, "LiveryHull"), mesh(`Livery{key}_Trim`, "LiveryTrim") })
+		local sail = { mesh(`Sail{key}_Paint`), mesh(`Sail{key}_Flag`), mesh(`Sail{key}_Jib`) }
+		local livery = { mesh(`Livery{key}_Hull`, "LiveryHull"), mesh(`Livery{key}_Trim`, "LiveryTrim") }
+		if info.Aura then
+			table.insert(sail, mesh(`Sail{key}_Glow`))
+			table.insert(livery, mesh(`Livery{key}_Glow`, "LiveryGlow"))
+		end
+		install(info.Sail, shipId, sail)
+		install(info.Livery, shipId, livery)
 		if info.Figurehead then
 			local starter = components[info.Figurehead].StarterShip
-			local statue = starter.Figurehead_Paint:Clone()
-			statue.CFrame = starter:GetPivot():ToObjectSpace(statue.CFrame)
-			install(info.Figurehead, shipId, { statue, mesh(`Scroll{key}_Paint`) })
+			local parts = {}
+			for _, name in { "Figurehead_Paint", "Figurehead_Glow" } do
+				local statue = starter:FindFirstChild(name)
+				if statue then
+					local copy = statue:Clone()
+					copy.CFrame = starter:GetPivot():ToObjectSpace(statue.CFrame)
+					table.insert(parts, copy)
+				end
+			end
+			table.insert(parts, mesh(`Scroll{key}_Paint`))
+			install(info.Figurehead, shipId, parts)
 		end
 	end
 	kit:Destroy()

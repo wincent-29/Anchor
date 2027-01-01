@@ -151,6 +151,6 @@ S = [subprocess.run([sys.executable, __file__, 'one'], env={**os.environ, 'HULL'
 for r in S: print(r.stderr); r.check_returncode()
 fill(f'{GEN}/LowerDeckShips.luau', 'local SHIPS = {\n' + ''.join(r.stdout for r in S) + '}\n')
 sets = 'local CENTERS = {\n'
-for s in ('ironbound', 'navalbrass', 'gilded', 'marlin', 'turtle', 'ram', 'shark', 'eagle', 'lion'):
+for s in ('ironbound', 'navalbrass', 'gilded', 'marlin', 'turtle', 'ram', 'shark', 'eagle', 'lion', 'bull', 'lantern'):
     d = json.load(open(f'{HERE}/../LowerDeckSet_{s}.json')); sets += f'\t{s} = {{\n' + ''.join(f'\t\t{k} = {vec(v["center"])},\n' for k, v in d.items()) + '\t},\n'
 fill(f'{GEN}/LowerDeckSets.luau', sets + '}\n')

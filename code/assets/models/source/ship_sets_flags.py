@@ -140,16 +140,34 @@ f = Flag(MAROON, MAROON2)
 for a, b, c, d in ((0, 0, 1, .05), (0, .945, 1, 1), (0, 0, .042, 1), (.958, 0, 1, 1)): f.rect(a, b, c, d, OLDGOLD)
 lion(f); f.save('lion')
 f = Jib(MAROON, MAROON2); f.rect(0, .90, 1, 1, OLDGOLD); f.rect(0, .878, 1, .885, OLDGOLD); f.T = (.63, -.26, .50, 1); lion(f); f.save('jib_lion')
-# 7 Lantern
-f = Flag((24, 44, 74), (14, 26, 48)); f.halo(0, -.02, .50, (255, 176, 64), .85); L = (255, 206, 96); K = (20, 32, 54)
-for i in range(12):
-    t = math.pi * i / 6 + math.pi / 12; f.stroke([(.52 * math.sin(t), -.02 + .56 * math.cos(t)), (.86 * math.sin(t), -.02 + .90 * math.cos(t))], .07, .015, L, False)
-f.poly([(-.26, .30), (0, .52), (.26, .30)], K, False); f.poly([(-.21, .28), (.21, .28), (.25, -.30), (-.25, -.30)], K, False); f.poly([(-.30, -.30), (.30, -.30), (.24, -.44), (-.24, -.44)], K, False); f.stroke([(-.10, .46), (0, .70), (.10, .46)], .05, .05, K, False)
-f.poly([(0, .22), (.12, -.02), (.08, -.20), (0, -.25), (-.08, -.20), (-.12, -.02)], L, False); f.save('lantern', .3)
-# 8 Bull
-f = Flag((30, 24, 26), (112, 26, 12)); f.halo(0, -1.15, .7, (255, 110, 24), .8); E = (255, 122, 30)
-f.stroke([(.16, .30), (.52, .28), (.84, .46), (.80, .92)], .24, .02, E); f.poly([(0, .42), (.24, .36), (.24, .04), (.16, -.34), (.20, -.52), (0, -.68), (-.20, -.52), (-.16, -.34), (-.24, .04), (-.24, .36)], E, False); f.poly([(.24, .22), (.46, .12), (.26, .06)], E)
-f.poly([(.05, .02), (.17, .12), (.16, -.02)], (30, 20, 20)); f.poly([(.03, -.46), (.12, -.42), (.09, -.52)], (30, 20, 20)); f.save('bull', .3)
+# 7 Lantern: lentera kapal kuningan memancar (kanvas biru malam kusam + kuningan tua; semi-realistis). Nyala & sinarnya ditimpa mesh Glow dari ship_sets_emblem.py
+from ship_sets_emblem import LANTERN_RAYS, LANTERN_FLAME, BULL_EYES, BULL_CRACKS
+NIGHT, NIGHT_D, LAMP = (42, 56, 76), (27, 37, 54), (162, 124, 66)
+def lantern(f, C=NIGHT_D, Y=LAMP, G=(214, 160, 78)):
+    for p in LANTERN_RAYS: f.poly(p, G, False)
+    f.poly([(-.30, .24), (-.25, .33), (-.11, .44), (-.07, .50), (.07, .50), (.11, .44), (.25, .33), (.30, .24)], Y, False)   # atap
+    f.stroke([(-.085, .49), (-.10, .60), (0, .68), (.10, .60), (.085, .49)], .035, .035, Y, False)
+    f.poly([(-.23, .225), (.23, .225), (.255, -.28), (-.255, -.28)], Y, False); f.poly([(-.185, .19), (.185, .19), (.205, -.25), (-.205, -.25)], C, False)   # badan & kaca
+    f.poly([(-.32, -.295), (.32, -.295), (.30, -.36), (.20, -.43), (-.20, -.43), (-.30, -.36)], Y, False)
+    for s in (-1, 1): f.poly([(s * .085, .19), (s * .105, .19), (s * .118, -.25), (s * .096, -.25)], Y, False)
+    f.poly(LANTERN_FLAME, G, False)
+f = Flag(NIGHT, NIGHT_D); f.halo(0, -.02, .46, (150, 104, 52), .55); f.rect(0, .945, 1, 1, LAMP); f.rect(0, .925, 1, .932, LAMP); lantern(f); f.save('lantern', .4)
+f = Jib(NIGHT, NIGHT_D); f.rect(0, .90, 1, 1, LAMP); f.rect(0, .878, 1, .885, LAMP); f.T = (.63, -.26, .46, 1); lantern(f); f.save('jib_lantern', .4)
+# 8 Bull: kepala banteng dari depan, tanduk lebar (kanvas arang hangus membara dari bawah; semi-realistis). Mata & retakan ditimpa mesh Glow
+ASH, SCORCH, EMB = (50, 42, 38), (96, 34, 20), (176, 78, 34)
+def bull(f, C=ASH, E=EMB):
+    f.stroke([(.13, .30), (.40, .27), (.68, .36), (.86, .60), (.80, .94)], .21, .012, E)   # tanduk
+    f.poly([(.20, .17), (.34, .20), (.50, .12), (.53, .04), (.40, .02), (.24, .06)], E)   # telinga
+    H = [(0, .44), (.10, .42), (.21, .36), (.25, .22), (.235, .06), (.19, -.10), (.15, -.28), (.165, -.42), (.19, -.52), (.15, -.62), (.07, -.67), (0, -.675)]; f.poly(H + [(-x, y) for x, y in H[::-1]], E, False)
+    for s in (-1, 1):
+        q = lambda *P: [(s * x, y) for x, y in P]
+        f.poly(q((.055, .035), (.13, .10), (.215, .125), (.20, .065), (.15, .02), (.09, .008)), C, False)   # mata di bawah alis
+        f.poly(q((.045, .165), (.14, .215), (.215, .215), (.13, .185)), C, False)   # kerut alis
+        f.poly(q((.055, -.455), (.12, -.43), (.135, -.50), (.085, -.525)), C, False)   # lubang hidung
+        f.poly(q((.085, -.06), (.075, -.33), (.095, -.33), (.115, -.06)), C, False)   # sisi batang hidung
+    for p in BULL_CRACKS: f.stroke(p, .030, .012, C, False, 1)
+f = Flag(ASH, SCORCH); f.halo(0, -1.15, .55, (190, 82, 30), .55); bull(f); f.save('bull', .5)
+f = Jib(ASH, SCORCH); f.rect(0, .92, 1, 1, (58, 24, 18)); f.T = (.62, -.24, .42, 1); bull(f); f.save('jib_bull', .5)
 # 9 Storm: ular laut melingkari petir
 f = Flag((12, 46, 56), (10, 26, 42)); C = (96, 246, 226); f.halo(0, 0, .5, (30, 150, 150), .6)
 f.poly([(.12, .98), (-.34, .02), (-.02, .06), (-.16, -.98), (.36, .16), (.04, .12)], C, False); D = (28, 120, 124)

@@ -46,6 +46,38 @@ def _lion_sail(k, s_):   # selongsong emas beralur marun di tengah palang
     spun(k, (-b, y, z), (1, 0, 0), [(r, 0), (r + .15, 0), (r + .22, g), (r + .22, b - g * 2), (r + .12, b - g)], 'lion_gold', 10); spun(k, (-g, y, z), (1, 0, 0), [(r + .12, 0), (r + .12, 2 * g)], 'lion_maroon_dark', 10)
     spun(k, (g, y, z), (1, 0, 0), [(r + .12, 0), (r + .22, g), (r + .22, b - 2 * g), (r + .15, b - g), (r, b - g)], 'lion_gold', 10)
 EXTRA['lion'] = _lion_sail
+LOOK['bull'] = dict(yard='bull_dark', tip='bull_iron', top='bull_red', pole='bull_dark', hem=_jag(11, .26, step=3))
+LOOK['lantern'] = dict(yard='lan_navy', tip='lan_brass', top='lan_brass', pole='lan_deep', rope='lan_ivory', hem=None)
+def cloth_at(s_):   # titik lambang (x, y) -> (titik kain, normal ke haluan)
+    def f(x, y, e=.02):
+        u, v = -x * .7833, .49 - .42 * y; p = s_['cloth'](u, v)[0]; a = s_['cloth'](u + e, v)[0] - s_['cloth'](u - e, v)[0]; b = s_['cloth'](u, v + e)[0] - s_['cloth'](u, v - e)[0]; n = a.cross(b).normalized(); return p, n if n.z < 0 else -n
+    return f
+def decal(k, s_, poly, col, off=.17):   # bentuk lambang tertutup, mengikuti lengkung kain di kedua sisinya
+    at = cloth_at(s_); bm = bmesh.new(); bm.faces.new([bm.verts.new((x, y, 0)) for x, y in poly]); g = lambda: bm.verts[:] + bm.edges[:] + bm.faces[:]
+    for i in range(-12, 13): bmesh.ops.bisect_plane(bm, geom=g(), plane_co=(i / 9.4, 0, 0), plane_no=(1, 0, 0)); bmesh.ops.bisect_plane(bm, geom=g(), plane_co=(0, i / 9.4, 0), plane_no=(0, 1, 0))
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    for t in bm.faces:
+        for s in (1, -1): Q = [at(v.co.x, v.co.y) for v in t.verts]; k.facet([p + n * off * s_['f'] * s for p, n in Q], band(col), Q[0][1] * s)
+    bm.free()
+def _bull_sail(k, s_):   # tanduk berujung bara di palang, tepi sobek yang masih terbakar, mata & retakan menyala di lambang
+    import random; from ship_sets_figurehead import loft; from ship_sets_emblem import BULL_EYES, BULL_CRACKS
+    _bridging_sail_extra('bull_iron', 'bull_iron')(k, s_); f, y, z, r, e = (s_[q] for q in ('f', 'y', 'z', 'r', 'end')); S = s_['cloth']
+    for s in (-1, 1):
+        P = [V((s * (e + a * f), y + b * f, z)) for a, b in ((.55, 0), (1.15, .06), (1.75, .36), (2.2, .92), (2.38, 1.6))]; loft(k, P[:4], [(.40 * f,) * 2, (.38 * f,) * 2, (.30 * f,) * 2, (.19 * f,) * 2], 'bull_horn', 8, up=(0, 0, 1)); loft(k, P[3:], [(.17 * f,) * 2, (.02, .02)], 'ember', 8, up=(0, 0, 1))
+    R = random.Random(5); i = 0
+    while i < 48:   # bara di tepi bawah: potongan tak seragam, bukan garis penuh
+        j = min(48, i + R.randint(3, 8)); tube(k, [S(2 * q / 48 - 1, 1)[0] - V((0, .06 * f, 0)) for q in range(i, j + 1)], max(.22, R.uniform(.17, .20) * f), 'ember', 5); i = j + R.choice((0, 1, 1, 2))
+    for p in BULL_EYES: decal(k, s_, p, 'ember')
+    at = cloth_at(s_); m = abs(at(1, 0)[0].x - at(0, 0)[0].x)   # stud per satuan lambang
+    for p in BULL_CRACKS:
+        n = len(p); W = [.020 * (1.1 - .75 * q / (n - 1)) * m for q in range(n)]
+        for s in (1, -1): vein(k, lambda u, v: (lambda a: (a[0] + a[1] * s * .13 * f, a[1] * s))(at(u, v)), (p, W), 'ember', .05 * f, seg=.06)
+def _lantern_sail(k, s_):   # lentera gantung di kedua ujung palang, nyala & sinar lambang, selongsong kuningan
+    from ship_sets_emblem import LANTERN_RAYS, LANTERN_FLAME
+    _bridging_sail_extra('lan_brass', 'lan_brass')(k, s_); f, y, z, r, e = (s_[q] for q in ('f', 'y', 'z', 'r', 'end'))
+    for s in (-1, 1): x = s * (e + .72 * f); hoop(k, (x, y - r * 1.5, z), .26 * f, .05 * f, (0, 1, 0), (0, 0, 1), 'lan_brass', 8); lamp(k, (x, y - r * 1.5 - 1.72 * f, z), 1.25 * f, 'lan_brass', 'amber')
+    for p in LANTERN_RAYS + [LANTERN_FLAME]: decal(k, s_, p, 'amber')
+EXTRA.update(bull=_bull_sail, lantern=_lantern_sail)
 def _ship(mod, z):   # titik kapal -> relatif SailSlot
     return lambda x, y, q: V((x, y - mod.DECK, q - z))
 sh = _ship(A_, A_.MAST); wh = _ship(W_, W_.MAST[0])
@@ -99,6 +131,7 @@ def mainsail(kind, look):
     def S(u, v):
         q = (u + 1) / 2; cut = hem[round(q * (len(hem) - 1))] if hem else 0; v = v * (1 - cut * v ** 3); bow = s_['belly'] * (1 - u * u) * math.sin(math.pi * (.03 + .85 * v)) + .12 * f * abs(math.sin(6 * math.pi * q)) * min(1, v * 5)
         return V((u * (w0 + (w1 - w0) * v), y - s_['drop'] - s_['h'] * v + s_['arch'] * (1 - u * u) * v ** 3, z - .16 - bow)), (1 - q, 1 - v)
+    s_['cloth'] = S
     G = {(i, j): S(2 * i / nx - 1, j / ny) for i in range(nx + 1) for j in range(ny + 1)}
     fabric(k, 'Flag', {q: a for q, (a, _) in G.items()}, [((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)) for i in range(nx) for j in range(ny)], {q: a for q, (_, a) in G.items()})
     o = .075 * f; at = lambda i, j: G[i, j][0] + V((-o if i == 0 else o if i == nx else 0, -o if j == ny and not hem else 0, 0))   # tali duduk di luar tepi kain, tidak menumpuk di atasnya

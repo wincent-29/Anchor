@@ -380,6 +380,81 @@ def fig_eagle(k):   # elang laut menukik: badan arang berbulu ukir, leher gading
         i = int(u); c = C[i].lerp(C[i + 1], u - i); g = (C[i] - C[i + 1]).normalized(); f = V((0, -g.z, g.y)); f = f if f.z < 0 else -f
         for j in range(n): a = math.radians(-wide + 2 * wide * (j + .5) / n); o = f * math.cos(a) + X * math.sin(a); lock(k, c + o * R, g - o * .05, o, .95, .58, col)
 WINGS = dict(eagle=eagle_wing); SCROLL['eagle'] = ('eagle_char', 'eagle_brass')
+def skinned(T, c, U, W, d):   # bidang (u, v) di sekitar c dipancarkan ke kulit patung searah -d; None bila meleset
+    c, U, W, d = V(c), V(U).normalized(), V(W).normalized(), V(d).normalized()
+    def f(u, v): h = T.ray_cast(c + U * u + W * v + d * 3, -d); return (h[0], h[1] if h[1].dot(d) > 0 else -h[1]) if h[0] else None
+    return f
+def fig_bull(k):   # banteng menyeruduk: punuk & bahu besar, kepala merunduk, tanduk berujung bara, surai api, kulit arang yang retak membara
+    f0 = len(k.f['Paint']); m = lambda s: (lambda x, y, z: V((s * x, y, z)))
+    B = [(0, -3.0, .3), (0, -1.9, -.9), (0, -.6, -1.75), (0, .55, -2.05)]
+    sculpt(k, [tap(B, [.72, 1.18, 1.42, 1.34]), el((0, 1.28, -1.80), (1.12, .98, 1.10), 22), el((.86, -.25, -2.05), (.66, 1.05, .80), 18), tap([(1.02, -.75, -2.35), (1.24, -.98, -3.05), (1.28, -.72, -3.72)], [.66, .52, .40]), el((1.27, -.70, -3.80), (.38, .38, .36))], 'bull_char', tri=760, smooth=5, vox=.11)
+    sculpt(k, [el((0, 1.28, -3.05), (.80, .74, .86), -28), el((0, 1.56, -3.50), (.72, .26, .40), -30), tap([(0, 1.20, -3.55), (0, .62, -4.28), (0, .20, -4.78)], [.60, .47, .42]), el((0, .06, -4.90), (.52, .38, .36), -38), tap([(0, .50, -3.35), (0, .02, -4.05), (0, -.18, -4.55)], [.54, .40, .27]), el((.46, .78, -3.45), (.28, .46, .52), -30), el((.46, 1.42, -3.62), (.24, .17, .32), -25)], 'bull_char', tri=900, smooth=3, vox=.075)
+    T = since(k, f0)
+    for s in (1, -1):
+        q = m(s)
+        loft(k, [q(1.28, -.72, -3.72), q(1.27, -1.15, -3.98), q(1.24, -1.72, -3.92), q(1.23, -2.0, -4.02)], [(.33, .34), (.235, .26), (.22, .24), (.29, .30)], 'bull_char', 8)   # betis terlipat & kuku belah
+        for e in (-1, 1): loft(k, [q(1.23 + e * .15, -1.98, -4.02), q(1.23 + e * .165, -2.24, -4.12), q(1.23 + e * .155, -2.50, -4.28)], [(.135, .28), (.15, .33), (.14, .37)], 'bull_dark', 6)
+        loft(k, [q(.50, 1.62, -3.02), q(.92, 1.76, -3.03)], [(.39, .38), (.37, .36)], 'bull_iron', 9, up=(0, 1, 0))   # kerah besi pangkal tanduk
+        loft(k, [q(.80, 1.72, -3.03), q(1.45, 1.80, -3.08), q(2.08, 1.96, -3.36), q(2.46, 2.30, -3.92), q(2.53, 2.72, -4.50)], [(.325,) * 2, (.31,) * 2, (.265,) * 2, (.205,) * 2, (.14,) * 2], 'bull_horn', 9, up=(0, 1, 0))
+        loft(k, [q(2.53, 2.70, -4.47), q(2.46, 3.02, -4.95), q(2.30, 3.28, -5.45)], [(.133,) * 2, (.08,) * 2, (.012,) * 2], 'ember', 8, up=(0, 1, 0))
+        loft(k, [q(.66, 1.36, -3.00), q(1.08, 1.24, -2.94), q(1.46, 1.10, -2.80), q(1.72, .96, -2.64)], [(.11, .14), (.17, .24), (.13, .19), (.02, .02)], 'bull_char', 7, up=(0, .5, 1))   # telinga
+        D = V((s * .86, .02, -.52)).normalized(); h = T.ray_cast(q(.52, 1.16, -3.86) + D * 3, -D)[0] or q(.56, 1.16, -3.9); dome(k, h - D * .07, D, .135, .11, 'ember', 9, .2)   # mata bara kecil di bawah alis
+        loft(k, [h + V(p) for p in ((s * -.06, -.02, -.34), (s * .03, .17, -.16), (s * .07, .25, .12), (s * .02, .22, .42))], [(.05, .05), (.12, .10), (.13, .11), (.04, .04)], 'bull_dark', 6)
+        loft(k, [q(.15, .10, -5.25), q(.26, .16, -5.20), q(.35, .24, -5.06)], [(.035, .05), (.075, .085), (.03, .03)], 'ember', 6)   # lubang hidung membara
+        for c, U, W, d, L, A, sd, w in (((.9, .95, -1.05), (0, -.72, -.55), (0, .5, -.7), (1, .12, .05), 2.2, .30, 101, .085), ((.9, -.10, -2.75), (0, -.62, .55), (0, .5, .6), (1, .0, -.25), 1.9, .28, 103, .08), ((.5, .62, -3.05), (0, -.45, -.85), (0, .8, -.4), (1, .0, -.1), 1.0, .11, 107, .05)):
+            cracks(k, skinned(T, q(*c), (U[0] * s, U[1], U[2]), W, (d[0] * s, d[1], d[2])), fissure(sd, L, A, w, 8, 4), h=.06, lip='bull_dark', seg=.16)
+    cracks(k, skinned(T, (0, 1.55, -3.85), (0, -.78, -.62), (1, 0, 0), (0, .55, -.85)), fissure(111, 1.15, .16, .055, 6, 3), h=.06, lip='bull_dark', seg=.14)
+    hoop(k, (0, -.36, -5.22), .30, .055, (1, 0, 0), (0, 1, -.15), 'bull_bronze', 14)   # cincin hidung
+    # surai api: lidah arang & merah di luar, lidah bara di tengah, dari ubun-ubun ke punggung
+    for i in range(7):
+        t = i / 6; y = 2.00 + .30 * math.sin(math.pi * min(1, t * 1.15)) - .30 * t; z = -3.02 + 2.1 * t; L = (.95, 1.0, .9, 1.02, .88, .8, .62)[i]
+        fl = lambda x, dy, L, w, h, col: surai(k, [(a, b, min(c, -.84)) for a, b, c in [(x, y - .22 + dy, z), (x * 1.15, y + .22 * L + dy, z + .10 * L), (x * 1.2, y + .55 * L + dy, z + .42 * L), (x * 1.05, y + .74 * L + dy, z + .86 * L), (x * .9, y + 1.02 * L + dy, z + 1.18 * L)]], (0, .55, -.85), [w * .8, w, w * .72, w * .42], [h, h * 1.2, h, h * .7], col, both=True, groove=False)
+        fl(0, 0, L, .20, .17, 'ember')
+        for s in (1, -1): fl(s * .27, -.10, L * .86, .22, .17, 'bull_red'); fl(s * .52, -.24, L * .72, .24, .17, 'bull_dark')
+SCROLL['bull'] = ('bull_dark', 'bull_red')
+def fig_lantern(k):   # gadis pembawa lentera, patung kayu ukir: wajah tenang bermata terpejam, rambut & jubah tersapu ke belakang, kedua tangan mengangkat lentera
+    f0 = len(k.f['Paint']); m = lambda s: (lambda x, y, z: V((s * x, y, z)))
+    sculpt(k, [tap([(0, -3.5, .3), (0, -2.3, -.75), (0, -1.1, -1.55), (0, -.15, -2.05)], [.62, 1.02, .90, .56]), tap([(0, -.15, -2.05), (0, .55, -2.28), (0, .95, -2.42)], [.54, .60, .46]), el((.40, .92, -2.42), (.34, .27, .32)), el((0, .55, -2.52), (.50, .42, .34))], 'lan_robe', tri=620, smooth=4, vox=.09)
+    T = since(k, f0)
+    # leher, kepala, wajah
+    sculpt(k, [tap([(0, 1.0, -2.48), (0, 1.75, -2.72)], [.25, .21])], 'lan_skin', tri=70, smooth=2, vox=.07)
+    f1 = len(k.f['Paint']); sculpt(k, [el((0, 2.36, -2.92), (.47, .55, .50)), el((0, 2.08, -3.12), (.34, .36, .30)), el((0, 1.88, -3.24), (.17, .13, .15)), el((.20, 2.16, -3.26), (.15, .14, .13)), el((0, 2.50, -3.22), (.36, .20, .19)), tap([(0, 2.44, -3.40), (0, 2.18, -3.50)], [.055, .085])], 'lan_skin', tri=640, smooth=2, vox=.045); F = since(k, f1)
+    for s in (1, -1):
+        q = m(s); P = lambda x, y, o: (lambda h: (h if h else q(x, y, -3.4)) + V((0, 0, -o)))(F.ray_cast(q(x, y, -6), V((0, 0, 1)))[0])
+        loft(k, [P(.085, 2.335, .012), P(.17, 2.295, .03), P(.26, 2.300, .025), P(.335, 2.345, .01)], [(.012, .010), (.022, .016), (.022, .016), (.010, .010)], 'lan_line', 5)   # garis mata terpejam
+        loft(k, [P(.09, 2.37, .0), P(.19, 2.375, .035), P(.30, 2.385, .0)], [(.03, .03), (.06, .045), (.03, .03)], 'lan_skin', 6, up=(0, 1, 0))   # kelopak
+        loft(k, [P(.07, 2.49, .02), P(.19, 2.545, .03), P(.35, 2.50, .0)], [(.018, .014), (.026, .018), (.008, .010)], 'lan_hair', 5)   # alis
+    P = lambda x, y, o: (F.ray_cast(V((x, y, -6)), V((0, 0, 1)))[0] or V((x, y, -3.45))) + V((0, 0, -o))
+    loft(k, [P(-.125, 1.995, .0), P(-.05, 2.012, .03), P(0, 2.0, .03), P(.05, 2.012, .03), P(.125, 1.995, .0)], [(.012, .010), (.022, .022), (.018, .022), (.022, .022), (.012, .010)], 'lan_hair', 5, up=(0, 1, 0)); loft(k, [P(-.09, 1.965, .0), P(0, 1.945, .028), P(.09, 1.965, .0)], [(.012, .010), (.028, .022), (.012, .010)], 'lan_hair', 5, up=(0, 1, 0))
+    # rambut: tudung dasar + tiga lapis helai bergelombang ke belakang
+    sculpt(k, [el((0, 2.58, -2.66), (.60, .54, .56)), el((0, 2.25, -2.42), (.56, .66, .48)), el((.44, 2.30, -2.82), (.13, .42, .26))], 'lan_hair', tri=240, smooth=2, vox=.09)
+    for row, (n, r, z0, L, w, a1) in enumerate(((7, .49, -2.86, 2.25, .25, 96), (8, .56, -2.50, 2.75, .27, 122), (7, .50, -2.25, 2.95, .28, 128))):
+        for i in range(n):
+            a = math.radians(-a1 + 2 * a1 * i / (n - 1)); e = V((math.sin(a), math.cos(a), 0)); g = L * (1, .84, .94)[(i + row) % 3]; c = V((0, 2.42 - .16 * row, z0)); Q = []
+            for t, o, wv in ((0, 0, 0), (.16, .07, 0), (.38, .10, .10), (.60, .13, -.07), (.80, .24, .05), (1, .32, .20)): p = c + e * (r + o * (1 + .25 * row)) + V((0, wv - .42 * t * (1 - .5 * math.cos(a)), g * t)); p.z = min(p.z, -.82 if abs(p.x) < 1.15 else .6); p.y = min(p.y, 3.05); Q.append(p)
+            surai(k, Q, e, [w * .8, w, w, w * .85, w * .5], [.13, .17, .16, .14, .09], 'lan_hair', base=.8)
+    for s in (1, -1): q = m(s); surai(k, [q(.30, 2.80, -3.14), q(.46, 2.48, -3.22), q(.52, 2.05, -3.12), q(.60, 1.60, -2.88), q(.78, 1.20, -2.80)], (s, .1, -.6), [.13, .15, .15, .11], [.09, .11, .11, .08], 'lan_hair', base=.8)   # helai yang membingkai wajah
+    Z = [V((math.sin(a) * .575, 2.70 + .05 * math.cos(a), -2.86 - math.cos(a) * .56)) for a in [math.radians(-100 + 200 * i / 12) for i in range(13)]]; loft(k, Z, [(.055, .035)] * 13, 'lan_brass', 6, up=(0, 1, 0))   # mahkota tipis & permata menyala
+    c = V((0, 2.78, -3.46)); loft(k, [c + V((0, -.16, .04)), c + V((0, 0, -.01)), c + V((0, .30, .06))], [(.04, .04), (.15, .07), (.01, .01)], 'lan_brass', 6); dome(k, c + V((0, .01, -.06)), (0, .1, -1), .075, .06, 'amber', 8, .05)
+    for s in (1, -1): q = m(s); loft(k, [q(.20, 2.76, -3.40), q(.24, 2.90, -3.40), q(.27, 3.04, -3.36)], [(.05, .04), (.05, .035), (.01, .01)], 'lan_brass', 5)
+    # lentera & kedua tangan: kanan memegang gelang di atas, kiri menopang alasnya
+    C = V((0, .40, -4.55)); lamp(k, C, 1.02, 'lan_brass', 'amber')
+    for s, arm, hand in ((1, [(.58, .92, -2.46), (1.04, .50, -3.02), (1.00, .78, -3.70), (.50, 1.34, -4.24)], (.16, 1.55, -4.53)), (-1, [(.58, .90, -2.46), (1.02, .10, -2.85), (.94, -.42, -3.42), (.46, -.50, -4.06)], (.12, -.47, -4.43))):
+        q = m(s); A = [q(*p) for p in arm]; H = q(*hand)
+        loft(k, [A[0], A[0].lerp(A[1], .55), A[1], A[1].lerp(A[2], .6), A[2]], [(.30, .32), (.32, .33), (.30, .32), (.34, .38), (.42, .48)], 'lan_robe', 9); d = (A[3] - A[2]).normalized(); loft(k, [A[2] - d * .13, A[2] + d * .13], [(.45, .51), (.45, .51)], 'lan_brass', 9)   # lengan jubah lebar bermanset kuningan
+        loft(k, [A[2], A[2].lerp(A[3], .6), A[3]], [(.20, .20), (.17, .17), (.125, .125)], 'lan_skin', 8); w = (H - A[3]); loft(k, [A[3] - w * .1, A[3] + w * .45, H], [(.12, .11), (.16, .10), (.12, .08)], 'lan_skin', 8)
+        for i in range(4):   # jari
+            if s > 0: o = V((-.02 - .0 * i, .05 - .085 * i * 0, 0)); b = H + V((.02, .02, -.13 + .085 * i)); loft(k, [b, b + V((-.15, .06, 0)), b + V((-.22, -.05, 0)), b + V((-.14, -.13, 0))], [(.045, .042)] * 3 + [(.03, .03)], 'lan_skin', 5, up=(0, 0, 1))
+            else: b = H + V((.02, .03, -.15 + .10 * i)); loft(k, [b, b + V((.17, .02, -.01)), b + V((.32, .07, -.02))], [(.05, .04), (.046, .04), (.028, .028)], 'lan_skin', 5, up=(0, 0, 1))
+    # ikat pinggang, selempang, & lipatan jubah yang mengalir ke belakang
+    Y = [(0, -.12, -2.04), (0, .04, -2.11)]; loft(k, [V(Y[0]) + V((0, -.06, .03)), V(Y[1]) + V((0, .06, -.03))], [(.64, .62), (.655, .635)], 'lan_brass', 14); dome(k, (0, -.02, -2.66), (0, .1, -1), .17, .10, 'lan_brass', 8, .1); dome(k, (0, -.01, -2.75), (0, .1, -1), .09, .07, 'amber', 8, .05)
+    G = [V(p) for p in ((0, -.2, -2.03), (0, -1.1, -1.55), (0, -2.3, -.75), (0, -3.3, .15))]
+    for i in range(13):
+        a = math.radians(-118 + 236 * i / 12); e0 = V((math.sin(a), 0, -math.cos(a))); Q = []; g = (1, .88, .95)[i % 3]
+        for t, r, fl in ((0, .50, 0), (.22, .74, .02), (.48, .98, .10), (.74, 1.06, .34), (1, 1.02, .85)): x = t * 2.9 * g; j = min(int(x), 2); c = G[j].lerp(G[j + 1], x - j); Q.append(c + V((e0.x * (r + fl * .55), e0.z * -.25 * r * (1 - t), e0.z * r)) + V((0, .10 * fl, fl * .9)))
+        surai(k, Q, (e0.x, -.35, e0.z), [.17, .25, .29, .20], [.11, .17, .20, .14], ('lan_robe', 'lan_navy')[i % 2], groove=i % 2 == 0, base=.7)
+    for s in (1, -1): q = m(s); surai(k, [q(.34, 1.16, -2.60), q(.30, .80, -2.90), q(.16, .36, -2.86), q(.02, .04, -2.68)], (s * .25, .1, -1), [.10, .12, .11], [.07, .08, .07], 'lan_ivory', groove=False, base=.8)   # kerah gading menyilang
+SCROLL['lantern'] = ('lan_navy', 'lan_brass')
 def build(name):
     k = FK('Figurehead', 2); globals()['fig_' + name](k); shift(k); k.done()
     for w in 'SW': scroll(w, *SCROLL[name])

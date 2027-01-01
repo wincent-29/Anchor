@@ -5,6 +5,15 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2027-01-01 — Kapal Berdek Bawah Direndahkan, Kamera Kemudi Jauh, & Getaran Saat Melompat Hilang
+- **Tipe:** aset + kode + Config (baru: `Utils/JumpSteady`, `Client/SailFade`, `DeckPredictionController`; diubah: kelima `*Kit`, 36 set, `source/lowerdeck_*`, `ship_livery.py`, `ship_sets_figurehead.py`, `generators/LowerDeck{Ships,Sets}.luau`, `ShipsConfig`, `CameraConfig`, `CameraCollision`, `HoldController`, `ShipController`, `CannonController`).
+- **Permintaan user:** kapal terlalu tinggi, samakan proporsinya dengan kapal musuh; dek bawah agak sempit & tidak melengkung, ikuti *Sea of Thieves* ([[Ref_Ship_SoT_Hull]] 5); kamera kemudi lebih jauh menurut ukuran kapal; kapal ke-5 sampai ke-7 sedikit lebih panjang; kamera & karakter tidak tersentak saat melompat di dek.
+- **Isi:** geladak di atas air 7,5 / 8,8 / 9,8 / 11,2 / 12,8 stud; dek bawah setinggi ±10 stud, berdinding lurus & bergading tebal. Panjang kapal ke-5 sampai ke-7: 104 / 112 / 120. Kamera kemudi 100-205 stud per kapal, layar sendiri tembus pandang selama mengemudi.
+- **Dua sebab getaran:** (1) kapal kadang tidak ikut diprediksi klien, jadi dek tertinggal 0,1 dtk dan server mengoreksi karakter ±27x per detik; (2) kepala yang melewati tepi atap / geladak menarik kamera sampai 10 stud dalam satu bingkai.
+- **Ditemukan saat menilai sendiri:** beberapa papan haluan kapal ke-7 tidak ikut tercat di kesembilan Livery; lubang tangga kembali biru dari jarak kamera baru (`HatchDistance` 160 → 280).
+- **Teruji di Play (PC, 1 pemain):** lompat berulang di kelima kapal saat melaju, termasuk sambil memutar kamera (kapal ke-3 & ke-4); koreksi server 27 → ±0 per detik; tangga dua arah di kelima kapal; 2 Deckhand menambal di kapal ke-6; kemudi kapal ke-5 & ke-7 di dekat dinding kabut; 0 error skrip.
+- **Belum:** penilaian user, melompat saat kapal berbelok, semua kombinasi set dilihat di Play, HP, 2+ pemain.
+
 ## 2027-01-01 — Kapal Berdek Bawah Ditinggikan & Laut di Mulut Tangga Diperbaiki
 - **Tipe:** aset + kode + Config (baru: `HoldGlass.glb`, `source/hold_glass.py`; diubah: kelima `*Kit`, 36 set, `source/lowerdeck_*`, `ship_export.py`, `ship_livery.py`, `ship_sets_figurehead.py`, `generators/LowerDeck{Ships,Sets}.luau`, `ShipsConfig` (`FloatOffset` per kapal), `WaveConfig`, `OceanRenderer`, `HoldController`, `OceanController`, `ShipSimulation`, `ShipPhysics`, `ShipLadders`, `ShipService`).
 - **Permintaan user:** laut kadang masih muncul di lubang tangga; kapal berdek bawah terlihat seperti mau tenggelam, tingginya harus sesuai besar kapal; lantai dek bawah boleh tetap di bawah garis air.
@@ -36,12 +45,4 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Dibuang / diperbaiki saat menilai sendiri:** ruangan terang merata (cahaya langit kini ikut dipadamkan selama kamera di dalam), kaca lentera kehijauan, celah setipis rambut di tepi langit-langit (`HoldSeal`), layar yang menutupi pandangan saat membidik meriam (kini tembus pandang selama membidik, semua kapal: `CombatConfig.Cannon.Camera.SailTransparency`), pagar palka yang menghalangi kru AI.
 - **Teruji di Play (PC, 1 pemain):** jalan dari dek ke kedua ujung & kembali di ketiga kapal, geladak depan & buritan kapal ke-5, lubang & air menyucur, Deckhand menambal semua lubang di ketiga kapal, 9 set di kapal ke-5, berlayar 57 kn, tangga tali, menembak meriam, lentera di Lobby & Main Game, 0 error skrip.
 - **Belum:** penilaian user, nama & harga, batas pemain / kru AI, HP, 2+ pemain.
-
-## 2027-01-01 — Kapal Ke-3 & Ke-4 (Tradewind, Sovereign) Berdek Bawah Terpasang di Main Game
-- **Tipe:** aset + kode + Config (baru: `source/lowerdeck_ship{,_luau}.py`, `ship_sets_{lowerdeck,merge}.py`, `generators/LowerDeck{Ships,Sets}.luau`, `World/WaterLeak`; diubah: `HullService`, `ShipHolds`, `HoldController`, `ShipsConfig`, `HullConfig`, `PlayerShip`, `AICrewConfig`, `WorldConfig`, `CrewAi/Deck`; dihapus: `BilgeTestShip`).
-- **Permintaan user:** dek bawah lega, back sail di kapal ke-4, 3 meriam per sisi, air menyucur dari tiap retakan, semua Livery cocok. **Rev 2 (user):** tanpa genangan, dek remang, ruang dek mengikuti lambung, lambung melengkung ala *Sea of Thieves* ([[Ref_Ship_SoT_Hull]]).
-- **Isi:** dua kapal berlambung lengkung, ruang dek berdinding miring dengan rusuk, 9 set (layar, sulur, Livery) dibuat ulang mengikuti lambung baru. 0 permukaan bertumpuk.
-- **Dibuang / diperbaiki saat menilai sendiri:** petak tak tercat di haluan, air yang melengkung naik, pemain bisa memanjat dinding miring (`Collider_Bilge`), kolisi tiang yang sempat selebar 26 stud, dasar laut Fortress yang menembus dek bawah.
-- **Teruji di Play (PC, 1 pemain):** jalan menyusuri dinding & tangga di kedua kapal, tangga tali, menambal, 2 Deckhand turun menambal (Sovereign), 9 set di kedua kapal tanpa `[ShipParts]`, meriam & berlayar 61 kn dengan pemain di dek bawah (Tradewind), 0 error skrip.
-- **Belum:** penilaian user, batas pemain / kru AI per kapal, harga & pembelian, suara air, HP, 2+ pemain.
 

@@ -13,7 +13,7 @@
 
 ## 2. Diterapkan di Tradewind & Sovereign (`source/lowerdeck_ship_shape.py`)
 - `PROF` = penampang (perut + tumblehome), `main` = garis geladak, `CORNER` = pembulatan buritan, `lean` = condong haluan & buritan.
-- Ruang dek bawah memakai kulit yang sama dari dalam (`inner`), dengan rusuk melengkung sebagai penegas bentuk.
+- Ruang dek bawah **tidak lagi** mengikuti lengkung lambung: dindingnya garis lurus dari lantai ke langit-langit (`chord`), lihat bagian 5.
 - Kolisi disusun per ruas panjang × beberapa tingkat tinggi, bukan satu kotak.
 
 ## 3. Takeaways
@@ -25,3 +25,10 @@
 - Kamar kapten tepat di bawah geladak kemudi. Pintu ke balkon ada di **dinding samping** kabin, bukan di tengah buritan.
 - Balkon berpagar melingkar dari pintu samping ke belakang buritan, disangga siku kayu melengkung.
 - Dinding buritan diisi jendela lebar, meja kapten menghadap ke dalam di depannya.
+
+## 5. Dalam Dek Bawah (revisi user 2027-01-01: "terlalu melengkung", "agak sempit")
+> **Sumber:** Sea of Thieves Wiki, gambar dalam dek bawah (Brig, lemari senjata Sloop, Brigantine, & Galleon; gambar tidak disimpan)
+- Dinding = papan mendatar yang hampir lurus, condong sedikit ke luar; bukan kulit lambung yang membulat.
+- Gading tebal & tegak berjarak rapat, langit-langit papan rendah ditopang balok melintang.
+- Lentera sedikit, sudut-sudut gelap. Barang menempel di dinding.
+- Diterapkan: tinggi ±10 stud, `chord()` & `CEIL` di `source/lowerdeck_ship_shape.py`, gading di `source/lowerdeck_hold.py`.

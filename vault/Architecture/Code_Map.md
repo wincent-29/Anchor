@@ -18,6 +18,8 @@
 | Model final dari `ServerStorage.Assets` (server; nil = pakai greybox) | `Utils/AssetStore.find(folder, nama)` |
 | Tumpukan item & kapasitas slot | `Utils/Stacks` |
 | Kamera tidak menembus dinding tak terlihat | `Utils/CameraCollision.start(...)`; Main Game: beri Tag `CameraWall` pada collider ruang yang bisa dimasuki |
+| Jarak kamera tetap tenang selama pemain melompat | `Utils/JumpSteady.new():filter(used, wanted, dt)`, `JumpSteady.jumping()` |
+| Membuat layar kapal tembus pandang sementara (kemudi, meriam) | `Client/SailFade.new():set(ship \| nil, transparency)` |
 | Zoom kamera, ombak, laut | `Utils/CameraZoom`, `Ocean/WaveMath`, `Ocean/OceanRenderer` |
 | Angka tuning | **kesulitan (HP, damage, harga, cooldown, peluang): `Config/Balancing/<File>`**; sisanya `Config/<Domain>Config` ([[Config_Design]] 2.1) |
 | Menyatukan tampilan & angka per entri Config | `Utils/WithStats(label, tampilan, angka)` |

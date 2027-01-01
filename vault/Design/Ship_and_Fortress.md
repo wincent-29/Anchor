@@ -54,11 +54,13 @@
 | Tiang | 2 + side sail | 2 + side sail + back sail |
 | Cannon | 6 (3 per sisi) | 6 (3 per sisi) |
 | Barrel | 2 atas + 2 bawah | 2 atas + 4 bawah |
-| Dek bawah (lebar tengah × panjang) | 23 × 64, tinggi 11,9 | 29 × 78, tinggi 14,0 |
+| Dek bawah (lebar tengah × panjang) | panjang 64, tinggi 9,6 | panjang 78, tinggi 10 |
 | HP *(AI)* / per bagian / jumlah bagian | 2000 / 180 / 8 | 2600 / 190 / 10 |
 | Kecepatan dasar *(AI)*, slot stok *(AI)* | 43, 48 | 41, 64 |
 
-- **Tinggi di atas air (revisi user 2027-01-01):** makin besar kapal, makin tinggi. Geladak di atas air *(AI)*: Tradewind 9, Sovereign 11, kapal ke-5 13, ke-6 14,5, ke-7 16,5 stud. Lantai dek bawah **tetap di bawah garis air** (disetujui user).
+- **Tinggi di atas air (revisi user 2027-01-01):** makin besar kapal, makin tinggi, tetapi **seproporsi kapal musuh** (versi 9-16,5 stud ditolak: terlalu tinggi). Geladak di atas air *(AI)*: Tradewind 7,5, Sovereign 8,8, kapal ke-5 9,8, ke-6 11,2, ke-7 12,8 stud. Lantai dek bawah **tetap di bawah garis air** (disetujui user).
+- **Ruang dek bawah (revisi user 2027-01-01, berlaku untuk kelima kapal):** agak sempit secara vertikal (±10 stud) dan **strukturnya seperti *Sea of Thieves***: dinding papan hampir lurus, gading tebal, langit-langit rendah berbalok. Dinding melengkung ditolak ([[Ref_Ship_SoT_Hull]] 5).
+- **Kamera kemudi (user 2027-01-01):** makin besar kapal, makin jauh: 89 (awal), 100, 125, 150, 175, 190, 205 stud; layar kapal sendiri tembus pandang selama mengemudi *(AI)*. Angka: `ShipsConfig.Stats.<kapal>.HelmCameraDistance`.
 - Angka: `Balancing/PlayerShip`; letak: `ShipsConfig`. Coba: `F2` → `SHIP` → `Use Tradewind` / `Use Sovereign`. Kesembilan Livery & set sudah ada untuk keduanya.
 - **Dek bawah bisa dimasuki (keputusan user 2026-12-30)**, lantainya di bawah garis air sehingga tanpa jendela. Lubang ada di dindingnya dan ditambal dari dalam (`E`, biaya Wood sama); kru AI ikut turun menambal.
 - **Belum:** batas 4 pemain & jumlah kru AI per kapal belum ditegakkan kode, harga & pembelian, suara air menyucur.
@@ -66,9 +68,9 @@
 ### 1.3.1 Kapal Ke-5: Tiga Tiang (sketsa disetujui user; terpasang di Main Game 2027-01-01, menunggu penilaian user)
 - **Peran Hull (keputusan user 2027-01-01):** Hull bukan konten endgame, melainkan **pembuka jumlah pemain**. Kapal 1–3 **diberikan gratis**; kapal ke-4 dan seterusnya barulah *entry level* *(AI, tafsiran: yang mulai dibeli)*. Kapan kapal 1–3 diberikan: belum diputuskan.
 - **Dari user:** 3 tiang, bonus kru AI tetap 2, **satu dek bawah saja**, nama menyusul.
-- **Usulan *(AI)*:** 5 pemain, lambung 97 × 35 (masih di bawah batas ±110 × 48, sisa ruang untuk kapal berikutnya), 8 cannon (4 per sisi, semua di geladak utama), 3 tiang + side sail + back sail, 8 barrel (2 atas, 6 bawah), kabin satu tingkat dengan kemudi di atapnya.
+- **Usulan *(AI)*:** 5 pemain, lambung 104 × 35 (diperpanjang atas permintaan user 2027-01-01), 8 cannon (4 per sisi, semua di geladak utama), 3 tiang + side sail + back sail, 8 barrel (2 atas, 6 bawah), kabin satu tingkat dengan kemudi di atapnya.
 - **Ciri bentuk *(AI)*:** geladak depan naik 3,2 stud dengan dua tangga pendek, supaya pemain di haluan bisa melihat melewati pagar yang melengkung tinggi.
-- Dek bawah 32 × 90, tinggi 15,9, mengikuti lambung dan dibiarkan lapang.
+- Dek bawah setinggi 10 stud, sepanjang lambung, lantai tengah lapang.
 - Sketsa: `sketches/Ship5_Sketch.png` & `Ship5_Lineup.png`; ukuran: `source/lowerdeck_ship_shape.py` (`HULL=5`). Model: `sketches/Ship5_Model.png` & `Ship5_Sets.png`. Coba: `F2` → `SHIP` → `Use Ship 5`; kesembilan set & Livery sudah ada.
 
 ### 1.3.2 Dek Bawah Sepanjang Lambung & Serangan Kabut (permintaan user 2027-01-01)
@@ -84,13 +86,13 @@
 
 | *(AI)* | Kapal ke-6 | Kapal ke-7 |
 | :--- | :--- | :--- |
-| Lambung (panjang × lebar) | 104 × 40 | 112 × 47 (Man o' War musuh 104 × 46) |
+| Lambung (panjang × lebar) | 112 × 40 | 120 × 47 (diperpanjang atas permintaan user 2027-01-01; Man o' War musuh 104 × 46) |
 | Tiang | 3 + side sail + back sail | 4 + side sail + back sail |
 | Cannon | 10 (5 per sisi) | 12 (6 per sisi) |
 | Barrel | 2 atas + 8 bawah | 2 atas + 10 bawah |
 | Haluan | geladak naik 3,6 stud | kabin depan berisi ranjang kru AI, atapnya geladak |
 | Buritan | kabin + geladak kemudi satu undakan lagi di atasnya | kabin dua tingkat (atas = kamar kapten) dengan balkon keliling |
-| Dek bawah (lebar × panjang × tinggi) | 37 × 96 × 17,2; 1 tangga | 44 × 103 × 18,6; 2 tangga (yang kedua di dalam kabin buritan) |
+| Dek bawah (tinggi) | 9,8; 1 tangga | 10,7; 2 tangga (yang kedua di dalam kabin buritan) |
 
 - **Kemudi selalu di geladak tertinggi**, supaya kamera di belakang juru mudi tidak terhalang dinding dan pandangannya melewati haluan.
 - **Balkon kapal ke-7 bisa dimasuki dari kabin, seperti Galleon *Sea of Thieves* (permintaan user 2027-01-01).** *(AI)* Balkon selebar 4,6 stud melingkari buritan setinggi lantai kamar kapten. Masuknya lewat pintu tanpa daun di **kedua sisi** kamar kapten, jendela besar tetap di tengah buritan, meja kapten di depannya. Balkon menjorok ±4,6 stud di belakang lambung (112 stud tidak termasuk balkon) dan tidak lebih lebar dari perut kapal. Acuan: [[Ref_Ship_SoT_Hull]] 4.

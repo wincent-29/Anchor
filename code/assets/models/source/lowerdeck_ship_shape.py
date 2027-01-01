@@ -74,10 +74,15 @@ def rows(z):   # tinggi baris papan kulit: jatuh persis di tepi pita & lis, supa
     return [k + (a - k) * f for f in (0, .03, .08, .16, .27, .41, .57, .77, 1)] + [a + (b - a) * f for f in (.34, .67, 1)] + [b + (t - b) * f for f in (.5, 1)]
 def wall(z, y, s=1, out=0.):   # dinding di atas lambung (kabin / geladak buritan)
     f = max(0, (y - main(z)) / (ROOF - main(z))); return (s * (skin(z, main(z))[0] * (1 - (1 - TOP['tilt']) * f) + out), y, lean(z, y))
+GUNGAP = 1.75
+FY = DECK + FORE['h'] if FORE else DECK; FZ = lean(FORE['z1'], FY) if FORE else None   # lantai geladak depan & tepi belakangnya
+def railtop(z):   # tinggi tutup pagar lambung. Di geladak depan paling rendah RAIL dari lantainya, lalu turun ke tinggi biasa sebelum celah meriam pertama
+    y = main(z) + RAIL - WALL
+    if not FORE: return y
+    a, b = FORE['z1'] + .2, CANNONS[0] - GUNGAP; return max(y, FY + RAIL if z <= a else y + (max(FY + RAIL, main(a) + RAIL - WALL) - main(a) - RAIL + WALL) * max(0, (b - z) / (b - a)))
 ZS = [BOW, BOW + .3, BOW + 1.3, BOW + 3.5, BOW + 6.5]
 while ZS[-1] + 4.4 < Z0: ZS.append(round(ZS[-1] + 3.8, 2))
 ZS += [Z0] + [round(Z0 + (STERN - Z0) * f, 2) for f in (.25, .5, .75, 1)]
-GUNGAP = 1.75
 CANNON_X = {z: round(min(skin(q, DECK)[0] for q in (z - 2, z + 2)) - .5 - 2.0, 2) for z in CANNONS}   # kereta meriam persis di belakang dinding pagar
 BARRELS = [(x, DECK, z) for x, z in TOPBARRELS] + [(s * round(min(hollow(z + d, FLOOR) for d in (-1.3, 1.3)) - 1.85, 2), FLOOR, z) for s, z in LOWBARRELS]
 ROOM['z0'], ROOM['z1'] = ends(CEIL); ROOM['x'] = max(p[0] for y in (-2, 0, 2, CEIL) for p in ring(y))   # ujung ruangan (di langit-langit, titik terpanjang) & setengah lebar terbesar

@@ -76,19 +76,18 @@ def lower_deck(k):   # sengaja lapang (user): lantai tengah kosong, isinya menem
     def frame_(z, yr):
         sweep(k, [W_(z, y, 1, .17) for y in yr], .5, .8, 6, side=(0, 0, 1)); sweep(k, [W_(z, y, -1, .17) for y in yr], .5, .8, 6, side=(0, 0, 1)); w = P_.wz(z, CEIL); xi = H['x'] + .86 if H['z0'] - .9 < w < H['z1'] + .9 else 0
         for s in (-1, 1) if xi else (0,): k.beam((s * xi if xi else -(ce(w) - .2), CEIL - .15, w), (s * (ce(w) - .2) if xi else ce(w) - .2, CEIL - .15, w), .74, .5, 5, w=(0, 0, 1))
-    for z in P_.RIBS: frame_(z, [(PLAT if z in (F0, F1) else FLOOR) - .1 + (CEIL + .4 - (PLAT if z in (F0, F1) else FLOOR)) * i / 7 for i in range(8)])
+    for z in P_.RIBS: frame_(z, [(PLAT if z in (F0, F1) else FLOOR) + .08 + (CEIL + .4 - (PLAT if z in (F0, F1) else FLOOR)) * i / 7 for i in range(8)])
     for z in P_.ENDRIBS:
         y0 = next(PLAT + .1 * i for i in range(200) if W_(z, PLAT + .1 * i, 1).x > .75); frame_(z, [y0 - .1 + (CEIL + .4 - y0) * i / 6 for i in range(7)])
     for s in (-1, 1): sweep(k, [W_(z, CEIL - .95, s, .1) for z in bow[3:-1] + main[::2] + ([] if len(main) % 2 else [main[-1]]) + aft[1:-1]], .34, .55, 5)   # lis penahan balok, sepanjang ruangan
-    ys = m(ends_lo(PLAT, -1), CEIL + .3, 6); sweep(k, [(0, y, ends(y)[0] + .42) for y in ys], 1.0 * S, 1.1, 5, side=(1, 0, 0))   # linggi dalam di ujung haluan
+    ys = m(PLAT + .4, CEIL + .3, 6); sweep(k, [(0, y, ends(y)[0] + .72) for y in ys], 1.0 * S, 1.1, 5, side=(1, 0, 0))   # linggi dalam di ujung haluan
     for y, f in ((PLAT + .45 * (CEIL - PLAT), .8), (CEIL - 1.9, .84)): r = [V(P_.wp(P_.at_end(-1, q), y, 1, .12)) for q in (f, .9, .96, .99)]; sweep(k, r + [V((0, y, ends(y)[0] + .5))] + [V((-p.x, p.y, p.z)) for p in r[::-1]], .6, .55, 6)   # siku haluan
     for y, h in ((CEIL - 1.9, .7), (PLAT + .42 * (CEIL - PLAT), .6)): x = hollow(ends(y)[1], y) - .1; k.beam((-x, y, ends(y)[1] - .12), (x, y, ends(y)[1] - .12), h, .5, 6, w=(0, 1, 0))   # balok melintang papan buritan
-    for s in (-1, 1): sweep(k, [W_(Zb, y, s, .2) - V((0, 0, .2)) for y in m(ends_lo(PLAT, 1), CEIL + .3, 6)], .6, .6, 6, side=(0, 0, 1))
+    for s in (-1, 1): sweep(k, [W_(Zb, y, s, .2) - V((0, 0, .2)) for y in m(PLAT + .1, CEIL + .3, 6)], .6, .6, 6, side=(0, 0, 1))
     for mz, _ in MASTS:   # tiang menembus ruangan
         y = floor(mz); r = P_.TRUNK; k.lathe((0, 0, mz), [(r, y - .1), (r, CEIL + .1)], 12, 1, WO, True, True); k.lathe((0, 0, mz), [(r + .28, y - .1), (r + .28, y + .45), (r + .1, y + .62), (r - .1, y + .62)], 12, 5, WO, False, True); [k.lathe((0, q, mz), [(r - .1, 0), (r + .13, .03), (r + .13, .4), (r - .1, .43)], 12, ST_IRON, I) for q in (y + (CEIL - y) * .66,)]
     for x, y, z, s in P_.LAMPS:
         k.beam((x, CEIL - .3, z), (x, y + .8 * s, z), .14, .14, ST_IRON, I, w=(1, 0, 0)); cage(k, x, y, z, s)
-        if z < F0 or z > F1: k.box((x, CEIL - .32, z), (1, 0, 0), (0, 0, 1), 1.15, 1.15, .58, 5, ch=.06)
     for kind, s, i in P_.WALLDECOR: gear(k, kind, s, i)
     for kind, c, size in P_.FURNITURE: furniture(k, kind, c, size)
     z = {3: -28.0, 4: -36.6, 5: -42.6}[HULL]; coil(k, 0, PLAT, z, min(1.15, hollow(z, PLAT) - .25), 3)
@@ -101,4 +100,3 @@ def lower_deck(k):   # sengaja lapang (user): lantai tengah kosong, isinya menem
     for i in range(n): k.box((0, FLOOR + dy * (i + 1) - .16, f + dz * (i + .5)), (1, 0, 0), (0, 0, 1), 2 * x - .72, dz + .2, .32, 3 + i % 2, ch=.06)
     for s in (-1, 1): slab(k, [(f - .3, FLOOR), (f + .9, FLOOR), (b - .06, CEIL - .55), (b - .06, DECK - .4), (b - .9, DECK - .4), (f - .3, FLOOR + 1.0)], *sorted((s * (x - .5), s * (x - .12))), 6)
 UP_ = P_.UP
-def ends_lo(y, e): return y - .1   # kaki linggi & tiang sudut: sedikit di bawah lantai panggung

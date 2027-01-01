@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local Config = require(ReplicatedStorage.Shared.Config)
 local OceanRenderer = require(ReplicatedStorage.Shared.Ocean.OceanRenderer)
 local ShipHolds = require(ReplicatedStorage.GameShared.ShipHolds)
 local ShipSimulation = require(ReplicatedStorage.GameShared.ShipSimulation)
@@ -61,14 +62,24 @@ local function attachWake(model: Instance)
 	if not bow then
 		return
 	end
-	local stern = Instance.new("Attachment")
-	stern.Name = "ClientSternWake"
-	stern.Position = Vector3.new(0, -1, hull.Size.Z * 0.48)
-	stern.Parent = hull
+	-- Kapal besar mengapung lebih tinggi: buihnya tetap di permukaan air.
+	local shipStats = Config.Ships.Stats[model:GetAttribute("ShipId") :: string]
+	local lower = if shipStats and shipStats.FloatOffset
+		then Config.Ships.Physics.FloatOffset - shipStats.FloatOffset
+		else 0
+	local function foamPoint(name: string, position: Vector3): Attachment
+		local point = Instance.new("Attachment")
+		point.Name = name
+		point.Position = position + Vector3.yAxis * lower
+		point.Parent = hull
+		return point
+	end
+	local bowFoam = foamPoint("ClientBowFoam", (bow :: Attachment).Position)
+	local stern = foamPoint("ClientSternWake", Vector3.new(0, -1, hull.Size.Z * 0.48))
 
 	wakes[model] = {
 		Hull = hull,
-		BowEmitter = createFoamEmitter(bow, true),
+		BowEmitter = createFoamEmitter(bowFoam, true),
 		SternEmitter = createFoamEmitter(stern, false),
 	}
 end
@@ -78,11 +89,10 @@ local function detachWake(model: Instance)
 	if not entry then
 		return
 	end
-	entry.BowEmitter:Destroy()
-	local sternParent = entry.SternEmitter.Parent
-	entry.SternEmitter:Destroy()
-	if sternParent and sternParent.Name == "ClientSternWake" then
-		sternParent:Destroy()
+	for _, emitter in { entry.BowEmitter, entry.SternEmitter } do
+		if emitter.Parent then
+			emitter.Parent:Destroy() -- Attachment buatan klien
+		end
 	end
 	wakes[model :: Model] = nil
 end

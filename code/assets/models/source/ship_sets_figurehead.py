@@ -348,7 +348,7 @@ def eagle_wing(k, tree):   # sayap terlipat menyapu ke belakang, tiap bulu mengi
             t = i / (n - 1); y = a[0] + (b[0] - a[0]) * t + bow * math.sin(math.pi * t); z = a[1] + (b[1] - a[1]) * t; e = .3
             nx = V((1, -(X_(y + e, z) - X_(y - e, z)) / (2 * e), -(X_(y, z + e) - X_(y, z - e)) / (2 * e))).normalized(); p = V((X_(y, z), y, z)) + nx * (off[0] + (off[1] - off[0]) * t); P.append(V((p.x * s, p.y, p.z))); O.append(V((nx.x * s, nx.y, nx.z)))
         plume(k, P, O, w, col, tip, h, .09, roll, cut)
-    g = 1.07 if k.n[-1] in 'FGH' else 1.   # haluan kapal ke-5 s.d. ke-7 lebih tumpul: lapisan bulu dijarangkan sedikit supaya tidak sebidang
+    g = 1.13 if k.n[-1] in 'VH' else 1.07 if k.n[-1] in 'FG' else 1.   # haluan kapal ke-5 s.d. ke-7 lebih tumpul: lapisan bulu dijarangkan sedikit supaya tidak sebidang
     last = 17 if k.n == 'ScrollG' else 13   # haluan kapal ke-6: lapisan pangkal diputar sedikit supaya tidak sebidang dengan lapisan di bawahnya
     for s in (1, -1):
         for i in range(6): feather(s, (1.02 - .40 * i, -.9 - .02 * i), (2.05 - .66 * i - .05 * i * i * .5, 6.3 - .50 * i - .10 * i * i * .35), .26 - .05 * i, .43 - .012 * i, (.12, .20), 'eagle_char', 'eagle_brass', .13, 13 if g == 1 else 15)   # bulu terbang

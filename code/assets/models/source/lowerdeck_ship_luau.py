@@ -95,14 +95,17 @@ def ship():   # dijalankan sekali per lambung (HULL=3..7)
         a = (HATCH if b == HATCH['z1'] else HATCH2)['z0']; rise, run = DECK - yl, b - ft; t = math.atan2(rise, run); C.append(('Collider_Stairs', (0, (DECK + yl) / 2 - .3 * math.cos(t), (ft + b) / 2 + .3 * math.sin(t)), (2 * x - .4, .6, math.hypot(rise, run)), 0, -math.degrees(t), ''))
         for s in (-1, 1): slab('Collider_Rail', *sorted((s * (x + .1), s * (x + .6))), DECK, DECK + 2.65, a - .7, b - 1)   # berhenti 1 stud sebelum ujung: kru AI bisa membelok antara pagar & tiang
         slab('Collider_Rail', -x - .1, x + .1, DECK, DECK + 2.5, a - .7, a - .2)
+    for x, z0, z1, y0, y1, run in P.LANDINGS:   # bordes padat & dua tangga samping; pagar hanya di sisi tiang
+        slab('Collider_Landing', -x, x, y0, y1, z0, z1); slab('Collider_Rail', -x, x, y1, y1 + RAIL - .3, z0, z0 + .35); m = (z0 + z1) / 2
+        for s in (-1, 1): C.append(('Collider_Stairs', (s * (x + run / 2), (y0 + y1) / 2, m), (z1 - z0, y1 - y0, run), -90 * s, 0, 'WedgePart')); C.append(('Collider_Rail', (s * (x + run * .4), y1 - (y1 - y0) * .4 + RAIL - .8, z0 + .18), (.35, 1, .8 * math.hypot(run, y1 - y0)), 90 * s, math.degrees(math.atan2(y1 - y0, run)), ''))
     for mz, mt in MASTS: C.append(('Collider_Mast', (0, DECK + 15, mz), (30, 2 * q, 2 * q), 0, 0, 'Cylinder'))
-    C.append(('Collider_Helm', (0, TY + 1.75, HELM + .1), (1.4, 3.5, 1), 0, 0, '')); z = LADDER + 1.1; C.append(('Ladder', (-skin(z, DECK)[0] - .2, 1.2, z), (2, 10, 2), 0, 0, 'TrussPart'))
+    C.append(('Collider_Helm', (0, TY + 1.75, HELM + .1), (1.4, 3.5, 1), 0, 0, '')); z = LADDER + 1.1; C.append(('Ladder', (-skin(z, DECK)[0] - .2, 6.2 - (12 + 2 * math.ceil((shape_.RAISE - 2) / 2)) / 2, z), (2, 12 + 2 * math.ceil((shape_.RAISE - 2) / 2), 2), 0, 0, 'TrussPart'))
     p_ = f'{HERE}/../{ID}Kit.json'; kit = json.load(open(p_)) if os.path.exists(p_) else {}; y = DECK - .65 - HB / 2 + lift(STERN)
     lamps = [(f'HoldLight{i + 1}', (x, y_, z), (15 if z < P.F0 or z > P.F1 else 18) + (HULL - 3), s_) for i, (x, y_, z, s_) in enumerate(P.LAMPS)] + ([('CabinLight', (0, ROOF - 2.1, Z0 + 9.4), 20)] if cabin else []) + ([('ForeCabinLight', (0, fy - 2.1, ze - 8), 18)] if FCAB else []) + ([('CaptainLight', (0, TY - 2.1, PZ + 9), 20)] if POOP and POOP['cabin'] else []) + [('SternLight', (0, TY + RAIL + 1.65, zr), 18)]
     spots = [(4.8, -4), (-4.8, -4), (4.8, -12), (-4.8, -12)] if HULL == 3 else [(6, -5), (-6, -5), (6, -14), (-6, -14)] if HULL == 4 else [(7, -3), (-7, -3), (7, -13), (-7, -13), (3.5, -18.5), (-3.5, -18.5)] if HULL == 5 else [(8, -4), (-8, -4), (8, -14), (-8, -14), (4.5, -20), (-4.5, -20)]
     o = [f'\t{ID} = {{', '\t\tCenters = {'] + [f'\t\t\t{k} = {vec(v["center"])},' for k, v in kit.items()] + ['\t\t},']
     o += [f'\t\tHullSize = {vec((2 * W, 5, STERN - BOW - 0.5))},', f'\t\tDeck = {n(DECK)},', *(['\t\tCabinGlow = 0.45, -- terang lentera kabin; kapal 3-5 memakai bawaan perakit'] if HULL > 5 else []), f'\t\tBowProbe = {vec((0, 0, lean(BOW, 0) - .3))},', f'\t\tPush = {vec((W + .5, 3, 0))},', f'\t\tHelm = {vec((0, TY, HELM))},', f'\t\tSail = {vec((0, DECK, MASTS[0][0]))},', f'\t\tFigurehead = {vec(FIG)},', f'\t\tNameplate = {vec((0, y, lean(STERN, y) + .4))},']
-    tops = (FLOOR, P.PLAT, -2, 0, 2, CEIL); span = R['z1'] - R['z0']; wd = lambda z: max(hollow(z, y_) for y_ in tops); ts = (0, .02, .06, .12, .2, .3, .42, .55, .68, .8, .9, .96, 1)   # setengah lebar palka, maks 20 titik (NumberSequence)
+    tops = (FLOOR, P.PLAT, -6, -4, -2, 0, 2, CEIL); span = R['z1'] - R['z0']; wd = lambda z: max(hollow(z, y_) for y_ in tops); ts = (0, .02, .06, .12, .2, .3, .42, .55, .68, .8, .9, .96, 1)   # setengah lebar palka, maks 20 titik (NumberSequence)
     rz = [R['z0'] + .05] + [R['z0'] + span * f for f in (.015, .04, .08, .13, .2, .28, .38, .5, .62, .74, .85, .93, .97)] + [R['z1'] - .05]; rim = [(hollow(z, CEIL) + .05, CEIL + .26, z) for z in rz]   # sisi kanan; perakit mencerminkannya
     o += [f'\t\tHold = {{ Low = {vec((-R["x"], FLOOR, R["z0"]))}, High = {vec((R["x"], CEIL, R["z1"]))}, Rise = {n(P.UP)}, FlatFrom = {n(P.F0)}, FlatTo = {n(P.F1)} }},', '\t\t-- { letak 0..1 dari haluan ke buritan, setengah lebar }', '\t\tHalfWidths = {'] + [f'\t\t\t{{ {n(f)}, {n(wd(R["z0"] + span * f))} }},' for f in ts] + ['\t\t},', '\t\t-- mulut tangga: { setengah lebar, z awal, z akhir }', '\t\tHatches = { ' + ', '.join(f'{{ {n(h["x"])}, {n(h["z0"])}, {n(h["z1"])} }}' for h in (HATCH, HATCH2) if h) + ' },', '\t\t-- { awal, akhir }: garis temu dinding & langit-langit, ditutup bilah gelap supaya langit tidak tembus', '\t\tSeal = {'] + [f'\t\t\t{{ {vec(a)}, {vec(b)} }},' for a, b in zip(rim, rim[1:])] + ['\t\t},', '\t\tSpawns = {'] + [f'\t\t\t{vec((a, DECK + 3, b))},' for a, b in spots] + ['\t\t},', '\t\tBarrels = {'] + [f'\t\t\t{vec((a, b + 1.8, c))},' for a, b, c in BARRELS] + ['\t\t},']
     o += ['\t\tCannons = {'] + [f'\t\t\t{vec((s * CANNON_X[z], DECK, z))},' for z in CANNONS for s in (-1, 1)] + ['\t\t},', '\t\tLights = {'] + [f'\t\t\t{{ Name = "{a}", Position = {vec(p)}, Range = {g}{f", Glow = {n(e[0])}" if e else ""} }},' for a, p, g, *e in lamps] + ['\t\t},']
@@ -115,13 +118,13 @@ def ship():   # dijalankan sekali per lambung (HULL=3..7)
     print('\n'.join(o)); print('\n'.join([ID, *sec, *gun, f'LowerDeck = {n(FLOOR)}', f'kolider {len(C)}']), file=sys.stderr)
 def hold(P, C, slab, panel):   # dek bawah sepanjang lambung: dinding miring, lantai utama, panggung di kedua ujung, undakan, tiang, dekor
     from lowerdeck_ship_shape import INN, FLOOR, CEIL, MASTS, ROOM, hollow, ends, floor, keel, skin
-    F0, F1, PLAT = P.F0, P.F1, P.PLAT; W = lambda s, y, sd: P.wp(s, y, sd); mid = [F0 + (F1 - F0) * i / 8 for i in range(9)]; bow = [P.at_end(-1, f) for f in (1, .97, .9, .78, .58, .32, 0)]; aft = [P.at_end(1, f) for f in (0, .35, .62, .82, .94, 1)]; half = (PLAT + CEIL) / 2
-    for zs, ys in ((mid, (FLOOR, (FLOOR + PLAT) / 2, PLAT, half, CEIL)), (bow, (PLAT, half, CEIL)), (aft, (PLAT, half, CEIL))):
+    F0, F1, PLAT = P.F0, P.F1, P.PLAT; W = lambda s, y, sd: P.wp(s, y, sd); mid = [F0 + (F1 - F0) * i / 8 for i in range(9)]; bow = [P.at_end(-1, f) for f in (1, .97, .9, .78, .58, .32, 0)]; aft = [P.at_end(1, f) for f in (0, .35, .62, .82, .94, 1)]; nh = math.ceil((CEIL - PLAT) / 3.6); up = [PLAT + (CEIL - PLAT) * i / nh for i in range(nh + 1)]
+    for zs, ys in ((mid, [FLOOR, (FLOOR + PLAT) / 2] + up), (bow, up), (aft, up)):
         for a, b in zip(zs, zs[1:]):
             for s in (-1, 1):
                 for u, v in zip(ys, ys[1:]): panel('Collider_Hull', W(a, u, s), W(b, u, s), W(b, v, s), W(a, v, s), INN)
     e = ROOM['z1']
-    for u, v in zip((PLAT, half), (half, CEIL)): panel('Collider_Hull', W(e, u, -1), W(e, u, 1), W(e, v, 1), W(e, v, -1), INN)   # papan buritan
+    for u, v in zip(up, up[1:]): panel('Collider_Hull', W(e, u, -1), W(e, u, 1), W(e, v, 1), W(e, v, -1), INN)   # papan buritan
     def low(y, a, b, k):   # lantai + penahan kaki tak terlihat di tepinya (Collider_Bilge): dinding miring tidak bisa dipanjat
         zs = [a + (b - a) * i / k for i in range(k + 1)]; x = lambda z: hollow(min(max(z, ends(y)[0]), ends(y)[1] - .001), y)
         for p, q in zip(zs, zs[1:]):

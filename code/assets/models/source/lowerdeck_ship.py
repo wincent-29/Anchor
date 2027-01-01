@@ -10,7 +10,7 @@ from lowerdeck_ship_shape import *
 C, T, R, H, I = TOP, STAIR, ROOM, HATCH, 'ShipTrim'; CAB = C['cabin']; TOPY = ROOF - .4; THICK = .5; ZB = lean(STERN, DECK); WO = 'Wood'; KW = W / 10.5; DOOR = dict(x=3.0, h=6.4); KC = W / 15.5   # KC = pengali letak isi kabin
 BIG, NOHOLD = HULL >= 5, 'NOHOLD' in sys.argv; PC = bool(POOP and POOP['cabin']); PZ = POOP['z0'] if POOP else None; TOP2 = TY - .4; PDOOR = dict(x=2.6, h=6.3); FDOOR = dict(x=2.6, h=6.2); GDH = 6.2   # dinding tingkat atas & tinggi pintu balkon
 foot = lambda z: FY if FORE and z < FORE['z1'] else ROOF if z > Z0 else DECK   # lantai geladak depan, tepi belakangnya, & lantai di bawah titik z
-STEMY = (main(BOW) - .6, KEEL + 1.3 * (DECK + WALL - KEEL), DECK + 3.4) * BIG + (DECK + 1.6, DECK - .2, DECK - 1.8, .6)   # tinggi titik linggi; Ship5 lebih tinggi, jadi linggi perlu titik tambahan supaya tetap di depan papan
+STEMY = (main(BOW) - .6, min(main(BOW) - 1.9, KEEL + 1.3 * (DECK + WALL - KEEL)), DECK + 3.4) * BIG + (DECK + 1.6, DECK - .2, DECK - 1.8, .6)   # tinggi titik linggi; Ship5 lebih tinggi, jadi linggi perlu titik tambahan supaya tetap di depan papan
 Z = [BOW] + [BOW + q for q in (.1, .4, .9, 1.6, 2.6, 4, 5.6, 7.4)]
 while Z[-1] + 3 < Z0: Z.append(round(Z[-1] + 2.2, 2))
 Z += [Z0] + [round(Z0 + (STERN - CORNER - Z0) * i / 4, 2) for i in range(1, 5)] + [round(STERN - CORNER * (1 - f), 2) for f in (.35, .62, .82, .95, 1)]
@@ -317,8 +317,8 @@ def build_hull():
     k.rope([q - d.normalized() * .5 + V((0, .35, 0)), (0, MASTS[0][1] - 1.4, MASTS[0][0] - .3)], .12, 6); [k.rope([(0, a[1] - 2.4, a[0] + .3), (0, b[1] - 2.4, b[0] - .3)], .12, 6) for a, b in zip(MASTS, MASTS[1:])]
     # tangga tali di sisi port
     zl = (LADDER, LADDER + 2.2); top = lambda z: V(skin(z, main(z), -1, -.3)) + V((0, RAIL - WALL + .3, 0)); yy = main(LADDER)
-    for z in zl: k.rope([top(z), V(skin(z, main(z) + RAIL - WALL, -1, .70))] + [skin(z, yy - .8 - i * 1.6, -1, .70) for i in range(round((yy + 2.4) / 1.6))], .12, 5)
-    for i in range(int((yy + 1.6) / 1.12)): y = yy - .7 - i * 1.12; tk.beam(skin(zl[0] - .25, y, -1, .73), skin(zl[1] + .25, y, -1, .73), .32, .24, 3)
+    for z in zl: k.rope([top(z), V(skin(z, main(z) + RAIL - WALL, -1, .70))] + [skin(z, yy - .8 - i * 1.6, -1, .70) for i in range(round((yy + .6 - SEA) / 1.6))], .12, 5)
+    for i in range(int((yy - .2 - SEA) / 1.12)): y = yy - .7 - i * 1.12; tk.beam(skin(zl[0] - .25, y, -1, .73), skin(zl[1] + .25, y, -1, .73), .32, .24, 3)
     # lentera buritan
     zl_ = lean(STERN, TY)
     for x in LAMPX: k.beam((x, TY + RAIL, zl_), (x, TY + RAIL + 1.05, zl_), .26, .26, ST_IRON, I, w=(1, 0, 0)); cage(k, x, TY + RAIL + 1.65, zl_, 1.0); k.box((x, TY + RAIL + 1.65, zl_), (0, 1, 0), (1, 0, 0), 1.16, .8, .8, GLASS, I, ch=.05)
@@ -408,7 +408,7 @@ for n in ('Helm', 'Sail'): place(n, SLOT[n])
 for p in SLOT['Cannons']: place('Cannon', p, -math.pi / 2 * (1 if p[0] > 0 else -1))
 for p in SLOT['Barrels']: place('Barrel', p)
 for n, o in src.items(): o.hide_render = not n.startswith(('Hull', 'HoldRoom'))
-b = K('PreviewMan', 1); man(b, 0, TY, HELM + 2.8); man(b, -4.5, DECK, CANNONS[0] - 3); man(b, 4.6, DECK, CANNONS[2] - 5); None if NOHOLD else (man(b, -4.0, floor(R['z0'] + 8), R['z0'] + 8), man(b, 4.8, FLOOR, 5))
+b = K('PreviewMan', 1); man(b, 0, TY, HELM + 2.8); man(b, -4.5, DECK, CANNONS[0] - 3); man(b, 4.6, DECK, CANNONS[2] - 5); None if NOHOLD else (man(b, 0, floor(R['z0'] + 9), R['z0'] + 9), man(b, 4.8, FLOOR, 5))
 if CAB: man(b, *((3.8, DECK, Z0 + 8) if HATCH2 else (-.5, DECK, Z0 + 5.5)))
 if FORE: man(b, -4.5, FY, FZ - 3); man(b, *((7.0, DECK + FORE['h'] / 8 * 4, FZ + .35 + FORE['d'] / 7 * 3.5) if FCAB else (7.2, DECK + 2.4, FZ + 1)))
 b.done()

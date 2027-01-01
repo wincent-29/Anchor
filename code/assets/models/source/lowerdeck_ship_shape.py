@@ -1,12 +1,12 @@
 # Ukuran & kelengkungan kapal pemain ke-3 s.d. ke-7 (berdek bawah; ke-6 & ke-7 baru sketsa): satu sumber untuk sketsa dan model final.
-# Relatif Part "Hull" (y=0 pusatnya, laut y=-1.8), haluan = -z, starboard = +x. Pilih kapal: variabel lingkungan HULL=3 .. 7
+# Relatif Part "Hull" (y=0 pusatnya, laut y=SEA, beda tiap kapal = -ShipsConfig FloatOffset), haluan = -z, starboard = +x. Pilih kapal: variabel lingkungan HULL=3 .. 7
 import math, os, functools
-HULL = int(os.environ.get('HULL', 3)); SEA = -1.8; WALL = 1.0; RAIL = 2.7
+HULL = int(os.environ.get('HULL', 3)); WALL = 1.0; RAIL = 2.7
 SPEC = {
  3: dict(ID='Tradewind', S=1.0, W=12.5, BOW=-33.5, STERN=26.5, DECK=4.2, KEEL=-7.2, FLOOR=-5.5, TOP=dict(z0=12.0, h=3.2, tilt=.985, cabin=False),   # geladak buritan naik
          ROOM=dict(f0=-20.4, f1=16.0, up=2.4), HATCH=dict(x=2.5, z0=-6.5, z1=4.2), STEPS=9, STAIR=dict(x0=6.3, x1=9.7, z0=7.6, n=3),
          MASTS=((-13.5, 48.0), (7.5, 41.0)), SAILS=((38.5, 20.0, 26, 30), (32.5, 15.5, 20, 23)), SPRIT=(14.0, -50.0), JIB=((38.0, -20.5), (14.4, -47.5), (14.6, -21.0)), BACK=None, HELM=17.0,
-         CANNONS=(-20.0, -10.0, 0.0), TOPBARRELS=((4.6, 10.2), (-4.6, 10.2)), LOWBARRELS=((-1, -10.4), (-1, -7.6)), LADDER=-26.2,
+         CANNONS=(-20.0, -10.0, 0.0), TOPBARRELS=((4.6, 10.2), (-4.6, 10.2)), LOWBARRELS=((-1, -1.3), (-1, 1.5)), LADDER=-26.2,
          SHROUDS=((-17.0, -15.0, -13.0), (3.7, 5.3, 6.9)), CLEWS=(-6.5, 8.6), NEST=0),
  4: dict(ID='Sovereign', S=1.2, W=15.5, BOW=-41.0, STERN=32.0, DECK=5.0, KEEL=-8.0, FLOOR=-6.0, TOP=dict(z0=15.5, h=8.4, tilt=.965, cabin=True),    # kabin selebar lambung
          ROOM=dict(f0=-26.4, f1=20.5, up=3.0), HATCH=dict(x=2.8, z0=-10.5, z1=2.2), STEPS=10, STAIR=dict(x0=8.7, x1=12.2, z0=6.0, n=8),
@@ -16,7 +16,7 @@ SPEC = {
          SHROUDS=((-20.6, -18.3, -16.0), (2.0, 3.8, 5.6)), CLEWS=(-6.8, 4.6), NEST=1),
   # kapal ke-5 (sketsa, nama menyusul): 3 tiang, geladak depan naik (FORE), satu dek bawah
  5: dict(ID='Ship5', S=1.35, W=17.5, BOW=-47.5, STERN=36.0, DECK=5.2, KEEL=-8.4, FLOOR=-6.2, TOP=dict(z0=19.0, h=8.4, tilt=.965, cabin=True),
-         ROOM=dict(f0=-30.0, f1=24.5, up=3.0), HATCH=dict(x=3.0, z0=-6.6, z1=6.4), STEPS=10, STAIR=dict(x0=9.6, x1=13.2, z0=9.8, n=8), FORE=dict(z1=-29.5, h=3.2, x0=5.4, x1=9.0, n=3, d=3.6),
+         ROOM=dict(f0=-30.0, f1=24.5, up=3.0), HATCH=dict(x=3.0, z0=-6.6, z1=7.9), STEPS=10, STAIR=dict(x0=9.6, x1=13.2, z0=9.8, n=8), FORE=dict(z1=-29.5, h=3.2, x0=5.4, x1=9.0, n=3, d=3.6),
          MASTS=((-34.0, 60.0), (-9.6, 68.0), (13.0, 56.0)), SAILS=((49.0, 23.0, 33, 37), (55.5, 28.0, 38, 42), (45.5, 18.5, 27, 30)), SPRIT=(21.5, -71.0), JIB=((48.0, -41.5), (21.8, -67.5), (22.0, -42.0)), HELM=23.6,
          BACK=((44.0, 15.4), (23.0, 41.0), (22.2, 15.4)), CANNONS=(-23.5, -13.0, -2.5, 7.6), TOPBARRELS=((6.6, 16.8), (-6.6, 16.8)), LOWBARRELS=((-1, -19.0), (-1, -16.2), (1, -14.1), (1, -11.3), (1, 10.7), (1, 13.5)), LADDER=-19.4,
          SHROUDS=((-32.6, -30.6, -28.6), (-7.4, -5.5, -3.6), (9.4, 11.0, 12.6)), CLEWS=(-16.0, 4.0, 18.0), NEST=1),
@@ -37,7 +37,12 @@ SPEC = {
          LOWBARRELS=((-1, -25.6), (-1, -22.8), (1, -25.6), (1, -22.8), (1, 6.6), (1, 9.4), (1, 12.2), (-1, 6.6), (-1, 9.4), (-1, 12.2)), LADDER=-15.9,
          SHROUDS=((-39.4, -37.4, -35.4), (-16.2, -14.8, -13.4), (7.4, 8.7, 10.0), (21.0, 22.6, 24.2)), CLEWS=(-22.6, .8, 15.2, 27.0), NEST=1),
 }[HULL]
-FORE = POOP = HATCH2 = None; globals().update(SPEC); JIB = [(0, *p) for p in JIB]; BACK = BACK and [(0, *p) for p in BACK]   # side sail: puncak, ujung tiang haluan, sudut belakang bawah
+FORE = POOP = HATCH2 = None; globals().update(SPEC)
+# Tinggi kapal dari air (user 2027-01-01: kapal besar tampak mau tenggelam). Angka geladak tidak berubah, jadi layar, meriam, & set tetap cocok:
+# garis air, lunas, & lantai dek bawah yang turun sebesar RAISE. LOFT = lantai dinaikkan lagi asal lubang bocornya tetap di bawah garis air.
+RAISE, LOFT = {3: (3.0, 0.), 4: (4.2, .4), 5: (6.0, .7), 6: (7.2, 1.3), 7: (8.7, 2.5)}[HULL]
+SEA = -1.8 - RAISE; KEEL = round(KEEL - RAISE - .3 * (HULL == 5), 2); FLOOR = round(FLOOR - RAISE + LOFT, 2)
+JIB = [(0, *p) for p in JIB]; BACK = BACK and [(0, *p) for p in BACK]   # side sail: puncak, ujung tiang haluan, sudut belakang bawah
 CEIL = DECK - .8; ROOF = DECK + TOP['h']       # langit-langit dek bawah; muka geladak kemudi
 TY = ROOF + POOP['h'] if POOP else ROOF          # geladak tertinggi (kemudi)
 MID = .2 * BOW; Z0 = TOP['z0']                 # titik terlebar; awal kabin / geladak buritan
@@ -88,7 +93,7 @@ def hollow(z, y):   # setengah lebar ruang dek bawah di z sebenarnya (0 = di lua
 def floor(z): return FLOOR + (ROOM['up'] if z < ROOM['f0'] or z > ROOM['f1'] else 0)   # dek bawah sepanjang lambung (user 2027-01-01): di kedua ujung lunas naik, jadi lantainya panggung setinggi `up`; f0..f1 = lantai datar utama
 def rows(z):   # tinggi baris papan kulit: jatuh persis di tepi pita & lis, supaya cat Livery terpotong rapi
     k, t = keel(z), main(z); a, b = DECK - .65 - HB + lift(z), DECK - .65 + lift(z)
-    return [k + (a - k) * f for f in (0, .03, .08, .16, .27, .41, .57, .77, 1)] + [a + (b - a) * f for f in (.34, .67, 1)] + [b + (t - b) * f for f in (.5, 1)]
+    return [k + (a - k) * f for f in ((0, .03, .08, .16, .27, .41, .57, .77, 1) if HULL < 6 else (0, .03, .07, .13, .21, .31, .42, .54, .68, .83, 1))] + [a + (b - a) * f for f in (.34, .67, 1)] + [b + (t - b) * f for f in (.5, 1)]
 def wall(z, y, s=1, out=0.):   # dinding di atas lambung (kabin / geladak buritan)
     f = max(0, (y - main(z)) / (ROOF - main(z))); return (s * (skin(z, main(z))[0] * (1 - (1 - TOP['tilt']) * f) + out), y, lean(z, y))
 GUNGAP = 1.75
@@ -105,7 +110,7 @@ while ZS[-1] + 4.4 < Z0: ZS.append(round(ZS[-1] + 3.8, 2))
 ZS += [Z0] + [round(Z0 + (STERN - Z0) * f, 2) for f in (.25, .5, .75, 1)]
 CANNON_X = {z: round(min(skin(q, DECK)[0] for q in (z - 2, z + 2)) - .5 - 2.0, 2) for z in CANNONS}   # kereta meriam persis di belakang dinding pagar
 BARRELS = [(x, DECK, z) for x, z in TOPBARRELS] + [(s * round(min(hollow(z + d, FLOOR) for d in (-1.3, 1.3)) - 1.85, 2), FLOOR, z) for s, z in LOWBARRELS]
-ROOM['z0'], ROOM['z1'] = ends(CEIL); ROOM['x'] = max(p[0] for y in (-2, 0, 2, CEIL) for p in ring(y))   # ujung ruangan (di langit-langit, titik terpanjang) & setengah lebar terbesar
+ROOM['z0'], ROOM['z1'] = ends(CEIL); ROOM['x'] = max(p[0] for y in (-6, -4, -2, 0, 2, CEIL) for p in ring(y))   # ujung ruangan (di langit-langit, titik terpanjang) & setengah lebar terbesar
 FIG = (0, DECK + 1.6, round(lean(BOW, DECK + 1.6) - .95, 2))   # FigureheadSlot
 def gallery(n=3, m=14):   # balkon buritan kapal ke-7, sisi kanan, setinggi ROOF: [(titik di dinding, titik di tepi luar)] dari ujung depan sampai tengah buritan
     z0 = GAL['z0']; zs = [z0 + (STERN - z0) * (.5 * u + .5 * u * (2 - u)) for u in (i / m for i in range(m + 1))]; I = [wall(z, ROOF) for z in zs]; c = I[-1]; t = [b - a for a, b in zip(I[-2], c)]; a0 = math.atan2(-t[0], t[2]); out = []

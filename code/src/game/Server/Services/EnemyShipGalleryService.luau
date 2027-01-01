@@ -291,7 +291,9 @@ local function rebuildComparePlots()
 		local state = slotStates[index]
 		local x = positionsX[index]
 		if ship then
-			ship:PivotTo(CFrame.new(x, y, centerZ) * facing)
+			local stats = state and state.Kind == "Player" and Config.Ships.Stats[state.ShipId]
+			local height = if stats and stats.FloatOffset then waterY + stats.FloatOffset else y
+			ship:PivotTo(CFrame.new(x, height, centerZ) * facing)
 			ship.Parent = folder
 			slotModels[index] = ship
 		end

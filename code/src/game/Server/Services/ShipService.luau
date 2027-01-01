@@ -285,9 +285,15 @@ local function statsOf(shipId: any): ShipsTypes.ShipStats
 		or ShipsConfig.Stats[ShipsConfig.DefaultShipId]
 end
 
+-- `cframe` digeser ke tinggi apung kapal ini (geladak kapal besar lebih tinggi dari air).
+local function afloat(cframe: CFrame, shipId: any): CFrame
+	local offset = statsOf(shipId).FloatOffset or ShipsConfig.Physics.FloatOffset
+	return cframe + Vector3.yAxis * (Config.World.SeaLevel + offset - cframe.Position.Y)
+end
+
 -- Titik sandar kapal ini di dermaga Fort.
 local function dockFor(shipId: any): CFrame
-	return WorldService:GetDockCFrame() * CFrame.new(statsOf(shipId).DockShift)
+	return afloat(WorldService:GetDockCFrame() * CFrame.new(statsOf(shipId).DockShift), shipId)
 end
 
 local function spawnShip(shipId: string): Model?
@@ -609,7 +615,7 @@ function ShipService:MoveShip(cframe: CFrame): boolean
 		return false
 	end
 	local count = ((control:GetAttribute("MoveCount") or 0) :: number) + 1
-	control:SetAttribute("MoveCFrame", cframe)
+	control:SetAttribute("MoveCFrame", afloat(cframe, sessionShip and sessionShip:GetAttribute("ShipId")))
 	control:SetAttribute("MoveCount", count)
 	local deadline = os.clock() + MOVE_TIMEOUT
 	while hull:GetAttribute("MoveHandled") ~= count do

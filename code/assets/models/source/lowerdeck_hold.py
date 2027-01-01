@@ -15,7 +15,7 @@ def ring_rope(k, c, a, b, r, t=.17, n=12): c, a, b = V(c), V(a), V(b); k.rope([c
 def coil(k, x, y, z, r=1.0, n=3): [ring_rope(k, (x, y + .16 + i * .3, z), (1, 0, 0), (0, 0, 1), r - .07 * (i % 2)) for i in range(n)]
 def sack(k, x, y, z, s=1., band=2): k.lathe((x, y, z), [(0, 0), (.62 * s, 0), (.84 * s, .3 * s), (.8 * s, .8 * s), (.5 * s, 1.2 * s), (.2 * s, 1.34 * s), (.34 * s, 1.58 * s), (0, 1.5 * s)], 9, band, 'ShipTrim')
 def gear(k, kind, s, i):   # dekor yang menempel di dinding petak i
-    z = P_.bay(i); h = P_.BAY / 2 - .25; X = lambda y, d=0., e=0.: s * (min(hollow(z + e - h * .6, y), hollow(z + e + h * .6, y)) - d); y = FLOOR
+    z = P_.bay(i); h = P_.BAY / 2 - .25; CEIL = min(globals()['CEIL'], FLOOR + 10.2); X = lambda y, d=0., e=0.: s * (min(hollow(z + e - h * .6, y), hollow(z + e + h * .6, y)) - d); y = FLOOR
     if kind == 'hammock':   # tempat tidur gantung, dilipat & digantung di antara dua gading
         q = CEIL - 2.6; f = lambda t: V((X(q, 1.1 + .25 * (1 - t * t)), q - .75 * (1 - t * t), z + t * h * .8)); tube(k, [f(t) for t in (-1, -.82, -.5, 0, .5, .82, 1)], [.14, .3, .46, .52, .46, .3, .14], SAIL_A)
         for t in (-1, 1): k.rope([f(t), (s * (hollow(z + t * P_.BAY / 2, q + .9) - .3), q + .9, z + t * P_.BAY / 2)], .1, 5)
@@ -64,7 +64,7 @@ def lower_deck(k):   # sengaja lapang (user): lantai tengah kosong, isinya menem
     else: planked(k, ce, Za, Zb - .001, MID, CEIL, columns(ce(MID) * .999, H['x'], 3, nc), under=CEIL, hole=hole, top=False)
     planked(k, pl, pa, F0, F0, PLAT, columns(pl(F0) * .999, 1.6, 2, 4 if HULL == 3 else 5)); planked(k, pl, F1, pb - .001, F1, PLAT, columns(pl(F1) * .999, 1.6, 2, 4 if HULL == 3 else 5))
     # dinding papan mengikuti lengkung lambung; di panggung ikut condong sampai menutup di linggi haluan & papan buritan
-    m = lambda a, b, n: [a + (b - a) * i / n for i in range(n + 1)]; low = m(FLOOR, PLAT, 2); up = m(PLAT, CEIL, 5 if HULL == 3 else 6); main = m(F0, F1, round((F1 - F0) / 2.4)); tip = (1, .992, .97, .93, .87, .78, .67, .54, .4, .26, .13, 0)
+    m = lambda a, b, n: [a + (b - a) * i / n for i in range(n + 1)]; low = m(FLOOR, PLAT, 2); up = m(PLAT, CEIL, round((CEIL - PLAT) / 1.75)); main = m(F0, F1, round((F1 - F0) / 2.4)); tip = (1, .992, .97, .93, .87, .78, .67, .54, .4, .26, .13, 0)
     bow = [P_.at_end(-1, f) for f in tip]; aft = [P_.at_end(1, f) for f in tip[::-1]]; zs = bow[:-1] + main + aft[1:]
     for j, (a, b) in enumerate(zip(low + up[1:], (low + up[1:])[1:])):
         for p, q in zip(zs, zs[1:]):
@@ -82,10 +82,11 @@ def lower_deck(k):   # sengaja lapang (user): lantai tengah kosong, isinya menem
     def frame_(z, yr):
         sweep(k, [W_(z, y, 1, gp) for y in yr], .5, .8, 6, side=(0, 0, 1)); sweep(k, [W_(z, y, -1, gp) for y in yr], .5, .8, 6, side=(0, 0, 1)); w = P_.wz(z, CEIL); xi = next((h['x'] + .86 for h in (H, HATCH2) if h and h['z0'] - .9 < w < h['z1'] + .9), 0)
         for s in (-1, 1) if xi else (0,): k.beam((s * xi if xi else -(ce(w) - .2), CEIL - .15, w), (s * (ce(w) - .2) if xi else ce(w) - .2, CEIL - .15, w), .74, .5, 5, w=(0, 0, 1))
-    for z in P_.RIBS: frame_(z, [(PLAT if z in (F0, F1) else FLOOR) + .08 + (CEIL + .4 - (PLAT if z in (F0, F1) else FLOOR)) * i / 7 for i in range(8)])
+    for z in P_.RIBS: frame_(z, [(PLAT if z in (F0, F1) else FLOOR) + .08 + (CEIL + .4 - (PLAT if z in (F0, F1) else FLOOR)) * i / 8 for i in range(9)])
     for z in P_.ENDRIBS:
         y0 = next(PLAT + .1 * i for i in range(200) if W_(z, PLAT + .1 * i, 1).x > .75); frame_(z, [y0 - .1 + (CEIL + .4 - y0) * i / 6 for i in range(7)])
     for s in (-1, 1): sweep(k, [W_(z, CEIL - .95, s, .1) for z in bow[3:-1] + main[::2] + ([] if len(main) % 2 else [main[-1]]) + aft[1:-1]], .34, .55, 5)   # lis penahan balok, sepanjang ruangan
+    if CEIL - FLOOR > 13: q = PLAT + .56 * (CEIL - PLAT); [sweep(k, [W_(z, q, s, .1) for z in bow[3:-1] + main[::2] + ([] if len(main) % 2 else [main[-1]]) + aft[1:-1]], .3, .6, 5) for s in (-1, 1)]   # palang kedua: memecah dinding yang tinggi
     ys = m(PLAT + .4, CEIL + .3, 6); sweep(k, [(0, y, ends(y)[0] + (.84 if HULL == 7 else .72)) for y in ys], 1.0 * S, 1.1, 5, side=(1, 0, 0))   # linggi dalam di ujung haluan
     for y, f in ((PLAT + .45 * (CEIL - PLAT), .8), (CEIL - 1.9, .84)): r = [V(P_.wp(P_.at_end(-1, q), y, 1, .12)) for q in (f, .9, .96, .99)]; sweep(k, r + [V((0, y, ends(y)[0] + .5))] + [V((-p.x, p.y, p.z)) for p in r[::-1]], .6, .55, 6)   # siku haluan
     for y, h in ((CEIL - 1.9, .7), (PLAT + .42 * (CEIL - PLAT), .6)): x = hollow(ends(y)[1], y) - .1; k.beam((-x, y, ends(y)[1] - .12), (x, y, ends(y)[1] - .12), h, .5, 6, w=(0, 1, 0))   # balok melintang papan buritan
@@ -99,12 +100,23 @@ def lower_deck(k):   # sengaja lapang (user): lantai tengah kosong, isinya menem
     z = {3: -28.0, 4: -36.6, 5: -42.6, 6: -46.0, 7: -49.0}[HULL]; coil(k, 0, PLAT, z, min(1.15, hollow(z, PLAT) - .25), 3)
     # lubang tangga: papan tepi, pagar tiga sisi, tangga
     for h, fl in zip((H, HATCH2), P_.FLIGHTS): flight(k, h, fl)
+    for l in P_.LANDINGS: landing(k, *l)
+RF, RY = {5: (.86, .21)}.get(P_.HULL, (.78, .20))   # kaki pagar tangga samping: dipilih supaya tiangnya tidak sebidang dengan papan undakan di tiap kapal
+def landing(k, x, z0, z1, y0, y1, run):   # bordes kayu padat, bercabang ke tangga kiri & kanan
+    zm, d, h = (z0 + z1) / 2, z1 - z0, y1 - y0; nw = max(2, round(h / 1.15)); g = h - .3
+    for i in range(nw): k.box((0, y0 + g * (i + .5) / nw, zm + .02), (1, 0, 0), (0, 0, 1), 2 * x - .3, d - .5, g / nw, i % 3, ch=.05)
+    for i in range(3): k.box((0, y1 - .16, z0 + d * (i + .5) / 3), (1, 0, 0), (0, 0, 1), 2 * x, d / 3, .32, 3 + i % 2, ch=.05)
+    n = max(3, round(h / 1.0)); dx, dy = run / n, h / (n + 1)
+    for s in (-1, 1):
+        for i in range(n): t = y1 - dy * (i + 1); c = s * (x + dx * (i + .5)); k.box((c, (y0 + t - .3) / 2, zm), (0, 0, 1), (0, 1, 0), d - .8, t - .3 - y0, dx - .02, 1 + i % 2, ch=.03) if t - .3 - y0 > .15 else None; k.box((c + s * .06, t - .15, zm), (0, 0, 1), (1, 0, 0), d - .1, dx + .12, .3, 3 + i % 2, ch=.05)
+        f = V((s * (x + run * RF), y0 + h * (1 - RF) + RY, z0 + .5)); rail(k, [f, (s * (x - .1), y1 + .03, z0 + .5)], 2.45, True, False)
+    rail(k, [(-x + .1, y1, z0 + .5), (x - .1, y1, z0 + .5)], 2.35)
 def flight(k, H, fl):
     x, a, b, f, FLOOR = H['x'], H['z0'], H['z1'], fl[1], fl[3]; ym, hh = (CEIL + DECK) / 2 - .1, DECK - CEIL + .9
     for s in (-1, 1): k.box((s * (x + .35), ym + .05, (a + b) / 2 - .4), (0, 0, 1), (1, 0, 0), b - a + .8, .9, hh, 5, ch=.06)
     k.box((0, ym - .05, a - .47), (1, 0, 0), (0, 0, 1), 2 * x - .1, .92, hh - .2, 6, ch=.06); k.box((0, (CEIL + DECK) / 2 - .1, b + .22), (1, 0, 0), (0, 0, 1), 2 * x - .06, .5, DECK - CEIL + .46, 5, ch=.06)
     yb = DECK + .3; [rail(k, [(s * (x + .35), yb, b - .1), (s * (x + .35), yb, a - .35)], 2.35) for s in (-1, 1)]; rail(k, [(-x + .1, yb, a - .35), (x - .1, yb, a - .35)], 2.2, False, False)
-    n = STEPS if FLOOR == P_.FLOOR else round(STEPS * (DECK - FLOOR) / (DECK - P_.FLOOR)); dy, dz = (DECK - FLOOR) / (n + 1), (b - f) / n
-    for i in range(n): k.box((0, FLOOR + dy * (i + 1) - .16, f + dz * (i + .5)), (1, 0, 0), (0, 0, 1), 2 * x - .72, dz + .2, .32, 3 + i % 2, ch=.06)
+    n = round(DECK - FLOOR); dy, dz = (DECK - FLOOR) / (n + 1), (b - f) / n
+    for i in range(n): k.box((0, FLOOR + dy * (i + 1) - .19, f + dz * (i + .5)), (1, 0, 0), (0, 0, 1), 2 * x - .72, dz + .2, .32, 3 + i % 2, ch=.06)
     for s in (-1, 1): slab(k, [(f - .3, FLOOR), (f + .9, FLOOR), (b - .06, CEIL - .55), (b - .06, DECK - .4), (b - .9, DECK - .4), (f - .3, FLOOR + 1.0)], *sorted((s * (x - .5), s * (x - .12))), 6)
 UP_ = P_.UP

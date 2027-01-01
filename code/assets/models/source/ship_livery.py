@@ -24,7 +24,7 @@ elif LD:   # kapal berdek bawah: ukuran pita & lis sama dengan lowerdeck_ship.py
     side = lambda z, y, s, out=0.: V(skin(z, y, s, out)) if y <= main(z) else V((s * (skin(z, main(z))[0] + out), y, lean(z, y))) if foretop(z) > main(z) else V(wall(z, y, s, out))   # dinding kabin depan kapal ke-7 tegak di atas lambung
     def aft(x, y, out=0.): return V((x, y, lean(STERN, y) + out))
     top = main; WALE = lambda z: DECK - .65 + lift(z); STRIPE = lambda z: (DECK - .40 - HB + lift(z), DECK - .92 + lift(z))
-    ZR = [BOW + .4, BOW + .9] + [BOW + 1.7 + i * 1.3 for i in range(int((STERN - CORNER - BOW - 2.3) / 1.3) + 1)] + [STERN - CORNER * f for f in (1, .65, .38, .18, .03)]; STEMY = (main(BOW) - .6, KEEL + 1.3 * (DECK + WALL - KEEL), DECK + 3.4) * (HULL >= 5) + (DECK + 1.6, DECK - .2, DECK - 1.8, .6); UNDER = lambda z: keel(z) + (main(z) - keel(z)) * .42; y0 = main(BOW)
+    ZR = [BOW + .4, BOW + .9] + [BOW + 1.7 + i * 1.3 for i in range(int((STERN - CORNER - BOW - 2.3) / 1.3) + 1)] + [STERN - CORNER * f for f in (1, .65, .38, .18, .03)]; STEMY = (main(BOW) - .6, min(main(BOW) - 1.9, KEEL + 1.3 * (DECK + WALL - KEEL)), DECK + 3.4) * (HULL >= 5) + (DECK + 1.6, DECK - .2, DECK - 1.8, .6); UNDER = lambda z: keel(z) + (main(z) - keel(z)) * .42; y0 = main(BOW)
     STEM = [(0, y0 + 2.5, lean(BOW, y0) - .45)] + [(0, y, lean(BOW, y) - .3) for y in STEMY]; KIT = SHIP_ID + 'Kit'; FIG_AT = FIG
 else:
     from wavebreaker_cabin_shape import *
@@ -263,7 +263,7 @@ def manes(col, step, out=.07, stern=False):
         for s in sides: row(lambda a, y, o: aft(a, y, o + .06), s * .4, 1, s, V((0, 0, 1)), lambda a: lo, lambda a: hi)
 LOW = (.14, .04)   # lis bawah (keluar, naik) di kapal ke-6 & ke-7; kapal lain -.02
 def lion():
-    manes('lion_maroon', 4.4 if S_ else 4.8 * KS, stern=S_); mould(lambda z: WALE(z) + .42, 'lion_gold', ZB, ZE, .22, skip=1 if SHIP in 'GH' else 2); mould(lambda z: STRIPE(z)[0] + (LOW[1] if SHIP in 'GH' else -.02), 'lion_gold', ZB, ZE, .15, .2 if S_ else .3, .03 if S_ else LOW[0] if SHIP in 'GH' else .14, skip=2); bolts('lion_gold', lambda z: WALE(z) - .02, 4.8)
+    manes('lion_maroon', 4.4 if S_ else 4.8 * KS, .09 if SHIP == 'G' else .07, stern=S_); mould(lambda z: WALE(z) + .42, 'lion_gold', ZB, ZE, .22, skip=1 if SHIP in 'GH' else 2); mould(lambda z: STRIPE(z)[0] + (LOW[1] if SHIP in 'GH' else -.02), 'lion_gold', ZB, ZE, .15, .2 if S_ else .3, .03 if S_ else LOW[0] if SHIP in 'GH' else .14, skip=2); bolts('lion_gold', lambda z: WALE(z) - .02, 4.8)
     stem(YT - 2.6, YT - 3.2, 'lion_gold'); balcony('lion_gold'); nameplate('lion_gold', .2)
 def feathers(col, tip, cover, step, out=.10, z0=None):
     """Hamparan bulu sayap menerus di pita, menyapu ke buritan: baris bulu terbang lebar saling menindih seperti genting + jalur bulu penutup di tepi atas. step = jarak antarbulu, z0 = mulai."""

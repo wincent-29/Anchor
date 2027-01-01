@@ -53,6 +53,8 @@ end
 
 function ShipLadders.wire(model: Model)
 	local hull = model.PrimaryPart :: BasePart
+	local stats = ShipsConfig.Stats[model:GetAttribute("ShipId") :: string]
+	local waterline = -(stats and stats.FloatOffset or ShipsConfig.Physics.FloatOffset)
 	for _, part in model:GetDescendants() do
 		if not part:IsA("TrussPart") or part.Name ~= LADDER_NAME then
 			continue
@@ -62,7 +64,7 @@ function ShipLadders.wire(model: Model)
 		-- Setinggi permukaan laut: terjangkau dari air & pantai, di luar jangkauan pemain yang sudah di dek.
 		local spot = Instance.new("Attachment")
 		spot.Name = "LadderPrompt"
-		spot.Position = Vector3.new(ladder.X, -ShipsConfig.Physics.FloatOffset, ladder.Z)
+		spot.Position = Vector3.new(ladder.X, waterline, ladder.Z)
 		spot.Parent = hull
 		Prompts.create(spot, {
 			Name = "BoardPrompt",

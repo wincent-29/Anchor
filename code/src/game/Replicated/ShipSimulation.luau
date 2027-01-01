@@ -464,7 +464,7 @@ local function stepShip(entry: ShipEntry, dt: number)
 	local roll =
 		math.clamp(math.atan2(hRight - hLeft, sampleWid * 2) * buoyancy.RollScale * rockDamp, -MaxRollRad, MaxRollRad)
 
-	entry.Float.Position = Vector3.new(0, avgWaveY + ShipsConfig.Physics.FloatOffset, 0)
+	entry.Float.Position = Vector3.new(0, avgWaveY + (stats.FloatOffset or ShipsConfig.Physics.FloatOffset), 0)
 	entry.Orientation.CFrame = CFrame.Angles(0, currentYaw, 0) * CFrame.Angles(pitch, 0, roll)
 	entry.Velocity.PlaneVelocity = Vector2.new(velocity.X, velocity.Z)
 

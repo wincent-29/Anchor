@@ -1,5 +1,6 @@
 --!strict
 -- Penahan fisika kapal (dipakai kapal pemain & kapal musuh): gerak datar, arah hadap, dan apung.
+-- `cframe` = pose awal Hull; tingginya dipakai sebagai tinggi apung sampai simulasi berjalan.
 -- Hasil di Part "Hull": Attachment "ShipCenter", LinearVelocity "ShipVelocity", AlignOrientation "ShipOrientation",
 -- AlignPosition "ShipFloat". Nilainya diisi tiap langkah oleh simulasi kapal.
 
@@ -45,7 +46,7 @@ function ShipPhysics.attach(hull: BasePart, cframe: CFrame): Constraints
 	float.Attachment0 = center
 	float.ForceLimitMode = Enum.ForceLimitMode.PerAxis
 	float.MaxAxesForce = Vector3.new(0, PhysicsConfig.MaxForce, 0)
-	float.Position = Vector3.new(0, Config.World.SeaLevel + PhysicsConfig.FloatOffset, 0)
+	float.Position = Vector3.new(0, cframe.Position.Y, 0)
 	float.Responsiveness = PhysicsConfig.FloatResponsiveness
 	float.Parent = hull
 	return { Velocity = velocity, Orientation = orientation, Float = float }

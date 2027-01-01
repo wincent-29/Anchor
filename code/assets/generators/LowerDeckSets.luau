@@ -205,11 +205,151 @@ local CENTERS5 = {
 -- </DATA5>
 
 -- <DATA6> (ditulis source/ship_export.py, jangan diubah tangan)
-local CENTERS6: { [string]: any } = {}
+local CENTERS6 = {
+	ironbound = {
+		LiveryG_Hull = Vector3.new(0, 3.795, -7.516),
+		LiveryG_Trim = Vector3.new(0, 5.062, -23.298),
+		SailG_Flag = Vector3.new(0, 38.51, 19.565),
+		SailG_Jib = Vector3.new(-0.801, 32.15, 22.25),
+		SailG_Paint = Vector3.new(0, 38.565, 22.903),
+	},
+	navalbrass = {
+		LiveryG_Hull = Vector3.new(0, 3.795, -7.516),
+		LiveryG_Trim = Vector3.new(0, 9.207, -8.499),
+		SailG_Flag = Vector3.new(0, 38.51, 19.565),
+		SailG_Jib = Vector3.new(-0.801, 32.15, 22.25),
+		SailG_Paint = Vector3.new(0, 38.565, 22.903),
+	},
+	gilded = {
+		LiveryG_Hull = Vector3.new(0, 3.795, -7.516),
+		LiveryG_Trim = Vector3.new(0, 8.921, -8.499),
+		SailG_Flag = Vector3.new(0, 38.51, 19.565),
+		SailG_Jib = Vector3.new(-0.801, 32.15, 22.25),
+		SailG_Paint = Vector3.new(0, 39.479, 22.903),
+	},
+	marlin = {
+		LiveryG_Hull = Vector3.new(0, 3.795, -7.516),
+		LiveryG_Trim = Vector3.new(0, 7.213, -8.499),
+		SailG_Flag = Vector3.new(0, 38.51, 19.565),
+		SailG_Jib = Vector3.new(-0.801, 32.15, 22.25),
+		SailG_Paint = Vector3.new(0, 38.565, 22.903),
+		ScrollG_Paint = Vector3.new(0, -1.781, 1.978),
+	},
+	turtle = {
+		LiveryG_Hull = Vector3.new(0, 3.795, -7.516),
+		LiveryG_Trim = Vector3.new(0, 7.454, -8.499),
+		SailG_Flag = Vector3.new(0, 38.51, 19.565),
+		SailG_Jib = Vector3.new(-0.801, 32.15, 22.25),
+		SailG_Paint = Vector3.new(0, 38.565, 22.903),
+		ScrollG_Paint = Vector3.new(0, -1.781, 1.978),
+	},
+	ram = {
+		LiveryG_Hull = Vector3.new(0, 3.795, -7.516),
+		LiveryG_Trim = Vector3.new(0, 7.446, -8.473),
+		SailG_Flag = Vector3.new(0, 38.51, 19.565),
+		SailG_Jib = Vector3.new(-0.801, 32.15, 22.25),
+		SailG_Paint = Vector3.new(0, 38.565, 22.903),
+		ScrollG_Paint = Vector3.new(0, -1.781, 1.978),
+	},
+	shark = {
+		LiveryG_Hull = Vector3.new(0, 3.795, -7.516),
+		LiveryG_Trim = Vector3.new(0, 7.213, -8.499),
+		SailG_Flag = Vector3.new(0.002, 38.564, 19.555),
+		SailG_Jib = Vector3.new(-0.801, 32.15, 22.25),
+		SailG_Paint = Vector3.new(0, 38.565, 22.903),
+		ScrollG_Paint = Vector3.new(0, -1.781, 1.978),
+	},
+	eagle = {
+		LiveryG_Hull = Vector3.new(0, 3.795, -7.516),
+		LiveryG_Trim = Vector3.new(0.002, 7.683, -8.499),
+		SailG_Flag = Vector3.new(-0.001, 38.672, 19.555),
+		SailG_Jib = Vector3.new(-0.801, 32.15, 22.25),
+		SailG_Paint = Vector3.new(0, 38.569, 22.903),
+		ScrollG_Paint = Vector3.new(0, -0.978, 2.109),
+	},
+	lion = {
+		LiveryG_Hull = Vector3.new(0, 3.795, -7.516),
+		LiveryG_Trim = Vector3.new(0, 7.275, -8.499),
+		SailG_Flag = Vector3.new(0, 38.51, 19.565),
+		SailG_Jib = Vector3.new(-0.801, 32.15, 22.25),
+		SailG_Paint = Vector3.new(0, 38.565, 22.903),
+		ScrollG_Paint = Vector3.new(0, -1.781, 1.978),
+	},
+}
 -- </DATA6>
 
 -- <DATA7> (ditulis source/ship_export.py, jangan diubah tangan)
-local CENTERS7: { [string]: any } = {}
+local CENTERS7 = {
+	ironbound = {
+		LiveryH_Hull = Vector3.new(0, 5.598, -5.338),
+		LiveryH_Trim = Vector3.new(0, 5.808, -26.85),
+		SailH_Flag = Vector3.new(0, 41.76, 27.418),
+		SailH_Jib = Vector3.new(-0.897, 34.9, 26.25),
+		SailH_Paint = Vector3.new(0, 41.707, 26.762),
+	},
+	navalbrass = {
+		LiveryH_Hull = Vector3.new(0, 5.598, -5.338),
+		LiveryH_Trim = Vector3.new(0, 10.303, -5.238),
+		SailH_Flag = Vector3.new(0, 41.76, 27.418),
+		SailH_Jib = Vector3.new(-0.897, 34.9, 26.25),
+		SailH_Paint = Vector3.new(0, 41.707, 26.762),
+	},
+	gilded = {
+		LiveryH_Hull = Vector3.new(0, 5.598, -5.338),
+		LiveryH_Trim = Vector3.new(0, 9.868, -5.238),
+		SailH_Flag = Vector3.new(0, 41.76, 27.418),
+		SailH_Jib = Vector3.new(-0.897, 34.9, 26.25),
+		SailH_Paint = Vector3.new(0, 42.73, 26.762),
+	},
+	marlin = {
+		LiveryH_Hull = Vector3.new(0, 5.598, -5.338),
+		LiveryH_Trim = Vector3.new(0, 8.12, -5.238),
+		SailH_Flag = Vector3.new(0, 41.76, 27.418),
+		SailH_Jib = Vector3.new(-0.897, 34.9, 26.25),
+		SailH_Paint = Vector3.new(0, 41.707, 26.762),
+		ScrollH_Paint = Vector3.new(0, -1.778, 1.981),
+	},
+	turtle = {
+		LiveryH_Hull = Vector3.new(0, 5.598, -5.338),
+		LiveryH_Trim = Vector3.new(0, 8.38, -5.238),
+		SailH_Flag = Vector3.new(0, 41.76, 27.418),
+		SailH_Jib = Vector3.new(-0.897, 34.9, 26.25),
+		SailH_Paint = Vector3.new(0, 41.707, 26.762),
+		ScrollH_Paint = Vector3.new(0, -1.778, 1.981),
+	},
+	ram = {
+		LiveryH_Hull = Vector3.new(0, 5.598, -5.338),
+		LiveryH_Trim = Vector3.new(0, 8.371, -5.238),
+		SailH_Flag = Vector3.new(0, 41.76, 27.418),
+		SailH_Jib = Vector3.new(-0.897, 34.9, 26.25),
+		SailH_Paint = Vector3.new(0, 41.707, 26.762),
+		ScrollH_Paint = Vector3.new(0, -1.778, 1.981),
+	},
+	shark = {
+		LiveryH_Hull = Vector3.new(0, 5.598, -5.338),
+		LiveryH_Trim = Vector3.new(0, 8.12, -5.238),
+		SailH_Flag = Vector3.new(0.002, 41.814, 27.404),
+		SailH_Jib = Vector3.new(-0.897, 34.9, 26.25),
+		SailH_Paint = Vector3.new(0, 41.707, 26.762),
+		ScrollH_Paint = Vector3.new(0, -1.778, 1.981),
+	},
+	eagle = {
+		LiveryH_Hull = Vector3.new(0, 5.598, -5.338),
+		LiveryH_Trim = Vector3.new(0.003, 8.636, -5.238),
+		SailH_Flag = Vector3.new(-0.001, 41.922, 27.404),
+		SailH_Jib = Vector3.new(-0.897, 34.9, 26.25),
+		SailH_Paint = Vector3.new(0, 41.711, 26.762),
+		ScrollH_Paint = Vector3.new(0, -0.972, 2.105),
+	},
+	lion = {
+		LiveryH_Hull = Vector3.new(0, 5.598, -5.338),
+		LiveryH_Trim = Vector3.new(0, 8.182, -5.238),
+		SailH_Flag = Vector3.new(0, 41.76, 27.418),
+		SailH_Jib = Vector3.new(-0.897, 34.9, 26.25),
+		SailH_Paint = Vector3.new(0, 41.707, 26.762),
+		ScrollH_Paint = Vector3.new(0, -1.778, 1.981),
+	},
+}
 -- </DATA7>
 
 -- Asset = ID model LowerDeckSet; Ship<n>Asset = ID model Ship<n>Set (diisi sesudah diunggah). Figurehead: patungnya disalin dari kapal awal, sulurnya khusus kapal ini. Tint = sama dengan ShipLivery.luau.

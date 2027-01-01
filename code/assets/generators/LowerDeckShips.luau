@@ -1,7 +1,7 @@
 -- Perakit kapal ketiga, keempat, & kelima (Tradewind, Sovereign, Ship5; berdek bawah). Dijalankan di mode Edit di Main Game sesudah aset
 -- "TradewindKit" (136263653399664), "SovereignKit" (116730484124784), & "Ship5Kit" (94352583009363) dimasukkan ke Workspace; yang ada saja yang dirakit. Bukan skrip game.
 -- Hasil: ServerStorage.Assets.Ships.<ShipId>. Mesh hanya tampilan; kolisi memakai Part "Collider_*" tak terlihat.
--- Dek bawah: Part "Hold" (Tag ShipHold) + "HoldGloom" (vault System_Notes "Palka / bilge").
+-- Dek bawah: Part "Hold" (Tag ShipHold) + "HoldGlass" di mulut tangga (vault System_Notes "Palka / bilge").
 -- Lentera dek bawah: Part Neon "HoldGlow" (kaca yang menyala) + PointLight ber-Tag "HoldLamp"; terang & kelipnya diatur
 -- HoldController dari ShipsConfig.LowerDeckLamp.
 
@@ -58,22 +58,8 @@ local SHIPS = {
 			{ 0.96, 9.048 },
 			{ 1, 7.722 },
 		},
-		-- { setengah lebar di awal & akhir, z awal, z akhir }: pelat gelap di garis air, mengikuti lambung
-		Gloom = {
-			{ 0.57, 1.132, -34.248, -33.318 },
-			{ 1.132, 2.259, -33.318, -31.823 },
-			{ 2.259, 4.015, -31.823, -29.375 },
-			{ 4.015, 6.299, -29.375, -25.839 },
-			{ 6.299, 9.125, -25.839, -20.4 },
-			{ 9.125, 11.764, -20.4, -11.3 },
-			{ 11.764, 12.055, -11.3, -2.2 },
-			{ 12.055, 11.59, -2.2, 6.9 },
-			{ 11.59, 10.436, 6.9, 16 },
-			{ 10.436, 9.311, 16, 20.449 },
-			{ 9.311, 7.512, 20.449, 24.342 },
-			{ 7.512, 5.701, 24.342, 26.344 },
-			{ 5.701, 4.651, 26.344, 27.322 },
-		},
+		-- mulut tangga: setengah lebar, z awal, z akhir
+		Hatch = { 2.5, -6.5, 4.2 },
 		-- { awal, akhir }: garis temu dinding & langit-langit, ditutup bilah gelap supaya langit tidak tembus
 		Seal = {
 			{ Vector3.new(0.224, 3.66, -35.535), Vector3.new(1.585, 3.66, -34.625) },
@@ -1309,22 +1295,8 @@ local SHIPS = {
 			{ 0.96, 11.423 },
 			{ 1, 9.64 },
 		},
-		-- { setengah lebar di awal & akhir, z awal, z akhir }: pelat gelap di garis air, mengikuti lambung
-		Gloom = {
-			{ 0.57, 1.348, -42.154, -41.128 },
-			{ 1.348, 2.683, -41.128, -39.423 },
-			{ 2.683, 4.682, -39.423, -36.632 },
-			{ 4.682, 7.301, -36.632, -32.601 },
-			{ 7.301, 10.676, -32.601, -26.4 },
-			{ 10.676, 14.478, -26.4, -14.675 },
-			{ 14.478, 14.98, -14.675, -2.95 },
-			{ 14.98, 14.326, -2.95, 8.775 },
-			{ 14.326, 12.525, 8.775, 20.5 },
-			{ 12.525, 11.026, 20.5, 25.471 },
-			{ 11.026, 8.864, 25.471, 29.82 },
-			{ 8.864, 6.923, 29.82, 32.057 },
-			{ 6.923, 5.832, 32.057, 33.127 },
-		},
+		-- mulut tangga: setengah lebar, z awal, z akhir
+		Hatch = { 2.8, -10.5, 2.2 },
 		-- { awal, akhir }: garis temu dinding & langit-langit, ditutup bilah gelap supaya langit tidak tembus
 		Seal = {
 			{ Vector3.new(0.227, 4.46, -43.827), Vector3.new(2.043, 4.46, -42.701) },
@@ -2575,22 +2547,8 @@ local SHIPS = {
 			{ 0.96, 12.967 },
 			{ 1, 10.953 },
 		},
-		-- { setengah lebar di awal & akhir, z awal, z akhir }: pelat gelap di garis air, mengikuti lambung
-		Gloom = {
-			{ 0.57, 1.562, -48.911, -47.728 },
-			{ 1.562, 3.142, -47.728, -45.675 },
-			{ 3.142, 5.468, -45.675, -42.316 },
-			{ 5.468, 8.499, -42.316, -37.464 },
-			{ 8.499, 12.37, -37.464, -30 },
-			{ 12.37, 16.488, -30, -16.375 },
-			{ 16.488, 16.945, -16.375, -2.75 },
-			{ 16.945, 16.128, -2.75, 10.875 },
-			{ 16.128, 13.888, 10.875, 24.5 },
-			{ 13.888, 12.304, 24.5, 29.563 },
-			{ 12.304, 10.066, 29.563, 33.993 },
-			{ 10.066, 8.09, 33.993, 36.271 },
-			{ 8.09, 6.985, 36.271, 37.357 },
-		},
+		-- mulut tangga: setengah lebar, z awal, z akhir
+		Hatch = { 3, -6.6, 6.4 },
 		-- { awal, akhir }: garis temu dinding & langit-langit, ditutup bilah gelap supaya langit tidak tembus
 		Seal = {
 			{ Vector3.new(0.224, 4.66, -50.836), Vector3.new(2.314, 4.66, -49.537) },
@@ -3823,7 +3781,7 @@ local HOLD_BRIGHTNESS = 0.9 -- hanya di mode Edit; di game memakai ShipsConfig.L
 local HOLD_GLOW = Color3.fromRGB(255, 150, 80)
 local GLOOM = Color3.fromRGB(14, 11, 9)
 local SEAL = Vector2.new(0.7, 0.24) -- lebar & tebal bilah penutup celah langit-langit
-local GLOOM_Y = -0.6 -- sedikit di atas puncak ombak yang menembus lambung
+local GLASS_LIFT = 0.3 -- kaca mulut tangga di dalam tebal geladak, di atas langit-langit
 local CAMERA_WALLS = { Collider_Cabin = true, Collider_Roof = true, Collider_Hull = true }
 
 local function block(name: string, size: Vector3, cframe: CFrame, parent: Instance, className: string?): BasePart
@@ -3983,27 +3941,18 @@ local function build(shipId: string, data: any, kit: Instance): Model
 	hold:SetAttribute("FlatFloor", NumberRange.new(data.Hold.FlatFrom - middle.Z, data.Hold.FlatTo - middle.Z))
 	hold.CanCollide, hold.CanQuery = false, false
 	CollectionService:AddTag(hold, "ShipHold")
-	local function gloom(extent: Vector3, cframe: CFrame, className: string?)
-		local part = block("HoldGloom", extent, cframe, ship, className)
-		part.Transparency = 0
-		part.Color = GLOOM
-		part.CanCollide, part.CanQuery = false, false
-		CollectionService:AddTag(part, "HoldGloom")
-	end
-	for _, strip in data.Gloom do
-		-- Trapesium = balok tengah + dua baji rebah, supaya tepinya tidak menembus lambung.
-		local first, last, from, to = strip[1], strip[2], strip[3], strip[4]
-		local narrow, extra, z = math.min(first, last), math.abs(last - first), (from + to) / 2
-		gloom(Vector3.new(narrow * 2, 0.1, to - from), CFrame.new(0, GLOOM_Y, z))
-		if extra > 0.05 then
-			local wide = Vector3.zAxis * (if last > first then 1 else -1)
-			for _, side in { Vector3.xAxis, -Vector3.xAxis } do
-				local position = side * (narrow + extra / 2) + Vector3.new(0, GLOOM_Y, z)
-				local cframe = CFrame.fromMatrix(position, side:Cross(wide), side, wide)
-				gloom(Vector3.new(0.1, extra, to - from), cframe, "WedgePart")
-			end
-		end
-	end
+	-- Laut tembus pandang tidak digambar di belakang Glass: dilihat dari dek, airnya hilang & ruangan bawah langsung terlihat.
+	local hatch = data.Hatch
+	local glass = block(
+		"HoldGlass",
+		Vector3.new(hatch[1] * 2 + 0.2, 0.05, hatch[3] - hatch[2] + 0.2),
+		CFrame.new(0, high.Y + GLASS_LIFT, (hatch[2] + hatch[3]) / 2),
+		ship
+	)
+	glass.Material = Enum.Material.Glass
+	glass.Transparency = 0.99 -- jangan 1: kacanya tidak digambar dan airnya muncul lagi
+	glass.Color = Color3.new()
+	glass.CanCollide, glass.CanQuery = false, false
 
 	for _, edge in data.Seal do
 		for _, side in { 1, -1 } do

@@ -1,15 +1,15 @@
 --!strict
 -- Palka di bawah garis air (GameShared/ShipHolds). Permukaan laut menembus lambung dan tidak bisa dilubangi, jadi:
---   * kepala pemain di dalam palka -> kameranya ditahan di dalam juga, dan laut di sekitar tidak digambar;
---   * selama di dalam, layar digelapkan & warnanya diredam (ShipsConfig.LowerDeckMood);
+--   * kepala pemain turun lewat tangga -> kameranya beralih halus ke dalam (ShipsConfig.LowerDeckCamera); laut di sekitar
+--     tidak digambar selama kamera di dalam;
+--   * makin dalam turunnya, layar makin gelap & warnanya makin redup (ShipsConfig.LowerDeckMood);
 --   * lentera dek bawah (PointLight ber-Tag "HoldLamp") memakai terang & kelip ShipsConfig.LowerDeckLamp;
---   * dilihat dari luar -> Part "HoldGloom" (gelap, sedikit di atas garis air) menutupi air yang menembus lambung.
+--   * dilihat dari dek -> Part Glass "HoldGlass" di mulut tangga: laut yang tembus pandang tidak digambar di belakangnya.
 
 local CollectionService = game:GetService("CollectionService")
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -19,18 +19,24 @@ local LocalCharacter = require(script.Parent.Parent.LocalCharacter)
 
 local Mood = Config.Ships.LowerDeckMood
 local Lamp = Config.Ships.LowerDeckLamp
+local View = Config.Ships.LowerDeckCamera
 local LAMP_TAG = "HoldLamp"
-local GLOOM_TAG = "HoldGloom"
+local GLASS_NAME = "HoldGlass" -- anak langsung Model kapal, menandai letak & ukuran mulut tangga
 local WALL_GAP = 0.6 -- jarak kamera dari dinding palka (studs)
-local RETURN_SPEED = 8 -- kecepatan kamera mundur lagi setelah terjepit; mendekat selalu seketika
+local DECK_ABOVE = 1.4 -- tebal geladak + celah di atas langit-langit; kamera yang melewatinya sudah dianggap di dalam (studs)
+local HATCH_ABOVE = 3 -- kepala setinggi ini di atas langit-langit = sedang di mulut tangga; berdiri di dek lebih tinggi (studs)
+local WEIGHT_LAG = 0.15 -- saat naik, bobot kamera palka paling banyak tertinggal sebesar ini dari kedalaman kepala
+local SETTLED = 0.3 -- selisih jarak kamera yang dianggap sudah sampai (studs)
 
-local reach = math.huge -- jarak kamera ke kepala yang sedang dipakai di dalam palka (studs)
+local weight = 0 -- 0 = kamera bawaan, 1 = kamera palka; naik menurut kedalaman kepala di tangga
+local reach = 0 -- jarak kamera ke kepala yang sedang dipakai (studs)
+local settled = false -- sudah selesai masuk: dinding memotong kamera seketika lagi
+local moodLevel = 0
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Include
 rayParams.RespectCanCollide = true
 
 local mood: ColorCorrectionEffect? = nil
-local moodShown = false
 local daylight = {
 	Ambient = Lighting.Ambient,
 	OutdoorAmbient = Lighting.OutdoorAmbient,
@@ -40,11 +46,12 @@ local lamps: { [PointLight]: number } = {} -- benih kelip, supaya tiap lentera b
 
 local HoldController = {}
 
-local function showMood(shown: boolean)
-	if shown == moodShown then
+-- level 0 = siang, 1 = remang penuh. Cahaya langit ikut dipadamkan, kalau tidak lentera tenggelam di ruangan yang terang merata.
+local function applyMood(level: number)
+	if level == moodLevel then
 		return
 	end
-	moodShown = shown
+	moodLevel = level
 	local effect = mood
 	if not effect then
 		effect = Instance.new("ColorCorrectionEffect")
@@ -52,18 +59,19 @@ local function showMood(shown: boolean)
 		effect.Parent = Lighting
 		mood = effect
 	end
-	TweenService:Create(effect, TweenInfo.new(Mood.FadeTime, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-		Brightness = if shown then Mood.Brightness else 0,
-		Contrast = if shown then Mood.Contrast else 0,
-		Saturation = if shown then Mood.Saturation else 0,
-		TintColor = if shown then Mood.Tint else Color3.new(1, 1, 1),
-	}):Play()
-	-- Cahaya langit ikut dipadamkan, kalau tidak lentera tenggelam di ruangan yang terang merata.
-	TweenService:Create(Lighting, TweenInfo.new(Mood.FadeTime, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-		Ambient = if shown then Mood.Ambient else daylight.Ambient,
-		OutdoorAmbient = if shown then Mood.Ambient else daylight.OutdoorAmbient,
-		EnvironmentDiffuseScale = if shown then 0 else daylight.EnvironmentDiffuseScale,
-	}):Play()
+	effect.Brightness = Mood.Brightness * level
+	effect.Contrast = Mood.Contrast * level
+	effect.Saturation = Mood.Saturation * level
+	effect.TintColor = Color3.new(1, 1, 1):Lerp(Mood.Tint, level)
+	Lighting.Ambient = daylight.Ambient:Lerp(Mood.Ambient, level)
+	Lighting.OutdoorAmbient = daylight.OutdoorAmbient:Lerp(Mood.Ambient, level)
+	Lighting.EnvironmentDiffuseScale = daylight.EnvironmentDiffuseScale * (1 - level)
+end
+
+-- Mendekati `goal` secara halus, lalu berhenti tepat di sana.
+local function approach(value: number, goal: number, speed: number, dt: number): number
+	local result = math.lerp(goal, value, math.exp(-speed * dt))
+	return if math.abs(result - goal) < 0.002 then goal else result
 end
 
 local function addLamp(instance: Instance)
@@ -75,7 +83,7 @@ local function addLamp(instance: Instance)
 	end
 end
 
--- Nyala api bergoyang halus; hanya dihitung selama pemain di dalam palka.
+-- Nyala api bergoyang halus; hanya dihitung selama pemain / kamera di dalam palka.
 local function flicker(hold: BasePart)
 	local now = os.clock() * Lamp.Flicker.Speed
 	for lamp, seed in lamps do
@@ -85,18 +93,62 @@ local function flicker(hold: BasePart)
 	end
 end
 
--- Kamera diturunkan ke bawah langit-langit (bukan ditarik lurus ke kepala), lalu dipotong di depan tangga & dinding.
-local function insideView(hold: BasePart, focus: Vector3, position: Vector3, dt: number): Vector3
-	local offset = ShipHolds.clamp(hold, position, WALL_GAP) - focus
+-- Seberapa jauh kepala sudah meninggalkan mulut tangga (0..1): ke bawah langit-langit, atau ke samping di dalam ruangan.
+local function depthInside(hold: BasePart, focus: Vector3): number
+	local glass = (hold.Parent :: Instance):FindFirstChild(GLASS_NAME)
+	if not glass or not glass:IsA("BasePart") then
+		return 1
+	end
+	local offset = glass.CFrame:PointToObjectSpace(focus)
+	local aside = math.max(math.abs(offset.X) - glass.Size.X / 2, math.abs(offset.Z) - glass.Size.Z / 2, 0)
+	local depth = math.clamp(math.max(-offset.Y / View.BlendDepth, aside / View.BlendAside), 0, 1)
+	return depth * depth * (3 - 2 * depth)
+end
+
+-- Kamera beralih dari letak bawaannya ke bawah langit-langit (bukan ditarik lurus ke kepala), lalu dipotong di depan
+-- tangga & dinding. Jaraknya selalu meluncur, supaya tidak pernah melompat saat geladak mulai menghalangi.
+local function blendView(hold: BasePart, focus: Vector3, camera: Camera, dt: number)
+	local native = camera.CFrame.Position - focus
+	local offset = native:Lerp(ShipHolds.clamp(hold, camera.CFrame.Position, WALL_GAP) - focus, weight)
 	local distance = offset.Magnitude
-	if distance < 0.1 then
-		return position
+	if native.Magnitude < WALL_GAP or distance < 0.1 then
+		reach = native.Magnitude -- sudut pandang orang pertama
+		return
 	end
 	rayParams.FilterDescendantsInstances = { hold.Parent :: Instance }
 	local hit = Workspace:Raycast(focus, offset, rayParams)
 	local free = if hit then math.max(hit.Distance - WALL_GAP, 0) else distance
-	reach = if free < reach then free else math.lerp(free, reach, math.exp(-RETURN_SPEED * dt))
-	return focus + offset.Unit * reach
+	if weight < 1 then
+		settled = false
+	elseif math.abs(reach - free) < SETTLED then
+		settled = true
+	end
+	if free > reach then
+		reach = approach(reach, free, View.ReturnSpeed, dt)
+	else
+		reach = if settled then free else approach(reach, free, View.EnterSpeed, dt)
+	end
+	if reach <= WALL_GAP then
+		return
+	end
+	-- Arah pandang hanya dikoreksi sebesar pergeseran kamera, jadi di bobot 0 sama persis dengan kamera bawaan.
+	local position = focus + offset.Unit * reach
+	local look = CFrame.fromRotationBetweenVectors(native.Unit, offset.Unit) * camera.CFrame.LookVector
+	camera.CFrame = CFrame.lookAt(position, position + look)
+end
+
+local lastHold: BasePart? = nil
+local native: CFrame? = nil -- letak kamera bawaan sebelum dikoreksi di frame terakhir
+local corrected: CFrame? = nil
+
+-- Kamera bawaan membaca arah pandang dari CFrame frame sebelumnya. Tanpa dikembalikan dulu, koreksi palka menumpuk dan
+-- tundukan kamera pemain berubah sendiri.
+local function restoreNative()
+	local camera = Workspace.CurrentCamera
+	if camera and native and camera.CFrame == corrected and camera.CameraType == Enum.CameraType.Custom then
+		camera.CFrame = native
+	end
+	native, corrected = nil, nil
 end
 
 local function step(dt: number)
@@ -104,27 +156,46 @@ local function step(dt: number)
 	if not camera then
 		return
 	end
-	local root = LocalCharacter.alive()
 	local focus = camera.Focus.Position
-	local hold = if root then ShipHolds.at(focus) else nil
-	if hold then
-		local position = insideView(hold, focus, camera.CFrame.Position, dt)
-		if (focus - position).Magnitude > WALL_GAP then
-			camera.CFrame = CFrame.lookAt(position, focus)
+	local hold: BasePart? = nil
+	if LocalCharacter.alive() then
+		hold = ShipHolds.at(focus) or ShipHolds.at(focus - Vector3.yAxis * HATCH_ABOVE)
+	end
+	local depth = if hold then depthInside(hold, focus) else 0
+	weight = math.min(approach(weight, depth, View.BlendSpeed, dt), depth + WEIGHT_LAG)
+
+	-- Palka terakhir tetap dipakai sampai kameranya selesai kembali ke letak bawaan di atas dek.
+	local active = hold or lastHold
+	local before = camera.CFrame
+	local distance = (before.Position - focus).Magnitude
+	if active and active.Parent and camera.CameraType == Enum.CameraType.Custom then
+		if hold or weight > 0 then
+			blendView(active, focus, camera, dt)
+		else
+			reach = if distance > reach then approach(reach, distance, View.ReturnSpeed, dt) else distance
+			if distance - reach > 0.05 then
+				camera.CFrame = camera.CFrame.Rotation + (focus + (camera.CFrame.Position - focus).Unit * reach)
+			else
+				active = nil
+			end
 		end
+		lastHold = active
+		native, corrected = before, camera.CFrame
 	else
-		reach = math.huge
+		lastHold, weight, settled = nil, 0, false
+		reach = distance
 	end
 
-	local inside = ShipHolds.at(camera.CFrame.Position)
-	OceanRenderer.setHidden(inside ~= nil)
-	showMood(inside ~= nil)
-	if inside then
-		flicker(inside)
+	-- Selama beralih, kamera di dalam tebal geladak juga dihitung di dalam; kalau tidak, laut berkedip sesaat.
+	local position = camera.CFrame.Position
+	local inside = ShipHolds.at(position)
+	if not inside and lastHold then
+		inside = ShipHolds.at(position - lastHold.CFrame.UpVector * DECK_ABOVE)
 	end
-	for _, gloom in CollectionService:GetTagged(GLOOM_TAG) do
-		local own = inside ~= nil and inside.Parent == gloom.Parent;
-		(gloom :: BasePart).LocalTransparencyModifier = if own then 1 else 0
+	OceanRenderer.setHidden(inside ~= nil)
+	applyMood(approach(moodLevel, weight, Mood.FadeSpeed, dt))
+	if hold or inside then
+		flicker((hold or inside) :: BasePart)
 	end
 end
 
@@ -136,6 +207,7 @@ function HoldController:Start()
 	for _, instance in CollectionService:GetTagged(LAMP_TAG) do
 		addLamp(instance)
 	end
+	RunService:BindToRenderStep("ShipHoldRestore", Enum.RenderPriority.Camera.Value - 1, restoreNative)
 	-- Sesudah semua pengubah kamera lain (AimLock, FogCamera, CameraKick, Fov).
 	RunService:BindToRenderStep("ShipHold", Enum.RenderPriority.Camera.Value + 6, step)
 end

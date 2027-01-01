@@ -5,6 +5,13 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2027-01-01 — Mulut Tangga Dek Bawah Menyatu & Kamera Halus
+- **Tipe:** kode + Config + model (diubah: `HoldController`, `ShipsConfig` (`LowerDeckCamera`, `LowerDeckMood`), `generators/LowerDeckShips.luau`, `source/lowerdeck_{ship_luau,hold_check}.py`).
+- **Permintaan user:** lantai hitam mirip baseplate di mulut tangga dihilangkan, kamera tidak bergerak sendiri saat turun.
+- **Isi:** pelat `HoldGloom` diganti kaca `HoldGlass` (laut tembus pandang tidak digambar di belakang `Glass`), jadi ruang bawah langsung terlihat dari dek. Kamera & cahaya beralih menurut kedalaman kepala di tangga, tanpa lompatan. Tundukan kamera pemain tidak lagi berubah permanen.
+- **Teruji di Play (PC, 1 pemain):** turun & naik di ketiga kapal dengan gerak kamera direkam per frame (Ship 5 juga dari samping, Sovereign dari depan), kaca di grafis level 1, 7, & 21, 0 error skrip.
+- **Belum:** penilaian user, HP sungguhan, sudut pandang orang pertama, saat kapal berlayar.
+
 ## 2027-01-01 — Kapal Ke-5 (3 Tiang), Dek Bawah Sepanjang Lambung, & Lentera Haluan Kapal Awal
 - **Tipe:** aset + kode + Config (baru: `Ship5Kit`, `Ship5Set_*`, `StarterLanternKit`, `source/{lowerdeck_hold,lowerdeck_hold_plan,lowerdeck_hold_check,lowerdeck_hold_preview,starter_lantern,ship5_export}.py`, `generators/StarterLantern.luau`; diubah: `LowerDeck{Ships,Sets}.luau`, `ShipsConfig`, `PlayerShip`, `ShipHolds`, `HoldController`, `CrewAi/Deck`, `CannonController`, panel DEV).
 - **Permintaan user:** modelkan kapal ke-5; dek bawah memakai seluruh lambung di semua kapal berdek bawah; remang berpenerangan lentera; dekor secukupnya; lentera di ujung haluan kapal awal.
@@ -39,11 +46,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Dibuang saat menilai sendiri:** Livery Ramhorn cokelat (terbaca kayu polos bawaan) menjadi oker kulit samak; jejak asap yang masih titik-titik dirapatkan (`Rate` 130–150).
 - **Teruji di Play (PC, 1 pemain):** kedua set di kedua kapal, tembakan sungguhan memakai bola & efek set yang benar, set `Starter` mengembalikan kayu polos, tanpa peringatan `[ShipParts]` atau error skrip. 0 permukaan bertumpuk.
 - **Belum:** penilaian user, stat & harga, kode koleksi set, efek kena khas set, HP, 2+ pemain.
-
-## 2026-12-31 — Livery Marlin Terpasang di Kedua Kapal (Set Tematik Pertama yang Lengkap)
-- **Tipe:** aset + Config (baru: `Livery_marlin_{StarterShip,Wavebreaker}`, `References/Ship_Sets/Livery_Marlin.jpg`; diubah: `source/ship_livery{,_tex,_sheet}.py`, `generators/ShipLivery.luau`, `ShipPartsConfig`).
-- **Permintaan user:** set Marlin rev 4 + VFX **disetujui** ("cocok"), langsung lanjut Livery-nya.
-- **Isi:** cat penuh seperti warna ikannya: lambung atas & kabin biru laut, pita gading, lambung bawah navy; ukiran puncak ombak di sepanjang pita, lis & paku baja, gelang linggi haluan, bingkai papan nama. Ornamen 3.014 / 3.186 tris, 0 permukaan bertumpuk.
-- **Dibuang saat menilai sendiri:** puncak segitiga (terbaca gigi hiu = ciri Reefshark) dan navy yang di game tampil biru kobalt (tekstur ditulis hampir abu-abu + `TINTS`).
-- **Teruji di Play (PC, 1 pemain):** pasang, lepas (kayu polos kembali), & ganti kapal; tanpa peringatan `[ShipParts]`.
-- **Belum:** penilaian user atas Livery, kode koleksi set, HP, 2+ pemain.

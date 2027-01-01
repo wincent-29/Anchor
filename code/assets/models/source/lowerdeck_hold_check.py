@@ -1,7 +1,7 @@
 # Pemeriksa dek bawah tanpa Studio, memakai kolider yang ditulis lowerdeck_ship_luau.py:
 #   HULL=3|4|5 python lowerdeck_hold_check.py
 # 1. Pemain (kapsul 5 stud) & kru AI (aturan CrewAi/Deck) bisa berjalan dari geladak lewat tangga sampai kedua ujung ruangan; 2. tiap lubang lambung,
-# barrel, meriam, & titik muncul terjangkau; 3. lantai tanpa lubang; 4. lantai bebas tiap irisan; 5. pelat gelap (Gloom) di antara dinding dalam & kulit luar.
+# barrel, meriam, & titik muncul terjangkau; 3. lantai tanpa lubang; 4. lantai bebas tiap irisan; 5. dinding kolisi rapat.
 import os, re, subprocess, sys, math
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); r = subprocess.run([sys.executable, f'{HERE}/lowerdeck_ship_luau.py', 'one'], capture_output=True, text=True); assert r.returncode == 0, r.stderr
@@ -67,9 +67,6 @@ for who, step, crew, sm in (('pemain', .5, False, .75), ('kru AI', 1.5, True, 1.
     print('       lantai bebas paling sempit', f'{min(free[z], 1):.0%} (z {z}, termasuk tangga & tiang); karena dekor saja, lantai utama', f'{min(free[z2], 1):.0%} (z {z2})'); say(free[z2] >= .6, 'dekor menyisakan >= 60% lebar lantai utama')
     lane = min(max(len(g) for g in ''.join('1' if x / 2 in rows[q] else '0' for x in range(-40, 41)).split('0')) * step + 1.3 for q in free); say(lane > 3.5, f'lorong tersambung paling sempit {lane:.1f} stud')
     holes = [(round(x, 1), round(z, 1)) for x in np.arange(-W, W, .5) for z in np.arange(za, zb, .5) if abs(x) < hollow(z, floor(z)) - .35 and not any(abs(y - floor(z)) < .05 or n in ('Collider_Stairs', 'Collider_Furniture', 'Collider_Mast') for y, _, n in ray(x, z, CEIL - .5))]; say(not holes, 'lantai tanpa lubang', holes[:5])
-def outer(z, y): R_ = [skin(BOW + (STERN - BOW) * i / 200, y) for i in range(201)]; return max([a[0] + (b[0] - a[0]) * (z - a[2]) / max(b[2] - a[2], 1e-9) for a, b in zip(R_, R_[1:]) if a[2] <= z <= b[2]] or [0])
-g = [num(q) for q in re.findall(r'\{ ([-\d., ]+) \}', r.stdout.split('Gloom = {')[1].split('\t\t},')[0])]; e = [(z, u + (v - u) * t) for u, v, a, b in g for t in (.02, .25, .5, .75, .98) for z in (a + (b - a) * t,)]; ga, gb = ends(-.6)
-q = min(w - hollow(z, -.6) for z, w in e); say(q > -.02, f'Gloom menutup ruangan ({q:.2f})'); q = min(outer(z, -.6) - w for z, w in e if z > ga); say(q > .05, f'Gloom di dalam kulit ({q:.2f})')
 rnd = np.random.default_rng(4); leak = []   # dinding kolisi rapat: sinar dari dalam ruangan tidak pernah lolos (kamera tidak melihat laut), kecuali lewat lubang tangga
 for _ in range(4000):
     z = rnd.uniform(za + 3, zb - 4); x = rnd.uniform(-1, 1) * max(hollow(z, floor(z)) - .5, 0); o = np.array([x, floor(z) + 4.2, z]); d = rnd.normal(size=3); d /= np.linalg.norm(d)

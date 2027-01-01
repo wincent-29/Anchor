@@ -420,7 +420,15 @@ return {
 		Tint = Color3.fromRGB(205, 198, 202),
 		-- Cahaya sekitar selama kamera di dalam palka (Lighting.Ambient & OutdoorAmbient); makin terang = lentera makin tak berasa.
 		Ambient = Color3.fromRGB(34, 30, 34),
-		FadeTime = 0.6, -- detik
+		FadeSpeed = 5, -- kecepatan gelap & terangnya menyusul kedalaman di tangga
+	},
+	-- Peralihan kamera di tangga dek bawah (HoldController). Kecepatan: makin besar = makin cepat sampai.
+	LowerDeckCamera = {
+		BlendDepth = 4.4, -- kepala sedalam ini di bawah geladak = kamera sepenuhnya kamera dek bawah (studs)
+		BlendAside = 2.5, -- atau sejauh ini ke samping dari mulut tangga (studs)
+		BlendSpeed = 6,
+		EnterSpeed = 9, -- kamera mendekat saat geladak mulai menghalangi
+		ReturnSpeed = 6, -- kamera mundur lagi sesudah terjepit
 	},
 	-- Lentera dek bawah (HoldController). Terang = kolam cahaya di bawah tiap lentera; makin kecil Range = makin banyak sudut gelap.
 	LowerDeckLamp = {

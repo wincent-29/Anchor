@@ -79,4 +79,6 @@ for _ in range(4000):
 say(len(leak) < 5, 'dinding kolisi rapat, sinar lolos', len(leak), leak[:4])
 for x, y, z, s in P.LAMPS: say(abs(x) + .65 * s < min(hollow(z, y + .5 * s), hollow(z, y - .6 * s)) and y - .78 * s - floor(z) > 4.2, f'lentera ({x:.1f}, {y:.1f}, {z:.1f}), {y - .78 * s - floor(z):.1f} stud di atas lantai')
 for k_, (x, y, z), (w, h, d) in P.FURNITURE: say(abs(x) + w / 2 < min(hollow(z - d / 2, y + .1), hollow(z + d / 2, y + .1)), 'dekor', k_, round(z, 1))
+for s in (-1, 1):   # lubang tidak terhalang barrel, dekor lantai, atau dekor dinding
+    q = min(abs(P.bay(i) - b[2]) for i in P.HOLES[s] for b in [*(b for b in BARRELS if b[1] == FLOOR), *(c for k, c, _ in P.FURNITURE)] if b[0] * s > 0); w = [(k, i) for k, t, i in P.WALLDECOR if t == s and i in P.HOLES[s]]; say(q > 2.2 and not w, 'sisi', s, f'lubang bebas, barang terdekat {q:.1f} stud', w)
 print(ID, 'LOLOS' if not bad else f'{bad} GAGAL'); sys.exit(bool(bad))

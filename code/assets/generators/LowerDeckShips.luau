@@ -1,6 +1,6 @@
 -- Perakit kapal ke-3 s.d. ke-7 (Tradewind, Sovereign, Ship5, Ship6, Ship7; berdek bawah). Dijalankan di mode Edit di Main Game sesudah
 -- asetnya dimasukkan ke Workspace; yang ada saja yang dirakit. Bukan skrip game. Aset: "TradewindKit" (136263653399664), "SovereignKit"
--- (116730484124784), "Ship5Kit" (94352583009363), "Ship6Kit" (70694436127127), "Ship7Kit" (83291443093591).
+-- (116730484124784), "Ship5Kit" (94352583009363), "Ship6Kit" (70694436127127), "Ship7Kit" (93341571060912).
 -- Hasil: ServerStorage.Assets.Ships.<ShipId>. Mesh hanya tampilan; kolisi memakai Part "Collider_*" tak terlihat.
 -- Dek bawah: Part "Hold" (Tag ShipHold) + "HoldGlass" di mulut tangga (vault System_Notes "Palka / bilge").
 -- Lentera dek bawah: Part Neon "HoldGlow" (kaca yang menyala) + PointLight ber-Tag "HoldLamp"; terang & kelipnya diatur

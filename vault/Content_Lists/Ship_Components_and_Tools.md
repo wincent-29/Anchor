@@ -31,8 +31,8 @@
 | `ReefsharkWheel` *(AI)* | Reefshark Wheel | Pirate | Tabrakanmu +30% damage *(AI)* | Tingkat II | `[/]` Terpasang di Main Game (tombol DEV), menunggu penilaian user; stat & harga belum |
 | `SeaEagleWheel` *(AI)* | Sea Eagle Wheel | Pirate | Zona Perfect +20% *(AI)* | Tingkat II | `[/]` Terpasang di Main Game (tombol DEV), menunggu penilaian user; stat & harga belum |
 | `LionheartWheel` *(AI)* | Lionheart Wheel | Pirate | HP kapal +10% *(AI)* | Tingkat II | `[/]` Terpasang di Main Game (tombol DEV), menunggu penilaian user; stat & harga belum |
-| `LanternMaidenWheel` *(AI)* | Lantern Maiden Wheel | Pirate | Menambal 25% lebih cepat *(AI)* | Tingkat III | `[ ] Model` (sketsa disetujui) |
-| `EmberBullWheel` *(AI)* | Ember Bull Wheel | Pirate | HP kapal +12%, Damage tabrakan −20% *(AI)* | Tingkat III | `[ ] Model` (sketsa disetujui) |
+| `LanternMaidenWheel` *(AI)* | Lantern Maiden Wheel | Pirate | Menambal 25% lebih cepat *(AI)* | Tingkat III | `[/]` Terpasang di Main Game (tombol DEV), menunggu penilaian user; stat & harga belum |
+| `EmberBullWheel` *(AI)* | Ember Bull Wheel | Pirate | HP kapal +12%, Damage tabrakan −20% *(AI)* | Tingkat III | `[/]` Terpasang di Main Game (tombol DEV), menunggu penilaian user; stat & harga belum |
 | `StormcallerWheel` *(AI)* | Stormcaller Wheel | Fantasy | HP kapal langsung mulai pulih setelah ditambal *(AI)* | Fantasi, `UnlockedLateGame` | `[ ] Model` (sketsa disetujui) |
 | `MoontideWheel` *(AI)* | Moontide Wheel | Fantasy | Damage kebocoran −30%, HP kapal +10% *(AI)* | Fantasi, `UnlockedLateGame` | `[ ] Model` (sketsa disetujui) |
 
@@ -51,8 +51,8 @@
 | `ReefsharkSail` *(AI)* | Reefshark Sail | Pirate | Laju +10%, Akselerasi +15% | +18 kn, +3,5 akselerasi | Tingkat II | `[/]` Terpasang di Main Game (tombol DEV), menunggu penilaian user; stat & harga belum |
 | `SeaEagleSail` *(AI)* | Sea Eagle Sail | Pirate | Belok +18%, Laju +5% | +15 kn, +2 akselerasi | Tingkat II | `[/]` Terpasang di Main Game (tombol DEV), menunggu penilaian user; stat & harga belum |
 | `LionheartSail` *(AI)* | Lionheart Sail | Pirate | Laju +7%, Belok +10% | +16 kn, +2 akselerasi | Tingkat II | `[/]` Terpasang di Main Game (tombol DEV), menunggu penilaian user; stat & harga belum |
-| `LanternMaidenSail` *(AI)* | Lantern Maiden Sail | Pirate | Laju +10%, Belok +12% | +18 kn, +2 akselerasi | Tingkat III | `[ ] Model` (sketsa disetujui) |
-| `EmberBullSail` *(AI)* | Ember Bull Sail | Pirate | Laju +15%, Belok −5% | +21 kn, +2 akselerasi | Tingkat III | `[ ] Model` (sketsa disetujui) |
+| `LanternMaidenSail` *(AI)* | Lantern Maiden Sail | Pirate | Laju +10%, Belok +12% | +18 kn, +2 akselerasi | Tingkat III | `[/]` Terpasang di Main Game (tombol DEV), menunggu penilaian user; stat & harga belum |
+| `EmberBullSail` *(AI)* | Ember Bull Sail | Pirate | Laju +15%, Belok −5% | +21 kn, +2 akselerasi | Tingkat III | `[/]` Terpasang di Main Game (tombol DEV), menunggu penilaian user; stat & harga belum |
 | `StormcallerSail` *(AI)* | Stormcaller Sail | Fantasy | Laju +14%, belok +10%, Perfect: melesat 5 detik | +20 kn, +2 akselerasi | Fantasi, `UnlockedLateGame` | `[ ] Model` (sketsa disetujui) |
 | `MoontideSail` *(AI)* | Moontide Sail | Fantasy | Laju +10%, belok +20%, Akselerasi +25% | +18 kn, +4,5 akselerasi | Fantasi, `UnlockedLateGame` | `[ ] Model` (sketsa disetujui) |
 
@@ -69,8 +69,8 @@
 | `ReefsharkCannon` *(AI)* | Reefshark Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +15% | Tingkat II | `[/]` Terpasang di Main Game (tombol DEV), menunggu penilaian user; stat & harga belum |
 | `SeaEagleCannon` *(AI)* | Sea Eagle Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Jarak +25%, Damage +5% | Tingkat II | `[/]` Terpasang di Main Game (tombol DEV), menunggu penilaian user; stat & harga belum |
 | `LionheartCannon` *(AI)* | Lionheart Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +10%, Isi ulang 6% lebih cepat | Tingkat II | `[/]` Terpasang di Main Game (tombol DEV), menunggu penilaian user; stat & harga belum |
-| `LanternMaidenCannon` *(AI)* | Lantern Maiden Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +12%, Zona Perfect +20% | Tingkat III | `[ ] Model` (sketsa disetujui) |
-| `EmberBullCannon` *(AI)* | Ember Bull Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +28%, Isi ulang 8% lebih lama | Tingkat III | `[ ] Model` (sketsa disetujui) |
+| `LanternMaidenCannon` *(AI)* | Lantern Maiden Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +12%, Zona Perfect +20% | Tingkat III | `[/]` Terpasang di Main Game (tombol DEV), menunggu penilaian user; stat & harga belum |
+| `EmberBullCannon` *(AI)* | Ember Bull Cannon | Pirate | 60 × bonus | 3 dtk × bonus | Damage +28%, Isi ulang 8% lebih lama | Tingkat III | `[/]` Terpasang di Main Game (tombol DEV), menunggu penilaian user; stat & harga belum |
 | `StormcallerCannon` *(AI)* | Stormcaller Cannon | Fantasy | 60 × bonus | 3 dtk × bonus | Damage +20%, Petir ke kapal kedua | Fantasi, `UnlockedLateGame` | `[ ] Model` (sketsa disetujui) |
 | `MoontideCannon` *(AI)* | Moontide Cannon | Fantasy | 60 × bonus | 3 dtk × bonus | Damage +18%, Isi ulang 15% lebih cepat | Fantasi, `UnlockedLateGame` | `[ ] Model` (sketsa disetujui) |
 
@@ -83,8 +83,8 @@
 | `ReefsharkFigurehead` *(AI)* | Reefshark Figurehead | Pirate | Damage melee +9% *(AI)* | Tingkat II | `[/]` Terpasang di Main Game (tombol DEV), menunggu penilaian user; stat & harga belum |
 | `SeaEagleFigurehead` *(AI)* | Sea Eagle Figurehead | Pirate | Damage ranged +10% *(AI)* | Tingkat II | `[/]` Terpasang di Main Game (tombol DEV), menunggu penilaian user; stat & harga belum |
 | `LionheartFigurehead` *(AI)* | Lionheart Figurehead | Pirate | HP pemain +8%, Damage melee +5% *(AI)* | Tingkat II | `[/]` Terpasang di Main Game (tombol DEV), menunggu penilaian user; stat & harga belum |
-| `LanternMaidenFigurehead` *(AI)* | Lantern Maiden Figurehead | Pirate | Menolong kawan 30% lebih cepat *(AI)* | Tingkat III | `[ ] Model` (sketsa disetujui) |
-| `EmberBullFigurehead` *(AI)* | Ember Bull Figurehead | Pirate | HP pemain +12%, Damage melee +8% *(AI)* | Tingkat III | `[ ] Model` (sketsa disetujui) |
+| `LanternMaidenFigurehead` *(AI)* | Lantern Maiden Figurehead | Pirate | Menolong kawan 30% lebih cepat *(AI)* | Tingkat III | `[/]` Terpasang di Main Game (tombol DEV), menunggu penilaian user; stat & harga belum |
+| `EmberBullFigurehead` *(AI)* | Ember Bull Figurehead | Pirate | HP pemain +12%, Damage melee +8% *(AI)* | Tingkat III | `[/]` Terpasang di Main Game (tombol DEV), menunggu penilaian user; stat & harga belum |
 | `StormcallerFigurehead` *(AI)* | Stormcaller Figurehead | Fantasy | Cooldown skill −12% *(AI)* | Fantasi, `UnlockedLateGame` | `[ ] Model` (sketsa disetujui) |
 | `MoontideFigurehead` *(AI)* | Moontide Figurehead | Fantasy | Cooldown skill −8%, HP +8%, lari +5% *(AI)* | Fantasi, `UnlockedLateGame` | `[ ] Model` (sketsa disetujui) |
 
@@ -132,7 +132,9 @@
 | `ReefsharkLivery` | Reefshark Livery | Reefshark Sail, Reefshark Cannon, Reefshark Wheel, Reefshark Figurehead | `[/]` Terpasang di Main Game untuk semua kapal (tombol DEV); syarat koleksi belum |
 | `SeaEagleLivery` | Sea Eagle Livery | Sea Eagle Sail, Sea Eagle Cannon, Sea Eagle Wheel, Sea Eagle Figurehead | `[/]` Terpasang di Main Game untuk semua kapal (tombol DEV); syarat koleksi belum |
 | `LionheartLivery` | Lionheart Livery | Lionheart Sail, Lionheart Cannon, Lionheart Wheel, Lionheart Figurehead | `[/]` Terpasang di Main Game untuk semua kapal (tombol DEV); syarat koleksi belum |
-| *(10 set tematik)* | — | Sail, Cannon, Helm, & Figurehead set itu | `[ ] Draft` |
+| `LanternMaidenLivery` | Lantern Maiden Livery | Lantern Maiden Sail, Lantern Maiden Cannon, Lantern Maiden Wheel, Lantern Maiden Figurehead | `[/]` Terpasang di Main Game untuk semua kapal (tombol DEV); syarat koleksi belum |
+| `EmberBullLivery` | Ember Bull Livery | Ember Bull Sail, Ember Bull Cannon, Ember Bull Wheel, Ember Bull Figurehead | `[/]` Terpasang di Main Game untuk semua kapal (tombol DEV); syarat koleksi belum |
+| *(2 set Fantasi)* | — | Sail, Cannon, Helm, & Figurehead set itu | `[ ] Draft` |
 
 ## 6. Tools (Hotbar In-Game — Tidak Bisa Disimpan di Barrel Kapal)
 > Tier tool yang ditemukan mengikuti urutan pulau yang dikunjungi ([[Map_and_Exploration]] 4.2) dan bisa dinaikkan di Blacksmith ([[Systems_and_UX]] 1.1). Tool dari Starter Bundle diperlakukan sama dengan tool lain (hanya langsung didapat di spawn). **Tema tool bebas:** boleh fantasi sejak Mode Easy, tanpa `UnlockedLateGame` ([[Systems_and_UX]] 1.1). *(Paid Courier ditunda pasca-MVP.)*

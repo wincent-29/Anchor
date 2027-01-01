@@ -27,6 +27,8 @@
 | Reefshark (Tingkat II, terpasang 2026-12-31, menunggu penilaian user) | Abu gunmetal di atas & kabin, pita gading, bawah teal nyaris hitam | Deretan gigi hiu di sepanjang pita, satu garis merah tua | Lis & gelang baja, bingkai papan nama |
 | Sea Eagle (Tingkat II, terpasang 2026-12-31, menunggu penilaian user) | Hitam arang hangat di atas & kabin, pita gading, bawah cokelat sangat gelap | Hamparan bulu sayap berujung kuningan, menyapu ke buritan | Lis & gelang kuningan tua, bingkai papan nama |
 | Lionheart (Tingkat II, terpasang 2026-12-31, menunggu penilaian user) | Marun di atas & kabin, pita gading, bawah cokelat gelap | Surai marun mengalir ke buritan | Lis ganda & gelang emas tua, bingkai papan nama |
+| Lantern Maiden (Tingkat III, terpasang 2027-01-01, menunggu penilaian user) | Biru malam kusam di atas & kabin, pita navy gelap, bawah cokelat sangat gelap | Deretan jendela lengkung yang menyala kuning hangat | Bingkai kuningan, lis & gelang kuningan, bingkai papan nama |
+| Ember Bull (Tingkat III, terpasang 2027-01-01, menunggu penilaian user) | Arang hangat di atas & kabin, pita merah hangus, bawah nyaris hitam | Retakan bara menyala di sepanjang pita | Lis & gelang besi gelap, bingkai papan nama |
 
 ![[Livery_Marlin.jpg]]
 **Deskripsi gambar:** Kiri kapal awal, kanan Wavebreaker; dari atas: utuh, dari buritan, samping, haluan, buritan. Lengkap dengan set Marlin.
@@ -45,6 +47,12 @@
 
 ![[Livery_Lionheart.jpg]]
 **Deskripsi gambar:** Susunan yang sama untuk Lionheart: lambung marun, surai mengalir di pita gading.
+
+![[Livery_LanternMaiden.jpg]]
+**Deskripsi gambar:** Susunan yang sama untuk Lantern Maiden: lambung biru malam, deretan jendela menyala kuning.
+
+![[Livery_EmberBull.jpg]]
+**Deskripsi gambar:** Susunan yang sama untuk Ember Bull: lambung arang, retakan bara di pita merah hangus.
 
 - **Cat harus beda jelas dari kayu bawaan:** Ramhorn awalnya cokelat dan terbaca kapal polos, jadi diganti oker & serat kayunya diredam (`Hull_ram_Normal` sendiri).
 - **Motif jangan mirip ciri set lain:** puncak segitiga tajam terbaca gigi hiu (Reefshark), jadi ombak Marlin berlekuk cekung (`crests()`).
@@ -68,6 +76,8 @@
 | `ReefsharkLivery` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `SeaEagleLivery` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `LionheartLivery` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `LanternMaidenLivery` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `EmberBullLivery` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 > Hull baru = satu kolom baru, Livery baru = satu baris baru; **semua sel harus terisi** sebelum pekerjaannya dianggap selesai.
 

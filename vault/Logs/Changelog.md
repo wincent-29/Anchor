@@ -5,6 +5,15 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2027-01-01 — Kapal Berdek Bawah Ditinggikan & Laut di Mulut Tangga Diperbaiki
+- **Tipe:** aset + kode + Config (baru: `HoldGlass.glb`, `source/hold_glass.py`; diubah: kelima `*Kit`, 36 set, `source/lowerdeck_*`, `ship_export.py`, `ship_livery.py`, `ship_sets_figurehead.py`, `generators/LowerDeck{Ships,Sets}.luau`, `ShipsConfig` (`FloatOffset` per kapal), `WaveConfig`, `OceanRenderer`, `HoldController`, `OceanController`, `ShipSimulation`, `ShipPhysics`, `ShipLadders`, `ShipService`).
+- **Permintaan user:** laut kadang masih muncul di lubang tangga; kapal berdek bawah terlihat seperti mau tenggelam, tingginya harus sesuai besar kapal; lantai dek bawah boleh tetap di bawah garis air.
+- **Isi:** geladak di atas air kini ±9 / 11 / 13 / 14,5 / 16,5 stud (Tradewind sampai kapal ke-7). Dek bawah ikut setinggi 11,9-18,6 stud. Tangga kapal ke-5 sampai ke-7 kini lewat bordes dengan dua cabang. 9 set & Livery diekspor ulang.
+- **Sebab laut muncul:** kaca `HoldGlass` hanya menghapus laut yang tembus pandang, padahal laut lepas solid. Kini ombak dibuat 2% tembus pandang selama lubang tangga terlihat.
+- **Dibuang / diperbaiki saat menilai sendiri:** kaca berkilau putih dari arah matahari (diganti mesh bernormal ke bawah), tangga tali yang menggantung di atas air, lentera terlalu tinggi.
+- **Teruji di Play (PC, 1 pemain):** naik turun tangga di kelima kapal; lubang tangga di laut lepas (kapal ke-6 & ke-7) dan di dermaga (Tradewind); di kapal ke-7: tangga tali, kru AI menambal & menembak kena kapal musuh; set Lionheart (kapal ke-4 & ke-6) dan Ironshell (Tradewind); 0 error skrip.
+- **Belum:** penilaian user, set lain di Play, pemain membidik meriam sendiri dari dek tinggi, berlayar lama, HP, 2+ pemain.
+
 ## 2027-01-01 — Kapal Ke-6 & Ke-7 Terpasang di Main Game (Lengkap 9 Set & Livery)
 - **Tipe:** aset + kode + Config (baru: `Ship{6,7}Kit`, `Ship{6,7}Set_*`, `source/ship_export.py` (menggantikan `ship5_export.py`); diubah: `source/lowerdeck_*`, `ship_livery.py`, `ship_sets_*.py`, `generators/LowerDeck{Ships,Sets}.luau`, `ShipsConfig`, `Balancing/PlayerShip`, `AICrewConfig`, `HoldController`, panel DEV).
 - **Permintaan user:** modelkan kapal ke-6 (5 pemain + 3 AI) & ke-7 (6 + 4 AI, terakhir untuk sekarang) secara paralel; balkon kapal ke-7 bisa dimasuki dari kabin.
@@ -35,14 +44,4 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Dibuang / diperbaiki saat menilai sendiri:** petak tak tercat di haluan, air yang melengkung naik, pemain bisa memanjat dinding miring (`Collider_Bilge`), kolisi tiang yang sempat selebar 26 stud, dasar laut Fortress yang menembus dek bawah.
 - **Teruji di Play (PC, 1 pemain):** jalan menyusuri dinding & tangga di kedua kapal, tangga tali, menambal, 2 Deckhand turun menambal (Sovereign), 9 set di kedua kapal tanpa `[ShipParts]`, meriam & berlayar 61 kn dengan pemain di dek bawah (Tradewind), 0 error skrip.
 - **Belum:** penilaian user, batas pemain / kru AI per kapal, harga & pembelian, suara air, HP, 2+ pemain.
-
-## 2026-12-31 — Set Tingkat II Lengkap: Reefshark, Sea Eagle, & Lionheart (Model, VFX Meriam, Livery)
-- **Tipe:** aset + Config (baru: `ShipSet_{shark,eagle,lion}`, `Livery_{shark,eagle,lion}_{StarterShip,Wavebreaker}`, tekstur `*_{shark,eagle,lion}_*`, `References/Ship_Sets/Livery_{Reefshark,SeaEagle,Lionheart}.jpg`; diubah: `source/ship_sets_*.py`, `source/ship_livery*.py`, `generators/ShipSet.luau`, `generators/ShipLivery.luau`, `CannonVfxConfig`, `ShipPartsConfig`).
-- **Permintaan user:** lanjut modelling Tingkat II dengan agen paralel (satu agen per set), mengikuti referensi yang sudah disiapkan.
-- **Reefshark** (`82854340224783`): gunmetal, sirip teal gelap, rahang bergigi, moncong meriam bergigi. VFX: letusan tajam, asap gelap, kabut air tipis. Livery abu, pita gading bergigi hiu, satu garis merah tua.
-- **Sea Eagle** (`127807915576577`): hitam arang, gading, kuningan tua; sayap patung dibuat per kapal. VFX: kilat memanjang, asap cerah, garis angin putih. Livery hitam arang berhampar bulu.
-- **Lionheart** (`76118555078509`): marun & emas tua, surai ukir, bola bersabuk emas bercelah bara kusam. VFX: letusan hangat, asap gelap, bara jatuh. Livery marun berukir surai mengalir.
-- **Dibuang saat menilai sendiri:** kerah meriam Lionheart (terbaca artichoke), motif matahari (terbaca bunga / kepiting), wajah singa seperti boneka, motif sayap kecil Sea Eagle (terbaca daun), jejak Sea Eagle yang titik-titik.
-- **Teruji di Play (PC, 1 pemain):** ketiga set di kedua kapal; tembakan sungguhan ketiga set dari kapal awal; set `Starter` mengembalikan kayu polos di Wavebreaker; 0 error & 0 peringatan `[ShipParts]`. 0 permukaan bertumpuk.
-- **Belum:** penilaian user, menembak dari Wavebreaker, stat & harga, kode koleksi set, efek kena khas set, HP, 2+ pemain.
 

@@ -4,6 +4,16 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-31 — Set Tingkat II Lengkap: Reefshark, Sea Eagle, & Lionheart (Model, VFX Meriam, Livery)
+- **Tipe:** aset + Config (baru: `ShipSet_{shark,eagle,lion}`, `Livery_{shark,eagle,lion}_{StarterShip,Wavebreaker}`, tekstur `*_{shark,eagle,lion}_*`, `References/Ship_Sets/Livery_{Reefshark,SeaEagle,Lionheart}.jpg`; diubah: `source/ship_sets_*.py`, `source/ship_livery*.py`, `generators/ShipSet.luau`, `generators/ShipLivery.luau`, `CannonVfxConfig`, `ShipPartsConfig`).
+- **Permintaan user:** lanjut modelling Tingkat II dengan agen paralel (satu agen per set), mengikuti referensi yang sudah disiapkan.
+- **Reefshark** (`82854340224783`): gunmetal, sirip teal gelap, rahang bergigi, moncong meriam bergigi. VFX: letusan tajam, asap gelap, kabut air tipis. Livery abu, pita gading bergigi hiu, satu garis merah tua.
+- **Sea Eagle** (`127807915576577`): hitam arang, gading, kuningan tua; sayap patung dibuat per kapal. VFX: kilat memanjang, asap cerah, garis angin putih. Livery hitam arang berhampar bulu.
+- **Lionheart** (`76118555078509`): marun & emas tua, surai ukir, bola bersabuk emas bercelah bara kusam. VFX: letusan hangat, asap gelap, bara jatuh. Livery marun berukir surai mengalir.
+- **Dibuang saat menilai sendiri:** kerah meriam Lionheart (terbaca artichoke), motif matahari (terbaca bunga / kepiting), wajah singa seperti boneka, motif sayap kecil Sea Eagle (terbaca daun), jejak Sea Eagle yang titik-titik.
+- **Teruji di Play (PC, 1 pemain):** ketiga set di kedua kapal; tembakan sungguhan ketiga set dari kapal awal; set `Starter` mengembalikan kayu polos di Wavebreaker; 0 error & 0 peringatan `[ShipParts]`. 0 permukaan bertumpuk.
+- **Belum:** penilaian user, menembak dari Wavebreaker, stat & harga, kode koleksi set, efek kena khas set, HP, 2+ pemain.
+
 ## 2026-12-31 — Set Tingkat I Lengkap: Ironshell & Ramhorn (Model, VFX Meriam, Livery)
 - **Tipe:** aset + kode + Config (baru: `ShipSet_{turtle,ram}`, `Livery_{turtle,ram}_{StarterShip,Wavebreaker}`, tekstur `*_{turtle,ram}_*`, `References/Ship_Sets/Livery_{Ironshell,Ramhorn}.jpg`; diubah: `source/ship_sets_*.py`, `source/ship_livery*.py`, `generators/ShipSet.luau`, `generators/ShipLivery.luau`, `CannonVfxConfig`, `ShipPartsConfig`, `CannonballController`).
 - **Permintaan user:** set Marlin selesai, kerjakan sisa Tingkat I dengan agen paralel (satu agen per set).

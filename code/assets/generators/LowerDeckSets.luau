@@ -1,5 +1,5 @@
--- Perakit layar, sulur haluan, & Livery semua set untuk Tradewind & Sovereign. Dijalankan di mode Edit di Main Game sesudah aset
--- "LowerDeckSet_<set>" dimasukkan ke Workspace; yang ada saja yang dirakit. Bukan skrip game. Bentuk: source/ship_sets_merge.py.
+-- Perakit layar, sulur haluan, & Livery semua set untuk Tradewind, Sovereign, & kapal ke-5. Dijalankan di mode Edit di Main Game sesudah
+-- aset "LowerDeckSet_<set>" (Tradewind & Sovereign) dan / atau "Ship5Set_<set>" (Ship5) dimasukkan ke Workspace; yang ada saja yang dirakit. Bukan skrip game. Bentuk: source/ship_sets_merge.py.
 -- Menambah Model "<ShipId>" ke folder komponen yang sudah ada (ShipSet.luau & ShipLivery.luau). Kontrak: World/ShipParts.
 
 local ServerStorage = game:GetService("ServerStorage")
@@ -130,7 +130,81 @@ local CENTERS = {
 }
 -- </DATA>
 
--- Asset = ID model. Figurehead: patungnya disalin dari kapal awal, sulurnya khusus kapal ini. Tint = sama dengan ShipLivery.luau.
+-- <DATA5> (ditulis source/ship5_export.py, jangan diubah tangan)
+local CENTERS5 = {
+	ironbound = {
+		LiveryF_Hull = Vector3.new(0, 3.645, -6.403),
+		LiveryF_Trim = Vector3.new(0, 4.571, -20.46),
+		SailF_Flag = Vector3.new(0, 35.56, 19.573),
+		SailF_Jib = Vector3.new(-0.73, 29.7, 20.75),
+		SailF_Paint = Vector3.new(0, 35.922, 21.261),
+	},
+	navalbrass = {
+		LiveryF_Hull = Vector3.new(0, 3.645, -6.403),
+		LiveryF_Trim = Vector3.new(0, 8.482, -7.28),
+		SailF_Flag = Vector3.new(0, 35.56, 19.573),
+		SailF_Jib = Vector3.new(-0.73, 29.7, 20.75),
+		SailF_Paint = Vector3.new(0, 35.922, 21.261),
+	},
+	gilded = {
+		LiveryF_Hull = Vector3.new(0, 3.645, -6.403),
+		LiveryF_Trim = Vector3.new(0, 8.344, -7.28),
+		SailF_Flag = Vector3.new(0, 35.56, 19.573),
+		SailF_Jib = Vector3.new(-0.73, 29.7, 20.75),
+		SailF_Paint = Vector3.new(0, 36.754, 21.261),
+	},
+	marlin = {
+		LiveryF_Hull = Vector3.new(0, 3.645, -6.403),
+		LiveryF_Trim = Vector3.new(0, 6.675, -7.28),
+		SailF_Flag = Vector3.new(0, 35.56, 19.573),
+		SailF_Jib = Vector3.new(-0.73, 29.7, 20.75),
+		SailF_Paint = Vector3.new(0, 35.922, 21.261),
+		ScrollF_Paint = Vector3.new(0, -1.779, 1.98),
+	},
+	turtle = {
+		LiveryF_Hull = Vector3.new(0, 3.645, -6.403),
+		LiveryF_Trim = Vector3.new(0, 6.898, -7.28),
+		SailF_Flag = Vector3.new(0, 35.56, 19.573),
+		SailF_Jib = Vector3.new(-0.73, 29.7, 20.75),
+		SailF_Paint = Vector3.new(0, 35.922, 21.261),
+		ScrollF_Paint = Vector3.new(0, -1.779, 1.98),
+	},
+	ram = {
+		LiveryF_Hull = Vector3.new(0, 3.645, -6.403),
+		LiveryF_Trim = Vector3.new(0, 6.89, -7.256),
+		SailF_Flag = Vector3.new(0, 35.56, 19.573),
+		SailF_Jib = Vector3.new(-0.73, 29.7, 20.75),
+		SailF_Paint = Vector3.new(0, 35.922, 21.261),
+		ScrollF_Paint = Vector3.new(0, -1.779, 1.98),
+	},
+	shark = {
+		LiveryF_Hull = Vector3.new(0, 3.645, -6.403),
+		LiveryF_Trim = Vector3.new(0, 6.675, -7.28),
+		SailF_Flag = Vector3.new(0.002, 35.611, 19.563),
+		SailF_Jib = Vector3.new(-0.73, 29.7, 20.75),
+		SailF_Paint = Vector3.new(0, 35.922, 21.261),
+		ScrollF_Paint = Vector3.new(0, -1.779, 1.98),
+	},
+	eagle = {
+		LiveryF_Hull = Vector3.new(0, 3.645, -6.403),
+		LiveryF_Trim = Vector3.new(0.003, 7.099, -7.279),
+		SailF_Flag = Vector3.new(-0.001, 35.722, 19.564),
+		SailF_Jib = Vector3.new(-0.73, 29.7, 20.75),
+		SailF_Paint = Vector3.new(0, 35.926, 21.261),
+		ScrollF_Paint = Vector3.new(0, -0.97, 2.125),
+	},
+	lion = {
+		LiveryF_Hull = Vector3.new(0, 3.645, -6.403),
+		LiveryF_Trim = Vector3.new(0, 6.707, -7.279),
+		SailF_Flag = Vector3.new(0, 35.56, 19.573),
+		SailF_Jib = Vector3.new(-0.73, 29.7, 20.75),
+		SailF_Paint = Vector3.new(0, 35.922, 21.261),
+		ScrollF_Paint = Vector3.new(0, -1.779, 1.98),
+	},
+}
+-- </DATA5>
+
+-- Asset = ID model LowerDeckSet; Ship5Asset = ID model Ship5Set (diisi sesudah diunggah). Figurehead: patungnya disalin dari kapal awal, sulurnya khusus kapal ini. Tint = sama dengan ShipLivery.luau.
 local SETS = {
 	ironbound = {
 		Asset = "128676498318266",
@@ -178,7 +252,11 @@ local SETS = {
 		Figurehead = "LionheartFigurehead",
 	},
 }
-local SHIPS = { T = "Tradewind", V = "Sovereign" }
+-- Satu baris = satu jenis berkas kit: awalan namanya di Workspace, pusat mesh, & kapal menurut huruf mesh-nya.
+local KITS = {
+	{ Prefix = "LowerDeckSet", Centers = CENTERS, Ships = { T = "Tradewind", V = "Sovereign" } },
+	{ Prefix = "Ship5Set", Centers = CENTERS5, Ships = { F = "Ship5" } },
+}
 local FLIP = CFrame.Angles(0, math.pi, 0) -- mesh hasil impor terputar 180 derajat
 
 local components = ServerStorage.Assets.ShipComponents
@@ -200,15 +278,19 @@ local function install(folderName: string, shipId: string, parts: { BasePart })
 	model.Parent = folder
 end
 
-for set, info in SETS do
-	local kit = workspace:FindFirstChild(`LowerDeckSet_{set}`)
+local function assemble(
+	source: { Prefix: string, Centers: { [string]: any }, Ships: { [string]: string } },
+	set: string
+)
+	local info = SETS[set]
+	local kit = workspace:FindFirstChild(`{source.Prefix}_{set}`)
 	if not kit then
-		continue
+		return
 	end
 	local function mesh(name: string, rename: string?): MeshPart
 		local part = assert(kit:FindFirstChild(name, true), name):Clone() :: MeshPart
 		part.Name = rename or name
-		part.CFrame = CFrame.new(CENTERS[set][name]) * FLIP
+		part.CFrame = CFrame.new(source.Centers[set][name]) * FLIP
 		part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
 		part.CollisionFidelity = Enum.CollisionFidelity.Box
 		part.Massless = true
@@ -225,16 +307,22 @@ for set, info in SETS do
 		end
 		return part
 	end
-	for key, shipId in SHIPS do
+	for key, shipId in source.Ships do
 		install(info.Sail, shipId, { mesh(`Sail{key}_Paint`), mesh(`Sail{key}_Flag`), mesh(`Sail{key}_Jib`) })
 		install(info.Livery, shipId, { mesh(`Livery{key}_Hull`, "LiveryHull"), mesh(`Livery{key}_Trim`, "LiveryTrim") })
 		if info.Figurehead then
-			local statue = components[info.Figurehead].StarterShip.Figurehead_Paint:Clone()
 			local starter = components[info.Figurehead].StarterShip
+			local statue = starter.Figurehead_Paint:Clone()
 			statue.CFrame = starter:GetPivot():ToObjectSpace(statue.CFrame)
 			install(info.Figurehead, shipId, { statue, mesh(`Scroll{key}_Paint`) })
 		end
 	end
 	kit:Destroy()
+end
+
+for _, source in KITS do
+	for set in SETS do
+		assemble(source, set)
+	end
 end
 ChangeHistoryService:SetWaypoint("Pasang set kapal berdek bawah")

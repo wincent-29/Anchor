@@ -1,11 +1,12 @@
-# Livery (cat, motif, ornamen lambung) di kapal awal (S), Wavebreaker (W), Tradewind (T), Sovereign (V), & kapal ke-5 (F). Tampilan saja. Aturan: vault Ref_Ship_Livery.
-#   blender --background --python ship_livery.py -- <folder hasil> <folder kerja berisi tex2/> <starter|ironbound|navalbrass|gilded> <S|W|T|V|F> [EXPORT | nama tampak ...]
+# Livery (cat, motif, ornamen lambung) di kapal awal (S), Wavebreaker (W), Tradewind (T), Sovereign (V), & kapal ke-5 / 6 / 7 (F / G / H). Tampilan saja. Aturan: vault Ref_Ship_Livery.
+#   blender --background --python ship_livery.py -- <folder hasil> <folder kerja berisi tex2/> <starter|ironbound|navalbrass|gilded> <S|W|T|V|F|G|H> [EXPORT | nama tampak ...]
+# SHIP_KITS = folder <Kapal>Kit.blend lain (bawaan: folder models).
 # Cat = tekstur Hull_<set> (ship_livery_tex.py) + repaint(): muka Hull_Wood dipindah ke baris lain, sama untuk semua Livery. Ornamen = mesh Livery_Paint bertekstur Set_<set>.
 import sys, os; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 A = sys.argv[sys.argv.index('--') + 1:]; NAME, SHIP = A[2], A[3]; BARE = NAME == 'starter'
 if BARE: sys.argv[sys.argv.index('--') + 3] = 'ironbound'
 from ship_sets_kit import *
-P = 'Paint'; S_ = SHIP == 'S'; LD = SHIP in 'TVF'; SEA = -1.8; FIG_AT = (0, 5.2, -22.9 if S_ else -28.6); KS = dict(V=1.2, F=1.35).get(SHIP, 1.); SHIP_ID = dict(S='StarterShip', W='Wavebreaker', T='Tradewind', V='Sovereign', F='Ship5')[SHIP]
+P = 'Paint'; S_ = SHIP == 'S'; LD = SHIP in 'TVFGH'; BIG = SHIP in 'FGH'; SEA = -1.8; FIG_AT = (0, 5.2, -22.9 if S_ else -28.6); KS = dict(V=1.2, F=1.35, G=1.5, H=1.65).get(SHIP, 1.); SHIP_ID = dict(S='StarterShip', W='Wavebreaker', T='Tradewind', V='Sovereign', F='Ship5', G='Ship6', H='Ship7')[SHIP]
 if S_:
     from starter_ship_shape import *
     def wprof(t):
@@ -18,12 +19,12 @@ if S_:
     STRIPE = lambda z: (keel(z) + (sheer(z) - keel(z)) * .52, WALE(z) - .3); UNDER = lambda z: keel(z) + (sheer(z) - keel(z)) * .28
     STEM = [(0, sheer(-22) + 1.35, -22.35), (0, 5.5, -22.3), (0, 2.6, -22.2), (0, .8, -21.9)]; KIT = 'StarterShipKit'
 elif LD:   # kapal berdek bawah: ukuran pita & lis sama dengan lowerdeck_ship.py build_hull()
-    os.environ['HULL'] = dict(T='3', V='4', F='5')[SHIP]
+    os.environ['HULL'] = dict(T='3', V='4', F='5', G='6', H='7')[SHIP]
     from lowerdeck_ship_shape import *
-    side = lambda z, y, s, out=0.: V(skin(z, y, s, out)) if y <= main(z) else V(wall(z, y, s, out))
+    side = lambda z, y, s, out=0.: V(skin(z, y, s, out)) if y <= main(z) else V((s * (skin(z, main(z))[0] + out), y, lean(z, y))) if foretop(z) > main(z) else V(wall(z, y, s, out))   # dinding kabin depan kapal ke-7 tegak di atas lambung
     def aft(x, y, out=0.): return V((x, y, lean(STERN, y) + out))
     top = main; WALE = lambda z: DECK - .65 + lift(z); STRIPE = lambda z: (DECK - .40 - HB + lift(z), DECK - .92 + lift(z))
-    ZR = [BOW + .4, BOW + .9] + [BOW + 1.7 + i * 1.3 for i in range(int((STERN - CORNER - BOW - 2.3) / 1.3) + 1)] + [STERN - CORNER * f for f in (1, .65, .38, .18, .03)]; STEMY = (main(BOW) - .6, KEEL + 1.3 * (DECK + WALL - KEEL), DECK + 3.4) * (HULL == 5) + (DECK + 1.6, DECK - .2, DECK - 1.8, .6); UNDER = lambda z: keel(z) + (main(z) - keel(z)) * .42; y0 = main(BOW)
+    ZR = [BOW + .4, BOW + .9] + [BOW + 1.7 + i * 1.3 for i in range(int((STERN - CORNER - BOW - 2.3) / 1.3) + 1)] + [STERN - CORNER * f for f in (1, .65, .38, .18, .03)]; STEMY = (main(BOW) - .6, KEEL + 1.3 * (DECK + WALL - KEEL), DECK + 3.4) * (HULL >= 5) + (DECK + 1.6, DECK - .2, DECK - 1.8, .6); UNDER = lambda z: keel(z) + (main(z) - keel(z)) * .42; y0 = main(BOW)
     STEM = [(0, y0 + 2.5, lean(BOW, y0) - .45)] + [(0, y, lean(BOW, y) - .3) for y in STEMY]; KIT = SHIP_ID + 'Kit'; FIG_AT = FIG
 else:
     from wavebreaker_cabin_shape import *
@@ -35,13 +36,13 @@ else:
 
 # ---------- rakit kapal dari model yang sudah jadi
 def load(kit, names, folder=f'{HERE}/..'):
-    with bpy.data.libraries.load(f'{folder}/{kit}.blend') as (a, b): b.objects = [n for n in a.objects if n in names]
+    with bpy.data.libraries.load(f'{folder}/{kit}.blend') as (a, b): b.objects = [n for n in a.objects if n in names or 'Hull*' in names and n.startswith('Hull')]
     return {o.name.split('.')[0]: o for o in b.objects if o}
 def put(o, at=(0, 0, 0), ry=0.): d = bpy.data.objects.new('view', o.data); d.matrix_world = Matrix.Translation((at[0], -at[2], at[1])) @ Matrix.Rotation(ry, 4, 'Z'); bpy.context.scene.collection.objects.link(d); return d
-base = load(KIT, ['Hull_Wood', 'HullTop_Wood', 'Hull_Metal', 'Hull_ShipTrim', 'Barrel_Wood', 'Barrel_Metal', 'HelmBase_Wood', 'HelmWheel_Wood', 'Sail_Wood', 'Sail_Metal', 'Sail_ShipTrim', 'SideSail_Metal', 'SideSail_ShipTrim'])
+base = load(KIT, ['Hull*', 'Barrel_Wood', 'Barrel_Metal', 'HelmBase_Wood', 'HelmWheel_Wood', 'Sail_Wood', 'Sail_Metal', 'Sail_ShipTrim', 'SideSail_Metal', 'SideSail_ShipTrim'], os.environ.get('SHIP_KITS', f'{HERE}/..'))
 hull = [put(base[n]) for n in sorted(base, key=lambda n: n != 'Hull_Wood') if n.startswith('Hull')]   # Hull_Wood paling depan; HullTop_Wood (Ship5: tiang & isi kabin) tidak ikut dicat
 if S_: at = dict(Helm=(0, DECK, HELM), Sail=(0, DECK, MAST), Guns=[(s * CANNON_X, DECK, CZ) for s in (-1, 1)], Barrels=[(BARREL[0], DECK + 1.8, BARREL[1])])
-elif LD: at = dict(Helm=(0, ROOF, HELM), Sail=(0, DECK, MASTS[0][0]), Guns=[(s * CANNON_X[z], DECK, z) for z in CANNONS for s in (-1, 1)], Barrels=[(x, y + 1.8, z) for x, y, z in BARRELS])
+elif LD: at = dict(Helm=(0, TY, HELM), Sail=(0, DECK, MASTS[0][0]), Guns=[(s * CANNON_X[z], DECK, z) for z in CANNONS for s in (-1, 1)], Barrels=[(x, y + 1.8, z) for x, y, z in BARRELS])
 else: at = dict(Helm=(0, ROOF, HELM), Sail=(0, DECK, MAST[0]), Guns=[(s * CANNON_X[z], DECK, z) for z in CANNONS for s in (-1, 1)], Barrels=[(x, DECK + 1.8, z) for x, z in BARRELS])
 if BARE:
     build_cannon(); iron_look(); guns = [o for o in bpy.data.objects if o.name.startswith('Cannon')]; helm = [base[n] for n in base if n.startswith('Helm')]; sail = [base[n] for n in base if n.startswith(('Sail', 'SideSail'))]
@@ -76,11 +77,12 @@ def repaint(o):   # muka luar lambung -> baris 1 (bawah), 4 (pita), 2 (atas & ka
         vs = [uv[l].uv[1] for l in f.loop_indices]; b = int((1 - sum(vs) / len(vs)) * 8); c = V((0, 0, 0))
         for i in f.vertices: q = me.vertices[i].co; c += V((q.x, q.z, -q.y)) / len(f.vertices)
         n = V((f.normal.x, f.normal.z, -f.normal.y)); z = zp(c.z, c.y); s = 1 if c.x > 0 else -1; new = {1: 0, 2: 0, 4: 3}.get(b, b); lo, hi = STRIPE(z)
-        out = abs(side(z, c.y, s).x) - abs(c.x); near = LD and z < BOW + 10; sideface = n.x * s > (.03 if near else .15) and abs(out) < (1.3 if near else .3) and (S_ or c.y < (LDS.main(z) - .05 if LD and z < 0 else ROOF - .3)); back = n.z > .8 and c.z > aft(0, c.y).z - .06
+        out = abs(side(z, c.y, s).x) - abs(c.x); near = LD and z < BOW + 10; sideface = n.x * s > (.03 if near else .15) and abs(out) < (1.3 if near else .3) and (S_ or c.y < (LDS.foretop(z) - .05 if LD and z < 0 else (TY if LD else ROOF) - .3)); back = n.z > .8 and c.z > aft(0, c.y).z - .06
+        if BIG and c.z > aft(0, c.y).z - CORNER - 4 and c.y < TY - .3 and (n.x * s > .15 and abs(out) < 1.3 or n.z > .5 and c.z > aft(0, c.y).z - 1.6): back = True   # sudut buritan membulat: papannya menjauh dari kulit teoretis
         if b < 3 and (sideface or back):
             if S_: t = (c.y - keel(z)) / (sheer(z) - keel(z)); new = 2 if t > .76 else 4 if t > .52 else 1
             else: new = 2 if c.y > WALE(z) - .1 else 1
-        elif not S_ and b in (3, 4) and abs(n.y) < .95 and lo - .2 < c.y < hi + .2 and (out < .1 and c.z < aft(0, c.y).z - .06 or SHIP == 'F' and abs(c.x) > 6 and c.z > aft(0, c.y).z - 1.5): new = 4   # F: ujung pita di sudut buritan ikut dicat
+        elif not S_ and b in (3, 4) and abs(n.y) < .95 and lo - .2 < c.y < hi + .2 and (out < .1 and c.z < aft(0, c.y).z - .06 or BIG and abs(c.x) > 6 and c.z > aft(0, c.y).z - 1.5): new = 4   # F: ujung pita di sudut buritan ikut dicat
         if new != b:
             for l in f.loop_indices: uv[l].uv[1] -= (new - b) / 8
 if not BARE:
@@ -100,7 +102,7 @@ def strap(z, s, y0, y1, col, riv, w=.7, out=.14):   # sabuk tegak mengikuti leng
     ys = [y0 + (y1 - y0) * i / 7 for i in range(8)]; sweep(k, [side(z, y, s, out - .13) for y in ys], w, .3, band(col), P, ch=.05, side=(0, 0, 1))
     for y in (y0 + .3, y1 - .3): rivet(side(z, y, s, out), normal(z, y, s), riv)
 def mould(f, col, z0, z1, h=.2, d=.24, out=.05, skip=1):   # lis memanjang di tinggi f(z); skip = pakai tiap gading ke-n (hemat segitiga)
-    if SHIP == 'F' and z1 == ZE: z1 = STERN - .03   # kulit membelok tajam di sudut buritan: lis harus sampai ke tiang sudut
+    if BIG and z1 == ZE: z1 = STERN - .03   # kulit membelok tajam di sudut buritan: lis harus sampai ke tiang sudut
     for s in sides: sweep(k, [(V(proud(z, f, s, out)) if LD else side(z, f(z), s, out)) for z in [z0] + [z for z in ZR[::skip] if z0 + .3 < z < z1 - .3] + [z1]], d, h, band(col), P, ch=.04)
 def stem(i0, i1, col, w=1.3, d=1.45): sweep(k, stem_at(i0, i1), w * KS, d, band(col), P, ch=.08, side=(1, 0, 0))
 def stem_at(y1, y0_, n=5):   # titik linggi haluan menurut tinggi
@@ -112,7 +114,7 @@ def stem_at(y1, y0_, n=5):   # titik linggi haluan menurut tinggi
 YT = STEM[0][1]; ZT = STERN if LD else 17.; ZE = 16.7 if S_ else STERN - .4; ZB = -21.9 if S_ else BOW + (.12 if LD else .2)
 LAD = (1, -7.8, -4.6) if S_ else (-1, LADDER - .6, LADDER + 2.8) if LD else (-1, -19.2, -15.8)   # tangga tali: jangan ditimpa
 free = lambda z, s: not (s == LAD[0] and LAD[1] < z < LAD[2])
-STR = (-15.5, -2.4, 11.5) if S_ else dict(W=(-18.0, -8.3, 2.6), T=(-22.6, -15.0, -5.0, 5.5), V=(-27.2, -18.2, -6.8, 5.5), F=(-36.6, -26.4, -15.9, -5.6, 4.7, 14.8))[SHIP]
+STR = (-15.5, -2.4, 11.5) if S_ else dict(W=(-18.0, -8.3, 2.6), T=(-22.6, -15.0, -5.0, 5.5), V=(-27.2, -18.2, -6.8, 5.5), F=(-36.6, -26.4, -15.9, -5.6, 4.7, 14.8), G=(-38.0, -28.5, -20.0, -11.5, -3.0, 5.5, 13.7), H=(-38.5, -28.4, -20.6, -12.8, -5.0, 2.8, 10.6))[SHIP]
 def straps(col, riv, zs=STR):
     for s in sides:
         for z in zs:
@@ -261,7 +263,7 @@ def feathers(col, tip, cover, step, out=.10, z0=None):
         n = max(1, round((a1 - a0) / step)); w = (a1 - a0) / n
         for i in range(n):
             a = g * (a0 + i * w); H = hi(a) - lo(a); slab(at, a, a1, step * 1.8, .92, .28, H * .46, out, .24, col, tip, lo, hi, d, g, i == 0)
-            slab(at, a - g * .1, a1, step * 1.3, 1., .90, H * .26, out + .24, .14, cover, cover, lo, hi, d, g, True)
+            slab(at, a - g * .1, a1, step * (1.12 if SHIP in 'GH' else 1.3), 1., .90, H * .26, out + .24, .14, cover, cover, lo, hi, d, g, True)
     lo, hi = (lambda a: STRIPE(a)[0]), (lambda a: STRIPE(a)[1])
     for s in sides:
         at = lambda a, y, o, s=s: side(a, y, s, o if o < 0 else o + B(a, s, lo, hi))

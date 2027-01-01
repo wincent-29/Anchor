@@ -1,5 +1,5 @@
--- Perakit layar, sulur haluan, & Livery semua set untuk Tradewind, Sovereign, & kapal ke-5. Dijalankan di mode Edit di Main Game sesudah
--- aset "LowerDeckSet_<set>" (Tradewind & Sovereign) dan / atau "Ship5Set_<set>" (Ship5) dimasukkan ke Workspace; yang ada saja yang dirakit. Bukan skrip game. Bentuk: source/ship_sets_merge.py.
+-- Perakit layar, sulur haluan, & Livery semua set untuk Tradewind, Sovereign, & kapal ke-5 s.d. ke-7. Dijalankan di mode Edit di Main Game sesudah
+-- aset "LowerDeckSet_<set>" (Tradewind & Sovereign) dan / atau "Ship<n>Set_<set>" (Ship5 / Ship6 / Ship7) dimasukkan ke Workspace; yang ada saja yang dirakit. Bukan skrip game. Bentuk: source/ship_sets_merge.py.
 -- Menambah Model "<ShipId>" ke folder komponen yang sudah ada (ShipSet.luau & ShipLivery.luau). Kontrak: World/ShipParts.
 
 local ServerStorage = game:GetService("ServerStorage")
@@ -130,7 +130,7 @@ local CENTERS = {
 }
 -- </DATA>
 
--- <DATA5> (ditulis source/ship5_export.py, jangan diubah tangan)
+-- <DATA5> (ditulis source/ship_export.py, jangan diubah tangan)
 local CENTERS5 = {
 	ironbound = {
 		LiveryF_Hull = Vector3.new(0, 3.645, -6.403),
@@ -204,11 +204,21 @@ local CENTERS5 = {
 }
 -- </DATA5>
 
--- Asset = ID model LowerDeckSet; Ship5Asset = ID model Ship5Set (diisi sesudah diunggah). Figurehead: patungnya disalin dari kapal awal, sulurnya khusus kapal ini. Tint = sama dengan ShipLivery.luau.
+-- <DATA6> (ditulis source/ship_export.py, jangan diubah tangan)
+local CENTERS6: { [string]: any } = {}
+-- </DATA6>
+
+-- <DATA7> (ditulis source/ship_export.py, jangan diubah tangan)
+local CENTERS7: { [string]: any } = {}
+-- </DATA7>
+
+-- Asset = ID model LowerDeckSet; Ship<n>Asset = ID model Ship<n>Set (diisi sesudah diunggah). Figurehead: patungnya disalin dari kapal awal, sulurnya khusus kapal ini. Tint = sama dengan ShipLivery.luau.
 local SETS = {
 	ironbound = {
 		Asset = "128676498318266",
 		Ship5Asset = "123759096903312",
+		Ship6Asset = "",
+		Ship7Asset = "",
 		Sail = "ReinforcedSail",
 		Livery = "IronboundLivery",
 		Tint = Color3.fromRGB(215, 175, 135),
@@ -216,13 +226,24 @@ local SETS = {
 	navalbrass = {
 		Asset = "93793386947484",
 		Ship5Asset = "76639558201834",
+		Ship6Asset = "",
+		Ship7Asset = "",
 		Sail = "NavalSail",
 		Livery = "NavalBrassLivery",
 	},
-	gilded = { Asset = "73406678131831", Ship5Asset = "80201335015722", Sail = "GildedSail", Livery = "GildedLivery" },
+	gilded = {
+		Asset = "73406678131831",
+		Ship5Asset = "80201335015722",
+		Ship6Asset = "",
+		Ship7Asset = "",
+		Sail = "GildedSail",
+		Livery = "GildedLivery",
+	},
 	marlin = {
 		Asset = "140365431600329",
 		Ship5Asset = "109547497570421",
+		Ship6Asset = "",
+		Ship7Asset = "",
 		Sail = "MarlinSail",
 		Livery = "MarlinLivery",
 		Figurehead = "MarlinFigurehead",
@@ -231,6 +252,8 @@ local SETS = {
 	turtle = {
 		Asset = "105677316934349",
 		Ship5Asset = "101103774468073",
+		Ship6Asset = "",
+		Ship7Asset = "",
 		Sail = "IronshellSail",
 		Livery = "IronshellLivery",
 		Figurehead = "IronshellFigurehead",
@@ -238,6 +261,8 @@ local SETS = {
 	ram = {
 		Asset = "104146042393734",
 		Ship5Asset = "102247630038716",
+		Ship6Asset = "",
+		Ship7Asset = "",
 		Sail = "RamhornSail",
 		Livery = "RamhornLivery",
 		Figurehead = "RamhornFigurehead",
@@ -245,6 +270,8 @@ local SETS = {
 	shark = {
 		Asset = "130809702378428",
 		Ship5Asset = "109075442222215",
+		Ship6Asset = "",
+		Ship7Asset = "",
 		Sail = "ReefsharkSail",
 		Livery = "ReefsharkLivery",
 		Figurehead = "ReefsharkFigurehead",
@@ -252,6 +279,8 @@ local SETS = {
 	eagle = {
 		Asset = "114721488276531",
 		Ship5Asset = "82614298243194",
+		Ship6Asset = "",
+		Ship7Asset = "",
 		Sail = "SeaEagleSail",
 		Livery = "SeaEagleLivery",
 		Figurehead = "SeaEagleFigurehead",
@@ -259,6 +288,8 @@ local SETS = {
 	lion = {
 		Asset = "123114182503026",
 		Ship5Asset = "103222952415656",
+		Ship6Asset = "",
+		Ship7Asset = "",
 		Sail = "LionheartSail",
 		Livery = "LionheartLivery",
 		Figurehead = "LionheartFigurehead",
@@ -268,6 +299,8 @@ local SETS = {
 local KITS = {
 	{ Prefix = "LowerDeckSet", Centers = CENTERS, Ships = { T = "Tradewind", V = "Sovereign" } },
 	{ Prefix = "Ship5Set", Centers = CENTERS5, Ships = { F = "Ship5" } },
+	{ Prefix = "Ship6Set", Centers = CENTERS6, Ships = { G = "Ship6" } },
+	{ Prefix = "Ship7Set", Centers = CENTERS7, Ships = { H = "Ship7" } },
 }
 local FLIP = CFrame.Angles(0, math.pi, 0) -- mesh hasil impor terputar 180 derajat
 

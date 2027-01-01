@@ -109,8 +109,8 @@ return {
 
 	Deck = {
 		CellSize = 1.5, -- kerapatan petak jalan di dek
-		RayTop = 14, -- tinggi awal pencarian lantai dek (lokal Hull); di atas geladak kemudi tertinggi
-		RayLength = 21, -- sampai lantai dek bawah terdalam
+		RayTop = 24, -- tinggi awal pencarian lantai dek (lokal Hull); di atas geladak kemudi tertinggi
+		RayLength = 32, -- sampai lantai dek bawah terdalam
 		BodyClearance = Vector3.new(1.4, 4, 1.4), -- ruang kosong yang dibutuhkan badan
 		MaxStep = 1.6, -- beda tinggi petak yang masih bisa dilalui
 		WalkSpeed = 9, -- berkeliling santai

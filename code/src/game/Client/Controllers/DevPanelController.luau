@@ -888,6 +888,8 @@ local function buildShip()
 	})
 	row({
 		command("Use Ship 5", "ChangeShip", "Ship5"),
+		command("Use Ship 6", "ChangeShip", "Ship6"),
+		command("Use Ship 7", "ChangeShip", "Ship7"),
 	})
 	subheader("Ship parts (look only)")
 	local parts = Config.ShipParts

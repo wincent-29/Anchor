@@ -36,7 +36,7 @@ def clear_crew(x, y, z):   # kotak 1,4 x 4 x 1,4 (AICrewConfig.Deck.BodyClearanc
 def grid(step, crew, stepmax):   # petak yang tersambung dengan geladak
     G = {}; X = int(W / step)
     for i in range(-X, X + 1):
-        for j in range(int((BOW - 4) / step), int((STERN + 6) / step) + 1):
+        for j in range(int((BOW - 4) / step), int((STERN + 14) / step) + 1):
             x, z = i * step, j * step
             for y, n, name in ray(x, z, max(14., TY + 1), crew):
                 if n > (.7 if name == 'Collider_Stairs' else .95 if crew else .7) and (clear_crew if crew else clear_player)(x, y, z): G.setdefault((i, j), []).append(y)

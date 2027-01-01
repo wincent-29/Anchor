@@ -95,13 +95,14 @@ end
 
 -- Seberapa jauh kepala sudah meninggalkan mulut tangga (0..1): ke bawah langit-langit, atau ke samping di dalam ruangan.
 local function depthInside(hold: BasePart, focus: Vector3): number
-	local glass = (hold.Parent :: Instance):FindFirstChild(GLASS_NAME)
-	if not glass or not glass:IsA("BasePart") then
-		return 1
+	local depth = 1 -- kapal besar punya dua tangga: yang dihitung mulut tangga terdekat
+	for _, glass in (hold.Parent :: Instance):GetChildren() do
+		if glass.Name == GLASS_NAME and glass:IsA("BasePart") then
+			local offset = glass.CFrame:PointToObjectSpace(focus)
+			local aside = math.max(math.abs(offset.X) - glass.Size.X / 2, math.abs(offset.Z) - glass.Size.Z / 2, 0)
+			depth = math.min(depth, math.clamp(math.max(-offset.Y / View.BlendDepth, aside / View.BlendAside), 0, 1))
+		end
 	end
-	local offset = glass.CFrame:PointToObjectSpace(focus)
-	local aside = math.max(math.abs(offset.X) - glass.Size.X / 2, math.abs(offset.Z) - glass.Size.Z / 2, 0)
-	local depth = math.clamp(math.max(-offset.Y / View.BlendDepth, aside / View.BlendAside), 0, 1)
 	return depth * depth * (3 - 2 * depth)
 end
 

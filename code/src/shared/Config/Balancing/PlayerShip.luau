@@ -61,7 +61,7 @@ return {
 		MinTurnMultiplier = 0.5,
 		TurnAcceleration = 0.55,
 	},
-	-- Terbesar (kapal ke-5, nama menyusul): 3 tiang, geladak depan naik, 8 meriam *(AI)*. 12 bagian x 200 = 2400.
+	-- Kapal ke-5 (nama menyusul): 3 tiang, geladak depan naik, 8 meriam *(AI)*. 12 bagian x 200 = 2400.
 	Ship5 = {
 		MaxHealth = 3200,
 		SectionHealth = 200,
@@ -72,6 +72,30 @@ return {
 		TurnSpeed = 0.41,
 		MinTurnMultiplier = 0.5,
 		TurnAcceleration = 0.48,
+	},
+	-- Kapal ke-6 (nama menyusul): buritan dua undakan, 10 meriam *(AI)*. 14 bagian x 210 = 2940.
+	Ship6 = {
+		MaxHealth = 3800,
+		SectionHealth = 210,
+		StorageSlots = 96,
+		MaxSpeed = 37, -- + side sail 18 = 55
+		Acceleration = 4.2,
+		Deceleration = 9.5,
+		TurnSpeed = 0.37,
+		MinTurnMultiplier = 0.5,
+		TurnAcceleration = 0.43,
+	},
+	-- Terbesar (kapal ke-7, nama menyusul): 4 tiang, kabin depan, balkon, 12 meriam *(AI)*. 16 bagian x 220 = 3520.
+	Ship7 = {
+		MaxHealth = 4600,
+		SectionHealth = 220,
+		StorageSlots = 112,
+		MaxSpeed = 35, -- + side sail 18 = 53
+		Acceleration = 3.8,
+		Deceleration = 9,
+		TurnSpeed = 0.33,
+		MinTurnMultiplier = 0.5,
+		TurnAcceleration = 0.38,
 	},
 
 	-- ===== Meriam =====

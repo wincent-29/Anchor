@@ -26,13 +26,13 @@ page(6, 'Sketsa · Kapal ke-6', 'Tiga tiang, buritan bertingkat dua dengan kemud
      'Garis biru = permukaan laut. Dek bawah 37 × 96, tinggi 11,3 stud.',
      (('foreS', 1830, 1400, 'Tangga geladak depan ×2'), ('canL', 1900, 1890, 'Cannon ×10'), ('hatch', 2200, 1400, 'Tangga ke dek bawah'), ('stairP', 2400, 1890, 'Tangga ke kemudi ×2')),
      (('deck', 40, 840, 'Geladak'), ('fored', 900, 500, 'Geladak depan'), ('room', 1420, 720, 'Dek bawah (geladak dibuka)'), ('cabin', 2160, 410, 'Isi kabin (atap dibuka)')))
-page(7, 'Sketsa · Kapal ke-7 (terbesar)', 'Empat tiang, kabin depan, buritan berkabin dua tingkat dengan balkon, dua tangga ke dek bawah.' + DOLL, "112 stud (Man o' War musuh: 104)", "47 stud (Man o' War: 46)",
-     (('jib', 190, 420, 'Side sail'), ('main0', 380, 300, 'Layar 1'), ('main1', 590, 235, 'Layar 2'), ('main2', 920, 260, 'Layar 3'), ('main3', 1120, 330, 'Layar 4'), ('back', 1400, 450, 'Back sail'), ('helm', 1240, 760, 'Helm'), ('ladder', 560, 1195, 'Tangga tali (E)')),
+page(7, 'Sketsa · Kapal ke-7 (terbesar)', 'Empat tiang, kabin depan, buritan berkabin dua tingkat, balkon keliling dari kamar kapten, dua tangga ke dek bawah.' + DOLL, "112 stud (Man o' War musuh: 104)", "47 stud (Man o' War: 46)",
+     (('jib', 190, 420, 'Side sail'), ('main0', 380, 300, 'Layar 1'), ('main1', 590, 235, 'Layar 2'), ('main2', 920, 260, 'Layar 3'), ('main3', 1120, 330, 'Layar 4'), ('back', 1400, 450, 'Back sail'), ('helm', 1180, 760, 'Helm'), ('ladder', 560, 1195, 'Tangga tali (E)'), ('galdoor', 1440, 1110, 'Pintu balkon')),
      '6 pemain + 4 kru AI · 4 tiang\n12 cannon (6 per sisi), semua di geladak utama\n12 barrel (2 atas, 10 bawah)',
      (('poop', 190, 2275, 'Kamar kapten'), ('hatch2', 250, 2920, 'Tangga kedua (di dalam kabin)'), ('bt', 620, 2275, 'Barrel atas ×2'), ('hatch', 880, 2275, 'Tangga utama'), ('fcab', 1420, 2275, 'Kabin kru AI'), ('bl', 800, 2920, 'Barrel bawah ×10')),
      'Garis biru = permukaan laut. Dek bawah 44 × 103, tinggi 12,4 stud.',
      (('foreS', 1830, 1400, 'Tangga geladak depan ×2'), ('canL', 1900, 1890, 'Cannon ×12'), ('hatch', 2200, 1400, 'Tangga ke dek bawah'), ('stairP', 2400, 1890, 'Tangga ke kemudi ×2')),
-     (('deck', 30, 620, 'Geladak'), ('fored', 670, 430, 'Kabin depan (luar)'), ('fcab', 1120, 430, 'Isi kabin depan'), ('room', 1570, 600, 'Dek bawah (geladak dibuka)'), ('cabin', 2190, 390, 'Kabin buritan')), 600)
+     (('deck', 30, 620, 'Geladak'), ('fcab', 670, 430, 'Isi kabin depan'), ('room', 1120, 580, 'Dek bawah (geladak dibuka)'), ('gallery', 1725, 850, 'Kamar kapten & balkon')), 600)
 # barisan: skala sama
 s = ShipSheet(4620, 1150, 'Sketsa · Barisan kapal pemain', 'Skala sama. Kapal ke-6 & ke-7 = usulan.'); base, px, x = 810, 6.4, 60; s.wave(base, 40, 4580)
 def put(d, flip, L, cap, t, col):

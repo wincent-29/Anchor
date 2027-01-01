@@ -88,10 +88,11 @@
 | Cannon | 10 (5 per sisi) | 12 (6 per sisi) |
 | Barrel | 2 atas + 8 bawah | 2 atas + 10 bawah |
 | Haluan | geladak naik 3,6 stud | kabin depan berisi ranjang kru AI, atapnya geladak |
-| Buritan | kabin + geladak kemudi satu undakan lagi di atasnya | kabin dua tingkat (atas = kamar kapten) berbalkon hias |
+| Buritan | kabin + geladak kemudi satu undakan lagi di atasnya | kabin dua tingkat (atas = kamar kapten) dengan balkon keliling |
 | Dek bawah (lebar × panjang × tinggi) | 37 × 96 × 11,3; 1 tangga | 44 × 103 × 12,4; 2 tangga (yang kedua di dalam kabin buritan) |
 
 - **Kemudi selalu di geladak tertinggi**, supaya kamera di belakang juru mudi tidak terhalang dinding dan pandangannya melewati haluan.
+- **Balkon kapal ke-7 bisa dimasuki dari kabin, seperti Galleon *Sea of Thieves* (permintaan user 2027-01-01).** *(AI)* Balkon selebar 4,6 stud melingkari buritan setinggi lantai kamar kapten. Masuknya lewat pintu tanpa daun di **kedua sisi** kamar kapten, jendela besar tetap di tengah buritan, meja kapten di depannya. Balkon menjorok ±4,6 stud di belakang lambung (112 stud tidak termasuk balkon) dan tidak lebih lebar dari perut kapal. Acuan: [[Ref_Ship_SoT_Hull]] 4.
 - **Saat memodelkan kapal ke-7:** undakan panggung buritan di dek bawah perlu dibagi kiri-kanan karena tiang ke-4 berdiri tepat di depannya.
 - Sketsa: `sketches/Ship6_Sketch.png`, `Ship7_Sketch.png`, & `Ship7_Lineup.png` (barisan ketujuh kapal); ukuran: `source/lowerdeck_ship_shape.py` (`HULL=6` / `7`), lembar: `lowerdeck_ship_sheet_67.py`.
 

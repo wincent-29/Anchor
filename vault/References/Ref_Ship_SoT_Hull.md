@@ -19,3 +19,9 @@
 ## 3. Takeaways
 - [ ] Kapal awal & Wavebreaker masih memakai lambung lama; samakan hanya bila user meminta.
 - [ ] Hull baru: mulai dari lengkung ini, cek dari samping, depan, dan buritan sebelum memberi detail.
+
+## 4. Balkon Galleon (acuan kapal ke-7, user 2027-01-01)
+> **Sumber:** [Galleon](https://seaofthieves.wiki.gg/wiki/Galleon), tampak samping (gambar tidak disimpan)
+- Kamar kapten tepat di bawah geladak kemudi. Pintu ke balkon ada di **dinding samping** kabin, bukan di tengah buritan.
+- Balkon berpagar melingkar dari pintu samping ke belakang buritan, disangga siku kayu melengkung.
+- Dinding buritan diisi jendela lebar, meja kapten menghadap ke dalam di depannya.

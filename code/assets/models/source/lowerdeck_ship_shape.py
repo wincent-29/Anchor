@@ -31,7 +31,7 @@ SPEC = {
   # kapal ke-7 (sketsa, terakhir untuk sekarang): 4 tiang, kabin depan, buritan berkabin dua tingkat, tangga kedua ke dek bawah (HATCH2, di dalam kabin buritan)
  7: dict(ID='Ship7', S=1.65, W=23.5, BOW=-53.5, STERN=40.2, DECK=6.0, KEEL=-9.6, FLOOR=-7.2, TOP=dict(z0=17.0, h=8.6, tilt=.965, cabin=True),
          ROOM=dict(f0=-34.0, f1=26.0, up=3.0), HATCH=dict(x=3.4, z0=-12.4, z1=1.2), STEPS=12, STAIR=dict(x0=8.8, x1=12.8, z0=7.6, n=8), FORE=dict(z1=-34.0, h=7.6, x0=5.2, x1=8.8, n=7, d=7.4, cabin=True),
-         POOP=dict(z0=28.0, h=7.4, cabin=True, x0=8.8, x1=12.8, n=7, d=7.6), HATCH2=dict(x=2.6, z0=28.6, z1=38.6),
+         POOP=dict(z0=28.0, h=7.4, cabin=True, x0=8.8, x1=12.8, n=7, d=7.6, gallery=dict(door=(31.9, 34.4), z0=31.0, w=4.6)), HATCH2=dict(x=2.6, z0=28.6, z1=38.6),
          MASTS=((-41.0, 68.0), (-17.0, 79.0), (5.6, 74.0), (22.8, 66.0)), SAILS=((55.5, 24.5, 38, 42), (64.5, 32.0, 46, 50), (60.0, 28.5, 42, 46), (54.0, 19.0, 30, 33)), SPRIT=(27.0, -81.0), JIB=((54.5, -48.5), (27.3, -77.0), (27.5, -49.0)), HELM=32.6,
          BACK=((52.0, 24.6), (32.4, 47.5), (31.4, 24.6)), CANNONS=(-26.5, -18.7, -10.9, -3.1, 4.7, 12.5), TOPBARRELS=((6.1, 15.0), (-6.1, 15.0)),
          LOWBARRELS=((-1, -25.6), (-1, -22.8), (1, -25.6), (1, -22.8), (1, 6.6), (1, 9.4), (1, 12.2), (-1, 6.6), (-1, 9.4), (-1, 12.2)), LADDER=-15.9,

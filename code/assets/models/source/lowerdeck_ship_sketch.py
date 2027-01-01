@@ -3,7 +3,7 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sketch_kit import *
 from lowerdeck_ship_shape import *
-flr = floor; FCAB = bool(FORE and FORE.get('cabin')); PZ = POOP and POOP['z0']; HOLES_ = [(h['x'], h['z0'], h['z1']) for h in (HATCH, HATCH2) if h]   # flr = tinggi lantai dek bawah; nama floor dipakai grup di bawah
+flr = floor; FCAB = bool(FORE and FORE.get('cabin')); PZ = POOP and POOP['z0']; GAL = POOP and POOP.get('gallery'); HOLES_ = [(h['x'], h['z0'], h['z1']) for h in (HATCH, HATCH2) if h]   # flr = tinggi lantai dek bawah; nama floor dipakai grup di bawah
 COL.update(band=(.62, .33, .13), glow=(1., .70, .28), dark=(.10, .055, .035), ai=(.90, .42, .10), canvas=(.80, .70, .50))
 mat('glow').node_tree.nodes['Color Ramp'].color_ramp.elements[0].color = (*COL['glow'], 1)
 R, H, T, CAB = ROOM, HATCH, STAIR, TOP['cabin']; DOOR = dict(x=3.0, h=6.4)
@@ -22,7 +22,7 @@ def rail(ps, h):   # tutup pagar di atas tiang persegi; tiang dibagi menurut pan
 ZS = [BOW] + [BOW + q for q in (.1, .4, .9, 1.6, 2.6, 4, 5.6, 7.4)]   # lebih rapat dari shape: haluan & sudut buritan membulat
 while ZS[-1] + 3 < Z0: ZS.append(round(ZS[-1] + 2.2, 2))
 ZS += [Z0] + [round(Z0 + (STERN - CORNER - Z0) * i / 4, 2) for i in range(1, 5)] + [round(STERN - CORNER * (1 - f), 2) for f in (.35, .62, .82, .95, 1)]
-ZS = sorted(ZS + [z for z in (FORE['z1'] if FCAB else None, PZ) if z]); ZT = [z for z in ZS if z >= Z0]; FY = DECK + FORE['h'] if FORE else 0
+ZS = sorted(ZS + [z for z in (FORE['z1'] if FCAB else None, PZ, *((GAL['z0'], *GAL['door']) if GAL else ())) if z]); ZT = [z for z in ZS if z >= Z0]; FY = DECK + FORE['h'] if FORE else 0
 def shell(s):
     n = len(rows(BOW)); vs = [skin(z, y, s) for z in ZS for y in rows(z)]; zz = [z for z in ZS if z >= BOW + .1]
     mark(mesh(vs, [(i * n + j, i * n + n + j, i * n + n + j + 1, i * n + j + 1) for i in range(len(ZS) - 1) for j in range(n - 1)], 'hull', True, .5))
@@ -88,18 +88,36 @@ def topside(s):   # kabin / geladak buritan naik (separuh)
         for u in (Z0 + 3.2, Z0 + 9.2): pane(lambda u_, y, o: wall(u_, y, s, o), u, u + 3.8, DECK + 3.0, DECK + 6.0)
     else: box((0, DECK, Z0), (s * w0, t, Z0 + .4), 'hull')
 def roof(s):   # atap = geladak kemudi, pagar, & tangga luar; dengan POOP ada tingkat kedua di belakangnya
-    if POOP: level(s, DECK, ROOF, Z0, PZ, T, CAB); p = POOP; level(s, ROOF, TY, PZ, None, dict(p, z0=PZ - .5 - p['d']), p['cabin']); poopwall(s)
+    if POOP: level(s, DECK, ROOF, Z0, PZ, T, CAB); poopwall(s)
     else: level(s, DECK, ROOF, Z0, None, T, CAB)
+def topdeck(s):   # geladak kemudi teratas (grup sendiri supaya bisa dibuka di gambar)
+    if POOP: level(s, ROOF, TY, PZ, None, dict(POOP, z0=PZ - .5 - POOP['d']), POOP['cabin'])
 def poopwall(s):
-    t = TY - .4; zz = [z for z in ZT if z >= PZ]; ys = (ROOF - .1, (ROOF + t) / 2, t); w0 = wall(PZ, t)[0] - .1
-    mark(mesh([wall(z, y, s) for z in zz for y in ys], [(i * 3 + j, i * 3 + 3 + j, i * 3 + 4 + j, i * 3 + j + 1) for i in range(len(zz) - 1) for j in (0, 1)], 'hull', False, .4))
+    t = TY - .4; zz = [z for z in ZT if z >= PZ]; ys = (ROOF - .1, ROOF + 6.2 if GAL else (ROOF + t) / 2, t); gap = lambda i, j: GAL and j == 0 and GAL['door'][0] <= zz[i] < GAL['door'][1]; w0 = wall(PZ, t)[0] - .1
+    mark(mesh([wall(z, y, s) for z in zz for y in ys], [(i * 3 + j, i * 3 + 3 + j, i * 3 + 4 + j, i * 3 + j + 1) for i in range(len(zz) - 1) for j in (0, 1) if not gap(i, j)], 'hull', False, .4))
     for z in (PZ, STERN): beam(wall(z, ROOF, s), wall(z, t, s), .8, .8, 'trim', (0, 0, 1))
     chain([wall(z, ROOF - .1, s, .12) for z in zz], .4, .6, 'trim')
     mark(mesh([(k * wall(STERN, y)[0], y, lean(STERN, y)) for y in ys for k in (0, s)], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in (0, 1)], 'hull', False, .4))
     if POOP['cabin']:
+        slabs(ROOF - .1, [PZ] + [z for z in zz if z > PZ], lambda z: wall(z, ROOF)[0], lambda z: lean(z, ROOF), None, (s,))   # lantai kabin atas
         d, h = 2.6, 6.0; box((s * d, ROOF, PZ), (s * w0, t, PZ + .4), 'hull'); box((s * d, ROOF, PZ - .2), (s * (d + .5), ROOF + h + .5, PZ + .5), 'trim'); box((0, ROOF + h, PZ - .2), (s * d, ROOF + h + .5, PZ + .5), 'trim'); box((0, ROOF + h + .5, PZ), (s * d, t, PZ + .4), 'hull')
-        pane(lambda u, y, o: wall(u, y, s, o), PZ + 3, PZ + 7.6, ROOF + 2.6, ROOF + 5.4)
+        pane(lambda u, y, o: wall(u, y, s, o), *((PZ + .9, GAL['z0'] - .4) if GAL else (PZ + 3, PZ + 7.6)), ROOF + 2.6, ROOF + 5.4)
+        if GAL: gallery(s)
     else: box((0, ROOF, PZ), (s * w0, t, PZ + .4), 'hull')
+def gallery(s):   # balkon melingkari buritan, masuk lewat pintu di kedua sisi kamar kapten (ala Galleon Sea of Thieves)
+    a, b = GAL['door']; h = 6.2; P = lambda u, y, o=0.: wall(u, y, s, o)
+    for u in (a, b): beam(P(u, ROOF, .1), P(u, ROOF + h + .3, .1), .55, .7, 'trim', (1, 0, 0))
+    beam(P(a, ROOF + h, .1), P(b, ROOF + h, .1), .7, .55, 'trim')
+    zz = [z for z in ZT if z >= GAL['z0']]; c = V(P(STERN, ROOF)); I = [V(P(z, ROOF)) for z in zz] + [c, c, c, V((0, ROOF, c.z))]; O = []; m = len(zz) - 1; t = I[m] - I[m - 1]; a0 = math.atan2(-t.x * s, t.z)
+    for i, p in enumerate(I):
+        t = I[min(i + 1, len(I) - 1)] - I[max(i - 1, 0)]; n = V((t.z * s, 0, -t.x * s)).normalized(); a_ = a0 + (math.pi / 2 - a0) * (i - m) / 2; n = V((0, 0, 1)) if i == len(I) - 1 else V((s * math.cos(a_), 0, math.sin(a_))) if i >= m else V((s, 0, 0)) if i == 0 else n; O.append(p + n * GAL['w'])
+    dn = V((0, -.3, 0)); mesh([q + dn for p, o in zip(I, O) for q in (p, (p + o) / 2, o)], [(3 * i + j, 3 * i + 3 + j, 3 * i + 4 + j, 3 * i + j + 1) for i in range(len(I) - 1) for j in (0, 1)], 'deck', False, .5)
+    chain([o + V((0, -.45, 0)) for o in O], .5, .9, 'trim'); k = [p + (o - p) * .94 for p, o in zip(I, O)]; rail([I[0] + (O[0] - I[0]) * .05] + k, RAIL)
+    L = [0]
+    for p, q in zip(O, O[1:]): L.append(L[-1] + (q - p).length)
+    for f in (.04, .3, .56, .8):   # penyangga lengkung di bawah balkon
+        d = L[-1] * f; i = max(j for j in range(len(L) - 1) if L[j] <= d); g = (d - L[i]) / (L[i + 1] - L[i]); o, p = O[i].lerp(O[i + 1], g), I[i].lerp(I[i + 1], g); e = o - p
+        chain([p + e * u + V((0, y, 0)) for u, y in ((.9, -.9), (.5, -1.5), (.2, -2.3), (-.12, -3.3))], .6, .7, 'trim')
 def level(s, yb, yt, za, zb, T, opn):   # lantai setinggi yt dari za ke zb (None = buritan), tangganya naik dari yb
     zz = [za - .5] + [z for z in ZT if za < z <= (zb or STERN)]; end = zb is None; w = lambda z: wall(max(z, za), yt)[0] + .25; e = lambda z: lean(z, yt) + (.3 if z == STERN else 0); slabs(yt - .1, zz, w, e, None, (s,))
     chain([(s * w(z), yt - .35, e(z)) for z in zz], .45, .8, 'trim'); f, b = zz[0], e(STERN); beam((0, yt - .35, f), (s * w(f), yt - .35, f), .45, .8, 'trim')
@@ -117,7 +135,9 @@ def sternwin():
     if CAB: pane(q, -5.4, 5.4, m + .5, m + 3.0)
     else: pane(q, -4.2, 4.2, DECK + .4 + lift(STERN), m - .6)
     if POOP and POOP['cabin']:   # jendela kabin atas & balkon hias di buritan
-        pane(q, -6.6, 6.6, ROOF + 2.6, ROOF + 5.6); z = lean(STERN, ROOF); x = wall(STERN, ROOF)[0] - .6; box((-x, ROOF - .5, z), (x, ROOF, z + 2.4), 'deck'); beam((-x, ROOF - .5, z + 2.4), (x, ROOF - .5, z + 2.4), .5, .7, 'trim')
+        pane(q, -7.6, 7.6, ROOF + 1.8, ROOF + 6.0)
+    if POOP and POOP['cabin'] and not GAL:
+        z = lean(STERN, ROOF); x = wall(STERN, ROOF)[0] - .6; box((-x, ROOF - .5, z), (x, ROOF, z + 2.4), 'deck'); beam((-x, ROOF - .5, z + 2.4), (x, ROOF - .5, z + 2.4), .5, .7, 'trim')
         rail([(-x + .2, ROOF, z + .4), (-x + .2, ROOF, z + 2.2), (x - .2, ROOF, z + 2.2), (x - .2, ROOF, z + .4)], 2.2)
         for u in (-x + .6, -x / 3, x / 3, x - .6): beam((u, ROOF - .6, z + 2.1), (u, ROOF - 1.7, z + .1), .5, .5, 'trim')
 def sternlamp():
@@ -172,6 +192,7 @@ def flight(s, H, FLOOR):
     for a in (-x,) + ((x1,) if s == 0 else ()): beam((a, FLOOR + .3, H['z0'] - .1), (a, DECK - .3, H['z1'] + .1), .3, 1.1, 'trim')
 def slab():   # muka potongan di x = 0
     b = STERN + (1.5 if CAB else 1.2); pl = FLOOR + R['up']; ed = [BOW + 1.5] + [q for h in HOLES_ for q in h[1:]] + [b]; S_ = [(ends(pl)[0], R['f0'], pl - .5, pl), (R['f0'], R['f1'], FLOOR - .5, FLOOR), (R['f1'], ends(pl)[1], pl - .5, pl), (Z0 - .5, lean(STERN, ROOF) + .4, ROOF - .5, ROOF)] + [(p, q, CEIL, DECK) for p, q in zip(ed[::2], ed[1::2])]
+    if GAL: S_ += [(lean(STERN, ROOF), lean(STERN, ROOF) + GAL['w'], ROOF - .6, ROOF)]
     if POOP: S_ += [(PZ - .5, lean(STERN, TY) + .4, TY - .5, TY), (PZ - .1, PZ + .5, ROOF + (6. if POOP['cabin'] else 0), TY)]; beam((-.1, ROOF, lean(STERN, ROOF)), (-.1, TY, lean(STERN, TY)), .3, .6, 'dark', (0, 0, 1))
     if FORE: z = lean(FORE['z1'], FY); S_ += [(BOW - .5, z, FY - .5, FY), (z - .5, z, DECK + (6.2 if FCAB else 0), FY)]
     for z0, z1, y0, y1 in S_: box((-.25, y0, z0), (.02, y1, z1), 'dark')
@@ -182,6 +203,10 @@ def cabinroom():
     if not CAB: return
     y, d, x_ = DECK, Z0 - 15.5, -3.2 if MASTS[-1][0] > Z0 else 0; box((-6.8 + x_, y + 2.4, 21 + d), (-1.2 + x_, y + 2.8, 27 + d), 'deck'); [box((a + x_ - .3, y, z + d - .3), (a + x_ + .3, y + 2.4, z + d + .3), 'trim') for a in (-6.3, -1.7) for z in (21.6, 26.4)]
     box((-6 + x_, y + 2.82, 22 + d), (-2 + x_, y + 2.86, 26 + d), 'sail'); box((-5 + x_, y + 2.87, 23 + d), (-3.6 + x_, y + 2.9, 24.4 + d), 'band')   # meja peta
+    if GAL:   # kamar kapten di kabin atas: ranjang rapat dinding depan, meja menghadap jendela buritan; kedua pintu balkon lega
+        y = ROOF; lamp(0, TY - 2.2, PZ + 9); lamp(0, ROOF - 2.2, Z0 + 8.5); a = PZ + .8
+        box((-11.6, y, a), (-4.4, y + 1.5, a + 3.6), 'trim'); box((-11.4, y + 1.5, a + .2), (-4.6, y + 2.1, a + 3.4), 'canvas'); box((-11.3, y + 2.1, a + .3), (-9.6, y + 2.7, a + 3.3), 'sail')
+        c = lean(STERN, ROOF) - 5.6; box((-3.4, y + 2.5, c - 1.5), (3.4, y + 2.9, c + 1.5), 'deck'); [box((u - .5, y, c - 1.2), (u + .5, y + 2.5, c + 1.2), 'trim') for u in (-2.6, 2.6)]; box((-1.6, y + 2.92, c - .9), (1.6, y + 2.96, c + .9), 'sail'); box((-.9, y, c + 2), (.9, y + 1.7, c + 3.6), 'trim'); box((-.9, y + 1.7, c + 3.3), (.9, y + 4, c + 3.6), 'trim'); return
     if POOP and POOP['cabin']: y, d = ROOF, PZ - 18   # kamar kapten pindah ke kabin atas
     x = -wall(28 + d, y + .5)[0] + 1.2 if y == ROOF else wall(28 + d, main(28 + d))[0] - 5.2; box((x, y, 21 + d), (x + 3.8, y + 1.5, 28.5 + d), 'trim'); box((x + .2, y + 1.5, 21.2 + d), (x + 3.6, y + 2.1, 28.3 + d), 'canvas'); box((x + .3, y + 2.1, 26.4 + d), (x + 3.5, y + 2.7, 28.2 + d), 'sail')   # ranjang kapten
     lamp(0, ROOF - 2.2, Z0 + 8.5)
@@ -254,7 +279,7 @@ def ladder(s):
 
 NM = range(len(MASTS)); LOW = [b for b in BARRELS if b[1] == FLOOR]; cz = CANNONS; zm = [m[0] for m in MASTS]; hm = (H['z0'] + H['z1']) / 2
 for n, s in (('L', -1), ('R', 1)):
-    grp('hull' + n); shell(s); grp('deck' + n); deck(s); grp('fore' + n); foredeck(s); grp('top' + n); topside(s); grp('roof' + n); roof(s); grp('floor' + n); floor(s); grp('low' + n); lower(s); grp('can' + n); [cannon(s, z) for z in CANNONS]; grp('bt' + n); [barrel(x, z, DECK) for x, z in TOPBARRELS if x * s > 0]
+    grp('hull' + n); shell(s); grp('deck' + n); deck(s); grp('fore' + n); foredeck(s); grp('top' + n); topside(s); grp('roof' + n); roof(s); grp('topd' + n); topdeck(s); grp('floor' + n); floor(s); grp('low' + n); lower(s); grp('can' + n); [cannon(s, z) for z in CANNONS]; grp('bt' + n); [barrel(x, z, DECK) for x, z in TOPBARRELS if x * s > 0]
 for n, f in (('spine', spine), ('transom', transom), ('win', sternwin), ('lamp', sternlamp), ('furn', furnish), ('cab', lambda: (cabinroom(), bunks())), ('stairs', companion), ('stairsL', lambda: companion(-1)), ('slab', slab), ('masts', lambda: [mast(i) for i in NM]), ('stubs', lambda: [stub(i) for i in NM]), ('stubup', lambda: [stubup(i) for i in NM]),
              ('sails', lambda: [[square(i) for i in NM], jib(), backsail(), stays()]), ('sprit', sprit), ('helm', helm), ('barlowL', lambda: [barrel(x, z, FLOOR) for x, _, z in LOW if x < 0]), ('barlowR', lambda: [barrel(x, z, FLOOR) for x, _, z in LOW if x > 0]), ('ladder', lambda: ladder(-1))): grp(n); f()
 # kru: biru = pemain, jingga = kru AI
@@ -262,6 +287,7 @@ AI = {3: [(-4.4, cz[1] - 5, DECK)], 4: [(-5.4, cz[1] - 4.5, DECK), (7.6, 9.5, DE
 grp('crew'); who(0, HELM + 3.6, TY); who(-5.6, H['z0'] - 1, DECK); who(5.2, cz[1] + 5, DECK); who(4.6, zm[-1] - 1.5, DECK)
 if FORE: who(-5, FORE['z1'] - 6, FY)
 if POOP: who(-5.5, Z0 + 5, ROOF)
+if GAL: who(4, lean(STERN, ROOF) + 2.4, ROOF)
 [who(x, z, y, 'ai') for x, z, y in AI]
 grp('cutcrew'); who(-1.2, HELM + 3.6, TY); who(-4.4, H['z0'] - 7, FLOOR); who(-4.6, cz[0] + 4, DECK); who(-4.5, Z0 - 5, DECK)
 if FORE: who(-3, FORE['z1'] - 9, FY)
@@ -270,15 +296,16 @@ if HULL > 3: who(7.5, hm - 3, FLOOR, 'ai')
 grp('incab')
 if FCAB: who(-3.6, FORE['z1'] - 3.5, DECK, 'ai'); who(3.4, FORE['z1'] - 13, DECK, 'ai')
 if POOP: who(-4, Z0 + 3, DECK)
+if GAL: who(-7.5, PZ + 10, ROOF); who(-4, lean(STERN, ROOF) + 2.4, ROOF)
 
 sail_ = {f'main{i}': (-7, SAILS[i][0] - 7, zm[i] - 3) for i in NM}; bl = [b for b in LOW if b[0] < 0][-1]; br = ([b for b in LOW if b[0] > 0] or [bl])[-1]
 studio(dict(sea0=(0, SEA, -60), bow=(0, 0, lean(BOW, main(BOW))), stern=(0, 0, lean(STERN, main(STERN))), L=(-W, 0, 0), R=(W, 0, 0), **sail_, jib=(0, JIB[1][1] + 6, JIB[2][2] - 7), back=(0, BACK[1][1] + 6, BACK[2][2] + 7) if BACK else (0, 0, 0),
-    helm=(0, TY + 3.6, HELM + 1), hatch2=(0, DECK - 2, (HATCH2['z0'] + HATCH2['z1']) / 2) if HATCH2 else (0, 0, 0), stairP=(-(POOP['x0'] + 1.8), (ROOF + TY) / 2, PZ - 2) if POOP else (0, 0, 0), poop=(-5, ROOF + 2.2, PZ + 6) if POOP else (0, 0, 0), quarter=(-6, ROOF, Z0 + 4), fcab=(-4, DECK + 3, FORE['z1'] - 9) if FORE else (0, 0, 0), plat=(-3, FLOOR + 3, R['f0'] - 5), stairL=(-(T['x0'] + 1.8), DECK + (ROOF - DECK) * .55, (T['z0'] + Z0) / 2), hatch=(0, DECK - 1.5, hm), ladder=(-W * .95, .5, LADDER + 1), fore=(-4, FY, FORE['z1'] - 10) if FORE else (0, 0, 0), foreS=((FORE['x0'] + FORE['x1']) / 2, DECK + 2, FORE['z1'] + 1) if FORE else (0, 0, 0),
+    helm=(0, TY + 3.6, HELM + 1), hatch2=(0, DECK - 2, (HATCH2['z0'] + HATCH2['z1']) / 2) if HATCH2 else (0, 0, 0), stairP=(-(POOP['x0'] + 1.8), (ROOF + TY) / 2, PZ - 2) if POOP else (0, 0, 0), poop=(-5, ROOF + 2.2, PZ + 6) if POOP else (0, 0, 0), quarter=(-6, ROOF, Z0 + 4), gal=(0, ROOF + 1, lean(STERN, ROOF) + GAL['w']) if GAL else (0, 0, 0), galdoor=wall(sum(GAL['door']) / 2, ROOF + 3, -1) if GAL else (0, 0, 0), fcab=(-4, DECK + 3, FORE['z1'] - 9) if FORE else (0, 0, 0), plat=(-3, FLOOR + 3, R['f0'] - 5), stairL=(-(T['x0'] + 1.8), DECK + (ROOF - DECK) * .55, (T['z0'] + Z0) / 2), hatch=(0, DECK - 1.5, hm), ladder=(-W * .95, .5, LADDER + 1), fore=(-4, FY, FORE['z1'] - 10) if FORE else (0, 0, 0), foreS=((FORE['x0'] + FORE['x1']) / 2, DECK + 2, FORE['z1'] + 1) if FORE else (0, 0, 0),
     canL=(-W, DECK + 2, cz[1]), canR=(W, DECK + 2, cz[1]), bt=(TOPBARRELS[1][0], DECK + 2.4, TOPBARRELS[1][1]), bl=(bl[0], FLOOR + 2, bl[2]), blR=(br[0], FLOOR + 2.5, br[2]), cabin=(-W * .5, DECK + 6.8, Z0 + 3), balls=(-inner(hm, FLOOR)[0] + 2.4, FLOOR + 1.6, (R['z0'] + R['z1']) / 2 + 4.5)))
 both = lambda *g: [a + b for a in g for b in 'LR']
-base = both('hull', 'deck', 'fore', 'top', 'roof', 'floor', 'can', 'bt', 'low', 'barlow') + ['spine', 'transom', 'win', 'lamp', 'stairs', 'helm', 'ladder', 'sprit', 'furn', 'stubs']; full = base + ['masts', 'sails', 'crew']; q = W / 12.5
-z0_, z1_ = SPRIT[1] - 3, max(STERN + 8, (BACK[1][2] if BACK else 0) + 4); span = z1_ - z0_; zc = (z0_ + z1_) / 2; tall = max(t for _, t in MASTS); hgt = tall - KEEL + 3; yc = (tall + KEEL) / 2
-cut = ['hullL', 'deckL', 'foreL', 'topL', 'roofL', 'floorL', 'lowL', 'canL', 'btL', 'spine', 'transom', 'win', 'lamp', 'stairsL', 'slab', 'helm', 'stubs', 'stubup', 'furn', 'cab', 'barlowL', 'cutcrew', 'cutai', 'incab']
+base = both('hull', 'deck', 'fore', 'top', 'roof', 'topd', 'floor', 'can', 'bt', 'low', 'barlow') + ['spine', 'transom', 'win', 'lamp', 'stairs', 'helm', 'ladder', 'sprit', 'furn', 'stubs']; full = base + ['masts', 'sails', 'crew']; q = W / 12.5
+z0_, z1_ = SPRIT[1] - 3, max(STERN + 8 + (8 if GAL else 0), (BACK[1][2] if BACK else 0) + 4); span = z1_ - z0_; zc = (z0_ + z1_) / 2; tall = max(t for _, t in MASTS); hgt = tall - KEEL + 3; yc = (tall + KEEL) / 2
+cut = ['hullL', 'deckL', 'foreL', 'topL', 'roofL', 'topdL', 'floorL', 'lowL', 'canL', 'btL', 'spine', 'transom', 'win', 'lamp', 'stairsL', 'slab', 'helm', 'stubs', 'stubup', 'furn', 'cab', 'barlowL', 'cutcrew', 'cutai', 'incab']
 clen = STERN - BOW + 17 + 2.5 * bool(POOP); cy = (TY + 6 + KEEL) / 2 if POOP else 3
 P = lambda x, y, z, k=1.: tuple(a * q * k for a in (x, y, z))
 run({
@@ -292,6 +319,7 @@ run({
  'cabin': (both('hull', 'deck', 'top') + ['spine', 'transom', 'cab', 'stubs', 'incab'], (-9, 47, Z0 - 29.5), (0, DECK + 1, Z0 + 5), (1500, 1200), None, 40 if POOP else 44),
  'fored': (base + ['stubup', 'crew'], (-15, FY + 20, FORE['z1'] + 32) if FORE else (0, 50, 0), (0, FY, FORE['z1'] - 6) if FORE else (0, 0, 0), (1600, 1200), None, 33),
  'fcab': (both('hull', 'deck') + ['spine', 'cab', 'stubs', 'incab'], (-10, 52, FORE['z1'] + 21) if FORE else (0, 50, 0), (0, DECK, FORE['z1'] - 9) if FORE else (0, 0, 0), (1500, 1200), None, 46),
+ 'gallery': ([g for g in full if g not in ('topdL', 'topdR', 'sails', 'masts', 'lamp', 'helm', 'crew')] + ['incab', 'cab'], (-34, TY + 26, lean(STERN, ROOF) + 30), (0, ROOF + 1, lean(STERN, ROOF) - 7), (1700, 1200), None, 44),
  'room': (['hullL', 'lowL', 'floorL', 'floorR', 'stairs', 'stubs', 'furn', 'barlowL', 'barlowR', 'cutai'], (R['x'] * 2.8, 37 * q, -21 * q), (0, FLOOR + 1.5, (R['z0'] + R['z1']) / 2), (2100, 1400), None, 31 if POOP else 38),
 })
 if len(sys.argv) <= sys.argv.index('--') + 2 or 'top' in sys.argv:

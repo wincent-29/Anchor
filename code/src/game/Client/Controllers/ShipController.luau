@@ -20,6 +20,7 @@ local Text = require(script.Parent.Parent.Text)
 local Hud = require(script.Parent.Parent.Ui.Hud)
 local TopBar = require(script.Parent.Parent.Ui.TopBar)
 local LocalCharacter = require(script.Parent.Parent.LocalCharacter)
+local SailFade = require(script.Parent.Parent.SailFade)
 
 local ShipsConfig = Config.Ships
 local localPlayer = Players.LocalPlayer
@@ -40,8 +41,11 @@ local isHelmsman = false
 local cameraCFrame: CFrame? = nil
 local exitCamera: ExitCameraState? = nil
 
--- State orbit kamera Drone View (jarak zoom selalu tetap sesuai Config.Ships.Camera).
-local orbitDistance = math.sqrt(ShipsConfig.Camera.Distance ^ 2 + ShipsConfig.Camera.Height ^ 2)
+-- State orbit kamera Drone View. Jarak zoom tetap per kapal: Config.Ships.Camera, atau Stats.<kapal>.HelmCameraDistance.
+local baseDistance = math.sqrt(ShipsConfig.Camera.Distance ^ 2 + ShipsConfig.Camera.Height ^ 2)
+local orbitDistance = baseDistance
+local lookAhead = ShipsConfig.Camera.LookAhead
+local sailFade = SailFade.new()
 local defaultPitch = math.atan2(ShipsConfig.Camera.Height, ShipsConfig.Camera.Distance)
 local minPitch = math.rad(ShipsConfig.Camera.MinPitchDegrees)
 local maxPitch = math.rad(ShipsConfig.Camera.MaxPitchDegrees)
@@ -230,7 +234,7 @@ local function updateCamera(hull: BasePart, dt: number)
 	-- Koordinat bola beradius tetap (orbitDistance) sehingga memutar kamera tidak mengubah zoom.
 	local horizDist = orbitDistance * math.cos(orbitPitch)
 	local height = orbitDistance * math.sin(orbitPitch)
-	local target = anchor + camForward * cam.LookAhead
+	local target = anchor + camForward * lookAhead
 	local position = anchor - camForward * horizDist + Vector3.yAxis * height
 	local goal = CFrame.lookAt(FogCamera.limit(anchor, position, dt, true), target)
 
@@ -249,6 +253,14 @@ local function updateCamera(hull: BasePart, dt: number)
 
 	camera.CameraType = Enum.CameraType.Scriptable
 	camera.CFrame = cameraCFrame :: CFrame
+end
+
+-- Kapal besar dilihat dari lebih jauh; titik pandang di depan haluan ikut menjauh supaya sudutnya sama.
+local function fitCamera(model: Model?)
+	local id = model and model:GetAttribute("ShipId")
+	local stats = if type(id) == "string" then (ShipsConfig.Stats :: any)[id] else nil
+	orbitDistance = stats and stats.HelmCameraDistance or baseDistance
+	lookAhead = ShipsConfig.Camera.LookAhead * orbitDistance / baseDistance
 end
 
 local function releaseCamera(finalCFrame: CFrame?)
@@ -331,6 +343,8 @@ function ShipController:Start()
 			updateHelmControlsVisibility()
 			if helmsman then
 				exitCamera = nil
+				fitCamera(model)
+				sailFade:set(model, ShipsConfig.Camera.SailTransparency)
 				orbitYaw = 0
 				orbitPitch = defaultPitch
 				smoothHullPos = hull and hull.Position or nil
@@ -342,6 +356,7 @@ function ShipController:Start()
 				end
 			else
 				stopCameraDrag()
+				sailFade:set(nil, 0)
 				smoothHullPos = nil
 				enterStart = nil
 				beginExitCamera()

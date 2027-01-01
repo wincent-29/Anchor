@@ -16,6 +16,7 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local OceanRenderer = require(ReplicatedStorage.Shared.Ocean.OceanRenderer)
 local ShipHolds = require(ReplicatedStorage.GameShared.ShipHolds)
+local JumpSteady = require(ReplicatedStorage.Shared.Utils.JumpSteady)
 local LocalCharacter = require(script.Parent.Parent.LocalCharacter)
 
 local Mood = Config.Ships.LowerDeckMood
@@ -26,6 +27,7 @@ local GLASS_NAME = "HoldGlass" -- anak langsung Model kapal, menandai letak & uk
 local FLIP_X = Vector3.new(-1, 1, 1)
 local HATCH_MARGIN = 0.25 -- sudut mulut tangga sejauh ini di luar layar masih dihitung terlihat (fraksi layar)
 local WALL_GAP = 0.6 -- jarak kamera dari dinding palka (studs)
+local LIFT_RETURN = 10 -- kecepatan titik pandang menyusul tinggi kepala sesudah mendarat
 local DECK_ABOVE = 1.4 -- tebal geladak + celah di atas langit-langit; kamera yang melewatinya sudah dianggap di dalam (studs)
 local HATCH_ABOVE = 3 -- kepala setinggi ini di atas langit-langit = sedang di mulut tangga; berdiri di dek lebih tinggi (studs)
 local WEIGHT_LAG = 0.15 -- saat naik, bobot kamera palka paling banyak tertinggal sebesar ini dari kedalaman kepala
@@ -33,8 +35,11 @@ local SETTLED = 0.3 -- selisih jarak kamera yang dianggap sudah sampai (studs)
 
 local weight = 0 -- 0 = kamera bawaan, 1 = kamera palka; naik menurut kedalaman kepala di tangga
 local reach = 0 -- jarak kamera ke kepala yang sedang dipakai (studs)
-local settled = false -- sudah selesai masuk: dinding memotong kamera seketika lagi
+local settled = false -- sudah selesai masuk: dinding memotong kamera dengan cepat lagi
 local moodLevel = 0
+local steady = JumpSteady.new()
+local groundY = 0 -- tinggi kepala (terhadap palka) saat terakhir berpijak
+local lift = 0 -- sejauh ini titik pandang ditahan di bawah kepala yang sedang melompat (studs)
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Include
 rayParams.RespectCanCollide = true
@@ -111,9 +116,19 @@ end
 
 -- Kamera beralih dari letak bawaannya ke bawah langit-langit (bukan ditarik lurus ke kepala), lalu dipotong di depan
 -- tangga & dinding. Jaraknya selalu meluncur, supaya tidak pernah melompat saat geladak mulai menghalangi.
-local function blendView(hold: BasePart, focus: Vector3, camera: Camera, dt: number)
-	local native = camera.CFrame.Position - focus
-	local offset = native:Lerp(ShipHolds.clamp(hold, camera.CFrame.Position, WALL_GAP) - focus, weight)
+local function blendView(hold: BasePart, head: Vector3, camera: Camera, dt: number)
+	local native = camera.CFrame.Position - head
+	-- Langit-langitnya rendah: titik pandang tidak ikut naik saat melompat, supaya kamera tidak mengangguk.
+	local headY = hold.CFrame:PointToObjectSpace(head).Y
+	if JumpSteady.jumping() then
+		lift = math.max(headY - groundY, 0)
+	else
+		lift *= math.exp(-LIFT_RETURN * dt)
+		groundY = headY - lift
+	end
+	local held = hold.CFrame.UpVector * lift * weight
+	local focus = head - held
+	local offset = native:Lerp(ShipHolds.clamp(hold, camera.CFrame.Position - held, WALL_GAP) - focus, weight)
 	local distance = offset.Magnitude
 	if native.Magnitude < WALL_GAP or distance < 0.1 then
 		reach = native.Magnitude -- sudut pandang orang pertama
@@ -121,7 +136,7 @@ local function blendView(hold: BasePart, focus: Vector3, camera: Camera, dt: num
 	end
 	rayParams.FilterDescendantsInstances = { hold.Parent :: Instance }
 	local hit = Workspace:Raycast(focus, offset, rayParams)
-	local free = if hit then math.max(hit.Distance - WALL_GAP, 0) else distance
+	local free = -steady:filter(-reach, -(if hit then math.max(hit.Distance - WALL_GAP, 0) else distance), dt)
 	if weight < 1 then
 		settled = false
 	elseif math.abs(reach - free) < SETTLED then
@@ -130,7 +145,7 @@ local function blendView(hold: BasePart, focus: Vector3, camera: Camera, dt: num
 	if free > reach then
 		reach = approach(reach, free, View.ReturnSpeed, dt)
 	else
-		reach = if settled then free else approach(reach, free, View.EnterSpeed, dt)
+		reach = approach(reach, free, if settled then View.WallSpeed else View.EnterSpeed, dt)
 	end
 	if reach <= WALL_GAP then
 		return

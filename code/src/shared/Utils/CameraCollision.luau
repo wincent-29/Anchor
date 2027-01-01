@@ -11,6 +11,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local JumpSteady = require(ReplicatedStorage.Shared.Utils.JumpSteady)
 
 local Collision = Config.Camera.Collision
 
@@ -62,6 +63,7 @@ function CameraCollision.start(
 	params.FilterType = filterType
 	params.RespectCanCollide = true
 	params.IgnoreWater = true
+	local steady = JumpSteady.new()
 	local pull = 0 -- seberapa jauh kamera sedang ditarik maju dari posisi bawaannya (studs)
 
 	RunService:BindToRenderStep(name, Enum.RenderPriority.Camera.Value + offset, function(dt: number)
@@ -81,8 +83,10 @@ function CameraCollision.start(
 		prepare(params)
 		local direction = toCamera.Unit
 		local blocked = distance - getFreeDistance(params, origin, direction, distance)
-		-- Maju seketika saat terhalang, mundur halus setelah bebas.
-		pull = math.max(blocked, pull * math.exp(-Collision.ReturnSpeed * dt))
+		-- Maju cepat saat terhalang, mundur halus setelah bebas, diam selama melompat.
+		local goal = steady:filter(pull, blocked, dt)
+		pull =
+			math.lerp(goal, pull, math.exp(-(if goal > pull then Collision.PullSpeed else Collision.ReturnSpeed) * dt))
 		local final = math.max(distance - pull, Collision.MinDistance)
 		if final < distance then
 			camera.CFrame = camera.CFrame.Rotation + (origin + direction * final)

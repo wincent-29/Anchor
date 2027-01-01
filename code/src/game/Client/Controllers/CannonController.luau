@@ -31,6 +31,7 @@ local Feed = require(script.Parent.Parent.Ui.Feed)
 local Hud = require(script.Parent.Parent.Ui.Hud)
 local Panels = require(script.Parent.Parent.Ui.Panels)
 local LocalCharacter = require(script.Parent.Parent.LocalCharacter)
+local SailFade = require(script.Parent.Parent.SailFade)
 
 local CannonConfig = Config.Combat.Cannon
 local CamConfig = CannonConfig.Camera
@@ -97,7 +98,7 @@ local lastCamera: CFrame? = nil
 local exiting = false
 local exitStart: CFrame = CFrame.identity
 local exitElapsed = 0
-local fadedSails: { BasePart } = {}
+local sailFade = SailFade.new()
 
 -- ===== Helper =====
 
@@ -283,21 +284,6 @@ end
 
 -- ===== Kamera =====
 
--- Layar kapal (Model "Sail", semua Hull & set) tembus pandang hanya di layar penembaknya.
-local function fadeSails(ship: Instance?, transparency: number)
-	for _, part in fadedSails do
-		part.LocalTransparencyModifier = 0
-	end
-	table.clear(fadedSails)
-	local sail = if ship then ship:FindFirstChild("Sail") else nil
-	for _, part in if sail then sail:GetDescendants() else {} do
-		if part:IsA("BasePart") then
-			part.LocalTransparencyModifier = transparency
-			table.insert(fadedSails, part)
-		end
-	end
-end
-
 local function releaseCamera()
 	exiting = false
 	lastCamera = nil
@@ -381,7 +367,7 @@ local function enter(cannonModel: Model, basePart: BasePart, muzzlePoint: Attach
 	enterElapsed = 0
 	gui.Enabled = true
 	aimFolder.Parent = Workspace
-	fadeSails(cannonModel.Parent, CamConfig.SailTransparency)
+	sailFade:set(cannonModel.Parent, CamConfig.SailTransparency)
 	local humanoid = LocalCharacter.humanoid()
 	if humanoid then
 		humanoid:SetStateEnabled(Enum.HumanoidStateType.Jumping, false)
@@ -394,7 +380,7 @@ local function leave()
 	cannon, base, muzzle = nil, nil, nil
 	gui.Enabled = false
 	aimFolder.Parent = nil
-	fadeSails(nil, 0)
+	sailFade:set(nil, 0)
 	resultToken += 1
 	resultLabel.TextTransparency = 1
 	resultStroke.Transparency = 1

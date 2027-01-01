@@ -3,7 +3,7 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sketch_kit import *
 from lowerdeck_ship_shape import *
-flr = floor; FCAB = bool(FORE and FORE.get('cabin')); PZ = POOP and POOP['z0']; GAL = POOP and POOP.get('gallery'); HOLES_ = [(h['x'], h['z0'], h['z1']) for h in (HATCH, HATCH2) if h]   # flr = tinggi lantai dek bawah; nama floor dipakai grup di bawah
+flr = floor; PZ = POOP and POOP['z0']; HOLES_ = [(h['x'], h['z0'], h['z1']) for h in (HATCH, HATCH2) if h]   # flr = tinggi lantai dek bawah; nama floor dipakai grup di bawah
 COL.update(band=(.62, .33, .13), glow=(1., .70, .28), dark=(.10, .055, .035), ai=(.90, .42, .10), canvas=(.80, .70, .50))
 mat('glow').node_tree.nodes['Color Ramp'].color_ramp.elements[0].color = (*COL['glow'], 1)
 R, H, T, CAB = ROOM, HATCH, STAIR, TOP['cabin']; DOOR = dict(x=3.0, h=6.4)
@@ -102,9 +102,9 @@ def poopwall(s):
         slabs(ROOF - .1, [PZ] + [z for z in zz if z > PZ], lambda z: wall(z, ROOF)[0], lambda z: lean(z, ROOF), None, (s,))   # lantai kabin atas
         d, h = 2.6, 6.0; box((s * d, ROOF, PZ), (s * w0, t, PZ + .4), 'hull'); box((s * d, ROOF, PZ - .2), (s * (d + .5), ROOF + h + .5, PZ + .5), 'trim'); box((0, ROOF + h, PZ - .2), (s * d, ROOF + h + .5, PZ + .5), 'trim'); box((0, ROOF + h + .5, PZ), (s * d, t, PZ + .4), 'hull')
         pane(lambda u, y, o: wall(u, y, s, o), *((PZ + .9, GAL['z0'] - .4) if GAL else (PZ + 3, PZ + 7.6)), ROOF + 2.6, ROOF + 5.4)
-        if GAL: gallery(s)
+        if GAL: balcony(s)
     else: box((0, ROOF, PZ), (s * w0, t, PZ + .4), 'hull')
-def gallery(s):   # balkon melingkari buritan, masuk lewat pintu di kedua sisi kamar kapten (ala Galleon Sea of Thieves)
+def balcony(s):   # balkon melingkari buritan, masuk lewat pintu di kedua sisi kamar kapten (ala Galleon Sea of Thieves)
     a, b = GAL['door']; h = 6.2; P = lambda u, y, o=0.: wall(u, y, s, o)
     for u in (a, b): beam(P(u, ROOF, .1), P(u, ROOF + h + .3, .1), .55, .7, 'trim', (1, 0, 0))
     beam(P(a, ROOF + h, .1), P(b, ROOF + h, .1), .7, .55, 'trim')

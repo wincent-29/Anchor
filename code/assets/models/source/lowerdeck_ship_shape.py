@@ -93,9 +93,12 @@ def wall(z, y, s=1, out=0.):   # dinding di atas lambung (kabin / geladak burita
     f = max(0, (y - main(z)) / (ROOF - main(z))); return (s * (skin(z, main(z))[0] * (1 - (1 - TOP['tilt']) * f) + out), y, lean(z, y))
 GUNGAP = 1.75
 FY = DECK + FORE['h'] if FORE else DECK; FZ = lean(FORE['z1'], FY) if FORE else None   # lantai geladak depan & tepi belakangnya
+FCAB = bool(FORE and FORE.get('cabin')); GAL = POOP and POOP.get('gallery')
+def foretop(z): return max(main(z), FY) if FCAB and z <= FORE['z1'] else main(z)   # tepi atas dinding haluan: kabin depan menaikkannya sampai lantai atapnya
 def railtop(z):   # tinggi tutup pagar lambung. Di geladak depan paling rendah RAIL dari lantainya, lalu turun ke tinggi biasa sebelum celah meriam pertama
     y = main(z) + RAIL - WALL
     if not FORE: return y
+    if FCAB: return max(y, FY + RAIL) if z <= FORE['z1'] else y   # kabin depan: pagar turun tegak di dinding belakangnya
     a, b = FORE['z1'] + .2, CANNONS[0] - GUNGAP; return max(y, FY + RAIL if z <= a else y + (max(FY + RAIL, main(a) + RAIL - WALL) - main(a) - RAIL + WALL) * max(0, (b - z) / (b - a)))
 ZS = [BOW, BOW + .3, BOW + 1.3, BOW + 3.5, BOW + 6.5]
 while ZS[-1] + 4.4 < Z0: ZS.append(round(ZS[-1] + 3.8, 2))
@@ -104,6 +107,13 @@ CANNON_X = {z: round(min(skin(q, DECK)[0] for q in (z - 2, z + 2)) - .5 - 2.0, 2
 BARRELS = [(x, DECK, z) for x, z in TOPBARRELS] + [(s * round(min(hollow(z + d, FLOOR) for d in (-1.3, 1.3)) - 1.85, 2), FLOOR, z) for s, z in LOWBARRELS]
 ROOM['z0'], ROOM['z1'] = ends(CEIL); ROOM['x'] = max(p[0] for y in (-2, 0, 2, CEIL) for p in ring(y))   # ujung ruangan (di langit-langit, titik terpanjang) & setengah lebar terbesar
 FIG = (0, DECK + 1.6, round(lean(BOW, DECK + 1.6) - .95, 2))   # FigureheadSlot
+def gallery(n=3, m=14):   # balkon buritan kapal ke-7, sisi kanan, setinggi ROOF: [(titik di dinding, titik di tepi luar)] dari ujung depan sampai tengah buritan
+    z0 = GAL['z0']; zs = [z0 + (STERN - z0) * (.5 * u + .5 * u * (2 - u)) for u in (i / m for i in range(m + 1))]; I = [wall(z, ROOF) for z in zs]; c = I[-1]; t = [b - a for a, b in zip(I[-2], c)]; a0 = math.atan2(-t[0], t[2]); out = []
+    for i, p in enumerate(I):
+        a, b = I[max(i - 1, 0)], I[min(i + 1, m)]; u, v = b[0] - a[0], b[2] - a[2]; L = math.hypot(u, v); e = (1, 0) if i == 0 else (v / L, -u / L)
+        if i < m: out.append((p, (p[0] + e[0] * GAL['w'], ROOF, p[2] + e[1] * GAL['w'])))
+    for i in range(n + 1): a = a0 + (math.pi / 2 - a0) * i / n; out.append((c, (c[0] + math.cos(a) * GAL['w'], ROOF, c[2] + math.sin(a) * GAL['w'])))
+    return out + [((0., ROOF, c[2]), (0., ROOF, c[2] + GAL['w']))]
 if __name__ == '__main__':
     r = ROOM; print(ID, 'panjang', round(lean(STERN, main(STERN)) - lean(BOW, main(BOW)), 1), 'lebar', 2 * W, 'geladak buritan', ROOF, 'fig', FIG, 'meriam', CANNON_X, 'barrel', BARRELS)
     print('dek bawah', r, 'ujung lantai panggung', ends(FLOOR + r['up'])); [print('dek bawah z', z, 'lantai', round(hollow(z, floor(z)), 1), 'tengah', round(hollow(z, -1), 1), 'langit', round(hollow(z, CEIL), 1), 'lunas', round(keel(z), 2)) for z in (r['z0'] + 2, r['f0'] - 4, r['f0'] + .1, -14, -7, 0, 7, r['f1'] - .1, r['f1'] + 4, r['z1'] - 2)]

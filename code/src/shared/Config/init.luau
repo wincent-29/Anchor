@@ -51,6 +51,7 @@ return Freeze.deep({
 	Moves = require(script.Moves),
 	Resources = require(script.ResourcesConfig),
 	Session = require(script.SessionConfig),
+	ShipAura = require(script.ShipAuraConfig),
 	ShipOrders = require(script.ShipOrdersConfig),
 	ShipParts = require(script.ShipPartsConfig),
 	Ships = require(script.ShipsConfig),

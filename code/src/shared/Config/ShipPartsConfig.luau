@@ -21,6 +21,8 @@ return {
 		"Reefshark",
 		"SeaEagle",
 		"Lionheart",
+		"LanternMaiden",
+		"EmberBull",
 	},
 
 	Sets = {
@@ -110,6 +112,26 @@ return {
 				Helm = "LionheartWheel",
 				Figurehead = "LionheartFigurehead",
 				Livery = "LionheartLivery",
+			},
+		},
+		LanternMaiden = {
+			DisplayName = "Lantern Maiden Set",
+			Parts = {
+				Sail = "LanternMaidenSail",
+				Cannon = "LanternMaidenCannon",
+				Helm = "LanternMaidenWheel",
+				Figurehead = "LanternMaidenFigurehead",
+				Livery = "LanternMaidenLivery",
+			},
+		},
+		EmberBull = {
+			DisplayName = "Ember Bull Set",
+			Parts = {
+				Sail = "EmberBullSail",
+				Cannon = "EmberBullCannon",
+				Helm = "EmberBullWheel",
+				Figurehead = "EmberBullFigurehead",
+				Livery = "EmberBullLivery",
 			},
 		},
 	} :: { [string]: Set },

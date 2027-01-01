@@ -36,6 +36,9 @@ type Ball = {
 	Rings: CannonVfxConfig.FlightRing?,
 	RingsLeft: number,
 	NextRing: number,
+	Impact: CannonVfxConfig.Burst?,
+	Lamp: LightPool.Lamp?,
+	LampOffset: Vector3,
 }
 
 local CannonballController = {}
@@ -112,7 +115,14 @@ local function createBallPart(profile: Profile, origin: Vector3, baseRotation: C
 		local size = part.Size
 		local maxAxis = math.max(size.X, size.Y, size.Z)
 		if maxAxis > 1e-4 then
-			part.Size = size * (diameter / maxAxis)
+			local scale = diameter / maxAxis
+			part.Size = size * scale
+			local glow = part:FindFirstChild("Glow") -- bagian menyala (Tingkat III ke atas) dilas ke bola
+			local weld = glow and glow:FindFirstChildOfClass("Weld")
+			if weld then
+				(glow :: BasePart).Size *= scale
+				weld.C0 = weld.C0.Rotation + weld.C0.Position * scale
+			end
 		else
 			part.Size = Vector3.one * diameter
 		end
@@ -190,6 +200,7 @@ local function attachFlightVfx(part: BasePart, profile: Profile)
 	trail.WidthScale = trailCfg.WidthScale
 	trail.LightEmission = trailCfg.LightEmission
 	trail.LightInfluence = trailCfg.LightInfluence
+	trail.FaceCamera = trailCfg.FaceCamera == true
 	trail.Parent = part
 
 	local scale = particleScale()
@@ -231,8 +242,8 @@ local function emitRing(part: BasePart, ringCfg: CannonVfxConfig.PressureRing)
 	ring:Emit(1)
 end
 
-local function emitMuzzle(origin: Vector3, direction: Vector3, profile: Profile)
-	local muzzle = profile.Muzzle
+-- Satu letusan ke arah `direction`: di moncong, atau di titik kena (Profile.Impact).
+local function emitBurst(origin: Vector3, direction: Vector3, muzzle: CannonVfxConfig.Burst)
 	local lightCfg = muzzle.Light
 	LightPool.flash(origin + direction * lightCfg.ForwardOffset, lightCfg.Level, lightCfg.Color, lightCfg.Duration)
 
@@ -306,6 +317,9 @@ local function remove(id: number)
 	local ball = balls[id]
 	if ball then
 		balls[id] = nil
+		if ball.Lamp then
+			ball.Lamp.stop()
+		end
 		ball.Part:Destroy()
 	end
 end
@@ -323,6 +337,8 @@ local function spawnBall(data: { [string]: any })
 	attachFlightVfx(part, profile)
 	part.Parent = folder
 
+	local lampCfg = profile.Ball.Light
+	local lampOffset = Vector3.new(0, if lampCfg then -lampCfg.Below else 0, 0)
 	balls[id] = {
 		Part = part,
 		Origin = origin,
@@ -333,13 +349,20 @@ local function spawnBall(data: { [string]: any })
 		Rings = profile.FlightRing,
 		RingsLeft = if profile.FlightRing then profile.FlightRing.Count else 0,
 		NextRing = if profile.FlightRing then profile.FlightRing.FirstDelay else 0,
+		Impact = profile.Impact,
+		Lamp = if lampCfg then LightPool.hold(origin + lampOffset, lampCfg.Level, lampCfg.Color) else nil,
+		LampOffset = lampOffset,
 	}
-	emitMuzzle(origin, direction, profile)
+	emitBurst(origin, direction, profile.Muzzle)
 end
 
 local function onHit(data: { [string]: any })
+	local ball = balls[data.Id]
 	remove(data.Id :: number)
 	emitImpact(data.Position :: Vector3, data.Surface :: string)
+	if ball and ball.Impact then
+		emitBurst(data.Position :: Vector3, Vector3.yAxis, ball.Impact)
+	end
 end
 
 -- Cincin udara di belakang bola: dilepas di titik lewatnya bola, menghadap arah terbang saat itu.
@@ -381,6 +404,9 @@ function CannonballController:Start()
 			else
 				local position = Ballistics.positionAt(ball.Origin, ball.Velocity, elapsed)
 				updateRings(ball, position, elapsed)
+				if ball.Lamp then
+					ball.Lamp.move(position + ball.LampOffset)
+				end
 				ball.Part.CFrame = CFrame.new(position)
 					* ball.BaseRotation
 					* CFrame.Angles(-elapsed * ball.SpinSpeed, 0, 0)

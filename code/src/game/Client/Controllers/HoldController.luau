@@ -31,6 +31,11 @@ rayParams.RespectCanCollide = true
 
 local mood: ColorCorrectionEffect? = nil
 local moodShown = false
+local daylight = {
+	Ambient = Lighting.Ambient,
+	OutdoorAmbient = Lighting.OutdoorAmbient,
+	EnvironmentDiffuseScale = Lighting.EnvironmentDiffuseScale,
+}
 local lamps: { [PointLight]: number } = {} -- benih kelip, supaya tiap lentera berkelip sendiri
 
 local HoldController = {}
@@ -53,11 +58,19 @@ local function showMood(shown: boolean)
 		Saturation = if shown then Mood.Saturation else 0,
 		TintColor = if shown then Mood.Tint else Color3.new(1, 1, 1),
 	}):Play()
+	-- Cahaya langit ikut dipadamkan, kalau tidak lentera tenggelam di ruangan yang terang merata.
+	TweenService:Create(Lighting, TweenInfo.new(Mood.FadeTime, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
+		Ambient = if shown then Mood.Ambient else daylight.Ambient,
+		OutdoorAmbient = if shown then Mood.Ambient else daylight.OutdoorAmbient,
+		EnvironmentDiffuseScale = if shown then 0 else daylight.EnvironmentDiffuseScale,
+	}):Play()
 end
 
 local function addLamp(instance: Instance)
 	if instance:IsA("PointLight") then
 		instance.Brightness = Lamp.Brightness
+		instance.Range = Lamp.Range
+		instance.Color = Lamp.Color
 		lamps[instance] = math.random() * 100
 	end
 end

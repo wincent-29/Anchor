@@ -54,7 +54,7 @@
 | Tiang | 2 + side sail | 2 + side sail + back sail |
 | Cannon | 6 (3 per sisi) | 6 (3 per sisi) |
 | Barrel | 2 atas + 2 bawah | 2 atas + 4 bawah |
-| Dek bawah (lebar tengah × panjang) | 23 × 33, tinggi 8,9 | 29 × 43, tinggi 10,2 |
+| Dek bawah (lebar tengah × panjang) | 23 × 64, tinggi 8,9 | 29 × 78, tinggi 10,2 |
 | HP *(AI)* / per bagian / jumlah bagian | 2000 / 180 / 8 | 2600 / 190 / 10 |
 | Kecepatan dasar *(AI)*, slot stok *(AI)* | 43, 48 | 41, 64 |
 
@@ -62,15 +62,16 @@
 - **Dek bawah bisa dimasuki (keputusan user 2026-12-30)**, lantainya di bawah garis air sehingga tanpa jendela. Lubang ada di dindingnya dan ditambal dari dalam (`E`, biaya Wood sama); kru AI ikut turun menambal.
 - **Belum:** batas 4 pemain & jumlah kru AI per kapal belum ditegakkan kode, harga & pembelian, suara air menyucur.
 
-### 1.3.1 Kapal Ke-5: Tiga Tiang (sketsa 2027-01-01, menunggu penilaian user)
+### 1.3.1 Kapal Ke-5: Tiga Tiang (sketsa disetujui user; terpasang di Main Game 2027-01-01, menunggu penilaian user)
 - **Peran Hull (keputusan user 2027-01-01):** Hull bukan konten endgame, melainkan **pembuka jumlah pemain**. Kapal 1–3 **diberikan gratis**; kapal ke-4 dan seterusnya barulah *entry level* *(AI, tafsiran: yang mulai dibeli)*. Kapan kapal 1–3 diberikan: belum diputuskan.
 - **Dari user:** 3 tiang, bonus kru AI tetap 2, **satu dek bawah saja**, nama menyusul.
 - **Usulan *(AI)*:** 5 pemain, lambung 97 × 35 (masih di bawah batas ±110 × 48, sisa ruang untuk kapal berikutnya), 8 cannon (4 per sisi, semua di geladak utama), 3 tiang + side sail + back sail, 8 barrel (2 atas, 6 bawah), kabin satu tingkat dengan kemudi di atapnya.
 - **Ciri bentuk *(AI)*:** geladak depan naik 3,2 stud dengan dua tangga pendek, supaya pemain di haluan bisa melihat melewati pagar yang melengkung tinggi.
-- Dek bawah 32 × 49, tinggi 10,6, mengikuti lambung dan dibiarkan lapang.
-- Sketsa: `sketches/Ship5_Sketch.png` & `Ship5_Lineup.png`; ukuran: `source/lowerdeck_ship_shape.py` (`HULL=5`). **Setelah disetujui:** model → semua Livery & set → pasang.
+- Dek bawah 32 × 90, tinggi 10,6, mengikuti lambung dan dibiarkan lapang.
+- Sketsa: `sketches/Ship5_Sketch.png` & `Ship5_Lineup.png`; ukuran: `source/lowerdeck_ship_shape.py` (`HULL=5`). Model: `sketches/Ship5_Model.png` & `Ship5_Sets.png`. Coba: `F2` → `SHIP` → `Use Ship 5`; kesembilan set & Livery sudah ada.
 
 ### 1.3.2 Dek Bawah Sepanjang Lambung & Serangan Kabut (permintaan user 2027-01-01)
+- **Dek bawah, lentera, dekor, & lentera haluan kapal awal sudah terpasang (2027-01-01), menunggu penilaian user.** Gambar: `sketches/LowerDeck_Rev3.png`. Remangnya diatur di `ShipsConfig.LowerDeckMood` & `LowerDeckLamp`. Serangan kabut belum dibuat.
 - **Berlaku untuk ketiga kapal berdek bawah:** ruangnya memakai **seluruh panjang lambung**, tidak terpotong di tengah. Di ujung yang melengkung boleh dipangkas sedikit. *(AI)* Lantai kedua ujung dinaikkan ±3 stud (panggung bertangga) karena lunas naik di sana.
 - **Penerangan:** hanya lentera, kesan *dimly lit*. Dekor secukupnya dan **menempel di dinding**; lantai tengah wajib lega karena akan jadi arena bertarung.
 - **Kapal awal** juga mendapat lentera di ujung haluan.

@@ -4,6 +4,15 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2026-12-31 — Set Marlin Selesai: Rev 4 Semi-Realistis + VFX Meriam
+- **Tipe:** aset + kode + Config (diubah: `source/ship_sets_{tex,flags,cannon,helm,figurehead,cannonball}.py`, `ShipSet_marlin`, tekstur `*_marlin_*`, `generators/ShipSet.luau`, `CannonVfxConfig`, `CannonballController`).
+- **Permintaan user:** selesaikan set Marlin bersama VFX meriamnya sesuai vault ([[Ref_Cannon_VFX]]).
+- **Model rev 4** (`128038640724216`, siluet & lambang tetap): cat biru laut kusam, laras baja biru matte & halus, gading tua, paku keling, ban besi roda, tulang sirip; gagang kemudi kayu + sirip ramping; mata kartun Figurehead jadi mata ukiran. 0 permukaan bertumpuk.
+- **VFX Marlin:** kilat mesiu singkat + lampu L3, asap, kabut laut (`Mist`), tetes air (`Drops`), jejak asap + kabut (`FlightMist`) + tetes air, bola baja biru bersabuk perak (`r = 1.2`).
+- **Ikut diperbaiki (semua meriam, termasuk bawaan, musuh, & Bridging):** asap memakai tekstur bawaan Roblox (kilau bintang), kini gumpalan asap; kilat memakai tekstur api; jejak dirapatkan (dulu titik-titik) & pita putihnya ditipiskan.
+- **Teruji di Play (PC, 1 pemain):** tampil di kedua kapal, 3 tembakan sungguhan dari Wavebreaker memakai bola & efek Marlin, 0 error skrip.
+- **Belum:** penilaian user, Livery Marlin (belum ada sketsa), stat & harga, efek kena khas set, Naval Brass & Gilded belum dilihat lagi setelah perbaikan jejak, HP, 2+ pemain.
+
 ## 2026-12-31 — Livery (Cat, Motif, Ornamen Lambung) 3 Tingkat Bridging Terpasang di Main Game
 - **Tipe:** aset + kode + Config + vault (baru: `generators/ShipLivery.luau`, 6 paket `Livery_<set>_<ShipId>`; diubah: `ShipPartsConfig`, `World/ShipParts`, `ShipService`; baru: `Ref_Ship_Livery.md`, `LiveryBridging_{1,2}_*.jpg`, `source/ship_livery{,_tex,_sheet}.py`; diubah: `Ship_and_Fortress.md` 1.4, `Ship_Components_and_Tools.md` 5.2).
 - **Permintaan user:** lambung terlalu polos. Livery murni tampilan, didapat dengan mengoleksi satu set (Helm, Sail, Figurehead, Cannon; Hull tidak termasuk), mulai dari Bridging.

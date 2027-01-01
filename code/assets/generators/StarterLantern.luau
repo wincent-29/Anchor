@@ -1,4 +1,4 @@
--- Lentera haluan kapal awal (user 2027-01-01). Dijalankan di mode Edit pada KEDUA place, sesudah aset "StarterLanternKit"
+-- Lentera haluan kapal awal (user 2027-01-01). Dijalankan di mode Edit pada KEDUA place, sesudah aset "StarterLanternKit" (84779407468611)
 -- dimasukkan ke Workspace, dan lagi setiap kali StarterShip.luau dijalankan ulang. Bukan skrip game. Bentuk: source/starter_lantern.py.
 -- Hasil: Model "BowLantern" di ServerStorage.Assets.Ships.StarterShip. Terpisah dari HullModel & slot komponen, jadi
 -- World/ShipParts (Livery, Figurehead) tidak menyembunyikan atau menghapusnya. Aman dijalankan berulang.

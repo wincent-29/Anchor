@@ -414,15 +414,19 @@ return {
 
 	-- Suasana di dek bawah (HoldController): layar digelapkan & warnanya diredam selama kamera di dalamnya.
 	LowerDeckMood = {
-		Brightness = -0.08,
-		Contrast = 0.1,
-		Saturation = -0.38,
-		Tint = Color3.fromRGB(162, 170, 186),
+		Brightness = -0.04,
+		Contrast = 0.12,
+		Saturation = -0.32,
+		Tint = Color3.fromRGB(205, 198, 202),
+		-- Cahaya sekitar selama kamera di dalam palka (Lighting.Ambient & OutdoorAmbient); makin terang = lentera makin tak berasa.
+		Ambient = Color3.fromRGB(34, 30, 34),
 		FadeTime = 0.6, -- detik
 	},
-	-- Lentera dek bawah (HoldController). Terang = kolam cahaya di bawah tiap lentera; jangkauannya di perakit kapal.
+	-- Lentera dek bawah (HoldController). Terang = kolam cahaya di bawah tiap lentera; makin kecil Range = makin banyak sudut gelap.
 	LowerDeckLamp = {
 		Brightness = 0.9,
+		Range = 12.5, -- studs
+		Color = Color3.fromRGB(255, 214, 165),
 		Flicker = { Amount = 0.1, Speed = 2.2 }, -- kelip api: simpangan terang (fraksi) & kecepatannya
 	},
 

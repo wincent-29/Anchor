@@ -1,5 +1,5 @@
 -- Perakit kapal ketiga, keempat, & kelima (Tradewind, Sovereign, Ship5; berdek bawah). Dijalankan di mode Edit di Main Game sesudah aset
--- "TradewindKit", "SovereignKit", & "Ship5Kit" dimasukkan ke Workspace; yang ada saja yang dirakit. Bukan skrip game.
+-- "TradewindKit" (136263653399664), "SovereignKit" (116730484124784), & "Ship5Kit" (94352583009363) dimasukkan ke Workspace; yang ada saja yang dirakit. Bukan skrip game.
 -- Hasil: ServerStorage.Assets.Ships.<ShipId>. Mesh hanya tampilan; kolisi memakai Part "Collider_*" tak terlihat.
 -- Dek bawah: Part "Hold" (Tag ShipHold) + "HoldGloom" (vault System_Notes "Palka / bilge").
 -- Lentera dek bawah: Part Neon "HoldGlow" (kaca yang menyala) + PointLight ber-Tag "HoldLamp"; terang & kelipnya diatur
@@ -73,6 +73,23 @@ local SHIPS = {
 			{ 9.311, 7.512, 20.449, 24.342 },
 			{ 7.512, 5.701, 24.342, 26.344 },
 			{ 5.701, 4.651, 26.344, 27.322 },
+		},
+		-- { awal, akhir }: garis temu dinding & langit-langit, ditutup bilah gelap supaya langit tidak tembus
+		Seal = {
+			{ Vector3.new(0.224, 3.66, -35.535), Vector3.new(1.585, 3.66, -34.625) },
+			{ Vector3.new(1.585, 3.66, -34.625), Vector3.new(3.025, 3.66, -33.027) },
+			{ Vector3.new(3.025, 3.66, -33.027), Vector3.new(4.776, 3.66, -30.469) },
+			{ Vector3.new(4.776, 3.66, -30.469), Vector3.new(6.733, 3.66, -27.272) },
+			{ Vector3.new(6.733, 3.66, -27.272), Vector3.new(8.593, 3.66, -22.796) },
+			{ Vector3.new(8.593, 3.66, -22.796), Vector3.new(10.185, 3.66, -17.68) },
+			{ Vector3.new(10.185, 3.66, -17.68), Vector3.new(11.17, 3.66, -11.286) },
+			{ Vector3.new(11.17, 3.66, -11.286), Vector3.new(11.319, 3.66, -3.613) },
+			{ Vector3.new(11.319, 3.66, -3.613), Vector3.new(11.049, 3.66, 4.061) },
+			{ Vector3.new(11.049, 3.66, 4.061), Vector3.new(10.526, 3.66, 11.734) },
+			{ Vector3.new(10.526, 3.66, 11.734), Vector3.new(9.872, 3.66, 18.768) },
+			{ Vector3.new(9.872, 3.66, 18.768), Vector3.new(9.379, 3.66, 23.883) },
+			{ Vector3.new(9.379, 3.66, 23.883), Vector3.new(8.915, 3.66, 26.441) },
+			{ Vector3.new(8.915, 3.66, 26.441), Vector3.new(7.824, 3.66, 28.31) },
 		},
 		Spawns = {
 			Vector3.new(4.8, 7.2, -4),
@@ -1307,6 +1324,23 @@ local SHIPS = {
 			{ 11.026, 8.864, 25.471, 29.82 },
 			{ 8.864, 6.923, 29.82, 32.057 },
 			{ 6.923, 5.832, 32.057, 33.127 },
+		},
+		-- { awal, akhir }: garis temu dinding & langit-langit, ditutup bilah gelap supaya langit tidak tembus
+		Seal = {
+			{ Vector3.new(0.227, 4.46, -43.827), Vector3.new(2.043, 4.46, -42.701) },
+			{ Vector3.new(2.043, 4.46, -42.701), Vector3.new(3.834, 4.46, -40.74) },
+			{ Vector3.new(3.834, 4.46, -40.74), Vector3.new(5.998, 4.46, -37.603) },
+			{ Vector3.new(5.998, 4.46, -37.603), Vector3.new(8.411, 4.46, -33.681) },
+			{ Vector3.new(8.411, 4.46, -33.681), Vector3.new(10.725, 4.46, -28.191) },
+			{ Vector3.new(10.725, 4.46, -28.191), Vector3.new(12.713, 4.46, -21.917) },
+			{ Vector3.new(12.713, 4.46, -21.917), Vector3.new(13.94, 4.46, -14.073) },
+			{ Vector3.new(13.94, 4.46, -14.073), Vector3.new(14.139, 4.46, -4.662) },
+			{ Vector3.new(14.139, 4.46, -4.662), Vector3.new(13.818, 4.46, 4.75) },
+			{ Vector3.new(13.818, 4.46, 4.75), Vector3.new(13.237, 4.46, 14.162) },
+			{ Vector3.new(13.237, 4.46, 14.162), Vector3.new(12.467, 4.46, 22.79) },
+			{ Vector3.new(12.467, 4.46, 22.79), Vector3.new(11.844, 4.46, 29.064) },
+			{ Vector3.new(11.844, 4.46, 29.064), Vector3.new(11.227, 4.46, 32.201) },
+			{ Vector3.new(11.227, 4.46, 32.201), Vector3.new(9.75, 4.46, 34.504) },
 		},
 		Spawns = {
 			Vector3.new(6, 8, -5),
@@ -2557,6 +2591,23 @@ local SHIPS = {
 			{ 10.066, 8.09, 33.993, 36.271 },
 			{ 8.09, 6.985, 36.271, 37.357 },
 		},
+		-- { awal, akhir }: garis temu dinding & langit-langit, ditutup bilah gelap supaya langit tidak tembus
+		Seal = {
+			{ Vector3.new(0.224, 4.66, -50.836), Vector3.new(2.314, 4.66, -49.537) },
+			{ Vector3.new(2.314, 4.66, -49.537), Vector3.new(4.335, 4.66, -47.29) },
+			{ Vector3.new(4.335, 4.66, -47.29), Vector3.new(6.774, 4.66, -43.695) },
+			{ Vector3.new(6.774, 4.66, -43.695), Vector3.new(9.506, 4.66, -39.2) },
+			{ Vector3.new(9.506, 4.66, -39.2), Vector3.new(12.12, 4.66, -32.908) },
+			{ Vector3.new(12.12, 4.66, -32.908), Vector3.new(14.373, 4.66, -25.717) },
+			{ Vector3.new(14.373, 4.66, -25.717), Vector3.new(15.776, 4.66, -16.729) },
+			{ Vector3.new(15.776, 4.66, -16.729), Vector3.new(16.039, 4.66, -5.943) },
+			{ Vector3.new(16.039, 4.66, -5.943), Vector3.new(15.678, 4.66, 4.844) },
+			{ Vector3.new(15.678, 4.66, 4.844), Vector3.new(15.018, 4.66, 15.63) },
+			{ Vector3.new(15.018, 4.66, 15.63), Vector3.new(14.141, 4.66, 25.518) },
+			{ Vector3.new(14.141, 4.66, 25.518), Vector3.new(13.435, 4.66, 32.709) },
+			{ Vector3.new(13.435, 4.66, 32.709), Vector3.new(12.738, 4.66, 36.304) },
+			{ Vector3.new(12.738, 4.66, 36.304), Vector3.new(11.063, 4.66, 38.951) },
+		},
 		Spawns = {
 			Vector3.new(7, 8.2, -3),
 			Vector3.new(-7, 8.2, -3),
@@ -3769,8 +3820,9 @@ local IRON_TINT = Color3.fromRGB(215, 196, 176) -- menahan pantulan biru langit 
 local LAMP = Color3.fromRGB(255, 190, 120)
 local HOLD_LAMP = Color3.fromRGB(255, 196, 138)
 local HOLD_BRIGHTNESS = 0.9 -- hanya di mode Edit; di game memakai ShipsConfig.LowerDeckLamp.Brightness
-local HOLD_GLOW = Color3.fromRGB(255, 176, 92)
+local HOLD_GLOW = Color3.fromRGB(255, 150, 80)
 local GLOOM = Color3.fromRGB(14, 11, 9)
+local SEAL = Vector2.new(0.7, 0.24) -- lebar & tebal bilah penutup celah langit-langit
 local GLOOM_Y = -0.6 -- sedikit di atas puncak ombak yang menembus lambung
 local CAMERA_WALLS = { Collider_Cabin = true, Collider_Roof = true, Collider_Hull = true }
 
@@ -3950,6 +4002,17 @@ local function build(shipId: string, data: any, kit: Instance): Model
 				local cframe = CFrame.fromMatrix(position, side:Cross(wide), side, wide)
 				gloom(Vector3.new(0.1, extra, to - from), cframe, "WedgePart")
 			end
+		end
+	end
+
+	for _, edge in data.Seal do
+		for _, side in { 1, -1 } do
+			local from, to = edge[1] * Vector3.new(side, 1, 1), edge[2] * Vector3.new(side, 1, 1)
+			local size = Vector3.new(SEAL.X, SEAL.Y, (to - from).Magnitude + 0.3)
+			local seal = block("HoldSeal", size, CFrame.lookAt((from + to) / 2, to), ship)
+			seal.Transparency = 0
+			seal.Color = GLOOM
+			seal.CanCollide, seal.CanQuery = false, false
 		end
 	end
 

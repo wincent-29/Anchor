@@ -5,6 +5,12 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2027-01-02 — Semua Branch Digabung ke `main` & Damage Senjata Dinaikkan
+- **Tipe:** kode + aset + Config (merge Blunderbuss & Dual Dagger; `Balancing/Weapons`).
+- **Isi:** kedua senjata baru (model, klip, VFX) kini ada di `main`; 11 branch & 4 worktree lama dihapus. Damage semua senjata jarak dekat kecuali Greatsword, Flintlock, & Blunderbuss dinaikkan user. Cleave Down tetap 27-60 damage, cooldown 8 dtk, radius 6-11 (keputusan user).
+- **Teruji:** `selene` 0 error, isi semua skrip kedua Studio sama dengan repo.
+- **Belum:** penilaian user atas angka baru & kedua senjata.
+
 ## 2027-01-02 — Final Siege Wave (Armada Skeleton & Drowned + Pasukan Darat)
 - **Tipe:** kode + Config (baru: `Balancing/FinalSiege`, `FinalSiegeConfig`, `FinalSiegeService`; diubah: `Config/init`, `FortressService`, `ShipBrain`, `EnemyShipService`, `LandBrain`, `EnemyService`, `WaveController`, `Text`, `DevService`, `DevPanelController`).
 - **Permintaan user:** Final Boss nanti dulu; untuk sekarang buat gelombang Final Siege saja berisi armada kapal Skeleton & Drowned serta musuh darat.
@@ -37,11 +43,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Dibuang / diperbaiki saat menilai sendiri:** kaca berkilau putih dari arah matahari (diganti mesh bernormal ke bawah), tangga tali yang menggantung di atas air, lentera terlalu tinggi.
 - **Teruji di Play (PC, 1 pemain):** naik turun tangga di kelima kapal; lubang tangga di laut lepas (kapal ke-6 & ke-7) dan di dermaga (Tradewind); di kapal ke-7: tangga tali, kru AI menambal & menembak kena kapal musuh; set Lionheart (kapal ke-4 & ke-6) dan Ironshell (Tradewind); 0 error skrip.
 - **Belum:** penilaian user, set lain di Play, pemain membidik meriam sendiri dari dek tinggi, berlayar lama, HP, 2+ pemain.
-
-## 2027-01-01 — Kapal Ke-6 & Ke-7 Terpasang di Main Game (Lengkap 9 Set & Livery)
-- **Tipe:** aset + kode + Config (baru: `Ship{6,7}Kit`, `Ship{6,7}Set_*`, `source/ship_export.py` (menggantikan `ship5_export.py`); diubah: `source/lowerdeck_*`, `ship_livery.py`, `ship_sets_*.py`, `generators/LowerDeck{Ships,Sets}.luau`, `ShipsConfig`, `Balancing/PlayerShip`, `AICrewConfig`, `HoldController`, panel DEV).
-- **Permintaan user:** modelkan kapal ke-6 (5 pemain + 3 AI) & ke-7 (6 + 4 AI, terakhir untuk sekarang) secara paralel; balkon kapal ke-7 bisa dimasuki dari kabin.
-- **Isi:** kapal ke-6 = 3 tiang, 10 meriam, buritan dua undakan. Kapal ke-7 = 4 tiang, 12 meriam, kabin depan beranjang susun, kamar kapten berpintu dua ke balkon keliling, dek bawah bertangga dua.
-- **Dibuang / diperbaiki saat menilai sendiri:** kabin silau, lentera kamar kapten yang menutupi kamera, tangga kedua terlalu curam, ornamen haluan yang melayang, irisan kolisi setebal 0.
-- **Teruji di Play (PC, 1 pemain):** semua ruangan & tangga dijalani di kedua kapal, keliling balkon, 4 Deckhand berkeliling ke semua tingkat (kapal ke-7), berlayar 53 kn, menambal, tangga tali, & menembak (kapal ke-7), 9 set di kedua kapal tanpa `[ShipParts]`, 0 error skrip.
-- **Belum:** penilaian user, nama & harga, batas pemain / kru AI, berlayar & menembak di kapal ke-6, HP, 2+ pemain.

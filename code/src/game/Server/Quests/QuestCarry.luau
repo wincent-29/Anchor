@@ -129,7 +129,11 @@ function QuestCarry.State(self: Carry): State
 end
 
 function QuestCarry.Holder(self: Carry): Player?
-	return self._item.Holder
+	return self._item.Holder or self._item.OwnerPlayer
+end
+
+function QuestCarry.AddDropoff(self: Carry, point: Vector3, radius: number, deliver: (player: Player) -> boolean)
+	CarryService:AddDropoff(self._item, point, radius, deliver)
 end
 
 function QuestCarry.Position(self: Carry): Vector3

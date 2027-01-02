@@ -259,6 +259,22 @@ function HotbarService:SetSlot(player: Player, slot: number, toolId: string): bo
 	return true
 end
 
+-- Tukar posisi dua slot Hotbar (drag-to-swap dari klien).
+function HotbarService:SwapSlots(player: Player, fromSlot: number, toSlot: number): (boolean, string?)
+	local hotbar = hotbars[player]
+	if not hotbar or fromSlot == toSlot or not hotbar.Slots[fromSlot] or not hotbar.Slots[toSlot] then
+		return false, "Invalid"
+	end
+	hotbar.Slots[fromSlot], hotbar.Slots[toSlot] = hotbar.Slots[toSlot], hotbar.Slots[fromSlot]
+	if hotbar.Equipped == fromSlot then
+		hotbar.Equipped = toSlot
+	elseif hotbar.Equipped == toSlot then
+		hotbar.Equipped = fromSlot
+	end
+	publish(player, hotbar)
+	return true, nil
+end
+
 -- Pegang tool di `slot`; slot yang sama atau 0 = simpan tool.
 function HotbarService:Equip(player: Player, slot: number): (boolean, string?)
 	local hotbar = hotbars[player]

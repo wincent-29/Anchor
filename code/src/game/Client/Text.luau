@@ -160,6 +160,7 @@ return {
 			TakeOver = "Stop and hold here",
 		},
 		Status = {
+			WaitingCrew = "Heading to the helm",
 			Departing = "Casting off",
 			Sailing = "Sailing  %d m",
 			Landing = "Coming ashore",

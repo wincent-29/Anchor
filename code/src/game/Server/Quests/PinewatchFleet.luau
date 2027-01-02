@@ -15,12 +15,20 @@ local EnemyShipService = require(script.Parent.Parent.Services.EnemyShipService)
 local GameSessionService = require(script.Parent.Parent.Services.GameSessionService)
 local ShipService = require(script.Parent.Parent.Services.ShipService)
 local CannonTower = require(script.Parent.Parent.World.CannonTower)
+local FogCannonball = require(script.Parent.Parent.World.FogCannonball)
 local PinewatchBatteries = require(script.Parent.PinewatchBatteries)
 local QuestContext = require(script.Parent.QuestContext)
 
 local SeaLevel = Config.World.SeaLevel
+local FogBallConfig = Config.Balancing.EnemyShips.FogCannonball
 
-type Slot = { Battery: PinewatchBatteries.Battery, Ship: ShipBrain.Ship?, DueAt: number, Sunk: boolean }
+type Slot = {
+	Battery: PinewatchBatteries.Battery,
+	Ship: ShipBrain.Ship?,
+	DueAt: number,
+	Sunk: boolean,
+	NextFogAt: number,
+}
 export type Fleet = {
 	Start: () -> (),
 	Stop: () -> (),
@@ -107,20 +115,54 @@ function PinewatchFleet.new(
 		return if gun then CannonTower.scatter(gun, config.Spread) else nil
 	end
 
-	local function fire(origin: Vector3, goal: Vector3)
+	local function fireNormal(origin: Vector3, goal: Vector3)
 		CannonTower.mark(goal, config.MarkRadius, CannonTower.flightSeconds(origin, goal))
 		CannonTower.flash(origin)
+		-- Di Pinewatch Fort, tembakan Man o' War tidak lagi merusak/memacetkan meriam benteng.
 		CannonballService:Fire({
 			Origin = origin,
 			Velocity = Ballistics.solve(origin, goal),
 			Damage = config.ShipDamage,
 			Team = "Enemy",
-			OnImpact = function(position, surface)
-				if surface == "Ground" and not ctx.Destroyed then
-					batteries.Impact(position)
-				end
-			end,
 		})
+	end
+
+	local function fireFogSalvo(slot: Slot, origin: Vector3, goal: Vector3)
+		local burstCount = ctx.Random:NextInteger(FogBallConfig.PinewatchBurst.Min, FogBallConfig.PinewatchBurst.Max)
+		for index = 1, burstCount do
+			local delaySeconds = (index - 1) * 0.35
+			ctx:Spawn(function()
+				if delaySeconds > 0 then
+					task.wait(delaySeconds)
+				end
+				if ctx.Destroyed or slot.Sunk or not slot.Ship or slot.Ship.Dead then
+					return
+				end
+				local targetPoint = CannonTower.scatter(goal, config.Spread * 1.15)
+				CannonTower.mark(targetPoint, config.MarkRadius, CannonTower.flightSeconds(origin, targetPoint))
+				CannonTower.flash(origin)
+				FogCannonball.fire({
+					Origin = origin,
+					Velocity = Ballistics.solve(origin, targetPoint),
+					Damage = 0,
+					Faction = "Skeleton",
+					Island = ctx.Island,
+					Count = FogBallConfig.PinewatchSpawnPerBall,
+				})
+			end)
+		end
+	end
+
+	local function fireFor(slot: Slot, origin: Vector3, goal: Vector3)
+		local now = os.clock()
+		local atLand = math.abs(goal.Y - SeaLevel) > 1.5
+		if atLand and now >= slot.NextFogAt then
+			slot.NextFogAt = now
+				+ ctx.Random:NextNumber(FogBallConfig.PinewatchInterval.Min, FogBallConfig.PinewatchInterval.Max)
+			fireFogSalvo(slot, origin, goal)
+			return
+		end
+		fireNormal(origin, goal)
 	end
 
 	local function markSunk(slot: Slot)
@@ -152,7 +194,9 @@ function PinewatchFleet.new(
 			Goal = function(ship)
 				return goalFor(slot.Battery, ship)
 			end,
-			Fire = fire,
+			Fire = function(origin, goal)
+				fireFor(slot, origin, goal)
+			end,
 			OnSunk = function()
 				markSunk(slot)
 			end,
@@ -223,6 +267,7 @@ function PinewatchFleet.new(
 					elseif together then now + (index - 1) * config.SecondDelay
 					else math.huge,
 				Sunk = false,
+				NextFogAt = now + ctx.Random:NextNumber(6, 11),
 			})
 		end
 		ctx:Every(config.TickInterval, step)

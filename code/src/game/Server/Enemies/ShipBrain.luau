@@ -95,7 +95,7 @@ export type Context = {
 	Fortress: BasePart?,
 	Ships: { Ship }, -- sekubu; saling menjauh & berbagi jalur
 	Opponents: { BasePart }, -- Hull kapal lawan; dihindari dengan ukuran & kecepatan aslinya
-	Fire: (origin: Vector3, velocity: Vector3, damage: number) -> (),
+	Fire: (origin: Vector3, velocity: Vector3, damage: number, shipId: string?) -> (),
 }
 
 type OtherShip = {
@@ -603,7 +603,7 @@ local function aimAndFire(context: Context, ship: Ship, target: BasePart, now: n
 	local scatter = definition.Spread * math.sqrt(random:NextNumber())
 	local aim = goal + velocity * flightTime + Vector3.new(math.cos(angle) * scatter, 0, math.sin(angle) * scatter)
 	local damage = math.max(1, math.round(definition.Damage * ship.DamageScale))
-	context.Fire(origin, Ballistics.solve(origin, aim), damage)
+	context.Fire(origin, Ballistics.solve(origin, aim), damage, ship.Id)
 	if ship.Shot < #muzzles then
 		ship.ReloadAt = now + (definition.SalvoInterval or 0)
 	else
@@ -745,6 +745,17 @@ function ShipBrain.steer(ship: Ship, context: Context, desired: Vector3, speed: 
 	-- Rem darurat bila ada kapal yang saat ini memotong persis di depan haluan.
 	if bowBlockedSoon(position, ship.Yaw, math.max(ship.Speed, bestSpeed), ourHalfX, ourHalfZ, others) then
 		bestSpeed = math.min(bestSpeed, speed * ShipSpawn.AvoidBrakeSpeedRatio)
+	end
+
+	-- Saat kapal kita (Flagship / sekutu) bertarung & perlu belok tajam, kurangi kecepatan agar radius belok mengecil
+	-- dan tidak kalah manuver (MinTurnMultiplier kapal pemain lebih tinggi di kecepatan rendah).
+	if ship.Ally and ship.Chasing and bestSpeed > 4 then
+		local turnErr = math.abs(wrapAngle(bestYaw - ship.Yaw))
+		local slowStart = math.rad(20)
+		if turnErr > slowStart then
+			local factor = math.clamp(1 - (turnErr - slowStart) / math.rad(75), 0.25, 1)
+			bestSpeed *= factor
+		end
 	end
 
 	ship.TargetYaw = bestYaw

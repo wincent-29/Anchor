@@ -91,10 +91,11 @@ function Seabed.addFoot(land: Model, pivot: CFrame, size: Vector3, prefabId: str
 	if prefabId and Config.IslandPlans.Hollow[prefabId] then
 		local own = AssetStore.find(`IslandFoot_{prefabId}`)
 		if own then
+			local drop = CFrame.new(0, -(FootConfig.HollowDrop or 0), 0)
 			for _, source in own:GetChildren() do
 				if source:IsA("MeshPart") then
 					local part = source:Clone()
-					part.CFrame = base * source.CFrame
+					part.CFrame = base * drop * source.CFrame
 					part.CollisionGroup = SEABED_GROUP
 					part.Parent = land
 				end
@@ -102,12 +103,13 @@ function Seabed.addFoot(land: Model, pivot: CFrame, size: Vector3, prefabId: str
 		end
 		return
 	end
+	local footSize = if prefabId then size * (FootConfig.IslandScale or 1) else size
 	local template = AssetStore.find("IslandFoot")
 	if not template then
 		local height = SeabedConfig.Depth - FootConfig.GreyboxTop
 		local foot = block(
 			"Foot",
-			Vector3.new(size.X, height, size.Z),
+			Vector3.new(footSize.X, height, footSize.Z),
 			pivot * CFrame.new(0, WorldConfig.SeaLevel - FootConfig.GreyboxTop - height / 2, 0),
 			land
 		)
@@ -119,9 +121,9 @@ function Seabed.addFoot(land: Model, pivot: CFrame, size: Vector3, prefabId: str
 	local turned = base * CFrame.Angles(0, quarter * math.pi / 2, 0)
 	local swap = quarter % 2 == 1
 	local scale = Vector3.new(
-		(if swap then size.Z else size.X) / FootConfig.MeshWidth,
+		(if swap then footSize.Z else footSize.X) / FootConfig.MeshWidth,
 		1,
-		(if swap then size.X else size.Z) / FootConfig.MeshWidth
+		(if swap then footSize.X else footSize.Z) / FootConfig.MeshWidth
 	)
 	for _, source in template:GetChildren() do
 		if source:IsA("MeshPart") then

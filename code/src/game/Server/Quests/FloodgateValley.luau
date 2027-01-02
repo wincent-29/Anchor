@@ -148,6 +148,20 @@ function FloodgateValley.start(ctx: QuestContext.Context)
 			end,
 		})
 		cogs[sideName] = cog
+		for _, gateSide in { "West", "East" } do
+			local gatePoint = ctx:Place(`{gateSide}Wheel`)
+			if gatePoint then
+				cog:AddDropoff(gatePoint.Position, 14, function()
+					if opened[gateSide] or not cogs[sideName] then
+						return false
+					end
+					cogs[sideName]:Consume()
+					cogs[sideName] = nil
+					water.OpenGate(gateSide)
+					return true
+				end)
+			end
+		end
 		cog:OnChanged(refresh)
 		ctx:Banner(text.CogDropped)
 		refresh()

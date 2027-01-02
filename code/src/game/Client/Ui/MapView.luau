@@ -16,6 +16,8 @@ local ChartsConfig = Config.IslandCharts
 local PlansConfig = Config.IslandPlans
 
 local UNKNOWN_LAND = Color3.fromHex("b9a77c") -- pulau yang belum punya gambar
+local FOG_COLOR = Color3.fromHex("c9d3cf") -- warna kabut penutup pulau yang belum didarati
+local FOG_CORE = Color3.fromHex("dfe6e2")
 local INK = Color3.fromHex("34220f")
 local PAPER = Color3.fromHex("f0e1be")
 local DUG_TINT = Color3.fromHex("a89c8a") -- harta yang sudah digali
@@ -33,7 +35,7 @@ local NAME_SIZE = Vector2.new(190, 24)
 local NAME_GAP = 4
 local FONT = Font.new("rbxasset://fonts/families/Merriweather.json", Enum.FontWeight.Bold, Enum.FontStyle.Italic)
 
-type Entry = { Object: GuiObject, Beacon: ImageLabel?, Name: TextLabel? }
+type Entry = { Object: GuiObject, Beacon: ImageLabel?, Name: TextLabel?, Fog: Frame? }
 
 export type MapView = {
 	render: (self: MapView, center: Vector3, scale: number, options: RenderOptions) -> (),
@@ -143,6 +145,33 @@ local function createName(marker: Instance, canvas: GuiObject): TextLabel?
 	return label
 end
 
+local function createFog(canvas: GuiObject): Frame
+	local fog = Instance.new("Frame")
+	centered(fog, "IslandFog", 0, 3, canvas)
+	-- Tiga gumpalan kabut lembut bertumpuk agar terlihat seperti efek awan kabut di atas peta.
+	local puffs = {
+		{ Pos = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.15, 1.15), Color = FOG_COLOR, Trans = 0.22 },
+		{ Pos = UDim2.fromScale(0.36, 0.44), Size = UDim2.fromScale(0.78, 0.72), Color = FOG_CORE, Trans = 0.16 },
+		{ Pos = UDim2.fromScale(0.64, 0.56), Size = UDim2.fromScale(0.74, 0.7), Color = FOG_CORE, Trans = 0.18 },
+	}
+	for index, puff in puffs do
+		local layer = Instance.new("Frame")
+		layer.Name = `Puff{index}`
+		layer.AnchorPoint = Vector2.new(0.5, 0.5)
+		layer.Position = puff.Pos
+		layer.Size = puff.Size
+		layer.BackgroundColor3 = puff.Color
+		layer.BackgroundTransparency = puff.Trans
+		layer.BorderSizePixel = 0
+		layer.ZIndex = 3
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(1, 0)
+		corner.Parent = layer
+		layer.Parent = fog
+	end
+	return fog
+end
+
 local function createMarker(marker: Instance, canvas: GuiObject): Entry
 	local kind = marker:GetAttribute("Kind")
 	if kind == "Treasure" then
@@ -169,6 +198,7 @@ local function createMarker(marker: Instance, canvas: GuiObject): Entry
 			then newIcon("Beacon", "ChartBeacon", BEACON_SIZE, 3, canvas)
 			else nil,
 		Name = createName(marker, canvas),
+		Fog = if kind == "Island" then createFog(canvas) else nil,
 	}
 end
 
@@ -232,20 +262,40 @@ function MapView.render(self: MapView, center: Vector3, scale: number, options: 
 		local point = toCanvas(position)
 		local span = MapView.landSpan(marker)
 		if span then
-			styleIsland(marker, object :: ImageLabel, scale, options.MinIslandSize or 0)
+			local discovered = marker:GetAttribute("Kind") == "Fortress" or marker:GetAttribute("Discovered") == true
+			local width = math.max(span * scale, options.MinIslandSize or 0)
+			object.Visible = discovered
+			if discovered then
+				styleIsland(marker, object :: ImageLabel, scale, options.MinIslandSize or 0)
+			end
+			local fog = entry.Fog
+			if fog then
+				fog.Visible = not discovered
+				if not discovered then
+					resize(fog, math.max(width * 1.15, (options.MinIslandSize or 20) * 1.25))
+					place(fog, point)
+				end
+			end
 			local beacon = entry.Beacon
 			if beacon then
-				beacon.Image =
-					Icons.image(if marker:GetAttribute("Lit") == true then "ChartBeaconLit" else "ChartBeacon")
-				local width = math.max(span * scale, options.MinIslandSize or 0)
-				resize(beacon, math.min(BEACON_SIZE * iconScale, width * BEACON_RATIO))
-				-- Pulau yang diperbesar ke MinIslandSize: letak Beacon ikut diperbesar.
-				place(beacon, point + (toCanvas(position + beaconOffset(marker)) - point) * (width / (span * scale)))
+				beacon.Visible = discovered
+				if discovered then
+					beacon.Image =
+						Icons.image(if marker:GetAttribute("Lit") == true then "ChartBeaconLit" else "ChartBeacon")
+					resize(beacon, math.min(BEACON_SIZE * iconScale, width * BEACON_RATIO))
+					-- Pulau yang diperbesar ke MinIslandSize: letak Beacon ikut diperbesar.
+					place(
+						beacon,
+						point + (toCanvas(position + beaconOffset(marker)) - point) * (width / (span * scale))
+					)
+				end
 			end
 			local name = entry.Name
 			if name then
-				name.Visible = options.ShowNames == true
-				place(name, point + Vector2.new(0, span * scale / 2 + NAME_GAP))
+				name.Visible = discovered and options.ShowNames == true
+				if name.Visible then
+					place(name, point + Vector2.new(0, span * scale / 2 + NAME_GAP))
+				end
 			end
 		else
 			local isMark = marker:GetAttribute("Kind") == "Mark"

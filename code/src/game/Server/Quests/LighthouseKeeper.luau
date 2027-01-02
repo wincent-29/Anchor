@@ -72,6 +72,13 @@ function LighthouseKeeper.start(ctx: QuestContext.Context, mission: BeaconMissio
 			ctx:Tell(player, text.NeedFlame)
 		end
 	end)
+	lantern:AddDropoff(lamp.Position, config.LampDistance + 4, function()
+		if lit then
+			return false
+		end
+		light()
+		return true
+	end)
 	lantern:OnChanged(refresh)
 	guard:OnTalk(function()
 		if joined then

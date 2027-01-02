@@ -20,24 +20,31 @@ local player = Players.LocalPlayer
 
 local CarryPreviewController = { CanPlace = false }
 
+local CHECK_INTERVAL = 0.05 -- batas frekuensi raycast & cek tumpukan (20 Hz) agar tidak memicu stutter
+
 local held: Model? = nil
-local ghost: Model? = nil
-local ghostParts: { BasePart } = {}
 local heldParts: { BasePart } = {}
+local heldSize = Vector3.one
+local heldCenter = Vector3.zero
+local ghostPart: Part
 local box: BoxHandleAdornment
+local lastFree: boolean? = nil
+local nextCheck = 0
+local lastSpot: CarrySpot.Spot? = nil
 
 local function clear()
 	held = nil
+	lastFree = nil
+	lastSpot = nil
+	nextCheck = 0
 	for _, part in heldParts do
 		part.LocalTransparencyModifier = 0
 	end
 	table.clear(heldParts)
-	table.clear(ghostParts)
 	CarryPreviewController.CanPlace = false
 	box.Adornee = nil
-	if ghost then
-		ghost:Destroy()
-		ghost = nil
+	if ghostPart then
+		ghostPart.Parent = nil
 	end
 end
 
@@ -48,37 +55,6 @@ local function findHeld(): Model?
 		end
 	end
 	return nil
-end
-
--- Salinan polos berisi Part saja: tanpa las (masih menunjuk badan pemain), tekstur, tombol, label, dan Tag.
-local function buildGhost(model: Model): Model
-	local copy = model:Clone()
-	copy.Name = "CarryPreview"
-	for _, tag in copy:GetTags() do
-		copy:RemoveTag(tag)
-	end
-	for _, child in copy:GetDescendants() do
-		if child:IsA("BasePart") then
-			child.Anchored = true
-			child.CanCollide = false
-			child.CanQuery = false
-			child.CanTouch = false
-			child.CastShadow = false
-			if child.Transparency < 1 then
-				child.Transparency = PreviewConfig.Transparency
-				child.Material = Enum.Material.SmoothPlastic
-				if child:IsA("MeshPart") then
-					child.TextureID = ""
-				end
-				table.insert(ghostParts, child)
-			end
-		elseif not child:IsA("DataModelMesh") and not child:IsA("Model") then
-			child:Destroy()
-		end
-	end
-	copy:ScaleTo(copy:GetScale() * PreviewConfig.Scale)
-	copy.Parent = Workspace
-	return copy
 end
 
 local function update()
@@ -92,56 +68,69 @@ local function update()
 		clear()
 		held = findHeld()
 		if held then
-			local copy = buildGhost(held)
 			local size, center = held:GetAttribute("CarrySize"), held:GetAttribute("CarryCenter")
-			local base = copy.PrimaryPart
-			if base and typeof(size) == "Vector3" and typeof(center) == "Vector3" then
-				box.Size = size * PreviewConfig.Scale
-				box.CFrame = base.CFrame:ToObjectSpace(copy:GetPivot() * CFrame.new(center * PreviewConfig.Scale))
-				box.Adornee = base
-			end
-			ghost = copy
+			heldSize = if typeof(size) == "Vector3" then size * PreviewConfig.Scale else Vector3.one
+			heldCenter = if typeof(center) == "Vector3" then center * PreviewConfig.Scale else Vector3.zero
+			ghostPart.Size = heldSize
+			ghostPart.Parent = Workspace
+			box.Size = heldSize
+			box.CFrame = CFrame.identity
+			box.Adornee = ghostPart
 			for _, part in held:GetDescendants() do
 				if part:IsA("BasePart") then
+					part.LocalTransparencyModifier = PreviewConfig.HeldTransparency
 					table.insert(heldParts, part)
 				end
 			end
 		end
 	end
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-	local model, copy = held, ghost
-	if not model or not copy or not root or not root:IsA("BasePart") then
+	local model = held
+	if not model or not root or not root:IsA("BasePart") then
 		return
 	end
 
-	local world = Workspace:FindFirstChild("World")
-	local props = world and world:FindFirstChild("Props")
-	local spot = CarrySpot.find(root.CFrame, if props then { props } else {}, function(_, index)
-		return model:GetAttribute(CarrySpot.NoRest[index]) ~= true
-	end)
-	local free = spot ~= nil and not CarrySpot.blocked(model, spot.CFrame)
-	CarryPreviewController.CanPlace = free
-	local color = if free then PreviewConfig.Free else PreviewConfig.Blocked
-	box.Color3 = color
-	for _, part in ghostParts do
-		part.Color = color
+	local now = os.clock()
+	if now >= nextCheck then
+		nextCheck = now + CHECK_INTERVAL
+		local world = Workspace:FindFirstChild("World")
+		local props = world and world:FindFirstChild("Props")
+		local spot = CarrySpot.find(root.CFrame, if props then { props } else {}, function(_, index)
+			return model:GetAttribute(CarrySpot.NoRest[index]) ~= true
+		end)
+		lastSpot = spot
+		local free = spot ~= nil and not CarrySpot.blocked(model, spot.CFrame)
+		CarryPreviewController.CanPlace = free
+		if free ~= lastFree then
+			lastFree = free
+			local color = if free then PreviewConfig.Free else PreviewConfig.Blocked
+			box.Color3 = color
+			ghostPart.Color = color
+		end
 	end
-	for _, part in heldParts do
-		part.LocalTransparencyModifier = PreviewConfig.HeldTransparency
-	end
+
 	-- Tanpa pijakan (mis. di atas laut): bayangan setinggi kaki di depan pemain.
-	copy:PivotTo(
-		if spot
-			then spot.CFrame
-			else root.CFrame * CFrame.new(0, -PreviewConfig.FeetBelow, -CarryConfig.PlaceForward) * CFrame.Angles(
-				0,
-				math.pi,
-				0
-			)
-	)
+	local pivot = if lastSpot
+		then lastSpot.CFrame
+		else root.CFrame * CFrame.new(0, -PreviewConfig.FeetBelow, -CarryConfig.PlaceForward) * CFrame.Angles(
+			0,
+			math.pi,
+			0
+		)
+	ghostPart.CFrame = pivot * CFrame.new(heldCenter)
 end
 
 function CarryPreviewController:Start()
+	ghostPart = Instance.new("Part")
+	ghostPart.Name = "CarryPreview"
+	ghostPart.Anchored = true
+	ghostPart.CanCollide = false
+	ghostPart.CanQuery = false
+	ghostPart.CanTouch = false
+	ghostPart.CastShadow = false
+	ghostPart.Material = Enum.Material.SmoothPlastic
+	ghostPart.Transparency = PreviewConfig.Transparency
+
 	box = Instance.new("BoxHandleAdornment")
 	box.Name = "CarryPreviewBox"
 	box.Transparency = PreviewConfig.BoxTransparency

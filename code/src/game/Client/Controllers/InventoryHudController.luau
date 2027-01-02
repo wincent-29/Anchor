@@ -138,6 +138,29 @@ local function drop(slot: number)
 	end
 end
 
+local function hitButton(button: GuiObject, position: Vector3): boolean
+	if not button.Visible then
+		return false
+	end
+	local from = button.AbsolutePosition
+	local to = from + button.AbsoluteSize
+	return position.X >= from.X and position.X <= to.X and position.Y >= from.Y and position.Y <= to.Y
+end
+
+local function slotAt(position: Vector3): number?
+	for index, button in slots do
+		if hitButton(button, position) then
+			return index
+		end
+	end
+	for offset, button in extraSlots do
+		if hitButton(button, position) then
+			return ToolsConfig.HotbarSlots + offset
+		end
+	end
+	return nil
+end
+
 -- Ketuk & seret satu slot. `input` = nama input di Activity (slot terkunci saat memegang kemudi, dst.).
 local function bindSlot(slot: number, button: any, input: string)
 	button.Activated:Connect(function()
@@ -156,6 +179,12 @@ local function bindSlot(slot: number, button: any, input: string)
 		end,
 		Dropped = function()
 			drop(slot)
+		end,
+		OnDropInside = function(position)
+			local targetSlot = slotAt(position)
+			if targetSlot and targetSlot ~= slot then
+				InventoryClient.request("SwapSlot", { From = slot, To = targetSlot })
+			end
 		end,
 	})
 end

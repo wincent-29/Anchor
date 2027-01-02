@@ -18,7 +18,7 @@ return {
 
 	-- Daratan & beting (Part tak terlihat: batas aman kapal musuh) di sekeliling pulau greybox.
 	GroundHeight = 4, -- puncak daratan di atas SeaLevel
-	ShoalWidth = 18,
+	ShoalWidth = 10,
 	ShoalThickness = 2,
 	ShoalDepth = 3, -- kedalaman beting di bawah SeaLevel (lebih dangkal dari Draft kapal)
 
@@ -72,6 +72,8 @@ return {
 		Foot = {
 			MeshWidth = 100, -- lebar pulau pada mesh IslandFoot
 			FortressWidth = 149, -- lebih kecil dari Fortress: air di samping dermaga cukup dalam untuk kapal berdek bawah, dan batunya tidak menembus pelat pasir
+			IslandScale = 0.745, -- ikut rasio Fortress (149/200) supaya pantai bawah air tidak terlalu lebar & kapal bisa merapat dekat inti daratan
+			HollowDrop = 1.5, -- turunkan sedikit dasar dangkal pulau berlubang agar kapal tidak kandas terlalu jauh di tepi luar
 			GreyboxTop = 5, -- puncak balok pengganti di bawah SeaLevel bila mesh belum dipasang
 		},
 	},

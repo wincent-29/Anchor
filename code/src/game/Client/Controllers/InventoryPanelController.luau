@@ -52,8 +52,14 @@ local bagSection: Section
 local source: Source? = nil
 local render: () -> ()
 
-local function transfer(take: boolean, resource: string?)
-	if source and InventoryClient.request("Transfer", { Target = source.Target, Take = take, Resource = resource }) then
+local function transfer(take: boolean, resource: string?, amount: number?)
+	if
+		source
+		and InventoryClient.request(
+			"Transfer",
+			{ Target = source.Target, Take = take, Resource = resource, Amount = amount }
+		)
+	then
 		render()
 	end
 end
@@ -273,7 +279,7 @@ local function bindHud()
 	panel = Hud.find(Hud.screen("InventoryPanel"), "Panel")
 	sourceSection = bindSection("Source", "", function(resource)
 		if source and source.CanTake then
-			transfer(true, resource)
+			transfer(true, resource, 1)
 		end
 	end, function()
 		transfer(true)
@@ -282,7 +288,7 @@ local function bindHud()
 	bagSection = bindSection("Backpack", Text.Panel.Backpack, function(resource)
 		if source then
 			if source.CanStore then
-				transfer(false, resource)
+				transfer(false, resource, 1)
 			end
 		elseif resource == "Food" then
 			InventoryClient.request("Eat")

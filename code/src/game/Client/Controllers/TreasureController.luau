@@ -5,6 +5,7 @@
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -13,17 +14,21 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local EquippedTool = require(ReplicatedStorage.GameShared.EquippedTool)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Greybox = require(ReplicatedStorage.Shared.Ui.Greybox)
 local HudMotion = require(ReplicatedStorage.Shared.Ui.HudMotion)
 local GameInput = require(script.Parent.Parent.GameInput)
 local InventoryClient = require(script.Parent.Parent.InventoryClient)
 local Text = require(script.Parent.Parent.Text)
 local Feed = require(script.Parent.Parent.Ui.Feed)
 local Hud = require(script.Parent.Parent.Ui.Hud)
+local Panels = require(script.Parent.Parent.Ui.Panels)
 local CarryPreviewController = require(script.Parent.CarryPreviewController)
 
 local FOUND_COLOR = Color3.fromRGB(255, 214, 110)
 local DIRT_COLOR = Color3.fromRGB(150, 115, 75)
 local DIRT_BURST = 14 -- partikel per galian; bertambah seiring kemajuan
+local CARRY_MENU_PANEL = "CarryChoice"
+local CARRY_MENU_MAX_DIST = 16
 
 local player = Players.LocalPlayer
 
@@ -35,6 +40,9 @@ local effectPart: Part
 local dirt: ParticleEmitter
 local activeMark: Instance? = nil
 local lastSwing = 0
+local carryMenuFrame: Frame
+local carryMenuTitle: TextLabel
+local carryTarget: Model? = nil
 
 local function equippedShovel(): any?
 	local tool = EquippedTool.info(player)
@@ -66,6 +74,63 @@ local function dig()
 	InventoryClient.request("UseTool")
 end
 
+local function closeCarryMenu()
+	carryTarget = nil
+	if carryMenuFrame then
+		carryMenuFrame.Visible = false
+	end
+	Panels.closed(CARRY_MENU_PANEL)
+end
+
+local function openCarryMenu(model: Model, title: string)
+	Panels.opened(CARRY_MENU_PANEL, closeCarryMenu)
+	carryTarget = model
+	carryMenuTitle.Text = title
+	carryMenuFrame.Visible = true
+end
+
+local function buildCarryMenu()
+	local screen = Greybox.screen("CarryChoiceGui", 22)
+	carryMenuFrame = Greybox.frame(screen, UDim2.fromOffset(250, 148), UDim2.new(0.5, -125, 0.56, 0))
+	carryMenuFrame.BackgroundColor3 = Color3.fromRGB(46, 36, 26)
+	carryMenuFrame.Visible = false
+
+	carryMenuTitle = Greybox.label(carryMenuFrame, "", UDim2.new(1, -16, 0, 28), UDim2.fromOffset(8, 8))
+	carryMenuTitle.TextXAlignment = Enum.TextXAlignment.Center
+	carryMenuTitle.TextColor3 = Color3.fromRGB(248, 232, 194)
+
+	local carryBtn =
+		Greybox.button(carryMenuFrame, "Carry Yourself", UDim2.new(1, -24, 0, 40), UDim2.fromOffset(12, 44))
+	carryBtn.BackgroundColor3 = Color3.fromRGB(132, 92, 46)
+	carryBtn.Activated:Connect(function()
+		local target = carryTarget
+		closeCarryMenu()
+		if target then
+			InventoryClient.request("PickUpCarry", target)
+		end
+	end)
+
+	local crewBtn = Greybox.button(carryMenuFrame, "Order Crew AI", UDim2.new(1, -24, 0, 40), UDim2.fromOffset(12, 94))
+	crewBtn.BackgroundColor3 = Color3.fromRGB(64, 108, 128)
+	crewBtn.Activated:Connect(function()
+		local target = carryTarget
+		closeCarryMenu()
+		if target then
+			InventoryClient.request("OrderCrewCarry", target)
+		end
+	end)
+end
+
+local function onPromptTriggered(prompt: ProximityPrompt)
+	if prompt.Name ~= "CarryPrompt" and prompt.Name ~= "QuestCarryPrompt" then
+		return
+	end
+	local model = prompt:FindFirstAncestorOfClass("Model")
+	if model then
+		openCarryMenu(model, if prompt.ObjectText ~= "" then prompt.ObjectText else "Item")
+	end
+end
+
 local function update()
 	activeMark = findMark()
 	button.Visible = activeMark ~= nil
@@ -76,6 +141,18 @@ local function update()
 	if activeMark then
 		local progress = activeMark:GetAttribute("Progress") or 0
 		Hud.setText(button, Text.Dig:format(progress, activeMark:GetAttribute("Required") or 0))
+	end
+	if carryTarget then
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if
+			not carryTarget.Parent
+			or carryTarget:GetAttribute("HolderId") ~= nil
+			or not root
+			or not root:IsA("BasePart")
+			or (root.Position - carryTarget:GetPivot().Position).Magnitude > CARRY_MENU_MAX_DIST
+		then
+			closeCarryMenu()
+		end
 	end
 end
 
@@ -122,6 +199,7 @@ end
 
 function TreasureController:Start()
 	buildEffect()
+	buildCarryMenu()
 	local gui = Hud.screen("DigHud")
 	button = Hud.find(gui, "DigButton")
 	placeButton = Hud.find(gui, "PlaceButton")
@@ -137,6 +215,7 @@ function TreasureController:Start()
 		end
 	end)
 	Net.event("GameNotify").OnClientEvent:Connect(onNotify)
+	ProximityPromptService.PromptTriggered:Connect(onPromptTriggered)
 	RunService.Heartbeat:Connect(update)
 end
 

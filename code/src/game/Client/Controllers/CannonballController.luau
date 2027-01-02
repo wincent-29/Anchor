@@ -356,6 +356,67 @@ local function spawnBall(data: { [string]: any })
 	emitBurst(origin, direction, profile.Muzzle)
 end
 
+local function emitFogBurst(position: Vector3, faction: string, radius: number, duration: number)
+	local drowned = faction == "Drowned"
+	local fogColor = if drowned
+		then ColorSequence.new(Color3.fromRGB(90, 180, 200), Color3.fromRGB(32, 58, 72))
+		else ColorSequence.new(Color3.fromRGB(115, 205, 150), Color3.fromRGB(38, 62, 50))
+	local glowColor = if drowned then Color3.fromRGB(85, 215, 245) else Color3.fromRGB(115, 240, 165)
+
+	local part = anchorPart(CFrame.new(position + Vector3.new(0, 1.5, 0)))
+	part.Size = Vector3.new(radius * 1.4, 2, radius * 1.4)
+
+	local cloud = Fx.emitter(part, {
+		Texture = Fx.Smoke,
+		Color = fogColor,
+		Lifetime = NumberRange.new(2.2, 3.6),
+		Speed = NumberRange.new(3, 9),
+		Drag = 2.5,
+		SpreadAngle = Vector2.new(80, 80),
+		Rotation = NumberRange.new(0, 360),
+		RotSpeed = NumberRange.new(-35, 35),
+		Size = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 4),
+			NumberSequenceKeypoint.new(0.35, 12),
+			NumberSequenceKeypoint.new(1, 16),
+		}),
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.2, 0.25),
+			NumberSequenceKeypoint.new(0.75, 0.35),
+			NumberSequenceKeypoint.new(1, 1),
+		}),
+		LightEmission = 0.25,
+	})
+	cloud.EmissionDirection = Enum.NormalId.Top
+	cloud.Rate = math.max(12, math.round(28 * particleScale()))
+	cloud:Emit(scaledCount(22))
+
+	local wisps = Fx.emitter(part, {
+		Texture = FLASH_TEXTURE,
+		Color = ColorSequence.new(glowColor, Color3.fromRGB(255, 255, 255)),
+		Lifetime = NumberRange.new(0.7, 1.4),
+		Speed = NumberRange.new(6, 16),
+		Drag = 3,
+		SpreadAngle = Vector2.new(75, 75),
+		Size = NumberSequence.new(1.4, 0),
+		Transparency = NumberSequence.new(0.1, 1),
+		LightEmission = 1,
+	})
+	wisps.EmissionDirection = Enum.NormalId.Top
+	wisps.Rate = math.max(6, math.round(14 * particleScale()))
+	wisps:Emit(scaledCount(16))
+
+	-- Setiap efek menyala menerangi sekitarnya (Combat_Feel_Rules 3).
+	local lamp = LightPool.hold(position + Vector3.new(0, 4, 0), 3, glowColor)
+	task.delay(duration, function()
+		cloud.Enabled = false
+		wisps.Enabled = false
+		lamp.stop()
+	end)
+	Debris:AddItem(part, duration + 4)
+end
+
 local function onHit(data: { [string]: any })
 	local ball = balls[data.Id]
 	remove(data.Id :: number)
@@ -392,6 +453,13 @@ function CannonballController:Start()
 			spawnBall(data)
 		elseif data.Type == "CannonballHit" then
 			onHit(data)
+		elseif data.Type == "FogCannonBurst" and typeof(data.Position) == "Vector3" then
+			emitFogBurst(
+				data.Position,
+				if type(data.Faction) == "string" then data.Faction else "Skeleton",
+				if type(data.Radius) == "number" then data.Radius else 16,
+				if type(data.Duration) == "number" then data.Duration else 6
+			)
 		end
 	end)
 

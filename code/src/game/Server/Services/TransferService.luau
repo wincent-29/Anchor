@@ -80,10 +80,11 @@ function TransferService:Transfer(player: Player, request: any): (boolean, strin
 
 	local moved: { [string]: number } = {}
 	local anyAvailable = false
+	local limit = if type(request.Amount) == "number" then math.max(1, math.floor(request.Amount)) else math.huge
 	for _, resource in if request.Resource then { request.Resource } else ResourcesConfig.Order do
 		local available = from.get(resource)
 		anyAvailable = anyAvailable or available > 0
-		local amount = math.min(available, to.room(resource))
+		local amount = math.min(available, to.room(resource), limit)
 		if amount > 0 then
 			from.change(resource, -amount)
 			to.change(resource, amount)

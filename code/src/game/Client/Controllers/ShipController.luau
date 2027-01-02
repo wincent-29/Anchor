@@ -49,6 +49,7 @@ type ExitCameraState = {
 }
 
 local isHelmsman = false
+local waitLeaveRelease = false
 local cameraCFrame: CFrame? = nil
 local exitCamera: ExitCameraState? = nil
 
@@ -97,7 +98,14 @@ local function pushHelmInputs()
 	for _, name in ShipSimulation.Actions do
 		local binding = helmBindings[name]
 		if binding then
-			local wanted = active and (touchHeld[name] == true or isAnyKeyDown(KEY_BINDINGS[name]))
+			local raw = active and (touchHeld[name] == true or isAnyKeyDown(KEY_BINDINGS[name]))
+			local wanted = raw
+			if name == "LeaveHelm" and waitLeaveRelease then
+				if not raw then
+					waitLeaveRelease = false
+				end
+				wanted = false
+			end
 			binding:Fire(wanted)
 		end
 	end
@@ -389,6 +397,7 @@ function ShipController:Start()
 
 		if helmsman ~= isHelmsman then
 			isHelmsman = helmsman
+			waitLeaveRelease = helmsman
 			updateHelmControlsVisibility()
 			if helmsman then
 				exitCamera = nil

@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Flat = require(ReplicatedStorage.Shared.Utils.Flat)
 local EnemyFactory = require(script.Parent.Parent.Enemies.EnemyFactory)
+local NpcSwim = require(script.Parent.Parent.World.NpcSwim)
 local Sight = require(script.Parent.Parent.World.Sight)
 local Deck = require(script.Parent.Deck)
 local Places = require(script.Parent.Places)
@@ -457,8 +458,11 @@ function Body.step(body: Body, dt: number)
 			body.Arrive = nil
 			arrive()
 		end
-	elseif body.Ground and body.Root.Position.Y < Places.top(body.Ground) - Move.FallBelow then
-		Body.placeOnLand(body, body.Ground, body.Root.Position)
+	elseif body.Ground then
+		NpcSwim.step(body.Root, body.Humanoid)
+		if body.Root.Position.Y < Places.top(body.Ground) - Move.FallBelow then
+			Body.placeOnLand(body, body.Ground, body.Root.Position)
+		end
 	end
 end
 

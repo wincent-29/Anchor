@@ -330,7 +330,9 @@ local function ensureDeckCarry(root: BasePart)
 	carry.Parent = root
 end
 
-local function placeOnDeck(player: Player, character: Model)
+local initialSpawnDone: { [Player]: true } = {}
+
+local function placeOnDeck(player: Player, character: Model, teleportToDeck: boolean)
 	local model = sessionShip
 	if not model then
 		return
@@ -340,6 +342,9 @@ local function placeOnDeck(player: Player, character: Model)
 		return
 	end
 	ensureDeckCarry(root)
+	if not teleportToDeck then
+		return
+	end
 	local spawns = deckSpawns(model)
 	if #spawns == 0 then
 		return
@@ -351,17 +356,24 @@ end
 
 local function onMember(player: Player)
 	buildInputContext(player)
-	player.CharacterAdded:Connect(function(character)
-		task.defer(placeOnDeck, player, character)
-	end)
+	local function handleCharacter(character: Model)
+		-- Spawn pertama tetap di dalam Fortress (SpawnLocation), bukan langsung dipindah ke kapal di dermaga.
+		local shouldTeleport = initialSpawnDone[player] == true
+		initialSpawnDone[player] = true
+		task.defer(placeOnDeck, player, character, shouldTeleport)
+	end
+	player.CharacterAdded:Connect(handleCharacter)
 	if player.Character then
-		task.defer(placeOnDeck, player, player.Character)
+		handleCharacter(player.Character)
 	end
 end
 
 -- ===== Siklus =====
 
 function ShipService:Init()
+	Players.PlayerRemoving:Connect(function(player)
+		initialSpawnDone[player] = nil
+	end)
 	shipsFolder = Instance.new("Folder")
 	shipsFolder.Name = "Ships"
 	shipsFolder.Parent = Workspace

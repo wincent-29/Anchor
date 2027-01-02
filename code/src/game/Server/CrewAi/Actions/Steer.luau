@@ -22,7 +22,9 @@ function Steer.step(crew: Types.Crew): boolean
 		return false
 	end
 	Crew.show(crew, "Steering")
-	if Body.walkDeck(crew.Body, hull.CFrame:PointToObjectSpace(seat.Position), WALK_SPEED) then
+	local arrived = Body.walkDeck(crew.Body, hull.CFrame:PointToObjectSpace(seat.Position), WALK_SPEED)
+	HelmDuty.setAtHelm(crew, arrived)
+	if arrived then
 		Body.face(crew.Body, crew.Body.Root.Position + hull.CFrame.LookVector * 10)
 	end
 	return true

@@ -16,6 +16,7 @@ local HelmDuty = require(script.Parent.Parent.HelmDuty)
 local Places = require(script.Parent.Parent.Places)
 local Types = require(script.Parent.Parent.Types)
 local DeckWork = require(script.Parent.DeckWork)
+local HaulCarry = require(script.Parent.HaulCarry)
 local Loot = require(script.Parent.Loot)
 
 local FollowConfig = Config.AICrew.Follow
@@ -57,7 +58,9 @@ local function follow(crew: Types.Crew, leader: Vector3?)
 end
 
 local function step(crew: Types.Crew, view: Types.View)
-	if crew.Order == "Loot" then
+	if HaulCarry.step(crew, view) then
+		return
+	elseif crew.Order == "Loot" then
 		Loot.step(crew)
 	elseif crew.Order == "Follow" and not HelmDuty.isFor(crew) then
 		follow(crew, view.LeaderPosition)

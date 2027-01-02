@@ -18,6 +18,7 @@ export type Options = {
 	Hint: string,
 	CanDrag: () -> any?, -- isi slot sekarang; nil = tidak bisa diseret. Berubah di tengah seretan = batal
 	Dropped: () -> (),
+	OnDropInside: ((position: Vector3) -> ())?, -- dilepas di dalam area (mis. tukar slot)
 }
 
 type Drag = {
@@ -162,13 +163,17 @@ UserInputService.InputEnded:Connect(function(input)
 	if not drag or input ~= drag.Input then
 		return
 	end
-	local out = drag.Ghost ~= nil
+	local valid = drag.Ghost ~= nil
 		and input.UserInputState ~= Enum.UserInputState.Cancel
 		and drag.Options.CanDrag() == drag.Content
-		and isOutside(drag.Options.Areas, input.Position)
+	local out = valid and isOutside(drag.Options.Areas, input.Position)
+	local onDropInside = drag.Options.OnDropInside
+	local pos = input.Position
 	finish()
 	if out then
 		drag.Options.Dropped()
+	elseif valid and onDropInside then
+		onDropInside(pos)
 	end
 end)
 

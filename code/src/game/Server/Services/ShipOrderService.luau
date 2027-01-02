@@ -370,7 +370,17 @@ local function step(now: number)
 	state:SetAttribute("CanFight", CrewAiService:CountAboard() > 0)
 	state:SetAttribute("Threats", (FleetService:GetThreats(CombatConfig.SearchRadius)))
 	local landing = navigator ~= nil and navigator.Landing
-	if order == "None" or depart(hull, now) or (not landing and unstick(hull, now)) then
+	if order == "None" then
+		return
+	end
+	-- Bila ada kru AI di kapal, tunggu sampai juru mudi benar-benar berdiri di steering wheel sebelum kapal mulai bergerak.
+	if CrewAiService:CountAboard() > 0 and not HelmDuty.isReady() then
+		local _, yaw = hull.CFrame:ToOrientation()
+		drive(if lastSpeed == 0 then lastYaw else yaw, 0)
+		state:SetAttribute("Status", "WaitingCrew")
+		return
+	end
+	if depart(hull, now) or (not landing and unstick(hull, now)) then
 		return
 	elseif order == "Sail" then
 		stepSail(hull, now)
@@ -393,9 +403,13 @@ function ShipOrderService:SetMark(position: Vector3): (boolean, string?)
 	local name = ""
 	if land then
 		local prefabId = land:GetAttribute("PrefabId")
-		name = if type(prefabId) == "string"
-			then (Config.IslandPlans.Names[prefabId] or UNNAMED_ISLAND)
-			else FORTRESS_NAME
+		if type(prefabId) == "string" then
+			name = if MapMarkerService:IsDiscovered(land)
+				then (Config.IslandPlans.Names[prefabId] or UNNAMED_ISLAND)
+				else UNNAMED_ISLAND
+		else
+			name = FORTRESS_NAME
+		end
 	end
 	mark = { Position = point, Name = name, Land = land }
 	state:SetAttribute("MarkPosition", point)

@@ -178,6 +178,8 @@
 | Tanda tujuan kru | `ShipOrderService:SetMark(posisi)` |
 | Sedang di atas kapal? | `ShipSimulation.isAboard` (bersama), `Client/ShipAboard.find()` |
 | Menyambung daratan baru ke dasar laut | `World/Seabed.addFoot(model, pivot, ukuran)`; kapal baru yang bertabrakan fisik: `.ignoreShip` |
+| NPC mengapung/berenang di air buatan (`WaterPool` Floodgate Valley) | `World/NpcSwim.step(root, humanoid)` (dipanggil `CrewAi/Body` & `EnemyService`) |
+| Peluru meriam kabut spesial The Fog (awan kabut bercahaya + spawn pasukan) | `World/FogCannonball.fire(options)`, `.factionOf(shipId)`; VFX `CannonballController` (`FogCannonBurst`) & `CannonVfxConfig.Sets.FogSkeleton/FogDrowned` |
 | Kamera sedang di bawah air | `OceanRenderer.isUnderwater()` |
 | Turun dari kursi di kapal bergerak | `World/SeatExit.leave`; lepas paksa: `.eject` |
 | Sasaran baru untuk musuh darat | `Enemies/Targets.addSource` |

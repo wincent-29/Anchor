@@ -24,6 +24,7 @@ local EnemyFactory = require(script.Parent.Parent.Enemies.EnemyFactory)
 local ShipBrain = require(script.Parent.Parent.Enemies.ShipBrain)
 local ShipTargets = require(script.Parent.Parent.Enemies.ShipTargets)
 local ShipHullDamage = require(script.Parent.Parent.World.ShipHullDamage)
+local FogCannonball = require(script.Parent.Parent.World.FogCannonball)
 local ShipPhysics = require(script.Parent.Parent.World.ShipPhysics)
 local ShipSink = require(script.Parent.Parent.World.ShipSink)
 local ShipPlanner = require(script.Parent.Parent.World.ShipPlanner)
@@ -119,7 +120,17 @@ local function pickClass(layer: number): string
 	return ShipSpawn.ShipId
 end
 
-local function fire(origin: Vector3, velocity: Vector3, damage: number)
+local function fire(origin: Vector3, velocity: Vector3, damage: number, shipId: string?)
+	local faction = FogCannonball.factionOf(shipId)
+	if faction and random:NextNumber() < Config.Balancing.EnemyShips.FogCannonball.Chance then
+		FogCannonball.fire({
+			Origin = origin,
+			Velocity = velocity,
+			Damage = damage,
+			Faction = faction,
+		})
+		return
+	end
 	CannonballService:Fire({ Origin = origin, Velocity = velocity, Damage = damage, Team = "Enemy" })
 end
 

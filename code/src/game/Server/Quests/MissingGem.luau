@@ -88,6 +88,13 @@ function MissingGem.start(ctx: QuestContext.Context, stage: BeaconMission.Stage)
 			ctx:Tell(player, text.Hint)
 		end
 	end)
+	gem:AddDropoff(beaconAt.Position, BeaconConfig.ActivationDistance + 4, function()
+		if stage.IsFinished() then
+			return false
+		end
+		install()
+		return true
+	end)
 	gem:OnChanged(function()
 		if gem:State() == "Carried" then
 			ctx:Banner(text.Taken)

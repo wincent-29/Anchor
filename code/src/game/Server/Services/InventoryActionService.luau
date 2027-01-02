@@ -17,6 +17,7 @@ local HotbarService = require(script.Parent.HotbarService)
 local MerchantService = require(script.Parent.MerchantService)
 local TransferService = require(script.Parent.TransferService)
 local CarryService = require(script.Parent.CarryService)
+local CrewAiService = require(script.Parent.CrewAiService)
 local ToolPickupService = require(script.Parent.ToolPickupService)
 local TreasureService = require(script.Parent.TreasureService)
 
@@ -48,6 +49,18 @@ local HANDLERS: { [string]: Handler } = {
 		end
 		return ToolPickupService:Drop(player, slot)
 	end,
+	-- value = { From: number, To: number } untuk tukar posisi slot Hotbar.
+	SwapSlot = function(player, request)
+		local count = EquippedTool.slotCount(player)
+		if
+			type(request) ~= "table"
+			or not Guard.isIntegerInRange(request.From, 1, count)
+			or not Guard.isIntegerInRange(request.To, 1, count)
+		then
+			return false, "Invalid"
+		end
+		return HotbarService:SwapSlots(player, request.From, request.To)
+	end,
 	UseTool = function(player)
 		local tool = HotbarService:GetEquipped(player)
 		local action = tool and TOOL_ACTIONS[tool.Kind]
@@ -66,7 +79,7 @@ local HANDLERS: { [string]: Handler } = {
 		end
 		return FoodService:FeedCrew(player, model)
 	end,
-	-- value = { Target: Instance, Take: boolean, Resource: string? (nil = semua) }.
+	-- value = { Target: Instance, Take: boolean, Resource: string? (nil = semua), Amount: number? (nil = sebanyak muat) }.
 	Transfer = function(player, request)
 		if type(request) ~= "table" or typeof(request.Target) ~= "Instance" or type(request.Take) ~= "boolean" then
 			return false, "Invalid"
@@ -74,10 +87,26 @@ local HANDLERS: { [string]: Handler } = {
 		if request.Resource ~= nil and not isResource(request.Resource) then
 			return false, "Invalid"
 		end
+		if request.Amount ~= nil and not Guard.isIntegerInRange(request.Amount, 1, 9999) then
+			return false, "Invalid"
+		end
 		return TransferService:Transfer(player, request)
 	end,
 	PlaceCarried = function(player)
 		return CarryService:Place(player)
+	end,
+	-- value = Model benda bawaan (Treasure / Quest Key Item) dari menu 2 opsi tombol E.
+	PickUpCarry = function(player, model)
+		if typeof(model) ~= "Instance" or not model:IsA("Model") then
+			return false, "Invalid"
+		end
+		return CarryService:PickUpByModel(player, model)
+	end,
+	OrderCrewCarry = function(player, model)
+		if typeof(model) ~= "Instance" or not model:IsA("Model") then
+			return false, "Invalid"
+		end
+		return CrewAiService:OrderCarry(player, model)
 	end,
 	-- value = { Merchant: Model, Entry: Configuration? (nil = jual semua) }.
 	SellTreasure = function(player, request)

@@ -117,6 +117,13 @@ function FlameCarrier.start(ctx: QuestContext.Context, stage: BeaconMission.Stag
 			ctx:Tell(player, text.Hint)
 		end
 	end)
+	lantern:AddDropoff(QuestProps.beaconSpot(ctx).Position, BeaconConfig.ActivationDistance + 4, function()
+		if stage.IsFinished() then
+			return false
+		end
+		lightLamp()
+		return true
+	end)
 	lantern:OnChanged(function()
 		if stage.IsFinished() then
 			return

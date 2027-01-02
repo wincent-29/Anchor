@@ -11,6 +11,7 @@
 --     Item_<Resource> & Slots (isi tas; dipindahkan lewat Remote "InventoryAction" > Transfer, Target = Model AI).
 --   Remote "CrewAiAction" (order: "Follow" | "Guard" | "Loot" | "Return", id: string? (nil = semua AI)).
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -31,6 +32,8 @@ local Strength = require(CrewAi.Strength)
 local Types = require(CrewAi.Types)
 local Vitals = require(CrewAi.Vitals)
 local Fight = require(CrewAi.Actions.Fight)
+local HaulCarry = require(CrewAi.Actions.HaulCarry)
+local HelmDuty = require(CrewAi.HelmDuty)
 local Order = require(CrewAi.Actions.Order)
 local Revive = require(CrewAi.Actions.Revive)
 local Survive = require(CrewAi.Actions.Survive)
@@ -38,6 +41,7 @@ local Targets = require(script.Parent.Parent.Enemies.Targets)
 local Squad = require(script.Parent.Parent.Squad)
 local Team = require(script.Parent.Parent.Squad.Team)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
+local CarryService = require(script.Parent.CarryService)
 local ShipService = require(script.Parent.ShipService)
 
 local CrewConfig = Config.AICrew
@@ -155,6 +159,7 @@ end
 local function damage(crew: Types.Crew, amount: number, attacker: Model?)
 	Squad.hit(crew.Fighter.Mind, amount / CrewConfig.Stats.MaxHealth, attacker, os.clock())
 	if Vitals.damage(crew, amount) then
+		HaulCarry.cancel(crew)
 		stopAction(crew)
 	end
 end
@@ -262,6 +267,7 @@ end
 
 function CrewAiService:Clear()
 	for _, crew in crews do
+		HaulCarry.cancel(crew)
 		stopAction(crew)
 		Bag.detach(crew)
 		Vitals.forget(crew)
@@ -334,6 +340,42 @@ function CrewAiService:Feed(model: Instance, amount: number): (boolean, string?)
 		return false, "CrewFullHealth"
 	end
 	Crew.say(crew, "Fed", 0)
+	return true, nil
+end
+
+-- Suruh satu kru AI terdekat yang senggang mengambil Treasure (ke kapal) atau Quest Key Item (ikut pemain).
+function CrewAiService:OrderCarry(player: Player, model: Model): (boolean, string?)
+	local item = CarryService:FindByModel(model)
+	if not item or item.Holder or item.NpcHolder or not item.Options.Prompt.Enabled then
+		return false, "Unavailable"
+	end
+	local playerRoot = CharacterCheck.aliveRoot(player)
+	if not playerRoot or (playerRoot.Position - model:GetPivot().Position).Magnitude > item.Options.Distance + 6 then
+		return false, "TooFar"
+	end
+	for _, crew in crews do
+		if crew.CarryTask and crew.CarryTask.Item == item then
+			return true, nil -- sudah ada kru yang sedang menuju benda ini
+		end
+	end
+	local best: Types.Crew? = nil
+	local bestDist = math.huge
+	local itemPos = model:GetPivot().Position
+	for _, crew in crews do
+		if not crew.State and not crew.CarryTask and not HelmDuty.isFor(crew) then
+			local dist = (crew.Body.Root.Position - itemPos).Magnitude
+			if dist < bestDist then
+				best, bestDist = crew, dist
+			end
+		end
+	end
+	if not best then
+		return false, "NoCrew"
+	end
+	local kind: "Treasure" | "Quest" = if CollectionService:HasTag(model, "Treasure") then "Treasure" else "Quest"
+	best.CarryTask = { Item = item, Kind = kind, Leader = player, Holding = false }
+	best.Leader = player
+	Crew.say(best, "Loot")
 	return true, nil
 end
 

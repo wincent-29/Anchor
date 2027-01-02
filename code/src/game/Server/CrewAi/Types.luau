@@ -36,6 +36,7 @@ export type Crew = {
 	CombatAt: number, -- os.clock terakhir menyerang atau terkena serangan
 	-- Pekerjaan berdurasi (menolong, menambal, membuka container); `Key` menandai sasarannya.
 	Work: { Key: any, EndsAt: number }?,
+	CarryTask: { Item: any, Kind: "Treasure" | "Quest", Leader: Player, Holding: boolean }?,
 	RoamPoint: Vector3?,
 	RoamAt: number,
 	AttendSince: number?, -- sejak kapan pemain berdiri di dekatnya (DeckWork)

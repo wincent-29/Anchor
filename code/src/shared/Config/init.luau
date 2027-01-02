@@ -60,6 +60,7 @@ return Freeze.deep({
 	Squad = require(script.SquadConfig),
 	Tools = require(script.ToolsConfig),
 	ToolSkills = require(script.ToolSkillsConfig),
+	ToolUpgrades = require(script.ToolUpgradesConfig),
 	Treasure = require(script.TreasureConfig),
 	Ui = require(script.UiConfig),
 	Vfx = require(script.VfxConfig),

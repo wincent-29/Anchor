@@ -134,9 +134,11 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model, opti
 	end
 	EnemyFactory.ensureCollisionGroups()
 
+	local modeName = GameSessionService:GetMode() or "Easy"
+	local modeScale = EnemiesConfig.ModeScaling[modeName] or EnemiesConfig.ModeScaling.Easy
 	local layer = (island:GetAttribute("Layer") or 1) :: number
 	local crewMultiplier = CrewScaling.enemyHealth(GameSessionService:GetCrewSize(), Config.CrewScaling)
-	local base = definition.Health * (options and options.HealthScale or 1)
+	local base = definition.Health * modeScale.Health * (options and options.HealthScale or 1)
 	local maxHealth = EnemyFactory.scaledHealth(base, layer, crewMultiplier)
 	local point = Surface.find(ground, cframe.Position)
 	local model = EnemyFactory.land(enemyId, definition, point, random:NextNumber(0, 2 * math.pi), maxHealth, layer)
@@ -151,12 +153,18 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model, opti
 	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
 
 	local layout = island:FindFirstChild("Layout")
-	local damageScale = if options and options.DamageScale then options.DamageScale else 1
+	local damageScale = (if options and options.DamageScale then options.DamageScale else 1) * modeScale.Damage
+	local attackSpeed = math.max(modeScale.AttackSpeed, 0.1)
+	local chaseSpeed = math.max(modeScale.ChaseSpeed, 0.1)
 	local baseShot = Config.EnemyShots.Weapons[enemyId]
 	local shot = baseShot
-	if baseShot and damageScale ~= 1 then
+	if baseShot and (damageScale ~= 1 or attackSpeed ~= 1) then
 		local scaled = table.clone(baseShot)
 		scaled.Damage = math.max(1, math.round(baseShot.Damage * damageScale))
+		scaled.Aim = baseShot.Aim / attackSpeed
+		scaled.Lock = math.min(baseShot.Lock / attackSpeed, scaled.Aim)
+		scaled.Reload = baseShot.Reload / attackSpeed
+		scaled.BurstInterval = baseShot.BurstInterval / attackSpeed
 		shot = scaled
 	end
 	local enemy: LandBrain.Enemy = {
@@ -173,6 +181,8 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model, opti
 		SightHeight = (layout and layout:GetAttribute("SightHeight") or math.huge) :: number,
 		Siege = island:GetAttribute("Kind") == "Fortress",
 		DamageScale = damageScale,
+		AttackSpeed = attackSpeed,
+		ChaseSpeed = chaseSpeed,
 		Hunt = options ~= nil and options.Hunt == true,
 		Prey = if options then options.Prey else nil,
 		Home = point,
@@ -185,7 +195,7 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model, opti
 		Target = nil,
 		Returning = false,
 		AttackStart = nil,
-		Windup = definition.AttackWindup,
+		Windup = definition.AttackWindup / attackSpeed,
 		NextAttack = 0,
 		Gun = if shot then Shooter.new(shot) else nil,
 		WanderUntil = 0,

@@ -231,6 +231,34 @@ function HotbarService:FindSlot(player: Player, toolId: string): number?
 	return if hotbar then table.find(hotbar.Slots, toolId) else nil
 end
 
+function HotbarService:GetSlot(player: Player, slot: number): string?
+	local hotbar = hotbars[player]
+	local toolId = if hotbar then hotbar.Slots[slot] else nil
+	return if toolId and toolId ~= "" then toolId else nil
+end
+
+-- Ganti tool di `slot` (dipakai Blacksmith saat menaikkan tier). Bila sedang dipegang, langsung pasang ulang modelnya.
+function HotbarService:SetSlot(player: Player, slot: number, toolId: string): boolean
+	local hotbar = hotbars[player]
+	local info = ToolsConfig.Tools[toolId]
+	if not hotbar or not info or not hotbar.Slots[slot] then
+		return false
+	end
+	hotbar.Slots[slot] = toolId
+	if hotbar.Equipped == slot then
+		local character = player.Character
+		if hotbar.Model then
+			hotbar.Model:Destroy()
+			hotbar.Model = nil
+		end
+		if character then
+			hotbar.Model = ToolFactory.attach(character, info)
+		end
+	end
+	publish(player, hotbar)
+	return true
+end
+
 -- Pegang tool di `slot`; slot yang sama atau 0 = simpan tool.
 function HotbarService:Equip(player: Player, slot: number): (boolean, string?)
 	local hotbar = hotbars[player]

@@ -6,6 +6,8 @@ local PlayerShip = require(script.Parent.Balancing.PlayerShip)
 local Weapons = require(script.Parent.Balancing.Weapons)
 
 return {
+	AttackSpeed = Weapons.AttackSpeed,
+	AttackSpeedByWeapon = Weapons.AttackSpeedByWeapon,
 	-- Semua serangan yang boleh sambil jalan: kuda-kuda klipnya ditahan, badan melambat, dan kaki melangkah
 	-- kecil-kecil searah gerak (user 2026-12-23). Diam = kaki benar-benar terkunci. Pelaksana: GameShared/AttackStepSimulation.
 	-- Per gerak bisa diganti: WalkScale & LegsFreeAt di Config/Moves/<Tool>.

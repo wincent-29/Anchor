@@ -190,6 +190,13 @@ local BUILDERS: { [string]: () -> { any } } = {
 	TreasureMapItem = mapItem,
 	TreasureMark = treasureMark,
 	Merchant = merchant,
+	Blacksmith = function()
+		local body = part("Body", Vector3.new(2.2, 4, 1.5), CFrame.new(0, 2, 0), IRON, Material.SmoothPlastic)
+		local head = part("Head", Vector3.new(1.4, 1.4, 1.4), CFrame.new(0, 4.7, 0), GOLD, Material.SmoothPlastic)
+		local apron = part("Apron", Vector3.new(2.25, 2.4, 0.2), CFrame.new(0, 1.5, -0.75), DARK_WOOD, Material.Fabric)
+		sign("Blacksmith", MERCHANT_SIGN).Parent = body
+		return { body, head, apron }
+	end,
 	ToolPickup = function()
 		return { part("Body", Vector3.new(1.6, 0.6, 1.6), CFrame.new(0, 0.3, 0), IRON, Material.Metal) }
 	end,

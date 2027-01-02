@@ -30,6 +30,17 @@ local ShipController = {}
 local helmControls: any
 local hint: TextLabel
 local helmButtons: { [string]: ImageButton } = {}
+local helmBindings: { [string]: InputBinding } = {}
+local touchHeld: { [string]: boolean } = {}
+
+-- Tombol keyboard & gamepad per aksi kemudi (dibaca tiap frame agar tidak pernah nyangkut).
+local KEY_BINDINGS: { [string]: { Enum.KeyCode } } = {
+	SailUp = { Enum.KeyCode.W, Enum.KeyCode.Up, Enum.KeyCode.ButtonR1 },
+	SailDown = { Enum.KeyCode.S, Enum.KeyCode.Down, Enum.KeyCode.ButtonL1 },
+	SteerLeft = { Enum.KeyCode.A, Enum.KeyCode.Left, Enum.KeyCode.DPadLeft },
+	SteerRight = { Enum.KeyCode.D, Enum.KeyCode.Right, Enum.KeyCode.DPadRight },
+	LeaveHelm = { Enum.KeyCode.Space, Enum.KeyCode.E, Enum.KeyCode.ButtonB },
+}
 
 type ExitCameraState = {
 	Start: CFrame,
@@ -66,21 +77,42 @@ local function helmSeatOf(model: Model): Seat?
 	return if seat and seat:IsA("Seat") then seat else nil
 end
 
--- ===== Tombol sentuh -> InputAction =====
+-- ===== Input kemudi (Scriptable InputBinding) =====
 
-local function bindTouchButtons()
+local function isAnyKeyDown(keys: { Enum.KeyCode }): boolean
+	for _, keyCode in keys do
+		if UserInputService:IsKeyDown(keyCode) then
+			return true
+		end
+	end
+	return false
+end
+
+local function clearTouchHeld()
+	table.clear(touchHeld)
+end
+
+local function pushHelmInputs()
+	local active = isHelmsman and UserInputService:GetFocusedTextBox() == nil
+	for _, name in ShipSimulation.Actions do
+		local binding = helmBindings[name]
+		if binding then
+			local wanted = active and (touchHeld[name] == true or isAnyKeyDown(KEY_BINDINGS[name]))
+			binding:Fire(wanted)
+		end
+	end
+end
+
+local function bindHelmInputs()
 	local context = localPlayer:WaitForChild(ShipSimulation.InputContextName, 30)
 	if not context then
 		return
 	end
 	for _, name in ShipSimulation.Actions do
 		local action = context:WaitForChild(name, 10)
-		local button = helmButtons[name]
-		if action and button and not action:FindFirstChild("TouchBinding") then
-			local binding = Instance.new("InputBinding")
-			binding.Name = "TouchBinding"
-			binding.UIButton = button
-			binding.Parent = action
+		local binding = action and action:WaitForChild("Client", 10)
+		if binding and binding:IsA("InputBinding") then
+			helmBindings[name] = binding
 		end
 	end
 end
@@ -94,6 +126,22 @@ local function bindHud()
 		if button then
 			helmButtons[action] = button
 			Hud.bindPress(button)
+			button.InputBegan:Connect(function(input)
+				if
+					input.UserInputType == Enum.UserInputType.Touch
+					or input.UserInputType == Enum.UserInputType.MouseButton1
+				then
+					touchHeld[action] = true
+				end
+			end)
+			button.InputEnded:Connect(function(input)
+				if
+					input.UserInputType == Enum.UserInputType.Touch
+					or input.UserInputType == Enum.UserInputType.MouseButton1
+				then
+					touchHeld[action] = nil
+				end
+			end)
 		end
 	end
 	hint = helmControls.Hint
@@ -328,7 +376,8 @@ end
 function ShipController:Start()
 	bindHud()
 	bindCameraOrbitInput()
-	task.spawn(bindTouchButtons)
+	task.spawn(bindHelmInputs)
+	UserInputService.WindowFocusReleased:Connect(clearTouchHeld)
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updateHelmControlsVisibility)
 	updateHelmControlsVisibility()
 
@@ -355,6 +404,7 @@ function ShipController:Start()
 					humanoid:SetStateEnabled(Enum.HumanoidStateType.Jumping, false)
 				end
 			else
+				clearTouchHeld()
 				stopCameraDrag()
 				sailFade:set(nil, 0)
 				smoothHullPos = nil
@@ -368,6 +418,7 @@ function ShipController:Start()
 				end)
 			end
 		end
+		pushHelmInputs()
 		if helmsman and hull then
 			updateCamera(hull, dt)
 		elseif exitCamera then

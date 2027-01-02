@@ -1034,15 +1034,39 @@ return {
 		},
 		{
 			Name = "Bridge",
-			Size = Vector3.new(23.648, 0.9, 13),
-			Position = Vector3.new(-3.819, 5.45, 27.878),
+			Size = Vector3.new(23.648, 0.5, 13),
+			Position = Vector3.new(-3.819, 5.85, 27.878),
 			Tone = "HullDark",
+		},
+		{
+			Name = "Railing",
+			Size = Vector3.new(23.648, 4.4, 0.8),
+			Position = Vector3.new(-3.819, 6.35, 21.028),
+			Tone = "Trunk",
+		},
+		{
+			Name = "Railing",
+			Size = Vector3.new(23.648, 4.4, 0.8),
+			Position = Vector3.new(-3.819, 6.35, 34.728),
+			Tone = "Trunk",
 		},
 		{
 			Name = "Bridge",
 			Size = Vector3.new(20.231, 0.9, 12),
 			Position = Vector3.new(115.684, 7.05, -2.606),
 			Tone = "HullDark",
+		},
+		{
+			Name = "Railing",
+			Size = Vector3.new(20.231, 4.4, 0.8),
+			Position = Vector3.new(115.684, 7.95, -8.956),
+			Tone = "Trunk",
+		},
+		{
+			Name = "Railing",
+			Size = Vector3.new(20.231, 4.4, 0.8),
+			Position = Vector3.new(115.684, 7.95, 3.744),
+			Tone = "Trunk",
 		},
 		{
 			Name = "Platform",

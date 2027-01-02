@@ -169,11 +169,14 @@ function ContainerService:Spawn(kind: string, cframe: CFrame, multiplier: number
 			return Stacks.room(contents, resource, stackSize, ContainerConfig.Slots)
 		end,
 		change = function(resource, delta)
+			opened = true
 			local amount = (contents[resource] or 0) + delta
 			contents[resource] = if amount > 0 then amount else nil
 			publish()
 			if next(contents) == nil then
 				onEmptied()
+			elseif delta > 0 then
+				PropFactory.setFilled(model, true)
 			end
 		end,
 	}

@@ -1016,7 +1016,7 @@ do
 		CompactPosition = offset(315, 42),
 		CompactSize = offset(2, 234),
 	})
-	for index, name in { "Source", "Backpack" } do
+	for index, name in { "Backpack", "Source" } do
 		local section = attributes(frame(name, panel, 50 + (index - 1) * 350, 0, 312, 506), {
 			CompactPosition = offset(34 + (index - 1) * 306, 0),
 			CompactSize = offset(264, 318),
@@ -1047,7 +1047,8 @@ do
 			}),
 			{ CompactCellSize = offset(60, 60) }
 		)
-		local all = button("AllButton", section, if index == 1 then "Red" else "Wood", "Take All", 0, 410, 306, 54, 20)
+		local all =
+			button("AllButton", section, if name == "Source" then "Red" else "Wood", "Take All", 0, 410, 306, 54, 20)
 		attributes(all, { CompactPosition = offset(0, 236), CompactSize = offset(258, 48) })
 	end
 	local source = panel.Source

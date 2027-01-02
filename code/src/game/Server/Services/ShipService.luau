@@ -34,14 +34,8 @@ local WorldService = require(script.Parent.WorldService)
 
 local ShipsConfig = Config.Ships
 
--- Tombol per aksi (keyboard + gamepad). Tombol layar sentuh dipasang klien (ShipController).
-local BINDINGS: { [string]: { Enum.KeyCode } } = {
-	SailUp = { Enum.KeyCode.W, Enum.KeyCode.Up, Enum.KeyCode.ButtonR1 },
-	SailDown = { Enum.KeyCode.S, Enum.KeyCode.Down, Enum.KeyCode.ButtonL1 },
-	SteerLeft = { Enum.KeyCode.A, Enum.KeyCode.Left, Enum.KeyCode.DPadLeft },
-	SteerRight = { Enum.KeyCode.D, Enum.KeyCode.Right, Enum.KeyCode.DPadRight },
-	LeaveHelm = { Enum.KeyCode.Space, Enum.KeyCode.E, Enum.KeyCode.ButtonB },
-}
+-- Input kemudi memakai Scriptable InputBinding (diisi klien tiap frame oleh ShipController) agar
+-- tidak pernah terjadi stuck KeyUp saat InputContext.Enabled diubah atau bentrok dengan panel lain.
 
 local REPLACE_DELAY = 0.5 -- detik kapal lama masih ada, supaya sistem lain sempat memindahkan isinya
 local MOVE_TIMEOUT = 2 -- detik menunggu simulasi memindahkan kapal
@@ -88,30 +82,17 @@ local function buildInputContext(player: Player)
 	end
 	local context = Instance.new("InputContext")
 	context.Name = ShipSimulation.InputContextName
-	context.Priority = 2000 -- di atas kontrol karakter bawaan
-	context.Sink = true -- W/A/S/D tidak menggerakkan kamera/karakter saat memegang kemudi
-	context.Enabled = false
 	for _, name in ShipSimulation.Actions do
 		local action = Instance.new("InputAction")
 		action.Name = name
 		action.Type = Enum.InputActionType.Bool
-		for index, keyCode in BINDINGS[name] do
-			local binding = Instance.new("InputBinding")
-			binding.Name = `Key{index}`
-			binding.KeyCode = keyCode
-			binding.Parent = action
-		end
+		local binding = Instance.new("InputBinding")
+		binding.Name = "Client"
+		binding.Type = Enum.InputBindingType.Scriptable
+		binding.Parent = action
 		action.Parent = context
 	end
 	context.Parent = player
-end
-
-local function setHelmContext(userId: number, enabled: boolean)
-	local player = Players:GetPlayerByUserId(userId)
-	local context = player and player:FindFirstChild(ShipSimulation.InputContextName)
-	if context and context:IsA("InputContext") then
-		context.Enabled = enabled
-	end
 end
 
 local function setJumpEnabled(userId: number, enabled: boolean)
@@ -156,7 +137,6 @@ local function onHelmChanged(model: Model, seat: Seat, control: Configuration, p
 		return
 	end
 	if previous ~= 0 then
-		setHelmContext(previous, false)
 		-- Tunda sejenak sebelum mengaktifkan kembali Jump agar tombol Space yang baru dilepas tidak memicu lompatan.
 		task.delay(ShipsConfig.JumpRestoreDelay, function()
 			if control.Parent and control:GetAttribute("HelmUserId") ~= previous then
@@ -167,7 +147,6 @@ local function onHelmChanged(model: Model, seat: Seat, control: Configuration, p
 	control:SetAttribute("HelmUserId", userId)
 	if userId ~= 0 then
 		setJumpEnabled(userId, false)
-		setHelmContext(userId, true)
 		helmTakenEvent:Fire(player)
 	end
 	prompt.Enabled = occupant == nil

@@ -1,5 +1,5 @@
 --!strict
--- Satu panel untuk semua urusan item. Kanan = Backpack; kiri = sumber yang sedang dibuka: container pulau, barrel
+-- Satu panel untuk semua urusan item. Kiri = Backpack; kanan = sumber yang sedang dibuka: container pulau, barrel
 -- kapal, atau teman kru terdekat (saat Backpack dibuka di dekatnya), atau tas kru AI (menu perintahnya). Ketuk slot = pindahkan sebanyak yang muat.
 -- Tanpa sumber, hanya Backpack yang tampil dan mengetuk Food = makan (varian "Single").
 -- Kontrak UI: ScreenGui "InventoryPanel" > ImageButton "SlotTemplate"; Frame "Panel" > ImageButton "CloseButton", Frame
@@ -31,7 +31,7 @@ local PANEL_NAME = "Inventory"
 local player = Players.LocalPlayer
 
 type Section = { Frame: any, Grid: SlotGrid.SlotGrid }
--- Sumber di sisi kiri. Data dibaca dari Attribute `Prefix .. <Resource>` pada `Data`.
+-- Sumber di sisi kanan. Data dibaca dari Attribute `Prefix .. <Resource>` pada `Data`.
 type Source = {
 	Target: Instance,
 	Data: Instance,
@@ -50,10 +50,11 @@ local panel: any
 local sourceSection: Section
 local bagSection: Section
 local source: Source? = nil
+local render: () -> ()
 
 local function transfer(take: boolean, resource: string?)
-	if source then
-		InventoryClient.request("Transfer", { Target = source.Target, Take = take, Resource = resource })
+	if source and InventoryClient.request("Transfer", { Target = source.Target, Take = take, Resource = resource }) then
+		render()
 	end
 end
 
@@ -83,7 +84,7 @@ local function barrelStacks(): { [string]: number }
 	return sizes
 end
 
-local function render()
+render = function()
 	if not panel.Visible then
 		return
 	end

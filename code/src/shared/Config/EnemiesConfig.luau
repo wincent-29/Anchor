@@ -9,6 +9,13 @@ local Enemies = require(script.Parent.Balancing.Enemies)
 local EnemyShips = require(script.Parent.Balancing.EnemyShips)
 local withStats = require(script.Parent.Parent.Utils.WithStats)
 
+export type ModeScale = {
+	Health: number,
+	Damage: number,
+	AttackSpeed: number,
+	ChaseSpeed: number,
+}
+
 export type LandEnemy = {
 	DisplayName: string,
 	Health: number,
@@ -58,6 +65,7 @@ export type ShipEnemy = {
 
 return {
 	LayerHealth = Enemies.LayerHealth :: { [number]: number },
+	ModeScaling = Enemies.ModeScaling :: { [string]: ModeScale },
 
 	Land = withStats("Enemies.Land", {
 		Skeleton = {

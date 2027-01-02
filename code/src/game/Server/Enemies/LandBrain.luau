@@ -65,7 +65,9 @@ export type Enemy = {
 	Route: Route.Route?, -- hanya di medan bertingkat (Fortress, pulau ber-layout)
 	SightHeight: number, -- beda tinggi terjauh untuk melihat sasaran baru (bangunan berlantai banyak)
 	Siege: boolean, -- di Fortress: menyerbu tanpa pulang & menjebol gerbang
-	DamageScale: number, -- pengali damage pukulan (mis. 0.8 bila Final Beacon menyala)
+	DamageScale: number, -- pengali damage pukulan (mode + Final Beacon)
+	AttackSpeed: number, -- pengali kecepatan serang per mode (>1 lebih cepat)
+	ChaseSpeed: number, -- pengali kecepatan jalan/mengejar per mode
 	Hunt: boolean, -- mengejar siapa pun di pulau ini tanpa DetectRange & tanpa pulang (bala bantuan quest)
 	Prey: Instance?, -- Candidate.Key yang diincar lebih dulu (benda misi) sampai ada yang menyerangnya
 	AlertUntil: number, -- baru diserang: mengejar walau di luar DetectRange (tetap dibatasi LeashRange)
@@ -295,8 +297,12 @@ local function chosenTarget(enemy: Enemy): Candidate?
 	return nil
 end
 
+local function walkSpeedOf(enemy: Enemy): number
+	return enemy.Definition.WalkSpeed * enemy.ChaseSpeed
+end
+
 local function wander(enemy: Enemy, now: number)
-	local definition = enemy.Definition
+	local baseSpeed = walkSpeedOf(enemy)
 	if now >= enemy.WanderUntil then
 		local angle = random:NextNumber(0, 2 * math.pi)
 		local radius = random:NextNumber(0, LandSpawn.WanderRadius)
@@ -310,14 +316,14 @@ local function wander(enemy: Enemy, now: number)
 		local home = enemy.Home
 		local drop = math.abs(position.Y - enemy.RootHeight - home.Y)
 		if flatDistance(position, home) > LandSpawn.WanderRadius * 1.5 or drop > LandSpawn.HomeHeight then
-			moveTo(enemy, Route.follow(route, position, home, now) or home, definition.WalkSpeed, now)
+			moveTo(enemy, Route.follow(route, position, home, now) or home, baseSpeed, now)
 			return
 		end
 	end
 	if point and flatDistance(point, enemy.Root.Position) > 1.5 then
-		moveTo(enemy, point, definition.WalkSpeed * LandSpawn.WanderSpeedRatio, now)
+		moveTo(enemy, point, baseSpeed * LandSpawn.WanderSpeedRatio, now)
 	else
-		enemy.Humanoid.WalkSpeed = definition.WalkSpeed
+		enemy.Humanoid.WalkSpeed = baseSpeed
 		enemy.MoveGoal = nil
 	end
 end
@@ -363,7 +369,7 @@ local function holdPlace(enemy: Enemy, target: Candidate, inReach: boolean, now:
 	end
 	Facing.toward(enemy.Root, enemy.Humanoid, point)
 	if goal and flatDistance(goal, position) > GOAL_REACH then
-		moveTo(enemy, goal, enemy.Definition.WalkSpeed * Squad.pace(mind, now), now)
+		moveTo(enemy, goal, walkSpeedOf(enemy) * Squad.pace(mind, now), now)
 	elseif enemy.MoveGoal then
 		LandBrain.stop(enemy)
 	end
@@ -381,7 +387,7 @@ local function handleGun(enemy: Enemy, target: Candidate, now: number): boolean
 	local goal = mind.Goal
 	Facing.toward(enemy.Root, enemy.Humanoid, order.Face)
 	if order.Kind == "Move" and goal and flatDistance(goal, enemy.Root.Position) > GOAL_REACH then
-		moveTo(enemy, goal, enemy.Definition.WalkSpeed * Squad.pace(mind, now), now)
+		moveTo(enemy, goal, walkSpeedOf(enemy) * Squad.pace(mind, now), now)
 	elseif enemy.MoveGoal then
 		LandBrain.stop(enemy)
 	end
@@ -425,7 +431,7 @@ function LandBrain.think(enemy: Enemy, squad: Squad.Squad, now: number)
 			enemy.MoveGoal = nil
 		else
 			local step = if route then Route.follow(route, position, enemy.Home, now) else nil
-			moveTo(enemy, step or enemy.Home, definition.WalkSpeed, now)
+			moveTo(enemy, step or enemy.Home, walkSpeedOf(enemy), now)
 			checkStuck(enemy, now)
 			return
 		end
@@ -458,7 +464,7 @@ function LandBrain.think(enemy: Enemy, squad: Squad.Squad, now: number)
 				strike.Damage(math.max(1, math.round(definition.Damage * enemy.DamageScale)), enemy.Model)
 			end
 			setAttacking(enemy, false)
-			enemy.NextAttack = squad:Finished(mind, definition.AttackCooldown, now)
+			enemy.NextAttack = squad:Finished(mind, definition.AttackCooldown / enemy.AttackSpeed, now)
 		end
 		return
 	end
@@ -482,9 +488,8 @@ function LandBrain.think(enemy: Enemy, squad: Squad.Squad, now: number)
 		mind.InReachAt = now
 		local wait = if now < mind.AmbushUntil then SquadConfig.Ambush.CooldownSkip else 0
 		if now >= enemy.NextAttack - wait then
-			local windup = if free
-				then definition.AttackWindup
-				else Squad.strike(mind, position, definition.AttackWindup)
+			local baseWindup = definition.AttackWindup / enemy.AttackSpeed
+			local windup = if free then baseWindup else Squad.strike(mind, position, baseWindup)
 			if windup then
 				LandBrain.stop(enemy)
 				Facing.toward(root, enemy.Humanoid, strike.Position)
@@ -508,7 +513,7 @@ function LandBrain.think(enemy: Enemy, squad: Squad.Squad, now: number)
 		return
 	end
 	Facing.release(root, enemy.Humanoid)
-	moveTo(enemy, heading, definition.WalkSpeed, now)
+	moveTo(enemy, heading, walkSpeedOf(enemy), now)
 	checkStuck(enemy, now)
 end
 

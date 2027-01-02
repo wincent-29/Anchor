@@ -9,6 +9,7 @@ local Guard = require(ReplicatedStorage.Shared.Utils.Guard)
 local EquippedTool = require(ReplicatedStorage.GameShared.EquippedTool)
 local ActionServer = require(script.Parent.Parent.ActionServer)
 local CharacterCheck = require(script.Parent.Parent.World.CharacterCheck)
+local BlacksmithService = require(script.Parent.BlacksmithService)
 local FoodService = require(script.Parent.FoodService)
 local GameSessionService = require(script.Parent.GameSessionService)
 local GoldService = require(script.Parent.GoldService)
@@ -106,6 +107,17 @@ local HANDLERS: { [string]: Handler } = {
 			return false, "Invalid"
 		end
 		return GoldService:Give(player, request)
+	end,
+	-- value = { Blacksmith: Model, Slot: number }.
+	UpgradeTool = function(player, request)
+		if
+			type(request) ~= "table"
+			or typeof(request.Blacksmith) ~= "Instance"
+			or not Guard.isIntegerInRange(request.Slot, 1, EquippedTool.slotCount(player))
+		then
+			return false, "Invalid"
+		end
+		return BlacksmithService:Upgrade(player, request)
 	end,
 }
 

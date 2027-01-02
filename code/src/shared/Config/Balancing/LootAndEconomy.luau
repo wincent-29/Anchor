@@ -158,4 +158,8 @@ return {
 		},
 	},
 	MerchantResetInterval = 300, -- dtk antar stok merchant penuh lagi
+
+	-- ===== Blacksmith =====
+	-- Biaya Gold untuk menaikkan tier tool: [1] = T1 -> T2, [2] = T2 -> T3, [3] = T3 -> T4.
+	ToolUpgradeGold = { [1] = 100, [2] = 175, [3] = 300 },
 }

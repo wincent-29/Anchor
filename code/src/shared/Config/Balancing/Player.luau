@@ -1,6 +1,5 @@
 --!strict
--- DAYA TAHAN PEMAIN: tumbang, revive, respawn, makan, lari, dan isi tas. HP pemain = bawaan Roblox (100).
--- Kecepatan jalan biasa = StarterPlayer.CharacterWalkSpeed (16).
+-- DAYA TAHAN PEMAIN: tumbang, revive, respawn, makan, jalan & lari, dan isi tas. HP pemain = bawaan Roblox (100).
 
 return {
 	-- ===== Tumbang & mati =====
@@ -20,8 +19,9 @@ return {
 		NaturalRegen = false, -- true = HP pulih sendiri seperti bawaan Roblox
 	},
 
-	-- ===== Lari =====
-	SprintMultiplier = 1.625, -- pengali kecepatan jalan (16 -> 26 studs/dtk)
+	-- ===== Jalan & lari =====
+	WalkSpeed = 16, -- kecepatan jalan biasa (studs/dtk)
+	SprintMultiplier = 1.625, -- pengali kecepatan jalan saat lari (16 -> 26 studs/dtk)
 
 	-- ===== Tas =====
 	Bag = {

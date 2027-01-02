@@ -32,6 +32,18 @@ return {
 		NoTreasure = "Your crew has no treasure yet.",
 		ShipAway = "Bring your ship close or carry it here.",
 	},
+	Blacksmith = {
+		Title = "BLACKSMITH",
+		Gold = "Gold: %d",
+		Upgrade = "Upgrade (%d Gold)",
+		MaxTier = "MAX TIER",
+		Close = "Close",
+		Empty = "No weapons in your hotbar.",
+		Damage = "Damage: %d -> %d",
+		DamageMax = "Damage: %d (Max)",
+		Dig = "Dig Power: %d -> %d",
+		DigMax = "Dig Power: %d (Max)",
+	},
 	Fort = {
 		Built = "%s is ready! Level %d",
 		GateBroken = "%s was destroyed!",
@@ -262,6 +274,7 @@ return {
 		TreasureSold = "%s sold %d treasures! +%d Gold for everyone",
 		GoodBought = "+%d %s (-%d Gold)",
 		GoldReceived = "%s gave you %d Gold",
+		ToolUpgraded = "Upgraded to %s! (-%d Gold)",
 	},
 
 	-- Kode Error dari server. Kode yang tidak terdaftar (mis. Cooldown) tidak ditampilkan.
@@ -296,5 +309,7 @@ return {
 		Busy = "Finish what you're doing first.",
 		NoAmmo = "You're out of bullets.",
 		NoWood = "You need Wood to repair that.",
+		MaxTier = "That weapon is already at max tier.",
+		CannotUpgrade = "That item cannot be upgraded.",
 	} :: { [string]: string },
 }

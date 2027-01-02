@@ -7,7 +7,9 @@
 --   WalkSpeed.setFactor(humanoid, "Carry", 0.7)   pengali; nil = hapus
 --   WalkSpeed.setFixed(humanoid, 4)               kecepatan paksa (tumbang), mengabaikan pengali; nil = hapus
 
-local StarterPlayer = game:GetService("StarterPlayer")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config)
 
 type Record = { Base: number, Factors: { [string]: number }, Fixed: number? }
 
@@ -18,7 +20,7 @@ local records: { [Humanoid]: Record } = {}
 local function recordOf(humanoid: Humanoid): Record
 	local record = records[humanoid]
 	if not record then
-		record = { Base = StarterPlayer.CharacterWalkSpeed, Factors = {}, Fixed = nil }
+		record = { Base = Config.Movement.WalkSpeed, Factors = {}, Fixed = nil }
 		records[humanoid] = record
 		humanoid.Destroying:Once(function()
 			records[humanoid] = nil

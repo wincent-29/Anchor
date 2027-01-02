@@ -51,6 +51,7 @@ export type State = {
 	Id: string,
 	Move: MoveTypes.Move,
 	Time: number, -- detik di dalam klip
+	Speed: number, -- pengali kecepatan klip (AttackSpeed untuk serangan biasa, 1 untuk skill)
 	Serial: number,
 	Scale: number,
 	Tier: number,
@@ -194,6 +195,15 @@ local function clipTime(move: MoveTypes.Move, elapsed: number, scale: number): n
 	return if elapsed > cut then elapsed + skip else elapsed
 end
 
+local function attackSpeedOf(setName: string, isSkill: boolean): number
+	if isSkill then
+		return 1
+	end
+	local globalSpeed = Config.Combat.AttackSpeed or 1
+	local perWeapon = Config.Combat.AttackSpeedByWeapon[setName] or 1
+	return math.max(globalSpeed * perWeapon, 0.1)
+end
+
 -- Keadaan sekarang; nil bila tidak ada gerak yang berjalan. Dipakai damage & efek.
 function MoveSimulation.read(root: BasePart): State?
 	local id = (get(root, "MoveId") or "") :: string
@@ -206,14 +216,17 @@ function MoveSimulation.read(root: BasePart): State?
 	if not set or not move then
 		return nil
 	end
+	local isSkill = table.find(set.Combo, id) == nil
+	local speedScale = attackSpeedOf(setName, isSkill)
 	local holding = get(root, "MoveHolding") == true
 	local scale = number(root, "MoveScale")
-	local elapsed = time() - number(root, "MoveStartAt") - number(root, "MoveExtra")
+	local elapsed = (time() - number(root, "MoveStartAt") - number(root, "MoveExtra")) * speedScale
 	return {
 		Set = setName,
 		Id = id,
 		Move = move,
 		Time = if holding and move.Hold then math.min(elapsed, move.Hold.At) else clipTime(move, elapsed, scale),
+		Speed = speedScale,
 		Serial = number(root, "MoveSerial"),
 		Scale = scale,
 		Tier = number(root, "MoveTier"),
@@ -221,7 +234,7 @@ function MoveSimulation.read(root: BasePart): State?
 		Direction = get(root, "MoveDirection") :: Vector3,
 		Aim = get(root, "MoveAim") :: Vector3,
 		Holding = holding,
-		IsSkill = table.find(set.Combo, id) == nil,
+		IsSkill = isSkill,
 	}
 end
 
@@ -239,7 +252,7 @@ function MoveSimulation.animationOf(asset: string): Animation
 	return animation
 end
 
-local function playClip(humanoid: Humanoid, move: MoveTypes.Move, position: number, frozen: boolean)
+local function playClip(humanoid: Humanoid, move: MoveTypes.Move, position: number, frozen: boolean, speedScale: number)
 	local animator = humanoid:FindFirstChildOfClass("Animator")
 	if not animator or move.Animation == "" then
 		return
@@ -253,8 +266,8 @@ local function playClip(humanoid: Humanoid, move: MoveTypes.Move, position: numb
 	elseif math.abs(track.TimePosition - position) > CLIP_DRIFT then
 		track.TimePosition = position
 	end
-	local speed = if frozen then 0 else 1
-	if track.Speed ~= speed then
+	local speed = if frozen then 0 else speedScale
+	if math.abs(track.Speed - speed) > SPEED_STEP then
 		track:AdjustSpeed(speed)
 	end
 end
@@ -582,7 +595,8 @@ local function step(player: Player, dt: number)
 				index = index % #set.Combo + 1
 				nextId = set.Combo[index]
 				put(root, "MoveCombo", index)
-				put(root, "MoveComboUntil", now + set.Moves[nextId :: string].Length + set.ComboReset)
+				local comboSpeed = attackSpeedOf(setName, false)
+				put(root, "MoveComboUntil", now + set.Moves[nextId :: string].Length / comboSpeed + set.ComboReset)
 			end
 		end
 	end
@@ -651,13 +665,13 @@ local function step(player: Player, dt: number)
 		facing = BodyTurn.toward(root, Flat.unit(aimOf(player, root, context), direction), dt)
 	end
 	BodyTurn.face(player, humanoid, root, facing)
-	playClip(humanoid, move, at, state.Holding)
+	playClip(humanoid, move, at, state.Holding, state.Speed)
 
 	-- Perpindahan.
 	local speed: number? = nil
 	for _, motion in move.Motion do
 		if at >= motion.From and at < motion.To and not state.Holding then
-			local ahead = math.min(at + dt, motion.To)
+			local ahead = math.min(at + dt * state.Speed, motion.To)
 			local halted = get(root, "MoveHalt") == true
 			speed = if halted then 0 else motion.Distance * (progress(motion, ahead) - progress(motion, at)) / dt
 			if motion.Rise then

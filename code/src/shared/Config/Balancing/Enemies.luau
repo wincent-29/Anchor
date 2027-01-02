@@ -56,6 +56,15 @@ return {
 	-- Pengali HP musuh per layer. Layer tanpa angka memakai layer di bawahnya.
 	LayerHealth = { [2] = 1, [3] = 1.3, [4] = 1.6 },
 
+	-- Pengali stat musuh darat per mode permainan.
+	-- Health = HP maksimum | Damage = pukulan melee & tembakan | AttackSpeed = kecepatan serang (>1 lebih cepat) | ChaseSpeed = kecepatan jalan/mengejar
+	ModeScaling = {
+		Easy = { Health = 1, Damage = 1, AttackSpeed = 1, ChaseSpeed = 1 },
+		Medium = { Health = 1.2, Damage = 1.15, AttackSpeed = 1.1, ChaseSpeed = 1.05 },
+		Hard = { Health = 1.45, Damage = 1.35, AttackSpeed = 1.2, ChaseSpeed = 1.1 },
+		Extreme = { Health = 1.75, Damage = 1.6, AttackSpeed = 1.35, ChaseSpeed = 1.15 },
+	},
+
 	BrokenAim = 0.8, -- bidikan batal (tersentak, sasaran terhalang): jeda sebelum membidik lagi
 
 	-- ===== Mengejar & muncul lagi =====

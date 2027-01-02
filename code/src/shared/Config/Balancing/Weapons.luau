@@ -22,9 +22,9 @@ return {
 		-- Radius = studs per tier senjata, dari titik kapak jatuh; lingkaran efeknya ikut angka ini.
 		-- Knockback = studs terpental untuk musuh { d1, d2, d3 }, sama untuk semua faksi; d4 tidak bergeming.
 		Skill = {
-			Damage = { 13, 18, 23, 29 },
-			Cooldown = 12,
-			Radius = { 7.5, 9, 11, 14 },
+			Damage = { 27, 36, 46, 60 },
+			Cooldown = 8,
+			Radius = { 6, 7.5, 9, 11 },
 			AreaDamage = 0.5,
 			Knockback = { 9, 7, 5 },
 		},
@@ -71,10 +71,6 @@ return {
 	Shovel = { DigPower = { 1, 2, 3, 5 }, Cooldown = 0.6 },
 
 	-- ===== Berlaku untuk semua senjata =====
-	-- Pengali kecepatan serangan biasa (1 = normal sesuai klip, > 1 = lebih cepat, < 1 = lebih lambat).
-	-- AttackSpeedByWeapon (opsional): pengali tambahan per nama senjata (mis. Cutlass = 1.1).
-	AttackSpeed = 1,
-	AttackSpeedByWeapon = {} :: { [string]: number },
 	-- Kecepatan jalan selama menyerang (1 = tidak melambat, 0 = berhenti).
 	AttackWalkScale = 0.24, -- senjata jarak dekat
 	AttackBackScale = 1, -- pengali tambahan khusus arah mundur (user 2026-12-29)

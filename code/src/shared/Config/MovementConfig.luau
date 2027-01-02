@@ -1,12 +1,11 @@
 --!strict
 -- Jalan & sprint pemain di Main Game (Lobby punya LobbyConfig.Sprint sendiri). Pelaksana: GameShared/SprintSimulation.
 -- PC: tahan Shift kiri. Gamepad: L3 (nyala/mati). HP: tombol "Run" (nyala/mati).
--- Kecepatan jalan & pengali lari diatur di Balancing/Player.
+-- Kecepatan jalan biasa = StarterPlayer.CharacterWalkSpeed (16).
 
 local Player = require(script.Parent.Balancing.Player)
 
 return {
-	WalkSpeed = Player.WalkSpeed,
 	Sprint = {
 		Multiplier = Player.SprintMultiplier,
 		RampTime = 0.2, -- dtk dari jalan ke lari penuh & sebaliknya

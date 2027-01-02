@@ -24,7 +24,7 @@ local IMAGES: { [string]: string } = {
 	BoardingAxe = asset("134407584863611"),
 	BoardingPike = asset("100721608785147"),
 	CaptainsGreatsword = asset("78662056030399"),
-	DualDagger = asset("100514554844472"),
+	DualDagger = asset("76448829654575"),
 	-- Peran kru AI (AICrewConfig.Roles)
 	Deckhand = asset("86216989212304"),
 	Boarder = asset("72060097193872"),
@@ -50,7 +50,7 @@ local AURAS: { [string]: string } = {
 	BoardingAxe = asset("77953165177366"),
 	BoardingPike = asset("132842791983391"),
 	CaptainsGreatsword = asset("101640964676460"),
-	DualDagger = asset("74192832939738"),
+	DualDagger = asset("90484872169377"),
 }
 
 local Icons = {}

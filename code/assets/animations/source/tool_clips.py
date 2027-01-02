@@ -185,6 +185,7 @@ def make(job):
 if __name__ == '__main__':   # python tool_clips.py [Tool | Klip ...]: tiap klip dikerjakan terpisah, sejajar
     from multiprocessing import Pool
     jobs = [(t, n) for t in IDLE for n in ('Walk', 'Sprint') + (() if t == 'Bare' else ('Air',) if t in ('Cutlass', 'BoardingAxe', 'BoardingPike') else ('Air', 'AimWalk') if t == 'Flintlock' else ('Idle',)) + (*(n for n in NAMES if n.startswith(t)), *(('StrafeLeft', *CARRIED_SIDLE) if t in TWIST else ()), *(('Aim',) if t == 'Blunderbuss' else SIDLE if t == 'DualDagger' else ()))]; want = sys.argv[1:]
+    jobs = [(t, n) for t, n in jobs if t != 'DualDagger']   # klipnya dibuat dual_dagger_moves.py; ToolStride (langkah kaki bersama) sudah jadi
     jobs = [(t, n) for t, n in jobs if not want or t in want or n in want or t + n in want]
     first = [j for j in jobs if j[1] == 'Idle']; later = [j for j in jobs if j not in first]
     with Pool(min(8, len(jobs))) as pool: pool.map(make, first, 1); pool.map(make, later, 1)   # jalan & serangan memakai hasil Idle

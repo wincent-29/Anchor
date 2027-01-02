@@ -1,7 +1,5 @@
 {
  "ToolStride": 127474154769989,
- "DualDaggerCrosscutVault_v7": 108087944154647,
- "DualDaggerPounce_v7": 133289409030269,
  "BlunderbussIdle": 90004530061176,
  "BlunderbussWalk": 134268917207132,
  "BlunderbussAir": 122880929602611,
@@ -25,11 +23,6 @@
  "BoardingPikeIdle": 85785864025514,
  "BoardingPikeWalk": 71330526388019,
  "BoardingPikeAir": 71907658653399,
- "DualDaggerIdle": 135564630895919,
- "DualDaggerWalk": 82530174830909,
- "DualDaggerAir": 102080362949124,
- "DualDaggerSlashR_v7": 108094281584333,
- "DualDaggerSlashL_v7": 72285038702757,
  "ToolStrafeRight": 77883383264035,
  "ToolStrafeLeft": 90840978944536,
  "ToolDiagRight": 94703860130293,
@@ -45,7 +38,6 @@
  "BoardingPikeSprint": 107397225350429,
  "BlunderbussSprint": 103077190914516,
  "CaptainsGreatswordSprint": 98985572870435,
- "DualDaggerSprint": 137751074292052,
  "BareWalk": 129548198604244,
  "BareSprint": 76843006281371,
  "CutlassIdle": 129819576826070,
@@ -67,5 +59,14 @@
  "BoardingPikeThrust1": 116625928471057,
  "BoardingPikeSweep": 81964736746716,
  "BoardingPikeThrust2": 88615086342323,
- "BoardingPikeCharge": 72335901473148
+ "BoardingPikeCharge": 72335901473148,
+ "DualDaggerIdle": 75581005848629,
+ "DualDaggerWalk": 73519867419621,
+ "DualDaggerSprint": 137394749044766,
+ "DualDaggerAir": 81228449866917,
+ "DualDaggerSlash1": 71742890522312,
+ "DualDaggerSlash2": 96851561621524,
+ "DualDaggerSlash3": 96319909613123,
+ "DualDaggerCrosscutVault_v8": 75269052794066,
+ "DualDaggerPounce_v8": 126719043701122
 }

@@ -42,7 +42,8 @@ export type SpawnOptions = {
 	Hunt: boolean?,
 	NoReward: boolean?,
 	Prey: Instance?,
-	HealthScale: number?, -- pengali HP jenisnya (miniboss misi)
+	HealthScale: number?, -- pengali HP jenisnya (miniboss misi / Final Siege)
+	DamageScale: number?, -- pengali damage serangan (Final Siege)
 	DisplayName: string?,
 }
 export type DeathInfo = { Model: Model, EnemyId: string, SpotId: string?, Island: Model, Position: Vector3 }
@@ -150,7 +151,14 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model, opti
 	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
 
 	local layout = island:FindFirstChild("Layout")
-	local shot = Config.EnemyShots.Weapons[enemyId]
+	local damageScale = if options and options.DamageScale then options.DamageScale else 1
+	local baseShot = Config.EnemyShots.Weapons[enemyId]
+	local shot = baseShot
+	if baseShot and damageScale ~= 1 then
+		local scaled = table.clone(baseShot)
+		scaled.Damage = math.max(1, math.round(baseShot.Damage * damageScale))
+		shot = scaled
+	end
 	local enemy: LandBrain.Enemy = {
 		Id = enemyId,
 		Definition = definition,
@@ -162,6 +170,7 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model, opti
 		Route = if layout then Route.new() else nil,
 		SightHeight = (layout and layout:GetAttribute("SightHeight") or math.huge) :: number,
 		Siege = island:GetAttribute("Kind") == "Fortress",
+		DamageScale = damageScale,
 		Hunt = options ~= nil and options.Hunt == true,
 		Prey = if options then options.Prey else nil,
 		Home = point,

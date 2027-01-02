@@ -63,7 +63,8 @@ export type Ship = {
 	Target: BasePart?, -- Hull yang dilawan; dipilih pemanggil sebelum think()
 	Hunted: boolean, -- kapal musuh yang sedang diburu armada kru (kru AI boleh menembak lebih dulu)
 	Test: boolean, -- kapal alat uji: boleh di layer mana pun, tidak muncul lagi
-	Wave: boolean, -- kapal Aggressive Wave (dikelola AggressiveWaveService)
+	Wave: boolean, -- kapal Aggressive Wave / Final Siege
+	DamageScale: number, -- pengali damage peluru (mis. 0.8 bila Final Beacon menyala)
 	TargetFortress: boolean,
 	Retreating: boolean,
 	Home: Vector3,
@@ -181,6 +182,7 @@ function ShipBrain.new(
 		Hunted = false,
 		Test = false,
 		Wave = false,
+		DamageScale = 1,
 		TargetFortress = false,
 		Retreating = false,
 		Home = flat(hull.Position),
@@ -600,7 +602,8 @@ local function aimAndFire(context: Context, ship: Ship, target: BasePart, now: n
 	local angle = random:NextNumber(0, 2 * math.pi)
 	local scatter = definition.Spread * math.sqrt(random:NextNumber())
 	local aim = goal + velocity * flightTime + Vector3.new(math.cos(angle) * scatter, 0, math.sin(angle) * scatter)
-	context.Fire(origin, Ballistics.solve(origin, aim), definition.Damage)
+	local damage = math.max(1, math.round(definition.Damage * ship.DamageScale))
+	context.Fire(origin, Ballistics.solve(origin, aim), damage)
 	if ship.Shot < #muzzles then
 		ship.ReloadAt = now + (definition.SalvoInterval or 0)
 	else
@@ -808,18 +811,19 @@ function ShipBrain.think(ship: Ship, context: Context, now: number)
 		and not ship.Retreating
 		and (ship.TargetFortress or HexGrid.layerAt(goal.X, goal.Z, HexRadius) >= minLayerOf(ship))
 
+	local relentless = ship.Wave and ship.TargetFortress
 	if ship.Chasing then
-		if not targetAllowed or distance > definition.LoseRange then
+		if not targetAllowed or (not relentless and distance > definition.LoseRange) then
 			ship.Chasing = false
 			ship.Waypoint = nil
 		end
-	elseif targetAllowed and distance <= definition.DetectRange then
+	elseif targetAllowed and (relentless or distance <= definition.DetectRange) then
 		beginChase(ship, context, goal, now)
 	end
 
 	-- Di luar batas layer (terdorong): pulang ke titik asal.
 	local layer = HexGrid.layerAt(position.X, position.Z, HexRadius)
-	local outside = layer < minLayerOf(ship) or layer > context.MaxLayer
+	local outside = not relentless and (layer < minLayerOf(ship) or layer > context.MaxLayer)
 
 	local desired: Vector3
 	local speed: number

@@ -98,6 +98,23 @@ return {
 			Retreated = "The raiders sail away.",
 		} :: { [string]: string },
 	},
+	FinalSiege = {
+		Warning = "FINAL SIEGE INCOMING! DEFEND THE FORTRESS!",
+		WarningWeakened = "FINAL SIEGE INCOMING (WEAKENED)! DEFEND THE FORTRESS!",
+		Active = "FINAL SIEGE  Wave %d/%d  —  Ships: %d  |  Land: %d",
+		Intermission = "WAVE %d/%d CLEARED! NEXT WAVE APPROACHING...",
+		Victory = "FINAL SIEGE DEFEATED! VICTORY!",
+		Defeat = "THE FORTRESS HAS FALLEN!",
+		Events = {
+			FinalBeaconLit = "The Final Beacon is lit! The Fog armada has been weakened.",
+			Warning = "The Fog closes in on the Fortress... prepare for the Final Siege!",
+			WaveStart = "Wave %d/%d — %s!",
+			Landfall = "Skeleton and Drowned forces are storming the Fortress beaches!",
+			WaveCleared = "Wave %d/%d cleared! Patch the walls and reload!",
+			Victory = "The Fog armada is shattered! Your crew has survived the Final Siege!",
+			Defeat = "The Fortress has crumbled under the Fog.",
+		} :: { [string]: string },
+	},
 	Life = {
 		DownedTitle = "YOU'RE DOWN!",
 		DownedTimer = "%d seconds left",

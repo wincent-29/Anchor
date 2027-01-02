@@ -1,6 +1,6 @@
 # Session Brief — Tour Guide untuk Agen Berikutnya
 
-> **Ditulis ulang:** 2027-01-01. Dimuat di setiap sesi, jadi **maksimal ±6 KB**. Detail sistem & jebakan: [[System_Notes]] (cari, jangan baca utuh). Modul siap pakai: [[Code_Map]]. Riwayat: [[Changelog]].
+> **Ditulis ulang:** 2027-01-02. Dimuat di setiap sesi, jadi **maksimal ±6 KB**. Detail sistem & jebakan: [[System_Notes]] (cari, jangan baca utuh). Modul siap pakai: [[Code_Map]]. Riwayat: [[Changelog]].
 
 ## 1. Game Ini Apa
 Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar dengan satu kapal menaklukkan lautan hexagonal berlapis sambil mempertahankan Fortress sampai **Final Siege**. Arsitektur **2-Place**: **Lobby** (16 pemain) → **Main Game** (private server per kru). Indeks GDD: [[00_Start_Here]].
@@ -28,7 +28,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 - **Minimap zoom dekat otomatis di pulau** (2026-12-31) terpasang, menunggu penilaian user. Angka: `GameHudConfig.Minimap.Land`.
 - **Membuang tool:** seret keluar dari Hotbar (`Ui/DragOut`); tool bawaan tidak bisa dibuang. HP belum dites.
 - **UI Main Game rev 2 & Sea Chart layar penuh terpasang, menunggu penilaian user:** kertas bertepi terbakar & kayu tua tanpa emas, ikon tool = render 3D ber-aura tier. Cubit layar HP belum dites.
-- **Main Game jalan (greybox):** kapal & ombak, peta hex, kabut, Beacon, resource, Treasure, Merchant & Gold, combat, Aggressive Wave, HP, revive, bangunan & gerbang Fortress, Crew AI tahap 1, panel DEV. **Belum ada:** Final Siege & boss, kembali ke Lobby, Blacksmith, Shipwright, event laut.
+- **Main Game jalan (greybox):** kapal & ombak, peta hex, kabut, Beacon, resource, Treasure, Merchant & Gold, combat, Aggressive Wave, **Final Siege wave (armada Skeleton & Drowned + pasukan darat, 2027-01-02, tanpa Final Boss; `F2` → `FORTRESS` → `Start Final Siege`; menunggu penilaian user)**, HP, revive, bangunan & gerbang Fortress, Crew AI tahap 1, panel DEV. **Belum ada:** Final Boss, voting `Summon Siege`, kembali ke Lobby, Blacksmith, Shipwright, event laut.
 - **Tenda Blacksmith & Shipwright** (low poly, disetujui user) terpasang di pojok miring Fortress, menunggu penilaian user di Play; NPC & panelnya belum ada. [[System_Notes]] "Tenda Blacksmith".
 - **Lobby jalan:** dunia 3D, dermaga, Play Menu + teleport, HUD, Shop 3D. **Belum ada:** NPC, leaderboard (`LB-17`), Training Dummy (`LB-18`), teleport `LB-19`, pembelian.
 - **Perlu Save Place oleh user:** Lobby (kamera saat melompat, lentera haluan kapal awal, pantai & celah bukit timur, UI baru, meriam baru) dan Main Game (UI baru, busur silang Skeleton, model Cutlass, Flintlock, & Boarding Axe, meriam baru + part `Bore`, tenda Fortress, kapal Wavebreaker, Tradewind, Sovereign, kapal ke-5, 6, & 7 beserta 9 set-nya (versi direndahkan), lentera haluan kapal awal, 9 kapal musuh d2–d4 baru, 6 set Tingkat I & II + bola meriam & Livery-nya, 3 tingkat Bridging + bola meriam & VFX, set Lantern Maiden & Ember Bull di ketujuh kapal + Livery & bola meriamnya).
@@ -63,7 +63,7 @@ Game Roblox multiplayer *survival-adventure* bajak laut: satu kru berlayar denga
 - **Menguji:** pakai panel DEV (Remote `DevAction`); **`Full Resource`, `God Mode`, & `No Cooldown` menyala sejak awal** (user 2026-12-30, `DevConfig.OnByDefault`), matikan dulu saat menguji damage ke pemain, cooldown, atau biaya; mencoba banyak tool: nyalakan `Unlimited Slots`, jangan menulis skrip sementara. Tes 2 pemain: [[System_Notes]] 5.
 
 ## 5. Jebakan Paling Sering
-- Studio sedang Play: user mungkin sedang bermain. Minta izin sebelum menghentikannya. Rojo hanya menyinkronkan saat mode Edit.
+- Studio sedang Play: user mungkin sedang bermain. Langsung aja hentikan mode play dari user. Rojo hanya menyinkronkan saat mode Edit.
 - Pindahkan karakter dari **Server**, bukan Client (Server Authority). Lepas `SeatWeld` dulu bila sedang duduk.
 - Semua tombol aksi benda = `E` (user, 2026-12-23), jangan beri tombol sendiri; `PromptFocusController` memilih yang terdekat ([[System_Notes]] "Tombol aksi").
 - Dunia 3D gelap saat dipotret = jendela Studio diminimalkan, bukan bug.

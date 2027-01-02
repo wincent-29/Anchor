@@ -64,6 +64,7 @@ export type Enemy = {
 	Route: Route.Route?, -- hanya di medan bertingkat (Fortress, pulau ber-layout)
 	SightHeight: number, -- beda tinggi terjauh untuk melihat sasaran baru (bangunan berlantai banyak)
 	Siege: boolean, -- di Fortress: menyerbu tanpa pulang & menjebol gerbang
+	DamageScale: number, -- pengali damage pukulan (mis. 0.8 bila Final Beacon menyala)
 	Hunt: boolean, -- mengejar siapa pun di pulau ini tanpa DetectRange & tanpa pulang (bala bantuan quest)
 	Prey: Instance?, -- Candidate.Key yang diincar lebih dulu (benda misi) sampai ada yang menyerangnya
 	AlertUntil: number, -- baru diserang: mengejar walau di luar DetectRange (tetap dibatasi LeashRange)
@@ -449,7 +450,7 @@ function LandBrain.think(enemy: Enemy, squad: Squad.Squad, now: number)
 		elseif now - attackStart >= enemy.Windup then
 			local strike = findStrike(enemy, target, heading, definition.AttackRange + LandSpawn.AttackReachBonus)
 			if strike then
-				strike.Damage(definition.Damage, enemy.Model)
+				strike.Damage(math.max(1, math.round(definition.Damage * enemy.DamageScale)), enemy.Model)
 			end
 			setAttacking(enemy, false)
 			enemy.NextAttack = squad:Finished(mind, definition.AttackCooldown, now)

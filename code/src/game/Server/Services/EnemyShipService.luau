@@ -324,15 +324,28 @@ function EnemyShipService:IsOpenSea(point: Vector3): boolean
 	return seaPointFree(point, 1)
 end
 
+-- Laut bebas daratan & kapal lain, tanpa membatasi layer terbuka (dipakai Final Siege di sekitar Fortress).
+function EnemyShipService:IsSeaClear(point: Vector3, shipId: string?): boolean
+	local definition = shipId and EnemiesConfig.Ships[shipId]
+	local clearance = ShipSpawn.LandClearance + (definition and definition.ExtraClearance or 0)
+	return not ShipBrain.onLand(getRects(), point, clearance) and roomyAt(point, shipId)
+end
+
 -- Kapal wave menghadap `lookAt`. Tidak pernah muncul lagi setelah mati.
 function EnemyShipService:SpawnRaider(
 	shipId: string,
 	position: Vector3,
 	lookAt: Vector3,
-	maxHealth: number
+	maxHealth: number,
+	damageScale: number?
 ): ShipBrain.Ship
 	local away = position - lookAt
-	return spawnShip(position, math.atan2(away.X, away.Z), { Wave = true, ShipId = shipId, MaxHealth = maxHealth })
+	local ship =
+		spawnShip(position, math.atan2(away.X, away.Z), { Wave = true, ShipId = shipId, MaxHealth = maxHealth })
+	if damageScale then
+		ship.DamageScale = damageScale
+	end
+	return ship
 end
 
 -- ===== Kapal quest pulau =====

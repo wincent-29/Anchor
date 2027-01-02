@@ -33,6 +33,12 @@ type Crack = { Disc: BasePart, Label: TextLabel }
 
 local FortressService = {}
 
+local destroyedEvent = Instance.new("BindableEvent")
+FortressService.Destroyed = destroyedEvent.Event -- saat HP menyentuh 0 selama Final Siege
+
+local canDestroy = false
+local destroyed = false
+
 local centers: { Vector3 } = {}
 for index, section in Sections do
 	centers[index] = section.Center
@@ -110,10 +116,23 @@ end
 
 -- Kerusakan awal sesi: Fortress ditemukan terbengkalai. Dipakai juga oleh DevService.
 function FortressService:ResetToStart()
+	destroyed = false
 	for index, section in Sections do
 		parts:setLevel(index, section.StartLevel)
 	end
 	refresh()
+end
+
+-- Hanya Final Siege yang boleh menurunkan HP Fortress sampai 0.
+function FortressService:SetCanDestroy(allowed: boolean)
+	canDestroy = allowed
+	if not allowed then
+		destroyed = false
+	end
+end
+
+function FortressService:GetHealth(): number
+	return parts:health()
 end
 
 function FortressService:Start()
@@ -126,10 +145,15 @@ function FortressService:Start()
 	CombatService:Register(fortress, {
 		Team = "Crew",
 		Damage = function(amount, hit)
-			local spare = parts:health() - parts:maxHealth() * FortressConfig.RaidHealthFloor
+			local floor = if canDestroy then 0 else parts:maxHealth() * FortressConfig.RaidHealthFloor
+			local spare = parts:health() - floor
 			if spare > 0 then
 				parts:hit(top:PointToObjectSpace(hit.Position), math.min(amount, spare))
 				refresh()
+				if canDestroy and not destroyed and parts:health() <= 0 then
+					destroyed = true
+					destroyedEvent:Fire()
+				end
 			end
 			return false
 		end,
@@ -144,6 +168,9 @@ end
 
 -- Alat uji (DevService): `ratio` 0..1 dari HP maksimum, rata di semua bagian.
 function FortressService:SetHealthRatio(ratio: number)
+	if ratio > 0 then
+		destroyed = false
+	end
 	parts:reset(1 - ratio)
 	refresh()
 end

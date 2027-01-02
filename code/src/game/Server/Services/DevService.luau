@@ -34,6 +34,7 @@ local EnemyGalleryService = require(script.Parent.EnemyGalleryService)
 local EnemyShipGalleryService = require(script.Parent.EnemyShipGalleryService)
 local EnemyService = require(script.Parent.EnemyService)
 local EnemyShipService = require(script.Parent.EnemyShipService)
+local FinalSiegeService = require(script.Parent.FinalSiegeService)
 local FleetService = require(script.Parent.FleetService)
 local FortBuildService = require(script.Parent.FortBuildService)
 local FortGateService = require(script.Parent.FortGateService)
@@ -674,6 +675,23 @@ local HANDLERS: { [string]: ActionServer.Handler } = {
 	ResetWave = function()
 		AggressiveWaveService:Reset()
 		return true, nil
+	end,
+	StartFinalSiege = function(_, forceWeakened)
+		local weakened: boolean? = if type(forceWeakened) == "boolean" then forceWeakened else nil
+		return FinalSiegeService:StartSiege(weakened), "SiegeRunning"
+	end,
+	NextSiegeWave = function()
+		return FinalSiegeService:NextWave(), "SiegeInactive"
+	end,
+	ResetFinalSiege = function()
+		FinalSiegeService:Reset()
+		return true, nil
+	end,
+	SiegeTimer = function(_, seconds)
+		if not Guard.isNumberInRange(seconds, 1, 3600) then
+			return false, "Invalid"
+		end
+		return FinalSiegeService:SetTimer(seconds), "SiegeRunning"
 	end,
 	FortressHealth = function(_, ratio)
 		if not Guard.isNumberInRange(ratio, 0, 1) then

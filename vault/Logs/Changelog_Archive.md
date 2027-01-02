@@ -4,6 +4,13 @@ Entri lama dari [[Changelog]], dipindah utuh tanpa diringkas. **Jangan dibaca se
 
 ---
 
+## 2027-01-01 — Mulut Tangga Dek Bawah Menyatu & Kamera Halus
+- **Tipe:** kode + Config + model (diubah: `HoldController`, `ShipsConfig` (`LowerDeckCamera`, `LowerDeckMood`), `generators/LowerDeckShips.luau`, `source/lowerdeck_{ship_luau,hold_check}.py`).
+- **Permintaan user:** lantai hitam mirip baseplate di mulut tangga dihilangkan, kamera tidak bergerak sendiri saat turun.
+- **Isi:** pelat `HoldGloom` diganti kaca `HoldGlass` (laut tembus pandang tidak digambar di belakang `Glass`), jadi ruang bawah langsung terlihat dari dek. Kamera & cahaya beralih menurut kedalaman kepala di tangga, tanpa lompatan. Tundukan kamera pemain tidak lagi berubah permanen.
+- **Teruji di Play (PC, 1 pemain):** turun & naik di ketiga kapal dengan gerak kamera direkam per frame (Ship 5 juga dari samping, Sovereign dari depan), kaca di grafis level 1, 7, & 21, 0 error skrip.
+- **Belum:** penilaian user, HP sungguhan, sudut pandang orang pertama, saat kapal berlayar.
+
 ## 2027-01-01 — Kapal Ke-5 (3 Tiang), Dek Bawah Sepanjang Lambung, & Lentera Haluan Kapal Awal
 - **Tipe:** aset + kode + Config (baru: `Ship5Kit`, `Ship5Set_*`, `StarterLanternKit`, `source/{lowerdeck_hold,lowerdeck_hold_plan,lowerdeck_hold_check,lowerdeck_hold_preview,starter_lantern,ship5_export}.py`, `generators/StarterLantern.luau`; diubah: `LowerDeck{Ships,Sets}.luau`, `ShipsConfig`, `PlayerShip`, `ShipHolds`, `HoldController`, `CrewAi/Deck`, `CannonController`, panel DEV).
 - **Permintaan user:** modelkan kapal ke-5; dek bawah memakai seluruh lambung di semua kapal berdek bawah; remang berpenerangan lentera; dekor secukupnya; lentera di ujung haluan kapal awal.

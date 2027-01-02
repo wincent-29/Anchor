@@ -5,6 +5,13 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 
 ---
 
+## 2027-01-02 — Final Siege Wave (Armada Skeleton & Drowned + Pasukan Darat)
+- **Tipe:** kode + Config (baru: `Balancing/FinalSiege`, `FinalSiegeConfig`, `FinalSiegeService`; diubah: `Config/init`, `FortressService`, `ShipBrain`, `EnemyShipService`, `LandBrain`, `EnemyService`, `WaveController`, `Text`, `DevService`, `DevPanelController`).
+- **Permintaan user:** Final Boss nanti dulu; untuk sekarang buat gelombang Final Siege saja berisi armada kapal Skeleton & Drowned serta musuh darat.
+- **Isi:** Global Timer otomatis dari `ModesConfig`, 3 gelombang bertahap per mode (`Easy`–`Extreme`) berisi kapal Skeleton & Drowned (Sloop → Brigantine → Galleon → Man-O'-War) + pendaratan musuh darat Skeleton & Drowned (melee, ranged, hingga miniboss `BoneWarden` & `TideWarden`) di pantai Fortress. Beacon Final Island melemahkan HP & damage armada + darat (×0,8). HP Fortress bisa turun ke 0 (kalah) hanya selama Final Siege; menumpas semua gelombang = menang. HUD peringatan, bar HP Fortress, highlight musuh siege (`SiegeEnemy`), dan tombol uji di panel DEV (`FORTRESS` → `Final Siege`).
+- **Teruji:** `stylua` & `selene` 0 error / 0 warning.
+- **Belum:** Final Boss, voting `Summon Siege` untuk pemain, uji Play di Studio, penilaian user, kembali ke Lobby & skor akhir sesi.
+
 ## 2027-01-01 — Set Tingkat III: Lantern Maiden & Ember Bull (Komponen, VFX, Aura, & Livery)
 - **Tipe:** aset + kode + Config (baru: `ShipAuraController`, `ShipAuraConfig`, `source/ship_sets_emblem.py`, `ShipSet_`/`Livery_`/`LowerDeckSet_`/`Ship5-7Set_` `{lantern,bull}`; diubah: `ship_sets_*.py`, `ship_livery*.py`, generator `ShipSet`, `ShipLivery`, `LowerDeckSets`, `CannonVfxConfig`, `CannonballController`, `ShipPartsConfig`).
 - **Permintaan user:** modelkan kedua set sekaligus; karena Tingkat III, efeknya harus keren.
@@ -38,10 +45,3 @@ Sumber kebenaran riwayat perubahan aktual pada **desain** dan **`code/src/`**.
 - **Dibuang / diperbaiki saat menilai sendiri:** kabin silau, lentera kamar kapten yang menutupi kamera, tangga kedua terlalu curam, ornamen haluan yang melayang, irisan kolisi setebal 0.
 - **Teruji di Play (PC, 1 pemain):** semua ruangan & tangga dijalani di kedua kapal, keliling balkon, 4 Deckhand berkeliling ke semua tingkat (kapal ke-7), berlayar 53 kn, menambal, tangga tali, & menembak (kapal ke-7), 9 set di kedua kapal tanpa `[ShipParts]`, 0 error skrip.
 - **Belum:** penilaian user, nama & harga, batas pemain / kru AI, berlayar & menembak di kapal ke-6, HP, 2+ pemain.
-
-## 2027-01-01 — Mulut Tangga Dek Bawah Menyatu & Kamera Halus
-- **Tipe:** kode + Config + model (diubah: `HoldController`, `ShipsConfig` (`LowerDeckCamera`, `LowerDeckMood`), `generators/LowerDeckShips.luau`, `source/lowerdeck_{ship_luau,hold_check}.py`).
-- **Permintaan user:** lantai hitam mirip baseplate di mulut tangga dihilangkan, kamera tidak bergerak sendiri saat turun.
-- **Isi:** pelat `HoldGloom` diganti kaca `HoldGlass` (laut tembus pandang tidak digambar di belakang `Glass`), jadi ruang bawah langsung terlihat dari dek. Kamera & cahaya beralih menurut kedalaman kepala di tangga, tanpa lompatan. Tundukan kamera pemain tidak lagi berubah permanen.
-- **Teruji di Play (PC, 1 pemain):** turun & naik di ketiga kapal dengan gerak kamera direkam per frame (Ship 5 juga dari samping, Sovereign dari depan), kaca di grafis level 1, 7, & 21, 0 error skrip.
-- **Belum:** penilaian user, HP sungguhan, sudut pandang orang pertama, saat kapal berlayar.

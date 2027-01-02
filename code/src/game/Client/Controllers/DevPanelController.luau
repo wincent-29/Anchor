@@ -57,6 +57,8 @@ local TEXT = {
 		GuardsFull = "Every guard post is taken. Press Clear Test Guards.",
 		WaveRunning = "A wave is already running. Press Reset Wave first.",
 		WaveNotSafe = "Safe time is already over.",
+		SiegeRunning = "Final Siege is already active or finished. Press Reset Siege first.",
+		SiegeInactive = "Final Siege is not currently running.",
 		Invalid = "Invalid value.",
 		NoAccess = "This account is not allowed to use developer tools.",
 		NotPlayerShip = "Pick a player hull in this slot first.",
@@ -842,6 +844,10 @@ local function buildFortress()
 	row({ command("Repair Gates", "FortGates"), command("Fort HP 10%", "FortressHealth", 0.1) })
 	row({ command("Add Test Guards", "TestGuards", true), command("Clear Test Guards", "TestGuards", false) })
 	row({ command("Down All Guards", "DownGuards"), command("Reset to Abandoned", "FortAbandoned") })
+	subheader("Final Siege (Skeleton + Drowned)")
+	row({ command("Start Final Siege", "StartFinalSiege"), command("Start Weakened", "StartFinalSiege", true) })
+	row({ command("Next Siege Wave", "NextSiegeWave"), command("Reset Siege", "ResetFinalSiege") })
+	row({ command("Siege Timer 10s", "SiegeTimer", 10) })
 end
 
 local function buildCrewAi()

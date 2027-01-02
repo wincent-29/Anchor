@@ -27,6 +27,7 @@ return Freeze.deep({
 	Enemies = require(script.EnemiesConfig),
 	EnemyAnimations = require(script.EnemyAnimationsConfig),
 	EnemyShots = require(script.EnemyShotsConfig),
+	FinalSiege = require(script.FinalSiegeConfig),
 	Floodgates = require(script.FloodgatesConfig),
 	FortBuilds = require(script.FortBuildsConfig),
 	FortGates = require(script.FortGatesConfig),

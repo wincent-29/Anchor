@@ -306,7 +306,9 @@ local function stepShip(entry: ShipEntry, dt: number)
 	local prevAuto = hull:GetAttribute("PrevAuto") == true
 	local auto = helmUserId == 0 and control ~= nil and control:GetAttribute("AutoOn") == true
 	if auto and control then
-		local prefix = if time() >= ((control:GetAttribute("AutoAt") or 0) :: number) then "Auto" else "AutoPrev"
+		local prefix = if Workspace:GetServerTimeNow() >= (control:GetAttribute("AutoAt") or 0) :: number
+			then "Auto"
+			else "AutoPrev"
 		local goalYaw = (control:GetAttribute(`{prefix}Yaw`) or currentYaw) :: number
 		local goalSpeed = (control:GetAttribute(`{prefix}Speed`) or 0) :: number
 		targetSpeed = math.clamp(goalSpeed, 0, stats.MaxSpeed)

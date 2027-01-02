@@ -3,6 +3,7 @@
 -- Bila model final ada (ServerStorage.Assets["Island_<Id>"], dirakit generators/Island.luau), balok jadi kolisi tak terlihat.
 -- Hasilnya Folder "Layout" di Model pulau: dibaca World/Surface (pijakan) dan membuat musuh memakai jalur Enemies/Route.
 
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -258,6 +259,9 @@ function IslandLayout.build(island: Model, prefabId: string, named: boolean?)
 		if model then
 			if PlansConfig.Core.Hidden[block.Name] then
 				PlanCore.hide(part)
+				if PlansConfig.CameraWalls[block.Name] and part.CanCollide then
+					CollectionService:AddTag(part, "CameraWall")
+				end
 			else
 				local cliff = if isCliff(block, prefabId) then PlansConfig.Core.Cliff else nil
 				PlanCore.addCore(part, block.Shape == "Ramp", PlansConfig.Core, cores, cliff)

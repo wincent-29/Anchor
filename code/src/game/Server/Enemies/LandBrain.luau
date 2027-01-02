@@ -17,6 +17,7 @@ local Flat = require(ReplicatedStorage.Shared.Utils.Flat)
 
 local Squad = require(script.Parent.Parent.Squad)
 local Facing = require(script.Parent.Parent.Squad.Facing)
+local Sight = require(script.Parent.Parent.World.Sight)
 local Barriers = require(script.Parent.Barriers)
 local Knock = require(script.Parent.Knock)
 local Route = require(script.Parent.Route)
@@ -351,6 +352,10 @@ local function holdPlace(enemy: Enemy, target: Candidate, inReach: boolean, now:
 	-- Yang mengitari tetap di lantainya sendiri walau sasaran di atas tebing; penyerang & penutup naik mendekat.
 	local level = state == "Circle" or math.abs(point.Y - position.Y) <= LandSpawn.AttackHeight
 	if state ~= "Recover" and not (near and level) then
+		return false
+	end
+	-- Di pulau ber-layout / bangunan: bila terhalang dinding (mis. kabin kapal), jangan jalan lurus menabrak dinding — ikuti Route.
+	if enemy.Route and state ~= "Recover" and not Sight.clear(position, point) then
 		return false
 	end
 	if state == "Attack" and not goal and not inReach then

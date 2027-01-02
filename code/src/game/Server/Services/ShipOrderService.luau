@@ -290,6 +290,7 @@ local function unstick(hull: BasePart, now: number): boolean
 	if now - since >= SailConfig.StuckSeconds then
 		stuckSince = nil
 		pushes += 1
+		lastYaw, lastSpeed = math.huge, math.huge
 		ShipService:PushOff()
 		if pushes > SailConfig.MaxPushes or (order == "Sail" and not plot()) then
 			stop("Stuck")

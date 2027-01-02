@@ -126,8 +126,9 @@ return {
 	},
 	ContainerRespawnSeconds = 180, -- container kosong terisi lagi setelah ini
 	DropLifetime = 150, -- isi yang dijatuhkan musuh menghilang setelah ini
-	-- Isi stok kapal saat sesi baru dimulai. Stok menjadi 0 bila kapal tenggelam.
-	ShipStartingStock = { Wood = 10, Food = 5 },
+	-- Isi stok kapal saat sesi baru dimulai (dikali ShipStartingStockScale per mode). Stok menjadi 0 bila kapal tenggelam.
+	ShipStartingStock = { Wood = 30, Cannonball = 25, Food = 15 },
+	ShipStartingStockScale = { Easy = 1, Medium = 1.25, Hard = 1.5, Extreme = 1.75 },
 
 	-- ===== Gold =====
 	StartingGold = 0, -- Gold tiap pemain saat masuk sesi

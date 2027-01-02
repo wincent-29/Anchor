@@ -9,6 +9,7 @@ local Surface = require(script.Parent.Parent.World.Surface)
 local Deck = require(script.Parent.Deck)
 
 local Move = Config.AICrew.Move
+local LandSpawn = Config.Enemies.LandSpawn
 
 export type Place = { Ground: BasePart? } -- Ground kosong = di dek kapal
 
@@ -27,10 +28,20 @@ function Places.top(ground: BasePart): number
 	return ground.Position.Y + ground.Size.Y / 2
 end
 
+-- Pulau ber-layout: dermaga / batu tepi air menjorok melewati Ground (sama seperti LandBrain.coastOf).
+local function coastOf(ground: BasePart): number
+	local parent = ground.Parent
+	if parent and parent:FindFirstChild("Layout") and parent:GetAttribute("Kind") ~= "Fortress" then
+		return LandSpawn.CoastMargin
+	end
+	return 0
+end
+
 local function isOver(ground: BasePart, position: Vector3): boolean
 	local point = ground.CFrame:PointToObjectSpace(position)
-	return math.abs(point.X) <= ground.Size.X / 2
-		and math.abs(point.Z) <= ground.Size.Z / 2
+	local coast = coastOf(ground)
+	return math.abs(point.X) <= ground.Size.X / 2 + coast
+		and math.abs(point.Z) <= ground.Size.Z / 2 + coast
 		and position.Y >= Places.top(ground) - Move.FallBelow
 end
 
@@ -63,8 +74,9 @@ end
 -- Pijakan di daratan `ground` yang paling dekat dengan `point`, dikurangi EdgeMargin. Di Fortress: lantai teras itu.
 function Places.clamp(ground: BasePart, point: Vector3): Vector3
 	local localPoint = ground.CFrame:PointToObjectSpace(point)
-	local halfX = math.max(ground.Size.X / 2 - Move.EdgeMargin, 0)
-	local halfZ = math.max(ground.Size.Z / 2 - Move.EdgeMargin, 0)
+	local margin = Move.EdgeMargin - coastOf(ground)
+	local halfX = math.max(ground.Size.X / 2 - margin, 0)
+	local halfZ = math.max(ground.Size.Z / 2 - margin, 0)
 	local world = ground.CFrame:PointToWorldSpace(
 		Vector3.new(math.clamp(localPoint.X, -halfX, halfX), 0, math.clamp(localPoint.Z, -halfZ, halfZ))
 	)

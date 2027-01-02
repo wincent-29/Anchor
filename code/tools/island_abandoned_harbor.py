@@ -59,7 +59,8 @@ def ship():
     def floor(name, y, t0, t1, th, cut=None, label=None):   # lantai mengikuti lebar lambung, potongan per ruas t
         C = sorted({t0, t1} | {t for t in T if t0 < t < t1} | ({cut[2] / SH.L + .5, cut[3] / SH.L + .5} if cut else set()))
         for i, (p, q) in enumerate(zip(C, C[1:])):
-            m = max(half(p, y / S - SEA / S), half(q, y / S - SEA / S)) - .6; m = max(m, 1.);   # sampai ke bawah dinding: tanpa celah di tepi lambung
+            hp, hq = half(p, y / S - SEA / S), half(q, y / S - SEA / S)
+            m = ((hp + hq) / 2 if p < .25 else max(hp, hq)) - .6; m = max(m, 1.);   # sampai ke bawah dinding: tanpa celah di tepi lambung, haluan tidak menjorok keluar
             a0, a1 = A(p, y / S - SEA / S) if p < .03 else A(p), A(q, y / S - SEA / S) if q > .97 else A(q); ca, w = (a0 + a1) / 2, abs(a1 - a0) + .1
             if cut and cut[2] - .01 <= SH.z((p + q) / 2) <= cut[3] + .01:
                 e = cut[1] * S
@@ -85,7 +86,7 @@ def ship():
     for t in (.10, .90): B.box('HullWall', A(t), 0, 1.4, 2 * half(t, 5.), dk - .9, fl - 1, 'Hull')
     hw = half(tq, SH.D + 1) - .8; dw = RM.DOOR[0] * S / 2
     for g in (-1, 1): B.box('ShipWall', A(tq), g * (hw + dw) / 2, 1.2, hw - dw, qd - .9, dk, 'Hull')
-    B.box('ShipWall', A(tq), 0, 1.2, 2 * dw, qd - .9, dk + RM.DOOR[1] * S, 'Hull')
+    # Ambang pintu kabin tidak diberi kolisi terpisah (atap ShipDeck sudah menutup di qd - 0.9), supaya Tide Warden (tinggi 8 stud) tidak nyangkut di pintu.
     z0, z1 = RM.HSTAIR; z0 -= .9; B.ramp((z0 + z1) / 2 * S, 0, 8.4, (z1 - z0) * S, fl, dk, '+a', 'ShipStair')
     z0, z1 = RM.QSTAIR; z0 -= .9   # baji setinggi tengah anak tangga
     for g in (-1, 1): q_ = ((z0 + z1) / 2 * S, g * RM.STAIR_X * S); B.ramp(*q_, 7.8, (z1 - z0) * S, dk, qd, '+a', 'ShipStair'); B.rails(*q_, 5.5 * S, (z1 - z0) * S, dk, qd, '+a', 3.9)

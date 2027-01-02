@@ -167,7 +167,9 @@ function EnemyService:Spawn(enemyId: string, cframe: CFrame, island: Model, opti
 		Humanoid = humanoid,
 		Ground = ground,
 		Top = ground.Position.Y + ground.Size.Y / 2,
-		Route = if layout then Route.new() else nil,
+		Route = if layout
+			then Route.new(math.max(definition.BodySize.X, definition.BodySize.Z) * 0.55, definition.Height)
+			else nil,
 		SightHeight = (layout and layout:GetAttribute("SightHeight") or math.huge) :: number,
 		Siege = island:GetAttribute("Kind") == "Fortress",
 		DamageScale = damageScale,

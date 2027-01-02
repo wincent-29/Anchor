@@ -106,8 +106,24 @@ function EnemyController:Start()
 	track(ALLY_TAG, disablePrediction)
 	track(GUARD_TAG, disablePrediction)
 	Net.event("GameNotify").OnClientEvent:Connect(function(data)
-		if type(data) == "table" and data.Type == "EnemyDefeated" then
+		if type(data) ~= "table" then
+			return
+		end
+		if data.Type == "EnemyDefeated" then
 			Feed.push(Text.Enemy.Gold:format(data.Name, data.Gold), GAIN_COLOR)
+		elseif data.Type == "WreckageSalvaged" and type(data.Items) == "table" then
+			local parts = {}
+			for _, resource in Config.Resources.Order do
+				local amount = data.Items[resource]
+				if type(amount) == "number" and amount > 0 then
+					local item = (Config.Resources.Items :: any)[resource]
+					local label = if item then item.DisplayName else resource
+					table.insert(parts, `+{amount} {label}`)
+				end
+			end
+			if #parts > 0 then
+				Feed.push(Text.Enemy.WreckageSalvaged:format(table.concat(parts, ", ")), GAIN_COLOR)
+			end
 		end
 	end)
 end

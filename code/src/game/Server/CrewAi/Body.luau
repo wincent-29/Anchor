@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Flat = require(ReplicatedStorage.Shared.Utils.Flat)
 local EnemyFactory = require(script.Parent.Parent.Enemies.EnemyFactory)
+local Sight = require(script.Parent.Parent.World.Sight)
 local Deck = require(script.Parent.Deck)
 local Places = require(script.Parent.Places)
 
@@ -20,10 +21,18 @@ local CrewConfig = Config.AICrew
 local Move = CrewConfig.Move
 local Transit = CrewConfig.Transit
 local BodyConfig = CrewConfig.Body
+local NudgeDistance = Config.Enemies.Siege.NudgeDistance
 
 local TAG = "CrewAi"
 local HALF_HEIGHT = BodyConfig.Size.Y / 2
 local GOAL_CHANGE = 2 -- tujuan bergeser lebih dari ini = cari jalur lagi
+local NUDGES = {
+	Vector3.zero,
+	Vector3.new(1, 0, 0),
+	Vector3.new(-1, 0, 0),
+	Vector3.new(0, 0, 1),
+	Vector3.new(0, 0, -1),
+}
 
 export type Mode = "Ship" | "Land" | "Transit"
 export type Body = {
@@ -337,11 +346,19 @@ local function requestPath(body: Body, goal: Vector3, now: number)
 	body.PathTime = now
 	task.spawn(function()
 		local path = PathfindingService:CreatePath({ AgentRadius = 1.5, AgentHeight = 5, AgentCanJump = true })
-		local ok = pcall(function()
-			path:ComputeAsync(body.Root.Position, goal)
-		end)
+		local from = body.Root.Position
+		local found = false
+		for _, nudge in NUDGES do
+			local ok = pcall(function()
+				path:ComputeAsync(from, goal + nudge * NudgeDistance)
+			end)
+			found = ok and path.Status == Enum.PathStatus.Success
+			if found then
+				break
+			end
+		end
 		body.PathBusy = false
-		if body.Goal ~= goal or not ok or path.Status ~= Enum.PathStatus.Success then
+		if body.Goal ~= goal or not found then
 			return -- tujuan sudah berganti, atau tidak ada jalur: tetap jalan lurus
 		end
 		local points: { Vector3 } = {}
@@ -380,7 +397,8 @@ function Body.walkLand(body: Body, point: Vector3, stopDistance: number, speed: 
 		body.Path = {}
 	end
 	local current = goal :: Vector3
-	if #body.Path == 0 and (not sameLevel or flat(current - position).Magnitude > Move.DirectDistance) then
+	local blocked = not Sight.clear(position, current)
+	if #body.Path == 0 and (not sameLevel or blocked or flat(current - position).Magnitude > Move.DirectDistance) then
 		requestPath(body, current, now)
 	end
 	while body.Path[1] and Flat.reached(body.Path[1], position, Move.WaypointReach, Move.LevelHeight) do

@@ -51,6 +51,10 @@ function Departure.step(self: Departure, hull: BasePart, now: number): Step
 	if moved >= self.Distance or now - self.Since >= DepartureConfig.TimeoutSeconds then
 		return "Done"
 	elseif not self.Backward then
+		if hull:GetAttribute("Grounded") == true then
+			self.Backward = true
+			return "Push"
+		end
 		return "Forward"
 	end
 	return if ((hull:GetAttribute("PushTime") or 0) :: number) > 0 then "Wait" else "Push"

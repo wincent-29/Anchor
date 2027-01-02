@@ -47,6 +47,7 @@ return {
 	},
 
 	ShipStartingStock = LootAndEconomy.ShipStartingStock,
+	ShipStartingStockScale = LootAndEconomy.ShipStartingStockScale,
 	ShipStorageDistance = 12, -- panel barrel kapal & Fort tertutup di luar jarak ini (studs)
 	StoragePromptDistance = 6, -- jarak tombol membukanya
 	-- Posisi barrel greybox relatif Part "Hull" (dipakai bila model kapal belum punya Part "StorageBarrel").

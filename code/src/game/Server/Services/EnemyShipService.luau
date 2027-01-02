@@ -14,6 +14,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Net = require(ReplicatedStorage.Shared.Net)
 local HexGrid = require(ReplicatedStorage.GameShared.HexGrid)
 local Flat = require(ReplicatedStorage.Shared.Utils.Flat)
 local Safe = require(ReplicatedStorage.Shared.Utils.Safe)
@@ -26,12 +27,13 @@ local ShipHullDamage = require(script.Parent.Parent.World.ShipHullDamage)
 local ShipPhysics = require(script.Parent.Parent.World.ShipPhysics)
 local ShipSink = require(script.Parent.Parent.World.ShipSink)
 local ShipPlanner = require(script.Parent.Parent.World.ShipPlanner)
+local LootRoller = require(script.Parent.Parent.World.LootRoller)
 local CannonballService = require(script.Parent.CannonballService)
 local CombatService = require(script.Parent.CombatService)
-local ContainerService = require(script.Parent.ContainerService)
 local EnemyRewardService = require(script.Parent.EnemyRewardService)
 local GameSessionService = require(script.Parent.GameSessionService)
 local ShipService = require(script.Parent.ShipService)
+local StorageService = require(script.Parent.StorageService)
 local WorldService = require(script.Parent.WorldService)
 
 local EnemiesConfig = Config.Enemies
@@ -121,19 +123,36 @@ local function fire(origin: Vector3, velocity: Vector3, damage: number)
 	CannonballService:Fire({ Origin = origin, Velocity = velocity, Damage = damage, Team = "Enemy" })
 end
 
-local function sink(ship: ShipBrain.Ship, gen: number)
+local function salvageWreckage()
+	local loot = Config.Resources.Loot.Wreckage
+	if not loot then
+		return
+	end
+	local crewScale = CrewScaling.resources(GameSessionService:GetCrewSize(), Config.CrewScaling)
+	local rolled = LootRoller.roll(random, loot, 1, crewScale)
+	local storage = StorageService:GetEndpoint()
+	local gained: { [string]: number } = {}
+	for _, resource in Config.Resources.Order do
+		local amount = rolled[resource] or 0
+		if amount > 0 then
+			local moved = math.min(amount, storage.room(resource))
+			if moved > 0 then
+				storage.change(resource, moved)
+				gained[resource] = moved
+			end
+		end
+	end
+	if next(gained) ~= nil then
+		Net.event("GameNotify"):FireAllClients({ Type = "WreckageSalvaged", Items = gained })
+	end
+end
+
+local function sink(ship: ShipBrain.Ship)
 	local model = ship.Model
-	local position = ship.Hull.Position
 	sinking[model] = true
 	model:RemoveTag(EnemyFactory.ShipTag)
 	ShipSink.play(ship, function()
 		sinking[model] = nil
-		if gen == generation then
-			if ShipSpawn.WreckageLinger > 0 then
-				task.wait(ShipSpawn.WreckageLinger)
-			end
-			ContainerService:Spawn("Wreckage", CFrame.new(position.X, WorldConfig.SeaLevel, position.Z), 1, true)
-		end
 	end)
 end
 
@@ -146,10 +165,11 @@ local function die(ship: ShipBrain.Ship, attacker: Player?, byCrewAi: boolean?)
 	ships[ship.Model] = nil
 	ship.Model:SetAttribute("Health", 0)
 	EnemyRewardService:Defeated(ship.Definition.DisplayName, ship.Definition.Gold, attacker, byCrewAi)
+	salvageWreckage()
 	if not ship.Test and not ship.Wave and not ship.Station then
 		table.insert(pending, { At = os.clock() + ShipSpawn.RespawnSeconds, Home = ship.Home, ShipId = ship.Id })
 	end
-	sink(ship, generation)
+	sink(ship)
 	local station = ship.Station
 	if station then
 		Safe.call("EnemyShipSunk", station.OnSunk)

@@ -86,6 +86,7 @@ return {
 	},
 	Enemy = {
 		Gold = "%s defeated! +%d Gold each",
+		WreckageSalvaged = "Salvaged to Ship Storage: %s",
 	},
 	Wave = {
 		Incoming = "RAIDERS INCOMING!",

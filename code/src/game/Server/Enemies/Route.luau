@@ -11,7 +11,7 @@ local Flat = require(ReplicatedStorage.Shared.Utils.Flat)
 
 local Siege = Config.Enemies.Siege
 
-export type Route = { Points: { Vector3 }, Goal: Vector3?, Time: number, Busy: boolean }
+export type Route = { Points: { Vector3 }, Goal: Vector3?, Time: number, Busy: boolean, Radius: number, Height: number }
 
 local NUDGES = {
 	Vector3.zero,
@@ -26,8 +26,15 @@ local Route = {}
 -- Label PathfindingModifier untuk gerbang yang tertutup.
 Route.ClosedLabel = "ClosedGate"
 
-function Route.new(): Route
-	return { Points = {}, Goal = nil, Time = 0, Busy = false }
+function Route.new(radius: number?, height: number?): Route
+	return {
+		Points = {},
+		Goal = nil,
+		Time = 0,
+		Busy = false,
+		Radius = math.max(radius or Siege.AgentRadius, Siege.AgentRadius),
+		Height = math.max(height or Siege.AgentHeight, Siege.AgentHeight),
+	}
 end
 
 -- Cari ulang jalur secepatnya (mis. karena macet).
@@ -41,8 +48,8 @@ local function request(route: Route, from: Vector3, goal: Vector3, now: number)
 	route.Goal = goal
 	task.spawn(function()
 		local path: Path = PathfindingService:CreatePath({
-			AgentRadius = Siege.AgentRadius,
-			AgentHeight = Siege.AgentHeight,
+			AgentRadius = route.Radius,
+			AgentHeight = route.Height,
 			AgentCanJump = false,
 			Costs = { [Route.ClosedLabel] = Config.FortGates.ClosedPathCost },
 		})

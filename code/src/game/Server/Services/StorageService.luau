@@ -30,7 +30,21 @@ local function slotCount(): number
 	return ShipService:GetStats().StorageSlots
 end
 
-local stock = CrewStock.new("ShipStorage", slotCount, ResourcesConfig.ShipStartingStock :: any)
+local stock = CrewStock.new("ShipStorage", slotCount)
+
+local function fillStartingStock()
+	local mode = GameSessionService:GetMode() or "Easy"
+	local scale = (ResourcesConfig.ShipStartingStockScale :: { [string]: number })[mode] or 1
+	for _, resource in ResourcesConfig.Order do
+		local base = (ResourcesConfig.ShipStartingStock :: { [string]: number })[resource] or 0
+		if base > 0 then
+			local amount = math.min(math.round(base * scale), stock:room(resource))
+			if amount > 0 then
+				stock:change(resource, amount)
+			end
+		end
+	end
+end
 
 local function setupBarrels(ship: Model)
 	local hull = ship.PrimaryPart :: BasePart
@@ -102,6 +116,7 @@ end
 function StorageService:Start()
 	local ship = ShipService:WaitForShip()
 	setupBarrels(ship)
+	fillStartingStock()
 	stock:publish()
 	ShipService.Replaced:Connect(function()
 		setupBarrels(ShipService:WaitForShip())

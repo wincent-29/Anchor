@@ -570,7 +570,7 @@ function ShipService:SetAutopilot(yaw: number, speed: number)
 	if not control or not hull then
 		return
 	end
-	local now = time()
+	local now = Workspace:GetServerTimeNow()
 	local previousYaw, previousSpeed: number
 	if control:GetAttribute("AutoOn") == true then
 		local prefix = if now >= ((control:GetAttribute("AutoAt") or 0) :: number) then "Auto" else "AutoPrev"

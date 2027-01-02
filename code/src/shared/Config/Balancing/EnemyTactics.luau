@@ -7,10 +7,10 @@ return {
 	-- Per mode: musuh yang boleh menyerang satu sasaran bersamaan, dan pengali cooldown pukulan masing-masing.
 	-- Penyerang tidak menunggu satu sama lain.
 	Modes = {
-		Easy = { Attackers = 3, Cooldown = 1.35, Shooters = 2, Lead = 0 },
-		Medium = { Attackers = 3, Cooldown = 1.15, Shooters = 3, Lead = 0.3 },
-		Hard = { Attackers = 4, Cooldown = 1, Shooters = 3, Lead = 0.55 },
-		Extreme = { Attackers = 4, Cooldown = 0.85, Shooters = 4, Lead = 0.75 },
+		Easy = { Attackers = 3, Cooldown = 1.15, Shooters = 2, Lead = 0 },
+		Medium = { Attackers = 3, Cooldown = 1.0, Shooters = 3, Lead = 0.3 },
+		Hard = { Attackers = 4, Cooldown = 0.9, Shooters = 3, Lead = 0.55 },
+		Extreme = { Attackers = 4, Cooldown = 0.8, Shooters = 4, Lead = 0.75 },
 	},
 
 	CooldownJitter = 0.3, -- tiap cooldown acak sebesar ini (0.3 = 70%..130%), supaya tidak pernah seirama

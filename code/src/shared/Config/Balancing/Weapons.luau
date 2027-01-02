@@ -9,13 +9,13 @@
 
 return {
 	Cutlass = {
-		Damage = { 8, 11, 14, 18 },
+		Damage = { 13, 17, 21, 25 },
 		Range = 6,
 		NpcCooldown = 0.42,
 		Skill = { Damage = { 24, 32, 41, 53 }, Cooldown = 8 }, -- Slash Dash; ke tiap musuh, sekali per dash
 	},
 	BoardingAxe = {
-		Damage = { 9, 12, 15, 20 },
+		Damage = { 15, 19, 23, 27 },
 		Range = 6,
 		NpcCooldown = 0.55,
 		-- Cleave Down: satu sasaran utama kena penuh, musuh lain di dalam Radius kena AreaDamage (bagian dari Damage).
@@ -30,16 +30,16 @@ return {
 		},
 	},
 	BoardingPike = {
-		Damage = { 9, 12, 15, 20 },
+		Damage = { 14, 17, 22, 26 },
 		Range = 8.5,
 		NpcCooldown = 0.85,
-		Skill = { Damage = { 21, 28, 36, 46 }, Cooldown = 10 }, -- Charge Forth
+		Skill = { Damage = { 23, 32, 40, 50 }, Cooldown = 10 }, -- Charge Forth
 	},
 	DualDagger = {
-		Damage = { 8, 11, 14, 18 },
+		Damage = { 11, 14, 18, 21 },
 		Range = 5,
 		NpcCooldown = 0.37,
-		Skill = { Damage = { 18, 24, 31, 40 }, Cooldown = 9 }, -- Crosscut Vault: Pounce penuh; tebas silang setengahnya
+		Skill = { Damage = { 21, 26, 32, 41 }, Cooldown = 9 }, -- Crosscut Vault: Pounce penuh; tebas silang setengahnya
 	},
 	CaptainsGreatsword = {
 		Damage = { 10, 13, 17, 22 },
@@ -50,7 +50,7 @@ return {
 
 	-- Senjata api. AmmoPerShot = peluru sekali tembak | PickupAmmo = peluru bonus saat pertama diambil.
 	Flintlock = {
-		Damage = { 8, 9, 10, 12 },
+		Damage = { 14, 16, 18, 20 },
 		Range = 90,
 		NpcCooldown = 1.1,
 		AmmoPerShot = 1,
@@ -59,7 +59,7 @@ return {
 		Skill = { Damage = { 24, 27, 30, 36 }, Cooldown = 10, BounceDamage = 0.6 },
 	},
 	Blunderbuss = {
-		Damage = { 10, 13, 17, 22 },
+		Damage = { 17, 21, 30, 40 },
 		Range = 25,
 		NpcCooldown = 1.4,
 		AmmoPerShot = 2,

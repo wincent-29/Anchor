@@ -28,6 +28,11 @@ function CrewStock.new(name: string, slots: Slots, starting: { [string]: number 
 	for _, resource in ResourcesConfig.Order do
 		amounts[resource] = if starting then starting[resource] or 0 else 0
 	end
+	for _, child in ReplicatedStorage:GetChildren() do
+		if child.Name == name then
+			child:Destroy()
+		end
+	end
 	local replicated = Instance.new("Configuration")
 	replicated.Name = name
 	local self = setmetatable({ _amounts = amounts, _slots = slots, _replicated = replicated } :: Fields, CrewStock)

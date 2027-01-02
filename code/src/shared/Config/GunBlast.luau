@@ -26,9 +26,10 @@ local FIRE_COLOR = ColorSequence.new({
 	ColorSequenceKeypoint.new(1, EMBER),
 })
 
--- Lapisan semburan di moncong, searah bidikan. `power` membesarkan motif yang sama untuk jurus.
-function GunBlast.layers(power: number, spread: number, counts: { [string]: number })
-	return {
+-- Lapisan semburan di moncong, searah bidikan. `power` membesarkan motif yang sama untuk jurus. Lapisan yang jumlahnya tidak
+-- ditulis di `counts` dilewati. `smokeLife` = umur asap (dtk), kosong = 0,6-1,3.
+function GunBlast.layers(power: number, spread: number, counts: { [string]: number }, smokeLife: NumberRange?)
+	local layers: { { Count: number?, Props: { [string]: any } } } = {
 		-- Inti: kilat pendek yang bentuknya tetap terlihat.
 		{
 			Count = counts.Core,
@@ -70,7 +71,7 @@ function GunBlast.layers(power: number, spread: number, counts: { [string]: numb
 				Color = ColorSequence.new(SMOKE_WARM, SMOKE_COLD),
 				Size = GunBlast.keys({ { 0, 0.7 * power }, { 0.25, 2.4 * power }, { 1, 4.2 * power } }),
 				Transparency = GunBlast.keys({ { 0, 0.45 }, { 0.3, 0.58 }, { 1, 1 } }),
-				Lifetime = NumberRange.new(0.6, 1.3),
+				Lifetime = smokeLife or NumberRange.new(0.6, 1.3),
 				Speed = NumberRange.new(9 * power, 34 * power),
 				SpreadAngle = Vector2.new(spread * 0.8, spread * 0.8),
 				Rotation = NumberRange.new(0, 360),
@@ -97,6 +98,56 @@ function GunBlast.layers(power: number, spread: number, counts: { [string]: numb
 				Drag = 1,
 				LightEmission = 0.6,
 				LightInfluence = 0,
+			},
+		},
+	}
+	local used = {}
+	for _, layer in layers do
+		if layer.Count then
+			table.insert(used, layer)
+		end
+	end
+	return used
+end
+
+-- Butir yang menyebar (Client/Vfx/Pellets). `rings` = susunan dari tengah ke tepi kerucut.
+function GunBlast.pellets(rings: { { Count: number, Radius: number } }, size: number)
+	return {
+		Rings = rings,
+		Jitter = 0.08,
+		Speed = 100, -- studs/dtk
+		SpeedJitter = 0.12,
+		Size = size, -- studs
+		Color = Color3.fromRGB(255, 184, 92),
+		Trail = { Life = 0.11, Transparency = 0.15, Color = ColorSequence.new(PALE, ORANGE) },
+		Light = { Level = 1, Strength = 0.8 },
+		Impact = {
+			Sparks = 4,
+			Spark = {
+				Texture = SPARK,
+				Color = ColorSequence.new(PALE, ORANGE),
+				Size = GunBlast.keys({ { 0, 0.42 }, { 1, 0 } }),
+				Squash = NumberSequence.new(1.5),
+				Orientation = Enum.ParticleOrientation.VelocityParallel,
+				Lifetime = NumberRange.new(0.14, 0.28),
+				Speed = NumberRange.new(8, 18),
+				SpreadAngle = Vector2.new(50, 50),
+				Acceleration = Vector3.new(0, -50, 0),
+				Drag = 4,
+				LightEmission = 0.5,
+				LightInfluence = 0,
+			},
+			Dust = 2,
+			DustProps = {
+				Texture = SMOKE,
+				Size = GunBlast.keys({ { 0, 0.4 }, { 1, 1.7 } }),
+				Transparency = GunBlast.keys({ { 0, 0.5 }, { 1, 1 } }),
+				Lifetime = NumberRange.new(0.3, 0.55),
+				Speed = NumberRange.new(2, 5),
+				SpreadAngle = Vector2.new(35, 35),
+				Rotation = NumberRange.new(0, 360),
+				Drag = 4,
+				LightInfluence = 1,
 			},
 		},
 	}

@@ -1,12 +1,14 @@
 --!strict
 -- Blunderbuss (ranged, Tier dasar 1). Tembakan kerucut: makin jauh makin lebar & makin lemah. Tipe: Config/Moves/init.
--- Waktu = BEAT di assets/animations/stage/clips/LongGun/Blunderbuss*_v6.py. Damage tembakan biasa: ToolsConfig (Ranged.Damage).
+-- Waktu = kunci SHOOT & KICK di assets/animations/source/blunderbuss_moves.py. Damage tembakan biasa: ToolsConfig (Ranged.Damage).
 -- Mastery (Tier 4) = 2 stack Powder Kick. Semua angka usulan *(AI)*.
 
 local Weapons = require(script.Parent.Parent.Balancing.Weapons)
 local GunBlast = require(script.Parent.Parent.GunBlast)
 
-local kickLayers = GunBlast.layers(1.55, 28, { Core = 2, Flame = 18, Smoke = 20, Pellets = 24 })
+local SMOKE_LIFE = NumberRange.new(0.35, 0.6) -- asap cepat pergi supaya musuh terlihat lagi
+
+local kickLayers = GunBlast.layers(1.55, 28, { Core = 2, Flame = 18, Smoke = 16 }, SMOKE_LIFE)
 -- Khusus jurus: bara yang jatuh paling lama hilang.
 table.insert(
 	kickLayers,
@@ -29,11 +31,12 @@ table.insert(
 
 return {
 	FreeWeapon = true,
-	Idle = "rbxassetid://70916327731681",
-	Walk = "rbxassetid://70956832420196",
-	Sprint = "rbxassetid://88665139442853",
-	Air = "rbxassetid://91825756664476",
-	Aim = "rbxassetid://130757897940524", -- lengan saja: selama membidik (tombol Aim)
+	Idle = "rbxassetid://90004530061176",
+	Walk = "rbxassetid://134268917207132",
+	Sprint = "rbxassetid://103077190914516",
+	Air = "rbxassetid://122880929602611",
+	Aim = "rbxassetid://71204377498447", -- membidik sambil berdiri: seluruh badan, bahu kiri maju
+	AimWalk = "rbxassetid://122785181053614", -- membidik saat terangkat (melompat): hanya badan atas
 	Combo = { "Shoot" },
 	ComboReset = 1,
 
@@ -49,13 +52,15 @@ return {
 	Moves = {
 		-- Kaki terkunci selama menembak & hentakan, lalu boleh melangkah lagi sambil mengisi ulang.
 		Shoot = {
-			Animation = "rbxassetid://113578818303695",
+			Animation = "rbxassetid://109028914851949",
 			Length = 1.5,
 			FadeIn = 0.04,
 			Walk = true,
 			LockAt = 1.5, -- badan terus mengikuti bidikan selama mengisi ulang
 			CancelAt = 1.4,
 			LegsFreeAt = 0.55,
+			AimAt = 1.15, -- isi ulang selesai: kembali membidik bila tombolnya ditahan
+			Spread = 0.7, -- kaki terbuka selama membidik & menembak
 			SkillCancelAt = 0.38, -- Powder Kick boleh memotong isi ulang
 			Motion = {},
 			Hits = {
@@ -72,14 +77,11 @@ return {
 						{ At = 18, Scale = 0.7 },
 						{ At = 25, Scale = 0.5 },
 					},
-					Push = 0.5,
-					PushTime = 0.15,
-					Stagger = 0.25,
 				},
 			},
 		},
 		PowderKick = {
-			Animation = "rbxassetid://76069492039021",
+			Animation = "rbxassetid://84826204474549",
 			Length = 1.35,
 			FadeIn = 0.05,
 			Walk = false,
@@ -109,12 +111,25 @@ return {
 	Effects = {
 		Times = {
 			Shoot = { Pan = 0.01, Fire = 0.06, Shake = 0.13, Wisp = 0.2, Reload = 0.6 },
-			PowderKick = { Dig = 0.12, Pan = 0.26, Fire = 0.34, Shake = 0.42, Wisp = 0.5, Land = 0.9 },
+			PowderKick = {
+				Dig = 0.12,
+				Pan = 0.26,
+				Fire = 0.34,
+				Shake = 0.42,
+				Wisp = 0.5,
+				Land = 0.94,
+				Drag = { 0.46, 0.58, 0.7, 0.82 },
+			},
 		},
 		Color = GunBlast.Orange, -- lampu & cap cahaya
 		Shots = {
 			Shoot = {
-				Layers = GunBlast.layers(1, 15, { Core = 1, Flame = 10, Smoke = 11, Pellets = 15 }),
+				Layers = GunBlast.layers(1, 15, { Core = 1, Flame = 10, Smoke = 8 }, SMOKE_LIFE),
+				Pellets = GunBlast.pellets({ -- 10 butir
+					{ Count = 1, Radius = 0 },
+					{ Count = 3, Radius = 0.42 },
+					{ Count = 6, Radius = 0.9 },
+				}, 0.22),
 				Light = 2,
 				Glow = { Size = 6, Life = 0.2 },
 				Shake = { 0.09, 0.14 },
@@ -123,6 +138,11 @@ return {
 			},
 			PowderKick = {
 				Layers = kickLayers,
+				Pellets = GunBlast.pellets({ -- 18 butir
+					{ Count = 1, Radius = 0 },
+					{ Count = 6, Radius = 0.45 },
+					{ Count = 11, Radius = 0.92 },
+				}, 0.26),
 				Light = 3,
 				Glow = { Size = 11, Life = 0.35 },
 				Shake = { 0.28, 0.25 },
@@ -140,7 +160,8 @@ return {
 		Dust = {
 			Dig = { Count = 5, Speed = 5, Size = 1.6 },
 			Fire = { Count = 12, Speed = 14, Size = 3 },
-			Land = { Count = 14, Speed = 10, Size = 2.6 },
+			Drag = { Count = 4, Speed = 6, Size = 1.8 }, -- kaki yang terseret
+			Land = { Count = 10, Speed = 8, Size = 2.2 },
 		},
 		HitSparks = { Shoot = 6, PowderKick = 12 },
 		HitSounds = 2, -- musuh yang berbunyi per tembakan

@@ -1,5 +1,5 @@
 # Klip Idle, Walk, Air semua tool + serangan biasa (patokan: vault Combat_Feel_Rules 2). python tool_clips.py [Tool ...]
-# Skill (Cleave, Charge, Vault, Pounce, Leap, Sweep) & tembakan Blunderbuss tetap di <tool>_moves.py.
+# Skill (Cleave, Charge, Vault, Pounce, Leap, Sweep) tetap di <tool>_moves.py; semua klip Blunderbuss di blunderbuss_moves.py.
 import json, os, sys
 for k in ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS', 'MKL_NUM_THREADS'): os.environ[k] = '1'   # satu klip satu inti
 from pose_kit import *
@@ -11,8 +11,7 @@ IDLE = dict(
     # jalan pulang dari ayunan jadi pendek (dulu 565-779 derajat berputar-putar).
     BoardingAxe=P(STAND, wst=(-3, 0, 0), rh=(.8, 0, -1.25), wd=(0, 40, 0), two=(1,), grip=(-.9,)),
     CaptainsGreatsword=P(STAND, pel=(.1, -.05, 0), hip=(-1, -27, 3), wst=(0, -27, -5), head=(-1, 0), rf=(.52, 0, .3, -36, 0), lf=(-.5, 0, -.24, 0, 0), rh=(.38, .7, -.95), wd=(-138, 34, 0), two=(1,), grip=(-.95,)),   # rileks, tetap DUA tangan (user 2026-12-23): bilah rebah di bahu kanan, LURUS ke belakang karena badan menyerong (bahu kiri maju) & bahu digeser sedikit dari torso, berat badan di kaki kanan, lutut hampir lurus (Ref_Greatsword_Carry); lengannya dari carry.json
-    BoardingPike=P(STAND, wst=(-3, -14, 0), rh=(1.15, -.85, -.35), wd=(22, 4, 0), two=(1,), grip=(1.25,)),
-    Blunderbuss=P(STAND, wst=(-3, -8, 0), rh=(1.2, -.95, -.75), wd=(48, 10, 0), two=(1,), grip=(1.0,)))
+    BoardingPike=P(STAND, wst=(-3, -14, 0), rh=(1.15, -.85, -.35), wd=(22, 4, 0), two=(1,), grip=(1.25,)))   # Blunderbuss: semua klipnya di blunderbuss_moves.py
 IDLE['Bare'] = IDLE['Cutlass'] = IDLE['Flintlock'] = STAND   # pose diam Cutlass & Flintlock dibuat di stage/clips/<Archetype>/<Tool>Idle.py
 SWUNG = ('DualDagger', 'Bare', 'Cutlass', 'Flintlock')   # senjata ringan: lengan berayun biasa saat jalan & sprint
 def breathe(t, v, T=3.2):
@@ -144,10 +143,6 @@ def attacks():
 
 NAMES = ('DualDaggerSlashR', 'DualDaggerSlashL', 'BoardingPikeThrust', 'CaptainsGreatswordSlash', 'CaptainsGreatswordSlash2', 'CaptainsGreatswordSlash3', 'CaptainsGreatswordLeap', 'CaptainsGreatswordSweep')
 
-def aim_pose():   # membidik (Blunderbuss): lengan & dada dari pose siap tembak klip Shoot, ditahan
-    d = json.load(open(f'{HERE}/../BlunderbussShoot_v6.json')); f = min(d['frames'], key=lambda f: abs(f['t'] - AIM_AT)); W = {n: (np.array(m)[:, :3], np.array(m)[:, 3]) for n, m in f['W'].items()}; I = (np.eye(3), np.zeros(3))
-    T = {n: W.get(J[n][0], I)[0].T @ W[n][0] for n in W}; save('BlunderbussAim', [dict(t=t, pelvis=f['pelvis'], W=W, T=T, two=1.) for t in (0, .5, 1.)], True, ARMS, prio=3)
-AIM_AT = 1.2   # detik klip Shoot yang pinggulnya sama dengan Idle
 CARRY = json.load(open(os.environ.get('CARRY', f'{HERE}/carry.json')))   # lengan hasil carry_fit.py
 def held(t):   # satu pose bersih (tanpa gerak) -> lengan di ruang dada
     if t in CARRY: return {n: (np.array(m)[:, :3], np.array(m)[:, 3]) for n, m in CARRY[t]['arms'].items()}
@@ -172,7 +167,6 @@ def make(job):
         L = gait_of('walk').T; a = CARRIED_SIDLE['StrafeRight' if n == 'StrafeLeft' else n]; F = clip(t + n, [(0, p, line), (L, p, line)], OFF(t), warp=sidle(*a, chest=sum(p[k][1] for k in ('hip', 'wst'))), loop=True, tool=t, carry=(held(t), None))
         if n == 'StrafeLeft': F = [{**f, 't': round(L - f['t'], 4)} for f in F[::-1]]; save(t + n, F, True)
         save(t + n, F, True, SIDLED, prio=3); return
-    if n == 'Aim': return aim_pose()
     if n == 'AimWalk': return upper_only(t, n)
     if n == 'Air': return arms_only(t)
     if t in ('Bare', 'Cutlass', 'Flintlock'):   # tangan kosong & alat satu tangan: hanya jalan & sprint

@@ -8,44 +8,56 @@
 export type Track = { Offset: CFrame, Keys: { { number } }, Hold: CFrame? }
 
 local tracks: { [string]: Track } = {
-	["rbxassetid://130757897940524"] = { -- BlunderbussAim
-		Offset = CFrame.new(0, -0.158, -1.75, 1, 0, 0, 0, 1, 0, 0, 0, 1),
-		Keys = { { 0, 1, 0.046 } },
-	},
-	["rbxassetid://91825756664476"] = { -- BlunderbussAir
-		Offset = CFrame.new(0, -0.158, -1.75, 1, 0, 0, 0, 1, 0, 0, 0, 1),
+	["rbxassetid://71204377498447"] = { -- BlunderbussAim
+		Offset = CFrame.new(0, -0.158, -1.6, 1, 0, 0, 0, 1, 0, 0, 0, 1),
 		Keys = { { 0, 1 }, { 3.2, 1 } },
 	},
-	["rbxassetid://70916327731681"] = { -- BlunderbussIdle
-		Offset = CFrame.new(0, -0.158, -1.75, 1, 0, 0, 0, 1, 0, 0, 0, 1),
+	["rbxassetid://122785181053614"] = { -- BlunderbussAimWalk
+		Offset = CFrame.new(0, -0.158, -1.45, 1, 0, 0, 0, 1, 0, 0, 0, 1),
 		Keys = { { 0, 1 }, { 3.2, 1 } },
 	},
-	["rbxassetid://76069492039021"] = { -- BlunderbussPowderKick_v6
-		Offset = CFrame.new(0, -0.158, -1.75, 1, 0, 0, 0, 1, 0, 0, 0, 1),
-		Keys = { { 0, 1, 0.013 }, { 1.35, 1 } },
+	["rbxassetid://122880929602611"] = { -- BlunderbussAir
+		Offset = CFrame.new(0, -0.158, -1.72, 1, 0, 0, 0, 1, 0, 0, 0, 1),
+		Keys = { { 0, 1 }, { 3.2, 1 } },
 	},
-	["rbxassetid://113578818303695"] = { -- BlunderbussShoot_v6
-		Offset = CFrame.new(0, -0.158, -1.75, 1, 0, 0, 0, 1, 0, 0, 0, 1),
+	["rbxassetid://90004530061176"] = { -- BlunderbussIdle
+		Offset = CFrame.new(0, -0.158, -1.72, 1, 0, 0, 0, 1, 0, 0, 0, 1),
+		Keys = { { 0, 1 }, { 3.2, 1 } },
+	},
+	["rbxassetid://84826204474549"] = { -- BlunderbussPowderKick_v7
+		Offset = CFrame.new(0, -0.158, -1.648, 1, 0, 0, 0, 1, 0, 0, 0, 1),
 		Keys = {
-			{ 0, 1 },
-			{ 0.45, 1 },
-			{ 0.467, 0.741 },
-			{ 0.483, 0.259 },
-			{ 0.5, 0 },
-			{ 1.083, 0, 0.039 },
-			{ 1.1, 0.156, 0.041 },
-			{ 1.133, 0.844, 0.044 },
-			{ 1.15, 1, 0.046 },
-			{ 1.333, 1 },
-			{ 1.5, 1 },
+			{ 0, 1, -0.072 },
+			{ 0.267, 1, 0.048 },
+			{ 0.483, 1, -0.022 },
+			{ 0.8, 1, 0.048 },
+			{ 0.967, 1, 0.014 },
+			{ 1.083, 1, -0.101 },
+			{ 1.35, 1, -0.072 },
 		},
 	},
-	["rbxassetid://88665139442853"] = { -- BlunderbussSprint
-		Offset = CFrame.new(0, -0.158, -1.75, 1, 0, 0, 0, 1, 0, 0, 0, 1),
+	["rbxassetid://109028914851949"] = { -- BlunderbussShoot_v7
+		Offset = CFrame.new(0, -0.158, -1.661, 1, 0, 0, 0, 1, 0, 0, 0, 1),
+		Keys = {
+			{ 0, 1, 0.061 },
+			{ 0.383, 0.995, 0.05 },
+			{ 0.4, 0.844, 0.048 },
+			{ 0.433, 0.259, 0.043 },
+			{ 0.45, 0.043, 0.041 },
+			{ 0.5, 0, 0.034 },
+			{ 1.133, 0.007, -0.052 },
+			{ 1.15, 0.198, -0.054 },
+			{ 1.183, 0.857, -0.059 },
+			{ 1.2, 1, -0.061 },
+			{ 1.5, 1, -0.059 },
+		},
+	},
+	["rbxassetid://103077190914516"] = { -- BlunderbussSprint
+		Offset = CFrame.new(0, -0.158, -1.72, 1, 0, 0, 0, 1, 0, 0, 0, 1),
 		Keys = { { 0, 1 }, { 0.467, 1 } },
 	},
-	["rbxassetid://70956832420196"] = { -- BlunderbussWalk
-		Offset = CFrame.new(0, -0.158, -1.75, 1, 0, 0, 0, 1, 0, 0, 0, 1),
+	["rbxassetid://134268917207132"] = { -- BlunderbussWalk
+		Offset = CFrame.new(0, -0.158, -1.72, 1, 0, 0, 0, 1, 0, 0, 0, 1),
 		Keys = { { 0, 1 }, { 0.6, 1 } },
 	},
 	["rbxassetid://109817260471237"] = { -- BoardingAxeAir
